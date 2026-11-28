@@ -4,6 +4,7 @@
 #include "boards/seeed/meshtracker_x1/board.h"
 #include "boards/seeed/meshtracker_x1/log_flash.h"
 #include "core/indication/lamp.h"
+#include "core/power/charge_path.h"
 #include "hardware/parts/lr2021/lr2021.h"
 #include "products/common/services/alarm.h"
 #include "products/common/services/capture.h"
@@ -46,6 +47,8 @@ template <class Platform>
 class Product {
    public:
     using Board = boards::MeshtrackerX1<Platform>;
+    // INFO: fc 28nov26 the X1's charger drives no LED, so a switched-off Bravo shows the charge
+    static constexpr bool kChargesWhileOff = true;
     static_assert(common::solution_rate_serves<typename Board::Gnss>(kRadioProtocols,
                                                                      kSolutionRate),
                   "the receiver solves at the rate the product asks");
@@ -61,9 +64,31 @@ class Product {
         // or NVS
         platform_.begin_wake();
         const power::ResetCause causes = shell_.read_reset();
-        if (shell_.read_boot(causes, battery_offset_mv_) == power::BootPath::SleepAgain)
-            return Status::Ok;
+        if (shell_.read_boot(causes, battery_offset_mv_) != power::BootPath::Run) return Status::Ok;
+        return bring_up();
+    }
 
+    // INFO: fc 28nov26 decided before bring-up as a refusal is, so the charge path starts no part
+    power::ChargeVerdict charge(uint32_t now_ms) {
+        if (!charge_asked_) {
+            charge_asked_ = true;
+            board_.hold_radio_in_reset();
+        }
+        const power::ChargeVerdict verdict = charge_path_.step(
+            now_ms,
+            power::ChargeLines{platform_.external_power(), platform_.take_external_power_rose(),
+                               platform_.charger_line() == events::ChargerLine::Charging,
+                               platform_.button_down()});
+        show_charge(charge_path_.lit());
+        if (verdict == power::ChargeVerdict::Off) platform_.indicator().park();
+        if (verdict == power::ChargeVerdict::Run) {
+            shell_.wake_from_charge();
+            (void)bring_up();
+        }
+        return verdict;
+    }
+
+    Status bring_up() {
         board_.probe();
         roles_.capabilities = board_.capabilities();
         const Status board = board_.begin();
@@ -105,6 +130,8 @@ class Product {
     const power::ShutdownSequencer& shutdown() const { return shell_.shutdown(); }
     bool ready_to_power_off() const { return shell_.ready_to_power_off(); }
     bool cable_returned() const { return shell_.cable_returned(); }
+    bool charges_on_cable() const { return shell_.charges_on_cable(); }
+    bool charge_lit() const { return charge_path_.lit(); }
     power::Switch power_switch() const { return power::Switch::Button; }
     bool may_feed_watchdog(uint32_t now_ms) const { return shell_.may_feed_watchdog(now_ms); }
     uint32_t due_in_ms(uint32_t now_ms) const { return shell_.due_in_ms(now_ms); }
@@ -140,6 +167,13 @@ class Product {
         refused.power_level = power::PowerLevel::Critical;
         const indication::Command command = refusal_lamp_.update(refused, now_ms, state_.clock);
         if (command.changed) roles_.indicator.show(command.lamp);
+    }
+
+    // INFO: fc 28nov26 SYSTEM OFF keeps the GPIOs, so the lamp is parked before it, never left lit
+    void show_charge(bool lit) {
+        if (lit == charge_shown_) return;
+        charge_shown_ = lit;
+        platform_.indicator().show(lit ? indication::Colour::Red : indication::Colour::None);
     }
 
     void park_radio() { board_.receiver().sleep(); }
@@ -213,6 +247,9 @@ class Product {
     power::ButtonRelease refusal_release_{};
     indication::Policy refusal_lamp_{};
     bool refusal_asked_{false};
+    power::ChargePath charge_path_{};
+    bool charge_asked_{false};
+    bool charge_shown_{false};
 };
 
 }  // namespace skyblip::bravo

@@ -36,7 +36,7 @@ class MeshtrackerX1 {
     using AdsbReceiver = zephyr::AdsbReceiver;
 
     explicit MeshtrackerX1(power::DfuButton factory_dfu_button)
-        : system_power_{factory_dfu_button} {}
+        : system_power_{factory_dfu_button, true} {}
 
     // INFO: fc 12nov26 what the boot path is decided on: why the SoC woke, the button and the cell
     void begin_wake() {
@@ -83,6 +83,8 @@ class MeshtrackerX1 {
     bool button_down() { return lines_.button_down(); }
     bool read_divider_mv(uint16_t& out_mv) { return lines_.read_divider_mv(out_mv); }
     bool external_power() { return lines_.external_power(); }
+    events::ChargerLine charger_line() { return lines_.charger_line(); }
+    static bool take_external_power_rose() { return PowerDown::take_external_power_rose(); }
 
     // INFO: fc 12nov26 the board grants the radio, the barometer and the haptic driver from their
     // probes

@@ -179,7 +179,7 @@ Bravo writes one `Receiver`, one `Framing`, one `Screening`, one `Drain` and one
 - Bit 6, once `caution`, and bit 7 with payload bytes 13 and 14, once the learned trim, stay clear and are never reused.
 - `cell_mv` is the gauge's median of three, the figure `percent` and `power_level` were decided on and the one `scripts/power_budget.py` measures a run between. The median hides a burst's sag, so `sample_offset_mv` carries the last reading minus the median, in whole millivolts, saturated at -128.
 - `battery_valid` says whether `cell_mv` is the cell. On the cable the divider reads the USB rail, and a reading outside `power::plausible_mv`, 1800 to 4700 mV, is refused and counted in `implausible`. Either way `percent` is 0 and `cell_mv` keeps what the divider read. 0 is an ADC that gave nothing. Builds before 2026-10-05 recorded 0 whenever `battery_valid` was clear.
-- `charging` means external power: nothing on this board says when a charge ends.
+- `charging` means external power on the Go, where nothing says when a charge ends. On Bravo it is external power with the charger's status pin asserted, since 2026-11-28.
 
 The lamp condition, the panel's `battery_low`, `may_write` and `may_refresh` are left out, because a decoder computes each from fields already in the corpus.
 

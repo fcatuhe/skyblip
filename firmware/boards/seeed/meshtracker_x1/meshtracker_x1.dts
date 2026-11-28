@@ -394,6 +394,15 @@
 	};
 };
 
+/* The application's own byte, kept through SYSTEM OFF and a reset: core/power/README.md */
+&gpregret2 {
+	power_retention: retention@0 {
+		compatible = "zephyr,retention";
+		status = "okay";
+		reg = <0x0 0x1>;
+	};
+};
+
 /* INFO: fc 12nov26 the factory INFO_UF2.TXT, CURRENT.UF2 and bootloader source confirm S140 7.3.0, 0x27000 and 0xEA000, and 0xF4000 is from source only: factory/README.md */
 &flash0 {
 	partitions {

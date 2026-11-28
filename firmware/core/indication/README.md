@@ -52,7 +52,7 @@ The buzzer, the motor and the signs stay off the grid, since waiting for a grid 
 
 One long pulse is easy to catch after the thumb has left the button. Three short pulses under a held button read as "done, let go". Traffic is felt as two calls, and `common::AlarmService` asserts that neither sign has two pulses.
 
-A restart signs nothing, because it can come in flight, where a pulse would read as traffic. A first power-on signs nothing, and a refused boot has too little cell to spend on one.
+A restart signs nothing, because it can come in flight, where a pulse would read as traffic. A press that brings Bravo up from its charge path signs on, as a wake press does. A first power-on signs nothing, and a refused boot has too little cell to spend on one.
 
 The sign off starts on the pass after the shutdown's, because that pass flushes the settings and drains a capture, and a stall would merge two pulses. Its leading gap keeps a cut traffic call from running into the first pulse. It plays inside `power::kParkSettleMs`, as `sign.h` asserts. The product parks the lamp, the buzzer and the motor once it ends. An install and a recovery that reboots go down unsigned (`power::ends_switched_off`).
 
@@ -60,4 +60,4 @@ An alarm setting of off or visual does not silence a sign, since the pilot still
 
 ## Why charge is not a row
 
-The charger IC drives its own LED, per LilyGO's T-Echo pin table: lit while charging, blinking with the cell missing or faulty, off when full. It works while the SoC sleeps, and a charge row would hide the running and fix rows on every powered install. `power::CutoffMonitor::apply` forces `PowerLevel::Normal` on external power, because the divider then reads the USB rail, so a cable in is never `Low` or `Critical`.
+The T-Echo's charger IC drives its own LED, per LilyGO's T-Echo pin table: lit while charging, blinking with the cell missing or faulty, off when full. It works while the SoC sleeps. The X1's charger drives none, so a switched-off Bravo lights its lamp red from the charge path, outside this table (`../power/README.md`, The charge path). While a unit runs, a charge row would hide the running and fix rows on every powered install, so the Go's `nearby` and `bravo_log` pages and the briefing show Bravo's charge instead. `power::CutoffMonitor::apply` forces `PowerLevel::Normal` on external power, because the divider then reads the USB rail, so a cable in is never `Low` or `Critical`.

@@ -76,7 +76,11 @@ A prompt is refused only while the flight state is `Airborne`, and a takeoff can
 | low battery | red, one wink every 3 s, and a 600 ms blink when critical |
 | refused to fly | red, a 600 ms blink, as a critical cell |
 | going off | three red pulses felt on the motor, then dark |
+| off, cable in, charging | red, steady |
+| off, cable in, charge ended | dark |
 | off | dark |
+
+The X1's charger drives no LED, so the two charge rows come from the charge path, which runs while the unit is off and only then (`../../core/power/README.md`, The charge path). A press there brings the unit up, with its sign.
 
 ## The button
 
@@ -121,7 +125,7 @@ While a Go is pinned, `reserve_peer_connection_for()` keeps one of Bravo's three
 
 `peer_claim` is read from any Go for its `paired` flag. Its own-ship, aircraft address, alarm and call are taken only from the pinned Go. A frame that is not a well-formed claim is refused whole and counted in `PeerService::refused()`, and its sender is not taken for a Go.
 
-`health` goes once a second, `PeerService::kHealthPeriodMs`, to every Go that has written a valid claim, and at once when a Go connects, unpairs, claims a pin Bravo does not hold, or a press dismissed its call. Besides the pin, the receiver, UTC, the reference and its own transponder, it carries what a glass would show, which the Go displays for Bravo (`../skyblip_go/pages/README.md`): `firmware`, `battery_percent`, `charging`, `power_level`, `frame_rate_hz`, the 1090 MHz frames of the last second, `gnss_stage` and, with a fix, `satellites`. A Go reads a `health` from an older Bravo without them as no reading.
+`health` goes once a second, `PeerService::kHealthPeriodMs`, to every Go that has written a valid claim, and at once when a Go connects, unpairs, claims a pin Bravo does not hold, or a press dismissed its call. Besides the pin, the receiver, UTC, the reference and its own transponder, it carries what a glass would show, which the Go displays for Bravo (`../skyblip_go/pages/README.md`): `firmware`, `battery_percent`, `charging`, `charged`, `power_level`, `frame_rate_hz`, the 1090 MHz frames of the last second, `gnss_stage` and, with a fix, `satellites`. `charging` and `charged` come from the charger's status pin, P1.03, so a full Bravo on its cable reads `charged`. A Go reads a `health` from an older Bravo without them as no reading.
 
 `observation` goes to every Go that has written a claim, by `send_to()`, so a phone's narrow payload never refuses it. One target is one frame, sent when the table took news of it, at most once in `ObservationPacer::kTargetUpdateFloorMs`, 500 ms. A frame carries each field's own instant, so a late frame never makes a target fresher, and a Go whose link refuses a frame keeps it owed. Slots are served in rotation, not nearest first, so on a busy sky a near target can wait behind far ones. Nobody has measured that wait yet.
 
@@ -163,7 +167,9 @@ Every shutdown goes through `core/power`'s sequencer, as on the Go: the LR2021 s
 
 A receiver that never confirms its sleep is held in reset after `kReceiverParkCeilingMs`, the LR2021's worst sleep, 4 s. A part whose probe failed has no receiver thread, so `sleep()` parks it directly: a SetSleep if the part takes one, and NRESET held low if not.
 
-The factory bootloader does not send a cable wake from SYSTEM OFF back to sleep (`../../boards/seeed/meshtracker_x1/factory/README.md`), so `core/power/wake.h` refuses a VBUS wake with no button held, and `power::boot_path()` refuses a boot on a flat cell too. The path is decided before bring-up, so a refused boot starts no receiver, no link and no NVS. It holds the LR2021 in reset through NRESET, because after any SoC reset the radio's state is unknown, and switches off with NRESET still low.
+The factory bootloader does not send a cable wake from SYSTEM OFF back to sleep (`../../boards/seeed/meshtracker_x1/factory/README.md`), so `core/power/wake.h` sends a VBUS wake with no button held to the charge path, and `power::boot_path()` refuses a boot on a flat cell. Both are decided before bring-up, so neither starts a receiver, a link or NVS. Each holds the LR2021 in reset through NRESET, because after any SoC reset the radio's state is unknown, and switches off with NRESET still low.
+
+A switch-off with the cable in restarts into the charge path, so the unit shows its charge instead of going dark. A fault while switching off finishes switching off, and a fault in the charge path returns to it (`../../core/power/README.md`, What a restart resumes).
 
 ## A unit that refuses to fly
 
@@ -228,7 +234,8 @@ On an X1 a Go has paired with one press. The bench (#169) checks the rest:
 - an advisory sounds the buzzer and the motor, and one press dismisses it;
 - a `set` and a `dfu` stand on the lamp, and a Bluetooth update installs and confirms;
 - a capture armed from a page winks the lamp, records ADS-B through a flight and reads back with `blip.py fetch --log diagnostics`;
-- a switch-off reaches SYSTEM OFF with the off current measured, and a cable leaves it off;
+- a switch-off reaches SYSTEM OFF with the off current measured, and a cable lights the lamp red without switching the unit on;
+- P1.03 reads low while charging and releases at the end of the charge and on unplug, the charger asserts it within `kChargerSettleMs` of the cable, and the lamp goes dark once the cell is full;
 - the button held while the cable goes in opens the `X1` drive, and released within 3 s boots the unit;
 - both sides keep the pin across a power cycle, and a third phone is refused while the Go is away;
 - paired with a Go+, an advisory sounds on both and a press on either silences both, and Bravo grades its own within 3 s of the Go+ switching off;

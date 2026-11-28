@@ -3,16 +3,19 @@
 #if defined(__ZEPHYR__)
 
 #include <hal/nrf_gpio.h>
+#include <hal/nrf_power.h>
 #include <hal/nrf_twim.h>
 #include <hal/nrf_uarte.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/hwinfo.h>
 #include <zephyr/dt-bindings/pinctrl/nrf-pinctrl.h>
 #include <zephyr/kernel.h>
+#include <zephyr/retention/retention.h>
 #include <zephyr/sys/poweroff.h>
 #include <zephyr/sys/reboot.h>
 
 #include "core/power/reset_reason.h"
+#include "core/power/retained.h"
 #include "core/power/shutdown.h"
 #include "core/power/wake.h"
 #include "hardware/platform/zephyr/dfu.h"
@@ -34,8 +37,8 @@ constexpr uint32_t kUarteStopPollUs = 10;
 // INFO: fc 19nov26 every board's way into SYSTEM OFF, whose perform() walks core/power's order
 class PowerDown : protected power::PowerDownSink {
    public:
-    explicit PowerDown(power::DfuButton factory_dfu_button)
-        : factory_dfu_button_(factory_dfu_button) {}
+    explicit PowerDown(power::DfuButton factory_dfu_button, bool charges_while_off = false)
+        : factory_dfu_button_(factory_dfu_button), charges_while_off_(charges_while_off) {}
 
     // INFO: fc 12nov26 read once and cleared: a second read of RESETREAS reads as a power-on
     void read_causes() {
@@ -50,6 +53,33 @@ class PowerDown : protected power::PowerDownSink {
     power::ResetCause reset_causes() const { return causes_; }
     bool take_supply_warning() { return supply_monitor_.take_warning(); }
 
+    power::CellOnGlass cell_on_glass() const { return retained().cell_on_glass; }
+    void set_cell_on_glass(power::CellOnGlass word) {
+        power::Retained kept = retained();
+        kept.cell_on_glass = word;
+        retain(kept);
+    }
+    bool went_dark_flat() const { return retained().went_dark_flat; }
+    void set_went_dark_flat(bool flat) {
+        power::Retained kept = retained();
+        kept.went_dark_flat = flat;
+        retain(kept);
+    }
+    power::Underway underway() const { return retained().underway; }
+    void set_underway(power::Underway underway) {
+        power::Retained kept = retained();
+        kept.underway = underway;
+        retain(kept);
+    }
+
+    // INFO: fc 28nov26 USBDETECTED stays latched until read, so a cable in and out between two
+    // passes is still seen
+    static bool take_external_power_rose() {
+        const bool rose = nrf_power_event_check(NRF_POWER, NRF_POWER_EVENT_USBDETECTED);
+        nrf_power_event_clear(NRF_POWER, NRF_POWER_EVENT_USBDETECTED);
+        return rose;
+    }
+
     void system_off(power::Switch power_switch) {
         power_switch_ = power_switch;
         // INFO: fc 05oct26 first, as it outlives the rails, and without a retention area there is
@@ -58,11 +88,14 @@ class PowerDown : protected power::PowerDownSink {
         power::power_down(*this);
         // INFO: fc 05aug26 after the walk, which arms a level wake: a stale DETECT wakes us at once
         clear_stale_latches();
+        // INFO: fc 28nov26 the walk takes milliseconds, and a cable in during it raises no wake
+        if (charges_while_off_ && take_external_power_rose()) restart(power::Underway::Charging);
         sys_poweroff();
     }
 
     // INFO: fc 26nov26 a cable that came back during the park raises no VBUS wake from SYSTEM OFF
-    [[noreturn]] void restart() {
+    [[noreturn]] void restart(power::Underway underway) {
+        set_underway(underway);
         (void)write_boot_magic(power::kNoBootloaderMagic);
         sys_reboot(SYS_REBOOT_COLD);
     }
@@ -113,8 +146,34 @@ class PowerDown : protected power::PowerDownSink {
     }
 
    private:
+    static power::Retained retained() { return power::decode(read_retained_byte()); }
+    static void retain(const power::Retained& kept) { write_retained_byte(power::encode(kept)); }
+
+    static uint8_t read_retained_byte() {
+#if DT_NODE_EXISTS(DT_NODELABEL(power_retention))
+        const struct device* area = DEVICE_DT_GET(DT_NODELABEL(power_retention));
+        uint8_t byte = 0;
+        if (!device_is_ready(area)) return 0;
+        if (retention_read(area, 0, &byte, sizeof(byte)) != 0) return 0;
+        return byte;
+#else
+        return 0;
+#endif
+    }
+
+    static void write_retained_byte(uint8_t byte) {
+#if DT_NODE_EXISTS(DT_NODELABEL(power_retention))
+        const struct device* area = DEVICE_DT_GET(DT_NODELABEL(power_retention));
+        if (!device_is_ready(area)) return;
+        (void)retention_write(area, 0, &byte, sizeof(byte));
+#else
+        (void)byte;
+#endif
+    }
+
     SupplyMonitor supply_monitor_{};
     power::DfuButton factory_dfu_button_;
+    bool charges_while_off_;
     power::Switch power_switch_{power::Switch::Button};
     power::ResetCause causes_{power::ResetCause::None};
     bool causes_read_{false};

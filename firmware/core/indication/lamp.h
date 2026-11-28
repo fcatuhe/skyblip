@@ -1,4 +1,4 @@
-// INFO: fc 18sep26 charge is not a row: this board's charger IC drives its own LED
+// INFO: fc 18sep26 charge is not a row: README.md, Why charge is not a row
 
 #ifndef SKYBLIP_CORE_INDICATION_LAMP_H
 #define SKYBLIP_CORE_INDICATION_LAMP_H

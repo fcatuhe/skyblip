@@ -24,7 +24,7 @@ SoftRF and Meshtastic are GPL-3.0 and were read for facts only. No code is copie
 | Sensor rail | P1.07, active high | SoftRF, Meshtastic (`PIN_3V3_EN`), Seeed | Powers the barometer, the IMU, the magnetometer, the buzzer and the haptic driver, per SoftRF's note on the pin. |
 | Haptic enable | P1.05 | SoftRF, Meshtastic (`PIN_DRV_EN`), Seeed | The DRV2605's enable, at 0x5A on the sensor bus. |
 | Battery divider | P0.02 (AIN0), 100K over 100K, enable P1.06 active high | SoftRF, Meshtastic (`BATTERY_PIN`, `ADC_MULTIPLIER 2.0`, `PIN_BAT_ADC_EN`), Seeed | Meshtastic reads it against a 3.0 V reference. The devicetree keeps the T-Echo's 3.6 V, which half of a full high-voltage cell still fits under. |
-| Charge status | P1.03, low when charging | Meshtastic (`EXT_CHRG_DETECT_VALUE LOW`), SoftRF's T1000-E map (`CHG_STATUS active LOW`) | |
+| Charge status | P1.03, low when charging | Meshtastic (`EXT_CHRG_DETECT_VALUE LOW`), SoftRF's T1000-E map (`CHG_STATUS active LOW`) | Bravo's charge path and its `charging` and `charged` read it (`../../../core/power/README.md`, The charge path). |
 | Charge done | P1.04, low when charged | Meshtastic (commented out), SoftRF's T1000-E map | |
 | USB-C detect | P0.05 | SoftRF (`CHG_VUSB`), Meshtastic (`EXT_PWR_DETECT`), Seeed | No source gives its polarity. The platform reads VBUS from the SoC instead, as Meshtastic does (`NRF_APM`). |
 | QSPI NOR | SCK P0.19, CS P0.20, IO0 P0.21, IO1 P0.22, IO2 P0.23, IO3 P1.00, enable P0.15 active high | SoftRF, Seeed | |
@@ -109,7 +109,7 @@ Bravo's product parks the LR2021, the buzzer, the motor, the lamps and the DRV26
 | peripheral rail off | the sensor rail P1.07, the RTC enable P0.09 and the NOR enable P0.15 driven low |
 | wake pin armed | the button, P0.06, armed as a level wake, high when pressed |
 
-GPREGRET is written first: `0x00`, which leaves the factory bootloader's button hold in reach, or its UF2 magic for a recovery (`factory/README.md`). The GNSS RTC supply, P1.13, is left as bring-up raised it. Every step is unverified until #169 measures the off current.
+GPREGRET is written first: `0x00`, which leaves the factory bootloader's button hold in reach, or its UF2 magic for a recovery (`factory/README.md`). GPREGRET2, `power_retention` in the devicetree, keeps the application's own byte through SYSTEM OFF and a reset, which says what a restart resumes (`../../../core/power/README.md`, What a restart resumes). The factory bootloader leaves it alone. The GNSS RTC supply, P1.13, is left as bring-up raised it. Every step is unverified until #169 measures the off current.
 
 ## The smoke image
 

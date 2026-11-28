@@ -186,3 +186,67 @@ TEST_CASE("wake: in cable mode a cable plugged into a sleeping device switches i
     CHECK(boot_path(cable, false, healthy(kBootLockoutMv - 1), Switch::Cable) ==
           BootPath::SleepAgain);
 }
+
+// The X1's charger drives no LED, so its firmware shows the charge with the unit switched off.
+TEST_CASE("wake: on a board that shows its own charge, a cable wake runs the charge path" *
+          doctest::test_suite("main")) {
+    const ResetCause cable = ResetCause::UsbVbus | ResetCause::PowerOn;
+    BootCell on_cable = healthy(3900);
+    on_cable.external_power = true;
+    CHECK(boot_path(cable, false, on_cable, Switch::Button, Underway::Running, true) ==
+          BootPath::Charge);
+    CHECK(boot_path(cable, false, healthy(), Switch::Button, Underway::Running, true) ==
+          BootPath::Charge);
+    CHECK(boot_path(cable, true, on_cable, Switch::Button, Underway::Running, true) ==
+          BootPath::Run);
+    CHECK(boot_path(cable, false, on_cable, Switch::Cable, Underway::Running, true) ==
+          BootPath::Run);
+}
+
+// TLC's NoRetain: a watchdog in the charge path brought the device up on the cable by itself.
+TEST_CASE("wake: a restart in the charge path goes back to it, never to a running device" *
+          doctest::test_suite("main")) {
+    BootCell on_cable = healthy(3900);
+    on_cable.external_power = true;
+    for (const ResetCause fault :
+         {ResetCause::Watchdog, ResetCause::Lockup, ResetCause::Software}) {
+        CAPTURE(static_cast<uint32_t>(fault));
+        CHECK(boot_path(fault, false, on_cable, Switch::Button, Underway::Charging, true) ==
+              BootPath::Charge);
+        CHECK(boot_path(fault, false, healthy(), Switch::Button, Underway::Charging, true) ==
+              BootPath::Charge);
+        CHECK(boot_path(fault, false, on_cable, Switch::Button, Underway::Charging, false) ==
+              BootPath::SleepAgain);
+        CHECK(boot_path(fault, true, on_cable, Switch::Button, Underway::Charging, true) ==
+              BootPath::Run);
+    }
+}
+
+// TLC's CrashInShutdown: a fault during the park after a 2 s hold came back as a running unit.
+TEST_CASE("wake: a restart while the unit switched itself off finishes switching off" *
+          doctest::test_suite("main")) {
+    BootCell on_cable = healthy(3900);
+    on_cable.external_power = true;
+    for (const ResetCause fault :
+         {ResetCause::Watchdog, ResetCause::Lockup, ResetCause::Software}) {
+        CAPTURE(static_cast<uint32_t>(fault));
+        CHECK(boot_path(fault, false, healthy(), Switch::Button, Underway::SwitchingOff) ==
+              BootPath::SleepAgain);
+        CHECK(boot_path(fault, false, on_cable, Switch::Cable, Underway::SwitchingOff) ==
+              BootPath::SleepAgain);
+        CHECK(boot_path(fault, false, on_cable, Switch::Button, Underway::SwitchingOff, true) ==
+              BootPath::Charge);
+        CHECK(boot_path(fault, false, healthy(), Switch::Button, Underway::SwitchingOff, true) ==
+              BootPath::SleepAgain);
+        CHECK(boot_path(fault, true, healthy(), Switch::Button, Underway::SwitchingOff) ==
+              BootPath::Run);
+    }
+    CHECK(boot_path(ResetCause::Pin, false, healthy(), Switch::Button, Underway::SwitchingOff) ==
+          BootPath::Run);
+}
+
+TEST_CASE("wake: what a path leaves under way is what a restart from it goes back to") {
+    CHECK(underway_for(BootPath::Run) == Underway::Running);
+    CHECK(underway_for(BootPath::SleepAgain) == Underway::SwitchingOff);
+    CHECK(underway_for(BootPath::Charge) == Underway::Charging);
+}

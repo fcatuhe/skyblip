@@ -117,6 +117,15 @@ class MeshtrackerX1 {
     void set_button_down(bool down) { button_down_ = down; }
     bool read_divider_mv(uint16_t& out_mv) { return battery_.read_mv(out_mv); }
     bool external_power() const { return battery_.external_power; }
+    events::ChargerLine charger_line() const { return battery_.charger; }
+    bool take_external_power_rose() {
+        const bool rose = external_power_rose;
+        external_power_rose = false;
+        return rose;
+    }
+
+    // INFO: fc 28nov26 USBDETECTED, latched by the silicon until the charge path reads it
+    bool external_power_rose{false};
 
     // INFO: fc 12nov26 the board probes these three itself, as it does on silicon
     Status begin_result{Status::Ok};

@@ -168,7 +168,7 @@
                      "description": "power. Captures from builds before 2026-10-05: a float plateau had been held long enough for the device to trim itself against it. Later builds leave this bit clear and never reuse it"},
     "charge": {"type": "string", "enum": ["unknown", "ok", "too_cold", "too_hot"],
                "description": "power. Whether the die temperature allowed charging at all (LilyGO's 0-60 C window). Codes: 0 unknown, 1 ok, 2 too_cold, 3 too_hot"},
-    "charging": {"type": "boolean", "description": "power. Since 2026-10-05 the same as external_power: no pin says when a charge ends. Before, a cabled reading under 4190 mV"},
+    "charging": {"type": "boolean", "description": "power. On the Go, since 2026-10-05, the same as external_power: no pin says when a charge ends. Before, a cabled reading under 4190 mV. On Bravo, since 2026-11-28, external_power with the charger's status pin asserted"},
     "external_power": {"type": "boolean", "description": "power. Something was feeding the charger, VBUS detect read on every battery pass. Before 2026-10-05 a refused reading hid it as false"},
     "battery_valid": {"type": "boolean", "description": "power. cell_mv is the cell. Clear before the first reading, on the cable, where the divider reads the USB rail, and on a reading outside 1800 to 4700 mV, such as an unpopulated divider's. Builds before 2026-10-05 set it on the cable whenever the rail read inside that window."},
     "die_dc": {"type": "integer", "minimum": -500, "maximum": 1250,

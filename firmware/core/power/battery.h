@@ -38,8 +38,9 @@ struct BatteryState {
     uint16_t sample_mv{0};
     uint8_t percent{0};
     bool external_power{false};
-    // INFO: fc 05oct26 the cable is in: no pin says when the charger is done, README.md
+    // INFO: fc 28nov26 the cable is in, and the charger has not said it is done: README.md
     bool charging{false};
+    bool charged{false};
     bool valid{false};
 };
 

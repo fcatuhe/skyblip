@@ -53,62 +53,7 @@ class SystemPower : public PowerDown {
         arm_supply_monitor();
     }
 
-    power::CellOnGlass cell_on_glass() const {
-        if (retained(kFlatOnGlassBit)) return power::CellOnGlass::Flat;
-        if (retained(kLowOnGlassBit)) return power::CellOnGlass::Low;
-        return power::CellOnGlass::None;
-    }
-    void set_cell_on_glass(power::CellOnGlass word) {
-        retain(kFlatOnGlassBit, word == power::CellOnGlass::Flat);
-        retain(kLowOnGlassBit, word == power::CellOnGlass::Low);
-    }
-    bool went_dark_flat() const { return retained(kWentDarkFlatBit); }
-    void set_went_dark_flat(bool flat) { retain(kWentDarkFlatBit, flat); }
-
    private:
-    // INFO: fc 21sep26 a power-on clears GPREGRET2, and a magic makes anything else read as no
-    static constexpr uint8_t kGlassMagic = 0xa8;
-    static constexpr uint8_t kGlassMagicMask = 0xf8;
-    static constexpr uint8_t kFlatOnGlassBit = 0x01;
-    static constexpr uint8_t kWentDarkFlatBit = 0x02;
-    static constexpr uint8_t kLowOnGlassBit = 0x04;
-
-    static uint8_t retained_bits() {
-        const uint8_t byte = read_glass_byte();
-        if ((byte & kGlassMagicMask) != kGlassMagic) return 0;
-        return static_cast<uint8_t>(byte & ~kGlassMagicMask);
-    }
-
-    static bool retained(uint8_t bit) { return (retained_bits() & bit) != 0; }
-
-    static void retain(uint8_t bit, bool on) {
-        const uint8_t was = retained_bits();
-        const uint8_t bits = static_cast<uint8_t>(on ? was | bit : was & ~bit);
-        write_glass_byte(bits == 0 ? 0 : static_cast<uint8_t>(kGlassMagic | bits));
-    }
-
-    static uint8_t read_glass_byte() {
-#if DT_NODE_EXISTS(DT_NODELABEL(glass_retention))
-        const struct device* area = DEVICE_DT_GET(DT_NODELABEL(glass_retention));
-        uint8_t byte = 0;
-        if (!device_is_ready(area)) return 0;
-        if (retention_read(area, 0, &byte, sizeof(byte)) != 0) return 0;
-        return byte;
-#else
-        return 0;
-#endif
-    }
-
-    static void write_glass_byte(uint8_t byte) {
-#if DT_NODE_EXISTS(DT_NODELABEL(glass_retention))
-        const struct device* area = DEVICE_DT_GET(DT_NODELABEL(glass_retention));
-        if (!device_is_ready(area)) return;
-        (void)retention_write(area, 0, &byte, sizeof(byte));
-#else
-        (void)byte;
-#endif
-    }
-
     void perform(power::PowerDownStep step) override {
         switch (step) {
             case power::PowerDownStep::RadioSleep: radio_sleep(); return;

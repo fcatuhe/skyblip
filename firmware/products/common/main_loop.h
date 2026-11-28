@@ -5,6 +5,7 @@
 
 #include <type_traits>
 
+#include "core/power/charge_path.h"
 #include "core/power/wake.h"
 #include "hardware/platform/zephyr/loop_wake.h"
 #include "runtime/tasks.h"
@@ -21,6 +22,18 @@ template <class Platform, class Product, class Collector>
 
     // INFO: fc 14nov26 a failed setup runs on with the parts that answered
     (void)product.setup();
+    if constexpr (Product::kChargesWhileOff) {
+        // INFO: fc 28nov26 the lamp red while the cell charges, until the charge ends, the cable
+        // goes or a press brings the device up
+        while (product.boot_path() == power::BootPath::Charge) {
+            const power::ChargeVerdict verdict =
+                product.charge(static_cast<uint32_t>(k_uptime_get()));
+            platform.watchdog().feed();
+            if (verdict == power::ChargeVerdict::Off)
+                platform.system_power().system_off(product.power_switch());
+            if (verdict == power::ChargeVerdict::Stay) k_sleep(K_MSEC(power::kChargePassMs));
+        }
+    }
     // INFO: fc 21sep26 the refusal performed: no service, at most one frame, and it never returns
     if (product.boot_path() == power::BootPath::SleepAgain) {
         while (!product.park_refusal(static_cast<uint32_t>(k_uptime_get()))) {
@@ -39,7 +52,9 @@ template <class Platform, class Product, class Collector>
         if (product.may_feed_watchdog(now_ms)) platform.watchdog().feed();
 
         if (product.ready_to_power_off()) {
-            if (product.cable_returned()) platform.system_power().restart();
+            if (product.cable_returned()) platform.system_power().restart(power::Underway::Running);
+            if (product.charges_on_cable())
+                platform.system_power().restart(power::Underway::Charging);
             platform.system_power().system_off(product.power_switch());
         }
 

@@ -9,7 +9,10 @@
 
 namespace skyblip::power {
 
-enum class BootPath : uint8_t { Run, SleepAgain };
+enum class BootPath : uint8_t { Run, SleepAgain, Charge };
+
+// INFO: fc 28nov26 kept through a reset, so a restart resumes what was under way: README.md
+enum class Underway : uint8_t { Running, SwitchingOff, Charging };
 
 // INFO: fc 21sep26 what a refused boot owes the glass, and why the refusal owes it: README.md
 enum class RefusedFrame : uint8_t { Leave, Wordmark, FlatCell };
@@ -33,9 +36,12 @@ static_assert(kBootLockoutMv < kCriticalMv,
 static_assert(kImplausibleFloorMv < kFlatMv,
               "an unpopulated divider must fall through the lockout, not into it");
 
-// INFO: fc 05aug26 charge mode was considered and refused: README.md
+// INFO: fc 28nov26 charges_while_off is a board whose charger drives no LED, so the firmware does
 BootPath boot_path(ResetCause causes, bool button_down, const BootCell& cell,
-                   Switch power_switch = Switch::Button);
+                   Switch power_switch = Switch::Button, Underway underway = Underway::Running,
+                   bool charges_while_off = false);
+
+Underway underway_for(BootPath path);
 
 RefusedFrame refused_frame(const BootCell& cell, CellOnGlass on_glass);
 

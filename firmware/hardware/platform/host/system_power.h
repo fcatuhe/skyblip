@@ -18,7 +18,10 @@ class SystemPower : private power::PowerDownSink {
         system_offs++;
     }
 
-    void restart() { restarts++; }
+    void restart(power::Underway underway) {
+        retained_underway = underway;
+        restarts++;
+    }
 
     bool take_supply_warning() {
         if (!supply_warning) return false;
@@ -30,6 +33,8 @@ class SystemPower : private power::PowerDownSink {
     void set_cell_on_glass(power::CellOnGlass word) { retained_cell_on_glass = word; }
     bool went_dark_flat() const { return retained_went_dark_flat; }
     void set_went_dark_flat(bool flat) { retained_went_dark_flat = flat; }
+    power::Underway underway() const { return retained_underway; }
+    void set_underway(power::Underway underway) { retained_underway = underway; }
 
     int order_of(power::PowerDownStep step) const {
         for (int i = 0; i < performed_count; i++)
@@ -39,9 +44,10 @@ class SystemPower : private power::PowerDownSink {
 
     power::ResetCause causes{power::ResetCause::PowerOn};
     bool supply_warning{false};
-    // INFO: fc 21sep26 both survive a rig's system_off the way GPREGRET2 survives SYSTEM OFF
+    // INFO: fc 21sep26 these survive a rig's system_off the way GPREGRET2 survives SYSTEM OFF
     power::CellOnGlass retained_cell_on_glass{power::CellOnGlass::None};
     bool retained_went_dark_flat{false};
+    power::Underway retained_underway{power::Underway::Running};
     int system_offs{0};
     power::Switch off_switch{power::Switch::Button};
     int restarts{0};

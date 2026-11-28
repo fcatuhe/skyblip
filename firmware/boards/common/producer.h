@@ -49,7 +49,8 @@ class Producer {
         uint16_t divider_mv = 0;
         // INFO: fc 05oct26 refused or not, the reading and VBUS go out: core/power judges it
         platform_.read_divider_mv(divider_mv);
-        bus_.battery.push(events::BatterySample{divider_mv, platform_.external_power()});
+        bus_.battery.push(events::BatterySample{divider_mv, platform_.external_power(),
+                                                platform_.charger_line()});
     }
 
     uint32_t battery_due_in_ms(ports::Capabilities capabilities, uint32_t now_ms) const {

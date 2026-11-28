@@ -49,7 +49,7 @@ A latched POFCON supply warning stops every write but the flight record, whateve
 
 ## The curve, and the cable
 
-On the cable the divider reads the USB rail, not the cell: 4670 to 4700 mV on E68BD9 and above 4700 mV on 0B1B2C (`docs/bench/2026-10-05-power-run-E68BD9.md`, #114). So on the cable the gauge reports `valid` false, `percent` 0 and `cell_mv` as the divider read it, as evidence of the rail. `charging` is the cable itself, because this board has no charger status pin.
+On the cable the divider reads the USB rail, not the cell: 4670 to 4700 mV on E68BD9 and above 4700 mV on 0B1B2C (`docs/bench/2026-10-05-power-run-E68BD9.md`, #114). So on the cable the gauge reports `valid` false, `percent` 0 and `cell_mv` as the divider read it, as evidence of the rail. On the T-Echo `charging` is the cable itself, because that board has no charger status pin: `events::ChargerLine::Unread`. The X1's charger status pin reaches the SoC, so on Bravo `charging` is the cable with the line asserted, and `charged` the cable with the line released, which the status reply and Bravo's `health` carry.
 
 The gauge shows the median of the last three readings, so a transmit burst is discarded whole. Off the cable the percentage only falls.
 
@@ -81,9 +81,9 @@ The cable alone changes nothing on the glass, plugged in or pulled out. A press 
 
 ### The charger wake
 
-A charger plugged into a switched-off device must not wake it. On the T-Echo the factory bootloader ensures that: every SYSTEM OFF writes `0x6d`, `DFU_MAGIC_SKIP`, to GPREGRET (`boot_magic_for_system_off` in `shutdown.h`) so a waking press skips DFU, and LilyGO's build sends a VBUS wake back to SYSTEM OFF whenever that byte is set (`../../boards/lilygo/t_echo_plus/factory/README.md`). The X1's bootloader lets a cable wake through, so there the rule rests on `boot_path` (`../../boards/seeed/meshtracker_x1/factory/README.md`).
+A charger plugged into a switched-off device must not wake it. On the T-Echo the factory bootloader ensures that: every SYSTEM OFF writes `0x6d`, `DFU_MAGIC_SKIP`, to GPREGRET (`boot_magic_for_system_off` in `shutdown.h`) so a waking press skips DFU, and LilyGO's build sends a VBUS wake back to SYSTEM OFF whenever that byte is set (`../../boards/lilygo/t_echo_plus/factory/README.md`). The X1's bootloader lets a cable wake through (`../../boards/seeed/meshtracker_x1/factory/README.md`), so there `boot_path` sends it to the charge path, below, which never starts the device.
 
-`boot_path` refuses a wake with RESETREAS.VBUS set, which the nRF52840 sets only on a wake from SYSTEM OFF by VBUS rising (`nrf52840_bitfields.h:8848`, in hal_nordic's MDK). A button wake sets OFF instead (`:8872`), and a power-on or a brown-out leaves the register empty (nRF52840 PS v1.8 §5.3.3), so a first cell, or a cable into a unit with no cell, boots. Zephyr's hwinfo reports VBUS as `RESET_POR` (`drivers/hwinfo/hwinfo_nrf.c:138-141` at v4.4.2), so `read_reset_causes()` reads the bit itself, and a charger wake arrives as `UsbVbus` with `PowerOn`. The rule refuses VBUS alone, as SoftRF does on the X1 (`lyusupov/SoftRF` `d091924`, `src/platform/nRF52.cpp:925-931`). A reset-pin reset, a held button and a restart all boot.
+`boot_path` refuses a wake with RESETREAS.VBUS set, which the nRF52840 sets only on a wake from SYSTEM OFF by VBUS rising (`nrf52840_bitfields.h:8848`, in hal_nordic's MDK). A button wake sets OFF instead (`:8872`), and a power-on or a brown-out leaves the register empty (nRF52840 PS v1.8 §5.3.3), so a first cell, or a cable into a unit with no cell, boots. Zephyr's hwinfo reports VBUS as `RESET_POR` (`drivers/hwinfo/hwinfo_nrf.c:138-141` at v4.4.2), so `read_reset_causes()` reads the bit itself, and a charger wake arrives as `UsbVbus` with `PowerOn`. The rule refuses VBUS alone, as SoftRF does on the X1 (`lyusupov/SoftRF` `d091924`, `src/platform/nRF52.cpp:925-931`). A reset-pin reset and a held button boot. A restart resumes what was under way, below.
 
 ### Arming the button
 
@@ -111,9 +111,42 @@ On a cell, a unit in cable mode does not wake on its main button. With GPREGRET 
 
 The soft off was considered and kept as the fallback: System ON with every part parked, woken by USBDETECTED. It never resets, so the bootloader is never involved and the button keeps working, but it costs some uA over SYSTEM OFF, not measured, and needs the watchdog paused or fed.
 
-## Charge mode, considered and refused
+## The charge path
 
-A charger wake does not beep the battery level, as SoftRF-moshe-braner does. The charger IC drives its own LED, `core/indication/lamp.h` has no charge row, and on the T-Echo the charger wake never reaches this firmware.
+The T-Echo's charger drives its own LED, so a switched-off Go shows its charge with no firmware. The X1's charger drives none, so a switched-off Bravo on the cable runs the charge path (#622). A product opts in with `kChargesWhileOff`, which `boot_path` reads.
+
+| State | Lamp |
+|---|---|
+| off, cable in, charging | red, steady |
+| off, cable in, charge ended | dark, SYSTEM OFF |
+| off, no cable | dark, SYSTEM OFF |
+| on | alarms and status, as `../indication/README.md` lists them |
+
+It is the T-Echo charger's rule, lit while charging and off when full, so both products read the same.
+
+- A cable into a switched-off unit is a VBUS wake. `boot_path` returns `BootPath::Charge` with no button held. The path is decided before bring-up, as a refusal is, so it starts no receiver, no GNSS, no link and no NVS, and holds the radio in reset.
+- `ChargePath` polls the lines every `kChargePassMs`. The lamp is red while the charger line asserts. The path switches the unit off once the line has stayed released for `kChargerSettleMs`, which outlasts the charger's start, and that wait starts again on every assertion and on every VBUS rising (USBDETECTED). A cable pulled switches it off at once.
+- A press brings the device up in place once released, with the sign on a wake press gets, because a press still down would count towards the 2 s hold.
+- A switch-off with the cable in restarts into the charge path instead of SYSTEM OFF. `main_loop` reads VBUS in the same step that would enter SYSTEM OFF, and `PowerDown::system_off` reads USBDETECTED once more after the power-down walk, because a cable plugged in during either raises no wake from SYSTEM OFF.
+- The lamp is parked before SYSTEM OFF, because SYSTEM OFF keeps the GPIOs and a lit lamp would run on the cell.
+
+A top-up on the cable after the charge ended shows nothing, because the unit sleeps through it. The design accepts that.
+
+`../../test/tla/ChargeLamp.tla` models these paths with the cable, the charger line, the button and a fault moving between any two steps, and TLC holds them to the rules above (`../../test/tla/README.md`). Each rule dropped gives a counterexample, and each counterexample is a host test.
+
+## What a restart resumes
+
+`Underway` is kept through a reset in the platform's retained byte, so a fault never turns a unit that was going dark into a running one. `boot_path` reads it only after a watchdog, a lockup or a software reset, because a wake from SYSTEM OFF or a power-on has nothing under way.
+
+| Underway | Set when | A restart goes to |
+|---|---|---|
+| `Running` | a boot runs the device | a running device, whatever the cable: a fault in flight must not switch the unit off |
+| `SwitchingOff` | a shutdown that ends switched off starts parking, or a boot is refused | the refusal, or the charge path on the cable |
+| `Charging` | the charge path starts | the charge path |
+
+A cable-mode restart after the cable came back during the park writes `Running` first, and a switch-off on the cable restarts with `Charging`.
+
+The byte is GPREGRET2, `power_retention` in each board's devicetree, laid out in `retained.h`: the glass word, `went_dark_flat` and `Underway` under the magic `0xc0`. A power-on clears the register, and a byte under another magic reads as nothing kept, the images before `Underway` included, which kept theirs under `0xa8`.
 
 ## Time in state, because there is no current
 

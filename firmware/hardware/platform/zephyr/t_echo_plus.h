@@ -149,6 +149,7 @@ class TEchoPlus {
     }
     bool read_divider_mv(uint16_t& out_mv) { return battery_.read_mv(out_mv); }
     bool external_power() { return zephyr::Battery::external_power(); }
+    static events::ChargerLine charger_line() { return events::ChargerLine::Unread; }
 
     // INFO: fc 11nov26 asks no part: a global's constructor calls it before the watchdog
     ports::Capabilities capabilities() const {
