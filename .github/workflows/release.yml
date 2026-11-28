@@ -40,7 +40,7 @@ jobs:
       - name: the production key is committed, and is not the development one
         run: |
           test -f firmware/keys/production.pub.pem \
-            || { echo "FAIL: no firmware/keys/production.pub.pem (firmware/keys/README.md)"; exit 1; }
+            || { echo "FAIL: no firmware/keys/production.pub.pem"; exit 1; }
           ! cmp -s firmware/keys/production.pub.pem firmware/keys/development.pub.pem \
             || { echo "FAIL: production.pub.pem is the development key"; exit 1; }
 

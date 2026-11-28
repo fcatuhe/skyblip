@@ -39,7 +39,7 @@ def main():
     for violation in found:
         print(violation, file=sys.stderr)
     if found:
-        print(f"FAIL: {len(found)} includes reach past the C++ standard library (firmware/protocols/README.md)",
+        print(f"FAIL: {len(found)} includes reach past the C++ standard library",
               file=sys.stderr)
         return 1
     print("OK: every angle include under firmware/protocols/ is the C++ standard library.")

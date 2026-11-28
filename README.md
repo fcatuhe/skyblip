@@ -79,12 +79,12 @@ Some of what this tree compiles in names skyBlip and nobody else. A product buil
 
 | Identity | Where | What a copy does |
 |---|---|---|
-| ADS-L address table 58 and manufacturer prefix 0 | `firmware/core/settings/address.h` (`kSkyblipAddressMappingTable`, `kSkyblipManufacturerPrefix`) | applies to the ADS-L registry (`registry@ads-l.aero`) for its own: the registry assigned these to skyBlip, ticket #228794 ([`firmware/protocols/adsl/`](firmware/protocols/adsl/README.md)) |
+| ADS-L address table 58 and manufacturer prefix 0 | `firmware/core/settings/address.h` (`kSkyblipAddressMappingTable`, `kSkyblipManufacturerPrefix`) | applies to the ADS-L registry (`registry@ads-l.aero`) for its own: the registry assigned these to skyBlip, ticket #228794 ([`firmware/protocols/adsl/`](firmware/protocols/adsl)) |
 | USB Product ID 0x5AFE under pid.codes' Vendor ID 0x1209 | `firmware/test/twister/meshtracker_x1/prj.conf`, the X1 smoke image. The products run no USB device | requests its own PID from pid.codes. No host tool, udev rule or WebSerial filter in this repository matches on it |
 | USB manufacturer and product strings `skyBlip`, `skyBlip Bravo` | the same `prj.conf` | names its own product |
 | Bluetooth names `skyBlip Go`, `skyBlip Go+`, `skyBlip Bravo`, with the serial behind them | `CONFIG_BT_DEVICE_NAME` in each `prj.conf`, `firmware/products/skyblip_go/product.h`, `firmware/products/skyblip_bravo/name.h`, `firmware/core/identity/` | names its own product, so a companion app does not take it for a skyBlip |
 | Bluetooth service and characteristic UUIDs, base `69c21300-0187-4204-a91d-02eb8858b440` | `firmware/hardware/platform/zephyr/skyblip_uuid.h` | draws its own 128-bit base |
-| MCUboot signing keys | `firmware/keys/development.pub.pem`, `firmware/keys/production.pub.pem` | signs with keys of its own ([`firmware/keys/`](firmware/keys/README.md)) |
+| MCUboot signing keys | `firmware/keys/development.pub.pem`, `firmware/keys/production.pub.pem` | signs with keys of its own ([`server/DEPLOYMENT.md`](server/DEPLOYMENT.md#firmware-signing-keys)) |
 | MCUboot image vendor name `skyblip.eu` | `CONFIG_MCUBOOT_IMGTOOL_UUID_VID_NAME` in `firmware/products/common/prj.conf` | sets its own domain, from which imgtool derives the image's vendor UUID |
 | The skyblip.eu server key, id `8c06724d` | `firmware/keys/server.pub`, compiled in by `firmware/cmake/skyblip.cmake` | runs its own activation server with its own key, or leaves `CONFIG_SKYBLIP_ACTIVATION` off |
 

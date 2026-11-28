@@ -5,7 +5,7 @@ description: Find what to improve in the briefing app, skyblip.eu or the firmwar
 
 # Improve skyBlip
 
-skyBlip records every request, job, error, activation and every step a browser takes with a device as an event, with no words a pilot typed in it. Ahoy records the site's visits, the pages they view and the links out they click, as the server README's Admin and analytics section says. This skill reads both, picks the change worth making, and comes back after the deploy to see whether it worked. `server/app/models/event/catalog.yml` lists what is recorded.
+skyBlip records every request, job, error, activation and every step a browser takes with a device as an event, with no words a pilot typed in it. Ahoy records the site's visits, the pages they view and the links out they click (`server/app/models/analytics/`). This skill reads both, picks the change worth making, and comes back after the deploy to see whether it worked. `server/app/models/event/catalog.yml` lists what is recorded.
 
 ## Read the numbers
 

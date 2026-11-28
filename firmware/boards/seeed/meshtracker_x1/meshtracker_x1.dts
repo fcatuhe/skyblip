@@ -5,7 +5,7 @@
 #include <zephyr/dt-bindings/gpio/gpio.h>
 #include <zephyr/dt-bindings/i2c/i2c.h>
 
-/* TODO: fc 11nov26 every pin and address here is from the sources in README.md, unverified until #169 benches a unit */
+/* TODO: fc 11nov26 every pin and address here is from SoftRF, Meshtastic and Seeed, unverified until #169 benches a unit */
 / {
 	model = "Seeed SenseCAP MeshTracker X1";
 	compatible = "seeed,meshtracker-x1";
