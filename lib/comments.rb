@@ -52,7 +52,7 @@ class Comments
       when :c_like then c_comments(source)
       when :ruby then ruby_comments(source)
       when :python then python_comments(source)
-      when :js then full_lines(source, %r{\A\s*(//|/\*)})
+      when :js then js_comments(source)
       when :markup then source.each_line.with_index(1).filter_map { |text, line| [ line, text[/<%#.*|<!--.*/], false ] if text.match?(/<%#|<!--/) }
       when :hash then full_lines(source, /\A\s*#/)
       else []
@@ -117,6 +117,80 @@ class Comments
         number_from = nil
       end
       spans.map { |from, to| [ source[0...from].count("\n") + 1, source[from...to], line_alone?(source, from, to) ] }
+    end
+
+    def js_comments(source)
+      spans = []
+      contexts = [ :code ]
+      braces = [ 0 ]
+      at = 0
+      while at < source.size
+        char = source[at]
+        if contexts.last == :template
+          if char == "\\"
+            at += 2
+          elsif char == "`"
+            contexts.pop
+            at += 1
+          elsif source[at, 2] == "${"
+            contexts.push(:code)
+            braces.push(0)
+            at += 2
+          else
+            at += 1
+          end
+        elsif source[at, 2] == "//"
+          ending = source.index("\n", at) || source.size
+          spans << [ at, ending ]
+          at = ending
+        elsif source[at, 2] == "/*"
+          ending = source.index("*/", at + 2) + 2
+          spans << [ at, ending ]
+          at = ending
+        elsif char == "'" || char == '"'
+          at = line_string_end(source, at, char)
+        elsif char == "/" && regex_may_start?(source, at)
+          at = line_string_end(source, at, "/")
+        elsif char == "`"
+          contexts.push(:template)
+          at += 1
+        elsif char == "{"
+          braces[-1] += 1
+          at += 1
+        elsif char == "}" && braces.last.zero? && contexts.size > 1
+          contexts.pop
+          braces.pop
+          at += 1
+        else
+          braces[-1] -= 1 if char == "}"
+          at += 1
+        end
+      end
+      spans.map { |from, to| [ source[0...from].count("\n") + 1, source[from...to], line_alone?(source, from, to) ] }
+    end
+
+    def line_string_end(source, at, quote)
+      at += 1
+      in_class = false
+      until at >= source.size || source[at] == "\n"
+        char = source[at]
+        if char == "\\"
+          at += 2
+          next
+        end
+        in_class = true if quote == "/" && char == "["
+        in_class = false if quote == "/" && char == "]"
+        return at + 1 if char == quote && !in_class
+        at += 1
+      end
+      at
+    end
+
+    def regex_may_start?(source, at)
+      back = at - 1
+      back -= 1 while back >= 0 && source[back].match?(/\s/)
+      back.negative? || source[back].match?(%r{[(,=:\[!&|?{};+\-*%<>~^]}) ||
+        source[[ back - 6, 0 ].max..back].match?(/\b(return|typeof|case|in|of|delete|void|throw|new|yield|await)\z/)
     end
 
     def python_comments(source)

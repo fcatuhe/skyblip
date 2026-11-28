@@ -51,9 +51,21 @@ class CommentsTest < Minitest::Test
     assert_equal [ [ 6, "# why" ] ], lines("a.py", source)
   end
 
-  def test_a_js_line_comment_is_found_and_a_url_is_not
-    source = "const url = 'https://skyblip.eu';\n  // why\nconst b = 1;\n"
-    assert_equal [ [ 2, "// why" ] ], lines("a.js", source)
+  def test_a_js_comment_is_found_and_a_url_is_not
+    source = "const url = 'https://skyblip.eu';\n  // why\nconst b = 1; /* what */\n"
+    assert_equal [ [ 2, "// why" ], [ 3, "/* what */" ] ], lines("a.js", source)
+  end
+
+  def test_js_template_strings_and_regexes_hide_no_comment
+    source = <<~'JS'
+      const fixture = `
+      // example
+      ${items.map((item) => `/* ${item} */`).join("")}
+      `;
+      const quote = /['`"]/.test(text) ? 1 : 2 / 3;
+      const half = total / 2; // why
+    JS
+    assert_equal [ [ 6, "// why" ] ], lines("a.mjs", source)
   end
 
   def test_an_erb_comment_is_found_and_strict_locals_are_not
