@@ -19,3 +19,5 @@ __pycache__/
 # TLC writes its states and error traces beside the spec it checks
 firmware/test/tla/states/
 firmware/test/tla/*_TTrace_*.tla
+server/test/tla/states/
+server/test/tla/*_TTrace_*.tla
