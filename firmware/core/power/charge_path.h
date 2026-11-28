@@ -16,6 +16,12 @@ constexpr uint32_t kChargerSettleMs = 2000;
 
 enum class ChargeVerdict : uint8_t { Stay, Run, Off };
 
+// INFO: fc 28nov26 a restart writes no UF2 magic, so a cable in never cancels an armed recovery
+constexpr bool restarts_into_charge(bool charges_while_off, bool recovery_armed,
+                                    bool external_power_rose) {
+    return charges_while_off && !recovery_armed && external_power_rose;
+}
+
 struct ChargeLines {
     bool external_power{false};
     bool external_power_rose{false};

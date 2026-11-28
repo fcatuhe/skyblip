@@ -73,3 +73,12 @@ TEST_CASE("charge: a press still brings the device up once the cable is gone") {
     CHECK(path.step(100, ChargeLines{}) == ChargeVerdict::Stay);
     CHECK(path.step(100 + kReleaseSettleMs, ChargeLines{}) == ChargeVerdict::Run);
 }
+
+// Greptile on #624: a cable in during a recovery's park restarted into the charge path, and the
+// restart overwrote the UF2 magic, so the recovery the pilot asked for was lost.
+TEST_CASE("charge: a cable in during the walk restarts into the path, but never a recovery") {
+    CHECK(restarts_into_charge(true, false, true));
+    CHECK_FALSE(restarts_into_charge(true, true, true));
+    CHECK_FALSE(restarts_into_charge(true, false, false));
+    CHECK_FALSE(restarts_into_charge(false, false, true));
+}

@@ -14,6 +14,7 @@
 #include <zephyr/sys/poweroff.h>
 #include <zephyr/sys/reboot.h>
 
+#include "core/power/charge_path.h"
 #include "core/power/reset_reason.h"
 #include "core/power/retained.h"
 #include "core/power/shutdown.h"
@@ -89,7 +90,9 @@ class PowerDown : protected power::PowerDownSink {
         // INFO: fc 05aug26 after the walk, which arms a level wake: a stale DETECT wakes us at once
         clear_stale_latches();
         // INFO: fc 28nov26 the walk takes milliseconds, and a cable in during it raises no wake
-        if (charges_while_off_ && take_external_power_rose()) restart(power::Underway::Charging);
+        if (power::restarts_into_charge(charges_while_off_, Dfu::recovery_armed(),
+                                        take_external_power_rose()))
+            restart(power::Underway::Charging);
         sys_poweroff();
     }
 
