@@ -131,7 +131,7 @@ Bravo writes one `Receiver`, one `Framing`, one `Screening`, one `Drain` and one
 | `part_mode` anything but `receive` while `listening` | the part left receive and the driver did not notice |
 | `part_packets` rising while `frames` does not | the part decodes frames that never reach the driver: a lost IRQ edge or a FIFO read |
 | `framing_resyncs` rising, in `reception` | the FIFO held bytes no frame owns, and the driver emptied it rather than read frames shifted across two |
-| `missed_edges` rising | a timed sweep found the FIFO past its IRQ level, so the edge never woke the thread |
+| `missed_edges` rising | a timed sweep woke with the IRQ line already high: the part raised an edge no interrupt delivered. Before #623 it counted every sweep that found the FIFO past its IRQ level, which a frame crossing it just after the sweep woke also does |
 | `noise_dbm` well above its usual floor | the band is jammed or the front end desensed |
 | `frames` rising, `crc` rising as fast | frames heard and refused, as #277 measured on the bench |
 | `rearms` or `resets` rising | the driver's own recovery ran, after 30 s of silence or a fault |

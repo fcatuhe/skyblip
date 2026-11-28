@@ -122,7 +122,7 @@ A DF17 one or two bits from sound is repaired, not refused (`../../../protocols/
 
 The screen cannot win back the air a noise frame takes. The part has no re-trigger: after a detection it reads 112 bits whatever arrives, so each detection blinds it for about 140 us (ADSBee #313). At 1100 detections a second that is about 15% of real frames.
 
-If the GPIO driver refuses the trigger, at start or when a reset re-arms it, the thread sweeps every 3 ms, and the diagnostics' `irq_armed` reads false. A sweep that finds 10 frames or more while the trigger is armed counts a `missed_edge`.
+If the GPIO driver refuses the trigger, at start or when a reset re-arms it, the thread sweeps every 3 ms, and the diagnostics' `irq_armed` reads false. A sweep that wakes with the trigger armed and the IRQ line already high counts a `missed_edge`: the part raised the line and no interrupt woke the thread. The count used to take any sweep that found 11 frames or more. The 28 Nov capture counted 604 of those in 92 min, with no overflow and the FIFO never past 12 frames. They fell at 450 to 900 frames a second, where the 11th frame lands near the 20 ms sweep, and almost never in floods, where the IRQ always comes first. A frame that crosses the level after the sweep wakes raises an edge the next wake takes, so those were races, not lost edges. A lost edge in a flood would have left the FIFO to the 20 ms sweep and overflowed it.
 
 The driver leaves out RadioLib's DC-DC workaround, `setDCDCworkaround()` (`67d7121`, #1864), as SoftRF does: neither selects the DC-DC converter, and SetRegMode's default is SIMO_OFF, the LDOs (DS 6.3.18).
 

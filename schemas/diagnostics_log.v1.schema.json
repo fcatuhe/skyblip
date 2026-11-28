@@ -365,7 +365,7 @@
     "command_errors": {"type": "integer", "minimum": 0, "maximum": 255,
                        "description": "receiver. Commands the LR2021 answered CMD_FAIL or CMD_PERR since boot, the low 8 bits, payload byte 10. Readers subtract"},
     "missed_edges": {"type": "integer", "minimum": 0, "maximum": 255,
-                     "description": "receiver. Wakes of the receiver thread that found frames with no IRQ edge to wake it, since boot, the low 8 bits, payload byte 11. Readers subtract. Each one held frames up to a 250 ms health tick. Always 0 on the host"},
+                     "description": "receiver. Timed sweeps of the receiver thread that woke with the IRQ line already high, an edge no interrupt delivered, since boot, the low 8 bits, payload byte 11. Readers subtract. Before #623 it counted every sweep that found the FIFO past its IRQ level, mostly a frame crossing it after the sweep woke. Always 0 on the host"},
     "threshold_dbm": {"type": "integer", "minimum": -128, "maximum": 127,
                       "description": "receiver. The OOK detection threshold read back from the LR2021's register 0xF30E14, dBm, payload byte 13. The driver writes none, so the part holds its own, -105 dBm at 3076 kHz as Bravo reads it: any other value means the part lost its setup. Absent unless probed"},
     "part_mode": {"type": "string",

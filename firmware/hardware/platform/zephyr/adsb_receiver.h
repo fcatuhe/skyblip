@@ -120,12 +120,13 @@ class AdsbReceiver : public ports::AdsbReceiver {
                 park();
                 return;
             }
+            // INFO: fc 28nov26 a line already high when a sweep wakes is an edge no ISR saw
+            const bool raised = radio_.irq_asserted();
             const uint32_t started = k_cycle_get_32();
             const uint32_t drained = drain();
             if (edge) edge_wakes_++;
             if (drained == 0) empty_wakes_++;
-            // INFO: fc 27nov26 a sweep finding the FIFO past its IRQ level means an edge was lost
-            if (!edge && irq_wakes_ && drained >= parts::lr2021::kFifoHighFrames) missed_edges_++;
+            if (!edge && irq_wakes_ && raised) missed_edges_++;
             health();
             probe();
             const uint64_t spent_us = k_cyc_to_us_floor64(k_cycle_get_32() - started);

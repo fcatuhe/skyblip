@@ -327,7 +327,8 @@ def verdicts(run, floor, usual):
         found.append("the part decoded %d packets the driver never read: IRQ edge or FIFO"
                      % total["part_packets"])
     if total["missed_edges"]:
-        found.append("%d wakes found frames with no IRQ edge" % total["missed_edges"])
+        found.append("%d sweeps woke with the IRQ line already high, an edge no interrupt "
+                     "delivered" % total["missed_edges"])
     if rise >= NOISE_RISE_DB:
         found.append("noise %+d dB over the run's median: jammed or desensed" % rise)
     frames_per_s = total["frames"] / duration(run)
