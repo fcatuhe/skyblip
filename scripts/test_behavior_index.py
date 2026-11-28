@@ -105,19 +105,21 @@ class Pages(unittest.TestCase):
         self.assertLess(main, details)
         self.assertLess(details, fold_end)
         self.assertEqual(page.count("a stable press emits exactly one event"), 1)
-        self.assertIn("- a stable press emits exactly one event "
-                      f"([test_button.cpp](../../firmware/{BUTTON}))", page[main:details])
+        self.assertIn(f"### [{BUTTON}](../../firmware/{BUTTON})\n\n**button**\n\n"
+                      "- a stable press emits exactly one event", page[main:details])
         for claim in ("a bounce emits nothing", "a count in [0, 256) wraps once",
                       "a fault reads as two beeps"):
             self.assertEqual(page.count(claim), 1)
             self.assertIn(claim, page[details:fold_end])
-        self.assertIn("- a count in [0, 256) wraps once "
-                      f"([test_button.cpp](../../firmware/{BUTTON}))", page)
+        self.assertIn(f"### [{BUTTON}](../../firmware/{BUTTON})\n\n**button**\n\n"
+                      "- a bounce emits nothing\n- a count in [0, 256) wraps once\n",
+                      page[details:fold_end])
 
     def test_a_page_with_no_main_case_hides_nothing(self):
         page = behavior_index.render_pages(cases())["protocols-adsl-conformance.md"]
         self.assertNotIn("<details>", page)
-        self.assertIn("## Claims\n\n**ADS-L.4.SRD860.C.2.5**\n\n- the two channels", page)
+        self.assertIn(f"## Claims\n\n### [{SLOT}](../../firmware/{SLOT})\n\n"
+                      "**ADS-L.4.SRD860.C.2.5**\n\n- the two channels", page)
 
     def test_the_go_pages_and_bravo_are_areas_apart_from_products(self):
         area_of = behavior_index.area_of
@@ -135,8 +137,8 @@ class Index(unittest.TestCase):
         self.assertIn("| [core - the logic the radio and the screen are built on]"
                       "(behavior/core.md) | 4 | 1 |", index)
         self.assertIn("(behavior/protocols-adsl-conformance.md) | 1 | 0 |", index)
-        self.assertIn("**button**\n\n- a stable press emits exactly one event "
-                      f"([test_button.cpp](../firmware/{BUTTON}))", index)
+        self.assertIn(f"### [{BUTTON}](../firmware/{BUTTON})\n\n**button**\n\n"
+                      "- a stable press emits exactly one event", index)
         self.assertNotIn("a bounce emits nothing", index)
 
     def test_with_no_main_case_the_index_says_so(self):
@@ -177,12 +179,6 @@ class Writing(unittest.TestCase):
             self.assertEqual(kept.read(), "A page someone is writing.")
         self.assertFalse(os.path.exists(self.output))
 
-
-class Subjects(unittest.TestCase):
-    def test_render_subjects_keeps_its_output(self):
-        self.assertEqual(
-            behavior_index.render_subjects(["b: two", "a: one", "b: three"]),
-            ["**a**\n", "- one", "", "**b**\n", "- three", "- two", ""])
 
 
 if __name__ == "__main__":

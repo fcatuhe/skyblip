@@ -80,13 +80,16 @@ class AdslConformance(unittest.TestCase):
 
     def test_a_clause_lists_the_component_before_the_device_with_each_file(self):
         text = rendered()
-        component = text.index("- the two channels are 868.2 and 868.4 MHz (`" + COMPONENT)
-        device = text.index("- consecutive Traffic transmissions change frequency (`" + DEVICE)
-        self.assertLess(component, device)
+        self.assertIn(f"### ADS-L.4.SRD860.C.2.5 Frequency Diversity\n\n"
+                      f"`{COMPONENT}`\n"
+                      "- the two channels are 868.2 and 868.4 MHz\n\n"
+                      f"`{DEVICE}`\n"
+                      "- consecutive Traffic transmissions change frequency", text)
 
     def test_a_skipped_case_says_why_under_its_clause(self):
         self.assertIn("### ADS-L.4.SRD860.C.1 Introduction\n\n"
-                      "- ADS-L runs on two bands (`" + COMPONENT + "`)\n"
+                      f"`{COMPONENT}`\n"
+                      "- ADS-L runs on two bands\n"
                       "  > Skipped, prose: an introduction to the bands", rendered())
 
     def test_two_clauses_with_one_number_share_one_heading(self):
@@ -97,12 +100,14 @@ class AdslConformance(unittest.TestCase):
     def test_the_appendix_the_unit_tests_and_en_300_220_have_their_cases(self):
         text = rendered()
         self.assertIn("### ADS-L.4.SRD860.APPENDIX Performance information\n\n"
+                      f"`{DEVICE}`\n"
                       "- the transmitter sits inside the nominal power", text)
         self.assertIn("### EN 300 220-1 5.21.1 Description\n\n"
+                      f"`{PART1}`\n"
                       "- a burst goes out below the CCA threshold", text)
-        self.assertIn("### " + UNIT, text)
-        self.assertIn("- a frame survives one flipped bit", text)
-        self.assertIn(f"- a frame survives two flipped bits (`{UNIT}`)\n"
+        self.assertIn(f"### `{UNIT}`\n\n**adsl**\n\n"
+                      "- a frame survives one flipped bit\n"
+                      "- a frame survives two flipped bits\n"
                       "  > Skipped, optional: no second repair pass", text)
 
     def test_an_en_300_220_case_without_a_clause_stops_the_report(self):
@@ -173,17 +178,21 @@ class AdsbConformance(unittest.TestCase):
     def test_a_clause_lists_the_component_before_the_device_with_each_file(self):
         text = self.rendered()
         self.assertIn("### DO-260B 2.2.4.3.4.7 Message Reception\n\n"
-                      f"- a frame with valid parity is accepted (`{ADSB_COMPONENT}`)\n"
-                      f"- a framed burst reaches the decoder (`{ADSB_DEVICE}`)", text)
+                      f"`{ADSB_COMPONENT}`\n"
+                      "- a frame with valid parity is accepted\n\n"
+                      f"`{ADSB_DEVICE}`\n"
+                      "- a framed burst reaches the decoder", text)
 
     def test_a_skipped_case_says_why_under_its_clause(self):
         self.assertIn("### DO-260B 2.2.4.3.4 Receiver Signal Processing\n\n"
-                      f"- the receiver meets its sensitivity target (`{ADSB_DEVICE}`)\n"
+                      f"`{ADSB_DEVICE}`\n"
+                      "- the receiver meets its sensitivity target\n"
                       "  > Skipped, unmeasured: no bench measurement yet", self.rendered())
 
     def test_a_marked_clause_says_why_after_the_cases_of_its_clause(self):
-        self.assertIn(f"- a framed burst reaches the decoder (`{ADSB_DEVICE}`)\n"
-                      "- a doubtful bit is repaired (`test/adsb/clauses.txt`)\n"
+        self.assertIn("- a framed burst reaches the decoder\n\n"
+                      "`test/adsb/clauses.txt`\n"
+                      "- a doubtful bit is repaired\n"
                       "  > Skipped, not implemented: the radio hands up no doubtful bit", self.rendered())
 
     def test_a_mark_in_the_listing_becomes_a_skipped_claim(self):
