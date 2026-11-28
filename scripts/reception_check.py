@@ -336,6 +336,11 @@ def verdicts(run, floor, usual):
                      "an empty sky")
     if total["frames"] and total["crc"] >= total["frames"] - total["unsupported"]:
         found.append("%d frames heard, every one refused for parity" % total["frames"])
+    if any(second.screening for second in run) and total["frames"] \
+            and not total["squitters"] + total["all_calls"]:
+        found.append("%d frames read and no squitter or all-call passed its parity: a lost "
+                     "setup or a shifted FIFO, which the driver brings up after 1000 frames"
+                     % total["frames"])
     if total["folded"] and not total["positions"]:
         found.append("%d messages folded and no position decoded" % total["folded"])
     if total["rearms"] or total["resets"]:

@@ -38,6 +38,7 @@ class Lr2021 {
     Status start_receive();
     Lr2021Event poll(uint8_t* frames, size_t capacity);
     bool service(uint32_t elapsed_ms, uint32_t silence_ceiling_ms);
+    void screened(uint8_t frames, uint8_t sound);
     Status sample(ports::ReceiverProbe& probe);
     Status sleep();
     void park();
@@ -105,6 +106,8 @@ class Lr2021 {
     uint8_t rx_boost_{0};
     uint32_t since_frame_ms_{0};
     uint32_t out_of_receive_ms_{0};
+    uint32_t unsound_frames_{0};
+    uint32_t since_sound_ms_{0};
     uint32_t rearms_{0};
     uint32_t resets_{0};
     uint32_t command_errors_{0};
@@ -256,6 +259,9 @@ constexpr uint32_t kOokQuirkData = 0x18;
 
 // INFO: fc 28nov26 ADSBee 1421 re-arms a part it has not read in Rx for 1 s (kRxHealthTimeoutMs)
 constexpr uint32_t kReceiveLossCeilingMs = 1000;
+// INFO: fc 28nov26 ADSBee 1421 brings the part up after 1000 frames with no valid one, 2 s apart
+constexpr uint32_t kUnsoundCeilingFrames = 1000;
+constexpr uint32_t kUnsoundCeilingMs = 2000;
 
 // INFO: fc 11nov26 DS 4.2 asks NRESET low for 100 us at least
 constexpr uint32_t kResetLowUs = 100;

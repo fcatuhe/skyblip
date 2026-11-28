@@ -149,8 +149,9 @@ class AdsbReceiver : public ports::AdsbReceiver {
         poll_us_ += k_cyc_to_us_floor64(polled_until - polled);
         if (event.type != parts::Lr2021EventType::Frame) return 0;
         k_sched_lock();
-        hand_over(batch_, event, woke_us, statistics_, out_);
+        const uint8_t sound = hand_over(batch_, event, woke_us, statistics_, out_);
         k_sched_unlock();
+        radio_.screened(event.frames, sound);
         return event.frames;
     }
 

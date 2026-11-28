@@ -11,16 +11,24 @@
 using namespace skyblip;
 using parts::Lr2021;
 using parts::Lr2021EventType;
+using parts::Lr2021Mode;
+namespace chip = skyblip::parts::lr2021;
 
 namespace {
 
 constexpr uint32_t kSilenceCeilingMs = 30000;
+constexpr uint8_t kBatchFrames = static_cast<uint8_t>(chip::kFifoFrames);
 
 bool hears(models::Lr2021& part, Lr2021& radio) {
     const AdsbAir air = adsb_air(adsb::squitter(0x4840D6, 5, 4));
     if (!part.receive_air(air.chips, sizeof(air.chips))) return false;
     uint8_t frame[adsb::kFrameBytes]{};
     return radio.poll(frame, sizeof(frame)).type == Lr2021EventType::Frame;
+}
+
+void unsound(Lr2021& radio, uint32_t frames) {
+    for (; frames >= kBatchFrames; frames -= kBatchFrames) radio.screened(kBatchFrames, 0);
+    if (frames != 0) radio.screened(static_cast<uint8_t>(frames), 0);
 }
 
 }  // namespace
@@ -56,4 +64,44 @@ TEST_CASE("lr2021: a part read in Rx again within the second is left alone") {
     (void)radio.poll(frame, sizeof(frame));
     CHECK_FALSE(radio.service(600, kSilenceCeilingMs));
     CHECK(radio.rearms() == 0);
+}
+
+// A part in Rx on a lost setup or a shifted FIFO reads healthy, and only the frames show it.
+TEST_CASE("lr2021: a thousand frames with no sound one bring the part up from NRESET") {
+    models::Lr2021 part;
+    Lr2021 radio = lr2021_receiving(part);
+    const int pulses = part.reset_pulses;
+    unsound(radio, chip::kUnsoundCeilingFrames - 1);
+    CHECK_FALSE(radio.service(chip::kUnsoundCeilingMs, kSilenceCeilingMs));
+    unsound(radio, 1);
+    CHECK(radio.service(1, kSilenceCeilingMs));
+    CHECK(radio.resets() == 1);
+    CHECK(radio.rearms() == 0);
+    CHECK(part.reset_pulses == pulses + 1);
+    CHECK(radio.mode() == Lr2021Mode::Receive);
+    CHECK(part.listening_for_adsb());
+    CHECK(hears(part, radio));
+
+    unsound(radio, chip::kUnsoundCeilingFrames);
+    CHECK_FALSE(radio.service(chip::kUnsoundCeilingMs - 1, kSilenceCeilingMs));
+}
+
+TEST_CASE("lr2021: noise is not enough for a bring-up until the time floor passes too") {
+    models::Lr2021 part;
+    Lr2021 radio = lr2021_receiving(part);
+    unsound(radio, 5 * chip::kUnsoundCeilingFrames);
+    CHECK_FALSE(radio.service(chip::kUnsoundCeilingMs - 1, kSilenceCeilingMs));
+    CHECK(radio.service(1, kSilenceCeilingMs));
+    CHECK(radio.resets() == 1);
+}
+
+TEST_CASE("lr2021: one sound frame starts the noise count and its clock again") {
+    models::Lr2021 part;
+    Lr2021 radio = lr2021_receiving(part);
+    unsound(radio, chip::kUnsoundCeilingFrames - 1);
+    CHECK_FALSE(radio.service(chip::kUnsoundCeilingMs, kSilenceCeilingMs));
+    radio.screened(kBatchFrames, 1);
+    unsound(radio, chip::kUnsoundCeilingFrames);
+    CHECK_FALSE(radio.service(chip::kUnsoundCeilingMs - 1, kSilenceCeilingMs));
+    CHECK(radio.resets() == 0);
 }

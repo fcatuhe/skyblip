@@ -164,6 +164,35 @@ TEST_CASE("bravo reception: an LR2021 that leaves receive on its own is re-armed
     CHECK(last.frames == 2);
 }
 
+// A stream of noise and no sound frame is what the latch of #550 looked like after a flood.
+TEST_CASE("bravo reception: frames that are all noise bring the LR2021 up again, then it hears") {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(2);
+    arm(rig);
+    AdsbAir noise = adsb_air(adsb::airborne_position(0x3C6586, 0, 48.51, 8.5, false, 1800));
+    noise.chips[10] ^= 0xCC;
+    noise.chips[12] ^= 0x0C;
+    for (int pass = 0; pass < 150; pass++) {
+        for (int i = 0; i < 10; i++)
+            rig.platform.radio().receive_air(noise.chips, sizeof(noise.chips));
+        rig.run_for(20);
+    }
+    rig.hear_aircraft(0x4CA2B1, 3000);
+    rig.seconds_with_fix(1);
+    const std::vector<diagnostics::Record> records = stop(rig);
+
+    diagnostics::Receiver last{};
+    REQUIRE(last_of(records, last));
+    CHECK(last.resets == 1);
+    CHECK(last.part_resets == 0);
+    CHECK(last.listening);
+    diagnostics::Screening screening{};
+    REQUIRE(last_of(records, screening));
+    CHECK(screening.squitters == 2);
+    CHECK(screening.parity_refused == 1500);
+}
+
 TEST_CASE("bravo reception: a power run leaves the five records out, as it does every second's") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);

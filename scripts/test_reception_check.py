@@ -128,6 +128,20 @@ class Outages(unittest.TestCase):
         sky.seconds(15, frames=40, part_packets=40, crc=40)
         self.assertIn("600 frames heard, every one refused for parity", sky.report())
 
+    def test_frames_with_no_sound_one_name_a_lost_setup_or_a_shifted_fifo(self):
+        sky = Sky()
+        sky.screening = {"fifo_peak_frames": 3, "queue_peak_frames": 5}
+        sky.seconds(20, **HEARING, squitters=20)
+        sky.seconds(15, frames=300, part_packets=300, parity_refused=240, replies=60)
+        self.assertIn("4500 frames read and no squitter or all-call passed its parity",
+                      sky.report())
+
+        hearing = Sky()
+        hearing.screening = {"fifo_peak_frames": 3, "queue_peak_frames": 5}
+        hearing.seconds(20, **HEARING, squitters=20)
+        hearing.seconds(15, frames=300, part_packets=300, parity_refused=299, all_calls=1)
+        self.assertNotIn("no squitter or all-call", hearing.report())
+
     def test_traffic_with_no_fix_is_an_outage_on_the_efb_and_not_in_the_receiver(self):
         sky = Sky()
         sky.seconds(20, **HEARING)

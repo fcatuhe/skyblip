@@ -73,6 +73,8 @@ Status Lr2021::probe() {
 
 Status Lr2021::begin() {
     reset_owed_ = false;
+    unsound_frames_ = 0;
+    since_sound_ms_ = 0;
     const Status status = bring_up();
     if (status != Status::Ok) mode_ = Lr2021Mode::Reset;
     return status;
@@ -207,11 +209,28 @@ bool Lr2021::service(uint32_t elapsed_ms, uint32_t silence_ceiling_ms) {
     }
     if (mode_ != Lr2021Mode::Receive) return false;
     since_frame_ms_ += elapsed_ms;
+    since_sound_ms_ += elapsed_ms;
     out_of_receive_ms_ = part_receiving_ ? 0 : out_of_receive_ms_ + elapsed_ms;
+    // INFO: fc 28nov26 a part handing up only noise lost its setup or framing, which a re-arm keeps
+    if (unsound_frames_ >= lr2021::kUnsoundCeilingFrames &&
+        since_sound_ms_ >= lr2021::kUnsoundCeilingMs) {
+        (void)reinitialise();
+        return true;
+    }
     if (out_of_receive_ms_ < lr2021::kReceiveLossCeilingMs && since_frame_ms_ < silence_ceiling_ms)
         return false;
     if (rearm() != Status::Ok) (void)reinitialise();
     return true;
+}
+
+// INFO: fc 28nov26 sound means parity passed: a fifth of noise has a reply's format
+void Lr2021::screened(uint8_t frames, uint8_t sound) {
+    if (sound != 0) {
+        unsound_frames_ = 0;
+        since_sound_ms_ = 0;
+    } else {
+        unsound_frames_ += frames;
+    }
 }
 
 // INFO: fc 26nov26 bring-up cleared the reset source, so one seen here is a reset nobody asked for
