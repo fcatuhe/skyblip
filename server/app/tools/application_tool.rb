@@ -9,7 +9,6 @@ class ApplicationTool < MCP::Tool
     end
 
     private
-      # INFO: fc 14nov26 security: an admin demoted after connecting an agent reads nothing more through it
       def admin(server_context)
         User.find_by(id: server_context.auth_info.subject)&.then { it if it.admin? }&.tap { Rails.event.set_context(user_id: it.id) }
       end

@@ -34,7 +34,6 @@ class Briefing::PreferencesControllerTest < ActionDispatch::IntegrationTest
     assert_select "html[lang=en]"
   end
 
-  # The public site picks its language from the address, and its simulator is a briefing frame.
   test "the simulator a French public page embeds speaks French" do
     get "/fr/essayer"
     frame = css_select("turbo-frame#simulator_build").first

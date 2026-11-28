@@ -31,7 +31,6 @@ class Ownship::WidgetTest < ActiveSupport::TestCase
     assert_equal Ownship::AircraftType.default.ownship, @widget.ownship
   end
 
-  # skyship.cpp static_asserts the compiled symbol's size and hot spot, so the glider, which fits the device, still cannot be compiled.
   test "a drawing of another size than the compiled symbol is refused" do
     error = assert_raises(Ownship::Widget::Unfit) { @widget.compile(Ownship::AircraftType.find("glider").ownship) }
 

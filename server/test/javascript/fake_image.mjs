@@ -53,7 +53,6 @@ function tlvArea(magic, entries) {
   return area;
 }
 
-// INFO: fc 15nov26 the class hashes the firmware's product directory, skyblip_go, not the product the link names
 export function imageClass(product) {
   return uuid5(uuid5(fromHex(DNS_NAMESPACE), 'skyblip.eu'), `skyblip_${product}`);
 }

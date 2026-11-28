@@ -125,14 +125,12 @@ test('a code the registry does not hold stays a number for a person to read', ()
   assert.deepEqual(decodeFrame(bytes('a10018c8')), { command: 200 });
 });
 
-// One grammar for the three readers of the link: the firmware's, blip.py's and the pages'.
 test('what the shared vectors say is not a frame is refused', () => {
   for (const { hex: frame, why } of [...VECTORS.not_frames, ...VECTORS.no_command]) {
     assert.throws(() => decodeFrame(bytes(frame)), FrameError, why);
   }
 });
 
-// The same refusals as blip.py's encoder, so a page cannot send what blip.py would not.
 test('what the shared vectors say is not encodable is refused before anything is sent', () => {
   for (const { fields, why } of VECTORS.not_encodable) {
     assert.throws(() => encodeFrame(fields), FrameError, why);

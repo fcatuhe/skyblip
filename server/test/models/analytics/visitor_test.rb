@@ -58,8 +58,6 @@ class Analytics::VisitorTest < ActiveSupport::TestCase
     compute_all
   end
 
-  # --- Metrics ---
-
   test "metrics include visits views events and duration" do
     visitor = Analytics::Visitor.new(visitor_token: "visitor-1")
     metrics = visitor.metrics
@@ -83,8 +81,6 @@ class Analytics::VisitorTest < ActiveSupport::TestCase
 
     assert_equal 240, visitor.metrics[:visit_duration]
   end
-
-  # --- Metadata ---
 
   test "metadata reflects latest visit" do
     visitor = Analytics::Visitor.new(visitor_token: "visitor-1")
@@ -125,15 +121,11 @@ class Analytics::VisitorTest < ActiveSupport::TestCase
     assert_equal 3, Analytics::Visitor.new(visitor_token: "visitor-1").metrics[:visits]
   end
 
-  # --- Source validation ---
-
   test "invalid source falls back to browser" do
     visitor = Analytics::Visitor.new(visitor_token: "visitor-1", source: "bogus")
 
     assert_equal "browser", visitor.source
   end
-
-  # --- Timeline (delegated) ---
 
   test "timeline includes events with type and properties" do
     visitor = Analytics::Visitor.new(visitor_token: "visitor-1", source: "all")

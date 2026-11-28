@@ -27,7 +27,6 @@ class OAuth::Code < ApplicationRecord
     end
   end
 
-  # INFO: fc 13oct26 PKCE before reuse: only a holder of the verifier revokes, a spent code from browser history cannot
   def redeem(client_id:, redirect_uri:, code_verifier:, resource: nil)
     if grant.client.document_url != client_id
       raise invalid("The authorization code was issued to another client")
@@ -52,7 +51,6 @@ class OAuth::Code < ApplicationRecord
         ActiveSupport::SecurityUtils.secure_compare(self.class.challenge_of(verifier), code_challenge)
     end
 
-    # INFO: fc 13oct26 concurrency: a code spends once, claim and tokens commit together, so a racing reuse revokes the winner's tokens too
     def claimed? = self.class.where(id:, redeemed_at: nil).update_all(redeemed_at: Time.current) == 1
 
     def reused

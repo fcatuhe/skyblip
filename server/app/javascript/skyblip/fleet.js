@@ -12,7 +12,6 @@ const PRODUCT_NAME = /^skyBlip (Go\+?|Bravo) ([0-9A-F]+)$/;
 const ACTIVATION_NAME = /^activate ([0-9A-F]+) skyBlip$/;
 const SLUG = /^(go|bravo|activate)-([0-9a-f]+)$/;
 
-// INFO: fc 11nov26 a Go and a Go+ of one address are one unit, since a T-Echo is one or the other for life
 export function slugOf(name) {
   const product = name?.match(PRODUCT_NAME);
   if (product) return `${product[1].startsWith('Go') ? 'go' : 'bravo'}-${product[2].toLowerCase()}`;
@@ -30,7 +29,6 @@ export function namesOf(slug) {
   return [];
 }
 
-// INFO: fc 17nov26 a Bravo and a Go not yet activated are named by their Bluetooth tag, an activated Go by its address
 function tagOfSlug(slug) {
   const [, kind, tag] = slug.match(SLUG) ?? [];
   return kind === 'bravo' || kind === 'activate' ? Number.parseInt(tag, 16) : null;
@@ -41,7 +39,6 @@ function productOfSlug(slug) {
   return kind === 'activate' ? 'go' : kind ?? null;
 }
 
-// INFO: fc 26nov26 a Go keeps its activation through an install over USB, and then advertises its address, which the page cannot know
 export function installedNames(product, tag) {
   const code = tag?.toString(16).toUpperCase().padStart(4, '0');
   if (product === 'go') return code ? { names: [`activate ${code} skyBlip`], namePrefixes: ['skyBlip Go'] } : { namePrefixes: ['activate', 'skyBlip Go'] };
@@ -225,7 +222,6 @@ export class Fleet {
     this.changed();
   }
 
-  // INFO: fc 11nov26 the browser's chooser is the only way to a device it never granted, so a new one always passes through it
   async connectNew({ activation = false, names = [], namePrefixes = [] } = {}) {
     const options = activation ? { namePrefixes: ['activate'] } : { names, namePrefixes };
     const device = await this.#choose(options, activation ? 'activation' : names.length > 0 || namePrefixes.length > 0 ? 'installed' : 'new');
@@ -246,7 +242,6 @@ export class Fleet {
     return unit;
   }
 
-  // INFO: fc 11nov26 getDevices() hands back permitted devices only behind a Chrome flag today, so most browsers connect nothing here
   restore() {
     this.#restored ??= this.#restore();
     return this.#restored;
@@ -274,7 +269,6 @@ export class Fleet {
     return new Updater({ device, returnEveryMs: this.#returnEveryMs, attestations: this.#attestations, onChange: state => this.#heard(unit, state) });
   }
 
-  // INFO: fc 14nov26 Chrome closes the chooser as NotFoundError both when the pilot cancels and when Bluetooth is off, and only the message tells them apart
   async #choose(options, filter, slug = null) {
     try {
       return await requestDevice(options);
@@ -326,7 +320,6 @@ export class Fleet {
     this.#units.set(slug, unit);
   }
 
-  // INFO: fc 11nov26 a browser that blocks site data still connects, it only forgets devices on reload
   #recall() {
     try {
       const records = JSON.parse(this.#storage?.getItem(STORAGE_KEY) ?? '[]');
@@ -348,7 +341,6 @@ export class Fleet {
 
 let shared = null;
 
-// INFO: fc 11nov26 Turbo swaps pages without reloading this module, so every link outlives the page that opened it | 25nov26 and a reload for new assets waits
 export function joinFleet(listener) {
   if (!shared) {
     shared = new Fleet({ storage: localStorageOrNull('it will not remember devices'), attestations: attestationServer() });

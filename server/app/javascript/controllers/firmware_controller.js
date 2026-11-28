@@ -140,7 +140,6 @@ export default class extends Controller {
     this.changesTarget.hidden = sections.length === 0
   }
 
-  // INFO: fc 11nov26 a base image for a hub that lacks its blob would install, then revert, so the page swaps in the full one of that release
   #upgradeToFull(unit, state) {
     if (state.notice?.key !== "needs_full" || taken(unit)) return
     const base = [...(this.shelf?.options ?? [])].find(option => option.value.split("/").pop() === state.file?.name)
@@ -161,7 +160,6 @@ export default class extends Controller {
     else this.installTarget.textContent = this.installTarget.dataset.label
   }
 
-  // INFO: fc 15nov26 the changelog lands above Install, so Install waits for its frame to load or fail
   #changelogSettled() {
     return Boolean(this.changelogLanded || this.element.querySelector("template[data-changes]"))
   }
@@ -232,7 +230,6 @@ export default class extends Controller {
     this.messageTarget.replaceChildren(...lines.map(line => Object.assign(document.createElement("span"), { textContent: line })))
   }
 
-  // INFO: fc 14nov26 the journal sends the install report as device.install_reported, so the page only says it was received
   #report(state, cause) {
     this.reportTarget.hidden = !reportShown({ image: state.image, cause })
   }

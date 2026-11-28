@@ -36,7 +36,6 @@ class Activation::Registration
     challenge.spend
 
     key = nil
-    # INFO: fc 18oct26 signed inside the transaction that bound the key, so an admin's revocation lands before or after, never between
     code = Unit.transaction do
       key = Unit.register(device_id:, public_key:, version:, server_key_id:, release:, ip_address:)
       @unit = key.unit
@@ -53,7 +52,6 @@ class Activation::Registration
 
     def named_unit = named? ? { product:, variant:, bluetooth_tag: } : {}
 
-    # INFO: fc 09nov26 the inclusion validator checks each element of an array, so [true] would pass as a release
     def release_a_boolean
       errors.add(:release, :inclusion) unless release == true || release == false
     end

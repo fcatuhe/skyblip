@@ -10,6 +10,5 @@ class OAuth::RevocationsController < ActionController::API
   end
 
   private
-    # INFO: fc 14nov26 RFC 7009 2.1: the body alone, so no token lands in a proxy's access log
     def form = request.request_parameters
 end

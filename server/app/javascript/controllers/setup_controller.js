@@ -23,7 +23,6 @@ const PRODUCT_WORDS = { go: "Go", bravo: "Bravo" }
 const RECONNECT = new Set(["cancelled", "refused_on_device", "claimed"])
 const FIELDS = { go: ["aircraft_type", "callsign", "aircraft_address"], tango: ["aircraft_type", "callsign", "aircraft_address"], bravo: ["aircraft_address"] }
 
-// INFO: fc 17nov26 one page from Meshtastic to a unit ready to fly: USB, Bluetooth, then the aircraft (skyblip/README.md, The installer)
 export default class extends Controller {
   static targets = ["title", "steps", "panel", "install", "driveText", "byHand", "chooseDrive", "writingText", "connectText", "connect", "connectHint",
                     "finishText", "pressBravo", "retry", "reconnect", "aircraftText", "aircraftForm", "aircraftFields", "transponder", "transponderSummary", "save", "editNow", "later",
@@ -160,7 +159,6 @@ export default class extends Controller {
     this.#finished()
   }
 
-  // INFO: fc 17nov26 a Go activates first, then a unit set up for a partner pairs with it, then the aircraft is named
   async #onboard(unit) {
     if (this.onboarding) return
     this.unit = unit
@@ -180,7 +178,6 @@ export default class extends Controller {
     this.#stage({ stage: "aircraft" })
   }
 
-  // INFO: fc 26nov26 the Activator keeps the notice of an earlier attempt until it connects or asks again, so only a new notice ends this one
   #activated(unit) {
     return new Promise(resolve => {
       const activator = this.#activator(unit)

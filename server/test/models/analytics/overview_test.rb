@@ -64,9 +64,6 @@ class Analytics::OverviewTest < ActiveSupport::TestCase
 
     overview = Analytics::Overview.new(filter_params: { start_on: @start_on, end_on: @end_on })
 
-    # visit_one: visible +1min→+3min (120s) + visible +8min→+10min (120s) = 240s
-    # visit_two: legacy, single event = 0s
-    # average = (240 + 0) / 2 = 120
     assert_equal 120, overview.metrics[:visit_duration]
   end
 
@@ -184,8 +181,6 @@ class Analytics::OverviewTest < ActiveSupport::TestCase
     assert_equal 1, metrics[:visits]
   end
 
-  # --- Channel classification ---
-
   test "channel breakdown classifies search referrer" do
     @visit_one.update!(referring_domain: "google.com")
     @visit_two.update!(referring_domain: "bing.com")
@@ -236,8 +231,6 @@ class Analytics::OverviewTest < ActiveSupport::TestCase
     assert_equal 1, overview.metrics[:visits]
   end
 
-  # --- Series ---
-
   test "series returns time-bucketed data" do
     overview = Analytics::Overview.new(filter_params: { start_on: @start_on, end_on: @end_on })
     series = overview.series
@@ -247,7 +240,6 @@ class Analytics::OverviewTest < ActiveSupport::TestCase
     assert series[:pageviews].values.sum >= 3
   end
 
-  # A sparse series drew the chart as a straight line across the range, hiding every quiet day.
   test "series covers every bucket in range, not only the ones with visits" do
     overview = Analytics::Overview.new(filter_params: { start_on: Date.parse("2026-01-08"),
                                                         end_on: Date.parse("2026-01-12") })
@@ -277,8 +269,6 @@ class Analytics::OverviewTest < ActiveSupport::TestCase
     end
   end
 
-  # --- Breakdowns ---
-
   test "path breakdown groups pageviews by normalized path" do
     overview = Analytics::Overview.new(filter_params: { start_on: @start_on, end_on: @end_on })
     rows = overview.breakdowns[:path]
@@ -307,7 +297,6 @@ class Analytics::OverviewTest < ActiveSupport::TestCase
 
     assert_equal 3, home_row[:pageviews]
     assert_equal 2, home_row[:visitors]
-    # visit-one has 60s duration; repeated-path visit has 120s duration
     assert_equal 90, home_row[:duration]
   end
 

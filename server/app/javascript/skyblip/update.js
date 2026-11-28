@@ -25,15 +25,12 @@ const IMAGE_REFUSALS = {
   30: 'too_large',
 };
 
-// INFO: fc 26sep26 the ATT payloads of MTU 247 and 185, where Android and iOS commonly settle
 const SMALLER_WRITES = [244, 182, GATT_WRITE_BYTES];
 
 export const LINKED_PHASES = new Set(['ready', 'asking', 'confirming', 'uploading', 'installing']);
-// INFO: fc 11nov26 an install restarts the device in about thirty seconds, and a full image writes the hub for up to a minute more
 const RETURN_WITHIN_MS = 120_000;
 const BOOT_SECONDS_WRAP = 2 ** 32 / 1000;
 export const RETURN_EVERY_MS = 3_000;
-// INFO: fc 27nov26 a Go's pairing takes up to 50 s, scanning, connecting and waiting for the Bravo, longer than a prompt stands
 export const VERDICT_WITHIN_MS = 60_000;
 const EXPECTED_DROP = new Set(['installing', 'rebooting', 'recovering']);
 const BUSY = new Set(['asking', 'confirming', 'uploading']);
@@ -43,7 +40,6 @@ const NOTED_TASKS = new Set(['set', 'capture', 'pair']);
 const LANDING_REFUSALS = new Set(['nothing_staged', 'not_approved', 'wrong_key']);
 export const PROTOCOL_NAMES = { adsb: 'ADS-B', adsl: 'ADS-L', alptas: 'ALP-TAS' };
 const IDENTITY_REFUSALS = new Set(['unknown_command', 'small_mtu', 'no_version']);
-// INFO: fc 15nov26 unreadable is the unit's flash failing, which no image fixes
 const MOTION_SENSOR_WITHOUT_FIRMWARE = new Set(['missing', 'corrupt']);
 
 class LinkLost extends Error {
@@ -88,7 +84,6 @@ function identityOf(reply) {
   };
 }
 
-// INFO: fc 15nov26 firmware that names no bootloader keys has one, the key it runs
 export function trustedKeys(image) {
   return image?.bootloaderKeys ?? (image?.key ? [image.key] : null);
 }
@@ -109,7 +104,6 @@ function activationOf(reply) {
 
 function adviceOf({ image, file }) {
   if (!image) return null;
-  // INFO: fc 03oct26 before a file is chosen, the blob the device verified stands in for the release's pin
   const pin = file ? file.pin : image.imu;
   return fullImageNeeded(image.imu, pin) ? 'full' : 'base';
 }
@@ -119,7 +113,6 @@ function upgradeOf({ file, running }) {
   return compareVersions(parseVersion(file.version), parseVersion(running)) > 0;
 }
 
-// INFO: fc 15nov26 the dump's capture group, absent on a unit with no capture flash
 export function captureOf(dump, now = Date.now()) {
   const group = dump?.capture;
   if (!group) return null;
@@ -138,7 +131,6 @@ export function captureOf(dump, now = Date.now()) {
   };
 }
 
-// INFO: fc 25nov26 a session is named by the UTC second it opened, or by the second since boot, which wraps with the 32-bit millisecond clock | 26nov26 or a few seconds ahead, past seconds earlier captures hold
 function startedAtOf(session, uptime, now) {
   if (uptime === undefined) return null;
   if (session >= BOOT_SECONDS_WRAP) return session * 1000;
@@ -154,7 +146,6 @@ function settlingOf({ phase, image }) {
   return phase === 'ready' && (image?.state === 'probation' || image?.imu === 'writing');
 }
 
-// INFO: fc 15nov26 only a confirmed image counts: a base one on probation over such a motion sensor reverts by itself
 function motionSensorWithoutFirmwareOf({ image }) {
   return image?.state === 'confirmed' && MOTION_SENSOR_WITHOUT_FIRMWARE.has(image.imu);
 }
@@ -251,7 +242,6 @@ export class Updater {
 
   async connect() {
     if (!hasWebBluetooth()) return this.#set({ notice: { key: 'no_bluetooth' } });
-    // INFO: fc 11nov26 a second client on the same link would hear every reply twice, and an install would fail on it
     if (this.#device || this.#state.phase === 'connecting') return;
     if (this.#opening) return this.#opening;
     this.#stopReturn();
@@ -260,7 +250,6 @@ export class Updater {
     try {
       await this.#open();
     } catch (error) {
-      // INFO: fc 19nov26 Chrome answers NetworkError on a handle it lost track of, as on a page left open for hours, and only a new scan finds the device
       if (error.name === 'NetworkError' && !this.#device) this.#bluetoothDevice = null;
       return this.#set({ phase: 'offline', notice: error.name === 'NotFoundError' ? null : noticeOf(error) });
     }
@@ -382,10 +371,8 @@ export class Updater {
     return this.#send({ command: 'get' });
   }
 
-  // INFO: fc 17nov26 a Go answers pair once it starts and paired once both sides hold the pin, a Bravo only pair
   pair(tag) {
     if (this.inFlight) return this.#set({ notice: { key: 'in_flight', during: 'pair' } });
-    // INFO: fc 17nov26 an untrusted Bravo is paired by its own press, and its untrusted refusal would read as a trust verdict
     if (productOf(this.#state) === 'bravo' && !this.#trust.trusted) return this.#set({ notice: { key: 'untrusted', during: 'pair' } });
     this.#set({ notice: null });
     return this.#ask('pair', { tag });
@@ -402,14 +389,12 @@ export class Updater {
     return this.#ask('capture', { profile });
   }
 
-  // INFO: fc 15nov26 a narrow link answers a dump too wide for it small_mtu, which no pilot asked about
   readDiagnostics() {
     this.#dumpAsked = true;
     this.#dumpPending = true;
     return this.#send({ command: 'diagnostics' });
   }
 
-  // INFO: fc 15nov26 the last session of the diagnostics store, which is the capture the page armed
   async fetchCapture() {
     if (this.#state.phase !== 'ready' || !this.#log) return null;
     this.#set({ phase: 'asking', task: 'fetch', fetching: { at: 0, total: null }, notice: null });
@@ -423,7 +408,6 @@ export class Updater {
     }
   }
 
-  // INFO: fc 13nov26 the unit's replies carry no request id, so the list waits for the link to be quiet
   listBrowsers() {
     return this.#browsing(() => this.#trust.list());
   }
@@ -474,7 +458,6 @@ export class Updater {
     if (this.#state.address) this.#attest();
   }
 
-  // INFO: fc 14nov26 the server's answer can take as long as the network, so the page does not wait for it
   #attest() {
     this.#attestation?.attest().catch(error => console.error('The unit could not state its firmware:', error));
   }
@@ -499,7 +482,6 @@ export class Updater {
     return this.#send(asked);
   }
 
-  // INFO: fc 15nov26 replies come in order, so any other frame means identity's answer was dropped, and it is no longer awaited
   #receive(reply) {
     if (!reply || this.#trust.receive(reply) || this.#attestation?.receive(reply)) return;
     if (reply.command !== 'identity' && reply.command !== 'acknowledgement') this.#identityPending = false;
@@ -514,13 +496,11 @@ export class Updater {
     else if (reply.command === 'acknowledgement') this.#acked(reply);
   }
 
-  // INFO: fc 15nov26 the dump is asked once the settings are answered, so a small_mtu after it is the dump's own
   #configured(reply) {
     this.#set({ settings: settingsOf(reply), goAlarm: goAlarmOf(reply), sounds: soundsOf(reply), pairedTag: reply.paired_tag ?? null, ...activationOf(reply) });
     if (!this.#dumpAsked) this.readDiagnostics();
   }
 
-  // INFO: fc 15nov26 one frame per group, or more for a group wider than the link, and more false on the last
   #dumped({ command, group, part, more, ...fields }) {
     this.#dump = { ...this.#dump, [group]: { ...this.#dump[group], ...fields } };
     if (more) return;
@@ -551,7 +531,6 @@ export class Updater {
       this.#identityPending = false;
       return this.#set({ phase: 'ready', task: null, notice: this.#noticeDuring(task, { key: 'claimed' }) });
     }
-    // INFO: fc 15nov26 identity is asked first, so the first refusal it can earn is its own
     if (this.#identityPending && IDENTITY_REFUSALS.has(reply.reason)) return this.#identityRefusedAs(reply.reason);
     if (this.#dumpPending && ['small_mtu', 'no_statistics'].includes(reply.reason)) return (this.#dumpPending = false);
     if (reply.reason === 'small_mtu') return this.#narrow();
@@ -619,7 +598,6 @@ export class Updater {
       if (this.#state.phase === 'uploading') this.#fail(error);
       return;
     }
-    // INFO: fc 03oct26 the device's verdict can land before the reply to the last chunk
     if (this.#state.phase === 'uploading') this.#set({ phase: 'asking' });
   }
 
@@ -646,7 +624,6 @@ export class Updater {
     }
   }
 
-  // INFO: fc 25nov26 every state change redraws each page open on the fleet, so the upload reports once per percent, not once per chunk
   #progressed(sent, total) {
     const shown = this.#state.progress;
     if (shown && percentOf(shown) === percentOf({ sent, total })) return;
@@ -689,7 +666,6 @@ export class Updater {
     this.#smp.close(new LinkLost());
     this.#trust.close();
     this.#attestation?.close();
-    // INFO: fc 27nov26 the unit can restart into its install before its verdict on the last chunk reaches the page
     const awaitingVerdict = phase === 'asking' && task === 'install';
     if (EXPECTED_DROP.has(phase) || awaitingVerdict) {
       const next = phase === 'recovering' ? 'recovering' : 'rebooting';

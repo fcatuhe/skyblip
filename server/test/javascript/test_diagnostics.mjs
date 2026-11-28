@@ -23,7 +23,6 @@ const join = records => {
   return out;
 };
 
-// The record firmware/test/products/common/test_adsb_capture.cpp pins, as scripts/test_blip_altitude.py reads it.
 test('a host capture decodes to the target the rig heard', () => {
   const decoded = decodeDiagnosticsRecord(bytes('15ffc80083886e6a5e4d3c12b80b0000edfeb004e5017a02'));
   assert.deepEqual(decoded, {
@@ -52,7 +51,6 @@ test('a capture target with no altitude decodes as unknown', () => {
   assert.equal('relative_altitude_m' in decoded, false);
 });
 
-// Bravo runs adsb, button and peer, which no Go service shares a code with.
 test('a loop window names Bravo services by their own codes', () => {
   const names = [12, 13, 14].map(code => decodeDiagnosticsRecord(record(20, 0, [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, code, 0])).worst_service);
   assert.deepEqual(names, ['adsb', 'button', 'peer']);
@@ -65,7 +63,6 @@ test('a slot that is no record decodes as unreadable, and says why', () => {
   ]);
 });
 
-// Two tools read one capture, so the console's download must be the file blip.py writes, byte for byte.
 test('every record type decodes to the NDJSON blip.py writes for it', () => {
   const records = [];
   for (let type = 1; type <= 22; type++) {
@@ -104,7 +101,6 @@ test('a closed session keeps its last record, and an unclosed one drops it with 
   assert.equal(cut[2].index, 1);
 });
 
-// A capture still recording read as a power cut in the trial of #293, and lost its last record as torn.
 test('a session the unit is still recording keeps its last record and says so', () => {
   const records = decodeChunk(join([record(21, 0, [1, 0, 0]), record(21, 0, [2, 0, 0])]), 0);
   const lines = sessionLines({ session: 7, records: 2, closed: false, recording: true }, records);

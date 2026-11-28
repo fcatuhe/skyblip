@@ -1,4 +1,3 @@
-# INFO: fc 14nov26 a failing tool answers the agent a bare internal error, so the error itself goes to the log and Rails.error
 MCP.configure do |config|
   config.exception_reporter = ->(error, context) do
     agents_mistake = error.is_a?(MCP::Server::RequestHandlerError) && error.error_type != :internal_error

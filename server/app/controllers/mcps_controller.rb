@@ -13,7 +13,6 @@ class McpsController < ActionController::API
                  "Call search_pages to find the pages on a question, get_page to read one, and list_pages for every page in a language. " \
                  "Answer from the pages and link the page you answer from."
 
-  # INFO: fc 25nov26 hosted connectors call from a few shared addresses, so the limit is per address but generous
   rate_limit to: 300, within: 1.minute, with: -> { head :too_many_requests, retry_after: 1.minute.to_i }
 
   private

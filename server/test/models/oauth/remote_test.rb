@@ -12,7 +12,6 @@ class OAuth::RemoteTest < ActiveSupport::TestCase
     certificate.add_extension(OpenSSL::X509::ExtensionFactory.new.create_extension("subjectAltName", "IP:127.0.0.1"))
     certificate.sign(KEY, "SHA256")
   end
-  # INFO: fc 25nov26 Net::HTTP trusts only the default store, so the test adds this throwaway certificate to it
   OpenSSL::SSL::SSLContext::DEFAULT_CERT_STORE.add_cert(CERTIFICATE)
 
   test "a peer that closes the connection without answering is unreadable" do

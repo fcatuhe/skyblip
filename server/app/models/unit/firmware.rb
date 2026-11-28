@@ -11,7 +11,6 @@ class Unit::Firmware < ApplicationRecord
   validates :version, format: { with: Activation::VERSION }
   validates :release, inclusion: { in: [ true, false ] }
 
-  # INFO: fc 15nov26 a statement that names no variant must not vouch for one a less trusted source filled in
   def continued_by?(version:, release:, source:, variant: nil)
     if self.version == version && self.release == release
       if variant.nil?
@@ -22,7 +21,6 @@ class Unit::Firmware < ApplicationRecord
     end
   end
 
-  # INFO: fc 15nov26 a stretch only gains trust: read, then installed from the briefing app, then attested by the unit
   def continue(source:, variant: nil, at: Time.current, **install)
     self.variant ||= variant unless outranked_by?(source)
     self.source = source if outranks?(source)

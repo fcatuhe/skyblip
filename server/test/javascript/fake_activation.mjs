@@ -6,12 +6,10 @@ import { ServerRefusal } from '#skyblip/activation';
 
 export const VECTORS = JSON.parse(readFileSync(new URL('../../../schemas/activation.v1.vectors.json', import.meta.url), 'utf8'));
 
-// INFO: fc 18oct26 the DER headers that wrap a raw Ed25519 seed or public key for node:crypto
 const PKCS8_ED25519 = Buffer.from('302e020100300506032b657004220420', 'hex');
 const SPKI_ED25519 = Buffer.from('302a300506032b6570032100', 'hex');
 export const REGISTRATION_FRAME_BYTES = 146;
 export const ATTESTATION_FRAME_BYTES = 102;
-// INFO: fc 15nov26 the codes schemas/link.v1.json gives product and variant, one byte each in the attestation and the registration
 const PRODUCT_CODES = { go: 0, bravo: 1 };
 const VARIANT_CODES = { standard: 0, plus: 1 };
 const UNIT_COMMANDS = ['challenge', 'register', 'unlock', 'attest'];
@@ -52,7 +50,6 @@ export function verifies(publicKey, signature, message) {
   return verify(null, message, key, bytes(signature));
 }
 
-// INFO: fc 18oct26 a reading of the server's rules, as fake_skyblip.mjs is a reading of config_service.cpp
 export class FakeServer {
   constructor({ seed = VECTORS.server_seed } = {}) {
     this.key = keyPair(seed);
@@ -65,7 +62,6 @@ export class FakeServer {
     this.firmwares = [];
   }
 
-  // INFO: fc 14nov26 a reading of Attestation::Statement, which checks the unit's active key
   get attestations() {
     return {
       challenge: async () => {
@@ -134,7 +130,6 @@ export class FakeServer {
   }
 }
 
-// INFO: fc 18oct26 the activation frames of schemas/link.v1.json, over the fake's config endpoint
 export class FakeUnit extends FakeSkyblip {
   constructor({ seed = VECTORS.unit_seed, deviceId = VECTORS.device_id, trusted = VECTORS.server_public_key,
     version = VECTORS.version, release = VECTORS.release, keyed = true, trustsBrowser = false, ...options } = {}) {
@@ -171,7 +166,6 @@ export class FakeUnit extends FakeSkyblip {
     if (this.mtu - ATT_HEADER_BYTES < REGISTRATION_FRAME_BYTES) return this.acknowledge(false, 'small_mtu');
     this.serverNonce = serverNonce;
     this.pending = 'register';
-    // INFO: fc 17nov26 config_identity.cpp signs at once for a trusted browser, as config_service.cpp's one rule for presses says
     if (this.trustsBrowser) return this.press();
     this.reply({ command: 'acknowledgement', acknowledge: false, pending: true, reason: 'confirm_register' });
   }
@@ -188,7 +182,6 @@ export class FakeUnit extends FakeSkyblip {
     });
   }
 
-  // INFO: fc 14nov26 config_identity.cpp's order: the flight gate, the key, the link's width, the nonce
   attest({ server_nonce }) {
     if (this.address !== null && this.flight === 'airborne') return this.acknowledge(false, 'in_flight');
     if (!this.keyed) return this.acknowledge(false, 'keyless');

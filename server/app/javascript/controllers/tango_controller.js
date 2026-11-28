@@ -7,7 +7,6 @@ import { say, sayNotice } from "controllers/briefing/words"
 const PRODUCT_WORDS = { go: "Go", bravo: "Bravo" }
 const PAIR_NOTICES = ["pair_notices", "notices"]
 
-// INFO: fc 17nov26 the device page's offer to pair a Go with a Bravo, from either side (skyblip/README.md, Pairing from the briefing)
 export default class extends Controller {
   static targets = ["title", "text", "pressBravo", "actions", "pair", "connect", "setup", "connectNew", "message"]
   static values = { slug: String, setup: String }

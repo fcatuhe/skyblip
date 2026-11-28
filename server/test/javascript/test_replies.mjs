@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 
 import { Replies } from '#skyblip/replies';
 
-// A config write waits behind every SMP write of an upload, so the answer's clock starts once the write is out.
 test('the wait for an answer starts once the write is out, not while it queues', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const written = Promise.withResolvers();

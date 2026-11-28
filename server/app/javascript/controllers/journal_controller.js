@@ -58,7 +58,6 @@ function listen(journal) {
   })
 }
 
-// INFO: fc 14nov26 a page that fails on every morph would send a beacon each time, so it tells each failure once per view
 function failed(journal, kind, error, { filename, lineno, colno, message, controller } = {}) {
   const facts = {
     kind, error: error?.name ?? "Error", message: error?.message ?? message ?? String(error ?? ""),
@@ -71,7 +70,6 @@ function failed(journal, kind, error, { filename, lineno, colno, message, contro
   journal.flush()
 }
 
-// INFO: fc 25nov26 line 1 of a page is its doctype and our scripts are all same-origin, so these errors come from browsers and extensions
 function injected({ message, filename, lineno }) {
   const inPage = filename?.split("#")[0] === location.href.split("#")[0] && lineno <= 1
   return inPage || (message === "Script error." && !filename)

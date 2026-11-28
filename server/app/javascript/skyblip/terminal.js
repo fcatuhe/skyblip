@@ -3,7 +3,6 @@ import { decodeFrame, hex, printable } from '#skyblip/link';
 import { HEADER_BYTES, parseHeader } from '#skyblip/smp';
 
 export const ENDPOINTS = { stream: 'nmea', config: 'config', log: 'log', smp: 'smp' };
-// INFO: fc 14nov26 an image chunk is hundreds of bytes, so a line shows its first bytes and its length
 const SHOWN_BYTES = 16;
 const SMP_OPS = ['read', 'read reply', 'write', 'write reply'];
 const SMP_COMMANDS = { 0: { 0: 'os echo', 6: 'os params' }, 1: { 0: 'image state', 1: 'image upload' } };
@@ -31,7 +30,6 @@ function frameText({ frame, bytes, error }) {
   }
 }
 
-// INFO: fc 14nov26 smp_bt cuts a reply at MTU-3, so a notification that is not one whole packet is a slice of one
 function smpText(bytes) {
   const header = bytes.length >= HEADER_BYTES ? parseHeader(bytes) : null;
   if (!header || HEADER_BYTES + header.length !== bytes.length) return { text: `slice ${shown(bytes)}` };

@@ -62,7 +62,6 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     end
   end
 
-  # A motion sensor fitted after the install, or whose flash failed, boots nothing, and the newest image is the one the unit runs.
   test "a Go+ on the newest version whose motion sensor has no firmware is told so, and the full image of that version restores it" do
     in_range a_go(running: "0.1.0+1765", imu: "missing", mtu: 498, uploadDelayMs: 4, probationMs: 1500)
     on_the_shelf do
@@ -99,7 +98,6 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     end
   end
 
-  # The silence of #278: back on its old firmware, confirmed, and nothing on record.
   test "an install that comes back on the old firmware says so, and the report reaches skyBlip by itself" do
     in_range a_go(mtu: 498, uploadDelayMs: 4, failure: { image: "confirmed" })
     on_the_shelf do
@@ -152,7 +150,6 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     end
   end
 
-  # The changelog lands above Install, so a tap made before it lands would fall on the list.
   test "Install waits for the changelog, so the list cannot push it from under a tap" do
     in_range a_go
     on_the_shelf do
@@ -209,7 +206,6 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     end
   end
 
-  # Importmap loads each controller on its own, so in production the glass can register after the pages that ask through it
   test "the glass asks for an install even when its controller registers last" do
     in_range a_go
     on_the_shelf do

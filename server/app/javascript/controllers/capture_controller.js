@@ -30,7 +30,6 @@ const COLUMNS = {
 
 export default class extends Controller {
   static targets = ["panel", "profile", "button", "message", "progress", "results", "session", "types", "download", "header", "aircraft"]
-  // INFO: fc 12nov26 blip_capture.py's VERDICT_WAIT_S: the prompt's 30 s, and the pass that reports it expired
   static values = { verdictMs: { type: Number, default: 35000 } }
 
   connect() {
@@ -96,7 +95,6 @@ export default class extends Controller {
       return this.say("The unit's verdict did not decode: the config panel shows its bytes.", "bad")
     }
     if (frame.command !== "acknowledgement") return
-    // INFO: fc 12nov26 once our prompt stands, prompt_pending answers a command typed in the config panel, not ours
     if (this.ordered.prompted && frame.reason === "prompt_pending") return
     if (frame.pending) {
       this.ordered.prompted = true
@@ -116,7 +114,6 @@ export default class extends Controller {
     this.reader?.receive(frame, bytes, error)
   }
 
-  // INFO: fc 12nov26 a fetch cut by a disconnect settles after the next link, so only the reader it began on may touch the panel
   async fetch() {
     const { reader } = this
     this.hold(true)

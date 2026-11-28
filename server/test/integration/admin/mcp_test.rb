@@ -5,7 +5,6 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
   include ConnectingAgents
   include AnalyticsTestHelper
 
-  # An agent holding no token learns from the 401 alone where skyBlip's authorization server is.
   test "an agent with no token is pointed at the resource metadata, and from there at the authorization server" do
     mcp "tools/list", token: nil
 
@@ -22,7 +21,6 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     assert_equal [ "S256" ], response.parsed_body["code_challenge_methods_supported"]
   end
 
-  # The admin server answered at /mcp until 25 November 2026, and a token granted for that address opens nothing here.
   test "a token granted for the old /mcp address is refused" do
     token = connect(client_id: CLAUDE_CODE).fetch("access_token")
     OAuth::Grant.last.update!(resource: "https://www.example.com/mcp")
@@ -44,7 +42,6 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     assert_equal "tools/list", Event.where(name: "mcp.answered").last.payload["method"]
   end
 
-  # A pilot writes in with the code from the app's settings, and the agent reads that browser's story in order.
   test "list_events reads a pilot's journal by support code or device, and logs the read" do
     token = connect(client_id: CLAUDE_CODE).fetch("access_token")
     Event.create!(name: "device.noticed", payload: { key: "link_lost" }, context: { device: "go-00012a", browser: "01AZ018Z" }, occurred_at: 2.minutes.ago)
@@ -61,7 +58,6 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
       Event.where(name: "event.listed").last.payload)
   end
 
-  # An agent asked list_events for days, which list_errors takes and list_events does not, and the server raised.
   test "list_events refuses an argument it does not take by name, and logs no error" do
     token = connect(client_id: CLAUDE_CODE).fetch("access_token")
 
@@ -91,7 +87,6 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     assert response.parsed_body.dig("result", "isError")
   end
 
-  # An agent resolves an error once its fix is deployed, and list_errors stops showing it until it happens again.
   test "resolve_error takes an error off list_errors, and logs who resolved it" do
     token = connect(client_id: CLAUDE_CODE).fetch("access_token")
     Rails.error.report RuntimeError.new("the challenge expired"), handled: true
@@ -107,7 +102,6 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     assert response.parsed_body.dig("result", "isError")
   end
 
-  # A pilot sent a power run from the device page, and the agent fetches the file the bench scripts read.
   test "get_capture hands over the gzipped capture as a blob, and logs who downloaded it" do
     token = connect(client_id: CLAUDE_CODE).fetch("access_token")
     capture = Capture.create!(device: "go-00012a", profile: "power_run", body: capture_body)
@@ -132,7 +126,6 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     assert_includes insights["now"].keys, "stranded"
   end
 
-  # The owner asks whether anyone clicked to buy a Go, and the agent reads the affiliate links and then each click.
   test "list_outbound_clicks counts the clicks on each link out, lists each one, and logs the read" do
     token = connect(client_id: CLAUDE_CODE).fetch("access_token")
     clear_analytics
@@ -150,7 +143,6 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
       Event.where(name: "analytics.listed").last.payload)
   end
 
-  # The agent reads the audience as the Analytics page shows it, narrows it to a page, then follows one visitor to a click.
   test "get_analytics, list_visitors and get_visitor read the overview, the visitors and one visitor's story" do
     token = connect(client_id: CLAUDE_CODE).fetch("access_token")
     clear_analytics
@@ -184,7 +176,6 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     assert_equal [ (Date.new(2026, 2, 10) - Analytics::MAX_DAYS).iso8601, "2026-02-10" ], capped["filters"].values_at("start_on", "end_on")
   end
 
-  # The agent goes from the visitors who activated to a unit and the briefing journal that activated it, and back.
   test "an activation ties the analytics to the unit and to the support code of the briefing that asked" do
     token = connect(client_id: CLAUDE_CODE).fetch("access_token")
     clear_analytics
@@ -198,7 +189,6 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     assert_equal [ "pilot" ], JSON.parse(call_tool("get_unit", { device: units(:bound).slug }, token:)).sole["activated_by"]
   end
 
-  # An admin demoted after connecting an agent reads nothing more through it, even once promoted again.
   test "an agent whose admin was demoted is disconnected for good" do
     token = connect(client_id: CLAUDE_CODE).fetch("access_token")
     users(:francois).update! role: :user

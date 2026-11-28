@@ -24,7 +24,6 @@ test('a request carries the SMP v2 header in network order', () => {
   assert.deepEqual(parseHeader(bytes), { op: OP.write, length: 1, group: GROUP.image, seq: 42, id: ID.imageUpload });
 });
 
-// The device cuts a reply at its notification payload, so a packet can arrive in any number of pieces.
 test('a reply split across notifications is one packet', () => {
   const packets = [];
   const feed = reassemblePackets(bytes => packets.push(bytes));

@@ -1,7 +1,6 @@
 require "test_helper"
 
 class Briefing::SimulatorsControllerTest < ActionDispatch::IntegrationTest
-  # A lazy frame waits for the viewport, and the workbench stayed on its loading line in a real browser.
   test "the workbench loads firmware right after the page, without querying releases in the page request" do
     get briefing_simulator_path
 
