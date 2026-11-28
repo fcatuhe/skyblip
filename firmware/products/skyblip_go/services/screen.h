@@ -17,6 +17,7 @@
 #include "products/skyblip_go/input/controls.h"
 #include "products/skyblip_go/pages/activation.h"
 #include "products/skyblip_go/pages/bravo.h"
+#include "products/skyblip_go/pages/bravo_corner.h"
 #include "products/skyblip_go/pages/confirm.h"
 #include "products/skyblip_go/pages/gmeter.h"
 #include "products/skyblip_go/pages/menu.h"
@@ -39,6 +40,7 @@ class ScreenService : public runtime::Service {
    public:
     static constexpr uint32_t kRenderPeriodMs = 1000;
     static constexpr uint32_t kPresentFloorMs = 1000;
+    static constexpr uint32_t kRedriveAfterChangeMs = 10000;
     static constexpr uint32_t kLockedRedrawWindowStartMs = 600;
     static constexpr uint32_t kLockedRedrawWindowEndMs = 800;
 
@@ -134,6 +136,7 @@ class ScreenService : public runtime::Service {
     NearbyGo nearby_go() const;
     const SelfTestPart* self_test_now();
     NearbyBravo nearby_bravo() const;
+    BravoCorner bravo_corner() const;
     void enter_menu(uint32_t now_ms);
     void leave_menu();
     void page_forward(uint32_t now_ms);
@@ -203,7 +206,7 @@ class ScreenService : public runtime::Service {
 
     bool receiver_listening() const {
         return ports::has(context_.roles.capabilities, ports::Capability::Rf) &&
-               context_.state.clock.pps_locked;
+               context_.state.activation.address().has_value();
     }
 
     bool taxiing() const {
@@ -216,9 +219,7 @@ class ScreenService : public runtime::Service {
         if (!context_.state.power.cable_off_in_ms) return std::nullopt;
         return power::off_in_min(*context_.state.power.cable_off_in_ms);
     }
-    const comms::PeerHealth* bravo_health_live() const {
-        return context_.state.bravo == comms::BravoState::Live ? bravo_.health() : nullptr;
-    }
+    std::optional<model::Ownship> plotted_own() const;
 
     Settings& settings_;
     common::ConfigService& config_;
@@ -270,6 +271,7 @@ class ScreenService : public runtime::Service {
     uint32_t render_us_{0};
     uint32_t present_us_{0};
     uint32_t last_present_ms_{0};
+    std::optional<uint32_t> redrive_owed_since_ms_{};
     traffic::Level last_alarm_undismissed_{traffic::Level::None};
     bool alarm_flash_{false};
     bool dirty_{true};

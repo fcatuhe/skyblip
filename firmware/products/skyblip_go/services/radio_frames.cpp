@@ -71,7 +71,7 @@ adsl::StatusReport RadioService::status_report() const {
     adsl::StatusReport report{};
     report.m_band = adsl::receive_class(timing::Scheduler::direct_heard_permille());
     report.conspicuity_received = adsl::conspicuity::kFlarm;
-    if (context_.state.bravo == comms::BravoState::Live)
+    if (comms::relaying(context_.state.bravo))
         report.conspicuity_received |= adsl::conspicuity::kAdsb1090;
     const bus::AircraftTransponder& transponder = context_.state.aircraft_transponder;
     if (transponder.address != 0 && transponder.address == settings_.aircraft_address) {

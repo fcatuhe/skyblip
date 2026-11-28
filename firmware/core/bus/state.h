@@ -259,10 +259,21 @@ struct State {
     bool started{false};
 
     uint32_t traffic_now_s(uint32_t now_ms) const {
-        const uint32_t counted_s = clock.utc_s + clock.since_edge_ms / 1000;
-        if (timing::pps_anchored(clock) && clock.utc_s != 0) return counted_s;
-        if (!own.utc_valid) return now_ms / 1000;
-        return clock.utc_s != 0 && own.utc_s + 1 < counted_s ? counted_s : own.utc_s;
+        if (timing::pps_anchored(clock) && clock.utc_s != 0)
+            return clock.utc_s + clock.since_edge_ms / 1000;
+        if (!own.utc_valid) {
+            const std::optional<timing::UtcReference> claimed =
+                timing::claimed_reference(clock, now_ms);
+            return claimed ? timing::carried_utc_s(*claimed, now_ms) : now_ms / 1000;
+        }
+        const std::optional<timing::UtcReference> reference = timing::utc_reference(clock, now_ms);
+        return reference ? timing::carried_utc_s(*reference, now_ms) : own.utc_s;
+    }
+
+    std::optional<comms::UtcSource> utc_source(uint32_t now_ms) const {
+        if ((clock.pps_locked && clock.utc_s != 0) || own.utc_valid) return comms::UtcSource::Own;
+        if (timing::claimed_reference(clock, now_ms)) return comms::UtcSource::Go;
+        return std::nullopt;
     }
 };
 

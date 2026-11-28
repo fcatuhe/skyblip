@@ -11,8 +11,12 @@ constexpr int kNoTxMargin = 4;
 constexpr int kNoTxPad = 2;
 constexpr int kNoTxStackGap = 2;
 constexpr int kNoTxReasonY = kNoTxMargin + ui::kCharacterHeight + kNoTxStackGap;
+constexpr int kOneLineMarkEndY = kNoTxMargin + ui::kCharacterHeight + kNoTxPad;
 
-void draw_no_tx(ui::Canvas& canvas, timing::NoTx reason);
+enum class MarkLines : uint8_t { WordAndReason, WordOnly };
+
+void draw_no_tx(ui::Canvas& canvas, timing::NoTx reason,
+                MarkLines lines = MarkLines::WordAndReason);
 
 }
 
