@@ -20,6 +20,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import blip_ndjson as ndjson  # noqa: E402
+import reception_views as views  # noqa: E402
 
 WIDE = 1 << 16
 NARROW = 1 << 8
@@ -54,6 +55,11 @@ def main(argv=None):
     parser.add_argument("capture", help="the NDJSON blip.py fetch wrote, gzipped or not")
     parser.add_argument("--min-seconds", type=int, default=10,
                         help="the shortest silence reported as an outage (default 10)")
+    parser.add_argument("--seconds", action="store_true", help="also print one row a second")
+    parser.add_argument("--bins", action="store_true",
+                        help="also print the means binned by frames a second")
+    parser.add_argument("--drops", action="store_true",
+                        help="also list the falls of 6 tracked aircraft or more within 10 s")
     args = parser.parse_args(argv)
     sessions = read(args.capture)
     if not sessions:
@@ -61,7 +67,15 @@ def main(argv=None):
               file=sys.stderr)
         return 1
     for session, records in sessions.items():
-        for line in report(session, seconds_of(records), args.min_seconds):
+        seconds = seconds_of(records)
+        lines = report(session, seconds, args.min_seconds)
+        if args.bins:
+            lines += views.binned(seconds)
+        if args.drops:
+            lines += views.drops(seconds, stamp)
+        if args.seconds:
+            lines += views.per_second(seconds, stamp)
+        for line in lines:
             print(line)
     return 0
 
@@ -347,6 +361,10 @@ def verdicts(run, floor, usual):
                      % total["frames"])
     if total["folded"] and not total["positions"]:
         found.append("%d messages folded and no position decoded" % total["folded"])
+    if total["resets"] > total["part_resets"] and any(second.screening for second in run) \
+            and not total["squitters"] + total["all_calls"]:
+        found.append("the driver brought the part up after frames with no sound one, the "
+                     "watchdog of #623")
     if total["rearms"] or total["resets"]:
         found.append("the driver re-armed %d and reset %d times" % (total["rearms"],
                                                                      total["resets"]))
