@@ -1,18 +1,4 @@
 #!/usr/bin/env python3
-"""Fail when a frozen protocol stack changed without its version.lock being resealed.
-
-    python3 scripts/check_protocol_freeze.py
-    python3 scripts/check_protocol_freeze.py --reseal adsl
-
-A stack is frozen once firmware/protocols/<stack>/version.lock exists, and one at 1.0.0 or
-later must have one. The lock holds the version, the roots its conformance rests on and the
-SHA-256 of every file under them and of every protocols/common/ file they include. The check
-fails when one of those files changed, appeared or went, or when the version is not kVersion.
-
---reseal rewrites the digests under the current kVersion. Run it after moving kVersion, or
-after a change that leaves what the stack puts on air and reads off it as it was, and say
-which in the pull request (firmware/protocols/README.md, Versions).
-"""
 import hashlib
 import os
 import re
@@ -22,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTOCOLS = "firmware/protocols"
 INCLUDE = re.compile(r'^\s*#\s*include\s+"(protocols/common/[^"]+)"', re.M)
 VERSION = re.compile(r'kVersion\[\]\s*=\s*"([^"]+)"')
+USAGE = "usage: check_protocol_freeze.py [--reseal <stack>]"
 
 
 def main(argv):
@@ -30,7 +17,7 @@ def main(argv):
         report(f"resealed {lock_path(argv[1])} at {current_version(argv[1])}")
         return 0
     if argv:
-        report(__doc__)
+        report(USAGE)
         return 2
     problems = unlocked_stacks()
     for stack in frozen_stacks():
@@ -38,7 +25,7 @@ def main(argv):
     for problem in problems:
         report(problem)
     if problems:
-        report("A frozen stack changed: move its kVersion or reseal, as the docstring says.")
+        report("A frozen stack changed: move its kVersion, or reseal with --reseal <stack> when what goes on air is unchanged.")
         return 1
     report(f"OK: {', '.join(frozen_stacks()) or 'no stack'} matches its version.lock.")
     return 0
@@ -107,7 +94,7 @@ def digests(roots, root=ROOT):
     for each in roots:
         files |= files_under(each, root)
     files |= common_included_by(files, root)
-    files = {path for path in files if not path.endswith("/version.lock")}
+    files = {path for path in files if not path.endswith(("/version.lock", ".md"))}
     return {path: sha256(os.path.join(root, path)) for path in files}
 
 

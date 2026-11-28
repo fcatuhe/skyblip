@@ -5,7 +5,6 @@ require_relative "../../test_helpers/log_capture_helper"
 class Maxmind::GeoliteCityDatabaseTest < ActiveSupport::TestCase
   include Geoip2DatabaseHelper, LogCaptureHelper
 
-  # The database on disk is stamped with the Last-Modified the cassette answers, as a download stamps it.
   test "a database as recent as the one MaxMind publishes is not downloaded again" do
     output = capture_log do
       VCR.use_cassette("maxmind/geolite_city_last_modified") { Maxmind::GeoliteCityDatabase.update_now }

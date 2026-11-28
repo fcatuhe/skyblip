@@ -31,7 +31,6 @@ class Content::MarkdownTest < ActiveSupport::TestCase
     assert_equal "**Is it certified?**\n\nNo, 3\u00A0km.\n", markdown
   end
 
-  # The Markdown shows every country at once, where the page shows the one its radio picks.
   test "a group a radio shows is named after the radio" do
     markdown = to_markdown(<<~HTML)
       <fieldset><label><input type="radio" name="country" value="fr">France</label></fieldset>

@@ -5,9 +5,8 @@
 
 namespace skyblip::bravo {
 
-// INFO: fc 14nov26 must list the stacks PROTOCOLS lists, which test_radio_protocols.cpp checks
 inline constexpr comms::RadioProtocol kRadioProtocols[] = {comms::RadioProtocol::Adsb};
 
-}  // namespace skyblip::bravo
+}
 
 #endif

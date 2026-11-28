@@ -1,7 +1,6 @@
 require "test_helper"
 
 class AiCatalogsControllerTest < ActionDispatch::IntegrationTest
-  # A client that knows only skyblip.eu finds the public MCP server from the well-known catalog.
   test "the AI Catalog points at the public MCP server's card, and the card at the server" do
     get "/.well-known/ai-catalog.json"
 

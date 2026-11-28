@@ -1,4 +1,3 @@
-// Frames that land between the driver's SPI commands, a full FIFO, and a BUSY fault at shutdown.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -44,10 +43,8 @@ Read read(Lr2021& radio) {
     return {event, event.type == Lr2021EventType::Frame ? address_in(frame) : 0};
 }
 
-}  // namespace
+}
 
-// Nineteen frames fill the 256-byte FIFO with eighteen and 4 bytes of the nineteenth, which would
-// shift every later read.
 TEST_CASE("lr2021: an overflowed FIFO is counted, cleared and re-armed before anything is read") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);
@@ -69,7 +66,6 @@ TEST_CASE("lr2021: an overflowed FIFO is counted, cleared and re-armed before an
     CHECK(read(radio).event.type == Lr2021EventType::None);
 }
 
-// A frame that lands after the first count is in the level and not in the count it was read with.
 TEST_CASE("lr2021: a frame landing during a snapshot waits for the next, with no drop or clear") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);
@@ -87,7 +83,6 @@ TEST_CASE("lr2021: a frame landing during a snapshot waits for the next, with no
     CHECK(part.count(chip::kClearRxFifo) == 0);
 }
 
-// The packet status names the last packet, which may have landed after the FIFO was measured.
 TEST_CASE("lr2021: a level that may belong to a frame outside the snapshot is not given out") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);
@@ -144,7 +139,6 @@ TEST_CASE("lr2021: a part that cannot be put to sleep says so, within a bound") 
     CHECK(radio.mode() == Lr2021Mode::Reset);
 }
 
-// A cooperative radio thread that spins on BUSY starves the BLE host and the service loop.
 TEST_CASE("lr2021: a stuck BUSY is spun on for a millisecond, then polled in sleepable steps") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);

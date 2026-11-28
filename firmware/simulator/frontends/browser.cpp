@@ -19,7 +19,6 @@ simulator::BravoSimulator g_bravo;
 simulator::PairedSimulator g_paired;
 simulator::Product g_flying = simulator::Product::Go;
 
-// INFO: fc 14nov26 equipment a page asks for: 0 ADS-L, 1 ALP-TAS, 2 ADS-B Out alone
 constexpr int kAlptas = 1;
 constexpr int kAdsb = 2;
 
@@ -45,11 +44,10 @@ const simulator::PhoneStream& bravo_phone() {
 const bus::State& flying_state() {
     return on_unit([](auto& unit) -> const bus::State& { return unit.product().state(); });
 }
-}  // namespace
+}
 
 extern "C" {
 
-// INFO: fc 25sep26 a setup that failed draws the self-test page, which is the answer the page shows
 KEEPALIVE void simulator_setup() {
     (void)g_simulator.setup();
     (void)g_bravo.setup();
@@ -129,7 +127,6 @@ static protocol::System system_of(int equipment) {
     return equipment == kAlptas ? protocol::System::Alptas : protocol::System::AdslDirect;
 }
 
-// INFO: fc 13nov26 a Bravo hears 1090 MHz only: an aircraft added while it flies is ADS-B, A1
 static simulator::AdsbOut adsb_of(int equipment) {
     simulator::AdsbOut adsb;
     adsb.fitted = system_of(equipment) == protocol::System::Unknown;
@@ -147,7 +144,6 @@ KEEPALIVE int simulator_add_aircraft(int north_m, int east_m, int up_m, int spee
                                          adsb_of(equipment));
     });
 }
-// INFO: fc 20nov26 a phase_ms or slot below zero lets the aircraft pick its own instant
 KEEPALIVE void simulator_add_aircraft_at(int north_m, int east_m, int up_m, int speed_mps,
                                          int track_deg, int phase_ms, int slot, int equipment) {
     on_unit([&](auto& unit) {
@@ -183,7 +179,6 @@ KEEPALIVE int simulator_aircraft_count() {
     return on_unit([](auto& unit) { return unit.world().aircraft_count(); });
 }
 
-// INFO: fc 20nov26 a pixel is black if panel[y * stride + (x >> 3)] & (0x80 >> (x & 7))
 KEEPALIVE const unsigned char* simulator_panel() { return go_unit().panel().data(); }
 KEEPALIVE const unsigned char* simulator_draw_prompt(const char* prompt, const char* argument,
                                                      const char* settings, unsigned seconds_left,
@@ -279,7 +274,6 @@ KEEPALIVE const char* simulator_air_line(int index) {
     go_unit().world().air().format(index, line, sizeof(line));
     return line;
 }
-// INFO: fc 13nov26 what Bravo sent a phone, oldest first, so a page can show the EFB's stream
 KEEPALIVE int simulator_nmea_count() { return static_cast<int>(bravo_phone().sentences().size()); }
 KEEPALIVE const char* simulator_nmea_line(int index) {
     const auto& sentences = bravo_phone().sentences();
@@ -297,11 +291,9 @@ KEEPALIVE const char* simulator_bravo_lamp() {
                                      ? g_paired.bravo_lamp_since_last_look()
                                      : g_bravo.lamp_since_last_look());
 }
-// INFO: fc 14nov26 what the Go makes of its Bravo, comms::BravoState, as its status frame says
 KEEPALIVE int simulator_bravo_state() {
     return static_cast<int>(go_unit().product().state().bravo);
 }
-// INFO: fc 17nov26 Bravo's bus::State::followed_call: it plays its Go's calls rather than its own
 KEEPALIVE int simulator_bravo_follows() { return g_paired.bravo().state().followed_call ? 1 : 0; }
 KEEPALIVE void simulator_set_bravo_link(int up) { g_paired.aboard().set_link(up != 0); }
 KEEPALIVE int simulator_bravo_link_up() { return g_paired.aboard().link_up() ? 1 : 0; }

@@ -6,7 +6,6 @@
 
 namespace skyblip::boards::t_echo_plus {
 
-// INFO: fc 11nov26 the product takes roles before probe(): each is its null part until proven
 class ProbedRf : public ports::Rf {
    public:
     explicit ProbedRf(ports::Rf& absent) : part_(&absent) {}
@@ -46,6 +45,6 @@ class ProbedAnnunciator : public ports::Annunciator {
     ports::Annunciator* part_;
 };
 
-}  // namespace skyblip::boards::t_echo_plus
+}
 
 #endif

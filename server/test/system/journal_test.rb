@@ -1,7 +1,6 @@
 require "application_system_test_case"
 
 class JournalTest < ApplicationSystemTestCase
-  # Firefox on iOS, Dark Reader and wallet extensions run their scripts in the page, and their errors filled the list of what breaks.
   test "an error from a script injected into the page or from another origin is left out, and the site's own is told" do
     visit "/"
 

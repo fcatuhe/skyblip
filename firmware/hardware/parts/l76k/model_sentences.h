@@ -9,7 +9,6 @@
 
 namespace skyblip::models {
 
-// INFO: fc 13sep26 the part emits the cycle in $PCAS03's own field order, so RMC closes a burst
 inline void L76k::emit_burst() {
     if (time_lost) {
         const char* gga = "$GNGGA,,,,,,0,00,25.5,,,,,,*64\r\n";
@@ -57,7 +56,6 @@ inline void L76k::emit_rmc() {
     say(line, written);
 }
 
-// INFO: fc 18sep26 one GSA per constellation, each naming its own satellites and system id
 inline void L76k::emit_gsa() {
     const uint8_t budget = solving() ? satellites : uint8_t{0};
     const uint8_t in_view = static_cast<uint8_t>(gps_in_view + beidou_in_view + glonass_in_view);
@@ -113,8 +111,6 @@ inline void L76k::emit_gll() {
     say(line, written);
 }
 
-// INFO: fc 18sep26 one set per talker, four satellites a sentence, and no C/N0 on one not
-// tracked
 inline void L76k::emit_gsv() {
     emit_gsv_set("GP", gps_in_view, 1);
     emit_gsv_set("BD", beidou_in_view, 7);
@@ -196,6 +192,6 @@ inline void L76k::emit_gga() {
     say(line, written);
 }
 
-}  // namespace skyblip::models
+}
 
 #endif

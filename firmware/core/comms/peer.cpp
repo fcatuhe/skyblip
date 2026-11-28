@@ -20,17 +20,14 @@ std::optional<uint32_t> draw_boot_epoch(ports::Random& random) {
 
 namespace {
 
-// INFO: fc 12nov26 schemas/link.v1.json, observation: 0 to 999 milliseconds into at_s
 constexpr uint32_t kIntoCeilingMs = 999;
 constexpr uint32_t kTrackCeilingC9 = 511;
 constexpr uint32_t kAdsbVersionCeiling = 7;
 constexpr uint32_t kGvaCeiling = 3;
 constexpr int32_t kLatitudeCeiling1e7 = 900000000;
 constexpr int32_t kLongitudeCeiling1e7 = 1800000000;
-// INFO: fc 12nov26 the extremes protocol::altitude_ft_of decodes, Gillham's lowest and highest code
 constexpr int32_t kPressureAltitudeFloorFt = -1200;
 constexpr int32_t kPressureAltitudeCeilingFt = 126700;
-// INFO: fc 12nov26 the widest unsaturated GNSS-baro difference ADS-B carries, 125 steps of 25 ft
 constexpr int32_t kHeightDifferenceCeilingFt = 3125;
 constexpr int32_t kAltitudeFloorM =
     to_metres(Feet(kPressureAltitudeFloorFt - kHeightDifferenceCeilingFt)).value;
@@ -41,7 +38,6 @@ bool within(int32_t value, int32_t floor, int32_t ceiling) {
     return value >= floor && value <= ceiling;
 }
 
-// INFO: fc 12nov26 a key sent wrong refuses the frame, so a reader never takes half of it
 template <class T>
 bool take(Result<T> read, T& out, bool& present) {
     present = read.ok();
@@ -138,7 +134,6 @@ bool read_identity(const cbor::Reader& reader, model::AircraftObservation& out) 
     return true;
 }
 
-// INFO: fc 27nov26 security: a Bravo's name keeps to the set callsign_of holds the air to
 bool typeable(const char* callsign) {
     for (; *callsign != 0; callsign++)
         if (!protocol::is_callsign_character(*callsign)) return false;
@@ -158,7 +153,6 @@ bool read_callsign(const cbor::Reader& reader, PeerObservation& out) {
     return !dated || text == Status::Ok;
 }
 
-// INFO: fc 11nov26 a value with no age, or an age with no value, is half a field and refused
 Status read_claim_position(const cbor::Reader& reader, PeerClaim& claim) {
     bool longitude = false, position_age = false, height_age = false;
     if (!take(reader.read_integer(link::peer_claim_key::kLatitude1e7), claim.latitude_1e7,
@@ -214,7 +208,6 @@ bool read_level(const cbor::Reader& reader, uint32_t key, traffic::Level& out) {
     return true;
 }
 
-// INFO: fc 17nov26 the alarm and the call are required, so a Go speaking version 1 is refused whole
 Status read_claim_alarm(const cbor::Reader& reader, PeerClaim& claim) {
     const Result<uint32_t> alarm = reader.read_unsigned(link::peer_claim_key::kAlarm);
     const Result<uint32_t> announcement = reader.read_unsigned(link::peer_claim_key::kAnnouncement);
@@ -228,7 +221,6 @@ Status read_claim_alarm(const cbor::Reader& reader, PeerClaim& claim) {
     return Status::Ok;
 }
 
-// INFO: fc 13nov26 a callsign or a category with no address is half a field, refused whole
 bool read_own_transponder(const cbor::Reader& reader, PeerHealth& health) {
     OwnTransponderHeard heard{};
     bool addressed = false, categorised = false;
@@ -250,7 +242,6 @@ bool read_own_transponder(const cbor::Reader& reader, PeerHealth& health) {
     return true;
 }
 
-// INFO: fc 15nov26 a Bravo from before these keys sends none of them, which reads as no reading
 bool read_bravo_status(const cbor::Reader& reader, PeerHealth& health) {
     uint32_t percent = 0, level = 0, rate = 0;
     bool charged = false, levelled = false, rated = false, percented = false;
@@ -269,7 +260,6 @@ bool read_bravo_status(const cbor::Reader& reader, PeerHealth& health) {
     return true;
 }
 
-// INFO: fc 18nov26 a receiver counts only the satellites in a solution, so no fix has no count
 bool read_bravo_gnss(const cbor::Reader& reader, PeerHealth& health) {
     uint32_t stage = 0, satellites = 0;
     bool staged = false, counted = false;
@@ -285,7 +275,7 @@ bool read_bravo_gnss(const cbor::Reader& reader, PeerHealth& health) {
     return true;
 }
 
-}  // namespace
+}
 
 int write_peer_claim(const PeerClaim& claim, uint8_t* out, int capacity) {
     cbor::Writer writer(out, capacity);
@@ -466,7 +456,6 @@ Result<PeerHealth> read_health(ConstByteSpan frame) {
     return health;
 }
 
-// INFO: fc 12nov26 a key a newer Bravo adds is skipped: protocol_version moves on a meaning only
 Result<PeerObservation> read_observation(ConstByteSpan frame) {
     const cbor::Reader reader(frame);
     const Result<uint32_t> code = reader.read_unsigned(link::kCommandKey);
@@ -502,4 +491,4 @@ Result<PeerObservation> read_observation(ConstByteSpan frame) {
     return out;
 }
 
-}  // namespace skyblip::comms
+}

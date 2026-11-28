@@ -28,13 +28,12 @@ int icon_width(Icon icon) { return icon == Icon::Pad ? kPadIconWidth : kButtonIc
 void draw_icon(ui::Canvas& canvas, Icon icon, int x, int centre_y, bool ink) {
     if (icon == Icon::Pad) {
         canvas.rounded_rectangle(x, centre_y - kPadIconHeight / 2, kPadIconWidth, kPadIconHeight,
-                                 kPadIconRadius, ink, /*fill=*/false, kKeyStroke);
+                                 kPadIconRadius, ink, false, kKeyStroke);
         return;
     }
-    canvas.circle(x + kButtonIconRadius, centre_y, kButtonIconRadius, ink, /*fill=*/true);
+    canvas.circle(x + kButtonIconRadius, centre_y, kButtonIconRadius, ink, true);
 }
 
-// INFO: fc 14nov26 the button's key is filled and the pad's is not, so the contact reads first
 void draw_key(ui::Canvas& canvas, int x, Icon icon, const char* verb) {
     const bool button = icon != Icon::Pad;
     canvas.rounded_rectangle(x, kKeyTop, kKeyWidth, kKeyHeight, kKeyRadius, true, button,
@@ -66,15 +65,13 @@ int heading_group(const char* title, Heading heading) {
            text_width(title, kFrameScale);
 }
 
-}  // namespace
+}
 
 int heading_title_x(const char* title, Heading heading) {
     return (kGlassWidth - heading_group(title, heading)) / 2 +
            ui::mark_extent(mark_size(heading)).width + mark_gap(heading);
 }
 
-// INFO: fc 14nov26 the mark's ink box is centred on the capitals' height, the usual rule for an
-// icon
 int draw_heading(ui::Canvas& canvas, const char* title, Heading heading) {
     const ui::MarkExtent mark = ui::mark_extent(mark_size(heading));
     const int group = heading_group(title, heading);
@@ -97,7 +94,6 @@ void draw_keys(ui::Canvas& canvas, const Keys& keys) {
     if (keys.pad[0] != 0) draw_key(canvas, kPadKeyX, Icon::Pad, keys.pad);
 }
 
-// INFO: fc 14nov26 the body's ink is centred between the heading's rule and the keys, or the foot
 int body_height(const BodyLine* lines, int count) {
     int height = 0;
     int trailing = 0;
@@ -171,4 +167,4 @@ int take_line(const char* text, int from, char* out, int columns) {
     return text[end] == ' ' || text[end] == '\n' ? end + 1 : end;
 }
 
-}  // namespace skyblip::go
+}

@@ -12,4 +12,4 @@ bool smp_permitted(const SmpCommand& command, bool upload_allowed) {
     return false;
 }
 
-}  // namespace skyblip::dfu
+}

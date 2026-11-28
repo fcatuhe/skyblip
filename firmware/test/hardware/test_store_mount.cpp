@@ -1,4 +1,3 @@
-// What the settings store does with what another firmware left in its sectors.
 #include <array>
 #include <cstdint>
 #include <cstring>
@@ -70,7 +69,7 @@ uint32_t first_word(const uint8_t* bytes) {
     return word;
 }
 
-}  // namespace
+}
 
 TEST_CASE("store mount: an erased partition mounts as it is") {
     Flash flash;
@@ -79,7 +78,6 @@ TEST_CASE("store mount: an erased partition mounts as it is") {
     CHECK(flash.mounts == 1);
 }
 
-// A ring magic opens on 'W' then 'R', and our values open on a blob version or a major and minor.
 TEST_CASE("store mount: every value this firmware stores opens on a word no ring page opens on") {
     uint8_t blob[64] = {};
     const uint8_t payload[8] = {0x57, 0x52, 0x4E, 0x33, 0x57, 0x52, 0x4E, 0x33};
@@ -106,7 +104,6 @@ TEST_CASE("store mount: our own records mount untouched" * doctest::test_suite("
     CHECK_FALSE(flash.erased());
 }
 
-// Meshtastic 2.8.0 and later keep a WarmNodeStore ring on our sectors, and NVS can mount over it.
 TEST_CASE("store mount: a Meshtastic WarmNodeStore page is erased before NVS reads it" *
           doctest::test_suite("main")) {
     for (const uint32_t magic : {0x474E5257u, 0x324E5257u, 0x334E5257u}) {
@@ -155,7 +152,6 @@ TEST_CASE("store mount: a store that NVS refuses even erased reports down") {
     CHECK(flash.mounts == 2);
 }
 
-// An erase cures what the sectors hold, never a flash that fails or a store configured wrong.
 TEST_CASE("store mount: a mount that fails on the flash erases nothing") {
     Flash flash;
     flash.put_word(0, 0x00020001);

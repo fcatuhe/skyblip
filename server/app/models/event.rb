@@ -5,7 +5,6 @@ class Event < EventsRecord
   ].freeze
   FRAMEWORKS = %w[action_cable action_controller action_dispatch action_mailer action_view active_job active_record active_storage active_support].freeze
   UNTOLD = %i[arguments exception_backtrace exception_message params].freeze
-  # INFO: fc 14nov26 every open briefing posts its journal every few seconds, so only the refused posts are worth a row
   BUSY = %w[EventsController Ahoy::EventsController Ahoy::VisitsController].freeze
   CHATTER = %w[browser.viewed browser.clicked].freeze
   ERRORS = %w[error.reported browser.failed].freeze

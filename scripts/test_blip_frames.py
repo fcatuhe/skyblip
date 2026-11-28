@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for blip_frames.py: the CBOR codec and the registry's names and numbers.
-
-    python3 scripts/test_blip_frames.py
-
-Stdlib alone and no radio.
-"""
 import json
 import pathlib
 import sys
@@ -19,7 +13,6 @@ VECTORS = json.loads((pathlib.Path(__file__).resolve().parent.parent / "schemas"
 
 
 class Codec(unittest.TestCase):
-    # RFC 8949 Appendix A, each value behind the one-entry map {0: value}.
     def test_integers_are_written_in_their_shortest_form(self):
         for value, tail in ((0, "00"), (23, "17"), (24, "1818"), (1000, "1903e8"),
                             (1000000, "1a000f4240"), (2 ** 32 - 1, "1affffffff"),
@@ -41,7 +34,6 @@ class Codec(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(frames.FrameError):
                 frames.encode({0: value})
 
-    # One grammar for the three readers of the link: the firmware's, blip.py's and the pages'.
     def test_what_the_shared_vectors_say_is_not_a_frame_is_refused(self):
         for vector in VECTORS["not_frames"] + VECTORS["no_command"]:
             with self.subTest(vector["why"]), self.assertRaises(frames.FrameError):
@@ -100,7 +92,6 @@ class Registry(unittest.TestCase):
         self.assertEqual(encoded.hex(), "a900050102" "02f4031864" "04f40502" "06f4" "0805" "0c06")
         self.assertEqual(frames.decode_frame(encoded), frame)
 
-    # The same bytes firmware/test/products/common/test_peer_frames.cpp pins, which a Go and a Bravo will speak.
     def test_the_peer_frames_at_their_widest_are_these_bytes(self):
         for frame, pinned in PEER_FRAMES_AT_THEIR_WIDEST:
             with self.subTest(command=frame["command"]):
@@ -125,7 +116,6 @@ class Registry(unittest.TestCase):
                          '{"command":"challenge","nonce":"%s","server_key_id":"890026b1"}'
                          % ("00" * 16))
 
-    # The same refusals as the pages' encoder, so blip.py cannot send what a page would not.
     def test_what_the_shared_vectors_say_is_not_encodable_is_refused_before_anything_is_sent(self):
         for vector in VECTORS["not_encodable"]:
             with self.subTest(vector["why"]), self.assertRaises(frames.FrameError):
@@ -142,7 +132,6 @@ class Registry(unittest.TestCase):
         self.assertEqual(frames.decode_frame(frames.encode({0: 0, 3: 200, 9: 1})),
                          {"command": "acknowledgement", "reason": 200, "9": 1})
 
-    # Every frame the registry lists survives the round trip, so no table can hold a type the codec drops.
     def test_every_frame_and_every_key_round_trips(self):
         samples = {"unsigned": 70000, "integer": -300, "boolean": True, "text": "D-KXYZ",
                    "unsigned_array": [0, 24, 70000]}

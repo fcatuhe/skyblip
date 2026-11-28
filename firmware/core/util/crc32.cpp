@@ -17,7 +17,7 @@ constexpr uint32_t kNibbles[16] = {
     nibble_step(8),  nibble_step(9),  nibble_step(10), nibble_step(11),
     nibble_step(12), nibble_step(13), nibble_step(14), nibble_step(15)};
 
-}  // namespace
+}
 
 uint32_t crc32(const uint8_t* data, size_t bytes, uint32_t crc) {
     for (size_t i = 0; i < bytes; i++) {
@@ -28,4 +28,4 @@ uint32_t crc32(const uint8_t* data, size_t bytes, uint32_t crc) {
     return crc ^ 0xFFFFFFFFu;
 }
 
-}  // namespace skyblip
+}

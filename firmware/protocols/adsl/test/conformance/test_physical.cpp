@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 Subpart C, the physical layer: bands, modulation, coding and sync words.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -12,7 +11,6 @@
 using namespace skyblip;
 using namespace skyblip::adsl::conformance;
 
-// INFO: fc 18sep26 prose, but its two bands are the tables below, and those are checked
 TEST_CASE("ADS-L.4.SRD860.C.1: ADS-L runs on an M band of two channels and an O band" *
           doctest::skip()) {
     FAIL("prose: an introduction to the bands, whose parameters are C.2, C.3 and C.4");
@@ -31,7 +29,6 @@ TEST_CASE("ADS-L.4.SRD860.C.2: the M band is modulated as the table prints it" *
     CHECK(adsl::kMBandBackoff.ceiling_us == 250000u);
 }
 
-// The table's last row, read as Subpart D's deferral: whatever unit and draw the device declares.
 TEST_CASE("ADS-L.4.SRD860.C.2: a busy M band backs off 15 ms at least and 250 ms at most") {
     adsl::ChannelAttempt attempt{};
     attempt.at_us = 20000000;
@@ -84,18 +81,15 @@ TEST_CASE("ADS-L.4.SRD860.C.2.4: the sync word is 0x72 0x4B, Manchester-coded") 
     CHECK(chips[5] == static_cast<uint8_t>(chips_of(0x4B)));
 }
 
-// INFO: fc 13nov26 optional: G.2.3 lets a Status declare O-band LDR receive None, as ours does
 TEST_CASE("ADS-L.4.SRD860.C.3: the O-band LDR channel is 38.4 kbps behind sync word 0xB4 0x2B" *
           doctest::skip()) {
     FAIL("optional: O-band LDR is not taken, so nothing tunes 869.525 MHz at 38.4 kbps");
 }
 
-// INFO: fc 13nov26 optional: G.2.3 lets a Status declare O-band LDR receive None, as ours does
 TEST_CASE("ADS-L.4.SRD860.C.3.1: the O-band LDR sync word is 0xB4 0x2B" * doctest::skip()) {
     FAIL("optional: O-band LDR is not taken, so no sync word is armed for that channel");
 }
 
-// INFO: fc 13nov26 optional: G.2.3 lets a Status declare O-band LDR receive None, as ours does
 TEST_CASE("ADS-L.4.SRD860.C.3.2: the O-band LDR preamble is 10, forty times" * doctest::skip()) {
     FAIL("optional: O-band LDR is not taken, so no preamble is emitted on that channel");
 }
@@ -109,7 +103,6 @@ TEST_CASE("ADS-L.4.SRD860.C.4: the O-band HDR channel is modulated as the table 
     CHECK(adsl::kUplinkGaussianBtE2 == 50u);
     CHECK(adsl::kOBandBackoff.floor_us == 10000u);
     CHECK(adsl::kOBandBackoff.ceiling_us == 50000u);
-    // GMSK is GFSK at modulation index 0.5, which is what the table's implicit deviation says.
     CHECK(4u * adsl::kUplinkDeviationHz == adsl::kUplinkChipRateBps);
 }
 

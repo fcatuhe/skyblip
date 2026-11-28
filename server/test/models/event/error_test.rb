@@ -45,7 +45,6 @@ class Event::ErrorTest < ActiveSupport::TestCase
     assert_nil Event::Error.find_by(fingerprint: error.fingerprint).resolution
   end
 
-  # A browser flushes its journal late, so an older occurrence can arrive after a newer one.
   test "an error that happened again after its resolution stays reopened when an older occurrence arrives late" do
     fail_in_browser at: 3.hours.ago
     Event::Error.since(1.day.ago).sole.resolve(by: users(:francois))

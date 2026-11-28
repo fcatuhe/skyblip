@@ -1,4 +1,3 @@
-// The identity frame: who the unit is and what it runs, the same keys from every product.
 #include <optional>
 #include <string>
 
@@ -81,7 +80,7 @@ std::string go_identity(ports::Capabilities fitted) {
     return answer;
 }
 
-}  // namespace
+}
 
 TEST_CASE("identity: the unit names its product, variant, firmware, chip and tag" *
           doctest::test_suite("main")) {
@@ -112,7 +111,6 @@ TEST_CASE("identity: a unit that cannot read its running version refuses no_vers
     CHECK(desk.ask() == refusal("no_version"));
 }
 
-// The widest version and a tag past 255 make the widest frame, the size the buffer holds.
 TEST_CASE(
     "identity: the frame at its widest is the size kept for it, and a narrower link is told") {
     Desk widest;

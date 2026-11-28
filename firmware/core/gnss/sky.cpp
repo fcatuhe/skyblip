@@ -83,4 +83,4 @@ int SkyView::in_use_of(System system) const {
     return satellites;
 }
 
-}  // namespace skyblip::gnss
+}

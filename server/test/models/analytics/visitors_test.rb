@@ -185,7 +185,6 @@ class Analytics::VisitorsTest < ActiveSupport::TestCase
   end
 
   test "user_id is resolved even when authenticated visit is outside the time window" do
-    # Visitor authenticated in January (outside the Feb 1-2 window)
     Ahoy::Visit.create!(
       visit_token: "visit-auth-old",
       visitor_token: "visitor-1",
@@ -196,7 +195,6 @@ class Analytics::VisitorsTest < ActiveSupport::TestCase
       os: "macOS"
     )
 
-    # Recompute propagates user_id to all analytics visits for this visitor
     compute_all
 
     visitors = Analytics::Visitors.new(filter_params: { start_on: @start_on, end_on: @end_on })

@@ -20,7 +20,7 @@ namespace skyblip::simulator {
 namespace {
 constexpr double kPi = 3.14159265358979;
 constexpr double kMetresPerDegreeLatitude = 111320.0;
-}  // namespace
+}
 
 template <class Platform>
 void World<Platform>::step(uint32_t now_ms, const bus::State& state) {
@@ -58,8 +58,6 @@ void World<Platform>::service_button(uint32_t now_ms) {
         press_since_ms_ = now_ms;
         pressing_ = true;
     }
-    // INFO: fc 20nov26 a start instant and a flag, not an end instant, as ports/clock.h requires
-    // for the counter's wrap
     set_button_down(platform_, button_held_ || (pressing_ && now_ms - press_since_ms_ < kPressMs));
 }
 
@@ -73,12 +71,6 @@ void World<Platform>::service_pad(uint32_t now_ms) {
     set_pad_down(platform_, pad_held_ || (tapping_ && now_ms - tap_since_ms_ < kPressMs));
 }
 
-// INFO: fc 03aug26 An aircraft is placed where the pilot would point at it - so
-// many metres north and east of own-ship, now - and from that instant it flies
-// over the ground on its own rather than being towed along by own-ship's motion.
-// Before this the two positions were only ever differenced, so a scenario in
-// which own-ship manoeuvres described no encounter at all: the range closed at
-// the target's speed alone while the alarm was told both speeds.
 void Sky::name_aircraft(int index, const char* callsign) {
     if (index < 0 || index >= kMaxAircraft || !aircraft_[index].used || callsign == nullptr) return;
     char* out = aircraft_[index].callsign;
@@ -193,15 +185,11 @@ void Sky::move_aircraft(uint32_t now_ms) {
     }
 }
 
-// INFO: fc 20nov26 no rate is modelled, because the hub's gyroscope is never subscribed to
-// (hardware/parts/bhi260)
 template <class Platform>
 void World<Platform>::update_inertial() {
     lean(platform_, kLevelFlightUpMg, static_cast<int16_t>(-slip_mg_));
 }
 
-// INFO: fc 20nov26 the whole second is scheduled up front, as a transmitter's clock does, so the
-// step size never moves an emission
 void Sky::schedule_second(uint64_t epoch_us, const model::Ownship& own) {
     for (auto& aircraft : aircraft_) {
         if (!aircraft.used || (aircraft.system != protocol::System::AdslDirect &&
@@ -219,7 +207,6 @@ int16_t climb_e8_of(const VirtualAircraft& aircraft) {
     return static_cast<int16_t>(std::lround(aircraft.climb_mps * kEighthsPerMps));
 }
 
-// INFO: fc 17nov26 redrawn every burst, so two aircraft never share an offset for good
 uint32_t drawn(uint32_t address, uint32_t transmissions) {
     uint32_t value = address ^ (transmissions * 0x9E3779B9u);
     value ^= value >> 16;
@@ -230,7 +217,7 @@ uint32_t drawn(uint32_t address, uint32_t transmissions) {
     return value;
 }
 
-}  // namespace
+}
 
 model::AircraftObservation Sky::as_relayed(const VirtualAircraft& aircraft,
                                            const model::Ownship& own) const {
@@ -253,8 +240,6 @@ model::AircraftObservation Sky::as_relayed(const VirtualAircraft& aircraft,
     return observation;
 }
 
-// INFO: fc 20nov26 one skyPost frame a second from 210 ms, inside C.5's 200 to 450 ms uplink slot
-// and before the dwell closes at 442
 void Sky::relay(uint64_t epoch_us, const model::Ownship& own) {
     model::AircraftObservation relayed[protocol::AdslUplink::kMaxTargets];
     int relayed_count = 0;
@@ -280,8 +265,6 @@ void Sky::relay(uint64_t epoch_us, const model::Ownship& own) {
               adsl::kUplinkChipRateBps);
 }
 
-// INFO: fc 20nov26 -40 dBm at 100 m and 20 dB a decade, so a 10 km target sits near the receiver
-// floor
 int8_t Sky::rssi_at(double range_m) {
     const double clamped_range_m = range_m < 10.0 ? 10.0 : range_m;
     const double rssi_dbm = -40.0 - 20.0 * std::log10(clamped_range_m / 100.0);
@@ -291,7 +274,6 @@ int8_t Sky::rssi_at(double range_m) {
 
 namespace {
 
-// INFO: fc 13nov26 ADS-L F.2.3: a unit beside a transponder sends its ICAO address, under table 5
 uint8_t address_mapping_table_of(const VirtualAircraft& aircraft) {
     return aircraft.adsb.fitted ? adsl::kAddressTableIcao : adsl::kAddressTableFlarm;
 }
@@ -354,14 +336,12 @@ size_t alptas_burst(const VirtualAircraft& aircraft, uint32_t utc_s, int32_t alt
     return wire::manchester_frame(alptas::kSyncWord, frame, alptas::kFrameBytes, chips);
 }
 
-}  // namespace
+}
 
 void Sky::transmit(VirtualAircraft& aircraft, uint64_t epoch_us, const model::Ownship& own) {
     const int32_t latitude_1e7 = latitude_1e7_of(aircraft);
     const int32_t longitude_1e7 = longitude_1e7_of(aircraft);
 
-    // INFO: fc 20nov26 ALP-TAS keys on the UTC second, so the transmitter uses the receiver's
-    // second, not the simulation's count
     const uint32_t utc_s = own.utc_valid ? own.utc_s : static_cast<uint32_t>(epoch_us / 1000000);
     const int32_t altitude_m =
         to_metres(Millimetres(own.altitude_hae_mm)).value + static_cast<int32_t>(aircraft.up_m);
@@ -376,8 +356,6 @@ void Sky::transmit(VirtualAircraft& aircraft, uint64_t epoch_us, const model::Ow
     if (slot < 0)
         slot = aircraft.phase_ms >= 0 ? (timing::Scheduler::slot_of(aircraft.phase_ms) == 1 ? 1 : 0)
                                       : static_cast<int>(aircraft.transmissions & 1u);
-    // INFO: fc 20nov26 a pinned phase inside window B's spill belongs to the previous second's
-    // dwell, 830 to 1200 ms after it
     const bool tail = aircraft.phase_ms >= 0 && aircraft.phase_ms < timing::kWindowBSpillMs;
     int phase_ms = aircraft.phase_ms;
     if (phase_ms < 0) {
@@ -398,8 +376,6 @@ void Sky::transmit(VirtualAircraft& aircraft, uint64_t epoch_us, const model::Ow
     name_itself(aircraft, epoch_us, utc_s, range_m);
 }
 
-// INFO: fc 20nov26 the registration goes in slot 1's tail, in the one second of ten the address
-// owns
 void Sky::name_itself(const VirtualAircraft& aircraft, uint64_t epoch_us, uint32_t utc_s,
                       double range_m) {
     if (aircraft.callsign[0] == 0) return;
@@ -497,4 +473,4 @@ void World<Platform>::apply_events(uint32_t now_ms, const bus::State& state) {
 template class World<platform::host::Platform>;
 template class World<platform::host::MeshtrackerX1>;
 
-}  // namespace skyblip::simulator
+}

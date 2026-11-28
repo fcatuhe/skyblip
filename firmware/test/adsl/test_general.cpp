@@ -1,5 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 Subpart A and the performance appendix: what the document asks of a
-// product.
 #include <cstdint>
 
 #include "core/timing/transmit.h"
@@ -20,8 +18,6 @@ TEST_CASE("ADS-L.4.SRD860.A.5: the product ships with an installation and a user
     FAIL("paperwork: the manuals are the guides on skyblip.eu, which no host case can read");
 }
 
-// The e.r.p. comes from datasheet figures and the fix age from the top of the second: neither is
-// measured.
 TEST_CASE(
     "ADS-L.4.SRD860.APPENDIX: the computed e.r.p. and the fix age bound sit in the nominal range") {
     CHECK(parts::sx1262::kResultingErpCentiDb >= 1200);

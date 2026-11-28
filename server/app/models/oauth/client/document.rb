@@ -2,7 +2,6 @@ class OAuth::Client::Document
   attr_reader :name, :client_uri, :redirect_uris
 
   class << self
-    # INFO: fc 13oct26 only listed documents are fetched, so no client_id points skyBlip inside the network or poses as a listed agent
     def allowed(document_url)
       if OAuth::Client.listed?(document_url) && URI.parse(document_url).is_a?(URI::HTTPS)
         document_url

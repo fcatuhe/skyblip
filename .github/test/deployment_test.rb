@@ -42,7 +42,6 @@ class DeploymentTest < Minitest::Test
     assert_equal [ "draft" ], jobs.select { |_name, job| job.dig("permissions", "contents") == "write" }.keys
   end
 
-  # A moved tag runs new code in a job that can deploy, sign or write a release.
   def test_every_action_of_a_job_that_holds_a_secret_is_pinned_by_commit
     %w[firmware release server].each do |name|
       jobs = workflow(name).fetch("jobs").select { |_job_name, job| holds_a_secret?(job) }

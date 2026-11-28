@@ -1,4 +1,3 @@
-// The trusted browsers live in NVS beside the settings, written as the settings are.
 #include <string>
 
 #include "core/comms/link_registry.h"
@@ -45,7 +44,7 @@ void prove(Rig& rig) {
     say(rig, trust_browser());
 }
 
-}  // namespace
+}
 
 TEST_CASE("product: a browser a press trusted is still trusted after a restart") {
     Rig before;

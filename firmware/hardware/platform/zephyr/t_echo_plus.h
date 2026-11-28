@@ -36,8 +36,6 @@
 #include "hardware/platform/zephyr/watchdog.h"
 #include "ports/capabilities.h"
 
-// INFO: fc 20nov26 board.c takes these at PRE_KERNEL_1, before the SPIM and PWM drivers claim the
-// pins at POST_KERNEL
 extern "C" {
 size_t board_panel_id(uint8_t* out, size_t capacity);
 int board_buzzer_pin_held_low(void);
@@ -63,17 +61,12 @@ class TEchoPlus {
         if (!device_is_ready(gpio0_) || !device_is_ready(gpio1_)) return Status::Down;
         if (!device_is_ready(radio_spi_device_)) return Status::Down;
         if (gnss_uart_.begin() != Status::Ok) return Status::Down;
-        // INFO: fc 20nov26 board.c raised the rails for MCUboot too, so only the SX1262 TCXO's
-        // settling is owed here
         k_msleep(50);
         (void)key_value_.begin();
-        // INFO: fc 20nov26 a log partition that fails to open still flies, since the flight log
-        // reads the region's readiness
         (void)log_flash_.begin();
         (void)imu_flash_.begin();
         annunciator_.begin();
         indicator_.begin();
-        // INFO: fc 18oct26 the key goes into UICR before Bluetooth starts
         (void)identity_.begin();
         (void)link_.begin();
         (void)bme280_.begin();
@@ -120,7 +113,6 @@ class TEchoPlus {
 
     bool pad_down() { return gpio_pin_get_dt(&pad_) == 1; }
 
-    // INFO: fc 12sep26 the Plus mounts the glass a quarter turn off the scan (SoftRF EPD.cpp:84)
     parts::GlassRotation glass_rotation() const { return parts::GlassRotation::Degrees270; }
 
     bool read_panel_id(parts::PanelId& out) {
@@ -136,7 +128,6 @@ class TEchoPlus {
     static ConstByteSpan imu_firmware() { return ConstByteSpan(kImuFirmware, kImuFirmwareBytes); }
     static const Sha256::Digest& imu_firmware_digest() { return kImuFirmwareDigest; }
 
-    // INFO: fc 18sep26 our Plus reads this pin low and our plain T-Echo reads it high
     bool buzzer_pin_held_low() const { return board_buzzer_pin_held_low() != 0; }
     bool trigger_barometer() { return bme280_.trigger(); }
     bool read_barometer(BarometerReading& out) {
@@ -150,7 +141,6 @@ class TEchoPlus {
     bool read_divider_mv(uint16_t& out_mv) { return battery_.read_mv(out_mv); }
     bool external_power() { return zephyr::Battery::external_power(); }
 
-    // INFO: fc 11nov26 asks no part: a global's constructor calls it before the watchdog
     ports::Capabilities capabilities() const {
         ports::Capabilities found =
             ports::Capability::Storage | ports::Capability::Dfu | ports::Capability::Link;
@@ -159,11 +149,7 @@ class TEchoPlus {
         if (device_is_ready(epd_spi_device_)) found |= ports::Capability::Display;
         if (device_is_ready(gnss_uart_device_)) found |= ports::Capability::Gnss;
         if (device_is_ready(battery_device_)) found |= ports::Capability::Battery;
-        // INFO: fc 20nov26 only when the driver answered, so a build without the sensor reports no
-        // die temperature rather than zero
         if (die_temperature_.ready()) found |= ports::Capability::DieTemperature;
-        // INFO: fc 20nov26 all three lamps or none, because a table showing two of three colours
-        // cannot be read
         if (indicator_.ready()) found |= ports::Capability::Indicator;
         return found;
     }
@@ -185,16 +171,12 @@ class TEchoPlus {
     const struct device* gnss_uart_device_{DEVICE_DT_GET(DT_ALIAS(gnss_uart))};
     const struct device* battery_device_{DEVICE_DT_GET(DT_NODELABEL(vbatt))};
     const struct device* sensor_i2c_device_{DEVICE_DT_GET(DT_ALIAS(sensor_i2c))};
-    // INFO: fc 20nov26 assigned, because the DT_SPEC macros are brace lists and member{MACRO} would
-    // nest them one level too deep
     struct pwm_dt_spec buzzer_ = PWM_DT_SPEC_GET(DT_ALIAS(buzzer));
     struct gpio_dt_spec haptic_enable_ = GPIO_DT_SPEC_GET(DT_ALIAS(haptic_enable), gpios);
     struct gpio_dt_spec button_ = GPIO_DT_SPEC_GET(DT_ALIAS(button), gpios);
     struct gpio_dt_spec pad_ = GPIO_DT_SPEC_GET(DT_ALIAS(pad), gpios);
     struct gpio_callback button_edges_{};
     struct gpio_callback pad_edges_{};
-    // INFO: fc 20nov26 _OR so a board without an LED node builds, and the indicator reports not
-    // ready
     struct gpio_dt_spec led_green_ = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led_green), gpios, {0});
     struct gpio_dt_spec led_red_ = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led_red), gpios, {0});
     struct gpio_dt_spec led_blue_ = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led_blue), gpios, {0});
@@ -229,6 +211,6 @@ class TEchoPlus {
 
 static_assert(fills_the_platform_contract<TEchoPlus>());
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

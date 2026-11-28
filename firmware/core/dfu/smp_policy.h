@@ -22,6 +22,6 @@ struct SmpCommand {
 
 bool smp_permitted(const SmpCommand& command, bool upload_allowed);
 
-}  // namespace skyblip::dfu
+}
 
 #endif

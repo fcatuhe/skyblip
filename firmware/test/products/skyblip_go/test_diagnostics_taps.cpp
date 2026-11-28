@@ -1,4 +1,3 @@
-// One case per record type, at the service that decides the fact it carries.
 #include <vector>
 
 #include "core/bus/state.h"
@@ -29,7 +28,6 @@ bool link_action(const std::vector<diagnostics::Record>& records, diagnostics::L
     return false;
 }
 
-// The receiver model doing the talking, rather than the rig pushing solutions past it.
 void receiver_seconds(Rig& rig, uint32_t seconds) {
     for (uint32_t elapsed = 0; elapsed < seconds * 1000; elapsed += 50) {
         rig.platform.chips().gnss.tick(rig.now_ms);
@@ -39,7 +37,7 @@ void receiver_seconds(Rig& rig, uint32_t seconds) {
     }
 }
 
-}  // namespace
+}
 
 TEST_CASE("diagnostics boot: arming names the build and the parts that produced the corpus") {
     Rig rig;
@@ -200,7 +198,6 @@ TEST_CASE("diagnostics dwell: every dwell the radio arms is a record, band edges
     CHECK(slot1);
 }
 
-// The executor's worst-since-boot figures could not date the one 5.9 ms hop the bench saw.
 TEST_CASE("diagnostics switch: every dwell change is recorded, with the channel it tuned to") {
     Rig rig;
     rig.now_ms = 100;
@@ -318,7 +315,6 @@ TEST_CASE("diagnostics link: a central connecting is a record, with the payload 
     CHECK(claimed.holder == 7);
 }
 
-// One record a connection, the Down it already wrote, answers whether option B is needed.
 TEST_CASE(
     "diagnostics link: a link that ended says who started its MTU exchange and what it settled "
     "on") {
@@ -429,7 +425,6 @@ TEST_CASE("diagnostics screen: what was on the glass is recorded on the render c
     CHECK(screen.since_page_shown_ms > 0);
 }
 
-// The fix processed later every second was the loop's lateness, so the capture has to carry it.
 TEST_CASE(
     "diagnostics loop: a capture carries one loop window a second, with the passes that ran") {
     Rig rig;
@@ -445,7 +440,6 @@ TEST_CASE(
     CHECK(window.worst_service <= diagnostics::LoopService::Bravo);
 }
 
-// The page turns this into the hours a partition lasts, so it is a claim about the taps.
 TEST_CASE("diagnostics: the rate a capture is priced at covers a quiet airborne second") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -461,7 +455,6 @@ TEST_CASE("diagnostics: the rate a capture is priced at covers a quiet airborne 
     CHECK(measured + 2 >= diagnostics::Recorder::kPeriodicRecordsPerSecond);
 }
 
-// The one fact every tap shares: disarmed, the arguments may be gathered but nothing is kept.
 TEST_CASE("diagnostics: a device nobody armed records nothing at all" *
           doctest::test_suite("main")) {
     Rig rig;

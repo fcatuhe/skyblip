@@ -1,5 +1,3 @@
-// The callsign store alone: what a Type 66 registration frame leaves behind, keyed how, and for how
-// long.
 #include <string>
 
 #include "core/traffic/callsigns.h"
@@ -17,7 +15,7 @@ int filled_names(const CallsignTable& names) {
     return count;
 }
 
-}  // namespace
+}
 
 TEST_CASE("callsigns: a name is keyed on the address table as well as the address") {
     CallsignTable names;
@@ -49,7 +47,6 @@ TEST_CASE("callsigns: a name outlives the target and then it is forgotten") {
     CHECK(names.find(58, 0x123456) == nullptr);
 }
 
-// One name slot per target slot, so a full table is one that heard more aircraft than it can track.
 TEST_CASE("callsigns: a full table drops the name heard longest ago") {
     CallsignTable names;
     for (int i = 0; i < CallsignTable::kMaxCallsigns; i++)
@@ -72,7 +69,6 @@ TEST_CASE("callsigns: an empty name is not a name") {
     CHECK(names.find(58, 0x123457) == nullptr);
 }
 
-// The wire field is 14 characters and nothing terminates them.
 TEST_CASE("callsigns: a name the width of the wire field is kept whole") {
     CallsignTable names;
     names.learn(58, 0x123456, "ABCDEFGHIJKLMN", 1000);

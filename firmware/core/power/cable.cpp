@@ -18,4 +18,4 @@ std::optional<uint32_t> CableWatch::off_in_ms(uint32_t now_ms) const {
     return gone_ms >= kCableGoneHoldMs ? 0 : kCableGoneHoldMs - gone_ms;
 }
 
-}  // namespace skyblip::power
+}

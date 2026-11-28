@@ -5,7 +5,6 @@ import { metresPerPixel, tileUrl, tilesAround, worldPixel } from '#skyblip/chart
 
 const MERIGNAC = { latitude: 44.8283, longitude: -0.7156 };
 
-// IGN's zoom 10 tile at column 509, row 369 draws Merignac in its top right corner.
 test('Merignac falls in the top right corner of the tile IGN draws it on', () => {
   const { x, y } = worldPixel(MERIGNAC, 10);
   assert.deepEqual([Math.floor(x / 256), Math.floor(y / 256)], [509, 369]);

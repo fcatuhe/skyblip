@@ -7,7 +7,6 @@
 
 namespace skyblip::go {
 
-// INFO: fc 18oct26 fitted, not answering: a Plus whose hub waits for its image is still a Go+
 constexpr ports::Capabilities kPlusParts =
     ports::Capability::Inclinometer | ports::Capability::Buzzer | ports::Capability::Haptic;
 
@@ -22,6 +21,6 @@ constexpr const char* product_name(ports::Capabilities fitted) {
     return variant_of(fitted) == identity::Variant::Plus ? "skyBlip Go+" : "skyBlip Go";
 }
 
-}  // namespace skyblip::go
+}
 
 #endif

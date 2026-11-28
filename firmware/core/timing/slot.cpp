@@ -25,17 +25,15 @@ constexpr Dwell kDwells[] = {
     {SlotState::Hop, SlotState::Slot1, Band::M, adsl::kMBand1Hz, 1, kWindowBMs},
 };
 
-// INFO: fc 17nov26 a phase in window B's spill counts from the second its dwell opened in
 int unwrapped(int phase_ms) { return phase_ms < kWindowBSpillMs ? phase_ms + 1000 : phase_ms; }
 
-// INFO: fc 17nov26 a dwell owns the phase from the margin before it to the end of its own
 const Dwell& dwell_at(int phase_ms) {
     const int at_ms = unwrapped(phase_ms);
     for (const Dwell& dwell : kDwells)
         if (at_ms < dwell_of(dwell.window).end_ms) return dwell;
     return kDwells[2];
 }
-}  // namespace
+}
 
 void carry_utc_to_edge(ClockState& clock, uint64_t edge_us) {
     clock.pps_edge_us = edge_us;
@@ -104,4 +102,4 @@ SlotPlan Scheduler::plan(int phase_ms, const ClockState& clock) {
     return slot_plan;
 }
 
-}  // namespace skyblip::timing
+}

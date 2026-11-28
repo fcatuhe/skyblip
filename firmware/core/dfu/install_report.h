@@ -32,6 +32,6 @@ constexpr size_t kInstallReportBytes = 9;
 size_t to_blob(const InstallReport& report, uint8_t* out, size_t capacity);
 bool from_blob(const uint8_t* blob, size_t bytes, InstallReport& out);
 
-}  // namespace skyblip::dfu
+}
 
 #endif

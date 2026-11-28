@@ -192,7 +192,6 @@ test('a UF2 drive of another board is refused, and named', async () => {
   assert.deepEqual(unit.state.notice, { key: 'other_board', detail: 'nRF52840-Feather-v1' });
 });
 
-// A pilot's X1 stayed on its drive after the install, its bootloader swapped for SoftRF's, which runs S140 6.1.1
 test('a bootloader on another SoftDevice than the image needs is refused before anything is written, and named', async () => {
   const cases = [
     [X1_INFO.replace('SoftDevice: S140 7.3.0', 'SoftDevice: S140 6.1.1'), 'S140 6.1.1'],
@@ -245,7 +244,6 @@ test('a write the drive refuses before the last block is said', async () => {
   assert.deepEqual({ phase: unit.state.phase, key: unit.state.notice.key }, { phase: 'drive', key: 'write_failed' });
 });
 
-// Chrome cut the write itself on a T-Echo, once the bootloader had flashed the image and restarted
 test('a restart that cuts the last write or close still leaves the build ready to verify', async () => {
   for (const restartIn of ['write', 'close']) {
     const { unit, drive, recorded } = installer({ drive: new FakeDrive(T_ECHO_INFO, { restartIn }) });

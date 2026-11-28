@@ -1,4 +1,3 @@
-// Bravo's status dump: the adsb group says where each frame the LR2021 handed up went.
 #include "doctest/doctest.h"
 #include "products/skyblip_bravo/services/diagnostics.h"
 #include "test/support/bravo_rig.h"

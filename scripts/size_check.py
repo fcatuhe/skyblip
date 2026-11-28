@@ -1,27 +1,13 @@
 #!/usr/bin/env python3
-"""Fail if an image outgrows the flash its slot leaves it, or the RAM its board has.
-
-    python3 scripts/size_check.py <zephyr.elf>
-
-The budgets are read off the .config beside the ELF, as the linker derives its regions:
-flash is slot0 less CONFIG_ROM_END_OFFSET, the trailer and TLVs MCUboot reserves, and RAM
-is CONFIG_SRAM_SIZE. Each figure runs from the region's start to the end of the last
-segment the image places in it, so every declared stack is counted.
-
-The linker already fails a build over either budget, so this prints the headroom. It fails
-a build with no slot, which links over the factory SoftDevice and bootloader, and an ELF
-with no loadable segment or one outside both regions. A swap-using-offset build must also
-fit its signed image in the slot less two sectors (MCUboot swap_offset.c, app_max_size()),
-or MCUboot refuses to swap it over the air.
-"""
 import os
 import struct
 import sys
 
+USAGE = "usage: python3 scripts/size_check.py <zephyr.elf>"
+
 ELF_HEADER_BYTES = 52
 PROGRAM_HEADER_BYTES = 32
 PT_LOAD = 1
-# INFO: fc 15nov26 the nRF52840 page and the SPI NOR sector both slots are laid out in
 SWAP_SECTOR_BYTES = 0x1000
 SWAP_SPARE_SECTORS = 2
 SIGNED_IMAGE = "zephyr.signed.bin"
@@ -29,7 +15,7 @@ SIGNED_IMAGE = "zephyr.signed.bin"
 
 def main(argv):
     if len(argv) != 2:
-        print(__doc__.strip().splitlines()[2])
+        print(USAGE)
         return 2
     elf_path = argv[1]
     config_path = os.path.join(os.path.dirname(elf_path), ".config")

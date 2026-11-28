@@ -1,4 +1,3 @@
-// pair at the config door: who may ask, what it answers, and where the Go's verdict goes.
 #include <string>
 
 #include "core/comms/identity_link.h"
@@ -82,7 +81,7 @@ struct Desk {
     }
 };
 
-}  // namespace
+}
 
 TEST_CASE("pair: a trusted browser starts the Go's pairing at once, and hands it the tag once") {
     Desk desk(common::PairingSide::Go);
@@ -165,7 +164,6 @@ TEST_CASE("pair: a unit already paired with that tag answers paired, and its con
     desk.config.set_paired_tag(std::nullopt);
     CHECK(desk.say("{\"command\":\"get\"}").find("paired_tag") == std::string::npos);
     const size_t unpaired_bytes = desk.link.last().bytes.size();
-    // Key 15 and a tag past 255 cost a byte and three, so the widest reply goes from 37 to 41.
     desk.config.set_paired_tag(0xFFFF);
     desk.say("{\"command\":\"get\"}");
     CHECK(desk.link.last().bytes.size() == unpaired_bytes + 4);

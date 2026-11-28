@@ -34,22 +34,14 @@ inline int16_t isa_temperature_dc(int32_t altitude_mm) {
 
 struct VirtualAircraft {
     bool used{false};
-    // INFO: fc 20nov26 AdslUplink is no fit: this device hears such an aircraft only through a
-    // skyPost's O-band relay
     protocol::System system{protocol::System::AdslDirect};
-    // INFO: fc 13nov26 an aircraft with ADS-B Out only has system Unknown, silent on 868
     AdsbOut adsb{};
     uint32_t address{0};
-    // INFO: fc 20nov26 north and east of the world's origin, so two manoeuvring aircraft describe
-    // one encounter, while up_m stays own-relative
     double north_m{0}, east_m{0}, up_m{0};
     double speed_mps{30};
     double track_deg{270};
-    // INFO: fc 20nov26 positive to the right
     double turn_dps{0};
     double climb_mps{0};
-    // INFO: fc 20nov26 below zero the aircraft picks its own instant each second, as a conforming
-    // transmitter does
     int phase_ms{-1};
     int slot{-1};
     uint32_t transmissions{0};
@@ -59,7 +51,6 @@ struct VirtualAircraft {
 struct AdsbDatum {
     int32_t own_hae_mm{0};
     int32_t geoid_separation_mm{0};
-    // INFO: fc 13nov26 what the airmass adds to a height above sea level
     int32_t pressure_offset_mm{0};
 };
 
@@ -73,7 +64,6 @@ class Sky {
                      double track_deg = 270, int phase_ms = -1, int slot = -1,
                      protocol::System system = protocol::System::AdslDirect, double turn_dps = 0,
                      double climb_mps = 0, uint32_t address = 0, const AdsbOut& adsb = AdsbOut{});
-    // INFO: fc 14sep26 a kilometre ahead on our track, reciprocal, sinking through our level
     int add_threat(protocol::System system = protocol::System::AdslDirect,
                    const AdsbOut& adsb = AdsbOut{}) {
         return add_aircraft(0, 1000, 30, 40, 270, -1, -1, system, 0, kThreatSinkMps, 0, adsb);
@@ -82,7 +72,6 @@ class Sky {
     void remove_aircraft(int index);
     void name_aircraft(int index, const char* callsign);
     int aircraft_count() const;
-    // INFO: fc 03aug26 where the world says an aircraft is, not the last report the firmware holds
     const VirtualAircraft* aircraft_at(int index) const;
     double separation_m(int index) const;
 
@@ -120,9 +109,7 @@ class Sky {
     static int8_t rssi_at(double range_m);
 
     static constexpr double kThreatSinkMps = -3;
-    // INFO: fc 03aug26 a skyPost is a mast 12 km away at 500 mW e.r.p. (C.4): background, but heard
     static constexpr double kGroundStationRangeM = 12000;
-    // INFO: fc 13nov26 the simulated skyPost sends as a skyBlip, under serial 0xFFFE nobody holds
     static constexpr uint32_t kGroundStationAddress = 0x00FFFE;
 
     const models::GnssTruth& own_;
@@ -144,8 +131,6 @@ class Sky {
 static_assert(Air::kMaxBursts >= 2 * Sky::kMaxAircraft + 1,
               "a second's direct bursts, their callsigns and the relay must all fit the air");
 
-// INFO: fc 20nov26 drives the part models only, with genuine ADS-L frames and NMEA, so the
-// production receive and parse paths run
 template <class Platform>
 class World : public Sky {
    public:
@@ -187,14 +172,10 @@ class World : public Sky {
     void tap_pad() { tap_pending_ = true; }
     void hold_pad(bool down) { pad_held_ = down; }
 
-    // INFO: fc 20nov26 raised on the platform's LinkSession, as Zephyr's callbacks do on silicon,
-    // so the device learns of a phone the same way
     void connect_companion(uint16_t session_id = 1) { platform_.link().raise_link(session_id); }
     bool send_config(const char* json);
     void disconnect_companion() { platform_.link().drop_link(); }
 
-    // INFO: fc 20nov26 the barometer reads the GNSS model's altitude, because two sensors set apart
-    // would show a climb no real pair produces
     template <class Barometer>
     void feel_air(Barometer& barometer) const {
         const int32_t altitude_msl_mm = gnss().altitude_mm() - gnss().geoid_separation_m * 1000;
@@ -202,7 +183,6 @@ class World : public Sky {
             altitude_msl_mm + flight::pressure_to_altitude_mm(airmass_qnh_pa_ * 1000)));
         barometer.set_temperature_dc(isa_temperature_dc(altitude_msl_mm));
     }
-    // INFO: fc 14nov26 a Bravo aboard hears this sky's 1090 MHz, and a sky has one such receiver
     void squitter_to(models::Lr2021& radio) {
         fly_1090(platform_.clock().microseconds(), datum(), radio);
     }
@@ -235,7 +215,6 @@ class World : public Sky {
     static void set_pad_down(platform::host::Platform& go, bool down) {
         go.board_gpio().pad_down = down;
     }
-    // INFO: fc 13nov26 an X1 has no touch pad and no inertial unit
     static void set_pad_down(platform::host::MeshtrackerX1&, bool) {}
     static void lean(platform::host::Platform& go, int16_t up_mg, int16_t lateral_mg) {
         go.chips().imu.set_acceleration(up_mg, lateral_mg, 0);
@@ -263,8 +242,6 @@ class World : public Sky {
         if (failure_[0] == 0) std::snprintf(failure_, sizeof(failure_), "%s", what);
     }
 
-    // INFO: fc 20nov26 longer than the board's debounce window, or the firmware is right to ignore
-    // the press
     static constexpr uint32_t kPressMs = 60;
 
     Platform& platform_;
@@ -286,6 +263,6 @@ class World : public Sky {
     char failure_[96]{0};
 };
 
-}  // namespace skyblip::simulator
+}
 
 #endif

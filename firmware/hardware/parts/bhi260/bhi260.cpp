@@ -18,7 +18,7 @@ bool bit_set(const uint8_t* bitmap, uint8_t bit) {
     return (bitmap[bit / 8] & (1 << (bit % 8))) != 0;
 }
 
-}  // namespace
+}
 
 Status Bhi260::probe() {
     const uint8_t candidates[] = {kAddress, kAddressAlternate};
@@ -476,4 +476,4 @@ bool LinkedImage::read(uint32_t offset, uint8_t* out, uint16_t bytes) {
     return true;
 }
 
-}  // namespace skyblip::parts
+}

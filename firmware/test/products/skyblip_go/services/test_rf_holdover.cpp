@@ -1,5 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 C.5 through a lost PPS: the Go keeps its second for the holdover and
-// listens only.
 #include <cstdint>
 
 #include "core/timing/slot.h"
@@ -21,9 +19,8 @@ int positions_between(const simulator::Air& air, uint64_t from_us, uint64_t to_u
     return count;
 }
 
-}  // namespace
+}
 
-// A burst keys at most window B's close after its edge, as on a lock, never on a later second.
 TEST_CASE("rf holdover: a Go that loses its PPS keys nothing past the last edge's second") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -44,7 +41,6 @@ TEST_CASE("rf holdover: a Go that loses its PPS keys nothing past the last edge'
     CHECK(simulator.product().state().transmit.unmet() == timing::NoTx::Pps);
 }
 
-// C.5: the held edge keeps the windows where the neighbours transmit, so they are still heard.
 TEST_CASE("rf holdover: a Go keeps hearing traffic through the holdover, receive only") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -85,7 +81,6 @@ TEST_CASE(
     CHECK(count_payloads(simulator.world().air(), adsl::Packet::kPayloadTypePosition) >= 5);
 }
 
-// The held edge is not on the uptime's second, and the dwells run on the edge's.
 TEST_CASE("rf holdover: on a held second the dwells run from the held edge, none allowed a burst") {
     Pass pass;
     REQUIRE(pass.begin() == Status::Ok);
@@ -104,8 +99,6 @@ TEST_CASE("rf holdover: on a held second the dwells run from the held edge, none
     CHECK_FALSE(pass.state.rf.plan.tx_allowed);
 }
 
-// The device calls a pulse locked for 3 s past its last edge, and the second has to move on
-// meanwhile.
 TEST_CASE(
     "rf holdover: in the 3 s a lost pulse still reads locked, the second counts on from the edge") {
     Pass pass;

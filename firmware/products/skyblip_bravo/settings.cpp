@@ -17,7 +17,7 @@ Status apply_key(const Result<Value>& read, Assign assign) {
     return assign(read.value());
 }
 
-}  // namespace
+}
 
 Settings defaults() { return Settings{}; }
 
@@ -69,13 +69,10 @@ void write_config_fields(cbor::Writer& writer, const Settings& settings) {
     writer.add_boolean(link::config_key::kAlarmFromGo, settings.peer.pinned);
 }
 
-// INFO: fc 12nov26 a key Bravo does not store is ignored, as the Go ignores address | 17nov26
-// alarm_from_go too
 Status apply_settings(Settings& settings, const cbor::Reader& frame) {
     Settings next = settings;
     Status status = apply_key(frame.read_unsigned(link::set_key::kAlarm), [&](uint32_t value) {
         if (value > static_cast<uint32_t>(Alarm::Loud)) return Status::OutOfRange;
-        // INFO: fc 17nov26 Unsupported answers set_on_go: a paired Go sets the alarm for both units
         if (settings.peer.pinned) return Status::Unsupported;
         next.alarm = static_cast<Alarm>(value);
         return Status::Ok;
@@ -94,4 +91,4 @@ Status apply_settings(Settings& settings, const cbor::Reader& frame) {
     return Status::Ok;
 }
 
-}  // namespace skyblip::bravo
+}

@@ -9,13 +9,11 @@
 
 namespace skyblip::bravo {
 
-// INFO: fc 18nov26 a reply's address is read from its parity, so it counts only once heard in clear
 class Transponders {
    public:
     static constexpr int kMaxTransponders = adsb::Assembly::kMaxAircraft;
     // TODO: fc 18nov26 30 s misses a dozen squitters 2.4 s apart, unverified until #239 benches it
     static constexpr uint32_t kTransponderForgetMs = 30000;
-    // INFO: fc 18nov26 an altitude reply counts as long as a silent transponder is kept
     static constexpr uint32_t kAltitudeMaxAgeMs = kTransponderForgetMs;
 
     bool hear(const adsb::Message& message, uint32_t now_ms);
@@ -43,6 +41,6 @@ class Transponders {
     uint32_t unmatched_{0};
 };
 
-}  // namespace skyblip::bravo
+}
 
 #endif

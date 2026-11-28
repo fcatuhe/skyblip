@@ -11,7 +11,6 @@
 
 namespace skyblip::identity {
 
-// INFO: fc 18oct26 UICR CUSTOMER: 32 words, four slots of eight, erased words read 0xFFFFFFFF
 class KeySlots {
    public:
     static constexpr int kSlots = 4;
@@ -33,7 +32,6 @@ class KeySlots {
         virtual bool draw(Material& out) = 0;
     };
 
-    // INFO: fc 09nov26 only the tag hashes the DEVICEID, so a stuck RNG still shows as a shared key
     static Fill fill(const Words& words, int slot, const DeviceId& device_id);
     static std::optional<int> current(const Words& words, const DeviceId& device_id);
     static std::optional<int> next_blank(const Words& words);
@@ -43,10 +41,9 @@ class KeySlots {
 
     static std::optional<crypto::Ed25519::Seed> seed(const Memory& memory,
                                                      const DeviceId& device_id);
-    // INFO: fc 18oct26 the current slot, or a fresh seed drawn into the next blank one, read back
     static std::optional<int> provision(Memory& memory, const DeviceId& device_id);
 };
 
-}  // namespace skyblip::identity
+}
 
 #endif

@@ -1,4 +1,3 @@
-/* The SX1262's DIO1, which the radio executor arms for its wakes, on the emulated GPIO. */
 / {
 	board_part_gpios {
 		compatible = "gpio-keys";

@@ -5,7 +5,6 @@
 
 namespace skyblip::parts {
 
-// INFO: fc 26nov26 a part stuck outside RX counts no silence, so a BUSY timeout owes it a reset
 Status Sx1262::wait_busy_low(uint32_t max_spins) {
     for (uint32_t i = 0; i < max_spins; i++) {
         if (!gpio_.get(busy_pin_)) return Status::Ok;
@@ -14,7 +13,6 @@ Status Sx1262::wait_busy_low(uint32_t max_spins) {
     return Status::Timeout;
 }
 
-// INFO: fc 05sep26 DS 8: a command sent while BUSY is high is a command lost
 void Sx1262::select_when_ready() {
     (void)wait_busy_low();
     spi_.select(true);
@@ -29,7 +27,6 @@ Status Sx1262::read_command(uint8_t opcode, uint8_t* out, size_t bytes) {
     return read_frame(head, sizeof(head), out, bytes);
 }
 
-// INFO: fc 28sep26 one transfer per command: the bench hop's twelve took 794 us, 66 us apiece
 Status Sx1262::write_frame(const uint8_t* head, size_t head_bytes, const uint8_t* data,
                            size_t bytes) {
     select_when_ready();
@@ -64,7 +61,6 @@ Status Sx1262::read_frame(const uint8_t* head, size_t head_bytes, uint8_t* out, 
     return status;
 }
 
-// INFO: fc 27nov26 a failed transfer leaves the part's state unknown, so it owes a reset like BUSY
 Status Sx1262::transfer(const uint8_t* tx, uint8_t* rx, size_t bytes) {
     if (spi_.transfer(tx, rx, bytes)) return Status::Ok;
     if (brought_up_) reinitialisation_owed_ = true;
@@ -73,7 +69,6 @@ Status Sx1262::transfer(const uint8_t* tx, uint8_t* rx, size_t bytes) {
 
 Status Sx1262::enter_standby() { return enter_standby_on(sx1262::kStandbyOnRcOscillator); }
 
-// INFO: fc 27sep26 DS 13.3.6: STDBY_RC unpowers the TCXO, and the next RX waits its whole start
 Status Sx1262::enter_standby_on_tcxo() {
     return enter_standby_on(sx1262::kStandbyOnCrystalOscillator);
 }
@@ -102,7 +97,6 @@ Status Sx1262::reset_to_standby() {
     return enter_standby();
 }
 
-// INFO: fc 20nov26 an absent radio still lets BUSY fall, so only a register read back proves one
 Status Sx1262::verify_link() {
     Status status = write_register(sx1262::kSyncWordRegister, sx1262::kLinkProbePattern,
                                    sizeof(sx1262::kLinkProbePattern));
@@ -130,31 +124,24 @@ Status Sx1262::begin() {
     if (status == Status::Ok) status = verify_link();
     if (status != Status::Ok) return status;
 
-    // INFO: fc 20nov26 the part resets on its LDO, so select DC-DC before calibrating against it
     uint8_t regulator = sx1262::kRegulatorDcDc;
     status = command(sx1262::kSetRegulatorMode, &regulator, 1);
     if (status == Status::Ok) status = wait_busy_low();
 
-    // INFO: fc 20nov26 DIO2 switches the antenna, and DIO3 powers the TCXO the part needs to run
     uint8_t rf_switch_control = 0x01;
     if (status == Status::Ok) status = command(sx1262::kSetDio2AsRfSwitch, &rf_switch_control, 1);
-    // INFO: fc 20nov26 DS 13.3.6: a 3-byte start delay of 0x140 steps of 15.625 us is 5 ms
     uint8_t tcxo_control[4] = {sx1262::kTcxoVoltage1v8, 0x00, 0x01, 0x40};
     if (status == Status::Ok) status = command(sx1262::kSetDio3AsTcxoControl, tcxo_control, 4);
     if (status == Status::Ok) status = wait_busy_low();
-    // INFO: fc 05sep26 DS 13.3.6: a TCXO part raises XOSC_START_ERR here for free
     if (status == Status::Ok) status = clear_device_errors();
-    // INFO: fc 20nov26 0x7F calibrates every block, now on the TCXO's clock
     uint8_t calibration = 0x7F;
     if (status == Status::Ok) status = command(sx1262::kCalibrate, &calibration, 1);
     if (status == Status::Ok) status = wait_busy_low();
-    // INFO: wr 02aug26 DS 13.1.12: calibrate the image per band, once the TCXO clocks the part
     if (status == Status::Ok)
         status = command(sx1262::kCalibrateImage, sx1262::kImageBand863to870,
                          sizeof(sx1262::kImageBand863to870));
     if (status == Status::Ok) status = wait_busy_low();
 
-    // INFO: fc 20nov26 DS 9.6: listed before the first sleep, or every warm start loses the boost
     if (status == Status::Ok)
         status = write_register(sx1262::kRetentionListRegister, sx1262::kRetainRxGain,
                                 sizeof(sx1262::kRetainRxGain));
@@ -190,7 +177,6 @@ Status Sx1262::write_register(uint16_t address, const uint8_t* data, size_t byte
     return write_frame(head, sizeof(head), data, bytes);
 }
 
-// INFO: fc 20nov26 DS 13.2.2: one NOP byte sits between the address and the data
 Status Sx1262::read_register(uint16_t address, uint8_t* out, size_t bytes) {
     const uint8_t head[4] = {sx1262::kReadRegister, static_cast<uint8_t>(address >> 8),
                              static_cast<uint8_t>(address), 0};
@@ -236,9 +222,8 @@ bool same_dwell(const RadioConfig& left, const RadioConfig& right) {
            same_modem(left, right);
 }
 
-}  // namespace
+}
 
-// INFO: fc 26sep26 DS 9.6: a warm start keeps only listed registers, so a slept part is rewritten
 bool Sx1262::holds(const RadioConfig& config) const {
     return tuned_ && mode_ != RadioMode::Tx && same_dwell(config, config_);
 }
@@ -296,7 +281,6 @@ Status Sx1262::configure_power() {
     return status;
 }
 
-// INFO: fc 20nov26 DS 13.3.1: the global mask, then DIO1's, the only line wired, then the other two
 Status Sx1262::configure_irq() {
     const uint8_t mask_high = static_cast<uint8_t>(sx1262::kIrqMask >> 8);
     const uint8_t mask_low = static_cast<uint8_t>(sx1262::kIrqMask);
@@ -333,7 +317,6 @@ Status Sx1262::write_packet_parameters(uint8_t payload_bytes, uint16_t preamble_
     return status;
 }
 
-// INFO: wr 02aug26 DS 13.1: SetPacketType and SetRfFrequency need standby, so the mode is restored
 Status Sx1262::configure_radio(const RadioConfig& config) {
     if (!brought_up_) return Status::Down;
     if (config.sync_bits > sx1262::kSyncWordBitsCeiling ||
@@ -348,7 +331,6 @@ Status Sx1262::configure_radio(const RadioConfig& config) {
     Status status = reach_standby_on_tcxo();
     if (status != Status::Ok) return status;
     config_ = config;
-    // INFO: fc 27nov26 a write that times out may be lost, so nothing is held until one succeeds
     tuned_ = false;
     uint8_t packet_type = 0x00;
     status = command(sx1262::kSetPacketType, &packet_type, 1);
@@ -381,7 +363,6 @@ Status Sx1262::retune(const RadioConfig& config, RadioMode was) {
     return Status::Ok;
 }
 
-// INFO: fc 20nov26 the one place the PLL word is computed, so receive and transmit share the trim
 Status Sx1262::write_frequency(const RadioConfig& config) {
     const uint32_t tuned_hz =
         sx1262::trimmed_hz(config.frequency_hz, config.frequency_correction_e1_ppm);
@@ -392,7 +373,6 @@ Status Sx1262::write_frequency(const RadioConfig& config) {
     return command(sx1262::kSetRfFrequency, pll_bytes, 4);
 }
 
-// INFO: fc 20nov26 kTxGuardUs is SoftRF's margin for a burst that never ends (almic.cpp:510)
 uint32_t Sx1262::tx_timeout_ticks(uint8_t bytes) const {
     const uint64_t ticks = (static_cast<uint64_t>(air_us(bytes)) + sx1262::kTxGuardUs) * 1000ULL /
                            sx1262::kTimeoutStepNs;
@@ -415,7 +395,6 @@ Status Sx1262::transmit(const uint8_t* data, uint8_t bytes) {
     return key_tx();
 }
 
-// INFO: fc 28sep26 DS 13.1: SetPacketParams is standby-only, so the burst's length leaves RX
 Status Sx1262::stage_tx(const uint8_t* data, uint8_t bytes) {
     if (!configured_) return Status::Invalid;
     staged_bytes_ = 0;
@@ -425,7 +404,6 @@ Status Sx1262::stage_tx(const uint8_t* data, uint8_t bytes) {
     const bool custom_tx = config_.tx_sync_bits != 0;
     const bool change_framing = custom_tx && !tx_framing_;
     const bool change_length = packet_bytes_ != bytes || change_framing;
-    // INFO: fc 27nov26 set first: a failed write may leave TX sync that start_receive must undo
     tx_framing_ = custom_tx;
     if (change_framing)
         status = write_register(sx1262::kSyncWordRegister, config_.tx_sync,
@@ -474,7 +452,6 @@ Status Sx1262::start_receive() {
     return Status::Ok;
 }
 
-// INFO: fc 05sep26 DS 13.1.1: SetSleep is accepted in STDBY only, and a dwell ends in RX
 void Sx1262::sleep() {
     if (mode_ != RadioMode::Standby && enter_standby() != Status::Ok) return;
     uint8_t sleep_config = sx1262::kSleepWarmStartNoRtc;
@@ -484,7 +461,6 @@ void Sx1262::sleep() {
     delay_.wait_at_least_us(sx1262::kSleepSettleUs);
 }
 
-// INFO: fc 20nov26 DS 9.3: an NSS falling edge wakes the part into STDBY_RC
 Status Sx1262::wake() {
     if (mode_ != RadioMode::Sleep) return Status::Ok;
     spi_.select(true);
@@ -493,7 +469,6 @@ Status Sx1262::wake() {
     return enter_standby();
 }
 
-// INFO: fc 20nov26 DS 13.5.2: the part reports minus twice the level in dBm
 Result<int8_t> Sx1262::instant_rssi_dbm() {
     uint8_t reported = 0;
     const Status status = read_command(sx1262::kGetInstantRssi, &reported, 1);
@@ -501,7 +476,6 @@ Result<int8_t> Sx1262::instant_rssi_dbm() {
     return static_cast<int8_t>(-(static_cast<int>(reported) / 2));
 }
 
-// INFO: fc 16sep26 DS 13.5.3 GetPacketStatus in GFSK: RxStatus, RssiSync, RssiAvg
 Result<int8_t> Sx1262::packet_rssi_dbm() {
     uint8_t packet_status[3] = {0, 0, 0};
     const Status status = read_command(sx1262::kGetPacketStatus, packet_status, 3);
@@ -538,7 +512,7 @@ RadioEvent fault() {
     return event;
 }
 
-}  // namespace
+}
 
 RadioEvent Sx1262::poll(uint8_t* out, uint8_t capacity) {
     RadioEvent event{};
@@ -595,7 +569,6 @@ Status Sx1262::reinitialise() {
     return start_receive();
 }
 
-// INFO: fc 23sep26 a failed reinitialisation leaves no Rx to wait in, so the rope runs on, retrying
 bool Sx1262::service(uint32_t elapsed_ms, uint32_t rx_silence_ceiling_ms) {
     if (mode_ != RadioMode::Rx && !reinitialisation_owed_) return false;
     since_rx_ms_ += elapsed_ms;

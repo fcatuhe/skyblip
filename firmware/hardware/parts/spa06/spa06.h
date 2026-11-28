@@ -95,6 +95,6 @@ class Spa06 {
     Phase phase_{Phase::Idle};
 };
 
-}  // namespace skyblip::parts
+}
 
 #endif

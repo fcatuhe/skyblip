@@ -1,4 +1,3 @@
-// A 1090 MHz flood costs frames, never the loop: each pass folds a drain window's design load.
 #include "doctest/doctest.h"
 #include "test/support/bravo_rig.h"
 
@@ -14,7 +13,7 @@ void fill(bus::AdsbQueue& queue, int frames) {
     }
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo adsb: a pass decodes at most a drain window's design load, the rest next pass") {
     BravoRig rig;

@@ -1,4 +1,3 @@
-// What a flight leaves beside its track: the cell, the alarms and every aircraft's closest pass.
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -68,7 +67,7 @@ int drain(flight::LogEvents& events, flight::LogEvent* out, int capacity) {
     return count;
 }
 
-}  // namespace
+}
 
 TEST_CASE("log event: a status and an encounter come back from twenty-four bytes as written") {
     flight::LogEvent status{};
@@ -138,7 +137,6 @@ TEST_CASE("log event: a fix is never read as an event, nor an event as a fix") {
     CHECK(flight::decode_log_record(raw, kBaseUtcS, record) == Status::Unsupported);
     CHECK(flight::decode_log_event(raw, kBaseUtcS, event) == Status::Ok);
 
-    // A kind a later build added, under a checksum that holds, is not guessed at.
     raw[flight::kLogKindOffset] = flight::kLogEventMark | 0x7F;
     reseal(raw);
     CHECK(flight::decode_log_event(raw, kBaseUtcS, event) == Status::Unsupported);
@@ -151,7 +149,6 @@ TEST_CASE("log event: a fix is never read as an event, nor an event as a fix") {
     CHECK(flight::decode_log_event(raw, kBaseUtcS, event) == Status::Empty);
 }
 
-// scripts/test_blip.py decodes these same bytes: the two layouts are one, written twice.
 TEST_CASE("log event: the bytes the host decoder is pinned to") {
     uint8_t raw[flight::kLogRecordBytes];
     flight::LogEvent status{};
@@ -177,7 +174,6 @@ TEST_CASE("log event: the bytes the host decoder is pinned to") {
     CHECK(hex(raw) == "2c013412dd06b40000003b010c0001028300a8045f0041c9");
 }
 
-// Since #161 a target can have no altitude, and 0 m in its record would read as level with us.
 TEST_CASE("log event: a target with no altitude comes back unknown, not level with us") {
     flight::LogEvent alarm{};
     alarm.kind = flight::LogKind::Alarm;
@@ -209,7 +205,6 @@ TEST_CASE("log events: a status opens the flight, then one a minute, and one whe
     events.status(cell(3980, 1, 4), kBaseUtcS + 60, 1000 + flight::kLogStatusPeriodMs);
     REQUIRE(drain(events, out, 8) == 1);
     CHECK(out[0].status.tracked == 4);
-    // The most aircraft heard at once since the last status, not the count at this second.
     CHECK(out[0].status.tracked_peak == 7);
 
     events.status(cell(3500, 4, 4), kBaseUtcS + 75, 76000);
@@ -306,7 +301,6 @@ TEST_CASE("log events: a backlog nobody drains loses the oldest, and says how ma
     CHECK(drain(events, out, 64) == flight::kLogEventBacklogRecords);
 }
 
-// scripts/test_blip.py decodes the same bytes: a paired Go says when its Bravo went and came back.
 TEST_CASE("log event: a Bravo lost and back is two records, each with the state it was in") {
     flight::LogEvents events;
     events.bravo(3, true, kBaseUtcS + 1);

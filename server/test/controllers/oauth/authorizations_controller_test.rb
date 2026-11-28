@@ -3,7 +3,6 @@ require "test_helper"
 class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
   include ConnectingAgents
 
-  # An admin already signed in sees one question and no login.
   test "the consent names the agent, the admin it reads as, and where it sends the code" do
     sign_in_as users(:francois)
     vcr("oauth/claude.ai") { get new_oauth_authorization_path(consent_query(client_id: CLAUDE_CODE)) }
@@ -22,7 +21,6 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
-  # Everybody's events are for admins, so a user may not connect an agent to read them.
   test "a user who is not an admin is refused, and nothing is granted" do
     sign_in_as users(:amelie)
     post oauth_authorization_path, params: consent_query(client_id: CLAUDE_CODE)
@@ -31,7 +29,6 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_empty OAuth::Grant.all
   end
 
-  # The demotion commits after the request checked the role, while the consent is being approved.
   test "an admin demoted while approving is refused, and nothing is granted" do
     admin = users(:francois)
     sign_in_as admin
@@ -44,7 +41,6 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_empty OAuth::Grant.all
   end
 
-  # A new password ends every other session, so a stolen session racing the owner's change connects nothing.
   test "a session ended by a new password while approving is refused, and nothing is granted" do
     admin = users(:francois)
     owners = admin.sessions.create!
@@ -92,7 +88,6 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_empty OAuth::Grant.all
   end
 
-  # skyBlip fetches only listed documents, so an unknown client_id is refused before any request leaves.
   test "a client off the list is refused on skyBlip's page, and nothing is fetched" do
     sign_in_as users(:francois)
     [ "https://agents.example.com/client.json", "https://claude.ai/share/any-page-posing-as-claude-code" ].each do |client_id|
@@ -104,7 +99,6 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_empty OAuth::Client.all
   end
 
-  # Claude on the web redeems the code on claude.ai's servers, so the person sees that the code leaves their computer.
   test "the consent for Claude on the web says the code returns to claude.ai" do
     sign_in_as users(:francois)
     vcr("oauth/claude.ai") do
@@ -115,7 +109,6 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".admin-details dd", text: "claude.ai"
   end
 
-  # A code sent to an address the client never registered is how a phished approval would leak.
   test "a redirect_uri the client did not register is refused on skyBlip's page, not followed" do
     sign_in_as users(:francois)
     vcr("oauth/claude.ai") do

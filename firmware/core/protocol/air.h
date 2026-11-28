@@ -1,4 +1,3 @@
-// INFO: fc 17nov26 ADS-L and ALP-TAS sync words share 18 chips, so 16 of them frame either system
 #ifndef SKYBLIP_CORE_PROTOCOL_AIR_H
 #define SKYBLIP_CORE_PROTOCOL_AIR_H
 
@@ -48,7 +47,6 @@ constexpr uint8_t kAdslTxSync[] = {0xD5,
                                    static_cast<uint8_t>(kAdslSyncSecondChips)};
 constexpr uint8_t kAdslTxSyncBits = sizeof(kAdslTxSync) * 8;
 
-// INFO: fc 20nov26 the report drops the window the detector matched, so it opens on the sync tail
 constexpr uint8_t kSyncTailBits = static_cast<uint8_t>(32u - kSharedSyncEndChip / 2u);
 constexpr uint8_t kSyncTailBytes = 3;
 
@@ -59,7 +57,6 @@ constexpr uint32_t sync_tail(uint32_t sync_word) {
     return (sync_word & ((1u << kSyncTailBits) - 1u)) << (8u * kSyncTailBytes - kSyncTailBits);
 }
 
-// INFO: fc 20nov26 a dwell reads the sync tail and the longer frame, ALP-TAS's, as chips
 constexpr uint8_t kRxFrameBytes = kSyncTailBytes + alptas::kFrameBytes;
 constexpr uint8_t kRxChipBytes = 2 * kRxFrameBytes;
 constexpr uint8_t kSyncWindowBytes = wire::kSyncWordBytes - kSyncTailBytes;
@@ -72,7 +69,6 @@ constexpr uint8_t kTxPayloadChipBytes = kSyncTailChipBytes + 2 * alptas::kFrameB
 struct Frame {
     System system{System::Unknown};
     uint8_t bytes{0};
-    // INFO: fc 18nov26 D.1.1's length byte as heard, the last of the sync tail, outside the CRC
     uint8_t length_heard{0};
     uint8_t length_erasures{0};
     uint16_t bad_chips{0};
@@ -82,13 +78,11 @@ struct Frame {
 
 uint8_t frame_bytes(System system);
 
-// INFO: fc 15sep26 SX1262 DS 6.2.2: the part inserts the window, the buffer carries the rest
 size_t m_band_payload(uint32_t sync_word, const uint8_t* frame, uint8_t bytes, uint8_t* chips);
 size_t adsl_m_band_fifo(const uint8_t* frame, uint8_t bytes, uint8_t* chips);
 
 bool receive_m_band(const uint8_t* chips, size_t chip_bytes, Frame& out);
 
-// INFO: fc 17sep26 noise decodes half its chip pairs to a pair no transmitter can send
 constexpr uint8_t kNoiseWindowBytes = 12;
 constexpr uint16_t kNoiseBadChips = kNoiseWindowBytes * 8u / 4u;
 
@@ -97,9 +91,8 @@ static_assert(kNoiseWindowBytes <= kSyncTailBytes + adsl::Packet::kStatusDataByt
 
 bool framed_noise(const Frame& frame);
 
-// INFO: fc 20nov26 out is filled on the M band only, and an uplink stays where the executor put it
 System receive_burst(model::Band band, const uint8_t* data, size_t bytes, Frame& out);
 
-}  // namespace skyblip::protocol
+}
 
 #endif

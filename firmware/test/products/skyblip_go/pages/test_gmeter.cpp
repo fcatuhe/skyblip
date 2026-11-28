@@ -1,4 +1,3 @@
-// The g-meter page: what the airframe is pulling, and the worst of this flight.
 #include "doctest/doctest.h"
 #include "products/skyblip_go/pages/gmeter.h"
 #include "test/support/glass_text.h"
@@ -31,7 +30,7 @@ bool scale_drawn(const Glass& canvas) {
     return canvas.get_pixel(30, 30) && canvas.get_pixel(134, 134);
 }
 
-}  // namespace
+}
 
 TEST_CASE("gmeter page: level flight puts the marker in the middle of the field") {
     Glass canvas;
@@ -66,7 +65,6 @@ TEST_CASE("gmeter page: the three axes each read their own now, most and least" 
     CHECK(reads_in(canvas, "A0.3", 168, 182, 196, 192));
 }
 
-// The field shows where the load throws you: pull g and the marker sinks.
 TEST_CASE("gmeter page: the marker moves the way the aircraft is loaded") {
     GMeterSnapshot pulling = flying();
     pulling.now = flight::GLoad{3000, 0, 0};
@@ -91,7 +89,6 @@ TEST_CASE("gmeter page: the marker moves the way the aircraft is loaded") {
     CHECK(marker_at(left, kFieldCentreX - 26, kFieldCentreY));
 }
 
-// Braking throws you at the nose, which is the top of the strip.
 TEST_CASE("gmeter page: the longitudinal strip stands up, with the nose at the top") {
     GMeterSnapshot braking = flying();
     braking.now = flight::GLoad{1000, 0, -500};
@@ -112,7 +109,6 @@ TEST_CASE("gmeter page: the longitudinal strip stands up, with the nose at the t
     CHECK_FALSE(takeoff.get_pixel(kStripCentreX, kFieldCentreY - 18));
 }
 
-// A hand on a nothing is noise: zero is zero whichever way it is not leaning.
 TEST_CASE("gmeter page: a reading of zero carries no sign and no hand") {
     Glass canvas;
     draw_gmeter(canvas, flying());
@@ -141,7 +137,6 @@ TEST_CASE("gmeter page: a unit with no sensor prints no scale to read nothing of
     CHECK_FALSE(scale_drawn(canvas));
 }
 
-// The ball's cage is drawn empty for the same reason: the scale is true, the reading is not there.
 TEST_CASE("gmeter page: a sensor that has not reported yet leaves the field empty") {
     GMeterSnapshot waiting;
     waiting.inclinometer_fitted = true;

@@ -1,5 +1,3 @@
-// What is armed into the radio and when: a burst goes into the dwell already on air, a guard
-// phase gets nothing, and a plan refused or held is counted as what it was.
 #include <algorithm>
 #include <cstring>
 #include <initializer_list>
@@ -24,13 +22,10 @@ namespace {
 constexpr timing::Window kSlot0Dwell = timing::dwell_of(timing::kWindowAMs);
 constexpr timing::Window kSlot1Dwell = timing::dwell_of(timing::kWindowBMs);
 
-// The PLL word the driver writes back-converts a hertz or two short of the channel it asked for.
 uint32_t tuned_khz(const models::Sx1262& chip) { return (chip.frequency_hz + 500) / 1000; }
 
-}  // namespace
+}
 
-// Slot 0's burst was added by a second arm at 450, read at 799, expired, and called the band busy.
-// Queued, a plan like it would also have taken the place of the next dwell, which then never ran.
 TEST_CASE("rf: a plan that could only run inside the flying dwell is refused, not queued") {
     models::Sx1262 chip;
     parts::Sx1262 radio(chip, chip, chip, chip.busy_pin, chip.reset_pin, chip.dio1_pin);
@@ -76,7 +71,6 @@ TEST_CASE("rf: a plan that could only run inside the flying dwell is refused, no
         clock.set_milliseconds(now_ms);
         rf.service(now_ms);
     }
-    // The dwell in flight kept the channel it was armed for, and the burst never went on air.
     CHECK(tuned_khz(chip) == adsl::kMBand0Hz / 1000);
     CHECK_FALSE(chip.tx_pending);
 
@@ -92,8 +86,6 @@ TEST_CASE("rf: a plan that could only run inside the flying dwell is refused, no
     CHECK(missed == 0);
 }
 
-// The next dwell is retuned into as soon as the one before it ends, so the switch's retune is
-// spent switching and the dwell is listening at its start.
 TEST_CASE("rf: a queued dwell is switched into when the one before it ends, ahead of its start") {
     models::Sx1262 chip;
     parts::Sx1262 radio(chip, chip, chip, chip.busy_pin, chip.reset_pin, chip.dio1_pin);
@@ -131,8 +123,6 @@ TEST_CASE("rf: a queued dwell is switched into when the one before it ends, ahea
     CHECK(change.gap_us() == 0);
 }
 
-// A dwell armed ahead that the executor only reached after its start is the fault this
-// counts, read out on the bench rather than inferred from a burst that went out late.
 TEST_CASE("rf: a dwell armed ahead and reached after its start is counted late") {
     models::Sx1262 chip;
     parts::Sx1262 radio(chip, chip, chip, chip.busy_pin, chip.reset_pin, chip.dio1_pin);
@@ -157,9 +147,6 @@ TEST_CASE("rf: a dwell armed ahead and reached after its start is counted late")
     CHECK(rf.switching().last.margin_us() == -10000);
 }
 
-// The guard phases between dwells report the dwell that has just closed, and a
-// window already behind the phase used to be armed as a 1 ms stub the executor
-// then dropped: one fabricated LOST per pass that landed in a guard.
 TEST_CASE("rf: every dwell is handed over whole, never as a stub inside a guard") {
     Armings armings;
     armings.clock.set_microseconds(Armings::kEdgeUs);
@@ -173,8 +160,6 @@ TEST_CASE("rf: every dwell is handed over whole, never as a stub inside a guard"
     }
 }
 
-// Armed at the edge by whichever pass noticed it, a dwell opened up to a pass
-// late and a burst drawn for its first milliseconds was gone before it was armed.
 TEST_CASE("rf: the next dwell is armed ahead of its edge, at the edge the latched PPS names") {
     Armings armings;
     armings.clock.set_microseconds(Armings::kEdgeUs);
@@ -194,7 +179,6 @@ TEST_CASE("rf: the next dwell is armed ahead of its edge, at the edge the latche
     CHECK(slot1_dwells >= 2);
 }
 
-// A slot-1 burst drawn for its dwell's first instant was dropped when the dwell was armed late.
 TEST_CASE("rf: a slot 1 burst decided while slot 0 flies is queued with its dwell") {
     Armings armings;
     armings.clock.set_microseconds(Armings::kEdgeUs);
@@ -216,7 +200,6 @@ TEST_CASE("rf: a slot 1 burst decided while slot 0 flies is queued with its dwel
     CHECK(queued->tx_at_us < Armings::kEdgeUs + 1000000);
 }
 
-// A pass read the hop plan 10 us before slot 1, promoted slot 1 after it, and aborted it in flight.
 TEST_CASE("rf: a pass that straddles a dwell edge keeps the dwell already queued for it") {
     Armings armings;
     armings.clock.set_microseconds(Armings::kEdgeUs);
@@ -237,10 +220,6 @@ TEST_CASE("rf: a pass that straddles a dwell edge keeps the dwell already queued
         CHECK(armings.rf.plans[i].frequency_hz != adsl::kMBand1Hz);
 }
 
-// Whether a burst may go out is decided on the fix, the rate and the slot, and
-// those clear when they clear: a solution that lands after the dwell opened used
-// to cost the whole second, because the dwell was armed at its edge and never
-// looked at again.
 TEST_CASE("rf: a burst whose gates clear inside the dwell is armed into that dwell") {
     Armings armings;
     armings.clock.set_microseconds(Armings::kEdgeUs);
@@ -266,10 +245,6 @@ TEST_CASE("rf: a burst whose gates clear inside the dwell is armed into that dwe
     CHECK(armings.rf.arms == armed_at_the_edge + 1);
 }
 
-// The dwell is armed at its edge, where the gates on a burst may not have
-// cleared yet; the burst is armed when it is due, into the dwell already on air.
-// A second plan for the same channel inside the same window is that burst, not
-// the next dwell, and queueing it behind the one flying meant it never keyed.
 TEST_CASE("rf: a burst armed for the dwell in flight goes out in it") {
     models::Sx1262 chip;
     parts::Sx1262 radio(chip, chip, chip, chip.busy_pin, chip.reset_pin, chip.dio1_pin);
@@ -317,8 +292,6 @@ TEST_CASE("rf: a burst armed for the dwell in flight goes out in it") {
     CHECK(missed == 0);
 }
 
-// A burst refused before it was ever armed left the counters moving and the page
-// silent, which reads exactly like a dead transmitter to the one person looking.
 TEST_CASE("rf: a plan the radio refuses is a burst that never armed, not one that went missing") {
     Armings armings;
     armings.clock.set_microseconds(Armings::kEdgeUs);
@@ -334,22 +307,19 @@ TEST_CASE("rf: a plan the radio refuses is a burst that never armed, not one tha
     CHECK(armings.state.rf.timing_statistics.missed() == 1);
 }
 
-// The hour's allowance holds every burst until it frees up again, so one row says
-// when that began: a spell of them would push the sky itself off a 16-row tape.
 TEST_CASE("rf: the hour's air-time budget holding a burst is said once, and counted every time") {
     Armings armings;
     armings.clock.set_microseconds(Armings::kEdgeUs);
     REQUIRE(armings.radio.setup() == Status::Ok);
     armings.ready_to_transmit(1000);
 
-    // EN 300 220-2 band M is 10 permille of the hour: 7200 bursts of 5 ms fill it.
     for (int i = 0; i < 7202; i++) {
         armings.state.air.tx_ok++;
         armings.tick_at(100);
     }
     REQUIRE(armings.state.radio_log.count() == 0);
 
-    armings.state.own.utc_s += 2;  // the lower channel's second again
+    armings.state.own.utc_s += 2;
     armings.tick_at(kSlot0Dwell.start_ms);
 
     REQUIRE(armings.state.radio_log.count() == 1);

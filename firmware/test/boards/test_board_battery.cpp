@@ -1,4 +1,3 @@
-// What the board publishes off the divider: every pass, read or refused, with the cable beside it.
 #include <vector>
 
 #include "boards/lilygo/t_echo_plus/board.h"
@@ -40,9 +39,8 @@ struct Unit {
     uint32_t now_ms{0};
 };
 
-}  // namespace
+}
 
-// 0B1B2C's divider sat over the window for a whole charge, and hid the cable with it (#114).
 TEST_CASE("board battery: a refused reading still publishes the cable and what was read") {
     Unit unit;
     unit.platform.battery().external_power = true;
@@ -80,7 +78,6 @@ TEST_CASE("board battery: a believable reading off the cable goes out as it was 
     CHECK_FALSE(published.back().external_power);
 }
 
-// A pressed button is timed in passes, and an idle board waits for its next reading.
 TEST_CASE("board: a contact down asks for every pass, an idle board waits") {
     Unit unit;
     for (unit.now_ms = 0; unit.now_ms <= 20500; unit.now_ms += runtime::kServicePassCeilingMs) {

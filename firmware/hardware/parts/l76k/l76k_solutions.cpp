@@ -7,15 +7,12 @@ bool L76k::verified() const {
     return cadence_ == Cadence::Second || on_cadence();
 }
 
-// INFO: fc 18nov26 a pair with no time is no solution to judge, so it never reads as off cadence
 bool L76k::on_cadence() const {
     return window_steps() >= kMinHalfSteps || unstamped_ != verify_unstamped_;
 }
 
-// INFO: fc 13sep26 a $PCAS sentence is acknowledged only by what the receiver stops saying
 bool L76k::obeying() const { return parser_.unrequested() == unrequested_at_verify_; }
 
-// INFO: fc 18nov26 a step is two pairs stamped one period apart, each on that period's grid
 void L76k::observe_cadence() {
     const int32_t stamp_ms = parser_.stamp_ms();
     if (stamp_ms < 0) {
@@ -33,7 +30,6 @@ uint32_t L76k::solution_period_ms() const {
     return cadence_ == Cadence::Half ? kSolutionPeriodMs : kFactorySolutionPeriodMs;
 }
 
-// INFO: fc 18nov26 what waited in the port before a configuration is no solution of this one
 void L76k::flush() {
     uint8_t buffer[kReadChunkBytes];
     while (uart_.read(buffer, sizeof(buffer)) == sizeof(buffer)) {
@@ -74,12 +70,10 @@ bool L76k::poll(uint32_t now_ms) {
     const bool closed = pairs > 0 && newer_than_published(paired_stamp_ms);
     relabeled_ = relabeled_ || (pairs > 0 && behind_published(paired_stamp_ms));
     if (closed && paired_stamp_ms >= 0) published_stamp_ms_ = paired_stamp_ms;
-    // INFO: fc 29sep26 each burst: a GSV already on the wire lands after the $PCAS03 ending it
     if (closed && satellites_in_view_every_ == 0) parser_.forget_satellites_in_view();
     levels_heard_ = levels_heard_ || burst_levels_;
 
     const bool valid = validity_.check(now_ms) == gnss::FixReject::None;
-    // INFO: fc 18nov26 only a whole GGA and RMC pair is published, a withdrawal needs none
     if (!closed) {
         if (valid || !solution_.fix_valid) return false;
         levels_fresh_ = false;
@@ -100,7 +94,6 @@ bool L76k::poll(uint32_t now_ms) {
     return true;
 }
 
-// INFO: fc 18nov26 a pair at or just behind the last one published is a replay, a far jump not
 bool L76k::newer_than_published(int32_t stamp_ms) const {
     if (stamp_ms < 0 || published_stamp_ms_ < 0) return true;
     const int32_t behind_ms = (published_stamp_ms_ - stamp_ms + kDayMs) % kDayMs;
@@ -112,4 +105,4 @@ bool L76k::behind_published(int32_t stamp_ms) const {
     return (published_stamp_ms_ - stamp_ms + kDayMs) % kDayMs <= kDayMs / 2;
 }
 
-}  // namespace skyblip::parts
+}

@@ -22,7 +22,6 @@ test('an install names the version it asked for, and the restart it waits on', a
   updater.disconnect();
 });
 
-// The full image of the running version shares its version, so the version alone cannot say the unit restarted on it.
 test('an install of the running version refused on the glass never reads as restarted', async () => {
   const { device, updater, until } = await chosen({ running: '0.1.0.12' });
   await updater.choose(signedImage(RUNNING, IMAGE_BYTES), 'skyblip-go-0.1.0+12.full.signed.bin');

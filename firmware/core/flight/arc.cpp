@@ -9,7 +9,7 @@ namespace {
 
 constexpr int64_t kCentiDegreeMillisecondsPerTurn = 36000000;
 
-}  // namespace
+}
 
 int32_t turn_angle16(int16_t turn_cdps, int32_t elapsed_ms) {
     return static_cast<int32_t>(
@@ -54,4 +54,4 @@ Position Arc::advance() {
             wire::divide_rounded(east_mm_, kMillimetresPerMetre)};
 }
 
-}  // namespace skyblip::flight
+}

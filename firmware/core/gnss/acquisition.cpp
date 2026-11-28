@@ -37,4 +37,4 @@ void Acquisition::tick(uint32_t now_ms) {
     if (now_ms - last_solution_ms_ >= kSentenceMaxAgeMs) enter(Stage::Silent, now_ms);
 }
 
-}  // namespace skyblip::gnss
+}

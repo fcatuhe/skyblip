@@ -14,10 +14,8 @@ struct GateChoice {
     model::Ownship own{};
 };
 
-// INFO: fc 11nov26 where Bravo places traffic: its Go's from a fresh claim, else its own fix
 class GateReference {
    public:
-    // INFO: fc 11nov26 a fix period, a second of unknown phase and two claim periods, one lost
     static constexpr uint32_t kClaimMaxAgeMs = 4000;
 
     void hear(const comms::PeerClaim& claim, const diagnostics::Instant& at, uint32_t now_ms);
@@ -37,6 +35,6 @@ class GateReference {
     bool heard_{false};
 };
 
-}  // namespace skyblip::bravo
+}
 
 #endif

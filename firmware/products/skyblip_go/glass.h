@@ -11,6 +11,6 @@ constexpr int kGlassHeight = boards::t_echo_plus::kGlassHeight;
 
 using Glass = ui::Bitmap<kGlassWidth, kGlassHeight>;
 
-}  // namespace skyblip::go
+}
 
 #endif

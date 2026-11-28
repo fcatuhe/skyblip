@@ -1,5 +1,3 @@
-// The cell on the glass: the word the ring wears, the words under the mark, and the note the next
-// boot reads.
 #include "doctest/doctest.h"
 #include "products/skyblip_go/pages/self_test.h"
 #include "test/support/glass_text.h"
@@ -8,7 +6,6 @@
 
 using namespace skyblip;
 
-// One decision, in core/power: a cable is not a low cell, so the ring has nothing to say.
 TEST_CASE("product: a cable takes the cell's word off the radar, and no charge climbs there") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -26,7 +23,6 @@ TEST_CASE("product: a cable takes the cell's word off the radar, and no charge c
     CHECK_FALSE(reads_in(rig.platform.chips().epd.framebuffer(), "%", 0, 0, 200, 199, 2));
 }
 
-// Nobody pressed anything, so the frame is the only thing that can say why the device stopped.
 TEST_CASE("product: a cell that takes the device down names itself on the way out" *
           doctest::test_suite("main")) {
     Rig rig;
@@ -43,13 +39,11 @@ TEST_CASE("product: a cell that takes the device down names itself on the way ou
     CHECK_FALSE(reads_in(parked, "%", 0, 0, 200, 199, 2));
     CHECK(rig.platform.system_power().cell_on_glass() == power::CellOnGlass::Flat);
 
-    // The button stays armed, so a press after it reaches the lockout and not a dead unit.
     rig.platform.system_power().system_off(power::Switch::Button);
     CHECK(rig.platform.system_power().order_of(power::PowerDownStep::WakePinArmed) ==
           power::kPowerDownStepCount - 1);
 }
 
-// The other road to the same empty cell: a winter on a shelf, which runs no shutdown at all.
 TEST_CASE("product: a boot refused on a flat cell writes the reason under the mark" *
           doctest::test_suite("main")) {
     Rig rig;
@@ -65,12 +59,9 @@ TEST_CASE("product: a boot refused on a flat cell writes the reason under the ma
     CHECK(reads_in(parked, "BATTERY EMPTY", 10, 130, 190, 199, 2));
     CHECK(rig.platform.system_power().cell_on_glass() == power::CellOnGlass::Flat);
 
-    // Never a percentage: it would be the reading the device died at, standing unchanged
-    // through the whole charge that follows.
     CHECK_FALSE(reads_in(parked, "%", 0, 0, 200, 199, 2));
 }
 
-// A frame is seconds of panel rail, and the cell paying for it is the flat one.
 TEST_CASE("product: a refused boot pushes no frame the glass is already wearing") {
     Rig rig;
     rig.platform.battery().divider_mv = power::kBootLockoutMv - 1;
@@ -81,7 +72,6 @@ TEST_CASE("product: a refused boot pushes no frame the glass is already wearing"
     CHECK(rig.platform.chips().epd.present_count == 0);
 }
 
-// The cutoff left BATTERY EMPTY on the glass, and the press that follows needs no other answer.
 TEST_CASE("product: a press after a cutoff is refused and leaves the flat frame where it is") {
     Rig dying;
     REQUIRE(dying.setup() == Status::Ok);
@@ -113,7 +103,6 @@ TEST_CASE("product: a press after a cutoff is refused and leaves the flat frame 
           power::kPowerDownStepCount - 1);
 }
 
-// SENSE is a level detect: armed under the finger it refused, the wake pin fires at once.
 TEST_CASE("product: a refused press goes dark only once the button has come up") {
     Rig rig;
     rig.platform.battery().divider_mv = power::kBootLockoutMv - 1;
@@ -136,7 +125,6 @@ TEST_CASE("product: a refused press goes dark only once the button has come up")
     CHECK(rig.product.park_refusal(rig.now_ms + power::kReleaseSettleMs));
 }
 
-// The lockout spares external power, so the cable and a press are the way out of a flat cell.
 TEST_CASE("product: a press on the cable after a cutoff starts the device and clears the word") {
     Rig dying;
     REQUIRE(dying.setup() == Status::Ok);
@@ -164,7 +152,6 @@ TEST_CASE("product: a press on the cable after a cutoff starts the device and cl
     CHECK(plugged.platform.system_power().cell_on_glass() == power::CellOnGlass::None);
 }
 
-// The factory bootloader swallows a charger wake: one that got through would get the armed frame.
 TEST_CASE("product: a charger wake past the bootloader takes the word back off the glass") {
     Rig rig;
     rig.platform.battery().divider_mv = power::kBootLockoutMv - 1;
@@ -181,7 +168,6 @@ TEST_CASE("product: a charger wake past the bootloader takes the word back off t
     CHECK(rig.platform.chips().epd.framebuffer().count_black() == expected.count_black());
     CHECK(rig.platform.system_power().cell_on_glass() == power::CellOnGlass::None);
 
-    // And the cable wiggle after it costs nothing: the glass already says the right thing.
     Rig again;
     again.platform.battery().divider_mv = power::kBootLockoutMv - 1;
     again.platform.battery().external_power = true;
@@ -191,7 +177,6 @@ TEST_CASE("product: a charger wake past the bootloader takes the word back off t
     CHECK(again.platform.chips().epd.present_count == 0);
 }
 
-// The lamp's warning dies with the rails, so the glass carries it to whoever picks the device up.
 TEST_CASE("product: a switch-off on a critical cell asks for the charger under the mark") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -212,7 +197,6 @@ TEST_CASE("product: a switch-off on a critical cell asks for the charger under t
     CHECK_FALSE(rig.platform.system_power().went_dark_flat());
 }
 
-// The first step already winks the lamp red, so the glass has to carry that word too.
 TEST_CASE(
     "product: a cell past the knee wears BAT in the ring and asks for the charger at switch-off" *
     doctest::test_suite("main")) {
@@ -231,7 +215,6 @@ TEST_CASE(
     CHECK(rig.platform.system_power().cell_on_glass() == power::CellOnGlass::Low);
 }
 
-// A cell reading 5% sat on the critical step, and one sample above it parked the bare mark.
 TEST_CASE(
     "product: a switch-off on a cell resting at the critical step still asks for the charger") {
     Rig rig;
@@ -251,7 +234,6 @@ TEST_CASE(
     CHECK(reads_in(rig.platform.chips().epd.framebuffer(), "CHARGE THE", 0, 130, 200, 199, 2));
 }
 
-// A cable in says the charge is already coming, so the mark alone is the frame.
 TEST_CASE("product: a switch-off on the cable wears the plain mark, however low the cell") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -267,7 +249,6 @@ TEST_CASE("product: a switch-off on the cable wears the plain mark, however low 
     CHECK(rig.platform.system_power().cell_on_glass() == power::CellOnGlass::None);
 }
 
-// The support half of a flat cell: the boot the cable lets run says so, once.
 TEST_CASE("product: the press on the cable after a flat cell names it on the self-test page") {
     Rig refused;
     refused.platform.battery().divider_mv = power::kBootLockoutMv - 1;
@@ -310,7 +291,6 @@ TEST_CASE("product: a cutoff leaves the note for the next boot, an ordinary boot
     CHECK_FALSE(reads_in(ordinary.self_test_page(), "WAS EMPTY", 0, 0, 200, 199));
 }
 
-// The note is the cell's, not the frame's: a panel held off in the heat parks nothing.
 TEST_CASE("product: a cutoff too hot to park a frame still notes the flat cell") {
     constexpr ports::Capabilities kWithDie = static_cast<ports::Capabilities>(
         static_cast<uint32_t>(platform::host::Platform::kFullyFitted) |

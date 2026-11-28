@@ -7,7 +7,6 @@
 
 namespace skyblip::bravo {
 
-// INFO: fc 12nov26 Bravo transmits nothing and trims nothing, so the record's other fields stay 0
 class CaptureSettings final : public common::CaptureSettings {
    public:
     explicit CaptureSettings(const Settings& settings) : settings_(settings) {}
@@ -23,6 +22,6 @@ class CaptureSettings final : public common::CaptureSettings {
     const Settings& settings_;
 };
 
-}  // namespace skyblip::bravo
+}
 
 #endif

@@ -46,11 +46,10 @@ bus::RfQueue reported;
 platform::zephyr::Rf rf(radio, uptime, reported);
 const uint8_t burst[24] = {0};
 
-}  // namespace
+}
 
 ZTEST_SUITE(rf_executor, NULL, NULL, NULL, NULL, NULL);
 
-// The power-off park can land while staging pends the radio thread on the SPI, as nrfx SPIM does.
 ZTEST(rf_executor, test_a_park_during_staging_keys_no_burst) {
     zassert_equal(rf.begin(), Status::Ok, "the radio did not come up");
     chip.pend_on_next_stage();

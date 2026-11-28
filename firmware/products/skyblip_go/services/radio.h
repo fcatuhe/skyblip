@@ -22,17 +22,11 @@
 
 namespace skyblip::go {
 
-// INFO: fc 15sep26 slot policy only, ports::Rf flies it against absolute deadlines and owns the
-// chip
 class RadioService : public runtime::Service {
    public:
-    // INFO: fc 28sep26 under the 403 ms between the two M dwells closing, so one retired dwell does
     static constexpr uint32_t kTxOutcomeMaxAgeMs = 250;
-    // INFO: fc 19nov26 three dwells and readings a second, so nine missed is a radio not answering
     static constexpr uint32_t kRadioAnswerMaxAgeMs = 3000;
-    // INFO: fc 19nov26 one refused dwell is a transient, a second inside the age a fault
     static constexpr uint32_t kRadioRefusalSamples = 2;
-    // INFO: fc 22nov26 a climb this recent has a fresher one coming, worth a position's wait
     static constexpr uint32_t kClimbAwaitMaxAgeMs = 500;
 
     RadioService(runtime::Context& context, const Settings& settings,
@@ -41,8 +35,6 @@ class RadioService : public runtime::Service {
 
     Status setup() override;
     void tick(uint32_t now_ms) override;
-    // INFO: fc 19nov26 the executor flies the queued dwell, so the next pass is due when it starts
-    // | 22nov26 and at once after a client was filed while a position is carried
     uint32_t due_in_ms(uint32_t now_ms) const override;
 
     ports::RfMode armed_mode() const { return current_dwell_.mode; }
@@ -55,7 +47,6 @@ class RadioService : public runtime::Service {
     }
     bool over_budget() const { return over_budget_; }
     adsl::StatusReport status_report() const;
-    // INFO: fc 14nov26 ADS-L §D.3: the last burst forced on a busy channel, which silences 2000 ms
     std::optional<uint64_t> forced_at_us() const { return forced_us_; }
 
    private:
@@ -108,7 +99,6 @@ class RadioService : public runtime::Service {
         int64_t origin_us;
     };
 
-    // INFO: fc 14nov26 §D.3's "initial attempt": the first busy assessment of a turn's burst
     struct Contention {
         bool open{false};
         uint32_t turn_s{0};
@@ -122,11 +112,9 @@ class RadioService : public runtime::Service {
     void withdraw_carried();
     bool radio_answers(uint32_t now_ms);
     bool receiver_holds_rate() const;
-    // INFO: fc 20nov26 phases read microseconds() (ports/README.md, The millisecond clock wraps)
     int phase_ms() const;
     int phase_at(uint64_t now_us) const;
     int64_t second_origin_us() const;
-    // INFO: fc 20nov26 slot 1 spans the UTC second, so its tail belongs to the second it started in
     int64_t dwell_origin_us() const;
     static uint64_t at_us(int64_t origin_us, int phase_ms);
     Upcoming upcoming_after(const timing::SlotPlan& plan, int64_t origin_us) const;
@@ -197,22 +185,17 @@ class RadioService : public runtime::Service {
 
     timing::Transmitter transmitter_{};
     timing::NoiseFloor noise_floor_{};
-    // INFO: fc 20nov26 no loopback guard, as SoftRF has: no received frame reaches this buffer
     adsl::Packet outgoing_{};
-    // INFO: fc 13nov26 B.5: the second a position was last held, so each held second counts once
     uint32_t held_for_b5_s_{0};
     bool held_for_b5_{false};
     uint32_t held_for_fix_s_{0};
     bool held_for_fix_{false};
-    // INFO: fc 22nov26 the first and the latest position held since one last went on air
     std::optional<uint32_t> positions_held_since_ms_{};
     uint32_t position_held_ms_{0};
-    // INFO: fc 19nov26 a position waiting for its fix, lost unless armed before its second ends
     uint32_t fix_wanted_s_{0};
     bool fix_wanted_{false};
     uint32_t redrawn_s_{0};
     bool redrawn_{false};
-    // INFO: fc 27sep26 per dwell and payload: queued bursts are built while the current dwell keys
     uint8_t outgoing_chips_[2][kPayloads][protocol::kTxPayloadChipBytes]{};
     Armed current_dwell_{};
     Armed next_dwell_{};
@@ -240,6 +223,6 @@ class RadioService : public runtime::Service {
     const traffic::VersionTable& versions_;
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

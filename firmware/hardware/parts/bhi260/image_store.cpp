@@ -167,4 +167,4 @@ void Bhi260ImageStore::stop(Holding why) {
     source_ = ConstByteSpan{};
 }
 
-}  // namespace skyblip::parts
+}

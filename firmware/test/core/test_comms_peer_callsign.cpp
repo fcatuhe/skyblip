@@ -1,4 +1,3 @@
-// The callsigns a Bravo hands a Go, held to the set the menu types, as a name off the air is.
 #include <cstdint>
 #include <string>
 
@@ -32,9 +31,8 @@ bool transponder_named(const std::string& callsign) {
     return comms::read_health(span_of(frame)).ok();
 }
 
-}  // namespace
+}
 
-// A Go copies the name into a $PFLAA ID field, where a comma or a dollar sign would forge fields.
 TEST_CASE("peer frames: an observation whose callsign the menu cannot type is refused") {
     CHECK(observation_named("DLH-4 AB"));
     CHECK_FALSE(observation_named("A,0,0,0"));
@@ -42,7 +40,6 @@ TEST_CASE("peer frames: an observation whose callsign the menu cannot type is re
     CHECK_FALSE(observation_named("dlh4ab"));
 }
 
-// The Go proposes the transponder's callsign as its own and draws it on the glass.
 TEST_CASE("peer frames: a transponder's callsign the menu cannot type is refused") {
     CHECK(transponder_named("F-JA BC"));
     CHECK_FALSE(transponder_named("FJ,ABC"));

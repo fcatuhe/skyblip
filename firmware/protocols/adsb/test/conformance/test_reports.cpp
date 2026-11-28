@@ -1,4 +1,3 @@
-// DO-260B 2.2.8 and 2.2.9: the reports a track carries, read as the Track the assembly hands out.
 #include <cstdint>
 #include <cstring>
 

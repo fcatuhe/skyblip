@@ -7,7 +7,6 @@
 
 namespace skyblip::store {
 
-// INFO: fc 15oct26 170 slots at a record a second is 2.8 min a sector, 128 of 298 for six hours
 constexpr uint32_t kFlightsFloorHours = 6;
 
 constexpr uint32_t flights_floor_sectors(uint32_t seconds_per_sector) {
@@ -37,7 +36,6 @@ struct SectorTable {
     uint32_t capacity;
 };
 
-// INFO: fc 21nov26 the product holds one sized for its board's partition, a table entry per sector
 template <uint32_t Sectors>
 struct SectorSlots {
     uint32_t sequences[Sectors]{};
@@ -68,7 +66,6 @@ class SectorAllocator {
     Claim prepare(SectorOwner owner);
     void note_erased(SectorOwner owner);
 
-    // INFO: fc 20sep26 one ring erased, the other untouched, and the counter still never repeats
     void release(SectorOwner owner);
 
     bool configured() const { return sector_count_ > 0; }
@@ -137,6 +134,6 @@ class SectorAllocator {
     bool claimed_{false};
 };
 
-}  // namespace skyblip::store
+}
 
 #endif

@@ -28,7 +28,6 @@ void scramble(uint8_t* data, int bytes, bool forward) {
     std::memcpy(data, words, static_cast<size_t>(bytes));
 }
 
-// INFO: fc 13nov26 E.3.2 pads the block with leading zeros to 223 bytes and sends no pad
 void codeword_of(const uint8_t* covered, int covered_bytes, const uint8_t* parity,
                  uint8_t* codeword) {
     const int pad = ReedSolomon255::kDataBytes - covered_bytes;
@@ -37,7 +36,7 @@ void codeword_of(const uint8_t* covered, int covered_bytes, const uint8_t* parit
     std::memcpy(codeword + ReedSolomon255::kDataBytes, parity, ReedSolomon255::kParityBytes);
 }
 
-}  // namespace
+}
 
 bool uplink_record_current(const Packet& traffic, uint32_t utc_s, int32_t into_ms) {
     if (traffic.timestamp >= kQuartersPerCycle) return false;

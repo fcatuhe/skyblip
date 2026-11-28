@@ -1,4 +1,3 @@
-// The shared sector pool: what a label carries, and which sector a ring is handed next.
 #include <cstring>
 #include <utility>
 #include <vector>
@@ -56,7 +55,7 @@ uint32_t oldest_sector(const store::SectorAllocator& pool, SectorOwner owner) {
     return sector;
 }
 
-}  // namespace
+}
 
 TEST_CASE("sector label: sixteen bytes carry the owner, and a half-written one is refused") {
     store::SectorHeader in{};
@@ -97,7 +96,6 @@ TEST_CASE("sector label: an owner this build does not know is not a sector it ma
     CHECK(store::decode_sector_header(raw, out) == Status::Unsupported);
 }
 
-// A suffix cannot claim this bit, which is the whole reason it is under the CRC.
 TEST_CASE("sector label: the sector a session opened in says so, and the rest do not") {
     store::SectorHeader in{};
     in.owner = SectorOwner::Diagnostics;
@@ -128,7 +126,6 @@ TEST_CASE("sector pool: only the first sector of a session is labelled as its st
     CHECK_FALSE(pool.session_start(second.sector));
     CHECK(pool.claim(SectorOwner::Flights, kBaseUtcS + 900).session_start);
 
-    // The start mark shares the owner's byte, so it must not change whose sector it is.
     CHECK(pool.owner_of(first.sector) == SectorOwner::Flights);
     CHECK(pool.owned(SectorOwner::Flights) == 3);
     pool.quarantine(first.sector);
@@ -136,7 +133,6 @@ TEST_CASE("sector pool: only the first sector of a session is labelled as its st
     CHECK(pool.quarantined(first.sector));
 }
 
-// Rotation is the design; a rotation nobody counted is the defect.
 TEST_CASE("sector pool: a ring recycling under the open session counts what the session lost") {
     Pool pool;
     REQUIRE(pool.configure(3, 0));
@@ -150,7 +146,6 @@ TEST_CASE("sector pool: a ring recycling under the open session counts what the 
     CHECK(pool.lost_sectors(SectorOwner::Diagnostics) == 1);
     CHECK(pool.lost_sectors(SectorOwner::Flights) == 0);
 
-    // A sector of an older session is not a hole in the session being written.
     Pool other;
     REQUIRE(other.configure(2, 0));
     claimed_sector(other, SectorOwner::Diagnostics, 1);
@@ -160,7 +155,6 @@ TEST_CASE("sector pool: a ring recycling under the open session counts what the 
     CHECK(other.lost_sectors(SectorOwner::Diagnostics) == 0);
 }
 
-// A read turns a record index into a sector, so it needs what left the front of the session.
 TEST_CASE("sector pool: the sectors recycled from a session's front are counted for it") {
     Pool pool;
     REQUIRE(pool.configure(3, 0));
@@ -210,7 +204,6 @@ TEST_CASE("sector pool: a quarantined sector is never handed out and never given
 
 TEST_CASE("sector pool: six flight hours is 128 sectors of the partition") {
     CHECK(store::kFlightsFloorHours == 6);
-    // 6 h is 21600 s, a sector holds 170 s of records, 127.1 rounded up.
     CHECK(store::flights_floor_sectors(kSecondsPerSector) == 128);
     CHECK(store::flights_floor_sectors(0) == 0);
 }
@@ -267,7 +260,6 @@ TEST_CASE("sector pool: flights eats the oldest diagnostics sector before its ow
     CHECK(pool.owned(SectorOwner::Diagnostics) == 1);
 }
 
-// The one sector a ring owns is the one it is writing into, and nobody gets it.
 TEST_CASE("sector pool: a ring's frontier is never handed out") {
     Pool pool;
     REQUIRE(pool.configure(6, 0));
@@ -296,7 +288,6 @@ TEST_CASE("sector pool: diagnostics is refused rather than eating the protected 
     REQUIRE(pool.configure(8, 7));
     fill(pool, SectorOwner::Flights, 8);
 
-    // Eight sectors against a floor of seven: one may go, and then no more.
     CHECK(pool.claim(SectorOwner::Diagnostics, kSomeSession).granted);
     CHECK(pool.owned(SectorOwner::Flights) == 7);
 
@@ -310,12 +301,10 @@ TEST_CASE("sector pool: diagnostics grows to the pool above the floor and then r
     REQUIRE(pool.configure(10, 4));
     fill(pool, SectorOwner::Flights, 10);
 
-    // Six sectors above the floor of four, so six captures come out of flights.
     for (uint32_t i = 0; i < 6; i++) CHECK(pool.claim(SectorOwner::Diagnostics, 7).granted);
     CHECK(pool.owned(SectorOwner::Flights) == 4);
     CHECK(pool.owned(SectorOwner::Diagnostics) == 6);
 
-    // Steady state: a further capture recycles a sector diagnostics already holds.
     for (uint32_t i = 0; i < 20; i++) {
         const uint32_t taken = claimed_sector(pool, SectorOwner::Diagnostics);
         CHECK(pool.session_of(taken) == kSomeSession);
@@ -401,7 +390,6 @@ TEST_CASE("sector pool: a header scan in any physical order finds both frontiers
     CHECK(oldest_sector(pool, SectorOwner::Flights) == 300);
     CHECK(oldest_sector(pool, SectorOwner::Diagnostics) == 2);
 
-    // One counter for the whole partition: the next claim follows the highest label found.
     CHECK(pool.claim(SectorOwner::Flights, kSomeSession).sequence == 13);
 }
 
@@ -430,7 +418,6 @@ TEST_CASE("sector pool: a session's sectors come back in the order they were wri
     CHECK_FALSE(pool.session_run(SectorOwner::Flights, run.last_sequence, run));
 }
 
-// The index of sessions is rebuilt from these runs, so a session written twice lists twice.
 TEST_CASE("sector pool: a ring is walked a session run at a time, the other ring between") {
     Pool pool;
     REQUIRE(pool.configure(12, 0));
@@ -455,7 +442,6 @@ TEST_CASE("sector pool: a ring is walked a session run at a time, the other ring
     CHECK(runs == expected);
 }
 
-// A fetch reads every sector of a long capture by index, one chunk at a time.
 TEST_CASE("sector pool: every sector of a long session is found by its index, gaps and all") {
     Pool pool;
     REQUIRE(pool.configure(330, 0));
@@ -480,7 +466,6 @@ TEST_CASE("sector pool: a session that wrapped is still walked in sequence order
     note_label(pool, 329, SectorOwner::Diagnostics, 12, 99);
     note_label(pool, 0, SectorOwner::Flights, 13, kBaseUtcS);
 
-    // Physically 0 comes first and it is the last sector the session wrote.
     CHECK(session_sector(pool, kBaseUtcS, 0) == 328);
     CHECK(session_sector(pool, kBaseUtcS, 1) == 0);
 }
@@ -507,6 +492,5 @@ TEST_CASE("sector pool: one ring erased gives its sectors back and leaves the ot
     CHECK(pool.owned(SectorOwner::Diagnostics) == 1);
     CHECK(pool.session_of(capture) == 99);
 
-    // The counter never repeats, whatever was handed back.
     CHECK(pool.claim(SectorOwner::Flights, kBaseUtcS).sequence == sequence_before + 1);
 }

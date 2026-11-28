@@ -1,4 +1,3 @@
-// Harness, not a test: how much ink a box of the glass holds, where a case claims a mark.
 #ifndef SKYBLIP_TEST_SUPPORT_GLASS_INK_H
 #define SKYBLIP_TEST_SUPPORT_GLASS_INK_H
 
@@ -13,6 +12,6 @@ inline int ink_in(const go::Glass& canvas, int x0, int y0, int x1, int y1) {
     return count;
 }
 
-}  // namespace skyblip
+}
 
 #endif

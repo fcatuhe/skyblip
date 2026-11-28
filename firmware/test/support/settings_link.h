@@ -1,4 +1,3 @@
-// Harness, not a test: a settings patch and the config reply, named in JSON as an app has them.
 #ifndef SKYBLIP_TEST_SUPPORT_SETTINGS_LINK_H
 #define SKYBLIP_TEST_SUPPORT_SETTINGS_LINK_H
 
@@ -31,6 +30,6 @@ inline std::string config_fields(const go::Settings& settings, settings::AirAddr
     return link_text(std::string(reinterpret_cast<const char*>(frame), static_cast<size_t>(bytes)));
 }
 
-}  // namespace skyblip
+}
 
 #endif

@@ -84,7 +84,6 @@ class ReleaseFilesTest < Minitest::Test
     end
   end
 
-  # Every image artifact lands in one directory, so a file no product build writes is refused rather than ignored.
   def test_a_file_no_product_build_writes_is_refused
     %w[skyblip-go.signed.bin.orig skyblip-simulator-embed.js].each do |planted|
       within do |images, _simulator, _source, _release|

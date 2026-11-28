@@ -10,7 +10,6 @@
 
 namespace skyblip::models {
 
-// INFO: fc 11nov26 raw words come from DS 4.6.1 in double, not the driver's Q16 Horner
 class Spa06 : public io::I2c {
    public:
     static constexpr uint8_t kAddress = 0x77;
@@ -124,7 +123,6 @@ class Spa06 : public io::I2c {
     static constexpr int32_t kRawFloor = -(1 << 23);
     static constexpr double kScaleFactorByOversampling[8] = {524288, 1572864, 3670016, 7864320,
                                                              253952, 516096,  1040384, 2088960};
-    // INFO: fc 11nov26 DS table 8 pressure times, also used for temperature: 7.4 gives single only
     static constexpr uint32_t kMeasurementUsByOversampling[8] = {3600,  5200,  8400,   14800,
                                                                  27600, 53200, 104400, 206800};
 
@@ -237,6 +235,6 @@ class Spa06 : public io::I2c {
     int16_t temperature_dc_{flight::kIsaSeaLevelDeciCelsius};
 };
 
-}  // namespace skyblip::models
+}
 
 #endif

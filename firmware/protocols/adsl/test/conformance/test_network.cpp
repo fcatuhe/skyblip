@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 Subpart E, the network layer: header, scrambler, parity and signature.
 #include <cstdint>
 #include <cstring>
 #include <initializer_list>
@@ -16,7 +15,6 @@ using namespace skyblip;
 using namespace skyblip::adsl::conformance;
 
 namespace {
-// The reference Traffic as another sender would put it on air under this network header.
 wire::Status received_with_header(uint8_t header, adsl::Packet& out) {
     adsl::Packet sent = traffic_packet();
     sent.version = header;
@@ -26,7 +24,7 @@ wire::Status received_with_header(uint8_t header, adsl::Packet& out) {
     return adsl::receive(sent.data, erasures, out);
 }
 
-}  // namespace
+}
 
 TEST_CASE("ADS-L.4.SRD860.E.1: the network header is one byte, and this one claims nothing") {
     adsl::Packet packet = traffic_packet();
@@ -41,7 +39,6 @@ TEST_CASE("ADS-L.4.SRD860.E.1: the network header is one byte, and this one clai
     CHECK(packet.version == 0x00);
 }
 
-// Issue 2 is version 1, but this payload encodes as Issue 1's did, and the clause wants the lowest.
 TEST_CASE("ADS-L.4.SRD860.E.1.1: version 0 goes out, and a version 1 payload reads the same way") {
     adsl::Packet packet = traffic_packet();
     CHECK(packet.protocol_version() == 0);
@@ -67,9 +64,8 @@ adsl::Packet traffic_with(void (*change)(adsl::Traffic&)) {
     adsl::encode_traffic(packet, adsl::kAddressTableFlarm, traffic);
     return packet;
 }
-}  // namespace
+}
 
-// Issue 1 G.1.7 reads 0x3FFF as 61112 m, so an altitude marked invalid is Issue 2's code.
 TEST_CASE("ADS-L.4.SRD860.E.1.1: an invalid altitude, 0x3FFF, goes out as version 1") {
     const adsl::Packet packet = traffic_with([](adsl::Traffic& t) { t.altitude_valid = false; });
     CHECK(packet.field(adsl::Packet::kAltitudeField) == 0x3FFFu);
@@ -79,28 +75,24 @@ TEST_CASE("ADS-L.4.SRD860.E.1.1: an invalid altitude, 0x3FFF, goes out as versio
     CHECK(top.protocol_version() == 0);
 }
 
-// Issue 1 G.1.8 reads 0xFF as 238 m/s.
 TEST_CASE("ADS-L.4.SRD860.E.1.1: an invalid ground speed, 0xFF, goes out as version 1") {
     const adsl::Packet packet = traffic_with([](adsl::Traffic& t) { t.speed_valid = false; });
     CHECK(packet.field(adsl::Packet::kSpeedField) == 0xFFu);
     CHECK(packet.protocol_version() == 1);
 }
 
-// Issue 1 G.1.9 reads 0x1FF as -119 m/s.
 TEST_CASE("ADS-L.4.SRD860.E.1.1: an invalid vertical rate, 0x1FF, goes out as version 1") {
     const adsl::Packet packet = traffic_with([](adsl::Traffic& t) { t.climb_valid = false; });
     CHECK(packet.field(adsl::Packet::kClimbField) == 0x1FFu);
     CHECK(packet.protocol_version() == 1);
 }
 
-// Issue 1 G.1.5 marks no fix with 0xFFFFFF. Code 0x800000 falls outside the geographic bounds.
 TEST_CASE("ADS-L.4.SRD860.E.1.1: a position marked absent, 0x800000, goes out as version 1") {
     const adsl::Packet packet = traffic_with([](adsl::Traffic& t) { t.position_valid = false; });
     CHECK(packet.field(adsl::Packet::kLatitudeField) == 0x800000u);
     CHECK(packet.protocol_version() == 1);
 }
 
-// Issue 1 G.1.3 reserves 14 to 31, where Issue 2 names four more kinds of aircraft.
 TEST_CASE("ADS-L.4.SRD860.E.1.1: a category Issue 2 added, 14 to 17, goes out as version 1") {
     for (uint8_t category = 0; category < 32; category++) {
         adsl::Traffic traffic = reference_traffic();
@@ -112,7 +104,6 @@ TEST_CASE("ADS-L.4.SRD860.E.1.1: a category Issue 2 added, 14 to 17, goes out as
     }
 }
 
-// Issue 1's payload table names Traffic, type 2, and reserves every other type.
 TEST_CASE(
     "ADS-L.4.SRD860.E.1.1: a payload Issue 1 reserves, Status among them, goes out as version 1") {
     adsl::Packet status{};
@@ -124,8 +115,6 @@ TEST_CASE(
     CHECK(adsl::lowest_version(remote_id) == 1);
 }
 
-// Issue 2's own Status says 1 is the most this device reads, so a later issue's payload is not
-// read.
 TEST_CASE("ADS-L.4.SRD860.E.1.1: a version above the highest this device reads is refused") {
     adsl::Packet packet;
     CHECK(received_with_header(0x01, packet) == wire::Status::Ok);
@@ -134,7 +123,6 @@ TEST_CASE("ADS-L.4.SRD860.E.1.1: a version above the highest this device reads i
     CHECK(received_with_header(0x0F, packet) == wire::Status::Unsupported);
 }
 
-// No signature promised, so the packet ends at its parity: 27 bytes of air, sync word included.
 TEST_CASE("ADS-L.4.SRD860.E.1.2: no signature is promised, so nothing follows the parity") {
     adsl::Packet packet = traffic_packet();
     CHECK(((packet.version >> 4) & 0x01) == 0);
@@ -142,7 +130,6 @@ TEST_CASE("ADS-L.4.SRD860.E.1.2: no signature is promised, so nothing follows th
     CHECK(adsl::Packet::kTxBytes == 3 + adsl::Packet::kDataBytes);
 }
 
-// D.1.1 leaves the signature out of the length, so a simple receiver reads the packet without it.
 TEST_CASE("ADS-L.4.SRD860.E.1.2: a signed packet is read, and its signature left unread") {
     adsl::Packet packet;
     REQUIRE(received_with_header(0x10, packet) == wire::Status::Ok);
@@ -151,7 +138,6 @@ TEST_CASE("ADS-L.4.SRD860.E.1.2: a signed packet is read, and its signature left
     CHECK(traffic.address == 0x123456);
 }
 
-// "Low-power or constrained ADS-L clients may optionally use key index 3", so one is still heard.
 TEST_CASE("ADS-L.4.SRD860.E.1.3: a packet sent under key 3 is read in the clear") {
     adsl::Packet packet;
     REQUIRE(received_with_header(0x60, packet) == wire::Status::Ok);
@@ -183,8 +169,6 @@ TEST_CASE("ADS-L.4.SRD860.E.1.3: key 0 is the scrambling key, and it is the key 
     for (int i = 0; i < 5; i++) CHECK(words[i] == mirror[i]);
 }
 
-// E.2's table prints num_data_words 6, F.1 makes a Traffic packet 5 words, and 5 is what is
-// scrambled.
 TEST_CASE("ADS-L.4.SRD860.E.2: the scrambler is XXTEA over the ADS-L data, six rounds" *
           doctest::test_suite("main")) {
     adsl::Packet packet = traffic_packet();
@@ -202,14 +186,12 @@ TEST_CASE("ADS-L.4.SRD860.E.2: the scrambler is XXTEA over the ADS-L data, six r
     CHECK(std::memcmp(packet.payload, again.payload, 20) == 0);
 }
 
-// An M-band frame is checked by its CRC, so one whose header names the FEC contradicts itself.
 TEST_CASE("ADS-L.4.SRD860.E.3: error control is the CRC unless the header bit names the FEC") {
     adsl::Packet packet;
     CHECK(received_with_header(0x00, packet) == wire::Status::Ok);
     CHECK(received_with_header(0x80, packet) == wire::Status::Invalid);
 }
 
-// G.3 pads the data to whole words, so a CRC length is a multiple of 4 and a FEC length 1 past one.
 TEST_CASE(
     "ADS-L.4.SRD860.E.3: no uplink length is both a CRC and a FEC one, so it names the mode") {
     bool crc_length[256] = {false};
@@ -231,7 +213,6 @@ TEST_CASE(
     }
 }
 
-// The ground station picks the parity, so a header bit naming the other contradicts the length.
 TEST_CASE("ADS-L.4.SRD860.E.3: an uplink whose header bit names the other parity is refused") {
     const adsl::Packet traffic[1] = {traffic_packet(0x3C1234)};
     adsl::Packet heard[1];
@@ -247,8 +228,6 @@ TEST_CASE("ADS-L.4.SRD860.E.3: an uplink whose header bit names the other parity
           wire::Status::Invalid);
 }
 
-// Four header fields in one byte, and this device sends a zero in every one of them.
-// The Mode-S polynomial over the header and the scrambled data, most significant byte first.
 TEST_CASE("ADS-L.4.SRD860.E.3.1: the parity is the 24-bit CRC the clause prints" *
           doctest::test_suite("main")) {
     adsl::Packet packet = traffic_packet();
@@ -263,7 +242,6 @@ TEST_CASE("ADS-L.4.SRD860.E.3.1: the parity is the 24-bit CRC the clause prints"
     CHECK(adsl::Packet::kCrcCoverBytes == 21);
 }
 
-// One bit wrong in the header, the data or the CRC itself, and a CRC uplink is refused.
 TEST_CASE("ADS-L.4.SRD860.E.3.1: an uplink whose CRC does not check is refused") {
     const adsl::Packet traffic[1] = {traffic_packet(0x3C1234)};
     for (const int byte : {1, 2, 25, 26, 28}) {
@@ -285,7 +263,6 @@ TEST_CASE("ADS-L.4.SRD860.E.3.2: the forward error correction is Reed-Solomon ov
     CHECK(adsl::ReedSolomon255::kMaxErrors == 16);
 }
 
-// The clause's own parameters, worked bit by bit: no table is shared with the stack's coder.
 TEST_CASE("ADS-L.4.SRD860.E.3.2: the code is generated from the roots the clause names") {
     uint8_t data[adsl::ReedSolomon255::kDataBytes];
     for (int i = 0; i < adsl::ReedSolomon255::kDataBytes; i++)
@@ -297,8 +274,6 @@ TEST_CASE("ADS-L.4.SRD860.E.3.2: the code is generated from the roots the clause
     CHECK(std::memcmp(parity, expected, sizeof(parity)) == 0);
 }
 
-// The parity of 200 zeros then 1 to 23, as the reedsolo library computes it with fcr 121 and
-// generator 232.
 TEST_CASE("ADS-L.4.SRD860.E.3.2: a short block is prefixed with zeros to 223 bytes") {
     const uint8_t kExpected[adsl::ReedSolomon255::kParityBytes] = {
         0xC1, 0x8D, 0xFB, 0x52, 0xD3, 0x0D, 0x57, 0xF7, 0x27, 0xE0, 0x99,
@@ -314,7 +289,6 @@ TEST_CASE("ADS-L.4.SRD860.E.3.2: a short block is prefixed with zeros to 223 byt
     CHECK(adsl::ReedSolomon255::kFieldPolynomial == 0x11D);
 }
 
-// Optional, and not taken: no key is held, so no packet is signed and none claims to be.
 TEST_CASE("ADS-L.4.SRD860.E.4: nothing is signed, and nothing says it is") {
     adsl::Packet packet = traffic_packet();
     packet.scramble();
@@ -328,13 +302,11 @@ TEST_CASE("ADS-L.4.SRD860.E.4: nothing is signed, and nothing says it is") {
     CHECK(chip_bytes == 2u * (wire::kSyncWordBytes + adsl::kFrameBytes));
 }
 
-// INFO: fc 13nov26 optional: E.4 says ADS-L clients "may optionally" sign, and this one does not
 TEST_CASE("ADS-L.4.SRD860.E.4.1: a signature carries the UTC second it was made in" *
           doctest::skip()) {
     FAIL("optional: no secure signature is produced, so there is no timestamp field to fill");
 }
 
-// INFO: fc 13nov26 optional: E.4 says clients "may optionally" sign, so no Ed25519 key is held
 TEST_CASE("ADS-L.4.SRD860.E.4.2: the signature is Ed25519 over the header, the data and the time" *
           doctest::skip()) {
     FAIL("optional: no Ed25519 key is held, so nothing signs a packet");

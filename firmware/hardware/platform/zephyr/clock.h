@@ -14,6 +14,6 @@ class Clock : public ports::Clock {
     uint64_t microseconds() const override { return k_ticks_to_us_floor64(k_uptime_ticks()); }
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

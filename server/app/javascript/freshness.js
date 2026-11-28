@@ -1,7 +1,6 @@
 const DIGEST = "X-Assets-Digest"
 const loaded = document.querySelector('meta[name="assets-digest"]')?.content
 
-// INFO: fc 25nov26 a full load ends every Bluetooth link, so a page that holds one keeps its scripts and renders the new HTML
 addEventListener("turbo:before-fetch-response", event => {
   const { fetchResponse } = event.detail
   if (!fetchResponse.isHTML || !stale(fetchResponse.header(DIGEST))) return
@@ -33,7 +32,6 @@ function mayReload() {
   return document.dispatchEvent(new CustomEvent("skyblip:before-reload", { cancelable: true }))
 }
 
-// INFO: fc 25nov26 Turbo sends a visit from the document, and a prefetch from its link, a form from its form and a frame from its frame
 function isPageVisit(event) {
   return event.target === document.documentElement
 }

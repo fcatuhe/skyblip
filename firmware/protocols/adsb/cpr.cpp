@@ -16,7 +16,6 @@ constexpr int64_t kQuarterTurn1e7 = kE7PerTurn / 4;
 constexpr int64_t kSouthernTurn1e7 = kE7PerTurn * 3 / 4;
 constexpr int kMostLongitudeZones = 59;
 
-// INFO: fc 10nov26 the transition latitudes of DO-260B draft A.1.7.2 Note 5, for NL 59 down to 2
 constexpr int32_t kTransitionLatitudes1e7[] = {
     104704713, 148281744, 181862636, 210293949, 235450449, 258292471, 279389871, 299113569,
     317720971, 335399344, 352289960, 368502511, 384124189, 399225668, 413865183, 428091401,
@@ -43,7 +42,6 @@ int64_t turn_of(CprFormat format) {
     return format == CprFormat::Surface ? kQuarterTurn1e7 : kE7PerTurn;
 }
 
-// INFO: fc 10nov26 half up, never away from zero, so a zone shifted by a turn rounds the same way
 int64_t angle_1e7(int64_t turn_1e7, int64_t zone, uint32_t coordinate_cpr, int64_t zones) {
     return floor_divided(2 * turn_1e7 * (zone * kCprSteps + coordinate_cpr) + zones * kCprSteps,
                          2 * zones * kCprSteps);

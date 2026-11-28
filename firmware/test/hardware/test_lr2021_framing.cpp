@@ -1,4 +1,3 @@
-// The receive FIFO is a byte stream, so the driver holds every byte to a frame the part counted.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -30,9 +29,8 @@ void air(models::Lr2021& part, uint32_t address) {
     REQUIRE(part.receive_air(frame.chips, sizeof(frame.chips)));
 }
 
-}  // namespace
+}
 
-// The latch bravo-d582 showed after a flood: one stray byte shifted every later frame.
 TEST_CASE("lr2021: bytes no counted frame owns empty the FIFO, and the next frame reads whole" *
           doctest::test_suite("main")) {
     models::Lr2021 part;

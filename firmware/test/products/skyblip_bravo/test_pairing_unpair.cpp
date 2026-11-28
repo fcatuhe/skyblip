@@ -1,4 +1,3 @@
-// A Go unpairs on a link that is up, and Bravo hears it, whatever Bravo has said on it yet.
 #include "doctest/doctest.h"
 #include "test/support/paired_link.h"
 #include "test/support/paired_products.h"
@@ -10,9 +9,8 @@ namespace {
 using Direction = PairedLink::Direction;
 using Flow = PairedLink::Flow;
 
-}  // namespace
+}
 
-// The Go reads its link up from Bravo's first health, so an unpair before it said no farewell.
 TEST_CASE("bravo pairing: a Go that unpairs before Bravo's first health on a reconnect unpins it") {
     PairedProducts tango;
     tango.pair_and_store();

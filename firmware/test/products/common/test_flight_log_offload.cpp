@@ -1,5 +1,3 @@
-// The flight log as a tablet takes it off the device: listed, read back a chunk at a time,
-// refused in the air, and erased only with the button.
 #include <string>
 #include <vector>
 
@@ -19,8 +17,6 @@ using namespace skyblip;
 
 namespace {
 
-// What one walk of a whole session observed. Kept as a value so a case can say
-// what the negotiated payload changed about the transfer without repeating it.
 struct Offload {
     uint32_t records{0};
     uint32_t events{0};
@@ -33,7 +29,6 @@ struct Offload {
     bool decoded{true};
 };
 
-// A partition composed by hand: the only way to stand a flight next to a capture.
 void label_sector(Rig& rig, uint32_t sector, store::SectorOwner owner, uint32_t sequence,
                   uint32_t session) {
     store::SectorHeader header{};
@@ -65,8 +60,6 @@ void write_records(Rig& rig, uint32_t sector, uint32_t session, uint32_t first_u
     }
 }
 
-// The transfer as a tablet performs it: ask for the index you want next, verify
-// every record against the checksum the flash wrote, stop at the chunk that ends the session.
 Offload offload(Rig& rig, uint32_t session) {
     Offload walk{};
     uint32_t from = 0;
@@ -98,8 +91,6 @@ Offload offload(Rig& rig, uint32_t session) {
             const uint8_t* slot = raw + i * flight::kLogRecordBytes;
             flight::LogRecord record{};
             flight::LogEvent event{};
-            // Every record carries the checksum it was written with, so the
-            // transfer is verified against the flash and not against the link.
             const Status fix = flight::decode_log_record(slot, session, record);
             if (fix == Status::Unsupported &&
                 flight::decode_log_event(slot, session, event) == Status::Ok) {
@@ -121,7 +112,6 @@ Offload offload(Rig& rig, uint32_t session) {
     return walk;
 }
 
-// One second of flight with a glider parked in the sky north of own-ship, at this range.
 void fly_past(Rig& rig, int north_m, bool no_track = false) {
     fly(rig, 1);
     const model::Ownship& own = rig.state().own;
@@ -139,9 +129,8 @@ const flight::LogEvent* first_of(const Offload& walk, flight::LogKind kind) {
     return nullptr;
 }
 
-}  // namespace
+}
 
-// The track says where the flight went; these say what was around it and what the cell did.
 TEST_CASE("flight log: a neighbour's alarm and closest pass, and the cell, ride in the flight") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -173,12 +162,10 @@ TEST_CASE("flight log: a neighbour's alarm and closest pass, and the cell, ride 
     REQUIRE(pass != nullptr);
     CHECK(pass->target.address == 0xDD5EED);
     CHECK(pass->target.alarm == traffic::to_number(traffic::Level::Advisory));
-    // Placed 200 m north at its closest; own-ship's second of flight since the fix moves that.
     CHECK(pass->target.distance_m < 300);
     CHECK(pass->target.heard_s >= 30);
 }
 
-// A sender that asks not to be tracked may be shown, but leaves nothing in the log.
 TEST_CASE("flight log: a no-track neighbour close enough to alarm is never written to the flight") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -210,11 +197,7 @@ TEST_CASE("flight log: the tablet lists a flight and reads it back nine records 
     CHECK(field(listed, "records") == std::to_string(written));
     CHECK(field(listed, "closed") == "true");
 
-    // The read is asked for one chunk at a time, carrying the index it wants:
-    // the next command IS the acknowledgement, so a dropped connection resumes
-    // by asking again.
     const int per_chunk = comms::log_records_per_chunk(rig.platform.link().payload_bytes());
-    // The host link comes up as a phone that negotiated ATT_MTU 247.
     CHECK(per_chunk == 9);
 
     const Offload walk = offload(rig, session);
@@ -239,8 +222,6 @@ TEST_CASE(
     const uint32_t written = rig.product.flight_log().records_written();
     REQUIRE(written > 20);
 
-    // An iOS central commonly settles at ATT_MTU 185, three bytes of which are
-    // the notification header. Nothing in the transfer may exceed what it said.
     rig.platform.link().declare_payload_bytes(comms::kSmallestSupportedPayloadBytes);
     const Offload small = offload(rig, session);
     CHECK(small.ends_session);
@@ -250,7 +231,6 @@ TEST_CASE(
     CHECK(small.most_records_in_a_chunk == 6);
     CHECK(small.chunks == static_cast<int>((written + 5) / 6));
 
-    // At the whole L2CAP MTU: three times the records per frame, a third of the round trips.
     rig.platform.link().declare_payload_bytes(495);
     const Offload large = offload(rig, session);
     CHECK(large.ends_session);
@@ -262,12 +242,9 @@ TEST_CASE(
                                            comms::kMaxLogRecordsPerChunk));
     CHECK(large.chunks <= small.chunks / 3 + 1);
 
-    // Nothing was refused at either end of the range, and nothing was truncated:
-    // both walks decoded every record against the checksum the flash holds.
     CHECK(rig.product.flight_log().link_drops() == 0);
     CHECK(rig.platform.link().refused_oversize == 0);
 
-    // Not one record fits what BLE guarantees, so the read is refused by name, not answered empty.
     rig.platform.link().declare_payload_bytes(ports::kMinimumLinkPayloadBytes);
     const uint32_t drops_before = rig.product.flight_log().link_drops();
     rig.platform.link().clear();
@@ -283,7 +260,6 @@ TEST_CASE(
     CHECK(rig.platform.link().refused_oversize == 0);
 }
 
-// A session entry is 21 bytes once it holds 256 records, one past what an unexchanged MTU carries.
 TEST_CASE("flight log: a reply wider than the asking link carries is answered small_mtu, counted") {
     Rig rig;
     const uint32_t session = kBaseUtcS - 7200;
@@ -308,7 +284,6 @@ TEST_CASE("flight log: a reply wider than the asking link carries is answered sm
     CHECK(rig.platform.link().refused_oversize == 0);
 }
 
-// The link's notify share refused chunk five of eight, and blip.py waited for it until it gave up.
 TEST_CASE("flight log: eight chunks over a link that takes four at a time arrive whole") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -350,7 +325,6 @@ TEST_CASE("flight log: eight chunks over a link that takes four at a time arrive
     CHECK(rig.product.flight_log().link_drops() == 0);
 }
 
-// The flights ring stops being contiguous the moment the other ring takes a sector out of it.
 TEST_CASE("flight log: a session whose middle sector went to diagnostics still reads back whole") {
     Rig rig;
     const uint32_t session = kBaseUtcS - 7200;
@@ -358,7 +332,6 @@ TEST_CASE("flight log: a session whose middle sector went to diagnostics still r
     const uint32_t tail = 5;
     const uint32_t last = platform::host::FlashRegion::kSectorCount - 1;
 
-    // Written across the end of the partition; the capture took the middle one.
     label_sector(rig, last - 1, store::SectorOwner::Flights, 1, session);
     write_records(rig, last - 1, session, session, slots, false);
     label_sector(rig, 0, store::SectorOwner::Flights, 3, session);
@@ -401,7 +374,6 @@ TEST_CASE("flight log: an offload is refused in the air, on the same gate a sett
     CHECK(link_text(last_log_frame(rig)->bytes).find("in_flight") != std::string::npos);
     CHECK(rig.product.config_link().config().pending() == common::Pending::None);
 
-    // And it stays refused: the log is still being written to.
     CHECK(rig.product.flight_log().recording());
 }
 
@@ -426,19 +398,12 @@ TEST_CASE("flight log: erasing every flight takes the button, not just the phone
     taxi(rig, 40);
     REQUIRE(rig.product.flight_log().records_written() > 0);
 
-    // Long enough for the question to have reached the glass: a press only
-    // counts towards an answer once the prompt is on the glass and the thumb
-    // has stopped (products/common/prompt_answer.h), which is what makes a pilot stepping a
-    // value on the settings page unable to authorise anything by accident.
     rig.send_log("{\"command\":\"erase\"}");
     rig.run_for(3000);
-    // The same prompt machine a firmware upload knocks on, so a pilot reads one
-    // kind of authorisation on the glass and not two.
     CHECK(rig.product.config_link().config().pending() == common::Pending::EraseLog);
     CHECK(rig.product.screen().prompt() == common::Pending::EraseLog);
     CHECK(rig.product.flight_log().sessions_on_flash() >= 1);
 
-    // A tap of the pad at a prompt refuses.
     rig.tap();
     rig.run_for(1200);
     CHECK(rig.product.config_link().config().pending() == common::Pending::None);
@@ -458,7 +423,6 @@ TEST_CASE("flight log: erasing every flight takes the button, not just the phone
     rig.run_for(100);
     CHECK(rig.product.flight_log().erasing());
 
-    // 298 sectors at the rate one durable-write window a second allows: about 40 s.
     rig.platform.link().clear();
     rig.run_for(60000, 50);
     CHECK_FALSE(rig.product.flight_log().erasing());
@@ -478,7 +442,6 @@ TEST_CASE("flight log: with no storage the device flies and logs nothing") {
 
     taxi(rig, 20);
     fly(rig, 60);
-    // It still flies: the radio, the alarm and the panel know nothing about this.
     CHECK(rig.state().own.flight_state == static_cast<uint8_t>(flight::FlightState::Airborne));
     CHECK(rig.product.flight_log().records_written() == 0);
 
@@ -486,11 +449,9 @@ TEST_CASE("flight log: with no storage the device flies and logs nothing") {
     rig.platform.link().clear();
     rig.send_log("{\"command\":\"list\"}");
     rig.run(rig.now_ms, rig.now_ms + 200);
-    // And it says so, rather than answering an empty log.
     CHECK(link_text(last_log_frame(rig)->bytes).find("no_storage") != std::string::npos);
 }
 
-// Silicon names a session by its controller slot, so the next phone may come up under the same id.
 TEST_CASE("flight log: a reply held for a phone that left never reaches the next one on its id") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -544,7 +505,6 @@ TEST_CASE("flight log: a read a slow link left half sent stops when its phone le
     CHECK(rig.platform.link().count_to(1, events::Endpoint::Log) == 0);
 }
 
-// The next phone asks during the erase, which once made it the one the verdict answered.
 TEST_CASE("flight log: the erase verdict for a phone that left never reaches the next one") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

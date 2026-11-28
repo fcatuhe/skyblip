@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Write the files generated from schemas/diagnostics_layout.v1.json, the diagnostics record layout.
-
-    python3 scripts/diagnostics_layout.py
-"""
 import json
 import pathlib
 import sys

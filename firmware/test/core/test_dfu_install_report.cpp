@@ -1,4 +1,3 @@
-// The install report's arithmetic and its blob (#278).
 #include "core/dfu/install_report.h"
 #include "doctest/doctest.h"
 
@@ -6,12 +5,12 @@ using namespace skyblip;
 
 TEST_CASE("install report: a probation boot starts a new run, a boot of the old image does not") {
     dfu::InstallReport report{};
-    report.booted(/*on_probation=*/true, power::ResetReason::Software);
+    report.booted(true, power::ResetReason::Software);
     CHECK(report.proved(dfu::Proof::GnssHeard));
     CHECK_FALSE(report.proved(dfu::Proof::Started));
     CHECK(report.proof == dfu::Proof::GnssHeard);
 
-    report.booted(/*on_probation=*/false, power::ResetReason::Lockup);
+    report.booted(false, power::ResetReason::Lockup);
     CHECK(report.boots == 2);
     CHECK(report.probation_boots == 1);
     CHECK(report.proof == dfu::Proof::GnssHeard);

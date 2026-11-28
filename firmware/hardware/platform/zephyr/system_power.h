@@ -14,23 +14,16 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 04sep26 entered only on the way to SYSTEM OFF, and ext_flash `has-dpd` sends RDPD at
-// init
 constexpr uint8_t kFlashDeepPowerDown = 0xB9;
 
 // TODO: fc 03aug26 a generous guess, since no datasheet gives tDP, until one lands and the
 // devicetree can carry it
 constexpr uint32_t kFlashDeepPowerDownSettleUs = 200;
 
-// INFO: fc 08nov26 MeshCore bounds the same BUSY wait at 10 ms (NRF52Board.cpp:338-359)
 constexpr uint32_t kRadioBusyTimeoutUs = 10000;
 constexpr uint32_t kRadioBusyPollUs = 10;
-// INFO: fc 08nov26 STOP ends the byte on the wire, and one byte at the SPIM's slowest 125 kbps is
-// 64 us
 constexpr uint32_t kRadioSpimStopCeilingUs = 100;
 
-// INFO: fc 08nov26 uart0 is never suspended without CONFIG_PM_DEVICE, so its pinctrl leaves TX
-// driven high into SYSTEM OFF
 BUILD_ASSERT(function_of(SKYBLIP_PSEL(DT_ALIAS(gnss_uart), group1, 0)) == NRF_FUN_UART_TX);
 BUILD_ASSERT(function_of(SKYBLIP_PSEL(DT_ALIAS(gnss_uart), group2, 0)) == NRF_FUN_UART_RX);
 BUILD_ASSERT(function_of(SKYBLIP_PSEL(DT_ALIAS(sensor_i2c), group1, 0)) == NRF_FUN_TWIM_SDA);
@@ -66,7 +59,6 @@ class SystemPower : public PowerDown {
     void set_went_dark_flat(bool flat) { retain(kWentDarkFlatBit, flat); }
 
    private:
-    // INFO: fc 21sep26 a power-on clears GPREGRET2, and a magic makes anything else read as no
     static constexpr uint8_t kGlassMagic = 0xa8;
     static constexpr uint8_t kGlassMagicMask = 0xf8;
     static constexpr uint8_t kFlatOnGlassBit = 0x01;
@@ -114,7 +106,6 @@ class SystemPower : public PowerDown {
             case power::PowerDownStep::RadioSleep: radio_sleep(); return;
             case power::PowerDownStep::ExternalFlashDeepPowerDown: flash_deep_power_down(); return;
             case power::PowerDownStep::ExternalFlashLinesReleased:
-                // INFO: fc 20nov26 CS goes last, because it latched the command above
                 release(flash_write_protect_);
                 release(flash_hold_);
                 release(flash_cs_);
@@ -133,12 +124,8 @@ class SystemPower : public PowerDown {
         }
     }
 
-    // INFO: fc 20nov26 the parked executor leaves this the bus's only writer, and the reset puts
-    // the part in STDBY for SetSleep
     void radio_sleep() {
         gpio_pin_configure_dt(&radio_cs_, GPIO_OUTPUT_INACTIVE);
-        // INFO: fc 08nov26 an executor abandoned at the ceiling may hold the bus lock, so it gets
-        // the reset and no SPI
         if (Rf::abandoned()) quiesce_radio_bus();
         gpio_pin_configure_dt(&radio_reset_, GPIO_OUTPUT_ACTIVE);
         k_busy_wait(parts::sx1262::kResetLowUs);
@@ -149,7 +136,6 @@ class SystemPower : public PowerDown {
         k_busy_wait(parts::sx1262::kSleepSettleUs);
     }
 
-    // INFO: fc 08nov26 register writes only, so it needs none of the lock an aborted transfer kept
     static void quiesce_radio_bus() {
         NRF_SPIM_Type* spim = reinterpret_cast<NRF_SPIM_Type*>(DT_REG_ADDR(DT_ALIAS(radio_spi)));
         irq_disable(DT_IRQN(DT_ALIAS(radio_spi)));
@@ -174,7 +160,6 @@ class SystemPower : public PowerDown {
         return false;
     }
 
-    // INFO: fc 20nov26 sent while the rail is still up, which is why it comes early in the order
     void flash_deep_power_down() {
         uint8_t frame[1] = {kFlashDeepPowerDown};
         write_spi(flash_bus_, flash_cs_, frame, sizeof(frame));
@@ -191,7 +176,6 @@ class SystemPower : public PowerDown {
         gpio_pin_set_dt(&cs, 0);
     }
 
-    // INFO: fc 13sep26 SPIM2 drives SCK and MOSI until the pads stop being outputs
     void release_panel_lines() {
         release(epd_sck_);
         release(epd_mosi_);
@@ -208,8 +192,6 @@ class SystemPower : public PowerDown {
         nrf_gpio_cfg_default(kSensorI2cSclPin);
     }
 
-    // INFO: fc 08nov26 the L76K pulls RESET_N up itself (Hardware Design 4.2.2), so a released line
-    // never resets it
     void release_gnss_lines() {
         stop_uarte(DT_REG_ADDR(DT_ALIAS(gnss_uart)), DT_IRQN(DT_ALIAS(gnss_uart)));
         nrf_gpio_cfg_default(kGnssUartTxPin);
@@ -247,6 +229,6 @@ class SystemPower : public PowerDown {
     struct gpio_dt_spec epd_backlight_ = GPIO_DT_SPEC_GET(DT_NODELABEL(epd_backlight_gpio), gpios);
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

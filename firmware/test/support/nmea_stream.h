@@ -1,4 +1,3 @@
-// Harness, not a test: the NMEA stream a paired tablet heard from a device flying on the rig.
 #ifndef SKYBLIP_TEST_SUPPORT_NMEA_STREAM_H
 #define SKYBLIP_TEST_SUPPORT_NMEA_STREAM_H
 
@@ -13,8 +12,6 @@ namespace {
 
 using skyblip::Rig;
 
-// Every byte the device put on the NMEA endpoint, in order: an EFB sees one
-// stream, not a sequence of notifications.
 inline std::string stream(Rig& rig) {
     std::string all;
     for (const auto& frame : rig.platform.link().sent)
@@ -57,10 +54,8 @@ inline int count_of(Rig& rig, const char* kind) {
     return count;
 }
 
-// Airborne, timed and moving: everything below needs a fix, because a relative
-// position has no meaning without one.
 inline void fly(Rig& rig, uint32_t seconds) { rig.seconds(seconds, 25000, 900); }
 
-}  // namespace
+}
 
 #endif

@@ -10,7 +10,7 @@ int nibble(char digit) {
     if (digit >= 'a' && digit <= 'f') return digit - 'a' + 10;
     return -1;
 }
-}  // namespace
+}
 
 size_t write(ConstByteSpan bytes, char* out) {
     for (size_t i = 0; i < bytes.size(); i++) {
@@ -31,4 +31,4 @@ bool read(const char* text, ByteSpan out) {
     return text[2 * out.size()] == 0;
 }
 
-}  // namespace skyblip::hex
+}

@@ -18,13 +18,11 @@ constexpr uint8_t kIdentityReply = 5;
 constexpr uint8_t kLongAirAir = 16;
 constexpr uint8_t kCommBAltitudeReply = 20;
 constexpr uint8_t kCommBIdentityReply = 21;
-// INFO: fc 18nov26 an all-call reply to an interrogator code leaves it in the parity's low 7 bits
 constexpr uint32_t kInterrogatorCodeCeiling = 0x7F;
 constexpr uint8_t kMessageFieldOffsetBits = 32;
 
 constexpr char kCharacterSet[] = "?ABCDEFGHIJKLMNOPQRSTUVWXYZ????? ???????????????0123456789??????";
 
-// INFO: fc 10nov26 DO-260A Appendix A draft, Figure A-6: a vertical rate step is 64 ft/min
 constexpr int32_t kClimbStepFpm = 64;
 constexpr int32_t kHeightDifferenceStepFt = 25;
 constexpr int32_t kSupersonicStepKt = 4;
@@ -93,7 +91,6 @@ bool altitude_ft_of(uint32_t field, int32_t& feet) {
     return true;
 }
 
-// INFO: fc 18nov26 the AC field is the ES altitude with an M bit after A4, and M set is metres
 bool altitude_code_ft_of(uint32_t field, int32_t& feet) {
     if (field & kMBit) return false;
     return altitude_ft_of(((field >> 7) << 6) | (field & 0x3Fu), feet);
@@ -248,7 +245,6 @@ wire::Status reply(const uint8_t* frame, Message& out, bool altitude) {
     return wire::Status::Ok;
 }
 
-// INFO: fc 27nov26 DO-260B 2.2.4.3.4.7.3.a never corrects the DF field, so it is left out
 constexpr uint8_t kFirstCorrectableBit = 6;
 constexpr size_t kCorrectableBits = kFrameBytes * 8u - (kFirstCorrectableBit - 1u);
 
@@ -268,7 +264,6 @@ struct Syndrome {
     uint8_t bit;
 };
 
-// INFO: fc 27nov26 sorted at compile time, so a two-bit search is 107 binary searches, about 10 us
 constexpr std::array<Syndrome, kCorrectableBits> sorted_syndromes() {
     const std::array<uint32_t, kCorrectableBits> values = one_bit_syndromes();
     std::array<Syndrome, kCorrectableBits> sorted{};
@@ -343,7 +338,6 @@ Screened screen(const uint8_t* frame) {
     }
 }
 
-// INFO: fc 27nov26 parity is linear: flipped bits in a sound frame leave the XOR of their syndromes
 uint8_t repair_bits(uint8_t* frame) {
     if (bits(frame, 1, 5) != kExtendedSquitter) return 0;
     const uint32_t syndrome = wire::crc24_check(frame, kFrameBytes);

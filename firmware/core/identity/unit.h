@@ -44,6 +44,6 @@ class Unit {
     bool key_provisioned_{false};
 };
 
-}  // namespace skyblip::identity
+}
 
 #endif

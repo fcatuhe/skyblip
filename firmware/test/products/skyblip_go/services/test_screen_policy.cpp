@@ -1,30 +1,28 @@
-// The refresh policy over the real SSD1681 driver: partials only, every screen through black.
 #include "core/events/input.h"
 #include "test/support/screen_rig.h"
 
 TEST_CASE("screen policy: a static frame is never re-presented") {
     ScreenRig rig;
     rig.run_seconds(3);
-    CHECK(rig.chip.present_count == 2);  // the boot black, then the page
+    CHECK(rig.chip.present_count == 2);
     CHECK_FALSE(rig.chip.last_full);
 
-    rig.run_seconds(30);  // nothing on screen changes
+    rig.run_seconds(30);
     CHECK(rig.chip.present_count == 2);
 }
 
 TEST_CASE("screen policy: a minute of changing frames costs partials and no full") {
     ScreenRig rig;
-    rig.run_seconds(3);  // boot full
+    rig.run_seconds(3);
 
     rig.churn(60);
     CHECK(rig.chip.present_count > 1);
     CHECK_FALSE(rig.chip.last_full);
 }
 
-// SoftRF runs this glass on partials alone: the full waveform is power on and power off, no more.
 TEST_CASE("screen policy: hours of changing frames never cost a full refresh") {
     ScreenRig rig;
-    rig.run_seconds(3);  // boot full
+    rig.run_seconds(3);
     const int boot = rig.chip.present_count;
 
     rig.churn_at(60000, 180);
@@ -43,14 +41,12 @@ TEST_CASE("screen policy: a page change goes through black, not through the full
     CHECK_FALSE(rig.chip.last_full);
     CHECK(rig.glass_all_black());
 
-    // The page behind it does not wait out the one-a-second floor.
     rig.tick(rig.now_ms += 600);
     CHECK(rig.chip.present_count == before + 2);
     CHECK_FALSE(rig.glass_all_black());
     CHECK_FALSE(rig.chip.last_full);
 }
 
-// The rails carry the ~140 ms power-down: skipping it is the whole saving of the shorter wipe.
 TEST_CASE("screen policy: a wipe leaves the rails up, and the page behind it puts them down") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -60,7 +56,6 @@ TEST_CASE("screen policy: a wipe leaves the rails up, and the page behind it put
     REQUIRE(rig.glass_all_black());
     CHECK(rig.chip.rails_on);
 
-    // 500 ms of partial waveform less the 140 ms tail the wipe does not spend
     rig.tick(rig.now_ms += 400);
     REQUIRE_FALSE(rig.glass_all_black());
     CHECK_FALSE(rig.chip.rails_on);
@@ -95,7 +90,6 @@ TEST_CASE("screen policy: a fix arriving is a data change, presented as a partia
     CHECK_FALSE(rig.chip.last_full);
 }
 
-// A radar ghosted over the page under it is worse than 360 ms of black the pilot asked for.
 TEST_CASE("screen policy: the loudest alarm standing still gets the page its black") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -111,7 +105,6 @@ TEST_CASE("screen policy: the loudest alarm standing still gets the page its bla
     CHECK_FALSE(rig.chip.last_full);
 }
 
-// A pilot reading the sixpack is a pilot who cannot see the bearing the alarm is about.
 TEST_CASE("screen policy: converging traffic takes a flying page back to the radar" *
           doctest::test_suite("main")) {
     ScreenRig rig;
@@ -124,13 +117,11 @@ TEST_CASE("screen policy: converging traffic takes a flying page back to the rad
     rig.run_seconds(2);
     CHECK(rig.screen.page() == go::Page::Radar);
 
-    // Taken back once, not held: the pages are still a pilot's to walk under a standing alarm.
     rig.screen.next_page();
     rig.run_seconds(2);
     CHECK(rig.screen.page() != go::Page::Radar);
 }
 
-// A diagnostics page is read on a bench, where there is no sky to be taken back to.
 TEST_CASE("screen policy: converging traffic leaves the diagnostics pages standing") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -143,7 +134,6 @@ TEST_CASE("screen policy: converging traffic leaves the diagnostics pages standi
     CHECK(rig.screen.page() == go::Page::Status);
 }
 
-// The diagnostics menu is the only way to those pages, so an alarm that closed it would seal them.
 TEST_CASE("screen policy: converging traffic leaves the diagnostics menu standing") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -159,7 +149,6 @@ TEST_CASE("screen policy: converging traffic leaves the diagnostics menu standin
     CHECK(rig.screen.editor().active());
 }
 
-// The settings mode keeps the button to itself, so it has to give it back unasked.
 TEST_CASE("screen policy: converging traffic takes the settings mode back off the glass" *
           doctest::test_suite("main")) {
     ScreenRig rig;
@@ -170,7 +159,6 @@ TEST_CASE("screen policy: converging traffic takes the settings mode back off th
     REQUIRE(rig.screen.mode() == go::Mode::Menu);
     REQUIRE(rig.screen.editor().active());
 
-    // A bearing worth turning the head for: the menu goes and the traffic picture comes back.
     rig.alarm(go::ScreenService::kAlarmTakesGlass);
     rig.run_seconds(2);
     CHECK(rig.screen.mode() == go::Mode::Page);
@@ -181,19 +169,18 @@ TEST_CASE("screen policy: converging traffic takes the settings mode back off th
 
 TEST_CASE("screen policy: presents wait for the panel, none is issued mid-refresh") {
     ScreenRig rig;
-    rig.tick(rig.now_ms += 1000);  // boot full: the glass is busy 2.5 s
+    rig.tick(rig.now_ms += 1000);
     const int count = rig.chip.present_count;
 
-    rig.state.own.satellites = 8;  // a visible change, right away
+    rig.state.own.satellites = 8;
     rig.screen.mark_dirty();
-    rig.tick(rig.now_ms += 100);  // 1.1 s: full not settled yet
+    rig.tick(rig.now_ms += 100);
     CHECK(rig.chip.present_count == count);
 
-    rig.tick(rig.now_ms += 2700);  // settled: the pending change lands
+    rig.tick(rig.now_ms += 2700);
     CHECK(rig.chip.present_count == count + 1);
 }
 
-// A wipe is 360 ms of black over the bearing the pilot was just told to look at.
 TEST_CASE("screen policy: the long touch that silences an alarm costs no wipe and no page") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -209,14 +196,12 @@ TEST_CASE("screen policy: the long touch that silences an alarm costs no wipe an
     CHECK(rig.screen.page() == chosen);
     CHECK_FALSE(rig.glass_all_black());
 
-    // Silenced, the same hold is the way home again.
     rig.dismiss();
     rig.run_seconds(2);
     rig.long_touch();
     CHECK(rig.screen.page() == go::Page::Radar);
 }
 
-// Nothing may hide a page a board can draw: the radar is home and the nearby menu opens the rest.
 TEST_CASE("screen policy: the walk is every picture the board can draw, and every tap changes it" *
           doctest::test_suite("main")) {
     ScreenRig rig;
@@ -230,7 +215,6 @@ TEST_CASE("screen policy: the walk is every picture the board can draw, and ever
     }
 }
 
-// A plain T-Echo has no inertial sensor, so the g-meter is not one of its pictures.
 TEST_CASE("screen policy: the g-meter is on the walk only where the sensor is fitted" *
           doctest::test_suite("main")) {
     ScreenRig rig;
@@ -246,7 +230,6 @@ TEST_CASE("screen policy: the g-meter is on the walk only where the sensor is fi
     }
 }
 
-// The wipe the pilot's hold asks for, made unasked over the bearing they were just told to look at.
 TEST_CASE("screen policy: an alarm arriving on a radar already read leaves the glass standing") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -258,7 +241,6 @@ TEST_CASE("screen policy: an alarm arriving on a radar already read leaves the g
     CHECK(rig.screen.page() == go::Page::Radar);
 }
 
-// Months of the same rings burn into the glass, and this hold is the pilot's way to scrub them.
 TEST_CASE("screen policy: the long touch on the radar takes the picture through black") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -275,7 +257,6 @@ TEST_CASE("screen policy: the long touch on the radar takes the picture through 
     CHECK_FALSE(rig.chip.last_full);
 }
 
-// The wedge flips once per frame presented, so the present floor is the blink rate.
 TEST_CASE("screen policy: an alarm flashes the wedge at a flip a second" *
           doctest::test_suite("main")) {
     ScreenRig rig;
@@ -283,13 +264,11 @@ TEST_CASE("screen policy: an alarm flashes the wedge at a flip a second" *
     const int settled = rig.chip.present_count;
 
     rig.threat(traffic::Level::Advisory, 0, 1500, rig.now_ms);
-    for (int i = 0; i < 100; i++)
-        rig.tick(rig.now_ms += 100);  // ten seconds, sampled ten times a second
+    for (int i = 0; i < 100; i++) rig.tick(rig.now_ms += 100);
     const int flips = rig.chip.present_count - settled;
     CHECK(flips >= 9);
     CHECK(flips <= 11);
 
-    // Dismissed, the picture stands still: one last frame, then nothing.
     rig.dismiss();
     for (int i = 0; i < 20; i++) rig.tick(rig.now_ms += 100);
     const int held = rig.chip.present_count;
@@ -297,8 +276,6 @@ TEST_CASE("screen policy: an alarm flashes the wedge at a flip a second" *
     CHECK(rig.chip.present_count == held);
 }
 
-// The radar draws twelve aircraft, and the table slot an alarm landed in must not decide if it is
-// one.
 TEST_CASE("screen policy: an alarm past twelve quiet aircraft still flashes its wedge") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -352,10 +329,8 @@ int locked_presents(ScreenRig& rig, uint32_t for_ms) {
     return presents;
 }
 
-}  // namespace
+}
 
-// Bench 2026-09-29: a redraw a pass after the last walked ~7 ms/s into the fix and the uplink
-// dwell.
 TEST_CASE("screen policy: under a PPS lock a moving page is redrawn once a second, on one phase") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -365,7 +340,6 @@ TEST_CASE("screen policy: under a PPS lock a moving page is redrawn once a secon
     CHECK(presents <= 101);
 }
 
-// Every present used to ask for the next, so a flashing wedge set its own drifting cadence.
 TEST_CASE("screen policy: under a PPS lock an alarm flashes the wedge on the redraw phase") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -387,7 +361,6 @@ TEST_CASE("screen policy: under a PPS lock an alarm flashes the wedge on the red
     CHECK(flips <= 61);
 }
 
-// A present just ahead of the phase holds the glass busy through it: that second is lost, no more.
 TEST_CASE("screen policy: under a PPS lock a redraw the busy glass refused lands the next second") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -403,11 +376,9 @@ TEST_CASE("screen policy: under a PPS lock a redraw the busy glass refused lands
     REQUIRE(rig.chip.present_count == before + 1);
     rig.now_ms += kPassMs;
 
-    // the second the glass was busy through, then four on the phase
     CHECK(locked_presents(rig, 5 * kSecondMs) == 4);
 }
 
-// The screen record rode the same drifting rule, so a corpus showed it walking through the second.
 TEST_CASE("screen policy: under a PPS lock the screen is recorded once a second, on one phase") {
     ScreenRig rig;
     rig.recorder.arm();
@@ -433,7 +404,6 @@ TEST_CASE("screen policy: under a PPS lock the screen is recorded once a second,
     CHECK(recorded <= 31);
 }
 
-// A pass held up past the phase would push the glass into the next second's fix.
 TEST_CASE(
     "screen policy: under a PPS lock a pass that reaches the phase too late leaves it alone") {
     ScreenRig rig;

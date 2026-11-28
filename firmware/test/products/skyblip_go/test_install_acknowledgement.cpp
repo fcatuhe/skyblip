@@ -1,4 +1,3 @@
-// The install acknowledgement against a link short of notification buffers.
 #include <string>
 
 #include "doctest/doctest.h"
@@ -16,9 +15,8 @@ bool told_since(Rig& rig, size_t from, const char* needle) {
     return false;
 }
 
-}  // namespace
+}
 
-// The pass that accepts the upload starts the park, and the park stops the link's own tick.
 TEST_CASE("product: an install acknowledgement the link held reaches the phone before the swap") {
     Rig rig;
     stage_versions(rig);

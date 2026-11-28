@@ -5,7 +5,6 @@
 
 namespace skyblip::wire {
 
-// INFO: fc 09nov26 ADS-L G.1.6: [sign] exponent base names 2^exponent * (2^N + base) - 2^N
 struct Exponential {
     uint8_t base_bits;
     uint8_t exponent_bits;

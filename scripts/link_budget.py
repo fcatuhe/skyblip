@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Turn two captures of one link into a path loss and an e.r.p. estimate.
-
-    ./scripts/blip.py --address A fetch --log diagnostics --out a.ndjson
-    ./scripts/blip.py --address B fetch --log diagnostics --out b.ndjson
-    python3 scripts/link_budget.py a.ndjson b.ndjson --distance 16.7 --height 1.2 \\
-        --antenna-a ANT-868-CW-QW-SMA --antenna-b ANT-868-CW-QW-SMA
-
-A burst one unit sent and the other heard gives a level per direction, and the distance
-gives the free-space loss it crossed. Every term the arithmetic leans on is in TERMS with
-its source. scripts/README.md says how to run one.
-"""
 import argparse
 import bisect
 import cmath
@@ -28,14 +17,11 @@ LIMIT_ERP_DBM = 14.0
 DBI_TO_DBD_DB = 2.15
 FEED_LOSS_DB = 0.5
 
-# INFO: fc 26sep26 midway between the M band's two channels, 0.002 dB from either in free space
 MBAND_HZ = 868_300_000
 SPEED_OF_LIGHT_M_S = 299_792_458
 
-# INFO: fc 26sep26 both ends stamp where their radio raised the burst, so a poll or two apart
 PAIR_WINDOW_S = 0.05
 
-# INFO: fc 26sep26 packet_rssi_dbm() truncates the chip's half-dB steps upwards, 0.25 dB on average
 RSSI_TRUNCATION_DB = 0.25
 
 Z_SCORE_95 = 1.96
@@ -134,7 +120,6 @@ def free_space_db(distance_m, frequency_hz=MBAND_HZ):
 
 
 def ground_band(distance_m, height_m, frequency_hz=MBAND_HZ):
-    # INFO: fc 20nov26 two rays at equal heights, the reflection phase-flipped as at grazing incidence, any strength from none to total
     wavelength = SPEED_OF_LIGHT_M_S / frequency_hz
     reflected_m = math.hypot(distance_m, 2.0 * height_m)
     turn = cmath.exp(-2j * math.pi * (reflected_m - distance_m) / wavelength)
@@ -295,7 +280,7 @@ def antenna(text):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser()
     parser.add_argument("capture_a", help="NDJSON from blip.py fetch --log diagnostics, unit a")
     parser.add_argument("capture_b", help="the same from unit b, over the same stretch")
     parser.add_argument("--distance", type=metres, required=True,

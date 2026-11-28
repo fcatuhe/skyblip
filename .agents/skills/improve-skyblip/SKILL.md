@@ -5,11 +5,11 @@ description: Find what to improve in the briefing app, skyblip.eu or the firmwar
 
 # Improve skyBlip
 
-skyBlip records every request, job, error, activation and every step a browser takes with a device as an event, with no words a pilot typed in it. Ahoy records the site's visits, the pages they view and the links out they click, as the server README's Admin and analytics section says. This skill reads both, picks the change worth making, and comes back after the deploy to see whether it worked. `server/app/models/event/README.md` says what is recorded and how.
+skyBlip records every request, job, error, activation and every step a browser takes with a device as an event, with no words a pilot typed in it. Ahoy records the site's visits, the pages they view and the links out they click (`server/app/models/analytics/`). This skill reads both, picks the change worth making, and comes back after the deploy to see whether it worked. `server/app/models/event/catalog.yml` lists what is recorded.
 
 ## Read the numbers
 
-From skyBlip's admin MCP server, `https://skyblip.eu/admin/mcp`, which an admin connects as `server/app/models/oauth/README.md` says. Every tool is for admins only:
+From skyBlip's admin MCP server, `https://skyblip.eu/admin/mcp`, which an admin connects over OAuth (`server/app/models/oauth/`). Every tool is for admins only:
 
 - `get_insights` with `days` 7, 30 or 90: this period against the one before, the numbers of the Insights page.
 - `list_errors` with `days`: what breaks, grouped by fingerprint, newest first, without the errors resolved since they last happened.

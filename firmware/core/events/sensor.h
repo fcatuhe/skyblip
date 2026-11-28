@@ -23,6 +23,6 @@ struct BatterySample {
     bool external_power;
 };
 
-}  // namespace skyblip::events
+}
 
 #endif

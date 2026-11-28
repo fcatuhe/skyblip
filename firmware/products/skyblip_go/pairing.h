@@ -21,6 +21,6 @@ enum class BravoLink : uint8_t { Down, Up, Narrow, Unsupported };
 
 constexpr int kBravoFoundRows = 4;
 
-}  // namespace skyblip::go
+}
 
 #endif

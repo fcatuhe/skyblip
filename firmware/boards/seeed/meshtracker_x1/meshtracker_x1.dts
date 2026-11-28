@@ -5,7 +5,7 @@
 #include <zephyr/dt-bindings/gpio/gpio.h>
 #include <zephyr/dt-bindings/i2c/i2c.h>
 
-/* TODO: fc 11nov26 every pin and address here is from the sources in README.md, unverified until #169 benches a unit */
+/* TODO: fc 11nov26 every pin and address here is from SoftRF, Meshtastic and Seeed, unverified until #169 benches a unit */
 / {
 	model = "Seeed SenseCAP MeshTracker X1";
 	compatible = "seeed,meshtracker-x1";
@@ -51,7 +51,6 @@
 	board_inputs {
 		compatible = "gpio-keys";
 
-		/* INFO: fc 11nov26 the one button reads high when pressed, against the SoC's pull-down */
 		button_gpio: button {
 			gpios = <&gpio0 6 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
 			label = "button";
@@ -75,7 +74,6 @@
 		};
 	};
 
-	/* INFO: fc 11nov26 a pin map, never a device: disabled so CONFIG_INPUT_GPIO_KEYS cannot claim a rail enable */
 	board_power_gpios {
 		compatible = "gpio-keys";
 		status = "disabled";
@@ -111,7 +109,6 @@
 		};
 	};
 
-	/* INFO: fc 11nov26 the lines the parts' own drivers drive, named so the board says its whole wiring */
 	board_part_gpios {
 		compatible = "gpio-keys";
 		status = "disabled";
@@ -196,7 +193,6 @@
 		};
 	};
 
-	/* INFO: fc 11nov26 power-gpios is the divider's own enable, so the driver raises it before the first sample */
 	vbatt: vbatt {
 		compatible = "voltage-divider";
 		io-channels = <&adc 0>;
@@ -296,7 +292,6 @@
 	};
 
 	qspi_default: qspi_default {
-		/* INFO: fc 14nov26 nrfx_qspi.c says the QSPI peripheral expects high drive, and Zephyr's pinctrl leaves that to the board */
 		group1 {
 			psels = <NRF_PSEL(QSPI_SCK, 0, 19)>,
 				<NRF_PSEL(QSPI_IO0, 0, 21)>,
@@ -347,7 +342,6 @@
 	pinctrl-names = "default", "sleep";
 };
 
-/* INFO: fc 27nov26 disabled so no Zephyr driver claims SPIM3, which the platform's PolledSpim drives through nrfx */
 &spi3 {
 	compatible = "nordic,nrf-spim";
 	status = "disabled";
@@ -385,7 +379,6 @@
 	pinctrl-names = "default", "sleep";
 };
 
-/* INFO: fc 11nov26 the factory bootloader reads GPREGRET on every boot, so its magic bytes are written through this one area */
 &gpregret1 {
 	uf2_boot_retention: retention@0 {
 		compatible = "zephyr,retention";
@@ -394,7 +387,6 @@
 	};
 };
 
-/* INFO: fc 12nov26 the factory INFO_UF2.TXT, CURRENT.UF2 and bootloader source confirm S140 7.3.0, 0x27000 and 0xEA000, and 0xF4000 is from source only: factory/README.md */
 &flash0 {
 	partitions {
 		compatible = "fixed-partitions";
@@ -430,7 +422,6 @@
 	};
 };
 
-/* INFO: fc 11nov26 GD25Q64E DS-00484 Rev 1.4 gives the JEDEC ID, tDP 3 us and tRES1 20 us, and single-line never writes its QE bit */
 &qspi {
 	status = "okay";
 	pinctrl-0 = <&qspi_default>;
@@ -440,7 +431,6 @@
 	ext_flash: flash@0 {
 		compatible = "nordic,qspi-nor";
 		reg = <0>;
-		/* INFO: fc 14nov26 two OTAs failed on slot1's contents at 32 MHz (#278), so the NOR runs at the Go's 8 MHz */
 		sck-frequency = <8000000>;
 		jedec-id = [c8 40 17];
 		size-in-bytes = <8388608>;
@@ -459,7 +449,6 @@
 				reg = <0x00000000 0x000b5000>;
 			};
 
-			/* INFO: fc 12nov26 512 sectors of 4 KB, store::kMaxPoolSectors, for the flights and the capture */
 			log_partition: partition@b5000 {
 				label = "logs";
 				reg = <0x000b5000 0x00200000>;

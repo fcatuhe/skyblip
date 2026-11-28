@@ -29,6 +29,5 @@ class OAuth::TokensController < ActionController::API
       end
     end
 
-    # INFO: fc 14nov26 RFC 6749 3.2: the body alone, so no code or token lands in a proxy's access log
     def form = request.request_parameters
 end

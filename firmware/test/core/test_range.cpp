@@ -1,4 +1,3 @@
-// How far an emitter is and how far it is above, and the order the radar and nearby take them in.
 #include "core/model/aircraft.h"
 #include "core/model/ownship.h"
 #include "core/traffic/range.h"
@@ -9,8 +8,6 @@ using namespace skyblip::traffic;
 
 namespace {
 
-// 1e-7 degrees of latitude per metre north, the same 11132 m/deg the position
-// maths uses, so a test distance and the code's distance cannot drift apart.
 int32_t latitude_offset_for(int32_t north_m) {
     return static_cast<int32_t>((static_cast<int64_t>(north_m) * 1000000) / 11132);
 }
@@ -36,7 +33,7 @@ model::AircraftObservation emitter(int32_t north_m,
     return observation;
 }
 
-}  // namespace
+}
 
 TEST_CASE("range: an emitter carries the address and the system it was heard on") {
     RangeRow row;
@@ -101,10 +98,10 @@ TEST_CASE("range: ranking puts the nearest emitters at one height first and drop
     const CallsignTable callsigns;
     const int ranked = rank_by_relevance(table, callsigns, own_at_equator(), rows, 4);
     REQUIRE(ranked == 4);
-    CHECK(rows[0].address == 0x103);  // 300 m
-    CHECK(rows[1].address == 0x101);  // 1000 m
-    CHECK(rows[2].address == 0x105);  // 2500 m
-    CHECK(rows[3].address == 0x102);  // 5000 m
+    CHECK(rows[0].address == 0x103);
+    CHECK(rows[1].address == 0x101);
+    CHECK(rows[2].address == 0x105);
+    CHECK(rows[3].address == 0x102);
     for (int i = 1; i < ranked; i++) CHECK(rows[i - 1].ground_m <= rows[i].ground_m);
 }
 
@@ -148,7 +145,6 @@ TEST_CASE("range: an aircraft raising an alarm ranks above every quiet one, howe
     CHECK(rows[1].address == 0x300);
 }
 
-// An airliner overhead is nearer on the ground than the glider at our height, and matters less.
 TEST_CASE("range: inside the advisory's height window outranks nearer traffic far above" *
           doctest::test_suite("main")) {
     TrafficTable table;
@@ -169,7 +165,7 @@ TEST_CASE("range: inside the advisory's height window outranks nearer traffic fa
     const CallsignTable callsigns;
     REQUIRE(rank_by_relevance(table, callsigns, own_at_equator(), rows, 3) == 3);
     CHECK(rows[0].address == 0x402);
-    CHECK(rows[1].address == 0x403);  // no altitude may be ours, so it is in the window
+    CHECK(rows[1].address == 0x403);
     CHECK(rows[2].address == 0x401);
 }
 

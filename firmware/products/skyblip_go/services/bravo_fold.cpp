@@ -9,9 +9,8 @@ uint32_t seconds_later_ms(uint32_t edge_ms, uint32_t at_s, uint32_t edge_s) {
     const int64_t later_ms = static_cast<int64_t>(static_cast<int32_t>(at_s - edge_s)) * 1000;
     return edge_ms + static_cast<uint32_t>(later_ms);
 }
-}  // namespace
+}
 
-// INFO: fc 12nov26 forwarding is never evidence: nothing here reads when the frame arrived
 void BravoService::fold(const comms::PeerObservation& peer, uint32_t now_ms) {
     if (!paired(settings_) || link_ != BravoLink::Up) return;
     const std::optional<uint32_t> edge_ms = second_edge_ms(peer.at.at_s);
@@ -22,7 +21,6 @@ void BravoService::fold(const comms::PeerObservation& peer, uint32_t now_ms) {
     }
     model::AircraftObservation observation = peer.observation;
     observation.received = peer.at;
-    // INFO: fc 12nov26 an instant known to the second only is its start, so a target only ever ages
     observation.at_ms = *edge_ms + (peer.at.phase_valid ? peer.at.into_ms : 0u);
     if (static_cast<int32_t>(observation.at_ms - now_ms) > static_cast<int32_t>(kAheadCeilingMs)) {
         unplaced_++;
@@ -40,7 +38,6 @@ void BravoService::fold(const comms::PeerObservation& peer, uint32_t now_ms) {
     log(BravoVerdict::Folded, &peer, now_ms);
 }
 
-// INFO: fc 15nov26 stamped when it reached the Go, as the radio log stamps a reception
 void BravoService::log(BravoVerdict verdict, const comms::PeerObservation* peer, uint32_t now_ms) {
     BravoLogEntry entry{};
     entry.verdict = verdict;
@@ -55,7 +52,6 @@ void BravoService::log(BravoVerdict verdict, const comms::PeerObservation* peer,
     log_.record(entry);
 }
 
-// INFO: fc 12nov26 the PPS edge a UTC second was anchored to, else the fix that named it
 std::optional<uint32_t> BravoService::second_edge_ms(uint32_t at_s) const {
     const timing::ClockState& clock = context_.state.clock;
     const model::Ownship& own = context_.state.own;
@@ -65,4 +61,4 @@ std::optional<uint32_t> BravoService::second_edge_ms(uint32_t at_s) const {
     return std::nullopt;
 }
 
-}  // namespace skyblip::go
+}

@@ -20,18 +20,12 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
         TxWithoutPower,
         FrameWithoutModulation,
         ImageCalibrationTooEarly,
-        // INFO: fc 20nov26 stricter than silicon on purpose, since an LDO-only part works and only
-        // drains the pack faster
         RegulatorLeftOnLdo,
-        // INFO: fc 05sep26 DS 13.1.2: the configuration save takes 500 us and no SPI
         SpiBeforeSleepSettled,
-        // INFO: fc 05sep26 DS 13.1.1: SetSleep is a STDBY-only command like the rest
         SleepOutsideStandby,
-        // INFO: fc 05sep26 DS 8: a command issued while BUSY is high is a command lost
         CommandWhileBusy,
     };
 
-    // INFO: fc 26sep26 DS 8.1 and 13.1.2, as literals: parts::sx1262's own figures are on trial
     static constexpr uint32_t kResetLowFloorUs = 100;
     static constexpr uint32_t kSleepSettleFloorUs = 500;
 
@@ -61,8 +55,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
     void select(bool on) override {
         if (on) {
             if (busy_stuck && !sleeping) note_fault(Fault::CommandWhileBusy);
-            // INFO: fc 20nov26 DS 9.3: the falling edge on NSS wakes the part, whatever the host
-            // meant to send
             if (sleeping) {
                 slept_us = elapsed_us - slept_since_us_;
                 if (slept_us < kSleepSettleFloorUs) note_fault(Fault::SpiBeforeSleepSettled);
@@ -113,8 +105,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
         return 0;
     }
 
-    // INFO: fc 20nov26 a modem at another chip rate recovers nothing, so a bitrate mismatch is as
-    // deaf as a wrong sync word
     bool receive_air(const uint8_t* chips, uint16_t chip_bytes, bool crc_error = false,
                      int8_t frame_rssi_dbm = -80, uint32_t burst_bitrate = 100000) {
         if (!modulation_set) return false;
@@ -153,7 +143,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
         return true;
     }
 
-    // INFO: fc 23nov26 DS Figure 6-3 places the preamble and sync register ahead of the FIFO
     template <size_t Capacity>
     bool take_tx(uint8_t (&out)[Capacity], uint8_t& bytes) {
         if (!tx_pending) return false;
@@ -180,7 +169,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
     bool busy_stuck{false};
     bool miso_dead{false};
     uint8_t miso_level{0x00};
-    // INFO: fc 27nov26 negative never fails, else that many transfers pass and the rest fail
     int transfers_before_failure{-1};
     bool sleeping{false};
     uint8_t sleep_config{0xFF};
@@ -191,7 +179,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
     bool preamble_inverted{false};
     int8_t rssi_dbm{-110};
     int8_t rx_rssi_dbm{-80};
-    // INFO: fc 15sep26 a repeating sequence, one entry per read, is a channel changing mid-window
     static constexpr uint8_t kMaxRssiSequence = 16;
     int8_t rssi_sequence[kMaxRssiSequence]{};
     uint8_t rssi_sequence_length{0};
@@ -199,7 +186,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
     uint8_t sync[8]{};
     uint8_t sync_bits{0};
     uint8_t payload_bytes{0};
-    // INFO: fc 16sep26 DS 13.4.6 SetPacketParams, GFSK, in the datasheet's order
     uint8_t packet_parameters[9]{};
     uint16_t irq_flags{0};
     int reset_pulses{0};
@@ -210,7 +196,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
     uint8_t regulator_mode{parts::sx1262::kRegulatorLdo};
     uint8_t rx_gain{parts::sx1262::kRxGainPowerSaving};
     uint8_t retention_list[3]{};
-    // INFO: fc 05sep26 DS table 13-45: the reset values these three come up on
     static constexpr uint8_t kOcpReset = 0x18;
     static constexpr uint8_t kOcpAfterPaConfigSx1262 = 0x38;
     static constexpr uint8_t kTxClampReset = 0xC8;
@@ -265,7 +250,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
         return level;
     }
 
-    // INFO: fc 26sep26 DS 13.3.6: DIO3 powers the TCXO in STDBY_XOSC, FS, TX and RX, not STDBY_RC
     void start_tcxo() {
         if (!tcxo_on_dio3 || tcxo_running) return;
         tcxo_running = true;
@@ -282,7 +266,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
         faults++;
     }
 
-    // INFO: fc 20nov26 DS 9.6: a warm start keeps only the registers on the retention list
     bool rx_gain_retained() const {
         return retention_list[0] >= 1 &&
                retention_list[1] == static_cast<uint8_t>(parts::sx1262::kRxGainRegister >> 8) &&
@@ -308,7 +291,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
         tx_timeout_ticks = 0;
     }
 
-    // INFO: fc 20nov26 DS 13.1: silicon silently drops these outside standby
     static bool standby_only(uint8_t opcode) {
         return opcode == parts::sx1262::kSetPacketType ||
                opcode == parts::sx1262::kSetRfFrequency ||
@@ -337,7 +319,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
                 receiving = false;
                 if (!rx_gain_retained()) rx_gain = parts::sx1262::kRxGainPowerSaving;
             }
-            // INFO: fc 05sep26 DS 13.3.6: a TCXO part always flags this, and must be cleared
             if (opcode_ == parts::sx1262::kSetDio3AsTcxoControl) {
                 tcxo_on_dio3 = true;
                 device_errors = static_cast<uint16_t>(device_errors |
@@ -461,7 +442,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
             }
             return 0;
         }
-        // INFO: fc 05sep26 DS table 5-2: SetPaConfig rewrites OCP, so a driver owes it back
         if (opcode_ == parts::sx1262::kSetPaConfig) {
             if (sequence_ >= 1 && sequence_ <= 4) pa_config[sequence_ - 1] = in;
             if (sequence_ == 4) {
@@ -507,7 +487,6 @@ class Sx1262 : public io::Spi, public io::Gpio, public io::Delay {
             return 0;
         }
         switch (opcode_) {
-            // INFO: fc 20nov26 DS 13.3.1: the status register only ever shows unmasked bits
             case parts::sx1262::kGetIrqStatus:
                 if (sequence_ == 2) return static_cast<uint8_t>((irq_flags & irq_mask) >> 8);
                 if (sequence_ == 3) return static_cast<uint8_t>(irq_flags & irq_mask);

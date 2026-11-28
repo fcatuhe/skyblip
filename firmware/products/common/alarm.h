@@ -7,7 +7,6 @@
 
 namespace skyblip::common {
 
-// INFO: fc 15nov26 each step adds to the one below: visual interrupts, soft and loud also sound
 enum class Alarm : uint8_t { Off = 0, Visual = 1, Soft = 2, Loud = 3 };
 
 constexpr bool interrupts(Alarm alarm) { return alarm != Alarm::Off; }
@@ -18,6 +17,6 @@ constexpr bool can_sound(ports::Capabilities fitted) {
            ports::has(fitted, ports::Capability::Haptic);
 }
 
-}  // namespace skyblip::common
+}
 
 #endif

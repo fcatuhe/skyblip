@@ -63,7 +63,6 @@ inline int8_t sample_offset_mv(int32_t sample_mv, int32_t median_mv) {
     return static_cast<int8_t>(offset);
 }
 
-// INFO: fc 03oct26 a burst's last byte holds the stage margin in 10 us steps, +-1.27 ms
 constexpr int32_t kStageMarginStepUs = 10;
 static_assert(kStageMarginStepUs == burst_scale::kTxStageMarginUs);
 
@@ -74,6 +73,6 @@ inline int8_t stage_margin_steps(int32_t margin_us) {
     return static_cast<int8_t>(steps);
 }
 
-}  // namespace skyblip::diagnostics
+}
 
 #endif

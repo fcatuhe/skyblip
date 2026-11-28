@@ -11,7 +11,6 @@
 
 namespace skyblip::bravo {
 
-// INFO: fc 12nov26 what a press means on Bravo: answer a prompt, dismiss an alarm, end an upload
 class ButtonService : public runtime::Service {
    public:
     ButtonService(runtime::Context& context, common::ConfigService& config,
@@ -48,6 +47,6 @@ class ButtonService : public runtime::Service {
     bool receiving_{false};
 };
 
-}  // namespace skyblip::bravo
+}
 
 #endif

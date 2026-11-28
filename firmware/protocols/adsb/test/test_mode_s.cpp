@@ -1,4 +1,3 @@
-// The Mode S replies a transponder sends without ADS-B, read into a Message.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -25,7 +24,6 @@ Heard hear(const Squitter& frame) {
     return heard;
 }
 
-// INFO: fc 18nov26 the FIFO holds 14 bytes whatever the format, so a short reply arrives with noise
 Squitter short_frame_of(const char* text) {
     Squitter frame;
     for (uint8_t i = 0; i < kShortFrameBytes; i++)
@@ -108,7 +106,6 @@ TEST_CASE("adsb: every altitude reply format reads its AC field") {
 }
 
 TEST_CASE("adsb: a Gillham AC field reads in 100 ft steps, and a metric one reads no altitude") {
-    // Gillham 000000100001 is 2700 ft in test_message.cpp, here with a zero M bit after A4.
     const Heard feet = hear(reply(kAddress, 4, 0b0000100100000));
     REQUIRE(feet.status == Status::Ok);
     CHECK(feet.message.reply.pressure_altitude_valid);

@@ -1,4 +1,3 @@
-// A holder's Down lost to a full link_events queue still ends its claim, prompt and upload window.
 #include <string>
 
 #include "core/events/link.h"
@@ -19,10 +18,8 @@ void connect_two_as_holder_leaves(Rig& rig) {
     link.drop_link(1);
     rig.run_for(200);
 }
-}  // namespace
+}
 
-// Two phones connect and settle their MTU as the holder leaves: its Down is the fifth of four
-// slots.
 TEST_CASE("companion link: a holder whose Down the queue dropped still gives up the unit") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

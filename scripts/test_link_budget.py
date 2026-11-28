@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for link_budget.py: the pairing, the free-space arithmetic, and what it sets.
-
-    python3 scripts/test_link_budget.py
-
-Stdlib alone, no radio and no clock. Every record here is handcrafted bytes put
-through the same chunk decoder and session sink blip.py fetch uses, so a Burst
-or Config field that moves in firmware/core/diagnostics/payload.h fails here rather
-than reading as a quiet zero.
-"""
 import contextlib
 import io
 import json
@@ -105,7 +96,6 @@ def gap(at_s, dropped=12):
 
 
 def session_lines(raw_records, session=1):
-    """What blip.py fetch writes for one session: the chunk decoder, then the session sink."""
     raw = b"".join(raw_records)
     lines = []
     sink = ndjson.SessionSink("diagnostics", {"session": session, "records": len(raw_records),
@@ -117,7 +107,6 @@ def session_lines(raw_records, session=1):
 
 
 def exchange(seconds, rssi_a_to_b=-40, rssi_b_to_a=-40):
-    """Two units ten seconds apart in phase, each hearing every burst the other sends."""
     a = [config(UNIT_A)]
     b = [config(UNIT_B)]
     for at in range(FIX_AT, FIX_AT + seconds, 10):
@@ -129,7 +118,6 @@ def exchange(seconds, rssi_a_to_b=-40, rssi_b_to_a=-40):
 
 
 def ceiling_of(rssi_dbm, distance_m=16.7, height_m=1.2):
-    """The upper bound of a link heard at one steady level, where sampling adds nothing."""
     weakest, _ = link_budget.ground_band(distance_m, height_m)
     return expected_erp(rssi_dbm, distance_m) - weakest + link_budget.spread(link_budget.ERP)
 
@@ -205,7 +193,6 @@ class Pairing(Case):
 
 class FreeSpace(Case):
     def test_free_space_at_the_quiet_distance_for_one_point_two_metres(self):
-        # 20 log10(4 pi 16.7 m 868.3 MHz / c) = 20 log10(607.8)
         self.assertAlmostEqual(link_budget.free_space_db(16.7), 55.675, places=2)
 
     def test_doubling_the_distance_costs_six_decibels(self):
@@ -219,7 +206,6 @@ class FreeSpace(Case):
 
     def test_where_the_reflection_arrives_a_whole_wave_late_it_can_all_but_cancel(self):
         wavelength = link_budget.SPEED_OF_LIGHT_M_S / link_budget.MBAND_HZ
-        # hypot(d, 2h) - d = one wavelength, solved for d
         whole_wave_m = (4 * 1.2 ** 2 - wavelength ** 2) / (2 * wavelength)
         weakest, _ = link_budget.ground_band(whole_wave_m, 1.2)
         self.assertLess(weakest, -20)

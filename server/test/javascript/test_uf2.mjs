@@ -23,7 +23,6 @@ test('a file that is not UF2 is refused rather than written to a drive', () => {
   assert.throws(() => parseUf2(new Uint8Array(100)), { key: 'not_uf2' });
 });
 
-// The check value of CRC-32/ISO-HDLC, the CRC zlib computes.
 test('the record is sealed by the CRC zlib computes', () => {
   assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
 });

@@ -1,4 +1,3 @@
-// Anything named like a Bravo notifying a Go on the peer endpoint, while it pairs or once paired.
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -10,7 +9,6 @@ using namespace skyblip;
 
 namespace {
 
-// INFO: fc 25sep26 the panel's modelled boot refresh is 95% of setup, and no frame needs a panel
 constexpr ports::Capabilities kNoGlass =
     static_cast<ports::Capabilities>(static_cast<uint32_t>(platform::host::Platform::kFullyFitted) &
                                      ~static_cast<uint32_t>(ports::Capability::Display));
@@ -27,14 +25,12 @@ constexpr int32_t kFieldAltitudeM = 300;
 
 void pass_gap(Rig& rig) { rig.run_for(kPassGapMs); }
 
-// The central comes up on whatever the Go asked to connect to, as a Bravo in range answers.
 void answer_connect(Rig& rig) {
     pass_gap(rig);
     rig.platform.central().come_up(comms::kPeerPayloadFloorBytes);
     pass_gap(rig);
 }
 
-// The BRAVO page's walk without the glass: scan, hear the one Bravo, pick it, connect.
 void start_pairing(Rig& rig) {
     go::BravoService& service = rig.product.bravo();
     service.begin_pairing(rig.now_ms);
@@ -52,7 +48,6 @@ void start_paired(Rig& rig) {
     if (!rig.platform.central().up()) __builtin_trap();
 }
 
-// INFO: fc 21nov26 a longer notification is skipped by hardware/platform/zephyr/central.cpp
 void notify(Rig& rig, const uint8_t* bytes, size_t byte_count) {
     if (byte_count > sizeof(events::RxFrame::data)) return;
     (void)rig.platform.central().notify(
@@ -82,7 +77,7 @@ size_t act(Rig& rig, const uint8_t* input, size_t left) {
     return kNotifyHeadBytes + frame_bytes;
 }
 
-}  // namespace
+}
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     if (size == 0) return 0;

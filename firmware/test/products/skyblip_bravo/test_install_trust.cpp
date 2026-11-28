@@ -1,4 +1,3 @@
-// A Bravo installed from a .uf2 trusts the browser that wrote it, as a Go does.
 #include <string>
 
 #include "core/comms/link_registry.h"
@@ -38,7 +37,7 @@ std::string say(BravoRig& rig, const std::string& json) {
     return rig.last_on(events::Endpoint::Config);
 }
 
-}  // namespace
+}
 
 TEST_CASE(
     "bravo: the browser whose record the .uf2 carried sets with no press from the first boot") {

@@ -25,7 +25,7 @@ ConstByteSpan version_of(const char* version) {
     while (version_bytes < kMaxVersionBytes && version[version_bytes] != 0) version_bytes++;
     return ConstByteSpan(reinterpret_cast<const uint8_t*>(version), version_bytes);
 }
-}  // namespace
+}
 
 ServerKeyId server_key_id(const Ed25519::PublicKey& key) {
     const Sha256::Digest digest = Sha256::of(key.data(), key.size());
@@ -97,4 +97,4 @@ Message attestation_message(const DeviceId& device_id, const Ed25519::PublicKey&
     return message;
 }
 
-}  // namespace skyblip::identity
+}

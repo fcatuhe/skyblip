@@ -1,7 +1,6 @@
 require "test_helper"
 
 class Event::ReviewTest < ActiveSupport::TestCase
-  # A pilot whose last step was a failure gave up there, and the admin can reach them before they write in.
   test "a browser whose last step was a failure is stranded, and one that recovered is not" do
     journey "STUCK000", "device.connected", 3.minutes.ago
     journey "STUCK000", "device.noticed", 2.minutes.ago, key: "link_lost"
@@ -17,7 +16,6 @@ class Event::ReviewTest < ActiveSupport::TestCase
     assert_equal %w[CHOOSER0 STUCK000], stranded[:latest].pluck(:browser)
   end
 
-  # A task ends on its notice, so a save, a capture or a pairing that worked was counted as refused and its pilot as stranded.
   test "a task that ended on its result is granted, and its pilot is not stranded" do
     journey "SAVED000", "device.task_started", 4.minutes.ago, task: "set"
     journey "SAVED000", "device.task_ended", 3.minutes.ago, task: "set", outcome: "saved"
@@ -34,7 +32,6 @@ class Event::ReviewTest < ActiveSupport::TestCase
     assert_equal %w[REFUSED0], review.stranded[:latest].pluck(:browser)
   end
 
-  # Insights left out the setup over USB, where 17 of 21 browsers that opened the port chooser in a week never picked a port.
   test "setups over USB count the browsers that reached each step, the notices they read and why they moved to a phone" do
     journey "CLOSED00", "installer.stepped", 9.minutes.ago, phase: "choosing_port"
     journey "CLOSED00", "installer.noticed", 8.minutes.ago, key: "port_closed"
@@ -84,7 +81,6 @@ class Event::ReviewTest < ActiveSupport::TestCase
     assert_equal({ "probation_failed" => 1 }, installs[:failed_by_cause])
   end
 
-  # Links dropped while ready were left out, and they were most of the drops pilots saw.
   test "links that dropped unasked are counted by phase, beside the reasons the units gave" do
     journey "BROWSER0", "device.disconnected", 30.minutes.ago, phase: "ready", expected: false
     journey "BROWSER0", "device.disconnected", 20.minutes.ago, phase: "uploading", expected: false
@@ -98,7 +94,6 @@ class Event::ReviewTest < ActiveSupport::TestCase
     assert_equal({ "timeout" => 1 }, devices[:drop_reasons])
   end
 
-  # A unit repeats its report on every connection until the next install, which counted one failure three times.
   test "a failed install is counted once however often its unit reports it, and a second try of the same image counts again" do
     report = { cause: "slot_damaged", from: "0.1.0+1677", to: "0.1.0+1693" }
     journey "BROWSER0", "device.install_reported", 40.minutes.ago, **report, tried: "0.1.0+1693"

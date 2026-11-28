@@ -30,7 +30,7 @@ uint32_t get_u32_big_endian(const uint8_t* bytes) {
            static_cast<uint32_t>(bytes[2]) << 8 | static_cast<uint32_t>(bytes[3]);
 }
 
-}  // namespace
+}
 
 void Sha256::reset() {
     std::memcpy(state_, kInitial, sizeof(state_));
@@ -112,4 +112,4 @@ void Sha256::compress(const uint8_t* block) {
     for (int k = 0; k < 8; k++) state_[k] += working[k];
 }
 
-}  // namespace skyblip
+}

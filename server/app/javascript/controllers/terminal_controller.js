@@ -3,7 +3,6 @@ import { tap } from "#skyblip/ble"
 import { joinFleet } from "#skyblip/fleet"
 import { lineOf } from "#skyblip/terminal"
 
-// INFO: fc 14nov26 the NMEA endpoint sends several lines a second, so the tape keeps the newest lines only
 const KEPT_LINES = 2000
 const ARROWS = { in: "<", out: ">" }
 
@@ -11,7 +10,6 @@ export default class extends Controller {
   static targets = ["panel", "tape", "pause"]
   static values = { slug: String, opened: String, closed: String, failed: String, resume: String }
 
-  // INFO: fc 14nov26 Turbo restores the tape as it was left, missing every frame since, so each visit starts on an empty tape
   connect() {
     this.paused = false
     this.clear()
@@ -25,7 +23,6 @@ export default class extends Controller {
     this.session.leave()
   }
 
-  // INFO: fc 14nov26 a paused tape holds what arrives, so the line being read never moves under the reader
   pause() {
     this.paused = !this.paused
     if (!this.paused) this.#show(...this.held.splice(0))
@@ -38,7 +35,6 @@ export default class extends Controller {
     this.#pauseLabel()
   }
 
-  // INFO: fc 14nov26 the tap hangs on the device and not on its link, so it hears a reconnect from its first frame
   #listen() {
     const device = this.fleet.unit(this.slugValue)?.handle ?? null
     if (device === this.device) return
@@ -48,7 +44,6 @@ export default class extends Controller {
     this.panelTarget.hidden = !device
   }
 
-  // INFO: fc 14nov26 a hidden endpoint keeps no lines, so NMEA unchecked never pushes the config frames being read past the cap
   #print(line) {
     if (line.endpoint && !this.#shown(line.endpoint)) return
     const row = document.createElement("span")

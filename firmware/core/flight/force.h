@@ -19,6 +19,6 @@ constexpr int32_t kIndicatedDampingSamples = 4;
 
 int32_t resultant_mg(const SpecificForce& force);
 
-}  // namespace skyblip::flight
+}
 
 #endif

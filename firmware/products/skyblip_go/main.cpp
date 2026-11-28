@@ -14,6 +14,6 @@ platform::zephyr::TEchoPlus g_platform{boards::t_echo_plus::kFactoryDfuButton};
 Go g_product{g_platform};
 go::DiagnosticsCollector<Go> g_diagnostics;
 
-}  // namespace
+}
 
 int main(void) { common::run(g_platform, g_product, g_diagnostics); }

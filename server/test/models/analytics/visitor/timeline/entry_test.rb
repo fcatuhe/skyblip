@@ -1,8 +1,6 @@
 require "test_helper"
 
 class Analytics::Visitor::Timeline::EntryTest < ActiveSupport::TestCase
-  # --- label ---
-
   test "label for $view" do
     assert_equal "/home", entry("$view", page: "/home").label
     assert_equal "Unknown", entry("$view", page: nil).label
@@ -36,8 +34,6 @@ class Analytics::Visitor::Timeline::EntryTest < ActiveSupport::TestCase
     assert_equal "signup", entry("signup", plan: "pro").label
   end
 
-  # --- detail ---
-
   test "detail for $click with href" do
     assert_equal "to /signup", entry("$click", href: "/signup").detail
   end
@@ -57,8 +53,6 @@ class Analytics::Visitor::Timeline::EntryTest < ActiveSupport::TestCase
   test "detail excludes controller and action" do
     assert_nil entry("signup", controller: "users", action: "create").detail
   end
-
-  # --- queries ---
 
   test "session_start?" do
     entry = Analytics::Visitor::Timeline::Entry.session_start(time: Time.current, display_time: Time.current, duration: 0)

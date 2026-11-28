@@ -1,4 +1,3 @@
-// The status push that says why a Go does not transmit, as its glass says it beside NO TX.
 #include <string>
 
 #include "core/events/link.h"
@@ -14,7 +13,6 @@ using namespace skyblip;
 using namespace skyblip::comms;
 using namespace skyblip::common;
 
-// A page says why the Go stopped transmitting as the glass does, without polling for it.
 TEST_CASE(
     "comms: status pushes the NO TX reason when it changes, and drops it once the Go transmits") {
     platform::host::Link link;

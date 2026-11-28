@@ -14,7 +14,6 @@ constexpr int kLineHeight = 16;
 using ui::kCellWidth;
 constexpr int column_x(int cell) { return kLeft + cell * kCellWidth; }
 
-// INFO: fc 20nov26 cells: 4 label, 1 space, 5 value, 4 unit, 3 space, 5 value, 4 unit
 constexpr int kValueX = column_x(5);
 constexpr int kAeronauticalNumberEnd = column_x(10);
 constexpr int kAeronauticalUnitX = column_x(10);
@@ -142,7 +141,6 @@ void imu_field(ui::Canvas& canvas, int y, const StatusSnapshot& snapshot) {
     right_aligned(canvas, kGlassWidth - kLeft, y, text);
 }
 
-// INFO: fc 05oct26 on the cable the divider reads the USB rail, so CHG stands in for the numbers
 void battery_row(ui::Canvas& canvas, int y, const StatusSnapshot& snapshot) {
     if (!snapshot.battery_valid && !snapshot.charging) {
         row(canvas, y, "BAT", "no sensor");
@@ -158,7 +156,6 @@ void battery_row(ui::Canvas& canvas, int y, const StatusSnapshot& snapshot) {
         percent[written] = 0;
     }
 
-    // INFO: fc 20nov26 a cell on the cable is never low, so the charger wins the marker
     const char* mark = snapshot.charge == power::ChargeCondition::TooHot    ? "% HOT"
                        : snapshot.charge == power::ChargeCondition::TooCold ? "% CLD"
                        : snapshot.charging                                  ? "% CHG"
@@ -166,7 +163,7 @@ void battery_row(ui::Canvas& canvas, int y, const StatusSnapshot& snapshot) {
                                                                             : "%";
     text_row(canvas, y, "BAT", volts, " V", percent, mark);
 }
-}  // namespace
+}
 
 void draw_status(ui::Canvas& canvas, const StatusSnapshot& snapshot) {
     canvas.clear(true);
@@ -207,7 +204,6 @@ void draw_status(ui::Canvas& canvas, const StatusSnapshot& snapshot) {
     }
     y += kLineHeight;
 
-    // INFO: fc 20nov26 seven decimals are too wide for the grid, so LON anchors on the right margin
     if (snapshot.fix_valid) {
         written = format_signed(text, snapshot.latitude_1e7, 1, 7, false);
         text[written] = 0;
@@ -270,4 +266,4 @@ void draw_status(ui::Canvas& canvas, const StatusSnapshot& snapshot) {
     battery_row(canvas, y, snapshot);
 }
 
-}  // namespace skyblip::go
+}

@@ -17,14 +17,11 @@
 
 namespace skyblip::simulator {
 
-// INFO: fc 14nov26 a Go and a Bravo in one aircraft, each pinned to the other before it boots
 class PairedSimulator {
    public:
     using Bravo = bravo::Product<platform::host::MeshtrackerX1>;
 
     static constexpr uint32_t kStepMs = Simulator::kStepMs;
-    // INFO: fc 14nov26 test_menu.cpp's aircraft address: a Tango's pilot sets one, so no notice
-    // shows
     static constexpr uint32_t kAircraftAddress = 0x3C6586;
 
     Status setup() {
@@ -79,7 +76,6 @@ class PairedSimulator {
     indication::Colour bravo_lamp_since_last_look() { return bravo_lamp_.since_last_look(); }
 
    private:
-    // INFO: fc 14nov26 settings are what a device was found with, so both pins are on flash at boot
     Status pin() {
         go::Settings go_settings = go::defaults();
         go_settings.bravo = PairedLink::kPeripheralAddress;
@@ -107,6 +103,6 @@ class PairedSimulator {
     LampLook bravo_lamp_{bravo_platform_.indicator()};
 };
 
-}  // namespace skyblip::simulator
+}
 
 #endif

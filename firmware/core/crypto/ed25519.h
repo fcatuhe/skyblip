@@ -23,6 +23,6 @@ struct Ed25519 {
     static bool verify(const Signature& signature, const PublicKey& key, ConstByteSpan message);
 };
 
-}  // namespace skyblip::crypto
+}
 
 #endif

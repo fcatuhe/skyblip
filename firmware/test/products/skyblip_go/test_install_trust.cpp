@@ -1,4 +1,3 @@
-// The browser that installed a Go from its .uf2 is trusted from the first boot, with no press.
 #include <string>
 
 #include "core/comms/link_registry.h"
@@ -56,7 +55,7 @@ int stored_browsers(Rig& rig) {
     return stored.count();
 }
 
-}  // namespace
+}
 
 TEST_CASE("product: the browser whose record the .uf2 carried changes the settings with no press") {
     Rig rig;
@@ -79,7 +78,6 @@ TEST_CASE("product: the browser whose record the .uf2 carried changes the settin
     CHECK(rig.settings().units == go::Units::Metric);
 }
 
-// The page outlives the write until the erase lands, so a power cut there costs nothing.
 TEST_CASE("product: a page the flash kept until the next boot adds the same browser once") {
     Rig before;
     before.platform.dfu().running_slot = installed_slot();

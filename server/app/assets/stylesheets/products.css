@@ -38,10 +38,8 @@
     mix-blend-mode: multiply;
   }
 
-  /* INFO: fc 11nov26 the X1 photo's height in Go photos, measured off the X1's 90 mm edge and the T-Echo's 54 mm face */
   .photo-x1 { --photo-scale: 0.57; }
 
-  /* INFO: fc 18nov26 the Go+ photo's height in Go photos, measured off the radar circle both screens draw */
   .photo-go-plus { --photo-scale: 1.77; }
 
   .hero-figure figcaption,

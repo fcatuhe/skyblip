@@ -1,6 +1,3 @@
-// The bus is the only path between a producer and a service, so its overflow
-// behaviour is a safety property: a dropped message must be counted, never
-// silently swallowed, and the queue must not corrupt when it wraps.
 #include "core/bus/bus.h"
 #include "core/bus/state.h"
 #include "doctest/doctest.h"
@@ -30,12 +27,10 @@ TEST_CASE("bus: pushing past capacity drops the new item and counts it") {
 
     int out = 0;
     REQUIRE(queue.pop(out));
-    CHECK(out == 1);  // the OLD items survive: a queue is not a ring buffer here
+    CHECK(out == 1);
     CHECK(queue.push(4));
 }
 
-// Each round moves the 16-bit counters by four, so 20000 rounds cross their wrap past 65535 with
-// the queue full.
 TEST_CASE("bus: the counters wrap past their range without losing a slot or an item") {
     bus::Queue<int, 4> queue;
     int out = 0;
@@ -59,7 +54,6 @@ TEST_CASE("bus: the traffic clock falls back to uptime before the first UTC") {
     CHECK(state.traffic_now_s(12500) == 43200);
 }
 
-// A receiver names a second hundreds of milliseconds after the edge that opened it.
 TEST_CASE("bus: the traffic clock is the edge's second, not the sentence's") {
     bus::State state;
     state.own.utc_valid = true;
@@ -68,7 +62,6 @@ TEST_CASE("bus: the traffic clock is the edge's second, not the sentence's") {
     state.clock.utc_s = 43201;
     CHECK(state.traffic_now_s(12500) == 43201);
 
-    // A lost lock leaves nothing to carry the second forward, and the sentence has it.
     state.clock.pps_locked = false;
     CHECK(state.traffic_now_s(12500) == 43200);
 }
@@ -78,7 +71,6 @@ namespace {
 constexpr uint32_t kLastS = 1785628800;
 constexpr uint64_t kLastEdgeUs = 1'000'000;
 
-// A receiver gone silent with its PPS: L76k::poll withdraws the fix and leaves its UTC as it was.
 bus::State silent_since_last_edge() {
     bus::State state;
     state.own.utc_valid = true;
@@ -106,7 +98,7 @@ model::AircraftObservation heard_at(uint32_t at_s) {
     return observation;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bus: past the PPS holdover the traffic clock counts on from the last edge") {
     bus::State state = silent_since_last_edge();

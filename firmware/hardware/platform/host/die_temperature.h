@@ -29,6 +29,6 @@ class DieTemperature : public ports::DieTemperature {
     bool answers_{true};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

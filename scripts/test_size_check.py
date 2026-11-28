@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for size_check.py, on ELF headers laid out the way the Zephyr linker writes them.
-
-    python3 scripts/test_size_check.py
-"""
 import pathlib
 import struct
 import subprocess
@@ -68,7 +64,6 @@ class SizeCheck(unittest.TestCase):
         self.assertEqual(lines[1], "RAM: 153212 B static, stacks included / 262144 B (58.4%)")
 
     def test_the_go_is_held_to_its_slot_less_the_footer(self):
-        # 0xB6000 - 0x1096 = 741226, the FLASH region the Go's linker prints.
         self.assertEqual(size_check.report(elf(0x34000, 741226, 4096), GO_CONFIG)[1], [])
         self.assertEqual(size_check.report(elf(0x34000, 741227, 4096), GO_CONFIG)[1],
                          ["over the flash budget by 1 B"])
@@ -79,14 +74,12 @@ class SizeCheck(unittest.TestCase):
                          ["over the RAM budget by 1 B"])
 
     def test_the_x1_is_held_to_its_own_slot_less_the_footer(self):
-        # 0xB5000 - 0x1096 = 737130, the FLASH region the X1 smoke image's linker prints.
         lines, found = size_check.report(elf(0x35000, 737130, 4096), BRAVO_CONFIG)
         self.assertEqual(found, [])
         self.assertIn("737130 B budget", lines[0])
         self.assertEqual(size_check.report(elf(0x35000, 737131, 4096), BRAVO_CONFIG)[1],
                          ["over the flash budget by 1 B"])
 
-    # 0xB6000 less two 4 KB sectors is the largest image MCUboot's swap-using-offset moves.
     def test_a_swap_using_offset_go_is_held_to_what_mcuboot_can_swap(self):
         config = GO_CONFIG + "CONFIG_MCUBOOT_BOOTLOADER_MODE_SWAP_USING_OFFSET=y\n"
         lines, found = size_check.report(elf(0x34000, 529296, 4096), config, 737280)
