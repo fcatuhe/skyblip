@@ -21,25 +21,16 @@ class Drv2605 : public ports::Haptic {
         uint8_t back_emf_gain{0};
     };
 
-    // INFO: fc 12nov26 SLOS854D 8.6.24 ends AUTO_CAL_TIME 3 within 1200 ms, so a later GO has hung
     static constexpr uint32_t kCalibrationCeilingMs = 1500;
-    // INFO: fc 14nov26 SLOS854D 9.3.1: 250 us from power-up to I2C, in case the enable line gates
-    // the supply
     static constexpr uint32_t kPowerUpUs = 250;
 
     Drv2605(io::I2c& bus, io::Gpio& gpio, io::Delay& delay, int enable_pin, Actuator actuator)
         : bus_(bus), gpio_(gpio), delay_(delay), enable_pin_(enable_pin), actuator_(actuator) {}
 
-    // INFO: fc 20nov26 the enable goes up before the bus is believed, in case it gates the motor's
-    // supply: README.md
     void power_up();
 
-    // INFO: fc 20nov26 presence needs the address to answer and the part to name itself, never the
-    // pin alone
     Status begin();
 
-    // INFO: fc 20nov26 real-time playback, so the motor runs as long as the caller asks, not a ROM
-    // effect's length
     void start() override;
     void stop() override;
 
@@ -49,7 +40,6 @@ class Drv2605 : public ports::Haptic {
     void park();
 
     bool ready() const { return ready_; }
-    // INFO: fc 20nov26 STATUS[7:5]: 3 DRV2605, 4 DRV2604, 5 DRV2605X, 6 DRV2604L, 7 DRV2605L
     uint8_t device_id() const { return device_id_; }
     bool otp_programmed() const { return otp_programmed_; }
     const Calibration& calibration() const { return calibration_; }
@@ -105,14 +95,9 @@ class Drv2605 : public ports::Haptic {
     // TODO: fc 12nov26 SLOS854D 8.6.25 default, auto open loop off, until #169 benches the motor
     static constexpr uint8_t kLraControl5 = 0x80;
     static constexpr uint8_t kModeStandby = 0x40;
-    // INFO: fc 20nov26 the T-Echo's ERM runs open loop, because its unknown motor gives no rated
-    // voltage or back-EMF
     static constexpr uint8_t kFeedbackLraSelect = 0x80;
     static constexpr uint8_t kControl3ErmOpenLoop = 0x20;
-    // INFO: fc 20nov26 real-time playback ignores the library, but one must be selected for a
-    // defined state
     static constexpr uint8_t kErmLibraryA = 0x01;
-    // INFO: fc 20nov26 DATA_FORMAT_RTP defaults to signed, so 0x7F is full drive in one direction
     static constexpr uint8_t kRealTimePlaybackFullScale = 0x7F;
     static constexpr uint8_t kAudioMaximumInputDefault = 0x64;
 
@@ -135,6 +120,6 @@ class Drv2605 : public ports::Haptic {
     Calibration calibration_{};
 };
 
-}  // namespace skyblip::parts
+}
 
 #endif

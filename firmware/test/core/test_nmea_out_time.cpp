@@ -1,4 +1,3 @@
-// The time an EFB reads beside own-ship's position, at the rate the receiver now solves.
 #include <cstring>
 #include <string>
 
@@ -12,7 +11,6 @@
 using namespace skyblip;
 using namespace skyblip::protocol;
 
-// A .500 solution stamped with its whole second would put the position 500 ms off its time.
 TEST_CASE("nmea: GPRMC/GPGGA carry a .500 solution's fraction, and a whole second none") {
     auto own = own_at(481234500, -81234500, 1000);
     own.utc_s = kBaseUtcS + 3661u;
@@ -33,7 +31,6 @@ TEST_CASE("nmea: GPRMC/GPGGA carry a .500 solution's fraction, and a whole secon
 
 namespace {
 
-// 2026-11-27 12:34:56 UTC
 constexpr uint32_t kUtcS = 1795782896;
 
 model::Ownship utc_without_fix() {
@@ -44,9 +41,8 @@ model::Ownship utc_without_fix() {
     return own;
 }
 
-}  // namespace
+}
 
-// NMEA 0183 RMC status V is a void position with a valid time and date, as GNSS receivers send it.
 TEST_CASE("nmea: a Go with UTC and no fix sends a void RMC carrying the time and date") {
     char sentence[128]{};
     const int bytes = format_gprmc(sentence, sizeof(sentence), utc_without_fix());
@@ -56,7 +52,6 @@ TEST_CASE("nmea: a Go with UTC and no fix sends a void RMC carrying the time and
     CHECK(std::strstr(sentence, ",271126,") != nullptr);
 }
 
-// NMEA 0183 GGA quality 0 is no fix, so XCSoar keeps the time and clears the altitude.
 TEST_CASE("nmea: a Go with UTC and no fix sends a quality-0 GGA carrying the time alone") {
     model::Ownship own = utc_without_fix();
     own.latitude_1e7 = 481000000;

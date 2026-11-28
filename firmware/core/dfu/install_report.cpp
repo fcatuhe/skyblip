@@ -11,7 +11,7 @@ constexpr uint8_t kMostBoots = 255;
 
 uint8_t counted(uint8_t count) { return count < kMostBoots ? count + 1 : count; }
 
-}  // namespace
+}
 
 void InstallReport::booted(bool on_probation, power::ResetReason reason) {
     boots = counted(boots);
@@ -53,4 +53,4 @@ bool from_blob(const uint8_t* blob, size_t bytes, InstallReport& out) {
     return true;
 }
 
-}  // namespace skyblip::dfu
+}

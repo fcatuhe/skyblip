@@ -19,12 +19,11 @@ class Central : public ports::Central {
     void disconnect() override;
     Status write(ConstByteSpan bytes) override;
 
-    // INFO: fc 19nov26 before scanning: its events and the peer's notifications land on this bus
     void deliver_to(bus::GoBus& bus);
 };
 
 Central& central();
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

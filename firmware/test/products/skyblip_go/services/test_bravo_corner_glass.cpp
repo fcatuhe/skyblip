@@ -1,4 +1,3 @@
-// The Bravo corner follows NO TX: top right on every page that carries NO TX top left.
 #include "core/comms/peer.h"
 #include "doctest/doctest.h"
 #include "products/skyblip_go/pages/bravo_corner.h"
@@ -26,7 +25,7 @@ void lose_the_link(Flight& flight) {
     REQUIRE(flight.state().bravo == comms::BravoState::LinkDown);
 }
 
-}  // namespace
+}
 
 TEST_CASE(
     "bravo corner glass: a lost Bravo says BRAVO and why, reversed, on every page NO TX "
@@ -43,7 +42,6 @@ TEST_CASE(
     }
 }
 
-// Nearby's unit rows fill its top, and BRAVO LOG's title already ends on the corner's word.
 TEST_CASE("bravo corner glass: nearby and BRAVO LOG say the corner's word in their own row") {
     Flight flight;
     lose_the_link(flight);
@@ -64,7 +62,6 @@ TEST_CASE("bravo corner glass: a live Bravo leaves the corner empty, and a low c
     CHECK(go::corner_reads(glass, "BAT 9%"));
 }
 
-// NO TX and the Bravo corner are one family: the same margin, pad, line pitch and type.
 TEST_CASE("bravo corner glass: the corner stands at NO TX's margin, mirrored") {
     go::Glass canvas;
     go::draw_bravo_corner_over(canvas, {comms::BravoState::LinkDown, false, std::nullopt});
@@ -76,7 +73,6 @@ TEST_CASE("bravo corner glass: the corner stands at NO TX's margin, mirrored") {
                                  go::kNoTxMargin - go::kNoTxPad));
 }
 
-// The six-pack's speed and altitude figures stand right under its two top corners.
 TEST_CASE("bravo corner glass: on the six-pack the corner keeps to its word, above the figures") {
     Flight flight;
     lose_the_link(flight);

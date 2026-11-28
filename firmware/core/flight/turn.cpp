@@ -8,7 +8,7 @@ namespace {
 constexpr int32_t kHalfTurnC9 = kTrackC9Turn / 2;
 constexpr int32_t kDegreesPerTurnNumerator = 45;
 constexpr int32_t kDegreesPerTurnDenominator = 64;
-}  // namespace
+}
 
 int16_t track_delta_c9(uint16_t track_c9, uint16_t reference_track_c9) {
     const int32_t delta_c9 =
@@ -41,4 +41,4 @@ int16_t turn_rate_dps(uint16_t track_c9, uint16_t reference_track_c9, uint32_t e
                              kDegreesPerTurnDenominator * static_cast<int32_t>(elapsed_ms)));
 }
 
-}  // namespace skyblip::flight
+}

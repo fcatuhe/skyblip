@@ -20,28 +20,17 @@ namespace skyblip::go {
 
 class BravoService : public runtime::Service {
    public:
-    // INFO: fc 17nov26 schemas/link.v1.json: a claim once a second, and at once when the call
-    // changes
     static constexpr uint32_t kClaimPeriodMs = 1000;
-    // INFO: fc 11nov26 unverified: a Bravo in range answers a connection in a few scan windows
     static constexpr uint32_t kConnectCeilingMs = 10000;
-    // INFO: fc 14nov26 Bravo's 30 s press window, so the glass counts down the time Bravo allows
     static constexpr uint32_t kAnswerCeilingMs = 30000;
-    // INFO: fc 11nov26 GAP fast scanning, 30 ms in 60 (Core 6.2 Vol 3 Part C App A), pilot waiting
     static constexpr uint32_t kPairingScanWindowUs = 30000;
     static constexpr uint32_t kPairingScanPeriodUs = 60000;
-    // INFO: fc 11nov26 GAP slow scanning 1, 11.25 ms in 1.28 s, until #194 measures the cost
     static constexpr uint32_t kReconnectScanWindowUs = 11250;
     static constexpr uint32_t kReconnectScanPeriodUs = 1280000;
-    // INFO: fc 12nov26 schemas/link.v1.json: Bravo sends health once a second whatever the traffic
     static constexpr uint32_t kHealthPeriodMs = 1000;
-    // INFO: fc 12nov26 unverified: three missed health frames, so one lost notification is no loss
     static constexpr uint32_t kHealthMaxAgeMs = 3 * kHealthPeriodMs;
-    // INFO: fc 12nov26 a paired Go names no loss before a connection has had its ceiling after boot
     static constexpr uint32_t kBootSettleMs = kConnectCeilingMs;
-    // INFO: fc 12nov26 unverified: two GNSS clocks part by a second at most, and more is no clock
     static constexpr uint32_t kAheadCeilingMs = 1000;
-    // INFO: fc 11nov26 two health periods for Bravo to answer an unpairing Go, then the link drops
     static constexpr uint32_t kFarewellCeilingMs = 2000;
 
     BravoService(runtime::Context& context, Settings& settings, common::ConfigService& config,
@@ -62,11 +51,8 @@ class BravoService : public runtime::Service {
     void end_pairing();
     void pair(int found_index, uint32_t now_ms);
     void unpair();
-    // INFO: fc 16nov26 a browser names the Bravo by its tag and hears the verdict once it is
-    // settled
     void pair_with(uint16_t tag, uint32_t now_ms);
     std::optional<uint16_t> seeking() const { return wanted_; }
-    // INFO: fc 16nov26 true once when a browser starts a pairing, so the glass shows the BRAVO page
     bool take_link_pairing_notice();
 
     BravoStep step() const { return step_; }
@@ -80,23 +66,17 @@ class BravoService : public runtime::Service {
     const AircraftAddressWarning& aircraft_address_warning() const {
         return aircraft_address_warning_;
     }
-    // INFO: fc 12nov26 observations with no UTC of ours to place them by, or dated too far ahead
     uint32_t unplaced() const { return unplaced_; }
-    // INFO: fc 12nov26 observation frames comms::read_observation() refused
     uint32_t refused() const { return refused_; }
     uint32_t folded() const { return folded_; }
     const BravoLog& log() const { return log_; }
     bool leaving() const { return leaving_; }
-    // INFO: fc 13nov26 the transponder the last fresh health named, for AIRCRAFT to propose
     std::optional<comms::OwnTransponderHeard> own_transponder() const {
         return health_heard_ ? health_.own_transponder : std::nullopt;
     }
-    // INFO: fc 15nov26 the last health from the pinned Bravo while fresh, nullptr once it ages out
     const comms::PeerHealth* health() const { return health_heard_ ? &health_ : nullptr; }
     uint32_t health_heard_ms() const { return health_heard_ms_; }
-    // INFO: fc 11nov26 true once after Bravo said it holds no pin for this Go, for the glass
     bool take_forgotten_notice();
-    // INFO: fc 15nov26 true once when the Go asks its Bravo again, for the glass
     bool take_asking_notice();
     bool asking_again() const { return asking_again_; }
 
@@ -129,7 +109,6 @@ class BravoService : public runtime::Service {
     void drop_pin();
     void forget();
     void leave();
-    // INFO: fc 17nov26 Bravo was live, or the Go has taxied: the pilot counts on Bravo from then on
     bool counted_on() const { return utc_heard_ || rolled_; }
     bool linked() const {
         return up_ &&
@@ -162,7 +141,6 @@ class BravoService : public runtime::Service {
     uint32_t folded_{0};
     BravoLog log_{};
     bool health_heard_{false};
-    // INFO: fc 12nov26 the pinned Bravo sent UTC since the Go booted, so no UTC from now is lost
     bool utc_heard_{false};
     bool rolled_{false};
     bool started_{false};
@@ -182,6 +160,6 @@ class BravoService : public runtime::Service {
     bool link_pairing_noticed_{false};
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

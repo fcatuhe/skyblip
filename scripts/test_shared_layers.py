@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for skyblip_shared_layers() in firmware/cmake/skyblip.cmake, configured with cmake alone.
-
-    python3 scripts/test_shared_layers.py
-"""
 import pathlib
 import subprocess
 import tempfile

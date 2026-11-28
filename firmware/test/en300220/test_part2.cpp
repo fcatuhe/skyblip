@@ -1,4 +1,3 @@
-// ETSI EN 300 220-2 V3.3.1, band M's row of Table 4 and clause 4.6, read against this device.
 #include <cstdint>
 
 #include "core/timing/channel.h"
@@ -13,7 +12,6 @@
 
 using namespace skyblip;
 
-// Table 4, band M: 868.000 MHz to 868.600 MHz, 25 mW e.r.p., which is 13.98 dBm.
 TEST_CASE(
     "EN 300 220-2 4.2.4: own-ship's channels are in band M and its computed e.r.p. is at most 25 "
     "mW" *
@@ -25,7 +23,6 @@ TEST_CASE(
     CHECK(parts::sx1262::kResultingErpCentiDb <= 1398);
 }
 
-// 1 % of Tobs, an hour (4.4.3.2): the route this device declares, kept beside polite access.
 TEST_CASE("EN 300 220-2 4.4.3.3: the air time of any hour stays within band M's 1 % duty cycle" *
           doctest::test_suite("main")) {
     timing::AirTime air;
@@ -35,7 +32,6 @@ TEST_CASE("EN 300 220-2 4.4.3.3: the air time of any hour stays within band M's 
     CHECK_FALSE(air.may_spend(0, 1));
     CHECK(air.may_spend(timing::AirTime::kWindowMs + 1, 1));
 
-    // And the transmitter asks it: a burst past the hour's budget is refused, not sent.
     timing::ClockState clock{};
     clock.utc_valid = true;
     clock.pps_locked = true;
@@ -72,14 +68,12 @@ TEST_CASE("EN 300 220-2 4.6.1.0: a held channel defers a burst, which goes once 
     CHECK(simulator.product().state().air.tx_busy_missed == 0);
 }
 
-// INFO: fc 14nov26 optional: AFA is one algorithm 4.6.1.0 lists, ADS-L's second names the channel
 TEST_CASE("EN 300 220-2 4.6.1.1: a channel found busy is left for another operating frequency" *
           doctest::skip()) {
     FAIL(
         "optional: no AFA, a deferred burst keeps the channel C.2.5's alternation gave its second");
 }
 
-// Table 17 repeats -1 Table 45 over Table 11, which repeats -1 Table 32.
 TEST_CASE(
     "EN 300 220-2 4.6.2.3: the CCA threshold at the connector is Table 17's, for this antenna") {
     const int32_t at_connector = platform::kCcaThresholdCentiDbm + parts::sx1262::kFeedLossCentiDb;

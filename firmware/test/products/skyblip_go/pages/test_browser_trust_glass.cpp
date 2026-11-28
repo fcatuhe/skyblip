@@ -1,4 +1,3 @@
-// The press on a prompt also trusts a browser that proved a key, so the glass says so.
 #include <string>
 
 #include "core/comms/link_registry.h"
@@ -43,7 +42,7 @@ bool reads_trust(Rig& rig) {
                     go::kGlassWidth, go::kGlassHeight, go::kFrameScale);
 }
 
-}  // namespace
+}
 
 TEST_CASE("product: a prompt from a browser that proved a key says the press trusts it") {
     Rig rig;

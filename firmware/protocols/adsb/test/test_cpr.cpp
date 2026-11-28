@@ -1,4 +1,3 @@
-// CPR from DF17 positions to coordinates, pinned to the Riddle's examples and DO-260B Table 2-130.
 #include <cmath>
 #include <cstdint>
 #include <initializer_list>
@@ -90,7 +89,6 @@ TEST_CASE("adsb cpr: the Riddle's surface frame decodes locally beside the track
     CHECK(position.longitude_1e7 == e7(4.735735212053571));
 }
 
-// A Table 2-130 row brackets a transition: the lower latitude keeps the count, the upper loses one.
 TEST_CASE("adsb cpr: the longitude zones change across DO-260B Table 2-130's latitudes") {
     struct Row {
         double low;
@@ -119,7 +117,6 @@ TEST_CASE("adsb cpr: the zone table agrees with the closed form away from its tr
     }
 }
 
-// A pair across a transition latitude has no common longitude zone count, so A.1.7.7 d waits.
 TEST_CASE("adsb cpr: a pair that straddles a transition latitude is not decoded") {
     const adsb::Cpr even = cpr_encode(51.8930, 4.0, false, false);
     const adsb::Cpr odd = cpr_encode(51.8940, 4.0, true, false);
@@ -139,7 +136,6 @@ TEST_CASE("adsb cpr: two halves of one parity are no pair") {
         adsb::cpr_global(adsb::CprFormat::Airborne, even, even, adsb::CprPosition{}, position));
 }
 
-// The encoder is floating point and the decoder integer, so agreeing everywhere is a real check.
 TEST_CASE("adsb cpr: positions round the globe come back within the encoding's resolution") {
     const double places[][2] = {{48.1, 8.1},    {-33.9, 151.2}, {64.1, -21.9},    {0.0, 0.0},
                                 {-0.3, -179.9}, {40.6, -73.8},  {-54.8, -68.3},   {35.5, 139.8},
@@ -173,7 +169,6 @@ TEST_CASE("adsb cpr: positions round the globe come back within the encoding's r
     }
 }
 
-// A rounding tie once put the two decodes of one frame 1e-7 degree apart: they must round alike.
 TEST_CASE("adsb cpr: a global decode and the local decode of its newest frame are identical") {
     const double places[][2] = {{-5.98828125, -75.0}, {62.147250, -46.582038}};
     uint64_t seed = 0x2545F4914F6CDD1DULL;
@@ -204,7 +199,6 @@ TEST_CASE("adsb cpr: a global decode and the local decode of its newest frame ar
     CHECK(mismatches == 0);
 }
 
-// fuzz_adsb_assembly found it: a frame decoded against a reference at the pole landed past it.
 TEST_CASE("adsb cpr: a single frame that decodes past a pole is no position") {
     const adsb::Cpr polar = heard("8840006e6e1a00006e006eaa4853").airborne_position.cpr;
     adsb::CprPosition position;
@@ -213,8 +207,6 @@ TEST_CASE("adsb cpr: a single frame that decodes past a pole is no position") {
     CHECK(position.latitude_1e7 <= 900000000);
 }
 
-// The zone index runs from -60 to 59 at the ends of the 17-bit fields, and its modulo wraps both
-// ends.
 TEST_CASE("adsb cpr: fields at both ends of their range decode one step beside the origin") {
     const adsb::Cpr top_even{false, 131071, 131071}, bottom_odd{true, 0, 0};
     adsb::CprPosition position;

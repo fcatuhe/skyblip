@@ -14,6 +14,6 @@ constexpr int kActivationTagScale = 4;
 
 void draw_activation(ui::Canvas& canvas, uint16_t bluetooth_tag);
 
-}  // namespace skyblip::go
+}
 
 #endif

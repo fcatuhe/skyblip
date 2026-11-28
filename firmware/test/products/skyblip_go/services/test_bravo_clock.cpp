@@ -1,4 +1,3 @@
-// A Bravo dates its ADS-B on its own UTC second, which must keep counting when its receiver stops.
 #include <cstdint>
 
 #include "core/comms/peer.h"
@@ -29,14 +28,13 @@ struct PairedFlight {
     const bus::State& bravo() { return simulator.bravo().state(); }
     int relayed() { return go().traffic.count_of(model::Source::Adsb); }
 
-    // The receiver stops talking and answers no reconfiguration, as a hung or unplugged part.
     void silence_bravo_gnss() {
         simulator.bravo_platform().gnss().answers = false;
         simulator.bravo_platform().gnss().solution_period_ms = UINT32_MAX;
     }
 };
 
-}  // namespace
+}
 
 TEST_CASE("bravo clock: a Bravo whose GNSS goes quiet with its pulse kept still relays ADS-B") {
     PairedFlight flight;
@@ -50,7 +48,6 @@ TEST_CASE("bravo clock: a Bravo whose GNSS goes quiet with its pulse kept still 
     CHECK(flight.relayed() >= 2);
 }
 
-// A Bravo with UTC and no pulse, as one solving time without a fix, dates on its last solution.
 TEST_CASE("bravo clock: a Bravo whose GNSS goes quiet without a pulse counts on and relays ADS-B") {
     PairedFlight flight;
     flight.simulator.bravo_platform().pps().set_locked(false);
@@ -82,7 +79,6 @@ TEST_CASE("bravo clock: a Bravo whose GNSS and pulse stop together relays past t
     CHECK(flight.relayed() >= 2);
 }
 
-// A Bravo built before utc_source keeps the second of its last solution once its receiver stops.
 TEST_CASE("bravo clock: a Bravo with no utc_source whose receiver is silent reads GPS OFF") {
     Flight flight;
     flight.tango.bravo.health.status_fields =
@@ -102,14 +98,12 @@ TEST_CASE("bravo clock: a Bravo with no utc_source whose receiver is silent read
     CHECK(flight.state().bravo == comms::BravoState::Live);
 }
 
-// A Bravo in a flight bag hears every transponder, and its Go has the clock to place them.
 TEST_CASE("bravo clock: a Bravo without UTC dates its ADS-B on its Go's second and relays it") {
     PairedFlight flight;
     flight.simulator.aboard().set_utc(false);
     flight.run_until(10000);
     CHECK_FALSE(flight.bravo().own.utc_valid);
     CHECK(flight.bravo().utc_source(flight.now_ms) == comms::UtcSource::Go);
-    // Bravo reads a claim after the Go wrote it, so its second may lag the Go's, never lead it.
     const uint32_t go_s = flight.go().traffic_now_s(flight.now_ms);
     CHECK(go_s - flight.bravo().traffic_now_s(flight.now_ms) <= 1);
     CHECK(flight.go().bravo == comms::BravoState::Live);
@@ -129,7 +123,6 @@ TEST_CASE("bravo clock: a Bravo that finds UTC of its own dates on it again") {
     CHECK(flight.relayed() >= 2);
 }
 
-// A link that drops leaves Bravo counting its Go's last second, and it exports to no one.
 TEST_CASE("bravo clock: a Bravo without UTC keeps its Go's second across a lost link") {
     PairedFlight flight;
     flight.simulator.aboard().set_utc(false);

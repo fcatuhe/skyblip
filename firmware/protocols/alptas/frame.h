@@ -12,10 +12,8 @@ constexpr uint32_t kSyncWord = 0xF531FAB6u;
 constexpr uint8_t kFrameBytes = 26;
 constexpr uint8_t kDataBytes = 24;
 
-// INFO: fc 09mar26 2 is a position, 0 the pre-2024 frame, 3 a text, all readable unencrypted
 constexpr uint8_t kMessageTypePosition = 2;
 
-// INFO: fc 09mar26 the CRC is seeded with the CRC of the three sync bytes, which are not data
 constexpr uint16_t kCrcInit = 0x051E;
 
 constexpr uint8_t kAddressTypeRandom = 0;
@@ -33,7 +31,6 @@ constexpr uint8_t kVersion3 = 3;
 constexpr uint8_t kAircraftTypeGyrocopter = 10;
 constexpr uint8_t kAircraftTypeUavCertified = 19;
 
-// INFO: fc 26sep26 SoftRF latest_encode sends 1 on ground, 2 airborne, 3 circling, and never 0
 constexpr uint8_t kAirborneOnGround = 1;
 constexpr uint8_t kAirborneFlying = 2;
 constexpr uint8_t kAirborneCircling = 3;
@@ -45,16 +42,13 @@ bool crc_ok(const uint8_t* frame);
 int correct(uint8_t* frame, const uint8_t* erasures, int max_erasures = 6);
 wire::Status receive(uint8_t* frame, const uint8_t* erasures);
 
-// INFO: fc 19sep26 GPS-UTC is 18 s, the widest a receiver holding a fix can be wrong by
 constexpr int32_t kKeyWindowS = 18;
 
 wire::Status keyed_second(const uint8_t* frame, uint32_t rx_utc_s, uint32_t& keyed_utc_s);
 
-// INFO: fc 09mar26 the address word is sent in clear, readable before anything is decrypted
 uint32_t address(const uint8_t* frame);
 bool no_track(const uint8_t* frame);
 
-// INFO: fc 17nov26 a random address is 32 bits, the others 24, and an extended one adds 16
 struct Position {
     uint32_t address{0};
     uint8_t address_type{0};

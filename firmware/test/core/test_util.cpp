@@ -1,10 +1,6 @@
-// The integer arithmetic the rest of the firmware trusts without checking: fixed
-// point instead of floats, the unit conversions and an arctangent. Every one is a
-// silent failure mode. An arctangent that is a quadrant out reaches the pilot as a
-// target in the wrong place, with nothing logged.
 #include <cmath>
 #include <cstdint>
-#include <cstdlib>  // std::abs
+#include <cstdlib>
 #include <cstring>
 #include <string>
 
@@ -22,12 +18,10 @@ TEST_CASE("units: feet<->metres round-trip is close") {
     for (int feet = -1000; feet <= 40000; feet += 137) {
         Metres metres = to_metres(Feet(feet));
         Feet back = to_feet(metres);
-        // integer double-conversion truncation. A few feet is physically moot
         CHECK(std::abs(back.value - feet) <= 5 + std::abs(feet) / 6000);
     }
 }
 
-// The international foot is 304.8 mm exactly, so a pressure altitude converts without drift.
 TEST_CASE("units: feet to millimetres is exact to the millimetre, either side of zero") {
     CHECK(to_millimetres(Feet(1)).value == 305);
     CHECK(to_millimetres(Feet(4000)).value == 1219200);
@@ -35,14 +29,11 @@ TEST_CASE("units: feet to millimetres is exact to the millimetre, either side of
     CHECK(to_millimetres(Feet(126700)).value == 38618160);
 }
 
-// Every one truncated, so a speed, a climb and a rate each read a unit below what was flown.
 TEST_CASE("units: a speed and a rate are rounded to the unit shown, not truncated") {
-    // 60 kt is 30.87 m/s, which the wire carries as 123 quarter-m/s: 59.77 kt back.
     CHECK(to_knots(QuarterMetresPerSecond(123)).value == 60);
     CHECK(to_kmh(QuarterMetresPerSecond(123)).value == 111);
     CHECK(to_knots(QuarterMetresPerSecond(0)).value == 0);
 
-    // 300 fpm is 1.524 m/s.
     CHECK(to_feet_per_minute(MillimetresPerSecond(1524)).value == 300);
     CHECK(to_feet_per_minute(MillimetresPerSecond(-1524)).value == -300);
     CHECK(to_feet_per_minute(MillimetresPerSecond(0)).value == 0);
@@ -66,7 +57,7 @@ TEST_CASE("result: ok and error carry status") {
 }
 
 TEST_CASE("fifo: bounded ring behaviour") {
-    Fifo<int, 4> fifo;  // capacity 3
+    Fifo<int, 4> fifo;
     CHECK(fifo.empty());
     CHECK(fifo.push(1) == Status::Ok);
     CHECK(fifo.push(2) == Status::Ok);
@@ -88,7 +79,6 @@ TEST_CASE("intmath: arctangent cardinal directions (16-bit cyclic)") {
     CHECK(std::abs(to_degrees(arctangent(0, -1000)) - 180) <= 1);
 }
 
-// The cardinals were exact while everything between them was up to 8 degrees out.
 TEST_CASE("intmath: arctangent holds a degree everywhere, not only on the cardinals") {
     double worst = 0;
     for (int degrees = 0; degrees < 360; degrees++) {
@@ -113,11 +103,10 @@ TEST_CASE("format: hex, dec, fixed point") {
     CHECK(std::string(text, written) == "005");
     written = format_signed(text, -17);
     CHECK(std::string(text, written) == "-17");
-    written = format_unsigned(text, 1234, 1, 1);  // one decimal
+    written = format_unsigned(text, 1234, 1, 1);
     CHECK(std::string(text, written) == "123.4");
 }
 
-// Negating INT32_MIN overflowed, which UBSan caught through a $PFLAA height.
 TEST_CASE("format: the most negative int32 prints whole") {
     char text[16];
     const int written = format_signed(text, INT32_MIN);
@@ -126,7 +115,7 @@ TEST_CASE("format: the most negative int32 prints whole") {
 
 TEST_CASE("format: nmea lat/lon") {
     char buffer[32];
-    int written = format_nmea_latitude(buffer, 481234500);  // 48.12345 deg
+    int written = format_nmea_latitude(buffer, 481234500);
     std::string text(buffer, written);
     CHECK(text.substr(0, 2) == "48");
     CHECK(text.back() == 'N');

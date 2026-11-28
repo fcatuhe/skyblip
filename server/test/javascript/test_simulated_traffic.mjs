@@ -26,7 +26,6 @@ test('nearby traffic flies within a few kilometres and a few hundred metres of o
   }
 });
 
-// A cruising aircraft turns at most 2 deg/s, so a faster turn marks one of the thermalling fifth.
 test('a fifth of nearby traffic thermals, the rest cruises', () => {
   const aircraft = sample(nearbyAircraft);
   const thermalling = aircraft.filter(({ turnDpsE1 }) => Math.abs(turnDpsE1) > 20).length / DRAWS;

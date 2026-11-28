@@ -12,7 +12,6 @@ void BravoAboard::load(const Scenario& scenario) {
     follow_own_ship();
 }
 
-// INFO: fc 14nov26 the Go's world steps first, so Bravo flies the instant the Go's L76K just flew
 void BravoAboard::step(uint32_t now_ms) {
     if (!started_) {
         started_ = true;
@@ -38,7 +37,6 @@ void BravoAboard::set_link(bool up) {
     if (!up) link_.drop();
 }
 
-// INFO: fc 14nov26 one aircraft: Bravo's AG3335 takes the Go's truth, and keeps its own fix flag
 void BravoAboard::follow_own_ship() {
     models::GnssTruth& truth = bravo_.gnss();
     truth = world_.gnss();
@@ -60,4 +58,4 @@ void BravoAboard::apply_events(uint32_t now_ms) {
     }
 }
 
-}  // namespace skyblip::simulator
+}

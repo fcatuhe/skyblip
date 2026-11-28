@@ -52,4 +52,4 @@ AdsbCapture::Recorded* AdsbCapture::vacancy(uint32_t now_ms) {
     return nullptr;
 }
 
-}  // namespace skyblip::common
+}

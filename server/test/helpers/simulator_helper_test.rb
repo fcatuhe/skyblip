@@ -8,7 +8,6 @@ class SimulatorHelperTest < ActionView::TestCase
     assert_equal "/releases/v0.2.0/skyblip-simulator-embed.js", simulator_module_path("v0.2.0")
   end
 
-  # The altimeter's 9 sat at 330.6 deg while its needle pointed 324 deg at 900 ft, as one turn was laid over 980 ft.
   test "every numeral of a needle dial sits where the needle points at its value" do
     %w[speed altitude climb].each do |axis|
       dial = dial(axis)

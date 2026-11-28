@@ -1,4 +1,3 @@
-// ADS-L B.5's bookkeeping: each client's version, how long it is kept, and who a full table drops.
 #include <cstdint>
 
 #include "core/model/aircraft.h"
@@ -29,9 +28,8 @@ model::AircraftObservation client(const model::Ownship& own, uint32_t address, i
     return observation;
 }
 
-}  // namespace
+}
 
-// G.2.11 sends a Status at least every 20 s, and an airborne position lapses after 6 s.
 TEST_CASE("versions: a Status outlives its sender's position, and lapses three Status periods on") {
     const model::Ownship own = flying(30, 90, 0, kHeardMs);
     VersionTable versions;
@@ -76,7 +74,6 @@ TEST_CASE("versions: a full table gives up the far client heard longest ago, nev
     CHECK(versions.readable_version(own, kHeardMs) == 0);
 }
 
-// Only the lowest version among close clients sets own Traffic's, so that one is the one kept.
 TEST_CASE("versions: a table of close clients gives one up only for a client reading less") {
     const model::Ownship own = flying(30, 90, 0, kHeardMs);
     VersionTable versions;

@@ -24,7 +24,6 @@ class Activation::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_not unit.active_key.has_attribute?(:ip_address)
   end
 
-  # A unit activated without them waited for its next connection to be named, and its tag never came.
   test "records the product, the variant and the tag the unit signed, beside its firmware" do
     post activation_registrations_path, params: signed_registration(@challenge), as: :json
 
@@ -103,7 +102,6 @@ class Activation::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_not Unit.exists?(device_id: vectors["device_id"])
   end
 
-  # The unit signs the key id it trusts, so a registration naming another key than its challenge did is refused before its signature.
   test "refuses a registration for another server key than its challenge, and leaves the nonce" do
     other_key = Activation::Challenge.new(unit_nonce: @challenge.unit_nonce, server_nonce: @challenge.server_nonce, server_key_id: "a9649d2d")
     post activation_registrations_path, params: signed_registration(other_key), as: :json
@@ -115,7 +113,6 @@ class Activation::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :created
   end
 
-  # OpenSSL verifies this signature for any message: the identity point as key and as R, and S zero.
   test "refuses a small-order key, whose signature anybody can make without a private key" do
     forged = "01" + "00" * 31
     post activation_registrations_path, params: signed_registration(@challenge).merge(public_key: forged, signature: forged + "00" * 32), as: :json
@@ -133,7 +130,6 @@ class Activation::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert units(:bound).keys.find_by!(public_key: vectors["unit_public_key"]).pending?
   end
 
-  # A server nonce travels in clear over Bluetooth, so whoever hears it must not be able to spend it.
   test "a registration the unit did not sign leaves the server nonce for the one it did" do
     post activation_registrations_path, params: signed_registration(@challenge).merge(signature: "00" * 64), as: :json
     post activation_registrations_path, params: signed_registration(@challenge), as: :json
@@ -189,7 +185,6 @@ class Activation::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal({ "error" => "network_cap" }, response.parsed_body)
   end
 
-  # A pilot stuck at activation is answered from these, beside what the page showed them.
   test "a new unit is an event with its serial and device, and a refusal is one with its reason" do
     assert_event_reported "unit.enrolled", payload: { serial: 3, device: "go-000003" } do
       assert_event_reported "unit_key.bound", payload: { device: "go-000003", status: "active", renewed: false } do
@@ -202,7 +197,6 @@ class Activation::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # The analytics tie a visitor to the units it activated and to its briefing journal through this one event.
   test "an activation is tracked on the browser's visit with its unit and support code, and a refusal is not" do
     Ahoy.api_only = false
     briefing = { "X-Briefing-Browser" => "5G3GRZ31", "User-Agent" => "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36" }

@@ -1,4 +1,3 @@
-// The record a .uf2 from Briefing carries, read as schemas/trust_record.v1.vectors.json writes it.
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -98,7 +97,7 @@ struct Slots {
     platform::host::Dfu dfu{watchdog};
 };
 
-}  // namespace
+}
 
 TEST_CASE("install trust: the shared vector reads as the browser's key and label") {
     const Vectors vectors;
@@ -121,7 +120,6 @@ TEST_CASE("install trust: the browser key in the vector is the one its seed deri
     CHECK(std::vector<uint8_t>(key.begin(), key.end()) == vectors.bytes("key"));
 }
 
-// Each refusal is silent: the unit boots as it would with no record at all.
 TEST_CASE("install trust: a record with the wrong magic, a long label or dirty padding is none") {
     const Vectors vectors;
     std::vector<uint8_t> magic = vectors.bytes("record");

@@ -11,11 +11,9 @@ namespace skyblip::go {
 
 namespace {
 
-// INFO: fc 11nov26 Bravo advertises "skyBlip Bravo 3F2A" (products/common/README.md, Settings)
 constexpr char kBravoNamePrefix[] = "skyBlip Bravo ";
 constexpr int kTagDigits = 4;
 
-// INFO: fc 16nov26 the name carries the tag Bravo reads off FICR DEVICEADDR, its address's low bits
 bool named(const events::CentralEvent& event, uint16_t tag) {
     char name[sizeof(kBravoNamePrefix) + kTagDigits]{};
     const int written = format_string(name, kBravoNamePrefix);
@@ -36,14 +34,13 @@ link::Reason verdict_of(BravoRefusal refusal) {
     return link::Reason::LinkLost;
 }
 
-}  // namespace
+}
 
 Status BravoService::setup() {
     config_.serve_pairing(common::PairingSide::Go);
     const std::optional<uint32_t> epoch = comms::draw_boot_epoch(context_.roles.random);
     if (!epoch) return Status::Down;
     boot_epoch_ = *epoch;
-    // INFO: fc 11nov26 a board with no Bluetooth answers Down, and that must not fail the setup
     if (paired(settings_)) (void)context_.roles.link.reserve_peer_connection(true);
     return Status::Ok;
 }
@@ -83,7 +80,6 @@ void BravoService::tick(uint32_t now_ms) {
         farewell_owed_ = !claim(now_ms);
     }
     if (leaving_ && now_ms - farewell_ms_ >= kFarewellCeilingMs) leave();
-    // INFO: fc 12nov26 the health age is cleared once spent, so it never comes back 49.7 days on
     if (health_heard_ && now_ms - health_heard_ms_ > kHealthMaxAgeMs) health_heard_ = false;
     if (context_.state.flight.rolling && now_ms - started_ms_ >= kBootSettleMs) rolled_ = true;
     context_.state.bravo = state_now();
@@ -100,7 +96,7 @@ uint32_t BravoService::due_in_ms(uint32_t now_ms) const {
     return runtime::kServiceRestCeilingMs;
 }
 
-void BravoService::begin_pairing(uint32_t /*now_ms*/) {
+void BravoService::begin_pairing(uint32_t) {
     if (paired(settings_) || asking_again_) return;
     end_pairing();
     found_count_ = 0;
@@ -119,8 +115,6 @@ void BravoService::end_pairing() {
     answer_link(link::Reason::Cancelled);
 }
 
-// INFO: fc 15nov26 the link to the Bravo just unpaired is the central's one, so a pairing waits for
-// it
 void BravoService::pair(int found_index, uint32_t now_ms) {
     if (step_ != BravoStep::Scanning || leaving_ || found_index < 0 || found_index >= found_count_)
         return;
@@ -136,7 +130,6 @@ void BravoService::pick(const events::BluetoothAddress& address, uint32_t now_ms
     connect(pairing_with_, kPairingScanWindowUs, kPairingScanPeriodUs);
 }
 
-// INFO: fc 16nov26 the link already told an earlier browser cancelled, so only this one is owed
 void BravoService::pair_with(uint16_t tag, uint32_t now_ms) {
     link_answer_owed_ = false;
     if (paired(settings_) && events::bluetooth_tag(settings_.bravo) == tag) {
@@ -176,8 +169,6 @@ void BravoService::answer_link(link::Reason verdict) {
     config_.pairing_ended(verdict);
 }
 
-// INFO: fc 11nov26 a connected Go says it unpaired, so Bravo drops its pin and frees its connection
-// | 27nov26 also before Bravo's first health on a reconnect, which turns the link Up
 void BravoService::unpair() {
     if (!paired(settings_)) return;
     const bool farewell = linked() && (link_ == BravoLink::Up || link_ == BravoLink::Down);
@@ -240,7 +231,6 @@ void BravoService::came_up(uint16_t payload_bytes, uint32_t now_ms) {
         central_.disconnect();
         return;
     }
-    // INFO: fc 11nov26 a paired Go reads CONNECTED only once Bravo's health says it holds the pin
     if (pairing) {
         step_ = BravoStep::Waiting;
         step_since_ms_ = now_ms;
@@ -274,8 +264,6 @@ void BravoService::take_frame(const events::RxFrame& frame, uint32_t now_ms) {
     }
 }
 
-// INFO: fc 27nov26 a health queued before its link's Down is read after it, so only the next
-// link's decides
 void BravoService::take_health(ConstByteSpan bytes, uint32_t now_ms) {
     if (!up_) return;
     const Result<comms::PeerHealth> health = comms::read_health(bytes);
@@ -288,7 +276,6 @@ void BravoService::take_health(ConstByteSpan bytes, uint32_t now_ms) {
         if (!health.value().paired) leave();
         return;
     }
-    // INFO: fc 11nov26 only Bravo's press offers its pin, so a health that says false pins nothing
     if (step_ == BravoStep::Waiting && !health.value().paired) return;
     if (step_ == BravoStep::Idle && paired(settings_) && !health.value().paired) {
         ask_again(now_ms);
@@ -297,7 +284,6 @@ void BravoService::take_health(ConstByteSpan bytes, uint32_t now_ms) {
     if (step_ == BravoStep::Waiting) {
         asking_again_ = false;
         settings_.bravo = pairing_with_;
-        // INFO: fc 17nov26 a plain Go's pair sounds out of the box, as Bravo alone does
         if (!common::can_sound(context_.roles.capabilities)) settings_.alarm = Alarm::Loud;
         config_.note_settings_changed();
         step_ = BravoStep::Idle;
@@ -315,14 +301,12 @@ void BravoService::take_health(ConstByteSpan bytes, uint32_t now_ms) {
     health_heard_ms_ = now_ms;
 }
 
-// INFO: fc 14nov26 on the ground only, as the AIRCRAFT menu proposes it: aloft a wingman is as loud
 std::optional<comms::OwnTransponderHeard> BravoService::own_transponder_on_ground() const {
     const bool on_ground = comms::dated(context_.state.bravo) &&
                            context_.state.flight.confirmed_state == flight::FlightState::Ground;
     return on_ground ? own_transponder() : std::nullopt;
 }
 
-// INFO: fc 19nov26 an identification is an extended squitter, so the transponder has ADS-B out
 bus::AircraftTransponder BravoService::aircraft_transponder() const {
     const bus::AircraftTransponder& kept = context_.state.aircraft_transponder;
     const uint32_t entered = settings_.aircraft_address;
@@ -335,7 +319,6 @@ bus::AircraftTransponder BravoService::aircraft_transponder() const {
     return kept_for_entered ? kept : bus::AircraftTransponder{};
 }
 
-// INFO: fc 12nov26 health alone says lost, never quiet traffic: an empty sky is a healthy one
 comms::BravoState BravoService::state_now() const {
     using comms::BravoState;
     if (!paired(settings_)) return BravoState::Unpaired;
@@ -351,13 +334,11 @@ comms::BravoState BravoService::state_now() const {
     return power::needs_charge(health_.power_level) ? BravoState::CellLow : BravoState::Live;
 }
 
-// INFO: fc 27nov26 a Bravo built before utc_source stops its second when its receiver falls silent
 bool BravoService::dates_its_traffic(const comms::PeerHealth& health) {
     if (!health.utc_valid) return false;
     return health.utc_source || health.gnss_stage != gnss::Stage::Silent;
 }
 
-// INFO: fc 11nov26 another protocol is never pinned, and a pinned Bravo on one waits for a boot
 void BravoService::refuse_protocol() {
     if (step_ == BravoStep::Waiting) {
         refuse(BravoRefusal::UnknownProtocol);
@@ -369,7 +350,6 @@ void BravoService::refuse_protocol() {
     if (connecting_ || up_) central_.disconnect();
 }
 
-// INFO: fc 15nov26 Bravo holds no pin for this Go, so the Go asks for the press a new pairing takes
 void BravoService::ask_again(uint32_t now_ms) {
     pairing_with_ = settings_.bravo;
     drop_pin();
@@ -392,7 +372,6 @@ void BravoService::drop_pin() {
     aircraft_address_warning_.unpaired();
 }
 
-// INFO: fc 11nov26 the Go asked again and Bravo never answered, so the Go says so once
 void BravoService::forget() {
     asking_again_ = false;
     forgotten_ = true;
@@ -473,8 +452,6 @@ bool BravoService::claim(uint32_t now_ms) {
     claim.paired = paired(settings_);
     uint8_t frame[comms::kPeerClaimWidestBytes];
     const int bytes = comms::write_peer_claim(claim, frame, sizeof(frame));
-    // INFO: fc 11nov26 a refused claim is dropped, and the next one leaves kClaimPeriodMs later |
-    // 17nov26 a changed call is written again on the next pass | 26nov26 so is a farewell
     if (bytes == 0 ||
         central_.write(ConstByteSpan(frame, static_cast<size_t>(bytes))) != Status::Ok)
         return false;
@@ -487,4 +464,4 @@ bool BravoService::call_changed() const {
     return context_.state.alarm_call != claimed_call_ || settings_.alarm != claimed_alarm_;
 }
 
-}  // namespace skyblip::go
+}

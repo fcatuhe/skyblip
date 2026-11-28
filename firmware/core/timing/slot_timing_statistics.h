@@ -1,4 +1,3 @@
-// INFO: fc 20nov26 the bench's slot timing against §C.5, from latched edges and dwell outcomes
 #ifndef SKYBLIP_CORE_TIMING_SLOT_TIMING_STATISTICS_H
 #define SKYBLIP_CORE_TIMING_SLOT_TIMING_STATISTICS_H
 
@@ -8,7 +7,6 @@
 
 namespace skyblip::timing {
 
-// INFO: fc 20nov26 bucket edges are TS_HOP, the switch margin and the retune, and outliers saturate
 class SlotTimingStatistics {
    public:
     static constexpr int32_t kRetuneUs = 30;
@@ -16,18 +14,14 @@ class SlotTimingStatistics {
     static constexpr int32_t kSwitchRetuneUs = kSwitchRetuneMs * 1000;
     static constexpr int kBuckets = 7;
 
-    // INFO: fc 20nov26 under two seconds and over any jitter, so a gap this wide lost an edge
     static constexpr int64_t kHoldoverGapUs = 1500000;
     static constexpr int64_t kNominalSecondUs = 1000000;
 
-    // INFO: fc 20nov26 safe every pass: only a new edge or a change of lock moves anything
     void record_edge(uint64_t edge_us, bool locked);
 
-    // INFO: fc 28sep26 armed instant to the burst keying, both absolute, so no phase and no wrap
     void record_dwell_phase(int64_t error_us);
 
     void record_missed();
-    // INFO: fc 20nov26 a burst Transmitter::Attempt::over_budget kept off the air
     void record_refused();
 
     void record_switching(uint32_t hop_us, uint32_t to_o_band_us, uint32_t to_m_band_us,
@@ -78,6 +72,6 @@ class SlotTimingStatistics {
     bool previous_edge_valid_{false};
 };
 
-}  // namespace skyblip::timing
+}
 
 #endif

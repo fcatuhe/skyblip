@@ -39,7 +39,6 @@ uint32_t AlarmService::due_in_ms(uint32_t now_ms) const {
     return std::min(runtime::kServiceRestCeilingMs, indication_.until_change_ms(now_ms));
 }
 
-// INFO: fc 17nov26 a plain Go plays no lost-Bravo tone, so a Bravo in flight says it lost its Go
 bool AlarmService::lost_go() {
     const bool following = context_.state.followed_call.has_value();
     const bool airborne = context_.state.flight.confirmed_state == flight::FlightState::Airborne;
@@ -48,7 +47,6 @@ bool AlarmService::lost_go() {
     return lost;
 }
 
-// INFO: fc 19nov26 one pulse as the NO TX mark and flight first stand together, a takeoff included
 bool AlarmService::stopped_transmitting_in_flight() {
     const bool shown = context_.state.transmit.shown() != timing::NoTx::None;
     const bool airborne = context_.state.flight.confirmed_state == flight::FlightState::Airborne;
@@ -65,8 +63,6 @@ void AlarmService::sign_off(uint32_t now_ms) {
     const annunciation::Command command = annunciation_.update(situation, now_ms);
     if (command.tone_changed) drive_buzzer(command);
     drive_motor(false);
-    // INFO: fc 13nov26 a Bravo refused to fly lit the lamp around this service, so dark is told,
-    // not compared
     shown_ = indication::Colour::None;
     context_.roles.indicator.show(indication::Colour::None);
     sign_off_pending_ = true;
@@ -99,14 +95,10 @@ void AlarmService::park(uint32_t now_ms) {
     const annunciation::Command command = annunciation_.update(situation, now_ms);
     if (command.tone_changed) drive_buzzer(command);
     drive_motor(false);
-    // INFO: fc 20nov26 the LEDs are active-low, so the lamp goes dark before the pins are released
-    // or the last colour stays lit
-    drive_lamp(now_ms, /*running=*/false, indication::Signal{});
+    drive_lamp(now_ms, false, indication::Signal{});
     context_.roles.indicator.park();
 }
 
-// INFO: fc 20nov26 reads only what other services published, so the lamp says LOW at the voltage
-// the glass and the tablet do
 void AlarmService::drive_lamp(uint32_t now_ms, bool running, indication::Signal signal) {
     indication::Situation situation{};
     situation.running = running;
@@ -148,4 +140,4 @@ void AlarmService::drive_motor(bool vibrating) {
     }
 }
 
-}  // namespace skyblip::common
+}

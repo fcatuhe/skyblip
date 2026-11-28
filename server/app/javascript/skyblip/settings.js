@@ -3,7 +3,6 @@ export const SETTING_KEYS = ['aircraft_type', 'units', 'callsign', 'aircraft_add
 const NUMBERS = new Set(['aircraft_type']);
 const AIRCRAFT_ADDRESS = /^[0-9A-F]{6}$/;
 
-// INFO: fc 17nov26 a paired Bravo's alarm is its Go's, so the form shows it and never sends it
 export function settingsOf(reply, keys = SETTING_KEYS) {
   const held = keys.filter(key => key in reply && !(key === 'alarm' && reply.alarm_from_go === true));
   return Object.fromEntries(held.map(key => [key, key === 'aircraft_address' ? aircraftAddressText(reply[key]) : reply[key]]));
@@ -45,7 +44,6 @@ export function statusOf(reply) {
   };
 }
 
-// INFO: fc 19nov26 the words the Go's glass draws for status's no_tx, so the page and the glass agree
 export function noTxMark(status) {
   if (!status?.noTx) return null;
   return `NO TX ${status.noTx.toUpperCase()}`;
@@ -56,7 +54,6 @@ function ownTransponderOf({ own_transponder: address, own_transponder_callsign: 
   return { aircraft_address: aircraftAddressText(address), callsign: callsign ?? '', aircraft_type: type ?? 0 };
 }
 
-// INFO: fc 15nov26 as go::adopt writes it, so another aircraft's callsign never stays beside this one's address
 export function heardSettings(heard, settings) {
   const next = { aircraft_address: heard.aircraft_address };
   if ('callsign' in settings && heard.callsign) next.callsign = heard.callsign;

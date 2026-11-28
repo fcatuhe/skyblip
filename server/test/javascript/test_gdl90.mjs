@@ -17,7 +17,6 @@ const collect = () => {
   return { messages, bad, feed: gdl90Frames(message => messages.push(message), frame => bad.push(frame)) };
 };
 
-// The heartbeat example of the GDL 90 specification, 560-1058-00 Rev A.
 test('the heartbeat of the specification passes its CRC', () => {
   const { messages, bad, feed } = collect();
   feed(bytes('7E 00 81 41 DB D0 08 02 B3 8B 7E'));
@@ -25,7 +24,6 @@ test('the heartbeat of the specification passes its CRC', () => {
   assert.deepEqual(messages[0], { kind: 'heartbeat', gpsValid: true, maintenanceRequired: false, batteryLow: false, utcValid: true, secondsOfDay: 53467 });
 });
 
-// The traffic report example of the same specification: N825V near Salem, Oregon.
 test('the traffic report of the specification decodes to its documented values', () => {
   const traffic = decodeGdl90(bytes('14 00 AB 45 49 1F EF 15 A8 89 78 0F 09 A9 07 B0 01 20 01 4E 38 32 35 56 20 20 20 00'));
   assert.equal(traffic.kind, 'traffic');

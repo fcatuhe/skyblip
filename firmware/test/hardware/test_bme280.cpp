@@ -1,4 +1,3 @@
-// The barometer triggered without waiting, read once converted, dated at its conversion.
 #include <cstdlib>
 #include <initializer_list>
 
@@ -29,7 +28,7 @@ struct Bench {
     parts::Bme280 barometer{chip};
 };
 
-}  // namespace
+}
 
 TEST_CASE("bme280: bring-up sets the IIR filter to 4 and humidity off, and converts nothing") {
     Bench bench;
@@ -42,7 +41,6 @@ TEST_CASE("bme280: bring-up sets the IIR filter to 4 and humidity off, and conve
     CHECK(bench.chip.humidity_oversampling() == 0);
 }
 
-// The Zephyr fetch wrote ctrl_meas and slept out the conversion: 43 ms of the loop at every PPS.
 TEST_CASE("bme280: a trigger starts one forced conversion and does not wait for it") {
     Bench bench;
     REQUIRE(bench.barometer.begin() == Status::Ok);
@@ -79,7 +77,6 @@ TEST_CASE("bme280: a read before the conversion ends reports nothing and a later
 }
 
 TEST_CASE("bme280: a conversion is dated at the middle of its pressure phase") {
-    // DS 9.1 typical: 1 + 2 x 2 ms of temperature, then half of 2 x 16 + 0.5 ms of pressure.
     CHECK(parts::Bme280::kMeasurementUs == 37500);
     CHECK(parts::Bme280::kConversionMidpointMs == 21);
 }
@@ -96,7 +93,6 @@ TEST_CASE("bme280: the pressure read is the one the part was given, within six t
             CHECK(reading.temperature_dc == temperature_dc);
             const int64_t error =
                 int64_t{reading.pressure_mpa} - (int64_t{pressure_pa} * 1000 + 371);
-            // DS 4.2.3 and 8.1 part by up to 13 fine_temperature counts at -20 C, which is 0.45 Pa.
             CHECK(error <= 600);
             CHECK(error >= -600);
         }

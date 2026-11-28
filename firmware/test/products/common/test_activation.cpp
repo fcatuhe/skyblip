@@ -1,4 +1,3 @@
-// Activation end to end on the running product: silent until the server signs it a serial.
 #include <cstring>
 #include <string>
 
@@ -24,7 +23,6 @@ using platform::host::Identity;
 
 namespace {
 
-// INFO: fc 18oct26 what Chrome negotiates, the one browser that reaches the unit
 constexpr uint16_t kChromePayloadBytes = 495;
 
 constexpr ports::Capabilities without(ports::Capability part) {
@@ -43,7 +41,6 @@ std::string unlock_command(long serial, const std::string& signature) {
            signature + "\"}";
 }
 
-// INFO: fc 18oct26 a unit fresh off the line: keyed, no serial, running the vectors' 0.3.0+1234
 struct Bench {
     Rig rig;
     ActivationVectors vectors;
@@ -97,7 +94,6 @@ struct Bench {
         return say(unlock_command(vectors.number("serial"), vectors.text("unlock_signature")));
     }
 
-    // INFO: fc 18oct26 a press counts once the prompt is on the glass and the thumb has stopped
     void read_the_prompt() { pass(3000); }
 
     std::string accept() {
@@ -117,9 +113,8 @@ std::string refusal(const char* word) {
            word + "\"}";
 }
 
-}  // namespace
+}
 
-// Issue #126: the first of three refusals, each with its own case.
 TEST_CASE("activation: a unit with no serial arms neither receiver nor transmitter, fix or not" *
           doctest::test_suite("main")) {
     Bench bench;
@@ -144,7 +139,6 @@ TEST_CASE("activation: a unit with no serial advertises activate and its tag, an
                    go::kActivationTagScale));
 }
 
-// The server's update page reads 'address' in the reply as activated.
 TEST_CASE("activation: get leaves address out until there is one, keeps address_mapping_table") {
     Bench bench;
     bench.boot();
@@ -153,7 +147,6 @@ TEST_CASE("activation: get leaves address out until there is one, keeps address_
     CHECK(reply.find("\"address_mapping_table\":58") != std::string::npos);
 }
 
-// The vectors replayed through the product: every frame the unit says is the server's.
 TEST_CASE("activation: the vectors' exchange activates the unit, byte for byte") {
     Bench bench;
     REQUIRE(bench.vectors.flag("release"));
@@ -244,7 +237,6 @@ TEST_CASE("activation: a tap of the pad cancels the registration, thirty seconds
     }
 }
 
-// A register over another server nonce must not swap the one the standing prompt will sign.
 TEST_CASE(
     "activation: a register while the prompt stands is refused, and the presses sign the first") {
     Bench bench;
@@ -261,7 +253,6 @@ TEST_CASE(
     CHECK(bench.accept().find(bench.vectors.text("registration_signature")) != std::string::npos);
 }
 
-// The activation page's run on one link: each answer opens the next question, none is re-sent.
 TEST_CASE("activation: the page activates, then stores the settings it offers, on one connection" *
           doctest::test_suite("main")) {
     Bench bench;
@@ -302,8 +293,6 @@ TEST_CASE("activation: a register the trusted server did not sign is refused at 
     CHECK(bench.pending() == common::Pending::None);
 }
 
-// A fresh challenge replaces unit_nonce, so the register signature over the old one no longer
-// checks.
 TEST_CASE(
     "activation: a second challenge replaces the nonce, and the register signature over the first "
     "is refused") {
@@ -314,7 +303,6 @@ TEST_CASE(
     CHECK(bench.register_with_vectors() == refusal("bad_signature"));
 }
 
-// An iPhone's 182 bytes carry the frame, and a link one byte short of it cannot.
 TEST_CASE(
     "activation: a link that cannot carry the registration frame is told so before the prompt") {
     Bench bench;
@@ -326,7 +314,6 @@ TEST_CASE(
     CHECK(bench.pending() == common::Pending::None);
 }
 
-// A central that never exchanged its MTU stopped the activation at its first step, unanswered.
 TEST_CASE("activation: a link that cannot carry the challenge reply is answered small_mtu") {
     Bench bench;
     bench.boot();
@@ -401,7 +388,6 @@ TEST_CASE("activation: a unit with no key, or no version to report, cannot be ac
     }
 }
 
-// Issue #126: the barometer is required, so a unit without one is refused and serves nothing.
 TEST_CASE("activation: a unit with no barometer neither flies, nor advertises, nor answers") {
     Bench bench(without(ports::Capability::Barometer));
     REQUIRE(bench.rig.setup() == Status::Down);
@@ -427,7 +413,6 @@ TEST_CASE("activation: a link that refuses the first name is asked again, once a
     CHECK(rig.platform.link().advertise_calls == 3);
 }
 
-// A Bluetooth that failed to come up refuses forever, and must not spin the loop doing it.
 TEST_CASE("activation: a link that never takes the name is asked at most once a second") {
     Rig rig;
     rig.platform.link().advertise_refusals = 1000;
@@ -437,7 +422,6 @@ TEST_CASE("activation: a link that never takes the name is asked at most once a 
     CHECK(rig.platform.link().advertise_calls >= 10);
 }
 
-// The activation page has nothing behind it: a press opens no menu and a tap walks no page.
 TEST_CASE(
     "activation: an unactivated unit drops a press and a tap, and still powers off on a hold") {
     Bench bench;
@@ -477,7 +461,6 @@ TEST_CASE("activation: the self-test page shows the address an unlock gave, with
 
 namespace {
 
-// INFO: fc 18oct26 an activated unit on the ground, with an unlock it holds for a write window
 struct QueuedUnlock {
     Bench bench{platform::host::Platform::kFullyFitted};
     size_t before{0};
@@ -516,9 +499,8 @@ struct QueuedUnlock {
     }
 };
 
-}  // namespace
+}
 
-// The radio of an activated unit is running, so its unlock page is placed outside a dwell, later.
 TEST_CASE(
     "activation: an activated unit on the ground answers an unlock once the write is placed") {
     QueuedUnlock queue;
@@ -553,7 +535,6 @@ TEST_CASE(
     CHECK(bench.activation().serial == Identity::kSerial);
 }
 
-// A held unlock is never forced onto a cell the settings writer would not touch.
 TEST_CASE("activation: a supply warning before the write window drops the unlock as low_power") {
     QueuedUnlock queue;
     queue.bench.rig.platform.system_power().supply_warning = true;
@@ -563,7 +544,6 @@ TEST_CASE("activation: a supply warning before the write window drops the unlock
     CHECK(queue.bench.activation().serial == Identity::kSerial);
 }
 
-// The answer belongs to the session that asked: another app claiming the link must not receive it.
 TEST_CASE(
     "activation: a held unlock dies with the link that sent it, and nobody else is answered") {
     QueuedUnlock queue;
@@ -611,7 +591,6 @@ std::string hex_text(ConstByteSpan bytes) {
     return out;
 }
 
-// INFO: fc 18oct26 the config endpoint alone, for the flight states the product cannot be put in
 struct Desk {
     platform::host::Link link;
     platform::host::Watchdog watchdog;
@@ -659,9 +638,8 @@ struct Desk {
     }
 };
 
-}  // namespace
+}
 
-// A bench indoors has no fix, and an unactivated unit is silent: no ground gate is owed.
 TEST_CASE(
     "activation: an unactivated unit confirms its register prompt whatever the flight state") {
     for (flight::FlightState flight_state :
@@ -683,7 +661,6 @@ TEST_CASE(
     }
 }
 
-// An activated unit transmits, so it owes every identity command the flight gate the others obey.
 TEST_CASE("activation: an activated unit refuses challenge, register and unlock in flight" *
           doctest::test_suite("main")) {
     Desk desk(Identity::kSerial);
@@ -725,7 +702,6 @@ TEST_CASE("activation: a cell too low to write settings refuses an unlock and ke
           "{\"command\":\"acknowledgement\",\"acknowledge\":true,\"reason\":\"unlock\"}");
 }
 
-// Silicon reuses a session id, so the next phone can ask a challenge before the old Down is read.
 TEST_CASE(
     "activation: a Down for the last connection on a reused session id keeps the new one's nonce") {
     Desk desk;
@@ -739,7 +715,6 @@ TEST_CASE(
           "{\"command\":\"acknowledgement\",\"acknowledge\":true,\"reason\":\"unlock\"}");
 }
 
-// The server assigns from 1: serial 0 would put 0x000000, read as no address, on the air.
 TEST_CASE("activation: an unlock code for serial 0 is refused, however well it is signed") {
     Desk desk;
     desk.say("{\"command\":\"challenge\"}");
@@ -748,7 +723,6 @@ TEST_CASE("activation: an unlock code for serial 0 is refused, however well it i
     CHECK_FALSE(desk.identity.activated());
 }
 
-// The nonce has a deadline, not a sweep: the pass that reaches it already finds it dead.
 TEST_CASE("activation: a nonce lives kNonceForgetMs after its challenge, then is dead") {
     constexpr uint32_t kChallengeMs = 5000;
     for (uint32_t after :
@@ -768,8 +742,6 @@ TEST_CASE("activation: a nonce lives kNonceForgetMs after its challenge, then is
     }
 }
 
-// 2^32 ms after a challenge, milliseconds() is inside the window again: the sweep must have closed
-// it.
 TEST_CASE(
     "activation: an expired nonce stays dead when milliseconds() wraps back into its window") {
     constexpr uint32_t kChallengeMs = 0xFFFF0000u;
@@ -782,7 +754,6 @@ TEST_CASE(
     CHECK(desk.port.writes == 0);
 }
 
-// The server keeps the release flag beside the key, and the unit's S covers it either way.
 TEST_CASE("activation: the registration says whether the build is a release, and signs it") {
     for (bool release : {false, true}) {
         CAPTURE(release);
@@ -812,7 +783,6 @@ TEST_CASE("activation: the registration says whether the build is a release, and
     }
 }
 
-// A nonce and a key id of fixed width make every challenge reply the same size.
 TEST_CASE("activation: the challenge reply is exactly the size its buffer holds") {
     Desk desk;
     desk.say("{\"command\":\"challenge\"}");
@@ -821,7 +791,6 @@ TEST_CASE("activation: the challenge reply is exactly the size its buffer holds"
     CHECK(desk.config.link_drops() == 0);
 }
 
-// The widest version makes the widest frame, the size register checks.
 TEST_CASE("activation: the registration frame at the widest version is exactly the size checked") {
     Desk desk;
     desk.dfu.running_image_version = dfu::kWidestVersion;

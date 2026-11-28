@@ -1,4 +1,3 @@
-// Cable mode: a Go wired to the aircraft's USB socket switches on and off with the master switch.
 #include "core/power/battery.h"
 #include "core/power/cable.h"
 #include "core/power/shutdown.h"
@@ -35,7 +34,7 @@ void install_with_the_cable_pulled(Rig& before) {
     REQUIRE(before.platform.dfu().triggered == 1);
 }
 
-}  // namespace
+}
 
 TEST_CASE("product: in cable mode a cable gone for the hold switches the Go off for the cable" *
           doctest::test_suite("main")) {
@@ -49,7 +48,6 @@ TEST_CASE("product: in cable mode a cable gone for the hold switches the Go off 
     pull_cable_for(rig, power::kCableGoneHoldMs - 5000);
     CHECK_FALSE(rig.product.shutdown().going_down());
     REQUIRE(rig.state().power.cable_off_in_ms);
-    // The hold starts on the first battery sample without the cable, up to one period late.
     CHECK(*rig.state().power.cable_off_in_ms <= 5000 + power::kBatteryPeriodMs);
 
     pull_cable_for(rig, 10000);
@@ -63,7 +61,6 @@ TEST_CASE("product: in cable mode a cable gone for the hold switches the Go off 
     CHECK(rig.platform.system_power().off_switch == power::Switch::Cable);
 }
 
-// A charger left in a flight bag must still wake nothing, and a pulled charger stops nothing.
 TEST_CASE("product: on the button a pulled cable never switches the Go off") {
     Rig rig;
     rig.platform.battery().external_power = true;
@@ -76,7 +73,6 @@ TEST_CASE("product: on the button a pulled cable never switches the Go off") {
     CHECK_FALSE(rig.state().power.cable_off_in_ms);
 }
 
-// A pilot who sets POWER to BUTTON to keep the Go on, then back to CABLE, gets the whole countdown.
 TEST_CASE("product: a POWER row moved back to CABLE restarts the cable-gone hold") {
     Rig rig;
     store_power_switch(rig, power::Switch::Cable);
@@ -114,7 +110,6 @@ TEST_CASE("product: in cable mode the cable wakes the Go, and it signs on as a p
     CHECK(rig.platform.annunciator().vibrating());
 }
 
-// SYSTEM OFF wakes on VBUS rising, so a cable already back when the rails drop would wake nothing.
 TEST_CASE("product: a cable back while the Go parks for its loss restarts it instead") {
     Rig rig;
     store_power_switch(rig, power::Switch::Cable);
@@ -129,7 +124,6 @@ TEST_CASE("product: a cable back while the Go parks for its loss restarts it ins
     REQUIRE(rig.product.ready_to_power_off());
     CHECK(rig.product.cable_returned());
 
-    // A long press with the cable in is the pilot's own off, and stays off until the cable returns.
     Rig pressed;
     store_power_switch(pressed, power::Switch::Cable);
     pressed.platform.battery().external_power = true;
@@ -141,7 +135,6 @@ TEST_CASE("product: a cable back while the Go parks for its loss restarts it ins
     CHECK_FALSE(pressed.product.cable_returned());
 }
 
-// A flat cell off the cable parks the Go, and a master switched on meanwhile raises no wake.
 TEST_CASE("product: a cable back while the Go parks for a flat cell restarts it instead") {
     Rig rig;
     store_power_switch(rig, power::Switch::Cable);
@@ -158,7 +151,6 @@ TEST_CASE("product: a cable back while the Go parks for a flat cell restarts it 
     REQUIRE(rig.product.ready_to_power_off());
     CHECK(rig.product.cable_returned());
 
-    // On the button, a charger plugged in during the park wakes nothing, and the button still does.
     Rig button;
     button.platform.battery().external_power = true;
     REQUIRE(button.setup() == Status::Ok);
@@ -173,7 +165,6 @@ TEST_CASE("product: a cable back while the Go parks for a flat cell restarts it 
     CHECK_FALSE(button.product.cable_returned());
 }
 
-// A cable pulled while an image uploads must not switch the Go off halfway through the upload.
 TEST_CASE("product: in cable mode an update under way holds the countdown until it ends") {
     Rig rig;
     store_power_switch(rig, power::Switch::Cable);
@@ -198,12 +189,11 @@ TEST_CASE("product: in cable mode an update under way holds the countdown until 
     CHECK(rig.product.shutdown().reason() == power::ShutdownReason::CableGone);
 }
 
-// An install restarts the Go, so the new image never saw the cable the old one followed.
 TEST_CASE("product: in cable mode the boot after an install switches off without the cable") {
     Rig before;
     install_with_the_cable_pulled(before);
 
-    Rebooted after(before, kStaged, /*confirmed=*/false);
+    Rebooted after(before, kStaged, false);
     after.rig.platform.system_power().causes = power::ResetCause::Software;
     REQUIRE(after.rig.setup() == Status::Ok);
     REQUIRE(after.rig.product.power_switch() == power::Switch::Cable);
@@ -214,7 +204,6 @@ TEST_CASE("product: in cable mode the boot after an install switches off without
     CHECK(after.rig.product.shutdown().reason() == power::ShutdownReason::CableGone);
 }
 
-// A new image that fails its self test serves nothing, and would otherwise drain the cell.
 TEST_CASE("product: in cable mode a boot after an install that cannot fly switches off too") {
     Rig before;
     install_with_the_cable_pulled(before);
@@ -222,7 +211,7 @@ TEST_CASE("product: in cable mode a boot after an install that cannot fly switch
     constexpr ports::Capabilities kNoGnss = static_cast<ports::Capabilities>(
         static_cast<uint32_t>(platform::host::Platform::kFullyFitted) &
         ~static_cast<uint32_t>(ports::Capability::Gnss));
-    Rebooted after(before, kStaged, /*confirmed=*/false, std::nullopt, kNoGnss);
+    Rebooted after(before, kStaged, false, std::nullopt, kNoGnss);
     after.rig.platform.system_power().causes = power::ResetCause::Software;
     REQUIRE(after.rig.setup() == Status::Down);
     REQUIRE_FALSE(after.rig.product.flyable());
@@ -237,7 +226,6 @@ TEST_CASE("product: a cable back on the ground stops the countdown the ring read
     REQUIRE(rig.setup() == Status::Ok);
     rig.run_for(5000);
 
-    // 90 s out leaves about 3.5 minutes, which the ring rounds up to 4.
     pull_cable_for(rig, 90000);
     REQUIRE(rig.state().power.cable_off_in_ms);
     CHECK(power::off_in_min(*rig.state().power.cable_off_in_ms) == 4);

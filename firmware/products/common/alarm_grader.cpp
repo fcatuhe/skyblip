@@ -36,16 +36,13 @@ Announcement AlarmGrader::grade(Alarm alarm, uint32_t now_ms) {
     formation_.forget_stale(now_ms);
     context_.state.formation.members = formation_.members();
 
-    // INFO: fc 15nov26 off interrupts nothing, and each target keeps its level for radar and NMEA
     if (!interrupts(alarm)) live = traffic::Level::None;
     if (announced) call_.announcement++;
-    // INFO: fc 17nov26 the tracker's level, held through a ring bounce, not the raw worst
     call_.announcing = tracker_.announced_level(now_ms);
     call_.undismissed = live;
     context_.state.alarm_call = call_;
 
     Announcement announcement{call_.announcing, announced};
-    // INFO: fc 17nov26 a paired Bravo plays its Go's calls, and grades its own only for NMEA
     if (context_.state.followed_call) {
         const annunciation::Follower::Heard heard = follower_.follow(*context_.state.followed_call);
         announcement = Announcement{heard.level, heard.announced};
@@ -73,7 +70,6 @@ bool AlarmGrader::silenced(traffic::Target& target, formation::State state) {
     return true;
 }
 
-// INFO: fc 20sep26 one record per reception: between two of them nothing new is known about it
 void AlarmGrader::record_traffic(int slot, const traffic::Target& target,
                                  const traffic::AlarmTracker::Decision& decision, uint32_t now_ms) {
     if (target.observation.at_ms == recorded_observation_ms_[slot]) return;
@@ -101,4 +97,4 @@ void AlarmGrader::record_traffic(int slot, const traffic::Target& target,
     context_.diagnostics.record(value, context_.instant(now_ms));
 }
 
-}  // namespace skyblip::common
+}

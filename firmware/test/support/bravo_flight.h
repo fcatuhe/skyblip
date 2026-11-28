@@ -1,4 +1,3 @@
-// Harness, not a test: a paired Go flying from kFlyFromMs, and the frames its Bravo stub replays.
 #ifndef SKYBLIP_TEST_SUPPORT_BRAVO_FLIGHT_H
 #define SKYBLIP_TEST_SUPPORT_BRAVO_FLIGHT_H
 
@@ -24,7 +23,6 @@ constexpr int32_t kAltitudeMslM = 900;
 constexpr int32_t kAltitudeHaeM = kAltitudeMslM + gnss::kDefaultGeoidSeparationMm / 1000;
 constexpr uint32_t kTarget = 0x4459A9;
 
-// INFO: fc 12nov26 the second the rig's k-th fix names, and its edge (Rig::push_timed_fix)
 inline uint32_t utc_of(uint32_t second) { return kBaseUtcS + second; }
 inline uint32_t edge_ms_of(uint32_t second) { return kFlyFromMs + 1000 * second; }
 
@@ -46,7 +44,6 @@ inline std::string level_target(uint32_t second, uint16_t into_ms, int32_t north
            ",\"altitude_age_ms\":0,\"flight_state\":\"airborne\",\"flight_state_age_ms\":0" + more;
 }
 
-// INFO: fc 19nov26 the Go flies on its L76K model at 2 Hz, so it transmits (Rig::bring_receiver_up)
 struct LiveReceiver {};
 constexpr LiveReceiver kLiveReceiver{};
 
@@ -59,7 +56,6 @@ struct Flight {
         begin(paired);
     }
 
-    // INFO: fc 19nov26 the receiver's bring-up takes 8 s, so the flight and its frames start later
     static constexpr uint32_t kLiveReceiverDelayMs = 10000;
 
     Flight(std::vector<BravoStub::Recorded> recording, LiveReceiver)
@@ -139,6 +135,6 @@ inline std::vector<BravoStub::Recorded> named_target_every_second(uint32_t from,
     return recording;
 }
 
-}  // namespace skyblip
+}
 
 #endif

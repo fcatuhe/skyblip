@@ -21,7 +21,6 @@ class OAuth::Grant < ApplicationRecord
       used: last_used_at?
   end
 
-  # INFO: fc 26nov26 security: approving rereads the role and session under the user's lock, so a demotion or new password lands before or after it, never between
   def self.approve(session:, client:)
     session.user.with_lock do
       if session.user.admin? && Session.exists?(session.id)
@@ -59,6 +58,5 @@ class OAuth::Grant < ApplicationRecord
   def revoke = destroy!
 
   private
-    # INFO: fc 14nov26 security: an admin's word decides who reads everybody's events, so no token outlives the consent by more than a month
     def within_approval(expiry) = [ expiry, approved_at + APPROVAL_LIFETIME ].min
 end

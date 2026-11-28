@@ -74,12 +74,10 @@ bool event_from(const json::Reader& reader, ScenarioEvent& out) {
 protocol::System system_from(const std::string& name) {
     if (name == "alptas") return protocol::System::Alptas;
     if (name == "adsl_uplink") return protocol::System::AdslUplink;
-    // INFO: fc 13nov26 ADS-B Out alone puts nothing on 868
     if (name == "adsb") return protocol::System::Unknown;
     return protocol::System::AdslDirect;
 }
 
-// INFO: fc 13nov26 core/protocol/README.md's shorthand: A is type code 4, B 3 and C 2
 bool category_from(const std::string& name, AdsbOut& out) {
     if (name.size() != 2 || name[0] < 'A' || name[0] > 'C' || name[1] < '0' || name[1] > '7')
         return false;
@@ -105,8 +103,6 @@ bool unit_from(const json::Reader& reader, ScenarioEvent& event) {
     return event.on_bravo;
 }
 
-// INFO: fc 14nov26 only a paired scenario has a Bravo aboard, and it takes its fix and its phone
-// | 27nov26 and its UTC, which the Go's world never drops
 bool fits(const ScenarioEvent& event, Product product) {
     const bool paired = product == Product::Paired;
     if (event.kind == EventKind::BravoLink) return paired;
@@ -127,7 +123,7 @@ Mode mode_from(const std::string& name) {
     return Mode::Device;
 }
 
-}  // namespace
+}
 
 bool parse_scenario(const char* json, int bytes, Scenario& parsed) {
     if (json == nullptr || bytes <= 0) return false;
@@ -196,4 +192,4 @@ bool load_scenario(const char* path, Scenario& out) {
     return parse_scenario(text.c_str(), static_cast<int>(text.size()), out);
 }
 
-}  // namespace skyblip::simulator
+}

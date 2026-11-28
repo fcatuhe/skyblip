@@ -12,4 +12,4 @@ void draw_recovery(ui::Canvas& canvas, ports::RecoveryPath path) {
     draw_keys(canvas, {recovery_button(path), ""});
 }
 
-}  // namespace skyblip::go
+}

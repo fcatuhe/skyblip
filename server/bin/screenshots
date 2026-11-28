@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-
-// The device screens on the skyBlip Go page, off the firmware's WASM (../README.md).
-
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,7 +16,6 @@ const INK = [0x14, 0x14, 0x14];
 const PAPER = [0xc9, 0xc9, 0xc4];
 const STEP_MS = 5;
 const CONTACT_MS = 120;
-// Past the prompt answer's 600 ms settle, so the next press can answer a prompt.
 const PRESS_GAP_MS = 800;
 const TAP_GAP_MS = 500;
 const PROMPT_MS = 2500;
@@ -55,7 +51,6 @@ class Device {
     this.now = 0;
   }
 
-  // A scenario from the firmware's tree, loaded before the first step as the simulator page does.
   load(file) {
     const text = readFileSync(join(firmware, "scenarios", file), "utf8");
     if (this.sim.loadScenario(text, text.length) !== 1)
@@ -85,7 +80,6 @@ class Device {
     return this.run(TAP_GAP_MS);
   }
 
-  // One press, once the prompt has settled, is what authorises.
   allow() {
     this.sim.button();
     return this.run(PRESS_GAP_MS);
@@ -109,8 +103,6 @@ class Device {
     return this;
   }
 
-  // Bearing in degrees true, range in metres, height above own ship in feet.
-  // `callsign` is what that aircraft puts on air itself, once every ten seconds.
   traffic({ bearing, range, ft = 0, kt = 110, track = 0, fpm = 0, addr, alptas = 0, callsign }) {
     const radians = (bearing * Math.PI) / 180;
     this.sim.addAircraft(
@@ -140,14 +132,12 @@ class Device {
     return this;
   }
 
-  // The pad walks off the last row back to the page the menu belongs to.
   closeMenu() {
     for (let step = 0; step < MENU_ROWS_CEILING && this.sim.menuOpen(); step++) this.tap();
     if (this.sim.menuOpen()) throw new Error("the pad never walked off the menu");
     return this;
   }
 
-  // SETTINGS opens AIRCRAFT, and AIRCRAFT holds the callsign and the aircraft address.
   openAircraftRow(row) {
     this.openMenu(PAGE.Radar, RADAR_MENU.Aircraft).press();
     for (let step = 0; step < row; step++) this.tap();
@@ -191,7 +181,6 @@ function chunk(type, body) {
   return Buffer.concat([head, tagged, crc]);
 }
 
-// One bit per pixel, ink set, so a canvas is a 1-bit colormapped PNG row for row.
 function png({ w, h, stride, bits }) {
   const raw = Buffer.alloc(h * (stride + 1));
   for (let y = 0; y < h; y++) {
@@ -219,9 +208,6 @@ function panel(device) {
 
 const OWN_CALLSIGN = "S-BLIP";
 
-// The only way a callsign reaches the device: an app writes it on the config
-// endpoint, the glass asks, and one press allows it. A write is refused unless
-// the device knows it is on the ground, so the aircraft is parked first.
 function asks(device, callsign) {
   return asksFor(device, { command: "set", callsign });
 }
@@ -240,19 +226,16 @@ function setCallsign(device, callsign) {
   return device;
 }
 
-// The device as a pilot has it after setup: named on the ground, then flown.
 function namedAndFlying(device) {
   return flying(setCallsign(device, OWN_CALLSIGN));
 }
 const CRUISE = { kt: 95, ft: 3911, track: 0, fpm: 0, dps: 0 };
 const PPS_LOST_SHOWN_MS = 15_000;
 const OWN_TRANSPONDER = "paired_own_transponder.json";
-// Bravo names a transponder after 10 s ahead of every other, and the notice follows.
 const BRAVO_NAMES_MS = 16_000;
 const LEG_MS = 47 * 60_000;
 const HEARD_MS = 20_000;
 
-// One above, one below, one level and climbing, all outside the 3 km an advisory starts at.
 function neighbours(device) {
   return device
     .traffic({ bearing: 320, range: 2600, ft: 1200, kt: 120, track: 290, addr: 0x3fa21c })
@@ -263,7 +246,6 @@ function neighbours(device) {
     });
 }
 
-// A leg long enough for the clock to read like a logbook entry, then the sky.
 function flying(device) {
   return neighbours(device.fly(CRUISE).run(LEG_MS)).run(HEARD_MS);
 }
@@ -311,7 +293,6 @@ const WALKED_PAGES = Number(
 const ADVISORY = 1;
 const MENU_ROWS_CEILING = 12;
 
-// The same sky both ways: what the ring holds, and what lies past it and past the glass.
 function farSky(device) {
   return flying(device)
     .traffic({ bearing: 8, range: 9800, ft: 400, kt: 150, track: 190, addr: 0x3d0a41 })
@@ -381,7 +362,6 @@ const scenes = [
       return brightestFlip(device);
     }
   },
-  // A wingman 60 m off the right wing, holding station: the square takes its place.
   {
     name: "formation",
     page: PAGE.Radar,
@@ -392,7 +372,6 @@ const scenes = [
         })
         .run(HEARD_MS)
   },
-  // Bravo names the transponder it hears loudest, and it is not the one the Go holds.
   {
     name: "aircraft-notice",
     page: PAGE.Radar,
@@ -454,7 +433,6 @@ const scenes = [
     shot: device =>
       setCallsign(device, OWN_CALLSIGN).fly(CRUISE).run(20_000).openMenu(PAGE.Radar)
   },
-  // POWER is the last row, set once per aircraft, so the menu slides up to it.
   {
     name: "menu-power",
     page: PAGE.Radar,
@@ -469,7 +447,6 @@ const scenes = [
     shot(device) {
       setCallsign(device, OWN_CALLSIGN);
       device.openAircraftRow(AIRCRAFT_MENU.Callsign).press();
-      // Two characters in, so the bar is under a character and not at either end.
       return device.press().press();
     }
   },
@@ -480,7 +457,6 @@ const scenes = [
     shot(device) {
       setCallsign(device, OWN_CALLSIGN);
       device.openAircraftRow(AIRCRAFT_MENU.Callsign).press();
-      // S through the letters and the digits, round to the blank the clear is armed on.
       for (let roll = 0; roll < 18; roll++) device.tap();
       return device;
     }
@@ -535,7 +511,6 @@ const scenes = [
     shot: device =>
       device.fly(CRUISE).run(20_000).openMenu(PAGE.Nearby, NEARBY_MENU.SelfTest).press()
   },
-  // The pulse gone past its second and the 10 s the mark waits: every page wears NO TX PPS.
   {
     name: "no-tx",
     page: PAGE.Radar,
@@ -553,7 +528,6 @@ const scenes = [
       device.run(25_000);
     }
   },
-  // Under the warning and above the cutoff: the cell a pilot can still land on.
   {
     name: "low-battery",
     page: PAGE.Radar,
@@ -563,7 +537,6 @@ const scenes = [
       device.run(20_000);
     }
   },
-  // The stack: the cell takes the banner and the state word it displaced reads under it.
   {
     name: "low-battery-taxi",
     page: PAGE.Radar,
@@ -573,7 +546,6 @@ const scenes = [
       device.run(20_000);
     }
   },
-  // Cable mode on the ground, the cable gone for 90 s: the ring counts down to the switch-off.
   {
     name: "cable-off",
     page: PAGE.Radar,
@@ -585,7 +557,6 @@ const scenes = [
       device.run(90_000);
     }
   },
-  // The update page's last resort: off on this page, and the next press starts the bootloader.
   {
     name: "recovery",
     powered: false,
@@ -596,7 +567,6 @@ const scenes = [
     powered: false,
     shot: device => device.fly(CRUISE).run(20_000).holdButton(HOLD_OFF_MS).run(6000)
   },
-  // Nobody asked for this power-off, so the cutoff writes its own reason on the way down.
   {
     name: "off-flat-battery",
     powered: false,
@@ -612,7 +582,6 @@ const scenes = [
   }
 ];
 
-// The other road: a cell emptied on a shelf ran no shutdown, so the refused press names it.
 async function refusedOnAShelf() {
   const device = await Device.boot({ batteryMv: 3300 });
   return png(panel(device.sleepAgain()));
@@ -620,8 +589,6 @@ async function refusedOnAShelf() {
 
 const REFUSED_ON_A_SHELF = await refusedOnAShelf();
 
-// Sixteen rows hold about two seconds of a busy sky, and a name goes out once in
-// ten, so the tape is caught on the pass one lands rather than wherever it was.
 function tapeWithANameOnIt(device) {
   const before = device.sim.txNamed();
   for (let second = 0; second < 12; second++) {
@@ -631,7 +598,6 @@ function tapeWithANameOnIt(device) {
   throw new Error("twelve seconds of tape and own-ship never named itself");
 }
 
-// The wedge flashes at a flip a second, and the inverted phase is the most ink it puts up.
 function brightestFlip(device) {
   let best = null;
   for (let flip = 0; flip < 6; flip++) {
@@ -659,7 +625,6 @@ function verify(scene, device) {
       throw new Error(`${scene.name}: ${key} is ${got[key]}, the page wants ${want[key]}`);
 }
 
-// The blips of the legend, drawn by the firmware's own widget rather than redrawn here.
 function* drawnBlips() {
   const exe = join(tmpdir(), "skyblip-blips");
   execFileSync(

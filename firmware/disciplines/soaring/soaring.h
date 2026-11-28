@@ -12,6 +12,6 @@ namespace skyblip::discipline::soaring {
 traffic::Level grade(const model::Ownship& own, const model::AircraftObservation& target,
                      uint32_t now_ms);
 
-}  // namespace skyblip::discipline::soaring
+}
 
 #endif

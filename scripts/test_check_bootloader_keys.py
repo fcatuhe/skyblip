@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for check_bootloader_keys.py, on the keys in firmware/keys/.
-
-    python3 scripts/test_check_bootloader_keys.py
-"""
 import base64
 import pathlib
 import sys
@@ -30,7 +26,6 @@ def bootloader(*pems):
 
 class CheckBootloaderKeys(unittest.TestCase):
     def test_the_hash_of_a_key_is_the_keyhash_its_images_carry(self):
-        # imgtool dumpinfo on CI's images reads KEYHASH 212602f2... for development, 88a4bef5... for production.
         self.assertTrue(check_bootloader_keys.pem_key(DEVELOPMENT).startswith("212602f2"))
         self.assertTrue(check_bootloader_keys.pem_key(PRODUCTION).startswith("88a4bef5"))
 

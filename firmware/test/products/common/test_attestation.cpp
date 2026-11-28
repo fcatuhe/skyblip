@@ -1,4 +1,3 @@
-// The unit signing the firmware it runs for skyblip.eu, with no prompt, as the attest frame asks.
 #include <optional>
 #include <string>
 
@@ -27,7 +26,6 @@ constexpr uint16_t kChromePayloadBytes = 495;
 constexpr uint8_t kGo = static_cast<uint8_t>(dfu::Product::Go);
 constexpr uint8_t kPlus = static_cast<uint8_t>(identity::Variant::Plus);
 
-// INFO: fc 14nov26 the config endpoint of a unit running the vectors' 0.3.0+1234
 struct Desk {
     platform::host::Link link;
     platform::host::Watchdog watchdog;
@@ -76,9 +74,8 @@ crypto::Ed25519::Signature signature_in(const std::string& frame) {
     return signature;
 }
 
-}  // namespace
+}
 
-// Ed25519 is deterministic, so the unit's signature is the one the server's suite checks.
 TEST_CASE("attestation: the unit signs the vectors' attestation byte for byte, with no prompt" *
           doctest::test_suite("main")) {
     Desk desk(Identity::kSerial);
@@ -114,7 +111,6 @@ TEST_CASE("attestation: a development build signs release false, and the signatu
             .bytes()));
 }
 
-// A Plus whose haptic driver stops answering signs standard, so the server sees the part go.
 TEST_CASE("attestation: the signature covers the variant the unit found at this boot") {
     Desk desk(Identity::kSerial);
     desk.config.set_variant(identity::Variant::Standard);
@@ -137,7 +133,6 @@ TEST_CASE("attestation: the signature covers the variant the unit found at this 
             .bytes()));
 }
 
-// An activated unit transmits, so it keeps the flight gate every identity command keeps.
 TEST_CASE("attestation: an activated unit refuses in flight, and one with no fix answers") {
     Desk flying(Identity::kSerial);
     flying.config.set_flight_state(flight::FlightState::Airborne);
@@ -167,8 +162,6 @@ TEST_CASE("attestation: an attest without a server nonce is invalid") {
     CHECK(desk.say("{\"command\":\"attest\"}") == refusal("invalid"));
 }
 
-// An iPhone's 182 bytes carry the frame, and a link one byte short of it is told before any
-// signing.
 TEST_CASE("attestation: a link that cannot carry the frame is answered small_mtu, not a drop") {
     Desk desk(Identity::kSerial);
     desk.link.declare_payload_bytes(comms::IdentityLink::kAttestationFrameBytes - 1);
@@ -176,7 +169,6 @@ TEST_CASE("attestation: a link that cannot carry the frame is answered small_mtu
     CHECK(desk.config.link_drops() == 0);
 }
 
-// The widest version makes the widest frame, the size attest checks.
 TEST_CASE("attestation: the frame at the widest version is exactly the size checked") {
     Desk desk(Identity::kSerial);
     desk.dfu.running_image_version = dfu::kWidestVersion;

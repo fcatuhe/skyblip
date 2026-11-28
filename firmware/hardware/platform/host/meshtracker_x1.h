@@ -11,7 +11,6 @@
 
 namespace skyblip::platform::host {
 
-// INFO: fc 12nov26 the X1's two driven parts on lines: the radio's three, and the haptic enable
 class MeshtrackerX1Gpio : public io::Gpio {
    public:
     MeshtrackerX1Gpio(models::Lr2021& radio, models::Drv2605& haptic)
@@ -77,7 +76,6 @@ class MeshtrackerX1 {
         sensor_bus_.attach(models::Drv2605::kAddress, haptic_);
     }
 
-    // INFO: fc 12nov26 the reset causes, the button and the cell need no bring-up on the host
     void begin_wake() {}
 
     Status begin() {
@@ -118,7 +116,6 @@ class MeshtrackerX1 {
     bool read_divider_mv(uint16_t& out_mv) { return battery_.read_mv(out_mv); }
     bool external_power() const { return battery_.external_power; }
 
-    // INFO: fc 12nov26 the board probes these three itself, as it does on silicon
     Status begin_result{Status::Ok};
     int begins{0};
 
@@ -153,6 +150,6 @@ class MeshtrackerX1 {
     bool button_down_{false};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

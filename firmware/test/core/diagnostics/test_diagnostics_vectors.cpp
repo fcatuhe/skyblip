@@ -1,4 +1,3 @@
-// The bytes each diagnostics record is written as, pinned to the vectors the host decoder reads.
 #include <cstdint>
 #include <vector>
 
@@ -438,10 +437,8 @@ std::vector<std::vector<uint8_t>> written() {
             bytes_of(record_of(screening(), at)), bytes_of(record_of(drain(), at))};
 }
 
-}  // namespace
+}
 
-// scripts/test_blip.py decodes the same vectors to the schema's keys, so either side drifting
-// fails.
 TEST_CASE("diagnostics: every record type is written as the bytes the host decoder is held to") {
     const std::vector<std::vector<uint8_t>> pinned = HexVectors(kPath).frames("records");
     const std::vector<std::vector<uint8_t>> records = written();

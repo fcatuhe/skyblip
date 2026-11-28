@@ -5,7 +5,6 @@
 
 namespace skyblip::ports {
 
-// INFO: fc 20nov26 append bits: products/skyblip_go/product.h asserts each self-test row's shift
 enum class Capability : uint32_t {
     None = 0,
     Rf = 1u << 0,
@@ -46,6 +45,6 @@ constexpr Capabilities without(Capabilities set, Capabilities removed) {
     return static_cast<Capabilities>(static_cast<uint32_t>(set) & ~static_cast<uint32_t>(removed));
 }
 
-}  // namespace skyblip::ports
+}
 
 #endif

@@ -35,6 +35,6 @@ struct Roles {
     Capabilities capabilities{Capability::None};
 };
 
-}  // namespace skyblip::ports
+}
 
 #endif

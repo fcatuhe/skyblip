@@ -1,10 +1,3 @@
-// End-to-end host scenario (no hardware): the full skyBlip Go air-side pipeline.
-//   GNSS NMEA -> Ownship
-//   ADS-L direct RX (scramble+crc+manchester over a BER channel) -> observation -> table
-//   alarm assessment -> $PFLAA/$PFLAU to the EFB link
-//   ADS-L uplink RX -> observation -> table dedup/merge
-// This is the "run all of core/ headless" harness and doubles as
-// the composition sanity check that everything fits together with no #ifdef.
 #include <cstring>
 #include <string>
 
@@ -53,35 +46,26 @@ model::Ownship own_from_gnss(const char* rmc, const char* gga, const char* gsa) 
     own.flight_state = 2;
     return own;
 }
-}  // namespace
+}
 
 TEST_CASE("scenario: GNSS -> own, direct ADS-L RX over BER channel -> alarm -> NMEA") {
-    // 1) own-ship from GNSS
     model::Ownship own = own_from_gnss(kRmc, kGga, kGsa3d);
     REQUIRE(own.fix_valid);
 
-    // 2) an intruder ~800 m north, co-altitude, head-on. Own-ship is tracking
-    //    north at 50 kt; the intruder tracks south at the same speed, so the two
-    //    close at about 51 m/s and meet in under the urgent time to impact. It
-    //    used to be a copy of own-ship displaced north, which is a chase at a
-    //    constant 800 m and alarms for the range alone - the assertion below
-    //    says which of the two this fixture means.
     model::Ownship intruder_state = own;
     intruder_state.latitude_1e7 =
         own.latitude_1e7 + static_cast<int32_t>((int64_t)800 * 1000000 / 11132);
-    intruder_state.track_cdeg = 18000;  // due south
+    intruder_state.track_cdeg = 18000;
     intruder_state.utc_s = own.utc_s;
     adsl::Packet tx;
-    protocol::from_own(tx, intruder_state, 0xC5D804, /*table=*/6, /*cat=*/4);
+    protocol::from_own(tx, intruder_state, 0xC5D804, 6, 4);
     tx.scramble();
     tx.set_crc();
 
-    // 3) go over the air: manchester encode 24 data bytes, inject light BER,
-    //    manchester decode, CRC-correct, verify, descramble.
     uint8_t coded[48];
     wire::manchester_encode(tx.data, adsl::Packet::kDataBytes, coded);
     wire::RfChannel channel(12345);
-    channel.apply_bit_error_rate(coded, sizeof(coded), 0.002);  // ~0.2% chip errors
+    channel.apply_bit_error_rate(coded, sizeof(coded), 0.002);
 
     uint8_t frame[adsl::Packet::kDataBytes];
     uint8_t error[adsl::Packet::kDataBytes];
@@ -89,7 +73,6 @@ TEST_CASE("scenario: GNSS -> own, direct ADS-L RX over BER channel -> alarm -> N
     adsl::Packet rx;
     REQUIRE(adsl::receive(frame, error, rx) == wire::Status::Ok);
 
-    // 4) decode -> observation -> table
     model::AircraftObservation observation;
     REQUIRE(protocol::to_observation(rx, events::Stamp{own.utc_s, 500, true}, -80,
                                      model::Source::AdslDirect, observation));
@@ -101,8 +84,6 @@ TEST_CASE("scenario: GNSS -> own, direct ADS-L RX over BER channel -> alarm -> N
     REQUIRE(index >= 0);
     CHECK(table.count() == 1);
 
-    // 5) alarm: an aircraft 800 m away and co-altitude is an advisory, and the
-    //    closure beside it comes off the relative velocity vector.
     traffic::AlarmAssessment assessment = traffic::assess(own, observation, own.fix_at_ms);
     CHECK(assessment.valid);
     CHECK(assessment.relative_distance_m > 700);
@@ -111,8 +92,6 @@ TEST_CASE("scenario: GNSS -> own, direct ADS-L RX over BER channel -> alarm -> N
     CHECK(assessment.closing_mps > 40);
     CHECK(assessment.level == traffic::Level::Advisory);
 
-    // The same aircraft flying the way we are: the gap is not closing, and it is
-    // an advisory all the same, because it is there.
     model::AircraftObservation chase = observation;
     chase.track_c9 = to_cordic9(CentiDegrees(own.track_cdeg)).value;
     const traffic::AlarmAssessment following = traffic::assess(own, chase, own.fix_at_ms);
@@ -121,7 +100,6 @@ TEST_CASE("scenario: GNSS -> own, direct ADS-L RX over BER channel -> alarm -> N
 
     table.at(index)->alarm_level = assessment.level;
 
-    // 6) NMEA out to the EFB link
     platform::host::Link efb;
     efb.raise_link(1);
     char buffer[128];
@@ -146,10 +124,9 @@ TEST_CASE("scenario: uplink RX merges with direct RX (dedup, prefer direct)") {
 
     traffic::TrafficTable table;
 
-    // First seen only via uplink (relayed from a ground station).
     model::AircraftObservation up{};
     up.address = 0x3FBEEF;
-    up.address_mapping_table = 5;  // ICAO (from ADS-B via uplink)
+    up.address_mapping_table = 5;
     up.position_valid = true;
     up.latitude_1e7 = own.latitude_1e7 + 50000;
     up.longitude_1e7 = own.longitude_1e7;
@@ -157,7 +134,6 @@ TEST_CASE("scenario: uplink RX merges with direct RX (dedup, prefer direct)") {
     up.source = model::Source::AdslUplink;
     up.received.at_s = own.utc_s;
 
-    // Encode+decode through the real uplink codec (the anti-drift lock).
     protocol::AdslUplink codec;
     uint8_t packet[protocol::AdslUplink::kPacketBytes];
     REQUIRE(codec.encode(&up, 1, own.utc_s, 300, 0x00FFFE, adsl::kAddressTableManufacturerFirst,
@@ -170,11 +146,10 @@ TEST_CASE("scenario: uplink RX merges with direct RX (dedup, prefer direct)") {
     table.update(decoded[0], own.utc_s);
     CHECK(table.at(table.find(5, 0x3FBEEF))->observation.source == model::Source::AdslUplink);
 
-    // Later the same aircraft is heard directly on M-band -> prefer direct.
     model::AircraftObservation direct = decoded[0];
     direct.source = model::Source::AdslDirect;
     direct.received.at_s = own.utc_s + 1;
     table.update(direct, own.utc_s + 1);
-    CHECK(table.count() == 1);  // merged, not duplicated
+    CHECK(table.count() == 1);
     CHECK(table.at(table.find(5, 0x3FBEEF))->observation.source == model::Source::AdslDirect);
 }

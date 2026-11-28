@@ -54,7 +54,6 @@ RecordStore::Tail RecordStore::tail_of(uint32_t sector, uint32_t session_id) {
     return tail;
 }
 
-// INFO: fc 20sep26 no CRC on a diagnostics slot: only the end marker says the tail is whole
 RecordStore::Tail RecordStore::diagnostics_tail_of(uint32_t sector) {
     Tail tail{};
     tail.records = frontier_slot(sector);
@@ -135,7 +134,6 @@ Append RecordStore::abandon(uint32_t sector) {
     return Append::Fault;
 }
 
-// INFO: fc 20sep26 the claim waits for the first record: opening a session must not touch flash
 void RecordStore::begin_session(uint32_t session_id) {
     session_id_ = session_id;
     writing_ = true;
@@ -161,7 +159,6 @@ Append RecordStore::append(const uint8_t* records, uint32_t count, uint32_t now_
     return Append::Ok;
 }
 
-// INFO: fc 03oct26 a claim writes one record, so a rotation's gap lands where it always did
 uint32_t RecordStore::run_slots() const {
     if (!claimed_ || ring_.sector_exhausted()) return 1;
     const uint32_t first = ring_.slot();
@@ -371,12 +368,10 @@ void RecordStore::continue_read() {
     }
 }
 
-// INFO: fc 17nov26 a record keeps its index while the ring recycles the sectors before it
 uint32_t RecordStore::first_kept(uint32_t session_id) const {
     return pool_.allocator().recycled_sectors(owner_, session_id) * ring_.slots_per_sector();
 }
 
-// INFO: fc 17nov26 a window takes several passes, and the ring may recycle its front between two
 void RecordStore::skip_recycled() {
     const comms::LogWindow& window = reading_.window;
     const uint32_t first = first_kept(reading_.session);
@@ -403,4 +398,4 @@ bool RecordStore::read_records(uint32_t session_id, uint32_t from, int count) {
     return true;
 }
 
-}  // namespace skyblip::common
+}

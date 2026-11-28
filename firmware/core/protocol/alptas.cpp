@@ -24,7 +24,6 @@ uint8_t alptas_flight_state(uint8_t alptas_airborne) {
     }
 }
 
-// INFO: fc 17nov26 G.1.4 has no urgency short of distress, so Pan-Pan shows as an emergency too
 uint8_t alptas_urgency_to_emergency(uint8_t alptas_urgency) {
     switch (alptas_urgency) {
         case alptas::kUrgencyPanPan:
@@ -33,7 +32,6 @@ uint8_t alptas_urgency_to_emergency(uint8_t alptas_urgency) {
     }
 }
 
-// INFO: fc 17nov26 the fix field counts quarter seconds modulo 16 s, and a frame goes out by 1.2 s
 int32_t alptas_fix_age_ms(uint8_t fix_quarters, const events::Stamp& heard) {
     if (!heard.phase_valid) return 0;
     const uint32_t heard_quarter = heard.at_s * 4u + heard.into_ms / 250u;
@@ -78,7 +76,6 @@ void to_observation(const alptas::Position& position, uint32_t rx_utc_s, uint32_
     out.position_valid = true;
 }
 
-// INFO: fc 17nov26 a wrong key reads as rated, and lands within radio range once in 130
 bool heard_from_range(const alptas::Position& position, int32_t reference_latitude_1e7,
                       int32_t reference_longitude_1e7) {
     if (position.sil == 0 && position.sda == 0 && position.nic == 0) return true;

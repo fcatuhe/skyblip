@@ -70,4 +70,4 @@ void ShutdownSequencer::tick(uint32_t now_ms, bool button_down, bool pad_down) {
     }
 }
 
-}  // namespace skyblip::power
+}

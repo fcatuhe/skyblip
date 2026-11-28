@@ -23,4 +23,4 @@ uint8_t adsb_emitter_to_own_category(uint8_t type_code, uint8_t emitter_category
     }
 }
 
-}  // namespace skyblip::protocol
+}

@@ -1,4 +1,3 @@
-// INFO: fc 12nov26 a reading of core/comms/log_link.cpp: list, read windows, and the chunk sizes it plans
 const RECORD_BYTES = 24;
 const MAX_RECORDS_PER_CHUNK = 19;
 const MAX_READ_CHUNKS = 8;

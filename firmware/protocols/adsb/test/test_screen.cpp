@@ -1,4 +1,3 @@
-// The screen a radio thread runs before the queue: the decoder's own refusals, and nothing more.
 #include <algorithm>
 #include <cstdint>
 #include <iterator>
@@ -62,7 +61,6 @@ TEST_CASE("adsb screen: a damaged DF17 or DF11 fails the parity, an unread forma
     }
 }
 
-// A screen that refused what receive() reads would lose traffic no counter shows.
 TEST_CASE("adsb screen: it refuses only what receive() refuses, over every format and noise") {
     uint32_t state = 0x2545F491u;
     for (int round = 0; round < 20000; round++) {
@@ -95,8 +93,6 @@ TEST_CASE("adsb screen: one flipped bit past the DF field is repaired to the sou
     }
 }
 
-// Every pair of the 107 bits past the DF field has a syndrome of its own, so none is repaired
-// wrong.
 TEST_CASE("adsb screen: any two flipped bits past the DF field are repaired to the sound frame") {
     const Squitter sound = sealed(squitter(kAddress, 5, 4));
     for (uint8_t first = 6; first <= 112; first++) {
@@ -112,7 +108,6 @@ TEST_CASE("adsb screen: any two flipped bits past the DF field are repaired to t
     }
 }
 
-// DO-260B 2.2.4.3.4.7.3.a: a repair never touches the DF, and three errors are beyond two bits.
 TEST_CASE("adsb screen: three flipped bits, a DF bit and an all-call are never repaired") {
     const Squitter sound = sealed(squitter(kAddress, 5, 4));
     Squitter thrice = sound;

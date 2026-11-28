@@ -25,7 +25,6 @@ class Ownship::Widget
   end
 
   private
-    # INFO: fc 18oct26 skyship.cpp static_asserts these exact sizes, the screens measure off them
     def compilable?(ownship)
       ownship.fits_device? && [ ownship.width, ownship.height, ownship.hot_spot ] == [ Ownship::SPAN, Ownship::ROWS, Ownship::ROWS_TO_NOSE ]
     end

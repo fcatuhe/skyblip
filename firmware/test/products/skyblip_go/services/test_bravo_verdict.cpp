@@ -1,4 +1,3 @@
-// One verdict on a paired Bravo, from its health: the radar, nearby and status agree.
 #include <string>
 
 #include "core/comms/peer.h"
@@ -31,9 +30,8 @@ bool status_says(Flight& flight, const char* bravo) {
            std::string::npos;
 }
 
-}  // namespace
+}
 
-// The radar once said MOVE OUT, and walking a Bravo with a dead receiver outdoors fixes nothing.
 TEST_CASE(
     "bravo verdict: a Bravo with no UTC and a silent receiver reads GPS OFF on the radar, "
     "on nearby and in status" *
@@ -49,7 +47,6 @@ TEST_CASE(
     CHECK(row_reads(nearby(flight), "GPS OFF"));
 }
 
-// Bravo places its ADS-B on the Go's position, so a Bravo with no fix of its own still relays it.
 TEST_CASE(
     "bravo verdict: a live Bravo still finding its fix keeps its B, and nearby counts its "
     "traffic") {
@@ -66,7 +63,6 @@ TEST_CASE(
     CHECK(row_reads(glass, "TFC", 1));
 }
 
-// With no position to place it on, its own or the Go's, Bravo exports nothing, so a B would lie.
 TEST_CASE(
     "bravo verdict: a Bravo with UTC and no position to place its ADS-B on says FINDS FIX, "
     "with no B and no tone") {
@@ -86,7 +82,6 @@ TEST_CASE(
     CHECK(row_reads(nearby(flight), "FINDS FIX"));
 }
 
-// A Bravo in a bag shows its red lamp to nobody, whatever else is wrong with it.
 TEST_CASE("bravo verdict: a lost Bravo on a low cell says its cell over why it is lost") {
     Flight flight;
     flight.tango.bravo.health.utc_valid = false;

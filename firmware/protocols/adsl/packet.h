@@ -10,7 +10,6 @@
 
 namespace skyblip::adsl {
 
-// INFO: fc 13nov26 F.2.2's address mapping tables, where 9 to 63 are manufacturer pages 0 to 54
 constexpr uint8_t kAddressTableRandom = 0;
 constexpr uint8_t kAddressTableIcao = 5;
 constexpr uint8_t kAddressTableFlarm = 6;
@@ -23,11 +22,9 @@ constexpr uint8_t manufacturer_page_table(uint8_t page) {
     return static_cast<uint8_t>(kAddressTableManufacturerFirst + page);
 }
 
-// INFO: fc 13nov26 G.1.4 codes "no emergency" as 1, so 0 is "undefined", not "all well"
 constexpr uint8_t kEmergencyNone = 1;
 constexpr uint8_t kEmergencyGeneral = 2;
 
-// INFO: fc 13nov26 G.1.14 prints HFOM = 2 * HDOP * UERE with a UERE of 6 m
 constexpr uint32_t kUereCm = 600;
 
 using wire::BitField;
@@ -37,18 +34,14 @@ struct __attribute__((packed)) Packet {
     static constexpr uint8_t kPayloadBytes = 20;
     static constexpr uint8_t kCrcCoverBytes = 1 + kPayloadBytes;
     static constexpr uint8_t kDataBytes = kCrcCoverBytes + 3;
-    // INFO: fc 18nov26 F.2's 40 bits and G.2's 56 are 12 bytes, so a Status packet is 16
     static constexpr uint8_t kStatusDataBytes = 1 + 12 + 3;
-    // INFO: fc 09nov26 on air the two sync bytes and the length byte go ahead of the data
     static constexpr uint8_t kTxBytes = 3 + kDataBytes;
     static constexpr uint8_t kPayloadTypePosition = 0x02;
     static constexpr uint8_t kPayloadTypeStatus = 0x03;
-    // INFO: fc 13nov26 E.1.1 numbers Issue 2 as 1, and the Status payload first appears in Issue 2
     static constexpr uint8_t kProtocolVersionIssue1 = 0;
     static constexpr uint8_t kProtocolVersionIssue2 = 1;
     static constexpr uint8_t kMaxProtocolVersion = kProtocolVersionIssue2;
     static constexpr uint8_t kProtocolVersionMask = 0x0F;
-    // INFO: fc 13nov26 E.1: version bits 0-3, signature bit 4, key index bits 5-6, FEC bit 7
     static constexpr uint8_t kSignatureFlag = 0x10;
     static constexpr int kKeyIndexShift = 5;
     static constexpr uint8_t kKeyIndexMask = 0x03;
@@ -83,7 +76,6 @@ struct __attribute__((packed)) Packet {
         };
     };
 
-    // INFO: fc 09nov26 offsets count from payload bit 0: 40 bits of F.2 header, then G.1
     static constexpr uint16_t kTrafficOffset = 40;
     static constexpr BitField kAddressMappingTableField{8, 6};
     static constexpr BitField kAddressField{14, 24};
@@ -111,7 +103,6 @@ struct __attribute__((packed)) Packet {
     static constexpr Exponential kAltitudeCode{12, 2, false};
     static constexpr Exponential kClimbCode{6, 2, true};
 
-    // INFO: fc 09nov26 G.1.5: a latitude step is 1/93206 degree, a longitude step 1/46603
     static constexpr int64_t kLatitudeStepsPerDegree = 93206;
     static constexpr int64_t kLongitudeStepsPerDegree = 46603;
 
@@ -145,9 +136,7 @@ struct __attribute__((packed)) Packet {
     bool is_relay() const { return field(kRelayField) != 0; }
     void set_relay(uint8_t relay = 1) { set_field(kRelayField, relay); }
 
-    // INFO: fc 22nov26 Issue 2's marker 0x800000 is outside Issue 1 coordinate bounds
     static constexpr uint32_t kPositionInvalidCode = 0x800000;
-    // INFO: fc 13nov26 Issue 1 marked no fix 0xFFFFFF, one step west or south of zero in Issue 2
     static constexpr uint32_t kIssue1PositionInvalidCode = 0xFFFFFF;
     bool has_position() const {
         const uint32_t latitude = field(kLatitudeField);
@@ -170,7 +159,6 @@ struct __attribute__((packed)) Packet {
     static constexpr uint16_t kSpeedInvalidCode = 0xFF;
     static constexpr uint16_t kClimbInvalidCode = 0x1FF;
     static constexpr uint16_t kAltitudeInvalidCode = 0x3FFF;
-    // INFO: fc 22nov26 Issue 1 G.1 leaves negative zero as the only spare code for absent climb
     static constexpr uint16_t kIssue1ClimbInvalidCode = 0x100;
     static constexpr int32_t kAltitudeOffsetM = 320;
 
@@ -187,7 +175,6 @@ struct __attribute__((packed)) Packet {
     }
     void set_speed_invalid() { set_field(kSpeedField, kSpeedInvalidCode); }
 
-    // INFO: fc 20nov26 G.1.7 altitude is height above the WGS-84 ellipsoid, never pressure altitude
     int32_t altitude_m() const;
     void set_altitude_m(int32_t altitude);
     bool has_altitude() const {
@@ -209,12 +196,10 @@ struct __attribute__((packed)) Packet {
     uint16_t track_c9() const { return static_cast<uint16_t>(field(kTrackField)); }
     void set_track_c9(uint16_t track) { set_field(kTrackField, track); }
 
-    // INFO: fc 20nov26 G.1.10 to G.1.15 code 0 as unknown, so a block left zero claims nothing
     static constexpr uint8_t kDesignAssuranceNone = 0;
 
     static uint8_t horizontal_accuracy_code(uint32_t hfom_cm);
     static uint8_t vertical_accuracy_code(uint32_t vfom_cm);
-    // INFO: fc 13nov26 Issue 1 G.1.15 drew GVA 3 at 15 m, where Issue 2 draws it at 10 m
     static uint8_t issue1_vertical_accuracy_code(uint32_t vfom_cm);
 
     void set_integrity_unknown();
@@ -223,7 +208,6 @@ struct __attribute__((packed)) Packet {
         return bytes == kDataBytes || bytes == kStatusDataBytes;
     }
 
-    // INFO: fc 18nov26 D.1.1's Packet Length: 16 for a Status, 24 for Traffic and payload 66
     uint8_t data_bytes() const {
         return payload_type == kPayloadTypeStatus ? kStatusDataBytes : kDataBytes;
     }
@@ -242,18 +226,15 @@ wire::Status receive(const uint8_t* frame, const uint8_t* erasures, Packet& out,
                      uint8_t data_bytes = Packet::kDataBytes);
 bool length_allows(uint8_t length_heard, uint8_t length_erasures, uint8_t data_bytes);
 
-// INFO: fc 23nov26 receive may check both codeword sizes, so both buffers need kDataBytes
 wire::Status receive_as_heard(const uint8_t* frame, const uint8_t* erasures, uint8_t length_heard,
                               uint8_t length_erasures, Packet& out);
 
-// INFO: fc 20nov26 G.1.1 counts quarters of a 15 s cycle, and the position must be that quarter's
 static constexpr uint32_t kTimestampCycleS = 15;
 static constexpr uint32_t kTimestampQuarterMs = 250;
 uint8_t timestamp_code(uint32_t utc_s, int32_t lead_ms);
 
 uint32_t hfom_cm(uint16_t hdop_e2);
 
-// INFO: fc 13nov26 E.1.1: the lowest issue whose encoding of this clear payload means the same
 uint8_t lowest_version(const Packet& packet);
 bool issue2_category(uint8_t aircraft_category);
 
@@ -264,7 +245,6 @@ struct Integrity {
     uint8_t horizontal_accuracy{0};
     uint8_t vertical_accuracy{0};
     uint8_t velocity_accuracy{0};
-    // INFO: fc 13nov26 E.1.1: a VFOM of 10 to 15 m is GVA 2 in Issue 2 and 3 in Issue 1
     bool vertical_accuracy_issue2_only{false};
 };
 
@@ -287,7 +267,6 @@ struct Traffic {
     Integrity integrity;
 };
 
-// INFO: fc 13nov26 the F.2.2 table is the integrator's registry assignment, so it has no default
 void encode_traffic(Packet& packet, uint8_t address_mapping_table, const Traffic& traffic);
 wire::Status decode_traffic(const Packet& packet, Traffic& out);
 
@@ -297,11 +276,10 @@ ReceiveClass receive_class(int heard_permille);
 namespace conspicuity {
 constexpr uint8_t kFlarm = 1u << 0;
 constexpr uint8_t kAdsb1090 = 1u << 4;
-}  // namespace conspicuity
+}
 
 enum class Transponder : uint8_t { None = 0, ModeC = 1, ModeS = 2 };
 
-// INFO: fc 13nov26 a G.2 field left out sends its zero code: no Mobile and no FIS-B
 struct StatusReport {
     ReceiveClass m_band{ReceiveClass::None};
     ReceiveClass o_band_ldr{ReceiveClass::None};

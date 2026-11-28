@@ -1,12 +1,6 @@
-// The ADS-L position packet end to end, a radio protocol checked with no RF
-// hardware in the room: the channel is an injectable bit error rate, and the
-// packet has to survive it or say that it did not. What these separate is a
-// *detected failure*, a frame dropped and counted, from a *silent
-// miscorrection*, a frame that decodes to a plausible aircraft somewhere it is
-// not. Only the second one collides with anybody.
-#include <cstdlib>  // std::abs - libc++ pulls it in transitively, libstdc++ does not
+#include <cstdlib>
 #include <cstring>
-#include <initializer_list>  // same: a braced list in a range-for needs it named
+#include <initializer_list>
 #include <utility>
 
 #include "doctest/doctest.h"
@@ -20,17 +14,17 @@ adsl::Packet make_reference() {
     adsl::Packet packet;
     packet.reset();
     packet.set_address(0x123456);
-    packet.set_address_mapping_table(6);  // FLARM/ALP-TAS table
-    packet.timestamp = 4 * 4;             // 4.0 s
-    packet.flight_state = 2;              // airborne
-    packet.aircraft_category = 4;         // glider
+    packet.set_address_mapping_table(6);
+    packet.timestamp = 4 * 4;
+    packet.flight_state = 2;
+    packet.aircraft_category = 4;
     packet.emergency = 1;
-    packet.set_latitude_1e7(481234500);  // 48.12345 deg
-    packet.set_longitude_1e7(81234500);  //  8.12345 deg
+    packet.set_latitude_1e7(481234500);
+    packet.set_longitude_1e7(81234500);
     packet.set_altitude_m(1234);
     packet.set_speed_q(45 * 4);
-    packet.set_climb_e8(-44);  // -5.5 m/s
-    packet.set_track_c9(256);  // 180 deg
+    packet.set_climb_e8(-44);
+    packet.set_track_c9(256);
     packet.source_integrity = 3;
     packet.design_assurance = 2;
     packet.navigation_integrity = 11;
@@ -39,7 +33,7 @@ adsl::Packet make_reference() {
     packet.velocity_accuracy = 2;
     return packet;
 }
-}  // namespace
+}
 
 TEST_CASE("adsl: field accessors round-trip through the wire layout") {
     adsl::Packet packet = make_reference();
@@ -62,10 +56,8 @@ TEST_CASE("adsl: scramble+crc, then descramble+check round-trip is lossless (BER
     adsl::Packet golden = packet;
     packet.scramble();
     packet.set_crc();
-    // On air these 21 bytes ride. The RX recomputes.
     CHECK(packet.crc_ok());
     packet.descramble();
-    // payload identical to golden (compare the scrambled region bytes)
     CHECK(std::memcmp(packet.payload, golden.payload, 20) == 0);
     CHECK(packet.address() == golden.address());
     CHECK(packet.latitude_1e7() == golden.latitude_1e7());
@@ -76,7 +68,6 @@ TEST_CASE("adsl: single-bit error is corrected via CRC syndrome") {
     packet.scramble();
     packet.set_crc();
     uint8_t error[adsl::Packet::kDataBytes] = {0};
-    // flip a data bit (in the CRC-covered region)
     packet.data[7] ^= 0x08;
     CHECK_FALSE(packet.crc_ok());
     int corrected = packet.correct(error, 6);
@@ -90,7 +81,6 @@ TEST_CASE("adsl: multi-bit errors within flagged (weak) bits are corrected") {
     packet.set_crc();
     uint8_t* data = packet.data;
     uint8_t error[adsl::Packet::kDataBytes] = {0};
-    // flip 3 bits and mark them weak (as a Manchester decoder would)
     struct BitLocation {
         int byte;
         uint8_t mask;
@@ -172,7 +162,6 @@ TEST_CASE("adsl: receive repairs the frame the air delivered and hands back the 
     CHECK(adsl::receive(frame, erasures, heard) == wire::Status::Crc);
 }
 
-// G.1.5 steps: 93206 to a degree of latitude, 46603 of longitude. A position takes the nearest.
 TEST_CASE("adsl: a position goes out as the nearest whole G.1.5 step") {
     adsl::Packet packet{};
     packet.reset();
@@ -185,11 +174,6 @@ TEST_CASE("adsl: a position goes out as the nearest whole G.1.5 step") {
 }
 
 TEST_CASE("adsl: Monte-Carlo BER, detected vs silent miscorrection accounting") {
-    // Push random-ish bit errors, some flagged (weak) and some not, and count:
-    //   good      = decoded to the exact original codeword
-    //   detected  = !crc_ok() after correct() (safe: we know it failed)
-    //   silent    = crc_ok() but payload != original (the DANGER mode)
-    // We assert silent miscorrection stays rare and is *counted*, never hidden.
     wire::Random random(0xC0FFEE);
     const int kTrials = 20000;
     int good = 0, detected = 0, silent = 0;
@@ -204,8 +188,7 @@ TEST_CASE("adsl: Monte-Carlo BER, detected vs silent miscorrection accounting") 
         uint8_t* data = rx.data;
         uint8_t error[adsl::Packet::kDataBytes] = {0};
 
-        // Inject up to 3 bit errors, and flag ~70% of them as weak.
-        int errors = (random.next() % 4);  // 0..3
+        int errors = (random.next() % 4);
         for (int injected = 0; injected < errors; injected++) {
             int bit = random.next() % (adsl::Packet::kDataBytes * 8);
             int byte = bit >> 3;
@@ -223,40 +206,30 @@ TEST_CASE("adsl: Monte-Carlo BER, detected vs silent miscorrection accounting") 
         else if (!crc_ok)
             detected++;
         else
-            silent++;  // crc_ok but wrong -> silent miscorrection
+            silent++;
     }
 
     MESSAGE("good=" << good << " detected=" << detected << " silent=" << silent);
     CHECK(good > 0);
-    // A 24-bit CRC bounds the silent-miscorrection probability ~2^-24 per random
-    // codeword. With only <=3 injected bits it must be essentially zero here.
     CHECK(silent <= 2);
 }
-
-// --- ADS-L 4 SRD860 issue 2, G.1.7 / G.1.8 / G.1.9 -------------------------
-// The three exponential fields each have an "invalid" code, and Exponential::encode
-// saturates at exactly that code. The spec is explicit that an out-of-range
-// measurement encodes the LIMIT and that "invalid" means unavailable, so
-// saturation must stop one short. These pin that apart.
 
 TEST_CASE("adsl: an over-range altitude encodes the limit, not 'unavailable'") {
     adsl::Packet packet{};
     packet.reset();
-    // G.1.7 worked example: 61104 m or more -> 0x3ffe, invalid -> 0x3fff.
     packet.set_altitude_m(61104);
     CHECK(packet.has_altitude());
-    packet.set_altitude_m(100000);  // far past the maximum
+    packet.set_altitude_m(100000);
     CHECK(packet.has_altitude());
     packet.set_altitude_m(2000000000);
     CHECK(packet.has_altitude());
-    // And the spec's other examples still round-trip.
     packet.set_altitude_m(0);
     CHECK(packet.altitude_m() == 0);
     packet.set_altitude_m(1000);
     CHECK(packet.altitude_m() == 1000);
     packet.set_altitude_m(-320);
     CHECK(packet.altitude_m() == -320);
-    packet.set_altitude_m(-5000);  // below the minimum clamps to it, not to invalid
+    packet.set_altitude_m(-5000);
     CHECK(packet.altitude_m() == -320);
     CHECK(packet.has_altitude());
 }
@@ -264,7 +237,7 @@ TEST_CASE("adsl: an over-range altitude encodes the limit, not 'unavailable'") {
 TEST_CASE("adsl: an over-range ground speed encodes the limit, not 'unavailable'") {
     adsl::Packet packet{};
     packet.reset();
-    packet.set_speed_q(236 * 4);  // G.1.8 maximum, 236 m/s
+    packet.set_speed_q(236 * 4);
     CHECK(packet.has_speed());
     packet.set_speed_q(65535);
     CHECK(packet.has_speed());
@@ -273,11 +246,11 @@ TEST_CASE("adsl: an over-range ground speed encodes the limit, not 'unavailable'
 TEST_CASE("adsl: an over-range sink rate encodes the limit, not 'unavailable'") {
     adsl::Packet packet{};
     packet.reset();
-    packet.set_climb_e8(952);  // G.1.9 maximum, +119 m/s
+    packet.set_climb_e8(952);
     CHECK(packet.has_climb());
-    packet.set_climb_e8(-944);  // G.1.9 minimum, -118 m/s
+    packet.set_climb_e8(-944);
     CHECK(packet.has_climb());
-    packet.set_climb_e8(-32768);  // absurd sink: still a rate, not "unknown"
+    packet.set_climb_e8(-32768);
     CHECK(packet.has_climb());
     packet.set_climb_e8(32767);
     CHECK(packet.has_climb());
@@ -301,8 +274,6 @@ TEST_CASE("adsl: the invalid codes are reachable on purpose and round-trip") {
     CHECK_FALSE(packet.has_speed());
     CHECK_FALSE(packet.has_climb());
 
-    // Marking one field invalid must not corrupt its packed neighbours: altitude,
-    // climb and track share bytes 7..10.
     packet.set_altitude_m(1000);
     packet.set_climb_invalid();
     packet.set_track_c9(256);
@@ -315,9 +286,6 @@ TEST_CASE("adsl: the invalid codes are reachable on purpose and round-trip") {
     CHECK(packet.track_c9() == 256);
 }
 
-// G.1.14 NACp boundaries, in metres of horizontal figure of merit: 7 is under
-// 3 m, 6 under 10 m, 5 under 30 m, 4 under 0.05 NM (92.6 m), and 0 is 0.5 NM or
-// worse, which is the same code as "no fix".
 TEST_CASE("adsl: horizontal accuracy code sits on the G.1.14 boundaries") {
     CHECK(int(adsl::Packet::horizontal_accuracy_code(299)) == 7);
     CHECK(int(adsl::Packet::horizontal_accuracy_code(300)) == 6);
@@ -330,7 +298,6 @@ TEST_CASE("adsl: horizontal accuracy code sits on the G.1.14 boundaries") {
     CHECK(int(adsl::Packet::horizontal_accuracy_code(92600)) == 0);
 }
 
-// G.1.15 GVA: 3 under 10 m, 2 under 45 m, 1 under 150 m, 0 beyond.
 TEST_CASE("adsl: vertical accuracy code sits on the G.1.15 boundaries") {
     CHECK(int(adsl::Packet::vertical_accuracy_code(999)) == 3);
     CHECK(int(adsl::Packet::vertical_accuracy_code(1000)) == 2);
@@ -364,7 +331,6 @@ TEST_CASE("adsl: a field reads back the middle of the step its code names") {
     }
 }
 
-// The frame a fix becomes, written here from the fields it decodes to, under the FLARM table.
 TEST_CASE("adsl: a Traffic payload is byte for byte the frame other receivers already read" *
           doctest::test_suite("main")) {
     adsl::Traffic traffic;

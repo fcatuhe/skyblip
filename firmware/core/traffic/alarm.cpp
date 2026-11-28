@@ -28,12 +28,11 @@ Level level_for(const AlarmAssessment& assessment) {
     return in_window ? Level::Advisory : Level::None;
 }
 
-// INFO: fc 12nov26 a reception is as old as the instant it was true, never younger than now
 uint32_t heard_ms(const model::AircraftObservation& target, uint32_t now_ms) {
     return static_cast<int32_t>(target.at_ms - now_ms) > 0 ? now_ms : target.at_ms;
 }
 
-}  // namespace
+}
 
 int32_t closing_mm_s(const model::Ownship& own, const model::AircraftObservation& target,
                      int32_t north_m, int32_t east_m, int32_t distance_m) {
@@ -55,8 +54,6 @@ int32_t closing_mm_s(const model::Ownship& own, const model::AircraftObservation
     return closing;
 }
 
-// INFO: fc 13sep26 two positions from different instants are not a separation, so both are carried
-// to now
 AlarmAssessment assess(const model::Ownship& own_fix, const model::AircraftObservation& reported,
                        uint32_t now_ms) {
     const model::Ownship own = flight::carried_to(own_fix, now_ms);
@@ -97,7 +94,6 @@ AlarmTracker::Decision AlarmTracker::update(const model::Ownship& own,
 
     const bool grounded =
         flight::on_ground(target.flight_state) || flight::on_ground(own.flight_state);
-    // INFO: fc 25nov26 a discipline only raises a level, and never while either side is grounded
     if (!grounded) decision.assessment.level = std::max(decision.assessment.level, raised);
 
     Slot* slot = slot_for(target, now_ms);
@@ -150,7 +146,6 @@ AlarmTracker::Slot* AlarmTracker::slot_for(const model::AircraftObservation& tar
             if (free_slot == nullptr) free_slot = &candidate;
             continue;
         }
-        // INFO: fc 12nov26 an announced slot, recycled, would sound again and lose its dismissal
         if (candidate.notified_level != Level::None) continue;
         if (oldest == nullptr || now_ms - candidate.seen_ms > now_ms - oldest->seen_ms)
             oldest = &candidate;
@@ -206,4 +201,4 @@ Level AlarmTracker::announced_level(uint32_t now_ms) const {
     return level;
 }
 
-}  // namespace skyblip::traffic
+}

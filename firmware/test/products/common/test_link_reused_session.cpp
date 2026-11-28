@@ -1,11 +1,9 @@
-// A Down names the connection that left, so it spares the next phone on the same session id.
 #include "core/events/link.h"
 #include "doctest/doctest.h"
 #include "test/support/product_rig.h"
 
 using namespace skyblip;
 
-// The old connection leaves after config's drain, and the new one claims the log in that pass.
 TEST_CASE(
     "companion link: a Down for the last connection on a reused session id leaves the new one "
     "its claim") {

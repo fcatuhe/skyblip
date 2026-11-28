@@ -148,7 +148,7 @@ void row_label(ui::Canvas& canvas, int y, const char* label, bool valid) {
     if (!valid) canvas.draw_text(kNowEnd - 4 * kCellWidth, y + kPeakDrop, "----", true, 1);
 }
 
-}  // namespace
+}
 
 void draw_gmeter(ui::Canvas& canvas, const GMeterSnapshot& snapshot) {
     canvas.clear(true);
@@ -187,4 +187,4 @@ void draw_gmeter(ui::Canvas& canvas, const GMeterSnapshot& snapshot) {
              'D');
 }
 
-}  // namespace skyblip::go
+}

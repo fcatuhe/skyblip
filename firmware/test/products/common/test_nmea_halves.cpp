@@ -1,4 +1,3 @@
-// The EFB's own-ship sentences at 2 Hz: the whole second they report, and its withdrawal.
 #include <cstdint>
 #include <map>
 #include <string>
@@ -12,7 +11,6 @@
 
 using namespace skyblip;
 
-// The pinned case: a fix withdrawn at .500 left the EFB reading the last .000 as a valid fix.
 TEST_CASE("nmea: a fix withdrawn at .500 takes the position off the EFB's GPRMC at once") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -35,7 +33,6 @@ TEST_CASE("nmea: a fix withdrawn at .500 takes the position off the EFB's GPRMC 
     }
 }
 
-// The pinned case: a 1 s cadence of its own held the whole second 300 ms after it landed.
 TEST_CASE("nmea: the EFB's GPRMC leaves within a quarter second of its whole second") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -68,7 +65,6 @@ static void tick_through(Rig& rig, uint32_t from_ms, std::vector<uint32_t>& hear
     }
 }
 
-// A pass that waits on the whole second must not wait on one the receiver lost.
 TEST_CASE("nmea: a lost whole second holds the tablet's heartbeat a quarter second, no more") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -89,7 +85,6 @@ TEST_CASE("nmea: a lost whole second holds the tablet's heartbeat a quarter seco
                                   common::NmeaService::kPassDeferralCeilingMs);
 }
 
-// The pinned case: fallbacks counted from the last pass spaced lost whole seconds 1250 ms apart.
 TEST_CASE("nmea: a run of lost whole seconds keeps the tablet's passes a second apart") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -115,7 +110,6 @@ TEST_CASE("nmea: a run of lost whole seconds keeps the tablet's passes a second 
                   common::NmeaService::kPassDeferralCeilingMs);
 }
 
-// Two passes must never send the tablet one second twice, so a lost whole second is not resent.
 TEST_CASE("nmea: each GPRMC the EFB reads names a second it has not read before") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -143,7 +137,6 @@ TEST_CASE("nmea: each GPRMC the EFB reads names a second it has not read before"
     }
 }
 
-// An EFB with no clock of its own learns the time as soon as the Go does, and no position.
 TEST_CASE("nmea: a Go with UTC and no fix tells the EFB each second once, with no position" *
           doctest::test_suite("main")) {
     Rig rig;

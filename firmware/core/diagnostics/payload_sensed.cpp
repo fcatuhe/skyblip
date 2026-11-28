@@ -10,7 +10,7 @@ constexpr uint32_t kAdsbAddressMask = 0xFFFFFF;
 
 static_assert(adsb_at::kGva == adsb_at::kAdsbVersion);
 
-}  // namespace
+}
 
 Record record_of(const Gnss& value, const Instant& at) {
     Record record = framed(Type::Gnss, at);
@@ -260,4 +260,4 @@ Record record_of(const Receiver& value, const Instant& at) {
     return record;
 }
 
-}  // namespace skyblip::diagnostics
+}

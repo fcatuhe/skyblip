@@ -1,5 +1,4 @@
 @layer device {
-/* INFO: fc 14nov26 on the root, because the workbench draws Bravo's lamp outside any case */
 :root {
   --sb-lamp-green: #12a03f;
   --sb-lamp-green-glow: #12a03f88;

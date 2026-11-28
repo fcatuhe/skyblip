@@ -1,4 +1,3 @@
-// ADS-L B.5 at the radio: a close client heard after a position is armed reaches it before it keys.
 #include <cstdint>
 #include <cstring>
 
@@ -18,7 +17,6 @@ namespace {
 constexpr uint32_t kUtcS = 1000;
 constexpr uint8_t kHeavyRotorcraft = 15;
 
-// A heavy helicopter, which goes out in Issue 2 unless a close client reads only Issue 1.
 void ready(Armings& armings) {
     armings.ready_to_transmit(kUtcS);
     model::Ownship& own = armings.state.own;
@@ -39,7 +37,6 @@ const ports::RfPlan* last_with_burst(const Armings& armings) {
     return found;
 }
 
-// The radio puts its sync word in front of the chips it was handed, as the model does.
 adsl::Packet packet_in(const ports::RfPlan& plan) {
     simulator::AirRecord record{};
     record.event = simulator::AirEvent::Tx;
@@ -52,7 +49,6 @@ adsl::Packet packet_in(const ports::RfPlan& plan) {
     return packet;
 }
 
-// An Issue 1 client 300 m north at our height, heard direct on this pass.
 void hear_issue1_client(Armings& armings) {
     const model::Ownship& own = armings.state.own;
     model::AircraftObservation client = target_at(own, 300, 0, 0, 30, 90, own.fix_at_ms);
@@ -62,7 +58,7 @@ void hear_issue1_client(Armings& armings) {
     armings.versions.hear_traffic(client, kUtcS);
 }
 
-}  // namespace
+}
 
 TEST_CASE("rf: a close Issue 1 client heard after arming rewrites the position at its instant" *
           doctest::test_suite("main")) {
@@ -91,7 +87,6 @@ TEST_CASE("rf: a close Issue 1 client heard after arming rewrites the position a
     CHECK(armings.rf.with_tx == 2);
 }
 
-// Issue 1 has no code for an unknown climb, so the position is taken back and held.
 TEST_CASE("rf: a position Issue 1 cannot write is withdrawn and held once the client is heard") {
     Armings armings;
     ready(armings);
@@ -108,8 +103,6 @@ TEST_CASE("rf: a position Issue 1 cannot write is withdrawn and held once the cl
     CHECK(armings.state.air.tx_held_for_b5 == held + 1);
 }
 
-// The device's loop sleeps until something is due, so a client filed after the radio's turn in a
-// pass brings the next pass at once.
 TEST_CASE("rf: a client filed while a position is carried brings the next pass at once") {
     Armings armings;
     ready(armings);

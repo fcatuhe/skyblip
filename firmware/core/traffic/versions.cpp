@@ -79,7 +79,6 @@ void VersionTable::file(const Client& heard, int index, uint32_t now_s) {
     revision_++;
 }
 
-// INFO: fc 22nov26 B.5: a far client goes first, a close one only for a close one reading no more
 int VersionTable::slot_for(const Client& heard, uint32_t now_s) const {
     int victim = -1;
     Weight least{};
@@ -107,7 +106,6 @@ VersionTable::Weight VersionTable::weight_of(const Client& client, uint32_t now_
     return Weight{close_to(own_, client, own_.fix_at_ms), client.max_version(), heard_age_s};
 }
 
-// INFO: fc 13nov26 a neighbour with no valid height counts as level with us, the cautious reading
 bool VersionTable::close_to(const model::Ownship& own, const Client& client, uint32_t now_ms) {
     if (!client.placed) return false;
     const AlarmAssessment seen = assess(own, client.observation(), now_ms);
@@ -118,7 +116,6 @@ bool VersionTable::close_to(const model::Ownship& own, const Client& client, uin
     return adsl::close_client(seen.relative_distance_m, vertical_m, closing_mm_s);
 }
 
-// INFO: fc 22nov26 B.5 with no own velocity: own-ship may close at the fastest speed G.1.8 encodes
 int32_t VersionTable::fastest_closing_mm_s(const model::AircraftObservation& client) {
     const QuarterMetresPerSecond fastest_q{static_cast<uint16_t>(
         adsl::Packet::kSpeedCode.decode(adsl::Packet::kSpeedInvalidCode - 1))};
@@ -162,4 +159,4 @@ int VersionTable::find(uint8_t address_mapping_table, uint32_t address) const {
     return -1;
 }
 
-}  // namespace skyblip::traffic
+}

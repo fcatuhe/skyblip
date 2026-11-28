@@ -69,7 +69,6 @@ MenuAction MenuEditor::tick(uint32_t now_ms, const MenuValues& current, MenuValu
     return MenuAction::None;
 }
 
-// INFO: fc 14nov26 the press that opened the question is the editor's last contact, so it dates it
 uint32_t MenuEditor::clear_seconds_left(uint32_t now_ms) const {
     return seconds_left(idle_since_ms_, now_ms, kAskCeilingMs);
 }
@@ -87,7 +86,6 @@ MenuAction MenuEditor::advance() {
     return MenuAction::Leave;
 }
 
-// INFO: fc 13nov26 the thumb comes back to the row it left from, which now reads what was stored
 void MenuEditor::back_to_settings() {
     aircraft_ = false;
     focus_ = menu_row_index(menu_for(page_), MenuRow::Aircraft);
@@ -104,7 +102,6 @@ MenuAction MenuEditor::use_detected(const MenuValues& current, MenuValues& next)
     return MenuAction::Changed;
 }
 
-// INFO: fc 20nov26 full width whatever is stored, so every position can be rolled
 void MenuEditor::edit(MenuRow field, const MenuValues& current) {
     field_ = field;
     editing_ = true;
@@ -152,7 +149,6 @@ MenuAction MenuEditor::store(const MenuValues& current, MenuValues& next) {
     if (field_ == MenuRow::AircraftAddress) {
         next.settings.aircraft_address = aircraft_address_typed(text_);
         typed = next.settings.aircraft_address != kAircraftAddressUnset;
-        // INFO: fc 14nov26 ADS-L F.2.3: refused in the open field, under what Bravo names instead
         if (contradicts(next.settings.aircraft_address, current.own_transponder)) {
             next = current;
             refused_ = true;
@@ -198,7 +194,6 @@ MenuAction MenuEditor::keep() {
     return MenuAction::Moved;
 }
 
-// INFO: cf 02aug26 one gate for every accepted value, go::validate, the same one a phone goes past
 MenuAction MenuEditor::act(const MenuValues& current, MenuValues& next) {
     next = current;
     const MenuRow row = focus();
@@ -250,4 +245,4 @@ MenuAction MenuEditor::act(const MenuValues& current, MenuValues& next) {
     return MenuAction::Changed;
 }
 
-}  // namespace skyblip::go
+}

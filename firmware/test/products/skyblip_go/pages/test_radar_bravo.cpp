@@ -1,4 +1,3 @@
-// What the radar says of a paired Bravo: a framed B by the count while live, else BRAVO and why.
 #include "core/comms/peer.h"
 #include "core/gnss/acquisition.h"
 #include "doctest/doctest.h"
@@ -27,7 +26,6 @@ TEST_CASE("radar page: a live Bravo is a B by the traffic count, and the corner 
     CHECK_FALSE(reads_in(radar(unpaired), "BRAVO", 0, 0, 200, 200));
 }
 
-// The B is drawn with no patch cleared under it, so it has to land on empty glass.
 TEST_CASE("radar page: a live Bravo's B stands over TRAFFIC, or over the digits beside TFC") {
     struct Case {
         RadarPlot plot;
@@ -73,7 +71,6 @@ TEST_CASE("radar page: a live Bravo's B stands over TRAFFIC, or over the digits 
     }
 }
 
-// White while Bravo comes up by itself, reversed once the pilot counts on it.
 TEST_CASE(
     "radar page: a Bravo that brings no traffic says BRAVO and why in the corner, reversed "
     "when lost" *
@@ -124,7 +121,6 @@ TEST_CASE("radar page: the ring speaks for the Go alone, whatever Bravo says") {
     CHECK(corner_reads(searching, "NO LINK"));
 }
 
-// A plot around Bravo's fix carries no alarm, so the ring must not read as if the Go had a fix.
 TEST_CASE("radar page: a plot on Bravo's fix reads NO FIX over BRAVO GPS, never GROUND") {
     RadarSnapshot parked = flying(0);
     parked.flight_running = false;
@@ -138,7 +134,6 @@ TEST_CASE("radar page: a plot on Bravo's fix reads NO FIX over BRAVO GPS, never 
     CHECK_FALSE(reads_in(on_bravo, "GPS OFF", 20, 140, 180, 175));
 }
 
-// Bravo's lamp winks red from its knee, and a Bravo in a flight bag shows it to nobody.
 TEST_CASE("radar page: a live Bravo on a low cell says BRAVO over BAT and its charge") {
     for (const RadarPlot plot : {RadarPlot::ToScale, RadarPlot::All}) {
         RadarSnapshot low = flying(0);
@@ -165,7 +160,6 @@ TEST_CASE("radar page: a live Bravo on a low cell says BRAVO over BAT and its ch
     CHECK(corner_reads(warned, "BAT LOW"));
 }
 
-// The cell stands over the reason, as the ring stands the Go's cell over its state word.
 TEST_CASE("radar page: a Bravo on a low cell that brings no traffic says BRAVO, its cell and why") {
     RadarSnapshot snapshot = flying(0);
     snapshot.bravo = BravoState::ReceiverDown;
@@ -178,7 +172,6 @@ TEST_CASE("radar page: a Bravo on a low cell that brings no traffic says BRAVO, 
     CHECK_FALSE(marks_bravo_live(canvas));
 }
 
-// The block is reversed after the plot, so an aircraft over it is not lost in the black.
 TEST_CASE("radar page: traffic over a lost Bravo's corner still shows, white on black") {
     RadarTarget corner_target[1] = {{7085, 6040, 0, skyblip::traffic::Level::None}};
     RadarSnapshot lost = flying(0);

@@ -28,7 +28,6 @@ constexpr parts::Drv2605::Actuator kHapticActuator = parts::Drv2605::Actuator::L
 // TODO: fc 12nov26 the T-Echo's debounce, kept until #169 scopes the X1's button bounce
 constexpr uint32_t kButtonHoldMs = 30;
 
-// INFO: fc 12nov26 the factory bootloader enters UF2 only after a 3 s hold: factory/README.md
 constexpr power::DfuButton kFactoryDfuButton = power::DfuButton::HoldEntersDfu;
 
 constexpr io::PinRole kPinRoles[] = {
@@ -52,6 +51,6 @@ static_assert(kHapticEnable == SKYBLIP_DEVICETREE_PIN(DT_ALIAS(haptic_enable)));
 #undef SKYBLIP_DEVICETREE_PIN
 #endif
 
-}  // namespace skyblip::boards::meshtracker_x1
+}
 
 #endif

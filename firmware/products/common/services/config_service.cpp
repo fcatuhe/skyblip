@@ -9,7 +9,6 @@
 namespace skyblip::common {
 
 namespace {
-// INFO: fc 14nov26 Conflict is F.2.3's address check | 17nov26 Unsupported, a paired Bravo's alarm
 link::Reason settings_refusal(Status status) {
     switch (status) {
         case Status::OutOfRange: return link::Reason::OutOfRange;
@@ -32,14 +31,12 @@ bool stages_prompt(link::Command command) {
         default: return false;
     }
 }
-}  // namespace
+}
 
 void ConfigService::tick(uint32_t now_ms) {
     channel_.tick(now_ms);
-    // INFO: fc 04aug26 nobody asks for a push again, so a transient refusal retries it
     if (status_push_due_ && link_up()) push_status();
     install_held_ = upload_window_open_ && dfu_ != nullptr && dfu_->upload_finished();
-    // INFO: fc 26nov26 the SMP thread can land the last chunk after this close, so tell the page
     if (upload_window_open_ && !install_held_ &&
         now_ms - upload_window_opened_ms_ >= kUploadWindowMs) {
         upload_window_open_ = false;
@@ -61,24 +58,20 @@ void ConfigService::tick(uint32_t now_ms) {
 void ConfigService::set_flight_state(flight::FlightState state) {
     const bool changed = state != flight_state_;
     flight_state_ = state;
-    // INFO: fc 20nov26 a prompt that survived the take-off roll could be confirmed by an elbow
     if (pending_ != Pending::None && !prompt_allowed()) {
         pending_ = Pending::None;
         pending_set_bytes_ = 0;
         acknowledge(false, link::Reason::InFlight);
     }
-    // INFO: fc 03oct26 a page holding its buttons in flight learns it landed without polling
     if (changed && link_up()) push_status();
 }
 
-// INFO: fc 18sep26 A second Up on one session is the MTU exchange landing late, never a second app.
 void ConfigService::on_link_up(const events::LinkUp& event) {
     if (image_state_ != dfu::ImageState::Confirmed ||
         settings_fallback_ != settings::Fallback::None)
         push_update(events::Peer{event.session_id, event.connection});
 }
 
-// INFO: fc 18sep26 only the holder's disconnect cancels, so another app leaving answers no prompt
 void ConfigService::on_link_down(const events::LinkDown& event) {
     diagnostics_.link_drop_reason = event.reason;
     const events::Peer peer{event.session_id, event.connection};
@@ -86,7 +79,6 @@ void ConfigService::on_link_down(const events::LinkDown& event) {
     if (channel_.disconnect(peer)) forget_holder();
 }
 
-// INFO: fc 26nov26 a full link_events queue drops a Down, so a gone holder's claim ends here
 void ConfigService::release_departed_holder() {
     const events::Peer holder = channel_.claim().peer();
     if (!channel_.release_departed_holder()) return;
@@ -104,7 +96,6 @@ void ConfigService::forget_holder() {
     refused_on_device_ = false;
     pending_ = Pending::None;
     pending_set_bytes_ = 0;
-    // INFO: fc 27nov26 a held image is whole and approved, and a resend would start again from 0
     if (!install_held_) upload_window_open_ = false;
     window_closed_owed_ = false;
 }
@@ -153,7 +144,6 @@ void ConfigService::stage(Pending pending, link::Reason reason) {
     channel_.acknowledge_pending(reason);
 }
 
-// INFO: fc 03oct26 the version is what the press authorises, so the slot must hold that one
 void ConfigService::request_firmware(const cbor::Reader& frame) {
     char text[dfu::kVersionTextBytes];
     ports::ImageVersion version;
@@ -178,7 +168,6 @@ void ConfigService::request_firmware(const cbor::Reader& frame) {
     (void)format_dfu_detail(prompt_detail_, sizeof(prompt_detail_), version);
 }
 
-// INFO: fc 03oct26 the one press authorised the whole update, so a finished upload installs unasked
 void ConfigService::install_received_image() {
     upload_window_open_ = false;
     install_held_ = false;
@@ -205,7 +194,6 @@ void ConfigService::refuse_landing(link::Reason reason) {
     refuse(reason);
 }
 
-// INFO: fc 03oct26 a key MCUboot refuses stops here, before the reboot | 15nov26 read off MCUboot
 bool ConfigService::signed_by_trusted_key() const {
     ports::SigningKeyHash signer;
     ports::BootloaderKeys bootloader;
@@ -315,7 +303,6 @@ bool ConfigService::answers(link::Command command) const {
     return false;
 }
 
-// INFO: fc 04aug26 refused, never answered short: a config reply missing a field renders defaults
 void ConfigService::send_config() {
     uint8_t frame[comms::kSmallestSupportedPayloadBytes];
     cbor::Writer writer(frame, sizeof(frame));
@@ -335,7 +322,6 @@ void ConfigService::stage_settings(const events::RxFrame& frame) {
         acknowledge(false, link::Reason::InFlight);
         return;
     }
-    // INFO: fc 20oct26 refused at the door: a pilot must never confirm a write that cannot happen
     if (!settings_writable()) {
         acknowledge(false, link::Reason::LowPower);
         return;
@@ -376,4 +362,4 @@ void ConfigService::open_upload_window() {
     if (dfu_) dfu_->forget_upload();
 }
 
-}  // namespace skyblip::common
+}

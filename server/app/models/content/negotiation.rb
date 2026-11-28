@@ -12,7 +12,6 @@ class Content::Negotiation
     end.to_h
   end
 
-  # INFO: fc 18nov26 coding agents send "text/markdown, text/html" at equal quality, so a tie goes to Markdown, but only when it is named
   def format
     if @qualities.empty?
       :html

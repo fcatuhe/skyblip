@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""Turn a power run into a power budget: what the cell spent, and on what.
-
-    ./scripts/blip.py fetch --log diagnostics --all --out run.ndjson
-    python3 scripts/power_budget.py run.ndjson --pack-mah 2400
-
-The board senses no current (firmware/core/power/README.md). The Duty records say how
-long each consumer was on, CONSUMERS what one costs, and the Power records how far the
-cell fell, so the gap between modelled and measured draw is the table's error.
-scripts/README.md says how to run one.
-"""
 import argparse
 import collections
 import pathlib
@@ -64,10 +54,8 @@ CONSUMERS = (
              "a motor and a magnet nobody has metered"),
 )
 
-# INFO: fc 21sep26 the callsign burst is not gated on airborne, so parked keys 58 ms a minute | 26nov26 90 with the Status burst
 AIRBORNE_KEYED_MS_PER_MINUTE = 160
 
-# INFO: fc 05oct26 G.1.16 holds the ground to 0.1 Hz, 27 positions in 30 s a flight run never sends
 FLIGHT_RUN_UNSENT_BURSTS_PER_MINUTE = 54
 BURST_KEYED_MS = 5
 
@@ -165,7 +153,6 @@ def refused(before, after, between):
 
 
 def superseded(duty, following):
-    # INFO: fc 20nov26 the parking capture rewrites a Duty within the same instant, and the repeat says more
     return duty["utc_dated"] == following["utc_dated"] and stamp(duty) == stamp(following)
 
 
@@ -178,7 +165,6 @@ def duty_pairs(run):
 
 
 def fitted(consumer, capabilities):
-    # INFO: fc 20nov26 a part the unit did not find at boot draws nothing, and an unknown unit is charged everything
     return consumer.fitted is None or capabilities is None or bool(capabilities & consumer.fitted)
 
 
@@ -379,7 +365,7 @@ def capacity(text):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser()
     parser.add_argument("capture", help="NDJSON from blip.py fetch --log diagnostics")
     parser.add_argument("--pack-mah", type=capacity, default=None,
                         help="the cell's rated capacity, which the device cannot know")

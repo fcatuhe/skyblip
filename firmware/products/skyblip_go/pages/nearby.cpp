@@ -69,7 +69,6 @@ const char* stage_word(gnss::Stage stage) {
     return word[0] != 0 ? word : "NO FIX";
 }
 
-// INFO: fc 27nov26 what the Go transmits is NO TX's to say, so a fix always shows its traffic
 const char* go_word(const NearbySnapshot& snapshot) {
     return snapshot.fix_valid && !snapshot.bravo_fix ? nullptr : stage_word(snapshot.go.stage);
 }
@@ -145,7 +144,7 @@ void draw_row(ui::Canvas& canvas, int y, const traffic::RangeRow& row, bool metr
     right_aligned(canvas, kNearbyRelativeAltitudeEnd, y, text, kNearbyScale);
 }
 
-}  // namespace
+}
 
 void draw_nearby(ui::Canvas& canvas, const NearbySnapshot& snapshot) {
     draw_units(canvas, snapshot);
@@ -170,4 +169,4 @@ void draw_nearby(ui::Canvas& canvas, const NearbySnapshot& snapshot) {
                  metric);
 }
 
-}  // namespace skyblip::go
+}

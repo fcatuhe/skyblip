@@ -1,5 +1,3 @@
-// What becomes of a burst after it was armed: a late TxDone credited to the burst it names, and a
-// report that never comes counted missed once it is overdue.
 #include <algorithm>
 #include <cstring>
 #include <initializer_list>
@@ -77,10 +75,8 @@ void fly_name_second(Armings& armings, Outcomes& outcomes) {
     armings.state.clock.utc_s = utc_s + 1;
 }
 
-}  // namespace
+}
 
-// The name's dwell closes 5 ms after its latest instant, and its TxDone reaches the policy a pass
-// later: counted missed at the close, it was then credited to the next dwell as a position.
 TEST_CASE("rf: a TxDone that lands after its dwell closed is credited to the burst it names") {
     Armings armings;
     Outcomes outcomes{armings};

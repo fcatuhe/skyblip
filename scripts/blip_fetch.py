@@ -1,8 +1,3 @@
-"""blip.py's fetch subcommand: offload a store to NDJSON, resuming where a dead fetch stopped.
-
-    ./scripts/blip.py fetch --log diagnostics --list
-    ./scripts/blip.py fetch --log diagnostics --all --out capture.ndjson
-"""
 import json
 import time
 
@@ -10,7 +5,6 @@ import blip_frames as frames
 import blip_ndjson as ndjson
 import blip_records as records
 
-# INFO: fc 20sep26 comms::kMaxLogReadChunks, the clamp a read's "count" meets on the device
 LOG_READ_CHUNKS_MAX = 8
 
 
@@ -65,7 +59,6 @@ def resume_of(args):
 
 
 async def refuse_if_renumbered(link, args, sessions, kept):
-    # INFO: fc 20nov26 an index names a record only until the ring recycles the session's oldest sector
     session_id, index = kept["session"], kept["index"]
     if session_id not in [entry["session"] for entry in sessions]:
         return
@@ -187,7 +180,6 @@ async def read_window(link, args, session_id, at, window=None):
 
 
 def chunks_per_read(window):
-    # INFO: fc 20nov26 the device's own clamp, so the host waits for exactly the frames this read brings
     if window <= 0:
         return 1
     return min(window, LOG_READ_CHUNKS_MAX)

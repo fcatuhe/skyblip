@@ -4,7 +4,6 @@
 
 namespace skyblip::go {
 
-// INFO: fc 27nov26 the Go's fix, else its Bravo's in the same aircraft, for the glass alone
 std::optional<model::Ownship> ScreenService::plotted_own() const {
     const model::Ownship& own = context_.state.own;
     if (own.fix_valid) return own;
@@ -74,7 +73,6 @@ void ScreenService::step_bravo(uint32_t now_ms) {
     if (on_bravo_page()) act_on_bravo(bravo_page_.idle(bravo_view(), now_ms), now_ms);
 }
 
-// INFO: fc 16nov26 a browser started the pairing, so opening the page starts and stops no scan
 void ScreenService::show_link_pairing(uint32_t now_ms) {
     if (mode_ == Mode::Menu) leave_menu();
     (void)close_notice();
@@ -91,10 +89,8 @@ uint32_t ScreenService::bravo_seconds_left(const BravoView& view, uint32_t now_m
     return 0;
 }
 
-// INFO: fc 11nov26 once a boot, never over an alarm, and gone after the menu's idle hold
 void ScreenService::sync_notice(uint32_t now_ms) {
     const Detected heard = detected();
-    // INFO: fc 13nov26 an aircraft no longer heard on the ground, takeoff included, is no proposal
     const bool proposal_gone =
         notice_kind_ == Notice::NewAircraft && !same_aircraft(heard, noticed_aircraft_);
     const bool answered = notice_kind_ == Notice::BravoAsks && !bravo_.asking_again();
@@ -118,7 +114,6 @@ void ScreenService::sync_notice(uint32_t now_ms) {
     change_screen();
 }
 
-// INFO: fc 13nov26 on the ground only, so a wingman in the air is never proposed
 Detected ScreenService::detected() const {
     Detected out;
     if (!paired(settings_)) return out;
@@ -138,7 +133,6 @@ Detected ScreenService::detected() const {
     return out;
 }
 
-// INFO: fc 13nov26 a press stores what the glass showed, while Bravo still hears exactly it
 Detected ScreenService::detected_to_store(const Detected& shown) const {
     const Detected now = detected();
     if (shown.state == Detection::Heard && same_aircraft(shown, now)) return shown;
@@ -148,7 +142,6 @@ Detected ScreenService::detected_to_store(const Detected& shown) const {
     return unseen;
 }
 
-// INFO: fc 13nov26 once a boot, for an address the Go does not hold: a new aircraft or a first one
 bool ScreenService::new_aircraft(const Detected& detected) const {
     return detected.state == Detection::Heard && detected.address != settings_.aircraft_address;
 }
@@ -166,4 +159,4 @@ bool ScreenService::close_notice() {
     return true;
 }
 
-}  // namespace skyblip::go
+}

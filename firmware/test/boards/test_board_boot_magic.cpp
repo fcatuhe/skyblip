@@ -1,4 +1,3 @@
-// Each board's switch-off byte follows what its own factory bootloader does with a held button.
 #include "boards/lilygo/t_echo_plus/pins.h"
 #include "boards/seeed/meshtracker_x1/pins.h"
 #include "core/power/shutdown.h"
@@ -14,7 +13,6 @@ TEST_CASE("boot magic: a T-Echo switch-off skips the DFU its wake press would en
                                            power::Switch::Button) == 0x57);
 }
 
-// 0x6d made the X1's bootloader skip the 3 s hold that opens its UF2 drive.
 TEST_CASE("boot magic: an X1 switch-off leaves its bootloader's 3 s hold to UF2 in reach" *
           doctest::test_suite("main")) {
     CHECK(power::boot_magic_for_system_off(boards::meshtracker_x1::kFactoryDfuButton, false,
@@ -23,8 +21,6 @@ TEST_CASE("boot magic: an X1 switch-off leaves its bootloader's 3 s hold to UF2 
                                            power::Switch::Button) == 0x57);
 }
 
-// Under cable mode the T-Echo's bootloader must let a cable wake through, and its button is left
-// unarmed.
 TEST_CASE("boot magic: a T-Echo in cable mode switches off for the cable to wake it" *
           doctest::test_suite("main")) {
     CHECK(power::boot_magic_for_system_off(boards::t_echo_plus::kFactoryDfuButton, false,

@@ -6,7 +6,6 @@
 
 namespace skyblip::go {
 
-// INFO: fc 27nov26 the word every page names a Bravo by, nullptr while it brings traffic
 inline const char* bravo_word(comms::BravoState state) {
     switch (state) {
         case comms::BravoState::Waiting:
@@ -25,6 +24,6 @@ inline const char* bravo_word(comms::BravoState state) {
     return nullptr;
 }
 
-}  // namespace skyblip::go
+}
 
 #endif

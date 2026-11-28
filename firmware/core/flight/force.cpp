@@ -11,4 +11,4 @@ int32_t resultant_mg(const SpecificForce& force) {
     return static_cast<int32_t>(wire::square_root<uint64_t>(static_cast<uint64_t>(square)));
 }
 
-}  // namespace skyblip::flight
+}

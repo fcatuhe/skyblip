@@ -1,7 +1,6 @@
 module Ownship::Checking
   extend ActiveSupport::Concern
 
-  # INFO: fc 18oct26 the box of firmware/ui/widgets/skyship.h, which every screen is laid out around
   SPAN = 24
   ROWS = 16
   ROWS_TO_NOSE = 5

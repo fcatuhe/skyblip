@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""Rasterise the skyBlip wordmark into ui/widgets/wordmark.cpp.
-
-  python3 scripts/make_wordmark.py
-  python3 scripts/make_wordmark.py --size 44 --preview /tmp/wm.png
-
-The panel is 1-bit, so the site's Fira Sans Bold and the mark are baked into one bitmap.
-The glyphs are rasterised 16x oversampled to pixel coverage, then the sub-pixel origin with
-the least quantisation error and the threshold that keeps the outline's ink are searched.
-The geometry is the brand sheet's, in units of the font size (56 px there).
-"""
 import argparse
 import os
 import shutil
@@ -21,7 +11,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "firmware", "ui", "widgets", "wordmark.cpp")
 FONT = os.path.join(ROOT, "server", "app", "assets", "fonts", "FiraSans-Bold.woff2")
 
-# INFO: fc 20nov26 a dotless i, because the blip dot is its tittle
 TEXT = "skyBl\u0131p"
 REFERENCE_SIZE = 56.0
 DOT_R = 5.5
@@ -45,7 +34,6 @@ def coverage(font, size, w, h, baseline, dx, dy):
     dot_cy = oy - DOT_ABOVE_BASELINE * unit * s
     r = DOT_R * unit * s
     draw.ellipse([dot_cx - r, dot_cy - r, dot_cx + r, dot_cy + r], fill=255)
-    # INFO: fc 20nov26 round caps, because PIL's arc() cuts its ends square into grit at each tip
     stroke = max(1, int(round(ARC_W * unit * s)))
     for arc_r in ARC_R:
         rr = arc_r * unit * s
@@ -84,7 +72,6 @@ def render(font_path, size, verbose=False):
                 best = (error, dx, dy, cov)
     error, dx, dy, cov = best
 
-    # INFO: fc 20nov26 a 50% cut thins a bold face, so take the cut that keeps the outline's ink
     area = cov.sum()
     cut = min((abs((cov >= t).sum() - area), np.abs((cov >= t) - cov).sum(), t)
               for t in np.arange(0.34, 0.67, 0.01))[2]
@@ -92,7 +79,6 @@ def render(font_path, size, verbose=False):
     if verbose:
         print("origin dx=%.3f dy=%.3f, cut %.2f, ink %d px vs outline %.1f px, error %.1f px"
               % (dx, dy, cut, bits.sum(), area, np.abs(bits - cov).sum()))
-    # INFO: fc 20nov26 centre on the x-height midline, which the eye reads as the word's middle
     cols = np.nonzero(bits.any(axis=0))[0]
     rows = np.nonzero(bits.any(axis=1))[0]
     x0, x1, y0, y1 = cols.min(), cols.max() + 1, rows.min(), rows.max() + 1
@@ -184,7 +170,6 @@ def main():
     w, h, stride, rows = pack(bits)
     with open(args.out, "w") as fh:
         fh.write(emit(w, h, stride, rows, anchor, args.font, args.size))
-    # INFO: fc 20nov26 CI checks the committed file's format, so the generator writes it formatted
     formatter = shutil.which("clang-format") or "/opt/homebrew/opt/llvm@21/bin/clang-format"
     if os.path.exists(formatter):
         subprocess.run([formatter, "-i", args.out], check=False)

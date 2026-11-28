@@ -14,7 +14,6 @@ constexpr uint32_t remaining_ms(uint32_t since_ms, uint32_t period_ms) {
     return since_ms >= period_ms ? 0 : period_ms - since_ms;
 }
 
-// INFO: fc 20sep26 many producers and one consumer, which is neither a bus queue nor blackboard
 struct Context {
     ports::Roles& roles;
     bus::Bus& bus;
@@ -40,16 +39,14 @@ class Service {
     virtual Status setup() { return Status::Ok; }
     virtual void tick(uint32_t now_ms) = 0;
 
-    // INFO: fc 20nov26 false withholds the watchdog check-in, so a wedged service resets the device
-    virtual bool progressing(uint32_t /*now_ms*/) const { return true; }
+    virtual bool progressing(uint32_t) const { return true; }
 
-    // INFO: fc 19nov26 the longest the loop may sleep before this service needs a pass
-    virtual uint32_t due_in_ms(uint32_t /*now_ms*/) const { return kServicePassCeilingMs; }
+    virtual uint32_t due_in_ms(uint32_t) const { return kServicePassCeilingMs; }
 
    protected:
     Context& context_;
 };
 
-}  // namespace skyblip::runtime
+}
 
 #endif

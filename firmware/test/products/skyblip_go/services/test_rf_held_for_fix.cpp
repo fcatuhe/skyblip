@@ -1,4 +1,3 @@
-// A position held for its fix, as the per-dwell record and the radio counters report it.
 #include <cstdint>
 
 #include "core/diagnostics/payload.h"
@@ -8,7 +7,6 @@
 
 using namespace skyblip;
 
-// The pinned case: a position held for a stale fix was recorded as a second off schedule.
 TEST_CASE("rf: a dwell that held a position for its fix records why, not off schedule") {
     Armings armings;
     armings.recorder.arm();
@@ -31,7 +29,6 @@ TEST_CASE("rf: a dwell that held a position for its fix records why, not off sch
     CHECK(armings.state.air.tx_held_for_fix > 0);
 }
 
-// A fix no timely fix anchored has no age to judge, so its position is held however fresh it looks.
 TEST_CASE("rf: a position whose fix no timely fix anchored is held and counted, never armed") {
     Armings armings;
     armings.ready_to_transmit(1000);

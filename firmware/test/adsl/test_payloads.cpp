@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 G.2 to G.5: the Status, Traffic Uplink, FIS-B and Remote ID payloads.
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -61,7 +60,6 @@ const adsl::Packet& status_heard() {
     return packet;
 }
 
-// A Go and its Bravo in one aircraft, the link left up or dropped, and the Go's next Status.
 adsl::Packet status_beside_bravo(bool link_up, comms::BravoState& bravo) {
     simulator::PairedSimulator paired;
     REQUIRE(paired.setup() == Status::Ok);
@@ -87,7 +85,6 @@ adsl::Packet status_beside_bravo(bool link_up, comms::BravoState& bravo) {
 
 uint32_t status_field(wire::BitField where) { return status_heard().field(where); }
 
-// INFO: fc 19nov26 far louder than the world's squitters, as a transponder a metre from Bravo is
 constexpr int8_t kCockpitDbm = -10;
 
 adsl::Packet status_beside_cockpit(const simulator::AdsbAir& air) {
@@ -151,7 +148,6 @@ adsl::Packet status_beside_transponder(uint32_t aircraft_address, uint32_t heard
     return packet;
 }
 
-// An aircraft 2 m above own-ship, north of it, as a ground station relays its Traffic this second.
 adsl::Packet relayed_near(Rig& rig, uint32_t address, int32_t north_m) {
     const model::Ownship& own = rig.state().own;
     adsl::Traffic traffic = adsl::conformance::reference_traffic();
@@ -165,7 +161,6 @@ adsl::Packet relayed_near(Rig& rig, uint32_t address, int32_t north_m) {
     return packet;
 }
 
-// C.4.3's sync word, then the packet, into the O-band dwell the Go armed for the Uplink slot.
 bool hear_uplink(Rig& rig, const uint8_t* packet, int bytes) {
     uint8_t burst[adsl::kUplinkMaxBurstBytes] = {0x2D, 0xD4};
     std::memcpy(burst + 2, packet, static_cast<size_t>(bytes));
@@ -182,16 +177,14 @@ bool hear_uplink(Rig& rig, const uint8_t* packet, int bytes) {
     return heard;
 }
 
-}  // namespace
+}
 
 TEST_CASE(
     "ADS-L.4.SRD860.G.2: a Status payload declares this device's bands, systems and version") {
     const adsl::Packet& packet = status_heard();
     CHECK(packet.payload_type == 3);
     CHECK(packet.address() == settings::address_of(platform::host::Identity::kSerial));
-    // E.1.1: the Status payload is Issue 2's, so its network header says version 1.
     CHECK((packet.version & 0x0F) == 1);
-    // 24 reserved bits close the 56 the payload table lists.
     CHECK(wire::read_bits(packet.payload, wire::BitField{72, 24}) == 0);
 }
 
@@ -232,8 +225,6 @@ TEST_CASE("ADS-L.4.SRD860.G.2.1: the Go keeps Issue 1 endpoints without inventin
     }
 }
 
-// The dwells hear 868.2 MHz from 450 to 822 ms and 868.4 MHz from 827 to 1000, of the direct slot's
-// 550.
 TEST_CASE("ADS-L.4.SRD860.G.2.2: the Status payload declares the M-band dwell as a receive class") {
     CHECK(timing::Scheduler::direct_heard_permille() == (372 + 173) * 1000 / 1100);
     CHECK(status_field(wire::BitField{44, 2}) == 2);
@@ -243,7 +234,6 @@ TEST_CASE("ADS-L.4.SRD860.G.2.3: the Status payload declares the O-band LDR rece
     CHECK(status_field(wire::BitField{46, 2}) == 0);
 }
 
-// The O-band dwell sits in the uplink slot, which the clause says does not count.
 TEST_CASE("ADS-L.4.SRD860.G.2.4: the Status payload declares the O-band HDR receive class") {
     CHECK(timing::dwell_of(timing::kUplinkWindowMs).end_ms <= adsl::kDirectStartMs);
     CHECK(status_field(wire::BitField{48, 2}) == 0);
@@ -253,7 +243,6 @@ TEST_CASE("ADS-L.4.SRD860.G.2.5: the Status payload declares the ADS-L 4 Mobile 
     CHECK(status_field(wire::BitField{50, 2}) == 0);
 }
 
-// Bit 0 is the ALP-TAS wire this device decodes, bit 4 the ADS-B a paired Bravo hears.
 TEST_CASE("ADS-L.4.SRD860.G.2.6: the Status payload declares which other systems are received") {
     CHECK(status_field(wire::BitField{52, 8}) == 0x01);
 
@@ -262,7 +251,6 @@ TEST_CASE("ADS-L.4.SRD860.G.2.6: the Status payload declares which other systems
     CHECK(bravo == comms::BravoState::Live);
 }
 
-// G.2.6 leaves an unknown capability unset, and a Bravo the Go cannot reach hears nothing for it.
 TEST_CASE("ADS-L.4.SRD860.G.2.6: a paired Bravo the Go cannot reach is not declared") {
     comms::BravoState bravo = comms::BravoState::Unpaired;
     CHECK(status_beside_bravo(false, bravo).field(wire::BitField{52, 8}) == 0x01);
@@ -270,12 +258,10 @@ TEST_CASE("ADS-L.4.SRD860.G.2.6: a paired Bravo the Go cannot reach is not decla
     CHECK(bravo != comms::BravoState::Unpaired);
 }
 
-// A Go alone knows of no other system aboard, and G.2.7 leaves an unknown one unset.
 TEST_CASE("ADS-L.4.SRD860.G.2.7: a Go with no Bravo declares no other system transmitted") {
     CHECK(status_field(wire::BitField{60, 8}) == 0);
 }
 
-// An identification Bravo heard from the entered address is an extended squitter, so ADS-B out.
 TEST_CASE("ADS-L.4.SRD860.G.2.7: ADS-B 1090 is declared once the entered address identifies") {
     const adsl::Packet named = status_beside_transponder(kOwnTransponder, kOwnTransponder,
                                                          ",\"own_transponder_callsign\":\"FHBXA\"");
@@ -285,7 +271,6 @@ TEST_CASE("ADS-L.4.SRD860.G.2.7: ADS-B 1090 is declared once the entered address
     CHECK(silent.field(wire::BitField{60, 8}) == 0);
 }
 
-// The cockpit transponder at the entered address, heard by Bravo on the ground, on the Go's Status.
 TEST_CASE("ADS-L.4.SRD860.G.2.7: the Status on air carries the ADS-B out Bravo heard") {
     CHECK(status_beside_cockpit(cockpit_identification()).field(wire::BitField{60, 8}) ==
           adsl::conspicuity::kAdsb1090);
@@ -300,7 +285,6 @@ TEST_CASE("ADS-L.4.SRD860.G.2.8: a Go with no Bravo declares no transponder, whi
     CHECK(status_field(wire::BitField{68, 2}) == 0);
 }
 
-// The pilot's entry of the address Bravo hears is what makes it ours, not a neighbour's.
 TEST_CASE("ADS-L.4.SRD860.G.2.8: Mode S is declared once Bravo hears the entered address") {
     CHECK(status_beside_transponder(kOwnTransponder, kOwnTransponder, "")
               .field(wire::BitField{68, 2}) == 2);
@@ -310,7 +294,6 @@ TEST_CASE("ADS-L.4.SRD860.G.2.8: Mode S is declared once Bravo hears the entered
           0);
 }
 
-// Bravo names the aircraft's transponder on the ground only, and the aircraft keeps it in flight.
 TEST_CASE("ADS-L.4.SRD860.G.2.8: a transponder confirmed on the ground stays declared in flight" *
           doctest::test_suite("main")) {
     Tango tango;
@@ -342,9 +325,6 @@ TEST_CASE("ADS-L.4.SRD860.G.2.10: the Status payload declares whether FIS-B is p
     CHECK(status_field(wire::BitField{71, 1}) == 0);
 }
 
-// Twenty seconds from second to second, and the instant inside each one is the direct slot's own
-// draw.
-// Gaps alternate 11 and 9 s, so a receiver parked on one channel still hears one every 20 s.
 TEST_CASE("ADS-L.4.SRD860.G.2.11: a Status payload goes out at least every 20 seconds" *
           doctest::test_suite("main")) {
     constexpr uint64_t kSlotUs = (adsl::kDirectEndMs - adsl::kDirectStartMs) * 1000;
@@ -361,19 +341,16 @@ TEST_CASE("ADS-L.4.SRD860.G.2.11: a Status payload goes out at least every 20 se
     }
 }
 
-// The uplink carried here is the ground station's own, on the channel and in the slot G.3 names.
 TEST_CASE(
     "ADS-L.4.SRD860.G.3: the Traffic Uplink rides the O-band HDR channel in the Uplink slot") {
     CHECK(adsl::kOBandHz == 869525000u);
     CHECK(adsl::kUplinkChipRateBps == 200000u);
     CHECK(timing::dwell_of(timing::kUplinkWindowMs).start_ms >= adsl::kUplinkSlotStartMs);
     CHECK(timing::dwell_of(timing::kUplinkWindowMs).end_ms <= adsl::kUplinkSlotEndMs);
-    // A whole burst fits the window it is transmitted in.
     CHECK(timing::kGroundEmitStartMs + static_cast<int>(adsl::kUplinkBurstUs / 1000) <=
           timing::kGroundEmitEndMs);
 }
 
-// A ground station reaches every aircraft in range, so what it relays is checked, not trusted.
 TEST_CASE("ADS-L.4.SRD860.G.3: a relayed target that is not an aircraft is refused, not drawn") {
     protocol::AdslUplink uplink;
     model::AircraftObservation targets[4] = {target(0x300001), target(0), target(0x300003),
@@ -393,7 +370,6 @@ TEST_CASE("ADS-L.4.SRD860.G.3: a relayed target that is not an aircraft is refus
     for (int i = 0; i < statistics.targets; i++) CHECK(out[i].source == model::Source::AdslUplink);
 }
 
-// Encoded 300 ms into a second, the timestamp names 250 ms, so the record is 10 s old at 10.250.
 TEST_CASE("ADS-L.4.SRD860.G.3: a relayed record older than 10 seconds is not drawn") {
     protocol::AdslUplink uplink;
     model::AircraftObservation targets[2] = {target(0x300001), target(0x300002)};
@@ -419,8 +395,6 @@ TEST_CASE("ADS-L.4.SRD860.G.3: a relayed record older than 10 seconds is not dra
     CHECK(statistics.stale == 2);
 }
 
-// What the ground station sends is the aircraft's own payload, so the climb and track a relay once
-// lost now arrive.
 TEST_CASE("ADS-L.4.SRD860.G.3: a relayed target arrives with its whole Traffic payload" *
           doctest::test_suite("main")) {
     protocol::AdslUplink uplink;
@@ -442,7 +416,6 @@ TEST_CASE("ADS-L.4.SRD860.G.3: a relayed target arrives with its whole Traffic p
     CHECK(out[0].track_c9 == 300);
 }
 
-// The packets come from reference.h's oracle, and the radio reads 230 bytes past the sync word.
 TEST_CASE(
     "ADS-L.4.SRD860.G.3: a Traffic Uplink sent with the CRC is drawn, with one record or ten" *
     doctest::test_suite("main")) {

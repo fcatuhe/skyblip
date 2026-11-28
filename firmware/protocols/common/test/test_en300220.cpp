@@ -1,4 +1,3 @@
-// A logarithm a tenth of a dB off moves the CCA threshold a device declares under EN 300 220-1.
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -19,13 +18,11 @@ TEST_CASE("en300220: ten_log10_centi rounds to the hundredth of a dB the library
     CHECK(en300220::ten_log10_centi(0xFFFFFFFFu) == 9633);
 }
 
-// Table 32's own example: a 16 kHz receiver "corresponds to a receiver sensitivity of -105 dBm".
 TEST_CASE("en300220: the sensitivity limit of Table 32 matches the clause's example") {
     CHECK(en300220::sensitivity_centi_dbm(16000) == -10496);
     CHECK(en300220::sensitivity_centi_dbm(200000) == -9399);
 }
 
-// Table 45: "With antenna gain of -5 dB, the CCA threshold shall be ... increased by 5 dB".
 TEST_CASE("en300220: the CCA threshold sits 15 dB over sensitivity, less the antenna gain") {
     constexpr uint32_t kChannelHz = 200000;
     CHECK(en300220::cca_threshold_centi_dbm(kChannelHz, 25, 0) == -7899);

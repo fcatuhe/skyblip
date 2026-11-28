@@ -1,4 +1,3 @@
-// A crowd of 1090 transmitters as one receiver hears them, folded aircraft by aircraft.
 #include <fuzzer/FuzzedDataProvider.h>
 
 #include <cstddef>

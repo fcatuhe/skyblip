@@ -1,4 +1,3 @@
-// Own pressure altitude, which an ADS-B target with no GNSS height is placed against (#161).
 #include <cstdlib>
 
 #include "doctest/doctest.h"

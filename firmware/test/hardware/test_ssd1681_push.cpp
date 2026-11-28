@@ -1,4 +1,3 @@
-// What one push costs the bus, and the turned glass pinned against the per-pixel rotation.
 #include <random>
 #include <vector>
 
@@ -39,7 +38,7 @@ std::vector<parts::Ssd1681Glass> patterns() {
     std::vector<parts::Ssd1681Glass> out;
     parts::Ssd1681Glass canvas;
 
-    canvas.clear(/*white=*/false);
+    canvas.clear(false);
     out.push_back(canvas);
 
     canvas.clear(true);
@@ -61,7 +60,7 @@ std::vector<parts::Ssd1681Glass> patterns() {
     return out;
 }
 
-}  // namespace
+}
 
 TEST_CASE("ssd1681: a turned glass sends the bytes the per-pixel rotation sent, on every pattern") {
     for (const parts::Ssd1681Glass& canvas : patterns()) {
@@ -94,7 +93,6 @@ TEST_CASE(
     }
 }
 
-// The T-Echo Plus glass is turned, so the re-ink must invert the turned bank, not the canvas.
 TEST_CASE("ssd1681: a turned re-ink sends the inverse of the turned frame to 0x26") {
     const std::vector<parts::Ssd1681Glass> frames = patterns();
     models::Ssd1681 chip;
@@ -131,7 +129,6 @@ TEST_CASE("ssd1681: an unturned glass sends the framebuffer inverted, byte for b
     CHECK(inverted);
 }
 
-// One blocking SPI call per gate line was 425 calls a push and held the main loop 100-170 ms.
 TEST_CASE("ssd1681: a push sends each RAM bank as one SPI write, not one per gate line") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = turned_driver_for(chip);
@@ -139,7 +136,6 @@ TEST_CASE("ssd1681: a push sends each RAM bank as one SPI write, not one per gat
     parts::Ssd1681Glass canvas;
     canvas.clear(true);
 
-    // 8 window + 2 border + 2 banks x (5 cursor + 1 command + 1 bank) + 3 activation
     const int kPushTransfers = 27;
     chip.transfers = 0;
     driver.present(canvas, ports::Refresh::Full, 0);

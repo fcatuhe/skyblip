@@ -47,7 +47,6 @@ class Briefing::TerminalTest < ApplicationSystemTestCase
     end
   end
 
-  # Turbo shows its snapshot of the tape on the way back, which would hold stale lines and a stale pause.
   test "coming back to the terminal starts on an empty tape, not paused" do
     in_range a_go(mtu: 498)
     on_the_shelf do

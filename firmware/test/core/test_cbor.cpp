@@ -1,4 +1,3 @@
-// The CBOR the companion link speaks, with no heap: what is written, read and refused.
 #include <cstdint>
 #include <cstring>
 #include <initializer_list>
@@ -38,9 +37,8 @@ cbor::Reader reader_of(const std::vector<uint8_t>& frame) {
     return cbor::Reader(ConstByteSpan(frame.data(), frame.size()));
 }
 
-}  // namespace
+}
 
-// RFC 8949 Appendix A, each value behind the one-entry map {0: value} the writer opens.
 TEST_CASE("cbor: integers are written in the shortest form RFC 8949 gives them") {
     CHECK(one_unsigned(0) == bytes_of({0xA1, 0x00, 0x00}));
     CHECK(one_unsigned(23) == bytes_of({0xA1, 0x00, 0x17}));
@@ -91,7 +89,6 @@ TEST_CASE("cbor: booleans, text, byte strings and arrays are written as RFC 8949
                     0x04, 0x44, 1,    2,    3,    4,    0x05, 0x83, 1,   2,   3}));
 }
 
-// A frame cut short would read as a whole one with fewer keys, so the writer refuses it all.
 TEST_CASE("cbor: a key that will not fit whole refuses the frame, which is never cut short") {
     uint8_t out[6];
     cbor::Writer writer(out, sizeof(out));
@@ -124,7 +121,6 @@ TEST_CASE("cbor: keys go out ascending, and one out of order refuses the frame")
     CHECK(backwards.finish() == 0);
 }
 
-// The diagnostics frames carry up to 23 keys, one short of the map head growing a byte.
 TEST_CASE("cbor: a map of 24 entries grows its head to two bytes and stays readable") {
     uint8_t out[64];
     cbor::Writer writer(out, sizeof(out));
@@ -218,7 +214,6 @@ TEST_CASE("cbor: an array of counts is read item by item") {
     CHECK(cbor::Reader::array_item(entry, 3).status() == Status::NotFound);
 }
 
-// One grammar for the three readers of the link: the firmware's, blip.py's and the pages'.
 TEST_CASE("cbor: the reader refuses every frame the link's shared vectors say is not one") {
     const HexVectors vectors("../schemas/link.v1.vectors.json");
     for (const std::vector<uint8_t>& frame : vectors.frames("not_frames")) {
@@ -233,7 +228,6 @@ TEST_CASE("cbor: the reader refuses every frame the link's shared vectors say is
     }
 }
 
-// The deterministic subset is the only one a client writes, so anything else is not a frame.
 TEST_CASE("cbor: the reader refuses what the deterministic subset does not allow") {
     CHECK(reader_of(bytes_of({0xA1, 0x00, 0x05})).valid());
     CHECK_FALSE(reader_of(bytes_of({0xA1, 0x00, 0x18, 0x05})).valid());

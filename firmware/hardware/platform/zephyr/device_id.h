@@ -10,8 +10,6 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 15nov26 the bytes Zephyr's hwinfo hands the Go, read from FICR so a keyless unit needs
-// no driver
 inline identity::DeviceId device_id() {
     identity::DeviceId id{};
     const uint32_t words[] = {nrf_ficr_deviceid_get(NRF_FICR, 1),
@@ -22,6 +20,6 @@ inline identity::DeviceId device_id() {
     return id;
 }
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

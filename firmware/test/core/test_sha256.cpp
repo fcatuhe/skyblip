@@ -1,4 +1,3 @@
-// SHA-256 against the FIPS 180-4 examples: what pins the sensor hub's image to the build.
 #include <cstring>
 #include <string>
 
@@ -23,7 +22,7 @@ std::string hash_of(const char* text) {
     return hex(Sha256::of(reinterpret_cast<const uint8_t*>(text), std::strlen(text)));
 }
 
-}  // namespace
+}
 
 TEST_CASE("sha256: the FIPS 180-4 one-block and two-block examples") {
     CHECK(hash_of("") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
@@ -32,8 +31,6 @@ TEST_CASE("sha256: the FIPS 180-4 one-block and two-block examples") {
           "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
 }
 
-// 55 bytes is the longest message whose length still fits the first block, 56 the shortest that
-// does not.
 TEST_CASE("sha256: the padding boundary of one block") {
     CHECK(hash_of(std::string(55, 'a').c_str()) ==
           "9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318");

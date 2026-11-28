@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Fail if schemas/diagnostics_layout.v1.json, the files generated from it or the decoded view disagree.
-
-    python3 scripts/check_diagnostics_layout.py
-
-The layout must load: unique type and enum codes, enum codes from 0 with no hole, every field
-inside the payload, no two fields on one byte or bit, a type's flags on bits 2 to 7. Every
-generated file must be byte for byte what scripts/diagnostics_layout.py writes. The decoded view,
-schemas/diagnostics_log.v1.schema.json, must declare every field the decoders write and no other,
-list the types in code order, list each enum's names in code order, and cap a code8 field at the
-highest code of its enum.
-"""
 import json
 import pathlib
 import sys

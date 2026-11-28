@@ -1,13 +1,3 @@
-// The state-to-indicator table on its own: given the cell, the fix and
-// the alarm, what should the one lamp on this device be doing right now.
-//
-// Why it exists: e-paper holds its last image down, so an off device looks like a running one.
-//
-// Every row declares whose budget it spends, and a static_assert refuses a row that exceeds it.
-//
-// The first case prints the whole table. That is deliberate: this is the one
-// place support can read what a colour means, and `make test` output is where it
-// is legible without a C++ compiler.
 #include <string>
 
 #include "core/indication/lamp.h"
@@ -19,13 +9,8 @@ using skyblip::traffic::Level;
 
 namespace {
 
-// The service loop's own step. The policy is only ever asked at this rate, so the
-// tests ask it at this rate too: a wink that only comes out right when sampled at
-// a millisecond is not a wink this device can show.
 constexpr uint32_t kStepMs = 10;
 
-// A situation that is true of every lit row at once. Peeling one field off it at a
-// time is how the priority order gets asserted instead of restated.
 Situation everything_at_once() {
     Situation situation{};
     situation.running = true;
@@ -35,9 +20,6 @@ Situation everything_at_once() {
     return situation;
 }
 
-// What a lamp would have done, from the commands the policy issued. It integrates
-// the lit time because duty cycle is the whole power argument and a claim about
-// duty that nothing measures is a comment.
 struct LampRig {
     Policy policy{};
     timing::ClockState clock{};
@@ -65,7 +47,6 @@ struct LampRig {
     uint32_t duty_permille() const { return total_ms == 0 ? 0 : 1000u * lit_ms / total_ms; }
 };
 
-// Second 00 of a UTC minute.
 constexpr uint64_t kMinuteMs = 1699999980000ull;
 
 timing::ClockState locked_at(uint64_t utc_ms) {
@@ -77,7 +58,6 @@ timing::ClockState locked_at(uint64_t utc_ms) {
     return clock;
 }
 
-// INFO: fc 19nov26 the support lines live in the test, so their strings stay out of the image
 const char* meaning_of(Condition condition) {
     switch (condition) {
         case Condition::Off: return "dark: off, or on its way down";
@@ -105,7 +85,7 @@ const char* meaning_of(Condition condition) {
     return "";
 }
 
-}  // namespace
+}
 
 TEST_CASE("indication: the whole state-to-indicator table, in priority order") {
     for (int i = 0; i < kRowCount; i++) {
@@ -127,9 +107,7 @@ TEST_CASE("indication: no row spends more of the pack than the budget it declare
         const Row& row = kTable[i];
         const uint16_t duty = indication::duty_permille(row.indication);
         CHECK(duty <= duty_ceiling_permille(row.budget));
-        // Every lit row is on the pack's bill, and nothing on the pack is held solid.
         if (row.budget != Budget::Dark) CHECK(row.indication.off_ms > 0);
-        // A flash the eye would miss is a lamp that costs and says nothing.
         if (row.indication.lamp != indication::Colour::None)
             CHECK(row.indication.on_ms >= kShortestFlashEyeCanCatchMs);
     }
@@ -141,7 +119,6 @@ TEST_CASE("indication: traffic outranks everything the device has to say about i
     CHECK(condition_for(situation) == Condition::Alarm);
     CHECK(indication_for(Condition::Alarm).lamp == indication::Colour::Red);
 
-    // And an empty sky does not.
     situation.alarm_level = Level::None;
     CHECK(condition_for(situation) != Condition::Alarm);
     situation.alarm_level = kAlarmTakesLamp;
@@ -151,8 +128,6 @@ TEST_CASE("indication: traffic outranks everything the device has to say about i
 TEST_CASE("indication: the priority order is the table, top row first") {
     Situation situation = everything_at_once();
 
-    // Off outranks every reason to be lit: after park() nothing runs to advance a
-    // blink anyway, and a lamp left showing anything is a device that looks on.
     situation.running = false;
     CHECK(condition_for(situation) == Condition::Off);
     situation.running = true;
@@ -171,7 +146,6 @@ TEST_CASE("indication: the priority order is the table, top row first") {
     CHECK(condition_for(situation) == Condition::Alive);
 }
 
-// The rows a product with no glass lights: a phone's prompt, and a phone connected.
 TEST_CASE(
     "indication: a prompt yields only to traffic, and a link keeps the fix colour twice as fast" *
     doctest::test_suite("main")) {
@@ -215,7 +189,6 @@ TEST_CASE("indication: a capture winks twice in the fix colour, below a prompt a
     CHECK(lamp.policy.condition() == Condition::AliveCapturing);
     CHECK(indication_for(Condition::AliveCapturing).lamp == indication::Colour::Green);
     CHECK(indication_for(Condition::NoFixCapturing).lamp == indication::Colour::Blue);
-    // Two winks in each of ten 3 s cycles, at the same duty a phone connected spends.
     CHECK(lamp.flashes >= 19);
     CHECK(lamp.flashes <= 21);
     CHECK(lamp.duty_permille() <= kSteadyDutyCeilingPermille);
@@ -231,9 +204,6 @@ TEST_CASE("indication: the cutoff monitor decides what low means, not a second t
     CHECK(condition_for(situation) == Condition::Critical);
     situation.power_level = power::PowerLevel::Low;
     CHECK(condition_for(situation) == Condition::Low);
-    // A unit whose divider is unpopulated reads Unknown for ever. It is not a low
-    // cell and must not blink like one: the whole point of reading the published
-    // level rather than comparing millivolts again.
     situation.power_level = power::PowerLevel::Unknown;
     CHECK(condition_for(situation) == Condition::NoFix);
 }
@@ -246,8 +216,6 @@ TEST_CASE("indication: alive is a wink, not an LED left on" * doctest::test_suit
     LampRig lamp;
     lamp.run(situation, 0, 30000);
     CHECK(lamp.policy.condition() == Condition::Alive);
-    // Thirty seconds of a healthy device: ten winks, and the lamp is dark for
-    // more than 97% of it.
     CHECK(lamp.duty_permille() <= kSteadyDutyCeilingPermille);
     CHECK(lamp.flashes >= 9);
     CHECK(lamp.flashes <= 11);
@@ -263,16 +231,11 @@ TEST_CASE("indication: no fix is the same wink in another colour") {
     CHECK(lamp.policy.condition() == Condition::NoFix);
     CHECK(lamp.duty_permille() <= kSteadyDutyCeilingPermille);
     CHECK(indication_for(Condition::NoFix).lamp == indication::Colour::Blue);
-    // Same rhythm, so a pilot reads the colour and not a count of flashes.
     CHECK(indication_for(Condition::NoFix).on_ms == indication_for(Condition::Alive).on_ms);
     CHECK(indication_for(Condition::NoFix).off_ms == indication_for(Condition::Alive).off_ms);
 }
 
 TEST_CASE("indication: a critical cell keeps SoftRF's blink rate at a tenth of its duty") {
-    // SoftRF toggles the status LED every 300 ms below the low threshold
-    // (src/driver/LED.cpp:204-219), which is a 600 ms period at half duty. We keep
-    // the rate, because that is the rate a pilot has been taught to read as
-    // trouble, and not the duty: solid-ish is the term this item exists to avoid.
     const Indication& low = indication_for(Condition::Critical);
     CHECK(low.on_ms + low.off_ms == 600);
     CHECK(indication::duty_permille(low) <= 100);
@@ -296,7 +259,6 @@ TEST_CASE("indication: no row is held, so every lit row is paid for in winks") {
     LampRig lamp;
     lamp.run(situation, 0, 5000);
     CHECK(lamp.policy.condition() == Condition::Alarm);
-    // The one condition a pilot must not miss, and it still spends a quarter of the time lit.
     CHECK(lamp.duty_permille() <= kTransientDutyCeilingPermille);
 }
 
@@ -311,8 +273,6 @@ TEST_CASE("indication: the lamp goes dark the moment the device starts going dow
     lamp.step(situation, 1010);
     CHECK(lamp.shown == indication::Colour::None);
     CHECK(lamp.policy.condition() == Condition::Off);
-    // And it stays dark: nothing about the cell or the sky brings it back while
-    // the device is on its way down.
     situation.power_level = power::PowerLevel::Critical;
     lamp.run(situation, 1010, 5000);
     CHECK(lamp.shown == indication::Colour::None);
@@ -324,7 +284,6 @@ TEST_CASE("indication: a change shows itself at once, not at the end of the cycl
     situation.fix_valid = true;
     LampRig lamp;
     lamp.run(situation, 0, 1000);
-    // Mid-cycle: the wink is long over and the lamp is dark for another 2 s.
     REQUIRE(lamp.shown == indication::Colour::None);
 
     situation.alarm_level = Level::Advisory;
@@ -332,7 +291,6 @@ TEST_CASE("indication: a change shows itself at once, not at the end of the cycl
     CHECK(lamp.shown == indication::Colour::Red);
 }
 
-// Side by side in one cockpit, a Go and its Bravo used to wink at unrelated offsets.
 TEST_CASE("indication: two units locked to UTC wink together, whenever each condition began") {
     constexpr uint64_t kUtcAtZeroMs = kMinuteMs + 1234;
     Situation situation{};
@@ -352,7 +310,6 @@ TEST_CASE("indication: two units locked to UTC wink together, whenever each cond
     }
     CHECK(early.policy.on_utc_grid());
     CHECK(late.policy.on_utc_grid());
-    // Seven winks in the last twenty seconds, each 30 ms, three passes apiece.
     CHECK(together == 7 * 3);
 }
 
@@ -391,7 +348,6 @@ TEST_CASE("indication: the grid takes over after the change's own flash, and cut
     Situation situation{};
     situation.power_level = power::PowerLevel::Normal;
     situation.fix_valid = true;
-    // The grid's wink is 1500 ms away when the condition begins.
     constexpr uint64_t kGridHalfwayMs = kMinuteMs + 1500;
 
     LampRig lamp;
@@ -410,7 +366,6 @@ TEST_CASE("indication: the grid takes over after the change's own flash, and cut
     }
     CHECK_FALSE(cut_short);
     CHECK(lamp.policy.on_utc_grid());
-    // The change's flash at 0, then the grid's at 1500, 4500, 7500.
     CHECK(lamp.flashes == 4);
 }
 
@@ -441,14 +396,10 @@ TEST_CASE("indication: the lamp is told only when the answer changes") {
     situation.fix_valid = true;
     LampRig lamp;
     lamp.run(situation, 0, 30000);
-    // Ten winks in thirty seconds is twenty commands, not three thousand.
     CHECK(lamp.shows <= 2 * (lamp.flashes + 1));
 }
 
 TEST_CASE("indication: the millisecond counter wrapping costs one flash, not a stuck lamp") {
-    // ports::Clock::milliseconds() is 32-bit and wraps at 49.7 days. Everything here is
-    // unsigned subtraction, so the wrap restarts a wink; an absolute comparison
-    // would have left the lamp in whichever phase it was in for ever.
     constexpr uint32_t kJustBeforeWrap = 0xFFFFF000u;
     constexpr uint32_t kMsAcrossTheWrap = 0x3000u;
     Situation situation{};
@@ -473,7 +424,6 @@ TEST_CASE("indication: every condition has a name and a lamp that can be named")
     CHECK(std::string(to_string(indication::Colour::None)) == "dark");
 }
 
-// The loop sleeps until the lamp's next edge, so a wink that lands late is a wink shown late.
 TEST_CASE("indication: the next edge is the next flash start or end, then the next cycle") {
     const Indication twice{Colour::Blue, 30, 2790, 2, 150};
     CHECK(until_edge_ms(twice, 0) == 30);

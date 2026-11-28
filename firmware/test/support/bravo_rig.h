@@ -1,4 +1,3 @@
-// Harness, not a test: skyBlip Bravo on the X1's host models, under a clock the case advances.
 #ifndef SKYBLIP_TEST_SUPPORT_BRAVO_RIG_H
 #define SKYBLIP_TEST_SUPPORT_BRAVO_RIG_H
 
@@ -23,17 +22,13 @@ using Bravo = bravo::Product<platform::host::MeshtrackerX1>;
 struct BravoRig {
 
     platform::host::MeshtrackerX1 platform;
-    // INFO: fc 12nov26 the board probes its parts as it is built, so a case changes a model before
     bool prepared{true};
     Bravo product{platform};
     uint32_t now_ms{0};
     uint32_t utc_offset_s{0};
     uint32_t fix_updates{0};
-    // INFO: fc 12nov26 off unless a case asks: the cases that push fixes on the bus want one source
     bool gnss_on_air{false};
 
-    // INFO: fc 12nov26 the barometer at the fix's height, so an aircraft at kAltitudeFt is in the
-    // gate
     static constexpr int32_t kOwnAltitudeMm = 500000;
     static constexpr int32_t kAltitudeFt = 1800;
 
@@ -57,7 +52,6 @@ struct BravoRig {
         product.run_pass(now_ms);
     }
 
-    // As Rig::run_for: passes from now_ms to now_ms + span_ms, both included.
     void run_for(uint32_t span_ms, uint32_t step_ms = runtime::kServicePassCeilingMs) {
         const uint32_t until_ms = now_ms + span_ms;
         for (; static_cast<int32_t>(until_ms - now_ms) > 0; now_ms += step_ms) step();
@@ -65,7 +59,6 @@ struct BravoRig {
         step();
     }
 
-    // A solution as the AG3335 driver publishes one, on the ground where the case puts it.
     void push_fix(int32_t speed_mm_s = 0) {
         product.bus().gnss.push(timed_fix({.utc_offset_s = utc_offset_s,
                                            .sentences = ++fix_updates,
@@ -96,21 +89,18 @@ struct BravoRig {
         }
     }
 
-    // A DF17 frame on the air at 1090 MHz, as the LR2021 model detects its preamble and sync.
     void hear(adsb::Squitter frame, int8_t rssi_dbm = -70) {
         const AdsbAir air = adsb_air(frame);
         platform.radio().receive_air(air.chips, sizeof(air.chips), rssi_dbm);
         step();
     }
 
-    // A Mode S reply on the air, its parity already overlaid by its builder.
     void hear_mode_s(const adsb::Squitter& frame, int8_t rssi_dbm = -70) {
         const AdsbAir air = mode_s_air(frame);
         platform.radio().receive_air(air.chips, sizeof(air.chips), rssi_dbm);
         step();
     }
 
-    // The two halves of a position the assembly needs, north of the rig's own fix.
     void hear_aircraft(uint32_t address, double north_m, int32_t altitude_ft = kAltitudeFt) {
         const double latitude = kFixLatitude1e7 / 1e7 + north_m / 111320.0;
         const double longitude = kFixLongitude1e7 / 1e7;
@@ -177,6 +167,6 @@ struct BravoRig {
     indication::Condition lamp() { return product.alarm().indicator_condition(); }
 };
 
-}  // namespace skyblip
+}
 
 #endif

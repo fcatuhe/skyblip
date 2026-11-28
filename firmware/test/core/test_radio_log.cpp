@@ -1,4 +1,3 @@
-// The station log: newest first, and nothing kept that a screen could not show.
 #include <initializer_list>
 
 #include "core/model/aircraft.h"
@@ -21,7 +20,7 @@ radio::Entry heard(uint32_t address, uint32_t at_s) {
     return entry;
 }
 
-}  // namespace
+}
 
 TEST_CASE("radio log: an empty log has nothing to read") {
     radio::Log log;
@@ -41,7 +40,6 @@ TEST_CASE("radio log: the burst that just happened is the one at the top" *
     CHECK(log.newest(2).address == 0xAAAAAA);
 }
 
-// What falls off the bottom of the screen is gone: the page is a tape, not a history.
 TEST_CASE("radio log: past capacity the oldest burst is the one dropped") {
     radio::Log log;
     for (int i = 0; i < radio::Log::kMaxEntries + 5; i++)
@@ -75,7 +73,6 @@ TEST_CASE("radio log: a burst is dated by the phase it landed at, not the pass t
     CHECK(stamp.into_ms == 462);
 }
 
-// Slot 1 closes 200 ms into the next second, so its tail is drained under a second the air had not.
 TEST_CASE("radio log: a burst before the edge belongs to the second its dwell opened in") {
     const events::Stamp stamp = events::stamp_of(11'950'000, 12'000'000, true, 45296);
 
@@ -84,7 +81,6 @@ TEST_CASE("radio log: a burst before the edge belongs to the second its dwell op
     CHECK(stamp.into_ms == 950);
 }
 
-// Without an edge to measure from, a phase is arithmetic on an instant nothing anchored.
 TEST_CASE("radio log: an unlocked clock reports the second and refuses the phase") {
     const events::Stamp stamp = events::stamp_of(12'462'000, 12'000'000, false, 45296);
 
@@ -100,18 +96,15 @@ TEST_CASE("radio log: an instant the latched edge cannot reach carries no phase"
     CHECK(stamp.at_s == 45296);
 }
 
-// Keying to completion: §C.2's M-band burst is 4800 us of it, the pass that collected it the rest.
 TEST_CASE("radio log: a sent burst measures from the instant it was aimed at to the one reported") {
     CHECK(radio::tx_span_of(12'004'800, 12'000'000) == 4800);
     CHECK(radio::tx_span_of(12'000'000, 12'000'000) == 0);
 }
 
-// A span too wide to bound is one this row must not report as a smaller one.
 TEST_CASE("radio log: a span past the column saturates rather than wrapping") {
     CHECK(radio::tx_span_of(13'000'000, 12'000'000) == radio::kTxSpanCeilingUs);
 }
 
-// A report cannot precede the instant the burst was keyed at.
 TEST_CASE("radio log: a completion before its own deadline measures nothing") {
     CHECK(radio::tx_span_of(11'999'000, 12'000'000) == 0);
 }
@@ -127,7 +120,6 @@ TEST_CASE("radio log: a cleared log holds nothing and starts over") {
     CHECK(log.newest(0).address == 0xBBBBBB);
 }
 
-// Staging that ends after the instant is what keys a burst late, so the sign is the finding.
 TEST_CASE("radio log: a stage margin is how early the burst was staged, negative when it overran") {
     CHECK(radio::tx_stage_margin_of(11'999'420, 12'000'000) == 580);
     CHECK(radio::tx_stage_margin_of(12'000'150, 12'000'000) == -150);

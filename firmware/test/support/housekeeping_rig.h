@@ -1,4 +1,3 @@
-// Harness, not a test: the product on the host platform, driven by its button, pad, fixes and link.
 #ifndef SKYBLIP_TEST_SUPPORT_HOUSEKEEPING_RIG_H
 #define SKYBLIP_TEST_SUPPORT_HOUSEKEEPING_RIG_H
 
@@ -37,8 +36,6 @@ struct HousekeepingRig {
         now_ms += span_ms;
     }
 
-    // The raw level, held for as long as a thumb would. A long press produces no
-    // edges at all, so nothing on the ContactEvent path can see one.
     void hold_button(uint32_t held_ms, bool down = true) {
         platform.board_gpio().button_down = down;
         const uint32_t until = now_ms + held_ms;
@@ -48,14 +45,11 @@ struct HousekeepingRig {
         }
     }
 
-    // Held across steps, then released: ui::Button only reports a press once a
-    // level has been stable through its debounce window.
     void press() {
-        hold_button(80, /*down=*/true);
-        hold_button(80, /*down=*/false);
+        hold_button(80, true);
+        hold_button(80, false);
     }
 
-    // The pad the pilot pages with. The page lands on the release.
     void tap() {
         platform.board_gpio().pad_down = true;
         run_for(200);
@@ -63,8 +57,6 @@ struct HousekeepingRig {
         run_for(100);
     }
 
-    // One solution from the receiver. core/flight decides what it means and
-    // publishes the ADS-L code; nothing here tells the companion link anything.
     void push_fix(int32_t speed_mm_s, int32_t altitude_msl_m) {
         gnss::GnssSolution solution{};
         solution.fix_valid = true;
@@ -77,24 +69,19 @@ struct HousekeepingRig {
     }
 
     void on_ground() {
-        push_fix(/*speed_mm_s=*/0, /*altitude_msl_m=*/0);
+        push_fix(0, 0);
         run_for(200);
     }
 
-    // core/flight wants five seconds of motion it believes before it will call
-    // a device airborne, and it throws the first sample away as too jerky, so
-    // this is a climb-out rather than one hopeful fix.
     void airborne() {
         for (int i = 0; i < 14; i++) {
-            push_fix(/*speed_mm_s=*/50000, /*altitude_msl_m=*/1200);
+            push_fix(50000, 1200);
             run_for(500);
         }
     }
 
     bus::State& state() { return product.state(); }
 
-    // A companion app talking to the device: the frame arrives on the link the
-    // board polls, so it takes the same road a phone's would.
     void send(const char* json) {
         if (!platform.link().up()) platform.link().raise_link();
         platform.link().push_rx(
@@ -104,6 +91,6 @@ struct HousekeepingRig {
     common::ConfigService& config() { return product.config_link().config(); }
 };
 
-}  // namespace
+}
 
 #endif

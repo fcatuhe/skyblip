@@ -8,10 +8,8 @@
 
 namespace skyblip::adsl_edge {
 
-// INFO: fc 18nov26 F.2.1 lists 66 as OGN Diagnostics and leaves its format outside its scope
 constexpr uint8_t kPayloadTypeOgnDiagnostics = 0x42;
 
-// INFO: fc 20sep26 OGN's layout, nrf52-ogn-tracker/src/adsl.h:120: TelemType 1, InfoType 5, text
 constexpr uint8_t kTelemetryTypeInformation = 1;
 constexpr uint8_t kInformationTypeRegistration = 5;
 constexpr int kInformationHeaderOffset = 5;
@@ -43,7 +41,6 @@ inline char* information_text(adsl::Packet& packet) {
     return reinterpret_cast<char*>(packet.payload + kInformationTextOffset);
 }
 
-// INFO: fc 18nov26 no default address table, as in encode_traffic: the integrator assigns it
 void encode_registration(adsl::Packet& packet, uint32_t address, uint8_t address_mapping_table,
                          const char* text, int length);
 

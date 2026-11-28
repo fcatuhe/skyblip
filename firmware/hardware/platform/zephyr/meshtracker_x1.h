@@ -38,7 +38,6 @@ class MeshtrackerX1 {
     explicit MeshtrackerX1(power::DfuButton factory_dfu_button)
         : system_power_{factory_dfu_button} {}
 
-    // INFO: fc 12nov26 what the boot path is decided on: why the SoC woke, the button and the cell
     void begin_wake() {
         system_power_.read_causes();
         (void)lines_.begin_inputs();
@@ -84,8 +83,6 @@ class MeshtrackerX1 {
     bool read_divider_mv(uint16_t& out_mv) { return lines_.read_divider_mv(out_mv); }
     bool external_power() { return lines_.external_power(); }
 
-    // INFO: fc 12nov26 the board grants the radio, the barometer and the haptic driver from their
-    // probes
     ports::Capabilities capabilities() const {
         ports::Capabilities found =
             lines_.capabilities() | ports::Capability::Link | ports::Capability::Dfu;
@@ -118,6 +115,6 @@ class MeshtrackerX1 {
     zephyr::Random random_{};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

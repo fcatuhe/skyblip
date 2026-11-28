@@ -7,7 +7,6 @@ namespace skyblip::ports {
 
 enum class Loudness : uint8_t { Soft, Loud };
 
-// INFO: fc 17oct26 on until told off, and an adapter cuts one left on past kAnnunciatorOnCeilingMs
 class Annunciator {
    public:
     virtual ~Annunciator() = default;

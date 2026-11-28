@@ -1,4 +1,3 @@
-// The capture end to end: what arming writes, what the floor refuses, what reads back.
 #include <cstring>
 #include <string>
 
@@ -88,9 +87,8 @@ Capture offload_capture(Rig& rig, uint32_t session) {
     return walk;
 }
 
-}  // namespace
+}
 
-// A page reads the price before it asks, so a pilot who helps knows which flights it costs.
 TEST_CASE("capture: the dump's capture group prices every capture, then names the one that runs") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -103,7 +101,6 @@ TEST_CASE("capture: the dump's capture group prices every capture, then names th
     CHECK_FALSE(price.capture_armed);
     CHECK(price.capture_takes_sectors == platform::host::FlashRegion::kSectorCount);
     CHECK(price.capture_keeps_full_s > 0);
-    // A capture recording two subjects every 30 s outlasts one recording eleven a second.
     CHECK(price.capture_keeps_power_run_s > 100 * price.capture_keeps_full_s);
     CHECK(rig.product.capture().keeps_s(diagnostics::Profile::FlightRun) ==
           price.capture_keeps_power_run_s);
@@ -280,7 +277,6 @@ TEST_CASE("capture: a boot comes up disarmed even with a capture on the flash") 
     CHECK(walk.records == written);
 }
 
-// With no fix a capture is named by the seconds since boot, which the next boot counts again.
 TEST_CASE("capture: a capture armed at the same uptime in a later boot lists apart") {
     Rig bench;
     REQUIRE(bench.setup() == Status::Ok);
@@ -331,7 +327,6 @@ TEST_CASE("capture: records the ring had to drop reach the flash as a gap") {
     CHECK(walk.gaps == 1);
 }
 
-// The queue dies with the rails: the drain has to run after the radio is asleep.
 TEST_CASE("capture: what is still queued reaches the flash on the way to power off") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -341,7 +336,6 @@ TEST_CASE("capture: what is still queued reaches the flash on the way to power o
     REQUIRE(rig.product.capture().capturing());
     const uint32_t session = rig.product.capture().session_id();
 
-    // Stopped where own-ship may key the PA, so the ring still holds records.
     while (!rig.state().rf.plan.tx_allowed) {
         rig.platform.clock().set_milliseconds(rig.now_ms);
         rig.product.run_pass(rig.now_ms);
@@ -377,8 +371,6 @@ TEST_CASE("capture: what is still queued reaches the flash on the way to power o
     CHECK(field(listed, "truncated") == "false");
 }
 
-// An arm while a stopped capture still drained wiped its queue, and the capture ran on under its
-// stop.
 TEST_CASE("capture: a page cannot start a capture while the last one is still closing") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

@@ -1,5 +1,3 @@
-// The loop is what every shell drives, so setup failure reporting and tick order
-// are pinned here rather than discovered on hardware.
 #include "core/events/link.h"
 #include "doctest/doctest.h"
 #include "hardware/platform/host/identity.h"
@@ -46,7 +44,7 @@ struct Fixture {
     bus::State state;
 };
 
-}  // namespace
+}
 
 TEST_CASE("runtime: the loop sets up every service and ticks them in order") {
     struct : ports::Clock {
@@ -103,9 +101,8 @@ struct Slow : runtime::Service {
     SteppedClock& clock_;
 };
 
-}  // namespace
+}
 
-// The bench saw the fix processed later every second, and only this says which wait it was.
 TEST_CASE("runtime: the loop meter names the slowest service and dates the longest wait") {
     SteppedClock clock;
     platform::host::Identity identity{platform::host::Identity::kSerial};
@@ -127,7 +124,6 @@ TEST_CASE("runtime: the loop meter names the slowest service and dates the longe
     runtime::LoopMeter meter(clock);
 
     const uint16_t phases[] = {10, 22, 230, 242};
-    // The third pass starts 200 ms after the second instead of the usual 10 ms sleep.
     const uint64_t sleeps_us[] = {10000, 200000, 10000, 10000};
     for (int i = 0; i < 4; i++) {
         render.cost_us = i == 2 ? 190000 : 2000;
@@ -144,14 +140,12 @@ TEST_CASE("runtime: the loop meter names the slowest service and dates the longe
     CHECK(window.worst_tick_ms == 190);
     CHECK(window.worst_pass_us == 190400);
     CHECK(window.worst_pass_phase_ms == 230);
-    // 2.4 ms of work and the 200 ms nap that followed the second pass.
     CHECK(window.worst_gap_ms == 202);
     CHECK(window.worst_gap_phase_ms == 230);
     CHECK(window.busy_ms == 197);
     CHECK(meter.take().passes == 0);
 }
 
-// The products meter only while a capture records, so the passes before an arm are no wait.
 TEST_CASE("runtime: a meter that rested measures no gap across the rest") {
     SteppedClock clock;
     runtime::LoopMeter meter(clock);
@@ -170,7 +164,6 @@ TEST_CASE("runtime: a meter that rested measures no gap across the rest") {
     CHECK(window.worst_gap_ms == 10);
 }
 
-// Captures already in the field name the Go's services by these numbers.
 TEST_CASE("runtime: a loop code names the service, and the Go's codes keep their numbers") {
     using diagnostics::LoopService;
     const LoopService go[] = {LoopService::Config, LoopService::Ownship,   LoopService::Power,
@@ -220,23 +213,15 @@ TEST_CASE("runtime: a null role accepts every call and reports nothing works") {
     size_t count = 0;
     uint8_t buffer[4];
     CHECK(null.key_value.read("k", buffer, sizeof(buffer), count) == Status::NotFound);
-    null.annunciator.tone(4000,
-                          ports::Loudness::Loud);  // must not crash: absent hardware is silent
+    null.annunciator.tone(4000, ports::Loudness::Loud);
     null.display.power_off();
 }
-
-// The watchdog's other half. Feeding from the bottom of a loop proves the loop
-// is running and nothing else, which is exactly the failure a tracker cannot
-// afford: the loop spins, one service is wedged, and the device looks alive for
-// the rest of the flight. The decision is here, on the host, because on silicon
-// the only way to observe it is to lose the aircraft.
 
 TEST_CASE("watchdog: the dog is fed while every task is inside its deadline") {
     runtime::FeedDecision<2> feed;
     constexpr int radio = 0;
     constexpr int gnss = 1;
 
-    // Before the first pass there is no time base, so nothing is stale yet.
     CHECK(feed.may_feed(50000));
 
     feed.begin(0);
@@ -254,7 +239,6 @@ TEST_CASE("watchdog: a task that stops checking in stops the feed") {
     constexpr int gnss = 1;
     feed.begin(0);
 
-    // The radio keeps going; the GNSS task went quiet at t=0.
     for (uint32_t now_ms = 0; now_ms < runtime::kServiceSilenceCeilingMs; now_ms += 100) {
         feed.check_in(radio, now_ms);
         CHECK(feed.may_feed(now_ms));
@@ -263,8 +247,6 @@ TEST_CASE("watchdog: a task that stops checking in stops the feed") {
     CHECK_FALSE(feed.may_feed(runtime::kServiceSilenceCeilingMs));
     CHECK(feed.stalled_service(runtime::kServiceSilenceCeilingMs) == gnss);
 
-    // It comes back: so does the feed. A stall is a state, not a latch, because
-    // the bite is what latches it.
     feed.check_in(gnss, runtime::kServiceSilenceCeilingMs + 100);
     CHECK(feed.may_feed(runtime::kServiceSilenceCeilingMs + 100));
     CHECK(feed.stalled_service(runtime::kServiceSilenceCeilingMs + 100) ==
@@ -296,8 +278,6 @@ TEST_CASE("watchdog: the loop refuses to feed for a service that is not progress
                                            {&wedged, diagnostics::LoopService::Ownship}};
     runtime::Loop loop(services);
 
-    // order[0] is the Spy's write cursor: rewound every pass, because this case
-    // runs a thousand of them and the ordering is pinned above.
     for (uint32_t now_ms = 0; now_ms < runtime::kServiceSilenceCeilingMs;
          now_ms += runtime::kServicePassCeilingMs) {
         order[0] = 0;
@@ -305,8 +285,6 @@ TEST_CASE("watchdog: the loop refuses to feed for a service that is not progress
         CHECK(loop.may_feed_watchdog(now_ms));
     }
 
-    // It keeps being ticked and keeps returning. It just is not getting
-    // anywhere, and the whole point is that the loop must not vouch for it.
     wedged.alive = false;
     uint32_t now_ms = runtime::kServiceSilenceCeilingMs;
     for (; now_ms < 2 * runtime::kServiceSilenceCeilingMs;
@@ -319,19 +297,13 @@ TEST_CASE("watchdog: the loop refuses to feed for a service that is not progress
     CHECK(wedged.ticks > 0);
 }
 
-// M. The dog's own arithmetic across the 49.7-day wrap of ports::Clock::milliseconds().
-// This is the one deadline in the tree whose failure mode is the device biting
-// itself: a silence measured as 4.29 billion milliseconds is every task past every
-// deadline at once, so the loop would stop feeding and the aircraft would lose its
-// tracker in flight, once every seven weeks, for no reason at all.
 TEST_CASE("watchdog: silence is a difference, so the wrap is not a stall") {
     runtime::FeedDecision<2> feed;
     constexpr int radio = 0;
     constexpr int gnss = 1;
-    const uint32_t before = 0xFFFFFF00u;  // 256 ms short of the wrap
+    const uint32_t before = 0xFFFFFF00u;
     feed.begin(before);
 
-    // Through the wrap at the loop's own cadence: every task inside its deadline.
     for (uint32_t step = 0; step < 20; step++) {
         const uint32_t now_ms = before + step * 50u;
         feed.check_in(radio, now_ms);
@@ -339,15 +311,12 @@ TEST_CASE("watchdog: silence is a difference, so the wrap is not a stall") {
         CHECK(feed.may_feed(now_ms));
     }
 
-    // A task that went quiet 256 ms before the wrap stalls one silence ceiling
-    // later, on the far side of it, and not one millisecond sooner.
     const uint32_t stalled_ms = before + runtime::kServiceSilenceCeilingMs;
     REQUIRE(stalled_ms < before);
     feed.check_in(gnss, before);
     feed.check_in(radio, stalled_ms - 1);
     CHECK(feed.may_feed(stalled_ms - 1));
     CHECK_FALSE(feed.may_feed(stalled_ms));
-    // The one that is still checking in is not the one stalled.
     CHECK(feed.stalled_service(stalled_ms) == gnss);
 }
 
@@ -360,9 +329,8 @@ struct Due : runtime::Service {
     uint32_t due_ms_;
 };
 
-}  // namespace
+}
 
-// The loop sleeps until the earliest service is due, and never past the rest ceiling.
 TEST_CASE("runtime: the loop is due when its earliest service is, the rest ceiling at most") {
     struct : ports::Clock {
         uint32_t milliseconds() const override { return 0; }

@@ -20,6 +20,6 @@ constexpr const char* kReceivingCancelVerb = "CANCEL";
 void draw_installing(ui::Canvas& canvas);
 void draw_receiving(ui::Canvas& canvas);
 
-}  // namespace skyblip::go
+}
 
 #endif

@@ -1,4 +1,3 @@
-// A Tango switched on again: Bravo's first health comes before its UTC, which is no loss (#193).
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -35,7 +34,7 @@ struct Booted {
     const ui::Canvas& glass() { return tango.go.product.screen().framebuffer(); }
 };
 
-}  // namespace
+}
 
 TEST_CASE("tango boot: Bravo's first health without UTC reads waiting, with no tone" *
           doctest::test_suite("main")) {
@@ -61,7 +60,6 @@ TEST_CASE("tango boot: a Bravo that never has UTC stays waiting, on the radar an
                    go::kSelfTestFirstRowY, go::kGlassWidth, go::kGlassHeight));
 }
 
-// A Bravo with no sky of its own dates its ADS-B on the second its Go's claims carry.
 TEST_CASE("tango boot: a Bravo without UTC of its own is live once its Go has UTC, with no tone") {
     Booted booted;
     booted.tango.run_for(go::BravoService::kBootSettleMs);

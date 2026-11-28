@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for power_budget.py: the deltas, the postures, and the caveats.
-
-    python3 scripts/test_power_budget.py
-
-Stdlib alone, no radio and no clock. Every record here is handcrafted bytes put
-through the same chunk decoder and session sink blip.py fetch uses, so a Duty
-field that moves in firmware/core/diagnostics/payload.h fails here rather than reading
-as a quiet zero.
-"""
 import contextlib
 import io
 import json
@@ -43,7 +34,6 @@ GAUGE_VALID = 0x10
 
 FIX_DATED_AT = 1_700_000_000
 
-# 0B1B2C, a T-Echo Plus with its IMU, and E68BD9, a plain T-Echo without one
 FULLY_FITTED = 32767
 PLAIN_T_ECHO = 12239
 
@@ -99,7 +89,6 @@ def end(at_s, flags=PHASE_VALID):
 
 def discharging(seconds, from_percent=100, to_percent=0, closing_level="flat", rx_share=0.0,
                 start_s=0, clock=0, period_s=30):
-    """A Power and a Duty record every period, then the pair a parking capture closes on."""
     raw_records = []
     for at in list(range(0, seconds, period_s)) + [seconds]:
         percent = round(from_percent + (to_percent - from_percent) * at / seconds)
@@ -116,7 +105,6 @@ def whole_run(seconds, **kwargs):
 
 
 def session_lines(raw_records, session=1, closed=True, truncated=False, missing=()):
-    """What blip.py fetch writes for one session: the chunk decoder, then the session sink."""
     raw = b"".join(raw_records)
     decoded = records.decode_chunk("diagnostics", raw, 0, 0)
     lines = []
@@ -238,7 +226,6 @@ class FlightRuns(Case):
         report = self.text(self.only_run([boot(0, profile="flight_run"), duty(0),
                                           duty(60, tx_keyed_ms=58)]))
         self.assertIn("simulated flight 0h 01m", report)
-        # 54 bursts of 5 ms a minute is 0.45% of the time at the transmit row's 90 mA
         self.assertIn("transmit not sent", report)
         self.assertIn("+0.40", report)
         self.assertAlmostEqual(power_budget.unsent_transmit_milliamps(60, 60), 0.405)
@@ -270,7 +257,6 @@ class Holes(Case):
         self.assertEqual(self.refusal([duty(10), dated]),
                          ["the clock became UTC-dated inside the interval"])
 
-    # A missing Duty record hides a wrap: the pair either side can be 60 s of receiver apart.
     def test_an_interval_with_an_index_missing_inside_is_not_budgeted(self):
         run = self.only_run([duty(0), power(15), duty(30, rx_armed_ms=100)], missing=(1,))
         _, seconds, _, skipped = power_budget.model(run)
@@ -299,7 +285,6 @@ class Holes(Case):
                           duty(30)]),
             ["the cell was on external power or charging"])
 
-    # The park pair skips the cadence gate, so it can share the last regular pair's instant.
     def test_a_park_pair_on_the_instant_of_the_last_regular_pair_drops_no_interval(self):
         raw_records = whole_run(3600)
         raw_records[-3:-3] = [power(3600, percent=0, level="low"), duty(3600)]
@@ -427,7 +412,6 @@ class Measured(Case):
     def test_the_residual_is_what_the_table_does_not_explain(self):
         run = self.only_run(whole_run(3600, rx_share=0.5))
         charge, seconds, _, _ = power_budget.model(run)
-        # GNSS 29 + MCU 3.5 + IMU 0.6 + baro 0.4 + half of receive 4.8 and TCXO 2.0 = 36.9 mA
         self.assertAlmostEqual(sum(charge.values()) / seconds, 36.9, places=6)
         self.assertAlmostEqual(power_budget.measure(run, 40.0)[0]["milliamps"], 40.0)
         report = self.text(run, 40.0)

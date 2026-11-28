@@ -20,14 +20,10 @@
 
 namespace skyblip::bravo {
 
-// INFO: fc 11nov26 Bravo's side of the peer endpoint: the pin, health, observations (README.md)
 class PeerService : public runtime::Service {
    public:
-    // INFO: fc 11nov26 schemas/link.v1.json health: once a second whatever the traffic
     static constexpr uint32_t kHealthPeriodMs = 1000;
-    // INFO: fc 16nov26 unverified: a page turns from Bravo to the Go through the browser's chooser
     static constexpr uint32_t kAcceptanceWindowMs = 60000;
-    // INFO: fc 17nov26 unverified (#194): three claim periods, so one lost claim keeps the call
     static constexpr uint32_t kCallMaxAgeMs = 3000;
 
     PeerService(runtime::Context& context, Settings& settings, common::ConfigService& config,
@@ -46,12 +42,10 @@ class PeerService : public runtime::Service {
     uint32_t due_in_ms(uint32_t now_ms) const override;
 
     bool answer(uint32_t now_ms);
-    // INFO: fc 16nov26 the Go a trusted browser named, whose request Bravo answers as a press would
     std::optional<uint16_t> accepting() const {
         return acceptance_ ? std::optional<uint16_t>(acceptance_->tag) : std::nullopt;
     }
     bool requested() const { return pairing_.requested(); }
-    // INFO: fc 11nov26 both sides hold the pin, the one state Bravo plays its Go's calls in
     bool paired() const { return pairing_.pinned(); }
     uint32_t boot_epoch() const { return boot_epoch_; }
     uint32_t refused() const { return refused_; }
@@ -121,6 +115,6 @@ class PeerService : public runtime::Service {
     bool observed_{false};
 };
 
-}  // namespace skyblip::bravo
+}
 
 #endif

@@ -1,4 +1,3 @@
-// The screen service alone over the real SSD1681 driver and its model, state written by hand.
 #ifndef SKYBLIP_TEST_SUPPORT_SCREEN_RIG_H
 #define SKYBLIP_TEST_SUPPORT_SCREEN_RIG_H
 
@@ -22,9 +21,6 @@ using namespace skyblip;
 
 namespace {
 
-// The screen service alone: state is written by hand, so alarm level and
-// traffic are exactly what the case says, with no alarm service re-deriving
-// them.
 struct ScreenRig {
     models::Ssd1681 chip;
     parts::Ssd1681 epd{chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin};
@@ -32,10 +28,19 @@ struct ScreenRig {
     ports::NullRoles null;
     platform::host::Identity identity{platform::host::Identity::kSerial};
     platform::host::Random random{};
-    ports::Roles roles{
-        clock,          null.rf,        null.link,        epd,  // epd fills Display
-        null.key_value, null.log_flash, null.annunciator, null.dfu, null.die_temperature,
-        null.indicator, null.gnss,      identity,         random};
+    ports::Roles roles{clock,
+                       null.rf,
+                       null.link,
+                       epd,
+                       null.key_value,
+                       null.log_flash,
+                       null.annunciator,
+                       null.dfu,
+                       null.die_temperature,
+                       null.indicator,
+                       null.gnss,
+                       identity,
+                       random};
     bus::GoBus bus{};
     bus::State state{};
     diagnostics::Recorder recorder{};
@@ -59,8 +64,6 @@ struct ScreenRig {
         chip.attach_clock(clock);
         roles.capabilities = ports::Capability::Display;
         state.activation.serial = platform::host::Identity::kSerial;
-        // With a fix the radar page draws rings and the range label, so churn()
-        // below produces real pixel changes.
         state.own.fix_valid = true;
         state.own.satellites = 9;
         state.flight.time_valid = true;
@@ -69,21 +72,17 @@ struct ScreenRig {
 
     uint32_t now_ms{0};
 
-    // The pass a service loop makes: the world's clock, then the service on it.
     void tick(uint32_t at_ms) {
         clock.set_milliseconds(at_ms);
         screen.tick(at_ms);
     }
 
-    // One service tick per second, the render cadence.
     void run_seconds(int seconds) {
         for (int i = 0; i < seconds; i++) tick(now_ms += 1000);
     }
 
-    // Forces a visible change every second, orthogonal to alarm level and traffic count.
     void churn(int seconds) { churn_at(1000, seconds); }
 
-    // The same flip at the caller's cadence, for the policies measured in minutes.
     void churn_at(uint32_t step_ms, int times) {
         for (int i = 0; i < times; i++) {
             state.flight.seconds += 60;
@@ -95,7 +94,6 @@ struct ScreenRig {
         return chip.framebuffer().count_black() == go::kGlassWidth * go::kGlassHeight;
     }
 
-    // The pad held past the way home, a gesture read on the tick, not the release.
     void long_touch() {
         bus.input.push(events::ContactEvent{events::Contact::Pad, true, now_ms});
         tick(now_ms += 100);
@@ -104,7 +102,6 @@ struct ScreenRig {
         tick(now_ms += 100);
     }
 
-    // A press of the button, read on the release: the menu, then the row under the focus.
     void press() {
         bus.input.push(events::ContactEvent{events::Contact::Button, true, now_ms});
         tick(now_ms += 100);
@@ -112,7 +109,6 @@ struct ScreenRig {
         tick(now_ms += 100);
     }
 
-    // The pad tapped: the next page along the walk, or the next row down a menu.
     void tap() {
         bus.input.push(events::ContactEvent{events::Contact::Pad, true, now_ms});
         tick(now_ms += 100);
@@ -120,7 +116,6 @@ struct ScreenRig {
         tick(now_ms += 100);
     }
 
-    // Reached the way a thumb reaches it: the pad along the walk, then the menu row that opens it.
     void show(go::Page page) {
         for (int i = 0; i < go::kPageCount && screen.page() != go::menu_owner(page); i++) tap();
         if (go::walked(page)) return;
@@ -136,7 +131,6 @@ struct ScreenRig {
         state.alarm_undismissed = level;
     }
 
-    // The long touch as the alarm service publishes it: the sky stands, nothing is live.
     void dismiss() {
         state.alarm_undismissed = traffic::Level::None;
         for (int i = 0; i < traffic::TrafficTable::kMaxTargets; i++) {
@@ -145,7 +139,6 @@ struct ScreenRig {
         }
     }
 
-    // A target at a bearing, graded by hand, for the page to point at.
     void threat(traffic::Level level, int32_t north_m, int32_t east_m, uint32_t at_ms) {
         model::AircraftObservation observation{};
         observation.address = kThreatAddress;
@@ -175,6 +168,6 @@ struct ScreenRig {
     }
 };
 
-}  // namespace
+}
 
 #endif

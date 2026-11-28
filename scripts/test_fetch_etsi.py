@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for fetch_etsi.py: the checksum refusal.
-
-    python3 scripts/test_fetch_etsi.py
-
-Never touches the network.
-"""
 import hashlib
 import unittest
 

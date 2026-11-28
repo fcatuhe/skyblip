@@ -13,7 +13,6 @@ void ButtonService::tick(uint32_t now_ms) {
     events::ContactEvent event{};
     while (context_.bus.input.pop(event)) {
         if (event.contact != events::Contact::Button) continue;
-        // INFO: fc 12nov26 a hold past kLongPressHoldMs is the shutdown sequencer's, never a press
         const bool pressed = !event.down && answer_.pressing() &&
                              event.at_ms - answer_.pressed_ms() < power::kLongPressHoldMs;
         answer_.contact(event, now_ms);
@@ -24,7 +23,7 @@ void ButtonService::tick(uint32_t now_ms) {
     if (answering()) answer_.arm_once_quiet(prompt_readable(), now_ms);
 }
 
-uint32_t ButtonService::due_in_ms(uint32_t /*now_ms*/) const {
+uint32_t ButtonService::due_in_ms(uint32_t) const {
     return answering() || requested_ ? runtime::kServicePassCeilingMs
                                      : runtime::kServiceRestCeilingMs;
 }
@@ -40,7 +39,6 @@ void ButtonService::sync_prompt(uint32_t now_ms) {
     answer_.ask(now_ms);
 }
 
-// INFO: fc 11nov26 an advisory or a prompt that takes the lamp disarms the pairing press
 void ButtonService::sync_pairing(uint32_t now_ms) {
     if (!pairing_readable()) pairing_.disarm();
     const bool requested = peer_.requested();
@@ -49,7 +47,6 @@ void ButtonService::sync_pairing(uint32_t now_ms) {
     pairing_.ask(now_ms);
 }
 
-// INFO: fc 12nov26 as on the Go's glass: the lamp shows the prompt and the thumb is up and still
 bool ButtonService::prompt_readable() const {
     if (!ports::has(context_.roles.capabilities, ports::Capability::Indicator)) return true;
     return alarm_.indicator_condition() == indication::Condition::Prompt;
@@ -81,7 +78,6 @@ void ButtonService::press(uint32_t now_ms) {
         return;
     }
     if (answering()) return;
-    // INFO: fc 12nov26 the press that confirmed the upload must not be the one that cancels it
     if (receiving_ && common::PromptAnswer::settled_since(now_ms, receiving_since_ms_))
         config_.cancel();
 }
@@ -92,4 +88,4 @@ void ButtonService::accept_prompt() {
     answer_.disarm();
 }
 
-}  // namespace skyblip::bravo
+}

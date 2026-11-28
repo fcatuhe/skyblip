@@ -10,7 +10,6 @@ class AnalyticsTrackingTest < ActionDispatch::IntegrationTest
                "subdivisions" => [ { "iso_code" => "NAQ", "names" => { "en" => "Nouvelle-Aquitaine" } } ],
                "city" => { "names" => { "en" => "Bordeaux" } } }.freeze
 
-  # Development and test turn tracking off, so this is the one place the production path runs.
   setup do
     clear_analytics
     Ahoy.api_only = false
@@ -43,7 +42,6 @@ class AnalyticsTrackingTest < ActionDispatch::IntegrationTest
     assert_not visit.has_attribute?(:latitude)
   end
 
-  # The stand-in database places the addresses from 128.0.0.0 up in Bordeaux, and knows none below.
   test "a visit keeps the place the GeoLite database gives its address" do
     with_geolite_database(place: BORDEAUX) do
       get page_path(slug: "go"), headers: { "User-Agent" => SAFARI, "REMOTE_ADDR" => "203.0.113.8" }
@@ -86,7 +84,6 @@ class AnalyticsTrackingTest < ActionDispatch::IntegrationTest
     assert_equal [ "pages#show" ], Ahoy::Event.pluck(:name)
   end
 
-  # A response public caches keep a year must not hand one visitor's cookie to the next.
   test "a firmware download sets no cookie" do
     VCR.use_cassette("github/releases") do
       VCR.use_cassette("github/firmware") { get "/releases/dev-1765/skyblip-go-dev-1765.signed.bin", headers: { "User-Agent" => SAFARI } }

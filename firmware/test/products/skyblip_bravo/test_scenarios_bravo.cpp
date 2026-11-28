@@ -1,4 +1,3 @@
-// Bravo's scenarios: the world's ADS-B squitters through the real receiver to a phone's NMEA.
 #include <cmath>
 #include <cstring>
 #include <string>
@@ -73,7 +72,7 @@ uint32_t squitters_in_twenty_seconds(const simulator::AdsbOut& adsb, double spee
     return simulator.world().adsb_sent() - before;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo scenario: the parser reads the product, ADS-B Out and a phone connecting") {
     const char* json =
@@ -100,7 +99,6 @@ TEST_CASE("bravo scenario: the parser reads the product, ADS-B Out and a phone c
     CHECK(scenario.events[0].kind == simulator::EventKind::Companion);
 }
 
-// Every file committed before Bravo names no product, and must still fly a Go.
 TEST_CASE("bravo scenario: a scenario that names no product flies a Go") {
     simulator::Scenario scenario;
     REQUIRE(simulator::load_scenario("scenarios/head_on.json", scenario));
@@ -125,7 +123,6 @@ TEST_CASE("bravo scenario: Bravo alone sends a phone its ADS-B traffic as Source
     CHECK(exported(simulator, "300002"));
     CHECK(exported(simulator, "300003"));
     CHECK(exported(simulator, "300004"));
-    // The taxiing one sends no altitude, and $PFLAA needs one.
     CHECK_FALSE(exported(simulator, "300005"));
     CHECK(simulator.product().adsb().assembly().count() == 5);
     CHECK(simulator.product().adsb().crc() == 0);
@@ -148,7 +145,6 @@ TEST_CASE("bravo scenario: a target with pressure altitude only is placed agains
         CHECK(std::stoi(fields[4]) == doctest::Approx(200).epsilon(0.05));
 }
 
-// A GNSS-baro difference of the wrong sign would put this target twice the geoid, 94 m, off.
 TEST_CASE("bravo scenario: a target sending its GNSS-baro difference is placed by GNSS height") {
     simulator::BravoSimulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -165,7 +161,6 @@ TEST_CASE("bravo scenario: a target sending its GNSS-baro difference is placed b
     for (const auto& fields : reports) CHECK(std::abs(std::stoi(fields[4]) - truth->up_m) < 12);
 }
 
-// ADS-L F.2.3: the same aircraft on both systems carries its ICAO address on both.
 TEST_CASE("bravo scenario: an aircraft on ADS-L and ADS-B is ICAO on each, Go and Bravo alike") {
     simulator::BravoSimulator bravo;
     REQUIRE(bravo.setup() == Status::Ok);
@@ -230,7 +225,6 @@ TEST_CASE("bravo scenario: a dense sky of thirty aircraft is heard and held whol
     CHECK(simulator.product().state().traffic.count() == 30);
 }
 
-// The 1090MHz Riddle Table 1.4: airborne 2 Hz and 0.2 Hz, still on the ground 0.2 Hz and 0.1 Hz.
 TEST_CASE("bravo scenario: the world squitters at the rates ADS-B version 2 broadcasts") {
     simulator::AdsbOut adsb;
     adsb.fitted = true;
@@ -270,7 +264,6 @@ TEST_CASE("bravo scenario: loading a scenario again counts its squitters from ze
     CHECK(simulator.world().adsb_heard() == 0);
 }
 
-// A track of -10 degrees is 350, which ADS-L's 9-bit course codes as 350 * 512 / 360, 497.
 TEST_CASE("bravo scenario: a negative track flies and is sent as the same track in [0, 360)") {
     const char* json =
         "{\"name\":\"west\",\"aircraft\":[{\"north_m\":-1500,\"east_m\":200,\"up_m\":20,"
@@ -289,7 +282,6 @@ TEST_CASE("bravo scenario: a negative track flies and is sent as the same track 
     CHECK(heard->observation.track_c9 == 497);
 }
 
-// -295 fpm is 4.6 steps of 64, and 4000 ft is past the 3125 ft the field holds.
 TEST_CASE("bravo scenario: ADS-B Out rounds a velocity field to its nearest step and saturates") {
     adsb::Squitter frame = adsb::ground_velocity(0x300001, 5, 10, 10, -295, 4000);
     adsb::seal(frame.bytes);

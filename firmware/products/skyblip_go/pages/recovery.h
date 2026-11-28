@@ -27,6 +27,6 @@ constexpr const char* recovery_button(ports::RecoveryPath path) {
 
 void draw_recovery(ui::Canvas& canvas, ports::RecoveryPath path);
 
-}  // namespace skyblip::go
+}
 
 #endif

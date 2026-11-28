@@ -14,7 +14,6 @@ namespace skyblip::go {
 using namespace radar;
 
 namespace {
-// INFO: fc 20nov26 for centring text only, which has no pixel pair to straddle
 constexpr int kCentreX = kFar;
 constexpr int kSecondsScale = 1;
 constexpr int kSecondsGap = 2;
@@ -36,7 +35,6 @@ constexpr int kOwnshipTail = kNear - ui::kSkyshipRowsToNose + ui::kSkyshipRows;
 constexpr int kNoteScale = 1;
 constexpr int kNoteGap = 5;
 constexpr int kNoteBelowBanner = kCharacterHeight * kBannerScale + kLabelPad + kNoteGap;
-// INFO: fc 26nov26 the banner stands where it centres with a small line, so the line never moves it
 constexpr int kRingWordsHeight = kNoteBelowBanner + kCharacterHeight * kNoteScale;
 constexpr int kLiveMarkPad = 3;
 
@@ -183,7 +181,6 @@ const char* cell_word(const RadarSnapshot& snapshot, char* out) {
     return out;
 }
 
-// INFO: fc 26nov26 a split banner runs on at its own size, as the parked CHARGE THE BATTERY
 struct RingWords {
     const char* banner{nullptr};
     const char* note{nullptr};
@@ -197,7 +194,6 @@ int format_off_in(char* out, uint8_t minutes) {
     return written;
 }
 
-// INFO: fc 17nov26 the ring speaks for the Go alone, its first two words standing in this order
 RingWords ring_words(const RadarSnapshot& snapshot, char* cell_buffer) {
     const bool own_fix = snapshot.fix_valid && !snapshot.bravo_fix;
     const char* state = own_fix ? ground_word(snapshot) : "NO FIX";
@@ -205,7 +201,7 @@ RingWords ring_words(const RadarSnapshot& snapshot, char* cell_buffer) {
     const char* stage = own_fix ? nullptr : lost;
     if (snapshot.off_in_min) {
         format_off_in(cell_buffer, *snapshot.off_in_min);
-        return {"OFF IN", cell_buffer, /*split=*/true};
+        return {"OFF IN", cell_buffer, true};
     }
     if (const char* cell = cell_word(snapshot, cell_buffer)) return {cell, state};
     return {state, stage};
@@ -243,12 +239,10 @@ void traffic_count(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     const int x = kGlassWidth - kMargin - text_width(text, kTrafficScale);
     const int y = kFooterBottom - kCharacterHeight * kTrafficScale;
     canvas.draw_text(x, y, text, true, kTrafficScale);
-    // INFO: fc 17nov26 TRAFFIC beside two digits crosses the TO SCALE ring, so it shortens to TFC
     const bool shortened = snapshot.plot == RadarPlot::ToScale && text[1];
     const char* word = shortened ? "TFC" : "TRAFFIC";
     canvas.draw_text(x - kUnitGap - text_width(word, 1), kFooterY, word, true, 1);
     if (comms::relaying(snapshot.bravo)) {
-        // INFO: fc 18nov26 a B over TFC would cross the TO SCALE ring, so it stands over the digits
         if (shortened)
             bravo_live_mark(canvas, kGlassWidth - kMargin, y - kStackGap);
         else
@@ -256,7 +250,6 @@ void traffic_count(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     }
 }
 
-// INFO: fc 12nov26 a banner wider than the ring's chord where it stands rises until it clears it
 int banner_y_inside(const char* word, const Layout& layout) {
     const Box box = word_box(word, layout.banner_y, kBannerScale);
     const int half_width = box.width / 2 + 1;
@@ -391,7 +384,7 @@ void invert_wedges(ui::Canvas& canvas, int outer_radius, const Wedge* wedges, in
     }
 }
 
-}  // namespace
+}
 
 void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     canvas.clear(true);
@@ -447,9 +440,7 @@ void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
         plot_rim(canvas, snapshot, track_angle16,
                  {label.x, label.y, label.x + label.width - 1, label.y + label.height - 1});
     }
-    // INFO: fc 17nov26 reversed after the plot, so traffic over a lost Bravo's corner stays
-    // readable
     if (comms::lost(snapshot.bravo)) reverse_bravo_corner(canvas, corner);
 }
 
-}  // namespace skyblip::go
+}

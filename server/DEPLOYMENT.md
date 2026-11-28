@@ -33,3 +33,20 @@ The GitHub `server_production` environment holds `SSH_PRIVATE_KEY`, the private 
 ## Releases
 
 Both development pre-releases and production releases attach `skyblip-simulator.js`, `skyblip-simulator.wasm`, `skyblip-simulator-embed.js` and `skyblip-simulator-scenarios.json` beside the firmware images, before `SHA256SUMS`, so production's attestation covers them. The production WASM is built in its own job, away from the runner holding the signing key. A release without these files cannot run in the simulator, and publishing one never redeploys the server.
+
+## Firmware signing keys
+
+`firmware/keys/` holds the public halves. Which key signs what, and where its private half lives:
+
+| Key | Signs | Private half |
+|---|---|---|
+| `development.pub.pem` | builds of `main` and `scripts/build_local.sh` | the `firmware_development` environment's secret, and `~/.config/skyblip/local-signing.pem` |
+| `production.pub.pem` | releases, from a `v*` tag | the `firmware_production` environment's secret, and an offline copy |
+| `server.pub`, id `8c06724d` | identity messages from skyblip.eu | `identity.server_private_key` in the production credentials |
+
+A new MCUboot key is ECDSA P-256:
+
+```sh
+imgtool keygen -k signing.pem -t ecdsa-p256
+imgtool getpub -k signing.pem --encoding pem > firmware/keys/<environment>.pub.pem
+```

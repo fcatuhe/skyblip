@@ -5,8 +5,6 @@
 
 namespace skyblip::dfu {
 
-// INFO: fc 27nov26 img_mgmt keeps the upload before a first chunk it refuses, to resume it, so the
-// check keeps it too
 bool ProductCheck::begin(const uint8_t* chunk, size_t bytes, size_t upload_bytes,
                          const std::optional<ImageClass>& running) {
     ProductCheck upload;
@@ -38,7 +36,6 @@ bool ProductCheck::admits(size_t offset, const uint8_t* chunk, size_t bytes) {
     return verified_;
 }
 
-// INFO: fc 16nov26 an upload ends at its image, so no swap carries forged bytes to the trust page
 bool ProductCheck::verify() const {
     ImageClass incoming;
     const std::optional<uint32_t> end =
@@ -47,4 +44,4 @@ bool ProductCheck::verify() const {
            incoming == *expected_ && end == upload_bytes_;
 }
 
-}  // namespace skyblip::dfu
+}

@@ -1,4 +1,3 @@
-// The keys a unit reads off its own MCUboot decide which images it installs over the air.
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -55,10 +54,9 @@ std::string id_of(const ports::SigningKeyHash& key) {
     return text;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bootloader keys: a development bootloader names the development and production keys") {
-    // 212602f2 and 88a4bef5 are the KEYHASH prefixes CI's images carry, imgtool dumpinfo.
     Bootloader bootloader(0x3000);
     bootloader.embed(kDevelopmentPubDer, 0x0f80);
     bootloader.embed(kProductionPubDer, 0x2fa5);

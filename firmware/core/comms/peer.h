@@ -17,15 +17,12 @@
 
 namespace skyblip::comms {
 
-// INFO: fc 11nov26 the observation at its widest, the widest peer frame (#177)
 constexpr uint16_t kPeerPayloadFloorBytes = 126;
 
 constexpr int kPeerClaimWidestBytes = 82;
 
-// INFO: fc 17nov26 schemas/link.v1.json: protocol_version 2, the Go grading traffic for both units
 constexpr uint32_t kPeerProtocolVersion = 2;
 
-// INFO: fc 17nov26 the alarm codes off to loud are common::Alarm's, which core cannot name
 constexpr uint8_t kAlarmCodeCeiling = 3;
 
 std::optional<uint32_t> draw_boot_epoch(ports::Random& random);
@@ -52,19 +49,15 @@ struct PeerClaim {
     bool paired{false};
 };
 
-// INFO: fc 11nov26 0 when the frame would not fit capacity, never a frame with a key missing
 int write_peer_claim(const PeerClaim& claim, uint8_t* out, int capacity);
 
-// INFO: fc 11nov26 fix_valid and fix_age_ms are the position's, the height has its own pair
 Result<PeerClaim> read_peer_claim(ConstByteSpan frame);
 
 enum class ExportReference : uint8_t { None = 0, Go = 1, Own = 2 };
 
 enum class UtcSource : uint8_t { Own = 0, Go = 1 };
 
-// INFO: fc 12nov26 schemas/link.v1.json, observation: a callsign of at most eight characters
 constexpr int kPeerCallsignBytes = 9;
-// INFO: fc 15nov26 schemas/link.v1.json, health: a version of at most 13 characters, 9.99.99+99999
 constexpr int kPeerFirmwareBytes = 14;
 
 struct OwnTransponderHeard {
@@ -86,7 +79,6 @@ inline std::optional<uint32_t> address_of(const std::optional<OwnTransponderHear
     return heard ? std::optional<uint32_t>(heard->address) : std::nullopt;
 }
 
-// INFO: fc 27nov26 Bravo's own fix, which a Go with none plots around and never transmits
 struct BravoPosition {
     int32_t latitude_1e7{0};
     int32_t longitude_1e7{0};
@@ -141,8 +133,6 @@ struct PeerObservation {
     bool callsign_dated{false};
 };
 
-// INFO: fc 12nov26 what a paired Go makes of its Bravo's health, the status frame's bravo
-// | 27nov26 one code for each word the glass says
 enum class BravoState : uint8_t {
     Unpaired = 0,
     Waiting = 1,
@@ -155,7 +145,6 @@ enum class BravoState : uint8_t {
     WaitingUtc = 8,
     FindsFix = 9,
     CellLow = 10,
-    // INFO: fc 28nov26 Bravo exports, but the Go has no UTC second to time its ADS-B on
     Untimed = 11
 };
 
@@ -178,11 +167,9 @@ constexpr bool dated(BravoState state) {
 }
 
 Result<link::Command> peer_command(ConstByteSpan frame);
-// INFO: fc 11nov26 Invalid without protocol_version, Unsupported for one this build does not speak
 Result<PeerHealth> read_health(ConstByteSpan frame);
-// INFO: fc 12nov26 at_ms and received are the reader's, on its own clock, so both are left at 0
 Result<PeerObservation> read_observation(ConstByteSpan frame);
 
-}  // namespace skyblip::comms
+}
 
 #endif

@@ -31,6 +31,6 @@ class Sha256 {
     uint64_t total_bytes_{0};
 };
 
-}  // namespace skyblip
+}
 
 #endif

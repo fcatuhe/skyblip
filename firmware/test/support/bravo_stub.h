@@ -1,4 +1,3 @@
-// Harness, not a test: Bravo on the peer endpoint, a recording replayed for a Go case.
 #ifndef SKYBLIP_TEST_SUPPORT_BRAVO_STUB_H
 #define SKYBLIP_TEST_SUPPORT_BRAVO_STUB_H
 
@@ -146,7 +145,6 @@ class BravoStub {
 
     static std::string text_of(bool value) { return value ? "true" : "false"; }
 
-    // The name Bravo's own code gives the host's unit, as products/common/README.md asks.
     static std::string advertised_name() {
         char name[identity::kBluetoothNameBytes + 1];
         bravo::bluetooth_name(name, sizeof(name), bravo::kProductName, kTestActivation);
@@ -158,7 +156,6 @@ class BravoStub {
     wire::Random random_;
     std::unique_ptr<platform::host::Link> link_{};
     std::unique_ptr<bus::Bus> bus_{};
-    // INFO: fc 10nov26 kept to the next reboot, so a link bound to it counts what it lost
     std::unique_ptr<platform::host::Link> previous_link_{};
     std::unique_ptr<bus::Bus> previous_bus_{};
     uint32_t boot_epoch_{0};
@@ -168,6 +165,6 @@ class BravoStub {
     bool booted_{false};
 };
 
-}  // namespace skyblip
+}
 
 #endif

@@ -20,9 +20,8 @@ bool second_due(const diagnostics::Instant& at, uint32_t now_ms, uint32_t last_m
     return now_ms - last_ms >
            static_cast<uint32_t>(at.into_ms - ScreenService::kLockedRedrawWindowStartMs);
 }
-}  // namespace
+}
 
-// INFO: cf 02aug26 a standing prompt takes the pad and the button both, so nothing pages or opens
 void ScreenService::handle_input(uint32_t now_ms) {
     const common::Pending pending = config_.prompt_allowed_in(context_.state.flight.confirmed_state)
                                         ? config_.pending()
@@ -36,7 +35,6 @@ void ScreenService::handle_input(uint32_t now_ms) {
         prompt_on_glass_ = false;
     }
     if (answering()) {
-        // INFO: cf 02aug26 a press authorises only once the prompt is readable and the thumb quiet
         const bool readable = prompt_on_glass_ ||
                               !ports::has(context_.roles.capabilities, ports::Capability::Display);
         answer_.arm_once_quiet(readable, now_ms);
@@ -116,7 +114,7 @@ void ScreenService::obey(Gesture gesture, uint32_t now_ms) {
 
 void ScreenService::tap(uint32_t now_ms) {
     if (answering()) {
-        if (answer_.armed()) close_prompt(/*accepted=*/false);
+        if (answer_.armed()) close_prompt(false);
         return;
     }
     if (receiving_) {
@@ -144,14 +142,12 @@ void ScreenService::long_touch() {
 
 void ScreenService::press(uint32_t now_ms) {
     if (answering()) {
-        if (answer_.press()) close_prompt(/*accepted=*/true);
+        if (answer_.press()) close_prompt(true);
         return;
     }
     if (receiving_) return;
-    // INFO: fc 18oct26 the activation page has no menu behind it; the power-off hold is the shell's
     if (!context_.state.activation.activated()) return;
     if (notice_ && notice_kind_ == Notice::NewAircraft) {
-        // INFO: fc 13nov26 this press stores an address, so only once read with the thumb quiet
         if (!notice_read(now_ms)) return;
         use_noticed_aircraft();
     }
@@ -167,7 +163,6 @@ void ScreenService::press(uint32_t now_ms) {
     enter_menu(now_ms);
 }
 
-// INFO: cf 02aug26 the menu owns the button until a prompt takes it away unasked
 void ScreenService::sync_editor(uint32_t now_ms) {
     const bool wanted = mode_ == Mode::Menu && !answering() && !receiving_;
     if (wanted == editor_.active()) return;
@@ -253,7 +248,6 @@ void ScreenService::step_editor(uint32_t now_ms) {
     switch (editor_.tick(now_ms, current, next)) {
         case MenuAction::Changed:
             settings_ = next.settings;
-            // INFO: cf 02aug26 ConfigLinkService::persist is the blob's one writer, so flag it
             config_.note_settings_changed();
             dirty_ = true;
             break;
@@ -410,9 +404,8 @@ void ScreenService::wipe_glass(uint32_t now_ms) {
     change_ = Change::Wiped;
 }
 
-// INFO: fc 09mar26 as in SoftRF, a page change is partials alone: all black, then the page
 void ScreenService::paint_black(uint32_t now_ms) {
-    framebuffer_.clear(/*white=*/false);
+    framebuffer_.clear(false);
     context_.roles.display.paint_black(now_ms);
     panel_waiting_ = true;
     count_refresh(ports::Refresh::Partial);
@@ -459,7 +452,6 @@ void ScreenService::set_power(bool on) {
     park_for_off();
 }
 
-// INFO: fc 01aug25 pushed before power-off: the glass wears it while off
 void ScreenService::park(ParkFrame frame) {
     powered_ = false;
     park_frame_ = frame;
@@ -469,12 +461,10 @@ void ScreenService::park(ParkFrame frame) {
         park_ = worn_powered_off(frame) ? ParkStep::Frame : ParkStep::Wipe;
 }
 
-// INFO: fc 03oct26 months off earn the full waveform, a frame worn through a reboot does not
 bool ScreenService::worn_powered_off(ParkFrame frame) {
     return frame != ParkFrame::Installing && frame != ParkFrame::Recovery;
 }
 
-// INFO: fc 12sep26 every step is a command, and a command sent over a live BUSY is lost
 void ScreenService::settle_park(uint32_t now_ms) {
     if (park_ == ParkStep::None) return;
     if (!panel_ready(now_ms)) return;
@@ -499,8 +489,6 @@ void ScreenService::settle_park(uint32_t now_ms) {
     sleep_panel(now_ms);
 }
 
-// INFO: fc 08nov26 every road ends here, so a refusal that paints nothing still sends the panel
-// 0x10
 void ScreenService::sleep_panel(uint32_t now_ms) {
     powered_ = false;
     park_ = ParkStep::None;
@@ -513,21 +501,19 @@ void ScreenService::draw_park_frame(ParkFrame frame) {
     switch (frame) {
         case ParkFrame::Installing: draw_installing(framebuffer_); return;
         case ParkFrame::Recovery: draw_recovery(framebuffer_, recovery_path_); return;
-        // INFO: fc 12sep26 months of one image is the ghosting an e-paper never fully loses
-        case ParkFrame::Blank: framebuffer_.clear(/*white=*/true); return;
+        case ParkFrame::Blank: framebuffer_.clear(true); return;
         case ParkFrame::FlatCell: draw_parked_cell(kParkedFlatCell, kParkedFlatCellLines); return;
         case ParkFrame::LowCell: draw_parked_cell(kParkedLowCell, kParkedLowCellLines); return;
         case ParkFrame::Wordmark:
         default:
-            framebuffer_.clear(/*white=*/true);
+            framebuffer_.clear(true);
             ui::draw_wordmark(framebuffer_, kGlassWidth / 2, kGlassHeight / 2);
             return;
     }
 }
 
-// INFO: fc 14nov26 the words are centred in the glass under the mark, at the size every page reads
 void ScreenService::draw_parked_cell(const BodyLine* said, int count) {
-    framebuffer_.clear(/*white=*/true);
+    framebuffer_.clear(true);
     ui::draw_wordmark(framebuffer_, kGlassWidth / 2, kGlassHeight / 2);
     const int wordmark_bottom = kGlassHeight / 2 + ui::wordmark_height() / 2;
     int y = wordmark_bottom + (kGlassHeight - wordmark_bottom - body_height(said, count)) / 2;
@@ -544,7 +530,6 @@ bool ScreenService::may_present_park_frame() const {
                               power::PanelRefresh::Park);
 }
 
-// INFO: fc 07sep26 the glass wears this through the swap; a frozen prompt invites a reset
 void ScreenService::park_for_install() { park(ParkFrame::Installing); }
 
 void ScreenService::park_for_recovery(ports::RecoveryPath path) {
@@ -560,4 +545,4 @@ void ScreenService::park_for_flat_cell() { park(ParkFrame::FlatCell); }
 
 void ScreenService::park_for_low_cell() { park(ParkFrame::LowCell); }
 
-}  // namespace skyblip::go
+}

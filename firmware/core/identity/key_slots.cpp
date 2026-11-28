@@ -9,7 +9,6 @@
 namespace skyblip::identity {
 
 namespace {
-// INFO: fc 18oct26 a draw with an erased word would read back torn, so it is drawn again
 constexpr int kDrawsPerSlot = 4;
 constexpr int kTagWord = KeySlots::kWordsPerSlot - 1;
 constexpr const char* kTagLabel = "skyblip:slot:v1";
@@ -48,7 +47,7 @@ bool all_one_byte(const KeySlots::Material& material) {
     return std::all_of(material.begin(), material.end(),
                        [&material](uint8_t byte) { return byte == material[0]; });
 }
-}  // namespace
+}
 
 KeySlots::Fill KeySlots::fill(const Words& words, int slot, const DeviceId& device_id) {
     const Slot held = slot_in(words, slot);
@@ -90,7 +89,6 @@ crypto::Ed25519::Seed KeySlots::seed_of(const Material& material) {
     return seed.finish();
 }
 
-// INFO: fc 08nov26 a draw of one byte repeated is a buffer the driver never filled, never a key
 bool KeySlots::storable(const Material& material, const DeviceId& device_id) {
     if (all_one_byte(material)) return false;
     const Slot slot = slot_of(material, device_id);
@@ -130,4 +128,4 @@ std::optional<int> KeySlots::provision(Memory& memory, const DeviceId& device_id
     return std::nullopt;
 }
 
-}  // namespace skyblip::identity
+}

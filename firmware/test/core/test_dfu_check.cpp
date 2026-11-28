@@ -1,4 +1,3 @@
-// What a unit checks in slot 1 before it asks MCUboot for a swap (#278).
 #include <cstring>
 #include <string>
 #include <vector>
@@ -17,7 +16,6 @@ std::vector<uint8_t> from_hex(const std::string& hex) {
     return out;
 }
 
-// imgtool signed 300 body bytes of (i * 7 + 3) & 0xff, with --pad-header, --vid and --cid.
 std::vector<uint8_t> signed_image() {
     std::vector<uint8_t> image =
         from_hex("3db8f3960000000020002c002c01000000000000000100000700000000000000");
@@ -52,7 +50,7 @@ class SlotImage : public dfu::ImageReader {
     uint32_t failing_offset{0xFFFFFFFFu};
 };
 
-}  // namespace
+}
 
 TEST_CASE("dfu check: an image imgtool signed matches its digest, protected TLVs included") {
     SlotImage slot(signed_image());
@@ -65,7 +63,6 @@ TEST_CASE("dfu check: one byte flipped in the body or in the image class reads a
     body.bytes_[0x20 + 150] ^= 0x01;
     CHECK(dfu::check_image(body) == ports::StagedCheck::Damaged);
 
-    // The class is a protected TLV, which the digest covers and the signature checks.
     SlotImage protected_area(signed_image());
     protected_area.bytes_[0x14c + 30] ^= 0x01;
     CHECK(dfu::check_image(protected_area) == ports::StagedCheck::Damaged);

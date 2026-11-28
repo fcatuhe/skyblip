@@ -279,7 +279,6 @@ struct RimMark {
     int count;
 };
 
-// INFO: fc 10nov26 a target with no altitude may be at ours, so it ranks as level
 int32_t separation_m(const RadarTarget& target) {
     const int32_t apart = target.up_m < 0 ? -target.up_m : target.up_m;
     return target.up_valid ? apart : 0;
@@ -382,7 +381,6 @@ InView in_view(const RadarSnapshot& snapshot, int16_t track_angle16) {
     for (int i = 0; i < snapshot.target_count && view.target_count < kMaxRadarTargets; i++) {
         const Plotted plotted = plot_point(snapshot, snapshot.targets[i], track_angle16);
         if (!plotted.shown) continue;
-        // INFO: fc 20nov26 the formation square already draws a member, and twice is two aircraft
         if (snapshot.targets[i].in_formation) continue;
         if (plotted.in_ring) view.in_ring++;
         view.shown[view.target_count] = plotted;
@@ -415,7 +413,7 @@ Plotted clear_of(const Plotted& plotted, const Bounds& label) {
     return moved;
 }
 
-}  // namespace
+}
 
 void plot_leaders(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track_angle16) {
     const InView view = in_view(snapshot, track_angle16);
@@ -462,4 +460,4 @@ void plot_rim(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track_a
     for (int i = 0; i < shown; i++) plot_blip(canvas, drawn[i].plotted, drawn[i].level);
 }
 
-}  // namespace skyblip::go::radar
+}

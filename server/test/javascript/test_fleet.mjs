@@ -10,7 +10,6 @@ function storage() {
   return { getItem: key => items.get(key) ?? null, setItem: (key, value) => items.set(key, value), items };
 }
 
-// The browser's chooser, answering with whichever unit in range matches the filters the page asked with.
 function airwaves(...fakes) {
   const devices = new Map(fakes.map(fake => [fake, fake.device()]));
   const asked = [];
@@ -52,7 +51,6 @@ test('a device is named by its product and its address, and a Go+ is the same un
   assert.deepEqual(namesOf('bravo-3f2a'), ['skyBlip Bravo 3F2A']);
 });
 
-// A pilot who comes back months later finds the unit, its callsign and its firmware, before switching it on.
 test('a connected device is remembered by this browser, and listed again after a reload', async () => {
   const shelf = storage();
   airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300, stored: { aircraft_type: 3, callsign: 'F-JXYZ' } }));
@@ -72,7 +70,6 @@ test('a connected device is remembered by this browser, and listed again after a
   assert.ok(again.record.seen);
 });
 
-// Offline, the banner names the newest image the browser saw, so it must remember whether that image was a release.
 test('an image taken from a release is remembered as one, beside its version', async () => {
   const shelf = storage();
   airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 }));
@@ -107,7 +104,6 @@ test('a Go and a Bravo stay connected side by side', async () => {
   fleet.units.forEach(unit => unit.disconnect());
 });
 
-// The list nests a Bravo under its Go from what this browser last read, with neither switched on.
 test('the unit a device is paired with is remembered after a reload', async () => {
   const shelf = storage();
   airwaves(new FakeSkyblip({ name: 'skyBlip Bravo 3F2A', bufSize: 300, product: 'bravo', address: null, bluetoothTag: 0x3f2a, pairedTag: 0x1b2c }));
@@ -145,7 +141,6 @@ test('a device connected once in this session connects again without the chooser
   unit.disconnect();
 });
 
-// A page left open for hours keeps a handle Chrome no longer finds, and only a reload got the pilot out of it.
 test('a device the browser lost track of is asked for again by its name, in the same tap', async () => {
   const radio = airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 }));
   const fleet = new Fleet({ storage: storage() });
@@ -193,7 +188,6 @@ test('a chooser closed without a pick leaves nothing new behind', async () => {
   assert.deepEqual(fleet.units, []);
 });
 
-// Activation renames the unit live, so the record must follow it rather than leave a second row.
 test('a unit activated while connected is remembered under its new name, once', async () => {
   const shelf = storage();
   const fake = new FakeSkyblip({ name: 'activate 3F2A skyBlip', bufSize: 300, address: null });
@@ -238,7 +232,6 @@ test('a browser that grants devices across visits connects the remembered ones b
   fleet.unit('go-00012a').disconnect();
 });
 
-// A pilot who picks the connected Go again in the chooser must not add a second listener to its link.
 test('picking a connected device again leaves one client on its link, and an install still goes through', async () => {
   const fake = new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 });
   airwaves(fake);

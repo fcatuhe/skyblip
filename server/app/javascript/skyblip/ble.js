@@ -14,7 +14,6 @@ export const UUID = {
   smpChr: 'da2e7828-fbce-4e01-ae9e-261174997c48',
 };
 
-// INFO: fc 19sep26 Web Bluetooth exposes no MTU, and 20 is what BLE guarantees.
 export const GATT_WRITE_BYTES = 20;
 
 const encoder = new TextEncoder();
@@ -45,7 +44,6 @@ export function* chunks(bytes, size = GATT_WRITE_BYTES) {
   for (let at = 0; at < bytes.length; at += size) yield bytes.slice(at, at + size);
 }
 
-// INFO: fc 26sep26 a write issued while another is in flight can fail as "operation already in progress"
 function gattQueue() {
   let tail = Promise.resolve();
   return operation => {
@@ -67,7 +65,6 @@ export function reassembleLines(onLine) {
   return event => feed(bytesOf(event));
 }
 
-// INFO: fc 19nov26 Chrome on Linux keeps a dropped link's notify session and answers a start from it, so its notifications reach only the dead link
 async function startNotifications(chr) {
   await chr.stopNotifications();
   await chr.startNotifications();
@@ -132,7 +129,6 @@ const DEVICE_FILTERS = [
 ];
 const OPTIONAL_SERVICES = [UUID.nus, UUID.hm10, UUID.skyblip, UUID.smp];
 
-// INFO: fc 11nov26 names narrow the browser's chooser to the devices this browser already met
 export function requestDevice({ names = [], namePrefixes = [] } = {}) {
   if (!hasWebBluetooth()) throw new Error('This browser has no Web Bluetooth: use Chrome or Edge.');
   const filters = [...names.map(name => ({ name })), ...namePrefixes.map(namePrefix => ({ namePrefix }))];
@@ -147,7 +143,6 @@ export async function permittedDevices() {
 const links = new Map();
 const taps = new Map();
 
-// INFO: fc 11nov26 one GATT link per device, shared by every client of it, so a Go and a Bravo stay connected side by side
 function linkOf(device) {
   let link = links.get(device);
   if (!link) {
@@ -195,14 +190,12 @@ function open(link, endpoint, opener) {
   return link[endpoint];
 }
 
-// INFO: fc 14nov26 a characteristic can keep the listener of a link that closed, which must not reach a tap twice
 function overheard(link, entry) {
   if (link.closed) return;
   for (const listener of taps.get(link.device) ?? []) {
     try {
       listener(entry);
     } catch (error) {
-      // INFO: fc 14nov26 a tap only draws, so its failure is logged and never fails the write or the client that made the frame
       console.error('A tap failed on a frame, and the link carried on:', error);
     }
   }
@@ -210,7 +203,6 @@ function overheard(link, entry) {
 
 const TAPPED = { stream: openStream, log: openLog };
 
-// INFO: fc 14nov26 a tap opens the two endpoints no page client asks for, queued behind the writes so it never collides with an upload
 function openTapped(link) {
   link.tapped ??= link.exclusive(async () => {
     for (const [endpoint, opener] of Object.entries(TAPPED)) {
@@ -224,7 +216,6 @@ function openTapped(link) {
   return link.tapped;
 }
 
-// INFO: fc 14nov26 once the last tap lets go, the endpoints only taps wanted stop notifying, so NMEA takes nothing from an install
 function closeTapped(link) {
   link.tapped = null;
   return link.exclusive(async () => {
@@ -238,7 +229,6 @@ function closeTapped(link) {
   });
 }
 
-// INFO: fc 14nov26 a tap outlives the links of its device, so it hears a reconnect from its first write
 export function tap(device, listener) {
   if (!taps.has(device)) taps.set(device, new Set());
   taps.get(device).add(listener);

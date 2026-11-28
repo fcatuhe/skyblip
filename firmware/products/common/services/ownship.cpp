@@ -70,7 +70,6 @@ uint32_t OwnshipService::due_in_ms(uint32_t now_ms) const {
                     runtime::remaining_ms(now_ms - motion_recorded_ms_, kMotionRecordPeriodMs));
 }
 
-// INFO: fc 05oct26 a flight run flies the glass alone: air, flight log and gates read flight_
 const flight::FlightTimer& OwnshipService::timer_on_glass(uint32_t now_ms) {
     if (simulating_flight()) {
         simulated_.update(flight::FlightState::Airborne, now_ms);
@@ -116,7 +115,6 @@ void OwnshipService::apply_solution(const gnss::GnssSolution& solution, uint32_t
 
     context_.state.clock.utc_valid = solution.utc_valid;
     keep_solution_second(solution);
-    // INFO: fc 18nov26 a withdrawal on any quarter withdraws the whole second the EFB and log read
     if (!own.fix_valid) context_.state.own_second.fix_valid = false;
     if (!own.utc_valid) context_.state.own_second.utc_valid = false;
     relabeled_ = relabeled_ || solution.relabeled;
@@ -141,7 +139,6 @@ void OwnshipService::apply_solution(const gnss::GnssSolution& solution, uint32_t
     }
 }
 
-// INFO: fc 27nov26 a withdrawal repeats the last solution, which must not move the second it opened
 void OwnshipService::keep_solution_second(const gnss::GnssSolution& solution) {
     timing::ClockState& clock = context_.state.clock;
     if (!solution.utc_valid) return;
@@ -151,7 +148,6 @@ void OwnshipService::keep_solution_second(const gnss::GnssSolution& solution) {
     solution_utc_ms_ = solution.utc_ms;
 }
 
-// INFO: fc 27nov26 a second carried on uptime past kUtcReferenceMaxAgeMs may name its neighbour
 void OwnshipService::withdraw_stale_utc(uint32_t now_ms) {
     timing::ClockState& clock = context_.state.clock;
     if (!context_.state.own.utc_valid) return;
@@ -166,7 +162,6 @@ void OwnshipService::withdraw_stale_utc(uint32_t now_ms) {
     clock.solution_utc_s = 0;
 }
 
-// INFO: fc 18nov26 the first solution of each UTC second is its whole second, on .000 or not
 bool OwnshipService::opens_second(const gnss::GnssSolution& solution) {
     if (!solution.utc_valid) return solution.utc_ms == 0;
     const bool opens = !second_opened_ || solution.utc_s != opened_s_;
@@ -175,7 +170,6 @@ bool OwnshipService::opens_second(const gnss::GnssSolution& solution) {
     return opens;
 }
 
-// INFO: fc 18nov26 the flight model reads the receiver's whole second, as it did at 1 Hz
 void OwnshipService::apply_second(uint32_t now_ms) {
     model::Ownship& own = context_.state.own;
     const flight::FlightState declared = flight_state_from(own, now_ms);
@@ -186,7 +180,6 @@ void OwnshipService::apply_second(uint32_t now_ms) {
     first_fix_.observe(convergence_of(own), now_ms);
     own.tx_settled = first_fix_.settled(now_ms);
     second_ = own;
-    // INFO: fc 18nov26 a second whose .000 was lost has no whole-second solution to log or send
     if (gnss::named_quarter_ms(own.utc_ms) == 0) context_.state.own_second = own;
 }
 
@@ -289,9 +282,6 @@ void OwnshipService::update_residual(const model::Ownship& previous) {
     own.prediction_residual_valid = true;
 }
 
-// INFO: fc 16sep26 a sentence names the second its own edge opened, and only that edge dates it
-// | 18nov26 and an anchor a timely fix set is replaced only by another
-// | 22nov26 or by two in a row naming their edge a whole second off once the stamps stepped back
 void OwnshipService::anchor_utc_s(const gnss::GnssSolution& solution, uint32_t now_ms) {
     timing::ClockState& clock = context_.state.clock;
     if (!dates_the_edge(solution, clock) || solution.backlogged) return;
@@ -307,8 +297,6 @@ void OwnshipService::anchor_utc_s(const gnss::GnssSolution& solution, uint32_t n
     clock.utc_anchor_fixed = fixed;
 }
 
-// INFO: fc 22nov26 a part turning a second late looks the same at the edge, but its stamps never
-// step back
 bool OwnshipService::relabels(int32_t off_ms, bool fixed) {
     if (off_ms == 0) {
         label_step_ms_ = 0;
@@ -323,7 +311,6 @@ bool OwnshipService::relabels(int32_t off_ms, bool fixed) {
     return confirmed;
 }
 
-// INFO: fc 18nov26 the stated 250 ms, or the part's own start and line time when its port is slower
 uint32_t OwnshipService::latency_ceiling_ms(const gnss::GnssSolution& solution) {
     return std::max(gnss::kSolutionLatencyCeilingMs,
                     solution.delivery_ms + runtime::kServicePassCeilingMs);
@@ -335,7 +322,6 @@ bool OwnshipService::dates_the_edge(const gnss::GnssSolution& solution,
     return solution.fix_valid || clock.utc_s == 0;
 }
 
-// INFO: fc 19sep26 a pass late at worst | 18nov26 from the solution's own quarter, 250 ms wide
 void OwnshipService::publish_solution_phase(uint32_t now_ms) {
     const timing::ClockState& clock = context_.state.clock;
     bus::GnssState& status = context_.state.gnss;
@@ -345,8 +331,6 @@ void OwnshipService::publish_solution_phase(uint32_t now_ms) {
         static_cast<uint16_t>((now_ms - context_.state.own.fix_at_ms) % 1000);
 }
 
-// INFO: fc 13sep26 the latched edge dates the solution exactly, the estimate only when it is lost
-// | 18nov26 an anchored second dates it by its own, and a fix never by an anchor no fix set
 OwnshipService::Dated OwnshipService::solution_instant(const gnss::GnssSolution& solution,
                                                        uint32_t now_ms) {
     timing::ClockState& clock = context_.state.clock;
@@ -488,4 +472,4 @@ bool OwnshipService::barometer_heard_within_max_age(uint32_t now_ms) const {
     return barometer_heard_ms_ != 0 && now_ms - barometer_heard_ms_ <= kBarometerMaxAgeMs;
 }
 
-}  // namespace skyblip::common
+}

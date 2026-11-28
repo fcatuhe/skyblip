@@ -20,7 +20,6 @@ int format_cell(char* out, std::optional<uint8_t> percent) {
     return written;
 }
 
-// INFO: fc 17nov26 Bravo's lamp winks red from its knee, and in a bag nobody sees it
 CornerPatch draw_bravo_corner(ui::Canvas& canvas, const BravoCorner& corner, MarkLines marks) {
     if (corner.state == comms::BravoState::Unpaired) return {};
     char cell[12];
@@ -58,4 +57,4 @@ void draw_bravo_corner_over(ui::Canvas& canvas, const BravoCorner& corner, MarkL
     if (comms::lost(corner.state)) reverse_bravo_corner(canvas, patch);
 }
 
-}  // namespace skyblip::go
+}

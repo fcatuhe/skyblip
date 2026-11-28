@@ -21,6 +21,6 @@ class OnTime {
     bool on_{false};
 };
 
-}  // namespace skyblip::power
+}
 
 #endif

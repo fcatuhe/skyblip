@@ -21,7 +21,7 @@ bool take(Result<T> read, T& out, bool& present) {
 
 bool within(int32_t value, int32_t ceiling) { return value >= -ceiling && value <= ceiling; }
 
-}  // namespace
+}
 
 void write_bravo_position(cbor::Writer& writer, const BravoPosition& position) {
     writer.add_integer(link::health_key::kLatitude1e7, position.latitude_1e7);
@@ -74,4 +74,4 @@ bool read_bravo_position(const cbor::Reader& reader, PeerHealth& health) {
     return true;
 }
 
-}  // namespace skyblip::comms
+}

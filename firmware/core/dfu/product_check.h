@@ -9,7 +9,6 @@
 
 namespace skyblip::dfu {
 
-// INFO: fc 10nov26 every product shares one signing key, so an upload must name the running class
 class ProductCheck {
    public:
     static constexpr size_t kProtectedAreaBytes = 128;
@@ -31,6 +30,6 @@ class ProductCheck {
     uint8_t area_[kProtectedAreaBytes + kTlvInfoBytes]{};
 };
 
-}  // namespace skyblip::dfu
+}
 
 #endif

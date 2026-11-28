@@ -1,4 +1,3 @@
-// A Go without a fix draws its traffic around its Bravo's fix, which is the same aircraft's.
 #include <cstdint>
 
 #include "core/comms/peer.h"
@@ -35,7 +34,7 @@ struct PairedFlight {
     }
 };
 
-}  // namespace
+}
 
 TEST_CASE("bravo position: a Go without a fix lists traffic around its Bravo's, saying BRAVO GPS") {
     PairedFlight flight;
@@ -52,7 +51,6 @@ TEST_CASE("bravo position: a Go without a fix lists traffic around its Bravo's, 
     CHECK(go::nearby_lists(flight.glass(), 'B', "300002"));
 }
 
-// The pilot reads BRAVO GPS as a picture to look at: nothing the Go grades or sends rests on it.
 TEST_CASE("bravo position: Bravo's fix raises no alarm and puts nothing on air") {
     PairedFlight flight;
     flight.run_until(10000);
@@ -86,7 +84,6 @@ TEST_CASE("bravo position: a Go whose Bravo has no fix either reads its own stag
     CHECK(flight.reads("FINDS FIX"));
 }
 
-// The Go times Bravo's ADS-B on its own UTC second, so without one a B over an empty sky would lie.
 TEST_CASE("bravo position: a Go that never had UTC shows no B, and blames nothing on its Bravo") {
     PairedFlight flight;
     flight.simulator.world().gnss().time_lost = true;
@@ -100,7 +97,6 @@ TEST_CASE("bravo position: a Go that never had UTC shows no B, and blames nothin
     CHECK_FALSE(go::corner_reads(flight.glass(), "BRAVO", false));
 }
 
-// A Bravo's own fix travels in its health, and a Go reads back what the Bravo wrote.
 TEST_CASE("bravo position: health carries Bravo's fix, and a half position is refused whole") {
     comms::PeerHealth health{};
     health.boot_epoch = 7;

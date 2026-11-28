@@ -36,7 +36,7 @@ bool read_head(ConstByteSpan frame, size_t& at, Head& out) {
     return head_bytes(argument) == static_cast<int>(1 + width);
 }
 
-}  // namespace
+}
 
 bool valid_utf8(ConstByteSpan text) {
     size_t at = 0;
@@ -123,7 +123,7 @@ bool read_entry(ConstByteSpan frame, size_t& at, Entry& out) {
     return read_value(frame, at, out);
 }
 
-}  // namespace
+}
 
 int head_bytes(uint64_t argument) {
     if (argument < kOneByteArgument) return 1;
@@ -362,4 +362,4 @@ Result<uint32_t> Reader::array_item(const Entry& array, int index) {
     return static_cast<uint32_t>(item.argument);
 }
 
-}  // namespace skyblip::cbor
+}

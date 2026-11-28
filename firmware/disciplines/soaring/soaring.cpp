@@ -6,4 +6,4 @@ traffic::Level grade(const model::Ownship&, const model::AircraftObservation&, u
     return traffic::Level::None;
 }
 
-}  // namespace skyblip::discipline::soaring
+}

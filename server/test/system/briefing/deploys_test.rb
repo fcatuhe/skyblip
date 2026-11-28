@@ -37,7 +37,6 @@ class Briefing::DeploysTest < ApplicationSystemTestCase
     end
   end
 
-  # A home page restored with the scripts of a morning deploy drew the simulator frame of the afternoon's, and its controller missed a target.
   test "a frame answered after a deploy loads the page anew, so old scripts never meet new markup" do
     page.current_window.resize_to(1000, 700)
     visit "/"
@@ -52,7 +51,6 @@ class Briefing::DeploysTest < ApplicationSystemTestCase
     page.current_window.resize_to(*ApplicationSystemTestCase::SCREEN_SIZE)
   end
 
-  # Turbo prefetches a link on hover, and a prefetch answered by a deploy once loaded the hovered page.
   test "a link hovered after a deploy is prefetched, and the page stays where it is" do
     in_range a_go
     on_the_shelf do
@@ -86,7 +84,6 @@ class Briefing::DeploysTest < ApplicationSystemTestCase
       end
     end
 
-    # INFO: fc 25nov26 a pin changes the import map, as a deploy with new scripts does, and pinning again before the delete clears its cache
     def deploying_new_scripts
       Rails.application.importmap.pin "deployed", to: "application.js", preload: false
       yield

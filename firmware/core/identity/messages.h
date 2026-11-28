@@ -15,7 +15,6 @@ using crypto::Ed25519;
 constexpr size_t kDeviceIdBytes = 8;
 constexpr size_t kNonceBytes = 16;
 constexpr size_t kServerKeyIdBytes = 4;
-// INFO: fc 18oct26 the schema's maxLength for the version, the one field of variable length
 constexpr size_t kMaxVersionBytes = 23;
 
 using DeviceId = std::array<uint8_t, kDeviceIdBytes>;
@@ -39,18 +38,16 @@ class Message {
 };
 
 Message register_message(const Nonce& unit_nonce, const Nonce& server_nonce);
-// INFO: fc 25nov26 release, product, variant a byte each, the tag big-endian, after the key id
 Message registration_message(const DeviceId& device_id, const Ed25519::PublicKey& unit_key,
                              const Nonce& unit_nonce, const Nonce& server_nonce,
                              const ServerKeyId& server_key_id, bool release, uint8_t product,
                              uint8_t variant, uint16_t bluetooth_tag, const char* version);
 Message unlock_message(const DeviceId& device_id, const Ed25519::PublicKey& unit_key,
                        uint16_t serial, const Nonce& unit_nonce);
-// INFO: fc 15nov26 product and variant: one byte each, the link's codes, after the release byte
 Message attestation_message(const DeviceId& device_id, const Ed25519::PublicKey& unit_key,
                             const Nonce& server_nonce, bool release, uint8_t product,
                             uint8_t variant, const char* version);
 
-}  // namespace skyblip::identity
+}
 
 #endif

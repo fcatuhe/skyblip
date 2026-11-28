@@ -6,14 +6,12 @@
 
 namespace skyblip::wire {
 
-// INFO: fc 19sep26 integer division truncates toward zero, which reads a measurement a unit low
 template <class T>
 constexpr T divide_rounded(T number, T divisor) {
     return number >= 0 ? (number + divisor / 2) / divisor : -((-number + divisor / 2) / divisor);
 }
 
 constexpr int64_t kE7PerTurn = 3600000000LL;
-// INFO: fc 10nov26 the tree's one size of the earth: 1e-7 degree of latitude is 11132 micrometres
 constexpr int64_t kMicrometresPerE7 = 11132;
 
 constexpr int32_t wrapped_longitude_1e7(int64_t longitude_1e7) {
@@ -23,7 +21,6 @@ constexpr int32_t wrapped_longitude_1e7(int64_t longitude_1e7) {
 }
 
 constexpr int32_t kTrigOne = 16384;
-// INFO: fc 19sep26 the angle the sine table is indexed by, 65536 to the turn
 constexpr int32_t kAngle16PerTurn = 65536;
 
 int16_t sine(int16_t angle);
@@ -34,7 +31,6 @@ inline int16_t latitude_angle16(int32_t latitude_1e7) {
                                 kE7PerTurn);
 }
 
-// INFO: fc 09nov26 rounds to the nearest root, and a negative square, which has none, gives 0
 template <class T>
 T square_root(T square) {
     if (square <= 0) return 0;

@@ -1,4 +1,3 @@
-// The radar's traffic count: whatever can fill the table counts, with no PPS lock or fix asked.
 #include "core/timing/slot.h"
 #include "test/support/glass_text.h"
 #include "test/support/screen_rig.h"
@@ -38,7 +37,7 @@ void relayed_adsb(ScreenRig& rig, uint32_t address, int32_t north_m) {
     REQUIRE(rig.state.traffic.update(observation, 1) >= 0);
 }
 
-}  // namespace
+}
 
 TEST_CASE("radar count: a locked radar counts the aircraft it plots") {
     ScreenRig rig;
@@ -49,7 +48,6 @@ TEST_CASE("radar count: a locked radar counts the aircraft it plots") {
     CHECK(count_reads(rig, "1"));
 }
 
-// core/timing/README.md: the PPS holdover keeps the dwells, receive only.
 TEST_CASE("radar count: the radar keeps counting the aircraft it plots through the PPS holdover") {
     ScreenRig rig;
     with_radio(rig);
@@ -62,7 +60,6 @@ TEST_CASE("radar count: the radar keeps counting the aircraft it plots through t
     CHECK(count_reads(rig, "1"));
 }
 
-// The Go's fix and UTC place Bravo's ADS-B, and the Go's pulse plays no part in it.
 TEST_CASE("radar count: a live Bravo's relayed ADS-B is counted without the Go's pulse") {
     ScreenRig rig;
     with_radio(rig);
@@ -76,7 +73,6 @@ TEST_CASE("radar count: a live Bravo's relayed ADS-B is counted without the Go's
     CHECK(count_reads(rig, "2"));
 }
 
-// An ADS-L aircraft heard with no fix of ours is still heard, and the plot is what waits for a fix.
 TEST_CASE("radar count: a Go with no fix counts the aircraft its radio heard") {
     ScreenRig rig;
     with_radio(rig);
@@ -99,7 +95,6 @@ TEST_CASE("radar count: a Go with no radio dashes, and a relaying Bravo lifts it
     CHECK(count_reads(rig, "1"));
 }
 
-// What the Go transmits is NO TX's to say, so it never hides what the Go's radio holds.
 TEST_CASE("radar count: nearby's Go row counts its traffic while the Go does not transmit") {
     ScreenRig rig;
     with_radio(rig);

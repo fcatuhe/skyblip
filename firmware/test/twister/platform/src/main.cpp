@@ -1,5 +1,3 @@
-// What the pure-host suite cannot reach: the Zephyr-backed adapters themselves.
-// Runs under native_sim in CI and on the board when one is attached.
 #include <zephyr/ztest.h>
 
 #include "hardware/platform/zephyr/io.h"
@@ -23,8 +21,6 @@ ZTEST(platform_adapters, test_kvstore_round_trips_through_nvs) {
     zassert_mem_equal(read, written, sizeof(written));
 }
 
-// NVS never reads sector 2 of an otherwise clean store, so only the check can erase a ring page
-// there.
 ZTEST(platform_adapters, test_kvstore_erases_a_meshtastic_ring_before_mounting) {
     const struct device* flash = PARTITION_DEVICE(storage_partition);
     const off_t start = PARTITION_OFFSET(storage_partition);
@@ -65,7 +61,7 @@ uint32_t waited_us(platform::zephyr::Delay& delay, uint32_t hold_us) {
     return k_cyc_to_us_floor32(k_cycle_get_32() - started_cycles);
 }
 
-}  // namespace
+}
 
 ZTEST(platform_adapters, test_delay_sleeps_at_least_the_datasheet_windows) {
     platform::zephyr::Delay delay;

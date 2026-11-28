@@ -1,4 +1,3 @@
-// Bravo serving its Go on the peer endpoint: health, observations and the reference (#192).
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -95,7 +94,6 @@ struct Served {
         REQUIRE(go.write(claim_json(true, position, aircraft_address)) == Status::Ok);
     }
 
-    // One second of the Go's world: Bravo's solution, the Go's claim, then the passes after.
     void second(bool bravo_fix, const GoPosition* go_position) {
         if (bravo_fix)
             rig.push_fix();
@@ -130,7 +128,7 @@ struct Served {
     }
 };
 
-}  // namespace
+}
 
 TEST_CASE("bravo peer: health goes to the pinned Go once a second, whatever the traffic") {
     Served served;
@@ -151,7 +149,6 @@ TEST_CASE("bravo peer: health goes to the pinned Go once a second, whatever the 
     CHECK(field(last, "last_sequence").empty());
 }
 
-// Bravo has no glass, so the Go is where a pilot reads what it runs, holds and hears.
 TEST_CASE("bravo peer: health says the firmware Bravo runs, its cell and its receiver's rate") {
     Served served;
     served.rig.platform.dfu().running_version_valid = true;
@@ -166,7 +163,6 @@ TEST_CASE("bravo peer: health says the firmware Bravo runs, its cell and its rec
     CHECK(field(last, "frame_rate_hz") == "0");
 }
 
-// The Go's nearby page says for Bravo's receiver what it says for its own.
 TEST_CASE(
     "bravo peer: health says how far Bravo's receiver has got, and its satellites once fixed") {
     Served solving;
@@ -253,9 +249,7 @@ TEST_CASE("bravo peer: a stale peer_claim is no reference, and Bravo with no fix
     CHECK(field(served.last_health(), "export_reference") == "none");
 }
 
-// No gate: a target far above the Go is exported, whatever height the Go's claim carries.
 TEST_CASE("bravo peer: a target 2.5 km above the Go is exported, with or without the Go's height") {
-    // 10000 ft is about 2.5 km above the Go's 500 m.
     constexpr int32_t kHighFt = 10000;
     Served served;
     GoPosition here{};
@@ -271,7 +265,6 @@ TEST_CASE("bravo peer: a target 2.5 km above the Go is exported, with or without
     CHECK_FALSE(served.observations_of(kOtherAircraft).empty());
 }
 
-// GPT's review: one height older than the claim's ceiling threw the whole position away.
 TEST_CASE("bravo peer: a stale height keeps the Go's fresh position as the reference") {
     constexpr int32_t kHighFt = 10000;
     Served served;
@@ -300,7 +293,6 @@ TEST_CASE("bravo peer: a stale height keeps the Go's fresh position as the refer
     CHECK_FALSE(served.observations_of(kAircraft).empty());
 }
 
-// GPT's review: a Go whose buffers were full lost the frame another Go took.
 TEST_CASE("bravo peer: a Go that blocks keeps what it is owed, the other is not sent it twice") {
     Served served;
     PairedLink second{served.rig.platform.link(), 2, kStranger};
@@ -327,7 +319,6 @@ TEST_CASE("bravo peer: a Go that blocks keeps what it is owed, the other is not 
     CHECK(theirs == 1);
 }
 
-// GPT's and Opus's review: a refused frame enrolled its sender for observations.
 TEST_CASE("bravo peer: a central whose peer frame is refused is never sent observations") {
     Served served;
     PairedLink stranger{served.rig.platform.link(), 2, kStranger};
@@ -457,7 +448,6 @@ TEST_CASE(
     CHECK(field(served.last_health(), "aircraft_address_set") == "true");
 }
 
-// The Go proposes this address as its aircraft address, so it must outlive the filter it then sets.
 TEST_CASE("bravo peer: health names the transponder Bravo hears loudest, filtered or not") {
     Served served;
     const auto cockpit_second = [&served](uint32_t aircraft_address) {
@@ -486,8 +476,6 @@ TEST_CASE("bravo peer: health names the transponder Bravo hears loudest, filtere
     CHECK(field(served.last_health(), "own_transponder") == std::to_string(kAircraft));
 }
 
-// The Go stores an aircraft address the pilot confirmed, and the Bravo in the same aircraft keeps
-// it too.
 TEST_CASE(
     "bravo peer: Bravo stores the aircraft address its pinned Go gives, and drops it when the Go "
     "does") {
@@ -500,7 +488,6 @@ TEST_CASE(
     CHECK(served.rig.product.settings().aircraft_address == kAircraft);
     CHECK(field(served.last_health(), "aircraft_address_set") == "true");
 
-    // A Go cleared on its glass sends none, and Bravo drops the address that Go gave it.
     served.seconds(2, true, nullptr);
     CHECK(served.rig.product.settings().aircraft_address == bravo::kAircraftAddressUnset);
     CHECK(field(served.last_health(), "aircraft_address_set") == "false");

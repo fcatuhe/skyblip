@@ -20,8 +20,6 @@ struct PowerSettings {
     const int16_t& battery_offset_mv;
 };
 
-// INFO: fc 20nov26 the only writer of state.power.level, so the lamp, the glass and the link never
-// re-derive a low cell
 class PowerService : public runtime::Service {
    public:
     PowerService(runtime::Context& context, PowerSettings settings)
@@ -42,24 +40,18 @@ class PowerService : public runtime::Service {
     power::ChargeCondition charge_condition() const { return charge_; }
     uint32_t charge_warnings() const { return charge_warnings_; }
 
-    // INFO: fc 06sep26 a sensor that stopped answering must neither hold nor drive the glass
     static constexpr uint32_t kDieStaleMs = 30000;
 
-    // INFO: fc 20sep26 the cadence the cell is sampled at, so no record repeats a reading
     static constexpr uint32_t kRecordPeriodMs = power::kBatteryPeriodMs;
 
-    // INFO: fc 21sep26 a counter of screen, receiver and buzzer seconds needs no finer grain
     static constexpr uint32_t kDutyRecordPeriodMs = 10000;
     static_assert(kDutyRecordPeriodMs <= diagnostics::kDutyPeriodCeilingMs,
                   "two Duty records this far apart cannot be subtracted");
 
    private:
-    // INFO: fc 05aug26 the die moves in minutes, and each read sleeps on the HFCLK: 10 s is plenty
     static constexpr uint32_t kDiePeriodMs = 10000;
     static_assert(kDieStaleMs >= 2 * kDiePeriodMs, "one missed sample is not a dead sensor");
 
-    // INFO: fc 20nov26 false for ever on a board with no sensor, never a zero, because 0.0 C is a
-    // plausible hangar morning
     bool die_reading_fresh(uint32_t now_ms) const {
         return die_valid_ && now_ms - die_valid_ms_ <= kDieStaleMs;
     }
@@ -85,6 +77,6 @@ class PowerService : public runtime::Service {
     PowerSettings settings_;
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

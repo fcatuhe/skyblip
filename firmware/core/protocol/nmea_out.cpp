@@ -71,7 +71,7 @@ int format_callsign_suffix(char* out, const char* callsign, int room) {
     return 1 + characters;
 }
 
-}  // namespace
+}
 
 int nmea_finish(char* sentence, int body_bytes) {
     uint8_t checksum = 0;
@@ -92,7 +92,6 @@ uint8_t adsl_category_to_alptas_type(uint8_t adsl_category) {
     return adsl_category < 18 ? kTypeOfCategory[adsl_category] : 0;
 }
 
-// INFO: fc 03aug26 SkyDemon draws nothing at IDType 0, so ICAO is 1 and all else 2 (README.md)
 uint8_t address_mapping_table_to_id_type(uint8_t address_mapping_table) {
     return address_mapping_table == adsl::kAddressTableIcao ? 1 : 2;
 }
@@ -133,7 +132,6 @@ int format_pflaa(char* out, size_t capacity, const model::Ownship& own,
     return deliver(out, capacity, sentence, written);
 }
 
-// INFO: fc 19sep26 Unknown is not a claim of being on the ground, so only Ground answers 1.
 uint8_t pflau_gps(const model::Ownship& own) {
     if (!own.fix_valid) return 0;
     return flight::state_from(own.flight_state) == flight::FlightState::Ground ? 1 : 2;
@@ -227,7 +225,6 @@ int format_lk8ex1(char* out, size_t capacity, const Lk8Ex1& reading) {
 
 namespace {
 
-// INFO: fc 20nov26 Howard Hinnant's civil_from_days, undoing the epoch core/gnss/nmea.cpp builds
 void civil_from_epoch(uint32_t utc_s, int& year, int& month, int& day) {
     const int64_t days_since_march_epoch = static_cast<int64_t>(utc_s / 86400u) + 719468;
     const int64_t era =
@@ -245,7 +242,6 @@ void civil_from_epoch(uint32_t utc_s, int& year, int& month, int& day) {
     year = static_cast<int>(march_year + (month <= 2 ? 1 : 0));
 }
 
-// INFO: fc 18nov26 a .500 solution keeps its fraction, so the time stays the position's at 2 Hz
 int format_nmea_time(char* out, uint32_t utc_s, uint16_t utc_ms) {
     const uint32_t second_of_day = utc_s % 86400u;
     int written = 0;
@@ -257,10 +253,8 @@ int format_nmea_time(char* out, uint32_t utc_s, uint16_t utc_ms) {
     return written + format_unsigned(out + written, utc_ms / 10u, 2);
 }
 
-}  // namespace
+}
 
-// INFO: fc 27nov26 without a fix RMC is void and GGA quality 0, so an EFB learns the time and no
-// position
 int format_gprmc(char* out, size_t capacity, const model::Ownship& own) {
     if (!own.utc_valid) return 0;
     char sentence[kScratchBytes];

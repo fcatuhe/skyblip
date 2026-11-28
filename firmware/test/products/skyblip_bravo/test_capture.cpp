@@ -1,5 +1,3 @@
-// Bravo has no glass, so a page arms its diagnostics capture over the link and one press allows
-// it.
 #include <string>
 
 #include "doctest/doctest.h"
@@ -29,7 +27,7 @@ void allow(BravoRig& rig, const char* profile) {
     rig.run_for(200);
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo capture: the command blinks the prompt, and one press arms the profile it names" *
           doctest::test_suite("main")) {

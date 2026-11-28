@@ -1,4 +1,3 @@
-// DO-260B 2.2.10: report assembly, from the first message of an aircraft to its forgetting.
 #include <cstdint>
 
 #include "doctest/doctest.h"

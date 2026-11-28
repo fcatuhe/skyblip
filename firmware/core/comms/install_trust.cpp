@@ -33,7 +33,7 @@ std::optional<uint32_t> running_image_end(ports::Dfu& slots) {
     return dfu::image_end(header, info, sizeof(info));
 }
 
-}  // namespace
+}
 
 std::optional<InstallTrustRecord> read_install_trust_record(ConstByteSpan record) {
     if (record.size() < kInstallTrustRecordBytes ||
@@ -85,4 +85,4 @@ bool InstallTrust::erase(ports::Dfu& slots) {
     return true;
 }
 
-}  // namespace skyblip::comms
+}
