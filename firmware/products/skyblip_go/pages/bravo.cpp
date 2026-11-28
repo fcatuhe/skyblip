@@ -15,7 +15,6 @@ constexpr int kTagScale = 4;
 constexpr int kDetailRows = 3;
 constexpr int kDetailBytes = kGlassWidth / ui::kCellWidth + 1;
 
-// INFO: fc 14nov26 no full stop on the glass: a sentence starts its own paragraph instead
 constexpr BodyLine kForgotNoticeBody[] = {{"BRAVO IS NOT"},   {"PAIRED"},  {""},
                                           {"THE GO REMOVED"}, {"IT TOO"},  {""},
                                           {"PAIR AGAIN IN"},  {"SETTINGS"}};
@@ -34,7 +33,7 @@ void row(ui::Canvas& canvas, int line, uint16_t value, bool focused) {
     const int y = menu_line_text_y(line);
     if (focused)
         canvas.rounded_rectangle(2, top, kGlassWidth - 4, kMenuBarHeight, kMenuBarRadius, true,
-                                 /*fill=*/true);
+                                 true);
     const Tag tag(value);
     canvas.draw_text(kMenuLeftX, y, "BRAVO", !focused, kMenuScale);
     canvas.draw_text(kMenuRightX - kTagDigits * kMenuCellWidth, y, tag.text, !focused, kMenuScale);
@@ -61,7 +60,7 @@ void draw_paired(ui::Canvas& canvas, const BravoSnapshot& snapshot) {
     }
     draw_heading(canvas, "BRAVO", Heading::Opened);
     const BodyLine body[] = {{tag.text, kTagScale}, {""}, {link_state(snapshot.view.link)}};
-    draw_body(canvas, Heading::Opened, /*keys=*/true, body, 3);
+    draw_body(canvas, Heading::Opened, true, body, 3);
     draw_keys(canvas, {"UNPAIR", "BACK"});
 }
 
@@ -77,7 +76,7 @@ void draw_list(ui::Canvas& canvas, const BravoSnapshot& snapshot) {
     draw_heading(canvas, "BRAVO", Heading::Opened);
     const int found = snapshot.view.found_count;
     if (found == 0) {
-        draw_body(canvas, Heading::Opened, /*keys=*/true, kEmptyListBody, 4);
+        draw_body(canvas, Heading::Opened, true, kEmptyListBody, 4);
         draw_keys(canvas, {"", "BACK"});
         return;
     }
@@ -91,7 +90,7 @@ void draw_pairing(ui::Canvas& canvas, const BravoSnapshot& snapshot) {
     const Tag tag(snapshot.view.pairing_tag);
     if (snapshot.view.step != BravoStep::Waiting) {
         const BodyLine body[] = {{tag.text, kTagScale}, {""}, {"WAIT"}};
-        draw_body(canvas, Heading::Opened, /*keys=*/true, body, 3);
+        draw_body(canvas, Heading::Opened, true, body, 3);
     } else {
         const BodyLine body[] = {{tag.text, kTagScale}, {""}, {"PUSH THE BUTTON"}, {"ON BRAVO"}};
         draw_question_body(canvas, Heading::Opened, snapshot.seconds_left, body, 4);
@@ -161,12 +160,12 @@ void draw_refused(ui::Canvas& canvas, const BravoSnapshot& snapshot) {
         if (lines[i][0] == 0) break;
         body[count++] = {lines[i]};
     }
-    draw_body(canvas, Heading::Opened, /*keys=*/true, body, count);
+    draw_body(canvas, Heading::Opened, true, body, count);
     const bool retries = refusal != BravoRefusal::PhonesConnected;
     draw_keys(canvas, {retries ? "PAIR" : "", "BACK"});
 }
 
-}  // namespace
+}
 
 void draw_bravo(ui::Canvas& canvas, const BravoSnapshot& snapshot) {
     if (snapshot.view.paired) {
@@ -187,14 +186,12 @@ void draw_bravo(ui::Canvas& canvas, const BravoSnapshot& snapshot) {
     draw_list(canvas, snapshot);
 }
 
-// INFO: fc 11nov26 Bravo holds no pin for this Go, a pairing cut short or a Bravo paired elsewhere
 void draw_bravo_forgot_notice(ui::Canvas& canvas) {
     draw_heading(canvas, "BRAVO", Heading::Interrupt);
-    draw_body(canvas, Heading::Interrupt, /*keys=*/true, kForgotNoticeBody, 8);
+    draw_body(canvas, Heading::Interrupt, true, kForgotNoticeBody, 8);
     draw_keys(canvas, {"CLOSE", "CLOSE"});
 }
 
-// INFO: fc 15nov26 Bravo holds no pin for this Go, which asks for a press before it drops its own
 void draw_bravo_asks_notice(ui::Canvas& canvas, uint32_t seconds_left) {
     draw_heading(canvas, "BRAVO", Heading::Interrupt);
     draw_question_body(canvas, Heading::Interrupt, seconds_left, kAsksNoticeBody, 5);
@@ -238,7 +235,6 @@ BravoAction BravoPage::button(const BravoView& view, uint32_t now_ms) {
     return BravoAction::None;
 }
 
-// INFO: fc 11nov26 a pairing under way has its own ceilings, so only a page a pilot reads idles out
 BravoAction BravoPage::idle(const BravoView& view, uint32_t now_ms) {
     if ((confirming_ || unpairing_) && now_ms - idle_since_ms_ >= kAskCeilingMs) {
         confirming_ = false;
@@ -252,7 +248,6 @@ BravoAction BravoPage::idle(const BravoView& view, uint32_t now_ms) {
     return BravoAction::Leave;
 }
 
-// INFO: fc 14nov26 the press that opened the question is the page's last contact, so it dates it
 uint32_t BravoPage::seconds_left(uint32_t now_ms) const {
     return go::seconds_left(idle_since_ms_, now_ms, kAskCeilingMs);
 }
@@ -292,4 +287,4 @@ BravoAction BravoPage::button_scanning(const BravoView& view) {
     return BravoAction::Pair;
 }
 
-}  // namespace skyblip::go
+}

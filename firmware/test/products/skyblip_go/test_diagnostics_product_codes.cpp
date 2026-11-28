@@ -1,5 +1,3 @@
-// The ordinals a diagnostics record carries that core/diagnostics does not own: gesture, page,
-// mode, prompt.
 #include "core/diagnostics/payload.h"
 #include "doctest/doctest.h"
 #include "products/common/services/config_service.h"
@@ -13,7 +11,6 @@ namespace {
 
 constexpr uint8_t kUnpinned = 0xFF;
 
-// No default in any switch below: a member added to one of these enums fails this build, naming it.
 uint8_t wire(go::Gesture value) {
     switch (value) {
         case go::Gesture::None: return 0;
@@ -78,7 +75,7 @@ void codes_pinned(int count, int retired = 0) {
     CHECK(found == count - retired);
 }
 
-}  // namespace
+}
 
 TEST_CASE(
     "diagnostics product codes: go::Gesture's codes are the contact record's gesture byte, and a "
@@ -90,7 +87,7 @@ TEST_CASE(
     "diagnostics product codes: go::Page's codes are the screen record's page byte, and a page "
     "given "
     "a code here renames that page in every corpus already written unless the schema moves") {
-    codes_pinned<go::Page>(12, /*retired=*/2);
+    codes_pinned<go::Page>(12, 2);
     CHECK(go::kPageCount == 12);
 }
 
@@ -103,6 +100,5 @@ TEST_CASE(
 TEST_CASE(
     "diagnostics product codes: common::Pending's codes are the screen record's prompt byte, and a "
     "code changed or added here moves the prompt list in the schema") {
-    // 3 was apply, and stays out of use so a capture written before still reads
-    codes_pinned<common::Pending>(11, /*retired=*/1);
+    codes_pinned<common::Pending>(11, 1);
 }

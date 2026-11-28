@@ -1,4 +1,3 @@
-// Where an aircraft will be if it keeps doing what it is doing: one path, drawn and alarmed on.
 #include "core/flight/arc.h"
 #include "doctest/doctest.h"
 #include "protocols/common/geometry.h"
@@ -27,7 +26,7 @@ Position after(Motion motion, int seconds, int32_t step_s = kStepS) {
     return position;
 }
 
-}  // namespace
+}
 
 TEST_CASE("arc: an aircraft not turning flies a straight ray") {
     const Position position = after(flying(0, 30000, 0), 60);
@@ -41,7 +40,6 @@ TEST_CASE("arc: an aircraft not turning flies a straight ray") {
 
 TEST_CASE("arc: a turn flies the radius its rate and speed describe" *
           doctest::test_suite("main")) {
-    // 23.15 m/s at 12 deg/s is radius = speed / rate = 111 m, so 221 m across at the half turn.
     const Position half = after(flying(0, kThermalSpeedMmS, 12), 15);
     const int32_t diameter = static_cast<int32_t>(wire::hypotenuse(half.north_m, half.east_m));
     CHECK(diameter > 213);
@@ -81,7 +79,6 @@ TEST_CASE("arc: a turn rate no aeroplane holds is clamped, not believed") {
     CHECK(wild.east_m == clamped.east_m);
 }
 
-// Positions are int32 millimetres, so the fastest speed an AircraftObservation holds must not wrap.
 TEST_CASE("arc: the fastest speed a target can report flies two minutes without wrapping") {
     const Position far = after(flying(0, 16383750, 0), 120, 5);
     CHECK(far.north_m == 1966050);

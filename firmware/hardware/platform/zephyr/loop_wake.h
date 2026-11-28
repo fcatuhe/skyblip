@@ -15,7 +15,6 @@ class LoopWake {
    public:
     LoopWake() { k_sem_init(&woken_, 0, 1); }
 
-    // INFO: fc 03oct26 limit 1 and the pass drains every ring: a burst of wakes is one more pass
     void wake() { k_sem_give(&woken_); }
 
     void rest_after(int64_t pass_began_ticks, uint32_t due_in_ms, uint32_t floor_ms) {
@@ -33,7 +32,6 @@ class LoopWake {
 
 inline LoopWake g_loop_wake;
 
-// INFO: fc 19nov26 a contact's edges wake the loop, which debounces it on its own clock
 inline Status wake_on_edges(const struct gpio_dt_spec& pin, struct gpio_callback& callback) {
     gpio_init_callback(
         &callback,
@@ -44,6 +42,6 @@ inline Status wake_on_edges(const struct gpio_dt_spec& pin, struct gpio_callback
                                                                           : Status::Down;
 }
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

@@ -16,7 +16,7 @@ int command_bytes() {
                                       static_cast<uint8_t>(link::Command::Timing));
 }
 
-}  // namespace
+}
 
 int TimingReport::field_bytes(const Field& field) {
     switch (field.kind) {
@@ -34,7 +34,6 @@ void TimingReport::add(uint32_t key, Kind kind, int64_t value, const uint32_t* b
     fields_[count_++] = Field{key, kind, value, buckets};
 }
 
-// INFO: fc 20nov26 holdovers, misses and refusals stay out of the histograms: no bucket bounds them
 TimingReport::TimingReport(const timing::SlotTimingStatistics& statistics) {
     for (int i = 0; i < kBuckets; i++) {
         pps_buckets_[i] = statistics.pps_bucket(i);
@@ -100,4 +99,4 @@ int TimingReport::next_frame(int payload_bytes, uint8_t* out, int capacity) {
     return bytes;
 }
 
-}  // namespace skyblip::comms
+}

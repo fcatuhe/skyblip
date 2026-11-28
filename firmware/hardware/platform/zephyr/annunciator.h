@@ -12,14 +12,10 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 20nov26 the default haptic for a bare motor on a pin, which the board replaces when it
-// finds a DRV2605
 class PinMotor : public ports::Haptic {
    public:
     explicit PinMotor(const struct gpio_dt_spec& pin) : pin_(pin) {}
 
-    // INFO: fc 20nov26 configured on use, because on the T-Echo this pin enables the DRV2605 and
-    // must not be parked low
     void start() override { gpio_pin_configure_dt(&pin_, GPIO_OUTPUT_ACTIVE); }
     void stop() override { gpio_pin_configure_dt(&pin_, GPIO_OUTPUT_INACTIVE); }
 
@@ -40,7 +36,6 @@ class Annunciator : public ports::Annunciator {
         silence();
     }
 
-    // INFO: fc 17oct26 schedule, not reschedule: a pitch change must not push the guard back
     void tone(uint16_t pitch_hz, ports::Loudness loudness) override {
         if (pitch_hz == 0) {
             silence();
@@ -53,7 +48,6 @@ class Annunciator : public ports::Annunciator {
         k_work_schedule(&tone_guard_.work, K_MSEC(kCeilingMs));
     }
 
-    // INFO: fc 17oct26 cancelled in sync, so no cut is still writing the part once an output is off
     void silence() override {
         struct k_work_sync sync;
         k_work_cancel_delayable_sync(&tone_guard_.work, &sync);
@@ -76,12 +70,10 @@ class Annunciator : public ports::Annunciator {
     void attach_haptic(ports::Haptic& haptic) { haptic_ = &haptic; }
 
    private:
-    // INFO: fc 15oct26 fundamental goes as sin(pi x duty): half is the most, a tenth is 10 dB under
     static constexpr uint32_t kLoudDutyDivisor = 2;
     static constexpr uint32_t kSoftDutyDivisor = 10;
     static constexpr unsigned kCeilingMs = annunciation::kAnnunciatorOnCeilingMs;
 
-    // INFO: fc 17oct26 a work item, not a k_timer: the DRV2605 stops over I2C, never from an ISR
     struct Guard {
         struct k_work_delayable work;
         Annunciator* owner;
@@ -101,6 +93,6 @@ class Annunciator : public ports::Annunciator {
     Guard motor_guard_{};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

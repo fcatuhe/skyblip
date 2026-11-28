@@ -16,6 +16,6 @@ constexpr uint32_t kLogSectors = 512;
 static_assert(DT_REG_SIZE(DT_NODELABEL(log_partition)) == kLogSectors * kLogSectorBytes);
 #endif
 
-}  // namespace skyblip::boards::meshtracker_x1
+}
 
 #endif

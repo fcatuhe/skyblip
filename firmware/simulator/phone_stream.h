@@ -11,12 +11,10 @@
 
 namespace skyblip::simulator {
 
-// INFO: fc 13nov26 the phone's side of the link: the newest sentences a unit sent, oldest first
 class PhoneStream {
    public:
     static constexpr size_t kKeptSentences = 32;
 
-    // INFO: fc 13nov26 drained every step, so a browser left running for hours holds 32 lines
     void read(platform::host::Link& link) {
         for (const auto& frame : link.sent)
             if (frame.endpoint == events::Endpoint::Nmea) stream_ += frame.bytes;
@@ -39,6 +37,6 @@ class PhoneStream {
     uint32_t sentences_read_{0};
 };
 
-}  // namespace skyblip::simulator
+}
 
 #endif

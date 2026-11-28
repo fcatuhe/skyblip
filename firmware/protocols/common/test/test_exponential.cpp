@@ -1,6 +1,3 @@
-// The exponential codes ADS-L G.1.6 packs its fields into, which the ALP-TAS frame shares with
-// other widths: a code that rounds the wrong way reaches the pilot as a target at the wrong height
-// or speed.
 #include <cstdint>
 #include <cstdlib>
 
@@ -28,7 +25,6 @@ TEST_CASE("exponential: a signed value keeps its sign and the step its magnitude
     }
 }
 
-// One exponent bit, as an ALP-TAS altitude carries: 12 bits at 1 m, then 12 bits at 2 m.
 TEST_CASE("exponential: a single exponent bit doubles the step once") {
     const Exponential altitude{12, 1, false};
     CHECK(altitude.encode(4095) == 4095u);

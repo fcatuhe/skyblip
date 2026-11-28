@@ -1,4 +1,3 @@
-// Three facts the tape spelled DEC alike, told apart through the whole product.
 #include <cstring>
 #include <string>
 
@@ -44,12 +43,10 @@ adsl::Packet adsl_from_target(const model::Ownship& own) {
     model::Ownship transmitter = own;
     transmitter.latitude_1e7 += 10000;
     adsl::Packet packet{};
-    protocol::from_own(packet, transmitter, 0xC5D804, /*address_mapping_table=*/6,
-                       /*aircraft_category=*/4);
+    protocol::from_own(packet, transmitter, 0xC5D804, 6, 4);
     return packet;
 }
 
-// A target naming itself: OGN's payload 66, scrambled and checksummed as any ADS-L frame is.
 void hear_callsign(Rig& rig, uint32_t address, uint8_t address_mapping_table,
                    const char* callsign) {
     adsl::Packet packet{};
@@ -59,7 +56,7 @@ void hear_callsign(Rig& rig, uint32_t address, uint8_t address_mapping_table,
     hear_m_band(rig, adsl::kSyncWord, packet.data, adsl::kFrameBytes);
 }
 
-}  // namespace
+}
 
 TEST_CASE("radio verdicts: a burst heard before own-ship has a fix is a wait, not a failure") {
     Rig rig;
@@ -79,7 +76,6 @@ TEST_CASE("radio verdicts: a burst heard before own-ship has a fix is a wait, no
     CHECK(heard_verdict(rig) == radio::Verdict::Unattempted);
 }
 
-// SoftRF built with USE_INTERLEAVING sends Air V6 between its V7 frames, and we read only V7.
 TEST_CASE("radio verdicts: a message type this firmware does not implement says so") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -88,7 +84,6 @@ TEST_CASE("radio verdicts: a message type this firmware does not implement says 
     const model::Ownship& own = rig.state().own;
     uint8_t frame[alptas::kFrameBytes];
     REQUIRE(simulator::alptas_encode(frame, target(own), own.utc_s) == Status::Ok);
-    // The message type is the low nibble of byte 3, in clear, before any decrypt stage.
     frame[3] = static_cast<uint8_t>(frame[3] & 0xF0);
     alptas::set_crc(frame);
 
@@ -113,7 +108,6 @@ TEST_CASE("radio verdicts: a frame the plausibility gate refuses is still a deco
     CHECK(heard_verdict(rig) == radio::Verdict::Undecoded);
 }
 
-// OGN Diagnostics is payload type 66 of the same specification (F.2.1), not this device's fault.
 TEST_CASE("radio verdicts: an ADS-L payload type we do not implement is a dialect, not a failure") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -175,7 +169,6 @@ TEST_CASE("radio verdicts: a registration frame names its sender and is not a ta
     CHECK(rig.state().air.rx_named == 1);
     CHECK(rig.state().air.rx_type == 0);
     CHECK(rig.state().air.rx_ok == 0);
-    // A name is not a position, so nothing new is on the radar.
     CHECK(static_cast<uint32_t>(rig.state().traffic.count()) == tracked);
     REQUIRE(rig.state().callsigns.find(58, 0xC5D804) != nullptr);
     CHECK(std::string(rig.state().callsigns.find(58, 0xC5D804)) == "D-KXYZ");
@@ -186,7 +179,6 @@ TEST_CASE("radio verdicts: a registration frame names its sender and is not a ta
     CHECK(entry->address_valid);
 }
 
-// A skyBlip on the apron beside a chatty neighbour used to report a climbing bad-frame count.
 TEST_CASE("radio counters: a burst nothing was attempted on leaves rx_bad where it was") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -236,7 +228,6 @@ TEST_CASE("radio counters: a dialect we do not read is counted apart from a fram
     CHECK(rig.state().air.rx_type == 1);
 }
 
-// skyblip#61: a dwell of ours that ended with the burst still in the chip is not a reception.
 TEST_CASE("radio counters: a burst of ours that never completed is not a bad reception") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -254,7 +245,6 @@ TEST_CASE("radio counters: a burst of ours that never completed is not a bad rec
     CHECK(rig.state().radio_log.newest(0).verdict == radio::Verdict::Lost);
 }
 
-// 2026-09-19 on the bench: an hour of DEC beside a transmitting SoftRF, both holding a fix.
 TEST_CASE("radio verdicts: a frame keyed on another second says whose second it wanted") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -271,13 +261,12 @@ TEST_CASE("radio verdicts: a frame keyed on another second says whose second it 
     const radio::Entry* entry = heard_entry(rig);
     REQUIRE(entry != nullptr);
     CHECK(entry->verdict == radio::Verdict::Miskeyed);
-    CHECK(int(entry->key_offset_s) == 17);  // keyed at utc_s+18, heard in the second after utc_s
+    CHECK(int(entry->key_offset_s) == 17);
     CHECK(rig.state().air.rx_miskeyed == 1);
     CHECK(rig.state().air.rx_bad == bad_before);
     CHECK(rig.state().traffic.count() == 0);
 }
 
-// The address is in clear and the CRC covers it: a refused frame can still be attributed.
 TEST_CASE("radio verdicts: a frame we refuse past its CRC still names the aircraft that sent it") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -297,7 +286,6 @@ TEST_CASE("radio verdicts: a frame we refuse past its CRC still names the aircra
     CHECK(entry->source == model::Source::Alptas);
 }
 
-// A burst nothing framed used to climb the same counter a frame we got wrong does.
 TEST_CASE("radio verdicts: a burst that names neither system is not a decode failure") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -307,7 +295,6 @@ TEST_CASE("radio verdicts: a burst that names neither system is not a decode fai
     const model::Ownship& own = rig.state().own;
     uint8_t frame[alptas::kFrameBytes];
     REQUIRE(simulator::alptas_encode(frame, target(own), own.utc_s) == Status::Ok);
-    // Shares the chips the detector matched on and nothing after them.
     hear_m_band(rig, 0xF5F3656Cu, frame, alptas::kFrameBytes);
     settle(rig, rig.now_ms);
 
@@ -319,7 +306,6 @@ TEST_CASE("radio verdicts: a burst that names neither system is not a decode fai
     CHECK(rig.state().air.rx_bad == bad_before);
 }
 
-// A dead chip pair is an erasure with a known position, and the CRC says which flip it was.
 TEST_CASE("radio verdicts: a burst the air damaged is corrected, not counted as broken") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -338,7 +324,6 @@ TEST_CASE("radio verdicts: a burst the air damaged is corrected, not counted as 
     CHECK(rig.state().traffic.count() == 1);
 }
 
-// A sender that asks not to be tracked may be shown, but is not stored with its address.
 TEST_CASE("radio verdicts: a no-track sender is drawn but its address stays off the radio log") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

@@ -32,7 +32,6 @@ void L76k::start_sequence(uint32_t now_ms) {
     send_next(now_ms);
 }
 
-// INFO: fc 18nov26 only a part proven at 115200 is asked for 2 Hz, as V1.1 SS2.3.2 wants
 void L76k::start_rate(uint32_t now_ms) {
     sequence_ = kRateCommands;
     sequence_count_ = kRateCommandCount;
@@ -48,7 +47,6 @@ void L76k::settle(uint32_t now_ms) {
     if (holds_rate()) failed_rounds_ = 0;
 }
 
-// INFO: fc 19nov26 a product that asked 2 Hz never settles below it: a part off 115200 is recovered
 void L76k::seek_rate(uint32_t now_ms) {
     if (solution_rate_ == ports::SolutionRate::Second || cadence_ == Cadence::Half) return;
     if (baud_rate() != kTargetBaudRate) {
@@ -74,7 +72,6 @@ void L76k::begin_verify(uint32_t now_ms) {
     unrequested_at_verify_ = parser_.unrequested();
 }
 
-// INFO: fc 18nov26 a part that drifts off its rate while ready is asked for it again
 void L76k::watch_cadence(uint32_t now_ms) {
     if (now_ms - verify_start_ms_ < kRateVerifyWindowMs) return;
     const bool heard = parser_.solution().sentences != verify_sentences_;
@@ -85,7 +82,6 @@ void L76k::watch_cadence(uint32_t now_ms) {
     start_rate(now_ms);
 }
 
-// INFO: fc 19nov26 2 Hz refused thrice is a recovery: the part reset and configured again
 void L76k::rate_failed(uint32_t now_ms) {
     if (rate_attempts_ < kMaxConfigAttempts) {
         rate_attempts_++;
@@ -96,7 +92,6 @@ void L76k::rate_failed(uint32_t now_ms) {
     recover(now_ms);
 }
 
-// INFO: fc 19sep26 only a receiver that has just obeyed four $PCAS sentences is asked to move
 bool L76k::raise_baud(uint32_t now_ms) {
     if (baud_rate() == kTargetBaudRate) return false;
     if (!port_can_retune()) return false;
@@ -118,8 +113,6 @@ bool L76k::adopt_baud(uint32_t baud) {
     return false;
 }
 
-// INFO: fc 20nov26 every attempt starts here, even after a baud change, because a receiver we could
-// not hear may be asleep
 void L76k::begin_wake(uint32_t now_ms) {
     flush();
     wake(now_ms);
@@ -146,8 +139,6 @@ void L76k::verify_failed(uint32_t now_ms) {
         rate_failed(now_ms);
         return;
     }
-    // INFO: fc 20nov26 only silence blames the rate, since a talking receiver that disobeys is
-    // already at the right one
     if (heard_nothing && sentences() == 0 && next_baud()) {
         attempts_ = 1;
         begin_wake(now_ms);
@@ -174,8 +165,6 @@ void L76k::service(uint32_t now_ms) {
         const bool factory = pending_restart_ == static_cast<uint8_t>(ports::Restart::Factory);
         send(kRestartCommands[pending_restart_], now_ms);
         pending_restart_ = kNoRestart;
-        // INFO: fc 20nov26 a factory reset also drops our rate and configuration, while a cold or
-        // warm start drops only orbit data
         if (factory) {
             validity_.reset();
             adopt_baud(kFactoryBaudRate);
@@ -200,8 +189,6 @@ void L76k::service(uint32_t now_ms) {
             enter(ConfigStage::Identifying, now_ms);
             break;
         case ConfigStage::Identifying:
-            // INFO: fc 20nov26 an unidentified receiver still gets the sequence, since the
-            // alternative is factory defaults
             if (parser_.identified() || now_ms - last_command_ms_ >= kIdentifyWindowMs)
                 start_sequence(now_ms);
             break;
@@ -223,7 +210,6 @@ void L76k::service(uint32_t now_ms) {
                 settle(now_ms);
             }
             break;
-        // INFO: fc 19sep26 a sentence that checksums at the new rate is the ack $PCAS01 never sends
         case ConfigStage::Confirming:
             if (parser_.solution().sentences != verify_sentences_) {
                 settle(now_ms);
@@ -264,7 +250,6 @@ void L76k::pace_satellites_in_view(uint32_t now_ms) {
     if (every == 0) levels_heard_ = false;
 }
 
-// INFO: fc 29sep26 every solution until the first set lands, so the page still fills in a second
 uint8_t L76k::satellites_in_view_every() const {
     if (!satellites_in_view_wanted_) return 0;
     if (!levels_heard_) return 1;
@@ -281,4 +266,4 @@ const char* L76k::satellites_in_view_command(uint8_t every) {
     }
 }
 
-}  // namespace skyblip::parts
+}

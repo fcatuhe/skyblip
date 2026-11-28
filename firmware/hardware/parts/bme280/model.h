@@ -10,7 +10,6 @@
 
 namespace skyblip::models {
 
-// INFO: fc 03oct26 raw words come from DS 8.1 double maths, not the driver's DS 4.2.3 integers
 class Bme280 : public io::I2c {
    public:
     static constexpr uint8_t kAddress = 0x76;
@@ -246,6 +245,6 @@ class Bme280 : public io::I2c {
     int16_t temperature_dc_{flight::kIsaSeaLevelDeciCelsius};
 };
 
-}  // namespace skyblip::models
+}
 
 #endif

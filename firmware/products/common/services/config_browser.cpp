@@ -17,7 +17,7 @@ BrowserMessage browser_message(const identity::Nonce& nonce) {
     std::memcpy(message.data() + kDomainBytes, nonce.data(), nonce.size());
     return message;
 }
-}  // namespace
+}
 
 void ConfigService::browser_challenge() {
     identity::Nonce nonce{};
@@ -39,7 +39,6 @@ void ConfigService::browser_challenge() {
     (void)reply(frame, bytes);
 }
 
-// INFO: fc 13nov26 the nonce is spent before the check, so a refused proof is never retried on it
 void ConfigService::trust_browser(const cbor::Reader& frame) {
     identity::Nonce nonce{};
     if (!browsers_.spend_nonce(channel_.claim().peer(), nonce)) {
@@ -125,4 +124,4 @@ void ConfigService::remember_browser() {
     if (browsers_.remember(channel_.claim().peer())) browsers_dirty_ = true;
 }
 
-}  // namespace skyblip::common
+}

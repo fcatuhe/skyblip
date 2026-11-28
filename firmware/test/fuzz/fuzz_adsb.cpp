@@ -1,4 +1,3 @@
-// A 1090 transmitter's frame as the LR2021 decodes it, then noise over its bits.
 #include <fuzzer/FuzzedDataProvider.h>
 
 #include <cstddef>

@@ -10,8 +10,6 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 20nov26 the external NOR on spi1, so a program never stalls the CPU as the NVMC does or
-// blocks the radio's bus
 class FlashRegion : public ports::FlashRegion {
    public:
     explicit FlashRegion(uint8_t partition_id) : partition_id_(partition_id) {}
@@ -21,8 +19,6 @@ class FlashRegion : public ports::FlashRegion {
         const struct device* controller = flash_area_get_device(area_);
         if (controller == nullptr || !device_is_ready(controller)) return Status::Down;
         struct flash_pages_info info;
-        // INFO: fc 20nov26 SFDP gives the geometry, so one image serves both candidate parts, and
-        // the constant is only the fallback
         sector_bytes_ = flash_get_page_info_by_offs(controller, area_->fa_off, &info) == 0
                             ? static_cast<uint32_t>(info.size)
                             : flight::kLogSectorBytes;
@@ -61,6 +57,6 @@ class FlashRegion : public ports::FlashRegion {
     bool ready_{false};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

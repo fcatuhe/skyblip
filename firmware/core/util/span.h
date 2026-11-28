@@ -1,4 +1,3 @@
-// INFO: fc 21nov26 kept over std::span, which measured 96 B more flash on the Go image
 #ifndef SKYBLIP_CORE_UTIL_SPAN_H
 #define SKYBLIP_CORE_UTIL_SPAN_H
 

@@ -14,7 +14,6 @@
 
 namespace skyblip::bus {
 
-// INFO: fc 04sep26 one producer, one consumer, two threads on silicon: release/acquire is the lock
 template <class Item, int Capacity>
 class Queue {
     static_assert(Capacity > 0 && (Capacity & (Capacity - 1)) == 0,
@@ -58,7 +57,6 @@ class Queue {
     std::atomic<uint32_t> dropped_{0};
 };
 
-// INFO: fc 11nov26 only Bravo hears 1090 MHz, so the queue is a type and its product holds it
 using AdsbQueue = Queue<events::AdsbFrame, events::kAdsbQueueFrames>;
 using RfQueue = Queue<events::RfEvent, 8>;
 using CentralQueue = Queue<events::CentralEvent, 8>;
@@ -69,9 +67,7 @@ struct Bus {
     Queue<events::BarometerSample, 2> barometer;
     Queue<events::LinkEvent, 4> link_events;
     Queue<events::RxFrame, 4> link_rx;
-    // INFO: fc 20nov26 config drains link_rx with a while-pop, so log frames need their own queue
     Queue<events::RxFrame, 2> log_rx;
-    // INFO: fc 11nov26 the peer endpoint: the Go's BravoService drains it, and Bravo's PeerService
     Queue<events::RxFrame, 4> peer_rx;
     Queue<events::ContactEvent, 8> input;
     Queue<events::BatterySample, 2> battery;
@@ -85,13 +81,12 @@ struct Bus {
     }
 };
 
-// INFO: fc 19nov26 the Go's SX1262, central and IMU: Bravo has none of them, so it holds no slot
 struct GoBus : Bus {
     RfQueue rf;
     CentralQueue central_events;
     AccelerometerQueue accelerometer;
 };
 
-}  // namespace skyblip::bus
+}
 
 #endif

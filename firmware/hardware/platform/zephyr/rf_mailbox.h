@@ -8,7 +8,6 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 14nov26 both threads share these, so every member moves under the scheduler lock
 class RfMailbox {
    public:
     RfMailbox() {
@@ -16,7 +15,6 @@ class RfMailbox {
         k_sem_init(&wake_, 0, 1);
     }
 
-    // INFO: fc 27sep26 the join, queue and refusal rules are core/timing/README.md's
     Status arm(const ports::RfPlan& plan, uint64_t now_us) {
         Status verdict = Status::Ok;
         k_sched_lock();
@@ -54,7 +52,6 @@ class RfMailbox {
         k_sched_unlock();
     }
 
-    // INFO: fc 14nov26 a burst claimed for its CCA, or keyed, is the radio thread's and stays
     Status withdraw(uint64_t tx_at_us) {
         Status verdict = Status::WouldBlock;
         k_sched_lock();
@@ -72,7 +69,6 @@ class RfMailbox {
         return verdict;
     }
 
-    // INFO: fc 27sep26 flying from the moment it is taken, so a burst armed during the retune joins
     bool take(ports::RfPlan& plan, uint64_t& armed_at_us) {
         k_sched_lock();
         const bool taken = queued_;
@@ -100,7 +96,6 @@ class RfMailbox {
         return bursts;
     }
 
-    // INFO: fc 14nov26 the radio thread takes burst `index` before its CCA, unless it was withdrawn
     bool claim(const ports::RfBurst& burst, uint8_t index) {
         k_sched_lock();
         const bool claimed = flying_bursts_.index_of(burst.at_us) == index;
@@ -109,7 +104,6 @@ class RfMailbox {
         return claimed;
     }
 
-    // INFO: fc 14nov26 a burst found busy leaves the dwell unkeyed, its place free for the next
     void release(uint8_t index) {
         k_sched_lock();
         flying_bursts_.remove(index);
@@ -117,7 +111,6 @@ class RfMailbox {
         k_sched_unlock();
     }
 
-    // INFO: fc 28sep26 reinitialising fits the 23 ms bench stall: only the uplink dwell spares it
     bool reinitialisation_affordable() const {
         k_sched_lock();
         const bool affordable = !queued_ || queued_plan_.mode == ports::RfMode::RxOBand;
@@ -156,6 +149,6 @@ class RfMailbox {
     bool queued_{false};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

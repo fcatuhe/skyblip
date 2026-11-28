@@ -5,7 +5,6 @@
 
 namespace skyblip::platform {
 
-// INFO: fc 12nov26 Meshtastic v2.8.0's WarmNodeStore pages open on these, WarmNodeStore.cpp:16-18
 constexpr uint32_t kWarmRingMagicV1 = 0x474E5257u;
 constexpr uint32_t kWarmRingMagicV2 = 0x324E5257u;
 constexpr uint32_t kWarmRingMagicV3 = 0x334E5257u;
@@ -28,7 +27,6 @@ bool holds_warm_node_store(Flash& flash, int sectors) {
     return false;
 }
 
-// INFO: fc 12nov26 erasing what another firmware left is the intent, and the caller logs it
 template <class Flash>
 StoreMount mount_store(Flash& flash, int sectors) {
     if (holds_warm_node_store(flash, sectors)) {
@@ -44,6 +42,6 @@ StoreMount mount_store(Flash& flash, int sectors) {
     return StoreMount::ClearedRefused;
 }
 
-}  // namespace skyblip::platform
+}
 
 #endif

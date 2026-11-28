@@ -1,4 +1,3 @@
-// At 2 Hz a position drawn before its .500 fix came is drawn again, and counted apart from a loss.
 #include <cstdint>
 
 #include "core/settings/address.h"
@@ -15,7 +14,6 @@ namespace {
 constexpr uint32_t kUtcS = 1000;
 constexpr int kWholeInHandMs = 70;
 
-// A serial whose position on A in kUtcS is drawn between first and last.
 uint16_t serial_drawn_between(int first_ms, int last_ms) {
     timing::Scheduler scheduler;
     const timing::SlotPlan window_a = scheduler.plan(500, timing::anchored());
@@ -32,8 +30,6 @@ uint16_t serial_drawn_between(int first_ms, int last_ms) {
     return 0;
 }
 
-// One second of a 2 Hz receiver: the .000 solution in hand at 70 ms, the .500 one at half_in_ms.
-// With busy_once, the first burst armed finds its channel busy at its instant.
 void fly_second(Armings& armings, uint32_t second, int half_in_ms, bool busy_once = false) {
     const uint32_t edge_ms = static_cast<uint32_t>(Armings::kEdgeUs / 1000) + second * 1000;
     armings.state.own.utc_s = kUtcS + second;
@@ -59,9 +55,8 @@ uint64_t position_tx_at_us(const Armings& armings) {
     return 0;
 }
 
-}  // namespace
+}
 
-// The pinned case: drawn at .520, its .500 fix in hand at .590, and nothing went on air.
 TEST_CASE("rf: a position whose .500 fix came after its instant is redrawn and goes out") {
     Armings armings;
     armings.state.activation.serial = serial_drawn_between(510, 530);
@@ -100,7 +95,6 @@ TEST_CASE("rf: a position whose .500 fix comes after .810 is lost, and counted a
     CHECK(armings.state.air.tx_held_for_fix == 1);
 }
 
-// The pinned case: serial 1 drawn on A past .490 waits for its .500 fix, in hand at .808.
 TEST_CASE("rf: a position redrawn to .811, past A's last instant, keys and ends inside its slot") {
     Pass pass;
     REQUIRE(pass.begin() == Status::Ok);
@@ -120,14 +114,12 @@ TEST_CASE("rf: a position redrawn to .811, past A's last instant, keys and ends 
     pass.pass_on_fix(2817000);
 
     CHECK(pass.first_tx_us == 2811000);
-    // C.5's slot and G.1.16's age of the .500 fix both end at 3000 ms, C.2's frame is 4640 us.
     CHECK(pass.first_tx_us + 4640 <= 3000000);
     CHECK(pass.state.air.tx_redrawn_for_fix == 1);
     CHECK(pass.state.air.tx_ok == 1);
     CHECK(pass.state.air.tx_lost == 0);
 }
 
-// The pinned case: drawn at .48x, deferred past 490 ms on a busy channel, and missed for its age.
 TEST_CASE("rf: a deferred position too old for its .000 fix waits for the .500 one, redrawn") {
     Armings armings;
     armings.state.activation.serial = serial_drawn_between(478, 486);
@@ -135,7 +127,7 @@ TEST_CASE("rf: a deferred position too old for its .000 fix waits for the .500 o
     armings.solving = false;
     REQUIRE(armings.radio.setup() == Status::Ok);
 
-    fly_second(armings, 0, 590, /*busy_once=*/true);
+    fly_second(armings, 0, 590, true);
     armings.state.own.utc_s = kUtcS + 1;
     armings.tick_in(1, 300);
 

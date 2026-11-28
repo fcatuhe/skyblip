@@ -1,5 +1,3 @@
-// DF17 from the frame the LR2021 decodes to typed messages, pinned to the decodes
-// protocols/adsb/README names.
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -54,7 +52,6 @@ int32_t pressure_altitude_of(uint32_t field) {
     return heard.message.airborne_position.pressure_altitude_ft;
 }
 
-// INFO: fc 10nov26 Wikipedia prints Gillham as D1 D2 D4 A1 A2 A4 B1 B2 B4 C1 C2 C4
 uint32_t gillham_field(const char* printed) {
     enum Printed { D1, D2, D4, A1, A2, A4, B1, B2, B4, C1, C2, C4 };
     const int field_order[] = {C1, A1, C2, A2, C4, A4, B1, D1, B2, D2, B4, D4};
@@ -165,7 +162,6 @@ TEST_CASE("adsb: an altitude of all zeros, or a Gillham code no encoder sends, i
     CHECK_FALSE(unused.message.airborne_position.pressure_altitude_valid);
 }
 
-// DO-260B draft 4.2 2.2.3.2.3.4.2 codes GNSS height by 2.2.3.2.3.4.3, as pressure altitude is.
 TEST_CASE("adsb: a GNSS height uses the pressure altitude's coding and is no pressure altitude" *
           doctest::test_suite("main")) {
     Frame frame = extended_squitter(20);
@@ -338,8 +334,6 @@ TEST_CASE("adsb: an unparsed type code and a short report are refused") {
 }
 
 TEST_CASE("adsb: Bravo's README example fails its parity and reads KLM1023 once mended") {
-    // Bravo reported the 27 chips behind a 0x95 sync, the layout the LR2021 read before #293: the
-    // sync and the chips, inverted, are the Manchester of the frame.
     const char* reported = "a665956555a669595559a5a55a6a16a55a59a5a955666a69579695";
     uint8_t coded[2 * adsb::kFrameBytes];
     coded[0] = static_cast<uint8_t>(~0x95);
@@ -350,7 +344,6 @@ TEST_CASE("adsb: Bravo's README example fails its parity and reads KLM1023 once 
     wire::manchester_decode(coded, adsb::kFrameBytes, frame, nullptr);
     CHECK(hear_frame(frame).status == Status::Crc);
 
-    // Bit 61 is the fifth bit of byte 7, mask 0x08.
     frame[7] = static_cast<uint8_t>(frame[7] ^ 0x08);
     REQUIRE(frame[7] == frame_of("8d4840d6202cc371c32ce0576098").bytes[7]);
     const Heard heard = hear_frame(frame);

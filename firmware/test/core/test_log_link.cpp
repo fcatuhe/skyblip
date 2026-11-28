@@ -1,4 +1,3 @@
-// The log dialect: which store a command names, how a window of chunks is cut, what a reply says.
 #include <cstring>
 #include <string>
 
@@ -35,7 +34,7 @@ std::string text(const uint8_t* frame, int bytes) {
     return link_text(std::string(reinterpret_cast<const char*>(frame), static_cast<size_t>(bytes)));
 }
 
-}  // namespace
+}
 
 TEST_CASE("log link: the three commands, and nothing else") {
     auto framed = [](const char* json) { return log_frame(json); };
@@ -51,18 +50,15 @@ TEST_CASE("log link: the three commands, and nothing else") {
     CHECK(read.session == 1785628800u);
     CHECK(read.from == 170u);
 
-    // A read with no session names nothing, so it is not a read.
     CHECK_FALSE(comms::parse_log_request(framed("{\"command\":\"read\"}")).understood);
     CHECK_FALSE(comms::parse_log_request(framed("{\"command\":\"get\"}")).understood);
     CHECK_FALSE(comms::parse_log_request(framed("{\"command\":300}")).understood);
 
-    // Config frames belong to the config service even if they reach this parser.
     events::RxFrame wrong = framed("{\"command\":\"list\"}");
     wrong.endpoint = events::Endpoint::Config;
     CHECK_FALSE(comms::parse_log_request(wrong).understood);
 }
 
-// A field of the wrong type used to read as absent, so a read from record "170" started at 0.
 TEST_CASE(
     "log link: an index, a session, a from or a count of the wrong type is refused as invalid") {
     const events::RxFrame frames[] = {
@@ -94,15 +90,12 @@ TEST_CASE(
 }
 
 TEST_CASE("log link: how many records ride in a chunk follows the payload, not a guess") {
-    // (payload - 18-byte widest envelope - the byte string's 2- or 3-byte head) / 24, capped at 19
     CHECK(comms::log_records_per_chunk(ports::kMinimumLinkPayloadBytes) == 0);
     CHECK(comms::log_records_per_chunk(comms::kSmallestSupportedPayloadBytes) == 6);
     CHECK(comms::log_records_per_chunk(244) == 9);
     CHECK(comms::log_records_per_chunk(495) == comms::kMaxLogRecordsPerChunk);
     CHECK(comms::kMaxLogRecordsPerChunk == 19);
 
-    // And a chunk really does fit the frame it was sized for, at the widest
-    // session id and record index the partition can produce.
     uint8_t raw[comms::kLogChunkRawBytes];
     for (size_t i = 0; i < sizeof(raw); i++) raw[i] = static_cast<uint8_t>(0xA0 + i);
     const int payloads[3] = {comms::kSmallestSupportedPayloadBytes, 244, 495};
@@ -121,7 +114,6 @@ TEST_CASE("log link: how many records ride in a chunk follows the payload, not a
 }
 
 TEST_CASE("log link: a reply that will not fit the frame is refused, never shortened") {
-    // Cut at its capacity, a chunk would carry no records and a session line no count.
     uint8_t raw[comms::kLogChunkRawBytes] = {0};
     uint8_t buffer[comms::kLogReplyBytes];
     const int tiny = ports::kMinimumLinkPayloadBytes;
@@ -145,7 +137,6 @@ TEST_CASE("log link: a session line says how many records and whether the flight
                                                   1700, false, false, false);
     const std::string session = text(buffer, written);
     CHECK(session.find("\"records\":1700") != std::string::npos);
-    // The one thing a tablet must not hide: this flight stops where the power did.
     CHECK(session.find("\"closed\":false") != std::string::npos);
     CHECK(session.find("\"first\"") == std::string::npos);
 }
@@ -242,7 +233,6 @@ TEST_CASE("log link: a read asks for a window of chunks and gets them back to ba
 }
 
 TEST_CASE("log link: a window stops at the end of the session rather than wrapping") {
-    // 170 records, 12 to a chunk, asked from 156: 12 then 2, and the eight asked for are two.
     const comms::LogWindow window = comms::plan_log_window(156, comms::kMaxLogReadChunks, 12, 170);
     REQUIRE(window.chunks == 2);
     CHECK(window.at(0).records == 12);
@@ -250,12 +240,10 @@ TEST_CASE("log link: a window stops at the end of the session rather than wrappi
     CHECK(window.at(1).from == 168u);
     CHECK(window.at(1).records == 2);
     CHECK(window.at(1).ends_session);
-    // Nothing past the last chunk, whatever the window was asked for.
     CHECK(window.at(2).records == 0);
 
     const comms::LogWindow past = comms::plan_log_window(170, 4, 12, 170);
     CHECK(past.chunks == 0);
-    // A link too narrow to carry one record is a window of nothing, not a division by zero.
     CHECK(comms::plan_log_window(0, 4, 0, 170).chunks == 0);
 }
 
@@ -271,7 +259,6 @@ TEST_CASE("log link: a window is clamped so one fetch cannot monopolise the link
         log_frame("{\"command\":\"read\",\"session\":1,\"from\":0,\"count\":4000}"));
     const comms::LogWindow window =
         comms::plan_log_window(request.from, request.count, comms::kMaxLogRecordsPerChunk, 5000);
-    // Eight chunks of nineteen: 152 records, about 4 kB, a quarter second of notifications.
     CHECK(window.chunks == static_cast<int>(comms::kMaxLogReadChunks));
     CHECK(window.at(window.chunks - 1).from == 133u);
 }
@@ -294,16 +281,13 @@ TEST_CASE("log link: every reply names the store it answers for") {
                                         diagnostics);
     CHECK(text(buffer, written).find("\"log\":\"diagnostics\"") != std::string::npos);
 
-    // Absent is flights on the reply as in the request.
     written = comms::format_log_chunk(buffer, sizeof(buffer), 7, 0, raw, 3, false);
     CHECK(text(buffer, written).find("\"log\"") == std::string::npos);
 
-    // A free sector owns no records, so no reply can answer for it.
     CHECK(comms::format_log_chunk(buffer, sizeof(buffer), 7, 0, raw, 3, false,
                                   store::SectorOwner::None) == 0);
 }
 
-// A chunk's records are one byte string, read back whole and counted by its length.
 TEST_CASE("log link: a chunk carries its records raw, and its length is their count") {
     uint8_t raw[3 * flight::kLogRecordBytes];
     for (size_t i = 0; i < sizeof(raw); i++) raw[i] = static_cast<uint8_t>(i);
@@ -330,7 +314,6 @@ TEST_CASE("log link: a diagnostics chunk pays for its name out of the records it
     CHECK(comms::log_records_per_chunk(244, diagnostics) == 9);
     CHECK(comms::log_records_per_chunk(495, diagnostics) == comms::kMaxLogRecordsPerChunk);
     CHECK(comms::log_records_per_chunk(comms::kSmallestSupportedPayloadBytes, diagnostics) == 6);
-    // 164 bytes carry six flights records and five diagnostics ones: there the two bytes cost one.
     CHECK(comms::log_records_per_chunk(164) == 6);
     CHECK(comms::log_records_per_chunk(164, diagnostics) == 5);
 
@@ -347,7 +330,6 @@ TEST_CASE("log link: a diagnostics chunk pays for its name out of the records it
     }
 }
 
-// The stores share the flights chunking, so a diagnostics record not 24 bytes breaks every chunk.
 TEST_CASE("log link: a diagnostics record is the same 24 bytes a chunk is cut for") {
     CHECK(diagnostics::kRecordBytes == flight::kLogRecordBytes);
 }

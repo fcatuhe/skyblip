@@ -1,4 +1,3 @@
-// DO-260B 2.2.3.2 to 2.2.3.2.5: the DF17 frame and its position and identification messages.
 #include <cstdint>
 #include <cstring>
 #include <initializer_list>
@@ -41,7 +40,6 @@ adsb::Squitter identification(uint8_t type_code, uint8_t category, const char* c
     return adsb::identification(kAddress, kAirborneCapability, type_code, category, callsign);
 }
 
-// INFO: fc 17nov26 Annex 10's Gray steps written apart from the decoder, 100 ft counts reflected
 uint32_t gillham_field(int32_t feet) {
     const uint32_t above = static_cast<uint32_t>(feet + 1300);
     uint32_t five_hundreds = above / 500;
@@ -90,7 +88,6 @@ TEST_CASE("DO-260B 2.2.3.2.1: the baseline fields sit at message bits 1, 6, 9, 3
     CHECK(heard_ok(frame).address == kAddress);
 }
 
-// Each DF is read by its own rule, so no other format becomes a DF17 message.
 TEST_CASE(
     "DO-260B 2.2.3.2.1.1: DF17 is read and DF11, DF16, DF18 and DF19 are never read as DF17") {
     CHECK(hear(airborne(11, q_field(1000))).status == Status::Ok);

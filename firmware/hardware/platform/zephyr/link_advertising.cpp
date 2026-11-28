@@ -16,21 +16,18 @@ using link_state::resume_advertising;
 
 namespace {
 
-// INFO: fc 18sep26 XCSoar scan-filters by service UUID, so a name-only advert is invisible to it.
 const struct bt_data advertising_data[] = {
     BT_DATA_BYTES(BT_DATA_FLAGS, BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR),
     BT_DATA_BYTES(BT_DATA_UUID128_ALL, NUS_UUID(0x0001)),
     BT_DATA_BYTES(BT_DATA_UUID16_ALL, BT_UUID_16_ENCODE(0xFFE0)),
 };
 
-// INFO: fc 18sep26 Both UUIDs fill the 31-byte advert, so the name rides the scan response.
 static_assert(identity::kBluetoothNameBytes < CONFIG_BT_DEVICE_NAME_MAX,
               "every name the product builds fits the GAP name and its terminator");
 struct ScanResponse {
     char name[CONFIG_BT_DEVICE_NAME_MAX];
     struct bt_data scan_data[1];
 };
-// INFO: fc 18oct26 two, swapped whole: the loop renames while the host may resume
 ScanResponse g_responses[2];
 atomic_ptr_t g_response = ATOMIC_PTR_INIT(nullptr);
 atomic_t g_advertising = ATOMIC_INIT(0);
@@ -41,9 +38,8 @@ int start_advertising() {
                            response->scan_data, ARRAY_SIZE(response->scan_data));
 }
 
-}  // namespace
+}
 
-// INFO: fc 18sep26 -ENOMEM is every connection object in use, and recycled() is what undoes it.
 void link_state::resume_advertising() {
     if (atomic_get(&g_advertising) == 0) return;
     k_spinlock_key_t key = k_spin_lock(&g_lock);
@@ -52,7 +48,6 @@ void link_state::resume_advertising() {
     if (admits) (void)start_advertising();
 }
 
-// INFO: fc 18oct26 a live rename: a link connected now sees the new name at its next scan
 Status Link::advertise_as(const char* name) {
     ScanResponse* next =
         atomic_ptr_get(&g_response) == &g_responses[0] ? &g_responses[1] : &g_responses[0];
@@ -90,5 +85,5 @@ Status Link::advertise_within_ceiling(Status status, bool admits) {
     return status;
 }
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif

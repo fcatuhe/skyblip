@@ -1,4 +1,3 @@
-// The ADS-B cache: which 100 aircraft it holds, which it forgets, and what a newcomer costs.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -11,7 +10,6 @@ using namespace skyblip::adsb;
 using skyblip::wire::Status;
 using namespace skyblip::adsb::receiver;
 
-// A crowd larger than the cache keeps the aircraft nearest the reference, whatever came first.
 TEST_CASE("adsb assembly: 300 aircraft leave the nearest 100 tracked and count who lost a place") {
     REQUIRE(adsb::Assembly::kMaxAircraft == 100);
     Bravo bravo;
@@ -62,7 +60,6 @@ TEST_CASE("adsb assembly: an aircraft silent for 250 s is forgotten, and its pla
     CHECK_FALSE(bravo.heard.identified);
 }
 
-// The ranges are first taken at 48.00 N, then the receiver flies 6.7 km north and the order flips.
 TEST_CASE("adsb assembly: a receiver that moves ranks the cache from where it is") {
     Bravo bravo;
     bravo.reference = reference_at(48.0, 8.0);
@@ -98,7 +95,6 @@ TEST_CASE("adsb assembly: with no reference a full cache gives the newcomer the 
     CHECK(bravo.assembly.refusals() == 0);
 }
 
-// Near the uptime wrap the time of a half never heard, zero, once looked newer than a held one.
 TEST_CASE("adsb assembly: a half never heard is no newer than a held one, across the uptime wrap") {
     for (uint32_t base_ms : {0u, 0xFFFF0000u}) {
         CAPTURE(base_ms);
@@ -115,7 +111,6 @@ TEST_CASE("adsb assembly: a half never heard is no newer than a held one, across
     }
 }
 
-// Aged every pass, the cache holds no time old enough to wrap the clock.
 TEST_CASE("adsb assembly: an aircraft silent for 250 s is aged out, across the uptime wrap") {
     for (uint32_t base_ms : {0u, 0xFFFFF000u}) {
         CAPTURE(base_ms);
@@ -129,7 +124,6 @@ TEST_CASE("adsb assembly: an aircraft silent for 250 s is aged out, across the u
     }
 }
 
-// The cache keeps each range until the receiver or the aircraft moves, and no longer.
 TEST_CASE("adsb assembly: an aircraft that flies away is ranked from where it is now") {
     Bravo bravo;
     bravo.reference = reference_at(48.0, 8.0);
@@ -152,7 +146,6 @@ TEST_CASE("adsb assembly: an aircraft that flies away is ranked from where it is
     CHECK(bravo.assembly.evictions() == 1);
 }
 
-// Each stored time expires by its own rule while the aircraft is heard, so none lives to wrap.
 TEST_CASE("adsb assembly: an aircraft heard across the whole clock keeps no time from its start") {
     Bravo bravo;
     bravo.fly(kLatitude, kLongitude, 0, false);

@@ -12,7 +12,6 @@ struct NationalBlock {
     const char* prefix;
 };
 
-// INFO: fc 13nov26 ICAO Annex 10 Vol III Part I Ch 9 blocks, each with its nationality mark
 constexpr NationalBlock kBlocks[] = {
     {0x300000, 0x33FFFF, "I"},  {0x340000, 0x37FFFF, "EC"}, {0x380000, 0x3BFFFF, "F"},
     {0x3C0000, 0x3FFFFF, "D"},  {0x400000, 0x43FFFF, "G"},  {0x440000, 0x447FFF, "OE"},
@@ -34,7 +33,6 @@ const char* nationality_of(uint32_t address) {
 bool letter(char character) { return character >= 'A' && character <= 'Z'; }
 bool digit(char character) { return character >= '0' && character <= '9'; }
 
-// INFO: fc 13nov26 a mark is all letters or all digits, so an airline's DLH4AB stays as heard
 bool registration_mark(const char* mark) {
     const size_t length = std::strlen(mark);
     if (length < kMarkFloorCharacters || length > kMarkCeilingCharacters) return false;
@@ -54,7 +52,7 @@ int copied(char* out, size_t capacity, const char* text) {
     return static_cast<int>(length);
 }
 
-}  // namespace
+}
 
 int registration(char* out, size_t capacity, const char* callsign, uint32_t address) {
     if (capacity == 0) return 0;

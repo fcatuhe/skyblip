@@ -20,7 +20,6 @@ struct BravoLogEntry {
     char callsign[comms::kPeerCallsignBytes]{};
 };
 
-// INFO: fc 15nov26 a tape as radio::Log is: what scrolls off the bottom is gone
 class BravoLog {
    public:
     static constexpr int kMaxEntries = 16;
@@ -40,6 +39,6 @@ class BravoLog {
     uint32_t written_{0};
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

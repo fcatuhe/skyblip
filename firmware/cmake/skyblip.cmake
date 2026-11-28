@@ -1,12 +1,7 @@
-# Shared by every product's Zephyr build, and blind to which product is being built.
-
 set(SKYBLIP_FIRMWARE ${CMAKE_CURRENT_LIST_DIR}/..)
 
-# What every product shares first, then the product's own prj.conf, which may override it.
 set(CONF_FILE ${SKYBLIP_FIRMWARE}/products/common/prj.conf ${CMAKE_CURRENT_SOURCE_DIR}/prj.conf)
 
-# Globbed per layer, exactly like the host build: a source that exists is built.
-# simulator/ and the part models are host-only and never enter an image.
 function(skyblip_shared_layers)
   target_include_directories(app PRIVATE ${SKYBLIP_FIRMWARE} ${SKYBLIP_FIRMWARE}/vendor)
 
@@ -22,24 +17,20 @@ function(skyblip_shared_layers)
   )
   list(FILTER shared EXCLUDE REGEX "/test_[^/]*\\.cpp$")
   list(FILTER shared EXCLUDE REGEX "/protocols/[^/]+/test/")
-  # Removed rather than globbed apart, so the Go links its objects in the order it always has.
   if(NOT CONFIG_SKYBLIP_ACTIVATION)
     list(REMOVE_ITEM shared ${SKYBLIP_FIRMWARE}/hardware/platform/zephyr/identity.cpp)
   endif()
   if(NOT CONFIG_SKYBLIP_IMU_IMAGE)
     list(REMOVE_ITEM shared ${SKYBLIP_FIRMWARE}/hardware/platform/zephyr/imu_firmware.cpp)
   endif()
-  # Only a product that connects to a peer as a central, the Go to its Bravo, builds the central.
   if(NOT CONFIG_BT_CENTRAL)
     list(REMOVE_ITEM shared ${SKYBLIP_FIRMWARE}/hardware/platform/zephyr/central.cpp)
   endif()
   target_sources(app PRIVATE ${shared})
 
-  # Monocypher, as C: the host compiles it as C++ with everything else (vendor/monocypher/LOCAL-CHANGES.md).
   file(GLOB monocypher ${SKYBLIP_FIRMWARE}/vendor/monocypher/*.c)
   target_sources(app PRIVATE ${monocypher})
 
-  # mcumgr_hooks.cpp reads an upload request, whose header includes MCUboot's bootutil/image.h.
   if(CONFIG_MCUMGR_GRP_IMG)
     target_link_libraries(app PRIVATE MCUBOOT_BOOTUTIL)
   endif()
@@ -51,7 +42,6 @@ function(skyblip_shared_layers)
   endif()
 endfunction()
 
-# The skyblip.eu server key an activated product verifies identity messages with: only skyblip.eu signs them.
 function(skyblip_server_key)
   set(key ${SKYBLIP_FIRMWARE}/keys/server.pub)
   if(NOT EXISTS ${key})
@@ -73,7 +63,6 @@ function(skyblip_server_key)
   message(STATUS "skyBlip trusts the server key in ${key}")
 endfunction()
 
-# The hub boots from our copy of its image: every build of a product with a hub pins the digest, only a full one carries it.
 function(skyblip_imu_image)
   set(image ${SKYBLIP_FIRMWARE}/hardware/parts/bhi260/firmware/BHI260AP.fw)
   set(generated ${ZEPHYR_BINARY_DIR}/include/generated)
@@ -86,9 +75,7 @@ function(skyblip_imu_image)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${image})
 endfunction()
 
-# Called before find_package(Zephyr), so a product built for the wrong board fails at configure time.
 function(skyblip_product_board board)
-  # Compared bare, because a reconfigure hands back the qualified name the first configure cached.
   string(REGEX REPLACE "/.*$" "" requested "${BOARD}")
   if(DEFINED BOARD AND NOT "${requested}" STREQUAL "${board}")
     message(FATAL_ERROR

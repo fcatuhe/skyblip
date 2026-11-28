@@ -5,23 +5,18 @@
 
 namespace skyblip::en300220 {
 
-// INFO: fc 14nov26 -2 Table 4 band M: 868.0 to 868.6 MHz, 25 mW e.r.p., 1 % duty cycle
 constexpr uint32_t kBandMLowHz = 868000000;
 constexpr uint32_t kBandMHighHz = 868600000;
 constexpr uint32_t kBandMErpCeilingMw = 25;
 constexpr uint32_t kBandMDutyCyclePermille = 10;
-// INFO: fc 14nov26 -2 4.4.3.2: "Unless otherwise specified, Tobs is 1 hour"
 constexpr uint32_t kDutyCycleWindowMs = 3600000;
 
-// INFO: fc 14nov26 -1 Table 32: S = 10 log RB - 117 dBm, RB the declared receiver bandwidth in kHz
 constexpr int32_t kSensitivityOffsetCentiDbm = -11700;
 constexpr uint32_t kHzPerKhz = 1000;
-// INFO: fc 14nov26 -1 Table 45, -2 Table 17: the CCA threshold above Table 32's sensitivity limit
 constexpr int32_t kCcaMarginCentiDb = 1500;
 constexpr int32_t kCcaMarginHighPowerCentiDb = 1100;
 constexpr uint32_t kCcaHighPowerFloorMw = 100;
 
-// INFO: fc 14nov26 -1 Table 48, -2 Table 18: the polite spectrum access timing limits
 constexpr uint32_t kCcaIntervalFloorUs = 160;
 constexpr uint32_t kDeferralFloorUs = kCcaIntervalFloorUs;
 constexpr uint32_t kDeadTimeCeilingUs = 5000;
@@ -32,7 +27,6 @@ constexpr uint32_t kCumulativeOnWindowMs = 3600000;
 constexpr uint32_t kCumulativeOnBandwidthHz = 200000;
 constexpr uint32_t kSameFrequencyOffFloorMs = 100;
 
-// INFO: fc 14nov26 10 log10 in hundredths of a dB: log2 in Q16, times 10 log10 2
 constexpr int32_t ten_log10_centi(uint32_t value) {
     if (value == 0) return INT32_MIN;
     int whole = 0;
@@ -57,7 +51,6 @@ constexpr int32_t sensitivity_centi_dbm(uint32_t receiver_bandwidth_hz) {
            kSensitivityOffsetCentiDbm;
 }
 
-// INFO: fc 14nov26 Table 45: "With antenna gain of -5 dB, the CCA threshold shall be ... increased"
 constexpr int32_t cca_threshold_centi_dbm(uint32_t receiver_bandwidth_hz, uint32_t erp_mw,
                                           int32_t antenna_gain_centi_dbd) {
     const int32_t margin =
@@ -65,11 +58,10 @@ constexpr int32_t cca_threshold_centi_dbm(uint32_t receiver_bandwidth_hz, uint32
     return sensitivity_centi_dbm(receiver_bandwidth_hz) + margin - antenna_gain_centi_dbd;
 }
 
-// INFO: fc 14nov26 -1 5.21.1: below the threshold "the device proceeds with the transmission"
 constexpr bool channel_clear(int32_t level_centi_dbm, int32_t threshold_centi_dbm) {
     return level_centi_dbm < threshold_centi_dbm;
 }
 
-}  // namespace skyblip::en300220
+}
 
 #endif

@@ -1,4 +1,3 @@
-// The power and duty records: the cell on its cadence, the knee, the cable, and the duty pair.
 #include <vector>
 
 #include "core/bus/state.h"
@@ -18,7 +17,6 @@ using namespace skyblip;
 
 namespace {
 
-// A Duty record whose Power is the one written on the same pass, under the same instant.
 int paired_with_power(const std::vector<diagnostics::Record>& records) {
     int paired = 0;
     for (size_t i = 1; i < records.size(); i++) {
@@ -54,7 +52,7 @@ std::vector<diagnostics::Power> every_power_record(
     return out;
 }
 
-}  // namespace
+}
 
 TEST_CASE("diagnostics power: the cell is recorded on the cadence it is sampled at") {
     Rig rig;
@@ -92,7 +90,6 @@ TEST_CASE("diagnostics power: the knee is recorded on both sides of it, as the l
     CHECK(cell.back().power_level == rig.state().power.level);
 }
 
-// The median kept the gauge still through a sag, and the corpus could not see the sag at all.
 TEST_CASE("diagnostics power: the reading the median threw out rides beside it, to the millivolt") {
     Rig rig;
     rig.now_ms = 100;
@@ -118,11 +115,9 @@ TEST_CASE("diagnostics power: the reading the median threw out rides beside it, 
         sag_seen = sag_seen || power.sample_offset_mv == diagnostics::kSampleOffsetFloorMv;
     }
     CHECK(dip_seen);
-    // 300 mV under the median saturates: the record says at least that far
     CHECK(sag_seen);
 }
 
-// 0B1B2C charged for 7 h with every record reading no cable and no cell (#114).
 TEST_CASE(
     "diagnostics power: on the cable the record carries the cable and what the divider read") {
     Rig rig;
@@ -151,7 +146,6 @@ TEST_CASE(
     CHECK(cell.back().implausible > cell.front().implausible);
 }
 
-// A reader divides a duty delta by a power delta: interpolating between two instants is not that.
 TEST_CASE("diagnostics duty: a duty record rides a power pass, on a slower cadence of its own") {
     Rig rig;
     rig.now_ms = 100;
@@ -160,7 +154,6 @@ TEST_CASE("diagnostics duty: a duty record rides a power pass, on a slower caden
 
     CHECK(count_of(records, diagnostics::Type::Power) >= seconds - 1);
     const int duty = count_of(records, diagnostics::Type::Duty);
-    // 22 s of capture at one duty record every 10 s
     CHECK(duty >= 2);
     CHECK(duty <= 3);
     CHECK(paired_with_power(records) == duty);
@@ -176,7 +169,6 @@ TEST_CASE("diagnostics duty: a power run writes the pair every 30 s and lists no
     stop(rig);
     const std::vector<diagnostics::Record> records = captured(rig);
 
-    // pairs land about 30, 60 and 90 s after arming, and the pilot's stop at 95 s writes none
     CHECK(count_of(records, diagnostics::Type::Duty) == 3);
     CHECK(count_of(records, diagnostics::Type::Power) == 3);
     CHECK(paired_with_power(records) == 3);

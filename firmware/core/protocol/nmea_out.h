@@ -9,7 +9,6 @@
 
 namespace skyblip::protocol {
 
-// INFO: fc 10nov26 NMEA 0183 caps a sentence at 82 characters, $ to CRLF
 constexpr int kNmeaSentenceCeilingBytes = 82;
 
 int nmea_finish(char* sentence, int body_bytes);
@@ -17,23 +16,17 @@ int nmea_finish(char* sentence, int body_bytes);
 uint8_t adsl_category_to_alptas_type(uint8_t adsl_category);
 uint8_t address_mapping_table_to_id_type(uint8_t address_mapping_table);
 
-// INFO: fc 20sep26 callsign rides the ID field behind a '!', as OGN's does: lookout.h:144
-// INFO: fc 10nov26 XCSoar drops a $PFLAA without RelativeVertical, and a 0 there draws it level
 int format_pflaa(char* out, size_t capacity, const model::Ownship& own,
                  const model::AircraftObservation& target, uint8_t alarm_level,
                  const char* callsign);
 
-// INFO: fc 19sep26 the GPS field: 0 no fix, 1 a 3D fix on the ground, 2 a 3D fix moving
 uint8_t pflau_gps(const model::Ownship& own);
 
-// INFO: fc 19sep26 the TX field is whether a burst can leave now: core/timing/transmit.h
-// INFO: fc 20nov26 relative_bearing_deg is signed, so a threat off the left wing is not at 340
 int format_pflau(char* out, size_t capacity, const model::Ownship& own, bool transmitting,
                  int target_count, const model::AircraftObservation* threat, uint8_t alarm_level,
                  int16_t relative_bearing_deg, int32_t relative_altitude_m,
                  bool relative_altitude_valid, int32_t relative_distance_m);
 
-// INFO: fc 20nov26 Ownship has no 2D or 3D flag, so fix_valid sends 3 or 1, as SoftRF does
 int format_pgrmz(char* out, size_t capacity, int32_t altitude_ft, bool fix_valid);
 
 constexpr uint32_t kLk8NoPressurePa = 999999;

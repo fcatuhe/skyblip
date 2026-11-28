@@ -1,4 +1,3 @@
-// The SMP permission matrix, driven through the real dispatcher and the hook the product registers.
 #include <string.h>
 #include <zcbor_decode.h>
 #include <zcbor_encode.h>
@@ -135,7 +134,6 @@ struct Image {
     uint8_t bytes[kImageBytes]{};
 };
 
-// 32 bytes of header and 32 of body, then 24 of protected TLVs naming the product and 40 of hash.
 Image image(uint8_t product, const ports::ImageVersion& version = kApproved) {
     Image out;
     const uint8_t header[] = {0x3d, 0xb8, 0xf3, 0x96, 0, 0, 0, 0, 32, 0, 0, 0, 32};
@@ -214,7 +212,7 @@ bool upload_whole() {
     return true;
 }
 
-}  // namespace
+}
 
 ZTEST_SUITE(smp_gate, nullptr, nullptr, before_each, nullptr, nullptr);
 
@@ -350,9 +348,8 @@ constexpr uint8_t kProductionPubDer[] = {
     0x05, 0xf4, 0xb1, 0xee, 0xaf, 0xbb, 0x4a, 0x20, 0x88, 0xab, 0xd2,
 };
 
-}  // namespace
+}
 
-// MCUboot holds its keys as DER, and the adapter must find them where the bootloader lives.
 ZTEST(smp_gate, test_the_keys_are_read_off_the_bootloader_partition) {
     const flash_area* area = nullptr;
     zassert_ok(flash_area_open(PARTITION_ID(boot_partition), &area));

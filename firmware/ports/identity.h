@@ -24,6 +24,6 @@ class Identity {
     virtual Status write_unlock_code(const identity::UnlockCode& code) = 0;
 };
 
-}  // namespace skyblip::ports
+}
 
 #endif

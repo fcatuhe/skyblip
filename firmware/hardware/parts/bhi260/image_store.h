@@ -14,7 +14,6 @@ class Bhi260ImageStore : public Bhi260::Image {
    public:
     enum class Holding : uint8_t { Unread, Blank, Corrupt, Unreadable, Writing, Held };
 
-    // INFO: fc 03oct26 "SKBH" in a hex dump of the partition
     static constexpr uint32_t kMagic = 0x48424B53;
     static constexpr uint16_t kLayoutVersion = 1;
     static constexpr uint32_t kHeaderBytes = 256;
@@ -74,6 +73,6 @@ class Bhi260ImageStore : public Bhi260::Image {
     uint8_t chunk_[kVerifyChunkBytes]{};
 };
 
-}  // namespace skyblip::parts
+}
 
 #endif

@@ -45,7 +45,6 @@ inline Status alptas_encode(uint8_t* frame, const model::AircraftObservation& ob
     position.turn_rate_cdps = observation.turn_valid ? observation.turn_cdps : 0;
     position.stealth = observation.stealth;
     position.no_track = observation.no_track;
-    // INFO: fc 09mar26 codes 0x12, 0x0A and 11, the constants SoftRF latest_encode sends
     position.horizontal_accuracy_dm = 32;
     position.vertical_accuracy_qm = 20;
     position.velocity_accuracy_dmps = 14;
@@ -53,6 +52,6 @@ inline Status alptas_encode(uint8_t* frame, const model::AircraftObservation& ob
     return Status::Ok;
 }
 
-}  // namespace skyblip::simulator
+}
 
 #endif

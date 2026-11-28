@@ -8,7 +8,6 @@
 
 namespace skyblip::runtime {
 
-// INFO: fc 03oct26 one window a second: how long the loop worked, and how long nothing ran it
 class LoopMeter {
    public:
     explicit LoopMeter(const ports::Clock& clock) : clock_(clock) {}
@@ -27,8 +26,6 @@ class LoopMeter {
         pass_phase_ms_ = phase_ms;
     }
 
-    // INFO: fc 14nov26 a pass nobody records is not timed, so the next one measures no gap across
-    // it
     void rest() { began_ = false; }
 
     template <class Work>
@@ -75,6 +72,6 @@ class LoopMeter {
     bool began_{false};
 };
 
-}  // namespace skyblip::runtime
+}
 
 #endif

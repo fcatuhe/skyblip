@@ -48,7 +48,7 @@ ports::ImageVersion get_version(const uint8_t* bytes) {
     return version;
 }
 
-}  // namespace
+}
 
 size_t to_blob(const UpdateRecord& record, uint8_t* out, size_t capacity) {
     const size_t record_bytes = record.hashed ? kUpdateRecordBytes : kVersionsOnlyRecordBytes;
@@ -75,7 +75,6 @@ bool from_blob(const uint8_t* blob, size_t bytes, UpdateRecord& out) {
     return true;
 }
 
-// INFO: fc 03oct26 a revert swaps the image back into slot 1, a bootloader refusal scrambles it
 Outcome outcome(const UpdateRecord& record, const SlotImage& running,
                 const std::optional<SlotImage>& staged) {
     if (is_image(running, record.to, record.to_hash, record.hashed)) return Outcome::Landed;
@@ -128,4 +127,4 @@ bool parse_version(const char* text, ports::ImageVersion& out) {
     return true;
 }
 
-}  // namespace skyblip::dfu
+}

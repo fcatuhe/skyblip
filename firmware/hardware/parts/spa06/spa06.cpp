@@ -17,7 +17,7 @@ int32_t raw_word(const uint8_t* bytes) {
 
 int32_t field16(const uint8_t* bytes) { return sign_extended(bytes[0] << 8 | bytes[1], 16); }
 
-}  // namespace
+}
 
 Status Spa06::begin() {
     ready_ = false;
@@ -43,7 +43,6 @@ Status Spa06::begin() {
         {field16(raw + 8), field16(raw + 10), field16(raw + 14),
          sign_extended(raw[18] << 4 | raw[19] >> 4, 12)}};
 
-    // INFO: fc 11nov26 Adafruit's driver, which SoftRF uses, leaves the part measuring at 200 Hz
     if (!write_register(kRegisterMeasurementConfig, kCommandIdle)) return Status::Down;
     if (!write_register(kRegisterPressureConfig, kPressureConfig)) return Status::Down;
     if (!write_register(kRegisterTemperatureConfig, kTemperatureConfig)) return Status::Down;
@@ -52,7 +51,6 @@ Status Spa06::begin() {
     return Status::Ok;
 }
 
-// INFO: fc 11nov26 DS 7.5: reading a result clears its ready flag, so the next flag is this one's
 bool Spa06::trigger() {
     if (!ready_ && begin() != Status::Ok) return false;
     uint8_t stale[2 * kResultBytes] = {};
@@ -63,7 +61,6 @@ bool Spa06::trigger() {
     return true;
 }
 
-// INFO: fc 11nov26 config read each poll: a reset part measures at 1x unshifted when next commanded
 bool Spa06::read(Reading& out) {
     if (phase_ == Phase::Idle) return false;
     uint8_t settings[kSettingsBytes] = {};
@@ -128,7 +125,6 @@ bool Spa06::compensate(int32_t raw_pressure, int32_t raw_temperature, Reading& o
     return true;
 }
 
-// INFO: fc 11nov26 DS 4.6.1 by Horner in Q16, every product under 2^61 for any 24-bit raw word
 int64_t Spa06::pressure_q16(int32_t raw_pressure, int32_t raw_temperature) const {
     int64_t pressure = 0;
     for (int i = 4; i >= 0; i--)
@@ -142,4 +138,4 @@ int64_t Spa06::pressure_q16(int32_t raw_pressure, int32_t raw_temperature) const
            wire::divide_rounded<int64_t>(temperature * raw_temperature, kTemperatureScale);
 }
 
-}  // namespace skyblip::parts
+}

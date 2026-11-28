@@ -11,13 +11,9 @@
 namespace skyblip::platform::zephyr {
 
 inline power::ResetCause translate_reset_flags(uint32_t flags) {
-    // INFO: hk 02aug26 RESETREAS stays all-zero after a power-on or brown-out (nRF52840 PS v1.8
-    // §5.3.3), so empty means power-on
     if (flags == 0) return power::ResetCause::PowerOn;
 
     power::ResetCause causes = power::ResetCause::None;
-    // INFO: fc 20nov26 a set RESET_POR is hwinfo's fold of the VBUS bit, which classify ranks below
-    // UsbVbus anyway
     if (flags & RESET_POR) causes |= power::ResetCause::PowerOn;
     if (flags & RESET_PIN) causes |= power::ResetCause::Pin;
     if (flags & RESET_BROWNOUT) causes |= power::ResetCause::Brownout;
@@ -32,8 +28,6 @@ inline power::ResetCause translate_reset_flags(uint32_t flags) {
 inline power::ResetCause read_reset_causes() {
     power::ResetCause causes = power::ResetCause::None;
 #if NRFX_RESET_REASON_HAS_VBUS
-    // INFO: fc 20nov26 read from the register before hwinfo clears it, since hwinfo folds VBUS into
-    // RESET_POR and wake.h needs it
     if (nrfx_reset_reason_get() & NRFX_RESET_REASON_VBUS_MASK) causes |= power::ResetCause::UsbVbus;
 #endif
     uint32_t flags = 0;
@@ -49,6 +43,6 @@ inline void clear_stale_latches() {
     nrfx_reset_reason_clear(0xFFFFFFFFu);
 }
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

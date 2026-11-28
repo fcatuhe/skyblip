@@ -1,4 +1,3 @@
-// The one verdict every transmit path reads: what ADS-L 4 SRD-860 issue 2 asks before a burst.
 #include <cstdint>
 #include <string>
 
@@ -28,12 +27,11 @@ Requirements without(bool Requirements::* requirement) {
     return met;
 }
 
-// INFO: fc 19nov26 judged every 50 ms from from_ms to to_ms, as RadioService judges every pass
 void judge_between(TransmitGate& gate, const Requirements& met, uint32_t from_ms, uint32_t to_ms) {
     for (uint32_t now_ms = from_ms; now_ms <= to_ms; now_ms += 50) gate.judge(met, now_ms);
 }
 
-}  // namespace
+}
 
 TEST_CASE("transmit gate: each requirement unmet names its own reason, the first unmet first" *
           doctest::test_suite("main")) {
@@ -62,7 +60,6 @@ TEST_CASE("transmit gate: the reasons are one word each, spelled in full") {
     CHECK(std::string(to_string(NoTx::None)).empty());
 }
 
-// The settle after the first fix holds the burst and is the normal start, never a fault.
 TEST_CASE("transmit gate: an unsettled fix transmits nothing and names nothing") {
     TransmitGate gate;
     judge_between(gate, without(&Requirements::settled), 0, 30000);
@@ -93,7 +90,6 @@ TEST_CASE("transmit gate: an unactivated unit says so from boot") {
     CHECK(gate.shown() == NoTx::Address);
 }
 
-// Before the first fix the glass shows its acquisition, which is not a fault.
 TEST_CASE("transmit gate: nothing the sky decides is shown before the first fix and its 10 s") {
     TransmitGate gate;
     Requirements acquiring = without(&Requirements::fix);
@@ -133,7 +129,6 @@ TEST_CASE("transmit gate: a fix lost in flight stops the burst at once and shows
     CHECK(gate.shown() == NoTx::None);
 }
 
-// A requirement that fails and holds again in turn would otherwise redraw the mark every 10 s.
 TEST_CASE("transmit gate: a mark stays through a short recovery, and names the new failure") {
     TransmitGate gate;
     judge_between(gate, all_met(), 0, 60000);
@@ -166,7 +161,6 @@ TEST_CASE("transmit gate: a failure that changes reason keeps its hold and names
     CHECK(gate.shown() == NoTx::Fix);
 }
 
-// The gate stays open on held positions, so the bursts resume the moment a fix dates them again.
 TEST_CASE("transmit gate: positions held name HELD, shown 10 s later, and the gate stays open" *
           doctest::test_suite("main")) {
     TransmitGate gate;

@@ -18,7 +18,7 @@ constexpr size_t kInstallTrustCrcBytes = 4;
 constexpr size_t kInstallTrustRecordBytes = kInstallTrustMagicBytes +
                                             crypto::Ed25519::kPublicKeyBytes + 1 +
                                             kBrowserLabelBytes + kInstallTrustCrcBytes;
-static_assert(kInstallTrustRecordBytes == 77, "README.md, Trusted browsers, gives the layout");
+static_assert(kInstallTrustRecordBytes == 77, "schemas/trust_record.v1.vectors.json gives the layout");
 constexpr uint32_t kInstallTrustPageBytes = 4096;
 
 struct InstallTrustRecord {
@@ -28,10 +28,8 @@ struct InstallTrustRecord {
 
 std::optional<InstallTrustRecord> read_install_trust_record(ConstByteSpan record);
 
-// INFO: fc 16nov26 the first page past the image, which must end before slot0's trailer sector
 std::optional<uint32_t> install_trust_page(uint32_t image_end, uint32_t slot_bytes);
 
-// INFO: fc 16nov26 the page is erased only once the browsers blob holding its key has landed
 class InstallTrust {
    public:
     bool adopt(ports::Dfu& slots, TrustedBrowsers& browsers);
@@ -44,6 +42,6 @@ class InstallTrust {
     bool landed_{false};
 };
 
-}  // namespace skyblip::comms
+}
 
 #endif

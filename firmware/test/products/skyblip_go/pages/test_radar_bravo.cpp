@@ -1,4 +1,3 @@
-// What the radar says of a paired Bravo: a framed B by the count while live, else BRAVO and why.
 #include "core/comms/peer.h"
 #include "core/gnss/acquisition.h"
 #include "doctest/doctest.h"
@@ -28,7 +27,6 @@ TEST_CASE("radar page: a live Bravo is a B by the traffic count, and the corner 
     CHECK_FALSE(reads_in(radar(unpaired), "BRAVO", 0, 0, 200, 200));
 }
 
-// The B is drawn with no patch cleared under it, so it has to land on empty glass.
 TEST_CASE("radar page: a live Bravo's B stands over TRAFFIC, or over the digits beside TFC") {
     struct Case {
         RadarPlot plot;
@@ -75,7 +73,6 @@ TEST_CASE("radar page: a live Bravo's B stands over TRAFFIC, or over the digits 
     }
 }
 
-// White while Bravo comes up by itself, reversed once the pilot counts on it.
 TEST_CASE("radar page: a Bravo not live says BRAVO and why in the corner, reversed when lost" *
           doctest::test_suite("main")) {
     struct Case {
@@ -123,7 +120,6 @@ TEST_CASE("radar page: the ring speaks for the Go alone, whatever Bravo says") {
     CHECK(corner_reads(searching, "NO LINK"));
 }
 
-// Bravo's lamp winks red from its knee, and a Bravo in a flight bag shows it to nobody.
 TEST_CASE("radar page: a live Bravo on a low cell says BRAVO over BAT and its charge") {
     for (const RadarPlot plot : {RadarPlot::ToScale, RadarPlot::All}) {
         RadarSnapshot low = flying(0);
@@ -150,7 +146,6 @@ TEST_CASE("radar page: a live Bravo on a low cell says BRAVO over BAT and its ch
     CHECK(corner_reads(warned, "BAT LOW"));
 }
 
-// The block is reversed after the plot, so an aircraft over it is not lost in the black.
 TEST_CASE("radar page: traffic over a lost Bravo's corner still shows, white on black") {
     RadarTarget corner_target[1] = {{7085, 6040, 0, skyblip::traffic::Level::None}};
     RadarSnapshot lost = flying(0);

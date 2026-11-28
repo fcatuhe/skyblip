@@ -10,4 +10,4 @@ ChargeCondition charge_condition(bool external_power, bool temperature_valid,
     return ChargeCondition::Ok;
 }
 
-}  // namespace skyblip::power
+}

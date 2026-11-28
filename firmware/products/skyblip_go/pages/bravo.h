@@ -58,6 +58,6 @@ class BravoPage {
     bool unpairing_{false};
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

@@ -5,7 +5,6 @@
 
 namespace skyblip::common {
 
-// INFO: fc 16nov26 Bravo has no glass, so only a browser it trusts may arm its press
 void ConfigService::request_pairing(const cbor::Reader& frame) {
     if (in_flight()) {
         refuse(link::Reason::InFlight);
@@ -58,4 +57,4 @@ void ConfigService::pairing_ended(link::Reason verdict) {
     channel_.acknowledge_to(peer, verdict == link::Reason::Paired, verdict);
 }
 
-}  // namespace skyblip::common
+}

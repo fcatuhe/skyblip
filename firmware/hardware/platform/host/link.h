@@ -18,11 +18,9 @@ class Link : public ports::Link {
     struct Frame {
         events::Endpoint endpoint;
         std::string bytes;
-        // INFO: fc 18sep26 Session 0 is the broadcast, what silicon put on every connection.
         uint16_t session{0};
     };
 
-    // INFO: fc 04aug26 a phone that negotiated ATT_MTU 247, as Android centrals and nRF Connect ask
     static constexpr uint16_t kDefaultPayloadBytes = 244;
 
     static Status begin() { return Status::Ok; }
@@ -53,13 +51,10 @@ class Link : public ports::Link {
     }
     bool up() const { return sessions_.up(); }
     int links() const { return sessions_.count(); }
-    // INFO: fc 11nov26 what silicon decides advertising on: a phone more may connect
     bool admits_phone() const { return sessions_.admits(); }
     uint32_t refused() const { return sessions_.refused(); }
     uint16_t session_id() const { return last_session_id_; }
 
-    // INFO: fc 18sep26 what every central negotiates, floored at what BLE guarantees, and set while
-    // up it models a late MTU exchange
     void declare_payload_bytes(uint16_t bytes) {
         declared_payload_bytes_ =
             bytes < ports::kMinimumLinkPayloadBytes ? ports::kMinimumLinkPayloadBytes : bytes;
@@ -126,16 +121,13 @@ class Link : public ports::Link {
     int phones() const override { return sessions_.phones(); }
     int centrals() const override { return sessions_.count(); }
 
-    // INFO: fc 25sep26 silicon's per-link notify share: past it WouldBlock, until serve()
     void hold_after(int frames) { notification_share_ = frames; }
-    // INFO: fc 11nov26 one central's buffers full: what goes to it alone answers WouldBlock
     void hold_session(uint16_t session_id, bool held) {
         held_sessions_.erase(std::remove(held_sessions_.begin(), held_sessions_.end(), session_id),
                              held_sessions_.end());
         if (held) held_sessions_.push_back(session_id);
     }
     void serve() { in_flight_ = 0; }
-    // INFO: fc 26nov26 no connected central subscribed to that endpoint, as a Go on Bravo's config
     void subscribe(events::Endpoint endpoint, bool subscribed) {
         unsubscribed_.erase(std::remove(unsubscribed_.begin(), unsubscribed_.end(), endpoint),
                             unsubscribed_.end());
@@ -170,7 +162,6 @@ class Link : public ports::Link {
     }
     void clear() { sent.clear(); }
 
-    // INFO: fc 10nov26 a tapped mailbox gets each frame as it is sent, whatever a case clears later
     void tap(std::deque<Frame>& mailbox) { mailboxes_.push_back(&mailbox); }
     void untap(std::deque<Frame>& mailbox) {
         mailboxes_.erase(std::remove(mailboxes_.begin(), mailboxes_.end(), &mailbox),
@@ -191,8 +182,6 @@ class Link : public ports::Link {
     }
 
     Status record(uint16_t session_id, events::Endpoint endpoint, ConstByteSpan bytes) {
-        // INFO: fc 20nov26 an oversized notification fails rather than shortens, as the controller
-        // does
         if (bytes.size() > (session_id == 0 ? payload_bytes() : payload_bytes_to(session_id))) {
             refused_oversize++;
             return Status::OutOfRange;

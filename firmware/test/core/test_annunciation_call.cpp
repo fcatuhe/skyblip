@@ -1,4 +1,3 @@
-// A paired Bravo plays the calls its Go grades, and its own press holds until the Go answers it.
 #include <optional>
 
 #include "core/annunciation/call.h"
@@ -16,7 +15,7 @@ Call advisory(uint32_t announcement) {
 
 constexpr Call kQuiet{Level::None, Level::None, 0};
 
-}  // namespace
+}
 
 TEST_CASE("annunciation call: a follower plays the leader's level, and calls only a new number" *
           doctest::test_suite("main")) {
@@ -33,7 +32,6 @@ TEST_CASE("annunciation call: a follower plays the leader's level, and calls onl
     CHECK_FALSE(follower.follow(advisory(5)).announced);
 }
 
-// The leader numbers its calls from 0 after a boot, so a lost link starts the count again.
 TEST_CASE("annunciation call: a follower that lost its leader calls nothing on the first call") {
     Follower follower;
     (void)follower.follow(advisory(7));

@@ -10,6 +10,6 @@ class Haptic {
     virtual void stop() = 0;
 };
 
-}  // namespace skyblip::ports
+}
 
 #endif

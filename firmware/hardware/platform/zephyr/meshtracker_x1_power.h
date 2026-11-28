@@ -26,8 +26,6 @@ constexpr uint32_t kX1GnssUartPins[] = {SKYBLIP_X1_PIN(DT_ALIAS(gnss_uart), grou
 
 #undef SKYBLIP_X1_PIN
 
-// INFO: fc 12nov26 core/power's order, walked on the X1's lines:
-// boards/seeed/meshtracker_x1/README.md
 class MeshtrackerX1Power : public PowerDown {
    public:
     using PowerDown::PowerDown;
@@ -35,7 +33,6 @@ class MeshtrackerX1Power : public PowerDown {
    private:
     void perform(power::PowerDownStep step) override {
         switch (step) {
-            // INFO: fc 12nov26 the receiver or a refused boot already parked the LR2021
             case power::PowerDownStep::RadioSleep: return;
             // TODO: fc 12nov26 the NOR loses its rail below instead of a DPD, until #169 measures
             // off current
@@ -54,14 +51,12 @@ class MeshtrackerX1Power : public PowerDown {
                 lower(flash_enable_);
                 k_msleep(power::kRailSettleMs);
                 return;
-            // INFO: fc 12nov26 SENSE is a level, and the X1's button reads high when pressed
             case power::PowerDownStep::WakePinArmed:
                 if (button_wakes()) arm_wake(button_);
                 return;
         }
     }
 
-    // INFO: fc 12nov26 QSPI owns its six pads while enabled, so it goes before the pads are let go
     static void release_flash_lines() {
         irq_disable(DT_IRQN(DT_NODELABEL(qspi)));
         nrf_qspi_disable(NRF_QSPI);
@@ -92,6 +87,6 @@ class MeshtrackerX1Power : public PowerDown {
     struct gpio_dt_spec gnss_rtc_wake_ = GPIO_DT_SPEC_GET(DT_ALIAS(gnss_rtc_wake), gpios);
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

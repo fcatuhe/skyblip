@@ -1,4 +1,3 @@
-// The Bravo pin a paired Go keeps in its settings blob, version 13, and what it refuses.
 #include <cstring>
 #include <string>
 

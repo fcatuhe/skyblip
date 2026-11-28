@@ -26,7 +26,6 @@ constexpr uint8_t kStatusFlagCharging = 1u << 1;
 constexpr uint8_t kStatusFlagExternalPower = 1u << 2;
 constexpr uint8_t kTargetFlagDismissed = 1u << 0;
 constexpr uint8_t kTargetFlagInFormation = 1u << 1;
-// INFO: fc 11nov26 targets before bit 2 wrote 0 for an unknown altitude, so bit 2 vouches for bit 3
 constexpr uint8_t kTargetFlagAltitudeRecorded = 1u << 2;
 constexpr uint8_t kTargetFlagRelativeAltitudeValid = 1u << 3;
 
@@ -84,7 +83,7 @@ void encode_target(const LogTarget& target, uint8_t* out) {
     wire::put_uint16(out + 20, target.heard_s);
 }
 
-}  // namespace
+}
 
 LogRecord log_record_from(const model::Ownship& own) {
     LogRecord record{};
@@ -117,7 +116,6 @@ void encode_log_fix_body(const LogRecord& record, uint8_t* body) {
     wire::put_uint32(body + 0, static_cast<uint32_t>(record.latitude_1e7));
     wire::put_uint32(body + 4, static_cast<uint32_t>(record.longitude_1e7));
     wire::put_uint16(body + 8, static_cast<uint16_t>(clamp_int16(record.altitude_msl_m)));
-    // INFO: fc 20nov26 EGM96 runs -107 m to +85 m, so the geoid separation fits one signed byte
     body[10] = static_cast<uint8_t>(clamp_int8(record.altitude_hae_m - record.altitude_msl_m));
     wire::put_uint16(body + 11, record.speed_q);
     wire::put_uint16(body + 13, record.track_c9 & kTrackMask);
@@ -182,4 +180,4 @@ void encode_log_event(const LogEvent& event, uint32_t base_utc_s, uint8_t* out) 
     seal(out);
 }
 
-}  // namespace skyblip::flight
+}

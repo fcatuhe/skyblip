@@ -1,4 +1,3 @@
-// What the airframe is pulling, in the sense the ball beside it already reads.
 #include "core/flight/gload.h"
 #include "doctest/doctest.h"
 
@@ -9,7 +8,7 @@ namespace {
 
 constexpr SpecificForce level{0, 1000, 0};
 
-}  // namespace
+}
 
 TEST_CASE("gload: level flight is one g up and nothing across") {
     flight::GMeter meter;
@@ -24,7 +23,6 @@ TEST_CASE("gload: level flight is one g up and nothing across") {
     CHECK_FALSE(meter.valid(1000 + flight::kIndicatedStaleMs));
 }
 
-// A force to the right throws a loose object left, which is where the ball goes.
 TEST_CASE("gload: lateral reads the way the ball reads") {
     flight::GMeter meter;
     meter.observe(SpecificForce{300, 1000, 0}, 1000);
@@ -33,7 +31,6 @@ TEST_CASE("gload: lateral reads the way the ball reads") {
     CHECK(meter.now().lateral_mg == 300);
 }
 
-// Longitudinal is the flight-test quantity: positive is accelerating up the runway.
 TEST_CASE("gload: longitudinal is the acceleration, positive forward") {
     flight::GMeter meter;
     meter.observe(SpecificForce{0, 1000, -400}, 1000);
@@ -60,7 +57,6 @@ TEST_CASE("gload: the most and the least of each axis are held, and the first sa
     CHECK(meter.now().normal_mg == 1000);
 }
 
-// The peaks are this flight's, so the takeoff clears what the flight bag did.
 TEST_CASE("gload: a reset leaves the peaks where the aircraft is now") {
     flight::GMeter meter;
     meter.observe(SpecificForce{0, 3000, 0}, 1000);

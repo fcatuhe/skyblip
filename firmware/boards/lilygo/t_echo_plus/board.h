@@ -37,7 +37,6 @@ static_assert(t_echo_plus::kGlassWidth == parts::Ssd1681::kGlassWidth &&
                   t_echo_plus::kGlassHeight == parts::Ssd1681::kGlassHeight,
               "the glass on this board is what its controller drives");
 
-// INFO: fc 03oct26 four forced conversions a second feed IIR 4: 0.75 s of lag for 0.1 mA
 constexpr uint32_t kBarometerConversionPeriodMs = 250;
 
 static_assert(kBarometerConversionCeilingMs < kBarometerConversionPeriodMs,
@@ -74,9 +73,7 @@ class TEchoPlus {
         platform_.central().deliver_to(bus);
     }
 
-    // INFO: fc 11nov26 not in the constructor: the product is a global, built before the watchdog
     void probe() {
-        // INFO: fc 11nov26 a register read back proves the radio: asserting it hides a dead MISO
         if (radio_.probe() == Status::Ok) capabilities_ = capabilities_ | ports::Capability::Rf;
 
         identify_panel();
@@ -86,13 +83,9 @@ class TEchoPlus {
         prove_roles();
     }
 
-    // INFO: fc 20nov26 a part present but refusing to start is a degraded state here, not a missing
-    // capability
     Status begin() {
         const Status status = platform_.begin();
         if (status != Status::Ok) return status;
-        // INFO: fc 14nov26 after the platform's 50 ms TCXO wait, which a BHI260AP's start-up needs
-        // too
         establish_inclinometer();
         if (ports::has(capabilities_, ports::Capability::Display)) display_.begin();
         read_stored_imu_image();
@@ -100,19 +93,13 @@ class TEchoPlus {
         return rf_.begin();
     }
 
-    // INFO: fc 20nov26 called on every road into SYSTEM OFF, so the haptic driver parks before its
-    // rail collapses
     void park() { haptic_.park(); }
 
     ports::Capabilities capabilities() const { return capabilities_; }
     uint32_t barometer_faults() const { return barometer_faults_; }
 
-    // INFO: fc 20nov26 the self-test page reads which part answered where, which a capability bit
-    // does not say
     const ports::Inventory& inventory() const { return inventory_; }
 
-    // INFO: fc 14nov26 only the self-test page reads the bus scan, so it runs once, when first
-    // asked
     bool take_bus_inventory() {
         if (bus_scanned_) return false;
         bus_scanned_ = true;
@@ -160,7 +147,6 @@ class TEchoPlus {
         };
     }
 
-    // INFO: fc 11nov26 the Go's alone, so it rides beside the roles rather than in them
     ports::Central& central() {
         return ports::has(capabilities_, ports::Capability::Link)
                    ? static_cast<ports::Central&>(platform_.central())
@@ -187,7 +173,6 @@ class TEchoPlus {
         if (!barometer_converting_) barometer_faults_++;
     }
 
-    // INFO: fc 22nov26 G.1.16: every conversion is read, so the newest pressure is a quarter old
     void collect_barometer(uint32_t now_ms) {
         platform::BarometerReading reading{};
         if (platform_.read_barometer(reading)) {
@@ -214,7 +199,6 @@ class TEchoPlus {
 
     void poll(bus::State& state, uint32_t now_ms) {
         rf_.service(now_ms);
-        // INFO: fc 17oct26 serves the host annunciator's guards: a test catches an output left on
         platform_.annunciator().service(now_ms);
 
         if (ports::has(capabilities_, ports::Capability::Gnss)) {
@@ -243,7 +227,6 @@ class TEchoPlus {
         poll_barometer_on_pps(state.clock, now_ms);
     }
 
-    // INFO: fc 19nov26 the loop sleeps until the earliest of these, or until an edge wakes it
     uint32_t due_in_ms(const timing::ClockState& clock, uint32_t now_ms) const {
         if (contacts_active_ || gnss_bringing_up() || imu_bringing_up())
             return runtime::kServicePassCeilingMs;
@@ -272,7 +255,6 @@ class TEchoPlus {
     uint32_t barometer_due_in_ms(const timing::ClockState& clock, uint32_t now_ms) const {
         if (!ports::has(capabilities_, ports::Capability::Barometer))
             return runtime::kServiceRestCeilingMs;
-        // INFO: fc 22nov26 a conversion is read once it can be done, then on each pass until it is
         if (barometer_converting_) {
             const uint32_t converting_ms = now_ms - barometer_triggered_ms_;
             return converting_ms < kBarometerMeasurementMs ? kBarometerMeasurementMs - converting_ms
@@ -289,7 +271,6 @@ class TEchoPlus {
         return std::min(published_ms, next_quarter * period_ms - clock.since_edge_ms);
     }
 
-    // INFO: fc 19nov26 a probed part waits on its own timers, and a line it says wakes the loop
     bool gnss_bringing_up() const {
         return ports::has(capabilities_, ports::Capability::Gnss) && !gnss_.configured() &&
                !gnss_.degraded() && !gnss_.probing();
@@ -309,8 +290,6 @@ class TEchoPlus {
 
     void prove_roles() {
         if (ports::has(capabilities_, ports::Capability::Rf)) probed_rf_.prove(rf_);
-        // INFO: fc 20nov26 buzzer or haptic, one role and two parts, so a dead buzzer pin still
-        // leaves the pulse
         if (ports::has(capabilities_, ports::Capability::Buzzer) ||
             ports::has(capabilities_, ports::Capability::Haptic))
             probed_annunciator_.prove(platform_.annunciator());
@@ -320,7 +299,6 @@ class TEchoPlus {
         return ports::without(capabilities_, bit);
     }
 
-    // INFO: fc 20nov26 an unread ID leaves the panel Unknown, the safest refresh policy
     void identify_panel() {
         parts::PanelId panel_id{};
         platform_.read_panel_id(panel_id);
@@ -328,8 +306,6 @@ class TEchoPlus {
         inventory_.panel_name = display_.panel_name();
     }
 
-    // INFO: fc 06aug26 the DRV2605 answering grants the haptic, never the board being a Plus:
-    // README.md
     void establish_haptic() {
         capabilities_ = without(ports::Capability::Haptic);
         inventory_.haptic = ports::HapticKind::None;
@@ -339,7 +315,6 @@ class TEchoPlus {
         capabilities_ = capabilities_ | ports::Capability::Haptic | ports::Capability::HapticDriver;
     }
 
-    // INFO: fc 18sep26 a fitted piezo stage holds P0.06 down, an empty pad follows the pull-up up
     void establish_buzzer() {
         capabilities_ = platform_.buzzer_pin_held_low() ? capabilities_ | ports::Capability::Buzzer
                                                         : without(ports::Capability::Buzzer);
@@ -397,7 +372,6 @@ class TEchoPlus {
         }
     }
 
-    // INFO: fc 03oct26 only a confirmed image writes: a reverted one must not leave its blob behind
     void keep_imu_image_stored(bus::State& state, uint32_t now_ms) {
         if (!imu_image_linked()) return;
         if (!imu_image_store_tried_ && !imu_store_.holds(platform_.imu_firmware_digest()) &&
@@ -442,7 +416,6 @@ class TEchoPlus {
         }
     }
 
-    // INFO: fc 03oct26 as the record store's bulk erase: a window at a time, eight steps at most
     static constexpr uint32_t kImuImageStepsPerPass = 8;
 
     Platform& platform_;
@@ -473,6 +446,6 @@ class TEchoPlus {
     bool barometer_converting_{false};
 };
 
-}  // namespace skyblip::boards
+}
 
 #endif

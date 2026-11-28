@@ -1,4 +1,3 @@
-// DO-260B 2.2.3.2.7: the status and event-driven messages, of which the operational status is read.
 #include <cstdint>
 #include <initializer_list>
 

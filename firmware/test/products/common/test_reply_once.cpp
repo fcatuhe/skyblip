@@ -1,4 +1,3 @@
-// Each reply frame leaves the unit once, the pending acknowledgement and every part of a dump.
 #include <string>
 #include <vector>
 
@@ -25,9 +24,8 @@ int count_of(const std::vector<std::string>& frames, const std::string& text) {
     return count;
 }
 
-}  // namespace
+}
 
-// The pinned case: blip.py read 2073's second pending acknowledgement as the verdict and hung up.
 TEST_CASE("link: a pressed command is answered pending once, and a dump sends each part once") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

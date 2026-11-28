@@ -1,4 +1,3 @@
-// What the device sensed: a fix, a PPS edge, a burst, the barometer, the hub, the cell, a thumb.
 #include "core/diagnostics/payload.h"
 #include "doctest/doctest.h"
 #include "test/support/diagnostics_read.h"
@@ -118,7 +117,6 @@ TEST_CASE("diagnostics record: a burst is the whole tape entry, instant and verd
     CHECK(out.callsign);
 }
 
-// A name is nine characters and the payload has none free, so the flag and the address are it.
 TEST_CASE(
     "diagnostics record: a burst that carried a callsign says so, and a position burst does not") {
     radio::Entry named{};
@@ -351,7 +349,6 @@ TEST_CASE("diagnostics record: a dwell change carries how long it took and how e
     CHECK(out.late);
 }
 
-// The byte holds 10 us steps, so a margin past +-1.27 ms reads as the ceiling and not as noise.
 TEST_CASE("diagnostics record: a stage margin past what the byte holds saturates at its ends") {
     radio::Entry late{};
     late.tx_stage_margin_us = -4000;
@@ -399,7 +396,6 @@ TEST_CASE("diagnostics record: an ADS-B target keeps its version, its GVA and bo
     CHECK(out.pressure_relative_altitude_valid);
 }
 
-// Version 0 sends no operational status, so a version not heard yet is not version 0.
 TEST_CASE("diagnostics record: an ADS-B version never heard reads unknown, apart from version 0") {
     diagnostics::Adsb unheard{};
     unheard.address = 0x3C4D5E;
@@ -456,7 +452,7 @@ model::AircraftObservation adsb_target() {
     return target;
 }
 
-}  // namespace
+}
 
 TEST_CASE("diagnostics record: an ADS-B target is compared on GNSS height and on pressure apart") {
     const diagnostics::Adsb value = diagnostics::adsb_of(own_at_500_m(), adsb_target(), 10500);
@@ -466,12 +462,10 @@ TEST_CASE("diagnostics record: an ADS-B target is compared on GNSS height and on
     CHECK_FALSE(value.gva_valid);
     CHECK(value.pressure_altitude_ft == 2600);
     CHECK(value.height_difference_ft == -275);
-    // 300 ms older than the position, which is 500 ms older than the record.
     CHECK(value.height_difference_age_ms == 800);
     REQUIRE(value.gnss_relative_altitude_valid);
     CHECK(value.gnss_relative_altitude_m == 800);
     REQUIRE(value.pressure_relative_altitude_valid);
-    // 2600 ft is 792.48 m, against own 480 m.
     CHECK(value.pressure_relative_altitude_m == 312);
 }
 

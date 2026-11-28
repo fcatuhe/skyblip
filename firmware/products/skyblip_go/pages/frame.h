@@ -78,6 +78,6 @@ void draw_body_above(ui::Canvas& canvas, Heading heading, int bottom, const Body
                      int count);
 void draw_foot_line(ui::Canvas& canvas, const char* text);
 
-}  // namespace skyblip::go
+}
 
 #endif

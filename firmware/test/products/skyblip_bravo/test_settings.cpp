@@ -1,4 +1,3 @@
-// Bravo's own blob, its versions, and the keys of the link's table it stores (#176).
 #include <cstring>
 #include <string>
 
@@ -19,7 +18,7 @@ void confirm_set(BravoRig& rig, const char* json) {
     rig.run_for(1000);
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo: config answers aircraft_address, alarm and alarm_from_go, and nothing else") {
     BravoRig rig;
@@ -31,7 +30,6 @@ TEST_CASE("bravo: config answers aircraft_address, alarm and alarm_from_go, and 
           "\"alarm_from_go\":false}");
 }
 
-// The briefing shows a paired Bravo's alarm as its Go's, which the Go's ALARM row sets.
 TEST_CASE("bravo: paired, config answers its Go's alarm, and a set of alarm is refused set_on_go") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -118,7 +116,6 @@ TEST_CASE("bravo: a capture records the alarm Bravo plays, its Go's while paired
     CHECK(record.settings_version == 4);
 }
 
-// #192 stores the pinned Go from the first image, and version 4 keeps it with its Go's alarm.
 TEST_CASE("bravo: blob version 4 carries the peer pin and the Go's alarm, and no other version") {
     bravo::Settings pinned = bravo::defaults();
     pinned.peer.pinned = true;

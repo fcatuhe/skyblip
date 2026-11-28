@@ -1,5 +1,3 @@
-// Every system that hears an aircraft writes its flight state into one field, and the rules read
-// only that.
 #include <initializer_list>
 
 #include "core/flight/state.h"
@@ -81,7 +79,6 @@ model::AircraftObservation over_adsl(const model::AircraftObservation& sent) {
     return stamped(heard);
 }
 
-// G.1.7 lets a position say its altitude is invalid, and the decoder keeps saying so.
 model::AircraftObservation over_adsl_without_altitude(const model::AircraftObservation& sent) {
     adsl::Packet packet;
     packet.reset();
@@ -120,7 +117,6 @@ model::AircraftObservation over_alptas(const model::AircraftObservation& sent) {
     return stamped(heard);
 }
 
-// INFO: fc 10nov26 the sender is a glider, which ADS-B names B1: type code 3, category 1
 model::AircraftObservation over_adsb(const model::AircraftObservation& sent) {
     const double latitude = sent.latitude_1e7 / 1e7;
     const double longitude = sent.longitude_1e7 / 1e7;
@@ -178,7 +174,7 @@ bool joins_formation(const model::AircraftObservation& heard) {
     return tracker.members() == 1;
 }
 
-}  // namespace
+}
 
 TEST_CASE("traffic: every system hands a parked aircraft over as on the ground") {
     for (const System& system : kSystems) {
@@ -229,7 +225,6 @@ TEST_CASE("traffic: a parked aircraft is never a wingman, whichever system heard
     }
 }
 
-// Unknown is a state, not 0 m: nothing downstream may read the target as level with us.
 TEST_CASE(
     "traffic: an ADS-L target with no altitude is graded on distance, never a wingman, no PFLAA") {
     const model::AircraftObservation heard =

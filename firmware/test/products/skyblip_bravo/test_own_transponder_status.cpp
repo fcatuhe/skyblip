@@ -1,4 +1,3 @@
-// A page proposes the transponder Bravo hears as the aircraft address, as the Go's menu does.
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -11,7 +10,6 @@ using namespace skyblip;
 
 namespace {
 
-// INFO: fc 15nov26 in France's address block, so its FJABC identification reads as F-JABC
 constexpr uint32_t kOwn = 0x3A4B5C;
 constexpr int8_t kCockpitDbm = -12;
 constexpr int32_t kTaxiMmS = 0;
@@ -41,7 +39,7 @@ std::vector<std::string> statuses(BravoRig& rig) {
     return out;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo: on the ground status names the transponder Bravo hears, pushed unasked") {
     BravoRig rig;
@@ -59,7 +57,6 @@ TEST_CASE("bravo: on the ground status names the transponder Bravo hears, pushed
     CHECK(field(pushed.back(), "own_transponder_category") == "1");
 }
 
-// A wingman 10 m off in the air is as loud as our own transponder, so the air proposes nothing.
 TEST_CASE("bravo: in flight status names no transponder, however loud") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -75,7 +72,6 @@ TEST_CASE("bravo: in flight status names no transponder, however loud") {
     CHECK(field(rig.last_on(events::Endpoint::Config), "own_transponder").empty());
 }
 
-// Most light aircraft carry Mode S with no ADS-B out, so all Bravo hears of its own is replies.
 TEST_CASE("bravo: a transponder without ADS-B out is named from its replies alone") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);

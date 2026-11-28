@@ -25,6 +25,6 @@ class SlipBall {
     bool seen_{false};
 };
 
-}  // namespace skyblip::flight
+}
 
 #endif

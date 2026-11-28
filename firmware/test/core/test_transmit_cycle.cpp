@@ -1,4 +1,3 @@
-// The 20 s cycle each unit owns: seconds, channels, the retry 2 s on, and per-channel spacing.
 #include <functional>
 #include <initializer_list>
 #include <vector>
@@ -86,10 +85,8 @@ std::vector<Burst> of_type(const std::vector<Burst>& bursts, Payload payload) {
 
 constexpr uint32_t kMinuteStartS = 2000;
 
-}  // namespace
+}
 
-// skyblip.eu hands out serials densely from 1, so ten consecutive serials start ten cycles 2 s
-// apart.
 TEST_CASE("transmit cycle: a unit's cycle starts on an even second, 2 * (serial % 10)" *
           doctest::test_suite("main")) {
     for (uint32_t first = 1; first <= 1024; first += 10) {
@@ -104,7 +101,6 @@ TEST_CASE("transmit cycle: a unit's cycle starts on an even second, 2 * (serial 
     }
 }
 
-// A at 0 and 11, B at 2 and 9, and the names in the tails of 4 and 14, 1000-1190 ms on.
 TEST_CASE("transmit cycle: on the ground six bursts go at +0, +2, +4, +9, +11 and +14" *
           doctest::test_suite("main")) {
     const struct {
@@ -134,7 +130,6 @@ TEST_CASE("transmit cycle: on the ground six bursts go at +0, +2, +4, +9, +11 an
     }
 }
 
-// On air, A carries 0 and 11 of each cycle, B 2, 5, 9 and 15: a name goes out in the next second.
 TEST_CASE("transmit cycle: on the ground A hears 11 and 9 s apart, B 3, 4, 6 and 7 s apart") {
     const auto gaps = [](const std::vector<int64_t>& seconds) {
         std::vector<int64_t> out;
@@ -157,7 +152,6 @@ TEST_CASE("transmit cycle: on the ground A hears 11 and 9 s apart, B 3, 4, 6 and
     }
 }
 
-// C.2.5 asks it of Traffic and Status: within a flight state, every transmission changes channel.
 TEST_CASE("transmit cycle: positions and Status alternate channel, names keep to B every 10 s" *
           doctest::test_suite("main")) {
     for (uint32_t serial = 1; serial <= 1024; serial++) {
@@ -190,7 +184,6 @@ TEST_CASE("transmit cycle: positions and Status alternate channel, names keep to
     }
 }
 
-// A takeoff or a landing changes nothing about the extras, and no extra shares a position's dwell.
 TEST_CASE(
     "transmit cycle: airborne the extras keep the ground's seconds, apart from the position") {
     for (uint32_t serial = 1; serial <= 1024; serial++) {
@@ -218,7 +211,6 @@ TEST_CASE(
     }
 }
 
-// EN 300 220-1's off-time, and the executor's dwell: 100 ms apart on one frequency, one a dwell.
 TEST_CASE("transmit cycle: no dwell owes two bursts, and one frequency's bursts are 100 ms apart" *
           doctest::test_suite("main")) {
     for (uint32_t serial = 1; serial <= 1024; serial++) {
@@ -231,7 +223,6 @@ TEST_CASE("transmit cycle: no dwell owes two bursts, and one frequency's bursts 
     }
 }
 
-// The Status holds A in odd seconds and B in even ones, so positions 10 s apart would double one.
 TEST_CASE(
     "transmit cycle: across the ten cycle starts every direct window carries one ground burst") {
     int carried[Transmitter::kCycleS][2] = {};
@@ -248,7 +239,6 @@ TEST_CASE(
     }
 }
 
-// The ground schedule picks no channel of its own, so the second's parity can repeat the last one.
 TEST_CASE(
     "transmit cycle: a takeoff or a landing may repeat a position's channel once, and only there") {
     bool repeated_at[2] = {};
@@ -285,7 +275,6 @@ TEST_CASE(
     CHECK(repeated_at[1]);
 }
 
-// A takeoff at +7 and a landing at +33 move no extra, and nothing ever crowds a dwell.
 TEST_CASE("transmit cycle: a takeoff or a landing mid-cycle keeps every dwell to one burst") {
     for (uint32_t serial = 1; serial <= 1024; serial++) {
         CAPTURE(serial);
@@ -296,7 +285,6 @@ TEST_CASE("transmit cycle: a takeoff or a landing mid-cycle keeps every dwell to
     }
 }
 
-// +0 is retried at +2, +4, +6 and +8, +9 at +11 to +19, each time on the channel it missed.
 TEST_CASE("transmit cycle: a missed ground position is retried 2 s on, on the same channel" *
           doctest::test_suite("main")) {
     for (uint32_t serial = 1; serial <= 1024; serial++) {
@@ -329,7 +317,6 @@ TEST_CASE("transmit cycle: a missed ground position is retried 2 s on, on the sa
     }
 }
 
-// The Status at +2 would retry at +4, where the name holds B's dwell, so it goes at +6.
 TEST_CASE("transmit cycle: a retry skips a second whose dwell already carries one of ours") {
     for (uint32_t serial = 1; serial <= 1024; serial++) {
         CAPTURE(serial);
@@ -349,7 +336,6 @@ TEST_CASE("transmit cycle: a retry skips a second whose dwell already carries on
     }
 }
 
-// The name missed at +4 goes out in the tail of +6, and its turn at +14 comes round as usual.
 TEST_CASE("transmit cycle: a missed name is retried in the tail 2 s on") {
     for (uint32_t serial = 1; serial <= 1024; serial++) {
         CAPTURE(serial);
@@ -369,7 +355,6 @@ TEST_CASE("transmit cycle: a missed name is retried in the tail 2 s on") {
     }
 }
 
-// The ground second before a takeoff owed no position, whichever second of the cycle it is.
 TEST_CASE("transmit cycle: a takeoff gives up no turn when every burst went out") {
     for (uint32_t takeoff = 1; takeoff <= Transmitter::kCycleS; takeoff++) {
         CAPTURE(takeoff);
@@ -387,7 +372,6 @@ TEST_CASE("transmit cycle: a takeoff gives up no turn when every burst went out"
     }
 }
 
-// The radio closes a second on every pass, so a takeoff can arrive after the second's first pass.
 TEST_CASE("transmit cycle: a takeoff later in a second makes its unsent position a turn given up") {
     Transmitter transmitter = transmitter_for(1);
     const uint32_t c = kMinuteStartS + transmitter.cycle_start();
@@ -400,7 +384,6 @@ TEST_CASE("transmit cycle: a takeoff later in a second makes its unsent position
     CHECK(transmitter.give_up(c + 6, true, true) == 1);
 }
 
-// Positions at +0 and +9 never go out: the first is counted when +9 opens, the second at +20.
 TEST_CASE("transmit cycle: a turn that never went out is given up and counted at the next turn") {
     Transmitter transmitter = transmitter_for(1);
     const uint32_t c = kMinuteStartS + transmitter.cycle_start();

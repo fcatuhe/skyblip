@@ -24,6 +24,6 @@ struct BravoLogSnapshot {
 
 void draw_bravo_log(ui::Canvas& canvas, const BravoLogSnapshot& snapshot);
 
-}  // namespace skyblip::go
+}
 
 #endif

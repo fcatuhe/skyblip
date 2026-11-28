@@ -7,11 +7,9 @@ Heard Pairing::hear(const events::BluetoothAddress& go, bool go_paired, bool new
     tick(now_ms);
     if (pinned_to(go)) {
         if (go_paired) return Heard::Pinned;
-        // INFO: fc 11nov26 the Go unpaired, so Bravo drops its own half
         pin_ = PeerPin{};
         return Heard::Unpinned;
     }
-    // INFO: fc 11nov26 an offered Go asking on a new connection gave up, so it needs a new press
     if (offered_to(go) && !go_paired && new_connection) offer_.reset();
     if (offered_to(go)) {
         if (!go_paired) return Heard::Awaited;
@@ -55,4 +53,4 @@ bool Pairing::offered_to(const events::BluetoothAddress& go) const {
     return offer_ && offer_->go == go;
 }
 
-}  // namespace skyblip::bravo
+}

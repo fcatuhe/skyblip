@@ -20,6 +20,6 @@ class IndicatedRate {
     bool seen_{false};
 };
 
-}  // namespace skyblip::flight
+}
 
 #endif

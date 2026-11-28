@@ -28,7 +28,6 @@ enum class Verdict : uint8_t {
     Busy = 15
 };
 
-// INFO: fc 14nov26 the verdicts of own-ship's bursts, the TX half of the tape
 constexpr bool own_burst(Verdict verdict) {
     switch (verdict) {
         case Verdict::Transmitted:
@@ -66,12 +65,10 @@ struct Entry {
     bool status{false};
 };
 
-// INFO: fc 16sep26 the field's own ceiling: a burst this late is a dwell that already ended
 constexpr uint16_t kTxSpanCeilingUs = 65535;
 
 uint16_t tx_span_of(uint64_t done_at_us, uint64_t deadline_us);
 
-// INFO: fc 03oct26 positive: the burst was staged before its instant, negative: staging overran it
 int16_t tx_stage_margin_of(uint64_t staged_at_us, uint64_t deadline_us);
 
 class Log {
@@ -89,6 +86,6 @@ class Log {
     uint32_t written_{0};
 };
 
-}  // namespace skyblip::radio
+}
 
 #endif

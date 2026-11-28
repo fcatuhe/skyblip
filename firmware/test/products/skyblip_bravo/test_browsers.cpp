@@ -1,5 +1,3 @@
-// Bravo has no glass, so the Briefing device page is where its trusted browsers are read and
-// cleared.
 #include <string>
 
 #include "core/comms/link_registry.h"
@@ -44,7 +42,7 @@ std::string say(BravoRig& rig, const std::string& json) {
     return rig.last_on(events::Endpoint::Config);
 }
 
-}  // namespace
+}
 
 TEST_CASE(
     "bravo: a browser one press trusted lists itself, sets with no press, and forgets itself" *

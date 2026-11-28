@@ -171,6 +171,6 @@ constexpr bool fills_the_platform_contract() {
     return true;
 }
 
-}  // namespace skyblip::platform
+}
 
 #endif

@@ -36,7 +36,6 @@ const char* pending_detail(Pending pending) {
     return "";
 }
 
-// INFO: fc 15nov26 three rows of sixteen at double height, so the profile and the price each fit
 int format_capture_detail(char* out, comms::CaptureProfile profile, uint32_t evicts_flights) {
     if (profile == comms::CaptureProfile::Stop) return format_string(out, "STOP THE CAPTURE");
     int written = format_string(out, "START A ");
@@ -64,7 +63,6 @@ int format_dfu_detail(char* out, size_t capacity, const ports::ImageVersion& ver
 }
 
 bool ConfigService::prompt_allowed_in(flight::FlightState state) const {
-    // INFO: fc 18oct26 activation is the exception: a unit with no serial transmits nothing
     return state != flight::FlightState::Airborne || register_exempt();
 }
 
@@ -72,7 +70,6 @@ cbor::Reader ConfigService::pending_set() const {
     return cbor::Reader(ConstByteSpan(pending_set_frame_, static_cast<size_t>(pending_set_bytes_)));
 }
 
-// INFO: fc 10nov26 no command renews a prompt, and one press ends prompts for that link
 bool ConfigService::prompt_refused() {
     if (pending_ != Pending::None) {
         acknowledge(false, link::Reason::PromptPending);
@@ -95,7 +92,6 @@ uint32_t ConfigService::prompt_seconds_left(uint32_t now_ms) const {
     return (kPromptCeilingMs - standing_ms + 999u) / 1000u;
 }
 
-// INFO: fc 03oct26 the dfu image travels over SMP, not this channel (simulator/README.md)
 void ConfigService::answer_prompt_request(link::Command command, const cbor::Reader& frame) {
     if (in_flight()) {
         acknowledge(false, link::Reason::InFlight);
@@ -151,7 +147,6 @@ void ConfigService::confirm() {
         return;
     }
     if (pending_ == Pending::Set) {
-        // INFO: fc 20nov26 asked again, since a cell can cross the warning while a prompt stands
         if (!settings_writable()) {
             pending_ = Pending::None;
             pending_set_bytes_ = 0;
@@ -205,4 +200,4 @@ void ConfigService::cancel() {
     acknowledge(false, link::Reason::Cancelled);
 }
 
-}  // namespace skyblip::common
+}

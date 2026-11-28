@@ -1,4 +1,3 @@
-// Harness, not a test: a payload goes through the 24 bytes it will be offloaded as, and comes back.
 #ifndef SKYBLIP_TEST_SUPPORT_DIAGNOSTICS_ROUND_TRIP_H
 #define SKYBLIP_TEST_SUPPORT_DIAGNOSTICS_ROUND_TRIP_H
 
@@ -36,6 +35,6 @@ T diagnostics_round_trip(const T& value) {
     return out;
 }
 
-}  // namespace skyblip
+}
 
 #endif

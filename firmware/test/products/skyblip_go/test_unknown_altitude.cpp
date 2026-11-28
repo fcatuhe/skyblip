@@ -1,4 +1,3 @@
-// A target that sends no altitude is never drawn, listed or sent to the tablet as level with us.
 #include <string>
 #include <vector>
 
@@ -33,8 +32,7 @@ void hear(Rig& rig, int32_t north_m, bool altitude_sent) {
     transmitter.vdop_e2 = altitude_sent ? 150 : 0;
 
     adsl::Packet packet;
-    protocol::from_own(packet, transmitter, kAddress, /*address_mapping_table=*/6,
-                       /*aircraft_category=*/4);
+    protocol::from_own(packet, transmitter, kAddress, 6, 4);
     packet.scramble();
     packet.set_crc();
 
@@ -98,8 +96,6 @@ struct Written {
     std::vector<diagnostics::Record> traffic;
 };
 
-// A flight with a capture armed, past a target 1500 m north that does or does not send its
-// altitude.
 Written written_past(bool altitude_sent) {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -139,7 +135,7 @@ void check_written(const Written& written, bool altitude_known) {
     }
 }
 
-}  // namespace
+}
 
 TEST_CASE("unknown altitude: the flight log and the capture write it as unknown, not as 0 m") {
     check_written(written_past(false), false);

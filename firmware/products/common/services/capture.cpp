@@ -15,7 +15,7 @@ comms::CaptureProfile profile_of(diagnostics::Profile profile) {
     return comms::CaptureProfile::Full;
 }
 
-}  // namespace
+}
 
 void order_capture(diagnostics::Recorder& recorder, comms::CaptureProfile profile) {
     switch (profile) {
@@ -63,7 +63,6 @@ void CaptureService::open(uint32_t now_ms) {
         stopped_ = bus::CaptureStop::NoStorage;
         return;
     }
-    // INFO: fc 26nov26 with no fix the name is a boot second, which a later boot counts again
     session_id_ = store_.unused_session_id(context_.state.traffic_now_s(now_ms));
     opened_ms_ = now_ms;
     steady_records_ = 0;
@@ -76,7 +75,6 @@ void CaptureService::open(uint32_t now_ms) {
     record_config(now_ms);
 }
 
-// INFO: fc 20sep26 a capture is armed long after setup(), so the corpus names its build here
 void CaptureService::record_boot(uint32_t now_ms) {
     diagnostics::Boot value{};
     value.capabilities = static_cast<uint32_t>(context_.roles.capabilities);
@@ -124,7 +122,6 @@ bool CaptureService::write_end(uint32_t now_ms) {
 }
 
 void CaptureService::drain(uint32_t now_ms) {
-    // INFO: fc 27nov26 the refusal's Gap already counts the queue as lost, so only its End is owed
     if (stopped_ == bus::CaptureStop::NoSectors) {
         close(now_ms);
         return;
@@ -157,7 +154,6 @@ void CaptureService::drain(uint32_t now_ms) {
     store_.prepare_spare(now_ms);
 }
 
-// INFO: fc 03oct26 a run reaches the two tail slots only while a sector waits beyond them
 uint32_t CaptureService::next_run(uint32_t most) {
     const uint32_t queued = static_cast<uint32_t>(context_.diagnostics.queued());
     const uint32_t run = std::min({store_.run_slots(), most, queued});
@@ -167,7 +163,6 @@ uint32_t CaptureService::next_run(uint32_t most) {
     return left > kTailSlotsReserved ? left - kTailSlotsReserved : 0;
 }
 
-// INFO: fc 20sep26 the ring recycled under the session: say what went, then name the build again
 bool CaptureService::announce_rotation(uint32_t now_ms) {
     lost_records_ += store_.take_lost_records();
     if (lost_records_ == 0) return true;
@@ -295,8 +290,7 @@ void CaptureService::publish(uint32_t now_ms) {
     const uint32_t flights = pool.allocator().owned(store::SectorOwner::Flights);
     out.evicted_flights =
         flights_.sessions_within(flights > floor_sectors ? flights - floor_sectors : 0);
-    // INFO: fc 20sep26 the ring rotates: this is what survives, not a deadline
     out.keeps_s = span_s(growth * pool.slots_per_sector(), records_per_hour());
 }
 
-}  // namespace skyblip::common
+}

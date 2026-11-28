@@ -40,4 +40,4 @@ traffic::Level grade(const model::Ownship& own, const model::AircraftObservation
     return traffic::Level::None;
 }
 
-}  // namespace skyblip::discipline
+}

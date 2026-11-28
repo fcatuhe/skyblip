@@ -15,8 +15,6 @@ enum class ResetCause : uint32_t {
     Lockup = 1u << 5,
     LowPowerWake = 1u << 6,
     Debug = 1u << 7,
-    // INFO: fc 05aug26 Zephyr's hwinfo maps VBUS onto RESET_POR, so the adapter reads the bit
-    // itself and wake.h can refuse a charger wake
     UsbVbus = 1u << 8,
 };
 
@@ -46,12 +44,10 @@ enum class ResetReason : uint8_t {
     Debug = 9,
 };
 
-// INFO: hk 02aug26 RESETREAS latches until written back (nRF52840 PS v1.8 §5.3.3), so a fault cause
-// outranks a benign one set beside it
 ResetReason classify(ResetCause causes);
 
 const char* to_string(ResetReason reason);
 
-}  // namespace skyblip::power
+}
 
 #endif

@@ -8,9 +8,6 @@
 
 namespace skyblip::parts {
 
-// INFO: fc 20nov26 autobaud works only when the platform hands over an io::UartRate that can retune
-// the port
-
 class L76k : public ports::Gnss {
    public:
     L76k(ports::SolutionRate solution_rate, io::Uart& uart, io::UartRate& rate = io::kFixedUartRate,
@@ -25,42 +22,30 @@ class L76k : public ports::Gnss {
 
     using ConfigStage = ports::GnssConfigStage;
 
-    // INFO: gn 09jun25 t_echo_plus.dts:278 `current-speed` must equal this, nothing checks it
     static constexpr uint32_t kFactoryBaudRate = 9600;
 
-    // INFO: fc 19sep26 $PCAS01 takes 0..5 for 4800..115200, L76K protocol spec V1.1 SS2.3.1
     static constexpr uint32_t kTargetBaudRate = 115200;
     static constexpr const char* kBaudCommand = "$PCAS01,5*19\r\n";
 
-    // INFO: fc 19sep26 SoftRF measures this part talking 70 ms after the second (GNSS.cpp:83-91)
     static constexpr uint32_t kBurstStartMs = 70;
 
-    // INFO: fc 03aug26 a receiver left at another rate stays silent if 9600 is assumed, so the
-    // AT6558's rates are walked
     static constexpr int kBaudCandidateCount = 6;
     static constexpr uint32_t kBaudCandidates[kBaudCandidateCount] = {
         9600, 115200, 38400, 57600, 19200, 4800,
     };
 
-    // INFO: fc 19nov26 2 Hz solves on .000 and .500, two of G.1.1's quarters, L76K V1.1 SS2.3.2
     static constexpr uint32_t kSolutionPeriodMs = 500;
     static constexpr uint32_t kFactorySolutionPeriodMs = 1000;
 
-    // INFO: fc 13sep26 GGA + three GSA (one per constellation) + RMC, the widest burst we ask for
     static constexpr uint32_t kBurstBytes = 320;
     static constexpr uint32_t kBurstMs = io::wire_ms(kBurstBytes, kTargetBaudRate);
 
-    // INFO: fc 03aug26 the L76K wakes on UART activity and eats the first bytes, so one byte and
-    // 500 ms come first
     static constexpr uint8_t kWakeByte = 0x00;
     static constexpr uint32_t kWakeDelayMs = 500;
 
-    // INFO: fc 03aug26 the $GPTXT answer proves an AT6558 before any $PCAS sentence is trusted, as
-    // SoftRF does
     static constexpr const char* kIdentifyCommand = "$PCAS06,0*1B\r\n";
     static constexpr uint32_t kIdentifyWindowMs = 1000;
 
-    // INFO: gn 09jun25 SoftRF sends the first three 250 ms apart (.../driver/GNSS.cpp:1029-1057)
     static constexpr uint32_t kCommandGapMs = 250;
     static constexpr int kCommandCount = 4;
     static constexpr const char* kCommands[kCommandCount] = {
@@ -70,31 +55,23 @@ class L76k : public ports::Gnss {
         "$PCAS02,1000*2E\r\n",
     };
 
-    // INFO: fc 18nov26 L76K protocol spec V1.1 SS2.3.2 allows under 1000 ms only at 115200
     static constexpr int kRateCommandCount = 2;
     static constexpr const char* kRateCommands[kRateCommandCount] = {
         "$PCAS02,500*1A\r\n",
         "$PCAS03,,,1,,,,,,,,,,,*33\r\n",
     };
-    // INFO: fc 22nov26 ADS-L G.1.7: GSA every solution, so each says itself whether it solved
-    // height
     static constexpr uint8_t kGsaPeriodSolutions = 1;
 
-    // INFO: fc 13sep26 GSA is the only sentence carrying VDOP, which G.1.15 asks us to claim
     static constexpr bool kGsaEnabled = true;
 
-    // INFO: fc 29sep26 GSV precedes RMC: nav_ms +55-65 ms on bench 0B1B2C, so one set in five
     static constexpr uint8_t kSatellitesInViewPeriodSolutions = 5;
-    // INFO: fc 19nov26 $PCAS03 counts to 9, so at 2 Hz a set every 4.5 s, as one in five at 1 Hz
     static constexpr uint8_t kHalfSecondSatellitesInViewPeriodSolutions = 9;
 
-    // INFO: fc 18sep26 $PCAS03 takes a null per field meaning keep, so these move nGSV alone
     static constexpr const char* kSatellitesInViewOff = "$PCAS03,,,,0,,,,,,,,,,*32\r\n";
     static constexpr const char* kSatellitesInViewEverySolution = "$PCAS03,,,,1,,,,,,,,,,*33\r\n";
     static constexpr const char* kSatellitesInViewPaced = "$PCAS03,,,,5,,,,,,,,,,*37\r\n";
     static constexpr const char* kSatellitesInViewHalfSecondPaced = "$PCAS03,,,,9,,,,,,,,,,*3B\r\n";
 
-    // INFO: fc 18sep26 four talkers, up to 32 satellites, four to a sentence and 72 bytes each
     static constexpr uint32_t kSatellitesInViewBytes = 648;
     static constexpr uint32_t kSearchingBurstBytes = kBurstBytes + kSatellitesInViewBytes;
     static constexpr uint32_t kSearchingBurstMs =
@@ -102,7 +79,6 @@ class L76k : public ports::Gnss {
     static_assert(kSearchingBurstMs < kSolutionPeriodMs,
                   "the burst must fit inside one solution period, satellites in view and all");
 
-    // INFO: fc 20nov26 $PCAS10 reboots the receiver, which then answers nothing for about a second
     static constexpr uint32_t kRestartSettleMs = 1000;
     static constexpr const char* kRestartCommands[4] = {
         "$PCAS10,0*1C\r\n",
@@ -111,24 +87,19 @@ class L76k : public ports::Gnss {
         "$PCAS10,3*1F\r\n",
     };
 
-    // INFO: fc 18nov26 Go 000001 went silent, NMEA and PPS, and stayed so until rebooted
     static constexpr uint32_t kSilenceMs = 3000;
     static constexpr uint32_t kProbeListenMs = kWakeDelayMs + kFactorySolutionPeriodMs;
     static constexpr uint32_t kProbePeriodMs = 10000;
     static_assert(kBaudCandidateCount * kProbeListenMs < kProbePeriodMs,
                   "a probe round hears every rate once inside its period");
     static constexpr uint8_t kSilentRoundsBeforeReset = 3;
-    // INFO: fc 18nov26 Quectel L76K Hardware Design V1.0 4.2.1: RESET_N low at least 100 ms
     static constexpr uint32_t kResetHoldMs = 150;
-    // INFO: fc 19nov26 a part refusing the rate or disobeying is retried for good, ever slower
     static constexpr int kRecoveryBackoffSteps = 3;
     static constexpr uint32_t kRecoveryBackoffMs[kRecoveryBackoffSteps] = {10000, 30000, 60000};
 
-    // INFO: fc 13sep26 obedience is the sentence set | 18nov26 and, after 2 Hz, its cadence
     static constexpr uint32_t kVerifyWindowMs = 3000;
     static constexpr uint32_t kMinVerifySentences = 2;
     static constexpr uint32_t kRateVerifyWindowMs = 2000;
-    // INFO: fc 19nov26 2 Hz makes four half steps a window, any other rate none
     static constexpr uint32_t kMinHalfSteps = 2;
     static_assert(kMinHalfSteps < kRateVerifyWindowMs / kSolutionPeriodMs,
                   "a part at the asked rate passes with steps to spare");
@@ -145,7 +116,6 @@ class L76k : public ports::Gnss {
     Cadence cadence() const { return cadence_; }
     uint32_t solution_period_ms() const;
     bool configured() const { return stage_ == ConfigStage::Ready; }
-    // INFO: fc 19nov26 ready at the rate the product asked, which the transmit gate reads
     bool holds_rate() const {
         return configured() &&
                (solution_rate_ == ports::SolutionRate::Second || cadence_ == Cadence::Half);
@@ -154,12 +124,8 @@ class L76k : public ports::Gnss {
     bool degraded() const { return stage_ == ConfigStage::Degraded; }
     bool probing() const { return stage_ == ConfigStage::Probing; }
 
-    // INFO: fc 20nov26 also true when the published fix stopped being one, because a silent
-    // receiver must still be reported
     bool poll(uint32_t now_ms);
 
-    // INFO: fc 20nov26 the board polls right after service(), so the last service instant is this
-    // poll's clock
     bool poll() { return poll(serviced_ms_); }
 
     const gnss::GnssSolution& solution() const { return solution_; }
@@ -169,7 +135,6 @@ class L76k : public ports::Gnss {
 
     uint32_t baud_rate() const { return kBaudCandidates[baud_index_]; }
 
-    // INFO: gn 09jun25 SoftRF subtracts a per-chip latency the same way (driver/RF.cpp:236-260)
     uint16_t pps_latency_ms() const {
         return static_cast<uint16_t>(io::wire_ms(kBurstBytes, baud_rate()));
     }
@@ -196,21 +161,16 @@ class L76k : public ports::Gnss {
     bool identified() const { return parser_.identified(); }
     const char* firmware_version() const { return parser_.firmware_version(); }
 
-    // INFO: fc 20nov26 a factory reset loses our configuration, so the sequence runs again behind
-    // it
     void request_restart(ports::Restart kind) override;
 
     void request_satellites_in_view(bool wanted) { satellites_in_view_wanted_ = wanted; }
     bool satellites_in_view_live() const {
         return satellites_in_view_every_ != 0 && satellites_in_view_wanted_;
     }
-    // INFO: fc 20nov26 true when the last published solution closed a burst that carried a GSV set
     bool levels_fresh() const { return levels_fresh_; }
 
     const gnss::SkyView& sky() const { return parser_.sky(); }
 
-    // INFO: fc 20nov26 the DFU health gate watches this, which a silent or wrong-baud receiver
-    // never moves off zero
     uint32_t sentences() const { return parser_.solution().sentences; }
 
    private:
@@ -258,7 +218,6 @@ class L76k : public ports::Gnss {
     bool newer_than_published(int32_t stamp_ms) const;
     bool behind_published(int32_t stamp_ms) const;
 
-    // INFO: fc 13sep26 RMC is last in the cycle, so it is the sentence that completes a solution
     static constexpr gnss::Sentence kBurstClosingSentence = gnss::Sentence::Rmc;
 
     ports::SolutionRate solution_rate_;
@@ -312,6 +271,6 @@ class L76k : public ports::Gnss {
     bool levels_fresh_{false};
 };
 
-}  // namespace skyblip::parts
+}
 
 #endif

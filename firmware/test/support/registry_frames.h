@@ -1,4 +1,3 @@
-// Harness, not a test: a CBOR frame held to the key table schemas/link.v1.json gives its command.
 #ifndef SKYBLIP_TEST_SUPPORT_REGISTRY_FRAMES_H
 #define SKYBLIP_TEST_SUPPORT_REGISTRY_FRAMES_H
 
@@ -100,6 +99,6 @@ inline std::string complete_registry_frame(const std::string& json) {
     return std::string(reinterpret_cast<const char*>(bytes), static_cast<size_t>(length));
 }
 
-}  // namespace skyblip
+}
 
 #endif

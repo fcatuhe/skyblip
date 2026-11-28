@@ -13,12 +13,10 @@ namespace skyblip::go {
 
 struct StatusSnapshot {
     settings::AirAddress address{};
-    // INFO: fc 20sep26 the only place a pilot reads back the name payload 66 puts on air
     const char* callsign{""};
     bool fix_valid{false};
     bool utc_valid{false};
     bool transmitting{false};
-    // INFO: fc 19nov26 the requirement unmet now, which TX OFF names on the bench's page
     timing::NoTx no_tx{timing::NoTx::None};
     bool barometer_valid{false};
     uint8_t satellites{0};
@@ -27,11 +25,9 @@ struct StatusSnapshot {
     uint8_t fix_mode{0};
     int32_t latitude_1e7{0};
     int32_t longitude_1e7{0};
-    // INFO: fc 20nov26 GNSS height above the WGS-84 ellipsoid, beside pressure altitude on 1013.25
     int32_t altitude_mm{0};
     int32_t altitude_standard_mm{0};
     uint32_t pressure_mpa{0};
-    // INFO: fc 20nov26 speed and climb as measured, never as transmitted
     int32_t speed_mm_s{0};
     int32_t track_cdeg{0};
     int32_t climb_mm_s{0};
@@ -58,6 +54,6 @@ struct StatusSnapshot {
 
 void draw_status(ui::Canvas& canvas, const StatusSnapshot& snapshot);
 
-}  // namespace skyblip::go
+}
 
 #endif

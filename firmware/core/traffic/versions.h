@@ -10,10 +10,8 @@
 
 namespace skyblip::traffic {
 
-// INFO: fc 22nov26 B.5: three of G.2.11's 20 s Status periods, so two Statuses missed keep it
 constexpr uint32_t kStatusForgetS = 3 * adsl::kStatusPeriodS;
 
-// INFO: fc 22nov26 B.5: one ADS-L client heard direct, keyed on its address table and address
 struct Client {
     uint32_t address{0};
     int32_t latitude_1e7{0};
@@ -36,7 +34,6 @@ struct Client {
     bool declared{false};
     bool used{false};
 
-    // INFO: fc 22nov26 B.5: the Status's Max. Protocol Version, else its Traffic's version
     uint8_t max_version() const { return declared ? declared_version : traffic_version; }
     void place(const model::AircraftObservation& observation);
     model::AircraftObservation observation() const;
@@ -48,17 +45,14 @@ class VersionTable {
 
     void set_own_reference(const model::Ownship& own) { own_ = own; }
 
-    // INFO: fc 22nov26 a Traffic its sender keyed itself: a relayed one names nobody we can hear
     void hear_traffic(const model::AircraftObservation& observation, uint32_t now_s);
     void hear_status(uint8_t address_mapping_table, uint32_t address, uint8_t max_version,
                      uint32_t now_s);
-    // INFO: fc 22nov26 now_ms is the instant both sides are carried to, on ports::Clock
     uint8_t readable_version(const model::Ownship& own, uint32_t now_ms) const;
     void age_out(uint32_t now_s);
 
     int count() const;
     int find(uint8_t address_mapping_table, uint32_t address) const;
-    // INFO: fc 22nov26 moves each time a client is filed, so a reader tells news apart
     uint32_t revision() const { return revision_; }
     const Client* at(int i) const { return (i >= 0 && i < kMaxClients) ? &clients_[i] : nullptr; }
 
@@ -81,6 +75,6 @@ class VersionTable {
     uint32_t revision_{0};
 };
 
-}  // namespace skyblip::traffic
+}
 
 #endif

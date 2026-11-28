@@ -1,4 +1,3 @@
-// The NO TX mark, read off the glass: the word, the reason under it, white on black.
 #include <string>
 
 #include "doctest/doctest.h"
@@ -23,7 +22,6 @@ TEST_CASE("no tx mark: NO TX over its reason, reversed in the top-left corner") 
     }
 }
 
-// ADDRESS, seven characters, is the widest reason the patch has to hold.
 TEST_CASE("no tx mark: the widest reason sits whole inside its reversed patch") {
     Glass glass;
     glass.clear(true);

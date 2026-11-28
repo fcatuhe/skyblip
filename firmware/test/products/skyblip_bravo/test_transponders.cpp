@@ -1,4 +1,3 @@
-// The Mode S transponders Bravo holds: heard in clear first, then kept by any reply.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -28,7 +27,7 @@ adsb::Message extended(uint32_t address) {
     return message;
 }
 
-}  // namespace
+}
 
 TEST_CASE("transponders: a squitter in clear admits an address, and its altitude replies count") {
     Transponders transponders;

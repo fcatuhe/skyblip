@@ -1,4 +1,3 @@
-// Harness, not a test: the radio service, its host executor and the traffic service, by hand.
 #ifndef SKYBLIP_TEST_SUPPORT_RF_PASS_RIG_H
 #define SKYBLIP_TEST_SUPPORT_RF_PASS_RIG_H
 
@@ -17,12 +16,6 @@
 
 namespace skyblip {
 
-// The radio policy and its executor with the board's job done by hand, so that
-// the two halves of a service pass - the instant the PPS phase is read off the
-// hardware, and the instant the policy uses it - can be pulled apart. On silicon
-// they are separated by however long the services ahead of the radio took.
-// Every part below the services is the real one: the driver, the chip model, the
-// executor and the service that turns radio events into counters.
 struct Pass {
     platform::host::Platform platform{};
     models::Sx1262& chip{platform.chips().radio};
@@ -68,7 +61,6 @@ struct Pass {
         return radio_service.setup();
     }
 
-    // Exactly what boards/lilygo/t_echo_plus/board.h does at the top of a pass.
     void poll_clock(uint64_t now_us) {
         platform.clock().set_microseconds(now_us);
         state.clock.pps_locked = platform.pps().locked();
@@ -80,7 +72,6 @@ struct Pass {
         services_at(now_us);
     }
 
-    // A whole pass with own-ship's fix left where the case put it.
     void pass_on_fix(uint64_t now_us) {
         poll_clock(now_us);
         services_on_fix(now_us);
@@ -100,8 +91,6 @@ struct Pass {
         traffic_service.tick(now_ms);
     }
 
-    // The executor between service passes: it runs on its own thread on silicon,
-    // so it sees time the service list does not.
     void executor_until(uint64_t until_us, uint64_t step_us = 100) {
         for (uint64_t now_us = platform.clock().microseconds() + step_us; now_us <= until_us;
              now_us += step_us) {
@@ -114,6 +103,6 @@ struct Pass {
     uint64_t first_tx_us{0};
 };
 
-}  // namespace skyblip
+}
 
 #endif

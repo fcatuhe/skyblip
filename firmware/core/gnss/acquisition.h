@@ -32,6 +32,6 @@ class Acquisition {
     bool heard_{false};
 };
 
-}  // namespace skyblip::gnss
+}
 
 #endif

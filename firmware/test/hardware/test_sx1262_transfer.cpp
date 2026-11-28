@@ -1,4 +1,3 @@
-// What the SX1262 driver does when the SPI bus reports a transfer that did not happen.
 #include "core/protocol/air.h"
 #include "doctest/doctest.h"
 #include "hardware/parts/sx1262/model.h"
@@ -16,7 +15,7 @@ void receive(Sx1262& radio) {
     REQUIRE(radio.start_receive() == Status::Ok);
 }
 
-}  // namespace
+}
 
 TEST_CASE("sx1262: a failed status read is a fault, not the flags a dead bus left behind") {
     models::Sx1262 chip;
@@ -37,7 +36,6 @@ TEST_CASE("sx1262: a frame whose payload read fails is a fault, not a frame") {
     receive(radio);
     const uint8_t packet[4] = {1, 2, 3, 4};
     chip.queue_rx(packet, sizeof(packet));
-    // GetIrqStatus, ClearIrqStatus, GetRxBufferStatus and the ReadBuffer header pass.
     chip.transfers_before_failure = 4;
 
     uint8_t buffer[32] = {};

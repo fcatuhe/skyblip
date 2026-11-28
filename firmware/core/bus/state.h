@@ -29,22 +29,17 @@
 
 namespace skyblip::bus {
 
-// INFO: fc 19nov26 the Mode S transponder Bravo heard at the entered address, and its ADS-B out
 struct AircraftTransponder {
     uint32_t address{0};
     bool adsb_out{false};
 };
 
-// INFO: fc 20nov26 read the dwell phase here to know if the core may stall, never derive it again
 struct RfState {
     timing::SlotPlan plan{};
     timing::DwellPhase dwell{};
-    // INFO: fc 27sep26 G6: boards/ writes the PPS half, services/traffic.cpp the dwell half
     timing::SlotTimingStatistics timing_statistics{};
-    // INFO: fc 27sep26 names the callsign burst among a dwell's two, for the row the tape writes
     uint64_t callsign_at_us{0};
     uint64_t status_at_us{0};
-    // INFO: fc 28sep26 a TxDone can reach the radio after its dwell closed, its instant says whose
     static constexpr uint32_t kTxDonesKept = 4;
     uint64_t tx_done_ring_us[kTxDonesKept]{};
     void note_tx_done(uint32_t index, uint64_t tx_at_us) {
@@ -53,7 +48,6 @@ struct RfState {
     uint64_t tx_done_at_us(uint32_t index, uint32_t count) const {
         return count - index <= kTxDonesKept ? tx_done_ring_us[index % kTxDonesKept] : 0;
     }
-    // INFO: fc 14nov26 the bursts a clear channel assessment found busy, for the radio to defer
     struct Busy {
         uint64_t tx_at_us{0};
         int8_t level_dbm{0};
@@ -72,16 +66,13 @@ struct RfState {
     uint16_t last_tx_span_us{0};
     int8_t noise_dbm{timing::NoiseFloor::kSeedDbm};
 
-    // INFO: fc 03oct26 every flash writer stalls one loop on one bus, so a pass books one window
     bool book_flash_window(uint32_t pass_ms, uint32_t now_ms, uint32_t cost_ms) {
         if (!flash_pass_seen || pass_ms != flash_pass_ms) {
             flash_pass_seen = true;
             flash_pass_ms = pass_ms;
             flash_pass_booked_ms = 0;
         }
-        // INFO: fc 20sep26 a plan may allow the PA before any dwell view has been published
         if (plan.tx_allowed) return false;
-        // INFO: fc 03oct26 work starts at the clock or after what the pass booked, if later
         const uint32_t elapsed_ms = now_ms - pass_ms;
         const uint32_t into_pass_ms =
             elapsed_ms > flash_pass_booked_ms ? elapsed_ms : flash_pass_booked_ms;
@@ -97,7 +88,6 @@ struct RfState {
 
 struct PowerState {
     power::BatteryState battery{};
-    // INFO: fc 20nov26 the cutoff monitor's verdict: read it rather than comparing millivolts again
     power::PowerLevel level{power::PowerLevel::Unknown};
     power::ChargeCondition charge{power::ChargeCondition::Unknown};
     bool supply_warned{false};
@@ -119,11 +109,9 @@ struct GnssState {
     gnss::Stage stage{gnss::Stage::Silent};
     uint32_t stage_s{0};
     uint8_t fix_mode{0};
-    // INFO: fc 19sep26 how far into its own second a solution landed, what kFixMaxAgeMs bounds
     uint16_t solution_phase_ms{0};
     bool solution_phase_valid{false};
     bool levels_wanted{false};
-    // INFO: fc 18sep26 false once GSV is switched off, so no page draws a level nobody measured
     bool levels_live{false};
     bool levels_fresh{false};
     gnss::FixReject reject{gnss::FixReject::None};
@@ -187,7 +175,6 @@ struct DutyState {
 struct LinkState {
     bool phone_connected{false};
     bool prompt_standing{false};
-    // INFO: fc 11nov26 Bravo's: a Go asks to pair and a press would answer it (#192)
     bool pairing_standing{false};
 };
 
@@ -201,7 +188,6 @@ struct CaptureState {
     uint32_t pool_sectors{0};
     uint32_t growth_sectors{0};
     uint32_t evicted_flights{0};
-    // INFO: fc 20sep26 the ring rotates: what the partition keeps of a capture, not a deadline
     uint32_t keeps_s{0};
     uint32_t faults{0};
     uint32_t unreadable_sectors{0};
@@ -212,14 +198,12 @@ struct CaptureState {
 
 struct State {
     model::Ownship own{};
-    // INFO: fc 18nov26 own-ship at its last whole second, which the flight log and the EFB read
     model::Ownship own_second{};
     timing::ClockState clock{};
     traffic::TrafficTable traffic{};
     traffic::CallsignTable callsigns{};
     radio::Log radio_log{};
     RfState rf{};
-    // INFO: fc 19nov26 judged once a pass by the Go's RadioService, read by every transmit path
     timing::TransmitGate transmit{};
     PowerState power{};
     FlightState flight{};
@@ -233,20 +217,14 @@ struct State {
     CaptureState capture{};
     DutyState duty{};
     LinkState link{};
-    // INFO: fc 18oct26 written by the config service alone, which holds the unit
     identity::Activation activation{};
 
     traffic::Level alarm_level{traffic::Level::None};
     traffic::Level alarm_undismissed{traffic::Level::None};
-    // INFO: fc 12nov26 written by a paired Go's Bravo service alone, Unpaired everywhere else
     comms::BravoState bravo{comms::BravoState::Unpaired};
-    // INFO: fc 14nov26 the transponder a live Bravo names, on the ground | 15nov26 on Bravo too
     std::optional<comms::OwnTransponderHeard> own_transponder{};
-    // INFO: fc 19nov26 written by a Go's Bravo service alone, kept until the address changes
     AircraftTransponder aircraft_transponder{};
-    // INFO: fc 17nov26 what this unit announces, which a paired Go sends its Bravo to play
     annunciation::Call alarm_call{};
-    // INFO: fc 17nov26 written by Bravo's peer service alone: its Go's call while it plays it
     std::optional<annunciation::Call> followed_call{};
 
     struct AirCounts {
@@ -258,23 +236,17 @@ struct State {
         uint32_t rx_miskeyed{0};
         uint32_t rx_noise{0};
         uint32_t rx_named{0};
-        // INFO: fc 22nov26 B.5: Status payloads read as their senders' Max. Protocol Version
         uint32_t rx_status{0};
-        // INFO: fc 13nov26 B.5: seconds a position with an unknown field waited for an Issue 1 one
         uint32_t tx_held_for_b5{0};
-        // INFO: fc 13nov26 turns of ours whose retries ran out before the type's next turn
         uint32_t tx_given_up{0};
-        // INFO: fc 14nov26 ADS-L §D.3: bursts deferred, forced, and missed with the channel busy
         uint32_t tx_deferred{0};
         uint32_t tx_forced{0};
         uint32_t tx_busy_missed{0};
-        // INFO: fc 19nov26 positions lost for want of a fresh fix, and positions redrawn
         uint32_t tx_held_for_fix{0};
         uint32_t tx_redrawn_for_fix{0};
         uint32_t tx_ok{0};
         uint32_t tx_lost{0};
         uint32_t tx_named{0};
-        // INFO: fc 05aug26 the O-band uplink counts apart, so its failures never pass for noise
         uint32_t uplink_frames{0};
         uint32_t uplink_bad{0};
         uint32_t uplink_targets{0};
@@ -284,17 +256,14 @@ struct State {
     bool panel_presented{false};
     bool started{false};
 
-    // INFO: fc 20nov26 one time base: mixing GNSS and boot seconds ages every target out
     uint32_t traffic_now_s(uint32_t now_ms) const {
-        // INFO: fc 19nov26 a second with no edge yet, locked or held, counts on from the last edge
         const uint32_t counted_s = clock.utc_s + clock.since_edge_ms / 1000;
         if (timing::pps_anchored(clock) && clock.utc_s != 0) return counted_s;
         if (!own.utc_valid) return now_ms / 1000;
-        // INFO: fc 26nov26 a silent receiver keeps its last second, so the held edge counts on
         return clock.utc_s != 0 && own.utc_s + 1 < counted_s ? counted_s : own.utc_s;
     }
 };
 
-}  // namespace skyblip::bus
+}
 
 #endif

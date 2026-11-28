@@ -29,6 +29,6 @@ class Random : public ports::Random {
     const struct device* entropy_{DEVICE_DT_GET(DT_CHOSEN(zephyr_entropy))};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

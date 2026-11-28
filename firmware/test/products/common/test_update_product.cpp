@@ -1,4 +1,3 @@
-// The update frame names no product on any unit: the identity frame does, for every product alike.
 #include <string>
 
 #include "doctest/doctest.h"

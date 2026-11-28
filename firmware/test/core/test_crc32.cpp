@@ -1,4 +1,3 @@
-// The CRC-32 the stores seal records with, checked for stability and for a flipped bit.
 #include <cstdint>
 #include <cstring>
 

@@ -9,14 +9,11 @@ namespace skyblip::bravo {
 namespace {
 
 constexpr int32_t kSixteenths = 16;
-// INFO: fc 13nov26 a frame moves the level a quarter of the way, so one fade decides nothing
 constexpr int32_t kLevelDampingSamples = 4;
 
-}  // namespace
+}
 
 void OwnTransponder::hear(const adsb::Message& message, uint32_t now_ms) {
-    // INFO: fc 13nov26 a misconfigured transponder squitters 000000, which as aircraft address
-    // means unset
     if (message.address == 0) return;
     Emitter* emitter = nullptr;
     for (Emitter& candidate : emitters_)
@@ -40,7 +37,6 @@ void OwnTransponder::hear(const adsb::Message& message, uint32_t now_ms) {
         protocol::adsb_emitter_to_own_category(message.type_code, message.identification.category);
 }
 
-// INFO: fc 13nov26 a quiet emitter is freed, so its age never wraps round to live after 49.7 days
 void OwnTransponder::tick(uint32_t now_ms) {
     for (Emitter& emitter : emitters_)
         if (emitter.used && !live(emitter, now_ms)) emitter = Emitter{};
@@ -71,7 +67,6 @@ std::optional<comms::OwnTransponderHeard> OwnTransponder::heard() const {
     return std::nullopt;
 }
 
-// INFO: fc 13nov26 a full table gives up an emitter gone quiet first, then the faintest one
 OwnTransponder::Emitter* OwnTransponder::emitter_for(uint32_t address, uint32_t now_ms) {
     Emitter* chosen = emitters_.data();
     for (Emitter& emitter : emitters_) {
@@ -112,4 +107,4 @@ const OwnTransponder::Emitter* OwnTransponder::leader(uint32_t now_ms) const {
     return loudest;
 }
 
-}  // namespace skyblip::bravo
+}
