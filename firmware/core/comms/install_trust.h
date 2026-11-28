@@ -18,7 +18,8 @@ constexpr size_t kInstallTrustCrcBytes = 4;
 constexpr size_t kInstallTrustRecordBytes = kInstallTrustMagicBytes +
                                             crypto::Ed25519::kPublicKeyBytes + 1 +
                                             kBrowserLabelBytes + kInstallTrustCrcBytes;
-static_assert(kInstallTrustRecordBytes == 77, "schemas/trust_record.v1.vectors.json gives the layout");
+static_assert(kInstallTrustRecordBytes == 77,
+              "schemas/trust_record.v1.vectors.json gives the layout");
 constexpr uint32_t kInstallTrustPageBytes = 4096;
 
 struct InstallTrustRecord {
