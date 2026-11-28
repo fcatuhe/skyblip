@@ -136,6 +136,24 @@ TEST_CASE("capture: a rolling capture writes the hole it made and names the buil
     CHECK(walk.configs_after_gap >= 1);
 }
 
+// Before, each rotation's Gap said 170 since arming, so a reader saw the same hole 349 times.
+TEST_CASE("capture: each rotation's gap totals every record recycled since arming") {
+    SmallPoolRig rig{SmallPoolRig::kSectors + 3};
+    rig.fill_flights_to_the_floor();
+    rig.setup();
+    rig.now_ms = 1000;
+    rig.recorder.arm();
+    rig.capture.tick(rig.now_ms);
+    rig.now_ms += 50;
+    const uint32_t session = rig.capture.session_id();
+
+    feed_gently(rig, flight::kLogSlotsPerSector * 8);
+    const CaptureWalk walk = walk_sectors(rig, session);
+    REQUIRE(walk.gaps >= 2);
+    CHECK(walk.totals_grow);
+    CHECK(walk.last_total >= walk.biggest_gap * static_cast<uint32_t>(walk.gaps));
+}
+
 TEST_CASE("capture: a second capture counts its own records and not the first one's") {
     SmallPoolRig rig{SmallPoolRig::kSectors + 1};
     rig.fill_flights_to_the_floor();

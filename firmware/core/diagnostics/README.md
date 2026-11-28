@@ -273,7 +273,7 @@ The ring covers the worst window a writer can be blocked for, at the rate a busy
 
 On `runtime::Context`, beside the roles, the bus and the blackboard. It is many-producer and single-consumer, where `core/bus`'s queues take one producer each and the blackboard one writer per field. So a tap is one line with no wiring, and `Context::instant()` gives the stamp.
 
-The pool rotates: a long capture keeps its most recent hours, and the sector ring may recycle a sector of the session being written (`../store/README.md`). The writer then writes a `Gap` naming how many records went with the sector, and writes `Boot` and `Config` again behind it, so a corpus read from the middle still names its build and settings. The `list` reply calls that session truncated.
+The pool rotates: a long capture keeps its most recent hours, and the sector ring may recycle a sector of the session being written (`../store/README.md`). The writer then writes a `Gap` naming how many records went with the sector, and writes `Boot` and `Config` again behind it, so a corpus read from the middle still names its build and settings. The `list` reply calls that session truncated. The `Gap`'s `total` counts every record recycled since arming, plus the ring's own drops. A reader tells a rotation's `Gap` from a hole by the `Boot` and `Config` right behind it in the same session: the records went from the session's front, not from where the marker stands, so nothing is missing there and no counter restarts. `blip.py decode --summary` and `scripts/reception_check.py` read it that way.
 
 ## The layout and the schema
 

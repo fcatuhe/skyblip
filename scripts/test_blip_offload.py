@@ -464,10 +464,10 @@ class TruncatedSession(unittest.TestCase):
     def test_a_session_reply_that_does_not_mention_truncation_is_not_truncated(self):
         self.assertFalse(self.header_of()["truncated"])
 
-    def test_the_summary_says_a_truncated_session_has_no_boot_and_no_config_record(self):
+    def test_the_summary_says_a_truncated_session_lost_the_boot_and_config_it_opened_on(self):
         summary = ndjson.summarise([ndjson.session_note(
             "diagnostics", session_reply(24, truncated=True))])
-        self.assertTrue(any("truncated" in line and "no boot" in line for line in summary),
+        self.assertTrue(any("truncated" in line and "boot and config it opened on" in line for line in summary),
                         summary)
 
     def test_the_listing_marks_a_truncated_session_that_was_also_cut_short(self):

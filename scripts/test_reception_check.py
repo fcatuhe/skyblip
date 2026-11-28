@@ -266,6 +266,16 @@ class Outages(unittest.TestCase):
 
 class Subtraction(unittest.TestCase):
 
+    def test_a_sector_rotation_does_not_cut_an_outage(self):
+        sky = Sky()
+        sky.seconds(20, **HEARING)
+        sky.seconds(10)
+        sky.mark(type="gap", utc_dated=True, dropped=170, total=170, capacity=64)
+        sky.mark(type="boot", utc_dated=True)
+        sky.mark(type="config", utc_dated=True)
+        sky.seconds(15)
+        self.assertIn("25 s: no position placed", sky.report())
+
     def test_a_counter_crossing_its_wrap_still_counts_what_happened(self):
         sky = Sky()
         sky.totals["frames"] = check.WIDE - 30

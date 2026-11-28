@@ -90,7 +90,11 @@ def seconds_of(records):
     drain = None
     stretch = 0
     last_index = None
+    rotated = ndjson.rotation_records(records)
     for record in records:
+        if (record.get("session"), record["index"]) in rotated:
+            last_index = record["index"]
+            continue
         if breaks(record, last_index):
             before = receiver = loop = framing = screening = drain = None
         last_index = record["index"]

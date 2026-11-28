@@ -3,6 +3,7 @@
 The session lines are the ones server/app/javascript/skyblip/diagnostics.js writes for the
 same capture, and its test holds the two to the same NDJSON, so change both together.
 """
+import collections
 import datetime
 import gzip
 import json
@@ -119,6 +120,17 @@ def render(record):
                                    record.get("type", "?"), body)
 
 
+def rotation_records(records):
+    by_key = {(record.get("session"), record["index"]): record
+              for record in records if "index" in record}
+    out = set()
+    for (session, index), record in by_key.items():
+        behind = [by_key.get((session, index + step), {}).get("type") for step in (1, 2)]
+        if record.get("type") == "gap" and behind == ["boot", "config"]:
+            out.update((session, index + step) for step in range(3))
+    return out
+
+
 def summarise(lines_in):
     counts = {}
     stamped = []
@@ -126,12 +138,18 @@ def summarise(lines_in):
     unreadable = []
     end = None
     records = [line for line in lines_in if not is_note(line)]
+    rotated = rotation_records(records)
+    rotations = [record for record in records if record.get("type") == "gap"
+                 and (record.get("session"), record.get("index")) in rotated]
+    restated = collections.Counter(record.get("type") for record in records
+                                   if (record.get("session"), record.get("index")) in rotated
+                                   and record.get("type") != "gap")
     for record in records:
         counts[record.get("type", "?")] = counts.get(record.get("type", "?"), 0) + 1
         moment = record.get("utc_s", record.get("at_s"))
         if moment is not None:
             stamped.append((moment, record))
-        if record.get("type") == "gap":
+        if record.get("type") == "gap" and record not in rotations:
             gaps.append(record)
         if record.get("type") == "end":
             end = record
@@ -146,8 +164,13 @@ def summarise(lines_in):
         lines.append("span %s to %s, %d s" % (stamp_of(first[1]), stamp_of(last[1]),
                                               last[0] - first[0]))
     for kind in sorted(counts):
-        lines.append("  %-12s %d" % (kind, counts[kind]))
+        lines.append("  %-12s %d" % (kind, counts[kind]) +
+                     (" (%d restated after a rotation)" % restated[kind] if restated[kind] else ""))
     lines.extend(missing_index_lines(records))
+    if rotations:
+        lines.append("%d sector rotations: the ring recycled the session's oldest %d records, and "
+                     "each rotation wrote boot and config again" %
+                     (len(rotations), sum(gap.get("dropped", 0) for gap in rotations)))
     for gap in gaps:
         lines.append("gap at %s: %s records dropped over %s ms, %s since arming, ring holds %s" %
                      (stamp_of(gap), gap.get("dropped"), gap.get("span_ms"), gap.get("total"),
@@ -155,7 +178,8 @@ def summarise(lines_in):
     for bad in unreadable:
         lines.append("unreadable at index %s: %s" % (bad.get("index"), bad.get("error")))
     if not gaps and not unreadable:
-        lines.append("no gap records and no unreadable slots")
+        lines.append("no records dropped and no unreadable slots" if rotations else
+                     "no gap records and no unreadable slots")
     if end is not None:
         lines.append("device reports %s records written, %s dropped" %
                      (end.get("records"), end.get("dropped")))
@@ -181,8 +205,8 @@ def caveats_of(note):
                                                       note.get("reason", TORN_TAIL_REASON))]
     out = []
     if note.get("truncated"):
-        out.append("session %s: truncated, its first sector was evicted, so it carries no boot "
-                   "and no config record" % session)
+        out.append("session %s: truncated, its first sector was evicted with the boot and config "
+                   "it opened on" % session)
     if note.get("recording"):
         out.append("session %s: still recording when fetched" % session)
     elif not note.get("closed"):
