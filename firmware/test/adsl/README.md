@@ -30,7 +30,7 @@ Where the firmware does not meet a clause, the case is still written as the clau
 - `prose:` the clause has nothing executable, such as the block diagram, the OSI table or G.5's reserved drone payload.
 - `paperwork:` a duty of the manufacturer, not of the device, such as the declaration of conformity.
 - `optional:` a clause the wording leaves optional ("may", "optionally", "should"), or a capability the Status payload lets a device declare absent. `protocols/adsl/README.md`, What is not implemented, lists the ones this device does not take.
-- `unmeasured:` a figure the device must meet that no bench has measured yet. Two ADS-L cases wait on a bench to time the L76K against its PPS edge (`hardware/parts/l76k/README.md`): G.1.1's 10 ms on the receiver itself, and G.1.16 for a receiver that delivers every solution a second late, which the device cannot detect without an independent time source (`core/gnss/README.md`).
+- `unmeasured:` a figure the device must meet that no bench has measured yet. Two ADS-L cases wait on a bench to time the L76K against its PPS edge (`hardware/parts/l76k/README.md`): G.1.1's 10 ms on the receiver itself, and G.1.16 for a receiver that delivers every solution a second late, which the device cannot detect without an independent time source (`core/gnss/`).
 
 Skipped cases carry no claim, so they never reach `docs/behavior/`. `docs/ADSL_CONFORMANCE.md`, the report for the declaration of conformity, lists every clause in the specification's order with the passing and skipped cases of both halves, then the EN 300 220 cases and the stack's own tests. `python3 scripts/conformance.py adsl` generates it from the run, and CI fails when it differs from the suite.
 

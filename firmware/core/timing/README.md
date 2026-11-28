@@ -13,7 +13,7 @@ The Go transmits ADS-L only while every requirement below holds, the last one as
 | an ADS-L address | the serial skyblip.eu signed at activation (`../settings/README.md`) | `ADDRESS` | F.2.2 |
 | the radio answering and listening before it talks | in the last 3 s the radio entered a dwell, entered every dwell it was asked to, and read the channel (`kRadioAnswerMaxAgeMs`) | `RADIO` | D.3 |
 | the receiver at 2 Hz on 115200, each solution named `.000` or `.500` within 10 ms | `ports::GnssHealth::rate_held`, which the L76K reaches only at 115200, and `gnss::named_quarter_ms()` of the newest solution | `GNSS` | skyBlip's means of meeting G.1.16 inside C.5's direct slot (below) |
-| a valid fix, settled | `own.fix_valid`, then `own.tx_settled` (`../gnss/README.md`) | `FIX` | G.1.16 |
+| a valid fix, settled | `own.fix_valid`, then `own.tx_settled` (`../gnss/`) | `FIX` | G.1.16 |
 | a valid UTC | `own.utc_valid` | `UTC` | C.5, G.1.1 |
 | a fresh PPS edge | `pps_fresh()`: a lock, and an edge less than `kPpsEdgeMaxAgeMs`, 1202 ms, old (below) | `PPS` | C.5 |
 | positions going out | the positions held since one last went on air span no more than `TransmitGate::kPositionsHeldCeilingMs`, 5 s, from the first to the latest (`RadioService::hold_position()`) | `HELD` | G.1.16 |
@@ -22,7 +22,7 @@ Issue 2 asks for at least 1 Hz (G.1.16, "should"), and checks each burst on its 
 
 The reason, `NoTx`, is the first requirement unmet in the table's order. On the pass it fails nothing new is armed, and `RadioService::withdraw_carried()` takes back the bursts already handed to the executor. A burst whose channel the executor is already reading keys or is reported busy, and is not armed again. The bursts resume on the first pass every requirement holds. `HELD` is the one reason that leaves the gate open: it names positions the Go already holds, for a fix too old on air or not dated, or for a close Issue 1 client B.5 cannot serve, so the bursts keep arming, the next position goes out as soon as it can, and the Status goes on. It exists so the pilot is never told the Go transmits while no position goes out. Five seconds is five held positions in flight and, at the ground rate, the second held position, so a single late solution never names it. `on_air()`, the gate open with nothing unmet, is what the status page, nearby's Go row and PFLAU's `TX` field say.
 
-`shown()` is the reason the glass marks with `NO TX` on every page, the link's `status` carries as `no_tx`, and the haptic shakes for once in flight (`../../products/skyblip_go/pages/README.md`, NO TX). It appears only after a failure has lasted `kNoTxHoldMs`, 10 s, so a short gap does not flicker it, and stays until every requirement has held for `kNoTxHoldMs`, so a flapping requirement does not shake the pilot every 10 s. The address and the radio are judged from boot, the rest from `kVerdictSettleMs`, 10 s after the first valid fix. `unmet()`, with no hold, is what the `status` page's `TX OFF` and the diagnostics dump name, because the bench wants the instant.
+`shown()` is the reason the glass marks with `NO TX` on every page, the link's `status` carries as `no_tx`, and the haptic shakes for once in flight (`../../products/skyblip_go/pages/`). It appears only after a failure has lasted `kNoTxHoldMs`, 10 s, so a short gap does not flicker it, and stays until every requirement has held for `kNoTxHoldMs`, so a flapping requirement does not shake the pilot every 10 s. The address and the radio are judged from boot, the rest from `kVerdictSettleMs`, 10 s after the first valid fix. `unmet()`, with no hold, is what the `status` page's `TX OFF` and the diagnostics dump name, because the bench wants the instant.
 
 The radio is judged by what its executor reports. A dwell the part would not enter counts in `ports::RfSwitching::refused`. One refusal is a transient bus timeout, and two inside 3 s (`kRadioRefusalSamples`) are a radio not answering. A unit with no address is not asked to listen, so its radio is not judged.
 
@@ -48,7 +48,7 @@ The threshold is EN 300 220-1 Table 45's for a device under 100 mW e.r.p.: 15 dB
 
 §D.3 lets a device force a packet 3000 ms after its initial attempt, the turn's first busy assessment (`RadioService::Contention`). skyBlip forces only on the ground, where the next turn is 9 to 11 s away, never airborne, where the 2000 ms of silence after a forced burst would cost two positions. The forced burst carries `RfPlan::tx_forced` and keys without listening. The silence counts from the latest the forced burst can end: its instant, the executor's 5 ms lateness ceiling and `kKeyToDoneMs`. For 2000 ms after that, bursts already handed over are withdrawn (`ports::Rf::withdraw()`) and none is armed. The silence holds even if the forced burst then misses.
 
-`air.tx_deferred`, `air.tx_forced` and `air.tx_busy_missed` count the deferral, force and busy verdicts (`core/radio/README.md`). A deferred or forced burst that then misses its last key instant also counts in `air.tx_lost`.
+`air.tx_deferred`, `air.tx_forced` and `air.tx_busy_missed` count the deferral, force and busy verdicts (`core/radio/`). A deferred or forced burst that then misses its last key instant also counts in `air.tx_lost`.
 
 ### The declarations
 
@@ -70,7 +70,7 @@ Carrier sense is a requirement met, not a protection counted on. Two aircraft co
 
 ## The age of a position
 
-G.1.1 names the PVT fix's time in the Timestamp to +/-10 ms, and G.1.16 sends no Traffic "containing navigation data older than 500 ms". The L76K solves on `.000` and `.500`, two of the Timestamp's quarters (`../../hardware/parts/l76k/README.md`). A position burst carries the newest solution unextrapolated, stamped with its own quarter, and a solution more than 10 ms off a quarter builds no Traffic (`core/protocol/adsl.cpp`). `own.fix_at_ms` is the solution's instant on the PPS edge (`../gnss/README.md`, PPS, and what it is worth).
+G.1.1 names the PVT fix's time in the Timestamp to +/-10 ms, and G.1.16 sends no Traffic "containing navigation data older than 500 ms". The L76K solves on `.000` and `.500`, two of the Timestamp's quarters (`../../hardware/parts/l76k/README.md`). A position burst carries the newest solution unextrapolated, stamped with its own quarter, and a solution more than 10 ms off a quarter builds no Traffic (`core/protocol/adsl.cpp`). `own.fix_at_ms` is the solution's instant on the PPS edge (`../gnss/`).
 
 The age runs to the instant on air. `Transmitter::attempt()` refuses a position whose solution would then be older than `kFixMaxAgeMs` less `kFixAgeAllowanceMs`: the frame's 5 ms and `kCompletionAllowanceMs`, so the last chip leaves inside 500 ms. A position's last key instant is also at most 500 ms less `kKeyToDoneMs` after the older of its encoded fix and an awaited climb, 494 ms (`Transmitter::last_key()`), so a late key never carries them past 500 ms on air.
 
@@ -92,7 +92,7 @@ At 2 Hz, on 868.2 MHz, the instants between 490 ms and the `.500` arrival, about
 
 ## The duty cycle is the channel-access route
 
-EN 300 220-2 V3.3.1 Table 4 lets band M use a 1% duty cycle or polite spectrum access. skyBlip declares 1% of any hour (`en300220::kBandMDutyCyclePermille`) and listens too, because §D.3 requires it. `AirTime` keeps sixty one-minute buckets on a ring that turns by elapsed time, so the hour across the 49.7-day wrap counts like any other (`../../ports/README.md`, clock rule 1). At 6 ms a second the device uses 0.6 of the allowance, so an empty budget means a fault, and `Transmitter` then blocks: a faulted transmitter that never stops harms the band more than a quiet one. `Attempt::over_budget` reports it.
+EN 300 220-2 V3.3.1 Table 4 lets band M use a 1% duty cycle or polite spectrum access. skyBlip declares 1% of any hour (`en300220::kBandMDutyCyclePermille`) and listens too, because §D.3 requires it. `AirTime` keeps sixty one-minute buckets on a ring that turns by elapsed time, so the hour across the 49.7-day wrap counts like any other (`../../ports/`). At 6 ms a second the device uses 0.6 of the allowance, so an empty budget means a fault, and `Transmitter` then blocks: a faulted transmitter that never stops harms the band more than a quiet one. `Attempt::over_budget` reports it.
 
 ## What the dwell map is for
 

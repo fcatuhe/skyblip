@@ -1,6 +1,6 @@
 # hardware/parts/spa06
 
-The Goertek SPA06-003 barometer of the Seeed MeshTracker X1. A trigger commands one pressure measurement at 64 times oversampling and returns. A later pass sees the pressure in, reads it and commands one temperature measurement. A pass after that reads the temperature and compensates both. The sample is dated `kConversionMidpointMs`, 52 ms, after the trigger. It reaches `core/flight` as millipascals, on the same path as the BME280's (`hardware/README.md`, `core/flight/README.md`).
+The Goertek SPA06-003 barometer of the Seeed MeshTracker X1. A trigger commands one pressure measurement at 64 times oversampling and returns. A later pass sees the pressure in, reads it and commands one temperature measurement. A pass after that reads the temperature and compensates both. The sample is dated `kConversionMidpointMs`, 52 ms, after the trigger. It reaches `core/flight` as millipascals, on the same path as the BME280's (`hardware/`).
 
 The source is the SPA06-003 datasheet, Ver2.0 of 2023-12-05, cited below as DS, at <https://cdn-shop.adafruit.com/product-files/6420/spa06-003.PDF> (Seeed's copy is the same file). Goertek marks it confidential, so it is cited and not kept in the tree.
 

@@ -26,7 +26,7 @@ There is no level above the advisory, because a resolution advisory needs a link
 
 The ring does not predict. A prediction needs a model of protection volume, spread and horizon, and that model would decide whether a pilot hears about an aeroplane a kilometre away. Aircraft flying with us are silenced by `formation` instead.
 
-A discipline may predict for the aircraft it serves, such as a glider circling towards us (`../../disciplines/README.md`). `AlarmTracker::update` takes the discipline's level beside the ring's and keeps the higher, except while either aircraft is on the ground. So a discipline can only add advisories, and the formation, the dismissal and the age rules still apply to them.
+A discipline may predict for the aircraft it serves, such as a glider circling towards us (`../../disciplines/`). `AlarmTracker::update` takes the discipline's level beside the ring's and keeps the higher, except while either aircraft is on the ground. So a discipline can only add advisories, and the formation, the dismissal and the age rules still apply to them.
 
 A target that reports no velocity closes at `kUnknownTargetSpeedMps`, because zero would make a relayed position the safest thing in the sky.
 
@@ -34,12 +34,12 @@ A target that reports no velocity closes at `kUnknownTargetSpeedMps`, because ze
 
 Unknown altitude is a state, not 0 m: ADS-L can mark it invalid (G.1.7), and ADS-B may send none. `flight::relative_north_east_up` reports it through `up_valid`, and no reader may take the target as level with us:
 
-- `alarm` grades it on distance alone, and `AlarmAssessment::relative_altitude_valid` is false so no display prints a separation. The flight log (`../flight/README.md`) and the diagnostics `Traffic` record (`../diagnostics/README.md`) carry the flag. A record written before the flag existed holds 0 for an unknown altitude, and nothing tells it from a target level with us.
+- `alarm` grades it on distance alone, and `AlarmAssessment::relative_altitude_valid` is false so no display prints a separation. The flight log (`../flight/`) and the diagnostics `Traffic` record (`../diagnostics/`) carry the flag. A record written before the flag existed holds 0 for an unknown altitude, and nothing tells it from a target level with us.
 - `formation` never makes it a member, and a member that stops sending its altitude leaves, because holding station is a claim about three axes.
 - `range` gives a ground distance with `RangeRow::up_valid` false.
 - `sanity` checks the ground distance.
 
-What the radar and the list draw for it is in `products/skyblip_go/pages/README.md`, and what the tablet is sent is in `core/protocol/README.md`.
+What the radar and the list draw for it is in `products/skyblip_go/pages/`, and what the tablet is sent is in `core/protocol/README.md`.
 
 ## How long an aircraft is held
 
@@ -49,7 +49,7 @@ A target is dropped after `kTargetForgetReports`, 6, of its own report periods (
 
 `kAlertMaxAgeMs`, 5 s, is the oldest position the alarm grades, because at 100 m/s of closure a five-second-old fix is 500 m off. It must not scale with a target's report period, because a ground position a minute old is half a kilometre off.
 
-Both ages count from the instant a reception was true, not from its arrival, so a target a paired Bravo forwards late stops sounding at its own age (`AlarmTracker` reads `at_ms`). The table counts in seconds and holds a reception dated up to `kReceptionAheadCeilingS`, 2 s, ahead as new: its second lags its clock by up to one, and a paired Bravo's clock may run one ahead (`../comms/README.md`, What the Go makes of its Bravo). Further ahead counts as infinitely old.
+Both ages count from the instant a reception was true, not from its arrival, so a target a paired Bravo forwards late stops sounding at its own age (`AlarmTracker` reads `at_ms`). The table counts in seconds and holds a reception dated up to `kReceptionAheadCeilingS`, 2 s, ahead as new: its second lags its clock by up to one, and a paired Bravo's clock may run one ahead (`../comms/`). Further ahead counts as infinitely old.
 
 `direct_preferred_max_age_s` is the larger of the two: 5 s airborne, the target's own period on the ground. Otherwise at 0.1 Hz a relay would replace every ground report with its poorer copy before the next direct one is due.
 
@@ -69,11 +69,11 @@ A new source must write this field, `Unknown` when its wire has no state, and ad
 
 ## ADS-B
 
-ADS-B reaches the table as `Source::Adsb`, from the LR2021 on a Bravo and from a paired Bravo on a Go (`../comms/README.md`, What the Go makes of its Bravo).
+ADS-B reaches the table as `Source::Adsb`, from the LR2021 on a Bravo and from a paired Bravo on a Go (`../comms/`).
 
 ### Which height is compared
 
-`flight::relative_north_east_up` compares the ellipsoid heights (`flight::gnss_relative_altitude_m`), else the pressure altitudes (`flight::pressure_relative_altitude_m`), else none. It never mixes the two kinds, because they differ by the geoid and the day's weather. It reads the validity flags only: freshness is decided where the observation is assembled (#190), and `common::OwnshipService` expires own-ship's pressure altitude (`products/common/README.md`). `flight::carried_to` leaves pressure altitudes as reported, which costs at most 15 m (1.5 s of `flight::kExtrapolationCeilingMs` at 10 m/s).
+`flight::relative_north_east_up` compares the ellipsoid heights (`flight::gnss_relative_altitude_m`), else the pressure altitudes (`flight::pressure_relative_altitude_m`), else none. It never mixes the two kinds, because they differ by the geoid and the day's weather. It reads the validity flags only: freshness is decided where the observation is assembled (#190), and `common::OwnshipService` expires own-ship's pressure altitude (`products/common/`). `flight::carried_to` leaves pressure altitudes as reported, which costs at most 15 m (1.5 s of `flight::kExtrapolationCeilingMs` at 10 m/s).
 
 ### One aircraft heard on several paths
 
@@ -88,11 +88,11 @@ The table refuses two addresses before any other check:
 - our ADS-L address under table 58 (`set_own_address`), even while we transmit an aircraft address, because a ground station relays us back and the alarm would grade a head-on with ourselves;
 - our aircraft's ICAO address under table 5 (`set_aircraft_address`): our own transponder, which a Bravo in the cockpit hears loudest and a ground station relays.
 
-Zero filters nothing. `go::TrafficService` sets both on every pass. A new aircraft address releases the slot it names even under an alarm, because that alarm is on our own transponder. The setting is `aircraft_address` (`products/skyblip_go/README.md`, Aircraft address).
+Zero filters nothing. `go::TrafficService` sets both on every pass. A new aircraft address releases the slot it names even under an alarm, because that alarm is on our own transponder. The setting is `aircraft_address` (`products/skyblip_go/`).
 
 ### A report with no position
 
-The table refuses `Source::Adsb` without `position_valid`, such as half a CPR pair (`core/model/README.md`), and counts it in `adsb_without_position()`. Admitted, it would have a slant of 0 and a full table would keep it over every real target.
+The table refuses `Source::Adsb` without `position_valid`, such as half a CPR pair (`core/model/`), and counts it in `adsb_without_position()`. Admitted, it would have a slant of 0 and a full table would keep it over every real target.
 
 ### Sanity: the radio horizon
 
@@ -112,7 +112,7 @@ Slant is measured from `set_own_reference`. Paired, a Bravo uses the Go's positi
 
 ### Accepted for v1
 
-**Aircraft address not set.** The aircraft's own transponder may then cause repeated advisories. Formation does not reliably silence it: it needs the target within `kVerticalM`, holds eight targets (`formation.h` `kMaxTrackedTargets`), and never takes an unknown altitude (#161). A paired Go with both addresses unset lists it on its self-test page (`go::AircraftAddressWarning`, `products/skyblip_go/README.md`, Aircraft address), and a paired Bravo proposes the address from the transponder it hears loudest (`products/skyblip_go/pages/README.md`, aircraft). The proposal never filters on its own, because geometry cannot tell our transponder from a close wingman.
+**Aircraft address not set.** The aircraft's own transponder may then cause repeated advisories. Formation does not reliably silence it: it needs the target within `kVerticalM`, holds eight targets (`formation.h` `kMaxTrackedTargets`), and never takes an unknown altitude (#161). A paired Go with both addresses unset lists it on its self-test page (`go::AircraftAddressWarning`), and a paired Bravo proposes the address from the transponder it hears loudest (`products/skyblip_go/pages/`). The proposal never filters on its own, because geometry cannot tell our transponder from a close wingman.
 
 ### An aircraft that carries a Go and a transponder
 
@@ -164,7 +164,7 @@ The station is where the target was first seen inside the band, not own-ship's p
 
 Only a target inside the band takes one of the tracker's `kMaxTrackedTargets` places. A target outside it gives back the place it held, so the far traffic a paired Bravo hears never evicts a joining or parting member.
 
-Nothing is announced. The plot draws a square around own-ship with a count per quadrant instead of the members' own symbols, and the radar's traffic count leaves them out. `nearby` still lists them (`products/skyblip_go/pages/README.md`).
+Nothing is announced. The plot draws a square around own-ship with a count per quadrant instead of the members' own symbols, and the radar's traffic count leaves them out. `nearby` still lists them (`products/skyblip_go/pages/`).
 
 **Closure takes the silence back.** A member closing at `kClosingMps` or more on `kClosingFixes` receptions in a row is graded like other traffic. 3 m/s is the smallest closure the wire can mean: ADS-L's 0.25 m/s and 512-step track quantisation make half a metre a second of phantom closure at 40 m/s (G.1.8, G.1.10). It is compared in millimetres a second, because the alarm's whole metres round 2.5 m/s up to 3. Two fixes, because two units in one car logged 3.1 m/s of closure on GNSS noise. A target that is not a member yet restarts its hold on a confirmed closure too, so an aircraft overtaking at 3 to 10 m/s, which stays inside `kDriftM` for `kTogetherHoldMs`, never joins while it closes and is announced once.
 
@@ -182,4 +182,4 @@ The design gives up the slow merge: a member drifting in under `kClosingMps` sta
 
 ## Why the names are not in the table
 
-`CallsignTable` uses the same key as `TrafficTable` but is separate, because a name outlives the position: it never changes in flight and is worth keeping for `kCallsignForgetS` after the aircraft drops off the plot. In `Target` it would be lost at every gap in reception. It holds one name per target slot, dropping the oldest first. ADS-L Type 66 frames fill it (`core/protocol/README.md`), and so do ADS-B identification messages under table 5, from Bravo's receiver or a paired Bravo's `callsign` (`../comms/README.md`). FLARM sends no name, so a FLARM target stays hex.
+`CallsignTable` uses the same key as `TrafficTable` but is separate, because a name outlives the position: it never changes in flight and is worth keeping for `kCallsignForgetS` after the aircraft drops off the plot. In `Target` it would be lost at every gap in reception. It holds one name per target slot, dropping the oldest first. ADS-L Type 66 frames fill it (`core/protocol/README.md`), and so do ADS-B identification messages under table 5, from Bravo's receiver or a paired Bravo's `callsign` (`../comms/`). FLARM sends no name, so a FLARM target stays hex.

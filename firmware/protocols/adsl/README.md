@@ -57,7 +57,7 @@ The device does not take these optional clauses:
 
 ## Before you ship a copy
 
-`encode_traffic()`, `encode_status()` and `Uplink::encode()` take the F.2.2 address table with no default, because it is a registry assignment, not a constant of the specification. The ADS-L registry assigned skyBlip table 58 with manufacturer prefix 0 (ticket #228794), and `core/settings/address.h` holds them. A product built from this code applies to `registry@ads-l.aero` for its own, and replaces the other identities `firmware/README.md` lists.
+`encode_traffic()`, `encode_status()` and `Uplink::encode()` take the F.2.2 address table with no default, because it is a registry assignment, not a constant of the specification. The ADS-L registry assigned skyBlip table 58 with manufacturer prefix 0 (ticket #228794), and `core/settings/address.h` holds them. A product built from this code applies to `registry@ads-l.aero` for its own, and replaces the other identities the root README's Before you ship a copy lists.
 
 ## The transmit rules
 

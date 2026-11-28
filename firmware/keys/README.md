@@ -18,7 +18,7 @@ The key also decides the bootloader's rule. A release is built with `products/co
 
 `scripts/build_image.sh` hands MCUboot the keys as a comma-separated `SB_CONFIG_BOOT_SIGNATURE_KEY_FILE`, the signing key first, and MCUboot embeds every key of the list, as Zephyr does from 4.5. It fails a build whose MCUboot embeds other keys than its channel's (`scripts/check_bootloader_keys.py`). Only the bootloader moves a unit between the two rows: a release installed over the air on a development bootloader leaves it development, free to go back. The app refuses an older image by its own build, so a release on a development bootloader takes back only a development build newer than itself.
 
-The unit reads the keys off its own MCUboot, in `boot_partition`, and installs only an image signed by one of them (`firmware/core/dfu/README.md`). It names them in the `update` frame as `bootloader_keys`, and the update page offers it the images of those keys alone. A bootloader built before Zephyr 4.5 embeds one key, the one its images carry.
+The unit reads the keys off its own MCUboot, in `boot_partition`, and installs only an image signed by one of them (`firmware/core/dfu/`). It names them in the `update` frame as `bootloader_keys`, and the update page offers it the images of those keys alone. A bootloader built before Zephyr 4.5 embeds one key, the one its images carry.
 
 A unit moves from one bootloader to the other by drag-and-drop of a `.uf2` signed by the new one, which replaces the bootloader along with the image.
 
@@ -33,7 +33,7 @@ Anyone who builds this firmware with their own key can install it on their own u
 
 ## The server key
 
-`server.pub` is the public half of the server key, the one Ed25519 key skyblip.eu signs every identity message with, such as an activation's challenge and unlock code (`core/identity/README.md`). It is 64 lowercase hex digits. Only skyblip.eu signs for a unit, so every build of a product that sets `CONFIG_SKYBLIP_ACTIVATION` trusts it, from a pull request to a release, and a unit keeps its unlock code when it moves between development and release firmware. The Go sets it. Bravo has no activation and embeds no server key. The MCUboot keys above decide which images a unit installs. This one decides which identity messages it believes.
+`server.pub` is the public half of the server key, the one Ed25519 key skyblip.eu signs every identity message with, such as an activation's challenge and unlock code (`core/identity/`). It is 64 lowercase hex digits. Only skyblip.eu signs for a unit, so every build of a product that sets `CONFIG_SKYBLIP_ACTIVATION` trusts it, from a pull request to a release, and a unit keeps its unlock code when it moves between development and release firmware. The Go sets it. Bravo has no activation and embeds no server key. The MCUboot keys above decide which images a unit installs. This one decides which identity messages it believes.
 
 | Key | Trusted by | Id | Private half |
 |---|---|---|---|

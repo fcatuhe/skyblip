@@ -47,7 +47,7 @@ A plain T-Echo has no hub: it reports `"imu":"none"`, writes nothing, and keeps 
 
 ## What the update page reads
 
-The `update` reply's `"imu"` is `none`, `missing`, `corrupt`, `unreadable`, `writing`, or the first 8 bytes of the held copy's SHA-256 in hex. Both images carry two signed, protected TLVs: 0xa0, the SHA-256 this image pins, and 0xa1, 1 when it carries the image. `scripts/check_imu_image.py` fails the build of an image without them. The manage page compares the two and names the file a unit needs: the base one when there is no hub or the copy is the one it pins, the full one otherwise (`simulator/README.md`).
+The `update` reply's `"imu"` is `none`, `missing`, `corrupt`, `unreadable`, `writing`, or the first 8 bytes of the held copy's SHA-256 in hex. Both images carry two signed, protected TLVs: 0xa0, the SHA-256 this image pins, and 0xa1, 1 when it carries the image. `scripts/check_imu_image.py` fails the build of an image without them. The manage page compares the two and names the file a unit needs: the base one when there is no hub or the copy is the one it pins, the full one otherwise (`simulator/`).
 
 A unit that needs the full image usually runs the base one of the same version. So the page and the device both accept an image of the running version, and `dfu::outcome()` tells a landed update from a reverted one by image hash, not by version.
 

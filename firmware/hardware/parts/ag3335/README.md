@@ -13,7 +13,7 @@ SoftRF (`src/driver/GNSS.cpp`, `src/platform/nRF52.cpp`, commit `d091924e`) and 
 
 ## The rate
 
-The product chooses the rate and the driver applies it: `Ag3335` takes a `ports::SolutionRate` at construction, from the board, from the product's `kSolutionRate`. The driver solves once a second, the `$PAIR050,1000` below, and nothing faster has been tried on an X1. `Ag3335::solves()` says so at compile time, and `common::solution_rate_serves` refuses a product that would ask more. Asked for more at run time anyway, the driver sends nothing, publishes no fix and reads `DEGRADED` from its first pass, so the fault shows on the self-test and in the dump's `config` instead of a unit quietly running at 1 Hz. Bravo asks one solution a second (`../../../products/skyblip_bravo/README.md`, The GNSS rate).
+The product chooses the rate and the driver applies it: `Ag3335` takes a `ports::SolutionRate` at construction, from the board, from the product's `kSolutionRate`. The driver solves once a second, the `$PAIR050,1000` below, and nothing faster has been tried on an X1. `Ag3335::solves()` says so at compile time, and `common::solution_rate_serves` refuses a product that would ask more. Asked for more at run time anyway, the driver sends nothing, publishes no fix and reads `DEGRADED` from its first pass, so the fault shows on the self-test and in the dump's `config` instead of a unit quietly running at 1 Hz. Bravo asks one solution a second (`../../../products/skyblip_bravo/`).
 
 ## Bring-up
 

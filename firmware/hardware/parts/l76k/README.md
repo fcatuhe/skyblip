@@ -1,10 +1,10 @@
 # hardware/parts/l76k
 
-The Quectel L76K on the LilyGO T-Echo, an AT6558 receiver that takes the CASIC `$PCAS` sentences and acknowledges none of them. `l76k.h` is the driver: `l76k.cpp` brings the part up, `l76k_recovery.cpp` finds a silent part again, and `l76k_solutions.cpp` publishes what it solves. `model.h` with `model_commands.h` and `model_sentences.h` is the host model the simulator flies. What the parser, the validity rule, the port rate and the settle do with its output is in `../../../core/gnss/README.md`.
+The Quectel L76K on the LilyGO T-Echo, an AT6558 receiver that takes the CASIC `$PCAS` sentences and acknowledges none of them. `l76k.h` is the driver: `l76k.cpp` brings the part up, `l76k_recovery.cpp` finds a silent part again, and `l76k_solutions.cpp` publishes what it solves. `model.h` with `model_commands.h` and `model_sentences.h` is the host model the simulator flies. What the parser, the validity rule, the port rate and the settle do with its output is in `../../../core/gnss/`.
 
 ## Two solutions a second
 
-The product chooses the rate: `L76k` takes a `ports::SolutionRate` at construction, from the product's `kSolutionRate` through the board. Asked for `Second`, the driver stops after step 2 below and never sends a `$PCAS02` under 1000 ms. It still raises the port to 115200, so a GSV set fits a solution (`../../../core/gnss/README.md`). Asked for `Half`, it runs step 3. The Go asks `Half` (`../../../products/skyblip_go/README.md`, The GNSS rate).
+The product chooses the rate: `L76k` takes a `ports::SolutionRate` at construction, from the product's `kSolutionRate` through the board. Asked for `Second`, the driver stops after step 2 below and never sends a `$PCAS02` under 1000 ms. It still raises the port to 115200, so a GSV set fits a solution (`../../../core/gnss/`). Asked for `Half`, it runs step 3. The Go asks `Half` (`../../../products/skyblip_go/`).
 
 At 2 Hz the solutions fall at 0 and 500 ms of each UTC second, two of the quarter seconds ADS-L 4 SRD-860 Issue 2 G.1.1 counts the Timestamp in, so every solution is named to within its 10 ms. G.1.16 keeps a Traffic burst off the air once its solution is 500 ms old, so at 1 Hz most airborne bursts would be held. A position drawn between 490 ms and the `.500` solution's arrival waits for it and is drawn again (`../../../core/timing/README.md`, The age of a position).
 
@@ -35,7 +35,7 @@ The driver never settles for less than the product asked. A part that refuses 2 
 
 `L76k::holds_rate()` is true only while the part is ready at the asked rate.
 
-The driver empties the port before every configuration. Each drain publishes its newest GGA and RMC pair, and only when its stamp is later than the last pair published, so a replayed pair never goes out. A pair drained behind another is marked `backlogged` and anchors nothing. The pair after a stamp at or behind the last published is marked `relabeled`, the only sign own-ship gets that the part's UTC stepped back. A stamp more than `kSentenceMaxAgeMs` behind the last is the part's clock stepping back, not a replay, and is published (`../../../core/gnss/README.md`, What the device can and cannot see about a late solution).
+The driver empties the port before every configuration. Each drain publishes its newest GGA and RMC pair, and only when its stamp is later than the last pair published, so a replayed pair never goes out. A pair drained behind another is marked `backlogged` and anchors nothing. The pair after a stamp at or behind the last published is marked `relabeled`, the only sign own-ship gets that the part's UTC stepped back. A stamp more than `kSentenceMaxAgeMs` behind the last is the part's clock stepping back, not a replay, and is published (`../../../core/gnss/`).
 
 ## A silent part
 

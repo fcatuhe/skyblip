@@ -70,11 +70,11 @@ macOS goes through CoreBluetooth and asks for Bluetooth permission the first tim
 
 `--window N` counts chunks, clamped to 1 to 8 as the device clamps it. `fetch` consumes every chunk of a read before the next command goes out, so there is nothing to resync.
 
-A dead fetch resumes: run the same line again, and `fetch` reads the tail of `--out` and restarts at the record after the last one kept. A record keeps its index only until the unit restarts (`firmware/core/comms/README.md`), so `fetch` first reads that last record back and stops if the device holds another record at its index. Fetch such a session into a new file. `--restart` ignores what the file holds.
+A dead fetch resumes: run the same line again, and `fetch` reads the tail of `--out` and restarts at the record after the last one kept. A record keeps its index only until the unit restarts (`firmware/core/comms/`), so `fetch` first reads that last record back and stops if the device holds another record at its index. Fetch such a session into a new file. `--restart` ignores what the file holds.
 
 `fetch` never writes the last record of a session the device reports as unclosed and not `recording`: the power stopped there, and a diagnostics record can be a torn write that still decodes. A `torn` line takes its place, and `decode --summary` says so first. A session marked `"truncated": true` lost its opening `boot` and `config` records to the ring, so nothing says which build or settings produced it. Records the ring recycles between two reads are printed and listed as missing.
 
-The device refuses a command while flying and a command from a second app while another holds the claim, with `acknowledge: false` and a reason, and `blip.py` stops on it. A reply wider than the link's payload is answered `small_mtu` (`firmware/core/comms/README.md`), and `blip.py` says what to try. A diagnostics capture drains from RAM to the flash ring as it records, so it survives a switch-off and the cutoff, until the ring rotates it away.
+The device refuses a command while flying and a command from a second app while another holds the claim, with `acknowledge: false` and a reason, and `blip.py` stops on it. A reply wider than the link's payload is answered `small_mtu` (`firmware/core/comms/`), and `blip.py` says what to try. A diagnostics capture drains from RAM to the flash ring as it records, so it survives a switch-off and the cutoff, until the ring rotates it away.
 
 ### Reading what came back
 
@@ -96,7 +96,7 @@ The board senses no current, only the cell's voltage, so the budget meets two ha
 python3 scripts/power_budget.py run.ndjson --pack-mah 2400
 ```
 
-`FLIGHT RUN` records the same and runs the glass as in flight, but keeps the ground cadence on air and writes no flight (`firmware/core/diagnostics/README.md`). Pass the capacity on the command line, because the board cannot tell the 2400 mAh T-Echo Plus pack from the 850 mAh T-Echo one.
+`FLIGHT RUN` records the same and runs the glass as in flight, but keeps the ground cadence on air and writes no flight (`firmware/core/diagnostics/`). Pass the capacity on the command line, because the board cannot tell the 2400 mAh T-Echo Plus pack from the 850 mAh T-Echo one.
 
 ### What it prints
 

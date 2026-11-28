@@ -12,7 +12,7 @@ skyBlip keeps the rest: the observation a track becomes (`core/protocol/adsb_obs
 
 **Parity.** Mode S parity is ADS-L's CRC (`protocols/common/crc.h`), so `wire::crc24_check` leaves 0 for a sound DF17 frame. A frame that fails is refused as `Crc`. `receive()` repairs nothing: the LR2021 marks no doubtful chip, and a blind one-bit repair can draw a ghost aircraft. `repair_bits()` lets a caller repair a DF17 that holds an address it already knows (The screen).
 
-**Messages.** Each one carries the 24-bit address, the capability field and the type code. Units follow `firmware/README.md`:
+**Messages.** Each one carries the 24-bit address, the capability field and the type code:
 
 | TYPE | Kind | What it reads |
 |---|---|---|
@@ -45,7 +45,7 @@ A transponder without ADS-B out still squitters a DF11 and answers every interro
 
 Every other format is `Unsupported` with no parity checked. `kDownlinkFormats`, 25, counts DF0 to DF24, DF24 standing for every frame that opens on `11`.
 
-**Address and parity.** A reply other than DF11 overlays its address on its parity, so noise reads as some address too. A `Reply` is never `address_verified`: believe it only for an address already heard in clear, which Bravo's `Transponders` tracks (`products/skyblip_bravo/README.md`). `Assembly::fold` refuses `AllCall` and `Reply`.
+**Address and parity.** A reply other than DF11 overlays its address on its parity, so noise reads as some address too. A `Reply` is never `address_verified`: believe it only for an address already heard in clear, which Bravo's `Transponders` tracks (`products/skyblip_bravo/`). `Assembly::fold` refuses `AllCall` and `Reply`.
 
 **Altitude.** The 13-bit AC field is the 12-bit ES field with an M bit after A4, laid out C1 A1 C2 A2 C4 A4 M B1 Q B2 D2 B4 D4. With M = 0, removing M leaves the ES field, read as above. M = 1 is an altitude in metres, which this stack reads as no altitude. All zeros is no altitude.
 
