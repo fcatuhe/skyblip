@@ -101,8 +101,10 @@ class Lr2021 {
     int8_t newest_rssi_dbm_{0};
     bool newest_rssi_valid_{false};
     bool reset_owed_{false};
+    bool part_receiving_{false};
     uint8_t rx_boost_{0};
     uint32_t since_frame_ms_{0};
+    uint32_t out_of_receive_ms_{0};
     uint32_t rearms_{0};
     uint32_t resets_{0};
     uint32_t command_errors_{0};
@@ -251,6 +253,9 @@ constexpr int16_t kOokThresholdSpan = 0x80;
 constexpr uint32_t kOokQuirkRegister = 0xF30150;
 constexpr uint32_t kOokQuirkMask = 0x000000FF;
 constexpr uint32_t kOokQuirkData = 0x18;
+
+// INFO: fc 28nov26 ADSBee 1421 re-arms a part it has not read in Rx for 1 s (kRxHealthTimeoutMs)
+constexpr uint32_t kReceiveLossCeilingMs = 1000;
 
 // INFO: fc 11nov26 DS 4.2 asks NRESET low for 100 us at least
 constexpr uint32_t kResetLowUs = 100;

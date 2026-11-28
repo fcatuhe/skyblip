@@ -96,6 +96,8 @@ Status Lr2021::start_receive() {
     if (status == Status::Ok) status = command(lr2021::kSetRx, continuous, sizeof(continuous));
     if (status != Status::Ok) return status;
     mode_ = Lr2021Mode::Receive;
+    part_receiving_ = true;
+    out_of_receive_ms_ = 0;
     frames_waiting_ = 0;
     frames_since_clear_ = 0;
     since_frame_ms_ = 0;
@@ -205,7 +207,9 @@ bool Lr2021::service(uint32_t elapsed_ms, uint32_t silence_ceiling_ms) {
     }
     if (mode_ != Lr2021Mode::Receive) return false;
     since_frame_ms_ += elapsed_ms;
-    if (since_frame_ms_ < silence_ceiling_ms) return false;
+    out_of_receive_ms_ = part_receiving_ ? 0 : out_of_receive_ms_ + elapsed_ms;
+    if (out_of_receive_ms_ < lr2021::kReceiveLossCeilingMs && since_frame_ms_ < silence_ceiling_ms)
+        return false;
     if (rearm() != Status::Ok) (void)reinitialise();
     return true;
 }
@@ -507,6 +511,8 @@ Status Lr2021::write_mask(uint32_t address, uint32_t mask, uint32_t data) {
 void Lr2021::note_status(const uint8_t* status) {
     last_status_[0] = status[0];
     last_status_[1] = status[1];
+    if (mode_ == Lr2021Mode::Receive)
+        part_receiving_ = mode_of(status[1]) == ports::ReceiverMode::Receive;
     if (last_opcode_ == lr2021::kNop) return;
     const uint8_t result = (status[0] >> lr2021::kCommandStatusShift) & lr2021::kCommandStatusMask;
     if (result == lr2021::kCommandFail || result == lr2021::kCommandParameterError)

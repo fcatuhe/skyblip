@@ -145,6 +145,25 @@ TEST_CASE("bravo reception: a brown-out of the LR2021 is recorded, and reception
     CHECK(last.frames == 4);
 }
 
+TEST_CASE("bravo reception: an LR2021 that leaves receive on its own is re-armed within seconds") {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(2);
+    arm(rig);
+    rig.platform.radio().mode = models::Lr2021::Mode::StandbyRc;
+    rig.seconds_with_fix(2);
+    rig.hear_aircraft(0x4CA2B1, 3000);
+    rig.seconds_with_fix(1);
+    const std::vector<diagnostics::Record> records = stop(rig);
+
+    diagnostics::Receiver last{};
+    REQUIRE(last_of(records, last));
+    CHECK(last.rearms == 1);
+    CHECK(last.resets == 0);
+    CHECK(last.part_mode == ports::ReceiverMode::Receive);
+    CHECK(last.frames == 2);
+}
+
 TEST_CASE("bravo reception: a power run leaves the five records out, as it does every second's") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
