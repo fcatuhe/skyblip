@@ -1,7 +1,5 @@
 name: release
 
-# A version's tag on main becomes one draft release, which is published by hand.
-# INFO: fc 20nov26 the image jobs hold the production key, so every action is pinned by commit and nothing comes from a cache
 on:
   push:
     tags: ["v*"]
@@ -10,7 +8,6 @@ permissions:
   contents: read
 
 jobs:
-  # Before the approval is asked for, so a tag that can never release fails in seconds.
   tag:
     name: tag names a release of main
     runs-on: ubuntu-24.04
@@ -31,7 +28,6 @@ jobs:
             || { echo "FAIL: tag $GITHUB_REF_NAME, but firmware/VERSION says $version"; exit 1; }
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      # A product is a directory whose CMakeLists declares its board (lib/firmware_tree.rb).
       - name: every product in the tree
         id: products
         run: echo "products=$(ruby scripts/firmware_tree.rb products firmware)" >> "$GITHUB_OUTPUT"
@@ -48,7 +44,6 @@ jobs:
           ! cmp -s firmware/keys/production.pub.pem firmware/keys/development.pub.pem \
             || { echo "FAIL: production.pub.pem is the development key"; exit 1; }
 
-  # Its own job, so the Emscripten toolchain never runs on the runner that holds the key.
   simulator:
     name: browser simulator
     needs: tag
@@ -83,7 +78,6 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # scripts/build_local.sh on a clean runner, the way anyone can rebuild a release.
   image:
     name: signed image (${{ matrix.product }})
     needs: [tag, simulator]
@@ -95,7 +89,6 @@ jobs:
     env:
       PRODUCT: ${{ matrix.product }}
     steps:
-      # The build number is the commit count, which a shallow clone gets wrong.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -130,7 +123,6 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # The images meet on a runner without the key, so the jobs that hold it only read the repository.
   files:
     name: release files
     needs: [tag, simulator, image]
@@ -169,7 +161,6 @@ jobs:
           name: browser-simulator
           path: simulator
 
-      # Only the images of the products the tag job found go into the release (lib/release_files.rb).
       - name: name the images after the release, and add the simulator, the notices, the radio protocols and the checksums
         run: |
           ruby scripts/release_files.rb images simulator . release "$RELEASE_VERSION" "$PRODUCTS"
@@ -185,7 +176,6 @@ jobs:
           path: release/*
           if-no-files-found: error
 
-  # Its own job, so the token that can write a release never shares a runner with the key.
   draft:
     name: draft release
     needs: files
@@ -208,7 +198,6 @@ jobs:
           name: release
           path: release
 
-      # The news lists every firmware pull request since the last release, for the owner to prune before publishing (lib/release_draft.rb).
       - name: create the draft
         env:
           GH_TOKEN: ${{ github.token }}
