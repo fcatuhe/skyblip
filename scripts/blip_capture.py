@@ -1,14 +1,6 @@
-"""blip.py's capture subcommand: arm or stop a unit's diagnostics capture.
-
-    ./scripts/blip.py --name "skyBlip Bravo" capture power_run
-    ./scripts/blip.py --name "skyBlip Go" capture stop
-
-It waits for the press that answers the unit's prompt for as long as the prompt stands.
-"""
 import blip_frames as frames
 
 PROFILES = tuple(value["name"] for value in frames.REGISTRY["enums"]["capture_profile"]["values"])
-# INFO: fc 12nov26 comms::kPromptCeilingMs is 30 s, and the expired verdict lands in the pass after it
 VERDICT_WAIT_S = 35.0
 PRESS_TO_ALLOW = ("the unit asks on its glass, or a Bravo blinks its lamp green fast: "
                   "press the button to allow it")
@@ -36,7 +28,6 @@ async def next_acknowledgement(link, timeout, decode):
 
 
 async def press_verdict(link, timeout, decode):
-    # INFO: fc 20nov26 the link can deliver a pending acknowledgement twice, so wait past every one
     while True:
         frame = await next_acknowledgement(link, timeout, decode)
         if not frame.get("pending"):

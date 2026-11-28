@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for the flight log half of blip_records.py: the fix and event records.
-
-    python3 scripts/test_blip_flight.py
-
-The records are handcrafted bytes laid out against firmware/core/flight/log_record.cpp.
-"""
 import json
 import pathlib
 import struct

@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Download the DO-260B draft the ADS-B stack is read against, and convert it to text.
-
-    python3 scripts/fetch_rtca.py
-
-RTCA holds the copyright, so the PDF and its text are git-ignored (docs/reference/.gitignore)
-and fetched on demand, as fetch_etsi.py does for ETSI. The draft is the latest free text of
-DO-260B: working paper 1090-WP30-18, draft version 4.2. Needs pdftotext (poppler-utils).
-"""
 import pathlib
 import subprocess
 

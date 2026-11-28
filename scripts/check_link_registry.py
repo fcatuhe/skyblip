@@ -1,18 +1,4 @@
 #!/usr/bin/env python3
-"""Fail if schemas/link.v1.json, the files generated from it or the status writer disagree.
-
-    python3 scripts/check_link_registry.py
-
-Every generated file must be byte for byte what scripts/link_registry.py writes. Every frame
-and key must carry a description.
-ConfigService::format_status in firmware/products/common/services/config_reports.cpp must write the
-status frame as the registry gives it:
-
-  keys      every key of the frame, and nothing more
-  order     in ascending key number
-  required  a key written under an `if` may be absent, every other one is required
-  types     each add_<type> writes the registry type it is named after
-"""
 import pathlib
 import re
 import sys

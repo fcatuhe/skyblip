@@ -1,9 +1,3 @@
-"""Turn a `pdftotext -layout` extraction into markdown, for spec_to_md.py and etsi_to_md.py.
-
-Running headers and footers go, matched only at a page's top and bottom edges. Pages run on
-into each other, footnotes close the clause their page ends in, the table of contents is
-dropped, wrapped lines join into paragraphs, and every column-aligned block is fenced verbatim.
-"""
 import re
 
 COLUMNS = re.compile(r"\S {2,}\S")
@@ -25,7 +19,6 @@ class Footnote:
 
 
 def convert(text, header, footer, heading):
-    # INFO: fc 20nov26 heading(lines, i) returns the markdown heading line i opens, or None, and the lines it used
     bodies = [page_body(page.split("\n"), header, footer) for page in text.split("\f")]
     width = prose_width(line for body, _ in bodies for line in body if not LEADER.search(line))
     lines = without_repeated_blanks(without_contents(run_on(bodies, width)))
@@ -82,7 +75,6 @@ def past_blanks(lines, index, stop, step):
     while index != stop and not lines[index].strip():
         index += step
     return index
-
 
 
 def last_line(lines):

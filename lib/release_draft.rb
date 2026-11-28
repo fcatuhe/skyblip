@@ -2,7 +2,6 @@ require_relative "firmware_changes"
 require_relative "gh"
 
 class ReleaseDraft
-  # INFO: fc 25nov26 the briefing shows pilots the two news sections under these exact headings (server/app/models/release/notes.rb)
   NEWS = {
     "What's new" => "For pilots, in English: one \"- \" line per change they will notice. Delete the firmware pull requests below that they will not, and rewrite the rest for them.",
     "Nouveautés" => "Pour les pilotes, en français : une ligne « - » par changement qu'ils remarqueront. Supprimez les pull requests ci-dessous qu'ils ne remarqueront pas, et traduisez le reste pour eux."

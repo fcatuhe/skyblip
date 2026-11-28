@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Download the ETSI standards kept beside the ADS-L specs and convert them.
-
-    python3 scripts/fetch_etsi.py
-
-ETSI's copyright notice forbids redistribution, so the PDFs and their markdown
-conversions are git-ignored (docs/reference/.gitignore) and fetched on demand.
-Needs pdftotext (poppler-utils).
-"""
 import hashlib
 import pathlib
 import subprocess

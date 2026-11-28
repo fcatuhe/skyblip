@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for blip.py's side of the link: NMEA, the replies it collects, and resume.
-
-    python3 scripts/test_blip_link.py
-
-Stdlib alone and no radio.
-"""
 import argparse
 import asyncio
 import json
@@ -148,14 +142,12 @@ class ReplyFraming(unittest.TestCase):
             blip.decoded_or_refused(b"<truncated")
         self.assertIn("3c7472756e6361746564", str(caught.exception))
 
-    # A key 0 that is an array used to escape as a TypeError traceback, not a refusal.
     def test_a_frame_whose_command_is_not_a_code_stops_the_collection_by_name(self):
         for data in (bytes.fromhex("a1008100"), bytes.fromhex("a10161ff")):
             with self.subTest(data=data.hex()), self.assertRaises(SystemExit) as caught:
                 blip.decoded_or_refused(data)
             self.assertIn(data.hex(), str(caught.exception))
 
-    # A typed command the registry refuses is said before connecting, never a traceback.
     def test_a_typed_command_the_registry_refuses_is_refused_by_name(self):
         for text in ('{"command":"set","units":"imperial"}', '{"command":"challenge","nonce":"zz"}',
                      '{"command":["set"]}', '["set"]', '{"command":'):
@@ -172,7 +164,6 @@ class ReplyFraming(unittest.TestCase):
             frames.refuse_if_nacked({"command": "log", "acknowledge": False, "reason": "in_flight"})
         self.assertIn("in_flight", str(caught.exception))
 
-    # A refusal for width names what the pilot can do, not only the reason's code.
     def test_a_reply_refused_as_too_wide_says_the_link_kept_its_smallest_packet(self):
         for command in ("log", "acknowledgement"):
             with self.subTest(command=command), self.assertRaises(SystemExit) as caught:
@@ -185,8 +176,6 @@ class ReplyFraming(unittest.TestCase):
 
 
 class FakeBravo:
-    """The config endpoint of a unit that stages the prompt, then gives the presses' verdict."""
-
     def __init__(self, *answers):
         self.replies = asyncio.Queue()
         for answer in answers:
@@ -206,8 +195,6 @@ PUSHED = {"command": "status", "flight": "ground", "upload": False, "charging": 
 
 
 class FakeGo(FakeBravo):
-    """A unit whose first reply to a command is all that Link.command collects."""
-
     async def command(self, body, timeout):
         await self.write_config(body)
         _, data = await self.replies.get()
@@ -220,7 +207,6 @@ COLD_STARTED = {"command": "acknowledgement", "acknowledge": True, "reason": "gn
 
 
 class CommandVerdict(unittest.TestCase):
-    # Leaving on the pending reply dropped the link, and the unit cancelled the prompt.
     def test_a_command_that_stages_a_prompt_waits_for_the_press_on_the_link(self):
         unit = FakeGo(COLD_START_PENDING, PUSHED, COLD_STARTED)
         said = []
@@ -228,7 +214,6 @@ class CommandVerdict(unittest.TestCase):
         self.assertEqual([frame for _, frame in replies], [COLD_START_PENDING, COLD_STARTED])
         self.assertEqual(said, [blip_capture.PRESS_TO_ALLOW])
 
-    # The pinned case: on 0.1.0+2073 the pending reply arrived twice, and the copy was read as the verdict.
     def test_a_repeated_pending_reply_is_not_the_verdict(self):
         unit = FakeGo(COLD_START_PENDING, COLD_START_PENDING, COLD_STARTED)
         said = []
@@ -254,7 +239,6 @@ class Capture(unittest.TestCase):
         self.assertEqual(said, [blip_capture.PRESS_TO_ALLOW])
         self.assertEqual(outcome, "power_run capture armed")
 
-    # The unit pushes status on a flight, battery or Bravo change, which is no verdict.
     def test_a_status_pushed_while_the_prompt_stands_is_passed_over(self):
         unit = FakeBravo(PUSHED, PENDING, PUSHED, GRANTED)
         said = []
@@ -269,7 +253,6 @@ class Capture(unittest.TestCase):
             asyncio.run(blip_capture.run(unit, "full", 1.0, list().append, blip.decoded_or_refused))
         self.assertIn("3c7472756e6361746564", str(caught.exception))
 
-    # The pinned case: a second copy of the pending reply was taken as a refusal, and the link dropped.
     def test_a_repeated_pending_reply_is_passed_over(self):
         said = []
         outcome = asyncio.run(blip_capture.run(FakeBravo(PENDING, PENDING, GRANTED), "full", 1.0, said.append))

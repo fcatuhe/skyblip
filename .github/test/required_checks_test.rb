@@ -1,7 +1,6 @@
 require "minitest/autorun"
 require "yaml"
 
-# The main ruleset requires only the passed job of each workflow, so a check job it does not need merges red.
 class RequiredChecksTest < Minitest::Test
   ROOT = File.expand_path("../..", __dir__)
 

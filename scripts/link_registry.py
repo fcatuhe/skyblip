@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Write the files generated from schemas/link.v1.json, the companion link's registry.
-
-    python3 scripts/link_registry.py
-"""
 import json
 import pathlib
 import sys
@@ -218,7 +214,6 @@ def mirrors_test(registry):
 
 
 def exhaustive_switch(enum):
-    # INFO: fc 20nov26 the switch has no default so -Wswitch refuses a C++ enum value the registry lacks
     cpp = enum["mirrors"]["type"]
     lines = ["constexpr bool on_the_wire(%s value) {" % cpp, "    switch (value) {"]
     lines += ["        case %s::%s:" % (cpp, value["mirrors"]) for value in enum["values"]]

@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for check_protocol_boundary.py, on stacks laid out the way firmware/protocols/ is.
-
-    python3 scripts/test_check_protocol_boundary.py
-"""
 import os
 import pathlib
 import sys

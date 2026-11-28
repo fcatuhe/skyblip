@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Fail if a file under firmware/protocols/ includes an angle header outside the C++ standard library.
-
-    python3 scripts/check_protocol_boundary.py
-
-make test-protocols builds each stack from a copy holding nothing of skyBlip's, so a quoted
-include from outside the stack fails there. A host header such as <unistd.h> still compiles
-in that copy, and would not build in another project's firmware.
-"""
 import os
 import re
 import sys

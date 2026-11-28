@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for check_clauses.py, on specifications, listings, suites and fetched documents written to disk.
-
-    python3 scripts/test_check_clauses.py
-"""
 import dataclasses
 import pathlib
 import sys
