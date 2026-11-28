@@ -1,5 +1,4 @@
 {
-  "description": "What every reader and writer of the companion link refuses, so the firmware (firmware/test/core/test_cbor.cpp), blip.py (scripts/test_blip_frames.py) and the pages (server/test/javascript/test_link.mjs) hold to the one grammar link.v1.json describes. 'not_frames' are bytes outside the grammar, which every decoder refuses whole. 'no_command' are maps inside it whose key 0 is absent or not an unsigned integer, so they name no frame: the firmware answers no_command and a client refuses them. 'not_encodable' are frames named by their fields that both clients' encoders refuse before anything is sent.",
   "not_frames": [
     {"hex": "", "why": "nothing"},
     {"hex": "05", "why": "an integer, not a map"},

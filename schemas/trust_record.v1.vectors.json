@@ -1,5 +1,4 @@
 {
-  "description": "The install trust record a .uf2 written by Briefing carries, so the unit trusts the browser that installed it. Bytes are hexadecimal, offsets and sizes decimal. firmware/test/core/test_install_trust.cpp reads this file, and the server's writer is tested against it.",
   "browser_seed": "4207000000000000000000000000000000000000000000000000000000000000",
   "key": "0a2a700b987300d3881c63dfc1f8c8468c428c39ff57bf73802718653f7e6873",
   "label": "Chrome on macOS",

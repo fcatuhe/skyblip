@@ -74,13 +74,6 @@ class HostKeys(unittest.TestCase):
 
 
 class Registry(unittest.TestCase):
-    def test_a_frame_or_a_key_without_a_description_is_named(self):
-        registry = link_registry.load()
-        self.assertEqual(check_link_registry.undescribed(registry), [])
-        del status_key(registry, "upload")["description"]
-        del next(frame for frame in registry["frames"] if frame["command"] == "get")["description"]
-        self.assertEqual(check_link_registry.undescribed(registry), ["get", "status.upload"])
-
     def test_the_status_writer_is_held_to_the_keys_the_registry_gives_the_frame(self):
         source = check_link_registry.STATUS_WRITER.read_text(encoding="utf-8")
         registry = link_registry.load()

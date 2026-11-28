@@ -1,535 +1,493 @@
 {
   "title": "skyBlip companion link registry (v1)",
-  "description": "Every frame on the companion link's config, log and peer endpoints, and the number each of its keys travels under. A frame is one CBOR map (RFC 8949) in one write or one notification, in one grammar every reader of the link holds to: the map's keys unsigned and ascending, every head in its shortest form and its argument within 32 bits, definite lengths only, no floats, no tags, no null, and nothing nested but an array of unsigned integers. Text is UTF-8: the firmware writes nothing else and every reader refuses a malformed sequence. link.v1.vectors.json holds what the readers refuse and what the clients' encoders refuse, and the firmware, blip.py and the server each test against it. Key 0 is 'command' in every frame and is not listed under 'keys': its value is the 'code' of a frame below, which says which frame this is and therefore which key table applies. A frame's 'keys' list every other key it may carry, each with its 'name' (what a client shows and accepts), its 'number', assigned once and never reused within the frame, and its 'type': 'unsigned' and 'integer' (a CBOR unsigned or negative integer; 'unsigned' is never negative), 'boolean', 'text' (UTF-8, only for free text a person reads or types), 'bytes' (a byte string, never hex or base64; 'bytes' with a number is its fixed length), 'unsigned_array' (an array of unsigned integers) and 'enum' (an unsigned integer whose names are the values of the enum named by 'enum'). Every frame and every key has a 'description': what it means, when it is present and the range it takes. A key with 'required' true is in every frame of its command that carries keys: the unit's answer where the host asks with the bare command, the host's own frame where only the host sends one. A frame with 'keys_of' shares the key table of the frame it names, so the same key is the same number in both: 'set', 'config' and 'defaults' are one table, so a 'defaults' reply with its command swapped is a 'set', and 'radio' is the radio group of 'diagnostics'. 'endpoint' is the characteristic it travels on, 'sender' who writes it: 'host' (a page, blip.py), 'unit', or 'both' when the host asks with the bare command and the unit answers under the same one. On the peer endpoint the unit is a skyBlip Bravo and the host the skyBlip Go paired with it. Under 'enums', each value has a 'name' and a 'code'; 'mirrors' names the C++ enum whose numbering the codes are and, under 'off_the_wire', the enumerators the link never carries, and a value's 'mirrors' its enumerator. firmware/test/core/test_link_mirrors.cpp holds them to it both ways: each code to its enumerator, and the enum to the registry through a switch over every value named here, which -Wswitch refuses to compile once the C++ enum gains one the registry lacks. schemas/activation.v1.schema.json says what the activation signatures cover and the JSON the browser posts to the server. scripts/link_registry.py generates firmware/core/comms/link_registry.h, firmware/simulator/world/link_names.h, firmware/test/core/test_link_mirrors.cpp and server/app/javascript/skyblip/link_registry.js from this file, and scripts/check_link_registry.py fails when one of them differs from what it would write, when a frame or a key has no description, and when firmware/products/common/services/config_reports.cpp writes the status frame other than its keys say. firmware/test/products/common/test_link_registry.cpp drives the product through every command of the config and log endpoints and holds every frame the unit sends to this file, its keys, their types, byte widths and codes, and the required ones present, and holds the unit to reading every key a host frame lists. firmware/test/products/common/test_peer_frames.cpp pins the peer frames byte for byte at their widest. A unit refuses as invalid a command carrying a key its frame does not list, or any key at all on a bare ask. scripts/blip_frames.py, which scripts/blip.py speaks through, reads this file directly.",
   "frames": [
     {
       "command": "acknowledgement", "code": 0, "endpoint": "config", "sender": "unit",
-      "description": "Unit to host on the config endpoint: the verdict on a command that has no reply of its own, the refusal of any config command, and a prompt standing on the glass and its verdict, a log erase's included. 11 bytes at its widest, so every link carries it.",
       "keys": [
-        {"name": "acknowledge", "number": 1, "type": "boolean", "required": true, "description": "The command was carried out. False is a refusal, or a prompt waiting on the glass when pending is true"},
-        {"name": "pending", "number": 2, "type": "boolean", "description": "Present only as true: a prompt stands on the glass under the word in reason. One press answers it with the command's verdict, a tap of the Go's pad answers cancelled, thirty seconds expired and a take-off in_flight, and the asking link dropping takes it without an answer. No command renews it: the thirty seconds run from the staging, and a command that would stage another prompt while it stands is refused prompt_pending. After a refusal on the device answers cancelled, every command from that link that would stage a prompt is refused refused_on_device until the link drops"},
-        {"name": "reason", "number": 3, "type": "enum", "enum": "reason", "description": "The word for the verdict, the refusal or the prompt, from the one enumeration every frame shares. Absent only on the verdict of a set the presses stored"},
-        {"name": "by", "number": 4, "type": "unsigned", "description": "On a claimed refusal, the link session id of the central that holds the claim: one central at a time commands the unit"}
+        {"name": "acknowledge", "number": 1, "type": "boolean", "required": true},
+        {"name": "pending", "number": 2, "type": "boolean"},
+        {"name": "reason", "number": 3, "type": "enum", "enum": "reason"},
+        {"name": "by", "number": 4, "type": "unsigned"}
       ]
     },
     {
-      "command": "get", "code": 1, "endpoint": "config", "sender": "host", "keys": [],
-      "description": "Host to unit, a bare ask for the stored settings, answered by a config frame."
+      "command": "get", "code": 1, "endpoint": "config", "sender": "host", "keys": []
     },
     {
       "command": "config", "code": 2, "endpoint": "config", "sender": "unit",
-      "description": "Unit to host, the answer to get: the stored settings a host may change, the settings contract's version, the unit's address and its mapping table, and the tag of the unit it is paired with, in one frame of at most 41 bytes. config, set and defaults share this key table, and so do the Go and Bravo: each key says which product stores it, and Bravo answers config with its own keys and ignores the rest of a set (#176). The two per-unit trims, battery_offset_mv and frequency_trim_e1_ppm, are written by a host and never returned. The radar's range and plot and the Go's power switch are stored settings with no key here: they are set on the device's own menu. address is absent until the unit is activated, paired_tag while it is not paired, and every other key but the trims is always present, aircraft_address as 0 while it is unset. Keys 5 and 6, alarm_enabled and alarm_volume, are retired and never reused: alarm replaced both, and a set that carries them is answered as if they were absent. alarm_from_go is Bravo's alone and annunciator_fitted the Go's, and both are read-only.",
       "keys": [
-        {"name": "version", "number": 1, "type": "unsigned", "description": "The settings contract, 1 (products/skyblip_go/settings.h, kCurrentVersion): it moves when a key changes meaning, not when the flash layout does. Always in config, never in defaults, and ignored in a set. Sent by the Go"},
-        {"name": "address", "number": 2, "type": "unsigned", "description": "The unit's own 24-bit ADS-L address: the manufacturer prefix 0x00 followed by the 16-bit serial skyblip.eu signed at activation (schemas/activation.v1.schema.json). The unit transmits under it while aircraft_address is unset, and under aircraft_address in table 5 while it is set (ADS-L F.2.3). Either way it is this address that names the unit, here and in its Bluetooth name. Absent until the unit is activated, so a page reads its presence as activated. Read-only: the unit re-verifies its unlock code at every boot, and a set carrying it is ignored. Sent by the Go only: Bravo has no ADS-L address (#184)"},
-        {"name": "address_mapping_table", "number": 3, "type": "unsigned", "description": "ADS-L address mapping table (issue 2 F.2.2), 0 to 63: 0=random/privacy, 1-4 reserved, 5=ICAO, 6=FLARM, 7=OGN-Tracker, 8=FANET, 9+ manufacturer pages, each a registry-assigned 8-bit prefix and a 16-bit base address. The table of address: a constant 58 on this device, manufacturer page 49 with prefix 0x00 as the ADS-L registry assigned it, so address is that prefix and the unit's serial. While aircraft_address is set the unit transmits table 5 instead, and this key still says 58. Present whether or not the unit is activated. Read-only: a set carrying it is ignored. Sent by the Go only"},
-        {"name": "aircraft_type", "number": 4, "type": "unsigned", "description": "ADS-L aircraft category, 0 to 17. A set past 17 is refused out_of_range. Stored by the Go"},
-        {"name": "units", "number": 7, "type": "enum", "enum": "units", "description": "nautical (nautical miles, knots) or metric (kilometres, km/h): what every distance and speed on the glass is printed in, the radar's range ring, the nearby page's distance column and the six-pack's speed dial. Altitudes and vertical speeds stay in feet whatever this says. A device ships on nautical. Stored by the Go"},
-        {"name": "callsign", "number": 8, "type": "text", "description": "The aircraft's registration as the radio says it: up to nine characters of A to Z, 0 to 9, dash and blank, the ones the radar menu types. A set with any other character is refused invalid, and a longer one out_of_range. Empty, the default, transmits no name, so an address a receiver cannot resolve stays anonymous. Otherwise the unit transmits it once every ten seconds under ADS-L payload 66 (core/timing/README.md). Stored by the Go"},
-        {"name": "battery_offset_mv", "number": 9, "type": "integer", "description": "From -250 to 250, past which a set is refused out_of_range. The per-unit battery gauge trim in millivolts, added to every reading before a state of charge or a cutoff is read from it, and set once on the production line against a bench supply (core/power/battery.h says why the bound is 250). Written by a host only: config and defaults never carry it. Stored by the Go"},
-        {"name": "frequency_trim_e1_ppm", "number": 10, "type": "integer", "description": "From -100 to 100, past which a set is refused out_of_range. The radio's centre-frequency trim in tenths of a ppm, positive upwards, applied to every dwell the SX1262 arms. The board fits a TCXO, so 0 is the design intent: the trim answers a batch of references far outside their datasheet, and is set only against a spectrum analyser or a frequency counter. Inside the bound the carrier stays inside ERC 70-03 band h1.4 (868.0 to 868.6 MHz). Written by a host only: config and defaults never carry it. Stored by the Go"},
-        {"name": "aircraft_address", "number": 11, "type": "unsigned", "description": "The 24-bit ICAO address of the aircraft's own Mode-S transponder, 0 to 16777215, past which a set is refused out_of_range. 0, the default, is unset, and a set of 0 clears it, which the glass confirms as it confirms every set. The traffic table refuses this address under table 5, so the aircraft's own transponder is not traffic (firmware/core/traffic/README.md). On the Go it is also the address the unit transmits under: while it is set, every ADS-L payload goes out in table 5 with this address in place of address (ADS-L F.2.3), and a set of 0 puts address back on the next burst. The Go refuses 16777215 out_of_range too, because ICAO never assigns 24 ones (Annex 10 Volume III, Appendix to Chapter 9, 5.2 f). It refuses not_own_transponder a set of any other address than the one a paired, live Bravo names as the aircraft's own transponder on the ground (own_transponder in health), because F.2.3 asks the ADS-L system to disallow an inconsistent configuration. A set of 0 is never refused for that, because F.2.3 asks for the setting to be revertible. Always in config and defaults. Stored by the Go and by Bravo, which only filters it and takes any 24-bit value"},
-        {"name": "alarm", "number": 12, "type": "enum", "enum": "alarm", "description": "What a traffic alarm does, each step adding to the one before: off interrupts nothing, visual takes the Go's glass to the radar and flickers Bravo's lamp, soft and loud also sound the buzzer at that loudness and pulse the haptic. Off and visual leave the radar's marks and the NMEA alarm levels to an EFB as they are. A Go with neither a buzzer nor a haptic, a Go that is not a Go+, says annunciator_fitted false, ships on visual and refuses soft and loud out_of_range unless it is paired with a Bravo: its soft and loud are then BRAVO SOFT and BRAVO LOUD, which sound on Bravo alone. It switches to loud when it pairs, defaults to loud while paired, and comes back to visual from soft or loud when it unpairs. Every other unit ships on loud. While Bravo is paired with a Go, the Go's alarm sets both units: Bravo's config carries that Go's alarm with alarm_from_go true, and Bravo refuses set_on_go a set that carries alarm, so its own alarm, the one it plays again once unpaired, stays as it was before the pairing. Stored by the Go and by Bravo"},
-        {"name": "alarm_from_go", "number": 13, "type": "boolean", "description": "Bravo is paired with a Go, so alarm is that Go's, the last its peer_claim gave, link down included, and a set that carries alarm is refused set_on_go. Always in Bravo's config, never in defaults, and ignored in a set. Sent by Bravo only"},
-        {"name": "annunciator_fitted", "number": 14, "type": "boolean", "description": "The Go has a buzzer or a haptic motor, so it can sound an alarm itself (products/common/alarm.h, can_sound). False on a plain Go, whose soft and loud are BRAVO SOFT and BRAVO LOUD and sound on its paired Bravo alone. Worked out at every boot from the parts the board's probes found. Always in the Go's config, never in defaults, and ignored in a set. Sent by the Go only"},
-        {"name": "paired_tag", "number": 15, "type": "unsigned", "description": "The tag of the unit this one is paired with, 0 to 65535: on a Go the Bravo it pinned, on a Bravo the Go it pinned. The tag is the low 16 bits of that unit's Bluetooth address, the four hex digits it advertises and the bluetooth_tag of its identity frame. Absent while the unit is not paired, never in defaults, and ignored in a set: pair changes it. Sent by the Go and by Bravo"}
+        {"name": "version", "number": 1, "type": "unsigned"},
+        {"name": "address", "number": 2, "type": "unsigned"},
+        {"name": "address_mapping_table", "number": 3, "type": "unsigned"},
+        {"name": "aircraft_type", "number": 4, "type": "unsigned"},
+        {"name": "units", "number": 7, "type": "enum", "enum": "units"},
+        {"name": "callsign", "number": 8, "type": "text"},
+        {"name": "battery_offset_mv", "number": 9, "type": "integer"},
+        {"name": "frequency_trim_e1_ppm", "number": 10, "type": "integer"},
+        {"name": "aircraft_address", "number": 11, "type": "unsigned"},
+        {"name": "alarm", "number": 12, "type": "enum", "enum": "alarm"},
+        {"name": "alarm_from_go", "number": 13, "type": "boolean"},
+        {"name": "annunciator_fitted", "number": 14, "type": "boolean"},
+        {"name": "paired_tag", "number": 15, "type": "unsigned"}
       ]
     },
     {
-      "command": "defaults", "code": 3, "endpoint": "config", "sender": "both", "keys_of": "config",
-      "description": "Host to unit, a bare ask, answered under defaults with the settings a pilot can set as a new unit ships them: aircraft_type, units, callsign, aircraft_address and alarm, so the reply with its command swapped for set puts a unit back on its defaults. version, the address keys, the per-unit trims, the radar's range and plot and the power switch are not in it."
+      "command": "defaults", "code": 3, "endpoint": "config", "sender": "both", "keys_of": "config"
     },
     {
-      "command": "set", "code": 4, "endpoint": "config", "sender": "host", "keys_of": "config",
-      "description": "Host to unit: the keys of config to change, all or none. A value out of range is refused out_of_range, a wrong type or a callsign the menu cannot type invalid, an aircraft_address that is not the transponder a paired Bravo names not_own_transponder, and nothing is stored. version, address, address_mapping_table, alarm_from_go and annunciator_fitted are read-only and ignored. A paired Bravo refuses set_on_go a set that carries alarm, because its Go sets the alarm for both. Refused low_power while the cell is below the settings write rule, and in_flight while the unit is airborne. A take-off cancels a staged set. Otherwise the unit asks on its glass under confirm, and one press stores the change and answers an acknowledgement with no reason. A trusted browser (trust_browser) is not asked: the change is stored at once and answered the same way, in flight too. While a prompt stands it is refused prompt_pending, and after a refusal on the device refused_on_device, until the link drops."
+      "command": "set", "code": 4, "endpoint": "config", "sender": "host", "keys_of": "config"
     },
     {
       "command": "status", "code": 5, "endpoint": "config", "sender": "both",
-      "description": "Asked with the bare command, and the one frame the unit also sends without being asked: while a link is up, a change of flight state, a charging flip, a change of power level, a five-percent step of the state of charge, a change of bravo, a change of own_transponder or a change of no_tx pushes it to every subscribed central. With every key at its widest it is 38 bytes, and 20 without own_transponder, its callsign and its category, the payload every link guarantees: both pinned byte for byte in firmware/test/products/common/test_comms_report.cpp. So every status fits a link that never exchanged its MTU, bravo and no_tx included, except the one a unit on the ground sends while it hears its own transponder, which such a link drops: a push silently, an ask with small_mtu. Key 7, die_temperature_c, is retired and never reused: the dump carries the die temperature, and the 4 bytes it cost let no_tx fit. It carries what a pilot's screen shows and nothing a bench reads: why the device came up is reset and whether a gauge is fitted is battery_valid in diagnostics, the address and the callsign are config's. A key with no reading behind it is absent, never a zero. The firmware writes the keys in ascending number, and scripts/check_link_registry.py holds firmware/products/common/services/config_reports.cpp to this table: the keys, their order, their types and which may be absent.",
       "keys": [
-        {"name": "flight", "number": 1, "type": "enum", "enum": "flight", "required": true, "description": "The confirmed flight state. A firmware install, a recovery, a power-off, a cold start, a log request, a set and an activated unit's activation are refused while this reads airborne, and go ahead on ground and on unknown, a unit with no fix since boot"},
-        {"name": "upload", "number": 2, "type": "boolean", "required": true, "description": "A firmware upload window is open and the unit is not airborne: one press after dfu opens it for ten minutes, and a take-off, its ten minutes running out, a cancel on the device, the claim holder's link dropping or the upload landing closes it"},
-        {"name": "battery_percent", "number": 3, "type": "unsigned", "description": "0 to 100, the state of charge read on the discharge curve, 0 at 3200 mV, where the unit takes itself down. Absent until the gauge has a reading of the cell: for ever on a board with no divider, and while the cable is in, because the divider reads the USB rail there"},
-        {"name": "charging", "number": 4, "type": "boolean", "required": true, "description": "The cable is in. No pin says when the charge ends, so a full cell on the cable still reads true"},
-        {"name": "power_level", "number": 5, "type": "enum", "enum": "power_level", "required": true, "description": "What core/power's cutoff rule made of the cell: low below 3600 mV, critical below 3500 mV and flat below 3200 mV, each entered after three consecutive readings below it and left after three back above it by 35 mV (core/power/cutoff.h). low asks for a charger, critical refuses every settings write, flat is the unit taking itself down, and unknown is no believable reading yet. The glass prints OK, LOW, CRITICAL, FLAT and --"},
-        {"name": "went_dark_flat", "number": 6, "type": "boolean", "required": true, "description": "The last time this unit went dark it was for a flat cell: the cutoff took it down, or a switch-on was refused below the boot lockout. The glass says FLAT BATTERY until a charger wakes the unit, and this outlives that frame: true for the whole of the one boot that followed, false from the boot after. The self-test page prints the same fact as WAS FLAT"},
-        {"name": "bravo", "number": 8, "type": "enum", "enum": "bravo", "description": "What a Go paired with a Bravo makes of its Bravo's health frames: live, waiting while Bravo is still coming up, before it has been live since the Go booted or paired and before the Go has taxied, or why it is lost, link_down, receiver_down or no_utc, which the glass shows reversed in its top-right corner. Absent on a unit that is not paired"},
-        {"name": "own_transponder", "number": 9, "type": "unsigned", "description": "The 24-bit ICAO address of the transponder Bravo takes for the aircraft's own, while the unit's confirmed flight state is ground: on Bravo from what it hears, on a Go from its live Bravo's health. A page proposes it as aircraft_address, and the pilot's save stores it, as the Go's AIRCRAFT menu does. Absent while no emitter qualifies, in flight, and with no fix, because a wingman aloft is as loud as the aircraft's own"},
-        {"name": "own_transponder_callsign", "number": 10, "type": "text", "description": "own_transponder's identification, at most eight characters, written as the registration it spells where its address block gives the nationality mark: FJABC heard from France's block is F-JABC, as the Go's AIRCRAFT menu shows and stores it. Absent without own_transponder, and until its identification is heard"},
-        {"name": "own_transponder_category", "number": 11, "type": "unsigned", "description": "The ADS-L aircraft category, as config's aircraft_type, that protocol::adsb_emitter_to_own_category maps own_transponder's emitter category into, as health carries it. Absent without own_transponder, and while it is 0, no category"},
-        {"name": "no_tx", "number": 12, "type": "enum", "enum": "no_tx", "description": "Go only. Why the Go transmits no ADS-L position, as its glass says it beside NO TX on every page: the first requirement of firmware/core/timing/README.md (The transmit gate) unmet for 10 s, the radio from boot and the rest from 10 s after the first fix. With held, the Status still goes out. Absent while the Go transmits, through a shorter gap, before that first fix, and always on Bravo, which transmits nothing. A change pushes status"}
+        {"name": "flight", "number": 1, "type": "enum", "enum": "flight", "required": true},
+        {"name": "upload", "number": 2, "type": "boolean", "required": true},
+        {"name": "battery_percent", "number": 3, "type": "unsigned"},
+        {"name": "charging", "number": 4, "type": "boolean", "required": true},
+        {"name": "power_level", "number": 5, "type": "enum", "enum": "power_level", "required": true},
+        {"name": "went_dark_flat", "number": 6, "type": "boolean", "required": true},
+        {"name": "bravo", "number": 8, "type": "enum", "enum": "bravo"},
+        {"name": "own_transponder", "number": 9, "type": "unsigned"},
+        {"name": "own_transponder_callsign", "number": 10, "type": "text"},
+        {"name": "own_transponder_category", "number": 11, "type": "unsigned"},
+        {"name": "no_tx", "number": 12, "type": "enum", "enum": "no_tx"}
       ]
     },
     {
       "command": "timing", "code": 6, "endpoint": "config", "sender": "both",
-      "description": "The bench's slot timing report, asked with the bare command (core/timing/slot_timing_statistics.h): the PPS and dwell histograms and the executor's switching figures, since boot. One frame on a 182-byte link, 147 bytes at its widest, and consecutive parts on a narrower one. Refused no_statistics where no accumulator is wired, and small_mtu on a link too narrow for one histogram.",
       "keys": [
-        {"name": "part", "number": 1, "type": "unsigned", "required": true, "description": "Frame index within one answer, from 0"},
-        {"name": "more", "number": 2, "type": "boolean", "required": true, "description": "Another frame follows. Exactly one frame per answer carries false"},
-        {"name": "pps_us", "number": 3, "type": "unsigned_array", "description": "Counts of PPS interval errors in seven buckets, signed and symmetric about zero, edged at kRetuneUs (30 us), kSwitchMarginUs and kSwitchRetuneUs (core/timing/slot_timing_statistics.h). An error past the widest edge lands in the outermost bucket"},
-        {"name": "pps_worst_us", "number": 4, "type": "integer", "description": "The PPS interval error of the largest magnitude since boot, signed, in microseconds"},
-        {"name": "pps_samples", "number": 5, "type": "unsigned", "description": "PPS intervals counted in pps_us"},
-        {"name": "dwell_us", "number": 6, "type": "unsigned_array", "description": "Counts of dwell phase errors, from the armed instant to the burst keying, in the seven buckets of pps_us"},
-        {"name": "dwell_worst_us", "number": 7, "type": "integer", "description": "The dwell phase error of the largest magnitude since boot, signed, in microseconds"},
-        {"name": "dwell_samples", "number": 8, "type": "unsigned", "description": "Dwell phases counted in dwell_us"},
-        {"name": "holdover_events", "number": 9, "type": "unsigned", "description": "Times the PPS stream broke since boot: a lost lock, or two edges more than 1.5 s apart or out of order. Such an interval is not a sample for pps_us"},
-        {"name": "missed", "number": 10, "type": "unsigned", "description": "Dwells that carried a plan and closed without the outcome they were armed for"},
-        {"name": "refused", "number": 11, "type": "unsigned", "description": "Plans never armed because the hour's air-time budget was spent (core/timing/transmit.h)"},
-        {"name": "switch_hop_us", "number": 12, "type": "unsigned", "description": "The executor's slowest M-band channel hop since boot, in microseconds, the figure kSwitchRetuneMs is sized from"},
-        {"name": "switch_to_o_band_us", "number": 13, "type": "unsigned", "description": "The executor's slowest change from the M band to the O band since boot, in microseconds"},
-        {"name": "switch_to_m_band_us", "number": 14, "type": "unsigned", "description": "The executor's slowest change from the O band back to the M band since boot, in microseconds"},
-        {"name": "late_dwells", "number": 15, "type": "unsigned", "description": "Dwells armed ahead that were still not listening at their start"}
+        {"name": "part", "number": 1, "type": "unsigned", "required": true},
+        {"name": "more", "number": 2, "type": "boolean", "required": true},
+        {"name": "pps_us", "number": 3, "type": "unsigned_array"},
+        {"name": "pps_worst_us", "number": 4, "type": "integer"},
+        {"name": "pps_samples", "number": 5, "type": "unsigned"},
+        {"name": "dwell_us", "number": 6, "type": "unsigned_array"},
+        {"name": "dwell_worst_us", "number": 7, "type": "integer"},
+        {"name": "dwell_samples", "number": 8, "type": "unsigned"},
+        {"name": "holdover_events", "number": 9, "type": "unsigned"},
+        {"name": "missed", "number": 10, "type": "unsigned"},
+        {"name": "refused", "number": 11, "type": "unsigned"},
+        {"name": "switch_hop_us", "number": 12, "type": "unsigned"},
+        {"name": "switch_to_o_band_us", "number": 13, "type": "unsigned"},
+        {"name": "switch_to_m_band_us", "number": 14, "type": "unsigned"},
+        {"name": "late_dwells", "number": 15, "type": "unsigned"}
       ]
     },
     {
       "command": "flash", "code": 7, "endpoint": "config", "sender": "both",
-      "description": "The durable-write window's bench figures, asked with the bare command (core/timing/durable_write.h): how the settings writes were placed against the radio's dwells since boot. Refused no_statistics where no window is wired.",
       "keys": [
-        {"name": "writable", "number": 1, "type": "boolean", "required": true, "description": "The power rule allows a settings write now (core/power/cutoff.h)"},
-        {"name": "requests", "number": 2, "type": "unsigned", "required": true, "description": "Changes that asked for a durable write since boot"},
-        {"name": "writes", "number": 3, "type": "unsigned", "required": true, "description": "Writes those changes cost: requests over writes is the coalescing ratio"},
-        {"name": "forced", "number": 4, "type": "unsigned", "required": true, "description": "Writes that could not be placed outside a dwell inside the bound and were forced"},
-        {"name": "worst_wait_ms", "number": 5, "type": "unsigned", "required": true, "description": "The longest a change waited for its write, from the oldest unwritten change"},
-        {"name": "pending", "number": 6, "type": "boolean", "required": true, "description": "A change is waiting for its write now"},
-        {"name": "budget_ms", "number": 7, "type": "unsigned", "required": true, "description": "kWorstWriteMs, the longest one settings write may take, which a placed write keeps clear of the next dwell"},
-        {"name": "bound_ms", "number": 8, "type": "unsigned", "required": true, "description": "kDeferCeilingMs, the longest a change may wait before its write is forced"}
+        {"name": "writable", "number": 1, "type": "boolean", "required": true},
+        {"name": "requests", "number": 2, "type": "unsigned", "required": true},
+        {"name": "writes", "number": 3, "type": "unsigned", "required": true},
+        {"name": "forced", "number": 4, "type": "unsigned", "required": true},
+        {"name": "worst_wait_ms", "number": 5, "type": "unsigned", "required": true},
+        {"name": "pending", "number": 6, "type": "boolean", "required": true},
+        {"name": "budget_ms", "number": 7, "type": "unsigned", "required": true},
+        {"name": "bound_ms", "number": 8, "type": "unsigned", "required": true}
       ]
     },
     {
-      "command": "radio", "code": 8, "endpoint": "config", "sender": "both", "keys_of": "diagnostics",
-      "description": "Asked with the bare command: the radio group of diagnostics alone, answered under radio with the keys of diagnostics. Unlike the whole dump it is answered before a dump has been collected, since a radio that has heard nothing truthfully has zero receptions."
+      "command": "radio", "code": 8, "endpoint": "config", "sender": "both", "keys_of": "diagnostics"
     },
     {
       "command": "diagnostics", "code": 9, "endpoint": "config", "sender": "both",
-      "description": "One dump, one table behind it (firmware/core/comms/diagnostics.h). Asked with the bare command and answered as one frame per subsystem, or more where the negotiated payload cannot carry a subsystem whole: every frame carries group, part and more, no frame mixes two groups, and no frame exceeds the payload the asking central negotiated. Asking before the device has collected a dump is refused no_statistics, since a device must not report health it has not measured. Nothing here is reset by being read. Each key's description starts with the group it belongs to. At their widest the adsb group is 284 bytes, the radio group 179 and the capture group 78. A unit whose flash holds a capture ring answers the capture group, so a page reads whether a capture runs and what one costs before it asks for one. Key 53, the adsb group's invalid, is retired and never reused: crc and unsupported split it.",
       "keys": [
-        {"name": "group", "number": 1, "type": "enum", "enum": "group", "required": true, "description": "The subsystem every field in this frame belongs to, in this order."},
-        {"name": "part", "number": 2, "type": "unsigned", "required": true, "description": "Frame index within one answer, from 0. A group that does not fit the negotiated payload spans consecutive parts"},
-        {"name": "more", "number": 3, "type": "boolean", "required": true, "description": "Another frame follows. Exactly one frame per answer carries false"},
-        {"name": "uptime_s", "number": 4, "type": "unsigned", "description": "system. Seconds since boot, the pass's 32-bit millisecond clock over 1000, so it wraps at 49.7 days"},
-        {"name": "reset", "number": 5, "type": "enum", "enum": "reset", "description": "system. Why the device came up (core/power/reset_reason.h)."},
-        {"name": "link_drops", "number": 6, "type": "unsigned", "description": "system. Config endpoint frames the unit could not send: wider than the asking link's payload, refused by the controller, or left incomplete by a writer. The log endpoint counts its own, which are not in this"},
-        {"name": "noise_dbm", "number": 7, "type": "integer", "description": "radio. The measured noise floor, core/timing::NoiseFloor, in dBm, from -128 to 127. A diagnostic and nothing else: nothing on this device defers a burst to what it hears, so a loud site is reported rather than transmitted around (firmware/core/timing/README.md)"},
-        {"name": "duty_permille", "number": 8, "type": "unsigned", "description": "radio. Parts per thousand, 0 to 1000, of the transmit allowance spent over the hour's sliding window (EN 300 220-2 V3.3.1 Table 4 band M, 1%). The declared channel-access route, and the only rule that refuses a burst"},
-        {"name": "rx_ok", "number": 9, "type": "unsigned", "description": "radio. Frames received and decoded"},
-        {"name": "rx_bad", "number": 10, "type": "unsigned", "description": "radio. Receptions that are a fault: a frame that framed, was attempted and was refused, plus the integrity failures an error correction could not rescue. Not a burst nothing was attempted on (rx_wait), not a message type this firmware does not implement (rx_type), not a burst that named no system at all (rx_unframed), not a frame keyed on a second we disagree with (rx_miskeyed), and not a transmission of ours that never completed (tx_lost)"},
-        {"name": "rx_wait", "number": 11, "type": "unsigned", "description": "radio. Frames no decode was attempted on, because an ALP-TAS position is coded relative to the receiver and keyed on the UTC second, so it needs a fix and a date of our own. Climbs on a device still acquiring next to a transmitting neighbour, which is correct behaviour and not a failure"},
-        {"name": "rx_type", "number": 12, "type": "unsigned", "description": "radio. Frames that framed and carried a message type this firmware does not implement: ALP-TAS reads its 2024 position frame and nothing else, so a SoftRF interleaving Air V6 with Air V7 lands here. The neighbour's dialect, not our failure"},
-        {"name": "rx_unframed", "number": 13, "type": "unsigned", "description": "radio. Bursts that held the shared sync window and decoded too cleanly to be noise, but whose sync tail named neither M-band system. A neighbour on another dialect, or a receiver framing at the wrong offset: either way not a frame this firmware refused"},
-        {"name": "rx_miskeyed", "number": 14, "type": "unsigned", "description": "radio. ALP-TAS frames whose CRC held and whose sender keyed them on a second inside 18 s of ours but not ours: the key stage moves every 16 s and the frame carries the low 4 bits of its own second, so a clock disagreement is reported as the offset it is rather than as a decode failure. Climbing here means one of the two clocks is wrong, not the radio"},
-        {"name": "rx_noise", "number": 15, "type": "unsigned", "description": "radio. What the band's own noise framed: a sync window that filled with something carrying no frame at all. The floor under every other reception counter, and the one that tells a deaf receiver from an empty sky"},
-        {"name": "rx_named", "number": 16, "type": "unsigned", "description": "radio. Bursts that framed and carried an aircraft's registration instead of its position: ADS-L payload 66, OGN's, read for the callsign and filed under the sender's address. Counted apart from rx_ok, which counts positions"},
-        {"name": "tx_ok", "number": 17, "type": "unsigned", "description": "radio. Bursts the executor reported as transmitted"},
-        {"name": "tx_lost", "number": 18, "type": "unsigned", "description": "radio. Bursts of ours that were armed and never completed: the dwell ran out, or the radio's transmit timeout did. Never a reception"},
-        {"name": "tx_named", "number": 19, "type": "unsigned", "description": "radio. How many of the bursts in tx_ok carried own-ship's registration rather than a position: the callsign goes on the air once every ten seconds, in slot 1's tail (core/timing/README.md)"},
-        {"name": "tx_keyed_us", "number": 20, "type": "unsigned", "description": "radio. Microseconds the last burst held the carrier keyed, measured by the executor rather than budgeted"},
-        {"name": "tx_span_us", "number": 21, "type": "unsigned", "description": "radio. Microseconds from arming the last burst to the radio reporting it sent, which is the keyed time plus everything around it"},
-        {"name": "range_refused", "number": 22, "type": "unsigned", "description": "radio. Receptions core/traffic refused because the position they claimed was further away than this radio can hear (core/traffic/sanity.h). A rate that climbs is a receiver at the edge of its link budget or a decoder that is silently miscorrecting"},
-        {"name": "dio1_armed", "number": 23, "type": "boolean", "description": "radio. The executor holds a rising-edge interrupt on the SX1262's DIO1 and sleeps on it between events. False on the host executor, which has no interrupt line, and on silicon when the GPIO driver refused the trigger: the executor then reads DIO1 every 200 us instead"},
-        {"name": "dio1_edges", "number": 24, "type": "unsigned", "description": "radio. DIO1 rising edges the interrupt handler saw since boot. Near rx and tx events combined on a healthy line; zero with dio1_armed true is a trigger that never fires"},
-        {"name": "dio1_missed", "number": 25, "type": "unsigned", "description": "radio. Events a status read found while DIO1 still read low: a TxDone read in the tail of a burst, the 4 ms safety poll, or the drain at a dwell's end. Rising with tx_ok means DIO1 trails TxDone, rising with rx_ok means it trails RxDone too"},
-        {"name": "tracked", "number": 26, "type": "unsigned", "description": "traffic. Aircraft currently in the table, after ageing out, at most 48"},
-        {"name": "alarm", "number": 27, "type": "unsigned", "description": "traffic. The alarm level standing now: 0 none, 1 advisory (core/traffic/alarm.h)"},
-        {"name": "fixes", "number": 28, "type": "unsigned", "description": "gnss. Solutions own-ship took from the receiver since boot, with a fix or without. Zero on a device whose receiver is wired but silent"},
-        {"name": "valid", "number": 29, "type": "boolean", "description": "gnss. Whether own-ship currently holds a valid fix"},
-        {"name": "baud", "number": 30, "type": "unsigned", "description": "gnss. The rate the unit talks to the receiver at: the devicetree's rate until autobaud had to move. A receiver silently at another rate is a GNSS-less device that looks fitted"},
-        {"name": "config", "number": 31, "type": "enum", "enum": "gnss_config", "description": "gnss. Where the receiver's configuration sequence stands (ports::GnssConfigStage, run by hardware/parts/l76k): idle before it starts, restarting, waking, identifying by the $PCAS06 banner, sending the $PCAS sentences, verifying that the receiver obeys them, confirming while a raised port rate waits for its first sentence, then sending and verifying the two sentences that ask for 2 Hz at 115200, then ready; degraded while a part that refused the rate the product asked, sat at 9600 when 2 Hz was asked, or talked and did not obey waits out its backoff before the next recovery (receiver_recoveries); probing while a silent part is listened for at every rate, every 10 s; resetting while its RESET_N is held low after three silent rounds."},
-        {"name": "raises", "number": 32, "type": "unsigned", "description": "gnss. Times the driver asked the receiver to move to 115200 baud with $PCAS01, which it does only after the receiver passed verification and only on a port that can retune"},
-        {"name": "raise_fallbacks", "number": 33, "type": "unsigned", "description": "gnss. Raises after which no sentence checksummed at the new rate inside the 3 s verify window, so the port went back to the rate before: a receiver that ignored $PCAS01, which never acknowledges"},
-        {"name": "solution_phase_ms", "number": 34, "type": "unsigned", "description": "gnss. Milliseconds after the latched PPS edge at which own-ship last published a solution, modulo 1000 (products/common/services/ownship.cpp). A solution that lands past the 450 ms direct slot start is read as a second old and its burst refused. Absent while PPS is not locked"},
-        {"name": "overruns", "number": 35, "type": "unsigned", "description": "gnss. Times the UART interrupt read bytes from the receiver that its receive ring had no room for, and dropped them (hardware/platform/zephyr/io.h): a service pass that stalled longer than the ring holds at the port's rate"},
-        {"name": "identified", "number": 36, "type": "boolean", "description": "gnss. The receiver answered the $PCAS06 handshake and named itself. False means an unidentified part, still configured, but a $PCAS dialect we cannot confirm"},
-        {"name": "firmware", "number": 37, "type": "text", "description": "gnss. The receiver's own firmware banner, at most 23 characters of printable ASCII, e.g. URANUS5,V5.1.0.0. Empty when it never introduced itself"},
-        {"name": "reject", "number": 38, "type": "enum", "enum": "reject", "description": "gnss. Why the last solution was not accepted as a fix (core/gnss/validity.h), none when it was"},
-        {"name": "rejected", "number": 39, "type": "unsigned", "description": "gnss. Solutions refused since boot, one event per run of the same reason"},
-        {"name": "residual_m", "number": 40, "type": "unsigned", "description": "gnss. The extrapolation residual in metres, saturating at 65535: the constant-turn model own-ship is carried by, run over the interval that just elapsed and measured against the fix that closed it. Absent rather than zero when there is no pair of consecutive fixes to measure, because 0 m is what a perfect prediction reports"},
-        {"name": "cell_mv", "number": 41, "type": "unsigned", "description": "power. The battery reading in millivolts, after the per-unit trim (settings.battery_offset_mv): the cell when battery_valid, otherwise what the divider last read, 0 when the ADC gave nothing."},
-        {"name": "percent", "number": 42, "type": "unsigned", "description": "power. State of charge from the same reading, on the discharge curve, 0 to 100. 0 unless battery_valid"},
-        {"name": "battery_valid", "number": 43, "type": "boolean", "description": "power. Whether cell_mv is the cell. False with no divider, on a reading outside 1800 to 4700 mV, and on the cable, where the divider reads the USB rail."},
-        {"name": "charging", "number": 44, "type": "boolean", "description": "power. The cable is in. No pin says when the charge ends, so a full cell on the cable still reads true"},
-        {"name": "power_level", "number": 45, "type": "enum", "enum": "power_level", "description": "power. The status reply's power_level, from the same samples."},
-        {"name": "supply_warnings", "number": 46, "type": "unsigned", "description": "power. Times the nRF52840's power-failure comparator (POFCON) has fired. Any at all on a healthy cell is a supply problem or a threshold set too high, and both are bench work"},
-        {"name": "implausible", "number": 47, "type": "unsigned", "description": "power. Readings the gauge refused: at or under 1800 mV, an unpopulated or unconnected divider rather than a flat cell, or over 4700 mV, which no 4.2 V cell reaches and a rail does. On the cable or off it. cell_mv holds the last one while battery_valid is false"},
-        {"name": "die_temperature_c", "number": 48, "type": "integer", "description": "power. Die temperature in whole degrees Celsius, rounded away from zero. Absent rather than zero when no reading younger than 30 seconds exists. The same value as the status reply's"},
-        {"name": "charge", "number": 49, "type": "enum", "enum": "charge", "description": "power. Whether the die temperature allows the cell to charge (core/power/charging.h): too_cold under 5.0 C, too_hot over 60.0 C, ok between, against LilyGO's 0 to 60 C window with the die's own warmth as the margin at the cold end. Judged only on the cable with a die reading and absent otherwise, so unknown never travels."},
-        {"name": "charge_warnings", "number": 50, "type": "unsigned", "description": "power. Times the charge condition changed into too_cold or too_hot (products/common/services/power.cpp): a cable left in a cold cockpit is one warning, not one a pass"},
-        {"name": "frames", "number": 51, "type": "unsigned", "description": "adsb. 1090 MHz frames the LR2021 handed up since boot, of every downlink format: each is a preamble and the 14 bytes the part decoded behind it, valid or not (hardware/parts/lr2021). The adsb group is sent only by a unit with a 1090 MHz receiver"},
-        {"name": "frame_rate_hz", "number": 52, "type": "unsigned", "description": "adsb. Frames handed up over the last whole second, 0 after a silent one"},
-        {"name": "dropped", "number": 54, "type": "unsigned", "description": "adsb. Frames lost before the decoder: the queue to it was full (core/events/adsb.h sizes it), or the LR2021's FIFO overflowed, which counts every frame the FIFO held, since the driver clears it and starts receive again"},
-        {"name": "rearms", "number": 55, "type": "unsigned", "description": "adsb. Times the receiver went back into receive through standby after 30 s without a frame (runtime::kRadioRxSilenceCeilingMs). Climbs once every 30 s under an empty sky"},
-        {"name": "resets", "number": 56, "type": "unsigned", "description": "adsb. Times the LR2021 was reset and brought up again, after BUSY stayed high past its ceiling or a re-arm failed"},
-        {"name": "command_errors", "number": 57, "type": "unsigned", "description": "adsb. Commands the LR2021 answered CMD_FAIL or CMD_PERR in the status that opens the next frame (LR20xx datasheet Rev. 2.1, 6.7.1)"},
-        {"name": "errors", "number": 58, "type": "unsigned", "description": "adsb. The LR2021's GetErrors word at the end of its last bring-up (LR20xx datasheet Rev. 2.1, 6.7.4). Bit 0, HF_XOSC_START_ERR, and bit 2, PLL_LOCK_ERR, refuse the bring-up. The others are kept for the bench, since 1090 MHz is past the 960 MHz the LF path is specified to"},
-        {"name": "rssi_dbm", "number": 59, "type": "unsigned_array", "description": "adsb. Counts of frames by the level of their pulses (RssiHigh), in eight buckets whose floors are -128, -90, -80, -70, -60, -50, -40 and -30 dBm (ports/adsb_receiver.h). A frame read in the same wake as a newer one has no level of its own, and neither has the newest when the two packet-status reads around the FIFO level disagree: those are in frames only"},
-        {"name": "crc", "number": 60, "type": "unsigned", "description": "adsb. Frames protocols/adsb's receive refused on parity: a DF17 whose CRC failed, or a DF11 whose parity is no interrogator code. A weak or damaged frame. Nothing repairs it, since the LR2021 hands up no doubtful bit"},
-        {"name": "unsupported", "number": 61, "type": "unsigned", "description": "adsb. Frames the decoder does not read: a downlink format other than 0, 4, 5, 11, 16, 17, 20 and 21, such as DF18, or a sound DF17 of type code 0 or 23 to 30, of type 19 with a subtype other than 1 to 4, or of type 31 with a subtype past 1 (protocols/adsb/message.cpp)"},
-        {"name": "folded", "number": 62, "type": "unsigned", "description": "adsb. Messages adsb::Assembly folded into an aircraft since boot: a position, a velocity, an identification or an operational status. A message from the aircraft address is not counted, nor one from a new aircraft refused because the 100 the assembly holds all matter more"},
-        {"name": "aircraft", "number": 63, "type": "unsigned", "description": "adsb. Aircraft adsb::Assembly holds now, at most 100: each heard inside the last 250 s, with or without a position, before the traffic table. tracked, in the traffic group, counts the ones the table took"},
-        {"name": "tx_held_for_b5", "number": 64, "type": "unsigned", "description": "radio. Seconds own-ship held a position because a close neighbour reads only ADS-L Issue 1 and the position carried an unknown altitude, ground speed or vertical rate Issue 1 has no code for (ADS-L B.5, core/protocol/README.md)"},
-        {"name": "rx_status", "number": 65, "type": "unsigned", "description": "radio. ADS-L Status payloads heard from an aircraft in the traffic table, whose Max. Protocol Version B.5 now holds for it (radio::Verdict::Declared)"},
-        {"name": "uplink_stale", "number": 66, "type": "unsigned", "description": "radio. Records of decoded uplink packets refused because their G.1.1 timestamp was more than 10 s old or in the future (ADS-L G.3)"},
-        {"name": "tx_given_up", "number": 67, "type": "unsigned", "description": "radio. Turns of own-ship's schedule, a position, a Status or a name, that never went out: neither in their second nor on a retry 2 s on the same channel before their type's next turn (core/timing/README.md)"},
-        {"name": "tx_deferred", "number": 68, "type": "unsigned", "description": "radio. Bursts of own-ship's whose clear channel assessment found the channel busy and that were armed again a random 5 to 40 ms later inside their own window, to listen again (ADS-L D.3, EN 300 220-1 5.21.1, core/timing/README.md)"},
-        {"name": "tx_forced", "number": 69, "type": "unsigned", "description": "radio. Bursts keyed on a busy channel on the ground, a Status, a name or a position, because 3000 ms had passed since their first attempt, each followed by 2000 ms from its end with nothing of ours on air. Nothing is forced airborne (ADS-L D.3)"},
-        {"name": "tx_busy_missed", "number": 70, "type": "unsigned", "description": "radio. Bursts found busy that could not be armed again inside their window, so they missed their second and the 2 s retry took them (ADS-L D.3, core/timing/README.md)"},
-        {"name": "armed", "number": 71, "type": "boolean", "description": "capture. A diagnostics capture is running. The capture group is present only on a unit whose flash holds a capture ring"},
-        {"name": "profile", "number": 72, "type": "enum", "enum": "capture_profile", "description": "capture. The profile of the capture that runs, full, power_run or flight_run. Absent while none runs"},
-        {"name": "session", "number": 73, "type": "unsigned", "description": "capture. The log session the running capture writes, or the last one it wrote, which the log endpoint's list and read address. 0 before the first capture since boot"},
-        {"name": "records", "number": 74, "type": "unsigned", "description": "capture. Records the session has written to flash"},
-        {"name": "records_dropped", "number": 75, "type": "unsigned", "description": "capture. Records the RAM ring dropped before the flash took them, each counted in a gap record where it happened"},
-        {"name": "sectors", "number": 76, "type": "unsigned", "description": "capture. Flash sectors the capture owns now"},
-        {"name": "keeps_s", "number": 77, "type": "unsigned", "description": "capture. Seconds of itself the running capture keeps as its ring rotates, at the rate it is producing, which is the span a fetch can bring back"},
-        {"name": "takes_sectors", "number": 78, "type": "unsigned", "description": "capture. Sectors a capture may grow into: every free one, and what the flights hold above their protected hours. Every profile pays the same"},
-        {"name": "evicts_flights", "number": 79, "type": "unsigned", "description": "capture. Whole stored flights a capture that grows into takes_sectors erases, oldest first"},
-        {"name": "keeps_full_s", "number": 80, "type": "unsigned", "description": "capture. Seconds a full capture keeps of itself in takes_sectors, at its nominal rate, before it is armed"},
-        {"name": "keeps_power_run_s", "number": 81, "type": "unsigned", "description": "capture. Seconds a power run or a flight run keeps of itself in takes_sectors, at their nominal rate, before it is armed"},
-        {"name": "uplink_frames", "number": 82, "type": "unsigned", "description": "traffic. Ground station uplink packets that framed, since boot"},
-        {"name": "uplink_bad", "number": 83, "type": "unsigned", "description": "traffic. Uplink packets refused as a whole, since boot"},
-        {"name": "uplink_targets", "number": 84, "type": "unsigned", "description": "traffic. Aircraft the uplink packets carried into the traffic table, since boot"},
-        {"name": "formats", "number": 85, "type": "unsigned_array", "description": "adsb. Counts of frames by the downlink format in their first five bits, DF0 to DF24, valid or not, since boot. DF24 counts every frame opening on 11. DF11 is the all-call reply and squitter of every Mode S transponder, DF0, 4, 5, 16, 20 and 21 its replies to a radar or a TCAS, DF17 ADS-B (protocols/adsb/README.md)"},
-        {"name": "transponders", "number": 86, "type": "unsigned", "description": "adsb. Mode S transponders Bravo holds now, at most 100: each heard in clear, in a DF17 or a DF11 whose parity is zero, then kept by any frame from its address until 30 s pass without one (products/skyblip_bravo/transponders.h). The aircraft's own transponder is one of them"},
-        {"name": "mode_s", "number": 87, "type": "unsigned", "description": "adsb. The transponders never heard in a DF17: Mode S without ADS-B out, which give no position"},
-        {"name": "mode_s_altitude", "number": 88, "type": "unsigned", "description": "adsb. The mode_s transponders whose replies gave a pressure altitude in the last 30 s, which only a radar or a TCAS interrogating them makes them send"},
-        {"name": "unmatched", "number": 89, "type": "unsigned", "description": "adsb. Replies refused since boot because the address their parity gives was not heard in clear first: noise reads as some address, so a reply counts only for a transponder already held"},
-        {"name": "tx_held_for_fix", "number": 90, "type": "unsigned", "description": "radio. Positions own-ship lost for want of a fresh fix: its turn ended unarmed because the newest solution would have been over G.1.16's 500 ms old when the burst left, less the frame's air time and the key's slack, even after a redraw, or because its stamp named no quarter second to within G.1.1's 10 ms, or because no fix delivered inside its quarter had anchored the clock (core/timing/README.md, The age of a position)"},
-        {"name": "tx_redrawn_for_fix", "number": 91, "type": "unsigned", "description": "radio. Positions whose fix came after the instant first drawn for them, drawn again over the rest of their window and armed with that fix: at 2 Hz, mostly bursts on 868.2 MHz drawn between 490 ms and the .500 solution's arrival (core/timing/README.md, The age of a position)"},
-        {"name": "receiver_recoveries", "number": 92, "type": "unsigned", "description": "gnss. Times the L76K driver gave up a bring-up and started again after its backoff, 10 s, then 30 s, then every 60 s: a part that would not take the rate the product asked, 2 Hz on the Go, or that talks and does not obey. Each round holds RESET_N low where the board wires it. Absent on a receiver whose driver keeps no such count, Bravo's"},
-        {"name": "link_drop_reason", "number": 94, "type": "unsigned", "description": "system. The Bluetooth HCI reason the controller gave when the last link to drop dropped, any central's: 8 for a supervision timeout, the central gone out of range or asleep, 19 for the central closing it, 22 for the unit closing it, 62 for a connection that never established. 0 before any link dropped since boot"},
-        {"name": "no_tx", "number": 95, "type": "enum", "enum": "no_tx", "description": "radio. The first transmit requirement unmet right now (firmware/core/timing/README.md, The transmit gate), with no hold and no wait for a first fix, so a bench reads why the Go is not transmitting at this instant. status's no_tx is what the glass shows. Absent while every requirement holds, including in the settle after the first fix. Go only"},
-        {"name": "irq_armed", "number": 96, "type": "boolean", "description": "adsb. The receiver thread holds a rising-edge interrupt on the LR2021's IRQ line and sleeps on it between frames. False on the host receiver, which has no interrupt line, and on silicon when the GPIO driver refused the trigger at start or after a reset: the thread then polls the part every 200 us, up to 5000 SPI reads a second"},
-        {"name": "failed_writes", "number": 97, "type": "unsigned", "description": "system. Durable writes the companion link's service could not complete since boot: the settings, the trusted browsers, the install report, and the erase of the trust page once the browser it names is stored. A settings write the flash refused is tried again at its next window, so a store that keeps failing keeps counting. Nothing else says that a change was not kept, so a unit whose settings come back as before after a restart is read here first. 0 on a unit whose writes all landed"}
+        {"name": "group", "number": 1, "type": "enum", "enum": "group", "required": true},
+        {"name": "part", "number": 2, "type": "unsigned", "required": true},
+        {"name": "more", "number": 3, "type": "boolean", "required": true},
+        {"name": "uptime_s", "number": 4, "type": "unsigned"},
+        {"name": "reset", "number": 5, "type": "enum", "enum": "reset"},
+        {"name": "link_drops", "number": 6, "type": "unsigned"},
+        {"name": "noise_dbm", "number": 7, "type": "integer"},
+        {"name": "duty_permille", "number": 8, "type": "unsigned"},
+        {"name": "rx_ok", "number": 9, "type": "unsigned"},
+        {"name": "rx_bad", "number": 10, "type": "unsigned"},
+        {"name": "rx_wait", "number": 11, "type": "unsigned"},
+        {"name": "rx_type", "number": 12, "type": "unsigned"},
+        {"name": "rx_unframed", "number": 13, "type": "unsigned"},
+        {"name": "rx_miskeyed", "number": 14, "type": "unsigned"},
+        {"name": "rx_noise", "number": 15, "type": "unsigned"},
+        {"name": "rx_named", "number": 16, "type": "unsigned"},
+        {"name": "tx_ok", "number": 17, "type": "unsigned"},
+        {"name": "tx_lost", "number": 18, "type": "unsigned"},
+        {"name": "tx_named", "number": 19, "type": "unsigned"},
+        {"name": "tx_keyed_us", "number": 20, "type": "unsigned"},
+        {"name": "tx_span_us", "number": 21, "type": "unsigned"},
+        {"name": "range_refused", "number": 22, "type": "unsigned"},
+        {"name": "dio1_armed", "number": 23, "type": "boolean"},
+        {"name": "dio1_edges", "number": 24, "type": "unsigned"},
+        {"name": "dio1_missed", "number": 25, "type": "unsigned"},
+        {"name": "tracked", "number": 26, "type": "unsigned"},
+        {"name": "alarm", "number": 27, "type": "unsigned"},
+        {"name": "fixes", "number": 28, "type": "unsigned"},
+        {"name": "valid", "number": 29, "type": "boolean"},
+        {"name": "baud", "number": 30, "type": "unsigned"},
+        {"name": "config", "number": 31, "type": "enum", "enum": "gnss_config"},
+        {"name": "raises", "number": 32, "type": "unsigned"},
+        {"name": "raise_fallbacks", "number": 33, "type": "unsigned"},
+        {"name": "solution_phase_ms", "number": 34, "type": "unsigned"},
+        {"name": "overruns", "number": 35, "type": "unsigned"},
+        {"name": "identified", "number": 36, "type": "boolean"},
+        {"name": "firmware", "number": 37, "type": "text"},
+        {"name": "reject", "number": 38, "type": "enum", "enum": "reject"},
+        {"name": "rejected", "number": 39, "type": "unsigned"},
+        {"name": "residual_m", "number": 40, "type": "unsigned"},
+        {"name": "cell_mv", "number": 41, "type": "unsigned"},
+        {"name": "percent", "number": 42, "type": "unsigned"},
+        {"name": "battery_valid", "number": 43, "type": "boolean"},
+        {"name": "charging", "number": 44, "type": "boolean"},
+        {"name": "power_level", "number": 45, "type": "enum", "enum": "power_level"},
+        {"name": "supply_warnings", "number": 46, "type": "unsigned"},
+        {"name": "implausible", "number": 47, "type": "unsigned"},
+        {"name": "die_temperature_c", "number": 48, "type": "integer"},
+        {"name": "charge", "number": 49, "type": "enum", "enum": "charge"},
+        {"name": "charge_warnings", "number": 50, "type": "unsigned"},
+        {"name": "frames", "number": 51, "type": "unsigned"},
+        {"name": "frame_rate_hz", "number": 52, "type": "unsigned"},
+        {"name": "dropped", "number": 54, "type": "unsigned"},
+        {"name": "rearms", "number": 55, "type": "unsigned"},
+        {"name": "resets", "number": 56, "type": "unsigned"},
+        {"name": "command_errors", "number": 57, "type": "unsigned"},
+        {"name": "errors", "number": 58, "type": "unsigned"},
+        {"name": "rssi_dbm", "number": 59, "type": "unsigned_array"},
+        {"name": "crc", "number": 60, "type": "unsigned"},
+        {"name": "unsupported", "number": 61, "type": "unsigned"},
+        {"name": "folded", "number": 62, "type": "unsigned"},
+        {"name": "aircraft", "number": 63, "type": "unsigned"},
+        {"name": "tx_held_for_b5", "number": 64, "type": "unsigned"},
+        {"name": "rx_status", "number": 65, "type": "unsigned"},
+        {"name": "uplink_stale", "number": 66, "type": "unsigned"},
+        {"name": "tx_given_up", "number": 67, "type": "unsigned"},
+        {"name": "tx_deferred", "number": 68, "type": "unsigned"},
+        {"name": "tx_forced", "number": 69, "type": "unsigned"},
+        {"name": "tx_busy_missed", "number": 70, "type": "unsigned"},
+        {"name": "armed", "number": 71, "type": "boolean"},
+        {"name": "profile", "number": 72, "type": "enum", "enum": "capture_profile"},
+        {"name": "session", "number": 73, "type": "unsigned"},
+        {"name": "records", "number": 74, "type": "unsigned"},
+        {"name": "records_dropped", "number": 75, "type": "unsigned"},
+        {"name": "sectors", "number": 76, "type": "unsigned"},
+        {"name": "keeps_s", "number": 77, "type": "unsigned"},
+        {"name": "takes_sectors", "number": 78, "type": "unsigned"},
+        {"name": "evicts_flights", "number": 79, "type": "unsigned"},
+        {"name": "keeps_full_s", "number": 80, "type": "unsigned"},
+        {"name": "keeps_power_run_s", "number": 81, "type": "unsigned"},
+        {"name": "uplink_frames", "number": 82, "type": "unsigned"},
+        {"name": "uplink_bad", "number": 83, "type": "unsigned"},
+        {"name": "uplink_targets", "number": 84, "type": "unsigned"},
+        {"name": "formats", "number": 85, "type": "unsigned_array"},
+        {"name": "transponders", "number": 86, "type": "unsigned"},
+        {"name": "mode_s", "number": 87, "type": "unsigned"},
+        {"name": "mode_s_altitude", "number": 88, "type": "unsigned"},
+        {"name": "unmatched", "number": 89, "type": "unsigned"},
+        {"name": "tx_held_for_fix", "number": 90, "type": "unsigned"},
+        {"name": "tx_redrawn_for_fix", "number": 91, "type": "unsigned"},
+        {"name": "receiver_recoveries", "number": 92, "type": "unsigned"},
+        {"name": "link_drop_reason", "number": 94, "type": "unsigned"},
+        {"name": "no_tx", "number": 95, "type": "enum", "enum": "no_tx"},
+        {"name": "irq_armed", "number": 96, "type": "boolean"},
+        {"name": "failed_writes", "number": 97, "type": "unsigned"}
       ]
     },
     {
       "command": "update", "code": 10, "endpoint": "config", "sender": "both",
-      "description": "The image's state and what an install needs: asked with the bare command, and pushed to a connection when it comes up while the image is not confirmed or the settings fell back. 57 bytes for a release build at the widest versions scripts/build_image.sh lets through, 59 for a development build, and 10 more for a bootloader that trusts two keys, as a development one does. Key 10, product, is retired and never reused: the identity frame names the product.",
       "keys": [
-        {"name": "image", "number": 1, "type": "enum", "enum": "image", "required": true, "description": "What became of the last install: confirmed, probation (running, not yet confirmed), reverted (started and never confirmed itself, so the bootloader swapped the old one back) or refused (never started)"},
-        {"name": "from", "number": 2, "type": "text", "description": "The version the last install replaced, as dfu writes it, 0.3.0+1234. Present unless image is confirmed"},
-        {"name": "to", "number": 3, "type": "text", "description": "The version the last install brought, as dfu writes it. Present unless image is confirmed"},
-        {"name": "settings", "number": 4, "type": "enum", "enum": "settings_fallback", "description": "What the settings in use fell back to at boot: prior, the copy written on the way into a swap, or defaults. Absent when they loaded as stored"},
-        {"name": "swap_powered", "number": 5, "type": "boolean", "required": true, "description": "The cell allows the flash writes an install needs, by the settings write rule (core/power/cutoff.h)"},
-        {"name": "imu", "number": 6, "type": "enum", "enum": "hub_image", "required": true, "description": "What the sensor hub's partition holds: none (no hub answered), missing, corrupt, unreadable (the external flash did not answer), writing (a full image is writing it now, up to a minute) or held"},
-        {"name": "imu_digest", "number": 7, "type": "bytes", "bytes": 8, "description": "The first eight bytes of the verified hub blob's SHA-256, present when imu is held"},
-        {"name": "downgrade", "number": 8, "type": "boolean", "description": "Present and true on a unit whose bootloader accepts an image older than the running one, a development build"},
-        {"name": "key", "number": 9, "type": "bytes", "bytes": 4, "description": "The first four bytes of the hash of the key that signed the running image, as imgtool writes it in the image's KEYHASH TLV. Absent when the unit cannot read it"},
-        {"name": "bootloader_keys", "number": 11, "type": "bytes", "description": "The keys the bootloader verifies an image against, which are the keys whose images the unit installs: the first four bytes of each key's hash, as key gives them, one after the other, 4 to 16 bytes. A development bootloader trusts the development and production keys, a release bootloader the production key only (firmware/keys/README.md). Absent when the unit cannot read its bootloader, and on firmware built before the key, where key stands for the bootloader's one key"}
+        {"name": "image", "number": 1, "type": "enum", "enum": "image", "required": true},
+        {"name": "from", "number": 2, "type": "text"},
+        {"name": "to", "number": 3, "type": "text"},
+        {"name": "settings", "number": 4, "type": "enum", "enum": "settings_fallback"},
+        {"name": "swap_powered", "number": 5, "type": "boolean", "required": true},
+        {"name": "imu", "number": 6, "type": "enum", "enum": "hub_image", "required": true},
+        {"name": "imu_digest", "number": 7, "type": "bytes", "bytes": 8},
+        {"name": "downgrade", "number": 8, "type": "boolean"},
+        {"name": "key", "number": 9, "type": "bytes", "bytes": 4},
+        {"name": "bootloader_keys", "number": 11, "type": "bytes"}
       ]
     },
     {
       "command": "dfu", "code": 11, "endpoint": "config", "sender": "host",
-      "description": "Host to unit: asks to install the image of version, never in flight (in_flight) and with a cell that allows the swap (low_power). The unit answers confirm_dfu and asks on its glass, naming the version, and one press answers dfu and opens a ten-minute upload window for MCUmgr. A trusted browser (trust_browser) is not asked: the unit answers dfu and opens the window at once. The image that lands installs unasked, answered install, or refused nothing_staged, not_approved (not the version the presses authorised), wrong_key or low_power. A window whose ten minutes run out before an image lands is refused window_closed, even when the last chunk lands as it closes. A take-off does not close the window, and an image that lands in flight installs once the unit is back on the ground. While a prompt stands it is refused prompt_pending, and after a refusal on the device refused_on_device, until the link drops.",
       "keys": [
-        {"name": "version", "number": 1, "type": "text", "required": true, "description": "The image's version as read off its header, 0.2.0+15. Absent or unreadable is refused no_version, and older than the running image refused older unless the unit accepts a downgrade"}
+        {"name": "version", "number": 1, "type": "text", "required": true}
       ]
     },
     {
-      "command": "recovery", "code": 12, "endpoint": "config", "sender": "host", "keys": [],
-      "description": "Host to unit: asks to enter the UF2 bootloader, never in flight (in_flight). The unit answers confirm_recovery and asks on its glass, and one press answers recovery and hands the unit to the bootloader, a USB drive named TECHOBOOT. While a prompt stands it is refused prompt_pending, and after a refusal on the device refused_on_device, until the link drops."
+      "command": "recovery", "code": 12, "endpoint": "config", "sender": "host", "keys": []
     },
     {
-      "command": "power_off", "code": 13, "endpoint": "config", "sender": "host", "keys": [],
-      "description": "Host to unit: asks to switch the unit off, never in flight (in_flight). The unit answers confirm_power_off and asks on its glass, and one press answers power_off and starts the shutdown. While a prompt stands it is refused prompt_pending, and after a refusal on the device refused_on_device, until the link drops."
+      "command": "power_off", "code": 13, "endpoint": "config", "sender": "host", "keys": []
     },
     {
       "command": "challenge", "code": 14, "endpoint": "config", "sender": "both",
-      "description": "Opens an activation session (schemas/activation.v1.schema.json says what each signature covers). The host asks with the bare command, the unit draws a fresh unit_nonce, which replaces any it held, and answers it with the id of the server key it trusts, so the server knows which of its keys to sign with: 27 bytes, answered small_mtu instead on a link that cannot carry it. The nonce dies when unlock uses it, when the link of the session that holds the claim drops, or after ten minutes. Refused keyless by a unit that has no key of its own, could not draw a nonce or cannot read its running version. A unit that lacks a required part, the barometer, shows its refusal page and does not advertise at all, so it cannot be activated. An activated unit refuses challenge, register and unlock as in_flight while it is airborne.",
       "keys": [
-        {"name": "nonce", "number": 1, "type": "bytes", "bytes": 16, "required": true, "description": "unit_nonce, 16 random bytes from the hardware RNG, used once"},
-        {"name": "server_key_id", "number": 2, "type": "bytes", "bytes": 4, "required": true, "description": "The id of the server key the firmware is built to trust, the first four bytes of the SHA-256 of its raw 32-byte public key: every device build trusts skyblip.eu's server key (firmware/keys/server.pub), the host suite, the simulator and a local server the public test key of schemas/activation.v1.vectors.json"}
+        {"name": "nonce", "number": 1, "type": "bytes", "bytes": 16, "required": true},
+        {"name": "server_key_id", "number": 2, "type": "bytes", "bytes": 4, "required": true}
       ]
     },
     {
       "command": "register", "code": 15, "endpoint": "config", "sender": "host",
-      "description": "Host to unit, 88 bytes. The unit checks the signature with the key it trusts and the nonce of this session, then asks on its glass under confirm_register. One press answers the registration frame, a tap of the pad cancelled, thirty seconds expired, and the press also stores the key of a browser that proved one (trust_browser). A trusted browser is not asked: the unit answers the registration frame at once. On a unit not yet activated the prompt stands whatever the flight state, because the unit is silent. An activated unit asks only when it is not airborne, and a take-off cancels the prompt. Refusals, in the order checked: prompt_pending (a prompt stands) and refused_on_device (a prompt on this link was refused on the device), in_flight (an activated unit in flight), keyless, no_session (no live nonce), small_mtu (the link cannot carry the registration frame in one notification), bad_signature.",
       "keys": [
-        {"name": "server_nonce", "number": 1, "type": "bytes", "bytes": 16, "required": true, "description": "server_nonce, the server's 16 random bytes, used once"},
-        {"name": "signature", "number": 2, "type": "bytes", "bytes": 64, "required": true, "description": "The server's Ed25519 signature over the register message, 'skyblip:register:v1' || unit_nonce || server_nonce"}
+        {"name": "server_nonce", "number": 1, "type": "bytes", "bytes": 16, "required": true},
+        {"name": "signature", "number": 2, "type": "bytes", "bytes": 64, "required": true}
       ]
     },
     {
       "command": "registration", "code": 16, "endpoint": "config", "sender": "unit",
-      "description": "Unit to host after the press that answers register, at most 146 bytes in one notification, which an iPhone's 182-byte payload carries. It names the unit as the identity frame does, so the server records an activated unit whole on the unit's own signature. The browser posts its keys to /activation/registrations as they are, byte strings in hexadecimal (schemas/activation.v1.schema.json).",
       "keys": [
-        {"name": "device_id", "number": 1, "type": "bytes", "bytes": 8, "required": true, "description": "DEVICEID, the eight bytes of FICR DEVICEID[1] then DEVICEID[0], each big-endian"},
-        {"name": "public_key", "number": 2, "type": "bytes", "bytes": 32, "required": true, "description": "public_key, the raw 32-byte Ed25519 public key of the unit, whose seed comes from its key slot in UICR CUSTOMER"},
-        {"name": "version", "number": 3, "type": "text", "required": true, "description": "The running image's version as the dfu command writes it, 0.3.0+1234: at most 13 characters, 9.99.99+99999"},
-        {"name": "server_key_id", "number": 4, "type": "bytes", "bytes": 4, "required": true, "description": "The id of the server key the unit trusts, as in the challenge reply"},
-        {"name": "release", "number": 5, "type": "boolean", "required": true, "description": "The unit runs a release build, from a v* tag and the production image key, rather than a development build. Only told to the server, which keeps it beside the key: the air shows no difference, a development unit being a real aircraft with a real serial"},
-        {"name": "signature", "number": 6, "type": "bytes", "bytes": 64, "required": true, "description": "S, the unit's Ed25519 signature over the registration message (schemas/activation.v1.schema.json)"},
-        {"name": "product", "number": 7, "type": "enum", "enum": "product", "required": true, "description": "The product the unit runs, as the identity frame names it. Firmware as old as v0.8.0 leaves it out, with variant and bluetooth_tag, and signs the registration message of v1, which names none of them"},
-        {"name": "variant", "number": 8, "type": "enum", "enum": "variant", "required": true, "description": "The product's hardware build, as the identity frame names it, worked out at this boot"},
-        {"name": "bluetooth_tag", "number": 9, "type": "unsigned", "required": true, "description": "The four hex digits the unit advertised until this activation, activate 3F2A skyBlip, as the identity frame names them: the low 16 bits of FICR DEVICEADDR, 0 to 65535"}
+        {"name": "device_id", "number": 1, "type": "bytes", "bytes": 8, "required": true},
+        {"name": "public_key", "number": 2, "type": "bytes", "bytes": 32, "required": true},
+        {"name": "version", "number": 3, "type": "text", "required": true},
+        {"name": "server_key_id", "number": 4, "type": "bytes", "bytes": 4, "required": true},
+        {"name": "release", "number": 5, "type": "boolean", "required": true},
+        {"name": "signature", "number": 6, "type": "bytes", "bytes": 64, "required": true},
+        {"name": "product", "number": 7, "type": "enum", "enum": "product", "required": true},
+        {"name": "variant", "number": 8, "type": "enum", "enum": "variant", "required": true},
+        {"name": "bluetooth_tag", "number": 9, "type": "unsigned", "required": true}
       ]
     },
     {
       "command": "unlock", "code": 17, "endpoint": "config", "sender": "host",
-      "description": "Host to unit, at most 74 bytes, carrying what the server answered the registration with. The unit stores serial, unit_nonce and the unlock signature in its identity page only if that signature verifies with the key it trusts over its own DEVICEID, its current public_key, the serial and the nonce of this session, then answers acknowledgement with reason unlock and uses the serial from then on. Refused before the code is read, the nonce kept: in_flight (an activated unit in flight), no_session, low_power (the cell cannot take a flash write). Once read, the nonce is spent whether the code verifies or not: bad_signature (serial 0 included), flash (the identity page could not be written), or low_power if the cell fell while an activated unit placed the write.",
       "keys": [
-        {"name": "serial", "number": 1, "type": "unsigned", "required": true, "description": "Assigned densely by the server, from 1 to 65535: serial 0 would put 0x000000 on the air, which decoders read as no address. The ADS-L address is the manufacturer prefix 0x00 followed by these 16 bits, under address mapping table 58"},
-        {"name": "signature", "number": 2, "type": "bytes", "bytes": 64, "required": true, "description": "The server's Ed25519 signature over the unlock message, 'skyblip:unlock:v1' || device_id || public_key || serial as two bytes big-endian || unit_nonce"}
+        {"name": "serial", "number": 1, "type": "unsigned", "required": true},
+        {"name": "signature", "number": 2, "type": "bytes", "bytes": 64, "required": true}
       ]
     },
     {
       "command": "list", "code": 18, "endpoint": "log", "sender": "host",
-      "description": "Host to unit on the log endpoint: without index, how many sessions the store holds, answered by a log frame, and with index, that session's entry, answered by a session frame.",
       "keys": [
-        {"name": "log", "number": 1, "type": "enum", "enum": "log", "description": "Which store the command addresses: flights, or diagnostics. Absent is flights, and a code that is neither is refused unknown_log"},
-        {"name": "index", "number": 2, "type": "unsigned", "description": "The entry to describe, from 0. Past the last one is refused no_session"}
+        {"name": "log", "number": 1, "type": "enum", "enum": "log"},
+        {"name": "index", "number": 2, "type": "unsigned"}
       ]
     },
     {
       "command": "read", "code": 19, "endpoint": "log", "sender": "host",
-      "description": "Host to unit on the log endpoint: asks for count chunks of session from record from, answered back to back by chunk frames. A chunk carries as many whole records as the asking link's payload holds, six at 182 bytes, nine at 244 and nineteen at 495. A link that cannot carry one record is answered small_mtu, and a session the store does not hold no_session.",
       "keys": [
-        {"name": "log", "number": 1, "type": "enum", "enum": "log", "description": "Which store the command addresses: flights, or diagnostics. Absent is flights, and a code that is neither is refused unknown_log"},
-        {"name": "session", "number": 2, "type": "unsigned", "required": true, "description": "The session to read, by its id as a session frame names it. A read without it is refused unknown_command"},
-        {"name": "from", "number": 3, "type": "unsigned", "description": "The record to start at, absent meaning 0. Below the first record the session still holds, the answer starts at that record, and its chunk says from where"},
-        {"name": "count", "number": 4, "type": "unsigned", "description": "Chunks to send back to back, absent meaning 1, clamped to 1 to 8 (kMaxLogReadChunks)"}
+        {"name": "log", "number": 1, "type": "enum", "enum": "log"},
+        {"name": "session", "number": 2, "type": "unsigned", "required": true},
+        {"name": "from", "number": 3, "type": "unsigned"},
+        {"name": "count", "number": 4, "type": "unsigned"}
       ]
     },
     {
       "command": "erase", "code": 20, "endpoint": "log", "sender": "host",
-      "description": "Host to unit on the log endpoint: asks to erase the flights store. The prompt and its verdict travel on the config endpoint: the unit answers confirm_erase_log and asks on its glass, and one press answers erase_log. Once the store is erased the log endpoint answers a log frame with reason erased. The diagnostics store, which is recycled rather than erased, is refused flights_only, and an erase in flight in_flight. On the config endpoint, an erase is refused prompt_pending while a prompt stands, and refused_on_device after a refusal on the device on this link, until the link drops.",
       "keys": [
-        {"name": "log", "number": 1, "type": "enum", "enum": "log", "description": "Which store the command addresses: flights, or diagnostics. Absent is flights, and a code that is neither is refused unknown_log"}
+        {"name": "log", "number": 1, "type": "enum", "enum": "log"}
       ]
     },
     {
       "command": "log", "code": 21, "endpoint": "log", "sender": "unit",
-      "description": "Unit to host on the log endpoint: the answer to list without an index, the refusal of a log command, and erased once an erase the presses authorised completes.",
       "keys": [
-        {"name": "log", "number": 1, "type": "enum", "enum": "log", "description": "The store this reply is about: diagnostics on every diagnostics reply, absent for flights, so two fetches on one link never misfile a chunk"},
-        {"name": "acknowledge", "number": 2, "type": "boolean", "required": true, "description": "The command was carried out. False is a refusal named by reason"},
-        {"name": "reason", "number": 3, "type": "enum", "enum": "reason", "description": "The refusal, or erased. Absent on the answer to list"},
-        {"name": "sessions", "number": 4, "type": "unsigned", "description": "How many sessions the store's index offers, on the answer to list"},
-        {"name": "truncated", "number": 5, "type": "boolean", "description": "On the answer to list, the partition holds more sessions than the index offers"}
+        {"name": "log", "number": 1, "type": "enum", "enum": "log"},
+        {"name": "acknowledge", "number": 2, "type": "boolean", "required": true},
+        {"name": "reason", "number": 3, "type": "enum", "enum": "reason"},
+        {"name": "sessions", "number": 4, "type": "unsigned"},
+        {"name": "truncated", "number": 5, "type": "boolean"}
       ]
     },
     {
       "command": "session", "code": 22, "endpoint": "log", "sender": "unit",
-      "description": "Unit to host on the log endpoint: one entry of the store's index, the answer to list with an index. An entry of 256 records or more does not fit the 20 bytes of a link that never exchanged its MTU.",
       "keys": [
-        {"name": "log", "number": 1, "type": "enum", "enum": "log", "description": "The store this reply is about: diagnostics on every diagnostics reply, absent for flights, so two fetches on one link never misfile a chunk"},
-        {"name": "index", "number": 2, "type": "unsigned", "required": true, "description": "The entry this is, from 0"},
-        {"name": "of", "number": 3, "type": "unsigned", "required": true, "description": "How many entries the index holds"},
-        {"name": "session", "number": 4, "type": "unsigned", "required": true, "description": "The session's id, its opening UTC second: its name, and the base every one of its records is timed against"},
-        {"name": "records", "number": 5, "type": "unsigned", "required": true, "description": "Records the session holds, indexed from first"},
-        {"name": "closed", "number": 6, "type": "boolean", "required": true, "description": "The session was closed. False means the log stops where the power did, unless recording says the unit is still writing it, and a reader says so rather than present a cut flight as whole"},
-        {"name": "truncated", "number": 7, "type": "boolean", "required": true, "description": "The session opened in a sector the ring recycled since, so what is left is a suffix, not the whole run"},
-        {"name": "first", "number": 8, "type": "unsigned", "description": "The index of the first record the session still holds. Absent means 0. A record keeps its index while the ring recycles the sectors before it, until the unit restarts: a restart numbers what is left from 0"},
-        {"name": "recording", "number": 9, "type": "boolean", "description": "Present and true on the session the unit is still writing, which is not closed because it has not ended yet: its last record is whole, and closed false means a power cut only without it. Absent on every other session, and on firmware before the key"}
+        {"name": "log", "number": 1, "type": "enum", "enum": "log"},
+        {"name": "index", "number": 2, "type": "unsigned", "required": true},
+        {"name": "of", "number": 3, "type": "unsigned", "required": true},
+        {"name": "session", "number": 4, "type": "unsigned", "required": true},
+        {"name": "records", "number": 5, "type": "unsigned", "required": true},
+        {"name": "closed", "number": 6, "type": "boolean", "required": true},
+        {"name": "truncated", "number": 7, "type": "boolean", "required": true},
+        {"name": "first", "number": 8, "type": "unsigned"},
+        {"name": "recording", "number": 9, "type": "boolean"}
       ]
     },
     {
       "command": "chunk", "code": 23, "endpoint": "log", "sender": "unit",
-      "description": "Unit to host on the log endpoint: records of one session, an answer to read. Each chunk carries the index it starts at, so the next read is the acknowledgement and asking again from the last index kept is the whole recovery.",
       "keys": [
-        {"name": "log", "number": 1, "type": "enum", "enum": "log", "description": "The store this reply is about: diagnostics on every diagnostics reply, absent for flights, so two fetches on one link never misfile a chunk"},
-        {"name": "session", "number": 2, "type": "unsigned", "required": true, "description": "The session these records belong to"},
-        {"name": "from", "number": 3, "type": "unsigned", "required": true, "description": "The index of the first record in records"},
-        {"name": "ends_session", "number": 4, "type": "boolean", "required": true, "description": "This chunk holds the session's last record, and no other chunk of a window says so"},
-        {"name": "records", "number": 5, "type": "bytes", "required": true, "description": "Whole records, 24 bytes each as the flash holds them, CRC and all, so the host checks each against the checksum the flash wrote. Their count is the length over 24"}
+        {"name": "log", "number": 1, "type": "enum", "enum": "log"},
+        {"name": "session", "number": 2, "type": "unsigned", "required": true},
+        {"name": "from", "number": 3, "type": "unsigned", "required": true},
+        {"name": "ends_session", "number": 4, "type": "boolean", "required": true},
+        {"name": "records", "number": 5, "type": "bytes", "required": true}
       ]
     },
     {
-      "command": "gnss_cold_start", "code": 24, "endpoint": "config", "sender": "host", "keys": [],
-      "description": "Host to unit: asks for a cold start of the GNSS receiver, never in flight (in_flight). The unit answers confirm_gnss_cold_start and asks on its glass, and one press answers gnss_cold_start and restarts the receiver cold. While a prompt stands it is refused prompt_pending, and after a refusal on the device refused_on_device, until the link drops."
+      "command": "gnss_cold_start", "code": 24, "endpoint": "config", "sender": "host", "keys": []
     },
     {
       "command": "ownship", "code": 25, "endpoint": "config", "sender": "host",
-      "description": "Host to unit, proposed: a drawing of the own-ship symbol for one aircraft type, which the ownship editor shows (server/content/ownships/README.md). No firmware reads it yet, so a unit answers unknown_command.",
       "keys": [
-        {"name": "aircraft_type", "number": 1, "type": "unsigned", "required": true, "description": "The ADS-L aircraft category the drawing is for"},
-        {"name": "width", "number": 2, "type": "unsigned", "required": true, "description": "The drawing's width in columns, 3 to 32"},
-        {"name": "hot_spot", "number": 3, "type": "unsigned", "required": true, "description": "The row the aircraft's position is drawn on"},
-        {"name": "rows", "number": 4, "type": "bytes", "required": true, "description": "The drawing, one 32-bit word per row and 1 to 32 rows, big-endian, the leftmost column in the lowest bit, so its length over 4 is the number of rows"}
+        {"name": "aircraft_type", "number": 1, "type": "unsigned", "required": true},
+        {"name": "width", "number": 2, "type": "unsigned", "required": true},
+        {"name": "hot_spot", "number": 3, "type": "unsigned", "required": true},
+        {"name": "rows", "number": 4, "type": "bytes", "required": true}
       ]
     },
     {
       "command": "observation", "code": 26, "endpoint": "peer", "sender": "unit",
-      "description": "Bravo to its paired Go on the peer endpoint: one ADS-B target as Bravo's model::AircraftObservation holds it, at most two frames a second for each target, what Bravo hears in between folded into the next. Each field carries its own validity and time: a key with no valid reading behind it is absent, and each age counts back from at_s and into_ms as the observation's ages count back from at_ms. A frame is never sent again with a fresher time: a field not heard again keeps its instant, and its age is rebased whenever the observation's reference instant moves, so forwarding never refreshes a target. RSSI is not carried. 126 bytes at its widest, the widest peer frame, so 126 is the payload a pairing needs.",
       "keys": [
-        {"name": "address", "number": 1, "type": "unsigned", "required": true, "description": "The target's 24-bit ICAO address, from its DF17 message. Bravo decodes DF17 alone, so the address is always an ICAO one, address mapping table 5, and the frame does not name its table"},
-        {"name": "boot_epoch", "number": 2, "type": "unsigned", "required": true, "description": "Bravo's boot epoch: 32 bits Bravo draws from its hardware random number generator at boot and keeps until it restarts. A new value says Bravo restarted, so its sequence began again. Two boots draw the same value once in 2^32"},
-        {"name": "sequence", "number": 3, "type": "unsigned", "required": true, "description": "This frame's number among the observations Bravo sent since boot, every target counted together: 0 for the first, one more for each frame after, and 0 again after 4294967295. A reader orders two numbers of one boot_epoch by serial number arithmetic (RFC 1982, SERIAL_BITS 32): a is newer than b when (a - b) mod 2^32 lies from 1 to 2^31 - 1. At 100 frames a second it wraps after 16 months"},
-        {"name": "at_s", "number": 4, "type": "unsigned", "required": true, "description": "The UTC second, counted from 1970, of the instant the observation's at_ms names: the position's, or with no valid position the newest message's. Bravo sends nothing without UTC (#192)"},
-        {"name": "into_ms", "number": 5, "type": "unsigned", "description": "Milliseconds into at_s, 0 to 999, as events::Stamp counts them. Absent while Bravo's PPS phase is not valid, so the instant is known to the second only"},
-        {"name": "latitude_1e7", "number": 6, "type": "integer", "description": "The position's latitude in 1e-7 degrees, north positive, -900000000 to 900000000, as latitude_1e7. Present with longitude_1e7 while position_valid, and both absent otherwise, half a CPR pair included. Its time is at_s and into_ms. A Go refuses the frame for a value out of range"},
-        {"name": "longitude_1e7", "number": 7, "type": "integer", "description": "The position's longitude in 1e-7 degrees, east positive, -1800000000 to 1800000000, as longitude_1e7. Present with latitude_1e7. A Go refuses the frame for a value out of range"},
-        {"name": "altitude_m", "number": 8, "type": "integer", "description": "The target's GNSS height in whole metres above the WGS-84 ellipsoid, as altitude_m, measured or derived from the pressure altitude. Present while altitude_valid, -1318 to 39572: the pressure altitudes ADS-B encodes widened by the widest GNSS-baro difference it carries unsaturated, 3125 ft. A Go refuses the frame for a height outside it. Whether ADS-B's GNSS height is on that datum is settled with flight data (#183)"},
-        {"name": "altitude_age_ms", "number": 9, "type": "integer", "description": "How many milliseconds before at_s and into_ms altitude_m was true, negative when after, as altitude_age_ms. Present with altitude_m"},
-        {"name": "pressure_altitude_ft", "number": 10, "type": "integer", "description": "The target's pressure altitude on 1013.25 hPa in feet, as ADS-B encodes it and pressure_altitude_ft holds it, -1200 to 126700, the extremes of its Gillham code. Present while pressure_altitude_valid. A Go refuses the frame for a value outside it"},
-        {"name": "pressure_altitude_age_ms", "number": 11, "type": "integer", "description": "The age of pressure_altitude_ft, as pressure_altitude_age_ms. Present with it"},
-        {"name": "speed_q", "number": 12, "type": "unsigned", "description": "Ground speed in quarters of a metre a second, 0 to 65535, as speed_q. Present with track_c9 while speed_valid"},
-        {"name": "track_c9", "number": 13, "type": "unsigned", "description": "Track over the ground, 0 to 511, 360 degrees over 512 counts, as track_c9. Present with speed_q"},
-        {"name": "speed_age_ms", "number": 14, "type": "integer", "description": "The age of speed_q and track_c9, as speed_age_ms. Present with them"},
-        {"name": "climb_e8", "number": 15, "type": "integer", "description": "Vertical rate in eighths of a metre a second, up positive, -32768 to 32767, as climb_e8. Present while climb_valid"},
-        {"name": "climb_source", "number": 16, "type": "enum", "enum": "climb_source", "description": "What measured climb_e8, as climb_source: gnss or barometric, from the velocity message's VrSrc bit, and unknown when the source does not say. Present with climb_e8"},
-        {"name": "climb_age_ms", "number": 17, "type": "integer", "description": "The age of climb_e8, as climb_age_ms. Present with it"},
-        {"name": "flight_state", "number": 18, "type": "enum", "enum": "flight", "description": "ground or airborne, the target's flight state as flight_state holds it. Absent while it is unknown, so unknown never travels"},
-        {"name": "flight_state_age_ms", "number": 19, "type": "integer", "description": "The age of flight_state, as flight_state_age_ms. Present with it"},
-        {"name": "aircraft_category", "number": 20, "type": "unsigned", "description": "The ADS-L G.1.3 aircraft category protocol::adsb_emitter_to_adsl_category maps the target's emitter category into (firmware/core/protocol/README.md), as aircraft_category. Absent while it is 0, no category"},
-        {"name": "adsb_version", "number": 21, "type": "unsigned", "description": "The ADS-B version a type code 31 message names, 0 to 7, as adsb_version. Present once one was heard: until then the version is unknown, not 0"},
-        {"name": "gva", "number": 22, "type": "unsigned", "description": "The geometric vertical accuracy code, 0 to 3, as gva. Present once an airborne type code 31 from a version 2 transmitter was heard"},
-        {"name": "callsign", "number": 23, "type": "text", "description": "The target's identification, at most eight characters as ADS-B's identification message carries them, trailing blanks removed, as Bravo's traffic::CallsignTable holds it for the address. Absent while the table holds none. Dated by callsign_heard_s alone: it never moves at_s or an age, so a callsign heard alone never refreshes the position"},
-        {"name": "callsign_heard_s", "number": 24, "type": "unsigned", "description": "The UTC second Bravo last heard callsign, as traffic::CallsignTable dates it. Absent, while callsign is present, when the table dated it before Bravo held UTC: bus::State::traffic_now_s() falls back to seconds of uptime then"}
+        {"name": "address", "number": 1, "type": "unsigned", "required": true},
+        {"name": "boot_epoch", "number": 2, "type": "unsigned", "required": true},
+        {"name": "sequence", "number": 3, "type": "unsigned", "required": true},
+        {"name": "at_s", "number": 4, "type": "unsigned", "required": true},
+        {"name": "into_ms", "number": 5, "type": "unsigned"},
+        {"name": "latitude_1e7", "number": 6, "type": "integer"},
+        {"name": "longitude_1e7", "number": 7, "type": "integer"},
+        {"name": "altitude_m", "number": 8, "type": "integer"},
+        {"name": "altitude_age_ms", "number": 9, "type": "integer"},
+        {"name": "pressure_altitude_ft", "number": 10, "type": "integer"},
+        {"name": "pressure_altitude_age_ms", "number": 11, "type": "integer"},
+        {"name": "speed_q", "number": 12, "type": "unsigned"},
+        {"name": "track_c9", "number": 13, "type": "unsigned"},
+        {"name": "speed_age_ms", "number": 14, "type": "integer"},
+        {"name": "climb_e8", "number": 15, "type": "integer"},
+        {"name": "climb_source", "number": 16, "type": "enum", "enum": "climb_source"},
+        {"name": "climb_age_ms", "number": 17, "type": "integer"},
+        {"name": "flight_state", "number": 18, "type": "enum", "enum": "flight"},
+        {"name": "flight_state_age_ms", "number": 19, "type": "integer"},
+        {"name": "aircraft_category", "number": 20, "type": "unsigned"},
+        {"name": "adsb_version", "number": 21, "type": "unsigned"},
+        {"name": "gva", "number": 22, "type": "unsigned"},
+        {"name": "callsign", "number": 23, "type": "text"},
+        {"name": "callsign_heard_s", "number": 24, "type": "unsigned"}
       ]
     },
     {
       "command": "health", "code": 27, "endpoint": "peer", "sender": "unit",
-      "description": "Bravo to its paired Go on the peer endpoint, once a second whatever the traffic, so the Go tells an empty sky from a lost link (#193). It says which position Bravo places its exports against, the call a press of Bravo's button dismissed, the transponder it takes for the aircraft's own, and what Bravo runs, holds and hears, its own GNSS receiver included, which a Go shows for a unit that has no glass. Bravo sends it at once when its button dismisses a call. 85 bytes at its widest. Keys 7 to 10 are retired (#179) and never reused: key 7 was alarm_granted, from when a Go+ took the alarm and Bravo kept silent.",
       "keys": [
-        {"name": "protocol_version", "number": 1, "type": "unsigned", "required": true, "description": "The version of the peer frames Bravo speaks: 2, observation, health and peer_claim as this registry gives them. It moves when a peer key changes meaning, not when one is added. 2 is the Go grading for both units: version 1 had the Go+ take the alarm and Bravo keep silent, and a Go and a Bravo on different versions never pair"},
-        {"name": "boot_epoch", "number": 2, "type": "unsigned", "required": true, "description": "Bravo's boot epoch, the one its observations carry"},
-        {"name": "listening", "number": 3, "type": "boolean", "required": true, "description": "Bravo's 1090 MHz receiver is armed. False before it is and after a fault takes it down, so the Go can tell a deaf receiver from a lost link (#193)"},
-        {"name": "utc_valid", "number": 4, "type": "boolean", "required": true, "description": "Bravo holds UTC from its own receiver. Without it Bravo sends no observation, and exports nothing to an EFB either (#192)"},
-        {"name": "last_sequence", "number": 5, "type": "unsigned", "description": "The sequence of the last observation Bravo sent in this boot_epoch. Absent before the first"},
-        {"name": "aircraft_address_set", "number": 6, "type": "boolean", "required": true, "description": "Bravo's aircraft-address setting holds an address, so the aircraft's own transponder is not traffic even when the Go sends no aircraft_address (#184)"},
-        {"name": "export_reference", "number": 11, "type": "enum", "enum": "export_reference", "required": true, "description": "The position Bravo places its exports against, to the Go and to an EFB (#192): go, the Go's from a fresh peer_claim, own, Bravo's own valid fix, or none, so Bravo exports nothing. Bravo reports the reference it would use, whatever utc_valid says, and exports only while this is not none and utc_valid is true"},
-        {"name": "paired", "number": 12, "type": "boolean", "required": true, "description": "Bravo holds this Go's pin, or offers it since its button answered this Go's request (#192). A Go asking to pair pins Bravo only on true. A paired Go that reads false holds a pin Bravo does not, from a pairing cut short or a Bravo that pinned another Go, so it drops its pin and says so"},
-        {"name": "own_transponder", "number": 13, "type": "unsigned", "description": "The 24-bit ICAO address of the transponder Bravo takes for the aircraft's own: the loudest DF17 emitter it hears, above a floor and ahead of every other one by a lead, for a hold. Bravo hears it before its aircraft-address filter, so it stays present once the address is set. Never 0, which as aircraft_address means unset, and a Go refuses a health that carries 0. Absent while no emitter qualifies. The Go proposes it as aircraft_address only on the ground and only on the pilot's press"},
-        {"name": "own_transponder_callsign", "number": 14, "type": "text", "description": "own_transponder's identification, at most eight characters as ADS-B's identification message carries them, trailing blanks removed. Absent without own_transponder, and until its identification is heard"},
-        {"name": "own_transponder_category", "number": 15, "type": "unsigned", "description": "The ADS-L G.1.3 aircraft category protocol::adsb_emitter_to_adsl_category maps own_transponder's emitter category into, as observation's aircraft_category. Absent without own_transponder, and while it is 0, no category"},
-        {"name": "firmware", "number": 16, "type": "text", "description": "The version of the image Bravo runs, as the dfu command writes it, 0.3.0+1234: at most 13 characters, 9.99.99+99999. Absent while the image header could not be read. Bravo has no glass, so the Go's BRAVO LOG page is where a pilot reads it"},
-        {"name": "battery_percent", "number": 17, "type": "unsigned", "description": "Bravo's state of charge, 0 to 100, as the status frame's battery_percent: absent until its gauge has a reading of the cell, and while the cable is in"},
-        {"name": "charging", "number": 18, "type": "boolean", "required": true, "description": "Bravo's cable is in, as the status frame's charging"},
-        {"name": "power_level", "number": 19, "type": "enum", "enum": "power_level", "required": true, "description": "What Bravo's cutoff rule made of its cell, as the status frame's power_level. A Go says BRAVO BAT on its radar from low down, the step Bravo's own lamp starts winking red at"},
-        {"name": "frame_rate_hz", "number": 20, "type": "unsigned", "description": "1090 MHz frames Bravo's receiver handed up over the last whole second, as diagnostics' frame_rate_hz. Absent while the receiver is not armed. A receiver that listens and hears nothing reads 0, which a sky with no transponder in range gives too"},
-        {"name": "dismissed_announcement", "number": 21, "type": "unsigned", "description": "The announcement, as the pinned Go's peer_claim numbered it, that a press of Bravo's button dismissed on this connection. Sent to the pinned Go only, and absent before the first such press. The Go dismisses its alarm as its long touch does while this equals its own announcement, so a press never dismisses a call Bravo had not played yet"},
-        {"name": "gnss_stage", "number": 22, "type": "enum", "enum": "gnss_stage", "description": "How far Bravo's own GNSS receiver has got, as gnss::Stage names it: silent once it has said nothing for kSentenceMaxAgeMs, blind while solutions arrive with no usable date, solving once a date is decoded, and fixed once a solution passed FixValidity. The Go's nearby page reads it as it reads its own receiver, GPS OFF, MOVE OUT or FINDS FIX. Absent from a Bravo built before it, which a Go reads as no reading"},
-        {"name": "satellites", "number": 23, "type": "unsigned", "description": "The satellites Bravo's own fix used, as GGA counts them and model::Ownship::satellites holds them, 0 to 255. Present only while gnss_stage is fixed, because a receiver counts the satellites in its solution and has none before. A Go refuses the frame for satellites past 255, or with gnss_stage absent or not fixed"}
+        {"name": "protocol_version", "number": 1, "type": "unsigned", "required": true},
+        {"name": "boot_epoch", "number": 2, "type": "unsigned", "required": true},
+        {"name": "listening", "number": 3, "type": "boolean", "required": true},
+        {"name": "utc_valid", "number": 4, "type": "boolean", "required": true},
+        {"name": "last_sequence", "number": 5, "type": "unsigned"},
+        {"name": "aircraft_address_set", "number": 6, "type": "boolean", "required": true},
+        {"name": "export_reference", "number": 11, "type": "enum", "enum": "export_reference", "required": true},
+        {"name": "paired", "number": 12, "type": "boolean", "required": true},
+        {"name": "own_transponder", "number": 13, "type": "unsigned"},
+        {"name": "own_transponder_callsign", "number": 14, "type": "text"},
+        {"name": "own_transponder_category", "number": 15, "type": "unsigned"},
+        {"name": "firmware", "number": 16, "type": "text"},
+        {"name": "battery_percent", "number": 17, "type": "unsigned"},
+        {"name": "charging", "number": 18, "type": "boolean", "required": true},
+        {"name": "power_level", "number": 19, "type": "enum", "enum": "power_level", "required": true},
+        {"name": "frame_rate_hz", "number": 20, "type": "unsigned"},
+        {"name": "dismissed_announcement", "number": 21, "type": "unsigned"},
+        {"name": "gnss_stage", "number": 22, "type": "enum", "enum": "gnss_stage"},
+        {"name": "satellites", "number": 23, "type": "unsigned"}
       ]
     },
     {
       "command": "peer_claim", "code": 28, "endpoint": "peer", "sender": "host",
-      "description": "The Go to Bravo on the peer endpoint, once a second while it pairs and while paired, and at once whenever its alarm or its call changes: the Go's own-ship, its aircraft address, the alarm it sets for both units and the call Bravo plays, and whether it holds Bravo's pin. Bravo takes the own-ship, the aircraft address, the alarm and the call only from the Go it pinned, and reads paired from any Go (#192). Its ages count back from the instant the Go wrote the frame, so they hold whether or not the Go has UTC, and UTC never stands for a position: each field is valid on its own. 82 bytes at its widest. Keys 12 to 17 are retired (#179) and never reused: key 12 was alarm_requested, from when a Go+ took the alarm and Bravo kept silent.",
       "keys": [
-        {"name": "boot_epoch", "number": 1, "type": "unsigned", "required": true, "description": "The Go's boot epoch, drawn as Bravo's is (observation's boot_epoch)"},
-        {"name": "at_s", "number": 2, "type": "unsigned", "description": "The UTC second, counted from 1970, at which the Go wrote this frame. Absent while the Go holds no UTC"},
-        {"name": "into_ms", "number": 3, "type": "unsigned", "description": "Milliseconds into at_s, 0 to 999, as events::Stamp counts them. Absent without at_s, and while the Go's PPS phase is not valid"},
-        {"name": "latitude_1e7", "number": 4, "type": "integer", "description": "The Go's latitude in 1e-7 degrees, north positive, own-ship's latitude_1e7. Present with longitude_1e7 and position_age_ms while own-ship's fix_valid"},
-        {"name": "longitude_1e7", "number": 5, "type": "integer", "description": "The Go's longitude in 1e-7 degrees, east positive, own-ship's longitude_1e7. Present with latitude_1e7"},
-        {"name": "position_age_ms", "number": 6, "type": "unsigned", "description": "Milliseconds from own-ship's fix_at_ms, the fix the position came from, to the instant the Go wrote this frame. Present with latitude_1e7"},
-        {"name": "altitude_hae_mm", "number": 7, "type": "integer", "description": "The Go's height above the WGS-84 ellipsoid in millimetres, own-ship's altitude_hae_mm, which an ADS-B target's GNSS height is compared with. Present while own-ship's fix_valid, since model::Ownship gives it no validity of its own"},
-        {"name": "altitude_hae_age_ms", "number": 8, "type": "unsigned", "description": "Milliseconds from the fix altitude_hae_mm came from to the instant the Go wrote this frame. Equal to position_age_ms until model::Ownship dates the height apart from the position. Present with altitude_hae_mm"},
-        {"name": "pressure_altitude_mm", "number": 9, "type": "integer", "description": "The Go's pressure altitude on 1013.25 hPa in millimetres, own-ship's pressure_altitude_mm, which a target that sends no GNSS height is compared with. Present while own-ship's pressure_altitude_valid"},
-        {"name": "pressure_altitude_age_ms", "number": 10, "type": "unsigned", "description": "Milliseconds from own-ship's pressure_altitude_at_ms to the instant the Go wrote this frame. Present with pressure_altitude_mm"},
-        {"name": "aircraft_address", "number": 11, "type": "unsigned", "description": "The Go's aircraft-address setting, the 24-bit address of the aircraft's own transponder (#191). Present when set"},
-        {"name": "paired", "number": 18, "type": "boolean", "required": true, "description": "The Go holds this Bravo's pin: true from the health that pinned it, false while the Go asks to pair. A claim with paired false is the Go's pairing request, and Bravo stores its own pin only once it reads true from the Go its press answered, and health's paired tells a Go when Bravo holds none, so neither side keeps a pin alone (#192). A Go that unpairs while connected writes one claim with false, so Bravo drops its pin too"},
-        {"name": "alarm", "number": 19, "type": "enum", "enum": "alarm", "required": true, "description": "The Go's ALARM row, which sets the alarm for both units while they are paired. Bravo plays the call below with it, and stores it to grade its own ADS-B with while the link is down and after a restart, until it is unpaired. A Go with neither a buzzer nor a haptic sends soft and loud for its BRAVO SOFT and BRAVO LOUD, and sounds neither itself"},
-        {"name": "announcing", "number": 20, "type": "enum", "enum": "alarm_level", "required": true, "description": "The level the Go announces now, as its own buzzer would play it, after its tracker's hysteresis and whatever its alarm says: none once no call stands, or once the pilot dismissed it on either unit"},
-        {"name": "announcement", "number": 21, "type": "unsigned", "required": true, "description": "How many announcements the Go made since it booted, each a new call: an aircraft new to the alarm, or one that left it and came back. Bravo plays a call again whenever this moves, so a second aircraft is called again under a standing alarm. 0 again after 4294967295"},
-        {"name": "undismissed", "number": 22, "type": "enum", "enum": "alarm_level", "required": true, "description": "The level of the alarm the Go shows and the pilot has not dismissed on either unit, which takes the Go's glass and lamp and Bravo's lamp: none under an alarm of off"}
+        {"name": "boot_epoch", "number": 1, "type": "unsigned", "required": true},
+        {"name": "at_s", "number": 2, "type": "unsigned"},
+        {"name": "into_ms", "number": 3, "type": "unsigned"},
+        {"name": "latitude_1e7", "number": 4, "type": "integer"},
+        {"name": "longitude_1e7", "number": 5, "type": "integer"},
+        {"name": "position_age_ms", "number": 6, "type": "unsigned"},
+        {"name": "altitude_hae_mm", "number": 7, "type": "integer"},
+        {"name": "altitude_hae_age_ms", "number": 8, "type": "unsigned"},
+        {"name": "pressure_altitude_mm", "number": 9, "type": "integer"},
+        {"name": "pressure_altitude_age_ms", "number": 10, "type": "unsigned"},
+        {"name": "aircraft_address", "number": 11, "type": "unsigned"},
+        {"name": "paired", "number": 18, "type": "boolean", "required": true},
+        {"name": "alarm", "number": 19, "type": "enum", "enum": "alarm", "required": true},
+        {"name": "announcing", "number": 20, "type": "enum", "enum": "alarm_level", "required": true},
+        {"name": "announcement", "number": 21, "type": "unsigned", "required": true},
+        {"name": "undismissed", "number": 22, "type": "enum", "enum": "alarm_level", "required": true}
       ]
     },
     {
       "command": "capture", "code": 29, "endpoint": "config", "sender": "host",
-      "description": "Host to unit: asks to arm a diagnostics capture under profile, or to stop the one running (#247). A Go and a Bravo answer it, so a page arms a capture in the field and fetches it later over the log endpoint. Refused, in the order checked: prompt_pending while a prompt stands and refused_on_device after a refusal on the device on this link, in_flight while the unit is airborne, invalid without a profile, out_of_range for a profile past stop, no_storage on a unit whose flash holds no capture ring, capturing for an arm while a capture runs, and not_capturing for a stop while none runs. Otherwise the unit answers confirm_capture and asks, on a Go's glass with the profile and the flights it erases, on a Bravo's lamp, and one press answers capture and arms the profile or stops the capture. A take-off cancels the prompt. 6 bytes at its widest.",
       "keys": [
-        {"name": "profile", "number": 1, "type": "enum", "enum": "capture_profile", "required": true, "description": "full, power_run or flight_run arms a capture of that profile, and stop stops the capture that runs"}
+        {"name": "profile", "number": 1, "type": "enum", "enum": "capture_profile", "required": true}
       ]
     },
     {
       "command": "browser_challenge", "code": 30, "endpoint": "config", "sender": "both",
-      "description": "Opens a trusted-browser session. The host asks with the bare command, the unit draws a fresh nonce for the session that holds the claim, which replaces any it held, and answers it: 22 bytes, answered small_mtu instead on a link that cannot carry it. The nonce dies when trust_browser uses it or when the link of the session that holds the claim drops, and a new browser_challenge also ends the trust a trusted session held until trust_browser proves a key again. Refused keyless by a unit that cannot draw a nonce. Answered in flight as on the ground.",
       "keys": [
-        {"name": "nonce", "number": 1, "type": "bytes", "bytes": 16, "required": true, "description": "16 random bytes from the hardware RNG, used once"}
+        {"name": "nonce", "number": 1, "type": "bytes", "bytes": 16, "required": true}
       ]
     },
     {
       "command": "trust_browser", "code": 31, "endpoint": "config", "sender": "host",
-      "description": "Host to unit, at most 133 bytes: the browser's public key, signed over the nonce of browser_challenge. The nonce is spent before the check. Refused no_session without a live nonce for this claim holder, invalid for a label wider than 24 bytes and bad_signature when the signature does not verify with key. A key the unit trusts answers acknowledgement true with reason trusted, and the session stays trusted until its link drops: a set is stored without a prompt, in flight too, a dfu opens the upload window without a prompt, a register answers the registration frame without a prompt, and a pair starts without a prompt. Any other key answers acknowledgement false with reason untrusted, and the unit holds it with its label for this session: the next set, dfu, register or pair that a press confirms on this link stores it among the trusted browsers. A unit installed from a .uf2 that carries a browser's install trust record also trusts that browser from its first boot. The unit keeps eight, and a ninth replaces the one stored first. Answered in flight as on the ground.",
       "keys": [
-        {"name": "key", "number": 1, "type": "bytes", "bytes": 32, "required": true, "description": "The browser's raw Ed25519 public key, from a key pair it generated and cannot export"},
-        {"name": "signature", "number": 2, "type": "bytes", "bytes": 64, "required": true, "signed_over": "skyblip:browser:v1", "description": "The browser's Ed25519 signature over signed_over || the nonce of browser_challenge"},
-        {"name": "label", "number": 3, "type": "text", "description": "What the browser calls itself in the list of trusted browsers, such as 'Chrome on Android', at most 24 bytes of UTF-8. Absent is an empty label"}
+        {"name": "key", "number": 1, "type": "bytes", "bytes": 32, "required": true},
+        {"name": "signature", "number": 2, "type": "bytes", "bytes": 64, "required": true, "signed_over": "skyblip:browser:v1"},
+        {"name": "label", "number": 3, "type": "text"}
       ]
     },
     {
       "command": "browsers", "code": 32, "endpoint": "config", "sender": "host",
-      "description": "Host to unit: asks for one entry of the unit's trusted browsers, which it answers with browser. Answered only to a trusted session (trust_browser), refused untrusted otherwise. A page asks from index 0 until browser says the index is past the last entry.",
       "keys": [
-        {"name": "index", "number": 1, "type": "unsigned", "required": true, "description": "Which entry, from 0, in the order the unit stored them"}
+        {"name": "index", "number": 1, "type": "unsigned", "required": true}
       ]
     },
     {
       "command": "browser", "code": 33, "endpoint": "config", "sender": "unit",
-      "description": "Unit to host, the answer to browsers: the entry at index, or index and count alone past the last entry. 45 bytes at its widest.",
       "keys": [
-        {"name": "index", "number": 1, "type": "unsigned", "required": true, "description": "The index browsers asked for"},
-        {"name": "count", "number": 2, "type": "unsigned", "required": true, "description": "How many browsers the unit trusts, 0 to 8"},
-        {"name": "id", "number": 3, "type": "bytes", "bytes": 8, "description": "The first eight bytes of the browser's public key, which names it to forget_browser and lets a browser find itself in the list. Absent past the last entry"},
-        {"name": "label", "number": 4, "type": "text", "description": "The label the browser sent with its key, possibly empty. Absent past the last entry"}
+        {"name": "index", "number": 1, "type": "unsigned", "required": true},
+        {"name": "count", "number": 2, "type": "unsigned", "required": true},
+        {"name": "id", "number": 3, "type": "bytes", "bytes": 8},
+        {"name": "label", "number": 4, "type": "text"}
       ]
     },
     {
       "command": "forget_browser", "code": 34, "endpoint": "config", "sender": "host",
-      "description": "Host to unit, 14 bytes: drops the browser id names from the trusted browsers. Answered only to a trusted session, refused untrusted otherwise. The unit answers acknowledgement true with reason forgotten, or false with reason unknown_browser when it trusts no browser by that id. A session that forgets its own browser is no longer trusted. Answered in flight as on the ground.",
       "keys": [
-        {"name": "id", "number": 1, "type": "bytes", "bytes": 8, "required": true, "description": "The browser to forget, as browser names it"}
+        {"name": "id", "number": 1, "type": "bytes", "bytes": 8, "required": true}
       ]
     },
     {
       "command": "install_report", "code": 35, "endpoint": "config", "sender": "both",
-      "description": "Asked with the bare command, answered with what the unit wrote down about its last install and about an upload it refused once it landed, so a page or blip.py can say why an update did not land, from a distance (#278). The unit keeps the install's keys beside the update record and forgets them together. It keeps the landing's keys in memory from the refusal until the next upload window opens or the unit restarts. A frame with no key but command means neither is on record. 30 bytes at its widest, so a 20-byte link refuses it small_mtu.",
       "keys": [
-        {"name": "check", "number": 1, "type": "enum", "enum": "staged_check", "description": "What the image that sent the update found in slot1 before it restarted: matched, damaged (its bytes do not hash to its SHA-256 TLV, or its header is not an image's), unreadable (the flash refused a read), undigested (no SHA-256 TLV) or unchecked. Only matched is marked for a swap"},
-        {"name": "swap", "number": 2, "type": "enum", "enum": "swap_type", "description": "The swap MCUboot would run, read back from the slots after the request: test is the one asked for, none means the request did not reach slot1's trailer"},
-        {"name": "request_error", "number": 3, "type": "integer", "description": "What boot_request_upgrade returned, a negative errno, or 0 when it succeeded or was never asked because check was not matched"},
-        {"name": "boots", "number": 4, "type": "unsigned", "description": "The restarts since the install, counted by whichever image came up, up to 255. One for a swap that landed or was refused, two for a new image that ran and was reverted"},
-        {"name": "probation_boots", "number": 5, "type": "unsigned", "description": "How many of those restarts ran the new image on probation, up to 255. 0 means the new image never ran"},
-        {"name": "proof", "number": 6, "type": "enum", "enum": "proof", "description": "How far the new image's last run on probation got towards confirming itself: none if it never ran, then booted, started, gnss_heard, hub_bootable and proven in the order it checks them, or confirm_failed when MCUboot refused to mark it confirmed"},
-        {"name": "reset", "number": 7, "type": "enum", "enum": "reset", "description": "Why the latest restart happened, as the diagnostics dump says it. On the old image after a revert, it names what ended the new image's run"},
-        {"name": "landed_check", "number": 8, "type": "enum", "enum": "staged_check", "description": "What the unit found in slot1 when it refused an upload that had landed, nothing_staged, not_approved or wrong_key: matched, damaged, unreadable or undigested, as check says it. Matched means slot1 holds the whole image its digest names, so a refusal with it is about the image, not the flash"},
-        {"name": "staged_key", "number": 9, "type": "bytes", "bytes": 4, "description": "With landed_check, the first four bytes of the KEYHASH TLV the unit read in slot1, as update's key says the running one. Absent when the unit found none"}
+        {"name": "check", "number": 1, "type": "enum", "enum": "staged_check"},
+        {"name": "swap", "number": 2, "type": "enum", "enum": "swap_type"},
+        {"name": "request_error", "number": 3, "type": "integer"},
+        {"name": "boots", "number": 4, "type": "unsigned"},
+        {"name": "probation_boots", "number": 5, "type": "unsigned"},
+        {"name": "proof", "number": 6, "type": "enum", "enum": "proof"},
+        {"name": "reset", "number": 7, "type": "enum", "enum": "reset"},
+        {"name": "landed_check", "number": 8, "type": "enum", "enum": "staged_check"},
+        {"name": "staged_key", "number": 9, "type": "bytes", "bytes": 4}
       ]
     },
     {
       "command": "protocols", "code": 36, "endpoint": "config", "sender": "both",
-      "description": "Asked with the bare command, answered with the version of each radio protocol stack the unit carries, so a pilot, a page or a bench can check a unit in hand against a declaration of conformity. Each version is kVersion in firmware/protocols/<stack>/version.h, and what each version implements, its kSpecification, is in the release's PROTOCOLS.md. The product carries the stacks products/<product>/PROTOCOLS lists, which firmware/test/products/common/test_radio_protocols.cpp holds the product to: a Go answers adsl_version and alptas_version, a Bravo adsb_version. 18 bytes on a Go and 11 on a Bravo at the versions of this release, each version character past five adding a byte, so every link carries it, the 20-byte one included.",
       "keys": [
-        {"name": "adsb_version", "number": 1, "type": "text", "description": "The version of the unit's ADS-B stack, major.minor.patch, kVersion in protocols/adsb/version.h. It moves only when a change alters what the stack reads off the air (firmware/protocols/README.md, Versions). Present on a unit that carries ADS-B, a Bravo"},
-        {"name": "adsl_version", "number": 2, "type": "text", "description": "The version of the unit's ADS-L stack, major.minor.patch, kVersion in protocols/adsl/version.h. It moves only when a change alters what the stack puts on air or reads off it (firmware/protocols/README.md, Versions), and it is not the Protocol Version field every ADS-L packet carries. Present on a unit that carries ADS-L, a Go"},
-        {"name": "alptas_version", "number": 3, "type": "text", "description": "The version of the unit's ALP-TAS stack, major.minor.patch, kVersion in protocols/alptas/version.h. It moves only when a change alters what the stack puts on air or reads off it (firmware/protocols/README.md, Versions). Present on a unit that carries ALP-TAS, a Go"}
+        {"name": "adsb_version", "number": 1, "type": "text"},
+        {"name": "adsl_version", "number": 2, "type": "text"},
+        {"name": "alptas_version", "number": 3, "type": "text"}
       ]
     },
     {
       "command": "attest", "code": 37, "endpoint": "config", "sender": "host",
-      "description": "Host to unit, 22 bytes: asks the unit to sign the firmware it runs over a nonce from skyblip.eu, which the browser posts to /attestation/statements (schemas/activation.v1.schema.json). The unit answers the attestation frame at once, with no prompt, because it signs only its own version under a label nothing else carries. Refusals, in the order checked: in_flight (an activated unit in flight), keyless (no key of its own, or no running version to report), small_mtu (the link cannot carry the attestation frame in one notification), invalid (no server_nonce of 16 bytes). A Bravo has no key of its own, so it answers keyless.",
       "keys": [
-        {"name": "server_nonce", "number": 1, "type": "bytes", "bytes": 16, "required": true, "description": "server_nonce, 16 random bytes from POST /attestation/challenges, which the server accepts once within five minutes"}
+        {"name": "server_nonce", "number": 1, "type": "bytes", "bytes": 16, "required": true}
       ]
     },
     {
       "command": "attestation", "code": 38, "endpoint": "config", "sender": "unit",
-      "description": "Unit to host in answer to attest, at most 102 bytes in one notification. Its keys name the unit as the identity frame does, in the same order, and the signature covers each of them. The browser posts them to /attestation/statements as they are, byte strings in hexadecimal, beside the server nonce (schemas/activation.v1.schema.json).",
       "keys": [
-        {"name": "product", "number": 1, "type": "enum", "enum": "product", "required": true, "description": "The product the unit runs, as the identity frame names it"},
-        {"name": "variant", "number": 2, "type": "enum", "enum": "variant", "required": true, "description": "The product's hardware build, as the identity frame names it, worked out at this boot"},
-        {"name": "version", "number": 3, "type": "text", "required": true, "description": "The running image's version as the dfu command writes it, 0.3.0+1234: at most 13 characters, 9.99.99+99999"},
-        {"name": "release", "number": 4, "type": "boolean", "required": true, "description": "The unit runs a release build, from a v* tag and the production image key, rather than a development build"},
-        {"name": "device_id", "number": 5, "type": "bytes", "bytes": 8, "required": true, "description": "DEVICEID, the eight bytes of FICR DEVICEID[1] then DEVICEID[0], each big-endian, by which the server finds the unit and its active key"},
-        {"name": "signature", "number": 6, "type": "bytes", "bytes": 64, "required": true, "description": "The unit's Ed25519 signature over the attestation message, 'skyblip:attestation:v1' || device_id || public_key || server_nonce || release || product || variant || version (schemas/activation.v1.schema.json)"}
+        {"name": "product", "number": 1, "type": "enum", "enum": "product", "required": true},
+        {"name": "variant", "number": 2, "type": "enum", "enum": "variant", "required": true},
+        {"name": "version", "number": 3, "type": "text", "required": true},
+        {"name": "release", "number": 4, "type": "boolean", "required": true},
+        {"name": "device_id", "number": 5, "type": "bytes", "bytes": 8, "required": true},
+        {"name": "signature", "number": 6, "type": "bytes", "bytes": 64, "required": true}
       ]
     },
     {
       "command": "identity", "code": 39, "endpoint": "config", "sender": "both",
-      "description": "Asked with the bare command on every connection, answered with who the unit is and what it runs, the words docs/ADSL_NMEA_PROPOSAL.md gives a display in $PDSLV: product, variant and firmware version, then the chip it runs on. A page reads the product here to offer a unit only its own product's images, and the server keeps the rest as the unit's record (server/app/models/unit.rb). Every unit answers it, activated or not, a Bravo included, and refuses it no_version only when it cannot read its running version. 31 to 39 bytes, so a link that stayed at 20 bytes is answered small_mtu.",
       "keys": [
-        {"name": "product", "number": 1, "type": "enum", "enum": "product", "required": true, "description": "The product the unit runs, which is the only one whose images it installs"},
-        {"name": "variant", "number": 2, "type": "enum", "enum": "variant", "required": true, "description": "The product's hardware build: plus on a Go whose board has the inclinometer, the buzzer and the haptic motor fitted (products/skyblip_go/product_name.h), standard otherwise"},
-        {"name": "version", "number": 3, "type": "text", "required": true, "description": "The running image's version as the dfu command writes it, 0.3.0+1234: at most 13 characters, 9.99.99+99999"},
-        {"name": "release", "number": 4, "type": "boolean", "required": true, "description": "The unit runs a release build, from a v* tag and the production image key, rather than a development build"},
-        {"name": "device_id", "number": 5, "type": "bytes", "bytes": 8, "required": true, "description": "DEVICEID, the eight bytes of FICR DEVICEID[1] then DEVICEID[0], each big-endian, by which the server knows the unit across its names"},
-        {"name": "bluetooth_tag", "number": 6, "type": "unsigned", "required": true, "description": "The four hex digits the unit advertises before it holds an address, activate 3F2A skyBlip or skyBlip Bravo 3F2A: the low 16 bits of FICR DEVICEADDR, 0 to 65535"}
+        {"name": "product", "number": 1, "type": "enum", "enum": "product", "required": true},
+        {"name": "variant", "number": 2, "type": "enum", "enum": "variant", "required": true},
+        {"name": "version", "number": 3, "type": "text", "required": true},
+        {"name": "release", "number": 4, "type": "boolean", "required": true},
+        {"name": "device_id", "number": 5, "type": "bytes", "bytes": 8, "required": true},
+        {"name": "bluetooth_tag", "number": 6, "type": "unsigned", "required": true}
       ]
     },
     {
       "command": "pair", "code": 40, "endpoint": "config", "sender": "host",
-      "description": "Host to unit, 8 bytes at its widest: pairs a Go and a Bravo from a browser, each unit told the tag of the other. Refused in_flight while the unit is airborne. A unit already paired with that tag answers an acknowledgement true with paired at once. On Bravo it is answered only to a trusted session (trust_browser), else refused untrusted: a trusted one arms Bravo to accept the pairing request of the Go with that tag for sixty seconds, answered pair, as if its button were pressed when that request stands. On a Go a trusted session starts the pairing at once, answered pair. Any other session is asked on the glass under confirm_pair, and the press starts it, answers pair and stores the browser's proven key among the trusted browsers. A Go paired with another Bravo unpairs it first. Once the pairing ends, the Go sends the session that asked, if it is still connected, an acknowledgement unasked: true with paired, or false with not_found (no Bravo with that tag heard within ten seconds), phones_connected, narrow_link, no_answer (Bravo's button was not pressed in time), link_lost, unknown_protocol, or cancelled (the pilot left the BRAVO page, or a newer pair replaced this one). While a prompt stands it is refused prompt_pending, and after a refusal on the device refused_on_device, until the link drops.",
       "keys": [
-        {"name": "tag", "number": 1, "type": "unsigned", "required": true, "description": "The tag of the unit to pair with, 0 to 65535: the low 16 bits of its Bluetooth address, which it advertises as skyBlip Bravo 3F2A or activate 3F2A skyBlip and names as bluetooth_tag in its identity frame. On a Go it names the Bravo to pair with, on a Bravo the Go to accept. Absent or not an unsigned integer is refused invalid, and past 65535 out_of_range"}
+        {"name": "tag", "number": 1, "type": "unsigned", "required": true}
       ]
     }
   ],
@@ -834,13 +792,13 @@
       ]
     },
     "no_tx": {"mirrors": {"type": "timing::NoTx", "header": "core/timing/transmit_gate.h", "off_the_wire": ["None"]}, "values": [
-      {"name": "address", "code": 1, "mirrors": "Address", "description": "no ADS-L address: the unit is not activated (F.2.2)"},
-      {"name": "radio", "code": 2, "mirrors": "Radio", "description": "the radio enters no dwell or reads no channel, so it cannot listen before it talks (D.3)"},
-      {"name": "gnss", "code": 3, "mirrors": "Gnss", "description": "the receiver is not solving at 2 Hz on 115200, or a solution is named off .000 and .500 by more than 10 ms (G.1.1, G.1.16)"},
-      {"name": "fix", "code": 4, "mirrors": "Fix", "description": "no valid fix (G.1.16)"},
-      {"name": "utc", "code": 5, "mirrors": "Utc", "description": "no valid UTC to date the slot and the Timestamp (C.5, G.1.1)"},
-      {"name": "pps", "code": 6, "mirrors": "Pps", "description": "no PPS edge for longer than the 60 s holdover (C.5, G.1.1)"},
-      {"name": "held", "code": 7, "mirrors": "Held", "description": "every requirement above holds, but the positions owed over more than 5 s were held: their fix too old on air or not dated, or unreadable by a close Issue 1 client (G.1.16, B.5)"}
+      {"name": "address", "code": 1, "mirrors": "Address"},
+      {"name": "radio", "code": 2, "mirrors": "Radio"},
+      {"name": "gnss", "code": 3, "mirrors": "Gnss"},
+      {"name": "fix", "code": 4, "mirrors": "Fix"},
+      {"name": "utc", "code": 5, "mirrors": "Utc"},
+      {"name": "pps", "code": 6, "mirrors": "Pps"},
+      {"name": "held", "code": 7, "mirrors": "Held"}
     ]}
   }
 }
