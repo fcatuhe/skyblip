@@ -24,6 +24,7 @@
 #include "core/timing/slot.h"
 #include "core/timing/slot_timing_statistics.h"
 #include "core/timing/transmit_gate.h"
+#include "core/traffic/aboard.h"
 #include "core/traffic/callsigns.h"
 #include "core/traffic/table.h"
 
@@ -224,6 +225,7 @@ struct State {
     comms::BravoState bravo{comms::BravoState::Unpaired};
     std::optional<comms::OwnTransponderHeard> own_transponder{};
     AircraftTransponder aircraft_transponder{};
+    std::optional<traffic::AboardHeard> aboard{};
     annunciation::Call alarm_call{};
     std::optional<annunciation::Call> followed_call{};
 

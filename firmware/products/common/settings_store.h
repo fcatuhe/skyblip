@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 
 #include "core/util/cbor.h"
 #include "core/util/result.h"
@@ -12,7 +13,7 @@ namespace skyblip::common {
 class SettingsStore {
    public:
     virtual ~SettingsStore() = default;
-    virtual void write_fields(cbor::Writer& writer) const = 0;
+    virtual void write_fields(cbor::Writer& writer, std::optional<uint16_t> paired_tag) const = 0;
     virtual void write_default_fields(cbor::Writer& writer) const = 0;
     virtual Status apply(const cbor::Reader& frame) = 0;
     virtual Status describe_changes(const cbor::Reader& frame, char* out, int capacity) const = 0;

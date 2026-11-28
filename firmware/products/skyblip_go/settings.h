@@ -8,6 +8,7 @@
 #include "core/events/central.h"
 #include "core/power/cable.h"
 #include "core/settings/address.h"
+#include "core/traffic/aboard.h"
 #include "core/util/cbor.h"
 #include "core/util/result.h"
 #include "products/common/alarm.h"
@@ -30,6 +31,7 @@ constexpr int16_t kFrequencyTrimCeilingE1Ppm = 100;
 constexpr uint8_t kAircraftTypeLight = 1;
 
 constexpr uint32_t kAircraftAddressUnset = 0;
+constexpr uint32_t kFlarmIdUnset = 0;
 
 constexpr uint8_t kBluetoothAddressTypeCeiling = 3;
 
@@ -47,11 +49,14 @@ struct Settings {
     uint32_t aircraft_address{kAircraftAddressUnset};
     events::BluetoothAddress bravo{};
     power::Switch power_switch{power::Switch::Button};
+    uint32_t flarm_id{kFlarmIdUnset};
 
     static constexpr uint8_t kCurrentVersion = 1;
 };
 
-constexpr uint8_t kBlobVersion = 15;
+constexpr uint8_t kBlobVersion = 16;
+constexpr uint8_t kBlobVersionBeforeFlarmId = 15;
+constexpr size_t kPayloadBeforeFlarmId = 36;
 constexpr uint8_t kBlobVersionBeforePowerSwitch = 14;
 
 Settings defaults();
@@ -68,6 +73,13 @@ Status validate(const Settings& settings);
 
 bool contradicts(uint32_t aircraft_address, std::optional<uint32_t> own_transponder);
 
+bool contradicts_flarm(uint32_t flarm_id, std::optional<uint32_t> own_flarm);
+
+struct Heard {
+    std::optional<uint32_t> own_transponder{};
+    std::optional<uint32_t> own_flarm{};
+};
+
 size_t blob_size();
 void to_blob(const Settings& settings, uint8_t* out, size_t capacity);
 Status from_blob(const uint8_t* in, size_t length, Settings& out);
@@ -77,8 +89,7 @@ void write_config_fields(cbor::Writer& writer, const Settings& settings,
 
 void write_settings_fields(cbor::Writer& writer, const Settings& settings);
 
-Status apply_settings(Settings& settings, const cbor::Reader& frame,
-                      std::optional<uint32_t> own_transponder = std::nullopt);
+Status apply_settings(Settings& settings, const cbor::Reader& frame, const Heard& heard = {});
 
 }
 

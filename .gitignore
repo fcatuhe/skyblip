@@ -12,3 +12,5 @@ firmware/build-*/
 .vscode/
 compile_commands.json
 __pycache__/
+firmware/test/tla/states/
+firmware/test/tla/*_TTrace_*.tla

@@ -53,7 +53,21 @@ struct Bench {
             REQUIRE(change() == MenuAction::Moved);
             REQUIRE(editor.aircraft());
         }
+        if (!editor.flarm() && menu_row_index(flarm_menu(), row) >= 0) {
+            walk_to(MenuRow::Flarm);
+            REQUIRE(change() == MenuAction::Moved);
+            REQUIRE(editor.flarm());
+        }
         walk_to(row);
+    }
+
+    MenuAction type(const char* digits) {
+        MenuAction last = MenuAction::None;
+        for (int i = 0; digits[i] != 0; i++) {
+            while (editor.text()[editor.cursor()] != digits[i]) move();
+            last = change();
+        }
+        return last;
     }
 
     void walk_to(MenuRow row) {

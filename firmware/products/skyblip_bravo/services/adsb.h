@@ -55,6 +55,9 @@ class AdsbService : public runtime::Service {
     void hear(const events::AdsbFrame& frame, const adsb::Reference& here, uint32_t now_ms);
     void refuse(Status status);
     void record_second(const GateChoice& gate, uint32_t now_ms);
+    bool on_ground() const {
+        return context_.state.flight.confirmed_state == flight::FlightState::Ground;
+    }
 
     bus::AdsbQueue& frames_;
     ports::AdsbReceiver& receiver_;

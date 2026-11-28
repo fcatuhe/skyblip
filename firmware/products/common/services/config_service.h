@@ -177,6 +177,7 @@ class ConfigService {
     void set_went_dark_flat(bool flat) { went_dark_flat_ = flat; }
     void set_bravo_state(comms::BravoState state);
     void set_own_transponder(const std::optional<comms::OwnTransponderHeard>& heard);
+    void set_own_flarm(std::optional<uint32_t> flarm_id);
     void set_no_tx(timing::NoTx reason);
 
     void serve_captures() { serves_captures_ = true; }
@@ -277,6 +278,7 @@ class ConfigService {
     bool went_dark_flat_{false};
     comms::BravoState bravo_{comms::BravoState::Unpaired};
     std::optional<comms::OwnTransponderHeard> own_transponder_{};
+    std::optional<uint32_t> own_flarm_{};
     timing::NoTx no_tx_{timing::NoTx::None};
     bool status_push_due_{false};
     std::optional<Action> confirmed_{};
