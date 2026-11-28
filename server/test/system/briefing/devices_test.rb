@@ -31,6 +31,19 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     end
   end
 
+  # On the cable the gauge reads the USB rail and sends no percent, so the page used to say nothing.
+  test "a unit on its cable says it charges, and a Bravo whose charge ended says it is charged" do
+    in_range a_bravo(battery: nil, charging: true)
+    on_the_shelf do
+      connect_device
+      assert_selector ".unit-facts", text: "Connected · Charging"
+      screen "05a-bravo-charging"
+      page.execute_script("Object.assign(#{unit("3F2A")}, { charging: false, charged: true }).status()")
+      assert_selector ".unit-facts", text: "Connected · Charged"
+      screen "05b-bravo-charged"
+    end
+  end
+
   test "a device this browser met opens by itself after a reload, with what it last read, and connects from there" do
     in_range a_go
     on_the_shelf do

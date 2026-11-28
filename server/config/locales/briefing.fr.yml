@@ -340,6 +340,8 @@ fr:
       not_met: "Jamais vu dans ce navigateur"
       battery: "%{percent}\u00a0%"
       charging: "%{percent}\u00a0%, en charge"
+      on_charge: En charge
+      charged: Chargé
       flight:
         ground: "Au sol"
         airborne: "En vol"

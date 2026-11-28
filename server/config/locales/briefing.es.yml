@@ -340,6 +340,8 @@ es:
       not_met: "Este navegador aún no lo ha visto"
       battery: "%{percent} %"
       charging: "%{percent} %, cargando"
+      on_charge: Cargando
+      charged: Cargado
       flight:
         ground: "En tierra"
         airborne: "En vuelo"

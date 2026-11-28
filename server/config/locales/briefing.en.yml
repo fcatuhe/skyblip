@@ -340,6 +340,8 @@ en:
       not_met: Not seen in this browser yet
       battery: "%{percent} %"
       charging: "%{percent} %, charging"
+      on_charge: Charging
+      charged: Charged
       flight:
         ground: On the ground
         airborne: Airborne
