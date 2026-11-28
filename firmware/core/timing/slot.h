@@ -54,6 +54,7 @@ static_assert(switched(kUplinkWindowMs, kWindowAMs) && switched(kWindowAMs, kWin
               "every switch between two windows is the same one");
 
 constexpr uint32_t kPpsHoldoverMs = 60000;
+constexpr uint32_t kUtcReferenceMaxAgeMs = 2000000;
 constexpr uint32_t kPpsLockTailMs = 3000;
 constexpr uint32_t kPpsEdgeMaxAgeMs = static_cast<uint32_t>(dwell_of(kWindowBMs).end_ms);
 
@@ -76,7 +77,24 @@ struct ClockState {
     uint32_t utc_s{0};
     uint64_t utc_edge_us{0};
     bool utc_anchor_fixed{false};
+    uint32_t solution_utc_s{0};
+    uint32_t solution_opened_ms{0};
+    uint32_t claimed_utc_s{0};
+    uint32_t claimed_opened_ms{0};
 };
+
+struct UtcReference {
+    uint32_t utc_s{0};
+    uint32_t opened_ms{0};
+};
+
+std::optional<UtcReference> utc_reference(const ClockState& clock, uint32_t now_ms);
+
+uint32_t reference_age_ms(const UtcReference& reference, uint32_t now_ms);
+
+std::optional<UtcReference> claimed_reference(const ClockState& clock, uint32_t now_ms);
+
+uint32_t carried_utc_s(const UtcReference& reference, uint32_t now_ms);
 
 void carry_utc_to_edge(ClockState& clock, uint64_t edge_us);
 

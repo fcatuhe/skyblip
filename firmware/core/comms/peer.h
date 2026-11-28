@@ -55,6 +55,8 @@ Result<PeerClaim> read_peer_claim(ConstByteSpan frame);
 
 enum class ExportReference : uint8_t { None = 0, Go = 1, Own = 2 };
 
+enum class UtcSource : uint8_t { Own = 0, Go = 1 };
+
 constexpr int kPeerCallsignBytes = 9;
 constexpr int kPeerFirmwareBytes = 14;
 
@@ -77,6 +79,15 @@ inline std::optional<uint32_t> address_of(const std::optional<OwnTransponderHear
     return heard ? std::optional<uint32_t>(heard->address) : std::nullopt;
 }
 
+struct BravoPosition {
+    int32_t latitude_1e7{0};
+    int32_t longitude_1e7{0};
+    uint16_t age_ms{0};
+    std::optional<int16_t> altitude_m{};
+    std::optional<uint16_t> speed_q{};
+    uint16_t track_c9{0};
+};
+
 struct PeerHealth {
     uint32_t boot_epoch{0};
     bool listening{false};
@@ -96,6 +107,8 @@ struct PeerHealth {
     std::optional<uint32_t> dismissed_announcement{};
     std::optional<gnss::Stage> gnss_stage{};
     std::optional<uint8_t> satellites{};
+    std::optional<UtcSource> utc_source{};
+    std::optional<BravoPosition> position{};
 };
 
 int write_health(const PeerHealth& health, uint8_t* out, int capacity);
@@ -127,12 +140,31 @@ enum class BravoState : uint8_t {
     Live = 2,
     LinkDown = 3,
     ReceiverDown = 4,
-    NoUtc = 5
+    NoUtc = 5,
+    GpsOff = 6,
+    WaitingGpsOff = 7,
+    WaitingUtc = 8,
+    FindsFix = 9,
+    CellLow = 10,
+    Untimed = 11
 };
 
 constexpr bool lost(BravoState state) {
     return state == BravoState::LinkDown || state == BravoState::ReceiverDown ||
-           state == BravoState::NoUtc;
+           state == BravoState::NoUtc || state == BravoState::GpsOff;
+}
+
+constexpr bool waiting(BravoState state) {
+    return state == BravoState::Waiting || state == BravoState::WaitingGpsOff ||
+           state == BravoState::WaitingUtc;
+}
+
+constexpr bool relaying(BravoState state) {
+    return state == BravoState::Live || state == BravoState::CellLow;
+}
+
+constexpr bool dated(BravoState state) {
+    return relaying(state) || state == BravoState::FindsFix || state == BravoState::Untimed;
 }
 
 Result<link::Command> peer_command(ConstByteSpan frame);
