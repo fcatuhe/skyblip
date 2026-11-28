@@ -89,7 +89,7 @@ jobs:
   tla:
     name: TLA+ models checked with TLC
     needs: changes
-    if: needs.changes.outputs.server == 'true'
+    if: needs.changes.outputs.checks == 'true'
     runs-on: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@v7
@@ -181,7 +181,7 @@ jobs:
 
   deploy:
     name: deploy with Kamal
-    needs: [changes, checks, test, system-test]
+    needs: [changes, checks, test, system-test, tla]
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
