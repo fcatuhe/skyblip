@@ -80,7 +80,7 @@ struct AdsbReceiverStatistics {
     uint64_t poll_us{0};
     uint64_t busy_wait_us{0};
     uint32_t transactions{0};
-    // INFO: fc 21nov26 false means the thread polls every 5 ms, since the IRQ edge never armed
+    // INFO: fc 21nov26 false means the thread polls every 3 ms, since the IRQ edge never armed
     bool irq_armed{false};
     ReceiverProbe probe{};
     uint32_t rssi[kRssiBuckets]{};

@@ -234,8 +234,8 @@ constexpr uint32_t kInFlightGrowthUs = 3 * kFifoByteUs;
 // INFO: fc 27nov26 DS 5.3: the receive FIFO holds 256 bytes, so 18 whole frames
 constexpr uint32_t kFifoBytes = 256;
 constexpr uint32_t kFifoFrames = kFifoBytes / kFifoFrameBytes;
-// INFO: fc 27nov26 ADSBee 1421 #389 raises its FIFO IRQ at 11 packets, leaving 7 for the wake
-constexpr uint32_t kFifoHighFrames = 11;
+// INFO: fc 28nov26 one under ADSBee 1421's 11 (#389), so 8 frames hold a 2500/s flood for 3.2 ms
+constexpr uint32_t kFifoHighFrames = 10;
 static_assert(kFifoHighFrames < kFifoFrames);
 // INFO: fc 11nov26 DS 16.3.8 names these for ADS-B: pattern 0x0285, no repeat, falling edge, no SFD
 constexpr uint16_t kAdsbPreamblePattern = 0x0285;

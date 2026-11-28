@@ -40,7 +40,7 @@ SoftRF has received ADS-B on this hardware, so where its RadioLib 7.7.1 copy and
 | GetErrors | | DS 6.7.4 |
 | GetStatus | | DS 6.7.1: clears the reset source the NRESET pulse left, so a later one is a reset the driver never asked for |
 
-`start_receive()` sends SetRxPath, ConfigFifoIrq with FifoHigh at 11 frames (154 bytes) and FifoOverflow, SetDioIrqConfig with RxFifo alone on the IRQ DIO, ClearIrq and SetRx with timeout 0xFFFFFF, continuous receive (DS 6.3.5, 6.10.1): the part keeps listening after each frame.
+`start_receive()` sends SetRxPath, ConfigFifoIrq with FifoHigh at 10 frames (140 bytes) and FifoOverflow, SetDioIrqConfig with RxFifo alone on the IRQ DIO, ClearIrq and SetRx with timeout 0xFFFFFF, continuous receive (DS 6.3.5, 6.10.1): the part keeps listening after each frame.
 
 Pattern 0x0285 read first bit first is `1010000101000000`, the 8 us preamble at two chips a microsecond, with pulses at 0, 1, 3.5 and 4.5 us (DS 16.3.8). With no sync word, the part decodes the 224 chips behind it as 112 Manchester bits and puts 14 bytes in the FIFO.
 
@@ -104,11 +104,11 @@ The Zephyr adapter's thread is cooperative, so nothing preempts it between an IR
 
 ### The receiver thread
 
-The thread wakes every `kSweepPeriodMs`, 20 ms, or earlier when the FIFO reaches 11 frames and raises the IRQ. It takes one snapshot, reads its frames in one transfer and screens them. A frame that lands during the read waits for the next wake, so a wake costs one snapshot whatever the sky does. ADSBee 1421 drains the same part the same way, a sweep every 4 ms and a FIFO IRQ at 11 packets (#389).
+The thread wakes every `kSweepPeriodMs`, 20 ms, or earlier when the FIFO reaches 10 frames and raises the IRQ. It takes one snapshot, reads its frames in one transfer and screens them. A frame that lands during the read waits for the next wake, so a wake costs one snapshot whatever the sky does. ADSBee 1421 drains the same part the same way, a sweep every 4 ms and a FIFO IRQ at 11 packets (#389), one more than Bravo's.
 
 Woken per frame, as it was before #550, a snapshot of 7 to 9 reads cost about 500 us a frame, measured on bravo-d582 as the service loop's busy time against the frame rate. The thread is cooperative, so it yielded only when the FIFO ran empty, and at 1500 frames a second, a flood outdoors, it held the CPU: the loop fell to 7 passes a second and the GNSS UART overran. Paced at 5 ms but still reading a frame per transfer and taking a new snapshot whenever one landed, it measured 0.8 ms a wake plus 0.47 ms a frame in session 10 (R² 1.00), 63 to 76% of the CPU outdoors, and the queue to the decoder lost up to 260 frames a second. ADSBee 1421 drains the same part the same way, one level read and one FIFO read of the whole frames, and decodes 99.2% of 4000 frames a second with none lost after reception (PantsForBirds/adsbee #313).
 
-Paced at 5 ms and woken on RxDone, it measured 1.18 ms a wake plus 0.025 ms a frame in session 13 (R² 1.00). Indoors nearly every frame had a wake of its own, so the fixed cost was all of it, and outdoors bursts filled the FIFO's 18 frames inside 5 ms and lost 69 frames to overflow. Swept every 20 ms, a quiet sky costs at most 50 wakes a second. In a busy one the IRQ wakes the thread every 11 frames, and the 7 frames left in the FIFO hold 4.7 ms at 1500 frames a second, more than session 13's longest wake, 2.84 ms (`static_assert`). Past that the FIFO overflows, and the frames are counted lost rather than the CPU. When the IRQ trigger cannot be armed, the thread sweeps every 5 ms instead, and the FIFO holds twice a flood's frames for that period.
+Paced at 5 ms and woken on RxDone, it measured 1.18 ms a wake plus 0.025 ms a frame in session 13 (R² 1.00). Indoors nearly every frame had a wake of its own, so the fixed cost was all of it, and outdoors bursts filled the FIFO's 18 frames inside 5 ms and lost 69 frames to overflow. Swept every 20 ms, a quiet sky costs at most 50 wakes a second. In a busy one the IRQ wakes the thread every 10 frames, and the 8 frames left in the FIFO hold 3.2 ms at 2500 frames a second, more than the longest wake, 2.84 ms in session 13 and 2.35 ms in the 28 Nov capture (`static_assert`). 2500 rounds up the 2430 frames that capture counted in its busiest second. It held 1500 frames a second before, the most session 13 had seen, and 11 frames, ADSBee's level, left 7 frames, 4.7 ms at 1500 but only 2.9 ms at 2430. Past that the FIFO overflows, and the frames are counted lost rather than the CPU. When the IRQ trigger cannot be armed, the thread sweeps every 3 ms instead, and the FIFO holds twice a flood's frames for that period.
 
 The thread's own busy time, its wakes, its longest wake, the most frames one wake found, and where a wake's time went reach a capture's `Framing`, `Screening` and `Drain` records, because the loop's busy time counts it inside whichever service it interrupted. `Drain` splits a wake into the driver's poll, the BUSY waits inside it, its SPI transactions and the screen, so the cost of one transaction reads straight off a capture.
 
@@ -122,7 +122,7 @@ A DF17 one or two bits from sound is repaired, not refused (`../../../protocols/
 
 The screen cannot win back the air a noise frame takes. The part has no re-trigger: after a detection it reads 112 bits whatever arrives, so each detection blinds it for about 140 us (ADSBee #313). At 1100 detections a second that is about 15% of real frames.
 
-If the GPIO driver refuses the trigger, at start or when a reset re-arms it, the thread sweeps every 5 ms, and the diagnostics' `irq_armed` reads false. A sweep that finds 11 frames or more while the trigger is armed counts a `missed_edge`.
+If the GPIO driver refuses the trigger, at start or when a reset re-arms it, the thread sweeps every 3 ms, and the diagnostics' `irq_armed` reads false. A sweep that finds 10 frames or more while the trigger is armed counts a `missed_edge`.
 
 The driver leaves out RadioLib's DC-DC workaround, `setDCDCworkaround()` (`67d7121`, #1864), as SoftRF does: neither selects the DC-DC converter, and SetRegMode's default is SIMO_OFF, the LDOs (DS 6.3.18).
 

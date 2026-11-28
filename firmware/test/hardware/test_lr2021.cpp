@@ -166,7 +166,7 @@ TEST_CASE("lr2021: receive is continuous, with the FIFO's level alone on the IRQ
     CHECK(part.rx_timeout == 0xFFFFFF);
     CHECK(part.dio_irq_mask[8] == chip::kIrqRxFifo);
     CHECK(part.rx_fifo_irq_enable == (chip::kFifoHigh | chip::kFifoOverflow));
-    CHECK(part.rx_high_threshold == 11 * adsb::kFrameBytes);
+    CHECK(part.rx_high_threshold == 10 * adsb::kFrameBytes);
     CHECK(part.listening_for_adsb());
     CHECK(part.refused.empty());
 }
@@ -189,17 +189,17 @@ TEST_CASE("lr2021: the part's 14 Manchester bytes come up as the frame the decod
 }
 
 // A quiet sky is swept on a timer, and only a FIFO filling toward its 18 frames wakes the host.
-TEST_CASE("lr2021: the IRQ line rises at the FIFO's eleventh frame, and a drain lowers it") {
+TEST_CASE("lr2021: the IRQ line rises at the FIFO's tenth frame, and a drain lowers it") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);
     const AdsbAir air = identification(kAddress);
-    for (int i = 0; i < 10; i++) REQUIRE(part.receive_air(air.chips, sizeof(air.chips)));
+    for (int i = 0; i < 9; i++) REQUIRE(part.receive_air(air.chips, sizeof(air.chips)));
     CHECK_FALSE(radio.irq_asserted());
     REQUIRE(part.receive_air(air.chips, sizeof(air.chips)));
     CHECK(radio.irq_asserted());
 
     uint8_t frames[chip::kFifoFrames * adsb::kFrameBytes]{};
-    CHECK(radio.poll(frames, sizeof(frames)).frames == 11);
+    CHECK(radio.poll(frames, sizeof(frames)).frames == 10);
     CHECK_FALSE(radio.irq_asserted());
 }
 

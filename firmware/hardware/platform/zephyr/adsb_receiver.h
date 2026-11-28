@@ -23,9 +23,9 @@ class AdsbReceiver : public ports::AdsbReceiver {
     // INFO: fc 27nov26 session 13 spent 1.18 ms a wake, so a quiet sky is swept, not woken per
     // frame
     static constexpr uint32_t kSweepPeriodMs = 20;
-    static constexpr uint32_t kFallbackSweepPeriodMs = 5;
-    // INFO: fc 27nov26 the most frames a second bravo-d582 heard outdoors, 1460 in session 13
-    static constexpr uint32_t kFloodFramesPerSecond = 1500;
+    static constexpr uint32_t kFallbackSweepPeriodMs = 3;
+    // INFO: fc 28nov26 the 28 Nov Bravo capture peaked at 2430 frames in one second, rounded up
+    static constexpr uint32_t kFloodFramesPerSecond = 2500;
     // INFO: fc 27nov26 session 13's longest wake was 2.84 ms, its once-a-second probe included
     static constexpr uint32_t kWakeAllowanceUs = 3000;
     static_assert((parts::lr2021::kFifoFrames - parts::lr2021::kFifoHighFrames) * 1000000ULL >=
