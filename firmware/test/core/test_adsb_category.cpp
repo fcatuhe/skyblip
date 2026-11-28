@@ -1,4 +1,3 @@
-// Every cell of the four ADS-B emitter category sets, pinned to the G.1.3 category it becomes.
 #include "core/protocol/adsb_category.h"
 #include "core/protocol/nmea_out.h"
 #include "doctest/doctest.h"
@@ -9,9 +8,8 @@ namespace {
 
 constexpr uint8_t kSetD = 1, kSetC = 2, kSetB = 3, kSetA = 4;
 
-}  // namespace
+}
 
-// A1 is under 15 500 lb, G.1.3's line between 1 and 2. A6 and A7 give no weight, so the heavier.
 TEST_CASE("adsb category: set A splits light fixed wing from the rest at G.1.3's own boundary") {
     const uint8_t expected[8] = {0, 1, 2, 2, 2, 2, 2, 15};
     for (uint8_t emitter = 0; emitter < 8; emitter++) {
@@ -20,7 +18,6 @@ TEST_CASE("adsb category: set A splits light fixed wing from the rest at G.1.3's
     }
 }
 
-// ADS-B is typical of heavier aircraft: B4 reads as the ultralight, B6 as the specific UAS.
 TEST_CASE("adsb category: set B names the airborne kinds G.1.3 has a value for, and no more") {
     const uint8_t expected[8] = {0, 4, 5, 8, 6, 0, 12, 0};
     for (uint8_t emitter = 0; emitter < 8; emitter++) {
@@ -59,7 +56,6 @@ TEST_CASE("adsb category: an airliner reaches PFLAA as a jet, and a light aircra
     CHECK(adsl_category_to_alptas_type(adsb_emitter_to_adsl_category(kSetB, 4)) == 0x8);
 }
 
-// A weight split read heavier for traffic is read lighter for the aircraft a pilot sits in.
 TEST_CASE("adsb category: own-ship takes the lighter side of every weight split") {
     const uint8_t set_a[8] = {0, 1, 2, 2, 2, 2, 1, 3};
     const uint8_t set_b[8] = {0, 4, 5, 8, 6, 0, 11, 0};

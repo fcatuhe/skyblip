@@ -12,7 +12,6 @@ class ReedSolomon255 {
     static constexpr int kDataBytes = 223;
     static constexpr int kParityBytes = kCodewordBytes - kDataBytes;
     static constexpr int kMaxErrors = kParityBytes / 2;
-    // INFO: fc 13nov26 E.3.2: field 1+x2+x3+x4+x8, roots beta^(121+i) where beta is alpha^11
     static constexpr uint16_t kFieldPolynomial = 0x11D;
     static constexpr int kPrimitiveElement = 11;
     static constexpr int kFirstRoot = 121;

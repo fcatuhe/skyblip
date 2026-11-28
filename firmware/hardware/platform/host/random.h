@@ -37,6 +37,6 @@ class Random : public ports::Random {
     uint32_t counter_{0};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

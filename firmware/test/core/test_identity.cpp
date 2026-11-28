@@ -1,4 +1,3 @@
-// The activation messages byte for byte against the schema's vectors, then the unit verifying them.
 #include <cstring>
 #include <string>
 #include <vector>
@@ -48,7 +47,7 @@ struct Exchange {
     uint16_t serial = static_cast<uint16_t>(vectors.number("serial"));
 };
 
-}  // namespace
+}
 
 TEST_CASE(
     "identity: the vectors' keys are the keys their seeds make, and the server's id is theirs") {
@@ -70,7 +69,6 @@ TEST_CASE(
     CHECK(Ed25519::verify(register_signature, x.server_key, message.bytes()));
 }
 
-// Ed25519 is deterministic, so the unit's S comes out byte-identical to the server's.
 TEST_CASE(
     "identity: the registration message names the product, the variant and the tag, ends in the "
     "version, and the unit's S is the vectors'") {
@@ -144,7 +142,6 @@ TEST_CASE("identity: no signature passes for another purpose, the labels see to 
                                 identity::register_message(x.unit_nonce, x.server_nonce).bytes()));
 }
 
-// The id of RFC 8032's TEST 1 key, from Python's hashlib: sha256(key)[:4] is 21fe31df.
 TEST_CASE("identity: a server key is named by the first four bytes of its SHA-256") {
     Ed25519::PublicKey key{};
     REQUIRE(hex::read("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
@@ -207,7 +204,6 @@ TEST_CASE("identity: the name says activate and the tag until a serial, then pro
     CHECK(std::string(name) == "skyBlip Go 00012A");
 }
 
-// The host trusts the vectors' server, so the bench and the server's suite check one exchange.
 TEST_CASE("identity: the host platform is the vectors' unit and trusts the vectors' server") {
     Exchange x;
     Identity port(std::nullopt);

@@ -1,4 +1,3 @@
-// Harness, not a test: the UTC every rig dates its fixes from, and a fix as a receiver reports one.
 #ifndef SKYBLIP_TEST_SUPPORT_TIMED_FIX_H
 #define SKYBLIP_TEST_SUPPORT_TIMED_FIX_H
 
@@ -8,7 +7,6 @@
 
 namespace skyblip {
 
-// 2026-08-02T00:00:00Z. A fix with no UTC cannot name a session, so every fix a rig makes has one.
 inline constexpr uint32_t kBaseUtcS = 1785628800;
 inline constexpr int32_t kFixLatitude1e7 = 485000000;
 inline constexpr int32_t kFixLongitude1e7 = 85000000;
@@ -22,7 +20,6 @@ struct FixAt {
     int32_t track_cdeg = 0;
 };
 
-// Timed, solved in 3D on ten satellites, and referenced to both datums: core/gnss decides the rest.
 inline gnss::GnssSolution timed_fix(const FixAt& at) {
     gnss::GnssSolution solution{};
     solution.fix_valid = true;
@@ -44,6 +41,6 @@ inline gnss::GnssSolution timed_fix(const FixAt& at) {
     return solution;
 }
 
-}  // namespace skyblip
+}
 
 #endif

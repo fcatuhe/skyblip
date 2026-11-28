@@ -9,7 +9,7 @@ namespace {
 
 int32_t raw_word(const uint8_t* bytes) { return bytes[0] << 12 | bytes[1] << 4 | bytes[2] >> 4; }
 
-}  // namespace
+}
 
 Status Bme280::begin() {
     ready_ = false;
@@ -19,7 +19,6 @@ Status Bme280::begin() {
                                                : 0;
     if (address_ == 0) return Status::Down;
 
-    // INFO: fc 03oct26 DS 5.4.6: config writes in normal mode may be ignored, so sleep first
     if (!write_register(kRegisterControlMeasurement, kModeSleep)) return Status::Down;
     uint8_t raw[kCalibrationBytes] = {};
     if (!read_registers(address_, kRegisterCalibration, raw, sizeof(raw))) return Status::Down;
@@ -41,7 +40,6 @@ bool Bme280::trigger() {
     return converting_;
 }
 
-// INFO: fc 03oct26 config read back with status: a reset part converts on, but unfiltered
 bool Bme280::read(Reading& out) {
     if (!converting_) return false;
     uint8_t status[kStatusBytes] = {};
@@ -106,7 +104,6 @@ int32_t Bme280::fine_temperature_from(int32_t raw_temperature) const {
     return static_cast<int32_t>(first_term + second_term);
 }
 
-// INFO: fc 03oct26 DS 4.2.3 rev 1.1 with each << on a signed term written as a multiply
 uint32_t Bme280::pressure_q24_8(int32_t raw_pressure, int32_t fine_temperature) const {
     int64_t first_term = int64_t{fine_temperature} - 128000;
     int64_t second_term = first_term * first_term * trim_.pressure_6;
@@ -124,4 +121,4 @@ uint32_t Bme280::pressure_q24_8(int32_t raw_pressure, int32_t fine_temperature) 
     return static_cast<uint32_t>(pressure);
 }
 
-}  // namespace skyblip::parts
+}

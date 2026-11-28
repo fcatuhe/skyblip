@@ -8,14 +8,11 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 23sep26 a notify off the sysworkq waits forever for a buffer, so each link gets a share
 constexpr atomic_val_t kMaxNotifiesInFlight = 4;
 constexpr int kAttResponsesPerLink = 1;
-// INFO: fc 25sep26 smp_bt.c waits on each notification's sent callback before the next
 constexpr int kSmpNotifiesPerLink = 1;
 constexpr int kPhoneAttBuffers = kMaxNotifiesInFlight + kAttResponsesPerLink + kSmpNotifiesPerLink;
 
-// INFO: fc 11nov26 the Go's link to Bravo: one peer_claim in flight, one request, one response
 constexpr atomic_val_t kCentralWritesInFlight = 1;
 constexpr int kCentralRequestsPerLink = 1;
 constexpr int kCentralAttBuffers =
@@ -30,7 +27,7 @@ static_assert(CONFIG_BT_ATT_TX_COUNT >=
               "the ATT pool must hold a paired Go's phones and its link to Bravo");
 #endif
 
-}  // namespace skyblip::platform::zephyr
+}
 
-#endif  // __ZEPHYR__
+#endif
 #endif

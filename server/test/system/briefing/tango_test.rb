@@ -114,7 +114,6 @@ class Briefing::TangoTest < ApplicationSystemTestCase
       assert_on_unit "Go 00012A"
     end
 
-    # INFO: fc 19nov26 Turbo changes the address before it renders the page, and renders a cached preview first, so the test waits for the visit to end
     def assert_on_unit(name)
       assert_selector ".fleet-unit-link[aria-current=page]", text: name
       assert_no_selector "html[aria-busy]", visible: :all

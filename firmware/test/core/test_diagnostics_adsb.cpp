@@ -1,4 +1,3 @@
-// The 1090 MHz receiver's group of the status dump: only on a unit that has one, and a snapshot.
 #include <algorithm>
 #include <iterator>
 #include <optional>
@@ -45,7 +44,7 @@ bool has(const std::string& haystack, const char* needle) {
     return haystack.find(needle) != std::string::npos;
 }
 
-}  // namespace
+}
 
 TEST_CASE("diagnostics adsb: a unit with no 1090 MHz receiver sends no adsb group") {
     const Diagnostics go{};
@@ -54,7 +53,6 @@ TEST_CASE("diagnostics adsb: a unit with no 1090 MHz receiver sends no adsb grou
     while (!report.exhausted()) {
         const int written = report.next_frame(512, buffer, static_cast<int>(sizeof(buffer)));
         REQUIRE(written > 0);
-        // INFO: fc 14nov26 REQUIRE does not stop this build, so a frame that is not cut ends it
         if (written <= 0) break;
         const std::string frame =
             link_text(std::string(reinterpret_cast<const char*>(buffer), written));
@@ -80,7 +78,6 @@ TEST_CASE("diagnostics adsb: the receiver's counters and its RSSI histogram reac
     CHECK(has(frame, "\"rssi_dbm\":[0,1,2,3,4,5,6,7]"));
 }
 
-// A receiver whose IRQ edge never armed polls 5000 times a second, and only a counter showed it.
 TEST_CASE("diagnostics adsb: a receiver polling without its IRQ edge says so") {
     Diagnostics diagnostics = receiving();
     DiagnosticsReport polling(diagnostics, link::Command::Diagnostics,
@@ -93,7 +90,6 @@ TEST_CASE("diagnostics adsb: a receiver polling without its IRQ edge says so") {
     CHECK(has(only_adsb_frame(armed), "\"irq_armed\":true"));
 }
 
-// A refresh lands every second while a phone may still be reading the last dump's frames.
 TEST_CASE("diagnostics adsb: the histogram is copied when the dump is built") {
     Diagnostics diagnostics = receiving();
     DiagnosticsReport report(diagnostics, link::Command::Diagnostics,
@@ -102,7 +98,6 @@ TEST_CASE("diagnostics adsb: the histogram is copied when the dump is built") {
     CHECK(has(only_adsb_frame(report), "\"rssi_dbm\":[0,1,2,3,4,5,6,7]"));
 }
 
-// 127 for the receiver, formats' 2 + 2 + 25 x 5, four counters of 7, irq_armed's 3: past 182.
 TEST_CASE("diagnostics adsb: the widest adsb group is 287 bytes, two frames on an iPhone") {
     Diagnostics diagnostics = receiving();
     diagnostics.adsb.frames = diagnostics.adsb.frame_rate_hz = 0xFFFFFFFFu;
@@ -123,7 +118,6 @@ TEST_CASE("diagnostics adsb: the widest adsb group is 287 bytes, two frames on a
     CHECK(written == 287);
 }
 
-// The config service holds a report in a std::optional, so a copy must carry its own counts.
 TEST_CASE("diagnostics adsb: a copied dump carries its own histogram") {
     std::optional<DiagnosticsReport> held;
     {

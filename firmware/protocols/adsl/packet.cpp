@@ -14,7 +14,6 @@ using wire::divide_rounded;
 
 namespace {
 
-// INFO: fc 13nov26 Issue 1 reserves 14 up, Issue 2 names 14 to 17 from model plane to paramotor
 constexpr uint8_t kFirstIssue2Category = 14;
 constexpr uint8_t kLastIssue2Category = 17;
 constexpr uint16_t kFrameBits = Packet::kDataBytes * 8;
@@ -33,7 +32,6 @@ constexpr auto kStatusCrcSyndromes =
         return wire::crc24_check(frame, Packet::kStatusDataBytes);
     });
 
-// INFO: fc 18nov26 past a 16-byte burst no transmitter is heard, so most of those chips are marked
 constexpr int kTailMarkedCeiling = 16;
 
 bool heard_to_full_length(const uint8_t* erasures) {
@@ -83,7 +81,6 @@ void Packet::set_longitude_1e7(int32_t longitude) {
 uint16_t Packet::speed_q() const {
     return static_cast<uint16_t>(kSpeedCode.decode_middle(field(kSpeedField)));
 }
-// INFO: fc 09nov26 G.1.7 to G.1.9: a value past the limit reads the limit, never invalid
 void Packet::set_speed_q(uint16_t speed) {
     set_field(kSpeedField, short_of(kSpeedCode.encode(speed), kSpeedInvalidCode));
 }
@@ -103,7 +100,6 @@ void Packet::set_climb_e8(int16_t climb) {
     set_field(kClimbField, short_of(kClimbCode.encode(climb), kClimbInvalidCode));
 }
 
-// INFO: fc 09nov26 a packed struct can sit at an odd address, so XXTEA works on an aligned copy
 void Packet::scramble(uint8_t data_bytes) {
     uint32_t words[kPayloadBytes / 4];
     const uint32_t count = static_cast<uint32_t>(data_bytes - 4) / 4;
@@ -136,7 +132,6 @@ int Packet::correct(const uint8_t* erasures, int max_erasures, uint8_t data_byte
                         std::min(max_erasures, kMostErasures), true);
 }
 
-// INFO: fc 18nov26 E.1: the CRC also covers the header, so it is read only once the frame checks
 wire::Status receive(const uint8_t* frame, const uint8_t* erasures, Packet& out,
                      uint8_t data_bytes) {
     out.reset();
@@ -185,7 +180,6 @@ wire::Status receive_as_heard(const uint8_t* frame, const uint8_t* erasures, uin
     return wire::Status::Ok;
 }
 
-// INFO: fc 20nov26 G.1.14 NACp thresholds, where code 0 is "unknown or HFOM >= 0.5 NM"
 uint8_t Packet::horizontal_accuracy_code(uint32_t hfom_cm) {
     static constexpr uint32_t kLimitCm[] = {300, 1000, 3000, 9260, 18520, 55560, 92600};
     for (int i = 0; i < 7; i++)
@@ -193,7 +187,6 @@ uint8_t Packet::horizontal_accuracy_code(uint32_t hfom_cm) {
     return 0;
 }
 
-// INFO: fc 20nov26 G.1.15 GVA thresholds, where code 0 is unknown or a VFOM of 150 m or more
 uint8_t Packet::vertical_accuracy_code(uint32_t vfom_cm) {
     if (vfom_cm < 1000) return 3;
     if (vfom_cm < 4500) return 2;

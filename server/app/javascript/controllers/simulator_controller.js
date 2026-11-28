@@ -52,7 +52,6 @@ const WAKE_HOLD_MS = 1000
 const BOOT_DELAY_MS = 2000
 const FIRST_TRAFFIC_MS = 3000
 const TRAFFIC_MIN = 1
-// INFO: fc 13nov26 the public page keeps the sky it shipped with, under the world's 32 | 18nov26 eight per group, so Bravo's ADS-B adds eight
 const TRAFFIC_MAX_PER_GROUP = 8
 const TRAFFIC_TICK_MIN_MS = 10_000
 const TRAFFIC_TICK_MAX_MS = 30_000
@@ -67,7 +66,6 @@ export default class extends Controller {
                     ...Object.keys(AXES).flatMap(axis => [axis, `${axis}Readout`])]
   static values = { src: String, screens: Object }
 
-  // INFO: fc 18nov26 a load superseded by another boot or a Turbo visit must not start the simulator
   #generation = 0
 
   connect() {

@@ -1,4 +1,3 @@
-// A switched-off unit on the cable: red while it charges, then SYSTEM OFF, unless a press wakes it.
 #include "core/power/charge_path.h"
 #include "doctest/doctest.h"
 
@@ -9,7 +8,7 @@ namespace {
 
 ChargeLines cable(bool charging) { return ChargeLines{true, false, charging, false}; }
 
-}  // namespace
+}
 
 TEST_CASE("charge: the lamp is red while the charger says it charges" *
           doctest::test_suite("main")) {
@@ -29,7 +28,6 @@ TEST_CASE("charge: the end of the charge darkens the lamp and switches the unit 
     CHECK(path.step(1000 + kChargerSettleMs, cable(false)) == ChargeVerdict::Off);
 }
 
-// TLC's ShortSettle: a cable wake read full before the charger raised its line, and went dark.
 TEST_CASE("charge: a cell the charger has not started on yet is not read as full") {
     ChargePath path;
     CHECK(path.step(0, cable(false)) == ChargeVerdict::Stay);
@@ -37,7 +35,6 @@ TEST_CASE("charge: a cell the charger has not started on yet is not read as full
     CHECK(path.step(kChargerSettleMs, cable(false)) == ChargeVerdict::Off);
 }
 
-// TLC's NoResettle: a cable pulled and put back inside the path read full on its return.
 TEST_CASE("charge: a cable put back starts the wait for the charger again") {
     ChargePath path;
     REQUIRE(path.step(0, cable(false)) == ChargeVerdict::Stay);
@@ -55,7 +52,6 @@ TEST_CASE("charge: a cable pulled switches the unit off at once, lamp dark" *
     CHECK_FALSE(path.lit());
 }
 
-// A press that ran the device while still down would count towards the 2 s hold that switches off.
 TEST_CASE("charge: a press brings the device up once it is released" *
           doctest::test_suite("main")) {
     ChargePath path;
@@ -74,8 +70,6 @@ TEST_CASE("charge: a press still brings the device up once the cable is gone") {
     CHECK(path.step(100 + kReleaseSettleMs, ChargeLines{}) == ChargeVerdict::Run);
 }
 
-// Greptile on #624: a cable in during a recovery's park restarted into the charge path, and the
-// restart overwrote the UF2 magic, so the recovery the pilot asked for was lost.
 TEST_CASE("charge: a cable in during the walk restarts into the path, but never a recovery") {
     CHECK(restarts_into_charge(true, false, true));
     CHECK_FALSE(restarts_into_charge(true, true, true));

@@ -1,15 +1,3 @@
-// What one frame may carry, and what each sender does when the answer is small.
-//
-// The finding this file exists for: the companion app worked on Android and not
-// on an iPhone. Nothing read the MTU the central negotiated - every reply was
-// sized against a local buffer, prj.conf asked for CONFIG_BT_L2CAP_TX_MTU=498
-// and an iOS central commonly settles at 185, which is 182 bytes of notification
-// payload. A notification longer than the payload is not truncated by the
-// controller, it fails, so a reply that does not fit is either sized to fit or
-// refused out loud - never handed down and hoped for.
-//
-// A link model and scripted frames, no device: the product's own two ends of the
-// range are walked in test/products/common/test_flight_log.cpp.
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -33,35 +21,28 @@ using namespace skyblip::common;
 
 namespace {
 
-// INFO: fc 18oct26 serial 0xFFFF under prefix 0x00 is 65535, the widest address an unlock can hand
 const identity::Activation kWidestAddress{0xFFFF, 0xFFFF};
 
-// The widest a unit can make its own answers: every field at the longest value
-// it is allowed to hold, so these cases measure the worst case rather than a
-// convenient one.
 go::Settings widest_settings() {
     go::Settings settings = go::defaults();
     settings.aircraft_type = 17;
     settings.alarm = go::Alarm::Loud;
     settings.units = go::Units::Nautical;
-    std::memcpy(settings.callsign, "ABCDEFGHI", 10);  // the nine characters the schema allows
-    settings.aircraft_address = 0xFFFFFE;             // the widest address ICAO assigns
+    std::memcpy(settings.callsign, "ABCDEFGHI", 10);
+    settings.aircraft_address = 0xFFFFFE;
     return settings;
 }
 
 power::BatteryState full_battery() {
     power::BatteryState battery{};
     battery.cell_mv = 4200;
-    battery.percent = 100;  // three digits
+    battery.percent = 100;
     battery.external_power = true;
     battery.charging = true;
     battery.valid = true;
     return battery;
 }
 
-// A device at its most talkative, field by field rather than as one state a cell
-// could be in: the longest flight word, the longest power level, a full cell off
-// the cable, and the widest temperature an int16 of tenths can print.
 void make_worst_case(ConfigService& config) {
     power::BatteryState unplugged = full_battery();
     unplugged.external_power = false;
@@ -73,8 +54,6 @@ void make_worst_case(ConfigService& config) {
     config.set_no_tx(timing::NoTx::Pps);
 }
 
-// Two weeks of bench: one PPS edge a second puts a bucket into seven figures,
-// and a histogram that loses its last bucket is not evidence.
 void run_bench(timing::SlotTimingStatistics& statistics) {
     for (uint32_t i = 0; i < 1200000u; i++) {
         statistics.record_edge(static_cast<uint64_t>(i) * 1000000u, true);
@@ -84,7 +63,6 @@ void run_bench(timing::SlotTimingStatistics& statistics) {
     statistics.record_refused();
 }
 
-// Every timing field at 65536 or more, which CBOR writes in five bytes as it writes UINT32_MAX.
 void run_widest_bench(timing::SlotTimingStatistics& statistics) {
     using Statistics = timing::SlotTimingStatistics;
     const int64_t past_the_guard = Statistics::kSwitchRetuneUs + 70000;
@@ -124,12 +102,9 @@ int occurrences(const std::string& haystack, const char* needle) {
     return count;
 }
 
-}  // namespace
+}
 
 TEST_CASE("link: a link that has not been told what it carries promises what BLE guarantees") {
-    // 23 bytes of default ATT_MTU less the three of notification header. Both
-    // upstream SoftRF forks stop here and never send more; we only do better
-    // when a central has agreed to.
     CHECK(ports::kMinimumLinkPayloadBytes == 20);
     ports::NullLink absent;
     CHECK(absent.payload_bytes() == ports::kMinimumLinkPayloadBytes);
@@ -142,8 +117,6 @@ TEST_CASE("link: a link that has not been told what it carries promises what BLE
     link.declare_payload_bytes(4);
     CHECK(link.payload_bytes() == ports::kMinimumLinkPayloadBytes);
 
-    // And a frame longer than that is refused rather than shortened, which is
-    // what a controller does with an oversized notification.
     const char* twenty_one = "123456789012345678901";
     const ConstByteSpan too_long(reinterpret_cast<const uint8_t*>(twenty_one), 21);
     CHECK(link.send(events::Endpoint::Config, too_long) == Status::OutOfRange);
@@ -173,7 +146,6 @@ TEST_CASE("comms: the status a phone is pushed fits the narrowest payload we sup
     CHECK(link.refused_oversize == 0);
     CHECK(config.link_drops() == 0);
 
-    // Every field whole: the last key is there.
     CHECK(body.find("\"no_tx\":\"pps\"}") != std::string::npos);
 }
 
@@ -190,8 +162,6 @@ TEST_CASE("comms: the config reply fits it too, as one flat map, byte for byte")
     REQUIRE(link.sent.size() == 1);
     const std::string frame = link.last().bytes;
     CHECK(frame.size() <= static_cast<size_t>(kSmallestSupportedPayloadBytes));
-    // A ten-entry map: address 65535 behind a 2-byte head, 58 and 17 behind one, nine letters,
-    // the aircraft address 0xFFFFFE behind a 4-byte head, every alarm code one byte, and a boolean.
     const uint8_t golden[] = {0xAA, 0x00, 0x02, 0x01, 0x01, 0x02, 0x19, 0xFF, 0xFF, 0x03,
                               0x18, 0x3A, 0x04, 0x11, 0x07, 0x00, 0x08, 0x69, 'A',  'B',
                               'C',  'D',  'E',  'F',  'G',  'H',  'I',  0x0B, 0x1A, 0x00,
@@ -207,11 +177,9 @@ TEST_CASE("comms: the config reply fits it too, as one flat map, byte for byte")
     CHECK(body.find("\"address_mapping_table\":58") != std::string::npos);
     CHECK(body.find("\"callsign\":\"ABCDEFGHI\"") != std::string::npos);
     CHECK(body.find("\"aircraft_address\":16777214") != std::string::npos);
-    // The last field written, so its presence is the proof nothing was dropped.
     CHECK(body.find("\"annunciator_fitted\":true}") != std::string::npos);
 }
 
-// A link that never exchanged its MTU reassembles a write from prj.conf's two Prepare Writes.
 TEST_CASE("comms: the widest set, every key the unit stores, fits two 18-byte prepare segments") {
     constexpr int kDefaultAttMtu = 23;
     constexpr int kPrepareWriteHeaderBytes = 5;
@@ -237,7 +205,6 @@ TEST_CASE("comms: the widest set, every key the unit stores, fits two 18-byte pr
     CHECK(settings.frequency_trim_e1_ppm == -100);
 }
 
-// The capture command is the profile and nothing else, and its widest code is one byte.
 TEST_CASE("comms: the capture command is 6 bytes at its widest, inside any link's one write") {
     const events::RxFrame capture = config_frame("{\"command\":\"capture\",\"profile\":\"stop\"}");
     CHECK(std::string(reinterpret_cast<const char*>(capture.data.data()), capture.bytes) ==
@@ -276,14 +243,13 @@ struct UpdateBench {
     }
 };
 
-}  // namespace
+}
 
 TEST_CASE(
     "comms: the update report fits it too, widest versions, a settings fallback, a hub image "
     "and a key") {
     UpdateBench bench(false);
     REQUIRE(bench.link.sent.size() == 1);
-    // The widest release Go's report, every key written and the swap refused for power.
     CHECK(bench.link.last().bytes.size() == 57);
     const std::string body = link_text(bench.link.last().bytes);
     CHECK(body.find("\"swap_powered\":false") != std::string::npos);
@@ -299,8 +265,6 @@ TEST_CASE(
 TEST_CASE(
     "comms: an update report too wide for the payload is refused small_mtu and counted, never "
     "sent without its key") {
-    // The widest development Go's report is 59 bytes, two more than the release one for its
-    // downgrade.
     UpdateBench fits(true, 59);
     CHECK(fits.link.last().bytes.size() == 59);
     UpdateBench bench(true, 58);
@@ -338,7 +302,7 @@ std::string widest_install_report_on(uint16_t payload_bytes) {
     return link.last().bytes;
 }
 
-}  // namespace
+}
 
 TEST_CASE(
     "comms: the install report with a refused landing is 30 bytes at its widest, refused "
@@ -353,7 +317,6 @@ TEST_CASE("comms: the bench's timing report is one frame on a wide link and seve
     run_bench(statistics);
     go::Settings settings = go::defaults();
 
-    // A phone that negotiated the whole L2CAP MTU: one frame, and it says so.
     platform::host::Link wide;
     wide.raise_link(1);
     wide.declare_payload_bytes(495);
@@ -364,7 +327,6 @@ TEST_CASE("comms: the bench's timing report is one frame on a wide link and seve
     CHECK(link_text(wide.last().bytes).find("\"part\":0") != std::string::npos);
     CHECK(link_text(wide.last().bytes).find("\"more\":false") != std::string::npos);
 
-    // A link a third that wide gets several whole frames and the thirteen fields between them.
     const uint16_t kNarrowBytes = 64;
     on_wide.on_rx(config_frame("{\"command\":\"timing\"}"));
     CHECK(wide.last().bytes.size() <= static_cast<size_t>(kSmallestSupportedPayloadBytes));
@@ -394,9 +356,6 @@ TEST_CASE("comms: the bench's timing report is one frame on a wide link and seve
     CHECK(on_narrow.link_drops() == 0);
     CHECK(narrow.refused_oversize == 0);
 
-    // A link so narrow that one histogram cannot be placed in any frame at all
-    // is refused whole: two frames of a three-frame report, with no third one
-    // coming, is worse than no report.
     platform::host::Link hopeless;
     hopeless.raise_link(1);
     hopeless.declare_payload_bytes(ports::kMinimumLinkPayloadBytes);
@@ -408,7 +367,6 @@ TEST_CASE("comms: the bench's timing report is one frame on a wide link and seve
     CHECK(on_hopeless.link_drops() == 1);
 }
 
-// The widest the bench can make it: every histogram bucket and counter written in five bytes.
 TEST_CASE("comms: the widest timing report is 147 bytes, one frame on an iPhone's link") {
     timing::SlotTimingStatistics statistics;
     run_widest_bench(statistics);
@@ -428,7 +386,6 @@ TEST_CASE("comms: the widest timing report is 147 bytes, one frame on an iPhone'
     ConfigService on_iphone(iphone, store_on_iphone, nullptr, &statistics);
     on_iphone.on_rx(config_frame("{\"command\":\"timing\"}"));
     REQUIRE(iphone.sent.size() == 1);
-    // 1 + command 2 + part 2 + more 2 + two histograms of 1 + 1 + 7 x 5 + eleven fields of 1 + 5.
     CHECK(iphone.last().bytes.size() == 147);
 
     platform::host::Link one_short;
@@ -451,9 +408,6 @@ TEST_CASE("comms: a status push the controller could not take is retried, not lo
     config.on_link_up(events::LinkUp{1, link.payload_bytes(), link.connection(1)});
     link.clear();
 
-    // Out of buffers for one pass - an upload sharing the connection will do
-    // that. The push is the one frame nobody asked for, so nobody will ask
-    // again: it is the one that has to come back on the next pass.
     link.force_status(Status::WouldBlock);
     config.set_battery_state(full_battery(), power::PowerLevel::Normal);
     CHECK(link.sent.empty());
@@ -464,12 +418,10 @@ TEST_CASE("comms: a status push the controller could not take is retried, not lo
     CHECK(link_text(link.last().bytes).find("\"command\":\"status\"") != std::string::npos);
     CHECK(config.link_drops() == 0);
 
-    // And a second pass does not send it again: a retry is not a stream.
     config.tick(20);
     CHECK(link.sent.size() == 1);
 }
 
-// The app subscribes before it asks for status, so a push nobody could hear is not owed to anyone.
 TEST_CASE("comms: a status push no central subscribed to is neither counted nor retried") {
     platform::host::Link link;
     link.raise_link(1);
@@ -492,7 +444,6 @@ TEST_CASE("comms: a status push no central subscribed to is neither counted nor 
     CHECK(link_text(link.last().bytes).find("\"command\":\"status\"") != std::string::npos);
 }
 
-// A Bravo's Go subscribes to the peer endpoint alone: bravo-d582 counted 6.7 million drops in 21 h.
 TEST_CASE("comms: a status push no central subscribed to waits without counting a drop each pass") {
     platform::host::Link link;
     link.raise_link(1);
@@ -515,8 +466,6 @@ TEST_CASE("comms: a status push no central subscribed to waits without counting 
     CHECK(link_text(link.last().bytes).find("\"command\":\"status\"") != std::string::npos);
 }
 
-// The widest status without the transponder is 20 bytes, so a central that never exchanged its MTU
-// hears every push, a paired Go saying NO TX included.
 TEST_CASE(
     "comms: the widest status push without the transponder fits the twenty bytes of any link") {
     platform::host::Link link;
@@ -536,8 +485,6 @@ TEST_CASE(
     CHECK(config.link_drops() == 0);
 }
 
-// The transponder Bravo hears on the ground takes status past 20 bytes, which a 20-byte link
-// refuses.
 TEST_CASE("comms: a status naming the own transponder is dropped and counted on a 20-byte link") {
     platform::host::Link link;
     link.raise_link(1);
@@ -560,7 +507,6 @@ TEST_CASE("comms: a status naming the own transponder is dropped and counted on 
     CHECK(link.last().bytes.size() == ports::kMinimumLinkPayloadBytes + 6);
 }
 
-// The notify share cut a report at its first refusal, and the phone waited on "more".
 TEST_CASE("comms: a report the link takes one frame at a time arrives whole and in order") {
     timing::SlotTimingStatistics statistics;
     run_bench(statistics);

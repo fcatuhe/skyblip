@@ -1,4 +1,3 @@
-// Each aircraft's DF17 messages folded into one observation, by DO-260B §2.2.10's receiver rules.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -11,7 +10,6 @@ using namespace skyblip::adsb;
 using skyblip::wire::Status;
 using namespace skyblip::adsb::receiver;
 
-// A position needs both halves of a pair, and DO-260B A.1.7.7 allows them 10 s apart at most.
 TEST_CASE("adsb assembly: an airborne pair decodes up to 10 s apart and not a millisecond more") {
     Bravo bravo;
     bravo.fly(kLatitude, kLongitude, 0, false);
@@ -65,7 +63,6 @@ TEST_CASE("adsb assembly: without a position the observation is as recent as its
     CHECK(bravo.heard.climb_age_ms == 1000);
 }
 
-// The difference rides on the velocity message, so the height derived from it is as old as it is.
 TEST_CASE("adsb assembly: a GNSS height derives from a fresh difference and stops on a stale one") {
     Bravo bravo;
     REQUIRE(bravo.hear(ground_velocity(kAddress, kNoCapability, 0, 80, 0, 150), 0));
@@ -131,7 +128,6 @@ TEST_CASE("adsb assembly: the Riddle's surface pair decodes near its airfield an
     CHECK_FALSE(lost.heard.position_valid);
 }
 
-// A.1.7.8 gives a surface pair 50 s, or 25 s when either half may pass 25 kt or sends no speed.
 TEST_CASE("adsb assembly: a surface pair waits 50 s when slow and 25 s when fast or unknown") {
     Bravo slow;
     REQUIRE(
@@ -237,7 +233,6 @@ TEST_CASE("adsb assembly: the aircraft's own address never becomes an observatio
     CHECK(bravo.assembly.count() == 1);
 }
 
-// A.1.7.10.2: a decode further than the receiver can hear is a bad pair, and both halves go.
 TEST_CASE("adsb assembly: a pair that decodes past the reception ceiling is refused, and counted") {
     const double far_latitude = kHomeLatitude + 3.1;
     Bravo bravo;
@@ -253,7 +248,6 @@ TEST_CASE("adsb assembly: a pair that decodes past the reception ceiling is refu
     CHECK(lost.heard.position_valid);
 }
 
-// §2.2.10.6.3: inside 30 s a track moves 6 NM at most, so a single frame that says more is wrong.
 TEST_CASE("adsb assembly: a tracked aircraft that jumps 7 NM inside 30 s keeps its position") {
     const double jumped_latitude = kLatitude + 7 * 1852 / 111320.0;
     Bravo bravo;
@@ -266,7 +260,6 @@ TEST_CASE("adsb assembly: a tracked aircraft that jumps 7 NM inside 30 s keeps i
     CHECK(bravo.assembly.implausible() == 1);
 }
 
-// §2.2.10.6.3 b validates a single frame only within 30 s of the last position, so past it a pair.
 TEST_CASE("adsb assembly: after 30 s of silence a single frame moves nothing, and a pair does") {
     Bravo bravo;
     bravo.reference = reference_at(48.0, 8.0);
@@ -301,7 +294,6 @@ TEST_CASE("adsb assembly: a track continues on single frames, and on landing and
     CHECK(metres_from(bravo.heard, moved_latitude + 0.02, kLongitude) < 5.1);
 }
 
-// §2.2.10.3.1 f: a track not refreshed for 120 s needs a new pair before it is believed again.
 TEST_CASE("adsb assembly: a position not refreshed for 120 s is cleared, and a pair restarts it") {
     Bravo bravo;
     bravo.fly(kLatitude, kLongitude, 0, false);
@@ -314,7 +306,6 @@ TEST_CASE("adsb assembly: a position not refreshed for 120 s is cleared, and a p
     CHECK(bravo.heard.position_valid);
 }
 
-// A.1.7.10.2: a second, independent pair must land where the track says, or the track was wrong.
 TEST_CASE("adsb assembly: a track founded on a bad pair is dropped when an honest pair disagrees") {
     Bravo bravo;
     bravo.reference = adsb::Reference{};
@@ -332,7 +323,6 @@ TEST_CASE("adsb assembly: a track founded on a bad pair is dropped when an hones
     CHECK(metres_from(bravo.heard, kLatitude, kLongitude) < 5.1);
 }
 
-// confirm() marked the ghost confirmed before the jump check refused the honest frame, for 30 s.
 TEST_CASE("adsb assembly: a surface track founded 2 km off is dropped when an honest pair lands") {
     Bravo bravo;
     bravo.reference = reference_at(kLatitude, kLongitude);
@@ -360,7 +350,6 @@ TEST_CASE("adsb assembly: an honest track is confirmed by its next pair and stay
     CHECK(bravo.assembly.implausible() == 0);
 }
 
-// A rounding tie once put the two decodes of one frame 1e-7 degree apart, and dropped the track.
 TEST_CASE("adsb assembly: an honest track on a rounding tie is confirmed and kept") {
     Bravo bravo;
     bravo.reference = reference_at(-6.0, -75.0);
@@ -383,7 +372,6 @@ TEST_CASE("adsb assembly: an aircraft parked at 62.147250 N 46.582038 W keeps it
     CHECK(bravo.assembly.implausible() == 0);
 }
 
-// fuzz_adsb_assembly found these: a single frame decoded against a polar track landed past 90 N.
 TEST_CASE("adsb assembly: a frame that decodes past a pole is refused, and counted") {
     Bravo bravo;
     bravo.reference = adsb::Reference{};
@@ -409,7 +397,6 @@ TEST_CASE("adsb assembly: a message heard a millisecond out of order keeps the a
     CHECK(bravo.heard.identified);
 }
 
-// A timed field keeps its value in 24 bits, so the widest altitude and climb codes must survive.
 TEST_CASE("adsb assembly: the highest Q-coded altitude and the fastest climb fold intact") {
     Bravo bravo;
     REQUIRE(bravo.hear(ground_velocity(kAddress, kNoCapability, 0, 80, -32576, 0), 0));

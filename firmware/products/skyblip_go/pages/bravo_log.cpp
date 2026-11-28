@@ -128,7 +128,7 @@ void draw_row(ui::Canvas& canvas, int y, const BravoLogEntry& entry) {
     right_aligned(canvas, kRightEnd, y, text);
 }
 
-}  // namespace
+}
 
 void draw_bravo_log(ui::Canvas& canvas, const BravoLogSnapshot& snapshot) {
     draw_title(canvas, snapshot);
@@ -145,4 +145,4 @@ void draw_bravo_log(ui::Canvas& canvas, const BravoLogSnapshot& snapshot) {
         draw_row(canvas, kFirstRowY + i * kLineHeight, snapshot.log->newest(i));
 }
 
-}  // namespace skyblip::go
+}

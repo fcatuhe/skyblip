@@ -28,7 +28,6 @@ class AlarmGrader {
         tracker_.dismiss();
         follower_.dismiss();
     }
-    // INFO: fc 17nov26 a press on the paired Bravo, honoured only for the call Bravo had heard
     void dismiss_announcement(uint32_t announcement) {
         if (announcement == call_.announcement) tracker_.dismiss();
     }
@@ -50,6 +49,6 @@ class AlarmGrader {
     uint32_t recorded_observation_ms_[traffic::TrafficTable::kMaxTargets]{};
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

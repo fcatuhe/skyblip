@@ -75,7 +75,6 @@ const char* go_word(const NearbySnapshot& snapshot) {
     return snapshot.go.transmitting ? nullptr : "TX OFF";
 }
 
-// INFO: fc 18nov26 an older Bravo sends no gnss_stage, so no UTC reads MOVE OUT as on its corner
 const char* bravo_word(const NearbyBravo& bravo) {
     switch (bravo.state) {
         case comms::BravoState::LinkDown: return "NO LINK";
@@ -164,7 +163,7 @@ void draw_row(ui::Canvas& canvas, int y, const traffic::RangeRow& row, bool metr
     right_aligned(canvas, kNearbyRelativeAltitudeEnd, y, text, kNearbyScale);
 }
 
-}  // namespace
+}
 
 void draw_nearby(ui::Canvas& canvas, const NearbySnapshot& snapshot) {
     draw_units(canvas, snapshot);
@@ -189,4 +188,4 @@ void draw_nearby(ui::Canvas& canvas, const NearbySnapshot& snapshot) {
                  metric);
 }
 
-}  // namespace skyblip::go
+}

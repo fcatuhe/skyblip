@@ -220,13 +220,11 @@ struct Gap {
     uint16_t capacity{0};
 };
 
-// INFO: fc 20sep26 a diagnostics slot carries no CRC, so this is what says the tail is not torn
 struct End {
     uint32_t records{0};
     uint32_t dropped{0};
 };
 
-// INFO: fc 21sep26 a counter crosses the wire as its low half, so 65.536 s of it is the ceiling
 constexpr uint32_t kDutyPeriodCeilingMs = 60000;
 
 struct Duty {
@@ -279,7 +277,6 @@ struct Adsb {
 
 Adsb adsb_of(const model::Ownship& own, const model::AircraftObservation& target, uint32_t now_ms);
 
-// INFO: fc 26nov26 every counter crosses as its low bits, which readers subtract, as Duty's do
 struct Receiver {
     uint32_t frames{0};
     uint32_t part_packets{0};
@@ -387,6 +384,6 @@ Record record_of(const Framing& value, const Instant& at);
 Record record_of(const Screening& value, const Instant& at);
 Record record_of(const Drain& value, const Instant& at);
 
-}  // namespace skyblip::diagnostics
+}
 
 #endif

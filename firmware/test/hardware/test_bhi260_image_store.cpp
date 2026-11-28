@@ -1,4 +1,3 @@
-// The sensor hub's image on the external flash: written once by a full image, read by a base one.
 #include <vector>
 
 #include "core/store/sector.h"
@@ -38,7 +37,7 @@ int write_whole(parts::Bhi260ImageStore& store, const std::vector<uint8_t>& imag
     return steps;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bhi260 store: an erased partition holds nothing") {
     Flash flash{kSectors};
@@ -71,8 +70,6 @@ TEST_CASE("bhi260 store: an image written is held, read back byte for byte, and 
     CHECK(next_boot.holds(digest_of(image)));
 }
 
-// 103,676 bytes behind a 256-byte header is 26 sectors, 405 pages, the header, and 102 verify
-// reads.
 TEST_CASE("bhi260 store: the write is paced, an erase or a page a step, and priced before each") {
     Flash flash{kSectors};
     const std::vector<uint8_t> image = image_of(103676);

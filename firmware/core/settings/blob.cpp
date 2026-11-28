@@ -13,7 +13,7 @@ uint32_t stored_crc(const uint8_t* data, size_t payload_bytes) {
     return wire::get_uint32(data + 1 + payload_bytes);
 }
 
-}  // namespace
+}
 
 void seal(uint8_t version, const void* payload, size_t payload_bytes, uint8_t* out,
           size_t capacity) {
@@ -36,4 +36,4 @@ bool sealed(const uint8_t* data, size_t bytes) {
     return crc32(data, 1 + payload_bytes) == stored_crc(data, payload_bytes);
 }
 
-}  // namespace skyblip::settings
+}

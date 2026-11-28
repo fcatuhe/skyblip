@@ -8,7 +8,6 @@ module Unit::Reporting
       Unit::HearingJob.perform_later(uuids, ip_address) if uuids.any?
     end
 
-    # INFO: fc 15nov26 any browser can post a journal naming any unit, so a report records what a browser said, never a signature
     def hear_now(uuids, ip_address: nil)
       Event.where(uuid: uuids).order(:id).each do |event|
         report = Unit::Report.new(event.payload.to_h.stringify_keys.slice(*Unit::Report.attribute_names))
@@ -48,7 +47,6 @@ module Unit::Reporting
       def reports_from(network) = Rails.cache.increment("unit-reports:#{network}", 1, expires_in: 24.hours).to_i
   end
 
-  # INFO: fc 15nov26 an activated unit signs its product and variant, and a journal posted late carries what was true before
   def read(report, at:)
     if new_record? || (!activated? && at >= updated_at)
       identify(product: report.product, variant: report.variant, version: report.version, source: "read",

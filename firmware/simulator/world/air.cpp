@@ -12,14 +12,12 @@ namespace skyblip::simulator {
 namespace {
 const char* kEventName[] = {"TX  ", "RX  ", "DEAF", "COLL"};
 
-// INFO: fc 20nov26 the radio reports the frequency its PLL word resolves to, a few hertz off the
-// channel asked for
 const char* channel_name(uint32_t frequency_hz) {
     if (Air::tuned_to(frequency_hz, adsl::kOBandHz)) return "869.525";
     if (Air::tuned_to(frequency_hz, adsl::kMBand1Hz)) return "868.400";
     return "868.200";
 }
-}  // namespace
+}
 
 void Air::emit(uint64_t at_us, uint32_t frequency_hz, const uint8_t* chips, uint16_t bytes,
                int8_t rssi_dbm, uint32_t chip_rate_bps) {
@@ -43,12 +41,10 @@ bool Air::detected_by(models::Sx1262& radio, Burst& burst) {
     if (burst.collided) {
         collisions_++;
         log(burst, AirEvent::Collision);
-        radio.receive_air(burst.chips, burst.bytes, /*crc_error=*/true, burst.rssi_dbm,
-                          burst.chip_rate_bps);
+        radio.receive_air(burst.chips, burst.bytes, true, burst.rssi_dbm, burst.chip_rate_bps);
         return true;
     }
-    if (!radio.receive_air(burst.chips, burst.bytes, /*crc_error=*/false, burst.rssi_dbm,
-                           burst.chip_rate_bps))
+    if (!radio.receive_air(burst.chips, burst.bytes, false, burst.rssi_dbm, burst.chip_rate_bps))
         return false;
     heard_++;
     log(burst, AirEvent::Rx);
@@ -64,8 +60,6 @@ void Air::step(uint64_t now_us, models::Sx1262& radio) {
     for (Burst& burst : bursts_) {
         if (!burst.used || burst.started || now_us < burst.at_us) continue;
         burst.started = true;
-        // INFO: fc 20nov26 the receiver must be tuned when the preamble arrives, not when the frame
-        // ends
         burst.heard = !burst.from_ownship && radio.receiving &&
                       tuned_to(radio.frequency_hz, burst.frequency_hz) &&
                       burst.rssi_dbm > kSensitivityDbm;
@@ -93,8 +87,6 @@ void Air::step(uint64_t now_us, models::Sx1262& radio) {
     set_carrier(now_us, radio);
 }
 
-// INFO: fc 20nov26 own-ship's burst occupies the channel and collides like any other, and TxDone
-// comes once it is sent
 void Air::take_own_transmission(uint64_t now_us, models::Sx1262& radio) {
     uint8_t chips[protocol::kTxChipBytes] = {0};
     uint8_t bytes = 0;
@@ -124,8 +116,6 @@ void Air::log(const Burst& burst, AirEvent event) {
     AirRecord& record = records_[count_ % kMaxRecords];
     record.at_us = burst.at_us;
     record.frequency_hz = burst.frequency_hz;
-    // INFO: fc 20nov26 the phase of the burst's start, since the log time is its end and would date
-    // it into the next second
     record.phase_ms = static_cast<uint16_t>(burst.at_us / 1000 % 1000);
     record.event = event;
     record.rssi_dbm = burst.rssi_dbm;
@@ -160,8 +150,6 @@ void Air::clear() {
     tx_in_flight_ = false;
 }
 
-// INFO: fc 20nov26 ALP-TAS codes position against the receiver's own, which a channel log lacks, so
-// a line shows its clear address
 int Air::format(int index, char* out, int capacity) const {
     if (index < 0 || index >= record_count()) {
         if (capacity > 0) out[0] = 0;
@@ -209,4 +197,4 @@ int Air::format(int index, char* out, int capacity) const {
                                 crc_ok ? "crc ok" : "CRC BAD");
 }
 
-}  // namespace skyblip::simulator
+}

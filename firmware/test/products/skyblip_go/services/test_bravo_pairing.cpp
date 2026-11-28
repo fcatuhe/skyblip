@@ -1,4 +1,3 @@
-// A whole Go pairs with a whole Bravo over a simulated link, keeps the pin, and keeps its slot.
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -27,7 +26,6 @@ std::string settings_blob(Rig& rig) {
     return std::string(reinterpret_cast<const char*>(blob), bytes);
 }
 
-// Every peer_claim the Go wrote, named in JSON, whatever the air did with it.
 std::vector<std::string> claims(const PairedProducts& pair) {
     std::vector<std::string> named;
     for (const std::string& frame : pair.go_wrote) {
@@ -37,7 +35,6 @@ std::vector<std::string> claims(const PairedProducts& pair) {
     return named;
 }
 
-// A health as Bravo writes it, from a Bravo that says it is up and live.
 std::string health_frame(bool paired) {
     comms::PeerHealth health{};
     health.boot_epoch = 99;
@@ -56,7 +53,7 @@ void store_settings(Rig& rig, const std::string& blob) {
                                            blob.size()) == Status::Ok);
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo pairing: an unpaired Go never scans, and shows no Bravo state") {
     PairedProducts pair;
@@ -117,7 +114,6 @@ TEST_CASE("bravo pairing: the pin survives a reboot, and the Go reconnects to it
     rebooted.now_ms += 2050;
     CHECK(rebooted.product.bravo().link() == go::BravoLink::Down);
 
-    // Bravo holds its half until its supervision timeout, and then the Go comes back.
     pair.air.drop();
     rebooted.run(rebooted.now_ms, rebooted.now_ms + 3000);
     CHECK(rebooted.product.bravo().link() == go::BravoLink::Up);
@@ -144,7 +140,6 @@ TEST_CASE("bravo pairing: a lost link reconnects to the pinned Bravo") {
     CHECK(pair.go.platform.central().connects >= 2);
 }
 
-// TLA+ WaitingOnLink: a health and the link's Down reach the Go in one pass, the Down read first.
 TEST_CASE("bravo pairing: a health read after its link went down never asks Bravo on no link") {
     PairedProducts pair;
     pair.pair_and_store();
@@ -189,7 +184,6 @@ TEST_CASE("bravo pairing: unpairing forgets the pin, drops the link and frees th
     CHECK(pair.go.platform.link().links() == 3);
 }
 
-// Zephyr's central refuses a write while one is in flight, as a periodic claim may be.
 TEST_CASE("bravo pairing: a farewell the central refuses once is written again, and unpins Bravo") {
     PairedProducts pair;
     pair.pair_and_store();
@@ -226,7 +220,6 @@ TEST_CASE(
     CHECK_FALSE(pair.go.platform.central().up());
 }
 
-// A pilot who unpairs a Bravo is often replacing it, so the page lists the Bravos in range.
 TEST_CASE("bravo pairing: unpairing lists the Bravos in range, and the next press pairs one") {
     PairedProducts pair;
     pair.pair_and_store();
@@ -319,7 +312,6 @@ TEST_CASE("bravo pairing: leaving the page stops the scan and frees the phone sl
     CHECK(pair.go.platform.link().links() == 3);
 }
 
-// The self-test row stands while neither side has one. Only a transponder heard is a notice.
 TEST_CASE("bravo pairing: no aircraft address on either side and nothing heard shows no notice") {
     PairedProducts pair;
     pair.pair();
@@ -365,8 +357,6 @@ TEST_CASE("bravo pairing: the peer_claim carries the Go's aircraft address") {
     CHECK(pair.go.platform.central().writes_refused == 0);
 }
 
-// Bravo's health says which peer frames it speaks, and a Go that reads another version pins
-// nothing.
 TEST_CASE("bravo pairing: a Bravo speaking an unknown peer protocol is refused and never pinned") {
     Tango tango;
     tango.bravo.health.protocol_version = 99;
@@ -397,7 +387,6 @@ TEST_CASE("bravo pairing: a paired Bravo that comes back on an unknown protocol 
     CHECK(go::paired(tango.go.settings()));
 }
 
-// A scan hears every named advertiser in a crowded hangar, and Bravo is reported once a scan.
 TEST_CASE("bravo pairing: a crowd of other advertisers never pushes Bravo off the list") {
     PairedProducts pair;
     pair.air.set_in_range(false);
@@ -430,7 +419,6 @@ TEST_CASE(
     CHECK(go::paired(pair.go.settings()));
 }
 
-// A loop that fails setup leaves a fresh image unconfirmed, so a missing link must not fail it.
 TEST_CASE("bravo pairing: a paired Go on a board with no Bluetooth still comes up") {
     PairedProducts pair;
     pair.pair_and_store();

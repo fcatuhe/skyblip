@@ -32,9 +32,8 @@ constexpr StackVersion kStackVersions[] = {
     {comms::RadioProtocol::Adsl, link::protocols_key::kAdslVersion, adsl::kVersion},
     {comms::RadioProtocol::Alptas, link::protocols_key::kAlptasVersion, alptas::kVersion},
 };
-}  // namespace
+}
 
-// INFO: fc 04aug26 pushed unsolicited, so it carries state only and fits at its worst: README.md
 int ConfigService::format_status(uint8_t* out, int capacity) {
     cbor::Writer writer(out, capacity);
     writer.add_code(link::kCommandKey, link::Command::Status);
@@ -84,7 +83,6 @@ void ConfigService::send_defaults() {
     (void)reply(frame, bytes);
 }
 
-// INFO: fc 18sep26 Nobody asked for this one, so every app subscribed to it gets it.
 void ConfigService::push_status() {
     uint8_t frame[comms::kSmallestSupportedPayloadBytes];
     const int bytes = format_status(frame, static_cast<int>(sizeof(frame)));
@@ -96,7 +94,6 @@ void ConfigService::push_status() {
     status_push_due_ = channel_.broadcast(frame, bytes) == Status::WouldBlock;
 }
 
-// INFO: fc 04aug26 several frames, all or none, because trimming a histogram destroys its evidence
 void ConfigService::send_timing() {
     if (timing_statistics_ == nullptr) {
         acknowledge(false, link::Reason::NoStatistics);
@@ -249,7 +246,6 @@ int ConfigService::format_update(uint8_t* out, int capacity) {
     return writer.finish();
 }
 
-// INFO: fc 20nov26 refused until collected, because a dump of zeros reports health nobody measured
 void ConfigService::send_diagnostics() {
     if (diagnostics_.refreshes == 0) {
         acknowledge(false, link::Reason::NoStatistics);
@@ -258,4 +254,4 @@ void ConfigService::send_diagnostics() {
     channel_.start_diagnostics(diagnostics_, link::Command::Diagnostics);
 }
 
-}  // namespace skyblip::common
+}

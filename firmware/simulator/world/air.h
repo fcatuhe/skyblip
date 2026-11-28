@@ -12,8 +12,6 @@ namespace skyblip::simulator {
 enum class AirEvent : uint8_t {
     Tx,
     Rx,
-    // INFO: fc 20nov26 a burst missed for its band, its channel, a transmission, a gap between
-    // dwells or its sync word, which is how a slot-timing bug shows
     Deaf,
     Collision,
 };
@@ -24,8 +22,6 @@ static_assert(protocol::kTxChipBytes <= kMaxBurstBytes, "an M-band burst would n
 struct AirRecord {
     uint64_t at_us{0};
     uint32_t frequency_hz{0};
-    // INFO: fc 20nov26 the rate belongs to the burst, so a dwell framing the wrong band shows deaf
-    // on the tape
     uint32_t chip_rate_bps{adsl::kMBandChipRateBps};
     uint16_t phase_ms{0};
     uint16_t bytes{0};
@@ -34,16 +30,10 @@ struct AirRecord {
     uint8_t chips[kMaxBurstBytes]{};
 };
 
-// INFO: fc 20nov26 where the radio was tuned as a burst starts decides whether it is heard, and
-// every burst is logged
 class Air {
    public:
-    // INFO: fc 20nov26 ADS-L C.2 at 100 kchip/s: a 16-chip preamble, a 64-chip sync word and 25
-    // Manchester-coded bytes
     static constexpr uint64_t kAirTimeUs = 4800;
     static constexpr int8_t kNoiseFloorDbm = -110;
-    // INFO: fc 20nov26 half the 200 kHz M-band spacing of C.2, so a burst inside it is in the
-    // receiver's passband
     static constexpr uint32_t kChannelToleranceHz = 100000;
     static constexpr int8_t kSensitivityDbm = -115;
     static constexpr int kMaxBursts = 65;
@@ -54,7 +44,6 @@ class Air {
                kChannelToleranceHz;
     }
 
-    // INFO: fc 20nov26 derived, because the O band sends eleven times the bytes at twice the rate
     static uint64_t air_time_us(uint16_t bytes, uint32_t chip_rate_bps) {
         return static_cast<uint64_t>(bytes) * 8u * 1000000u / chip_rate_bps;
     }
@@ -108,6 +97,6 @@ class Air {
     bool tx_in_flight_{false};
 };
 
-}  // namespace skyblip::simulator
+}
 
 #endif

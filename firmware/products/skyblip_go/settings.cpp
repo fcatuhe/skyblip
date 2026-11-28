@@ -32,7 +32,7 @@ Status apply_key(const Result<Value>& read, Assign assign) {
     return assign(read.value());
 }
 
-}  // namespace
+}
 
 Settings defaults() { return Settings{}; }
 
@@ -158,4 +158,4 @@ bool contradicts(uint32_t aircraft_address, std::optional<uint32_t> own_transpon
            aircraft_address != *own_transponder;
 }
 
-}  // namespace skyblip::go
+}

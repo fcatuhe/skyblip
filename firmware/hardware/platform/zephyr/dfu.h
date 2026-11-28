@@ -22,15 +22,12 @@
 #include "hardware/platform/zephyr/upload_gate.h"
 #include "ports/dfu.h"
 
-// INFO: fc 03oct26 img_mgmt.h drags in bootutil/image.h, off the app include path
 struct image_version;
 extern "C" int img_mgmt_read_info(int image_slot, struct image_version* version, uint8_t* hash,
                                   uint32_t* flags);
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 20nov26 the only writer of the bootloader's GPREGRET byte, which must never hold its
-// unsigned OTA magics 0xA8 or 0xB1
 inline bool write_boot_magic(uint8_t magic) {
 #if DT_NODE_EXISTS(DT_NODELABEL(uf2_boot_retention))
     const struct device* retention = DEVICE_DT_GET(DT_NODELABEL(uf2_boot_retention));
@@ -76,7 +73,6 @@ class Dfu : public ports::Dfu {
     bool staged_key(ports::SigningKeyHash& out) override {
         return read_key(PARTITION_ID(slot1_partition), out);
     }
-    // INFO: fc 15nov26 read once: only a drag-and-drop, which restarts the app, replaces MCUboot
     bool bootloader_keys(ports::BootloaderKeys& out) override {
         if (!bootloader_keys_) {
             AreaImage bootloader{PARTITION_ID(boot_partition), 0};
@@ -126,7 +122,6 @@ class Dfu : public ports::Dfu {
     bool upload_finished() override { return UploadGate::finished(); }
     void forget_upload() override { UploadGate::forget_finished(); }
 
-    // INFO: fc 04sep26 the WDT survives a soft reset, not SYSTEM OFF, and would cut the UF2 session
     ports::RecoveryPath recovery_path() const override {
         return watchdog_running() ? ports::RecoveryPath::PowerOffToFinish
                                   : ports::RecoveryPath::Rebooted;
@@ -171,7 +166,6 @@ class Dfu : public ports::Dfu {
         size_t start_;
     };
 
-    // INFO: fc 13nov26 bootutil_public.h's BOOT_SWAP_TYPE_PANIC, a header off the app include path
     static constexpr int kBootSwapTypePanic = 0xff;
 
     static ports::SwapType swap_type(int type) {
@@ -209,8 +203,6 @@ class Dfu : public ports::Dfu {
         return true;
     }
 
-    // INFO: fc 03oct26 an ECDSA-P256 image's TLV area is 152 bytes, a protected area comes before
-    // it | 10nov26 85 bytes once it names its product
     static constexpr size_t kTlvReadBytes = 256;
 
     static bool read_key(uint8_t area_id, ports::SigningKeyHash& out) {
@@ -248,6 +240,6 @@ class Dfu : public ports::Dfu {
     inline static std::optional<ports::BootloaderKeys> bootloader_keys_{};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

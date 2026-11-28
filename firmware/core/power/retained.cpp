@@ -4,7 +4,6 @@ namespace skyblip::power {
 
 namespace {
 
-// INFO: fc 28nov26 a power-on clears GPREGRET2, and the magic reads anything else as nothing
 constexpr uint8_t kMagic = 0xc0;
 constexpr uint8_t kMagicMask = 0xe0;
 constexpr uint8_t kFlatOnGlassBit = 0x01;
@@ -19,7 +18,7 @@ static_assert((kMagicMask &
 static_assert((0xa8 & kMagicMask) != kMagic,
               "the byte of the images before Underway, magic 0xa8, reads as nothing");
 
-}  // namespace
+}
 
 uint8_t encode(const Retained& retained) {
     uint8_t bits = 0;
@@ -44,4 +43,4 @@ Retained decode(uint8_t byte) {
     return retained;
 }
 
-}  // namespace skyblip::power
+}

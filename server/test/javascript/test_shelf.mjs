@@ -24,7 +24,6 @@ test('a development unit is offered every build its bootloader verifies, older o
   assert.deepEqual(offered(options, development), ['0.2.0', '0.2.0+1950', '0.2.0+1850']);
 });
 
-// A release refuses an older image, and a stable tag has no build number, so its own release still shows.
 test('a release on a development bootloader is offered nothing older than itself', () => {
   const options = [option('0.2.0', RELEASE), option('0.1.0', RELEASE), option('0.2.0+1950', DEVELOPMENT), option('0.2.0+1850', DEVELOPMENT)];
   const release = unit('0.2.0+1900', { key: RELEASE, bootloaderKeys: [DEVELOPMENT, RELEASE] });
@@ -45,7 +44,6 @@ test('a unit that names no product is offered nothing', () => {
   assert.deepEqual(offered(options, unit('0.1.0+1800', { key: RELEASE }, null)), []);
 });
 
-// A development unit offered a release reads the release's news, not the builds of main in between.
 test('the changelog follows the channel of the image offered, and the unit\'s own track for a file from disk', () => {
   const development = unit('0.1.0+2328', { key: DEVELOPMENT, downgrade: true });
   const release = unit('0.8.0+2405', { key: RELEASE });
@@ -56,7 +54,6 @@ test('the changelog follows the channel of the image offered, and the unit\'s ow
   assert.equal(channelOfImage(null, release), 'release');
 });
 
-// The firmware page hides Install for an image of the running version the pilot did not pick, so a pick outlives the page that made it.
 test('an image the pilot picked stays picked on every page, and the newest one the page offers is not', async () => {
   const updater = { state: { device: 'skyBlip Go 00012A', settings: {}, running: '0.2.0+1900', identity: { product: 'go' }, image: { key: DEVELOPMENT } }, clearImage() {}, choose() {} };
   const go = { updater, get state() { return updater.state; } };

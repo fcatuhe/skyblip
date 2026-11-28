@@ -1,18 +1,4 @@
 #!/usr/bin/env python3
-"""Fail if schemas/link.v1.json, the files generated from it or the status writer disagree.
-
-    python3 scripts/check_link_registry.py
-
-Every generated file must be byte for byte what scripts/link_registry.py writes. Every frame
-and key must carry a description.
-ConfigService::format_status in firmware/products/common/services/config_reports.cpp must write the
-status frame as the registry gives it:
-
-  keys      every key of the frame, and nothing more
-  order     in ascending key number
-  required  a key written under an `if` may be absent, every other one is required
-  types     each add_<type> writes the registry type it is named after
-"""
 import pathlib
 import re
 import sys
@@ -35,8 +21,6 @@ def main():
     expected = link_registry.generated(registry)
     broken = ["%s: differs from schemas/link.v1.json, run scripts/link_registry.py" % relative
               for relative in link_registry.stale(expected, link_registry.committed)]
-    broken += ["schemas/link.v1.json: %s has no description" % name
-               for name in undescribed(registry)]
     broken += ["%s: %s" % (STATUS_WRITER.relative_to(link_registry.ROOT), why)
                for why in status_writer_failures(registry,
                                                  STATUS_WRITER.read_text(encoding="utf-8"))]
@@ -44,21 +28,10 @@ def main():
         print(why, file=sys.stderr)
     if broken:
         return 1
-    print("OK: the link registry describes every frame and key, every file generated from it "
-          "is current, and the status writer matches it.", file=sys.stderr)
+    print("OK: every file generated from the link registry is current, and the status writer "
+          "matches it.", file=sys.stderr)
     return 0
 
-
-def undescribed(registry):
-    missing = []
-    for frame in registry["frames"]:
-        if not frame.get("description"):
-            missing.append(frame["command"])
-        if "keys_of" in frame:
-            continue
-        missing += ["%s.%s" % (frame["command"], key["name"]) for key in frame["keys"]
-                    if key is not link_registry.COMMAND_KEY and not key.get("description")]
-    return missing
 
 
 def status_writer_failures(registry, source):

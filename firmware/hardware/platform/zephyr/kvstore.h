@@ -36,7 +36,6 @@ class KeyValueStore : public ports::KeyValueStore {
         const ssize_t stored = nvs_read(&file_system_, nvs_record_id(key), out, capacity);
         if (stored == -ENOENT || stored == 0) return Status::NotFound;
         if (stored < 0) return Status::Down;
-        // INFO: fc 23sep26 nvs_read answers the stored length, and copies only capacity of it
         if (static_cast<size_t>(stored) > capacity) return Status::OutOfRange;
         out_bytes = static_cast<size_t>(stored);
         return Status::Ok;
@@ -53,7 +52,6 @@ class KeyValueStore : public ports::KeyValueStore {
    private:
     static constexpr uint16_t kSectors = 3;
 
-    // INFO: fc 21nov26 nvs_write answers the length, or 0 if unchanged: only a negative errno fails
     static Status status_of(ssize_t written) {
         if (written == -ENOSPC) return Status::Full;
         return written < 0 ? Status::Down : Status::Ok;
@@ -71,7 +69,6 @@ class KeyValueStore : public ports::KeyValueStore {
                                  size_t{file_system.sector_size} * kSectors) == 0;
         }
 
-        // INFO: fc 12nov26 -EDEADLK and -ESPIPE are nvs_startup's two refusals of the content
         MountAttempt mount() {
             const int mounted = nvs_mount(&file_system);
             if (mounted == 0) return MountAttempt::Mounted;
@@ -86,6 +83,6 @@ class KeyValueStore : public ports::KeyValueStore {
     bool mounted_{false};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

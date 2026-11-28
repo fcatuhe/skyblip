@@ -68,7 +68,7 @@ class Ownship
   def to_h = { width:, words:, hotSpot: @hot_spot }
 
   def to_cpp
-    table = pixels.zip(hex_rows).map { |row, hex| "    0x#{hex},  // #{row_art(row)}" }
+    table = hex_rows.map { "0x#{it}," }.each_slice(8).map { "    #{it.join(" ")}" }
     [
       "constexpr int kGlyphWidth = #{width};",
       "constexpr int kGlyphOriginRow = #{hot_spot};",
@@ -87,6 +87,4 @@ class Ownship
       inked = pixels.map(&:sum)
       inked.index(inked.max)
     end
-
-    def row_art(row) = row.map { it == 1 ? "#" : "." }.join
 end

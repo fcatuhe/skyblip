@@ -1,8 +1,3 @@
-"""Write and read the NDJSON a fetch keeps: the session notes, the torn tail and the summary.
-
-The session lines are the ones server/app/javascript/skyblip/diagnostics.js writes for the
-same capture, and its test holds the two to the same NDJSON, so change both together.
-"""
 import datetime
 import gzip
 import json
@@ -36,7 +31,6 @@ def session_note(log, session):
 
 
 def tail_cannot_be_vouched_for(log, session):
-    # INFO: fc 20sep26 a diagnostics record carries no CRC, so a power cut leaves a plausible slot
     return log == "diagnostics" and not session.get("closed", True) and not session.get("recording")
 
 
@@ -96,7 +90,6 @@ def last_kept(path):
 
 
 def stamp_of(record):
-    # INFO: fc 20nov26 into_ms reaches 1200 on a slot 1 burst, so it is printed beside the second
     if "utc_s" in record:
         return utc_text(record["utc_s"])
     second = utc_text(record["at_s"]) if record.get("utc_dated") else "+%ds" % record.get("at_s", 0)

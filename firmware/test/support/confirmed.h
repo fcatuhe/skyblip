@@ -1,4 +1,3 @@
-// Harness, not a test: the action a confirmed prompt or a landed upload left for the product.
 #ifndef SKYBLIP_TEST_SUPPORT_CONFIRMED_H
 #define SKYBLIP_TEST_SUPPORT_CONFIRMED_H
 
@@ -14,6 +13,6 @@ inline std::optional<common::Action> taken(common::ConfigService& config) {
     return confirmed->action;
 }
 
-}  // namespace skyblip
+}
 
 #endif

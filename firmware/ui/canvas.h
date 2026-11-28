@@ -69,6 +69,6 @@ class Bitmap : public Canvas {
     uint8_t store_[kBytes]{};
 };
 
-}  // namespace skyblip::ui
+}
 
 #endif

@@ -9,7 +9,6 @@ class AddIdentityToUnits < ActiveRecord::Migration[8.1]
     add_index :units, %i[product bluetooth_tag]
   end
 
-  # INFO: fc 15nov26 a unit with no serial cannot go back under the old NOT NULL, and only an admin may decide to drop it
   def down
     raise ActiveRecord::IrreversibleMigration, "units without a serial exist" if select_value("SELECT 1 FROM units WHERE serial IS NULL LIMIT 1")
 

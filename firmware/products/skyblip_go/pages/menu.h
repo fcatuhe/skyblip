@@ -39,16 +39,13 @@ struct Menu {
 };
 
 Menu menu_for(Page page);
-// INFO: fc 13nov26 the rows AIRCRAFT opens: what Bravo heard, then the three it sets
 Menu aircraft_menu();
 
 struct MenuValues {
     go::Settings settings{};
     bool light{false};
     Detected detected{};
-    // INFO: fc 14nov26 bus::State::own_transponder, the one an aircraft address typed must match
     std::optional<uint32_t> own_transponder{};
-    // INFO: fc 15nov26 the Go has a buzzer or a haptic, so its alarm can be soft or loud
     bool sounds{true};
 };
 
@@ -62,15 +59,12 @@ struct MenuSnapshot {
 constexpr int kCallsignCharacters = static_cast<int>(kCallsignBytes) - 1;
 constexpr char kCallsignBlank = ' ';
 char next_callsign_character(char character);
-// INFO: fc 20nov26 a name is edited nine wide and stored without its trailing blanks
 int callsign_stored(char* out, const char* edited);
 
 constexpr int kAircraftAddressCharacters = 6;
 static_assert(kAircraftAddressCharacters <= kCallsignCharacters,
               "the field edits in the callsign's buffer");
 char next_hex_character(char character);
-// INFO: fc 11nov26 kAircraftAddressUnset for six digits that are not all typed, or that spell
-// 000000
 uint32_t aircraft_address_typed(const char* edited);
 
 struct AircraftType {
@@ -78,7 +72,6 @@ struct AircraftType {
     const char* name;
 };
 
-// INFO: cf 02aug26 ADS-L 4 SRD-860 issue 2 G.1.3 wire values: the code stored is transmitted
 constexpr AircraftType kAircraftTypes[] = {
     {0, "UNKNOWN"},     {1, "LIGHT"},       {2, "HEAVY"},        {3, "LIGHT HELI"}, {4, "GLIDER"},
     {5, "BALLOON"},     {6, "MICROLIGHT"},  {7, "PARAGLIDER"},   {8, "SKYDIVER"},   {9, "VTOL"},
@@ -169,7 +162,6 @@ void draw_clear(ui::Canvas& canvas, const ClearSnapshot& snapshot);
 
 class MenuEditor {
    public:
-    // INFO: cf 02aug26 a menu left open is the traffic picture taken away, and nobody dismissed it
     static constexpr uint32_t kIdleReturnHoldMs = 60000;
 
     void enter(Page page, uint32_t now_ms);
@@ -227,6 +219,6 @@ class MenuEditor {
     char text_[kCallsignBytes]{0};
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

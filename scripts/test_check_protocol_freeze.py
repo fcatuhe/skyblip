@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for check_protocol_freeze.py, on a tree laid out the way the repository is.
-
-    python3 scripts/test_check_protocol_freeze.py
-"""
 import os
 import pathlib
 import sys
@@ -93,6 +89,13 @@ class CheckProtocolFreeze(unittest.TestCase):
             self.assertEqual(check_protocol_freeze.check("adsl", root), [])
             write(root, "firmware/protocols/common/crc.cpp", "// changed\n")
             self.assertEqual(len(check_protocol_freeze.check("adsl", root)), 1)
+
+    def test_prose_under_a_root_is_free(self):
+        with tree() as root:
+            write(root, f"{STACK}/README.md", "# adsl\n")
+            self.assertEqual(check_protocol_freeze.check("adsl", root), [])
+            _, _, sealed = check_protocol_freeze.read_lock("adsl", root)
+            self.assertNotIn(f"{STACK}/README.md", sealed)
 
     def test_a_version_the_lock_does_not_name_fails_until_resealed(self):
         with tree() as root:

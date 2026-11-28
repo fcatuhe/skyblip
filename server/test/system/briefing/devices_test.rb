@@ -3,7 +3,6 @@ require "application_system_test_case"
 class Briefing::DevicesTest < ApplicationSystemTestCase
   include ActiveJob::TestHelper
 
-  # Three ADS-B records, a traffic record and the end marker, as console_test.rb reads them.
   CAPTURE = %w[
     15ffc80083886e6a5e4d3c12b80b0000edfeb004e5017a02
     1513000085886e6a3412dd00282300000000000000000000
@@ -31,7 +30,6 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     end
   end
 
-  # On the cable the gauge reads the USB rail and sends no percent, so the page used to say nothing.
   test "a unit on its cable says it charges, and a Bravo whose charge ended says it is charged" do
     in_range a_bravo(battery: nil, charging: true)
     on_the_shelf do
@@ -304,7 +302,6 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     end
   end
 
-  # A page opened on a unit that already records once showed the first profile, Full, beside a power run.
   test "a capture that runs when the page connects says which, and offers only its stop" do
     in_range a_bravo(capturing: true, capture: "power_run")
     on_the_shelf do
@@ -351,7 +348,6 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
         page.execute_script("fakeFleet.pick = 'skyBlip Bravo 3F2A'")
         click_button "Connect a device"
         assert_current_path "/briefing/devices/bravo-3f2a"
-        # INFO: fc 17nov26 the job that records the unit runs after its device.read event is saved, so the test waits for the unit
         unit = page.document.synchronize { Unit.find_by(device_id: "5b5b5b5b5b5b5b5b") || raise(Capybara::ExpectationNotMet, "no unit was recorded") }
         assert_equal [ "bravo", "bravo-3f2a", nil ], [ unit.product, unit.slug, unit.serial ]
         assert_equal [ [ "0.1.0+40", "read" ] ], unit.firmwares.pluck(:version, :source)
@@ -417,7 +413,6 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       assert_selector ".unit-heard-title", text: "Bravo hears Glider · F-JABC · ADS-B 3A4B5C."
       assert_equal [ [ "Aircraft type", "Light helicopter", "Glider" ], [ "Callsign", "F-JXYZ", "F-JABC" ], [ "ADS-B address", "none", "3A4B5C" ] ], heard_rows
 
-      # A status push redraws the page, and the rows Bravo heard stay the same elements.
       page.execute_script("window.heardRow = document.querySelector('.unit-heard-changes tbody tr')")
       page.execute_script("Object.assign(#{unit("00012A")}, { battery: 83 }).status()")
       assert_selector ".unit-facts", text: "83 %"

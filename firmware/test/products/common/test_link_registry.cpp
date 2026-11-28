@@ -1,4 +1,3 @@
-// Every frame the unit sends, decoded and held to schemas/link.v1.json, and every command it reads.
 #include <algorithm>
 #include <cstdint>
 #include <map>
@@ -275,7 +274,7 @@ void speak_every_key_the_rig_leaves_out(platform::host::Link& link) {
     config.set_own_transponder(heard);
     dfu::InstallReport report{};
     report.request = {ports::StagedCheck::Matched, -5, ports::SwapType::Test};
-    report.booted(/*on_probation=*/true, power::ResetReason::Watchdog);
+    report.booted(true, power::ResetReason::Watchdog);
     config.set_install_report(&report);
     dfu.staged_key_valid = true;
     config.on_rx(config_frame("{\"command\":\"dfu\",\"version\":\"0.2.0+15\"}"));
@@ -287,8 +286,6 @@ void speak_every_key_the_rig_leaves_out(platform::host::Link& link) {
     for (const char* command :
          {"status", "diagnostics", "update", "install_report", "protocols", "get"})
         config.on_rx(config_frame((std::string("{\"command\":\"") + command + "\"}").c_str()));
-    // The rig's capture stops before it is listed and never rotates, so this entry is formatted
-    // here.
     uint8_t entry[comms::kLogReplyBytes];
     const int bytes = comms::format_log_session(entry, sizeof(entry), 0, 1, 9000, 170, 340, false,
                                                 true, true, store::SectorOwner::Diagnostics);
@@ -297,7 +294,6 @@ void speak_every_key_the_rig_leaves_out(platform::host::Link& link) {
         is_ok(link.send(events::Endpoint::Log, ConstByteSpan(entry, static_cast<size_t>(bytes)))));
 }
 
-// INFO: fc 17nov26 alarm_from_go is Bravo's alone, so a Bravo's store answers get here
 void speak_bravo_config(platform::host::Link& link) {
     bravo::Settings settings = bravo::defaults();
     bravo::SettingsStore store(settings);
@@ -317,9 +313,8 @@ void speak_bravo_charged(platform::host::Link& link) {
     config.set_battery_state(full, power::PowerLevel::Normal);
 }
 
-}  // namespace
+}
 
-// The registry's keys and flags were written from the code: this holds them to what it writes.
 TEST_CASE("link registry: every frame the unit sends carries its keys, types and codes, no other") {
     Witness witness;
     GroundedUnitWithLogs unit;
@@ -481,9 +476,8 @@ std::string refusal(const names::Frame& frame, const Answer& answer) {
            answer.foreign_key_refused_as + "\"}";
 }
 
-}  // namespace
+}
 
-// A host frame the firmware ignored a key of, or refused one it lists, was invisible to a page.
 TEST_CASE("link registry: the unit reads every key a host frame may carry, and refuses any other") {
     GroundedUnitWithLogs unit;
     unit.rig.raise_link(1);

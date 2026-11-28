@@ -1,4 +1,3 @@
-// The flat JSON the scenarios and the activation vectors are read from, with no heap.
 #include <cstring>
 #include <string>
 

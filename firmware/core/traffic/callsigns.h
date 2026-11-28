@@ -9,7 +9,6 @@
 
 namespace skyblip::traffic {
 
-// INFO: fc 20sep26 a name outlives the target it belongs to, which ages out in seconds
 constexpr uint32_t kCallsignForgetS = 600;
 
 class CallsignTable {
@@ -20,7 +19,6 @@ class CallsignTable {
     void learn(uint8_t address_mapping_table, uint32_t address, const char* callsign,
                uint32_t now_s);
     const char* find(uint8_t address_mapping_table, uint32_t address) const;
-    // INFO: fc 11nov26 when the name was last heard, as traffic_now_s() counts, 0 for none
     uint32_t heard_s(uint8_t address_mapping_table, uint32_t address) const;
     void age_out(uint32_t now_s, uint32_t forget_s = kCallsignForgetS);
 
@@ -39,6 +37,6 @@ class CallsignTable {
     std::array<Entry, kMaxCallsigns> slots_{};
 };
 
-}  // namespace skyblip::traffic
+}
 
 #endif

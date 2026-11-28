@@ -1,4 +1,3 @@
-// What the SSD1681 driver does when the SPI bus reports a transfer that did not happen.
 #include "doctest/doctest.h"
 #include "hardware/parts/ssd1681/model.h"
 #include "hardware/parts/ssd1681/ssd1681.h"
@@ -61,7 +60,6 @@ TEST_CASE(
     const int partial = chip.transfers - before;
     const int presents = chip.present_count;
 
-    // A partial ends on the update command, its sequence and the activation: only the first fails.
     chip.transfers_before_failure = partial - 3;
     chip.failures_before_recovery = 1;
     driver.present(canvas, ports::Refresh::Partial, 10000);

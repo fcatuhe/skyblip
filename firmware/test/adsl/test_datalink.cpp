@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 Subpart D, the data link: media access as flown.
 #include <cstdint>
 #include <cstring>
 #include <vector>
@@ -22,7 +21,6 @@ using namespace skyblip;
 
 namespace {
 
-// Own-ship's bursts with its channel held busy for `held_ms` from the top of a cycle.
 std::vector<simulator::AirRecord> held_from_cycle_start(int speed_kt, uint32_t held_ms,
                                                         uint64_t& held_from_us, uint32_t& forced) {
     simulator::Simulator simulator;
@@ -65,7 +63,7 @@ uint64_t last_armed_burst(const Armings& armings) {
     return 0;
 }
 
-}  // namespace
+}
 
 TEST_CASE(
     "ADS-L.4.SRD860.D.3: an early busy report with no backoff left closes the dwell's burst") {
@@ -102,14 +100,12 @@ TEST_CASE("ADS-L.4.SRD860.D.3: a late fix cannot cut short a selected backoff") 
     REQUIRE(armings.rf.with_tx == 1);
     const uint64_t drawn_us = last_armed_burst(armings);
     REQUIRE(drawn_us == Armings::kEdgeUs + 476000);
-    // This serial draws 40 units of 5 ms at .476, so the backoff ends at .676.
     const uint64_t not_before_us = drawn_us + 200000;
     armings.state.rf.note_busy({drawn_us, -50, true});
     armings.tick_at(477);
     CHECK(armings.state.air.tx_deferred == 1);
     CHECK(armings.rf.with_tx == 1);
 
-    // A fix in hand at .540 redraws to .595, inside the backoff, so only the clamp keeps .676.
     armings.state.own.utc_ms = 500;
     armings.state.own.fix_at_ms = edge_ms + 500;
     armings.state.own.fix_in_hand_ms = edge_ms + 540;
@@ -120,7 +116,6 @@ TEST_CASE("ADS-L.4.SRD860.D.3: a late fix cannot cut short a selected backoff") 
     CHECK(last_armed_burst(armings) <= Armings::kEdgeUs + 810000);
 }
 
-// EN 300 220-1 5.21.1: the random interval runs from the assessment, which can come after the plan.
 TEST_CASE("ADS-L.4.SRD860.D.3: a channel heard busy late defers from when it was heard") {
     Armings armings;
     armings.state.activation.serial = 1;
@@ -141,7 +136,6 @@ TEST_CASE("ADS-L.4.SRD860.D.3: a channel heard busy late defers from when it was
     CHECK(last_armed_burst(armings) >= heard_us + timing::PoliteAccess::kDeferralFloorUs);
 }
 
-// Forced on the ground only: airborne the Status and the name are still busy at +8, past 3000 ms.
 TEST_CASE("ADS-L.4.SRD860.D.3: a held channel defers, forces after 3000 ms, then keeps 2000 ms" *
           doctest::test_suite("main")) {
     uint64_t held_from_us = 0;
@@ -162,7 +156,6 @@ TEST_CASE("ADS-L.4.SRD860.D.3: a held channel defers, forces after 3000 ms, then
     CHECK(forced == 0);
 }
 
-// D.1.1's length byte is the last of the sync tail, so a receiver reads each burst's own length.
 TEST_CASE("ADS-L.4.SRD860.D.1.1: the Go sends a Status as 16 bytes and Traffic as 24") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -190,7 +183,6 @@ TEST_CASE("ADS-L.4.SRD860.D.1.1: the Go sends a Status as 16 bytes and Traffic a
     CHECK(positions >= 20);
 }
 
-// G.2 makes a Status 16 bytes, so one padded to Traffic's 24 is not read as one.
 TEST_CASE("ADS-L.4.SRD860.D.1.1: a Status padded to 24 bytes is refused, never filed") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

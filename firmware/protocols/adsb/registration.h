@@ -6,7 +6,6 @@
 
 namespace skyblip::adsb {
 
-// INFO: fc 13nov26 the ADS-B charset has no dash, so FJABC from France's address block is F-JABC
 int registration(char* out, size_t capacity, const char* callsign, uint32_t address);
 
 }

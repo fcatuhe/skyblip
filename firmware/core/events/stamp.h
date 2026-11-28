@@ -15,6 +15,6 @@ constexpr int64_t kStampReachUs = 2000000;
 
 Stamp stamp_of(uint64_t at_us, uint64_t pps_edge_us, bool pps_locked, uint32_t now_s);
 
-}  // namespace skyblip::events
+}
 
 #endif

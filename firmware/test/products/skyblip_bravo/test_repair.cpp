@@ -1,4 +1,3 @@
-// A squitter one bit off is repaired in the receiver thread and kept only for an aircraft held.
 #include "doctest/doctest.h"
 #include "test/support/bravo_rig.h"
 
@@ -23,7 +22,7 @@ void hear_two_bits_off(BravoRig& rig, uint32_t address) {
     rig.step();
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo adsb: a squitter one bit off from an aircraft held is repaired and folded") {
     BravoRig rig;
@@ -39,7 +38,6 @@ TEST_CASE("bravo adsb: a squitter one bit off from an aircraft held is repaired 
     CHECK(rig.product.adsb().crc() == 0);
 }
 
-// DO-260B 2.2.4.3.4.7.3: a repaired frame may refresh a track, never found one.
 TEST_CASE("bravo adsb: a squitter one bit off from an aircraft never heard founds nothing") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);

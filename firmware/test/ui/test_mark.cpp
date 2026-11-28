@@ -1,4 +1,3 @@
-// The mark from the logo, drawn alone: its ink lands where it is asked and the logo stays upright.
 #include <initializer_list>
 
 #include "doctest/doctest.h"
@@ -26,7 +25,7 @@ Ink ink_of(const TestBitmap& canvas) {
             }
     return ink;
 }
-}  // namespace
+}
 
 TEST_CASE("mark: its ink starts at the corner it is given and is as large as its extent says") {
     for (const MarkSize size : {MarkSize::Small, MarkSize::Large}) {
@@ -51,7 +50,6 @@ TEST_CASE("mark: the large mark is larger, and both read as the logo, arcs over 
     TestBitmap canvas;
     canvas.clear(true);
     draw_mark(canvas, 0, 0, MarkSize::Large, true);
-    // The dot sits at the bottom centre and the outer arc's ends rise clear of it on both sides.
     const int middle = large.width / 2;
     CHECK(canvas.get_pixel(middle, large.height - 2));
     CHECK(canvas.get_pixel(middle, 0));
@@ -74,7 +72,7 @@ TEST_CASE("mark: it is symmetric about its vertical, as the logo is") {
 TEST_CASE("canvas: a rounded rectangle keeps its corners clear and its sides whole") {
     TestBitmap outline;
     outline.clear(true);
-    outline.rounded_rectangle(10, 10, 40, 20, 6, true, /*fill=*/false, 2);
+    outline.rounded_rectangle(10, 10, 40, 20, 6, true, false, 2);
     CHECK_FALSE(outline.get_pixel(10, 10));
     CHECK_FALSE(outline.get_pixel(49, 29));
     CHECK(outline.get_pixel(30, 10));
@@ -85,7 +83,7 @@ TEST_CASE("canvas: a rounded rectangle keeps its corners clear and its sides who
 
     TestBitmap filled;
     filled.clear(true);
-    filled.rounded_rectangle(10, 10, 40, 20, 6, true, /*fill=*/true);
+    filled.rounded_rectangle(10, 10, 40, 20, 6, true, true);
     CHECK(filled.get_pixel(30, 20));
     CHECK_FALSE(filled.get_pixel(10, 10));
 }

@@ -1,4 +1,3 @@
-// The page the glass wears while the factory bootloader has the device, read back off the pixels.
 #include <initializer_list>
 
 #include "doctest/doctest.h"

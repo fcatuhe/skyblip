@@ -41,7 +41,7 @@ void FlightLogService::tick(uint32_t now_ms) {
     if (flights_.index_stale() && !session_.closing()) flights_.rebuild_index();
 }
 
-uint32_t FlightLogService::due_in_ms(uint32_t /*now_ms*/) const {
+uint32_t FlightLogService::due_in_ms(uint32_t) const {
     flight::LogEvent event{};
     const bool owed = replying() || flights_.erasing() || flights_.index_stale() ||
                       (session_.queued() > 0 && (session_.recording() || session_.closing())) ||
@@ -49,7 +49,6 @@ uint32_t FlightLogService::due_in_ms(uint32_t /*now_ms*/) const {
     return owed ? runtime::kServicePassCeilingMs : runtime::kServiceRestCeilingMs;
 }
 
-// INFO: fc 15oct26 sampled with the fix, so an event is dated by the second the track holds
 void FlightLogService::watch(uint32_t now_ms) {
     const model::Ownship& own = context_.state.own_second;
     events_.status(status_now(), own.utc_s, now_ms);
@@ -99,7 +98,6 @@ flight::LogStatus FlightLogService::status_now() const {
     return status;
 }
 
-// INFO: fc 20sep26 the record leaves the ring once flash has it, so a refused write loses nothing
 void FlightLogService::drain(uint32_t now_ms) {
     if (!drain_events(now_ms)) return;
     while (session_.peek(flights_.base_session(), scratch_)) {
@@ -109,7 +107,6 @@ void FlightLogService::drain(uint32_t now_ms) {
     if (session_.recording()) flights_.prepare_spare(now_ms);
 }
 
-// INFO: fc 15oct26 events go first, so the landing's session_end fix is still the last record
 bool FlightLogService::drain_events(uint32_t now_ms) {
     flight::LogEvent event{};
     while (events_.peek(event)) {
@@ -224,4 +221,4 @@ void FlightLogService::handle(const comms::LogRequest& request) {
     store->serve(request);
 }
 
-}  // namespace skyblip::common
+}

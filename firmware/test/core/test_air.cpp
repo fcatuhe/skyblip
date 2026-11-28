@@ -1,5 +1,3 @@
-// The shared sync window: one M-band dwell, both systems. If any of these fail,
-// the receiver is deaf to half the sky and does not know it.
 #include <cstdint>
 #include <cstring>
 #include <initializer_list>
@@ -14,7 +12,6 @@ using namespace skyblip;
 
 namespace {
 
-// A burst as it leaves a transmitter, then as the radio reports it: the matched window is gone.
 void deliver(const uint8_t* chips, size_t chip_bytes, uint8_t* out, size_t out_bytes) {
     const size_t first_bit = protocol::kSharedSyncEndChip;
     for (size_t i = 0; i < out_bytes; i++) {
@@ -41,7 +38,7 @@ void fill(uint8_t* bytes, uint8_t count, uint8_t seed) {
     for (uint8_t i = 0; i < count; i++) bytes[i] = static_cast<uint8_t>(i * 31 + seed);
 }
 
-}  // namespace
+}
 
 TEST_CASE("air: the constexpr chip coding is the one wire::manchester_encode uses") {
     for (int byte = 0; byte < 256; byte++) {
@@ -54,15 +51,12 @@ TEST_CASE("air: the constexpr chip coding is the one wire::manchester_encode use
     }
 }
 
-// The trick: two sync words whose chips agree for 18, and a detector armed with 16 of them.
 TEST_CASE("air: the two sync words share the window the detector matches") {
     CHECK(adsl::kSyncWord != alptas::kSyncWord);
     CHECK(protocol::shared_sync(adsl::kSyncWord) == protocol::shared_sync(alptas::kSyncWord));
-    // The chips of 0xF5, the sync-word byte both systems open on.
     CHECK(protocol::kSharedSync[0] == 0x55);
     CHECK(protocol::kSharedSync[1] == 0x99);
 
-    // ADS-L uses the first 16 bits of its tail for sync and the last eight for length.
     CHECK(protocol::kSyncTailBits == 24);
     CHECK(protocol::sync_tail(adsl::kSyncWord) == 0x724B18u);
     CHECK(protocol::sync_tail(alptas::kSyncWord) == 0x31FAB6u);
@@ -93,7 +87,6 @@ TEST_CASE("air: an ALP-TAS burst frames as ALP-TAS through the same window" *
     CHECK(std::memcmp(frame.data, payload, sizeof(payload)) == 0);
 }
 
-// The burst two devices on a bench could not exchange: both had written the window into the buffer.
 TEST_CASE("air: the buffer a radio is handed is the burst, less the window the radio inserts") {
     uint8_t payload[adsl::kFrameBytes];
     fill(payload, sizeof(payload), 23);
@@ -110,15 +103,13 @@ TEST_CASE("air: the buffer a radio is handed is the burst, less the window the r
     CHECK(std::memcmp(on_air + protocol::kSyncWindowChipBytes, buffer, buffer_bytes) == 0);
 }
 
-// A dead chip pair in the sync tail must not cost the frame: the two sync words differ in many
-// bits.
 TEST_CASE("air: one flipped chip in the sync tail still names the system") {
     uint8_t payload[adsl::kFrameBytes];
     fill(payload, sizeof(payload), 3);
     uint8_t chips[protocol::kTxChipBytes] = {0};
     const size_t chip_bytes =
         wire::manchester_frame(adsl::kSyncWord, payload, sizeof(payload), chips);
-    chips[5] ^= 0x40;  // inside the sync word, past the matched window
+    chips[5] ^= 0x40;
 
     uint8_t reported[protocol::kRxChipBytes] = {0};
     deliver(chips, chip_bytes, reported, sizeof(reported));
@@ -134,7 +125,7 @@ TEST_CASE("air: a chip error inside the frame is reported, not hidden") {
     uint8_t chips[protocol::kTxChipBytes] = {0};
     const size_t chip_bytes =
         wire::manchester_frame(adsl::kSyncWord, payload, sizeof(payload), chips);
-    chips[20] ^= 0x01;  // one chip of a pair: no transition left, so no bit either
+    chips[20] ^= 0x01;
 
     uint8_t reported[protocol::kRxChipBytes] = {0};
     deliver(chips, chip_bytes, reported, sizeof(reported));
@@ -152,8 +143,6 @@ TEST_CASE("air: a foreign sync word frames as nothing") {
     uint8_t payload[adsl::kFrameBytes];
     fill(payload, sizeof(payload), 5);
     uint8_t chips[protocol::kTxChipBytes] = {0};
-    // Same leading byte, so the shared window still matches, then a tail neither
-    // system uses: OGN's own sync word past its first byte.
     const size_t chip_bytes = wire::manchester_frame(0xF5F3656Cu, payload, sizeof(payload), chips);
 
     uint8_t reported[protocol::kRxChipBytes] = {0};
@@ -165,7 +154,6 @@ TEST_CASE("air: a foreign sync word frames as nothing") {
     CHECK_FALSE(protocol::framed_noise(frame));
 }
 
-// The 16-chip window is thin enough that the band's own noise walks through it.
 TEST_CASE("air: the window a neighbour missed reads apart from the one noise walked through") {
     uint8_t reported[protocol::kRxChipBytes];
     wire::RfChannel channel(0xA1B2);
@@ -190,7 +178,6 @@ TEST_CASE("air: a foreign burst keeps its chips, so it is not counted as noise")
     CHECK_FALSE(protocol::framed_noise(frame));
 }
 
-// The dwell reads past the end of a short burst, and those chips are nobody's.
 TEST_CASE("air: the noise window ends inside the shortest burst the band carries") {
     uint8_t payload[adsl::kFrameBytes];
     fill(payload, sizeof(payload), 5);
@@ -214,10 +201,6 @@ TEST_CASE("air: a report shorter than the dwell reads is refused") {
     CHECK_FALSE(protocol::receive_m_band(reported, protocol::kRxChipBytes - 1, frame));
 }
 
-// The band a burst arrived in is what names its system, and the band is a fact
-// the dwell knew when it armed. Guessing it downstream is what sent every
-// O-band uplink frame into the M-band framer, where it failed and was counted
-// as radio noise.
 TEST_CASE("air: an O-band burst is named an uplink frame without being decoded") {
     uint8_t packet[1 + adsl::kUplinkMaxLength];
     fill(packet, sizeof(packet), 9);
@@ -225,13 +208,10 @@ TEST_CASE("air: an O-band burst is named an uplink frame without being decoded")
     protocol::Frame out{};
     CHECK(protocol::receive_burst(model::Band::O, packet, sizeof(packet), out) ==
           protocol::System::AdslUplink);
-    // The packet is up to nine times longer than a Frame and stays where the
-    // executor put it, so nothing was copied into out.
     CHECK(out.system == protocol::System::Unknown);
     CHECK(out.bytes == 0);
 }
 
-// E.3.1's three CRC bytes behind one record or ten: 28 and 200, the lengths a CRC uplink spells.
 TEST_CASE("air: an O-band burst sent with the CRC is named an uplink frame too") {
     uint8_t packet[1 + adsl::kUplinkMaxLength] = {0};
     protocol::Frame out{};
@@ -269,8 +249,6 @@ TEST_CASE("air: an M-band burst is still framed and named from its sync tail") {
     CHECK(out.bytes == alptas::kFrameBytes);
 }
 
-// The O-band framing a transmitter uses, round-tripped through the same sync
-// strip the radio performs: encode and decode change together.
 TEST_CASE("air: an O-band burst carries the sync word, the length byte and the packet") {
     uint8_t packet[1 + adsl::kUplinkMaxLength];
     for (int i = 0; i < static_cast<int>(sizeof(packet)); i++)
@@ -278,7 +256,6 @@ TEST_CASE("air: an O-band burst carries the sync word, the length byte and the p
     packet[0] = static_cast<uint8_t>(adsl::kUplinkMaxLength);
     uint8_t burst[adsl::kUplinkMaxBurstBytes] = {0};
     CHECK(adsl::encode_o_band(packet, burst) == static_cast<size_t>(adsl::kUplinkMaxBurstBytes));
-    // §C.4.3, then §D.1.1: no Manchester on this band, so the bytes are the bytes.
     CHECK(burst[0] == 0x2D);
     CHECK(burst[1] == 0xD4);
     CHECK(burst[2] == adsl::kUplinkMaxLength);

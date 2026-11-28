@@ -42,7 +42,7 @@ const uint8_t* find_entry(const uint8_t* tlvs, size_t bytes, size_t at, uint16_t
     return nullptr;
 }
 
-}  // namespace
+}
 
 bool read_header(const uint8_t* data, size_t bytes, ImageHeader& out) {
     if (data == nullptr || bytes < kImageHeaderBytes || wire::get_uint32(data) != kImageMagic)
@@ -118,4 +118,4 @@ ports::StagedCheck check_image(ImageReader& image) {
     return digest.finish() == expected ? ports::StagedCheck::Matched : ports::StagedCheck::Damaged;
 }
 
-}  // namespace skyblip::dfu
+}

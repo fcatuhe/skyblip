@@ -23,7 +23,6 @@ DiagnosticsReport::DiagnosticsReport(const Diagnostics& diagnostics, link::Comma
     build(diagnostics, &only);
 }
 
-// INFO: fc 20nov26 the link carries this list in this order, each value a plain read
 void DiagnosticsReport::build(const Diagnostics& diagnostics, const Group* only) {
     const bool system = only == nullptr || *only == Group::System;
     const bool radio = only == nullptr || *only == Group::Radio;
@@ -65,7 +64,6 @@ void DiagnosticsReport::build(const Diagnostics& diagnostics, const Group* only)
         add(Group::Radio, link::diagnostics_key::kTxKeyedUs, Kind::Unsigned,
             diagnostics.tx_keyed_us);
         add(Group::Radio, link::diagnostics_key::kTxSpanUs, Kind::Unsigned, diagnostics.tx_span_us);
-        // INFO: fc 20nov26 range refusals measure this radio's link budget, so they read out here
         add(Group::Radio, link::diagnostics_key::kRangeRefused, Kind::Unsigned,
             diagnostics.range_refused);
         add(Group::Radio, link::diagnostics_key::kDio1Armed, Kind::Boolean,
@@ -74,7 +72,6 @@ void DiagnosticsReport::build(const Diagnostics& diagnostics, const Group* only)
             diagnostics.dio1_edges);
         add(Group::Radio, link::diagnostics_key::kDio1Missed, Kind::Unsigned,
             diagnostics.dio1_missed);
-        // INFO: fc 13nov26 a frame's keys climb, so the counters numbered last are added last
         add(Group::Radio, link::diagnostics_key::kTxHeldForB5, Kind::Unsigned,
             diagnostics.tx_held_for_b5);
         add(Group::Radio, link::diagnostics_key::kRxStatus, Kind::Unsigned, diagnostics.rx_status);
@@ -111,14 +108,12 @@ void DiagnosticsReport::build(const Diagnostics& diagnostics, const Group* only)
         add(Group::Gnss, link::diagnostics_key::kFixes, Kind::Unsigned, diagnostics.gnss_fixes);
         add(Group::Gnss, link::diagnostics_key::kValid, Kind::Boolean,
             diagnostics.fix_valid ? 1 : 0);
-        // INFO: fc 20nov26 a receiver silently at another rate looks fitted, the top support case
         add(Group::Gnss, link::diagnostics_key::kBaud, Kind::Unsigned, diagnostics.gnss_baud);
         add(Group::Gnss, link::diagnostics_key::kConfig, Kind::Unsigned,
             static_cast<uint32_t>(diagnostics.gnss_config));
         add(Group::Gnss, link::diagnostics_key::kRaises, Kind::Unsigned, diagnostics.gnss_raises);
         add(Group::Gnss, link::diagnostics_key::kRaiseFallbacks, Kind::Unsigned,
             diagnostics.gnss_raise_fallbacks);
-        // INFO: fc 19sep26 the phase a solution lands at, which kFixMaxAgeMs refuses a burst over
         if (diagnostics.gnss_solution_phase_valid)
             add(Group::Gnss, link::diagnostics_key::kSolutionPhaseMs, Kind::Unsigned,
                 diagnostics.gnss_solution_phase_ms);
@@ -131,7 +126,6 @@ void DiagnosticsReport::build(const Diagnostics& diagnostics, const Group* only)
             static_cast<uint32_t>(diagnostics.gnss_reject));
         add(Group::Gnss, link::diagnostics_key::kRejected, Kind::Unsigned,
             diagnostics.gnss_rejected);
-        // INFO: fc 20nov26 absent rather than zero, since 0 m is what a perfect residual reports
         if (diagnostics.residual_valid)
             add(Group::Gnss, link::diagnostics_key::kResidualM, Kind::Unsigned,
                 diagnostics.residual_m);
@@ -155,7 +149,6 @@ void DiagnosticsReport::build(const Diagnostics& diagnostics, const Group* only)
             diagnostics.supply_warnings);
         add(Group::Power, link::diagnostics_key::kImplausible, Kind::Unsigned,
             diagnostics.battery_implausible);
-        // INFO: fc 20nov26 no reading is no key, as 0.0 C is a plausible hangar morning
         if (diagnostics.die_valid)
             add_integer(Group::Power, link::diagnostics_key::kDieTemperatureC,
                         whole_celsius(diagnostics.die_dc));
@@ -179,7 +172,6 @@ void DiagnosticsReport::build(const Diagnostics& diagnostics, const Group* only)
         add(Group::Adsb, link::diagnostics_key::kErrors, Kind::Unsigned, receiver.device_errors);
         std::copy(std::begin(receiver.rssi), std::end(receiver.rssi), std::begin(adsb_rssi_));
         add_array(Group::Adsb, link::diagnostics_key::kRssiDbm, Array::AdsbRssi);
-        // INFO: fc 12nov26 after rssi_dbm, because a frame's keys ascend and these came later
         add(Group::Adsb, link::diagnostics_key::kCrc, Kind::Unsigned, diagnostics.adsb_crc);
         add(Group::Adsb, link::diagnostics_key::kUnsupported, Kind::Unsigned,
             diagnostics.adsb_unsupported);
@@ -250,7 +242,6 @@ void DiagnosticsReport::add_text(Group group, uint8_t key, const char* text) {
     if (Field* field = add(group, key, Kind::Text, 0)) field->text = text;
 }
 
-// INFO: fc 18nov26 a field names its array, not its address, so a copied report reads its own
 void DiagnosticsReport::add_array(Group group, uint8_t key, Array array) {
     add(group, key, Kind::UnsignedArray, static_cast<uint32_t>(array));
 }
@@ -279,7 +270,6 @@ int DiagnosticsReport::field_bytes(const Field& field) const {
     return 0;
 }
 
-// INFO: fc 20nov26 asked before the first frame, so a host never holds a dump missing one
 bool DiagnosticsReport::fits(int payload_bytes) const {
     int widest_field = 0;
     for (int i = 0; i < count_; i++) widest_field = std::max(field_bytes(fields_[i]), widest_field);
@@ -339,4 +329,4 @@ int DiagnosticsReport::next_frame(int payload_bytes, uint8_t* out, int capacity)
     return bytes;
 }
 
-}  // namespace skyblip::comms
+}

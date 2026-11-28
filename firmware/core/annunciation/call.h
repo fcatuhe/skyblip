@@ -11,8 +11,6 @@ namespace skyblip::annunciation {
 struct Call {
     traffic::Level announcing{traffic::Level::None};
     traffic::Level undismissed{traffic::Level::None};
-    // INFO: fc 17nov26 counts the leader's announcements since its boot, so a second aircraft is
-    // new
     uint32_t announcement{0};
 };
 
@@ -32,7 +30,6 @@ class Follower {
     };
 
     Heard follow(const Call& call);
-    // INFO: fc 17nov26 a press here silences the call it heard until the leader numbers a new one
     void dismiss();
     void lose();
 
@@ -43,6 +40,6 @@ class Follower {
     std::optional<uint32_t> dismissed_{};
 };
 
-}  // namespace skyblip::annunciation
+}
 
 #endif

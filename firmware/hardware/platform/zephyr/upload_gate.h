@@ -9,7 +9,6 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 26sep26 the main loop and the MCUmgr work queue share it, so no read is ever torn
 class UploadGate {
    public:
     static void publish(bool allowed) { atomic_set_bit_to(&word_, kAllowedBit, allowed); }
@@ -39,6 +38,6 @@ class UploadGate {
     inline static ports::ImageVersion approved_{};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

@@ -18,6 +18,6 @@ struct GMeterSnapshot {
 
 void draw_gmeter(ui::Canvas& canvas, const GMeterSnapshot& snapshot);
 
-}  // namespace skyblip::go
+}
 
 #endif

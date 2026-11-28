@@ -1,4 +1,3 @@
-// INFO: fc 20nov26 at board level because MCUboot needs the external flash's rail too: README.md
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/gpio.h>
@@ -8,13 +7,10 @@
 #include <string.h>
 
 enum {
-	// INFO: fc 20nov26 MX25R1635F tVSL, Macronix datasheet rev 1.6, which the ZD25WQ16B
-	// alternative undercuts
 	FLASH_STARTUP_US = 5000,
 	RAIL_RAMP_US = 5000,
 };
 
-// INFO: fc 24aug26 these three pins are named as a gpio and as a psel, and both copies are driven
 #define BOARD_GPIO_PIN(node_id) \
 	(DT_PROP(DT_GPIO_CTLR(node_id, gpios), port) * 32 + DT_GPIO_PIN(node_id, gpios))
 #define BOARD_PSEL_PIN(node_id, index) \
@@ -27,8 +23,6 @@ BUILD_ASSERT(BOARD_GPIO_PIN(DT_NODELABEL(epd_mosi_gpio)) ==
 BUILD_ASSERT(BOARD_GPIO_PIN(DT_NODELABEL(buzzer_sense_gpio)) ==
 	     BOARD_PSEL_PIN(DT_CHILD(DT_NODELABEL(pwm0_default), group1), 0));
 
-// INFO: fc 08nov26 the regulator enable, P0.13, feeds this SoC and the radio through U11, so
-// nothing lowers it
 static const struct gpio_dt_spec board_power_pins[] = {
 	GPIO_DT_SPEC_GET(DT_ALIAS(peripheral_rail), gpios),
 	GPIO_DT_SPEC_GET(DT_ALIAS(regulator_enable), gpios),
@@ -36,8 +30,6 @@ static const struct gpio_dt_spec board_power_pins[] = {
 	GPIO_DT_SPEC_GET(DT_ALIAS(flash_hold), gpios),
 };
 
-// INFO: fc 20nov26 raised after the rail, reset then wake as SoftRF does, because the receiver
-// needs a supply first
 static const struct gpio_dt_spec gnss_reset = GPIO_DT_SPEC_GET(DT_ALIAS(gnss_reset), gpios);
 static const struct gpio_dt_spec gnss_wake = GPIO_DT_SPEC_GET(DT_ALIAS(gnss_wake), gpios);
 
@@ -63,8 +55,6 @@ static int board_power_up_gated_rails(void)
 		return -ENODEV;
 	}
 
-	// INFO: fc 20nov26 the reset line is active low in the devicetree, so INACTIVE releases
-	// the part
 	int error = gpio_pin_configure_dt(&gnss_reset, GPIO_OUTPUT_INACTIVE);
 
 	if (error != 0) {
@@ -77,28 +67,18 @@ static int board_power_up_gated_rails(void)
 		return error;
 	}
 
-	// INFO: fc 20nov26 here, not in its own SYS_INIT, so no priority mistake can probe the
-	// panel before its supply
 	board_probe_fitted_parts();
 	return 0;
 }
 
 SYS_INIT(board_power_up_gated_rails, PRE_KERNEL_1, CONFIG_KERNEL_INIT_PRIORITY_DEVICE);
 
-// INFO: fc 20nov26 read at PRE_KERNEL_1, the one moment no driver owns these pins, and skipped
-// in MCUboot: README.md
 #if !defined(CONFIG_MCUBOOT)
 
 enum {
-	// INFO: fc 20nov26 SoftRF's ident timing, nRF52.cpp:3785-3792, whose 200 ms also settles
-	// the panel's power-on
 	PANEL_RESET_LOW_US = 20000,
 	PANEL_SETTLE_US = 200000,
-	// INFO: fc 20nov26 half a bit at about 500 kHz, since the panel's controller has no
-	// minimum clock
 	PANEL_CLOCK_HALF_US = 1,
-	// INFO: fc 20nov26 several time constants of the 13 kOhm pull-up into a piezo's tens of
-	// nanofarads
 	BUZZER_PULLUP_SETTLE_US = 1000,
 	PANEL_INTER_REGISTER_US = 1000,
 	PANEL_ID_2D_BYTES = 11,
@@ -123,7 +103,6 @@ static uint8_t panel_id[PANEL_ID_BYTES];
 static bool panel_id_read;
 static bool buzzer_pin_low_against_pullup;
 
-// INFO: fc 20nov26 mode 0, MSB first, half duplex: MOSI carries the command out and the answer back
 static void panel_clock_out(uint8_t value)
 {
 	for (int bit = 7; bit >= 0; bit--) {
@@ -183,8 +162,6 @@ static void board_read_panel_id(void)
 	gpio_pin_configure_dt(&epd_dc, GPIO_OUTPUT_ACTIVE);
 	gpio_pin_configure_dt(&epd_sck, GPIO_OUTPUT_INACTIVE);
 
-	// INFO: fc 20nov26 the devicetree declares this pin active high for io::Gpio, so INACTIVE
-	// holds the panel in reset
 	gpio_pin_configure_dt(&epd_reset, GPIO_OUTPUT_INACTIVE);
 	k_busy_wait(PANEL_RESET_LOW_US);
 	gpio_pin_configure_dt(&epd_reset, GPIO_INPUT | GPIO_PULL_UP);
@@ -199,7 +176,6 @@ static void board_read_panel_id(void)
 	panel_id_read = true;
 }
 
-// INFO: fc 18sep26 SoftRF reads the same pin the same way to tell two boards apart (nRF52.cpp:1265)
 static void board_probe_buzzer_pin(void)
 {
 	if (!gpio_is_ready_dt(&buzzer_sense)) {
@@ -257,4 +233,4 @@ int board_buzzer_pin_held_low(void)
 	return 0;
 }
 
-#endif /* !CONFIG_MCUBOOT */
+#endif

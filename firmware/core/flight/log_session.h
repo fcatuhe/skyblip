@@ -7,13 +7,10 @@
 
 namespace skyblip::flight {
 
-// INFO: fc 15oct26 the ADS-L G.1.16 airborne rate, so the log holds what neighbours were told
 constexpr uint32_t kLogRecordPeriodMs = 1000;
 
-// INFO: fl 03aug26 a takeoff is declared at 12 m/s, so the roll is behind the log when it opens
 constexpr int kLogPreTakeoffRecords = 60;
 
-// INFO: fc 15oct26 a wing that flies at no ground speed has landed once it has stood this long
 constexpr uint32_t kLogStillHoldMs = 120000;
 
 enum class LogAction : uint8_t { Idle, OpenSession, AppendRecord, CloseSession };
@@ -24,11 +21,9 @@ class LogSession {
 
     bool recording() const { return open_; }
     bool closing() const { return closing_; }
-    // INFO: fc 20nov26 the opening UTC second, its records' time base and its name on the link
     uint32_t session_id() const { return session_id_; }
 
     int queued() const { return count_; }
-    // INFO: fc 20nov26 on the ground the ring is a holding pen, overwritten and never written out
     bool peek(uint32_t base_utc_s, uint8_t* out);
     void commit();
 
@@ -52,7 +47,6 @@ class LogSession {
     uint32_t dropped_{0};
     uint32_t session_id_{0};
     uint32_t last_sample_ms_{0};
-    // INFO: fc 18nov26 one record per UTC second, so a second own-ship never solved writes none
     uint32_t last_sample_s_{0};
     uint32_t last_rolled_ms_{0};
     bool sampled_{false};
@@ -60,7 +54,6 @@ class LogSession {
     bool closing_{false};
 };
 
-// INFO: fc 20nov26 the cursor inside a sector, while core/store chooses the sector and its sequence
 class LogRing {
    public:
     void configure(uint32_t sector_count, uint32_t slots_per_sector);
@@ -91,6 +84,6 @@ constexpr uint32_t log_seconds_for(uint32_t sector_count, uint32_t slots_per_sec
     return sector_count * log_seconds_per_sector(slots_per_sector);
 }
 
-}  // namespace skyblip::flight
+}
 
 #endif

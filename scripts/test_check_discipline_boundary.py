@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for check_discipline_boundary.py, on packs laid out the way firmware/disciplines/ is.
-
-    python3 scripts/test_check_discipline_boundary.py
-"""
 import os
 import pathlib
 import sys

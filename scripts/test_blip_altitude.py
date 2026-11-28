@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for the altitude half of blip_records.py: the ADS-B record and the unknown altitude.
-
-    python3 scripts/test_blip_altitude.py
-
-The hex strings are the bytes the firmware's host suite pins its encoders to, so the two
-layouts are held to each other: firmware/test/products/common/test_adsb_capture.cpp,
-firmware/test/core/diagnostics/test_diagnostics_decided.cpp and
-firmware/test/core/test_log_events.cpp.
-"""
 import pathlib
 import struct
 import sys
@@ -29,7 +20,6 @@ def adsb_record(payload, flags):
 
 
 class AdsbRecord(unittest.TestCase):
-    # A rig's DF17 frames, folded, recorded, drained to its flash and read back.
     def test_a_host_capture_decodes_to_the_target_the_rig_heard(self):
         decoded = records.decode_diagnostics_record(
             bytes.fromhex("15ffc80083886e6a5e4d3c12b80b0000edfeb004e5017a02"))
@@ -90,7 +80,6 @@ class UnknownAltitude(unittest.TestCase):
         self.assertNotIn("relative_altitude_m", decoded)
         self.assertEqual(decoded["distance_m"], 180)
 
-    # The encounter test_log_events.cpp pinned before the flag: an old flight still decodes.
     def test_a_flight_log_encounter_from_before_the_flag_keeps_its_altitude(self):
         decoded = records.decode_flight_record(
             bytes.fromhex("2c013412dd06b400d6ff3b010c0001028300a8005f002eb1"), BASE_UTC_S)

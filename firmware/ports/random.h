@@ -12,6 +12,6 @@ class Random {
     virtual bool draw(ByteSpan out) = 0;
 };
 
-}  // namespace skyblip::ports
+}
 
 #endif

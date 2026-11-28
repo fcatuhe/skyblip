@@ -36,7 +36,7 @@ int traffic_outside_formation(const traffic::TrafficTable& table) {
     }
     return count;
 }
-}  // namespace
+}
 
 void ScreenService::draw_prompt(uint32_t now_ms) {
     ConfirmSnapshot snapshot;
@@ -78,7 +78,6 @@ void ScreenService::draw_menu_page(uint32_t now_ms) {
     draw_menu(framebuffer_, snapshot);
 }
 
-// INFO: fc 18oct26 the unlock swaps the activation page for the radar, through a wipe like any page
 bool ScreenService::unit_activated() {
     const bool activated = context_.state.activation.activated();
     if (activated_ && *activated_ != activated) change_screen();
@@ -123,7 +122,7 @@ void ScreenService::render(uint32_t now_ms) {
         return;
     }
 
-    framebuffer_.clear(/*white=*/true);
+    framebuffer_.clear(true);
 
     const model::Ownship& own = context_.state.own;
     const go::Settings& settings = settings_;
@@ -249,7 +248,6 @@ void ScreenService::render(uint32_t now_ms) {
             break;
         }
         case Page::SelfTest: {
-            // INFO: fc 18oct26 the parts are boot's, the address now's: an unlock needs no reboot
             SelfTestSnapshot now = self_test_;
             now.parts = self_test_now();
             now.address = context_.state.activation.address();
@@ -362,7 +360,6 @@ void ScreenService::render(uint32_t now_ms) {
     draw_no_tx(framebuffer_, context_.state.transmit.shown());
 }
 
-// INFO: fc 19nov26 the parts are boot's, each with how it works now and whether it stops the burst
 const SelfTestPart* ScreenService::self_test_now() {
     const timing::TransmitGate& gate = context_.state.transmit;
     const timing::NoTx shown = gate.shown();
@@ -411,4 +408,4 @@ NearbyBravo ScreenService::nearby_bravo() const {
     return bravo;
 }
 
-}  // namespace skyblip::go
+}

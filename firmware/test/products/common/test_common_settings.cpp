@@ -1,5 +1,3 @@
-// A shared service holds references to the product's settings, so none may be built from a
-// temporary.
 #include <cstdint>
 #include <type_traits>
 

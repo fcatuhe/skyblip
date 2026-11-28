@@ -16,6 +16,6 @@ Discipline discipline_of(uint8_t aircraft_category);
 traffic::Level grade(const model::Ownship& own, const model::AircraftObservation& target,
                      uint32_t now_ms);
 
-}  // namespace skyblip::discipline
+}
 
 #endif

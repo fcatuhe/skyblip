@@ -16,7 +16,6 @@ class Briefing::OwnshipsTest < ApplicationSystemTestCase
     visit "/briefing/ownship?type=glider"
     from, to = center_of("Row 9, column 3"), center_of("Row 9, column 6")
 
-    # INFO: fc 18oct26 by coordinates: each stroke rewrites the address, which drops Ferrum's node ids mid-drag
     page.driver.browser.mouse.move(**from).down.move(**to, steps: 6).up
 
     assert_selector ".ownship-row:nth-of-type(9) .ownship-cell:checked", count: 10

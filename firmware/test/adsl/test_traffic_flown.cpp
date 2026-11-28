@@ -1,5 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 G.1.1 and G.1.16 flown: every Traffic burst against the solution it
-// names.
 #include <cstdint>
 #include <cstdlib>
 #include <vector>
@@ -15,7 +13,6 @@ using namespace skyblip;
 
 namespace {
 
-// Turning and climbing, so a carried position or height is not the one the receiver solved.
 void fly_measured(simulator::Simulator& simulator,
                   uint32_t latency_ms = parts::L76k::kBurstStartMs) {
     simulator.world().set_fix(true);
@@ -25,7 +22,6 @@ void fly_measured(simulator::Simulator& simulator,
     simulator.world().gnss().latency_ms = latency_ms;
 }
 
-// The two clauses read literally, for one burst: which solution, named how, known when, how old.
 int check_flown(simulator::Simulator& simulator, const simulator::AirRecord& record) {
     const models::L76k& chip = simulator.world().gnss();
     adsl::Packet packet{};
@@ -50,7 +46,6 @@ int check_flown(simulator::Simulator& simulator, const simulator::AirRecord& rec
     return 1;
 }
 
-// G.1.9's nine bits at payload offset 86, read the way B.3 lays a field out: bit 0 first.
 uint32_t climb_code(const adsl::Packet& packet) {
     constexpr int kOffset = 86;
     constexpr int kWidth = 9;
@@ -71,7 +66,6 @@ uint32_t fly_to(simulator::Simulator& simulator, uint32_t now_ms, uint32_t until
     return until_ms;
 }
 
-// The bursts that ended later than a measurement taken after from_ms could be 500 ms old.
 std::vector<adsl::Packet> ended_after(simulator::Simulator& simulator, uint32_t from_ms,
                                       uint32_t until_ms) {
     std::vector<adsl::Packet> packets;
@@ -87,13 +81,10 @@ std::vector<adsl::Packet> ended_after(simulator::Simulator& simulator, uint32_t 
     return packets;
 }
 
-// G.1.16 ends the burst 500 ms after its fix.
 constexpr uint64_t kFixAtUs = 2000000;
 constexpr uint64_t kNavigationMaxAgeUs = 500000;
-// Build 863's worst from a burst's instant to TxDone, docs/bench/2026-09-29-build-874.md.
 constexpr uint64_t kInstantToDoneUs = 5530;
 
-// Serial 1199's position on A in second 2 is drawn at 490 ms, the last instant its fix allows.
 void arm_on_fix_last_instant(Pass& pass) {
     REQUIRE(pass.begin() == Status::Ok);
     pass.state.activation.serial = 1199;
@@ -114,8 +105,6 @@ int check_every_position(simulator::Simulator& simulator) {
     return checked;
 }
 
-// Every position a flying Go sends in the 20 s from its receiver's label stepping by step_s,
-// checked.
 int positions_after_label_step(int32_t step_s, uint32_t latency_ms = parts::L76k::kBurstStartMs) {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -133,9 +122,8 @@ int positions_after_label_step(int32_t step_s, uint32_t latency_ms = parts::L76k
     return check_every_position(simulator);
 }
 
-}  // namespace
+}
 
-// Each burst carries one solution unextrapolated, known before it left, named within the 10 ms.
 TEST_CASE("ADS-L.4.SRD860.G.1.1: every Traffic burst names its solution's time within 10 ms") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -144,7 +132,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.1: every Traffic burst names its solution's time w
     CHECK(check_every_position(simulator) >= 25);
 }
 
-// The pinned case was a drain mixing two solutions: a .500 pair stalled 120 ms flies whole or not.
 TEST_CASE("ADS-L.4.SRD860.G.1.1: a height and a position from two solutions never go on air") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -165,7 +152,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.1: a height and a position from two solutions neve
     CHECK(behind_the_stall > 0);
 }
 
-// The pinned case: a solution a second late was dated at the edge it landed after, and flown.
 TEST_CASE("ADS-L.4.SRD860.G.1.16: a solution that lands a second late never goes on air") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -179,7 +165,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.16: a solution that lands a second late never goes
     CHECK(simulator.product().state().air.tx_held_for_fix > held_before + 10);
 }
 
-// The host's side of a cold start: three seconds of sentences waiting in the port, drained at once.
 TEST_CASE("ADS-L.4.SRD860.G.1.16: a backlog of old sentences at a cold start never goes on air") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -200,7 +185,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.16: an L76K that delivers every solution a second 
     FAIL("unmeasured: no bench has shown the L76K delivers each solution within 250 ms of it");
 }
 
-// The pinned case: a part at 5 Hz passed a quarter count and a .600 solution went out named .500.
 TEST_CASE("ADS-L.4.SRD860.G.1.1: a receiver solving off the quarters never names a fix wrongly") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -212,7 +196,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.1: a receiver solving off the quarters never names
     check_every_position(simulator);
 }
 
-// The nRF52 clock counts 32768 Hz ticks, so its first reading after the instant can be 31 us late.
 TEST_CASE("ADS-L.4.SRD860.G.1.16: a position keyed a clock tick late still ends inside 500 ms") {
     Pass pass;
     arm_on_fix_last_instant(pass);
@@ -242,7 +225,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.16: a key delay cannot age the encoded fix past 50
     }
 }
 
-// Flown with the channel busy one burst in three seconds, and a receiver 200 ms late on the wire.
 TEST_CASE("ADS-L.4.SRD860.G.1.16: no Traffic burst goes on air over 500 ms after its solution" *
           doctest::test_suite("main")) {
     simulator::Simulator simulator;
@@ -285,7 +267,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.16: no Traffic burst goes on air over 500 ms after
     CHECK(deferred_flown > 0);
 }
 
-// The vertical rate is navigation data too: read once a second, a climb went on air 1.9 s late.
 TEST_CASE(
     "ADS-L.4.SRD860.G.1.16: no Traffic burst's vertical rate has its newest pressure over 500 ms "
     "old" *
@@ -318,7 +299,6 @@ TEST_CASE(
     CHECK(checked >= 8);
 }
 
-// A barometer that went silent left its last climb behind, sent as measured for three seconds.
 TEST_CASE("ADS-L.4.SRD860.G.1.9: a barometer that stops sends the vertical rate as 0x1FF") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -338,7 +318,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.9: a barometer that stops sends the vertical rate 
     for (const adsl::Packet& packet : packets) CHECK(climb_code(packet) == kClimbInvalid);
 }
 
-// A receiver left at 1 Hz holds most airborne bursts, its solution too old by the time they fly.
 TEST_CASE(
     "ADS-L.4.SRD860.G.1.16: two solutions a second and the redraw put a burst in every second") {
     simulator::Simulator simulator;
@@ -358,20 +337,14 @@ TEST_CASE(
     for (size_t i = 1; i < seconds.size(); i++) CHECK(seconds[i] == seconds[i - 1] + 1);
 }
 
-// A leap second's 23:59:60 and the 00:00:00 after it name one second, and the Go fell silent for
-// good.
 TEST_CASE("ADS-L.4.SRD860.G.1.16: a receiver that names one second twice is on air again in 5 s") {
     CHECK(positions_after_label_step(-1) >= 16);
 }
 
-// A cold start may begin with a stale GPS-UTC offset, 18 s in 2026, and step its UTC back when
-// told.
 TEST_CASE("ADS-L.4.SRD860.G.1.16: a receiver whose UTC steps back 18 s is on air again in 5 s") {
     CHECK(positions_after_label_step(-18) >= 16);
 }
 
-// A part already a second late names its edge a second off with no step back, so a repeat moves
-// nothing.
 TEST_CASE(
     "ADS-L.4.SRD860.G.1.16: a part a second late that then names a second twice stays off air") {
     CHECK(positions_after_label_step(-1, 1000 + parts::L76k::kBurstStartMs) == 0);

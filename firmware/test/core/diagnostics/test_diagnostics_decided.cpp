@@ -1,4 +1,3 @@
-// What the device decided: the build it booted, the dwell, the flight state, the alarm, the write.
 #include <cstring>
 
 #include "core/diagnostics/payload.h"
@@ -32,8 +31,6 @@ TEST_CASE("diagnostics record: boot carries the image and the parts the corpus w
     CHECK(out.profile_recorded);
 }
 
-// A capture from before the byte has a zero there, and zero is Full: the flag says it was never
-// set.
 TEST_CASE(
     "diagnostics record: a boot older than its profile byte reads as unrecorded, not as full") {
     diagnostics::Boot in{};
@@ -88,12 +85,11 @@ TEST_CASE(
 
 namespace {
 
-// The same 24 bytes scripts/test_blip.py decodes, so both ends of the wire read one transmitter.
 constexpr uint8_t kConfigOfATransmitter[diagnostics::kRecordBytes] = {
     0x02, 0x02, 0x00, 0x00, 0x40, 0xf9, 0xa1, 0x6a, 0xfe, 0xca, 0x5b, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x01, 0x0e, 0x16, 0x00, 0x00};
 
-}  // namespace
+}
 
 TEST_CASE(
     "diagnostics record: the transmitter's power sits in config bytes 12 and 13 on the wire") {
@@ -210,12 +206,11 @@ TEST_CASE("diagnostics record: a target keeps the geometry the alarm level was d
 
 namespace {
 
-// The same 24 bytes scripts/test_blip_altitude.py decodes as a target whose altitude is unknown.
 constexpr uint8_t kTrafficOfUnknownAltitude[diagnostics::kRecordBytes] = {
     0x0d, 0x66, 0x00, 0x00, 0x40, 0xf9, 0xa1, 0x6a, 0x5e, 0x4d, 0x3c, 0x00,
     0xc8, 0x05, 0x0c, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x04, 0xb9, 0x03};
 
-}  // namespace
+}
 
 TEST_CASE("diagnostics record: a target with no altitude is written unknown, not level with us") {
     diagnostics::Traffic in{};
@@ -324,7 +319,6 @@ TEST_CASE("diagnostics record: a gap names its own size, so a hole is never sile
     CHECK(out.capacity == in.capacity);
 }
 
-// The one record that says the tail is not torn: a session without it was cut.
 TEST_CASE("diagnostics record: the end marker counts the session it closes") {
     diagnostics::End in{};
     in.records = 41200;
@@ -372,7 +366,6 @@ namespace {
 
 constexpr uint32_t kSixteenBits = 0xFFFF;
 
-// The same 48 bytes scripts/test_blip.py decodes, so both ends of the wire read one pair.
 constexpr uint8_t kDutyBeforeWrap[diagnostics::kRecordBytes] = {
     0x12, 0x02, 0x00, 0x00, 0x40, 0xf9, 0xa1, 0x6a, 0x00, 0x00, 0x00, 0x00,
     0xe8, 0xfd, 0x60, 0xea, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
@@ -394,7 +387,7 @@ diagnostics::Duty duty_off_the_wire(const diagnostics::Duty& value, uint32_t at_
 
 uint32_t duty_delta(uint32_t later, uint32_t earlier) { return (later - earlier) & kSixteenBits; }
 
-}  // namespace
+}
 
 TEST_CASE("diagnostics record: two duty records a wrap apart subtract to the true interval") {
     diagnostics::Duty before{};
@@ -412,7 +405,6 @@ TEST_CASE("diagnostics record: two duty records a wrap apart subtract to the tru
     CHECK(std::memcmp(first_raw, kDutyBeforeWrap, diagnostics::kRecordBytes) == 0);
     CHECK(std::memcmp(second_raw, kDutyAfterWrap, diagnostics::kRecordBytes) == 0);
 
-    // 95,000 and 90,000 ms leave 29,464 and 24,464 once the top half is dropped
     CHECK(second.backlight_ms == 29464);
     CHECK(second.rx_armed_ms == 24464);
     CHECK(duty_delta(second.backlight_ms, first.backlight_ms) == 30000);

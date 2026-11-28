@@ -1,5 +1,3 @@
-// Bravo plays the calls its pinned Go grades, with the Go's alarm, and grades its own without the
-// Go.
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -74,7 +72,6 @@ struct Pinned {
 
     void claim(const Call& call) { REQUIRE(go.write(claim_json(call)) == Status::Ok); }
 
-    // One second of flight north: Bravo's fix, the Go's claim, the passes after.
     void second(const Call* call) {
         rig.push_fix(speed_mm_s);
         if (call != nullptr) claim(*call);
@@ -86,7 +83,6 @@ struct Pinned {
         for (uint32_t i = 0; i < count; i++) second(call);
     }
 
-    // An aircraft ahead, close enough that Bravo grades it an advisory on its own.
     void heard_ahead(const Call* call) {
         rig.hear_aircraft(kAircraft, 800);
         second(call);
@@ -106,7 +102,7 @@ struct Pinned {
 
 const Call kQuiet{};
 
-}  // namespace
+}
 
 TEST_CASE("bravo follow: Bravo plays its Go's call, not its own grading, which NMEA still carries" *
           doctest::test_suite("main")) {
@@ -118,7 +114,6 @@ TEST_CASE("bravo follow: Bravo plays its Go's call, not its own grading, which N
     pinned.seconds(2, &kQuiet);
     CHECK(pinned.tones() == tones);
     CHECK(pinned.lamp_level() == traffic::Level::None);
-    // FLARM's $PFLAU carries the alarm level fifth: the phone's own alarm follows Bravo's stream.
     CHECK(sentence_field(pinned.rig.last_of("$PFLAU"), 5) != "0");
 
     const Call call = advisory(1);
@@ -172,7 +167,6 @@ TEST_CASE("bravo follow: Bravo plays the Go's call at the Go's alarm, whatever i
     CHECK(pinned.rig.lamp() != indication::Condition::Alarm);
 }
 
-// A press on Bravo silences it at once, and its Go hears which call it dismissed.
 TEST_CASE("bravo follow: a press dismisses the Go's call at once and tells the Go in health") {
     Pinned pinned;
     pinned.seconds(20, &kQuiet);
@@ -220,8 +214,6 @@ TEST_CASE("bravo follow: with its Go's link down, Bravo grades its own ADS-B at 
     CHECK(pinned.lamp_level() == traffic::Level::Advisory);
 }
 
-// One lost claim keeps Bravo on its Go's calls, and three claim periods without one give it its
-// own.
 TEST_CASE("bravo follow: claims that stop on a link still up give Bravo its own grading back") {
     Pinned pinned;
     pinned.seconds(20, &kQuiet);
@@ -291,7 +283,6 @@ TEST_CASE("bravo follow: the Go's last alarm comes back from flash after Bravo's
     CHECK(second.alarm().alarm_in_force() == bravo::Alarm::Soft);
 }
 
-// A plain Go cannot play the lost-Bravo tone, so Bravo says the pair came apart in the air.
 TEST_CASE("bravo follow: in flight, a paired Bravo that loses its Go plays one low note") {
     Pinned pinned;
     pinned.seconds(20, &kQuiet);

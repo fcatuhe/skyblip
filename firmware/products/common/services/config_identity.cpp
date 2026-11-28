@@ -18,23 +18,20 @@ void add_bytes(cbor::Writer& writer, uint32_t key, const std::array<uint8_t, Byt
     static_assert(Width == Bytes, "the registry fixes the width the identity type holds");
     writer.add_bytes(key, ConstByteSpan(bytes.data(), Bytes));
 }
-}  // namespace
+}
 
-// INFO: fc 18oct26 the server refuses a registration with no version, so none is ever sent
 bool ConfigService::running_version_text(char* out, size_t capacity) const {
     ports::ImageVersion running;
     if (dfu_ == nullptr || !dfu_->running_version(running)) return false;
     return dfu::format_version(running, out, capacity) > 0;
 }
 
-// INFO: fc 18oct26 an unactivated unit is silent, so only an activated one is refused in flight
 bool ConfigService::identity_refused_in_flight() {
     if (!identity_->activated() || !in_flight()) return false;
     refuse(link::Reason::InFlight);
     return true;
 }
 
-// INFO: fc 18oct26 each refusal is refuse(link::Reason::Word): the activation page greps them
 void ConfigService::challenge() {
     if (identity_refused_in_flight()) return;
     char version[dfu::kVersionTextBytes] = {0};
@@ -139,7 +136,6 @@ void ConfigService::send_registration() {
     (void)reply(frame, bytes);
 }
 
-// INFO: fc 14nov26 no prompt: the unit signs only its own firmware, under a label of its own
 void ConfigService::attest(const cbor::Reader& frame) {
     if (identity_refused_in_flight()) return;
     identity::Unit& unit = identity_->unit();
@@ -188,7 +184,6 @@ void ConfigService::attest(const cbor::Reader& frame) {
     (void)reply(reply_frame, bytes);
 }
 
-// INFO: fc 18oct26 the nonce is spent before the check, so a refused code is never retried on it
 void ConfigService::unlock(const cbor::Reader& frame) {
     if (identity_refused_in_flight()) return;
     if (!identity_->live(channel_.claim().peer(), channel_.now_ms())) {
@@ -215,7 +210,6 @@ void ConfigService::unlock(const cbor::Reader& frame) {
         refuse(link::Reason::BadSignature);
         return;
     }
-    // INFO: fc 08nov26 the page holds this serial, and a rewrite could lose it to a brown-out
     if (identity_->unit().activation().serial == code.serial) {
         acknowledge(true, link::Reason::Unlock);
         return;
@@ -224,7 +218,6 @@ void ConfigService::unlock(const cbor::Reader& frame) {
     if (!identity_->activated()) settle_unlock();
 }
 
-// INFO: fc 18oct26 a brown-out between erase and write costs one re-activation, to the same serial
 void ConfigService::settle_unlock() {
     const std::optional<identity::UnlockCode> code = identity_->unlock_due();
     identity_->unlock_placed();
@@ -240,4 +233,4 @@ void ConfigService::settle_unlock() {
     acknowledge(true, link::Reason::Unlock);
 }
 
-}  // namespace skyblip::common
+}

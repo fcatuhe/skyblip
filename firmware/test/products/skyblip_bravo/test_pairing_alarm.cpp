@@ -1,4 +1,3 @@
-// A whole Go grades the traffic for a whole Bravo, which plays the Go's calls at the Go's alarm.
 #include <cstdint>
 #include <string>
 
@@ -18,13 +17,9 @@ constexpr uint32_t kAircraft = 0x3C6586;
 constexpr uint32_t kSecondAircraft = 0x4CA2D1;
 constexpr uint32_t kGoAdslAircraft = 0x3D0A11;
 constexpr int32_t kSpeedMmS = 25000;
-// INFO: fc 12nov26 PairedProducts::run_for(0) is one pass of the Go, and one of Bravo with it
 constexpr uint32_t kGoPassMs = 50;
-// INFO: fc 17nov26 the Go's claim leaves on its pass, and Bravo plays it two passes later at most
 constexpr uint32_t kLatencyCeilingMs = 3 * kGoPassMs;
-// INFO: fc 12nov26 both barometers read sea level, so an aircraft at 100 ft is level with both
 constexpr int32_t kNearSeaLevelFt = 100;
-// INFO: fc 17nov26 a latitude step of 1e-7 degree is 1.1 cm, so 90 of them make a metre
 constexpr int32_t kLatitude1e7PerMetre = 90;
 
 const ports::Capabilities kPlainGo = ports::without(
@@ -44,7 +39,6 @@ struct Flight {
         REQUIRE(pair.peer().paired());
     }
 
-    // The Go's receiver where Bravo's is, both flying north at the same speed.
     void push_go_fix() {
         pair.go.product.bus().gnss.push(timed_fix({.utc_offset_s = pair.go.utc_offset_s,
                                                    .sentences = ++pair.go.fix_updates,
@@ -67,7 +61,6 @@ struct Flight {
         for (uint32_t i = 0; i < count; i++) second();
     }
 
-    // An ADS-L aircraft only the Go hears, level with it and north of it.
     void go_hears_adsl(int32_t north_m) {
         const model::Ownship& own = pair.go.state().own;
         model::AircraftObservation target{};
@@ -85,7 +78,6 @@ struct Flight {
                                                pair.go.state().traffic_now_s(pair.now_ms)) >= 0);
     }
 
-    // Steps a pass at a time until both units have sounded since the counts given.
     void onsets(uint32_t go_before, uint32_t bravo_before, uint32_t& go_ms, uint32_t& bravo_ms) {
         const uint32_t from_ms = pair.now_ms;
         while ((go_ms == 0 || bravo_ms == 0) && pair.now_ms - from_ms < 5000) {
@@ -95,7 +87,6 @@ struct Flight {
         }
     }
 
-    // Bravo hears an aircraft ahead, the Go folds it, and both units call it.
     void both_call(uint32_t address = kAircraft, double north_m = 800) {
         const uint32_t go_before = go_tones();
         const uint32_t bravo_before = bravo_tones();
@@ -121,7 +112,7 @@ struct Flight {
     traffic::Level bravo_standing() { return pair.bravo.state().alarm_undismissed; }
 };
 
-}  // namespace
+}
 
 TEST_CASE("bravo alarm: a Go+ and its Bravo both sound the Go's call, within the link's latency" *
           doctest::test_suite("main")) {
@@ -227,7 +218,6 @@ TEST_CASE("bravo alarm: unpairing gives Bravo back the alarm it had before the p
     CHECK(flight.pair.bravo.product.settings().alarm == bravo::Alarm::Visual);
 }
 
-// A plain Go has no buzzer and no motor, so BRAVO LOUD is a Go's ADS-L traffic heard on Bravo.
 TEST_CASE(
     "tango alarm: a plain Go on BRAVO LOUD sounds its ADS-L traffic on Bravo, and none itself" *
     doctest::test_suite("main")) {
@@ -271,7 +261,6 @@ TEST_CASE("bravo alarm: Bravo plays its first-fix tune only when the pair's alar
     }
 }
 
-// A plain Go has no buzzer for the lost-Bravo tone, so Bravo's own note is all its pilot hears.
 TEST_CASE("bravo alarm: a plain Go on BRAVO LOUD out of reach in flight leaves one note on Bravo") {
     Flight flight(kPlainGo);
     flight.pair.go.settings().alarm = go::Alarm::Loud;
@@ -284,7 +273,6 @@ TEST_CASE("bravo alarm: a plain Go on BRAVO LOUD out of reach in flight leaves o
     CHECK(flight.go_tones() == 0);
 }
 
-// A new pair sounds out of the box, as Bravo alone does.
 TEST_CASE("bravo alarm: a plain Go switches to BRAVO LOUD when it pairs, and to VISUAL unpaired") {
     PairedProducts pair(kPlainGo);
     pair.go.settings().alarm = go::Alarm::Visual;

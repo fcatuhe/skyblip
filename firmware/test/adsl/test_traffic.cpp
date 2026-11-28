@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 G.1: every Traffic payload field, at the offset and in the code printed.
 #include <cstdint>
 #include <cstdlib>
 #include <functional>
@@ -21,7 +20,6 @@ using namespace skyblip;
 namespace {
 const uint8_t* payload_of(const adsl::Packet& packet) { return packet.payload + 5; }
 
-// A field, read the way B.3 lays one out: bit 0 of the payload is bit 0 of its first byte.
 uint32_t field(const uint8_t* payload, int offset, int width) {
     uint32_t value = 0;
     for (int i = 0; i < width; i++) {
@@ -31,14 +29,12 @@ uint32_t field(const uint8_t* payload, int offset, int width) {
     return value;
 }
 
-// G.1.7's altitude, fourteen bits at payload offset 72, and G.1.15's GVA, two at 115.
 constexpr uint32_t kAltitudeInvalid = 0x3FFF;
 uint32_t altitude_code(const adsl::Packet& packet) { return field(payload_of(packet), 72, 14); }
 uint32_t vertical_accuracy_code(const adsl::Packet& packet) {
     return field(payload_of(packet), 115, 2);
 }
 
-// The Traffic bursts a Go sends from after_ms on, once its L76K's GSA reads as the case sets it.
 std::vector<adsl::Packet> flown_from_gsa(const std::function<void(models::L76k&)>& gsa,
                                          uint32_t after_ms) {
     simulator::Simulator simulator;
@@ -85,7 +81,6 @@ adsl::Packet traffic_packet() {
     return packet;
 }
 
-// The Traffic bursts a Go flying at speed_kt sends once its L76K's RMC reads as the case sets it.
 std::vector<adsl::Packet> flown_from_rmc(int32_t speed_kt,
                                          const std::function<void(models::L76k&)>& rmc) {
     simulator::Simulator simulator;
@@ -109,9 +104,8 @@ std::vector<adsl::Packet> flown_from_rmc(int32_t speed_kt,
 
 uint32_t ground_speed_code(const adsl::Packet& packet) { return field(payload_of(packet), 64, 8); }
 
-}  // namespace
+}
 
-// The clause is emphatic: a field nobody measured is transmitted as invalid, never as zero.
 TEST_CASE("ADS-L.4.SRD860.G.1: a field with no valid information is transmitted as invalid") {
     model::Ownship own = flying();
     own.fix_valid = false;
@@ -124,7 +118,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1: a field with no valid information is transmitted 
     CHECK_FALSE(packet.has_climb());
 }
 
-// The receiver solves on the quarter second, and the payload carries that solution as it stands.
 TEST_CASE("ADS-L.4.SRD860.G.1.1: the timestamp names the solution's own quarter second") {
     model::Ownship own = flying();
     own.utc_s = 1785628800;
@@ -141,7 +134,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.1: the timestamp names the solution's own quarter 
     CHECK(packet.longitude_1e7() == measured.longitude_1e7());
 }
 
-// G.1.1's 10 ms: a stamp a few ms off a quarter names it, a stamp between quarters builds nothing.
 TEST_CASE("ADS-L.4.SRD860.G.1.1: a solution off the quarter seconds builds no Traffic") {
     model::Ownship own = flying();
     own.utc_s = 1785628800;
@@ -177,7 +169,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.2: flight state is 0 unknown, 1 on ground, 2 airbo
     }
 }
 
-// Our reading, put to EASA: with no ground speed to tell, a craft that can hover is Undefined.
 TEST_CASE("ADS-L.4.SRD860.G.1.2: a paraglider standing still is Undefined, and goes at 1 Hz") {
     const auto flown = [](uint8_t category, uint8_t& state) {
         simulator::Simulator simulator;
@@ -224,7 +215,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.3: the aircraft category is five bits, and a glide
     protocol::from_own(glider, flying(), 0x123456, 6, 4);
     CHECK(glider.aircraft_category == 4);
 
-    // A pilot can pick 15, which Issue 1 does not name, and E.1.1 dates that payload to Issue 2.
     adsl::Packet heavy{};
     protocol::from_own(heavy, flying(), 0x123456, 6, 15);
     CHECK(heavy.aircraft_category == 15);
@@ -232,7 +222,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.3: the aircraft category is five bits, and a glide
     CHECK(glider.protocol_version() == 0);
 }
 
-// Every type the panel offers is a G.1.3 code a person flies seated in, and goes out as that code.
 TEST_CASE("ADS-L.4.SRD860.G.1.3: every type a pilot picks goes out as its own code" *
           doctest::test_suite("main")) {
     for (const go::AircraftType& type : go::kAircraftTypes) {
@@ -245,7 +234,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.3: every type a pilot picks goes out as its own co
     }
 }
 
-// A Go one step south of the equator sends Issue 2, or 0xFFFFFE, one step on, to an Issue 1 client.
 TEST_CASE("ADS-L.4.SRD860.G.1.5: own-ship never sends Issue 1 a 0xFFFFFF it would read as no fix") {
     model::Ownship own = flying();
     own.latitude_1e7 = -100;
@@ -259,7 +247,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.5: own-ship never sends Issue 1 a 0xFFFFFF it woul
     CHECK(packet.has_position());
 }
 
-// Issue 2 split broader Issue 1 classes, so each new category has a truthful Issue 1 reading.
 TEST_CASE("ADS-L.4.SRD860.G.1.3: for an Issue 1 client 14 to 17 read as Issue 1's own classes") {
     const struct {
         uint8_t issue2;
@@ -275,8 +262,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.3: for an Issue 1 client 14 to 17 read as Issue 1'
     }
 }
 
-// The adapter decides the code, so the clause is checked on what own-ship sends and what a receiver
-// keeps.
 TEST_CASE(
     "ADS-L.4.SRD860.G.1.4: own-ship sends emergency status 1, no emergency, and a target keeps "
     "it") {
@@ -288,8 +273,6 @@ TEST_CASE(
     CHECK(observation.emergency == adsl::kEmergencyNone);
 }
 
-// skyBlip's gate, not the stack's: a frame whose position is 0x800000 is never handed on as
-// traffic.
 TEST_CASE(
     "ADS-L.4.SRD860.G.1.5: own-ship without a fix sends 0x800000, which is never an aircraft") {
     model::Ownship own = flying();
@@ -308,7 +291,6 @@ TEST_CASE(
     CHECK(observation.position_valid);
 }
 
-// The control for the 2D GSA and the missing GSA cases below: the same flight, its GSA left alone.
 TEST_CASE("ADS-L.4.SRD860.G.1.7: a receiver whose GSA says 3D sends its altitude and its GVA") {
     const std::vector<adsl::Packet> packets = flown_from_gsa([](models::L76k&) {}, 1000);
     CHECK(packets.size() >= 8);
@@ -318,7 +300,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.7: a receiver whose GSA says 3D sends its altitude
     }
 }
 
-// The L76K documents VDOP up to 99.0 and not that it leaves it empty in 2D, so a VDOP proved no 3D.
 TEST_CASE("ADS-L.4.SRD860.G.1.7: a receiver whose GSA says 2D sends the altitude as 0x3FFF" *
           doctest::test_suite("main")) {
     const std::vector<adsl::Packet> packets =
@@ -330,7 +311,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.7: a receiver whose GSA says 2D sends the altitude
     }
 }
 
-// A 3D mode the receiver stopped reporting used to vouch for every solution after it.
 TEST_CASE("ADS-L.4.SRD860.G.1.7: a solution that came with no GSA sends no altitude") {
     const std::vector<adsl::Packet> packets =
         flown_from_gsa([](models::L76k& chip) { chip.gsa_every = 0; }, 1000);
@@ -341,7 +321,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.7: a solution that came with no GSA sends no altit
     }
 }
 
-// GSA came every other solution, so the one solved between a 3D GSA and a 2D one kept its height.
 TEST_CASE("ADS-L.4.SRD860.G.1.7: the first solution after the receiver loses its height has none") {
     for (const uint32_t flip_phase_ms : {50u, 250u, 450u, 550u, 750u, 950u}) {
         CAPTURE(flip_phase_ms);
@@ -371,7 +350,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.7: the first solution after the receiver loses its
     }
 }
 
-// The Go used to transmit the receiver's last height as valid when it had only a 2D fix.
 TEST_CASE("ADS-L.4.SRD860.G.1.7: a 2D fix sends its position, and its altitude as unavailable") {
     model::Ownship own = flying();
     own.vdop_e2 = 0;
@@ -382,7 +360,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.7: a 2D fix sends its position, and its altitude a
     CHECK(packet.has_speed());
 }
 
-// The L76K leaves RMC's speed empty "in case of an invalid value", and the Go sent it as 0 m/s.
 TEST_CASE("ADS-L.4.SRD860.G.1.8: a fix whose receiver reports no ground speed sends it as 0xFF" *
           doctest::test_suite("main")) {
     const std::vector<adsl::Packet> packets =
@@ -394,7 +371,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.8: a fix whose receiver reports no ground speed se
     }
 }
 
-// A measured standstill is a speed, and past the encodable 236 m/s the clause saturates.
 TEST_CASE("ADS-L.4.SRD860.G.1.8: 0.00 kn goes as 0x00, and 1001 kn as 236 m/s or more, 0xFE") {
     const auto as_reported = [](models::L76k&) {};
     const std::vector<adsl::Packet> parked = flown_from_rmc(0, as_reported);
@@ -406,7 +382,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.8: 0.00 kn goes as 0x00, and 1001 kn as 236 m/s or
     for (const adsl::Packet& packet : fast) CHECK(ground_speed_code(packet) == 0xFEu);
 }
 
-// G.1.10 has no invalid track code: with no course, only a speed of zero or invalid says so.
 TEST_CASE("ADS-L.4.SRD860.G.1.10: a fix whose receiver reports no course sends its speed as 0xFF") {
     const auto no_course = [](models::L76k& chip) { chip.emit_course = false; };
     const std::vector<adsl::Packet> moving = flown_from_rmc(60, no_course);
@@ -418,7 +393,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.10: a fix whose receiver reports no course sends i
     for (const adsl::Packet& packet : parked) CHECK(ground_speed_code(packet) == 0x00u);
 }
 
-// The clause calls the track invalid when the speed is, so nothing may fly a target along it.
 TEST_CASE("ADS-L.4.SRD860.G.1.10: a target with no ground speed is never flown along its track") {
     adsl::Packet packet = traffic_packet();
     packet.set_protocol_version(1);
@@ -436,7 +410,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.10: a target with no ground speed is never flown a
     CHECK(carried.latitude_1e7 == observation.latitude_1e7);
     CHECK(carried.longitude_1e7 == observation.longitude_1e7);
 
-    // A ground speed of zero is the clause's other invalid track, and it moves no further.
     adsl::Packet parked = traffic_packet();
     parked.set_protocol_version(1);
     parked.set_speed_q(0);
@@ -449,7 +422,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.10: a target with no ground speed is never flown a
     CHECK(stays.longitude_1e7 == still.longitude_1e7);
 }
 
-// The age runs to the instant the burst goes on air, not to the top of the second it goes in.
 TEST_CASE("ADS-L.4.SRD860.G.1.16: a solution over 500 ms old at the burst's instant is not armed") {
     CHECK(timing::Transmitter::kFixMaxAgeMs == 500);
 
@@ -466,8 +438,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.16: a solution over 500 ms old at the burst's inst
     CHECK_FALSE(tx.attempt(plan, 100, 1000, true, ceiling_ms + 1 - at_ms).go);
 }
 
-// skyBlip reads "0.1 Hz (once every 10 seconds)" as an average: C.2.5 and the parity rule make it
-// 9 then 11 s.
 TEST_CASE(
     "ADS-L.4.SRD860.G.1.16: on the ground Traffic averages exactly 0.1 Hz, 9 then 11 s apart" *
     doctest::test_suite("main")) {
@@ -477,7 +447,7 @@ TEST_CASE(
         tx.configure(serial);
         std::vector<uint32_t> sent;
         for (uint32_t utc_s = 2000; utc_s < 2200; utc_s++)
-            if (tx.turn(timing::Transmitter::Payload::Position, utc_s, /*airborne=*/false))
+            if (tx.turn(timing::Transmitter::Payload::Position, utc_s, false))
                 sent.push_back(utc_s);
         CHECK(sent.size() == 20);
         for (size_t i = 2; i < sent.size(); i++) {

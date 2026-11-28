@@ -1,4 +1,3 @@
-// The peer frames a paired Go and Bravo will speak, held to schemas/link.v1.json.
 #include <cstdint>
 #include <limits>
 #include <map>
@@ -58,7 +57,6 @@ const std::map<std::string, std::string> kPeerFramesAtTheirWidest = {
      "081affffffff093a7fffffff0a1affffffff0b1a00ffffff12f513031401151affffffff1601"},
 };
 
-// INFO: fc 12nov26 the widest heights comms::read_observation() takes, its ranges' widest ends
 const std::map<std::string, int64_t> kWidestAGoReads = {
     {"observation.altitude_m", -1318},
     {"observation.pressure_altitude_ft", 126700},
@@ -121,10 +119,8 @@ void carries_every_key_at_its_type(const names::Frame& frame, const std::vector<
         CHECK(reader.keys_within(link::host_keys(static_cast<link::Command>(frame.code))));
 }
 
-}  // namespace
+}
 
-// Bravo serves the peer frames in #192 and the Go folds observations in #193: these bytes are their
-// contract.
 TEST_CASE("link registry: the peer frames at their widest are these bytes, every key at its type") {
     std::set<std::string> pinned;
     for (const names::Frame& frame : names::kFrames) {
@@ -140,7 +136,6 @@ TEST_CASE("link registry: the peer frames at their widest are these bytes, every
     CHECK(pinned.size() == kPeerFramesAtTheirWidest.size());
 }
 
-// The registry's widest values are the wire's, and its heights are past any ADS-B encoding (#193).
 TEST_CASE(
     "link registry: a Go refuses the widest observation, whose heights no ADS-B field holds") {
     for (const names::Frame& frame : names::kFrames) {
@@ -151,7 +146,6 @@ TEST_CASE(
     }
 }
 
-// Two bytes narrower than the wire's widest: -1318 m takes a two-byte argument, not four.
 TEST_CASE("link registry: a Go reads whole the widest observation inside its ranges, 124 bytes") {
     for (const names::Frame& frame : names::kFrames) {
         if (std::string(frame.command) != "observation") continue;
@@ -179,7 +173,6 @@ TEST_CASE("link registry: a Go reads whole the widest observation inside its ran
     }
 }
 
-// core/comms/README.md writes this payload down, and a Go refuses a pairing below it (#177).
 TEST_CASE("link registry: a pairing needs 126 bytes, the observation at its widest") {
     size_t widest = 0;
     std::string widest_command;

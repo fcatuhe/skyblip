@@ -26,6 +26,6 @@ enum class AircraftCategory : uint8_t {
     Paramotor = 17,
 };
 
-}  // namespace skyblip::model
+}
 
 #endif

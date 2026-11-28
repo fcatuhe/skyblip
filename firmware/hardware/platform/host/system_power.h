@@ -44,7 +44,6 @@ class SystemPower : private power::PowerDownSink {
 
     power::ResetCause causes{power::ResetCause::PowerOn};
     bool supply_warning{false};
-    // INFO: fc 21sep26 these survive a rig's system_off the way GPREGRET2 survives SYSTEM OFF
     power::CellOnGlass retained_cell_on_glass{power::CellOnGlass::None};
     bool retained_went_dark_flat{false};
     power::Underway retained_underway{power::Underway::Running};
@@ -60,6 +59,6 @@ class SystemPower : private power::PowerDownSink {
     }
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

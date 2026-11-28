@@ -25,8 +25,6 @@ int32_t centimetres_to_feet(int32_t altitude_cm) {
            kHundredthCmPerFoot;
 }
 
-// INFO: nm 04aug26 $PFLAU's relative bearing is signed, so a threat 20 degrees off the left wing is
-// -20 and not 340
 constexpr uint16_t kHalfTurnDeg = 180;
 constexpr int32_t kFullTurnDeg = 360;
 
@@ -35,15 +33,13 @@ int32_t signed_bearing(uint16_t clockwise_deg) {
     return bearing_deg > kHalfTurnDeg ? bearing_deg - kFullTurnDeg : bearing_deg;
 }
 
-}  // namespace
+}
 
 Status NmeaService::setup() {
     enabled_ = ports::has(context_.roles.capabilities, ports::Capability::Link);
     return Status::Ok;
 }
 
-// INFO: nm 04aug26 nobody listening costs one boolean, since this runs in the dwell map's pass and
-// most units fly with no phone
 bool NmeaService::listening() const {
     if (!enabled_) return false;
     return config_.link_up();
@@ -81,7 +77,6 @@ void NmeaService::note_whole_second(uint32_t now_ms) {
     landed_at_ms_ = now_ms;
 }
 
-// INFO: fc 25nov26 an armed burst holds a due pass as before, at most kPassDeferralCeilingMs
 bool NmeaService::pass_due(uint32_t now_ms) {
     if (wait_for_pass_ms(now_ms) > 0) return false;
     if (!context_.state.rf.dwell.burst_armed) return true;
@@ -92,7 +87,6 @@ bool NmeaService::pass_due(uint32_t now_ms) {
     return now_ms - held_since_ms_ >= kPassDeferralCeilingMs;
 }
 
-// INFO: fc 25nov26 a lost whole second is waited for from the last one landed, keeping a 1 s grid
 uint32_t NmeaService::wait_for_pass_ms(uint32_t now_ms) const {
     const uint32_t since_ms = now_ms - last_pass_ms_;
     if (landed_second_s_ != passed_second_s_)
@@ -105,8 +99,6 @@ uint32_t NmeaService::wait_for_pass_ms(uint32_t now_ms) const {
                                           kMovingTargetRedrawPeriodMs + kWholeSecondWaitMs));
 }
 
-// INFO: fc 20nov26 the alarm sentence goes first and outside the per-pass cap, so a full sky never
-// pushes it off the end
 void NmeaService::run_pass(uint32_t now_ms) {
     const int negotiated = static_cast<int>(context_.roles.link.payload_bytes());
     payload_ = negotiated < ports::kMinimumLinkPayloadBytes ? ports::kMinimumLinkPayloadBytes
@@ -122,8 +114,6 @@ void NmeaService::run_pass(uint32_t now_ms) {
     drain();
 }
 
-// INFO: fc 20nov26 the level is the one core/traffic published, so the tablet's alarm and the
-// buzzer cannot disagree
 void NmeaService::emit_status(uint32_t now_ms) {
     const model::Ownship& own = context_.state.own;
     const traffic::Target* threat = nullptr;
@@ -161,8 +151,6 @@ void NmeaService::emit_status(uint32_t now_ms) {
     write(sentence_, length);
 }
 
-// INFO: fc 20nov26 core/protocol gates both sentences on the fix and UTC validity, so nothing is
-// gated here a second time
 void NmeaService::emit_ownship() {
     const model::Ownship& own = context_.state.own_second;
     const int rmc = protocol::format_gprmc(sentence_, sizeof(sentence_), own);
@@ -171,8 +159,6 @@ void NmeaService::emit_ownship() {
     if (gga > 0) write(sentence_, gga);
 }
 
-// INFO: nm 04aug26 $PGRMZ is read as barometric, so it carries pressure altitude on 1013.25 hPa and
-// is not sent without a barometer
 void NmeaService::emit_altitude() {
     if (!context_.state.barometer.active) return;
     const int32_t altitude_cm = flight::pressure_to_altitude_cm(
@@ -182,9 +168,6 @@ void NmeaService::emit_altitude() {
                                  context_.state.own.fix_valid));
 }
 
-// INFO: fc 20nov26 sent without a barometer too, because it is the only sentence that carries the
-// battery to an EFB INFO: cc 19sep26 the BME280 sits inside the case, so field 4 goes out warm and
-// uncorrected
 void NmeaService::emit_vario_and_battery() {
     const model::Ownship& own = context_.state.own;
     protocol::Lk8Ex1 vario{};
@@ -193,8 +176,6 @@ void NmeaService::emit_vario_and_battery() {
         vario.pressure_pa =
             wire::divide_rounded<uint32_t>(context_.state.barometer.pressure_mpa, 1000);
         vario.pressure_valid = true;
-        // INFO: fc 20nov26 field 2 is pressure altitude on 1013.25 hPa, as in $PGRMZ, because the
-        // consumer applies its own subscale
         vario.altitude_m =
             wire::divide_rounded(flight::pressure_to_altitude_cm(wire::divide_rounded<uint32_t>(
                                      context_.state.barometer.pressure_mpa, 1000)),
@@ -220,8 +201,6 @@ void NmeaService::emit_vario_and_battery() {
     write(sentence_, protocol::format_lk8ex1(sentence_, sizeof(sentence_), vario));
 }
 
-// INFO: fc 20nov26 the rotation resumes where the last pass stopped, so a busy sky costs the tail
-// latency and never a target
 void NmeaService::emit_targets(uint32_t now_ms) {
     const model::Ownship own = flight::carried_to(context_.state.own, now_ms);
     if (!own.fix_valid) return;
@@ -245,16 +224,12 @@ void NmeaService::emit_targets(uint32_t now_ms) {
     }
 }
 
-// INFO: nm 04aug26 a frame is a slice of the byte stream, not a sentence, because a $PFLAA is wider
-// than BLE's guaranteed 20 bytes INFO: fc 25sep26 more than the link's notify share, so the pass is
-// held here and drained per tick
 void NmeaService::write(const char* sentence, int bytes) {
     if (bytes <= 0 || pass_bytes_ + bytes > kPassBytes) return;
     std::memcpy(pass_ + pass_bytes_, sentence, static_cast<size_t>(bytes));
     pass_bytes_ += bytes;
 }
 
-// INFO: fc 20nov26 a refusing link ends the pass, because the next pass carries a current picture
 void NmeaService::drain() {
     while (pass_sent_ < pass_bytes_) {
         const int rest = pass_bytes_ - pass_sent_;
@@ -283,4 +258,4 @@ void NmeaService::abandon_pass() {
     pass_bytes_ = pass_sent_ = 0;
 }
 
-}  // namespace skyblip::common
+}

@@ -49,11 +49,8 @@ class MeshtrackerX1 {
         platform_.link().deliver_to(bus);
     }
 
-    // INFO: fc 12nov26 not in the constructor: a global's runs before the watchdog and the wake
-    // call
     void probe() {
         probed_ = true;
-        // INFO: fc 12nov26 a version read back proves the part, BUSY falling only a pull-down
         if (radio_.probe() == Status::Ok) capabilities_ |= ports::Capability::AdsbReceiver;
         establish_haptic();
         establish_barometer();
@@ -64,7 +61,6 @@ class MeshtrackerX1 {
     // TODO: fc 12nov26 NRESET held low through SYSTEM OFF, its current unmeasured until #169
     void hold_radio_in_reset() { radio_.hold_in_reset(); }
 
-    // INFO: fc 12nov26 with BUSY stuck the receiver's begin() blocks 7 s, inside setup's 9 s rope
     Status begin() {
         const Status status = platform_.begin();
         if (status != Status::Ok) return status;
@@ -73,8 +69,6 @@ class MeshtrackerX1 {
         return receiver_.begin();
     }
 
-    // INFO: fc 12nov26 SoftRF puts the DRV2605 in standby before its rail drops,
-    // nRF52.cpp:3007-3020
     void park() { haptic_.park(); }
 
     ports::Capabilities capabilities() const { return capabilities_; }
@@ -94,7 +88,6 @@ class MeshtrackerX1 {
             ports::has(capabilities_, ports::Capability::Storage)
                 ? static_cast<ports::FlashRegion&>(platform_.log_flash())
                 : null_.log_flash,
-            // INFO: fc 12nov26 taken before the probes, so the annunciator is always the platform's
             platform_.annunciator(),
             ports::has(capabilities_, ports::Capability::Dfu)
                 ? static_cast<ports::Dfu&>(platform_.dfu())
@@ -115,11 +108,9 @@ class MeshtrackerX1 {
 
     void poll(bus::State& state, uint32_t now_ms) {
         receiver_.service(now_ms);
-        // INFO: fc 12nov26 serves the host annunciator's guards: a test catches an output left on
         platform_.annunciator().service(now_ms);
 
         if (ports::has(capabilities_, ports::Capability::Gnss)) {
-            // INFO: fc 26nov26 the satellites in view tell a blind sky from a slow first fix
             gnss_.request_satellites_in_view(!state.own.fix_valid);
             gnss_.service(now_ms);
             if (gnss_.poll(now_ms)) {
@@ -139,7 +130,6 @@ class MeshtrackerX1 {
 
     void poll_battery(uint32_t now_ms) { producer_.poll_battery(capabilities_, now_ms); }
 
-    // INFO: fc 19nov26 the loop sleeps until the earliest of these, or until an edge wakes it
     uint32_t due_in_ms(const timing::ClockState& clock, uint32_t now_ms) const {
         const bool gnss_bringing_up = ports::has(capabilities_, ports::Capability::Gnss) &&
                                       !gnss_.configured() && !gnss_.degraded();
@@ -160,7 +150,6 @@ class MeshtrackerX1 {
     parts::Drv2605& haptic() { return haptic_; }
 
    private:
-    // INFO: fc 12nov26 the SPA06 has no filter, so one conversion a second on the PPS edge
     void poll_barometer(const timing::ClockState& clock, uint32_t now_ms) {
         if (!ports::has(capabilities_, ports::Capability::Barometer)) return;
         if (barometer_converting_) {
@@ -220,6 +209,6 @@ class MeshtrackerX1 {
     bool barometer_converting_{false};
 };
 
-}  // namespace skyblip::boards
+}
 
 #endif

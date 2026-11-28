@@ -21,7 +21,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     else import("#skyblip/journal").then(({ sharedJournal }) => sharedJournal().flush()).then(done, error => done(error.message))
   JS
 
-  # INFO: fc 14nov26 a keepalive post outlives the page, so the journal is emptied before Capybara resets it and the database goes
   def before_teardown
     super
     assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED) if page.current_url.start_with?("http")
@@ -33,12 +32,10 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
         Stimulus.getControllerForElementAndIdentifier(element, identifier) !== null))
   JS
 
-  # INFO: fc 25nov26 a browser's first page compiles every module before Stimulus connects, which takes seconds on a busy machine
   COLD_BROWSER_WAIT = 10
 
   cattr_accessor :browser_warm, default: false
 
-  # INFO: fc 14nov26 Stimulus imports the controllers after the load event, so a test acting at once meets a page that ignores it
   def visit(...)
     super
     page.document.synchronize(browser_warm ? Capybara.default_max_wait_time : COLD_BROWSER_WAIT) do

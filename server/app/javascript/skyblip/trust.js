@@ -10,7 +10,6 @@ const ID_BYTES = 8;
 const DATABASE = 'skyblip';
 const STORE = 'keys';
 const ENTRY = 'browser';
-// INFO: fc 13nov26 an answer lost on the link must not hold the page at connecting for good
 const ANSWER_WITHIN_MS = 5_000;
 
 export const idOf = publicKey => hex(publicKey.subarray(0, ID_BYTES));
@@ -45,7 +44,6 @@ export async function browserKeyFrom(keys, label = labelOf()) {
   };
 }
 
-// INFO: fc 13nov26 a browser with no IndexedDB or no Ed25519 has no key, and asks for presses as before
 export async function storedBrowserKey() {
   if (!globalThis.indexedDB || !globalThis.crypto?.subtle) return null;
   const database = await opened();
@@ -54,7 +52,6 @@ export async function storedBrowserKey() {
   return keys ? browserKeyFrom(keys) : null;
 }
 
-// INFO: fc 13nov26 two tabs may each make a key on a first visit, and the one stored first wins
 async function generated(database) {
   let keys;
   try {
@@ -104,7 +101,6 @@ export class BrowserTrust {
     return this.#trust === 'trusted';
   }
 
-  // INFO: fc 13nov26 claimed and small_mtu also reach the updater, which tells the pilot about the link
   receive(reply) {
     if (!this.#replies.take(reply)) return reply.command === 'acknowledgement' && TRUST_REASONS.has(reply.reason);
     return !LINK_REASONS.has(reply.reason);
@@ -115,7 +111,6 @@ export class BrowserTrust {
     this.#change(null, null);
   }
 
-  // INFO: fc 13nov26 a key the browser cannot keep is no reason to refuse the unit: the presses still work
   async prove() {
     this.#replies.open();
     try {
@@ -134,7 +129,6 @@ export class BrowserTrust {
     this.#change({ trusted: 'trusted', untrusted: 'proven' }[verdict?.reason] ?? null, null);
   }
 
-  // INFO: fc 13nov26 the unit stores a proven key on the set or dfu a press confirms on this link
   confirmed() {
     if (this.#trust === 'proven') this.#change('trusted', this.#browsers);
   }
@@ -145,7 +139,6 @@ export class BrowserTrust {
     return this.#listing;
   }
 
-  // INFO: fc 13nov26 a list that did not arrive is shown empty, so the page does not ask again on every render
   async #read() {
     const browsers = [];
     for (let index = 0; ; index++) {
@@ -176,7 +169,6 @@ export class BrowserTrust {
 }
 
 const LINK_REASONS = new Set(['claimed', 'small_mtu']);
-// INFO: fc 13nov26 only this exchange answers these, so a verdict that arrives after its timeout is still ours
 const TRUST_REASONS = new Set(['trusted', 'untrusted', 'forgotten', 'unknown_browser']);
 const PROOF_REFUSALS = new Set(['keyless', 'small_mtu', 'claimed']);
 const PROOF_VERDICTS = new Set(['trusted', 'untrusted', 'no_session', 'bad_signature', 'invalid', 'small_mtu', 'claimed']);

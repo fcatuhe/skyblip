@@ -14,7 +14,6 @@ inline void L76k::apply_command() {
     for (int i = 1; i < command_length_ && i < 7; i++) heard_ += command_[i];
     heard_ += ',';
 
-    // INFO: fc 20nov26 a receiver that obeys nothing still names itself
     if (starts_with(command_, command_length_, "$PCAS06,")) {
         if (answers_identification) emit_version();
         return;
@@ -34,14 +33,12 @@ inline void L76k::apply_command() {
         apply_restart(static_cast<int>(argument(command_, command_length_, 8)));
 }
 
-// INFO: fc 19sep26 $PCAS01 numbers the rates 0..5, L76K protocol spec V1.1 SS2.3.1
 inline void L76k::apply_baud(int code) {
     static constexpr uint32_t kRates[6] = {4800, 9600, 19200, 38400, 57600, 115200};
     if (refuses_baud_command || code < 0 || code >= 6) return;
     baud = kRates[code];
 }
 
-// INFO: fc 18nov26 CASIC V4.2.0.3 1.6.3's intervals, and under 1000 ms only at 115200 (V1.1)
 inline void L76k::apply_rate(uint32_t interval_ms) {
     if (interval_ms < kFactoryPeriodMs) sub_second_rate_asked++;
     if (interval_ms < kFactoryPeriodMs && hangs_on_fast_rate) {
@@ -61,7 +58,6 @@ inline void L76k::apply_rate(uint32_t interval_ms) {
     solution_period_ms = interval_ms;
 }
 
-// INFO: fc 18sep26 $PCAS03 fields are GGA,GLL,GSA,GSV,RMC,VTG, and an empty one keeps it
 inline void L76k::apply_sentence_set() {
     static constexpr int kGsaField = 2;
     static constexpr int kGsvField = 3;
@@ -81,8 +77,6 @@ inline void L76k::apply_sentence_set() {
     sentence_set_applied = true;
 }
 
-// INFO: fc 20nov26 $PCAS10 takes 0 hot, 1 warm, 2 cold and 3 factory, and the module reboots for
-// each
 inline void L76k::apply_restart(int kind) {
     restarts++;
     last_restart_kind = kind;
@@ -110,7 +104,6 @@ inline void L76k::factory_settings() {
     solution_period_ms = kFactoryPeriodMs;
 }
 
-// INFO: fc 18nov26 V_BCKP keeps the almanac, so a reset part boots warm on factory settings
 inline void L76k::reset_pulse() {
     hardware_resets++;
     hung = false;
@@ -136,6 +129,6 @@ inline void L76k::set(int pin, bool level) {
     if (last_tick_ms_ - reset_since_ms_ >= kResetLowMs) reset_pulse();
 }
 
-}  // namespace skyblip::models
+}
 
 #endif

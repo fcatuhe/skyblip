@@ -14,7 +14,6 @@ ChargeVerdict ChargePath::step(uint32_t now_ms, const ChargeLines& lines) {
         lit_ = false;
         return ChargeVerdict::Off;
     }
-    // INFO: fc 28nov26 the wait restarts on a charging line and on a cable back: test/tla/README.md
     if (lines.charging || lines.external_power_rose || !released_since_ms_)
         released_since_ms_ = now_ms;
     lit_ = lines.charging;
@@ -22,4 +21,4 @@ ChargeVerdict ChargePath::step(uint32_t now_ms, const ChargeLines& lines) {
     return ChargeVerdict::Off;
 }
 
-}  // namespace skyblip::power
+}

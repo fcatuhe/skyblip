@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.20.0)
 
-# skyBlip Go ships on a T-Echo Plus, so the board is declared here and another -b is refused.
 set(SKYBLIP_PRODUCT_NAME skyblip_go)
 include(${CMAKE_CURRENT_LIST_DIR}/../../cmake/skyblip.cmake)
 

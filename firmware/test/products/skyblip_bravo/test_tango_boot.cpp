@@ -1,4 +1,3 @@
-// A Tango switched on again: Bravo's first health comes before its UTC, which is no loss (#193).
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -35,7 +34,7 @@ struct Booted {
     const ui::Canvas& glass() { return tango.go.product.screen().framebuffer(); }
 };
 
-}  // namespace
+}
 
 TEST_CASE("tango boot: Bravo's first health without UTC reads waiting, with no tone" *
           doctest::test_suite("main")) {
@@ -61,7 +60,6 @@ TEST_CASE("tango boot: a Bravo that never has UTC stays waiting, on the radar an
                    go::kSelfTestFirstRowY, go::kGlassWidth, go::kGlassHeight));
 }
 
-// The pilot can still fix a Bravo on the taxiway, so that is where the Go starts counting on it.
 TEST_CASE("tango boot: a Bravo still without UTC when the Go taxis is lost, with one tone") {
     Booted booted;
     booted.tango.run_for(go::BravoService::kBootSettleMs);

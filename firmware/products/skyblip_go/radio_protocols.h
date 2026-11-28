@@ -5,10 +5,9 @@
 
 namespace skyblip::go {
 
-// INFO: fc 14nov26 must list the stacks PROTOCOLS lists, which test_radio_protocols.cpp checks
 inline constexpr comms::RadioProtocol kRadioProtocols[] = {comms::RadioProtocol::Adsl,
                                                            comms::RadioProtocol::Alptas};
 
-}  // namespace skyblip::go
+}
 
 #endif

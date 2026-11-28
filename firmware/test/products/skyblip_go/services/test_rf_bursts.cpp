@@ -1,4 +1,3 @@
-// Two bursts in one dwell, as the executor flies them, and the name in slot 1's tail.
 #include <cstring>
 #include <vector>
 
@@ -27,7 +26,6 @@ struct Keyed {
     uint32_t at_ms;
 };
 
-// The executor alone, with the chip finishing each burst the millisecond after it keys.
 struct Executor {
     models::Sx1262 chip{};
     parts::Sx1262 radio{chip, chip, chip, chip.busy_pin, chip.reset_pin, chip.dio1_pin};
@@ -78,9 +76,8 @@ struct Executor {
     }
 };
 
-}  // namespace
+}
 
-// The position's gate clears on the fix, so it is armed after the name that was decided at 400.
 TEST_CASE("rf: a dwell keys both its bursts in time order, whichever was armed first") {
     Executor executor;
     REQUIRE(executor.rf.begin() == Status::Ok);
@@ -101,7 +98,6 @@ TEST_CASE("rf: a dwell keys both its bursts in time order, whichever was armed f
     CHECK(done[1].tx_at_us == 1050000);
 }
 
-// Replacing the queued plan was how the name was lost when the position was queued after it.
 TEST_CASE("rf: a burst armed for the queued dwell joins it instead of replacing it") {
     Executor executor;
     REQUIRE(executor.rf.begin() == Status::Ok);
@@ -133,7 +129,6 @@ TEST_CASE("rf: a burst armed twice for its dwell goes on air once") {
     CHECK(executor.drained(events::RfEventType::Missed).empty());
 }
 
-// A lost burst is reported by the instant it was armed for, so the tape can say which one it was.
 TEST_CASE("rf: a dwell that closes on two unfinished bursts reports each lost, by its instant") {
     Executor executor;
     executor.completes = false;
@@ -148,12 +143,10 @@ TEST_CASE("rf: a dwell that closes on two unfinished bursts reports each lost, b
     REQUIRE(lost.size() == 2);
     CHECK(lost[0].tx_at_us == 900000);
     CHECK(lost[0].keyed_at_us != 0);
-    // The position never finished, so the name behind it never keyed.
     CHECK(lost[1].tx_at_us == 1150000);
     CHECK(lost[1].keyed_at_us == 0);
 }
 
-// The silicon executor sleeps until this instant, so a stage point it overslept keyed late.
 TEST_CASE("rf: a burst stages its lead before its instant, the next once the first is done") {
     ports::RfBursts bursts{};
     CHECK(bursts.stage_at_us(0, 0, 700) == ports::RfBursts::kNever);
@@ -175,7 +168,6 @@ TEST_CASE("rf: a dwell carries two bursts and refuses a third") {
     CHECK(executor.rf.arm(executor.carrying(executor.name, 1150000)) == Status::WouldBlock);
 }
 
-// The name goes out in the tail of +4 and +14, after the position at +0 and the Status at +2.
 TEST_CASE("rf: on the ground the name goes out in slot 1's tail, two seconds clear of ours") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -202,7 +194,6 @@ TEST_CASE("rf: on the ground the name goes out in slot 1's tail, two seconds cle
     }
     CHECK(names >= 3);
 
-    // The tape names the row that carried the name, and dates each row by its own report.
     const radio::Log& log = simulator.product().state().radio_log;
     int rows = 0;
     for (int i = 0; i < log.count(); i++) {
@@ -217,7 +208,6 @@ TEST_CASE("rf: on the ground the name goes out in slot 1's tail, two seconds cle
         } else {
             CHECK((entry.into_ms >= adsl::kDirectStartMs || entry.into_ms <= step_ms));
         }
-        // one 5 ms host step late at most, a neighbour's instant would be 10 ms or more off
         CHECK(entry.tx_keyed_us < simulator::Simulator::kStepMs * 1000);
     }
     CHECK(rows >= 4);

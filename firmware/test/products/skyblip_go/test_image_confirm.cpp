@@ -1,4 +1,3 @@
-// A fresh image on probation: it confirms itself once the receiver has spoken, and only then.
 #include <cstring>
 #include <string>
 
@@ -20,7 +19,6 @@ TEST_CASE("product: a fresh image confirms itself once the receiver has spoken, 
     REQUIRE(rig.setup() == Status::Ok);
     CHECK(config(rig).image_state() == dfu::ImageState::Probation);
 
-    // Indoors: radio up, panel drawn, nothing off the UART yet
     rig.run(0, 30000);
     CHECK(rig.platform.dfu().confirms == 0);
     CHECK(rig.state().panel_presented);

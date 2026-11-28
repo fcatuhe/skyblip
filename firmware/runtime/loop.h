@@ -56,6 +56,6 @@ class Loop {
     FeedDecision<N> feed_decision_{};
 };
 
-}  // namespace skyblip::runtime
+}
 
 #endif

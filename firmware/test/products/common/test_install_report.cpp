@@ -1,4 +1,3 @@
-// What a unit wrote about its last install and a refused landing, read over the link (#278).
 #include <string>
 
 #include "core/dfu/install_report.h"
@@ -45,14 +44,14 @@ struct OnProbation {
         stage_versions(before);
         REQUIRE(before.setup() == Status::Ok);
         install_and_swap(before);
-        after.emplace(before, kStaged, /*confirmed=*/false);
+        after.emplace(before, kStaged, false);
         after->rig.platform.system_power().causes = power::ResetCause::Software;
     }
 
     Rig& rig() { return after->rig; }
 };
 
-}  // namespace
+}
 
 TEST_CASE("install report: a damaged slot 1 is never marked, and the unit comes back to say so") {
     Rig before;
@@ -63,7 +62,7 @@ TEST_CASE("install report: a damaged slot 1 is never marked, and the unit comes 
     CHECK(before.platform.dfu().swap_requests == 1);
     CHECK(before.platform.dfu().triggered == 1);
 
-    Rebooted after(before, kRunning, /*confirmed=*/true, kStaged);
+    Rebooted after(before, kRunning, true, kStaged);
     after.rig.platform.system_power().causes = power::ResetCause::Software;
     REQUIRE(after.rig.setup() == Status::Ok);
     const std::string frame = report_frame(after.rig);
@@ -81,7 +80,7 @@ TEST_CASE("install report: a request the trailer refused is kept with its error"
     REQUIRE(before.setup() == Status::Ok);
     install_and_swap(before);
 
-    Rebooted after(before, kRunning, /*confirmed=*/true, kStaged);
+    Rebooted after(before, kRunning, true, kStaged);
     REQUIRE(after.rig.setup() == Status::Ok);
     const std::string frame = report_frame(after.rig);
     CHECK(says(frame, "\"check\":\"matched\""));
@@ -94,7 +93,7 @@ TEST_CASE("install report: a new image that ran and was reverted says how far it
     probation.rig().run(0, 5000);
     CHECK(probation.rig().platform.dfu().confirms == 0);
 
-    Rebooted reverted(probation.rig(), kRunning, /*confirmed=*/true, kStaged);
+    Rebooted reverted(probation.rig(), kRunning, true, kStaged);
     reverted.rig.platform.system_power().causes = power::ResetCause::Watchdog;
     REQUIRE(reverted.rig.setup() == Status::Ok);
     CHECK(config(reverted.rig).image_state() == dfu::ImageState::Reverted);
@@ -125,7 +124,6 @@ TEST_CASE("install report: the image that confirms itself forgets the report wit
     CHECK_FALSE(holds_a_report(probation.rig()));
 }
 
-// An older image forgets the record and leaves the report, which the next boot cleans up.
 TEST_CASE("install report: a report with no update record beside it is erased at boot") {
     Rig rig;
     uint8_t blob[dfu::kInstallReportBytes];

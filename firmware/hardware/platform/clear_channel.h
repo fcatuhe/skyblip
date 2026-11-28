@@ -13,18 +13,13 @@
 
 namespace skyblip::platform {
 
-// INFO: fc 14nov26 EN 300 220-1 Table 45 for this antenna, read by the SX1262 behind its feed
 constexpr int32_t kCcaThresholdCentiDbm = timing::cca_threshold_centi_dbm(
     parts::sx1262::kAntennaGainCentiDbd, parts::sx1262::kFeedLossCentiDb);
 
-// INFO: fc 22nov26 build 892 staged in up to 660 us without the extra sync register write
 constexpr uint64_t kTxStageLeadUs = 800;
-// INFO: fc 23nov26 DS Table 8-2 gives 105 us from STDBY_XOSC, plus 200 us ramp and a 66 us bench
-// SPI command
 constexpr uint64_t kTxStartupAllowanceUs = 400;
 // TODO: fc 14nov26 a guess at the CCA reads' overrun, until a bench capture times them on nRF52
 constexpr uint64_t kCcaOverrunUs = 300;
-// INFO: fc 14nov26 the CCA's window, then staging, so it listens on the dwell's channel in RX
 constexpr uint64_t kCcaLeadUs = kTxStageLeadUs + timing::PoliteAccess::kCcaWindowUs + kCcaOverrunUs;
 static_assert(kCcaLeadUs <= timing::PoliteAccess::kCcaLeadUs &&
                   kCcaLeadUs - timing::PoliteAccess::kCcaWindowUs + kTxStartupAllowanceUs <
@@ -38,8 +33,6 @@ struct Assessment {
     uint64_t ended_us{0};
 };
 
-// INFO: fc 14nov26 EN 300 220-1 5.21.1: a radio not in RX cannot call the channel clear | 27nov26
-// nor one whose level read failed
 template <class ReadLevel>
 Assessment assess(bool receiving, ReadLevel read_level, const ports::Clock& clock) {
     Assessment assessment{};
@@ -54,7 +47,6 @@ Assessment assess(bool receiving, ReadLevel read_level, const ports::Clock& cloc
     return assessment;
 }
 
-// INFO: fc 14nov26 EN 300 220-1 Table 48's dead time, the CCA's end to the burst on air
 inline bool within_dead_time(const Assessment& assessment, uint64_t now_us) {
     return now_us - assessment.ended_us <= timing::PoliteAccess::kDeadTimeCeilingUs;
 }
@@ -72,6 +64,6 @@ inline events::RfEvent busy_report(const ports::RfBurst& burst, const Assessment
     return busy;
 }
 
-}  // namespace skyblip::platform
+}
 
 #endif

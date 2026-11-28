@@ -1,4 +1,3 @@
-// The upload hook's product check: a Go never takes a Bravo image, nor a Bravo a Go one.
 #include <algorithm>
 #include <cstring>
 #include <optional>
@@ -43,7 +42,6 @@ std::vector<uint8_t> area(uint16_t magic, const std::vector<uint8_t>& entries) {
     return out;
 }
 
-// As imgtool lays out a Go image: vendor, class, then the two hub TLVs of sysbuild.cmake.
 std::vector<uint8_t> protected_area(const std::optional<ImageClass>& image_class) {
     std::vector<uint8_t> entries;
     put_tlv(entries, 0x74, 0x5a, 16);
@@ -76,7 +74,6 @@ std::vector<uint8_t> image(const std::optional<ImageClass>& image_class,
     return out;
 }
 
-// Each chunk's verdict, in upload order, as the hook sees them before each write.
 std::vector<bool> upload(ProductCheck& check, const std::vector<uint8_t>& bytes, size_t chunk_bytes,
                          const std::optional<ImageClass>& running) {
     std::vector<bool> verdicts;
@@ -93,7 +90,7 @@ size_t first_refused(const std::vector<bool>& verdicts) {
                                verdicts.begin());
 }
 
-}  // namespace
+}
 
 TEST_CASE("dfu: the image class is read from the protected TLVs, and only from there") {
     ImageClass found{};
@@ -127,7 +124,6 @@ TEST_CASE("dfu: an image of another product is refused on the chunk that complet
     ProductCheck check;
     const std::vector<uint8_t> bravo = image(kBravo);
     const std::vector<bool> verdicts = upload(check, bravo, 64, kGo);
-    // The protected area ends at 32 + 300 + 85 = 417 bytes, inside the seventh 64-byte chunk.
     CHECK(first_refused(verdicts) == 6);
     CHECK(std::count(verdicts.begin(), verdicts.end(), true) == 6);
     CHECK_FALSE(check.admits(448, bravo.data() + 448, 64));
@@ -164,7 +160,6 @@ TEST_CASE("dfu: a protected area wider than the check holds is refused, not read
     CHECK_FALSE(check.begin(wide.data(), 64, wide.size(), kGo));
 }
 
-// img_mgmt never holds the declared length to the header, and leaves the slot past it as it was.
 TEST_CASE("dfu: an upload declared to end before the image's class is refused at its first chunk") {
     const std::vector<uint8_t> bravo = image(kBravo);
     const size_t area_end =
@@ -176,14 +171,12 @@ TEST_CASE("dfu: an upload declared to end before the image's class is refused at
     CHECK(to_its_end.begin(bravo.data(), 64, area_end, kGo));
 }
 
-// A swap carries slot1 past a shorter image onto slot0's trust page (core/comms/README.md).
 TEST_CASE("dfu: an upload declared longer or shorter than its image is refused before its tail") {
     std::vector<uint8_t> longer = image(kGo);
     const size_t image_bytes = longer.size();
     longer.resize(image_bytes + 4096, 0x5a);
     ProductCheck check;
     const std::vector<bool> verdicts = upload(check, longer, 64, kGo);
-    // The TLV info ends at 32 + 300 + 85 + 4 = 421 bytes, inside the seventh 64-byte chunk.
     CHECK(first_refused(verdicts) == 6);
     CHECK(first_refused(verdicts) * 64 < image_bytes);
 
@@ -199,7 +192,6 @@ TEST_CASE("dfu: a chunk with no first chunk before it is refused") {
     CHECK_FALSE(check.admits(384, go.data() + 384, 64));
 }
 
-// img_mgmt keeps the upload it was taking when it refuses a first chunk, and resumes it later.
 TEST_CASE("dfu: a refused first chunk leaves the interrupted upload to resume") {
     ProductCheck check;
     const std::vector<uint8_t> go = image(kGo);

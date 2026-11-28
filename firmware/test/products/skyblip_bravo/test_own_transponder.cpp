@@ -1,4 +1,3 @@
-// The transponder Bravo takes for the aircraft's own: the loudest, by a lead, held.
 #include <cstdint>
 #include <string>
 
@@ -35,7 +34,6 @@ struct Cockpit {
     OwnTransponder own{};
     uint32_t now_ms{1000};
 
-    // The first tick starts the hold, so a hold of n squitters takes n + 1 of them.
     void listen(uint32_t for_ms, int8_t own_dbm, int8_t neighbour_dbm = 0) {
         for (uint32_t spent = 0; spent < for_ms; spent += kSquitterMs) {
             if (own_dbm != 0) own.hear(position_of(kOwn, own_dbm), now_ms);
@@ -46,7 +44,7 @@ struct Cockpit {
     }
 };
 
-}  // namespace
+}
 
 TEST_CASE("own transponder: the loudest by a clear lead, held, is named with what it identifies" *
           doctest::test_suite("main")) {
@@ -75,7 +73,6 @@ TEST_CASE("own transponder: the identification sets the category the emitter set
     CHECK(cockpit.own.heard()->aircraft_category == 4);
 }
 
-// A neighbour on the apron as loud as our own is a guess, and the device makes none.
 TEST_CASE("own transponder: two transponders inside the lead of each other name neither") {
     Cockpit cockpit;
     cockpit.listen(3 * OwnTransponder::kLeadHoldMs, kCockpitDbm,
@@ -104,7 +101,6 @@ TEST_CASE("own transponder: a new leader holds from the start, and a quiet one i
     CHECK_FALSE(cockpit.own.heard().has_value());
 }
 
-// One loud frame from a passing aircraft moves the level a quarter of the way, not all of it.
 TEST_CASE("own transponder: a single frame of a neighbour does not break the lead") {
     Cockpit cockpit;
     cockpit.listen(OwnTransponder::kLeadHoldMs + kSquitterMs, kCockpitDbm, -60);
@@ -137,7 +133,6 @@ TEST_CASE(
     CHECK_FALSE(cockpit.own.heard().has_value());
 }
 
-// A slot heard last 2^32 ms ago would read live again, so a quiet one must be freed.
 TEST_CASE("own transponder: an emitter gone quiet is forgotten across the clock's wrap") {
     Cockpit cockpit;
     cockpit.now_ms = 0xFFFFFFFFu - 60000;

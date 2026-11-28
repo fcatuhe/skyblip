@@ -1,4 +1,3 @@
-// The unit's key in UICR CUSTOMER: four slots written a word at a time, a torn slot never used.
 #include <deque>
 #include <optional>
 #include <vector>
@@ -18,7 +17,6 @@ namespace {
 constexpr DeviceId kDevice{0x8F, 0x3A, 0x1C, 0x2E, 0x9B, 0x7D, 0x4F, 0x60};
 constexpr DeviceId kOtherDevice{0x8F, 0x3A, 0x1C, 0x2E, 0x9B, 0x7D, 0x4F, 0x61};
 
-// INFO: fc 18oct26 UICR as the NVMC sees it: bits only fall to 0, and a write can be cut short
 struct Uicr : KeySlots::Memory {
     KeySlots::Words words{};
     std::vector<KeySlots::Material> drawn;
@@ -73,9 +71,8 @@ std::optional<Ed25519::Seed> seed_of(const KeySlots::Material& material) {
     return KeySlots::seed_of(material);
 }
 
-}  // namespace
+}
 
-// From Python's hashlib over bytes 0 to 27, the tag with the DEVICEID, the seed without.
 TEST_CASE("key slots: a slot is the material then its tag, and the seed is its labelled SHA-256") {
     KeySlots::Material material{};
     for (size_t i = 0; i < material.size(); i++) material[i] = static_cast<uint8_t>(i);
@@ -89,7 +86,6 @@ TEST_CASE("key slots: a slot is the material then its tag, and the seed is its l
     CHECK(KeySlots::seed_of(material) == expected);
 }
 
-// A board programmed from another unit's image carries that unit's UICR.
 TEST_CASE("key slots: a slot copied from another chip is torn, and this chip draws its own key") {
     Uicr uicr;
     uicr.put(0, Uicr::material_numbered(0x40), kOtherDevice);
@@ -100,7 +96,6 @@ TEST_CASE("key slots: a slot copied from another chip is torn, and this chip dra
     CHECK(KeySlots::seed(uicr, kDevice) == seed_of(uicr.drawn.back()));
 }
 
-// A dead RNG handing every chip the same draw must give them one key, which the server flags.
 TEST_CASE("key slots: one draw on two chips is one key, though each chip tags its slot apart") {
     const KeySlots::Material material = Uicr::material_numbered(0x40);
     CHECK(KeySlots::slot_of(material, kDevice) != KeySlots::slot_of(material, kOtherDevice));
@@ -134,7 +129,6 @@ TEST_CASE("key slots: one erased word in any position makes a slot torn, never a
     }
 }
 
-// Another firmware, or a factory, may write CUSTOMER: a slot it filled has no tag of ours.
 TEST_CASE("key slots: a slot full of foreign data is torn, and the next blank one takes the key") {
     for (const uint32_t foreign : {0x00000000u, 0x12345678u, 0xFFFF0000u}) {
         CAPTURE(foreign);
@@ -147,7 +141,6 @@ TEST_CASE("key slots: a slot full of foreign data is torn, and the next blank on
     }
 }
 
-// A brown-out inside a word's write can leave it half programmed: some of its bits fallen, not all.
 TEST_CASE("key slots: a word left half programmed in any position makes a slot torn") {
     for (int word = 0; word < KeySlots::kWordsPerSlot; word++) {
         CAPTURE(word);
@@ -222,7 +215,6 @@ TEST_CASE("key slots: a draw holding an erased word is drawn again, and the next
     CHECK(KeySlots::seed(uicr, kDevice) == seed_of(uicr.drawn[1]));
 }
 
-// An RNG that fails silently hands back the buffer as it was, or one byte over and over.
 TEST_CASE("key slots: an RNG that repeats one byte is never a key, and the unit stays keyless") {
     for (const uint8_t stuck : {0x00, 0x5A}) {
         CAPTURE(stuck);

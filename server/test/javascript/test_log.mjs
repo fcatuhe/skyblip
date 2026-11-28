@@ -36,7 +36,6 @@ test('the last session arrives whole across read windows, in the lines blip.py w
   assert.deepEqual(lines[0], { type: 'session', log: 'diagnostics', session: 200, records: 60, closed: true, truncated: false });
   assert.deepEqual(lines.slice(1).map(line => [line.index, line.address]), Array.from({ length: 60 }, (_, at) => [at, 0x3c0000 + at]));
   assert.deepEqual(Object.keys(lines[1]).slice(0, 4), ['log', 'session', 'index', 'type']);
-  // MTU 185 carries six diagnostics records a chunk, so eight chunks are 48 records.
   assert.deepEqual(store.reads, [{ from: 0, count: 8 }, { from: 48, count: 8 }]);
   assert.deepEqual(progress.at(-1), [60, 60]);
   link.disconnect();
@@ -77,7 +76,6 @@ test('a truncated session is fetched from the first record it still holds', asyn
   link.disconnect();
 });
 
-// The ring recycled the oldest sector between two reads of the trial in #368, and each fetch lost one.
 test('records the ring recycles between two reads are skipped, and every other keeps its index', async () => {
   const store = new FakeLogStore({ sessions: [sessionOf(200, 400, { closed: true })], recycleAfterFirstRead: 170 });
   const { link, reader } = await bravoWith(store);
@@ -88,7 +86,6 @@ test('records the ring recycles between two reads are skipped, and every other k
   link.disconnect();
 });
 
-// The unit answers no command while a window goes out, so a chunk a timeout abandoned lands before the next list's answer.
 test('a chunk left over from an earlier read is passed over, not taken for the answer', async () => {
   const stray = { command: 'chunk', log: 'diagnostics', session: 200, from: 1, ends_session: false, records: new Uint8Array(24) };
   const { link, reader } = await bravoWith(new FakeLogStore({ sessions: [sessionOf(100, 3), sessionOf(200, 2, { closed: true })], stray }));

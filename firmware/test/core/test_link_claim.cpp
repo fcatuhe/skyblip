@@ -1,4 +1,3 @@
-// Two apps on one device: the picture is everyone's, the settings are one app's.
 #include "core/comms/link_claim.h"
 #include "doctest/doctest.h"
 
@@ -20,11 +19,9 @@ TEST_CASE("link claim: the first session to ask holds it, and the next one is re
     CHECK(claim.holds(Peer{7, 1}));
     CHECK_FALSE(claim.holds(Peer{9, 2}));
 
-    // The holder asking again is the same app sending its next command.
     CHECK(claim.grant(Peer{7, 1}));
 }
 
-// Silicon reuses a session id for the next phone, so the id alone is not the app that asked.
 TEST_CASE("link claim: the same session id on another connection is not the holder") {
     LinkClaim claim;
     REQUIRE(claim.grant(Peer{1, 1}));

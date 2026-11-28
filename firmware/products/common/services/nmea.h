@@ -12,12 +12,8 @@ namespace skyblip::common {
 
 class NmeaService : public runtime::Service {
    public:
-    // INFO: nm 04aug26 ADS-L and ALP-TAS key once a second, so a faster pass repeats a position and
-    // a slower one makes the map jump
     static constexpr uint32_t kMovingTargetRedrawPeriodMs = 1000;
 
-    // INFO: nm 04aug26 core/traffic's freshness rule, so the tablet never holds a target longer
-    // than the device would alarm on it
     static constexpr uint32_t kTargetRefreshCeilingMs = traffic::kAlertMaxAgeMs;
     static constexpr int kPassesPerRefreshCeiling =
         static_cast<int>(kTargetRefreshCeilingMs / kMovingTargetRedrawPeriodMs);
@@ -28,25 +24,16 @@ class NmeaService : public runtime::Service {
     static_assert(kTargetsPerPass * kPassesPerRefreshCeiling >= traffic::TrafficTable::kMaxTargets,
                   "a full table would not be refreshed inside its bound");
 
-    // INFO: nm 04aug26 a pass waits while own-ship's burst is armed, never longer than this, so the
-    // cadence stays a cadence
     static constexpr uint32_t kPassDeferralCeilingMs = 100;
 
-    // INFO: fc 25nov26 a whole second this late is lost, so the pass goes without it
     static constexpr uint32_t kWholeSecondWaitMs = gnss::kSolutionLatencyCeilingMs;
 
-    // INFO: fc 25nov26 two passes this close would send the tablet one second twice
     static constexpr uint32_t kPassGapFloorMs = 500;
 
-    // INFO: nm 04aug26 the largest BLE frame: 251 bytes of link-layer payload, less 4 for L2CAP and
-    // 3 for the notification header
     static constexpr int kFrameBytes = 244;
 
-    // INFO: fc 20nov26 wider than the worst case test_nmea_out.cpp pins, and checked where it is
-    // used
     static constexpr int kSentenceBytes = 128;
 
-    // INFO: fc 20nov26 the 5 are $PFLAU, $GPRMC, $GPGGA, $PGRMZ and $LK8EX1
     static constexpr int kMaxPassSentences = 5 + kTargetsPerPass;
     static constexpr int kPassBytes = kMaxPassSentences * kSentenceBytes;
 
@@ -94,14 +81,12 @@ class NmeaService : public runtime::Service {
     uint32_t held_since_ms_{0};
     uint32_t link_drops_{0};
     int payload_{ports::kMinimumLinkPayloadBytes};
-    // INFO: fc 20nov26 advances only past a target that went out, so a pass a link cut short
-    // resends its tail first
     int cursor_{0};
     bool passed_once_{false};
     bool held_{false};
     bool enabled_{false};
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

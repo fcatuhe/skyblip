@@ -1,5 +1,3 @@
-// INFO: fc 18sep26 charge is not a row: README.md, Why charge is not a row
-
 #ifndef SKYBLIP_CORE_INDICATION_LAMP_H
 #define SKYBLIP_CORE_INDICATION_LAMP_H
 
@@ -29,7 +27,6 @@ enum class Condition : uint8_t {
     Count
 };
 
-// INFO: fc 20nov26 an LED lights at once, so this is an eye figure: the shortest flash eyes catch
 constexpr uint16_t kShortestFlashEyeCanCatchMs = 20;
 
 struct Indication {
@@ -147,7 +144,6 @@ constexpr bool every_row_flashes_at_least_once() {
 
 static_assert(every_row_flashes_at_least_once(), "a row whose cycle holds no flash");
 
-// INFO: fc 12nov26 every row's cycle divides the UTC minute, so a flash starts on second 00
 constexpr uint32_t kUtcGridMs = 60000;
 
 constexpr bool every_cycle_divides_the_minute() {
@@ -167,16 +163,12 @@ uint32_t until_edge_ms(const Indication& indication, uint32_t into_cycle_ms);
 
 struct Situation {
     bool running{true};
-    // INFO: fc 20nov26 the worst level standing, not the announced one, so buzzer gaps stay lit
     traffic::Level alarm_level{traffic::Level::None};
-    // INFO: fc 20nov26 the cutoff monitor's level, so the lamp says low when the panel does
     power::PowerLevel power_level{power::PowerLevel::Unknown};
     bool fix_valid{false};
-    // INFO: fc 12nov26 only a product without a screen sets these | 19nov26 through lamp_shows_link
     bool prompting{false};
     bool pairing{false};
     bool linked{false};
-    // INFO: fc 15nov26 every product, since a page arms a capture on a Go too
     bool capturing{false};
 };
 
@@ -196,7 +188,6 @@ class Policy {
     Condition condition() const { return condition_; }
     Colour lamp() const { return shown_; }
     bool on_utc_grid() const { return on_grid_; }
-    // INFO: fc 19nov26 until the lamp next lights or darkens, from the phase the last update found
     uint32_t until_change_ms(uint32_t now_ms) const;
 
    private:
@@ -212,6 +203,6 @@ class Policy {
     bool started_{false};
 };
 
-}  // namespace skyblip::indication
+}
 
 #endif

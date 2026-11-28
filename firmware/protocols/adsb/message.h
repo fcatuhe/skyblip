@@ -10,7 +10,6 @@ namespace skyblip::adsb {
 
 constexpr uint8_t kFrameBytes = 14;
 constexpr uint8_t kShortFrameBytes = 7;
-// INFO: fc 18nov26 DF24 is every frame opening on 11, so 25 formats cover all 32 codes
 constexpr uint8_t kDownlinkFormats = 25;
 constexpr uint8_t kCallsignCharacters = 8;
 
@@ -20,7 +19,6 @@ struct MovementBand {
     int32_t step_mkt;
 };
 
-// INFO: fc 10nov26 Doc 9871 A.2.3.3.1: codes 125 to 127 are reserved, 124 is 175 kt or more
 inline constexpr MovementBand kMovementBands[] = {
     {1, 0, 0},         {2, 125, 125},     {9, 1000, 250},      {13, 2000, 500},
     {39, 15000, 1000}, {94, 70000, 2000}, {109, 100000, 5000}, {124, 175000, 0},
@@ -102,7 +100,6 @@ struct OperationalStatus {
     bool gva_valid{false};
 };
 
-// INFO: fc 18nov26 a reply's address is its parity overlaid, which noise reads as some address too
 struct Reply {
     int32_t pressure_altitude_ft{0};
     bool pressure_altitude_valid{false};
@@ -128,7 +125,6 @@ wire::Status receive(const uint8_t* frame, size_t frame_bytes, Reception recepti
 
 enum class Screened : uint8_t { Squitter, AllCall, Reply, Repaired, Format, Parity };
 
-// INFO: fc 27nov26 receive()'s own refusals, cheap enough for a radio thread to run first
 Screened screen(const uint8_t* frame);
 constexpr bool kept(Screened screened) { return screened < Screened::Format; }
 uint8_t repair_bits(uint8_t* frame);

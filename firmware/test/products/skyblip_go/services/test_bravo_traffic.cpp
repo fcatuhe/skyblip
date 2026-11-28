@@ -1,4 +1,3 @@
-// A Go paired with the Bravo stub folds Bravo's targets in, and says Bravo is lost on health alone.
 #include <cstdint>
 #include <cstring>
 #include <functional>
@@ -55,7 +54,6 @@ std::string last_status(Rig& rig) {
     return std::string();
 }
 
-// INFO: fc 18nov26 a figure ends at its column and its unit stands on the figure's baseline
 bool unit_reads(const ui::Canvas& glass, int x_end, int y, const char* value, const char* unit) {
     const int unit_x = x_end - static_cast<int>(std::strlen(unit)) * ui::kCellWidth;
     const int value_x = unit_x - 1 - static_cast<int>(std::strlen(value)) * go::kNearbyCellWidth;
@@ -70,7 +68,7 @@ std::string last_pflaa(Rig& rig) {
     return found;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo traffic: Bravo's target enters the table at the instants Bravo heard it") {
     Flight flight(
@@ -88,7 +86,6 @@ TEST_CASE("bravo traffic: Bravo's target enters the table at the instants Bravo 
     CHECK(flight.tango.service().unplaced() == 0);
 }
 
-// One merged stream: the Go's own $PFLAA carries Bravo's target as ADS-B, Source 1 (#175).
 TEST_CASE("bravo traffic: the phone hears Bravo's target in the Go's own $PFLAA, as Source 1" *
           doctest::test_suite("main")) {
     Flight flight(named_target_every_second(2, 6));
@@ -116,7 +113,6 @@ TEST_CASE("bravo traffic: nearby lists Bravo's target under B, and the radar mar
     CHECK(flight.reads("B DLH4AB", go::kNearbyScale));
 }
 
-// The figures come off each unit's health and the table's sources: the Go's own radio and Bravo's.
 TEST_CASE("bravo traffic: nearby's Go and Bravo rows read their health and their own traffic") {
     Flight flight(named_target_every_second(2, 40), kLiveReceiver);
     flight.tango.bravo.health.status_fields =
@@ -135,7 +131,6 @@ TEST_CASE("bravo traffic: nearby's Go and Bravo rows read their health and their
     CHECK(unit_reads(flight.glass(), go::kNearbyRelativeAltitudeEnd, go::kNearbyUnitY, "0", "TFC"));
 }
 
-// Bravo's figures stop once the link does, because a figure read before it went stopped moving.
 TEST_CASE("bravo traffic: nearby's Bravo row reads NO LINK and no cell once the link goes") {
     Flight flight(named_target_every_second(2, 40));
     flight.tango.bravo.health.status_fields =
@@ -176,7 +171,6 @@ TEST_CASE("bravo traffic: BRAVO LOG lists each frame Bravo forwards, under what 
     CHECK(flight.reads("DLH4AB"));
 }
 
-// An empty sky is a healthy one: Bravo's health, not its traffic, says it is there.
 TEST_CASE("bravo traffic: a quiet sky with Bravo's health coming keeps Bravo live, with no tone") {
     Flight flight;
     flight.fly(3);
@@ -286,7 +280,6 @@ TEST_CASE("bravo traffic: a Bravo that reboots after having UTC is lost until it
     CHECK(flight.state().bravo == comms::BravoState::Live);
 }
 
-// Landed and parked, the pilot pairs another Bravo, which has its own time to come up.
 TEST_CASE(
     "bravo traffic: a dropped pin forgets Bravo's UTC and the taxi, so the next Bravo waits") {
     Flight flight;
@@ -320,7 +313,7 @@ TEST_CASE(
 }
 
 TEST_CASE("bravo traffic: an unpaired Go never says BRAVO, nor sends a bravo key") {
-    Flight flight({}, /*paired=*/false);
+    Flight flight({}, false);
     flight.fly(3);
     flight.tones.clear();
     flight.fly(17);
@@ -360,7 +353,6 @@ TEST_CASE("bravo traffic: a stale observation forwarded late is held to its own 
     CHECK(held->observation.received.at_s == utc_of(1));
     CHECK(held->observation.at_ms == edge_ms_of(1));
 
-    // Heard at second 1, an airborne target's six-second lease ends at second 8, not at 12.
     flight.fly(1);
     CHECK(flight.target() != nullptr);
     flight.fly(1);
@@ -383,7 +375,6 @@ TEST_CASE("bravo traffic: a pressure-only target has a height while the baromete
     REQUIRE(traffic::rank_by_relevance(flight.state().traffic, flight.state().callsigns,
                                        flight.state().own, rows, 4) == 1);
     CHECK(rows[0].up_valid);
-    // 4500 ft is 1371.6 m of pressure altitude, and own-ship's barometer reads 1000 m.
     CHECK(rows[0].up_m == doctest::Approx(372).epsilon(0.01));
 
     flight.fly(5);
@@ -417,7 +408,6 @@ TEST_CASE("bravo traffic: a paired Go waits for its Bravo after boot, and loses 
     CHECK(rebooted.state().bravo == comms::BravoState::LinkDown);
 }
 
-// A Go switched on in a rolling aircraft gives its Bravo the connection ceiling first.
 TEST_CASE("bravo traffic: rolling counts only from the boot settle on") {
     PairedProducts pair;
     pair.pair_and_store();
@@ -434,7 +424,6 @@ TEST_CASE("bravo traffic: rolling counts only from the boot settle on") {
     CHECK(rebooted.state().bravo == comms::BravoState::LinkDown);
 }
 
-// ports::Clock's milliseconds come round every 49.7 days, and an old health must not come back.
 TEST_CASE("bravo traffic: a lost Bravo stays lost when the uptime counter comes round again") {
     Flight flight;
     flight.fly(3);
@@ -445,7 +434,6 @@ TEST_CASE("bravo traffic: a lost Bravo stays lost when the uptime counter comes 
     flight.fly(5);
     REQUIRE(flight.state().bravo == comms::BravoState::LinkDown);
 
-    // INFO: fc 12nov26 live_ms + 2^32 is live_ms again on a 32-bit millisecond counter
     flight.go().run(live_ms, live_ms + 500);
     CHECK(flight.state().bravo == comms::BravoState::LinkDown);
 }

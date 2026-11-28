@@ -25,7 +25,6 @@ struct PinRole {
     int pin;
 };
 
-// INFO: fc 20nov26 only the host platform reads this, to route each pin to its part model
 struct PinMap {
     const PinRole* roles;
     int count;
@@ -49,7 +48,6 @@ class Delay {
 class Spi {
    public:
     virtual ~Spi() = default;
-    // INFO: fc 27nov26 false means the bytes did not move, so rx holds nothing the part sent
     [[nodiscard]] virtual bool transfer(const uint8_t* tx, uint8_t* rx, size_t bytes) = 0;
     virtual void select(bool on) = 0;
 };
@@ -61,7 +59,6 @@ class I2c {
     virtual bool read(uint8_t address, uint8_t* out, size_t bytes) = 0;
 };
 
-// INFO: fc 11nov26 8N1 puts ten bits on the wire for every byte
 constexpr uint32_t wire_ms(uint32_t bytes, uint32_t baud) { return bytes * 10 * 1000 / baud; }
 
 class Uart {
@@ -73,12 +70,9 @@ class Uart {
     virtual uint32_t overruns() const { return 0; }
 };
 
-// INFO: fc 20nov26 here, not beside its one driver, because a platform must not include a part to
-// fill a seam
 class UartRate {
    public:
     virtual ~UartRate() = default;
-    // INFO: fc 20nov26 false means this port cannot change rate, and the caller must act on it
     virtual bool set(uint32_t baud) = 0;
 };
 
@@ -89,6 +83,6 @@ class FixedUartRate : public UartRate {
 
 inline FixedUartRate kFixedUartRate{};
 
-}  // namespace skyblip::io
+}
 
 #endif

@@ -1,4 +1,3 @@
-// Harness, not a test: a Bravo receiver folding DF17 frames into an adsb::Assembly.
 #ifndef SKYBLIP_TEST_SUPPORT_ADSB_RECEIVER_H
 #define SKYBLIP_TEST_SUPPORT_ADSB_RECEIVER_H
 

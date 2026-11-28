@@ -36,7 +36,6 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal [ [ "0.4.0+1400", "attested", "standard" ] ], unit.firmwares.pluck(:version, :source, :variant)
   end
 
-  # A registration signs the version and the build only, so the variant a browser read must not pass for signed.
   test "a statement that names no variant opens its own stretch over a read one, and a later read fills no variant in it" do
     hear read(variant: "plus", at: 2.hours.ago)
     unit = Unit.find_by!(device_id: DEVICE_ID)
@@ -74,7 +73,6 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal [ "read" ], Unit.find_by!(device_id: DEVICE_ID).firmwares.pluck(:source)
   end
 
-  # A journal is heard again each time it is posted, so an old install may arrive once the unit left its version and came back.
   test "an install older than the unit's stretch on its version marks nothing" do
     hear read(at: 4.hours.ago), read(version: "0.4.0+1400", at: 3.hours.ago)
     install = entry("device.installed", at: 3.hours.ago, device_id: DEVICE_ID, from: "0.3.0+1234", to: "0.4.0+1400", lasted_ms: 40_000)
@@ -88,7 +86,6 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal [ "0.4.0+1400", "installed", "0.3.0+1234", 40_000 ], firmwares.third.slice(:version, :source, :from_version, :lasted_ms).values
   end
 
-  # A Plus whose haptic driver stops answering its probe reads as a Go from that boot on.
   test "a unit read on another variant opens a stretch on it, and the change is journaled" do
     hear read(variant: "plus", at: 2.hours.ago)
 
@@ -98,7 +95,6 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal [ "standard", "plus" ], Unit.find_by!(device_id: DEVICE_ID).firmwares.newest_first.pluck(:variant)
   end
 
-  # A browser can post any integer, and one past SQLite's 8 bytes would raise and stop the rest of the journal being heard.
   test "an install that claims to have lasted longer than a day is ignored, and the events after it are still heard" do
     hear read(version: "0.4.0+1400", at: 2.hours.ago),
       entry("device.installed", device_id: DEVICE_ID, from: "0.3.0+1234", to: "0.4.0+1400", lasted_ms: 2**63),

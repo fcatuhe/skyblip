@@ -12,6 +12,6 @@ extern const uint8_t* const kImuFirmware;
 extern const size_t kImuFirmwareBytes;
 extern const Sha256::Digest kImuFirmwareDigest;
 
-}  // namespace skyblip::platform::zephyr
+}
 
 #endif

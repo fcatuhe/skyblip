@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 Subpart B, the overview: bit order, transmission sequence and versioning.
 #include <cstdint>
 #include <optional>
 
@@ -13,19 +12,16 @@
 using namespace skyblip;
 using namespace skyblip::adsl::conformance;
 
-// INFO: fc 18sep26 prose: a GNSS receiver, a host processor and an RF front end, so this board
 TEST_CASE("ADS-L.4.SRD860.B.1: an implementation is GNSS, a host processor and an RF front end" *
           doctest::skip()) {
     FAIL("prose: a block diagram, with nothing a device executes");
 }
 
-// INFO: fc 18sep26 prose: ISO/IEC 7498-1 layers 1 to 3 and 6 to 7, which are Subparts C to G
 TEST_CASE("ADS-L.4.SRD860.B.2: ADS-L is a stateless broadcast protocol over five OSI layers" *
           doctest::skip()) {
     FAIL("prose: an architecture table, with nothing a device executes");
 }
 
-// The clause's own Example 1: 1328922 (0x14471A) leaves as 0x1A, 0x47, 0x14.
 TEST_CASE("ADS-L.4.SRD860.B.3: an integer rides the air least significant byte first") {
     uint8_t three[3] = {0, 0, 0};
     wire::put_uint24(three, 0x14471Au);
@@ -41,7 +37,6 @@ TEST_CASE("ADS-L.4.SRD860.B.3: an integer rides the air least significant byte f
     CHECK(wire::get_uint32(four) == 0x89ABCDEFu);
 }
 
-// Example 2's packing rule, read off the Meta block G.1 puts at payload offset 0.
 TEST_CASE("ADS-L.4.SRD860.B.3: a field starts at the bit its offset names, counting from bit 0") {
     adsl::Packet packet{};
     packet.reset();
@@ -60,7 +55,6 @@ TEST_CASE("ADS-L.4.SRD860.B.3: a byte goes out most significant bit first") {
     CHECK(chips_of(0x80) == wire::manchester_chips(0x80));
 }
 
-// This case checks the Manchester-coded part of the burst. The device suite checks the preamble.
 TEST_CASE("ADS-L.4.SRD860.B.4: a transmission is the sync word and the packet, nothing behind it") {
     adsl::Packet packet = traffic_packet();
     packet.scramble();
@@ -90,8 +84,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: a client inside 1 km and 800 m is close, whatever
     CHECK_FALSE(adsl::close_client(1000, 0, 0));
 }
 
-// TCPA is the horizontal distance over the closure rate: 3000 m at 101 m/s is 29.7 s, at 100 m/s it
-// is 30.
 TEST_CASE("ADS-L.4.SRD860.B.5: a client under 800 m and less than 30 s from CPA is close") {
     CHECK(adsl::close_client(3000, 0, 101000));
     CHECK_FALSE(adsl::close_client(3000, 0, 100000));
@@ -122,7 +114,6 @@ TEST_CASE(
     CHECK_FALSE(adsl::status_max_version(remote_id).has_value());
 }
 
-// Issue 2 split broader Issue 1 classes, so each new category has a truthful Issue 1 reading.
 TEST_CASE("ADS-L.4.SRD860.B.5: for an Issue 1 client a category reads as Issue 1's own class") {
     const struct {
         uint8_t issue2;
@@ -140,7 +131,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: for an Issue 1 client a category reads as Issue 1
     }
 }
 
-// Issue 1 marks no fix 0xFFFFFF, so a real 0xFFFFFF moves one step on and 0x800000 becomes it.
 TEST_CASE("ADS-L.4.SRD860.B.5: for an Issue 1 client a position keeps Issue 1's no-fix marker") {
     adsl::Traffic south = reference_traffic();
     south.latitude_1e7 = -100;
@@ -160,7 +150,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: for an Issue 1 client a position keeps Issue 1's 
     CHECK_FALSE(packet.has_position());
 }
 
-// Issue 1 G.1.15 draws GVA 3 at 15 m where Issue 2 draws it at 10 m.
 TEST_CASE("ADS-L.4.SRD860.B.5: for an Issue 1 client a 12 m VFOM is GVA 3, as Issue 1 codes it") {
     adsl::Traffic traffic = reference_traffic();
     traffic.integrity.vertical_accuracy = adsl::Packet::vertical_accuracy_code(1200);
@@ -179,7 +168,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: for an Issue 1 client a 12 m VFOM is GVA 3, as Is
     CHECK(unclaimed.vertical_accuracy == 0);
 }
 
-// INFO: fc 22nov26 the transmit conversion does not use the inferred Issue 1 climb marker
 TEST_CASE("ADS-L.4.SRD860.B.5: for an Issue 1 client a Traffic with an unknown field is held" *
           doctest::test_suite("main")) {
     for (int unknown = 0; unknown < 3; unknown++) {
@@ -198,7 +186,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: for an Issue 1 client a Traffic with an unknown f
     CHECK_FALSE(adsl::issue1_form(status, std::nullopt));
 }
 
-// Both reserved bits set: the one at header offset 38, and the one closing the payload.
 TEST_CASE("ADS-L.4.SRD860.B.6: a reserved bit a sender filled changes nothing a receiver reads") {
     adsl::Packet clean = traffic_packet();
     adsl::Packet noisy = clean;

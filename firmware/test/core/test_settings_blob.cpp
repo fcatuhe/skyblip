@@ -1,5 +1,3 @@
-// The framing every product's settings are stored in: a version byte, the payload, and a CRC over
-// both.
 #include <cstdint>
 #include <cstring>
 
@@ -15,7 +13,7 @@ struct Payload {
     uint8_t volume;
 };
 
-}  // namespace
+}
 
 TEST_CASE("settings blob: a sealed payload opens as itself") {
     const Payload written{0x5BCAFE, 3};
@@ -30,7 +28,6 @@ TEST_CASE("settings blob: a sealed payload opens as itself") {
     CHECK(read.volume == written.volume);
 }
 
-// A flash sector that lost a bit reads as a device that configured itself.
 TEST_CASE("settings blob: a flipped bit anywhere is refused, payload or version") {
     const Payload written{0x223344, 5};
     uint8_t blob[settings::blob_bytes(sizeof(Payload))]{};
@@ -58,8 +55,6 @@ TEST_CASE("settings blob: a blob shorter than its payload is refused, not read p
     CHECK(small[0] == 0);
 }
 
-// A layout this build cannot read is a later image's, or a sector that lost a bit, and only one is
-// kept.
 TEST_CASE("settings blob: the framing is checked whole without knowing the payload's layout") {
     const Payload written{0x5BCAFE, 3};
     uint8_t blob[settings::blob_bytes(sizeof(Payload))]{};

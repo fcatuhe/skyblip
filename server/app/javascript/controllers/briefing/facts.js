@@ -62,7 +62,6 @@ export function startedText(at, now = Date.now()) {
   return new Date(at).toLocaleString(DATE_LOCALES[lang] ?? lang, format)
 }
 
-// INFO: fc 11nov26 offline, the news is the newest image this browser saw offered, against the firmware the device last ran
 export function newsOf(unit) {
   if (unit.linked) return unit.state.upgrade ? imageName(unit.state.file) : null
   const { newest, newestRelease, running: version } = unit.record

@@ -1,17 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for mkuf2.py: the range guards, the blanked trailer sector and the
-Intel HEX round trip.
-
-    python3 scripts/test_mkuf2.py
-
-Runs on stdlib alone and never invokes Zephyr's uf2conv.py, so it is a host job
-in CI rather than a step of the 5-minute device build. What it protects is each
-board's window: below it are the factory MBR and SoftDevice, above it the
-bootloader accepts writes and drops them, and past that sits the factory UF2
-bootloader, which is the only way to install anything on the board without a
-programmer. A partition edit is what quietly defeats those checks, so the windows
-are read against each board's devicetree.
-"""
 import pathlib
 import re
 import subprocess
@@ -90,7 +77,6 @@ class RangeGuards(unittest.TestCase):
         self.assertIn("MBR/SoftDevice", problem)
 
     def test_a_go_image_is_refused_on_the_x1_softdevice(self):
-        # The Go's MCUboot starts at 0x26000, the last page of S140 7.3.0 on an X1.
         problem = mkuf2.check_window([(0x00026000, 0x00034000), (0x00034000, 0x000EA000)], BRAVO)
         self.assertIn("MBR/SoftDevice (S140 7.3.0)", problem)
 
@@ -111,8 +97,6 @@ class RangeGuards(unittest.TestCase):
             self.assertIn("bootloader", problem)
 
     def test_an_image_ending_exactly_at_user_flash_end_is_accepted(self):
-        # The real case: imgtool pads the confirmed image to slot1's length, so
-        # the trailer lands on the last byte before the ceiling.
         for window in (GO, BRAVO):
             self.assertIsNone(mkuf2.check_window([(window.softdevice_end, 0x000EA000)], window))
 
@@ -171,10 +155,8 @@ class Merging(unittest.TestCase):
 
 
 PRODUCTS = pathlib.Path(__file__).resolve().parent.parent / "firmware" / "products"
-# INFO: fc 15nov26 swap-using-offset keeps 2 states per sector (MCUboot bootutil_area.h), each one NVMC write wide
 SWAP_STATES_PER_SECTOR = 2
 NVMC_WRITE_BYTES = 4
-# INFO: fc 15nov26 swap_type, copy_done, image_ok and swap_size at BOOT_MAX_ALIGN 8, then the TLV sizes and the magic
 TRAILER_INFO_BYTES = 4 * 8 + 8 + 16
 
 
@@ -190,7 +172,6 @@ def confirmed_image(window):
     return image
 
 
-# INFO: fc 15nov26 the Adafruit bootloader rewrites the blocks a .uf2 names and keeps every other byte
 def drop_on(flash, uf2_map):
     after = dict(flash)
     after.update(uf2_map)
@@ -214,7 +195,6 @@ class TrailerSector(unittest.TestCase):
                 self.assertEqual({a: byte_map[a] for a in trailer}, trailer)
                 self.assertEqual({byte_map[a] for a in sector if a not in trailer}, {0xFF})
 
-    # The T-Echo that hung on dev-1794: a Bluetooth swap had left its status at 0xE99C8-0xE9D7C.
     def test_a_drop_wipes_the_swap_status_an_earlier_bluetooth_swap_left(self):
         for window in (GO, BRAVO):
             with self.subTest(window=window.softdevice):
@@ -229,7 +209,6 @@ class TrailerSector(unittest.TestCase):
         unconfirmed[GO.user_flash_end - mkuf2.IMAGE_OK_FROM_END] = 0xFF
         self.assertIn("confirmed MCUboot trailer", mkuf2.prepare_drop(unconfirmed, GO))
         self.assertIn("confirmed MCUboot trailer", mkuf2.prepare_drop(span(GO.softdevice_end, 0x100), GO))
-        # A slot that ends a sector early leaves no trailer at USER_FLASH_END.
         short = {a - 0x1000: b for a, b in confirmed_image(GO).items()}
         self.assertIn("0x0EA000", mkuf2.prepare_drop(short, GO))
 
@@ -240,7 +219,6 @@ class TrailerSector(unittest.TestCase):
             ranges = mkuf2.ranges_of(byte_map)
             self.assertEqual(ranges[-1], (window.user_flash_end - mkuf2.TRAILER_SECTOR_BYTES, window.user_flash_end))
 
-    # 192 sectors put the status at 0xE99C8, where the stuck T-Echo's flash held it.
     def test_mcuboot_trailer_and_swap_status_fit_the_blanked_sector(self):
         conf = PRODUCTS / "common" / "sysbuild" / "mcuboot.conf"
         self.assertLessEqual(trailer_bytes(conf), mkuf2.TRAILER_SECTOR_BYTES)
@@ -264,9 +242,6 @@ class IntelHex(unittest.TestCase):
             back = {}
             mkuf2.read_hex(path, back)
         self.assertEqual(back, original)
-        # Type 04 carries the upper 16 bits; the run crosses 0x40000, so the
-        # writer has to emit a second one mid-run or everything after the
-        # boundary reads back 64 KB low.
         records = [line for line in text.splitlines() if line[7:9] == "04"]
         self.assertEqual([line[9:13] for line in records], ["0003", "0004"])
 
@@ -283,8 +258,6 @@ class IntelHex(unittest.TestCase):
                 self.assertEqual(sum(raw) & 0xFF, 0, line)
 
     def test_an_extended_segment_record_offsets_by_sixteen(self):
-        # Type 02 is not what Zephyr emits, and the parser accepts it anyway;
-        # a wrong shift here would place a whole image 15/16ths too low.
         with tempfile.TemporaryDirectory() as d:
             path = pathlib.Path(d) / "seg.hex"
             path.write_text(":020000021000EC\n:0100000041BE\n:00000001FF\n")

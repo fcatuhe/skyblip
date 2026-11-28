@@ -32,7 +32,7 @@ bool recent(const flight::Liftoff& liftoff, uint32_t now_ms) {
     return liftoff.valid && now_ms - liftoff.at_ms < kLiftoffWindowMs;
 }
 
-}  // namespace
+}
 
 void Tracker::observe_own(const model::Ownship& own, uint32_t now_ms) {
     switch (flight::state_from(own.flight_state)) {
@@ -198,4 +198,4 @@ Tracker::Slot* Tracker::find(uint8_t address_mapping_table, uint32_t address) {
     return nullptr;
 }
 
-}  // namespace skyblip::formation
+}

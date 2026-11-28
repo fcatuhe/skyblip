@@ -1,5 +1,3 @@
-// Harness, not a test: the LR2021 driver wired to its model, and a DF17 frame as the air carries
-// it.
 #ifndef SKYBLIP_TEST_SUPPORT_LR2021_RIG_H
 #define SKYBLIP_TEST_SUPPORT_LR2021_RIG_H
 
@@ -30,6 +28,6 @@ inline parts::Lr2021 lr2021_receiving(models::Lr2021& chip) {
     return radio;
 }
 
-}  // namespace skyblip
+}
 
 #endif

@@ -20,7 +20,6 @@ constexpr uint8_t kGroundCapability = 4;
 constexpr uint8_t kAirborneCapability = 5;
 constexpr int32_t kUnknownRangeM = INT32_MAX;
 constexpr int64_t kMicrometresPerMillimetre = 1000;
-// INFO: fc 10nov26 0.1 degree is 194 m of longitude even at 89 degrees, far past any agreement
 constexpr int64_t kFarApart1e7 = 1000000;
 
 int32_t elapsed_ms(uint32_t later_ms, uint32_t earlier_ms) {
@@ -80,7 +79,6 @@ int32_t state_code(AirGround state) { return static_cast<int32_t>(state); }
 bool Assembly::fold(const Message& message, uint32_t at_ms, const Receipt& received,
                     const Reference& reference, Track& out) {
     if (own_address_ != 0 && message.address == own_address_) return false;
-    // INFO: fc 18nov26 a Mode S reply has no position to assemble, so only DF17 is folded
     if (message.kind == Kind::AllCall || message.kind == Kind::Reply) return false;
     Aircraft* aircraft = admit(message, at_ms, reference);
     if (aircraft == nullptr) return false;

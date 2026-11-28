@@ -23,6 +23,6 @@ class FlightTimer {
     bool running_{false};
 };
 
-}  // namespace skyblip::flight
+}
 
 #endif

@@ -8,7 +8,6 @@ class Analytics::Overview::ChartTest < ActiveSupport::TestCase
     assert_equal "0.0,100.0 50.0,50.0 100.0,0.0", chart.lines.sole.points
   end
 
-  # The widest series is drawn first so the narrower lines land on top of it where they coincide.
   test "lines keep the order of the series they come from" do
     chart = chart_of({ pageviews: { "2026-01-01" => 9 }, visits: { "2026-01-01" => 3 } })
 
@@ -19,11 +18,9 @@ class Analytics::Overview::ChartTest < ActiveSupport::TestCase
     chart = chart_of({ visitors: { "2026-01-01" => 1 }, pageviews: { "2026-01-01" => 7 } })
 
     assert_equal [ 10, 5.0, 0 ], chart.axis
-    # 1 and 7 against a shared scale of 10, so 90% and 30% down from the top
     assert_equal [ "0,90.0 100,90.0", "0,30.0 100,30.0" ], chart.lines.map(&:points)
   end
 
-  # The hover band is the full width when there is one bucket, so the mark has to sit in the middle of it.
   test "a single period draws a flat line across the plot and centres its mark" do
     chart = chart_of({ visits: { "2026-01-01" => 3 } })
 

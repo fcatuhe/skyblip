@@ -1,11 +1,3 @@
-"""The companion link's frames: CBOR maps with numbered keys, to and from dicts keyed by name.
-
-The numbers come from schemas/link.v1.json as it stands. The codec accepts only the
-registry's grammar: one map of unsigned keys in ascending order, shortest heads, arguments
-within 32 bits, definite lengths, arrays of unsigned integers only, UTF-8 text, no floats,
-no tags. A frame it decodes is one the unit would read, and one it encodes is one the unit
-could have been sent.
-"""
 import asyncio
 import json
 import pathlib

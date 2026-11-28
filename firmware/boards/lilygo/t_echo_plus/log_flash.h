@@ -16,6 +16,6 @@ constexpr uint32_t kLogSectors = 298;
 static_assert(DT_REG_SIZE(DT_NODELABEL(log_partition)) == kLogSectors * kLogSectorBytes);
 #endif
 
-}  // namespace skyblip::boards::t_echo_plus
+}
 
 #endif

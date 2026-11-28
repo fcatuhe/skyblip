@@ -218,7 +218,6 @@ test('another app holding the unit is named', async () => {
   assert.equal((await until(settled)).notice.key, 'claimed');
 });
 
-// The device page asks for the settings once the unit holds its serial, so activation ends at the unlock.
 test('activating ends on the unlock, reading the address back and writing nothing more', async () => {
   const { unit, activator, until } = await connected();
   activator.activate();

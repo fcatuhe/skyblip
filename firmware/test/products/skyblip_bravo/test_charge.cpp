@@ -1,4 +1,3 @@
-// A switched-off Bravo on the cable: red while it charges, dark once it is charged or unplugged.
 #include "doctest/doctest.h"
 #include "test/support/bravo_rig.h"
 
@@ -27,9 +26,8 @@ void run_until_off(BravoRig& rig) {
     for (int i = 0; i < 2000 && !rig.product.ready_to_power_off(); i++) rig.run_for(10);
 }
 
-}  // namespace
+}
 
-// The X1's charger drives no LED, so a cable into a switched-off Bravo showed nothing at all.
 TEST_CASE("bravo: a cable into a switched-off unit lights the lamp red while the cell charges" *
           doctest::test_suite("main")) {
     BravoRig rig;
@@ -56,7 +54,6 @@ TEST_CASE("bravo: the charge path brings no part up, holds the radio in reset an
     CHECK(rig.platform.annunciator().motor_starts() == 0);
 }
 
-// SYSTEM OFF keeps the GPIOs, so a lamp left lit would run on the cell for days.
 TEST_CASE("bravo: the end of the charge parks the lamp and switches the unit off" *
           doctest::test_suite("main")) {
     BravoRig rig;
@@ -83,7 +80,6 @@ TEST_CASE("bravo: a cable pulled in the charge path switches the unit off, lamp 
     CHECK_FALSE(rig.platform.indicator().lit());
 }
 
-// A cable into a full cell gets a moment for the charger to start, then the unit goes back off.
 TEST_CASE("bravo: a cable into a full cell switches the unit back off, lamp never lit") {
     BravoRig rig;
     cable_wake(rig, events::ChargerLine::Released);
@@ -112,7 +108,6 @@ TEST_CASE("bravo: a press in the charge path brings the device up and signs on" 
     CHECK(rig.platform.radio().listening_for_adsb());
 }
 
-// TLC's NoRetain: a watchdog in the charge path brought the device up on the cable by itself.
 TEST_CASE("bravo: a fault in the charge path restarts into it, not into a running unit" *
           doctest::test_suite("main")) {
     BravoRig rig;
@@ -125,7 +120,6 @@ TEST_CASE("bravo: a fault in the charge path restarts into it, not into a runnin
     CHECK(rig.platform.begins == 0);
 }
 
-// The 2 s hold with the cable in used to end in SYSTEM OFF, dark while the cell charged.
 TEST_CASE("bravo: a switch-off with the cable in restarts into the charge path" *
           doctest::test_suite("main")) {
     for (const bool cable : {false, true}) {
@@ -142,7 +136,6 @@ TEST_CASE("bravo: a switch-off with the cable in restarts into the charge path" 
     }
 }
 
-// TLC's CrashInShutdown: a fault during the park after a 2 s hold came back as a running unit.
 TEST_CASE("bravo: a fault while switching off finishes switching off" *
           doctest::test_suite("main")) {
     for (const bool cable : {false, true}) {

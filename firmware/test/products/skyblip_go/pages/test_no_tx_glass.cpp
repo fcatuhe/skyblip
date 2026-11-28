@@ -1,4 +1,3 @@
-// What the pilot reads when the Go stops transmitting: the mark on every page, the self-test rows.
 #include <cstdint>
 
 #include "core/timing/slot.h"
@@ -21,7 +20,6 @@ bool wears_no_tx(simulator::Simulator& simulator, const char* reason) {
            reads_at(simulator.panel(), go::kNoTxMargin, go::kNoTxReasonY, reason, 1, false);
 }
 
-// INFO: fc 19nov26 the world's own tap and press, and the passes that read them
 uint32_t tap(simulator::Simulator& simulator, uint32_t now_ms) {
     simulator.world().tap_pad();
     run_on(simulator, now_ms, 800);
@@ -34,7 +32,6 @@ uint32_t press(simulator::Simulator& simulator, uint32_t now_ms) {
     return now_ms + 805;
 }
 
-// INFO: fc 19nov26 from the radar: tap to nearby, open its menu, walk to the page's row, open it
 uint32_t open_from_nearby(simulator::Simulator& simulator, uint32_t now_ms, go::MenuRow page) {
     now_ms = tap(simulator, now_ms);
     now_ms = press(simulator, now_ms);
@@ -62,7 +59,7 @@ bool row_reads(simulator::Simulator& simulator, ports::Capability capability, co
     return reads_in(simulator.panel(), text, 0, y, go::kGlassWidth, y + go::kSelfTestRowHeight);
 }
 
-}  // namespace
+}
 
 TEST_CASE("no tx glass: a PPS lost puts NO TX PPS on the radar, then takes it off") {
     simulator::Simulator simulator;
@@ -91,7 +88,6 @@ TEST_CASE("no tx glass: a PPS lost puts NO TX PPS on the radar, then takes it of
     CHECK_FALSE(wears_no_tx(simulator, "PPS"));
 }
 
-// The bursts wait for the edge, and the 10 s hold keeps the mark and the shake off the glass.
 TEST_CASE("no tx glass: a single missing edge stops the bursts for a second, and no mark shows") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -158,7 +154,6 @@ TEST_CASE("no tx glass: in flight the Go shakes once as NO TX appears, not again
     CHECK(simulator.platform().annunciator().guard_cuts() == cuts);
 }
 
-// The case that matters most: a Go that takes off already saying NO TX.
 TEST_CASE("no tx glass: on the ground NO TX appears without a shake, which comes at takeoff") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -228,7 +223,6 @@ TEST_CASE("no tx glass: nearby's Go row reads its figures, and TX OFF once the g
                    go::kNearbyScale));
 }
 
-// Solutions landing 600 ms late date no position, and the glass said nothing of the held ones.
 TEST_CASE(
     "no tx glass: positions held past 5 s put NO TX HELD on the radar, and Status still goes") {
     simulator::Simulator simulator;
@@ -245,7 +239,6 @@ TEST_CASE(
     CHECK(count_payloads(simulator.world().air(), adsl::Packet::kPayloadTypeStatus) > 0);
 }
 
-// The gate stays open on held positions, so the rows that say TX read the held ones as off.
 TEST_CASE("no tx glass: held positions read TX OFF HELD on status, and TX OFF on nearby's Go row") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);

@@ -5,7 +5,6 @@ import { Updater } from '#skyblip/update';
 
 const updaters = [];
 
-// A test that ends while the page awaits a verdict would hold the process open until its deadline.
 afterEach(() => {
   for (const updater of updaters.splice(0)) updater.disconnect();
 });

@@ -13,8 +13,6 @@ Status Drv2605::begin() {
     power_up();
     if (enable_pin_ >= 0) delay_.wait_at_least_us(kPowerUpUs);
 
-    // INFO: fc 20nov26 a zero-length write asks for presence, since an empty bus reads the
-    // pull-ups' 0xFF
     if (!bus_.write(kAddress, nullptr, 0)) return Status::Down;
 
     uint8_t status = 0;
@@ -29,8 +27,6 @@ Status Drv2605::begin() {
         default: return Status::Unsupported;
     }
 
-    // INFO: fc 20nov26 out of software standby first, because the registers below are writable only
-    // awake
     if (!write_register(kRegisterMode, kModeInternalTrigger)) return Status::Down;
     write_register(kRegisterRealTimePlaybackInput, 0x00);
     write_register(kRegisterLibrary, actuator_ == Actuator::Lra ? kLraLibrary : kErmLibraryA);
@@ -47,7 +43,6 @@ Status Drv2605::begin() {
         configure_erm();
     }
 
-    // INFO: fc 20nov26 idle in standby, because an awake driver stage costs milliamps
     write_register(kRegisterMode, kModeStandby);
     ready_ = true;
     return Status::Ok;
@@ -64,14 +59,10 @@ void Drv2605::stop() {
     if (!ready_) return;
     driving_ = false;
     write_register(kRegisterRealTimePlaybackInput, 0x00);
-    // INFO: fc 20nov26 GO is cleared too, so a part left mid-sequence by a reset or a bench effect
-    // falls silent
     write_register(kRegisterGo, 0x00);
     write_register(kRegisterMode, kModeStandby);
 }
 
-// INFO: fc 08nov26 EN held low on a part that answered, which is its own shutdown, and released
-// otherwise, as boot raised it on every board
 void Drv2605::park() {
     stop();
     if (enable_pin_ < 0) return;
@@ -83,7 +74,6 @@ void Drv2605::park() {
     }
 }
 
-// INFO: fc 12nov26 a failed calibration restores the results the part held, which Meshtastic drives
 void Drv2605::calibrate() {
     calibration_ = Calibration{};
     if (!ready_ || driving_ || actuator_ != Actuator::Lra) return;
@@ -121,7 +111,6 @@ void Drv2605::configure_erm() {
     update_register(kRegisterControl3, 0x00, kControl3ErmOpenLoop);
 }
 
-// INFO: fc 12nov26 SLOS854D 9.3.1 step 4: a part with programmed OTP keeps its 0x16 to 0x1A
 void Drv2605::configure_lra() {
     uint8_t control4 = 0;
     otp_programmed_ =
@@ -169,4 +158,4 @@ bool Drv2605::update_register(uint8_t register_address, uint8_t clear_mask, uint
     return write_register(register_address, updated);
 }
 
-}  // namespace skyblip::parts
+}

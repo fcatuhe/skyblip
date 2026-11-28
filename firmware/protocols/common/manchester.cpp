@@ -6,7 +6,6 @@ namespace skyblip::wire {
 
 namespace {
 
-// INFO: fc 09nov26 C.2.1: a 1 goes out as the chips 01 and a 0 as 10, first chip first
 constexpr std::array<uint8_t, 16> encode_table() {
     std::array<uint8_t, 16> table{};
     for (int nibble = 0; nibble < 16; nibble++) {
@@ -18,7 +17,6 @@ constexpr std::array<uint8_t, 16> encode_table() {
     return table;
 }
 
-// INFO: fc 09nov26 a pair of equal chips is neither symbol, so its bit is marked in the high nibble
 constexpr std::array<uint8_t, 256> decode_table() {
     std::array<uint8_t, 256> table{};
     for (int coded = 0; coded < 256; coded++) {

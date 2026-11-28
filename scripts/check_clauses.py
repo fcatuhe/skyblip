@@ -1,22 +1,4 @@
 #!/usr/bin/env python3
-"""Fail if a conformance suite and the clauses of its standard disagree.
-
-    python3 scripts/check_clauses.py
-
-STANDARDS holds one entry per suite. ADS-L's clauses are the `ADS-L.4.SRD860.x.y`
-headings of the committed specification. EN 300 220 and DO-260B cannot be committed
-(docs/reference/README.md), so a `clauses.txt` beside the suite lists `<clause> <heading>`,
-checked against the fetched document when it is present.
-
-Every clause must have a case named `<clause>: what holds`. A clause the firmware does not
-meet gets a doctest::skip() case whose message opens on its kind: "not implemented:",
-"prose:", "paperwork:", "optional:" or "unmeasured:". A clause no case can read, such as
-prose or a field not decoded, is marked in its `clauses.txt` instead, under its line:
-
-    DO-260B 2.2.9.2 Class B Equipment Report Requirements
-      - class B, broadcast only, has no report
-        prose: there is nothing a receiver does for class B
-"""
 import dataclasses
 import functools
 import os

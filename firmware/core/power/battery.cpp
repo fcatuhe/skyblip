@@ -13,7 +13,6 @@ struct Point {
     uint8_t percent;
 };
 
-// INFO: fc 09mar26 textbook, not this pack on this board | 20sep26 README.md
 constexpr Point kDischargeCurve[] = {
     {3200, 0},  {3300, 2},  {3500, 5},  {3600, 12}, {3700, 25}, {3750, 40},  {3800, 55},
     {3850, 65}, {3900, 75}, {3950, 83}, {4000, 89}, {4100, 95}, {4200, 100},
@@ -51,7 +50,7 @@ uint8_t percent_on(const Point (&curve)[N], uint16_t cell_mv) {
     return curve[N - 1].percent;
 }
 
-}  // namespace
+}
 
 uint16_t calibrated_mv(uint16_t raw_mv, int16_t offset_mv) {
     const int32_t trimmed = static_cast<int32_t>(raw_mv) + offset_mv;
@@ -96,4 +95,4 @@ void Gauge::apply(const events::BatterySample& sample) {
     state_.valid = true;
 }
 
-}  // namespace skyblip::power
+}

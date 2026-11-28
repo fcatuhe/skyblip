@@ -1,4 +1,3 @@
-// INFO: fc 15nov26 seven subsystems, adsb only on a 1090 MHz receiver, capture only with a ring
 #ifndef SKYBLIP_CORE_COMMS_DIAGNOSTICS_H
 #define SKYBLIP_CORE_COMMS_DIAGNOSTICS_H
 
@@ -20,12 +19,9 @@ namespace skyblip::comms {
 
 enum class CaptureProfile : uint8_t { Full = 0, PowerRun = 1, FlightRun = 2, Stop = 3 };
 
-// INFO: fc 15nov26 the words the capture prompt on the glass names them by
 const char* capture_profile_word(CaptureProfile profile);
 
-// INFO: fc 20nov26 two writers, the product's collector and ConfigService, so no number has a copy
 struct Diagnostics {
-    // INFO: fc 20nov26 the link refuses the dump until this moves, the proof a collector is wired
     uint32_t refreshes{0};
     uint32_t uptime_s{0};
 
@@ -71,7 +67,6 @@ struct Diagnostics {
     uint32_t gnss_raises{0};
     uint32_t gnss_raise_fallbacks{0};
     bool gnss_identified{false};
-    // INFO: fc 20nov26 points at the driver's own buffer, which outlives every reader
     const char* gnss_firmware{""};
     gnss::FixReject gnss_reject{gnss::FixReject::None};
     uint32_t gnss_rejected{0};
@@ -124,7 +119,6 @@ struct Diagnostics {
     bool die_valid{false};
 };
 
-// INFO: fc 20nov26 rounded away from zero, and only here, so every reply rounds alike
 int whole_celsius(int16_t temperature_dc);
 
 class DiagnosticsReport {
@@ -132,16 +126,12 @@ class DiagnosticsReport {
     enum class Group : uint8_t { System, Radio, Traffic, Gnss, Power, Adsb, Capture };
     static constexpr int kGroupCount = 7;
 
-    // INFO: fc 20nov26 a buffer bound only: a frame never outgrows the negotiated payload
     static constexpr int kFrameBytes = 384;
-    // INFO: fc 19nov26 add() drops a field past this, so a frames test keeps the widest under it
     static constexpr int kMaxFields = 96;
 
-    // INFO: fc 20oct26 command is what the reply answers under: radio asks for one group
     DiagnosticsReport(const Diagnostics& diagnostics, link::Command command);
     DiagnosticsReport(const Diagnostics& diagnostics, link::Command command, Group only);
 
-    // INFO: fc 20oct26 whole maps with command, group, part and more, never two groups in one
     bool fits(int payload_bytes) const;
     bool exhausted() const { return at_ >= count_; }
     int next_frame(int payload_bytes, uint8_t* out, int capacity);
@@ -150,8 +140,6 @@ class DiagnosticsReport {
     enum class Kind : uint8_t { Unsigned, Integer, Boolean, Text, UnsignedArray };
     enum class Array : uint8_t { AdsbRssi, AdsbFormats };
 
-    // INFO: fc 21nov26 every value fits 32 bits and every key a byte, so a field is 8 bytes on
-    // silicon
     struct Field {
         uint8_t key;
         Kind kind;
@@ -173,7 +161,6 @@ class DiagnosticsReport {
     int field_bytes(const Field& field) const;
 
     link::Command command_;
-    // INFO: fc 11nov26 array fields read these copies, so a refresh never changes a dump being sent
     static constexpr int kAdsbRssiCount = ports::AdsbReceiverStatistics::kRssiBuckets;
     uint32_t adsb_rssi_[kAdsbRssiCount]{};
     uint32_t adsb_formats_[adsb::kDownlinkFormats]{};
@@ -183,9 +170,8 @@ class DiagnosticsReport {
     int part_{0};
 };
 
-// INFO: fc 05aug26 refreshed every second, because the link may ask at any instant
 constexpr uint32_t kDiagnosticsRefreshPeriodMs = 1000;
 
-}  // namespace skyblip::comms
+}
 
 #endif

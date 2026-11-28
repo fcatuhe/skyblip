@@ -6,7 +6,6 @@ import { decode, encode } from '#skyblip/cbor';
 const hex = text => Uint8Array.from(text.match(/../g) || [], pair => parseInt(pair, 16));
 const toHex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
 
-// RFC 8949 Appendix A, the items both directions agree on.
 const VECTORS = [
   [0, '00'],
   [1, '01'],

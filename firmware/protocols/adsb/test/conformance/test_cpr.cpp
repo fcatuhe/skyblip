@@ -1,4 +1,3 @@
-// DO-260B A.1.7: compact position reporting, encoded as the clause says and decoded back.
 #include <cmath>
 #include <cstdint>
 #include <initializer_list>

@@ -20,7 +20,7 @@ void add(ports::BootloaderKeys& keys, const ports::SigningKeyHash& key) {
     keys.keys[keys.count++] = key;
 }
 
-}  // namespace
+}
 
 bool find_bootloader_keys(ImageReader& bootloader, ports::BootloaderKeys& out) {
     out = {};
@@ -35,4 +35,4 @@ bool find_bootloader_keys(ImageReader& bootloader, ports::BootloaderKeys& out) {
     return out.count > 0;
 }
 
-}  // namespace skyblip::dfu
+}

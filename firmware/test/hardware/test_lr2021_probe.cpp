@@ -1,4 +1,3 @@
-// What the LR2021 says about itself once a second, so a capture can tell why Bravo hears nothing.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -22,7 +21,7 @@ void hear_one(models::Lr2021& part, Lr2021& radio) {
     REQUIRE(radio.poll(frame, sizeof(frame)).type == Lr2021EventType::Frame);
 }
 
-}  // namespace
+}
 
 TEST_CASE("lr2021: bring-up clears the reset source its own NRESET pulse left in the status") {
     models::Lr2021 part;
@@ -46,7 +45,6 @@ TEST_CASE("lr2021: a probe reads the mode, the noise, the part's own count and t
     CHECK(probe.reset == ports::ReceiverReset::None);
     CHECK(probe.packets == 2);
     CHECK(probe.errors == 0);
-    // 203 half-dB steps is -101.5 dBm, read in whole dB toward zero.
     CHECK(probe.noise_dbm == -101);
     CHECK(probe.threshold_dbm == models::Lr2021::kDefaultThresholdDbm);
     CHECK(probe.front_end_kept);
@@ -96,7 +94,6 @@ TEST_CASE("lr2021: a part the probe found reset is brought up again at the next 
     CHECK(radio.part_resets() == 1);
 }
 
-// Before the probe, a re-arm sent SetRx to a part that had lost its modem, and Bravo stayed deaf.
 TEST_CASE("lr2021: a silent part that reset itself is not merely re-armed") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);

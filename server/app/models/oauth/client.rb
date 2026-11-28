@@ -53,7 +53,6 @@ class OAuth::Client < ApplicationRecord
       nil
     end
 
-    # INFO: fc 13oct26 RFC 8252 7.3: a native client listens on whatever loopback port is free, so only the port may differ
     def same_redirect?(registered, candidate)
       if self.class.loopback?(registered)
         self.class.loopback?(candidate) && candidate.userinfo.nil? && candidate.fragment.nil? &&

@@ -13,7 +13,6 @@ class OAuth::TokensControllerTest < ActionDispatch::IntegrationTest
     assert tokens["refresh_token"].present?
   end
 
-  # Whoever reads the production log must not find a code and its verifier side by side.
   test "a token exchange logs neither the code nor the verifier" do
     code = approve(client_id: CLAUDE_CODE).fetch("code")
 
@@ -25,7 +24,6 @@ class OAuth::TokensControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes log, code_verifier
   end
 
-  # RFC 6749 3.2: parameters in the query string would land in the access logs of Caddy and kamal-proxy.
   test "a token request with its parameters in the query string is refused, and the code stays unspent" do
     code = approve(client_id: CLAUDE_CODE).fetch("code")
 
@@ -45,7 +43,6 @@ class OAuth::TokensControllerTest < ActionDispatch::IntegrationTest
     assert_equal "invalid_grant", response.parsed_body["error"]
   end
 
-  # OAuth 2.1 4.1.3: a code presented twice was stolen, so the connection it gave dies, as on a reused refresh token.
   test "a code redeemed twice is refused, and the connection it gave is revoked" do
     code = approve(client_id: CLAUDE_CODE).fetch("code")
     first = redeem(code, client_id: CLAUDE_CODE)
@@ -58,7 +55,6 @@ class OAuth::TokensControllerTest < ActionDispatch::IntegrationTest
     assert_empty users(:francois).oauth_grants
   end
 
-  # A spent code sits in browser history, so holding one without the verifier must not cut the person's agent off.
   test "a spent code presented without its verifier is refused, and the tokens it gave keep working" do
     code = approve(client_id: CLAUDE_CODE).fetch("code")
     first = redeem(code, client_id: CLAUDE_CODE)
@@ -98,7 +94,6 @@ class OAuth::TokensControllerTest < ActionDispatch::IntegrationTest
     assert_not_equal tokens.fetch("refresh_token"), response.parsed_body.fetch("refresh_token")
   end
 
-  # Rotation is how a stolen refresh token shows: the thief and the agent cannot both use it.
   test "a refresh token used twice revokes the connection" do
     tokens = connect(client_id: CLAUDE_CODE)
     post oauth_token_path, params: { grant_type: "refresh_token", refresh_token: tokens.fetch("refresh_token"),
@@ -113,7 +108,6 @@ class OAuth::TokensControllerTest < ActionDispatch::IntegrationTest
     assert_empty users(:francois).oauth_grants
   end
 
-  # An admin's approval is who may read: an agent must not keep reading by refreshing forever.
   test "refreshing never stretches a connection past its approval, the admin approves again" do
     tokens = connect(client_id: CLAUDE_CODE)
 
@@ -168,7 +162,6 @@ class OAuth::TokensControllerTest < ActionDispatch::IntegrationTest
     assert_equal "invalid_target", response.parsed_body["error"]
   end
 
-  # Taking a client off the list must cut the agents already connected, not leave them reading until they lapse.
   test "a client taken off the list loses its connection, at /admin/mcp and at the token endpoint" do
     tokens = connect(client_id: CLAUDE_CODE)
 

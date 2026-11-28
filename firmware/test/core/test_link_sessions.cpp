@@ -1,4 +1,3 @@
-// Both platforms drive this object, so the lifecycle rules are proved here once.
 #include "core/comms/link_sessions.h"
 #include "core/events/link.h"
 #include "doctest/doctest.h"
@@ -34,7 +33,6 @@ TEST_CASE("link sessions: a connect and a disconnect arrive as one ordered pair"
     CHECK_FALSE(sessions.pop(event));
 }
 
-// An iOS central connects first and exchanges the MTU afterwards.
 TEST_CASE("link sessions: a late MTU exchange refreshes the session it belongs to") {
     LinkSessions sessions;
     sessions.connected(7, ports::kMinimumLinkPayloadBytes);
@@ -86,7 +84,6 @@ TEST_CASE("link sessions: a disconnect for a session that was never up is ignore
     CHECK_FALSE(sessions.pop(event));
 }
 
-// The whole point of the table: a yoke tablet and a pocket phone, neither closing the other.
 TEST_CASE("link sessions: a second central joins, and the first one stays up" *
           doctest::test_suite("main")) {
     LinkSessions sessions;
@@ -110,7 +107,6 @@ TEST_CASE("link sessions: a second central joins, and the first one stays up" *
     CHECK(sessions.count() == 1);
 }
 
-// One NMEA frame is formatted once for every central, so it has to fit the narrowest.
 TEST_CASE("link sessions: the payload figure is the smallest central connected") {
     LinkSessions sessions;
     CHECK(sessions.payload_bytes() == ports::kMinimumLinkPayloadBytes);
@@ -127,7 +123,6 @@ TEST_CASE("link sessions: the payload figure is the smallest central connected")
     CHECK(sessions.payload_bytes() == 244);
 }
 
-// A central the table has no room for must not become a session a service answers.
 TEST_CASE("link sessions: a central beyond the table is refused and counted") {
     LinkSessions sessions;
     for (uint16_t i = 1; i <= LinkSessions::kMaxSessions; i++) sessions.connected(i, 244);
@@ -161,9 +156,8 @@ LinkEvent down_of(LinkSessions& sessions, uint16_t session_id) {
     return event;
 }
 
-}  // namespace
+}
 
-// The measure behind small_mtu: which side started the exchange, and what the link carried.
 TEST_CASE("link sessions: a link nobody exchanged ends at twenty bytes, neither side named") {
     LinkSessions sessions;
     sessions.connected(1, ports::kMinimumLinkPayloadBytes);
@@ -187,7 +181,6 @@ TEST_CASE("link sessions: an exchange the unit did not answer for is the central
     CHECK(down_of(sessions, 2).mtu_exchange_started_by == events::MtuExchangeStarter::Central);
 }
 
-// Zephyr calls att_mtu_updated for the unit's own exchange too, just before its response callback.
 TEST_CASE("link sessions: the unit's own exchange is the unit's, and a crossed one is both") {
     LinkSessions alone;
     alone.connected(1, ports::kMinimumLinkPayloadBytes);
@@ -209,7 +202,6 @@ TEST_CASE("link sessions: the unit's own exchange is the unit's, and a crossed o
     CHECK(both.payload_bytes == 182);
 }
 
-// Silicon names a session by its controller slot, so the next phone may come up under the same id.
 TEST_CASE("link sessions: a session id used again names a new connection, its own repeats do not") {
     LinkSessions sessions;
     CHECK(sessions.connection(1) == 0);
@@ -233,7 +225,6 @@ TEST_CASE("link sessions: a session id used again names a new connection, its ow
     CHECK(sessions.connection(1) != sessions.connection(2));
 }
 
-// A paired Go keeps one connection for its Bravo, which phones must never take (#178).
 TEST_CASE("link sessions: a reserved peer connection leaves phones one fewer, Bravo away or not" *
           doctest::test_suite("main")) {
     LinkSessions sessions;
@@ -281,7 +272,6 @@ TEST_CASE("link sessions: a session already up comes up again past a reservation
     CHECK(sessions.refused() == 0);
 }
 
-// Bravo's side of #192: its pinned Go is a session, so the kept slot is named by address.
 TEST_CASE("link sessions: a slot kept for a named central admits it past the phone ceiling") {
     constexpr events::BluetoothAddress kGo{1, {0x5B, 0x1C, 0x44, 0x55, 0x66, 0xD7}};
     LinkSessions sessions;

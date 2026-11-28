@@ -11,7 +11,6 @@
 namespace skyblip::traffic {
 
 constexpr uint32_t kTargetForgetReports = 6;
-// INFO: fc 12nov26 our second lags our clock by one, a paired Bravo's runs one ahead: no further
 constexpr int32_t kReceptionAheadCeilingS = 2;
 constexpr uint32_t kAirborneTargetForgetS = kTargetForgetReports * adsl::kAirborneReportPeriodS;
 constexpr uint32_t kGroundTargetForgetS = kTargetForgetReports * adsl::kGroundReportPeriodS;
@@ -40,6 +39,6 @@ inline uint32_t direct_preferred_max_age_s(const model::AircraftObservation& obs
     return period_s > alert_s ? period_s : alert_s;
 }
 
-}  // namespace skyblip::traffic
+}
 
 #endif

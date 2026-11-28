@@ -23,9 +23,7 @@ constexpr int kValueGap = 7;
 constexpr int kTitleGap = 4;
 constexpr int kTickLength = 4;
 constexpr int kTicks = 12;
-// INFO: fc 20nov26 one mark per 100 ft, so the hands line up with them
 constexpr int kAltitudeTicks = 10;
-// INFO: fc 20nov26 card letters stay upright, because a turned 5x7 glyph is unreadable
 constexpr int kCardRadius = kDialRadius - 7;
 constexpr int kIndexTableLength = 5;
 constexpr int kNeedleLength = kDialRadius - 6;
@@ -68,7 +66,6 @@ constexpr int kReferenceInnerRadius = 7;
 constexpr int kReferenceOuterRadius = 20;
 constexpr int kReferenceDotRadius = 2;
 
-// INFO: fc 20nov26 rounded both ways, since integer division truncates and pulls a mark inward
 int radial_half(int32_t radius_in_halves, int32_t axis) {
     const int32_t product = radius_in_halves * axis;
     return (product + (product < 0 ? -wire::kTrigOne : wire::kTrigOne)) / (2 * wire::kTrigOne);
@@ -106,7 +103,6 @@ void centred_value(ui::Canvas& canvas, int centre_x, int row, bool valid, int32_
     value_text(canvas, centre_x, row, text);
 }
 
-// INFO: fc 20nov26 stepped in half-pixels along the radius, since rounding both ends tilts a mark
 void radial_mark(ui::Canvas& canvas, int centre_x, int centre_y, int16_t angle, int from_radius,
                  int to_radius) {
     const int32_t unit_x = wire::sine(angle), unit_y = wire::cosine(angle);
@@ -197,7 +193,6 @@ void horizon(ui::Canvas& canvas, int centre_x, int centre_y, int32_t pitch_deg, 
             if (((x + y) & 1) == 0) canvas.set_pixel(x, y, true);
         }
     }
-    // INFO: fc 20nov26 the wing bars stay solid over sky and ground alike
     for (int i = kReferenceInnerRadius; i <= kReferenceOuterRadius; i++) {
         canvas.set_pixel(centre_x - i, centre_y, true);
         canvas.set_pixel(centre_x + i, centre_y, true);
@@ -268,14 +263,12 @@ int32_t flight_path_deg(int32_t climb_fpm, int32_t speed_kt) {
            wire::kAngle16PerTurn;
 }
 
-// INFO: fc 20nov26 tan(bank) = omega * V / g, which in deg/s and knots is turn_dps * kt / 1093
 int32_t inferred_bank_deg(int32_t turn_dps, int32_t speed_kt) {
     if (speed_kt <= 0) return 0;
     return (static_cast<int32_t>(arctangent(turn_dps * speed_kt, 1093)) * 360) /
            wire::kAngle16PerTurn;
 }
 
-// INFO: fc 11oct26 on the cable the divider reads the USB rail, so the dial reads it as that
 void battery_dial(ui::Canvas& canvas, int centre_x, int row, const SixPackSnapshot& snapshot) {
     char text[8];
     int written = 0;
@@ -294,7 +287,7 @@ void battery_dial(ui::Canvas& canvas, int centre_x, int row, const SixPackSnapsh
     value_text(canvas, centre_x, row, text);
 }
 
-}  // namespace
+}
 
 void draw_sixpack(ui::Canvas& canvas, const SixPackSnapshot& snapshot) {
     canvas.clear(true);
@@ -317,8 +310,7 @@ void draw_sixpack(ui::Canvas& canvas, const SixPackSnapshot& snapshot) {
     dead_sector(canvas, kCentreX[0], kCentreY[0], kAsiZeroDeg + kAsiSpanDeg, kAsiZeroDeg);
     needle(canvas, kCentreX[0], kCentreY[0],
            kAsiZeroDeg + (std::clamp<int32_t>(speed, 0, speed_full) * kAsiSpanDeg) / speed_full,
-           kNeedleLength,
-           /*thick=*/false, /*cleared=*/true);
+           kNeedleLength, false, true);
     centred_value(canvas, kCentreX[0], 0, snapshot.fix_valid, speed, false);
 
     battery_dial(canvas, kCentreX[1], 0, snapshot);
@@ -328,8 +320,7 @@ void draw_sixpack(ui::Canvas& canvas, const SixPackSnapshot& snapshot) {
     const int32_t on_scale = altitude_ft < 0 ? 0 : altitude_ft;
     needle(canvas, kCentreX[2], kCentreY[0],
            ((on_scale % kAltitudeThousandsPerTurn) * 360) / kAltitudeThousandsPerTurn,
-           kShortNeedleLength,
-           /*thick=*/true);
+           kShortNeedleLength, true);
     needle(canvas, kCentreX[2], kCentreY[0],
            ((on_scale % kAltitudeHundredsPerTurn) * 360) / kAltitudeHundredsPerTurn, kNeedleLength);
     centred_value(canvas, kCentreX[2], 0, snapshot.fix_valid, altitude_ft, false);
@@ -345,9 +336,8 @@ void draw_sixpack(ui::Canvas& canvas, const SixPackSnapshot& snapshot) {
 
     dial(canvas, kCentreX[2], 1, "VS FPM", 0);
     vsi_face(canvas, kCentreX[2], kCentreY[1]);
-    needle(canvas, kCentreX[2], kCentreY[1], vsi_deg(climb_fpm), kNeedleLength, /*thick=*/false,
-           /*cleared=*/true);
+    needle(canvas, kCentreX[2], kCentreY[1], vsi_deg(climb_fpm), kNeedleLength, false, true);
     centred_value(canvas, kCentreX[2], 1, snapshot.climb_valid, climb_figure_fpm(climb_fpm), true);
 }
 
-}  // namespace skyblip::go
+}

@@ -20,7 +20,6 @@ class OAuth::Client::DocumentTest < ActiveSupport::TestCase
     end
   end
 
-  # ChatGPT on the web signs its token requests with a key, and skyBlip takes public clients alone.
   test "ChatGPT's own web document is refused, for it is not a public client" do
     error = assert_raises(OAuth::Error) do
       vcr("oauth/chatgpt.com") { OAuth::Client::Document.fetch("https://chatgpt.com/oauth/client.json") }

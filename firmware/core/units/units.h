@@ -121,13 +121,11 @@ constexpr MetresPerSecond to_mps(MillimetresPerSecond speed) {
 }
 constexpr MetresPerSecond to_mps(QuarterMetresPerSecond speed) { return to_mps(to_mm_s(speed)); }
 
-// INFO: fc 18sep26 1 m/s = 1.94384 kt = 3.6 km/h, rounded: truncated, 60 kt flown reads 59
 constexpr Knots to_knots(MillimetresPerSecond speed) {
     return Knots(static_cast<int32_t>(
         wire::divide_rounded<int64_t>(static_cast<int64_t>(speed.value) * 194384, 100000000)));
 }
 constexpr Knots to_knots(QuarterMetresPerSecond speed) { return to_knots(to_mm_s(speed)); }
-// INFO: fc 10nov26 a knot is 1852 m an hour, 4630/9 mm/s, and a foot a minute 5.08 mm/s
 constexpr MillimetresPerSecond to_mm_s(Knots speed) {
     return MillimetresPerSecond(wire::divide_rounded(speed.value * 4630, 9));
 }
@@ -193,6 +191,6 @@ constexpr CentiDegrees centi_degrees_of_angle16(uint16_t angle16) {
         kCentiDegreesPerTurn));
 }
 
-}  // namespace skyblip
+}
 
 #endif

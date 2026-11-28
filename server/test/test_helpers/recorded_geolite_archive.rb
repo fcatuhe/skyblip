@@ -1,7 +1,6 @@
 require "rubygems/package"
 require_relative "maxmind_database_file"
 
-# INFO: fc 25nov26 the GeoLite licence forbids publishing the database, so a recording keeps MaxMind's answers around a stand-in archive
 module RecordedGeoliteArchive
   BUILD_EPOCH = Time.utc(2026, 11, 24).to_i
 

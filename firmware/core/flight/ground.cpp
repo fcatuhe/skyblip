@@ -14,4 +14,4 @@ void GroundLatch::update(FlightState reported) {
         state_ = FlightState::Unknown;
 }
 
-}  // namespace skyblip::flight
+}

@@ -71,6 +71,6 @@ class Tracker {
     bool own_grounded_{false};
 };
 
-}  // namespace skyblip::formation
+}
 
 #endif

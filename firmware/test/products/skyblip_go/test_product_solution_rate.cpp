@@ -1,4 +1,3 @@
-// The Go asks its L76K for 2 Hz, because the ADS-L it transmits dates positions to quarters.
 #include <cstdint>
 
 #include "doctest/doctest.h"

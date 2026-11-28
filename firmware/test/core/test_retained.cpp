@@ -1,4 +1,3 @@
-// The byte GPREGRET2 keeps through SYSTEM OFF and a reset, and what a stranger's byte reads as.
 #include "core/power/retained.h"
 #include "doctest/doctest.h"
 
@@ -18,7 +17,6 @@ TEST_CASE("retained: every value a unit keeps reads back as it was written") {
             }
 }
 
-// A power-on clears the register, so a unit with nothing to keep must read the same as a new one.
 TEST_CASE("retained: nothing kept is a cleared register") {
     CHECK(encode(Retained{}) == 0);
     const Retained cleared = decode(0);
@@ -27,7 +25,6 @@ TEST_CASE("retained: nothing kept is a cleared register") {
     CHECK(cleared.underway == Underway::Running);
 }
 
-// The images before the Underway bits kept their glass bits under the magic 0xa8.
 TEST_CASE("retained: a byte under another magic reads as nothing kept") {
     for (const uint8_t byte : {uint8_t{0xa9}, uint8_t{0xab}, uint8_t{0xaf}, uint8_t{0xff}}) {
         CAPTURE(int(byte));

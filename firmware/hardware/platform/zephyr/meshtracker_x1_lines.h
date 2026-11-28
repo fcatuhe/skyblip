@@ -23,7 +23,6 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 12nov26 the X1's own lines, driven alone by the smoke image and held by Bravo's platform
 class MeshtrackerX1Lines {
    public:
     Status begin() {
@@ -34,8 +33,6 @@ class MeshtrackerX1Lines {
         return Status::Ok;
     }
 
-    // INFO: fc 12nov26 the button and the charger lines alone, which a refused wake needs and no
-    // more
     Status begin_inputs() {
         if (!device_is_ready(gpio0_) || !device_is_ready(gpio1_)) return Status::Down;
         if (!input(button_) || !input(charge_status_) || !input(charge_done_)) return Status::Down;
@@ -100,7 +97,6 @@ class MeshtrackerX1Lines {
     Gpio gpio_{gpio0_, gpio1_};
     Delay delay_{};
     I2c sensor_i2c_{sensor_i2c_device_};
-    // INFO: fc 11nov26 P1.05 enables a DRV2605, so this motor stands in until the board attaches it
     PinMotor motor_{haptic_enable_};
     Annunciator annunciator_{buzzer_, motor_};
     Indicator indicator_{led_green_, led_red_, led_blue_};
@@ -111,6 +107,6 @@ class MeshtrackerX1Lines {
     bool storage_mounted_{false};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

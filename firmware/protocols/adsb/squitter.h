@@ -22,7 +22,6 @@ inline void seal(uint8_t* frame) {
 
 constexpr uint8_t kFrameChipBytes = 2 * kFrameBytes;
 
-// INFO: fc 10nov26 1090 sends a 1 as the chips 10, the inverse of manchester_encode's ADS-L table
 inline void chips_of(const uint8_t* frame, uint8_t* chips) {
     wire::manchester_encode(frame, kFrameBytes, chips);
     for (uint8_t i = 0; i < kFrameChipBytes; i++) chips[i] = static_cast<uint8_t>(~chips[i]);
@@ -56,7 +55,6 @@ inline Squitter squitter(uint32_t address, uint8_t capability, uint8_t type_code
     return frame;
 }
 
-// INFO: fc 10nov26 the closed form of DO-260B draft A.1.7.2 d, so the decoder's table is checked
 inline int longitude_zones_closed_form(double latitude) {
     const double absolute = std::fabs(latitude);
     if (absolute == 0) return 59;
@@ -68,7 +66,6 @@ inline int longitude_zones_closed_form(double latitude) {
         std::floor(2 * pi / std::acos(1 - (1 - std::cos(pi / 30)) / (cosine * cosine))));
 }
 
-// INFO: fc 10nov26 DO-260B draft A.1.7.3 in floating point, sending 17 of the 19 surface bits
 inline Cpr cpr_encode(double latitude, double longitude, bool odd, bool surface) {
     const double turn = 360.0;
     const double steps = surface ? 524288.0 : 131072.0;
@@ -96,7 +93,6 @@ inline void set_cpr(Squitter& frame, const Cpr& cpr) {
     set_message_bits(frame, 40, 56, cpr.longitude_cpr);
 }
 
-// INFO: fc 10nov26 a Q-bit altitude counts 25 ft steps from -1000 ft, with the Q bit after 4 bits
 inline uint32_t altitude_field(int32_t feet) {
     const uint32_t steps = static_cast<uint32_t>((feet + 1000 + 12) / 25);
     return ((steps >> 4) << 5) | 0x10u | (steps & 0xFu);
@@ -187,7 +183,6 @@ inline Squitter operational_status(uint32_t address, uint8_t capability, uint8_t
     return frame;
 }
 
-// INFO: fc 18nov26 Mode S overlays a 24-bit value on the parity of a frame of 7 or 14 bytes
 inline void overlay_parity(Squitter& frame, uint8_t bytes, uint32_t overlay) {
     const uint8_t data_bytes = static_cast<uint8_t>(bytes - 3);
     const uint32_t parity = wire::crc24_compute(frame.bytes, data_bytes) ^ overlay;
@@ -205,7 +200,6 @@ inline Squitter all_call(uint32_t address, uint8_t capability, uint8_t interroga
     return frame;
 }
 
-// INFO: fc 18nov26 the AC field is the 12-bit ES altitude with a zero M bit after A4
 inline uint32_t altitude_code(int32_t feet) {
     const uint32_t field = altitude_field(feet);
     return ((field >> 6) << 7) | (field & 0x3Fu);

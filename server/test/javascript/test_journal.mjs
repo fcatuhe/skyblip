@@ -24,7 +24,6 @@ test('a browser is named by eight Crockford letters, which pilots read as two gr
   assert.equal(supportCodeOf(null), null);
 });
 
-// The CNIL lets a tracker live 13 months from the visit that set it, never renewed by the next.
 test('the support code is minted once, read back by the next page, and minted again 13 months later', () => {
   const { journal: first, shelf } = journal();
   const code = first.browser;
@@ -37,7 +36,6 @@ test('the support code is minted once, read back by the next page, and minted ag
   assert.notEqual(later.browser, code);
 });
 
-// A pilot at the airfield has no network, and the journal waits for one rather than losing what went wrong.
 test('an entry waits in the outbox until the server takes it, across a reload', async () => {
   let online = false;
   const sent = [];
@@ -80,7 +78,6 @@ test('a send that throws keeps the entries for the next try', async () => {
   assert.equal(failing.pending, 1);
 });
 
-// A browser refuses a keepalive fetch over 64 KB, and the server answers 413 to a larger post.
 function keepalive(batches) {
   return async batch => {
     if (new TextEncoder().encode(JSON.stringify(batch)).length > 64 * 1024) throw new TypeError('Failed to fetch');

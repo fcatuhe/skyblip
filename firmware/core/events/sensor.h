@@ -18,7 +18,6 @@ struct AccelerometerSample {
     uint32_t at_ms;
 };
 
-// INFO: fc 28nov26 Unread on a board whose charger status pin does not reach the SoC
 enum class ChargerLine : uint8_t { Unread, Charging, Released };
 
 struct BatterySample {
@@ -27,6 +26,6 @@ struct BatterySample {
     ChargerLine charger{ChargerLine::Unread};
 };
 
-}  // namespace skyblip::events
+}
 
 #endif

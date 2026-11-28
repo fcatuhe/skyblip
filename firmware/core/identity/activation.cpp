@@ -25,4 +25,4 @@ int bluetooth_name(char* out, int capacity, const char* product, const Activatio
     return written;
 }
 
-}  // namespace skyblip::identity
+}
