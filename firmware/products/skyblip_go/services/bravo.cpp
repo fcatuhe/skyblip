@@ -347,6 +347,7 @@ comms::BravoState BravoService::state_now() const {
         return counted_on() ? BravoState::GpsOff : BravoState::WaitingGpsOff;
     if (!dated) return counted_on() ? BravoState::NoUtc : BravoState::WaitingUtc;
     if (!placed) return BravoState::FindsFix;
+    if (!times_bravo_traffic()) return BravoState::Untimed;
     return power::needs_charge(health_.power_level) ? BravoState::CellLow : BravoState::Live;
 }
 

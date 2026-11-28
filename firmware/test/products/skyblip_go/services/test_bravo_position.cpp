@@ -86,6 +86,20 @@ TEST_CASE("bravo position: a Go whose Bravo has no fix either reads its own stag
     CHECK(flight.reads("FINDS FIX"));
 }
 
+// The Go times Bravo's ADS-B on its own UTC second, so without one a B over an empty sky would lie.
+TEST_CASE("bravo position: a Go that never had UTC shows no B, and blames nothing on its Bravo") {
+    PairedFlight flight;
+    flight.simulator.world().gnss().time_lost = true;
+    flight.simulator.world().set_fix(false);
+    flight.run_until(16000);
+    REQUIRE_FALSE(flight.go().own.utc_valid);
+    CHECK(flight.reads("BRAVO GPS"));
+    CHECK(flight.go().bravo == comms::BravoState::Untimed);
+    CHECK_FALSE(go::marks_bravo_live(flight.glass()));
+    CHECK_FALSE(go::corner_reads(flight.glass(), "BRAVO"));
+    CHECK_FALSE(go::corner_reads(flight.glass(), "BRAVO", false));
+}
+
 // A Bravo's own fix travels in its health, and a Go reads back what the Bravo wrote.
 TEST_CASE("bravo position: health carries Bravo's fix, and a half position is refused whole") {
     comms::PeerHealth health{};

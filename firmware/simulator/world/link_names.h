@@ -245,8 +245,9 @@ inline constexpr Value kBravoValues[] = {
     {"waiting_utc", 8},
     {"finds_fix", 9},
     {"cell_low", 10},
+    {"untimed", 11},
 };
-inline constexpr Enumeration kBravo{kBravoValues, 10};
+inline constexpr Enumeration kBravo{kBravoValues, 11};
 
 inline constexpr Value kUtcSourceValues[] = {
     {"own", 0},

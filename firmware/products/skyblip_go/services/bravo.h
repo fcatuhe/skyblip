@@ -107,6 +107,7 @@ class BravoService : public runtime::Service {
     void fold(const comms::PeerObservation& peer, uint32_t now_ms);
     void log(BravoVerdict verdict, const comms::PeerObservation* peer, uint32_t now_ms);
     std::optional<uint32_t> second_edge_ms(uint32_t at_s, uint32_t now_ms) const;
+    bool times_bravo_traffic() const;
     comms::BravoState state_now() const;
     static bool dates_its_traffic(const comms::PeerHealth& health);
     void came_up(uint16_t payload_bytes, uint32_t now_ms);

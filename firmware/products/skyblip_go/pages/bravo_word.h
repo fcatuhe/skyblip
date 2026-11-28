@@ -19,6 +19,7 @@ inline const char* bravo_word(comms::BravoState state) {
         case comms::BravoState::FindsFix: return gnss::stage_name(gnss::Stage::Solving);
         case comms::BravoState::Live:
         case comms::BravoState::CellLow:
+        case comms::BravoState::Untimed:
         case comms::BravoState::Unpaired: break;
     }
     return nullptr;

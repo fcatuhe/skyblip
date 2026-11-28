@@ -212,6 +212,7 @@ constexpr bool on_the_wire(comms::BravoState value) {
         case comms::BravoState::WaitingUtc:
         case comms::BravoState::FindsFix:
         case comms::BravoState::CellLow:
+        case comms::BravoState::Untimed:
             return true;
         case comms::BravoState::Unpaired:
             return false;
@@ -456,6 +457,7 @@ static_assert(code(comms::BravoState::WaitingGpsOff) == 7, "bravo waiting_gps_of
 static_assert(code(comms::BravoState::WaitingUtc) == 8, "bravo waiting_utc");
 static_assert(code(comms::BravoState::FindsFix) == 9, "bravo finds_fix");
 static_assert(code(comms::BravoState::CellLow) == 10, "bravo cell_low");
+static_assert(code(comms::BravoState::Untimed) == 11, "bravo untimed");
 static_assert(on_the_wire(comms::BravoState::Waiting), "bravo");
 
 static_assert(code(comms::UtcSource::Own) == 0, "utc_source own");

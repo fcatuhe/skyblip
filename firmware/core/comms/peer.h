@@ -154,7 +154,9 @@ enum class BravoState : uint8_t {
     WaitingGpsOff = 7,
     WaitingUtc = 8,
     FindsFix = 9,
-    CellLow = 10
+    CellLow = 10,
+    // INFO: fc 28nov26 Bravo exports, but the Go has no UTC second to time its ADS-B on
+    Untimed = 11
 };
 
 constexpr bool lost(BravoState state) {
@@ -171,7 +173,9 @@ constexpr bool relaying(BravoState state) {
     return state == BravoState::Live || state == BravoState::CellLow;
 }
 
-constexpr bool dated(BravoState state) { return relaying(state) || state == BravoState::FindsFix; }
+constexpr bool dated(BravoState state) {
+    return relaying(state) || state == BravoState::FindsFix || state == BravoState::Untimed;
+}
 
 Result<link::Command> peer_command(ConstByteSpan frame);
 // INFO: fc 11nov26 Invalid without protocol_version, Unsupported for one this build does not speak

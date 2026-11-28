@@ -3669,6 +3669,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "cell_low",
           "code": 10,
           "mirrors": "CellLow"
+        },
+        {
+          "name": "untimed",
+          "code": 11,
+          "mirrors": "Untimed"
         }
       ]
     },
