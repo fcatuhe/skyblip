@@ -30,8 +30,8 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
     static constexpr uint8_t kFifoFull = 0x08;
     static constexpr uint8_t kFifoOverflow = 0x10;
     static constexpr uint32_t kSleepableHoldUs = 1000;
-    // INFO: fc 27nov26 Semtech's lr20xx_workarounds.c: the part's own OOK threshold at 3076 kHz
-    static constexpr int16_t kDefaultThresholdDbm = -106;
+    // INFO: fc 28nov26 every probe of a Bravo read -105 at 3076 kHz, where Semtech's table says -106
+    static constexpr int16_t kDefaultThresholdDbm = -105;
 
     void set(int pin, bool level) override {
         if (pin != reset_pin) return;

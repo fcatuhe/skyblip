@@ -18,7 +18,7 @@ class Sky:
         self.at_s = START_S
         self.totals = dict.fromkeys(check.WIDE_COUNTERS + check.NARROW_COUNTERS, 0)
         self.receiver = {"listening": True, "irq_armed": True, "probed": True,
-                         "noise_dbm": -118, "threshold_dbm": -106, "part_mode": "receive",
+                         "noise_dbm": -118, "threshold_dbm": -105, "part_mode": "receive",
                          "part_reset": "none", "front_end_kept": True, "gain_step": 13}
         self.reception = {"aircraft": 3, "tracked": 3, "reference": "own", "fix_valid": True}
         self.loop = {"passes": 104, "worst_pass_us": 8000, "worst_service": "adsb"}

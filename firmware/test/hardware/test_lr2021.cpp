@@ -152,7 +152,7 @@ TEST_CASE("lr2021: the driver leaves the part its own detection threshold") {
     CHECK(part.masks.count(chip::kOokThresholdRegister) == 0);
     ports::ReceiverProbe probe{};
     REQUIRE(radio.sample(probe) == Status::Ok);
-    CHECK(probe.threshold_dbm == -106);
+    CHECK(probe.threshold_dbm == -105);
 }
 
 TEST_CASE("lr2021: receive is continuous, with the FIFO's level alone on the IRQ line" *
