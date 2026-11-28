@@ -73,6 +73,7 @@ Status Lr2021::probe() {
 
 Status Lr2021::begin() {
     reset_owed_ = false;
+    rearm_unproven_ = false;
     unsound_frames_ = 0;
     since_sound_ms_ = 0;
     const Status status = bring_up();
@@ -219,7 +220,8 @@ bool Lr2021::service(uint32_t elapsed_ms, uint32_t silence_ceiling_ms) {
     }
     if (out_of_receive_ms_ < lr2021::kReceiveLossCeilingMs && since_frame_ms_ < silence_ceiling_ms)
         return false;
-    if (rearm() != Status::Ok) (void)reinitialise();
+    // INFO: fc 28nov26 a re-arm no sound frame proved earns a bring-up next, as ADSBee escalates
+    if (rearm_unproven_ || rearm() != Status::Ok) (void)reinitialise();
     return true;
 }
 
@@ -228,6 +230,7 @@ void Lr2021::screened(uint8_t frames, uint8_t sound) {
     if (sound != 0) {
         unsound_frames_ = 0;
         since_sound_ms_ = 0;
+        rearm_unproven_ = false;
     } else {
         unsound_frames_ += frames;
     }
@@ -413,6 +416,7 @@ Status Lr2021::configure_ook() {
 
 Status Lr2021::rearm() {
     rearms_++;
+    rearm_unproven_ = true;
     since_frame_ms_ = 0;
     return restart_receive();
 }

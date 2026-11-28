@@ -66,6 +66,47 @@ TEST_CASE("lr2021: a part read in Rx again within the second is left alone") {
     CHECK(radio.rearms() == 0);
 }
 
+// TLA+ found a part on a lost setup that hands up nothing re-armed every 30 s, deaf for good.
+TEST_CASE("lr2021: a re-arm due while no sound frame came since the last is a bring-up") {
+    models::Lr2021 part;
+    Lr2021 radio = lr2021_receiving(part);
+    CHECK(radio.service(kSilenceCeilingMs, kSilenceCeilingMs));
+    CHECK(radio.rearms() == 1);
+    radio.screened(kBatchFrames, 0);
+    CHECK(radio.service(kSilenceCeilingMs, kSilenceCeilingMs));
+    CHECK(radio.rearms() == 1);
+    CHECK(radio.resets() == 1);
+    CHECK(part.listening_for_adsb());
+
+    CHECK(radio.service(kSilenceCeilingMs, kSilenceCeilingMs));
+    CHECK(radio.rearms() == 2);
+    CHECK(radio.resets() == 1);
+}
+
+TEST_CASE("lr2021: a sound frame after a re-arm keeps the next one a re-arm") {
+    models::Lr2021 part;
+    Lr2021 radio = lr2021_receiving(part);
+    CHECK(radio.service(kSilenceCeilingMs, kSilenceCeilingMs));
+    radio.screened(1, 1);
+    CHECK(radio.service(kSilenceCeilingMs, kSilenceCeilingMs));
+    CHECK(radio.rearms() == 2);
+    CHECK(radio.resets() == 0);
+}
+
+TEST_CASE("lr2021: a part that falls out of Rx again before a sound frame is brought up") {
+    models::Lr2021 part;
+    Lr2021 radio = lr2021_receiving(part);
+    uint8_t frame[adsb::kFrameBytes]{};
+    for (int fall = 0; fall < 2; fall++) {
+        part.mode = models::Lr2021::Mode::StandbyRc;
+        (void)radio.poll(frame, sizeof(frame));
+        CHECK(radio.service(chip::kReceiveLossCeilingMs, kSilenceCeilingMs));
+    }
+    CHECK(radio.rearms() == 1);
+    CHECK(radio.resets() == 1);
+    CHECK(hears(part, radio));
+}
+
 // A part in Rx on a lost setup or a shifted FIFO reads healthy, and only the frames show it.
 TEST_CASE("lr2021: a thousand frames with no sound one bring the part up from NRESET") {
     models::Lr2021 part;
