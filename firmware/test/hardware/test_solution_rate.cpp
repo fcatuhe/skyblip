@@ -1,4 +1,3 @@
-// The product asks the solution rate it needs, and a part runs it or refuses it in plain sight.
 #include "doctest/doctest.h"
 #include "hardware/parts/ag3335/ag3335.h"
 #include "hardware/parts/ag3335/model.h"
@@ -16,9 +15,8 @@ namespace {
 constexpr ports::SolutionRate kSecond = ports::SolutionRate::Second;
 constexpr ports::SolutionRate kHalf = ports::SolutionRate::Half;
 
-}  // namespace
+}
 
-// A product that transmits ADS-L builds only on a receiver asked for, and able to solve, 2 Hz.
 static_assert(common::solution_rate_serves<parts::L76k>(go::kRadioProtocols, kHalf));
 static_assert(!common::solution_rate_serves<parts::L76k>(go::kRadioProtocols, kSecond));
 static_assert(!common::solution_rate_serves<parts::Ag3335>(go::kRadioProtocols, kHalf));
@@ -50,7 +48,6 @@ TEST_CASE("l76k: asked for two solutions a second, the part is asked $PCAS02,500
     CHECK(gnss.solving_half_seconds());
 }
 
-// A rate the AG3335 driver cannot run is a fault on the self-test and in the dump, not a 1 Hz unit.
 TEST_CASE("ag3335: asked for two a second, the driver configures nothing and publishes no fix") {
     models::Ag3335 chip;
     parts::Ag3335 gnss(kHalf, chip);

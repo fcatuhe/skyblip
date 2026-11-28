@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for link_registry.py: the check that holds the generated files to the registry.
-
-    python3 scripts/test_link_registry.py
-
-Stdlib, and a C++ compiler (CXX names it) for the mirrors.
-"""
 import os
 import pathlib
 import subprocess
@@ -30,7 +24,6 @@ class Check(unittest.TestCase):
     def test_the_committed_files_are_what_the_registry_writes(self):
         self.assertEqual(link_registry.stale(EXPECTED, link_registry.committed), [])
 
-    # A whitespace-blind comparison passed an enumeration named "unknown_ command".
     def test_a_space_inside_a_javascript_string_is_a_stale_module(self):
         read = committed_with(link_registry.JAVASCRIPT_MODULE, '"unknown_command"',
                               '"unknown_ command"')
@@ -58,7 +51,6 @@ class Mirrors(unittest.TestCase):
         result = compiled(link_registry.mirrors_test(link_registry.load()))
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    # The static_asserts only ran registry to C++: an enumerator the registry lacked passed.
     def test_a_cpp_enumerator_the_registry_lacks_fails_the_build(self):
         registry = link_registry.load()
         registry["enums"]["reset"]["values"].pop()
@@ -73,7 +65,6 @@ def status_key(registry, name):
 
 
 class HostKeys(unittest.TestCase):
-    # keys_within() reads one bit a key from a uint64_t, so a host frame key numbered 64 has none.
     def test_a_host_frame_key_numbered_64_is_refused(self):
         registry = link_registry.load()
         unlock = next(frame for frame in registry["frames"] if frame["command"] == "unlock")
@@ -83,14 +74,6 @@ class HostKeys(unittest.TestCase):
 
 
 class Registry(unittest.TestCase):
-    def test_a_frame_or_a_key_without_a_description_is_named(self):
-        registry = link_registry.load()
-        self.assertEqual(check_link_registry.undescribed(registry), [])
-        del status_key(registry, "upload")["description"]
-        del next(frame for frame in registry["frames"] if frame["command"] == "get")["description"]
-        self.assertEqual(check_link_registry.undescribed(registry), ["get", "status.upload"])
-
-    # The status frame is pushed to phones unasked: a key renamed, reordered or made optional fails here.
     def test_the_status_writer_is_held_to_the_keys_the_registry_gives_the_frame(self):
         source = check_link_registry.STATUS_WRITER.read_text(encoding="utf-8")
         registry = link_registry.load()

@@ -1,4 +1,3 @@
-// The sensor hub on the board: probed, booted while the device flies, then read.
 #include <string>
 
 #include "boards/lilygo/t_echo_plus/board.h"
@@ -38,7 +37,7 @@ bool last_sample(bus::GoBus& bus, events::AccelerometerSample& out) {
     return any;
 }
 
-}  // namespace
+}
 
 TEST_CASE("board: a sensor hub that answers and names itself is an inclinometer") {
     platform::host::Platform platform;
@@ -72,7 +71,6 @@ TEST_CASE("board: a plain T-Echo has nothing at 0x28 and no inclinometer") {
     CHECK_FALSE(ports::has(board.capabilities(), ports::Capability::Inclinometer));
 }
 
-// The chip is a quarter turn from the case and face down with it: +X is up, +Y right, +Z forward.
 TEST_CASE("board: the chip's axes are turned into the case's before anything reads them" *
           doctest::test_suite("main")) {
     platform::host::Platform platform;
@@ -168,7 +166,7 @@ std::string hex_prefix(const Sha256::Digest& digest) {
     return out;
 }
 
-}  // namespace
+}
 
 TEST_CASE("board: a full image keeps a copy of the hub's image on flash once it is confirmed") {
     platform::host::Platform platform;

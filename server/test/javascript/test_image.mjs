@@ -37,7 +37,6 @@ test('a protected area cut short or with an entry overrunning it reads as no pin
   const bytes = signedImage(VERSION, IMAGE_BYTES, { imu: { pin: BLOB_PIN, full: false } });
   assert.deepEqual(readImage(bytes.subarray(0, bytes.length - 50)).imu, { pin: null, full: null });
   const overrun = Uint8Array.from(bytes);
-  // The pin's length field ends 40 (trailer with its key hash) + 5 (full entry) + 32 (pin) bytes from the end.
   new DataView(overrun.buffer).setUint16(overrun.length - (40 + 5 + 32 + 2), 0x4000, true);
   assert.deepEqual(readImage(overrun).imu, { pin: null, full: null });
   assert.deepEqual(readImage(Uint8Array.from(bytes).fill(0xff, 8, 16)).imu, { pin: null, full: null });

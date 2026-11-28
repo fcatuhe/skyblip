@@ -8,7 +8,6 @@ namespace skyblip::adsl {
 
 namespace {
 
-// INFO: fc 13nov26 Issue 2 split broader Issue 1 classes, and a model plane has no Issue 1 code
 uint8_t issue1_category(uint8_t category) {
     switch (category) {
         case 14: return 0;
@@ -19,7 +18,7 @@ uint8_t issue1_category(uint8_t category) {
     }
 }
 
-}  // namespace
+}
 
 std::optional<uint8_t> status_max_version(const Packet& clear) {
     if (clear.payload_type != Packet::kPayloadTypeStatus) return std::nullopt;
@@ -38,7 +37,6 @@ bool close_client(int32_t horizontal_m, int32_t vertical_m, int32_t closing_mm_s
     return closing_mm_s > 0 && int64_t{horizontal_m} * 1000 < int64_t{kCloseTcpaS} * closing_mm_s;
 }
 
-// INFO: fc 13nov26 0xFFFFFE is one step from a real 0xFFFFFF, well inside any accuracy claimed
 bool issue1_form(Packet& packet, std::optional<uint32_t> vfom_cm) {
     if (!packet.is_position()) return false;
     if (packet.has_issue2_motion_marker()) return false;

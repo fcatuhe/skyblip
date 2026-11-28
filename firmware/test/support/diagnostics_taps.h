@@ -1,4 +1,3 @@
-// Harness, not a test: a rig armed, taxied and stopped, and the records its taps left asked after.
 #ifndef SKYBLIP_TEST_SUPPORT_DIAGNOSTICS_TAPS_H
 #define SKYBLIP_TEST_SUPPORT_DIAGNOSTICS_TAPS_H
 
@@ -58,6 +57,6 @@ inline std::vector<diagnostics::Record> armed_taxi(Rig& rig, uint32_t seconds) {
     return captured(rig);
 }
 
-}  // namespace skyblip
+}
 
 #endif

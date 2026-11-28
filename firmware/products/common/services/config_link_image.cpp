@@ -57,7 +57,6 @@ void ConfigLinkService::load_image_state() {
     publish_image_state();
 }
 
-// INFO: fc 07sep26 written in the same pass as trigger(), so no reboot can fall between them
 void ConfigLinkService::install() {
     const ports::SwapRequest request = context_.roles.dfu.request_swap();
     record_update(request);
@@ -83,8 +82,6 @@ void ConfigLinkService::record_update(const ports::SwapRequest& request) {
     keep_settings_for_a_revert();
 }
 
-// INFO: fc 26sep26 a snapshot that failed costs only the restore, and the reverted image says
-// defaults
 void ConfigLinkService::keep_settings_for_a_revert() {
     uint8_t blob[kBlobBytes];
     const size_t length = store_.to_blob(blob, sizeof(blob));
@@ -97,7 +94,6 @@ void ConfigLinkService::keep_settings_for_a_revert() {
 }
 
 void ConfigLinkService::forget_update() {
-    // INFO: fc 23sep26 a failed erase leaves the record for the next boot, which forgets it again
     if (update_recorded_) (void)context_.roles.key_value.erase(kUpdateKey);
     update_recorded_ = false;
     update_record_ = dfu::UpdateRecord{};
@@ -109,12 +105,10 @@ void ConfigLinkService::publish_image_state() {
     config_.set_install_report(reported_ ? &report_ : nullptr);
 }
 
-// INFO: fc 07sep26 a solution need not be a fix: an RMC with status V still proves the UART
 dfu::Proof ConfigLinkService::proof() const {
     const bus::State& state = context_.state;
     if (!state.started) return dfu::Proof::Booted;
     if (state.flight.gnss_solutions == 0) return dfu::Proof::Started;
-    // INFO: fc 03oct26 a base image that cannot boot its hub is reverted, to the image that could
     if (!state.imu.bootable) return dfu::Proof::GnssHeard;
     if (ports::has(context_.roles.capabilities, ports::Capability::Display) &&
         !state.panel_presented)
@@ -146,7 +140,6 @@ void ConfigLinkService::load_report() {
                 dfu::from_blob(blob, blob_bytes, report_);
 }
 
-// INFO: fc 13nov26 at most six unplaced writes, once after an install, so one may cost a dwell
 void ConfigLinkService::write_report() {
     uint8_t blob[dfu::kInstallReportBytes];
     const size_t blob_bytes = dfu::to_blob(report_, blob, sizeof(blob));
@@ -158,7 +151,6 @@ void ConfigLinkService::note_proof(dfu::Proof reached) {
     if (reported_ && report_.proved(reached)) write_report();
 }
 
-// INFO: fc 13nov26 also erases what an older image left, and NVS writes nothing for a missing key
 void ConfigLinkService::forget_report() {
     (void)context_.roles.key_value.erase(kReportKey);
     reported_ = false;
@@ -166,4 +158,4 @@ void ConfigLinkService::forget_report() {
     config_.set_install_report(nullptr);
 }
 
-}  // namespace skyblip::common
+}

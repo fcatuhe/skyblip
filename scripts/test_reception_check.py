@@ -1,4 +1,3 @@
-"""reception_check.py names a Bravo's outages and what its receiver and reception records blame."""
 import pathlib
 import sys
 import unittest
@@ -12,8 +11,6 @@ START_S = 1_800_000_000
 
 
 class Sky:
-    """A Full capture's receiver and reception records, a second at a time."""
-
     def __init__(self):
         self.records = [{"index": 0, "type": "boot", "at_s": START_S, "utc_dated": True}]
         self.at_s = START_S
@@ -274,7 +271,6 @@ class Outages(unittest.TestCase):
         sky.screening = {"fifo_peak_frames": 17, "queue_peak_frames": 63}
         sky.seconds(15, frames=1200, part_packets=1200, unsupported=1100, **screened)
         report = sky.report()
-        # 34 seconds subtracted from 35 records: the first only sets the counters' base.
         self.assertIn("  screened: 714 of 19140 frames to the decoder (340 squitters, 68 all-calls, "
                       "272 replies, 34 one bit and 0 two bits off, repaired), 204 refused for "
                       "parity", report)

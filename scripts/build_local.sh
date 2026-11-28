@@ -1,20 +1,4 @@
 #!/usr/bin/env bash
-# Build product images off the committed tip of local main, into builds/.
-#
-#   scripts/build_local.sh [product...]     skyblip_go when none is named
-#   scripts/build_local.sh skyblip_go skyblip_bravo
-#
-# It runs what the product-image CI job runs, through scripts/build_image.sh. The first run
-# bootstraps a Zephyr workspace and the SDK in ~/.local/opt. It builds a detached worktree of
-# SKYBLIP_REF, never the checkout you are editing.
-#
-#   SKYBLIP_REF          what to build (default main, e.g. HEAD, a tag, a sha)
-#   SKYBLIP_WORKSPACE    worktree + west workspace (default ~/.cache/skyblip/west)
-#   SKYBLIP_SIGNING_KEY  MCUboot signing key, generated once if absent
-#   SKYBLIP_PUBLIC_KEY   fail unless the image verifies against it (release.yml)
-#   SKYBLIP_CHANNEL      development (default) or production, read by build_image.sh
-#   SKYBLIP_PRISTINE=1   throw the build directory away first
-#   SKYBLIP_UPDATE=1     re-run west update even if the manifest has not moved
 set -euo pipefail
 
 if [ $# -gt 0 ]; then products=("$@"); else products=(skyblip_go); fi
@@ -25,7 +9,6 @@ workspace=${SKYBLIP_WORKSPACE:-$HOME/.cache/skyblip/west}
 key=${SKYBLIP_SIGNING_KEY:-$HOME/.config/skyblip/local-signing.pem}
 west=$workspace/.venv/bin/west
 python=$workspace/.venv/bin/python3
-# INFO: fc 20nov26 Zephyr's CMake searches here for an SDK, so the build needs no path to it
 sdk_base=$HOME/.local/opt
 
 require_host_tools() {
@@ -40,7 +23,6 @@ require_host_tools() {
   fi
 }
 
-# INFO: fc 20nov26 resolve the ref in this checkout, because the worktree's HEAD is the previous build's commit
 checkout_ref() {
   local commit
   commit=$(git -C "$repo" rev-parse --verify "$ref^{commit}")
@@ -52,7 +34,6 @@ checkout_ref() {
   fi
 }
 
-# INFO: fc 20nov26 west lives in the workspace's venv so a system python upgrade cannot break the toolchain
 install_west() {
   [ -x "$west" ] && return
   echo "== creating the build virtualenv"
@@ -60,7 +41,6 @@ install_west() {
   "$python" -m pip install --quiet --upgrade pip west
 }
 
-# INFO: fc 20nov26 Zephyr and its modules are pinned, so the update is keyed on the manifest's hash
 update_workspace() {
   [ -d "$workspace/.west" ] || "$west" init -l "$workspace/firmware"
   local stamp=$workspace/.west/skyblip-manifest.sha256 manifest
@@ -76,7 +56,6 @@ update_workspace() {
   echo "$manifest" > "$stamp"
 }
 
-# INFO: fc 20nov26 this is west sdk install without setup.sh, which refuses to run without wget
 install_sdk() {
   local version sdk_dir host release downloads minimal toolchain file
   version=$(cat "$workspace/zephyr/SDK_VERSION")
@@ -105,7 +84,6 @@ install_sdk() {
   rm -rf "$downloads"
 }
 
-# INFO: fc 20nov26 keep this key, because a unit takes an update only from the key that signed its image
 create_signing_key() {
   [ -f "$key" ] && return
   mkdir -p "$(dirname "$key")"
@@ -122,7 +100,6 @@ update_workspace
 install_sdk
 create_signing_key
 
-# INFO: fc 20nov26 build_image.sh empties out/ for each product, so copy each before building the next
 mkdir -p "$repo/builds"
 for product in "${products[@]}"; do
   slug=${product//_/-}

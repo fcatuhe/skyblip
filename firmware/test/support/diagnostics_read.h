@@ -1,5 +1,3 @@
-// Harness, not a test: the decoders of what core/diagnostics encodes. The device never reads a
-// record back.
 #ifndef SKYBLIP_TEST_SUPPORT_DIAGNOSTICS_READ_H
 #define SKYBLIP_TEST_SUPPORT_DIAGNOSTICS_READ_H
 
@@ -440,6 +438,6 @@ inline bool read(const Record& record, Drain& out) {
     return true;
 }
 
-}  // namespace skyblip::diagnostics
+}
 
 #endif

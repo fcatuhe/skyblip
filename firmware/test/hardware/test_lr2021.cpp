@@ -1,4 +1,3 @@
-// What the LR2021 driver asks of the part, in what order, and what it hands up from 1090 MHz.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -29,7 +28,7 @@ uint32_t address_in(const uint8_t* frame) {
 
 AdsbAir identification(uint32_t address) { return adsb_air(adsb::squitter(address, 5, 4)); }
 
-}  // namespace
+}
 
 TEST_CASE("lr2021: bring-up holds NRESET for 100 us and reads the version before anything else") {
     models::Lr2021 part;
@@ -59,7 +58,6 @@ TEST_CASE("lr2021: a part that does not answer version 1.24 is not an LR2021") {
     CHECK(lr2021_for(fitted).probe() == Status::Ok);
 }
 
-// RadioLib waits up to 3 s for the boot calibration, and the datasheet names no figure.
 TEST_CASE("lr2021: BUSY that never falls after reset times out at the boot ceiling") {
     models::Lr2021 part;
     part.busy_stuck = true;
@@ -125,7 +123,6 @@ TEST_CASE("lr2021: the modem is SoftRF's 1090 MHz OOK receiver, in the part's Ma
     CHECK(part.command_order(chip::kCalibFe) < part.command_order(chip::kSetRfFrequency));
 }
 
-// The detector matches its pattern first bit first (DS 16.3.8), and the air sends the preamble.
 TEST_CASE("lr2021: the detection pattern is the 8 us ADS-B preamble, first chip first") {
     uint16_t air = 0;
     for (int bit = 0; bit < chip::kAdsbPreambleChips; bit++)
@@ -145,7 +142,6 @@ TEST_CASE("lr2021: the front end goes in by masked write after the frequency") {
     CHECK(part.command_order(chip::kSetRfFrequency) > part.command_order(chip::kCalibFe));
 }
 
-// Session 36 on bravo-d582: -106 dBm against -110 gave +1.05 +- 0.87 squitters a second.
 TEST_CASE("lr2021: the driver leaves the part its own detection threshold") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);
@@ -188,7 +184,6 @@ TEST_CASE("lr2021: the part's 14 Manchester bytes come up as the frame the decod
     CHECK(radio.poll(frame, sizeof(frame)).type == Lr2021EventType::None);
 }
 
-// A quiet sky is swept on a timer, and only a FIFO filling toward its 18 frames wakes the host.
 TEST_CASE("lr2021: the IRQ line rises at the FIFO's tenth frame, and a drain lowers it") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);
@@ -203,7 +198,6 @@ TEST_CASE("lr2021: the IRQ line rises at the FIFO's tenth frame, and a drain low
     CHECK_FALSE(radio.irq_asserted());
 }
 
-// Session 13 measured 1.18 ms a wake, so a sweep with nothing new costs one read and no more.
 TEST_CASE("lr2021: a poll with no new frame reads the part's count and stops there") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);
@@ -214,7 +208,6 @@ TEST_CASE("lr2021: a poll with no new frame reads the part's count and stops the
     CHECK(part.commands_seen.back() == chip::kGetOokRxStats);
 }
 
-// With no sync word, every downlink format lands, and the decoder tells them apart.
 TEST_CASE("lr2021: an all-call reply goes up as well as a squitter" * doctest::test_suite("main")) {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);
@@ -270,7 +263,6 @@ TEST_CASE("lr2021: two frames read in one wake come out oldest first, the RSSI o
     CHECK(radio.poll(frame, sizeof(frame)).type == Lr2021EventType::None);
 }
 
-// Session 10 on bravo-d582 cost 0.47 ms a frame with one FIFO read and a snapshot each.
 TEST_CASE("lr2021: a wake reads every frame its snapshot vouched for in one FIFO transfer") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);
@@ -323,7 +315,6 @@ TEST_CASE("lr2021: chips with no preamble in them are not a frame" * doctest::te
     CHECK(radio.poll(frame, sizeof(frame)).type == Lr2021EventType::None);
 }
 
-// The frame behind it was drained in an earlier read, so an empty FIFO proves no loss.
 TEST_CASE("lr2021: an RxDone with nothing in the FIFO is no frame, no drop and no clear") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);
@@ -398,7 +389,6 @@ TEST_CASE("lr2021: a TCXO that never starts refuses the bring-up, a calibration 
     CHECK(radio.begin() == Status::Down);
     CHECK(radio.start_receive() == Status::Invalid);
 
-    // 1090 MHz is past the LF path's 960 MHz, so an image calibration error is expected and logged.
     models::Lr2021 out_of_band;
     out_of_band.calibration_errors = 0x0080;
     Lr2021 receiving = lr2021_for(out_of_band);

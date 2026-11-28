@@ -1,4 +1,3 @@
-// The ball, end to end: a hub on the bus, a rudder mistake, ink on the glass.
 #include <cstdio>
 #include <string>
 
@@ -18,7 +17,6 @@ constexpr int kTurnCoordinatorCentreY = 133;
 constexpr int kBallY = kTurnCoordinatorCentreY + 18;
 constexpr uint32_t kBootToBallMs = 4000;
 
-// The chip is a quarter turn from the case and face down with it (imu_mount.h): +X up, +Y right.
 void fly_uncoordinated(Rig& rig, int16_t right_mg) {
     rig.platform.chips().imu.set_acceleration(1000, right_mg, 0);
 }
@@ -29,7 +27,7 @@ bool ink_between(const go::Glass& canvas, int from_x, int to_x, int y) {
     return false;
 }
 
-}  // namespace
+}
 
 TEST_CASE("inclinometer: a hub that boots gives the six-pack its cage and its ball") {
     Rig rig;
@@ -95,7 +93,6 @@ TEST_CASE("inclinometer: the status page names the stage the hub stopped in") {
     CHECK(reads_in(rig.product.screen().framebuffer(), "IMU RUN DOWN", 0, 55, 200, 70));
 }
 
-// The milliamp the gyroscope costs is never spent: virtual sensor 13 is never subscribed.
 TEST_CASE("inclinometer: the hub runs no gyroscope, and the turn rate comes off the fix") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -146,7 +143,7 @@ std::string update_frame(Rig& rig, uint32_t at_ms) {
     return rig.last_on(events::Endpoint::Config);
 }
 
-}  // namespace
+}
 
 TEST_CASE("inclinometer: a base image with no hub image on flash says so on the status page") {
     Rig rig;
@@ -201,7 +198,6 @@ TEST_CASE("inclinometer: the phone is told what the flash holds for the hub") {
     CHECK(update_frame(plain, 200).find("\"imu\":\"none\"") != std::string::npos);
 }
 
-// The bootloader reverts it on the next reset, to the image before, which booted the hub.
 TEST_CASE("inclinometer: a base image that cannot boot its hub never confirms itself") {
     Rig rig;
     rig.platform.set_imu_firmware_linked(false);

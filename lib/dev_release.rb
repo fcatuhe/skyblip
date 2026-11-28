@@ -68,7 +68,6 @@ class DevRelease
       ].compact.join("\n")
     end
 
-    # INFO: fc 15nov26 gh appends --generate-notes below --notes, so the notes are generated apart to put the changes above the products
     def changes_since(previous, sha:, repository:)
       firmware = FirmwareChanges.new(repository:, tag:, previous:, sha:).pull_requests
       [

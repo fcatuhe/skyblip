@@ -8,7 +8,6 @@ module Maxmind
       def lookup(ip) = reader&.lookup(ip)
 
       private
-        # INFO: fc 28nov26 each process reads the database into memory once, so a download reaches the visits at the next restart
         def reader
           @reader ||= (MaxMindDB.new(database_path.to_s) if database_path.exist?)
         end
@@ -36,7 +35,6 @@ module Maxmind
 
         Maxmind::Archive.new(tar_gz, checksum:).extract_to(database_path)
 
-        # INFO: fc 17oct26 the mtime carries the CDN's Last-Modified, so stale? compares without opening the database
         FileUtils.touch(database_path, mtime: remote_last_modified)
       end
 
@@ -63,7 +61,6 @@ module Maxmind
       def response_to(method, url, authenticated: true, redirects: 3)
         uri = URI(url)
         request = method.new(uri)
-        # INFO: fc 25nov26 the licence key goes to MaxMind only, never to the storage host it redirects to
         request.basic_auth(account_id, license_key) if authenticated
         response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { it.request(request) }
 

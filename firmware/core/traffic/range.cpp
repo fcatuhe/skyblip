@@ -27,12 +27,11 @@ bool range_to(const model::Ownship& own, const model::AircraftObservation& obser
 
 namespace {
 
-// INFO: fc 15nov26 a target with no altitude may be at ours, so it ranks inside the window
 bool in_window(const RangeRow& row) {
     return !row.up_valid || (row.up_m < 0 ? -row.up_m : row.up_m) <= kAdvisoryAltitudeM;
 }
 
-}  // namespace
+}
 
 bool outranks(const RangeRow& row, const RangeRow& other) {
     if (row.alarm_level != other.alarm_level) return row.alarm_level > other.alarm_level;
@@ -63,4 +62,4 @@ int rank_by_relevance(const TrafficTable& table, const CallsignTable& callsigns,
     return count;
 }
 
-}  // namespace skyblip::traffic
+}

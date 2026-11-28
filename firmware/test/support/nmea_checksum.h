@@ -1,4 +1,3 @@
-// Harness, not a test: the checksum a sentence carries, recomputed from its body, or sealed on.
 #ifndef SKYBLIP_TEST_SUPPORT_NMEA_CHECKSUM_H
 #define SKYBLIP_TEST_SUPPORT_NMEA_CHECKSUM_H
 
@@ -17,7 +16,6 @@ inline bool checksum_ok(const std::string& sentence) {
     return static_cast<uint8_t>(std::stoi(hex, nullptr, 16)) == sum;
 }
 
-// A body between '$' and '*', sealed into the sentence a receiver would send.
 inline std::string checksummed(const std::string& body) {
     uint8_t sum = 0;
     for (const char character : body) sum ^= static_cast<uint8_t>(character);
@@ -26,6 +24,6 @@ inline std::string checksummed(const std::string& body) {
     return "$" + body + tail;
 }
 
-}  // namespace skyblip
+}
 
 #endif

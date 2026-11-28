@@ -1,4 +1,3 @@
-// A busy link sends the claim holder's verdict before a refusal waiting for another phone.
 #include <string>
 
 #include "core/events/link.h"
@@ -19,10 +18,8 @@ bool told(Rig& rig, uint16_t session, const std::string& text) {
     return false;
 }
 
-}  // namespace
+}
 
-// The settings changed while the page waited in "confirming" for a verdict dropped behind the
-// refusal.
 TEST_CASE("companion link: the holder hears its verdict while a refusal waits for another phone") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

@@ -1,4 +1,3 @@
-// The two rings on one partition: what a claim costs, what a refused write keeps.
 #include <algorithm>
 #include <cstring>
 #include <string>
@@ -19,11 +18,9 @@ constexpr uint32_t kFlightSession = kBaseUtcS;
 constexpr uint32_t kCaptureSession = 9000;
 constexpr int kClaimCostMs =
     static_cast<int>(store::kSectorEraseCostMs + 2 * store::kSlotWriteCostMs);
-// The last phase of the uplink dwell a claim still finishes a retune before its end.
 constexpr int kLastClaimPhaseMs =
     timing::dwell_of(timing::kUplinkWindowMs).end_ms - timing::kSwitchRetuneMs - kClaimCostMs;
 
-// One sector of the partition answers every read Status::Down, the boot-scan fault.
 class BlindSectorFlash : public platform::host::FlashRegion {
    public:
     BlindSectorFlash(uint32_t sectors, uint32_t blind) : FlashRegion(sectors), blind_(blind) {}
@@ -37,7 +34,6 @@ class BlindSectorFlash : public platform::host::FlashRegion {
     const uint32_t blind_;
 };
 
-// One sector of the partition refuses its next erase, or its next header write.
 class FaultySectorFlash : public platform::host::FlashRegion {
    public:
     FaultySectorFlash(uint32_t sectors, uint32_t faulty) : FlashRegion(sectors), faulty_(faulty) {}
@@ -116,7 +112,6 @@ store::SectorHeader flights_label(uint32_t sequence) {
     return header;
 }
 
-// Reads a three-sector flight over a link that takes two frames, then holds the next.
 void start_flight_read(StoreRig& rig) {
     const uint32_t slots = rig.pool.slots_per_sector();
     rig.flights.begin_session(kFlightSession);
@@ -164,9 +159,8 @@ int erased_records_sent(const StoreRig& rig) {
     return erased;
 }
 
-}  // namespace
+}
 
-// A flight whose opening sector was recycled under it is a suffix, and must never list as a flight.
 TEST_CASE("record store: a flights session that lost its first sector is listed truncated") {
     platform::host::FlashRegion flash{3};
     StoreRig rig{flash};
@@ -218,7 +212,6 @@ TEST_CASE("record store: a capture that lost its first sector is listed truncate
     CHECK(rig.pool.allocator().lost_sectors(store::SectorOwner::Diagnostics) > 0);
 }
 
-// The capture writes a Gap for every loss, so a sector of the last capture must not read as one.
 TEST_CASE("record store: a new capture is not charged for a sector recycled from the last one") {
     platform::host::FlashRegion flash{3};
     StoreRig rig{flash};
@@ -236,7 +229,6 @@ TEST_CASE("record store: a new capture is not charged for a sector recycled from
     CHECK(rig.capture.take_lost_records() == 0);
 }
 
-// With no fix a later boot asks for the name of the capture it is about to recycle.
 TEST_CASE("record store: a capture asking for the last one's name is not charged for it") {
     platform::host::FlashRegion flash{3};
     StoreRig rig{flash};
@@ -255,7 +247,6 @@ TEST_CASE("record store: a capture asking for the last one's name is not charged
     CHECK(rig.capture.take_lost_records() == 0);
 }
 
-// No CRC on a diagnostics slot: without the end marker a torn tail reads as telemetry.
 TEST_CASE("record store: a capture is closed by its end marker and by nothing else") {
     platform::host::FlashRegion flash{4};
     StoreRig rig{flash};
@@ -274,7 +265,6 @@ TEST_CASE("record store: a capture is closed by its end marker and by nothing el
     CHECK(says(rig.listed(rig.capture, store::SectorOwner::Diagnostics, 0), "\"closed\":true"));
 }
 
-// A session still being written read as power cut during the trial of #293 (#366).
 TEST_CASE("record store: the session the ring is writing is listed recording until it ends") {
     platform::host::FlashRegion flash{4};
     StoreRig rig{flash};
@@ -298,7 +288,6 @@ TEST_CASE("record store: the session the ring is writing is listed recording unt
     CHECK(says(rig.listed(rig.capture, store::SectorOwner::Diagnostics, 1), "\"recording\":true"));
 }
 
-// The record is in one place at a time: the ring or the flash, never neither.
 TEST_CASE("record store: a write the part refused is a fault the caller can retry") {
     platform::host::FlashRegion flash{4};
     StoreRig rig{flash};
@@ -313,7 +302,6 @@ TEST_CASE("record store: a write the part refused is a fault the caller can retr
     CHECK(rig.capture.session_records() == 1);
 }
 
-// A claim the part refused once left its sector labeled for the session, read as a full sector.
 TEST_CASE("record store: a claim the part refused leaves no sector to the session") {
     for (const bool header_refused : {false, true}) {
         FaultySectorFlash flash{4, 0};
@@ -411,7 +399,6 @@ TEST_CASE("record store: an erase-all leaves a quarantined sector alone") {
     CHECK_FALSE(store::erased(raw, sizeof(raw)));
 }
 
-// The pilot confirmed the erase while the app was still downloading a flight.
 TEST_CASE("record store: a read the erase-all overtakes stops busy, before any erased record") {
     platform::host::FlashRegion flash{12};
     StoreRig rig{flash};
@@ -426,7 +413,6 @@ TEST_CASE("record store: a read the erase-all overtakes stops busy, before any e
     CHECK(field(link_text(rig.link.sent.back().bytes), "reason") == "busy");
 }
 
-// A diagnostics-heavy partition leaves few flights sectors, and the erase ends in one pass.
 TEST_CASE("record store: a read held at the link until the erase-all ends still stops busy") {
     platform::host::FlashRegion flash{12};
     StoreRig rig{flash};
@@ -440,7 +426,6 @@ TEST_CASE("record store: a read held at the link until the erase-all ends still 
     CHECK(field(link_text(rig.link.sent.back().bytes), "reason") == "busy");
 }
 
-// A service that ran long earlier in the pass left the store writing on a stale phase.
 TEST_CASE("record store: a write is placed at the instant it starts, not when its pass began") {
     platform::host::FlashRegion flash{4};
     StoreRig rig{flash};
@@ -448,7 +433,6 @@ TEST_CASE("record store: a write is placed at the instant it starts, not when it
     rig.capture.begin_session(kCaptureSession);
     const uint32_t erases = flash.erases;
 
-    // Earlier services held the loop this long, inside the view's staleness bound.
     constexpr int kRanLongMs = 50;
     constexpr int kPassPhaseMs = kLastClaimPhaseMs - kRanLongMs;
     constexpr uint32_t kPassMs = 10'000 + kPassPhaseMs;
@@ -463,7 +447,6 @@ TEST_CASE("record store: a write is placed at the instant it starts, not when it
     CHECK(flash.erases > erases);
 }
 
-// The two rings stall the same loop on the same bus, and each used to book the window for itself.
 TEST_CASE("record store: both rings writing in one pass share the window that pass offers") {
     platform::host::FlashRegion flash{4};
     StoreRig rig{flash};
@@ -494,7 +477,7 @@ void advance_to_slot(common::RecordStore& store, uint32_t slot) {
     while (store.session_records() < slot) REQUIRE(append_one(store) == common::Append::Ok);
 }
 
-}  // namespace
+}
 
 TEST_CASE(
     "record store: a write takes the records up to the end of the NOR page its first ends in") {
@@ -504,7 +487,6 @@ TEST_CASE(
     rig.capture.begin_session(kCaptureSession);
     CHECK(rig.capture.run_slots() == 1);
 
-    // Slot s spans bytes 16 + 24 s to 40 + 24 s of its sector, pages are 256 B.
     advance_to_slot(rig.capture, 1);
     CHECK(rig.capture.run_slots() == 9);
     advance_to_slot(rig.capture, 10);
@@ -532,7 +514,6 @@ TEST_CASE(
     CHECK(rig.capture.session_records() == records);
 }
 
-// The driver programs each page a write touches, so a record across a page edge is two programs.
 TEST_CASE("record store: a write that spans a page edge is booked as two page programs") {
     platform::host::FlashRegion flash{4};
     StoreRig rig{flash};
@@ -553,7 +534,6 @@ TEST_CASE("record store: a write that spans a page edge is booked as two page pr
     CHECK(flash.programs - programs == 2);
 }
 
-// A log fetch reads the flash, so the runs must leave the same image the single writes did.
 TEST_CASE("record store: records written in page runs leave the image one at a time leaves") {
     platform::host::FlashRegion single_flash{4};
     StoreRig single{single_flash};

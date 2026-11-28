@@ -51,7 +51,7 @@ void emit(const char* name, Vertical vertical, Trend trend, bool alarm) {
     }
 }
 
-}  // namespace
+}
 
 int main() {
     char name[64];

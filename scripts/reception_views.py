@@ -1,8 +1,3 @@
-"""The second-by-second, binned and drop views reception_check.py prints on request.
-
-Each view reads the seconds reception_check.seconds_of() builds, whose counts are already the
-difference between two records, so a row never spans a gap, a boot or a hole in time.
-"""
 import statistics
 
 FRAME_BINS = (0, 100, 600, 900, 1200, 1500)

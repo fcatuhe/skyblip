@@ -20,11 +20,9 @@ class PairedLink {
     enum class Direction : uint8_t { ToCentral, ToPeripheral };
     enum class Flow : uint8_t { Flowing, Stalled, Lost };
 
-    // INFO: fc 11nov26 tag 3F2A, a static random address as an nRF52 advertises with its FICR's
     static constexpr events::BluetoothAddress kPeripheralAddress{
         1, {0x2A, 0x3F, 0x11, 0x22, 0x33, 0xC4}};
 
-    // INFO: fc 11nov26 a Go's static random address, as the peripheral reads it off the connection
     static constexpr events::BluetoothAddress kCentralAddress{1,
                                                               {0x5B, 0x1C, 0x44, 0x55, 0x66, 0xD7}};
 
@@ -34,7 +32,6 @@ class PairedLink {
         peripheral_->tap(sent_);
     }
 
-    // INFO: fc 11nov26 a Go's central drives this one: it scans, connects, writes and reads
     PairedLink(platform::host::Link& peripheral, platform::host::Central& central,
                uint16_t session_id = 1,
                const events::BluetoothAddress& central_address = kCentralAddress)
@@ -58,7 +55,6 @@ class PairedLink {
         return true;
     }
 
-    // INFO: fc 10nov26 a half the other side's reboot left up drops here, at supervision timeout
     void drop() {
         collect_notifications();
         if (peripheral_up_) peripheral_->drop_link(session_id_);
@@ -80,10 +76,8 @@ class PairedLink {
         central_ = &rebooted;
     }
 
-    // INFO: fc 11nov26 out of range or off: no scan hears the peripheral, no connect takes it
     void set_in_range(bool in_range) { in_range_ = in_range; }
 
-    // INFO: fc 10nov26 a rebooted peripheral brings a new link, numbering connections from 1
     void reboot_peripheral(platform::host::Link& rebooted) {
         collect_notifications();
         peripheral_->untap(sent_);
@@ -146,7 +140,6 @@ class PairedLink {
         return direction == Direction::ToCentral ? to_central_ : to_peripheral_;
     }
 
-    // INFO: fc 11nov26 a central that disconnects tells the peripheral at once, unlike a reboot
     void serve_central() {
         if (central_up_ && !central_->up()) {
             collect_notifications();
@@ -198,7 +191,6 @@ class PairedLink {
         }
     }
 
-    // INFO: fc 10nov26 a write the full queue refuses waits, as a central retries it
     bool push_to_peripheral(const std::string& bytes) {
         events::RxFrame frame{};
         frame.session_id = session_id_;
@@ -230,6 +222,6 @@ class PairedLink {
     std::deque<platform::host::Link::Frame> sent_{};
 };
 
-}  // namespace skyblip::simulator
+}
 
 #endif

@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 G.1: every Traffic payload field, at the offset and in the code printed.
 #include <cstdint>
 #include <cstdlib>
 #include <initializer_list>
@@ -16,7 +15,6 @@ using namespace skyblip::adsl::conformance;
 namespace {
 const uint8_t* payload_of(const adsl::Packet& packet) { return packet.payload + 5; }
 
-// A field, read the way B.3 lays one out: bit 0 of the payload is bit 0 of its first byte.
 uint32_t field(const uint8_t* payload, int offset, int width) {
     uint32_t value = 0;
     for (int i = 0; i < width; i++) {
@@ -32,7 +30,6 @@ int32_t signed_field(const uint8_t* payload, int offset, int width) {
     return static_cast<int32_t>(raw >= sign ? raw - 2u * sign : raw);
 }
 
-// G.1.6's encoder: the largest exponent whose floor the value clears, and then the base.
 uint32_t spec_exponential(uint32_t value, int base_bits) {
     const uint32_t threshold = 1u << base_bits;
     int exponent = 0;
@@ -59,9 +56,8 @@ uint32_t altitude_code(const adsl::Packet& packet) { return field(payload_of(pac
 uint32_t speed_code(const adsl::Packet& packet) { return field(payload_of(packet), 64, 8); }
 
 uint32_t climb_code(const adsl::Packet& packet) { return field(payload_of(packet), 86, 9); }
-}  // namespace
+}
 
-// The whole layout in one case: move a field by a bit and this is what catches it.
 TEST_CASE("ADS-L.4.SRD860.G.1: every field sits at the offset and width the table gives it") {
     adsl::Packet packet{};
     packet.reset();
@@ -103,7 +99,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1: every field sits at the offset and width the tabl
     CHECK(field(payload, 119, 1) == 0u);
 }
 
-// Quarter seconds since the hour, modulo 60: a 15-second cycle, never the four unused codes.
 TEST_CASE("ADS-L.4.SRD860.G.1.1: the timestamp is a quarter second inside a 15-second cycle") {
     CHECK(adsl::kTimestampCycleS == 15u);
     CHECK(adsl::kTimestampQuarterMs == 250u);
@@ -120,8 +115,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.1: the timestamp is a quarter second inside a 15-s
     CHECK(adsl::timestamp_code(15, -250) == 59);
 }
 
-// No pilot here can declare an emergency, so what goes out is the code for "no emergency".
-// E.1.1 sends the lowest issue that encodes a payload the same way, so 14 to 17 go as themselves.
 TEST_CASE("ADS-L.4.SRD860.G.1.3: a category Issue 2 added goes out exactly, as version 1") {
     for (uint8_t category = 0; category < 32; category++) {
         adsl::Traffic traffic = reference_traffic();
@@ -154,7 +147,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.5: latitude counts 1/93206 of a degree and longitu
     CHECK(std::abs(latitude_raw - static_cast<int32_t>(48.12345 * 93206)) <= 1);
     CHECK(std::abs(longitude_raw - static_cast<int32_t>(8.12345 * 46603)) <= 1);
 
-    // North and East positive, so the southern and western halves of the globe come back negative.
     packet.set_latitude_1e7(-481234500);
     packet.set_longitude_1e7(-81234500);
     CHECK(signed_field(payload_of(packet), 16, 24) < 0);
@@ -178,7 +170,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.5: 0x800000 means no fix, and no fix is not an air
     CHECK_FALSE(observation.position_valid);
 }
 
-// One step south of the equator is 0xFFFFFF, which Issue 1 G.1.5 spent on "no fix".
 TEST_CASE("ADS-L.4.SRD860.G.1.5: 0xFFFFFF is a place in Issue 2, and Issue 1's no fix") {
     adsl::Traffic traffic = reference_traffic();
     traffic.latitude_1e7 = -100;
@@ -194,7 +185,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.5: 0xFFFFFF is a place in Issue 2, and Issue 1's n
     CHECK_FALSE(heard(packet, observation));
 }
 
-// The clause's own algorithm, against the codec the three variable-range fields share.
 TEST_CASE("ADS-L.4.SRD860.G.1.6: the exponential encoding is the clause's, over its whole range") {
     const wire::Exponential six{6, 2, false};
     const wire::Exponential twelve{12, 2, false};
@@ -207,7 +197,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.6: the exponential encoding is the clause's, over 
         const uint32_t code = twelve.encode(static_cast<int32_t>(value));
         CHECK(code == spec_exponential(value, 12));
     }
-    // A decoded value names a bucket 2^exponent wide, and this decoder answers from inside it.
     for (uint32_t code = 0; code < 256; code++) {
         const uint32_t floor_value = spec_exponential_decode(code, 6);
         const uint32_t width = 1u << (code >> 6);
@@ -217,7 +206,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.6: the exponential encoding is the clause's, over 
         CHECK(six.encode(static_cast<int32_t>(decoded)) == code);
         CHECK(static_cast<uint32_t>(six.decode(code)) == floor_value);
     }
-    // A signed field spends the freed leading bit on the sign, and a zero value is positive.
     CHECK((signed_six.encode(-80) & 0x100) == 0x100);
     CHECK((signed_six.encode(80) & 0x100) == 0);
     CHECK(signed_six.encode(0) == 0);
@@ -226,7 +214,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.6: the exponential encoding is the clause's, over 
     CHECK(back >= -81);
 }
 
-// Every row of the clause's example table, read off the wire.
 TEST_CASE("ADS-L.4.SRD860.G.1.7: the altitude encodes the clause's worked examples") {
     adsl::Packet packet{};
     packet.reset();
@@ -249,7 +236,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.7: the altitude encodes the clause's worked exampl
     CHECK(adsl::Packet::kAltitudeOffsetM == 320);
 }
 
-// The invalid code decoded as 61116 m, and the range gate threw a 2D neighbour 60 km up.
 TEST_CASE("ADS-L.4.SRD860.G.1.7: an altitude marked invalid decodes as no altitude, not 61 km") {
     adsl::Packet packet = traffic_packet();
     packet.set_protocol_version(1);
@@ -319,11 +305,9 @@ TEST_CASE("ADS-L.4.SRD860.G.1.10: the ground track is 512 steps of 0.703125 degr
         CHECK(packet.track_c9() == code);
         CHECK(field(payload_of(packet), 95, 9) == code);
     }
-    // 512 steps to the turn: a quarter of it is 90 degrees, clockwise from true north.
     CHECK(128 * 360 / 512 == 90);
 }
 
-// The Issue 1 tables name the lower magnitude of each eight-unit bucket.
 TEST_CASE(
     "ADS-L.4.SRD860.E.1.1: top motion codes are values in version 0 and unavailable in version 1" *
     doctest::test_suite("main")) {
@@ -357,7 +341,6 @@ TEST_CASE(
     CHECK_FALSE(traffic.climb_valid);
 }
 
-// INFO: fc 22nov26 the Issue 1 G.1 and G.1.6 reading is open in docs/ADSL_EASA_QUESTIONS.md
 TEST_CASE("ADS-L.4.SRD860.G.1.9: the Go reads Issue 1 negative zero as absent climb") {
     const uint8_t frame[24] = {
         0x00, 0xEF, 0x80, 0x3C, 0x81, 0xA4, 0x92, 0x6E, 0xFB, 0xCE, 0x65, 0xE8,
@@ -372,16 +355,14 @@ TEST_CASE("ADS-L.4.SRD860.G.1.9: the Go reads Issue 1 negative zero as absent cl
     CHECK_FALSE(traffic.climb_valid);
 }
 
-// The rates the clause names. How an integrator spaces reports inside them is its own reading.
 TEST_CASE("ADS-L.4.SRD860.G.1.16: Traffic goes out at 1 Hz airborne and 0.1 Hz on the ground" *
           doctest::test_suite("main")) {
-    CHECK(adsl::period_s(/*airborne=*/true) == 1u);
-    CHECK(adsl::period_s(/*airborne=*/false) == 10u);
+    CHECK(adsl::period_s(true) == 1u);
+    CHECK(adsl::period_s(false) == 10u);
     CHECK(adsl::report_period_s(adsl::FlightState::Airborne) == 1u);
     CHECK(adsl::report_period_s(adsl::FlightState::Ground) == 10u);
 }
 
-// An emitter that does not say which state it is in is heard at the airborne rate or not at all.
 TEST_CASE("ADS-L.4.SRD860.G.1.16: a target of unknown state is held to the airborne interval") {
     CHECK(adsl::report_period_s(adsl::FlightState::Unknown) == 1u);
 }

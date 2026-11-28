@@ -44,12 +44,9 @@ class KeyValueStore : public ports::KeyValueStore {
         return Status::Ok;
     }
 
-    // INFO: fc 20nov26 counted, because each write stalls the NVMC on the core that arms PPS
-    // deadlines, core/timing/durable_write.h
     uint32_t writes() const { return writes_; }
     bool refuse_writes{false};
     bool refuse_mount{false};
-    // INFO: fc 21nov26 mounted, then every read, write and erase fails, as NVS answers -EIO
     bool broken{false};
 
     Status erase(const char* key) override {
@@ -70,6 +67,6 @@ class KeyValueStore : public ports::KeyValueStore {
     uint32_t writes_{0};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

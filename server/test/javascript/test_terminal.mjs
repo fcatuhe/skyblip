@@ -24,7 +24,6 @@ test('the serial endpoint is NMEA, a line heard as it came and one written witho
   assert.equal(lineOf({ endpoint: 'stream', direction: 'out', bytes: new TextEncoder().encode('$PSRFC,?*47\r\n') }).text, '$PSRFC,?*47');
 });
 
-// An image chunk is hundreds of bytes, and a line that printed them all would hide every other frame.
 test('an SMP packet names its command, and a long byte string shows its start and length', () => {
   const data = Uint8Array.from({ length: 470 }, (_, at) => at % 256);
   const bytes = packet({ op: OP.write, group: GROUP.image, id: ID.imageUpload, seq: 7, body: { off: 940, data } });

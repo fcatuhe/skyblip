@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Write the files generated from schemas/link.v1.json, the companion link's registry.
-
-    python3 scripts/link_registry.py
-"""
 import json
 import pathlib
 import sys
@@ -49,15 +45,13 @@ def normalised(registry):
                  "sender": frame["sender"], "keys": keys}
         if "keys_of" in frame:
             entry["keys_of"] = frame["keys_of"]
-        if "description" in frame:
-            entry["description"] = frame["description"]
         resolved.append(entry)
     enums["command"] = {"values": [{"name": frame["command"], "code": frame["code"]}
                                    for frame in frames]}
     for name, enum in enums.items():
         refuse_duplicates("%s value" % name, [value["name"] for value in enum["values"]])
         refuse_duplicates("%s code" % name, [value["code"] for value in enum["values"]])
-    return {"title": registry["title"], "description": registry["description"],
+    return {"title": registry["title"],
             "frames": resolved, "enums": enums}
 
 
@@ -218,7 +212,6 @@ def mirrors_test(registry):
 
 
 def exhaustive_switch(enum):
-    # INFO: fc 20nov26 the switch has no default so -Wswitch refuses a C++ enum value the registry lacks
     cpp = enum["mirrors"]["type"]
     lines = ["constexpr bool on_the_wire(%s value) {" % cpp, "    switch (value) {"]
     lines += ["        case %s::%s:" % (cpp, value["mirrors"]) for value in enum["values"]]
@@ -231,16 +224,9 @@ def exhaustive_switch(enum):
 
 
 def javascript_module(registry):
-    body = json.dumps(undocumented(registry), indent=2, ensure_ascii=False)
+    body = json.dumps(registry, indent=2, ensure_ascii=False)
     return "export const LINK_REGISTRY = Object.freeze(%s);\n" % body
 
-
-def undocumented(node):
-    if isinstance(node, dict):
-        return {name: undocumented(value) for name, value in node.items() if name != "description"}
-    if isinstance(node, list):
-        return [undocumented(item) for item in node]
-    return node
 
 
 def stale(expected, read):

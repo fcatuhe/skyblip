@@ -72,16 +72,12 @@ class SettingsStore : public common::SettingsStore {
     static constexpr ports::Capabilities kSounding =
         ports::Capability::Buzzer | ports::Capability::Haptic;
 
-    // INFO: fc 15nov26 a Go with no buzzer and no haptic can only show an alarm, never sound it |
-    // 17nov26 unless paired, when soft and loud sound on its Bravo
     Settings fitted(Settings settings) const {
         if (!alarm_sounds(settings, common::can_sound(fitted_)) && common::audible(settings.alarm))
             settings.alarm = Alarm::Visual;
         return settings;
     }
 
-    // INFO: fc 17nov26 a new pair sounds out of the box, so a paired plain Go defaults to BRAVO
-    // LOUD
     Settings fitted_defaults() const {
         Settings settings = defaults();
         settings.bravo = settings_.bravo;
@@ -102,6 +98,6 @@ class SettingsStore : public common::SettingsStore {
     const ports::Capabilities& fitted_;
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

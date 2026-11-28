@@ -2,7 +2,6 @@ import { ServerRefusal, postJson, relayed } from '#skyblip/activation';
 import { Replies } from '#skyblip/replies';
 
 const ANSWER_WITHIN_MS = 5_000;
-// INFO: fc 14nov26 the unit refuses attest with these alone, so an earlier command's refusal is not taken for its answer
 const REFUSALS = new Set(['in_flight', 'keyless', 'small_mtu', 'invalid', 'claimed']);
 
 const answers = reply => reply.command === 'attestation' || (reply.command === 'acknowledgement' && REFUSALS.has(reply.reason));
@@ -11,7 +10,6 @@ function csrfToken() {
   return globalThis.document?.querySelector('meta[name="csrf-token"]')?.content ?? null;
 }
 
-// INFO: fc 14nov26 no support code goes with it, so the server ties the firmware to the unit and to no browser
 export function attestationServer({ challenges = '/attestation/challenges', statements = '/attestation/statements', token = csrfToken } = {}) {
   return {
     challenge: () => postJson(challenges, {}, { token: token() }),
@@ -30,7 +28,6 @@ export class FirmwareAttestation {
     this.#replies = new Replies({ send, withinMs: ANSWER_WITHIN_MS });
   }
 
-  // INFO: fc 14nov26 claimed also reaches the updater, which tells the pilot another app holds the unit
   receive(reply) {
     return this.#replies.take(reply) && reply.reason !== 'claimed';
   }

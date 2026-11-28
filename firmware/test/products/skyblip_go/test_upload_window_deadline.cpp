@@ -1,4 +1,3 @@
-// The ten-minute upload window, against the MCUmgr thread that reads its gate between passes.
 #include <string>
 
 #include "doctest/doctest.h"
@@ -16,9 +15,8 @@ bool sent_since(Rig& rig, size_t from, const std::string& frame) {
     return false;
 }
 
-}  // namespace
+}
 
-// The pass that closed the window had published the gate open, so the last chunk still landed.
 TEST_CASE("product: an upload that finishes as its window expires is answered window_closed") {
     Rig rig;
     stage_versions(rig);
@@ -41,7 +39,6 @@ TEST_CASE("product: an upload that finishes as its window expires is answered wi
         "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"window_closed\"}"));
 }
 
-// The channel holds one reply for a slow link, and a second one while it waits was dropped as Full.
 TEST_CASE("product: a window that expires behind a held reply still answers window_closed") {
     Rig rig;
     stage_versions(rig);

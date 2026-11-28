@@ -6,7 +6,6 @@
 
 #include <cstdint>
 
-// INFO: fc 18sep26 Our own base: config and log are our protocol, not a UART apps would misread.
 #define SKYBLIP_UUID(id) \
     BT_UUID_128_ENCODE(0x69c21300 | (id), 0x0187, 0x4204, 0xa91d, 0x02eb8858b440)
 
@@ -17,7 +16,7 @@ constexpr uint32_t kConfigCharacteristicId = 0x02;
 constexpr uint32_t kLogCharacteristicId = 0x03;
 constexpr uint32_t kPeerCharacteristicId = 0x04;
 
-}  // namespace skyblip::platform::zephyr
+}
 
-#endif  // __ZEPHYR__
+#endif
 #endif

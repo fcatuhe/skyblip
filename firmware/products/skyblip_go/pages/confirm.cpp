@@ -27,7 +27,7 @@ void draw_confirm(ui::Canvas& canvas, const ConfirmSnapshot& snapshot) {
 void draw_question_body(ui::Canvas& canvas, Heading heading, uint32_t seconds_left,
                         const BodyLine* lines, int count) {
     if (seconds_left == 0) {
-        draw_body(canvas, heading, /*keys=*/true, lines, count);
+        draw_body(canvas, heading, true, lines, count);
         return;
     }
     char countdown[kConfirmCountdownBytes];
@@ -49,4 +49,4 @@ uint32_t seconds_left(uint32_t asked_ms, uint32_t now_ms, uint32_t ceiling_ms) {
     return (ceiling_ms - standing_ms + 999u) / 1000u;
 }
 
-}  // namespace skyblip::go
+}

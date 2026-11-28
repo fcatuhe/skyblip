@@ -1,4 +1,3 @@
-// INFO: fc 13nov26 the unit answers in order, so the first waiter that a reply matches is the one it answers
 export class Replies {
   #send;
   #withinMs;
@@ -32,7 +31,6 @@ export class Replies {
     }
   }
 
-  // INFO: fc 13nov26 a request from before a reconnect is never sent, so no stale waiter takes a new reply | 14nov26 the wait starts once the write is out, as an upload can hold the queue for minutes
   async ask(command, matches) {
     if (this.#generation !== this.#opened) return null;
     let waiter;

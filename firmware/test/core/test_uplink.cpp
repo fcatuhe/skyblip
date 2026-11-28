@@ -1,5 +1,3 @@
-// The uplink as skyBlip hears it: the window the dwell map leaves it, and the observation a record
-// becomes.
 #include <cstring>
 
 #include "core/model/aircraft.h"
@@ -29,13 +27,11 @@ model::AircraftObservation make_target(uint32_t address) {
     observation.emergency = adsl::kEmergencyNone;
     return observation;
 }
-}  // namespace
+}
 
-// The uplink gives up its edges: §C.5's slot is 200 to 450 ms, the dwell hears 210 to 440 in full.
 TEST_CASE("uplink: skyPost starts its longest frame from 210 to 425 ms, done by 435") {
     CHECK(adsl::kUplinkBurstUs == 9400);
     CHECK(timing::kGroundEmitStartMs == 210);
-    // 440 - 9.4 - 5, rounded down.
     CHECK(timing::last_instant_ms(timing::kUplinkWindowMs, adsl::kUplinkBurstUs) == 425);
     CHECK(timing::kGroundEmitEndMs == 435);
     CHECK(425 * 1000u + adsl::kUplinkBurstUs <= timing::kGroundEmitEndMs * 1000u);
@@ -43,7 +39,6 @@ TEST_CASE("uplink: skyPost starts its longest frame from 210 to 425 ms, done by 
     const timing::Window dwell = timing::dwell_of(timing::kUplinkWindowMs);
     CHECK(dwell.start_ms < timing::kGroundEmitStartMs);
     CHECK(dwell.end_ms > timing::kGroundEmitEndMs);
-    // A station that is not ours may start at 440.6 ms, and that frame ends after the dwell does.
     CHECK(adsl::kUplinkSlotEndMs * 1000u > static_cast<uint32_t>(dwell.end_ms) * 1000u);
     CHECK(adsl::kUplinkSlotStartMs < dwell.start_ms);
 }

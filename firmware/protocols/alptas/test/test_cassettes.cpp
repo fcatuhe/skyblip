@@ -1,4 +1,3 @@
-// Ten frames synthesized over the French Alps, replayed byte for byte beside what each sender said.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -407,7 +406,6 @@ TEST_CASE("alptas: cassette frames carry their senders' accuracy and integrity")
     }
 }
 
-// An unrated frame checks its key with a zero byte and may be a second off, a rated one may not.
 TEST_CASE("alptas: a cassette frame heard a second late is kept only if it is unrated") {
     for (const Cassette& cassette : kCassettes) {
         CAPTURE(cassette.scene);

@@ -15,7 +15,6 @@ class Attestation::StatementTest < ActiveSupport::TestCase
     Event.delete_all
   end
 
-  # An admin revokes a key believed leaked while a statement it signed is being checked.
   test "a key revoked while its statement is checked lands before or after the attestation, never between" do
     racing, paused, landed, held = Queue.new, Queue.new, [], nil
 

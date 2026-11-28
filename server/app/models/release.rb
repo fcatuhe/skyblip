@@ -17,12 +17,10 @@ class Release
   DOWNLOAD_HOSTS = %w[github.com release-assets.githubusercontent.com objects.githubusercontent.com].freeze
   MAX_BYTES = 32 * 1024 * 1024
   DEVELOPMENT_VERSION = /\d+\.\d+\.\d+\+\d+/
-  # INFO: fc 15nov26 the KEYHASH prefix of firmware/keys/<channel>.pub.pem, which signs every image of the channel
   KEYS = { "development" => "212602F2", "release" => "88A4BEF5" }.freeze
 
   def self.all = shelf(published)
 
-  # INFO: fc 11nov26 every device page asks for the list, and GitHub grants 60 unauthenticated requests an hour to the server's address
   def self.published
     body = Rails.cache.fetch("github/releases", expires_in: 5.minutes) { request(URI(API_URL)).body }
     entries = JSON.parse(body)
@@ -68,7 +66,6 @@ class Release
     end
   end
 
-  # INFO: fc 17nov26 a unit installed over USB gets what a pilot should fly: the newest stable release, else the newest main build
   def self.installers(releases = published, development: false)
     newest_first = releases.sort_by(&:committed_at).reverse
     %w[go bravo].index_with do |product|
@@ -84,7 +81,6 @@ class Release
     available.find(&:stable?) || available.find(&:main_development?)
   end
 
-  # INFO: fc 14nov26 development and test serve the WASM `make -C firmware browser` built, which no release holds yet
   def self.local_simulator
     directory = Rails.configuration.x.simulator_build
     directory if directory && SIMULATOR_RUNTIME.all? { File.file?(File.join(directory, it)) }
@@ -99,7 +95,6 @@ class Release
   end
 
   def self.request(uri, downloads: false, redirects: 3)
-    # INFO: fc 17oct26 only our repository and GitHub asset hosts may supply executable simulator code or firmware.
     allowed = downloads ? DOWNLOAD_HOSTS.include?(uri.host) : uri.host == "api.github.com"
     raise Unavailable, "Unexpected GitHub destination" unless uri.scheme == "https" && allowed && uri.userinfo.nil?
 
@@ -157,7 +152,6 @@ class Release
     @name = entry.fetch("name").presence || tag
     @assets = entry.fetch("assets").map { |asset| asset.fetch("name") }
     @prerelease = entry.fetch("prerelease")
-    # INFO: fc 19nov26 GitHub dates created_at by the release's commit, so a build a slow run published late still sorts by when it was made
     @committed_at = Time.iso8601(entry.fetch("created_at"))
     @notes = Notes.new(entry.fetch("body").to_s)
   end

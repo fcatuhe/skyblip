@@ -8,8 +8,6 @@ namespace skyblip::ui {
 
 namespace {
 
-// INFO: fc 14nov26 hundredths of a pixel, from server/public/icon.svg: dot 6, arcs 13 and 20.5,
-// stroke 3.5
 struct Geometry {
     int32_t dot;
     int32_t inner;
@@ -56,7 +54,7 @@ Box ink_box(const Geometry& g) {
     return box;
 }
 
-}  // namespace
+}
 
 MarkExtent mark_extent(MarkSize size) {
     const Box box = ink_box(geometry(size));
@@ -72,4 +70,4 @@ void draw_mark(Canvas& canvas, int ink_left, int ink_top, MarkSize size, bool bl
                 canvas.set_pixel(ink_left + x - box.left, ink_top + y - box.top, black);
 }
 
-}  // namespace skyblip::ui
+}

@@ -9,7 +9,7 @@ void stretch(int16_t sample, int16_t& most, int16_t& least) {
     most = std::max(most, sample);
     least = std::min(least, sample);
 }
-}  // namespace
+}
 
 void GMeter::observe(const SpecificForce& force, uint32_t at_ms) {
     now_.normal_mg = force.up_mg;
@@ -35,4 +35,4 @@ void GMeter::reset() {
 
 bool GMeter::valid(uint32_t now_ms) const { return seen_ && now_ms - last_ms_ < kIndicatedStaleMs; }
 
-}  // namespace skyblip::flight
+}

@@ -13,7 +13,6 @@ enum class ImageState : uint8_t { Confirmed = 0, Probation = 1, Reverted = 2, Re
 
 enum class Product : uint8_t { Go = 0, Bravo = 1 };
 
-// INFO: fc 13nov26 how far an image on probation got towards confirming, in the order it checks
 enum class Proof : uint8_t {
     None = 0,
     Booted = 1,
@@ -62,7 +61,6 @@ struct HubImageReport {
     uint8_t digest[kDigestBytes]{};
 };
 
-// INFO: fc 03oct26 the update frame is sized for this version, build_image.sh signs nothing wider
 constexpr ports::ImageVersion kWidestVersion{9, 99, 99, 99999};
 constexpr size_t kVersionTextBytes = 14;
 
@@ -70,6 +68,6 @@ int format_version(const ports::ImageVersion& version, char* out, size_t capacit
 
 bool parse_version(const char* text, ports::ImageVersion& out);
 
-}  // namespace skyblip::dfu
+}
 
 #endif

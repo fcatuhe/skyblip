@@ -29,7 +29,7 @@ uint8_t lengthened(uint8_t run) {
     return run < kLevelSamples ? static_cast<uint8_t>(run + 1) : run;
 }
 
-}  // namespace
+}
 
 bool may_write(PowerLevel level, bool supply_warned, DurableWrite kind) {
     if (kind == DurableWrite::FlightRecord) return true;
@@ -57,7 +57,6 @@ PowerLevel CutoffMonitor::apply(const events::BatterySample& sample) {
         return level_;
     }
 
-    // INFO: fc 30sep26 the charge current holds the terminal above the cell, nothing may act on it
     if (sample.external_power) {
         forget_runs();
         level_ = PowerLevel::Normal;
@@ -100,4 +99,4 @@ PowerLevel CutoffMonitor::settled(uint16_t divider_mv) const {
     return risen == 0 ? PowerLevel::Normal : kLadder[risen - 1].level;
 }
 
-}  // namespace skyblip::power
+}

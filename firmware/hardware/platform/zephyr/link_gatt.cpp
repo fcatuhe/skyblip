@@ -22,14 +22,11 @@ static struct bt_uuid_128 nus_service_uuid = BT_UUID_INIT_128(NUS_UUID(0x0001));
 static struct bt_uuid_128 nus_rx_uuid = BT_UUID_INIT_128(NUS_UUID(0x0002));
 static struct bt_uuid_128 nus_tx_uuid = BT_UUID_INIT_128(NUS_UUID(0x0003));
 
-// INFO: fc 13nov26 HM-10, what PowerFLARM Fusion and Flex ship: one characteristic.
 static struct bt_uuid_16 hm10_service_uuid = BT_UUID_INIT_16(0xFFE0);
 static struct bt_uuid_16 hm10_characteristic_uuid = BT_UUID_INIT_16(0xFFE1);
 
 static struct bt_uuid_128 skyblip_service_uuid = BT_UUID_INIT_128(SKYBLIP_UUID(kSkyblipServiceId));
 static struct bt_uuid_128 config_uuid = BT_UUID_INIT_128(SKYBLIP_UUID(kConfigCharacteristicId));
-// INFO: fc 20nov26 the log offload gets its own characteristic so its round trips cannot starve the
-// pilot's prompts
 static struct bt_uuid_128 log_uuid = BT_UUID_INIT_128(SKYBLIP_UUID(kLogCharacteristicId));
 
 Status push_rx(struct bt_conn* connection, Endpoint endpoint, const void* data, uint16_t bytes) {
@@ -47,12 +44,9 @@ Status push_rx(struct bt_conn* connection, Endpoint endpoint, const void* data, 
     return queued ? Status::Ok : Status::Full;
 }
 
-// INFO: fc 04aug26 a write longer than RxFrame is refused with an ATT error, because a truncated
-// set would half-apply
 constexpr size_t kMaxInboundBytes = sizeof(RxFrame::data);
 bool too_long(uint16_t bytes) { return bytes > kMaxInboundBytes; }
 
-// INFO: fc 23sep26 a write with response learns the queue was full, one without is dropped unseen
 ssize_t accept_write(struct bt_conn* connection, Endpoint endpoint, const void* data,
                      uint16_t bytes) {
     if (!phone(connection)) return BT_GATT_ERR(BT_ATT_ERR_WRITE_NOT_PERMITTED);
@@ -63,18 +57,17 @@ ssize_t accept_write(struct bt_conn* connection, Endpoint endpoint, const void* 
 }
 
 ssize_t on_config_write(struct bt_conn* connection, const struct bt_gatt_attr*, const void* data,
-                        uint16_t bytes, uint16_t /*offset*/, uint8_t /*flags*/) {
+                        uint16_t bytes, uint16_t, uint8_t) {
     return accept_write(connection, Endpoint::Config, data, bytes);
 }
 
 ssize_t on_log_write(struct bt_conn* connection, const struct bt_gatt_attr*, const void* data,
-                     uint16_t bytes, uint16_t /*offset*/, uint8_t /*flags*/) {
+                     uint16_t bytes, uint16_t, uint8_t) {
     return accept_write(connection, Endpoint::Log, data, bytes);
 }
 
-// INFO: fc 18sep26 XCSoar refuses a UART service with no write characteristic, nothing reads this.
 ssize_t on_stream_write(struct bt_conn*, const struct bt_gatt_attr*, const void*, uint16_t bytes,
-                        uint16_t /*offset*/, uint8_t /*flags*/) {
+                        uint16_t, uint8_t) {
     return bytes;
 }
 
@@ -97,12 +90,11 @@ BT_GATT_SERVICE_DEFINE(hm10_service, BT_GATT_PRIMARY_SERVICE(&hm10_service_uuid)
                        BT_GATT_CCC(nullptr, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE));
 constexpr int kHm10NotifyAttribute = 2;
 
-// INFO: fc 11nov26 Bravo serves peer to its Go, and the Go reaches Bravo's as a central
 #if defined(CONFIG_SKYBLIP_PEER_SERVER)
 static struct bt_uuid_128 peer_uuid = BT_UUID_INIT_128(SKYBLIP_UUID(kPeerCharacteristicId));
 
 ssize_t on_peer_write(struct bt_conn* connection, const struct bt_gatt_attr*, const void* data,
-                      uint16_t bytes, uint16_t /*offset*/, uint8_t /*flags*/) {
+                      uint16_t bytes, uint16_t, uint8_t) {
     return accept_write(connection, Endpoint::Peer, data, bytes);
 }
 
@@ -134,7 +126,7 @@ BT_GATT_SERVICE_DEFINE(skyblip_service, BT_GATT_PRIMARY_SERVICE(&skyblip_service
 constexpr int kConfigNotifyAttribute = 2;
 constexpr int kLogNotifyAttribute = 5;
 
-}  // namespace
+}
 
 int notify_attributes(Endpoint endpoint, const struct bt_gatt_attr** out) {
     switch (endpoint) {
@@ -155,5 +147,5 @@ int notify_attributes(Endpoint endpoint, const struct bt_gatt_attr** out) {
     return 0;
 }
 
-}  // namespace skyblip::platform::zephyr::link_state
-#endif  // __ZEPHYR__
+}
+#endif

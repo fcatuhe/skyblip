@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 Subpart F: the ADS-L header, who a packet is from and what it carries.
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
@@ -39,7 +38,7 @@ adsl::Packet traffic_packet(uint32_t address = 0x123456, uint8_t table = 6) {
     own.latitude_1e7 = 481234500;
     own.longitude_1e7 = 81234500;
     own.altitude_hae_mm = 1234000;
-    own.speed_mm_s = 45000;  // 180 quarter-m/s on the wire
+    own.speed_mm_s = 45000;
     own.speed_valid = true;
     own.track_valid = true;
     own.hdop_e2 = 90;
@@ -48,7 +47,7 @@ adsl::Packet traffic_packet(uint32_t address = 0x123456, uint8_t table = 6) {
     protocol::from_own(packet, own, address, table, 4);
     return packet;
 }
-}  // namespace
+}
 
 TEST_CASE("ADS-L.4.SRD860.F.2.2: the sender address is a 6-bit table and 24 bits of address") {
     adsl::Packet packet{};
@@ -58,7 +57,6 @@ TEST_CASE("ADS-L.4.SRD860.F.2.2: the sender address is a 6-bit table and 24 bits
     CHECK(packet.address_mapping_table() == 63);
     CHECK(packet.address() == 0x00FFFFFFu);
 
-    // Table 9 and up split the address: an 8-bit manufacturer prefix, then a 16-bit base.
     packet.set_address_mapping_table(9);
     packet.set_address(0xAB1234u);
     CHECK(packet.address_mapping_table() == 9);
@@ -74,7 +72,6 @@ TEST_CASE("ADS-L.4.SRD860.F.2.2: the sender address is a 6-bit table and 24 bits
     CHECK((ours.address() & 0xFFFFu) == 0x1234u);
 }
 
-// Our reading, which EASA is asked to confirm: every payload goes under table 5 while one is set.
 TEST_CASE("ADS-L.4.SRD860.F.2.3: an ICAO address goes on the air exactly as it was configured" *
           doctest::test_suite("main")) {
     simulator::Simulator simulator;
@@ -88,7 +85,6 @@ TEST_CASE("ADS-L.4.SRD860.F.2.3: an ICAO address goes on the air exactly as it w
     CHECK(fewest_of_each_payload_from(simulator.world().air(), 5, 0x3C0A11u) >= 2);
 }
 
-// "This setting shall be revertible by user configuration": 0 clears it, from the next burst on.
 TEST_CASE("ADS-L.4.SRD860.F.2.3: a cleared ICAO address puts the manufacturer's back on the air") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -107,7 +103,6 @@ TEST_CASE("ADS-L.4.SRD860.F.2.3: a cleared ICAO address puts the manufacturer's 
                                     settings::address_of(platform::host::Identity::kSerial)) >= 2);
 }
 
-// "The ADS-L system shall enforce this by disallowing inconsistent user configurations."
 TEST_CASE("ADS-L.4.SRD860.F.2.3: an address no aircraft holds, or not the one aboard, is refused") {
     go::Settings settings = go::defaults();
     CHECK(apply_patch(settings, "{\"aircraft_address\":16777215}") == Status::OutOfRange);
@@ -117,15 +112,12 @@ TEST_CASE("ADS-L.4.SRD860.F.2.3: an address no aircraft holds, or not the one ab
     CHECK(apply_patch(settings, "{\"aircraft_address\":0}", 0x3C6586u) == Status::Ok);
 }
 
-// INFO: fc 13nov26 optional: F.2.4 says a device "may be operated in privacy mode", ours is not
 TEST_CASE("ADS-L.4.SRD860.F.2.4: privacy mode selects table 0, the random one" * doctest::skip()) {
     FAIL("optional: no privacy mode, so the table is the one configured and nothing switches it");
 }
 
-// A host cannot name the address or the table: aircraft_address is how an ICAO address gets on air.
 TEST_CASE("ADS-L.4.SRD860.F.2.3: a table the configured address does not belong to is refused") {
     go::Settings settings = go::defaults();
-    // 0x3C0A11 under ICAO
     const events::RxFrame icao =
         config_frame("{\"command\":\"set\",\"address\":3934737,\"address_mapping_table\":5}");
     CHECK(go::apply_settings(settings, cbor::Reader(ConstByteSpan(icao.data.data(), icao.bytes))) ==

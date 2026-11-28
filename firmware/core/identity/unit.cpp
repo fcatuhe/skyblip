@@ -41,4 +41,4 @@ Status Unit::store(const UnlockCode& code) {
     return written;
 }
 
-}  // namespace skyblip::identity
+}

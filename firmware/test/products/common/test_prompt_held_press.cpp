@@ -1,4 +1,3 @@
-// A press held from before a link prompt stood is never spent on its confirmation (#245).
 #include <optional>
 #include <string>
 
@@ -12,10 +11,8 @@ using namespace skyblip;
 
 namespace {
 
-// INFO: fc 11nov26 what Chrome negotiates, wide enough for the challenge reply
 constexpr uint16_t kChromePayloadBytes = 495;
 
-// INFO: fc 11nov26 with the passes either side the hold stays under power::kLongPressHoldMs
 constexpr uint32_t kHeldThroughPromptMs = 1500;
 
 constexpr common::Pending kPrompts[] = {
@@ -98,7 +95,7 @@ struct Unit {
     Rig rig;
 };
 
-}  // namespace
+}
 
 TEST_CASE("product: a press held through a prompt's arrival, and one press after, allow nothing") {
     for (const common::Pending pending : kPrompts) {
@@ -134,8 +131,6 @@ TEST_CASE("product: after a held press the gesture arms only once the thumb has 
     }
 }
 
-// GPT's review: the release is seen at 2090 ms, so the gesture arms at 2690, the pass that
-// publishes a down which began at 2650.
 TEST_CASE("product: a press that began before the gesture armed is never spent on it") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -160,7 +155,6 @@ TEST_CASE("product: a press that began before the gesture armed is never spent o
     CHECK(rig.settings().alarm == go::Alarm::Soft);
 }
 
-// Opus's review: the shutdown ignores the first hold after boot, so its release is the last one.
 TEST_CASE("product: after a hold carried from boot the gesture waits a window from the release") {
     Rig rig;
     rig.platform.board_gpio().button_down = true;
@@ -186,7 +180,6 @@ TEST_CASE("product: after a hold carried from boot the gesture waits a window fr
     CHECK(rig.product.config_link().config().receiving_firmware());
 }
 
-// GPT's review: a phone that drops and stages the same kind of prompt within one pass replaces it.
 TEST_CASE("product: a replaced prompt cannot spend a hold begun on the one it replaced") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -212,7 +205,6 @@ TEST_CASE("product: a replaced prompt cannot spend a hold begun on the one it re
     CHECK(rig.settings().alarm == go::Alarm::Soft);
 }
 
-// GPT's re-review: the longest gap before the accepting press is 560 ms, from 2090 to 2650.
 TEST_CASE(
     "product: after a press that began before arming, the accepting press waits a quiet window") {
     Rig rig;

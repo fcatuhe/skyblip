@@ -53,7 +53,6 @@ class Annunciator : public ports::Annunciator {
         haptic_->stop();
     }
 
-    // INFO: fc 17oct26 the guards' clock, counted from the first pass after turn-on
     void service(uint32_t now_ms) {
         if (tone_guard_.expired(now_ms)) {
             pitch_hz_ = 0;
@@ -114,6 +113,6 @@ class Annunciator : public ports::Annunciator {
     Guard motor_guard_{};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

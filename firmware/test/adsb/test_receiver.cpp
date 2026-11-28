@@ -1,4 +1,3 @@
-// DO-260B reception clauses that need Bravo's radio, clock and sync around the decoder.
 #include <cstdint>
 
 #include "core/events/stamp.h"

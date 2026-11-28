@@ -18,13 +18,10 @@ class AdslUplink {
     struct DecodeStatistics {
         int targets{0};
         int corrected{0};
-        // INFO: fc 20nov26 parity can pass on a wrong Reed-Solomon codeword, so records are checked
         int rejected{0};
-        // INFO: fc 13nov26 G.3: older than 10 s or dated in the future, so not forwarded as current
         int stale{0};
     };
 
-    // INFO: fc 13nov26 dates each record now, which G.3 allows for non-ADS-L sources, never ADS-L
     Status encode(const model::AircraftObservation* targets, int count, uint32_t utc_s,
                   int32_t into_ms, uint32_t sender_address, uint8_t sender_table,
                   uint8_t out_packet[kPacketBytes]) const;

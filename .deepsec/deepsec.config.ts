@@ -5,7 +5,6 @@ import { defineConfig, type DeepsecPlugin } from "deepsec/config";
 import { serverController, serverTrustModel } from "./matchers/server.js";
 import { firmwareDoor } from "./matchers/firmware.js";
 
-// INFO: fc 25nov26 deepsec 2.3.16 ignores the documented dataDir field, so the state goes through DEEPSEC_DATA_ROOT, outside every worktree
 process.env.DEEPSEC_DATA_ROOT ||= join(homedir(), ".local/share/skyblip-deepsec");
 
 const info = (name: string) => readFileSync(new URL(`./${name}.md`, import.meta.url), "utf8");

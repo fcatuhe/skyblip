@@ -1,4 +1,3 @@
-// Harness, not a test: the DF17 frames the clause cases send, built field by field.
 #ifndef SKYBLIP_PROTOCOLS_ADSB_TEST_CONFORMANCE_REFERENCE_H
 #define SKYBLIP_PROTOCOLS_ADSB_TEST_CONFORMANCE_REFERENCE_H
 

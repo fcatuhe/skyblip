@@ -55,7 +55,6 @@ export default class extends Controller {
     if (unit.remembered) Turbo.visit(this.#path(unit))
   }
 
-  // INFO: fc 11nov26 the app opened from its icon goes straight to the one device this browser knows, once per page load
   #openTheOnlyOne() {
     if (started) return
     started = true
@@ -77,7 +76,6 @@ export default class extends Controller {
     }
     const settingUp = ["activate", "setup"].includes(this.currentValue)
     this.connectNewTarget.hidden = !bluetooth || settingUp
-    // INFO: fc 17nov26 a browser that knows no device most likely holds a new one, so setting it up comes first
     this.connectNewTarget.classList.toggle("button-app--quiet", this.variantValue === "home")
     this.setUpTarget.hidden = !(bluetooth || browserSupport() === "usb") || settingUp || this.variantValue !== "home"
     this.setUpTarget.classList.toggle("button-app--quiet", known)

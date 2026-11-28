@@ -45,7 +45,6 @@ class Shell {
     }
 
     Status start(Status board) {
-        // INFO: fc 25nov26 an install restarts the unit, so the image it boots never saw the cable
         if (product_.config_link_.config().image_state() != dfu::ImageState::Confirmed)
             cable_.arm();
         if (board != Status::Ok) return board;
@@ -72,7 +71,6 @@ class Shell {
             meter_.rest();
             product_.board_.poll(product_.state_, now_ms);
         }
-        // INFO: fc 19nov26 polled before the services, so a pass that may write flash knows first
         if (product_.platform_.system_power().take_supply_warning())
             product_.power_.on_supply_warning();
         product_.loop_.run_pass(now_ms, metered ? &meter_ : nullptr);
@@ -85,14 +83,12 @@ class Shell {
     }
 
     void wind_down(uint32_t now_ms, bool pad_down) {
-        // INFO: fc 13nov26 before drive_shutdown, so the sign starts after the park's flash work
         if (shutdown_.going_down()) finish_sign_off(now_ms);
         shutdown_.tick(now_ms, product_.platform_.button_down(), pad_down);
         if (shutdown_.going_down() && !product_.platform_.external_power())
             parked_off_cable_ = true;
         drive_shutdown(now_ms);
         if (shutdown_.going_down()) {
-            // INFO: fc 26nov26 the park stops the link's tick, so a held reply goes out here
             product_.config_link_.config().resume_replies(now_ms);
             product_.settle_glass(now_ms);
             await_radio_park(now_ms, ready_but_for_radio());
@@ -100,13 +96,11 @@ class Shell {
         enter_recovery_once_parked();
     }
 
-    // INFO: fc 13nov26 a refused boot parks these at once, a switch-off its outputs after the sign
     void park_parts(uint32_t now_ms) {
         product_.park_radio();
         park_outputs(now_ms);
     }
 
-    // INFO: fc 08nov26 a radio that never parks must not keep a switched-off unit awake
     void await_radio_park(uint32_t now_ms, bool waiting) {
         if (!waiting || product_.radio_part().parked()) {
             radio_waited_since_ms_.reset();
@@ -117,27 +111,22 @@ class Shell {
             product_.radio_part().abandon();
     }
 
-    // INFO: fc 12sep26 rails cut mid-frame leave the ink half-driven, and the sun develops it
     bool ready_to_power_off() const {
         return ready_but_for_radio() && product_.radio_part().parked();
     }
 
-    // INFO: fc 12nov26 a deliberate shutdown is fed through, so a held button never resets the unit
     bool may_feed_watchdog(uint32_t now_ms) const {
         if (!flyable_ || shutdown_.going_down()) return true;
         return product_.loop_.may_feed_watchdog(now_ms);
     }
 
-    // INFO: fc 19nov26 a refusal or a shutdown keeps the pass cadence its parking is timed in
     uint32_t due_in_ms(uint32_t now_ms) const {
         if (!flyable_ || shutdown_.going_down()) return runtime::kServicePassCeilingMs;
         return std::min(product_.loop_.due_in_ms(now_ms),
                         product_.board_.due_in_ms(product_.state_.clock, now_ms));
     }
 
-    // INFO: fc 26nov26 only VBUS rising wakes SYSTEM OFF, so a cable back during the park restarts
     bool cable_returned() const {
-        // INFO: fc 26nov26 CableGone trusts a stale battery sample, so the cable may be back
         const bool cable_left =
             parked_off_cable_ || shutdown_.reason() == power::ShutdownReason::CableGone;
         return product_.power_switch() == power::Switch::Cable && !recovering() && cable_left &&
@@ -220,21 +209,18 @@ class Shell {
             return;
         }
         if (phase != power::ShutdownPhase::Parking) return;
-        // INFO: fc 26nov26 the MCUmgr thread reads the gate until the reboot, and no pass closes it
         product_.roles_.dfu.publish_upload_allowed(false);
         product_.park_radio();
         if (power::ends_switched_off(shutdown_.reason(), recovery_powers_off()))
             product_.alarm_.sign_off(now_ms);
         else
             park_outputs(now_ms);
-        // INFO: fc 19nov26 the loop stops here, so a settings write waiting for a phase goes now
         product_.config_link_.flush_settings(now_ms);
         product_.power_.record_last_pass(now_ms);
         product_.capture_.park(now_ms);
         product_.park_glass();
     }
 
-    // INFO: fc 19nov26 the loop no longer runs, so each output's owner parks it, haptic included
     void park_outputs(uint32_t now_ms) {
         product_.alarm_.park(now_ms);
         product_.board_.park();
@@ -281,6 +267,6 @@ class Shell {
     bool parked_off_cable_{false};
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

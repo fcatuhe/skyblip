@@ -7,13 +7,10 @@
 
 namespace skyblip::flight {
 
-// INFO: fc 15oct26 the cell and the aircraft heard, once a minute: one record in sixty
 constexpr uint32_t kLogStatusPeriodMs = 60000;
 
-// INFO: fc 15oct26 one per traffic table slot, which the service holds equal with a static_assert
 constexpr int kLogTargetSlots = 48;
 
-// INFO: fc 15oct26 alarms and encounters waiting on a writer that drains every pass
 constexpr int kLogEventBacklogRecords = 16;
 
 class LogEvents {
@@ -22,7 +19,6 @@ class LogEvents {
     void status(const LogStatus& now, uint32_t utc_s, uint32_t now_ms);
     void heard(int slot, const LogTarget& now, uint32_t utc_s);
     void vacant(int slot);
-    // INFO: fc 12nov26 a paired Go's Bravo, written on the pass it is lost and the pass it is not
     void bravo(uint8_t state, bool lost, uint32_t utc_s);
     void close();
 
@@ -62,6 +58,6 @@ class LogEvents {
     bool open_{false};
 };
 
-}  // namespace skyblip::flight
+}
 
 #endif

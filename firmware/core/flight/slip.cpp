@@ -33,4 +33,4 @@ int16_t SlipBall::damped_mg() const {
         wire::divide_rounded(damped_accumulator_, kIndicatedDampingSamples));
 }
 
-}  // namespace skyblip::flight
+}

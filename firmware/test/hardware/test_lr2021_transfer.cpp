@@ -1,4 +1,3 @@
-// What the LR2021 driver does when the SPI bus reports a transfer that did not happen.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -18,14 +17,13 @@ namespace {
 
 constexpr uint32_t kAddress = 0x4840D6;
 
-}  // namespace
+}
 
 TEST_CASE("lr2021: a failed FIFO read is a fault, not fourteen bytes of a dead bus") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);
     const AdsbAir air = adsb_air(adsb::squitter(kAddress, 5, 4));
     REQUIRE(part.receive_air(air.chips, sizeof(air.chips)));
-    // The snapshot is five reads of two transfers and a ClearIrq, so the FIFO read is the twelfth.
     part.transfers_before_failure = 11;
     const int clears = part.count(chip::kClearIrq);
 
@@ -56,7 +54,6 @@ TEST_CASE("lr2021: a failed snapshot is a fault, and the next service resets the
 
 TEST_CASE("lr2021: a bring-up whose commands do not reach the part is refused") {
     models::Lr2021 part;
-    // The version read passes, as two transfers, and SetStandby is the first to fail.
     part.transfers_before_failure = 2;
     Lr2021 radio = lr2021_for(part);
     CHECK(radio.begin() == Status::Down);

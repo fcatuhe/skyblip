@@ -1,4 +1,3 @@
-// INFO: fc 17nov26 a Go paired with a Bravo is a Tango, and either page offers the pairing (README.md, Pairing from the briefing)
 export const PARTNER = { go: 'bravo', bravo: 'go' };
 const VERDICT_WITHIN_MS = 60_000;
 const READ_BACK_WITHIN_MS = 5_000;
@@ -41,7 +40,6 @@ export function tangoGroups(units) {
 
 const isTag = tag => tag !== null && tag !== undefined;
 
-// INFO: fc 19nov26 either side's paired_tag ties a Bravo to its Go, since this browser may have read only one of the two
 function goOf(bravo, gos) {
   return gos.find(go => isTag(bravo.pairedTag) && go.tag === bravo.pairedTag)
     ?? gos.find(go => isTag(go.pairedTag) && go.pairedTag === bravo.tag)
@@ -101,7 +99,6 @@ function settled(unit) {
   return state.notice?.during === 'pair' ? state.notice : { key: 'refused' };
 }
 
-// INFO: fc 17nov26 Bravo first, so its acceptance stands armed before the Go's request reaches it | an untrusted Bravo waits for its press
 export async function pairTango({ fleet, go, bravo, onStep = () => {}, withinMs = VERDICT_WITHIN_MS, readBackWithinMs = READ_BACK_WITHIN_MS }) {
   const pressBravo = bravo.state?.trust !== 'trusted';
   if (!pressBravo) {

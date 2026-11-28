@@ -15,18 +15,12 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 11nov26 the radio's own thread owns the SPI: it wakes on the IRQ edge and pushes the
-// frames
 class AdsbReceiver : public ports::AdsbReceiver {
    public:
     static constexpr int kStackBytes = 1536;
-    // INFO: fc 27nov26 session 13 spent 1.18 ms a wake, so a quiet sky is swept, not woken per
-    // frame
     static constexpr uint32_t kSweepPeriodMs = 20;
     static constexpr uint32_t kFallbackSweepPeriodMs = 3;
-    // INFO: fc 28nov26 the 28 Nov Bravo capture peaked at 2430 frames in one second, rounded up
     static constexpr uint32_t kFloodFramesPerSecond = 2500;
-    // INFO: fc 27nov26 session 13's longest wake was 2.84 ms, its once-a-second probe included
     static constexpr uint32_t kWakeAllowanceUs = 3000;
     static_assert((parts::lr2021::kFifoFrames - parts::lr2021::kFifoHighFrames) * 1000000ULL >=
                       1ULL * kFloodFramesPerSecond * kWakeAllowanceUs,
@@ -45,7 +39,6 @@ class AdsbReceiver : public ports::AdsbReceiver {
     Status begin() override {
         Status status = radio_.begin();
         if (status == Status::Ok) status = radio_.start_receive();
-        // INFO: fc 11nov26 no thread will ever park a part that failed here, so it is parked now
         if (status != Status::Ok) {
             radio_.park();
             return status;
@@ -63,7 +56,6 @@ class AdsbReceiver : public ports::AdsbReceiver {
         return Status::Ok;
     }
 
-    // INFO: fc 12nov26 the thread drains the FIFO on its own, so the board's pass has nothing to do
     void service(uint32_t) {}
 
     ports::AdsbReceiverStatistics statistics() const override {
@@ -77,7 +69,6 @@ class AdsbReceiver : public ports::AdsbReceiver {
         return statistics;
     }
 
-    // INFO: fc 12nov26 a part no thread runs, never probed or never started, is parked from here
     void sleep() override {
         if (thread_id_ == nullptr) {
             if (!parked_) radio_.park();
@@ -92,8 +83,6 @@ class AdsbReceiver : public ports::AdsbReceiver {
 
     bool listening() const override { return listening_; }
 
-    // INFO: fc 11nov26 GPIO only: a thread aborted inside a transfer keeps the SPI lock, so no SPI
-    // follows
     void abandon() override {
         if (parked()) return;
         if (thread_id_ != nullptr && !stopped_) k_thread_abort(thread_id_);
@@ -120,7 +109,6 @@ class AdsbReceiver : public ports::AdsbReceiver {
                 park();
                 return;
             }
-            // INFO: fc 28nov26 a line already high when a sweep wakes is an edge no ISR saw
             const bool raised = radio_.irq_asserted();
             const uint32_t started = k_cycle_get_32();
             const uint32_t drained = drain();
@@ -141,7 +129,6 @@ class AdsbReceiver : public ports::AdsbReceiver {
         }
     }
 
-    // INFO: fc 27nov26 a frame landing during the read waits for the next wake: one snapshot a wake
     uint32_t drain() {
         const uint64_t woke_us = clock_.microseconds();
         const uint32_t polled = k_cycle_get_32();
@@ -156,7 +143,6 @@ class AdsbReceiver : public ports::AdsbReceiver {
         return event.frames;
     }
 
-    // INFO: fc 11nov26 a reset reconfigures the IRQ pin, and nrfx GPIO drops its trigger with it
     void health() {
         const uint64_t now_us = clock_.microseconds();
         const uint32_t elapsed_ms = static_cast<uint32_t>((now_us - health_checked_us_) / 1000);
@@ -200,8 +186,6 @@ class AdsbReceiver : public ports::AdsbReceiver {
         k_sched_unlock();
     }
 
-    // INFO: fc 11nov26 a sleep the part never confirmed leaves parked() false, for the shutdown to
-    // abandon()
     void park() {
         (void)gpio_pin_interrupt_configure_dt(&irq_, GPIO_INT_DISABLE);
         listening_ = false;
@@ -239,6 +223,6 @@ class AdsbReceiver : public ports::AdsbReceiver {
 
 inline AdsbReceiver* AdsbReceiver::self_ = nullptr;
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

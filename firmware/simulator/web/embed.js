@@ -156,11 +156,8 @@ export async function load(options = {}) {
 
   sim.paint = (canvas) => paintFrom(canvas, sim.panel());
 
-  // INFO: fc 14nov26 the briefing draws a phone's prompt with the Go's own page, not a copy of it
   const drawPrompt = call('simulator_draw_prompt', 'number', ['string', 'string', 'string', 'number', 'number', 'number']);
   const promptWords = call('simulator_prompt_words', 'string', noArgs);
-  // INFO: fc 14nov26 null when the Go raises no such prompt, else what the page says in reading order
-  // INFO: fc 17nov26 sounds and paired word a plain Go's alarm as its glass does, BRAVO SOFT and BRAVO LOUD
   sim.paintPrompt = (canvas, { prompt, argument = '', settings = '', seconds = 0, sounds = true, paired = false }) => {
     const base = drawPrompt(prompt, argument, settings, seconds, sounds ? 1 : 0, paired ? 1 : 0);
     if (base === 0) return null;
@@ -176,7 +173,6 @@ export async function load(options = {}) {
     throw new Error('the refused boot never finished the frame it owed');
   };
 
-  // INFO: fc 21sep26 the cell and the cable a refused boot reads are read in setup(), not after
   if (boot?.batteryMv !== undefined) sim.setBatteryMv(boot.batteryMv);
   if (boot?.externalPower !== undefined) sim.setExternalPower(boot.externalPower ? 1 : 0);
   sim.setup();

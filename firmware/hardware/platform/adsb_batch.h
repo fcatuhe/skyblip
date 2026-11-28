@@ -16,7 +16,6 @@ static_assert(parts::lr2021::kFifoFrameBytes == adsb::kFrameBytes);
 constexpr size_t kAdsbBatchBytes =
     static_cast<size_t>(parts::lr2021::kFifoFrames) * parts::lr2021::kFifoFrameBytes;
 
-// INFO: fc 27nov26 a batch is dated when the thread woke, and only its newest frame has an RSSI
 inline uint8_t hand_over(const uint8_t* batch, const parts::Lr2021Event& event, uint64_t woke_us,
                          ports::AdsbReceiverStatistics& statistics, bus::AdsbQueue& out) {
     uint8_t sound = 0;
@@ -37,6 +36,6 @@ inline uint8_t hand_over(const uint8_t* batch, const parts::Lr2021Event& event, 
     return sound;
 }
 
-}  // namespace skyblip::platform
+}
 
 #endif

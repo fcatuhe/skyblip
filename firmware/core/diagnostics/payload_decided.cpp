@@ -148,7 +148,6 @@ Record record_of(const End& value, const Instant& at) {
 
 Record record_of(const Duty& value, const Instant& at) {
     Record record = framed(Type::Duty, at);
-    // INFO: fc 21sep26 the low half, not clamp_uint16: readers subtract, and a clamp loses deltas
     wire::put_uint16(record.payload + duty_at::kPanelPartialRefreshes,
                      static_cast<uint16_t>(value.panel_partial_refreshes));
     wire::put_uint16(record.payload + duty_at::kPanelFullRefreshes,
@@ -285,4 +284,4 @@ Record record_of(const Drain& value, const Instant& at) {
     return record;
 }
 
-}  // namespace skyblip::diagnostics
+}

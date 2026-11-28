@@ -17,4 +17,4 @@ void draw_no_tx(ui::Canvas& canvas, timing::NoTx reason) {
     canvas.draw_text(kNoTxMargin, kNoTxReasonY, word, false, 1);
 }
 
-}  // namespace skyblip::go
+}

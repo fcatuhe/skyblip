@@ -16,7 +16,7 @@ const crypto::Ed25519::PublicKey kTrustedServerKey = {
 #include "skyblip_server_key.inc"
 };
 
-}  // namespace
+}
 
 Status Identity::begin() {
     uint8_t hardware_id[identity::kDeviceIdBytes] = {0};
@@ -36,8 +36,6 @@ bool Identity::Uicr::read(identity::KeySlots::Words& out) const {
     return true;
 }
 
-// INFO: fc 18oct26 NVMC word writes straight to UICR: no driver path here can ever erase it
-// INFO: fc 18oct26 interrupts held off for the word, so nothing can reset NVMC CONFIG mid-write
 void Identity::Uicr::write(int word, uint32_t value) {
     const unsigned int key = irq_lock();
     while (!nrf_nvmc_ready_check(NRF_NVMC)) {
@@ -75,7 +73,6 @@ Status Identity::read_unlock_code(identity::UnlockCode& out) {
     return Status::Ok;
 }
 
-// INFO: fc 18oct26 through the flash driver, which syncs each NVMC step with the Bluetooth radio
 Status Identity::write_unlock_code(const identity::UnlockCode& code) {
     if (unlock_page_ == nullptr) return Status::Down;
     const identity::UnlockPage page = identity::page_of(code);
@@ -88,5 +85,5 @@ Status Identity::write_unlock_code(const identity::UnlockCode& code) {
     return Status::Ok;
 }
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif

@@ -21,7 +21,6 @@ async function connected({ server = knowing(new FakeServer()), ...options } = {}
   return { unit, server, updater, until };
 }
 
-// INFO: fc 14nov26 the fakes answer on setImmediate, so a few turns let an exchange that needs no press run out
 async function turns(count = 20) {
   for (let turn = 0; turn < count; turn++) await new Promise(resolve => setImmediate(resolve));
 }
@@ -77,7 +76,6 @@ test('the unit refuses what it cannot sign, and the page carries on', async () =
   assert.equal(narrow.unit.commands.at(-1), 'attest');
 });
 
-// A refusal of attest arriving in the middle of an install would read as the install's.
 test('a pilot who starts something before the server answers keeps the unit to themselves', async () => {
   const server = knowing(new FakeServer());
   server.hold();

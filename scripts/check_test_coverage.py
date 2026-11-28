@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Fail if a logic module or a part has no host test that reaches it.
-
-This is a structural gate, not line coverage. Every directory with a header under
-protocols/, core/, disciplines/, ui/, products/, runtime/ and simulator/ must be included by a
-test the host suite compiles. Every part with a driver must have
-test/hardware/test_<part>.cpp including both the driver and its model. Tests live
-in firmware/test/, never beside the code, except a protocol stack's, which travel
-in its own test/ folder.
-"""
 import os
 import sys
 

@@ -38,4 +38,4 @@ bool FirstFix::settled(uint32_t now_ms) const {
     return now_ms - fix_since_ms_ >= settle_ms_;
 }
 
-}  // namespace skyblip::gnss
+}

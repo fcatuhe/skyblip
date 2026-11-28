@@ -16,18 +16,14 @@ class CaptureSettings {
     virtual void describe(diagnostics::Config& record) const = 0;
 };
 
-// INFO: fc 15nov26 what a press on a capture prompt allows, on a glass or on a lamp
 void order_capture(diagnostics::Recorder& recorder, comms::CaptureProfile profile);
 
 class CaptureService : public runtime::Service {
    public:
-    // INFO: fc 20sep26 the price walks the whole pool, so it is answered at the render cadence
     static constexpr uint32_t kPublishPeriodMs = 1000;
 
-    // INFO: fc 10nov26 caps the flash work one pass books in the product's flash window
     static constexpr uint32_t kDrainCeilingRecords = 16;
 
-    // INFO: fc 20sep26 the gap that says why it stopped, and the end marker that closes it
     static constexpr uint32_t kTailSlotsReserved = 2;
 
     CaptureService(runtime::Context& context, RecordStore& store, const RecordStore& flights,
@@ -52,7 +48,6 @@ class CaptureService : public runtime::Service {
     bus::CaptureStop stopped() const { return stopped_; }
 
     uint32_t keeps_s(diagnostics::Profile profile) const;
-    // INFO: fc 15nov26 the dump's capture group, so a page reads the price before it asks for one
     void describe(comms::Diagnostics& out) const;
 
    private:
@@ -95,6 +90,6 @@ class CaptureService : public runtime::Service {
     uint8_t scratch_[kMaxRunSlots * kStoreRecordBytes]{};
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

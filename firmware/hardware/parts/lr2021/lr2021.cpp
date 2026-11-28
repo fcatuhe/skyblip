@@ -27,14 +27,12 @@ uint32_t be32(const uint8_t* in) {
 
 uint16_t be16(const uint8_t* in) { return static_cast<uint16_t>((in[0] << 8) | in[1]); }
 
-// INFO: fc 11nov26 DS 16.3.7: RssiHigh is nine bits split over two bytes, minus half a dB a count
 int8_t rssi_high_dbm(const uint8_t* status) {
     const int raw = (status[3] << 1) | (status[4] & 0x01);
     const int dbm = -(raw / 2);
     return static_cast<int8_t>(dbm < -128 ? -128 : dbm);
 }
 
-// INFO: fc 26nov26 DS 7.3.3: nine bits, the low one in bit 7 of the second byte, minus half a dB
 int8_t rssi_inst_dbm(const uint8_t* rssi) {
     const int raw = (rssi[0] << 1) | (rssi[1] >> 7);
     const int dbm = -(raw / 2);
@@ -63,7 +61,7 @@ ports::ReceiverReset reset_of(uint8_t status) {
                : ports::ReceiverReset::Unknown;
 }
 
-}  // namespace
+}
 
 Status Lr2021::probe() {
     const Status status = reset();
@@ -107,7 +105,6 @@ Status Lr2021::start_receive() {
     return Status::Ok;
 }
 
-// INFO: fc 27nov26 one snapshot, then the whole frames it counted in one FIFO read, oldest first
 Lr2021Event Lr2021::poll(uint8_t* frames, size_t capacity) {
     Lr2021Event event{};
     if (mode_ != Lr2021Mode::Receive || capacity < lr2021::kFifoFrameBytes) return event;
@@ -130,7 +127,6 @@ Lr2021Event Lr2021::poll(uint8_t* frames, size_t capacity) {
     return event;
 }
 
-// INFO: fc 27nov26 two equal counts around the packet status make it the newest counted frame's
 Status Lr2021::take_snapshot() {
     uint16_t packets_before = 0;
     Status status = read_packets(packets_before);
@@ -159,7 +155,6 @@ Status Lr2021::take_snapshot() {
     }
     newest_rssi_valid_ = packets_before == packets_after;
     newest_rssi_dbm_ = rssi_high_dbm(packet);
-    // INFO: fc 26nov26 a frame that closed between the two counts may or may not be in the level
     if (packets_before != packets_after) {
         split_counts_++;
         const uint16_t landed = be16(level) / lr2021::kFifoFrameBytes;
@@ -169,7 +164,6 @@ Status Lr2021::take_snapshot() {
     return check_framing(whole, be16(level));
 }
 
-// INFO: fc 26nov26 every byte belongs to a frame the part counted or to the one still arriving
 Status Lr2021::check_framing(uint16_t whole, uint16_t level) {
     const int32_t excess =
         static_cast<int32_t>(level) - static_cast<int32_t>(whole) * lr2021::kFifoFrameBytes;
@@ -201,7 +195,6 @@ Status Lr2021::resync_framing(uint16_t whole) {
     return restart_receive();
 }
 
-// INFO: fc 11nov26 SoftRF re-arms after 15 s of silence, and a fault resets the part instead
 bool Lr2021::service(uint32_t elapsed_ms, uint32_t silence_ceiling_ms) {
     if (mode_ == Lr2021Mode::Sleep) return false;
     if (reset_owed_) {
@@ -212,7 +205,6 @@ bool Lr2021::service(uint32_t elapsed_ms, uint32_t silence_ceiling_ms) {
     since_frame_ms_ += elapsed_ms;
     since_sound_ms_ += elapsed_ms;
     out_of_receive_ms_ = part_receiving_ ? 0 : out_of_receive_ms_ + elapsed_ms;
-    // INFO: fc 28nov26 a part handing up only noise lost its setup or framing, which a re-arm keeps
     if (unsound_frames_ >= lr2021::kUnsoundCeilingFrames &&
         since_sound_ms_ >= lr2021::kUnsoundCeilingMs) {
         (void)reinitialise();
@@ -220,12 +212,10 @@ bool Lr2021::service(uint32_t elapsed_ms, uint32_t silence_ceiling_ms) {
     }
     if (out_of_receive_ms_ < lr2021::kReceiveLossCeilingMs && since_frame_ms_ < silence_ceiling_ms)
         return false;
-    // INFO: fc 28nov26 a re-arm no sound frame proved earns a bring-up next, as ADSBee escalates
     if (rearm_unproven_ || rearm() != Status::Ok) (void)reinitialise();
     return true;
 }
 
-// INFO: fc 28nov26 sound means parity passed: a fifth of noise has a reply's format
 void Lr2021::screened(uint8_t frames, uint8_t sound) {
     if (sound != 0) {
         unsound_frames_ = 0;
@@ -236,7 +226,6 @@ void Lr2021::screened(uint8_t frames, uint8_t sound) {
     }
 }
 
-// INFO: fc 26nov26 bring-up cleared the reset source, so one seen here is a reset nobody asked for
 Status Lr2021::sample(ports::ReceiverProbe& probe) {
     probe = ports::ReceiverProbe{};
     if (mode_ == Lr2021Mode::Sleep || mode_ == Lr2021Mode::Reset) return Status::Invalid;
@@ -255,7 +244,6 @@ Status Lr2021::sample(ports::ReceiverProbe& probe) {
     probe.reset = reset_of(chip_status[1]);
     if (probe.reset != ports::ReceiverReset::None) {
         part_resets_++;
-        // INFO: fc 26nov26 the reset took the OOK modem, so only a bring-up hears again
         reset_owed_ = true;
         status = clear_reset_source();
         if (status != Status::Ok) return status;
@@ -273,8 +261,6 @@ Status Lr2021::sample(ports::ReceiverProbe& probe) {
     return Status::Ok;
 }
 
-// INFO: fc 11nov26 a BUSY that blocks the standby gets one reset, so the part sleeps or the caller
-// hears why not
 Status Lr2021::sleep() {
     if (mode_ == Lr2021Mode::Sleep) return Status::Ok;
     const uint8_t sleep_config[5] = {lr2021::kSleepColdNoClock, 0, 0, 0, 0};
@@ -288,7 +274,6 @@ Status Lr2021::sleep() {
     return Status::Ok;
 }
 
-// INFO: fc 11nov26 for a part the thread never ran: asleep if it will, held in reset if not
 void Lr2021::park() {
     if (sleep() != Status::Ok) hold_in_reset();
 }
@@ -299,8 +284,6 @@ void Lr2021::hold_in_reset() {
     mode_ = Lr2021Mode::Reset;
 }
 
-// INFO: fc 11nov26 a command frees BUSY in microseconds, so only a fault or a calibration reaches
-// the sleeps
 Status Lr2021::wait_busy_low(uint32_t ceiling_us) {
     uint32_t waited_us = 0;
     while (gpio_.get(busy_pin_)) {
@@ -329,7 +312,6 @@ Status Lr2021::reset() {
     return status;
 }
 
-// INFO: fc 11nov26 BUSY falling proves a pull-down and a rail, only a version read proves the part
 Status Lr2021::verify_version() {
     uint8_t version[2] = {};
     const Status status = read(lr2021::kGetVersion, version, sizeof(version));
@@ -382,7 +364,6 @@ Status Lr2021::bring_up() {
     return Status::Ok;
 }
 
-// INFO: fc 27nov26 DS 22.1: SetOokModulationParams sets the part's own threshold, which #550 keeps
 Status Lr2021::configure_ook() {
     uint8_t modulation[7] = {};
     put_be32(modulation, lr2021::kBitrateBps);
@@ -421,8 +402,6 @@ Status Lr2021::rearm() {
     return restart_receive();
 }
 
-// INFO: fc 11nov26 DS 6.3.5: SetRx fails on a part already in Rx, so receive restarts through
-// standby
 Status Lr2021::restart_receive() {
     frames_waiting_ = 0;
     Status status = enter_standby();
@@ -446,7 +425,6 @@ Status Lr2021::enter_standby() {
     return status;
 }
 
-// INFO: fc 11nov26 DS 5.2: a command sent while BUSY is high is undefined, so it is never sent
 Status Lr2021::command(uint16_t opcode, const uint8_t* arguments, size_t bytes) {
     if (bytes + 2 > kFrameBytes) return Status::Invalid;
     if (wait_busy_low(lr2021::kCommandBusyCeilingUs) != Status::Ok) {
@@ -468,7 +446,6 @@ Status Lr2021::read(uint16_t opcode, uint8_t* out, size_t bytes) {
     return read(opcode, nullptr, 0, out, bytes);
 }
 
-// INFO: fc 11nov26 DS 5.4.1.2: a read answers in a second frame of zeros, behind two status bytes
 Status Lr2021::read(uint16_t opcode, const uint8_t* arguments, size_t argument_bytes, uint8_t* out,
                     size_t bytes) {
     if (bytes + 2 > kFrameBytes) return Status::Invalid;
@@ -488,7 +465,6 @@ Status Lr2021::read(uint16_t opcode, const uint8_t* arguments, size_t argument_b
     return Status::Ok;
 }
 
-// INFO: fc 27nov26 a frame the bus failed holds no status, and the part may have half of it
 Status Lr2021::exchange(const uint8_t* tx, uint8_t* rx, size_t bytes) {
     spi_.select(true);
     transactions_++;
@@ -499,7 +475,6 @@ Status Lr2021::exchange(const uint8_t* tx, uint8_t* rx, size_t bytes) {
     return Status::Down;
 }
 
-// INFO: fc 26nov26 DS 6.2.3: the address, then a count of one word, which comes back big-endian
 Status Lr2021::read_register(uint32_t address, uint32_t& value) {
     const uint8_t arguments[4] = {static_cast<uint8_t>(address >> 16),
                                   static_cast<uint8_t>(address >> 8), static_cast<uint8_t>(address),
@@ -517,7 +492,6 @@ Status Lr2021::read_packets(uint16_t& packets) {
     return status;
 }
 
-// INFO: fc 26nov26 DS 6.7.1: GetStatus clears the reset source every later status reports
 Status Lr2021::clear_reset_source() { return command(lr2021::kGetStatus, nullptr, 0); }
 
 Status Lr2021::write_mask(uint32_t address, uint32_t mask, uint32_t data) {
@@ -530,7 +504,6 @@ Status Lr2021::write_mask(uint32_t address, uint32_t mask, uint32_t data) {
     return command(lr2021::kWriteRegMemMask32, arguments, sizeof(arguments));
 }
 
-// INFO: fc 11nov26 DS 6.7.1: each frame opens on the status of the command before it
 void Lr2021::note_status(const uint8_t* status) {
     last_status_[0] = status[0];
     last_status_[1] = status[1];
@@ -549,7 +522,6 @@ Status Lr2021::read_errors() {
     return status;
 }
 
-// INFO: fc 27nov26 DS 5.4.1.3 and 5.3.1: the FIFO answers in its own frame, any count of bytes long
 Status Lr2021::read_frames(uint8_t* frames, uint8_t count, Lr2021Event& event) {
     if (wait_busy_low(lr2021::kCommandBusyCeilingUs) != Status::Ok) {
         reset_owed_ = true;
@@ -575,4 +547,4 @@ Status Lr2021::read_frames(uint8_t* frames, uint8_t count, Lr2021Event& event) {
     return Status::Ok;
 }
 
-}  // namespace skyblip::parts
+}

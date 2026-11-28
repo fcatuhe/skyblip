@@ -1,5 +1,3 @@
-// What a capture does to the flash: the sectors it takes from the flights ring down to the floor,
-// what the floor refuses, the rotation, and when a pass may write at all.
 #include <cstring>
 #include <string>
 
@@ -19,7 +17,6 @@
 using namespace skyblip;
 using skyblip::reads_in;
 
-// The pool is full and the pilot takes off: the flight comes first, the capture carries on.
 TEST_CASE("capture: a flights session claims a diagnostics sector, and the capture keeps going") {
     Rig rig;
     const uint32_t count = platform::host::FlashRegion::kSectorCount;
@@ -110,7 +107,6 @@ TEST_CASE("capture: the floor refuses a sector, the refusal reaches the flash, t
     CHECK(gap.dropped > 0);
 }
 
-// Rotation is the design; a rotation the corpus cannot see is the defect.
 TEST_CASE("capture: a rolling capture writes the hole it made and names the build again") {
     SmallPoolRig rig{SmallPoolRig::kSectors + 1};
     rig.fill_flights_to_the_floor();
@@ -136,7 +132,6 @@ TEST_CASE("capture: a rolling capture writes the hole it made and names the buil
     CHECK(walk.configs_after_gap >= 1);
 }
 
-// Before, each rotation's Gap said 170 since arming, so a reader saw the same hole 349 times.
 TEST_CASE("capture: each rotation's gap totals every record recycled since arming") {
     SmallPoolRig rig{SmallPoolRig::kSectors + 3};
     rig.fill_flights_to_the_floor();
@@ -182,7 +177,6 @@ TEST_CASE("capture: a second capture counts its own records and not the first on
 
 namespace {
 
-// Before the first fix a capture is dated in seconds since boot, as on bravo-d582 at 10 s.
 constexpr uint32_t kArmedAtUptimeMs = 10'000;
 
 void arm_before_a_fix(SmallPoolRig& rig) {
@@ -202,9 +196,8 @@ void stop(SmallPoolRig& rig) {
     REQUIRE_FALSE(rig.capture.capturing());
 }
 
-}  // namespace
+}
 
-// The ring counts a recycled front by name until reboot, so a name taken again starts clean.
 TEST_CASE("capture: a capture named as a session the ring recycled since boot has lost nothing") {
     SmallPoolRig rig{SmallPoolRig::kSectors + 3};
     rig.fill_flights_to_the_floor();
@@ -227,7 +220,6 @@ TEST_CASE("capture: a capture named as a session the ring recycled since boot ha
     CHECK(rig.pool.allocator().recycled_sectors(store::SectorOwner::Diagnostics, recycled) == 0);
 }
 
-// A pass that spends the whole window on flash is a pass that misses the dwell it owed.
 TEST_CASE("capture: one pass writes at most the drain ceiling, however deep the queue is") {
     SmallPoolRig rig;
     rig.setup();
@@ -314,14 +306,12 @@ void leave_room_for_one_page_program(SmallPoolRig& rig) {
     rig.clock.set_milliseconds(rig.now_ms);
 }
 
-}  // namespace
+}
 
-// Build 895: one 24 B program per record held the loop ~2.5 ms each, ~40 ms in the uplink dwell.
 TEST_CASE("capture: a drained second costs one flash write per NOR page, not one per record") {
     SmallPoolRig rig;
     rig.now_ms = 1000;
     armed(rig);
-    // Slot 10 is the first of page 1: the 16 B label and slots 0-9 fill page 0 exactly.
     drain_to_slot(rig, kRecordsPerPage);
     const uint32_t sector = frontier_sector(rig);
     const uint32_t writes = rig.flash.writes;
@@ -333,7 +323,6 @@ TEST_CASE("capture: a drained second costs one flash write per NOR page, not one
 
     CHECK(rig.recorder.queued() == 0);
     CHECK(rig.flash.writes - writes == (second + kRecordsPerPage - 1) / kRecordsPerPage);
-    // Slot 20 straddles pages 1 and 2, so the second write is two page programs.
     CHECK(rig.flash.programs - programs == 3);
     check_numbered(rig, sector, kRecordsPerPage, 0, second);
 }
@@ -353,14 +342,12 @@ TEST_CASE("capture: a write stops at the sector's end, and the next sector opens
     CHECK(rig.recorder.queued() == 0);
     const uint32_t second = frontier_sector(rig);
     REQUIRE(second != first);
-    // The old sector's last five, the new label, the claim's first record, then its next four.
     CHECK(rig.flash.writes - writes == 4);
     check_numbered(rig, first, slots - 5, 0, 5);
     check_numbered(rig, second, 0, 5, 5);
     check_erased(rig, second, 5, 1);
 }
 
-// The window closes between two writes of one drain: the second write's records stay in the ring.
 TEST_CASE("capture: a window that closes mid-drain commits only the records the flash took") {
     SmallPoolRig rig;
     rig.now_ms = 1000;
@@ -370,7 +357,6 @@ TEST_CASE("capture: a window that closes mid-drain commits only the records the 
     const uint32_t written = rig.capture.records_written();
     queue_numbered(rig, 15);
 
-    // Room for one page program and not for the two the straddling write needs after it.
     leave_room_for_one_page_program(rig);
     rig.capture.tick(rig.now_ms);
 
@@ -385,7 +371,6 @@ TEST_CASE("capture: a window that closes mid-drain commits only the records the 
     check_numbered(rig, sector, kRecordsPerPage, 0, 15);
 }
 
-// The window takes the refusal's Gap and defers its End: the next pass owes the End alone.
 TEST_CASE("capture: a refused capture whose End waits a pass still ends on its End") {
     SmallPoolRig rig;
     rig.fill_flights_to_the_floor();

@@ -58,7 +58,6 @@ class AdminNavigationTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  # A window opened with noopener leaves the app's browsing context group, so the next link would open yet another window.
   test "the jobs dashboard opens in its own window, which every link reuses" do
     sign_in_as users(:francois)
 

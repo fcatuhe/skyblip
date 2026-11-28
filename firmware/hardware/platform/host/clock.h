@@ -9,8 +9,6 @@ class Clock : public ports::Clock {
    public:
     uint32_t milliseconds() const override { return static_cast<uint32_t>(now_us_ / 1000); }
     uint64_t microseconds() const override { return now_us_; }
-    // INFO: fc 13sep26 milliseconds() wraps and microseconds() does not (ports/clock.h), so a wrap
-    // is a step
     void set_milliseconds(uint32_t now_ms) {
         const uint64_t elapsed_ms = now_us_ / 1000;
         now_us_ += static_cast<uint64_t>(now_ms - static_cast<uint32_t>(elapsed_ms)) * 1000;

@@ -1,5 +1,3 @@
-// The status page pins the units a pilot reads first, what each sensor and the receiver say
-// about themselves, and the widest position on earth still fitting its row.
 #include "doctest/doctest.h"
 #include "products/skyblip_go/glass.h"
 #include "products/skyblip_go/pages/status.h"
@@ -9,9 +7,6 @@ using namespace skyblip::go;
 using skyblip::reads_in;
 
 TEST_CASE("status page: every value reads in the aeronautical unit first, then SI") {
-    // 1500 m = 4921 ft, 20 m/s = 39 kt, +2.0 m/s =
-    // +394 fpm. Rendering is 5x7 glyphs, so the check is on the row's ink: the
-    // dual-unit row is wider than a single-unit one would be.
     Glass both;
     StatusSnapshot snapshot;
     snapshot.fix_valid = true;
@@ -23,8 +18,6 @@ TEST_CASE("status page: every value reads in the aeronautical unit first, then S
     snapshot.track_cdeg = 9000;
     draw_status(both, snapshot);
 
-    // The barometric rows only exist when a barometer answered: the pressure it
-    // reads, and pressure altitude on the 1013.25 standard setting.
     Glass with_barometer;
     StatusSnapshot barometer_read = snapshot;
     barometer_read.barometer_valid = true;
@@ -38,8 +31,8 @@ TEST_CASE("status page: the barometer row reads what the sensor resolves") {
     Glass canvas;
     StatusSnapshot snapshot;
     snapshot.barometer_valid = true;
-    snapshot.pressure_mpa = 101325253;  // the BME280's own tenths of a pascal
-    snapshot.climb_mm_s = -1234;        // -243 fpm, a rate the 0.125 m/s of ADS-L cannot hold
+    snapshot.pressure_mpa = 101325253;
+    snapshot.climb_mm_s = -1234;
     draw_status(canvas, snapshot);
 
     CHECK(reads_in(canvas, "1013.253", 0, 85, 200, 105));
@@ -53,9 +46,9 @@ TEST_CASE("status page: every reading is printed to the resolution it is held in
     snapshot.fix_valid = true;
     snapshot.barometer_valid = true;
     snapshot.track_cdeg = 9025;
-    snapshot.altitude_mm = 1234500;  // GGA carries tenths of a metre
+    snapshot.altitude_mm = 1234500;
     snapshot.altitude_standard_mm = 1500123;
-    snapshot.speed_mm_s = 12345;  // 44.442 km/h
+    snapshot.speed_mm_s = 12345;
     snapshot.climb_mm_s = 1234;
     snapshot.battery_valid = true;
     snapshot.battery_mv = 4123;
@@ -78,7 +71,6 @@ TEST_CASE("status page: the IMU field reads the hub's own bring-up word and the 
     draw_status(running, snapshot);
     CHECK(reads_in(running, "IMU RUN -120mg", 0, 55, 200, 70));
 
-    // A hub that answered and never delivered a sample: the word without a ball.
     StatusSnapshot quiet = snapshot;
     quiet.slip_valid = false;
     Glass no_data;
@@ -92,7 +84,6 @@ TEST_CASE("status page: the IMU field reads the hub's own bring-up word and the 
     CHECK(reads_in(none, "IMU NONE", 0, 55, 200, 70));
 }
 
-// A silent hub and one whose FIFO nobody can step through are two different faults.
 TEST_CASE("status page: a hub reporting nothing says what the FIFO gave it") {
     StatusSnapshot snapshot;
     snapshot.imu_stage = "RUN";
@@ -110,7 +101,6 @@ TEST_CASE("status page: a hub reporting nothing says what the FIFO gave it") {
     CHECK(reads_in(unparsed, "TRUE", 0, 55, 200, 70));
 }
 
-// The bench run that asked for this: a hub up, 18 bytes drained and no ball.
 TEST_CASE("status page: a silent hub reports the last thing it said about itself") {
     StatusSnapshot snapshot;
     snapshot.imu_stage = "RUN";
@@ -129,7 +119,6 @@ TEST_CASE("status page: a silent hub reports the last thing it said about itself
     CHECK(reads_in(refused, "TRUE", 0, 55, 200, 70));
 }
 
-// Only the interrupt register separates a hub producing nothing from a FIFO nobody read.
 TEST_CASE("status page: an announced hub shows what the hub says it is holding") {
     StatusSnapshot snapshot;
     snapshot.imu_stage = "RUN";
@@ -198,7 +187,6 @@ TEST_CASE(
     draw_status(resting, snapshot);
     CHECK(reads_in(resting, "89", 0, 160, 200, 194));
 
-    // On the cable the divider reads the USB rail, so the row shows no number at all.
     StatusSnapshot on_charge;
     on_charge.charging = true;
     Glass charging;
@@ -207,14 +195,11 @@ TEST_CASE(
     CHECK(reads_in(charging, "--", 0, 160, 200, 194));
     CHECK_FALSE(reads_in(charging, "no sensor", 0, 160, 200, 194));
 
-    // A board with no divider fitted says so rather than reading empty.
     StatusSnapshot absent;
     Glass no_sensor;
     draw_status(no_sensor, absent);
     CHECK(reads_in(no_sensor, "no sensor", 0, 160, 200, 194));
 
-    // The cutoff monitor's warning, on the page: a cell at 3.45 V is low and
-    // says so, and the cable takes the word off.
     StatusSnapshot low_cell = snapshot;
     low_cell.battery_mv = 3450;
     low_cell.battery_percent = 12;
@@ -234,7 +219,6 @@ TEST_CASE(
     draw_status(cable, on_cable);
     CHECK_FALSE(reads_in(cable, "LOW", 0, 160, 200, 194));
 
-    // The row is the last one on the glass: it has to fit inside it.
     for (int y = 194; y < Glass::kHeight; y++)
         for (int x = 0; x < Glass::kWidth; x++) CHECK_FALSE(charging.get_pixel(x, y));
 }
@@ -251,7 +235,6 @@ TEST_CASE("status page: a receiver with no fix says how far it has got, and for 
     CHECK_FALSE(reads_in(searching, "SAT", 0, 24, 140, 40));
     CHECK_FALSE(reads_in(searching, "3D", 0, 24, 140, 40));
 
-    // A date decoded is a satellite read, which is the rung a bare NO FIX hid.
     StatusSnapshot timed = snapshot;
     timed.stage = skyblip::gnss::Stage::Solving;
     timed.stage_s = 80;
@@ -283,7 +266,6 @@ TEST_CASE("status page: a receiver with no fix says how far it has got, and for 
     CHECK_FALSE(reads_in(solved, "MOVE OUT", 0, 24, 140, 40));
 }
 
-// The receiver's own GSA answer where it gave one, the satellite count where it did not.
 TEST_CASE("status page: a solution without height reads 2D") {
     StatusSnapshot snapshot;
     snapshot.fix_valid = true;
@@ -306,7 +288,6 @@ TEST_CASE("status page: a solution without height reads 2D") {
     CHECK(reads_in(plenty, "3D", 0, 24, 140, 40));
 }
 
-// The page used to report PPS lock, a pin a pilot cannot act on.
 TEST_CASE("status page: the page reports whether own-ship is transmitting, not the PPS pin" *
           doctest::test_suite("main")) {
     StatusSnapshot snapshot;
@@ -325,7 +306,6 @@ TEST_CASE("status page: the page reports whether own-ship is transmitting, not t
     CHECK_FALSE(reads_in(on_air, "TX OFF", 100, 65, 200, 85));
 }
 
-// The field names the first requirement the transmit gate finds unmet, so the bench reads why.
 TEST_CASE("status page: TX OFF names the requirement it waits on") {
     StatusSnapshot snapshot;
     snapshot.fix_valid = true;
@@ -346,9 +326,6 @@ TEST_CASE("status page: TX OFF names the requirement it waits on") {
     CHECK_FALSE(reads_in(on_air, "PPS", 100, 65, 200, 85));
 }
 
-// B4. ADS-L carries no callsign, so the setting has exactly one job: telling
-// three devices on a bench apart. It shares the header with the identity that
-// does go on the air.
 TEST_CASE("status page: the callsign shares the header with the address, and never crowds it") {
     StatusSnapshot snapshot;
     snapshot.address = skyblip::settings::address_of(0xED12);
@@ -362,9 +339,6 @@ TEST_CASE("status page: the callsign shares the header with the address, and nev
     draw_status(with_name, named);
     CHECK(with_name.count_black() > bare.count_black());
 
-    // The address is drawn at scale 2 from the left margin; the name is
-    // right-aligned on the same row. Neither may touch the other or the rule
-    // under them.
     StatusSnapshot widest = snapshot;
     widest.callsign = "123456789";
     Glass full;
@@ -373,7 +347,6 @@ TEST_CASE("status page: the callsign shares the header with the address, and nev
         for (int x = 116; x < 128; x++) CHECK_FALSE(full.get_pixel(x, y));
     for (int y = 3; y < 21; y++) CHECK_FALSE(full.get_pixel(Glass::kWidth - 1, y));
 
-    // An empty callsign is a header with nothing extra on it, not a blank box.
     StatusSnapshot empty = snapshot;
     empty.callsign = "";
     Glass none;
@@ -382,10 +355,6 @@ TEST_CASE("status page: the callsign shares the header with the address, and nev
 }
 
 TEST_CASE("status page: the widest position on earth still fits its row") {
-    // -90.0000000 and -180.0000000: eleven and twelve characters, the most the
-    // format can produce. The latitude ends on the first column's unit edge and
-    // the longitude block is anchored to the margin, so the worst case is where
-    // they nearly meet.
     Glass canvas;
     StatusSnapshot snapshot;
     snapshot.fix_valid = true;
@@ -393,12 +362,10 @@ TEST_CASE("status page: the widest position on earth still fits its row") {
     snapshot.longitude_1e7 = -1800000000;
     draw_status(canvas, snapshot);
 
-    const int y0 = 43, y1 = 50;  // the LAT/LON row, one glyph tall
+    const int y0 = 43, y1 = 50;
     for (int y = y0; y < y1; y++)
         for (int x = 196; x < Glass::kWidth; x++) CHECK_FALSE(canvas.get_pixel(x, y));
 
-    // At least one blank column between the latitude and the LON block, and the
-    // label is not touched either.
     int blank = 0;
     for (int x = 88; x < 106; x++) {
         bool ink = false;

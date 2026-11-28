@@ -1,4 +1,3 @@
-// The AIRCRAFT menu as drawn and as a thumb walks it: what Bravo heard, and the three rows it sets.
 #include <cstring>
 #include <string>
 
@@ -42,7 +41,7 @@ bool reads(const Glass& canvas, const char* text, int scale, bool ink = true) {
     return reads_in(canvas, text, 0, 0, Glass::kWidth, Glass::kHeight, scale, ink);
 }
 
-}  // namespace
+}
 
 TEST_CASE(
     "aircraft: what Bravo heard becomes the aircraft address, the callsign and the type at once" *
@@ -54,11 +53,9 @@ TEST_CASE(
     CHECK(settings.aircraft_type == kGlider);
     CHECK(matches(heard_glider(), settings));
 
-    // A second time there is nothing to change, so nothing is stored.
     CHECK_FALSE(adopt(heard_glider(), settings));
 }
 
-// The same transponder with no flight ID, or no category, leaves what the pilot typed alone.
 TEST_CASE("aircraft: a callsign or a type the transponder does not send is kept as it was") {
     Settings settings = go::defaults();
     std::strcpy(settings.callsign, "TYPED");
@@ -73,7 +70,6 @@ TEST_CASE("aircraft: a callsign or a type the transponder does not send is kept 
     CHECK(settings.aircraft_type == 6);
 }
 
-// A Go moved to another aircraft must not put the last one's name on the air with this address.
 TEST_CASE("aircraft: a new address heard with no callsign clears the one stored" *
           doctest::test_suite("main")) {
     Settings settings = go::defaults();
@@ -176,8 +172,6 @@ TEST_CASE("aircraft notice: it names what Bravo heard, and says what each contac
     draw_aircraft_notice(canvas, heard_glider(), 30);
     CHECK(reads_heading(canvas, kAircraftNoticeTitle, Heading::Interrupt));
     CHECK(reads_foot_line(canvas, "CANCELS IN 30 S"));
-    // The SET key says what the press does, so the body stops at the address, clear of the
-    // countdown.
     const BodyLine body[] = {{"GLIDER"}, {"F-JABC", kCallsignScale}, {"ADS-B 3A4B5C"}};
     CHECK(reads_body_above(canvas, Heading::Interrupt, kFootLineY, body, 3));
     CHECK(reads_button_key(canvas, "SET"));
@@ -199,7 +193,6 @@ TEST_CASE("aircraft menu: the settings row opens it, and the pad past its last r
     CHECK(bench.editor.active());
 }
 
-// One press stores what the glass shows, and the settings row it came from reads the new name.
 TEST_CASE("aircraft menu: a press on what Bravo heard stores it and goes back to settings" *
           doctest::test_suite("main")) {
     Bench bench;
@@ -229,7 +222,6 @@ TEST_CASE("aircraft menu: a press with nothing heard changes nothing, unpaired i
     CHECK_FALSE(bench.editor.active());
 }
 
-// HANG GLIDER is the longest name, and the page prints a type at menu scale from the left margin.
 TEST_CASE("aircraft page: every type name fits the glass where the page prints it") {
     for (const go::AircraftType& type : go::kAircraftTypes) {
         CAPTURE(type.name);

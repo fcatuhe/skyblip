@@ -1,4 +1,3 @@
-// The EFB's own-ship sentences at 2 Hz: the whole second they report, and its withdrawal.
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -11,7 +10,6 @@
 
 using namespace skyblip;
 
-// The pinned case: a fix withdrawn at .500 left the EFB reading the last .000 as a valid fix.
 TEST_CASE("nmea: a fix withdrawn at .500 stops the EFB's GPRMC at once") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -30,7 +28,6 @@ TEST_CASE("nmea: a fix withdrawn at .500 stops the EFB's GPRMC at once") {
     CHECK(count_of(rig, "$GPGGA") == 0);
 }
 
-// The pinned case: a 1 s cadence of its own held the whole second 300 ms after it landed.
 TEST_CASE("nmea: the EFB's GPRMC leaves within a quarter second of its whole second") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -63,7 +60,6 @@ static void tick_through(Rig& rig, uint32_t from_ms, std::vector<uint32_t>& hear
     }
 }
 
-// A pass that waits on the whole second must not wait on one the receiver lost.
 TEST_CASE("nmea: a lost whole second holds the tablet's heartbeat a quarter second, no more") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -84,7 +80,6 @@ TEST_CASE("nmea: a lost whole second holds the tablet's heartbeat a quarter seco
                                   common::NmeaService::kPassDeferralCeilingMs);
 }
 
-// The pinned case: fallbacks counted from the last pass spaced lost whole seconds 1250 ms apart.
 TEST_CASE("nmea: a run of lost whole seconds keeps the tablet's passes a second apart") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

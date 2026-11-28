@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 Subpart B, the overview: bit order, transmission sequence and versioning.
 #include <cstdint>
 
 #include "core/model/aircraft.h"
@@ -63,7 +62,7 @@ model::AircraftObservation neighbour(const model::Ownship& own, int32_t east_m, 
     return observation;
 }
 
-}  // namespace
+}
 
 TEST_CASE("ADS-L.4.SRD860.B.5: a neighbour that is neither close nor closing leaves the version") {
     model::Ownship own = flying_own();
@@ -79,7 +78,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: a neighbour that is neither close nor closing lea
     CHECK(stacked.readable_version(own, own.fix_at_ms) == adsl::Packet::kMaxProtocolVersion);
 }
 
-// A 2D fix knows no height, so an Issue 1 client 900 m above may be level with us, and is close.
 TEST_CASE("ADS-L.4.SRD860.B.5: with no height of its own, a Go counts a client overhead as close") {
     model::Ownship own = flying_own();
     own.altitude_hae_valid = false;
@@ -90,7 +88,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: with no height of its own, a Go counts a client o
     CHECK(versions.readable_version(own, own.fix_at_ms) == adsl::Packet::kProtocolVersionIssue1);
 }
 
-// 4 km ahead, closing at 150 m/s head-on: 27 s to CPA, inside B.5's 30.
 TEST_CASE("ADS-L.4.SRD860.B.5: a neighbour less than 30 s from CPA counts as close") {
     model::Ownship own = flying_own();
     own.speed_mm_s = 75000;
@@ -102,7 +99,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: a neighbour less than 30 s from CPA counts as clo
     CHECK(versions.readable_version(own, own.fix_at_ms) == adsl::Packet::kProtocolVersionIssue1);
 }
 
-// Own speed unknown, the closure is too: 30 s at G.1.8's fastest 236 m/s is 7080 m, plus its own.
 TEST_CASE("ADS-L.4.SRD860.B.5: with no own speed, a client 30 s away at 236 m/s counts as close") {
     model::Ownship own = flying_own();
     own.speed_mm_s = 0;
@@ -125,7 +121,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: with no own speed, a client 30 s away at 236 m/s 
     CHECK(readable(flying_own(), 2500) == adsl::Packet::kMaxProtocolVersion);
 }
 
-// B.5 reads a Traffic packet's version only for a client whose Status has not been heard.
 TEST_CASE("ADS-L.4.SRD860.B.5: a neighbour's Status outranks the version its Traffic came in") {
     const model::Ownship own = flying_own();
     traffic::VersionTable versions;
@@ -189,7 +184,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: a Status from an aircraft not on the display is k
     CHECK(int(versions.at(index)->max_version()) == adsl::Packet::kMaxProtocolVersion);
 }
 
-// B.5 is kept for the clients heard direct, and F.2's relay flag says another station sent this.
 TEST_CASE("ADS-L.4.SRD860.B.5: a relayed Status is not filed") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -207,7 +201,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: a relayed Status is not filed") {
     CHECK(rig.product.versions().count() == 0);
 }
 
-// The display refuses the addresses we transmit under, and an echo of our own Traffic is no client.
 TEST_CASE("ADS-L.4.SRD860.B.5: our own Traffic and Status heard back set no version") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -242,7 +235,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: our own Traffic and Status heard back set no vers
     CHECK(rig.product.versions().count() == 0);
 }
 
-// The executor reads the channel from 2.2 ms before the instant and owns the burst from then.
 TEST_CASE("ADS-L.4.SRD860.B.5: a client heard once our burst's channel check has begun waits") {
     Armings armings;
     armings.ready_to_transmit(1000);

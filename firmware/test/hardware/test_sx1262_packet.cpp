@@ -1,4 +1,3 @@
-// The chips on air and the frames the SX1262 reads back.
 #include <initializer_list>
 
 #include "core/protocol/adsl_uplink.h"
@@ -11,11 +10,6 @@
 using namespace skyblip;
 using namespace skyblip::parts;
 
-// EN 300 220-2 V3.3.1 §4.6.3.2 wants the assessment averaged over an interval,
-// and this part has nothing to average it with: GetRssiInst is an instant by
-// definition (DS 13.5.2) and channel activity detection answers for a LoRa
-// preamble, not a GFSK carrier. So the interval is a run of reads, and one read
-// has to be able to differ from the next.
 TEST_CASE("sx1262: what was written to the buffer is what goes on air") {
     models::Sx1262 chip;
     Sx1262 radio = driver_for(chip);
@@ -62,9 +56,6 @@ TEST_CASE("sx1262: what goes on air is the preamble, sync window and buffer" *
     CHECK(std::memcmp(on_air + 2, expected, expected_bytes) == 0);
 }
 
-// The dwell hands the radio a sync window and a length. Without them programmed
-// the chip frames nothing, so this is where the shared-window trick either
-// reaches the hardware or quietly does not.
 TEST_CASE("sx1262: configure programs the sync window and the fixed read length") {
     models::Sx1262 chip;
     Sx1262 radio = driver_for(chip);
@@ -82,7 +73,6 @@ TEST_CASE("sx1262: configure programs the sync window and the fixed read length"
     CHECK(chip.payload_bytes == protocol::kRxChipBytes);
 }
 
-// What dates an event: free to read, where the read-out behind it costs milliseconds.
 TEST_CASE("sx1262: the interrupt line is readable without a word on the bus") {
     models::Sx1262 chip;
     Sx1262 radio = driver_for(chip);
@@ -102,7 +92,6 @@ TEST_CASE("sx1262: the interrupt line is readable without a word on the bus") {
     CHECK_FALSE(radio.irq_asserted());
 }
 
-// The silicon executor reads the status only once DIO1 is up, so a report the line misses waits.
 TEST_CASE("sx1262: every event a poll can report raises the interrupt line first") {
     models::Sx1262 chip;
     Sx1262 radio = driver_for(chip);
@@ -128,7 +117,6 @@ TEST_CASE("sx1262: every event a poll can report raises the interrupt line first
     CHECK(raised(RadioEventType::Timeout));
 }
 
-// The silicon executor reads the status every 60 us from here on: too long dates TxDone late.
 TEST_CASE("sx1262: a burst's air time is its preamble, sync window and payload at the chip rate") {
     models::Sx1262 chip;
     Sx1262 radio = driver_for(chip);
@@ -140,14 +128,12 @@ TEST_CASE("sx1262: a burst's air time is its preamble, sync window and payload a
     REQUIRE(radio.configure_radio(config) == Status::Ok);
 
     const uint8_t adsl_burst = protocol::kSyncTailChipBytes + 2 * adsl::kFrameBytes;
-    // 16 preamble + 16 sync + 54 x 8 payload chips at 100 kchip/s: transmit.h's 4.64 ms.
     CHECK(radio.air_us(adsl_burst) == 4640);
     config.bitrate = 50000;
     REQUIRE(radio.configure_radio(config) == Status::Ok);
     CHECK(radio.air_us(adsl_burst) == 9280);
 }
 
-// DS table 13-70 spells CRC off 0x01, and 0x00, which every other radio means it with, a CRC byte.
 TEST_CASE("sx1262: the packet the modem is told to expect carries no CRC of the chip's own") {
     models::Sx1262 chip;
     Sx1262 radio = driver_for(chip);
@@ -250,7 +236,6 @@ TEST_CASE("sx1262: receive framing returns after TxDone, a timeout or a cancelle
         REQUIRE(radio.transmit(burst, sizeof(burst)) == Status::Ok);
         uint8_t bytes = 0;
         REQUIRE(chip.take_tx(on_air, bytes));
-        // Bench 28sep26: the receive length used to add four stale bytes to a burst.
         CHECK(bytes == 58);
         CHECK(radio.air_us(sizeof(burst)) == 4640);
         chip.signal_tx_done();

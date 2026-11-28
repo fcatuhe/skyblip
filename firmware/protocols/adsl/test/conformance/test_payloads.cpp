@@ -1,5 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 G.2 to G.5: the Status payload the component writes, and the payloads it
-// does not.
 #include <cstdint>
 #include <cstring>
 #include <initializer_list>
@@ -29,9 +27,8 @@ void sent_uplink(const adsl::Packet* traffic, int count, uint8_t* packet) {
     REQUIRE(adsl::Uplink{}.encode(0x00FFFE, adsl::kAddressTableManufacturerFirst, traffic, count,
                                   packet) == wire::Status::Ok);
 }
-}  // namespace
+}
 
-// The payload is read back by hand from the scrambled bytes, at G.3's own offsets.
 TEST_CASE(
     "ADS-L.4.SRD860.G.3: an uplink record is a 30-bit address and the Traffic payload, "
     "verbatim") {
@@ -60,7 +57,6 @@ TEST_CASE(
     CHECK(adsl::kUplinkMaxTargets == 10);
 }
 
-// These two G.3 records carry FF/3FFF/1FF and 00/0140/100, protected by E.2 and E.3.2.
 TEST_CASE("ADS-L.4.SRD860.G.3: the receiver infers how to read motion in unversioned records") {
     const uint8_t frame[] = {
         0x4D, 0x81, 0x02, 0xD6, 0xB6, 0x48, 0x59, 0xC9, 0x50, 0x5A, 0x96, 0x70, 0x38,
@@ -91,7 +87,6 @@ TEST_CASE("ADS-L.4.SRD860.G.3: the receiver infers how to read motion in unversi
     CHECK_FALSE(traffic.climb_valid);
 }
 
-// The receiver counts records from D.1.1's length byte, since nothing else in the packet says.
 TEST_CASE("ADS-L.4.SRD860.G.3: the number of targets is read from the Packet Length field") {
     for (int count = 0; count <= adsl::kUplinkMaxTargets; count++) {
         CAPTURE(count);
@@ -114,7 +109,6 @@ TEST_CASE("ADS-L.4.SRD860.G.3: the number of targets is read from the Packet Len
     }
 }
 
-// E.3.2 only recommends FEC past 64 bytes, so a ground station may send any uplink with the CRC.
 TEST_CASE("ADS-L.4.SRD860.G.3: an uplink is read under either parity, with one record or ten") {
     struct Sent {
         uint8_t network_header;
@@ -149,7 +143,6 @@ TEST_CASE("ADS-L.4.SRD860.G.3: an uplink is read under either parity, with one r
     }
 }
 
-// A length that spells no count is refused, and one spelling the other parity fails that check.
 TEST_CASE("ADS-L.4.SRD860.G.3: an uplink length no count of records spells is refused") {
     const adsl::Packet traffic[1] = {relayed_traffic(0x3C1234, 0)};
     adsl::Packet heard[1];
@@ -169,7 +162,6 @@ TEST_CASE("ADS-L.4.SRD860.G.3: an uplink length no count of records spells is re
     CHECK(adsl::Uplink{}.decode(packet, sizeof(packet), heard, 1, statistics) == wire::Status::Crc);
 }
 
-// G.1.1 counts quarter seconds inside 15 s, so a record dated 40 quarters ago is exactly 10 s old.
 TEST_CASE("ADS-L.4.SRD860.G.3: a relayed Traffic payload older than 10 seconds is not forwarded") {
     const uint32_t cycle_start_s = 1785628815;
     const adsl::Packet record = relayed_traffic(0x3C1234, 0);
@@ -188,7 +180,6 @@ TEST_CASE("ADS-L.4.SRD860.G.3: a relayed timestamp may not be in the future") {
     CHECK(adsl::uplink_record_current(record, cycle_start_s + 1, 0));
 }
 
-// G.1.1: "The values 60..63 shall not be used", so such a record names no instant to age from.
 TEST_CASE("ADS-L.4.SRD860.G.3: a relayed timestamp of 60 to 63 is no age, and never current") {
     const uint32_t cycle_start_s = 1785628815;
     for (uint8_t timestamp = 60; timestamp < 64; timestamp++) {
@@ -201,7 +192,6 @@ TEST_CASE("ADS-L.4.SRD860.G.3: a relayed timestamp of 60 to 63 is no age, and ne
     }
 }
 
-// The header byte is in clear, and its error control bit says the parity is E.3.2's.
 TEST_CASE("ADS-L.4.SRD860.G.3: the uplink is sent with FEC, as an Issue 2 payload") {
     adsl::Packet traffic[1] = {relayed_traffic(0x3C1234, 0)};
     uint8_t packet[1 + adsl::kUplinkMaxLength];
@@ -218,7 +208,6 @@ TEST_CASE("ADS-L.4.SRD860.G.3: the uplink is sent with FEC, as an Issue 2 payloa
     CHECK(std::memcmp(packet + 1 + covered, parity, sizeof(parity)) == 0);
 }
 
-// G.2's table puts the field at payload bit 0, which is bit 40 behind the five-byte ADS-L header.
 TEST_CASE("ADS-L.4.SRD860.G.2.1: the Status payload names the highest version its sender reads") {
     adsl::Packet status{};
     adsl::encode_status(status, 0x123456, 6, adsl::StatusReport{});
@@ -226,19 +215,16 @@ TEST_CASE("ADS-L.4.SRD860.G.2.1: the Status payload names the highest version it
     CHECK(adsl::Packet::kMaxProtocolVersion == adsl::Packet::kProtocolVersionIssue2);
 }
 
-// INFO: fc 13nov26 optional: G.2.10 lets a Status declare FIS-B is not processed, as ours does
 TEST_CASE("ADS-L.4.SRD860.G.4: a FIS-B Uplink payload carries a DO-358B ground uplink message" *
           doctest::skip()) {
     FAIL("optional: FIS-B is not processed, and type 5 is dropped with every other unknown type");
 }
 
-// INFO: fc 13nov26 prose: G.5 reserves the payload for drones, its format left to a later issue
 TEST_CASE("ADS-L.4.SRD860.G.5: a Remote Identification payload carries an EN 4709-002 block" *
           doctest::skip()) {
     FAIL("prose: a provision for drones whose encapsulation a future issue will specify");
 }
 
-// Every field of the payload table, written from a report that sets each one apart.
 TEST_CASE(
     "ADS-L.4.SRD860.G.2: a Status payload is type 3, Issue 2, with its fields where the table puts "
     "them") {
@@ -270,7 +256,6 @@ TEST_CASE(
     CHECK(wire::read_bits(packet.payload, wire::BitField{72, 24}) == 0);
 }
 
-// The clause's classes are shares of the direct slot: more than 5%, 40% and 80%.
 TEST_CASE(
     "ADS-L.4.SRD860.G.2.2: a receive class is the share of the direct slot a receiver hears") {
     CHECK(adsl::receive_class(50) == adsl::ReceiveClass::None);
@@ -281,8 +266,6 @@ TEST_CASE(
     CHECK(adsl::receive_class(801) == adsl::ReceiveClass::Full);
 }
 
-// Where in those 20 s a unit sends it is the integrator's choice, and the device half checks
-// skyBlip's.
 TEST_CASE("ADS-L.4.SRD860.G.2.11: the Status period the clause sets is 20 seconds") {
     CHECK(adsl::kStatusPeriodS == 20u);
 }

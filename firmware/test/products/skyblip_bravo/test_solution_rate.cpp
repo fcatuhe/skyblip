@@ -1,4 +1,3 @@
-// Bravo asks its AG3335 for one solution a second, and every service reads one a second.
 #include <cstdint>
 #include <map>
 #include <vector>
@@ -32,7 +31,7 @@ std::vector<flight::LogRecord> logged(BravoRig& rig) {
     return out;
 }
 
-}  // namespace
+}
 
 static_assert(bravo::kSolutionRate == ports::SolutionRate::Second,
               "Bravo transmits nothing, so it asks one solution a second");

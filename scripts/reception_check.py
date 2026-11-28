@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""Find the seconds a Bravo heard no traffic in a Full capture, and say what its records blame.
-
-    ./scripts/blip.py --name "skyBlip Bravo" fetch --log diagnostics --all --out run.ndjson
-    python3 scripts/reception_check.py run.ndjson
-
-Bravo writes a receiver, a framing, a screening, a drain and a reception record each second of a Full
-capture
-(firmware/core/diagnostics/README.md, The receiver and reception records). Their counters cross
-as low bits since boot, so this subtracts each pair of seconds, as power_budget.py does Duty's,
-and never across a gap, a boot, an unreadable or missing record, or a hole longer than
-MAX_STEP_S. An outage ends at such a break, because nothing says what the sky did inside it.
-"""
 import argparse
 import collections
 import pathlib
@@ -33,9 +21,7 @@ WIDE_COUNTERS = ("frames", "part_packets", "crc", "unsupported", "folded", "posi
 NARROW_COUNTERS = ("rearms", "resets", "part_resets", "command_errors", "missed_edges",
                    "framing_resyncs", "stranded_resyncs", "short_resyncs")
 FRAMING_COUNTERS = ("in_flight", "split_counts", "stranded_resyncs", "short_resyncs")
-# the receiver thread is cooperative, so beyond this share of the CPU the loop and the link starve
 DRAIN_BUSY_CEILING_PERMILLE = 300
-# the LR2021's FIFO holds 18 frames and the queue to the decoder 64, so a peak this close is a loss
 FIFO_FRAMES = 18
 QUEUE_FRAMES = 64
 PEAK_MARGIN_FRAMES = 2
@@ -51,7 +37,7 @@ Second = collections.namedtuple(
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser()
     parser.add_argument("capture", help="the NDJSON blip.py fetch wrote, gzipped or not")
     parser.add_argument("--min-seconds", type=int, default=10,
                         help="the shortest silence reported as an outage (default 10)")
@@ -155,7 +141,6 @@ def counts(before, after):
     for field in NARROW_COUNTERS:
         if field in before and field in after:
             out[field] = (after[field] - before[field]) % NARROW
-    # INFO: fc 26nov26 a reset of the part restarts its own count, so that second has none
     if out.get("part_resets") or out.get("resets"):
         out.pop("part_packets", None)
     return out

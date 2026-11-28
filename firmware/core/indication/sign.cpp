@@ -20,4 +20,4 @@ Signal SignPlayer::update(uint32_t now_ms) {
     return Signal{pulsing ? sign_->lamp : Colour::None, pulsing};
 }
 
-}  // namespace skyblip::indication
+}

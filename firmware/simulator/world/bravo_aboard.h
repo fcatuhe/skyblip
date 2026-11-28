@@ -12,7 +12,6 @@
 
 namespace skyblip::simulator {
 
-// INFO: fc 14nov26 a Bravo in the Go's aircraft: it reads the Go's own-ship and air, hears the sky
 class BravoAboard {
    public:
     BravoAboard(World<platform::host::Platform>& world, platform::host::MeshtrackerX1& bravo)
@@ -23,7 +22,6 @@ class BravoAboard {
 
     void set_fix(bool on) { bravo_.gnss().fix_valid = on; }
     bool fix() const { return bravo_.gnss().fix_valid; }
-    // INFO: fc 14nov26 out of range or switched off: the link drops at once and no connect takes it
     void set_link(bool up);
     bool link_up() const { return link_up_; }
     void connect_companion() { bravo_.link().raise_link(kCompanionSession); }
@@ -35,7 +33,6 @@ class BravoAboard {
     void follow_own_ship();
     void apply_events(uint32_t now_ms);
 
-    // INFO: fc 14nov26 the Go holds session 1 on Bravo's link, so a phone takes the next one
     static constexpr uint16_t kCompanionSession = 2;
 
     World<platform::host::Platform>& world_;
@@ -48,6 +45,6 @@ class BravoAboard {
     bool link_up_{true};
 };
 
-}  // namespace skyblip::simulator
+}
 
 #endif

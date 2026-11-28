@@ -1,4 +1,3 @@
-// The status page is the bench's: it prints what the sensors read, never what the glass is shown.
 #include "core/flight/atmosphere.h"
 #include "test/support/glass_text.h"
 #include "test/support/screen_rig.h"
@@ -19,7 +18,7 @@ void show_status(ScreenRig& rig) {
     REQUIRE(rig.screen.page() == go::Page::Status);
 }
 
-}  // namespace
+}
 
 TEST_CASE("status readings: the climb is the measurement, not the damped rate the six-pack shows") {
     ScreenRig rig;

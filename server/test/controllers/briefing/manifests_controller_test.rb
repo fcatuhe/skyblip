@@ -22,7 +22,6 @@ class Briefing::ManifestsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "fr", manifest["lang"]
   end
 
-  # Without a maskable icon, Android shrinks ours into a white circle on the home screen.
   test "the app gives Android a full-bleed icon to crop" do
     get briefing_manifest_path(format: :json)
 
@@ -31,7 +30,6 @@ class Briefing::ManifestsControllerTest < ActionDispatch::IntegrationTest
     maskable.each { assert Rails.public_path.join(it["src"].delete_prefix("/")).file?, it["src"] }
   end
 
-  # Without its own title, iOS would install the app under the page title, Briefing.
   test "the app installs on iOS as skyBlip" do
     get briefing_root_path
     assert_select "meta[name=apple-mobile-web-app-title][content=?]", "skyBlip"

@@ -1,10 +1,8 @@
 module Capture::Contents
   extend ActiveSupport::Concern
 
-  # INFO: fc 15nov26 the session note and the boot record are the first lines blip.py and the page write
   HEAD_LINES = 4
   LINE_BYTES = 2.kilobytes
-  # INFO: fc 20nov26 the widths schemas/diagnostics_layout.v1.json gives, so a forged boot record cannot put text in the firmware admins read
   VERSION_BITS = { firmware_major: 8, firmware_minor: 8, firmware_revision: 16, firmware_build: 32 }
 
   private

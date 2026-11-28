@@ -1,4 +1,3 @@
-// The page the glass wears through the swap, read back off the pixels.
 #include "doctest/doctest.h"
 #include "products/skyblip_go/glass.h"
 #include "products/skyblip_go/pages/confirm.h"
@@ -16,7 +15,6 @@ TEST_CASE("installing page: it says what is happening and what not to do, unclip
     CHECK(reads_body(canvas, Heading::Interrupt, false, kInstallingBody, kInstallingBodyRows));
 }
 
-// Nothing to press: the keys stay off the glass, so the page asks for nothing it would ignore.
 TEST_CASE("installing page: it shows no key, because no gesture changes it") {
     Glass canvas;
     draw_installing(canvas);

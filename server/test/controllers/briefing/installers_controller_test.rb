@@ -24,7 +24,6 @@ class Briefing::InstallersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # The cassette records GitHub rejecting an invalid token with HTTP 401.
   test "a GitHub failure says the images did not load" do
     VCR.use_cassette("github/unavailable") do
       get "/briefing/installer"

@@ -28,7 +28,6 @@ bool RecordPool::open() {
     return true;
 }
 
-// INFO: fc 20sep26 a sector this build cannot read or cannot parse is quarantined, never reclaimed
 void RecordPool::scan() {
     for (uint32_t sector = 0; sector < sector_count_; sector++) {
         store::SectorHeader header{};
@@ -146,4 +145,4 @@ Status RecordPool::deliver_held(uint32_t now_ms) {
     return sent == Status::WouldBlock ? Status::Timeout : sent;
 }
 
-}  // namespace skyblip::common
+}

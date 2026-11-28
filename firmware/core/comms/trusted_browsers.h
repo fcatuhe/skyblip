@@ -33,7 +33,6 @@ class TrustedBrowsers {
     const TrustedBrowser& at(int index) const { return entries_[index]; }
     bool holds(const crypto::Ed25519::PublicKey& key) const { return find(key) >= 0; }
 
-    // INFO: fc 13nov26 a ninth browser replaces the one stored first, so a lost browser ages out
     void store(const crypto::Ed25519::PublicKey& key, const char* label);
     bool forget(const BrowserId& id);
 
@@ -48,6 +47,6 @@ class TrustedBrowsers {
     int count_{0};
 };
 
-}  // namespace skyblip::comms
+}
 
 #endif

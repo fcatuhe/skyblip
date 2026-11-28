@@ -1,4 +1,3 @@
-// The ball: where a damped mass hangs in the specific force the case measures.
 #include "core/flight/slip.h"
 #include "doctest/doctest.h"
 
@@ -19,7 +18,7 @@ int16_t slip_of(int16_t right_mg, int16_t up_mg = kLevelFlightUpMg, int16_t aft_
     return out;
 }
 
-}  // namespace
+}
 
 TEST_CASE("slip: coordinated flight reads zero whatever the load factor" *
           doctest::test_suite("main")) {
@@ -34,9 +33,7 @@ TEST_CASE("slip: the ball slides away from the force, the way the pilot does") {
 }
 
 TEST_CASE("slip: the reading is the fraction of the resultant, not of one axis") {
-    // 200 mg across a 1000 mg resultant is a fifth of it, the page's full scale.
     CHECK(slip_of(-200, 980) == doctest::Approx(200).epsilon(0.02));
-    // The same force under a 2 g pull: a heavier ball hangs straighter.
     CHECK(slip_of(-200, 2000) == doctest::Approx(100).epsilon(0.05));
 }
 
@@ -56,12 +53,10 @@ TEST_CASE("slip: the ball is damped, so turbulence does not throw it across the 
     CHECK(ball.damped_mg() < 100);
 
     for (int i = 0; i < 40; i++) ball.observe(force_of(-200), 3400 + i * 80u);
-    // Within a pixel of full scale: the ball's travel is 12.5 mg to the pixel.
     CHECK(ball.damped_mg() > flight::kSlipFullScaleMg - 13);
     CHECK(ball.damped_mg() <= flight::kSlipFullScaleMg);
 }
 
-// The glass shows a frame a second: a ball still travelling at the next one is lag a pilot sees.
 TEST_CASE("slip: the ball is within a pixel of a step before the glass shows its next frame") {
     constexpr uint32_t kSampleMs = 80;
     constexpr uint32_t kFrameMs = 1000;

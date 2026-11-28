@@ -7,12 +7,8 @@
 
 namespace skyblip::common {
 
-// INFO: fc 14nov26 one press accepts, and only a press whose down came after the arm on a quiet
-// button
 class PromptAnswer {
    public:
-    // INFO: fc 14nov26 wider than the gap inside a quick run of presses, far narrower than
-    // kLongPressHoldMs
     static constexpr uint32_t kAnswerSettleMs = 600;
 
     void ask(uint32_t now_ms) {
@@ -52,7 +48,6 @@ class PromptAnswer {
         return !pressing_ && (!released_once_ || settled_since(now_ms, released_ms_));
     }
 
-    // INFO: fc 11nov26 a down is dated at its first sample, a pass or more before it is published
     bool went_down_after(uint32_t since_ms, uint32_t now_ms) const {
         return now_ms - pressed_ms_ < now_ms - since_ms;
     }
@@ -75,6 +70,6 @@ class PromptAnswer {
     bool armed_{false};
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

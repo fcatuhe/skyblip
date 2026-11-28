@@ -1,4 +1,3 @@
-// The version releases name this stack by, which lib/radio_protocols.rb reads as major.minor.patch.
 #include <cstring>
 
 #include "doctest/doctest.h"
@@ -21,7 +20,7 @@ bool is_triple(const char* text) {
     }
     return dots == 2 && digit;
 }
-}  // namespace
+}
 
 TEST_CASE(
     "adsl version: the version is major.minor.patch, beside the specification it implements") {

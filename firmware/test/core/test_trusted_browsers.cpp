@@ -1,4 +1,3 @@
-// The list of browsers a unit trusts, and the blob it survives a power cycle in.
 #include <cstring>
 #include <string>
 
@@ -20,7 +19,7 @@ BrowserId id_numbered(uint8_t number) {
     id.fill(number);
     return id;
 }
-}  // namespace
+}
 
 TEST_CASE("trusted browsers: a browser is stored once, under the id its key starts with") {
     TrustedBrowsers browsers;

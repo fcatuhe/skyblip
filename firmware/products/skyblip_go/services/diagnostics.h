@@ -10,7 +10,7 @@ namespace skyblip::go {
 
 struct RadioDiagnostics {
     template <class Product>
-    static void collect(Product& product, comms::Diagnostics& snapshot, uint32_t /*now_ms*/) {
+    static void collect(Product& product, comms::Diagnostics& snapshot, uint32_t) {
         const bus::State& state = product.state();
         snapshot.noise_dbm = product.radio().noise_floor().level_dbm();
         snapshot.duty_permille = state.rf.duty_permille;
@@ -57,6 +57,6 @@ struct RadioDiagnostics {
 template <class Product>
 using DiagnosticsCollector = common::DiagnosticsCollector<Product, RadioDiagnostics>;
 
-}  // namespace skyblip::go
+}
 
 #endif

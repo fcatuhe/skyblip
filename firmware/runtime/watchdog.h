@@ -7,7 +7,6 @@
 
 namespace skyblip::runtime {
 
-// INFO: fc 20nov26 fed only while every service checked in within kServiceSilenceCeilingMs
 template <int N>
 class FeedDecision {
    public:
@@ -36,6 +35,6 @@ class FeedDecision {
     bool started_{false};
 };
 
-}  // namespace skyblip::runtime
+}
 
 #endif

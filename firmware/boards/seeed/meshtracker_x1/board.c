@@ -16,7 +16,6 @@ static const struct gpio_dt_spec board_rails[] = {
 #endif
 };
 
-/* INFO: fc 11nov26 PRE_KERNEL_1 after the GPIO driver and before the QSPI NOR driver, which MCUboot needs powered */
 static int board_raise_rails(void)
 {
 	for (size_t i = 0; i < ARRAY_SIZE(board_rails); i++) {

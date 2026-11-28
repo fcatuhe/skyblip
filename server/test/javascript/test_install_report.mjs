@@ -1,4 +1,3 @@
-// What the page makes of a unit's install report (#278).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { installCause, installReportOf, reportShown } from '#skyblip/install_report';
@@ -34,7 +33,6 @@ test('an image still on probation has no cause yet, and a landed install none at
   assert.equal(reportShown({ image: { state: 'confirmed' }, cause: null }), false);
 });
 
-// The silence of 12 Nov: back on the old version, confirmed, and nothing on record.
 test('a unit back on its old version with no record says so, and the page shows the report', () => {
   const cause = installCause({ image: { state: 'confirmed' }, report: null, running: '0.1.0+12', attempted: '0.2.0+15' });
   assert.equal(cause, 'no_record');

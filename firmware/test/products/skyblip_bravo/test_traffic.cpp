@@ -1,4 +1,3 @@
-// Bravo alone: what 1090 MHz becomes on a phone's map, with and without its own fix.
 #include <algorithm>
 #include <iterator>
 #include <string>
@@ -28,7 +27,7 @@ bool pflaa_names(BravoRig& rig, uint32_t address) {
     return false;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo: with a fix an aircraft heard on 1090 MHz reaches the phone as $PFLAA" *
           doctest::test_suite("main")) {
@@ -46,7 +45,6 @@ TEST_CASE("bravo: with a fix an aircraft heard on 1090 MHz reaches the phone as 
     CHECK(rig.count_of("$GPGGA") >= 2);
 }
 
-// The owner's call: all traffic, so an airliner at cruise far away is shown like any other.
 TEST_CASE("bravo: an airliner 200 km away at FL350 reaches the phone as $PFLAA") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -139,7 +137,6 @@ TEST_CASE("bravo: a sound DF17 of a type the decoder skips is counted unsupporte
     CHECK(rig.product.adsb().crc() == 0);
 }
 
-// Opus's review: a frame the LR2021 gave no level reached the observation as 0 dBm.
 TEST_CASE(
     "bravo: an aircraft heard with no level carries none, and one heard with a level keeps it") {
     BravoRig rig;

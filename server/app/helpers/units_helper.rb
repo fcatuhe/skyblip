@@ -35,7 +35,6 @@ module UnitsHelper
     end
   end
 
-  # INFO: fc 14nov26 a registration signs the version too, so a unit with no firmware recorded since shows the one it registered with
   def unit_firmware(unit) = unit.latest_firmware || unit.active_key
 
   def firmware_source(record)

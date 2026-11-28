@@ -17,7 +17,6 @@ class Ownship::CheckingTest < ActiveSupport::TestCase
     end
   end
 
-  # The browser editor reads the same file, so the two checkers cannot drift apart.
   test "each shared case reads and checks as the fixture says" do
     JSON.parse(file_fixture("ownship_checks.json").read).each do |example|
       ownship = Ownship.parse(example["text"])

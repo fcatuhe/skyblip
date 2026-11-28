@@ -1,5 +1,3 @@
-// Manchester coding checked in both directions: a decoder that hides a flipped chip instead of
-// flagging it corrupts traffic the CRC then has to catch by luck.
 #include <cstdint>
 #include <cstring>
 
@@ -24,7 +22,7 @@ TEST_CASE("manchester: a flipped chip is flagged as an error bit") {
     uint8_t data[4] = {0xA5, 0x00, 0xFF, 0x3C};
     uint8_t coded[8];
     manchester_encode(data, 4, coded);
-    coded[0] ^= 0x80;  // break one Manchester symbol -> illegal 00/11
+    coded[0] ^= 0x80;
     uint8_t out[4], error[4];
     size_t bad = manchester_decode(coded, 4, out, error);
     CHECK(bad >= 1);

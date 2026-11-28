@@ -1,4 +1,3 @@
-// A settings store that fails to read was taken for a fresh unit, and nobody heard of it.
 #include <cstdlib>
 #include <string>
 
@@ -41,7 +40,7 @@ long failed_writes_in_the_dump(const platform::host::Link& link) {
     return -1;
 }
 
-}  // namespace
+}
 
 TEST_CASE(
     "settings store: flash that fails to read starts from defaults, on the self test and "
@@ -73,8 +72,6 @@ TEST_CASE("settings store: Bravo on flash that fails to read tells a phone it ru
     CHECK(update_frame(rig.platform.link()).find("\"settings\":\"defaults\"") != std::string::npos);
 }
 
-// A change the flash refused was counted in failed_writes(), which nothing showed a pilot or
-// support.
 TEST_CASE("settings store: a settings write the flash refuses is counted in the diagnostics dump") {
     Rig rig;
     rig.platform.key_value().broken = true;

@@ -1,4 +1,3 @@
-// Harness, not a test: a capture on a partition small enough to fill, labelled sector by sector.
 #ifndef SKYBLIP_TEST_SUPPORT_SMALL_POOL_RIG_H
 #define SKYBLIP_TEST_SUPPORT_SMALL_POOL_RIG_H
 
@@ -30,7 +29,6 @@ inline void label_sector(platform::host::FlashRegion& flash, uint32_t sector,
         is_ok(flash.write(sector * platform::host::FlashRegion::kSectorBytes, raw, sizeof(raw))));
 }
 
-// A partition the floor swallows whole, the one shape the allocator can refuse a capture in.
 struct SmallPoolRig {
     static constexpr uint32_t kSectors =
         store::flights_floor_sectors(flight::log_seconds_per_sector(flight::kLogSlotsPerSector)) +
@@ -133,7 +131,6 @@ inline CaptureWalk walk_sectors(SmallPoolRig& rig, uint32_t session) {
     return walk;
 }
 
-// Slowly enough that the RAM ring never overflows, so every hole on the flash is the store's.
 inline void feed_gently(SmallPoolRig& rig, uint32_t records) {
     uint32_t pushed = 0;
     while (pushed < records && rig.capture.capturing()) {
@@ -145,6 +142,6 @@ inline void feed_gently(SmallPoolRig& rig, uint32_t records) {
     rig.capture.tick(rig.now_ms);
 }
 
-}  // namespace skyblip
+}
 
 #endif

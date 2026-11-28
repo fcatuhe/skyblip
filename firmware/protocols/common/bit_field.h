@@ -5,7 +5,6 @@
 
 namespace skyblip::wire {
 
-// INFO: fc 09nov26 bits count from bit 0 of byte 0 upwards, the order ADS-L B.3 numbers them
 struct BitField {
     uint16_t offset;
     uint8_t width;

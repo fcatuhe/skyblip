@@ -127,8 +127,6 @@ class Lr2021 {
     uint16_t frames_since_clear_{0};
 };
 
-// INFO: fc 11nov26 DS is Semtech's LR2021/LR2022/LR2012 Datasheet, Final Rev. 2.1, 13 April 2026,
-// cited by section
 namespace lr2021 {
 constexpr uint16_t kNop = 0x0000;
 constexpr uint16_t kReadRadioRxFifo = 0x0001;
@@ -167,7 +165,6 @@ constexpr uint16_t kGetOokPacketStatus = 0x0287;
 constexpr uint16_t kSetOokDetector = 0x0288;
 constexpr uint16_t kSetOokWhiteningParams = 0x0289;
 
-// INFO: fc 11nov26 DS 6.7.2: an LR2022 or LR2012 answers 2.0, so the check also refuses a sibling
 constexpr uint8_t kVersionMajor = 0x01;
 constexpr uint8_t kVersionMinor = 0x18;
 
@@ -190,8 +187,6 @@ constexpr uint32_t kRxContinuous = 0xFFFFFF;
 constexpr uint32_t kIrqAll = 0xFFFFFFFF;
 constexpr uint32_t kIrqRxFifo = 1UL << 0;
 constexpr uint32_t kIrqRxDone = 1UL << 18;
-// INFO: fc 11nov26 DS 6.10.1 and 6.10.4: the overflow flag latches whether or not its IRQ is
-// enabled
 constexpr uint8_t kFifoOverflow = 0x10;
 constexpr uint8_t kFifoHigh = 0x04;
 
@@ -223,62 +218,44 @@ constexpr uint8_t kRxBandwidth3076kHz = 0x00;
 constexpr uint8_t kDepthFull = 0x00;
 constexpr uint16_t kPreambleChips = 16;
 constexpr uint8_t kFixedLength = 0x00;
-// INFO: fc 17nov26 #293: the part's Manchester decoding passed 86% of frames strict where raw chips
-// passed 13 to 24%
 constexpr uint8_t kCrcOffManchesterInverted = 0x09;
 constexpr uint8_t kSyncwordNoneMsbFirst = 0x80;
 constexpr uint8_t kFifoFrameBytes = 14;
-// INFO: fc 26nov26 a Manchester bit lasts 1 us, so a frame still arriving grows a byte each 8 us
 constexpr uint32_t kFifoByteUs = 8;
 constexpr uint32_t kInFlightGrowthUs = 3 * kFifoByteUs;
-// INFO: fc 27nov26 DS 5.3: the receive FIFO holds 256 bytes, so 18 whole frames
 constexpr uint32_t kFifoBytes = 256;
 constexpr uint32_t kFifoFrames = kFifoBytes / kFifoFrameBytes;
-// INFO: fc 28nov26 one under ADSBee 1421's 11 (#389), so 8 frames hold a 2500/s flood for 3.2 ms
 constexpr uint32_t kFifoHighFrames = 10;
 static_assert(kFifoHighFrames < kFifoFrames);
-// INFO: fc 11nov26 DS 16.3.8 names these for ADS-B: pattern 0x0285, no repeat, falling edge, no SFD
 constexpr uint16_t kAdsbPreamblePattern = 0x0285;
 constexpr uint8_t kAdsbPreambleChips = 16;
-// INFO: fc 27nov26 ADSBee 1421 #256: the AGC dipped on strong pulses and took 3 ms to recover
 constexpr uint8_t kGainStep = 13;
 
-// INFO: fc 11nov26 Semtech's lr20xx_workarounds.c, not the DS: register 0xF30E14 holds the
-// threshold in dB plus 74
 constexpr uint32_t kOokThresholdRegister = 0xF30E14;
 constexpr uint32_t kOokThresholdShift = 20;
 constexpr uint32_t kOokThresholdMask = 0x7FUL << kOokThresholdShift;
 constexpr int16_t kOokThresholdOffsetDb = 74;
-// INFO: fc 26nov26 -110 dBm writes -36 into the 7-bit field, so it reads back two's complement
 constexpr uint32_t kOokThresholdSignBit = 0x40;
 constexpr int16_t kOokThresholdSpan = 0x80;
-// INFO: fc 17nov26 #293: 0x18, SoftRF's, decoded more than 0x75, the part's own, which blanks a
-// saturated ADC
 constexpr uint32_t kOokQuirkRegister = 0xF30150;
 constexpr uint32_t kOokQuirkMask = 0x000000FF;
 constexpr uint32_t kOokQuirkData = 0x18;
 
-// INFO: fc 28nov26 ADSBee 1421 re-arms a part it has not read in Rx for 1 s (kRxHealthTimeoutMs)
 constexpr uint32_t kReceiveLossCeilingMs = 1000;
-// INFO: fc 28nov26 ADSBee 1421 brings the part up after 1000 frames with no valid one, 2 s apart
 constexpr uint32_t kUnsoundCeilingFrames = 1000;
 constexpr uint32_t kUnsoundCeilingMs = 2000;
 
-// INFO: fc 11nov26 DS 4.2 asks NRESET low for 100 us at least
 constexpr uint32_t kResetLowUs = 100;
 // TODO: fc 11nov26 RadioLib's 3 s boot and 1 s command ceilings, the DS gives none, unverified
 // until #169
 constexpr uint32_t kBootBusyCeilingUs = 3000000;
 constexpr uint32_t kCommandBusyCeilingUs = 1000000;
-// INFO: fc 11nov26 a 32768 Hz tick is 31 us, so 1 ms steps sleep and yield where 10 us steps spin
 constexpr uint32_t kBusySpinUs = 1000;
 constexpr uint32_t kBusySpinPollUs = 10;
 constexpr uint32_t kBusySleepPollUs = 1000;
-// INFO: fc 11nov26 RadioLib 8.0.0 LR2021::sleep() waits 1 ms after SetSleep, and BUSY then stays
-// high
 constexpr uint32_t kSleepSettleUs = 1000;
-}  // namespace lr2021
+}
 
-}  // namespace skyblip::parts
+}
 
 #endif

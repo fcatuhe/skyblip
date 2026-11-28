@@ -1,4 +1,3 @@
-// A capture read back while its ring rotates: every record keeps the index it was listed under.
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -23,7 +22,6 @@ struct Chunk {
     bool ends_session{false};
 };
 
-// Each record carries its write order in its instant, so a read says which record it got.
 void write_numbered(StoreRig& rig, uint32_t& next, uint32_t count) {
     for (uint32_t i = 0; i < count; i++, next++) {
         diagnostics::Instant at{};
@@ -35,7 +33,6 @@ void write_numbered(StoreRig& rig, uint32_t& next, uint32_t count) {
     }
 }
 
-// Writes until the ring opens a sector by recycling the oldest one of this session.
 void rotate_one_sector(StoreRig& rig, uint32_t& next) {
     const uint32_t lost = rig.pool.allocator().lost_sectors(kDiagnostics);
     while (rig.pool.allocator().lost_sectors(kDiagnostics) == lost) write_numbered(rig, next, 1);
@@ -93,9 +90,8 @@ std::string listed_capture(StoreRig& rig) {
     return rig.listed(rig.capture, kDiagnostics, 0);
 }
 
-}  // namespace
+}
 
-// The trial of #293 fetched a capture as its ring rotated and lost a sector at each rotation.
 TEST_CASE("record store: a fetch while the ring rotates reads every record it listed once") {
     platform::host::FlashRegion flash{4};
     StoreRig rig{flash};
@@ -165,7 +161,6 @@ TEST_CASE("record store: a read of records the ring recycled starts at the first
     check_each_record_at_its_index(chunks);
 }
 
-// A window goes out over several passes, and the ring may recycle the sector it is reading.
 TEST_CASE("record store: a window the ring rotates under skips only the records it recycled") {
     platform::host::FlashRegion flash{4};
     StoreRig rig{flash};

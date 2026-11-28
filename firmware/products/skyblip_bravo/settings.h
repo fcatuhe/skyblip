@@ -17,7 +17,6 @@ using common::Alarm;
 constexpr uint32_t kAircraftAddressUnset = 0;
 constexpr size_t kPeerAddressBytes = 6;
 
-// INFO: fc 12nov26 #192 pins one Go by its whole Bluetooth address and type, and decides the rest
 struct PeerPin {
     uint8_t address[kPeerAddressBytes]{};
     uint8_t address_type{0};
@@ -34,11 +33,7 @@ struct Settings {
     uint32_t aircraft_address{kAircraftAddressUnset};
     PeerPin peer{};
     Alarm alarm{Alarm::Loud};
-    // INFO: fc 13nov26 aircraft_address came from the pinned Go, so that Go clearing it clears it
-    // here
     bool aircraft_address_from_go{false};
-    // INFO: fc 17nov26 the pinned Go's last alarm, which Bravo plays while paired, link down
-    // included
     Alarm go_alarm{Alarm::Loud};
 };
 
@@ -61,6 +56,6 @@ void write_config_fields(cbor::Writer& writer, const Settings& settings);
 
 Status apply_settings(Settings& settings, const cbor::Reader& frame);
 
-}  // namespace skyblip::bravo
+}
 
 #endif

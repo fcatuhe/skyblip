@@ -1,4 +1,3 @@
-// A full capture on Bravo says each second what the LR2021 heard and what Bravo made of it.
 #include <algorithm>
 #include <vector>
 
@@ -34,7 +33,7 @@ void hear_corrupted(BravoRig& rig) {
     rig.step();
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo reception: a full capture records the receiver and the fold once a second") {
     BravoRig rig;
@@ -107,7 +106,6 @@ TEST_CASE("bravo reception: a full capture records the receiver and the fold onc
     CHECK(reception.fix_valid);
 }
 
-// A brown-out makes the LR2021 forget its modem: the capture says so, and Bravo hears again.
 TEST_CASE("bravo reception: a brown-out of the LR2021 is recorded, and reception comes back") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -164,7 +162,6 @@ TEST_CASE("bravo reception: an LR2021 that leaves receive on its own is re-armed
     CHECK(last.frames == 2);
 }
 
-// A stream of noise and no sound frame is what the latch of #550 looked like after a flood.
 TEST_CASE("bravo reception: frames that are all noise bring the LR2021 up again, then it hears") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);

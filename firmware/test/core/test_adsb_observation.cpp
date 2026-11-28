@@ -1,5 +1,3 @@
-// An ADS-B track as the observation the traffic table reads: ADS-L's units, table, category and
-// flight state.
 #include <cstdint>
 
 #include "core/flight/state.h"

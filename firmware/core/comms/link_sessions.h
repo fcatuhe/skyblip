@@ -10,7 +10,6 @@ namespace skyblip::comms {
 
 class LinkSessions {
    public:
-    // INFO: fc 18sep26 Never above CONFIG_BT_MAX_CONN, the controller is what admits a central.
     static constexpr size_t kMaxSessions = 3;
     static constexpr size_t kMaxEvents = 8;
     static constexpr int kPeerConnections = 1;
@@ -35,7 +34,6 @@ class LinkSessions {
         return true;
     }
 
-    // INFO: fc 11nov26 a paired Bravo keeps its connection while away, so phones get one fewer
     Status reserve_peer(bool reserved) {
         if (reserved && !peer_reserved_ && count() >= static_cast<int>(kMaxSessions))
             return Status::Full;
@@ -44,7 +42,6 @@ class LinkSessions {
         return Status::Ok;
     }
 
-    // INFO: fc 11nov26 Bravo's pinned Go is a session, so its slot is kept by address
     Status reserve_peer_for(const events::BluetoothAddress& central) {
         int others = 0;
         for (const Slot& slot : slots_)
@@ -58,7 +55,6 @@ class LinkSessions {
 
     bool peer_reserved() const { return peer_reserved_; }
 
-    // INFO: fc 12nov26 every central but Bravo's pinned Go, which connects as one and is no phone
     int phones() const {
         int phones = 0;
         for (const Slot& slot : slots_)
@@ -70,14 +66,12 @@ class LinkSessions {
         return static_cast<int>(kMaxSessions) - (peer_reserved_ ? kPeerConnections : 0);
     }
 
-    // INFO: fc 11nov26 what advertising is decided on: a phone more may connect, or the named peer
     bool admits() const { return phones() < phone_ceiling() || (peer_named_ && !peer_present()); }
 
     bool admits(const events::BluetoothAddress& central) const {
         return named_peer(central) || phones() < phone_ceiling();
     }
 
-    // INFO: fc 11nov26 false once that connection is gone, even if its session id came back
     bool central(const events::Peer& peer, events::BluetoothAddress& out) const {
         const Slot* slot = find(peer.session_id);
         if (slot == nullptr || slot->connection != peer.connection) return false;
@@ -85,7 +79,6 @@ class LinkSessions {
         return true;
     }
 
-    // INFO: le 04aug26 The MTU exchange lands late, so this is a second Up on one session.
     void payload_changed(uint16_t session_id, uint16_t payload_bytes) {
         Slot* slot = find(session_id);
         if (slot == nullptr) return;
@@ -118,7 +111,6 @@ class LinkSessions {
     bool up() const { return count() > 0; }
     bool up(uint16_t session_id) const { return find(session_id) != nullptr; }
 
-    // INFO: fc 10nov26 never 0 and never given twice before 2^32 connections, unlike a session id
     uint32_t connection(uint16_t session_id) const {
         const Slot* slot = find(session_id);
         return slot == nullptr ? 0 : slot->connection;

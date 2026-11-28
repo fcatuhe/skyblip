@@ -1,4 +1,3 @@
-/* INFO: fc 19nov26 the console is USB CDC, which only this smoke image builds, so the board declares none */
 / {
 	chosen {
 		zephyr,console = &cdc_acm_uart0;

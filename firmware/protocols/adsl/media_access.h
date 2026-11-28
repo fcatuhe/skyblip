@@ -8,9 +8,7 @@
 
 namespace skyblip::adsl {
 
-// INFO: fc 14nov26 §D.3: past this since the initial attempt "the device may force transmission"
 constexpr uint64_t kForceAfterAttemptUs = 3000000;
-// INFO: fc 14nov26 §D.3: after a forced transmission "the device may not transmit" for 2000 ms
 constexpr uint64_t kSilenceAfterForceUs = 2000000;
 
 enum class Access : uint8_t { Transmit, Defer, Force, Missed, Silent };
@@ -26,7 +24,6 @@ struct ChannelAttempt {
     Backoff backoff{kMBandBackoff};
 };
 
-// INFO: fc 18nov26 EN 300 220-1 5.21.1's random interval: up to `units` units, inside the backoff
 struct Deferral {
     uint32_t unit_us{0};
     uint32_t units{1};
@@ -40,6 +37,6 @@ struct AccessVerdict {
 
 AccessVerdict media_access(const ChannelAttempt& attempt, const Deferral& deferral);
 
-}  // namespace skyblip::adsl
+}
 
 #endif

@@ -1,4 +1,3 @@
-// The clock a pilot copies into a logbook, read once stopped: a landing must not clear it.
 #include "core/flight/timer.h"
 #include "doctest/doctest.h"
 
@@ -30,7 +29,6 @@ TEST_CASE("flight timer: the count runs from the takeoff, not from the boot" *
     CHECK(timer.seconds() == 7 * 60);
 }
 
-// A touch and go is one hour in the logbook, not two entries the pilot has to add up.
 TEST_CASE("flight timer: a landing holds the figure and the next takeoff carries on from it" *
           doctest::test_suite("main")) {
     FlightTimer timer;
@@ -38,7 +36,6 @@ TEST_CASE("flight timer: a landing holds the figure and the next takeoff carries
     timer.update(FlightState::Airborne, 42 * kMinuteMs);
     REQUIRE(timer.seconds() == 42 * 60);
 
-    // An hour on the ground adds nothing, and does not take anything away either.
     timer.update(FlightState::Ground, 43 * kMinuteMs);
     timer.update(FlightState::Ground, 100 * kMinuteMs);
     CHECK(timer.seconds() == 42 * 60);
@@ -52,7 +49,6 @@ TEST_CASE("flight timer: a landing holds the figure and the next takeoff carries
     CHECK(timer.seconds() == 45 * 60);
 }
 
-// A minute under a wing is a minute flown: it neither lands the aircraft nor stops the clock.
 TEST_CASE("flight timer: an outage is not a landing, and the clock runs across it") {
     FlightTimer timer;
     timer.update(FlightState::Airborne, 0);

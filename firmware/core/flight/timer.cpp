@@ -19,4 +19,4 @@ void FlightTimer::update(FlightState state, uint32_t now_ms) {
     seconds_ = carried_s_ + (now_ms - takeoff_ms_) / 1000;
 }
 
-}  // namespace skyblip::flight
+}

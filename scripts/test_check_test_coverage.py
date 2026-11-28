@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for check_test_coverage.py, on a firmware tree laid out the way firmware/ is.
-
-    python3 scripts/test_check_test_coverage.py
-"""
 import pathlib
 import sys
 import tempfile

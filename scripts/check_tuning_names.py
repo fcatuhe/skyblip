@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Fail if a tuning constant in the firmware's logic layers is named off-vocabulary.
-
-The rules are firmware/README.md's "Naming a tuning constant":
-
-  unit last      a name that carries a mechanism ends in its unit
-  subject first  the subject comes before the mechanism: kForgetMs forgets what?
-  one word each  a mechanism has one approved name, so one grep finds every hold
-
-`hardware/`, `boards/` and `ports/` are out of scope, because those figures keep
-their datasheet's name.
-"""
 import os
 import sys
 

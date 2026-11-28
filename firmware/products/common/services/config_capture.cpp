@@ -29,4 +29,4 @@ void ConfigService::request_capture(const cbor::Reader& frame) {
     }
 }
 
-}  // namespace skyblip::common
+}

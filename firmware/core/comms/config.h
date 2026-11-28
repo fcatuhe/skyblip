@@ -15,7 +15,6 @@
 
 namespace skyblip::comms {
 
-// INFO: fc 04aug26 an iPhone's usual ATT_MTU 185 less the header: replies a pilot needs fit it
 constexpr int kSmallestSupportedPayloadBytes = 182;
 
 class ConfigChannel {
@@ -26,18 +25,15 @@ class ConfigChannel {
 
     void tick(uint32_t now_ms) { now_ms_ = now_ms; }
     uint32_t now_ms() const { return now_ms_; }
-    // INFO: fc 25sep26 a reply the link refused with WouldBlock goes out here, and a report resumes
     void resume(uint32_t now_ms);
     bool replying() const { return held_bytes_ > 0 || diagnostics_report_ || timing_report_; }
 
     bool disconnect(const events::Peer& peer);
     bool release_departed_holder();
-    // INFO: fc 27nov26 read from the link, because a full link_events queue drops an Up
     bool link_up() const { return link_.centrals() > 0; }
     bool live(const events::Peer& peer) const {
         return link_.connection(peer.session_id) == peer.connection;
     }
-    // INFO: fc 10nov26 a frame from a connection that dropped is nobody's command
     bool from_live_connection(const events::RxFrame& frame) const {
         return frame.connection != 0 && live(events::peer_of(frame));
     }
@@ -93,6 +89,6 @@ class ConfigChannel {
     int report_frame_bytes_{0};
 };
 
-}  // namespace skyblip::comms
+}
 
 #endif

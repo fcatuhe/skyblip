@@ -30,7 +30,7 @@ adsl::Packet traffic_of(const model::AircraftObservation& target, uint8_t timest
     return packet;
 }
 
-}  // namespace
+}
 
 Status AdslUplink::encode(const model::AircraftObservation* targets, int count, uint32_t utc_s,
                           int32_t into_ms, uint32_t sender_address, uint8_t sender_table,

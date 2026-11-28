@@ -1,7 +1,6 @@
 module Unit::Activating
   extend ActiveSupport::Concern
 
-  # INFO: fc 18oct26 serial 0 would put 0x000000 on the air, which decoders read as no address
   SERIALS = 1..0xFFFF
   NEW_PER_NETWORK_PER_DAY = 5
 
@@ -27,10 +26,8 @@ module Unit::Activating
 
     def over_network_cap?(network) = network.present? && enrollments_from(network) > NEW_PER_NETWORK_PER_DAY
 
-    # INFO: fc 14nov26 counted as Rails' rate_limit counts, in the cache for 24 hours from the network's first new unit, never in the database
     def enrollments_from(network) = Rails.cache.increment("unit-enrollments:#{network}", 1, expires_in: 24.hours).to_i
 
-    # INFO: fc 08nov26 a home IPv6 line holds a whole /56, so a network is that /56, or one IPv4 address
     def network_of(ip_address)
       if ip_address.present?
         address = IPAddr.new(ip_address)
@@ -44,7 +41,6 @@ module Unit::Activating
       end
     end
 
-    # INFO: fc 18oct26 SQLite transactions begin IMMEDIATE, so maximum and insert run under one write lock: serials stay dense
     def next_serial
       serial = (maximum(:serial) || 0) + 1
       if Unit::SERIALS.cover?(serial)
