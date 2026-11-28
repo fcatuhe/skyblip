@@ -66,6 +66,11 @@ inline void focus_on(Rig& rig, go::MenuRow row) {
         change(rig);
         REQUIRE(rig.product.screen().editor().aircraft());
     }
+    if (!rig.product.screen().editor().flarm() && go::menu_row_index(go::flarm_menu(), row) >= 0) {
+        walk_to(rig, go::MenuRow::Flarm);
+        change(rig);
+        REQUIRE(rig.product.screen().editor().flarm());
+    }
     walk_to(rig, row);
 }
 

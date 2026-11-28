@@ -9,7 +9,7 @@ class Canvas;
 
 namespace skyblip::ports {
 
-enum class Refresh : uint8_t { Full, Partial };
+enum class Refresh : uint8_t { Full, Partial, Redrive };
 
 class Display {
    public:

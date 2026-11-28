@@ -5,6 +5,9 @@ require "tmpdir"
 USAGE = "usage: scripts/check_tla.rb TLA2TOOLS_JAR FOLDER..."
 ROOT = File.expand_path("..", __dir__)
 EXPECTED = {
+  "firmware/test/tla/Aboard.cfg" => [ "Aboard.tla", :holds ],
+  "firmware/test/tla/AboardGlass.cfg" => [ "AboardGlass.tla", :holds ],
+  "firmware/test/tla/AboardGlassAsWas.cfg" => [ "AboardGlass.tla", :breaks ],
   "firmware/test/tla/Lr2021Receiver.cfg" => [ "Lr2021Receiver.tla", :holds ],
   "firmware/test/tla/Lr2021ReceiverAsWas.cfg" => [ "Lr2021Receiver.tla", :breaks ],
   "firmware/test/tla/Lr2021ReceiverNoLadder.cfg" => [ "Lr2021Receiver.tla", :breaks ],

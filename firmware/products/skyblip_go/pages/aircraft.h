@@ -31,6 +31,24 @@ void draw_detected(ui::Canvas& canvas, const Detected& detected, const Settings&
                    bool focused);
 void draw_aircraft_notice(ui::Canvas& canvas, const Detected& detected, uint32_t seconds_left);
 
+enum class FlarmDetection : uint8_t { Airborne, NoFix, Listening, Heard, Icao, Other };
+
+struct FlarmDetected {
+    FlarmDetection state{FlarmDetection::Listening};
+    uint32_t id{kFlarmIdUnset};
+};
+
+bool adopt_flarm(const FlarmDetected& detected, Settings& settings);
+bool flarm_matches(const FlarmDetected& detected, const Settings& settings);
+bool same_flarm(const FlarmDetected& a, const FlarmDetected& b);
+
+constexpr const char* kFlarmNoticeTitle = "GO HEARS";
+constexpr const char* kFlarmIdLabel = "FLARM ID";
+
+void draw_flarm_detected(ui::Canvas& canvas, const FlarmDetected& detected,
+                         const Settings& settings, bool focused);
+void draw_flarm_notice(ui::Canvas& canvas, const FlarmDetected& detected, uint32_t seconds_left);
+
 }
 
 #endif

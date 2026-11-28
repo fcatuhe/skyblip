@@ -1,7 +1,29 @@
+#include "core/units/units.h"
 #include "products/skyblip_go/services/screen.h"
 #include "protocols/adsb/registration.h"
 
 namespace skyblip::go {
+
+std::optional<model::Ownship> ScreenService::plotted_own() const {
+    const model::Ownship& own = context_.state.own;
+    if (own.fix_valid) return own;
+    const comms::PeerHealth* health = bravo_.health();
+    if (health == nullptr || !health->position) return std::nullopt;
+    const comms::BravoPosition& position = *health->position;
+    model::Ownship bravo = own;
+    bravo.fix_valid = true;
+    bravo.latitude_1e7 = position.latitude_1e7;
+    bravo.longitude_1e7 = position.longitude_1e7;
+    bravo.fix_at_ms = bravo_.health_heard_ms() - position.age_ms;
+    bravo.altitude_hae_valid = position.altitude_m.has_value();
+    bravo.altitude_hae_mm = position.altitude_m ? *position.altitude_m * 1000 : 0;
+    bravo.speed_valid = position.speed_q.has_value();
+    bravo.track_valid = position.speed_q.has_value();
+    bravo.speed_mm_s =
+        position.speed_q ? to_mm_s(QuarterMetresPerSecond(*position.speed_q)).value : 0;
+    bravo.track_cdeg = to_centi_degrees(Cordic9(position.track_c9)).value;
+    return bravo;
+}
 
 BravoView ScreenService::bravo_view() const {
     BravoView view;
@@ -68,26 +90,46 @@ uint32_t ScreenService::bravo_seconds_left(const BravoView& view, uint32_t now_m
 }
 
 void ScreenService::sync_notice(uint32_t now_ms) {
-    const Detected heard = detected();
-    const bool proposal_gone =
-        notice_kind_ == Notice::NewAircraft && !same_aircraft(heard, noticed_aircraft_);
     const bool answered = notice_kind_ == Notice::BravoAsks && !bravo_.asking_again();
-    if (notice_ && (alarm_takes_glass() || proposal_gone || answered ||
+    if (notice_ && (alarm_takes_glass() || proposal_gone() || answered ||
                     now_ms - notice_since_ms_ >= notice_ceiling_ms()))
         close_notice();
     if (alarm_takes_glass()) return;
     if (bravo_.take_forgotten_notice()) {
-        notice_kind_ = Notice::BravoForgot;
-    } else if (bravo_.take_asking_notice()) {
-        notice_kind_ = Notice::BravoAsks;
-    } else if (!notice_ && !aircraft_noticed_ && mode_ == Mode::Page && new_aircraft(heard)) {
-        notice_kind_ = Notice::NewAircraft;
-        noticed_aircraft_ = heard;
-        aircraft_noticed_ = true;
-    } else {
+        open_notice(Notice::BravoForgot, now_ms);
         return;
     }
+    if (bravo_.take_asking_notice()) {
+        open_notice(Notice::BravoAsks, now_ms);
+        return;
+    }
+    if (notice_ || mode_ != Mode::Page) return;
+    const Detected heard = detected();
+    if (!aircraft_noticed_ && new_aircraft(heard)) {
+        noticed_aircraft_ = heard;
+        aircraft_noticed_ = true;
+        open_notice(Notice::NewAircraft, now_ms);
+        return;
+    }
+    const FlarmDetected flarm = flarm_detected();
+    if (!flarm_noticed_ && new_flarm(flarm)) {
+        noticed_flarm_ = flarm;
+        flarm_noticed_ = true;
+        open_notice(Notice::NewFlarm, now_ms);
+    }
+}
+
+bool ScreenService::proposal_gone() const {
+    if (!notice_) return false;
+    if (notice_kind_ == Notice::NewAircraft) return !same_aircraft(detected(), noticed_aircraft_);
+    if (notice_kind_ == Notice::NewFlarm) return !same_flarm(flarm_detected(), noticed_flarm_);
+    return false;
+}
+
+void ScreenService::open_notice(Notice kind, uint32_t now_ms) {
+    notice_kind_ = kind;
     notice_ = true;
+    notice_on_glass_ = false;
     notice_since_ms_ = now_ms;
     change_screen();
 }
@@ -96,7 +138,7 @@ Detected ScreenService::detected() const {
     Detected out;
     if (!paired(settings_)) return out;
     out.state = Detection::NotConnected;
-    if (context_.state.bravo != comms::BravoState::Live) return out;
+    if (!comms::dated(context_.state.bravo)) return out;
     out.state = Detection::Airborne;
     if (context_.state.flight.confirmed_state == flight::FlightState::Airborne) return out;
     out.state = Detection::NoFix;
@@ -133,6 +175,7 @@ void ScreenService::use_noticed_aircraft() {
 bool ScreenService::close_notice() {
     if (!notice_) return false;
     notice_ = false;
+    notice_on_glass_ = false;
     change_screen();
     return true;
 }

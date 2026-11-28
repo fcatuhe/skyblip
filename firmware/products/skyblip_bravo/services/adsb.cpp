@@ -22,11 +22,12 @@ void AdsbService::tick(uint32_t now_ms) {
     events::AdsbFrame frame{};
     for (int heard = 0; heard < kFramesPerPassCeiling && frames_.pop(frame); heard++)
         hear(frame, here, now_ms);
-    own_transponder_.tick(now_ms);
+    if (on_ground())
+        own_transponder_.tick(now_ms);
+    else
+        own_transponder_.forget();
     transponders_.age_out(now_ms);
-    state.own_transponder = state.flight.confirmed_state == flight::FlightState::Ground
-                                ? own_transponder_.heard()
-                                : std::nullopt;
+    state.own_transponder = on_ground() ? own_transponder_.heard() : std::nullopt;
     assembly_.age_out(now_ms);
     const uint32_t now_s = state.traffic_now_s(now_ms);
     state.traffic.age_out(now_s);
@@ -114,7 +115,7 @@ void AdsbService::hear(const events::AdsbFrame& frame, const adsb::Reference& he
         repaired_++;
     }
     if (!transponders_.hear(message, now_ms)) return;
-    own_transponder_.hear(message, now_ms);
+    if (on_ground()) own_transponder_.hear(message, now_ms);
     if (message.kind == adsb::Kind::AllCall || message.kind == adsb::Kind::Reply) return;
     const bus::State& state = context_.state;
     const uint32_t now_s = state.traffic_now_s(now_ms);

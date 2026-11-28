@@ -104,8 +104,9 @@ inline constexpr Value kReasonValues[] = {
     {"link_lost", 61},
     {"unknown_protocol", 62},
     {"window_closed", 63},
+    {"not_own_flarm", 64},
 };
-inline constexpr Enumeration kReason{kReasonValues, 63};
+inline constexpr Enumeration kReason{kReasonValues, 64};
 
 inline constexpr Value kAlarmValues[] = {
     {"off", 0},
@@ -240,8 +241,20 @@ inline constexpr Value kBravoValues[] = {
     {"link_down", 3},
     {"receiver_down", 4},
     {"no_utc", 5},
+    {"gps_off", 6},
+    {"waiting_gps_off", 7},
+    {"waiting_utc", 8},
+    {"finds_fix", 9},
+    {"cell_low", 10},
+    {"untimed", 11},
 };
-inline constexpr Enumeration kBravo{kBravoValues, 5};
+inline constexpr Enumeration kBravo{kBravoValues, 11};
+
+inline constexpr Value kUtcSourceValues[] = {
+    {"own", 0},
+    {"go", 1},
+};
+inline constexpr Enumeration kUtcSource{kUtcSourceValues, 2};
 
 inline constexpr Value kGnssStageValues[] = {
     {"silent", 0},
@@ -398,6 +411,7 @@ inline constexpr Key kConfigKeys[] = {
     {"alarm_from_go", 13, Type::Boolean, nullptr, 0, false},
     {"annunciator_fitted", 14, Type::Boolean, nullptr, 0, false},
     {"paired_tag", 15, Type::Unsigned, nullptr, 0, false},
+    {"flarm_id", 16, Type::Unsigned, nullptr, 0, false},
 };
 
 inline constexpr Key kStatusKeys[] = {
@@ -413,6 +427,7 @@ inline constexpr Key kStatusKeys[] = {
     {"own_transponder_callsign", 10, Type::Text, nullptr, 0, false},
     {"own_transponder_category", 11, Type::Unsigned, nullptr, 0, false},
     {"no_tx", 12, Type::Enum, &kNoTx, 0, false},
+    {"own_flarm", 13, Type::Unsigned, nullptr, 0, false},
 };
 
 inline constexpr Key kTimingKeys[] = {
@@ -714,6 +729,13 @@ inline constexpr Key kHealthKeys[] = {
     {"dismissed_announcement", 21, Type::Unsigned, nullptr, 0, false},
     {"gnss_stage", 22, Type::Enum, &kGnssStage, 0, false},
     {"satellites", 23, Type::Unsigned, nullptr, 0, false},
+    {"utc_source", 24, Type::Enum, &kUtcSource, 0, false},
+    {"latitude_1e7", 25, Type::Integer, nullptr, 0, false},
+    {"longitude_1e7", 26, Type::Integer, nullptr, 0, false},
+    {"position_age_ms", 27, Type::Unsigned, nullptr, 0, false},
+    {"altitude_m", 28, Type::Integer, nullptr, 0, false},
+    {"speed_q", 29, Type::Unsigned, nullptr, 0, false},
+    {"track_c9", 30, Type::Unsigned, nullptr, 0, false},
 };
 
 inline constexpr Key kPeerClaimKeys[] = {
@@ -824,10 +846,10 @@ inline constexpr Key kPairKeys[] = {
 inline constexpr Frame kFrames[] = {
     {"acknowledgement", 0, events::Endpoint::Config, Sender::Unit, kAcknowledgementKeys, 5},
     {"get", 1, events::Endpoint::Config, Sender::Host, kGetKeys, 1},
-    {"config", 2, events::Endpoint::Config, Sender::Unit, kConfigKeys, 14},
-    {"defaults", 3, events::Endpoint::Config, Sender::Both, kConfigKeys, 14},
-    {"set", 4, events::Endpoint::Config, Sender::Host, kConfigKeys, 14},
-    {"status", 5, events::Endpoint::Config, Sender::Both, kStatusKeys, 12},
+    {"config", 2, events::Endpoint::Config, Sender::Unit, kConfigKeys, 15},
+    {"defaults", 3, events::Endpoint::Config, Sender::Both, kConfigKeys, 15},
+    {"set", 4, events::Endpoint::Config, Sender::Host, kConfigKeys, 15},
+    {"status", 5, events::Endpoint::Config, Sender::Both, kStatusKeys, 13},
     {"timing", 6, events::Endpoint::Config, Sender::Both, kTimingKeys, 16},
     {"flash", 7, events::Endpoint::Config, Sender::Both, kFlashKeys, 9},
     {"radio", 8, events::Endpoint::Config, Sender::Both, kDiagnosticsKeys, 96},
@@ -849,7 +871,7 @@ inline constexpr Frame kFrames[] = {
     {"gnss_cold_start", 24, events::Endpoint::Config, Sender::Host, kGnssColdStartKeys, 1},
     {"ownship", 25, events::Endpoint::Config, Sender::Host, kOwnshipKeys, 5},
     {"observation", 26, events::Endpoint::Peer, Sender::Unit, kObservationKeys, 25},
-    {"health", 27, events::Endpoint::Peer, Sender::Unit, kHealthKeys, 20},
+    {"health", 27, events::Endpoint::Peer, Sender::Unit, kHealthKeys, 27},
     {"peer_claim", 28, events::Endpoint::Peer, Sender::Host, kPeerClaimKeys, 17},
     {"capture", 29, events::Endpoint::Config, Sender::Host, kCaptureKeys, 2},
     {"browser_challenge", 30, events::Endpoint::Config, Sender::Both, kBrowserChallengeKeys, 2},
