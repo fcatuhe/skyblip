@@ -22,6 +22,7 @@ class OwnTransponder {
 
     void hear(const adsb::Message& message, uint32_t now_ms);
     void tick(uint32_t now_ms) { aboard_.tick(now_ms); }
+    void forget() { aboard_.forget(); }
 
     std::optional<comms::OwnTransponderHeard> heard() const;
 

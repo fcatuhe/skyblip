@@ -27,6 +27,7 @@ class OwnFlarm {
     }
 
     void tick(uint32_t now_ms) { aboard_.tick(now_ms); }
+    void forget() { aboard_.forget(); }
 
     std::optional<traffic::AboardHeard> heard() const {
         const auto* emitter = aboard_.held();

@@ -48,6 +48,9 @@ class TrafficService : public runtime::Service {
     radio::Verdict decode_alptas(protocol::Frame& frame, uint32_t utc_s, const events::Stamp& stamp,
                                  model::AircraftObservation& observation, int8_t& key_offset_s);
     static bool names_its_sender(radio::Verdict outcome);
+    bool on_ground() const {
+        return context_.state.flight.confirmed_state == flight::FlightState::Ground;
+    }
     static radio::Verdict verdict_of(Status decoded);
 
     protocol::AdslUplink uplink_codec_{};

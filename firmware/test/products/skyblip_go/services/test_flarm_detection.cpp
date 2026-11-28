@@ -225,3 +225,21 @@ TEST_CASE("flarm detection: a stored FLARM ID is erased only from the question o
     CHECK_FALSE(rig.product.screen().editor().clearing());
     CHECK(rig.settings().flarm_id == go::kFlarmIdUnset);
 }
+
+TEST_CASE("flarm detection: after a landing the FLARM waits for its hold on the ground") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    listen(rig, 40, kOwnFlarm, adsl::kAddressTableFlarm, 30000, 900);
+    REQUIRE(rig.state().flight.confirmed_state == flight::FlightState::Airborne);
+
+    int landing_seconds = 0;
+    while (rig.state().flight.confirmed_state != flight::FlightState::Ground &&
+           landing_seconds++ < 60)
+        listen(rig, 1);
+    REQUIRE(rig.state().flight.confirmed_state == flight::FlightState::Ground);
+    CHECK_FALSE(rig.state().aboard.has_value());
+
+    listen(rig, held_seconds());
+    REQUIRE(rig.state().aboard.has_value());
+    CHECK(rig.state().aboard->address == kOwnFlarm);
+}

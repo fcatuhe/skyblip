@@ -85,6 +85,13 @@ class Aboard {
                 leading_samples_ >= tuning_.lead_hold_samples;
     }
 
+    void forget() {
+        emitters_ = {};
+        leading_ = false;
+        leading_samples_ = 0;
+        held_ = false;
+    }
+
     const Emitter* held() const {
         if (!held_) return nullptr;
         for (const Emitter& emitter : emitters_)
