@@ -212,7 +212,13 @@
         "live",
         "link_down",
         "receiver_down",
-        "no_utc"
+        "no_utc",
+        "gps_off",
+        "waiting_gps_off",
+        "waiting_utc",
+        "finds_fix",
+        "cell_low",
+        "untimed"
       ]
     },
     "heard_s": {

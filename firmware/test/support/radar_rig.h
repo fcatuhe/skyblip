@@ -29,7 +29,7 @@ inline Glass radar(const RadarSnapshot& snapshot) {
 }
 
 inline bool corner_reads(const ui::Canvas& canvas, const char* text, bool ink = true) {
-    return reads_in(canvas, text, 140, 0, kGlassWidth, 24, 1, ink);
+    return reads_in(canvas, text, 140, 0, kGlassWidth, 34, 1, ink);
 }
 
 inline bool marks_bravo_live(const ui::Canvas& canvas) {

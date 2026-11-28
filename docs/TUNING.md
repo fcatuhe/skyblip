@@ -210,6 +210,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kGroundEmitEndMs` | `kUplinkWindowMs.end_ms - kCompletionAllowanceMs` | milliseconds | - |
 | `kWindowBSpillMs` | `dwell_of(kWindowBMs).end_ms - 1000` | milliseconds | Window |
 | `kPpsHoldoverMs` | 60000 (1 min) | milliseconds | - |
+| `kUtcReferenceMaxAgeMs` | 2000000 (33.3333 min) | milliseconds | MaxAge |
 | `kPpsLockTailMs` | 3000 (3 s) | milliseconds | - |
 | `kPpsEdgeMaxAgeMs` | `static_cast<uint32_t>(dwell_of(kWindowBMs).end_ms)` | milliseconds | MaxAge |
 | `kRetuneUs` | 30 | microseconds | - |
@@ -371,6 +372,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kKeyToDoneUs` | `uint64_t{timing::kKeyToDoneMs} * 1000` | microseconds | - |
 | `kRenderPeriodMs` | 1000 (1 s) | milliseconds | Period |
 | `kPresentFloorMs` | 1000 (1 s) | milliseconds | Floor |
+| `kRedriveAfterChangeMs` | 10000 (10 s) | milliseconds | - |
 | `kLockedRedrawWindowStartMs` | 600 | milliseconds | Window |
 | `kLockedRedrawWindowEndMs` | 800 | milliseconds | Window |
 | `kRecordPeriodMs` | `kRenderPeriodMs` = 1000 (1 s) | milliseconds | Period |
@@ -450,4 +452,4 @@ period are four different things that all read as "a delay" in conversation:
 | `kServiceSilenceCeilingMs` | 5000 (5 s) | milliseconds | Ceiling |
 | `kRadioRxSilenceCeilingMs` | 30000 (30 s) | milliseconds | Ceiling |
 
-293 constants over 26 folders.
+295 constants over 26 folders.

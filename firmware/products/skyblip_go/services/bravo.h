@@ -75,6 +75,7 @@ class BravoService : public runtime::Service {
         return health_heard_ ? health_.own_transponder : std::nullopt;
     }
     const comms::PeerHealth* health() const { return health_heard_ ? &health_ : nullptr; }
+    uint32_t health_heard_ms() const { return health_heard_ms_; }
     bool take_forgotten_notice();
     bool take_asking_notice();
     bool asking_again() const { return asking_again_; }
@@ -85,8 +86,10 @@ class BravoService : public runtime::Service {
     void take_health(ConstByteSpan bytes, uint32_t now_ms);
     void fold(const comms::PeerObservation& peer, uint32_t now_ms);
     void log(BravoVerdict verdict, const comms::PeerObservation* peer, uint32_t now_ms);
-    std::optional<uint32_t> second_edge_ms(uint32_t at_s) const;
+    std::optional<uint32_t> second_edge_ms(uint32_t at_s, uint32_t now_ms) const;
+    bool times_bravo_traffic() const;
     comms::BravoState state_now() const;
+    static bool dates_its_traffic(const comms::PeerHealth& health);
     void came_up(uint16_t payload_bytes, uint32_t now_ms);
     void went_down();
     void hear(const events::CentralEvent& event, uint32_t now_ms);
