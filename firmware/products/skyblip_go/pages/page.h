@@ -19,8 +19,6 @@ enum class Page : uint8_t {
     Status = 4,
     Satellites = 5,
     RadioLog = 6,
-    // INFO: fc 15nov26 7 was raw and 8 capture, retired: captures keep both numbers in screen
-    // records
     SelfTest = 9,
     Bravo = 10,
     BravoLog = 11,
@@ -29,7 +27,6 @@ enum class Page : uint8_t {
 
 constexpr int kPageCount = static_cast<int>(Page::kCount);
 
-// INFO: fc 18oct26 six dashes where a unit not yet activated has no address to print
 inline int format_air_address(char* out, settings::AirAddress address) {
     return address ? format_hex(out, *address, 6) : format_string(out, "------");
 }
@@ -58,7 +55,6 @@ constexpr const char* range_unit(Units units) { return units == Units::Metric ? 
 
 constexpr int16_t angle16_of_degrees(int32_t degrees) {
     int32_t wrapped = ((degrees % 360) + 360) % 360;
-    // INFO: fc 20nov26 keeps the cordic value inside int16_t
     if (wrapped >= 180) wrapped -= 360;
     return static_cast<int16_t>((wrapped * wire::kAngle16PerTurn) / 360);
 }
@@ -75,7 +71,6 @@ constexpr RadarPlot next_radar_plot(RadarPlot plot) {
     return plot == RadarPlot::All ? RadarPlot::ToScale : RadarPlot::All;
 }
 
-// INFO: fc 15nov26 one stray press from LOUD still sounds, and a Go that cannot sound only shows
 constexpr Alarm next_alarm(Alarm alarm, bool sounds) {
     if (!sounds) return alarm == Alarm::Off ? Alarm::Visual : Alarm::Off;
     switch (alarm) {
@@ -86,7 +81,6 @@ constexpr Alarm next_alarm(Alarm alarm, bool sounds) {
     }
 }
 
-// INFO: fc 20sep26 four digits of seconds, so a clock with no UTC behind it still fits its column
 constexpr uint32_t kUptimeClockWrapS = 10000;
 
 constexpr int kWalkedPages = 4;
@@ -95,7 +89,6 @@ constexpr bool walked(Page page) { return static_cast<int>(page) < kWalkedPages;
 
 constexpr bool diagnostics_menu(Page owner) { return owner == Page::Nearby; }
 
-// INFO: fc 11nov26 the settings menu opens it, so it is no bench page and an alarm takes it
 constexpr bool settings_page(Page page) { return page == Page::Bravo; }
 
 constexpr bool diagnostic(Page page) { return !walked(page) && !settings_page(page); }
@@ -126,12 +119,11 @@ constexpr Page menu_owner(Page page) {
     return settings_page(page) ? Page::Radar : Page::Nearby;
 }
 
-// INFO: fc 18sep26 a page off the walk was opened from a menu, so the pad hands it back there
 constexpr Page page_after(Page page) {
     return walked(page) ? static_cast<Page>((static_cast<int>(page) + 1) % kWalkedPages)
                         : menu_owner(page);
 }
 
-}  // namespace skyblip::go
+}
 
 #endif

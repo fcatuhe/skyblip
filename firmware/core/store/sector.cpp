@@ -14,7 +14,7 @@ bool owner_known(uint8_t code) {
            code == static_cast<uint8_t>(SectorOwner::Diagnostics);
 }
 
-}  // namespace
+}
 
 void encode_sector_header(const SectorHeader& header, uint8_t* out) {
     wire::put_uint16(out + 0, kSectorMagic);
@@ -22,7 +22,6 @@ void encode_sector_header(const SectorHeader& header, uint8_t* out) {
     out[3] = static_cast<uint8_t>(header.owner);
     wire::put_uint32(out + 4, header.sequence);
     wire::put_uint32(out + 8, header.session_id);
-    // INFO: fc 20sep26 written down, not assumed: a later codec's sectors stay walkable
     out[12] = header.record_bytes;
     out[13] = header.session_start ? kSectorFlagSessionStart : 0;
     wire::put_uint16(out + kChecksummedBytes, wire::crc16_ccitt(out, kChecksummedBytes));
@@ -51,4 +50,4 @@ bool erased(const uint8_t* raw, uint32_t bytes) {
     return true;
 }
 
-}  // namespace skyblip::store
+}

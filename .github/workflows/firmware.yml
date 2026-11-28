@@ -1,6 +1,5 @@
 name: firmware
 
-# Everything in this tree but the server and prose: firmware/ and the scripts, schemas and harnesses it is tested through.
 on:
   pull_request:
   push:
@@ -10,13 +9,11 @@ on:
 permissions:
   contents: read
 
-# A run on main is the record of what the merged tree does, so it is never cancelled.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # Skip the cross-builds when a change touches only the server or prose.
   changes:
     name: what changed
     runs-on: ubuntu-26.04-arm
@@ -29,11 +26,9 @@ jobs:
       release: ${{ steps.filter.outputs.release }}
       spec: ${{ steps.filter.outputs.spec }}
       products: ${{ steps.products.outputs.products }}
-      # main signs with the development key, and so does any branch run by hand: a pull request never.
       signing: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && 'development' || '' }}
     steps:
       - uses: actions/checkout@v7
-      # A product is a directory whose CMakeLists declares its board (lib/firmware_tree.rb).
       - name: every product in the tree
         id: products
         run: echo "products=$(ruby scripts/firmware_tree.rb products firmware)" >> "$GITHUB_OUTPUT"
@@ -42,7 +37,6 @@ jobs:
         with:
           predicate-quantifier: some-with-excludes
           filters: |
-            # Prose no check reads. The firmware's READMEs stay in: docs/TUNING.md and the protocol locks read them.
             firmware:
               - '!(server)/**'
               - '!*.md'
@@ -50,17 +44,14 @@ jobs:
               - '!docs/bench/*.md'
               - '!scripts/*.md'
               - '!.agents/**'
-            # What goes into a published image, so a change elsewhere publishes no build. lib/firmware_changes.rb lists the same paths.
             release:
               - 'firmware/**'
               - 'scripts/build_image.sh'
               - 'scripts/mkuf2.py'
-            # The specifications check_spec_markdown.py rereads, and its converter.
             spec:
               - 'docs/reference/**'
               - 'scripts/layout_to_md.py'
               - 'scripts/check_spec_markdown.py'
-            # What bin/screenshots compiles and flies, and the pictures it writes.
             glass:
               - 'firmware/core/**'
               - 'firmware/disciplines/**'
@@ -78,7 +69,6 @@ jobs:
               - 'server/content_images/pages/skyblip-go/**'
 
   host-tests:
-    # arm64 on purpose: plain `char` is unsigned there, as on the Cortex-M target.
     name: host unit tests (doctest)
     needs: changes
     if: needs.changes.outputs.firmware == 'true'
@@ -99,7 +89,6 @@ jobs:
       - name: build & run host tests
         working-directory: firmware
         run: make test CXX="ccache g++"
-      # Another project takes a stack with its tests, so each must build from a copy holding nothing of skyBlip's.
       - name: each radio protocol stack builds and passes alone
         working-directory: firmware
         run: make test-protocols CXX="ccache g++"
@@ -113,7 +102,6 @@ jobs:
         run: python3 scripts/check_test_coverage.py
       - name: every clause of ADS-L, EN 300 220 and DO-260B has a case
         run: python3 scripts/check_clauses.py
-      # The suites read the markdown, so a word the conversion lost is a requirement nobody reads.
       - name: the ADS-L markdown carries every word of its PDF, in order
         if: needs.changes.outputs.spec == 'true'
         run: |
@@ -127,18 +115,17 @@ jobs:
         run: python3 scripts/check_diagnostics_layout.py
       - name: the browser simulator binds every export, and only those
         run: python3 scripts/check_simulator_exports.py
-      # Dependabot proposes doctest and Zephyr in .github/pins, and the copies in use have to follow.
       - name: the vendored doctest and the Zephyr pin match .github/pins
         run: ruby scripts/upstream_pins.rb check
+      - name: no comment but notes and tool directives
+        run: ruby scripts/check_comments.rb
       - name: the Python self-checks
         run: python3 -m unittest discover -s scripts
-      # A page not committed is a diff too.
       - name: behavior index matches the suite
         run: |
           python3 scripts/behavior_index.py
           git add --intent-to-add docs/BEHAVIOR.md docs/behavior
           git diff --exit-code docs/BEHAVIOR.md docs/behavior
-      # The declaration of conformity attaches docs/ADSL_CONFORMANCE.md, so it must be the suite as it runs.
       - name: ADS-L and DO-260B reports match the suite
         run: |
           python3 scripts/conformance.py adsl
@@ -150,7 +137,6 @@ jobs:
           python3 scripts/tuning_index.py
           git diff --exit-code docs/TUNING.md
 
-  # Beside host-tests, not after it: a read past a frame passes a plain run by luck.
   host-tests-sanitized:
     strategy:
       fail-fast: false
@@ -162,7 +148,6 @@ jobs:
             tree: sanitize
             cxx: g++
             packages: ccache
-          # i386 is ILP32 like the nRF52, so a long that overflows past 2^31 there overflows here.
           - name: host unit tests (ASan + UBSan, ILP32)
             runner: ubuntu-26.04
             abi: ilp32
@@ -192,7 +177,6 @@ jobs:
         working-directory: firmware
         run: make test-sanitize ABI=${{ matrix.abi }} CXX="ccache ${{ matrix.cxx }}"
 
-  # The radio, the GNSS UART, the companion link and the peer link, a minute each (firmware/test/fuzz/README.md).
   fuzz:
     strategy:
       fail-fast: false
@@ -217,12 +201,10 @@ jobs:
       CCACHE_MAXSIZE: 500M
     steps:
       - uses: actions/checkout@v7
-      # libFuzzer's runtime is libclang-rt-dev, which clang only recommends.
       - name: install clang and ccache
         run: |
           sudo apt-get update -q
           sudo apt-get install -yq --no-install-recommends ${{ matrix.packages }}
-      # Its own cache key, because -fsanitize=fuzzer-no-link instruments every object.
       - name: cache the compiled objects
         uses: actions/cache@v6
         with:
@@ -253,7 +235,6 @@ jobs:
     runs-on: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@v7
-      # Pinned in .github/lint/requirements.txt, because the runner's clang-format 18 formats brace-init differently.
       - name: install clang-format and clang-tidy
         run: pip install --disable-pip-version-check -r .github/lint/requirements.txt
       - name: check formatting
@@ -262,11 +243,9 @@ jobs:
                firmware/boards firmware/runtime firmware/products firmware/simulator firmware/test \
             -name '*.cpp' -o -name '*.h' | xargs clang-format --dry-run --Werror
 
-      # The tree is clean, so the config fails the job on any finding at all.
       - name: check the C++ subset rules
         run: make -C firmware tidy
 
-  # A pull request signs with a key made for the run, so its image updates no unit.
   product-image:
     strategy:
       fail-fast: false
@@ -275,13 +254,11 @@ jobs:
     name: product image (${{ matrix.product }})
     needs: changes
     if: needs.changes.outputs.firmware == 'true'
-    # x86_64, because on arm runners the Zephyr SDK fails to register its CMake package.
     runs-on: ubuntu-24.04
     environment:
       name: ${{ needs.changes.outputs.signing && format('firmware_{0}', needs.changes.outputs.signing) || '' }}
       deployment: false
     steps:
-      # The build number is the commit count, which a shallow clone gets wrong.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -322,7 +299,6 @@ jobs:
       - name: build, sign and check the image
         run: scripts/build_image.sh ${{ matrix.product }} "$RUNNER_TEMP/signing.pem" "${PUBLIC_KEY:-}"
 
-      # The version record reads "<slug> <version> <commit> <channel>".
       - name: name the artifact after the product and its version
         if: env.PUBLIC_KEY != ''
         run: echo "IMAGE_NAME=$(cut -d' ' -f1,2 --output-delimiter=- firmware/build/out/*.version)" >> "$GITHUB_ENV"
@@ -354,7 +330,6 @@ jobs:
           actions-cache-folder: emsdk-cache
       - name: Build the WASM and bundle the scenarios
         run: make -C firmware browser
-      # The site shows the glass as the firmware draws it, so a change to the glass carries its pictures.
       - name: The device screenshots are the firmware's own
         if: needs.changes.outputs.glass == 'true'
         run: |
@@ -371,7 +346,6 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # Every product's development image goes into one pre-release, by the rules of lib/dev_release.rb.
   dev-release:
     name: dev pre-release
     needs: [changes, product-image, simulator]
@@ -395,7 +369,6 @@ jobs:
           name: browser-simulator
           path: simulator
 
-      # The notices, protocol versions and publisher come from the commit the images were built from.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: source
@@ -415,12 +388,10 @@ jobs:
             scripts/dev_release.rb
           sparse-checkout-cone-mode: false
 
-      # A rerun of one commit stamps the same number, which a unit would refuse anyway.
       - name: create the pre-release and prune the old ones
         run: ruby source/scripts/dev_release.rb image simulator source
 
   platform-adapters:
-    # The Zephyr adapters the host suite cannot build, run on native_sim, and the X1's smoke image (#169).
     name: platform adapters (native_sim, meshtracker_x1)
     needs: changes
     if: needs.changes.outputs.firmware == 'true'
@@ -428,7 +399,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Restored before the setup action's `west update`, which then fetches nothing, keyed on the manifest.
       - name: cache the west workspace
         uses: actions/cache@v6
         with:
@@ -451,7 +421,6 @@ jobs:
           python3 "$(west topdir)/zephyr/scripts/twister" \
             -T test/twister -p native_sim -p meshtracker_x1 --inline-logs
 
-      # Twister names its build directory after the test's path, so the smoke build is found, not spelled.
       - name: the X1 smoke image fits its slot and its RAM, and installs by drag-and-drop inside the X1's window
         working-directory: firmware
         run: |
@@ -463,7 +432,6 @@ jobs:
           ZEPHYR_BASE="$(west topdir)/zephyr" python3 ../scripts/mkuf2.py meshtracker_x1 build/meshtracker-x1-smoke.uf2 \
             "$smoke/mcuboot/zephyr/zephyr.hex" "$smoke/meshtracker_x1/zephyr/zephyr.signed.confirmed.hex"
 
-      # The first bench session (#169) starts from this file, signed with MCUboot's published development key.
       - name: upload the X1 smoke image
         uses: actions/upload-artifact@v7
         with:
@@ -472,7 +440,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The one check the main ruleset requires, since a skipped matrix job never reports its expanded names.
   passed:
     name: firmware passed
     needs: [changes, host-tests, host-tests-sanitized, fuzz, lint, product-image, simulator, platform-adapters]

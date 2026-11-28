@@ -33,7 +33,6 @@ class EmsdkTest < Minitest::Test
     end
   end
 
-  # A bump on main reaches the emsdk installed for the version before it.
   def test_a_bump_pulls_emsdk_and_installs_the_new_pin
     in_sandbox do |sandbox|
       emcc = emcc_for(sandbox, "no-such-emcc", "6.0.9")

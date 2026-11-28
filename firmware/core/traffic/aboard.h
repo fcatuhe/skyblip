@@ -9,7 +9,6 @@
 
 namespace skyblip::traffic {
 
-// INFO: fc 13nov26 a frame moves the level a quarter of the way, so one fade decides nothing
 constexpr int32_t kLevelDampingSamples = 4;
 
 struct AboardHeard {
@@ -21,7 +20,6 @@ constexpr bool operator==(const AboardHeard& a, const AboardHeard& b) {
     return a.address == b.address && a.address_mapping_table == b.address_mapping_table;
 }
 
-// INFO: fc 27nov26 an emitter aboard names a FLARM ID only in table 6, where ALP-TAS IDs map
 inline std::optional<uint32_t> flarm_id_of(const std::optional<AboardHeard>& aboard) {
     return aboard && aboard->address_mapping_table == adsl::kAddressTableFlarm
                ? std::optional<uint32_t>(aboard->address)
@@ -36,7 +34,6 @@ struct AboardTuning {
     uint32_t emitter_max_age_ms;
 };
 
-// INFO: fc 27nov26 the loudest emitter by a clear lead, held, which the pilot confirms as aboard
 template <class Detail, int Tracked>
 class Aboard {
    public:
@@ -50,7 +47,6 @@ class Aboard {
 
     explicit constexpr Aboard(const AboardTuning& tuning) : tuning_(tuning) {}
 
-    // INFO: fc 28nov26 a frame with no level keeps a tracked emitter heard at its last level
     Detail* hear(uint32_t key, bool level_valid, int8_t level_dbm, uint32_t now_ms) {
         Emitter* emitter = find(key);
         if (emitter == nullptr && !level_valid) return nullptr;
@@ -70,7 +66,6 @@ class Aboard {
         return &emitter->detail;
     }
 
-    // INFO: fc 13nov26 a quiet emitter is freed, so its age never wraps round to live again
     void tick(uint32_t now_ms) {
         for (Emitter& emitter : emitters_)
             if (emitter.used && !live(emitter, now_ms)) emitter = Emitter{};
@@ -106,7 +101,6 @@ class Aboard {
         return nullptr;
     }
 
-    // INFO: fc 13nov26 a full table gives up an emitter gone quiet first, then the faintest one
     Emitter* admit(uint32_t key, uint32_t now_ms) {
         Emitter* chosen = emitters_.data();
         for (Emitter& emitter : emitters_) {
@@ -159,6 +153,6 @@ class Aboard {
     bool held_{false};
 };
 
-}  // namespace skyblip::traffic
+}
 
 #endif

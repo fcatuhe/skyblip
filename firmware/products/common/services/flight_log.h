@@ -26,7 +26,6 @@ class FlightLogService : public runtime::Service {
 
     Status setup() override;
     void tick(uint32_t now_ms) override;
-    // INFO: fc 19nov26 flash work and a link read go a pass at a time, a fix wakes the rest
     uint32_t due_in_ms(uint32_t now_ms) const override;
 
     void erase(const events::Peer& asked_by) {
@@ -54,8 +53,6 @@ class FlightLogService : public runtime::Service {
     bool drain_events(uint32_t now_ms);
     void serve_link(uint32_t now_ms);
     void abandon_reads();
-    // INFO: fc 20nov26 while true the next command waits on the bus, since its answer would have
-    // nowhere to go
     bool replying() const;
     void handle(const comms::LogRequest& request);
     void record_link(diagnostics::LinkAction action, uint16_t session, uint16_t frame_bytes,
@@ -77,6 +74,6 @@ class FlightLogService : public runtime::Service {
     uint8_t scratch_[kStoreRecordBytes]{};
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

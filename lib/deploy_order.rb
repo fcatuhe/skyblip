@@ -1,6 +1,5 @@
 require "open3"
 
-# INFO: fc 19nov26 deploy jobs queue in the order their runs reach them, so an older commit could replace a newer one in production
 class DeployOrder
   Unknown = Class.new(StandardError)
 

@@ -1,7 +1,3 @@
-// The ADS-L uplink air<->ground round-trip,
-// pure host, no hardware. Proves air+ground share one codec. Asserts RS(255,223)
-// corrects all patterns up to 16 symbol errors and, beyond 16, that silent
-// miscorrection is counted SEPARATELY from detected failure.
 #include <cstring>
 #include <initializer_list>
 
@@ -46,7 +42,7 @@ int sent(const adsl::Packet* targets, int count, uint8_t* packet) {
     REQUIRE(up.encode(kStation, kStationTable, targets, count, packet) == Status::Ok);
     return 1 + packet[0];
 }
-}  // namespace
+}
 
 TEST_CASE("reed-solomon: encode then decode with no errors returns 0 corrections") {
     ReedSolomon255 reed_solomon;
@@ -109,7 +105,7 @@ TEST_CASE("reed-solomon: beyond 16 errors, detected vs silent miscorrection, cou
     for (int trial = 0; trial < kTrials; trial++) {
         uint8_t codeword[ReedSolomon255::kCodewordBytes];
         std::memcpy(codeword, base, ReedSolomon255::kCodewordBytes);
-        int errors = 17 + (random.next() % 20);  // 17..36 errors
+        int errors = 17 + (random.next() % 20);
         bool used[ReedSolomon255::kCodewordBytes] = {false};
         for (int error = 0; error < errors; error++) {
             int position;
@@ -125,17 +121,14 @@ TEST_CASE("reed-solomon: beyond 16 errors, detected vs silent miscorrection, cou
         }
         int corrected = reed_solomon.decode(codeword);
         if (corrected < 0) {
-            detected++;  // safe
+            detected++;
         } else if (std::memcmp(codeword, base, ReedSolomon255::kCodewordBytes) == 0) {
-            lucky++;  // happened to fully recover (rare)
+            lucky++;
         } else {
-            silent++;  // decoded to a WRONG codeword: the danger mode
+            silent++;
         }
     }
     MESSAGE("detected=" << detected << " silent=" << silent << " lucky=" << lucky);
-    // The vast majority must be safely detected. Silent miscorrection is bounded
-    // by the RS structure and must stay a small minority (and is measured, not
-    // hidden). decode() re-verifies syndromes so silent should be ~0 here.
     CHECK(detected > kTrials * 3 / 4);
     CHECK(silent <= 5);
 }
@@ -195,7 +188,6 @@ TEST_CASE("uplink: a packet with 40 bytes destroyed, past the 16 it repairs, is 
     CHECK(up.decode(packet, sizeof(packet), rx, 2, statistics) == Status::Crc);
 }
 
-// What the dwell has to be armed with to hear a skyPost at all: C.4.3's two bytes, then the length.
 TEST_CASE("uplink: the sync word is C.4.3's, and the byte behind it is D.1.1's length") {
     CHECK(adsl::kUplinkSync[0] == 0x2D);
     CHECK(adsl::kUplinkSync[1] == 0xD4);
@@ -207,14 +199,12 @@ TEST_CASE("uplink: the sync word is C.4.3's, and the byte behind it is D.1.1's l
     CHECK(adsl::encode_o_band(packet, burst) ==
           3u + adsl::uplink_length(3, adsl::ErrorControl::Fec));
     CHECK(burst[2] == adsl::uplink_length(3, adsl::ErrorControl::Fec));
-    // §C.4: 200 kbps GMSK, BT 0.5, in a 250 kHz channel, ±50 kHz deviation.
     CHECK(adsl::kUplinkChipRateBps == 200000);
     CHECK(adsl::kUplinkDeviationHz == 50000);
     CHECK(adsl::kUplinkChannelBandwidthHz == 250000);
     CHECK(adsl::kUplinkGaussianBtE2 == 50);
 }
 
-// A length that names no whole number of records is not an uplink packet, whatever it holds.
 TEST_CASE("uplink: a length G.3 cannot spell is refused before any decoding") {
     adsl::Packet tx[1] = {make_target(1)};
     uint8_t packet[1 + adsl::kUplinkMaxLength];
@@ -228,10 +218,6 @@ TEST_CASE("uplink: a length G.3 cannot spell is refused before any decoding") {
     CHECK(up.decode(packet, 10, rx, 1, statistics) == Status::Invalid);
 }
 
-// Reed-Solomon can decode to a valid codeword that is not the one that was sent.
-// A ground station reaches every aircraft in range at once, so one miscorrected
-// frame is a screenful of phantoms in front of everybody, and what a frame
-// carries is checked before any of it becomes a target.
 TEST_CASE("uplink: a record with no address and no place on the globe is refused") {
     adsl::Packet tx[3] = {make_target(0x600001), make_target(0), make_target(0x600003)};
     tx[2].set_position_invalid();
@@ -247,10 +233,9 @@ TEST_CASE("uplink: a record with no address and no place on the globe is refused
     CHECK(rx[0].address() == 0x600001u);
 }
 
-// G.1.1's timestamp counts quarters inside 15 s, so 10 s of age is 40 quarters behind.
 TEST_CASE("uplink: a relayed record is current up to 10 s old, and never from the future" *
           doctest::test_suite("main")) {
-    const uint32_t utc_s = 1785628815;  // 0 quarters into the 15 s cycle
+    const uint32_t utc_s = 1785628815;
     const adsl::Packet fresh = make_target(1, 0);
     CHECK(adsl::uplink_record_current(fresh, utc_s, 0));
     CHECK(adsl::uplink_record_current(fresh, utc_s + 10, 0));
@@ -261,7 +246,6 @@ TEST_CASE("uplink: a relayed record is current up to 10 s old, and never from th
 }
 
 namespace {
-// The parity E.3.2 prints, computed again over a packet whose header or data a case changed.
 void reparity(uint8_t* packet) {
     const int covered = packet[0] - ReedSolomon255::kParityBytes;
     uint8_t block[ReedSolomon255::kDataBytes] = {0};
@@ -269,9 +253,8 @@ void reparity(uint8_t* packet) {
                 static_cast<size_t>(covered));
     ReedSolomon255{}.encode(block, packet + 1 + covered);
 }
-}  // namespace
+}
 
-// E.1: a later version or a reserved key index is a packet this decoder cannot read.
 TEST_CASE("uplink: a header naming a later version or a reserved key is refused") {
     adsl::Packet tx[1] = {make_target(0x700001)};
     adsl::Uplink up;
@@ -287,7 +270,6 @@ TEST_CASE("uplink: a header naming a later version or a reserved key is refused"
     }
 }
 
-// D.1.1 leaves the signature out of the length, so a simple receiver reads the packet without it.
 TEST_CASE("uplink: a signed packet is read, and its signature left unread") {
     adsl::Packet tx[1] = {make_target(0x700001)};
     adsl::Uplink up;
@@ -302,7 +284,6 @@ TEST_CASE("uplink: a signed packet is read, and its signature left unread") {
     CHECK(rx[0].address() == 0x700001u);
 }
 
-// E.1.3's key index 3 is scrambling switched off, so the data arrives as it was written.
 TEST_CASE("uplink: key index 3 carries the data in the clear, and it decodes as sent") {
     adsl::Packet tx[1] = {make_target(0x700002)};
     uint8_t packet[1 + adsl::kUplinkMaxLength];

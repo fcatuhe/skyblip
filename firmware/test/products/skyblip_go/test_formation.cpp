@@ -1,5 +1,3 @@
-// What a formation the device found by itself does to the annunciator and the radar's count, and
-// what takes it back.
 #include "core/traffic/formation.h"
 #include "core/traffic/lease.h"
 #include "core/units/units.h"
@@ -96,7 +94,7 @@ struct Flight {
     }
 };
 
-}  // namespace
+}
 
 TEST_CASE("formation: a neighbour holding station joins by itself, and takes its level with it") {
     Flight flight;
@@ -112,7 +110,6 @@ TEST_CASE("formation: a neighbour holding station joins by itself, and takes its
     CHECK(flight.rig.state.alarm_level == traffic::Level::None);
 }
 
-// A pair this close alarms on every fix for as long as it flies, which is the device switched off.
 TEST_CASE("formation: a tight pair that settles down stops the alarm its joining raised") {
     Flight flight;
     flight.hear(-20, -30, 10, 40, 90, 1000);
@@ -133,7 +130,6 @@ TEST_CASE("formation: a member closing on us alarms on the second fix, and is no
     uint32_t now_ms = flight.hold_station(1000);
     REQUIRE(flight.target()->in_formation);
 
-    // The same aircraft, now 400 m off the nose coming the other way.
     flight.hear(0, 400, 0, 40, 270, now_ms);
     CHECK(flight.quiet());
     now_ms += 1000;
@@ -143,13 +139,11 @@ TEST_CASE("formation: a member closing on us alarms on the second fix, and is no
     CHECK(flight.rig.alarm_service.formation_members() == 0);
 }
 
-// The closing figure was rounded to whole metres a second, so 2.5 m/s of noise took it back.
 TEST_CASE("formation: a member under three metres a second of closure stays a member") {
     Flight flight;
     uint32_t now_ms = flight.hold_station(1000);
     REQUIRE(flight.target()->in_formation);
 
-    // 3.25 m/s faster from 60 m right and 120 m behind: 2.9 m/s on the line of sight.
     for (const uint32_t until = now_ms + 10000; now_ms < until; now_ms += 1000) {
         flight.rig.state.own.fix_at_ms = now_ms;
         model::AircraftObservation observation =
@@ -184,7 +178,6 @@ TEST_CASE("formation: a split that turns back into a closure is alarmed again") 
     now_ms += 1000;
     REQUIRE(flight.rig.state.alarm_level == traffic::Level::None);
 
-    // The one that left is overtaking us from behind at 40 m/s.
     flight.hear(-60, -500, 10, 80, 90, now_ms);
     now_ms += 1000;
     flight.hear(-60, -460, 10, 80, 90, now_ms);
@@ -203,7 +196,6 @@ TEST_CASE("formation: the alarm forgets a member the traffic table aged out") {
     CHECK(flight.rig.alarm_service.formation_members() == 0);
 }
 
-// The car trip: every stop was a landing, and every pull-away re-formed the pair with a beep.
 TEST_CASE("formation: a pair lifting off together is never announced, and joins" *
           doctest::test_suite("main")) {
     Flight flight;
@@ -223,7 +215,6 @@ TEST_CASE("formation: a pair lifting off together is never announced, and joins"
     CHECK(flight.target()->in_formation);
 }
 
-// The glider leaves the ground first, so the tug is a ground target until it lifts off itself.
 TEST_CASE("formation: a tug lifting off ahead of its glider is never announced, and joins") {
     Flight flight;
     flight.own_state(flight::FlightState::Airborne, 30);
@@ -253,7 +244,6 @@ TEST_CASE("formation: a second aircraft catching up after the takeoff is announc
     CHECK_FALSE(flight.target()->in_formation);
 }
 
-// Each closure handed the overtaker a fresh station to hold, so it rejoined and beeped every 8 s.
 TEST_CASE("formation: an aircraft overtaking us slowly is announced once") {
     Flight flight;
     uint32_t now_ms = 1000;
@@ -269,7 +259,6 @@ TEST_CASE("formation: an aircraft overtaking us slowly is announced once") {
     CHECK(flight.rig.state.alarm_call.announcement == first);
 }
 
-// The square around own ship is the member's depiction, and a count of it too reads as company.
 TEST_CASE("formation: a member is not traffic on the radar's count, and is still listed nearby") {
     Flight flight;
     flight.listen();

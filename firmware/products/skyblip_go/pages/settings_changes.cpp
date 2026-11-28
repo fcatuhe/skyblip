@@ -10,10 +10,8 @@ namespace skyblip::go {
 
 namespace {
 
-// INFO: fc 27nov26 one row for each setting a set can carry
 constexpr int kMaxChanges = 8;
 
-// INFO: fc 14nov26 a row may run to two lines on the glass, which join() counts
 constexpr int kRowBytes = 2 * kConfirmDetailColumns + 2;
 
 struct Rows {
@@ -75,7 +73,7 @@ int join(const Rows& rows, char* out) {
     return written;
 }
 
-}  // namespace
+}
 
 int describe_settings_changes(const Settings& from, const Settings& to, char* out, int capacity,
                               bool sounds) {
@@ -95,4 +93,4 @@ int describe_settings_changes(const Settings& from, const Settings& to, char* ou
     return join(rows, out);
 }
 
-}  // namespace skyblip::go
+}

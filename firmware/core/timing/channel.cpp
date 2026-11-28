@@ -4,7 +4,6 @@
 
 namespace skyblip::timing {
 
-// INFO: fc 20nov26 a residual too small to weigh moves one hundredth, so truncation never stalls it
 void NoiseFloor::sample(int8_t rssi_dbm) {
     samples_++;
     const int32_t residual = static_cast<int32_t>(rssi_dbm) * 100 - level_centi_dbm_;
@@ -22,12 +21,11 @@ int8_t NoiseFloor::level_dbm() const {
 }
 
 namespace {
-// INFO: fc 20nov26 10^(-d/10) in Q20, d dB under the peak, to where kMaxSamples terms move no dB
 constexpr uint32_t kPowerRatioQ20[] = {1048576, 832914, 661607, 525533, 417446, 331589,
                                        263390,  209218, 166188, 132008, 104858, 83291,
                                        66161,   52553,  41745,  33159,  26339};
 constexpr int kPowerRatioSpanDb = static_cast<int>(sizeof(kPowerRatioQ20) / sizeof(uint32_t));
-}  // namespace
+}
 
 int8_t ChannelLevel::mean_dbm(const int8_t* samples, uint8_t count) {
     if (samples == nullptr || count == 0) return 0;
@@ -50,7 +48,6 @@ void AirTime::spend(uint32_t now_ms, uint32_t air_ms) {
         started_ = true;
         head_start_ms_ = now_ms;
     } else if (now_ms - head_start_ms_ >= kWindowMs && head_start_ms_ - now_ms >= kWindowMs) {
-        // INFO: fc 20nov26 an instant a little behind the head is a repeated pass, not a gap
         for (uint8_t i = 0; i < kBuckets; i++) bucket_ms_[i] = 0;
         head_ = 0;
         head_start_ms_ = now_ms;
@@ -78,4 +75,4 @@ uint32_t AirTime::window_ms(uint32_t now_ms) const {
     return sum;
 }
 
-}  // namespace skyblip::timing
+}

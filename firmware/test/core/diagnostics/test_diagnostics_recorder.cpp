@@ -1,4 +1,3 @@
-// The RAM ring a capture fills: disarmed at boot, drained by the writer, honest about every drop.
 #include "core/diagnostics/recorder.h"
 #include "doctest/doctest.h"
 #include "test/support/diagnostics_read.h"
@@ -38,7 +37,7 @@ int drain(diagnostics::Recorder& recorder) {
     return taken;
 }
 
-}  // namespace
+}
 
 TEST_CASE("diagnostics recorder: a boot comes up disarmed and records nothing" *
           doctest::test_suite("main")) {
@@ -204,7 +203,6 @@ TEST_CASE(
     CHECK(counted == recorder.dropped());
 }
 
-// The writer takes the record only once flash has it: a refused write must lose nothing.
 TEST_CASE("diagnostics recorder: a record peeked and not committed is still in the ring") {
     diagnostics::Recorder recorder{};
     recorder.arm();
@@ -292,8 +290,6 @@ TEST_CASE("diagnostics recorder: a disarmed recorder refuses whatever profile it
     CHECK_FALSE(recorder.record(diagnostics::Power{}, at_ms(0)));
 }
 
-// The figure the capture page divides its estimate by: one profile fills the ring in an hour,
-// the other keeps a discharge run to cutoff whole.
 TEST_CASE(
     "diagnostics recorder: a power run writes two records a pass and a capture fifteen a second") {
     CHECK(diagnostics::Recorder::records_per_hour(diagnostics::Profile::Full) == 15 * 3600);

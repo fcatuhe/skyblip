@@ -7,10 +7,8 @@
 
 namespace skyblip::common {
 
-// INFO: fc 03oct26 the record that straddles into a page, then the ten the page holds
 constexpr uint32_t kMaxRunSlots = (store::kPageBytes + kStoreRecordBytes - 1) / kStoreRecordBytes;
 
-// INFO: fc 10nov26 caps the sectors one pass of a bulk erase books in the product's flash window
 constexpr uint32_t kEraseCeilingSectors = 8;
 
 enum class Append : uint8_t { Ok, Deferred, NoSector, Fault };
@@ -49,7 +47,6 @@ class RecordStore {
         pool_.allocator().close_session(owner_);
     }
 
-    // INFO: fc 20sep26 records the ring recycled under the session being written, once each
     uint32_t take_lost_records();
     bool index_stale() const { return index_stale_; }
     void rebuild_index();
@@ -72,7 +69,6 @@ class RecordStore {
     uint32_t base_session() const { return claimed_ ? claimed_session_ : session_id_; }
 
     void serve(const comms::LogRequest& request);
-    // INFO: fc 25sep26 chunks go out as the link takes them, not all in the pass that asked
     void continue_read();
     void abandon_read() { reading_.active = false; }
     bool reading() const { return reading_.active; }
@@ -136,6 +132,6 @@ class RecordStore {
     uint8_t scratch_[kStoreRecordBytes]{};
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

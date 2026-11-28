@@ -1,4 +1,3 @@
-// The Go proposes the FLARM it hears loudest aboard as the aircraft's own, on the ground only.
 #include <cstdint>
 #include <string>
 
@@ -28,14 +27,12 @@ constexpr int8_t kCockpitDbm = -20;
 constexpr int8_t kNeighbourDbm = -60;
 constexpr int32_t kParkedAltitudeM = 500;
 
-// As m_band_rig.h hands a burst over, at the level the case names.
 void hear_device(Rig& rig, uint32_t address, uint8_t address_mapping_table, int8_t rssi_dbm,
                  int32_t north_1e7) {
     model::Ownship emitter = rig.state().own;
     emitter.latitude_1e7 += north_1e7;
     adsl::Packet packet{};
-    REQUIRE(protocol::from_own(packet, emitter, address, address_mapping_table,
-                               /*aircraft_category=*/4));
+    REQUIRE(protocol::from_own(packet, emitter, address, address_mapping_table, 4));
     const uint8_t bytes = packet.data_bytes();
     packet.scramble(bytes);
     packet.set_crc(bytes);
@@ -53,7 +50,6 @@ void hear_device(Rig& rig, uint32_t address, uint8_t address_mapping_table, int8
     rig.product.bus().rf.push(event);
 }
 
-// A second each: our own device beside the seat, and a neighbour's FLARM across the apron.
 void listen(Rig& rig, uint32_t seconds, uint32_t own = kOwnFlarm,
             uint8_t own_table = adsl::kAddressTableFlarm, int32_t speed_mm_s = 0,
             int32_t altitude_m = kParkedAltitudeM) {
@@ -80,7 +76,7 @@ bool glass_reads(Rig& rig, const char* text, int scale, bool ink = true) {
                     go::kGlassHeight, scale, ink);
 }
 
-}  // namespace
+}
 
 TEST_CASE("flarm detection: the FLARM aboard is proposed once, and a press stores it" *
           doctest::test_suite("main")) {
@@ -100,7 +96,6 @@ TEST_CASE("flarm detection: the FLARM aboard is proposed once, and a press store
     CHECK_FALSE(rig.product.screen().noticing());
     CHECK(rig.settings().flarm_id == kOwnFlarm);
 
-    // Once a boot: another FLARM later is the FLARM menu's to propose, not a notice.
     listen(rig, held_seconds(), 0xDD9999);
     CHECK_FALSE(rig.product.screen().noticing());
 }
@@ -118,7 +113,6 @@ TEST_CASE("flarm detection: the stored FLARM is never traffic, and its neighbour
     CHECK(rig.state().traffic.find(adsl::kAddressTableFlarm, kNeighbourFlarm) >= 0);
 }
 
-// A page beside the Go proposes the same FLARM, and a set of another is refused.
 TEST_CASE("flarm detection: the Go's status names the FLARM aboard, and a set must match it") {
     Rig rig;
     parked_on_the_radar(rig);
@@ -135,7 +129,6 @@ TEST_CASE("flarm detection: the Go's status names the FLARM aboard, and a set mu
     CHECK(rig.settings().flarm_id == go::kFlarmIdUnset);
 }
 
-// An ICAO address aboard is the transponder's, which the ADS-B row covers.
 TEST_CASE("flarm detection: a device aboard under an ICAO address is no FLARM ID to store") {
     Rig rig;
     parked_on_the_radar(rig);
@@ -176,7 +169,6 @@ TEST_CASE("flarm detection: the FLARM menu reads what the Go hears, and a press 
     CHECK(stored.flarm_id == kOwnFlarm);
 }
 
-// Two quick presses, OPEN then SET, once stored a block the glass had not drawn yet.
 TEST_CASE("flarm detection: a press on a block not yet on the glass stores nothing") {
     Rig rig;
     parked_on_the_radar(rig);
@@ -196,7 +188,6 @@ TEST_CASE("flarm detection: a press on a block not yet on the glass stores nothi
     CHECK(rig.settings().flarm_id == kOwnFlarm);
 }
 
-// A wingman's FLARM aloft is as loud as our own, so the air proposes nothing.
 TEST_CASE("flarm detection: in flight nothing is proposed, and the menu says it waits") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -213,7 +204,6 @@ TEST_CASE("flarm detection: in flight nothing is proposed, and the menu says it 
     CHECK(rig.settings().flarm_id == go::kFlarmIdUnset);
 }
 
-// Clearing takes the question, read on the glass, then the press.
 TEST_CASE("flarm detection: a stored FLARM ID is erased only from the question on the glass") {
     Rig rig;
     parked_on_the_radar(rig);

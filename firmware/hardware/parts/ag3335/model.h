@@ -43,21 +43,16 @@ class Ag3335 : public io::Uart, public GnssTruth {
     bool answers{true};
     uint32_t acks_to_drop{0};
     uint16_t unsupported_command{0};
-    // INFO: fc 11nov26 result 1 means still processing and the final result follows, SIM65M §2.3.1
     uint16_t processing_command{0};
     uint32_t processing_ms{0};
-    // INFO: fc 11nov26 SIM65M §2.3.36 restarts on $PAIR066 for a time no document states
     uint32_t restart_ms{0};
 
-    // INFO: fc 11nov26 an X1 answered AG3335M_V3.3.0 in Meshtastic PR #11889
     const char* project_version{"AG3335M_V3.3.0"};
     char frequency{'D'};
 
-    // INFO: fc 11nov26 the factory set is all seven sentences, Meshtastic issue #4626 on a T1000-E
     uint8_t sentence_every[kSentenceTypes]{1, 1, 1, 1, 1, 1, 1};
     uint32_t solution_period_ms{kFactoryPeriodMs};
     uint8_t constellations{0};
-    // INFO: fc 11nov26 SIM65M §2.3.50 makes fitness the default, though §2.3.51 says normal
     uint8_t navigation_mode{1};
     uint8_t nmea_mode{1};
     uint8_t dgps_mode{2};
@@ -212,7 +207,7 @@ class Ag3335 : public io::Uart, public GnssTruth {
     void finish(char* line, int written);
 };
 
-}  // namespace skyblip::models
+}
 
 #include "hardware/parts/ag3335/model_sentences.h"
 

@@ -1,4 +1,3 @@
-// What a link too narrow for a reply hears.
 #include <cstring>
 #include <string>
 
@@ -23,9 +22,8 @@ go::Settings callsigned_settings() {
     return settings;
 }
 
-}  // namespace
+}
 
-// The push races the MTU exchange at every connect, so a refusal there would be noise.
 TEST_CASE("comms: an update pushed at link-up that does not fit is counted, never refused") {
     platform::host::Link link;
     link.declare_payload_bytes(ports::kMinimumLinkPayloadBytes);
@@ -53,7 +51,6 @@ TEST_CASE(
     config.set_flight_state(flight::FlightState::Ground);
     link.clear();
 
-    // The status and a refusal fit twenty bytes; the config reply is counted, never sent short.
     config.on_rx(config_frame("{\"command\":\"status\"}"));
     config.on_rx(config_frame("{\"command\":\"get\"}"));
     config.on_rx(config_frame("{\"command\":99}"));
@@ -64,6 +61,5 @@ TEST_CASE(
     CHECK(link_text(link.sent[2].bytes) ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"unknown_command\"}");
     CHECK(config.link_drops() == 1);
-    // The refusal happened above the port: nothing was ever handed down.
     CHECK(link.refused_oversize == 0);
 }

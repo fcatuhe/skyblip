@@ -46,7 +46,6 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     assert_select ".locale-switcher [aria-disabled=true]", text: "Français"
   end
 
-  # A request for /?locale=zz answered a 500, since I18n refuses a locale it does not know.
   test "a locale the site does not speak, asked in the query, is ignored" do
     get "/about", params: { locale: "zz" }
 
@@ -96,7 +95,6 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Google runs the page's script with an English browser and no cookie, and must still index the French pages.
   test "a crawler gets no language redirect, a browser does" do
     get "/fr/a-propos", headers: { "User-Agent" => "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html) Chrome/120.0.0.0 Safari/537.36" }
     assert_select ".locale-switcher:not([data-controller])"

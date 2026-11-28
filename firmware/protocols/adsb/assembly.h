@@ -29,7 +29,6 @@ struct Reference {
     bool valid{false};
 };
 
-// INFO: fc 13nov26 the receiver's own dating of a message, carried through to the track untouched
 struct Receipt {
     uint32_t utc_s{0};
     uint16_t utc_ms{0};
@@ -49,7 +48,6 @@ struct Motion {
     bool track_valid{false};
 };
 
-// INFO: fc 13nov26 every age is how long before at_ms the field was true, negative after it
 struct Track {
     uint32_t address{0};
     uint32_t at_ms{0};
@@ -101,8 +99,6 @@ class Assembly {
     uint32_t implausible() const { return implausible_; }
 
    private:
-    // INFO: fc 21nov26 no decoded value passes Gillham's 126,700 ft, so 24 bits hold it beside the
-    // flag
     struct Timed {
         constexpr Timed() : value(0), valid(0) {}
         constexpr Timed(int32_t field_value, uint32_t field_at_ms)
@@ -112,7 +108,6 @@ class Assembly {
         uint32_t at_ms{0};
     };
 
-    // INFO: fc 21nov26 no odd flag: the member it sits in, even or odd, already says which half
     struct CprHalf {
         uint32_t latitude_cpr{0};
         uint32_t longitude_cpr{0};

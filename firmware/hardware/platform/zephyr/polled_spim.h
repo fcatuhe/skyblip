@@ -19,7 +19,6 @@ struct PolledSpimWiring {
     struct gpio_dt_spec cs;
 };
 
-// INFO: fc 27nov26 no lock, because one thread drives the bus and never yields inside a transfer
 class PolledSpim : public io::Spi {
    public:
     explicit PolledSpim(const PolledSpimWiring& wiring)
@@ -30,7 +29,6 @@ class PolledSpim : public io::Spi {
 
     bool ready() const { return ready_; }
 
-    // INFO: fc 27nov26 nrfx with no handler spins on END: hardware/README.md, The X1's radio bus
     bool transfer(const uint8_t* tx, uint8_t* rx, size_t bytes) override {
         if (!ready_ || bytes > max_bytes_) return false;
         const nrfx_spim_xfer_desc_t xfer =
@@ -40,7 +38,6 @@ class PolledSpim : public io::Spi {
     void select(bool on) override { gpio_pin_set_dt(&cs_, on ? 1 : 0); }
 
    private:
-    // INFO: fc 27nov26 ORC 0x00 clocks zeros for a null tx, as the Go's adapter sends
     bool bring_up(const PolledSpimWiring& wiring) {
         if (gpio_pin_configure_dt(&cs_, GPIO_OUTPUT_INACTIVE) != 0) return false;
         if (pinctrl_apply_state(wiring.pins, PINCTRL_STATE_DEFAULT) != 0) return false;
@@ -61,6 +58,6 @@ class PolledSpim : public io::Spi {
     bool ready_{false};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

@@ -61,4 +61,4 @@ int CallsignTable::oldest_slot() const {
     return victim;
 }
 
-}  // namespace skyblip::traffic
+}

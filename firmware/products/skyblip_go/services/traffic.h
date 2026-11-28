@@ -18,7 +18,6 @@
 
 namespace skyblip::go {
 
-// INFO: fc 20nov26 the dwell and the sync tail name the system of a burst (core/protocol/air.h)
 class TrafficService : public runtime::Service {
    public:
     TrafficService(runtime::Context& context, bus::RfQueue& rf, common::TrafficSettings settings,
@@ -30,7 +29,6 @@ class TrafficService : public runtime::Service {
           versions_(versions) {}
 
     void tick(uint32_t now_ms) override;
-    // INFO: fc 19nov26 every frame wakes the loop, and the table ages by the second
     uint32_t due_in_ms(uint32_t now_ms) const override;
 
    private:
@@ -61,6 +59,6 @@ class TrafficService : public runtime::Service {
     OwnFlarm own_flarm_{};
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

@@ -53,7 +53,7 @@ void bravo_row(ui::Canvas& canvas, int y, const SelfTestSnapshot& snapshot) {
     named_row(canvas, y, name, bravo_verdict(snapshot.bravo));
 }
 
-}  // namespace
+}
 
 const char* radio_word(const timing::Requirements& met) { return met.radio ? "CCA OK" : "NO CCA"; }
 
@@ -116,8 +116,6 @@ void draw_self_test(ui::Canvas& canvas, const SelfTestSnapshot& snapshot) {
         y += kLineHeight;
     }
 
-    // INFO: fc 12nov26 one row for both: a loss or a wait outranks the aircraft-address warning,
-    // then LIVE
     const bool paired = snapshot.bravo != comms::BravoState::Unpaired;
     const bool warned = snapshot.aircraft_address_warning && !comms::lost(snapshot.bravo) &&
                         snapshot.bravo != comms::BravoState::Waiting;
@@ -147,8 +145,8 @@ void draw_self_test(ui::Canvas& canvas, const SelfTestSnapshot& snapshot) {
     const char* status = snapshot.flyable ? "PASS" : "FAIL";
     const int width = (text_cells(status) + 2) * kCellWidth;
     canvas.rectangle(kRight - width, y - kSelfTestVerdictRise, width, kSelfTestVerdictHeight, true,
-                     /*fill=*/true);
+                     true);
     canvas.draw_text(kRight - width + kCellWidth, y, status, false, 1);
 }
 
-}  // namespace skyblip::go
+}

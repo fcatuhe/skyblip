@@ -1,4 +1,3 @@
-// The satellites page: a bar for every satellite in view, and what stands in before any GSV.
 #include "doctest/doctest.h"
 #include "products/skyblip_go/glass.h"
 #include "products/skyblip_go/pages/satellites.h"
@@ -34,9 +33,8 @@ skyblip::gnss::SkyView sky_of(int gps, int beidou, int used) {
     return sky;
 }
 
-}  // namespace
+}
 
-// The page a pilot on the apron opens: what is up there, how loud, and which ones solved.
 TEST_CASE(
     "satellites page: a bar for every satellite in view, filled for the ones in the solution" *
     doctest::test_suite("main")) {
@@ -58,13 +56,11 @@ TEST_CASE(
     CHECK(reads_in(canvas, "BDS", 0, 130, 120, 145));
     CHECK(reads_in(canvas, "HDOP 0.90", 0, 150, 130, 168));
 
-    // A filled bar carries more ink than the hollow one beside it at the same height.
     const int first = ink_in(canvas, 4, 22, 9, 132);
     const int fourth = ink_in(canvas, 4 + 3 * 5, 22, 9 + 3 * 5, 132);
     CHECK(first > fourth);
 }
 
-// A level nobody has measured yet is not drawn as a level of zero.
 TEST_CASE("satellites page: before the first GSV set the solution stands in for the bars") {
     const skyblip::gnss::SkyView sky = sky_of(6, 4, 3);
     SatellitesSnapshot snapshot;
@@ -90,11 +86,9 @@ TEST_CASE(
     CHECK(reads_in(canvas, "NO SATELLITE HEARD", 0, 176, 200, 196));
     CHECK(reads_in(canvas, "MOVE OUT", 0, 140, 80, 158));
     CHECK(reads_in(canvas, "HDOP ---", 0, 150, 130, 168));
-    // No PPS edge to measure the solution against is no figure, never a zero.
     CHECK(ink_in(canvas, 130, 150, 200, 168) == 0);
 }
 
-// A receiver link that stays unhealthy for hours counts its overruns without end.
 TEST_CASE(
     "satellites page: the port line holds the largest baud and overrun count at every stage") {
     using skyblip::ports::GnssConfigStage;

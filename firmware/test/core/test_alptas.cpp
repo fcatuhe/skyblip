@@ -1,5 +1,4 @@
-// The ALP-TAS frame as an observation, in ADS-L's units, category, address table and flight state.
-#include <cstdlib>  // std::abs - libc++ pulls it in transitively, libstdc++ does not
+#include <cstdlib>
 #include <cstring>
 #include <initializer_list>
 
@@ -17,26 +16,26 @@ using namespace skyblip::protocol;
 using skyblip::simulator::alptas_encode;
 
 namespace {
-constexpr uint32_t kUtcS = 1700000000;  // 1700000000 % 16 == 0, so timebits == 0
+constexpr uint32_t kUtcS = 1700000000;
 
 model::AircraftObservation make_observation(int32_t latitude_1e7, int32_t longitude_1e7) {
     model::AircraftObservation observation{};
     observation.address = 0x123456;
-    observation.address_mapping_table = 0x06;  // FLARM-issued address
-    observation.aircraft_category = 4;         // glider
-    observation.flight_state = 2;              // airborne
+    observation.address_mapping_table = 0x06;
+    observation.aircraft_category = 4;
+    observation.flight_state = 2;
     observation.latitude_1e7 = latitude_1e7;
     observation.longitude_1e7 = longitude_1e7;
     observation.altitude_m = 1234;
-    observation.speed_q = 45 * 4;  // 45 m/s
-    observation.climb_e8 = -44;    // -5.5 m/s
-    observation.track_c9 = 256;    // 180 deg
+    observation.speed_q = 45 * 4;
+    observation.climb_e8 = -44;
+    observation.track_c9 = 256;
     observation.speed_valid = true;
     observation.climb_valid = true;
     observation.position_valid = true;
     return observation;
 }
-}  // namespace
+}
 
 TEST_CASE("alptas: a decoded frame is an observation in ADS-L units, dated and sourced" *
           doctest::test_suite("main")) {
@@ -74,7 +73,6 @@ TEST_CASE("alptas: on-ground and airborne flight state survive the 2-bit field")
     }
 }
 
-// SoftRF latest_encode never sends 0, and reading it as parked silenced the alarm.
 TEST_CASE("alptas: the airborne field is 1 on the ground, 2 or 3 airborne, and 0 unknown") {
     CHECK(alptas_flight_state(0) == uint8_t(flight::FlightState::Unknown));
     CHECK(alptas_flight_state(1) == uint8_t(flight::FlightState::Ground));
@@ -94,13 +92,10 @@ TEST_CASE("alptas: an ICAO address keeps its table, an unknown one degrades to 0
         CHECK(got.address == 0xABCDEFu);
         CHECK(int(got.address_mapping_table) == int(table));
     }
-    // Address types the protocol has but ADS-L has no table for (random,
-    // anonymous) must not be smuggled through as a real identity.
     CHECK(int(alptas_address_type_to_address_mapping_table(0)) == 0);
     CHECK(int(alptas_address_type_to_address_mapping_table(3)) == 0);
     CHECK(int(alptas_address_type_to_address_mapping_table(1)) == 0x05);
     CHECK(int(alptas_address_type_to_address_mapping_table(2)) == 0x06);
-    // Bit 2 of the wire field marks a relayed frame, not a fourth address type.
     CHECK(int(alptas_address_type_to_address_mapping_table(1 | 4)) == 0x05);
 }
 
@@ -140,7 +135,6 @@ TEST_CASE("alptas: encoding refuses to claim a position it does not have") {
     CHECK(alptas_encode(frame, observation, kUtcS) == Status::Invalid);
 }
 
-// core/protocol/README.md argues each row against the frame's type table and ADS-L G.1.3.
 TEST_CASE("alptas: every ALP-TAS aircraft type is read as the ADS-L category it names" *
           doctest::test_suite("main")) {
     const uint8_t expected[20] = {0, 4, 1, 3, 8, 1, 16, 7, 1, 2, 10, 5, 5, 11, 0, 0, 9, 11, 12, 13};
@@ -152,17 +146,12 @@ TEST_CASE("alptas: every ALP-TAS aircraft type is read as the ADS-L category it 
 }
 
 TEST_CASE("alptas: aircraft type maps back to the ADS-L category it came from") {
-    // Invertible both ways: unknown, glider, rotorcraft, skydiver, hang glider,
-    // paraglider, powered, jet, balloon, UAV. The rest of the type table is
-    // many-to-one into ADS-L (tow plane and drop plane are both "light", airship
-    // is "balloon"), so only one representative survives.
     static const uint8_t kInvertible[] = {0x0, 0x1, 0x3, 0x4, 0x6, 0x7, 0x8, 0x9, 0xB, 0xD};
     for (uint8_t type : kInvertible) {
         CAPTURE(type);
         CHECK(int(adsl_category_to_alptas_type(alptas_type_to_adsl_category(type))) == int(type));
     }
 
-    // And the whole way round, through the wire.
     for (uint8_t category : {uint8_t(1), uint8_t(2), uint8_t(3), uint8_t(4), uint8_t(5), uint8_t(7),
                              uint8_t(8), uint8_t(11), uint8_t(16)}) {
         model::AircraftObservation observation = make_observation(481234567, 87654321);
@@ -176,15 +165,12 @@ TEST_CASE("alptas: aircraft type maps back to the ADS-L category it came from") 
     }
 }
 
-// AcftType 8 is sent for a light aircraft and an ultralight alike, and most piston aircraft are
-// light.
 TEST_CASE("alptas: an ultralight goes out as a piston and comes back as a light aircraft") {
     CHECK(int(adsl_category_to_alptas_type(1)) == 0x8);
     CHECK(int(adsl_category_to_alptas_type(6)) == 0x8);
     CHECK(int(alptas_type_to_adsl_category(0x8)) == 1);
 }
 
-// A codec that agrees with itself can still put a frame on air no other receiver reads.
 TEST_CASE("alptas: an observation goes out as the frame other receivers already read") {
     model::AircraftObservation observation{};
     observation.address = 0xDD1234;
@@ -227,7 +213,6 @@ TEST_CASE("alptas: an observation goes out as the frame other receivers already 
     CHECK(int(got.track_c9) == 77);
 }
 
-// G.1.3 gives the heavy rotorcraft 15, and AcftType has one helicopter for every rotorcraft.
 TEST_CASE("alptas: a heavy rotorcraft goes out as a helicopter and comes back as rotorcraft") {
     model::AircraftObservation observation = make_observation(481234567, 87654321);
     observation.aircraft_category = 15;
@@ -255,7 +240,6 @@ TEST_CASE("alptas: Pan-Pan and Mayday are an emergency, a high urgency is not") 
     CHECK(int(alptas_urgency_to_emergency(alptas::kUrgencyMayday)) == adsl::kEmergencyGeneral);
 }
 
-// The fix counts quarters modulo 16 s, 1700000000 s is quarter 0, so 1700000001.3 s is 1.3 s on.
 TEST_CASE("alptas: a frame's fix is as old as the quarters since it, counted from the reception") {
     events::Stamp heard{kUtcS + 1, 300, true};
     CHECK(alptas_fix_age_ms(0, heard) == 1300);
@@ -302,7 +286,6 @@ TEST_CASE("alptas: a sender in privacy mode keeps the address it was first heard
     CHECK(got.address == 0x345678u);
 }
 
-// A wrong key decrypts to a rated frame most of the time, so a rated frame has to be within range.
 TEST_CASE("alptas: a rated frame is believed within radio range and refused beyond it") {
     alptas::Position position;
     position.address = 0x3C1234;

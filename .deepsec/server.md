@@ -8,7 +8,7 @@ skyblip.eu, one Rails 8.1 app (Ruby 4, SQLite, Hotwire, Importmap, Kamal) for sk
 - `Admin::ApplicationController#ensure_admin` gates every admin controller, `OAuth::AuthorizationsController` (the consent page) included. `Current.user.admin?` is the only role check.
 - `/mcp` (`McpsController < ActionController::API`) is guarded by the `mcp` gem with `OAuth::Token` as token verifier. Each tool in `app/tools/` is expected to re-check `ApplicationTool.admin(server_context)` so a demoted admin reads nothing.
 - Device trust: units hold a 32-byte public key (`Unit::Key`, `Identity::PublicKey`), the server signs with `Identity::ServerKey`. Activation and attestation are challenge/response flows: a server nonce from `SingleUse` lives 5 minutes and is spent once by a conditional delete, and the device signs over it.
-- OAuth 2.1: authorization code + PKCE S256, public clients only, `client_id` must be one of `config.x.oauth_client_ids` (CIMD), codes single-use, refresh tokens rotate and reuse revokes the grant, only digests stored. `app/models/oauth/README.md` is the design.
+- OAuth 2.1: authorization code + PKCE S256, public clients only, `client_id` must be one of `config.x.oauth_client_ids` (CIMD), codes single-use, refresh tokens rotate and reuse revokes the grant, only digests stored.
 
 ## Threat model
 

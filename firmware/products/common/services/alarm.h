@@ -17,13 +17,11 @@ namespace skyblip::common {
 
 struct AlarmSettings {
     explicit AlarmSettings(const Alarm& alarm_of) : AlarmSettings(alarm_of, alarm_of, kUnpaired) {}
-    // INFO: fc 17nov26 Bravo plays its Go's alarm while paired, link down included
     AlarmSettings(const Alarm& alarm_of, const Alarm& go_alarm_of, const bool& paired_of)
         : alarm(alarm_of), go_alarm(go_alarm_of), paired(paired_of) {}
     explicit AlarmSettings(Alarm&&) = delete;
     explicit AlarmSettings(const Alarm&&) = delete;
 
-    // INFO: fc 17nov26 a unit with no buzzer and no haptic shows a soft or loud alarm
     Alarm in_force(ports::Capabilities fitted) const {
         const Alarm set = paired ? go_alarm : alarm;
         return can_sound(fitted) || !audible(set) ? set : Alarm::Visual;
@@ -37,27 +35,18 @@ struct AlarmSettings {
     static constexpr bool kUnpaired = false;
 };
 
-// INFO: fc 20nov26 owns the lamp with the buzzer and the motor, so one owner silences, signs off
-// and darkens a device going down
 class AlarmService : public runtime::Service {
    public:
     AlarmService(runtime::Context& context, AlarmSettings settings, bool lamp_shows_link = false)
         : runtime::Service(context), lamp_shows_link_(lamp_shows_link), settings_(settings) {}
 
     void tick(uint32_t now_ms) override;
-    // INFO: fc 19nov26 a tune, a sign or a motor is timed in passes, the lamp to its next edge
     uint32_t due_in_ms(uint32_t now_ms) const override;
 
     void park(uint32_t now_ms);
 
-    // INFO: fc 13nov26 asked before the first pass, and played from it, so the sign costs bring-up
-    // nothing
     void sign_on() { sign_on_pending_ = true; }
-    // INFO: fc 13nov26 the loop has stopped, so the product advances the sign and parks once
-    // it ends
     void sign_off(uint32_t now_ms);
-    // INFO: fc 13nov26 a sign off starts on the next pass, as the shutdown's own pass may block on
-    // flash
     void advance_sign(uint32_t now_ms);
     bool signing() const { return sign_off_pending_ || sign_.playing(); }
 
@@ -73,8 +62,6 @@ class AlarmService : public runtime::Service {
     traffic::Level announcing_level() const { return annunciation_.announcing_level(); }
     bool sounding() const { return annunciation_.sounding(); }
 
-    // INFO: fc 20nov26 the decided and the lit condition differ in the gaps of a wink, so a test
-    // names which one it means
     indication::Condition indicator_condition() const { return indication_.condition(); }
     indication::Colour lamp() const { return shown_; }
 
@@ -87,7 +74,6 @@ class AlarmService : public runtime::Service {
     void show(indication::Colour colour);
     void accrue_annunciator(uint32_t now_ms);
 
-    // INFO: fc 16nov26 eight passes per alarm note or gap, so an alarm sounds as written
     static constexpr uint32_t kPassesPerShortestPhase = 8;
     static_assert(runtime::kServicePassCeilingMs * kPassesPerShortestPhase <=
                       annunciation::kShortestAlarmPhaseMs,
@@ -95,8 +81,6 @@ class AlarmService : public runtime::Service {
     static_assert(annunciation::kAnnunciatorOnCeilingMs < runtime::kServiceSilenceCeilingMs,
                   "the annunciator's guard has to cut before the watchdog bites");
 
-    // INFO: fc 20nov26 fewer passes than a piezo needs, because an LED is seen sooner, but a flash
-    // the loop cannot resolve is unseen
     static constexpr uint32_t kPassesPerShortestFlash = 3;
     static_assert(runtime::kServicePassCeilingMs * kPassesPerShortestFlash <=
                       indication::kShortestPhaseMs,
@@ -130,6 +114,6 @@ class AlarmService : public runtime::Service {
     AlarmSettings settings_;
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

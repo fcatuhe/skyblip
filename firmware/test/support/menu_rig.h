@@ -1,4 +1,3 @@
-// Harness, not a test: the settings menu driven through the whole product, and the blob it stored.
 #ifndef SKYBLIP_TEST_SUPPORT_MENU_RIG_H
 #define SKYBLIP_TEST_SUPPORT_MENU_RIG_H
 
@@ -18,8 +17,6 @@ namespace {
 
 constexpr uint32_t kAnswerSettleMs = common::PromptAnswer::kAnswerSettleMs;
 
-// Long enough for a press to have finished meaning one thing before the next
-// one is made: the pairing window, and a little.
 inline void settle(Rig& rig) { rig.run_for(kAnswerSettleMs + 200); }
 
 inline void push_fix(Rig& rig, int32_t speed_mm_s, int32_t altitude_msl_m) {
@@ -39,20 +36,17 @@ inline void open_menu(Rig& rig) {
     settle(rig);
 }
 
-// A tap of the pad: the focus moves down a row.
 inline void move(Rig& rig) {
     rig.tap();
     settle(rig);
 }
 
-// A press of the button: the focused row is acted on, once, and the focus stays on it.
 inline void change(Rig& rig) {
     rig.press();
     rig.run_for(200);
     settle(rig);
 }
 
-// The blob goes to flash kSettleMs after the last tap, in the next free window.
 inline void run_past_the_write_settle(Rig& rig) {
     rig.run_for(timing::DurableWriteWindow::kSettleMs + 1000);
 }
@@ -65,7 +59,6 @@ inline void walk_to(Rig& rig, go::MenuRow row) {
     REQUIRE(rig.product.screen().editor().focus() == row);
 }
 
-// A row of the AIRCRAFT or FLARM menu is reached through the settings row that opens it.
 inline void focus_on(Rig& rig, go::MenuRow row) {
     if (!rig.product.screen().editor().aircraft() &&
         go::menu_row_index(go::aircraft_menu(), row) >= 0) {
@@ -89,6 +82,6 @@ inline bool stored_settings(Rig& rig, go::Settings& out) {
     return go::from_blob(blob, count, out) == Status::Ok;
 }
 
-}  // namespace
+}
 
 #endif

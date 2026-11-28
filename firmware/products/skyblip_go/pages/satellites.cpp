@@ -21,7 +21,6 @@ constexpr int kBarPitch = kBarWidth + 1;
 constexpr int kGroupGap = 6;
 constexpr int kGroupLabelY = kBaseY + 4;
 
-// INFO: fc 18sep26 GSV reports C/N0 in dB-Hz, 0 to 99, and 40 is a satellite being received well
 constexpr int kFullScaleDbHz = 50;
 constexpr int kGoodDbHz = 40;
 
@@ -159,7 +158,7 @@ void draw_used_by_system(ui::Canvas& canvas, const SatellitesSnapshot& snapshot)
     canvas.draw_text(kLeft, kBarTop, text, true, 1);
 }
 
-}  // namespace
+}
 
 void draw_satellites(ui::Canvas& canvas, const SatellitesSnapshot& snapshot) {
     canvas.draw_text(kLeft, kTitleY, "SATELLITES", true, 1);
@@ -185,4 +184,4 @@ void draw_satellites(ui::Canvas& canvas, const SatellitesSnapshot& snapshot) {
     canvas.draw_text(kLeft, kNoteY, "FILLED: USED IN THE SOLUTION", true, 1);
 }
 
-}  // namespace skyblip::go
+}

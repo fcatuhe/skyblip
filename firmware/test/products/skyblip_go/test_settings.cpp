@@ -1,9 +1,3 @@
-// Settings survive a power cycle, so every way a stored blob can be wrong is a way
-// the device can come up misconfigured: corrupted, written by an older firmware,
-// or patched by a client sending a value out of range. Each one falls back or
-// refuses whole. A partly applied patch is the outcome none of these allow.
-//
-// The address cases are what the device says it is: the prefix, then the serial the server signed.
 #include <cstring>
 #include <initializer_list>
 #include <string>
@@ -64,7 +58,6 @@ TEST_CASE("settings: the radar's range and plot are stored, and a new unit ships
     CHECK(validate(no_such_plot) == Status::OutOfRange);
 }
 
-// The radar's range and plot are set on the glass, and the config reply carries what a phone sets.
 TEST_CASE(
     "settings: the range and the plot are the glass's, and the link neither shows nor sets them") {
     Settings settings = defaults();
@@ -88,12 +81,11 @@ TEST_CASE("settings: a corrupted blob is detected (CRC), caller falls back") {
     Settings settings = defaults();
     uint8_t blob[128];
     to_blob(settings, blob, sizeof(blob));
-    blob[3] ^= 0xFF;  // flip a payload byte
+    blob[3] ^= 0xFF;
     Settings out;
     CHECK(from_blob(blob, blob_size(), out) == Status::Crc);
 }
 
-// Only dev units stored a layout older than v0.8.0's, so the unit comes up on defaults instead.
 TEST_CASE("settings: a sealed blob of an older layout is Unsupported") {
     Settings settings = defaults();
     uint8_t blob[128];
@@ -108,7 +100,6 @@ TEST_CASE("settings: the config fields and a set patch round-trip over the link"
     CHECK(config_fields(settings, settings::address_of(0x3456)).find("\"aircraft_type\":1,") !=
           std::string::npos);
 
-    // apply a patch: change type + alarm + units
     const char* patch = "{\"aircraft_type\":4,\"alarm\":0,\"units\":1}";
     CHECK(apply_patch(settings, patch) == Status::Ok);
     CHECK(int(settings.aircraft_type) == 4);
@@ -119,17 +110,15 @@ TEST_CASE("settings: the config fields and a set patch round-trip over the link"
 TEST_CASE("settings: a set patch out of range is refused atomically") {
     Settings settings = defaults();
     uint8_t before = settings.aircraft_type;
-    const char* bad = "{\"aircraft_type\":99}";  // > 17
+    const char* bad = "{\"aircraft_type\":99}";
     CHECK(apply_patch(settings, bad) == Status::OutOfRange);
-    CHECK(settings.aircraft_type == before);  // unchanged (atomic)
+    CHECK(settings.aircraft_type == before);
 
-    // Loud is the last step, so a code past it is refused.
     const char* past_loud = "{\"alarm\":4}";
     CHECK(apply_patch(settings, past_loud) == Status::OutOfRange);
     CHECK(settings.alarm == Alarm::Loud);
 }
 
-// Issue #126: the registry assigned prefix 0x00, and the server fills the 16 bits below it.
 TEST_CASE("address: the prefix, then the serial the server signed" * doctest::test_suite("main")) {
     CHECK(address_of(0x0000) == 0x000000u);
     CHECK(address_of(0x012A) == 0x00012Au);
@@ -137,7 +126,6 @@ TEST_CASE("address: the prefix, then the serial the server signed" * doctest::te
     CHECK(int(kSkyblipManufacturerPrefix) == 0x00);
 }
 
-// Issue 2 F.2.2 numbers manufacturer pages from 9, so page 49 is table entry 58.
 TEST_CASE("address: the table is a constant, not a field anything can hold") {
     CHECK(int(kSkyblipAddressMappingTable) == 58);
     const std::string json = config_fields(defaults(), address_of(0x0042));
@@ -151,14 +139,10 @@ TEST_CASE("address: a unit with no serial reports no address, and still its tabl
     CHECK(json.find("\"address_mapping_table\":58,") != std::string::npos);
 }
 
-// H. The per-unit gauge trim: one signed millivolt offset, set once on the line
-// against a bench supply, bounded because a calibration field that accepts
-// anything is a support incident of its own.
 TEST_CASE("settings: the battery trim is bounded at the boundary, in both framings") {
     Settings settings = defaults();
-    CHECK(int(settings.battery_offset_mv) == 0);  // an uncalibrated unit reads as it always did
+    CHECK(int(settings.battery_offset_mv) == 0);
 
-    // The bound itself is inclusive, and one millivolt past it is not.
     settings.battery_offset_mv = power::kCalibrationCeilingMv;
     CHECK(validate(settings) == Status::Ok);
     settings.battery_offset_mv = -power::kCalibrationCeilingMv;
@@ -168,10 +152,6 @@ TEST_CASE("settings: the battery trim is bounded at the boundary, in both framin
     settings.battery_offset_mv = -(power::kCalibrationCeilingMv + 1);
     CHECK(validate(settings) == Status::OutOfRange);
 
-    // A blob is the other way in, and it is validated on the way out of flash:
-    // a unit whose stored trim is impossible falls back rather than reading its
-    // cell through it.
-    // Setting it is what makes it a hand-set trim, so the charger stops proposing.
     Settings by_hand = defaults();
     REQUIRE(apply_patch(by_hand, "{\"battery_offset_mv\":-47}") == Status::Ok);
     CHECK(by_hand.battery_offset_manual);
@@ -197,15 +177,11 @@ TEST_CASE("settings: the battery trim is set over the link and refused whole whe
     CHECK(apply_patch(settings, trim) == Status::Ok);
     CHECK(int(settings.battery_offset_mv) == -40);
 
-    // Out of bound, and the rest of the patch does not land either.
     const char* far_out = "{\"alarm\":2,\"battery_offset_mv\":900}";
     CHECK(apply_patch(settings, far_out) == Status::OutOfRange);
     CHECK(int(settings.battery_offset_mv) == -40);
     CHECK(settings.alarm == Alarm::Loud);
 
-    // The boundary a narrowing cast would hide: 65536 truncates to 0 in an
-    // int16, and 65576 truncates to 40 - both inside the bound, neither what
-    // the client sent. The check has to happen before the narrowing.
     const char* wraps_to_zero = "{\"battery_offset_mv\":65536}";
     CHECK(apply_patch(settings, wraps_to_zero) == Status::OutOfRange);
     CHECK(int(settings.battery_offset_mv) == -40);
@@ -214,11 +190,9 @@ TEST_CASE("settings: the battery trim is set over the link and refused whole whe
     CHECK(int(settings.battery_offset_mv) == -40);
 }
 
-// J. The frequency trim: the field exists because a TCXO gives no way to find
-// out it is wrong, so the bound is what says "out of trim" rather than "broken".
 TEST_CASE("settings: the frequency trim is bounded at the boundary, in both framings") {
     Settings settings = defaults();
-    CHECK(int(settings.frequency_trim_e1_ppm) == 0);  // the design intent on a TCXO part
+    CHECK(int(settings.frequency_trim_e1_ppm) == 0);
 
     settings.frequency_trim_e1_ppm = kFrequencyTrimCeilingE1Ppm;
     CHECK(validate(settings) == Status::Ok);
@@ -229,8 +203,6 @@ TEST_CASE("settings: the frequency trim is bounded at the boundary, in both fram
     settings.frequency_trim_e1_ppm = -(kFrequencyTrimCeilingE1Ppm + 1);
     CHECK(validate(settings) == Status::OutOfRange);
 
-    // And it survives the flash framing, sign and all: a stored trim that came
-    // back as its own negation would move the carrier twice as far the wrong way.
     settings.frequency_trim_e1_ppm = -37;
     REQUIRE(validate(settings) == Status::Ok);
     uint8_t blob[128] = {0};
@@ -247,21 +219,15 @@ TEST_CASE("settings: the frequency trim is set over the link and refused whole w
     CHECK(int(settings.frequency_trim_e1_ppm) == -25);
     CHECK(settings.alarm == Alarm::Soft);
 
-    // Out of range is refused as a whole patch, not clamped and not partly
-    // applied: a bench that asked for 500 ppm has the wrong number written down,
-    // and silently storing 10 ppm instead would hide that.
     const char* far = "{\"frequency_trim_e1_ppm\":5000,\"alarm\":3}";
     CHECK(apply_patch(settings, far) == Status::OutOfRange);
     CHECK(int(settings.frequency_trim_e1_ppm) == -25);
     CHECK(settings.alarm == Alarm::Soft);
 
-    // Narrowed before it is validated: 65536 tenths of a ppm truncates to 0 in
-    // an int16 and would pass a bound check that never saw the value sent.
     const char* wrapped = "{\"frequency_trim_e1_ppm\":65536}";
     CHECK(apply_patch(settings, wrapped) == Status::OutOfRange);
     CHECK(int(settings.frequency_trim_e1_ppm) == -25);
 
-    // Write-only over the link, as battery_offset_mv is.
     CHECK(config_fields(settings, settings::address_of(0x3456)).find("frequency_trim") ==
           std::string::npos);
 }
@@ -278,25 +244,14 @@ TEST_CASE("settings: a blob from a version this firmware never wrote is refused"
 TEST_CASE("settings: the config reply offers nothing the firmware does not read") {
     Settings settings = defaults();
     const std::string json = config_fields(settings, settings::address_of(0x3456));
-    // Removed with their fields: no reader outside this module, and a page that
-    // accepts a setting nothing reads is worse than one that does not offer it.
     CHECK(json.find("region") == std::string::npos);
     CHECK(json.find("rotation") == std::string::npos);
     CHECK(json.find("power_save") == std::string::npos);
-    // And the page mask went the same way when the pad's walk became three
-    // pages the device may not hide.
     CHECK(json.find("page_mask") == std::string::npos);
-    // So did the two the menu no longer offers: nothing branches on either.
     CHECK(json.find("stealth") == std::string::npos);
     CHECK(json.find("gyro") == std::string::npos);
-    // Kept, because each of these is read: the panel (callsign, units), the
-    // annunciator (alarm).
     CHECK(json.find("callsign") != std::string::npos);
-    // units survived the same audit the three above failed, on one page: the
-    // six-pack graduates its dials in km/h, metres and m/s or in kt, ft and
-    // fpm, and there is nowhere else a value appears exactly once.
     CHECK(json.find("units") != std::string::npos);
-    // The exception the other way: the firmware reads battery_offset_mv, the reply omits it.
     CHECK(json.find("battery_offset_mv") == std::string::npos);
     const char* metric = "{\"units\":1}";
     CHECK(apply_patch(settings, metric) == Status::Ok);
@@ -305,8 +260,6 @@ TEST_CASE("settings: the config reply offers nothing the firmware does not read"
     CHECK(apply_patch(settings, nautical) == Status::Ok);
     CHECK(settings.units == Units::Nautical);
 
-    // Keys nothing reads are ignored, the retired alarm_enabled and alarm_volume among them, and
-    // the rest of the patch applies.
     uint8_t stale[24];
     cbor::Writer writer(stale, sizeof(stale));
     writer.add_code(link::kCommandKey, link::Command::Set);
@@ -328,10 +281,9 @@ TEST_CASE("settings: a callsign is what the glass can draw, and a patch that is 
     CHECK(std::string(settings.callsign) == "G-ABCD");
 
     Settings bad = settings;
-    bad.callsign[2] = 0x07;  // a control character the 5x7 font has no glyph for
+    bad.callsign[2] = 0x07;
     CHECK(validate(bad) == Status::Invalid);
 
-    // Nine characters plus the terminator is the whole field, and it survives.
     const char* full = "{\"callsign\":\"123456789\"}";
     CHECK(apply_patch(settings, full) == Status::Ok);
     CHECK(std::string(settings.callsign) == "123456789");
@@ -374,8 +326,7 @@ TEST_CASE("settings: a type or an alarm is refused before it is narrowed, never 
 
 TEST_CASE("settings: a patch that names an identity changes nothing and refuses nothing") {
     Settings settings = defaults();
-    const char* icao =
-        "{\"address\":14488116,\"address_mapping_table\":5,\"alarm\":2}";  // 0xDD1234
+    const char* icao = "{\"address\":14488116,\"address_mapping_table\":5,\"alarm\":2}";
     CHECK(apply_patch(settings, icao) == Status::Ok);
     CHECK(settings.alarm == Alarm::Soft);
 
@@ -384,7 +335,6 @@ TEST_CASE("settings: a patch that names an identity changes nothing and refuses 
     CHECK(json.find("\"address_mapping_table\":58,") != std::string::npos);
 }
 
-// The aircraft's transponder address: 24 bits, 0 while unset, and nothing wider is ever stored.
 TEST_CASE(
     "settings: the aircraft address is set over the link, cleared by 0, and refused whole past 24 "
     "bits") {
@@ -418,7 +368,6 @@ TEST_CASE(
     CHECK(validate(settings) == Status::OutOfRange);
 }
 
-// v0.8.0 shipped blob version 14, whose padding byte now holds the switch.
 TEST_CASE("settings: a v0.8.0 blob keeps its settings and comes up switched by the button" *
           doctest::test_suite("main")) {
     Settings shipped = defaults();
@@ -437,7 +386,6 @@ TEST_CASE("settings: a v0.8.0 blob keeps its settings and comes up switched by t
     CHECK(out.flarm_id == kFlarmIdUnset);
 }
 
-// Version 15 ends where flarm_id begins, so its four bytes are never read off the flash.
 TEST_CASE("settings: a version 15 blob keeps its settings and comes up with no FLARM ID" *
           doctest::test_suite("main")) {
     Settings shipped = defaults();
@@ -474,7 +422,6 @@ TEST_CASE("settings: the FLARM ID is stored, and a new unit ships with none" *
     CHECK(settings.flarm_id == kFlarmIdUnset);
 }
 
-// A neighbour's FLARM stored by mistake would vanish from the radar, so only the one aboard is.
 TEST_CASE("settings: a FLARM ID other than the one the Go hears aboard is refused, a clear never") {
     Settings settings = defaults();
     CHECK(apply_patch(settings, "{\"flarm_id\":14488117}", std::nullopt, 0xDD1234u) ==

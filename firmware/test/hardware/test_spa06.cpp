@@ -1,4 +1,3 @@
-// The X1's barometer commanded without waiting, compensated in integers, checked against DS 4.6.1.
 #include <cmath>
 #include <cstdlib>
 #include <initializer_list>
@@ -15,7 +14,6 @@ namespace {
 
 constexpr uint32_t kPressureMeasuredMs = parts::Spa06::kPressureMeasurementUs / 1000 + 1;
 constexpr uint32_t kTemperatureMeasuredMs = parts::Spa06::kTemperatureMeasurementUs / 1000 + 1;
-// Half a raw count where the fixture is steepest, 300 hPa: 0.073 Pa a count.
 constexpr int64_t kToleranceMpa = 37;
 
 struct Bench {
@@ -36,7 +34,6 @@ struct Bench {
     parts::Spa06 barometer{chip};
 };
 
-// An invented set, not a unit's: every sign flipped but c00's, as a negative offset is not air.
 constexpr models::Spa06::Coefficients kOtherSigns{-100, 300,  120000, 70000, 9000, 1300,
                                                   -10,  2600, -1100,  -140,  -25};
 
@@ -44,7 +41,7 @@ int64_t pressure_error_mpa(const parts::Spa06::Reading& reading, uint32_t pressu
     return int64_t{reading.pressure_mpa} - int64_t{pressure_mpa};
 }
 
-}  // namespace
+}
 
 TEST_CASE(
     "spa06: bring-up sets 64x pressure with its shift and single temperature, and measures "
@@ -84,8 +81,6 @@ TEST_CASE("spa06: a part still loading its coefficients is not brought up until 
           kToleranceMpa);
 }
 
-// A command-mode measurement is one type at a time, so the pressure goes first and its temperature
-// follows.
 TEST_CASE("spa06: a trigger commands one pressure measurement and does not wait for it") {
     Bench bench;
     REQUIRE(bench.barometer.begin() == Status::Ok);
@@ -125,7 +120,6 @@ TEST_CASE(
 }
 
 TEST_CASE("spa06: a conversion is dated at the middle of its pressure measurement") {
-    // DS table 8: 104.4 ms at 64 times, half of it after the command.
     CHECK(parts::Spa06::kPressureMeasurementUs == 104400);
     CHECK(parts::Spa06::kConversionMidpointMs == 52);
 }
@@ -145,7 +139,6 @@ TEST_CASE("spa06: the pressure read is the one the part was given, within half a
     }
 }
 
-// DS table 10 packs fields of 12, 16 and 20 bits, and each is sign-extended from its own top bit.
 TEST_CASE("spa06: a unit whose coefficients carry the other signs is read as truly") {
     Bench bench;
     bench.chip.coefficients = kOtherSigns;
@@ -162,7 +155,6 @@ TEST_CASE("spa06: a unit whose coefficients carry the other signs is read as tru
     }
 }
 
-// Invented sets that stay air with raw words at their 24-bit ends. The second is a review's case.
 constexpr models::Spa06::Coefficients kSmallTerms[] = {{50, 0, 100000, 3, -5, 7, 1, -3, 5, -7, 1},
                                                        {50, 0, 100000, 0, 0, 0, 1, 0, 0, 0, 0}};
 
@@ -203,7 +195,6 @@ TEST_CASE("spa06: a reading is the altitude the part was carried to, on the BME2
     for (int32_t altitude_mm : {-300000, 0, 1500000, 6000000}) {
         bench.chip.set_altitude_mm(altitude_mm);
         const int32_t read_mm = flight::pressure_to_altitude_mm(bench.convert().pressure_mpa);
-        // 37 mPa is under 1 cm at 6 km, and the table's own inverse rounds to the millimetre.
         CHECK(std::abs(read_mm - altitude_mm) <= 10);
     }
 }
@@ -303,7 +294,6 @@ TEST_CASE("spa06: a part that stops answering is not read as its last pressure")
     bench.convert();
 }
 
-// No air is at 4000 kPa, so the model pins the raw word at the end its fixture slopes to.
 TEST_CASE("spa06: a raw word at either end of its range is refused, not overflowed") {
     for (const models::Spa06::Coefficients& coefficients : {models::Spa06::kFixture, kOtherSigns}) {
         Bench bench;

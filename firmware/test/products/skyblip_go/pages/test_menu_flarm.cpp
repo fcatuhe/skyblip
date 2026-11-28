@@ -1,4 +1,3 @@
-// The FLARM menu: what the Go hears aboard, and the FLARM ID a pilot types or erases.
 #include <string>
 
 #include "doctest/doctest.h"
@@ -14,7 +13,7 @@ namespace {
 
 constexpr uint32_t kOwnFlarm = 0xDD1234;
 
-}  // namespace
+}
 
 TEST_CASE("flarm menu: FLARM opens what the Go hears and the ID, and the pad comes back to it" *
           doctest::test_suite("main")) {
@@ -62,7 +61,6 @@ TEST_CASE("flarm menu: six digits typed are the FLARM ID, and the aircraft addre
     CHECK(bench.values.settings.aircraft_address == 0x3A4B5Cu);
 }
 
-// The Go hearing a FLARM aboard refuses another, so a neighbour is never hidden by a typo.
 TEST_CASE("flarm menu: a FLARM ID other than the one the Go hears is refused in the open field") {
     Bench bench;
     bench.values.own_flarm = kOwnFlarm;

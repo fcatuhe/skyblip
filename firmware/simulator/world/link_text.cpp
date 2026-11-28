@@ -139,7 +139,7 @@ void append_value(std::string& out, const cbor::Entry& entry, const Key* key) {
     }
 }
 
-}  // namespace
+}
 
 int frame_from_text(const char* json, uint8_t* out, int capacity) {
     const json::Reader reader(json, static_cast<int>(std::strlen(json)));
@@ -190,4 +190,4 @@ std::string text_from_frame(ConstByteSpan frame) {
     return out;
 }
 
-}  // namespace skyblip::simulator::link_text
+}

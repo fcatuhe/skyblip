@@ -31,6 +31,6 @@ class GMeter {
     bool seen_{false};
 };
 
-}  // namespace skyblip::flight
+}
 
 #endif

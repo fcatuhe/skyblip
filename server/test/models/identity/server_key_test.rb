@@ -19,7 +19,6 @@ class Identity::ServerKeyTest < ActiveSupport::TestCase
     Rails.configuration.x.identity.server_private_key = seed
   end
 
-  # pack("H*") reads a non-hex digit as some nibble, so a mistyped seed would sign as another key.
   test "fails loudly when the credentials hold a seed that is not 64 hex digits" do
     seed = Rails.configuration.x.identity.server_private_key
 

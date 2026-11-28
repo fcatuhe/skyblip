@@ -1,4 +1,3 @@
-// The registration a transponder's flight identification spells, as a pilot would type it.
 #include <string>
 
 #include "doctest/doctest.h"
@@ -15,7 +14,7 @@ std::string registration(const char* callsign, uint32_t address, size_t capacity
     return out;
 }
 
-}  // namespace
+}
 
 TEST_CASE("adsb registration: the address block names where the nationality mark ends" *
           doctest::test_suite("main")) {
@@ -26,7 +25,6 @@ TEST_CASE("adsb registration: the address block names where the nationality mark
     CHECK(registration("ECABC", 0x345678) == "EC-ABC");
 }
 
-// Gliders are registered by number in Germany, Switzerland and the Netherlands.
 TEST_CASE("adsb registration: a mark of digits is a registration as well as one of letters") {
     CHECK(registration("D1234", 0x3D0000) == "D-1234");
     CHECK(registration("HB1234", 0x4B0001) == "HB-1234");
@@ -40,7 +38,6 @@ TEST_CASE("adsb registration: a flight number or a mark of another state is copi
     CHECK(registration("FABCDEF", 0x3A4B5C) == "FABCDEF");
 }
 
-// The United States writes N905NA without a dash, so its block is left out on purpose.
 TEST_CASE("adsb registration: an address outside the blocks known copies the callsign") {
     CHECK(registration("N905NA", 0xAC82EC) == "N905NA");
     CHECK(registration("FJABC", 0x000000) == "FJABC");

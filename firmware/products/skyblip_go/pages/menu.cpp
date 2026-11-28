@@ -21,10 +21,8 @@ constexpr Menu menu_of(const MenuRow (&rows)[Count]) {
     return Menu{rows, Count};
 }
 
-// INFO: fc 20nov26 the row holds fifteen cells and CALLSIGN takes eight, so six of a registration
 constexpr int kCallsignRowCharacters = 6;
 
-// INFO: fc 17nov26 a plain Go's soft and loud sound on its Bravo alone, so the row says so
 const char* alarm_name(const go::Settings& settings, bool sounds) {
     const go::Alarm alarm = settings.alarm;
     if (alarm == go::Alarm::Off) return "OFF";
@@ -38,7 +36,7 @@ void row_text(ui::Canvas& canvas, int line, const char* label, const char* value
     const int y = menu_line_text_y(line);
     if (focused)
         canvas.rounded_rectangle(2, top, kGlassWidth - 4, kMenuBarHeight, kMenuBarRadius, true,
-                                 /*fill=*/true);
+                                 true);
     const bool ink = !focused;
     canvas.draw_text(kMenuLeftX, y, label, ink, kMenuScale);
     canvas.draw_text(kMenuRightX - text_cells(value) * kMenuCellWidth, y, value, ink, kMenuScale);
@@ -75,7 +73,6 @@ int hex_value(char* out, uint32_t value) {
                                           : format_hex(out, value, kAircraftAddressCharacters);
 }
 
-// INFO: fc 14nov26 under the digits, at the size the field is read at, the refusal first
 void draw_heard(ui::Canvas& canvas, uint32_t address, const char* heard_text, bool refused) {
     char digits[kAircraftAddressCharacters + 1];
     digits[format_hex(digits, address, kAircraftAddressCharacters)] = 0;
@@ -88,7 +85,7 @@ void draw_heard(ui::Canvas& canvas, uint32_t address, const char* heard_text, bo
     }
 }
 
-}  // namespace
+}
 
 Menu menu_for(Page page) {
     switch (page) {
@@ -265,7 +262,6 @@ int menu_row_value(char* out, MenuRow row, const MenuValues& values) {
     return written;
 }
 
-// INFO: fc 13nov26 what Bravo heard takes four lines, and the three rows it sets fit under it
 void draw_aircraft_menu(ui::Canvas& canvas, const MenuSnapshot& snapshot) {
     const Menu menu = aircraft_menu();
     draw_detected(canvas, snapshot.values.detected, snapshot.values.settings,
@@ -278,7 +274,6 @@ void draw_aircraft_menu(ui::Canvas& canvas, const MenuSnapshot& snapshot) {
     }
 }
 
-// INFO: fc 27nov26 what the Go hears aboard takes four lines, and the ID it sets fits under it
 void draw_flarm_menu(ui::Canvas& canvas, const MenuSnapshot& snapshot) {
     draw_flarm_detected(canvas, snapshot.values.flarm, snapshot.values.settings,
                         snapshot.focus == MenuRow::FlarmHeard);
@@ -335,8 +330,7 @@ void draw_callsign(ui::Canvas& canvas, const CallsignSnapshot& snapshot) {
     const int text_x = field_text_x(text_cells(snapshot.text));
     canvas.draw_text(text_x, kCallsignTextY, snapshot.text, true, kCallsignScale);
     const int at = text_x + snapshot.cursor * kCallsignCellWidth;
-    canvas.rectangle(at, kCallsignCursorY, 5 * kCallsignScale, kCallsignCursorHeight, true,
-                     /*fill=*/true);
+    canvas.rectangle(at, kCallsignCursorY, 5 * kCallsignScale, kCallsignCursorHeight, true, true);
 
     if (snapshot.heard) draw_heard(canvas, *snapshot.heard, snapshot.heard_text, snapshot.refused);
     draw_keys(canvas, {field_button_verb(snapshot), kFieldChangeVerb});
@@ -353,4 +347,4 @@ void draw_clear(ui::Canvas& canvas, const ClearSnapshot& snapshot) {
     draw_keys(canvas, {kFieldEraseVerb, kFieldKeepVerb});
 }
 
-}  // namespace skyblip::go
+}

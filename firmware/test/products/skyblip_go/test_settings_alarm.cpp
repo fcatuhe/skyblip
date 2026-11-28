@@ -1,5 +1,3 @@
-// The one alarm setting, version 14: off, visual, soft and loud, and what a Go that cannot sound
-// keeps.
 #include <cstring>
 #include <string>
 
@@ -26,7 +24,7 @@ std::string default_fields(const SettingsStore& store) {
     return link_text(std::string(reinterpret_cast<const char*>(frame), static_cast<size_t>(bytes)));
 }
 
-}  // namespace
+}
 
 TEST_CASE("settings: a Go that cannot sound ships on visual, reads loud as visual, refuses soft" *
           doctest::test_suite("main")) {
@@ -52,7 +50,6 @@ TEST_CASE("settings: a Go that cannot sound ships on visual, reads loud as visua
     CHECK(settings.alarm == Alarm::Off);
 }
 
-// A paired Go that cannot sound sets BRAVO SOFT and BRAVO LOUD, which only its Bravo sounds.
 TEST_CASE("settings: a Go that cannot sound takes soft and loud only while paired with a Bravo" *
           doctest::test_suite("main")) {
     const ports::Capabilities silent = ports::Capability::Display;
@@ -107,9 +104,8 @@ std::string config_fields(const SettingsStore& store) {
     return link_text(std::string(reinterpret_cast<const char*>(frame), static_cast<size_t>(bytes)));
 }
 
-}  // namespace
+}
 
-// A new pair sounds out of the box, as Bravo alone does, so a paired plain Go defaults to loud.
 TEST_CASE(
     "settings: a Go that cannot sound defaults to BRAVO LOUD while paired, VISUAL otherwise") {
     const ports::Capabilities silent = ports::Capability::Display;
@@ -121,7 +117,6 @@ TEST_CASE(
     CHECK(default_fields(store).find("\"alarm\":\"loud\"") != std::string::npos);
 }
 
-// The briefing page reads this, so it never guesses the parts from a default.
 TEST_CASE("settings: config says whether the Go can sound an alarm itself") {
     Settings plain_settings = defaults();
     const ports::Capabilities silent = ports::Capability::Display;

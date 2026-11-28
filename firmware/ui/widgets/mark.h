@@ -16,6 +16,6 @@ MarkExtent mark_extent(MarkSize size);
 
 void draw_mark(Canvas& canvas, int ink_left, int ink_top, MarkSize size, bool black);
 
-}  // namespace skyblip::ui
+}
 
 #endif

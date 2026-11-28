@@ -33,7 +33,6 @@ class Emsdk
   private
     def installed_emcc = File.join(@directory, "upstream", "emscripten", "emcc")
 
-    # INFO: fc 15nov26 nil means no runnable emcc there, which is what an install fixes
     def version_of(emcc)
       output, status = Open3.capture2e(emcc, "--version")
       output[/ (\d+\.\d+\.\d+) \(/, 1] if status.success?

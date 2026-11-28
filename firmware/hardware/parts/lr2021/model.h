@@ -19,7 +19,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
     enum class Fault : uint8_t { None, ShortReset, CommandWhileBusy, CommandWhileAsleep };
     enum class Mode : uint8_t { Sleep, StandbyRc, StandbyXosc, Receive };
 
-    // INFO: fc 11nov26 DS 4.2 and 5.3 as literals, because parts::lr2021's own figures are on trial
     static constexpr uint32_t kResetLowFloorUs = 100;
     static constexpr size_t kFifoBytes = 256;
     static constexpr uint8_t kCommandOk = 0x02;
@@ -30,7 +29,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
     static constexpr uint8_t kFifoFull = 0x08;
     static constexpr uint8_t kFifoOverflow = 0x10;
     static constexpr uint32_t kSleepableHoldUs = 1000;
-    // INFO: fc 27nov26 Semtech's lr20xx_workarounds.c: the part's own OOK threshold at 3076 kHz
     static constexpr int16_t kDefaultThresholdDbm = -106;
 
     void set(int pin, bool level) override {
@@ -54,8 +52,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
     }
     void mode_output(int) override {}
     void mode_input(int, bool) override {}
-    // INFO: fc 11nov26 a Zephyr Delay spins through a hold under a tick, so short holds are counted
-    // apart
     void wait_at_least_us(uint32_t hold_us) override {
         elapsed_us += hold_us;
         if (hold_us < kSleepableHoldUs) spun_us += hold_us;
@@ -92,8 +88,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
         return true;
     }
 
-    // INFO: fc 11nov26 DS 16.3.8: the pattern arrives first bit first, then the sync word, then the
-    // payload
     bool receive_air(const uint8_t* chips, size_t chip_bytes, int8_t rssi_dbm = -70) {
         if (!listening_for_adsb()) return false;
         std::vector<bool> wanted;
@@ -107,8 +101,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
                 match = bit_at(chips, start + i) == wanted[i];
             if (!match) continue;
             const size_t first = start + wanted.size();
-            // INFO: fc 17nov26 a Manchester payload is a bit per chip pair, a one where the pair
-            // reads 10
             const size_t chips_per_bit = manchester() ? 2u : 1u;
             for (uint16_t i = 0; i < payload_bytes; i++) {
                 uint8_t byte = 0;
@@ -137,7 +129,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
         return false;
     }
 
-    // INFO: fc 26nov26 DS 6.7.1: a brown-out resets the part as power-on does, and says so in Stat
     void brown_out() {
         power_on_reset();
         reset_source_ = kResetSourceAnalog;
@@ -145,12 +136,10 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
 
     uint8_t reset_source() const { return reset_source_; }
 
-    // INFO: fc 26nov26 bytes of a frame the part began and never counted, as a flood can leave
     void strand(size_t bytes, uint8_t value = 0xA5) {
         for (size_t i = 0; i < bytes && fifo.size() < kFifoBytes; i++) fifo.push_back(value);
     }
 
-    // INFO: fc 11nov26 a frame that lands after the given command, so a test can interleave the air
     void arrive_after(uint16_t opcode, std::function<void()> arrival) {
         arrivals_.push_back({opcode, std::move(arrival)});
     }
@@ -162,7 +151,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
                pattern_length == 16 && framed && payload_bytes != 0 && packet_format == 0;
     }
 
-    // INFO: fc 17nov26 RadioLib LR2021_commands.h: 0x09 in the low nibble is Manchester, inverted
     bool manchester() const { return (crc_manchester & 0x0F) == 0x09; }
 
     int command_order(uint16_t opcode) const {
@@ -188,7 +176,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
     bool busy_stuck{false};
     bool busy_stuck_until_reset{false};
     bool miso_dead{false};
-    // INFO: fc 27nov26 negative never fails, else that many transfers pass and the rest fail
     int transfers_before_failure{-1};
     uint32_t boot_busy_us{0};
     uint32_t calibrate_busy_us{0};
@@ -277,7 +264,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
         faults++;
     }
 
-    // INFO: fc 11nov26 DS 6.7.1 table 6-38: command status, interrupt, reset source, chip mode
     uint8_t miso(size_t at) {
         if (at == 0) return static_cast<uint8_t>((command_status_ << 1) | (irq != 0 ? 1 : 0));
         if (at == 1) return static_cast<uint8_t>((reset_source_ << 4) | chip_mode());
@@ -327,7 +313,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
         response_pending_ = true;
     }
 
-    // INFO: fc 26nov26 DS 6.2.3: words from the address on, most significant byte first
     void respond_words(uint32_t address, uint8_t words) {
         response_.clear();
         for (uint8_t i = 0; i < words; i++) {
@@ -370,7 +355,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
             case chip::kSetStandby:
                 mode = args[0] == chip::kStandbyRc ? Mode::StandbyRc : Mode::StandbyXosc;
                 break;
-            // INFO: fc 11nov26 DS 6.11.3 and 5.1.1: TCXO and DIO functions are set in STBY_RC only
             case chip::kSetTcxoMode:
                 if (mode != Mode::StandbyRc) {
                     refuse(chip::kCommandFail);
@@ -415,7 +399,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
                 errors = static_cast<uint16_t>(errors | calibration_errors);
                 break;
             case chip::kSetPacketType: packet_type = args[0]; break;
-            // INFO: fc 11nov26 DS 16.3.2: the OOK commands fail on any other packet type
             case chip::kSetOokModulationParams:
                 if (packet_type != chip::kPacketTypeOok) {
                     refuse(chip::kCommandFail);
@@ -471,7 +454,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
                 rx_boost = args[1];
                 break;
             case chip::kSetRfFrequency: frequency_hz = be32(args); break;
-            // INFO: fc 11nov26 DS 6.3.5: SetRx fails on a part already in Rx
             case chip::kSetRx:
                 if (mode == Mode::Receive || packet_type == 0xFF) {
                     refuse(chip::kCommandFail);
@@ -505,8 +487,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
                 respond({rx_fifo_flags, 0});
                 rx_fifo_flags = 0;
                 break;
-            // INFO: fc 11nov26 DS 6.3.1 makes sleep_time optional, so the length is recorded, not
-            // refused
             case chip::kSetSleep:
                 sleep_config = args[0];
                 sleep_bytes = argument_bytes;
@@ -539,6 +519,6 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
     uint8_t reset_source_{0};
 };
 
-}  // namespace skyblip::models
+}
 
 #endif

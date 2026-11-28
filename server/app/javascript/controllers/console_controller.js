@@ -66,7 +66,6 @@ export default class extends Controller {
     }
   }
 
-  // INFO: fc 12nov26 a released link closes without calling back the client that released it
   leave() {
     const { device } = this
     if (device) {

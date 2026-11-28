@@ -31,13 +31,10 @@ namespace skyblip::go {
 constexpr ports::Capabilities kRequired =
     ports::Capability::Rf | ports::Capability::Gnss | ports::Capability::Barometer;
 
-// INFO: fc 21sep26 a full frame is 2.6 s of BUSY on this panel, and a refusal waits out two
 constexpr uint32_t kRefusalParkCeilingMs = 6000;
 
-// INFO: fc 19nov26 the request wakes every executor wait, so only a radio that hangs takes 2 s
 constexpr uint32_t kRadioParkCeilingMs = 2000;
 
-// INFO: fc 19nov26 the Go transmits ADS-L, so it solves on .000 and .500, two of G.1.1's quarters
 constexpr ports::SolutionRate kSolutionRate = ports::SolutionRate::Half;
 
 template <class Platform>
@@ -63,7 +60,6 @@ class Product {
         const power::ResetCause causes = shell_.read_reset();
         if (board == Status::Ok) config_link_.load();
 
-        // INFO: fc 20nov26 answered before the panel is painted, so a charger wake leaves no trace
         const power::BootPath path = shell_.read_boot(causes, settings_.battery_offset_mv);
         glass_remembered_ = platform_.system_power().cell_on_glass();
         take_went_dark_flat();
@@ -72,7 +68,6 @@ class Product {
             refused_frame_ = power::refused_frame(shell_.boot_cell(), glass_remembered_);
             return Status::Ok;
         }
-        // INFO: fc 18oct26 a refused unit serves nothing, so it advertises nothing either
         if (shell_.judge(board, kRequired)) config_link_.load_identity();
 
         if (!flyable()) (void)board_.take_bus_inventory();
@@ -88,7 +83,6 @@ class Product {
     }
 
     bool park_refusal(uint32_t now_ms) {
-        // INFO: fc 05oct26 the refused press may still be down, and the wake pin senses a level
         const bool released = refusal_release_.settled(now_ms, platform_.button_down());
         if (!refusal_asked_) {
             refusal_asked_ = true;
@@ -104,7 +98,6 @@ class Product {
         if (refused_frame_ != power::RefusedFrame::Leave) {
             screen_.settle_park(now_ms);
             remember_glass();
-            // INFO: fc 21sep26 a panel that never reports ready must not hold a flat cell awake
             if (screen_.parking() && now_ms - refusal_since_ms_ >= kRefusalParkCeilingMs)
                 screen_.sleep_panel(now_ms);
         }
@@ -154,7 +147,6 @@ class Product {
    private:
     friend class common::Shell<Product>;
 
-    // INFO: fc 20nov26 read the bring-up probes, never what the image was built expecting
     const char* self_test_detail(const SelfTestPartSpec& spec) {
         const ports::Inventory& found = board_.inventory();
         switch (spec.capability) {
@@ -203,8 +195,6 @@ class Product {
         screen_.park_for_flat_cell();
     }
 
-    // INFO: fc 14nov26 a menu is a tap away from the self-test page, so the bus is scanned before
-    // it draws
     void scan_for_self_test() {
         const bool on_page = screen_.mode() == Mode::Page && screen_.page() == Page::SelfTest;
         if (screen_.mode() != Mode::Menu && !on_page) return;
@@ -260,7 +250,6 @@ class Product {
     void settle_glass(uint32_t now_ms) { screen_.settle_park(now_ms); }
     bool glass_parking() const { return screen_.parking(); }
 
-    // INFO: fc 19nov26 the radio parks first, since an armed dwell keeps the PA up through a park
     void park_radio() {
         roles_.rf.abort();
         roles_.rf.sleep();
@@ -289,7 +278,6 @@ class Product {
     common::RecordStore capture_store_{pool_, store::SectorOwner::Diagnostics};
     CaptureSettings capture_settings_{settings_};
 
-    // INFO: fc 20nov26 declared before the config service, which asks it whether a write is safe
     common::PowerService power_{context_, settings_.battery_offset_mv};
     SettingsStore settings_store_{settings_, state_.activation, state_.own_transponder,
                                   state_.aboard, roles_.capabilities};
@@ -312,7 +300,6 @@ class Product {
     ScreenService screen_{context_, settings_,           config_link_.config(),
                           alarm_,   self_test_snapshot_, bravo_};
 
-    // INFO: fc 20nov26 the order is the dataflow (README.md, What a service is), never a preference
     static constexpr int kServiceCount = 11;
     const runtime::LoopEntry services_[kServiceCount]{
         {&config_link_, diagnostics::LoopService::Config},
@@ -330,7 +317,6 @@ class Product {
     common::Shell<Product> shell_{*this, kRadioParkCeilingMs};
 
     SelfTestPart self_test_parts_[kSelfTestPartCount]{};
-    // INFO: fc 20nov26 a member, since SelfTestPart keeps the pointer after self_test_detail()
     char barometer_part_[10]{};
     const char* i2c_roles_[ports::Inventory::kMaxI2cAddresses]{};
     power::RefusedFrame refused_frame_{power::RefusedFrame::Leave};
@@ -341,6 +327,6 @@ class Product {
     bool went_dark_flat_{false};
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

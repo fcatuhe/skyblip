@@ -16,6 +16,6 @@ class GroundLatch {
     bool airborne_latched_{false};
 };
 
-}  // namespace skyblip::flight
+}
 
 #endif

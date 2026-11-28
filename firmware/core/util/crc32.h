@@ -8,6 +8,6 @@ namespace skyblip {
 
 uint32_t crc32(const uint8_t* data, size_t bytes, uint32_t crc = 0xFFFFFFFFu);
 
-}  // namespace skyblip
+}
 
 #endif

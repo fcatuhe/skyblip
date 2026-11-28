@@ -1,4 +1,3 @@
-// What the briefing shows of a prompt is the Go's own page, drawn from what the phone sent.
 #include <cstring>
 #include <string>
 
@@ -28,7 +27,7 @@ go::Glass confirm(common::Pending pending, const char* detail, uint32_t seconds)
     return glass;
 }
 
-}  // namespace
+}
 
 TEST_CASE("prompt glass: a set reads its changes against the unit's settings, as the Go does" *
           doctest::test_suite("main")) {
@@ -38,14 +37,12 @@ TEST_CASE("prompt glass: a set reads its changes against the unit's settings, as
         "{\"command\":\"set\",\"callsign\":\"F-JABC\",\"units\":\"nautical\"}", 27));
     CHECK(same(glass, confirm(common::Pending::Set, "CALLSIGN F-JXYZ\nUNITS METRIC", 27)));
 
-    // A key the unit already holds is no change, and is not listed.
     REQUIRE(simulator::draw_prompt(
         glass, "set", "{\"command\":\"set\",\"callsign\":\"F-JABC\",\"units\":\"metric\"}",
         "{\"command\":\"set\",\"callsign\":\"F-JABC\",\"units\":\"nautical\"}", 27));
     CHECK(same(glass, confirm(common::Pending::Set, "UNITS METRIC", 27)));
 }
 
-// A plain Go paired with a Bravo confirms soft and loud as its ALARM row reads them.
 TEST_CASE("prompt glass: a paired plain Go's soft and loud read BRAVO SOFT and BRAVO LOUD") {
     go::Glass glass;
     const char* set = "{\"command\":\"set\",\"alarm\":\"soft\"}";
@@ -116,7 +113,6 @@ TEST_CASE("prompt glass: a prompt the Go never raises, or a frame it cannot read
     CHECK_FALSE(simulator::draw_prompt(glass, "set", "{\"command\":\"set\"", "{}", 30));
 }
 
-// A screen reader cannot read the canvas, so the page's words go with it, in reading order.
 TEST_CASE("prompt glass: the words a screen reader hears are the page's, keys last") {
     go::Glass glass;
     char words[simulator::kPromptWordsBytes];

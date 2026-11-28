@@ -1,4 +1,3 @@
-// RFC 8032 section 7.1, all five Ed25519 vectors, through the one wrapper the firmware signs with.
 #include <array>
 #include <cstring>
 
@@ -96,7 +95,7 @@ struct Message {
     ConstByteSpan span() const { return ConstByteSpan(bytes, size); }
 };
 
-}  // namespace
+}
 
 TEST_CASE("ed25519: every RFC 8032 vector derives its public key from its seed") {
     for (const Vector& vector : kRfc8032) {

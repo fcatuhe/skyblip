@@ -8,7 +8,6 @@ void LogSession::push(const LogRecord& record) {
     if (count_ == kLogPreTakeoffRecords) {
         head_ = (head_ + 1) % kLogPreTakeoffRecords;
         count_--;
-        // INFO: fc 20nov26 the ground ring turns over by design, so only an owed record counts
         if (open_ || closing_) dropped_++;
         if (to_flush_ > 0) to_flush_--;
     }
@@ -18,7 +17,6 @@ void LogSession::push(const LogRecord& record) {
     count_++;
 }
 
-// INFO: fc 20sep26 a closed session yields what it held at the landing, never a later ground sample
 bool LogSession::peek(uint32_t base_utc_s, uint8_t* out) {
     if (!open_ && to_flush_ == 0) {
         closing_ = false;
@@ -50,7 +48,6 @@ void LogSession::reset() {
     closing_ = false;
 }
 
-// INFO: fc 15oct26 the radio's full rate would log a parked paraglider for ever, so it moves
 bool LogSession::flying(const model::Ownship& own, bool rolling, uint32_t now_ms) {
     if (airborne(own.flight_state)) return true;
     if (!flies_at_no_ground_speed(own.aircraft_category)) return false;
@@ -63,7 +60,6 @@ bool LogSession::flying(const model::Ownship& own, bool rolling, uint32_t now_ms
 
 LogAction LogSession::update(const model::Ownship& own, bool rolling, uint32_t now_ms) {
     const bool in_flight = flying(own, rolling, now_ms);
-    // INFO: fc 20nov26 a fix outage keeps the session open and writes no row of zeroes
     const bool usable = own.fix_valid && own.utc_valid;
 
     if (open_ && !in_flight) {
@@ -93,7 +89,6 @@ LogAction LogSession::update(const model::Ownship& own, bool rolling, uint32_t n
     }
 
     if (!open_) {
-        // INFO: fc 20nov26 named after the push, which decides the oldest sample the file begins on
         push(record);
         session_id_ = ring_[head_].utc_s;
         open_ = true;
@@ -121,4 +116,4 @@ void LogRing::restore(uint32_t sector, uint32_t slot) {
     slot_ = slot;
 }
 
-}  // namespace skyblip::flight
+}

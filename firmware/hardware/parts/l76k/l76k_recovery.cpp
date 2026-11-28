@@ -2,7 +2,6 @@
 
 namespace skyblip::parts {
 
-// INFO: fc 19nov26 a part that will not take what the product asked waits, then starts again
 void L76k::recover(uint32_t now_ms) {
     recoveries_++;
     if (failed_rounds_ < kRecoveryBackoffSteps) failed_rounds_++;
@@ -27,7 +26,6 @@ bool L76k::silent(uint32_t now_ms) const {
     return now_ms - heard_ms_ >= kSilenceMs && now_ms - entered_ms_ >= kSilenceMs;
 }
 
-// INFO: fc 18nov26 a silent part is listened for at every rate each kProbePeriodMs, never given up
 void L76k::start_probing(uint32_t now_ms) {
     probe_round_ms_ = now_ms;
     probe_bauds_ = 0;
@@ -72,7 +70,6 @@ void L76k::begin_reset(uint32_t now_ms) {
     enter(ConfigStage::Resetting, now_ms);
 }
 
-// INFO: fc 18nov26 a reset part boots on its factory settings, so it is probed from 9600
 void L76k::hold_reset(uint32_t now_ms) {
     if (!reset_released_) {
         if (now_ms - last_command_ms_ < kResetHoldMs) return;
@@ -86,4 +83,4 @@ void L76k::hold_reset(uint32_t now_ms) {
     if (now_ms - released_ms_ >= kRestartSettleMs) start_probing(now_ms);
 }
 
-}  // namespace skyblip::parts
+}

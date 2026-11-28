@@ -14,7 +14,6 @@ class Ag3335 : public ports::Gnss {
     Ag3335(ports::SolutionRate solution_rate, io::Uart& uart)
         : solution_rate_(solution_rate), uart_(uart) {}
 
-    // INFO: fc 18nov26 only $PAIR050,1000 is in the sequence, so this driver solves once a second
     static constexpr bool solves(ports::SolutionRate rate) {
         return rate == ports::SolutionRate::Second;
     }
@@ -29,7 +28,6 @@ class Ag3335 : public ports::Gnss {
 
     static constexpr uint32_t kSolutionPeriodMs = 1000;
 
-    // INFO: fc 11nov26 GGA, four GSA and RMC, each at NMEA 0183's 82-byte ceiling
     static constexpr uint32_t kSentenceCeilingBytes = 82;
     static constexpr uint32_t kBurstSentences = 6;
     static constexpr uint32_t kBurstBytes = kBurstSentences * kSentenceCeilingBytes;
@@ -37,7 +35,6 @@ class Ag3335 : public ports::Gnss {
     static_assert(kBurstStartMs + kBurstMs < kSolutionPeriodMs,
                   "the burst must close inside the second it describes");
 
-    // INFO: fc 11nov26 the reply names the project and S or D for one band or two, SIM65M §2.3.12
     static constexpr const char* kIdentifyCommand = "$PAIR021*39\r\n";
 
     // TODO: fc 11nov26 Meshtastic GPS.cpp:1353 waits this for $PAIR021, unverified until #169
@@ -46,30 +43,21 @@ class Ag3335 : public ports::Gnss {
     // TODO: fc 11nov26 result 1 waits for a result, SIM65M §2.3.1, for a time unverified until #169
     static constexpr uint32_t kProcessingWindowMs = kCommandAttempts * kAckWindowMs;
 
-    // INFO: fc 11nov26 SoftRF locks sleep on the X1 first, nRF52.cpp:4061-4067, SIM65M §2.3.73
     static constexpr const char* kLockSleep = "$PAIR382,1*2E\r\n";
-    // INFO: fc 11nov26 GREB and QZSS, in SIM65M §2.3.36 and dual-band LC29H V1.4 §2.4.15
     static constexpr const char* kConstellations = "$PAIR066,1,1,1,1,1,0*3B\r\n";
-    // INFO: fc 11nov26 NMEA 4.10, whose GSA carries the system id in field 18, SIM65M §2.3.61
     static constexpr const char* kNmeaVersion = "$PAIR100,1,0*3A\r\n";
-    // INFO: fc 11nov26 types 0..6 are GGA, GLL, GSA, GSV, RMC, VTG and ZDA, SIM65M §2.3.32
     static constexpr const char* kGgaEverySolution = "$PAIR062,0,1*3F\r\n";
     static constexpr const char* kGllOff = "$PAIR062,1,0*3F\r\n";
-    // INFO: fc 11nov26 GSA is the only sentence carrying VDOP, as on the L76K
     static constexpr const char* kGsaEverySolution = "$PAIR062,2,1*3D\r\n";
     static constexpr const char* kGsvOff = "$PAIR062,3,0*3D\r\n";
-    // INFO: fc 26nov26 asked only without a fix, when no export waits on the RMC it delays
     static constexpr const char* kGsvEverySolution = "$PAIR062,3,1*3C\r\n";
     static constexpr const char* kRmcEverySolution = "$PAIR062,4,1*3B\r\n";
     static constexpr const char* kVtgOff = "$PAIR062,5,0*3B\r\n";
     static constexpr const char* kZdaOff = "$PAIR062,6,0*38\r\n";
     static constexpr const char* kSolutionPeriod = "$PAIR050,1000*12\r\n";
-    // INFO: fc 11nov26 SBAS is off in fitness mode, the default of SIM65M §2.3.50
     static constexpr const char* kNormalNavigation = "$PAIR080,0*2E\r\n";
-    // INFO: fc 11nov26 SBAS covers EGNOS as the source, SIM65M §2.3.78, and §2.3.80 searches
     static constexpr const char* kSbasCorrections = "$PAIR400,2*20\r\n";
     static constexpr const char* kSbasSearch = "$PAIR410,1*22\r\n";
-    // INFO: fc 11nov26 a 100 ms pulse from the first fix on, SIM65M §2.3.141
     static constexpr const char* kPpsAfterFirstFix = "$PAIR752,1,100*3A\r\n";
 
     // TODO: fc 11nov26 unverified on the X1 until #169 sees its acks, L5 and SBAS
@@ -81,7 +69,6 @@ class Ag3335 : public ports::Gnss {
         kSbasCorrections, kSbasSearch,       kPpsAfterFirstFix,
     };
 
-    // INFO: fc 11nov26 hot, warm, cold and full cold start with factory settings, SIM65M §2.3.4-7
     static constexpr const char* kRestartCommands[4] = {
         "$PAIR004*3E\r\n",
         "$PAIR005*3F\r\n",
@@ -169,6 +156,6 @@ class Ag3335 : public ports::Gnss {
     bool satellites_in_view_sent_{false};
 };
 
-}  // namespace skyblip::parts
+}
 
 #endif

@@ -98,7 +98,6 @@ test('a reference silent for longer than LIVE_MS gives way to the next receiver'
   assert.equal(picture.reference(LIVE_MS + 1).source, 'retro');
 });
 
-// The Retro misses seconds 3 to 6, and repeats its second-2 position because it heard nothing new.
 test('coverage, dropouts and fresh positions say how steadily each receiver held an aircraft', () => {
   const picture = flying();
   for (const [second, step] of [[0, 0], [1, 1], [2, 1], [7, 3]]) {

@@ -2,14 +2,11 @@ const OUTBOX_KEY = 'skyblip.journal.v1';
 const BROWSER_KEY = 'skyblip.browser.v1';
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const BROWSER = /^[0-9A-HJKMNP-TV-Z]{8}$/;
-// INFO: fc 14nov26 a phone offline for a weekend of flying keeps its last 500 entries, and the oldest go first
 const KEPT = 500;
 const BATCH = 50;
-// INFO: fc 27nov26 a keepalive fetch carries 64 KB at most, so a batch stops short of it and an entry larger alone is dropped
 const BATCH_BYTES = 60 * 1024;
 const FLUSH_AFTER_MS = 2_000;
 const RETRY_AFTER_MS = 30_000;
-// INFO: fc 14nov26 the support code is a tracker in the CNIL's sense, so it lives 13 months from its minting and is never renewed
 const BROWSER_LIFETIME_MONTHS = 13;
 
 export function browserCodeOf(bytes) {
@@ -26,7 +23,6 @@ const BROWSERS = [
 ];
 const SYSTEMS = [['Android', /Android/], ['iOS', /iPhone|iPad|iPod/], ['ChromeOS', /CrOS/], ['macOS', /Mac OS X/], ['Windows', /Windows/], ['Linux', /Linux/]];
 
-// INFO: fc 14nov26 a browser is named by family, major version and system alone, never by its whole user agent
 export function browserFactsOf(agent) {
   const ua = agent?.userAgent ?? '';
   const [name, major] = BROWSERS.map(([family, pattern]) => [family, ua.match(pattern)?.[1]]).find(([, version]) => version) ?? [null, null];
@@ -133,7 +129,6 @@ export class Journal {
     }, ms);
   }
 
-  // INFO: fc 14nov26 two tabs share the outbox, so each change reads it again rather than trusting a copy
   #outbox() {
     if (!this.#storage) return this.#memory;
     try {
@@ -208,7 +203,6 @@ export function httpTransport({ url, token = null, fetch = globalThis.fetch }) {
       headers: { 'Content-Type': 'application/json', 'X-Briefing-Browser': browser, ...(token ? { 'X-CSRF-Token': token } : {}) },
       body: JSON.stringify({ browser, sent_at, entries }),
     });
-    // INFO: fc 14nov26 a 400 is a journal the server will never take, so it is dropped rather than sent forever
     return response.ok || response.status === 400;
   };
 }

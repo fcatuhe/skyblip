@@ -1,6 +1,3 @@
-// The committed scenarios are regression fixtures: the same files the browser
-// loads are replayed here, and a training scenario's expectations are the
-// assertions. A bug found in flight becomes a file, not a bug report.
 #include <initializer_list>
 #include <string>
 
@@ -32,7 +29,7 @@ void replay(simulator::Simulator& simulator) {
     simulator.run(until);
 }
 
-}  // namespace
+}
 
 TEST_CASE("scenario: the parser reads own-ship, traffic and events") {
     simulator::Scenario scenario;
@@ -46,7 +43,6 @@ TEST_CASE("scenario: the parser reads own-ship, traffic and events") {
     REQUIRE(scenario.aircraft.size() == 1);
     CHECK(scenario.aircraft[0].north_m == doctest::Approx(600));
     CHECK(scenario.aircraft[0].track_deg == doctest::Approx(200));
-    // Tenths of a metre per second on the wire of the file, m/s in the world.
     CHECK(scenario.aircraft[0].climb_mps == doctest::Approx(-2.5));
     REQUIRE(scenario.events.size() == 3);
     CHECK(scenario.events[0].kind == simulator::EventKind::ExpectTrafficMinimum);
@@ -55,7 +51,6 @@ TEST_CASE("scenario: the parser reads own-ship, traffic and events") {
     CHECK(scenario.events[2].value == 0);
 }
 
-// A simulated device is one somebody set up, so it carries a registration unless a file says not.
 TEST_CASE("scenario: a loaded scenario names the device, and a file can say which name") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -73,7 +68,6 @@ TEST_CASE("scenario: a loaded scenario names the device, and a file can say whic
     CHECK(std::string(simulator.product().settings().callsign) == "F-CBAY");
 }
 
-// The registration goes on the air, so a scenario about a device nobody named has to say so.
 TEST_CASE("scenario: an empty callsign in the file leaves the device unnamed") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -102,7 +96,6 @@ TEST_CASE("scenario: a training scenario's expectations hold when replayed") {
 
     CHECK(simulator.world().failures() == 0);
     CHECK(simulator.product().state().air.rx_ok > 0);
-    // The last event pulls the fix, and the firmware must follow it down.
     CHECK_FALSE(simulator.product().state().own.fix_valid);
 }
 
@@ -118,7 +111,6 @@ TEST_CASE("scenario: the committed files replay with their expectations met") {
     }
 }
 
-// The simulator's forced fault: NO TX PPS from 10 s after the gate closes until the edge.
 TEST_CASE("scenario: a PPS lost shows NO TX PPS through its holdover until the edge comes back") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -134,8 +126,6 @@ TEST_CASE("scenario: a PPS lost shows NO TX PPS through its holdover until the e
     CHECK(simulator.world().failures() == 0);
 }
 
-// The pinned-phase fixture is the slot map's regression test: two neighbours
-// inside the direct dwells are heard, the one in the uplink window is not.
 TEST_CASE("scenario: pinned transmit phases land where the dwell map says") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -160,10 +150,6 @@ TEST_CASE("scenario: a failed expectation is reported, not swallowed") {
     REQUIRE(simulator.world().first_failure() != nullptr);
 }
 
-// One dwell, two systems: an ADS-L neighbour and an ALP-TAS neighbour transmit on
-// the same two M-band channels, and both have to arrive as targets. Losing the
-// ALP-TAS one is the failure this fixture exists to catch, because it is silent:
-// the radar simply shows less sky than there is.
 TEST_CASE("scenario: ADS-L and ALP-TAS traffic are both heard in the same dwells" *
           doctest::test_suite("main")) {
     simulator::Simulator simulator;
@@ -184,13 +170,11 @@ TEST_CASE("scenario: ADS-L and ALP-TAS traffic are both heard in the same dwells
     CHECK(alptas == 1);
 }
 
-// The FLARM in our own glider is the loudest by far, so the Go proposes it on the grid.
 TEST_CASE("scenario: the Go names the FLARM aboard and proposes it, not the one across the grid") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
     REQUIRE(simulator.load_file("scenarios/own_flarm.json"));
     const simulator::ScenarioAircraft& aboard = simulator.scenario().aircraft.front();
-    // A fix in a few seconds, then 10 s and 10 readings, inside the notice's 30 s.
     simulator.run(25000);
     CHECK(simulator.world().failures() == 0);
     const bus::State& state = simulator.product().state();
@@ -202,9 +186,6 @@ TEST_CASE("scenario: the Go names the FLARM aboard and proposes it, not the one 
     CHECK(simulator.product().screen().notice() == go::ScreenService::Notice::NewFlarm);
 }
 
-// The ALP-TAS target the scenario flies must come back with the position and
-// identity it was sent with, not merely as a blip: a decrypt that lands on
-// plausible-looking garbage is worse than a dropped frame.
 TEST_CASE("scenario: an ALP-TAS target decodes to where it actually is") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -220,13 +201,11 @@ TEST_CASE("scenario: an ALP-TAS target decodes to where it actually is") {
             target->observation.source != model::Source::Alptas)
             continue;
         found++;
-        // 900 m north and 250 m east of us at the start, closing from the south.
         const int64_t north_1e7 = target->observation.latitude_1e7 - own.latitude_1e7;
         const int32_t north_m = static_cast<int32_t>((north_1e7 * 11132) / 1000000);
         CHECK(north_m > 400);
         CHECK(north_m < 1100);
         CHECK(target->observation.altitude_m < to_metres(Millimetres(own.altitude_hae_mm)).value);
-        // A FLARM-taxonomy address is reported as one, so an EFB labels it IDType 2.
         CHECK(protocol::address_mapping_table_to_id_type(
                   target->observation.address_mapping_table) == 2);
         CHECK(target->observation.position_valid);
@@ -234,12 +213,6 @@ TEST_CASE("scenario: an ALP-TAS target decodes to where it actually is") {
     CHECK(found == 1);
 }
 
-// The fixture for the way this device gets switched off in the cockpit: three
-// gliders working the same thermal, co-altitude, a few hundred metres away, all
-// going the same way at the same speed. Adding both speeds together called that
-// 60 m/s of closure and held every one of them at "urgent" for as long as the
-// climb lasted. They are traffic - they belong on the screen, they must not be
-// an alarm - and the assertion is what the annunciator is allowed to say.
 TEST_CASE("scenario: a gaggle in one thermal is traffic, not three collisions" *
           doctest::test_suite("main")) {
     simulator::Simulator simulator;
@@ -258,27 +231,11 @@ TEST_CASE("scenario: a gaggle in one thermal is traffic, not three collisions" *
     }
 }
 
-// v1 ships the straight-line closure model and no circling prediction, which is a
-// decision and not an oversight: the limitation is pinned here rather than argued
-// in a meeting. The two fixtures below are the two sides of a thermal. What they
-// measure is deliberately not what we wish happened.
-//
-// What one encounter did, read off the public surface: the alarm level the
-// product published, the level the annunciator was last driven at, and the range
-// core/traffic/alarm.h computed from the target's last report. One number comes
-// from the world instead - how far apart the two aircraft really were - because
-// a limitation stated in the device's own view of the range is not honest: that
-// view is up to a second stale, and in a turn a second is 23 m.
 namespace {
 
 struct Encounter {
     static constexpr uint32_t kSampleMs = 100;
-    // The formation layer needs a few reports before it can call a pair a pair,
-    // so everything before this is the device meeting a stranger.
     static constexpr uint32_t kSettledMs = 5000;
-    // What the ear gets falls one re-notification window later, because what
-    // the device has already said out loud is only taken back after the target
-    // has been outside the window for that whole time (traffic::notify_for).
     static constexpr uint32_t kQuietFromMs = kSettledMs + traffic::kRenotifyFloorMs;
 
     bool announced{false};
@@ -292,8 +249,6 @@ struct Encounter {
     uint32_t min_true_separation_ms{0};
     uint8_t level_at_min_true_separation{0};
     int32_t min_reported_m{999999};
-    // How far the range the device acts on sits from the truth, averaged over
-    // the encounter: the one number that says whether the geometry is aligned.
     int32_t mean_range_error_m{0};
     int32_t traffic_count{0};
 };
@@ -315,8 +270,6 @@ Encounter measure(simulator::Simulator& simulator) {
     for (uint32_t now_ms = 0; now_ms <= until; now_ms += simulator::Simulator::kStepMs) {
         simulator.step(now_ms);
 
-        // Every step, not every sample: a call is a few hundred ms and a sample
-        // every 100 ms would still miss which pass began it.
         if (simulator.buzzer_level() != spoken) {
             spoken = simulator.buzzer_level();
             if (spoken != 0) {
@@ -376,9 +329,8 @@ void report(const Encounter& encounter) {
     MESSAGE("mean range error: " << encounter.mean_range_error_m << " m");
 }
 
-}  // namespace
+}
 
-// Decision 5.3, settled: cores 75 m apart, an 11 m crossing that both arcs see coming.
 TEST_CASE("scenario: two gliders sharing a thermal core are warned about the 15 m pass") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -394,13 +346,10 @@ TEST_CASE("scenario: two gliders sharing a thermal core are warned about the 15 
     CHECK(encounter.announced);
     CHECK(encounter.first_ms < encounter.min_true_separation_ms);
 
-    // A neighbour's turn rate is not on the wire, so each is still carried straight to now.
     CHECK(encounter.min_reported_m < 60);
     CHECK(encounter.mean_range_error_m < 20);
 }
 
-// The other side of the fence: a glider arriving straight at 45 m/s is spoken
-// about while it is still a long way out, and once.
 TEST_CASE("scenario: a glider joining the thermal on a straight line is still caught" *
           doctest::test_suite("main")) {
     simulator::Simulator simulator;
@@ -412,27 +361,18 @@ TEST_CASE("scenario: a glider joining the thermal on a straight line is still ca
     CHECK(simulator.world().failures() == 0);
     CHECK(encounter.traffic_count == 1);
 
-    // Inside the window from the first report it made, and spoken about there:
-    // 2 km at 68 m/s of closure is half a minute of looking.
     CHECK(encounter.announced);
     CHECK(encounter.first_range_m <= traffic::kAdvisoryDistanceM);
     CHECK(encounter.first_range_m > 1800);
     CHECK(encounter.first_ms < 5000);
     CHECK(encounter.min_true_separation_ms - encounter.first_ms > 30000);
 
-    // One pair of beeps for the whole encounter: it arrives once.
     CHECK(encounter.beeps_before_settle == 2);
     CHECK(encounter.beeps_after_settle == 0);
 
-    // Both sides carried to the instant the range is read at: unaligned, this encounter reads 57 m
-    // out.
     CHECK(encounter.mean_range_error_m < 40);
 }
 
-// The session boundary as a committed fixture: one file, replayed by the tests
-// today and by the browser page the day someone wonders where the log came
-// from. The device is stationary, then it flies, then it stops - and what the
-// partition holds afterwards is exactly one flight with a beginning and an end.
 TEST_CASE("scenario: a takeoff and a landing bracket one flight log session") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -454,7 +394,6 @@ TEST_CASE("scenario: a takeoff and a landing bracket one flight log session") {
         }
     }
 
-    // Twenty seconds parked: nothing written, no sector erased.
     CHECK(parked_records == 0);
     CHECK(parked_writes == 0);
     CHECK(was_recording);
@@ -466,15 +405,6 @@ TEST_CASE("scenario: a takeoff and a landing bracket one flight log session") {
     CHECK(simulator.product().flight_log().sessions_on_flash() == 1);
 }
 
-// The ground relay as a committed fixture, so the case is reproducible in the
-// browser and not only in a test file: three aircraft too far away for this
-// device to hear, reaching it because a skyPost heard them and put all three in
-// one O-band frame, alongside one neighbour it hears for itself on the M band.
-//
-// Before 2026-08-05 this scenario produced exactly one target. The uplink frame
-// went to protocol::receive_m_band, which frames the M band's two systems and
-// nothing else, so it failed there and was counted as rx_bad: the feature was
-// absent and its absence was indistinguishable from a noisy site.
 TEST_CASE("scenario: a skyPost relay puts aircraft on the radar that we cannot hear") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -494,18 +424,12 @@ TEST_CASE("scenario: a skyPost relay puts aircraft on the radar that we cannot h
     CHECK(direct == 1);
     CHECK(relayed == 3);
 
-    // One frame a second, three aircraft in each, and none of it counted as an
-    // M-band framing failure.
     CHECK(state.air.uplink_frames > 5);
     CHECK(state.air.uplink_bad == 0);
-    // The world's ownship has no UTC for its first second, so that one frame is dated wrong and
-    // refused as stale.
     CHECK(state.air.uplink_targets + state.air.uplink_stale == 3 * state.air.uplink_frames);
     CHECK(state.air.uplink_stale <= 3);
     CHECK(state.air.rx_ok > 0);
 
-    // The tape says what it heard and where: the relay is on 869.525 and it is
-    // read as a relay, not as an unframed burst.
     bool saw_uplink_line = false;
     for (int i = 0; i < simulator.world().air().record_count(); i++) {
         char line[128];

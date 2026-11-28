@@ -1,4 +1,3 @@
-// A browser that signs the unit's nonce with a key a press once approved needs no prompt.
 #include <cstring>
 #include <string>
 
@@ -111,7 +110,7 @@ struct Desk {
     }
 };
 
-}  // namespace
+}
 
 TEST_CASE("trusted browsers: a set a press confirms trusts the browser that proved its key" *
           doctest::test_suite("main")) {
@@ -174,7 +173,6 @@ TEST_CASE("trusted browsers: trust ends with the link that proved it") {
     CHECK(desk.config.pending() == common::Pending::Set);
 }
 
-// Silicon reuses a session id, so the next phone can prove its key before the old Down is read.
 TEST_CASE(
     "trusted browsers: a Down for the last connection on a reused session id keeps the new one's "
     "trust") {

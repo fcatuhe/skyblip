@@ -1,4 +1,3 @@
-// ADS-L F.2.3's "disallowing inconsistent user configurations", as the Go's settings refuse them.
 #include <cstdint>
 #include <cstring>
 #include <optional>
@@ -21,7 +20,6 @@ namespace {
 constexpr uint32_t kHeard = 0x3C6586;
 constexpr uint32_t kOther = 0x3C0A11;
 
-// The set a page sends, answered as the page reads it, with the glass's press in between.
 std::string answer_to_set(Settings& settings,
                           const std::optional<comms::OwnTransponderHeard>& own_transponder,
                           const char* json) {
@@ -35,9 +33,8 @@ std::string answer_to_set(Settings& settings,
     return link_text(link.last().bytes);
 }
 
-}  // namespace
+}
 
-// ICAO Annex 10 Volume III, Appendix to Chapter 9, 5.2 f): 24 ones is assigned to no aircraft.
 TEST_CASE("settings: an aircraft address of 24 ones is refused, and the one below it is stored") {
     Settings settings = defaults();
     CHECK(apply_patch(settings, "{\"aircraft_address\":16777215}") == Status::OutOfRange);
@@ -64,8 +61,6 @@ TEST_CASE(
     CHECK(settings.aircraft_address == kOther);
 }
 
-// F.2.3 asks for the setting to be revertible, and a set that leaves aircraft_address out did not
-// enter it.
 TEST_CASE(
     "settings: a clear, or a set without aircraft_address, is never refused for Bravo's "
     "transponder") {
@@ -95,7 +90,6 @@ TEST_CASE(
     CHECK(settings.aircraft_address == kHeard);
 }
 
-// Bravo can name another transponder between the prompt and the presses, so both are checked.
 TEST_CASE(
     "comms: an aircraft address staged before Bravo named another is refused at the presses") {
     Settings settings = defaults();

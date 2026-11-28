@@ -41,7 +41,6 @@ const char* detail_text(Detection state) {
 
 bool named_type(uint8_t code) { return code != 0 && named_aircraft_type(code); }
 
-// INFO: fc 13nov26 the address stands in for a transponder that sends no identification
 const char* name_of(const Detected& detected, char* address) {
     address[format_hex(address, detected.address, kAircraftAddressCharacters)] = 0;
     return detected.callsign[0] != 0 ? detected.callsign : address;
@@ -87,13 +86,12 @@ void wrapped(ui::Canvas& canvas, int y, const char* text, bool ink) {
     }
 }
 
-}  // namespace
+}
 
 bool adopt(const Detected& detected, Settings& settings) {
     if (detected.state != Detection::Heard) return false;
     Settings next = settings;
     next.aircraft_address = detected.address;
-    // INFO: fc 13nov26 another aircraft's name must not stay on the air beside this one's address
     if (detected.callsign[0] != 0)
         callsign_stored(next.callsign, detected.callsign);
     else if (detected.address != settings.aircraft_address)
@@ -122,7 +120,7 @@ void draw_detected(ui::Canvas& canvas, const Detected& detected, const Settings&
     const int top = menu_line_top(0);
     if (focused)
         canvas.rounded_rectangle(2, top, kGlassWidth - 4, kDetectedLines * kMenuRowHeight - 1,
-                                 kMenuBarRadius, true, /*fill=*/true);
+                                 kMenuBarRadius, true, true);
     const bool ink = !focused;
     if (detected.state != Detection::Heard) {
         canvas.draw_text(kMenuLeftX, top + kStateInset, state_text(detected.state), ink,
@@ -180,7 +178,7 @@ void draw_flarm_detected(ui::Canvas& canvas, const FlarmDetected& detected,
     const int top = menu_line_top(0);
     if (focused)
         canvas.rounded_rectangle(2, top, kGlassWidth - 4, kDetectedLines * kMenuRowHeight - 1,
-                                 kMenuBarRadius, true, /*fill=*/true);
+                                 kMenuBarRadius, true, true);
     const bool ink = !focused;
     if (detected.state != FlarmDetection::Heard) {
         canvas.draw_text(kMenuLeftX, top + kStateInset, flarm_state_text(detected.state), ink,
@@ -204,4 +202,4 @@ void draw_flarm_notice(ui::Canvas& canvas, const FlarmDetected& detected, uint32
     draw_keys(canvas, {"SET", "CLOSE"});
 }
 
-}  // namespace skyblip::go
+}

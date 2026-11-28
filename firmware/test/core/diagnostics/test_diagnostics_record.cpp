@@ -1,4 +1,3 @@
-// The envelope: 24 bytes in the flight log's own geometry, and type tags a decoded corpus needs.
 #include "core/diagnostics/payload.h"
 #include "core/diagnostics/record.h"
 #include "core/flight/log_record.h"

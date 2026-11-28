@@ -25,7 +25,6 @@ class SettingsStore : public common::SettingsStore {
 
     Status apply(const cbor::Reader& frame) override { return apply_settings(settings_, frame); }
 
-    // INFO: fc 12nov26 no glass to describe a change on, so only the refusal is worked out
     Status describe_changes(const cbor::Reader& frame, char* out, int capacity) const override {
         if (capacity > 0) out[0] = 0;
         Settings next = settings_;
@@ -53,6 +52,6 @@ class SettingsStore : public common::SettingsStore {
     Settings& settings_;
 };
 
-}  // namespace skyblip::bravo
+}
 
 #endif

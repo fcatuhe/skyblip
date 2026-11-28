@@ -1,4 +1,3 @@
-// The record a device writes before the swap, and what the image that boots next makes of it.
 #include <cstring>
 #include <initializer_list>
 #include <string>
@@ -28,7 +27,7 @@ SlotImage image(const ports::ImageVersion& version) { return SlotImage{version, 
 SlotImage image(const ports::ImageVersion& version, const ports::ImageHash& hash) {
     return SlotImage{version, hash, true};
 }
-}  // namespace
+}
 
 TEST_CASE("dfu: the update record survives the blob byte for byte") {
     const UpdateRecord before = attempt();
@@ -43,7 +42,6 @@ TEST_CASE("dfu: the update record survives the blob byte for byte") {
     CHECK(after.hashed);
 }
 
-// The record an image from before the hashes wrote, read by the image that boots after the swap.
 TEST_CASE("dfu: a record of versions alone is still read, and classified by version") {
     UpdateRecord before = attempt();
     before.hashed = false;
@@ -100,7 +98,6 @@ TEST_CASE("dfu: two builds of one release are two images") {
     CHECK(outcome(record, image(other_build), std::nullopt) == Outcome::Unrelated);
 }
 
-// The full image of the running version, reverted: by version alone it would read as landed.
 TEST_CASE("dfu: an image of the same version is told apart by its hash") {
     UpdateRecord record = attempt();
     record.to = record.from;
@@ -139,7 +136,6 @@ TEST_CASE("dfu: a version reads as imgtool stamps it, and the widest one fits th
     CHECK(tight[0] == 0);
 }
 
-// An image from someone else's build can carry any version, and the frame sized for ours must hold.
 TEST_CASE("dfu: a version wider than the widest we sign is written as nothing") {
     char text[kVersionTextBytes];
     for (const ports::ImageVersion& version :
@@ -169,7 +165,6 @@ TEST_CASE("dfu: a version reads back from the text format_version writes, and no
     CHECK(untouched == ports::ImageVersion{9, 9, 9, 9});
 }
 
-// What imgtool wrote for skyblip-go 0.1.0+892, cut down to the fields the device reads.
 namespace {
 std::vector<uint8_t> header_of(ports::ImageVersion version) {
     std::vector<uint8_t> header(kImageHeaderBytes, 0);
@@ -212,14 +207,13 @@ std::vector<uint8_t> signed_tlvs(uint8_t key_byte) {
     put_tlv(entries, 0x22, 0xbb, 72);
     return tlv_area(0x6907, entries);
 }
-}  // namespace
+}
 
 TEST_CASE("dfu: the header gives the version and where the TLVs start") {
     const std::vector<uint8_t> header = header_of({0, 1, 0, 892});
     ImageHeader out;
     REQUIRE(read_header(header.data(), header.size(), out));
     CHECK(out.version == ports::ImageVersion{0, 1, 0, 892});
-    // 0x200 of header and 0x76dd0 of body: imgtool dumpinfo puts the TLV area at 0x76fd0.
     CHECK(out.tlv_offset() == 0x76fd0u);
 }
 
@@ -264,13 +258,12 @@ TEST_CASE("dfu: no key hash, a cut area or a wrong length finds none") {
     CHECK_FALSE(find_key_hash(odd.data(), odd.size(), key));
 }
 
-// The SMP permission matrix off the silicon; the Zephyr hook pins the numbers with static_assert.
 namespace {
 constexpr uint8_t kRead = static_cast<uint8_t>(SmpOperation::Read);
 constexpr uint8_t kWrite = static_cast<uint8_t>(SmpOperation::Write);
 constexpr uint16_t kOperatingSystem = static_cast<uint16_t>(SmpGroup::OperatingSystem);
 constexpr uint16_t kImage = static_cast<uint16_t>(SmpGroup::Image);
-}  // namespace
+}
 
 TEST_CASE("smp: every read passes, in or out of the upload window") {
     for (const bool window : {false, true}) {

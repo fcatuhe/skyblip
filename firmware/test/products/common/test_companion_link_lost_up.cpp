@@ -1,4 +1,3 @@
-// A phone whose Up a full link_events queue dropped still counts as connected.
 #include <string>
 
 #include "core/events/link.h"
@@ -16,9 +15,8 @@ std::string last_config_frame(Rig& rig) {
         if (it->endpoint == events::Endpoint::Config) return link_text(it->bytes);
     return std::string();
 }
-}  // namespace
+}
 
-// Two phones connect and settle their MTU in one pass: the third phone's Up is the fifth event.
 TEST_CASE("companion link: a phone whose Up the queue dropped still hears the gauge") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

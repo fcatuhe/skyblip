@@ -1,4 +1,3 @@
-// The config link's settings blob, held to the link's buffer, since NVS would write any length.
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -92,7 +91,7 @@ struct LinkRig {
 
 constexpr size_t kWiderThanTheLinkBuffer = 100;
 
-}  // namespace
+}
 
 TEST_CASE("config link: a blob wider than the link's buffer is a failed write, never written") {
     LinkRig rig{kWiderThanTheLinkBuffer};

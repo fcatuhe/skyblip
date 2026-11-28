@@ -1,4 +1,3 @@
-// A Go and a Bravo over a simulated link, faulted on either side as the air would fault it.
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -81,7 +80,7 @@ std::vector<std::string> commands(const std::vector<std::string>& frames) {
     return out;
 }
 
-}  // namespace
+}
 
 TEST_CASE("paired link: Bravo's recorded observations and its health reach the central in order") {
     Pair pair;
@@ -188,7 +187,6 @@ TEST_CASE("paired link: a drop loses what was in flight, and a reconnect is a ne
     CHECK(pair.bravo.link().connection(1) != first);
     pair.run_until(3000);
 
-    // Bravo counted the observation the drop lost, so the first one the central reads is 1.
     const std::vector<std::string> frames = pair.received();
     REQUIRE(commands(frames) == std::vector<std::string>{"health", "observation"});
     CHECK(field(frames[1], "sequence") == "1");

@@ -9,7 +9,6 @@ namespace skyblip::model {
 enum class Source : uint8_t { AdslDirect = 0, AdslUplink = 1, Alptas = 2, Own = 3, Adsb = 4 };
 enum class ClimbSource : uint8_t { Unknown = 0, Gnss = 1, Barometric = 2 };
 
-// INFO: fc 20nov26 the station log gives this word a six-character column
 constexpr const char* source_word(Source source) {
     switch (source) {
         case Source::AdslDirect: return "ADS-L";
@@ -39,11 +38,7 @@ struct AircraftObservation {
     int32_t altitude_m;
     int32_t pressure_altitude_ft;
     events::Stamp received;
-    // INFO: fc 13sep26 the instant this position was true, on ports::Clock, for the geometry to
-    // align
     uint32_t at_ms;
-    // INFO: fc 10nov26 ms before at_ms each field was true, negative after, zero when one message
-    // carried them all
     int32_t speed_age_ms;
     int32_t climb_age_ms;
     int32_t altitude_age_ms;
@@ -61,19 +56,16 @@ struct AircraftObservation {
     uint8_t flight_state;
     uint8_t emergency;
     int8_t rssi_dbm;
-    // INFO: fc 12nov26 the LR2021 levels only a FIFO read's newest frame, so ADS-B may carry none
     bool rssi_valid{true};
     Source source;
     bool climb_valid;
     ClimbSource climb_source;
     bool speed_valid;
     bool position_valid;
-    // INFO: fc 23sep26 G.1.7 lets a 2D position mark its altitude invalid, so decoders say which
     bool altitude_valid{true};
     bool pressure_altitude_valid;
     uint8_t adsb_version;
     bool adsb_version_valid;
-    // INFO: fc 13nov26 the E.1.1 version the ADS-L packet came in, B.5's stand-in for a Status
     uint8_t adsl_version;
     uint8_t gva;
     bool gva_valid;
@@ -83,6 +75,6 @@ struct AircraftObservation {
     bool no_track{false};
 };
 
-}  // namespace skyblip::model
+}
 
 #endif

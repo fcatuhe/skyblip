@@ -39,17 +39,13 @@ class ScreenService : public runtime::Service {
    public:
     static constexpr uint32_t kRenderPeriodMs = 1000;
     static constexpr uint32_t kPresentFloorMs = 1000;
-    // INFO: fc 03oct26 after the fix (330), the drain and slot 0 arming (400); 800+170 ms < 1000
     static constexpr uint32_t kLockedRedrawWindowStartMs = 600;
     static constexpr uint32_t kLockedRedrawWindowEndMs = 800;
 
-    // INFO: fc 20sep26 the render cadence: a capture says what was on the glass, not what was drawn
     static constexpr uint32_t kRecordPeriodMs = kRenderPeriodMs;
 
-    // INFO: fc 06sep26 Good Display rates the glass 0..50 C, read on a die above ambient
     static constexpr int16_t kRefreshCeilingDeciCelsius = 500;
 
-    // INFO: cf 02aug26 at this level a menu in front of converging traffic is a bug, so it goes
     static constexpr traffic::Level kAlarmTakesGlass = traffic::Level::Advisory;
 
     ScreenService(runtime::Context& context, Settings& settings, common::ConfigService& config,
@@ -63,7 +59,6 @@ class ScreenService : public runtime::Service {
           bravo_(bravo) {}
 
     void tick(uint32_t now_ms) override;
-    // INFO: fc 19nov26 a redraw once a second in its window, a press or a refresh a pass at a time
     uint32_t due_in_ms(uint32_t now_ms) const override;
 
     void next_page();
@@ -110,8 +105,6 @@ class ScreenService : public runtime::Service {
     bool on_bravo_page() const { return mode_ == Mode::Page && page_ == Page::Bravo; }
     BravoView bravo_view() const;
     uint32_t bravo_seconds_left(const BravoView& view, uint32_t now_ms) const;
-    // INFO: fc 14nov26 a notice that asks stands as long as any question, one that only tells, a
-    // menu's
     uint32_t notice_ceiling_ms() const {
         if (notice_kind_ == Notice::NewAircraft || notice_kind_ == Notice::NewFlarm)
             return kAskCeilingMs;
@@ -218,7 +211,6 @@ class ScreenService : public runtime::Service {
                context_.state.flight.rolling;
     }
 
-    // INFO: fc 20sep26 core/power debounced it, dropped a charged cell and a floating sense
     bool battery_low() const { return power::needs_charge(context_.state.power.level); }
     std::optional<uint8_t> off_in_min() const {
         if (!context_.state.power.cable_off_in_ms) return std::nullopt;
@@ -245,7 +237,6 @@ class ScreenService : public runtime::Service {
     bool notice_on_glass_{false};
     uint32_t notice_on_glass_since_ms_{0};
 
-    // INFO: fc 27nov26 what render drew, put on the glass by note_presented and off by a wipe
     struct Drawn {
         bool notice{false};
         Detected detected{};
@@ -261,7 +252,6 @@ class ScreenService : public runtime::Service {
     common::PromptAnswer answer_{};
     MenuEditor editor_{};
 
-    // INFO: cf 02aug26 a prompt is answered once read and once the thumb has stopped, never sooner
     bool prompt_on_glass_{false};
     bool receiving_{false};
     std::optional<bool> activated_{};
@@ -295,6 +285,6 @@ class ScreenService : public runtime::Service {
     bool powered_{true};
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

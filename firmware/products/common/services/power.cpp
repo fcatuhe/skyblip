@@ -7,15 +7,12 @@
 
 namespace skyblip::common {
 
-// INFO: fc 20nov26 gated on the capability, so a board with no sensor never calls the driver
 void PowerService::sample_die_temperature(uint32_t now_ms) {
     if (!ports::has(context_.roles.capabilities, ports::Capability::DieTemperature)) return;
-    // INFO: fc 20nov26 unsigned subtraction, so the counter's 49.7-day wrap costs one late reading
     if (die_sampled_ && now_ms - die_read_ms_ < kDiePeriodMs) return;
     die_sampled_ = true;
     die_read_ms_ = now_ms;
     int16_t die_dc = 0;
-    // INFO: fc 20nov26 a refused read leaves the last good reading standing, never a zero
     if (!context_.roles.die_temperature.read(die_dc)) return;
     die_dc_ = die_dc;
     die_valid_ = true;
@@ -36,11 +33,8 @@ void PowerService::watch_charge() {
 void PowerService::tick(uint32_t now_ms) {
     events::BatterySample raw{};
     while (context_.bus.battery.pop(raw)) {
-        // INFO: fc 20nov26 trimmed once here, so the gauge and the cutoff monitor read the same
-        // calibrated sample
         const events::BatterySample sample = power::calibrated(raw, settings_.battery_offset_mv);
         gauge_.apply(sample);
-        // INFO: fc 05oct26 a refused reading is no step on the ladder, the cable still overrides it
         if (sample.external_power || power::plausible_mv(sample.divider_mv)) cutoff_.apply(sample);
     }
     context_.state.power.battery = gauge_.state();
@@ -122,4 +116,4 @@ uint32_t PowerService::duty_period_ms() const {
                                                               : kDutyRecordPeriodMs;
 }
 
-}  // namespace skyblip::common
+}

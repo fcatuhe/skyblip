@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""Fail unless a signed image names the product it was built for.
-
-    python3 scripts/check_image_product.py <image.signed.bin> <product>
-
-Every product signs with the same key, so the image names its product in its protected
-TLVs as MCUboot's image class: 0x74 is the uuid5 of skyblip.eu, and 0x75 the uuid5 of the
-product directory in that namespace. A unit refuses an upload of another class, and every
-upload while it runs an image without one (firmware/core/dfu/README.md). It also
-refuses protected TLVs wider than PROTECTED_AREA_BYTES, and so does this check.
-"""
 import pathlib
 import struct
 import sys
@@ -18,10 +8,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 from check_imu_image import protected_tlvs  # noqa: E402
 
+USAGE = "usage: python3 scripts/check_image_product.py <image.signed.bin> <product>"
+
 TLV_VENDOR = 0x74
 TLV_CLASS = 0x75
 VENDOR = uuid.uuid5(uuid.NAMESPACE_DNS, "skyblip.eu")
-# INFO: fc 20nov26 ProductCheck::kProtectedAreaBytes on the device, and test_check_image_product.py holds the two equal
 PROTECTED_AREA_BYTES = 128
 
 
@@ -48,7 +39,7 @@ def problems(image, product):
 
 def main(argv):
     if len(argv) != 3:
-        print(__doc__.strip().splitlines()[2])
+        print(USAGE)
         return 2
     with open(argv[1], "rb") as image:
         found = problems(image.read(), argv[2])

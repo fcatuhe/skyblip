@@ -1,4 +1,3 @@
-// A receiver that falls silent is listened for until it answers, and reset when it will not.
 #include "doctest/doctest.h"
 #include "hardware/parts/l76k/l76k.h"
 #include "hardware/parts/l76k/model.h"
@@ -10,9 +9,8 @@ namespace {
 
 constexpr int kResetPin = 37;
 
-}  // namespace
+}
 
-// The pinned case: Go 000001's part went silent in flight and the driver ended degraded for good.
 TEST_CASE("l76k: a part that falls silent while ready is probed, and configured when it answers") {
     models::L76k chip;
     parts::L76k gnss(ports::SolutionRate::Half, chip, chip);
@@ -33,7 +31,6 @@ TEST_CASE("l76k: a part that falls silent while ready is probed, and configured 
     CHECK(chip.sub_second_rate_asked == 2);
 }
 
-// Quectel's own advice for a module in an abnormal state, Hardware Design V1.0 4.2.1.
 TEST_CASE("l76k: a part silent for three probe rounds has its RESET_N held low, and comes back") {
     models::L76k chip;
     chip.reset_pin = kResetPin;
@@ -51,8 +48,6 @@ TEST_CASE("l76k: a part silent for three probe rounds has its RESET_N held low, 
     CHECK(gnss.cadence() == parts::L76k::Cadence::Half);
 }
 
-// Quectel lists 500 ms, so a part it silences is a broken part: it is reset again and again,
-// loudly.
 TEST_CASE("l76k: a part that hangs on $PCAS02,500 is reset each time, never settled at 1 Hz") {
     models::L76k chip;
     chip.hangs_on_fast_rate = true;

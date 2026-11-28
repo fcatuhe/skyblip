@@ -1,4 +1,3 @@
-// The time an EFB reads beside own-ship's position, at the rate the receiver now solves.
 #include <string>
 
 #include "core/model/ownship.h"
@@ -11,7 +10,6 @@
 using namespace skyblip;
 using namespace skyblip::protocol;
 
-// A .500 solution stamped with its whole second would put the position 500 ms off its time.
 TEST_CASE("nmea: GPRMC/GPGGA carry a .500 solution's fraction, and a whole second none") {
     auto own = own_at(481234500, -81234500, 1000);
     own.utc_s = kBaseUtcS + 3661u;

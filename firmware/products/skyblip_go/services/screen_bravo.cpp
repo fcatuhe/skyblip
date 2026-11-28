@@ -51,7 +51,6 @@ void ScreenService::step_bravo(uint32_t now_ms) {
     if (on_bravo_page()) act_on_bravo(bravo_page_.idle(bravo_view(), now_ms), now_ms);
 }
 
-// INFO: fc 16nov26 a browser started the pairing, so opening the page starts and stops no scan
 void ScreenService::show_link_pairing(uint32_t now_ms) {
     if (mode_ == Mode::Menu) leave_menu();
     (void)close_notice();
@@ -68,7 +67,6 @@ uint32_t ScreenService::bravo_seconds_left(const BravoView& view, uint32_t now_m
     return 0;
 }
 
-// INFO: fc 11nov26 once a boot, never over an alarm, and gone after the menu's idle hold
 void ScreenService::sync_notice(uint32_t now_ms) {
     const bool answered = notice_kind_ == Notice::BravoAsks && !bravo_.asking_again();
     if (notice_ && (alarm_takes_glass() || proposal_gone() || answered ||
@@ -99,7 +97,6 @@ void ScreenService::sync_notice(uint32_t now_ms) {
     }
 }
 
-// INFO: fc 13nov26 a proposal no longer heard on the ground, takeoff included, closes its notice
 bool ScreenService::proposal_gone() const {
     if (!notice_) return false;
     if (notice_kind_ == Notice::NewAircraft) return !same_aircraft(detected(), noticed_aircraft_);
@@ -107,7 +104,6 @@ bool ScreenService::proposal_gone() const {
     return false;
 }
 
-// INFO: fc 27nov26 a notice is read only once it is itself on the glass, never its predecessor
 void ScreenService::open_notice(Notice kind, uint32_t now_ms) {
     notice_kind_ = kind;
     notice_ = true;
@@ -116,7 +112,6 @@ void ScreenService::open_notice(Notice kind, uint32_t now_ms) {
     change_screen();
 }
 
-// INFO: fc 13nov26 on the ground only, so a wingman in the air is never proposed
 Detected ScreenService::detected() const {
     Detected out;
     if (!paired(settings_)) return out;
@@ -136,7 +131,6 @@ Detected ScreenService::detected() const {
     return out;
 }
 
-// INFO: fc 13nov26 a press stores what the glass showed, while Bravo still hears exactly it
 Detected ScreenService::detected_to_store(const Detected& shown) const {
     const Detected now = detected();
     if (shown.state == Detection::Heard && same_aircraft(shown, now)) return shown;
@@ -146,7 +140,6 @@ Detected ScreenService::detected_to_store(const Detected& shown) const {
     return unseen;
 }
 
-// INFO: fc 13nov26 once a boot, for an address the Go does not hold: a new aircraft or a first one
 bool ScreenService::new_aircraft(const Detected& detected) const {
     return detected.state == Detection::Heard && detected.address != settings_.aircraft_address;
 }
@@ -165,4 +158,4 @@ bool ScreenService::close_notice() {
     return true;
 }
 
-}  // namespace skyblip::go
+}

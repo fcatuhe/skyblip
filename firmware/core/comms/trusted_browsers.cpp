@@ -63,4 +63,4 @@ void TrustedBrowsers::remove(int index) {
     entries_[--count_] = TrustedBrowser{};
 }
 
-}  // namespace skyblip::comms
+}

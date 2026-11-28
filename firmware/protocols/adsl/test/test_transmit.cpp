@@ -1,4 +1,3 @@
-// The transmit rules ADS-L sets: G.1.16's rate, the two M-band channels and §C.5's slots.
 #include <cstdint>
 #include <initializer_list>
 

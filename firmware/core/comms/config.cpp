@@ -12,7 +12,7 @@ constexpr int kAcknowledgementFrameBytes = 16;
 static_assert(
     kAcknowledgementFrameBytes <= ports::kMinimumLinkPayloadBytes,
     "every acknowledgement, small_mtu above all, fits a link that never exchanged its MTU");
-}  // namespace
+}
 
 bool ConfigChannel::disconnect(const events::Peer& peer) {
     if (!claim_.holds(peer)) return false;
@@ -45,7 +45,6 @@ Status ConfigChannel::broadcast(const uint8_t* frame, int bytes) {
     return sent;
 }
 
-// INFO: fc 04aug26 the controller fails a frame wider than the payload, so count it and keep it
 Status ConfigChannel::reply(const uint8_t* frame, int bytes) {
     return reply_to(claim_.peer(), frame, bytes);
 }
@@ -56,9 +55,7 @@ Status ConfigChannel::reply_to(const events::Peer& peer, const uint8_t* frame, i
     return sent;
 }
 
-// INFO: fc 25sep26 one frame waits for the link, and a second one while it does is dropped as Full
 Status ConfigChannel::deliver(const events::Peer& peer, const uint8_t* frame, int bytes) {
-    // INFO: fc 26nov26 the holder's verdict goes past a frame waiting for another phone
     const bool holders_turn = claim_.holds(peer) && !claim_.holds(held_for_);
     const bool full = held_bytes_ > 0 && !holders_turn;
     if (bytes <= 0 || bytes > payload_bytes_to(peer.session_id) || full) {
@@ -153,7 +150,6 @@ void ConfigChannel::start_report(std::optional<Report>& report, int frame_bytes,
     continue_report(report);
 }
 
-// INFO: fc 25sep26 a frame held for the link still counts as sent, so the next one follows it
 template <class Report>
 void ConfigChannel::continue_report(std::optional<Report>& report) {
     uint8_t frame[kHeldFrameBytes];
@@ -189,4 +185,4 @@ void ConfigChannel::resume(uint32_t now_ms) {
     continue_report(timing_report_);
 }
 
-}  // namespace skyblip::comms
+}

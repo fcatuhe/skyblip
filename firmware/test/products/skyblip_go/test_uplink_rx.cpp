@@ -1,18 +1,3 @@
-// What a skyPost ground station actually gets onto a skyBlip Go's screen.
-//
-// The tree had an ADS-L uplink codec, a Reed-Solomon suite around it and a
-// radio service that armed the O-band dwell for its sync word - and no product
-// caller at all. Every RxDone went to protocol::receive_m_band, which frames the
-// two M-band systems and nothing else, so an uplink frame that arrived was
-// counted as rx_bad and thrown away.
-//
-// So nothing here pushes an RfEvent. A real encoded frame goes on the virtual
-// air, through the SX1262 model's own sync detector, into the dwell the product
-// armed for itself. If the arming and the transmitter disagree about the sync
-// word, the length, or the chip rate, the model delivers nothing and these
-// cases go red - which is exactly how the second bug on this branch was found:
-// the dwell was armed for a length byte of 0x18, the M band's 24-byte ADS-L
-// frame, behind an O-band sync word whose frame was then 255 bytes.
 #include <cstdlib>
 #include <initializer_list>
 
@@ -44,11 +29,8 @@ using namespace skyblip;
 namespace {
 
 constexpr uint32_t kStation = 0x00FFFE;
-// G.1.5 steps longitude by 1/46603 degree, so rounding moves a position by at most 108 in 1e-7
-// degree.
 constexpr int32_t kPositionStep1e7 = 108;
 
-// An aircraft as a ground station heard it, which G.3 forwards as its whole Traffic payload.
 model::AircraftObservation relayed_aircraft(Rig& rig, uint32_t address, int32_t north_m,
                                             int32_t east_m, int32_t up_m) {
     const model::Ownship& own = rig.state().own;
@@ -69,28 +51,18 @@ model::AircraftObservation relayed_aircraft(Rig& rig, uint32_t address, int32_t 
     return observation;
 }
 
-// One ground station transmission: the packet it composed, put on air in
-// the uplink slot (§C.5, 200..450 ms) at §C.4's 200 kbps. The rig is left at the
-// top of the next second, the way rig.second() leaves it.
-//
-// Returns what the radio model made of the burst: false is a deaf dwell, and it
-// is a result worth asserting on rather than a test that quietly passes.
 bool on_air(Rig& rig, const uint8_t* packet) {
     rig.push_timed_fix(25000, 900);
 
     uint8_t burst[adsl::kUplinkMaxBurstBytes] = {0};
     const size_t burst_bytes = adsl::encode_o_band(packet, burst);
 
-    // Into the dwell, not around it: the radio has to have opened the O-band
-    // window (207 ms, the switch's lead before the ground station starts) before
-    // a burst arriving there means anything at all.
     const uint32_t at_ms = rig.now_ms + timing::kGroundEmitStartMs;
     rig.run(rig.now_ms, rig.now_ms + 200);
     rig.platform.clock().set_milliseconds(at_ms);
     rig.product.run_pass(at_ms);
     const bool heard = rig.platform.chips().radio.receive_air(
-        burst, static_cast<uint16_t>(burst_bytes), /*crc_error=*/false, /*rssi=*/-92,
-        adsl::kUplinkChipRateBps);
+        burst, static_cast<uint16_t>(burst_bytes), false, -92, adsl::kUplinkChipRateBps);
 
     rig.run(at_ms + 10, rig.now_ms + 950);
     rig.now_ms += 1000;
@@ -98,7 +70,6 @@ bool on_air(Rig& rig, const uint8_t* packet) {
     return heard;
 }
 
-// The aircraft as the ground station composes them, under the FEC as skyPost sends them.
 bool relay(Rig& rig, const model::AircraftObservation* aircraft, int count, int corrupt_bytes = 0) {
     protocol::AdslUplink codec;
     uint8_t packet[protocol::AdslUplink::kPacketBytes] = {0};
@@ -111,8 +82,6 @@ bool relay(Rig& rig, const model::AircraftObservation* aircraft, int count, int 
     return on_air(rig, packet);
 }
 
-// A neighbour we hear for ourselves, on the M band, in the direct slot. Same
-// address as a relayed one is the interesting case.
 void hear_directly(Rig& rig, uint32_t address, int32_t north_m, int32_t east_m, int32_t up_m) {
     rig.push_timed_fix(25000, 900);
     const model::Ownship& own = rig.state().own;
@@ -127,8 +96,7 @@ void hear_directly(Rig& rig, uint32_t address, int32_t north_m, int32_t east_m, 
     transmitter.track_cdeg = 18000;
 
     adsl::Packet packet;
-    protocol::from_own(packet, transmitter, address, /*address_mapping_table=*/6,
-                       /*aircraft_category=*/4);
+    protocol::from_own(packet, transmitter, address, 6, 4);
     packet.scramble();
     packet.set_crc();
 
@@ -136,11 +104,9 @@ void hear_directly(Rig& rig, uint32_t address, int32_t north_m, int32_t east_m, 
     const size_t chip_bytes =
         wire::manchester_frame(adsl::kSyncWord, packet.data, adsl::kFrameBytes, chips);
 
-    // 500 ms is inside the direct slot and inside the first M-band dwell.
     rig.run(rig.now_ms, rig.now_ms + 500);
     rig.platform.clock().set_milliseconds(rig.now_ms + 500);
-    rig.platform.chips().radio.receive_air(chips, static_cast<uint16_t>(chip_bytes),
-                                           /*crc_error=*/false, /*rssi=*/-70,
+    rig.platform.chips().radio.receive_air(chips, static_cast<uint16_t>(chip_bytes), false, -70,
                                            adsl::kMBandChipRateBps);
     rig.run(rig.now_ms + 500, rig.now_ms + 950);
     rig.now_ms += 1000;
@@ -149,7 +115,7 @@ void hear_directly(Rig& rig, uint32_t address, int32_t north_m, int32_t east_m, 
 
 const traffic::Target* target_for(Rig& rig, uint32_t address) {
     const traffic::TrafficTable& table = rig.state().traffic;
-    const int index = table.find(/*address_mapping_table=*/6, address);
+    const int index = table.find(6, address);
     return index < 0 ? nullptr : table.at(index);
 }
 
@@ -165,10 +131,8 @@ int sourced(Rig& rig, model::Source source) {
 
 void fly(Rig& rig, uint32_t seconds) { rig.seconds(seconds, 25000, 900); }
 
-}  // namespace
+}
 
-// THE GUARD. Delete the uplink branch from TrafficService, or the O-band arming
-// from RadioService, and this is the case that goes red.
 TEST_CASE("uplink: one ground-station frame carries several aircraft onto the radar" *
           doctest::test_suite("main")) {
     Rig rig;
@@ -188,8 +152,6 @@ TEST_CASE("uplink: one ground-station frame carries several aircraft onto the ra
     CHECK(rig.state().traffic.count() == 3);
     CHECK(sourced(rig, model::Source::AdslUplink) == 3);
 
-    // Not merely three blips: the positions the ground station sent are the
-    // positions the table holds, to the step G.1's position fields resolve.
     for (const model::AircraftObservation& sent : relayed) {
         const traffic::Target* got = target_for(rig, sent.address);
         REQUIRE(got != nullptr);
@@ -202,9 +164,6 @@ TEST_CASE("uplink: one ground-station frame carries several aircraft onto the ra
     }
 }
 
-// The counters the bug hid behind. An uplink frame is not an M-band framing
-// failure, and a Reed-Solomon refusal is not one either: both used to land in
-// rx_bad, where a feature that did not exist looked exactly like a noisy site.
 TEST_CASE("uplink: a frame Reed-Solomon cannot repair is counted apart and dropped") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -215,9 +174,7 @@ TEST_CASE("uplink: a frame Reed-Solomon cannot repair is counted apart and dropp
         relayed_aircraft(rig, 0x4B0001, 1500, 200, 0),
         relayed_aircraft(rig, 0x4B0002, -900, -400, 80),
     };
-    // Forty symbol errors: RS(255,223) corrects sixteen, so this is past the
-    // point where the decoder is allowed to guess.
-    REQUIRE(relay(rig, relayed, 2, /*corrupt_bytes=*/40));
+    REQUIRE(relay(rig, relayed, 2, 40));
 
     CHECK(rig.state().air.uplink_frames == 1);
     CHECK(rig.state().air.uplink_bad == 1);
@@ -227,7 +184,6 @@ TEST_CASE("uplink: a frame Reed-Solomon cannot repair is counted apart and dropp
     CHECK(rig.state().air.rx_ok == 0);
 }
 
-// A packet whose parity holds was heard well, so only a failed parity is answered by the antenna.
 TEST_CASE("uplink: a refused frame is a bad CRC only when its parity failed") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -262,9 +218,6 @@ TEST_CASE("uplink: a refused frame is a bad CRC only when its parity failed") {
     CHECK(rig.state().traffic.count() == 0);
 }
 
-// A relay is a rebroadcast of something we may already be hearing for ourselves.
-// One aircraft, two paths, one target - and the better report is the one that
-// stays, even though the relay of it arrives afterwards and is therefore newer.
 TEST_CASE("uplink: an aircraft heard directly and relayed is one target, not two" *
           doctest::test_suite("main")) {
     Rig rig;
@@ -277,16 +230,12 @@ TEST_CASE("uplink: an aircraft heard directly and relayed is one target, not two
     REQUIRE(direct != nullptr);
     const int32_t direct_latitude = direct->observation.latitude_1e7;
 
-    // The ground station heard the same aircraft and puts it on the uplink a
-    // second later, with a position 300 m behind where we already have it.
     model::AircraftObservation stale = relayed_aircraft(rig, 0x4C0001, 900, 300, 40);
     REQUIRE(relay(rig, &stale, 1));
 
     CHECK(rig.state().traffic.count() == 1);
     CHECK(rig.state().air.uplink_frames == 1);
     CHECK(rig.state().air.uplink_bad == 0);
-    // Counted as decoded, refused as an update: the frame was good, the target
-    // was better.
     CHECK(rig.state().air.uplink_targets == 1);
 
     const traffic::Target* merged = target_for(rig, 0x4C0001);
@@ -297,10 +246,6 @@ TEST_CASE("uplink: an aircraft heard directly and relayed is one target, not two
     CHECK(merged->observation.altitude_m == stale.altitude_m);
 }
 
-// And the other side of that rule, so the hold is a hold and not a block: an
-// aircraft that goes quiet on the M band - behind a ridge, or out of our range
-// but not the ground station's - is picked up by the relay once the direct
-// report has gone as stale as the alarm layer's own patience with it.
 TEST_CASE("uplink: the relay takes over once the direct report has gone stale") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -323,9 +268,6 @@ TEST_CASE("uplink: the relay takes over once the direct report has gone stale") 
     CHECK(std::abs(merged->observation.latitude_1e7 - later.latitude_1e7) <= kPositionStep1e7);
 }
 
-// The phantom a relay can make that a direct reception never can: a ground
-// station hears us and puts us in the frame it sends back. Own-ship on the
-// radar, at own-ship's position, is a permanent level-3 collision with itself.
 TEST_CASE("uplink: own-ship relayed back by the ground station is not traffic" *
           doctest::test_suite("main")) {
     Rig rig;
@@ -347,7 +289,6 @@ TEST_CASE("uplink: own-ship relayed back by the ground station is not traffic" *
     CHECK(target_for(rig, 0x4D0001) != nullptr);
 }
 
-// A ground station also relays the transponder of the aircraft we fly in, under the ICAO table.
 TEST_CASE(
     "uplink: our aircraft's transponder relayed back is traffic until the aircraft address is "
     "set") {
@@ -375,10 +316,6 @@ TEST_CASE(
     CHECK(rig.state().traffic.count() == 1);
 }
 
-// Point 6 of the brief, as a case rather than a paragraph: what the O-band dwell
-// is armed with, read off the chip the product programmed. The arming and a
-// §C.4 transmitter have to agree on all three or the dwell is deaf, and two of
-// the three were wrong.
 TEST_CASE("uplink: the O-band dwell is armed for the modulation SRD-860 C.4 defines") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -386,14 +323,10 @@ TEST_CASE("uplink: the O-band dwell is armed for the modulation SRD-860 C.4 defi
 
     const models::Sx1262& chip = rig.platform.chips().radio;
 
-    // Inside the uplink dwell: §C.4's chip rate, its Gaussian filter, a receiver
-    // wide enough for its 250 kHz channel, and the longest G.3 packet to read.
     rig.push_timed_fix(25000, 900);
     rig.run(rig.now_ms, rig.now_ms + 200);
     rig.platform.clock().set_milliseconds(rig.now_ms + timing::kGroundEmitStartMs);
     rig.product.run_pass(rig.now_ms + timing::kGroundEmitStartMs);
-    // The chip reports what its PLL word resolves to, which is a hertz or two
-    // off the channel it was asked for.
     CHECK(adsl::kOBandHz - chip.frequency_hz < 100);
     CHECK(chip.bitrate == adsl::kUplinkChipRateBps);
     CHECK(chip.pulse_shape == parts::sx1262::kGaussianBt0p5);
@@ -402,11 +335,8 @@ TEST_CASE("uplink: the O-band dwell is armed for the modulation SRD-860 C.4 defi
     CHECK(chip.sync_bits == adsl::kUplinkSyncBits);
     CHECK(chip.sync[0] == 0x2D);
     CHECK(chip.sync[1] == 0xD4);
-    // C.4.3's sync word is two bytes. The dwell once armed a third, 0x18, the M band's
-    // ADS-L data length and no uplink packet's, and heard nothing at all.
     CHECK(chip.sync_bits == 16);
 
-    // And back on the M band, §C.2's, which is not the same modulation.
     rig.run(rig.now_ms + timing::kGroundEmitStartMs + 10, rig.now_ms + 500);
     CHECK(chip.bitrate == adsl::kMBandChipRateBps);
     CHECK(chip.pulse_shape == parts::sx1262::kGaussianBt0p5);
@@ -415,9 +345,6 @@ TEST_CASE("uplink: the O-band dwell is armed for the modulation SRD-860 C.4 defi
     rig.utc_offset_s++;
 }
 
-// The regression for the modulation half of that: a §C.4 burst into a dwell
-// still framing §C.2's chip rate is deaf, and the model says so rather than
-// delivering it anyway.
 TEST_CASE("uplink: a 200 kbps burst is not heard by a dwell framing 100 kbps") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -431,7 +358,6 @@ TEST_CASE("uplink: a 200 kbps burst is not heard by a dwell framing 100 kbps") {
     uint8_t burst[adsl::kUplinkMaxBurstBytes] = {0};
     const size_t burst_bytes = adsl::encode_o_band(packet, burst);
 
-    // In the direct slot, where the radio is on the M band at 100 kbps.
     rig.push_timed_fix(25000, 900);
     rig.run(rig.now_ms, rig.now_ms + 500);
     CHECK_FALSE(rig.platform.chips().radio.receive_air(burst, static_cast<uint16_t>(burst_bytes),

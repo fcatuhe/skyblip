@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for diagnostics_layout.py and check_diagnostics_layout.py.
-
-    python3 scripts/test_diagnostics_layout.py
-
-Stdlib, and a C++ compiler (CXX names it) for the mirrors.
-"""
 import copy
 import json
 import os
@@ -70,7 +64,6 @@ class Layout(unittest.TestCase):
             field(layout, "gnss", "residual_m")["at"] = 1
         self.assertIn("overlaps gnss.solution_phase_ms", self.refusal(mutate))
 
-    # A retired field's bytes are never reused, because older captures still hold its value there.
     def test_a_live_field_on_a_retired_one_is_refused(self):
         def mutate(layout):
             field(layout, "power", "sample_offset_mv")["at"] = 14
@@ -91,7 +84,6 @@ class Layout(unittest.TestCase):
             field(layout, "pps", "since_edge_ms")["at"] = 15
         self.assertIn("run past the 16-byte payload", self.refusal(mutate))
 
-    # The decoders index a tuple by the code, so a member inserted mid-list would rename every one after it.
     def test_an_enum_whose_codes_are_not_its_positions_is_refused(self):
         def mutate(layout):
             layout["enums"]["verdict"]["values"].insert(

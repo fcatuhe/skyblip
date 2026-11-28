@@ -1,5 +1,3 @@
-// ADS-L F.2.3 as flown: a set aircraft address is the address on air and on glass, not the
-// schedule.
 #include <cstdint>
 #include <cstring>
 #include <vector>
@@ -72,7 +70,7 @@ bool all_from(const std::vector<Sent>& sent, const Sender& sender) {
     return true;
 }
 
-}  // namespace
+}
 
 TEST_CASE("rf: an aircraft address puts Traffic, Status and name under table 5 and that address" *
           doctest::test_suite("main")) {
@@ -102,8 +100,6 @@ TEST_CASE(
     CHECK(all_from(sent, {settings::kSkyblipAddressMappingTable, kSerialAddress}));
 }
 
-// F.2.3 asks for the setting to be revertible: clearing it is the whole revert, from the next
-// burst.
 TEST_CASE("rf: clearing the aircraft address puts table 58 and the serial back on the next burst") {
     simulator::Simulator simulator;
     fly(simulator);
@@ -123,7 +119,6 @@ TEST_CASE("rf: clearing the aircraft address puts table 58 and the serial back o
     CHECK(all_from(sent, {settings::kSkyblipAddressMappingTable, kSerialAddress}));
 }
 
-// The cycle start and the drawn instants key on the serial, so the address alone changes.
 TEST_CASE("rf: setting an aircraft address mid-flight moves no burst in time or channel") {
     simulator::Simulator unset;
     simulator::Simulator set;
@@ -151,7 +146,6 @@ TEST_CASE("rf: setting an aircraft address mid-flight moves no burst in time or 
     CHECK(moved_to_icao >= 20);
 }
 
-// F.2.3 overrides the address on air, not the activation behind it: no serial, no burst.
 TEST_CASE(
     "rf: an aircraft address does not stand in for activation, a unit with no serial stays "
     "silent") {
@@ -167,7 +161,6 @@ TEST_CASE(
     CHECK(rig.product.radio().transmitter().sent_count() == 0);
 }
 
-// Status is the page that names this aircraft, and it names the ICAO address once one is set.
 TEST_CASE("product: status names the address on air, the aircraft address once it is set" *
           doctest::test_suite("main")) {
     Rig rig;

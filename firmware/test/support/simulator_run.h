@@ -1,4 +1,3 @@
-// Harness, not a test: a simulated device run past its first fixes, stepped, its air tape counted.
 #ifndef SKYBLIP_TEST_SUPPORT_SIMULATOR_RUN_H
 #define SKYBLIP_TEST_SUPPORT_SIMULATOR_RUN_H
 
@@ -14,10 +13,6 @@
 
 namespace skyblip {
 
-// F5: own-ship holds every burst until the receiver's first solutions have
-// settled, so a transmit test that starts the clock at zero is a test of the
-// settling window and nothing else. This is the far side of it, with the tape
-// wiped so the bursts that follow are the ones under test.
 inline uint32_t past_settling(simulator::Simulator& simulator) {
     simulator.run(gnss::kFirstFixSettleMs);
     simulator.world().air().clear();
@@ -30,8 +25,6 @@ inline void run_on(simulator::Simulator& simulator, uint32_t from_ms, uint32_t f
         simulator.step(now_ms);
 }
 
-// Own bursts go on air as chips behind the ADS-L sync word, read back the way a receiver frames
-// them.
 inline bool packet_of(const simulator::AirRecord& record, adsl::Packet& packet) {
     protocol::Frame frame{};
     if (record.event != simulator::AirEvent::Tx || !simulator::Air::framed(record, frame) ||
@@ -45,7 +38,6 @@ inline bool packet_of(const simulator::AirRecord& record, adsl::Packet& packet) 
     return true;
 }
 
-// INFO: fc 13nov26 a burst own-ship sent that does not read back fails the test that counted it
 inline uint8_t payload_type_of(const simulator::AirRecord& record) {
     if (record.event != simulator::AirEvent::Tx) return 0;
     adsl::Packet packet{};
@@ -68,7 +60,6 @@ inline std::vector<simulator::AirRecord> records_of(const simulator::Air& air,
     return records;
 }
 
-// The Status bursts a simulated Go puts on air in the seconds after its fix settles.
 inline std::vector<simulator::AirRecord> statuses_flown(int speed_kt, uint32_t for_s) {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -78,7 +69,6 @@ inline std::vector<simulator::AirRecord> statuses_flown(int speed_kt, uint32_t f
     return records_of(simulator.world().air(), adsl::Packet::kPayloadTypeStatus);
 }
 
-// The newest solution solved before the burst went on air on the quarter its timestamp names.
 inline const models::L76k::Solved* solution_named(const models::L76k& chip,
                                                   const adsl::Packet& packet, uint64_t on_air_us) {
     const uint32_t on_air_ms = static_cast<uint32_t>(on_air_us / 1000);
@@ -99,6 +89,6 @@ inline int count_of(const simulator::Air& air, simulator::AirEvent want) {
     return count;
 }
 
-}  // namespace skyblip
+}
 
 #endif

@@ -79,7 +79,6 @@ constexpr int32_t kAltitudeOffsetM = 1000;
 constexpr int32_t kLatitudeStep1e7 = 52;
 constexpr uint32_t kPositionMask = 0x0FFFFFu;
 
-// INFO: fc 19sep26 a carried CRC bit moves the check by itself, a data bit by its CRC from zero
 constexpr auto kCrcSyndromes = wire::syndromes<kFrameBits>([](uint16_t bit) -> uint32_t {
     if (bit >= kDataBits) return 0x8000u >> (bit - kDataBits);
     uint8_t data[kDataBytes] = {};
@@ -91,7 +90,6 @@ uint32_t mask_mix(uint32_t after, uint32_t before, uint32_t sum) {
     return (((before >> 5) ^ (after << 2)) + ((after >> 3) ^ (before << 4))) ^ (sum ^ after);
 }
 
-// INFO: fc 09mar26 the mask keys on the UTC second, so a receiver needs the second it heard
 void apply_mask(uint32_t* words, uint32_t utc_s) {
     uint8_t mask[16];
     put_uint32(mask + 0, words[0]);
@@ -124,7 +122,6 @@ void crypt_frame(uint8_t* data, uint32_t utc_s, bool encrypt) {
     for (ptrdiff_t word = 0; word < kWords; word++) put_uint32(data + 4 * word, words[word]);
 }
 
-// INFO: fc 09mar26 the longitude step widens towards the poles to keep its ground length
 int32_t longitude_step_1e7(int32_t absolute_latitude_deg) {
     static const uint16_t kStepFrom14Degrees[76] = {
         53,  53,  54,  54,  55,  55,  56,  56,  57,  57,  58,  58,  59,  59,  60,  60,
@@ -147,7 +144,6 @@ uint16_t carried_crc(const uint8_t* frame) {
     return static_cast<uint16_t>((frame[kDataBytes] << 8) | frame[kDataBytes + 1]);
 }
 
-// INFO: fc 17nov26 version and sub-type go in clear, so only the four checks after them test a key
 bool structured(const uint8_t* decrypted) {
     return read_bits(decrypted, kVersionField) == kVersion3 &&
            read_bits(decrypted, kMessageSubtypeField) == 0 &&
@@ -162,14 +158,12 @@ bool unrated(const uint8_t* decrypted) {
            read_bits(decrypted, kNicField) == 0;
 }
 
-// INFO: fc 09mar26 15 against 0 fails | 17nov26 a rated frame, lacking the zero byte, must match
 bool keyed_on(const uint8_t* decrypted, uint32_t rx_utc_s) {
     const int32_t sent = static_cast<int32_t>(read_bits(decrypted, kTimeBitsField));
     const int32_t here = static_cast<int32_t>(rx_utc_s & 0x0Fu);
     return unrated(decrypted) ? std::abs(sent - here) <= 1 : sent == here;
 }
 
-// INFO: fc 17nov26 AES MixColumns over the four bytes, least significant first, after the XOR
 uint32_t mix_columns(uint32_t word) {
     uint8_t in[4];
     uint8_t doubled[4];
@@ -187,7 +181,7 @@ uint32_t mix_columns(uint32_t word) {
     return out;
 }
 
-}  // namespace
+}
 
 uint32_t random_address_after(uint32_t address, uint8_t random) {
     return mix_columns(address ^ random);
@@ -231,7 +225,6 @@ Status keyed_second(const uint8_t* frame, uint32_t rx_utc_s, uint32_t& keyed_utc
         keyed_utc_s = second;
         found++;
     }
-    // INFO: fc 17nov26 only an unrated frame checks its key well enough to name another second
     return found == 1 ? Status::Ok : Status::Invalid;
 }
 
@@ -247,7 +240,6 @@ Status decode(const uint8_t* frame, uint32_t rx_utc_s, int32_t reference_latitud
     uint8_t data[kDataBytes];
     __builtin_memcpy(data, frame, kDataBytes);
     crypt_frame(data, rx_utc_s, false);
-    // INFO: fc 09mar26 without this gate a mis-framed foreign packet decodes as traffic
     if (!keyed_on(data, rx_utc_s) || !structured(data)) return Status::Invalid;
 
     const int32_t latitude_1e7 =
@@ -299,7 +291,6 @@ Status decode(const uint8_t* frame, uint32_t rx_utc_s, int32_t reference_latitud
     return Status::Ok;
 }
 
-// INFO: fc 09mar26 position goes out modulo 2^20 steps, so only the decoder needs a reference
 void encode(uint8_t* frame, const Position& position, uint32_t utc_s) {
     __builtin_memset(frame, 0, kFrameBytes);
     write_bits(frame, kAddressField, position.address & 0xFFFFFFu);

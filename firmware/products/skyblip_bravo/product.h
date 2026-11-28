@@ -30,16 +30,13 @@ namespace skyblip::bravo {
 
 constexpr ports::Capabilities kRequired = ports::Capability::AdsbReceiver | ports::Capability::Gnss;
 
-// INFO: fc 12nov26 ADS-L G.1.3 code 0, no emitter category: Bravo carries no aircraft type setting
 constexpr uint8_t kAircraftCategoryUnknown = 0;
 
-// INFO: fc 12nov26 the LR2021's worst sleep: a stuck standby, the reset after it, then the settle
 constexpr uint32_t kReceiverParkCeilingMs =
     (parts::lr2021::kCommandBusyCeilingUs + parts::lr2021::kBootBusyCeilingUs +
      parts::lr2021::kSleepSettleUs) /
     1000;
 
-// INFO: fc 18nov26 Bravo transmits nothing, so its log, EFB and gate need one solution a second
 constexpr ports::SolutionRate kSolutionRate = ports::SolutionRate::Second;
 
 template <class Platform>
@@ -57,8 +54,6 @@ class Product {
     }
 
     Status setup() {
-        // INFO: fc 12nov26 decided before bring-up, so a refused cable wake starts no radio, link
-        // or NVS
         platform_.begin_wake();
         const power::ResetCause causes = shell_.read_reset();
         if (shell_.read_boot(causes, battery_offset_mv_) == power::BootPath::SleepAgain)
@@ -78,11 +73,8 @@ class Product {
         shell_.wind_down(now_ms, false);
     }
 
-    // INFO: fc 12nov26 the refused press may still be down, and the wake pin senses a level
     bool park_refusal(uint32_t now_ms) {
         const bool released = refusal_release_.settled(now_ms, platform_.button_down());
-        // INFO: fc 12nov26 after a reset the LR2021's sleep is unknown, so a refusal holds it by
-        // GPIO
         if (!refusal_asked_) {
             refusal_asked_ = true;
             if (board_.probed())
@@ -133,8 +125,6 @@ class Product {
    private:
     friend class common::Shell<Product>;
 
-    // INFO: fc 12nov26 no service runs to light the lamp, so the refusal blinks the critical row
-    // here
     void show_refusal(uint32_t now_ms) {
         indication::Situation refused{};
         refused.power_level = power::PowerLevel::Critical;
@@ -162,7 +152,6 @@ class Product {
     common::RecordStore flights_store_{pool_, store::SectorOwner::Flights};
     common::RecordStore capture_store_{pool_, store::SectorOwner::Diagnostics};
     CaptureSettings capture_settings_{settings_};
-    // INFO: fc 12nov26 Bravo stores neither a battery trim nor an aircraft type, the Go's settings
     const int16_t battery_offset_mv_{0};
     const uint8_t aircraft_category_{kAircraftCategoryUnknown};
 
@@ -175,7 +164,6 @@ class Product {
     common::OwnshipService ownship_{context_, aircraft_category_};
     GateReference gate_{};
     AdsbService adsb_{context_, adsb_frames_, board_.receiver(), settings_.aircraft_address, gate_};
-    // INFO: fc 19nov26 Bravo has no glass, so its lamp also shows a prompt, a pairing and a phone
     common::AlarmService alarm_{
         context_, common::AlarmSettings{settings_.alarm, settings_.go_alarm, settings_.peer.pinned},
         true};
@@ -193,8 +181,6 @@ class Product {
     common::CaptureService capture_{context_, capture_store_, flights_store_, capture_settings_,
                                     config_link_.config()};
 
-    // INFO: fc 12nov26 ownship fixes before adsb folds, and the lamp's prompt before the button
-    // answers
     static constexpr int kServiceCount = 10;
     const runtime::LoopEntry services_[kServiceCount]{
         {&config_link_, diagnostics::LoopService::Config},
@@ -215,6 +201,6 @@ class Product {
     bool refusal_asked_{false};
 };
 
-}  // namespace skyblip::bravo
+}
 
 #endif

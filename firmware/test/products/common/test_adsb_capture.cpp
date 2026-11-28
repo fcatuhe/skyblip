@@ -1,4 +1,3 @@
-// The ADS-B record a Bravo or a paired Go writes for each aircraft it folds, and how often.
 #include <map>
 #include <string>
 #include <vector>
@@ -55,7 +54,7 @@ model::AircraftObservation heard(uint32_t address, uint32_t at_ms) {
     return observation;
 }
 
-}  // namespace
+}
 
 TEST_CASE("adsb capture: one record per aircraft each span a GNSS-baro difference is trusted") {
     Bench bench;
@@ -82,7 +81,6 @@ TEST_CASE("adsb capture: nothing is recorded while disarmed, nor for a target AD
     CHECK(bench.writer.capture.record(heard(0x3C4D5E, 1000), 1000));
 }
 
-// 101 aircraft through a 100-aircraft assembly, round-robin every 10 ms, never record faster.
 TEST_CASE(
     "adsb capture: a sky that churns past the assembly never records faster than a full one") {
     using namespace skyblip::adsb_receiver;
@@ -129,7 +127,6 @@ TEST_CASE(
     CHECK(capture.record(heard(0x200000, 1000), common::AdsbCapture::kBudgetWindowMs));
 }
 
-// A capture armed under a full sky would write every aircraft on its first fold, at once.
 TEST_CASE("adsb capture: a full sky at arming spreads its first records over the period") {
     Bench bench;
     constexpr uint32_t kSpreadMs = 1000;
@@ -161,7 +158,6 @@ TEST_CASE("adsb capture: an aircraft whose record the ring refused is recorded o
     CHECK(bench.writer.capture.record(heard(0x3C4D5E, 1010), 1010));
 }
 
-// scripts/test_blip_altitude.py decodes these bytes, read off the rig's flash.
 TEST_CASE("adsb capture: DF17 frames folded, recorded, drained to flash and read back") {
     using namespace skyblip::adsb_receiver;
     Rig rig;
@@ -202,7 +198,6 @@ TEST_CASE("adsb capture: DF17 frames folded, recorded, drained to flash and read
     CHECK(back.height_difference_ft == -275);
     CHECK(back.height_difference_age_ms == 1200);
     CHECK(back.gnss_relative_altitude_m == to_metres(Feet(2725)).value - own_hae_m);
-    // 3000 ft is 914.4 m, against own 280 m.
     CHECK(back.pressure_relative_altitude_m == 634);
 
     uint8_t raw[diagnostics::kRecordBytes]{};

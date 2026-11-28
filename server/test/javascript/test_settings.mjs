@@ -31,7 +31,6 @@ test('a Go takes the address, the callsign and the type, as its AIRCRAFT menu do
   assert.deepEqual(heardSettings(heard, GO), { aircraft_address: '3A4B5C', callsign: 'F-JABC', aircraft_type: 4 });
 });
 
-// Another aircraft's callsign must not go on air beside this one's address.
 test('a transponder with no identification clears the callsign, unless its address is already set', () => {
   const heard = { aircraft_address: '3A4B5C', callsign: '', aircraft_type: 0 };
   assert.deepEqual(heardSettings(heard, GO), { aircraft_address: '3A4B5C', callsign: '' });
@@ -43,7 +42,6 @@ test('a Bravo takes the address alone, since it stores no callsign and no type',
   assert.deepEqual(heardSettings(heard, BRAVO), { aircraft_address: '3A4B5C' });
 });
 
-// A phone set while paired must not leave Bravo disagreeing with its Go, so the form never sends it.
 test('a paired Bravo shows its Go\'s alarm and holds no alarm of its own to send', () => {
   const paired = { command: 'config', aircraft_address: 0, alarm: 'soft', alarm_from_go: true };
   assert.deepEqual(settingsOf(paired), { aircraft_address: '' });

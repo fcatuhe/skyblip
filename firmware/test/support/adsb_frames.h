@@ -1,4 +1,3 @@
-// Harness, not a test: the DF17 frames a transmitter sends, heard through the real decoder.
 #ifndef SKYBLIP_TEST_SUPPORT_ADSB_FRAMES_H
 #define SKYBLIP_TEST_SUPPORT_ADSB_FRAMES_H
 

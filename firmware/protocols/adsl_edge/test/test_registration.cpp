@@ -1,5 +1,3 @@
-// OGN's payload 66 registration record, on ADS-L's frame: its layout, its version and its round
-// trip.
 #include <cstdint>
 #include <cstring>
 
@@ -20,7 +18,6 @@ TEST_CASE("adsl edge: a registration is payload 66, in the broadcast half of F.2
     CHECK(packet.address_mapping_table() == 58);
 }
 
-// The header byte OGN reads: TelemType in the top two bits, InfoType in the low six.
 TEST_CASE("adsl edge: the record is OGN's header byte 0x45, then 14 bytes of text") {
     adsl::Packet packet{};
     adsl_edge::encode_registration(packet, 0x123456, 58, "D-KXYZ", 6);
@@ -34,7 +31,6 @@ TEST_CASE("adsl edge: the record is OGN's header byte 0x45, then 14 bytes of tex
           adsl::Packet::kPayloadBytes);
 }
 
-// Issue 1 has no payload 66, so E.1.1's lowest version is Issue 2's.
 TEST_CASE("adsl edge: a registration goes out as version 1") {
     adsl::Packet packet{};
     adsl_edge::encode_registration(packet, 0x123456, 58, "D-KXYZ", 6);

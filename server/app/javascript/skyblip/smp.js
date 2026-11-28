@@ -6,11 +6,9 @@ export const ID = { echo: 0, imageState: 0, imageUpload: 1, osParams: 6 };
 export const RC = { accessDenied: 11 };
 
 export const HEADER_BYTES = 8;
-// INFO: fc 26sep26 header version 1 is SMP v2, which keeps the image group's own error codes
 const SMP_V2 = 1;
 const SEQ_MODULO = 256;
 const REPLY_TIMEOUT_MS = 15_000;
-// INFO: fc 26sep26 517, the ATT MTU Chrome asks for, less the 3-byte ATT header
 export const LARGEST_ATT_PAYLOAD = 514;
 
 export class SmpError extends Error {
@@ -164,7 +162,6 @@ export async function packetBudget(client) {
   return size;
 }
 
-// INFO: fc 26sep26 smp_bt cuts a reply at MTU-3, so an echo longer than any payload measures the link
 export async function probeWriteBytes(client, packetBytes) {
   const length = Math.min(LARGEST_ATT_PAYLOAD, packetBytes - HEADER_BYTES - encode({ d: '' }).length - 2);
   const d = 'x'.repeat(length);

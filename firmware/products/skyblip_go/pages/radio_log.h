@@ -32,6 +32,6 @@ struct RadioLogSnapshot {
 
 void draw_radio_log(ui::Canvas& canvas, const RadioLogSnapshot& snapshot);
 
-}  // namespace skyblip::go
+}
 
 #endif

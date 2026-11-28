@@ -40,7 +40,7 @@ Status apply_key(const Result<Value>& read, Assign assign) {
     return assign(read.value());
 }
 
-}  // namespace
+}
 
 Settings defaults() { return Settings{}; }
 
@@ -179,4 +179,4 @@ bool contradicts_flarm(uint32_t flarm_id, std::optional<uint32_t> own_flarm) {
     return flarm_id != kFlarmIdUnset && own_flarm && flarm_id != *own_flarm;
 }
 
-}  // namespace skyblip::go
+}

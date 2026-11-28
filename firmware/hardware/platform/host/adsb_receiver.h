@@ -11,7 +11,6 @@
 
 namespace skyblip::platform::host {
 
-// INFO: fc 27nov26 the silicon thread's sweep, run from the board's poll: the host has no IRQ edge
 class AdsbReceiver : public ports::AdsbReceiver {
    public:
     static constexpr uint32_t kProbePeriodMs = 1000;
@@ -75,8 +74,6 @@ class AdsbReceiver : public ports::AdsbReceiver {
         return statistics;
     }
 
-    // INFO: fc 12nov26 a part never started is parked here: asleep if it takes it, held in reset if
-    // not
     void sleep() override {
         if (stopped_) return;
         stopped_ = true;
@@ -116,6 +113,6 @@ class AdsbReceiver : public ports::AdsbReceiver {
     bool parked_{false};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

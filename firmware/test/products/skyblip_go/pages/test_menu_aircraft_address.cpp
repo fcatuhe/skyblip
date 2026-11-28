@@ -1,4 +1,3 @@
-// ADS-L F.2.3 on the glass: the ADS-B field refuses an address Bravo's transponder contradicts.
 #include <cstdint>
 #include <cstring>
 #include <optional>
@@ -35,7 +34,7 @@ bool glass_shows(Rig& rig, const go::Glass& expected) {
                        go::Glass::kBytes) == 0;
 }
 
-}  // namespace
+}
 
 TEST_CASE("menu: an aircraft address typed against the transponder Bravo names stays in the field" *
           doctest::test_suite("main")) {
@@ -83,7 +82,6 @@ TEST_CASE("menu: an aircraft address typed against the transponder Bravo names s
     CHECK(tango.go.settings().aircraft_address == kHeardAddress);
 }
 
-// ICAO Annex 10 Volume III, Appendix to Chapter 9, 5.2 f): 24 ones is assigned to no aircraft.
 TEST_CASE("menu: an aircraft address of FFFFFF typed on the glass stores nothing") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

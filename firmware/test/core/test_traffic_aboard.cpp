@@ -1,4 +1,3 @@
-// What is aboard our own aircraft: the loudest emitter by a clear lead, held, and the FLARM ID.
 #include <cstdint>
 
 #include "core/model/aircraft.h"
@@ -29,7 +28,6 @@ uint32_t named(const Detector& detector) {
     return emitter == nullptr ? 0 : emitter->key;
 }
 
-// Every half second both emitters are heard, if loud at all, then the detector ticks.
 void listen(Detector& detector, uint32_t& now_ms, uint32_t for_ms, int8_t own_dbm,
             int8_t neighbour_dbm) {
     for (uint32_t spent = 0; spent < for_ms; spent += kStepMs) {
@@ -49,7 +47,7 @@ model::AircraftObservation flarm(uint32_t address, uint8_t address_mapping_table
     return observation;
 }
 
-}  // namespace
+}
 
 TEST_CASE("aboard: the loudest by a clear lead is named once it has led for the whole hold" *
           doctest::test_suite("main")) {
@@ -61,7 +59,6 @@ TEST_CASE("aboard: the loudest by a clear lead is named once it has led for the 
     CHECK(named(detector) == kOwn);
 }
 
-// A neighbour inside the lead is a guess, and the detector makes none.
 TEST_CASE("aboard: two emitters inside the lead of each other name neither") {
     Detector detector{kTuning};
     uint32_t now_ms = 1000;
@@ -88,11 +85,9 @@ TEST_CASE("aboard: an emitter gone quiet is forgotten, and a new leader starts i
     CHECK(named(detector) == kNeighbour);
 }
 
-// One reading in a while, as Bravo gets on a busy field: the time alone is not enough.
 TEST_CASE("aboard: the leader is named only once it has given the readings the hold asks for") {
     Detector detector{kTuning};
     uint32_t now_ms = 1000;
-    // The reading that makes it the leader comes before its hold, so the hold takes one more.
     for (int reading = 0; reading <= kTuning.lead_hold_samples; reading++) {
         CHECK(named(detector) == 0);
         (void)detector.hear(kOwn, true, -20, now_ms);
@@ -102,7 +97,6 @@ TEST_CASE("aboard: the leader is named only once it has given the readings the h
     CHECK(named(detector) == kOwn);
 }
 
-// A neighbour whose frames carry no level still stands against the lead at its last level.
 TEST_CASE("aboard: a frame with no level keeps a neighbour in the lead check") {
     Detector detector{kTuning};
     uint32_t now_ms = 1000;
@@ -127,7 +121,6 @@ TEST_CASE("aboard: a frame with no level writes only to an emitter already track
     CHECK(again->frames == 1);
 }
 
-// A full table gives up an emitter gone quiet first, then the faintest, never the leader.
 TEST_CASE("aboard: a full table admits a new emitter in place of the faintest") {
     Detector detector{kTuning};
     uint32_t now_ms = 1000;
@@ -145,7 +138,6 @@ TEST_CASE("aboard: an emitter aboard names a FLARM ID only under table 6") {
     CHECK_FALSE(flarm_id_of(std::nullopt));
 }
 
-// Our own FLARM, heard on ALP-TAS, on ADS-L or through a ground station, is never traffic.
 TEST_CASE("traffic: the FLARM ID set is refused under table 6 alone, and its slot released" *
           doctest::test_suite("main")) {
     TrafficTable table;

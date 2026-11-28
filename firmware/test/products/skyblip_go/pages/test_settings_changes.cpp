@@ -1,4 +1,3 @@
-// What the settings prompt says a "set" will change, row by row, in the menu's own words.
 #include <cstring>
 #include <string>
 
@@ -16,7 +15,7 @@ std::string described(const Settings& from, const Settings& to, bool sounds = tr
     return written == 0 ? std::string() : std::string(out, static_cast<size_t>(written));
 }
 
-}  // namespace
+}
 
 TEST_CASE("settings changes page: each change is a row in the menu's words, and nothing else is" *
           doctest::test_suite("main")) {
@@ -32,7 +31,6 @@ TEST_CASE("settings changes page: each change is a row in the menu's words, and 
     CHECK(described(from, to) == "TYPE GLIDER\nALARM SOFT");
 }
 
-// A plain Go's soft and loud sound on its Bravo alone, so its glass confirms them as its row reads.
 TEST_CASE(
     "settings changes page: a paired Go that cannot sound confirms BRAVO SOFT and BRAVO LOUD") {
     Settings from = defaults();
@@ -63,8 +61,6 @@ TEST_CASE(
     CHECK(described(from, to) == "BATTERY -20 MV\nFREQ +1.5 PPM");
 }
 
-// A phone that clears the aircraft address makes the aircraft's transponder traffic, so the glass
-// says so.
 TEST_CASE(
     "settings changes page: an aircraft address set or cleared reads in hex, or NONE, under the "
     "name") {
@@ -103,7 +99,6 @@ TEST_CASE("settings changes page: past three rows the last one counts the rest")
     CHECK(described(from, to) == "TYPE PARAGLIDER\nCALLSIGN F-JXYZ\nAND 3 MORE");
 }
 
-// CALLSIGN and nine characters run past a line, so the row takes two and the count says so.
 TEST_CASE("settings changes page: a callsign too long for one line takes two, and still fits") {
     const Settings from = defaults();
     Settings to = from;

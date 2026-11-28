@@ -7,8 +7,6 @@
 namespace skyblip::bravo {
 
 void OwnTransponder::hear(const adsb::Message& message, uint32_t now_ms) {
-    // INFO: fc 13nov26 a misconfigured transponder squitters 000000, which as aircraft address
-    // means unset
     if (message.address == 0) return;
     Identified* identified = aboard_.hear(message.address, message.reception.rssi_valid,
                                           message.reception.rssi_dbm, now_ms);
@@ -30,4 +28,4 @@ std::optional<comms::OwnTransponderHeard> OwnTransponder::heard() const {
     return out;
 }
 
-}  // namespace skyblip::bravo
+}

@@ -47,7 +47,6 @@ constexpr int kNearbyCellWidth = ui::kCellWidth * kNearbyScale;
 constexpr int kNearbyIdX = 4;
 constexpr int kNearbyIdCharacters = 8;
 constexpr int kNearbyAddressX = kNearbyIdX + 2 * kNearbyCellWidth;
-// INFO: fc 18nov26 the small font is 7 rows on a 14-row line, so it cannot centre closer than this
 constexpr int kNearbyAddressDrop = 4;
 constexpr int kNearbyBatteryEnd = 82;
 constexpr int kNearbySatellitesEnd = 142;
@@ -68,6 +67,6 @@ constexpr int nearby_shift(bool paired) { return paired ? kNearbyLineHeight : 0;
 
 void draw_nearby(ui::Canvas& canvas, const NearbySnapshot& snapshot);
 
-}  // namespace skyblip::go
+}
 
 #endif

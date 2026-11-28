@@ -3,7 +3,6 @@
 namespace skyblip::ui {
 
 namespace {
-// INFO: fc 09nov26 the glyphs are the HD44780U A00 ROM, as Hitachi's datasheet Table 4 draws them
 struct Glyph {
     char character;
     char rows[kCharacterHeight][kCharacterWidth + 1];
@@ -136,8 +135,6 @@ void Canvas::rectangle(int x, int y, int width, int height, bool black, bool fil
     }
 }
 
-// INFO: fc 14nov26 worked in half pixels, so a corner's arc is centred where its pixels' centres
-// are
 void Canvas::rounded_rectangle(int x, int y, int width, int height, int radius, bool black,
                                bool fill, int stroke) {
     const int outer = 2 * radius;

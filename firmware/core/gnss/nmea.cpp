@@ -55,13 +55,10 @@ int32_t stamp_ms_of_day(const char* stamp) {
     return seconds * 1000 + stamp_fraction_ms(stamp);
 }
 
-// INFO: fc 22nov26 COCOM's 1000 kn, far past G.1.8's 236 m/s, so a faster speed is held there
 constexpr int64_t kSpeedCeilingMmS = 514444;
-// INFO: fc 23sep26 no aircraft flies past the Karman line, or 1 km under the sea
 constexpr int64_t kAltitudeCeilingM = 100000;
 constexpr int64_t kAltitudeFloorM = -1000;
 
-// INFO: fc 20nov26 rounded, not truncated: "46.9" is 47 m of geoid separation, not 46
 bool parse_scaled(const char* text, int64_t scale, int64_t& out) {
     if (!text || !text[0]) return false;
     bool negative = false;
@@ -192,23 +189,18 @@ bool NmeaParser::parse_line(const char* line, int bytes) {
     return false;
 }
 
-// INFO: fc 13sep26 GSA is asked for to carry VDOP, which GGA has no field for
 bool NmeaParser::apply_gsa(const char* fields[], int field_count) {
     if (field_count <= kGsaVdopField) return false;
     const bool opens_set = last_sentence_ != Sentence::Gsa;
     last_sentence_ = Sentence::Gsa;
-    // INFO: fc 18nov26 a GSA set replaces the marks, not a GGA, so a burst without one keeps them
     if (solution_marks_stale_) sky_.clear_solution();
     solution_marks_stale_ = false;
     if (opens_set) {
         solution_.fix_mode = 0;
         solution_.vdop_e2 = 0;
     }
-    // INFO: fc 22nov26 one solution's GSAs come back to back, and a constellation outside it may
-    // say 1
     solution_.fix_mode =
         std::max(solution_.fix_mode, static_cast<uint8_t>(parse_long(fields[kGsaFixModeField], 1)));
-    // INFO: fc 18sep26 one GSA per constellation, and one that solved nothing carries no DOP at all
     int64_t pdop_e2 = 0;
     int64_t vdop_e2 = 0;
     if (parse_scaled(fields[kGsaPdopField], 100, pdop_e2) && pdop_e2 > 0)
@@ -216,7 +208,6 @@ bool NmeaParser::apply_gsa(const char* fields[], int field_count) {
             parse_scaled(fields[kGsaVdopField], 100, vdop_e2) && vdop_e2 > 0 && vdop_e2 <= 0xFFFF
                 ? static_cast<uint16_t>(vdop_e2)
                 : 0;
-    // INFO: fc 22nov26 the L76K documents no empty VDOP in 2D, so only a 3D mode vouches for one
     if (solution_.fix_mode != kFixMode3D) solution_.vdop_e2 = 0;
 
     const System system =
@@ -230,7 +221,6 @@ bool NmeaParser::apply_gsa(const char* fields[], int field_count) {
     return true;
 }
 
-// INFO: fc 18sep26 QZSS rides on the GP talker and is told apart by its satellite id alone
 bool NmeaParser::apply_gsv(const char* talker, const char* fields[], int field_count) {
     if (field_count <= kGsvFirstSatelliteField) return false;
     last_sentence_ = Sentence::Gsv;
@@ -253,7 +243,6 @@ bool NmeaParser::apply_gsv(const char* talker, const char* fields[], int field_c
     return true;
 }
 
-// INFO: fc 20nov26 the version "SW=URANUS5,V5.1.0.0" holds commas, so it is read off the raw line
 bool NmeaParser::apply_txt(const char* line, int bytes) {
     int at = 0;
     for (int commas = 0; at < bytes && commas < 4; at++)
@@ -268,12 +257,9 @@ bool NmeaParser::apply_txt(const char* line, int bytes) {
     last_sentence_ = Sentence::Txt;
     if (written == 0) return false;
     std::memcpy(firmware_version_, version, sizeof(version));
-    // INFO: fc 20nov26 no sentences++ here: verification counts solutions, and a banner is none
     return true;
 }
 
-// INFO: fc 03aug26 RMC fields 1 and 9 are UTC the receiver already resolved, so no GPS-UTC leap
-// second correction belongs here
 bool NmeaParser::apply_rmc(const char* fields[], int field_count) {
     if (field_count < 10) return false;
     last_sentence_ = Sentence::Rmc;
@@ -322,7 +308,6 @@ bool NmeaParser::apply_rmc(const char* fields[], int field_count) {
 
 bool NmeaParser::apply_gga(const char* fields[], int field_count, int bytes) {
     const int32_t stamp_ms = field_count > 1 ? stamp_ms_of_day(fields[1]) : -1;
-    // INFO: fc 18nov26 a 31-byte no-time GGA pairs with its no-time RMC, a torn timed one never
     if (field_count < 10 || bytes < kGgaLengthFloorBytes) {
         gga_stamp_ms_ = stamp_ms < 0 ? stamp_ms : kTornStampMs;
         return false;
@@ -330,8 +315,6 @@ bool NmeaParser::apply_gga(const char* fields[], int field_count, int bytes) {
     gga_stamp_ms_ = stamp_ms;
     last_sentence_ = Sentence::Gga;
     solution_marks_stale_ = true;
-    // INFO: fc 22nov26 a GGA opens its burst, so only a GSA after it says this solution solved
-    // height
     solution_.fix_mode = 0;
     solution_.vdop_e2 = 0;
     solution_.fix_quality = static_cast<uint8_t>(parse_long(fields[6], 2));

@@ -6,7 +6,6 @@ namespace skyblip::wire {
 
 namespace {
 
-// INFO: fc 09nov26 the search may visit every subset of the marked bits, doubling per bit
 constexpr int kMostMarked = 16;
 constexpr int kNoRepair = 0x7FFF;
 

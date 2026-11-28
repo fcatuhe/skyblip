@@ -16,16 +16,12 @@ class Analytics::Visit::FilterTest < ActiveSupport::TestCase
     assert_equal Analytics::Visit, result.model
   end
 
-  # --- Date filtering ---
-
   test "date range narrows visits" do
     create_computed_visit("visit-1", "visitor-1", started_at: Time.zone.parse("2026-01-10 10:00:00"), pages: [ "/home" ])
     create_computed_visit("visit-2", "visitor-2", started_at: Time.zone.parse("2026-01-20 10:00:00"), pages: [ "/home" ])
 
     assert_equal 1, filtered(start_on: Date.parse("2026-01-15")).count
   end
-
-  # --- Ahoy filters ---
 
   test "browser filter" do
     create_computed_visit("visit-1", "visitor-1", browser: "Chrome", pages: [ "/home" ])
@@ -40,8 +36,6 @@ class Analytics::Visit::FilterTest < ActiveSupport::TestCase
 
     assert_equal 1, filtered(country: "France").count
   end
-
-  # --- Analytics filters ---
 
   test "entry filter" do
     create_computed_visit("visit-1", "visitor-1", pages: [ "/home", "/about" ])
@@ -74,8 +68,6 @@ class Analytics::Visit::FilterTest < ActiveSupport::TestCase
     assert_equal 0, filtered(activation: "anything else").count
   end
 
-  # --- Unknown filters ---
-
   test "unknown entry matches visits with nil or blank entry path" do
     create_computed_visit("visit-1", "visitor-1", pages: [ "/home" ])
     create_computed_visit("visit-2", "visitor-2", events: [ "$pagehide" ])
@@ -96,8 +88,6 @@ class Analytics::Visit::FilterTest < ActiveSupport::TestCase
 
     assert_equal 1, filtered(path: "unknown").count
   end
-
-  # --- Combined filters ---
 
   test "ahoy and analytics filters combine" do
     create_computed_visit("visit-1", "visitor-1", browser: "Chrome", pages: [ "/home" ])

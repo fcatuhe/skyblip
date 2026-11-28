@@ -7,7 +7,6 @@ namespace skyblip::power {
 
 enum class ChargeCondition : uint8_t { Unknown = 0, Ok = 1, TooCold = 2, TooHot = 3 };
 
-// INFO: fc 07sep26 LilyGO's 0-60 C window
 constexpr int16_t kChargeColdFloorDeciCelsius = 50;
 constexpr int16_t kChargeHotCeilingDeciCelsius = 600;
 
@@ -17,6 +16,6 @@ static_assert(kChargeColdFloorDeciCelsius > 0,
 ChargeCondition charge_condition(bool external_power, bool temperature_valid,
                                  int16_t temperature_dc);
 
-}  // namespace skyblip::power
+}
 
 #endif

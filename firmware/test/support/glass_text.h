@@ -1,4 +1,3 @@
-// Harness, not a test: a case claims "it reads 047", not "there is ink up there".
 #ifndef SKYBLIP_TEST_SUPPORT_GLASS_TEXT_H
 #define SKYBLIP_TEST_SUPPORT_GLASS_TEXT_H
 
@@ -31,7 +30,6 @@ inline bool reads_in(const ui::Canvas& canvas, const char* text, int x0, int y0,
     return false;
 }
 
-// The same text drawn at the same place on a scratch panel, compared over the box it occupies.
 inline bool reads_at(const ui::Canvas& canvas, int x, int y, const char* text, int scale = 1,
                      bool ink = true) {
     go::Glass expected;
@@ -46,6 +44,6 @@ inline bool reads_at(const ui::Canvas& canvas, int x, int y, const char* text, i
     return true;
 }
 
-}  // namespace skyblip
+}
 
 #endif

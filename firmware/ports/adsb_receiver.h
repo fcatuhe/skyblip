@@ -9,8 +9,6 @@
 
 namespace skyblip::ports {
 
-// INFO: fc 26nov26 the LR2021's own codes, DS 6.7.1 table 6-38, so a capture reads what the part
-// said
 enum class ReceiverMode : uint8_t {
     Sleep = 0,
     StandbyRc = 1,
@@ -39,8 +37,6 @@ struct ReceiverProbe {
 
 struct AdsbReceiverStatistics {
     static constexpr int kRssiBuckets = 8;
-    // INFO: fc 11nov26 the floor under each bucket in dBm: the detection threshold, then 10 dB
-    // steps
     static constexpr int8_t kRssiFloorsDbm[kRssiBuckets] = {-128, -90, -80, -70,
                                                             -60,  -50, -40, -30};
     static constexpr uint64_t kSecondUs = 1000000;
@@ -80,7 +76,6 @@ struct AdsbReceiverStatistics {
     uint64_t poll_us{0};
     uint64_t busy_wait_us{0};
     uint32_t transactions{0};
-    // INFO: fc 21nov26 false means the thread polls every 5 ms, since the IRQ edge never armed
     bool irq_armed{false};
     ReceiverProbe probe{};
     uint32_t rssi[kRssiBuckets]{};
@@ -90,7 +85,6 @@ struct AdsbReceiverStatistics {
     uint32_t queue_peak_counting{0};
     uint32_t worst_drain_counting{0};
 
-    // INFO: fc 27nov26 counts every frame read, repairs one bit if it can, and gives the verdict
     adsb::Screened admit(uint8_t* frame, int8_t rssi_dbm, bool rssi_valid, uint64_t at_us) {
         heard(rssi_dbm, rssi_valid, at_us);
         const uint8_t format = frame[0] >> 3;
@@ -120,7 +114,6 @@ struct AdsbReceiverStatistics {
         worst_drain_counting = std::max(worst_drain_counting, busy_us);
     }
 
-    // INFO: fc 11nov26 rates and peaks are the last whole second, so a silent second reads zero
     void roll(uint64_t now_us) {
         const uint64_t second = now_us / kSecondUs;
         if (second == counting_second) return;
@@ -156,17 +149,12 @@ class AdsbReceiver {
 
     virtual Status begin() = 0;
     virtual AdsbReceiverStatistics statistics() const = 0;
-    // INFO: fc 11nov26 armed on 1090 MHz: false before begin(), through a reset, once parked
     virtual bool listening() const = 0;
-    // INFO: fc 11nov26 terminal like ports::Rf::sleep(): parked() turns true only once the part
-    // confirmed its sleep
     virtual void sleep() = 0;
     virtual bool parked() const = 0;
-    // INFO: fc 11nov26 the shutdown's fallback past its ceiling: the part is held in reset, which
-    // receives nothing
     virtual void abandon() = 0;
 };
 
-}  // namespace skyblip::ports
+}
 
 #endif

@@ -1,4 +1,3 @@
-// The menu behind each page as drawn: the focused row, what each row reads, the callsign field.
 #include <cstring>
 #include <initializer_list>
 #include <string>
@@ -22,7 +21,6 @@ using ui::kCharacterHeight;
 constexpr int kAircraftAddressTextX =
     (Glass::kWidth - kAircraftAddressCharacters * kCallsignCellWidth) / 2;
 
-// A menu as drawn, with the focus that decided which of its rows are on the glass.
 struct Drawn {
     Glass canvas;
     Page page{Page::Radar};
@@ -71,7 +69,7 @@ Drawn aircraft_of(const MenuValues& values, MenuRow focus) {
     return drawn;
 }
 
-}  // namespace
+}
 
 TEST_CASE("radar menu: every row names what it holds, and the focused one is reversed out" *
           doctest::test_suite("main")) {
@@ -89,12 +87,10 @@ TEST_CASE("radar menu: every row names what it holds, and the focused one is rev
     CHECK(row_value_reads(drawn, MenuRow::Plot, "ALL", false));
     CHECK(row_value_reads(drawn, MenuRow::Units, "NAUTICAL", false));
 
-    // The focused row is white ink on a filled bar, told apart by shape before a word is read.
     CHECK(row_label_reads(drawn, MenuRow::Alarm, true));
     CHECK(row_value_reads(drawn, MenuRow::Alarm, "SOFT", true));
     CHECK_FALSE(row_label_reads(drawn, MenuRow::Alarm, false));
 
-    // Exactly one bar, and the keys say what each contact does to it.
     int bars = 0;
     for (int line = 0; line < kMenuLines; line++)
         if (row_label_reads(drawn, menu_for(Page::Radar).rows[line], true)) bars++;
@@ -103,14 +99,11 @@ TEST_CASE("radar menu: every row names what it holds, and the focused one is rev
     CHECK(reads_button_key(drawn.canvas, "CHANGE"));
     CHECK(reads_pad_key(drawn.canvas, "NEXT"));
 
-    // And the rows stand clear of the keys.
     CHECK(menu_line_top(kMenuLines - 1) + kMenuRowHeight <= kKeyTop);
 
-    // And a row's words stand in the middle of its bar, the same air above and below.
     CHECK(2 * kMenuTextInset + kCharacterHeight * kMenuScale == kMenuBarHeight);
 }
 
-// ALARM and BRAVO LOUD fill the fifteen characters a row holds, as TYPE and HANG GLIDER do.
 TEST_CASE("radar menu: a paired Go that cannot sound reads BRAVO LOUD whole on its alarm row") {
     MenuValues values = default_menu_values();
     values.sounds = false;
@@ -121,7 +114,6 @@ TEST_CASE("radar menu: a paired Go that cannot sound reads BRAVO LOUD whole on i
     CHECK(row_value_reads(drawn, MenuRow::Alarm, "BRAVO LOUD", true));
 }
 
-// Nine rows on seven lines: BRAVO and POWER, each set once, are the two the menu slides up to.
 TEST_CASE("radar menu: seven rows fit the glass, and the focus on POWER slides the menu up two") {
     MenuValues values = default_menu_values();
     values.settings.alarm = go::Alarm::Visual;
@@ -139,7 +131,6 @@ TEST_CASE("radar menu: seven rows fit the glass, and the focus on POWER slides t
     CHECK(line_of(last, MenuRow::Power) == kMenuLines - 1);
     CHECK(row_label_reads(last, MenuRow::Power, true));
     CHECK(row_value_reads(last, MenuRow::Power, "BUTTON", true));
-    // Off the last row the pad hands the glass back, and the key says so.
     CHECK(reads_pad_key(last.canvas, "BACK"));
 
     values.settings.power_switch = power::Switch::Cable;
@@ -158,7 +149,6 @@ TEST_CASE("menu page: the button's key names what a press does to the focused ro
                         Heading::Opened));
 }
 
-// The address a controller reads off the aircraft's papers, six hex digits as they are written.
 TEST_CASE("radar menu: the aircraft address row shows the six hex digits stored, or NONE") {
     MenuValues values = default_menu_values();
     char value[kMenuValueBytes];
@@ -231,12 +221,9 @@ TEST_CASE("menu page: a category the phone stored but the page does not name is 
     const Drawn menu = aircraft_of(values, MenuRow::AircraftAddress);
     CHECK(row_value_reads(menu, MenuRow::AircraftType, "CODE 13", false));
 
-    // The first change moves it into the list the page can name.
     CHECK(next_aircraft_type(13) == 0);
 }
 
-// Issue 2 splits the helicopter by weight and adds the hang-glider and the paramotor, all flown
-// seated.
 TEST_CASE(
     "menu page: Issue 2's rotorcraft, hang-glider and paramotor are choices, and the list closes") {
     const struct {
@@ -264,7 +251,6 @@ TEST_CASE("menu page: the UAV categories are not a choice a pilot can make on th
     CHECK(next_aircraft_type(11) == 0);
 }
 
-// The field a pilot types into, which is the one screen on this device that has a cursor.
 TEST_CASE("callsign page: the characters stand at a size a thumb can check, with a bar under one") {
     CallsignSnapshot field;
     field.text = "F-JABC   ";
@@ -275,14 +261,12 @@ TEST_CASE("callsign page: the characters stand at a size a thumb can check, with
     CHECK(reads_heading(canvas, "CALLSIGN", Heading::Opened));
     CHECK(reads_at(canvas, kCallsignTextX, kCallsignTextY, "F-JABC", kCallsignScale));
 
-    // The bar is under the character the pad is rolling and under no other.
     const int at = kCallsignTextX + field.cursor * kCallsignCellWidth;
     CHECK(canvas.get_pixel(at, kCallsignCursorY));
     CHECK(canvas.get_pixel(at + 5 * kCallsignScale - 1, kCallsignCursorY));
     CHECK_FALSE(canvas.get_pixel(at - 2, kCallsignCursorY));
     CHECK_FALSE(canvas.get_pixel(at + kCallsignCellWidth, kCallsignCursorY));
 
-    // The gestures swap over here, and the keys say so: the pad changes, the button moves on.
     CHECK(reads_pad_key(canvas, kFieldChangeVerb));
     CHECK(reads_button_key(canvas, kFieldNextVerb));
 }
@@ -298,7 +282,6 @@ TEST_CASE("callsign page: on the last character the button's key says it saves" 
     CHECK_FALSE(reads_button_key(canvas, kFieldNextVerb));
 }
 
-// A gesture nothing says is a gesture nobody finds, and this one throws the name away.
 TEST_CASE("callsign page: the button's key says it erases when the bar is on a blank first one") {
     CallsignSnapshot field;
     field.text = "  JABC   ";
@@ -318,7 +301,6 @@ TEST_CASE("callsign page: the button's key says it erases when the bar is on a b
     CHECK_FALSE(reads_button_key(canvas, kFieldEraseVerb));
 }
 
-// The callsign's field, typing six hex digits: a transponder address is written that way.
 TEST_CASE(
     "aircraft address page: six hex digits stand centred at the callsign's size, under its title") {
     CallsignSnapshot field;
@@ -341,7 +323,6 @@ TEST_CASE(
     CHECK(reads_button_key(canvas, kFieldSaveVerb));
 }
 
-// Without the aircraft address the aircraft's own transponder can alarm, so a clear is asked twice.
 TEST_CASE("aircraft address page: a clear shows the address it throws away and what that costs" *
           doctest::test_suite("main")) {
     ClearSnapshot clear;
@@ -369,7 +350,6 @@ TEST_CASE("menu page: the aircraft address ring is blank, 0 to 9, A to F, and ba
     CHECK(next_hex_character('F') == ' ');
 }
 
-// 000000 is no address, and 0 is what the setting holds while it is unset.
 TEST_CASE("menu page: six typed hex digits are an address, and a blank or 000000 is none") {
     CHECK(hex_typed("3C6586") == 0x3C6586u);
     CHECK(hex_typed("FFFFFF") == 0xFFFFFFu);
@@ -379,7 +359,6 @@ TEST_CASE("menu page: six typed hex digits are an address, and a blank or 000000
     CHECK(hex_typed("000000") == kAircraftAddressUnset);
 }
 
-// The ring a pad rolls: blank, dash, letters, digits, and round again.
 TEST_CASE("menu page: the callsign ring is blank, dash, A to Z, 0 to 9, and back") {
     CHECK(next_callsign_character(' ') == '-');
     CHECK(next_callsign_character('-') == 'A');
@@ -389,7 +368,6 @@ TEST_CASE("menu page: the callsign ring is blank, dash, A to Z, 0 to 9, and back
     CHECK(next_callsign_character('9') == ' ');
 }
 
-// Nine characters are edited and what is stored is what a pilot typed.
 TEST_CASE("menu page: a stored callsign keeps its blanks inside and drops the ones at the end") {
     char out[kCallsignBytes] = {0};
     CHECK(callsign_stored(out, "F-JABC   ") == 6);
@@ -402,7 +380,6 @@ TEST_CASE("menu page: a stored callsign keeps its blanks inside and drops the on
     CHECK(std::string(out) == "ABCDEFGHI");
 }
 
-// The ring is picked in the unit it is read in, so switching units keeps the step a pilot chose.
 TEST_CASE("menu editor: a metric pilot steps whole kilometres, not a converted mile") {
     Bench bench;
     bench.values.settings.units = Units::Metric;
@@ -415,7 +392,6 @@ TEST_CASE("menu editor: a metric pilot steps whole kilometres, not a converted m
     CHECK(range_value(bench.values.settings.range_step, Units::Metric) == 16);
     CHECK(range_metres(bench.values.settings.range_step, Units::Metric) == 16000);
 
-    // The same step read in the other unit is the ring it was drawn from.
     CHECK(range_value(bench.values.settings.range_step, Units::Nautical) == 8);
     CHECK(range_metres(bench.values.settings.range_step, Units::Nautical) == 8 * kMetresPerNm);
 }

@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for check_imu_image.py, on images laid out the way imgtool writes them.
-
-    python3 scripts/test_check_imu_image.py
-"""
 import hashlib
 import pathlib
 import struct

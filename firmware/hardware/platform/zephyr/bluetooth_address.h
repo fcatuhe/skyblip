@@ -24,6 +24,6 @@ inline bt_addr_le_t le_address(const events::BluetoothAddress& address) {
     return out;
 }
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

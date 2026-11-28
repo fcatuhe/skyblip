@@ -1,4 +1,3 @@
-// One prompt at a time, thirty seconds at most, and none after the pilot refused one on that link.
 #include <string>
 
 #include "core/events/link.h"
@@ -70,9 +69,8 @@ struct Desk {
     std::string last() { return link_text(link.last().bytes); }
 };
 
-}  // namespace
+}
 
-// The link has no pairing, so a stranger re-sending a set must not hold the glass and the controls.
 TEST_CASE("comms prompt cap: a no-op set every 20 s keeps no prompt past 30 s from its staging") {
     for (const flight::FlightState state :
          {flight::FlightState::Ground, flight::FlightState::Unknown}) {
@@ -92,7 +90,6 @@ TEST_CASE("comms prompt cap: a no-op set every 20 s keeps no prompt past 30 s fr
     }
 }
 
-// The glass counts these down, so a second already begun still counts as a whole one.
 TEST_CASE("comms prompt cap: the seconds left round up, from the staging to the expiry") {
     Desk desk;
     CHECK(desk.config.prompt_seconds_left(1000) == 0);
@@ -140,7 +137,6 @@ TEST_CASE("comms prompt cap: a prompt that stands still expires 30 s after it wa
     CHECK_FALSE(taken(desk.config));
 }
 
-// One press is the pilot saying no, and a sender that asks again at once is not taking it.
 TEST_CASE("comms prompt cap: after a refusal, that link raises no prompt until it drops") {
     Desk desk;
     desk.say(kSetType);
@@ -187,7 +183,6 @@ TEST_CASE("comms prompt cap: an expiry, a take-off and a dropped link start no r
     }
 }
 
-// The press that stops an upload answers no prompt: the pilot authorised that upload.
 TEST_CASE("comms prompt cap: one press on a running upload leaves the next install free to ask") {
     Desk desk;
     desk.say("{\"command\":\"dfu\",\"version\":\"0.2.0+15\"}");
@@ -199,7 +194,6 @@ TEST_CASE("comms prompt cap: one press on a running upload leaves the next insta
           std::string::npos);
 }
 
-// The update page asks one question at a time, and each answer opens the next.
 TEST_CASE("comms prompt cap: the update page's settings, install and retry run on one link") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

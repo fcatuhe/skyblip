@@ -1,4 +1,3 @@
-// Which discipline own-ship flies, and what each pack adds to the ring's grade.
 #include "core/model/aircraft_category.h"
 #include "core/traffic/alarm.h"
 #include "disciplines/discipline.h"
@@ -14,10 +13,8 @@ namespace {
 
 uint8_t code(AircraftCategory category) { return static_cast<uint8_t>(category); }
 
-}  // namespace
+}
 
-// Gliders, hang gliders and paragliders all circle in thermals and share them, so one pack serves
-// the three, and reads each target's category where they differ.
 TEST_CASE("discipline: a glider, a hang glider and a paraglider fly soaring") {
     CHECK(discipline::discipline_of(code(AircraftCategory::Glider)) == Discipline::Soaring);
     CHECK(discipline::discipline_of(code(AircraftCategory::HangGlider)) == Discipline::Soaring);

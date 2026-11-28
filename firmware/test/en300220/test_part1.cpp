@@ -1,4 +1,3 @@
-// ETSI EN 300 220-1 V3.1.1 clause 5.21, polite spectrum access, read against this device.
 #include <cstdint>
 #include <cstring>
 #include <set>
@@ -21,7 +20,6 @@ using namespace skyblip;
 
 namespace {
 
-// The host executor alone, one burst armed on channel A at 600 ms, the channel read at `level_dbm`.
 struct Burst {
     models::Sx1262 chip;
     parts::Sx1262 radio{chip, chip, chip, chip.busy_pin, chip.reset_pin, chip.dio1_pin};
@@ -54,7 +52,7 @@ struct Burst {
     bool keyed() const { return chip.saw_command(parts::sx1262::kSetTx); }
 };
 
-}  // namespace
+}
 
 TEST_CASE("EN 300 220-1 5.21.1: a burst goes out below the CCA threshold and defers above it") {
     const Burst quiet(-110);
@@ -64,7 +62,6 @@ TEST_CASE("EN 300 220-1 5.21.1: a burst goes out below the CCA threshold and def
     CHECK_FALSE(held.keyed());
     CHECK(held.busy);
 
-    // "a random interval ... (multiple of the minimum deferral period)", drawn per busy instant.
     timing::Transmitter transmitter;
     transmitter.configure(0x5B7E57);
     std::set<uint64_t> waits;
@@ -88,7 +85,6 @@ TEST_CASE("EN 300 220-1 5.21.1: a burst goes out below the CCA threshold and def
     CHECK(waits.size() >= 30);
 }
 
-// "With antenna gain of -5 dB, the CCA threshold shall be corrected and increased by 5 dB".
 TEST_CASE(
     "EN 300 220-1 5.21.2.2: the CCA threshold is 15 dB over the sensitivity limit, corrected by "
     "the antenna gain, at the chip behind the feed") {
@@ -116,7 +112,6 @@ TEST_CASE("EN 300 220-1 5.21.3.1: listening, dead time, on-time and off-time sit
     CHECK(timing::PoliteAccess::kDeferralFloorUs >= timing::PoliteAccess::kCcaWindowUs);
     CHECK(timing::PoliteAccess::kDeadTimeCeilingUs <= 5000);
     CHECK(timing::PoliteAccess::kTransmissionCeilingUs <= 1000000);
-    // 1 % of the hour across both channels is under 100 s an hour on any 200 kHz of them.
     CHECK(timing::AirTime::kBudgetMs <= 100000);
 
     simulator::Simulator simulator;
@@ -142,26 +137,21 @@ TEST_CASE("EN 300 220-1 5.21.3.1: listening, dead time, on-time and off-time sit
 }
 
 TEST_CASE("EN 300 220-1 5.21.3.2: the seven declarations are made, each within its limit") {
-    // 1) the minimum CCA interval and 2) the maximum dead time.
     CHECK(timing::PoliteAccess::kCcaWindowUs == 200);
     CHECK(timing::PoliteAccess::kDeadTimeCeilingUs == 2000);
-    // 3) the draw changes with the busy instant and with the device.
     timing::Transmitter one;
     one.configure(0x5B7E57);
     timing::Transmitter other;
     other.configure(0x5B01A0);
     CHECK(one.deferral_draw(10000000) != one.deferral_draw(10005000));
     CHECK(one.deferral_draw(10000000) != other.deferral_draw(10000000));
-    // 4) the unit is one ADS-L burst, 5) a deferral draws 3 to 50 of them, ADS-L's 15 to 250 ms.
     CHECK(timing::PoliteAccess::kDeferralUnitUs == 5000);
     CHECK(timing::PoliteAccess::kDeferralFloorUs == 15000);
     CHECK(timing::PoliteAccess::kDeferralCeilingUs == 250000);
-    // 6) Ton max is one 4.64 ms burst, booked as 5 ms, 7) Toff min is 100 ms.
     CHECK(timing::PoliteAccess::kTransmissionCeilingUs == 5000);
     CHECK(timing::PoliteAccess::kSameFrequencyOffFloorMs == 100);
 }
 
-// INFO: fc 14nov26 optional: 5.21.1 offers AFA as an alternative, ADS-L's second names the channel
 TEST_CASE("EN 300 220-1 5.21.4.1: a busy channel is left for another operating frequency" *
           doctest::skip()) {
     FAIL(

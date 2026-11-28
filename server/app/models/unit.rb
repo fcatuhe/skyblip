@@ -45,7 +45,6 @@ class Unit < ApplicationRecord
     key
   end
 
-  # INFO: fc 25nov26 a registration of v1, from firmware as old as v0.8.0, signs no product nor variant, so it names neither
   def attest_firmware(version:, release:, product: nil, variant: nil, **seen)
     firmware = transaction do
       if product
@@ -67,7 +66,6 @@ class Unit < ApplicationRecord
     end
   end
 
-  # INFO: fc 14nov26 a row per stretch on one firmware and one variant, so a unit that goes back to a version gets a new row
   def record_firmware(version:, release:, source:, variant: nil, at: Time.current)
     latest = firmwares.newest_first.first
     if latest&.continued_by?(version:, release:, source:, variant:)
@@ -93,7 +91,6 @@ class Unit < ApplicationRecord
       active.nil? || active == key
     end
 
-    # INFO: fc 09nov26 anyone can sign a fresh key for a known DEVICEID, so only the newest pending keys are kept for an admin
     def forget_old_pending_keys
       keys.pending.order(updated_at: :desc, id: :desc).offset(PENDING_KEYS_KEPT).destroy_all
     end

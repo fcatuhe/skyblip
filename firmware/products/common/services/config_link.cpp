@@ -21,14 +21,10 @@ void ConfigLinkService::tick(uint32_t now_ms) {
     publish_upload_verdict();
     accrue_connected(now_ms);
     drain_link_events(now_ms);
-    // INFO: fc 11nov26 nobody calling this leaves the gate at Unknown, so it never closes in flight
     config_.set_flight_state(context_.state.flight.confirmed_state);
     publish_upload_verdict();
 
-    // INFO: cf 02aug26 core/power decided the level, and the link carries it rather than keeping a
-    // second opinion
     config_.set_battery_state(context_.state.power.battery, context_.state.power.level);
-    // INFO: fc 20nov26 the comparator's warning turns a phone's set into a refusal at the door
     config_.set_supply_warned(power_.supply_warned());
     config_.set_die_temperature(context_.state.power.die_dc, context_.state.power.die_valid);
     config_.set_range_refused(context_.state.traffic.implausible());
@@ -37,7 +33,6 @@ void ConfigLinkService::tick(uint32_t now_ms) {
     config_.set_own_transponder(context_.state.own_transponder);
     config_.set_own_flarm(traffic::flarm_id_of(context_.state.aboard));
     config_.set_no_tx(context_.state.transmit.shown());
-    // INFO: fc 26nov26 a stopped capture drains until its End is written, so a new one waits
     config_.set_capture(context_.state.capture.available,
                         context_.diagnostics.armed() || context_.state.capture.armed);
 
@@ -61,14 +56,13 @@ void ConfigLinkService::tick(uint32_t now_ms) {
     watch_link_drops(now_ms);
 }
 
-uint32_t ConfigLinkService::due_in_ms(uint32_t /*now_ms*/) const {
+uint32_t ConfigLinkService::due_in_ms(uint32_t) const {
     const bool owed = config_.replying() || (config_.status_push_due() && config_.link_up()) ||
                       writes_.pending() || browser_writes_.pending() || unlock_writes_.pending() ||
                       trust_page_erases_.pending();
     return owed ? runtime::kServicePassCeilingMs : runtime::kServiceRestCeilingMs;
 }
 
-// INFO: fc 18oct26 before the link advertises at all: the name says whether the unit is activated
 void ConfigLinkService::load_identity() {
     unit_.load();
     publish_identity(context_.roles.clock.milliseconds());
@@ -85,7 +79,6 @@ void ConfigLinkService::publish_identity(uint32_t now_ms) {
     if (!advertised_) advertise(now_ms);
 }
 
-// INFO: fc 18oct26 asked again until the link takes it, a unit nobody sees serves no one
 void ConfigLinkService::advertise(uint32_t now_ms) {
     if (!ports::has(context_.roles.capabilities, ports::Capability::Link)) return;
     if (advertise_asked_ && now_ms - advertise_asked_ms_ < kAdvertiseRetryPeriodMs) return;
@@ -96,13 +89,11 @@ void ConfigLinkService::advertise(uint32_t now_ms) {
     advertised_ = context_.roles.link.advertise_as(name) == Status::Ok;
 }
 
-// INFO: fc 18oct26 the code was verified and its nonce spent on receipt; only the write waits here
 void ConfigLinkService::place_unlock(uint32_t now_ms) {
     if (!config_.unlock_due()) {
         unlock_writes_ = timing::DurableWriteWindow{};
         return;
     }
-    // INFO: fc 18oct26 never forced onto a low cell: settle_unlock drops it, the pilot asks again
     if (!config_.settings_writable()) {
         config_.settle_unlock();
         unlock_writes_ = timing::DurableWriteWindow{};
@@ -164,7 +155,6 @@ void ConfigLinkService::record_link_down(const events::LinkEvent& down, uint32_t
     context_.diagnostics.record(event, context_.instant(now_ms));
 }
 
-// INFO: fc 20sep26 one central at a time commands the device, and which one is what stalls the next
 void ConfigLinkService::watch_claim(uint32_t now_ms) {
     const comms::LinkClaim& claim = config_.claim();
     if (claim.held() == recorded_claim_held_ && claim.holder() == recorded_holder_) return;
@@ -183,8 +173,6 @@ void ConfigLinkService::watch_link_drops(uint32_t now_ms) {
     record_link(diagnostics::LinkAction::Dropped, config_.claim_holder(), 0, now_ms);
 }
 
-// INFO: le 04aug26 the single reader of connection events, drained first, because the prompt, the
-// upload window and the gauge depend on the link
 void ConfigLinkService::drain_link_events(uint32_t now_ms) {
     events::LinkEvent event{};
     while (context_.bus.link_events.pop(event)) {
@@ -201,15 +189,12 @@ void ConfigLinkService::drain_link_events(uint32_t now_ms) {
     config_.release_departed_holder();
 }
 
-// INFO: fc 20nov26 taken at once and never held, so a stream of changes leaves as one write
 void ConfigLinkService::take_request(uint32_t now_ms) {
     if (!config_.settings_dirty()) return;
     config_.clear_dirty();
     writes_.request(now_ms);
 }
 
-// INFO: fc 20nov26 asked before the request is taken, so a refused change stays dirty and the bound
-// never forces it onto flash
 bool ConfigLinkService::hold_for_power() {
     if (may_persist()) {
         held_ = false;
@@ -225,7 +210,6 @@ bool ConfigLinkService::hold_for_power() {
 void ConfigLinkService::drain_settings(uint32_t now_ms) {
     if (hold_for_power()) return;
     take_request(now_ms);
-    // INFO: fc 03oct26 the stall starts at the clock, not where the pass began
     const timing::DurableWriteVerdict verdict = writes_.decide(
         context_.state.rf.plan, context_.state.rf.dwell, context_.roles.clock.milliseconds());
     if (verdict != timing::DurableWriteVerdict::Idle) record_write(writes_, verdict, now_ms);
@@ -235,7 +219,6 @@ void ConfigLinkService::drain_settings(uint32_t now_ms) {
     write_settings(now_ms, verdict == timing::DurableWriteVerdict::Forced);
 }
 
-// INFO: fc 25sep26 a refusal restarts the bound, so a refusing store is forced once per bound
 void ConfigLinkService::write_settings(uint32_t now_ms, bool forced) {
     if (persist()) {
         writes_.placed(now_ms, forced);
@@ -245,7 +228,6 @@ void ConfigLinkService::write_settings(uint32_t now_ms, bool forced) {
     }
 }
 
-// INFO: fc 13nov26 a list that will not load is empty, so each browser asks for the press again
 void ConfigLinkService::load_browsers() {
     if (!storable()) return;
     uint8_t blob[comms::TrustedBrowsers::kBlobBytes];
@@ -254,7 +236,6 @@ void ConfigLinkService::load_browsers() {
     (void)config_.trusted_browsers().adopt(blob, blob_bytes);
 }
 
-// INFO: fc 13nov26 placed like the settings, and held on a low cell like them, never forced onto it
 void ConfigLinkService::drain_browsers(uint32_t now_ms) {
     if (!may_persist()) return;
     if (config_.browsers_dirty()) {
@@ -283,14 +264,12 @@ void ConfigLinkService::write_browsers(uint32_t now_ms, bool forced) {
     }
 }
 
-// INFO: fc 16nov26 only a unit that can store the list trusts the browser that installed it
 void ConfigLinkService::adopt_install_trust() {
     if (!storable() || !install_trust_.adopt(context_.roles.dfu, config_.trusted_browsers()))
         return;
     config_.note_browsers_changed();
 }
 
-// INFO: fc 16nov26 a page erase stalls the core like a settings write, so it is placed like one
 void ConfigLinkService::drain_install_trust(uint32_t now_ms) {
     if (!install_trust_.erase_due() || !may_persist()) return;
     if (!trust_page_erases_.pending()) trust_page_erases_.request(now_ms);
@@ -327,11 +306,11 @@ void ConfigLinkService::flush_settings(uint32_t now_ms) {
     if (hold_for_power()) return;
     if (config_.browsers_dirty() || browser_writes_.pending()) {
         config_.clear_browsers_dirty();
-        write_browsers(now_ms, /*forced=*/false);
+        write_browsers(now_ms, false);
     }
     take_request(now_ms);
     if (!writes_.pending()) return;
-    write_settings(now_ms, /*forced=*/false);
+    write_settings(now_ms, false);
 }
 
 void ConfigLinkService::load() {
@@ -348,8 +327,6 @@ void ConfigLinkService::load() {
     const Status read = context_.roles.key_value.read(kSettingsKey, blob, sizeof(blob), blob_bytes);
     if (read == Status::NotFound) return;
     loaded_ = true;
-    // INFO: fc 21nov26 settings the store holds and cannot hand over are a fault, never a fresh
-    // unit
     if (!is_ok(read)) {
         fallback_ = settings::Fallback::Defaults;
     } else if (adopt(blob, blob_bytes)) {
@@ -403,4 +380,4 @@ bool ConfigLinkService::persist() {
     return true;
 }
 
-}  // namespace skyblip::common
+}

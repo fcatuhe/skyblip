@@ -6,7 +6,6 @@ import { PROTOCOL_NAMES, protocolsOf } from '#skyblip/update';
 import { connected } from './update_session.mjs';
 
 const GO = { adsl_version: '0.1.0', alptas_version: '0.2.0' };
-// INFO: fc 14nov26 every frame of this unit fits 20 bytes, so a notice on connect could only come from protocols
 const NARROWEST_UNIT = { address: null, stored: { aircraft_type: 1, units: 'nautical', callsign: '', aircraft_address: 0, alarm: 'loud' }, imu: 'none' };
 
 test('connecting asks the radio protocols, and reads each stack the unit names', async () => {
@@ -40,7 +39,6 @@ test('at MTU 104 a Go names its protocols and connecting raises no notice', asyn
   assert.equal(device.smallMtuRefusals, 0);
 });
 
-// The identity frame never fits a 20-byte link, so the page knows no product and says why.
 test('at MTU 23 a Go names its protocols, and the identity it cannot send raises small_mtu', async () => {
   const { device, updater, until } = await connected({ ...NARROWEST_UNIT, mtu: 23, protocols: GO });
   await until(state => state.protocols && state.settings && state.defaults);

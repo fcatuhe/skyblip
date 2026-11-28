@@ -1,6 +1,3 @@
-// The RF channel reduced to an injectable scalar: a bit error rate, a burst
-// length, or a symbol-error count applied to a frame. Test fixture, not firmware:
-// it lets a protocol test measure detected-vs-silent decode failure with no PHY.
 #ifndef SKYBLIP_PROTOCOLS_COMMON_TEST_CHANNEL_H
 #define SKYBLIP_PROTOCOLS_COMMON_TEST_CHANNEL_H
 
@@ -9,7 +6,6 @@
 
 namespace skyblip::wire {
 
-// INFO: fc 13nov26 a deterministic xorshift, so a Monte-Carlo case fails the same way twice
 class Random {
    public:
     explicit Random(uint32_t seed = 1) : state_(seed) {}

@@ -18,14 +18,10 @@
 
 namespace skyblip::bravo {
 
-// INFO: fc 12nov26 owns state.traffic on Bravo: 1090 MHz is its only source, so no TrafficService
 class AdsbService : public runtime::Service {
    public:
-    // INFO: fc 26nov26 the cadence of Power and Loop, so an outage lines up with them
     static constexpr uint32_t kRecordPeriodMs = 1000;
-    // INFO: fc 26nov26 the radio thread refills the queue mid-drain: a flood held one pass 561 ms
     static constexpr int kFramesPerPassCeiling = events::kAdsbLoadFrames;
-    // INFO: fc 27nov26 no transponder sends these downlink formats, so a frame naming one is noise
     static constexpr std::array<uint8_t, 12> kImpossibleFormats = {1, 2,  3,  6,  7,  8,
                                                                    9, 10, 12, 13, 14, 15};
 
@@ -39,7 +35,6 @@ class AdsbService : public runtime::Service {
           capture_(context) {}
 
     void tick(uint32_t now_ms) override;
-    // INFO: fc 19nov26 the receiver wakes nothing, so the queue is drained inside its window
     uint32_t due_in_ms(uint32_t now_ms) const override;
 
     uint32_t crc() const;
@@ -80,6 +75,6 @@ class AdsbService : public runtime::Service {
     bool recorded_{false};
 };
 
-}  // namespace skyblip::bravo
+}
 
 #endif

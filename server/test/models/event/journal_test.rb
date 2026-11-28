@@ -33,7 +33,6 @@ class Event::JournalTest < ActiveSupport::TestCase
     assert_equal({ "task" => "capture", "profile" => "power_run" }, Event.sole.payload)
   end
 
-  # A pilot's phone posts its journal again until it is answered, and a beacon may land twice.
   test "an entry that arrives twice is kept once" do
     journal = Event::Journal.new(browser: BROWSER, entries: [ entry("device.connected") ])
 
@@ -82,7 +81,6 @@ class Event::JournalTest < ActiveSupport::TestCase
     assert_not_equal first, other
   end
 
-  # A journal posted again must not open a second stretch from an old read.
   test "a unit's read is recorded on the unit once, however often its entry arrives" do
     read = entry("device.read", properties: { product: "bravo", variant: "standard", version: "0.2.0+950", release: true,
       device_id: "0a0b0c0d0e0f1011", bluetooth_tag: 0x1234 })
@@ -95,7 +93,6 @@ class Event::JournalTest < ActiveSupport::TestCase
     assert_equal [ [ "0.2.0+950", "read" ] ], unit.firmwares.pluck(:version, :source)
   end
 
-  # The events commit before the hearing is queued, so a post that failed in between answers 500 and its browser posts it again.
   test "a unit's read is heard when its entry arrives again after its hearing was lost" do
     read = entry("device.read", properties: { product: "bravo", variant: "standard", version: "0.2.0+950", release: true,
       device_id: "0a0b0c0d0e0f1011", bluetooth_tag: 0x1234 })
@@ -109,7 +106,6 @@ class Event::JournalTest < ActiveSupport::TestCase
     assert_equal "bravo-1234", Unit.find_by!(device_id: "0a0b0c0d0e0f1011").slug
   end
 
-  # A JSON number has no size, and the firmware's counters and the browser's all fit in a JavaScript number.
   test "a number larger than a counter can hold is dropped" do
     huge = 10**400
     Event::Journal.new(browser: BROWSER, entries: [

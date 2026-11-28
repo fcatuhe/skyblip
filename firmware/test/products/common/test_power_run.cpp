@@ -1,4 +1,3 @@
-// A power run end to end: the span it quotes while running, and the pair it closes on at park.
 #include <cstddef>
 #include <vector>
 
@@ -51,9 +50,8 @@ uint32_t nominal_keeps_s(Rig& rig) {
     return rig.product.capture().keeps_s(diagnostics::Profile::PowerRun);
 }
 
-}  // namespace
+}
 
-// The Boot and Config a session opens with are not a rate: counted as one, they cut KEEPS sixfold.
 TEST_CASE("power run: before its first pair lands, the span quoted is the nominal one") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -75,13 +73,11 @@ TEST_CASE("power run: once pairs land, the span quoted is the one they are landi
 
     for (uint32_t elapsed_s = 7; elapsed_s <= 91; elapsed_s += 7) {
         rig.run_for(7000);
-        // the first pair reaches the flash within a second of 30 s after the session opened
         CHECK(quoted_keeps_s(rig) >= nominal_keeps_s(rig) * 29 / 30);
         CHECK(quoted_keeps_s(rig) <= nominal_keeps_s(rig) * 31 / 30);
     }
 }
 
-// Cutoff stops the service loop on the pass the level turns: the 30 s gate never opens again.
 TEST_CASE("park: a power run taken down by its cell ends on a cutoff power record, then duty") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -120,7 +116,6 @@ TEST_CASE("park: a power run the pilot switches off closes on power, then duty, 
     CHECK(last[1].type == diagnostics::Type::Duty);
     CHECK(last[2].type == diagnostics::Type::End);
     CHECK(same_instant(last[0], last[1]));
-    // Boot, Config, the pair the 30 s gate wrote, the pair the park wrote, End
     CHECK(records.size() == 7);
 }
 

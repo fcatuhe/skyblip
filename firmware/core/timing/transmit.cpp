@@ -15,7 +15,7 @@ uint32_t hash(uint32_t value) {
     value ^= value >> 16;
     return value;
 }
-}  // namespace
+}
 
 Window Transmitter::window_of(Payload payload, int slot) {
     const Window window = Scheduler::window(slot);
@@ -34,7 +34,6 @@ int Transmitter::last_key(Payload payload, int slot, int32_t fix_lag_ms) {
     return last_key_ms(end_ms);
 }
 
-// INFO: fc 13nov26 one hash round more for a Status, two for a name, so no two bursts share a draw
 int Transmitter::instant_in(Payload payload, int slot, uint32_t utc_s) const {
     uint32_t drawn = hash(address_ ^ hash(utc_s));
     for (int round = 0; round < static_cast<int>(payload); round++) drawn = hash(drawn);
@@ -51,7 +50,6 @@ std::optional<int> Transmitter::redrawn_in(int slot, uint32_t utc_s, int32_t nav
                                static_cast<int>(navigation_in_hand_ms) + kRedrawLeadMs);
     const int last = std::min(
         window_last, static_cast<int>(kFixMaxAgeMs - kFixAgeAllowanceMs - navigation_lag_ms));
-    // INFO: fc 19nov26 a fix by the last instant keys after its listen, inside the allowance
     if (first >= last) return first;
     const uint32_t drawn = hash(hash(hash(hash(address_ ^ hash(utc_s)))));
     return first + static_cast<int>(drawn % static_cast<uint32_t>(last - first + 1));
@@ -104,7 +102,6 @@ bool Transmitter::scheduled_on(int slot, uint32_t utc_s, bool airborne) const {
     });
 }
 
-// INFO: fc 13nov26 a retry takes a dwell no turn of ours holds, and yields to a retry listed first
 bool Transmitter::retry(Payload payload, uint32_t utc_s, bool airborne) const {
     const uint32_t missed = turn_of(payload, utc_s, airborne);
     if (!started_ || missed < first_s_ || missed == utc_s || (utc_s - missed) % kRetryStepS != 0 ||
@@ -176,7 +173,6 @@ Transmitter::Attempt Transmitter::attempt(const SlotPlan& plan, uint32_t utc_s, 
 
     if (sent_in(utc_s, payload) || !due(payload, plan, utc_s, airborne)) return attempt;
     const int drawn_ms = instant_in(payload, dwell_slot, utc_s);
-    // INFO: fc 19nov26 a fix that came after the drawn instant, and its listen, gets a new draw
     const bool late =
         payload == Payload::Position && navigation_in_hand_ms + kRedrawLeadMs > drawn_ms;
     const std::optional<int> instant =
@@ -214,4 +210,4 @@ void Transmitter::sent(uint32_t utc_s, uint32_t now_ms, Payload payload) {
     last_utc_s_[static_cast<int>(payload)] = utc_s;
 }
 
-}  // namespace skyblip::timing
+}

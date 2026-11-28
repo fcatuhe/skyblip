@@ -1,5 +1,3 @@
-// The two CRCs the air frames carry: the 24-bit one of ADS-L and Mode S, and CRC-16 CCITT of
-// ALP-TAS.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -19,7 +17,6 @@ TEST_CASE("crc: the ADS-L CRC detects a good vs corrupted packet") {
     CHECK(crc24_check(data, 24) != 0);
 }
 
-// 0x31C3 is the published check value of CRC-16/XMODEM, CCITT with init 0, over "123456789".
 TEST_CASE("crc: crc16-ccitt gives the published check value") {
     const uint8_t message[] = {'1', '2', '3', '4', '5', '6', '7', '8', '9'};
     CHECK(crc16_ccitt(message, 9) == 0x31C3);

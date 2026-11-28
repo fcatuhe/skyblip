@@ -5,23 +5,19 @@ class BriefingWordsTest < ActiveSupport::TestCase
   CONFIG = "products/common/services"
   REGISTRY = JSON.parse(Rails.root.join("../schemas/link.v1.json").read)
 
-  # INFO: fc 11nov26 what the device answers but the page never asks, so no pilot ever reads it
   NEVER_ASKED = %w[no_command no_version invalid].freeze
   UPDATE_NOTICES = %w[
     claimed window_closed older wrong_key wrong_product unmarked_image too_large not_image flash smp failed refused
     timeout link_lost not_back not_skyblip no_bluetooth no_file no_params shelf_failed needs_full recovering
     probation reverted image_refused settings_prior settings_defaults swap_unpowered went_dark_flat imu_writing not_activated
   ].freeze
-  # INFO: fc 12nov26 the page offers the registry's profiles by name, so it never sends one past stop
   NEVER_SENT = %w[out_of_range].freeze
   CAPTURE_NOTICES = %w[capture_armed capture_stopped expired cancelled prompt_pending refused_on_device].freeze
   SET_REFUSALS = %w[in_flight low_power expired cancelled prompt_pending refused_on_device small_mtu unknown_command out_of_range not_own_transponder not_own_flarm set_on_go].freeze
   PROMPT_REFUSALS = %w[expired cancelled prompt_pending refused_on_device claimed small_mtu].freeze
   SERVER_REFUSALS = %w[invalid unknown_server_key expired bad_signature other_key revoked_key daily_cap network_cap no_serial rate_limited unreachable failed].freeze
   ACTIVATION_NOTICES = %w[activated no_bluetooth not_skyblip link_lost failed refused].freeze
-  # INFO: fc 13nov26 a forget the unit never answers is a timeout, which trust.js names
   BROWSER_NOTICES = %w[untrusted invalid timeout].freeze
-  # INFO: fc 17nov26 the page asks an untrusted Bravo nothing and names a tag in range, and tango.js times out a silent Go
   PAIR_NEVER_ASKED = %w[untrusted out_of_range].freeze
   PAIR_NOTICES = %w[timeout].freeze
   GO_PAIRING = Rails.root.join("../firmware/products/skyblip_go/services/bravo.cpp")

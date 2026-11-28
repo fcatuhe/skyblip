@@ -1,7 +1,3 @@
-"""blip.py's protocols subcommand: the radio protocol versions a unit carries.
-
-    ./scripts/blip.py protocols
-"""
 import blip_frames as frames
 
 NAMES = {"adsb": "ADS-B", "adsl": "ADS-L", "alptas": "ALP-TAS"}

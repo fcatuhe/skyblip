@@ -15,7 +15,6 @@ namespace skyblip::flight {
 namespace {
 
 constexpr int64_t kMicrometresPerMetre = 1000000;
-// INFO: fc 20nov26 near 88 degrees of latitude easting stops scaling, far north of any flight
 constexpr int64_t kLatitudeCosineFloor = 512;
 
 int64_t latitude_cosine(int32_t latitude_1e7) {
@@ -77,7 +76,7 @@ Prediction carry(const Carried& motion, int32_t elapsed_ms) {
     return out;
 }
 
-}  // namespace
+}
 
 Prediction extrapolate(const model::Ownship& own, int32_t elapsed_ms) {
     Carried motion{};
@@ -94,7 +93,6 @@ Prediction extrapolate(const model::Ownship& own, int32_t elapsed_ms) {
     return carry(motion, elapsed_ms);
 }
 
-// INFO: fc 13sep26 ADS-L carries no turn rate, so a neighbour is carried straight (G.1.8, G.1.10)
 Prediction extrapolate(const model::AircraftObservation& observation, int32_t elapsed_ms) {
     Carried motion{};
     motion.latitude_1e7 = observation.latitude_1e7;
@@ -177,4 +175,4 @@ bool pressure_relative_altitude_m(const model::Ownship& own,
     return true;
 }
 
-}  // namespace skyblip::flight
+}

@@ -1,4 +1,3 @@
-// Two companion apps writing to a parked device, through the platform's link into the product.
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -12,7 +11,6 @@ using namespace skyblip;
 
 namespace {
 
-// INFO: fc 25sep26 the panel's modelled boot refresh is 95% of setup, and no write needs a panel
 constexpr ports::Capabilities kNoGlass =
     static_cast<ports::Capabilities>(static_cast<uint32_t>(platform::host::Platform::kFullyFitted) &
                                      ~static_cast<uint32_t>(ports::Capability::Display));
@@ -32,7 +30,6 @@ constexpr uint32_t kTaxiOutSeconds = 20;
 constexpr uint32_t kFlightSeconds = 80;
 constexpr uint32_t kTaxiInSeconds = 40;
 
-// One flight flown once, so every input boots onto a log partition with a session to read.
 const std::vector<uint8_t>& logbook() {
     static const std::vector<uint8_t> image = [] {
         Rig flight(kNoGlass);
@@ -45,7 +42,6 @@ const std::vector<uint8_t>& logbook() {
     return image;
 }
 
-// INFO: fc 25sep26 a longer write is refused by the ATT layer (hardware/platform/zephyr/link.cpp)
 void write(Rig& rig, uint16_t session_id, events::Endpoint endpoint, const uint8_t* bytes,
            size_t byte_count) {
     events::RxFrame frame{};
@@ -57,7 +53,6 @@ void write(Rig& rig, uint16_t session_id, events::Endpoint endpoint, const uint8
     rig.platform.link().push_rx(frame);
 }
 
-// The answer arms once the prompt has stood for the settle a press needs.
 void confirm_on_device(Rig& rig) {
     rig.run_for(common::PromptAnswer::kAnswerSettleMs);
     rig.press();
@@ -85,7 +80,7 @@ size_t act(Rig& rig, const uint8_t* input, size_t left) {
     return kWriteHeadBytes + frame_bytes;
 }
 
-}  // namespace
+}
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     Rig rig(kNoGlass);

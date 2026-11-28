@@ -1,4 +1,3 @@
-// A burst as the radio hands it over, named and decoded in the order TrafficService does.
 #include <fuzzer/FuzzedDataProvider.h>
 
 #include <cstddef>
@@ -36,7 +35,6 @@ struct Receiver {
     int32_t longitude_1e7;
 };
 
-// Raw sends the input's bytes, Sealed fixes their checksum, Encoded builds the frame from fields.
 enum class Sealing : uint8_t { Raw, Sealed, Encoded };
 
 void seal_adsl(uint8_t* frame, uint8_t bytes, bool build_status) {
@@ -51,7 +49,6 @@ void seal_adsl(uint8_t* frame, uint8_t bytes, bool build_status) {
     std::memcpy(frame, packet.data, bytes);
 }
 
-// ALP-TAS is encrypted under its second, so only an encoder gets a mutation past the key.
 void encode_alptas(FuzzedDataProvider& in, const Receiver& receiver, uint8_t* frame) {
     model::AircraftObservation observation{};
     observation.address = in.ConsumeIntegral<uint32_t>();
@@ -75,7 +72,6 @@ void encode_alptas(FuzzedDataProvider& in, const Receiver& receiver, uint8_t* fr
                                    receiver.utc_s + static_cast<uint32_t>(keyed_off_s));
 }
 
-// One M-band transmitter, then the chips past the shared sync window the radio consumed.
 size_t transmit_m_band(FuzzedDataProvider& in, Sealing sealing, const Receiver& receiver,
                        uint8_t* chips) {
     uint8_t frame[alptas::kFrameBytes]{};
@@ -106,7 +102,6 @@ size_t transmit_m_band(FuzzedDataProvider& in, Sealing sealing, const Receiver& 
     return protocol::kRxChipBytes;
 }
 
-// One parity over a G.3 packet: E.3.1's CRC-24, most significant byte first, or E.3.2's code.
 void seal_uplink(uint8_t* packet, int length, adsl::ErrorControl mode) {
     const int covered = length - adsl::uplink_parity_bytes(mode);
     if (mode == adsl::ErrorControl::Crc) {
@@ -123,7 +118,6 @@ void seal_uplink(uint8_t* packet, int length, adsl::ErrorControl mode) {
     parity.encode(block, packet + 1 + covered);
 }
 
-// A G.3 packet behind its D.1.1 length: raw, sealed by either parity, or encoded by adsl::Uplink.
 size_t transmit_uplink(FuzzedDataProvider& in, Sealing sealing, const Receiver& receiver,
                        uint8_t* packet) {
     const int count = in.ConsumeIntegralInRange<int>(0, adsl::kUplinkMaxTargets);
@@ -185,7 +179,7 @@ void hear_uplink(const uint8_t* packet, size_t bytes, const Receiver& receiver, 
                         protocol::AdslUplink::kMaxTargets, statistics);
 }
 
-}  // namespace
+}
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     FuzzedDataProvider in(data, size);

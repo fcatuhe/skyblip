@@ -76,7 +76,6 @@ void RadioService::record_dwell(const timing::SlotPlan& slot,
     context_.diagnostics.record(value, context_.instant(now_ms));
 }
 
-// INFO: fc 20sep26 a dwell the slot map never offered own-ship refuses nothing, so it names nothing
 diagnostics::Refusal RadioService::refusal_of(const timing::SlotPlan& slot,
                                               const timing::Transmitter::Attempt& attempt,
                                               bool armed, bool carries_tx) const {
@@ -108,4 +107,4 @@ void RadioService::log_refusal(radio::Verdict outcome, const timing::SlotPlan& s
     context_.diagnostics.record(entry);
 }
 
-}  // namespace skyblip::go
+}

@@ -33,7 +33,6 @@ mgmt_cb_return refuse(int32_t* error_code, bool* abort_more) {
     return MGMT_CB_ERROR_RC;
 }
 
-// INFO: fc 07sep26 img_mgmt state-write and erase hooks only notify, so every write is gated here
 mgmt_cb_return on_command(uint32_t event, mgmt_cb_return, int32_t* error_code, uint16_t*,
                           bool* abort_more, void* data, size_t data_size) {
     if (event != MGMT_EVT_OP_CMD_RECV || data == nullptr ||
@@ -45,7 +44,6 @@ mgmt_cb_return on_command(uint32_t event, mgmt_cb_return, int32_t* error_code, u
                                                               : refuse(error_code, abort_more);
 }
 
-// INFO: fc 26sep26 img_mgmt raises PENDING only once the last chunk is on flash
 mgmt_cb_return on_upload(uint32_t event, mgmt_cb_return, int32_t*, uint16_t*, bool*, void*,
                          size_t) {
     if (event == MGMT_EVT_OP_IMG_MGMT_DFU_PENDING)
@@ -63,8 +61,6 @@ mgmt_cb_return refuse_image(int32_t image_error, int32_t* error_code, uint16_t* 
     return MGMT_CB_ERROR_ERR;
 }
 
-// INFO: fc 03oct26 the version travels in the first chunk, so an older image is refused before the
-// rest
 bool older(const img_mgmt_upload_req& request, Dfu& slots) {
     dfu::ImageHeader incoming;
     ports::ImageVersion running;
@@ -73,7 +69,6 @@ bool older(const img_mgmt_upload_req& request, Dfu& slots) {
            dfu::version_refusal(running, incoming.version, slots.downgrade_allowed()) != nullptr;
 }
 
-// INFO: fc 27nov26 the window opened for one version, so another is refused before the rest
 bool unapproved(const img_mgmt_upload_req& request) {
     dfu::ImageHeader incoming;
     return dfu::read_header(request.img_data.value, request.img_data.len, incoming) &&
@@ -111,7 +106,6 @@ mgmt_callback g_command_callback{};
 mgmt_callback g_upload_callback{};
 mgmt_callback g_chunk_callback{};
 
-// INFO: fc 23sep26 installed before main() and before Bluetooth, while the gate is still closed
 int register_hooks() {
     g_command_callback.callback = on_command;
     g_command_callback.event_id = MGMT_EVT_OP_CMD_RECV;
@@ -129,5 +123,5 @@ int register_hooks() {
 
 SYS_INIT(register_hooks, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 
-}  // namespace
-}  // namespace skyblip::platform::zephyr
+}
+}

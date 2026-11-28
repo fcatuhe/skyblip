@@ -5,7 +5,7 @@ description: Find out what happened to a pilot who asks for help with the briefi
 
 # Help a pilot
 
-The briefing app keeps a journal of everything a browser does with a device, and posts it to skyBlip, so nobody has to ask the pilot to copy a report or describe their screen. `server/app/models/event/README.md`, "Answering a pilot", says what each event tells.
+The briefing app keeps a journal of everything a browser does with a device, and posts it to skyBlip, so nobody has to ask the pilot to copy a report or describe their screen. `server/app/models/event.rb` and its concerns say what each event holds.
 
 ## Find their story
 

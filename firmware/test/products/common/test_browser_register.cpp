@@ -1,4 +1,3 @@
-// A trusted browser activates a unit with no press, and the press an untrusted one needs trusts it.
 #include <string>
 
 #include "core/comms/link_registry.h"
@@ -12,7 +11,6 @@ using namespace skyblip;
 
 namespace {
 
-// INFO: fc 16nov26 what Chrome negotiates, wide enough for the registration frame
 constexpr uint16_t kChromePayloadBytes = 495;
 
 const crypto::Ed25519::Seed kBrowserSeed{0x42, 51};
@@ -93,11 +91,11 @@ struct Bench {
     }
 };
 
-}  // namespace
+}
 
 TEST_CASE("browser register: a trusted browser's register answers the registration at once") {
     Bench bench;
-    REQUIRE(bench.prove(/*trusted=*/true).find("\"trusted\"") != std::string::npos);
+    REQUIRE(bench.prove(true).find("\"trusted\"") != std::string::npos);
     bench.challenge();
     const std::string answer = bench.register_with(bench.vectors.text("register_signature"));
     CHECK(answer.rfind("{\"command\":\"registration\"", 0) == 0);
@@ -106,7 +104,7 @@ TEST_CASE("browser register: a trusted browser's register answers the registrati
 
 TEST_CASE("browser register: trust skips the press, never the nonce or the server's signature") {
     Bench bench;
-    bench.prove(/*trusted=*/true);
+    bench.prove(true);
     CHECK(bench.register_with(bench.vectors.text("register_signature")) == refusal("no_session"));
     bench.challenge();
     std::string forged = bench.vectors.text("register_signature");
@@ -122,7 +120,7 @@ TEST_CASE("browser register: trust skips the press, never the nonce or the serve
 TEST_CASE("browser register: the press that allows an untrusted browser's register trusts it" *
           doctest::test_suite("main")) {
     Bench bench;
-    REQUIRE(bench.prove(/*trusted=*/false).find("\"untrusted\"") != std::string::npos);
+    REQUIRE(bench.prove(false).find("\"untrusted\"") != std::string::npos);
     bench.challenge();
     bench.register_with(bench.vectors.text("register_signature"));
     REQUIRE(bench.config().pending() == common::Pending::Register);

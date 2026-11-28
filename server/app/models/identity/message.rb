@@ -1,7 +1,6 @@
 module Identity::Message
   extend self
 
-  # INFO: fc 15nov26 the codes schemas/link.v1.json gives product and variant, one byte each in a signed message
   PRODUCTS = { "go" => 0, "bravo" => 1 }.freeze
   VARIANTS = { "standard" => 0, "plus" => 1 }.freeze
 
@@ -14,7 +13,6 @@ module Identity::Message
       [ release ? 1 : 0, PRODUCTS.fetch(product), VARIANTS.fetch(variant), bluetooth_tag ].pack("C3n") + version.b
   end
 
-  # INFO: fc 25nov26 firmware as old as v0.8.0 signs this one, so it stays until activation refuses that firmware
   def registration_v1(device_id:, public_key:, unit_nonce:, server_nonce:, server_key_id:, release:, version:)
     label("registration") + bytes(device_id, public_key, unit_nonce, server_nonce, server_key_id) + [ release ? 1 : 0 ].pack("C") + version.b
   end

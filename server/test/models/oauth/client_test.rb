@@ -1,7 +1,6 @@
 require "test_helper"
 
 class OAuth::ClientTest < ActiveSupport::TestCase
-  # Each of these is a client_id an attacker could give to point skyBlip at an address, or a page, of their choosing.
   test "only a listed document is fetched, not another page on the same host" do
     [ "https://claude.ai/oauth/other-client-metadata", "https://chatgpt.com/oauth/client.json",
       "http://claude.ai/oauth/claude-code-client-metadata", "https://claude.ai/oauth/claude-code-client-metadata/",
@@ -26,7 +25,6 @@ class OAuth::ClientTest < ActiveSupport::TestCase
     end
   end
 
-  # RFC 8252 7.3: the agent listens on whatever loopback port is free, so the port alone may differ.
   test "a loopback redirect matches on any port, and on nothing else" do
     client = native_client
 

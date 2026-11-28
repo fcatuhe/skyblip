@@ -2,7 +2,6 @@
 
 namespace skyblip::go {
 
-// INFO: fc 27nov26 on the ground only, so a wingman's FLARM in the air is never proposed
 FlarmDetected ScreenService::flarm_detected() const {
     FlarmDetected out;
     out.state = FlarmDetection::Airborne;
@@ -21,7 +20,6 @@ FlarmDetected ScreenService::flarm_detected() const {
     return out;
 }
 
-// INFO: fc 27nov26 a press stores what the glass showed, while the Go still hears exactly it
 FlarmDetected ScreenService::flarm_to_store(const FlarmDetected& shown) const {
     const FlarmDetected now = flarm_detected();
     if (shown.state == FlarmDetection::Heard && same_flarm(shown, now)) return shown;
@@ -31,7 +29,6 @@ FlarmDetected ScreenService::flarm_to_store(const FlarmDetected& shown) const {
     return unseen;
 }
 
-// INFO: fc 27nov26 once a boot, for a FLARM ID the Go does not hold: a new aircraft or a first one
 bool ScreenService::new_flarm(const FlarmDetected& detected) const {
     return detected.state == FlarmDetection::Heard && detected.id != settings_.flarm_id;
 }
@@ -42,4 +39,4 @@ void ScreenService::use_noticed_flarm() {
     config_.note_settings_changed();
 }
 
-}  // namespace skyblip::go
+}
