@@ -39,6 +39,7 @@ jobs:
               - '.github/test/**'
               - 'lib/deploy_order.rb'
               - 'scripts/deploy_order.rb'
+              - 'scripts/check_tla.rb'
             protocol:
               - 'firmware/**'
               - 'scripts/**'
@@ -84,6 +85,24 @@ jobs:
         run: ruby ../scripts/check_comments.rb
       - name: Check the app eager loads without the development bundle
         run: bin/eager_load_check
+
+  tla:
+    name: TLA+ models checked with TLC
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: TLC 1.7.4, held to its digest
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/tla2tools.jar" https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
+      - name: each model holds, and each configuration of the code as it was breaks
+        run: ruby ../scripts/check_tla.rb "$RUNNER_TEMP/tla2tools.jar" test/tla
 
   test:
     name: test
@@ -202,7 +221,7 @@ jobs:
 
   passed:
     name: server passed
-    needs: [changes, checks, test, system-test]
+    needs: [changes, checks, test, system-test, tla]
     if: always()
     runs-on: ubuntu-26.04-arm
     steps:

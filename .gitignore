@@ -14,3 +14,5 @@ compile_commands.json
 __pycache__/
 firmware/test/tla/states/
 firmware/test/tla/*_TTrace_*.tla
+server/test/tla/states/
+server/test/tla/*_TTrace_*.tla
