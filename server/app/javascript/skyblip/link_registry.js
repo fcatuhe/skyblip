@@ -371,6 +371,11 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 12,
           "type": "enum",
           "enum": "no_tx"
+        },
+        {
+          "name": "charged",
+          "number": 13,
+          "type": "boolean"
         }
       ]
     },
@@ -2348,6 +2353,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "satellites",
           "number": 23,
           "type": "unsigned"
+        },
+        {
+          "name": "charged",
+          "number": 24,
+          "type": "boolean"
         }
       ]
     },

@@ -404,6 +404,7 @@ NearbyBravo ScreenService::nearby_bravo() const {
     if (health != nullptr) {
         bravo.battery_percent = health->battery_percent;
         bravo.charging = health->charging;
+        bravo.charged = health->charged;
         bravo.stage = health->gnss_stage;
         bravo.satellites = health->satellites;
     }

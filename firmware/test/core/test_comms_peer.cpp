@@ -459,6 +459,25 @@ TEST_CASE("peer frames: Bravo's health carries its firmware, its cell and its re
     CHECK(read.value().frame_rate_hz == std::optional<uint32_t>(412));
 }
 
+// A Bravo from before charged sends none, which a Go reads as a charge that has not ended.
+TEST_CASE("peer frames: Bravo's health says its charge ended, and an older Bravo's says nothing") {
+    comms::PeerHealth health{};
+    health.charged = true;
+    uint8_t frame[comms::kPeerPayloadFloorBytes];
+    int bytes = comms::write_health(health, frame, sizeof(frame));
+    Result<comms::PeerHealth> read =
+        comms::read_health(ConstByteSpan(frame, static_cast<size_t>(bytes)));
+    REQUIRE(read.ok());
+    CHECK(read.value().charged);
+    CHECK_FALSE(read.value().charging);
+
+    health.charged = false;
+    bytes = comms::write_health(health, frame, sizeof(frame));
+    read = comms::read_health(ConstByteSpan(frame, static_cast<size_t>(bytes)));
+    REQUIRE(read.ok());
+    CHECK_FALSE(read.value().charged);
+}
+
 TEST_CASE(
     "peer frames: Bravo's health carries its receiver's stage, and its satellites once fixed") {
     comms::PeerHealth health{};

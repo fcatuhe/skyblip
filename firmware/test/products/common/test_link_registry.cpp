@@ -306,6 +306,17 @@ void speak_bravo_config(platform::host::Link& link) {
     config.on_rx(config_frame("{\"command\":\"get\"}"));
 }
 
+void speak_bravo_charged(platform::host::Link& link) {
+    bravo::Settings settings = bravo::defaults();
+    bravo::SettingsStore store(settings);
+    common::ConfigService config(link, store);
+    link.raise_link(1);
+    power::BatteryState full{};
+    full.external_power = true;
+    full.charged = true;
+    config.set_battery_state(full, power::PowerLevel::Normal);
+}
+
 }  // namespace
 
 // The registry's keys and flags were written from the code: this holds them to what it writes.
@@ -320,6 +331,9 @@ TEST_CASE("link registry: every frame the unit sends carries its keys, types and
     platform::host::Link bench;
     speak_bravo_config(bench);
     witness.hold(bench);
+    platform::host::Link charger;
+    speak_bravo_charged(charger);
+    witness.hold(charger);
     CHECK(witness.unheard() == std::vector<std::string>{});
 }
 

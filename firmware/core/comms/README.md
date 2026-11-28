@@ -59,7 +59,7 @@ A staged `set` asks the power rule at the door and again at the press, and reach
 
 ## The status reply
 
-`status` is the one frame the device also sends unasked: on a change of the flight state, on a charging flip, a level change or a five-percent step of the cell, on a change of a paired Go's view of its Bravo (What the Go makes of its Bravo), of the transponder Bravo names on the ground, and of the reason beside the Go's `NO TX` (`../timing/README.md`, The transmit gate). So a page that holds its buttons in flight learns it landed without polling. It carries what a pilot's screen shows and nothing a bench reads, because it must fit `kSmallestSupportedPayloadBytes`, 182 bytes, at its widest, and a field that does not fit refuses the frame.
+`status` is the one frame the device also sends unasked: on a change of the flight state, on a flip of `charging` or `charged`, a level change or a five-percent step of the cell, on a change of a paired Go's view of its Bravo (What the Go makes of its Bravo), of the transponder Bravo names on the ground, and of the reason beside the Go's `NO TX` (`../timing/README.md`, The transmit gate). So a page that holds its buttons in flight learns it landed without polling. It carries what a pilot's screen shows and nothing a bench reads, because it must fit `kSmallestSupportedPayloadBytes`, 182 bytes, at its widest, and a field that does not fit refuses the frame.
 
 A status without the transponder is 20 bytes at its widest, so it fits a central that never exchanged its MTU. Key 7, `die_temperature_c`, left it for that budget and is retired. A unit on the ground that hears its transponder adds `own_transponder`, its callsign and its category, for 38 bytes, which a 20-byte link drops and counts.
 

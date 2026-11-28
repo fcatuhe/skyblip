@@ -375,6 +375,16 @@ TEST_CASE("nearby page: a Bravo with no link reads no cell, and one on its cable
     CHECK(reads_right_of(charging, kNearbyBatteryEnd, kBravoY, "CHG", kNearbyScale));
 }
 
+// Bravo reads its charger's status pin, so the Go can say its charge ended.
+TEST_CASE("nearby page: a Bravo whose charge ended on its cable reads FULL") {
+    NearbySnapshot snapshot = paired(nullptr, 0);
+    snapshot.bravo.charged = true;
+    snapshot.bravo.battery_percent.reset();
+    Glass canvas;
+    draw_nearby(canvas, snapshot);
+    CHECK(reads_right_of(canvas, kNearbyBatteryEnd, kBravoY, "FULL", kNearbyScale));
+}
+
 TEST_CASE("nearby page: a live Bravo from before gnss_stage reads no satellites, not a word") {
     NearbySnapshot snapshot = paired(nullptr, 0);
     snapshot.bravo.stage.reset();

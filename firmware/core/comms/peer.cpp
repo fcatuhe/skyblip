@@ -253,9 +253,11 @@ bool read_own_transponder(const cbor::Reader& reader, PeerHealth& health) {
 // INFO: fc 15nov26 a Bravo from before these keys sends none of them, which reads as no reading
 bool read_bravo_status(const cbor::Reader& reader, PeerHealth& health) {
     uint32_t percent = 0, level = 0, rate = 0;
-    bool charged = false, levelled = false, rated = false, percented = false;
+    bool charging_sent = false, charged_sent = false, levelled = false, rated = false,
+         percented = false;
     if (!take(reader.read_unsigned(link::health_key::kBatteryPercent), percent, percented) ||
-        !take(reader.read_boolean(link::health_key::kCharging), health.charging, charged) ||
+        !take(reader.read_boolean(link::health_key::kCharging), health.charging, charging_sent) ||
+        !take(reader.read_boolean(link::health_key::kCharged), health.charged, charged_sent) ||
         !take(reader.read_unsigned(link::health_key::kPowerLevel), level, levelled) ||
         !take(reader.read_unsigned(link::health_key::kFrameRateHz), rate, rated))
         return false;
@@ -371,6 +373,7 @@ int write_health(const PeerHealth& health, uint8_t* out, int capacity) {
                             *health.dismissed_announcement);
     if (health.gnss_stage) writer.add_code(link::health_key::kGnssStage, *health.gnss_stage);
     if (health.satellites) writer.add_unsigned(link::health_key::kSatellites, *health.satellites);
+    if (health.charged) writer.add_boolean(link::health_key::kCharged, true);
     return writer.finish();
 }
 

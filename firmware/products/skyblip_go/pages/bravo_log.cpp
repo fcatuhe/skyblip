@@ -65,6 +65,7 @@ void draw_title(ui::Canvas& canvas, const BravoLogSnapshot& snapshot) {
 int format_cell(char* out, const comms::PeerHealth& health) {
     int written = format_string(out, "BAT ");
     if (health.charging) return written + format_string(out + written, "CHG");
+    if (health.charged) return written + format_string(out + written, "FULL");
     if (!health.battery_percent) return written + format_string(out + written, "--");
     written += format_unsigned(out + written, *health.battery_percent);
     return written + format_string(out + written, "%");

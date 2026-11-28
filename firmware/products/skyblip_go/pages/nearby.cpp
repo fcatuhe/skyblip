@@ -27,9 +27,10 @@ void figure(ui::Canvas& canvas, int x_end, int y, const char* value, const char*
     canvas.draw_text(x - text_cells(value) * kNearbyCellWidth, y, value, true, kNearbyScale);
 }
 
-void battery(ui::Canvas& canvas, int y, std::optional<uint8_t> percent, bool charging) {
-    if (charging) {
-        right_aligned(canvas, kNearbyBatteryEnd, y, "CHG", kNearbyScale);
+void battery(ui::Canvas& canvas, int y, std::optional<uint8_t> percent, bool charging,
+             bool charged) {
+    if (charging || charged) {
+        right_aligned(canvas, kNearbyBatteryEnd, y, charging ? "CHG" : "FULL", kNearbyScale);
         return;
     }
     if (!percent) {
@@ -54,9 +55,10 @@ void satellites_and_traffic(ui::Canvas& canvas, int y, std::optional<uint8_t> sa
 }
 
 void unit_row(ui::Canvas& canvas, int y, const char* label, std::optional<uint8_t> percent,
-              bool charging, const char* word, std::optional<uint8_t> satellites, int traffic) {
+              bool charging, bool charged, const char* word, std::optional<uint8_t> satellites,
+              int traffic) {
     canvas.draw_text(kNearbyIdX, y, label, true, kNearbyScale);
-    battery(canvas, y, percent, charging);
+    battery(canvas, y, percent, charging, charged);
     if (word != nullptr)
         right_aligned(canvas, kNearbyRelativeAltitudeEnd, y, word, kNearbyScale);
     else
@@ -90,14 +92,14 @@ const char* bravo_word(const NearbyBravo& bravo) {
 }
 
 void draw_units(ui::Canvas& canvas, const NearbySnapshot& snapshot) {
-    unit_row(canvas, kNearbyUnitY, "GO", snapshot.go.battery_percent, snapshot.go.charging,
+    unit_row(canvas, kNearbyUnitY, "GO", snapshot.go.battery_percent, snapshot.go.charging, false,
              go_word(snapshot), snapshot.go.satellites, snapshot.go.traffic);
     const NearbyBravo& bravo = snapshot.bravo;
     if (bravo.state == comms::BravoState::Unpaired) return;
     const bool heard = bravo.heard && bravo.state != comms::BravoState::LinkDown;
     unit_row(canvas, kNearbyUnitY + kNearbyLineHeight, "B",
              heard ? bravo.battery_percent : std::nullopt, heard && bravo.charging,
-             bravo_word(bravo), bravo.satellites, bravo.traffic);
+             heard && bravo.charged, bravo_word(bravo), bravo.satellites, bravo.traffic);
 }
 
 void banner(ui::Canvas& canvas, int y, const char* text) {

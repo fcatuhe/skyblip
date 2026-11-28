@@ -121,7 +121,7 @@ The footer readings share one baseline, 4 px off the bottom of the glass, as the
 
 A unit row reads the unit's letter, its cell, the satellites its fix uses and the traffic its own radio holds: `GO 87% 11 SAT 9 TFC`. A pilot checks it before taxiing, and a Bravo in a bag has no other glass. The two `TFC` figures split the table by source, Bravo's being `traffic::TrafficTable::count_of(model::Source::Adsb)`, and together count every emitter, formation included, so a radio gone quiet shows its own `0`. The satellites are those in the solution, GGA's count, from `model::Ownship::satellites` and from `health` (`../../skyblip_bravo/README.md`, What Bravo serves), because satellites in view need GSV, which only the `satellites` page asks for. A Bravo built before a key reads `--` for it.
 
-When a unit has something to say, a word replaces its satellites and traffic, flush right: the receiver's stage without a fix, `GPS OFF`, `MOVE OUT` or `FINDS FIX` (`core/gnss/README.md`), `TX OFF` for a Go with a fix that does not transmit (NO TX), and for Bravo `NO LINK`, `RX DOWN`, or its `gnss_stage`. A Bravo built before `gnss_stage` reads `MOVE OUT` without UTC, as on its radar corner. A lost Bravo's cell reads `--`, and a unit on its cable `CHG`. Nothing is reversed, because black means nothing on this page. The widest word, `FINDS FIX`, holds the stage words to nine characters.
+When a unit has something to say, a word replaces its satellites and traffic, flush right: the receiver's stage without a fix, `GPS OFF`, `MOVE OUT` or `FINDS FIX` (`core/gnss/README.md`), `TX OFF` for a Go with a fix that does not transmit (NO TX), and for Bravo `NO LINK`, `RX DOWN`, or its `gnss_stage`. A Bravo built before `gnss_stage` reads `MOVE OUT` without UTC, as on its radar corner. A lost Bravo's cell reads `--`, and a unit on its cable `CHG`. A Bravo whose charger says the charge ended reads `FULL`. The Go's own row never does, because its charger pin does not reach the SoC. Nothing is reversed, because black means nothing on this page. The widest word, `FINDS FIX`, holds the stage words to nine characters.
 
 The heads stand flush with the figures they name: `SRC ID` left, `DIST` and `ALT` right. No unit is printed, since the unit is a setting named on the menu. With nothing to list, `NO TRAFFIC` or `NO FIX` stands centred on the second row under the heads.
 
@@ -174,7 +174,7 @@ The second line explains the stamps. `PPS LOCK`, `PPS HOLD 12` and `PPS NONE` sa
 `bravo_log` is where a pilot reads a paired Bravo, which has no glass, from the `BRAVO LOG` row of the `DIAGNOSTICS` menu. It is `radio_log` for the frames Bravo forwards, under a three-line head.
 
 1. The tag, `BRAVO 3F2A`, and on the right the Go's verdict: `LIVE`, `WAIT`, `LINK DOWN`, `RECEIVER DOWN`, `NO UTC`, or `NOT PAIRED` on a Go with no pin.
-2. The image Bravo runs, `FW 0.4.1+1702`, and its cell: `BAT 80%`, `BAT CHG` on the cable or `BAT --` with no reading.
+2. The image Bravo runs, `FW 0.4.1+1702`, and its cell: `BAT 80%`, `BAT CHG` on the cable, `BAT FULL` once its charger says the charge ended, or `BAT --` with no reading.
 3. Its 1090 MHz receiver, `1090 412/S` for the frames handed up in the last second or `1090 OFF`, and on the right `B 14 IN 1234 OUT 2`: the ADS-B aircraft in the table, the frames folded since boot, and the frames refused or unplaced, once there are any.
 
 The readings come from Bravo's last fresh `health` (`../../skyblip_bravo/README.md`), so a lost Bravo keeps its state word and loses the figures.

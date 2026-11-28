@@ -159,6 +159,7 @@ enum : uint32_t {
     kOwnTransponderCallsign = 10,
     kOwnTransponderCategory = 11,
     kNoTx = 12,
+    kCharged = 13,
 };
 }
 
@@ -492,6 +493,7 @@ enum : uint32_t {
     kDismissedAnnouncement = 21,
     kGnssStage = 22,
     kSatellites = 23,
+    kCharged = 24,
 };
 }
 
