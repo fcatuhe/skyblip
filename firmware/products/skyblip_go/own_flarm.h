@@ -16,8 +16,9 @@ class OwnFlarm {
     // TODO: fc 27nov26 unverified until a cockpit capture measures our FLARM and a neighbour's
     static constexpr int8_t kLoudFloorDbm = -50;
     static constexpr int kLeadDb = 10;
-    // INFO: fc 27nov26 three ADS-L ground positions, which come one every 9 to 11 s
-    static constexpr uint32_t kLeadHoldMs = 30000;
+    // INFO: fc 28nov26 as Bravo holds its transponder, so both units propose alike
+    static constexpr uint32_t kLeadHoldMs = 10000;
+    static constexpr int kLeadHoldSamples = 10;
     // INFO: fc 27nov26 an ADS-L ground position comes every 9 to 11 s, so 25 s quiet is two missed
     static constexpr uint32_t kEmitterMaxAgeMs = 25000;
     static constexpr int kTrackedEmitters = 8;
@@ -42,7 +43,7 @@ class OwnFlarm {
     struct Nothing {};
 
     traffic::Aboard<Nothing, kTrackedEmitters> aboard_{
-        {kLoudFloorDbm, kLeadDb, kLeadHoldMs, kEmitterMaxAgeMs}};
+        {kLoudFloorDbm, kLeadDb, kLeadHoldMs, kLeadHoldSamples, kEmitterMaxAgeMs}};
 };
 
 }  // namespace skyblip::go

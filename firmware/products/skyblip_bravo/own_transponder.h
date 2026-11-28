@@ -17,6 +17,8 @@ class OwnTransponder {
     static constexpr int8_t kLoudFloorDbm = -30;
     static constexpr int kLeadDb = 10;
     static constexpr uint32_t kLeadHoldMs = 10000;
+    // INFO: fc 28nov26 a busy sky levels one frame in eleven, so 10 s alone may rest on two
+    static constexpr int kLeadHoldSamples = 10;
     // INFO: fc 13nov26 a transponder squitters about six times a second, so 5 s quiet is gone
     static constexpr uint32_t kEmitterMaxAgeMs = 5000;
     static constexpr int kTrackedEmitters = 8;
@@ -33,7 +35,7 @@ class OwnTransponder {
     };
 
     traffic::Aboard<Identified, kTrackedEmitters> aboard_{
-        {kLoudFloorDbm, kLeadDb, kLeadHoldMs, kEmitterMaxAgeMs}};
+        {kLoudFloorDbm, kLeadDb, kLeadHoldMs, kLeadHoldSamples, kEmitterMaxAgeMs}};
 };
 
 }  // namespace skyblip::bravo

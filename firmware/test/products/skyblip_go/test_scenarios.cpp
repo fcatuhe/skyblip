@@ -190,7 +190,8 @@ TEST_CASE("scenario: the Go names the FLARM aboard and proposes it, not the one 
     REQUIRE(simulator.setup() == Status::Ok);
     REQUIRE(simulator.load_file("scenarios/own_flarm.json"));
     const simulator::ScenarioAircraft& aboard = simulator.scenario().aircraft.front();
-    simulator.run(simulator.scenario().duration_ms);
+    // A fix in a few seconds, then 10 s and 10 readings, inside the notice's 30 s.
+    simulator.run(25000);
     CHECK(simulator.world().failures() == 0);
     const bus::State& state = simulator.product().state();
     REQUIRE(state.flight.confirmed_state == flight::FlightState::Ground);

@@ -32,6 +32,7 @@ struct AboardTuning {
     int8_t loud_floor_dbm;
     int lead_db;
     uint32_t lead_hold_ms;
+    int lead_hold_samples;
     uint32_t emitter_max_age_ms;
 };
 
@@ -49,9 +50,10 @@ class Aboard {
 
     explicit constexpr Aboard(const AboardTuning& tuning) : tuning_(tuning) {}
 
-    // INFO: fc 27nov26 a frame with no level only writes to an emitter already tracked
+    // INFO: fc 28nov26 a frame with no level keeps a tracked emitter heard at its last level
     Detail* hear(uint32_t key, bool level_valid, int8_t level_dbm, uint32_t now_ms) {
         Emitter* emitter = find(key);
+        if (emitter == nullptr && !level_valid) return nullptr;
         if (level_valid) {
             const int32_t level = level_dbm * kSixteenths;
             if (emitter == nullptr) {
@@ -61,9 +63,11 @@ class Aboard {
                 emitter->level_sixteenths_dbm +=
                     (level - emitter->level_sixteenths_dbm) / kLevelDampingSamples;
             }
-            emitter->heard_ms = now_ms;
+            if (leading_ && key == leader_key_ && leading_samples_ < tuning_.lead_hold_samples)
+                leading_samples_++;
         }
-        return emitter == nullptr ? nullptr : &emitter->detail;
+        emitter->heard_ms = now_ms;
+        return &emitter->detail;
     }
 
     // INFO: fc 13nov26 a quiet emitter is freed, so its age never wraps round to live again
@@ -80,8 +84,10 @@ class Aboard {
             leading_ = true;
             leader_key_ = loudest->key;
             leading_since_ms_ = now_ms;
+            leading_samples_ = 0;
         }
-        held_ = now_ms - leading_since_ms_ >= tuning_.lead_hold_ms;
+        held_ = now_ms - leading_since_ms_ >= tuning_.lead_hold_ms &&
+                leading_samples_ >= tuning_.lead_hold_samples;
     }
 
     const Emitter* held() const {
@@ -148,6 +154,7 @@ class Aboard {
     std::array<Emitter, Tracked> emitters_{};
     uint32_t leader_key_{0};
     uint32_t leading_since_ms_{0};
+    int leading_samples_{0};
     bool leading_{false};
     bool held_{false};
 };

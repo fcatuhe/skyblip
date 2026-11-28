@@ -13,7 +13,7 @@ using namespace skyblip::traffic;
 
 namespace {
 
-constexpr AboardTuning kTuning{-50, 10, 3000, 2500};
+constexpr AboardTuning kTuning{-50, 10, 3000, 4, 2500};
 constexpr uint32_t kOwn = 1;
 constexpr uint32_t kNeighbour = 2;
 constexpr uint32_t kStepMs = 500;
@@ -86,6 +86,34 @@ TEST_CASE("aboard: an emitter gone quiet is forgotten, and a new leader starts i
     CHECK(named(detector) == 0);
     listen(detector, now_ms, kTuning.lead_hold_ms, 0, -40);
     CHECK(named(detector) == kNeighbour);
+}
+
+// One reading in a while, as Bravo gets on a busy field: the time alone is not enough.
+TEST_CASE("aboard: the leader is named only once it has given the readings the hold asks for") {
+    Detector detector{kTuning};
+    uint32_t now_ms = 1000;
+    // The reading that makes it the leader comes before its hold, so the hold takes one more.
+    for (int reading = 0; reading <= kTuning.lead_hold_samples; reading++) {
+        CHECK(named(detector) == 0);
+        (void)detector.hear(kOwn, true, -20, now_ms);
+        detector.tick(now_ms);
+        now_ms += kTuning.emitter_max_age_ms;
+    }
+    CHECK(named(detector) == kOwn);
+}
+
+// A neighbour whose frames carry no level still stands against the lead at its last level.
+TEST_CASE("aboard: a frame with no level keeps a neighbour in the lead check") {
+    Detector detector{kTuning};
+    uint32_t now_ms = 1000;
+    (void)detector.hear(kNeighbour, true, -25, now_ms);
+    for (uint32_t spent = 0; spent < 3 * kTuning.lead_hold_ms; spent += kStepMs) {
+        (void)detector.hear(kOwn, true, -20, now_ms);
+        (void)detector.hear(kNeighbour, false, 0, now_ms);
+        detector.tick(now_ms);
+        now_ms += kStepMs;
+    }
+    CHECK(named(detector) == 0);
 }
 
 TEST_CASE("aboard: a frame with no level writes only to an emitter already tracked") {

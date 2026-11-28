@@ -1,6 +1,6 @@
 # firmware/test/tla
 
-Two TLA+ specifications of the state machines that decide what a unit takes for the aircraft's own, checked with TLC. They model the code as it runs, not a design, so a change to `core/traffic/aboard.h` or to the notices and menus of `products/skyblip_go/services/screen*.cpp` changes them too. CI does not run them, because TLC needs Java.
+Two TLA+ specifications of the state machines that decide what a unit takes for the aircraft's own, checked with TLC. `Aboard.tla` predates two rules of `traffic::Aboard`: the hold also counts readings with a level, and a frame with no level keeps an emitter heard. They model the code as it runs, not a design, so a change to `core/traffic/aboard.h` or to the notices and menus of `products/skyblip_go/services/screen*.cpp` changes them too. CI does not run them, because TLC needs Java.
 
 | Spec | What it models | What TLC checks |
 |---|---|---|

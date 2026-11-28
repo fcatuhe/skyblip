@@ -290,6 +290,7 @@ in `firmware/products/skyblip_go/settings.h`.
 | `kClaimMaxAgeMs` | 4000 (4 s) | milliseconds | MaxAge | a fix period, a second of unknown phase and two claim periods, one lost |
 | `kTargetUpdateFloorMs` | 500 | milliseconds | Floor | schemas/link.v1.json observation: two frames a second for a target at most |
 | `kLeadHoldMs` | 10000 (10 s) | milliseconds | Hold | [README](../firmware/products/skyblip_bravo/README.md) argues it |
+| `kLeadHoldSamples` | 10 | samples | Hold | a busy sky levels one frame in eleven, so 10 s alone may rest on two |
 | `kEmitterMaxAgeMs` | 5000 (5 s) | milliseconds | MaxAge | a transponder squitters about six times a second, so 5 s quiet is gone |
 | `kRequestWindowMs` | 30000 (30 s) | milliseconds | Window | #192's proposal, a press within 30 s | 14nov26 the Go's kAnswerCeilingMs waits as long |
 | `kOfferWindowMs` | 30000 (30 s) | milliseconds | Window | room for a Go that pinned on the health and lost the link to reconnect |
@@ -310,7 +311,8 @@ in `firmware/products/skyblip_go/settings.h`.
 
 | Constant | Value | Unit | Mechanism | Why |
 |---|---|---|---|---|
-| `kLeadHoldMs` | 30000 (30 s) | milliseconds | Hold | three ADS-L ground positions, which come one every 9 to 11 s |
+| `kLeadHoldMs` | 10000 (10 s) | milliseconds | Hold | as Bravo holds its transponder, so both units propose alike |
+| `kLeadHoldSamples` | 10 | samples | Hold | [README](../firmware/products/skyblip_go/README.md) argues it |
 | `kEmitterMaxAgeMs` | 25000 (25 s) | milliseconds | MaxAge | an ADS-L ground position comes every 9 to 11 s, so 25 s quiet is two missed |
 | `kRefusalParkCeilingMs` | 6000 (6 s) | milliseconds | Ceiling | a full frame is 2.6 s of BUSY on this panel, and a refusal waits out two |
 | `kRadioParkCeilingMs` | 2000 (2 s) | milliseconds | Ceiling | the request wakes every executor wait, so only a radio that hangs takes 2 s |
@@ -440,4 +442,4 @@ in `firmware/products/skyblip_go/settings.h`.
 | `kServiceSilenceCeilingMs` | 5000 (5 s) | milliseconds | Ceiling | five hundred passes without progress: nothing healthy is that slow |
 | `kRadioRxSilenceCeilingMs` | 30000 (30 s) | milliseconds | Ceiling | - |
 
-295 constants over 26 folders.
+297 constants over 26 folders.
