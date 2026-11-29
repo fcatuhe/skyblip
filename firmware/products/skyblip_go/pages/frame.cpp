@@ -109,10 +109,6 @@ int body_height(const BodyLine* lines, int count) {
     return height;
 }
 
-int body_top(Heading heading, bool keys, const BodyLine* lines, int count) {
-    return body_top_above(heading, keys ? kKeyTop : kGlassHeight, lines, count);
-}
-
 int body_top_above(Heading heading, int bottom, const BodyLine* lines, int count) {
     const int rule_y = heading == Heading::Interrupt ? kInterruptRuleY : kOpenedRuleY;
     const int top = rule_y + 1;

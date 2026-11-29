@@ -68,10 +68,7 @@ struct BodyLine {
     int scale{kFrameScale};
 };
 
-constexpr int kMaxBodyLines = 12;
-
 int body_height(const BodyLine* lines, int count);
-int body_top(Heading heading, bool keys, const BodyLine* lines, int count);
 int body_top_above(Heading heading, int bottom, const BodyLine* lines, int count);
 void draw_body(ui::Canvas& canvas, Heading heading, bool keys, const BodyLine* lines, int count);
 void draw_body_above(ui::Canvas& canvas, Heading heading, int bottom, const BodyLine* lines,

@@ -163,7 +163,6 @@ const char* field_button_verb(const CallsignSnapshot& snapshot);
 void draw_callsign(ui::Canvas& canvas, const CallsignSnapshot& snapshot);
 
 constexpr const char* kAircraftAddressClearLines[] = {"YOUR TRANSPONDER", "SHOWS AS", "TRAFFIC"};
-constexpr int kAircraftAddressClearLineCount = 3;
 constexpr const char* kFlarmClearOwner = "YOUR FLARM";
 
 struct ClearSnapshot {
