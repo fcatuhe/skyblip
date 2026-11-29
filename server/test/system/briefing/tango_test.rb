@@ -54,6 +54,37 @@ class Briefing::TangoTest < ApplicationSystemTestCase
     end
   end
 
+  test "a Bravo taken from another Go moves under the new Go in the list as soon as they pair" do
+    in_range a_go(bluetoothTag: 0x1b2c), a_bravo(name: "skyBlip Bravo 5C1D", bluetoothTag: 0x5c1d, pairedTag: 0x0a0b),
+      a_go(name: "skyBlip Go 00012B", bluetoothTag: 0x0a0b, pairedTag: 0x5c1d)
+    on_the_shelf do
+      connect_both
+      page.execute_script("fakeFleet.pick = 'Go 00012B'")
+      find(".fleet-connect-new").click
+      assert_on_unit "Go 00012B"
+      find(".fleet-unit-link", text: "Go 00012A").click
+      assert_on_unit "Go 00012A"
+      assert_selector ".fleet--rail .fleet-unit.has-partners", text: "Go 00012B"
+
+      click_button "Pair with Bravo 5C1D"
+      assert_selector ".tango", text: "Press the button on Go 00012A to confirm."
+      page.execute_script("#{unit("Go 00012A")}.press()")
+      assert_selector ".tango", text: "Press the button on Bravo 5C1D"
+      page.execute_script("#{unit("Bravo 5C1D")}.pressPairing()")
+      assert_selector ".tango", text: "Paired. Go 00012A shows the ADS-B traffic Bravo 5C1D hears."
+      within ".fleet--rail" do
+        assert_selector ".fleet-unit.has-partners", text: "Go 00012A" do
+          assert_selector ".fleet-partners .fleet-unit-name", text: "Bravo 5C1D"
+        end
+        assert_no_selector ".fleet-unit.has-partners", text: "Go 00012B"
+      end
+
+      find(".fleet-unit-link", text: "Go 00012B").click
+      assert_on_unit "Go 00012B"
+      assert_button "Pair with Bravo 5C1D"
+    end
+  end
+
   test "a Go that does not find its Bravo says so, and offers to try again" do
     in_range a_go(bluetoothTag: 0x1b2c, pressAfterMs: 50), a_bravo(name: "skyBlip Bravo 5C1D", bluetoothTag: 0x5c1d)
     on_the_shelf do

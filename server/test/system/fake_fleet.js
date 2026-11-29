@@ -396,10 +396,13 @@
       if (!go) return;
       this.requestFrom = null;
       this.armedFor = null;
-      for (const other of fleet.units.filter(unit => unit.product === 'go' && unit.pairedTag === this.bluetoothTag)) other.pairedTag = null;
-      this.pairedTag = go.bluetoothTag;
       go.pairedTag = this.bluetoothTag;
       go.acknowledge(true, 'paired');
+      later(() => {
+        const left = fleet.units.filter(unit => unit !== go && unit.product === 'go' && unit.pairedTag === this.bluetoothTag);
+        this.pairedTag = go.bluetoothTag;
+        later(() => left.forEach(other => (other.pairedTag = null)), this.pairDelayMs);
+      }, this.pairDelayMs);
     }
 
     refuse() {

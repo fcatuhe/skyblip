@@ -18,7 +18,11 @@ EXPECTED = {
   "firmware/test/tla/Lr2021ReceiverAsWas.cfg" => [ "Lr2021Receiver.tla", :breaks ],
   "firmware/test/tla/Lr2021ReceiverNoLadder.cfg" => [ "Lr2021Receiver.tla", :breaks ],
   "server/test/tla/FirmwarePage.cfg" => [ "FirmwarePage.tla", :holds ],
-  "server/test/tla/FirmwarePageAsWas.cfg" => [ "FirmwarePage.tla", :breaks ]
+  "server/test/tla/FirmwarePageAsWas.cfg" => [ "FirmwarePage.tla", :breaks ],
+  "server/test/tla/TangoPairing.cfg" => [ "TangoPairing.tla", :holds ],
+  "server/test/tla/TangoPairingAsWas.cfg" => [ "TangoPairing.tla", :breaks ],
+  "server/test/tla/TangoPairingNoOld.cfg" => [ "TangoPairing.tla", :breaks ],
+  "server/test/tla/TangoPairingNoReread.cfg" => [ "TangoPairing.tla", :breaks ]
 }
 
 def outcome(jar, folder, spec, config)
