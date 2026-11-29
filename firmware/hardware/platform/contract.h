@@ -5,6 +5,7 @@
 #include <type_traits>
 #include <utility>
 
+#include "core/events/sensor.h"
 #include "core/power/reset_reason.h"
 #include "core/power/wake.h"
 #include "core/util/result.h"
@@ -92,8 +93,12 @@ constexpr bool fills_the_platform_contract() {
     static_assert(std::is_void_v<decltype(std::declval<Self>().system_power().system_off(
                       power::Switch::Button))>,
                   "platform: system_power().system_off(power::Switch)");
-    static_assert(std::is_void_v<decltype(std::declval<Self>().system_power().restart())>,
-                  "platform: system_power().restart()");
+    static_assert(std::is_void_v<decltype(std::declval<Self>().system_power().restart(
+                      power::Underway::Running))>,
+                  "platform: system_power().restart(power::Underway), what the restart resumes");
+    static_assert(std::is_convertible_v<decltype(std::declval<Self>().system_power().underway()),
+                                        power::Underway>,
+                  "platform: system_power().underway() -> power::Underway, kept through a reset");
     static_assert(
         std::is_convertible_v<decltype(std::declval<Self>().system_power().take_supply_warning()),
                               bool>,
@@ -140,6 +145,9 @@ constexpr bool fills_the_platform_contract() {
         "that becomes events::BatterySample");
     static_assert(std::is_convertible_v<decltype(std::declval<Self>().external_power()), bool>,
                   "platform: external_power() -> bool");
+    static_assert(
+        std::is_convertible_v<decltype(std::declval<Self>().charger_line()), events::ChargerLine>,
+        "platform: charger_line() -> events::ChargerLine, Unread with no charger pin");
     static_assert(std::is_convertible_v<decltype(std::declval<Self>().button_down()), bool>,
                   "platform: button_down() -> bool, which becomes events::ContactEvent");
     static_assert(std::is_convertible_v<decltype(std::declval<Self>().pad_down()), bool>,

@@ -140,6 +140,7 @@ class TEchoPlus {
     }
     bool read_divider_mv(uint16_t& out_mv) { return battery_.read_mv(out_mv); }
     bool external_power() { return zephyr::Battery::external_power(); }
+    static events::ChargerLine charger_line() { return events::ChargerLine::Unread; }
 
     ports::Capabilities capabilities() const {
         ports::Capabilities found =

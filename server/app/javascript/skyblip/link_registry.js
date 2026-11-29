@@ -391,6 +391,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "own_flarm",
           "number": 13,
           "type": "unsigned"
+        },
+        {
+          "name": "charged",
+          "number": 14,
+          "type": "boolean"
         }
       ]
     },
@@ -2416,6 +2421,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "track_c9",
           "number": 30,
           "type": "unsigned"
+        },
+        {
+          "name": "charged",
+          "number": 31,
+          "type": "boolean"
         }
       ]
     },

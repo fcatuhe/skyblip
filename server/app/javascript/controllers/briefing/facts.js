@@ -15,8 +15,9 @@ export function productWord(unit) {
 }
 
 export function battery(status) {
+  if (status?.charged) return say("words.charged")
   const percent = status?.batteryPercent
-  if (percent === null || percent === undefined) return null
+  if (percent === null || percent === undefined) return status?.charging ? say("words.on_charge") : null
   return say(status.charging ? "words.charging" : "words.battery", { percent })
 }
 

@@ -9,7 +9,9 @@
 
 namespace skyblip::power {
 
-enum class BootPath : uint8_t { Run, SleepAgain };
+enum class BootPath : uint8_t { Run, SleepAgain, Charge };
+
+enum class Underway : uint8_t { Running, SwitchingOff, Charging };
 
 enum class RefusedFrame : uint8_t { Leave, Wordmark, FlatCell };
 
@@ -32,7 +34,10 @@ static_assert(kImplausibleFloorMv < kFlatMv,
               "an unpopulated divider must fall through the lockout, not into it");
 
 BootPath boot_path(ResetCause causes, bool button_down, const BootCell& cell,
-                   Switch power_switch = Switch::Button);
+                   Switch power_switch = Switch::Button, Underway underway = Underway::Running,
+                   bool charges_while_off = false);
+
+Underway underway_for(BootPath path);
 
 RefusedFrame refused_frame(const BootCell& cell, CellOnGlass on_glass);
 

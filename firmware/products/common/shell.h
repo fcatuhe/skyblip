@@ -32,9 +32,18 @@ class Shell {
 
     power::BootPath read_boot(power::ResetCause causes, int16_t battery_offset_mv) {
         boot_cell_ = read_boot_cell(battery_offset_mv);
+        auto& system_power = product_.platform_.system_power();
         boot_path_ = power::boot_path(causes, product_.platform_.button_down(), boot_cell_,
-                                      product_.power_switch());
+                                      product_.power_switch(), system_power.underway(),
+                                      Product::kChargesWhileOff);
+        system_power.set_underway(power::underway_for(boot_path_));
         return boot_path_;
+    }
+
+    void wake_from_charge() {
+        boot_path_ = power::BootPath::Run;
+        woke_from_charge_ = true;
+        product_.platform_.system_power().set_underway(power::Underway::Running);
     }
 
     bool judge(Status board, ports::Capabilities required) {
@@ -50,7 +59,7 @@ class Shell {
         if (board != Status::Ok) return board;
         if (!flyable_) return Status::Down;
         if (reset_reason_ == power::ResetReason::LowPowerWake ||
-            reset_reason_ == power::ResetReason::ChargerWake)
+            reset_reason_ == power::ResetReason::ChargerWake || woke_from_charge_)
             product_.alarm_.sign_on();
         const Status loop = product_.loop_.setup();
         product_.state_.started = loop == Status::Ok;
@@ -133,6 +142,10 @@ class Shell {
                product_.platform_.external_power();
     }
 
+    bool charges_on_cable() const {
+        return Product::kChargesWhileOff && !recovering() && product_.platform_.external_power();
+    }
+
     bool flyable() const { return flyable_; }
     power::ResetReason reset_reason() const { return reset_reason_; }
     power::BootPath boot_path() const { return boot_path_; }
@@ -209,6 +222,8 @@ class Shell {
             return;
         }
         if (phase != power::ShutdownPhase::Parking) return;
+        if (power::ends_switched_off(shutdown_.reason(), recovery_powers_off()))
+            product_.platform_.system_power().set_underway(power::Underway::SwitchingOff);
         product_.roles_.dfu.publish_upload_allowed(false);
         product_.park_radio();
         if (power::ends_switched_off(shutdown_.reason(), recovery_powers_off()))
@@ -265,6 +280,7 @@ class Shell {
     std::optional<uint32_t> radio_waited_since_ms_{};
     bool flyable_{false};
     bool parked_off_cable_{false};
+    bool woke_from_charge_{false};
 };
 
 }

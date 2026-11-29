@@ -357,7 +357,7 @@
 };
 
 &gpregret2 {
-	glass_retention: retention@0 {
+	power_retention: retention@0 {
 		compatible = "zephyr,retention";
 		status = "okay";
 		reg = <0x0 0x1>;

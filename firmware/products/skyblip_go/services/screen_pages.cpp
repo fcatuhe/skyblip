@@ -436,6 +436,7 @@ NearbyBravo ScreenService::nearby_bravo() const {
     if (const comms::PeerHealth* health = bravo_.health()) {
         bravo.battery_percent = health->battery_percent;
         bravo.charging = health->charging;
+        bravo.charged = health->charged;
         bravo.satellites = health->satellites;
     }
     return bravo;

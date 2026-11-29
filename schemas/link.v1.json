@@ -52,7 +52,8 @@
         {"name": "own_transponder_callsign", "number": 10, "type": "text"},
         {"name": "own_transponder_category", "number": 11, "type": "unsigned"},
         {"name": "no_tx", "number": 12, "type": "enum", "enum": "no_tx"},
-        {"name": "own_flarm", "number": 13, "type": "unsigned"}
+        {"name": "own_flarm", "number": 13, "type": "unsigned"},
+        {"name": "charged", "number": 14, "type": "boolean"}
       ]
     },
     {
@@ -379,7 +380,8 @@
         {"name": "position_age_ms", "number": 27, "type": "unsigned"},
         {"name": "altitude_m", "number": 28, "type": "integer"},
         {"name": "speed_q", "number": 29, "type": "unsigned"},
-        {"name": "track_c9", "number": 30, "type": "unsigned"}
+        {"name": "track_c9", "number": 30, "type": "unsigned"},
+        {"name": "charged", "number": 31, "type": "boolean"}
       ]
     },
     {

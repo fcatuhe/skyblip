@@ -70,7 +70,8 @@ uint8_t percent_from_mv(uint16_t cell_mv) { return percent_on(kDischargeCurve, c
 void Gauge::apply(const events::BatterySample& sample) {
     state_.sample_mv = sample.divider_mv;
     state_.external_power = sample.external_power;
-    state_.charging = sample.external_power;
+    state_.charging = sample.external_power && sample.charger != events::ChargerLine::Released;
+    state_.charged = sample.external_power && sample.charger == events::ChargerLine::Released;
 
     const bool plausible = plausible_mv(sample.divider_mv);
     if (!plausible) refused_++;

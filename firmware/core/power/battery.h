@@ -33,6 +33,7 @@ struct BatteryState {
     uint8_t percent{0};
     bool external_power{false};
     bool charging{false};
+    bool charged{false};
     bool valid{false};
 };
 

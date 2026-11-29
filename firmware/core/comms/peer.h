@@ -101,6 +101,7 @@ struct PeerHealth {
     char firmware[kPeerFirmwareBytes]{};
     std::optional<uint8_t> battery_percent{};
     bool charging{false};
+    bool charged{false};
     power::PowerLevel power_level{power::PowerLevel::Unknown};
     std::optional<uint32_t> frame_rate_hz{};
     std::optional<uint32_t> dismissed_announcement{};

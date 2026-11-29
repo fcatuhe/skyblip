@@ -435,6 +435,7 @@ inline constexpr Key kStatusKeys[] = {
     {"own_transponder_category", 11, Type::Unsigned, nullptr, 0, false},
     {"no_tx", 12, Type::Enum, &kNoTx, 0, false},
     {"own_flarm", 13, Type::Unsigned, nullptr, 0, false},
+    {"charged", 14, Type::Boolean, nullptr, 0, false},
 };
 
 inline constexpr Key kTimingKeys[] = {
@@ -744,6 +745,7 @@ inline constexpr Key kHealthKeys[] = {
     {"altitude_m", 28, Type::Integer, nullptr, 0, false},
     {"speed_q", 29, Type::Unsigned, nullptr, 0, false},
     {"track_c9", 30, Type::Unsigned, nullptr, 0, false},
+    {"charged", 31, Type::Boolean, nullptr, 0, false},
 };
 
 inline constexpr Key kPeerClaimKeys[] = {
@@ -857,7 +859,7 @@ inline constexpr Frame kFrames[] = {
     {"config", 2, events::Endpoint::Config, Sender::Unit, kConfigKeys, 15},
     {"defaults", 3, events::Endpoint::Config, Sender::Both, kConfigKeys, 15},
     {"set", 4, events::Endpoint::Config, Sender::Host, kConfigKeys, 15},
-    {"status", 5, events::Endpoint::Config, Sender::Both, kStatusKeys, 13},
+    {"status", 5, events::Endpoint::Config, Sender::Both, kStatusKeys, 14},
     {"timing", 6, events::Endpoint::Config, Sender::Both, kTimingKeys, 16},
     {"flash", 7, events::Endpoint::Config, Sender::Both, kFlashKeys, 9},
     {"radio", 8, events::Endpoint::Config, Sender::Both, kDiagnosticsKeys, 97},
@@ -879,7 +881,7 @@ inline constexpr Frame kFrames[] = {
     {"gnss_cold_start", 24, events::Endpoint::Config, Sender::Host, kGnssColdStartKeys, 1},
     {"ownship", 25, events::Endpoint::Config, Sender::Host, kOwnshipKeys, 5},
     {"observation", 26, events::Endpoint::Peer, Sender::Unit, kObservationKeys, 25},
-    {"health", 27, events::Endpoint::Peer, Sender::Unit, kHealthKeys, 27},
+    {"health", 27, events::Endpoint::Peer, Sender::Unit, kHealthKeys, 28},
     {"peer_claim", 28, events::Endpoint::Peer, Sender::Host, kPeerClaimKeys, 17},
     {"capture", 29, events::Endpoint::Config, Sender::Host, kCaptureKeys, 2},
     {"browser_challenge", 30, events::Endpoint::Config, Sender::Both, kBrowserChallengeKeys, 2},

@@ -179,6 +179,7 @@ class Battery {
     bool fitted{true};
     uint16_t divider_mv{4050};
     bool external_power{false};
+    events::ChargerLine charger{events::ChargerLine::Unread};
 };
 
 class GnssRate : public io::UartRate {
@@ -311,6 +312,7 @@ class Platform {
     }
     bool read_divider_mv(uint16_t& out_mv) { return battery_.read_mv(out_mv); }
     bool external_power() const { return battery_.external_power; }
+    events::ChargerLine charger_line() const { return battery_.charger; }
     Chips& chips() { return chips_; }
     Gpio& board_gpio() { return gpio_; }
     I2cBus& i2c_bus() { return i2c_; }

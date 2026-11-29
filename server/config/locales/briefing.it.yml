@@ -343,6 +343,8 @@ it:
       not_met: Mai visto in questo browser
       battery: "%{percent} %"
       charging: "%{percent} %, in carica"
+      on_charge: In carica
+      charged: Carico
       flight:
         ground: A terra
         airborne: In volo

@@ -108,7 +108,8 @@ uint8_t battery_step(uint8_t percent) {
 }
 
 void ConfigService::set_battery_state(const power::BatteryState& battery, power::PowerLevel level) {
-    const bool charging_changed = battery.charging != diagnostics_.battery.charging;
+    const bool charging_changed = battery.charging != diagnostics_.battery.charging ||
+                                  battery.charged != diagnostics_.battery.charged;
     const bool level_changed = level != diagnostics_.power_level;
     const bool step_changed =
         battery_step(battery.percent) != battery_step(diagnostics_.battery.percent);
