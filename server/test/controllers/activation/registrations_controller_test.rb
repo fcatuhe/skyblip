@@ -176,7 +176,7 @@ class Activation::RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
   test "refuses a new unit past the cap of the network it comes from" do
     with_memory_cache do
-      Unit::NEW_PER_NETWORK_PER_DAY.times { |index| Unit.register(device_id: format("%016x", 0xa000 + index), public_key: "d4" * 32, ip_address: "203.0.113.8") }
+      Activation::Cap.current.new_units_per_network_per_day.times { |index| Unit.register(device_id: format("%016x", 0xa000 + index), public_key: "d4" * 32, ip_address: "203.0.113.8") }
 
       post activation_registrations_path, params: signed_registration(@challenge), as: :json, headers: { "REMOTE_ADDR" => "203.0.113.8" }
     end

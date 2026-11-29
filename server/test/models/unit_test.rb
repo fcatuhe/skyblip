@@ -103,9 +103,11 @@ class UnitTest < ActiveSupport::TestCase
     assert Unit.register(device_id: units(:bound).device_id, public_key: unit_keys(:bound_active).public_key).active?
   end
 
-  test "refuses a new device past the cap of its network, an IPv6 /56 counting as one, and serves other networks" do
+  test "refuses a new device past the cap an admin set for its network, an IPv6 /56 counting as one, and serves other networks" do
+    Activation::Cap.current.update!(new_units_per_network_per_day: 2)
+
     with_memory_cache do
-      Unit::NEW_PER_NETWORK_PER_DAY.times do |index|
+      2.times do |index|
         Unit.register(device_id: format("%016x", 0xb000 + index), public_key: "d4" * 32, ip_address: "2001:db8:1:2::#{index + 1}")
       end
 
@@ -129,7 +131,7 @@ class UnitTest < ActiveSupport::TestCase
     assert_nil Unit.network_of("fe80::1")
 
     with_memory_cache do
-      (Unit::NEW_PER_NETWORK_PER_DAY + 1).times do |index|
+      (Activation::Cap.current.new_units_per_network_per_day + 1).times do |index|
         assert Unit.register(device_id: format("%016x", 0xc000 + index), public_key: "d4" * 32, ip_address: "172.18.0.1").active?
       end
     end
@@ -137,7 +139,7 @@ class UnitTest < ActiveSupport::TestCase
 
   test "counts a network's new devices for 24 hours from its first, in the cache and not on the units" do
     with_memory_cache do
-      Unit::NEW_PER_NETWORK_PER_DAY.times do |index|
+      Activation::Cap.current.new_units_per_network_per_day.times do |index|
         Unit.register(device_id: format("%016x", 0xb000 + index), public_key: "d4" * 32, ip_address: "203.0.113.8")
       end
       assert_not Unit.new.has_attribute?(:enrolled_from)

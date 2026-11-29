@@ -1,9 +1,6 @@
 module Unit::Reporting
   extend ActiveSupport::Concern
 
-  NEW_REPORTED_PER_NETWORK_PER_DAY = 20
-  NEW_REPORTED_PER_DAY = 100
-
   class_methods do
     def hear_later(uuids, ip_address: nil)
       Unit::HearingJob.perform_later(uuids, ip_address) if uuids.any?
@@ -36,12 +33,13 @@ module Unit::Reporting
       end
 
       def heard_first(device_id, at, ip_address)
+        cap = Activation::Cap.current
         network = network_of(ip_address)
-        if network.present? && reports_from(network) > NEW_REPORTED_PER_NETWORK_PER_DAY
-          Rails.logger.info "Units: #{network} reported more than #{NEW_REPORTED_PER_NETWORK_PER_DAY} new units today, so #{device_id} waits"
+        if network.present? && reports_from(network) > cap.reported_units_per_network_per_day
+          Rails.logger.info "Units: #{network} reported more than #{cap.reported_units_per_network_per_day} new units today, so #{device_id} waits"
           nil
-        elsif reports_today > NEW_REPORTED_PER_DAY
-          Rails.logger.info "Units: more than #{NEW_REPORTED_PER_DAY} new units reported today, so #{device_id} waits"
+        elsif reports_today > cap.reported_units_per_day
+          Rails.logger.info "Units: more than #{cap.reported_units_per_day} new units reported today, so #{device_id} waits"
           nil
         else
           new(device_id:, created_at: at, updated_at: at)

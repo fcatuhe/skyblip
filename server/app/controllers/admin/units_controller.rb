@@ -5,6 +5,7 @@ class Admin::UnitsController < Admin::ApplicationController
     @units = units.includes(:active_key, :keys, :latest_firmware).newest_seen_first
     @sharing = Unit.where(id: Unit::Key.shared.select(:unit_id)).order(:serial).to_a
     @server_key = Identity::ServerKey.current if Identity::ServerKey.configured?
+    @cap = Activation::Cap.current
   end
 
   def show

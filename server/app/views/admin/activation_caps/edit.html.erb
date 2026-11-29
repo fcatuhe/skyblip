@@ -1,8 +1,10 @@
 <header class="admin-header">
-  <h1>Daily cap of new units</h1>
+  <h1>Caps on new units</h1>
 </header>
 
-<p>Past this many new units in a UTC day, a new unit is refused until midnight. Insights compares it with the busiest day.</p>
+<p>Past an activation cap, a new unit is refused. The cap of units activated a day resets at midnight UTC, and Insights compares it with the busiest day.</p>
+<p>Past a report cap, a unit a browser reads for the first time is not recorded until a later read.</p>
+<p>A network is an IPv4 address or an IPv6 /56. A private address counts toward no network, so only the caps for all networks limit it.</p>
 
 <%= form_with model: @cap, url: admin_activation_cap_path, class: "admin-form" do |form| %>
   <% if @cap.errors.any? %>
@@ -13,8 +15,17 @@
     </ul>
   <% end %>
 
-  <%= form.label :new_units_per_day, "New units a day" %>
+  <%= form.label :new_units_per_day, "Units activated a day" %>
   <%= form.number_field :new_units_per_day, required: true, min: 1, step: 1 %>
+
+  <%= form.label :new_units_per_network_per_day, "Units activated a day from one network" %>
+  <%= form.number_field :new_units_per_network_per_day, required: true, min: 1, step: 1 %>
+
+  <%= form.label :reported_units_per_day, "New units reported a day" %>
+  <%= form.number_field :reported_units_per_day, required: true, min: 1, step: 1 %>
+
+  <%= form.label :reported_units_per_network_per_day, "New units reported a day from one network" %>
+  <%= form.number_field :reported_units_per_network_per_day, required: true, min: 1, step: 1 %>
 
   <%= form.submit "Save", class: "button button--primary button--small" %>
 <% end %>
