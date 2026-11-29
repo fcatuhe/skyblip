@@ -5,7 +5,7 @@ import subprocess
 from fetch_etsi import REFERENCE, download, verify
 
 DOCUMENT = {
-    "name": "rtca_do-260b_draft_v4.2",
+    "name": "rtca-do-260b-draft-v4.2",
     "url": "https://www.anteni.net/adsb/Doc/1090-WP30-18-DRAFT_DO-260B-V42.pdf",
     "sha256": "bbb44e33359f1f03053d8733776f4dc8b922b2a60de824fec80b9869502247cf",
 }

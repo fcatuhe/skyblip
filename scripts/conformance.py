@@ -61,7 +61,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("protocol", choices=SOURCE_ROOTS)
     protocol = parser.parse_args().protocol
-    output = os.path.join("docs", f"{protocol.upper()}_CONFORMANCE.md")
+    output = os.path.join("docs", f"{protocol}-conformance.md")
     try:
         passed, skipped = run_suite(SOURCE_ROOTS[protocol])
         version = read(os.path.join(FIRMWARE, "protocols", protocol, "version.h"))

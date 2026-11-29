@@ -8,17 +8,17 @@ The two ADS-L issues are published by EASA as attachments to [ED Decision 2022/0
 
 The one the firmware implements. 52 pages, dated 1 December 2025. Adds the Status, Traffic Uplink, FIS-B and Remote Identification payloads, and the O-band LDR/HDR split, to Issue 1's Traffic payload.
 
-- `ads-l_4_srd860_issue_2.pdf`, downloaded from https://www.easa.europa.eu/en/downloads/142821/en
+- `ads-l-4-srd860-issue-2.pdf`, downloaded from https://www.easa.europa.eu/en/downloads/142821/en
 - SHA-256 `114f45966c1b10ab0cbd22dab365a451136ff26952ce8cdcc91740666b76b2aa`
-- `ads-l_4_srd860_issue_2.md` is the text conversion
+- `ads-l-4-srd860-issue-2.md` is the text conversion
 
 ## ADS-L 4 SRD-860 Issue 1
 
 30 pages, dated 20 December 2022, titled "Technical Specification for ADS-L transmissions using SRD-860 frequency band". Its Subpart G names the position payload "iConspicuity", which Issue 2 renames "Traffic".
 
-- `ads-l_4_srd860_issue_1.pdf`, downloaded from https://www.easa.europa.eu/en/downloads/137503/en
+- `ads-l-4-srd860-issue-1.pdf`, downloaded from https://www.easa.europa.eu/en/downloads/137503/en
 - SHA-256 `a547f3b83990f6f335a2c5a622a3b55b736079a6dfea340373c5cf0c8c48bd8a`
-- `ads-l_4_srd860_issue_1.md` is the text conversion
+- `ads-l-4-srd860-issue-1.md` is the text conversion
 
 ## Getting the ETSI standards
 
@@ -34,17 +34,17 @@ The script downloads each PDF, refuses one whose SHA-256 differs from the value 
 
 The harmonised standard for Short Range Devices from 25 MHz to 1 000 MHz, Part 1: technical characteristics and methods of measurement. 74 pages, dated February 2017. ADS-L 4 SRD-860 §D.3 requires listen-before-talk "according to the Polite Spectrum Access rules laid out in ETSI EN 300 220-1", so clause 5.21 (CCA threshold, timing limits, adaptive frequency agility) is the text behind the firmware's channel access. It also defines the terms the other documents use: listen before talk, dead time, deferral time, cumulative on time. V3.1.1 is the latest published version.
 
-- `etsi_en_300_220-1_v3.1.1.pdf`, fetched from https://www.etsi.org/deliver/etsi_en/300200_300299/30022001/03.01.01_60/en_30022001v030101p.pdf
+- `etsi-en-300-220-1-v3.1.1.pdf`, fetched from https://www.etsi.org/deliver/etsi_en/300200_300299/30022001/03.01.01_60/en_30022001v030101p.pdf
 - SHA-256 `42e0b9924e63c64f4e0606b716635946e2b36f7c5ced5dbf128222d02c022178`
-- `etsi_en_300_220-1_v3.1.1.md` is the text conversion. Neither file is committed
+- `etsi-en-300-220-1-v3.1.1.md` is the text conversion. Neither file is committed
 
 ## ETSI EN 300 220-2 V3.3.1
 
 Part 2 of the same standard: the harmonised standard for access to radio spectrum for non specific radio equipment up to 500 mW e.r.p. Its Table 4 gives the band M (868.0 MHz to 868.6 MHz) entry the firmware's duty cycle rests on: 25 mW e.r.p., "≤ 1 % duty cycle or polite spectrum access". Clause 4.6 repeats the polite spectrum access limits for the bands where it replaces the duty cycle. 107 pages, dated March 2025. V3.3.1 is the latest published version and the one the code cites.
 
-- `etsi_en_300_220-2_v3.3.1.pdf`, fetched from https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf
+- `etsi-en-300-220-2-v3.3.1.pdf`, fetched from https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf
 - SHA-256 `f7b46ac8b50e2befd976dc5fd76d2994c3f371a97f7b24303f6769deec064373`
-- `etsi_en_300_220-2_v3.3.1.md` is the text conversion. Neither file is committed
+- `etsi-en-300-220-2-v3.3.1.md` is the text conversion. Neither file is committed
 
 ## RTCA DO-260B, draft version 4.2
 
@@ -52,9 +52,9 @@ The MOPS for 1090 MHz Extended Squitter ADS-B and TIS-B, which `firmware/protoco
 
 RTCA holds the copyright, so neither file is committed. `python3 scripts/fetch_rtca.py` downloads it, refuses a PDF whose SHA-256 differs, and writes the `pdftotext -layout` text beside it, which `scripts/check_clauses.py` reads the headings from.
 
-- `rtca_do-260b_draft_v4.2.pdf`, fetched from https://www.anteni.net/adsb/Doc/1090-WP30-18-DRAFT_DO-260B-V42.pdf
+- `rtca-do-260b-draft-v4.2.pdf`, fetched from https://www.anteni.net/adsb/Doc/1090-WP30-18-DRAFT_DO-260B-V42.pdf
 - SHA-256 `bbb44e33359f1f03053d8733776f4dc8b922b2a60de824fec80b9869502247cf`
-- `rtca_do-260b_draft_v4.2.txt` is the text extraction. Neither file is committed
+- `rtca-do-260b-draft-v4.2.txt` is the text extraction. Neither file is committed
 
 ## The conformance suite
 
@@ -71,15 +71,15 @@ DO-260B's receive-side clauses are read the same way, by [`firmware/protocols/ad
 Each `.md` is generated, for grepping and quoting, never edited by hand:
 
 ```
-pdftotext -layout docs/reference/ads-l_4_srd860_issue_2.pdf /tmp/spec.txt
-python3 scripts/spec_to_md.py /tmp/spec.txt docs/reference/ads-l_4_srd860_issue_2.md
+pdftotext -layout docs/reference/ads-l-4-srd860-issue-2.pdf /tmp/spec.txt
+python3 scripts/spec_to_md.py /tmp/spec.txt docs/reference/ads-l-4-srd860-issue-2.md
 ```
 
 The ETSI documents use `scripts/etsi_to_md.py` instead (`scripts/fetch_etsi.py` runs it), which does the same for ETSI's layout: it drops the running header and the lone `ETSI` footer, and promotes numbered clauses and `Annex` titles to headings by depth.
 
 ```
-pdftotext -layout docs/reference/etsi_en_300_220-1_v3.1.1.pdf /tmp/etsi.txt
-python3 scripts/etsi_to_md.py /tmp/etsi.txt docs/reference/etsi_en_300_220-1_v3.1.1.md
+pdftotext -layout docs/reference/etsi-en-300-220-1-v3.1.1.pdf /tmp/etsi.txt
+python3 scripts/etsi_to_md.py /tmp/etsi.txt docs/reference/etsi-en-300-220-1-v3.1.1.md
 ```
 
 `scripts/spec_to_md.py` drops the ADS-L running header and footer and promotes `SUBPART` and `ADS-L.4.SRD860.x.y` lines to headings. The rest is `scripts/layout_to_md.py`, which both converters share. It drops a header or footer only at a page's top or bottom edge, so a line of the body that reads the same stays. It runs the pages on into each other, so a sentence or a table that crosses a page break stays whole. It moves each footnote from the foot of its page to the end of the clause in which that page ends, as a paragraph. It drops the table of contents from its first dotted entry to its last, keeping the text after it. It joins wrapped lines into paragraphs, and a word hyphenated over a line break, as `ADS-` and `L.4.SRD860.E.3.2`, back into one word. It fences every column-aligned block verbatim. Tables keep the PDF's spacing inside those fences rather than becoming markdown tables: the field-offset tables lose their alignment otherwise. Figures and block diagrams are not carried over.

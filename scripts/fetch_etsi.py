@@ -13,12 +13,12 @@ BASE = "https://www.etsi.org/deliver/etsi_en/300200_300299"
 
 DOCUMENTS = [
     {
-        "name": "etsi_en_300_220-1_v3.1.1",
+        "name": "etsi-en-300-220-1-v3.1.1",
         "url": f"{BASE}/30022001/03.01.01_60/en_30022001v030101p.pdf",
         "sha256": "42e0b9924e63c64f4e0606b716635946e2b36f7c5ced5dbf128222d02c022178",
     },
     {
-        "name": "etsi_en_300_220-2_v3.3.1",
+        "name": "etsi-en-300-220-2-v3.3.1",
         "url": f"{BASE}/30022002/03.03.01_60/en_30022002v030301p.pdf",
         "sha256": "f7b46ac8b50e2befd976dc5fd76d2994c3f371a97f7b24303f6769deec064373",
     },

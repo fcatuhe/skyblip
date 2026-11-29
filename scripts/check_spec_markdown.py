@@ -9,8 +9,8 @@ import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REFERENCE = os.path.join(ROOT, "docs", "reference")
-COMMITTED = ("ads-l_4_srd860_issue_1", "ads-l_4_srd860_issue_2")
-FETCHED = ("etsi_en_300_220-1_v3.1.1", "etsi_en_300_220-2_v3.3.1")
+COMMITTED = ("ads-l-4-srd860-issue-1", "ads-l-4-srd860-issue-2")
+FETCHED = ("etsi-en-300-220-1-v3.1.1", "etsi-en-300-220-2-v3.3.1")
 
 HEADERS = (
     re.compile(r"^ADS-L 4 S[DR]{2}-860 Issue \d+\s"),

@@ -159,7 +159,7 @@ class Index(unittest.TestCase):
 class Writing(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
-        self.output = os.path.join(self.directory.name, "BEHAVIOR.md")
+        self.output = os.path.join(self.directory.name, "behavior.md")
         self.pages = os.path.join(self.directory.name, "behavior")
         os.makedirs(self.pages)
 

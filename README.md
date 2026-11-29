@@ -4,11 +4,11 @@ Open-source electronic conspicuity for general aviation: [ADS-L 4 SRD-860](https
 
 ## What it does
 
-[`docs/BEHAVIOR.md`](docs/BEHAVIOR.md) lists the main claims the firmware makes about itself, straight from the host test suite that checks them. It links one page per area of the tree, under [`docs/behavior/`](docs/behavior), with every claim beside the line of the test that checks it. It is generated, so it cannot describe a behavior that stopped being true.
+[`docs/behavior.md`](docs/behavior.md) lists the main claims the firmware makes about itself, straight from the host test suite that checks them. It links one page per area of the tree, under [`docs/behavior/`](docs/behavior), with every claim under the test file that checks it. It is generated, so it cannot describe a behavior that stopped being true.
 
-[`docs/ADSL_CONFORMANCE.md`](docs/ADSL_CONFORMANCE.md) lists each clause of ADS-L 4 SRD-860 Issue 2 in the specification's order, with the cases that pass and the reasons for skips. It is the test report the ADS-L declaration of conformity attaches. [`docs/ADSB_CONFORMANCE.md`](docs/ADSB_CONFORMANCE.md) reports the same evidence for the receive-side clauses of RTCA DO-260B draft 4.2 that the Bravo suite reads.
+[`docs/adsl-conformance.md`](docs/adsl-conformance.md) lists each clause of ADS-L 4 SRD-860 Issue 2 in the specification's order, with the cases that pass and the reasons for skips. It is the test report the ADS-L declaration of conformity attaches. [`docs/adsb-conformance.md`](docs/adsb-conformance.md) reports the same evidence for the receive-side clauses of RTCA DO-260B draft 4.2 that the Bravo suite reads.
 
-[`docs/TUNING.md`](docs/TUNING.md) is the other half: every number that behavior is tuned by, with the line of source that justifies it. Also generated, from the constants themselves.
+[`docs/tuning.md`](docs/tuning.md) is the other half: every number that behavior is tuned by, with the line of source that justifies it. Also generated, from the constants themselves.
 
 ## The hardware
 
@@ -41,6 +41,8 @@ skyBlip runs on the LilyGO T-Echo: a T-Echo Plus, the reference board for the tr
 
 The firmware and the server share a tree so that a change in behavior and the page documenting it can land in one commit. They do not share a build: each has its own workflow, gated on the paths it owns. Firmware releases include the browser simulator runtime. Rails discovers releases through separate Turbo Frame requests, so publishing firmware does not redeploy the server.
 
+A doc's file name is lowercase kebab-case, as `docs/adsl-conformance.md`. Only a file that a tool looks up by name keeps its capitals: `README.md`, `NOTICE.md`, `LICENSE` and `SKILL.md`.
+
 ## Building
 
 The host test suite needs nothing but a C++ compiler: `make -C firmware test`. The browser simulator builds with `make -C firmware browser`, which installs the pinned Emscripten on first use (`scripts/emsdk.rb`).
@@ -71,7 +73,7 @@ Three identifiers name skyBlip to the outside world, and two of them are ours so
 
 - **ADS-L address table**: manufacturer page 49, which is AMT entry 58, with manufacturer prefix 0, assigned by the ADS-L registry on 5 October 2026 (ticket #228794). The assignment carries a prefix, so it is the structured scheme of F.2.2 rather than the flat 24-bit space we applied for: the 16 bits below the prefix are ours to fill densely, one per unit. Both are constants in [`firmware/core/settings/address.h`](firmware/core/settings/address.h), and each unit gets its 16 bits at [skyblip.eu/activate](https://skyblip.eu/activate): the server assigns the serial against the unit's FICR id and signs it, and until a unit holds one it neither transmits nor receives ([`firmware/core/identity/`](firmware/core/identity)). The exchange with the registry is logged on [skyblip.eu/ads-l/registry](https://skyblip.eu/ads-l/registry).
 - **USB**: Vendor ID 0x1209, Product ID 0x5AFE, granted by [pid.codes](https://pid.codes/1209/5AFE/) on 2 October 2026 ([pull request #1282](https://github.com/pidcodes/pidcodes.github.com/pull/1282)) and set in the X1 bench smoke image, [`firmware/test/twister/meshtracker_x1/prj.conf`](firmware/test/twister/meshtracker_x1/prj.conf). The products run no USB device. The factory bootloader presents its own descriptors, Adafruit's on the T-Echo and Seeed's 2886:0057 on the X1.
-- **NMEA manufacturer code**: open. The ADS-L NMEA sentences of [`docs/ADSL_NMEA_PROPOSAL.md`](docs/ADSL_NMEA_PROPOSAL.md), presented on [skyblip.eu/ads-l/nmea](https://skyblip.eu/ads-l/nmea), are written under `DSL`, a code we propose ADS-L's governing body holds, so the sentences belong to the specification rather than to one implementer. `ADS` is taken by a standard NMEA sentence.
+- **NMEA manufacturer code**: open. The ADS-L NMEA sentences of [`docs/adsl-nmea-proposal.md`](docs/adsl-nmea-proposal.md), presented on [skyblip.eu/ads-l/nmea](https://skyblip.eu/ads-l/nmea), are written under `DSL`, a code we propose ADS-L's governing body holds, so the sentences belong to the specification rather than to one implementer. `ADS` is taken by a standard NMEA sentence.
 
 ## Before you ship a copy
 
@@ -84,7 +86,7 @@ Some of what this tree compiles in names skyBlip and nobody else. A product buil
 | USB manufacturer and product strings `skyBlip`, `skyBlip Bravo` | the same `prj.conf` | names its own product |
 | Bluetooth names `skyBlip Go`, `skyBlip Go+`, `skyBlip Bravo`, with the serial behind them | `CONFIG_BT_DEVICE_NAME` in each `prj.conf`, `firmware/products/skyblip_go/product.h`, `firmware/products/skyblip_bravo/name.h`, `firmware/core/identity/` | names its own product, so a companion app does not take it for a skyBlip |
 | Bluetooth service and characteristic UUIDs, base `69c21300-0187-4204-a91d-02eb8858b440` | `firmware/hardware/platform/zephyr/skyblip_uuid.h` | draws its own 128-bit base |
-| MCUboot signing keys | `firmware/keys/development.pub.pem`, `firmware/keys/production.pub.pem` | signs with keys of its own ([`server/DEPLOYMENT.md`](server/DEPLOYMENT.md#firmware-signing-keys)) |
+| MCUboot signing keys | `firmware/keys/development.pub.pem`, `firmware/keys/production.pub.pem` | signs with keys of its own ([`server/deployment.md`](server/deployment.md#firmware-signing-keys)) |
 | MCUboot image vendor name `skyblip.eu` | `CONFIG_MCUBOOT_IMGTOOL_UUID_VID_NAME` in `firmware/products/common/prj.conf` | sets its own domain, from which imgtool derives the image's vendor UUID |
 | The skyblip.eu server key, id `8c06724d` | `firmware/keys/server.pub`, compiled in by `firmware/cmake/skyblip.cmake` | runs its own activation server with its own key, or leaves `CONFIG_SKYBLIP_ACTIVATION` off |
 

@@ -13,7 +13,7 @@ from tuning_constants import (  # noqa: E402
     tuning,
 )
 
-OUTPUT = os.path.join(ROOT, "docs", "TUNING.md")
+OUTPUT = os.path.join(ROOT, "docs", "tuning.md")
 
 PREAMBLE = """# Tuning
 

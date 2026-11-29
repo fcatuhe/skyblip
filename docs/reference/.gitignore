@@ -1,6 +1,6 @@
 # ETSI notice forbids redistribution: fetch with scripts/fetch_etsi.py
-etsi_*.pdf
-etsi_*.md
+etsi-*.pdf
+etsi-*.md
 # RTCA's copyright forbids redistribution: fetch with scripts/fetch_rtca.py
-rtca_*.pdf
-rtca_*.txt
+rtca-*.pdf
+rtca-*.txt

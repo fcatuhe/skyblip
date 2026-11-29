@@ -382,7 +382,7 @@ The repository, including the firmware, has been MIT-licensed since November 202
 
 ## References identify the source of each layer
 
-- EASA, ADS-L 4 SRD-860 Issue 2, ED Decision 2022/024/R: https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r. Local transcription: `docs/reference/ads-l_4_srd860_issue_2.md`.
+- EASA, ADS-L 4 SRD-860 Issue 2, ED Decision 2022/024/R: https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r. Local transcription: `docs/reference/ads-l-4-srd860-issue-2.md`.
 - XCSoar, FLARM sentence parser, commit 03d7f982: https://github.com/XCSoar/XCSoar/blob/03d7f98233e4b57dc16391c00bf96ed55fc93459/src/Device/Driver/FLARM/StaticParser.cpp
 - Garmin, GDL 90 Data Interface Specification, 560-1058-00 Rev A, 5 June 2007: https://www.faa.gov/sites/faa.gov/files/air_traffic/technology/adsb/archival/GDL90_Public_ICD_RevA.PDF
 - ForeFlight, GDL 90 extended specification: https://www.foreflight.com/connect/spec/
