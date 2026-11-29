@@ -115,6 +115,14 @@ class MeshtrackerX1 {
     void set_button_down(bool down) { button_down_ = down; }
     bool read_divider_mv(uint16_t& out_mv) { return battery_.read_mv(out_mv); }
     bool external_power() const { return battery_.external_power; }
+    events::ChargerLine charger_line() const { return battery_.charger; }
+    bool take_external_power_rose() {
+        const bool rose = external_power_rose;
+        external_power_rose = false;
+        return rose;
+    }
+
+    bool external_power_rose{false};
 
     Status begin_result{Status::Ok};
     int begins{0};

@@ -139,6 +139,8 @@ period are four different things that all read as "a delay" in conversation:
 | `kBatteryPeriodMs` | 1000 (1 s) | milliseconds | Period |
 | `kWindowSamples` | 3 | samples | Window |
 | `kCableGoneHoldMs` | 300000 (5 min) | milliseconds | Hold |
+| `kChargePassMs` | 50 | milliseconds | - |
+| `kChargerSettleMs` | 2000 (2 s) | milliseconds | Settle |
 | `kLevelSamples` | 3 | samples | Samples |
 | `kRailSettleMs` | 20 | milliseconds | Settle |
 | `kLongPressHoldMs` | 2000 (2 s) | milliseconds | Hold |
@@ -456,4 +458,4 @@ period are four different things that all read as "a delay" in conversation:
 | `kServiceSilenceCeilingMs` | 5000 (5 s) | milliseconds | Ceiling |
 | `kRadioRxSilenceCeilingMs` | 30000 (30 s) | milliseconds | Ceiling |
 
-299 constants over 26 folders.
+301 constants over 26 folders.

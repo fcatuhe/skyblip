@@ -118,6 +118,28 @@ TEST_CASE("comms: status carries state of charge, the charging flag and the leve
     CHECK(body.find("\"power_level\":\"normal\"") != std::string::npos);
 }
 
+TEST_CASE("comms: status says a charge ended only when the charger said so" *
+          doctest::test_suite("main")) {
+    platform::host::Link link;
+    link.raise_link(1);
+    go::Settings settings = go::defaults();
+    go::SettingsStore store(settings, kTestActivation, kNoOwnTransponder, kNothingAboard);
+    ConfigService config(link, store);
+    config.set_battery_state(battery_of(0, true, false), power::PowerLevel::Normal);
+    config.on_rx(config_frame("{\"command\":\"status\"}"));
+    CHECK(link_text(link.last().bytes).find("charged") == std::string::npos);
+
+    power::BatteryState full = battery_of(0, false, false);
+    full.external_power = true;
+    full.charged = true;
+    link.clear();
+    config.set_battery_state(full, power::PowerLevel::Normal);
+    REQUIRE(link.sent.size() == 1);
+    const std::string pushed = link_text(link.last().bytes);
+    CHECK(pushed.find("\"charging\":false") != std::string::npos);
+    CHECK(pushed.find("\"charged\":true") != std::string::npos);
+}
+
 TEST_CASE("comms: a battery nobody has read has no percentage, never a false zero") {
     platform::host::Link link;
     link.raise_link(1);

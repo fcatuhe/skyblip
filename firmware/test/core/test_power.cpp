@@ -109,6 +109,25 @@ TEST_CASE("gauge: on the cable the divider reads the rail, so there is no cell t
     CHECK(gauge.refused() == 0);
 }
 
+TEST_CASE("gauge: a charger line says charging or charged, and only on the cable") {
+    Gauge gauge;
+    gauge.apply(events::BatterySample{4150, true, events::ChargerLine::Charging});
+    CHECK(gauge.state().charging);
+    CHECK_FALSE(gauge.state().charged);
+
+    gauge.apply(events::BatterySample{4200, true, events::ChargerLine::Released});
+    CHECK_FALSE(gauge.state().charging);
+    CHECK(gauge.state().charged);
+
+    gauge.apply(events::BatterySample{4150, false, events::ChargerLine::Released});
+    CHECK_FALSE(gauge.state().charging);
+    CHECK_FALSE(gauge.state().charged);
+
+    gauge.apply(events::BatterySample{4690, true});
+    CHECK(gauge.state().charging);
+    CHECK_FALSE(gauge.state().charged);
+}
+
 TEST_CASE("gauge: unplugging starts the median over on the charged cell") {
     Gauge gauge;
     settle(gauge, 3750);

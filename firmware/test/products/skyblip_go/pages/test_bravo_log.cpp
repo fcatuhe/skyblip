@@ -58,6 +58,11 @@ TEST_CASE("bravo log page: the head says the tag, the state, the firmware, the c
     const Glass charging = page(snapshot);
     CHECK(reads_in(charging, "BAT CHG", 100, 10, 200, 22));
     CHECK(reads_in(charging, "1090 OFF", 0, 20, 200, 32));
+
+    health.charging = false;
+    health.charged = true;
+    const Glass charged = page(snapshot);
+    CHECK(reads_in(charged, "BAT FULL", 100, 10, 200, 22));
 }
 
 TEST_CASE("bravo log page: an unpaired Go or a lost Bravo says so, and draws no reading") {

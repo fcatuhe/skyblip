@@ -40,6 +40,7 @@ export function statusOf(reply) {
     upload: reply.upload === true,
     batteryPercent: reply.battery_percent ?? null,
     charging: reply.charging === true,
+    charged: reply.charged === true,
     powerLevel: reply.power_level ?? null,
     wentDarkFlat: reply.went_dark_flat === true,
     bravo: reply.bravo ?? null,

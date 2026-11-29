@@ -17,7 +17,7 @@ test('connecting reads the running version, the image state and the status', asy
   assert.equal(updater.state.running, '0.1.0+12');
   assert.equal(updater.state.image.state, 'confirmed');
   assert.deepEqual(updater.state.status, {
-    flight: 'ground', upload: false, batteryPercent: 80, charging: false, powerLevel: 'normal', wentDarkFlat: false, bravo: null, ownTransponder: null, ownFlarm: null, noTx: null,
+    flight: 'ground', upload: false, batteryPercent: 80, charging: false, charged: false, powerLevel: 'normal', wentDarkFlat: false, bravo: null, ownTransponder: null, ownFlarm: null, noTx: null,
   });
 });
 
@@ -607,6 +607,14 @@ test('a status frame says the cell went flat, and has no percent until the gauge
   const { status } = await until(state => state.status.wentDarkFlat);
   assert.equal(status.batteryPercent, null);
   assert.equal(status.charging, true);
+  assert.equal(status.charged, false);
+});
+
+test('a status frame from a Bravo whose charge ended says it is charged', async () => {
+  const { device, until } = await connected();
+  device.push({ command: 'status', flight: 'ground', upload: false, charging: false, charged: true, power_level: 'normal', went_dark_flat: false });
+  const { status } = await until(state => state.status.charged);
+  assert.equal(status.charging, false);
 });
 
 test('another app holding the config link is named, not waited on', async () => {

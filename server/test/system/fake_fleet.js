@@ -174,8 +174,10 @@
 
     status() {
       return this.reply({
-        command: 'status', flight: this.flight, upload: this.windowOpen, battery_percent: this.battery, charging: this.charging,
-        power_level: this.battery < 10 ? 'critical' : this.battery < 20 ? 'low' : 'normal', went_dark_flat: false,
+        command: 'status', flight: this.flight, upload: this.windowOpen, charging: this.charging,
+        ...(this.battery === null ? null : { battery_percent: this.battery }),
+        power_level: this.battery === null ? 'normal' : this.battery < 10 ? 'critical' : this.battery < 20 ? 'low' : 'normal',
+        went_dark_flat: false, ...(this.charged ? { charged: true } : null),
         ...(this.bravo === null ? null : { bravo: this.bravo }),
         ...(this.flight === 'ground' ? this.heard : null),
       });

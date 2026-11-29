@@ -123,24 +123,6 @@ TEST_CASE("bravo: a restart or a first power-on signs nothing") {
     }
 }
 
-TEST_CASE("bravo: a cable plugged into a unit switched off goes straight back to sleep") {
-    BravoRig rig;
-    rig.platform.system_power().causes = power::ResetCause::UsbVbus | power::ResetCause::PowerOn;
-    rig.platform.battery().external_power = true;
-    REQUIRE(rig.setup() == Status::Ok);
-    REQUIRE(rig.product.boot_path() == power::BootPath::SleepAgain);
-
-    bool parked = false;
-    for (uint32_t now_ms = 0; now_ms < 2000 && !parked; now_ms += 10) {
-        rig.platform.clock().set_milliseconds(now_ms);
-        parked = rig.product.park_refusal(now_ms);
-    }
-    CHECK(parked);
-    CHECK_FALSE(rig.platform.indicator().lit());
-    CHECK_FALSE(rig.platform.annunciator().sounding());
-    CHECK_FALSE(rig.platform.link().advertise_calls > 0);
-}
-
 TEST_CASE("bravo: a press wakes it, even with the cable in") {
     BravoRig rig;
     rig.platform.system_power().causes = power::ResetCause::UsbVbus | power::ResetCause::PowerOn;
@@ -223,16 +205,6 @@ TEST_CASE("bravo: a platform that fails its bring-up still parks the radio it pr
     CHECK(rig.platform.radio().mode == models::Lr2021::Mode::Sleep);
 }
 
-TEST_CASE("bravo: a refused cable wake never brings the receiver, the link or the settings up") {
-    BravoRig rig;
-    rig.platform.system_power().causes = power::ResetCause::UsbVbus | power::ResetCause::PowerOn;
-    rig.platform.battery().external_power = true;
-    REQUIRE(rig.setup() == Status::Ok);
-    REQUIRE(rig.product.boot_path() == power::BootPath::SleepAgain);
-    CHECK(rig.platform.radio().count(parts::lr2021::kSetRx) == 0);
-    CHECK(rig.platform.begins == 0);
-}
-
 TEST_CASE("bravo: building the product touches no part") {
     BravoRig rig;
     CHECK(rig.platform.radio().commands_seen.empty());
@@ -256,8 +228,6 @@ struct RefusedBoot {
 TEST_CASE(
     "bravo: every refused boot holds the radio in reset, talks to no part and signs nothing") {
     const RefusedBoot refusals[] = {
-        {"a cable wake from SYSTEM OFF", power::ResetCause::UsbVbus | power::ResetCause::PowerOn,
-         4050, true},
         {"a cold start on a low cell", power::ResetCause::PowerOn, 3350, false},
         {"a press from SYSTEM OFF on a low cell", power::ResetCause::LowPowerWake, 3350, false},
         {"a watchdog restart on a flat cell", power::ResetCause::Watchdog, 3150, false},

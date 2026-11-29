@@ -44,7 +44,8 @@ class Producer {
         last_battery_ms_ = now_ms;
         uint16_t divider_mv = 0;
         platform_.read_divider_mv(divider_mv);
-        bus_.battery.push(events::BatterySample{divider_mv, platform_.external_power()});
+        bus_.battery.push(events::BatterySample{divider_mv, platform_.external_power(),
+                                                platform_.charger_line()});
     }
 
     uint32_t battery_due_in_ms(ports::Capabilities capabilities, uint32_t now_ms) const {

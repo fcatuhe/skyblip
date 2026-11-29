@@ -25,15 +25,37 @@ RefusedFrame refused_frame(const BootCell& cell, CellOnGlass on_glass) {
     return on_glass == CellOnGlass::None ? RefusedFrame::Leave : RefusedFrame::Wordmark;
 }
 
-BootPath boot_path(ResetCause causes, bool button_down, const BootCell& cell, Switch power_switch) {
+BootPath boot_path(ResetCause causes, bool button_down, const BootCell& cell, Switch power_switch,
+                   Underway underway, bool charges_while_off) {
     if (restarted(causes) ? below(cell, kFlatMv) : too_flat_to_run(cell))
         return BootPath::SleepAgain;
     if (button_down) return BootPath::Run;
     if (has_cause(causes, ResetCause::Pin)) return BootPath::Run;
-    if (restarted(causes)) return BootPath::Run;
-    if (has_cause(causes, ResetCause::UsbVbus))
-        return power_switch == Switch::Cable ? BootPath::Run : BootPath::SleepAgain;
+    const BootPath off =
+        charges_while_off && cell.external_power ? BootPath::Charge : BootPath::SleepAgain;
+    if (restarted(causes)) {
+        switch (underway) {
+            case Underway::Running: return BootPath::Run;
+            case Underway::SwitchingOff: return off;
+            case Underway::Charging:
+                return charges_while_off ? BootPath::Charge : BootPath::SleepAgain;
+        }
+        return BootPath::Run;
+    }
+    if (has_cause(causes, ResetCause::UsbVbus)) {
+        if (power_switch == Switch::Cable) return BootPath::Run;
+        return charges_while_off ? BootPath::Charge : BootPath::SleepAgain;
+    }
     return BootPath::Run;
+}
+
+Underway underway_for(BootPath path) {
+    switch (path) {
+        case BootPath::Run: return Underway::Running;
+        case BootPath::SleepAgain: return Underway::SwitchingOff;
+        case BootPath::Charge: return Underway::Charging;
+    }
+    return Underway::Running;
 }
 
 }

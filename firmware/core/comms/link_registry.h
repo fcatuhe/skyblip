@@ -162,6 +162,7 @@ enum : uint32_t {
     kOwnTransponderCategory = 11,
     kNoTx = 12,
     kOwnFlarm = 13,
+    kCharged = 14,
 };
 }
 
@@ -502,6 +503,7 @@ enum : uint32_t {
     kAltitudeM = 28,
     kSpeedQ = 29,
     kTrackC9 = 30,
+    kCharged = 31,
 };
 }
 

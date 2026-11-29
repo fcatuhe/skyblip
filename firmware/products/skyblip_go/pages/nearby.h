@@ -26,6 +26,7 @@ struct NearbyBravo {
     comms::BravoState state{comms::BravoState::Unpaired};
     std::optional<uint8_t> battery_percent{};
     bool charging{false};
+    bool charged{false};
     std::optional<uint8_t> satellites{};
     int traffic{0};
 };
@@ -60,6 +61,8 @@ constexpr int kNearbyBannerY = kNearbyFirstRowY + kNearbyLineHeight;
 static_assert(kNearbyRelativeAltitudeEnd - kNearbyWordCharacters * kNearbyCellWidth >
                   kNearbyBatteryEnd,
               "the widest word a unit row says clears its battery");
+static_assert(kNearbyBatteryEnd - 4 * kNearbyCellWidth > kNearbyIdX + 2 * kNearbyCellWidth,
+              "FULL, the widest battery word, clears the GO label");
 
 constexpr int nearby_shift(bool paired) { return paired ? kNearbyLineHeight : 0; }
 

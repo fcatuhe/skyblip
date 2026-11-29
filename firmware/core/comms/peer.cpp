@@ -245,9 +245,11 @@ bool read_own_transponder(const cbor::Reader& reader, PeerHealth& health) {
 
 bool read_bravo_status(const cbor::Reader& reader, PeerHealth& health) {
     uint32_t percent = 0, level = 0, rate = 0;
-    bool charged = false, levelled = false, rated = false, percented = false;
+    bool charging_sent = false, charged_sent = false, levelled = false, rated = false,
+         percented = false;
     if (!take(reader.read_unsigned(link::health_key::kBatteryPercent), percent, percented) ||
-        !take(reader.read_boolean(link::health_key::kCharging), health.charging, charged) ||
+        !take(reader.read_boolean(link::health_key::kCharging), health.charging, charging_sent) ||
+        !take(reader.read_boolean(link::health_key::kCharged), health.charged, charged_sent) ||
         !take(reader.read_unsigned(link::health_key::kPowerLevel), level, levelled) ||
         !take(reader.read_unsigned(link::health_key::kFrameRateHz), rate, rated))
         return false;
@@ -365,6 +367,7 @@ int write_health(const PeerHealth& health, uint8_t* out, int capacity) {
     if (health.utc_valid && health.utc_source)
         writer.add_code(link::health_key::kUtcSource, *health.utc_source);
     if (health.position) write_bravo_position(writer, *health.position);
+    if (health.charged) writer.add_boolean(link::health_key::kCharged, true);
     return writer.finish();
 }
 

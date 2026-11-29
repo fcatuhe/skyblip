@@ -8,6 +8,7 @@
 #include "runtime/tasks.h"
 #include "test/support/confirmed.h"
 #include "test/support/housekeeping_rig.h"
+#include "test/support/product_rig.h"
 
 using namespace skyblip;
 
@@ -32,6 +33,25 @@ TEST_CASE("product: a long press parks the radio and the panel, then asks for th
 
     rig.hold_button(power::kReleaseSettleMs + 200, false);
     CHECK(rig.product.ready_to_power_off());
+}
+
+TEST_CASE("product: a fault while switching off restarts into the refusal, not a device" *
+          doctest::test_suite("main")) {
+    HousekeepingRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    REQUIRE(rig.platform.system_power().underway() == power::Underway::Running);
+    rig.run(0, 1000);
+    rig.now_ms = 1000;
+    rig.hold_button(power::kLongPressHoldMs + 200);
+    REQUIRE(rig.product.shutdown().phase() == power::ShutdownPhase::Parking);
+    CHECK(rig.platform.system_power().underway() == power::Underway::SwitchingOff);
+
+    Rig restarted;
+    restarted.platform.system_power().causes = power::ResetCause::Lockup;
+    restarted.platform.system_power().retained_underway = power::Underway::SwitchingOff;
+    REQUIRE(restarted.setup() == Status::Ok);
+    CHECK(restarted.product.boot_path() == power::BootPath::SleepAgain);
+    CHECK_FALSE(restarted.state().started);
 }
 
 TEST_CASE("product: the rails wait for the park frame, not only for the park window") {

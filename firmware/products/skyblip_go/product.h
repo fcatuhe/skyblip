@@ -41,6 +41,7 @@ template <class Platform>
 class Product {
    public:
     using Board = boards::TEchoPlus<Platform>;
+    static constexpr bool kChargesWhileOff = false;
     static_assert(common::solution_rate_serves<typename Board::Gnss>(kRadioProtocols,
                                                                      kSolutionRate),
                   "an ADS-L transmitter needs a receiver solving twice a second");
@@ -119,6 +120,7 @@ class Product {
     const power::ShutdownSequencer& shutdown() const { return shell_.shutdown(); }
     bool ready_to_power_off() const { return shell_.ready_to_power_off(); }
     bool cable_returned() const { return shell_.cable_returned(); }
+    bool charges_on_cable() const { return shell_.charges_on_cable(); }
     power::Switch power_switch() const { return settings_.power_switch; }
     bool may_feed_watchdog(uint32_t now_ms) const { return shell_.may_feed_watchdog(now_ms); }
     uint32_t due_in_ms(uint32_t now_ms) const { return shell_.due_in_ms(now_ms); }

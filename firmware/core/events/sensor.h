@@ -18,9 +18,12 @@ struct AccelerometerSample {
     uint32_t at_ms;
 };
 
+enum class ChargerLine : uint8_t { Unread, Charging, Released };
+
 struct BatterySample {
     uint16_t divider_mv;
     bool external_power;
+    ChargerLine charger{ChargerLine::Unread};
 };
 
 }

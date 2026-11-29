@@ -208,6 +208,7 @@ void PeerService::describe_self(comms::PeerHealth& health, uint32_t now_ms) cons
     const power::BatteryState& battery = context_.state.power.battery;
     if (battery.valid) health.battery_percent = battery.percent;
     health.charging = battery.charging;
+    health.charged = battery.charged;
     health.power_level = context_.state.power.level;
     if (health.listening) health.frame_rate_hz = receiver_.statistics().frame_rate_hz;
     health.gnss_stage = context_.state.gnss.stage;

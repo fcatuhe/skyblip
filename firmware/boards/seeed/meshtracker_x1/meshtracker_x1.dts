@@ -387,6 +387,14 @@
 	};
 };
 
+&gpregret2 {
+	power_retention: retention@0 {
+		compatible = "zephyr,retention";
+		status = "okay";
+		reg = <0x0 0x1>;
+	};
+};
+
 &flash0 {
 	partitions {
 		compatible = "fixed-partitions";
