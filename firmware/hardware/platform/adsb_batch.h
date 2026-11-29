@@ -16,8 +16,9 @@ static_assert(parts::lr2021::kFifoFrameBytes == adsb::kFrameBytes);
 constexpr size_t kAdsbBatchBytes =
     static_cast<size_t>(parts::lr2021::kFifoFrames) * parts::lr2021::kFifoFrameBytes;
 
-inline void hand_over(const uint8_t* batch, const parts::Lr2021Event& event, uint64_t woke_us,
-                      ports::AdsbReceiverStatistics& statistics, bus::AdsbQueue& out) {
+inline uint8_t hand_over(const uint8_t* batch, const parts::Lr2021Event& event, uint64_t woke_us,
+                         ports::AdsbReceiverStatistics& statistics, bus::AdsbQueue& out) {
+    uint8_t sound = 0;
     for (uint8_t i = 0; i < event.frames; i++) {
         const bool newest = i + 1 == event.frames;
         events::AdsbFrame frame{};
@@ -30,7 +31,9 @@ inline void hand_over(const uint8_t* batch, const parts::Lr2021Event& event, uin
             statistics.admit(frame.bytes.data(), frame.rssi_dbm, frame.rssi_valid, woke_us);
         frame.repaired = screened == adsb::Screened::Repaired;
         if (adsb::kept(screened)) (void)out.push(frame);
+        if (screened == adsb::Screened::Squitter || screened == adsb::Screened::AllCall) sound++;
     }
+    return sound;
 }
 
 }

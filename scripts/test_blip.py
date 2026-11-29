@@ -422,6 +422,31 @@ class Summaries(unittest.TestCase):
         whole = [{"index": 0, "type": "pps", "at_s": 10, "utc_dated": False}]
         self.assertIn("no gap records and no unreadable slots", ndjson.summarise(whole))
 
+    def rotated(self):
+        return [
+            {"session": 7, "index": 40, "type": "gnss", "at_s": 100, "utc_dated": True},
+            {"session": 7, "index": 41, "type": "gap", "at_s": 100, "utc_dated": True,
+             "dropped": 170, "span_ms": 0, "total": 170, "capacity": 64},
+            {"session": 7, "index": 42, "type": "boot", "at_s": 100, "utc_dated": True},
+            {"session": 7, "index": 43, "type": "config", "at_s": 100, "utc_dated": True},
+            {"session": 7, "index": 44, "type": "gnss", "at_s": 101, "utc_dated": True},
+        ]
+
+    def test_a_sector_rotation_is_named_as_one_and_not_as_records_dropped(self):
+        lines = ndjson.summarise(self.rotated())
+        self.assertIn("1 sector rotations: the ring recycled the session's oldest 170 records, "
+                      "and each rotation wrote boot and config again", lines)
+        self.assertTrue(any("boot         1 (1 restated after a rotation)" in line
+                            for line in lines), lines)
+        self.assertFalse(any("records dropped over" in line for line in lines), lines)
+        self.assertIn("no records dropped and no unreadable slots", lines)
+
+    def test_a_gap_with_no_boot_behind_it_is_still_a_hole(self):
+        corpus = self.rotated()
+        corpus[2]["type"] = "gnss"
+        lines = ndjson.summarise(corpus)
+        self.assertTrue(any("170 records dropped over" in line for line in lines), lines)
+
     def test_a_boot_relative_record_is_not_rendered_as_a_1970_date(self):
         text = ndjson.stamp_of({"at_s": 42, "into_ms": 7, "utc_dated": False})
         self.assertEqual(text, "+42s 7ms")

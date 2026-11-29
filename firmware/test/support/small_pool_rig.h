@@ -100,6 +100,8 @@ struct CaptureWalk {
     uint32_t biggest_gap{0};
     int boots_after_gap{0};
     int configs_after_gap{0};
+    uint32_t last_total{0};
+    bool totals_grow{true};
 };
 
 inline CaptureWalk walk_sectors(SmallPoolRig& rig, uint32_t session) {
@@ -118,6 +120,8 @@ inline CaptureWalk walk_sectors(SmallPoolRig& rig, uint32_t session) {
                 REQUIRE(diagnostics::read(record, gap));
                 walk.gaps++;
                 if (gap.dropped > walk.biggest_gap) walk.biggest_gap = gap.dropped;
+                walk.totals_grow = walk.totals_grow && gap.total > walk.last_total;
+                walk.last_total = gap.total;
             }
             if (walk.gaps > 0 && record.type == diagnostics::Type::Boot) walk.boots_after_gap++;
             if (walk.gaps > 0 && record.type == diagnostics::Type::Config) walk.configs_after_gap++;

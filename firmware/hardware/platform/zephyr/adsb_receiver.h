@@ -19,8 +19,8 @@ class AdsbReceiver : public ports::AdsbReceiver {
    public:
     static constexpr int kStackBytes = 1536;
     static constexpr uint32_t kSweepPeriodMs = 20;
-    static constexpr uint32_t kFallbackSweepPeriodMs = 5;
-    static constexpr uint32_t kFloodFramesPerSecond = 1500;
+    static constexpr uint32_t kFallbackSweepPeriodMs = 3;
+    static constexpr uint32_t kFloodFramesPerSecond = 2500;
     static constexpr uint32_t kWakeAllowanceUs = 3000;
     static_assert((parts::lr2021::kFifoFrames - parts::lr2021::kFifoHighFrames) * 1000000ULL >=
                       1ULL * kFloodFramesPerSecond * kWakeAllowanceUs,
@@ -109,11 +109,12 @@ class AdsbReceiver : public ports::AdsbReceiver {
                 park();
                 return;
             }
+            const bool raised = radio_.irq_asserted();
             const uint32_t started = k_cycle_get_32();
             const uint32_t drained = drain();
             if (edge) edge_wakes_++;
             if (drained == 0) empty_wakes_++;
-            if (!edge && irq_wakes_ && drained >= parts::lr2021::kFifoHighFrames) missed_edges_++;
+            if (!edge && irq_wakes_ && raised) missed_edges_++;
             health();
             probe();
             const uint64_t spent_us = k_cyc_to_us_floor64(k_cycle_get_32() - started);
@@ -136,8 +137,9 @@ class AdsbReceiver : public ports::AdsbReceiver {
         poll_us_ += k_cyc_to_us_floor64(polled_until - polled);
         if (event.type != parts::Lr2021EventType::Frame) return 0;
         k_sched_lock();
-        hand_over(batch_, event, woke_us, statistics_, out_);
+        const uint8_t sound = hand_over(batch_, event, woke_us, statistics_, out_);
         k_sched_unlock();
+        radio_.screened(event.frames, sound);
         return event.frames;
     }
 

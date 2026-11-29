@@ -38,6 +38,7 @@ class Lr2021 {
     Status start_receive();
     Lr2021Event poll(uint8_t* frames, size_t capacity);
     bool service(uint32_t elapsed_ms, uint32_t silence_ceiling_ms);
+    void screened(uint8_t frames, uint8_t sound);
     Status sample(ports::ReceiverProbe& probe);
     Status sleep();
     void park();
@@ -101,8 +102,13 @@ class Lr2021 {
     int8_t newest_rssi_dbm_{0};
     bool newest_rssi_valid_{false};
     bool reset_owed_{false};
+    bool part_receiving_{false};
+    bool rearm_unproven_{false};
     uint8_t rx_boost_{0};
     uint32_t since_frame_ms_{0};
+    uint32_t out_of_receive_ms_{0};
+    uint32_t unsound_frames_{0};
+    uint32_t since_sound_ms_{0};
     uint32_t rearms_{0};
     uint32_t resets_{0};
     uint32_t command_errors_{0};
@@ -219,7 +225,7 @@ constexpr uint32_t kFifoByteUs = 8;
 constexpr uint32_t kInFlightGrowthUs = 3 * kFifoByteUs;
 constexpr uint32_t kFifoBytes = 256;
 constexpr uint32_t kFifoFrames = kFifoBytes / kFifoFrameBytes;
-constexpr uint32_t kFifoHighFrames = 11;
+constexpr uint32_t kFifoHighFrames = 10;
 static_assert(kFifoHighFrames < kFifoFrames);
 constexpr uint16_t kAdsbPreamblePattern = 0x0285;
 constexpr uint8_t kAdsbPreambleChips = 16;
@@ -234,6 +240,10 @@ constexpr int16_t kOokThresholdSpan = 0x80;
 constexpr uint32_t kOokQuirkRegister = 0xF30150;
 constexpr uint32_t kOokQuirkMask = 0x000000FF;
 constexpr uint32_t kOokQuirkData = 0x18;
+
+constexpr uint32_t kReceiveLossCeilingMs = 1000;
+constexpr uint32_t kUnsoundCeilingFrames = 1000;
+constexpr uint32_t kUnsoundCeilingMs = 2000;
 
 constexpr uint32_t kResetLowUs = 100;
 // TODO: fc 11nov26 RadioLib's 3 s boot and 1 s command ceilings, the DS gives none, unverified

@@ -29,7 +29,7 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
     static constexpr uint8_t kFifoFull = 0x08;
     static constexpr uint8_t kFifoOverflow = 0x10;
     static constexpr uint32_t kSleepableHoldUs = 1000;
-    static constexpr int16_t kDefaultThresholdDbm = -106;
+    static constexpr int16_t kDefaultThresholdDbm = -105;
 
     void set(int pin, bool level) override {
         if (pin != reset_pin) return;
