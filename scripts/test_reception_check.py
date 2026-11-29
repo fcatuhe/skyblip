@@ -5,6 +5,7 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import reception_check as check  # noqa: E402
+import reception_views as views  # noqa: E402
 
 START_S = 1_800_000_000
 
@@ -15,7 +16,7 @@ class Sky:
         self.at_s = START_S
         self.totals = dict.fromkeys(check.WIDE_COUNTERS + check.NARROW_COUNTERS, 0)
         self.receiver = {"listening": True, "irq_armed": True, "probed": True,
-                         "noise_dbm": -118, "threshold_dbm": -106, "part_mode": "receive",
+                         "noise_dbm": -118, "threshold_dbm": -105, "part_mode": "receive",
                          "part_reset": "none", "front_end_kept": True, "gain_step": 13}
         self.reception = {"aircraft": 3, "tracked": 3, "reference": "own", "fix_valid": True}
         self.loop = {"passes": 104, "worst_pass_us": 8000, "worst_service": "adsb"}
@@ -77,6 +78,41 @@ class Sky:
 HEARING = {"frames": 60, "part_packets": 60, "crc": 5, "folded": 50, "positions": 20}
 
 
+class Views(unittest.TestCase):
+
+    def flood(self):
+        sky = Sky()
+        sky.screening = {"fifo_peak_frames": 3, "queue_peak_frames": 5}
+        sky.drain = {"worst_drain_us": 900}
+        sky.reception["tracked"] = 12
+        sky.seconds(20, **HEARING, squitters=14, transactions=600, poll_ms=30)
+        sky.reception["tracked"] = 4
+        sky.receiver["noise_dbm"] = -85
+        sky.seconds(10, frames=1600, part_packets=1600, squitters=2, impossible_formats=600,
+                    transactions=1800, poll_ms=100)
+        return check.seconds_of(sky.records)
+
+    def test_the_bins_split_the_seconds_by_frame_rate(self):
+        lines = views.binned(self.flood())
+        rows = {line.split()[0]: line.split() for line in lines[1:]}
+        self.assertEqual(rows["0-100"][1:3], ["19", "14.0"])
+        self.assertEqual(rows["1500-"][1:3], ["10", "2.0"])
+        self.assertEqual(rows["1500-"][7], "-85")
+
+    def test_a_fall_of_six_tracked_aircraft_is_listed_with_the_seconds_up_to_it(self):
+        lines = views.drops(self.flood(), check.stamp)
+        self.assertEqual(lines[0], "1 drops of 6 tracked aircraft or more within 10 s")
+        self.assertIn("tracked 12 -> 4", lines[1])
+        self.assertIn("squitters/s", lines[1])
+
+    def test_one_row_a_second_carries_the_receiver_and_the_loop(self):
+        lines = views.per_second(self.flood(), check.stamp)
+        self.assertEqual(len(lines), 30)
+        self.assertEqual(lines[0].split()[:4], ["utc", "trk", "acft", "frm"])
+        self.assertEqual(lines[-1].split()[3], "1600")
+        self.assertTrue(lines[-1].endswith("adsb"))
+
+
 class Outages(unittest.TestCase):
 
     def test_a_healthy_run_reports_no_outage(self):
@@ -124,6 +160,20 @@ class Outages(unittest.TestCase):
         sky.seconds(20, **HEARING)
         sky.seconds(15, frames=40, part_packets=40, crc=40)
         self.assertIn("600 frames heard, every one refused for parity", sky.report())
+
+    def test_frames_with_no_sound_one_name_a_lost_setup_or_a_shifted_fifo(self):
+        sky = Sky()
+        sky.screening = {"fifo_peak_frames": 3, "queue_peak_frames": 5}
+        sky.seconds(20, **HEARING, squitters=20)
+        sky.seconds(15, frames=300, part_packets=300, parity_refused=240, replies=60)
+        self.assertIn("4500 frames read and no squitter or all-call passed its parity",
+                      sky.report())
+
+        hearing = Sky()
+        hearing.screening = {"fifo_peak_frames": 3, "queue_peak_frames": 5}
+        hearing.seconds(20, **HEARING, squitters=20)
+        hearing.seconds(15, frames=300, part_packets=300, parity_refused=299, all_calls=1)
+        self.assertNotIn("no squitter or all-call", hearing.report())
 
     def test_traffic_with_no_fix_is_an_outage_on_the_efb_and_not_in_the_receiver(self):
         sky = Sky()
@@ -247,6 +297,25 @@ class Outages(unittest.TestCase):
 
 
 class Subtraction(unittest.TestCase):
+
+    def test_a_sector_rotation_does_not_cut_an_outage(self):
+        sky = Sky()
+        sky.seconds(20, **HEARING)
+        sky.seconds(10)
+        sky.mark(type="gap", utc_dated=True, dropped=170, total=170, capacity=64)
+        sky.mark(type="boot", utc_dated=True)
+        sky.mark(type="config", utc_dated=True)
+        sky.seconds(15)
+        self.assertIn("25 s: no position placed", sky.report())
+
+    def test_the_watchdog_bring_up_is_named_after_frames_with_no_sound_one(self):
+        sky = Sky()
+        sky.screening = {"fifo_peak_frames": 3, "queue_peak_frames": 5}
+        sky.seconds(20, **HEARING, squitters=20)
+        sky.seconds(5, frames=600, part_packets=600, parity_refused=500, replies=100)
+        sky.seconds(1, frames=600, parity_refused=500, replies=100, resets=1)
+        sky.seconds(9, frames=600, part_packets=600, parity_refused=500, replies=100)
+        self.assertIn("the watchdog of #623", sky.report())
 
     def test_a_counter_crossing_its_wrap_still_counts_what_happened(self):
         sky = Sky()

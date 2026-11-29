@@ -28,7 +28,8 @@
         {"name": "alarm", "number": 12, "type": "enum", "enum": "alarm"},
         {"name": "alarm_from_go", "number": 13, "type": "boolean"},
         {"name": "annunciator_fitted", "number": 14, "type": "boolean"},
-        {"name": "paired_tag", "number": 15, "type": "unsigned"}
+        {"name": "paired_tag", "number": 15, "type": "unsigned"},
+        {"name": "flarm_id", "number": 16, "type": "unsigned"}
       ]
     },
     {
@@ -51,7 +52,8 @@
         {"name": "own_transponder_callsign", "number": 10, "type": "text"},
         {"name": "own_transponder_category", "number": 11, "type": "unsigned"},
         {"name": "no_tx", "number": 12, "type": "enum", "enum": "no_tx"},
-        {"name": "charged", "number": 13, "type": "boolean"}
+        {"name": "own_flarm", "number": 13, "type": "unsigned"},
+        {"name": "charged", "number": 14, "type": "boolean"}
       ]
     },
     {
@@ -565,7 +567,8 @@
         {"name": "no_answer", "code": 60},
         {"name": "link_lost", "code": 61},
         {"name": "unknown_protocol", "code": 62},
-        {"name": "window_closed", "code": 63}
+        {"name": "window_closed", "code": 63},
+        {"name": "not_own_flarm", "code": 64}
       ]
     },
     "alarm": {

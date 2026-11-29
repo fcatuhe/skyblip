@@ -235,6 +235,7 @@ period are four different things that all read as "a delay" in conversation:
 
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
+| `kLevelDampingSamples` | 4 | samples | Damping |
 | `kAdvisoryAltitudeM` | 300 | metres | - |
 | `kAdvisoryDistanceM` | 3000 | metres | - |
 | `kUnknownTargetSpeedMps` | 30 | metres per second | - |
@@ -303,8 +304,8 @@ period are four different things that all read as "a delay" in conversation:
 | `kFlashPassCeilingMs` | `events::kAdsbQueueDrainWindowMs / 2` = 50 | milliseconds | Ceiling |
 | `kClaimMaxAgeMs` | 4000 (4 s) | milliseconds | MaxAge |
 | `kTargetUpdateFloorMs` | 500 | milliseconds | Floor |
-| `kLevelDampingSamples` | 4 | samples | Damping |
 | `kLeadHoldMs` | 10000 (10 s) | milliseconds | Hold |
+| `kLeadHoldSamples` | 10 | samples | Hold |
 | `kEmitterMaxAgeMs` | 5000 (5 s) | milliseconds | MaxAge |
 | `kRequestWindowMs` | 30000 (30 s) | milliseconds | Window |
 | `kOfferWindowMs` | 30000 (30 s) | milliseconds | Window |
@@ -325,6 +326,9 @@ period are four different things that all read as "a delay" in conversation:
 
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
+| `kLeadHoldMs` | 10000 (10 s) | milliseconds | Hold |
+| `kLeadHoldSamples` | 10 | samples | Hold |
+| `kEmitterMaxAgeMs` | 25000 (25 s) | milliseconds | MaxAge |
 | `kRefusalParkCeilingMs` | 6000 (6 s) | milliseconds | Ceiling |
 | `kRadioParkCeilingMs` | 2000 (2 s) | milliseconds | Ceiling |
 
@@ -454,4 +458,4 @@ period are four different things that all read as "a delay" in conversation:
 | `kServiceSilenceCeilingMs` | 5000 (5 s) | milliseconds | Ceiling |
 | `kRadioRxSilenceCeilingMs` | 30000 (30 s) | milliseconds | Ceiling |
 
-297 constants over 26 folders.
+301 constants over 26 folders.

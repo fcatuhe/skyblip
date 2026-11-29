@@ -170,6 +170,22 @@ TEST_CASE("scenario: ADS-L and ALP-TAS traffic are both heard in the same dwells
     CHECK(alptas == 1);
 }
 
+TEST_CASE("scenario: the Go names the FLARM aboard and proposes it, not the one across the grid") {
+    simulator::Simulator simulator;
+    REQUIRE(simulator.setup() == Status::Ok);
+    REQUIRE(simulator.load_file("scenarios/own_flarm.json"));
+    const simulator::ScenarioAircraft& aboard = simulator.scenario().aircraft.front();
+    simulator.run(25000);
+    CHECK(simulator.world().failures() == 0);
+    const bus::State& state = simulator.product().state();
+    REQUIRE(state.flight.confirmed_state == flight::FlightState::Ground);
+    REQUIRE(state.aboard.has_value());
+    CHECK(state.aboard->address == aboard.address);
+    CHECK(state.aboard->address_mapping_table == adsl::kAddressTableFlarm);
+    CHECK(simulator.product().screen().noticing());
+    CHECK(simulator.product().screen().notice() == go::ScreenService::Notice::NewFlarm);
+}
+
 TEST_CASE("scenario: an ALP-TAS target decodes to where it actually is") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);

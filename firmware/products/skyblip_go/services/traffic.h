@@ -13,6 +13,7 @@
 #include "core/traffic/callsigns.h"
 #include "core/traffic/versions.h"
 #include "products/common/traffic_settings.h"
+#include "products/skyblip_go/own_flarm.h"
 #include "runtime/service.h"
 
 namespace skyblip::go {
@@ -20,8 +21,12 @@ namespace skyblip::go {
 class TrafficService : public runtime::Service {
    public:
     TrafficService(runtime::Context& context, bus::RfQueue& rf, common::TrafficSettings settings,
-                   traffic::VersionTable& versions)
-        : runtime::Service(context), rf_(rf), settings_(settings), versions_(versions) {}
+                   const uint32_t& flarm_id, traffic::VersionTable& versions)
+        : runtime::Service(context),
+          rf_(rf),
+          settings_(settings),
+          flarm_id_(flarm_id),
+          versions_(versions) {}
 
     void tick(uint32_t now_ms) override;
     uint32_t due_in_ms(uint32_t now_ms) const override;
@@ -43,13 +48,18 @@ class TrafficService : public runtime::Service {
     radio::Verdict decode_alptas(protocol::Frame& frame, uint32_t utc_s, const events::Stamp& stamp,
                                  model::AircraftObservation& observation, int8_t& key_offset_s);
     static bool names_its_sender(radio::Verdict outcome);
+    bool on_ground() const {
+        return context_.state.flight.confirmed_state == flight::FlightState::Ground;
+    }
     static radio::Verdict verdict_of(Status decoded);
 
     protocol::AdslUplink uplink_codec_{};
     protocol::AlptasReceiver alptas_receiver_{};
     bus::RfQueue& rf_;
     common::TrafficSettings settings_;
+    const uint32_t& flarm_id_;
     traffic::VersionTable& versions_;
+    OwnFlarm own_flarm_{};
 };
 
 }
