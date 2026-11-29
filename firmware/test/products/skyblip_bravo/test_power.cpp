@@ -1,4 +1,3 @@
-// The ways a Bravo goes dark, every part parked on each: the X1 items #170 moved to #176.
 #include "core/indication/sign.h"
 #include "doctest/doctest.h"
 #include "test/support/bravo_rig.h"
@@ -19,7 +18,7 @@ void check_parked(BravoRig& rig) {
     CHECK(rig.platform.haptic().standby());
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo: a long press switches it off with the receiver asleep and every output parked") {
     BravoRig rig;
@@ -54,8 +53,6 @@ TEST_CASE("bravo: a long press signs off with three red pulses under the thumb, 
     check_parked(rig);
 }
 
-// Reviewer: the shutdown's own pass may block on a capture's flash erases, which merged pulses 1
-// and 2.
 TEST_CASE("bravo: a slow shutdown pass does not merge the off pulses into a traffic call") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -78,7 +75,6 @@ TEST_CASE("bravo: an install goes down unsigned, since the unit comes straight b
     CHECK(rig.platform.annunciator().motor_starts() == 0);
 }
 
-// The X1 is where a Bluetooth update did not land (#278), so its install keeps the report too.
 TEST_CASE("bravo: an install checks slot 1, keeps the install report, then restarts") {
     BravoRig rig;
     rig.platform.dfu().running_version_valid = true;
@@ -115,7 +111,6 @@ TEST_CASE("bravo: a press from off signs on with one green pulse, then the lamp 
     CHECK(winked_blue);
 }
 
-// A restart can come in flight, where a pulse in the pocket would read as traffic.
 TEST_CASE("bravo: a restart or a first power-on signs nothing") {
     for (const power::ResetCause causes :
          {power::ResetCause::PowerOn, power::ResetCause::Software,
@@ -128,7 +123,6 @@ TEST_CASE("bravo: a restart or a first power-on signs nothing") {
     }
 }
 
-// The X1's bootloader lets a cable wake through, and the nRF52840 reports it as VBUS without OFF.
 TEST_CASE("bravo: a cable plugged into a unit switched off goes straight back to sleep") {
     BravoRig rig;
     rig.platform.system_power().causes = power::ResetCause::UsbVbus | power::ResetCause::PowerOn;
@@ -147,7 +141,6 @@ TEST_CASE("bravo: a cable plugged into a unit switched off goes straight back to
     CHECK_FALSE(rig.platform.link().advertise_calls > 0);
 }
 
-// A press that lands after the bootloader read the button up is still down when Bravo reads it.
 TEST_CASE("bravo: a press wakes it, even with the cable in") {
     BravoRig rig;
     rig.platform.system_power().causes = power::ResetCause::UsbVbus | power::ResetCause::PowerOn;
@@ -158,7 +151,6 @@ TEST_CASE("bravo: a press wakes it, even with the cable in") {
     CHECK(rig.product.flyable());
 }
 
-// The X1's factory bootloader holds the start until the wake press is released.
 TEST_CASE("bravo: a press the bootloader held to its release wakes it, on the cell or the cable") {
     for (const bool cable : {false, true}) {
         BravoRig rig;
@@ -182,7 +174,6 @@ TEST_CASE("bravo: a receiver that never confirms its sleep is held in reset past
     CHECK(rig.platform.radio().in_reset);
 }
 
-// GPT's review: a receiver that never started reported parked while the LR2021 stayed in standby.
 TEST_CASE("bravo: a radio whose probe failed is put to sleep on the way down, not skipped") {
     BravoRig rig([](platform::host::MeshtrackerX1& x1) { x1.radio().version_major = 2; });
     REQUIRE(rig.setup() == Status::Down);
@@ -197,7 +188,6 @@ TEST_CASE("bravo: a radio whose probe failed is put to sleep on the way down, no
     CHECK(rig.platform.radio().mode == models::Lr2021::Mode::Sleep);
 }
 
-// Reviewer: the refusal's red blink stayed lit through the sign's lead, as a fourth pulse.
 TEST_CASE("bravo: a unit refused to fly goes dark before it signs off") {
     BravoRig rig([](platform::host::MeshtrackerX1& x1) { x1.radio().version_major = 2; });
     REQUIRE(rig.setup() == Status::Down);
@@ -243,8 +233,6 @@ TEST_CASE("bravo: a refused cable wake never brings the receiver, the link or th
     CHECK(rig.platform.begins == 0);
 }
 
-// GPT's re-review: the board probed the LR2021 and raised the haptic enable from its constructor,
-// before the watchdog and before a cable wake was refused.
 TEST_CASE("bravo: building the product touches no part") {
     BravoRig rig;
     CHECK(rig.platform.radio().commands_seen.empty());
@@ -263,10 +251,8 @@ struct RefusedBoot {
     bool external_power;
 };
 
-}  // namespace
+}
 
-// Every road power::boot_path() refuses on: the radio's sleep is unknown after any reset, so it is
-// held in reset through GPIO, and no SPI command, probe or haptic enable is spent on a refusal.
 TEST_CASE(
     "bravo: every refused boot holds the radio in reset, talks to no part and signs nothing") {
     const RefusedBoot refusals[] = {

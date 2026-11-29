@@ -1,5 +1,3 @@
-// What the flight state gates on the config endpoint: Airborne refuses, and the ground or no fix
-// since boot stages.
 #include <cstring>
 #include <string>
 
@@ -33,7 +31,7 @@ constexpr const char* kPromptRequests[] = {
 struct Bench {
     platform::host::Link link;
     go::Settings settings = go::defaults();
-    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder};
+    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder, kNothingAboard};
     ConfigService config{link, store};
 
     explicit Bench(flight::FlightState state) {
@@ -41,7 +39,7 @@ struct Bench {
         config.set_flight_state(state);
     }
 
-    std::string last() { return link_text(link.last().bytes); }
+    std::string last() { return link_text(link.last_to(1)); }
 };
 
 struct FinishedUpload : ports::Dfu {
@@ -57,9 +55,8 @@ struct FinishedUpload : ports::Dfu {
     void forget_upload() override {}
 };
 
-}  // namespace
+}
 
-// A press on the device stands in for pairing, and Unknown is a unit with no fix since boot.
 TEST_CASE("comms flight gate: a set with no fix since boot is staged, confirmed and stored") {
     Bench bench(flight::FlightState::Unknown);
     bench.config.on_rx(config_frame("{\"command\":\"set\",\"aircraft_type\":4}"));
@@ -72,8 +69,6 @@ TEST_CASE("comms flight gate: a set with no fix since boot is staged, confirmed 
     CHECK(bench.last() == "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
 }
 
-// A prompt takes the glass and both controls, so an unauthenticated link must never raise one
-// aloft.
 TEST_CASE("comms flight gate: a set in flight is refused in_flight and raises no prompt" *
           doctest::test_suite("main")) {
     Bench bench(flight::FlightState::Airborne);
@@ -114,7 +109,6 @@ TEST_CASE(
     }
 }
 
-// A fix lost on the ground is no take-off, so the prompt stands and the press confirms it.
 TEST_CASE(
     "comms flight gate: a set staged on the ground is stored at the press once the fix is lost") {
     Bench bench(flight::FlightState::Ground);
@@ -142,7 +136,6 @@ TEST_CASE(
     CHECK(erase.last() == kInFlight);
 }
 
-// Unknown is a unit with no fix since boot: it sends no position and grades no traffic.
 TEST_CASE(
     "comms flight gate: install, recovery, power-off, cold start and erase ask on the ground or "
     "with no fix") {
@@ -159,13 +152,12 @@ TEST_CASE(
     }
 }
 
-// A swap takes the unit dark, so an image that lands in flight waits for the ground.
 TEST_CASE(
     "comms flight gate: an upload that lands in flight installs once the unit is on the ground") {
     platform::host::Link link;
     link.raise_link(1);
     go::Settings settings = go::defaults();
-    go::SettingsStore store(settings, kTestActivation, kNoOwnTransponder);
+    go::SettingsStore store(settings, kTestActivation, kNoOwnTransponder, kNothingAboard);
     FinishedUpload dfu;
     ConfigService config(link, store, &dfu);
     config.on_rx(config_frame("{\"command\":\"dfu\",\"version\":\"0.2.0+15\"}"));
@@ -185,7 +177,33 @@ TEST_CASE(
           "{\"command\":\"acknowledgement\",\"acknowledge\":true,\"reason\":\"install\"}");
 }
 
-// A twin unit nobody sent a set to is what the glass must still show, byte for byte.
+TEST_CASE(
+    "comms flight gate: an upload held in flight installs on the ground after the phone "
+    "disconnects") {
+    platform::host::Link link;
+    link.raise_link(1);
+    go::Settings settings = go::defaults();
+    go::SettingsStore store(settings, kTestActivation, kNoOwnTransponder, kNothingAboard);
+    FinishedUpload dfu;
+    ConfigService config(link, store, &dfu);
+    config.on_rx(config_frame("{\"command\":\"dfu\",\"version\":\"0.2.0+15\"}"));
+    config.confirm();
+    config.set_flight_state(flight::FlightState::Airborne);
+    config.tick(100);
+    REQUIRE_FALSE(taken(config));
+
+    config.on_link_down(events::LinkDown{1, link.connection(1)});
+    link.drop_link(1);
+    config.tick(200);
+    CHECK_FALSE(config.upload_allowed());
+    CHECK(config.updating());
+
+    config.set_flight_state(flight::FlightState::Ground);
+    config.tick(300);
+    CHECK(taken(config) == common::Action::Install);
+    CHECK_FALSE(config.updating());
+}
+
 TEST_CASE("comms flight gate: a set in flight leaves the radar and an advisory on the glass") {
     ScreenRig sent;
     ScreenRig untouched;

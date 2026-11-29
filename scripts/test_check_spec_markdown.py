@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for check_spec_markdown.py, on a three-page layout extraction written out below.
-
-    python3 scripts/test_check_spec_markdown.py
-
-Runs no pdftotext: the fixture stands in for its layout output, and serves as its raw output too.
-"""
 import pathlib
 import sys
 import unittest

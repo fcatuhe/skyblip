@@ -390,5 +390,5 @@ The repository, including the firmware, has been MIT-licensed since November 202
 - NMEA, NMEA 0183 All Identifiers, 1 August 2013: https://rhothetaint.com/wp-content/uploads/2021/03/NMEA-0183-identifier-list.pdf
 - XCSoar, `src/Device/Parser.cpp` and `NEWS.txt`, master, read 13 November 2026: https://github.com/XCSoar/XCSoar
 - skyBlip, current output: `firmware/products/common/services/nmea.cpp` and `firmware/core/protocol/nmea_out.cpp`.
-- skyBlip, Status and callsign records: `firmware/core/protocol/README.md`, "The Status payload" and "The name ADS-L has no field for".
-- skyBlip, Status and callsign transmission schedule: `firmware/core/timing/README.md`, "The seconds each burst owns" and "The tail names us, once every ten seconds".
+- skyBlip, Status and callsign records: `firmware/core/protocol/`.
+- skyBlip, Status and callsign transmission schedule: `firmware/core/timing/`.

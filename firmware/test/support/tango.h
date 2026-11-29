@@ -1,4 +1,3 @@
-// Harness, not a test: a whole Go and the Bravo stub over a simulated link, a Tango.
 #ifndef SKYBLIP_TEST_SUPPORT_TANGO_H
 #define SKYBLIP_TEST_SUPPORT_TANGO_H
 
@@ -18,7 +17,6 @@ struct Tango {
     BravoStub bravo;
     Rig go;
     PairedLink air{bravo.link(), go.platform.central()};
-    // INFO: fc 20nov26 the Go's clock under its old name, which test/adsl/test_payloads.cpp reads
     uint32_t& now_ms{go.now_ms};
 
     explicit Tango(std::vector<BravoStub::Recorded> recording = {}) : bravo(std::move(recording)) {
@@ -48,7 +46,6 @@ struct Tango {
         run_for(2000);
     }
 
-    // INFO: fc 11nov26 the settings write waits for a durable-write window, forced after 3 s
     void pair_and_store() {
         pair();
         run_for(5000);
@@ -65,6 +62,6 @@ struct Tango {
     }
 };
 
-}  // namespace skyblip
+}
 
 #endif

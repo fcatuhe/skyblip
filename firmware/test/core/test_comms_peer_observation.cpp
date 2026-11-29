@@ -1,5 +1,3 @@
-// The observation frame Bravo writes and a Go reads, field by field, held to the registry's key
-// table.
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -28,7 +26,7 @@ Result<comms::PeerObservation> observation_of(const std::string& fields) {
     return comms::read_observation(span_of(frame));
 }
 
-}  // namespace
+}
 
 TEST_CASE("peer frames: an observation carries each valid field with its age, and nothing else") {
     model::AircraftObservation observation{};
@@ -69,7 +67,6 @@ TEST_CASE("peer frames: an observation carries each valid field with its age, an
           std::string(reinterpret_cast<const char*>(frame), static_cast<size_t>(bytes)));
 }
 
-// The Go reads Bravo's observation field by field, each with the age it was sent with (#193).
 TEST_CASE("peer frames: an observation reads back every field, its validity and its age" *
           doctest::test_suite("main")) {
     const Result<comms::PeerObservation> read = observation_of(
@@ -128,7 +125,6 @@ TEST_CASE("peer frames: a field Bravo has no reading of is absent, and read as i
     CHECK(read.value().callsign[0] == 0);
 }
 
-// The observation frame carries no RSSI, so a Go's $PFLAA must not print a level of 0 for it.
 TEST_CASE("peer frames: an observation never carries a signal level") {
     const Result<comms::PeerObservation> read = observation_of("\"at_s\":1785628800");
     REQUIRE(read.ok());
@@ -181,7 +177,6 @@ TEST_CASE("peer frames: an address past 24 bits, a code no enum names or a calls
     CHECK(refused(0xFFFFFF, 2, false));
 }
 
-// Every height and coordinate the Go computes with stays inside what ADS-B and the earth allow.
 TEST_CASE("peer frames: a position off the earth or a height no ADS-B field encodes is refused") {
     CHECK(
         observation_of("\"at_s\":1,\"latitude_1e7\":900000000,\"longitude_1e7\":1800000000").ok());

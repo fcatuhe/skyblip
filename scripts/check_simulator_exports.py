@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Fail if the browser simulator's JavaScript and the firmware's exports disagree.
-
-    python3 scripts/check_simulator_exports.py
-
-firmware/simulator/web/embed.js binds firmware exports through cwrap() by C name, and
-the names resolve only when a page loads the module, so a rename in
-firmware/simulator/frontends/browser.cpp would otherwise break only in the browser.
-An export embed.js never binds is code no page can reach, so it fails too.
-"""
 import os
 import re
 import sys

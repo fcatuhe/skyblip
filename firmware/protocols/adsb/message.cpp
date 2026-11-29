@@ -1,5 +1,6 @@
 #include "protocols/adsb/message.h"
 
+#include <array>
 #include <cstring>
 #include <initializer_list>
 
@@ -17,13 +18,11 @@ constexpr uint8_t kIdentityReply = 5;
 constexpr uint8_t kLongAirAir = 16;
 constexpr uint8_t kCommBAltitudeReply = 20;
 constexpr uint8_t kCommBIdentityReply = 21;
-// INFO: fc 18nov26 an all-call reply to an interrogator code leaves it in the parity's low 7 bits
 constexpr uint32_t kInterrogatorCodeCeiling = 0x7F;
 constexpr uint8_t kMessageFieldOffsetBits = 32;
 
 constexpr char kCharacterSet[] = "?ABCDEFGHIJKLMNOPQRSTUVWXYZ????? ???????????????0123456789??????";
 
-// INFO: fc 10nov26 DO-260A Appendix A draft, Figure A-6: a vertical rate step is 64 ft/min
 constexpr int32_t kClimbStepFpm = 64;
 constexpr int32_t kHeightDifferenceStepFt = 25;
 constexpr int32_t kSupersonicStepKt = 4;
@@ -92,7 +91,6 @@ bool altitude_ft_of(uint32_t field, int32_t& feet) {
     return true;
 }
 
-// INFO: fc 18nov26 the AC field is the ES altitude with an M bit after A4, and M set is metres
 bool altitude_code_ft_of(uint32_t field, int32_t& feet) {
     if (field & kMBit) return false;
     return altitude_ft_of(((field >> 7) << 6) | (field & 0x3Fu), feet);
@@ -247,6 +245,59 @@ wire::Status reply(const uint8_t* frame, Message& out, bool altitude) {
     return wire::Status::Ok;
 }
 
+constexpr uint8_t kFirstCorrectableBit = 6;
+constexpr size_t kCorrectableBits = kFrameBytes * 8u - (kFirstCorrectableBit - 1u);
+
+constexpr std::array<uint32_t, kCorrectableBits> one_bit_syndromes() {
+    std::array<uint32_t, kCorrectableBits> syndromes{};
+    for (size_t i = 0; i < kCorrectableBits; i++) {
+        uint8_t error[kFrameBytes]{};
+        const size_t index = kFirstCorrectableBit - 1u + i;
+        error[index >> 3] = static_cast<uint8_t>(0x80u >> (index & 7u));
+        syndromes[i] = wire::crc24_check(error, kFrameBytes);
+    }
+    return syndromes;
+}
+
+struct Syndrome {
+    uint32_t value;
+    uint8_t bit;
+};
+
+constexpr std::array<Syndrome, kCorrectableBits> sorted_syndromes() {
+    const std::array<uint32_t, kCorrectableBits> values = one_bit_syndromes();
+    std::array<Syndrome, kCorrectableBits> sorted{};
+    for (size_t i = 0; i < kCorrectableBits; i++) {
+        size_t at = i;
+        while (at > 0 && sorted[at - 1].value > values[i]) {
+            sorted[at] = sorted[at - 1];
+            at--;
+        }
+        sorted[at] = {values[i], static_cast<uint8_t>(kFirstCorrectableBit - 1u + i)};
+    }
+    return sorted;
+}
+
+constexpr std::array<Syndrome, kCorrectableBits> kSyndromes = sorted_syndromes();
+
+const Syndrome* find_syndrome(uint32_t value) {
+    size_t low = 0;
+    size_t high = kCorrectableBits;
+    while (low < high) {
+        const size_t middle = (low + high) / 2;
+        if (kSyndromes[middle].value < value) {
+            low = middle + 1;
+        } else {
+            high = middle;
+        }
+    }
+    return low < kCorrectableBits && kSyndromes[low].value == value ? &kSyndromes[low] : nullptr;
+}
+
+void flip(uint8_t* frame, uint8_t index) {
+    frame[index >> 3] = static_cast<uint8_t>(frame[index >> 3] ^ (0x80u >> (index & 7u)));
+}
+
 }
 
 wire::Status receive(const uint8_t* frame, size_t frame_bytes, Reception reception, Message& out) {
@@ -266,6 +317,43 @@ wire::Status receive(const uint8_t* frame, size_t frame_bytes, Reception recepti
         case kCommBIdentityReply: return reply(frame, out, false);
         default: return wire::Status::Unsupported;
     }
+}
+
+Screened screen(const uint8_t* frame) {
+    switch (bits(frame, 1, 5)) {
+        case kExtendedSquitter:
+            return wire::crc24_check(frame, kFrameBytes) == 0 ? Screened::Squitter
+                                                              : Screened::Parity;
+        case kAllCallReply:
+            return wire::crc24_check(frame, kShortFrameBytes) <= kInterrogatorCodeCeiling
+                       ? Screened::AllCall
+                       : Screened::Parity;
+        case kShortAirAir:
+        case kAltitudeReply:
+        case kIdentityReply:
+        case kLongAirAir:
+        case kCommBAltitudeReply:
+        case kCommBIdentityReply: return Screened::Reply;
+        default: return Screened::Format;
+    }
+}
+
+uint8_t repair_bits(uint8_t* frame) {
+    if (bits(frame, 1, 5) != kExtendedSquitter) return 0;
+    const uint32_t syndrome = wire::crc24_check(frame, kFrameBytes);
+    if (syndrome == 0) return 0;
+    if (const Syndrome* one = find_syndrome(syndrome)) {
+        flip(frame, one->bit);
+        return 1;
+    }
+    for (const Syndrome& first : kSyndromes) {
+        const Syndrome* second = find_syndrome(syndrome ^ first.value);
+        if (second == nullptr) continue;
+        flip(frame, first.bit);
+        flip(frame, second->bit);
+        return 2;
+    }
+    return 0;
 }
 
 }

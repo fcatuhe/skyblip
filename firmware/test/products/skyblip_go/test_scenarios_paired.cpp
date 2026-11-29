@@ -1,4 +1,3 @@
-// A Go and a Bravo paired in one aircraft: the scenarios fly both over one sky and one link.
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
@@ -25,7 +24,6 @@ constexpr uint32_t kAirliner = 0x300001;
 constexpr uint32_t kDual = 0x300003;
 constexpr uint32_t kLateThreat = 0x300005;
 constexpr uint32_t kThreatAfterReturn = 0x300003;
-// INFO: fc 14nov26 an advisory's first beeps end inside this, so onsets this far apart sound apart
 constexpr uint32_t kOnsetApartMs = 1000;
 
 const traffic::Target* target_of(const bus::State& state, uint32_t address) {
@@ -85,7 +83,6 @@ struct Paired {
     uint32_t bravo_sounds() { return sounds_of(simulator.bravo_platform().annunciator()); }
     bool bravo_follows_go() { return simulator.bravo().state().followed_call.has_value(); }
 
-    // INFO: fc 14nov26 what each unit sounded in the kOnsetApartMs from the Go's advisory onset
     Onset fly_to_onset(uint32_t address) {
         Onset onset;
         uint32_t other_onset_ms = 0;
@@ -131,7 +128,6 @@ struct Paired {
         return onset;
     }
 
-    // INFO: fc 14nov26 the sentences Bravo's phone read since it had read `read` of them
     std::vector<std::string> bravo_sentences_since(uint32_t read, const char* kind) {
         const auto& sentences = simulator.phone().sentences();
         const uint32_t fresh = simulator.phone().sentences_read() - read;
@@ -157,7 +153,7 @@ bool parses(const char* json) {
     return simulator::parse_scenario(json, static_cast<int>(std::strlen(json)), scenario);
 }
 
-}  // namespace
+}
 
 TEST_CASE("paired scenario: the parser reads the pair, Bravo's own events and the link") {
     const char* json =
@@ -249,7 +245,6 @@ TEST_CASE("paired scenario: the Go shows Bravo's ADS-B as B targets, the airline
     CHECK(go::nearby_lists(paired.glass(), 'B', "300002"));
 }
 
-// ADS-L F.2.3 puts the ICAO address on both systems, and the table ranks a direct reception first.
 TEST_CASE("paired scenario: an aircraft on ADS-L and ADS-B shows once on the Go, as ADS-L" *
           doctest::test_suite("main")) {
     Paired paired("scenarios/paired.json");
@@ -318,8 +313,7 @@ TEST_CASE("paired scenario: Bravo reads lost only where the link is lost, from b
             }
             lost = lost || comms::lost(paired.bravo());
             live = live || paired.bravo() == comms::BravoState::Live;
-            waiting_otherwise =
-                waiting_otherwise && (live || paired.bravo() == comms::BravoState::Waiting);
+            waiting_otherwise = waiting_otherwise && (live || comms::waiting(paired.bravo()));
             tone_before_fix = tone_before_fix ||
                               (!paired.go().own.fix_valid &&
                                paired.simulator.go().platform().annunciator().tone_commands() > 0);
@@ -335,7 +329,7 @@ TEST_CASE("paired scenario: Bravo reads lost only where the link is lost, from b
 TEST_CASE("paired scenario: the Go reads BRAVO on white until Bravo has UTC, then live") {
     Paired paired("scenarios/paired_quiet_sky.json");
     paired.run_until(500);
-    CHECK(paired.bravo() == comms::BravoState::Waiting);
+    CHECK(comms::waiting(paired.bravo()));
     CHECK_FALSE(paired.simulator.bravo().state().own.utc_valid);
     CHECK(paired.reads_waiting());
     paired.run_until(3000);

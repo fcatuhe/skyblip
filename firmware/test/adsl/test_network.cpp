@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 Subpart E, the network layer: the version own-ship's packets carry.
 #include <cstdint>
 #include <initializer_list>
 
@@ -29,7 +28,6 @@ model::Ownship flying() {
     return own;
 }
 
-// A neighbour 100 m north of own-ship, sent under the network header given, as it reaches the chip.
 void hear_with_header(Rig& rig, uint8_t header) {
     model::Ownship neighbour = rig.state().own;
     neighbour.latitude_1e7 += 10000;
@@ -46,9 +44,8 @@ uint8_t version_sent(const model::Ownship& own, uint8_t category = 4) {
     REQUIRE(protocol::from_own(packet, own, 0x123456, 6, category));
     return packet.protocol_version();
 }
-}  // namespace
+}
 
-// What own-ship knows decides the codes, and the codes decide the issue a receiver must read.
 TEST_CASE(
     "ADS-L.4.SRD860.E.1.1: own-ship sends version 0 with all it knows, 1 once it marks a field "
     "absent") {
@@ -69,7 +66,6 @@ TEST_CASE(
     CHECK(version_sent(flying(), 15) == 1);
 }
 
-// "Low-power or constrained ADS-L clients may optionally use key index 3", and the Go draws them.
 TEST_CASE("ADS-L.4.SRD860.E.1.3: a neighbour sending under key 3 is heard and drawn") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -81,7 +77,6 @@ TEST_CASE("ADS-L.4.SRD860.E.1.3: a neighbour sending under key 3 is heard and dr
     CHECK(rig.state().traffic.count() == 1);
 }
 
-// A reserved key, a later issue or the FEC bit names a packet this device cannot read as Issue 2.
 TEST_CASE("ADS-L.4.SRD860.E.1.1: a frame the Go cannot read as Issue 2 is counted, never drawn") {
     for (const uint8_t header : {uint8_t{0x20}, uint8_t{0x40}, uint8_t{0x02}, uint8_t{0x80}}) {
         CAPTURE(int(header));

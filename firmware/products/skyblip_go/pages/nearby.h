@@ -19,16 +19,13 @@ struct NearbyGo {
     bool charging{false};
     gnss::Stage stage{gnss::Stage::Silent};
     uint8_t satellites{0};
-    bool transmitting{false};
     int traffic{0};
 };
 
 struct NearbyBravo {
     comms::BravoState state{comms::BravoState::Unpaired};
-    bool heard{false};
     std::optional<uint8_t> battery_percent{};
     bool charging{false};
-    std::optional<gnss::Stage> stage{};
     std::optional<uint8_t> satellites{};
     int traffic{0};
 };
@@ -37,6 +34,7 @@ struct NearbySnapshot {
     NearbyGo go{};
     NearbyBravo bravo{};
     bool fix_valid{false};
+    bool bravo_fix{false};
     go::Units units{go::Units::Nautical};
     int row_count{0};
     const traffic::RangeRow* rows{nullptr};
@@ -47,7 +45,6 @@ constexpr int kNearbyCellWidth = ui::kCellWidth * kNearbyScale;
 constexpr int kNearbyIdX = 4;
 constexpr int kNearbyIdCharacters = 8;
 constexpr int kNearbyAddressX = kNearbyIdX + 2 * kNearbyCellWidth;
-// INFO: fc 18nov26 the small font is 7 rows on a 14-row line, so it cannot centre closer than this
 constexpr int kNearbyAddressDrop = 4;
 constexpr int kNearbyBatteryEnd = 82;
 constexpr int kNearbySatellitesEnd = 142;
@@ -68,6 +65,6 @@ constexpr int nearby_shift(bool paired) { return paired ? kNearbyLineHeight : 0;
 
 void draw_nearby(ui::Canvas& canvas, const NearbySnapshot& snapshot);
 
-}  // namespace skyblip::go
+}
 
 #endif

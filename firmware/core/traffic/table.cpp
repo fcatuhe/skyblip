@@ -42,6 +42,19 @@ void TrafficTable::set_aircraft_address(uint32_t address) {
     if (index >= 0) release(slots_[index]);
 }
 
+bool TrafficTable::own_flarm(const model::AircraftObservation& observation) const {
+    return flarm_id_ != 0 && observation.address_mapping_table == adsl::kAddressTableFlarm &&
+           (observation.address & settings::kAddressMask) == flarm_id_;
+}
+
+void TrafficTable::set_flarm_id(uint32_t flarm_id) {
+    const uint32_t masked = flarm_id & settings::kAddressMask;
+    if (masked == flarm_id_) return;
+    flarm_id_ = masked;
+    const int index = flarm_id_ == 0 ? -1 : find(adsl::kAddressTableFlarm, flarm_id_);
+    if (index >= 0) release(slots_[index]);
+}
+
 int TrafficTable::find(uint8_t address_mapping_table, uint32_t address) const {
     for (int i = 0; i < kMaxTargets; i++) {
         if (slots_[i].used && slots_[i].observation.address == address &&
@@ -56,7 +69,6 @@ bool TrafficTable::prefer_new(const model::AircraftObservation& incoming,
     const uint32_t incoming_s = observation_at_s(incoming), existing_s = observation_at_s(existing);
     const int incoming_rank = source_rank(incoming.source),
               existing_rank = source_rank(existing.source);
-    // INFO: fc 20nov26 a relay is newer than the direct report it repeats, so newer is not enough
     if (incoming_rank < existing_rank && incoming_s >= existing_s &&
         incoming_s - existing_s <= direct_preferred_max_age_s(existing))
         return false;
@@ -92,7 +104,6 @@ void TrafficTable::sample_turn(TargetTurn& turn, const model::AircraftObservatio
     turn.reference_track_c9 = observation.track_c9;
 }
 
-// INFO: fc 23sep26 a full table keeps the nearest: a flood of far or relayed frames evicts none
 bool TrafficTable::matters_less(const Weight& weight, const Weight& other) {
     if (weight.on_ground != other.on_ground) return weight.on_ground;
     if (weight.slant_m != other.slant_m) return weight.slant_m > other.slant_m;
@@ -126,12 +137,11 @@ int TrafficTable::allocate_slot(const model::AircraftObservation& incoming, uint
 }
 
 int TrafficTable::update(const model::AircraftObservation& observation, uint32_t now_s) {
-    if (own_aircraft(observation)) return -1;
+    if (own_aircraft(observation) || own_flarm(observation)) return -1;
     if (observation.source == model::Source::Adsb && !observation.position_valid) {
         adsb_without_position_++;
         return -1;
     }
-    // INFO: fc 20nov26 refuse before find(), so a ghost never displaces the slot its address holds
     int32_t slant_m = 0;
     if (range_check(own_, observation, slant_m) == Plausibility::TooFar) {
         implausible_++;

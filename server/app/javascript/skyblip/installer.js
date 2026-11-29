@@ -1,13 +1,12 @@
+import { versionText } from '#skyblip/image';
 import { IDENTIFY_WITHIN_MS, MeshtasticLink } from '#skyblip/meshtastic';
 import { BLOCK_BYTES, LAYOUTS, Uf2Error, boardOf, encodeUf2, imageOf, parseUf2, trustRecord, withTrustRecord } from '#skyblip/uf2';
 
-// INFO: fc 17nov26 Adafruit's USB vendor id, which LilyGO's T-Echo builds use, and Seeed's, which the X1's do
 export const USB_VENDORS = [0x239a, 0x2886];
 export const BAUD_RATE = 115200;
 export const DRIVE_FILE = 'SKYBLIP.UF2';
 const INFO_FILE = 'INFO_UF2.TXT';
 export const DRIVE_NAMES = { go: 'TECHOBOOT', bravo: 'X1' };
-// INFO: fc 18nov26 read from their build files, unverified on a unit: the T-Echo bootloader, Meshtastic's T-Echo build, and SoftRF's
 const FIRMWARE_OF_PORT = { 0x239a: { 0x0029: 'bootloader', 0x002a: 'bootloader', 0x4405: 'meshtastic', 0x8029: 'softrf' } };
 const PRODUCT_OF_VENDOR = { 0x239a: 'go', 0x2886: 'bravo' };
 
@@ -51,7 +50,6 @@ export class Installer {
     return this.#state;
   }
 
-  // INFO: fc 18nov26 the port's USB ids say which firmware it runs, so a bootloader or a firmware that cannot restart skips the four-second wait
   async restart() {
     this.#set({ phase: 'choosing_port', notice: null });
     let port;
@@ -93,13 +91,15 @@ export class Installer {
     try {
       drive = await this.#pickDrive();
     } catch (error) {
-      const key = error.name === 'AbortError' ? null : error.name === 'NotAllowedError' || error.name === 'SecurityError' ? 'drive_denied' : 'drive_failed';
-      return this.#set({ phase: 'drive', notice: key && { key, detail: error.message } });
+      if (error.name === 'AbortError') return this.#set({ phase: 'drive', notice: { key: 'drive_closed' } });
+      const key = error.name === 'NotAllowedError' || error.name === 'SecurityError' ? 'drive_denied' : 'drive_failed';
+      return this.#set({ phase: 'drive', notice: { key, detail: error.message } });
     }
     const board = boardOf(await textOf(drive, INFO_FILE));
     if (!board.product) return this.#set({ phase: 'drive', notice: { key: board.id ? 'other_board' : 'not_drive', detail: board.id } });
     const product = board.product;
-    this.#record('installer.drive_chosen', { board: board.id, product });
+    this.#record('installer.drive_chosen', { board: board.id, product, softdevice: board.softdevice });
+    if (!board.fits) return this.#set({ phase: 'drive', notice: { key: 'other_softdevice', detail: board.softdevice } });
     this.#set({ phase: 'downloading', product, board: board.id, tag: product === this.#state.product ? this.#state.tag : null });
     let image;
     try {
@@ -107,7 +107,7 @@ export class Installer {
     } catch (error) {
       return this.#set({ phase: 'drive', notice: { key: error instanceof Uf2Error ? `image_${error.key}` : 'download_failed', detail: error.message } });
     }
-    this.#set({ phase: 'writing', version: image.version, trusted: image.trusted });
+    this.#set({ phase: 'writing', version: image.version, build: image.build, trusted: image.trusted });
     await this.#write(drive, image.bytes);
   }
 
@@ -115,16 +115,17 @@ export class Installer {
     const { bytes, version } = await this.#download(product);
     const uf2 = parseUf2(bytes);
     const layout = LAYOUTS[product];
-    if (imageOf(uf2.blocks, layout)?.product !== product) throw new Uf2Error('wrong_product');
+    const image = imageOf(uf2.blocks, layout);
+    if (image?.product !== product) throw new Uf2Error('wrong_product');
+    const build = versionText(image.version);
     const key = await this.#browserKey().catch(error => {
       console.warn('This browser has no key, so the unit will ask for its presses:', error.message);
       return null;
     });
-    if (!key) return { bytes, version, trusted: false };
-    return { bytes: encodeUf2(withTrustRecord(uf2, layout, trustRecord(key))), version, trusted: true };
+    if (!key) return { bytes, version, build, trusted: false };
+    return { bytes: encodeUf2(withTrustRecord(uf2, layout, trustRecord(key))), version, build, trusted: true };
   }
 
-  // INFO: fc 18nov26 the bootloader restarts once the last block lands, cutting that write or the close, so only a cut before it is a failure
   async #write(drive, bytes) {
     let writable = null;
     let onLastBlock = false;
@@ -147,7 +148,7 @@ export class Installer {
     }
     const { product, version, trusted } = this.#state;
     this.#record('installer.wrote', { product, version, trusted, write_ms: Math.round(performance.now() - started), detail: cut });
-    this.#set({ phase: 'installed', notice: null });
+    this.#set({ phase: 'written', notice: null });
   }
 
   #record(name, properties) {

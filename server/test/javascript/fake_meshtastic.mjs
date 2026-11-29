@@ -19,7 +19,6 @@ export const metadata = (hwModel, version = '2.7.15.567b8ea') => frame(lengthDel
 export const configComplete = nonce => frame(unsigned(7, nonce));
 export const logLine = text => new TextEncoder().encode(`${text}\r\n`);
 
-// INFO: fc 17nov26 a node on a Web Serial port: it logs text until it hears a frame, answers want_config, and restarts on enter_dfu_mode_request
 export class FakeNode {
   constructor({ nodeNum = 0x9a3f2a, hwModel = 7, answers = true } = {}) {
     Object.assign(this, { nodeNum, hwModel, answers, heard: [], restarted: false });

@@ -1,4 +1,3 @@
-// When the board reads the barometer: that interval is what a vertical speed is taken over.
 #include <vector>
 
 #include "boards/lilygo/t_echo_plus/board.h"
@@ -58,9 +57,8 @@ struct Unit {
     bus::State state;
 };
 
-}  // namespace
+}
 
-// The Zephyr fetch slept 43 ms in this pass; the part now converts while the loop runs on.
 TEST_CASE("board: a trigger never waits, and the edge's conversion is read on a later pass") {
     Unit unit;
     events::BarometerSample sample{};
@@ -81,7 +79,6 @@ TEST_CASE("board: a trigger never waits, and the edge's conversion is read on a 
     CHECK(unit.chip().reads == read_after_edge);
 }
 
-// One read a second left the climb's newest pressure up to a second old for ADS-L G.1.16.
 TEST_CASE("board: four conversions a second, each one published") {
     Unit unit;
     unit.sample_instants(0, 1000);

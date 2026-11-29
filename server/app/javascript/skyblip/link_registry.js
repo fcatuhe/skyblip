@@ -129,6 +129,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "paired_tag",
           "number": 15,
           "type": "unsigned"
+        },
+        {
+          "name": "flarm_id",
+          "number": 16,
+          "type": "unsigned"
         }
       ]
     },
@@ -209,6 +214,11 @@ export const LINK_REGISTRY = Object.freeze({
         {
           "name": "paired_tag",
           "number": 15,
+          "type": "unsigned"
+        },
+        {
+          "name": "flarm_id",
+          "number": 16,
           "type": "unsigned"
         }
       ],
@@ -292,6 +302,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "paired_tag",
           "number": 15,
           "type": "unsigned"
+        },
+        {
+          "name": "flarm_id",
+          "number": 16,
+          "type": "unsigned"
         }
       ],
       "keys_of": "config"
@@ -371,6 +386,11 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 12,
           "type": "enum",
           "enum": "no_tx"
+        },
+        {
+          "name": "own_flarm",
+          "number": 13,
+          "type": "unsigned"
         }
       ]
     },
@@ -2360,6 +2380,42 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "satellites",
           "number": 23,
           "type": "unsigned"
+        },
+        {
+          "name": "utc_source",
+          "number": 24,
+          "type": "enum",
+          "enum": "utc_source"
+        },
+        {
+          "name": "latitude_1e7",
+          "number": 25,
+          "type": "integer"
+        },
+        {
+          "name": "longitude_1e7",
+          "number": 26,
+          "type": "integer"
+        },
+        {
+          "name": "position_age_ms",
+          "number": 27,
+          "type": "unsigned"
+        },
+        {
+          "name": "altitude_m",
+          "number": 28,
+          "type": "integer"
+        },
+        {
+          "name": "speed_q",
+          "number": 29,
+          "type": "unsigned"
+        },
+        {
+          "name": "track_c9",
+          "number": 30,
+          "type": "unsigned"
         }
       ]
     },
@@ -3113,6 +3169,14 @@ export const LINK_REGISTRY = Object.freeze({
         {
           "name": "unknown_protocol",
           "code": 62
+        },
+        {
+          "name": "window_closed",
+          "code": 63
+        },
+        {
+          "name": "not_own_flarm",
+          "code": 64
         }
       ]
     },
@@ -3639,6 +3703,54 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "no_utc",
           "code": 5,
           "mirrors": "NoUtc"
+        },
+        {
+          "name": "gps_off",
+          "code": 6,
+          "mirrors": "GpsOff"
+        },
+        {
+          "name": "waiting_gps_off",
+          "code": 7,
+          "mirrors": "WaitingGpsOff"
+        },
+        {
+          "name": "waiting_utc",
+          "code": 8,
+          "mirrors": "WaitingUtc"
+        },
+        {
+          "name": "finds_fix",
+          "code": 9,
+          "mirrors": "FindsFix"
+        },
+        {
+          "name": "cell_low",
+          "code": 10,
+          "mirrors": "CellLow"
+        },
+        {
+          "name": "untimed",
+          "code": 11,
+          "mirrors": "Untimed"
+        }
+      ]
+    },
+    "utc_source": {
+      "mirrors": {
+        "type": "comms::UtcSource",
+        "header": "core/comms/peer.h"
+      },
+      "values": [
+        {
+          "name": "own",
+          "code": 0,
+          "mirrors": "Own"
+        },
+        {
+          "name": "go",
+          "code": 1,
+          "mirrors": "Go"
         }
       ]
     },

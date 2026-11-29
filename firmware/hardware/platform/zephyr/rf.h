@@ -23,20 +23,14 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 20nov26 only this thread drives the radio, and it writes no flash, which blocks too long
 class Rf : public ports::Rf {
    public:
     static constexpr int kStackBytes = 2048;
     static constexpr int kSpinUs = 200;
-    // INFO: fc 03oct26 under a burst's 4.64 ms of air: a dead DIO1 still reads each frame in turn
     static constexpr uint64_t kSafetyPollUs = 4000;
-    // INFO: fc 20nov26 short against the 30 s no-RX rope, long enough to let an idle device sleep
     static constexpr int kHealthTickMs = 250;
-    // INFO: fc 28sep26 read inside the dwell, where nine reads after its end ate into every guard
     static constexpr uint64_t kCarrierLeadUs = 2000;
-    // INFO: fc 03oct26 builds 875 and 892 dated TxDone 0.3-0.7 ms past the air time
     static constexpr uint64_t kTxTailUs = 1000;
-    // INFO: fc 03oct26 two RTC ticks: at most 17 status reads a burst, none outside its tail
     static constexpr uint64_t kTxTailPollUs = 60;
 
     Rf(parts::Sx1262& radio, ports::Clock& clock, bus::RfQueue& out)
@@ -74,7 +68,6 @@ class Rf : public ports::Rf {
 
     Status withdraw(uint64_t tx_at_us) override { return mailbox_.withdraw(tx_at_us); }
 
-    // INFO: fc 20nov26 the radio thread sends SetSleep, and no other uses the SPI before parked()
     void sleep() override {
         mailbox_.drop_queued();
         sleep_requested_ = true;
@@ -83,10 +76,8 @@ class Rf : public ports::Rf {
         mailbox_.give_armed();
     }
 
-    // INFO: fc 08nov26 no thread means nothing ever owned the bus, so there is nothing to wait for
     bool parked() const override { return thread_id_ == nullptr || parked_; }
 
-    // INFO: fc 08nov26 an abort mid-transfer keeps the SPI lock, so SYSTEM OFF checks abandoned()
     void abandon() override {
         if (parked()) return;
         k_thread_abort(thread_id_);
@@ -112,7 +103,6 @@ class Rf : public ports::Rf {
         return switching;
     }
 
-    // INFO: fc 20nov26 empty: run() checks the radio's health, so the SPI keeps one writer
     void service(uint32_t) {}
 
    private:
@@ -170,14 +160,12 @@ class Rf : public ports::Rf {
         }
     }
 
-    // INFO: fc 08nov26 the thread ends here, so no dwell, recovery or reinitialisation follows
     void park() {
         (void)gpio_pin_interrupt_configure_dt(&dio1_, GPIO_INT_DISABLE);
         radio_.sleep();
         parked_ = true;
     }
 
-    // INFO: fc 20nov26 silence counts on the deadline clock, so a dwell that overran still counts
     void health(bool may_reinitialise) {
         const uint64_t now_us = clock_.microseconds();
         if (now_us <= health_checked_us_) return;
@@ -186,18 +174,15 @@ class Rf : public ports::Rf {
         health_checked_us_ += static_cast<uint64_t>(elapsed_ms) * 1000;
         const uint32_t silence_ceiling_ms = may_reinitialise ? runtime::kRadioRxSilenceCeilingMs
                                                              : std::numeric_limits<uint32_t>::max();
-        // INFO: fc 03oct26 a reinitialisation reconfigures DIO1, and nrfx GPIO drops its trigger
         if (radio_.service(elapsed_ms, silence_ceiling_ms)) dio1_wakes_ = dio1_wakes_ && arm_dio1();
     }
 
-    // INFO: fc 19nov26 the clock counts ticks, so the tick at the deadline needs no spin after it
     void sleep_until(uint64_t deadline_us) {
         const k_timeout_t due =
             K_TIMEOUT_ABS_TICKS(static_cast<k_ticks_t>(k_us_to_ticks_ceil64(deadline_us)));
         while (!abort_ && clock_.microseconds() < deadline_us) mailbox_.wait_wake(due);
     }
 
-    // INFO: fc 23sep26 a radio half configured may sit on the last dwell's channel: it keys nothing
     bool start(const ports::RfPlan& plan, uint64_t armed_at_us) {
         const uint64_t from_us = clock_.microseconds();
         band_ = plan.mode == ports::RfMode::RxOBand ? model::Band::O : model::Band::M;
@@ -241,27 +226,28 @@ class Rf : public ports::Rf {
         return config;
     }
 
-    int8_t sample_carrier() {
-        if (radio_.mode() != parts::RadioMode::Rx) return carrier_.level_dbm;
-        carrier_.level_dbm = read_level();
+    void sample_carrier() {
+        if (radio_.mode() != parts::RadioMode::Rx) return;
+        const Result<int8_t> level = read_level();
+        if (!level.ok()) return;
+        carrier_.level_dbm = level.value();
         carrier_.samples++;
-        return carrier_.level_dbm;
     }
 
-    // INFO: fc 15sep26 the last read is kWindowUs after the first whatever a read costs on the bus
-    int8_t read_level() {
+    Result<int8_t> read_level() {
         int8_t window[timing::ChannelLevel::kSamples];
         const uint64_t opened_us = clock_.microseconds();
         for (uint8_t i = 0; i < timing::ChannelLevel::kSamples; i++) {
             const uint64_t due_us =
                 opened_us + static_cast<uint64_t>(i) * timing::ChannelLevel::kSampleSpacingUs;
             while (clock_.microseconds() < due_us) k_busy_wait(1);
-            window[i] = radio_.instant_rssi_dbm();
+            const Result<int8_t> sample = radio_.instant_rssi_dbm();
+            if (!sample.ok()) return sample.status();
+            window[i] = sample.value();
         }
         return timing::ChannelLevel::mean_dbm(window, timing::ChannelLevel::kSamples);
     }
 
-    // INFO: fc 14nov26 EN 300 220-1 5.21.1 before each burst not forced, kept to the dead time
     bool listen_and_key(const ports::RfBurst& burst, uint8_t index, bool& fault) {
         if (!mailbox_.claim(burst, index)) return false;
         tx_at_us_ = burst.at_us;
@@ -280,7 +266,7 @@ class Rf : public ports::Rf {
         staged_at_us_ = clock_.microseconds();
         while (clock_.microseconds() < burst.at_us) k_busy_wait(1);
         const uint64_t now_us = clock_.microseconds();
-        if (burst.key_expired(now_us)) return miss_unkeyed(index, fault);
+        if (abort_ || burst.key_expired(now_us)) return miss_unkeyed(index, fault);
         if (!burst.forced && !within_dead_time(assessment, now_us + kTxStartupAllowanceUs)) {
             fault = radio_.start_receive() != Status::Ok;
             if (fault) return miss_unkeyed(index, fault);
@@ -307,13 +293,11 @@ class Rf : public ports::Rf {
         return false;
     }
 
-    // INFO: fc 03oct26 build 892's TxDone edge woke 0.3 ms after the status bit, RxDone's on time
     uint64_t tail_poll_at(uint64_t now_us) const {
         if (now_us >= tail_from_us_ + kTxTailUs) return ports::RfBursts::kNever;
         return std::max(tail_from_us_, now_us + kTxTailPollUs);
     }
 
-    // INFO: fc 16sep26 the event is dated where the radio raised it, not where the read-out ended
     bool collect(bool& completed, bool& fault) {
         const bool line_up = irq_at_us_ != 0 || radio_.irq_asserted();
         const uint64_t polled_us = irq_at_us_ != 0 ? irq_at_us_ : clock_.microseconds();
@@ -382,7 +366,6 @@ class Rf : public ports::Rf {
                 std::min({plan.end_us, poll_due_us, bursts.stage_at_us(keyed, done, kCcaLeadUs)});
             if (!dio1_wakes_) wake_us = std::min(wake_us, clock_.microseconds() + kSpinUs);
             if (!sampled && sent_all) wake_us = std::min(wake_us, plan.end_us - kCarrierLeadUs);
-            // INFO: fc 29sep26 an absolute uptime wake: k_usleep lands a tick past the stage point
             mailbox_.wait_wake(
                 K_TIMEOUT_ABS_TICKS(static_cast<k_ticks_t>(k_us_to_ticks_ceil64(wake_us))));
         }
@@ -392,7 +375,6 @@ class Rf : public ports::Rf {
         miss_unfinished(mailbox_.flying_bursts(), done, keyed);
     }
 
-    // INFO: fc 20nov26 read into the event, since a 230-byte uplink would crowd the 2 KB stack
     void push_rx(const parts::RadioEvent& event, uint64_t at_us) {
         rx_.type = events::RfEventType::RxDone;
         rx_.band = band_;
@@ -459,6 +441,6 @@ class Rf : public ports::Rf {
 inline Rf* Rf::self_ = nullptr;
 inline volatile bool Rf::abandoned_ = false;
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

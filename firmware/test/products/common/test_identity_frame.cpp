@@ -1,4 +1,3 @@
-// The identity frame: who the unit is and what it runs, the same keys from every product.
 #include <optional>
 #include <string>
 
@@ -30,7 +29,7 @@ struct Desk {
     platform::host::Watchdog watchdog;
     platform::host::Dfu dfu{watchdog};
     go::Settings settings = go::defaults();
-    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder};
+    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder, kNothingAboard};
     common::ConfigService config{link, store, &dfu};
     Identity port{std::nullopt};
     platform::host::Random random;
@@ -81,7 +80,7 @@ std::string go_identity(ports::Capabilities fitted) {
     return answer;
 }
 
-}  // namespace
+}
 
 TEST_CASE("identity: the unit names its product, variant, firmware, chip and tag" *
           doctest::test_suite("main")) {
@@ -112,7 +111,6 @@ TEST_CASE("identity: a unit that cannot read its running version refuses no_vers
     CHECK(desk.ask() == refusal("no_version"));
 }
 
-// The widest version and a tag past 255 make the widest frame, the size the buffer holds.
 TEST_CASE(
     "identity: the frame at its widest is the size kept for it, and a narrower link is told") {
     Desk widest;
@@ -131,7 +129,7 @@ TEST_CASE("identity: a product that hands the config service no identity answers
     platform::host::Watchdog watchdog;
     platform::host::Dfu dfu{watchdog};
     go::Settings settings = go::defaults();
-    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder};
+    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder, kNothingAboard};
     common::ConfigService config{link, store, &dfu};
     link.declare_payload_bytes(kChromePayloadBytes);
     link.raise_link(1);

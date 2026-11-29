@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.20.0)
 
-# skyBlip Bravo ships on a Seeed MeshTracker X1, so the board is declared here and another -b is refused.
 set(SKYBLIP_PRODUCT_NAME skyblip_bravo)
 include(${CMAKE_CURRENT_LIST_DIR}/../../cmake/skyblip.cmake)
 

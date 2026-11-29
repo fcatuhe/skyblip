@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for blip_frames.py: the CBOR codec and the registry's names and numbers.
-
-    python3 scripts/test_blip_frames.py
-
-Stdlib alone and no radio.
-"""
 import json
 import pathlib
 import sys
@@ -19,7 +13,6 @@ VECTORS = json.loads((pathlib.Path(__file__).resolve().parent.parent / "schemas"
 
 
 class Codec(unittest.TestCase):
-    # RFC 8949 Appendix A, each value behind the one-entry map {0: value}.
     def test_integers_are_written_in_their_shortest_form(self):
         for value, tail in ((0, "00"), (23, "17"), (24, "1818"), (1000, "1903e8"),
                             (1000000, "1a000f4240"), (2 ** 32 - 1, "1affffffff"),
@@ -41,7 +34,6 @@ class Codec(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(frames.FrameError):
                 frames.encode({0: value})
 
-    # One grammar for the three readers of the link: the firmware's, blip.py's and the pages'.
     def test_what_the_shared_vectors_say_is_not_a_frame_is_refused(self):
         for vector in VECTORS["not_frames"] + VECTORS["no_command"]:
             with self.subTest(vector["why"]), self.assertRaises(frames.FrameError):
@@ -75,9 +67,12 @@ PEER_FRAMES_AT_THEIR_WIDEST = (
       "own_transponder": 0xFFFFFF, "own_transponder_callsign": "ABCD1234",
       "own_transponder_category": 17, "firmware": "9.99.99+99999", "battery_percent": 100,
       "charging": True, "power_level": "low", "frame_rate_hz": WIDEST_UNSIGNED,
-      "dismissed_announcement": WIDEST_UNSIGNED, "gnss_stage": "fixed", "satellites": 255},
-     "b400181b0102021affffffff03f504f5051affffffff06f50b020cf50d1a00ffffff0e6841424344313233340f"
-     "11106d392e39392e39392b393939393911186412f51304141affffffff151affffffff16031718ff"),
+      "dismissed_announcement": WIDEST_UNSIGNED, "gnss_stage": "fixed", "satellites": 255,
+      "utc_source": "go", "latitude_1e7": -900000000, "longitude_1e7": -1800000000,
+      "position_age_ms": 65535, "altitude_m": -32768, "speed_q": 65535, "track_c9": 511},
+     "b81b00181b0102021affffffff03f504f5051affffffff06f50b020cf50d1a00ffffff0e6841424344313233340f"
+     "11106d392e39392e39392b393939393911186412f51304141affffffff151affffffff16031718ff18180118193a"
+     "35a4e8ff181a3a6b49d1ff181b19ffff181c397fff181d19ffff181e1901ff"),
     ({"command": "peer_claim", "boot_epoch": WIDEST_UNSIGNED, "at_s": WIDEST_UNSIGNED,
       "into_ms": 999, "latitude_1e7": -900000000, "longitude_1e7": -1800000000,
       "position_age_ms": WIDEST_UNSIGNED, "altitude_hae_mm": WIDEST_INTEGER,
@@ -100,7 +95,6 @@ class Registry(unittest.TestCase):
         self.assertEqual(encoded.hex(), "a900050102" "02f4031864" "04f40502" "06f4" "0805" "0c06")
         self.assertEqual(frames.decode_frame(encoded), frame)
 
-    # The same bytes firmware/test/products/common/test_peer_frames.cpp pins, which a Go and a Bravo will speak.
     def test_the_peer_frames_at_their_widest_are_these_bytes(self):
         for frame, pinned in PEER_FRAMES_AT_THEIR_WIDEST:
             with self.subTest(command=frame["command"]):
@@ -125,7 +119,6 @@ class Registry(unittest.TestCase):
                          '{"command":"challenge","nonce":"%s","server_key_id":"890026b1"}'
                          % ("00" * 16))
 
-    # The same refusals as the pages' encoder, so blip.py cannot send what a page would not.
     def test_what_the_shared_vectors_say_is_not_encodable_is_refused_before_anything_is_sent(self):
         for vector in VECTORS["not_encodable"]:
             with self.subTest(vector["why"]), self.assertRaises(frames.FrameError):
@@ -142,7 +135,6 @@ class Registry(unittest.TestCase):
         self.assertEqual(frames.decode_frame(frames.encode({0: 0, 3: 200, 9: 1})),
                          {"command": "acknowledgement", "reason": 200, "9": 1})
 
-    # Every frame the registry lists survives the round trip, so no table can hold a type the codec drops.
     def test_every_frame_and_every_key_round_trips(self):
         samples = {"unsigned": 70000, "integer": -300, "boolean": True, "text": "D-KXYZ",
                    "unsigned_array": [0, 24, 70000]}

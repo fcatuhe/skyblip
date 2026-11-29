@@ -36,7 +36,6 @@ class Admin::AnalyticsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".admin-metrics div:first-child dd", text: "2"
   end
 
-  # Both visits are a single pageview, so every line runs 0 to 100 on a scale of 1.
   test "the chart draws a line per series over the days in range" do
     browse [ [ "/", 0 ] ], visitor: "pilot", started_at: Time.utc(2026, 2, 4, 10)
     browse [ [ "/buy", 0 ] ], visitor: "other-pilot", started_at: Time.utc(2026, 2, 6, 9)
@@ -88,7 +87,6 @@ class Admin::AnalyticsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".admin-period input[name='filters[end_on]'][value=?]", "2026-02-10"
   end
 
-  # As in Plausible, a click on an outbound link filters the overview and its visitors to the visits that clicked it.
   test "the outbound links count their clicks, and one filters the overview to the visits that clicked it" do
     go = "https://link.amazon/B00EaKI0W"
     click browse([ [ "/buy", 30 ] ], visitor: "pilot", started_at: 1.day.ago), go, text: "€68", section: "go"

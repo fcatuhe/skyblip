@@ -14,7 +14,6 @@ class Admin::CapturesControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr:first-child th a", text: "bravo-3f2a"
   end
 
-  # A full capture holds positions, so each download is on the record with who made it.
   test "a download sends the gzipped capture, and says who read it" do
     capture = Capture.create!(device: "go-00012a", profile: "full", body: capture_body(profile: "full"))
 

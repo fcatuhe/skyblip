@@ -16,6 +16,6 @@ int blip_above(Vertical vertical, Trend trend);
 int blip_below(Vertical vertical, Trend trend);
 int blip_beside(Vertical vertical);
 
-}  // namespace skyblip::ui
+}
 
 #endif

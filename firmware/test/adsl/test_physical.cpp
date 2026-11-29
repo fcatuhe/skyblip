@@ -1,5 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 Subpart C, the physical layer: the bands, the coding and the second's
-// slots.
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -18,12 +16,9 @@
 using namespace skyblip;
 
 namespace {
-// C.5 ends the Direct slot of second 3 at 1000 ms.
 constexpr uint64_t kSecond3SlotEndUs = 4000000;
-// Build 863's worst from a burst's instant to TxDone, docs/bench/2026-09-29-build-874.md.
 constexpr uint64_t kInstantToDoneUs = 5530;
 
-// Serial 243's position in second 3 is drawn at 990 ms, window B's last instant.
 void arm_on_last_instant(Pass& pass) {
     REQUIRE(pass.begin() == Status::Ok);
     pass.state.activation.serial = 243;
@@ -35,15 +30,12 @@ void arm_on_last_instant(Pass& pass) {
     REQUIRE_FALSE(pass.chip.saw_command(parts::sx1262::kSetTx));
 }
 
-}  // namespace
+}
 
-// The component sets the ceiling, and the conducted power and antenna this product declares meet
-// it.
 TEST_CASE("ADS-L.4.SRD860.C.2: the transmitter stays under the M band's 14 dBm e.r.p.") {
     CHECK(parts::sx1262::kResultingErpCentiDb <= adsl::kMBandErpCeilingDbm * 100);
 }
 
-// The Go holds the channel busy at a burst's instant and measures the wait to its next burst.
 TEST_CASE("ADS-L.4.SRD860.C.2: a busy burst backs off 15 to 250 ms, and stays in the direct slot") {
     const int8_t held_dbm[1] = {-50};
     for (const uint32_t held_after_ms :
@@ -118,7 +110,6 @@ TEST_CASE("ADS-L.4.SRD860.C.2.3: both modeled phases leave seven 01s before the 
     }
 }
 
-// skyBlip's reading: within a flight state, every transmission the schedule makes alternates.
 TEST_CASE("ADS-L.4.SRD860.C.2.5: consecutive Traffic transmissions change frequency" *
           doctest::test_suite("main")) {
     uint32_t previous = 0;
@@ -141,7 +132,6 @@ TEST_CASE("ADS-L.4.SRD860.C.2.5: consecutive Status transmissions change frequen
     }
 }
 
-// A ground position that missed +0 goes on A at +2, and the next one, at +9, is still on B.
 TEST_CASE(
     "ADS-L.4.SRD860.C.2.5: a burst that never went out does not move the next one's channel") {
     timing::ClockState clock{};
@@ -167,7 +157,6 @@ TEST_CASE(
     CHECK(slots == std::vector<int>{0, 1});
 }
 
-// Airborne the position takes one channel each second, and the Status takes the other.
 TEST_CASE("ADS-L.4.SRD860.C.2.5: a Status flies on the channel the second's position leaves free") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -193,7 +182,6 @@ TEST_CASE("ADS-L.4.SRD860.C.2.5: a Status flies on the channel the second's posi
     CHECK(checked >= 3);
 }
 
-// Payload 66 goes out after the direct slot, which docs/ADSL_EASA_QUESTIONS.md asks EASA about.
 TEST_CASE("ADS-L.4.SRD860.C.5: own-ship's Traffic and Status go out inside the Direct slot" *
           doctest::test_suite("main")) {
     CHECK(adsl::kDirectStartMs == 450);
@@ -225,7 +213,6 @@ TEST_CASE("ADS-L.4.SRD860.C.5: own-ship's Traffic and Status go out inside the D
     }
 }
 
-// The nRF52 clock counts 32768 Hz ticks, so its first reading after 990 ms can be 31 us late.
 TEST_CASE("ADS-L.4.SRD860.C.5: a burst keyed a clock tick past its last instant ends in the slot") {
     Pass pass;
     arm_on_last_instant(pass);

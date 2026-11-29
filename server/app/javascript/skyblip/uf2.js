@@ -11,17 +11,17 @@ const FLAG_FAMILY = 0x00002000;
 const FLAG_NOT_MAIN_FLASH = 0x00000001;
 export const PAGE_BYTES = 4096;
 
-// INFO: fc 17nov26 slot0 of firmware/boards t_echo_plus.dts and meshtracker_x1.dts, whose last sector holds MCUboot's trailer
 export const LAYOUTS = {
   go: { slot0: 0x34000, slotBytes: 0xb6000 },
   bravo: { slot0: 0x35000, slotBytes: 0xb5000 },
 };
 
-// INFO: fc 17nov26 the Board-ID lines of each factory INFO_UF2.TXT, firmware/boards/*/factory and meshtracker_x1/README.md
 const BOARDS = [
   [/^nRF52840-TEcho/i, 'go'],
   [/^nRF52840-MeshTracker-X1/i, 'bravo'],
 ];
+
+const SOFTDEVICES = { go: '6.1.1', bravo: '7.3.0' };
 
 export const RECORD_MAGIC = 'skyblip:trust:v1';
 const KEY_BYTES = 32;
@@ -30,7 +30,13 @@ export const RECORD_BYTES = RECORD_MAGIC.length + KEY_BYTES + 1 + LABEL_BYTES + 
 
 export function boardOf(info) {
   const id = /^Board-ID:\s*(\S+)/m.exec(info ?? '')?.[1] ?? null;
-  return { id, product: BOARDS.find(([pattern]) => pattern.test(id ?? ''))?.[1] ?? null };
+  const product = BOARDS.find(([pattern]) => pattern.test(id ?? ''))?.[1] ?? null;
+  const softdevice = /^SoftDevice:\s*(.*?)\s*$/m.exec(info ?? '')?.[1] ?? null;
+  return { id, product, softdevice, fits: softdevice === null || softdeviceVersion(softdevice) === SOFTDEVICES[product] };
+}
+
+function softdeviceVersion(text) {
+  return /^S140\s+(?:version\s+)?(\S+)$/i.exec(text)?.[1] ?? null;
 }
 
 export function parseUf2(bytes) {
@@ -127,7 +133,6 @@ export function imageOf(blocks, { slot0, slotBytes }) {
   return readImage(readSpan(blocks, slot0, slotBytes));
 }
 
-// INFO: fc 17nov26 the record's page replaces whatever the release wrote there, so the bootloader sees one block per address
 export function withTrustRecord(uf2, layout, record) {
   const page = recordPage(uf2.blocks, layout);
   const content = new Uint8Array(PAGE_BYTES).fill(0xff);

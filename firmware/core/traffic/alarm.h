@@ -27,13 +27,10 @@ struct AlarmAssessment {
 constexpr int32_t kAdvisoryAltitudeM = 300;
 constexpr int32_t kAdvisoryDistanceM = 3000;
 
-// INFO: fc 14sep26 a relayed target arrives with no velocity, and zero would make it the safest dot
 constexpr int32_t kUnknownTargetSpeedMps = 30;
 
-// INFO: al 02aug26 SoftRF alerts on targets seen within 5 s, at most every 2 s (TrafficHelper.h)
 constexpr uint32_t kAlertMaxAgeMs = 5000;
 constexpr uint32_t kRenotifyFloorMs = 2000;
-// INFO: fc 11oct26 a touch-and-go or a stop-and-go is back in the air well inside a minute
 constexpr uint32_t kGroundRenotifyFloorMs = 60000;
 
 constexpr int kMaxTrackedTargets = 48;
@@ -41,7 +38,6 @@ constexpr int kMaxTrackedTargets = 48;
 int32_t closing_mm_s(const model::Ownship& own, const model::AircraftObservation& target,
                      int32_t north_m, int32_t east_m, int32_t distance_m);
 
-// INFO: fc 13sep26 now_ms is the instant both sides are carried to, on ports::Clock
 AlarmAssessment assess(const model::Ownship& own_fix, const model::AircraftObservation& reported,
                        uint32_t now_ms);
 
@@ -84,6 +80,6 @@ class AlarmTracker {
     std::array<Slot, kMaxTrackedTargets> slots_{};
 };
 
-}  // namespace skyblip::traffic
+}
 
 #endif

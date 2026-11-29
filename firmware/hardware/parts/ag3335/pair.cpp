@@ -25,7 +25,7 @@ uint16_t three_digits(const char* text) {
     return static_cast<uint16_t>((text[0] - '0') * 100 + (text[1] - '0') * 10 + (text[2] - '0'));
 }
 
-}  // namespace
+}
 
 uint16_t pair_command_id(const char* sentence) {
     if (std::strncmp(sentence, kTalker, kTalkerBytes) != 0) return 0;
@@ -91,12 +91,10 @@ PairReader::Heard PairReader::parse_setting(const char* fields) {
     return Heard::Setting;
 }
 
-// INFO: fc 26nov26 the reply to $PAIR105 is 1 with dual band on and 0 with it off, LC29H V1.4
-// §2.4.30
 PairReader::Heard PairReader::parse_dual_band(const char* fields) {
     if ((fields[0] != '0' && fields[0] != '1') || fields[1] != '*') return Heard::Nothing;
     dual_band_on_ = fields[0] == '1';
     return Heard::DualBand;
 }
 
-}  // namespace skyblip::parts
+}

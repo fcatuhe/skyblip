@@ -31,7 +31,6 @@ const char* own_burst_word(const radio::Entry& entry) {
     return entry.airborne ? "AIR" : "GROUND";
 }
 
-// INFO: fc 17sep26 a transmission that worked prints no verdict, as a reception does not
 const char* verdict_of(const radio::Entry& entry) {
     switch (entry.verdict) {
         case radio::Verdict::Lost:
@@ -85,7 +84,7 @@ int format_dwell(char* out, const radio::Entry& entry) {
 void draw_title(ui::Canvas& canvas, const RadioLogSnapshot& snapshot) {
     canvas.draw_text(kLeft, kTitleY, "RADIO LOG", true, 1);
 
-    char text[32];
+    char text[sizeof("RX  TX  NOISE ") + 3 * kUint32Digits];
     int written = format_string(text, "RX ");
     written += format_unsigned(text + written, snapshot.rx_ok);
     written += format_string(text + written, " TX ");
@@ -172,7 +171,7 @@ void draw_row(ui::Canvas& canvas, int y, const radio::Entry& entry) {
     right_aligned(canvas, kRightEnd, y, text);
 }
 
-}  // namespace
+}
 
 void draw_radio_log(ui::Canvas& canvas, const RadioLogSnapshot& snapshot) {
     draw_title(canvas, snapshot);
@@ -189,4 +188,4 @@ void draw_radio_log(ui::Canvas& canvas, const RadioLogSnapshot& snapshot) {
         draw_row(canvas, kFirstRowY + i * kLineHeight, snapshot.log->newest(i));
 }
 
-}  // namespace skyblip::go
+}

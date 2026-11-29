@@ -7,7 +7,6 @@
 
 namespace skyblip::go {
 
-// INFO: fc 11nov26 #178 calls paired() on each Bravo health frame and unpaired() on losing it
 class AircraftAddressWarning {
    public:
     void paired(bool bravo_aircraft_address_set) {
@@ -29,6 +28,6 @@ class AircraftAddressWarning {
     bool bravo_aircraft_address_set_{false};
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

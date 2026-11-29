@@ -17,6 +17,7 @@
 #include "products/skyblip_go/input/controls.h"
 #include "products/skyblip_go/pages/activation.h"
 #include "products/skyblip_go/pages/bravo.h"
+#include "products/skyblip_go/pages/bravo_corner.h"
 #include "products/skyblip_go/pages/confirm.h"
 #include "products/skyblip_go/pages/gmeter.h"
 #include "products/skyblip_go/pages/menu.h"
@@ -39,17 +40,14 @@ class ScreenService : public runtime::Service {
    public:
     static constexpr uint32_t kRenderPeriodMs = 1000;
     static constexpr uint32_t kPresentFloorMs = 1000;
-    // INFO: fc 03oct26 after the fix (330), the drain and slot 0 arming (400); 800+170 ms < 1000
+    static constexpr uint32_t kRedriveAfterChangeMs = 10000;
     static constexpr uint32_t kLockedRedrawWindowStartMs = 600;
     static constexpr uint32_t kLockedRedrawWindowEndMs = 800;
 
-    // INFO: fc 20sep26 the render cadence: a capture says what was on the glass, not what was drawn
     static constexpr uint32_t kRecordPeriodMs = kRenderPeriodMs;
 
-    // INFO: fc 06sep26 Good Display rates the glass 0..50 C, read on a die above ambient
     static constexpr int16_t kRefreshCeilingDeciCelsius = 500;
 
-    // INFO: cf 02aug26 at this level a menu in front of converging traffic is a bug, so it goes
     static constexpr traffic::Level kAlarmTakesGlass = traffic::Level::Advisory;
 
     ScreenService(runtime::Context& context, Settings& settings, common::ConfigService& config,
@@ -63,7 +61,6 @@ class ScreenService : public runtime::Service {
           bravo_(bravo) {}
 
     void tick(uint32_t now_ms) override;
-    // INFO: fc 19nov26 a redraw once a second in its window, a press or a refresh a pass at a time
     uint32_t due_in_ms(uint32_t now_ms) const override;
 
     void next_page();
@@ -98,7 +95,7 @@ class ScreenService : public runtime::Service {
     bool parking() const { return park_ != ParkStep::None; }
     power::CellOnGlass cell_on_glass() const { return cell_on_glass_; }
     const Glass& framebuffer() const { return framebuffer_; }
-    enum class Notice : uint8_t { BravoForgot, BravoAsks, NewAircraft };
+    enum class Notice : uint8_t { BravoForgot, BravoAsks, NewAircraft, NewFlarm };
 
     bool noticing() const { return notice_; }
     Notice notice() const { return notice_kind_; }
@@ -110,10 +107,9 @@ class ScreenService : public runtime::Service {
     bool on_bravo_page() const { return mode_ == Mode::Page && page_ == Page::Bravo; }
     BravoView bravo_view() const;
     uint32_t bravo_seconds_left(const BravoView& view, uint32_t now_ms) const;
-    // INFO: fc 14nov26 a notice that asks stands as long as any question, one that only tells, a
-    // menu's
     uint32_t notice_ceiling_ms() const {
-        if (notice_kind_ == Notice::NewAircraft) return kAskCeilingMs;
+        if (notice_kind_ == Notice::NewAircraft || notice_kind_ == Notice::NewFlarm)
+            return kAskCeilingMs;
         if (notice_kind_ == Notice::BravoAsks) return BravoService::kAnswerCeilingMs;
         return MenuEditor::kIdleReturnHoldMs;
     }
@@ -121,18 +117,26 @@ class ScreenService : public runtime::Service {
     void step_bravo(uint32_t now_ms);
     void show_link_pairing(uint32_t now_ms);
     void sync_notice(uint32_t now_ms);
+    bool proposal_gone() const;
+    void open_notice(Notice kind, uint32_t now_ms);
     bool close_notice();
     Detected detected() const;
     Detected detected_to_store(const Detected& shown) const;
     bool new_aircraft(const Detected& detected) const;
     bool notice_read(uint32_t now_ms) const;
     void use_noticed_aircraft();
+    FlarmDetected flarm_detected() const;
+    FlarmDetected flarm_to_store(const FlarmDetected& shown) const;
+    bool new_flarm(const FlarmDetected& detected) const;
+    void use_noticed_flarm();
+    bool clear_read(uint32_t now_ms) const;
     void change_screen();
     void draw_prompt(uint32_t now_ms);
     void draw_menu_page(uint32_t now_ms);
     NearbyGo nearby_go() const;
     const SelfTestPart* self_test_now();
     NearbyBravo nearby_bravo() const;
+    BravoCorner bravo_corner() const;
     void enter_menu(uint32_t now_ms);
     void leave_menu();
     void page_forward(uint32_t now_ms);
@@ -202,7 +206,7 @@ class ScreenService : public runtime::Service {
 
     bool receiver_listening() const {
         return ports::has(context_.roles.capabilities, ports::Capability::Rf) &&
-               context_.state.clock.pps_locked;
+               context_.state.activation.address().has_value();
     }
 
     bool taxiing() const {
@@ -210,15 +214,12 @@ class ScreenService : public runtime::Service {
                context_.state.flight.rolling;
     }
 
-    // INFO: fc 20sep26 core/power debounced it, dropped a charged cell and a floating sense
     bool battery_low() const { return power::needs_charge(context_.state.power.level); }
     std::optional<uint8_t> off_in_min() const {
         if (!context_.state.power.cable_off_in_ms) return std::nullopt;
         return power::off_in_min(*context_.state.power.cable_off_in_ms);
     }
-    const comms::PeerHealth* bravo_health_live() const {
-        return context_.state.bravo == comms::BravoState::Live ? bravo_.health() : nullptr;
-    }
+    std::optional<model::Ownship> plotted_own() const;
 
     Settings& settings_;
     common::ConfigService& config_;
@@ -231,17 +232,27 @@ class ScreenService : public runtime::Service {
     Notice notice_kind_{Notice::BravoForgot};
     bool notice_{false};
     Detected noticed_aircraft_{};
-    Detected detected_on_glass_{};
     bool aircraft_noticed_{false};
+    FlarmDetected noticed_flarm_{};
+    bool flarm_noticed_{false};
     bool notice_on_glass_{false};
     uint32_t notice_on_glass_since_ms_{0};
+
+    struct Drawn {
+        bool notice{false};
+        Detected detected{};
+        FlarmDetected flarm{};
+        bool clearing{false};
+    };
+    Drawn drawn_{};
+    Drawn on_glass_{};
+    uint32_t clear_on_glass_since_ms_{0};
     common::Pending prompt_{common::Pending::None};
     uint32_t prompts_staged_{0};
     Controls controls_{};
     common::PromptAnswer answer_{};
     MenuEditor editor_{};
 
-    // INFO: cf 02aug26 a prompt is answered once read and once the thumb has stopped, never sooner
     bool prompt_on_glass_{false};
     bool receiving_{false};
     std::optional<bool> activated_{};
@@ -260,6 +271,7 @@ class ScreenService : public runtime::Service {
     uint32_t render_us_{0};
     uint32_t present_us_{0};
     uint32_t last_present_ms_{0};
+    std::optional<uint32_t> redrive_owed_since_ms_{};
     traffic::Level last_alarm_undismissed_{traffic::Level::None};
     bool alarm_flash_{false};
     bool dirty_{true};
@@ -275,6 +287,6 @@ class ScreenService : public runtime::Service {
     bool powered_{true};
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

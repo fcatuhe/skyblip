@@ -5,7 +5,6 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
   frontmatter :description
   frontmatter :nav_title
 
-  # INFO: fc 19nov26 every link in the nav and the footer looks a page up, so the pages are read once a process and not once a link
   def self.all = @all ||= super
 
   def self.find(slug, locale: I18n.locale)
@@ -47,7 +46,6 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
 
   def markdown_url = Content.canonical_url(markdown_path)
 
-  # INFO: fc 25nov26 the pages change only with a deploy, and Content::Page.all keeps each one for the life of the process
   def markdown = @markdown ||= to_markdown
 
   def to_markdown

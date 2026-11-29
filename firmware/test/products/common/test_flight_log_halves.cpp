@@ -1,4 +1,3 @@
-// The flight log at 2 Hz: each record is its whole second's solution, read back off the flash.
 #include <cstdint>
 #include <map>
 #include <vector>
@@ -14,7 +13,6 @@ using namespace skyblip;
 
 namespace {
 
-// Every flight record on the part, as a tablet decodes it.
 std::vector<flight::LogRecord> logged(Rig& rig) {
     std::vector<flight::LogRecord> out;
     platform::host::FlashRegion& flash = rig.platform.log_flash();
@@ -35,9 +33,8 @@ std::vector<flight::LogRecord> logged(Rig& rig) {
     return out;
 }
 
-}  // namespace
+}
 
-// The pinned case: a record dated by its second held the solution solved 500 ms after it.
 TEST_CASE(
     "flight log: a record holds its whole second's position, and a second with no .000 none") {
     Rig rig{kBarometerByHand};

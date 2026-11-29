@@ -3,7 +3,6 @@ import { hex } from '#skyblip/link';
 
 export { hasWebBluetooth };
 
-// INFO: fc 11nov26 the firmware's comms::kPromptCeilingMs, which test_activation.mjs reads from its source
 export const PROMPT_CEILING_MS = 30_000;
 
 const BUSY = new Set(['asking', 'confirming', 'registering', 'unlocking']);
@@ -49,6 +48,7 @@ export class Activator {
   #device = null;
   #bluetoothDevice;
   #leaving = false;
+  #lastCommand = null;
   #serverNonce = null;
   #state = { phase: 'offline', device: null, address: null, read: false, notice: null };
 
@@ -93,9 +93,9 @@ export class Activator {
     return this.#send({ command: 'challenge' });
   }
 
-  // INFO: fc 10nov26 a write for a link that closed meanwhile belongs to no unit, and #closed has said why
   async #send(command, device = this.#device) {
     if (!device || device !== this.#device) return false;
+    this.#lastCommand = command.command;
     try {
       await device.sendConfig(command);
       return true;
@@ -115,7 +115,8 @@ export class Activator {
 
   #acked(reply) {
     const { phase } = this.#state;
-    if (reply.reason === 'claimed' || reply.reason === 'small_mtu') return this.#set({ phase: 'ready', notice: { key: reply.reason } });
+    if (reply.reason === 'small_mtu') return this.#set({ phase: 'ready', notice: { key: 'small_mtu', lastCommand: this.#lastCommand } });
+    if (reply.reason === 'claimed') return this.#set({ phase: 'ready', notice: { key: 'claimed' } });
     if (!BUSY.has(phase)) return;
     if (reply.pending && reply.reason === 'confirm_register') return this.#set({ phase: 'confirming' });
     if (reply.acknowledge && reply.reason === 'unlock' && phase === 'unlocking') return this.#unlocked();
@@ -141,7 +142,6 @@ export class Activator {
     return this.#send({ command: 'unlock', serial: answer.serial, signature: answer.signature });
   }
 
-  // INFO: fc 18oct26 an answer for a link that dropped meanwhile belongs to no unit, not to the next one
   async #ask(device, request, unit = null) {
     try {
       const answer = await request();

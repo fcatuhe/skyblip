@@ -26,6 +26,5 @@ class User < ApplicationRecord
   private
     def end_other_sessions = sessions.excluding(Current.session).destroy_all
 
-    # INFO: fc 25nov26 security: a new password or a demotion ends every agent's access, so only a fresh consent brings it back
     def disconnect_agents = oauth_grants.each(&:revoke)
 end

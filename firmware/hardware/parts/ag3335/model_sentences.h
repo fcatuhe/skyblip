@@ -46,7 +46,6 @@ inline parts::PairResult Ag3335::apply(uint16_t id, const char* arguments) {
     }
 }
 
-// INFO: fc 11nov26 GPS, GLONASS, Galileo, BeiDou, QZSS and NavIC, SIM65M §2.3.36
 inline void Ag3335::apply_constellations(const char* arguments) {
     uint8_t enabled = 0;
     int at = 0;
@@ -70,7 +69,6 @@ inline parts::PairResult Ag3335::apply_sentence_rate(const char* arguments) {
     return parts::PairResult::Success;
 }
 
-// INFO: fc 11nov26 $PAIR007 also restores the factory settings, SIM65M §2.3.7
 inline void Ag3335::restart(int kind) {
     restarts++;
     last_restart_kind = kind;
@@ -112,7 +110,6 @@ inline void Ag3335::emit_dual_band() {
     finish(line, written);
 }
 
-// INFO: fc 11nov26 the fields after the frequency are not modelled, since nothing reads them
 inline void Ag3335::emit_setting() {
     char line[96];
     int written = format_string(line, "$PAIR021,");
@@ -123,7 +120,6 @@ inline void Ag3335::emit_setting() {
     finish(line, written);
 }
 
-// INFO: fc 11nov26 the order Meshtastic issue #4626 logged, with RMC after GSA and GSV
 inline void Ag3335::emit_burst() {
     const uint32_t solution = solutions_++;
     const auto due = [&](int type) {
@@ -138,6 +134,32 @@ inline void Ag3335::emit_burst() {
     if (due(kZda)) emit_zda();
 }
 
+inline void Ag3335::emit_gsv() {
+    const int sentences = (satellites_in_view + 3) / 4;
+    uint8_t at = 0;
+    for (int number = 1; number <= sentences; number++) {
+        char line[128];
+        int written = format_string(line, "$GPGSV,");
+        written += format_unsigned(line + written, static_cast<uint32_t>(sentences), 1);
+        line[written++] = ',';
+        written += format_unsigned(line + written, static_cast<uint32_t>(number), 1);
+        line[written++] = ',';
+        written += format_unsigned(line + written, satellites_in_view, 2);
+        for (int slot = 0; slot < 4 && at < satellites_in_view; slot++, at++) {
+            line[written++] = ',';
+            written += format_unsigned(line + written, static_cast<uint32_t>(at + 1), 2);
+            line[written++] = ',';
+            written += format_unsigned(line + written, static_cast<uint32_t>(15 + at * 3), 2);
+            line[written++] = ',';
+            written += format_unsigned(line + written, static_cast<uint32_t>((at * 47) % 360), 3);
+            line[written++] = ',';
+            written += format_unsigned(line + written, static_cast<uint32_t>(40 - at), 2);
+        }
+        written += format_string(line + written, ",1");
+        finish(line, written);
+    }
+}
+
 inline int Ag3335::put_stamp(char* out) const {
     int written = put_time(out);
     written += format_string(out + written, ".000");
@@ -149,7 +171,6 @@ inline void Ag3335::finish(char* line, int written) {
     pending_.append(line, static_cast<size_t>(written));
 }
 
-// INFO: fc 11nov26 the no-fix form is Meshtastic issue #4626's "$GNGGA,000008.012,,,,,0,0,,,M,,M,,"
 inline void Ag3335::emit_gga() {
     char line[128];
     int written = format_string(line, "$GNGGA,");
@@ -192,7 +213,6 @@ inline void Ag3335::emit_gll() {
     finish(line, written);
 }
 
-// INFO: fc 11nov26 one GSA a system, ids 1 GPS, 2 GLONASS, 3 Galileo, 4 BeiDou, 6 NavIC
 inline void Ag3335::emit_gsa() {
     struct System {
         uint8_t bit;
@@ -240,35 +260,6 @@ inline void Ag3335::emit_gsa_for(uint8_t system_id, uint8_t first_id, uint8_t us
     finish(line, written);
 }
 
-// INFO: fc 26nov26 GPS alone, four satellites a sentence, ending on signal 1, L1 C/A, SIM65M §2.2.4
-inline void Ag3335::emit_gsv() {
-    const int sentences = (gps_in_view + 3) / 4;
-    uint8_t at = 0;
-    for (int number = 1; number <= sentences; number++) {
-        char line[128];
-        int written = format_string(line, "$GPGSV,");
-        written += format_unsigned(line + written, static_cast<uint32_t>(sentences), 1);
-        line[written++] = ',';
-        written += format_unsigned(line + written, static_cast<uint32_t>(number), 1);
-        line[written++] = ',';
-        written += format_unsigned(line + written, gps_in_view, 2);
-        for (int slot = 0; slot < 4 && at < gps_in_view; slot++, at++) {
-            line[written++] = ',';
-            written += format_unsigned(line + written, static_cast<uint32_t>(1 + at), 2);
-            line[written++] = ',';
-            written +=
-                format_unsigned(line + written, static_cast<uint32_t>(15 + (at * 7) % 70), 2);
-            line[written++] = ',';
-            written += format_unsigned(line + written, static_cast<uint32_t>((at * 47) % 360), 3);
-            line[written++] = ',';
-            written += format_unsigned(line + written, static_cast<uint32_t>(40 - at), 2);
-        }
-        written += format_string(line + written, ",1");
-        finish(line, written);
-    }
-}
-
-// INFO: fc 11nov26 NMEA 4.10 RMC ends in mode and navigational status, SIM65M §2.2.5
 inline void Ag3335::emit_rmc() {
     char line[128];
     int written = format_string(line, "$GNRMC,");
@@ -326,6 +317,6 @@ inline void Ag3335::emit_zda() {
     finish(line, written);
 }
 
-}  // namespace skyblip::models
+}
 
 #endif

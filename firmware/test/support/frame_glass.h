@@ -1,4 +1,3 @@
-// Harness, not a test: the heading, the centred lines and the two keys, read back off the glass.
 #ifndef SKYBLIP_TEST_SUPPORT_FRAME_GLASS_H
 #define SKYBLIP_TEST_SUPPORT_FRAME_GLASS_H
 
@@ -23,7 +22,6 @@ inline bool reads_body_above(const ui::Canvas& canvas, go::Heading heading, int 
                              const go::BodyLine* lines, int count) {
     int y = go::body_top_above(heading, bottom, lines, count);
     const int rule_y = heading == go::Heading::Interrupt ? go::kInterruptRuleY : go::kOpenedRuleY;
-    // INFO: fc 14nov26 a body keeps glass between itself and the rule, and the keys or the foot
     if (y - rule_y <= go::kParagraphGap / 2 || bottom - (y + go::body_height(lines, count)) <= 2)
         return false;
     bool started = false;
@@ -58,7 +56,7 @@ inline bool reads_inside_body(const ui::Canvas& canvas, const char* text,
 
 inline bool reads_button_key(const ui::Canvas& canvas, const char* verb) {
     return reads_in(canvas, verb, go::kButtonKeyX, go::kKeyTop, go::kButtonKeyX + go::kKeyWidth,
-                    go::kKeyTop + go::kKeyHeight, go::kFrameScale, /*ink=*/false);
+                    go::kKeyTop + go::kKeyHeight, go::kFrameScale, false);
 }
 
 inline bool reads_pad_key(const ui::Canvas& canvas, const char* verb) {
@@ -66,7 +64,6 @@ inline bool reads_pad_key(const ui::Canvas& canvas, const char* verb) {
                     go::kKeyTop + go::kKeyHeight, go::kFrameScale);
 }
 
-// A key is known by its top edge, a stroke no line of text draws whole.
 inline bool has_key_at(const ui::Canvas& canvas, int x) {
     constexpr int kPastCorner = 8;
     for (int dx = kPastCorner; dx < go::kKeyWidth - kPastCorner; dx++)
@@ -78,6 +75,6 @@ inline bool has_button_key(const ui::Canvas& canvas) { return has_key_at(canvas,
 
 inline bool has_pad_key(const ui::Canvas& canvas) { return has_key_at(canvas, go::kPadKeyX); }
 
-}  // namespace skyblip
+}
 
 #endif

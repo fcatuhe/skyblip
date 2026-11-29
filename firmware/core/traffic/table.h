@@ -23,7 +23,6 @@ struct TargetTurn {
 
 struct Target {
     model::AircraftObservation observation;
-    // INFO: fc 11nov26 moves each time the table takes an observation, so a reader tells news apart
     uint32_t revision{0};
     TargetTurn turn;
     flight::Liftoff liftoff;
@@ -44,8 +43,8 @@ class TrafficTable {
         own_address_ = address & settings::kAddressMask;
     }
 
-    // INFO: fc 11nov26 a new address releases its slot even under an alarm: that alarm was on us
     void set_aircraft_address(uint32_t address);
+    void set_flarm_id(uint32_t flarm_id);
 
     void set_own_reference(const model::Ownship& own) { own_ = own; }
 
@@ -62,8 +61,8 @@ class TrafficTable {
     Target* at(int i) { return (i >= 0 && i < kMaxTargets) ? &slots_[i] : nullptr; }
 
     int find(uint8_t address_mapping_table, uint32_t address) const;
-    // INFO: fc 22nov26 an address we transmit under: our serial's, or our aircraft's ICAO address
     bool own_aircraft(const model::AircraftObservation& observation) const;
+    bool own_flarm(const model::AircraftObservation& observation) const;
 
    private:
     std::array<Target, kMaxTargets> slots_{};
@@ -71,6 +70,7 @@ class TrafficTable {
     uint32_t own_address_{0};
     uint8_t own_address_mapping_table_{0};
     uint32_t aircraft_address_{0};
+    uint32_t flarm_id_{0};
     uint32_t implausible_{0};
     uint32_t adsb_without_position_{0};
     uint32_t revisions_{0};

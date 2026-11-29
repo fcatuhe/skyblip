@@ -1,14 +1,3 @@
-// The companion connection on the running product: raised by the platform's own
-// link, drained by the board onto the bus, read once by the config service.
-//
-// The first case in this file is a guard, and it exists because the tree shipped
-// events::LinkUp, events::LinkDown and two handlers for them with no producer
-// anywhere: no board, no platform, no service ever put one on the bus. Every host
-// case that needed a link called ConfigService::on_link_up() by hand, so the suite
-// was green while a real device never saw a link come up - the battery gauge never
-// pushed, and a phone walking out of range left its prompt and its upload window
-// standing. Nothing below the services is stubbed here: a case connects the way a
-// central does and asserts what a pilot would see.
 #include <cstring>
 #include <string>
 
@@ -27,9 +16,6 @@ void fly(Rig& rig, uint32_t seconds) { rig.seconds(seconds, 25000, 900); }
 
 int config_frames(Rig& rig) { return rig.platform.link().count_on(events::Endpoint::Config); }
 
-// The last thing the device said on an endpoint, empty when it said nothing.
-// A string rather than a pointer so a case that was going to fail fails on the
-// assertion rather than on the dereference after it.
 std::string last_frame_on(Rig& rig, events::Endpoint endpoint) {
     const auto& sent = rig.platform.link().sent;
     for (auto it = sent.rbegin(); it != sent.rend(); ++it)
@@ -37,18 +23,8 @@ std::string last_frame_on(Rig& rig, events::Endpoint endpoint) {
     return std::string();
 }
 
-}  // namespace
+}
 
-// THE GUARD. If the product's link path can never raise a LinkUp, this fails.
-//
-// It drives the platform's link model, not the service: raise_link() is the same
-// comms::LinkSession that Zephyr's connected() callback drives on silicon, and
-// the event has to travel platform -> board::poll -> bus.link_events -> the config
-// service's one drain before link_up() can be true. Delete any link in that chain
-// - the callback, the board's while-pop, the service's drain - and this case goes
-// red. It would have caught the original bug because it cannot be written at all
-// against a platform with no way to raise a connection, which is exactly what the
-// tree had: the only way to make the service believe in a link was to call it.
 TEST_CASE("companion link: the product raises LinkUp through its own platform, not by hand") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -56,13 +32,9 @@ TEST_CASE("companion link: the product raises LinkUp through its own platform, n
     REQUIRE_FALSE(rig.link_up());
 
     rig.raise_link(0x0042);
-    // The platform knows a central is there the moment it connects. The bug this
-    // guards was the other half of this pair, and only the other half: the
-    // service was never told, because nothing carried it.
     CHECK(rig.platform.link().up());
     rig.run_for(100);
     CHECK(rig.link_up());
-    // Connected is not configuring: nothing is claimed until the app asks.
     CHECK_FALSE(rig.product.config_link().config().claim().held());
     rig.send("{\"command\":\"get\"}");
     rig.run_for(100);
@@ -72,11 +44,9 @@ TEST_CASE("companion link: the product raises LinkUp through its own platform, n
     CHECK_FALSE(rig.platform.link().up());
     rig.run(rig.now_ms, rig.now_ms + 100);
     CHECK_FALSE(rig.link_up());
+    CHECK_FALSE(rig.product.config_link().config().claim().held());
 }
 
-// G1, end to end and on the wire: the launch gate says the state of charge
-// reaches the pilot's tablet without it asking. It never did on silicon, because
-// the push is gated on a link being up and nothing ever said one was.
 TEST_CASE(
     "companion link: a connected tablet's gauge moves without asking, and stops when it goes") {
     Rig rig;
@@ -84,7 +54,6 @@ TEST_CASE(
     taxi(rig, 4);
     rig.platform.link().clear();
 
-    // Nobody is listening yet: the cell can do what it likes and nothing is sent.
     rig.platform.battery().divider_mv = 3900;
     taxi(rig, 3);
     CHECK(config_frames(rig) == 0);
@@ -92,7 +61,6 @@ TEST_CASE(
     rig.raise_link();
     rig.run_for(100);
     REQUIRE(rig.link_up());
-    // A connection on its own is not news about the battery.
     CHECK(config_frames(rig) == 0);
 
     rig.platform.battery().divider_mv = 3600;
@@ -107,15 +75,12 @@ TEST_CASE(
     rig.run_for(100);
     REQUIRE_FALSE(rig.link_up());
 
-    // A charger going in is the loudest thing that can happen to the gauge, and
-    // with nobody there it is silence, not a notification into a dead handle.
     rig.platform.battery().external_power = true;
     rig.platform.battery().divider_mv = 4100;
     taxi(rig, 5);
     CHECK(config_frames(rig) == pushed);
 }
 
-// A name typed on a phone, end to end: the glass names it, and one press stores it.
 TEST_CASE("companion link: a callsign is written by an app and authorised on the glass" *
           doctest::test_suite("main")) {
     Rig rig;
@@ -125,7 +90,6 @@ TEST_CASE("companion link: a callsign is written by an app and authorised on the
 
     rig.send("{\"command\":\"set\",\"callsign\":\"F-JABC\"}");
     rig.run_for(3000);
-    // Staged, not applied: the glass has the question and nothing is stored yet.
     REQUIRE(rig.product.config_link().config().pending() == common::Pending::Set);
     CHECK(rig.settings().callsign[0] == 0);
     go::ConfirmSnapshot expect;
@@ -143,8 +107,6 @@ TEST_CASE("companion link: a callsign is written by an app and authorised on the
     CHECK(std::string(rig.settings().callsign) == "F-JABC");
 }
 
-// A pilot who wants to help measures a unit in the field: a page arms it, one press on the glass
-// allows it.
 TEST_CASE("companion link: a Go arms a capture a page asks for once the glass is answered") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -171,7 +133,6 @@ TEST_CASE("companion link: a Go arms a capture a page asks for once the glass is
     CHECK(rig.product.alarm().indicator_condition() == indication::Condition::AliveCapturing);
 }
 
-// A write is refused in the air, so a name is set before the aircraft moves.
 TEST_CASE("companion link: a callsign written in flight is refused, not staged") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -197,8 +158,6 @@ TEST_CASE("companion link: a connection that drops takes the standing prompt wit
     REQUIRE(rig.product.config_link().config().pending() == common::Pending::Dfu);
     REQUIRE(rig.product.screen().prompt() == common::Pending::Dfu);
 
-    // The phone that asked is gone. An authorisation left standing on the glass
-    // is one a stranger can walk up to and answer with the button.
     rig.drop_link();
     rig.run_for(200);
     CHECK(rig.product.config_link().config().pending() == common::Pending::None);
@@ -219,18 +178,11 @@ TEST_CASE("companion link: a dropped connection closes the upload window it open
     rig.run_for(200);
     REQUIRE(rig.product.config_link().config().upload_allowed());
 
-    // The window is what the MCUmgr hook consults before it accepts a byte of
-    // image, so a phone that walks away with it open leaves the secondary slot
-    // writable by anyone in range for the rest of the ten minutes.
     rig.drop_link();
     rig.run_for(200);
     CHECK_FALSE(rig.product.config_link().config().upload_allowed());
 }
 
-// The log offload keeps no state between round trips - one command, one reply -
-// so a link dropping in the middle of one leaves nothing stale behind. The one
-// thing an offload can leave standing is the erase prompt, and that is the same
-// prompt machine a firmware upload uses, so the same disconnect takes it away.
 TEST_CASE("companion link: a link dropped mid-offload leaves the log ready for the next one") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -249,8 +201,6 @@ TEST_CASE("companion link: a link dropped mid-offload leaves the log ready for t
     CHECK(rig.product.config_link().config().pending() == common::Pending::None);
     CHECK_FALSE(rig.product.flight_log().erasing());
 
-    // A new phone, and the offload answers it: nothing about the dead session
-    // was carried forward.
     rig.platform.link().clear();
     rig.raise_link(12);
     rig.send_log("{\"command\":\"list\"}");
@@ -261,8 +211,6 @@ TEST_CASE("companion link: a link dropped mid-offload leaves the log ready for t
     CHECK(last_frame_on(rig, events::Endpoint::Log).find("\"sessions\"") != std::string::npos);
 }
 
-// An iOS central connects and exchanges the MTU afterwards, so the product sees
-// a second LinkUp on a session it already has open.
 TEST_CASE("companion link: a late MTU exchange is the same phone, not a new one") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -274,9 +222,6 @@ TEST_CASE("companion link: a late MTU exchange is the same phone, not a new one"
     rig.run_for(3000);
     REQUIRE(rig.product.config_link().config().pending() == common::Pending::Dfu);
 
-    // 182 is an iPhone's usual answer, and it lands after the service is already
-    // waiting for a button press. The prompt is the phone's, and it is still the
-    // same phone.
     rig.platform.link().declare_payload_bytes(182);
     rig.run_for(200);
     CHECK(rig.link_up());
@@ -284,8 +229,6 @@ TEST_CASE("companion link: a late MTU exchange is the same phone, not a new one"
     CHECK(rig.product.config_link().config().pending() == common::Pending::Dfu);
 }
 
-// The traffic picture is the same picture on every screen, so a tablet on the
-// yoke and a phone in a pocket both read it off one device.
 TEST_CASE("companion link: two centrals read the same traffic stream" *
           doctest::test_suite("main")) {
     Rig rig;
@@ -299,13 +242,9 @@ TEST_CASE("companion link: two centrals read the same traffic stream" *
 
     rig.platform.link().clear();
     taxi(rig, 3);
-    // One frame formatted once, put on every subscribed connection by the
-    // platform: what the host model records is the broadcast, session 0.
     CHECK(rig.platform.link().count_to(0, events::Endpoint::Nmea) >= 3);
 }
 
-// Configuration is not broadcast: two apps writing settings is two apps
-// disagreeing about what the device stores.
 TEST_CASE("companion link: the first app to ask holds config, and the second is told who has it" *
           doctest::test_suite("main")) {
     Rig rig;
@@ -322,15 +261,12 @@ TEST_CASE("companion link: the first app to ask holds config, and the second is 
     rig.platform.link().clear();
     rig.send_from(2, "{\"command\":\"dfu\",\"version\":\"0.2.0+15\"}");
     rig.run_for(200);
-    // Refused, with a reason and to the app that asked. Not silence, which a page
-    // cannot tell from a device that died.
     const std::string refusal = rig.last_on(events::Endpoint::Config);
     CHECK(refusal.find("\"reason\":\"claimed\"") != std::string::npos);
     CHECK(rig.platform.link().count_to(2, events::Endpoint::Config) == 1);
     CHECK(rig.product.config_link().config().pending() == common::Pending::None);
 }
 
-// A central that never exchanged its MTU once capped every reply, and silenced the app that asked.
 TEST_CASE("companion link: a reply is sized for the app that asked, not the narrowest link") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -346,8 +282,6 @@ TEST_CASE("companion link: a reply is sized for the app that asked, not the narr
     CHECK(rig.platform.link().refused_oversize == 0);
 }
 
-// The prompt on the glass belongs to the app that raised it, so the other phone
-// walking out of range must not answer it or take it away.
 TEST_CASE("companion link: a second app leaving does not cancel the holder's prompt") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -364,8 +298,6 @@ TEST_CASE("companion link: a second app leaving does not cancel the holder's pro
     CHECK(rig.product.config_link().config().pending() == common::Pending::Dfu);
     CHECK(rig.product.config_link().config().claim_holder() == 1);
 
-    // And when the holder leaves, the prompt goes with it and the claim is free
-    // for the phone that is still connected.
     rig.drop_link(1);
     rig.run_for(200);
     CHECK(rig.product.config_link().config().pending() == common::Pending::None);
@@ -379,7 +311,6 @@ TEST_CASE("companion link: a second app leaving does not cancel the holder's pro
     CHECK(rig.product.config_link().config().claim_holder() == 2);
 }
 
-// A frame queued before its connection dropped used to claim the unit for a central that was gone.
 TEST_CASE("companion link: a set queued before its connection dropped claims nothing") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -407,7 +338,6 @@ TEST_CASE("companion link: a set queued before its connection dropped claims not
     CHECK(config.pending() == common::Pending::Set);
 }
 
-// Silicon names a session by its controller slot, so the next phone may come up under the same id.
 TEST_CASE(
     "companion link: a frame from the last connection on a reused session id reaches no one") {
     Rig rig;

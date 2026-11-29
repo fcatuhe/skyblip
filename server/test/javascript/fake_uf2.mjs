@@ -12,7 +12,6 @@ function blocksOf(address, bytes) {
   return blocks;
 }
 
-// INFO: fc 17nov26 what mkuf2.py merges: MCUboot, the confirmed image at slot0, and slot0's last sector written whole
 export function releaseUf2(product, { imageBytes = 200_000, version = { major: 0, minor: 1, revision: 0, build: 1858 }, imageProduct = product } = {}) {
   const { slot0, slotBytes } = LAYOUTS[product];
   const mcuboot = new Uint8Array(0x8000).map((_, at) => (at * 13) & 0xff);

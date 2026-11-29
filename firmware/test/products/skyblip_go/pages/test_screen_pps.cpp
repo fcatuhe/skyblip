@@ -1,4 +1,3 @@
-// The PPS word on the radio log, read off the glass against the slot map's own holdover.
 #include "core/timing/slot.h"
 #include "test/support/glass_text.h"
 #include "test/support/screen_rig.h"
@@ -20,9 +19,8 @@ bool radio_log_reads(ScreenRig& rig, const char* text) {
     return reads_in(rig.chip.framebuffer(), text, 0, 10, 200, 24);
 }
 
-}  // namespace
+}
 
-// Pps::locked() holds for 3 s, so a late edge is still anchored and still transmitting.
 TEST_CASE("screen pps: an edge 2 s old on a locked clock reads LOCK on the radio log") {
     ScreenRig rig;
     edge_lost(rig, 2 * kSecondMs, true);
@@ -52,7 +50,6 @@ TEST_CASE("screen pps: an edge 61 s old is past holdover and reads NONE") {
     CHECK(radio_log_reads(rig, "PPS NONE"));
 }
 
-// Pps::since_edge_ms() reads 0 before the first edge, which the pages once showed as HOLD 0.
 TEST_CASE("screen pps: a clock with UTC and no edge ever reads NONE, and transmits nothing") {
     ScreenRig rig;
     edge_lost(rig, 0, false);

@@ -1,4 +1,3 @@
-// A paired Go proposes the transponder its Bravo hears as the aircraft's own, on the ground only.
 #include <cstdint>
 #include <string>
 
@@ -26,7 +25,6 @@ std::string heard_fields(uint32_t address, int category = 4) {
            std::to_string(category);
 }
 
-// What Bravo makes of its own transponder's identification, A7 rotorcraft among them.
 int own_category_heard(uint8_t type_code, uint8_t emitter) {
     bravo::OwnTransponder own{};
     adsb::Message identification{};
@@ -55,7 +53,6 @@ bool glass_reads(Rig& rig, const char* text, int scale) {
                     go::kGlassHeight, scale);
 }
 
-// Parked with a fix, and neither the Go nor Bravo holding an aircraft address.
 void paired_on_the_radar(Tango& tango, bool fixed = true) {
     tango.pair_and_store();
     if (fixed) {
@@ -67,7 +64,7 @@ void paired_on_the_radar(Tango& tango, bool fixed = true) {
     REQUIRE_FALSE(tango.go.product.screen().noticing());
 }
 
-}  // namespace
+}
 
 TEST_CASE("aircraft detection: a transponder Bravo hears is proposed once, and a press stores it" *
           doctest::test_suite("main")) {
@@ -91,7 +88,6 @@ TEST_CASE("aircraft detection: a transponder Bravo hears is proposed once, and a
     REQUIRE_FALSE(tango.bravo.claims.empty());
     CHECK(field(tango.bravo.claims.back(), "aircraft_address") == std::to_string(kHeardAddress));
 
-    // Once a boot: another transponder later is the AIRCRAFT menu's to propose, not a notice.
     tango.bravo.health.own_transponder_fields = heard_fields(kOtherAddress);
     tango.run_for(3000);
     CHECK_FALSE(tango.go.product.screen().noticing());
@@ -154,7 +150,6 @@ TEST_CASE("aircraft detection: the AIRCRAFT menu reads what Bravo hears, and a p
     CHECK(std::string(stored.callsign) == "F-JABC");
 }
 
-// A page beside the Go proposes the same transponder, without the pilot typing it.
 TEST_CASE("aircraft detection: the Go's status names what Bravo hears, as the glass names it") {
     Tango tango;
     paired_on_the_radar(tango);
@@ -169,7 +164,6 @@ TEST_CASE("aircraft detection: the Go's status names what Bravo hears, as the gl
     CHECK(field(status, "own_transponder_category") == "4");
 }
 
-// A pilot who switches the transponder to ALT at the holding point still has time to take it.
 TEST_CASE("aircraft detection: a transponder first heard while taxiing is proposed") {
     Tango tango;
     paired_on_the_radar(tango);
@@ -181,7 +175,6 @@ TEST_CASE("aircraft detection: a transponder first heard while taxiing is propos
     CHECK(tango.go.product.screen().notice() == go::ScreenService::Notice::NewAircraft);
 }
 
-// A wingman 10 m off in the air is as loud as our own transponder, so the air proposes nothing.
 TEST_CASE("aircraft detection: in flight nothing is proposed, and the menu says it waits" *
           doctest::test_suite("main")) {
     Flight flight;
@@ -206,7 +199,6 @@ TEST_CASE("aircraft detection: in flight nothing is proposed, and the menu says 
     CHECK(flight.go().settings().aircraft_address == go::kAircraftAddressUnset);
 }
 
-// A Go switched on in the air has no fix yet, and its loudest neighbour may be a wingman.
 TEST_CASE("aircraft detection: a Go with no fix proposes nothing, and the menu says why") {
     Tango tango;
     paired_on_the_radar(tango, false);
@@ -247,7 +239,6 @@ TEST_CASE("aircraft detection: the notice goes when Bravo stops hearing what it 
     CHECK(tango.go.settings().aircraft_address == go::kAircraftAddressUnset);
 }
 
-// Traffic reads ADS-B A7 as heavy rotorcraft, and a pilot's own aircraft is never assumed heavy.
 TEST_CASE("aircraft detection: an A7 transponder proposes a light rotorcraft, never a heavy one") {
     const int category = own_category_heard(4, 7);
     CHECK(category == 3);
@@ -262,4 +253,25 @@ TEST_CASE("aircraft detection: an A7 transponder proposes a light rotorcraft, ne
     tango.go.press();
     tango.run_for(500);
     CHECK(tango.go.settings().aircraft_type == 3);
+}
+
+TEST_CASE("aircraft detection: a press on a block not yet on the glass stores nothing") {
+    Tango tango;
+    paired_on_the_radar(tango);
+    tango.bravo.health.own_transponder_fields = heard_fields(kHeardAddress);
+    tango.run_for(2500);
+    tango.go.tap();
+    REQUIRE_FALSE(tango.go.product.screen().noticing());
+
+    open_menu(tango.go);
+    tango.go.tap();
+    REQUIRE(tango.go.product.screen().editor().focus() == go::MenuRow::Aircraft);
+    tango.go.press();
+    REQUIRE(tango.go.product.screen().editor().aircraft());
+    tango.go.press();
+    CHECK(tango.go.settings().aircraft_address == go::kAircraftAddressUnset);
+
+    tango.run_for(3000);
+    change(tango.go);
+    CHECK(tango.go.settings().aircraft_address == kHeardAddress);
 }

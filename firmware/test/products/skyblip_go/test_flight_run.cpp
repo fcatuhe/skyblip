@@ -1,4 +1,3 @@
-// A flight run: the glass flies while the unit sits on the bench, and nothing false goes on air.
 #include <cstdlib>
 #include <cstring>
 #include <vector>
@@ -56,9 +55,8 @@ void arm_flight_run(Rig& rig) { arm(rig, diagnostics::Profile::FlightRun); }
 
 const go::Glass& glass(Rig& rig) { return rig.product.screen().framebuffer(); }
 
-}  // namespace
+}
 
-// G.1.16: on ground the rate shall be 0.1 Hz, so the glass flies and the transmitter does not.
 TEST_CASE("flight run: a parked unit keeps the ground cadence on air while the glass flies") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -68,7 +66,6 @@ TEST_CASE("flight run: a parked unit keeps the ground cadence on air while the g
 
     CHECK(simulator.product().state().flight.running);
     const Said said = said_on_air(simulator.world().air());
-    // a position, a Status and a name every ten seconds, one more for the window's ends
     CHECK(said.positions >= 3);
     CHECK(said.positions <= 4);
     CHECK(said.statuses >= 3);
@@ -93,7 +90,6 @@ TEST_CASE("flight run: every burst on air says on ground, at the real position, 
         adsl::Packet packet{};
         if (!packet_of(air.record_at(i), packet) || !packet.is_position()) continue;
         CHECK(packet.flight_state == static_cast<uint8_t>(flight::FlightState::Ground));
-        // the payload carries latitude in steps of 107 and longitude of 215, in 1e-7 degrees
         CHECK(std::abs(packet.latitude_1e7() - own.latitude_1e7) < 200);
         CHECK(std::abs(packet.longitude_1e7() - own.longitude_1e7) < 400);
         CHECK(packet.speed_q() == 0);
@@ -123,7 +119,6 @@ TEST_CASE("flight run: records the pair every 30 s, and its boot names the profi
           rig.product.capture().keeps_s(diagnostics::Profile::PowerRun));
 }
 
-// A simulated flight in the pilot's log could not be told from a real one, so it writes none.
 TEST_CASE("flight run: the radar flies, the flight log writes nothing, the gates stay grounded") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -162,7 +157,6 @@ TEST_CASE("flight run: the panel refreshes as a flown one does, and a parked one
     const uint32_t flying_from = flying.state().duty.panel_partial_refreshes;
     taxi(flying, 130);
 
-    // the clock turns 0:00, 0:01 and 0:02, and FLIGHT replaces GROUND once
     CHECK(flying.state().duty.panel_partial_refreshes - flying_from >= 2);
     CHECK(flying.state().duty.panel_partial_refreshes - flying_from >
           parked.state().duty.panel_partial_refreshes - parked_from);

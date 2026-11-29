@@ -20,9 +20,8 @@ bool second_due(const diagnostics::Instant& at, uint32_t now_ms, uint32_t last_m
     return now_ms - last_ms >
            static_cast<uint32_t>(at.into_ms - ScreenService::kLockedRedrawWindowStartMs);
 }
-}  // namespace
+}
 
-// INFO: cf 02aug26 a standing prompt takes the pad and the button both, so nothing pages or opens
 void ScreenService::handle_input(uint32_t now_ms) {
     const common::Pending pending = config_.prompt_allowed_in(context_.state.flight.confirmed_state)
                                         ? config_.pending()
@@ -36,7 +35,6 @@ void ScreenService::handle_input(uint32_t now_ms) {
         prompt_on_glass_ = false;
     }
     if (answering()) {
-        // INFO: cf 02aug26 a press authorises only once the prompt is readable and the thumb quiet
         const bool readable = prompt_on_glass_ ||
                               !ports::has(context_.roles.capabilities, ports::Capability::Display);
         answer_.arm_once_quiet(readable, now_ms);
@@ -116,7 +114,7 @@ void ScreenService::obey(Gesture gesture, uint32_t now_ms) {
 
 void ScreenService::tap(uint32_t now_ms) {
     if (answering()) {
-        if (answer_.armed()) close_prompt(/*accepted=*/false);
+        if (answer_.armed()) close_prompt(false);
         return;
     }
     if (receiving_) {
@@ -144,16 +142,17 @@ void ScreenService::long_touch() {
 
 void ScreenService::press(uint32_t now_ms) {
     if (answering()) {
-        if (answer_.press()) close_prompt(/*accepted=*/true);
+        if (answer_.press()) close_prompt(true);
         return;
     }
     if (receiving_) return;
-    // INFO: fc 18oct26 the activation page has no menu behind it; the power-off hold is the shell's
     if (!context_.state.activation.activated()) return;
-    if (notice_ && notice_kind_ == Notice::NewAircraft) {
-        // INFO: fc 13nov26 this press stores an address, so only once read with the thumb quiet
+    if (notice_ && (notice_kind_ == Notice::NewAircraft || notice_kind_ == Notice::NewFlarm)) {
         if (!notice_read(now_ms)) return;
-        use_noticed_aircraft();
+        if (notice_kind_ == Notice::NewAircraft)
+            use_noticed_aircraft();
+        else
+            use_noticed_flarm();
     }
     if (close_notice()) return;
     if (on_bravo_page()) {
@@ -161,13 +160,13 @@ void ScreenService::press(uint32_t now_ms) {
         return;
     }
     if (editor_.active()) {
+        if (editor_.clearing() && !clear_read(now_ms)) return;
         editor_.button(now_ms);
         return;
     }
     enter_menu(now_ms);
 }
 
-// INFO: cf 02aug26 the menu owns the button until a prompt takes it away unasked
 void ScreenService::sync_editor(uint32_t now_ms) {
     const bool wanted = mode_ == Mode::Menu && !answering() && !receiving_;
     if (wanted == editor_.active()) return;
@@ -240,6 +239,8 @@ MenuValues ScreenService::menu_values() const {
     values.detected = detected();
     values.own_transponder = comms::address_of(context_.state.own_transponder);
     values.sounds = common::can_sound(context_.roles.capabilities);
+    values.flarm = flarm_detected();
+    values.own_flarm = traffic::flarm_id_of(context_.state.aboard);
     return values;
 }
 
@@ -247,13 +248,13 @@ void ScreenService::step_editor(uint32_t now_ms) {
     if (!editor_.active()) return;
 
     MenuValues current = menu_values();
-    current.detected = detected_to_store(detected_on_glass_);
+    current.detected = detected_to_store(on_glass_.detected);
+    current.flarm = flarm_to_store(on_glass_.flarm);
     MenuValues next;
 
     switch (editor_.tick(now_ms, current, next)) {
         case MenuAction::Changed:
             settings_ = next.settings;
-            // INFO: cf 02aug26 ConfigLinkService::persist is the blob's one writer, so flag it
             config_.note_settings_changed();
             dirty_ = true;
             break;
@@ -332,14 +333,21 @@ void ScreenService::tick(uint32_t now_ms) {
     const uint32_t frame_crc = crc32(framebuffer_.data(), Glass::kBytes);
     const bool changed =
         !presented_once_ || change_ == Change::Wiped || frame_crc != presented_crc_;
-    if (!changed) return;
+    const bool redrive =
+        redrive_owed_since_ms_ && now_ms - *redrive_owed_since_ms_ >= kRedriveAfterChangeMs;
+    if (!changed && !redrive) return;
 
+    const ports::Refresh mode = redrive ? ports::Refresh::Redrive : ports::Refresh::Partial;
     const uint64_t present_began_us = context_.roles.clock.microseconds();
-    context_.roles.display.present(framebuffer_, ports::Refresh::Partial, now_ms);
+    context_.roles.display.present(framebuffer_, mode, now_ms);
     panel_waiting_ = true;
     present_us_ = microseconds_since(present_began_us);
-    count_refresh(ports::Refresh::Partial);
+    count_refresh(mode);
     presented_crc_ = frame_crc;
+    if (change_ == Change::Wiped)
+        redrive_owed_since_ms_ = now_ms;
+    else if (redrive)
+        redrive_owed_since_ms_.reset();
     note_presented(now_ms);
     flash_alarm();
 }
@@ -379,6 +387,11 @@ bool ScreenService::notice_read(uint32_t now_ms) const {
            common::PromptAnswer::settled_since(now_ms, notice_on_glass_since_ms_);
 }
 
+bool ScreenService::clear_read(uint32_t now_ms) const {
+    return on_glass_.clearing &&
+           common::PromptAnswer::settled_since(now_ms, clear_on_glass_since_ms_);
+}
+
 bool ScreenService::refresh_allowed() const {
     return thermal() == Thermal::Refresh &&
            power::may_refresh(context_.state.power.level, context_.state.power.supply_warned,
@@ -393,18 +406,19 @@ ScreenService::Thermal ScreenService::thermal() const {
 }
 
 void ScreenService::wipe_glass(uint32_t now_ms) {
+    redrive_owed_since_ms_.reset();
     paint_black(now_ms);
     note_presented(now_ms);
     prompt_on_glass_ = false;
     notice_on_glass_ = false;
+    on_glass_ = Drawn{};
     last_render_ms_ = now_ms;
     dirty_ = true;
     change_ = Change::Wiped;
 }
 
-// INFO: fc 09mar26 as in SoftRF, a page change is partials alone: all black, then the page
 void ScreenService::paint_black(uint32_t now_ms) {
-    framebuffer_.clear(/*white=*/false);
+    framebuffer_.clear(false);
     context_.roles.display.paint_black(now_ms);
     panel_waiting_ = true;
     count_refresh(ports::Refresh::Partial);
@@ -416,8 +430,10 @@ void ScreenService::note_presented(uint32_t now_ms) {
     presented_once_ = true;
     context_.state.panel_presented = true;
     prompt_on_glass_ = answering();
-    if (notice_ && !notice_on_glass_) notice_on_glass_since_ms_ = now_ms;
-    notice_on_glass_ = notice_;
+    if (drawn_.notice && !notice_on_glass_) notice_on_glass_since_ms_ = now_ms;
+    notice_on_glass_ = drawn_.notice;
+    if (drawn_.clearing && !on_glass_.clearing) clear_on_glass_since_ms_ = now_ms;
+    on_glass_ = drawn_;
     last_present_ms_ = now_ms;
 }
 
@@ -451,7 +467,6 @@ void ScreenService::set_power(bool on) {
     park_for_off();
 }
 
-// INFO: fc 01aug25 pushed before power-off: the glass wears it while off
 void ScreenService::park(ParkFrame frame) {
     powered_ = false;
     park_frame_ = frame;
@@ -461,12 +476,10 @@ void ScreenService::park(ParkFrame frame) {
         park_ = worn_powered_off(frame) ? ParkStep::Frame : ParkStep::Wipe;
 }
 
-// INFO: fc 03oct26 months off earn the full waveform, a frame worn through a reboot does not
 bool ScreenService::worn_powered_off(ParkFrame frame) {
     return frame != ParkFrame::Installing && frame != ParkFrame::Recovery;
 }
 
-// INFO: fc 12sep26 every step is a command, and a command sent over a live BUSY is lost
 void ScreenService::settle_park(uint32_t now_ms) {
     if (park_ == ParkStep::None) return;
     if (!panel_ready(now_ms)) return;
@@ -491,8 +504,6 @@ void ScreenService::settle_park(uint32_t now_ms) {
     sleep_panel(now_ms);
 }
 
-// INFO: fc 08nov26 every road ends here, so a refusal that paints nothing still sends the panel
-// 0x10
 void ScreenService::sleep_panel(uint32_t now_ms) {
     powered_ = false;
     park_ = ParkStep::None;
@@ -505,21 +516,19 @@ void ScreenService::draw_park_frame(ParkFrame frame) {
     switch (frame) {
         case ParkFrame::Installing: draw_installing(framebuffer_); return;
         case ParkFrame::Recovery: draw_recovery(framebuffer_, recovery_path_); return;
-        // INFO: fc 12sep26 months of one image is the ghosting an e-paper never fully loses
-        case ParkFrame::Blank: framebuffer_.clear(/*white=*/true); return;
+        case ParkFrame::Blank: framebuffer_.clear(true); return;
         case ParkFrame::FlatCell: draw_parked_cell(kParkedFlatCell, kParkedFlatCellLines); return;
         case ParkFrame::LowCell: draw_parked_cell(kParkedLowCell, kParkedLowCellLines); return;
         case ParkFrame::Wordmark:
         default:
-            framebuffer_.clear(/*white=*/true);
+            framebuffer_.clear(true);
             ui::draw_wordmark(framebuffer_, kGlassWidth / 2, kGlassHeight / 2);
             return;
     }
 }
 
-// INFO: fc 14nov26 the words are centred in the glass under the mark, at the size every page reads
 void ScreenService::draw_parked_cell(const BodyLine* said, int count) {
-    framebuffer_.clear(/*white=*/true);
+    framebuffer_.clear(true);
     ui::draw_wordmark(framebuffer_, kGlassWidth / 2, kGlassHeight / 2);
     const int wordmark_bottom = kGlassHeight / 2 + ui::wordmark_height() / 2;
     int y = wordmark_bottom + (kGlassHeight - wordmark_bottom - body_height(said, count)) / 2;
@@ -536,7 +545,6 @@ bool ScreenService::may_present_park_frame() const {
                               power::PanelRefresh::Park);
 }
 
-// INFO: fc 07sep26 the glass wears this through the swap; a frozen prompt invites a reset
 void ScreenService::park_for_install() { park(ParkFrame::Installing); }
 
 void ScreenService::park_for_recovery(ports::RecoveryPath path) {
@@ -552,4 +560,4 @@ void ScreenService::park_for_flat_cell() { park(ParkFrame::FlatCell); }
 
 void ScreenService::park_for_low_cell() { park(ParkFrame::LowCell); }
 
-}  // namespace skyblip::go
+}

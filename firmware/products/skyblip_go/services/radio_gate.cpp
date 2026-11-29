@@ -3,7 +3,6 @@
 
 namespace skyblip::go {
 
-// INFO: fc 19nov26 every requirement in one place, before any burst of this pass is decided
 void RadioService::judge_transmit(uint32_t now_ms) {
     const model::Ownship& own = context_.state.own;
     const timing::ClockState& clock = context_.state.clock;
@@ -22,7 +21,6 @@ void RadioService::judge_transmit(uint32_t now_ms) {
     transmitted_ = context_.state.transmit.transmits();
 }
 
-// INFO: fc 22nov26 every position held counts, for its fix or for B.5, until one goes on air
 void RadioService::hold_position() {
     position_held_ms_ = context_.roles.clock.milliseconds();
     if (!positions_held_since_ms_) positions_held_since_ms_ = position_held_ms_;
@@ -33,7 +31,6 @@ bool RadioService::positions_flow() const {
                                             timing::TransmitGate::kPositionsHeldCeilingMs;
 }
 
-// INFO: fc 19nov26 a closing gate takes back the bursts handed on, as silence_after() does
 void RadioService::withdraw_carried() {
     Armed* const dwells[] = {&current_dwell_, next_armed_ ? &next_dwell_ : nullptr};
     for (Armed* dwell : dwells) {
@@ -45,7 +42,6 @@ void RadioService::withdraw_carried() {
     }
 }
 
-// INFO: fc 19nov26 D.3: every dwell entered and the channel read it listens on, all recent
 bool RadioService::radio_answers(uint32_t now_ms) {
     const bool asked = context_.state.activation.address().has_value();
     if (!asked || !dwell_started_ms_) dwell_started_ms_ = now_ms;
@@ -56,7 +52,6 @@ bool RadioService::radio_answers(uint32_t now_ms) {
            now_ms - *channel_read_ms_ <= kRadioAnswerMaxAgeMs;
 }
 
-// INFO: fc 19nov26 G.1.1 and G.1.16: 2 Hz, each solution named .000 or .500 within 10 ms
 bool RadioService::receiver_holds_rate() const {
     const model::Ownship& own = context_.state.own;
     const std::optional<int32_t> quarter_ms = gnss::named_quarter_ms(own.utc_ms);
@@ -64,4 +59,4 @@ bool RadioService::receiver_holds_rate() const {
     return context_.roles.gnss.health().rate_held && on_half;
 }
 
-}  // namespace skyblip::go
+}

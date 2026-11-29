@@ -11,7 +11,7 @@ uint32_t span_ms(const Instant& from, const Instant& to) {
     return span > 0xFFFFFFFF ? 0xFFFFFFFFu : static_cast<uint32_t>(span);
 }
 
-}  // namespace
+}
 
 void Recorder::arm(Profile profile) {
     if (armed_) return;
@@ -37,7 +37,6 @@ bool Recorder::record(const radio::Entry& entry) {
 }
 
 bool Recorder::push(const Record& record) {
-    // INFO: fc 21sep26 a type the profile never wanted is not a hole, so it is no drop
     if (!lists(profile_, record.type)) return false;
     flush_gap();
     if (full()) {
@@ -87,4 +86,4 @@ void Recorder::commit() {
     count_--;
 }
 
-}  // namespace skyblip::diagnostics
+}

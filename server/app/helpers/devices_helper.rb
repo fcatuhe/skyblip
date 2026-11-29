@@ -27,7 +27,6 @@ module DevicesHelper
     bravo: Photo.new(path: "pages/skyblip-bravo/seeed-x1.avif", width: 440, height: 356, top: 0, margins: { left: 0, right: 0 })
   }.freeze
 
-  # INFO: fc 18nov26 RESET is the upper and the button the lower contact on the T-Echo's left side, out of view, Plus included, as the owner confirmed
   SPOTS = {
     go: {
       reset: Spot.new(x: 24, y: 648, radius: 0, from: [ -60, 648 ], text: [ -70, 658 ], anchor: :end, margin: :left),

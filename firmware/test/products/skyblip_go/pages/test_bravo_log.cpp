@@ -1,5 +1,3 @@
-// The page a bench reads for a Bravo, which has no glass: what it runs, holds and hears, and its
-// tape.
 #include <cstring>
 
 #include "doctest/doctest.h"
@@ -22,7 +20,7 @@ Glass page(const BravoLogSnapshot& snapshot) {
 BravoLogEntry folded(uint32_t address, const char* callsign) {
     BravoLogEntry entry{};
     entry.verdict = BravoVerdict::Folded;
-    entry.at.at_s = 45296;  // 12:34:56
+    entry.at.at_s = 45296;
     entry.at.utc_dated = true;
     entry.address = address;
     entry.address_valid = true;
@@ -32,7 +30,7 @@ BravoLogEntry folded(uint32_t address, const char* callsign) {
     return entry;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo log page: the head says the tag, the state, the firmware, the cell and the rate" *
           doctest::test_suite("main")) {
@@ -69,7 +67,7 @@ TEST_CASE("bravo log page: an unpaired Go or a lost Bravo says so, and draws no 
 
     BravoLogSnapshot lost;
     lost.state = comms::BravoState::LinkDown;
-    CHECK(reads_in(page(lost), "LINK DOWN", 100, 0, 200, 12));
+    CHECK(reads_in(page(lost), "NO LINK", 100, 0, 200, 12));
     CHECK_FALSE(reads_in(page(lost), "FW", 0, 0, 200, 40));
 }
 

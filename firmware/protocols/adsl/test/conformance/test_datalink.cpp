@@ -1,5 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 Subpart D, the data link layer: packet framing, construction order, media
-// access.
 #include <cstdint>
 #include <cstring>
 #include <initializer_list>
@@ -16,13 +14,11 @@
 using namespace skyblip;
 using namespace skyblip::adsl::conformance;
 
-// INFO: fc 18sep26 prose: the three duties of the layer, each specified in the clauses below
 TEST_CASE("ADS-L.4.SRD860.D.1: the data link mediates the channel, adds parity, may sign" *
           doctest::skip()) {
     FAIL("prose: the layer's remit, specified by D.1.1, D.1.2, D.3 and E.3");
 }
 
-// The M-band length byte rides at the end of the sync word, so the receiver reads it as it frames.
 TEST_CASE(
     "ADS-L.4.SRD860.D.1.1: the Packet Length field counts the message behind it, not itself") {
     const int network_header = 1;
@@ -41,8 +37,6 @@ TEST_CASE(
     CHECK(adsl::uplink_length(10, fec) == network_header + uplink_header + 191 + fec_parity);
 }
 
-// G.2's 56 bits behind the 40-bit header are 12 bytes of data: with the header byte and the
-// CRC, 16.
 TEST_CASE("ADS-L.4.SRD860.D.1.1: a Status goes out as 16 bytes, and its length byte says so") {
     adsl::Packet status{};
     adsl::encode_status(status, 0x123456, adsl::kAddressTableFlarm, adsl::StatusReport{});
@@ -53,7 +47,6 @@ TEST_CASE("ADS-L.4.SRD860.D.1.1: a Status goes out as 16 bytes, and its length b
     CHECK(adsl::sync_word(adsl::Packet::kDataBytes) == adsl::kSyncWord);
 }
 
-// "Some payload types have variable lengths, in which case the receiver must consult this field."
 TEST_CASE("ADS-L.4.SRD860.D.1.1: a receiver reads a 16-byte Status built the way the clauses say" *
           doctest::test_suite("main")) {
     adsl::Packet clear{};
@@ -92,7 +85,6 @@ TEST_CASE("ADS-L.4.SRD860.D.1.1: a doubtful length can be recovered at the size 
 
     const uint8_t short_burst[24] = {0x01, 0x66, 0xC8, 0x51, 0xEF, 0x31, 0x71, 0x0F,
                                      0x41, 0x04, 0xC4, 0xB9, 0xB2, 0x04, 0x99, 0x32};
-    // Past a 16-byte burst the receiver hears no transmitter, so every chip pair there is marked.
     for (int i = 16; i < 24; i++) erasures[i] = 0xFF;
     REQUIRE(adsl::receive_as_heard(short_burst, erasures, 17, 0x01, heard) == wire::Status::Ok);
     CHECK(heard.payload_type == adsl::Packet::kPayloadTypeStatus);
@@ -102,7 +94,6 @@ TEST_CASE("ADS-L.4.SRD860.D.1.1: a doubtful length can be recovered at the size 
     CHECK(adsl::receive_as_heard(short_burst, erasures, 0, 0x01, heard) == wire::Status::Invalid);
 }
 
-// A repair that fits the wrong length must not hide the right one, found by a review probe.
 TEST_CASE("ADS-L.4.SRD860.D.1.1: doubtful length Traffic is recovered even where 16 bytes repair") {
     const uint8_t erasures[adsl::Packet::kDataBytes] = {0};
     adsl::Packet traffic = traffic_packet(0x00094D);
@@ -114,8 +105,6 @@ TEST_CASE("ADS-L.4.SRD860.D.1.1: doubtful length Traffic is recovered even where
     CHECK(heard.address() == 0x00094Du);
 }
 
-// A clean CRC codeword stays one with zeros behind it, so a Status before 0x00 chips reads both
-// ways.
 TEST_CASE("ADS-L.4.SRD860.D.1.1: a doubtful length that checks at both sizes is refused") {
     const uint8_t erasures[adsl::Packet::kDataBytes] = {0};
     adsl::Packet status{};
@@ -135,7 +124,6 @@ TEST_CASE("ADS-L.4.SRD860.D.1.1: a doubtful length that checks at both sizes is 
     CHECK(heard.payload_type == adsl::Packet::kPayloadTypeStatus);
 }
 
-// Each vector has a valid CRC at the tested size, but its decoded payload requires another size.
 TEST_CASE("ADS-L.4.SRD860.D.1.1: valid parity does not allow a padded Status or cut Traffic") {
     const uint8_t erasures[adsl::Packet::kDataBytes] = {0};
     adsl::Packet heard;
@@ -153,7 +141,6 @@ TEST_CASE("ADS-L.4.SRD860.D.1.1: valid parity does not allow a padded Status or 
           wire::Status::Invalid);
 }
 
-// INFO: fc 13nov26 optional: G.2.3 lets a Status declare O-band LDR receive None, as ours does
 TEST_CASE(
     "ADS-L.4.SRD860.D.1.2: the O-band LDR packet is a 6-byte header, 24 bytes of data and a "
     "CRC8" *
@@ -161,7 +148,6 @@ TEST_CASE(
     FAIL("optional: O-band LDR is not taken, so no header, no CRC8 and no 38.4 kbps dwell");
 }
 
-// The parity covers the scrambled form, so a receiver checks it before it can read a single field.
 TEST_CASE("ADS-L.4.SRD860.D.2: data, then scrambling, then parity over the network header too") {
     adsl::Packet packet = traffic_packet();
     const adsl::Packet plain = packet;
@@ -180,7 +166,6 @@ TEST_CASE("ADS-L.4.SRD860.D.2: data, then scrambling, then parity over the netwo
     CHECK(std::memcmp(descrambled.payload, plain.payload, 20) == 0);
 }
 
-// The clause's two numbers, each read from the side a device could get wrong.
 TEST_CASE("ADS-L.4.SRD860.D.3: a busy channel defers, forces after 3000 ms, then 2000 ms quiet") {
     adsl::ChannelAttempt attempt{};
     attempt.at_us = 20000000;

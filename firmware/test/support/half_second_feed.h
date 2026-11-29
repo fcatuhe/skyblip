@@ -1,4 +1,3 @@
-// Harness, not a test: a 2 Hz receiver's solutions fed onto the product's bus, each when it lands.
 #ifndef SKYBLIP_TEST_SUPPORT_HALF_SECOND_FEED_H
 #define SKYBLIP_TEST_SUPPORT_HALF_SECOND_FEED_H
 
@@ -24,7 +23,6 @@ struct Solution {
     bool relabeled{false};
 };
 
-// One solution, landing late_ms after the instant it names, its latitude a step per solution.
 inline void deliver(Rig& rig, const Solution& delivered, uint32_t& updates) {
     gnss::GnssSolution solution{};
     solution.fix_valid = delivered.fix_valid;
@@ -55,6 +53,6 @@ inline void solve(Rig& rig, uint32_t second, uint32_t half, int32_t speed_mm_s, 
     deliver(rig, Solution{second, half * kHalfSecondFeedMs, speed_mm_s}, updates);
 }
 
-}  // namespace skyblip
+}
 
 #endif

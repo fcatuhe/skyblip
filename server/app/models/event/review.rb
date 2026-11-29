@@ -1,7 +1,6 @@
 class Event::Review
   PERIODS = [ 7, 30, 90 ].freeze
   SHOWN = 10
-  # INFO: fc 14nov26 the daily cap stops a flood of made-up units, so it should stay two to three times the busiest real day
   CAP_HEADROOM = 2
   CAP_TARGET = 3
   RESULTS = %w[saved capture_armed capture_stopped pair_armed paired activated needs_full].freeze
@@ -9,10 +8,10 @@ class Event::Review
   JOURNEY = %w[
     device.connected device.read device.task_ended device.installed device.noticed
     bluetooth.chooser_closed bluetooth.chooser_failed activation.stepped activation.noticed
-    installer.port_chosen installer.drive_chosen installer.wrote installer.finished installer.noticed
+    installer.port_chosen installer.drive_chosen installer.wrote installer.verified installer.finished installer.noticed
   ].freeze
   SETUP_STEPS = { port_chosen: "installer.port_chosen", drive_chosen: "installer.drive_chosen", wrote: "installer.wrote",
-    finished: "installer.finished" }.freeze
+    verified: "installer.verified", finished: "installer.finished" }.freeze
 
   attr_reader :since, :till
 
@@ -118,7 +117,6 @@ class Event::Review
     { cap:, busiest_day: busiest, covers: (cap.fdiv(busiest).round(1) if busiest > 0), advice: }.compact
   end
 
-  # INFO: fc 14nov26 a pilot whose last step in the app was a failure gave up there, so that browser is worth a look before they write
   def stranded
     @stranded ||= begin
       last_ids = within(JOURNEY).where.not(browser: nil).group(:browser).maximum(:id).values
@@ -155,7 +153,6 @@ class Event::Review
   def connectors = mcp_use(routes.mcp_path)
 
   private
-    # INFO: fc 19nov26 an agent opens a session and lists the tools before each call, so the protocol's requests would outnumber the calls twenty to one
     def mcp_use(path)
       answered = rows("mcp.answered", "context.path", "payload.method", "payload.tool").select { it["context.path"] == path }
       { sessions: answered.count { it["payload.method"] == "initialize" }, calls: top(answered.filter_map { it["payload.tool"] }) }
@@ -170,7 +167,6 @@ class Event::Review
         .map { |values| fields.zip(Array.wrap(values)).to_h }
     end
 
-    # INFO: fc 19nov26 a unit repeats its install report on every connection until the next install, and only the page that sent the image knows it tried
     def failed_installs
       seen = Set.new
       rows("device.install_reported", "device", "payload.cause", "payload.from", "payload.to", "payload.tried").select do |report|
@@ -189,7 +185,6 @@ class Event::Review
       end
     end
 
-    # INFO: fc 25nov26 a task ends on the notice it leaves, so one that ends on its result, such as saved, was granted
     def granted?(outcome) = outcome == "granted" || outcome.in?(RESULTS)
 
     def reason_of(event)

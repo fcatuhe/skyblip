@@ -1,4 +1,3 @@
-// §D.3's media access, one branch a case: what a busy channel does to a packet waiting to go out.
 #include <algorithm>
 #include <cstdint>
 
@@ -25,7 +24,7 @@ ChannelAttempt busy_at(uint64_t at_us) {
 
 Deferral deferral(uint32_t draw, uint32_t units = 8) { return Deferral{kUnitUs, units, draw}; }
 
-}  // namespace
+}
 
 TEST_CASE("adsl media access: a clear channel transmits at the instant it was assessed" *
           doctest::test_suite("main")) {
@@ -46,8 +45,6 @@ TEST_CASE("adsl media access: a busy channel defers by a drawn whole number of u
     }
 }
 
-// C.2's 15 ms floor is three 5 ms units, so a caller declaring two never transmits after a busy
-// one.
 TEST_CASE("adsl media access: a caller whose units fall short of the band's floor misses") {
     CHECK(media_access(busy_at(kAtUs), deferral(0, 2)).access == Access::Missed);
     CHECK(media_access(busy_at(kAtUs), deferral(0, 3)).at_us == kAtUs + 3 * kUnitUs);
@@ -65,7 +62,6 @@ TEST_CASE("adsl media access: no deferral reaches past the band's ceiling, whate
     CHECK(longest_us == kMBandBackoff.ceiling_us);
 }
 
-// A ground station on the O band backs off over C.4's 10 to 50 ms instead.
 TEST_CASE("adsl media access: the O band backs off between its own 10 and 50 ms") {
     ChannelAttempt attempt = busy_at(kAtUs);
     attempt.backoff = kOBandBackoff;
@@ -77,7 +73,6 @@ TEST_CASE("adsl media access: the O band backs off between its own 10 and 50 ms"
     }
 }
 
-// The device hears of the busy channel a pass after it was assessed, and cannot listen before then.
 TEST_CASE("adsl media access: a deferral lands no earlier than the device can listen again") {
     ChannelAttempt attempt = busy_at(kAtUs);
     attempt.earliest_us = kAtUs + 12000;
@@ -86,7 +81,6 @@ TEST_CASE("adsl media access: a deferral lands no earlier than the device can li
     CHECK(verdict.at_us == kAtUs + 3 * kUnitUs);
 }
 
-// The device hears late, so the draw keeps to what is left of its units and never waits past them.
 TEST_CASE("adsl media access: a deferral never waits more units than the caller declares") {
     ChannelAttempt attempt = busy_at(kAtUs);
     attempt.earliest_us = kAtUs + 36000;

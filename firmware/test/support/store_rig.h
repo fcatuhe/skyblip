@@ -1,4 +1,3 @@
-// Harness, not a test: both rings on one host flash, with a link to answer log commands on.
 #ifndef SKYBLIP_TEST_SUPPORT_STORE_RIG_H
 #define SKYBLIP_TEST_SUPPORT_STORE_RIG_H
 
@@ -60,7 +59,6 @@ struct StoreRig {
         return link_text(link.sent.back().bytes);
     }
 
-    // The radio's view of the second, published at the instant a pass began.
     void publish_dwell(uint32_t pass_ms, int phase_ms) {
         timing::ClockState anchored{};
         anchored.utc_valid = true;
@@ -71,6 +69,6 @@ struct StoreRig {
     }
 };
 
-}  // namespace skyblip
+}
 
 #endif

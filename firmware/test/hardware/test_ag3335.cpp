@@ -1,4 +1,3 @@
-// The AG3335 is configured one acknowledged $PAIR command at a time, and its NMEA reaches a fix.
 #include <cstring>
 #include <string>
 
@@ -33,7 +32,6 @@ parts::PairReader::Heard feed(parts::PairReader& reader, const char* line) {
     return heard;
 }
 
-// One own-ship service over null roles, the way the board hands it a solution.
 struct OwnshipRig {
     platform::host::Clock clock;
     platform::host::Identity identity{platform::host::Identity::kSerial};
@@ -51,7 +49,6 @@ struct OwnshipRig {
     common::OwnshipService ownship{context, aircraft_type};
 };
 
-// The model's date, 1 January 2025, at midnight UTC.
 constexpr uint32_t kModelDateUtcS = 1735689600;
 
 struct Timed {
@@ -82,7 +79,7 @@ constexpr const char* kSequence =
     "PAIR062,"
     "PAIR050,PAIR080,PAIR400,PAIR410,PAIR752,";
 
-}  // namespace
+}
 
 TEST_CASE("ag3335: bring-up identifies the receiver, then sends every setting once it is acked") {
     models::Ag3335 chip;
@@ -109,7 +106,6 @@ TEST_CASE("ag3335: the configuration tracks L1 and L5 and takes SBAS corrections
            models::Ag3335::kBeidou | models::Ag3335::kQzss));
     CHECK(chip.sbas_enabled);
     CHECK(chip.dgps_mode == 2);
-    // SBAS is off in fitness mode (SIM65M §2.3.80), so normal mode is what lets it run.
     CHECK(chip.navigation_mode == 0);
     CHECK(chip.sleep_locked);
 }
@@ -155,7 +151,6 @@ TEST_CASE("ag3335: a lost acknowledgement is asked again, and the sequence still
 
     CHECK(gnss.configured());
     CHECK(gnss.health().config_stage == ports::GnssConfigStage::Ready);
-    // Two dropped answers cost two repeats: the identification and the sleep lock.
     CHECK(chip.commands_seen == parts::Ag3335::kCommandCount + 2 + 2);
 }
 
@@ -221,6 +216,7 @@ TEST_CASE(
     CHECK(fix.satellites == chip.satellites);
     CHECK(fix.vdop_e2 == chip.vdop_e2);
     CHECK(fix.fix_mode == gnss::kFixMode3D);
+    CHECK(gnss.sky().in_use_of(gnss::System::Gps) > 0);
     CHECK(gnss.last_reject() == gnss::FixReject::None);
 }
 
@@ -234,6 +230,31 @@ TEST_CASE("ag3335: a GGA without field 11 falls back on the default separation a
     CHECK(gnss.solution().fix_valid);
     CHECK_FALSE(gnss.solution().geoid_measured);
     CHECK(gnss.solution().geoid_separation_mm == gnss::kDefaultGeoidSeparationMm);
+}
+
+TEST_CASE("ag3335: satellites in view are asked for while wanted, and forgotten once not") {
+    models::Ag3335 chip;
+    chip.fix_valid = false;
+    parts::Ag3335 gnss(ports::SolutionRate::Second, chip);
+    gnss.request_satellites_in_view(true);
+    run(gnss, chip, 0, 30000);
+    REQUIRE(gnss.configured());
+    CHECK(chip.sentence_on(models::Ag3335::kGsv));
+    CHECK(gnss.sky().count() == chip.satellites_in_view);
+
+    gnss.request_satellites_in_view(false);
+    run(gnss, chip, 30010, 33000);
+    CHECK_FALSE(chip.sentence_on(models::Ag3335::kGsv));
+    CHECK(gnss.sky().count() == 0);
+}
+
+TEST_CASE("ag3335: a configured receiver sends no GSV unless asked") {
+    models::Ag3335 chip;
+    parts::Ag3335 gnss(ports::SolutionRate::Second, chip);
+    run(gnss, chip, 0, 30000);
+    REQUIRE(gnss.configured());
+    CHECK_FALSE(chip.sentence_on(models::Ag3335::kGsv));
+    CHECK(gnss.sky().count() == 0);
 }
 
 TEST_CASE("ag3335: a receiver with no fix publishes none, and still counts its sentences") {
@@ -252,7 +273,6 @@ TEST_CASE("ag3335: with PPS locked the edge dates the fix, and an event after it
           doctest::test_suite("main")) {
     Timed timed;
     const gnss::GnssSolution fix = timed.next_fix();
-    // 82 ms off the latency estimate, so only the latched edge can date the fix here.
     const uint32_t edge_ms = timed.arrival_ms - 50;
     const uint64_t edge_us = static_cast<uint64_t>(edge_ms) * 1000;
     timed.rig.state.clock.pps_locked = true;
@@ -272,7 +292,6 @@ TEST_CASE("ag3335: with PPS locked the edge dates the fix, and an event after it
     CHECK(stamp.into_ms == 250);
 }
 
-// The arrival less the part's latency lands on the edge the burst would have followed on time.
 TEST_CASE(
     "ag3335: without PPS the fix is dated by its arrival less the burst's start and line time") {
     Timed timed;
@@ -351,7 +370,6 @@ TEST_CASE("ag3335: a cold start keeps the configuration") {
     CHECK(chip.pps_type == 1);
 }
 
-// SIM65M §2.3.12 prints this 153-byte reply: the reader must hold it whole to check it.
 TEST_CASE("ag3335: the PAIR reader takes the documented $PAIR021 reply and its acknowledgement") {
     parts::PairReader reader;
 

@@ -1,9 +1,7 @@
-// INFO: fc 17nov26 the serial API's framing and the few protobuf fields we read, meshtastic/protobufs mesh.proto and admin.proto
 const START1 = 0x94;
 const START2 = 0xc3;
 const MAX_FRAME_BYTES = 512;
 const WAKE_BYTES = 32;
-// INFO: fc 17nov26 PhoneAPI's SPECIAL_NONCE_ONLY_CONFIG: my_info, our own node and metadata, without the node database
 const ONLY_CONFIG = 69420;
 const ADMIN_APP = 6;
 const ENTER_DFU_MODE_REQUEST = 21;
@@ -19,7 +17,6 @@ const FIELD = {
   data: { portnum: 1, payload: 2 },
 };
 
-// INFO: fc 17nov26 mesh.proto's HardwareModel numbers of the boards a skyBlip image is built for
 export const PRODUCT_OF_MODEL = { 7: 'go', 33: 'go', 128: 'bravo' };
 
 export const IDENTIFY_WITHIN_MS = 4_000;
@@ -55,7 +52,6 @@ export function wantConfig(nonce = ONLY_CONFIG) {
   return frame([...tag(FIELD.toRadio.wantConfigId, 0), ...varint(nonce)]);
 }
 
-// INFO: fc 17nov26 AdminModule accepts a packet from the local client to our own node without a session key
 export function enterDfuMode(nodeNum, id = 1) {
   const admin = [...tag(ENTER_DFU_MODE_REQUEST, 0), 1];
   const data = [...tag(FIELD.data.portnum, 0), ADMIN_APP, ...lengthDelimited(FIELD.data.payload, admin)];
@@ -129,7 +125,6 @@ export function readFromRadio(payload) {
   return null;
 }
 
-// INFO: fc 17nov26 the node logs text on the same port until it hears the API, so bytes outside a frame are skipped
 export class FrameReader {
   #held = [];
 
@@ -167,7 +162,6 @@ export function identityOf(heard) {
     nodeNum,
     hwModel,
     product: PRODUCT_OF_MODEL[hwModel] ?? null,
-    // INFO: fc 17nov26 Meshtastic numbers a nRF52 node by the low four bytes of FICR DEVICEADDR, skyBlip tags it by the low two
     tag: nodeNum === null ? null : nodeNum & 0xffff,
     firmwareVersion: heard.firmwareVersion ?? null,
   };

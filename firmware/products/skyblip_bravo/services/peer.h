@@ -20,14 +20,10 @@
 
 namespace skyblip::bravo {
 
-// INFO: fc 11nov26 Bravo's side of the peer endpoint: the pin, health, observations (README.md)
 class PeerService : public runtime::Service {
    public:
-    // INFO: fc 11nov26 schemas/link.v1.json health: once a second whatever the traffic
     static constexpr uint32_t kHealthPeriodMs = 1000;
-    // INFO: fc 16nov26 unverified: a page turns from Bravo to the Go through the browser's chooser
     static constexpr uint32_t kAcceptanceWindowMs = 60000;
-    // INFO: fc 17nov26 unverified (#194): three claim periods, so one lost claim keeps the call
     static constexpr uint32_t kCallMaxAgeMs = 3000;
 
     PeerService(runtime::Context& context, Settings& settings, common::ConfigService& config,
@@ -46,12 +42,10 @@ class PeerService : public runtime::Service {
     uint32_t due_in_ms(uint32_t now_ms) const override;
 
     bool answer(uint32_t now_ms);
-    // INFO: fc 16nov26 the Go a trusted browser named, whose request Bravo answers as a press would
     std::optional<uint16_t> accepting() const {
         return acceptance_ ? std::optional<uint16_t>(acceptance_->tag) : std::nullopt;
     }
     bool requested() const { return pairing_.requested(); }
-    // INFO: fc 11nov26 both sides hold the pin, the one state Bravo plays its Go's calls in
     bool paired() const { return pairing_.pinned(); }
     uint32_t boot_epoch() const { return boot_epoch_; }
     uint32_t refused() const { return refused_; }
@@ -80,6 +74,7 @@ class PeerService : public runtime::Service {
     void forget_gone();
     void accept(uint32_t now_ms);
     void ask(Go& go, uint32_t now_ms);
+    void hear_claim(const comms::PeerClaim& claim, uint32_t now_ms);
     bool pinned_go_connected() const;
     void follow(const events::BluetoothAddress& go, const comms::PeerClaim& claim, uint32_t now_ms);
     void expire_call(uint32_t now_ms);
@@ -88,8 +83,11 @@ class PeerService : public runtime::Service {
     Go* go_of(const events::RxFrame& frame, bool& new_connection);
     void keep_pin();
     void adopt_aircraft_address(uint32_t aircraft_address);
-    void describe_self(comms::PeerHealth& health) const;
-    void send_health(const GateChoice& choice, bool utc_valid, uint32_t now_ms);
+    void describe_self(comms::PeerHealth& health, uint32_t now_ms) const;
+    static std::optional<comms::BravoPosition> position_of(const model::Ownship& own,
+                                                           uint32_t now_ms);
+    void send_health(const GateChoice& choice, std::optional<comms::UtcSource> source,
+                     uint32_t now_ms);
     void send_observations(const GateChoice& choice, bool utc_valid, uint32_t now_ms);
     void serve(int slot, const traffic::Target& target,
                std::array<bool, ObservationPacer::kRecipients>& blocked, uint32_t now_ms);
@@ -117,6 +115,6 @@ class PeerService : public runtime::Service {
     bool observed_{false};
 };
 
-}  // namespace skyblip::bravo
+}
 
 #endif

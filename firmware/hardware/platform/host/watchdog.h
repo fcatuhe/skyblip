@@ -19,6 +19,6 @@ class Watchdog {
     bool armed_{false};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

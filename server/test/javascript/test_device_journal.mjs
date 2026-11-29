@@ -60,7 +60,6 @@ test('an upload the unit refused once it landed is told with what it found in sl
   );
 });
 
-// The unit's acknowledgement names no profile, so the start of the task is the one place the journal can say which capture was armed.
 test('a capture is told with the profile the page asked for', async () => {
   airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 }));
   const journal = recorder();
@@ -74,7 +73,6 @@ test('a capture is told with the profile the page asked for', async () => {
   assert.deepEqual(journal.named('device.task_started').map(({ task, profile }) => ({ task, profile })), [{ task: 'capture', profile: 'power_run' }]);
 });
 
-// A pilot who asks for help is read back from the journal, so a connection says what the unit was like.
 test('a connection is told once, with what the device runs and holds', async () => {
   airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300, settings: 'prior', variant: 'plus' }));
   const journal = recorder();
@@ -102,7 +100,6 @@ test('a connection is told once, with what the device runs and holds', async () 
   assert.equal(journal.named('device.read').length, 1);
 });
 
-// A link the pilot closed counted as a drop, beside the ones the radio lost.
 test('a link that drops on its own is unexpected, and the next one says why the unit saw it drop', async () => {
   const fake = new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 });
   airwaves(fake);
@@ -122,7 +119,6 @@ test('a link that drops on its own is unexpected, and the next one says why the 
   assert.deepEqual(journal.named('device.drop_reported').map(({ reason, code }) => ({ reason, code })), [{ reason: 'timeout', code: 8 }]);
 });
 
-// A unit on a release with a development bootloader still takes development images, which its track alone hides.
 test('a connection names the keys the unit\'s bootloader verifies', async () => {
   airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bootloaderKeys: [0xa1, 0xb2] }));
   const journal = recorder();
@@ -192,7 +188,6 @@ test('a refusal on the glass is told as the notice the pilot read and the task i
   assert.deepEqual({ task: ended.task, outcome: ended.outcome, confirmed: ended.confirmed }, { task: 'install', outcome: 'cancelled', confirmed: true });
 });
 
-// The line pilots used to copy by hand now reaches the server by itself.
 test('a unit that reverted an install is told with its install report', async () => {
   const installReport = { check: 'matched', swap: 'test', request_error: 0, boots: 2, probation_boots: 1, proof: 'started', reset: 'watchdog' };
   airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300, image: 'reverted', from: '0.1.0+12', to: '0.2.0+15', installReport }));

@@ -11,7 +11,6 @@
 
 namespace skyblip::platform::host {
 
-// INFO: fc 18oct26 the unit and test server of schemas/activation.v1.vectors.json, README beside
 class Identity : public ports::Identity {
    public:
     using Ed25519 = crypto::Ed25519;
@@ -75,6 +74,6 @@ class Identity : public ports::Identity {
     bool write_fails{false};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

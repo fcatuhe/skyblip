@@ -7,7 +7,6 @@ namespace skyblip::store {
 namespace {
 
 constexpr uint8_t kFree = static_cast<uint8_t>(SectorOwner::None);
-// INFO: fc 20sep26 not an owner: a sector whose label this build could not read or does not know
 constexpr uint8_t kQuarantined = 0x7F;
 constexpr uint8_t kSessionStartBit = 0x80;
 
@@ -20,7 +19,7 @@ void label(const SectorTable& table, uint32_t sector, uint8_t code, uint32_t seq
     table.session_id[sector] = session_id;
 }
 
-}  // namespace
+}
 
 bool SectorAllocator::configure(uint32_t sector_count, uint32_t floor_sectors) {
     sector_count_ = sector_count > table_.capacity ? 0 : sector_count;
@@ -37,6 +36,8 @@ void SectorAllocator::reset() {
     lost_sectors_[1] = 0;
     recycled_[0] = Recycled{};
     recycled_[1] = Recycled{};
+    writing_[0] = Writing{};
+    writing_[1] = Writing{};
     sequence_ = 0;
     newest_ = 0;
     claimed_ = false;
@@ -44,7 +45,6 @@ void SectorAllocator::reset() {
 
 void SectorAllocator::note_sector(uint32_t sector, const SectorHeader& header) {
     if (sector >= sector_count_ || header.owner == SectorOwner::None) return;
-    // INFO: fc 20sep26 the counter starts at one, so a label numbered zero is not one we wrote
     if (header.sequence == 0) return;
     label(table_, sector, static_cast<uint8_t>(header.owner), header.sequence, header.session_id,
           header.session_start);
@@ -53,6 +53,16 @@ void SectorAllocator::note_sector(uint32_t sector, const SectorHeader& header) {
         newest_ = sector;
     }
     claimed_ = true;
+}
+
+void SectorAllocator::open_session(SectorOwner owner, uint32_t session_id) {
+    if (owner == SectorOwner::None) return;
+    writing_[ring_of(owner)] = Writing{session_id, true};
+}
+
+void SectorAllocator::close_session(SectorOwner owner) {
+    if (owner == SectorOwner::None) return;
+    writing_[ring_of(owner)] = Writing{};
 }
 
 Claim SectorAllocator::claim(SectorOwner owner, uint32_t session_id) {
@@ -71,11 +81,17 @@ Claim SectorAllocator::claim(SectorOwner owner, uint32_t session_id) {
 
     out.session_start = !owns_session(owner, session_id);
     note_taken(sector);
+    if (out.session_start) forget_recycled(owner, session_id);
     take(sector, owner, session_id, out.session_start);
     out.sector = sector;
     out.sequence = sequence_;
     out.granted = true;
     return out;
+}
+
+void SectorAllocator::abandon(uint32_t sector) {
+    if (sector >= sector_count_) return;
+    label(table_, sector, kFree);
 }
 
 bool SectorAllocator::owns_session(SectorOwner owner, uint32_t session_id) const {
@@ -86,24 +102,25 @@ bool SectorAllocator::owns_session(SectorOwner owner, uint32_t session_id) const
     return false;
 }
 
-// INFO: fc 20sep26 counted where the loss is decided: the ring recycling under its own frontier
 void SectorAllocator::note_taken(uint32_t sector) {
     const uint8_t code = code_of(sector);
     if (code == kFree || code == kQuarantined) return;
     const SectorOwner owner = static_cast<SectorOwner>(code);
     note_recycled(owner, table_.session_id[sector]);
-    uint32_t frontier_sector = 0;
-    uint32_t frontier_sequence = 0;
-    if (!frontier(owner, frontier_sector, frontier_sequence)) return;
-    if (table_.session_id[frontier_sector] != table_.session_id[sector]) return;
-    lost_sectors_[ring_of(owner)]++;
+    const Writing& writing = writing_[ring_of(owner)];
+    if (writing.open && writing.session_id == table_.session_id[sector])
+        lost_sectors_[ring_of(owner)]++;
 }
 
-// INFO: fc 17nov26 a ring gives up only its oldest sector, so one session per ring loses its front
 void SectorAllocator::note_recycled(SectorOwner owner, uint32_t session_id) {
     Recycled& recycled = recycled_[ring_of(owner)];
     if (recycled.session_id != session_id) recycled = Recycled{session_id, 0};
     recycled.sectors++;
+}
+
+void SectorAllocator::forget_recycled(SectorOwner owner, uint32_t session_id) {
+    Recycled& recycled = recycled_[ring_of(owner)];
+    if (recycled.session_id == session_id) recycled = Recycled{};
 }
 
 uint32_t SectorAllocator::lost_sectors(SectorOwner owner) const {
@@ -147,6 +164,7 @@ void SectorAllocator::release(SectorOwner owner) {
     }
     spare_of(owner) = Spare{};
     recycled_[ring_of(owner)] = Recycled{};
+    writing_[ring_of(owner)] = Writing{};
 }
 
 void SectorAllocator::quarantine(uint32_t sector) {
@@ -201,7 +219,6 @@ bool SectorAllocator::oldest(SectorOwner owner, uint32_t& sector, uint32_t& sequ
     return lowest_above(Match{owner, true, 0}, 0, sector, sequence);
 }
 
-// INFO: fc 29sep26 three scans a run, not one a sector: that walk stalled a bench list 340 ms
 bool SectorAllocator::session_run(SectorOwner owner, uint32_t above_sequence,
                                   SessionRun& run) const {
     uint32_t first_sector = 0;
@@ -227,7 +244,6 @@ bool SectorAllocator::session_run(SectorOwner owner, uint32_t above_sequence,
     return true;
 }
 
-// INFO: fc 29sep26 bisected on the label, not a scan a sector: that cost a bench read 600 ms
 bool SectorAllocator::session_sector(SectorOwner owner, uint32_t session_id, uint32_t index,
                                      uint32_t& sector) const {
     const Match match{owner, false, session_id};
@@ -258,6 +274,12 @@ bool SectorAllocator::session_sector(SectorOwner owner, uint32_t session_id, uin
         return true;
     }
     return false;
+}
+
+uint32_t SectorAllocator::unused_session_id(SectorOwner owner, uint32_t wanted) const {
+    uint32_t session_id = wanted;
+    while (owns_session(owner, session_id)) session_id++;
+    return session_id;
 }
 
 bool SectorAllocator::choose(SectorOwner owner, uint32_t& sector) const {
@@ -340,4 +362,4 @@ SectorAllocator::Spare& SectorAllocator::spare_of(SectorOwner owner) {
     return spares_[ring_of(owner)];
 }
 
-}  // namespace skyblip::store
+}

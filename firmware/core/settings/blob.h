@@ -23,6 +23,6 @@ Status open(const uint8_t* data, size_t bytes, size_t payload_bytes, void* paylo
 
 bool sealed(const uint8_t* data, size_t bytes);
 
-}  // namespace skyblip::settings
+}
 
 #endif

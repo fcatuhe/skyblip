@@ -1,4 +1,3 @@
-// Harness, not a test: the tablet's side of a log transfer, its requests and what it decodes.
 #ifndef SKYBLIP_TEST_SUPPORT_LOG_TRANSFER_H
 #define SKYBLIP_TEST_SUPPORT_LOG_TRANSFER_H
 
@@ -15,7 +14,6 @@
 
 namespace skyblip {
 
-// The tablet's side: the device never speaks IGC, it hands over the raw records, CRC and all.
 inline int chunk_records(const std::string& frame, uint8_t* out, int capacity) {
     const cbor::Reader reader(
         ConstByteSpan(reinterpret_cast<const uint8_t*>(frame.data()), frame.size()));
@@ -52,7 +50,6 @@ inline const platform::host::Link::Frame* last_log_frame(Rig& rig) {
     return nullptr;
 }
 
-// The tablet's two-step list: how many flights, then one line each.
 inline std::string list_session(Rig& rig, uint32_t index) {
     char command[64];
     std::snprintf(command, sizeof(command), "{\"command\":\"list\",\"index\":%u}", index);
@@ -71,6 +68,6 @@ inline std::string list_count(Rig& rig) {
     return frame == nullptr ? "" : link_text(frame->bytes);
 }
 
-}  // namespace skyblip
+}
 
 #endif

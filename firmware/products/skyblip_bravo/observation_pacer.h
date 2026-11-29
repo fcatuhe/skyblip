@@ -9,10 +9,8 @@
 
 namespace skyblip::bravo {
 
-// INFO: fc 11nov26 each Go is owed a target once the table took news of it, and owed it alone
 class ObservationPacer {
    public:
-    // INFO: fc 11nov26 schemas/link.v1.json observation: two frames a second for a target at most
     static constexpr uint32_t kTargetUpdateFloorMs = 500;
     static constexpr int kRecipients = static_cast<int>(comms::LinkSessions::kMaxSessions);
 
@@ -31,7 +29,6 @@ class ObservationPacer {
             Sent{target.observation.address, target.revision, callsign_heard_s, now_ms, true};
     }
 
-    // INFO: fc 11nov26 a Go new to a seat is owed the whole table, whatever the last one was sent
     void forget(int recipient) { sent_[static_cast<size_t>(recipient)] = {}; }
 
    private:
@@ -46,6 +43,6 @@ class ObservationPacer {
     std::array<std::array<Sent, traffic::TrafficTable::kMaxTargets>, kRecipients> sent_{};
 };
 
-}  // namespace skyblip::bravo
+}
 
 #endif

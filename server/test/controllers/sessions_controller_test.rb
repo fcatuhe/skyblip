@@ -18,7 +18,6 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert cookies[:session_id]
   end
 
-  # Every visit of that browser then counts as the admin's, before and after signing in.
   test "signing in ties the browser's visit to the user and recomputes its visits" do
     visit = Ahoy::Visit.create!(visit_token: "visit-token", visitor_token: "visitor-token", started_at: 1.minute.ago)
     cookies[:ahoy_visit] = "visit-token"

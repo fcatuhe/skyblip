@@ -28,7 +28,6 @@ struct ImageHeader {
 
 bool read_header(const uint8_t* data, size_t bytes, ImageHeader& out);
 
-// INFO: fc 16nov26 MCUboot's boot_read_image_size: the image ends with the TLV area this info opens
 std::optional<uint32_t> image_end(const ImageHeader& header, const uint8_t* tlv_info, size_t bytes);
 
 bool find_key_hash(const uint8_t* tlvs, size_t bytes, ports::SigningKeyHash& out);
@@ -44,9 +43,8 @@ class ImageReader {
     virtual bool read(uint32_t offset, uint8_t* out, size_t bytes) = 0;
 };
 
-// INFO: fc 13nov26 MCUboot hashes the header, the body and the protected TLVs, and so does this
 ports::StagedCheck check_image(ImageReader& image);
 
-}  // namespace skyblip::dfu
+}
 
 #endif

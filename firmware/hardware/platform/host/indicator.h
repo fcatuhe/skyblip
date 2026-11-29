@@ -7,8 +7,6 @@
 
 namespace skyblip::platform::host {
 
-// INFO: fc 20nov26 counts show() calls, because an LED re-driven every pass costs a register write
-// a hundred times a second
 class Indicator : public ports::Indicator {
    public:
     void show(indication::Colour colour) override {
@@ -39,6 +37,6 @@ class Indicator : public ports::Indicator {
     bool parked_{false};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

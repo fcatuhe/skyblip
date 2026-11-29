@@ -39,7 +39,6 @@ void SlotTimingStatistics::record_edge(uint64_t edge_us, bool locked) {
     const int64_t delta_us =
         static_cast<int64_t>(edge_us) - static_cast<int64_t>(previous_edge_us_);
     previous_edge_us_ = edge_us;
-    // INFO: fc 20nov26 an edge that ran back or skipped is holdover, never a huge phase error
     if (delta_us <= 0 || delta_us > kHoldoverGapUs) {
         holdover_events_++;
         return;
@@ -54,4 +53,4 @@ void SlotTimingStatistics::record_dwell_phase(int64_t error_us) {
 void SlotTimingStatistics::record_missed() { missed_++; }
 void SlotTimingStatistics::record_refused() { refused_++; }
 
-}  // namespace skyblip::timing
+}

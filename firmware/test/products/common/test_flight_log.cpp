@@ -1,6 +1,3 @@
-// The flight log on the running product: the same board, the same service list,
-// the same part models the silicon build uses, over a flash fake that keeps
-// NOR's two awkward truths and knows how to die mid-program.
 #include <string>
 #include <vector>
 
@@ -39,30 +36,21 @@ TEST_CASE("flight log: a takeoff opens a session, a landing closes it, the groun
 
     fly(rig, 120);
     CHECK(rig.product.flight_log().recording());
-    // The session is named for a sample taken before core/flight would commit
-    // to the takeoff, so the ground roll is in the file.
     CHECK(rig.product.flight_log().session_id() < kBaseUtcS + 45);
     const uint32_t airborne_records = rig.product.flight_log().records_written();
-    // Two minutes at a record a second, plus the pre-takeoff ring.
     CHECK(airborne_records >= 120);
 
     taxi(rig, 40);
     CHECK_FALSE(rig.product.flight_log().recording());
     const uint32_t after_landing = rig.product.flight_log().records_written();
-    // core/flight needs ten seconds of stillness before it will call it a
-    // landing, and those seconds are part of the flight, so they are logged;
-    // then one last record marks the end.
     CHECK(after_landing > airborne_records);
 
-    // And then nothing: the ring goes back to being a holding pen, and nothing
-    // the writer owed was lost on the way.
     taxi(rig, 60);
     CHECK(rig.product.flight_log().records_written() == after_landing);
     CHECK(rig.product.flight_log().records_dropped() == 0);
     CHECK(rig.product.flight_log().sessions_on_flash() == 1);
 }
 
-// A paraglider soaring into wind never reaches the 12 m/s a takeoff needs, nor Airborne.
 TEST_CASE("flight log: a paraglider soaring at walking pace is logged, and its landing closes it") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -92,13 +80,11 @@ TEST_CASE("flight log: the sector behind the one being filled is erased before i
     fly(rig, 60);
     REQUIRE(rig.product.flight_log().recording());
 
-    // One erase for the sector the records go into, one for the spare behind it.
     CHECK(rig.platform.log_flash().erases == erases_at_boot + 2);
     const uint32_t spare = rig.product.flight_log().ring().sector() + 1;
     uint8_t label[store::kSectorHeaderBytes];
     REQUIRE(is_ok(rig.platform.log_flash().read(spare * platform::host::FlashRegion::kSectorBytes,
                                                 label, sizeof(label))));
-    // Erased and unlabelled, so a power cut leaves it a free sector.
     CHECK(store::erased(label, sizeof(label)));
 }
 
@@ -110,14 +96,11 @@ TEST_CASE("flight log: a committed record survives the cell dying, and the torn 
     const uint32_t committed = flight.product.flight_log().records_written();
     REQUIRE(committed > 8);
 
-    // The cell gives out nine bytes into the next record. Everything before it
-    // is on the part; that record is half a record.
     flight.platform.log_flash().cut_power_after(9);
     fly(flight, 20);
     REQUIRE(flight.platform.log_flash().dead());
     CHECK(flight.product.flight_log().records_written() == committed);
 
-    // A reboot is a new device handed the same bytes.
     Rig rebooted;
     rebooted.platform.log_flash().restore(flight.platform.log_flash().bytes());
     REQUIRE(rebooted.setup() == Status::Ok);
@@ -126,11 +109,7 @@ TEST_CASE("flight log: a committed record survives the cell dying, and the torn 
     CHECK(field(list_count(rebooted), "sessions") == "1");
 
     const std::string listed = list_session(rebooted, 0);
-    // Every record that was committed is still offered, and the half-written one
-    // is not counted: it is never read back as a position.
     CHECK(field(listed, "records") == std::to_string(committed));
-    // The flight stops where the power did, and the tablet is told so rather
-    // than shown a truncated flight as a complete one.
     CHECK(field(listed, "closed") == "false");
     CHECK(field(listed, "session") == std::to_string(flight.product.flight_log().session_id()));
 }
@@ -146,8 +125,6 @@ TEST_CASE("flight log: the next flight after a power cut does not overwrite the 
     Rig rebooted;
     rebooted.platform.log_flash().restore(flight.platform.log_flash().bytes());
     REQUIRE(rebooted.setup() == Status::Ok);
-    // The device came back up ten minutes later, which is what makes the second
-    // session a second session and not a continuation of the first.
     rebooted.utc_offset_s = 600;
     taxi(rebooted, 20);
     fly(rebooted, 60);
@@ -162,8 +139,6 @@ TEST_CASE("flight log: the next flight after a power cut does not overwrite the 
         REQUIRE(line.find("\"command\":\"session\"") != std::string::npos);
         if (field(line, "session") != std::to_string(first_session)) continue;
         found_first = true;
-        // The flight that was on the part before the reboot is untouched by the
-        // one flown after it.
         CHECK(field(line, "records") == std::to_string(committed));
     }
     CHECK(found_first);
@@ -181,9 +156,6 @@ TEST_CASE("flight log: the write frontier is found from the labels, not by readi
 
     const uint32_t partition =
         platform::host::FlashRegion::kSectorBytes * platform::host::FlashRegion::kSectorCount;
-    // One 16-byte label per sector: 4768 bytes of a 1.16 MB partition, which is
-    // the difference between a boot that is instant and a boot that is a
-    // quarter of a second of SPI.
     CHECK(rebooted.product.flight_log().recovery_bytes_read() ==
           store::kSectorHeaderBytes * platform::host::FlashRegion::kSectorCount);
     CHECK(rebooted.product.flight_log().recovery_bytes_read() * 200 < partition);

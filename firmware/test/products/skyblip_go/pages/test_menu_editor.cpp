@@ -1,4 +1,3 @@
-// The menu editor: what the pad moves, what the button changes, and what a pilot types.
 #include <cstring>
 #include <initializer_list>
 #include <string>
@@ -24,7 +23,6 @@ TEST_CASE("nearby menu: every row opens a page rather than changing a value" *
     CHECK(page_behind(MenuRow::Status) == Page::Status);
     CHECK(page_behind(MenuRow::SelfTest) == Page::SelfTest);
 
-    // A press hands the page back to the caller and closes the menu behind it.
     Bench bench(Page::Nearby);
     bench.focus_on(MenuRow::Status);
     CHECK(bench.change() == MenuAction::Open);
@@ -40,6 +38,8 @@ TEST_CASE("menu editor: the pad moves down a row, the button changes the row it 
     CHECK(bench.move() == MenuAction::Moved);
     CHECK(bench.editor.focus() == MenuRow::Aircraft);
     CHECK(bench.move() == MenuAction::Moved);
+    CHECK(bench.editor.focus() == MenuRow::Flarm);
+    CHECK(bench.move() == MenuAction::Moved);
     CHECK(bench.editor.focus() == MenuRow::Units);
     CHECK(bench.move() == MenuAction::Moved);
     CHECK(bench.editor.focus() == MenuRow::Range);
@@ -48,18 +48,15 @@ TEST_CASE("menu editor: the pad moves down a row, the button changes the row it 
     CHECK(bench.move() == MenuAction::Moved);
     CHECK(bench.editor.focus() == MenuRow::Alarm);
 
-    // The press acts on the row the focus is on, and leaves the focus there.
     CHECK(bench.values.settings.alarm == go::Alarm::Loud);
     CHECK(bench.change() == MenuAction::Changed);
     CHECK(bench.editor.focus() == MenuRow::Alarm);
     CHECK(bench.values.settings.alarm == go::Alarm::Soft);
 
-    // The next press steps it again: one press, one step, no rhythm to get right.
     CHECK(bench.change() == MenuAction::Changed);
     CHECK(bench.values.settings.alarm == go::Alarm::Visual);
 }
 
-// Reached in the dark, so it is the top row, and the press that sets it closes the menu.
 TEST_CASE("menu editor: the light is the first row, and a press on it switches it and leaves") {
     Bench bench;
     REQUIRE(bench.editor.focus() == MenuRow::Light);
@@ -92,14 +89,12 @@ TEST_CASE("menu editor: the callsign is rolled a character at a time and stored 
     CHECK(std::string(bench.editor.text()) == "         ");
     CHECK(bench.editor.cursor() == 0);
 
-    // The pad rolls this character and moves nothing: the field is not the rows.
     const MenuRow focused = bench.editor.focus();
     for (int i = 0; i < 6; i++) bench.move();
     CHECK(bench.editor.focus() == focused);
     CHECK(bench.editor.text()[0] == 'E');
     CHECK(bench.editor.cursor() == 0);
 
-    // The button steps to the next character, and the last one stores the name.
     CHECK(bench.change() == MenuAction::Moved);
     CHECK(bench.editor.cursor() == 1);
     bench.move();
@@ -110,11 +105,9 @@ TEST_CASE("menu editor: the callsign is rolled a character at a time and stored 
     CHECK(bench.change() == MenuAction::Changed);
     CHECK_FALSE(bench.editor.editing());
     CHECK(std::string(bench.values.settings.callsign) == "E-");
-    // And the row it came from is the row the focus is still on.
     CHECK(bench.editor.focus() == MenuRow::Callsign);
 }
 
-// A name already stored is what the field opens on, not nine blanks.
 TEST_CASE("menu editor: the callsign field opens on what is stored") {
     Bench bench;
     std::memcpy(bench.values.settings.callsign, "F-JABC", 7);
@@ -122,13 +115,11 @@ TEST_CASE("menu editor: the callsign field opens on what is stored") {
     REQUIRE(bench.change() == MenuAction::Moved);
     CHECK(std::string(bench.editor.text()) == "F-JABC   ");
 
-    // Walked through unchanged, it is stored as it was.
     for (int i = 1; i < kCallsignCharacters; i++) bench.change();
     CHECK(bench.change() == MenuAction::Changed);
     CHECK(std::string(bench.values.settings.callsign) == "F-JABC");
 }
 
-// The ring only rolls forward, so blanking nine characters is sixty taps nobody will spend.
 TEST_CASE("menu editor: a press on a blank first character removes the stored name" *
           doctest::test_suite("main")) {
     Bench bench;
@@ -146,7 +137,6 @@ TEST_CASE("menu editor: a press on a blank first character removes the stored na
     CHECK(bench.editor.focus() == MenuRow::Callsign);
 }
 
-// The same press on a device nobody has named: the field it opens blank is the field it closes.
 TEST_CASE("menu editor: a blank first character on an unnamed device stores nothing") {
     Bench bench;
     bench.focus_on(MenuRow::Callsign);
@@ -158,7 +148,6 @@ TEST_CASE("menu editor: a blank first character on an unnamed device stores noth
     CHECK(bench.values.settings.callsign[0] == 0);
 }
 
-// The pad's long touch and the idle timer both leave, and neither stores.
 TEST_CASE("menu editor: a field nobody finished stores nothing") {
     Bench bench;
     std::memcpy(bench.values.settings.callsign, "F-JABC", 7);
@@ -182,7 +171,7 @@ void type(Bench& bench, const char* wanted) {
     }
 }
 
-}  // namespace
+}
 
 TEST_CASE("menu editor: the aircraft address is typed in hex, six digits, and stored on the last" *
           doctest::test_suite("main")) {
@@ -200,12 +189,10 @@ TEST_CASE("menu editor: the aircraft address is typed in hex, six digits, and st
     CHECK(bench.values.settings.aircraft_address == 0x3C6586u);
     CHECK(bench.editor.focus() == MenuRow::AircraftAddress);
 
-    // Opened again, it shows what is stored.
     REQUIRE(bench.change() == MenuAction::Moved);
     CHECK(std::string(bench.editor.text()) == "3C6586");
 }
 
-// Five digits and a blank are no address, so the field stores nothing rather than guess.
 TEST_CASE("menu editor: an aircraft address with a digit left blank stores nothing") {
     Bench bench;
     bench.values.settings.aircraft_address = 0x3C6586;
@@ -295,18 +282,15 @@ TEST_CASE("menu editor: the focus only ever advances, and walks out of the menu"
     }
     REQUIRE(bench.editor.focus() == MenuRow::Power);
 
-    // One more tap leaves: a thumb that only knows the pad cannot be trapped here.
     CHECK(bench.move() == MenuAction::Leave);
     CHECK_FALSE(bench.editor.active());
 
-    // The next entry starts at the top again, so the focus cycle is closed.
     bench.editor.enter(Page::Radar, bench.now_ms);
     CHECK(bench.editor.focus() == MenuRow::Light);
     CHECK(bench.editor.active());
 }
 
 TEST_CASE("menu editor: moving the focus over a row is not editing it") {
-    // The abandoned edit: nothing is staged, so nothing is half applied.
     Bench bench;
     const go::Settings before = bench.values.settings;
     const int range_before = bench.values.settings.range_step;
@@ -327,12 +311,10 @@ TEST_CASE("menu editor: aircraft type walks the categories that name an aircraft
     CHECK(bench.change() == MenuAction::Changed);
     CHECK(bench.values.settings.aircraft_type == 2);
 
-    // Pressing on keeps stepping the same row rather than walking away from it.
     CHECK(bench.change() == MenuAction::Changed);
     CHECK(bench.values.settings.aircraft_type == 3);
     CHECK(bench.editor.focus() == MenuRow::AircraftType);
 
-    // Every step is a code the page can name, and the list closes.
     for (int i = 0; i < kNamedAircraftTypes; i++) {
         CHECK(named_aircraft_type(bench.values.settings.aircraft_type));
         CHECK(aircraft_type_name(bench.values.settings.aircraft_type)[0] != 0);
@@ -342,7 +324,6 @@ TEST_CASE("menu editor: aircraft type walks the categories that name an aircraft
     CHECK(bench.values.settings.aircraft_type == 3);
 }
 
-// One press from the default is still heard: silent takes a second press.
 TEST_CASE("menu editor: the alarm steps down from loud through soft and visual to off, and round" *
           doctest::test_suite("main")) {
     Bench bench;
@@ -359,7 +340,6 @@ TEST_CASE("menu editor: the alarm steps down from loud through soft and visual t
     CHECK(bench.values.settings.alarm == go::Alarm::Loud);
 }
 
-// A Go with no buzzer and no haptic can only show an alarm, so its row is a toggle.
 TEST_CASE("menu editor: a Go that cannot sound toggles its alarm between visual and off") {
     Bench bench;
     bench.values.sounds = false;
@@ -376,7 +356,6 @@ TEST_CASE("menu editor: a Go that cannot sound toggles its alarm between visual 
     CHECK(std::string(value) == "VISUAL");
 }
 
-// A plain Go paired with a Bravo sets the alarm for both, and only Bravo can sound it.
 TEST_CASE("menu editor: a paired Go that cannot sound steps BRAVO LOUD, BRAVO SOFT, VISUAL, OFF") {
     Bench bench;
     bench.values.sounds = false;
@@ -410,7 +389,6 @@ TEST_CASE("menu editor: the ring is a range a thumb can step, and the cycle clos
     CHECK(bench.change() == MenuAction::Changed);
     CHECK(range_value(bench.values.settings.range_step, Units::Nautical) == 1);
 
-    // Every step is a range the radar can label, and the cycle comes back round.
     for (int i = 0; i < kRangeStepCount; i++) {
         CHECK(bench.values.settings.range_step >= 0);
         CHECK(bench.values.settings.range_step < kRangeStepCount);
@@ -418,7 +396,6 @@ TEST_CASE("menu editor: the ring is a range a thumb can step, and the cycle clos
     }
     CHECK(range_value(bench.values.settings.range_step, Units::Nautical) == 1);
 
-    // A step a companion app invented is not on the cycle, and the first press comes back to it.
     CHECK(next_range_step(37) == (kDefaultRangeStep + 1) % kRangeStepCount);
 }
 
@@ -436,7 +413,6 @@ TEST_CASE("menu editor: the plot starts on all, and one press each way flips it 
 }
 
 TEST_CASE("menu editor: a value that would not validate is never handed back") {
-    // The menu reads and does not write: it hands back no blob the firmware would refuse.
     Bench bench;
     bench.values.settings.aircraft_type = 200;
     bench.focus_on(MenuRow::Alarm);
@@ -458,7 +434,6 @@ TEST_CASE("menu editor: a menu nobody is pressing hands the traffic picture back
     CHECK(bench.run(2000) == MenuAction::Leave);
     CHECK_FALSE(bench.editor.active());
 
-    // Either contact resets the clock: a pilot working the rows is never dropped.
     bench.editor.enter(Page::Radar, bench.now_ms);
     bench.focus_on(MenuRow::AircraftType);
     for (int i = 0; i < 3; i++) {

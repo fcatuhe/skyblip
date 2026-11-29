@@ -44,6 +44,7 @@ class NullLink : public Link {
     }
     bool central_of(const events::Peer&, events::BluetoothAddress&) const override { return false; }
     int phones() const override { return 0; }
+    int centrals() const override { return 0; }
 };
 
 class NullCentral : public Central {
@@ -88,7 +89,6 @@ class NullRf : public Rf {
     Status withdraw(uint64_t) override { return Status::Down; }
 };
 
-// INFO: fc 12nov26 a unit that is never activated: the FICR tag names it, and it holds no key
 class KeylessIdentity : public Identity {
    public:
     KeylessIdentity(const identity::DeviceId& device_id, uint16_t bluetooth_tag)
@@ -122,6 +122,6 @@ struct NullRoles {
     Gnss gnss;
 };
 
-}  // namespace skyblip::ports
+}
 
 #endif

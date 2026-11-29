@@ -3,7 +3,6 @@ require "test_helper"
 class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
   include ConnectingAgents
 
-  # An admin already signed in sees one question and no login.
   test "the consent names the agent, the admin it reads as, and where it sends the code" do
     sign_in_as users(:francois)
     vcr("oauth/claude.ai") { get new_oauth_authorization_path(consent_query(client_id: CLAUDE_CODE)) }
@@ -22,12 +21,37 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
-  # Everybody's events are for admins, so a user may not connect an agent to read them.
   test "a user who is not an admin is refused, and nothing is granted" do
     sign_in_as users(:amelie)
     post oauth_authorization_path, params: consent_query(client_id: CLAUDE_CODE)
 
     assert_response :forbidden
+    assert_empty OAuth::Grant.all
+  end
+
+  test "an admin demoted while approving is refused, and nothing is granted" do
+    admin = users(:francois)
+    sign_in_as admin
+
+    once_the_client_is_read { User.find(admin.id).update!(role: :user) }
+
+    assert_response :bad_request
+    assert_select "p", text: /Only an admin who is signed in can connect an agent/
+    assert admin.reload.user?
+    assert_empty OAuth::Grant.all
+  end
+
+  test "a session ended by a new password while approving is refused, and nothing is granted" do
+    admin = users(:francois)
+    owners = admin.sessions.create!
+    sign_in_as admin
+
+    once_the_client_is_read do
+      Current.set(session: owners) { User.find(admin.id).update!(password: "a-brand-new-password") }
+    end
+
+    assert_response :bad_request
+    assert_equal [ owners ], admin.sessions.reload
     assert_empty OAuth::Grant.all
   end
 
@@ -64,7 +88,6 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_empty OAuth::Grant.all
   end
 
-  # skyBlip fetches only listed documents, so an unknown client_id is refused before any request leaves.
   test "a client off the list is refused on skyBlip's page, and nothing is fetched" do
     sign_in_as users(:francois)
     [ "https://agents.example.com/client.json", "https://claude.ai/share/any-page-posing-as-claude-code" ].each do |client_id|
@@ -76,7 +99,6 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_empty OAuth::Client.all
   end
 
-  # Claude on the web redeems the code on claude.ai's servers, so the person sees that the code leaves their computer.
   test "the consent for Claude on the web says the code returns to claude.ai" do
     sign_in_as users(:francois)
     vcr("oauth/claude.ai") do
@@ -87,7 +109,6 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".admin-details dd", text: "claude.ai"
   end
 
-  # A code sent to an address the client never registered is how a phished approval would leak.
   test "a redirect_uri the client did not register is refused on skyBlip's page, not followed" do
     sign_in_as users(:francois)
     vcr("oauth/claude.ai") do
@@ -117,4 +138,20 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal "invalid_scope", Rack::Utils.parse_query(URI(response.location).query)["error"]
   end
+
+  private
+    def once_the_client_is_read(&change)
+      changed = false
+      change_once = ->(*, payload) do
+        if !changed && payload[:sql].include?(%(FROM "oauth_clients"))
+          changed = true
+          change.call
+        end
+      end
+
+      ActiveSupport::Notifications.subscribed(change_once, "sql.active_record") do
+        vcr("oauth/claude.ai") { post oauth_authorization_path, params: consent_query(client_id: CLAUDE_CODE) }
+      end
+      assert changed
+    end
 end

@@ -110,4 +110,4 @@ Command Policy::emit() {
     return command;
 }
 
-}  // namespace skyblip::annunciation
+}

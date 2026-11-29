@@ -1,4 +1,3 @@
-// A contact, conditioned: one settled edge per thing a finger did, stamped when the level changed.
 #include "core/input/contact.h"
 #include "doctest/doctest.h"
 
@@ -20,7 +19,7 @@ Edge step(input::Contact& contact, bool level, uint32_t& now_ms, uint32_t for_ms
     return seen;
 }
 
-}  // namespace
+}
 
 TEST_CASE("contact: one down and one up per press, whatever the level did between" *
           doctest::test_suite("main")) {
@@ -56,7 +55,6 @@ TEST_CASE("contact: a spike shorter than the settle is ignored entirely") {
     CHECK_FALSE(contact.down());
 }
 
-// A late poll timed at the poll turns a long touch into a tap, and steals the way home.
 TEST_CASE("contact: an edge is stamped when the level changed, not when it was seen") {
     input::Contact contact{kSettleMs};
     contact.update(true, 1000);

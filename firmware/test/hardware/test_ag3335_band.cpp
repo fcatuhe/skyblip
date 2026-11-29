@@ -1,4 +1,3 @@
-// The AG3335's L5 band, read from $PAIR021 and $PAIR105 and never set.
 #include <string>
 
 #include "doctest/doctest.h"
@@ -26,7 +25,7 @@ parts::PairReader::Heard feed(parts::PairReader& reader, const char* line) {
     return heard;
 }
 
-}  // namespace
+}
 
 TEST_CASE("ag3335: a dual-band build with the switch on is asked once and reads L1 and L5") {
     models::Ag3335 chip;

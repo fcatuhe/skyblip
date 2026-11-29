@@ -23,18 +23,13 @@ constexpr int kEpdReset = pin_number(0, 2);
 constexpr int kEpdBusy = pin_number(0, 3);
 constexpr int kEpdBacklight = pin_number(1, 11);
 
-// INFO: fc 20nov26 the DRV2605's enable, Meshtastic's PIN_DRV_EN, and not a motor drive:
-// hardware/parts/drv2605/README.md
 constexpr int kHapticEnable = pin_number(0, 8);
 
-// INFO: fc 18nov26 LilyGO T-Echo utilities.h and Meshtastic t-echo-plus variant.h name P1.05
 constexpr int kGnssReset = pin_number(1, 5);
 
-// INFO: fc 19sep26 the button bounces mechanically, the pad flutters under a fingertip
 constexpr uint32_t kButtonHoldMs = 30;
 constexpr uint32_t kPadSettleMs = 30;
 
-// INFO: fc 12nov26 the factory bootloader enters USB DFU on a press held at boot: factory/README.md
 constexpr power::DfuButton kFactoryDfuButton = power::DfuButton::PressEntersDfu;
 
 constexpr io::PinRole kPinRoles[] = {
@@ -47,7 +42,6 @@ constexpr io::PinRole kPinRoles[] = {
 
 constexpr io::PinMap kPinMap{kPinRoles, static_cast<int>(sizeof(kPinRoles) / sizeof(kPinRoles[0]))};
 
-// INFO: fc 24aug26 the checks below prove the two copies agree, never that a pin is right
 #if defined(CONFIG_BOARD_T_ECHO_PLUS)
 #define SKYBLIP_DEVICETREE_PIN(node_id) \
     (DT_PROP(DT_GPIO_CTLR(node_id, gpios), port) * 32 + DT_GPIO_PIN(node_id, gpios))
@@ -65,6 +59,6 @@ static_assert(kHapticEnable == SKYBLIP_DEVICETREE_PIN(DT_ALIAS(haptic_enable)));
 #undef SKYBLIP_DEVICETREE_PIN
 #endif
 
-}  // namespace skyblip::boards::t_echo_plus
+}
 
 #endif

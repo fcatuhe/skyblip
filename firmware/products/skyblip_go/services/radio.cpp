@@ -17,7 +17,6 @@ Status RadioService::setup() {
     return Status::Ok;
 }
 
-// INFO: fc 20nov26 the executor keeps the edge between dwells, since a pass notices it only after
 void RadioService::tick(uint32_t now_ms) {
     pass_us_ = context_.roles.clock.microseconds();
     judge_transmit(now_ms);
@@ -35,7 +34,6 @@ void RadioService::tick(uint32_t now_ms) {
     keep_readable();
     const int64_t origin_us = dwell_origin_us();
     count_held_for_fix(plan, origin_us, now_ms);
-    // INFO: fc 17nov26 a retune plans the dwell it leads to, which is the queued one
     if (next_armed_ && holds(next_dwell_, plan)) {
         publish_dwell(now_ms);
         return;
@@ -51,7 +49,7 @@ void RadioService::tick(uint32_t now_ms) {
     publish_dwell(now_ms);
 }
 
-uint32_t RadioService::due_in_ms(uint32_t /*now_ms*/) const {
+uint32_t RadioService::due_in_ms(uint32_t) const {
     if (!ports::has(context_.roles.capabilities, ports::Capability::Rf) ||
         !context_.state.activation.address())
         return runtime::kServiceRestCeilingMs;
@@ -63,18 +61,14 @@ uint32_t RadioService::due_in_ms(uint32_t /*now_ms*/) const {
     return static_cast<uint32_t>(std::min<uint64_t>(until_ms, runtime::kServiceRestCeilingMs));
 }
 
-// INFO: fc 18oct26 a unit with no serial arms nothing, so it neither transmits nor receives
-// | 14nov26 the schedule keys on the serial, so setting an aircraft address moves no burst
 bool RadioService::identified() {
     const settings::AirAddress address = context_.state.activation.address();
     if (address) transmitter_.configure(*address);
     return address.has_value();
 }
 
-// INFO: fc 20nov26 the one place the dwell phase is published: flash writes read it, never redo it
 void RadioService::publish_dwell(uint32_t now_ms) {
     timing::DwellPhase& dwell = context_.state.rf.dwell;
-    // INFO: fc 03oct26 one clock read: milliseconds() is the low 32 bits of microseconds() / 1000
     const uint64_t read_us = context_.roles.clock.microseconds();
     dwell.at_ms = static_cast<uint32_t>(read_us / 1000);
     dwell.phase_ms = phase_at(read_us);
@@ -97,7 +91,6 @@ uint64_t RadioService::armed_between(const Armed& dwell, uint64_t from_us, uint6
            std::clamp(from_us, dwell.from_us, dwell.until_us);
 }
 
-// INFO: fc 27sep26 one read per pass: a plan and a promotion read apart straddled the 800 edge
 int RadioService::phase_ms() const { return phase_at(pass_us_); }
 
 int RadioService::phase_at(uint64_t now_us) const {
@@ -116,7 +109,6 @@ int64_t RadioService::second_origin_us() const {
     return static_cast<int64_t>(now_us - now_us % kSecondUs);
 }
 
-// INFO: fc 20nov26 signed, since slot 1's tail in the first second began before the clock did
 int64_t RadioService::dwell_origin_us() const {
     const int64_t origin_us = second_origin_us();
     const bool in_spill = phase_ms() < timing::kWindowBSpillMs;
@@ -170,7 +162,6 @@ ports::RfMode RadioService::mode_for(const timing::SlotPlan& plan) {
     return plan.band == timing::Band::O ? ports::RfMode::RxOBand : ports::RfMode::RxMBand;
 }
 
-// INFO: fc 20nov26 a dwell sets its modulation too, since §C.4 runs at twice §C.2's chip rate
 void RadioService::listen_for(timing::Band band, ports::RfPlan& plan) {
     if (band == timing::Band::O) {
         plan.sync = adsl::kUplinkSync;
@@ -194,8 +185,6 @@ void RadioService::listen_for(timing::Band band, ports::RfPlan& plan) {
     plan.gaussian_bt_e2 = adsl::kMBandGaussianBtE2;
 }
 
-// INFO: fc 15sep26 the gates a burst waits on clear inside the dwell, ports::Rf::arm() joins it
-// there
 bool RadioService::transmit_due(const timing::SlotPlan& plan, int64_t origin_us,
                                 uint32_t now_ms) const {
     return owes(current_dwell_, plan, origin_us, now_ms);
@@ -213,7 +202,6 @@ bool RadioService::owes(const Armed& dwell, const timing::SlotPlan& plan, int64_
     });
 }
 
-// INFO: fc 20nov26 queued bare, then again with its burst on the pass its gates clear
 void RadioService::queue_next(const timing::SlotPlan& plan, int64_t origin_us, uint32_t now_ms) {
     if (current_dwell_.mode == ports::RfMode::Idle) return;
     const Upcoming next = upcoming_after(plan, origin_us);
@@ -258,7 +246,6 @@ timing::Transmitter::Attempt RadioService::attempt(const timing::SlotPlan& plan,
             owed.stale = true;
         }
     }
-    // INFO: fc 18nov26 a fix no timely fix anchored has no age a position can be judged by
     if (payload == Payload::Position && owed.go && !own.fix_dated) {
         owed.go = false;
         owed.stale = true;
@@ -277,8 +264,6 @@ void RadioService::count_given_up(uint32_t now_ms) {
         transmitter_.give_up(slot_utc_s(now_ms), full_rate(), settings_.callsign[0] != 0);
 }
 
-// INFO: fc 22nov26 a position seen waiting for its fix or climb is lost once its second ends
-// unarmed
 void RadioService::count_held_for_fix(const timing::SlotPlan& plan, int64_t origin_us,
                                       uint32_t now_ms) {
     const uint32_t utc_s = slot_utc_s(now_ms);
@@ -310,8 +295,6 @@ void RadioService::hold_for_fix(uint32_t utc_s) {
     held_for_fix_s_ = utc_s;
 }
 
-// INFO: fc 18nov26 measured from the second the dwell is armed in, negative for a quarter inside it
-// | 22nov26 G.1.16 ages the fix and an awaited climb alike, so the older of the two is the lag
 int32_t RadioService::navigation_lag_ms(int64_t origin_us) const {
     const model::Ownship& own = context_.state.own;
     const uint32_t second_ms = static_cast<uint32_t>(at_us(origin_us, 0) / 1000);
@@ -343,18 +326,15 @@ void RadioService::arm_dwell(const timing::SlotPlan& slot, int64_t origin_us, ui
     ports::RfPlan plan{};
     plan.mode = mode_for(slot);
     plan.frequency_hz = slot.frequency_hz;
-    // INFO: fc 20nov26 the unit's reference trim applies to every dwell, receive and transmit alike
     plan.frequency_correction_e1_ppm = settings_.frequency_trim_e1_ppm;
     listen_for(slot.band, plan);
     plan.end_us = at_us(origin_us, slot.end_ms);
     if (plan.end_us <= now_us) return;
-    // INFO: fc 20nov26 a dwell armed late begins now and keeps its stop, rather than wait a second
     const uint64_t opens_us = at_us(origin_us, slot.start_ms);
     plan.start_us = role == Role::Next ? opens_us : std::max(opens_us, now_us);
 
     const timing::Transmitter::Attempt first = attempt(slot, origin_us, now_ms);
     over_budget_ = first.over_budget;
-    // INFO: fc 20nov26 the budget's refusal counts apart from a dwell armed that missed its outcome
     if (first.over_budget) {
         context_.state.rf.timing_statistics.record_refused();
         if (!held_logged_) {
@@ -394,7 +374,6 @@ void RadioService::arm_dwell(const timing::SlotPlan& slot, int64_t origin_us, ui
             continue;
         uint8_t* chips = outgoing_chips_[armed.chip_buffer][static_cast<int>(payload)];
         const uint8_t tx_bytes = encode(payload_attempt, tx_at_us, armed.utc_s, chips);
-        // INFO: fc 18oct26 no address, no burst | 13nov26 also B.5 holding a position
         if (tx_bytes == 0) continue;
         ports::RfPlan with_burst = plan;
         with_burst.tx = chips;
@@ -437,17 +416,16 @@ void RadioService::arm_dwell(const timing::SlotPlan& slot, int64_t origin_us, ui
     } else {
         fly(armed);
     }
-    record_dwell(slot, first, phase, /*armed=*/true, carried_now, now_ms);
+    record_dwell(slot, first, phase, true, carried_now, now_ms);
 }
 
-// INFO: fc 27sep26 a refused next dwell is asked for again next pass, and reported once it flies
 void RadioService::refuse_dwell(const timing::SlotPlan& slot,
                                 const timing::Transmitter::Attempt& first, int phase, Role role,
                                 bool carried_tx, uint32_t now_ms) {
     if (role == Role::Next) return;
     context_.state.rf.timing_statistics.record_missed();
     if (carried_tx) log_refusal(radio::Verdict::Unarmed, slot, now_ms);
-    record_dwell(slot, first, phase, /*armed=*/false, /*carries_tx=*/false, now_ms);
+    record_dwell(slot, first, phase, false, false, now_ms);
 }
 
 void RadioService::collect_outcome(uint32_t now_ms) {
@@ -456,7 +434,6 @@ void RadioService::collect_outcome(uint32_t now_ms) {
     const bool reported = tx_ok != seen_tx_ok_;
     if (reported) held_logged_ = false;
     for (; seen_tx_ok_ != tx_ok; seen_tx_ok_++) {
-        // INFO: fc 20nov26 a pass so slow that the queued dwell flew, burst and all, before it ran
         if (!current_dwell_.carries_any() && next_armed_ && next_dwell_.carries_any() &&
             now_us >= next_dwell_.from_us)
             promote();
@@ -479,7 +456,6 @@ void RadioService::credit(uint64_t tx_at_us, uint32_t now_ms) {
             }
         }
     }
-    // INFO: fc 27sep26 a TxDone nothing claims still spent air time, which the budget counts
     if (current_dwell_.carries_any())
         spend(current_dwell_, current_dwell_.first(), now_ms);
     else
@@ -494,7 +470,6 @@ void RadioService::spend(Armed& dwell, Payload payload, uint32_t now_ms) {
     dwell.drop(payload);
 }
 
-// INFO: fc 15sep26 a dwell that ended unreported took the radio with it, and is counted here
 void RadioService::expire(Armed& dwell, uint64_t now_us) {
     const uint64_t max_age_us = static_cast<uint64_t>(kTxOutcomeMaxAgeMs) * 1000;
     if (dwell.carries_any() && now_us >= dwell.until_us + max_age_us) miss(dwell);
@@ -508,4 +483,4 @@ void RadioService::miss(Armed& dwell) {
     }
 }
 
-}  // namespace skyblip::go
+}

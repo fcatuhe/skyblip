@@ -10,7 +10,6 @@ class ReleaseTest < ActiveSupport::TestCase
     assert complete.development?
   end
 
-  # GitHub releases are immutable, so v0.8.0 keeps the names it was built with (#483).
   test "a release from before the rename holds no simulator" do
     old = release("v0.8.0", assets: %w[skyblip_simulator.js skyblip_simulator.wasm embed.js scenarios.json])
 
@@ -27,7 +26,6 @@ class ReleaseTest < ActiveSupport::TestCase
     assert_equal %w[skyblip-go-0.1.0.signed.bin skyblip-go-0.1.0.full.signed.bin], stable.firmware_files
   end
 
-  # A unit installs the images whose key its bootloader names, so the shelf must name each image's key right.
   test "each channel names the KEYHASH prefix of the key in firmware/keys that signs it" do
     keys = { "development" => "development", "release" => "production" }.transform_values do |name|
       der = OpenSSL::PKey.read(Rails.root.join("../firmware/keys/#{name}.pub.pem").read).public_to_der
@@ -39,7 +37,6 @@ class ReleaseTest < ActiveSupport::TestCase
     assert_equal "88A4BEF5", release("v0.1.0").key
   end
 
-  # A release carries every product that declares a board, so the shelf must name each of them.
   test "every product the firmware declares is offered under its own name" do
     FirmwareTree.new(Rails.root.join("../firmware").to_s).products.each do |product|
       assert_equal product.delete_prefix("skyblip_"), Release.product_of("#{product.tr("_", "-")}-0.1.0.signed.bin"), product
@@ -62,23 +59,35 @@ class ReleaseTest < ActiveSupport::TestCase
 
     installers = Release.installers([ main, branch, stable ])
 
-    assert_equal [ "v0.1.0", "skyblip-go-0.1.0.uf2" ], installers.fetch("go").then { |release, file| [ release.tag, file ] }
-    assert_equal [ "dev-1005", "skyblip-bravo-dev-1005.uf2" ], installers.fetch("bravo").then { |release, file| [ release.tag, file ] }
+    assert_equal [ [ "v0.1.0", "skyblip-go-0.1.0.uf2" ] ], installers.fetch("go").map { |release, file| [ release.tag, file ] }
+    assert_equal [ [ "dev-1005", "skyblip-bravo-dev-1005.uf2" ] ], installers.fetch("bravo").map { |release, file| [ release.tag, file ] }
     assert_empty Release.installers([ branch ])
   end
 
-  # On Nov 19 two merges a few minutes apart could publish their builds in the other order, and the older one looked newest.
+  test "a USB install for development builds offers the usual choice first, then every development build newest first" do
+    older_stable = release("v0.0.9", committed_at: "2026-09-01T00:00:00Z", assets: %w[skyblip-go-0.0.9.uf2])
+    stable = release("v0.1.0", committed_at: "2026-10-01T00:00:00Z", assets: %w[skyblip-go-0.1.0.uf2])
+    candidate = release("v0.2.0-rc1", prerelease: true, committed_at: "2026-10-12T00:00:00Z", assets: %w[skyblip-go-0.2.0-rc1.uf2])
+    main = release("dev-1005", prerelease: true, committed_at: "2026-10-14T00:00:00Z", assets: %w[skyblip-go-dev-1005.uf2 skyblip-bravo-dev-1005.uf2])
+    branch = release("dev-1010-feat-x", prerelease: true, committed_at: "2026-10-15T00:00:00Z", assets: %w[skyblip-go-dev-1010-feat-x.uf2])
+
+    installers = Release.installers([ older_stable, stable, candidate, main, branch ], development: true)
+
+    assert_equal %w[v0.1.0 dev-1010-feat-x dev-1005], installers.fetch("go").map { |release, _file| release.tag }
+    assert_equal %w[dev-1005], installers.fetch("bravo").map { |release, _file| release.tag }
+    assert_equal [ "dev-1010-feat-x" ], Release.installers([ branch ], development: true).fetch("go").map { |release, _file| release.tag }
+  end
+
   test "a build is offered by when its commit was made, not by when its run published it" do
     newer = release("dev-2032", prerelease: true, committed_at: "2026-11-19T07:26:25Z", published_at: "2026-11-19T07:33:56Z", assets: %w[skyblip-go-dev-2032.uf2 skyblip-go-dev-2032.signed.bin] + Release::SIMULATOR_RUNTIME)
     older = release("dev-2030", prerelease: true, committed_at: "2026-11-19T07:23:13Z", published_at: "2026-11-19T07:36:10Z", assets: %w[skyblip-go-dev-2030.uf2 skyblip-go-dev-2030.signed.bin] + Release::SIMULATOR_RUNTIME)
 
     assert_equal %w[dev-2032 dev-2030], Release.shelf([ older, newer ]).map(&:tag)
-    assert_equal "dev-2032", Release.installers([ older, newer ]).fetch("go").first.tag
+    assert_equal "dev-2032", Release.installers([ older, newer ]).fetch("go").first.first.tag
     assert_equal "dev-2032", Release.simulator([ older, newer ]).tag
     assert_equal "skyblip-go-dev-2032.signed.bin", Release.firmware_shelf([ older, newer ]).first.last
   end
 
-  # Each product had its own pre-releases, tagged bravo-dev-*, before one release carried them all.
   test "a tag naming a product is no release" do
     assert Release::TAG.match?("dev-1010-bravo-fix")
     assert_not Release::TAG.match?("bravo-dev-1010")
@@ -169,7 +178,6 @@ class ReleaseTest < ActiveSupport::TestCase
                   "assets" => assets.map { |asset| { "name" => asset } }, "body" => body)
     end
 
-  # Every device page asks for the list, so a burst of pilots must not spend the hourly GitHub allowance.
   test "the release list is asked of GitHub once, then read from the cache" do
     with_memory_cache do
       VCR.use_cassette("github/releases") do

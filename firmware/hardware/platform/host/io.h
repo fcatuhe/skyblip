@@ -18,7 +18,6 @@ struct Chips {
     models::Bhi260 imu;
 };
 
-// INFO: fc 26sep26 not the world clock: a hold that advanced it would make set_milliseconds() wrap
 class Delay : public io::Delay {
    public:
     explicit Delay(Chips& chips) : chips_(chips) {}
@@ -32,8 +31,6 @@ class Delay : public io::Delay {
     Chips& chips_;
 };
 
-// INFO: fc 20nov26 fitted but unused parts such as the RTC answer their address too, so a scan sees
-// what the board carries
 class I2cBus : public io::I2c {
    public:
     static constexpr int kMaxDevices = 8;
@@ -162,6 +159,6 @@ class Gpio : public io::Gpio {
     int count_{0};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

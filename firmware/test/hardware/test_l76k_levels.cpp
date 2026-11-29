@@ -1,4 +1,3 @@
-// Satellites in view: the GSV sets the sats page reads, and what they cost the fix beside them.
 #include <string>
 
 #include "doctest/doctest.h"
@@ -9,7 +8,6 @@
 using namespace skyblip;
 
 namespace {
-// The wire as the driver reads it, kept so a test can see where in a burst RMC fell.
 class TappedWire : public io::Uart {
    public:
     explicit TappedWire(models::L76k& chip) : chip_(chip) {}
@@ -52,15 +50,14 @@ Burst read_burst(const std::string& wire) {
 uint8_t in_view(const models::L76k& chip) {
     return static_cast<uint8_t>(chip.gps_in_view + chip.beidou_in_view + chip.glonass_in_view);
 }
-}  // namespace
+}
 
-// The levels cost a set of sentences, so only the page that draws them asks for them.
 TEST_CASE("l76k: satellites in view are asked for every solution until a set lands, then paced") {
     models::L76k chip;
     parts::L76k gnss(ports::SolutionRate::Half, chip, chip);
     run(gnss, chip, 0, kConfiguredMs);
     REQUIRE(gnss.configured());
-    REQUIRE_FALSE(chip.gsv_enabled());  // the bring-up sentence set switches it off
+    REQUIRE_FALSE(chip.gsv_enabled());
     REQUIRE(gnss.sky().count() == 0);
 
     const uint32_t commands = chip.commands_seen;
@@ -73,7 +70,6 @@ TEST_CASE("l76k: satellites in view are asked for every solution until a set lan
     CHECK(gnss.sky().in_view_of(gnss::System::Gps) == chip.gps_in_view);
     CHECK(gnss.sky().in_view_of(gnss::System::Beidou) == chip.beidou_in_view);
 
-    // Nothing else in the sentence set moved: the nulls in $PCAS03 mean "keep".
     CHECK(chip.gga_enabled);
     CHECK(chip.rmc_enabled);
     CHECK(chip.gsa_enabled());
@@ -86,13 +82,11 @@ TEST_CASE("l76k: satellites in view are asked for every solution until a set lan
     CHECK_FALSE(chip.gsv_enabled());
     CHECK_FALSE(gnss.satellites_in_view_live());
 
-    // Asking again for what is already so costs nothing.
     gnss.request_satellites_in_view(false);
     run(gnss, chip, kConfiguredMs + 5010, kConfiguredMs + 7000);
     CHECK(chip.commands_seen == commands + 3);
 }
 
-// The pinned bug: a page 0 capture read 32 in view, the last set the sats page had asked for.
 TEST_CASE("l76k: given up, the satellites in view are forgotten, not kept at the last set") {
     models::L76k chip;
     parts::L76k gnss(ports::SolutionRate::Half, chip, chip);
@@ -105,7 +99,7 @@ TEST_CASE("l76k: given up, the satellites in view are forgotten, not kept at the
     run(gnss, chip, kConfiguredMs + 3010, kConfiguredMs + 5000);
     CHECK(gnss.sky().count() == 0);
     CHECK_FALSE(gnss.levels_fresh());
-    CHECK(gnss.sky().in_use() > 0);  // GSA still names the solution every second
+    CHECK(gnss.sky().in_use() > 0);
 
     chip.gps_in_view = 4;
     gnss.request_satellites_in_view(true);
@@ -113,7 +107,6 @@ TEST_CASE("l76k: given up, the satellites in view are forgotten, not kept at the
     CHECK(gnss.sky().count() == in_view(chip));
 }
 
-// GSV rides between GSA and RMC, which is why the bench read nav_ms 55-65 ms late with sats up.
 TEST_CASE("l76k: with the levels up, eight fixes in nine close on the fix burst alone") {
     models::L76k chip;
     TappedWire wire(chip);
@@ -148,18 +141,15 @@ TEST_CASE("l76k: with the levels up, eight fixes in nine close on the fix burst 
 
     CHECK(with_levels == 4);
     CHECK(clean == 32);
-    // The model's 21 satellites are seven GSV sentences, 413 bytes: 35 ms of 115200 ahead of RMC.
     CHECK(paced_ms > 35);
 }
 
-// At the rate the receiver boots at, the widest GSV set does not fit the period the fix rides in.
 TEST_CASE("l76k: the satellites-in-view burst fits a solution period only at the raised rate") {
     CHECK(io::wire_ms(parts::L76k::kSearchingBurstBytes, parts::L76k::kFactoryBaudRate) >
           parts::L76k::kSolutionPeriodMs);
     CHECK(parts::L76k::kSearchingBurstMs < parts::L76k::kSolutionPeriodMs);
 }
 
-// A receiver still searching reports satellites in view it is not yet tracking.
 TEST_CASE("l76k: a satellite in view with no level is not a satellite at zero dB-Hz") {
     models::L76k chip;
     chip.fix_valid = false;
@@ -174,5 +164,5 @@ TEST_CASE("l76k: a satellite in view with no level is not a satellite at zero dB
         (gnss.sky().at(i).cn0_dbhz > 0 ? tracked : silent)++;
     CHECK(tracked > 0);
     CHECK(silent > 0);
-    CHECK(gnss.sky().in_use() == 0);  // nothing solved, so nothing is in a solution
+    CHECK(gnss.sky().in_use() == 0);
 }

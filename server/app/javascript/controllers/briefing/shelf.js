@@ -3,6 +3,7 @@ import { productOf, trustedKeys } from "#skyblip/update"
 
 const offered = new WeakMap()
 const taking = new WeakMap()
+const picks = new WeakMap()
 
 export function shelfIn(element) {
   return element.querySelector("select[data-shelf]")
@@ -23,7 +24,6 @@ export function fitting(shelf, unit) {
   return [...shelf.options].filter(option => option.value && trusted.includes(option.dataset.key) && option.dataset.product === productOf(unit.state) && !older(option, unit))
 }
 
-// INFO: fc 15nov26 a stable tag has no build number, so it is held to the running version's triple
 function older(option, { state }) {
   const offered = parseVersion(option.dataset.version)
   const running = parseVersion(state?.running)
@@ -32,7 +32,6 @@ function older(option, { state }) {
   return compareVersions(offered, floor) < 0
 }
 
-// INFO: fc 11nov26 once per connection, the newest base image of the unit's track and product is read, so the page knows whether it is behind
 export function offerNewest(unit, shelf) {
   const { device, settings, notice, file } = unit.state ?? {}
   if (!device) offered.delete(unit)
@@ -40,11 +39,21 @@ export function offerNewest(unit, shelf) {
   const newest = fitting(shelf, unit).find(option => option.dataset.kind === "base" && option.dataset.channel === channelOf(unit))
   if (!newest) return null
   offered.set(unit, device)
+  picks.set(unit, false)
   return take(unit, newest)
 }
 
 export function taken(unit) {
   return taking.get(unit) ?? null
+}
+
+export function pick(unit, option, read) {
+  picks.set(unit, true)
+  return take(unit, option, read)
+}
+
+export function picked(unit) {
+  return picks.get(unit) ?? false
 }
 
 export async function take(unit, option, read = fetchImage) {

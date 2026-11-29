@@ -32,7 +32,6 @@ class Identity::MessageTest < ActiveSupport::TestCase
     assert_not unit_public_key.verify(nil, bytes(vectors["attestation_signature"]), bytes(vectors["registration_message"]))
   end
 
-  # Ed25519 is deterministic, so equal signatures mean OpenSSL and Monocypher sign alike.
   test "OpenSSL signs the server's two messages as the firmware does, and verifies the unit's" do
     server_key = Identity::ServerKey.current
 

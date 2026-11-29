@@ -8,7 +8,6 @@
 
 namespace skyblip::parts {
 
-// INFO: fc 12sep26 the SSD1681 mirrors (0x01, 0x11) but cannot transpose, so the driver turns
 enum class GlassRotation : uint8_t { Degrees0, Degrees270 };
 
 class Ssd1681 : public ports::Display {
@@ -26,13 +25,10 @@ class Ssd1681 : public ports::Display {
 
     void begin();
 
-    // INFO: fc 20nov26 call before begin(), and never calling it leaves the panel Unknown, the safe
-    // default
     void adopt(const PanelId& id) { panel_ = identify_panel(id); }
     Panel panel() const { return panel_; }
     const char* panel_name() const { return parts::panel_name(panel_); }
 
-    // INFO: fc 19sep26 SSD1681 drives 200 source x 200 gate lines, datasheet 6.1
     static constexpr int kGlassWidth = 200;
     static constexpr int kGlassHeight = 200;
     static constexpr int kGlassStride = (kGlassWidth + 7) / 8;
@@ -55,10 +51,8 @@ class Ssd1681 : public ports::Display {
         return partial_refresh_ ? ports::Refresh::Partial : ports::Refresh::Full;
     }
 
-    // INFO: fc 01aug25 D67 settles 460 ms partial / 2.5 s full, GxEPD2 | 12sep26 +140 ms power-down
     static constexpr uint32_t kReadyAfterPartialMs = 300;
     static constexpr uint32_t kReadyAfterFullMs = 1500;
-    // INFO: fc 13sep26 GxEPD2 gives the D67 10 s: the cold waveform is slow, and this bounds a hang
     static constexpr uint32_t kBusyTimeoutMs = 10000;
     // TODO: fc 13nov26 a guess until the bench run of #311 measures how fast static ink greys
     static constexpr int kReinkPeriodPartials = 60;
@@ -73,6 +67,7 @@ class Ssd1681 : public ports::Display {
     void command(uint8_t opcode);
     void data(uint8_t byte);
     void write_bank(uint8_t opcode);
+    void send(const uint8_t* bytes, size_t count);
     void stage(const uint8_t* canvas_bytes);
     void invert_shadow();
     void set_window(int x0, int y0, int x1, int y1);
@@ -84,10 +79,10 @@ class Ssd1681 : public ports::Display {
     io::Delay& delay_;
     int dc_pin_, reset_pin_, busy_pin_, backlight_pin_;
     GlassRotation rotation_;
-    // INFO: fc 03oct26 the glass as sent, in RAM order: a partial's 0x26, staging for every bank
     uint8_t shadow_[kGlassBytes]{};
     bool glass_known_{false};
     bool asleep_{false};
+    bool transfer_failed_{false};
     bool refreshing_{false};
     bool partial_refresh_{false};
     int partials_since_reink_{0};
@@ -99,10 +94,8 @@ class Ssd1681 : public ports::Display {
 using Ssd1681Glass = ui::Bitmap<Ssd1681::kGlassWidth, Ssd1681::kGlassHeight>;
 
 namespace epd {
-// INFO: fc 04sep26 GxEPD2, Good Display and SoftRF hold RES# 10 ms, the only reset that ends deep
-// sleep
 constexpr uint32_t kResetHoldUs = 10000;
-}  // namespace epd
+}
 
 }
 

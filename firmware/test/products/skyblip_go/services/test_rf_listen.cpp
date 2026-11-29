@@ -1,4 +1,3 @@
-// Listen before talk as flown: ADS-L §D.3 over EN 300 220-1 5.21, from the assessment to the air.
 #include <cstring>
 #include <vector>
 
@@ -25,7 +24,6 @@ constexpr uint64_t kAirTimeUs = timing::Transmitter::kAirTimeMs * 1000;
 constexpr uint32_t kWaitCeilingMs = 30000;
 const int8_t kHeldDbm[1] = {-50};
 
-// A Go in the simulator, stepped a millisecond at a time, whose channel a case can hold busy.
 struct Listening {
     simulator::Simulator simulator;
     uint32_t now_ms{0};
@@ -58,7 +56,6 @@ struct Listening {
                 transmitter().cycle_start()) %
                timing::Transmitter::kCycleS;
     }
-    // The top of the next second that sits `offset` seconds into this unit's cycle.
     void to_cycle_second(uint32_t offset) {
         const uint32_t until_ms = now_ms + kWaitCeilingMs;
         while (now_ms < until_ms && !(phase() == 0 && cycle_second() == offset)) step();
@@ -89,14 +86,13 @@ ports::RfPlan last_with_burst(const Armings& armings) {
     return found;
 }
 
-// Which dwell a burst went out in: slot 0 or slot 1 of the second each opens in.
 uint64_t dwell_of(uint64_t at_us) {
     const uint64_t from_slot0_ms = at_us / 1000 - timing::kWindowAMs.start_ms;
     const uint64_t slot0_ms = timing::kWindowBMs.start_ms - timing::kWindowAMs.start_ms;
     return from_slot0_ms / 1000 * 2 + (from_slot0_ms % 1000 >= slot0_ms ? 1 : 0);
 }
 
-}  // namespace
+}
 
 TEST_CASE("rf: on a clear channel nothing is deferred and every burst keys at its instant") {
     Listening run(50, "D-KXYZ");
@@ -143,7 +139,6 @@ TEST_CASE("rf: a busy channel defers the burst, which keys later inside its own 
     CHECK(deferred->phase_ms + timing::Transmitter::kAirTimeMs <= adsl::kDirectEndMs);
     CHECK(run.state().air.tx_busy_missed == 0);
 
-    // G.1.1: the timestamp names the instant the burst went out at, not the one it was drawn for.
     adsl::Packet packet{};
     REQUIRE(packet_of(*deferred, packet));
     CHECK(packet.payload_type == adsl::Packet::kPayloadTypePosition);
@@ -178,7 +173,6 @@ TEST_CASE("rf: a ground burst busy its whole window is missed, and goes 2 s on, 
     CHECK(retried == 1);
 }
 
-// An airborne position's next second covers it: one held off is neither retried nor forced.
 TEST_CASE("rf: an airborne position is never retried and never forced, however long it waits" *
           doctest::test_suite("main")) {
     Listening run(50);
@@ -228,13 +222,11 @@ TEST_CASE("rf: on the ground a burst busy for 3000 ms is forced, then 2000 ms of
     for (const simulator::AirRecord& record : run.sent())
         if (record.at_us >= held_from_us) forced.push_back(record);
     REQUIRE(forced.size() >= 2);
-    // Nothing clears, so the first burst on air waited out 3000 ms since an initial attempt.
     if (!forced.empty()) CHECK(forced[0].at_us >= held_from_us + adsl::kForceAfterAttemptUs);
     for (size_t i = 1; i < forced.size(); i++)
         CHECK(forced[i].at_us - forced[i - 1].at_us >= kAirTimeUs + adsl::kSilenceAfterForceUs);
 }
 
-// The channel clears the moment the force is decided, so only the silence keeps ours off the air.
 TEST_CASE("rf: after a forced burst ends nothing of ours goes on air for 2000 ms, clear or not") {
     Listening run(0, "D-KXYZ");
     run.to_cycle_second(timing::Transmitter::kPositionOffsetsS[0]);
@@ -255,7 +247,6 @@ TEST_CASE("rf: after a forced burst ends nothing of ours goes on air for 2000 ms
     CHECK(sent[1].at_us >= sent[0].at_us + kAirTimeUs + adsl::kSilenceAfterForceUs);
 }
 
-// Without a name to force, the turn that waits longest on the ground is a position, on a retry.
 TEST_CASE("rf: on the ground with no name set, a position busy for 3000 ms is forced") {
     Listening run(0);
     run.to_cycle_second(timing::Transmitter::kPositionOffsetsS[0]);
@@ -273,7 +264,6 @@ TEST_CASE("rf: on the ground with no name set, a position busy for 3000 ms is fo
     CHECK(sent[0].at_us >= held_from_us + adsl::kForceAfterAttemptUs);
 }
 
-// EN 300 220-1 Table 48's off-time and the dwell map's one burst a dwell, with deferrals in play.
 TEST_CASE("rf: deferred bursts keep 100 ms apart on a frequency, and one to a dwell") {
     Listening run(50, "D-KXYZ");
     const uint32_t until_ms = run.now_ms + 42000;
@@ -297,7 +287,6 @@ TEST_CASE("rf: deferred bursts keep 100 ms apart on a frequency, and one to a dw
     }
 }
 
-// G.1.16 with §D.3: the deferred burst is built again from the newest fix, aged at its new instant.
 TEST_CASE("rf: a deferred position is re-encoded from the newest fix, byte for byte") {
     Armings armings;
     armings.ready_to_transmit(1000);
@@ -310,7 +299,6 @@ TEST_CASE("rf: a deferred position is re-encoded from the newest fix, byte for b
     REQUIRE(armings.rf.with_tx == 1);
     const ports::RfPlan drawn = last_with_burst(armings);
 
-    // A newer fix lands while the burst waits, a kilometre north: only a fresh encoding carries it.
     const std::vector<uint8_t> drawn_chips(drawn.tx, drawn.tx + drawn.tx_bytes);
     armings.state.own.latitude_1e7 += 90000;
     armings.state.rf.note_busy({drawn.tx_at_us, -60, true});
@@ -323,7 +311,6 @@ TEST_CASE("rf: a deferred position is re-encoded from the newest fix, byte for b
     CHECK_FALSE(deferred.tx_forced);
     CHECK(armings.state.air.tx_deferred == 1);
 
-    // On air the radio puts its sync word in front of the chips it was handed, as the model does.
     simulator::AirRecord record{};
     record.event = simulator::AirEvent::Tx;
     const uint8_t sync_bytes = deferred.tx_sync_bits / 8;
@@ -349,7 +336,6 @@ TEST_CASE("rf: a burst busy at the end of its window is missed, never armed past
     REQUIRE(armings.rf.with_tx == 1);
     const ports::RfPlan drawn = last_with_burst(armings);
 
-    // Heard a pass too late to listen again inside slot 0's direct window.
     armings.state.rf.note_busy({drawn.tx_at_us, -60, true});
     armings.tick_in(0, timing::Transmitter::last_instant(Payload::Position, 0));
     CHECK(armings.rf.with_tx == 1);

@@ -1,4 +1,3 @@
-// A page proposes the transponder Bravo hears as the aircraft address, as the Go's menu does.
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -11,7 +10,6 @@ using namespace skyblip;
 
 namespace {
 
-// INFO: fc 15nov26 in France's address block, so its FJABC identification reads as F-JABC
 constexpr uint32_t kOwn = 0x3A4B5C;
 constexpr int8_t kCockpitDbm = -12;
 constexpr int32_t kTaxiMmS = 0;
@@ -41,7 +39,7 @@ std::vector<std::string> statuses(BravoRig& rig) {
     return out;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo: on the ground status names the transponder Bravo hears, pushed unasked") {
     BravoRig rig;
@@ -59,7 +57,6 @@ TEST_CASE("bravo: on the ground status names the transponder Bravo hears, pushed
     CHECK(field(pushed.back(), "own_transponder_category") == "1");
 }
 
-// A wingman 10 m off in the air is as loud as our own transponder, so the air proposes nothing.
 TEST_CASE("bravo: in flight status names no transponder, however loud") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -68,14 +65,13 @@ TEST_CASE("bravo: in flight status names no transponder, however loud") {
     REQUIRE(rig.state().flight.confirmed_state == flight::FlightState::Airborne);
 
     cockpit_hold(rig, kCruiseMmS);
-    REQUIRE(rig.product.adsb().own_transponder().heard().has_value());
+    CHECK_FALSE(rig.product.adsb().own_transponder().heard().has_value());
     rig.send("{\"command\":\"status\"}");
     rig.run_for(200);
     CHECK(field(rig.last_on(events::Endpoint::Config), "command") == "status");
     CHECK(field(rig.last_on(events::Endpoint::Config), "own_transponder").empty());
 }
 
-// Most light aircraft carry Mode S with no ADS-B out, so all Bravo hears of its own is replies.
 TEST_CASE("bravo: a transponder without ADS-B out is named from its replies alone") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -91,4 +87,23 @@ TEST_CASE("bravo: a transponder without ADS-B out is named from its replies alon
     REQUIRE(rig.state().own_transponder.has_value());
     CHECK(rig.state().own_transponder->address == kOwn);
     CHECK(std::string(rig.state().own_transponder->callsign).empty());
+}
+
+TEST_CASE("bravo: after a landing the transponder is named only once it has held on the ground") {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(20, kCruiseMmS);
+    REQUIRE(rig.state().flight.confirmed_state == flight::FlightState::Airborne);
+    cockpit_hold(rig, kCruiseMmS);
+
+    int landing_seconds = 0;
+    while (rig.state().flight.confirmed_state != flight::FlightState::Ground &&
+           landing_seconds++ < 60)
+        rig.seconds_with_fix(1, kTaxiMmS);
+    REQUIRE(rig.state().flight.confirmed_state == flight::FlightState::Ground);
+    CHECK_FALSE(rig.state().own_transponder.has_value());
+
+    cockpit_hold(rig, kTaxiMmS);
+    REQUIRE(rig.state().own_transponder.has_value());
+    CHECK(rig.state().own_transponder->address == kOwn);
 }

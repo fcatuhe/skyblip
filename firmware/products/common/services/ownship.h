@@ -41,7 +41,6 @@ class OwnshipService : public runtime::Service {
 
     flight::FlightState flight_state_from(const model::Ownship& own, uint32_t now_ms);
 
-    // INFO: fc 19nov26 the one first-fix watch, published as own.tx_settled and own.fix_acquired
     const gnss::FirstFix& first_fix() const { return first_fix_; }
 
    private:
@@ -61,6 +60,8 @@ class OwnshipService : public runtime::Service {
     };
     Dated solution_instant(const gnss::GnssSolution& solution, uint32_t now_ms);
     bool opens_second(const gnss::GnssSolution& solution);
+    void keep_solution_second(const gnss::GnssSolution& solution);
+    void withdraw_stale_utc(uint32_t now_ms);
     void publish_solution_phase(uint32_t now_ms);
     void anchor_utc_s(const gnss::GnssSolution& solution, uint32_t now_ms);
     bool relabels(int32_t off_ms, bool fixed);
@@ -91,11 +92,9 @@ class OwnshipService : public runtime::Service {
     gnss::Acquisition acquisition_{};
     model::Ownship second_{};
     uint32_t opened_s_{0};
-    // INFO: fc 22nov26 how far the last timely fixed whole second named its edge off, 0 when on it
+    uint16_t solution_utc_ms_{0};
     int32_t label_step_ms_{0};
-    // INFO: fc 22nov26 the part's stamps stepped back since a whole second last named its own edge
     bool relabeled_{false};
-    // INFO: fc 23nov26 a timely fix named its edge off before any step back, as a late part does
     bool off_unmarked_{false};
     bool second_opened_{false};
     flight::ClimbWindow gnss_climb_{kGnssClimbWindowMs};
@@ -109,23 +108,17 @@ class OwnshipService : public runtime::Service {
     uint32_t pps_recorded_ms_{0};
     uint32_t motion_recorded_ms_{0};
 
-    // INFO: fc 22nov26 the one second the BME280's 6 cm/s of noise was measured over
     static constexpr uint32_t kBarometerClimbWindowMs = 1000;
     static constexpr uint32_t kGnssClimbWindowMs = 2000;
-    // INFO: fc 23sep26 three seconds unheard: a barometer that went silent hands the climb back
     static constexpr uint32_t kBarometerMaxAgeMs = 3 * boards::kBarometerPublishPeriodMs;
-    // INFO: fc 22nov26 a climb whose source fell silent this long leaves the glass as well
     static constexpr uint32_t kClimbMaxAgeMs = kBarometerMaxAgeMs;
-    // INFO: fc 22nov26 one record a second from samples a quarter apart, each a pass late or early
     static constexpr uint32_t kBarometerRecordFloorMs = 875;
-    // INFO: fc 20sep26 an edge is a record, and a second that brought none is the record saying so
     static constexpr uint32_t kPpsRecordPeriodMs = 1000;
-    // INFO: fc 20sep26 the hub reports faster than the filters behind it move, in whole seconds
     static constexpr uint32_t kMotionRecordPeriodMs = 1000;
     OwnshipSettings settings_;
     bus::AccelerometerQueue* accelerometer_;
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

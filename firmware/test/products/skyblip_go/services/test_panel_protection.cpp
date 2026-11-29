@@ -1,7 +1,5 @@
-// What the panel's limits do to the refresh policy: held hot, stopped on a dying rail, parked.
 #include "test/support/screen_rig.h"
 
-// go::Glass is rated 0 to 50 C, and the Go is designed against a 72.4 C parked-cockpit soak.
 TEST_CASE("screen policy: a panel too hot to drive is left unrefreshed, with its rails down") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -13,10 +11,9 @@ TEST_CASE("screen policy: a panel too hot to drive is left unrefreshed, with its
     CHECK_FALSE(rig.chip.rails_on);
 }
 
-// skyBlip stays on for the whole flight, so nothing but the pilot's switch may sleep the panel.
 TEST_CASE("screen policy: a screen nobody changes is left awake, unrefreshed, rails down") {
     ScreenRig rig;
-    rig.run_seconds(3);
+    rig.run_seconds(go::ScreenService::kRedriveAfterChangeMs / 1000 + 3);
     const int before = rig.chip.present_count;
     const int sleeps = rig.chip.deep_sleeps;
 
@@ -27,7 +24,6 @@ TEST_CASE("screen policy: a screen nobody changes is left awake, unrefreshed, ra
     CHECK_FALSE(rig.chip.rails_on);
 }
 
-// The ink migrates under bias, so a busy sky must not hold the rails up for a whole flight.
 TEST_CASE("screen policy: a screen changing every second still rests between refreshes") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -68,7 +64,6 @@ TEST_CASE("screen policy: the hold threshold is the rated limit, not a margin so
     CHECK(go::ScreenService::kRefreshCeilingDeciCelsius == 500);
 }
 
-// The rated limit is a temperature the panel works at, not the first one it refuses.
 TEST_CASE("screen policy: the panel still refreshes at exactly its rated limit") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -84,7 +79,6 @@ TEST_CASE("screen policy: the panel still refreshes at exactly its rated limit")
     CHECK(rig.chip.present_count == held);
 }
 
-// A refresh already in flight when the panel goes out of range is left to finish.
 TEST_CASE("screen policy: going hot mid-refresh does not abandon the frame on the glass") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -122,7 +116,6 @@ TEST_CASE("screen policy: a page change a held panel cannot finish never starts"
     CHECK(rig.chip.present_count == before);
     CHECK_FALSE(rig.glass_all_black());
 
-    // Cooled, the page change it was holding runs in full.
     rig.die_temperature(300);
     rig.tick(rig.now_ms += 1000);
     CHECK(rig.glass_all_black());
@@ -143,7 +136,6 @@ TEST_CASE("screen policy: the traffic picture comes back once the panel has cool
     CHECK(rig.chip.present_count > held);
 }
 
-// The partial LUT may well ghost cold, but a full refresh a frame wears the glass out first (#62).
 TEST_CASE("screen policy: below freezing every refresh is still a partial one") {
     ScreenRig rig;
     rig.run_seconds(3);
@@ -158,7 +150,7 @@ TEST_CASE("screen policy: below freezing every refresh is still a partial one") 
 
 TEST_CASE("screen policy: a cold panel with a static frame is still never re-presented") {
     ScreenRig rig;
-    rig.run_seconds(3);
+    rig.run_seconds(go::ScreenService::kRedriveAfterChangeMs / 1000 + 3);
     const int before = rig.chip.present_count;
 
     rig.die_temperature(-100);
@@ -210,7 +202,6 @@ TEST_CASE("screen policy: the white field the glass wears while off is drawn at 
     CHECK_FALSE(rig.chip.powered);
 }
 
-// A command sent over a live BUSY is lost, and the park frame runs for seconds after it is issued.
 TEST_CASE("screen policy: the panel sleeps when the park frame has finished, not when it starts") {
     ScreenRig rig;
     rig.run_seconds(5);
@@ -228,7 +219,6 @@ TEST_CASE("screen policy: the panel sleeps when the park frame has finished, not
     CHECK_FALSE(rig.chip.powered);
 }
 
-// The ink the sun develops: a park frame written over a waveform that was still driving the glass.
 TEST_CASE("screen policy: a park mid-refresh waits for the glass, it does not talk over it") {
     ScreenRig rig;
     rig.churn(5);
@@ -245,7 +235,6 @@ TEST_CASE("screen policy: a park mid-refresh waits for the glass, it does not ta
     CHECK_FALSE(rig.chip.powered);
 }
 
-// POFCON fires milliseconds before the brownout reset, so the park frame cannot finish.
 TEST_CASE("screen policy: a supply warning parks the panel without a park frame") {
     ScreenRig rig;
     rig.run_seconds(5);
@@ -269,7 +258,6 @@ TEST_CASE("screen policy: a supply warning stops the routine refreshes too") {
     CHECK_FALSE(rig.chip.rails_on);
 }
 
-// A held panel presents nothing, so nothing a pilot has not read reaches the glass.
 TEST_CASE("screen policy: a held panel puts no new frame on the glass, dirty or not") {
     ScreenRig rig;
     rig.run_seconds(3);

@@ -1,4 +1,3 @@
-// DO-260B 2.2.4 to 2.2.7, the decoding half: which frames are accepted, refused and handed on.
 #include <cstdint>
 #include <initializer_list>
 

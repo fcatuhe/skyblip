@@ -6,7 +6,7 @@ namespace {
 constexpr uint8_t kErased = 0xFF;
 constexpr size_t kNonceAt = 2;
 constexpr size_t kSignatureAt = kNonceAt + kNonceBytes;
-}  // namespace
+}
 
 UnlockPage page_of(const UnlockCode& code) {
     UnlockPage page{};
@@ -31,4 +31,4 @@ std::optional<UnlockCode> code_on(const UnlockPage& page) {
     return code;
 }
 
-}  // namespace skyblip::identity
+}

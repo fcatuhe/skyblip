@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for check_image_product.py, on images laid out the way imgtool writes them.
-
-    python3 scripts/test_check_image_product.py
-"""
 import pathlib
 import re
 import struct
@@ -34,7 +30,6 @@ def named(product):
 
 class CheckImageProduct(unittest.TestCase):
     def test_the_class_is_what_imgtool_derives_from_the_names(self):
-        # imgtool's parse_uuid: uuid5(NAMESPACE_DNS, --vid), then uuid5(that, --cid).
         expected = uuid.uuid5(uuid.UUID(bytes=VENDOR), "skyblip_go").bytes
         self.assertEqual(check_image_product.image_class("skyblip_go"), expected)
         self.assertNotEqual(check_image_product.image_class("skyblip_bravo"), expected)
@@ -56,7 +51,6 @@ class CheckImageProduct(unittest.TestCase):
         self.assertEqual(int(held.group(1)), check_image_product.PROTECTED_AREA_BYTES)
 
     def test_a_protected_area_wider_than_the_unit_holds_fails(self):
-        # 4 of area header, 20 each for the vendor and the class, and 4 more for the third TLV's head.
         def padded(value_bytes):
             return signed([(0x74, VENDOR), (0x75, check_image_product.image_class("skyblip_go")),
                            (0xA2, bytes(value_bytes))])

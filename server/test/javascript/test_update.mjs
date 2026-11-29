@@ -17,7 +17,7 @@ test('connecting reads the running version, the image state and the status', asy
   assert.equal(updater.state.running, '0.1.0+12');
   assert.equal(updater.state.image.state, 'confirmed');
   assert.deepEqual(updater.state.status, {
-    flight: 'ground', upload: false, batteryPercent: 80, charging: false, powerLevel: 'normal', wentDarkFlat: false, bravo: null, ownTransponder: null, noTx: null,
+    flight: 'ground', upload: false, batteryPercent: 80, charging: false, powerLevel: 'normal', wentDarkFlat: false, bravo: null, ownTransponder: null, ownFlarm: null, noTx: null,
   });
 });
 
@@ -56,7 +56,6 @@ test('a chosen image newer than the running firmware is an upgrade, and the same
   assert.equal(updater.state.upgrade, null);
 });
 
-// The page holds the device it connected, so it finds it again after the restart without the chooser.
 test('after an install the device is connected again by itself once it restarts', async () => {
   const { device, updater, until } = await chosen({ returnEveryMs: 0 });
   updater.install();
@@ -70,7 +69,6 @@ test('after an install the device is connected again by itself once it restarts'
   updater.disconnect();
 });
 
-// Brave on Linux heard nothing from a Go back from its install until the page was reloaded.
 test('after an install a browser that keeps the dropped link\'s notify sessions still hears the device once it restarts', async () => {
   const { device, updater, until } = await chosen({ returnEveryMs: 0, keepsNotifySessions: true });
   updater.install();
@@ -203,7 +201,6 @@ test('progress only moves forward and ends at the image size', async () => {
   assert.equal(seen.at(-1), IMAGE_BYTES);
 });
 
-// Each state change redraws every page open on the fleet, and a real image takes hundreds of chunks.
 test('an upload reports its progress once per percent, not once per chunk', async () => {
   const { device, updater, until } = await connected();
   await updater.choose(signedImage(NEWER, 100_000), 'skyblip_go-0.2.0+15.signed.bin');
@@ -250,7 +247,7 @@ test('a refusal on the glass reads as cancelled', async () => {
   assert.equal((await until(settled)).notice.key, 'cancelled');
 });
 
-for (const reason of ['not_approved', 'nothing_staged', 'low_power', 'in_flight']) {
+for (const reason of ['not_approved', 'nothing_staged', 'low_power', 'in_flight', 'window_closed']) {
   test(`an upload the device will not install as ${reason} is said, and the next install asks again`, async () => {
     const { device, updater, until } = await chosen();
     device.refuseInstall = reason;
@@ -273,6 +270,40 @@ test('an image other than the one the glass named is not installed', async () =>
   device.approved = '0.3.0+1';
   device.press();
   assert.equal((await until(settled)).notice.key, 'not_approved');
+});
+
+test('a window the glass opened for one version is not used to send another', async () => {
+  const { device, updater, until } = await chosen();
+  device.refuseUpload = 10;
+  updater.install();
+  await until(asking('dfu'));
+  device.press();
+  assert.equal((await until(settled)).notice.key, 'flash');
+  device.refuseUpload = null;
+  await updater.choose(signedImage({ major: 0, minor: 3, revision: 0, build: 1 }, IMAGE_BYTES), 'skyblip_go-0.3.0+1.signed.bin');
+  updater.install();
+  const asked = await until(state => asking('dfu')(state) || settled(state));
+  assert.equal(asked.phase, 'confirming', `the page went on to ${asked.notice?.key} without asking`);
+  assert.equal(asked.asked.version, '0.3.0+1');
+});
+
+test('a question for another version that expires leaves no window for the first one', async () => {
+  const { device, updater, until } = await chosen();
+  device.refuseUpload = 10;
+  updater.install();
+  await until(asking('dfu'));
+  device.press();
+  assert.equal((await until(settled)).notice.key, 'flash');
+  device.refuseUpload = null;
+  await updater.choose(signedImage({ major: 0, minor: 3, revision: 0, build: 1 }, IMAGE_BYTES), 'skyblip_go-0.3.0+1.signed.bin');
+  updater.install();
+  await until(asking('dfu'));
+  device.expire();
+  assert.equal((await until(settled)).notice.key, 'expired');
+  await updater.choose(signedImage(NEWER, IMAGE_BYTES), 'skyblip_go-0.2.0+15.signed.bin');
+  updater.install();
+  const asked = await until(state => asking('dfu')(state) || settled(state));
+  assert.equal(asked.phase, 'confirming', `the page went on to ${asked.notice?.key} without asking`);
 });
 
 test('a cancel on the device during the upload reads as cancelled, not as a closed window', async () => {
@@ -314,6 +345,24 @@ test('a link that drops mid-upload says so', async () => {
   device.press();
   const state = await until(state => state.phase === 'offline');
   assert.equal(state.notice.key, 'link_lost');
+});
+
+test('a link that drops once the last chunk is in waits for the device to come back, and says nothing was lost', async () => {
+  const { device, updater, until } = await chosen({ returnEveryMs: 0 });
+  device.installLanded = () => {};
+  updater.install();
+  await until(asking('dfu'));
+  device.press();
+  await until(state => state.phase === 'asking' && state.task === 'install');
+  device.running = '0.2.0.15';
+  device.drop(0);
+  const rebooting = await until(state => state.phase !== 'asking');
+  assert.equal(rebooting.phase, 'rebooting');
+  assert.equal(rebooting.notice, null);
+  const back = await until(state => state.phase === 'ready' && state.running);
+  assert.equal(back.running, '0.2.0+15');
+  assert.equal(back.task, null, 'the install no longer stands, so the page is idle for what waits on it');
+  updater.disconnect();
 });
 
 test('a disconnect asked for is not reported as a lost link', async () => {
@@ -390,7 +439,6 @@ test('a unit names its product, variant, firmware, chip and tag in its identity 
   assert.equal(productOf(updater.state), 'go');
 });
 
-// The unit drops a reply without a word while another frame is held, so the next frame is what tells identity's answer is gone.
 test('an identity answer the unit dropped is awaited no longer, and a later small_mtu is the settings\' own', async () => {
   const { updater, until } = await connected({ identity: 'dropped', mtu: 23, imu: 'none' });
   await until(state => state.notice);
@@ -405,7 +453,6 @@ test('a unit on firmware before the identity frame names no product, and the pag
   assert.equal(productOf(updater.state), null);
 });
 
-// The identity frame does not fit this link, so the page knows no product and the unit checks the image itself.
 test('a unit whose identity never arrived refuses an image of another product itself', async () => {
   const { device, updater, until } = await connected({ mtu: 23 });
   assert.equal(productOf(updater.state), null);
@@ -460,7 +507,6 @@ test('a Go on firmware before the identity frame refuses an image that names no 
   assert.equal(device.finished, false);
 });
 
-// The image's protected TLVs end where its 40-byte trailer starts, and the device never writes the chunk that completes them.
 test('a unit refuses an image of another product before it writes the chunk that completes its class', async () => {
   const { device, updater, until } = await chosen();
   device.product = 'bravo';
@@ -473,7 +519,6 @@ test('a unit refuses an image of another product before it writes the chunk that
   assert.equal(device.finished, false);
 });
 
-// The base and full images of one release share its version, and the full one is how a device gets its blob.
 test('an image of the running version is sent', async () => {
   const { updater, until } = await connected({ running: '0.2.0.15', imu: 'missing' });
   await updater.choose(signedImage(NEWER, IMAGE_BYTES, { imu: { pin: BLOB_PIN, full: true } }), 'skyblip-go.full.signed.bin');
@@ -493,7 +538,6 @@ test('a device that does not name its key refuses a foreign one once it lands, i
   assert.equal(device.finished, true);
 });
 
-// A refusal word alone cannot tell a foreign key from a slot the unit could not read back.
 test('an upload refused once it landed asks the unit what it found in slot 1', async () => {
   const { device, updater, until } = await connected();
   device.push({ command: 'update', image: 'confirmed', swap_powered: true });

@@ -2,13 +2,11 @@ const OUTBOX_KEY = 'skyblip.journal.v1';
 const BROWSER_KEY = 'skyblip.browser.v1';
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const BROWSER = /^[0-9A-HJKMNP-TV-Z]{8}$/;
-// INFO: fc 14nov26 a phone offline for a weekend of flying keeps its last 500 entries, and the oldest go first
 const KEPT = 500;
-// INFO: fc 14nov26 a keepalive fetch carries 64 KB at most, and 50 entries stay well under it
 const BATCH = 50;
+const BATCH_BYTES = 60 * 1024;
 const FLUSH_AFTER_MS = 2_000;
 const RETRY_AFTER_MS = 30_000;
-// INFO: fc 14nov26 the support code is a tracker in the CNIL's sense, so it lives 13 months from its minting and is never renewed
 const BROWSER_LIFETIME_MONTHS = 13;
 
 export function browserCodeOf(bytes) {
@@ -25,7 +23,6 @@ const BROWSERS = [
 ];
 const SYSTEMS = [['Android', /Android/], ['iOS', /iPhone|iPad|iPod/], ['ChromeOS', /CrOS/], ['macOS', /Mac OS X/], ['Windows', /Windows/], ['Linux', /Linux/]];
 
-// INFO: fc 14nov26 a browser is named by family, major version and system alone, never by its whole user agent
 export function browserFactsOf(agent) {
   const ua = agent?.userAgent ?? '';
   const [name, major] = BROWSERS.map(([family, pattern]) => [family, ua.match(pattern)?.[1]]).find(([, version]) => version) ?? [null, null];
@@ -96,11 +93,17 @@ export class Journal {
 
   async #drain() {
     for (;;) {
-      const batch = this.#outbox().slice(0, BATCH);
-      if (batch.length === 0) return true;
+      const outbox = this.#outbox();
+      if (outbox.length === 0) return true;
+      const batch = batchOf(outbox, this.browser);
+      if (batch.length === 0) {
+        console.warn('A journal entry too large to send is dropped:', outbox[0].name);
+        this.#forget(outbox.slice(0, 1));
+        continue;
+      }
       let delivered;
       try {
-        delivered = await this.#send({ browser: this.browser, entries: batch });
+        delivered = await this.#send({ browser: this.browser, sent_at: this.#now().toISOString(), entries: batch });
       } catch (error) {
         console.warn('The journal could not be sent, it waits for the next try:', error.message);
         delivered = false;
@@ -109,9 +112,13 @@ export class Journal {
         this.#later(RETRY_AFTER_MS);
         return false;
       }
-      const sent = new Set(batch.map(entry => entry.id));
-      this.#keep(this.#outbox().filter(entry => !sent.has(entry.id)));
+      this.#forget(batch);
     }
+  }
+
+  #forget(entries) {
+    const ids = new Set(entries.map(entry => entry.id));
+    this.#keep(this.#outbox().filter(entry => !ids.has(entry.id)));
   }
 
   #later(ms) {
@@ -122,7 +129,6 @@ export class Journal {
     }, ms);
   }
 
-  // INFO: fc 14nov26 two tabs share the outbox, so each change reads it again rather than trusting a copy
   #outbox() {
     if (!this.#storage) return this.#memory;
     try {
@@ -169,20 +175,34 @@ export class Journal {
   }
 }
 
+function batchOf(outbox, browser) {
+  const batch = [];
+  let bytes = bytesOf({ browser, entries: [] });
+  for (const entry of outbox.slice(0, BATCH)) {
+    bytes += bytesOf(entry) + (batch.length > 0 ? 1 : 0);
+    if (bytes > BATCH_BYTES) break;
+    batch.push(entry);
+  }
+  return batch;
+}
+
+function bytesOf(value) {
+  return new TextEncoder().encode(JSON.stringify(value)).length;
+}
+
 function compact(properties) {
   return Object.fromEntries(Object.entries(properties).filter(([, value]) => value !== null && value !== undefined));
 }
 
 export function httpTransport({ url, token = null, fetch = globalThis.fetch }) {
-  return async ({ browser, entries }) => {
+  return async ({ browser, sent_at, entries }) => {
     const response = await fetch(url, {
       method: 'POST',
       keepalive: true,
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-Briefing-Browser': browser, ...(token ? { 'X-CSRF-Token': token } : {}) },
-      body: JSON.stringify({ browser, entries }),
+      body: JSON.stringify({ browser, sent_at, entries }),
     });
-    // INFO: fc 14nov26 a 400 is a journal the server will never take, so it is dropped rather than sent forever
     return response.ok || response.status === 400;
   };
 }

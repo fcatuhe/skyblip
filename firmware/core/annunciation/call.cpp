@@ -21,4 +21,4 @@ void Follower::lose() {
     dismissed_.reset();
 }
 
-}  // namespace skyblip::annunciation
+}

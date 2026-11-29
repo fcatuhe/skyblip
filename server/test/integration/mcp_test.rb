@@ -3,7 +3,6 @@ require "test_helper"
 class McpTest < ActionDispatch::IntegrationTest
   include ConnectingAgents
 
-  # A connector reads the website with no account, so nothing it can call writes.
   test "an agent with no token lists the tools, which only read the website" do
     mcp "tools/list"
 
@@ -14,7 +13,6 @@ class McpTest < ActionDispatch::IntegrationTest
     assert_equal [ "tools/list", "/mcp" ], Event.where(name: "mcp.answered").last.then { [ it.payload["method"], it.context["path"] ] }
   end
 
-  # The admin tools live at /admin/mcp alone, so an admin's token opens nothing more here.
   test "an admin's token at /mcp still reaches only the public tools" do
     token = connect(client_id: CLAUDE_CODE).fetch("access_token")
 
@@ -25,7 +23,6 @@ class McpTest < ActionDispatch::IntegrationTest
     assert_equal "Tool not found: get_insights", response.parsed_body.dig("error", "data")
   end
 
-  # Agents still pointed at /mcp after the admin tools moved called list_errors here, which is their mistake, not the server's.
   test "a tool this server does not have is refused to the agent, and logs no error" do
     mcp "tools/call", { name: "list_errors", arguments: {} }
 
@@ -51,7 +48,6 @@ class McpTest < ActionDispatch::IntegrationTest
     assert_equal "en", pages.find { it["url"] == "https://skyblip.eu/ads-l/nmea" }["language"]
   end
 
-  # A pilot asks the agent how to see Go's traffic in SkyDemon, and the agent finds the page and reads it.
   test "search_pages finds the page on a question, and get_page reads it whole" do
     found = JSON.parse(call_tool("search_pages", { query: "SkyDemon Bluetooth" })).first
     assert_equal "https://skyblip.eu/phone", found["url"]

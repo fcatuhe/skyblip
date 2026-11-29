@@ -13,6 +13,6 @@ struct TrafficSettings {
     const uint32_t& aircraft_address;
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

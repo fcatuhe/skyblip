@@ -1,4 +1,3 @@
-// What the power service publishes about temperature, and how long a reading stands.
 #include "core/events/sensor.h"
 #include "doctest/doctest.h"
 #include "hardware/platform/host/clock.h"
@@ -31,14 +30,14 @@ struct ThermalRig {
     ThermalRig() { roles.capabilities = ports::Capability::DieTemperature; }
 
     void tick_on_cable(uint32_t now_ms) {
-        bus.battery.push(events::BatterySample{4100, /*external_power=*/true});
+        bus.battery.push(events::BatterySample{4100, true});
         power.tick(now_ms);
     }
 };
 
 constexpr uint32_t kSamplePeriodMs = common::PowerService::kDieStaleMs / 3;
 
-}  // namespace
+}
 
 TEST_CASE("thermal: the freshness window is spelled out in seconds, not left to drift") {
     CHECK(common::PowerService::kDieStaleMs == 30000);
@@ -62,7 +61,6 @@ TEST_CASE("thermal: a board with no sensor publishes no reading, never a zero") 
     CHECK(rig.sensor.reads() == 0);
 }
 
-// The gate would otherwise hold a hot panel for ever on a reading nobody refreshed.
 TEST_CASE("thermal: a sensor that stops answering stops gating the panel") {
     ThermalRig rig;
     rig.sensor.hold(700);
@@ -97,7 +95,6 @@ TEST_CASE("thermal: one reading and then silence, and the charge window stops sa
     CHECK(rig.state.power.charge != power::ChargeCondition::Ok);
 }
 
-// Go's charger has no enable pin, so the window can only warn: stale means say nothing, not stop.
 TEST_CASE("thermal: a stale reading on Go's cable cannot say, and never counts as a warning") {
     ThermalRig rig;
     rig.sensor.hold(20);

@@ -1,4 +1,3 @@
-// The satellites page: a bar for every satellite in view, and what stands in before any GSV.
 #include "doctest/doctest.h"
 #include "products/skyblip_go/glass.h"
 #include "products/skyblip_go/pages/satellites.h"
@@ -34,9 +33,8 @@ skyblip::gnss::SkyView sky_of(int gps, int beidou, int used) {
     return sky;
 }
 
-}  // namespace
+}
 
-// The page a pilot on the apron opens: what is up there, how loud, and which ones solved.
 TEST_CASE(
     "satellites page: a bar for every satellite in view, filled for the ones in the solution" *
     doctest::test_suite("main")) {
@@ -58,13 +56,11 @@ TEST_CASE(
     CHECK(reads_in(canvas, "BDS", 0, 130, 120, 145));
     CHECK(reads_in(canvas, "HDOP 0.90", 0, 150, 130, 168));
 
-    // A filled bar carries more ink than the hollow one beside it at the same height.
     const int first = ink_in(canvas, 4, 22, 9, 132);
     const int fourth = ink_in(canvas, 4 + 3 * 5, 22, 9 + 3 * 5, 132);
     CHECK(first > fourth);
 }
 
-// A level nobody has measured yet is not drawn as a level of zero.
 TEST_CASE("satellites page: before the first GSV set the solution stands in for the bars") {
     const skyblip::gnss::SkyView sky = sky_of(6, 4, 3);
     SatellitesSnapshot snapshot;
@@ -90,6 +86,37 @@ TEST_CASE(
     CHECK(reads_in(canvas, "NO SATELLITE HEARD", 0, 176, 200, 196));
     CHECK(reads_in(canvas, "MOVE OUT", 0, 140, 80, 158));
     CHECK(reads_in(canvas, "HDOP ---", 0, 150, 130, 168));
-    // No PPS edge to measure the solution against is no figure, never a zero.
     CHECK(ink_in(canvas, 130, 150, 200, 168) == 0);
+}
+
+TEST_CASE(
+    "satellites page: the port line holds the largest baud and overrun count at every stage") {
+    using skyblip::ports::GnssConfigStage;
+    for (int stage = 0; skyblip::ports::to_string(static_cast<GnssConfigStage>(stage))[0] != '?';
+         stage++) {
+        CAPTURE(stage);
+        SatellitesSnapshot snapshot;
+        snapshot.health.baud = UINT32_MAX;
+        snapshot.health.overruns = UINT32_MAX;
+        snapshot.health.config_stage = static_cast<GnssConfigStage>(stage);
+        Glass canvas;
+        draw_satellites(canvas, snapshot);
+        CHECK(reads_in(canvas, "BAUD 4294967295", 0, 168, 200, 180));
+    }
+}
+
+TEST_CASE("satellites page: every system in the solution fits the line that counts them") {
+    using namespace skyblip::gnss;
+    SkyView sky;
+    for (int i = 0; i < 10; i++) sky.solving(System::Gps, static_cast<uint8_t>(1 + i));
+    for (int i = 0; i < 10; i++) sky.solving(System::Beidou, static_cast<uint8_t>(1 + i));
+    sky.solving(System::Glonass, 65);
+    sky.solving(System::Glonass, 66);
+    sky.solving(System::Qzss, kQzssFirstId);
+    sky.solving(System::Unknown, 99);
+    SatellitesSnapshot snapshot;
+    snapshot.sky = &sky;
+    Glass canvas;
+    draw_satellites(canvas, snapshot);
+    CHECK(reads_in(canvas, "GPS 10  BDS 10  GLO 2  QZS 1", 0, 18, 200, 32));
 }

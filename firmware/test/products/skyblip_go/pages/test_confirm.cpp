@@ -1,7 +1,3 @@
-// The authorisation prompt, read back off the glass. With BLE pairing off, this
-// page is the only thing standing between a stranger's phone and the secondary
-// slot, so "there is ink on the glass" is not the claim: "the glass says POWER
-// OFF, and says which press allows it" is.
 #include <cstdio>
 #include <cstring>
 #include <initializer_list>
@@ -31,14 +27,13 @@ constexpr common::Pending kEveryPrompt[] = {
     common::Pending::PowerOff, common::Pending::EraseLog, common::Pending::GnssColdStart,
     common::Pending::Register, common::Pending::Capture};
 
-}  // namespace
+}
 
 TEST_CASE("confirm page: the pilot is told which operation they are authorizing") {
     Glass dfu;
     draw_confirm(dfu, prompt(common::Pending::Dfu));
     CHECK(reads_heading(dfu, common::pending_title(common::Pending::Dfu), Heading::Interrupt));
 
-    // Confirming a firmware upload must not look like confirming a shutdown.
     Glass off;
     draw_confirm(off, prompt(common::Pending::PowerOff));
     CHECK(reads_heading(off, common::pending_title(common::Pending::PowerOff), Heading::Interrupt));
@@ -46,8 +41,6 @@ TEST_CASE("confirm page: the pilot is told which operation they are authorizing"
         reads_heading(off, common::pending_title(common::Pending::Dfu), Heading::Interrupt));
 }
 
-// The page as the frame lays it out: the detail's lines centred above the countdown, which sits
-// over the keys, or above the keys when there is no countdown.
 struct Expected {
     char detail[kConfirmDetailRows][kConfirmDetailColumns + 1]{};
     char countdown[kConfirmCountdownBytes]{};
@@ -87,7 +80,6 @@ TEST_CASE("confirm page: what it will do is on the page, in words, and not clipp
     }
 }
 
-// Arming spends the pilot's partition, so the glass names the profile and the flights it erases.
 TEST_CASE("confirm page: a capture names its profile and the flights it erases, not clipped" *
           doctest::test_suite("main")) {
     char detail[common::kPromptDetailBytes];
@@ -148,7 +140,6 @@ TEST_CASE("confirm page: the seconds left count down, and none left leaves the k
     CHECK(reads_pad_key(none, kConfirmCancelVerb));
 }
 
-// Short or long, the message sits in the middle of the glass between the rule and the countdown.
 TEST_CASE("confirm page: the body's ink is centred between the rule and the countdown") {
     for (common::Pending pending : {common::Pending::PowerOff, common::Pending::Set}) {
         Glass canvas;
@@ -167,7 +158,6 @@ TEST_CASE("confirm page: the body's ink is centred between the rule and the coun
     }
 }
 
-// The countdown is pinned over the keys, whatever the detail's length.
 TEST_CASE("confirm page: the countdown sits on the line just above the keys") {
     for (common::Pending pending : {common::Pending::PowerOff, common::Pending::Set}) {
         Glass canvas;
@@ -180,7 +170,6 @@ TEST_CASE("confirm page: the countdown sits on the line just above the keys") {
 TEST_CASE("confirm page: it cannot be mistaken for a page a pilot was already on") {
     Glass canvas;
     draw_confirm(canvas, prompt(common::Pending::Recovery));
-    // The large mark is what a page the device pushed wears, and no page a pilot opens does.
     CHECK(reads_heading(canvas, common::pending_title(common::Pending::Recovery),
                         Heading::Interrupt));
     CHECK_FALSE(

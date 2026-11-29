@@ -21,12 +21,12 @@ const PROMPTS = { set: "SETTINGS", capture: "CAPTURE", pair: "PAIR BRAVO" }
 const LINK_NOTICES = new Set(["link_lost", "not_back", "timeout", "claimed", "small_mtu", "no_bluetooth", "not_skyblip", "failed", "no_params"])
 const REFUSALS = new Set(["cancelled", "refused_on_device"])
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting"])
-const LAST_READ = ["aircraft_type", "callsign", "aircraft_address", "units", "alarm"]
+const LAST_READ = ["aircraft_type", "callsign", "aircraft_address", "flarm_id", "units", "alarm"]
 const CAPTURE_TICK_MS = 30_000
 
 export default class extends Controller {
   static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerAction", "offline", "lastRead", "connect", "reconnect",
-                    "settings", "fields", "default", "setOnGo", "heard", "heardText", "heardChanges", "heardRows", "heardUse", "save", "reset", "settingsMessage", "firmwareRow", "firmware", "terminalRow",
+                    "settings", "fields", "default", "setOnGo", "heard", "heardText", "heardChanges", "heardRows", "heardUse", "flarmHeard", "flarmHeardText", "flarmHeardUse", "save", "reset", "settingsMessage", "firmwareRow", "firmware", "terminalRow",
                     "capture", "captureState", "captureFields", "captureProfile", "captureArm", "captureStop", "captureMessage",
                     "captureSendSection", "captureSend", "captureProgress", "captureProgressBar", "captureProgressText", "captureSendMessage",
                     "report", "reportSend", "reportMessage",
@@ -121,7 +121,6 @@ export default class extends Controller {
     this.unit.updater.orderCapture("stop")
   }
 
-  // INFO: fc 15nov26 the fetch runs on the device's link and the upload on the network, so either may fail alone
   async sendCapture() {
     const { updater } = this.unit
     const journal = sharedJournal()
@@ -142,7 +141,6 @@ export default class extends Controller {
     this.#render()
   }
 
-  // INFO: fc 15nov26 every key of the dump is a counter or a state, the kind the journal may carry
   async sendReport() {
     const journal = sharedJournal()
     journal.record("device.diagnosed", { dump: this.unit.state.dump }, { device: this.slugValue })
@@ -168,7 +166,6 @@ export default class extends Controller {
     return new URLSearchParams(location.search).has("activated")
   }
 
-  // INFO: fc 11nov26 the defaults fill the form, and Save sends them, so the pilot sees what will change before the glass asks
   reset() {
     const { defaults } = this.unit.state
     const { elements } = this.settingsTarget
@@ -182,6 +179,14 @@ export default class extends Controller {
     const { elements } = this.settingsTarget
     const proposed = proposedIn(this.settingsTarget, this.unit.state.status.ownTransponder, this.#edited())
     for (const [key, value] of Object.entries(proposed)) showSetting(elements[key], value)
+    this.#settings(this.unit.state)
+  }
+
+  useFlarm() {
+    const field = this.settingsTarget.elements.flarm_id
+    const heard = this.unit.state.status?.ownFlarm
+    if (!field || field.disabled || !heard) return
+    showSetting(field, heard)
     this.#settings(this.unit.state)
   }
 
@@ -299,7 +304,6 @@ export default class extends Controller {
     return note
   }
 
-  // INFO: fc 11nov26 offline, the banner says what this browser last saw offered, and connecting is the way to it
   #banner(unit, linked, quiet) {
     const news = unit ? newsOf(unit) : null
     const motionSensor = linked && unit.state.motionSensorWithoutFirmware
@@ -368,6 +372,16 @@ export default class extends Controller {
     this.resetTarget.textContent = say("words.reset_count", { count: differs.length })
     for (const note of this.defaultTargets) this.#default(note, edited, defaults)
     this.#heard(state.status?.ownTransponder, edited)
+    this.#flarmHeard(state.status?.ownFlarm ?? null, edited)
+  }
+
+  #flarmHeard(heard, edited) {
+    const shown = Boolean(heard) && "flarm_id" in edited
+    this.flarmHeardTarget.hidden = !shown
+    if (!shown) return
+    const same = edited.flarm_id === heard
+    this.flarmHeardTextTarget.textContent = say(same ? "words.flarm_heard_same" : "words.flarm_heard", { id: heard })
+    this.flarmHeardUseTarget.hidden = same
   }
 
   #heard(heard, edited) {
@@ -408,7 +422,6 @@ export default class extends Controller {
     this.#captureSend(state, idle)
   }
 
-  // INFO: fc 25nov26 the records are the dump's, but the time it has run is counted here, so it moves between two reads
   #captureState(capture) {
     if (capture?.armed && !this.captureTicker) this.captureTicker = setInterval(() => this.#captureState(this.unit?.state?.capture), CAPTURE_TICK_MS)
     if (!capture?.armed) this.captureTicker = clearInterval(this.captureTicker)
@@ -446,7 +459,6 @@ export default class extends Controller {
     this.reportMessageTarget.classList.toggle("is-good", this.reported?.good === true)
   }
 
-  // INFO: fc 13nov26 only a browser the unit trusts reads the list, so the section waits for that trust
   #browsers(unit, state) {
     const trusted = (unit?.linked ?? false) && state.trust === "trusted" && Boolean(state.browsers)
     this.browsersTarget.hidden = !trusted || this.#prompting(state)
@@ -482,13 +494,11 @@ export default class extends Controller {
     }
   }
 
-  // INFO: fc 17nov26 config says whether a Go has a buzzer or a haptic, and a status naming a Bravo that it is paired
   #alarmOn(state) {
     const sounds = state?.sounds !== false
     return { sounds, onBravo: !sounds && Boolean(state?.status?.bravo) }
   }
 
-  // INFO: fc 17nov26 a paired Bravo's alarm is its Go's ALARM row, so the field shows it and stays shut
   #setOnGo(goAlarm) {
     const field = this.settingsTarget.elements.alarm
     this.setOnGoTarget.hidden = goAlarm === null

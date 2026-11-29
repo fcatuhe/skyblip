@@ -1,5 +1,3 @@
-// The frame every asking page is set in: the mark beside the title, and the two keys in their
-// places.
 #include <initializer_list>
 #include <string>
 
@@ -54,7 +52,6 @@ TEST_CASE("frame: the button's key is filled on the left, the pad's is open on t
     draw_keys(canvas, {"PAIR", "BACK"});
     CHECK(reads_button_key(canvas, "PAIR"));
     CHECK(reads_pad_key(canvas, "BACK"));
-    // Filled: the middle of the button's key is ink where no letter stands; the pad's is glass.
     CHECK(canvas.get_pixel(kButtonKeyX + 3, kKeyTop + kKeyHeight / 2));
     CHECK_FALSE(canvas.get_pixel(kPadKeyX + 3, kKeyTop + kKeyHeight / 2));
     CHECK(kButtonKeyX < kPadKeyX);

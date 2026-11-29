@@ -12,13 +12,12 @@
   const PKCS8_ED25519 = '302e020100300506032b657004220420';
   const SMP_HEADER = 8;
   const RECORD_BYTES = 24;
-  // INFO: fc 12nov26 log_link.cpp's chunk envelope with its store field, and the clamps it applies, as fake_log.mjs reads them
   const CHUNK_ENVELOPE_BYTES = 20;
   const MAX_RECORDS_PER_CHUNK = 19;
   const MAX_READ_CHUNKS = 8;
   const BROWSER_COMMANDS = ['browser_challenge', 'trust_browser', 'browsers', 'forget_browser'];
   const TRUSTED_TASKS = ['set', 'dfu', 'register', 'pair'];
-  const DEFAULTS = { aircraft_type: 1, units: 'nautical', callsign: '', aircraft_address: 0, alarm: 'loud' };
+  const DEFAULTS = { aircraft_type: 1, units: 'nautical', callsign: '', aircraft_address: 0, alarm: 'loud', flarm_id: 0 };
   const encoder = new TextEncoder();
   const modules = () => Promise.all([import('#skyblip/link'), import('#skyblip/cbor'), import('#skyblip/image')]);
   const later = (fn, ms = 0) => setTimeout(fn, ms);
@@ -42,10 +41,8 @@
     return 0;
   };
 
-  // INFO: fc 15nov26 the codes schemas/link.v1.json gives product and variant, one byte each in the attestation and the registration
   const PRODUCT_CODES = { go: 0, bravo: 1 };
   const VARIANT_CODES = { standard: 0, plus: 1 };
-  // INFO: fc 15nov26 each fake unit gets a DEVICEID of its own from its name, so two in range are two units on the server
   const deviceIdOf = name => [...name].reduce((hash, char) => (hash * 31n + BigInt(char.charCodeAt(0))) % 2n ** 64n, 7n).toString(16).padStart(16, '0');
 
   class Unit {
@@ -67,7 +64,7 @@
         flight: 'ground',
         battery: 82,
         charging: false,
-        stored: { aircraft_type: 3, units: 'nautical', callsign: 'F-JXYZ', aircraft_address: 0, alarm: 'soft' },
+        stored: { aircraft_type: 3, units: 'nautical', callsign: 'F-JXYZ', aircraft_address: 0, alarm: 'soft', flarm_id: 0 },
         mtu: 247,
         pressAfterMs: null,
         uploadDelayMs: 0,
@@ -111,7 +108,6 @@
         writeValueWithResponse: write,
         writeValueWithoutResponse: write,
       });
-      // INFO: fc 14nov26 the unit discards what a central writes to its UART, as on_stream_write does
       const services = {
         [UUID.nus]: { [UUID.nusTx]: characteristic('nmea', null), [UUID.nusRx]: characteristic('nmea', async () => {}) },
         [UUID.skyblip]: { [UUID.config]: characteristic('config', raw => unit.onConfig(raw)), [UUID.log]: characteristic('log', raw => unit.onLog(raw)) },
@@ -159,7 +155,6 @@
       later(() => closed.forEach(listener => listener()));
     }
 
-    // INFO: fc 25nov26 the frame is queued once this resolves, so a unit that awaits its answer before dropping the link never loses it
     async reply(fields) {
       const [{ encodeFrame }] = await modules();
       const whole = encodeFrame(fields);
@@ -250,6 +245,7 @@
         return this.reply({ command: 'challenge', nonce: this.nonce, server_key_id: this.vectors.server_key_id });
       }
       if (command === 'register') {
+        if (this.mtu - 3 < 146) return this.acknowledge(false, 'small_mtu');
         if (!(await this.verifies(fields.signature, join(label('register'), bytes(this.nonce), fields.server_nonce)))) return this.acknowledge(false, 'bad_signature');
         this.serverNonce = hex(fields.server_nonce);
         return this.ask('register', 'confirm_register');
@@ -305,7 +301,6 @@
       });
     }
 
-    // INFO: fc 12nov26 config_capture.cpp's checks after the prompt guards and the flight
     orderCapture(profile) {
       const stop = profile === 'stop';
       if (!this.refused && this.flight !== 'airborne' && Boolean(this.capturing) !== stop) return this.acknowledge(false, stop ? 'not_capturing' : 'capturing');
@@ -313,7 +308,6 @@
       return this.ask('capture', 'confirm_capture');
     }
 
-    // INFO: fc 13nov26 config_browser.cpp's answers
     async answerBrowser(command, fields) {
       if (command === 'browser_challenge') {
         this.proven = null;
@@ -377,7 +371,6 @@
       }
     }
 
-    // INFO: fc 17nov26 config_pair.cpp's pair: a Bravo arms for a trusted page only, a Go asks or starts
     askToPair(tag) {
       if (this.flight === 'airborne') return this.acknowledge(false, 'in_flight');
       if (this.product === 'go') {
@@ -396,7 +389,6 @@
       if (bravo.armedFor === this.bluetoothTag) later(() => bravo.pressPairing(), this.pairDelayMs);
     }
 
-    // INFO: fc 17nov26 one press on Bravo's blue blink, or its armed acceptance, offers it to the Go, and both pin
     pressPairing() {
       const go = this.requestFrom;
       if (!go) return;
@@ -531,13 +523,11 @@
         this.rebooting = false;
         this.from = this.running;
         this.to = version;
-        // INFO: fc 13nov26 an install that does not land comes back on the version it had, as failure says
         if (this.failure) return Object.assign(this, this.failure);
         this.running = version;
         this.image = 'probation';
         later(() => {
           this.image = 'confirmed';
-          // INFO: fc 15nov26 a confirmed full image writes the hub's firmware, as the BHI260AP's README says
           if (this.imu !== null && this.landed?.imu.full) this.imu = this.landed.imu.pin.slice(0, 16);
           if (this.connected) this.sendUpdate();
         }, this.probationMs);

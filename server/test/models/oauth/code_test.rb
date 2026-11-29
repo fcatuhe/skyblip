@@ -10,7 +10,6 @@ class OAuth::CodeTest < ActiveSupport::TestCase
     Event.delete_all
   end
 
-  # OAuth 2.1 4.1.3: the thief and the agent redeeming at the same moment is the stolen-code case itself.
   test "a code redeemed by another request after it was loaded revokes the tokens of its grant" do
     grant = approved_grant
     grant.issue_tokens
@@ -25,7 +24,6 @@ class OAuth::CodeTest < ActiveSupport::TestCase
     assert_empty grant.tokens.reload
   end
 
-  # The thief may be the one whose redemption wins, so the tokens it was given go too.
   test "a code redeemed twice at once leaves the winner no tokens" do
     grant = approved_grant
     code = issue_code(grant)
@@ -59,7 +57,6 @@ class OAuth::CodeTest < ActiveSupport::TestCase
     assert_empty grant.tokens.reload
   end
 
-  # The thief who redeemed first may be refreshing when the agent presents the code, and keeps nothing either.
   test "a code reused while its tokens refresh revokes the refreshed tokens too" do
     grant = approved_grant
     code = issue_code(grant)
@@ -102,7 +99,7 @@ class OAuth::CodeTest < ActiveSupport::TestCase
 
   private
     def approved_grant
-      OAuth::Grant.approve(user: users(:francois), client: OAuth::Client.create!(
+      OAuth::Grant.approve(session: users(:francois).sessions.create!, client: OAuth::Client.create!(
         document_url: ConnectingAgents::CLAUDE_CODE, name: "Claude Code", redirect_uris: [ REDIRECT ], fetched_at: Time.current))
     end
 

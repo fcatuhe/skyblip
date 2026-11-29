@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 G.1.11 to G.1.17: the quality codes a Traffic payload carries.
 #include <cstdint>
 
 #include "doctest/doctest.h"
@@ -18,7 +17,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.11: the source integrity level is two bits, and 0 
     CHECK(packet.source_integrity == 0);
 }
 
-// The NACp table, in centimetres of 95% horizontal error bound.
 TEST_CASE("ADS-L.4.SRD860.G.1.14: the horizontal accuracy code sits on the table's boundaries") {
     CHECK(adsl::Packet::horizontal_accuracy_code(299) == 7);
     CHECK(adsl::Packet::horizontal_accuracy_code(300) == 6);
@@ -36,7 +34,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.14: the horizontal accuracy code sits on the table
     CHECK(adsl::Packet::horizontal_accuracy_code(92600) == 0);
 }
 
-// The GVA table, in centimetres of 95% vertical error bound.
 TEST_CASE("ADS-L.4.SRD860.G.1.15: the vertical accuracy code sits on the table's boundaries") {
     CHECK(adsl::Packet::vertical_accuracy_code(999) == 3);
     CHECK(adsl::Packet::vertical_accuracy_code(1000) == 2);
@@ -46,7 +43,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.15: the vertical accuracy code sits on the table's
     CHECK(adsl::Packet::vertical_accuracy_code(15000) == 0);
 }
 
-// Issue 1 drew GVA 3 under 15 m and Issue 2 under 10 m, so 10 to 15 m is coded apart (E.1.1).
 TEST_CASE("ADS-L.4.SRD860.G.1.15: a VFOM of 10 to 15 m is GVA 2 in Issue 2 and 3 in Issue 1") {
     CHECK(adsl::Packet::issue1_vertical_accuracy_code(999) == 3);
     CHECK(adsl::Packet::issue1_vertical_accuracy_code(1499) == 3);
@@ -65,7 +61,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.15: a VFOM of 10 to 15 m is GVA 2 in Issue 2 and 3
     CHECK(packet.protocol_version() == 0);
 }
 
-// The clause's formula for the figure the NACp table is read with.
 TEST_CASE("ADS-L.4.SRD860.G.1.14: HFOM is 2 x HDOP x a UERE of 6 m") {
     CHECK(adsl::kUereCm == 600u);
     CHECK(adsl::hfom_cm(100) == 1200u);

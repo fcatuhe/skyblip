@@ -9,7 +9,6 @@ const LIMITS = { span: 24, rows: 16, rowsToNose: 5 };
 const CASES = JSON.parse(readFileSync(new URL('../fixtures/files/ownship_checks.json', import.meta.url)));
 const art = g => g.pixels.map(row => row.map(bit => (bit ? '#' : '.')).join('')).join('\n');
 
-// The Rails suite reads the same file, so the two checkers cannot drift apart.
 test('each shared case reads and checks as the fixture says', () => {
   for (const example of CASES) {
     const g = ownship.parse(example.text);
@@ -42,10 +41,8 @@ test('the Bluetooth command is the registry\'s ownship frame, every row four byt
   assert.equal(command.bytes, encodeFrame(fields).length);
 });
 
-// The tallest and widest drawing the editor allows must fit the 182 bytes an iPhone link carries.
 test('the widest command is 143 bytes of CBOR, one write on the narrowest link', () => {
   const widest = ownship.glyph(Array.from({ length: ownship.MAX_HEIGHT }, () => Array(ownship.MAX_WIDTH).fill(1)), ownship.MAX_HEIGHT - 1);
-  // 1 + command 25 in 3 + type 2 + width 32 in 3 + hot spot 31 in 3 + rows 1 + 2 + 32 x 4.
   assert.equal(ownship.toCommand(widest, 17).bytes, 143);
 });
 
@@ -68,7 +65,6 @@ test('an odd glyph becomes even about the same axis, a one pixel spine becoming 
   assert.equal(art(ownship.reshape(ownship.parse('..#..\n#####\n..#..'), 'toEven')), '.##.\n####\n.##.');
 });
 
-// Each half moves half a pixel towards the axis, so a run off it keeps every pixel.
 test('a run off the axis keeps its length when the glyph becomes even', () => {
   assert.equal(art(ownship.reshape(ownship.parse('.###.###.\n.###.###.\n....#....'), 'toEven')), '.######.\n.######.\n...##...');
 });
@@ -99,7 +95,6 @@ test('a reshape at the limits leaves the drawing as it is', () => {
   assert.equal(ownship.reshape(narrow, 'toEven'), narrow);
 });
 
-// A plus sign 10 m wide and 10 m long, its bar 2 m deep at 4 to 6 m, its spine 2 m wide.
 const PLUS = ownship.planform({
   key: 'plus', name: 'Plus', hotSpot: 5,
   outline: [[0, 0], [1, 0], [1, 4], [5, 4], [5, 6], [1, 6], [1, 10], [0, 10]],
@@ -116,7 +111,6 @@ test('the overlap score is whole for the outline itself and counts what is drawn
   const exact = ownship.glyph(ownship.reference(PLUS, 10, 10));
   assert.equal(ownship.fidelity(PLUS, exact).iou, 1);
   const full = ownship.glyph(Array.from({ length: 10 }, () => Array(10).fill(1)));
-  // The plus covers 20 + 16 = 36 of 100 m², so a full square draws 64 outside it.
   assert.ok(Math.abs(ownship.fidelity(PLUS, full).extra - 64 / 36) < 1e-9);
 });
 

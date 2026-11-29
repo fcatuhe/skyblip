@@ -1,4 +1,3 @@
-// How a paired Go places each Bravo observation in time, and the frames it refuses to place.
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -39,9 +38,8 @@ events::RxFrame peer_frame(const std::string& json) {
     return frame;
 }
 
-}  // namespace
+}
 
-// Two clocks a second apart may date a field a little after our now, and it keeps that instant.
 TEST_CASE("bravo fold: a frame up to a second ahead keeps its own instant, forwarded or not") {
     Flight flight({{edge_ms_of(2) + 300, level_target(3, 0, 1500)},
                    {edge_ms_of(2) + 800, level_target(3, 0, 1500)},
@@ -57,7 +55,6 @@ TEST_CASE("bravo fold: a frame up to a second ahead keeps its own instant, forwa
     CHECK(flight.target()->observation.at_ms == edge_ms_of(3));
     CHECK(flight.tango.service().unplaced() == 0);
 
-    // Heard at second 3, an airborne target's six-second lease ends at second 10.
     flight.fly(6);
     CHECK(flight.target() != nullptr);
     flight.fly(1);
@@ -106,7 +103,6 @@ TEST_CASE("bravo fold: a frame from a Bravo whose link is down is never folded")
     CHECK(flight.tango.service().refused() == 0);
 }
 
-// #192: a paired Go reads CONNECTED, and folds, only once Bravo's health says it holds the pin.
 TEST_CASE("bravo fold: a reconnected Go folds nothing before Bravo's health says it is paired") {
     Flight flight;
     flight.fly(2);
@@ -136,7 +132,6 @@ TEST_CASE("bravo fold: an observation the reader refuses is counted, and folds n
     CHECK(flight.tango.service().refused() == 1);
 }
 
-// A height no ADS-B field encodes overflowed the alarm's millimetres once own-ship had a fix.
 TEST_CASE("bravo fold: an altitude out of ADS-B's range is refused before own-ship has a fix") {
     Flight flight;
     gnss::GnssSolution timed{};
@@ -195,14 +190,11 @@ TEST_CASE("bravo fold: an armed capture records each folded ADS-B aircraft") {
     CHECK(recorded == 1);
 }
 
-// A reception's alarm is as old as the instant it was true, not the instant it was forwarded.
 TEST_CASE("bravo fold: a target forwarded late stops sounding with its own age, not its arrival") {
     Flight flight({{edge_ms_of(21) + 500, level_target(16, 600, 1500)}});
     flight.fly(22);
     REQUIRE(flight.target() != nullptr);
 
-    // At second 24.95 the reception is 8.35 s old: two seconds past its lease, 3.45 s after
-    // arrival.
     flight.fly(3);
     CHECK(flight.target() == nullptr);
     CHECK(flight.go().product.alarm().announcing_level() == traffic::Level::None);

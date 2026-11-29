@@ -1,5 +1,4 @@
 class Ahoy::Store < Ahoy::DatabaseStore
-  # INFO: fc 14nov26 the address is placed in memory while the request runs, so a visit keeps its city and not its address
   def track_visit(data)
     super(data.except(:ip).merge(place_of(data[:ip])))
     ahoy.send(:set_cookie, "ahoy_visitor", ahoy.visitor_token, Ahoy.visitor_duration)
@@ -12,7 +11,6 @@ class Ahoy::Store < Ahoy::DatabaseStore
     end
   end
 
-  # INFO: fc 17oct26 the sign_in event records the user before the backfill reads the browser's users
   def authenticate(data)
     super
     ahoy.track "sign_in"
@@ -21,10 +19,10 @@ class Ahoy::Store < Ahoy::DatabaseStore
 
   private
     def place_of(ip)
-      location = Geocoder.search(ip).first if ip && File.exist?(Geocoder.config.geoip2[:file])
-      if location&.country.present?
-        { country: location.country, country_code: location.country_code.presence, region: location.state.presence,
-          city: location.city.presence }
+      location = Maxmind::GeoliteCityDatabase.lookup(ip) if ip
+      if location&.country&.name.present?
+        { country: location.country.name, country_code: location.country.iso_code.presence,
+          region: location.subdivisions.first&.name.presence, city: location.city.name.presence }
       else
         {}
       end
@@ -45,5 +43,4 @@ Ahoy.api_only = Rails.env.local?
 
 Ahoy.geocode = false
 
-# INFO: fc 17oct26 renewed on each visit and capped at 13 months, the lifetime of an exempt analytics cookie
 Ahoy.visitor_duration = Rails.configuration.x.tracker_lifetime

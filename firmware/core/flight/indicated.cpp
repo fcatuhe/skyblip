@@ -22,4 +22,4 @@ int32_t IndicatedRate::value() const {
     return static_cast<int32_t>(wire::divide_rounded<int64_t>(damped_accumulator_, kScale));
 }
 
-}  // namespace skyblip::flight
+}

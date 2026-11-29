@@ -21,11 +21,17 @@ class OAuth::Grant < ApplicationRecord
       used: last_used_at?
   end
 
-  def self.approve(user:, client:)
-    find_or_initialize_by(user:, client:).tap do |grant|
-      renewed = grant.persisted?
-      grant.update! scope: OAuth::SCOPE, resource: OAuth.resource, approved_at: Time.current
-      Rails.event.notify("oauth_grant.approved", grant_id: grant.id, client_id: client.id, renewed:)
+  def self.approve(session:, client:)
+    session.user.with_lock do
+      if session.user.admin? && Session.exists?(session.id)
+        find_or_initialize_by(user: session.user, client:).tap do |grant|
+          renewed = grant.persisted?
+          grant.update! scope: OAuth::SCOPE, resource: OAuth.resource, approved_at: Time.current
+          Rails.event.notify("oauth_grant.approved", grant_id: grant.id, client_id: client.id, renewed:)
+        end
+      else
+        raise OAuth::Error.new("access_denied", "Only an admin who is signed in can connect an agent")
+      end
     end
   end
 
@@ -52,6 +58,5 @@ class OAuth::Grant < ApplicationRecord
   def revoke = destroy!
 
   private
-    # INFO: fc 14nov26 security: an admin's word decides who reads everybody's events, so no token outlives the consent by more than a month
     def within_approval(expiry) = [ expiry, approved_at + APPROVAL_LIFETIME ].min
 end

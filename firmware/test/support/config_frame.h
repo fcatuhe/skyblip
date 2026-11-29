@@ -1,4 +1,3 @@
-// Harness, not a test: a request as a companion app writes it, named in JSON and sent as CBOR.
 #ifndef SKYBLIP_TEST_SUPPORT_CONFIG_FRAME_H
 #define SKYBLIP_TEST_SUPPORT_CONFIG_FRAME_H
 
@@ -9,12 +8,14 @@
 #include "core/comms/peer.h"
 #include "core/events/link.h"
 #include "core/identity/activation.h"
+#include "core/traffic/aboard.h"
 #include "simulator/world/link_text.h"
 
 namespace skyblip {
 
 inline const identity::Activation kTestActivation{0x1234, 0x3F2A};
 inline const std::optional<comms::OwnTransponderHeard> kNoOwnTransponder{};
+inline const std::optional<traffic::AboardHeard> kNothingAboard{};
 
 inline constexpr const char* kSmallMtuRefusal =
     "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"small_mtu\"}";
@@ -31,7 +32,6 @@ inline events::RxFrame link_frame(events::Endpoint endpoint, uint16_t session_id
     return frame;
 }
 
-// INFO: fc 10nov26 LinkSessions numbers connections from 1, so a fresh link's first central is 1
 inline constexpr uint32_t kFirstConnection = 1;
 
 inline events::RxFrame config_frame(const char* json) {
@@ -44,6 +44,6 @@ inline std::string link_text(const std::string& frame) {
     return simulator::link_text::text_from_frame(frame);
 }
 
-}  // namespace skyblip
+}
 
 #endif

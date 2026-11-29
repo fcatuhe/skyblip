@@ -4,7 +4,6 @@ import { say } from "controllers/briefing/words"
 
 const TICK_MS = 250
 
-// INFO: fc 14nov26 the glass is the Go's own confirm page, drawn by the firmware compiled to WASM
 export default class extends Controller {
   static targets = ["glass", "words", "lamp", "press", "seconds", "remembers"]
   static values = { module: String }
@@ -13,7 +12,6 @@ export default class extends Controller {
     this.#stop()
   }
 
-  // INFO: fc 11nov26 the countdown starts when the device says it asks, as the glass's own does
   show({ title, prompt, argument = "", settings = "", product, lamp = false, remembers = false, sounds = true, paired = false }) {
     const asking = `${prompt}|${argument}|${settings}|${product}|${remembers}|${sounds}|${paired}`
     if (this.asking === asking) return

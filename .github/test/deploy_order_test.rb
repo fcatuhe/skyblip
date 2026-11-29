@@ -5,7 +5,6 @@ require "tmpdir"
 require "yaml"
 require_relative "../../lib/deploy_order"
 
-# On Nov 19 a merge whose run reached its deploy job last replaced the newer merge production ran.
 class DeployOrderTest < Minitest::Test
   ROOT = File.expand_path("../..", __dir__)
 

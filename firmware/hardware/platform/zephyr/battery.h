@@ -13,15 +13,12 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 09mar26 the T-Echo has no charger status pin, so VBUS is the only charge signal and
-// charging ends at a plateau
 class Battery {
    public:
     explicit Battery(const struct device* divider) : divider_(divider) {}
 
     bool ready() const { return device_is_ready(divider_); }
 
-    // INFO: fc 05oct26 out_mv is what the divider read, refused or not: core/power counts it
     bool read_mv(uint16_t& out_mv) {
         out_mv = 0;
         if (!ready()) return false;
@@ -40,6 +37,6 @@ class Battery {
     const struct device* divider_;
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

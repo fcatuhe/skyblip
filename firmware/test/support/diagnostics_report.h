@@ -1,4 +1,3 @@
-// Harness, not a test: a busy and a widest device snapshot, and the dump read back as link frames.
 #ifndef SKYBLIP_TEST_SUPPORT_DIAGNOSTICS_REPORT_H
 #define SKYBLIP_TEST_SUPPORT_DIAGNOSTICS_REPORT_H
 
@@ -17,8 +16,6 @@ namespace skyblip {
 using comms::Diagnostics;
 using comms::DiagnosticsReport;
 
-// A device that has been up for a while and has something to complain about, so
-// that no field reads as its default.
 inline Diagnostics busy_device() {
     Diagnostics diagnostics{};
     diagnostics.refreshes = 12;
@@ -116,12 +113,11 @@ inline Diagnostics busy_device() {
     return diagnostics;
 }
 
-// Every counter at the widest value the dump carries, every string at the longest it can hold.
 inline Diagnostics widest_device() {
     Diagnostics diagnostics{};
     diagnostics.refreshes = 0xFFFFFFFFu;
     diagnostics.uptime_s = 0xFFFFFFFFu;
-    diagnostics.reset = power::ResetReason::Lockup;  // "CPU LOCKUP"
+    diagnostics.reset = power::ResetReason::Lockup;
     diagnostics.link_drops = 0xFFFFFFFFu;
     diagnostics.link_drop_reason = 0xFF;
     diagnostics.noise_dbm = -128;
@@ -160,13 +156,11 @@ inline Diagnostics widest_device() {
     diagnostics.uplink_targets = 0xFFFFFFFFu;
     diagnostics.gnss_fixes = 0xFFFFFFFFu;
     diagnostics.gnss_baud = 921600;
-    diagnostics.gnss_config = ports::GnssConfigStage::Degraded;  // "DEGRADED"
+    diagnostics.gnss_config = ports::GnssConfigStage::Degraded;
     diagnostics.gnss_raises = 0xFFFFFFFFu;
     diagnostics.gnss_raise_fallbacks = 0xFFFFFFFFu;
-    // The driver's version buffer is 24 bytes, so 23 characters is the longest
-    // string a receiver can ever hand us (core/gnss/nmea.h::kVersionBytes).
     diagnostics.gnss_firmware = "ABCDEFGHIJKLMNOPQRSTUVW";
-    diagnostics.gnss_reject = gnss::FixReject::NoSolution;  // "NO SOLUTION"
+    diagnostics.gnss_reject = gnss::FixReject::NoSolution;
     diagnostics.gnss_rejected = 0xFFFFFFFFu;
     diagnostics.gnss_overruns = 0xFFFFFFFFu;
     diagnostics.gnss_solution_phase_ms = 999;
@@ -179,7 +173,7 @@ inline Diagnostics widest_device() {
     diagnostics.gnss_band_valid = true;
     diagnostics.battery.cell_mv = 65535;
     diagnostics.battery.percent = 255;
-    diagnostics.power_level = power::PowerLevel::Critical;  // "CRITICAL"
+    diagnostics.power_level = power::PowerLevel::Critical;
     diagnostics.supply_warnings = 0xFFFFFFFFu;
     diagnostics.battery_implausible = 0xFFFFFFFFu;
     diagnostics.die_dc = -1250;
@@ -201,7 +195,7 @@ inline Diagnostics widest_device() {
     std::fill(std::begin(diagnostics.adsb.rssi), std::end(diagnostics.adsb.rssi), 0xFFFFFFFFu);
     diagnostics.capture_available = true;
     diagnostics.capture_armed = true;
-    diagnostics.capture_profile = comms::CaptureProfile::FlightRun;  // "FLIGHT RUN"
+    diagnostics.capture_profile = comms::CaptureProfile::FlightRun;
     diagnostics.capture_session = 0xFFFFFFFFu;
     diagnostics.capture_records = 0xFFFFFFFFu;
     diagnostics.capture_dropped = 0xFFFFFFFFu;
@@ -214,7 +208,6 @@ inline Diagnostics widest_device() {
     return diagnostics;
 }
 
-// Every frame the report produces at a given payload, joined, plus a count.
 struct Frames {
     std::string joined;
     int count{0};
@@ -234,7 +227,6 @@ inline Frames frames(const Diagnostics& diagnostics, int payload,
     while (!report.exhausted()) {
         const int written = report.next_frame(payload, buffer, static_cast<int>(sizeof(buffer)));
         REQUIRE(written > 0);
-        // INFO: fc 13nov26 REQUIRE does not stop this build, so a frame that is not cut ends it
         if (written <= 0) break;
         REQUIRE(written <= payload);
         out.last = text(buffer, written);
@@ -242,7 +234,7 @@ inline Frames frames(const Diagnostics& diagnostics, int payload,
         out.joined += out.last;
         if (written > out.widest) out.widest = written;
         out.count++;
-        REQUIRE(out.count < 32);  // a dump that never ends is a bug, not a report
+        REQUIRE(out.count < 32);
     }
     return out;
 }
@@ -251,6 +243,6 @@ inline bool has(const std::string& haystack, const char* needle) {
     return haystack.find(needle) != std::string::npos;
 }
 
-}  // namespace skyblip
+}
 
 #endif

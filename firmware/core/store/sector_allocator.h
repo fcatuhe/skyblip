@@ -7,7 +7,6 @@
 
 namespace skyblip::store {
 
-// INFO: fc 15oct26 170 slots at a record a second is 2.8 min a sector, 128 of 298 for six hours
 constexpr uint32_t kFlightsFloorHours = 6;
 
 constexpr uint32_t flights_floor_sectors(uint32_t seconds_per_sector) {
@@ -37,7 +36,6 @@ struct SectorTable {
     uint32_t capacity;
 };
 
-// INFO: fc 21nov26 the product holds one sized for its board's partition, a table entry per sector
 template <uint32_t Sectors>
 struct SectorSlots {
     uint32_t sequences[Sectors]{};
@@ -60,11 +58,14 @@ class SectorAllocator {
     bool quarantined(uint32_t sector) const;
     uint32_t quarantined() const;
 
+    void open_session(SectorOwner owner, uint32_t session_id);
+    void close_session(SectorOwner owner);
+
     Claim claim(SectorOwner owner, uint32_t session_id);
+    void abandon(uint32_t sector);
     Claim prepare(SectorOwner owner);
     void note_erased(SectorOwner owner);
 
-    // INFO: fc 20sep26 one ring erased, the other untouched, and the counter still never repeats
     void release(SectorOwner owner);
 
     bool configured() const { return sector_count_ > 0; }
@@ -80,6 +81,7 @@ class SectorAllocator {
     bool session_run(SectorOwner owner, uint32_t above_sequence, SessionRun& run) const;
     bool session_sector(SectorOwner owner, uint32_t session_id, uint32_t index,
                         uint32_t& sector) const;
+    uint32_t unused_session_id(SectorOwner owner, uint32_t wanted) const;
 
    private:
     struct Spare {
@@ -91,6 +93,11 @@ class SectorAllocator {
     struct Recycled {
         uint32_t session_id{0};
         uint32_t sectors{0};
+    };
+
+    struct Writing {
+        uint32_t session_id{0};
+        bool open{false};
     };
 
     struct Match {
@@ -107,6 +114,7 @@ class SectorAllocator {
     void take(uint32_t sector, SectorOwner owner, uint32_t session_id, bool session_start);
     void note_taken(uint32_t sector);
     void note_recycled(SectorOwner owner, uint32_t session_id);
+    void forget_recycled(SectorOwner owner, uint32_t session_id);
     bool owns_session(SectorOwner owner, uint32_t session_id) const;
     uint32_t matching_up_to(const Match& match, uint32_t sequence) const;
     bool lowest_above(const Match& match, uint32_t above, uint32_t& sector,
@@ -117,6 +125,7 @@ class SectorAllocator {
     const SectorTable table_;
     uint32_t lost_sectors_[2]{};
     Recycled recycled_[2]{};
+    Writing writing_[2]{};
     Spare spares_[2]{};
     uint32_t sector_count_{0};
     uint32_t floor_sectors_{0};
@@ -125,6 +134,6 @@ class SectorAllocator {
     bool claimed_{false};
 };
 
-}  // namespace skyblip::store
+}
 
 #endif

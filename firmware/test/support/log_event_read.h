@@ -1,5 +1,3 @@
-// Harness, not a test: the decoder of the flight log's event records. The device never reads one
-// back.
 #ifndef SKYBLIP_TEST_SUPPORT_LOG_EVENT_READ_H
 #define SKYBLIP_TEST_SUPPORT_LOG_EVENT_READ_H
 
@@ -59,7 +57,6 @@ inline void decode_target(const uint8_t* raw, LogTarget& out) {
     out.heard_s = wire::get_uint16(raw + 20);
 }
 
-// INFO: fc 15oct26 Unsupported for a fix or an unknown kind, so neither is read as the other
 inline Status decode_log_event(const uint8_t* raw, uint32_t base_utc_s, LogEvent& out) {
     LogRecord fix{};
     const Status slot = decode_log_record(raw, base_utc_s, fix);
@@ -79,6 +76,6 @@ inline Status decode_log_event(const uint8_t* raw, uint32_t base_utc_s, LogEvent
     return Status::Ok;
 }
 
-}  // namespace skyblip::flight
+}
 
 #endif

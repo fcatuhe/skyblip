@@ -48,7 +48,6 @@ class ReleaseDraftTest < Minitest::Test
     end
   end
 
-  # Before one release carried every product, Bravo's were tagged bravo-v*.
   def test_a_release_after_only_product_releases_lets_github_choose_where_the_notes_start
     Dir.mktmpdir do |root|
       run = draft(root, tags: %w[bravo-v0.2.0], generated: "## What's Changed\n* content: scope the pledge by @fcatuhe in https://github.com/fcatuhe/skyblip/pull/2\n")

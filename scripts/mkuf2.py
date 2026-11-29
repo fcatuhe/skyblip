@@ -1,30 +1,11 @@
 #!/usr/bin/env python3
-"""Build a board's drag-and-drop .uf2 install image, and refuse a dangerous one.
-
-    mkuf2.py <board> <out.uf2> <in1.hex> [in2.hex ...]
-
-It merges MCUboot and the signed, confirmed application. Sysbuild's own merge
-takes the unconfirmed image, which a bootloader-written slot0 would revert on
-the second boot. The .uf2 stays the only install artifact: a Nordic DFU package
-stores a real bank_0_crc, which the first MCUboot swap breaks, leaving the unit
-in the factory bootloader's DFU mode.
-
-The factory bootloader writes any address from 0x001000 to 0x0EA000 without
-complaint (Adafruit_nRF52_Bootloader src/usb/uf2/uf2cfg.h), so the image is
-refused against the board's WINDOWS entry when a block falls:
-
-  * below the SoftDevice's end, where it would erase the factory MBR and SoftDevice
-  * at or above USER_FLASH_END, which the bootloader silently drops, truncating the image
-  * at or above the bootloader's start, where it would remove the recovery path
-
-The .uf2 also writes 0xFF over the bytes of slot0's last sector the image leaves
-out, so a stale swap status from a Bluetooth update cannot hang MCUboot.
-"""
 import os
 import pathlib
 import subprocess
 import sys
 from typing import NamedTuple
+
+USAGE = "usage: mkuf2.py <board> <out.uf2> <in1.hex> [in2.hex ...]"
 
 UF2_FAMILY_NRF52840 = "0xADA52840"
 
@@ -36,16 +17,13 @@ class Window(NamedTuple):
     softdevice: str
 
 
-# INFO: fc 15nov26 one nRF52840 page at slot0's end holds MCUboot's trailer and swap status: test_mkuf2.py
 TRAILER_SECTOR_BYTES = 0x1000
 MCUBOOT_MAGIC = bytes.fromhex("77c295f360d2ef7f3552500f2cb67980")
-# INFO: fc 15nov26 imgtool --confirm sets image_ok, the 8-byte field just below the magic at BOOT_MAX_ALIGN 8
 IMAGE_OK_FROM_END = 24
 IMAGE_OK_SET = 0x01
 
 WINDOWS = {
     "t_echo_plus": Window(0x00026000, 0x000EA000, 0x000F4000, "S140 6.1.1"),
-    # INFO: fc 12nov26 the X1's factory files confirm 0x27000 and 0xEA000, 0xF4000 is from source only: meshtracker_x1/factory/README.md
     "meshtracker_x1": Window(0x00027000, 0x000EA000, 0x000F4000, "S140 7.3.0"),
 }
 
@@ -122,7 +100,6 @@ def blank_trailer_sector(byte_map, window):
 
 
 def zephyr_uf2conv():
-    # INFO: fc 20nov26 the fallbacks cover both west layouts: topdir at the repo root, or the repo inside the topdir
     candidates = []
     if os.environ.get("ZEPHYR_BASE"):
         candidates.append(pathlib.Path(os.environ["ZEPHYR_BASE"]))
@@ -166,7 +143,7 @@ def check_window(ranges, window):
 
 def main():
     if len(sys.argv) < 4:
-        print(__doc__)
+        print(USAGE)
         return 2
     board = sys.argv[1]
     if board not in WINDOWS:

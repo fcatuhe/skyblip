@@ -357,6 +357,6 @@ class Bhi260 : public io::I2c {
     size_t status_position_{0};
 };
 
-}  // namespace skyblip::models
+}
 
 #endif

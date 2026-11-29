@@ -30,7 +30,6 @@
   justify-items: center;
   padding-inline-start: var(--space-m);
 }
-/* The controls named beside the case, outside it: the pad over its top edge, the keys off its left. */
 .simulator .sb-mark {
   position: absolute;
   font-family: var(--font-mono);
@@ -46,7 +45,6 @@
   inset-inline-start: calc(13.5% + 17.3% / 2);
   translate: -50% 0;
 }
-/* INFO: fc 08oct26 physical sides, logical ones turn with this element's vertical writing mode */
 .simulator :is(.sb-mark--reset, .sb-mark--button) {
   right: calc(100% + 5px + var(--space-2xs));
   height: calc(var(--sb-glass) * 0.14);

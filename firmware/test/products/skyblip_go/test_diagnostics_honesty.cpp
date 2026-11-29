@@ -1,4 +1,3 @@
-// Four facts a replayed corpus would have read as true: the tap that gathers them decides here.
 #include <vector>
 
 #include "core/diagnostics/payload.h"
@@ -29,7 +28,6 @@ bool last_of(const std::vector<diagnostics::Record>& records, T& out) {
     return found;
 }
 
-// One service over null roles, its state written by hand: no board re-deriving what a case says.
 struct ServiceRig {
     platform::host::Clock clock;
     platform::host::Identity identity{platform::host::Identity::kSerial};
@@ -46,12 +44,12 @@ struct ServiceRig {
     uint8_t aircraft_type{go::kAircraftTypeLight};
     common::OwnshipService ownship{context, aircraft_type};
     uint32_t aircraft_address{};
+    uint32_t flarm_id{};
     traffic::VersionTable versions{};
-    go::TrafficService traffic{context, bus.rf, aircraft_address, versions};
+    go::TrafficService traffic{context, bus.rf, aircraft_address, flarm_id, versions};
 
     ServiceRig() { recorder.arm(); }
 
-    // A receiver holding station: each solution predicts the next exactly, so the settle converges.
     void solve(uint32_t now_ms) {
         gnss::GnssSolution fix{};
         fix.fix_valid = true;
@@ -73,9 +71,8 @@ struct ServiceRig {
     uint32_t updates{0};
 };
 
-}  // namespace
+}
 
-// The gate the transmitter reads: a corpus that dates it a pass late misdates why a burst went out.
 TEST_CASE("diagnostics gnss: the settle gate recorded is this pass's, not the one before it") {
     ServiceRig rig;
     bool settled_before = false;
@@ -99,7 +96,6 @@ TEST_CASE("diagnostics gnss: the settle gate recorded is this pass's, not the on
     REQUIRE(crossed);
 }
 
-// The seconds a receiver drops while its PPS keeps ticking: the clock still dates them.
 TEST_CASE(
     "diagnostics burst: a second the anchored clock dated is never recorded as boot-relative") {
     ServiceRig rig;
@@ -136,7 +132,6 @@ TEST_CASE(
     CHECK(pps.since_edge_ms > timing::kPpsHoldoverMs);
 }
 
-// Recorded before the alarm navigated, the page is the one the pilot was taken off.
 TEST_CASE(
     "diagnostics screen: the page recorded is the one the alarm put up, not the one it replaced") {
     ScreenRig rig;

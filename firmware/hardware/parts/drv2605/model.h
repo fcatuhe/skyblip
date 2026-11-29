@@ -7,8 +7,6 @@
 
 namespace skyblip::models {
 
-// INFO: fc 20nov26 the enable pin alone never moves the motor, so drive() stays zero until a mode
-// and a value are set
 class Drv2605 : public io::I2c, public io::Gpio, public io::Delay {
    public:
     static constexpr uint8_t kAddress = 0x5A;
@@ -83,8 +81,6 @@ class Drv2605 : public io::I2c, public io::Gpio, public io::Delay {
         return !erm_selected() && (registers[kRegisterControl3] & 0x01) == 0;
     }
 
-    // INFO: fc 20nov26 real-time playback holds its value, while a waveform sequence moves only
-    // while GO is set
     uint8_t drive() const {
         if (standby()) return 0;
         if (mode() == kModeRealTimePlayback) return registers[kRegisterRealTimePlaybackInput];
@@ -160,6 +156,6 @@ class Drv2605 : public io::I2c, public io::Gpio, public io::Delay {
     }
 };
 
-}  // namespace skyblip::models
+}
 
 #endif

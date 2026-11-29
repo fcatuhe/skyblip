@@ -8,7 +8,6 @@ namespace skyblip::flight {
 
 namespace {
 
-// INFO: fc 20nov26 ICAO troposphere, h = 44330.77 * (1 - (p/101325)^0.190263), in cm, within 24 cm
 constexpr uint32_t kTableLowestPa = 26000;
 constexpr uint32_t kStepPa = 500;
 
@@ -41,7 +40,7 @@ constexpr uint32_t kStepMpa = kStepPa * kMillipascalsPerPascal;
 
 constexpr int32_t altitude_mm_at(int i) { return kAltitudeCm[i] * 10; }
 
-}  // namespace
+}
 
 int32_t pressure_to_altitude_mm(uint32_t pressure_mpa) {
     if (pressure_mpa <= kTableLowestMpa) return altitude_mm_at(0);
@@ -87,7 +86,6 @@ bool climb_mm_s_from_altitude(int32_t altitude_mm_now, int32_t altitude_mm_then,
     return true;
 }
 
-// INFO: fc 22nov26 the height nearest the window back, since a source's instants jitter by a pass
 bool ClimbWindow::observe(int32_t altitude_mm, uint32_t at_ms, int32_t& out_mm_s) {
     const Height* then = nullptr;
     uint32_t then_off_ms = UINT32_MAX;
@@ -111,4 +109,4 @@ bool ClimbWindow::observe(int32_t altitude_mm, uint32_t at_ms, int32_t& out_mm_s
     return measured;
 }
 
-}  // namespace skyblip::flight
+}

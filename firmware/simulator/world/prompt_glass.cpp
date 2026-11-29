@@ -49,7 +49,6 @@ constexpr NamedProfile kProfiles[] = {{"full", comms::CaptureProfile::Full},
                                       {"flight_run", comms::CaptureProfile::FlightRun},
                                       {"stop", comms::CaptureProfile::Stop}};
 
-// INFO: fc 15nov26 the page sends the profile it asked for and the flights the dump said it erases
 bool capture_detail(const char* argument, char* out) {
     const char* colon = std::strchr(argument, ':');
     if (colon == nullptr) return false;
@@ -66,7 +65,6 @@ bool capture_detail(const char* argument, char* out) {
     return false;
 }
 
-// INFO: fc 16nov26 the page names the Bravo as it advertises it, four upper hex digits
 bool pair_detail(const char* argument, char* out) {
     constexpr size_t kTagDigits = 4;
     if (std::strlen(argument) != kTagDigits) return false;
@@ -90,8 +88,6 @@ bool applied(go::Settings& settings, const char* json) {
     return go::apply_settings(settings, reader) == Status::Ok;
 }
 
-// INFO: fc 17nov26 any pin stands for the pairing, since the alarm row reads only whether there is
-// one
 constexpr events::BluetoothAddress kAnyBravo{1, {1, 0, 0, 0, 0, 0xC0}};
 
 bool settings_detail(const char* set, const char* settings, PromptUnit unit, char* out,
@@ -104,7 +100,6 @@ bool settings_detail(const char* set, const char* settings, PromptUnit unit, cha
     return go::describe_settings_changes(from, to, out, capacity, unit.sounds) > 0;
 }
 
-// INFO: fc 14nov26 a screen reader hears the page's words in reading order, the keys last
 void say(char* out, int capacity, const char* title, const char* detail, uint32_t seconds_left) {
     char text[kPromptWordsBytes];
     int written = format_string(text, title);
@@ -131,7 +126,7 @@ void say(char* out, int capacity, const char* title, const char* detail, uint32_
     out[capacity - 1] = 0;
 }
 
-}  // namespace
+}
 
 bool draw_prompt(go::Glass& glass, const char* prompt, const char* argument, const char* settings,
                  uint32_t seconds_left, char* words, int words_capacity, PromptUnit unit) {
@@ -161,4 +156,4 @@ bool draw_prompt(go::Glass& glass, const char* prompt, const char* argument, con
     return true;
 }
 
-}  // namespace skyblip::simulator
+}

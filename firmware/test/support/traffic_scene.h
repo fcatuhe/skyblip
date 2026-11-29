@@ -1,4 +1,3 @@
-// Harness, not a test: own-ship in the air, the aircraft around it, and the reports they send.
 #ifndef SKYBLIP_TEST_SUPPORT_TRAFFIC_SCENE_H
 #define SKYBLIP_TEST_SUPPORT_TRAFFIC_SCENE_H
 
@@ -24,8 +23,6 @@ inline model::Ownship flying(int speed_mps, int track_deg, int16_t turn_dps = 0,
     return own;
 }
 
-// Placed by offset from own-ship, so a case reads as the picture out of the
-// canopy rather than as two coordinates.
 inline model::AircraftObservation target_at(const model::Ownship& own, int north_m, int east_m,
                                             int up_m, int speed_mps, int track_deg,
                                             uint32_t at_ms = 0) {
@@ -75,6 +72,6 @@ inline model::AircraftObservation parked(uint32_t address, uint8_t address_mappi
     return parked_observation;
 }
 
-}  // namespace skyblip
+}
 
 #endif

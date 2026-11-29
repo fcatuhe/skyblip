@@ -28,8 +28,6 @@ class Indicator : public ports::Indicator {
         drive(blue_, colour == indication::Colour::Blue);
     }
 
-    // INFO: fc 20nov26 active-low LEDs held high would feed the collapsed rail, so park()
-    // disconnects them: hardware/README.md
     void park() override {
         show(indication::Colour::None);
         release(green_);
@@ -38,8 +36,6 @@ class Indicator : public ports::Indicator {
     }
 
    private:
-    // INFO: fc 20nov26 reconfigured on every call, which costs the same as set and makes park()
-    // reversible
     static void drive(const struct gpio_dt_spec& pin, bool on) {
         if (pin.port == nullptr) return;
         gpio_pin_configure_dt(&pin, on ? GPIO_OUTPUT_ACTIVE : GPIO_OUTPUT_INACTIVE);
@@ -55,6 +51,6 @@ class Indicator : public ports::Indicator {
     struct gpio_dt_spec blue_;
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

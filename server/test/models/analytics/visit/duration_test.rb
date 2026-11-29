@@ -23,7 +23,6 @@ class Analytics::Visit::DurationTest < ActiveSupport::TestCase
       event("$view", 360)
     ]
 
-    # visible 0→60 (60s) + visible 300→360 (60s) = 120s
     assert_equal 120, duration_for(events).in_seconds
   end
 
@@ -46,7 +45,6 @@ class Analytics::Visit::DurationTest < ActiveSupport::TestCase
       event("$view", 250)
     ]
 
-    # visible 0→30 (30s) + 100→130 (30s) + 200→250 (50s) = 110s
     assert_equal 110, duration_for(events).in_seconds
   end
 
@@ -57,7 +55,6 @@ class Analytics::Visit::DurationTest < ActiveSupport::TestCase
       event("$pagehide", 300)
     ]
 
-    # visible 0→45 (45s), hidden rest
     assert_equal 45, duration_for(events).in_seconds
   end
 
@@ -68,7 +65,6 @@ class Analytics::Visit::DurationTest < ActiveSupport::TestCase
       event("$visibilitychange", 60, state: "hidden")
     ]
 
-    # pagehide closes the span at 60s, hidden is a no-op
     assert_equal 60, duration_for(events).in_seconds
   end
 
@@ -79,7 +75,6 @@ class Analytics::Visit::DurationTest < ActiveSupport::TestCase
       event("$pagehide", 60)
     ]
 
-    # hidden closes the span at 60s, pagehide is a no-op
     assert_equal 60, duration_for(events).in_seconds
   end
 
@@ -91,7 +86,6 @@ class Analytics::Visit::DurationTest < ActiveSupport::TestCase
       event("$view", 160)
     ]
 
-    # visible 0→30 (30s) + 100→160 (60s) = 90s
     assert_equal 90, duration_for(events).in_seconds
   end
 

@@ -6,7 +6,6 @@
 
 namespace skyblip::common {
 
-// INFO: fc 19nov26 a reader, not a service: it copies counters only the product reaches
 template <class Product, class Group>
 class DiagnosticsCollector {
    public:
@@ -55,6 +54,6 @@ class DiagnosticsCollector {
     bool started_{false};
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

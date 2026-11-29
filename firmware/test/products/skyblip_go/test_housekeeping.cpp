@@ -1,8 +1,3 @@
-// The housekeeping a device needs to survive being switched on, wired up to the
-// real product on the host platform: the way out (long press, cutoff, link), the
-// gauge that acts rather than reports, and the loop's half of the watchdog.
-// Nothing here is mocked below the services - the same board, the same service
-// list, the same part models the silicon build uses.
 #include <cstring>
 
 #include "core/events/link.h"
@@ -16,9 +11,6 @@
 
 using namespace skyblip;
 
-// D4: the way out. The radio is asked to sleep, the panel is parked, and only
-// then are the rails allowed to drop - and not while the button is still down.
-
 TEST_CASE("product: a long press parks the radio and the panel, then asks for the rails" *
           doctest::test_suite("main")) {
     HousekeepingRig rig;
@@ -30,24 +22,18 @@ TEST_CASE("product: a long press parks the radio and the panel, then asks for th
     rig.hold_button(power::kLongPressHoldMs + 200);
     CHECK(rig.product.shutdown().reason() == power::ShutdownReason::LongPress);
     CHECK(rig.product.shutdown().phase() == power::ShutdownPhase::Parking);
-    // A receiver armed through most of every second is what flattens the pack,
-    // so it is the first thing told to stop.
     CHECK(rig.product.board().rf().sleeps() == 1);
     CHECK_FALSE(rig.product.screen().powered());
     CHECK(rig.platform.chips().epd.last_full);
 
-    // Still held: the rails must not go, or a level-sensed wake pin brings the
-    // device straight back up.
     rig.hold_button(power::kParkSettleMs + 1000);
     CHECK_FALSE(rig.product.ready_to_power_off());
-    // The park frame has had its seconds by now, so the panel is asleep before the rails go.
     CHECK_FALSE(rig.platform.chips().epd.powered);
 
-    rig.hold_button(power::kReleaseSettleMs + 200, /*down=*/false);
+    rig.hold_button(power::kReleaseSettleMs + 200, false);
     CHECK(rig.product.ready_to_power_off());
 }
 
-// Rails cut mid-frame leave the ink half-driven, and in the sun it goes on developing.
 TEST_CASE("product: the rails wait for the park frame, not only for the park window") {
     HousekeepingRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -58,18 +44,17 @@ TEST_CASE("product: the rails wait for the park frame, not only for the park win
     REQUIRE(rig.product.shutdown().phase() == power::ShutdownPhase::Parking);
     rig.platform.chips().epd.busy_stuck = true;
 
-    rig.hold_button(power::kParkSettleMs, /*down=*/false);
-    rig.hold_button(power::kReleaseSettleMs + 200, /*down=*/false);
+    rig.hold_button(power::kParkSettleMs, false);
+    rig.hold_button(power::kReleaseSettleMs + 200, false);
     CHECK_FALSE(rig.product.ready_to_power_off());
     CHECK(rig.platform.chips().epd.powered);
 
     rig.platform.chips().epd.busy_stuck = false;
-    rig.hold_button(200, /*down=*/false);
+    rig.hold_button(200, false);
     CHECK(rig.product.ready_to_power_off());
     CHECK_FALSE(rig.platform.chips().epd.powered);
 }
 
-// The silicon executor parks on its own thread, and one that never does must not keep a unit awake.
 TEST_CASE("product: the rails wait for the radio to park, and go at the ceiling if it never does") {
     HousekeepingRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -78,18 +63,17 @@ TEST_CASE("product: the rails wait for the radio to park, and go at the ceiling 
     rig.product.board().rf().defer_park = true;
 
     rig.hold_button(power::kLongPressHoldMs + 200);
-    rig.hold_button(power::kParkSettleMs, /*down=*/false);
-    rig.hold_button(power::kReleaseSettleMs + 200, /*down=*/false);
+    rig.hold_button(power::kParkSettleMs, false);
+    rig.hold_button(power::kReleaseSettleMs + 200, false);
     REQUIRE_FALSE(rig.platform.chips().epd.powered);
     CHECK_FALSE(rig.product.ready_to_power_off());
     CHECK(rig.product.board().rf().abandons() == 0);
 
-    rig.hold_button(go::kRadioParkCeilingMs + 100, /*down=*/false);
+    rig.hold_button(go::kRadioParkCeilingMs + 100, false);
     CHECK(rig.product.ready_to_power_off());
     CHECK(rig.product.board().rf().abandons() == 1);
 }
 
-// The executor on silicon parks a few milliseconds after it is asked, which is the common case.
 TEST_CASE("product: a radio that parks before the ceiling ends the wait without an abandon") {
     HousekeepingRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -98,17 +82,39 @@ TEST_CASE("product: a radio that parks before the ceiling ends the wait without 
     rig.product.board().rf().defer_park = true;
 
     rig.hold_button(power::kLongPressHoldMs + 200);
-    rig.hold_button(power::kParkSettleMs, /*down=*/false);
-    rig.hold_button(power::kReleaseSettleMs + 200, /*down=*/false);
+    rig.hold_button(power::kParkSettleMs, false);
+    rig.hold_button(power::kReleaseSettleMs + 200, false);
     REQUIRE_FALSE(rig.product.ready_to_power_off());
 
     rig.product.board().rf().finish_park();
-    rig.hold_button(50, /*down=*/false);
+    rig.hold_button(50, false);
     CHECK(rig.product.ready_to_power_off());
     CHECK(rig.product.board().rf().abandons() == 0);
 }
 
-// The board probed in its constructor, and the product is a global built before the watchdog arms.
+TEST_CASE("product: a press while the radio parks holds the rails until the button is up again") {
+    HousekeepingRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.run(0, 1000);
+    rig.now_ms = 1000;
+    rig.product.board().rf().defer_park = true;
+
+    rig.hold_button(power::kLongPressHoldMs + 200);
+    rig.hold_button(power::kParkSettleMs, false);
+    rig.hold_button(power::kReleaseSettleMs + 200, false);
+    REQUIRE(rig.product.shutdown().phase() == power::ShutdownPhase::Off);
+
+    rig.hold_button(100);
+    rig.product.board().rf().finish_park();
+    rig.hold_button(50);
+    CHECK_FALSE(rig.product.ready_to_power_off());
+
+    rig.hold_button(power::kReleaseSettleMs / 2, false);
+    CHECK_FALSE(rig.product.ready_to_power_off());
+    rig.hold_button(power::kReleaseSettleMs, false);
+    CHECK(rig.product.ready_to_power_off());
+}
+
 TEST_CASE("product: building the product touches no part, and setup probes the parts") {
     HousekeepingRig rig;
     const models::Bme280& barometer = rig.platform.barometer().chip;
@@ -127,7 +133,6 @@ TEST_CASE("product: building the product touches no part, and setup probes the p
                      ports::Capability::Rf | ports::Capability::Barometer));
 }
 
-// A radio that answered the probe and then refused bring-up has no executor to wait for.
 TEST_CASE("product: a radio that failed bring-up powers off with no wait and no abandon") {
     HousekeepingRig rig;
     rig.platform.chips().radio.fail_calibration = parts::sx1262::kErrorPllCalibration;
@@ -138,13 +143,12 @@ TEST_CASE("product: a radio that failed bring-up powers off with no wait and no 
     rig.product.board().rf().defer_park = true;
 
     rig.hold_button(power::kLongPressHoldMs + 200);
-    rig.hold_button(power::kParkSettleMs, /*down=*/false);
-    rig.hold_button(power::kReleaseSettleMs + 200, /*down=*/false);
+    rig.hold_button(power::kParkSettleMs, false);
+    rig.hold_button(power::kReleaseSettleMs + 200, false);
     CHECK(rig.product.ready_to_power_off());
     CHECK(rig.product.board().rf().abandons() == 0);
 }
 
-// The unit as flashed paged under the thumb, two seconds before the rails went.
 TEST_CASE("product: the hold that switches the device off does not page first") {
     HousekeepingRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -156,15 +160,11 @@ TEST_CASE("product: the hold that switches the device off does not page first") 
     CHECK(rig.product.shutdown().reason() == power::ShutdownReason::LongPress);
     CHECK(rig.product.screen().page() == page);
 
-    rig.hold_button(300, /*down=*/false);
+    rig.hold_button(300, false);
     CHECK(rig.product.screen().page() == page);
-    // Nor does it open the settings on the way out: a hold is never a press.
     CHECK(rig.product.screen().mode() == go::Mode::Page);
 }
 
-// D4 over the link: the same road, from a phone instead of a thumb.
-
-// The product spends a confirmed cold start on the receiver, once, and keeps flying.
 TEST_CASE("product: a confirmed gnss_cold_start restarts the receiver once") {
     HousekeepingRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -191,8 +191,6 @@ TEST_CASE("product: a confirmed power_off over the link parks the device like a 
 
     rig.send("{\"command\":\"power_off\"}");
     rig.run(1000, 1500);
-    // Asking is not doing: the request is still waiting for the confirmation
-    // the device demands, and nothing has moved.
     CHECK(rig.config().pending() == common::Pending::PowerOff);
     CHECK_FALSE(rig.product.shutdown().going_down());
     CHECK(rig.product.board().rf().sleeps() == 0);
@@ -204,11 +202,8 @@ TEST_CASE("product: a confirmed power_off over the link parks the device like a 
     CHECK(rig.product.board().rf().sleeps() == 1);
     CHECK_FALSE(rig.product.screen().powered());
 
-    // The latch is consumed, not left standing: a device that came back up with
-    // it set would power itself off again.
     CHECK_FALSE(taken(rig.config()));
 
-    // No button was ever down, so there is no release to wait for.
     rig.run(2000, 2000 + power::kParkSettleMs + power::kReleaseSettleMs + 500);
     CHECK(rig.product.ready_to_power_off());
 }
@@ -223,13 +218,10 @@ TEST_CASE("product: an unconfirmed power_off over the link turns nothing off") {
     CHECK(rig.product.screen().powered());
     CHECK(rig.product.board().rf().sleeps() == 0);
 
-    // And one that was cancelled stays cancelled.
     rig.config().cancel();
     rig.run(5000, 8000);
     CHECK_FALSE(rig.product.shutdown().going_down());
 
-    // Airborne, the device refuses to arm it at all: a link request cannot land
-    // an aircraft.
     HousekeepingRig flying;
     REQUIRE(flying.setup() == Status::Ok);
     flying.airborne();
@@ -251,8 +243,6 @@ TEST_CASE("product: a page tap is not a power-off") {
     CHECK(rig.product.board().rf().sleeps() == 0);
 }
 
-// D3: the acting half of the gauge, wired up.
-
 TEST_CASE("product: a cell at its cutoff takes the device down on its own" *
           doctest::test_suite("main")) {
     HousekeepingRig rig;
@@ -271,7 +261,6 @@ TEST_CASE("product: a cell at its cutoff takes the device down on its own" *
     CHECK(rig.product.ready_to_power_off());
 }
 
-// The ratchet: switched off at the cutoff, pressed back on, flattened a bit more.
 TEST_CASE("product: a cell too flat to run refuses the boot instead of spending it") {
     HousekeepingRig rig;
     rig.platform.battery().divider_mv = power::kBootLockoutMv - 1;
@@ -292,7 +281,6 @@ TEST_CASE("product: a cell too flat to run refuses the boot instead of spending 
     CHECK(healthy.product.boot_path() == power::BootPath::Run);
 }
 
-// A unit that failed its self test runs no services, so nothing else watches it.
 TEST_CASE("product: a device that cannot fly still switches itself off on a flat cell") {
     constexpr ports::Capabilities kNoGnss = static_cast<ports::Capabilities>(
         static_cast<uint32_t>(platform::host::Platform::kFullyFitted) &
@@ -316,14 +304,10 @@ TEST_CASE("product: critical comes before the cutoff, and a floating sense never
     REQUIRE(warned.setup() == Status::Ok);
     warned.platform.battery().divider_mv = 3400;
     warned.run(0, 8000);
-    // The level is published on the bus, which is where the status page reads
-    // it: nothing downstream compares millivolts a second time.
     CHECK(warned.state().power.level == power::PowerLevel::Critical);
     CHECK_FALSE(warned.product.power().cutoff());
     CHECK_FALSE(warned.product.shutdown().going_down());
 
-    // An unconnected divider drifts near zero. It must not switch a device off
-    // in someone's hand.
     HousekeepingRig floating;
     REQUIRE(floating.setup() == Status::Ok);
     floating.platform.battery().divider_mv = 200;
@@ -332,8 +316,6 @@ TEST_CASE("product: critical comes before the cutoff, and a floating sense never
     CHECK_FALSE(floating.product.power().cutoff());
     CHECK_FALSE(floating.product.shutdown().going_down());
 }
-
-// D1: the loop's half of the watchdog, at product scale.
 
 TEST_CASE("product: the loop feeds the watchdog while it is flying and through a shutdown") {
     HousekeepingRig rig;
@@ -344,8 +326,6 @@ TEST_CASE("product: the loop feeds the watchdog while it is flying and through a
         CHECK(rig.product.may_feed_watchdog(now_ms));
     }
 
-    // A device that is deliberately going down is doing what it was told: a
-    // held button must not turn a power-off into a watchdog reboot.
     rig.now_ms = 3 * runtime::kServiceSilenceCeilingMs;
     rig.hold_button(power::kLongPressHoldMs + 200);
     REQUIRE(rig.product.shutdown().going_down());

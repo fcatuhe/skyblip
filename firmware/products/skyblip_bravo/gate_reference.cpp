@@ -9,9 +9,8 @@ namespace {
 constexpr int64_t kSecondMs = 1000;
 constexpr int64_t kLastMillisecondOfSecond = 999;
 
-}  // namespace
+}
 
-// INFO: fc 11nov26 the claim's earliest instant against Bravo's latest, so an unknown phase ages it
 void GateReference::hear(const comms::PeerClaim& claim, const diagnostics::Instant& at,
                          uint32_t now_ms) {
     claim_ = claim;
@@ -61,11 +60,10 @@ uint32_t GateReference::aircraft_address(uint32_t bravo_aircraft_address) const 
     return go_aircraft_address_ != 0 ? go_aircraft_address_ : bravo_aircraft_address;
 }
 
-// INFO: fc 11nov26 a claim the Go wrote without UTC cannot be dated, so it is never the reference
 bool GateReference::fresh(uint32_t age_ms, uint32_t now_ms) const {
     if (!heard_ || !claim_.utc_valid) return false;
     const uint64_t total_ms = static_cast<uint64_t>(age_ms) + transit_ms_ + (now_ms - heard_ms_);
     return total_ms <= kClaimMaxAgeMs;
 }
 
-}  // namespace skyblip::bravo
+}

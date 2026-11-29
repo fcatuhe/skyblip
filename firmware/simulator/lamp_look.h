@@ -6,7 +6,6 @@
 
 namespace skyblip::simulator {
 
-// INFO: fc 09nov26 a 30 ms wink can fall between two browser frames, so a look keeps it
 class LampLook {
    public:
     explicit LampLook(const platform::host::Indicator& indicator) : indicator_(indicator) {}
@@ -27,6 +26,6 @@ class LampLook {
     indication::Colour lit_since_look_{indication::Colour::None};
 };
 
-}  // namespace skyblip::simulator
+}
 
 #endif

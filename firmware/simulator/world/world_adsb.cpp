@@ -7,17 +7,12 @@ namespace skyblip::simulator {
 
 namespace {
 
-// INFO: fc 13nov26 The 1090MHz Riddle Table 1.4: position and velocity 2 Hz, identification 0.2 Hz
 constexpr uint64_t kSquitterPeriodUs = 500000;
 constexpr uint64_t kIdentificationPeriodUs = 5000000;
-// INFO: fc 13nov26 the same table, still on the ground: position 0.2 Hz, identification 0.1 Hz
 constexpr uint64_t kStillPositionPeriodUs = 5000000;
 constexpr uint64_t kStillIdentificationPeriodUs = 10000000;
-// INFO: fc 13nov26 the world models no 1090 MHz path loss, so other squitters land at -70 dBm
 constexpr int8_t kSquitterLevelDbm = -70;
-// INFO: fc 25nov26 Bravo names a transponder from -30 dBm and 10 dB ahead, so ours clears both
 constexpr int8_t kAboardLevelDbm = -20;
-// INFO: fc 13nov26 the capability protocols/adsb/assembly.cpp reads: 4 on ground, 5 airborne
 constexpr uint8_t kGroundCapability = 4;
 constexpr uint8_t kAirborneCapability = 5;
 constexpr double kFeetPerMetre = 1 / 0.3048;
@@ -30,7 +25,6 @@ struct Due {
     uint64_t end{0};
 };
 
-// INFO: fc 13nov26 every instant phase + k * period in (from, to], so a long step loses none
 Due due(uint64_t from_us, uint64_t to_us, uint64_t period_us, uint64_t phase_us) {
     const auto sent_by = [&](uint64_t at_us) -> uint64_t {
         return at_us < phase_us ? 0 : (at_us - phase_us) / period_us + 1;
@@ -42,7 +36,7 @@ int32_t feet_of(double millimetres) {
     return static_cast<int32_t>(std::lround(millimetres / 1000.0 * kFeetPerMetre));
 }
 
-}  // namespace
+}
 
 void Sky::fly_1090(uint64_t now_us, const AdsbDatum& datum, models::Lr2021& radio) {
     if (squittering_)
@@ -123,4 +117,4 @@ void Sky::send(const adsb::Squitter& frame, int8_t level_dbm, models::Lr2021& ra
     if (radio.receive_air(air.chips, sizeof(air.chips), level_dbm)) adsb_heard_++;
 }
 
-}  // namespace skyblip::simulator
+}

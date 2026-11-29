@@ -37,7 +37,6 @@ class UnitTest < ActiveSupport::TestCase
     assert_equal 1, key.unit.serial
   end
 
-  # The admin page reads a key's updated_at as when it was last seen.
   test "a known device registering again with nothing new is seen again" do
     seen = unit_keys(:bound_active).slice(:version, :server_key_id, :release).symbolize_keys
 
@@ -124,7 +123,6 @@ class UnitTest < ActiveSupport::TestCase
     assert_equal "2001:db8:1:100::", Unit.network_of("2001:db8:1:1ff::1")
   end
 
-  # Docker on crooz hands Rails its gateway, 172.18.0.1, for every IPv6 client (#205).
   test "counts a private address toward no network, so the clients behind it do not share one cap" do
     assert_nil Unit.network_of("172.18.0.1")
     assert_nil Unit.network_of("::1")
@@ -159,7 +157,6 @@ class UnitTest < ActiveSupport::TestCase
     assert_equal 1, Unit.register(device_id: vectors["device_id"], public_key: vectors["unit_public_key"]).unit.serial
   end
 
-  # Two admin requests can load the same key; the later one must act on it as it is now.
   test "a promotion loaded before a revocation promotes nothing" do
     stale = Unit::Key.find(unit_keys(:contested_pending).id)
     unit_keys(:contested_pending).promote
@@ -170,7 +167,6 @@ class UnitTest < ActiveSupport::TestCase
     assert_nil units(:contested).reload.active_key
   end
 
-  # A development unit may go back to an older image, and its history must say so rather than fold it into the first stretch.
   test "a firmware signed again extends its stretch, and a unit back on an earlier one opens a new stretch" do
     unit = units(:bound)
     unit.attest_firmware(version: "0.3.0+1300", release: true)

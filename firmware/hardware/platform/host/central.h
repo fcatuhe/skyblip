@@ -13,7 +13,6 @@
 
 namespace skyblip::platform::host {
 
-// INFO: fc 11nov26 the Go's central on the host: the case, or a PairedLink, plays the air
 class Central : public ports::Central {
    public:
     Status scan(const ports::ScanDuty& duty, const char* name_prefix) override {
@@ -41,6 +40,11 @@ class Central : public ports::Central {
         if (!up_ || bytes.size() > payload_bytes_) {
             writes_refused++;
             return up_ ? Status::OutOfRange : Status::Down;
+        }
+        if (writes_to_block > 0) {
+            writes_to_block--;
+            writes_blocked++;
+            return Status::WouldBlock;
         }
         writes.emplace_back(reinterpret_cast<const char*>(bytes.data()), bytes.size());
         return Status::Ok;
@@ -77,7 +81,6 @@ class Central : public ports::Central {
         raise(event);
     }
 
-    // INFO: fc 11nov26 lost, refused or never made, as Zephyr's connected() with an error
     void drop() {
         events::CentralEvent event{};
         event.type = events::CentralEventType::Down;
@@ -100,6 +103,8 @@ class Central : public ports::Central {
     int scans{0};
     int connects{0};
     int writes_refused{0};
+    int writes_to_block{0};
+    int writes_blocked{0};
 
    private:
     void raise(const events::CentralEvent& event) {
@@ -115,6 +120,6 @@ class Central : public ports::Central {
     bool up_{false};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

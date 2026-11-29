@@ -24,7 +24,6 @@ size_t encode_fifo(uint8_t first_byte, const uint8_t* frame, uint8_t bytes, uint
     return 2 + 2u * bytes;
 }
 
-// INFO: fc 20nov26 a dead chip pair decodes to a wrong bit, so the short tail allows one
 constexpr int kSyncTailErrorsCeiling = 1;
 
 uint32_t tail_of(const uint8_t* data) {
@@ -56,7 +55,7 @@ bool uplink_packet(const uint8_t* data, size_t bytes) {
     return adsl::uplink_layout(data[0]).records >= 0;
 }
 
-}  // namespace
+}
 
 uint8_t frame_bytes(System system) {
     switch (system) {
@@ -115,7 +114,6 @@ bool receive_m_band(const uint8_t* chips, size_t chip_bytes, Frame& out) {
     out.system = system;
     shift_left(out.data, kRxFrameBytes, kSyncTailBits);
     shift_left(out.erasures, kRxFrameBytes, kSyncTailBits);
-    // INFO: fc 23nov26 chips beyond the shortest candidate may be noise after the burst ended
     for (uint8_t i = 0; i < guaranteed_bytes; i++)
         out.bad_chips = static_cast<uint16_t>(out.bad_chips + __builtin_popcount(out.erasures[i]));
     return true;
@@ -129,4 +127,4 @@ System receive_burst(model::Band band, const uint8_t* data, size_t bytes, Frame&
     return receive_m_band(data, bytes, out) ? out.system : System::Unknown;
 }
 
-}  // namespace skyblip::protocol
+}

@@ -25,21 +25,21 @@ const IMAGE_REFUSALS = {
   30: 'too_large',
 };
 
-// INFO: fc 26sep26 the ATT payloads of MTU 247 and 185, where Android and iOS commonly settle
 const SMALLER_WRITES = [244, 182, GATT_WRITE_BYTES];
 
 export const LINKED_PHASES = new Set(['ready', 'asking', 'confirming', 'uploading', 'installing']);
-// INFO: fc 11nov26 an install restarts the device in about thirty seconds, and a full image writes the hub for up to a minute more
 const RETURN_WITHIN_MS = 120_000;
 const BOOT_SECONDS_WRAP = 2 ** 32 / 1000;
 export const RETURN_EVERY_MS = 3_000;
+export const VERDICT_WITHIN_MS = 60_000;
 const EXPECTED_DROP = new Set(['installing', 'rebooting', 'recovering']);
 const BUSY = new Set(['asking', 'confirming', 'uploading']);
+const AWAITING_VERDICT = new Set(['asking', 'confirming']);
+const SELF_TIMED_TASKS = new Set(['fetch', 'browsers']);
 const NOTED_TASKS = new Set(['set', 'capture', 'pair']);
 const LANDING_REFUSALS = new Set(['nothing_staged', 'not_approved', 'wrong_key']);
 export const PROTOCOL_NAMES = { adsb: 'ADS-B', adsl: 'ADS-L', alptas: 'ALP-TAS' };
 const IDENTITY_REFUSALS = new Set(['unknown_command', 'small_mtu', 'no_version']);
-// INFO: fc 15nov26 unreadable is the unit's flash failing, which no image fixes
 const MOTION_SENSOR_WITHOUT_FIRMWARE = new Set(['missing', 'corrupt']);
 
 class LinkLost extends Error {
@@ -84,7 +84,6 @@ function identityOf(reply) {
   };
 }
 
-// INFO: fc 15nov26 firmware that names no bootloader keys has one, the key it runs
 export function trustedKeys(image) {
   return image?.bootloaderKeys ?? (image?.key ? [image.key] : null);
 }
@@ -105,7 +104,6 @@ function activationOf(reply) {
 
 function adviceOf({ image, file }) {
   if (!image) return null;
-  // INFO: fc 03oct26 before a file is chosen, the blob the device verified stands in for the release's pin
   const pin = file ? file.pin : image.imu;
   return fullImageNeeded(image.imu, pin) ? 'full' : 'base';
 }
@@ -115,7 +113,6 @@ function upgradeOf({ file, running }) {
   return compareVersions(parseVersion(file.version), parseVersion(running)) > 0;
 }
 
-// INFO: fc 15nov26 the dump's capture group, absent on a unit with no capture flash
 export function captureOf(dump, now = Date.now()) {
   const group = dump?.capture;
   if (!group) return null;
@@ -134,11 +131,11 @@ export function captureOf(dump, now = Date.now()) {
   };
 }
 
-// INFO: fc 25nov26 a session is named by the UTC second it opened, or by the second since boot, which wraps with the 32-bit millisecond clock
 function startedAtOf(session, uptime, now) {
   if (uptime === undefined) return null;
   if (session >= BOOT_SECONDS_WRAP) return session * 1000;
-  return now - Math.round(((uptime - session + BOOT_SECONDS_WRAP) % BOOT_SECONDS_WRAP) * 1000);
+  const since = (uptime - session + BOOT_SECONDS_WRAP) % BOOT_SECONDS_WRAP;
+  return now - (since > BOOT_SECONDS_WRAP / 2 ? 0 : Math.round(since * 1000));
 }
 
 function percentOf({ sent, total }) {
@@ -149,7 +146,6 @@ function settlingOf({ phase, image }) {
   return phase === 'ready' && (image?.state === 'probation' || image?.imu === 'writing');
 }
 
-// INFO: fc 15nov26 only a confirmed image counts: a base one on probation over such a motion sensor reverts by itself
 function motionSensorWithoutFirmwareOf({ image }) {
   return image?.state === 'confirmed' && MOTION_SENSOR_WITHOUT_FIRMWARE.has(image.imu);
 }
@@ -176,7 +172,7 @@ export class Updater {
   #dumpAsked = false;
   #dumpPending = false;
   #identityPending = false;
-  #windowOpen = false;
+  #windowVersion = null;
   #leaving = false;
   #choice = 0;
   #opening = null;
@@ -184,6 +180,7 @@ export class Updater {
   #returnEveryMs;
   #returnWithinMs;
   #returnTimer = null;
+  #verdictTimer = null;
   #trust;
   #attestation;
   #state = {
@@ -203,6 +200,7 @@ export class Updater {
     defaults: null,
     refusedOnDevice: false,
     file: null,
+    attempt: null,
     advice: null,
     upgrade: null,
     settling: false,
@@ -245,7 +243,6 @@ export class Updater {
 
   async connect() {
     if (!hasWebBluetooth()) return this.#set({ notice: { key: 'no_bluetooth' } });
-    // INFO: fc 11nov26 a second client on the same link would hear every reply twice, and an install would fail on it
     if (this.#device || this.#state.phase === 'connecting') return;
     if (this.#opening) return this.#opening;
     this.#stopReturn();
@@ -254,7 +251,6 @@ export class Updater {
     try {
       await this.#open();
     } catch (error) {
-      // INFO: fc 19nov26 Chrome answers NetworkError on a handle it lost track of, as on a page left open for hours, and only a new scan finds the device
       if (error.name === 'NetworkError' && !this.#device) this.#bluetoothDevice = null;
       return this.#set({ phase: 'offline', notice: error.name === 'NotFoundError' ? null : noticeOf(error) });
     }
@@ -321,7 +317,7 @@ export class Updater {
   clearImage() {
     this.#choice++;
     this.#image = null;
-    this.#set({ file: null, notice: null });
+    this.#set({ file: null, attempt: null, notice: null });
   }
 
   async choose(bytes, name, { channel = null } = {}) {
@@ -329,7 +325,7 @@ export class Updater {
     const choice = ++this.#choice;
     if (!image) {
       this.#image = null;
-      return this.#set({ file: null, notice: { key: 'not_image' } });
+      return this.#set({ file: null, attempt: null, notice: { key: 'not_image' } });
     }
     const sha = await sha256(bytes);
     if (choice !== this.#choice) return;
@@ -339,7 +335,7 @@ export class Updater {
     const file = { name, version: versionText(image.version), channel, bytes: bytes.length, key: image.key, sha: hex(sha.subarray(0, 8)), ...image.imu };
     this.#key = image.key;
     this.#product = image.product;
-    this.#set({ file, notice: this.#needsFull(file) ? { key: 'needs_full' } : null });
+    this.#set({ file, attempt: null, notice: this.#needsFull(file) ? { key: 'needs_full' } : null });
   }
 
   async install() {
@@ -347,9 +343,11 @@ export class Updater {
     if (this.inFlight) return this.#set({ notice: { key: 'in_flight' } });
     const refusal = this.#refusal();
     if (refusal) return this.#set({ notice: { key: refusal } });
-    this.#set({ notice: null });
-    if (this.#windowOpen) return this.#upload();
-    return this.#ask('dfu', { version: versionText(this.#version) });
+    const version = versionText(this.#version);
+    this.#set({ notice: null, attempt: { version, restarted: false } });
+    if (this.#windowVersion === version) return this.#upload();
+    this.#windowVersion = null;
+    return this.#ask('dfu', { version });
   }
 
   recover() {
@@ -374,10 +372,8 @@ export class Updater {
     return this.#send({ command: 'get' });
   }
 
-  // INFO: fc 17nov26 a Go answers pair once it starts and paired once both sides hold the pin, a Bravo only pair
   pair(tag) {
     if (this.inFlight) return this.#set({ notice: { key: 'in_flight', during: 'pair' } });
-    // INFO: fc 17nov26 an untrusted Bravo is paired by its own press, and its untrusted refusal would read as a trust verdict
     if (productOf(this.#state) === 'bravo' && !this.#trust.trusted) return this.#set({ notice: { key: 'untrusted', during: 'pair' } });
     this.#set({ notice: null });
     return this.#ask('pair', { tag });
@@ -394,14 +390,12 @@ export class Updater {
     return this.#ask('capture', { profile });
   }
 
-  // INFO: fc 15nov26 a narrow link answers a dump too wide for it small_mtu, which no pilot asked about
   readDiagnostics() {
     this.#dumpAsked = true;
     this.#dumpPending = true;
     return this.#send({ command: 'diagnostics' });
   }
 
-  // INFO: fc 15nov26 the last session of the diagnostics store, which is the capture the page armed
   async fetchCapture() {
     if (this.#state.phase !== 'ready' || !this.#log) return null;
     this.#set({ phase: 'asking', task: 'fetch', fetching: { at: 0, total: null }, notice: null });
@@ -415,7 +409,6 @@ export class Updater {
     }
   }
 
-  // INFO: fc 13nov26 the unit's replies carry no request id, so the list waits for the link to be quiet
   listBrowsers() {
     return this.#browsing(() => this.#trust.list());
   }
@@ -466,7 +459,6 @@ export class Updater {
     if (this.#state.address) this.#attest();
   }
 
-  // INFO: fc 14nov26 the server's answer can take as long as the network, so the page does not wait for it
   #attest() {
     this.#attestation?.attest().catch(error => console.error('The unit could not state its firmware:', error));
   }
@@ -491,7 +483,6 @@ export class Updater {
     return this.#send(asked);
   }
 
-  // INFO: fc 15nov26 replies come in order, so any other frame means identity's answer was dropped, and it is no longer awaited
   #receive(reply) {
     if (!reply || this.#trust.receive(reply) || this.#attestation?.receive(reply)) return;
     if (reply.command !== 'identity' && reply.command !== 'acknowledgement') this.#identityPending = false;
@@ -506,13 +497,11 @@ export class Updater {
     else if (reply.command === 'acknowledgement') this.#acked(reply);
   }
 
-  // INFO: fc 15nov26 the dump is asked once the settings are answered, so a small_mtu after it is the dump's own
   #configured(reply) {
     this.#set({ settings: settingsOf(reply), goAlarm: goAlarmOf(reply), sounds: soundsOf(reply), pairedTag: reply.paired_tag ?? null, ...activationOf(reply) });
     if (!this.#dumpAsked) this.readDiagnostics();
   }
 
-  // INFO: fc 15nov26 one frame per group, or more for a group wider than the link, and more false on the last
   #dumped({ command, group, part, more, ...fields }) {
     this.#dump = { ...this.#dump, [group]: { ...this.#dump[group], ...fields } };
     if (more) return;
@@ -543,7 +532,6 @@ export class Updater {
       this.#identityPending = false;
       return this.#set({ phase: 'ready', task: null, notice: this.#noticeDuring(task, { key: 'claimed' }) });
     }
-    // INFO: fc 15nov26 identity is asked first, so the first refusal it can earn is its own
     if (this.#identityPending && IDENTITY_REFUSALS.has(reply.reason)) return this.#identityRefusedAs(reply.reason);
     if (this.#dumpPending && ['small_mtu', 'no_statistics'].includes(reply.reason)) return (this.#dumpPending = false);
     if (reply.reason === 'small_mtu') return this.#narrow();
@@ -552,7 +540,7 @@ export class Updater {
     if (reply.acknowledge && task === 'set' && !reply.reason) return this.#saved();
     if (reply.acknowledge && task === 'pair' && reply.reason === 'paired') return this.#paired();
     if (reply.acknowledge && reply.reason === task) return this.#granted(task);
-    if (task === 'install') this.#windowOpen = false;
+    if (task === 'install') this.#windowVersion = null;
     const refusedOnDevice = this.#state.refusedOnDevice || reply.reason === 'refused_on_device' || (reply.reason === 'cancelled' && phase === 'confirming');
     this.#set({ phase: 'ready', task: null, refusedOnDevice, notice: this.#noticeDuring(task, { key: reply.reason || 'refused' }) });
     if (task === 'install' && LANDING_REFUSALS.has(reply.reason)) return this.#send({ command: 'install_report' });
@@ -573,10 +561,10 @@ export class Updater {
     if (task === 'pair') return this.#pairing();
     if (task === 'dfu') {
       this.#trust.confirmed();
-      this.#windowOpen = true;
+      this.#windowVersion = this.#state.asked.version;
       return this.#upload();
     }
-    this.#windowOpen = false;
+    this.#windowVersion = null;
     return this.#set({ phase: task === 'install' ? 'installing' : 'recovering', task: null });
   }
 
@@ -607,11 +595,10 @@ export class Updater {
       await this.#measureWrites();
       await this.#sendImage(total);
     } catch (error) {
-      if (error instanceof SmpError && error.rc === RC.accessDenied) this.#windowOpen = false;
+      if (error instanceof SmpError && error.rc === RC.accessDenied) this.#windowVersion = null;
       if (this.#state.phase === 'uploading') this.#fail(error);
       return;
     }
-    // INFO: fc 03oct26 the device's verdict can land before the reply to the last chunk
     if (this.#state.phase === 'uploading') this.#set({ phase: 'asking' });
   }
 
@@ -638,7 +625,6 @@ export class Updater {
     }
   }
 
-  // INFO: fc 25nov26 every state change redraws each page open on the fleet, so the upload reports once per percent, not once per chunk
   #progressed(sent, total) {
     const shown = this.#state.progress;
     if (shown && percentOf(shown) === percentOf({ sent, total })) return;
@@ -664,10 +650,10 @@ export class Updater {
   }
 
   #closed() {
-    const { phase } = this.#state;
+    const { phase, task } = this.#state;
     const leaving = this.#leaving;
     this.#device = null;
-    this.#windowOpen = false;
+    this.#windowVersion = null;
     this.#running = null;
     this.#packetBytes = null;
     this.#writeBytes = GATT_WRITE_BYTES;
@@ -681,9 +667,11 @@ export class Updater {
     this.#smp.close(new LinkLost());
     this.#trust.close();
     this.#attestation?.close();
-    if (EXPECTED_DROP.has(phase)) {
+    const awaitingVerdict = phase === 'asking' && task === 'install';
+    if (EXPECTED_DROP.has(phase) || awaitingVerdict) {
       const next = phase === 'recovering' ? 'recovering' : 'rebooting';
-      this.#set({ phase: next, identity: null, identityRefused: null, running: null, status: null, settings: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false, progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null, left: leaving });
+      const { attempt } = this.#state;
+      this.#set({ phase: next, task: null, attempt: attempt && next === 'rebooting' ? { ...attempt, restarted: true } : attempt, identity: null, identityRefused: null, running: null, status: null, settings: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false, progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null, left: leaving });
       if (next === 'rebooting' && this.#returnEveryMs !== null && !leaving) this.#awaitReturn();
       return;
     }
@@ -698,6 +686,20 @@ export class Updater {
   #set(patch) {
     const state = { ...this.#state, ...patch };
     this.#state = { ...state, advice: adviceOf(state), upgrade: upgradeOf(state), settling: settlingOf(state), motionSensorWithoutFirmware: motionSensorWithoutFirmwareOf(state) };
+    if ('phase' in patch) this.#awaitVerdict();
     this.#onChange(this.#state);
+  }
+
+  #awaitVerdict() {
+    clearTimeout(this.#verdictTimer);
+    const { phase, task } = this.#state;
+    const awaiting = AWAITING_VERDICT.has(phase) && !SELF_TIMED_TASKS.has(task);
+    this.#verdictTimer = awaiting ? setTimeout(() => this.#unanswered(task), VERDICT_WITHIN_MS) : null;
+  }
+
+  #unanswered(task) {
+    if (task === 'install') this.#windowVersion = null;
+    this.#set({ phase: 'ready', task: null, notice: this.#noticeDuring(task, { key: 'timeout' }) });
+    return this.#send({ command: 'get' });
   }
 }

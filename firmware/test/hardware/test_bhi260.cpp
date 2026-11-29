@@ -1,4 +1,3 @@
-// The sensor hub, against its model: no program of its own until the host uploads one.
 #include "doctest/doctest.h"
 #include "hardware/parts/bhi260/bhi260.h"
 #include "hardware/parts/bhi260/model.h"
@@ -24,7 +23,7 @@ uint32_t bring_up(parts::Bhi260& imu, uint32_t from_ms = 0) {
     return now_ms;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bhi260: the part is present when it answers and names itself") {
     models::Bhi260 chip;
@@ -79,7 +78,6 @@ TEST_CASE("bhi260: the accelerometer is configured for the range and rate the ba
     CHECK(chip.latency_ms == 0);
 }
 
-// A configuration the hub is sent before it announced itself is dropped, silently.
 TEST_CASE("bhi260: the accelerometer is configured after the hub says it is initialised") {
     models::Bhi260 chip;
     parts::Bhi260 imu{chip};
@@ -105,7 +103,6 @@ TEST_CASE("bhi260: a hub that never announces itself is configured anyway, once 
     CHECK_FALSE(chip.running());
 }
 
-// The silence this chases: the hub takes the command, drops it, and reports nothing.
 TEST_CASE("bhi260: a configuration that did not stick is read back, and named") {
     models::Bhi260 chip;
     chip.accepts_configuration = false;
@@ -192,7 +189,6 @@ TEST_CASE("bhi260: the upload is paced, so no single pass of the loop owns the b
 
     CHECK(imu.stage() == Stage::Running);
     CHECK(chip.uploaded_bytes() == sizeof(big));
-    // 1024 bytes at 240 a pass, the first one short by the command header.
     CHECK(passes_while_uploading == 5);
 }
 
@@ -217,7 +213,6 @@ TEST_CASE("bhi260: a running part reports acceleration in milli-g" * doctest::te
     CHECK_FALSE(imu.poll());
 }
 
-// A hub that boots and reports nothing is the failure the stage word cannot see.
 TEST_CASE("bhi260: a running part counts what came out of the FIFO and reads the hub's error") {
     models::Bhi260 chip;
     parts::Bhi260 imu{chip};
@@ -235,7 +230,6 @@ TEST_CASE("bhi260: a running part counts what came out of the FIFO and reads the
     CHECK(int(imu.hub_error()) == 0x1A);
 }
 
-// Polling a FIFO with nothing in it is what a board with no HIRQ line does.
 TEST_CASE("bhi260: an empty download channel is the poll, not an error to report") {
     models::Bhi260 chip;
     parts::Bhi260 imu{chip};
@@ -250,7 +244,6 @@ TEST_CASE("bhi260: an empty download channel is the poll, not an error to report
     CHECK(int(imu.hub_error()) == 0);
 }
 
-// A hub that boots and never streams says why in a meta event this used to drop.
 TEST_CASE("bhi260: the hub's meta events are read, and a sensor error names its sensor") {
     models::Bhi260 chip;
     parts::Bhi260 imu{chip};
@@ -271,7 +264,6 @@ TEST_CASE("bhi260: the hub's meta events are read, and a sensor error names its 
     CHECK(imu.unparsed_events() == 0);
 }
 
-// A wakeup FIFO nobody reads holds the hub's copy of every meta event for ever.
 TEST_CASE("bhi260: both FIFOs are drained, so nothing is left holding the hub's interrupt") {
     models::Bhi260 chip;
     parts::Bhi260 imu{chip};
@@ -286,7 +278,6 @@ TEST_CASE("bhi260: both FIFOs are drained, so nothing is left holding the hub's 
     CHECK((imu.interrupt_status() & kWakeupFifoField) == 0);
 }
 
-// The gyroscope costs the better part of a milliamp, and no instrument here reads a rate.
 TEST_CASE("bhi260: the gyroscope in the image is never subscribed to") {
     models::Bhi260 chip;
     parts::Bhi260 imu{chip};

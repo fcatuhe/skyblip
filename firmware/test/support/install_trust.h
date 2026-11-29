@@ -1,4 +1,3 @@
-// Harness, not a test: slot0 as a .uf2 from Briefing leaves it, an image and its trust record.
 #ifndef SKYBLIP_TEST_SUPPORT_INSTALL_TRUST_H
 #define SKYBLIP_TEST_SUPPORT_INSTALL_TRUST_H
 
@@ -54,6 +53,6 @@ class InstalledSlot {
     }
 };
 
-}  // namespace skyblip
+}
 
 #endif

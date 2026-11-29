@@ -1,6 +1,9 @@
 #include "core/timing/transmit_gate.h"
 
 namespace skyblip::timing {
+namespace {
+bool marked(NoTx reason) { return reason != NoTx::Fix && reason != NoTx::Utc; }
+}
 
 void TransmitGate::judge(const Requirements& met, uint32_t now_ms) {
     met_ = met;
@@ -12,21 +15,23 @@ void TransmitGate::judge(const Requirements& met, uint32_t now_ms) {
         if (!met_since_ms_) met_since_ms_ = now_ms;
     } else {
         met_since_ms_.reset();
-        if (!unmet_since_ms_) unmet_since_ms_ = now_ms;
+        if (!marked(unmet_))
+            unmet_since_ms_.reset();
+        else if (!unmet_since_ms_)
+            unmet_since_ms_ = now_ms;
     }
     shown_ = shown_now(now_ms);
 }
 
-// INFO: fc 19nov26 a mark stays until every requirement has held for kNoTxHoldMs
 NoTx TransmitGate::shown_now(uint32_t now_ms) const {
     if (unmet_ == NoTx::None)
         return met_since_ms_ && now_ms - *met_since_ms_ >= kNoTxHoldMs ? NoTx::None : shown_;
+    if (!marked(unmet_)) return NoTx::None;
     if (shown_ != NoTx::None) return unmet_;
     const bool held = unmet_since_ms_ && now_ms - *unmet_since_ms_ >= kNoTxHoldMs;
     return held && judged(now_ms) ? unmet_ : NoTx::None;
 }
 
-// INFO: fc 19nov26 an address and a radio need no sky, so they are judged from boot
 bool TransmitGate::judged(uint32_t now_ms) const {
     if (unmet_ == NoTx::Address || unmet_ == NoTx::Radio) return true;
     return first_fix_ms_ && now_ms - *first_fix_ms_ >= kVerdictSettleMs;
@@ -43,4 +48,4 @@ NoTx first_unmet(const Requirements& met) {
     return NoTx::None;
 }
 
-}  // namespace skyblip::timing
+}

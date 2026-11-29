@@ -1,20 +1,4 @@
 #!/usr/bin/env python3
-"""Fail if a markdown conversion in docs/reference/ lost, added, cut or misplaced text of its PDF.
-
-    python3 scripts/check_spec_markdown.py
-
-The firmware and its conformance suites are written against the markdown, so this reads
-each PDF again (docs/reference/README.md) and checks that:
-
-- every page of `pdftotext -raw` holds the same characters as the same page of `-layout`;
-- the layout extraction and the markdown hold the same words in the same order;
-- a line or a table that runs on, within a page or over a page break, stays one markdown block;
-- a footnote appears whole, as a paragraph closing the clause its page ends in.
-
-Page headers, footers, footnote separators and the table of contents are taken out first.
-The ADS-L issues are always checked, the ETSI standards only once fetch_etsi.py fetched them.
-Needs pdftotext (poppler-utils).
-"""
 import collections
 import difflib
 import os
@@ -154,7 +138,6 @@ def past_blanks(lines, index, stop, step):
     while index != stop and not lines[index].strip():
         index += step
     return index
-
 
 
 def contents(lines):
@@ -337,7 +320,6 @@ def cut_findings(pdf, md):
 
 
 def wraps(pdf, upper, lower):
-    # INFO: fc 20nov26 a line wraps when it fills the width, ends mid-sentence, and the next goes on in lower case
     upper, lower = BULLET.sub("", upper.strip()), lower.strip()
     return (len(upper) >= WRAPPED * pdf.width and not COLUMNS.search(upper) and not SENTENCE_END.search(upper)
             and bool(CONTINUES.match(lower)) and not FORMULA.search(lower))

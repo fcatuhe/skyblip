@@ -19,7 +19,6 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ users(:francois).id, "go-00012a" ], [ event.user_id, event.device ]
   end
 
-  # A crawler that runs the page's scripts posted its journal, and counted as a pilot with no Bluetooth.
   test "a robot's journal is answered and not kept" do
     post events_path, params: { browser: "ZF2K4BE7", entries: [
       { id: SecureRandom.uuid, name: "browser.opened", at: Time.current.iso8601, seq: 1, page: SecureRandom.uuid,
@@ -28,6 +27,20 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :no_content
     assert_not Event.exists?(name: "browser.opened")
+  end
+
+  test "a failure from a browser whose clock runs behind reopens the error resolved before it" do
+    fail_in_browser clock: Time.current
+    error = Event::Error.since(1.day.ago).sole
+    error.resolve(by: users(:francois))
+
+    travel 1.minute do
+      fail_in_browser clock: 1.hour.ago
+
+      assert_response :no_content
+      assert Event::Error.find_by(fingerprint: error.fingerprint).reopened?
+      assert_equal Time.current.to_i, Event.order(:id).last.occurred_at.to_i
+    end
   end
 
   test "a journal from no browser is refused, and so is a post with no entries" do
@@ -54,7 +67,6 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "bravo-3f2a", event.device
   end
 
-  # A browser's keepalive fetch carries 64 KB at most, so a larger post comes from no browser and could fill the log.
   test "a post larger than a browser can send is refused, and nothing of it is kept" do
     dump = 10.times.to_h { |group| [ "group_#{group}", 40.times.to_h { |key| [ "key_#{key}", "x" * 40 ] } ] }
     entries = 5.times.map do
@@ -67,7 +79,6 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_not Event.exists?(name: "device.diagnosed")
   end
 
-  # A dump shaped as a list failed the whole post with a 500.
   test "a dump or a group that is a list is dropped, and the rest of the post is kept" do
     entries = [ { dump: [ "radio" ] }, { dump: { radio: [ "rx_ok" ], gnss: { valid: true } } } ].map do |properties|
       { id: SecureRandom.uuid, name: "device.diagnosed", at: Time.current.iso8601, seq: 1, page: SecureRandom.uuid, properties: }
@@ -78,4 +89,12 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_equal [ {}, { "dump" => { "radio" => {}, "gnss" => { "valid" => true } } } ], Event.where(name: "device.diagnosed").order(:id).map(&:payload)
   end
+
+  private
+    def fail_in_browser(clock:)
+      post events_path, params: { browser: "01AZ018Z", sent_at: clock.iso8601(3), entries: [
+        { id: SecureRandom.uuid, name: "browser.failed", at: clock.iso8601(3), seq: 1, page: SecureRandom.uuid,
+          properties: { kind: "error", error: "TypeError", message: "x is undefined" } }
+      ] }, headers: { "User-Agent" => CHROME }, as: :json
+    end
 end

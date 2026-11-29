@@ -1,4 +1,3 @@
-// The drawing stack end to end, from a pixel to what reaches the glass.
 #include "doctest/doctest.h"
 #include "hardware/parts/ssd1681/model.h"
 #include "hardware/parts/ssd1681/ssd1681.h"
@@ -18,7 +17,7 @@ TEST_CASE("canvas: pixel set/get and clear") {
     CHECK(canvas.count_black() == 1);
     canvas.set_pixel(10, 20, false);
     CHECK_FALSE(canvas.get_pixel(10, 20));
-    canvas.set_pixel(-1, -1, true);  // out of bounds no-op
+    canvas.set_pixel(-1, -1, true);
     canvas.set_pixel(999, 999, true);
     CHECK(canvas.count_black() == 0);
 }
@@ -42,14 +41,12 @@ TEST_CASE("canvas: text advances and draws glyph pixels") {
     int x = canvas.draw_text(5, 5, "AB1", true, 1);
     CHECK(x == 5 + 3 * 6);
     CHECK(canvas.count_black() > 0);
-    // space draws nothing
     Glass space;
     space.clear(true);
     space.draw_character(0, 0, ' ', true, 1);
     CHECK(space.count_black() == 0);
 }
 
-// A character with no glyph prints as a space, and only the glass ever notices.
 TEST_CASE("canvas: every character the pages print has a glyph of its own") {
     for (const char* character = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-.,:/+%"; *character != 0;
          character++) {
@@ -78,8 +75,6 @@ TEST_CASE("panel model: the driver's own output is what the model shows") {
 
     CHECK(panel.present_count == 1);
     CHECK(panel.last_full);
-    // Round trip through the driver's inversion: what the panel holds must be
-    // pixel-for-pixel what the UI drew.
     CHECK(panel.framebuffer().count_black() == canvas.count_black());
     CHECK(panel.save_pgm("build/status.pgm"));
 }

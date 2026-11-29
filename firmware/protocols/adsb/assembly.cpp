@@ -1,5 +1,6 @@
 #include "protocols/adsb/assembly.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <initializer_list>
 
@@ -19,7 +20,6 @@ constexpr uint8_t kGroundCapability = 4;
 constexpr uint8_t kAirborneCapability = 5;
 constexpr int32_t kUnknownRangeM = INT32_MAX;
 constexpr int64_t kMicrometresPerMillimetre = 1000;
-// INFO: fc 10nov26 0.1 degree is 194 m of longitude even at 89 degrees, far past any agreement
 constexpr int64_t kFarApart1e7 = 1000000;
 
 int32_t elapsed_ms(uint32_t later_ms, uint32_t earlier_ms) {
@@ -79,7 +79,6 @@ int32_t state_code(AirGround state) { return static_cast<int32_t>(state); }
 bool Assembly::fold(const Message& message, uint32_t at_ms, const Receipt& received,
                     const Reference& reference, Track& out) {
     if (own_address_ != 0 && message.address == own_address_) return false;
-    // INFO: fc 18nov26 a Mode S reply has no position to assemble, so only DF17 is folded
     if (message.kind == Kind::AllCall || message.kind == Kind::Reply) return false;
     Aircraft* aircraft = admit(message, at_ms, reference);
     if (aircraft == nullptr) return false;
@@ -161,6 +160,12 @@ int Assembly::count() const {
     int used = 0;
     for (const Aircraft& aircraft : aircraft_) used += aircraft.used ? 1 : 0;
     return used;
+}
+
+bool Assembly::holds(uint32_t address) const {
+    return std::any_of(aircraft_.begin(), aircraft_.end(), [address](const Aircraft& aircraft) {
+        return aircraft.used && aircraft.address == address;
+    });
 }
 
 Assembly::Aircraft* Assembly::admit(const Message& message, uint32_t at_ms,
@@ -267,7 +272,9 @@ bool Assembly::confirm(Aircraft& aircraft, const Cpr& cpr, const CprHalf& newest
     if (!independent ||
         !cpr_global(newest.format, cpr, cpr_of(other, !cpr.odd), aircraft.position, global))
         return true;
-    aircraft.confirmed = agrees(global, local, newest.format);
+    aircraft.confirmed = agrees(global, local, newest.format) &&
+                         distance_m(aircraft.position, local) <=
+                             jump_ceiling_m(aircraft.position_format, newest.format);
     return aircraft.confirmed;
 }
 

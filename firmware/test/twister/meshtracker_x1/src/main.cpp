@@ -98,7 +98,6 @@ void report() {
            g_platform.charging(), g_platform.charged(), g_platform.button_down());
 }
 
-// INFO: fc 11nov26 Zephyr's CDC sends before a host opens the port, so the results wait for DTR
 bool host_listening() {
     uint32_t dtr = 0;
     return uart_line_ctrl_get(g_console, UART_LINE_CTRL_DTR, &dtr) == 0 && dtr != 0;
@@ -119,7 +118,6 @@ void announce() {
     show_outputs();
 }
 
-// INFO: fc 11nov26 radio and NOR stay powered, GNSS enable undriven: Bravo parks them instead
 void switch_off() {
     printk("smoke: switching off, release the button\n");
     while (g_platform.button_down()) hold(runtime::kServicePassCeilingMs);
@@ -147,9 +145,8 @@ void switch_off() {
     sys_poweroff();
 }
 
-}  // namespace
+}
 
-// The bench's first image: outputs at boot and per connection, then the inputs, until a long press.
 int main(void) {
     if (g_platform.watchdog().arm() != Status::Ok) return -1;
     if (g_platform.begin() != Status::Ok) return -1;

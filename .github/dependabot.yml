@@ -1,11 +1,3 @@
-# Actions ride their major tag (actions/checkout@v7), and Dependabot opens the
-# PR when a new major ships. A job that holds a secret pins each action to a
-# commit with its version beside it, which Dependabot rewrites on each release.
-# The repo's own scripts are stdlib-only Python.
-#
-# Every upstream is watched here. One with no manifest a resolver understands,
-# emsdk, the vendored doctest and the Zephyr in west.yml, is named as a step in
-# .github/pins/action.yml, which only Dependabot reads.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -19,9 +11,6 @@ updates:
       actions:
         patterns: ["*"]
 
-  # clang-format and clang-tidy. They live in a requirements.txt rather than in
-  # the workflow, because a version inline in a `run:` step is a pin nothing
-  # watches: this is the only shape Dependabot can read them in.
   - package-ecosystem: pip
     directory: "/.github/lint"
     schedule:
@@ -33,8 +22,6 @@ updates:
       lint:
         patterns: ["*"]
 
-  # One PR per upstream: emsdk's is tested by the screenshots and the system tests,
-  # and doctest's and Zephyr's fail CI until the copy in use follows (scripts/upstream_pins.rb).
   - package-ecosystem: github-actions
     directory: "/.github/pins"
     schedule:
@@ -42,7 +29,6 @@ updates:
     commit-message:
       prefix: "deps(pins)"
 
-  # Resolve the server's nested Gemfile.
   - package-ecosystem: bundler
     directory: "/server"
     schedule:
@@ -54,7 +40,6 @@ updates:
       gems:
         patterns: ["*"]
 
-  # The security review's deepsec, which only the daily agent runs.
   - package-ecosystem: npm
     directory: "/.deepsec"
     schedule:

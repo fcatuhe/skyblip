@@ -17,20 +17,18 @@
 namespace skyblip::go {
 
 namespace {
-// INFO: fc 20sep26 the branch bus::State::traffic_now_s() takes is what dates the second it returns
 bool utc_dated(const bus::State& state) {
     return (state.clock.pps_locked && state.clock.utc_s != 0) || state.own.utc_valid;
 }
-}  // namespace
+}
 
 void TrafficService::tick(uint32_t now_ms) {
-    // INFO: fc 20nov26 set before any frame drains, from the fix own-ship published this pass
     context_.state.traffic.set_own_reference(context_.state.own);
     versions_.set_own_reference(context_.state.own);
-    // INFO: fc 18oct26 each pass: a ground relay echoes us, and an unlock hands the address mid-run
     context_.state.traffic.set_own_address(settings::kSkyblipAddressMappingTable,
                                            context_.state.activation.address().value_or(0));
     context_.state.traffic.set_aircraft_address(settings_.aircraft_address);
+    context_.state.traffic.set_flarm_id(flarm_id_);
     events::RfEvent event{};
     while (rf_.pop(event)) {
         switch (event.type) {
@@ -60,11 +58,14 @@ void TrafficService::tick(uint32_t now_ms) {
     context_.state.traffic.age_out(now_s);
     versions_.age_out(now_s);
     context_.state.callsigns.age_out(now_s);
+    if (on_ground())
+        own_flarm_.tick(now_ms);
+    else
+        own_flarm_.forget();
+    context_.state.aboard = on_ground() ? own_flarm_.heard() : std::nullopt;
 }
 
-uint32_t TrafficService::due_in_ms(uint32_t /*now_ms*/) const {
-    return runtime::kServiceRestCeilingMs;
-}
+uint32_t TrafficService::due_in_ms(uint32_t) const { return runtime::kServiceRestCeilingMs; }
 
 events::Stamp TrafficService::stamp_for(const events::RfEvent& event, uint32_t now_ms) const {
     const bus::State& state = context_.state;
@@ -72,7 +73,6 @@ events::Stamp TrafficService::stamp_for(const events::RfEvent& event, uint32_t n
                             state.traffic_now_s(now_ms));
 }
 
-// INFO: fc 16sep26 §C.5: the B dwell reaches kWindowBSpillMs past the second its sender keyed in
 uint32_t TrafficService::keyed_utc_s(const events::Stamp& stamp, uint32_t now_s) {
     if (!stamp.phase_valid) return now_s;
     const bool in_spill = stamp.into_ms < timing::kWindowBSpillMs;
@@ -167,6 +167,8 @@ void TrafficService::on_frame(const events::RfEvent& event, uint32_t now_ms) {
     observation.received.phase_valid = stamp.phase_valid;
     observation.at_ms = now_ms - static_cast<uint32_t>(observation.fix_age_ms);
     observation.rssi_dbm = event.rssi_dbm;
+    observation.rssi_valid = event.rssi_valid;
+    if (!relayed && on_ground()) own_flarm_.hear(observation, now_ms);
     context_.state.traffic.update(observation, utc_s);
     if (!alptas && !relayed && !context_.state.traffic.own_aircraft(observation))
         versions_.hear_traffic(observation, utc_s);
@@ -174,7 +176,6 @@ void TrafficService::on_frame(const events::RfEvent& event, uint32_t now_ms) {
     log(event, stamp, radio::Verdict::Received, &observation);
 }
 
-// INFO: fc 20nov26 the uplink counts apart, so a packet its parity refuses is never noise
 void TrafficService::on_uplink(const events::RfEvent& event, const events::Stamp& stamp,
                                uint32_t now_ms) {
     context_.state.air.uplink_frames++;
@@ -202,7 +203,6 @@ void TrafficService::on_uplink(const events::RfEvent& event, const events::Stamp
     relay.source = model::Source::AdslUplink;
     log(event, stamp, radio::Verdict::Received, &relay);
 
-    // INFO: fc 20nov26 a relay has no age, so it takes its arrival second (table.cpp prefer_new)
     const uint32_t utc_s = context_.state.traffic_now_s(now_ms);
     for (int i = 0; i < statistics.targets; i++) {
         model::AircraftObservation& observation = relayed[i];
@@ -225,7 +225,6 @@ void TrafficService::count_refusal(radio::Verdict outcome) {
     }
 }
 
-// INFO: fc 19sep26 the address word is in clear and the frame CRC covers it
 bool TrafficService::names_its_sender(radio::Verdict outcome) {
     return outcome == radio::Verdict::Unsupported || outcome == radio::Verdict::Miskeyed ||
            outcome == radio::Verdict::Undecoded;
@@ -251,7 +250,6 @@ radio::Verdict TrafficService::decode_adsl(protocol::Frame& frame, uint32_t utc_
     return radio::Verdict::Received;
 }
 
-// INFO: fc 22nov26 B.5: kept whatever the display shows, unless relayed or our own heard back
 radio::Verdict TrafficService::learn_status(const adsl::Packet& packet, uint32_t utc_s,
                                             model::AircraftObservation& observation) {
     observation.address = packet.address();
@@ -277,7 +275,6 @@ radio::Verdict TrafficService::learn_callsign(const adsl::Packet& packet, uint32
     return radio::Verdict::Named;
 }
 
-// INFO: fc 16sep26 ALP-TAS keys on the second its sender keyed in, so an undated burst is a guess
 radio::Verdict TrafficService::decode_alptas(protocol::Frame& frame, uint32_t utc_s,
                                              const events::Stamp& stamp,
                                              model::AircraftObservation& observation,
@@ -314,4 +311,4 @@ radio::Verdict TrafficService::verdict_of(Status decoded) {
     }
 }
 
-}  // namespace skyblip::go
+}

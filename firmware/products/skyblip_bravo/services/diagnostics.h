@@ -38,6 +38,6 @@ struct AdsbDiagnostics {
 template <class Product>
 using DiagnosticsCollector = common::DiagnosticsCollector<Product, AdsbDiagnostics>;
 
-}  // namespace skyblip::bravo
+}
 
 #endif

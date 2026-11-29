@@ -10,7 +10,6 @@ permissions:
   contents: read
 
 concurrency:
-  # INFO: fc 17oct26 a run per commit on main, so a later push never cancels a pending deploy.
   group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
@@ -40,6 +39,7 @@ jobs:
               - '.github/test/**'
               - 'lib/deploy_order.rb'
               - 'scripts/deploy_order.rb'
+              - 'scripts/check_tla.rb'
             protocol:
               - 'firmware/**'
               - 'scripts/**'
@@ -81,9 +81,28 @@ jobs:
         run: bin/rubocop -f github
       - name: Check for smart quotes
         run: bin/smart_quotes find
-      # A development gem required at load time passes the suite, which has it, and kills the image.
+      - name: Check for comments but notes and tool directives
+        run: ruby ../scripts/check_comments.rb
       - name: Check the app eager loads without the development bundle
         run: bin/eager_load_check
+
+  tla:
+    name: TLA+ models checked with TLC
+    needs: changes
+    if: needs.changes.outputs.checks == 'true'
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: TLC 1.7.4, held to its digest
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/tla2tools.jar" https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
+      - name: each model holds, and each configuration of the code as it was breaks
+        run: ruby ../scripts/check_tla.rb "$RUNNER_TEMP/tla2tools.jar" test/tla
 
   test:
     name: test
@@ -102,10 +121,8 @@ jobs:
         run: bin/rails db:test:prepare test
       - name: Run the tests of the deployment, release and build scripts
         run: bundle exec ruby -e 'Dir["../.github/test/*_test.rb"].each { require File.expand_path(it) }'
-      # firmware.yml skips server/, so a change to link_registry.js alone is only checked here.
       - name: Check the files generated from the link registry are current
         run: python3 ../scripts/check_link_registry.py
-      # The same for the diagnostics layout and diagnostics_layout.js.
       - name: Check the files generated from the diagnostics layout are current
         run: python3 ../scripts/check_diagnostics_layout.py
       - name: Run browser protocol and firmware word tests
@@ -135,7 +152,6 @@ jobs:
         run: |
           version=$(ruby ../scripts/upstream_pins.rb version emscripten-core/emsdk)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      # The briefing draws a phone's prompt with the firmware's own page, compiled to WASM.
       - name: Restore the simulator the prompt is drawn with
         id: simulator
         uses: actions/cache@v6
@@ -165,7 +181,7 @@ jobs:
 
   deploy:
     name: deploy with Kamal
-    needs: [changes, checks, test, system-test]
+    needs: [changes, checks, test, system-test, tla]
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
@@ -190,7 +206,6 @@ jobs:
       - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-      # A run that reaches this job after a newer commit's leaves the newer one in production (lib/deploy_order.rb).
       - name: Skip a commit older than the one production runs
         id: order
         run: ruby ../scripts/deploy_order.rb "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
@@ -204,10 +219,9 @@ jobs:
           RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
           SKYBLIP_SERVER_IP: ${{ secrets.SKYBLIP_SERVER_IP }}
 
-  # The one check the main ruleset requires, since a job skipped by its filter still counts as passed.
   passed:
     name: server passed
-    needs: [changes, checks, test, system-test]
+    needs: [changes, checks, test, system-test, tla]
     if: always()
     runs-on: ubuntu-26.04-arm
     steps:

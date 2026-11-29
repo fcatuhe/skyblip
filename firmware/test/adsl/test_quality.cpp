@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 G.1.11 to G.1.17: the quality a Traffic payload claims for its position.
 #include <cstdint>
 
 #include "core/model/ownship.h"
@@ -26,22 +25,19 @@ adsl::Packet from_dop(uint16_t hdop_e2, uint16_t vdop_e2, bool fix = true,
     return packet;
 }
 
-// The clause's formula: HFOM = 2 * HDOP * UERE, and the UERE it names is 6 m.
 constexpr uint32_t kSpecUereM = 6;
-}  // namespace
+}
 
-// No design assurance credit is held for this firmware, and the clause has a code that says so.
 TEST_CASE("ADS-L.4.SRD860.G.1.12: the design assurance transmitted is 0, none") {
     CHECK(adsl::Packet::kDesignAssuranceNone == 0);
     CHECK(from_dop(90, 150).design_assurance == 0);
-    CHECK(from_dop(0, 0, /*fix=*/false).design_assurance == 0);
+    CHECK(from_dop(0, 0, false).design_assurance == 0);
 }
 
-// The table asks for a protection level, and a receiver that reports none leaves it at 0 (G.1.17).
 TEST_CASE("ADS-L.4.SRD860.G.1.13: without a protection level the navigation integrity is 0") {
     CHECK(from_dop(90, 150).navigation_integrity == 0);
     CHECK(from_dop(900, 1500).navigation_integrity == 0);
-    CHECK(from_dop(0, 0, /*fix=*/false).navigation_integrity == 0);
+    CHECK(from_dop(0, 0, false).navigation_integrity == 0);
 }
 
 TEST_CASE("ADS-L.4.SRD860.G.1.14: HFOM is derived from HDOP as 2 * HDOP * 6 m") {
@@ -51,21 +47,18 @@ TEST_CASE("ADS-L.4.SRD860.G.1.14: HFOM is derived from HDOP as 2 * HDOP * 6 m") 
           adsl::Packet::horizontal_accuracy_code(spec_hfom_cm));
 }
 
-// A 2D solution reports no VDOP, and a height nothing measured the quality of gets no claim at all.
 TEST_CASE("ADS-L.4.SRD860.G.1.15: a solution with no VDOP claims no vertical accuracy") {
     CHECK(from_dop(90, 0).vertical_accuracy == 0);
     CHECK(from_dop(90, 150).vertical_accuracy > 0);
 }
 
-// With no geoid separation reported, the height rests on a regional guess that VDOP does not bound.
 TEST_CASE("ADS-L.4.SRD860.G.1.15: a height on an assumed geoid separation claims no accuracy") {
-    const adsl::Packet assumed = from_dop(90, 150, /*fix=*/true, /*geoid_measured=*/false);
+    const adsl::Packet assumed = from_dop(90, 150, true, false);
     CHECK(assumed.has_altitude());
     CHECK(assumed.vertical_accuracy == 0);
     CHECK(from_dop(90, 150).vertical_accuracy > 0);
 }
 
-// HFOM's model taken to VDOP: 1.00 is a 12 m VFOM, which the two issues code differently.
 TEST_CASE(
     "ADS-L.4.SRD860.G.1.15: own-ship sends a 10 to 15 m VFOM as Issue 2, or GVA 3 for Issue 1") {
     const auto sent = [](uint16_t vdop_e2, model::Ownship& own) {
@@ -102,9 +95,8 @@ TEST_CASE(
     CHECK(eighteen.protocol_version() == 0);
 }
 
-// Every code in the block has a zero meaning "no fix", and without one that is the honest answer.
 TEST_CASE("ADS-L.4.SRD860.G.1.17: with no fix the whole quality block claims nothing") {
-    adsl::Packet packet = from_dop(90, 150, /*fix=*/false);
+    adsl::Packet packet = from_dop(90, 150, false);
     CHECK(packet.source_integrity == 0);
     CHECK(packet.design_assurance == 0);
     CHECK(packet.navigation_integrity == 0);
@@ -113,7 +105,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.17: with no fix the whole quality block claims not
     CHECK(packet.velocity_accuracy == 0);
 }
 
-// A receiver that reports no HDOP is not a receiver reporting a good one.
 TEST_CASE("ADS-L.4.SRD860.G.1.17: a fix with no reported HDOP claims no accuracy either") {
     adsl::Packet packet = from_dop(0, 0);
     CHECK(packet.horizontal_accuracy == 0);
@@ -121,7 +112,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.17: a fix with no reported HDOP claims no accuracy
     CHECK(packet.velocity_accuracy == 0);
 }
 
-// The accuracy claim moves with the fix, which is what the clause asks an uncertified device for.
 TEST_CASE("ADS-L.4.SRD860.G.1.17: the accuracy codes are dynamic, not a static zero") {
     const adsl::Packet good = from_dop(90, 150);
     const adsl::Packet poor = from_dop(800, 800);
@@ -137,7 +127,6 @@ TEST_CASE("ADS-L.4.SRD860.G.1.17: an uncertified device claims no integrity and 
     CHECK(packet.navigation_integrity == 0);
 }
 
-// The clause's bounds are 1, 3 and 10 m/s of measured velocity error, and the L76K reports none.
 TEST_CASE("ADS-L.4.SRD860.G.1.16: with no velocity error reported, the velocity accuracy is 0") {
     CHECK(from_dop(90, 150).velocity_accuracy == 0);
     CHECK(from_dop(50, 80).velocity_accuracy == 0);

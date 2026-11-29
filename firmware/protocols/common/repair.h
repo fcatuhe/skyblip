@@ -6,7 +6,6 @@
 
 namespace skyblip::wire {
 
-// INFO: fc 09nov26 bit n is byte n / 8 under mask 0x80 >> n % 8, the order the air carries
 struct LinearCheck {
     const uint32_t* syndrome_of_bit;
     uint16_t bits;

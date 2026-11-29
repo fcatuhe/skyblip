@@ -37,6 +37,27 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     end
   end
 
+  test "a device that just installed one image installs another without a reload" do
+    in_range a_go(mtu: 498, uploadDelayMs: 4, probationMs: 1500)
+    on_the_shelf do
+      connect_device
+      click_link "Firmware"
+      click_button "Install 0.1.0+1765"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector ".firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 40
+
+      find(".firmware-other summary").click
+      select "0.1.0+1765, with the motion sensor firmware", from: "firmware-shelf"
+      screen "25a-firmware-another-image"
+      assert_no_selector ".firmware-status.is-good"
+      assert_no_link "Back to settings"
+      click_button "Install 0.1.0+1765"
+      assert_selector ".firmware-status", text: "Sending 0.1.0+1765"
+      assert_selector ".firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 40
+      assert_link "Back to settings"
+    end
+  end
+
   test "a device on a release is named by the release's tag alone, not by its build or its track" do
     in_range a_go(running: "0.1.0+1765", key: "88A4BEF5", downgrade: false)
     on_the_shelf do
@@ -62,7 +83,6 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     end
   end
 
-  # A motion sensor fitted after the install, or whose flash failed, boots nothing, and the newest image is the one the unit runs.
   test "a Go+ on the newest version whose motion sensor has no firmware is told so, and the full image of that version restores it" do
     in_range a_go(running: "0.1.0+1765", imu: "missing", mtu: 498, uploadDelayMs: 4, probationMs: 1500)
     on_the_shelf do
@@ -99,7 +119,6 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     end
   end
 
-  # The silence of #278: back on its old firmware, confirmed, and nothing on record.
   test "an install that comes back on the old firmware says so, and the report reaches skyBlip by itself" do
     in_range a_go(mtu: 498, uploadDelayMs: 4, failure: { image: "confirmed" })
     on_the_shelf do
@@ -118,6 +137,24 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
       reported = journaled("device.install_reported")
       assert_equal [ "no_record", "0.1.0+1000", "0.1.0+1765", false ], reported.payload.values_at("cause", "running", "tried", "report")
       assert_equal "go-00012a", reported.device
+    end
+  end
+
+  test "an install that comes back on the old firmware says so to a pilot who left the page during the restart" do
+    in_range a_go(mtu: 498, uploadDelayMs: 4, failure: { image: "confirmed" })
+    on_the_shelf do
+      connect_device
+      click_link "Firmware"
+      click_button "Install 0.1.0+1765"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector ".firmware-status", text: "Sending 0.1.0+1765"
+      click_link "Back to skyBlip Go 00012A"
+      assert_selector ".unit-facts", text: "Restarting", wait: 30
+      assert_selector ".unit-facts", text: "Connected", wait: 10
+
+      click_link "Firmware"
+      assert_selector ".unit-message", text: "The device restarted on 0.1.0+1000 instead of 0.1.0+1765. It kept no record of the installation."
+      screen "28a-firmware-no-record-after-leaving"
     end
   end
 
@@ -152,7 +189,6 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     end
   end
 
-  # The changelog lands above Install, so a tap made before it lands would fall on the list.
   test "Install waits for the changelog, so the list cannot push it from under a tap" do
     in_range a_go
     on_the_shelf do
@@ -209,7 +245,6 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     end
   end
 
-  # Importmap loads each controller on its own, so in production the glass can register after the pages that ask through it
   test "the glass asks for an install even when its controller registers last" do
     in_range a_go
     on_the_shelf do

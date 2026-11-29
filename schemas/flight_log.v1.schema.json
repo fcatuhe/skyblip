@@ -2,7 +2,6 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://skyblip.eu/schemas/flight_log.v1.schema.json",
   "title": "skyBlip flight log record (v1)",
-  "description": "ONE decoded record out of a flight, as a host decoder reads it off the log endpoint's chunks, each one CBOR byte string of whole records. The firmware owns the layout (firmware/core/flight/log_record.h): 24 bytes, little-endian, bytes 0-1 the seconds since the session opened, bytes 22-23 a CRC-16-CCITT over the first 22, every field written one at a time. A session holds fixes, one a second while the aircraft flies and the minute before its takeoff, and events beside them: a status a minute and whenever the cell changes level, an alarm whenever a target's level changes, and an encounter, the closest pass of each aircraft heard, written when it leaves the table or the flight ends, and on a Go paired with a Bravo a bravo record when the Bravo is lost and when it comes back. Records are in the order they were written, not the order they describe. Every record carries type and utc_s; the rest of the keys belong to the type named at the front of each description and no record mixes two of them. A session listed closed:false ended with the power: its last record may be a torn write, which the CRC refuses.",
   "type": "object",
   "required": [
     "type",
@@ -18,72 +17,58 @@
         "alarm",
         "encounter",
         "bravo"
-      ],
-      "description": "What this record is. A fix carries byte 16 as the high byte of its nine-bit track, so the byte is 0 or 1; an event sets its top bit and names its kind in the other seven: status=0x81, alarm=0x82, encounter=0x83, bravo=0x84. A kind is retired, never renumbered, because a flight on the partition outlives the firmware that wrote it."
+      ]
     },
     "utc_s": {
       "type": "integer",
-      "minimum": 0,
-      "description": "Every type. The UTC second this record describes: the session id, which is the first second of the session, plus the 16-bit offset in bytes 0-1, saturating 18 hours in. An encounter is dated at its closest approach, so it is written after records later than it: sort by utc_s, not by index."
+      "minimum": 0
     },
     "latitude_1e7": {
-      "type": "integer",
-      "description": "fix. Latitude, 1e-7 degrees, bytes 2-5."
+      "type": "integer"
     },
     "longitude_1e7": {
-      "type": "integer",
-      "description": "fix. Longitude, 1e-7 degrees, bytes 6-9."
+      "type": "integer"
     },
     "altitude_msl_m": {
-      "type": "integer",
-      "description": "fix. Altitude above mean sea level, metres, bytes 10-11."
+      "type": "integer"
     },
     "altitude_hae_m": {
-      "type": "integer",
-      "description": "fix. Height above the WGS84 ellipsoid, metres: altitude_msl_m plus the signed geoid separation in byte 12."
+      "type": "integer"
     },
     "speed_q": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 65535,
-      "description": "fix. Ground speed in quarter metres per second, the ADS-L G.1.8 unit, bytes 13-14"
+      "maximum": 65535
     },
     "speed_mm_s": {
       "type": "integer",
-      "minimum": 0,
-      "description": "fix. speed_q in millimetres per second"
+      "minimum": 0
     },
     "track_c9": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 511,
-      "description": "fix. Track over the ground on the 512-unit circle of ADS-L G.1.10, bytes 15-16"
+      "maximum": 511
     },
     "track_deg": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 359,
-      "description": "fix. track_c9 in whole degrees, rounded as core/units does"
+      "maximum": 359
     },
     "climb_e8": {
-      "type": "integer",
-      "description": "fix. Vertical speed in eighths of a metre per second, the ADS-L G.1.9 unit, bytes 17-18. Meaningless unless climb_valid"
+      "type": "integer"
     },
     "climb_mm_s": {
-      "type": "integer",
-      "description": "fix. climb_e8 in millimetres per second"
+      "type": "integer"
     },
     "satellites": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 255,
-      "description": "fix. Satellites in the solution, byte 19."
+      "maximum": 255
     },
     "hdop_e2": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 2550,
-      "description": "fix. Horizontal dilution of precision in hundredths, stored in tenths in byte 20"
+      "maximum": 2550
     },
     "flight_state": {
       "type": "string",
@@ -91,44 +76,35 @@
         "unknown",
         "on_ground",
         "airborne"
-      ],
-      "description": "fix. The ADS-L G.1.2 flight state when the fix was taken, bits 5-6 of byte 21. Codes: 0 unknown, 1 on_ground, 2 airborne"
+      ]
     },
     "fix_valid": {
-      "type": "boolean",
-      "description": "fix. Bit 0 of byte 21"
+      "type": "boolean"
     },
     "utc_valid": {
-      "type": "boolean",
-      "description": "fix. Bit 1 of byte 21"
+      "type": "boolean"
     },
     "pps_locked": {
-      "type": "boolean",
-      "description": "fix. Bit 2 of byte 21: the clock was disciplined to the receiver's PPS"
+      "type": "boolean"
     },
     "climb_valid": {
-      "type": "boolean",
-      "description": "fix. Bit 3 of byte 21"
+      "type": "boolean"
     },
     "geoid_measured": {
-      "type": "boolean",
-      "description": "fix. Bit 4 of byte 21: the receiver reported the geoid separation rather than the device assuming one"
+      "type": "boolean"
     },
     "session_end": {
-      "type": "boolean",
-      "description": "fix. Bit 7 of byte 21: the landing's last record. A session whose last record does not carry it ended with the power"
+      "type": "boolean"
     },
     "cell_mv": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 65535,
-      "description": "status. The cell's voltage in millivolts when valid, what the divider last read otherwise, bytes 2-3"
+      "maximum": 65535
     },
     "percent": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 100,
-      "description": "status. State of charge the gauge shows, byte 4"
+      "maximum": 100
     },
     "power_level": {
       "type": "string",
@@ -138,8 +114,7 @@
         "critical",
         "flat",
         "low"
-      ],
-      "description": "status. core/power's cutoff level, byte 5. Codes: 0 unknown, 1 normal, 2 critical, 3 flat, 4 low, the same as the diagnostics power record."
+      ]
     },
     "charge": {
       "type": "string",
@@ -148,80 +123,65 @@
         "ok",
         "too_cold",
         "too_hot"
-      ],
-      "description": "status. Whether the die temperature allowed charging, byte 6. Codes: 0 unknown, 1 ok, 2 too_cold, 3 too_hot"
+      ]
     },
     "tracked": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 255,
-      "description": "status. Aircraft in the traffic table at this second, byte 7"
+      "maximum": 255
     },
     "tracked_peak": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 255,
-      "description": "status. The most aircraft in the table at once since the previous status, byte 8"
+      "maximum": 255
     },
     "battery_valid": {
-      "type": "boolean",
-      "description": "status. Bit 0 of byte 9: cell_mv and percent are the cell's."
+      "type": "boolean"
     },
     "charging": {
-      "type": "boolean",
-      "description": "status. Bit 1 of byte 9"
+      "type": "boolean"
     },
     "external_power": {
-      "type": "boolean",
-      "description": "status. Bit 2 of byte 9: the cable is in"
+      "type": "boolean"
     },
     "address": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 16777215,
-      "description": "alarm, encounter. The aircraft's 24-bit address, bytes 2-4"
+      "maximum": 16777215
     },
     "address_mapping_table": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 255,
-      "description": "alarm, encounter. The address table it belongs to, byte 5"
+      "maximum": 255
     },
     "distance_m": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 65535,
-      "description": "alarm, encounter. Horizontal distance in metres, both positions carried to the same instant, bytes 6-7."
+      "maximum": 65535
     },
     "relative_altitude_m": {
-      "type": "integer",
-      "description": "alarm, encounter. Its altitude above own-ship, metres, bytes 8-9. Absent when relative_altitude_valid is false: the target's altitude was unknown, and the 0 in the record is not level with us."
+      "type": "integer"
     },
     "relative_altitude_valid": {
-      "type": "boolean",
-      "description": "alarm, encounter. Bit 3 of byte 19, read only when bit 2 says the firmware wrote it: false is a target whose altitude is unknown, graded on its distance alone. Absent on a flight older than the flag, whose bit 2 is clear: such a record wrote 0 for an unknown altitude and nothing tells it from a target level with us."
+      "type": "boolean"
     },
     "relative_bearing_deg": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 359,
-      "description": "alarm, encounter. Bearing to it, degrees clockwise from own-ship's track, bytes 10-11."
+      "maximum": 359
     },
     "closing_mps": {
-      "type": "integer",
-      "description": "alarm, encounter. Closing speed, metres per second, positive closing, bytes 12-13"
+      "type": "integer"
     },
     "alarm": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 255,
-      "description": "alarm, encounter. On an alarm the level the target just took, on an encounter the highest it reached: 0 none, 1 advisory, byte 14"
+      "maximum": 255
     },
     "aircraft_category": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 255,
-      "description": "alarm, encounter. Its ADS-L G.1.3 aircraft category, byte 15."
+      "maximum": 255
     },
     "source": {
       "type": "string",
@@ -231,22 +191,18 @@
         "alptas",
         "own",
         "adsb"
-      ],
-      "description": "alarm, encounter. Which path it was heard on, byte 17. Codes: 0 adsl_direct, 1 adsl_uplink, 2 alptas, 3 own, 4 adsb"
+      ]
     },
     "rssi_dbm": {
       "type": "integer",
       "minimum": -128,
-      "maximum": 127,
-      "description": "alarm, encounter. Signal strength of the reception, byte 18"
+      "maximum": 127
     },
     "dismissed": {
-      "type": "boolean",
-      "description": "alarm, encounter. Bit 0 of byte 19: the pilot had dismissed its alarm"
+      "type": "boolean"
     },
     "in_formation": {
-      "type": "boolean",
-      "description": "alarm, encounter. Bit 1 of byte 19: flying in formation with own-ship, so its alarm was withheld"
+      "type": "boolean"
     },
     "bravo": {
       "type": "string",
@@ -256,15 +212,19 @@
         "live",
         "link_down",
         "receiver_down",
-        "no_utc"
-      ],
-      "description": "bravo. What the Go made of its Bravo's health, byte 2, written on the fix the Bravo was lost and on the fix it came back: link_down, receiver_down or no_utc when lost, the glass's reversed corner, and live, or unpaired after an unpair, when it came back. A lost Bravo never comes back waiting, because the Go counts on it until the Go reboots. Codes: 0 unpaired, 1 waiting, 2 live, 3 link_down, 4 receiver_down, 5 no_utc, the link registry's bravo enum (schemas/link.v1.json)."
+        "no_utc",
+        "gps_off",
+        "waiting_gps_off",
+        "waiting_utc",
+        "finds_fix",
+        "cell_low",
+        "untimed"
+      ]
     },
     "heard_s": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 65535,
-      "description": "encounter. Seconds from the first assessment of this aircraft to the last, bytes 20-21"
+      "maximum": 65535
     }
   }
 }

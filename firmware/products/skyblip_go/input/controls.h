@@ -70,6 +70,6 @@ class Controls {
     bool touch_spent_{false};
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

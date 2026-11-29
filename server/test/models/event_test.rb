@@ -22,7 +22,6 @@ class EventTest < ActiveSupport::TestCase
     assert_equal({ "job_class" => "Analytics::Visit::ComputeJob", "duration" => 12.5, "exception_class" => "ActiveRecord::RecordNotFound" }, Event.last.payload)
   end
 
-  # An event says what became true, so one raised in a transaction that rolls back never happened.
   test "an event is written once its transaction commits, and never when it rolls back" do
     Unit.transaction do
       Rails.event.notify "unit.enrolled", unit_id: 1
@@ -33,7 +32,6 @@ class EventTest < ActiveSupport::TestCase
     assert_equal [ 2 ], Event.where(name: "unit.enrolled").map { it.payload["unit_id"] }
   end
 
-  # Every open briefing posts its journal every few seconds, so a busy endpoint keeps only the posts it refused.
   test "a busy endpoint's request is kept only when it was refused" do
     Rails.event.notify "action_controller.request_completed", controller: "EventsController", action: "create", status: 204
     Rails.event.notify "action_controller.request_completed", controller: "EventsController", action: "create", status: 429

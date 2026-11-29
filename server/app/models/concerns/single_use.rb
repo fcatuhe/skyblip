@@ -19,7 +19,6 @@ module SingleUse
   end
 
   def spend
-    # INFO: fc 18oct26 a server nonce counts once: only the request whose delete removed the row may use it
     if self.class.live.where(id:).delete_all == 1
       self
     else

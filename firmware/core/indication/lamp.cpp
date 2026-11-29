@@ -13,7 +13,7 @@ bool lit_at(const Indication& indication, uint32_t into_cycle_ms) {
     return false;
 }
 
-}  // namespace
+}
 
 uint32_t until_edge_ms(const Indication& indication, uint32_t into_cycle_ms) {
     const uint32_t stride = static_cast<uint32_t>(indication.on_ms) + indication.between_ms;
@@ -109,7 +109,6 @@ uint32_t Policy::until_change_ms(uint32_t now_ms) const {
     return until_edge_ms(indication, (into_ms_ + (now_ms - updated_ms_)) % cycle);
 }
 
-// INFO: fc 12nov26 the grid is joined only where both phases are dark, so no flash is cut short
 uint32_t Policy::into_cycle_ms(const Indication& indication, uint32_t now_ms,
                                const timing::ClockState& clock) {
     const uint32_t cycle = cycle_ms(indication);
@@ -127,4 +126,4 @@ uint32_t Policy::into_cycle_ms(const Indication& indication, uint32_t now_ms,
     return into;
 }
 
-}  // namespace skyblip::indication
+}

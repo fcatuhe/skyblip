@@ -17,6 +17,6 @@ inline std::string text_from_frame(const std::string& frame) {
         ConstByteSpan(reinterpret_cast<const uint8_t*>(frame.data()), frame.size()));
 }
 
-}  // namespace skyblip::simulator::link_text
+}
 
 #endif

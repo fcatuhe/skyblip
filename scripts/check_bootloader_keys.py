@@ -1,16 +1,9 @@
 #!/usr/bin/env python3
-"""Fail unless MCUboot embeds exactly the public keys its channel trusts.
-
-    python3 scripts/check_bootloader_keys.py <mcuboot zephyr.bin> <public.pem>...
-
-A unit installs over the air only an image signed by a key its bootloader embeds
-(firmware/core/dfu/README.md). A development bootloader trusts its signing key and
-firmware/keys/production.pub.pem, a release bootloader the production key alone
-(firmware/keys/README.md).
-"""
 import base64
 import hashlib
 import sys
+
+USAGE = "usage: python3 scripts/check_bootloader_keys.py <mcuboot zephyr.bin> <public.pem>..."
 
 P256_KEY_PREFIX = bytes.fromhex("3059301306072a8648ce3d020106082a8648ce3d030107034200")
 P256_KEY_BYTES = 91
@@ -38,7 +31,7 @@ def problems(bootloader, pems):
 
 def main(argv):
     if len(argv) < 3:
-        print(__doc__.strip().splitlines()[2])
+        print(USAGE)
         return 2
     with open(argv[1], "rb") as bootloader:
         image = bootloader.read()

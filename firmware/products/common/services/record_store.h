@@ -7,10 +7,8 @@
 
 namespace skyblip::common {
 
-// INFO: fc 03oct26 the record that straddles into a page, then the ten the page holds
 constexpr uint32_t kMaxRunSlots = (store::kPageBytes + kStoreRecordBytes - 1) / kStoreRecordBytes;
 
-// INFO: fc 10nov26 caps the sectors one pass of a bulk erase books in the product's flash window
 constexpr uint32_t kEraseCeilingSectors = 8;
 
 enum class Append : uint8_t { Ok, Deferred, NoSector, Fault };
@@ -36,6 +34,9 @@ class RecordStore {
     RecordPool& pool() { return pool_; }
     const RecordPool& pool() const { return pool_; }
 
+    uint32_t unused_session_id(uint32_t wanted) const {
+        return pool_.allocator().unused_session_id(owner_, wanted);
+    }
     void begin_session(uint32_t session_id);
     Append append(const uint8_t* record, uint32_t now_ms) { return append(record, 1, now_ms); }
     Append append(const uint8_t* records, uint32_t count, uint32_t now_ms);
@@ -43,9 +44,9 @@ class RecordStore {
     void end_session() {
         writing_ = false;
         index_stale_ = true;
+        pool_.allocator().close_session(owner_);
     }
 
-    // INFO: fc 20sep26 records the ring recycled under the session being written, once each
     uint32_t take_lost_records();
     bool index_stale() const { return index_stale_; }
     void rebuild_index();
@@ -68,7 +69,6 @@ class RecordStore {
     uint32_t base_session() const { return claimed_ ? claimed_session_ : session_id_; }
 
     void serve(const comms::LogRequest& request);
-    // INFO: fc 25sep26 chunks go out as the link takes them, not all in the pass that asked
     void continue_read();
     void abandon_read() { reading_.active = false; }
     bool reading() const { return reading_.active; }
@@ -86,6 +86,7 @@ class RecordStore {
         uint32_t session{0};
         comms::LogWindow window{};
         int next{0};
+        bool overtaken{false};
     };
 
     void recover();
@@ -96,6 +97,7 @@ class RecordStore {
     Tail diagnostics_tail_of(uint32_t sector);
     bool erasable(uint32_t sector) const;
     Append claim_sector(uint32_t session_id);
+    Append abandon(uint32_t sector);
     uint32_t append_cost_ms(bool claim_wanted, uint32_t count) const;
     void answer_list(const comms::LogRequest& request);
     void answer_read(const comms::LogRequest& request);
@@ -130,6 +132,6 @@ class RecordStore {
     uint8_t scratch_[kStoreRecordBytes]{};
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

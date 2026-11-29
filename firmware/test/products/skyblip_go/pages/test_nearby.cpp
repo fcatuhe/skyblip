@@ -1,4 +1,3 @@
-// The list a pilot reads when the plot says something is there: who, how far, how much above.
 #include <cstring>
 #include <optional>
 
@@ -20,7 +19,6 @@ int row_y(int index) { return kNearbyFirstRowY + index * kNearbyLineHeight; }
 
 constexpr int kBravoY = kNearbyUnitY + kNearbyLineHeight;
 
-// Ink inside one row band, so a drawn row is told from an empty one without asserting on glyphs.
 int ink_in_row(const Glass& canvas, int index) {
     const int y0 = row_y(index);
     int count = 0;
@@ -30,7 +28,6 @@ int ink_in_row(const Glass& canvas, int index) {
     return count;
 }
 
-// A case claims a column reads "2.3", not that there is ink in it.
 bool reads_right_of(const Glass& canvas, int x_end, int y, const char* text, int scale) {
     return reads_at(canvas, x_end - static_cast<int>(std::strlen(text)) * ui::kCellWidth * scale, y,
                     text, scale);
@@ -43,7 +40,6 @@ bool banner_reads(const Glass& canvas, const char* text) {
     return reads_at(canvas, (Glass::kWidth - width) / 2, kNearbyBannerY, text, kNearbyScale);
 }
 
-// A unit's figure ends where its column does, and the unit beside it stands on its baseline.
 bool figure_reads(const Glass& canvas, int x_end, int y, const char* value, const char* unit) {
     const int unit_x = x_end - static_cast<int>(std::strlen(unit)) * ui::kCellWidth;
     return reads_at(canvas, unit_x, y + 7, unit, 1) &&
@@ -55,7 +51,6 @@ NearbySnapshot listing(const traffic::RangeRow* rows, int count, go::Units units
     snapshot.go.battery_percent = 87;
     snapshot.go.stage = gnss::Stage::Fixed;
     snapshot.go.satellites = 11;
-    snapshot.go.transmitting = true;
     snapshot.go.traffic = count;
     snapshot.fix_valid = true;
     snapshot.units = units;
@@ -67,9 +62,7 @@ NearbySnapshot listing(const traffic::RangeRow* rows, int count, go::Units units
 NearbySnapshot paired(const traffic::RangeRow* rows, int count) {
     NearbySnapshot snapshot = listing(rows, count, go::Units::Nautical);
     snapshot.bravo.state = comms::BravoState::Live;
-    snapshot.bravo.heard = true;
     snapshot.bravo.battery_percent = 64;
-    snapshot.bravo.stage = gnss::Stage::Fixed;
     snapshot.bravo.satellites = 9;
     snapshot.bravo.traffic = 3;
     return snapshot;
@@ -84,7 +77,7 @@ traffic::RangeRow row_at(int32_t ground_m, int32_t up_m) {
     return row;
 }
 
-}  // namespace
+}
 
 TEST_CASE("nearby page: one row per emitter heard, and none for the rest") {
     traffic::RangeRow rows[3] = {row_at(400, 120), row_at(4300, -366), row_at(9100, 0)};
@@ -96,7 +89,6 @@ TEST_CASE("nearby page: one row per emitter heard, and none for the rest") {
     CHECK(ink_in_row(canvas, 3) == 0);
 }
 
-// The small font says the aircraft gave no name, so a callsign of six hex digits is not an address.
 TEST_CASE("nearby page: a row names the system at full height and the address in the small font") {
     traffic::RangeRow rows[3] = {row_at(400, 0), row_at(900, 0), row_at(1400, 0)};
     rows[1].source = model::Source::Alptas;
@@ -112,7 +104,6 @@ TEST_CASE("nearby page: a row names the system at full height and the address in
     CHECK_FALSE(reads_in(canvas, "3FA21C", 0, row_y(0), kGlassWidth, kGlassHeight, kNearbyScale));
 }
 
-// ADS-L carries no name, so one only reaches this column from a Type 66 burst.
 TEST_CASE("nearby page: a row wears the callsign in place of the address once one is heard" *
           doctest::test_suite("main")) {
     traffic::RangeRow rows[2] = {row_at(400, 0), row_at(900, 0)};
@@ -125,7 +116,6 @@ TEST_CASE("nearby page: a row wears the callsign in place of the address once on
     CHECK(reads_at(canvas, kNearbyAddressX, row_y(1) + kNearbyAddressDrop, "3FA21C", 1));
 }
 
-// The column ends where DIST begins, and a name that would run into it is cut, not wrapped.
 TEST_CASE("nearby page: a callsign wider than the column is drawn as far as the column goes") {
     traffic::RangeRow rows[1] = {row_at(400, 0)};
     rows[0].callsign = "ABCDEFGHIJKLMN";
@@ -149,14 +139,12 @@ TEST_CASE("nearby page: no fix means no range, and the page says so instead of l
     CHECK(ink_in_row(canvas, 0) == 0);
 }
 
-// An empty list and a page that is not listing look alike, so the empty one says which it is.
 TEST_CASE("nearby page: an empty sky is a word on the second row, not an empty list") {
     Glass canvas;
     draw_nearby(canvas, listing(nullptr, 0, go::Units::Nautical));
     CHECK(banner_reads(canvas, "NO TRAFFIC"));
 }
 
-// The letter in front of the address is the source the report arrived by, and nothing said so.
 TEST_CASE("nearby page: every head stands on the edge of the figures under it") {
     traffic::RangeRow rows[1] = {row_at(4300, 366)};
 
@@ -168,9 +156,8 @@ TEST_CASE("nearby page: every head stands on the edge of the figures under it") 
     CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, kNearbyHeadY, "ALT", 1));
 }
 
-// B4. A pilot who asked for miles on the instruments is not handed kilometres here.
 TEST_CASE("nearby page: the distance column reads in the unit a pilot set") {
-    traffic::RangeRow rows[1] = {row_at(4300, 0)};  // 4.3 km, 2.3 NM
+    traffic::RangeRow rows[1] = {row_at(4300, 0)};
 
     Glass nautical, metric;
     draw_nearby(nautical, listing(rows, 1, go::Units::Nautical));
@@ -180,7 +167,6 @@ TEST_CASE("nearby page: the distance column reads in the unit a pilot set") {
     CHECK(reads_right_of(metric, kNearbyDistanceEnd, row_y(0), "4.3", kNearbyScale));
 }
 
-// The vertical is the column next door, so a distance that carried it would say it twice.
 TEST_CASE("nearby page: distance is the ground track, whatever the traffic is above or below by") {
     traffic::RangeRow rows[1] = {row_at(0, 3000)};
 
@@ -191,9 +177,8 @@ TEST_CASE("nearby page: distance is the ground track, whatever the traffic is ab
     CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, row_y(0), "+98", kNearbyScale));
 }
 
-// The column is scanned down, and a figure that changes width moves under the eye doing it.
 TEST_CASE("nearby page: relative altitude is two digits and a sign, the width the radar tags") {
-    traffic::RangeRow rows[2] = {row_at(400, 120), row_at(900, -30)};  // 394 ft, -98 ft
+    traffic::RangeRow rows[2] = {row_at(400, 120), row_at(900, -30)};
 
     Glass canvas;
     draw_nearby(canvas, listing(rows, 2, go::Units::Nautical));
@@ -202,9 +187,8 @@ TEST_CASE("nearby page: relative altitude is two digits and a sign, the width th
     CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, row_y(1), "-01", kNearbyScale));
 }
 
-// A separation is cleared and flown in feet wherever the aeroplane is.
 TEST_CASE("nearby page: relative altitude reads in hundreds of feet under either unit setting") {
-    traffic::RangeRow rows[1] = {row_at(4300, 366)};  // up 366 m, 1200 ft
+    traffic::RangeRow rows[1] = {row_at(4300, 366)};
 
     Glass nautical, metric;
     draw_nearby(nautical, listing(rows, 1, go::Units::Nautical));
@@ -221,11 +205,9 @@ TEST_CASE("nearby page: traffic below carries its sign, and traffic at this leve
     draw_nearby(canvas, listing(rows, 2, go::Units::Nautical));
 
     CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, row_y(0), "-12", kNearbyScale));
-    // +0 and -0 are the same number, and a sign an eye has to discard is one not to draw.
     CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, row_y(1), "00", kNearbyScale));
 }
 
-// 00 says level with us, which a target that sends no altitude has not said.
 TEST_CASE("nearby page: a target that sends no altitude reads two dashes in the ALT column") {
     traffic::RangeRow rows[2] = {row_at(1200, 0), row_at(2000, 0)};
     rows[0].up_valid = false;
@@ -237,7 +219,6 @@ TEST_CASE("nearby page: a target that sends no altitude reads two dashes in the 
     CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, row_y(1), "00", kNearbyScale));
 }
 
-// Three double-height columns fill the glass, so a figure with one more digit hits its neighbour.
 TEST_CASE("nearby page: a distance or a separation past what the column holds is said in words") {
     traffic::RangeRow rows[2] = {row_at(200000, 9000), row_at(1000, -9000)};
 
@@ -261,7 +242,6 @@ TEST_CASE("nearby page: more emitters than rows are cut, never overdrawn") {
         for (int x = 0; x < Glass::kWidth; x++) CHECK_FALSE(canvas.get_pixel(x, y));
 }
 
-// What a pilot checks before taxiing: each unit's cell, its receiver, and what its radio hears.
 TEST_CASE("nearby page: the Go's row reads its cell, its satellites and the traffic it heard") {
     Glass canvas;
     draw_nearby(canvas, listing(nullptr, 0, go::Units::Nautical));
@@ -294,7 +274,6 @@ TEST_CASE(
     }
 }
 
-// FINDS FIX is the widest word, and a full cell is the widest figure in front of it.
 TEST_CASE("nearby page: the widest word clears a full cell with air between them") {
     NearbySnapshot snapshot = listing(nullptr, 0, go::Units::Nautical);
     snapshot.fix_valid = false;
@@ -307,18 +286,15 @@ TEST_CASE("nearby page: the widest word clears a full cell with air between them
                          kNearbyScale));
 }
 
-TEST_CASE("nearby page: a Go that does not transmit says TX OFF, and one on the cable CHG") {
+TEST_CASE("nearby page: a Go on the cable reads CHG for its cell") {
     NearbySnapshot snapshot = listing(nullptr, 0, go::Units::Nautical);
-    snapshot.go.transmitting = false;
     snapshot.go.charging = true;
     snapshot.go.battery_percent.reset();
     Glass canvas;
     draw_nearby(canvas, snapshot);
-    CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, kNearbyUnitY, "TX OFF", kNearbyScale));
     CHECK(reads_right_of(canvas, kNearbyBatteryEnd, kNearbyUnitY, "CHG", kNearbyScale));
 }
 
-// Bravo's row stands under the Go's, so the heads and the list start a row lower.
 TEST_CASE("nearby page: a paired Go reads Bravo's row under its own, and the list a row lower") {
     traffic::RangeRow rows[1] = {row_at(400, 0)};
     Glass canvas;
@@ -333,26 +309,24 @@ TEST_CASE("nearby page: a paired Go reads Bravo's row under its own, and the lis
     CHECK(reads_at(canvas, kNearbyIdX, row_y(1), "L", kNearbyScale));
 }
 
-TEST_CASE("nearby page: Bravo's row says why it is not live in place of satellites and traffic") {
+TEST_CASE(
+    "nearby page: Bravo's row says why it brings no traffic in place of satellites and "
+    "traffic") {
     struct Case {
         comms::BravoState state;
-        bool heard;
-        std::optional<gnss::Stage> stage;
         const char* word;
     };
     for (const Case each :
-         {Case{comms::BravoState::Waiting, false, std::nullopt, "NO LINK"},
-          Case{comms::BravoState::LinkDown, true, gnss::Stage::Fixed, "NO LINK"},
-          Case{comms::BravoState::ReceiverDown, true, gnss::Stage::Fixed, "RX DOWN"},
-          Case{comms::BravoState::NoUtc, true, gnss::Stage::Blind, "MOVE OUT"},
-          Case{comms::BravoState::Waiting, true, gnss::Stage::Silent, "GPS OFF"},
-          Case{comms::BravoState::Live, true, gnss::Stage::Solving, "FINDS FIX"},
-          Case{comms::BravoState::NoUtc, true, std::nullopt, "MOVE OUT"}}) {
+         {Case{comms::BravoState::Waiting, "NO LINK"}, Case{comms::BravoState::LinkDown, "NO LINK"},
+          Case{comms::BravoState::ReceiverDown, "RX DOWN"},
+          Case{comms::BravoState::NoUtc, "MOVE OUT"},
+          Case{comms::BravoState::WaitingUtc, "MOVE OUT"},
+          Case{comms::BravoState::GpsOff, "GPS OFF"},
+          Case{comms::BravoState::WaitingGpsOff, "GPS OFF"},
+          Case{comms::BravoState::FindsFix, "FINDS FIX"}}) {
         CAPTURE(each.word);
         NearbySnapshot snapshot = paired(nullptr, 0);
         snapshot.bravo.state = each.state;
-        snapshot.bravo.heard = each.heard;
-        snapshot.bravo.stage = each.stage;
         Glass canvas;
         draw_nearby(canvas, snapshot);
         CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, kBravoY, each.word, kNearbyScale));
@@ -360,10 +334,10 @@ TEST_CASE("nearby page: Bravo's row says why it is not live in place of satellit
     }
 }
 
-// A cell read before the link went is a figure that stopped moving, so the row shows none.
-TEST_CASE("nearby page: a Bravo with no link reads no cell, and one on its cable CHG") {
+TEST_CASE("nearby page: a Bravo with no cell reading reads --, and one on its cable CHG") {
     NearbySnapshot lost = paired(nullptr, 0);
     lost.bravo.state = comms::BravoState::LinkDown;
+    lost.bravo.battery_percent.reset();
     Glass gone;
     draw_nearby(gone, lost);
     CHECK(reads_right_of(gone, kNearbyBatteryEnd, kBravoY, "--", kNearbyScale));
@@ -375,14 +349,16 @@ TEST_CASE("nearby page: a Bravo with no link reads no cell, and one on its cable
     CHECK(reads_right_of(charging, kNearbyBatteryEnd, kBravoY, "CHG", kNearbyScale));
 }
 
-TEST_CASE("nearby page: a live Bravo from before gnss_stage reads no satellites, not a word") {
-    NearbySnapshot snapshot = paired(nullptr, 0);
-    snapshot.bravo.stage.reset();
-    snapshot.bravo.satellites.reset();
-    Glass canvas;
-    draw_nearby(canvas, snapshot);
-    CHECK(figure_reads(canvas, kNearbySatellitesEnd, kBravoY, "--", "SAT"));
-    CHECK(figure_reads(canvas, kNearbyRelativeAltitudeEnd, kBravoY, "3", "TFC"));
+TEST_CASE("nearby page: a relaying Bravo with no fix of its own reads -- SAT and its traffic") {
+    for (const comms::BravoState state : {comms::BravoState::Live, comms::BravoState::CellLow}) {
+        NearbySnapshot snapshot = paired(nullptr, 0);
+        snapshot.bravo.state = state;
+        snapshot.bravo.satellites.reset();
+        Glass canvas;
+        draw_nearby(canvas, snapshot);
+        CHECK(figure_reads(canvas, kNearbySatellitesEnd, kBravoY, "--", "SAT"));
+        CHECK(figure_reads(canvas, kNearbyRelativeAltitudeEnd, kBravoY, "3", "TFC"));
+    }
 }
 
 TEST_CASE("nearby page: a paired Go lists one row fewer, and never draws past the glass") {

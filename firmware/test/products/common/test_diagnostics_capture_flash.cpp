@@ -1,45 +1,22 @@
-// What a capture does to the flash: the sectors it takes from the flights ring down to the floor,
-// what the floor refuses, the rotation, and when a pass may write at all.
 #include <cstring>
 #include <string>
 
-#include "boards/lilygo/t_echo_plus/log_flash.h"
 #include "core/diagnostics/payload.h"
 #include "core/events/link.h"
 #include "core/store/sector.h"
 #include "doctest/doctest.h"
 #include "products/common/services/capture.h"
 #include "products/common/services/flight_log.h"
-#include "products/skyblip_go/capture_settings.h"
-#include "products/skyblip_go/flash_window.h"
-#include "products/skyblip_go/settings_store.h"
 #include "test/support/capture_rig.h"
 #include "test/support/config_frame.h"
 #include "test/support/diagnostics_read.h"
 #include "test/support/glass_text.h"
 #include "test/support/product_rig.h"
+#include "test/support/small_pool_rig.h"
 
 using namespace skyblip;
 using skyblip::reads_in;
 
-namespace {
-
-void label_sector(platform::host::FlashRegion& flash, uint32_t sector, store::SectorOwner owner,
-                  uint32_t sequence, uint32_t session) {
-    store::SectorHeader header{};
-    header.owner = owner;
-    header.sequence = sequence;
-    header.session_id = session;
-    header.record_bytes = static_cast<uint8_t>(diagnostics::kRecordBytes);
-    uint8_t raw[store::kSectorHeaderBytes];
-    store::encode_sector_header(header, raw);
-    REQUIRE(
-        is_ok(flash.write(sector * platform::host::FlashRegion::kSectorBytes, raw, sizeof(raw))));
-}
-
-}  // namespace
-
-// The pool is full and the pilot takes off: the flight comes first, the capture carries on.
 TEST_CASE("capture: a flights session claims a diagnostics sector, and the capture keeps going") {
     Rig rig;
     const uint32_t count = platform::host::FlashRegion::kSectorCount;
@@ -91,121 +68,6 @@ TEST_CASE("capture: the capture takes flights sectors down to the floor and no f
     CHECK(flights_left >= floor_sectors);
 }
 
-namespace {
-
-// A partition the floor swallows whole, the one shape the allocator can refuse a capture in.
-struct SmallPoolRig {
-    static constexpr uint32_t kSectors =
-        store::flights_floor_sectors(flight::log_seconds_per_sector(flight::kLogSlotsPerSector)) +
-        1;
-
-    platform::host::Clock clock;
-    platform::host::Link link;
-    platform::host::FlashRegion flash;
-    ports::NullRoles null;
-    platform::host::Identity identity{platform::host::Identity::kSerial};
-    platform::host::Random random{};
-    ports::Roles roles{clock,     null.rf,          link,     null.display,         null.key_value,
-                       flash,     null.annunciator, null.dfu, null.die_temperature, null.indicator,
-                       null.gnss, identity,         random};
-    bus::Bus bus{};
-    bus::State state{};
-    diagnostics::Recorder recorder{};
-    runtime::Context context{roles, bus, state, recorder};
-    go::Settings settings{};
-    go::SettingsStore store{settings, state.activation, state.own_transponder};
-    common::ConfigService config{link, store};
-    store::SectorSlots<boards::t_echo_plus::kLogSectors> log_sectors{};
-    common::RecordPool pool{context, go::book_flash_in_dwell, log_sectors.table()};
-    common::RecordStore flights{pool, store::SectorOwner::Flights};
-    common::RecordStore capture_store{pool, store::SectorOwner::Diagnostics};
-    go::CaptureSettings capture_settings{settings};
-    common::CaptureService capture{context, capture_store, flights, capture_settings, config};
-
-    explicit SmallPoolRig(uint32_t sectors = kSectors) : flash(sectors) {
-        roles.capabilities = ports::Capability::Storage | ports::Capability::Link;
-        state.own.utc_valid = true;
-        state.own.utc_s = kBaseUtcS;
-        link.raise_link(1);
-    }
-
-    void label(uint32_t sector, store::SectorOwner owner, uint32_t sequence, uint32_t session) {
-        label_sector(flash, sector, owner, sequence, session);
-    }
-
-    void setup() {
-        flights.open();
-        REQUIRE(capture.setup() == Status::Ok);
-    }
-
-    void fill_flights_to_the_floor() {
-        const uint32_t floor_sectors = store::flights_floor_sectors(
-            flight::log_seconds_per_sector(flight::kLogSlotsPerSector));
-        for (uint32_t sector = 0; sector < floor_sectors; sector++)
-            label(sector, store::SectorOwner::Flights, sector + 1, 4000);
-    }
-
-    uint32_t now_ms{0};
-
-    uint32_t feed_until_stopped(uint32_t records) {
-        uint32_t pushed = 0;
-        while (pushed < records && capture.capturing()) {
-            for (int i = 0; i < diagnostics::Recorder::kMaxRecords && pushed < records; i++)
-                if (recorder.record(bench_record(kBaseUtcS + pushed))) pushed++;
-            capture.tick(now_ms);
-            now_ms += 50;
-        }
-        capture.tick(now_ms);
-        return pushed;
-    }
-};
-
-struct CaptureWalk {
-    int gaps{0};
-    uint32_t biggest_gap{0};
-    int boots_after_gap{0};
-    int configs_after_gap{0};
-};
-
-CaptureWalk walk_sectors(SmallPoolRig& rig, uint32_t session) {
-    CaptureWalk walk{};
-    uint32_t index = 0;
-    uint32_t sector = 0;
-    while (rig.pool.allocator().session_sector(store::SectorOwner::Diagnostics, session, index,
-                                               sector)) {
-        for (uint32_t slot = 0; slot < rig.pool.slots_per_sector(); slot++) {
-            uint8_t raw[diagnostics::kRecordBytes];
-            if (!rig.pool.read_slot(sector, slot, raw)) break;
-            diagnostics::Record record{};
-            if (diagnostics::decode_record(raw, record) != Status::Ok) break;
-            if (record.type == diagnostics::Type::Gap) {
-                diagnostics::Gap gap{};
-                REQUIRE(diagnostics::read(record, gap));
-                walk.gaps++;
-                if (gap.dropped > walk.biggest_gap) walk.biggest_gap = gap.dropped;
-            }
-            if (walk.gaps > 0 && record.type == diagnostics::Type::Boot) walk.boots_after_gap++;
-            if (walk.gaps > 0 && record.type == diagnostics::Type::Config) walk.configs_after_gap++;
-        }
-        index++;
-    }
-    return walk;
-}
-
-// Slowly enough that the RAM ring never overflows, so every hole on the flash is the store's.
-void feed_gently(SmallPoolRig& rig, uint32_t records) {
-    uint32_t pushed = 0;
-    while (pushed < records && rig.capture.capturing()) {
-        for (int i = 0; i < 8 && pushed < records; i++)
-            if (rig.recorder.record(bench_record(kBaseUtcS + pushed))) pushed++;
-        rig.capture.tick(rig.now_ms);
-        rig.now_ms += 50;
-    }
-    rig.capture.tick(rig.now_ms);
-}
-
-}  // namespace
-
 TEST_CASE("capture: the floor refuses a sector, the refusal reaches the flash, the capture stops") {
     SmallPoolRig rig;
     const uint32_t floor_sectors =
@@ -245,7 +107,6 @@ TEST_CASE("capture: the floor refuses a sector, the refusal reaches the flash, t
     CHECK(gap.dropped > 0);
 }
 
-// Rotation is the design; a rotation the corpus cannot see is the defect.
 TEST_CASE("capture: a rolling capture writes the hole it made and names the build again") {
     SmallPoolRig rig{SmallPoolRig::kSectors + 1};
     rig.fill_flights_to_the_floor();
@@ -269,6 +130,23 @@ TEST_CASE("capture: a rolling capture writes the hole it made and names the buil
     CHECK(walk.biggest_gap == flight::kLogSlotsPerSector);
     CHECK(walk.boots_after_gap >= 1);
     CHECK(walk.configs_after_gap >= 1);
+}
+
+TEST_CASE("capture: each rotation's gap totals every record recycled since arming") {
+    SmallPoolRig rig{SmallPoolRig::kSectors + 3};
+    rig.fill_flights_to_the_floor();
+    rig.setup();
+    rig.now_ms = 1000;
+    rig.recorder.arm();
+    rig.capture.tick(rig.now_ms);
+    rig.now_ms += 50;
+    const uint32_t session = rig.capture.session_id();
+
+    feed_gently(rig, flight::kLogSlotsPerSector * 8);
+    const CaptureWalk walk = walk_sectors(rig, session);
+    REQUIRE(walk.gaps >= 2);
+    CHECK(walk.totals_grow);
+    CHECK(walk.last_total >= walk.biggest_gap * static_cast<uint32_t>(walk.gaps));
 }
 
 TEST_CASE("capture: a second capture counts its own records and not the first one's") {
@@ -297,7 +175,51 @@ TEST_CASE("capture: a second capture counts its own records and not the first on
     CHECK(rig.capture.records_written() < first);
 }
 
-// A pass that spends the whole window on flash is a pass that misses the dwell it owed.
+namespace {
+
+constexpr uint32_t kArmedAtUptimeMs = 10'000;
+
+void arm_before_a_fix(SmallPoolRig& rig) {
+    rig.state.own.utc_valid = false;
+    rig.setup();
+    rig.now_ms = kArmedAtUptimeMs;
+    rig.recorder.arm();
+    rig.capture.tick(rig.now_ms);
+    rig.now_ms += 50;
+    REQUIRE(rig.capture.capturing());
+}
+
+void stop(SmallPoolRig& rig) {
+    rig.recorder.disarm();
+    rig.capture.tick(rig.now_ms);
+    rig.now_ms += 50;
+    REQUIRE_FALSE(rig.capture.capturing());
+}
+
+}
+
+TEST_CASE("capture: a capture named as a session the ring recycled since boot has lost nothing") {
+    SmallPoolRig rig{SmallPoolRig::kSectors + 3};
+    rig.fill_flights_to_the_floor();
+    const uint32_t floor_sectors = SmallPoolRig::kSectors - 1;
+    const uint32_t recycled = 20;
+    rig.label(floor_sectors, store::SectorOwner::Diagnostics, floor_sectors + 1, recycled);
+    rig.label(floor_sectors + 1, store::SectorOwner::Diagnostics, floor_sectors + 2, recycled);
+    arm_before_a_fix(rig);
+    feed_gently(rig, flight::kLogSlotsPerSector * 2);
+    stop(rig);
+    REQUIRE(rig.pool.allocator().recycled_sectors(store::SectorOwner::Diagnostics, recycled) == 2);
+    rig.flights.begin_erase();
+    while (rig.flights.erasing()) rig.flights.step_erase(rig.now_ms += 50);
+
+    rig.now_ms = recycled * 1000;
+    rig.recorder.arm();
+    rig.capture.tick(rig.now_ms);
+    REQUIRE(rig.capture.session_id() == recycled);
+    feed_gently(rig, 20);
+    CHECK(rig.pool.allocator().recycled_sectors(store::SectorOwner::Diagnostics, recycled) == 0);
+}
+
 TEST_CASE("capture: one pass writes at most the drain ceiling, however deep the queue is") {
     SmallPoolRig rig;
     rig.setup();
@@ -371,14 +293,25 @@ void check_erased(SmallPoolRig& rig, uint32_t sector, uint32_t slot, uint32_t co
     }
 }
 
-}  // namespace
+void leave_room_for_one_page_program(SmallPoolRig& rig) {
+    constexpr int kPhaseMs = timing::dwell_of(timing::kUplinkWindowMs).end_ms -
+                             timing::kSwitchRetuneMs - static_cast<int>(store::kSlotWriteCostMs) -
+                             1;
+    rig.now_ms = 20'000 + kPhaseMs;
+    timing::ClockState anchored{};
+    anchored.utc_valid = true;
+    anchored.pps_locked = true;
+    rig.state.rf.plan = timing::Scheduler::plan(kPhaseMs, anchored);
+    rig.state.rf.dwell = timing::DwellPhase{rig.now_ms, kPhaseMs, true, false};
+    rig.clock.set_milliseconds(rig.now_ms);
+}
 
-// Build 895: one 24 B program per record held the loop ~2.5 ms each, ~40 ms in the uplink dwell.
+}
+
 TEST_CASE("capture: a drained second costs one flash write per NOR page, not one per record") {
     SmallPoolRig rig;
     rig.now_ms = 1000;
     armed(rig);
-    // Slot 10 is the first of page 1: the 16 B label and slots 0-9 fill page 0 exactly.
     drain_to_slot(rig, kRecordsPerPage);
     const uint32_t sector = frontier_sector(rig);
     const uint32_t writes = rig.flash.writes;
@@ -390,7 +323,6 @@ TEST_CASE("capture: a drained second costs one flash write per NOR page, not one
 
     CHECK(rig.recorder.queued() == 0);
     CHECK(rig.flash.writes - writes == (second + kRecordsPerPage - 1) / kRecordsPerPage);
-    // Slot 20 straddles pages 1 and 2, so the second write is two page programs.
     CHECK(rig.flash.programs - programs == 3);
     check_numbered(rig, sector, kRecordsPerPage, 0, second);
 }
@@ -410,14 +342,12 @@ TEST_CASE("capture: a write stops at the sector's end, and the next sector opens
     CHECK(rig.recorder.queued() == 0);
     const uint32_t second = frontier_sector(rig);
     REQUIRE(second != first);
-    // The old sector's last five, the new label, the claim's first record, then its next four.
     CHECK(rig.flash.writes - writes == 4);
     check_numbered(rig, first, slots - 5, 0, 5);
     check_numbered(rig, second, 0, 5, 5);
     check_erased(rig, second, 5, 1);
 }
 
-// The window closes between two writes of one drain: the second write's records stay in the ring.
 TEST_CASE("capture: a window that closes mid-drain commits only the records the flash took") {
     SmallPoolRig rig;
     rig.now_ms = 1000;
@@ -427,17 +357,7 @@ TEST_CASE("capture: a window that closes mid-drain commits only the records the 
     const uint32_t written = rig.capture.records_written();
     queue_numbered(rig, 15);
 
-    // Room for one page program and not for the two the straddling write needs after it.
-    constexpr int kPhaseMs = timing::dwell_of(timing::kUplinkWindowMs).end_ms -
-                             timing::kSwitchRetuneMs - static_cast<int>(store::kSlotWriteCostMs) -
-                             1;
-    rig.now_ms = 20'000 + kPhaseMs;
-    timing::ClockState anchored{};
-    anchored.utc_valid = true;
-    anchored.pps_locked = true;
-    rig.state.rf.plan = timing::Scheduler::plan(kPhaseMs, anchored);
-    rig.state.rf.dwell = timing::DwellPhase{rig.now_ms, kPhaseMs, true, false};
-    rig.clock.set_milliseconds(rig.now_ms);
+    leave_room_for_one_page_program(rig);
     rig.capture.tick(rig.now_ms);
 
     CHECK(rig.recorder.queued() == 5);
@@ -449,6 +369,34 @@ TEST_CASE("capture: a window that closes mid-drain commits only the records the 
     rig.capture.tick(rig.now_ms += 1000);
     CHECK(rig.recorder.queued() == 0);
     check_numbered(rig, sector, kRecordsPerPage, 0, 15);
+}
+
+TEST_CASE("capture: a refused capture whose End waits a pass still ends on its End") {
+    SmallPoolRig rig;
+    rig.fill_flights_to_the_floor();
+    rig.now_ms = 1000;
+    armed(rig);
+    const uint32_t slots = rig.pool.slots_per_sector();
+    drain_to_slot(rig, slots - common::CaptureService::kTailSlotsReserved);
+    const uint32_t sector = frontier_sector(rig);
+
+    queue_numbered(rig, 1);
+    leave_room_for_one_page_program(rig);
+    rig.capture.tick(rig.now_ms);
+    REQUIRE(rig.capture.capturing());
+    REQUIRE(rig.capture.stopped() == bus::CaptureStop::NoSectors);
+
+    rig.state.rf.dwell = timing::DwellPhase{};
+    rig.capture.tick(rig.now_ms += 1000);
+    CHECK_FALSE(rig.capture.capturing());
+    uint8_t raw[diagnostics::kRecordBytes];
+    diagnostics::Record record{};
+    REQUIRE(rig.pool.read_slot(sector, slots - 2, raw));
+    REQUIRE(diagnostics::decode_record(raw, record) == Status::Ok);
+    CHECK(record.type == diagnostics::Type::Gap);
+    REQUIRE(rig.pool.read_slot(sector, slots - 1, raw));
+    REQUIRE(diagnostics::decode_record(raw, record) == Status::Ok);
+    CHECK(record.type == diagnostics::Type::End);
 }
 
 TEST_CASE("capture: nothing reaches the flash in the slot own-ship may be keying the PA in") {

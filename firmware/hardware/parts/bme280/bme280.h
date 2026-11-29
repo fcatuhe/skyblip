@@ -89,6 +89,6 @@ class Bme280 {
     bool converting_{false};
 };
 
-}  // namespace skyblip::parts
+}
 
 #endif

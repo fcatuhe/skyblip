@@ -28,4 +28,4 @@ const Entry& Log::newest(int index) const {
     return entries_[(written_ - 1u - static_cast<uint32_t>(back)) % kMaxEntries];
 }
 
-}  // namespace skyblip::radio
+}

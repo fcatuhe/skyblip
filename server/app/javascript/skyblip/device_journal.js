@@ -4,14 +4,12 @@ import { LINKED_PHASES, productOf } from '#skyblip/update';
 const TASKS = new Set(['dfu', 'install', 'recovery', 'set', 'capture']);
 const EXPECTED_DROP = new Set(['rebooting', 'recovering']);
 const IMU_STATES = new Set(['none', 'missing', 'corrupt', 'unreadable', 'writing']);
-// INFO: fc 19nov26 the HCI reasons a unit's controller gives a dropped link, the central being the phone or a paired unit
 const DROP_REASONS = { 0x08: 'timeout', 0x13: 'central_closed', 0x14: 'central_low_resources', 0x15: 'central_powered_off', 0x16: 'unit_closed', 0x22: 'll_timeout', 0x3d: 'mic_failure', 0x3e: 'not_established' };
 
 const linked = state => LINKED_PHASES.has(state?.phase);
 const sameNotice = (a, b) => a?.key === b?.key && a?.during === b?.during && a?.detail === b?.detail;
 const taskOf = task => (task === 'dfu' ? 'install' : task);
 
-// INFO: fc 14nov26 the updater hands over states, not events, so the witness keeps what it needs to tell what changed between two
 export class DeviceWitness {
   #now;
   #before = null;
@@ -178,7 +176,8 @@ export class ActivationWitness {
       this.#since = now;
     }
     if (state.notice && !sameNotice(state.notice, before?.notice)) {
-      entries.push(['activation.noticed', { key: state.notice.key, detail: state.notice.detail, phase: state.phase }]);
+      const { key, detail, lastCommand } = state.notice;
+      entries.push(['activation.noticed', { key, detail, phase: state.phase, ...(lastCommand && { last_command: lastCommand }) }]);
     }
     return entries;
   }
