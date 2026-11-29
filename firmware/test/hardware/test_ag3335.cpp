@@ -75,7 +75,8 @@ struct Timed {
 };
 
 constexpr const char* kSequence =
-    "PAIR021,PAIR382,PAIR066,PAIR100,PAIR062,PAIR062,PAIR062,PAIR062,PAIR062,PAIR062,PAIR062,"
+    "PAIR021,PAIR382,PAIR105,PAIR066,PAIR100,PAIR062,PAIR062,PAIR062,PAIR062,PAIR062,PAIR062,"
+    "PAIR062,"
     "PAIR050,PAIR080,PAIR400,PAIR410,PAIR752,";
 
 }
@@ -137,6 +138,7 @@ TEST_CASE("ag3335: every sentence the driver sends checksums and names its PAIR 
     };
     CHECK(valid(parts::Ag3335::kIdentifyCommand));
     for (const char* command : parts::Ag3335::kCommands) CHECK(valid(command));
+    CHECK(valid(parts::Ag3335::kDualBandQuery));
     for (const char* command : parts::Ag3335::kRestartCommands) CHECK(valid(command));
 }
 
@@ -149,7 +151,7 @@ TEST_CASE("ag3335: a lost acknowledgement is asked again, and the sequence still
 
     CHECK(gnss.configured());
     CHECK(gnss.health().config_stage == ports::GnssConfigStage::Ready);
-    CHECK(chip.commands_seen == parts::Ag3335::kCommandCount + 1 + 2);
+    CHECK(chip.commands_seen == parts::Ag3335::kCommandCount + 2 + 2);
 }
 
 TEST_CASE("ag3335: what is said while the receiver restarts after $PAIR066 lands on a retry") {
@@ -317,7 +319,7 @@ TEST_CASE("ag3335: a command still processing is waited for, not sent again") {
     run(gnss, chip, 0, 5000);
 
     CHECK(gnss.configured());
-    CHECK(chip.commands_seen == parts::Ag3335::kCommandCount + 1);
+    CHECK(chip.commands_seen == parts::Ag3335::kCommandCount + 2);
     CHECK(chip.tracks_l5());
 }
 

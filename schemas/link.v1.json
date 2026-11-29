@@ -189,7 +189,8 @@
         {"name": "link_drop_reason", "number": 94, "type": "unsigned"},
         {"name": "no_tx", "number": 95, "type": "enum", "enum": "no_tx"},
         {"name": "irq_armed", "number": 96, "type": "boolean"},
-        {"name": "failed_writes", "number": 97, "type": "unsigned"}
+        {"name": "failed_writes", "number": 97, "type": "unsigned"},
+        {"name": "receiver_band", "number": 98, "type": "enum", "enum": "gnss_band"}
       ]
     },
     {
@@ -653,6 +654,14 @@
         {"name": "degraded", "code": 8, "mirrors": "Degraded"},
         {"name": "probing", "code": 9, "mirrors": "Probing"},
         {"name": "resetting", "code": 10, "mirrors": "Resetting"}
+      ]
+    },
+    "gnss_band": {
+      "mirrors": {"type": "ports::GnssBand", "header": "ports/gnss.h"},
+      "values": [
+        {"name": "unknown", "code": 0, "mirrors": "Unknown"},
+        {"name": "l1", "code": 1, "mirrors": "L1"},
+        {"name": "l1_l5", "code": 2, "mirrors": "L1L5"}
       ]
     },
     "reject": {

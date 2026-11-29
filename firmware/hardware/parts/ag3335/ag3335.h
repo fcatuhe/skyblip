@@ -69,6 +69,9 @@ class Ag3335 : public ports::Gnss {
         kSbasCorrections, kSbasSearch,       kPpsAfterFirstFix,
     };
 
+    // TODO: fc 27nov26 reads the band switch, LC29H V1.4 §2.4.30, and sets none until #630 decides
+    static constexpr const char* kDualBandQuery = "$PAIR105*3E\r\n";
+
     static constexpr const char* kRestartCommands[4] = {
         "$PAIR004*3E\r\n",
         "$PAIR005*3F\r\n",
@@ -109,6 +112,7 @@ class Ag3335 : public ports::Gnss {
 
     bool identified() const { return reader_.identified(); }
     const char* firmware_version() const { return reader_.firmware_version(); }
+    ports::GnssBand band() const { return band_; }
 
     void request_restart(ports::Restart kind) override;
 
@@ -122,11 +126,16 @@ class Ag3335 : public ports::Gnss {
     static constexpr size_t kReadChunkBytes = 64;
     static constexpr uint8_t kNoRestart = 0xFF;
     static constexpr gnss::Sentence kBurstClosingSentence = gnss::Sentence::Rmc;
+    static constexpr int kPlanCapacity = kCommandCount + 1;
+    static constexpr uint16_t kDualBandQueryId = 105;
 
     void identify(uint32_t now_ms);
     void start_sequence(uint32_t now_ms);
+    void plan_sequence();
     void send_command(uint32_t now_ms);
     void next_command(uint32_t now_ms);
+    void settle_band();
+    bool switch_missing() const;
     void retry_command(uint32_t now_ms);
     void await(const char* sentence, uint32_t now_ms);
     void send(const char* sentence);
@@ -143,7 +152,11 @@ class Ag3335 : public ports::Gnss {
     ConfigStage stage_{ConfigStage::Idle};
     uint32_t serviced_ms_{0};
     uint32_t last_command_ms_{0};
+    const char* plan_[kPlanCapacity]{};
+    int plan_count_{0};
     int next_command_{0};
+    ports::GnssBand band_{ports::GnssBand::Unknown};
+    bool band_answered_{false};
     uint16_t awaited_id_{0};
     uint8_t attempts_{0};
     uint8_t pending_restart_{kNoRestart};

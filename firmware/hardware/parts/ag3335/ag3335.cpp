@@ -50,7 +50,7 @@ void Ag3335::service(uint32_t now_ms) {
         case ConfigStage::Sending:
             if (ack_heard_) {
                 ack_heard_ = false;
-                if (ack_result_ == PairResult::Success) {
+                if (ack_result_ == PairResult::Success || switch_missing()) {
                     next_command(now_ms);
                 } else if (ack_result_ == PairResult::Processing) {
                     processing_ = true;
@@ -86,6 +86,7 @@ void Ag3335::identify(uint32_t now_ms) {
 }
 
 void Ag3335::start_sequence(uint32_t now_ms) {
+    plan_sequence();
     next_command_ = 0;
     attempts_ = 0;
     sequence_refused_ = false;
@@ -93,16 +94,40 @@ void Ag3335::start_sequence(uint32_t now_ms) {
     send_command(now_ms);
 }
 
-void Ag3335::send_command(uint32_t now_ms) { await(kCommands[next_command_], now_ms); }
+void Ag3335::plan_sequence() {
+    plan_count_ = 0;
+    band_ = reader_.frequency() == 'S' ? ports::GnssBand::L1 : ports::GnssBand::Unknown;
+    for (const char* command : kCommands) {
+        plan_[plan_count_++] = command;
+        if (command == kLockSleep && reader_.frequency() == 'D')
+            plan_[plan_count_++] = kDualBandQuery;
+    }
+}
+
+void Ag3335::send_command(uint32_t now_ms) {
+    const char* command = plan_[next_command_];
+    if (command == kDualBandQuery) band_answered_ = false;
+    await(command, now_ms);
+}
 
 void Ag3335::next_command(uint32_t now_ms) {
+    if (plan_[next_command_] == kDualBandQuery) settle_band();
     next_command_++;
     attempts_ = 0;
-    if (next_command_ < kCommandCount) {
+    if (next_command_ < plan_count_) {
         send_command(now_ms);
         return;
     }
     stage_ = sequence_refused_ ? ConfigStage::Degraded : ConfigStage::Ready;
+}
+
+void Ag3335::settle_band() {
+    if (band_answered_)
+        band_ = reader_.dual_band_on() ? ports::GnssBand::L1L5 : ports::GnssBand::L1;
+}
+
+bool Ag3335::switch_missing() const {
+    return awaited_id_ == kDualBandQueryId && ack_result_ == PairResult::Unsupported;
 }
 
 void Ag3335::retry_command(uint32_t now_ms) {
@@ -132,7 +157,14 @@ void Ag3335::send(const char* sentence) {
 // TODO: fc 11nov26 an ack names no arguments, so a late one can credit the next $PAIR062 until #169
 void Ag3335::hear(PairReader::Heard heard) {
     if (heard == PairReader::Heard::Setting) setting_heard_ = true;
+    if (heard == PairReader::Heard::DualBand && awaited_id_ == kDualBandQueryId) {
+        band_answered_ = true;
+        ack_heard_ = true;
+        ack_result_ = PairResult::Success;
+        return;
+    }
     if (heard != PairReader::Heard::Ack || reader_.ack_command() != awaited_id_) return;
+    if (awaited_id_ == kDualBandQueryId && reader_.ack_result() == PairResult::Success) return;
     ack_heard_ = true;
     ack_result_ = reader_.ack_result();
 }

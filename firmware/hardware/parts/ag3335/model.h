@@ -49,6 +49,8 @@ class Ag3335 : public io::Uart, public GnssTruth {
 
     const char* project_version{"AG3335M_V3.3.0"};
     char frequency{'D'};
+    bool band_switch{true};
+    bool dual_band{true};
 
     uint8_t sentence_every[kSentenceTypes]{1, 1, 1, 1, 1, 1, 1};
     uint32_t solution_period_ms{kFactoryPeriodMs};
@@ -70,7 +72,8 @@ class Ag3335 : public io::Uart, public GnssTruth {
     bool sentence_on(int type) const { return sentence_every[type] != 0; }
     bool tracks_l5() const {
         const uint8_t l5 = kGps | kGalileo | kBeidou;
-        return frequency == 'D' && (constellations & l5) == l5 && (constellations & kNavic) == 0;
+        return frequency == 'D' && dual_band && (constellations & l5) == l5 &&
+               (constellations & kNavic) == 0;
     }
 
     const std::string& heard() const { return heard_; }
@@ -194,6 +197,7 @@ class Ag3335 : public io::Uart, public GnssTruth {
         processing_id_ = 0;
     }
     void emit_setting();
+    void emit_dual_band();
     void emit_burst();
     void emit_gga();
     void emit_gll();

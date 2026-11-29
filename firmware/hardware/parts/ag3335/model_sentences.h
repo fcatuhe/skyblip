@@ -12,6 +12,7 @@ namespace skyblip::models {
 inline parts::PairResult Ag3335::apply(uint16_t id, const char* arguments) {
     switch (id) {
         case 21: return parts::PairResult::Success;
+        case 105: return band_switch ? parts::PairResult::Success : parts::PairResult::Unsupported;
         case 382: sleep_locked = argument(arguments, 0) == 1; return parts::PairResult::Success;
         case 66: apply_constellations(arguments); return parts::PairResult::Success;
         case 100:
@@ -99,6 +100,14 @@ inline void Ag3335::acknowledge(uint16_t id, parts::PairResult result) {
     written += format_unsigned(line + written, static_cast<uint32_t>(result), 1);
     finish(line, written);
     if (id == 21 && result == parts::PairResult::Success) emit_setting();
+    if (id == 105 && result == parts::PairResult::Success) emit_dual_band();
+}
+
+inline void Ag3335::emit_dual_band() {
+    char line[32];
+    int written = format_string(line, "$PAIR105,");
+    line[written++] = dual_band ? '1' : '0';
+    finish(line, written);
 }
 
 inline void Ag3335::emit_setting() {
