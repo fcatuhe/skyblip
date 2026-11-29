@@ -301,6 +301,7 @@ class ConfigService {
     uint32_t upload_window_opened_ms_{0};
     uint32_t pending_since_ms_{0};
     uint32_t prompts_staged_{0};
+    ports::ImageVersion requested_version_{};
     ports::ImageVersion approved_version_{};
     char prompt_detail_[kPromptDetailBytes]{};
     uint8_t pending_set_frame_[sizeof(events::RxFrame::data)]{};

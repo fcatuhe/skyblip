@@ -6,7 +6,7 @@ class Admin::ActivationCapsController < Admin::ApplicationController
 
   def update
     if @cap.update(cap_params)
-      redirect_to admin_units_path, notice: "Daily cap updated."
+      redirect_to admin_units_path, notice: "Caps updated."
     else
       render :edit, status: :unprocessable_content
     end
@@ -18,6 +18,6 @@ class Admin::ActivationCapsController < Admin::ApplicationController
     end
 
     def cap_params
-      params.expect(activation_cap: %i[new_units_per_day])
+      params.expect(activation_cap: Activation::Cap::LIMITS)
     end
 end

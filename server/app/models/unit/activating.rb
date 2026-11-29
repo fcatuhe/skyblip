@@ -2,7 +2,6 @@ module Unit::Activating
   extend ActiveSupport::Concern
 
   SERIALS = 1..0xFFFF
-  NEW_PER_NETWORK_PER_DAY = 5
 
   included do
     validates :serial, uniqueness: true, inclusion: { in: SERIALS }, allow_nil: true
@@ -24,7 +23,7 @@ module Unit::Activating
 
     def daily_cap_reached? = activated_today.count >= daily_cap
 
-    def over_network_cap?(network) = network.present? && enrollments_from(network) > NEW_PER_NETWORK_PER_DAY
+    def over_network_cap?(network) = network.present? && enrollments_from(network) > Activation::Cap.current.new_units_per_network_per_day
 
     def enrollments_from(network) = Rails.cache.increment("unit-enrollments:#{network}", 1, expires_in: 24.hours).to_i
 

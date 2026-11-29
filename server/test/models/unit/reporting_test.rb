@@ -111,9 +111,11 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal 3, Unit.count
   end
 
-  test "a unit already known is read again whatever its network, and a network past its cap records no new unit" do
+  test "a unit already known is read again whatever its network, and a network past the cap an admin set records no new unit" do
+    Activation::Cap.current.update!(reported_units_per_network_per_day: 3)
+
     with_memory_cache do
-      Unit::NEW_REPORTED_PER_NETWORK_PER_DAY.times do |index|
+      3.times do |index|
         hear read(device_id: format("%016x", 0xe000 + index)), ip_address: "203.0.113.9"
       end
 
@@ -121,6 +123,23 @@ class Unit::ReportingTest < ActiveSupport::TestCase
         hear read, ip_address: "203.0.113.9"
       end
       hear read(device_id: format("%016x", 0xe000), version: "0.4.0+1400"), ip_address: "203.0.113.9"
+      assert_equal 2, Unit.find_by!(device_id: format("%016x", 0xe000)).firmwares.count
+    end
+  end
+
+  test "past the day's cap of new units an admin set, no network records another, one behind a private address included" do
+    Activation::Cap.current.update!(reported_units_per_day: 4)
+
+    with_memory_cache do
+      4.times do |index|
+        hear read(device_id: format("%016x", 0xe000 + index)), ip_address: index.even? ? nil : "172.18.0.1"
+      end
+
+      assert_no_difference -> { Unit.count } do
+        hear read, ip_address: "172.18.0.1"
+        hear read, ip_address: "203.0.113.10"
+      end
+      hear read(device_id: format("%016x", 0xe000), version: "0.4.0+1400")
       assert_equal 2, Unit.find_by!(device_id: format("%016x", 0xe000)).firmwares.count
     end
   end

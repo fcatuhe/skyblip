@@ -10,12 +10,18 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_15_130212) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_095849) do
   create_table "activation_caps", force: :cascade do |t|
     t.integer "new_units_per_day", default: 50, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "new_units_per_network_per_day", default: 5, null: false
+    t.integer "reported_units_per_day", default: 100, null: false
+    t.integer "reported_units_per_network_per_day", default: 20, null: false
     t.check_constraint "new_units_per_day > 0", name: "activation_caps_new_units_positive"
+    t.check_constraint "new_units_per_network_per_day > 0", name: "activation_caps_new_units_per_network_positive"
+    t.check_constraint "reported_units_per_day > 0", name: "activation_caps_reported_units_positive"
+    t.check_constraint "reported_units_per_network_per_day > 0", name: "activation_caps_reported_units_per_network_positive"
   end
 
   create_table "activation_challenges", force: :cascade do |t|
