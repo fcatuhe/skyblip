@@ -1,4 +1,3 @@
-# Written by scripts/behavior_index.py, conformance.py and tuning_index.py, so a pull request folds their diff.
 docs/behavior.md linguist-generated
 docs/behavior/*.md linguist-generated
 docs/adsl-conformance.md linguist-generated

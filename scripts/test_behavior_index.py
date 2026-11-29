@@ -141,7 +141,6 @@ class Index(unittest.TestCase):
                       "- a stable press emits exactly one event", index)
         self.assertNotIn("a bounce emits nothing", index)
 
-    # Two pull requests that each add a case merge clean only if neither touches a line the other does.
     def test_a_new_case_changes_no_line_but_its_own(self):
         added = behavior_index.Case(TONE, 30, "tone: a chirp is a warning", "")
         before, after = ([behavior_index.render_index(run), *behavior_index.render_pages(run).values()]
