@@ -82,8 +82,7 @@ def document(constants, known):
         lines.append(f"## `{folder}`\n")
         lines += table(inside, known)
         lines.append("")
-    lines.append(f"{len(constants)} constants over {len(folders)} folders.")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines).rstrip("\n") + "\n"
 
 
 def main():
