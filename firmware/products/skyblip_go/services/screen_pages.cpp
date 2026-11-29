@@ -233,10 +233,8 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.climb_valid = climb_measured();
             snapshot.track_deg = to_degrees(CentiDegrees(own.track_cdeg)).value;
             snapshot.turn_cdps = context_.state.indicated.turn_cdps;
-            snapshot.battery_percent = context_.state.power.battery.percent;
-            snapshot.battery_valid = context_.state.power.battery.valid;
-            snapshot.charging = context_.state.power.battery.charging;
-            snapshot.battery_mv = context_.state.power.battery.sample_mv;
+            snapshot.pressure_altitude_ft = to_feet(Millimetres(own.pressure_altitude_mm)).value;
+            snapshot.pressure_altitude_valid = own.pressure_altitude_valid;
             snapshot.inclinometer_fitted =
                 ports::has(context_.roles.capabilities, ports::Capability::Inclinometer);
             snapshot.lateral_valid = context_.state.slip.valid;
