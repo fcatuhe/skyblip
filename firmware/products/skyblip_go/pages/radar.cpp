@@ -4,6 +4,7 @@
 #include "core/util/format.h"
 #include "products/skyblip_go/pages/bravo_corner.h"
 #include "products/skyblip_go/pages/frame.h"
+#include "products/skyblip_go/pages/radar_bearingless.h"
 #include "products/skyblip_go/pages/radar_geometry.h"
 #include "products/skyblip_go/pages/radar_traffic.h"
 #include "protocols/common/geometry.h"
@@ -36,7 +37,6 @@ constexpr int kNoteScale = 1;
 constexpr int kNoteGap = 5;
 constexpr int kNoteBelowBanner = kCharacterHeight * kBannerScale + kLabelPad + kNoteGap;
 constexpr int kRingWordsHeight = kNoteBelowBanner + kCharacterHeight * kNoteScale;
-constexpr int kLiveMarkPad = 3;
 
 struct Layout {
     int outer_radius;
@@ -223,11 +223,7 @@ void state_word(ui::Canvas& canvas, const char* word, int y, int scale) {
 }
 
 void bravo_live_mark(ui::Canvas& canvas, int right, int bottom) {
-    const Box box =
-        padded(right - kLiveMarkPad - kCharacterWidth, bottom - kLiveMarkPad - kCharacterHeight,
-               kCharacterWidth, kCharacterHeight, kLiveMarkPad);
-    canvas.rectangle(box.x, box.y, box.width, box.height, true);
-    canvas.draw_text(box.x + kLiveMarkPad, box.y + kLiveMarkPad, "B", true, 1);
+    framed_letter(canvas, right, bottom, "B");
 }
 
 void traffic_count(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
@@ -396,7 +392,9 @@ void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     flight_word(canvas, snapshot);
     range_label(canvas, snapshot);
     traffic_count(canvas, snapshot);
-    const CornerPatch corner = draw_bravo_corner(canvas, bravo_corner(snapshot));
+    const int corner_right = draw_bearingless(canvas, snapshot);
+    const CornerPatch corner =
+        draw_bravo_corner(canvas, bravo_corner(snapshot), MarkLines::WordAndReason, corner_right);
 
     Box readings[4] = {range_box(snapshot), clock_box(snapshot)};
     int reading_count = 2;

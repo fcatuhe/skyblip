@@ -34,6 +34,7 @@ const char* verdict_word(BravoVerdict verdict) {
     switch (verdict) {
         case BravoVerdict::Refused: return "BAD";
         case BravoVerdict::Unplaced: return "TIME";
+        case BravoVerdict::Bearingless: return "MODE S";
         case BravoVerdict::Folded: break;
     }
     return "ADS-B";

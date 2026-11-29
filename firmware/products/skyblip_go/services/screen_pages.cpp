@@ -180,6 +180,10 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.bravo = corner.state;
             snapshot.bravo_battery_low = corner.cell_low;
             snapshot.bravo_battery_percent = corner.cell_percent;
+            const traffic::BearinglessRanking bearingless = rank_bearingless(plotted.has_value());
+            snapshot.bearingless_count = bearingless.shown;
+            snapshot.bearingless_more = bearingless.more;
+            snapshot.bearingless = bearingless_rows_;
             int count = 0;
             if (plotted) {
                 const model::Ownship own_now = flight::carried_to(*plotted, now_ms);
@@ -271,6 +275,10 @@ void ScreenService::render(uint32_t now_ms) {
                 traffic::rank_by_relevance(context_.state.traffic, context_.state.callsigns,
                                            plotted.value_or(own), nearby_rows_, kNearbyRows);
             snapshot.rows = nearby_rows_;
+            const traffic::BearinglessRanking bearingless = rank_bearingless(plotted.has_value());
+            snapshot.bearingless_count = bearingless.shown;
+            snapshot.bearingless_more = bearingless.more;
+            snapshot.bearingless = bearingless_rows_;
             draw_nearby(framebuffer_, snapshot);
             break;
         }
@@ -427,6 +435,13 @@ BravoCorner ScreenService::bravo_corner() const {
         corner.cell_percent = health->battery_percent;
     }
     return corner;
+}
+
+traffic::BearinglessRanking ScreenService::rank_bearingless(bool plotted) {
+    if (!plotted || !comms::relaying(context_.state.bravo)) return {};
+    return traffic::rank_bearingless(context_.state.bearingless, context_.state.traffic,
+                                     context_.state.callsigns, context_.state.own,
+                                     bearingless_rows_, kBearinglessShown);
 }
 
 NearbyBravo ScreenService::nearby_bravo() const {

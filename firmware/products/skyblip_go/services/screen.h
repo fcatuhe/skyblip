@@ -137,6 +137,7 @@ class ScreenService : public runtime::Service {
     const SelfTestPart* self_test_now();
     NearbyBravo nearby_bravo() const;
     BravoCorner bravo_corner() const;
+    traffic::BearinglessRanking rank_bearingless(bool plotted);
     void enter_menu(uint32_t now_ms);
     void leave_menu();
     void page_forward(uint32_t now_ms);
@@ -261,6 +262,7 @@ class ScreenService : public runtime::Service {
     uint32_t presented_crc_{0};
     RadarTarget targets_[kMaxRadarTargets]{};
     traffic::RangeRow nearby_rows_[kNearbyRows]{};
+    traffic::BearinglessRow bearingless_rows_[kBearinglessShown]{};
     Page page_{Page::Radar};
     Mode mode_{Mode::Page};
     uint32_t last_tick_ms_{0};

@@ -8,7 +8,7 @@
 
 namespace skyblip::go {
 
-enum class BravoVerdict : uint8_t { Folded, Refused, Unplaced };
+enum class BravoVerdict : uint8_t { Folded, Refused, Unplaced, Bearingless };
 
 struct BravoLogEntry {
     BravoVerdict verdict{BravoVerdict::Folded};

@@ -29,8 +29,11 @@ constexpr int kBravoCornerStackGap = kNoTxStackGap;
 constexpr int kBravoCornerLines = 3;
 
 int format_cell(char* out, std::optional<uint8_t> percent);
+constexpr int kBravoCornerRight = kGlassWidth - kBravoCornerMargin;
+
 CornerPatch draw_bravo_corner(ui::Canvas& canvas, const BravoCorner& corner,
-                              MarkLines marks = MarkLines::WordAndReason);
+                              MarkLines marks = MarkLines::WordAndReason,
+                              int right = kBravoCornerRight);
 void reverse_bravo_corner(ui::Canvas& canvas, const CornerPatch& patch);
 void draw_bravo_corner_over(ui::Canvas& canvas, const BravoCorner& corner,
                             MarkLines marks = MarkLines::WordAndReason);

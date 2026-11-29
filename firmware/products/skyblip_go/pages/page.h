@@ -34,6 +34,7 @@ inline int format_air_address(char* out, settings::AirAddress address) {
 constexpr int32_t kRangeStepsNm[kRangeStepCount] = {1, 2, 4, 8};
 constexpr int32_t kRangeStepsKm[kRangeStepCount] = {2, 4, 8, 16};
 constexpr int32_t kMetresPerKm = 1000;
+constexpr int kBearinglessShown = 2;
 
 constexpr int clamped_range_step(int step) {
     return step >= 0 && step < kRangeStepCount ? step : kDefaultRangeStep;

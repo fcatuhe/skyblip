@@ -6,6 +6,7 @@
 
 #include "core/comms/peer.h"
 #include "core/gnss/acquisition.h"
+#include "core/traffic/bearingless.h"
 #include "core/traffic/range.h"
 #include "products/skyblip_go/glass.h"
 #include "products/skyblip_go/settings.h"
@@ -39,6 +40,9 @@ struct NearbySnapshot {
     go::Units units{go::Units::Nautical};
     int row_count{0};
     const traffic::RangeRow* rows{nullptr};
+    int bearingless_count{0};
+    const traffic::BearinglessRow* bearingless{nullptr};
+    int bearingless_more{0};
 };
 
 constexpr int kNearbyScale = 2;
@@ -57,6 +61,8 @@ constexpr int kNearbyLineHeight = 20;
 constexpr int kNearbyHeadY = kNearbyUnitY + kNearbyLineHeight;
 constexpr int kNearbyFirstRowY = 37;
 constexpr int kNearbyBannerY = kNearbyFirstRowY + kNearbyLineHeight;
+constexpr int kNearbyBearinglessRuleDrop = 16;
+constexpr int kNearbyBearinglessDashPx = 2;
 
 static_assert(kNearbyRelativeAltitudeEnd - kNearbyWordCharacters * kNearbyCellWidth >
                   kNearbyBatteryEnd,

@@ -20,7 +20,8 @@ int format_cell(char* out, std::optional<uint8_t> percent) {
     return written;
 }
 
-CornerPatch draw_bravo_corner(ui::Canvas& canvas, const BravoCorner& corner, MarkLines marks) {
+CornerPatch draw_bravo_corner(ui::Canvas& canvas, const BravoCorner& corner, MarkLines marks,
+                              int right) {
     if (corner.state == comms::BravoState::Unpaired) return {};
     char cell[12];
     const char* lines[kBravoCornerLines] = {"BRAVO"};
@@ -34,7 +35,6 @@ CornerPatch draw_bravo_corner(ui::Canvas& canvas, const BravoCorner& corner, Mar
     if (marks == MarkLines::WordOnly) count = 1;
     int width = 0;
     for (int i = 0; i < count; i++) width = std::max(width, text_width(lines[i], 1));
-    const int right = kGlassWidth - kBravoCornerMargin;
     const int pitch = ui::kCharacterHeight + kBravoCornerStackGap;
     const CornerPatch patch{right - width - kBravoCornerPad, kBravoCornerMargin - kBravoCornerPad,
                             width + 2 * kBravoCornerPad,
