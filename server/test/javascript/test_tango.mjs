@@ -133,7 +133,6 @@ test('a Bravo that does not trust this browser is not asked, and waits for its p
   assert.deepEqual(bravo.asked, [['get']]);
 });
 
-// The Bravo moves its pin only on the new Go's next claim, and the old Go drops its own only on the Bravo's next health.
 test('a Bravo taken from another Go is read back until it names the new Go, and the old Go until it lets the Bravo go', async () => {
   const fleet = new Fleet();
   const bravoAnswers = [0x7777, 0x7777, 0x1b2c];
