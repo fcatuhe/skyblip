@@ -5,8 +5,6 @@
 
 namespace skyblip::parts {
 
-constexpr uint8_t kPanelIdRegister2d = 0x2D;
-constexpr uint8_t kPanelIdRegister2e = 0x2E;
 constexpr int kPanelIdBytes2d = 11;
 constexpr int kPanelIdBytes2e = 10;
 constexpr int kPanelIdBytes = kPanelIdBytes2d + kPanelIdBytes2e;

@@ -296,6 +296,23 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
+  test "a closed port chooser with nothing plugged in points to the hardware and prices" do
+    in_chrome_on "Windows"
+    in_range
+    plugged_in nil
+    with_installers do
+      visit "/briefing/setup"
+      assert_no_link "See the hardware and prices"
+      click_button "Install"
+      assert_selector ".unit-message", text: "Nothing listed?"
+      within(".unit-message") { assert_text "No Go or Bravo yet? See the hardware and prices" }
+      screen "51-port-closed-no-device"
+
+      click_link "See the hardware and prices"
+      assert_current_path "/buy"
+    end
+  end
+
   test "Chrome on Linux says what to set up once per computer, and where the drive is" do
     in_chrome_on "Linux"
     in_range

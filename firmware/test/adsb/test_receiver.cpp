@@ -52,7 +52,7 @@ TEST_CASE("DO-260B 2.2.4.3.1: a message in band is accepted and handed up") {
 // TODO: fc 17nov26 the LR2021 has a fixed OOK threshold, until a DMTL is built on its RSSI
 TEST_CASE("DO-260B 2.2.4.3.3: a single receiver sets a dynamic minimum trigger level" *
           doctest::skip()) {
-    CHECK(models::Lr2021::kDefaultThresholdDbm == -106);
+    CHECK(models::Lr2021::kDefaultThresholdDbm == -105);
     FAIL("not implemented: the OOK detection threshold is the part's own, with no DMTL");
 }
 

@@ -80,6 +80,7 @@ class CaptureService : public runtime::Service {
     uint32_t steady_written_ms_{0};
     uint32_t published_ms_{0};
     uint32_t lost_records_{0};
+    uint32_t recycled_records_{0};
     bool published_{false};
     bus::CaptureStop stopped_{bus::CaptureStop::None};
     bool open_{false};

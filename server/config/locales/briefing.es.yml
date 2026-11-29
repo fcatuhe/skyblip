@@ -174,6 +174,8 @@ es:
         drive: "¿No aparece en la ventana? Abre la unidad una vez en tu gestor de archivos para que Linux la monte y elígela en el panel lateral."
       install: "Instalar"
       connect_running: "Conectar por Bluetooth"
+      no_device: "¿Aún no tienes un Go ni un Bravo?"
+      see_hardware: "Consulta los equipos y los precios"
       drive: "%{name} se ha reiniciado como unidad USB con el nombre %{drive}. Elige esa unidad en la ventana siguiente y permite que Briefing guarde en ella."
       drive_by_hand: "Si aparece una unidad USB llamada %{drive}, elígela. Si no, inicia primero el instalador a mano:"
       drive_ready: "%{name} aparece como unidad USB con el nombre %{drive}. Elige esa unidad en la ventana siguiente y permite que Briefing guarde en ella."

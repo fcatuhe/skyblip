@@ -111,7 +111,6 @@ void draw_wordmark(Canvas& canvas, int centre_x, int centre_y) {
                 canvas.set_pixel(x0 + x, y0 + y, true);
 }
 
-int wordmark_width() { return kWidth; }
 int wordmark_height() { return kHeight; }
 
 }

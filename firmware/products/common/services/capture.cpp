@@ -70,6 +70,7 @@ void CaptureService::open(uint32_t now_ms) {
     open_ = true;
     ended_ = false;
     lost_records_ = 0;
+    recycled_records_ = 0;
     store_.begin_session(session_id_);
     record_boot(now_ms);
     record_config(now_ms);
@@ -168,10 +169,11 @@ bool CaptureService::announce_rotation(uint32_t now_ms) {
     if (lost_records_ == 0) return true;
     diagnostics::Gap gap{};
     gap.dropped = lost_records_;
-    gap.total = context_.diagnostics.dropped() + lost_records_;
+    gap.total = context_.diagnostics.dropped() + recycled_records_ + lost_records_;
     gap.capacity = static_cast<uint16_t>(diagnostics::Recorder::kMaxRecords);
     diagnostics::encode_record(diagnostics::record_of(gap, context_.instant(now_ms)), scratch_);
     if (store_.append(scratch_, now_ms) != Append::Ok) return false;
+    recycled_records_ += lost_records_;
     lost_records_ = 0;
     record_boot(now_ms);
     record_config(now_ms);

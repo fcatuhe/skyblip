@@ -37,7 +37,7 @@ class AdsbReceiver : public ports::AdsbReceiver {
         drains_++;
         const parts::Lr2021Event event = radio_.poll(batch_, sizeof(batch_));
         if (event.type == parts::Lr2021EventType::Frame) {
-            hand_over(batch_, event, woke_us, statistics_, out_);
+            radio_.screened(event.frames, hand_over(batch_, event, woke_us, statistics_, out_));
         } else {
             empty_wakes_++;
         }
