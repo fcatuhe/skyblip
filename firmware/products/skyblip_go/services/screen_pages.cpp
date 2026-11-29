@@ -228,7 +228,7 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.fix_valid = own.fix_valid;
             snapshot.units = settings.units;
             snapshot.speed_kt = to_knots(MillimetresPerSecond(own.speed_mm_s)).value;
-            snapshot.altitude_ft = to_feet(Millimetres(own.altitude_hae_mm)).value;
+            snapshot.altitude_ft = to_feet(Millimetres(own.altitude_msl_mm)).value;
             snapshot.climb_fpm = climb_fpm();
             snapshot.climb_valid = climb_measured();
             snapshot.track_deg = to_degrees(CentiDegrees(own.track_cdeg)).value;
