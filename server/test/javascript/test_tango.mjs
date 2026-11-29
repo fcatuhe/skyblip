@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { pairTango, tagText, tangoGroups, tangoView } from '#skyblip/tango';
 
 class Fleet {
+  units = [];
   listeners = new Set();
   listen(listener) {
     this.listeners.add(listener);
@@ -19,6 +20,9 @@ function unit(fleet, { product, tag, linked = true, remembered = true, pairedTag
     product, tag, linked, remembered, needsActivation: false,
     state: linked ? { phase: 'ready', task: null, settings: {}, pairedTag, status: { flight }, trust, notice: null } : null,
     asked: [],
+    get pairedTag() {
+      return self.state?.pairedTag ?? null;
+    },
     set(patch) {
       self.state = { ...self.state, ...patch };
       fleet.changed();
@@ -35,6 +39,7 @@ function unit(fleet, { product, tag, linked = true, remembered = true, pairedTag
       setTimeout(() => answers.get?.(self), 0);
     },
   };
+  fleet.units.push(self);
   return self;
 }
 
@@ -126,6 +131,22 @@ test('a Bravo that does not trust this browser is not asked, and waits for its p
   await pairTango({ fleet, go, bravo, onStep: step => steps.at(-1) !== step && steps.push(step) });
   assert.deepEqual(steps, ['press_bravo', 'confirm_go', 'press_bravo', 'paired']);
   assert.deepEqual(bravo.asked, [['get']]);
+});
+
+// The Bravo moves its pin only on the new Go's next claim, and the old Go drops its own only on the Bravo's next health.
+test('a Bravo taken from another Go is read back until it names the new Go, and the old Go until it lets the Bravo go', async () => {
+  const fleet = new Fleet();
+  const bravoAnswers = [0x7777, 0x7777, 0x1b2c];
+  const oldAnswers = [0x3f2a, 0x3f2a, null];
+  const bravo = unit(fleet, { product: 'bravo', tag: 0x3f2a, pairedTag: 0x7777, answers: {
+    pair: self => done(self, 'pair_armed'),
+    get: self => self.set({ pairedTag: bravoAnswers.shift() ?? 0x1b2c }),
+  } });
+  const old = unit(fleet, { product: 'go', tag: 0x7777, pairedTag: 0x3f2a, answers: { get: self => self.set({ pairedTag: oldAnswers.shift() ?? null }) } });
+  const go = unit(fleet, { product: 'go', tag: 0x1b2c, answers: { pair: self => done(self, 'paired') } });
+  await pairTango({ fleet, go, bravo, readEveryMs: 1 });
+  assert.equal(bravo.state.pairedTag, 0x1b2c);
+  assert.equal(old.state.pairedTag, null);
 });
 
 test('a refusal on either side ends the pairing and says which side refused', async () => {

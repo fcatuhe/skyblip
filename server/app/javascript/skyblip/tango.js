@@ -1,6 +1,7 @@
 export const PARTNER = { go: 'bravo', bravo: 'go' };
 const VERDICT_WITHIN_MS = 60_000;
 const READ_BACK_WITHIN_MS = 5_000;
+const READ_EVERY_MS = 500;
 
 export function tagText(tag) {
   return tag === null || tag === undefined ? null : tag.toString(16).toUpperCase().padStart(4, '0');
@@ -99,7 +100,15 @@ function settled(unit) {
   return state.notice?.during === 'pair' ? state.notice : { key: 'refused' };
 }
 
-export async function pairTango({ fleet, go, bravo, onStep = () => {}, withinMs = VERDICT_WITHIN_MS, readBackWithinMs = READ_BACK_WITHIN_MS }) {
+function readBack(fleet, unit, predicate, withinMs, everyMs) {
+  const read = () => unit.linked && unit.updater.readSettings();
+  read();
+  const timer = setInterval(read, everyMs);
+  return until(fleet, predicate, withinMs).finally(() => clearInterval(timer));
+}
+
+export async function pairTango({ fleet, go, bravo, onStep = () => {}, withinMs = VERDICT_WITHIN_MS, readBackWithinMs = READ_BACK_WITHIN_MS, readEveryMs = READ_EVERY_MS }) {
+  const left = fleet.units.filter(unit => unit !== go && unit.product === 'go' && unit.linked && unit.pairedTag === bravo.tag);
   const pressBravo = bravo.state?.trust !== 'trusted';
   if (!pressBravo) {
     onStep('arming');
@@ -116,9 +125,14 @@ export async function pairTango({ fleet, go, bravo, onStep = () => {}, withinMs 
     return settled(go);
   }, withinMs);
   if (verdict.key !== 'paired') throw new PairingFailed('go', verdict.key, verdict.detail);
-  bravo.updater.readSettings();
-  await until(fleet, () => bravo.state?.pairedTag === go.tag, readBackWithinMs).catch(error => {
-    console.warn('Bravo did not read back the Go it paired with:', error.message);
-  });
+  const readBacks = [
+    readBack(fleet, bravo, () => bravo.state?.pairedTag === go.tag, readBackWithinMs, readEveryMs).catch(error => {
+      console.warn('Bravo did not read back the Go it paired with:', error.message);
+    }),
+    ...left.map(old => readBack(fleet, old, () => !old.linked || old.state?.pairedTag !== bravo.tag, readBackWithinMs, readEveryMs).catch(error => {
+      console.warn('The Go the Bravo left did not read back without it:', error.message);
+    })),
+  ];
+  await Promise.all(readBacks);
   onStep('paired');
 }
