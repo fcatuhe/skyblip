@@ -10,17 +10,18 @@ class Admin::ActivationCapsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 50, Unit.daily_cap
   end
 
-  test "an admin changes the daily cap from the units page" do
+  test "an admin changes the caps on new units from the units page" do
     sign_in_as users(:francois)
 
     get admin_units_path
-    assert_select "dd", text: /50 new units a day/ do
+    assert_select "dd", text: /50 units activated a day, 5 from one network .* 100 units reported a day, 20 from one network/m do
       assert_select "a[href=?]", edit_admin_activation_cap_path
     end
 
-    patch admin_activation_cap_path, params: { activation_cap: { new_units_per_day: 120 } }
+    patch admin_activation_cap_path, params: { activation_cap: { new_units_per_day: 120, new_units_per_network_per_day: 8,
+      reported_units_per_day: 400, reported_units_per_network_per_day: 40 } }
     assert_redirected_to admin_units_path
-    assert_equal 120, Unit.daily_cap
+    assert_equal [ 120, 8, 400, 40 ], Activation::Cap.current.values_at(*Activation::Cap::LIMITS)
   end
 
   test "a cap that is not a whole number above zero is said, and kept as it was" do

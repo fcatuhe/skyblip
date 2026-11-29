@@ -16,8 +16,12 @@
 <% end %>
 
 <dl class="admin-details">
-  <dt>Daily cap</dt>
-  <dd><%= pluralize(Unit.daily_cap, "new unit") %> a day · <%= link_to "Change", edit_admin_activation_cap_path %></dd>
+  <dt>Caps on new units</dt>
+  <dd>
+    <%= pluralize(@cap.new_units_per_day, "unit") %> activated a day, <%= @cap.new_units_per_network_per_day %> from one network ·
+    <%= pluralize(@cap.reported_units_per_day, "unit") %> reported a day, <%= @cap.reported_units_per_network_per_day %> from one network ·
+    <%= link_to "Change", edit_admin_activation_cap_path %>
+  </dd>
   <% if @server_key %>
     <dt>Server key</dt>
     <dd><span class="mono"><%= @server_key.id %></span>, public key <span class="mono"><%= @server_key.public_key %></span></dd>
