@@ -7,11 +7,6 @@ void Ag3335::request_restart(ports::Restart kind) { pending_restart_ = static_ca
 // INFO: fc 18nov26 a rate it cannot solve at leaves it unconfigured and degraded, never at 1 Hz
 void Ag3335::service(uint32_t now_ms) {
     serviced_ms_ = now_ms;
-    // INFO: fc 26nov26 the receiver powered up with the board, so its first switch waits from here
-    if (!started_) {
-        started_ = true;
-        power_switched_ms_ = now_ms;
-    }
     if (!solves(solution_rate_)) {
         stage_ = ConfigStage::Degraded;
         return;
@@ -53,10 +48,6 @@ void Ag3335::service(uint32_t now_ms) {
                 start_sequence(now_ms);
             break;
         case ConfigStage::Sending:
-            if (holding_) {
-                if (now_ms - power_switched_ms_ >= kPowerSwitchHoldMs) send_command(now_ms);
-                break;
-            }
             if (ack_heard_) {
                 ack_heard_ = false;
                 if (ack_result_ == PairResult::Success || switch_missing()) {
@@ -96,10 +87,8 @@ void Ag3335::start_sequence(uint32_t now_ms) {
     send_command(now_ms);
 }
 
-// INFO: fc 26nov26 the query follows the sleep lock, which LC29H V1.4 §2.4.29 asks before $PAIR003
 void Ag3335::plan_sequence() {
     plan_count_ = 0;
-    band_switched_ = false;
     band_ = reader_.frequency() == 'S' ? ports::GnssBand::L1 : ports::GnssBand::Unknown;
     for (const char* command : kCommands) {
         plan_[plan_count_++] = command;
@@ -110,18 +99,13 @@ void Ag3335::plan_sequence() {
 
 void Ag3335::send_command(uint32_t now_ms) {
     const char* command = plan_[next_command_];
-    holding_ = power_switch(command) && now_ms - power_switched_ms_ < kPowerSwitchHoldMs;
-    if (holding_) return;
     if (command == kDualBandQuery) band_answered_ = false;
-    // INFO: fc 26nov26 a retry whose first send lost only its ack switches the power again
-    if (power_switch(command)) power_switched_ms_ = now_ms;
     await(command, now_ms);
 }
 
 void Ag3335::next_command(uint32_t now_ms) {
     const char* done = plan_[next_command_];
     if (done == kDualBandQuery) settle_band();
-    if (power_switch(done)) power_switched_ms_ = now_ms;
     next_command_++;
     attempts_ = 0;
     if (next_command_ < plan_count_) {
@@ -133,23 +117,8 @@ void Ag3335::next_command(uint32_t now_ms) {
 
 // INFO: fc 26nov26 a build that does not answer $PAIR105 leaves the band unknown
 void Ag3335::settle_band() {
-    if (!band_answered_) return;
-    if (reader_.dual_band_on()) {
-        band_ = ports::GnssBand::L1L5;
-        return;
-    }
-    if (band_switched_) {
-        band_ = ports::GnssBand::L1;
-        return;
-    }
-    band_switched_ = true;
-    for (int i = plan_count_ - 1; i > next_command_; i--) plan_[i + kBandCommandCount] = plan_[i];
-    for (int i = 0; i < kBandCommandCount; i++) plan_[next_command_ + 1 + i] = kBandCommands[i];
-    plan_count_ += kBandCommandCount;
-}
-
-bool Ag3335::power_switch(const char* sentence) {
-    return sentence == kGnssOff || sentence == kGnssOn;
+    if (band_answered_)
+        band_ = reader_.dual_band_on() ? ports::GnssBand::L1L5 : ports::GnssBand::L1;
 }
 
 bool Ag3335::switch_missing() const {

@@ -142,7 +142,7 @@ TEST_CASE("ag3335: every sentence the driver sends checksums and names its PAIR 
     };
     CHECK(valid(parts::Ag3335::kIdentifyCommand));
     for (const char* command : parts::Ag3335::kCommands) CHECK(valid(command));
-    for (const char* command : parts::Ag3335::kBandCommands) CHECK(valid(command));
+    CHECK(valid(parts::Ag3335::kDualBandQuery));
     for (const char* command : parts::Ag3335::kRestartCommands) CHECK(valid(command));
 }
 

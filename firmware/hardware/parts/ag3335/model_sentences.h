@@ -12,9 +12,6 @@ namespace skyblip::models {
 inline parts::PairResult Ag3335::apply(uint16_t id, const char* arguments) {
     switch (id) {
         case 21: return parts::PairResult::Success;
-        case 2: switch_power(true); return parts::PairResult::Success;
-        case 3: switch_power(false); return parts::PairResult::Success;
-        case 104: return set_dual_band(arguments);
         case 105: return band_switch ? parts::PairResult::Success : parts::PairResult::Unsupported;
         case 382: sleep_locked = argument(arguments, 0) == 1; return parts::PairResult::Success;
         case 66: apply_constellations(arguments); return parts::PairResult::Success;
@@ -47,25 +44,6 @@ inline parts::PairResult Ag3335::apply(uint16_t id, const char* arguments) {
         case 7: restart(id - 4); return parts::PairResult::Success;
         default: return parts::PairResult::Unsupported;
     }
-}
-
-// INFO: fc 26nov26 LC29H V1.4 §2.4.2-3 asks more than two seconds between two power switches
-inline void Ag3335::switch_power(bool on) {
-    if (last_tick_ms_ - power_switched_ms_ <= kPowerSwitchSpacingMs) power_switches_too_soon++;
-    power_switches++;
-    power_switched_ms_ = last_tick_ms_;
-    gnss_on = on;
-}
-
-// INFO: fc 26nov26 LC29H V1.4 §2.4.29 takes the band only with the GNSS system off
-inline parts::PairResult Ag3335::set_dual_band(const char* arguments) {
-    if (!band_switch) return parts::PairResult::Unsupported;
-    if (gnss_on) {
-        band_set_while_on++;
-        return parts::PairResult::Success;
-    }
-    dual_band = argument(arguments, 0) == 1;
-    return parts::PairResult::Success;
 }
 
 // INFO: fc 11nov26 GPS, GLONASS, Galileo, BeiDou, QZSS and NavIC, SIM65M §2.3.36
@@ -113,10 +91,6 @@ inline void Ag3335::restart(int kind) {
 }
 
 inline void Ag3335::acknowledge(uint16_t id, parts::PairResult result) {
-    if (id == ack_lost_once) {
-        ack_lost_once = 0;
-        return;
-    }
     if (acks_to_drop > 0) {
         acks_to_drop--;
         return;

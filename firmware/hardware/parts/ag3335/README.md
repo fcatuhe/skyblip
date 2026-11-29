@@ -31,7 +31,7 @@ The sequence, in order:
 | Sentence | What it sets | Source |
 |---|---|---|
 | `$PAIR382,1` | keeps the receiver's processor awake, so no later command is lost to sleep | §2.3.73. SoftRF sends it first on the X1 (`nRF52.cpp:4061-4067`) |
-| `$PAIR105` | reads the dual-band switch, only on a `D` build, and turns it on if it is off (L5, below) | LC29H V1.4 §2.4.30 |
+| `$PAIR105` | reads the dual-band switch, only on a `D` build, and leaves it as found (L5, below) | LC29H V1.4 §2.4.30 |
 | `$PAIR066,1,1,1,1,1,0` | GPS, GLONASS, Galileo, BeiDou and QZSS | §2.3.36, LC29H V1.4 §2.4.15 |
 | `$PAIR100,1,0` | NMEA 4.10, whose GSA carries the system id in field 18 | §2.3.61 |
 | `$PAIR062,<type>,<every>` | GGA, GSA and RMC every solution. GLL, GSV, VTG and ZDA off | §2.3.32 |
@@ -43,16 +43,13 @@ The sequence, in order:
 
 **L5.** The SIM65M guide has no command for the band: an "L1 + L5 package" searches in GREB or GEB (§2.3.36). LC29H V1.4 documents `$PAIR104` and `$PAIR105` to set and read the dual-band switch (§2.4.29-30), on the LC29H (AA), whose chip is the X1's. The driver sends `$PAIR066,1,1,1,1,1,0`, GREB with QZSS, which both documents allow and SoftRF sends outside India (`GNSS.cpp:1268-1274`). The receiver restarts on `$PAIR066` for an unstated time, and the acknowledgement retry covers a restart shorter than `kCommandAttempts` windows.
 
-The driver turns L5 on itself, and `Ag3335::band()` says what it got, the dump's `receiver_band` (#551):
+The driver reads the band and never sets it, and `Ag3335::band()` says what it read, the dump's `receiver_band` (#551):
 
 - A build whose `$PAIR021` says `S` is single band. The driver asks nothing more and reads `l1`.
-- A `D` build is asked `$PAIR105` right after the sleep lock. The reply, `$PAIR105,1` or `$PAIR105,0`, closes the query, not its acknowledgement.
-- A switch found on reads `l1_l5`.
-- A switch found off is turned on as LC29H V1.4 §2.4.29 shows: `$PAIR003` powers the GNSS system off, `$PAIR104,1` turns dual band on, `$PAIR002` powers it on, and a second `$PAIR105` reads the result. §2.4.2-3 asks more than two seconds between two power switches, so the driver holds each one `kPowerSwitchHoldMs`, 2.5 s, after the last, counting boot as one. A switch sent again after a lost acknowledgement waits out the hold too, because the first send may have switched the power. The cycle runs once per bring-up. A switch still off after it reads `l1`.
-- A refused `$PAIR104` is skipped like any refused command: the receiver reads `DEGRADED`, and `$PAIR002` still powers it back on.
+- A `D` build is asked `$PAIR105` right after the sleep lock. The reply, `$PAIR105,1` or `$PAIR105,0`, closes the query, not its acknowledgement, and reads `l1_l5` or `l1`.
 - A `D` build that answers `$PAIR105` unsupported has no switch to read. The driver goes on, not degraded, and reads `unknown`, because only GSV's signal ids can then say whether L5 is tracked.
 
-LC29H V1.4 does not say whether `$PAIR104` survives a power cut, so the driver reads the switch on every bring-up and pays the cycle, about 5 s, on each boot it finds it off.
+Whether Bravo should run L5 at all waits on the bench: what the X1's shared internal antenna hears at 1176 MHz, and what the band costs in current against what it buys a traffic receiver (#630). Setting the switch takes a GNSS power cycle (LC29H V1.4 §2.4.29), and branch `feat-ag3335-dual-band` keeps a driver that runs it, with its model and tests.
 
 **SBAS.** Mode 2 of `$PAIR400` covers WAAS, EGNOS, GAGAN and MSAS, and nothing names EGNOS alone, so the receiver takes whichever SBAS it hears. SBAS does not run in fitness or swimming mode (§2.3.80), and the guide calls both fitness (§2.3.50) and normal (§2.3.51) the default, so the sequence sets normal mode explicitly.
 
@@ -100,8 +97,7 @@ A receiver with no fix sends a 37-byte GGA (Meshtastic issue #4626). `core/gnss`
 ## What the bench checks (#169)
 
 - Each pin above on the unit. P0.04 pulsing once a second settles SoftRF's PPS against Meshtastic's `VCC_ADC`.
-- `$PAIR021` answers `AG3335M` and `D`, and `$PAIR105` answers whether the dual-band switch exists and is on (LC29H V1.4 §2.4.30). The dump's `receiver_band` reads `l1_l5`.
-- On a unit whose switch was off, `$PAIR003`, `$PAIR104,1` and `$PAIR002` are each acknowledged with 0, the receiver solves again after the cycle, and the next boot finds the switch on or off. Off means the driver pays the cycle on every boot.
+- `$PAIR021` answers `AG3335M` and `D`, and `$PAIR105` answers whether the dual-band switch exists and is on (LC29H V1.4 §2.4.30). The dump's `receiver_band` reads the same.
 - Every command is acknowledged with result 0, `$PAIR066` before the receiver restarts, and the restart's length. `$PAIR063,-1` reads back the seven sentence rates (§2.3.33).
 - With a fix, GGA field 11 is filled and `geoid_measured` is true.
 - GSV, turned on by hand, shows GPS on signal 8 (L5) and Galileo on signal 1 (E5a) (§2.2.3), and GGA reports fix quality 2 once SBAS is in use (§2.2.1).

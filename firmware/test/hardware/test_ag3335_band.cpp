@@ -1,4 +1,4 @@
-// The AG3335's L5 band: read from $PAIR021 and $PAIR105, and turned on across a GNSS power cycle.
+// The AG3335's L5 band, read from $PAIR021 and $PAIR105 and never set.
 #include <string>
 
 #include "doctest/doctest.h"
@@ -26,9 +26,6 @@ parts::PairReader::Heard feed(parts::PairReader& reader, const char* line) {
     return heard;
 }
 
-// Twice the hold the driver keeps between two GNSS power switches, and the rest of the sequence.
-constexpr uint32_t kSwitchedBringUpMs = 2 * parts::Ag3335::kPowerSwitchHoldMs + 2000;
-
 }  // namespace
 
 TEST_CASE("ag3335: a dual-band build with the switch on is asked once and reads L1 and L5") {
@@ -39,59 +36,22 @@ TEST_CASE("ag3335: a dual-band build with the switch on is asked once and reads 
 
     CHECK(gnss.configured());
     CHECK(gnss.band() == ports::GnssBand::L1L5);
-    CHECK(chip.power_switches == 0);
+    CHECK(chip.heard().find("PAIR104") == std::string::npos);
     CHECK(chip.tracks_l5());
 }
 
-TEST_CASE("ag3335: a dual-band switch found off is turned on with the GNSS system off") {
+TEST_CASE("ag3335: a dual-band switch found off reads L1 and is left off") {
     models::Ag3335 chip;
     chip.dual_band = false;
     parts::Ag3335 gnss(ports::SolutionRate::Second, chip);
 
-    run(gnss, chip, 0, kSwitchedBringUpMs);
+    run(gnss, chip, 0, 2000);
 
     CHECK(gnss.configured());
-    CHECK(gnss.band() == ports::GnssBand::L1L5);
-    CHECK(chip.heard().find("PAIR105,PAIR003,PAIR104,PAIR002,PAIR105,PAIR066,") !=
-          std::string::npos);
-    CHECK(chip.dual_band);
-    CHECK(chip.gnss_on);
-    CHECK(chip.band_set_while_on == 0);
-    CHECK(chip.power_switches == 2);
-    CHECK(chip.power_switches_too_soon == 0);
-    CHECK(chip.tracks_l5());
-}
-
-TEST_CASE(
-    "ag3335: a power switch whose acknowledgement is lost is sent again only after the hold") {
-    models::Ag3335 chip;
-    chip.dual_band = false;
-    chip.ack_lost_once = 3;
-    parts::Ag3335 gnss(ports::SolutionRate::Second, chip);
-
-    run(gnss, chip, 0, kSwitchedBringUpMs + parts::Ag3335::kPowerSwitchHoldMs);
-
-    CHECK(gnss.configured());
-    CHECK(gnss.band() == ports::GnssBand::L1L5);
-    CHECK(chip.power_switches == 3);
-    CHECK(chip.power_switches_too_soon == 0);
-}
-
-TEST_CASE(
-    "ag3335: a switch that stays off reads L1, powers the receiver back on and is not retried") {
-    models::Ag3335 chip;
-    chip.dual_band = false;
-    chip.unsupported_command = 104;
-    parts::Ag3335 gnss(ports::SolutionRate::Second, chip);
-
-    run(gnss, chip, 0, kSwitchedBringUpMs);
-
-    CHECK(gnss.degraded());
     CHECK(gnss.band() == ports::GnssBand::L1);
-    CHECK(chip.gnss_on);
-    CHECK(chip.power_switches == 2);
+    CHECK(chip.heard().find("PAIR104") == std::string::npos);
+    CHECK(chip.heard().find("PAIR003") == std::string::npos);
     CHECK_FALSE(chip.tracks_l5());
-    CHECK(chip.pps_type == 1);
 }
 
 TEST_CASE("ag3335: a dual-band build with no switch leaves the band unknown and is not degraded") {
@@ -103,7 +63,6 @@ TEST_CASE("ag3335: a dual-band build with no switch leaves the band unknown and 
 
     CHECK(gnss.configured());
     CHECK(gnss.band() == ports::GnssBand::Unknown);
-    CHECK(chip.power_switches == 0);
 }
 
 TEST_CASE("ag3335: a single-band build reads L1 and is never asked for the switch") {
