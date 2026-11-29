@@ -409,6 +409,29 @@ std::string land(Rig& rig) {
 }
 
 TEST_CASE(
+    "product: a second version asked for in an open window installs only once the glass approves "
+    "it") {
+    Rig rig;
+    stage_versions(rig);
+    REQUIRE(rig.setup() == Status::Ok);
+    open_upload_window(rig);
+    pass(rig);
+    REQUIRE(config(rig).upload_allowed());
+
+    ask_for(rig, "0.3.0+20");
+    rig.platform.dfu().staged_image_version = ports::ImageVersion{0, 3, 0, 20};
+    rig.run_for(common::kPromptCeilingMs + 200);
+    CHECK(rig.platform.dfu().approved_version_published == kStaged);
+
+    land_upload(rig);
+    rig.run_for(200);
+    CHECK(rig.last_on(events::Endpoint::Config).find("\"reason\":\"not_approved\"") !=
+          std::string::npos);
+    CHECK_FALSE(rig.product.shutdown().going_down());
+    CHECK(rig.platform.dfu().triggered == 0);
+}
+
+TEST_CASE(
     "product: an image signed by a key the bootloader does not trust lands and is not installed" *
     doctest::test_suite("main")) {
     Rig rig;

@@ -136,8 +136,8 @@
     flashed: [],
     trusted: null,
     plug(options) {
-      this.plugged = new Device(options);
-      if (this.plugged.mode === 'bootloader') this.drive = new Drive(this.plugged);
+      this.plugged = options ? new Device(options) : null;
+      if (this.plugged?.mode === 'bootloader') this.drive = new Drive(this.plugged);
       return this.plugged;
     },
   };

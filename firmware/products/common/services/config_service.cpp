@@ -166,7 +166,7 @@ void ConfigService::request_firmware(const cbor::Reader& frame) {
         acknowledge(false, link::Reason::Older);
         return;
     }
-    approved_version_ = version;
+    requested_version_ = version;
     if (trusted_browser()) {
         open_upload_window();
         acknowledge(true, link::Reason::Dfu);
@@ -363,6 +363,7 @@ void ConfigService::apply_settings(const cbor::Reader& frame) {
 }
 
 void ConfigService::open_upload_window() {
+    approved_version_ = requested_version_;
     upload_window_open_ = true;
     upload_window_opened_ms_ = channel_.now_ms();
     landing_.reset();
