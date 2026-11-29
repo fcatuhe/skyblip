@@ -242,6 +242,8 @@ period are four different things that all read as "a delay" in conversation:
 | `kAlertMaxAgeMs` | 5000 (5 s) | milliseconds | MaxAge |
 | `kRenotifyFloorMs` | 2000 (2 s) | milliseconds | Floor |
 | `kGroundRenotifyFloorMs` | 60000 (1 min) | milliseconds | Floor |
+| `kBearinglessAltitudeM` | 610 | metres | - |
+| `kBearinglessForgetS` | 30 | seconds | Forget |
 | `kCallsignForgetS` | 600 | seconds | Forget |
 | `kRangeM` | 1000 | metres | - |
 | `kVerticalM` | 100 | metres | - |
