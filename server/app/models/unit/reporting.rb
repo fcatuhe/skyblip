@@ -2,6 +2,7 @@ module Unit::Reporting
   extend ActiveSupport::Concern
 
   NEW_REPORTED_PER_NETWORK_PER_DAY = 20
+  NEW_REPORTED_PER_DAY = 100
 
   class_methods do
     def hear_later(uuids, ip_address: nil)
@@ -39,12 +40,17 @@ module Unit::Reporting
         if network.present? && reports_from(network) > NEW_REPORTED_PER_NETWORK_PER_DAY
           Rails.logger.info "Units: #{network} reported more than #{NEW_REPORTED_PER_NETWORK_PER_DAY} new units today, so #{device_id} waits"
           nil
+        elsif reports_today > NEW_REPORTED_PER_DAY
+          Rails.logger.info "Units: more than #{NEW_REPORTED_PER_DAY} new units reported today, so #{device_id} waits"
+          nil
         else
           new(device_id:, created_at: at, updated_at: at)
         end
       end
 
       def reports_from(network) = Rails.cache.increment("unit-reports:#{network}", 1, expires_in: 24.hours).to_i
+
+      def reports_today = Rails.cache.increment("unit-reports", 1, expires_in: 24.hours).to_i
   end
 
   def read(report, at:)

@@ -125,6 +125,21 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     end
   end
 
+  test "past the day's cap of new units, no network records another, one behind a private address included" do
+    with_memory_cache do
+      Unit::NEW_REPORTED_PER_DAY.times do |index|
+        hear read(device_id: format("%016x", 0xe000 + index)), ip_address: index.even? ? nil : "172.18.0.1"
+      end
+
+      assert_no_difference -> { Unit.count } do
+        hear read, ip_address: "172.18.0.1"
+        hear read, ip_address: "203.0.113.10"
+      end
+      hear read(device_id: format("%016x", 0xe000), version: "0.4.0+1400")
+      assert_equal 2, Unit.find_by!(device_id: format("%016x", 0xe000)).firmwares.count
+    end
+  end
+
   test "a reported unit is found by its slug, a Go by its address once activated and by its tag before" do
     assert_equal [ units(:bravo) ], Unit.with_slug("bravo-3f2a").to_a
     assert_equal [ units(:bound) ], Unit.with_slug("go-000001").to_a
