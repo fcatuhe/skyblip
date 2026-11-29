@@ -1,5 +1,3 @@
-// Harness, not a test: an M-band burst handed to a product rig as the chip delivers it, and the
-// tape read back.
 #ifndef SKYBLIP_TEST_SUPPORT_M_BAND_RIG_H
 #define SKYBLIP_TEST_SUPPORT_M_BAND_RIG_H
 
@@ -18,7 +16,6 @@
 
 namespace skyblip {
 
-// A target two metres away, as the chip hands one over: past the shared sync window.
 inline void hear_m_band(Rig& rig, uint32_t sync_word, const uint8_t* frame, uint8_t frame_bytes,
                         int dead_chip_byte = -1) {
     uint8_t chips[protocol::kTxChipBytes];
@@ -52,7 +49,6 @@ inline const radio::Entry* heard_entry(Rig& rig) {
     return nullptr;
 }
 
-// Own-ship's own bursts are the other half of the tape, and a case about receptions ignores them.
 inline radio::Verdict heard_verdict(Rig& rig) {
     const radio::Log& log = rig.state().radio_log;
     for (int i = 0; i < log.count(); i++) {
@@ -71,6 +67,6 @@ inline void settle(Rig& rig, uint32_t& now_ms) {
     now_ms += 250;
 }
 
-}  // namespace skyblip
+}
 
 #endif

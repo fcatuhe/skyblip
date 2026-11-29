@@ -1,7 +1,6 @@
 require "application_system_test_case"
 
 class ConsoleTest < ApplicationSystemTestCase
-  # The record the firmware's host suite pins, a later one of the same aircraft, a second aircraft, a traffic record and the end.
   CAPTURE = %w[
     15ffc80083886e6a5e4d3c12b80b0000edfeb004e5017a02
     1513000085886e6a3412dd00282300000000000000000000
@@ -83,7 +82,6 @@ class ConsoleTest < ApplicationSystemTestCase
     assert_no_link "Download NDJSON"
   end
 
-  # The unit prompts on its lamp, and nobody presses.
   test "the capture panel gives up on a verdict that never comes" do
     in_range a_bravo
     visit "/briefing/console"

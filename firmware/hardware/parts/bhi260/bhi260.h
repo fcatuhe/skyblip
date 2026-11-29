@@ -195,6 +195,6 @@ class LinkedImage : public Bhi260::Image {
     ConstByteSpan bytes_;
 };
 
-}  // namespace skyblip::parts
+}
 
 #endif

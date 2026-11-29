@@ -24,7 +24,7 @@ uint16_t three_digits(const char* text) {
     return static_cast<uint16_t>((text[0] - '0') * 100 + (text[1] - '0') * 10 + (text[2] - '0'));
 }
 
-}  // namespace
+}
 
 uint16_t pair_command_id(const char* sentence) {
     if (std::strncmp(sentence, kTalker, kTalkerBytes) != 0) return 0;
@@ -85,4 +85,4 @@ PairReader::Heard PairReader::parse_setting(const char* fields) {
     return Heard::Setting;
 }
 
-}  // namespace skyblip::parts
+}

@@ -19,6 +19,6 @@ void plot_blips(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track
 void plot_rim(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track_angle16,
               const Bounds& label);
 
-}  // namespace skyblip::go::radar
+}
 
 #endif

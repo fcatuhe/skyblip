@@ -1,7 +1,6 @@
 require "test_helper"
 
 class Ownship::AircraftTypeTest < ActiveSupport::TestCase
-  # The settings forms send these codes as the unit's aircraft_type, so they must be the device menu's.
   test "the codes follow the aircraft types of the device menu" do
     menu = Rails.root.join("../firmware/products/skyblip_go/pages/menu.h").read[/kAircraftTypes\[\] = \{(.*?)\};/m, 1].scan(/\{(\d+), "([^"]+)"\}/)
 

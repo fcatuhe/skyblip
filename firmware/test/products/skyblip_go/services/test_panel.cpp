@@ -1,7 +1,3 @@
-// What reaches the glass, driven through the whole product rather than through a
-// screen in isolation: the pages the pad walks, the unit a pilot reads an
-// instrument in, and the image an e-paper wears once its rails are down. A page
-// that is right in a widget test and never presented is a page nobody sees.
 #include "core/gnss/first_fix.h"
 #include "doctest/doctest.h"
 #include "products/skyblip_go/pages/self_test.h"
@@ -21,7 +17,7 @@ TEST_CASE("product: a pad tap switches page, and no swap costs the full waveform
     rig.now_ms = 100;
     rig.tap();
     CHECK(rig.product.screen().page() == go::Page::Nearby);
-    CHECK_FALSE(rig.platform.chips().epd.last_full);  // power on to power off, partials alone
+    CHECK_FALSE(rig.platform.chips().epd.last_full);
     rig.run_for(4000);
 
     rig.tap();
@@ -30,13 +26,11 @@ TEST_CASE("product: a pad tap switches page, and no swap costs the full waveform
     rig.tap();
     CHECK(rig.product.screen().page() == go::Page::GMeter);
 
-    // Four pictures on the walk, and it wraps. The rest are opened by name.
     rig.tap();
     CHECK(rig.product.screen().page() == go::Page::Radar);
     CHECK(rig.product.screen().mode() == go::Mode::Page);
 }
 
-// Every page is drawn and compared once the first fix settles, and only a frame that differs shows.
 TEST_CASE("product: a still world leaves every picture on the walk alone") {
     for (int page_index = 0; page_index < go::kWalkedPages; page_index++) {
         const go::Page page = static_cast<go::Page>(page_index);
@@ -46,7 +40,7 @@ TEST_CASE("product: a still world leaves every picture on the walk alone") {
         rig.platform.chips().imu.set_acceleration(1000, 0, 0);
         rig.seconds(gnss::kFirstFixSettleMs / 1000, 0, 300);
         rig.show(page);
-        rig.seconds(5, 0, 300);
+        rig.seconds(go::ScreenService::kRedriveAfterChangeMs / 1000 + 5, 0, 300);
         REQUIRE(rig.product.screen().page() == page);
 
         const uint32_t presented = rig.state().duty.panel_partial_refreshes;
@@ -55,7 +49,27 @@ TEST_CASE("product: a still world leaves every picture on the walk alone") {
     }
 }
 
-// A ball swinging every 200 ms would be five refreshes a second if the glass followed it.
+TEST_CASE("product: a page change drives every pixel again once, 10 s later, on a still page") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.platform.chips().imu.set_acceleration(1000, 0, 0);
+    rig.seconds(gnss::kFirstFixSettleMs / 1000, 0, 300);
+    rig.show(go::Page::SixPack);
+    rig.seconds(1, 0, 300);
+    const uint32_t shown = rig.state().duty.panel_partial_refreshes;
+
+    rig.seconds(go::ScreenService::kRedriveAfterChangeMs / 1000 - 2, 0, 300);
+    CHECK(rig.state().duty.panel_partial_refreshes == shown);
+    rig.seconds(4, 0, 300);
+    CHECK(rig.state().duty.panel_partial_refreshes == shown + 1);
+    const models::Ssd1681& chip = rig.platform.chips().epd;
+    for (size_t i = 0; i < chip.ram.size(); i++)
+        REQUIRE(chip.ram_previous[i] == static_cast<uint8_t>(~chip.ram[i]));
+
+    rig.seconds(60, 0, 300);
+    CHECK(rig.state().duty.panel_partial_refreshes == shown + 1);
+}
+
 TEST_CASE("product: a ball that never stops is presented once a second, never faster") {
     constexpr uint32_t kStepMs = 50;
     constexpr uint32_t kSwingMs = 200;
@@ -84,7 +98,6 @@ TEST_CASE("product: a ball that never stops is presented once a second, never fa
     CHECK(presents <= 11);
 }
 
-// A page opened from a menu is a detour, not a fifth stop on the walk.
 TEST_CASE("product: the pad leaves a page it was sent to for the page that sent it") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -99,7 +112,6 @@ TEST_CASE("product: the pad leaves a page it was sent to for the page that sent 
     CHECK(rig.product.screen().page() == go::Page::SixPack);
 }
 
-// Counting taps back to the traffic picture is what nobody does with traffic converging.
 TEST_CASE("product: a long touch comes back to the radar from wherever the pilot is" *
           doctest::test_suite("main")) {
     Rig rig;
@@ -112,7 +124,6 @@ TEST_CASE("product: a long touch comes back to the radar from wherever the pilot
     CHECK(rig.product.screen().page() == go::Page::Radar);
     CHECK(rig.product.screen().mode() == go::Mode::Page);
 
-    // And out of the menu, which the pad did not take the pilot into.
     rig.press();
     REQUIRE(rig.product.screen().mode() == go::Mode::Menu);
     rig.long_touch();
@@ -123,8 +134,6 @@ TEST_CASE("product: a long touch comes back to the radar from wherever the pilot
 
 TEST_CASE("product: powering the panel down leaves the wordmark on it" *
           doctest::test_suite("main")) {
-    // An e-paper holds its last image with the rails down, so what is written
-    // immediately before power_off is what the device wears while it is off.
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.run(0, 1000);
@@ -140,20 +149,15 @@ TEST_CASE("product: powering the panel down leaves the wordmark on it" *
     CHECK(rig.platform.chips().epd.framebuffer().count_black() == expected.count_black());
     CHECK(expected.count_black() > 200);
 
-    // ... and it stays there: a service that keeps rendering must not reach a
-    // panel whose rails are down, or the mark would be wiped a second later.
     rig.run(1000, 4000);
     CHECK(rig.platform.chips().epd.framebuffer().count_black() == expected.count_black());
 
-    // The mark is above the word: the dot and its arcs put ink in the top half
-    // of the glyph block, which the letters alone would leave blank.
     int arc_ink = 0;
     for (int y = 66; y < 78; y++)
         for (int x = 100; x < 160; x++) arc_ink += expected.get_pixel(x, y) ? 1 : 0;
     CHECK(arc_ink > 20);
 }
 
-// An e-paper stored for months under one image keeps a shadow of it for good.
 TEST_CASE("product: the pad held through the press leaves the glass blank" *
           doctest::test_suite("main")) {
     Rig rig;
@@ -172,7 +176,6 @@ TEST_CASE("product: the pad held through the press leaves the glass blank" *
     CHECK(rig.platform.chips().epd.framebuffer().count_black() == 0);
 }
 
-// P1.11 is read as the panel's enable as often as its front light, so it goes out last.
 TEST_CASE("product: the front light goes out after the park frame, not before it") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -189,7 +192,6 @@ TEST_CASE("product: the front light goes out after the park frame, not before it
     CHECK_FALSE(rig.platform.chips().epd.backlight);
 }
 
-// A lit unit that runs its cell down is put away by the cutoff, and a lamp left on drains a bag.
 TEST_CASE("product: a flat cell takes the front light down with the panel") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -208,7 +210,6 @@ TEST_CASE("product: a flat cell takes the front light down with the panel") {
     CHECK_FALSE(rig.product.screen().backlight());
 }
 
-// A fired supply comparator refuses the park frame, so the park goes straight to its last step.
 TEST_CASE("product: a park with no frame to push still puts the front light out") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -237,7 +238,6 @@ TEST_CASE("product: the backlight starts off") {
     CHECK_FALSE(rig.platform.chips().epd.backlight);
 }
 
-// B4. The setting is handed to every page that prints a distance or a speed.
 TEST_CASE("product: the unit setting reaches the pages that print one") {
     auto page_ink = [](go::Units units, go::Page page) {
         Rig rig;
@@ -256,7 +256,6 @@ TEST_CASE("product: the unit setting reaches the pages that print one") {
           page_ink(go::Units::Nautical, go::Page::Radar));
 }
 
-// The pilot the word is for is looking out of the window, not at the footer.
 TEST_CASE("product: an aircraft rolling on the ground says TAXI in the ring, parked says GROUND") {
     auto radar_says = [](const char* word, int32_t speed_mm_s) {
         Rig rig;
@@ -268,15 +267,13 @@ TEST_CASE("product: an aircraft rolling on the ground says TAXI in the ring, par
     };
 
     CHECK(radar_says("GROUND", 0));
-    CHECK(radar_says("TAXI", 3000));  // a tug on the perimeter track
+    CHECK(radar_says("TAXI", 3000));
     CHECK_FALSE(radar_says("GROUND", 3000));
 
-    // 1.5 m/s is where the word picks up: a parked receiver's own noise is not a taxi.
     CHECK(radar_says("TAXI", 1500));
     CHECK(radar_says("GROUND", 1250));
 }
 
-// The word after a landing: a pilot rolling in has landed, and used to read FLIGHT until parked.
 TEST_CASE("product: a flight that rolls in without stopping reads TAXI on the taxiway") {
     auto reads = [](Rig& rig, const char* word) {
         return reads_in(rig.product.screen().framebuffer(), word, 40, 120, 160, 160, 2);
@@ -289,7 +286,7 @@ TEST_CASE("product: a flight that rolls in without stopping reads TAXI on the ta
     rig.seconds(60, 30000, 800);
     REQUIRE_FALSE(reads(rig, "TAXI"));
 
-    rig.seconds(10, 4000, 300);  // off the runway at 4 m/s, and the hold is not out yet
+    rig.seconds(10, 4000, 300);
     CHECK_FALSE(reads(rig, "TAXI"));
 
     rig.seconds(5, 4000, 300);
@@ -297,7 +294,6 @@ TEST_CASE("product: a flight that rolls in without stopping reads TAXI on the ta
     CHECK_FALSE(reads(rig, "GROUND"));
 }
 
-// A metre a second of multipath on a parked receiver used to cost a word and a refresh a second.
 TEST_CASE("product: the word holds through the band between a standstill and a taxi") {
     auto reads = [](Rig& rig, const char* word) {
         return reads_in(rig.product.screen().framebuffer(), word, 40, 120, 160, 160, 2);
@@ -309,25 +305,24 @@ TEST_CASE("product: the word holds through the band between a standstill and a t
     rig.seconds(20, 0, 300);
     REQUIRE(reads(rig, "GROUND"));
 
-    rig.seconds(5, 1250, 300);  // 1.25 m/s of noise on a device that has not moved
+    rig.seconds(5, 1250, 300);
     CHECK(reads(rig, "GROUND"));
 
-    rig.seconds(5, 2000, 300);  // 2 m/s, a glider pushed to the grid
+    rig.seconds(5, 2000, 300);
     REQUIRE(reads(rig, "TAXI"));
 
-    rig.seconds(5, 1250, 300);  // the same 1.25 m/s, now a taxi slowing for the turn
+    rig.seconds(5, 1250, 300);
     CHECK(reads(rig, "TAXI"));
 
-    rig.seconds(5, 750, 300);  // 0.75 m/s: stopped, and the word goes back
+    rig.seconds(5, 750, 300);
     CHECK(reads(rig, "GROUND"));
 }
 
-// An antenna under a wing in the circuit is a glitch, not a landing.
 TEST_CASE("product: a fix lost in the air says NO FIX over a clock that keeps running" *
           doctest::test_suite("main")) {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
-    rig.seconds(130, 25000, 300);  // 25 m/s: airborne, and two minutes of it
+    rig.seconds(130, 25000, 300);
     REQUIRE(rig.state().flight.running);
     const uint32_t flown = rig.state().flight.seconds;
     REQUIRE(flown >= 2 * 60);
@@ -342,13 +337,6 @@ TEST_CASE("product: a fix lost in the air says NO FIX over a clock that keeps ru
     CHECK(reads_in(glass, "0:03", 0, 176, 60, 198, 2));
 }
 
-// F5. The device said nothing when the receiver finally solved, and it
-// transmitted the first solution it got. Both are wrong on the bench and in the
-// air: a cold receiver's first fixes walk, and the pilot is left guessing.
-
-// B4 + the low-battery warning: two things the status page is the only reader
-// of. Both are drawn from the state the services publish, so this is the wiring
-// test - ui/screens/status.cpp owns what they look like.
 TEST_CASE("product: the status page carries the device's name and a cell that is low") {
     auto status_ink = [](const char* callsign, uint16_t divider_mv, bool on_cable = false) {
         Rig rig;
@@ -358,9 +346,6 @@ TEST_CASE("product: the status page carries the device's name and a cell that is
         for (int i = 0; callsign[i] != 0 && i < 9; i++) rig.settings().callsign[i] = callsign[i];
         rig.now_ms = 100;
         rig.show(go::Page::Status);
-        // Long enough for the cutoff monitor to have made its mind up: it wants
-        // three consecutive samples before it calls a cell low, and the page
-        // draws what it decided rather than deciding again.
         rig.run(rig.now_ms, rig.now_ms + 8000);
         REQUIRE(rig.product.screen().page() == go::Page::Status);
         return rig.product.screen().framebuffer().count_black();
@@ -368,15 +353,11 @@ TEST_CASE("product: the status page carries the device's name and a cell that is
 
     const int plain = status_ink("", 4050);
     CHECK(status_ink("D-KXYZ", 4050) > plain);
-    // 3.45 V is under core/power's warning threshold: the row says LOW rather
-    // than leaving a pilot to read the number and know what it means. The same
-    // cell on the cable is charging, and nothing on a charger is low.
     const int low = status_ink("", 3450);
     CHECK(low != plain);
-    CHECK(status_ink("", 3450, /*on_cable=*/true) != low);
+    CHECK(status_ink("", 3450, true) != low);
 }
 
-// The dial reads the gauge's verdict: on the cable there is no cell to show, only the rail.
 TEST_CASE("product: the six-pack reads the charge rail on the cable and the cell off it") {
     auto sixpack = [](bool on_cable) {
         Rig rig;
@@ -401,13 +382,6 @@ TEST_CASE("product: the six-pack reads the charge rail on the cable and the cell
     CHECK_FALSE(reads_in(cell, "CHARGE V", 60, 0, 140, 14));
 }
 
-// D3, the reporting half. The marker on the page is the cutoff monitor's own
-// verdict, published on the bus: the page does not compare millivolts a second
-// time, so it cannot disagree with the thing that can switch the device off.
-
-// D3, the reporting half. The marker on the page is the cutoff monitor's own
-// verdict, published on the bus: the page does not compare millivolts a second
-// time, so it cannot disagree with the thing that can switch the device off.
 TEST_CASE("product: the status page marks a low cell when the monitor says so, not before") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -416,21 +390,15 @@ TEST_CASE("product: the status page marks a low cell when the monitor says so, n
     rig.show(go::Page::Status);
     REQUIRE(rig.product.screen().page() == go::Page::Status);
 
-    // Two samples under the warning is not yet a low cell: a transmit burst
-    // sags the rail for as long as it lasts, and the third sample is what
-    // decides. The page says nothing while the monitor has not.
     rig.run(rig.now_ms, 2500);
     REQUIRE(rig.state().power.level != power::PowerLevel::Critical);
     const int undecided = rig.product.screen().framebuffer().count_black();
 
     rig.run(2500, 6000);
     REQUIRE(rig.state().power.level == power::PowerLevel::Critical);
-    // The same voltage and the same state of charge, so the only thing that can
-    // have changed on the glass is the marker.
     CHECK(rig.product.screen().framebuffer().count_black() > undecided);
 }
 
-// The charger cannot be gated here, so the row is the only warning there is.
 TEST_CASE("product: the status page marks a cell charging too hot to be charged") {
     constexpr ports::Capabilities kWithDie = static_cast<ports::Capabilities>(
         static_cast<uint32_t>(platform::host::Platform::kFullyFitted) |

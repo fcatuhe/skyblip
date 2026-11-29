@@ -20,7 +20,6 @@ class Admin::EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tr:not(.admin-unseen) th a", text: "device.connected"
   end
 
-  # A pilot writes in with the code from the app's settings, and the admin reads that browser's story.
   test "a support code narrows the events to that browser's, oldest first" do
     sign_in_as users(:francois)
     Event.create! name: "device.noticed", payload: { key: "link_lost" }, context: { browser: "01AZ018Z", device: "go-00012a" }, occurred_at: 2.minutes.ago

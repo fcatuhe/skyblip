@@ -1,4 +1,3 @@
-// The executor's half of listen-before-talk: the CCA, its lead and dead time, force and withdrawal.
 #include <initializer_list>
 
 #include "core/events/rf.h"
@@ -41,7 +40,6 @@ struct Executor {
         }
     }
 
-    // The silicon executor's own thread, which wakes to the microsecond.
     void run_us(uint64_t from_us, uint64_t to_us, int8_t (*level_at)(uint64_t) = nullptr) {
         for (uint64_t now_us = from_us; now_us <= to_us; now_us += 100) {
             if (level_at != nullptr) chip.rssi_dbm = level_at(now_us);
@@ -64,9 +62,8 @@ constexpr uint64_t kInstantUs = 600000;
 constexpr int8_t kHeldDbm = -50;
 constexpr int8_t kQuietDbm = -110;
 
-}  // namespace
+}
 
-// EN 300 220-1 5.21.1: the executor listens before every burst, and a held channel keys nothing.
 TEST_CASE("rf: a held channel reports the burst busy at its level, a quiet one keys it on time") {
     models::Sx1262 chip;
     parts::Sx1262 radio(chip, chip, chip, chip.busy_pin, chip.reset_pin, chip.dio1_pin);
@@ -85,7 +82,7 @@ TEST_CASE("rf: a held channel reports the burst busy at its level, a quiet one k
     plan.tx_bytes = sizeof(frame);
     plan.tx_at_us = 600000;
 
-    chip.rssi_dbm = -50;  // a neighbour holding the channel, 55 dB over the floor
+    chip.rssi_dbm = -50;
     REQUIRE(rf.arm(plan) == Status::Ok);
     for (uint32_t now_ms = 450; now_ms <= 800; now_ms += 5) {
         clock.set_milliseconds(now_ms);
@@ -104,7 +101,6 @@ TEST_CASE("rf: a held channel reports the burst busy at its level, a quiet one k
     }
     CHECK(busy == 1);
 
-    // The same dwell one second later on a quiet channel keys at its instant.
     chip.rssi_dbm = simulator::Air::kNoiseFloorDbm;
     plan.start_us += 1000000;
     plan.end_us += 1000000;
@@ -119,17 +115,14 @@ TEST_CASE("rf: a held channel reports the burst busy at its level, a quiet one k
     CHECK(keyed_at_ms == 1600);
     CHECK(radio.mode() == parts::RadioMode::Tx);
     CHECK(chip.tx_pending);
-    // Two hundred milliseconds in Tx with no TxDone, and no firmware timer
-    // anywhere: see the case below for why that is the right answer.
     CHECK(chip.tx_timeout_ticks != 0);
 }
 
-// ADS-L §D.3: "the device may force transmission irrespective of carrier detect".
 TEST_CASE("rf: a forced burst keys on a held channel at its instant") {
     Executor executor;
     REQUIRE(executor.rf.begin() == Status::Ok);
     executor.chip.rssi_dbm = -50;
-    REQUIRE(executor.rf.arm(executor.plan(450000, 600000, /*forced=*/true)) == Status::Ok);
+    REQUIRE(executor.rf.arm(executor.plan(450000, 600000, true)) == Status::Ok);
     executor.run(450, 600);
     CHECK(executor.chip.tx_pending);
     events::RfEvent event{};
@@ -140,7 +133,7 @@ TEST_CASE("rf: a forced burst still misses if it cannot key by its deadline") {
     Executor executor;
     REQUIRE(executor.rf.begin() == Status::Ok);
     executor.chip.rssi_dbm = kHeldDbm;
-    auto dwell = executor.plan(450000, kInstantUs, /*forced=*/true);
+    auto dwell = executor.plan(450000, kInstantUs, true);
     dwell.tx_last_key_us = kInstantUs + 500;
     REQUIRE(executor.rf.arm(dwell) == Status::Ok);
     executor.run(450, 595);
@@ -156,7 +149,6 @@ TEST_CASE("rf: a forced burst still misses if it cannot key by its deadline") {
     CHECK_FALSE(executor.events.pop(event));
 }
 
-// The executor's own ceiling, apart from the last key instant, which this burst is far from.
 TEST_CASE("rf: a burst keys up to 5 ms past its instant, forced or not, and misses from there") {
     for (const bool forced : {false, true}) {
         for (const uint64_t late_us : {4900u, 5000u}) {
@@ -180,7 +172,6 @@ TEST_CASE("rf: a burst keys up to 5 ms past its instant, forced or not, and miss
     }
 }
 
-// The silence after a forced burst reaches a burst the service already handed over.
 TEST_CASE("rf: a burst withdrawn before its instant never keys, one already keyed stays") {
     Executor executor;
     REQUIRE(executor.rf.begin() == Status::Ok);
@@ -205,12 +196,10 @@ TEST_CASE("rf: a burst withdrawn before its instant never keys, one already keye
     CHECK_FALSE(executor.chip.tx_pending);
 }
 
-// EN 300 220-1 5.21.1 and Table 48: the window ends before the instant, inside the dead time.
 TEST_CASE("rf: the executor listens ahead of the instant by the lead the device takes to stage") {
     Executor executor;
     REQUIRE(executor.rf.begin() == Status::Ok);
     REQUIRE(executor.rf.arm(executor.plan(450000, kInstantUs)) == Status::Ok);
-    // Held until a millisecond before the instant: a reading taken at the instant would key.
     executor.run_us(450000, kInstantUs + 1000, [](uint64_t now_us) {
         return now_us < kInstantUs - 1000 ? kHeldDbm : kQuietDbm;
     });
@@ -227,7 +216,6 @@ TEST_CASE("rf: an executor that wakes past the dead time listens again before it
         executor.chip.rssi_dbm = kQuietDbm;
         executor.run_us(450000, kInstantUs - platform::kCcaLeadUs);
         REQUIRE(executor.busy_reports() == 0);
-        // Stalled 3 ms, past the 2 ms dead time, and the channel taken meanwhile or not.
         executor.chip.rssi_dbm = later;
         executor.run_us(kInstantUs + 3000 - platform::kCcaLeadUs, kInstantUs + 3000);
         CHECK(executor.keyed() == (later == kQuietDbm));
@@ -235,7 +223,27 @@ TEST_CASE("rf: an executor that wakes past the dead time listens again before it
     }
 }
 
-// The silence after a forced burst withdraws what it can: a burst under assessment is past that.
+TEST_CASE("rf: a channel level the bus failed to read keys nothing, and reports the burst busy") {
+    Executor executor;
+    REQUIRE(executor.rf.begin() == Status::Ok);
+    executor.chip.rssi_dbm = kQuietDbm;
+    REQUIRE(executor.rf.arm(executor.plan(450000, kInstantUs)) == Status::Ok);
+    executor.run_us(450000, kInstantUs - platform::kCcaLeadUs - 100);
+    REQUIRE(executor.busy_reports() == 0);
+
+    executor.chip.transfers_before_failure = 0;
+    executor.run_us(kInstantUs - platform::kCcaLeadUs, kInstantUs + 1000);
+    CHECK(executor.radio.mode() != parts::RadioMode::Tx);
+    int busy = 0;
+    events::RfEvent event{};
+    while (executor.events.pop(event)) {
+        if (event.type != events::RfEventType::Busy) continue;
+        busy++;
+        CHECK_FALSE(event.rssi_valid);
+    }
+    CHECK(busy == 1);
+}
+
 TEST_CASE("rf: a burst whose assessment has begun can no longer be withdrawn, and keys") {
     Executor executor;
     REQUIRE(executor.rf.begin() == Status::Ok);
@@ -247,13 +255,12 @@ TEST_CASE("rf: a burst whose assessment has begun can no longer be withdrawn, an
     CHECK(executor.keyed());
 }
 
-// E1. A jammed site keys no airborne position: each is deferred, then missed, never forced.
 TEST_CASE("rf: a jammed site defers every airborne position, and reports the floor it measured") {
     Pass pass;
     REQUIRE(pass.begin() == Status::Ok);
     CHECK(pass.radio_service.noise_floor().level_dbm() == timing::NoiseFloor::kSeedDbm);
 
-    pass.chip.rssi_dbm = -50;  // a neighbour sitting on the channel, 55 dB over the floor
+    pass.chip.rssi_dbm = -50;
     for (uint64_t now_us = 0; now_us <= 2900000; now_us += 1000) pass.whole_pass(now_us);
 
     CHECK_FALSE(pass.chip.saw_command(parts::sx1262::kSetTx));
@@ -261,25 +268,20 @@ TEST_CASE("rf: a jammed site defers every airborne position, and reports the flo
     CHECK(pass.state.air.tx_busy_missed > 0);
     CHECK(pass.state.air.tx_forced == 0);
     CHECK(pass.state.rf.timing_statistics.refused() == 0);
-    // The floor is a measurement, and a site this loud has walked it off the seed.
     CHECK(pass.radio_service.noise_floor().samples() > 3);
     CHECK(pass.radio_service.noise_floor().level_dbm() > timing::NoiseFloor::kSeedDbm);
 }
 
-// A read at one instant used to license a burst on top of a neighbour it did not land on.
 TEST_CASE("rf: the floor and the clear channel assessment are each a window of reads") {
     Pass pass;
     REQUIRE(pass.begin() == Status::Ok);
 
-    // A quiet channel with a neighbour occupying one ninth of every window.
     const int8_t window[timing::ChannelLevel::kSamples] = {-115, -115, -115, -115, -45,
                                                            -115, -115, -115, -115};
     pass.chip.set_rssi_sequence(window, timing::ChannelLevel::kSamples);
     for (uint64_t now_us = 0; now_us <= 2900000; now_us += 10000) pass.whole_pass(now_us);
-    // The floor the service averages is the window's figure, not the quiet read.
     CHECK(pass.radio_service.noise_floor().level_dbm() > window[0] + 20);
 
-    // The same channel read only at its quiet instant keys the PA.
     Pass single;
     REQUIRE(single.begin() == Status::Ok);
     single.chip.rssi_dbm = window[0];
@@ -289,7 +291,6 @@ TEST_CASE("rf: the floor and the clear channel assessment are each a window of r
           single.radio_service.noise_floor().level_dbm() + 10);
     CHECK(single.chip.saw_command(parts::sx1262::kSetTx));
     CHECK(single.state.air.tx_deferred == 0);
-    // The windowed assessment heard the neighbour the quiet read missed, so it never keyed.
     CHECK_FALSE(pass.chip.saw_command(parts::sx1262::kSetTx));
     CHECK(pass.state.air.tx_deferred > 0);
 }

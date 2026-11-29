@@ -14,7 +14,7 @@ const uint8_t kLinked[] = {
 #include "bhi260ap_fw.inc"
 };
 
-}  // namespace
+}
 
 static_assert(sizeof(kLinked) + parts::Bhi260ImageStore::kHeaderBytes <=
                   DT_REG_SIZE(DT_NODELABEL(imu_image_partition)),
@@ -34,4 +34,4 @@ const Sha256::Digest kImuFirmwareDigest = {
 #include "bhi260ap_fw_sha256.inc"
 };
 
-}  // namespace skyblip::platform::zephyr
+}

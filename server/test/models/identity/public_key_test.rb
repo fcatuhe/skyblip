@@ -1,7 +1,6 @@
 require "test_helper"
 
 class Identity::PublicKeyTest < ActiveSupport::TestCase
-  # libsodium 1.0.18's blocklist, ed25519_ref10.c: every point of order 1, 2, 4 or 8, little-endian, either sign.
   SMALL_ORDER = %w[
     0000000000000000000000000000000000000000000000000000000000000000
     0100000000000000000000000000000000000000000000000000000000000000

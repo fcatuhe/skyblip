@@ -9,8 +9,6 @@ namespace skyblip::simulator {
 template <class Unit, class Platform, class Product>
 class UnitSimulator {
    public:
-    // INFO: fc 20nov26 finer than the 5 ms guard on the O to M edge, or the simulation misses a
-    // slot boundary the firmware keeps
     static constexpr uint32_t kStepMs = 5;
 
     Status setup() {
@@ -66,6 +64,6 @@ class UnitSimulator {
     LampLook lamp_{platform_.indicator()};
 };
 
-}  // namespace skyblip::simulator
+}
 
 #endif

@@ -1,11 +1,3 @@
-"""Decode the 24-byte records a skyBlip offloads (blip_ndjson.py keeps them as NDJSON).
-
-The diagnostics tables are built from blip_diagnostics_layout.py, which
-scripts/diagnostics_layout.py generates from schemas/diagnostics_layout.v1.json, as it generates
-the tables server/app/javascript/skyblip/diagnostics.js decodes the same records with in the
-browser. The flight log tables match firmware/core/flight/log_record.h byte for byte, with the names of
-schemas/flight_log.v1.schema.json.
-"""
 import blip_diagnostics_layout as layout
 
 RECORD_BYTES = 24
@@ -46,7 +38,6 @@ def int32(at):
 
 
 def enum8(at, names):
-    # INFO: fc 20sep26 the ordinal is the wire, and flight_enum_fields() reads .names off the closure
     def read(raw, flags):
         return names[raw[at]] if raw[at] < len(names) else raw[at]
 
@@ -71,7 +62,6 @@ def vouched_flag(recorded, bit):
 
 
 def unless_unknown(inner, recorded, valid):
-    # INFO: fc 20nov26 older records wrote no vouching bit, so they keep the value
 
     def read(raw, flags):
         if flags & (1 << recorded) and not flags & (1 << valid):
@@ -103,7 +93,6 @@ def div_round(numerator, denominator):
 
 
 def track_degrees(at):
-    # INFO: fc 20nov26 rounds as core/units/units.h does
 
     def read(raw, flags):
         centi = div_round(int.from_bytes(raw[at:at + 2], "little") * 36000, 512)
@@ -117,8 +106,8 @@ SOURCE = ENUMS["source"]
 FLIGHT_STATE = ENUMS["flight_state"]
 POWER_LEVEL = ENUMS["power_level"]
 CHARGE = ENUMS["charge"]
-# INFO: fc 12nov26 comms::BravoState, the link registry's bravo enum with unpaired as its 0
-BRAVO = ("unpaired", "waiting", "live", "link_down", "receiver_down", "no_utc")
+BRAVO = ("unpaired", "waiting", "live", "link_down", "receiver_down", "no_utc", "gps_off",
+         "waiting_gps_off", "waiting_utc", "finds_fix", "cell_low", "untimed")
 READERS = {"u8": uint8, "i8": int8, "u16": uint16, "i16": int16, "u24": uint24, "u32": uint32,
            "i32": int32}
 
@@ -156,7 +145,6 @@ FLIGHT_FIELDS = (
 )
 
 
-# INFO: fc 15oct26 a fix's track is nine bits, so the top bit of byte 16 marks an event instead
 FLIGHT_EVENT_MARK = 0x80
 FLIGHT_KIND_OFFSET = 16
 
@@ -168,7 +156,6 @@ TARGET_FIELDS = (
     ("dismissed", flag(0)), ("in_formation", flag(1)), ("relative_altitude_valid", vouched_flag(2, 3)),
 )
 
-# INFO: fc 15oct26 kind: (name, the byte its flags are read from, its fields)
 FLIGHT_EVENTS = {
     1: ("status", 9, (
         ("cell_mv", uint16(2)), ("percent", uint8(4)), ("power_level", enum8(5, POWER_LEVEL)),

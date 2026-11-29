@@ -1,4 +1,3 @@
-// What a Go announces for its paired Bravo to play, and the dismissals it takes back from it.
 #include "doctest/doctest.h"
 #include "test/support/screen_rig.h"
 
@@ -6,7 +5,6 @@ using namespace skyblip;
 
 namespace {
 
-// INFO: fc 17nov26 a latitude step of 1e-7 degree is 1.1 cm, so 90 of them make a metre
 constexpr int32_t kLatitude1e7PerMetre = 90;
 
 struct Leader {
@@ -40,7 +38,7 @@ struct Leader {
     const annunciation::Call& call() { return rig.state.alarm_call; }
 };
 
-}  // namespace
+}
 
 TEST_CASE("alarm call: each new aircraft in the window is a new announcement, numbered") {
     Leader leader;
@@ -58,7 +56,6 @@ TEST_CASE("alarm call: each new aircraft in the window is a new announcement, nu
     CHECK(leader.call().announcement == 2);
 }
 
-// A press on Bravo names the call it heard, so it never dismisses one Bravo had not played yet.
 TEST_CASE("alarm call: a dismissal of the current announcement dismisses, an older one does not" *
           doctest::test_suite("main")) {
     Leader leader;

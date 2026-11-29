@@ -53,7 +53,7 @@ LogRequest refused(LogRequest request, link::Reason reason) {
     return request;
 }
 
-}  // namespace
+}
 
 int log_records_per_chunk(int payload_bytes, LogStore store) {
     const int envelope =
@@ -153,7 +153,6 @@ int format_log_count(uint8_t* out, int capacity, uint32_t sessions, bool truncat
     if (!named_store(writer, link::log_key::kLog, store)) return 0;
     writer.add_boolean(link::log_key::kAcknowledge, true);
     writer.add_unsigned(link::log_key::kSessions, sessions);
-    // INFO: fc 20nov26 said out loud, as a tablet that shows sixteen of twenty flights has lied
     writer.add_boolean(link::log_key::kTruncated, truncated);
     return writer.finish();
 }
@@ -169,9 +168,7 @@ int format_log_session(uint8_t* out, int capacity, uint32_t index, uint32_t coun
     writer.add_unsigned(link::session_key::kSession, session_id);
     writer.add_unsigned(link::session_key::kRecords, records);
     writer.add_boolean(link::session_key::kClosed, closed);
-    // INFO: fc 20sep26 the session opened in a sector the ring recycled: a suffix, not the run
     writer.add_boolean(link::session_key::kTruncated, truncated);
-    // INFO: fc 17nov26 absent while 0, so an untruncated entry keeps the width it always had
     if (first > 0) writer.add_unsigned(link::session_key::kFirst, first);
     if (recording) writer.add_boolean(link::session_key::kRecording, true);
     return writer.finish();
@@ -191,4 +188,4 @@ int format_log_chunk(uint8_t* out, int capacity, uint32_t session_id, uint32_t f
     return writer.finish();
 }
 
-}  // namespace skyblip::comms
+}

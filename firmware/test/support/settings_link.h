@@ -1,4 +1,3 @@
-// Harness, not a test: a settings patch and the config reply, named in JSON as an app has them.
 #ifndef SKYBLIP_TEST_SUPPORT_SETTINGS_LINK_H
 #define SKYBLIP_TEST_SUPPORT_SETTINGS_LINK_H
 
@@ -15,11 +14,12 @@
 namespace skyblip {
 
 inline Status apply_patch(go::Settings& settings, const char* patch,
-                          std::optional<uint32_t> own_transponder = std::nullopt) {
+                          std::optional<uint32_t> own_transponder = std::nullopt,
+                          std::optional<uint32_t> own_flarm = std::nullopt) {
     const std::string set = std::string("{\"command\":\"set\",") + (patch + 1);
     const events::RxFrame frame = config_frame(set.c_str());
     return go::apply_settings(settings, cbor::Reader(ConstByteSpan(frame.data.data(), frame.bytes)),
-                              own_transponder);
+                              go::Heard{own_transponder, own_flarm});
 }
 
 inline std::string config_fields(const go::Settings& settings, settings::AirAddress address) {
@@ -31,6 +31,6 @@ inline std::string config_fields(const go::Settings& settings, settings::AirAddr
     return link_text(std::string(reinterpret_cast<const char*>(frame), static_cast<size_t>(bytes)));
 }
 
-}  // namespace skyblip
+}
 
 #endif

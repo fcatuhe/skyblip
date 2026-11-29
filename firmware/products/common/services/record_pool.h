@@ -9,7 +9,6 @@
 
 namespace skyblip::common {
 
-// INFO: fc 20sep26 both rings write 24-byte slots, so the partition has one slot geometry
 static_assert(flight::kLogRecordBytes == diagnostics::kRecordBytes,
               "the two rings share a partition and must share its slot size");
 constexpr uint32_t kStoreRecordBytes = flight::kLogRecordBytes;
@@ -46,12 +45,8 @@ class RecordPool {
     int reply_capacity() const { return static_cast<int>(sizeof(reply_)); }
     uint8_t* reply_buffer() { return reply_; }
     uint8_t* chunk_buffer() { return chunk_; }
-    // INFO: fc 20nov26 false when the frame was dropped, while a link at its share holds it for
-    // deliver_held()
     bool send(const events::Peer& peer, int bytes, comms::LogStore store);
     void refuse_too_wide(const events::Peer& peer, comms::LogStore store);
-    // INFO: fc 20nov26 Ok once nothing is held, WouldBlock while the link still refuses, anything
-    // else a drop
     Status deliver_held(uint32_t now_ms);
     bool holding() const { return held_bytes_ > 0; }
     uint32_t link_drops() const { return link_drops_; }
@@ -84,6 +79,6 @@ class RecordPool {
     uint8_t chunk_[comms::kLogChunkRawBytes]{};
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

@@ -32,7 +32,7 @@ bool recent(const flight::Liftoff& liftoff, uint32_t now_ms) {
     return liftoff.valid && now_ms - liftoff.at_ms < kLiftoffWindowMs;
 }
 
-}  // namespace
+}
 
 void Tracker::observe_own(const model::Ownship& own, uint32_t now_ms) {
     switch (flight::state_from(own.flight_state)) {
@@ -79,15 +79,15 @@ Report Tracker::observe(const model::Ownship& own_fix, const model::AircraftObse
     out.up_m = up_m;
     out.valid = true;
 
+    const int32_t range_m = static_cast<int32_t>(wire::hypotenuse(north_m, east_m));
+    if (range_m > kRangeM || std::abs(up_m) > kVerticalM) {
+        drop(reported.address_mapping_table, reported.address);
+        return out;
+    }
+
     Slot* slot = slot_for(target, now_ms);
     if (slot == nullptr) return out;
     slot->seen_ms = now_ms;
-
-    const int32_t range_m = static_cast<int32_t>(wire::hypotenuse(north_m, east_m));
-    if (range_m > kRangeM || std::abs(up_m) > kVerticalM) {
-        *slot = Slot{};
-        return out;
-    }
 
     const uint32_t key = reception_key(reported);
     if (slot->anchored && key == slot->reception_key) {
@@ -130,7 +130,7 @@ bool Tracker::lifting(const flight::Liftoff& target_liftoff, uint32_t now_ms) co
 }
 
 bool Tracker::closure_confirmed(Slot& slot, int32_t closing_mm_s) {
-    if (slot.state == State::None || closing_mm_s < kClosingMps * kMillimetresPerMetre) {
+    if (closing_mm_s < kClosingMps * kMillimetresPerMetre) {
         slot.closing_fixes = 0;
         return false;
     }
@@ -198,4 +198,4 @@ Tracker::Slot* Tracker::find(uint8_t address_mapping_table, uint32_t address) {
     return nullptr;
 }
 
-}  // namespace skyblip::formation
+}

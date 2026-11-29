@@ -28,7 +28,6 @@ test('a sentence that carries its own checksum is sent untouched', () => {
   assert.equal(nmeaSentence('$PSRFC,?*47'), '$PSRFC,?*47');
 });
 
-// A notification is a slice of a stream, so a sentence cut in two must arrive whole.
 test('a sentence split across notifications is one line', () => {
   const { lines, feed } = collect();
   feed(notification('$PFLAU,3,1,2,1,1,-4'));
@@ -84,7 +83,6 @@ test('a config notification arrives decoded by name, and one that is no frame ar
   link.disconnect();
 });
 
-// A pilot with a Go and a Bravo keeps both connected, and reaches each without the chooser.
 test('two devices stay connected side by side', async () => {
   const go = new FakeSkyblip().install();
   const first = await connect({ onReply: () => {}, onClose: () => {} });
@@ -140,7 +138,6 @@ test('a device that dropped connects again on the next request', async () => {
   fake.drop();
 });
 
-// The console and the app share a device: leaving one must not drop the other's link.
 test('a client that releases a shared link leaves it up for the others, and the last one closes it', async () => {
   const fake = new FakeSkyblip();
   const device = fake.device();
@@ -152,13 +149,11 @@ test('a client that releases a shared link leaves it up for the others, and the 
   assert.equal(fake.connected, false);
 });
 
-// INFO: fc 14nov26 a tap queues its subscriptions on the link once its link resolves, so a write sent a turn later lands behind them
 async function behindTheTap(client) {
   await new Promise(resolve => setImmediate(resolve));
   await client.sendConfig({ command: 'status' });
 }
 
-// The terminal listens beside the update client: it hears what that client writes, what the unit answers, and the next link too.
 test('a tap hears every client write and every notification, across a reconnect, until it lets go', async () => {
   const fake = new FakeSkyblip();
   const device = fake.device();
@@ -193,7 +188,6 @@ test('a tap opens the log endpoint no client asked for, on a link already up', a
   fake.drop();
 });
 
-// An open terminal must never cost an install: a tap that throws, or one placed mid-upload, leaves the writes alone.
 test('a tap that throws fails no write and no connect, and says so on the console', async () => {
   const fake = new FakeSkyblip();
   const device = fake.device();
@@ -275,7 +269,6 @@ test('a write the browser refuses prints as failed, and the client still sees th
   fake.drop();
 });
 
-// NMEA streams several lines a second, so the endpoints only a terminal wanted must go quiet when it leaves.
 test('the last tap to let go stops the endpoints only taps wanted, and a client that wants one keeps it', async () => {
   const fake = new FakeSkyblip();
   const device = fake.device();

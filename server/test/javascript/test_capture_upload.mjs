@@ -36,7 +36,6 @@ test('a fetch the unit refuses is a notice under the capture control', async () 
   assert.equal(updater.state.notice.during, 'capture');
 });
 
-// The server reads the session and the records off the file, so the gzip must be the NDJSON blip.py writes.
 test('a capture is sent gzipped, with the profile its boot record names, the browser and the token', async () => {
   const lines = [
     { type: 'session', log: 'diagnostics', session: 200, records: 2, closed: true, truncated: false },

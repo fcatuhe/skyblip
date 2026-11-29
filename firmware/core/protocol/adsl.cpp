@@ -44,19 +44,16 @@ bool to_observation(const adsl::Packet& packet, const events::Stamp& received, i
     return true;
 }
 
-// INFO: fc 18nov26 the VFOM is G.1.14's model taken to VDOP, as integrity_from_dop_e2 takes it
 bool issue1_form(adsl::Packet& packet, const model::Ownship& own) {
     const std::optional<uint32_t> vfom_cm =
         own.vdop_e2 == 0 ? std::nullopt : std::optional<uint32_t>(adsl::hfom_cm(own.vdop_e2));
     return adsl::issue1_form(packet, vfom_cm);
 }
 
-// INFO: fc 13sep26 no VDOP is a 2D solution, whose height is not a figure to claim accuracy for
 adsl::Integrity integrity_from_dop_e2(uint16_t hdop_e2, uint16_t vdop_e2) {
     adsl::Integrity integrity;
     if (hdop_e2 == 0) return integrity;
     const uint32_t hfom_cm = adsl::hfom_cm(hdop_e2);
-    // INFO: fc 23sep26 G.1.15 gives no VFOM model, so skyBlip takes G.1.14's to VDOP as well
     const uint32_t vfom_cm = adsl::hfom_cm(vdop_e2);
     integrity.horizontal_accuracy = adsl::Packet::horizontal_accuracy_code(hfom_cm);
     integrity.vertical_accuracy = vdop_e2 == 0 ? 0 : adsl::Packet::vertical_accuracy_code(vfom_cm);
@@ -76,7 +73,6 @@ bool from_own_status(adsl::Packet& packet, settings::AirAddress address,
 bool from_own(adsl::Packet& packet, const model::Ownship& own, settings::AirAddress address,
               uint8_t address_mapping_table, uint8_t aircraft_category) {
     if (!address) return false;
-    // INFO: fc 18nov26 G.1.1: the timestamp names the solution's time within 10 ms, or none
     const std::optional<int32_t> named_ms = gnss::named_quarter_ms(own.utc_ms);
     if (!named_ms) return false;
     adsl::Traffic traffic;
@@ -89,22 +85,17 @@ bool from_own(adsl::Packet& packet, const model::Ownship& own, settings::AirAddr
     traffic.latitude_1e7 = own.latitude_1e7;
     traffic.longitude_1e7 = own.longitude_1e7;
 
-    // INFO: fc 20nov26 G.1.7, G.1.8: with no fix, altitude and speed go unavailable, never stale
     if (own.fix_valid) {
-        // INFO: fc 22nov26 G.1.7: a VDOP comes only from a 3D GSA set under 1.5 s old
         traffic.altitude_valid = own.vdop_e2 != 0;
         if (traffic.altitude_valid)
             traffic.altitude_m = to_metres(Millimetres(own.altitude_hae_mm)).value;
-        // INFO: fc 22nov26 G.1.10 has no invalid track, so a speed with none goes invalid unless 0
         traffic.speed_valid = model::velocity_valid(own);
         if (traffic.speed_valid)
             traffic.speed_q = to_speed_q(MillimetresPerSecond(own.speed_mm_s)).value;
-        // INFO: fc 19nov26 VDOP cannot bound a geoid separation the parser had to assume
         traffic.integrity =
             integrity_from_dop_e2(own.hdop_e2, own.geoid_measured ? own.vdop_e2 : 0);
     }
 
-    // INFO: fc 20nov26 G.1.9: climb has its own validity, since a 0 claims level flight
     traffic.climb_valid = own.climb_valid;
     if (own.climb_valid) traffic.climb_e8 = to_climb_e8(MillimetresPerSecond(own.climb_mm_s)).value;
 

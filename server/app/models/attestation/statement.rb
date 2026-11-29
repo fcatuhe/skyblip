@@ -23,17 +23,16 @@ class Attestation::Statement
 
     challenge = Attestation::Challenge.find_live(server_nonce)
     unit = Unit.find_by(device_id:) || raise(Attestation::Refusal.new(:unknown_unit))
-    key = unit.active_key || raise(Attestation::Refusal.new(:no_active_key))
-    raise Attestation::Refusal.new(:bad_signature) unless signed_by?(key)
 
     Unit.transaction do
+      key = unit.active_key || raise(Attestation::Refusal.new(:no_active_key))
+      raise Attestation::Refusal.new(:bad_signature) unless signed_by?(key)
       challenge.spend
       unit.attest_firmware(product:, variant:, version:, release:)
     end
   end
 
   private
-    # INFO: fc 14nov26 the inclusion validator checks each element of an array, so [true] would pass as a release
     def release_a_boolean
       errors.add(:release, :inclusion) unless release == true || release == false
     end

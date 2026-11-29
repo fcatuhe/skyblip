@@ -1,4 +1,3 @@
-// A position whose instant passed before its fix came is drawn again over the rest of its window.
 #include <algorithm>
 #include <cstdint>
 #include <vector>
@@ -30,7 +29,6 @@ Transmitter::Attempt position(uint32_t address, int32_t fix_lag_ms, int32_t fix_
                                Transmitter::Payload::Position, fix_in_hand_ms);
 }
 
-// An address whose position on A is drawn between first and last, the .000 fix in hand early.
 uint32_t drawn_between(int first_ms, int last_ms, uint32_t from = 0x5B0000) {
     for (uint32_t address = from; address < from + 100000; address++) {
         const Transmitter::Attempt drawn = position(address, kWholeSecondFix, kWholeSecondInHandMs);
@@ -41,9 +39,8 @@ uint32_t drawn_between(int first_ms, int last_ms, uint32_t from = 0x5B0000) {
     return from;
 }
 
-}  // namespace
+}
 
-// The pinned case: drawn at .520, held, and its .500 fix in hand at .590, after the instant.
 TEST_CASE("transmit: a position drawn before its .500 fix came is drawn again and goes out") {
     const uint32_t address = drawn_between(510, 530);
 
@@ -56,7 +53,6 @@ TEST_CASE("transmit: a position drawn before its .500 fix came is drawn again an
     CHECK(Transmitter::fresh(kHalfSecondFix + redrawn.at_ms));
 }
 
-// Units on one receiver get the .500 fix together, so a fixed offset from it would bunch them.
 TEST_CASE("transmit: redrawn instants spread over the rest of the window, address by address") {
     std::vector<int> instants;
     uint32_t address = 0x5B0000;
@@ -77,7 +73,6 @@ TEST_CASE("transmit: redrawn instants spread over the rest of the window, addres
     CHECK(early < 250);
 }
 
-// A whole second's fix that came late still flies only while it is at most 490 ms old.
 TEST_CASE("transmit: a redrawn instant keeps the solution at most 490 ms old on air") {
     const uint32_t address = drawn_between(451, 460);
 
@@ -93,7 +88,6 @@ TEST_CASE("transmit: a .500 fix in hand by .810 still flies, one after it is too
     const int last = Transmitter::last_instant(Transmitter::Payload::Position, 0);
     CHECK(last == 810);
 
-    // In hand at .810 itself, it keys after the channel check, inside the completion allowance.
     const Transmitter::Attempt latest = position(address, kHalfSecondFix, last);
     REQUIRE(latest.go);
     CHECK(latest.at_ms == last + Transmitter::kRedrawLeadMs);
@@ -102,7 +96,6 @@ TEST_CASE("transmit: a .500 fix in hand by .810 still flies, one after it is too
     CHECK(lost.stale);
 }
 
-// A fix in hand before the drawn instant keeps it: the redraw is only for a fix that came late.
 TEST_CASE("transmit: a fix in hand before the drawn instant flies at that instant") {
     const uint32_t address = drawn_between(600, 700);
     const int drawn = position(address, kWholeSecondFix, kWholeSecondInHandMs).at_ms;

@@ -8,7 +8,6 @@ class Content::Search
 
   Result = Data.define(:page, :score, :excerpt)
 
-  # INFO: fc 25nov26 folding every page takes most of a search, and a page changes only with a deploy, so each process folds it once
   DOCUMENTS = Concurrent::Map.new
 
   def self.fold(text) = text.to_s.unicode_normalize(:nfkd).gsub(/\p{Mn}/, "").downcase
@@ -26,7 +25,6 @@ class Content::Search
   private
     def score_of(document) = weights.sum { |pattern, weight| weight * Math.log(1 + frequency(document, pattern)) }
 
-    # INFO: fc 25nov26 a word on every page, such as "the" or "skyBlip", weighs next to nothing, so a question ranks by its rarer words
     def weights
       @weights ||= @patterns.values.index_with do |pattern|
         found_in = @documents.count { frequency(it, pattern).positive? }

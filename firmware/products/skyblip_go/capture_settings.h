@@ -29,6 +29,6 @@ class CaptureSettings final : public common::CaptureSettings {
     const Settings& settings_;
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

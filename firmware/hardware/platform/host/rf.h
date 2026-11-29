@@ -57,7 +57,6 @@ class Rf : public ports::Rf {
         queued_ = false;
     }
 
-    // INFO: fc 14nov26 a burst whose assessment has begun is claimed, and keys or is reported Busy
     Status withdraw(uint64_t tx_at_us) override {
         const int flying = armed_ ? flying_bursts_.index_of(tx_at_us) : -1;
         if (flying > keyed_ || (flying == keyed_ && !assessed_)) {
@@ -88,7 +87,6 @@ class Rf : public ports::Rf {
     int abandons() const { return abandons_; }
     void finish_park() { parked_ = true; }
 
-    // INFO: fc 08nov26 the silicon executor parks on its own thread, later than sleep() returns
     bool defer_park{false};
 
     int sleeps() const { return sleeps_; }
@@ -109,8 +107,6 @@ class Rf : public ports::Rf {
         radio_.service(elapsed_ms, runtime::kRadioRxSilenceCeilingMs);
 
         fly(now_us);
-        // INFO: fc 20nov26 a frame that arrived while the next plan was armed stays in the chip,
-        // not lost
         if (started_ || radio_.mode() == parts::RadioMode::Rx) drain(now_us);
         if (armed_ && now_us >= flying_plan_.end_us) finish(now_us);
         if (!armed_ && queued_) {
@@ -160,14 +156,12 @@ class Rf : public ports::Rf {
                 if (!listen(burst)) continue;
             }
             if (now_us < burst.at_us) return;
-            // INFO: fc 22nov26 a stale reading needs a new assessment if the burst can still key
             if (!burst.forced && !within_dead_time(assessment_, now_us) && !listen(burst)) continue;
             if (transmit(burst)) return;
             miss(burst);
         }
     }
 
-    // INFO: fc 14nov26 virtual time stands still in a pass, so the nine reads are one instant
     bool listen(const ports::RfBurst& burst) {
         assessment_ =
             assess(radio_.mode() == parts::RadioMode::Rx, [this] { return read_level(); }, clock_);
@@ -208,7 +202,6 @@ class Rf : public ports::Rf {
         }
     }
 
-    // INFO: fc 23sep26 a radio half configured may sit on the last dwell's channel: it keys nothing
     bool start(uint64_t now_us) {
         started_ = true;
         armed_count_++;
@@ -242,8 +235,6 @@ class Rf : public ports::Rf {
         started_ = false;
     }
 
-    // INFO: fc 20nov26 the bands are two modulations, ADS-L 4 SRD-860 issue 2 §C.2 against §C.4, so
-    // the plan carries both
     static parts::RadioConfig dwell_config(const ports::RfPlan& plan) {
         parts::RadioConfig config{};
         config.frequency_hz = plan.frequency_hz;
@@ -284,18 +275,21 @@ class Rf : public ports::Rf {
         emit(events::RfEventType::Missed, clock_.microseconds());
     }
 
-    // INFO: fc 15sep26 virtual time stands still in a pass, so the run of reads is the window
-    int8_t sample_carrier() {
-        if (radio_.mode() != parts::RadioMode::Rx) return carrier_.level_dbm;
-        carrier_.level_dbm = read_level();
+    void sample_carrier() {
+        if (radio_.mode() != parts::RadioMode::Rx) return;
+        const Result<int8_t> level = read_level();
+        if (!level.ok()) return;
+        carrier_.level_dbm = level.value();
         carrier_.samples++;
-        return carrier_.level_dbm;
     }
 
-    int8_t read_level() {
+    Result<int8_t> read_level() {
         int8_t window[timing::ChannelLevel::kSamples];
-        for (uint8_t i = 0; i < timing::ChannelLevel::kSamples; i++)
-            window[i] = radio_.instant_rssi_dbm();
+        for (uint8_t i = 0; i < timing::ChannelLevel::kSamples; i++) {
+            const Result<int8_t> sample = radio_.instant_rssi_dbm();
+            if (!sample.ok()) return sample.status();
+            window[i] = sample.value();
+        }
         return timing::ChannelLevel::mean_dbm(window, timing::ChannelLevel::kSamples);
     }
 
@@ -318,8 +312,6 @@ class Rf : public ports::Rf {
         }
     }
 
-    // INFO: fc 20nov26 staged in its event, not copied to the stack, with its dwell's band, which
-    // only the arming knows
     void push_rx(const parts::RadioEvent& event, uint64_t now_us) {
         rx_.type = events::RfEventType::RxDone;
         rx_.band = band_;
@@ -380,6 +372,6 @@ class Rf : public ports::Rf {
     uint8_t done_{0};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

@@ -22,7 +22,7 @@ class DevReleaseTest < Minitest::Test
   BRAVO_NOTES = <<~NOTES.chomp
     ## skyBlip Bravo
 
-    Radio protocols: ADS-B 0.8.0.
+    Radio protocols: ADS-B 0.8.2.
 
     - `.signed.bin` installs over Bluetooth only on a unit whose bootloader trusts that key ([firmware/keys](https://github.com/fcatuhe/skyblip/tree/main/firmware/keys)), older builds included.
     - `.uf2` installs on any unit by drag-and-drop, and moves it to the development key.
@@ -51,7 +51,6 @@ class DevReleaseTest < Minitest::Test
   GO_FILES = %w[skyblip-go-%s.full.signed.bin skyblip-go-%s.signed.bin skyblip-go-%s.uf2].freeze
   BRAVO_FILES = %w[skyblip-bravo-%s.signed.bin skyblip-bravo-%s.uf2].freeze
 
-  # Answers like gh: a created tag appears in the next list, an uploaded file is kept under uploads/<tag>/.
   FAKE_GH = <<~'RUBY'.freeze
     #!/usr/bin/env ruby
     require "json"
@@ -90,7 +89,6 @@ class DevReleaseTest < Minitest::Test
     end
   end
 
-  # A build whose pull requests touched no firmware still links its comparison.
   def test_a_main_build_with_no_firmware_pull_request_lists_none
     Dir.mktmpdir do |root|
       run = publish(root, ref: "main", products: %w[skyblip-go], tags: %w[dev-1005], generated: <<~NOTES)
@@ -131,7 +129,6 @@ class DevReleaseTest < Minitest::Test
     end
   end
 
-  # A rerun of an older commit keeps the build it published as well as the branch's newest.
   def test_a_rerun_publishes_nothing_and_keeps_the_build_it_published
     Dir.mktmpdir do |root|
       run = publish(root, ref: "feat-x", products: %w[skyblip-go], tags: %w[dev-1009-feat-x dev-1010-feat-x dev-1011-feat-x], branches: %w[feat-x])
@@ -142,12 +139,10 @@ class DevReleaseTest < Minitest::Test
     end
   end
 
-  # tr worked on bytes, so a two-byte character becomes two dashes.
   def test_a_branch_label_keeps_letters_digits_and_dots_byte_for_byte
     assert_equal "fix-caf---v1.2", DevRelease.branch_label("fix/café v1.2")
   end
 
-  # Each product had its own pre-releases before one release carried them all, and their owner deletes them by hand.
   def test_the_pre_releases_of_one_product_are_left_alone
     Dir.mktmpdir do |root|
       run = publish(root, ref: "main", products: %w[skyblip-go skyblip-bravo], tags: %w[dev-1002 dev-1005 bravo-dev-998 bravo-dev-1001 bravo-dev-1005])

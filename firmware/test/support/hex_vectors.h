@@ -43,6 +43,6 @@ class HexVectors {
     std::string text_;
 };
 
-}  // namespace skyblip
+}
 
 #endif

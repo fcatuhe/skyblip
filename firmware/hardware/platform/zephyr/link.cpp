@@ -31,22 +31,18 @@ using skyblip::events::MtuRequest;
 
 namespace {
 
-// INFO: fc 04aug26 opcode and value handle, so an iPhone's ATT_MTU of 185 carries 182 bytes of
-// payload
 constexpr uint16_t kNotifyHeaderBytes = 3;
 
 struct bt_conn* g_connections[CONFIG_BT_MAX_CONN] = {};
-// INFO: fc 11nov26 equal: every phone is a row, and a reserved Bravo finds a free connection
 static_assert(CONFIG_BT_MAX_CONN == static_cast<int>(comms::LinkSessions::kMaxSessions),
               "the controller admits more phones than core will serve, or fewer than it reserves");
 
 atomic_t g_in_flight[CONFIG_BT_MAX_CONN];
 
-void notified(struct bt_conn* connection, void* /*user_data*/) {
+void notified(struct bt_conn* connection, void*) {
     atomic_dec(&g_in_flight[bt_conn_index(connection)]);
 }
 
-// INFO: fc 23sep26 referenced under the callbacks' lock, so a released connection is never notified
 struct bt_conn* connection_reference(size_t index) {
     k_spinlock_key_t key = k_spin_lock(&g_lock);
     struct bt_conn* connection =
@@ -60,7 +56,6 @@ struct bt_conn* connection_of(uint16_t session_id) {
     return connection_reference(session_id - 1);
 }
 
-// INFO: fc 10nov26 checked and referenced under one lock, so a reconnect cannot redirect a reply
 struct bt_conn* connection_of(const skyblip::events::Peer& peer) {
     if (peer.connection == 0 || peer.session_id == 0 || peer.session_id > ARRAY_SIZE(g_connections))
         return nullptr;
@@ -79,7 +74,6 @@ uint16_t payload_from_mtu(uint16_t mtu) {
                                     : static_cast<uint16_t>(0);
 }
 
-// INFO: fc 19nov26 called under g_lock, after the sessions raised an Up or a Down
 void forward_events() {
     LinkEvent event{};
     while (g_bus != nullptr && g_sessions.pop(event)) (void)g_bus->link_events.push(event);
@@ -91,8 +85,7 @@ void note_mtu_request(struct bt_conn* connection, MtuRequest outcome, uint8_t er
     k_spin_unlock(&g_lock, key);
 }
 
-void mtu_exchanged(struct bt_conn* connection, uint8_t error,
-                   struct bt_gatt_exchange_params* /*parameters*/) {
+void mtu_exchanged(struct bt_conn* connection, uint8_t error, struct bt_gatt_exchange_params*) {
     if (g_connections[bt_conn_index(connection)] != connection) return;
     note_mtu_request(connection, error == 0 ? MtuRequest::Exchanged : MtuRequest::Refused, error);
 }
@@ -108,9 +101,6 @@ void request_mtu(struct bt_conn* connection) {
         note_mtu_request(connection, MtuRequest::Unsent, static_cast<uint8_t>(-error));
 }
 
-// INFO: le 04aug26 the callbacks touch no service, they push onto the bus and wake the loop
-// INFO: fc 25sep26 Zephyr drops a gone link's sent callbacks, so a new link starts at zero
-// INFO: fc 11nov26 a phone past the ceiling a paired Bravo leaves is disconnected, never served
 void connected(struct bt_conn* connection, uint8_t error) {
     if (error || !phone(connection)) return;
     const uint8_t index = bt_conn_index(connection);
@@ -141,14 +131,11 @@ void disconnected(struct bt_conn* connection, uint8_t reason) {
     g_loop_wake.wake();
     bt_conn_unref(connection);
 }
-// INFO: fc 18sep26 Advertising stops on connect, and only recycled() has a free connection object.
 void recycled() { resume_advertising(); }
 BT_CONN_CB_DEFINE(connection_callbacks) = {
     .connected = connected, .disconnected = disconnected, .recycled = recycled};
 
-// INFO: fc 20nov26 the payload is learnt here, when an MTU exchange lands after connect, and tx is
-// what our notifications may carry
-void mtu_updated(struct bt_conn* connection, uint16_t tx, uint16_t /*rx*/) {
+void mtu_updated(struct bt_conn* connection, uint16_t tx, uint16_t) {
     if (g_connections[bt_conn_index(connection)] != connection) return;
     k_spinlock_key_t key = k_spin_lock(&g_lock);
     g_sessions.payload_changed(session_of(connection), payload_from_mtu(tx));
@@ -156,13 +143,10 @@ void mtu_updated(struct bt_conn* connection, uint16_t tx, uint16_t /*rx*/) {
     k_spin_unlock(&g_lock, key);
     g_loop_wake.wake();
 }
-// INFO: fc 20nov26 registered at runtime, because bt_gatt_cb is a runtime list, unlike the
-// connection callbacks
 struct bt_gatt_cb gatt_callbacks = {.att_mtu_updated = mtu_updated};
 
-}  // namespace
+}
 
-// INFO: fc 18oct26 enabled here, advertised once the product names the unit (advertise_as)
 Status Link::begin() {
     if (bt_enable(nullptr) != 0) return Status::Down;
     bt_gatt_cb_register(&gatt_callbacks);
@@ -197,6 +181,13 @@ int Link::phones() const {
     const int phones = g_sessions.phones();
     k_spin_unlock(&g_lock, key);
     return phones;
+}
+
+int Link::centrals() const {
+    k_spinlock_key_t key = k_spin_lock(&g_lock);
+    const int centrals = g_sessions.count();
+    k_spin_unlock(&g_lock, key);
+    return centrals;
 }
 
 uint16_t Link::payload_bytes() const {
@@ -274,7 +265,6 @@ Status Link::send_to(const events::Peer& peer, Endpoint endpoint, ConstByteSpan 
     if (connection == nullptr) return Status::Down;
     const Status sent = notify_one(connection, endpoint, bytes);
     bt_conn_unref(connection);
-    // INFO: fc 26nov26 a central may write before it subscribes, so its answer waits as for buffers
     return sent == Status::Unsubscribed ? Status::WouldBlock : sent;
 }
 
@@ -285,5 +275,5 @@ Link& link() {
     return instance;
 }
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif

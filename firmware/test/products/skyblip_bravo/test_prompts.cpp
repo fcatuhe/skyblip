@@ -1,4 +1,3 @@
-// Bravo has no screen: a phone's prompt is a lamp pattern, and one press accepts it.
 #include <string>
 
 #include "doctest/doctest.h"
@@ -33,7 +32,7 @@ uint32_t arming_pass_ms() {
     return dry.now_ms - 10;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo: a set from a phone blinks the prompt and one press stores it" *
           doctest::test_suite("main")) {
@@ -76,7 +75,6 @@ TEST_CASE("bravo: presses made before the prompt stood are never spent on it" *
     CHECK(rig.product.button().prompt() == common::Pending::PowerOff);
 }
 
-// The Go refuses a prompt in flight only, so a Bravo with no fix since boot can still be updated.
 TEST_CASE("bravo: with no fix since boot a power-off from the phone stands, and one press obeys") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -137,7 +135,6 @@ TEST_CASE("bravo: visual flickers the lamp in silence, and off leaves the lamp t
     }
 }
 
-// GPT's review: a press begun before the prompt stood was released into an armed gesture.
 TEST_CASE("bravo: a press held through a prompt's arrival, and one press after, allow nothing") {
     const char* const prompts[] = {
         "{\"command\":\"set\",\"alarm\":\"visual\"}",
@@ -192,7 +189,6 @@ TEST_CASE("bravo: the gesture stays disarmed while the button is down, and arms 
     CHECK(rig.product.shutdown().reason() == power::ShutdownReason::LinkRequest);
 }
 
-// GPT's review of #245: the same kind of prompt staged again before the next pass is a new prompt.
 TEST_CASE("bravo: a replaced prompt cannot spend a hold begun on the one it replaced") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -216,7 +212,6 @@ TEST_CASE("bravo: a replaced prompt cannot spend a hold begun on the one it repl
     CHECK(rig.product.settings().alarm == bravo::Alarm::Loud);
 }
 
-// GPT's review of #245: the debounce publishes a down a pass or more after it began.
 TEST_CASE("bravo: a press that began before the gesture armed is never spent on it") {
     const uint32_t armed_ms = arming_pass_ms();
 
@@ -234,7 +229,6 @@ TEST_CASE("bravo: a press that began before the gesture armed is never spent on 
     CHECK(rig.product.button().prompt() == common::Pending::PowerOff);
 }
 
-// GPT's re-review of #245: the button was never up a whole window before the accepting press.
 TEST_CASE(
     "bravo: after a press that began before arming, the accepting press waits a quiet window") {
     const uint32_t armed_ms = arming_pass_ms();

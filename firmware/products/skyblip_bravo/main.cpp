@@ -14,6 +14,6 @@ platform::zephyr::MeshtrackerX1 g_platform{boards::meshtracker_x1::kFactoryDfuBu
 Bravo g_product{g_platform};
 bravo::DiagnosticsCollector<Bravo> g_diagnostics;
 
-}  // namespace
+}
 
 int main(void) { common::run(g_platform, g_product, g_diagnostics); }

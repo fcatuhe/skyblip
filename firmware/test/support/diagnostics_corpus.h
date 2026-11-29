@@ -1,4 +1,3 @@
-// Harness, not a test: the diagnostics corpus as a laptop reads it back off the rig's flash.
 #ifndef SKYBLIP_TEST_SUPPORT_DIAGNOSTICS_CORPUS_H
 #define SKYBLIP_TEST_SUPPORT_DIAGNOSTICS_CORPUS_H
 
@@ -11,8 +10,8 @@
 
 namespace skyblip {
 
-// Every slot of every sector the diagnostics ring owns, in the order the sectors sit on the part.
-inline std::vector<diagnostics::Record> captured(Rig& rig) {
+template <class AnyRig>
+inline std::vector<diagnostics::Record> captured(AnyRig& rig) {
     std::vector<diagnostics::Record> out;
     platform::host::FlashRegion& flash = rig.platform.log_flash();
     std::vector<uint8_t> raw(flash.sector_bytes());
@@ -31,6 +30,6 @@ inline std::vector<diagnostics::Record> captured(Rig& rig) {
     return out;
 }
 
-}  // namespace skyblip
+}
 
 #endif

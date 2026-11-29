@@ -1,4 +1,3 @@
-// ADS-B at the table's door: its rank among the other paths, our own transponder, and no gate.
 #include "core/model/aircraft.h"
 #include "core/model/ownship.h"
 #include "core/settings/address.h"
@@ -39,9 +38,8 @@ model::Source source_of(const TrafficTable& table, int index) {
     return table.at(index)->observation.source;
 }
 
-}  // namespace
+}
 
-// Epic #184 ranks the duplicates: direct ADS-L and FLARM, then ADS-B, then the uplink.
 TEST_CASE("traffic: one aircraft heard three ways is direct first, then ADS-B, then the uplink" *
           doctest::test_suite("main")) {
     TrafficTable table;
@@ -74,7 +72,6 @@ TEST_CASE("traffic: one aircraft heard three ways is direct first, then ADS-B, t
     CHECK(table.count() == 1);
 }
 
-// ADS-L F.2.3 has a transponder-carrying aircraft send its ICAO address, so only that copy merges.
 TEST_CASE("traffic: only an ADS-L or FLARM target sending its ICAO address merges with ADS-B" *
           doctest::test_suite("main")) {
     TrafficTable table;
@@ -88,7 +85,6 @@ TEST_CASE("traffic: only an ADS-L or FLARM target sending its ICAO address merge
     CHECK(table.count() == 3);
 }
 
-// The Bravo in our cockpit, a FLARM set to our ICAO and every ground station all report our own.
 TEST_CASE("traffic: our ADS-L address and our aircraft's ICAO address are both not traffic" *
           doctest::test_suite("main")) {
     TrafficTable table;
@@ -111,7 +107,6 @@ TEST_CASE("traffic: our ADS-L address and our aircraft's ICAO address are both n
     CHECK(table.count() == 4);
 }
 
-// The address names our own aircraft, so even an alarm it raised is an alarm on ourselves.
 TEST_CASE("traffic: setting our ICAO address releases the target it names, alarming or not") {
     TrafficTable table;
     REQUIRE(table.update(observation(0x3C6586, kIcao, 100, model::Source::Adsb), 100) >= 0);
@@ -133,7 +128,6 @@ TEST_CASE("traffic: setting our ICAO address releases the target it names, alarm
     CHECK(table.count() == 3);
 }
 
-// FL350 is 10668 m, so this airliner is far past any band the alarm or the radar uses.
 TEST_CASE("traffic: an ADS-B target 200 km away at FL350 is held while the table has room") {
     const model::Ownship own = flying(30, 0);
     TrafficTable table;
@@ -162,7 +156,6 @@ TEST_CASE("traffic: a full table of far ADS-B gives its farthest slot to a neare
     CHECK(table.count() == TrafficTable::kMaxTargets);
 }
 
-// No report of its own position releases a held aircraft, however far it goes.
 TEST_CASE("traffic: a held ADS-B target that reports itself far away and above keeps its slot") {
     const model::Ownship own = flying(30, 0);
     TrafficTable table;
@@ -176,7 +169,6 @@ TEST_CASE("traffic: a held ADS-B target that reports itself far away and above k
     CHECK(table.count() == 1);
 }
 
-// The alarm grades the new height on the report that brings it, so the advisory drops at once.
 TEST_CASE("traffic: an advisory with no height that next reports 800 m above stops being one") {
     const model::Ownship own = flying(30, 0);
     TrafficTable table;
@@ -193,7 +185,6 @@ TEST_CASE("traffic: an advisory with no height that next reports 800 m above sto
     CHECK(assess(own, table.at(index)->observation, 0).level == Level::None);
 }
 
-// Half a CPR pair has no position, and with a slant of 0 it would have outranked every real target.
 TEST_CASE("traffic: an ADS-B report with no position yet takes no slot") {
     const model::Ownship own = flying(30, 0);
     TrafficTable table;
@@ -210,7 +201,6 @@ TEST_CASE("traffic: an ADS-B report with no position yet takes no slot") {
     CHECK(table.update(relayed, 100) >= 0);
 }
 
-// Without a fix every slant is 0, so rank decides, and an ADS-B flood never costs a direct target.
 TEST_CASE("traffic: without a fix of our own, ADS-B churns among itself and gives way to direct") {
     model::Ownship own = flying(30, 0);
     own.fix_valid = false;
@@ -243,7 +233,6 @@ TEST_CASE("traffic: without a fix of our own, ADS-B churns among itself and give
     CHECK(direct_only.update(observation(0x500002, kIcao, 101, model::Source::Adsb), 101) < 0);
 }
 
-// Every branch of a full table's door, in the sky a Tango sees beside a busy airfield.
 TEST_CASE(
     "traffic: a full table of dense ADS-B evicts the ground, then the farthest, never an "
     "advisory" *
@@ -307,7 +296,6 @@ TEST_CASE(
     CHECK(table.find(kIcao, 0x700001) == advisory_index);
 }
 
-// A paired Bravo dates by its own clock, a second or two ahead of our second, and that is no age.
 TEST_CASE("traffic: a reception two seconds ahead is held as new, one further ahead is dropped") {
     const model::Ownship own = flying(30, 0);
     TrafficTable table;

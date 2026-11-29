@@ -1,6 +1,3 @@
-// The ownship symbol's placement is a bearing-accuracy property, not decoration:
-// bbox-centring it once dragged the wing 4 px forward, which put a target 20 px
-// abeam 11 degrees off its true bearing. These pin the hot spot and the symmetry.
 #include <initializer_list>
 
 #include "doctest/doctest.h"
@@ -17,23 +14,20 @@ constexpr int kCentreY = 100;
 constexpr int kSpan = 24;
 constexpr int kOriginRow = 5;
 
-// Inked rows of the wing band at one column: the chord the planform draws there.
 int chord_at(const TestBitmap& canvas, int x) {
     int chord = 0;
     for (int y = kCentreY - 1; y <= kCentreY + 3; y++) chord += canvas.get_pixel(x, y) ? 1 : 0;
     return chord;
 }
-}  // namespace
+}
 
 TEST_CASE("skyship: the hot spot lands on the point it was given") {
     TestBitmap canvas;
-    canvas.clear(/*white=*/true);
+    canvas.clear(true);
     draw_skyship(canvas, kCentreX, kCentreY);
 
-    // The wing's full-span row IS the hot spot, so it must be inked at cy.
     CHECK(canvas.get_pixel(kCentreX, kCentreY));
     CHECK(canvas.get_pixel(kCentreX - 1, kCentreY));
-    // And nothing may sit above the nose or below the tail.
     for (int x = 0; x < TestBitmap::kWidth; x++) {
         CHECK_FALSE(canvas.get_pixel(x, kCentreY - kOriginRow - 1));
         CHECK_FALSE(canvas.get_pixel(x, kCentreY - kOriginRow + 16));
@@ -51,7 +45,6 @@ TEST_CASE("skyship: the sprite is symmetric about the centre pixel pair") {
                   canvas.get_pixel(kCentreX - 1 - offset, y));
 }
 
-// The trailing taper was once deleted as ink aft of the hot spot, leaving a slab.
 TEST_CASE("skyship: the wing is elliptic, deepest at the root") {
     TestBitmap canvas;
     canvas.clear(true);
@@ -74,7 +67,6 @@ TEST_CASE("skyship: it draws the same aircraft wherever it is asked to") {
     CHECK(climbing.count_black() > 40);
 }
 
-// The blip says above or below, inside the advisory's window or not, and which way it is going.
 namespace {
 int ink(const TestBitmap& canvas) {
     int count = 0;
@@ -85,11 +77,11 @@ int ink(const TestBitmap& canvas) {
 
 TestBitmap blip(Vertical vertical, Trend trend, bool alarm = false) {
     TestBitmap canvas;
-    canvas.clear(/*white=*/true);
+    canvas.clear(true);
     draw_blip(canvas, kCentreX, kCentreY, vertical, trend, alarm);
     return canvas;
 }
-}  // namespace
+}
 
 TEST_CASE("blip: a blip below is the blip above, flipped about the plot point") {
     for (const Vertical above : {Vertical::Above, Vertical::FarAbove}) {
@@ -114,7 +106,6 @@ TEST_CASE("blip: the caret keeps its place whatever the body under it is") {
         CHECK(blip_above(vertical, Trend::Climbing) == expected_above);
         CHECK(blip_below(vertical, Trend::Sinking) == expected_below);
     }
-    // The caret pair is symmetric about the plot point, so a flipped body keeps both places.
     CHECK(blip(Vertical::Below, Trend::Climbing).get_pixel(kCentreX, kCentreY - expected_above));
     CHECK(blip(Vertical::Below, Trend::Sinking).get_pixel(kCentreX, kCentreY + expected_below));
 }
@@ -125,13 +116,11 @@ TEST_CASE("blip: past the advisory's window the blip is smaller, and carries no 
     CHECK(blip_beside(Vertical::FarAbove) < blip_beside(Vertical::Above));
     CHECK(ink(blip(Vertical::FarAbove, Trend::Climbing)) <
           ink(blip(Vertical::Above, Trend::Climbing)));
-    // Still points up: apex on the centreline, bar under the plot point.
     CHECK(blip(Vertical::FarAbove, Trend::Steady)
               .get_pixel(kCentreX, kCentreY - blip_above(Vertical::FarAbove, Trend::Steady)));
     CHECK(blip(Vertical::FarAbove, Trend::Steady).get_pixel(kCentreX, kCentreY + 1));
 }
 
-// A target that sends no altitude has no side to point to, so its blip has no point.
 TEST_CASE("blip: no altitude is a ring, and the caret clears it as it clears the diamond" *
           doctest::test_suite("main")) {
     const TestBitmap ring = blip(Vertical::Unknown, Trend::Steady);
@@ -142,7 +131,7 @@ TEST_CASE("blip: no altitude is a ring, and the caret clears it as it clears the
     CHECK(ring.get_pixel(kCentreX, kCentreY + 5));
     CHECK_FALSE(ring.get_pixel(kCentreX - 5, kCentreY - 5));
 
-    const TestBitmap filled = blip(Vertical::Unknown, Trend::Steady, /*alarm=*/true);
+    const TestBitmap filled = blip(Vertical::Unknown, Trend::Steady, true);
     CHECK(filled.get_pixel(kCentreX, kCentreY));
     CHECK(ink(filled) > ink(ring));
 
@@ -168,14 +157,13 @@ TEST_CASE("blip: no altitude is a ring, and the caret clears it as it clears the
 
 TEST_CASE("blip: the alarm fills the blip it was already drawing") {
     const TestBitmap hollow = blip(Vertical::Level, Trend::Steady);
-    const TestBitmap filled = blip(Vertical::Level, Trend::Steady, /*alarm=*/true);
+    const TestBitmap filled = blip(Vertical::Level, Trend::Steady, true);
     CHECK_FALSE(hollow.get_pixel(kCentreX, kCentreY));
     CHECK(filled.get_pixel(kCentreX, kCentreY));
     CHECK(ink(filled) > ink(hollow));
-    // Filling is ink, never reach: an advisory must not move a tag off its target.
     for (const Vertical vertical : {Vertical::Above, Vertical::Level, Vertical::Below}) {
         const TestBitmap climbing = blip(vertical, Trend::Climbing);
-        const TestBitmap alarmed = blip(vertical, Trend::Climbing, /*alarm=*/true);
+        const TestBitmap alarmed = blip(vertical, Trend::Climbing, true);
         for (int y = 0; y < TestBitmap::kHeight; y++)
             for (int x = 0; x < TestBitmap::kWidth; x++)
                 if (climbing.get_pixel(x, y)) CHECK(alarmed.get_pixel(x, y));

@@ -7,7 +7,6 @@
 #include "core/comms/diagnostics.h"
 #include "core/comms/link_claim.h"
 #include "core/comms/link_registry.h"
-#include "core/comms/link_sessions.h"
 #include "core/comms/timing_report.h"
 #include "core/events/link.h"
 #include "core/timing/slot_timing_statistics.h"
@@ -16,7 +15,6 @@
 
 namespace skyblip::comms {
 
-// INFO: fc 04aug26 an iPhone's usual ATT_MTU 185 less the header: replies a pilot needs fit it
 constexpr int kSmallestSupportedPayloadBytes = 182;
 
 class ConfigChannel {
@@ -27,17 +25,15 @@ class ConfigChannel {
 
     void tick(uint32_t now_ms) { now_ms_ = now_ms; }
     uint32_t now_ms() const { return now_ms_; }
-    // INFO: fc 25sep26 a reply the link refused with WouldBlock goes out here, and a report resumes
     void resume(uint32_t now_ms);
     bool replying() const { return held_bytes_ > 0 || diagnostics_report_ || timing_report_; }
 
-    void connect(uint16_t session_id);
-    bool disconnect(uint16_t session_id);
-    bool link_up() const { return connected_count_ > 0; }
+    bool disconnect(const events::Peer& peer);
+    bool release_departed_holder();
+    bool link_up() const { return link_.centrals() > 0; }
     bool live(const events::Peer& peer) const {
         return link_.connection(peer.session_id) == peer.connection;
     }
-    // INFO: fc 10nov26 a frame from a connection that dropped is nobody's command
     bool from_live_connection(const events::RxFrame& frame) const {
         return frame.connection != 0 && live(events::peer_of(frame));
     }
@@ -68,7 +64,6 @@ class ConfigChannel {
 
    private:
     void refuse_unclaimed(const events::Peer& peer);
-    bool connected(uint16_t session_id) const;
     void hold(const events::Peer& peer, const uint8_t* frame, int bytes);
     void drop_replies();
     template <class Report, class... Arguments>
@@ -83,8 +78,6 @@ class ConfigChannel {
     ports::Link& link_;
     uint32_t& link_drops_;
     LinkClaim claim_{};
-    uint16_t connected_sessions_[LinkSessions::kMaxSessions]{};
-    int connected_count_{0};
     uint32_t now_ms_{0};
     uint8_t held_frame_[kHeldFrameBytes]{};
     int held_bytes_{0};
@@ -96,6 +89,6 @@ class ConfigChannel {
     int report_frame_bytes_{0};
 };
 
-}  // namespace skyblip::comms
+}
 
 #endif

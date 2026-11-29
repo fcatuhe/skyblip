@@ -42,7 +42,6 @@ class Analytics::VisitTest < ActiveSupport::TestCase
     Analytics::Visit.compute_now(visit)
     analytics = Analytics::Visit.find_by(ahoy_visit_id: visit.id)
 
-    # visible +1min→+3min (120s) + visible +8min→+10min (120s) = 240s
     assert_equal 240, analytics.visit_duration
   end
 
@@ -67,7 +66,6 @@ class Analytics::VisitTest < ActiveSupport::TestCase
     assert analytics.user?
   end
 
-  # The admin's own browsing is what the overview leaves out by default.
   test "compute_now sets segment to internal for an admin" do
     visit = create_visit("visit-1", "visitor-1", user_id: users(:francois).id)
     create_pageview(visit, "/home", offset: 1.minute)
@@ -101,7 +99,6 @@ class Analytics::VisitTest < ActiveSupport::TestCase
     assert_equal users(:amelie).id, analytics.user_id
   end
 
-  # Ahoy keeps the first account on a visit, so the admin is only on the events tracked after the switch.
   test "compute_now makes a visit internal when an admin switched accounts within it, either way" do
     [ [ users(:amelie), users(:francois) ], [ users(:francois), users(:amelie) ] ].each_with_index do |(first, second), index|
       visit = create_visit("visit-#{index}", "visitor-#{index}", user_id: first.id)

@@ -9,7 +9,6 @@
 
 namespace skyblip::go::radar {
 
-// INFO: fc 20nov26 the centre is the point between 99 and 100, so a centred feature is a pixel pair
 constexpr int kNear = kGlassWidth / 2 - 1;
 constexpr int kFar = kGlassWidth / 2;
 constexpr int kMargin = 4;
@@ -43,6 +42,6 @@ inline HeadingUp heading_up(int32_t north, int32_t east, int16_t track_angle16) 
             static_cast<int32_t>((east * track_cosine - north * track_sine) / wire::kTrigOne)};
 }
 
-}  // namespace skyblip::go::radar
+}
 
 #endif

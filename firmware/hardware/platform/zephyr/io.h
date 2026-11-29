@@ -41,7 +41,6 @@ class Delay : public io::Delay {
             k_busy_wait(hold_us);
             return;
         }
-        // INFO: fc 26sep26 k_usleep returns early, with the time still owed, if the thread is woken
         int32_t owed_us = static_cast<int32_t>(hold_us);
         while (owed_us > 0) owed_us = k_usleep(owed_us);
     }
@@ -53,7 +52,6 @@ class Delay : public io::Delay {
     static bool may_sleep_through(uint32_t hold_us) { return hold_us >= kTickUs && k_can_yield(); }
 };
 
-// INFO: fc 20nov26 the drivers drive CS through select(), so CS stays out of spi_config
 class Spi : public io::Spi {
    public:
     Spi(const struct device* spi, const struct spi_config& config, const struct gpio_dt_spec& cs)
@@ -61,24 +59,32 @@ class Spi : public io::Spi {
         gpio_pin_configure_dt(&cs_, GPIO_OUTPUT_INACTIVE);
     }
 
-    void transfer(const uint8_t* tx, uint8_t* rx, size_t bytes) override {
-        static uint8_t zeros[64] = {0};
-        const uint8_t* transmitted = tx ? tx : zeros;
-        struct spi_buf tx_buffer{const_cast<uint8_t*>(transmitted), bytes};
-        struct spi_buf rx_buffer{rx, bytes};
-        struct spi_buf_set tx_buffers{&tx_buffer, 1};
-        struct spi_buf_set rx_buffers{&rx_buffer, 1};
-        spi_transceive(spi_, &config_, &tx_buffers, rx ? &rx_buffers : nullptr);
+    bool transfer(const uint8_t* tx, uint8_t* rx, size_t bytes) override {
+        static uint8_t zeros[256] = {0};
+        if (tx != nullptr) return transceive(tx, rx, bytes);
+        for (size_t done = 0; done < bytes; done += sizeof(zeros)) {
+            const size_t chunk = bytes - done < sizeof(zeros) ? bytes - done : sizeof(zeros);
+            if (!transceive(zeros, rx != nullptr ? rx + done : nullptr, chunk)) return false;
+        }
+        return true;
     }
     void select(bool on) override { gpio_pin_set_dt(&cs_, on ? 1 : 0); }
 
    private:
+    bool transceive(const uint8_t* tx, uint8_t* rx, size_t bytes) {
+        struct spi_buf tx_buffer{const_cast<uint8_t*>(tx), bytes};
+        struct spi_buf rx_buffer{rx, bytes};
+        struct spi_buf_set tx_buffers{&tx_buffer, 1};
+        struct spi_buf_set rx_buffers{&rx_buffer, 1};
+        const struct spi_buf_set* received = rx != nullptr ? &rx_buffers : nullptr;
+        return spi_transceive(spi_, &config_, &tx_buffers, received) == 0;
+    }
+
     const struct device* spi_;
     struct spi_config config_;
     struct gpio_dt_spec cs_;
 };
 
-// INFO: fc 20nov26 Zephyr's barometer driver shares this bus, and i2c_transfer takes its lock
 class I2c : public io::I2c {
    public:
     explicit I2c(const struct device* bus) : bus_(bus) {}
@@ -103,10 +109,8 @@ class I2c : public io::I2c {
     const struct device* bus_;
 };
 
-// INFO: fc 04sep26 polled UARTE receive holds 1 byte + a 4-byte FIFO, a 10 ms loop drops NMEA
 class Uart : public io::Uart, public io::UartRate {
    public:
-    // INFO: fc 28sep26 two seconds of GSV at 115200: 512 B overran on any stall past 44 ms
     static constexpr size_t kRxBufferBytes = 2048;
 
     explicit Uart(const struct device* uart) : uart_(uart) {
@@ -122,7 +126,6 @@ class Uart : public io::Uart, public io::UartRate {
 
     uint32_t overruns() const override { return overruns_; }
 
-    // INFO: fc 20nov26 the L76K's autobaud recovery retunes through this, and false is a refusal
     bool set(uint32_t baud) override {
         struct uart_config config{};
         if (uart_config_get(uart_, &config) != 0) return false;
@@ -141,7 +144,6 @@ class Uart : public io::Uart, public io::UartRate {
     size_t available() override { return ring_buf_size_get(&rx_); }
 
    private:
-    // INFO: fc 27sep26 uarte_nrfx_poll_out returns once a byte's DMA starts, not once it has left
     static constexpr uint32_t kBytesOnTheWire = 2;
     static constexpr uint32_t kBitsPerByte = 10;
 
@@ -160,7 +162,6 @@ class Uart : public io::Uart, public io::UartRate {
             if (placed < static_cast<uint32_t>(fetched)) self->overruns_++;
             line_ended = line_ended || memchr(chunk, '\n', static_cast<size_t>(fetched)) != nullptr;
         }
-        // INFO: fc 03oct26 RMC ends the second's burst: parse it now, not up to a pass later
         if (line_ended) g_loop_wake.wake();
     }
 
@@ -170,6 +171,6 @@ class Uart : public io::Uart, public io::UartRate {
     uint32_t overruns_{0};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

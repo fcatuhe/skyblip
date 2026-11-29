@@ -11,17 +11,12 @@
 
 namespace skyblip::models {
 
-// INFO: fc 20nov26 the model is also the wire, so a rate mismatch frames rubbish both ways, as on
-// silicon
 class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssTruth {
    public:
     bool fix_valid{true};
     uint8_t satellites{9};
     bool emit_geoid_separation{true};
-    // INFO: fc 22nov26 false says 2 in GSA field 2 and still prints a VDOP, which V1.1 does not
-    // rule out
     bool solves_height{true};
-    // INFO: fc 22nov26 L76K V1.1 leaves RMC's SOG and COG "empty in case of an invalid value"
     bool emit_speed{true};
     bool emit_course{true};
     uint8_t gps_in_view{9};
@@ -32,65 +27,47 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
     uint16_t vdop_e2{150};
     uint16_t pdop_e2{180};
 
-    // INFO: gn 09Jun25 the AT6558 never acknowledges a $PCAS sentence, so only its changed
-    // behaviour shows it landed
     static constexpr int kGsaSlots = 12;
     static constexpr uint32_t kFactoryPeriodMs = 1000;
     static constexpr uint8_t kAviationDynamicModel = 6;
 
     bool accepts_commands{true};
 
-    // INFO: fc 03aug26 the L76K wakes on UART activity and stays deaf for about half a second
     static constexpr uint32_t kWakeMs = 500;
     bool asleep{false};
 
     uint32_t baud{parts::L76k::kFactoryBaudRate};
     bool refuses_baud_command{false};
     bool refuses_fast_rate{false};
-    // INFO: fc 18nov26 a part that runs a sub-second $PCAS02 at another interval, as stamps show
     uint32_t fast_rate_runs_at_ms{0};
-    // INFO: fc 18nov26 the shortest $PCAS02 interval the part takes, so 1000 refuses 2 Hz
     uint32_t fastest_interval_ms{100};
-    // INFO: fc 18nov26 a part that lost UTC sends a no-time GGA and RMC, LilyGO-Modem-Series #95
     bool time_lost{false};
-    // INFO: fc 18nov26 Go 000001 stopped NMEA and PPS together at 22:07, and only a reboot cured it
     bool hung{false};
     bool hangs_on_fast_rate{false};
     uint32_t sub_second_rate_asked{0};
-    // INFO: fc 18nov26 Quectel L76K Hardware Design V1.0 4.2.1: RESET_N low at least 100 ms
     static constexpr uint32_t kResetLowMs = 100;
     int reset_pin{-1};
     uint32_t hardware_resets{0};
 
-    // INFO: fc 03aug26 $PCAS06 is answered with the CASIC firmware banner, which a clone may never
-    // send
     bool answers_identification{true};
     const char* firmware_version{"URANUS5,V5.1.0.0"};
 
-    // INFO: fc 20nov26 a cold start blinds the receiver until a fresh almanac, compressed here to
-    // the datasheet's cold TTFF
     static constexpr uint32_t kColdStartTtffMs = 30000;
     static constexpr uint32_t kRebootMs = 300;
 
-    // INFO: fc 18sep26 a cold receiver's solutions walk: metres of error at the first fix, decaying
-    // | 18nov26 and the sign turns each whole second, where own-ship measures the residual
     uint32_t walk_amplitude_m{0};
     uint32_t walk_duration_ms{15000};
 
     uint32_t solution_period_ms{kFactoryPeriodMs};
-    // INFO: fc 18nov26 how long after its solution the part starts talking: SoftRF measured 70 ms
     uint32_t latency_ms{0};
-    // INFO: fc 18nov26 a UART stall: what lands in [from, until) of each period lands at until
     uint32_t stall_period_ms{0};
     uint32_t stall_from_ms{0};
     uint32_t stall_until_ms{0};
     uint8_t constellations{0};
     uint8_t dynamic_model{0};
     bool sentence_set_applied{false};
-    // INFO: fc 13sep26 the factory set, which is why a receiver that obeys nothing is still heard
     bool gga_enabled{true};
     bool gll_enabled{true};
-    // INFO: fc 29sep26 a $PCAS03 field counts solutions per sentence and 0 is off
     uint8_t gsa_every{1};
     uint8_t gsv_every{1};
     bool rmc_enabled{true};
@@ -172,8 +149,6 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
         return bytes;
     }
     size_t read(uint8_t* out, size_t capacity) override {
-        // INFO: fc 20nov26 sentences sent at a mismatched rate are lost, not queued until the rate
-        // is fixed
         if (port_baud_ != baud) {
             pending_.clear();
             return 0;
@@ -185,11 +160,8 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
     }
     size_t available() override { return pending_.size(); }
 
-    // INFO: fc 18nov26 solutions fall where the receiver's UTC is a whole multiple of its period
     void tick(uint32_t now_ms) {
         last_tick_ms_ = now_ms;
-        // INFO: fc 20nov26 a flag, not last_ms_ == 0, marks the first tick, because t=0 is a legal
-        // timestamp
         if (!armed_) {
             armed_ = true;
             last_ms_ = now_ms;
@@ -220,8 +192,6 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
 
     char command_[kCommandBytes]{};
     int command_length_{0};
-    // INFO: fc 20nov26 start instants and flags, not end instants, because an end compared with <
-    // inverts across the 49.7-day wrap
     uint32_t last_tick_ms_{0};
     uint32_t deaf_since_ms_{0};
     uint32_t reboot_since_ms_{0};
@@ -272,7 +242,6 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
         (solving_now_ ? saying_ : pending_).append(line, static_cast<size_t>(bytes));
     }
 
-    // INFO: fc 18nov26 the part stamps hhmmss.sss (L76K V1.1 table 3), the solved quarter included
     int put_stamp(char* out) const {
         int written = put_time(out);
         out[written++] = '.';
@@ -353,7 +322,7 @@ class L76k : public io::Uart, public io::UartRate, public io::Gpio, public GnssT
     bool armed_{false};
 };
 
-}  // namespace skyblip::models
+}
 
 #include "hardware/parts/l76k/model_commands.h"
 #include "hardware/parts/l76k/model_sentences.h"

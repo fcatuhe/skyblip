@@ -1,8 +1,3 @@
-// One radio, one second, two bands: the dwell map decides what the receiver can
-// hear and when it is allowed to speak. These pin down both halves. A dwell that
-// runs past its edge or a burst that starts too late to finish inside the direct
-// slot transmits into someone else's window, and a device that keeps transmitting
-// once UTC is gone does it blind. Without a clock the answer is listen only.
 #include "core/timing/slot.h"
 #include "doctest/doctest.h"
 #include "test/support/anchored_clock.h"
@@ -12,7 +7,6 @@ using namespace skyblip::timing;
 
 constexpr uint64_t kLastEdgeUs = 12'000'000;
 
-// The owner's rule of 17nov26: three windows heard in full, one switch between each two.
 TEST_CASE("timing: the dwell map covers the uplink, ALP-TAS's first window and its second" *
           doctest::test_suite("main")) {
     CHECK(kUplinkWindowMs.start_ms == 210);
@@ -53,7 +47,6 @@ TEST_CASE("timing: every switch is 2 ms on the old channel, a 5 ms retune, 3 ms 
     CHECK(Scheduler::state_at(999) == SlotState::Slot1);
 }
 
-// 200-202 B, 202-207 retune, 207-442 O, 442-447 retune, 447-822 A, 822-827 retune, 827-1202 B.
 TEST_CASE("timing: a dwell listens from its lead to its margin, and a retune plans the next one") {
     CHECK(Scheduler::plan(300, anchored()).start_ms == 207);
     CHECK(Scheduler::plan(300, anchored()).end_ms == 442);
@@ -61,7 +54,6 @@ TEST_CASE("timing: a dwell listens from its lead to its margin, and a retune pla
     CHECK(Scheduler::plan(500, anchored()).end_ms == 822);
     CHECK(Scheduler::plan(900, anchored()).start_ms == 827);
     CHECK(Scheduler::plan(900, anchored()).end_ms == 1202);
-    // The tail is the same dwell as 900 ms.
     CHECK(Scheduler::plan(100, anchored()).start_ms == 827);
     CHECK(Scheduler::plan(201, anchored()).end_ms == 1202);
     CHECK(kWindowBSpillMs == 202);
@@ -73,10 +65,8 @@ TEST_CASE("timing: a dwell listens from its lead to its margin, and a retune pla
 TEST_CASE("timing: band and channel per dwell") {
     CHECK(Scheduler::plan(300, anchored()).band == Band::O);
     CHECK(Scheduler::plan(300, anchored()).frequency_hz == adsl::kOBandHz);
-    // The tail of slot 1: still M-band, still the second channel.
     CHECK(Scheduler::plan(100, anchored()).frequency_hz == adsl::kMBand1Hz);
     CHECK(Scheduler::slot_of(100) == 1);
-    // §C.2: two M-band channels, one per direct half, so a receiver visits both.
     CHECK(Scheduler::plan(500, anchored()).frequency_hz == adsl::kMBand0Hz);
     CHECK(Scheduler::plan(900, anchored()).frequency_hz == adsl::kMBand1Hz);
     CHECK(Scheduler::slot_of(500) == 0);
@@ -92,15 +82,12 @@ TEST_CASE("timing: the direct slot is narrower than the M-band dwells") {
     CHECK_FALSE(Scheduler::in_direct_slot(300));
 }
 
-// The executor cannot be handed a burst mid-dwell: a plan queues behind the one it is flying.
 TEST_CASE("timing: the dwell owns its burst from the instant it opens") {
     CHECK(Scheduler::plan(444, anchored()).tx_allowed);
     CHECK(Scheduler::plan(447, anchored()).tx_allowed);
     CHECK(Scheduler::plan(824, anchored()).tx_allowed);
-    // Slot 1's tail is the same dwell, and it carries the callsign burst.
     CHECK(Scheduler::plan(0, anchored()).tx_allowed);
     CHECK(Scheduler::plan(kWindowBSpillMs - 1, anchored()).tx_allowed);
-    // The uplink dwell and the retune into it own no direct-slot time at all.
     CHECK_FALSE(Scheduler::plan(204, anchored()).tx_allowed);
     CHECK_FALSE(Scheduler::plan(300, anchored()).tx_allowed);
 }
@@ -112,7 +99,6 @@ TEST_CASE("timing: TX only in M-band direct slots when clock is anchored" *
     CHECK(plan.tx_allowed);
     CHECK(plan.band == Band::M);
     CHECK_FALSE(plan.listen_only);
-    // The uplink window belongs to the ground infrastructure.
     plan = scheduler.plan(300, anchored());
     CHECK_FALSE(plan.tx_allowed);
     CHECK(plan.band == Band::O);
@@ -129,7 +115,6 @@ TEST_CASE("timing: PPS lost within holdover, still receiving, no slotted TX" *
     CHECK_FALSE(pps_anchored(ClockState{true, false, kPpsHoldoverMs + 1, kLastEdgeUs}));
 }
 
-// C.5: a burst keys at most window B's close after the edge it was planned from, as on a lock.
 TEST_CASE("timing: an edge is fresh until window B's dwell closes after it, and no longer") {
     CHECK(kPpsEdgeMaxAgeMs == 1202u);
     CHECK(pps_fresh(ClockState{true, true, 999, kLastEdgeUs}));
@@ -139,7 +124,6 @@ TEST_CASE("timing: an edge is fresh until window B's dwell closes after it, and 
     CHECK_FALSE(pps_fresh(ClockState{true, false, 500, kLastEdgeUs}));
 }
 
-// A burst drained between the edge and the sentence naming it was dated a second early.
 TEST_CASE("timing: the dated second moves with the edge, not with the sentence") {
     ClockState clock{};
     clock.utc_valid = true;
@@ -155,7 +139,6 @@ TEST_CASE("timing: the dated second moves with the edge, not with the sentence")
     CHECK(clock.utc_s == 45297);
     CHECK(clock.pps_edge_us == 13'000'000);
 
-    // A pass that saw no edge for three seconds catches up on the one it does see.
     carry_utc_to_edge(clock, 16'000'100);
     CHECK(clock.utc_s == 45300);
     CHECK(clock.utc_edge_us == 16'000'100);
@@ -188,9 +171,8 @@ bool same_dwell(const SlotPlan& first, const SlotPlan& second) {
            first.end_ms == second.end_ms && first.tx_allowed == second.tx_allowed;
 }
 
-}  // namespace
+}
 
-// Pps::since_edge_ms() reads 0 before the first edge, which used to pass for an edge just now.
 TEST_CASE("timing: an edge never seen is no holdover, and plans the same dwells as before") {
     const ClockState never{true, false, 0, 0};
     const ClockState past{true, false, kPpsHoldoverMs + 1, kLastEdgeUs};
@@ -206,8 +188,6 @@ TEST_CASE("timing: an edge never seen is no holdover, and plans the same dwells 
     }
 }
 
-// Bench, 28sep26: an edge latched between the two reads made the edge 584,000 years old for one
-// pass, so the clock called PPS lost and the radio re-planned against a free-running second.
 TEST_CASE("timing: an edge latched after now was read is no age at all, not an underflow") {
     CHECK(since_edge_us(27000000, 27798000) == 798000);
     CHECK(since_edge_us(28000000, 27999990) == 0);

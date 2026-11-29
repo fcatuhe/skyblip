@@ -80,7 +80,6 @@ test('nothing is offered in flight, before activation, or without a link', () =>
   assert.equal(tangoView(unit(fleet, { product: 'go', tag: 1, linked: false }), [bravo]), null);
 });
 
-// The device list names a Tango as one group, so a pilot sees which Bravo rides with which Go.
 test('the list puts Go first, then Go+, then Bravo, each by number, and nests a Bravo under the Go it is paired with', () => {
   const listed = (slug, { product = slug.split('-')[0], plus = false, tag = null, pairedTag = null } = {}) => ({ slug, product, plus, tag, pairedTag });
   const lone = listed('bravo-0a0b', { tag: 0x0a0b });

@@ -4,7 +4,6 @@
 
 namespace skyblip::go {
 
-// INFO: fc 14nov26 the executor drops a busy burst unkeyed, and ADS-L §D.3 decides what follows
 void RadioService::collect_busy(uint32_t now_ms) {
     const bus::RfState& rf = context_.state.rf;
     for (; seen_busy_ != rf.busy_reports; seen_busy_++) {
@@ -31,11 +30,8 @@ RadioService::Armed* RadioService::carrying(uint64_t tx_at_us, Payload& payload)
     return nullptr;
 }
 
-// INFO: fc 14nov26 nothing is forced airborne, where a 2 s silence would cost two positions
 void RadioService::contend(Armed& dwell, Payload payload, const bus::RfState::Busy& busy,
                            uint32_t now_ms) {
-    // INFO: fc 22nov26 EN 300 220-1 5.21.1 counts the deferral from the busy assessment, never
-    // earlier
     const uint64_t busy_at_us = std::max(busy.tx_at_us, busy.heard_at_us);
     dwell.drop(payload);
     const bool airborne = full_rate();
@@ -63,7 +59,6 @@ void RadioService::contend(Armed& dwell, Payload payload, const bus::RfState::Bu
     const bool deferred = forced || verdict.access == adsl::Access::Defer;
     contention.second_s = dwell.utc_s;
     contention.not_before_us.reset();
-    // INFO: fc 22nov26 only a deferral waiting for a fix can return to the normal scheduler
     if (deferred && payload == Payload::Position && fix_too_old_at(verdict.at_us)) {
         contention.not_before_us = verdict.at_us;
         await_fix(dwell.utc_s);
@@ -86,7 +81,6 @@ void RadioService::contend(Armed& dwell, Payload payload, const bus::RfState::Bu
     }
 }
 
-// INFO: fc 14nov26 a position is encoded again from the newest fix | 18nov26 aged at its instant
 bool RadioService::rearm(Armed& dwell, Payload payload, uint64_t tx_at_us, bool forced) {
     const model::Ownship& own = context_.state.own;
     if (!context_.state.transmit.transmits()) return false;
@@ -138,7 +132,6 @@ bool RadioService::too_old_at(uint32_t measured_ms, uint64_t tx_at_us) {
     return !timing::Transmitter::fresh(age_ms);
 }
 
-// INFO: fc 14nov26 dated at the burst's planned instant, with the level its assessment read
 void RadioService::log_access(radio::Verdict verdict, const Armed& dwell, Payload payload,
                               const bus::RfState::Busy& busy, uint32_t now_ms) {
     const bus::State& state = context_.state;
@@ -167,12 +160,10 @@ bool RadioService::silenced(uint64_t tx_at_us) const {
            tx_at_us < forced_end_us(*forced_us_) + adsl::kSilenceAfterForceUs;
 }
 
-// INFO: fc 22nov26 §D.3's silence runs from the latest the forced burst can end on air
 uint64_t RadioService::forced_end_us(uint64_t forced_at_us) {
     return forced_at_us + ports::RfBurst::kKeyLatenessCeilingUs + kKeyToDoneUs;
 }
 
-// INFO: fc 14nov26 §D.3's silence after a force reaches bursts already handed to the executor
 void RadioService::silence_after(uint64_t forced_at_us) {
     Armed* const dwells[] = {&current_dwell_, next_armed_ ? &next_dwell_ : nullptr};
     for (Armed* dwell : dwells) {
@@ -186,4 +177,4 @@ void RadioService::silence_after(uint64_t forced_at_us) {
     }
 }
 
-}  // namespace skyblip::go
+}

@@ -14,7 +14,7 @@ int32_t derated(int32_t evidence, uint16_t hdop_e2) {
     return wire::divide_rounded(evidence * kDopUnityE2, static_cast<int32_t>(hdop_e2));
 }
 
-}  // namespace
+}
 
 bool flight_evidence(const FlightSample& sample) {
     return derated(sample.speed_mm_s, sample.hdop_e2) >= kFlightSpeedMmS;
@@ -56,7 +56,6 @@ FlightState FlightMonitor::update(const FlightSample& sample, uint32_t now_ms) {
         previous_speed_valid_ = false;
         return FlightState::Unknown;
     }
-    // INFO: fc 22nov26 a fix with no speed shows neither a takeoff nor a landing
     if (!sample.speed_valid) {
         previous_speed_valid_ = false;
         return now_ms - speed_at_ms_ > kSpeedMaxAgeMs ? FlightState::Unknown : state_;
@@ -114,4 +113,4 @@ uint8_t announced_state(uint8_t code, uint8_t aircraft_category) {
     return code;
 }
 
-}  // namespace skyblip::flight
+}

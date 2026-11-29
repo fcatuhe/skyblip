@@ -48,6 +48,6 @@ class Ag3335Wiring {
     Pps pps_{};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

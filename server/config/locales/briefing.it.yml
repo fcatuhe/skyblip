@@ -85,6 +85,7 @@ it:
       heard_setting: Impostazione
       heard_now: Ora
       heard_from: Da Bravo
+      use_flarm: Usa questo ID
     capture:
       title: Acquisizione diagnostica
       profile: Profilo
@@ -173,6 +174,8 @@ it:
         drive: "Non compare nella finestra? Apri l'unità una volta nel gestore di file perché Linux la monti, poi sceglila nel pannello laterale."
       install: Installa
       connect_running: Collegalo via Bluetooth
+      no_device: "Non hai ancora un Go o un Bravo?"
+      see_hardware: Vedi i dispositivi e i prezzi
       drive: "%{name} si è riavviato come unità USB chiamata %{drive}. Scegli quell'unità nella finestra successiva, poi consenti a Briefing di salvarci i file."
       drive_by_hand: "Se mostra un'unità USB chiamata %{drive}, sceglila. Altrimenti, avvia prima il programma di installazione a mano:"
       drive_ready: "%{name} mostra un'unità USB chiamata %{drive}. Scegli quell'unità nella finestra successiva, poi consenti a Briefing di salvarci i file."
@@ -240,6 +243,7 @@ it:
       port_busy_linux: "Un altro programma sta usando il dispositivo, oppure Linux non lascia che questo browser lo apra. Chiudi ogni programma che lo usa. Se nessuno lo usa, esegui sudo usermod -aG dialout $USER in un terminale (su Arch Linux il gruppo è uucp), esci e rientra nella sessione, poi fai di nuovo clic su Installa."
       other_board: "Questa scheda non supporta skyBlip. skyBlip funziona su LilyGO T-Echo o T-Echo Plus e su Seeed MeshTracker X1."
       not_drive: "Non è l'unità giusta. Scegli l'unità chiamata TECHOBOOT o X1."
+      other_softdevice: "skyBlip non si avvia con questo bootloader. Non è quello di fabbrica, come su un X1 che ha avuto SoftRF. Rimetti il bootloader di fabbrica come mostra la guida del produttore, poi scegli di nuovo l'unità. L'unità indica SoftDevice"
       drive_closed: "Non hai selezionato alcuna unità. Se non compare, segui le istruzioni qui sotto per tornare alla modalità di installazione USB."
       drive_denied: "Briefing richiede il permesso di salvare sull'unità. Sceglila di nuovo e fai clic su Consenti o Salva modifiche."
       drive_failed: "Impossibile aprire l'unità:"
@@ -360,6 +364,8 @@ it:
       use_heard:
         one: Usa questo valore
         other: Usa questi valori
+      flarm_heard: "Il tuo Go riceve il FLARM %{id} a bordo."
+      flarm_heard_same: "Il tuo Go riceve il FLARM %{id} a bordo, come impostato."
       "on": "attivo"
       "off": "disattivato"
       none: nessuno
@@ -448,6 +454,7 @@ it:
       unknown_command: Questo firmware è troppo vecchio per cambiare le impostazioni. Aggiornalo prima.
       out_of_range: Il dispositivo ha rifiutato un valore che non può memorizzare. FFFFFF non è l'indirizzo ICAO di alcun aeromobile. Nulla è cambiato.
       not_own_transponder: Il tuo Bravo riceve un altro transponder come quello di questo aeromobile. Controlla l'indirizzo o usa quello ricevuto da Bravo. Nulla è cambiato.
+      not_own_flarm: Il tuo Go riceve un altro FLARM a bordo. Controlla l'ID o usa quello ricevuto dal Go. Nulla è cambiato.
       set_on_go: Questo Bravo è abbinato a un Go e la riga ALARM del Go imposta l'allarme per entrambi. Nulla è cambiato.
     capture_notices:
       capture_armed: Pronta. Il LED lampeggia due volte ogni 3 s finché l'acquisizione non termina. L'acquisizione continua in volo.

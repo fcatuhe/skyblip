@@ -14,7 +14,6 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 18oct26 UICR CUSTOMER key slots and the identity page at 0xEA000, README beside
 class Identity : public ports::Identity {
    public:
     explicit Identity(Random& random) : uicr_(random) {}
@@ -47,6 +46,6 @@ class Identity : public ports::Identity {
     bool device_id_read_{false};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

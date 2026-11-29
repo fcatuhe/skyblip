@@ -1,4 +1,3 @@
-// How long an NMEA sentence may be, and what gives way when $PFLAA would pass 82 characters.
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -24,7 +23,6 @@ static model::AircraftObservation widest(model::Source source, int32_t latitude_
     return target;
 }
 
-// Speed and climb at their type's limits, a 6-character height and 3 digits of track.
 TEST_CASE("nmea: PFLAA keeps the widest callsign whole under 1000 km, and drops the RSSI first") {
     const auto own = own_at(0, 0, 99999);
     char buffer[128];
@@ -42,7 +40,6 @@ TEST_CASE("nmea: PFLAA keeps the widest callsign whole under 1000 km, and drops 
     CHECK(adsb_written <= kNmeaSentenceCeilingBytes);
 }
 
-// Half the earth away, north and east take 9 characters each.
 TEST_CASE("nmea: PFLAA drops the RSSI, then shortens the callsign, never a field, to fit 82") {
     const auto own = own_at(0, 0, 99999);
     char buffer[128];
@@ -64,7 +61,6 @@ TEST_CASE("nmea: PFLAA drops the RSSI, then shortens the callsign, never a field
     CHECK(data_fields(adsb_sentence) == 14);
 }
 
-// An alarm level of 255 and an 11-character height are the widest the parameter types carry.
 TEST_CASE("nmea: PFLAA fits 82 characters at its types' widest, without callsign or RSSI") {
     const auto own = own_at(0, 0, 0);
     auto adsb = widest(model::Source::Adsb, -899999999, -1799999999);
@@ -76,7 +72,6 @@ TEST_CASE("nmea: PFLAA fits 82 characters at its types' widest, without callsign
     CHECK(written == kNmeaSentenceCeilingBytes);
 }
 
-// The terminating NUL needs a byte too, so a sentence of n characters needs a buffer of n + 1.
 TEST_CASE("nmea: every formatter writes nothing into a buffer too small for its sentence") {
     auto own = own_at(481000000, 81000000, 1000);
     own.utc_s = kBaseUtcS;

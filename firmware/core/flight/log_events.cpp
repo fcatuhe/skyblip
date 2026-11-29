@@ -75,7 +75,6 @@ void LogEvents::vacant(int slot) {
     end(slot);
 }
 
-// INFO: fc 15oct26 every encounter still running ends with the flight, drained after the backlog
 void LogEvents::close() {
     for (Track& track : tracks_)
         if (track.active) track.ending = true;
@@ -141,4 +140,4 @@ int LogEvents::first_ending() const {
     return -1;
 }
 
-}  // namespace skyblip::flight
+}

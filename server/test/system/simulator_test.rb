@@ -18,7 +18,6 @@ class SimulatorTest < ApplicationSystemTestCase
     assert_equal [ "go", "unpaired", 0, 1 ], first_arrivals(1)
   end
 
-  # Lockdown Mode on iPhone and some hardened browsers have no WebAssembly, and the simulator failed there on every page that shows it.
   test "a browser with no WebAssembly keeps the device at rest, with no error" do
     assert Release.local_simulator, "Run make -C firmware browser first"
     page.driver.browser.page.evaluate_on_new_document "delete window.WebAssembly"
@@ -116,7 +115,6 @@ class SimulatorTest < ApplicationSystemTestCase
     end
   end
 
-  # A press on the pad or the device button left the focus on the pad, and the arrow keys stopped flying.
   test "arrow keys still fly after a press on the pad or the device button" do
     assert Release.local_simulator, "Run make -C firmware browser first"
 

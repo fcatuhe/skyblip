@@ -34,6 +34,6 @@ class Contact {
     bool stable_{false};
 };
 
-}  // namespace skyblip::input
+}
 
 #endif

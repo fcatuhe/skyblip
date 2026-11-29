@@ -21,7 +21,6 @@ bool Transponders::hear(const adsb::Message& message, uint32_t now_ms) {
     return true;
 }
 
-// INFO: fc 18nov26 a silent transponder is freed, so its age never wraps round to live again
 void Transponders::age_out(uint32_t now_ms) {
     for (Transponder& transponder : transponders_)
         if (transponder.used && now_ms - transponder.heard_ms > kTransponderForgetMs)
@@ -57,7 +56,6 @@ Transponders::Transponder* Transponders::find(uint32_t address) {
     return nullptr;
 }
 
-// INFO: fc 18nov26 a full roster gives up the transponder heard longest ago
 Transponders::Transponder* Transponders::admit(uint32_t address, uint32_t now_ms) {
     Transponder* chosen = transponders_.data();
     for (Transponder& transponder : transponders_) {
@@ -73,4 +71,4 @@ Transponders::Transponder* Transponders::admit(uint32_t address, uint32_t now_ms
     return chosen;
 }
 
-}  // namespace skyblip::bravo
+}

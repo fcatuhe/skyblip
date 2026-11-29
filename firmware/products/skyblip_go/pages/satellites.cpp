@@ -21,13 +21,14 @@ constexpr int kBarPitch = kBarWidth + 1;
 constexpr int kGroupGap = 6;
 constexpr int kGroupLabelY = kBaseY + 4;
 
-// INFO: fc 18sep26 GSV reports C/N0 in dB-Hz, 0 to 99, and 40 is a satellite being received well
 constexpr int kFullScaleDbHz = 50;
 constexpr int kGoodDbHz = 40;
 
 constexpr int kDopY = 158;
 constexpr int kPortY = 170;
 constexpr int kNoteY = 184;
+
+constexpr size_t kLongestConfigStageName = sizeof("DEGRADED") - 1;
 
 constexpr gnss::System kSystemOrder[] = {gnss::System::Gps, gnss::System::Beidou,
                                          gnss::System::Glonass, gnss::System::Qzss,
@@ -122,7 +123,7 @@ void draw_solution_phase(ui::Canvas& canvas, const SatellitesSnapshot& snapshot)
 
 void draw_port(ui::Canvas& canvas, const SatellitesSnapshot& snapshot) {
     if (snapshot.health.baud == 0) return;
-    char text[32];
+    char text[sizeof("BAUD     OVR ") + kLongestConfigStageName + 2 * kUint32Digits];
     int written = format_string(text, "BAUD ");
     written += format_unsigned(text + written, snapshot.health.baud);
     written += format_string(text + written, "  ");
@@ -142,7 +143,7 @@ void draw_stage(ui::Canvas& canvas, const SatellitesSnapshot& snapshot) {
 
 void draw_used_by_system(ui::Canvas& canvas, const SatellitesSnapshot& snapshot) {
     if (snapshot.sky == nullptr) return;
-    char text[32];
+    char text[gnss::kSystemCount * sizeof("  SAT 24")];
     int written = 0;
     for (gnss::System system : kSystemOrder) {
         const int used = snapshot.sky->in_use_of(system);
@@ -157,7 +158,7 @@ void draw_used_by_system(ui::Canvas& canvas, const SatellitesSnapshot& snapshot)
     canvas.draw_text(kLeft, kBarTop, text, true, 1);
 }
 
-}  // namespace
+}
 
 void draw_satellites(ui::Canvas& canvas, const SatellitesSnapshot& snapshot) {
     canvas.draw_text(kLeft, kTitleY, "SATELLITES", true, 1);
@@ -183,4 +184,4 @@ void draw_satellites(ui::Canvas& canvas, const SatellitesSnapshot& snapshot) {
     canvas.draw_text(kLeft, kNoteY, "FILLED: USED IN THE SOLUTION", true, 1);
 }
 
-}  // namespace skyblip::go
+}

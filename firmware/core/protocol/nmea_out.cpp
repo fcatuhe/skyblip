@@ -71,7 +71,7 @@ int format_callsign_suffix(char* out, const char* callsign, int room) {
     return 1 + characters;
 }
 
-}  // namespace
+}
 
 int nmea_finish(char* sentence, int body_bytes) {
     uint8_t checksum = 0;
@@ -92,7 +92,6 @@ uint8_t adsl_category_to_alptas_type(uint8_t adsl_category) {
     return adsl_category < 18 ? kTypeOfCategory[adsl_category] : 0;
 }
 
-// INFO: fc 03aug26 SkyDemon draws nothing at IDType 0, so ICAO is 1 and all else 2 (README.md)
 uint8_t address_mapping_table_to_id_type(uint8_t address_mapping_table) {
     return address_mapping_table == adsl::kAddressTableIcao ? 1 : 2;
 }
@@ -133,7 +132,6 @@ int format_pflaa(char* out, size_t capacity, const model::Ownship& own,
     return deliver(out, capacity, sentence, written);
 }
 
-// INFO: fc 19sep26 Unknown is not a claim of being on the ground, so only Ground answers 1.
 uint8_t pflau_gps(const model::Ownship& own) {
     if (!own.fix_valid) return 0;
     return flight::state_from(own.flight_state) == flight::FlightState::Ground ? 1 : 2;
@@ -227,7 +225,6 @@ int format_lk8ex1(char* out, size_t capacity, const Lk8Ex1& reading) {
 
 namespace {
 
-// INFO: fc 20nov26 Howard Hinnant's civil_from_days, undoing the epoch core/gnss/nmea.cpp builds
 void civil_from_epoch(uint32_t utc_s, int& year, int& month, int& day) {
     const int64_t days_since_march_epoch = static_cast<int64_t>(utc_s / 86400u) + 719468;
     const int64_t era =
@@ -245,7 +242,6 @@ void civil_from_epoch(uint32_t utc_s, int& year, int& month, int& day) {
     year = static_cast<int>(march_year + (month <= 2 ? 1 : 0));
 }
 
-// INFO: fc 18nov26 a .500 solution keeps its fraction, so the time stays the position's at 2 Hz
 int format_nmea_time(char* out, uint32_t utc_s, uint16_t utc_ms) {
     const uint32_t second_of_day = utc_s % 86400u;
     int written = 0;
@@ -257,57 +253,67 @@ int format_nmea_time(char* out, uint32_t utc_s, uint16_t utc_ms) {
     return written + format_unsigned(out + written, utc_ms / 10u, 2);
 }
 
-}  // namespace
+}
 
 int format_gprmc(char* out, size_t capacity, const model::Ownship& own) {
-    if (!own.fix_valid || !own.utc_valid) return 0;
+    if (!own.utc_valid) return 0;
     char sentence[kScratchBytes];
     int year, month, day;
     civil_from_epoch(own.utc_s, year, month, day);
     int written = 0;
     written += format_string(sentence + written, "$GPRMC,");
     written += format_nmea_time(sentence + written, own.utc_s, own.utc_ms);
-    written += format_string(sentence + written, ",A,");
-    written += format_nmea_latitude(sentence + written, own.latitude_1e7);
-    sentence[written++] = ',';
-    written += format_nmea_longitude(sentence + written, own.longitude_1e7);
-    sentence[written++] = ',';
-    const uint32_t knots_e1 = static_cast<uint32_t>(
-        wire::divide_rounded<int64_t>(static_cast<int64_t>(own.speed_mm_s) * 194384, 10000000));
-    written += format_unsigned(sentence + written, knots_e1, 1, 1);
-    sentence[written++] = ',';
-    written +=
-        format_unsigned(sentence + written, to_degrees(CentiDegrees(own.track_cdeg)).value, 1);
-    sentence[written++] = ',';
+    if (own.fix_valid) {
+        written += format_string(sentence + written, ",A,");
+        written += format_nmea_latitude(sentence + written, own.latitude_1e7);
+        sentence[written++] = ',';
+        written += format_nmea_longitude(sentence + written, own.longitude_1e7);
+        sentence[written++] = ',';
+        const uint32_t knots_e1 = static_cast<uint32_t>(
+            wire::divide_rounded<int64_t>(static_cast<int64_t>(own.speed_mm_s) * 194384, 10000000));
+        written += format_unsigned(sentence + written, knots_e1, 1, 1);
+        sentence[written++] = ',';
+        written +=
+            format_unsigned(sentence + written, to_degrees(CentiDegrees(own.track_cdeg)).value, 1);
+        sentence[written++] = ',';
+    } else {
+        written += format_string(sentence + written, ",V,,,,,,,");
+    }
     written += format_unsigned(sentence + written, static_cast<uint32_t>(day), 2);
     written += format_unsigned(sentence + written, static_cast<uint32_t>(month), 2);
     written += format_unsigned(sentence + written, static_cast<uint32_t>(year % 100), 2);
-    written += format_string(sentence + written, ",,,A");
+    written += format_string(sentence + written, own.fix_valid ? ",,,A" : ",,,N");
     return deliver(out, capacity, sentence, written);
 }
 
 int format_gpgga(char* out, size_t capacity, const model::Ownship& own) {
-    if (!own.fix_valid || !own.utc_valid) return 0;
+    if (!own.utc_valid) return 0;
     char sentence[kScratchBytes];
     int written = 0;
     written += format_string(sentence + written, "$GPGGA,");
     written += format_nmea_time(sentence + written, own.utc_s, own.utc_ms);
-    sentence[written++] = ',';
-    written += format_nmea_latitude(sentence + written, own.latitude_1e7);
-    sentence[written++] = ',';
-    written += format_nmea_longitude(sentence + written, own.longitude_1e7);
-    written += format_string(sentence + written, ",1,");
-    written += format_unsigned(sentence + written, own.satellites, 2);
-    sentence[written++] = ',';
-    written += format_unsigned(sentence + written, own.hdop_e2, 3, 2);
-    sentence[written++] = ',';
-    written += format_signed(sentence + written, to_metres(Millimetres(own.altitude_msl_mm)).value,
-                             1, 0, false);
-    written += format_string(sentence + written, ",M,");
-    written += format_signed(
-        sentence + written, to_metres(Millimetres(own.altitude_hae_mm - own.altitude_msl_mm)).value,
-        1, 0, false);
-    written += format_string(sentence + written, ",M,,");
+    if (own.fix_valid) {
+        sentence[written++] = ',';
+        written += format_nmea_latitude(sentence + written, own.latitude_1e7);
+        sentence[written++] = ',';
+        written += format_nmea_longitude(sentence + written, own.longitude_1e7);
+        written += format_string(sentence + written, ",1,");
+        written += format_unsigned(sentence + written, own.satellites, 2);
+        sentence[written++] = ',';
+        written += format_unsigned(sentence + written, own.hdop_e2, 3, 2);
+        sentence[written++] = ',';
+        written += format_signed(sentence + written,
+                                 to_metres(Millimetres(own.altitude_msl_mm)).value, 1, 0, false);
+        written += format_string(sentence + written, ",M,");
+        written += format_signed(
+            sentence + written,
+            to_metres(Millimetres(own.altitude_hae_mm - own.altitude_msl_mm)).value, 1, 0, false);
+        written += format_string(sentence + written, ",M,,");
+    } else {
+        written += format_string(sentence + written, ",,,,,0,");
+        written += format_unsigned(sentence + written, own.satellites, 2);
+        written += format_string(sentence + written, ",,,,,,,");
+    }
     return deliver(out, capacity, sentence, written);
 }
 

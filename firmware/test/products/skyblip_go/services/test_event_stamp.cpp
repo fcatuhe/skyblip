@@ -1,4 +1,3 @@
-// An event is dated by the instant the radio reported, never by the pass that drained it.
 #include "core/events/rf.h"
 #include "core/model/band.h"
 #include "core/model/ownship.h"
@@ -15,8 +14,6 @@ using namespace skyblip;
 
 namespace {
 
-// What the modem hands up: chips from the end of the matched window, not from
-// the start of the buffer a transmitter filled.
 void deliver(const uint8_t* chips, size_t chip_bytes, uint8_t* out, size_t out_bytes) {
     const size_t first_bit = protocol::kSharedSyncEndChip;
     for (size_t i = 0; i < out_bytes; i++) {
@@ -48,8 +45,9 @@ struct StampRig {
     diagnostics::Recorder recorder{};
     runtime::Context context{roles, bus, state, recorder};
     uint32_t aircraft_address{};
+    uint32_t flarm_id{};
     traffic::VersionTable versions{};
-    go::TrafficService traffic{context, bus.rf, aircraft_address, versions};
+    go::TrafficService traffic{context, bus.rf, aircraft_address, flarm_id, versions};
 
     StampRig() {
         roles.capabilities = ports::Capability::Rf;
@@ -89,11 +87,10 @@ struct StampRig {
     }
 };
 
-}  // namespace
+}
 
 TEST_CASE("stamp: a reception is dated by its dwell, not by the pass that drained it") {
     StampRig rig;
-    // Heard 437 ms into the second, drained on a pass 906 ms into it.
     rig.hear(0xC5D804, kPpsEdgeUs + kIntoMs * 1000, 40906);
 
     REQUIRE(rig.state.air.rx_ok == 1);

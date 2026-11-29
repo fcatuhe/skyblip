@@ -5,7 +5,6 @@
 
 namespace skyblip::comms {
 
-// INFO: fc 20nov26 a buffer bound only: a frame never outgrows the payload
 constexpr int kTimingFrameBytes = 384;
 
 class TimingReport {
@@ -14,10 +13,8 @@ class TimingReport {
 
     bool exhausted() const { return at_ >= count_; }
 
-    // INFO: fc 04aug26 asked before the first frame, so a bench never holds a report with a hole
     bool fits(int payload_bytes) const;
 
-    // INFO: fc 20nov26 0 when not one field fits, a refusal, and it advances only on a frame
     int next_frame(int payload_bytes, uint8_t* out, int capacity);
 
    private:
@@ -43,6 +40,6 @@ class TimingReport {
     int part_{0};
 };
 
-}  // namespace skyblip::comms
+}
 
 #endif

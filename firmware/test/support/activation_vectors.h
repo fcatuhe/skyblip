@@ -1,4 +1,3 @@
-// Harness, not a test: schemas/activation.v1.vectors.json, which the server checks too.
 #ifndef SKYBLIP_TEST_SUPPORT_ACTIVATION_VECTORS_H
 #define SKYBLIP_TEST_SUPPORT_ACTIVATION_VECTORS_H
 
@@ -15,7 +14,6 @@ namespace skyblip {
 
 class ActivationVectors {
    public:
-    // INFO: fc 18oct26 make runs the suite from firmware/, which CI and make -C both do
     static constexpr const char* kPath = "../schemas/activation.v1.vectors.json";
 
     ActivationVectors() {
@@ -67,6 +65,6 @@ class ActivationVectors {
     std::string text_;
 };
 
-}  // namespace skyblip
+}
 
 #endif

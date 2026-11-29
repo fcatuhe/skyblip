@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""Collect the firmware's tuning constants, for check_tuning_names.py and tuning_index.py.
-
-A tuning constant is a `constexpr` in the logic layers, the protocol stacks included and their
-tests not, whose name ends in a unit. `hardware/`, `boards/` and `ports/` are out of scope,
-because a datasheet's figure keeps the part's name. MECHANISMS is the closed vocabulary of the
-word before the unit (firmware/README.md).
-"""
 import os
 import re
 
@@ -67,24 +60,21 @@ DECLARATION = re.compile(
     re.M | re.S,
 )
 CAMEL = re.compile(r"[A-Z][a-z0-9]*|[A-Z]+(?![a-z])")
-NOTE_TAG = re.compile(r"^(?:INFO|TODO|FIXME|OPTIMIZE):\s+\w+\s+\d{2}\w{3}\d{2}\s+")
 ARITHMETIC = re.compile(r"^[\d\s+\-*/()uU]+$")
 HEX = re.compile(r"^0[xX][0-9a-fA-F]+$")
 CONVERSION = re.compile(r"Per[A-Z]")
 CONVERSIONS = ("kSecondMs", "kSecondUs", "kHalfSecondUs", "kNominalSecondUs")
-SENTENCE = re.compile(r"(?<=[.:])\s+(?=[A-Z`])")
 QUALIFIER = re.compile(r"\b[a-z_][a-z0-9_]*::")
 IDENTIFIER = re.compile(r"\bk[A-Za-z0-9_]+\b")
 
 
 class Constant:
-    def __init__(self, name, value, path, line, class_scope, note):
+    def __init__(self, name, value, path, line, class_scope):
         self.name = name
         self.value = value
         self.path = path
         self.line = line
         self.class_scope = class_scope
-        self.note = note
         self.words = CAMEL.findall(name[1:])
         self.unit = self._unit()
         self.indexed = self.unit in UNITS
@@ -160,27 +150,11 @@ def sources():
                     yield os.path.join(folder, name)
 
 
-def note_above(lines, index):
-    block = []
-    while index > 0 and lines[index - 1].strip().startswith("//"):
-        index -= 1
-        block.insert(0, lines[index].strip().lstrip("/").strip())
-    if not block:
-        return ""
-    said = ""
-    for sentence in SENTENCE.split(NOTE_TAG.sub("", " ".join(block))):
-        said = f"{said} {sentence}".strip()
-        if len(said) >= 40:
-            break
-    return said
-
-
 def collect():
     found = []
     for path in sources():
         with open(path, encoding="utf-8") as source:
             text = source.read()
-        lines = text.splitlines()
         for match in DECLARATION.finditer(text):
             line = text.count("\n", 0, match.start()) + 1
             found.append(
@@ -190,7 +164,6 @@ def collect():
                     path=os.path.relpath(path, ROOT),
                     line=line,
                     class_scope=bool(match.group("static") or match.group("indent")),
-                    note=note_above(lines, line - 1),
                 )
             )
     return found

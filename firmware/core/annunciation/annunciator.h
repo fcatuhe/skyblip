@@ -1,4 +1,3 @@
-// core/annunciation/annunciator.h: what the buzzer and the motor should be doing right now.
 #ifndef SKYBLIP_CORE_ANNUNCIATION_ANNUNCIATOR_H
 #define SKYBLIP_CORE_ANNUNCIATION_ANNUNCIATOR_H
 
@@ -9,7 +8,6 @@
 
 namespace skyblip::annunciation {
 
-// INFO: fc 20nov26 a piezo sounds at once, so this is an ear figure: the shortest blip ears count
 constexpr uint16_t kShortestBlipEarCanPlaceMs = 90;
 
 constexpr uint16_t kTuneSixteenthMs = kShortestBlipEarCanPlaceMs;
@@ -30,7 +28,6 @@ constexpr Tune tune_of(const Note (&notes)[N]) {
     return Tune{notes, N};
 }
 
-// INFO: fc 17oct26 piezo unknown, 9x9 mm ones peak at 4 kHz +/- 500 Hz: the third straddles it
 constexpr uint16_t kNoteA7Hz = 3520;
 constexpr uint16_t kNoteCSharp8Hz = 4435;
 
@@ -47,14 +44,12 @@ inline constexpr Note kAdvisoryCall[] = {
 };
 inline constexpr Tune kAdvisoryTune = tune_of(kAdvisoryCall);
 
-// INFO: fc 12sep26 written C5 E5 G5, played two octaves up: a 4 kHz piezo whispers at 500 Hz
 constexpr uint16_t kNoteC7Hz = 2093;
 constexpr uint16_t kNoteE7Hz = 2637;
 constexpr uint16_t kNoteG7Hz = 3136;
 
 constexpr uint16_t kFirstFixTempoBpm = 200;
 constexpr uint16_t kFirstFixEighthMs = 60000 / kFirstFixTempoBpm / 2;
-// INFO: fc 16nov26 a note sounds 7/9 of its eighth, so a silence parts repeated notes
 constexpr uint16_t kFirstFixNoteMs = (7 * kFirstFixEighthMs + 9 / 2) / 9;
 constexpr uint16_t kFirstFixNextBeatMs = kFirstFixEighthMs - kFirstFixNoteMs;
 constexpr uint16_t kFirstFixSkipBeatMs = 2 * kFirstFixEighthMs - kFirstFixNoteMs;
@@ -84,10 +79,8 @@ constexpr uint16_t shortest_phase_ms(Tune tune) {
     return shortest;
 }
 
-// INFO: fc 17oct26 a tune never starts over a sounding one, so no on-span outlasts the longest call
 constexpr uint16_t kReannounceRestMs = kTuneSixteenthMs;
 
-// INFO: fc 16nov26 the fix tune is a melody, not an alarm, so it keeps its own tempo
 constexpr uint16_t kShortestAlarmPhaseMs = std::min(
     {shortest_phase_ms(kAdvisoryTune), shortest_phase_ms(kPeerLostTune), kReannounceRestMs});
 static_assert(kShortestAlarmPhaseMs >= kShortestBlipEarCanPlaceMs, "a phase the ear cannot place");
@@ -110,7 +103,6 @@ constexpr uint8_t calls(Tune tune) {
     return count;
 }
 
-// INFO: fc 17oct26 a guard under the loop, never a tune's: an output still on past it is a bug
 constexpr uint16_t kAnnunciatorOnCeilingMs = 2000;
 static_assert(longest_call_ms(kAdvisoryTune) < kAnnunciatorOnCeilingMs &&
                   longest_call_ms(kFirstFixTune) < kAnnunciatorOnCeilingMs &&
@@ -127,13 +119,11 @@ struct Situation {
     traffic::Level level{traffic::Level::None};
     bool announced{false};
     bool first_fix{false};
-    // INFO: fc 17nov26 a Go lost its Bravo on this pass, or a Bravo in flight lost its Go
     bool peer_lost{false};
     bool enabled{true};
     bool running{true};
 };
 
-// INFO: fc 20nov26 a PWM re-armed every pass clicks instead of sounding, so act on a change only
 struct Command {
     bool tone_on{false};
     uint16_t tone_hz{0};
@@ -172,6 +162,6 @@ class Policy {
     bool commanded_vibrating_{false};
 };
 
-}  // namespace skyblip::annunciation
+}
 
 #endif

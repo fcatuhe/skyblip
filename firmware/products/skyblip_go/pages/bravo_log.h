@@ -9,8 +9,6 @@
 
 namespace skyblip::go {
 
-constexpr int kBravoLogRows = BravoLog::kMaxEntries;
-
 struct BravoLogSnapshot {
     comms::BravoState state{comms::BravoState::Unpaired};
     uint16_t tag{0};
@@ -24,6 +22,6 @@ struct BravoLogSnapshot {
 
 void draw_bravo_log(ui::Canvas& canvas, const BravoLogSnapshot& snapshot);
 
-}  // namespace skyblip::go
+}
 
 #endif

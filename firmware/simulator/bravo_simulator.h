@@ -29,6 +29,6 @@ class BravoSimulator : public UnitSimulator<BravoSimulator, platform::host::Mesh
     PhoneStream phone_{};
 };
 
-}  // namespace skyblip::simulator
+}
 
 #endif

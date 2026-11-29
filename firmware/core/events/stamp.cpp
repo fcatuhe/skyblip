@@ -28,4 +28,4 @@ Stamp stamp_of(uint64_t at_us, uint64_t pps_edge_us, bool pps_locked, uint32_t n
     return stamp;
 }
 
-}  // namespace skyblip::events
+}

@@ -1,4 +1,3 @@
-// The name a Go flies in OGN's payload 66, ahead of the ADS-L issue that will define it.
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -40,7 +39,6 @@ TEST_CASE("adsl edge: a registration that is not printable is refused, not drawn
     CHECK(protocol::callsign_of(packet, name, sizeof(name)) == 0);
     CHECK(name[0] == 0);
 
-    // And a telemetry record that is not the registration one is not a name either.
     adsl::Packet other{};
     protocol::from_own_callsign(other, 0x123456, 58, "D-KXYZ");
     adsl_edge::set_information_header(other, 0, 5);
@@ -58,7 +56,6 @@ TEST_CASE("adsl edge: a registration with a comma is refused, not split into PFL
     CHECK(name[0] == 0);
 }
 
-// Out of the direct slot ADS-L Issue 2 defines, on B, in the even second whose position is on A.
 TEST_CASE("adsl edge: the name goes in window B's tail, past the direct slot, on B") {
     timing::ClockState clock{};
     clock.utc_valid = true;
@@ -86,7 +83,6 @@ TEST_CASE("adsl edge: the name goes in window B's tail, past the direct slot, on
     CHECK(seen > 0);
 }
 
-// A receiver files the name under the same target as the Traffic, so it follows the ICAO address.
 TEST_CASE("adsl edge: the name goes under the ICAO address while one is set" *
           doctest::test_suite("main")) {
     simulator::Simulator simulator;

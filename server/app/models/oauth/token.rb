@@ -77,6 +77,5 @@ class OAuth::Token < ApplicationRecord
   end
 
   private
-    # INFO: fc 13oct26 concurrency: spending and the new pair commit together, so a racing revocation takes the pair. A second use revokes the grant
     def spent? = self.class.where(id:, spent_at: nil).update_all(spent_at: Time.current) == 1
 end

@@ -1,5 +1,3 @@
-// Harness, not a test: an own ship, a target heard by one source, and the fields a sentence
-// carries.
 #ifndef SKYBLIP_TEST_SUPPORT_NMEA_TRAFFIC_H
 #define SKYBLIP_TEST_SUPPORT_NMEA_TRAFFIC_H
 
@@ -12,7 +10,6 @@
 
 namespace skyblip {
 
-// The fields after the sentence name: one comma stands in front of each of them.
 inline int data_fields(const std::string& sentence) {
     const std::string body = sentence.substr(0, sentence.find('*'));
     return static_cast<int>(std::count(body.begin(), body.end(), ','));
@@ -48,6 +45,6 @@ inline model::AircraftObservation heard(model::Source source, int32_t latitude_1
     return target;
 }
 
-}  // namespace skyblip
+}
 
 #endif

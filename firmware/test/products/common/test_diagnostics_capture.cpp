@@ -1,4 +1,3 @@
-// The capture end to end: what arming writes, what the floor refuses, what reads back.
 #include <cstring>
 #include <string>
 
@@ -32,6 +31,13 @@ std::string ask_frame(Rig& rig, const char* json) {
 }
 
 std::string ask(Rig& rig, const char* json) { return link_text(ask_frame(rig, json)); }
+
+std::string last_config(Rig& rig) {
+    std::string reply;
+    for (const auto& frame : rig.platform.link().sent)
+        if (frame.endpoint == events::Endpoint::Config) reply = link_text(frame.bytes);
+    return reply;
+}
 
 struct Capture {
     uint32_t records{0};
@@ -81,9 +87,8 @@ Capture offload_capture(Rig& rig, uint32_t session) {
     return walk;
 }
 
-}  // namespace
+}
 
-// A page reads the price before it asks, so a pilot who helps knows which flights it costs.
 TEST_CASE("capture: the dump's capture group prices every capture, then names the one that runs") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -96,7 +101,6 @@ TEST_CASE("capture: the dump's capture group prices every capture, then names th
     CHECK_FALSE(price.capture_armed);
     CHECK(price.capture_takes_sectors == platform::host::FlashRegion::kSectorCount);
     CHECK(price.capture_keeps_full_s > 0);
-    // A capture recording two subjects every 30 s outlasts one recording eleven a second.
     CHECK(price.capture_keeps_power_run_s > 100 * price.capture_keeps_full_s);
     CHECK(rig.product.capture().keeps_s(diagnostics::Profile::FlightRun) ==
           price.capture_keeps_power_run_s);
@@ -273,6 +277,33 @@ TEST_CASE("capture: a boot comes up disarmed even with a capture on the flash") 
     CHECK(walk.records == written);
 }
 
+TEST_CASE("capture: a capture armed at the same uptime in a later boot lists apart") {
+    Rig bench;
+    REQUIRE(bench.setup() == Status::Ok);
+    bench.now_ms = 100;
+    bench.blind_seconds(5);
+    arm_over_the_link(bench);
+    feed(bench, 300);
+    stop_over_the_link(bench);
+    const uint32_t first = bench.product.capture().session_id();
+
+    Rig rebooted;
+    rebooted.platform.log_flash().restore(bench.platform.log_flash().bytes());
+    REQUIRE(rebooted.setup() == Status::Ok);
+    rebooted.now_ms = 100;
+    rebooted.blind_seconds(5);
+    arm_over_the_link(rebooted);
+    feed(rebooted, 10);
+    stop_over_the_link(rebooted);
+    const uint32_t second = rebooted.product.capture().session_id();
+    const uint32_t written = rebooted.product.capture().records_written();
+
+    const std::string count = ask(rebooted, "{\"command\":\"list\",\"log\":\"diagnostics\"}");
+    CHECK(field(count, "sessions") == "2");
+    CHECK(second == first + 1);
+    CHECK(offload_capture(rebooted, second).records == written);
+}
+
 TEST_CASE("capture: records the ring had to drop reach the flash as a gap") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -296,7 +327,6 @@ TEST_CASE("capture: records the ring had to drop reach the flash as a gap") {
     CHECK(walk.gaps == 1);
 }
 
-// The queue dies with the rails: the drain has to run after the radio is asleep.
 TEST_CASE("capture: what is still queued reaches the flash on the way to power off") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -306,7 +336,6 @@ TEST_CASE("capture: what is still queued reaches the flash on the way to power o
     REQUIRE(rig.product.capture().capturing());
     const uint32_t session = rig.product.capture().session_id();
 
-    // Stopped where own-ship may key the PA, so the ring still holds records.
     while (!rig.state().rf.plan.tx_allowed) {
         rig.platform.clock().set_milliseconds(rig.now_ms);
         rig.product.run_pass(rig.now_ms);
@@ -340,6 +369,37 @@ TEST_CASE("capture: what is still queued reaches the flash on the way to power o
     CHECK(field(listed, "session") == std::to_string(session));
     CHECK(field(listed, "closed") == "true");
     CHECK(field(listed, "truncated") == "false");
+}
+
+TEST_CASE("capture: a page cannot start a capture while the last one is still closing") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.now_ms = 100;
+    taxi(rig, 5);
+    arm_over_the_link(rig);
+    const uint32_t first = rig.product.capture().session_id();
+
+    rig.platform.log_flash().set_fitted(false);
+    stop_over_the_link(rig);
+    REQUIRE(rig.product.capture().capturing());
+    REQUIRE(rig.product.diagnostics().queued() > 0);
+
+    rig.send("{\"command\":\"capture\",\"profile\":\"full\"}");
+    rig.run_for(1000);
+    CHECK(last_config(rig) ==
+          "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"capturing\"}");
+    CHECK(rig.product.config_link().config().pending() == common::Pending::None);
+
+    rig.platform.log_flash().set_fitted(true);
+    taxi(rig, 2);
+    REQUIRE_FALSE(rig.product.capture().capturing());
+    arm_over_the_link(rig);
+    CHECK(rig.product.capture().session_id() != first);
+    CHECK(rig.product.capture().stopped() == bus::CaptureStop::None);
+    const std::string listed =
+        ask(rig, "{\"command\":\"list\",\"log\":\"diagnostics\",\"index\":0}");
+    CHECK(field(listed, "session") == std::to_string(first));
+    CHECK(field(listed, "closed") == "true");
 }
 
 TEST_CASE("capture: a device with no partition refuses a capture as no_storage") {

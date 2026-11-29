@@ -10,7 +10,6 @@
 
 namespace skyblip::comms {
 
-// INFO: fc 13nov26 the nonce, proof and trust are the claim holder's, and its disconnect ends them
 class BrowserLink {
    public:
     static constexpr int kChallengeFrameBytes = 22;
@@ -20,7 +19,7 @@ class BrowserLink {
     const TrustedBrowsers& trusted() const { return trusted_; }
 
     void open(const events::Peer& peer, const identity::Nonce& nonce) {
-        forget(peer_.session_id);
+        forget(peer_);
         peer_ = peer;
         nonce_ = nonce;
         nonce_live_ = true;
@@ -44,7 +43,6 @@ class BrowserLink {
         return proven_ && peer == peer_ && !trusted_.holds(key_);
     }
 
-    // INFO: fc 20nov26 a press on a set, a dfu, a register or a pair turns a proven key trusted
     bool remember(const events::Peer& peer) {
         if (!enrolls(peer)) return false;
         trusted_.store(key_, label_);
@@ -61,8 +59,8 @@ class BrowserLink {
         return true;
     }
 
-    void forget(uint16_t session_id) {
-        if (session_id != peer_.session_id) return;
+    void forget(const events::Peer& peer) {
+        if (peer != peer_) return;
         peer_ = events::Peer{0, 0};
         nonce_live_ = false;
         proven_ = false;
@@ -80,6 +78,6 @@ class BrowserLink {
     bool trusted_session_{false};
 };
 
-}  // namespace skyblip::comms
+}
 
 #endif

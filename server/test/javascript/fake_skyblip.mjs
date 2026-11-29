@@ -11,8 +11,7 @@ export { PRODUCTION_KEY, imageClass, signedImage } from './fake_image.mjs';
 const SMP_HEADER_BYTES = 8;
 export const ATT_HEADER_BYTES = 3;
 const PREPARE_HEADER_BYTES = 5;
-// INFO: fc 03oct26 CONFIG_BT_ATT_PREPARE_COUNT in prj.conf: Zephyr reassembles that many segments
-const PREPARE_COUNT = 2;
+const PREPARE_COUNT = 3;
 const MGMT_ERR_EMSGSIZE = 7;
 const MGMT_ERR_ENOTSUP = 8;
 const MGMT_ERR_EACCESSDENIED = 11;
@@ -20,7 +19,7 @@ const IMAGE_GROUP = 1;
 export const IMG_MGMT_ERR_INVALID_TLV = 5;
 export const IMG_MGMT_ERR_CURRENT_VERSION_IS_NEWER = 27;
 export const DEVELOPMENT_KEY = 0xa1;
-export const DEFAULTS = { aircraft_type: 1, units: 'nautical', callsign: '', aircraft_address: 0, alarm: 'loud' };
+export const DEFAULTS = { aircraft_type: 1, units: 'nautical', callsign: '', aircraft_address: 0, alarm: 'loud', flarm_id: 0 };
 export const BLOB_PIN = '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08';
 const DIGEST = /^[0-9a-f]{16}$/;
 
@@ -50,7 +49,6 @@ class Characteristic {
     this.orphaned = false;
   }
 
-  // INFO: fc 19nov26 Chrome on Linux keeps a dropped link's notify session, answers the next start from it, and sends its notifications to the dead link
   dropped(keepsSession) {
     this.orphaned = keepsSession && this.notifying;
     this.notifying = this.orphaned;
@@ -83,7 +81,6 @@ class Characteristic {
   }
 }
 
-// INFO: fc 26sep26 defaults are the device's: 2475 is CONFIG_MCUMGR_TRANSPORT_NETBUF_SIZE in prj.conf
 export class FakeSkyblip {
   constructor({
     running = '0.1.0.12',
@@ -240,7 +237,6 @@ export class FakeSkyblip {
     characteristic.onWrite(Uint8Array.from(bytes));
   }
 
-  // INFO: fc 19nov26 0x13 is the HCI reason of a central closing the link, and a restart forgets any reason
   drop(reason = 0x13) {
     if (!this.connected) return;
     this.linkDropReason = reason;
@@ -315,7 +311,6 @@ export class FakeSkyblip {
     this.reply({ command: 'acknowledgement', acknowledge: false, pending: true, reason: `confirm_${command}` });
   }
 
-  // INFO: fc 13nov26 config_browser.cpp's order: the nonce, the label, then the signature
   async answerBrowser(command, fields) {
     if (command === 'browser_challenge') {
       this.forgetSession();
@@ -353,7 +348,6 @@ export class FakeSkyblip {
     this.sessionTrusted = true;
   }
 
-  // INFO: fc 17nov26 config_pair.cpp's pair: the prompt guards and the flight, then a Bravo arms for a trusted page and a Go asks or starts
   askToPair({ tag }) {
     if (this.refusedOnDevice) return this.acknowledge(false, 'refused_on_device');
     if (this.flight === 'airborne') return this.acknowledge(false, 'in_flight');
@@ -368,7 +362,6 @@ export class FakeSkyblip {
     this.reply({ command: 'acknowledgement', acknowledge: false, pending: true, reason: 'confirm_pair' });
   }
 
-  // INFO: fc 12nov26 config_capture.cpp's order: the prompt guards, the flight, then the capture's state
   stageCapture({ profile }) {
     if (this.refusedOnDevice) return this.acknowledge(false, 'refused_on_device');
     if (this.flight === 'airborne') return this.acknowledge(false, 'in_flight');
@@ -380,7 +373,6 @@ export class FakeSkyblip {
     this.reply({ command: 'acknowledgement', acknowledge: false, pending: true, reason: 'confirm_capture' });
   }
 
-  // INFO: fc 15nov26 diagnostics.cpp's next_frame: a group whole when it fits the payload, else one field a frame
   sendDiagnostics() {
     const groups = [['system', { uptime_s: 120, reset: 'power_on', link_drop_reason: this.linkDropReason }], ['capture', {
       armed: this.capturing, ...(this.capturing ? { profile: this.staged ?? 'full' } : {}), session: this.capturing ? 1785628800 : 0,
@@ -612,7 +604,6 @@ export class FakeSkyblip {
   }
 }
 
-// INFO: fc 26sep26 zcbor opens every map as indefinite-length, so the fake answers the same way
 function indefiniteMap(object) {
   const parts = [Uint8Array.of(0xbf)];
   for (const [key, value] of Object.entries(object)) parts.push(encode(key), encode(value));

@@ -30,7 +30,6 @@ namespace {
 static struct bt_uuid_128 peer_uuid = BT_UUID_INIT_128(SKYBLIP_UUID(kPeerCharacteristicId));
 
 constexpr uint16_t kNotifyHeaderBytes = 3;
-// INFO: fc 11nov26 0.625 ms units, 0x0004 to 0x4000 (zephyr bluetooth/host/scan.c:1735, v4.4.2)
 constexpr uint32_t kScanUnitUs = 625;
 constexpr uint32_t kScanUnitsFloor = 0x0004;
 constexpr uint32_t kScanUnitsCeiling = 0x4000;
@@ -38,14 +37,12 @@ constexpr uint32_t kScanUnitsCeiling = 0x4000;
 struct k_spinlock g_lock;
 bus::GoBus* g_bus = nullptr;
 atomic_t g_up = ATOMIC_INIT(0);
-// INFO: fc 11nov26 written and cleared under g_lock only, and one central link at most
 struct bt_conn* g_peer = nullptr;
 events::BluetoothAddress g_wanted{};
 uint16_t g_value_handle = 0;
 const char* g_name_prefix = "";
 size_t g_name_prefix_bytes = 0;
 
-// INFO: fc 11nov26 off the sysworkq att.c:794-815 waits forever for a buffer, so writes go there
 struct PendingWrite {
     struct bt_conn* connection;
     uint16_t value_handle;
@@ -57,12 +54,12 @@ PendingWrite g_write = {};
 atomic_t g_writes_in_flight = ATOMIC_INIT(0);
 atomic_t g_generation = ATOMIC_INIT(0);
 
-void written(struct bt_conn* /*connection*/, void* user_data) {
+void written(struct bt_conn*, void* user_data) {
     const auto generation = static_cast<atomic_val_t>(reinterpret_cast<uintptr_t>(user_data));
     if (generation == atomic_get(&g_generation)) atomic_dec(&g_writes_in_flight);
 }
 
-void send_write(struct k_work* /*work*/) {
+void send_write(struct k_work*) {
     struct bt_conn* connection = g_write.connection;
     g_write.connection = nullptr;
     const int error = bt_gatt_write_without_response_cb(
@@ -119,7 +116,6 @@ struct bt_conn* peer_reference() {
     return connection;
 }
 
-// INFO: fc 11nov26 only the connection the lock still holds is released, so it is unreferenced once
 void release_peer(struct bt_conn* connection) {
     k_spinlock_key_t key = k_spin_lock(&g_lock);
     struct bt_conn* held = g_peer == connection ? g_peer : nullptr;
@@ -149,9 +145,7 @@ bool read_name(struct bt_data* data, void* user_data) {
     return false;
 }
 
-// INFO: fc 11nov26 the name rides the scan response, as link.cpp advertises it
-void scanned(const bt_addr_le_t* address, int8_t /*rssi*/, uint8_t type,
-             struct net_buf_simple* ad) {
+void scanned(const bt_addr_le_t* address, int8_t, uint8_t type, struct net_buf_simple* ad) {
     if (type != BT_GAP_ADV_TYPE_SCAN_RSP) return;
     CentralEvent event{};
     event.type = CentralEventType::Found;
@@ -161,8 +155,8 @@ void scanned(const bt_addr_le_t* address, int8_t /*rssi*/, uint8_t type,
     if (event.name[0] != 0) raise(event);
 }
 
-uint8_t notified(struct bt_conn* /*connection*/, struct bt_gatt_subscribe_params* /*params*/,
-                 const void* data, uint16_t bytes) {
+uint8_t notified(struct bt_conn*, struct bt_gatt_subscribe_params*, const void* data,
+                 uint16_t bytes) {
     if (data == nullptr) return BT_GATT_ITER_STOP;
     if (bytes > sizeof(RxFrame::data)) return BT_GATT_ITER_CONTINUE;
     RxFrame frame{};
@@ -176,8 +170,7 @@ uint8_t notified(struct bt_conn* /*connection*/, struct bt_gatt_subscribe_params
     return BT_GATT_ITER_CONTINUE;
 }
 
-void subscribed(struct bt_conn* connection, uint8_t error,
-                struct bt_gatt_subscribe_params* /*params*/) {
+void subscribed(struct bt_conn* connection, uint8_t error, struct bt_gatt_subscribe_params*) {
     if (error != 0) {
         abandon(connection);
         return;
@@ -190,7 +183,7 @@ void subscribed(struct bt_conn* connection, uint8_t error,
 }
 
 uint8_t discovered(struct bt_conn* connection, const struct bt_gatt_attr* attribute,
-                   struct bt_gatt_discover_params* /*params*/) {
+                   struct bt_gatt_discover_params*) {
     if (attribute == nullptr) {
         abandon(connection);
         return BT_GATT_ITER_STOP;
@@ -220,9 +213,7 @@ void discover(struct bt_conn* connection) {
     if (error != 0) abandon(connection);
 }
 
-// INFO: fc 11nov26 a refused exchange leaves 20 bytes, which the Go refuses as too narrow at Up
-void exchanged(struct bt_conn* connection, uint8_t /*error*/,
-               struct bt_gatt_exchange_params* /*params*/) {
+void exchanged(struct bt_conn* connection, uint8_t, struct bt_gatt_exchange_params*) {
     discover(connection);
 }
 
@@ -232,7 +223,6 @@ void connected(struct bt_conn* connection, uint8_t error) {
         release_peer(connection);
         return;
     }
-    // INFO: fc 11nov26 Zephyr drops a gone link's sent callbacks, so a new link counts from zero
     atomic_inc(&g_generation);
     if (!k_work_is_pending(&g_write_work)) atomic_set(&g_writes_in_flight, 0);
     g_exchange.func = exchanged;
@@ -243,14 +233,14 @@ void connected(struct bt_conn* connection, uint8_t error) {
         abandon(connection);
 }
 
-void disconnected(struct bt_conn* connection, uint8_t /*reason*/) {
+void disconnected(struct bt_conn* connection, uint8_t) {
     if (!as_central(connection)) return;
     release_peer(connection);
 }
 
 BT_CONN_CB_DEFINE(central_callbacks) = {.connected = connected, .disconnected = disconnected};
 
-}  // namespace
+}
 
 Status Central::scan(const ports::ScanDuty& duty, const char* name_prefix) {
     g_name_prefix = name_prefix;
@@ -286,7 +276,6 @@ Status Central::connect(const events::BluetoothAddress& address, const ports::Sc
     g_peer = created;
     struct bt_conn* probe = bt_conn_ref(created);
     k_spin_unlock(&g_lock, key);
-    // INFO: fc 11nov26 a create that failed before it was published released nothing, so release it
     struct bt_conn_info info = {};
     if (bt_conn_get_info(probe, &info) == 0 && info.state == BT_CONN_STATE_DISCONNECTED)
         release_peer(probe);
@@ -301,7 +290,6 @@ void Central::disconnect() {
     bt_conn_unref(connection);
 }
 
-// INFO: fc 11nov26 never blocks, and takes connection and handle under the lock that clears them
 Status Central::write(ConstByteSpan bytes) {
     if (bytes.size() > sizeof(g_write.data)) return Status::OutOfRange;
     if (atomic_get(&g_writes_in_flight) >= kCentralWritesInFlight) return Status::WouldBlock;
@@ -335,5 +323,5 @@ Central& central() {
     return instance;
 }
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__ && CONFIG_BT_CENTRAL
+}
+#endif

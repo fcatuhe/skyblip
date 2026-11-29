@@ -8,14 +8,10 @@
 
 namespace skyblip::platform::host {
 
-// INFO: fc 20nov26 erased flash reads 0xFF and a program only clears bits, as on NOR, so an
-// overwrite fails here too
 class FlashRegion : public ports::FlashRegion {
    public:
-    // INFO: fc 20nov26 log_partition in boards/lilygo/t_echo_plus/t_echo_plus.dts, in 4 KB sectors
     static constexpr uint32_t kSectorBytes = 4096;
     static constexpr uint32_t kSectorCount = 298;
-    // INFO: fc 03oct26 the driver programs a write one 256 B page at a time (spi_nor.c write)
     static constexpr uint32_t kPageBytes = 256;
 
     explicit FlashRegion(uint32_t sector_count = kSectorCount)
@@ -87,6 +83,6 @@ class FlashRegion : public ports::FlashRegion {
     bool fitted_{true};
 };
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

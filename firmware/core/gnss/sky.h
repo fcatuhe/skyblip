@@ -11,7 +11,6 @@ constexpr int kSystemCount = 5;
 constexpr int kMaxSatellitesInView = 32;
 constexpr int kMaxSatellitesInUse = 24;
 
-// INFO: fc 18sep26 L76K protocol table 16: GPS 1-32, GLONASS 65-88, BeiDou 1-63, QZSS 193-197
 constexpr uint8_t kQzssFirstId = 193;
 
 const char* system_name(System system);
@@ -57,6 +56,6 @@ class SkyView {
     int in_use_count_{0};
 };
 
-}  // namespace skyblip::gnss
+}
 
 #endif

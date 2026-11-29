@@ -1,4 +1,3 @@
-// The BRAVO page as drawn and as a thumb walks it: the list, the confirm, the wait, the refusals.
 #include <cstdint>
 #include <string>
 
@@ -37,7 +36,7 @@ Glass drawn(const BravoSnapshot& snapshot) {
     return canvas;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo page: the list reads each Bravo heard by its tag, the focus barred") {
     BravoSnapshot snapshot;
@@ -46,13 +45,12 @@ TEST_CASE("bravo page: the list reads each Bravo heard by its tag, the focus bar
     Glass canvas = drawn(snapshot);
     CHECK(reads_heading(canvas, "BRAVO", Heading::Opened));
     CHECK(reads_at(canvas, kMenuRightX - 4 * kMenuCellWidth, menu_line_text_y(0), "3F2A",
-                   kMenuScale, /*ink=*/false));
+                   kMenuScale, false));
     CHECK(reads_at(canvas, kMenuRightX - 4 * kMenuCellWidth, menu_line_text_y(1), "01B7",
                    kMenuScale));
     CHECK(reads_button_key(canvas, "PAIR"));
     CHECK(reads_pad_key(canvas, "NEXT"));
 
-    // On the last Bravo the pad leaves the page, and its key says so.
     snapshot.focus = 1;
     canvas = drawn(snapshot);
     CHECK(reads_pad_key(canvas, "BACK"));
@@ -98,7 +96,6 @@ TEST_CASE("bravo page: each refusal says why") {
     CHECK(centred_reads(canvas, "3 PHONES", kMenuScale));
     CHECK(centred_reads(canvas, "DISCONNECT ONE", kMenuScale));
     CHECK(centred_reads(canvas, "TO PAIR", kMenuScale));
-    // A retry would meet the same three phones, so the button offers none.
     CHECK_FALSE(has_button_key(canvas));
 
     snapshot.view.refusal = BravoRefusal::NarrowLink;
@@ -123,7 +120,6 @@ TEST_CASE("bravo page: each refusal says why") {
     CHECK(reads_button_key(canvas, "PAIR"));
 }
 
-// A browser named the Bravo, so the Go searches for that tag with no list to pick from.
 TEST_CASE("bravo page: a search for a named Bravo reads PAIRING, its tag and WAIT") {
     BravoSnapshot snapshot;
     snapshot.view = scanning(1);

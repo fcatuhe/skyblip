@@ -5,22 +5,19 @@ class Event::Journal
   PATH = %r{\A(?:[a-z][a-z0-9+.-]*://[^/?#]*)?(/[^?#\s]*)}i
   ASSET_DIGEST = /-\h{8,}(?=\.js\z)/
   ENTRIES = 100
-  # INFO: fc 20nov26 a JSON number has no size, and every counter the firmware or the browser sends fits in a JavaScript number
   NUMBERS = -(2**53 - 1)..(2**53 - 1)
   OLDEST = 30.days
-  # INFO: fc 27nov26 a post takes seconds on a poor network, so only a clock off by more than that is moved, and a timeline keeps its order
   CLOCK_TOLERANCE = 1.minute
 
   WORDS = %w[navigation control kind error controller filter phase product running track image imu settings trust flight power_level
              key during task version advice outcome cause tried from to check swap proof reset previous browser_name os_name language
-             sha reason staged_key unit_key bootloader_keys device_id variant firmware board kind profile build last_command].freeze
+             sha reason staged_key unit_key bootloader_keys device_id variant firmware board softdevice kind profile build last_command].freeze
   COUNTS = %w[load_ms line column connect_ms linked_ms battery_percent lasted_ms sent_bytes total_bytes request_error boots
               probation_boots browser_major bluetooth_tag usb_vendor usb_product hw_model write_ms code].freeze
   FLAGS = %w[bluetooth standalone online storage mobile returned expected swap_powered activated charging full upgrade confirmed report release trusted saved].freeze
   TEXTS = { "message" => 300, "detail" => 200 }.freeze
   PATHS = %w[file].freeze
   LISTS = %w[frames].freeze
-  # INFO: fc 15nov26 the diagnostics dump: groups of counters and states, never a position or an address
   DUMPS = %w[dump].freeze
   DUMP_NAME = /\A[a-z][a-z0-9_]{0,39}\z/
   DUMP_GROUPS = 10
@@ -39,7 +36,6 @@ class Event::Journal
 
   def valid? = browser.present?
 
-  # INFO: fc 14nov26 a journal is posted again until it is answered, so an entry's uuid keeps it once however often it arrives
   def record
     rows = @entries.filter_map { row_of(it) }
     if rows.any?
@@ -119,7 +115,6 @@ class Event::Journal
       Time.current
     end
 
-    # INFO: fc 27nov26 an entry's time is the browser's clock, so the gap between its clock and ours when it posts moves every entry onto ours
     def skew_of(sent_at)
       skew = Time.current - Time.iso8601(sent_at.to_s)
       skew.abs > CLOCK_TOLERANCE ? skew : 0
@@ -127,7 +122,6 @@ class Event::Journal
       0
     end
 
-    # INFO: fc 14nov26 the same failure differs by the numbers in its message and by the digest of the asset it came from
     def fingerprint(payload)
       message = payload[:message].to_s.gsub(/\d+/, "N").gsub(/(["'`]).*?\1/, "\\1\\1")
       file = payload[:file].to_s.sub(ASSET_DIGEST, "")

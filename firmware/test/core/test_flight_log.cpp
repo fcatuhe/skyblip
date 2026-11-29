@@ -1,6 +1,3 @@
-// The flight log's pure half: what a record is on flash, when a session runs,
-// where the next one goes, and what the tablet is told. No device, no flash, no
-// service - if any of this needs a board to be checked, it is in the wrong layer.
 #include <cstring>
 
 #include "core/flight/log_record.h"
@@ -15,7 +12,7 @@ using namespace skyblip;
 
 namespace {
 
-constexpr uint8_t kParaglider = 7;  // ADS-L G.1.3
+constexpr uint8_t kParaglider = 7;
 
 flight::LogRecord sample_record() {
     flight::LogRecord record{};
@@ -68,7 +65,7 @@ bool peek_record(flight::LogSession& session, flight::LogRecord& out) {
     return true;
 }
 
-}  // namespace
+}
 
 TEST_CASE("log record: twenty-four bytes carry the instant own-ship publishes") {
     const flight::LogRecord in = sample_record();
@@ -81,8 +78,6 @@ TEST_CASE("log record: twenty-four bytes carry the instant own-ship publishes") 
     CHECK(out.latitude_1e7 == in.latitude_1e7);
     CHECK(out.longitude_1e7 == in.longitude_1e7);
     CHECK(out.altitude_msl_m == in.altitude_msl_m);
-    // Both datums survive: the ellipsoidal height is stored as its distance from
-    // mean sea level, so a reader gets back the pair own-ship published.
     CHECK(out.altitude_hae_m == in.altitude_hae_m);
     CHECK(out.speed_q == in.speed_q);
     CHECK(out.track_c9 == in.track_c9);
@@ -96,11 +91,9 @@ TEST_CASE("log record: twenty-four bytes carry the instant own-ship publishes") 
 }
 
 TEST_CASE("log record: the budget the partition was sized on") {
-    // 170 records and a 16-byte label in a 4 KB sector, to the byte.
     CHECK(flight::kLogSlotsPerSector == 170);
     CHECK(store::kSectorHeaderBytes + flight::kLogSlotsPerSector * flight::kLogRecordBytes ==
           flight::kLogSectorBytes);
-    // A record a second puts 2 min 50 s in a sector: 14 h in log_partition's 298, 12 in a MiB.
     CHECK(flight::log_seconds_per_sector(flight::kLogSlotsPerSector) == 170);
     CHECK(flight::log_seconds_for(298, flight::kLogSlotsPerSector) == 50660);
     CHECK(
@@ -113,18 +106,13 @@ TEST_CASE("log record: an erased slot is empty and a torn one is a checksum fail
     uint8_t erased[flight::kLogRecordBytes];
     std::memset(erased, 0xFF, sizeof(erased));
     flight::LogRecord out{};
-    // Never mistaken for a position, and never even asked the CRC: on NOR this
-    // is what "nothing has been written here" looks like.
     CHECK(flight::decode_log_record(erased, kBaseUtcS, out) == Status::Empty);
 
     uint8_t raw[flight::kLogRecordBytes];
     flight::encode_log_record(sample_record(), kBaseUtcS, raw);
-    // The cell died halfway through the program: the bytes that made it are
-    // real, the rest is still erased.
     for (size_t i = 9; i < sizeof(raw); i++) raw[i] = 0xFF;
     CHECK(flight::decode_log_record(raw, kBaseUtcS, out) == Status::Crc);
 
-    // And a single flipped bit anywhere in the payload is caught too.
     flight::encode_log_record(sample_record(), kBaseUtcS, raw);
     raw[5] ^= 0x01;
     CHECK(flight::decode_log_record(raw, kBaseUtcS, out) == Status::Crc);
@@ -137,8 +125,6 @@ TEST_CASE("log record: a session longer than the offset can count saturates rath
     flight::encode_log_record(in, kBaseUtcS, raw);
     flight::LogRecord out{};
     REQUIRE(flight::decode_log_record(raw, kBaseUtcS, out) == Status::Ok);
-    // Eighteen hours in, the record reads as eighteen hours in and not as the
-    // start of the flight.
     CHECK(out.utc_s == kBaseUtcS + 0xFFFF);
 }
 
@@ -148,11 +134,9 @@ TEST_CASE("log session: a device parked on a trailer writes nothing") {
         CHECK(session.update(parked(kBaseUtcS + i), false, i * 1000) == flight::LogAction::Idle);
     }
     CHECK_FALSE(session.recording());
-    // What it did keep is the last few seconds, in RAM, against a takeoff.
     CHECK(session.queued() == flight::kLogPreTakeoffRecords);
 }
 
-// A paraglider soaring into wind reads on the ground for its whole flight.
 TEST_CASE("log session: a wing that flies at no ground speed is logged while it moves") {
     flight::LogSession session;
     model::Ownship wing = parked(kBaseUtcS);
@@ -163,7 +147,6 @@ TEST_CASE("log session: a wing that flies at no ground speed is logged while it 
     wing.speed_mm_s = 5000;
     CHECK(session.update(wing, true, 4000) == flight::LogAction::OpenSession);
 
-    // Hovering over one spot is not a landing until it has lasted.
     wing.speed_mm_s = 0;
     const uint32_t stopped_ms = 4000 + flight::kLogStillHoldMs;
     for (uint32_t now_ms = 8000; now_ms < stopped_ms; now_ms += 4000) {
@@ -194,9 +177,6 @@ TEST_CASE("log session: on the ground the ring is a holding pen and not a queue"
     for (uint32_t i = 0; i < 4; i++) session.update(parked(kBaseUtcS + i * 4), false, i * 4000);
     CHECK(session.queued() == 4);
     flight::LogRecord out{};
-    // Nothing may be written out: this is the whole difference between a device
-    // that keeps the last minute against a takeoff and a device that
-    // fills its partition sitting in a trailer.
     CHECK_FALSE(peek_record(session, out));
 }
 
@@ -214,14 +194,9 @@ TEST_CASE("log session: a record a second, the rate ADS-L reports an aircraft in
     CHECK(flight::kLogRecordPeriodMs == adsl::kAirborneReportPeriodS * 1000);
 }
 
-// M. The record cadence across the 49.7-day wrap of
-// ports::Clock::milliseconds(). A flight log that stops sampling for seven weeks is a
-// flight log with a hole in it that no badge claim survives, and the sampled_ flag
-// beside the stamp is what keeps zero from meaning "never sampled" at the one
-// instant the counter produces it.
 TEST_CASE("log session: the record cadence spans the 49.7-day wrap") {
     flight::LogSession session;
-    const uint32_t before = 0xFFFFFF00u;  // 256 ms short of the wrap
+    const uint32_t before = 0xFFFFFF00u;
     session.update(flying(kBaseUtcS, 50000), false, before);
     flight::LogRecord drained{};
     while (peek_record(session, drained)) session.commit();
@@ -230,12 +205,10 @@ TEST_CASE("log session: the record cadence spans the 49.7-day wrap") {
           flight::LogAction::Idle);
     CHECK(session.update(flying(kBaseUtcS, 50000), false, before + 999u) ==
           flight::LogAction::Idle);
-    // 1000 ms after the last sample, which is 744 ms past zero.
     const uint32_t due = before + flight::kLogRecordPeriodMs;
-    REQUIRE(due < before);  // the case is worthless unless it wrapped
+    REQUIRE(due < before);
     CHECK(session.update(flying(kBaseUtcS + 1, 50000), false, due) ==
           flight::LogAction::AppendRecord);
-    // And the cadence continues from there rather than from zero.
     CHECK(session.update(flying(kBaseUtcS + 1, 50000), false, due + 999u) ==
           flight::LogAction::Idle);
     CHECK(session.update(flying(kBaseUtcS + 2, 50000), false, due + 1000u) ==
@@ -246,7 +219,6 @@ TEST_CASE("log session: the file opens before the criterion agreed, so the roll 
           doctest::test_suite("main")) {
     flight::LogSession session;
     uint32_t now_ms = 0;
-    // A minute of taxiing, sampled and held in RAM.
     for (uint32_t i = 0; i < 60; i++, now_ms += 1000)
         session.update(parked(kBaseUtcS + i), false, now_ms);
     REQUIRE_FALSE(session.recording());
@@ -254,8 +226,6 @@ TEST_CASE("log session: the file opens before the criterion agreed, so the roll 
     CHECK(session.update(flying(kBaseUtcS + 60, 50000), false, now_ms) ==
           flight::LogAction::OpenSession);
     CHECK(session.recording());
-    // The session is named for the oldest sample still held, not for the instant
-    // core/flight finally said "airborne" - 59 seconds of ground roll earlier.
     CHECK(session.session_id() == kBaseUtcS + 1);
     CHECK(session.queued() == flight::kLogPreTakeoffRecords);
 
@@ -284,9 +254,6 @@ TEST_CASE("log session: a landing closes the session with a record that says so"
     CHECK(drained.utc_s == kBaseUtcS + 4);
 }
 
-// A writer that drains late used to have ground samples queued behind the
-// landing record, so the last record of the file said the session was still
-// open and a tablet listed the flight as unclosed.
 TEST_CASE("log session: the landing record stays the last one while the writer is behind") {
     flight::LogSession session;
     uint32_t now_ms = 0;
@@ -299,7 +266,6 @@ TEST_CASE("log session: the landing record stays the last one while the writer i
     REQUIRE(session.update(parked(kBaseUtcS + 4), false, now_ms) ==
             flight::LogAction::CloseSession);
     CHECK(session.closing());
-    // Half a minute of taxiing to the hangar, with nothing draining the ring.
     for (uint32_t i = 2; i < 10; i++)
         CHECK(session.update(parked(kBaseUtcS + i * 4), false, now_ms + i * 4000) ==
               flight::LogAction::Idle);
@@ -321,7 +287,6 @@ TEST_CASE("log session: a fix outage does not end the flight, and nothing is wri
     CHECK(session.update(blind, false, 4000) == flight::LogAction::Idle);
     CHECK(session.recording());
 
-    // A row of zeroes is worse than a gap, so the gap is what the file gets.
     CHECK(session.update(flying(kBaseUtcS + 8, 50000), false, 8000) ==
           flight::LogAction::AppendRecord);
     CHECK(session.session_id() == kBaseUtcS);
@@ -335,7 +300,6 @@ TEST_CASE("log session: a writer that never drains loses the oldest, and says ho
     CHECK(session.dropped() == 100 - flight::kLogPreTakeoffRecords);
 }
 
-// The writer takes the record only once flash has it: a refused write must lose nothing.
 TEST_CASE("log session: a record peeked and not committed is still in the ring") {
     flight::LogSession session;
     REQUIRE(session.update(flying(kBaseUtcS, 50000), false, 0) == flight::LogAction::OpenSession);
@@ -350,8 +314,6 @@ TEST_CASE("log session: a record peeked and not committed is still in the ring")
     CHECK_FALSE(peek_record(session, out));
 }
 
-// The ring holds a fix before its session's base second exists, and must still hand the writer
-// the bytes the codec writes once that base is known.
 TEST_CASE("log session: a held fix leaves the ring as the bytes the codec writes") {
     flight::LogSession session;
     uint32_t now_ms = 0;
@@ -376,7 +338,6 @@ TEST_CASE("log session: a held fix leaves the ring as the bytes the codec writes
     }
 }
 
-// A landing closes the file: what the aircraft did afterwards belongs to no flight.
 TEST_CASE("log ring: the cursor walks the slots of a sector and stops at the last one") {
     flight::LogRing ring;
     ring.configure(3, 2);
@@ -390,7 +351,6 @@ TEST_CASE("log ring: the cursor walks the slots of a sector and stops at the las
     ring.took_slot();
     CHECK(ring.sector_exhausted());
 
-    // What recovery hands it: a frontier sector with no room left in it.
     ring.restore(2, ring.slots_per_sector());
     CHECK(ring.sector_exhausted());
 

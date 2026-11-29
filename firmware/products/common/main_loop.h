@@ -16,12 +16,9 @@ template <class Platform, class Product, class Collector>
     static_assert(std::remove_reference_t<decltype(platform.watchdog())>::kChannelPeriodMs >
                       runtime::kServiceSilenceCeilingMs,
                   "the loop refuses to feed before the watchdog bites, so a reset names the stall");
-    // INFO: fc 05oct26 before setup, so a refused boot cannot hang awake; SYSTEM OFF stops it
     (void)platform.watchdog().arm();
 
-    // INFO: fc 14nov26 a failed setup runs on with the parts that answered
     (void)product.setup();
-    // INFO: fc 21sep26 the refusal performed: no service, at most one frame, and it never returns
     if (product.boot_path() == power::BootPath::SleepAgain) {
         while (!product.park_refusal(static_cast<uint32_t>(k_uptime_get()))) {
             platform.watchdog().feed();
@@ -48,6 +45,6 @@ template <class Platform, class Product, class Collector>
     }
 }
 
-}  // namespace skyblip::common
+}
 
 #endif

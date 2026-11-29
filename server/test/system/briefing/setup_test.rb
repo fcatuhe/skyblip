@@ -114,7 +114,21 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  # The cassette holds v0.8.1 and the development builds GitHub listed on Nov 27, with only dev-2763's Bravo .uf2 downloaded.
+  test "a Bravo on the bootloader SoftRF installs is refused before the write, and told to put the factory one back" do
+    in_range
+    plugged_in a_meshtastic_bravo(softdevice: "S140 6.1.1")
+    with_installers do
+      visit "/briefing/setup"
+      click_button "Install"
+      click_button "Choose the drive"
+      assert_selector ".unit-message", text: "skyBlip does not start on this bootloader. It is not the factory one, as on an X1 that ran SoftRF. " \
+        "Put the factory bootloader back as the maker's guide shows, then choose the drive again. The drive reports SoftDevice S140 6.1.1"
+      assert_button "Choose the drive"
+      assert_equal false, page.evaluate_script("fakeUsb.drive.files.has('SKYBLIP.UF2')")
+      screen "28-bravo-other-softdevice"
+    end
+  end
+
   test "a pilot who asked for development builds installs the one chosen, the latest release chosen until then" do
     in_range
     plugged_in a_meshtastic_bravo
@@ -217,7 +231,6 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  # An activated Go keeps its activation through an install over USB and advertises its address, so a chooser asking for activate only listed nothing.
   test "a Go activated before and installed again from its bootloader is listed at Connect, and goes on to its aircraft" do
     in_range
     plugged_in a_meshtastic_go(mode: "bootloader", unit: a_go)
@@ -280,6 +293,23 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       click_button "Connect it over Bluetooth"
       assert_current_path "/briefing/devices/go-00012a"
       assert_selector ".fleet-unit", text: /is out|up to date|needs its firmware/, wait: 15
+    end
+  end
+
+  test "a closed port chooser with nothing plugged in points to the hardware and prices" do
+    in_chrome_on "Windows"
+    in_range
+    plugged_in nil
+    with_installers do
+      visit "/briefing/setup"
+      assert_no_link "See the hardware and prices"
+      click_button "Install"
+      assert_selector ".unit-message", text: "Nothing listed?"
+      within(".unit-message") { assert_text "No Go or Bravo yet? See the hardware and prices" }
+      screen "51-port-closed-no-device"
+
+      click_link "See the hardware and prices"
+      assert_current_path "/buy"
     end
   end
 
@@ -455,7 +485,6 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  # The Go refuses every new question on a link whose question the pilot refused, so only a new link can ask again.
   test "a Go refused on its glass offers Reconnect, and asks again on the new link" do
     in_chrome_on "Android", mobile: true
     in_range a_new_go
@@ -497,7 +526,6 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  # Samsung Internet on an Android tablet offered Install, and its port chooser closed empty within 17 ms, six times over.
   test "a tablet whose browser has Web Serial connects a unit installed from a computer, and activates a new Go on the page" do
     in_chrome_on "Android"
     in_range a_new_go

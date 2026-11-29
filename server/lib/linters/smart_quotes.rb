@@ -111,7 +111,6 @@ module Linters
             end
           end
 
-          # Print remaining batch
           if files.size % PROGRESS_BATCH_SIZE != 0
             print batch_has_offense ? "#{COLORS[:red]}F#{COLORS[:reset]}" : "#{COLORS[:green]}.#{COLORS[:reset]}"
           end

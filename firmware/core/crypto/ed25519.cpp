@@ -6,7 +6,6 @@
 namespace skyblip::crypto {
 
 namespace {
-// INFO: fc 18oct26 Monocypher's secret key is seed then public key, and key_pair wipes the seed
 struct SecretKey {
     uint8_t bytes[64];
     Ed25519::PublicKey public_key;
@@ -19,7 +18,7 @@ struct SecretKey {
     SecretKey(const SecretKey&) = delete;
     SecretKey& operator=(const SecretKey&) = delete;
 };
-}  // namespace
+}
 
 Ed25519::PublicKey Ed25519::public_key_of(const Seed& seed) { return SecretKey(seed).public_key; }
 
@@ -34,4 +33,4 @@ bool Ed25519::verify(const Signature& signature, const PublicKey& key, ConstByte
     return crypto_ed25519_check(signature.data(), key.data(), message.data(), message.size()) == 0;
 }
 
-}  // namespace skyblip::crypto
+}

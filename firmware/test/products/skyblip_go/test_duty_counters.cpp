@@ -1,4 +1,3 @@
-// The seven cumulative duty counters on bus::State, through the service that owns what each counts.
 #include "core/annunciation/annunciator.h"
 #include "core/bus/state.h"
 #include "core/gnss/first_fix.h"
@@ -17,13 +16,11 @@ namespace {
 
 constexpr uint32_t kPassMs = 10;
 
-// The three dwells: the whole second less its three 5 ms retunes.
 constexpr uint32_t kDwellMsPerSecond =
     static_cast<uint32_t>(timing::dwell_of(timing::kUplinkWindowMs).width_ms() +
                           timing::dwell_of(timing::kWindowAMs).width_ms() +
                           timing::dwell_of(timing::kWindowBMs).width_ms());
 
-// The radio service alone over ports::NullRf, which answers Down to every plan.
 struct RefusingExecutor {
     platform::host::Clock clock;
     platform::host::Identity identity{platform::host::Identity::kSerial};
@@ -54,7 +51,7 @@ struct RefusingExecutor {
     }
 };
 
-}  // namespace
+}
 
 TEST_CASE("duty: a presented frame counts a partial refresh and a still glass counts none") {
     Rig rig;
@@ -71,7 +68,6 @@ TEST_CASE("duty: a presented frame counts a partial refresh and a still glass co
     CHECK(rig.state().duty.panel_partial_refreshes > presented);
 }
 
-// A page swap wipes the glass black on the partial waveform: pricing it as a full is five partials.
 TEST_CASE("duty: the parked frame is the only full refresh a page swap or a present pays for") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -87,7 +83,6 @@ TEST_CASE("duty: the parked frame is the only full refresh a page swap or a pres
     CHECK(rig.state().duty.panel_partial_refreshes == partials);
 }
 
-// The install and recovery frames are worn for seconds, so they change like a page.
 TEST_CASE("duty: an install or a recovery parks through black, never on a full refresh") {
     for (int recovery = 0; recovery < 2; recovery++) {
         Rig rig;
@@ -100,7 +95,6 @@ TEST_CASE("duty: an install or a recovery parks through black, never on a full r
             rig.product.screen().park_for_install();
         rig.run(rig.now_ms, rig.now_ms + 3000, kPassMs);
         CHECK(rig.state().duty.panel_full_refreshes == 0);
-        // the black, then the frame over it
         CHECK(rig.state().duty.panel_partial_refreshes == partials + 2);
     }
 }
@@ -127,12 +121,10 @@ TEST_CASE("duty: the receiver counter advances by what the executor was armed fo
     REQUIRE(rig.setup() == Status::Ok);
     rig.run(0, 10000, kPassMs);
     const uint32_t armed_ms = rig.state().duty.rx_armed_ms;
-    // ten seconds of dwells, less at most one pass at each of the three edges
     CHECK(armed_ms <= 10 * kDwellMsPerSecond);
     CHECK(armed_ms >= 10 * (kDwellMsPerSecond - 3 * kPassMs));
 }
 
-// The counter follows the radio, not the map: a refused plan was never armed.
 TEST_CASE("duty: a dwell the executor refuses is not counted, whatever the slot map says") {
     RefusingExecutor rig;
     REQUIRE(rig.radio.setup() == Status::Ok);
@@ -141,8 +133,6 @@ TEST_CASE("duty: a dwell the executor refuses is not counted, whatever the slot 
     CHECK(rig.state.duty.rx_armed_ms == 0);
 }
 
-// A pass that ran long used to arm each dwell late by however long it ran, a second of receive in
-// ten.
 TEST_CASE("duty: a pass too coarse for the dwell edges still reads the slot map") {
     Rig fine;
     REQUIRE(fine.setup() == Status::Ok);
@@ -170,7 +160,6 @@ TEST_CASE("duty: the transmit counter is the air time the hour's own budget is s
           simulator.product().radio().transmitter().air_time().total_ms());
 }
 
-// F5 holds every burst until the first solutions settle: nothing on air is nothing counted.
 TEST_CASE("duty: a device that never keyed the transmitter counts no air time") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -193,7 +182,6 @@ TEST_CASE("duty: the annunciator counter runs while it sounds and stands still w
     for (uint32_t now_ms = 3000; now_ms <= 9000; now_ms += step) simulator.step(now_ms);
     REQUIRE(simulator.announcing_level() != traffic::Level::None);
     const uint32_t sounded = simulator.product().state().duty.annunciator_ms;
-    // For traffic the motor runs exactly while the tone sounds, so the advisory counts twice.
     uint32_t advisory_tone_ms = 0;
     for (const annunciation::Note& note : annunciation::kAdvisoryCall)
         advisory_tone_ms += note.tone_ms;

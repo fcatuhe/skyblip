@@ -1,18 +1,4 @@
 #!/usr/bin/env -S uv run --script --with bleak
-"""Bench CLI for a skyBlip over BLE: scan, stream, command, protocols, capture, bench, fetch, decode.
-
-    ./scripts/blip.py scan
-    ./scripts/blip.py stream --seconds 20
-    ./scripts/blip.py command '{"command":"diagnostics"}'
-    ./scripts/blip.py protocols
-    ./scripts/blip.py --name "skyBlip Bravo" capture full
-    ./scripts/blip.py bench
-    ./scripts/blip.py fetch --log diagnostics --all --out capture.ndjson
-    ./scripts/blip.py decode capture.ndjson --summary
-
-The shebang runs it through uv, which installs bleak. Use Linux for anything that
-needs two centrals at once (scripts/README.md).
-"""
 import argparse
 import asyncio
 import json
@@ -26,6 +12,17 @@ import blip_frames as frames
 import blip_ndjson as ndjson
 import blip_protocols
 
+USAGE = """\
+    ./scripts/blip.py scan
+    ./scripts/blip.py stream --seconds 20
+    ./scripts/blip.py command '{"command":"diagnostics"}'
+    ./scripts/blip.py protocols
+    ./scripts/blip.py --name "skyBlip Bravo" capture full
+    ./scripts/blip.py bench
+    ./scripts/blip.py fetch --log diagnostics --all --out capture.ndjson
+    ./scripts/blip.py decode capture.ndjson --summary
+"""
+
 NUS_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
 NUS_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
 HM10_SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb"
@@ -36,7 +33,7 @@ SERVICE_UUIDS = (NUS_SERVICE, HM10_SERVICE)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__,
+    parser = argparse.ArgumentParser(description=USAGE,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--name", default="skyBlip", help="advertised name prefix to connect to")
     parser.add_argument("--address", help="connect to this address and skip the name scan")
@@ -239,7 +236,6 @@ def nmea_checksum_ok(line):
 
 
 class LineAssembler:
-    # INFO: fc 20nov26 a notification is a slice of a byte stream, not a sentence
 
     def __init__(self):
         self.held = ""
@@ -257,7 +253,6 @@ def host_time(monotonic_at):
 
 
 def bleak_scanner():
-    # INFO: fc 20nov26 imported here so the decoders and the tests run without bleak installed
     from bleak import BleakScanner
 
     return BleakScanner
@@ -334,7 +329,6 @@ class Link:
         self.log_frames.put_nowait(bytes(data))
 
     async def command(self, body, timeout):
-        # INFO: fc 20nov26 a reply ends on its own more flag, not on a frame count
         sent = time.monotonic()
         await self.client.write_gatt_char(CONFIG_CHAR, frames.encode_frame(body), response=True)
         out = []
@@ -384,7 +378,6 @@ def decoded_or_refused(data):
         return frames.decode_frame(data)
     except frames.FrameError as error:
         raise SystemExit("the unit sent a frame outside the registry (%s): %s" % (error, data.hex()))
-
 
 
 if __name__ == "__main__":

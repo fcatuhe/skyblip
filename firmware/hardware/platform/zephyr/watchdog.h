@@ -11,15 +11,11 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 20nov26 prj.conf sets the hardware fallback above this channel's period, so the channel
-// always expires first
 class Watchdog {
    public:
-    // INFO: fc 26sep26 under MIN_TIMEOUT, so task_wdt's background feed never renews the rope
     static_assert(CONFIG_TASK_WDT_MIN_TIMEOUT > 1000, "kChannelPeriodMs would wrap below zero");
     static constexpr uint32_t kChannelPeriodMs = CONFIG_TASK_WDT_MIN_TIMEOUT - 1000;
 
-    // INFO: hk 02aug26 no stop(): a running nRF52 watchdog cannot stop (nRF52840 PS v1.8 §6.34)
     Status arm() {
         if (armed_) return Status::Ok;
 #if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(wdt0))
@@ -42,8 +38,6 @@ class Watchdog {
     bool armed() const { return armed_; }
 
    private:
-    // INFO: hk 02aug26 it spins rather than call sys_reboot(), so the reset is a real WDT bite the
-    // next boot reports as DOG
     static void bite(int channel_id, void* user_data) {
         ARG_UNUSED(channel_id);
         ARG_UNUSED(user_data);
@@ -54,6 +48,6 @@ class Watchdog {
     bool armed_{false};
 };
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

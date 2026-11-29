@@ -1,5 +1,3 @@
-// Harness, not a test: a whole Go and a whole Bravo over the simulated link, both on the world's
-// clock.
 #ifndef SKYBLIP_TEST_SUPPORT_PAIRED_PRODUCTS_H
 #define SKYBLIP_TEST_SUPPORT_PAIRED_PRODUCTS_H
 
@@ -20,7 +18,6 @@ struct PairedProducts {
     BravoRig bravo{};
     PairedLink air{bravo.platform.link(), go.platform.central()};
     uint32_t& now_ms{go.now_ms};
-    // Every frame the Go wrote, in order, whatever the air did with it.
     std::vector<std::string> go_wrote{};
 
     struct Stored {
@@ -33,7 +30,6 @@ struct PairedProducts {
         start();
     }
 
-    // INFO: fc 12nov26 the X1 probes its parts as it is built, so Bravo's blob goes in before that
     explicit PairedProducts(const Stored& stored)
         : bravo([&stored](platform::host::MeshtrackerX1& platform) {
               keep(platform.key_value(), stored.bravo);
@@ -49,7 +45,6 @@ struct PairedProducts {
         return both;
     }
 
-    // INFO: fc 12nov26 empty when nothing is stored, which is how a case says no pin was kept
     static std::string stored_in(platform::host::KeyValueStore& store) {
         uint8_t blob[64] = {};
         size_t bytes = 0;
@@ -67,13 +62,11 @@ struct PairedProducts {
 
     void run_for(uint32_t span_ms) { go.run_for(span_ms); }
 
-    // The pilot opens the BRAVO page on the Go, where it scans.
     void open_page() {
         go.show(go::Page::Bravo);
         run_for(300);
     }
 
-    // The pilot picks the one listed and confirms it, and Bravo waits for its button.
     void ask() {
         open_page();
         REQUIRE(service().found_count() == 1);
@@ -89,14 +82,12 @@ struct PairedProducts {
         run_for(150);
     }
 
-    // Both presses, the Go's and Bravo's, and the health that tells the Go it is paired.
     void pair() {
         ask();
         press_bravo();
         run_for(2000);
     }
 
-    // INFO: fc 11nov26 each side's settings write waits for a write window, forced after 3 s
     void pair_and_store() {
         ask();
         press_bravo();
@@ -119,6 +110,6 @@ struct PairedProducts {
     }
 };
 
-}  // namespace skyblip
+}
 
 #endif

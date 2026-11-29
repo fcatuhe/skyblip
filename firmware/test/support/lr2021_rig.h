@@ -1,5 +1,3 @@
-// Harness, not a test: the LR2021 driver wired to its model, and a DF17 frame as the air carries
-// it.
 #ifndef SKYBLIP_TEST_SUPPORT_LR2021_RIG_H
 #define SKYBLIP_TEST_SUPPORT_LR2021_RIG_H
 
@@ -25,11 +23,11 @@ using simulator::mode_s_air;
 
 inline parts::Lr2021 lr2021_receiving(models::Lr2021& chip) {
     parts::Lr2021 radio = lr2021_for(chip);
-    (void)radio.begin(parts::lr2021::kDetectionThresholdDbm);
+    (void)radio.begin();
     (void)radio.start_receive();
     return radio;
 }
 
-}  // namespace skyblip
+}
 
 #endif

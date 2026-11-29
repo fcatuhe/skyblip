@@ -41,6 +41,6 @@ class Arc {
     int16_t half_sine_;
 };
 
-}  // namespace skyblip::flight
+}
 
 #endif

@@ -59,7 +59,6 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert users(:amelie).authenticate("secret-password")
   end
 
-  # A password changed because a session leaked must end that session.
   test "a new password signs the user out everywhere but here" do
     users(:amelie).sessions.create!
     elsewhere = users(:francois).sessions.create!
@@ -74,7 +73,6 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_not Session.exists?(elsewhere.id)
   end
 
-  # A leaked session may have connected an agent, so a new password must end that access too.
   test "a new password disconnects the user's agents" do
     tokens = connect(client_id: CLAUDE_CODE)
 

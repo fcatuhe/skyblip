@@ -1,4 +1,3 @@
-// Harness, not a test: the reference Traffic, and the clauses' sample code laying out an uplink.
 #ifndef SKYBLIP_PROTOCOLS_ADSL_TEST_CONFORMANCE_REFERENCE_H
 #define SKYBLIP_PROTOCOLS_ADSL_TEST_CONFORMANCE_REFERENCE_H
 
@@ -14,7 +13,6 @@ namespace skyblip::adsl::conformance {
 
 constexpr size_t kTxChipBytes = 2u * (wire::kSyncWordBytes + kFrameBytes);
 
-// INFO: fc 22nov26 G.1 offsets 64/72/86 hold FF/3FFF/1FF, packed with Python from E.2 and E.3.1
 inline constexpr uint8_t kIssue1EndpointFrame[24] = {
     0x00, 0x58, 0x03, 0x5D, 0xDD, 0x45, 0xA0, 0xAE, 0x9C, 0x66, 0x97, 0x94,
     0xFD, 0xDF, 0xF4, 0x5C, 0x22, 0x35, 0x15, 0x8E, 0x37, 0x50, 0xC3, 0xC2,
@@ -64,7 +62,6 @@ inline uint16_t chips_of(uint8_t byte) {
     return static_cast<uint16_t>((coded[0] << 8) | coded[1]);
 }
 
-// E.2's own sample implementation, transcribed, with the zero key the clause names for scrambling.
 inline void spec_xxtea(uint32_t* data, uint32_t words, const uint32_t* key, uint32_t rounds) {
     const uint32_t kDelta = 0x9E3779B9u;
     uint32_t next = data[0];
@@ -88,7 +85,6 @@ inline void spec_xxtea(uint32_t* data, uint32_t words, const uint32_t* key, uint
     }
 }
 
-// E.3.1's own sample implementation, transcribed.
 inline uint32_t spec_crc24(const uint8_t* data, size_t bytes) {
     const uint32_t kPolynomial = 0xFFFA0480u;
     uint32_t crc = 0;
@@ -102,7 +98,6 @@ inline uint32_t spec_crc24(const uint8_t* data, size_t bytes) {
     return crc >> 8;
 }
 
-// INFO: fc 13nov26 E.3.2 transcribed, reading element 11 as alpha^11 the way CCSDS 131.0 does
 inline uint8_t spec_multiply(uint8_t left, uint8_t right) {
     uint8_t product = 0;
     while (right != 0) {
@@ -142,10 +137,8 @@ inline void spec_reed_solomon(const uint8_t* data, uint8_t* parity) {
     std::memcpy(parity, remainder, kParity);
 }
 
-// INFO: fc 22nov26 F.2 for station 0x00FFFE on table 9, fields packed from bit 0 as B.3 counts
 constexpr uint8_t kStationHeader[5] = {0x04, 0x89, 0xFF, 0x3F, 0x00};
 
-// A G.3 Traffic Uplink laid out from D.1.1, E.1 to E.3, F.2 and G.3 alone, with the parity given.
 inline int spec_uplink(const Packet* traffic, int count, uint8_t network_header, bool fec,
                        uint8_t* packet) {
     uint8_t covered[223] = {network_header};

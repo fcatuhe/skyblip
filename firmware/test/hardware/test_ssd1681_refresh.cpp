@@ -1,6 +1,3 @@
-// The two-bank differential contract (previous image in 0x26, new in 0x24), the
-// non-blocking present/ready cycle, the rails down after every refresh but the wipe,
-// the periodic re-ink, and the hung-BUSY recovery.
 #include <cstring>
 #include <vector>
 
@@ -11,7 +8,6 @@
 
 using namespace skyblip;
 
-// A partial against an unknown glass diffs against garbage, so a session's first frame is full.
 TEST_CASE("ssd1681: the first present after begin() is a full refresh, whatever was asked" *
           doctest::test_suite("main")) {
     models::Ssd1681 chip;
@@ -28,7 +24,6 @@ TEST_CASE("ssd1681: the first present after begin() is a full refresh, whatever 
     CHECK_FALSE(chip.last_full);
 }
 
-// The rail is cut at power off, so both banks come up garbage: this frame needs neither.
 TEST_CASE("ssd1681: paint_black drives every pixel from white, on the partial waveform") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -38,13 +33,12 @@ TEST_CASE("ssd1681: paint_black drives every pixel from white, on the partial wa
     CHECK_FALSE(chip.last_full);
     REQUIRE(chip.ram_previous.size() == parts::Ssd1681Glass::kBytes);
     REQUIRE(chip.ram.size() == parts::Ssd1681Glass::kBytes);
-    for (uint8_t byte : chip.ram_previous) REQUIRE(byte == 0xFF);  // panel RAM 1 is white
+    for (uint8_t byte : chip.ram_previous) REQUIRE(byte == 0xFF);
     for (uint8_t byte : chip.ram) REQUIRE(byte == 0x00);
     CHECK(chip.framebuffer().count_black() ==
           parts::Ssd1681::kGlassWidth * parts::Ssd1681::kGlassHeight);
 }
 
-// The wipe is never the last frame: the page behind it spends the rails it left up.
 TEST_CASE("ssd1681: paint_black leaves the rails up, and the frame behind it takes them down") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -60,7 +54,6 @@ TEST_CASE("ssd1681: paint_black leaves the rails up, and the frame behind it tak
     CHECK_FALSE(chip.rails_on);
 }
 
-// A panel switched off under a wipe must not wear the bias while it waits.
 TEST_CASE("ssd1681: power_off() takes down the rails a wipe left up") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -72,7 +65,6 @@ TEST_CASE("ssd1681: power_off() takes down the rails a wipe left up") {
     CHECK_FALSE(chip.rails_on);
 }
 
-// The black is the session's first frame, so what follows it is a partial and not a second full.
 TEST_CASE("ssd1681: a paint_black leaves the glass known, and the page after it is a partial") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -84,10 +76,9 @@ TEST_CASE("ssd1681: a paint_black leaves the glass known, and the page after it 
     canvas.clear(true);
     driver.present(canvas, ports::Refresh::Partial, 1000);
     CHECK_FALSE(chip.last_full);
-    for (uint8_t byte : chip.ram_previous) REQUIRE(byte == 0x00);  // the black it was left on
+    for (uint8_t byte : chip.ram_previous) REQUIRE(byte == 0x00);
 }
 
-// The simulator draws this: a partial that changed no pixel is invisible on glass.
 TEST_CASE("ssd1681: the panel says which refresh is in flight, and for how long") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -127,9 +118,6 @@ TEST_CASE("ssd1681: present() rewrites the previous-image bank so the panel diff
     second.set_pixel(20, 20, true);
     driver.present(second, ports::Refresh::Partial, 5000);
 
-    // Bank 0x26 must hold what the glass shows (the first frame) and bank
-    // 0x24 the new one, both in panel polarity. A stale or empty 0x26 is the
-    // classic partial-update ghosting bug.
     REQUIRE(chip.ram_previous.size() == parts::Ssd1681Glass::kBytes);
     REQUIRE(chip.ram.size() == parts::Ssd1681Glass::kBytes);
     parts::Ssd1681Glass glass;
@@ -139,7 +127,6 @@ TEST_CASE("ssd1681: present() rewrites the previous-image bank so the panel diff
     CHECK_FALSE(glass.get_pixel(20, 20));
 }
 
-// GxEPD2 writeImageForFullRefresh: the wash reads both banks, and old against new adds inversions.
 TEST_CASE("ssd1681: a full refresh puts the new frame in both banks, not the old one in 0x26") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -159,7 +146,6 @@ TEST_CASE("ssd1681: a full refresh puts the new frame in both banks, not the old
     CHECK(chip.ram_previous == chip.ram);
 }
 
-// Waveshare and ESPHome move VBD off the transition LUT for partials; at 0x05 the border greys.
 TEST_CASE("ssd1681: the border follows the waveform on a wash and is held at VCOM on a partial") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -176,7 +162,6 @@ TEST_CASE("ssd1681: the border follows the waveform on a wash and is held at VCO
     CHECK(chip.border == 0x80);
 }
 
-// Ink migrates under the bias a powered panel holds, and in the sun it migrates fast.
 TEST_CASE("ssd1681: every refresh ends with the rails down, the partial as well as the wash") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -199,7 +184,6 @@ TEST_CASE("ssd1681: every refresh ends with the rails down, the partial as well 
     CHECK_FALSE(chip.rails_on);
 }
 
-// Rails down is not deep sleep: the panel keeps its registers, so the next partial needs no reset.
 TEST_CASE("ssd1681: a run of partials costs one reset, not one per refresh") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -232,8 +216,6 @@ TEST_CASE("ssd1681: present() is non-blocking and ready() settles the panel with
     CHECK(driver.ready(0));
     driver.present(canvas, ports::Refresh::Full, 1000);
 
-    // Not ready before the panel can plausibly have finished, even though the
-    // model's BUSY pin is already low.
     CHECK_FALSE(driver.ready(1000));
     CHECK_FALSE(driver.ready(1000 + parts::Ssd1681::kReadyAfterFullMs - 1));
 
@@ -282,13 +264,11 @@ TEST_CASE("ssd1681: a hung BUSY line times out, re-initialises, and forces the n
     CHECK(driver.ready(5000 + parts::Ssd1681::kBusyTimeoutMs));
     CHECK(chip.reset_pulses > resets_before);
 
-    // The glass is unknown after the recovery: the next present must be full.
     chip.busy_stuck = false;
     driver.present(canvas, ports::Refresh::Partial, 20000);
     CHECK(chip.last_full);
 }
 
-// The rails are the thing to get down on a panel that wedged mid-refresh, and RES# does it.
 TEST_CASE("ssd1681: the panel a hung BUSY left mid-refresh is re-initialised with its rails down") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -324,7 +304,6 @@ TEST_CASE(
     CHECK(chip.last_full);
 }
 
-// Deep sleep is the switched-off state now, so nothing about the last waveform may refuse it.
 TEST_CASE("ssd1681: power_off() sleeps the panel whatever waveform ran last") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -341,7 +320,6 @@ TEST_CASE("ssd1681: power_off() sleeps the panel whatever waveform ran last") {
     CHECK_FALSE(chip.rails_on);
 }
 
-// The path the shutdown actually takes: a full park frame, and then it may sleep.
 TEST_CASE("ssd1681: power_off() after the full park frame leaves nothing powered") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -377,7 +355,6 @@ TEST_CASE("ssd1681: power_off() parks a sleeping panel without touching it twice
 namespace {
 constexpr int kPeriod = parts::Ssd1681::kReinkPeriodPartials;
 
-// The radar that greyed in flight: a ring that never changes, and a blip that moves every frame.
 parts::Ssd1681Glass radar_frame(int frame) {
     parts::Ssd1681Glass canvas;
     canvas.clear(true);
@@ -409,9 +386,8 @@ uint32_t start_on_a_full(parts::Ssd1681& driver) {
     refresh_to_ready(driver, 0);
     return 5000;
 }
-}  // namespace
+}
 
-// Pixels a partial leaves unchanged get no drive and grey a little on every refresh.
 TEST_CASE("ssd1681: one partial in kReinkPeriodPartials drives every pixel to its colour again") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -430,7 +406,6 @@ TEST_CASE("ssd1681: one partial in kReinkPeriodPartials drives every pixel to it
     CHECK(previous_is_the_inverse_of_new(chip));
 }
 
-// The re-ink frame is the glass the next partial diffs against, not its inverse.
 TEST_CASE("ssd1681: the partial after a re-ink diffs against the frame the re-ink showed") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -445,7 +420,6 @@ TEST_CASE("ssd1681: the partial after a re-ink diffs against the frame the re-in
     CHECK(chip.ram_previous == reinked);
 }
 
-// A full refresh drives every pixel, so the count starts over.
 TEST_CASE("ssd1681: a full refresh restarts the count to the next re-ink") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -458,7 +432,6 @@ TEST_CASE("ssd1681: a full refresh restarts the count to the next re-ink") {
     present_without_reink(driver, chip, kPeriod + 1, kPeriod - 1, now_ms + 5000);
 }
 
-// A wipe drives every pixel black and the page behind it drives every white, a re-ink in two.
 TEST_CASE("ssd1681: a wipe restarts the count to the next re-ink") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = driver_for(chip);
@@ -469,4 +442,21 @@ TEST_CASE("ssd1681: a wipe restarts the count to the next re-ink") {
     CHECK(driver.ready(now_ms + parts::Ssd1681::kReadyAfterPartialMs));
 
     present_without_reink(driver, chip, kPeriod, kPeriod - 1, now_ms + 1000);
+}
+
+TEST_CASE(
+    "ssd1681: a redrive drives every pixel at once and restarts the count to the next re-ink") {
+    models::Ssd1681 chip;
+    parts::Ssd1681 driver = driver_for(chip);
+    uint32_t now_ms = start_on_a_full(driver);
+
+    now_ms = present_without_reink(driver, chip, 1, 3, now_ms);
+    driver.present(radar_frame(3), ports::Refresh::Redrive, now_ms);
+    CHECK_FALSE(chip.last_full);
+    CHECK(previous_is_the_inverse_of_new(chip));
+    CHECK(std::memcmp(chip.framebuffer().data(), radar_frame(3).data(),
+                      parts::Ssd1681Glass::kBytes) == 0);
+    CHECK(driver.ready(now_ms + parts::Ssd1681::kReadyAfterPartialMs));
+
+    present_without_reink(driver, chip, 4, kPeriod - 1, now_ms + 1000);
 }

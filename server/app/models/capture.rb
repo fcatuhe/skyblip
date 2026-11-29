@@ -3,7 +3,6 @@ class Capture < CapturesRecord
 
   DEVICE = /\A(?:go|bravo)-\h{1,8}\z/
   BROWSER = /\A[0-9A-HJKMNP-TV-Z]{8}\z/
-  # INFO: fc 15nov26 a full ring is 28,900 records, about 7 MB of NDJSON and under 1 MB gzipped
   MAX_BYTES = 4.megabytes
 
   enum :profile, %w[full power_run flight_run].index_by(&:itself), suffix: true, validate: true
@@ -39,7 +38,6 @@ class Capture < CapturesRecord
       self.kept_until = Time.current + lifetime
     end
 
-    # INFO: fc 15nov26 a full capture holds positions and other aircraft, a run holds the device's power alone
     def lifetime
       full_profile? ? Rails.configuration.x.tracker_lifetime : Rails.configuration.x.retention
     end

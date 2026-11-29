@@ -116,6 +116,8 @@ enum class Reason : uint8_t {
     NoAnswer = 60,
     LinkLost = 61,
     UnknownProtocol = 62,
+    WindowClosed = 63,
+    NotOwnFlarm = 64,
 };
 
 namespace acknowledgement_key {
@@ -142,6 +144,7 @@ enum : uint32_t {
     kAlarmFromGo = 13,
     kAnnunciatorFitted = 14,
     kPairedTag = 15,
+    kFlarmId = 16,
 };
 }
 
@@ -158,6 +161,7 @@ enum : uint32_t {
     kOwnTransponderCallsign = 10,
     kOwnTransponderCategory = 11,
     kNoTx = 12,
+    kOwnFlarm = 13,
 };
 }
 
@@ -491,6 +495,13 @@ enum : uint32_t {
     kDismissedAnnouncement = 21,
     kGnssStage = 22,
     kSatellites = 23,
+    kUtcSource = 24,
+    kLatitude1e7 = 25,
+    kLongitude1e7 = 26,
+    kPositionAgeMs = 27,
+    kAltitudeM = 28,
+    kSpeedQ = 29,
+    kTrackC9 = 30,
 };
 }
 
@@ -686,7 +697,7 @@ constexpr uint64_t host_keys(Command command) {
         case Command::Identity:
             return 0x1;
         case Command::Set:
-            return 0xFF9F;
+            return 0x1FF9F;
         case Command::Dfu:
         case Command::Erase:
         case Command::Capture:

@@ -1,4 +1,3 @@
-// INFO: fc 14nov26 own-ship transmit policy, ADS-L 4 SRD-860 issue 2 §C.5, §D.3 and §G.1.16
 #ifndef SKYBLIP_CORE_TIMING_TRANSMIT_H
 #define SKYBLIP_CORE_TIMING_TRANSMIT_H
 
@@ -17,14 +16,11 @@ class Transmitter {
    public:
     static constexpr uint32_t kAirTimeMs = adsl::kAirTimeMs;
     static constexpr uint32_t kStatusPeriodS = adsl::kStatusPeriodS;
-    // INFO: fc 13nov26 each unit's cycle starts on an even second, c = 2 * (serial % 10)
     static constexpr uint32_t kCycleS = 20;
     static constexpr uint32_t kPositionOffsetsS[2] = {0, 9};
     static constexpr uint32_t kStatusOffsetsS[2] = {2, 11};
-    // INFO: fc 13nov26 the name is skyBlip's, so it keeps to slot 1's tail, empty of ADS-L today
     static constexpr uint32_t kCallsignOffsetsS[2] = {4, 14};
     static constexpr int kCallsignSlot = 1;
-    // INFO: fc 13nov26 a burst that missed its second tries the same channel two seconds on
     static constexpr uint32_t kRetryStepS = 2;
     static constexpr int32_t kFixMaxAgeMs = adsl::kFixMaxAgeMs;
 
@@ -37,59 +33,42 @@ class Transmitter {
         uint32_t frequency_hz{0};
         Payload payload{Payload::Position};
         bool over_budget{false};
-        // INFO: fc 22nov26 a position owed here whose fix or climb would be too old on air, at
-        // at_ms
         bool stale{false};
-        // INFO: fc 22nov26 drawn again because its fix or climb came after the instant first drawn
         bool redrawn{false};
     };
 
-    // INFO: fc 22nov26 navigation in hand before every instant, for a caller that names no arrival
     static constexpr int32_t kNavigationInHandEarlyMs = -1000000;
-    // INFO: fc 19nov26 a redrawn instant leaves the channel check its listen before it
     static constexpr int kRedrawLeadMs = static_cast<int>((PoliteAccess::kCcaLeadUs + 999) / 1000);
 
     void configure(uint32_t address) { address_ = address; }
 
-    // INFO: fc 22nov26 navigation_lag_ms is the older of fix and climb behind utc_s, negative
-    // inside it
     Attempt attempt(const SlotPlan& plan, uint32_t utc_s, uint32_t now_ms, bool airborne,
                     int32_t navigation_lag_ms, Payload payload,
                     int32_t navigation_in_hand_ms = kNavigationInHandEarlyMs) const;
-    // INFO: fc 13nov26 the first burst the dwell owes, in Payload order
     Attempt attempt(const SlotPlan& plan, uint32_t utc_s, uint32_t now_ms, bool airborne,
                     int32_t navigation_lag_ms) const;
 
     void sent(uint32_t utc_s, uint32_t now_ms, Payload payload = Payload::Position);
 
-    // INFO: fc 18nov26 so the frame ends inside G.1.16's 500 ms: air time and SetTx slack
     static constexpr int32_t kFixAgeAllowanceMs =
         static_cast<int32_t>(kAirTimeMs) + kCompletionAllowanceMs;
-    // INFO: fc 18nov26 G.1.16: a solution goes on air at most 500 ms after it was solved
     static bool fresh(int32_t fix_age_ms) {
         return fix_age_ms <= kFixMaxAgeMs - kFixAgeAllowanceMs;
     }
 
     uint32_t sent_count() const { return sent_; }
     const AirTime& air_time() const { return air_time_; }
-    // INFO: fc 13nov26 the second alone picks the channel: A in an even second, B in an odd one
     static int slot_in(uint32_t utc_s) { return static_cast<int>(utc_s & 1u); }
-    // INFO: fc 13nov26 the Status takes the channel the second's position leaves free
     static int extra_slot_in(uint32_t utc_s) { return 1 - slot_in(utc_s); }
     static int channel_of(Payload payload, uint32_t utc_s);
     uint32_t cycle_start() const;
     bool turn(Payload payload, uint32_t utc_s, bool airborne) const;
     bool retry(Payload payload, uint32_t utc_s, bool airborne) const;
-    // INFO: fc 13nov26 turns that ended unsent as utc_s opens, each counted once
     uint32_t give_up(uint32_t utc_s, bool airborne, bool named);
-    // INFO: fc 17nov26 the dwell's window cut to the direct slot, or past it for the name
     static Window window_of(Payload payload, int slot);
     static int last_instant(Payload payload, int slot);
-    // INFO: fc 22nov26 C.5 ends it in its window, G.1.16 within 500 ms of a position's fix
     static int last_key(Payload payload, int slot, int32_t fix_lag_ms);
-    // INFO: fc 13nov26 the turn utc_s acts for: its own, or the one a retry in it is for
     uint32_t turn_of(Payload payload, uint32_t utc_s, bool airborne) const;
-    // INFO: fc 14nov26 EN 300 220-1 5.21.3.2 3): a deferral's draw, hashed from address and instant
     uint32_t deferral_draw(uint64_t busy_at_us) const;
 
    private:
@@ -99,9 +78,7 @@ class Transmitter {
     uint32_t cycle_second(uint32_t utc_s) const;
     bool scheduled_on(int slot, uint32_t utc_s, bool airborne) const;
     bool due(Payload payload, const SlotPlan& plan, uint32_t utc_s, bool airborne) const;
-    // INFO: fc 20nov26 hashed on address and second, so two aircraft never collide every second
     int instant_in(Payload payload, int slot, uint32_t utc_s) const;
-    // INFO: fc 19nov26 drawn like instant_in over what of the window the late fix leaves
     std::optional<int> redrawn_in(int slot, uint32_t utc_s, int32_t navigation_lag_ms,
                                   int32_t navigation_in_hand_ms) const;
 
@@ -111,7 +88,7 @@ class Transmitter {
     uint32_t last_utc_s_[kPayloads]{};
     bool ever_sent_[kPayloads]{};
     uint32_t closed_s_{0};
-    // INFO: fc 13nov26 the first second this transmitter acted in: no turn before it is retried
+    bool closed_airborne_{false};
     uint32_t first_s_{0};
     bool started_{false};
 };
@@ -131,6 +108,6 @@ static_assert(Transmitter::kCallsignOffsetsS[0] % 2 == 0 &&
                   Transmitter::kCallsignOffsetsS[1] % 2 == 0,
               "the name sits in an even second, where the position is on A and B is ours alone");
 
-}  // namespace skyblip::timing
+}
 
 #endif

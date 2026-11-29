@@ -17,8 +17,6 @@
 
 namespace skyblip::common {
 
-// INFO: fc 20nov26 below the low-battery warning a change is refused at the door and a pending one
-// is held dirty, never dropped
 class ConfigLinkService : public runtime::Service {
    public:
     static constexpr const char* kSettingsKey = "settings";
@@ -50,7 +48,6 @@ class ConfigLinkService : public runtime::Service {
     void adopt_install_trust();
     void load_identity();
     void tick(uint32_t now_ms) override;
-    // INFO: fc 19nov26 a reply or a write goes a pass at a time, and a frame wakes the rest
     uint32_t due_in_ms(uint32_t now_ms) const override;
 
     void set_product_name(const char* product_name) { product_name_ = product_name; }
@@ -58,15 +55,11 @@ class ConfigLinkService : public runtime::Service {
     ConfigService& config() { return config_; }
     const timing::DurableWriteWindow& durable_writes() const { return writes_; }
 
-    // INFO: fc 20nov26 counted once per change, so the number reads as changes waiting for a
-    // charger
     uint32_t refused_writes() const { return refused_; }
     uint32_t failed_writes() const { return failed_; }
     settings::Fallback settings_fallback() const { return fallback_; }
     bool holding_for_power() const { return held_; }
 
-    // INFO: fc 20nov26 the shutdown skips the write window, never the power rule, so a deliberate
-    // power-off keeps the pilot's last change
     void flush_settings(uint32_t now_ms);
 
     void install();
@@ -88,7 +81,6 @@ class ConfigLinkService : public runtime::Service {
     void publish_upload_verdict();
     void publish_link();
 
-    // INFO: fc 18oct26 a Bluetooth that never came up is asked once a second, not every pass
     static constexpr uint32_t kAdvertiseRetryPeriodMs = 1000;
     static constexpr size_t kBlobBytes = 64;
 
@@ -136,7 +128,6 @@ class ConfigLinkService : public runtime::Service {
     bool advertised_{false};
     bool advertise_asked_{false};
     uint32_t advertise_asked_ms_{0};
-    // INFO: fc 18oct26 an activated unit's unlock page is placed like the settings, outside a dwell
     timing::DurableWriteWindow unlock_writes_{};
     timing::DurableWriteWindow writes_{};
     timing::DurableWriteWindow browser_writes_{};
@@ -150,8 +141,6 @@ class ConfigLinkService : public runtime::Service {
     uint32_t failed_{0};
     bool held_{false};
     bool loaded_{false};
-    // INFO: fc 20nov26 a change stepped back to what flash holds writes nothing, which keeps NVS
-    // garbage collection rare
     uint8_t stored_[kBlobBytes]{};
     size_t stored_bytes_{0};
     bool newer_kept_{false};
@@ -167,6 +156,6 @@ class ConfigLinkService : public runtime::Service {
     bool reported_{false};
 };
 
-}  // namespace skyblip::common
+}
 
 #endif

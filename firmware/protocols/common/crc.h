@@ -6,7 +6,6 @@
 
 namespace skyblip::wire {
 
-// INFO: fc 13nov26 ADS-L E.3.1 and Mode S parity share generator 0x1FFF409, shifted left by 7
 constexpr uint32_t crc24_pass(uint32_t crc, uint8_t byte) {
     const uint32_t kPolynomial = 0xFFFA0480u;
     crc |= byte;

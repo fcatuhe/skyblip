@@ -1,4 +1,3 @@
-// What the device signs in the hand as it comes on and as it goes off, read pass by pass.
 #include "core/indication/sign.h"
 #include "doctest/doctest.h"
 
@@ -32,7 +31,7 @@ Played play(const Sign& sign, uint32_t from_ms) {
     return played;
 }
 
-}  // namespace
+}
 
 TEST_CASE("sign: on is one green pulse, felt as it is lit" * doctest::test_suite("main")) {
     const Played played = play(kSignOn, 0);

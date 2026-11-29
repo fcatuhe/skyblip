@@ -23,4 +23,4 @@ int bluetooth_name(char* out, int capacity, const char* product,
     return written;
 }
 
-}  // namespace skyblip::bravo
+}

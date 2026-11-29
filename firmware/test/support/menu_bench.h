@@ -1,4 +1,3 @@
-// Harness, not a test: the menu editor on a clock the case advances, its values applied.
 #ifndef SKYBLIP_TEST_SUPPORT_MENU_BENCH_H
 #define SKYBLIP_TEST_SUPPORT_MENU_BENCH_H
 
@@ -16,7 +15,6 @@ inline MenuValues default_menu_values() {
     return values;
 }
 
-// The editor with a clock the case advances, and the values it hands back applied.
 struct Bench {
     MenuEditor editor;
     MenuValues values{default_menu_values()};
@@ -37,13 +35,11 @@ struct Bench {
         return seen;
     }
 
-    // A tap of the pad: the focus moves down a row.
     MenuAction move() {
         editor.pad(now_ms);
         return run(100);
     }
 
-    // A press of the button: the focused row is acted on, and again on every further press.
     MenuAction change() {
         editor.button(now_ms);
         return run(100);
@@ -51,14 +47,27 @@ struct Bench {
 
     int rows() const { return editor.menu().row_count; }
 
-    // A row of the AIRCRAFT menu is reached through the settings row that opens it.
     void focus_on(MenuRow row) {
         if (!editor.aircraft() && menu_row_index(aircraft_menu(), row) >= 0) {
             walk_to(MenuRow::Aircraft);
             REQUIRE(change() == MenuAction::Moved);
             REQUIRE(editor.aircraft());
         }
+        if (!editor.flarm() && menu_row_index(flarm_menu(), row) >= 0) {
+            walk_to(MenuRow::Flarm);
+            REQUIRE(change() == MenuAction::Moved);
+            REQUIRE(editor.flarm());
+        }
         walk_to(row);
+    }
+
+    MenuAction type(const char* digits) {
+        MenuAction last = MenuAction::None;
+        for (int i = 0; digits[i] != 0; i++) {
+            while (editor.text()[editor.cursor()] != digits[i]) move();
+            last = change();
+        }
+        return last;
     }
 
     void walk_to(MenuRow row) {
@@ -67,6 +76,6 @@ struct Bench {
     }
 };
 
-}  // namespace skyblip::go
+}
 
 #endif

@@ -1,4 +1,3 @@
-// The transmit gate on a flying Go: each requirement, on the radio and receiver behind it.
 #include <cstdint>
 
 #include "core/diagnostics/payload.h"
@@ -18,13 +17,12 @@ const timing::TransmitGate& gate_of(simulator::Simulator& simulator) {
     return simulator.product().state().transmit;
 }
 
-// INFO: fc 19nov26 a pass every 100 ms through the seconds from first_s, as the loop runs
 void tick_seconds(Armings& armings, uint32_t first_s, uint32_t seconds) {
     for (uint32_t second = first_s; second < first_s + seconds; second++)
         for (int phase_ms = 0; phase_ms < 1000; phase_ms += 100) armings.tick_in(second, phase_ms);
 }
 
-}  // namespace
+}
 
 TEST_CASE(
     "rf gate: a Go with a settled 2 Hz fix, an edge and a radio transmits, and names nothing") {
@@ -39,7 +37,6 @@ TEST_CASE(
           0);
 }
 
-// D.3 listens on the channel readings, so a radio that stops taking them cannot listen.
 TEST_CASE(
     "rf gate: a radio that stops answering stops the bursts at once and reads RADIO 10 s on") {
     simulator::Simulator simulator;
@@ -60,7 +57,6 @@ TEST_CASE(
     CHECK(gate_of(simulator).shown() == timing::NoTx::Radio);
 }
 
-// G.1.1 and G.1.16 hold only for a receiver solving twice a second on .000 and .500.
 TEST_CASE("rf gate: a receiver that will not take 2 Hz never transmits, and reads GNSS") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -73,7 +69,6 @@ TEST_CASE("rf gate: a receiver that will not take 2 Hz never transmits, and read
     CHECK(count_payloads(simulator.world().air(), adsl::Packet::kPayloadTypePosition) == 0);
 }
 
-// The device still reads the pulse locked for 3 s, but no burst is timed from so old an edge.
 TEST_CASE("rf gate: a PPS lost closes the gate on the first second without an edge") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -101,7 +96,6 @@ TEST_CASE("rf gate: a PPS lost closes the gate on the first second without an ed
     CHECK(gate_of(simulator).shown() == timing::NoTx::None);
 }
 
-// A stamp off .000 and .500 names no quarter the receiver solved twice a second on.
 TEST_CASE("rf gate: a solution named off the half seconds holds the bursts") {
     Armings armings;
     armings.ready_to_transmit(100);
@@ -169,7 +163,6 @@ TEST_CASE("rf gate: a radio that enters no dwell is not answering") {
     CHECK(armings.state.transmit.unmet() == timing::NoTx::Radio);
 }
 
-// The radio only listens once the unit has a serial, so the wait before it is not a radio fault.
 TEST_CASE("rf gate: an activation after a long wait is no radio fault") {
     Armings armings;
     armings.state.activation.serial.reset();
@@ -190,9 +183,8 @@ ports::RfPlan first_with_burst(const Armings& armings) {
     return ports::RfPlan{};
 }
 
-}  // namespace
+}
 
-// The bursts stop on the pass a requirement fails, the one already handed to the executor too.
 TEST_CASE("rf gate: a burst already armed is withdrawn on the pass the gate closes") {
     Armings armings;
     armings.ready_to_transmit(1000);
@@ -209,7 +201,6 @@ TEST_CASE("rf gate: a burst already armed is withdrawn on the pass the gate clos
     CHECK(armings.rf.with_tx == 1);
 }
 
-// A burst the executor already listens for stays its own, and a busy channel then re-arms nothing.
 TEST_CASE("rf gate: a burst found busy after the gate closed is not armed again") {
     Armings armings;
     armings.ready_to_transmit(1000);
@@ -228,7 +219,6 @@ TEST_CASE("rf gate: a burst found busy after the gate closed is not armed again"
     CHECK(armings.state.air.tx_deferred == 0);
 }
 
-// A turn the gate kept off the air is no turn given up: tx_given_up counts what was owed.
 TEST_CASE("rf gate: turns the gate holds back are not counted as given up") {
     Armings armings;
     armings.ready_to_transmit(1000);
@@ -262,7 +252,6 @@ TEST_CASE("rf gate: a dwell the gate kept quiet records gate_closed, not off sch
     CHECK(off_schedule == 0);
 }
 
-// A transient SPI timeout costs one dwell, not three seconds of positions.
 TEST_CASE(
     "rf gate: dwells refused 3 s apart are transients, two inside 3 s a radio not answering") {
     Armings armings;

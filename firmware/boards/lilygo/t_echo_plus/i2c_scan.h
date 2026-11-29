@@ -12,7 +12,6 @@
 
 namespace skyblip::boards::t_echo_plus {
 
-// INFO: fc 20nov26 the PCF8563 RTC, fitted and deliberately undriven
 constexpr uint8_t kRtcAddress = 0x51;
 
 constexpr const char* i2c_role(uint8_t address) {
@@ -32,6 +31,6 @@ inline void scan_i2c(io::I2c& bus, ports::Inventory& inventory) {
     inventory.rtc_fitted = inventory.has_i2c_address(kRtcAddress);
 }
 
-}  // namespace skyblip::boards::t_echo_plus
+}
 
 #endif

@@ -54,7 +54,6 @@ RecordStore::Tail RecordStore::tail_of(uint32_t sector, uint32_t session_id) {
     return tail;
 }
 
-// INFO: fc 20sep26 no CRC on a diagnostics slot: only the end marker says the tail is whole
 RecordStore::Tail RecordStore::diagnostics_tail_of(uint32_t sector) {
     Tail tail{};
     tail.records = frontier_slot(sector);
@@ -114,7 +113,7 @@ Append RecordStore::claim_sector(uint32_t session_id) {
     const store::Claim claim = pool_.allocator().claim(owner_, session_id);
     spare_ready_ = false;
     if (!claim.granted) return Append::NoSector;
-    if (!claim.erased && !pool_.erase(claim.sector)) return Append::Fault;
+    if (!claim.erased && !pool_.erase(claim.sector)) return abandon(claim.sector);
     ring_.restore(claim.sector, 0);
 
     store::SectorHeader header{};
@@ -123,18 +122,23 @@ Append RecordStore::claim_sector(uint32_t session_id) {
     header.session_id = session_id;
     header.record_bytes = static_cast<uint8_t>(kStoreRecordBytes);
     header.session_start = claim.session_start;
-    if (!pool_.write_header(claim.sector, header)) return Append::Fault;
+    if (!pool_.write_header(claim.sector, header)) return abandon(claim.sector);
 
     claimed_ = true;
     claimed_session_ = session_id;
     return Append::Ok;
 }
 
-// INFO: fc 20sep26 the claim waits for the first record: opening a session must not touch flash
+Append RecordStore::abandon(uint32_t sector) {
+    pool_.allocator().abandon(sector);
+    return Append::Fault;
+}
+
 void RecordStore::begin_session(uint32_t session_id) {
     session_id_ = session_id;
     writing_ = true;
     session_records_ = 0;
+    pool_.allocator().open_session(owner_, session_id);
     lost_sectors_seen_ = pool_.allocator().lost_sectors(owner_);
     claimed_ = false;
 }
@@ -155,7 +159,6 @@ Append RecordStore::append(const uint8_t* records, uint32_t count, uint32_t now_
     return Append::Ok;
 }
 
-// INFO: fc 03oct26 a claim writes one record, so a rotation's gap lands where it always did
 uint32_t RecordStore::run_slots() const {
     if (!claimed_ || ring_.sector_exhausted()) return 1;
     const uint32_t first = ring_.slot();
@@ -208,6 +211,7 @@ void RecordStore::begin_erase() {
     if (!available_) return;
     erasing_ = true;
     erase_next_ = 0;
+    reading_.overtaken = reading_.active;
 }
 
 bool RecordStore::erasable(uint32_t sector) const {
@@ -336,6 +340,11 @@ void RecordStore::answer_ended(const events::Peer& peer, uint32_t session_id, ui
 void RecordStore::continue_read() {
     while (reading_.active && !pool_.holding()) {
         const events::Peer peer = reading_.peer;
+        if (reading_.overtaken) {
+            reading_.active = false;
+            acknowledge(peer, false, link::Reason::Busy);
+            return;
+        }
         skip_recycled();
         if (reading_.window.chunks == 0) {
             reading_.active = false;
@@ -359,12 +368,10 @@ void RecordStore::continue_read() {
     }
 }
 
-// INFO: fc 17nov26 a record keeps its index while the ring recycles the sectors before it
 uint32_t RecordStore::first_kept(uint32_t session_id) const {
     return pool_.allocator().recycled_sectors(owner_, session_id) * ring_.slots_per_sector();
 }
 
-// INFO: fc 17nov26 a window takes several passes, and the ring may recycle its front between two
 void RecordStore::skip_recycled() {
     const comms::LogWindow& window = reading_.window;
     const uint32_t first = first_kept(reading_.session);
@@ -391,4 +398,4 @@ bool RecordStore::read_records(uint32_t session_id, uint32_t from, int count) {
     return true;
 }
 
-}  // namespace skyblip::common
+}

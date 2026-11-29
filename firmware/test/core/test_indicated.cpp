@@ -1,4 +1,3 @@
-// What the glass shows of a rate measured once a second: the same number, damped.
 #include "core/flight/indicated.h"
 #include "doctest/doctest.h"
 
@@ -15,7 +14,7 @@ IndicatedRate settled_at(int32_t rate) {
     return indicated;
 }
 
-}  // namespace
+}
 
 TEST_CASE("indicated: the first reading is shown as measured, with nothing to blend it with") {
     IndicatedRate indicated;
@@ -33,7 +32,6 @@ TEST_CASE("indicated: a step at one reading a second shows a third, then 70%, th
     CHECK(indicated.value() == 1000);
     second();
     second();
-    // 3000 * (1 - (2/3)^3)
     CHECK(indicated.value() == 2111);
     for (int i = 0; i < 4; i++) second();
     CHECK(indicated.value() == doctest::Approx(2824).epsilon(0.002));
@@ -65,7 +63,6 @@ TEST_CASE("indicated: the damping is time, so a two-second cadence settles like 
 TEST_CASE("indicated: a reading after a long silence mostly replaces what was shown") {
     IndicatedRate indicated = settled_at(0);
     indicated.observe(1200, 11 * kSecondMs);
-    // ten seconds against two of damping: five sixths of the way
     CHECK(indicated.value() == 1000);
 }
 

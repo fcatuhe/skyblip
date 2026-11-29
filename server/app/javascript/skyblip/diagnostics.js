@@ -1,4 +1,3 @@
-// INFO: fc 22nov26 the record tables are generated in diagnostics_layout.js, the NDJSON ports blip_ndjson.py, and test_diagnostics.mjs holds both to Python
 import { DIAGNOSTICS_LAYOUT } from '#skyblip/diagnostics_layout';
 
 export const RECORD_BYTES = 24;
@@ -71,7 +70,6 @@ export function decodeChunk(raw, firstIndex) {
   return out;
 }
 
-// INFO: fc 12nov26 a diagnostics record carries no CRC, so the last of a session cut by a power loss may be torn
 export function sessionLines(session, records) {
   const lines = [{
     type: 'session', log: LOG, session: session.session, records: session.records,
@@ -88,7 +86,6 @@ export function isNote(line) {
   return line.type === 'session' || line.type === 'torn';
 }
 
-// INFO: fc 12nov26 Python's json.dumps spacing, so a download diffs clean against a file blip.py fetched
 export function ndjson(lines) {
   return lines.map(line => `{${Object.entries(line).map(([key, value]) => `${JSON.stringify(key)}: ${JSON.stringify(value)}`).join(', ')}}\n`).join('');
 }

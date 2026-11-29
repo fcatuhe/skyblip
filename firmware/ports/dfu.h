@@ -60,7 +60,6 @@ enum class StagedCheck : uint8_t {
     Undigested = 4,
 };
 
-// INFO: fc 13nov26 MCUboot's BOOT_SWAP_TYPE_* numbers, with Unknown for a read that failed
 enum class SwapType : uint8_t {
     Unknown = 0,
     None = 1,
@@ -81,10 +80,8 @@ class Dfu {
    public:
     virtual ~Dfu() = default;
 
-    // INFO: fc 13nov26 marks slot 1 for a test swap only once its whole image matches its digest
     virtual SwapRequest request_swap() { return {}; }
     virtual StagedCheck check_staged() { return StagedCheck::Unchecked; }
-    // INFO: fc 07sep26 one-shot swap: an image that never calls confirm() is reverted next boot
     virtual void trigger() = 0;
 
     virtual bool confirm() { return true; }
@@ -94,35 +91,27 @@ class Dfu {
     virtual bool staged_version(ImageVersion&) { return false; }
     virtual bool running_key(SigningKeyHash&) { return false; }
     virtual bool staged_key(SigningKeyHash&) { return false; }
-    // INFO: fc 15nov26 the KEYHASH of every key MCUboot verifies against, read off its own image
     virtual bool bootloader_keys(BootloaderKeys&) { return false; }
 
-    // INFO: fc 03oct26 the bootloader's rule, built into both images: a release refuses an older
-    // one
     virtual bool downgrade_allowed() const { return false; }
-    // INFO: fc 18oct26 a release build is the one that refuses downgrades, told to the server only
     virtual bool release_build() const { return false; }
 
-    // INFO: fc 03oct26 base and full images of a release share a version, not a hash
     virtual bool running_hash(ImageHash&) { return false; }
     virtual bool staged_hash(ImageHash&) { return false; }
 
     virtual RecoveryPath recovery_path() const { return RecoveryPath::Rebooted; }
     virtual RecoveryPath enter_recovery() { return recovery_path(); }
 
-    // INFO: fc 16nov26 slot0, where a .uf2 from Briefing leaves its install trust record
     virtual uint32_t running_slot_bytes() { return 0; }
-    virtual bool read_running_slot(uint32_t /*offset*/, uint8_t* /*out*/, size_t /*bytes*/) {
-        return false;
-    }
-    virtual bool erase_running_slot_page(uint32_t /*offset*/) { return false; }
+    virtual bool read_running_slot(uint32_t, uint8_t*, size_t) { return false; }
+    virtual bool erase_running_slot_page(uint32_t) { return false; }
 
-    // INFO: fc 26sep26 the SMP hook runs on another thread and reads only what was published
     virtual void publish_upload_allowed(bool) {}
+    virtual void publish_approved_version(const ImageVersion&) {}
     virtual bool upload_finished() { return false; }
     virtual void forget_upload() {}
 };
 
-}  // namespace skyblip::ports
+}
 
 #endif

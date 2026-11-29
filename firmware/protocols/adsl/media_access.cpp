@@ -32,4 +32,4 @@ AccessVerdict media_access(const ChannelAttempt& attempt, const Deferral& deferr
     return {Access::Defer, attempt.at_us + units * unit_us};
 }
 
-}  // namespace skyblip::adsl
+}

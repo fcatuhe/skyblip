@@ -1,4 +1,3 @@
-// Harness, not a test: a rig on the ground, a receiver with no fix, an install the bootloader runs.
 #ifndef SKYBLIP_TEST_SUPPORT_UPDATE_RIG_H
 #define SKYBLIP_TEST_SUPPORT_UPDATE_RIG_H
 
@@ -12,7 +11,7 @@ using namespace skyblip;
 namespace {
 
 inline void on_ground(Rig& rig) {
-    rig.push_fix(/*altitude_m=*/0, /*updates=*/1);
+    rig.push_fix(0, 1);
     rig.run_for(200);
 }
 
@@ -65,7 +64,6 @@ inline void install_and_swap(Rig& rig) {
     rig.run_for(power::kParkSettleMs + power::kReleaseSettleMs + 500);
 }
 
-// The device after the bootloader has run: same flash, a fresh boot, and what slot 1 kept.
 struct Rebooted {
     Rig rig;
     Rebooted(Rig& before, ports::ImageVersion running, bool confirmed,
@@ -81,6 +79,6 @@ struct Rebooted {
     }
 };
 
-}  // namespace
+}
 
 #endif

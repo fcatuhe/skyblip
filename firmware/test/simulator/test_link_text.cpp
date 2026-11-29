@@ -1,4 +1,3 @@
-// Every frame the registry lists, named in JSON, through the simulator's codec and back.
 #include <cstdint>
 #include <string>
 
@@ -29,9 +28,8 @@ std::string sample(const link_names::Key& key) {
     return "";
 }
 
-}  // namespace
+}
 
-// The registry generates the device's numbers and these names: a frame that fails is a bad table.
 TEST_CASE("link text: every frame and every key the registry lists survives the round trip") {
     for (const link_names::Frame& frame : link_names::kFrames) {
         std::string json = std::string("{\"command\":\"") + frame.command + "\"";
@@ -65,7 +63,6 @@ TEST_CASE("link text: a name the registry does not hold is refused, a number is 
           "{\"0\":99}");
 }
 
-// The browser and Python encoders refuse it too: a typo must not become a shorter, valid command.
 TEST_CASE("link text: a key the frame does not hold is refused, not dropped") {
     uint8_t out[32];
     CHECK(link_text::frame_from_text("{\"command\":\"set\",\"call_sign\":\"F-ABC\"}", out,

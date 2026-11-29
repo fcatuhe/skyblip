@@ -38,7 +38,6 @@ class Briefing::FirmwaresControllerTest < ActionDispatch::IntegrationTest
     assert_select sections.first, "li a[href='https://github.com/fcatuhe/skyblip/pull/351']", text: "infra(deps): track emsdk, doctest and Zephyr with Dependabot"
   end
 
-  # The cassette records GitHub rejecting an invalid token with HTTP 401.
   test "a GitHub failure leaves an explicit message instead of an empty shelf" do
     VCR.use_cassette("github/unavailable") do
       get "/briefing/firmwares"

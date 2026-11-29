@@ -1,6 +1,10 @@
 #ifndef SKYBLIP_PRODUCTS_SKYBLIP_BRAVO_SETTINGS_STORE_H
 #define SKYBLIP_PRODUCTS_SKYBLIP_BRAVO_SETTINGS_STORE_H
 
+#include <cstdint>
+#include <optional>
+
+#include "core/comms/link_registry.h"
 #include "products/common/settings_store.h"
 #include "products/skyblip_bravo/settings.h"
 
@@ -10,8 +14,9 @@ class SettingsStore : public common::SettingsStore {
    public:
     explicit SettingsStore(Settings& settings) : settings_(settings) {}
 
-    void write_fields(cbor::Writer& writer) const override {
+    void write_fields(cbor::Writer& writer, std::optional<uint16_t> paired_tag) const override {
         write_config_fields(writer, settings_);
+        if (paired_tag) writer.add_unsigned(link::config_key::kPairedTag, *paired_tag);
     }
 
     void write_default_fields(cbor::Writer& writer) const override {
@@ -20,7 +25,6 @@ class SettingsStore : public common::SettingsStore {
 
     Status apply(const cbor::Reader& frame) override { return apply_settings(settings_, frame); }
 
-    // INFO: fc 12nov26 no glass to describe a change on, so only the refusal is worked out
     Status describe_changes(const cbor::Reader& frame, char* out, int capacity) const override {
         if (capacity > 0) out[0] = 0;
         Settings next = settings_;
@@ -48,6 +52,6 @@ class SettingsStore : public common::SettingsStore {
     Settings& settings_;
 };
 
-}  // namespace skyblip::bravo
+}
 
 #endif

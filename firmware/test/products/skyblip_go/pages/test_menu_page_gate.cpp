@@ -1,5 +1,3 @@
-// What editing on the glass cannot spend: the prompt a press answers, the hold that
-// switches the device off, and the refusal a phone gets in the air.
 #include <string>
 
 #include "core/timing/durable_write.h"
@@ -15,9 +13,6 @@ using namespace skyblip;
 
 namespace {
 
-// core/flight decides what a fix stream means, and the companion link's gate
-// reads what it decided. Standing still is on the ground; five seconds of
-// believed motion is airborne.
 void on_ground(Rig& rig) {
     push_fix(rig, 0, 0);
     rig.run_for(200);
@@ -39,10 +34,7 @@ void hold_button(Rig& rig, uint32_t held_ms, bool down = true) {
     }
 }
 
-}  // namespace
-
-// The half of this the gate cares most about: editing must not be able to spend
-// the gesture that authorises, and must not be able to reach the way out.
+}
 
 TEST_CASE("product: a prompt takes the page, and the taps already in flight cannot answer it") {
     Rig rig;
@@ -53,16 +45,10 @@ TEST_CASE("product: a prompt takes the page, and the taps already in flight cann
     focus_on(rig, go::MenuRow::Alarm);
     const go::Alarm volume = rig.settings().alarm;
 
-    // A phone asks to overwrite the firmware while the pilot is tapping a value
-    // up. The prompt takes the glass at once.
     rig.send("{\"command\":\"dfu\",\"version\":\"0.2.0+15\"}");
     rig.run_for(300);
     REQUIRE(rig.product.screen().prompt() == common::Pending::Dfu);
 
-    // The thumb has not caught up: it keeps tapping at the rhythm that was
-    // stepping the volume, through the moment the question appears. Not one of
-    // those taps authorises anything, and none of them reaches the value
-    // either - a press stream that began before the question cannot answer it.
     for (int i = 0; i < 6; i++) {
         rig.press();
         CHECK_FALSE(rig.product.config_link().config().upload_allowed());
@@ -72,7 +58,6 @@ TEST_CASE("product: a prompt takes the page, and the taps already in flight cann
     CHECK_FALSE(rig.product.config_link().config().upload_allowed());
     CHECK(rig.settings().alarm == volume);
 
-    // The pilot stops, and the question is on the glass where it can be read.
     rig.run_for(4000);
     go::ConfirmSnapshot expect;
     expect.title = common::pending_title(common::Pending::Dfu);
@@ -85,14 +70,11 @@ TEST_CASE("product: a prompt takes the page, and the taps already in flight cann
                       go::Glass::kBytes) == 0);
     CHECK(rig.platform.chips().epd.framebuffer().count_black() == prompt_page.count_black());
 
-    // Only now is it answerable, and only by the gesture: physical presence,
-    // deliberately, after the reading.
     rig.press();
     rig.press();
     rig.run_for(200);
     CHECK(rig.product.config_link().config().upload_allowed());
 
-    // Back on the rows, at the top: the pilot was reading something else in between.
     CHECK(rig.product.screen().mode() == go::Mode::Menu);
     CHECK(rig.product.screen().editor().focus() == go::MenuRow::Light);
 }
@@ -110,7 +92,6 @@ TEST_CASE("product: a long press in the middle of an edit still switches the dev
     CHECK(rig.product.shutdown().phase() == power::ShutdownPhase::Parking);
     CHECK_FALSE(rig.product.screen().powered());
 
-    // A hold makes no press edge at all, so the row the pilot was standing on is untouched.
     CHECK(rig.settings().alarm == volume);
     go::Settings stored{};
     CHECK_FALSE(stored_settings(rig, stored));
@@ -125,16 +106,11 @@ TEST_CASE("product: the alarm can be turned up in the air, where a phone is refu
     airborne(rig);
     REQUIRE(rig.product.config_link().config().flight_state() == flight::FlightState::Airborne);
 
-    // The companion app cannot: an unattended phone rewriting the whole struct
-    // mid-flight is what that rule is for.
     rig.send("{\"command\":\"set\",\"alarm\":3}");
     rig.run_for(300);
     CHECK(rig.product.config_link().config().pending() == common::Pending::None);
     CHECK(rig.settings().alarm == go::Alarm::Soft);
 
-    // The pilot, on the glass, can. Presence is the thing the phone lacks, and
-    // an alarm that is too quiet under a headset is a thing you find out about
-    // in the air.
     open_menu(rig);
     focus_on(rig, go::MenuRow::Alarm);
     change(rig);

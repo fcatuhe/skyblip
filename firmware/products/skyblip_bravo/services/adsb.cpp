@@ -1,5 +1,8 @@
 #include "products/skyblip_bravo/services/adsb.h"
 
+#include <algorithm>
+#include <iterator>
+
 #include "core/events/stamp.h"
 #include "core/protocol/adsb_observation.h"
 #include "core/settings/address.h"
@@ -10,7 +13,6 @@ namespace skyblip::bravo {
 
 void AdsbService::tick(uint32_t now_ms) {
     bus::State& state = context_.state;
-    // INFO: fc 11nov26 placed against the Go's position while paired, so exports are around the Go
     const GateChoice gate = gate_.choose(state.own, now_ms);
     const uint32_t aircraft_address = gate_.aircraft_address(settings_.aircraft_address);
     state.traffic.set_own_reference(gate.own);
@@ -18,22 +20,72 @@ void AdsbService::tick(uint32_t now_ms) {
     assembly_.set_own_address(aircraft_address);
     const adsb::Reference here = reference(gate.own);
     events::AdsbFrame frame{};
-    while (frames_.pop(frame)) hear(frame, here, now_ms);
-    own_transponder_.tick(now_ms);
+    for (int heard = 0; heard < kFramesPerPassCeiling && frames_.pop(frame); heard++)
+        hear(frame, here, now_ms);
+    if (on_ground())
+        own_transponder_.tick(now_ms);
+    else
+        own_transponder_.forget();
     transponders_.age_out(now_ms);
-    // INFO: fc 15nov26 on the ground only, as the Go proposes it: aloft a wingman is as loud
-    state.own_transponder = state.flight.confirmed_state == flight::FlightState::Ground
-                                ? own_transponder_.heard()
-                                : std::nullopt;
-    // INFO: fc 12nov26 every pass, so no time the cache holds outlives its rule across the clock's
-    // wrap
+    state.own_transponder = on_ground() ? own_transponder_.heard() : std::nullopt;
     assembly_.age_out(now_ms);
     const uint32_t now_s = state.traffic_now_s(now_ms);
     state.traffic.age_out(now_s);
     state.callsigns.age_out(now_s);
+    record_second(gate, now_ms);
 }
 
-uint32_t AdsbService::due_in_ms(uint32_t /*now_ms*/) const {
+uint32_t AdsbService::crc() const { return crc_ + receiver_.statistics().parity_refused; }
+
+uint32_t AdsbService::unsupported() const {
+    return unsupported_ + receiver_.statistics().format_refused;
+}
+
+std::array<uint32_t, adsb::kDownlinkFormats> AdsbService::formats() const {
+    const ports::AdsbReceiverStatistics statistics = receiver_.statistics();
+    std::array<uint32_t, adsb::kDownlinkFormats> formats{};
+    std::copy(std::begin(statistics.formats), std::end(statistics.formats), formats.begin());
+    return formats;
+}
+
+uint32_t AdsbService::impossible_formats(const ports::AdsbReceiverStatistics& statistics) {
+    uint32_t impossible = 0;
+    for (const uint8_t format : kImpossibleFormats) impossible += statistics.formats[format];
+    return impossible;
+}
+
+void AdsbService::record_second(const GateChoice& gate, uint32_t now_ms) {
+    if (!context_.diagnostics.armed()) {
+        recorded_ = false;
+        return;
+    }
+    if (recorded_ && now_ms - recorded_ms_ < kRecordPeriodMs) return;
+    recorded_ = true;
+    recorded_ms_ = now_ms;
+    const diagnostics::Instant at = context_.instant(now_ms);
+    const ports::AdsbReceiverStatistics statistics = receiver_.statistics();
+    context_.diagnostics.record(diagnostics::receiver_of(statistics, receiver_.listening()), at);
+    context_.diagnostics.record(diagnostics::framing_of(statistics), at);
+    context_.diagnostics.record(diagnostics::screening_of(statistics, transponders_.unmatched()),
+                                at);
+    context_.diagnostics.record(diagnostics::drain_of(statistics, repaired_, repairs_refused_), at);
+    diagnostics::Reception reception{};
+    reception.crc = crc_ + statistics.parity_refused;
+    reception.unsupported = unsupported_ + statistics.format_refused;
+    reception.folded = folded_;
+    reception.positions = positions_;
+    reception.capture_refused = capture_.refused();
+    reception.aircraft = static_cast<uint32_t>(assembly_.count());
+    reception.tracked = static_cast<uint32_t>(context_.state.traffic.count());
+    reception.reference = gate.reference;
+    reception.fix_valid = context_.state.own.fix_valid;
+    reception.framing_resyncs = statistics.framing_resyncs;
+    reception.impossible_formats = impossible_formats(statistics);
+    context_.diagnostics.record(reception, at);
+}
+
+uint32_t AdsbService::due_in_ms(uint32_t) const {
+    if (!frames_.empty()) return 0;
     return events::kAdsbQueueDrainWindowMs - kFlashPassCeilingMs;
 }
 
@@ -51,15 +103,19 @@ void AdsbService::hear(const events::AdsbFrame& frame, const adsb::Reference& he
     const adsb::Reception reception{frame.at_us, frame.rssi_dbm, frame.rssi_valid};
     const Status status =
         status_of(adsb::receive(frame.bytes.data(), frame.bytes.size(), reception, message));
-    count_format(message.downlink_format);
     if (status != Status::Ok) {
         refuse(status);
         return;
     }
+    if (frame.repaired) {
+        if (!assembly_.holds(message.address)) {
+            repairs_refused_++;
+            return;
+        }
+        repaired_++;
+    }
     if (!transponders_.hear(message, now_ms)) return;
-    // INFO: fc 13nov26 before the fold drops the aircraft address, so a set address still reads as
-    // heard
-    own_transponder_.hear(message, now_ms);
+    if (on_ground()) own_transponder_.hear(message, now_ms);
     if (message.kind == adsb::Kind::AllCall || message.kind == adsb::Kind::Reply) return;
     const bus::State& state = context_.state;
     const uint32_t now_s = state.traffic_now_s(now_ms);
@@ -73,15 +129,10 @@ void AdsbService::hear(const events::AdsbFrame& frame, const adsb::Reference& he
                                        message.identification.callsign, now_s);
     (void)capture_.record(observation_, now_ms);
     if (!observation_.position_valid) return;
+    positions_++;
     context_.state.traffic.update(observation_, now_s);
 }
 
-void AdsbService::count_format(uint8_t downlink_format) {
-    const uint8_t last = adsb::kDownlinkFormats - 1;
-    formats_[downlink_format < last ? downlink_format : last]++;
-}
-
-// INFO: fc 12nov26 a whole 14-byte frame is never Invalid, so any refusal but Unsupported is parity
 void AdsbService::refuse(Status status) {
     if (status == Status::Unsupported) {
         unsupported_++;
@@ -90,4 +141,4 @@ void AdsbService::refuse(Status status) {
     }
 }
 
-}  // namespace skyblip::bravo
+}

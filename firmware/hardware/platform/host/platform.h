@@ -99,6 +99,9 @@ class Dfu : public ports::Dfu {
         return recovery_path();
     }
     void publish_upload_allowed(bool allowed) override { upload_allowed_published = allowed; }
+    void publish_approved_version(const ports::ImageVersion& version) override {
+        approved_version_published = version;
+    }
     bool upload_finished() override { return finished_upload; }
     void forget_upload() override { finished_upload = false; }
     uint32_t running_slot_bytes() override { return static_cast<uint32_t>(running_slot.size()); }
@@ -134,6 +137,7 @@ class Dfu : public ports::Dfu {
     bool running_hash_valid{false};
     bool staged_hash_valid{false};
     bool upload_allowed_published{false};
+    ports::ImageVersion approved_version_published{};
     bool finished_upload{false};
     bool running_key_valid{false};
     bool staged_key_valid{false};
@@ -177,8 +181,6 @@ class Battery {
     bool external_power{false};
 };
 
-// INFO: fc 20nov26 the edge is the whole second of the advanced clock, not the phase rounded to
-// whenever someone asked
 class GnssRate : public io::UartRate {
    public:
     explicit GnssRate(io::UartRate& chip) : chip_(chip) {}
@@ -193,13 +195,11 @@ class Pps {
    public:
     explicit Pps(const Clock& clock) : clock_(clock) {}
 
-    // INFO: fc 19nov26 zephyr/pps.h calls a pulse locked until kPpsLockTailMs after its last edge
     bool locked() const {
         return locked_ ||
                (held_edge_us_ != 0 && timing::since_edge_us(held_edge_us_, clock_.microseconds()) <
                                           uint64_t{timing::kPpsLockTailMs} * 1000);
     }
-    // INFO: fc 19nov26 a pulse that stops leaves its last edge latched, as the silicon's does
     void set_locked(bool on) {
         if (locked_ && !on) held_edge_us_ = last_edge_us();
         locked_ = on;
@@ -258,7 +258,6 @@ class Platform {
         return chips_.radio;
     }
     io::Uart& uart(io::BusId) { return chips_.gnss; }
-    // INFO: fc 18nov26 fixed unless a world ticks the part, so a rig feeding the bus walks no rates
     io::UartRate& uart_rate(io::BusId) { return gnss_rate_; }
     void retune_gnss_port(bool on) { gnss_rate_.retunes = on; }
     io::Gpio& gpio() { return gpio_; }
@@ -370,6 +369,6 @@ class Platform {
 
 static_assert(fills_the_platform_contract<Platform>());
 
-}  // namespace skyblip::platform::host
+}
 
 #endif

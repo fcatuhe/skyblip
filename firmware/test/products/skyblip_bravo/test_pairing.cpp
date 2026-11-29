@@ -1,4 +1,3 @@
-// A whole Go pairs with a whole Bravo over the simulated link, and neither keeps half a pin (#192).
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -33,7 +32,6 @@ bool stored_pin(platform::host::MeshtrackerX1& platform, events::BluetoothAddres
     return stored.peer.pinned;
 }
 
-// A Go asking to pair, played by hand: its claim reaches Bravo, and Bravo's frames come back.
 struct Asked {
     BravoRig rig{};
     PairedLink go{rig.platform.link()};
@@ -77,7 +75,7 @@ uint32_t pairing_arms_at_ms() {
     return dry.rig.now_ms - 10;
 }
 
-}  // namespace
+}
 
 TEST_CASE("bravo pairing: a Go's request blinks the lamp, and one press pairs both sides" *
           doctest::test_suite("main")) {
@@ -105,7 +103,6 @@ TEST_CASE("bravo pairing: a Go's request blinks the lamp, and one press pairs bo
     CHECK(stored == PairedLink::kCentralAddress);
 }
 
-// A paired Go stays connected all flight, and counting it as a phone doubled the wink.
 TEST_CASE("bravo pairing: its paired Go is no phone, so only a phone doubles the lamp's wink") {
     PairedProducts tango;
     tango.pair_and_store();
@@ -135,7 +132,6 @@ TEST_CASE("bravo pairing: no press, no health: the Go gives up and neither side 
     CHECK_FALSE(stored_pin(tango.bravo.platform, stored));
 }
 
-// Opus's review: the held press outlasted kLongPressHoldMs, so it was never a press at all.
 TEST_CASE("bravo pairing: a press held from before the request never pairs") {
     PairedProducts tango;
     tango.go.show(go::Page::Bravo);
@@ -208,7 +204,6 @@ TEST_CASE("bravo pairing: an advisory outranks the request, and its press only d
     CHECK(healths() == 1);
 }
 
-// The Go pins on the first health, so a health lost after the press must leave Bravo unpinned.
 TEST_CASE("bravo pairing: a pairing interrupted on the Go's side leaves no pin on either side") {
     PairedProducts tango;
     tango.ask();
@@ -247,7 +242,6 @@ TEST_CASE("bravo pairing: a pairing interrupted by Bravo's reboot leaves no pin 
     CHECK_FALSE(rebooted.product.settings().peer.pinned);
 }
 
-// The Go read the health and pinned, then the link went before Bravo read its confirmation.
 TEST_CASE("bravo pairing: a Go that pinned and lost the link completes Bravo's half on return") {
     PairedProducts tango;
     tango.ask();
@@ -264,7 +258,6 @@ TEST_CASE("bravo pairing: a Go that pinned and lost the link completes Bravo's h
     CHECK(tango.peer().paired());
 }
 
-// Opus's review: a Go that retried inside the offer window paired with no new press.
 TEST_CASE("bravo pairing: a Go that retries after a lost health needs a new press") {
     PairedProducts tango;
     tango.ask();
@@ -290,7 +283,6 @@ TEST_CASE("bravo pairing: a Go that retries after a lost health needs a new pres
     CHECK(tango.peer().paired());
 }
 
-// #245's rule on the pairing press: the debounce publishes a down a pass or more after it began.
 TEST_CASE("bravo pairing: a press that began before the gesture armed never pairs") {
     const uint32_t armed_ms = pairing_arms_at_ms();
 
@@ -310,7 +302,6 @@ TEST_CASE("bravo pairing: a press that began before the gesture armed never pair
     CHECK(asked.offered());
 }
 
-// Bravo's writer into the Go's reader: no case ran the two apart from #193's stub.
 TEST_CASE("bravo pairing: an aircraft Bravo hears reaches the Go with Bravo's time and callsign" *
           doctest::test_suite("main")) {
     constexpr uint32_t kAircraft = 0x3C6586;
@@ -346,7 +337,6 @@ TEST_CASE("bravo pairing: an aircraft Bravo hears reaches the Go with Bravo's ti
     CHECK(std::string(callsign) == "AFR123");
 }
 
-// Bravo plays a Go's alarm only once both sides hold the pin.
 TEST_CASE("bravo pairing: Bravo plays no Go's call, nor its alarm, before both sides confirm") {
     PairedProducts tango;
     tango.go.settings().alarm = go::Alarm::Soft;
@@ -397,7 +387,6 @@ TEST_CASE("bravo pairing: the pin survives Bravo's reboot, with its connection k
     CHECK_FALSE(rebooted.product.peer().requested());
 }
 
-// GPT's review: a Go that unpaired left Bravo pinned, its connection kept from phones.
 TEST_CASE("bravo pairing: a Go that unpairs tells Bravo, which drops its pin and frees the slot" *
           doctest::test_suite("main")) {
     PairedProducts tango;
@@ -444,7 +433,6 @@ TEST_CASE("bravo pairing: a Go unpaired with Bravo away unpins it when it asks a
     CHECK(tango.peer().requested());
 }
 
-// GPT's review: Bravo restarted after the Go read its health, and the Go read CONNECTED for ever.
 TEST_CASE("bravo pairing: a Go pinned alone by Bravo's restart asks again, and one press pairs") {
     std::optional<BravoRig> booted{};
     PairedProducts tango;
@@ -487,7 +475,6 @@ TEST_CASE("bravo pairing: a Go pinned alone by Bravo's restart asks again, and o
     CHECK_FALSE(tango.go.product.screen().noticing());
 }
 
-// GPT's review: a Go back after Bravo's offer lapsed kept a pin Bravo never stored.
 TEST_CASE(
     "bravo pairing: a Go back after Bravo's offer lapsed drops its pin unless Bravo answers") {
     PairedProducts tango;
@@ -557,8 +544,6 @@ TEST_CASE("bravo pairing: a second Go's request and a press replace the pin") {
     CHECK(bravo::address_of(tango.bravo.product.settings().peer) == kSecondGo);
 }
 
-// A Go switched off while a second one paired asks again when it comes back, and a press would take
-// Bravo back.
 TEST_CASE("bravo pairing: a Go replaced while away never asks while the new Go is connected") {
     PairedProducts tango;
     tango.pair_and_store();
@@ -596,4 +581,47 @@ TEST_CASE("bravo pairing: a Go replaced while away never asks while the new Go i
     CHECK(go::paired(second.settings()));
     CHECK(bravo::address_of(tango.bravo.product.settings().peer) == kSecondGo);
     CHECK(tango.go.product.screen().notice() == go::ScreenService::Notice::BravoForgot);
+}
+
+TEST_CASE("bravo pairing: a Go replaced while connected never asks while the new Go is connected") {
+    PairedProducts tango;
+    tango.pair_and_store();
+    tango.air.drop();
+    tango.run_for(5000);
+    REQUIRE(tango.service().link() == go::BravoLink::Up);
+
+    Rig second{};
+    REQUIRE(second.setup() == Status::Ok);
+    PairedLink second_air{tango.bravo.platform.link(), second.platform.central(), 2, kSecondGo};
+    bool replaced = false;
+    tango.go.world = [&](uint32_t at_ms) {
+        tango.bravo.now_ms = at_ms;
+        tango.bravo.step();
+        tango.air.pump();
+        second.platform.clock().set_milliseconds(at_ms);
+        second.product.run_pass(at_ms);
+        second_air.pump();
+        if (!replaced && bravo::address_of(tango.bravo.product.settings().peer) == kSecondGo) {
+            replaced = true;
+            tango.air.set_flow(Direction::ToPeripheral, Flow::Lost);
+        }
+        if (replaced && tango.service().asking_again())
+            tango.air.set_flow(Direction::ToPeripheral, Flow::Flowing);
+        if (replaced) CHECK_FALSE(tango.peer().requested());
+    };
+    second.show(tango.now_ms, go::Page::Bravo);
+    tango.run_for(300);
+    REQUIRE(second.product.bravo().found_count() == 1);
+    second.press(tango.now_ms);
+    second.press(tango.now_ms);
+    tango.run_for(2000);
+    tango.press_bravo();
+    tango.run_for(3000);
+    REQUIRE(replaced);
+    REQUIRE(tango.service().asking_again());
+
+    tango.press_bravo();
+    tango.run_for(3000);
+    CHECK(go::paired(second.settings()));
+    CHECK(bravo::address_of(tango.bravo.product.settings().peer) == kSecondGo);
 }

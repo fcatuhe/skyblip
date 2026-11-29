@@ -1,18 +1,4 @@
 #!/usr/bin/env bash
-# Build, sign and check one product image, in a west workspace already set up.
-#
-#   scripts/build_image.sh <product> <signing-key.pem> [public-key.pem]
-#
-# build_local.sh, the product-image job and the release job share it. With a public
-# key, the image must verify against it. A product with a sensor hub lands a base
-# .signed.bin and a .full.signed.bin that carries the BHI260AP image in firmware/build/out/,
-# and the .uf2 is always the full one.
-#
-#   SKYBLIP_CHANNEL     development (default): MCUboot takes any image signed by its key
-#                       production: products/common/release/ adds the refusal of an older one
-#   SKYBLIP_TREE        the checkout to build (default: the one holding this script)
-#   SKYBLIP_PRISTINE=1  throw the build directory away first
-#   PYTHON, WEST        default python3 and west
 set -euo pipefail
 
 product=${1:?usage: build_image.sh <product> <signing-key.pem> [public-key.pem]}
@@ -25,7 +11,6 @@ tree=${SKYBLIP_TREE:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel)}
 python=${PYTHON:-python3}
 west=${WEST:-west}
 firmware=$tree/firmware
-# INFO: fc 20nov26 one build directory per product, because west refuses one configured for another application
 build=$firmware/build/image/$product
 base_build=$firmware/build/image-base/$product
 app=$build/$product/zephyr
@@ -77,7 +62,6 @@ main() {
   stage_artifacts "$version"
 }
 
-# INFO: fc 20nov26 the build number is the commit count, not a VERSION tweak, because Zephyr rejects a tweak above 255
 image_version() {
   local file=$firmware/VERSION link=$firmware/products/$product/VERSION triple build major minor patch
   test -f "$firmware/products/$product/CMakeLists.txt" || { echo "FAIL: no such product: $product" >&2; exit 1; }
@@ -89,7 +73,6 @@ image_version() {
   fi
   triple=$(ruby "$(dirname "$0")/firmware_tree.rb" version "$firmware") || exit 1
   build=$(git -C "$tree" rev-list --count HEAD)
-  # INFO: fc 20nov26 the update frame fits one notification on the narrowest phone only up to dfu::kWidestVersion
   IFS=. read -r major minor patch <<< "$triple"
   if [ "$major" -gt 9 ] || [ "$minor" -gt 99 ] || [ "$patch" -gt 99 ] || [ "$build" -gt 99999 ]; then
     echo "FAIL: $triple+$build is wider than 9.99.99+99999, the widest version the update frame fits" >&2
@@ -115,7 +98,6 @@ build_image() {
   mkdir -p "$conf"
   echo "SB_CONFIG_BOOT_SIGNATURE_KEY_FILE=\"$(bootloader_key_files)\"" > "$conf/signing.conf"
   echo "CONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION=\"$version\"" > "$conf/version.conf"
-  # INFO: fc 20nov26 pass every conf each time, because a -D replaces the cached list and one left out stays cached
   local release=$firmware/products/common/release
   local app_conf=$conf/version.conf
   local mcuboot_conf=$firmware/products/$product/sysbuild/mcuboot.conf
@@ -136,7 +118,6 @@ build_image() {
        "${hub_flag[@]}")
 }
 
-# INFO: fc 20nov26 the first key signs, and a development bootloader also trusts the production key
 bootloader_key_files() {
   if [ "$channel" = production ]; then
     realpath "$key"
@@ -153,7 +134,6 @@ assert_bootloader_keys() {
   "$python" "$tree/scripts/check_bootloader_keys.py" "$dir/mcuboot/zephyr/zephyr.bin" "${trusted[@]}"
 }
 
-# INFO: fc 20nov26 CMake caches the compiler by absolute path, so a build against a moved SDK cannot configure
 drop_build_of_moved_sdk() {
   local dir=$1 cache=$1/$product/CMakeCache.txt sdk
   [ -f "$cache" ] || return 0
@@ -164,7 +144,6 @@ drop_build_of_moved_sdk() {
   fi
 }
 
-# INFO: fc 20nov26 an unstamped 0.0.0+0 image would silently disable downgrade prevention on every unit
 assert_version_stamped() {
   local version=$1 image=$2 stamped
   stamped=$("$python" "$imgtool" verify "$image/zephyr.signed.bin" | sed -n 's/^Image version: //p')
@@ -172,7 +151,6 @@ assert_version_stamped() {
     || { echo "FAIL: signed ${stamped:-nothing}, expected $version"; exit 1; }
 }
 
-# INFO: fc 20nov26 the app predicts what the bootloader enforces, so a mismatch promises installs it throws away
 assert_downgrade_rule() {
   local dir=$1 image=$2 in_bootloader in_app expected=n
   [ "$channel" = production ] && expected=y
@@ -189,7 +167,6 @@ assert_signed_by() {
   echo "$2/zephyr.signed.bin: signed by the key in $1"
 }
 
-# INFO: fc 20nov26 a slot0 the bootloader writes never swaps, so an unconfirmed image reverts on the second boot
 assert_confirmed_image_differs() {
   test -f "$app/zephyr.signed.confirmed.hex" \
     || { echo "FAIL: no confirmed hex, is CONFIG_MCUBOOT_GENERATE_CONFIRMED_IMAGE still y?"; exit 1; }
@@ -197,7 +174,6 @@ assert_confirmed_image_differs() {
     || { echo "FAIL: the confirmed hex is byte-identical to the unconfirmed one"; exit 1; }
 }
 
-# INFO: fc 20nov26 only the full image is checked, because the base one has the same RAM and less flash
 check_budgets() {
   "$python" "$tree/scripts/size_check.py" "$app/zephyr.elf"
   if has_hub; then
@@ -207,7 +183,6 @@ check_budgets() {
   fi
 }
 
-# INFO: fc 20nov26 mkuf2 leaves a .merged.hex beside the .uf2, so it writes in the build directory
 stage_artifacts() {
   local version=$1
   "$python" "$tree/scripts/mkuf2.py" "$board" "$build/$slug.uf2" \

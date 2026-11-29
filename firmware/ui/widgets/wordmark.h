@@ -7,9 +7,8 @@ namespace skyblip::ui {
 
 void draw_wordmark(Canvas& canvas, int centre_x, int centre_y);
 
-int wordmark_width();
 int wordmark_height();
 
-}  // namespace skyblip::ui
+}
 
 #endif

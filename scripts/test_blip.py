@@ -1,17 +1,4 @@
 #!/usr/bin/env python3
-"""Self-check for blip.py and blip_records.py: the decoders.
-
-    python3 scripts/test_blip.py
-
-Stdlib alone and no radio: every record here is handcrafted bytes, laid out
-against schemas/diagnostics_layout.v1.json and firmware/core/flight/log_record.cpp.
-The vectors hold the decoders to the bytes the firmware's encoders write.
-
-test_blip_offload.py holds the log endpoint conversation, test_blip_link.py the NMEA
-reassembly, reply framing and resume, test_blip_frames.py the CBOR codec and the
-registry, test_blip_altitude.py the ADS-B record and the unknown altitude,
-test_blip_flight.py the flight log records, and all five run with this file.
-"""
 import json
 import pathlib
 import struct
@@ -132,19 +119,16 @@ class DiagnosticsPayloads(unittest.TestCase):
         self.assertFalse(decoded(5, payload, 0b0000_0000)["callsign"])
         self.assertFalse(decoded(5, payload, 0b0000_0000)["status"])
 
-    # radio::Verdict gained Named at 5 in PR #69 and the six verdicts behind it each moved one up.
     def test_the_verdict_behind_received_is_the_callsign_one_and_not_a_bad_crc(self):
         payload = struct.pack("<I2H5B2b", 0x0102AB, 0, 0, 5, 0, 0, 0, 20, -70, 0)
         self.assertEqual(decoded(5, payload)["verdict"], "named")
         payload = struct.pack("<I2H5B2b", 0x0102AB, 0, 0, 6, 0, 0, 0, 20, -70, 0)
         self.assertEqual(decoded(5, payload)["verdict"], "bad_crc")
 
-    # radio::Verdict gained Declared at 12, appended, for an ADS-L Status a target's B.5 version comes from.
     def test_the_verdict_after_unattempted_is_a_status_heard(self):
         payload = struct.pack("<I2H5B2b", 0x0102AB, 0, 0, 12, 0, 0, 0, 24, -70, 0)
         self.assertEqual(decoded(5, payload)["verdict"], "declared")
 
-    # radio::Verdict gained Deferred, Forced and Busy at 13 to 15, appended, for ADS-L D.3's assessments.
     def test_the_verdicts_after_declared_are_a_busy_channel_s(self):
         for code, name in ((13, "deferred"), (14, "forced"), (15, "busy")):
             payload = struct.pack("<I2H5B2b", 0x0102AB, 0, 0, code, 0, 0, 0, 24, -70, 0)
@@ -188,7 +172,6 @@ class DiagnosticsPayloads(unittest.TestCase):
             trim_offset_mv=-40, sample_offset_mv=-128, charging=True, external_power=False,
             battery_valid=True, die_valid=False, caution=True, trim_learned=True))
 
-    # 0B1B2C on its charger: the rail over 4700 mV, refused and counted, with the cable seen (#114)
     def test_power_on_the_cable_reads_the_rail_it_refused_and_no_cell(self):
         payload = struct.pack("<4Hh3Bhb", 4812, 0, 360, 0, 305, 0, 1, 1, 0, 0)
         self.assertEqual(decoded(8, payload, 0b0010_1100), whole(
@@ -252,7 +235,6 @@ class DiagnosticsPayloads(unittest.TestCase):
             "loop", 0, passes=87, busy_ms=231, worst_pass_us=191204, worst_pass_phase_ms=203,
             worst_gap_ms=201, worst_gap_phase_ms=394, worst_service="screen", worst_tick_ms=190))
 
-    # Bravo runs adsb, button and peer, which no Go service shares a code with.
     def test_loop_names_bravo_services_by_their_own_codes(self):
         names = [decoded(20, struct.pack("<2HI3H2B", 1, 0, 0, 0, 0, 0, code, 0))["worst_service"]
                  for code in (12, 13, 14)]
@@ -275,7 +257,6 @@ class DiagnosticsPayloads(unittest.TestCase):
             backlight_ms=41_250, rx_armed_ms=58_300, tx_keyed_ms=1420, ble_connected_ms=22_700,
             annunciator_ms=640))
 
-    # The bytes firmware/test/core/diagnostics/test_diagnostics_decided.cpp pins the encoder to, 30 s apart.
     def test_two_duty_records_a_wrap_apart_subtract_to_the_true_interval(self):
         before = records.decode_diagnostics_record(bytes.fromhex(
             "1202000040f9a16a00000000e8fd60ea0000000000000000"))
@@ -287,7 +268,6 @@ class DiagnosticsPayloads(unittest.TestCase):
         self.assertEqual((after["rx_armed_ms"] - before["rx_armed_ms"]) & 0xFFFF, 30_000)
 
 
-    # The bytes firmware/test/core/diagnostics/test_diagnostics_decided.cpp pins the encoder to.
     def test_a_config_record_names_the_transmitter_it_was_captured_on(self):
         decoded = records.decode_diagnostics_record(bytes.fromhex(
             "0202000040f9a16afeca5b0000000000000700010e160000"))
@@ -304,7 +284,7 @@ class TablesAgainstTheSchema(unittest.TestCase):
         named = [name for name, _ in
                  (records.DIAGNOSTICS_TYPES[key] for key in sorted(records.DIAGNOSTICS_TYPES))]
         self.assertEqual(named, self.schema["properties"]["type"]["enum"])
-        self.assertEqual(sorted(records.DIAGNOSTICS_TYPES), list(range(1, 22)))
+        self.assertEqual(sorted(records.DIAGNOSTICS_TYPES), list(range(1, 27)))
 
     def test_every_enum_tuple_is_the_schema_enum_in_the_same_order(self):
         for field, names in records.enum_fields():
@@ -338,8 +318,6 @@ class TablesAgainstTheSchema(unittest.TestCase):
 
 
 class GoldenVectors(unittest.TestCase):
-    """Bytes the firmware's own encoders produced, so the two layouts are pinned to each other."""
-
     def test_every_diagnostics_record_the_firmware_pins_decodes_to_its_fields(self):
         vectors = json.loads(VECTORS.read_text(encoding="utf-8"))["records"]
         self.assertEqual([vector["decoded"]["type"] for vector in vectors],
@@ -360,7 +338,6 @@ class GoldenVectors(unittest.TestCase):
         self.assertEqual(decoded["flight_state"], "airborne")
         self.assertTrue(decoded["session_end"])
 
-    # The bytes firmware/test/core/test_log_events.cpp pins the encoder to.
     def test_a_status_encoded_by_the_firmware(self):
         decoded = records.decode_flight_record(
             bytes.fromhex("3d00480f400401030505000000000000810000000000b84d"), 1_785_628_800)
@@ -444,6 +421,31 @@ class Summaries(unittest.TestCase):
     def test_a_corpus_with_no_hole_says_so_rather_than_staying_quiet(self):
         whole = [{"index": 0, "type": "pps", "at_s": 10, "utc_dated": False}]
         self.assertIn("no gap records and no unreadable slots", ndjson.summarise(whole))
+
+    def rotated(self):
+        return [
+            {"session": 7, "index": 40, "type": "gnss", "at_s": 100, "utc_dated": True},
+            {"session": 7, "index": 41, "type": "gap", "at_s": 100, "utc_dated": True,
+             "dropped": 170, "span_ms": 0, "total": 170, "capacity": 64},
+            {"session": 7, "index": 42, "type": "boot", "at_s": 100, "utc_dated": True},
+            {"session": 7, "index": 43, "type": "config", "at_s": 100, "utc_dated": True},
+            {"session": 7, "index": 44, "type": "gnss", "at_s": 101, "utc_dated": True},
+        ]
+
+    def test_a_sector_rotation_is_named_as_one_and_not_as_records_dropped(self):
+        lines = ndjson.summarise(self.rotated())
+        self.assertIn("1 sector rotations: the ring recycled the session's oldest 170 records, "
+                      "and each rotation wrote boot and config again", lines)
+        self.assertTrue(any("boot         1 (1 restated after a rotation)" in line
+                            for line in lines), lines)
+        self.assertFalse(any("records dropped over" in line for line in lines), lines)
+        self.assertIn("no records dropped and no unreadable slots", lines)
+
+    def test_a_gap_with_no_boot_behind_it_is_still_a_hole(self):
+        corpus = self.rotated()
+        corpus[2]["type"] = "gnss"
+        lines = ndjson.summarise(corpus)
+        self.assertTrue(any("170 records dropped over" in line for line in lines), lines)
 
     def test_a_boot_relative_record_is_not_rendered_as_a_1970_date(self):
         text = ndjson.stamp_of({"at_s": 42, "into_ms": 7, "utc_dated": False})

@@ -18,13 +18,10 @@ class Ssd1681 : public io::Spi, public io::Gpio, public io::Delay {
    public:
     int dc_pin{0}, reset_pin{1}, busy_pin{2}, backlight_pin{3};
 
-    // INFO: fc 13sep26 GxEPD2_154_D67.h: partial_refresh_time 500, full_refresh_time 2600
     static constexpr uint32_t kPartialBusyMs = 500;
     static constexpr uint32_t kFullBusyMs = 2600;
-    // INFO: fc 09mar26 the tail GxEPD2 counts for the power-down, and a rails-up sequence skips it
     static constexpr uint32_t kPowerDownMs = 140;
 
-    // INFO: fc 26sep26 the vendor 10 ms RES# hold as a literal: epd::kResetHoldUs is on trial
     static constexpr uint32_t kResetLowFloorUs = 10000;
 
     void attach_clock(const ports::Clock& clock) { clock_ = &clock; }
@@ -52,13 +49,18 @@ class Ssd1681 : public io::Spi, public io::Gpio, public io::Delay {
     void wait_at_least_us(uint32_t hold_us) override { elapsed_us += hold_us; }
 
     void select(bool) override {}
-    void transfer(const uint8_t* tx, uint8_t* rx, size_t bytes) override {
+    bool transfer(const uint8_t* tx, uint8_t* rx, size_t bytes) override {
+        if (transfers_before_failure == 0 && failures_before_recovery != 0) {
+            if (failures_before_recovery > 0) failures_before_recovery--;
+            if (rx) std::fill_n(rx, bytes, uint8_t{0xFF});
+            return false;
+        }
+        if (transfers_before_failure > 0) transfers_before_failure--;
         transfers++;
         for (size_t i = 0; i < bytes; i++) {
             uint8_t byte = tx ? tx[i] : 0;
             if (rx) rx[i] = 0;
             if (!dc_high_) {
-                // INFO: fc 13sep26 a command over a live BUSY aborts the waveform mid-pixel
                 if (refreshing()) commands_while_busy++;
                 commands.push_back(byte);
                 if (byte == kWriteRam) ram.clear();
@@ -77,8 +79,6 @@ class Ssd1681 : public io::Spi, public io::Gpio, public io::Delay {
                             refresh_since_ms_ = clock_->milliseconds();
                             refresh_span_ms_ = last_full ? kFullBusyMs : partial_busy_ms();
                         }
-                        // INFO: fc 20nov26 in deep sleep the charge pump is off, so the last
-                        // latched image stays
                         if (powered) rasterise();
                     }
                 }
@@ -93,6 +93,7 @@ class Ssd1681 : public io::Spi, public io::Gpio, public io::Delay {
                 if (pending_opcode_ == kBorderWaveform) border = byte;
             }
         }
+        return true;
     }
 
     bool saw_command(uint8_t opcode) const {
@@ -100,8 +101,6 @@ class Ssd1681 : public io::Spi, public io::Gpio, public io::Delay {
                            [opcode](uint8_t seen) { return seen == opcode; });
     }
 
-    // INFO: fc 20nov26 read back through the driver's inversion, so a polarity bug shows as an
-    // inverted screen
     const parts::Ssd1681Glass& framebuffer() const { return panel_; }
 
     bool save_pgm(const char* path) const {
@@ -118,8 +117,6 @@ class Ssd1681 : public io::Spi, public io::Gpio, public io::Delay {
         return true;
     }
 
-    // INFO: fc 20nov26 not served over SPI, as on silicon, and it defaults to an ID never taken, as
-    // this board reports
     parts::PanelId panel_id{};
 
     std::vector<uint8_t> commands;
@@ -131,6 +128,8 @@ class Ssd1681 : public io::Spi, public io::Gpio, public io::Delay {
     uint64_t elapsed_us{0};
     int present_count{0};
     int transfers{0};
+    int transfers_before_failure{-1};
+    int failures_before_recovery{-1};
     int deep_sleeps{0};
     int commands_while_busy{0};
     bool busy_stuck{false};
@@ -186,6 +185,6 @@ class Ssd1681 : public io::Spi, public io::Gpio, public io::Delay {
     uint8_t pending_opcode_{0};
 };
 
-}  // namespace skyblip::models
+}
 
 #endif

@@ -1,4 +1,3 @@
-# The sentences the L76K is asked for, and the fields core/gnss/nmea.cpp reads out of them.
 "$GPRMC,"
 "$GNRMC,"
 "$GPGGA,"

@@ -4,7 +4,6 @@
   const later = (fn, ms = 0) => setTimeout(fn, ms);
   const named = (name, message) => Object.assign(new Error(message), { name });
   const MAGIC = encoder.encode('skyblip:trust:v1');
-  // INFO: fc 17nov26 the factory INFO_UF2.TXT Board-ID of each board, firmware/boards/*/factory
   const BOARDS = { go: 'nRF52840-TEcho-v1', bravo: 'nRF52840-MeshTracker-X1-v1' };
 
   const varint = value => {
@@ -21,7 +20,6 @@
   const number = (key, value) => [...varint(key << 3), ...varint(value)];
   const frame = payload => Uint8Array.of(0x94, 0xc3, payload.length >> 8, payload.length & 0xff, ...payload);
 
-  // INFO: fc 17nov26 what the bootloader takes from a UF2: the blocks, of which we read back the trust record's key and label
   function trustOf(bytes) {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     for (let at = 0; at + 512 <= bytes.length; at += 512) {
@@ -38,7 +36,7 @@
   class Drive {
     constructor(device) {
       this.device = device;
-      this.files = new Map([['INFO_UF2.TXT', `UF2 Bootloader 0.6.1\nModel: ${device.product === 'go' ? 'LilyGo T-Echo' : 'Seeed MeshTracker X1'}\nBoard-ID: ${BOARDS[device.product]}\n`]]);
+      this.files = new Map([['INFO_UF2.TXT', `UF2 Bootloader 0.6.1\nModel: ${device.product === 'go' ? 'LilyGo T-Echo' : 'Seeed MeshTracker X1'}\nBoard-ID: ${BOARDS[device.product]}\n${device.softdevice ? `SoftDevice: ${device.softdevice}\n` : ''}`]]);
       this.name = device.product === 'go' ? 'TECHOBOOT' : 'X1';
     }
 
@@ -92,7 +90,6 @@
           }
         },
       });
-      // INFO: fc 18nov26 the USB ids installer.js reads its firmware from, the vendor alone for a board it does not list
       const ids = { meshtastic: 0x4405, softrf: 0x8029, bootloader: 0x0029 }[device.mode] ?? 0x1234;
       return {
         getInfo: () => ({ usbVendorId: device.product === 'go' ? 0x239a : 0x2886, usbProductId: device.product === 'go' ? ids : 0x1234 }),
@@ -139,8 +136,8 @@
     flashed: [],
     trusted: null,
     plug(options) {
-      this.plugged = new Device(options);
-      if (this.plugged.mode === 'bootloader') this.drive = new Drive(this.plugged);
+      this.plugged = options ? new Device(options) : null;
+      if (this.plugged?.mode === 'bootloader') this.drive = new Drive(this.plugged);
       return this.plugged;
     },
   };

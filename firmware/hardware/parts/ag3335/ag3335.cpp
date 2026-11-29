@@ -4,7 +4,6 @@ namespace skyblip::parts {
 
 void Ag3335::request_restart(ports::Restart kind) { pending_restart_ = static_cast<uint8_t>(kind); }
 
-// INFO: fc 18nov26 a rate it cannot solve at leaves it unconfigured and degraded, never at 1 Hz
 void Ag3335::service(uint32_t now_ms) {
     serviced_ms_ = now_ms;
     if (!solves(solution_rate_)) {
@@ -21,6 +20,7 @@ void Ag3335::service(uint32_t now_ms) {
             return;
         }
         validity_.reset();
+        satellites_in_view_sent_ = false;
         await(command, now_ms);
         stage_ = ConfigStage::Restarting;
         return;
@@ -62,14 +62,21 @@ void Ag3335::service(uint32_t now_ms) {
             if (now_ms - last_command_ms_ >= (processing_ ? kProcessingWindowMs : kAckWindowMs))
                 retry_command(now_ms);
             break;
+        case ConfigStage::Ready:
+        case ConfigStage::Degraded: pace_satellites_in_view(); break;
         case ConfigStage::Waking:
         case ConfigStage::Verifying:
         case ConfigStage::Confirming:
-        case ConfigStage::Ready:
-        case ConfigStage::Degraded:
         case ConfigStage::Probing:
         case ConfigStage::Resetting: break;
     }
+}
+
+void Ag3335::pace_satellites_in_view() {
+    if (satellites_in_view_wanted_ == satellites_in_view_sent_) return;
+    satellites_in_view_sent_ = satellites_in_view_wanted_;
+    send(satellites_in_view_sent_ ? kGsvEverySolution : kGsvOff);
+    if (!satellites_in_view_sent_) parser_.forget_satellites_in_view();
 }
 
 void Ag3335::identify(uint32_t now_ms) {
@@ -98,7 +105,6 @@ void Ag3335::next_command(uint32_t now_ms) {
     stage_ = sequence_refused_ ? ConfigStage::Degraded : ConfigStage::Ready;
 }
 
-// INFO: fc 11nov26 a refused command is skipped, so no later setting stays on its default
 void Ag3335::retry_command(uint32_t now_ms) {
     if (attempts_ < kCommandAttempts) {
         send_command(now_ms);
@@ -158,4 +164,4 @@ bool Ag3335::poll(uint32_t now_ms) {
     return true;
 }
 
-}  // namespace skyblip::parts
+}

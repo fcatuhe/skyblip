@@ -1,4 +1,3 @@
-// The whole product taking an update; the bootloader is the one thing the host cannot run.
 #include <cstring>
 #include <optional>
 #include <string>
@@ -36,7 +35,6 @@ void climb_until_the_link_sees_it(Rig& rig) {
     }
 }
 
-// The unsolicited frame a phone gets on connecting, wherever the status push landed.
 std::string update_frame(Rig& rig) {
     for (const auto& frame : rig.platform.link().sent) {
         const std::string text = link_text(frame.bytes);
@@ -58,7 +56,6 @@ const go::SelfTestPart& storage_row(Rig& rig) {
     return rig.product.self_test().parts[0];
 }
 
-// What a later image stores: one layout ahead of this one, sealed the way every blob is.
 struct NewerBlob {
     uint8_t bytes[settings::blob_bytes(40)]{};
     NewerBlob() {
@@ -87,7 +84,7 @@ void set_callsign_over_the_link(Rig& rig, const char* callsign) {
     rig.run_for(3000);
 }
 
-}  // namespace
+}
 
 TEST_CASE("product: an upload that lands parks the device and paints the glass before the swap" *
           doctest::test_suite("main")) {
@@ -108,7 +105,6 @@ TEST_CASE("product: an upload that lands parks the device and paints the glass b
     CHECK_FALSE(rig.product.screen().powered());
     CHECK_FALSE(taken(config(rig)));
 
-    // the panel is still clocking its refresh, and nothing is on record yet
     CHECK(rig.platform.dfu().triggered == 0);
     CHECK_FALSE(attempt_recorded(rig));
 
@@ -185,6 +181,17 @@ TEST_CASE("product: the SMP hook's gate opens on the pass after the window is co
     CHECK(rig.platform.dfu().upload_allowed_published);
 }
 
+TEST_CASE("product: the SMP hook learns the version the glass approved, to refuse another early") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    open_upload_window(rig);
+    pass(rig);
+    REQUIRE(rig.platform.dfu().upload_allowed_published);
+
+    const ports::ImageVersion approved{0, 2, 0, 15};
+    CHECK(rig.platform.dfu().approved_version_published == approved);
+}
+
 TEST_CASE("product: a take-off leaves the SMP hook's gate open once the window is confirmed") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -195,6 +202,37 @@ TEST_CASE("product: a take-off leaves the SMP hook's gate open once the window i
     climb_until_the_link_sees_it(rig);
     REQUIRE(config(rig).flight_state() == flight::FlightState::Airborne);
     CHECK(rig.platform.dfu().upload_allowed_published);
+}
+
+TEST_CASE("product: the SMP hook's gate closes once an accepted upload parks the unit") {
+    Rig rig;
+    stage_versions(rig);
+    REQUIRE(rig.setup() == Status::Ok);
+    open_upload_window(rig);
+    pass(rig);
+    REQUIRE(rig.platform.dfu().upload_allowed_published);
+
+    land_upload(rig);
+    rig.run_for(200);
+    REQUIRE(rig.product.shutdown().reason() == power::ShutdownReason::Install);
+    CHECK_FALSE(rig.platform.dfu().upload_allowed_published);
+
+    rig.run(rig.now_ms, rig.now_ms + power::kParkSettleMs + power::kReleaseSettleMs + 500);
+    REQUIRE(rig.platform.dfu().triggered == 1);
+    CHECK_FALSE(rig.platform.dfu().upload_allowed_published);
+}
+
+TEST_CASE("product: a switch-off with the window open closes the SMP hook's gate") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    open_upload_window(rig);
+    pass(rig);
+    REQUIRE(rig.platform.dfu().upload_allowed_published);
+
+    rig.platform.board_gpio().button_down = true;
+    rig.run_for(power::kLongPressHoldMs + 200);
+    REQUIRE(rig.product.shutdown().reason() == power::ShutdownReason::LongPress);
+    CHECK_FALSE(rig.platform.dfu().upload_allowed_published);
 }
 
 TEST_CASE(
@@ -248,7 +286,7 @@ TEST_CASE(
     install_and_swap(before);
     REQUIRE(before.platform.dfu().triggered == 1);
 
-    Rebooted after(before, kRunning, /*confirmed=*/true, kStaged);
+    Rebooted after(before, kRunning, true, kStaged);
     REQUIRE(after.rig.setup() == Status::Ok);
     CHECK(config(after.rig).image_state() == dfu::ImageState::Reverted);
 
@@ -259,12 +297,11 @@ TEST_CASE(
     CHECK(frame.find("\"from\":\"0.1.0+12\"") != std::string::npos);
     CHECK(frame.find("\"to\":\"0.2.0+15\"") != std::string::npos);
 
-    Rebooted later(after.rig, kRunning, /*confirmed=*/true, kStaged);
+    Rebooted later(after.rig, kRunning, true, kStaged);
     REQUIRE(later.rig.setup() == Status::Ok);
     CHECK(config(later.rig).image_state() == dfu::ImageState::Reverted);
 }
 
-// The full image of the running version, sent to give a fitted hub its image: by version it landed.
 TEST_CASE("product: a same-version image the bootloader reverted reads as reverted by its hash") {
     constexpr ports::ImageHash kBase{{0x51, 0x1A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01}};
     constexpr ports::ImageHash kFull{{0xF0, 0x11, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02}};
@@ -284,7 +321,7 @@ TEST_CASE("product: a same-version image the bootloader reverted reads as revert
     before.run(before.now_ms, before.now_ms + power::kParkSettleMs + power::kReleaseSettleMs + 500);
     REQUIRE(before.platform.dfu().triggered == 1);
 
-    Rebooted after(before, kRunning, /*confirmed=*/true, kRunning);
+    Rebooted after(before, kRunning, true, kRunning);
     after.rig.platform.dfu().running_hash_valid = true;
     after.rig.platform.dfu().running_image_hash = kBase;
     after.rig.platform.dfu().staged_hash_valid = true;
@@ -292,7 +329,7 @@ TEST_CASE("product: a same-version image the bootloader reverted reads as revert
     REQUIRE(after.rig.setup() == Status::Ok);
     CHECK(config(after.rig).image_state() == dfu::ImageState::Reverted);
 
-    Rebooted landed(before, kRunning, /*confirmed=*/true);
+    Rebooted landed(before, kRunning, true);
     landed.rig.platform.dfu().running_hash_valid = true;
     landed.rig.platform.dfu().running_image_hash = kFull;
     REQUIRE(landed.rig.setup() == Status::Ok);
@@ -308,7 +345,7 @@ TEST_CASE(
     install_and_swap(before);
     REQUIRE(before.platform.dfu().triggered == 1);
 
-    Rebooted after(before, kRunning, /*confirmed=*/true);
+    Rebooted after(before, kRunning, true);
     REQUIRE(after.rig.setup() == Status::Ok);
     CHECK(config(after.rig).image_state() == dfu::ImageState::Refused);
 
@@ -326,7 +363,7 @@ TEST_CASE("product: the image that lands forgets the attempt once it has confirm
     install_and_swap(before);
     REQUIRE(before.platform.dfu().triggered == 1);
 
-    Rebooted after(before, kStaged, /*confirmed=*/false);
+    Rebooted after(before, kStaged, false);
     REQUIRE(after.rig.setup() == Status::Ok);
     CHECK(config(after.rig).image_state() == dfu::ImageState::Probation);
     CHECK(attempt_recorded(after.rig));
@@ -338,13 +375,12 @@ TEST_CASE("product: the image that lands forgets the attempt once it has confirm
     CHECK_FALSE(attempt_recorded(after.rig));
 }
 
-// The finished upload is held in RAM, so a restart costs the pilot the upload and not a boot.
 TEST_CASE("product: an image staged before a restart is not installed by the next window") {
     Rig before;
     stage_versions(before);
     REQUIRE(before.setup() == Status::Ok);
 
-    Rebooted after(before, kRunning, /*confirmed=*/true);
+    Rebooted after(before, kRunning, true);
     after.rig.platform.dfu().staged_version_valid = true;
     after.rig.platform.dfu().staged_image_version = kStaged;
     REQUIRE(after.rig.setup() == Status::Ok);
@@ -370,7 +406,7 @@ std::string land(Rig& rig) {
     land_upload(rig);
     return rig.last_on(events::Endpoint::Config);
 }
-}  // namespace
+}
 
 TEST_CASE(
     "product: an image signed by a key the bootloader does not trust lands and is not installed" *
@@ -389,7 +425,7 @@ void trust(Rig& rig, std::initializer_list<uint8_t> keys) {
     ports::BootloaderKeys& bootloader = rig.platform.dfu().bootloader;
     for (uint8_t key : keys) bootloader.keys[bootloader.count++].fill(key);
 }
-}  // namespace
+}
 
 TEST_CASE("product: a development bootloader installs a release over a development image") {
     Rig rig;
@@ -501,14 +537,12 @@ TEST_CASE("product: an image nobody staged over the air clears a stale attempt")
     install_and_swap(before);
     REQUIRE(attempt_recorded(before));
 
-    // a .uf2 dropped on the bootloader volume is neither side of the attempt
-    Rebooted flashed(before, ports::ImageVersion{0, 3, 0, 1}, /*confirmed=*/true);
+    Rebooted flashed(before, ports::ImageVersion{0, 3, 0, 1}, true);
     REQUIRE(flashed.rig.setup() == Status::Ok);
     CHECK(config(flashed.rig).image_state() == dfu::ImageState::Confirmed);
     CHECK_FALSE(attempt_recorded(flashed.rig));
 }
 
-// A reverted image that wrote over a newer blob lost the pilot's settings for good.
 TEST_CASE("product: a set on an image older than its settings never writes over them") {
     Rig rig;
     const NewerBlob newer;
@@ -520,7 +554,7 @@ TEST_CASE("product: a set on an image older than its settings never writes over 
     CHECK(std::string(rig.settings().callsign) == "F-JABC");
     CHECK(holds(rig, "settings", newer.bytes, sizeof(newer.bytes)));
 
-    Rebooted after(rig, kRunning, /*confirmed=*/true);
+    Rebooted after(rig, kRunning, true);
     REQUIRE(after.rig.setup() == Status::Ok);
     CHECK(std::string(after.rig.settings().callsign) == "F-JABC");
     CHECK(after.rig.product.config_link().settings_fallback() == settings::Fallback::Prior);
@@ -581,12 +615,12 @@ TEST_CASE("product: a revert puts back the settings the pilot had when the swap 
     install_and_swap(before);
     REQUIRE(before.platform.dfu().triggered == 1);
 
-    Rebooted landed(before, kStaged, /*confirmed=*/false);
+    Rebooted landed(before, kStaged, false);
     const NewerBlob newer;
     REQUIRE(landed.rig.platform.key_value().write("settings", newer.bytes, sizeof(newer.bytes)) ==
             Status::Ok);
 
-    Rebooted reverted(landed.rig, kRunning, /*confirmed=*/true, kStaged);
+    Rebooted reverted(landed.rig, kRunning, true, kStaged);
     REQUIRE(reverted.rig.setup() == Status::Ok);
     CHECK(config(reverted.rig).image_state() == dfu::ImageState::Reverted);
     CHECK(std::string(reverted.rig.settings().callsign) == "D-KXYZ");

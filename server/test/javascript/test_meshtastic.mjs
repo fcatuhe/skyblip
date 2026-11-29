@@ -10,7 +10,6 @@ test('want_config asks for the config only, framed as the serial API frames a To
   assert.equal(hex(wantConfig()), '94 c3 00 04 18 ac 9e 04');
 });
 
-// The packet goes to node 0x009a3f2a with id 0x01020304, and carries the admin port's enter_dfu_mode_request set true.
 test('the restart is an admin packet to our own node asking for DFU mode', () => {
   assert.equal(hex(enterDfuMode(0x9a3f2a, 0x01020304)),
     '94 c3 00 15 0a 13 15 2a 3f 9a 00 22 07 08 06 12 03 a8 01 01 35 04 03 02 01');

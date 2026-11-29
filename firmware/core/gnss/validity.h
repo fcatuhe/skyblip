@@ -7,10 +7,8 @@
 
 namespace skyblip::gnss {
 
-// INFO: fc 13sep26 SoftRF's NMEA_EXP_TIME: liveness, not a freshness rule, 7 bursts at 2 Hz
 constexpr uint32_t kSentenceMaxAgeMs = 3500;
 
-// INFO: fc 20nov26 moshe-braner's jump gate (SoftRF.ino:517-523): 16.7 km between two solutions
 constexpr int32_t kLatitudeJumpCeiling1e7 = 1500000;
 constexpr int32_t kLongitudeJumpCeiling1e7 = 2500000;
 
@@ -24,7 +22,6 @@ enum class FixReject : uint8_t {
     Jump = 6,
 };
 
-// INFO: fc 20nov26 GGA field 6: like SoftRF, accept GPS through float RTK, never 6, dead reckoning
 constexpr uint8_t kQualityGps = 1;
 constexpr uint8_t kQualityFloatRtk = 5;
 
@@ -58,6 +55,6 @@ class FixValidity {
     bool previous_valid_{false};
 };
 
-}  // namespace skyblip::gnss
+}
 
 #endif

@@ -9,9 +9,9 @@ import { VERDICT_WITHIN_MS, noticeOf } from '#skyblip/update';
 
 import { NEWER, IMAGE_BYTES, session, asking, settled, connected, chosen } from './update_session.mjs';
 
-const FLOWN = { aircraft_type: 7, units: 'metric', callsign: 'F-JABC', aircraft_address: 0x3C6586, alarm: 'soft' };
-const FLOWN_SHOWN = { ...FLOWN, aircraft_address: '3C6586' };
-const DEFAULTS_SHOWN = { ...DEFAULTS, aircraft_address: '' };
+const FLOWN = { aircraft_type: 7, units: 'metric', callsign: 'F-JABC', aircraft_address: 0x3C6586, alarm: 'soft', flarm_id: 0xDD1234 };
+const FLOWN_SHOWN = { ...FLOWN, aircraft_address: '3C6586', flarm_id: 'DD1234' };
+const DEFAULTS_SHOWN = { ...DEFAULTS, aircraft_address: '', flarm_id: '' };
 
 async function withSettings(options = {}) {
   const link = await connected({ stored: FLOWN, ...options });
@@ -45,7 +45,7 @@ test('back to defaults sends the defaults the device named, and lands it on them
   const { device, updater, until } = await withSettings();
   updater.resetSettings();
   await until(asking('set'));
-  assert.deepEqual(device.staged, { aircraft_type: 1, units: 'nautical', callsign: '', aircraft_address: 0, alarm: 'loud' });
+  assert.deepEqual(device.staged, { aircraft_type: 1, units: 'nautical', callsign: '', aircraft_address: 0, alarm: 'loud', flarm_id: 0 });
   device.press();
   const { settings } = await until(state => state.notice?.key === 'saved' && state.settings.units === 'nautical');
   assert.deepEqual(settings, DEFAULTS_SHOWN);
@@ -60,7 +60,6 @@ test('a save refused on the glass says so under Save, and the settings stay as s
   assert.deepEqual(device.stored, FLOWN);
 });
 
-// The unit drops a reply as Full behind one it holds, and never sends it again.
 test('a save whose verdict is lost gives up after its deadline, and shows what the device stored', async t => {
   const { device, updater, until } = await withSettings();
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -142,7 +141,6 @@ test('in flight the page asks no install, no recovery and no save, and landing g
   await until(asking('recovery'));
 });
 
-// Unknown is a unit with no fix since boot, every unit on a bench indoors.
 test('a device with no fix since boot is asked to save and to install', async () => {
   const { device, updater, until } = await chosen({ stored: FLOWN, flight: 'unknown' });
   await until(state => state.settings);
@@ -198,7 +196,6 @@ for (const [reported, advice] of [
   });
 }
 
-// A motion sensor fitted after the install, or whose flash failed, leaves a confirmed image with a motion sensor that boots nothing.
 for (const [reported, image, without] of [
   ['missing', 'confirmed', true], ['corrupt', 'confirmed', true], ['unreadable', 'confirmed', false],
   ['missing', 'probation', false], ['none', 'confirmed', false], ['writing', 'confirmed', false], [BLOB_PIN.slice(0, 16), 'confirmed', false],

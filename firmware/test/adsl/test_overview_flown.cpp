@@ -1,4 +1,3 @@
-// ADS-L 4 SRD-860 issue 2 B.5 over the bursts a simulated Go flies beside other clients.
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -30,7 +29,7 @@ namespace {
 constexpr uint32_t kNeighbour = 0xC5D804;
 constexpr uint8_t kHeavyRotorcraft = 15;
 
-}  // namespace
+}
 
 namespace {
 
@@ -43,8 +42,6 @@ struct Flown {
     timing::NoTx unmet{timing::NoTx::None};
 };
 
-// Every simulated aircraft sends version 0, so to a Go it is an Issue 1 client until a Status says
-// more. A VDOP of 0 is a 2D fix, whose altitude goes out as unknown.
 Flown flown(uint8_t category, bool beside_issue1, uint16_t vdop_e2 = 150, int speed_kt = 60,
             uint32_t for_ms = 15000, bool speed_reported = true) {
     simulator::Simulator simulator;
@@ -85,10 +82,8 @@ Flown flown(uint8_t category, bool beside_issue1, uint16_t vdop_e2 = 150, int sp
     return out;
 }
 
-}  // namespace
+}
 
-// Through RadioService: category 15 goes as Issue 1's rotorcraft beside an Issue 1 client, alone as
-// itself.
 TEST_CASE("ADS-L.4.SRD860.B.5: the version transmitted is one every close neighbour can read" *
           doctest::test_suite("main")) {
     const Flown beside = flown(kHeavyRotorcraft, true);
@@ -103,28 +98,26 @@ TEST_CASE("ADS-L.4.SRD860.B.5: the version transmitted is one every close neighb
     CHECK(int(alone.category) == kHeavyRotorcraft);
 }
 
-// Issue 1 has no code for an unknown altitude, and we never claim one we lack.
 TEST_CASE("ADS-L.4.SRD860.B.5: a 2D fix beside an Issue 1 client puts no position on air") {
-    const Flown beside = flown(4, true, /*vdop_e2=*/0);
+    const Flown beside = flown(4, true, 0);
     CHECK(beside.sent == 0);
     CHECK(beside.held > 10);
     CHECK(beside.unmet == timing::NoTx::Held);
 
-    const Flown alone = flown(4, false, /*vdop_e2=*/0);
+    const Flown alone = flown(4, false, 0);
     CHECK(alone.sent > 10);
     CHECK(alone.held == 0);
     CHECK(alone.version == adsl::Packet::kProtocolVersionIssue2);
     CHECK(alone.unmet == timing::NoTx::None);
 }
 
-// Issue 1 has no code for an unknown speed either, and the Go sent 0 m/s in its place.
 TEST_CASE(
     "ADS-L.4.SRD860.B.5: a fix with no ground speed beside an Issue 1 client puts none on air") {
-    const Flown beside = flown(4, true, 150, 60, 15000, /*speed_reported=*/false);
+    const Flown beside = flown(4, true, 150, 60, 15000, false);
     CHECK(beside.sent == 0);
     CHECK(beside.held > 10);
 
-    const Flown alone = flown(4, false, 150, 60, 15000, /*speed_reported=*/false);
+    const Flown alone = flown(4, false, 150, 60, 15000, false);
     CHECK(alone.sent > 10);
     CHECK(alone.held == 0);
     CHECK(alone.version == adsl::Packet::kProtocolVersionIssue2);
@@ -138,9 +131,8 @@ TEST_CASE("ADS-L.4.SRD860.B.5: beside an Issue 1 client a glider still goes out 
     CHECK(int(glider.category) == 4);
 }
 
-// On the ground a held position tries again every 2 s, +2 to +8 and +11 to +19, then gives up.
 TEST_CASE("ADS-L.4.SRD860.B.5: a held ground position is retried 2 s on until its next turn") {
-    const Flown parked = flown(4, true, /*vdop_e2=*/0, /*speed_kt=*/0, /*for_ms=*/40000);
+    const Flown parked = flown(4, true, 0, 0, 40000);
     CHECK(parked.sent == 0);
     CHECK(parked.held >= 15);
     CHECK(parked.given_up >= 3);
@@ -159,8 +151,6 @@ struct OwnPosition {
     uint8_t category{0};
 };
 
-// A heavy helicopter flown in the simulator: its category on air says which issue wrote it, 15 in
-// Issue 2 and 3, Issue 1's rotorcraft, in Issue 1.
 struct Flight {
     simulator::Simulator simulator;
     uint32_t now_ms{0};
@@ -184,7 +174,6 @@ struct Flight {
         }
     }
 
-    // Another client north of us at our height and speed, as a conforming encoder writes it.
     adsl::Packet traffic(uint32_t address, int32_t north_m, uint8_t version) {
         model::Ownship sender = state().own;
         sender.latitude_1e7 += north_m * 90;
@@ -194,7 +183,6 @@ struct Flight {
         return packet;
     }
 
-    // A burst handed over as the chip delivers it, read by TrafficService on the next pass.
     void hear(adsl::Packet packet) {
         const uint8_t bytes = packet.data_bytes();
         packet.scramble(bytes);
@@ -214,7 +202,6 @@ struct Flight {
         run_for(step_ms);
     }
 
-    // The same burst on the channel at an absolute instant, heard only if the radio listens there.
     void emit(adsl::Packet packet, uint64_t at_us, uint32_t frequency_hz) {
         packet.scramble();
         packet.set_crc();
@@ -239,7 +226,6 @@ struct Flight {
     }
 };
 
-// Every position on air in Issue 2 as itself, or every one in Issue 1's form.
 void check_written_in(const std::vector<OwnPosition>& sent, uint8_t version) {
     for (const OwnPosition& position : sent) {
         CHECK(int(position.version) == version);
@@ -247,10 +233,8 @@ void check_written_in(const std::vector<OwnPosition>& sent, uint8_t version) {
     }
 }
 
-}  // namespace
+}
 
-// A client may send its Status before its first Traffic, and E.1.1 writes that Traffic in the
-// lowest version that encodes it, so an Issue 2 client often sends version 0.
 TEST_CASE(
     "ADS-L.4.SRD860.B.5: a Status heard before its sender's Traffic is kept and outranks it") {
     Flight flight;
@@ -269,8 +253,6 @@ TEST_CASE(
     check_written_in(sent, adsl::Packet::kProtocolVersionIssue2);
 }
 
-// The display keeps the nearest airborne targets, so a busy sky can leave a close client on the
-// ground off it: B.5 counts the client all the same.
 TEST_CASE("ADS-L.4.SRD860.B.5: a close Issue 1 client on the ground counts beside a full table") {
     Flight flight;
     for (int i = 0; i < kFarClients; i++)
@@ -291,8 +273,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: a close Issue 1 client on the ground counts besid
     check_written_in(sent, adsl::Packet::kProtocolVersionIssue1);
 }
 
-// F.2's relay flag says another station sent it on the sender's behalf, so the sender may be out
-// of our range (docs/ADSL_EASA_QUESTIONS.md, SB-Q10).
 TEST_CASE("ADS-L.4.SRD860.B.5: a relayed Traffic leaves the version to the clients heard direct") {
     Flight flight;
     flight.simulator.world().air().clear();
@@ -308,8 +288,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: a relayed Traffic leaves the version to the clien
     check_written_in(sent, adsl::Packet::kProtocolVersionIssue2);
 }
 
-// The same flight twice, a millisecond a step: alone, then with a close Issue 1 client keying on
-// 868.4 MHz 25 ms before a position already armed there keys.
 TEST_CASE("ADS-L.4.SRD860.B.5: a close Issue 1 client heard after a position is armed rewrites it" *
           doctest::test_suite("main")) {
     constexpr uint64_t kBeforeUs = 25000;
@@ -345,7 +323,6 @@ TEST_CASE("ADS-L.4.SRD860.B.5: a close Issue 1 client heard after a position is 
     CHECK(int(rewritten.category) == 3);
 }
 
-// D.3 lets a ground burst go irrespective of carrier detect, and a rewrite for B.5 keeps that.
 TEST_CASE(
     "ADS-L.4.SRD860.B.5: a forced position rewritten for a close Issue 1 client stays forced") {
     constexpr uint8_t kModelPlane = 14;

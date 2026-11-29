@@ -1,7 +1,7 @@
-// The peer frames the Go writes and reads, held to the registry's key table.
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include <utility>
 
 #include "core/comms/peer.h"
 #include "core/flight/state.h"
@@ -23,7 +23,7 @@ std::string claim_text(const comms::PeerClaim& claim) {
     return link_text(std::string(reinterpret_cast<const char*>(frame), static_cast<size_t>(bytes)));
 }
 
-}  // namespace
+}
 
 TEST_CASE("peer frames: a Go with no fix and no UTC claims only what it holds, and a quiet call") {
     comms::PeerClaim claim{};
@@ -86,6 +86,30 @@ TEST_CASE("peer frames: a health frame says whether Bravo holds an aircraft addr
     CHECK(health.value().utc_valid);
 }
 
+TEST_CASE("peer frames: a health frame says what Bravo places its exports on, and needs it") {
+    const std::string head =
+        "{\"command\":\"health\",\"protocol_version\":2,\"boot_epoch\":9,\"listening\":true,"
+        "\"utc_valid\":true,\"aircraft_address_set\":true";
+    const std::string tail = "\"paired\":true,\"charging\":false,\"power_level\":\"normal\"}";
+    for (const auto& [name, reference] : {std::pair{"go", comms::ExportReference::Go},
+                                          std::pair{"own", comms::ExportReference::Own},
+                                          std::pair{"none", comms::ExportReference::None}}) {
+        CAPTURE(name);
+        const std::string frame =
+            complete_registry_frame(head + ",\"export_reference\":\"" + name + "\"," + tail);
+        const Result<comms::PeerHealth> health = comms::read_health(
+            ConstByteSpan(reinterpret_cast<const uint8_t*>(frame.data()), frame.size()));
+        REQUIRE(health.ok());
+        CHECK(health.value().export_reference == reference);
+    }
+    uint8_t bare[128];
+    const int bytes = simulator::link_text::frame_from_text((head + "," + tail).c_str(), bare,
+                                                            static_cast<int>(sizeof(bare)));
+    REQUIRE(bytes > 0);
+    CHECK(comms::read_health(ConstByteSpan(bare, static_cast<size_t>(bytes))).status() ==
+          Status::Invalid);
+}
+
 TEST_CASE("peer frames: an observation or a torn frame is no health") {
     const std::string observation = complete_registry_frame(
         "{\"command\":\"observation\",\"address\":4479337,\"boot_epoch\":9,\"sequence\":0,"
@@ -99,7 +123,6 @@ TEST_CASE("peer frames: an observation or a torn frame is no health") {
     CHECK_FALSE(comms::read_health(ConstByteSpan(torn, sizeof(torn))).ok());
 }
 
-// A Bravo speaking another version of the peer frames is never read as this one (#178).
 TEST_CASE("peer frames: a health frame of an unknown or missing protocol version is refused") {
     for (const char* version : {"1", "99"}) {
         CAPTURE(version);
@@ -136,7 +159,7 @@ std::string claim_frame(const std::string& fields) {
                                    "\"announcement\":0,\"undismissed\":\"none\"}");
 }
 
-}  // namespace
+}
 
 TEST_CASE("peer frames: Bravo reads back every field of the claim the Go writes" *
           doctest::test_suite("main")) {
@@ -190,7 +213,6 @@ TEST_CASE("peer frames: Bravo reads back every field of the claim the Go writes"
     CHECK(claim.paired);
 }
 
-// The claim crosses a trust boundary: half a field, or a value past its range, is refused whole.
 TEST_CASE("peer frames: a claim with half a field or a value out of range is refused") {
     CHECK(comms::read_peer_claim(bytes_of(claim_frame("\"latitude_1e7\":485000000,"))).status() ==
           Status::Invalid);
@@ -222,7 +244,6 @@ TEST_CASE("peer frames: a claim with half a field or a value out of range is ref
     CHECK(comms::read_peer_claim(bytes_of(claim_frame(""))).status() == Status::Ok);
 }
 
-// A Go of protocol version 1 asked for the alarm with key 12 and sent no call, so Bravo refuses it.
 TEST_CASE(
     "peer frames: a claim without the alarm and the call, or with a level past one, is refused") {
     constexpr uint32_t kRetiredAlarmRequested = 12;
@@ -352,7 +373,6 @@ TEST_CASE("peer frames: a transponder's callsign or category without its address
     CHECK(health_with("\"own_transponder\":0") == Status::Invalid);
 }
 
-// #192: a Go reads paired off every health to tell a pin Bravo holds from one it does not.
 TEST_CASE("peer frames: a health frame without paired is refused") {
     uint8_t frame[64];
     cbor::Writer writer(frame, sizeof(frame));
@@ -369,7 +389,6 @@ TEST_CASE("peer frames: a health frame without paired is refused") {
           Status::Invalid);
 }
 
-// #192: each own-ship field is valid on its own, so a stale height leaves the position whole.
 TEST_CASE("peer frames: a claim's position and height are read apart, each with its own age") {
     const Result<comms::PeerClaim> position_only = comms::read_peer_claim(
         bytes_of(claim_frame("\"latitude_1e7\":485000000,\"longitude_1e7\":85000000,"
@@ -409,7 +428,7 @@ Status health_without(uint32_t missing_key) {
     return comms::read_health(ConstByteSpan(frame, static_cast<size_t>(bytes))).status();
 }
 
-}  // namespace
+}
 
 TEST_CASE("peer frames: a health frame that does not say whether Bravo listens is refused") {
     CHECK(health_without(0) == Status::Ok);
@@ -420,7 +439,6 @@ TEST_CASE("peer frames: a health frame that does not say whether Bravo holds UTC
     CHECK(health_without(link::health_key::kUtcValid) == Status::Invalid);
 }
 
-// protocol_version moves when a key changes meaning, not when Bravo adds one.
 TEST_CASE("peer frames: a key a newer Bravo adds is skipped, not a reason to refuse") {
     uint8_t frame[64];
     cbor::Writer writer(frame, sizeof(frame));
@@ -438,7 +456,6 @@ TEST_CASE("peer frames: a key a newer Bravo adds is skipped, not a reason to ref
     CHECK(read.value().observation.address == 0x4459A9);
 }
 
-// Bravo has no glass, so the Go is where a pilot reads what it runs, holds and hears.
 TEST_CASE("peer frames: Bravo's health carries its firmware, its cell and its receiver's rate" *
           doctest::test_suite("main")) {
     comms::PeerHealth health{};

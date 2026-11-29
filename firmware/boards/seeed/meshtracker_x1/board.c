@@ -11,14 +11,12 @@ enum {
 
 static const struct gpio_dt_spec board_rails[] = {
 	GPIO_DT_SPEC_GET(DT_ALIAS(flash_enable), gpios),
-	/* INFO: fc 27nov26 a soft, watchdog, pin or brownout reset releases every pin, and the AG3335 loses its orbits while VRTC floats */
 	GPIO_DT_SPEC_GET(DT_ALIAS(gnss_rtc_enable), gpios),
 #if !defined(CONFIG_MCUBOOT)
 	GPIO_DT_SPEC_GET(DT_ALIAS(sensor_rail), gpios),
 #endif
 };
 
-/* INFO: fc 11nov26 PRE_KERNEL_1 after the GPIO driver and before the QSPI NOR driver, which MCUboot needs powered */
 static int board_raise_rails(void)
 {
 	for (size_t i = 0; i < ARRAY_SIZE(board_rails); i++) {

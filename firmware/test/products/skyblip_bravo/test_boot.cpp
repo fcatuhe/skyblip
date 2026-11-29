@@ -1,4 +1,3 @@
-// Bravo on the X1's host models: the parts it finds, the name it advertises, and what it refuses.
 #include <string>
 
 #include "doctest/doctest.h"
@@ -20,7 +19,6 @@ TEST_CASE("bravo: boots on the X1's host models and listens on 1090 MHz under it
     CHECK(rig.lamp() == indication::Condition::NoFix);
 }
 
-// Meshtastic drives the X1's motor as an LRA, and our ERM drive gave the first unit a weak buzz.
 TEST_CASE("bravo: the X1's motor is an LRA in closed loop, never buzzed by a calibration at boot") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -51,7 +49,6 @@ TEST_CASE("bravo: a unit keeps no key, so an activation request is refused keyle
     CHECK_FALSE(rig.state().activation.activated());
 }
 
-// Bravo has no glass, so a browser it trusts is what spares the pilot a blind press.
 TEST_CASE("bravo: a unit with no key still draws a browser challenge from its RNG") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -88,7 +85,22 @@ TEST_CASE("bravo: the AG3335 model is configured and its fixes reach own-ship") 
     CHECK(rig.lamp() == indication::Condition::Alive);
 }
 
-// An image MCUboot is trying must confirm itself on Bravo's hardware, or the next boot reverts it.
+TEST_CASE("bravo: the GNSS sends its satellites in view until the first fix, and not after") {
+    BravoRig rig;
+    rig.gnss_on_air = true;
+    rig.platform.gnss().fix_valid = false;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.run_for(30000);
+    REQUIRE(rig.product.board().gnss().configured());
+    CHECK(rig.platform.gnss().sentence_on(models::Ag3335::kGsv));
+    CHECK(rig.state().gnss.sky.count() == rig.platform.gnss().satellites_in_view);
+
+    rig.platform.gnss().fix_valid = true;
+    rig.run_for(5000);
+    REQUIRE(rig.state().own.fix_valid);
+    CHECK_FALSE(rig.platform.gnss().sentence_on(models::Ag3335::kGsv));
+}
+
 TEST_CASE("bravo: a new image confirms itself once the receiver is up and the GNSS answers") {
     BravoRig rig;
     rig.platform.dfu().image_confirmed = false;
@@ -101,7 +113,6 @@ TEST_CASE("bravo: a new image confirms itself once the receiver is up and the GN
     CHECK(rig.platform.dfu().image_confirmed);
 }
 
-// Opus's review: a refused Bravo stayed awake and dark, so it looked switched off.
 TEST_CASE(
     "bravo: a unit that refuses to fly blinks the critical row, and a hold still switches it off" *
     doctest::test_suite("main")) {

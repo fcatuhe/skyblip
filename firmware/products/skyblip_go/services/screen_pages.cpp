@@ -9,6 +9,7 @@
 #include "core/timing/transmit.h"
 #include "core/traffic/range.h"
 #include "core/units/units.h"
+#include "products/skyblip_go/pages/bravo_corner.h"
 #include "products/skyblip_go/pages/bravo_log.h"
 #include "products/skyblip_go/pages/installing.h"
 #include "products/skyblip_go/pages/no_tx.h"
@@ -36,7 +37,16 @@ int traffic_outside_formation(const traffic::TrafficTable& table) {
     }
     return count;
 }
-}  // namespace
+
+bool carries_bravo_corner(Page page) {
+    return page != Page::Radar && page != Page::Nearby && page != Page::BravoLog &&
+           page != Page::Bravo;
+}
+
+MarkLines marks_lines(Page page) {
+    return page == Page::SixPack ? MarkLines::WordOnly : MarkLines::WordAndReason;
+}
+}
 
 void ScreenService::draw_prompt(uint32_t now_ms) {
     ConfirmSnapshot snapshot;
@@ -52,6 +62,8 @@ void ScreenService::draw_menu_page(uint32_t now_ms) {
         ClearSnapshot clear;
         clear.title = menu_row_label(editor_.field());
         clear.text = editor_.text();
+        if (editor_.field() == MenuRow::FlarmId) clear.owner = kFlarmClearOwner;
+        drawn_.clearing = true;
         clear.seconds_left = editor_.clear_seconds_left(now_ms);
         draw_clear(framebuffer_, clear);
         return;
@@ -63,7 +75,12 @@ void ScreenService::draw_menu_page(uint32_t now_ms) {
         field.cursor = editor_.cursor();
         field.clears = callsign_press_clears(field.text, field.cursor);
         if (editor_.field() == MenuRow::AircraftAddress) {
-            field.own_transponder = comms::address_of(context_.state.own_transponder);
+            field.heard = comms::address_of(context_.state.own_transponder);
+            field.heard_text = kOwnTransponderText;
+            field.refused = editor_.refused();
+        } else if (editor_.field() == MenuRow::FlarmId) {
+            field.heard = traffic::flarm_id_of(context_.state.aboard);
+            field.heard_text = kOwnFlarmText;
             field.refused = editor_.refused();
         }
         draw_callsign(framebuffer_, field);
@@ -74,11 +91,12 @@ void ScreenService::draw_menu_page(uint32_t now_ms) {
     snapshot.values = menu_values();
     snapshot.focus = editor_.focus();
     snapshot.aircraft = editor_.aircraft();
-    detected_on_glass_ = snapshot.values.detected;
+    snapshot.flarm = editor_.flarm();
+    if (snapshot.aircraft) drawn_.detected = snapshot.values.detected;
+    if (snapshot.flarm) drawn_.flarm = snapshot.values.flarm;
     draw_menu(framebuffer_, snapshot);
 }
 
-// INFO: fc 18oct26 the unlock swaps the activation page for the radar, through a wipe like any page
 bool ScreenService::unit_activated() {
     const bool activated = context_.state.activation.activated();
     if (activated_ && *activated_ != activated) change_screen();
@@ -92,6 +110,7 @@ void ScreenService::present_self_test() {
 }
 
 void ScreenService::render(uint32_t now_ms) {
+    drawn_ = Drawn{};
     if (answering()) {
         draw_prompt(now_ms);
         return;
@@ -105,6 +124,7 @@ void ScreenService::render(uint32_t now_ms) {
         return;
     }
     if (notice_) {
+        drawn_.notice = true;
         switch (notice_kind_) {
             case Notice::BravoForgot: draw_bravo_forgot_notice(framebuffer_); break;
             case Notice::BravoAsks:
@@ -115,6 +135,10 @@ void ScreenService::render(uint32_t now_ms) {
                 draw_aircraft_notice(framebuffer_, noticed_aircraft_,
                                      seconds_left(notice_since_ms_, now_ms, notice_ceiling_ms()));
                 break;
+            case Notice::NewFlarm:
+                draw_flarm_notice(framebuffer_, noticed_flarm_,
+                                  seconds_left(notice_since_ms_, now_ms, notice_ceiling_ms()));
+                break;
         }
         return;
     }
@@ -123,22 +147,24 @@ void ScreenService::render(uint32_t now_ms) {
         return;
     }
 
-    framebuffer_.clear(/*white=*/true);
+    framebuffer_.clear(true);
 
     const model::Ownship& own = context_.state.own;
+    const std::optional<model::Ownship> plotted = plotted_own();
     const go::Settings& settings = settings_;
 
     switch (page_) {
         case Page::Radar: {
             RadarSnapshot snapshot;
-            snapshot.fix_valid = own.fix_valid;
+            snapshot.fix_valid = plotted.has_value();
+            snapshot.bravo_fix = plotted && !own.fix_valid;
             snapshot.stage = context_.state.gnss.stage;
             snapshot.units = settings.units;
             snapshot.range_step = settings.range_step;
             snapshot.plot = settings.plot;
             snapshot.heard_count = traffic_outside_formation(context_.state.traffic);
-            snapshot.track_cdeg = own.track_cdeg;
-            snapshot.speed_mm_s = own.speed_mm_s;
+            snapshot.track_cdeg = plotted.value_or(own).track_cdeg;
+            snapshot.speed_mm_s = plotted.value_or(own).speed_mm_s;
             snapshot.turn_cdps = context_.state.indicated.turn_cdps;
             snapshot.flight_seconds = context_.state.flight.seconds;
             snapshot.flight_time_valid = context_.state.flight.time_valid;
@@ -150,19 +176,17 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.battery_percent = context_.state.power.battery.percent;
             snapshot.battery_low = battery_low();
             snapshot.off_in_min = off_in_min();
-            snapshot.bravo = context_.state.bravo;
-            snapshot.bravo_heard = bravo_.health() != nullptr;
-            if (const comms::PeerHealth* health = bravo_health_live()) {
-                snapshot.bravo_battery_low = power::needs_charge(health->power_level);
-                snapshot.bravo_battery_percent = health->battery_percent;
-            }
+            const BravoCorner corner = bravo_corner();
+            snapshot.bravo = corner.state;
+            snapshot.bravo_battery_low = corner.cell_low;
+            snapshot.bravo_battery_percent = corner.cell_percent;
             int count = 0;
-            if (own.fix_valid) {
-                const model::Ownship own_now = flight::carried_to(own, now_ms);
+            if (plotted) {
+                const model::Ownship own_now = flight::carried_to(*plotted, now_ms);
                 traffic::RangeRow ranked[kMaxRadarTargets];
                 const int ranked_count =
                     traffic::rank_by_relevance(context_.state.traffic, context_.state.callsigns,
-                                               own, ranked, kMaxRadarTargets);
+                                               *plotted, ranked, kMaxRadarTargets);
                 for (int i = 0; i < ranked_count; i++) {
                     const traffic::Target* target = context_.state.traffic.at(ranked[i].slot);
                     const model::AircraftObservation observation =
@@ -240,16 +264,17 @@ void ScreenService::render(uint32_t now_ms) {
             NearbySnapshot snapshot;
             snapshot.go = nearby_go();
             snapshot.bravo = nearby_bravo();
-            snapshot.fix_valid = own.fix_valid;
+            snapshot.fix_valid = plotted.has_value();
+            snapshot.bravo_fix = plotted && !own.fix_valid;
             snapshot.units = settings.units;
-            snapshot.row_count = traffic::rank_by_relevance(
-                context_.state.traffic, context_.state.callsigns, own, nearby_rows_, kNearbyRows);
+            snapshot.row_count =
+                traffic::rank_by_relevance(context_.state.traffic, context_.state.callsigns,
+                                           plotted.value_or(own), nearby_rows_, kNearbyRows);
             snapshot.rows = nearby_rows_;
             draw_nearby(framebuffer_, snapshot);
             break;
         }
         case Page::SelfTest: {
-            // INFO: fc 18oct26 the parts are boot's, the address now's: an unlock needs no reboot
             SelfTestSnapshot now = self_test_;
             now.parts = self_test_now();
             now.address = context_.state.activation.address();
@@ -359,10 +384,11 @@ void ScreenService::render(uint32_t now_ms) {
             break;
         }
     }
-    draw_no_tx(framebuffer_, context_.state.transmit.shown());
+    const MarkLines marks = marks_lines(page_);
+    if (carries_bravo_corner(page_)) draw_bravo_corner_over(framebuffer_, bravo_corner(), marks);
+    draw_no_tx(framebuffer_, context_.state.transmit.shown(), marks);
 }
 
-// INFO: fc 19nov26 the parts are boot's, each with how it works now and whether it stops the burst
 const SelfTestPart* ScreenService::self_test_now() {
     const timing::TransmitGate& gate = context_.state.transmit;
     const timing::NoTx shown = gate.shown();
@@ -375,8 +401,7 @@ const SelfTestPart* ScreenService::self_test_now() {
             row.no_tx = shown == timing::NoTx::Radio;
         } else if (kSelfTestParts[i].capability == ports::Capability::Gnss) {
             row.now = receiver_word(gate.met(), context_.roles.gnss.health());
-            row.no_tx = shown == timing::NoTx::Gnss || shown == timing::NoTx::Fix ||
-                        shown == timing::NoTx::Utc || shown == timing::NoTx::Pps;
+            row.no_tx = shown == timing::NoTx::Gnss || shown == timing::NoTx::Pps;
         }
     }
     return self_test_rows_;
@@ -390,24 +415,30 @@ NearbyGo ScreenService::nearby_go() const {
     go.charging = context_.state.power.battery.charging;
     go.stage = context_.state.gnss.stage;
     go.satellites = own.satellites;
-    go.transmitting = context_.state.transmit.on_air();
     go.traffic = table.count() - table.count_of(model::Source::Adsb);
     return go;
+}
+
+BravoCorner ScreenService::bravo_corner() const {
+    BravoCorner corner;
+    corner.state = context_.state.bravo;
+    if (const comms::PeerHealth* health = bravo_.health()) {
+        corner.cell_low = power::needs_charge(health->power_level);
+        corner.cell_percent = health->battery_percent;
+    }
+    return corner;
 }
 
 NearbyBravo ScreenService::nearby_bravo() const {
     NearbyBravo bravo;
     bravo.state = context_.state.bravo;
     bravo.traffic = context_.state.traffic.count_of(model::Source::Adsb);
-    const comms::PeerHealth* health = bravo_.health();
-    bravo.heard = health != nullptr;
-    if (health != nullptr) {
+    if (const comms::PeerHealth* health = bravo_.health()) {
         bravo.battery_percent = health->battery_percent;
         bravo.charging = health->charging;
-        bravo.stage = health->gnss_stage;
         bravo.satellites = health->satellites;
     }
     return bravo;
 }
 
-}  // namespace skyblip::go
+}

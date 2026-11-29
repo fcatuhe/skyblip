@@ -85,6 +85,7 @@ en:
       heard_setting: Setting
       heard_now: Now
       heard_from: From Bravo
+      use_flarm: Use this ID
     capture:
       title: Diagnostics capture
       profile: Profile
@@ -173,6 +174,8 @@ en:
         drive: "Not in the window? Open the drive once in your file manager so Linux mounts it, then choose it in the side panel."
       install: Install
       connect_running: Connect it over Bluetooth
+      no_device: "No Go or Bravo yet?"
+      see_hardware: See the hardware and prices
       drive: "%{name} restarted as a USB drive named %{drive}. Choose that drive in the next window, then let Briefing save to it."
       drive_by_hand: "If it shows a USB drive named %{drive}, choose it. If not, start its installer by hand first:"
       drive_ready: "%{name} shows a USB drive named %{drive}. Choose that drive in the next window, then let Briefing save to it."
@@ -240,6 +243,7 @@ en:
       port_busy_linux: "Another program is using the device, or Linux does not let this browser open it. Close any program using it. If none is, run sudo usermod -aG dialout $USER in a terminal (the group is uucp on Arch Linux), log out and back in, then click Install again."
       other_board: "This board does not run skyBlip. skyBlip runs on a LilyGO T-Echo or T-Echo Plus, and on a Seeed MeshTracker X1."
       not_drive: "That is not the drive. Choose the drive named TECHOBOOT or X1."
+      other_softdevice: "skyBlip does not start on this bootloader. It is not the factory one, as on an X1 that ran SoftRF. Put the factory bootloader back as the maker's guide shows, then choose the drive again. The drive reports SoftDevice"
       drive_closed: "No drive was selected. If it is missing, follow the instructions below to put your device back into USB install mode."
       drive_denied: "Briefing needs permission to save to the drive. Choose it again, and click Allow or Save changes."
       drive_failed: "The drive could not be opened:"
@@ -360,6 +364,8 @@ en:
       use_heard:
         one: Use this value
         other: Use these values
+      flarm_heard: "Your Go hears FLARM %{id} aboard."
+      flarm_heard_same: "Your Go hears FLARM %{id} aboard, as set."
       "on": "on"
       "off": "off"
       none: none
@@ -448,6 +454,7 @@ en:
       unknown_command: This firmware is too old to change settings. Update it first.
       out_of_range: The device refused a value it cannot store. FFFFFF is no aircraft's ICAO address. Nothing changed.
       not_own_transponder: Your Bravo hears another transponder as this aircraft's own. Check the address, or use the one Bravo hears. Nothing changed.
+      not_own_flarm: Your Go hears another FLARM aboard. Check the ID, or use the one the Go hears. Nothing changed.
       set_on_go: This Bravo is paired with a Go, and the Go's ALARM row sets the alarm for both. Nothing changed.
     capture_notices:
       capture_armed: Armed. The LED blinks twice every 3 s until the capture stops. The capture continues in flight.

@@ -5,7 +5,6 @@
 
 namespace skyblip::parts {
 
-// INFO: fc 11nov26 $PAIR001 results, SIMCom SIM65M NMEA Message User Guide V1.00 §2.3.1
 enum class PairResult : uint8_t {
     Success = 0,
     Processing = 1,
@@ -30,7 +29,6 @@ class PairReader {
     bool identified() const { return firmware_version_[0] != 0; }
 
    private:
-    // INFO: fc 11nov26 SIM65M §2.3.12 prints a 153-byte $PAIR021 with both L5 fields empty
     static constexpr int kLineBytes = 256;
     static constexpr int kVersionBytes = 32;
 
@@ -45,6 +43,6 @@ class PairReader {
     PairResult ack_result_{PairResult::Success};
 };
 
-}  // namespace skyblip::parts
+}
 
 #endif

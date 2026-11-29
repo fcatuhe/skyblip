@@ -1,4 +1,3 @@
-// The TCXO on DIO3: it starts once, and no retune, burst or hop pays its 5 ms start again.
 #include <algorithm>
 
 #include "core/protocol/adsl_uplink.h"
@@ -37,7 +36,7 @@ void burst(Sx1262& radio, models::Sx1262& chip) {
     REQUIRE(radio.poll(rx, sizeof(rx)).type == RadioEventType::TxDone);
 }
 
-}  // namespace
+}
 
 TEST_CASE("sx1262: the TCXO starts when the receiver is first armed, and not again while it runs") {
     models::Sx1262 chip;
@@ -53,8 +52,6 @@ TEST_CASE("sx1262: the TCXO starts when the receiver is first armed, and not aga
     CHECK(chip.tcxo_starts == 1);
 }
 
-// Every dwell change went through STDBY_RC, which unpowers DIO3, and the part then
-// waited the whole TCXO start before it listened: about 5 ms deaf, three times a second.
 TEST_CASE("sx1262: a retune keeps the TCXO running, so the next dwell listens without its start") {
     models::Sx1262 chip;
     Sx1262 radio = driver_for(chip);
@@ -87,8 +84,6 @@ TEST_CASE("sx1262: after a burst the part falls back to STDBY_XOSC and re-arms o
     CHECK(chip.tcxo_starts == 1);
 }
 
-// The two M-band dwells are one modulation on two channels, and rewriting the
-// whole modem to move 200 kHz was most of what the hop cost.
 TEST_CASE("sx1262: a hop between the M-band channels writes the frequency and nothing else") {
     models::Sx1262 chip;
     Sx1262 radio = driver_for(chip);

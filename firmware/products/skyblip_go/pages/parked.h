@@ -10,6 +10,6 @@ constexpr int kParkedFlatCellLines = 1;
 constexpr BodyLine kParkedLowCell[] = {{"CHARGE THE"}, {"BATTERY"}};
 constexpr int kParkedLowCellLines = 2;
 
-}  // namespace skyblip::go
+}
 
 #endif

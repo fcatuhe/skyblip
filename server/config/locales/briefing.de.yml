@@ -85,6 +85,7 @@ de:
       heard_setting: Einstellung
       heard_now: Jetzt
       heard_from: Von Bravo
+      use_flarm: Diese ID übernehmen
     capture:
       title: Diagnoseaufzeichnung
       profile: Profil
@@ -173,6 +174,8 @@ de:
         drive: "Nicht im Fenster? Öffnen Sie das Laufwerk einmal im Dateimanager, damit Linux es einbindet, und wählen Sie es dann in der Seitenleiste."
       install: Installieren
       connect_running: Per Bluetooth verbinden
+      no_device: "Noch kein Go oder Bravo?"
+      see_hardware: Geräte und Preise ansehen
       drive: "%{name} wurde als USB-Laufwerk %{drive} neu gestartet. Wählen Sie es im nächsten Fenster und erlauben Sie Briefing, darauf zu speichern."
       drive_by_hand: "Wird ein USB-Laufwerk namens %{drive} angezeigt, wählen Sie es. Andernfalls starten Sie zuerst das Installationsprogramm von Hand:"
       drive_ready: "%{name} zeigt das USB-Laufwerk %{drive} an. Wählen Sie es im nächsten Fenster und erlauben Sie Briefing, darauf zu speichern."
@@ -240,6 +243,7 @@ de:
       port_busy_linux: "Ein anderes Programm nutzt das Gerät, oder Linux lässt diesen Browser es nicht öffnen. Schließen Sie jedes Programm, das es nutzt. Nutzt es keines, führen Sie sudo usermod -aG dialout $USER in einem Terminal aus (unter Arch Linux heißt die Gruppe uucp), melden Sie sich ab und wieder an und klicken Sie erneut auf Installieren."
       other_board: "Auf dieser Platine läuft skyBlip nicht. skyBlip läuft auf LilyGO T-Echo, T-Echo Plus und Seeed MeshTracker X1."
       not_drive: "Das ist nicht das richtige Laufwerk. Wählen Sie TECHOBOOT oder X1."
+      other_softdevice: "skyBlip startet mit diesem Bootloader nicht. Es ist nicht der ab Werk, wie auf einem X1, auf dem SoftRF lief. Spielen Sie den Werks-Bootloader wieder auf, wie es die Anleitung des Herstellers zeigt, und wählen Sie dann das Laufwerk erneut. Das Laufwerk meldet SoftDevice"
       drive_closed: "Kein Laufwerk ausgewählt. Wenn es fehlt, folgen Sie der Anleitung unten, um das Gerät wieder in den USB-Installationsmodus zu versetzen."
       drive_denied: "Briefing braucht Schreibzugriff auf das Laufwerk. Wählen Sie es erneut und klicken Sie auf Zulassen oder Änderungen speichern."
       drive_failed: "Das Laufwerk ließ sich nicht öffnen:"
@@ -360,6 +364,8 @@ de:
       use_heard:
         one: Diesen Wert übernehmen
         other: Diese Werte übernehmen
+      flarm_heard: "Ihr Go empfängt FLARM %{id} an Bord."
+      flarm_heard_same: "Ihr Go empfängt wie eingestellt FLARM %{id} an Bord."
       "on": "ein"
       "off": "aus"
       none: keine
@@ -448,6 +454,7 @@ de:
       unknown_command: Diese Firmware ist zu alt, um Einstellungen zu ändern. Aktualisieren Sie sie zuerst.
       out_of_range: Das Gerät hat einen Wert abgelehnt, den es nicht speichern kann. FFFFFF ist keine ICAO-Adresse für ein Luftfahrzeug. Nichts wurde geändert.
       not_own_transponder: Ihr Bravo erkennt einen anderen Transponder als den eigenen. Prüfen Sie die Adresse oder übernehmen Sie die von Bravo empfangene. Nichts wurde geändert.
+      not_own_flarm: Ihr Go empfängt einen anderen FLARM an Bord. Prüfen Sie die ID oder übernehmen Sie die vom Go empfangene. Nichts wurde geändert.
       set_on_go: Dieser Bravo ist mit einem Go gekoppelt. Die Einstellung ALARM am Go gilt für beide. Nichts wurde geändert.
     capture_notices:
       capture_armed: Bereit. Die LED blinkt alle 3 s zweimal, bis die Aufzeichnung endet. Sie läuft auch im Flug weiter.

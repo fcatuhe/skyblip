@@ -1,4 +1,3 @@
-// PFLAU's TX field is the transmit gate's verdict, on a Go whose receiver solves at 2 Hz.
 #include <cstdint>
 #include <string>
 
@@ -12,7 +11,6 @@ using namespace skyblip;
 
 namespace {
 
-// INFO: fc 19nov26 the TX field of the newest PFLAU the phone heard, empty before the first
 std::string last_pflau_tx(simulator::Simulator& simulator) {
     std::string stream;
     for (const auto& frame : simulator.platform().link().sent)
@@ -24,9 +22,8 @@ std::string last_pflau_tx(simulator::Simulator& simulator) {
     return stream.substr(rx_end + 1, tx_end - rx_end - 1);
 }
 
-}  // namespace
+}
 
-// The TX field is what an app shows as transmitting, and a device can hear all and say nothing.
 TEST_CASE("nmea: PFLAU's TX field is the transmit gate's, so a silent device admits it") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
@@ -46,7 +43,6 @@ TEST_CASE("nmea: PFLAU's TX field is the transmit gate's, so a silent device adm
     CHECK(simulator.product().state().own.fix_valid);
 }
 
-// The gate stays open on held positions, and the app must not show them as going out.
 TEST_CASE("nmea: PFLAU's TX field reads 0 while every position is held") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);

@@ -10,7 +10,6 @@
 
 namespace skyblip::platform::zephyr {
 
-// INFO: fc 20nov26 latched in the interrupt, since a task timestamp carries tick jitter
 class Pps {
    public:
     Status begin() {
@@ -23,7 +22,6 @@ class Pps {
         return Status::Ok;
     }
 
-    // INFO: fc 14sep26 the L76K may pulse with no fix (CASIC CFG-TP), so an edge is not a fix
     bool locked() const {
         const uint64_t edge_us = last_edge_us();
         const uint64_t now_us = k_ticks_to_us_floor64(k_uptime_ticks());
@@ -63,6 +61,6 @@ class Pps {
 
 inline Pps* Pps::self_ = nullptr;
 
-}  // namespace skyblip::platform::zephyr
-#endif  // __ZEPHYR__
+}
+#endif
 #endif

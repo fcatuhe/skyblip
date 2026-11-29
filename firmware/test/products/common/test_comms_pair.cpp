@@ -1,4 +1,3 @@
-// pair at the config door: who may ask, what it answers, and where the Go's verdict goes.
 #include <string>
 
 #include "core/comms/identity_link.h"
@@ -39,7 +38,7 @@ struct Desk {
     platform::host::Watchdog watchdog;
     platform::host::Dfu dfu{watchdog};
     go::Settings settings = go::defaults();
-    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder};
+    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder, kNothingAboard};
     common::ConfigService config{link, store, &dfu};
     platform::host::Identity port{std::nullopt};
     platform::host::Random random;
@@ -82,7 +81,7 @@ struct Desk {
     }
 };
 
-}  // namespace
+}
 
 TEST_CASE("pair: a trusted browser starts the Go's pairing at once, and hands it the tag once") {
     Desk desk(common::PairingSide::Go);
@@ -135,7 +134,7 @@ TEST_CASE("pair: a press refused, a take-off or thirty seconds start no pairing"
     Desk flying(common::PairingSide::Go);
     flying.pair(kBravoTag);
     flying.config.set_flight_state(flight::FlightState::Airborne);
-    CHECK(link_text(flying.link.last().bytes) == acknowledgement(false, "in_flight"));
+    CHECK(link_text(flying.link.last_to(1)) == acknowledgement(false, "in_flight"));
     CHECK(flying.config.pending() == common::Pending::None);
 
     Desk waiting(common::PairingSide::Go);
@@ -160,12 +159,11 @@ TEST_CASE("pair: a unit already paired with that tag answers paired, and its con
     desk.config.set_paired_tag(kBravoTag);
     CHECK(desk.pair(kBravoTag) == acknowledgement(true, "paired"));
     CHECK(desk.config.pending() == common::Pending::None);
-    CHECK(desk.say("{\"command\":\"get\"}").find("\"paired_tag\":16170}") != std::string::npos);
+    CHECK(desk.say("{\"command\":\"get\"}").find("\"paired_tag\":16170,") != std::string::npos);
 
     desk.config.set_paired_tag(std::nullopt);
     CHECK(desk.say("{\"command\":\"get\"}").find("paired_tag") == std::string::npos);
     const size_t unpaired_bytes = desk.link.last().bytes.size();
-    // Key 15 and a tag past 255 cost a byte and three, so the widest reply goes from 37 to 41.
     desk.config.set_paired_tag(0xFFFF);
     desk.say("{\"command\":\"get\"}");
     CHECK(desk.link.last().bytes.size() == unpaired_bytes + 4);
@@ -201,7 +199,7 @@ TEST_CASE("pair: the Go's verdict reaches the session that asked, and nobody onc
     CHECK(desk.link.sent.size() == before + 1);
 
     desk.pair(kBravoTag);
-    desk.config.on_link_down(events::LinkDown{1});
+    desk.config.on_link_down(events::LinkDown{1, kFirstConnection});
     desk.link.drop_link(1);
     const size_t dropped = desk.link.sent.size();
     desk.config.pairing_ended(link::Reason::NoAnswer);

@@ -1,4 +1,3 @@
-# INFO: fc 25nov26 Turbo reloads a page whose tracked assets changed, which ends its Bluetooth links, so freshness.js decides when instead
 module AssetsHelper
   def assets_digest
     Digest::SHA256.hexdigest([ importmap_json, site_stylesheet_link_tags ].join("\n")).first(16)

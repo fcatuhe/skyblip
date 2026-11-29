@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""The log endpoint conversation and the NDJSON a fetch writes it into.
-
-    python3 scripts/test_blip_offload.py
-
-No radio, no network, no sleeps: the endpoint below answers a list and a read the way
-core/comms/log_link.cpp does, and fails a host that asks for a frame it did not send or
-sends a command while a reply of the last one is still queued.
-"""
 import argparse
 import asyncio
 import contextlib
@@ -60,7 +52,6 @@ def end_slot(session_records, dropped=0):
 
 
 def slots_closed_with_end(count, dropped=0):
-    """A clean stop: count - 1 pps records, then the end marker that closes the session."""
     return [slot_naming_its_index(index) for index in range(count - 1)] + [end_slot(count, dropped)]
 
 
@@ -70,15 +61,12 @@ def session_reply(count, closed=True, **extra):
 
 
 def device_clamp(count):
-    """clamped_chunk_count in log_link.cpp: absent or zero is one chunk, past eight is eight."""
     if count is None or count <= 0:
         return 1
     return min(count, DEVICE_CHUNKS_MAX)
 
 
 class LogEndpoint:
-    """A device that is only its log dialect: it plans a window, cuts chunks, marks the last one."""
-
     def __init__(self, count, log="diagnostics", closed=True, slot=slot_naming_its_index,
                  per_chunk=RECORDS_PER_CHUNK, slots=None, first=0, **session_fields):
         self.log = log
@@ -138,8 +126,6 @@ class LogEndpoint:
 
 
 class RotatingEndpoint(LogEndpoint):
-    """The ring recycles the session's oldest sector once the first window has gone out."""
-
     async def write(self, body):
         if body["command"] == "read" and self.counts_asked:
             if self.first == 0:
@@ -307,7 +293,6 @@ def kept_indices(path):
 
 
 class ResumedFetch(unittest.TestCase):
-    # the resume started after the torn note, so every fetch of the trial in #366 lost the record it dropped
     def test_two_fetches_of_an_open_session_keep_every_record_once(self):
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / "capture.ndjson"
@@ -324,7 +309,6 @@ class ResumedFetch(unittest.TestCase):
         self.assertFalse(any("index 4 dropped" in line for line in summary), summary)
         self.assertTrue(any("index 8 dropped" in line for line in summary), summary)
 
-    # The bench captures under docs/bench/data/ are kept gzipped.
     def test_a_gzipped_capture_reads_as_the_capture_it_holds(self):
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / "capture.ndjson"
@@ -340,7 +324,6 @@ class ResumedFetch(unittest.TestCase):
             fetch_into(LogEndpoint(5), path)
             self.assertEqual(kept_indices(path), list(range(5)))
 
-    # the ring wrapped between two fetches and the device numbered what was left from 0, so the resume of #367 skipped 359 s
     def test_a_resume_into_a_session_renumbered_since_is_refused_and_writes_nothing(self):
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / "capture.ndjson"
@@ -353,7 +336,6 @@ class ResumedFetch(unittest.TestCase):
             self.assertIn("index 398", str(caught.exception))
             self.assertEqual(path.read_text(encoding="utf-8"), before)
 
-    # the second fetch of #367 found its resume point past the renumbered end and printed nothing to fetch
     def test_a_resume_past_the_end_of_a_renumbered_session_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / "capture.ndjson"
@@ -389,7 +371,6 @@ class ResumedFetch(unittest.TestCase):
 
 
 class RecordingSession(unittest.TestCase):
-    # the trial of #293 read a capture still recording as a power cut and dropped its last record as torn
     def test_a_session_the_unit_is_still_recording_keeps_its_last_record(self):
         lines = fetched_lines(LogEndpoint(5, closed=False, recording=True))
         self.assertEqual([line["index"] for line in of_type(lines, "pps")], [0, 1, 2, 3, 4])
@@ -427,7 +408,6 @@ class RotatedSession(unittest.TestCase):
             fetch_into(LogEndpoint(300, first=SLOTS_PER_SECTOR, truncated=True), path)
             self.assertEqual(kept_indices(path), list(range(170, 470)))
 
-    # the ring can recycle the oldest records between two reads of one fetch, and they are gone
     def test_records_the_ring_recycled_before_they_were_read_are_skipped_and_named(self):
         out = io.StringIO()
         printed = fetch(RotatingEndpoint(400), out)
@@ -442,7 +422,6 @@ class RotatedSession(unittest.TestCase):
 
 
 class LinkRecord(unittest.TestCase):
-    # the link record's connection id was once named session, and every capture with a connection in it crashed the fetch
     def test_a_capture_holding_a_link_record_keeps_the_store_session_and_the_connection(self):
         endpoint = LogEndpoint(2, slots=[link_slot(3), end_slot(2)])
         link, = of_type(fetched_lines(endpoint), "link")
@@ -464,10 +443,10 @@ class TruncatedSession(unittest.TestCase):
     def test_a_session_reply_that_does_not_mention_truncation_is_not_truncated(self):
         self.assertFalse(self.header_of()["truncated"])
 
-    def test_the_summary_says_a_truncated_session_has_no_boot_and_no_config_record(self):
+    def test_the_summary_says_a_truncated_session_lost_the_boot_and_config_it_opened_on(self):
         summary = ndjson.summarise([ndjson.session_note(
             "diagnostics", session_reply(24, truncated=True))])
-        self.assertTrue(any("truncated" in line and "no boot" in line for line in summary),
+        self.assertTrue(any("truncated" in line and "boot and config it opened on" in line for line in summary),
                         summary)
 
     def test_the_listing_marks_a_truncated_session_that_was_also_cut_short(self):

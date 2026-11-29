@@ -1,4 +1,3 @@
-// Where a pixel the product draws lands on the glass each platform is fitted with.
 #include "boards/lilygo/t_echo_plus/board.h"
 #include "core/bus/bus.h"
 #include "doctest/doctest.h"

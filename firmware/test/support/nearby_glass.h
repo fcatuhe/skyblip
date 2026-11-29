@@ -1,4 +1,3 @@
-// Harness, not a test: a row of the nearby list read back by its source letter and its address.
 #ifndef SKYBLIP_TEST_SUPPORT_NEARBY_GLASS_H
 #define SKYBLIP_TEST_SUPPORT_NEARBY_GLASS_H
 
@@ -17,6 +16,6 @@ inline bool nearby_lists(const ui::Canvas& canvas, char letter, const char* addr
     return false;
 }
 
-}  // namespace skyblip::go
+}
 
 #endif

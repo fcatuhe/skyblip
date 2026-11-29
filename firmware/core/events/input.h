@@ -13,6 +13,6 @@ struct ContactEvent {
     uint32_t at_ms{0};
 };
 
-}  // namespace skyblip::events
+}
 
 #endif

@@ -1,4 +1,3 @@
-// Two centrals writing to Bravo's peer endpoint, its pinned Go and a stranger, into the product.
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -21,7 +20,6 @@ constexpr uint32_t kWriteGapMs = 100;
 constexpr int kMaxActions = 16;
 constexpr size_t kWriteHeadBytes = 3;
 
-// INFO: fc 21nov26 a longer write is refused by the ATT layer (hardware/platform/zephyr/link.cpp)
 void write(BravoRig& rig, uint16_t session_id, const uint8_t* bytes, size_t byte_count) {
     events::RxFrame frame{};
     if (byte_count > frame.data.size()) return;
@@ -32,7 +30,6 @@ void write(BravoRig& rig, uint16_t session_id, const uint8_t* bytes, size_t byte
     (void)rig.platform.link().push_rx(frame);
 }
 
-// A new connection from the same Go, as a reboot or a lost link brings.
 void reconnect(BravoRig& rig) {
     rig.platform.link().drop_link(kPinnedGo);
     rig.run_for(kWriteGapMs);
@@ -58,7 +55,7 @@ size_t act(BravoRig& rig, const uint8_t* input, size_t left) {
     return kWriteHeadBytes + frame_bytes;
 }
 
-}  // namespace
+}
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     if (size == 0) return 0;

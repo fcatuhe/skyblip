@@ -1,4 +1,3 @@
-// DO-260B 2.2.3.2.6: the airborne velocity, subtype by subtype and subfield by subfield.
 #include <cstdint>
 #include <initializer_list>
 
