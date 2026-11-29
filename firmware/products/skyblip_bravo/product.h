@@ -204,6 +204,7 @@ class Product {
                       board_.receiver(),
                       gate_,
                       adsb_.own_transponder(),
+                      adsb_.transponders(),
                       alarm_};
     ButtonService button_{context_, config_link_.config(), alarm_, peer_};
     common::NmeaService nmea_{context_, config_link_.config()};

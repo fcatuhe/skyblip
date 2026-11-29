@@ -303,6 +303,8 @@ period are four different things that all read as "a delay" in conversation:
 
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
+| `kBearinglessUpdateFloorMs` | 1000 (1 s) | milliseconds | Floor |
+| `kBearinglessRefreshPeriodMs` | 10000 (10 s) | milliseconds | Period |
 | `kFlashPassCeilingMs` | `events::kAdsbQueueDrainWindowMs / 2` = 50 | milliseconds | Ceiling |
 | `kClaimMaxAgeMs` | 4000 (4 s) | milliseconds | MaxAge |
 | `kTargetUpdateFloorMs` | 500 | milliseconds | Floor |
@@ -323,6 +325,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kHealthPeriodMs` | 1000 (1 s) | milliseconds | Period |
 | `kAcceptanceWindowMs` | 60000 (1 min) | milliseconds | Window |
 | `kCallMaxAgeMs` | 3000 (3 s) | milliseconds | MaxAge |
+| `kBearinglessSettleMs` | 5000 (5 s) | milliseconds | Settle |
 
 ## `firmware/products/skyblip_go`
 

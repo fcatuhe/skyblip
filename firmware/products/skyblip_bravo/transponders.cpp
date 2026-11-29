@@ -14,11 +14,19 @@ bool Transponders::hear(const adsb::Message& message, uint32_t now_ms) {
     transponder->heard_ms = now_ms;
     if (message.kind != adsb::Kind::AllCall && message.kind != adsb::Kind::Reply)
         transponder->extended_squitter = true;
-    if (message.kind == adsb::Kind::Reply && message.reply.pressure_altitude_valid) {
-        transponder->altitude_ms = now_ms;
-        transponder->altitude_heard = true;
-    }
+    if (message.kind == adsb::Kind::Reply && message.reply.pressure_altitude_valid)
+        read_altitude(*transponder, message.reply.pressure_altitude_ft, now_ms);
+    if (message.kind == adsb::Kind::AirbornePosition &&
+        message.airborne_position.pressure_altitude_valid)
+        read_altitude(*transponder, message.airborne_position.pressure_altitude_ft, now_ms);
     return true;
+}
+
+void Transponders::read_altitude(Transponder& transponder, int32_t pressure_altitude_ft,
+                                 uint32_t now_ms) {
+    transponder.altitude_ms = now_ms;
+    transponder.pressure_altitude_ft = pressure_altitude_ft;
+    transponder.altitude_heard = true;
 }
 
 void Transponders::age_out(uint32_t now_ms) {
@@ -44,9 +52,7 @@ int Transponders::mode_s_only() const {
 int Transponders::mode_s_only_with_altitude(uint32_t now_ms) const {
     int heard = 0;
     for (const Transponder& transponder : transponders_)
-        if (transponder.used && !transponder.extended_squitter && transponder.altitude_heard &&
-            now_ms - transponder.altitude_ms <= kAltitudeMaxAgeMs)
-            heard++;
+        if (!transponder.extended_squitter && altitude_fresh(transponder, now_ms)) heard++;
     return heard;
 }
 
@@ -68,6 +74,7 @@ Transponders::Transponder* Transponders::admit(uint32_t address, uint32_t now_ms
     *chosen = Transponder{};
     chosen->used = true;
     chosen->address = address;
+    chosen->admitted_ms = now_ms;
     return chosen;
 }
 
