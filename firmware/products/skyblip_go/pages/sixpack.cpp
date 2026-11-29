@@ -346,7 +346,7 @@ void draw_sixpack(ui::Canvas& canvas, const SixPackSnapshot& snapshot) {
     inclinometer(canvas, kCentreX[0], kCentreY[1], snapshot);
     centred_value(canvas, kCentreX[0], 1, snapshot.fix_valid, turn_dps, true);
 
-    dial(canvas, kCentreX[1], 1, "TRK", 0);
+    dial(canvas, kCentreX[1], 1, "TRK TRUE", 0);
     heading_card(canvas, kCentreX[1], kCentreY[1], track);
     centred_value(canvas, kCentreX[1], 1, snapshot.fix_valid, track == 0 ? 360 : track, false, 3);
 

@@ -281,6 +281,12 @@ TEST_CASE("sixpack page: no barometer withholds the flight level and keeps its t
     CHECK(value_matches(canvas, kTiles[2], "3450"));
 }
 
+TEST_CASE("sixpack page: the track says it is from true north, as no compass is aboard") {
+    Glass canvas;
+    draw_sixpack(canvas, flying());
+    CHECK(title_matches(canvas, kTiles[4], "TRK TRUE"));
+}
+
 TEST_CASE("sixpack page: the turn coordinator flies an aeroplane between four marks") {
     const Tile turn = kTiles[3];
     SixPackSnapshot level = flying();
