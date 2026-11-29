@@ -5,7 +5,7 @@ slug: instruments
 description: "Vitesse sol, altitude et vario sur skyBlip Go. Le Go+ ajoute un g-mètre avec les pics du vol. Ces affichages ne sont pas des instruments certifiés."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 ---
 
 <section>
@@ -20,13 +20,14 @@ updated_on: "2026-11-25"
 <section>
   <div class="feature feature--reverse">
     <div>
-      <h3 id="six-pack">Six cadrans et <span class="highlight">la charge de la batterie</span>.</h3>
+      <h3 id="six-pack">Six cadrans et <span class="highlight">le niveau de vol</span>.</h3>
       <p>
         Vitesse sol, horizon, altimètre, virage, route, vario&nbsp;: les cadrans affichent
-        de façon ludique les mesures du GPS et du baromètre. Au-dessus du cadran central, le pourcentage de batterie indique la charge
-        restante de l&rsquo;appareil. Les cinq autres ne peuvent pas le
-        dire. Le temps écoulé depuis le décollage est sur le radar, pour le
-        carnet de vol.
+        de façon ludique les mesures du GPS et du baromètre. Au-dessus de l&rsquo;horizon, FL affiche
+        l&rsquo;altitude-pression au calage standard, même sans position GPS. Des tirets remplacent
+        la mesure si le baromètre ne répond pas. ALT FT indique l&rsquo;altitude GPS au-dessus du niveau
+        moyen de la mer. TRK TRUE indique la route sol par rapport au nord vrai, pas le cap.
+        La charge se lit sur la première ligne de la page des aéronefs proches et sur le radar quand la batterie est faible.
       </p>
       <p>
         Ce ne sont pas des instruments de vol. L&rsquo;horizon affiche
@@ -36,7 +37,7 @@ updated_on: "2026-11-25"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "sixpack.png", alt: "La page à six cadrans : vitesse sol, horizon artificiel avec le pourcentage de batterie au-dessus, altimètre, coordinateur de virage avec sa bille, rose indiquant la route et vario" %>
+      <%= screen_image_tag "sixpack.png", alt: "La page à six cadrans montre la vitesse sol, un horizon surmonté de FL (037 en grand, 50 en petit), un altimètre GPS, un coordinateur de virage avec sa bille, la route sol par rapport au nord vrai et le vario" %>
       <figcaption>Six cadrans</figcaption>
     </figure>
   </div>

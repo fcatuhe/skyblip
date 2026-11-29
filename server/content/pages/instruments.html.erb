@@ -4,7 +4,7 @@ nav_title: Instruments
 description: "GPS and barometer readings on six dials. Go+ adds a g-meter that keeps this flight's peaks. These displays are not certified flight instruments."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 ---
 
 <section>
@@ -18,12 +18,12 @@ updated_on: "2026-11-25"
 <section>
   <div class="feature feature--reverse">
     <div>
-      <h3 id="six-pack">Six dials and <span class="highlight">the battery charge</span>.</h3>
+      <h3 id="six-pack">Six dials and <span class="highlight">a flight level</span>.</h3>
       <p>
         Ground speed, horizon, altimeter, turn, track, vertical speed: a playful
-        way to show the GPS and barometer readings. Above the middle dial, the battery percentage shows how much charge is left in
-        the device. The other five cannot tell you that. The time since
-        takeoff is on the radar, for your logbook.
+        way to show the GPS and barometer readings. Above the horizon, FL shows pressure altitude at the standard setting,
+        even without GPS. Dashes mean no barometer reading. ALT FT shows GPS altitude above mean sea level.
+        TRK TRUE shows GPS track relative to true north, not heading. Battery charge is on the first row of the nearby page and on the radar when low.
       </p>
       <p>
         These are not flight instruments. The horizon shows the bank angle a
@@ -33,7 +33,7 @@ updated_on: "2026-11-25"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "sixpack.png", alt: "The six-dial page: ground speed, artificial horizon with the battery percentage above it, altimeter, turn coordinator with its ball, track card and vertical speed" %>
+      <%= screen_image_tag "sixpack.png", alt: "The six-dial page: ground speed, horizon with FL above it (037 in large digits, 50 in small digits), GPS altimeter, turn coordinator with its ball, true ground track and vertical speed" %>
       <figcaption>Six dials</figcaption>
     </figure>
   </div>

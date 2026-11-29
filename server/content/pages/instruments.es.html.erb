@@ -5,7 +5,7 @@ nav_title: "Instrumentos"
 description: "Seis instrumentos con datos del GPS y del barómetro. El Go+ registra los extremos de carga del vuelo. No son instrumentos de vuelo certificados."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 ---
 
 <section>
@@ -19,16 +19,16 @@ updated_on: "2026-11-25"
 <section>
   <div class="feature feature--reverse">
     <div>
-      <h3 id="six-pack">Seis instrumentos <span class="highlight">y la carga de la batería</span>.</h3>
+      <h3 id="six-pack">Seis instrumentos <span class="highlight">y el nivel de vuelo</span>.</h3>
       <p>
-        Velocidad respecto al suelo, horizonte, altímetro, viraje, trayectoria y velocidad vertical: los instrumentos muestran de forma lúdica las lecturas del GPS y del barómetro. Sobre el instrumento central, el porcentaje de batería indica la carga que le queda al dispositivo. Los otros cinco no te dan ese dato. El tiempo desde el despegue aparece en el radar para tu cuaderno de vuelo.
+        Velocidad respecto al suelo, horizonte, altímetro, viraje, trayectoria y velocidad vertical: los instrumentos muestran de forma lúdica las lecturas del GPS y del barómetro. Sobre el horizonte, FL indica la altitud de presión con el ajuste estándar, incluso sin posición GPS. Si falta la lectura del barómetro, aparecen guiones. ALT FT indica la altitud GPS sobre el nivel medio del mar. TRK TRUE indica la trayectoria GPS respecto al norte verdadero, no el rumbo. La carga de la batería se ve en la primera fila de la pantalla NEARBY y en el radar cuando queda poca.
       </p>
       <p>
         No son instrumentos de vuelo. El horizonte muestra el ángulo de alabeo que requeriría un viraje coordinado a esa velocidad. El dispositivo no mide el ángulo de alabeo. Ninguna de estas indicaciones está certificada. No uses esta pantalla como horizonte artificial para volar en nubes.
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "sixpack.png", alt: "Pantalla de seis instrumentos: velocidad respecto al suelo, horizonte artificial con el porcentaje de batería encima, altímetro, coordinador de viraje con bola, rosa de trayectoria y velocidad vertical" %>
+      <%= screen_image_tag "sixpack.png", alt: "Pantalla de seis instrumentos: velocidad respecto al suelo, horizonte con FL encima (037 en grande y 50 en pequeño), altímetro GPS, coordinador de viraje con bola, trayectoria respecto al norte verdadero y velocidad vertical" %>
       <figcaption>Seis instrumentos</figcaption>
     </figure>
   </div>
