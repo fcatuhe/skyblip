@@ -457,5 +457,3 @@ period are four different things that all read as "a delay" in conversation:
 | `kServicePassFloorMs` | 2 | milliseconds | Floor |
 | `kServiceSilenceCeilingMs` | 5000 (5 s) | milliseconds | Ceiling |
 | `kRadioRxSilenceCeilingMs` | 30000 (30 s) | milliseconds | Ceiling |
-
-301 constants over 26 folders.

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import difflib
 import os
 import pathlib
 import sys
@@ -100,7 +101,7 @@ class Pages(unittest.TestCase):
     def test_main_claims_come_first_and_the_rest_fold_below(self):
         page = behavior_index.render_pages(cases())["core.md"]
         main = page.index("## Main claims")
-        details = page.index("<details><summary>Edge cases and details (3)</summary>")
+        details = page.index("<details><summary>Edge cases and details</summary>")
         fold_end = page.index("</details>")
         self.assertLess(main, details)
         self.assertLess(details, fold_end)
@@ -131,15 +132,23 @@ class Pages(unittest.TestCase):
 
 
 class Index(unittest.TestCase):
-    def test_the_index_counts_each_area_and_lists_its_main_claims(self):
+    def test_the_index_links_each_area_and_lists_its_main_claims(self):
         index = behavior_index.render_index(cases())
-        self.assertIn("5 host test cases over 3 subjects in 3 files", index)
-        self.assertIn("| [core - the logic the radio and the screen are built on]"
-                      "(behavior/core.md) | 4 | 1 |", index)
-        self.assertIn("(behavior/protocols-adsl-conformance.md) | 1 | 0 |", index)
+        self.assertIn("- [core - the logic the radio and the screen are built on]"
+                      "(behavior/core.md)\n", index)
+        self.assertIn("(behavior/protocols-adsl-conformance.md)\n", index)
         self.assertIn(f"### [{BUTTON}](../firmware/{BUTTON})\n\n**button**\n\n"
                       "- a stable press emits exactly one event", index)
         self.assertNotIn("a bounce emits nothing", index)
+
+    def test_a_new_case_changes_no_line_but_its_own(self):
+        added = behavior_index.Case(TONE, 30, "tone: a chirp is a warning", "")
+        before, after = ([behavior_index.render_index(run), *behavior_index.render_pages(run).values()]
+                         for run in (cases(), cases() + [added]))
+        changed = [line for old, new in zip(before, after)
+                   for line in difflib.ndiff(old.splitlines(), new.splitlines())
+                   if line.startswith(("- ", "+ "))]
+        self.assertEqual(changed, ["+ - a chirp is a warning"])
 
     def test_with_no_main_case_the_index_says_so(self):
         plain = [case._replace(suite="") for case in cases()]
@@ -149,7 +158,7 @@ class Index(unittest.TestCase):
 class Writing(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
-        self.output = os.path.join(self.directory.name, "BEHAVIOR.md")
+        self.output = os.path.join(self.directory.name, "behavior.md")
         self.pages = os.path.join(self.directory.name, "behavior")
         os.makedirs(self.pages)
 

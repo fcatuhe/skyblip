@@ -1,0 +1,5 @@
+docs/behavior.md linguist-generated
+docs/behavior/*.md linguist-generated
+docs/adsl-conformance.md linguist-generated
+docs/adsb-conformance.md linguist-generated
+docs/tuning.md linguist-generated

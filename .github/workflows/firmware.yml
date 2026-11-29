@@ -40,7 +40,7 @@ jobs:
             firmware:
               - '!(server)/**'
               - '!*.md'
-              - '!docs/!(BEHAVIOR|TUNING).md'
+              - '!docs/!(behavior|tuning).md'
               - '!docs/bench/*.md'
               - '!scripts/*.md'
               - '!.agents/**'
@@ -124,18 +124,18 @@ jobs:
       - name: behavior index matches the suite
         run: |
           python3 scripts/behavior_index.py
-          git add --intent-to-add docs/BEHAVIOR.md docs/behavior
-          git diff --exit-code docs/BEHAVIOR.md docs/behavior
+          git add --intent-to-add docs/behavior.md docs/behavior
+          git diff --exit-code docs/behavior.md docs/behavior
       - name: ADS-L and DO-260B reports match the suite
         run: |
           python3 scripts/conformance.py adsl
           python3 scripts/conformance.py adsb
-          git add --intent-to-add docs/ADSL_CONFORMANCE.md docs/ADSB_CONFORMANCE.md
-          git diff --exit-code docs/ADSL_CONFORMANCE.md docs/ADSB_CONFORMANCE.md
+          git add --intent-to-add docs/adsl-conformance.md docs/adsb-conformance.md
+          git diff --exit-code docs/adsl-conformance.md docs/adsb-conformance.md
       - name: tuning index matches the sources
         run: |
           python3 scripts/tuning_index.py
-          git diff --exit-code docs/TUNING.md
+          git diff --exit-code docs/tuning.md
 
   host-tests-sanitized:
     strategy:
