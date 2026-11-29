@@ -1,0 +1,50 @@
+#!/usr/bin/env ruby
+require "open3"
+require "tmpdir"
+
+USAGE = "usage: scripts/check_tla.rb TLA2TOOLS_JAR FOLDER..."
+ROOT = File.expand_path("..", __dir__)
+EXPECTED = {
+  "firmware/test/tla/Aboard.cfg" => [ "Aboard.tla", :holds ],
+  "firmware/test/tla/AboardGlass.cfg" => [ "AboardGlass.tla", :holds ],
+  "firmware/test/tla/AboardGlassAsWas.cfg" => [ "AboardGlass.tla", :breaks ],
+  "firmware/test/tla/ChargeLamp.cfg" => [ "ChargeLamp.tla", :holds ],
+  "firmware/test/tla/ChargeLampCableMode.cfg" => [ "ChargeLamp.tla", :holds ],
+  "firmware/test/tla/ChargeLampNoRecheck.cfg" => [ "ChargeLamp.tla", :breaks ],
+  "firmware/test/tla/ChargeLampNoResettle.cfg" => [ "ChargeLamp.tla", :breaks ],
+  "firmware/test/tla/ChargeLampNoSettle.cfg" => [ "ChargeLamp.tla", :breaks ],
+  "firmware/test/tla/ChargeLampNoUnderway.cfg" => [ "ChargeLamp.tla", :breaks ],
+  "firmware/test/tla/Lr2021Receiver.cfg" => [ "Lr2021Receiver.tla", :holds ],
+  "firmware/test/tla/Lr2021ReceiverAsWas.cfg" => [ "Lr2021Receiver.tla", :breaks ],
+  "firmware/test/tla/Lr2021ReceiverNoLadder.cfg" => [ "Lr2021Receiver.tla", :breaks ],
+  "server/test/tla/FirmwarePage.cfg" => [ "FirmwarePage.tla", :holds ],
+  "server/test/tla/FirmwarePageAsWas.cfg" => [ "FirmwarePage.tla", :breaks ]
+}
+
+def outcome(jar, folder, spec, config)
+  output, = Dir.mktmpdir do |meta|
+    Open3.capture2e("java", "-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC", "-workers", "auto", "-cleanup",
+                    "-metadir", meta, "-config", config, spec, chdir: folder)
+  end
+  if output.include?("Model checking completed. No error has been found.") then :holds
+  elsif output.match?(/is violated|were violated/) then :breaks
+  else output
+  end
+end
+
+jar = File.expand_path(ARGV.fetch(0) { abort USAGE })
+folders = ARGV.drop(1).map { |folder| File.expand_path(folder) }
+abort USAGE if folders.empty?
+configs = folders.flat_map do |folder|
+  Dir.children(folder).grep(/\.cfg\z/).sort.map { |config| File.join(folder, config).delete_prefix("#{ROOT}/") }
+end
+unchecked = configs - EXPECTED.keys
+abort "FAIL: no expected outcome for #{unchecked.join(', ')}" if unchecked.any?
+failed = configs.reject do |config|
+  spec, expected = EXPECTED.fetch(config)
+  found = outcome(jar, File.join(ROOT, File.dirname(config)), spec, File.basename(config))
+  warn found.is_a?(Symbol) ? "#{config}: #{found}" : "#{config}: TLC did not finish\n#{found}"
+  found == expected
+end
+abort "FAIL: #{failed.join(', ')} did not end as expected" if failed.any?
+warn "OK: every model holds, and every configuration of the code as it was breaks."
