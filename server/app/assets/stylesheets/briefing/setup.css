@@ -69,9 +69,6 @@
   .setup-step .is-copied .when-copied { display: inline; }
   .setup-step .app-actions[hidden] { display: none; }
 
-  .setup-alternatives { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; font-size: var(--text-s); color: var(--ink-muted); }
-  .setup-alternatives li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-inline-s); }
-
   .setup-by-hand {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
