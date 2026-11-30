@@ -32,6 +32,13 @@ jobs:
       contents: read
       pull-requests: write
     steps:
+      - name: refuse a fork's pull request
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pull_request }}
+        run: test "$(gh pr view "$PR" -R "$GITHUB_REPOSITORY" --json isCrossRepository -q .isCrossRepository)" = false
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.pull_request && format('refs/pull/{0}/head', inputs.pull_request) || '' }}
