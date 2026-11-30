@@ -31,13 +31,15 @@ RightKey(f, at) == f.sent \div 16 = at \div 16
 
 TimeBitsMatch(f, at) ==
     LET apart == (f.sent % 16) - (at % 16) IN
-    IF f.rated THEN apart = 0 ELSE apart \in -1..1
+    IF f.rated \/ "unratedWindow" \notin Rules THEN apart = 0 ELSE apart \in -1..1
 
-Opens(f, at) == Structured(f) /\ RightKey(f, at) /\ TimeBitsMatch(f, at) /\ f.plausible
+Opens(f, at) ==
+    /\ Structured(f) /\ RightKey(f, at) /\ TimeBitsMatch(f, at)
+    /\ ("rangeGate" \in Rules => f.plausible)
 
 Attempt(f, at, otherwise) ==
     IF Opens(f, at) THEN {"OK"}
-    ELSE IF Structured(f) /\ f.chance THEN {"OK"} \cup otherwise
+    ELSE IF Structured(f) /\ f.chance /\ ~RightKey(f, at) THEN {"OK"} \cup otherwise
     ELSE otherwise
 
 KeyFound(f, r) ==
@@ -93,10 +95,19 @@ KnownNeverType == (Readable /\ Known(frame)) => verdict # "TYPE"
 
 OnlyKnownRead == verdict = "OK" => Known(frame)
 
+KeyedAt(f, at) ==
+    /\ f.sent \div 16 = at \div 16
+    /\ (f.sent = at \/ (~f.rated /\ f.sent - at \in -1..1))
+
+KeyedNow(f, r, phase) == KeyedAt(f, r) \/ (~phase /\ KeyedAt(f, r - 1))
+
 ReadWhenKeyed ==
-    (Readable /\ Known(frame) /\ frame.plausible
-     /\ (frame.sent = receiver \/ (~phaseValid /\ frame.sent = receiver - 1)))
+    (Readable /\ Known(frame) /\ frame.plausible /\ KeyedNow(frame, receiver, phaseValid))
         => verdict = "OK"
+
+ReadOnlyWhenKeyed ==
+    (verdict = "OK" /\ ~frame.chance)
+        => frame.plausible /\ KeyedNow(frame, receiver, phaseValid)
 
 KeyNamesOffset ==
     (Readable /\ Known(frame) /\ ~frame.rated /\ ~frame.chance /\ verdict # "OK"
