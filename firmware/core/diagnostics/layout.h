@@ -526,7 +526,7 @@ enum : uint32_t {
     kGround10m = 10,
     kUpM = 12,
     kPositionAge100ms = 14,
-    kCategory = 15,
+    kEmitter = 15,
 };
 }
 

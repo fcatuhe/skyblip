@@ -450,7 +450,7 @@ inline bool read(const Record& record, Level& out) {
     out.ground_m = wire::get_uint16(record.payload + level_at::kGround10m) * 10u;
     out.up_m = wire::get_int16(record.payload + level_at::kUpM);
     out.position_age_ms = record.payload[level_at::kPositionAge100ms] * 100u;
-    out.category = record.payload[level_at::kCategory];
+    out.emitter = record.payload[level_at::kEmitter];
     out.frame_repaired = record.flagged(kLevelFlagFrameRepaired);
     out.by_parity = record.flagged(kLevelFlagByParity);
     out.own = record.flagged(kLevelFlagOwn);

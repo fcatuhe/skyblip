@@ -359,7 +359,7 @@ export const DIAGNOSTICS_LAYOUT = Object.freeze({
       {"name": "ground_10m", "kind": "u16", "at": 10, "valid_bit": 5},
       {"name": "up_m", "kind": "i16", "at": 12, "valid_bit": 6},
       {"name": "position_age_100ms", "kind": "u8", "at": 14, "valid_bit": 5},
-      {"name": "category", "kind": "u8", "at": 15},
+      {"name": "emitter", "kind": "u8", "at": 15},
       {"name": "frame_repaired", "kind": "flag", "bit": 2},
       {"name": "by_parity", "kind": "flag", "bit": 3},
       {"name": "own", "kind": "flag", "bit": 4},

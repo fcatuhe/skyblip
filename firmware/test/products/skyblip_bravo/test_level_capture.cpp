@@ -42,10 +42,23 @@ std::vector<diagnostics::Level> levels_of(const std::vector<diagnostics::Record>
     return out;
 }
 
-void place(BravoRig& rig) {
-    rig.platform.radio().rssi_avg_raw = kAverageRaw;
-    rig.platform.radio().lqi_raw = kLqiRaw;
-    rig.hear_aircraft(kPlaced, kNorthM);
+void hear(BravoRig& rig, const AdsbAir& air, int8_t rssi_dbm = kLevelDbm) {
+    rig.platform.radio().receive_air(air.chips, sizeof(air.chips), rssi_dbm, kAverageRaw, kLqiRaw);
+    rig.step();
+}
+
+void place(BravoRig& rig, uint32_t address = kPlaced) {
+    const double latitude = kFixLatitude1e7 / 1e7 + kNorthM / 111320.0;
+    const double longitude = kFixLongitude1e7 / 1e7;
+    for (const bool odd : {false, true})
+        hear(rig, adsb_air(adsb::airborne_position(address, 0, latitude, longitude, odd, 1800)),
+             -70);
+}
+
+adsb::Squitter target_state(uint32_t address) {
+    adsb::Squitter frame = adsb::squitter(address, 5, 29);
+    adsb::seal(frame.bytes);
+    return frame;
 }
 
 }
@@ -57,7 +70,7 @@ TEST_CASE("bravo level: a mode_s capture records every level the part gives, wit
     rig.seconds_with_fix(3);
     arm(rig);
     place(rig);
-    rig.hear_mode_s(adsb::all_call(kPlaced, 5), kLevelDbm);
+    hear(rig, mode_s_air(adsb::all_call(kPlaced, 5)));
     const std::vector<diagnostics::Level> levels = levels_of(stop(rig));
 
     REQUIRE(levels.size() == 3);
@@ -71,12 +84,13 @@ TEST_CASE("bravo level: a mode_s capture records every level the part gives, wit
     CHECK(squitter.placed);
     CHECK(squitter.ground_m == doctest::Approx(kNorthM).epsilon(0.01));
     CHECK(squitter.up_valid);
-    CHECK_FALSE(squitter.up_from_pressure);
+    CHECK(squitter.up_from_pressure);
     CHECK_FALSE(squitter.by_parity);
     CHECK_FALSE(squitter.own);
     const diagnostics::Level& acquisition = levels[2];
     CHECK(acquisition.downlink_format == 11);
     CHECK(acquisition.rssi_high_raw == 142);
+    CHECK_FALSE(acquisition.by_parity);
     CHECK(acquisition.placed);
     CHECK(acquisition.ground_m == doctest::Approx(kNorthM).epsilon(0.01));
 }
@@ -108,7 +122,7 @@ TEST_CASE("bravo level: a reply believed by its parity is flagged, and placed li
     CHECK(levels[2].downlink_format == 4);
     CHECK(levels[2].by_parity);
     CHECK(levels[2].placed);
-    CHECK_FALSE(levels[2].up_from_pressure);
+    CHECK(levels[2].up_m == levels[1].up_m);
 }
 
 TEST_CASE("bravo level: a Mode S-only reply carries its height above own pressure altitude") {
@@ -197,4 +211,86 @@ TEST_CASE("bravo level: a mode_s capture keeps its context to one record of each
     CHECK(count_of(records, diagnostics::Type::Adsb) == 0);
     CHECK(count_of(records, diagnostics::Type::Traffic) == 0);
     CHECK(count_of(records, diagnostics::Type::Flight) >= 25);
+    std::vector<diagnostics::Screening> screenings;
+    for (const diagnostics::Record& record : records) {
+        diagnostics::Screening screening{};
+        if (diagnostics::read(record, screening)) screenings.push_back(screening);
+    }
+    REQUIRE(screenings.size() == 3);
+    CHECK(screenings[1].fifo_peak_frames >= 1);
+}
+
+TEST_CASE("bravo level: a squitter of a type the decoder skips still gets its level") {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(3);
+    arm(rig);
+    place(rig);
+    hear(rig, adsb_air(target_state(kPlaced)));
+    const std::vector<diagnostics::Level> levels = levels_of(stop(rig));
+
+    REQUIRE(levels.size() == 3);
+    CHECK(levels[2].downlink_format == 17);
+    CHECK(levels[2].placed);
+    CHECK_FALSE(levels[2].by_parity);
+    CHECK(rig.product.adsb().unsupported() == 1);
+}
+
+TEST_CASE("bravo level: an all-call answering a radar sends its address in clear, so no parity") {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(3);
+    arm(rig);
+    place(rig);
+    hear(rig, mode_s_air(adsb::all_call(kPlaced, 5, 7)));
+    const std::vector<diagnostics::Level> levels = levels_of(stop(rig));
+
+    REQUIRE(levels.size() == 3);
+    CHECK(levels[2].downlink_format == 11);
+    CHECK_FALSE(levels[2].by_parity);
+    CHECK(levels[2].placed);
+}
+
+TEST_CASE("bravo level: the emitter an identification gives rides on every later level") {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(3);
+    arm(rig);
+    hear(rig, adsb_air(adsb::identification(kPlaced, 5, 4, 3, "AFR123")));
+    hear(rig, mode_s_air(adsb::all_call(kPlaced, 5)));
+    const std::vector<diagnostics::Level> levels = levels_of(stop(rig));
+
+    REQUIRE(levels.size() == 2);
+    CHECK(levels[1].emitter == (4 << 3 | 3));
+}
+
+TEST_CASE("bravo level: a position older than 3 s places nothing, the frame is still recorded") {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(3);
+    arm(rig);
+    place(rig);
+    rig.seconds_with_fix(4);
+    hear(rig, mode_s_air(adsb::all_call(kPlaced, 5)));
+    const std::vector<diagnostics::Level> levels = levels_of(stop(rig));
+
+    REQUIRE(levels.size() == 3);
+    CHECK_FALSE(levels[2].placed);
+    CHECK_FALSE(levels[2].up_valid);
+}
+
+TEST_CASE("bravo level: an own fix older than 3 s places nothing either") {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(3);
+    arm(rig);
+    rig.run_for(3500);
+    place(rig);
+    REQUIRE(rig.state().own.fix_valid);
+    REQUIRE(rig.state().traffic.find(adsl::kAddressTableIcao, kPlaced) >= 0);
+    hear(rig, mode_s_air(adsb::all_call(kPlaced, 5)));
+    const std::vector<diagnostics::Level> levels = levels_of(stop(rig));
+
+    REQUIRE(levels.size() == 3);
+    CHECK_FALSE(levels[2].placed);
 }

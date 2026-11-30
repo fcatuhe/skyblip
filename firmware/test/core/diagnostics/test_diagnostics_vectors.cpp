@@ -431,7 +431,7 @@ Level level() {
     value.ground_m = 2345;
     value.up_m = -87;
     value.position_age_ms = 1500;
-    value.category = 1;
+    value.emitter = 33;
     value.frame_repaired = true;
     value.placed = true;
     value.up_valid = true;

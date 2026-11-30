@@ -220,7 +220,7 @@ Record record_of(const Level& value, const Instant& at) {
     wire::put_uint16(record.payload + level_at::kGround10m, clamp_uint16(value.ground_m / 10));
     wire::put_int16(record.payload + level_at::kUpM, clamp_int16(value.up_m));
     record.payload[level_at::kPositionAge100ms] = clamped<uint8_t>(value.position_age_ms / 100);
-    record.payload[level_at::kCategory] = value.category;
+    record.payload[level_at::kEmitter] = value.emitter;
     set_flag(record.flags, kLevelFlagFrameRepaired, value.frame_repaired);
     set_flag(record.flags, kLevelFlagByParity, value.by_parity);
     set_flag(record.flags, kLevelFlagOwn, value.own);

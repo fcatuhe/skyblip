@@ -367,7 +367,7 @@ struct Level {
     uint32_t ground_m{0};
     int32_t up_m{0};
     uint32_t position_age_ms{0};
-    uint8_t category{0};
+    uint8_t emitter{0};
     bool frame_repaired{false};
     bool by_parity{false};
     bool own{false};

@@ -34,7 +34,7 @@ class AdsbService : public runtime::Service {
           settings_(settings),
           gate_(gate),
           capture_(context),
-          level_capture_(context) {}
+          level_capture_(context, transponders_) {}
 
     void tick(uint32_t now_ms) override;
     uint32_t due_in_ms(uint32_t now_ms) const override;
@@ -83,6 +83,8 @@ class AdsbService : public runtime::Service {
     uint32_t repairs_refused_{0};
     uint32_t recorded_ms_{0};
     uint32_t aircraft_address_{0};
+    uint32_t fifo_peak_frames_{0};
+    uint32_t queue_peak_frames_{0};
     bool recorded_{false};
 };
 

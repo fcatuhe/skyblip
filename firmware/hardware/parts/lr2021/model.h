@@ -88,7 +88,8 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
         return true;
     }
 
-    bool receive_air(const uint8_t* chips, size_t chip_bytes, int8_t rssi_dbm = -70) {
+    bool receive_air(const uint8_t* chips, size_t chip_bytes, int8_t rssi_dbm = -70,
+                     uint16_t avg_raw = 0, uint8_t lqi = 0) {
         if (!listening_for_adsb()) return false;
         std::vector<bool> wanted;
         wanted.reserve(static_cast<size_t>(pattern_length) + static_cast<size_t>(sync_bits));
@@ -123,6 +124,8 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
             last_length = payload_bytes;
             ook_packets++;
             rssi_high_raw = static_cast<uint16_t>(-2 * rssi_dbm);
+            rssi_avg_raw = avg_raw;
+            lqi_raw = lqi;
             irq |= parts::lr2021::kIrqRxDone;
             return true;
         }

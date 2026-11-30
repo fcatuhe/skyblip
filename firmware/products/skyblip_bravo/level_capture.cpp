@@ -1,9 +1,11 @@
 #include "products/skyblip_bravo/level_capture.h"
 
+#include <algorithm>
+
 #include "core/diagnostics/profile.h"
 #include "core/events/stamp.h"
+#include "core/flight/extrapolate.h"
 #include "core/traffic/range.h"
-#include "core/units/units.h"
 #include "protocols/adsl/packet.h"
 
 namespace skyblip::bravo {
@@ -21,8 +23,9 @@ bool LevelCapture::record(const events::AdsbFrame& frame, const adsb::Message& m
     level.rssi_avg_raw = frame.rssi_avg_raw;
     level.lqi_raw = frame.lqi_raw;
     level.frames_in_read = frame.frames_in_read;
+    level.emitter = transponders_.emitter(message.address);
     level.frame_repaired = frame.repaired;
-    level.by_parity = !message.address_verified;
+    level.by_parity = message.kind == adsb::Kind::Reply;
     level.own = aircraft_address != 0 && message.address == aircraft_address;
     place(message, own, static_cast<uint32_t>(frame.at_us / 1000), level);
     lift_from_reply(message, own, level);
@@ -39,29 +42,40 @@ void LevelCapture::place(const adsb::Message& message, const model::Ownship& own
     const traffic::Target* target = table.at(table.find(adsl::kAddressTableIcao, message.address));
     if (target == nullptr || !target->used) return;
     const model::AircraftObservation& observation = target->observation;
-    const uint32_t age_ms = heard_ms - observation.at_ms;
+    const int32_t age_ms = std::max(static_cast<int32_t>(heard_ms - observation.at_ms),
+                                    static_cast<int32_t>(heard_ms - own.fix_at_ms));
     if (observation.source != model::Source::Adsb || !observation.position_valid ||
-        static_cast<int32_t>(age_ms) < 0 || age_ms > kPositionMaxAgeMs)
+        age_ms > static_cast<int32_t>(kPositionMaxAgeMs))
         return;
     traffic::RangeRow row{};
     if (!traffic::range_to(own, observation, row)) return;
     out.placed = true;
     out.ground_m = static_cast<uint32_t>(row.ground_m);
-    out.position_age_ms = age_ms;
-    out.category = observation.aircraft_category;
-    out.up_valid = row.up_valid;
-    out.up_m = row.up_valid ? row.up_m : 0;
+    out.position_age_ms = static_cast<uint32_t>(std::max(age_ms, 0));
+    lift(own, observation, out);
 }
 
 void LevelCapture::lift_from_reply(const adsb::Message& message, const model::Ownship& own,
                                    diagnostics::Level& out) {
-    if (out.up_valid || message.kind != adsb::Kind::Reply ||
-        !message.reply.pressure_altitude_valid || !own.pressure_altitude_valid)
+    if (out.up_valid || message.kind != adsb::Kind::Reply || !message.reply.pressure_altitude_valid)
         return;
-    const int32_t target_mm = to_millimetres(Feet(message.reply.pressure_altitude_ft)).value;
-    out.up_valid = true;
-    out.up_from_pressure = true;
-    out.up_m = (target_mm - own.pressure_altitude_mm) / 1000;
+    model::AircraftObservation target{};
+    target.pressure_altitude_ft = message.reply.pressure_altitude_ft;
+    target.pressure_altitude_valid = true;
+    target.altitude_valid = false;
+    lift(own, target, out);
+}
+
+void LevelCapture::lift(const model::Ownship& own, const model::AircraftObservation& target,
+                        diagnostics::Level& out) {
+    int32_t up_m = 0;
+    if (flight::gnss_relative_altitude_m(own, target, up_m)) {
+        out.up_valid = true;
+    } else if (flight::pressure_relative_altitude_m(own, target, up_m)) {
+        out.up_valid = true;
+        out.up_from_pressure = true;
+    }
+    out.up_m = up_m;
 }
 
 }
