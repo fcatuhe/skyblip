@@ -76,4 +76,23 @@
   .diagram-own { fill: var(--ink); }
   .diagram-traffic { fill: var(--blip); stroke: var(--blip-text); stroke-width: 1; }
   .diagram .diagram-traffic--quiet { fill: var(--card-bg); stroke: var(--sky-deep); stroke-width: 1.5; }
+  .diagram-band--m { fill: var(--blip-soft); }
+  .diagram-band--o { fill: var(--sky-soft); }
+  .diagram-row-rule { stroke: var(--card-border); stroke-width: 1; }
+
+  .diagram-pill--sends { fill: var(--ink); }
+  .diagram-pill--hears { fill: var(--card-bg); stroke: var(--ink); stroke-width: 1.5; }
+  .diagram-pill--part { fill: var(--card-bg); stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 3; }
+  .diagram-pill--little { fill: var(--card-bg); stroke: var(--sky); stroke-width: 1.5; stroke-dasharray: 2 2; }
+  .diagram .diagram-pill-text { font-size: var(--text-xs); font-weight: 700; }
+  .diagram .diagram-pill-text--sends { fill: var(--card-bg); }
+  .diagram .diagram-pill-text--hears,
+  .diagram .diagram-pill-text--part { fill: var(--ink); }
+  .diagram .diagram-pill-text--little { fill: var(--quiet-text); }
+  .diagram-track { fill: var(--card-bg); stroke: var(--card-border); stroke-width: 1; }
+  .diagram-dot--flarm { fill: var(--sky-deep); }
+  .diagram-dot--adsl { fill: var(--blip-text); }
+  .diagram-dot--missed { fill: var(--card-bg); stroke: var(--blip-text); stroke-width: 1.5; }
+  .diagram-dot-cross { stroke: var(--blip-text); stroke-width: 1.5; stroke-linecap: round; }
+  .diagram .diagram-note--missed { fill: var(--blip-text); font-weight: 700; }
 }

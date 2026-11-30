@@ -1,0 +1,54 @@
+<%
+  top = 64
+  row_height = 64
+  cells = { m: { x: 140, width: 190 }, o: { x: 338, width: 178 } }
+  bottom = top + rows.size * row_height
+  pill_width = ->(text) { (text.length * 7.5 + 18).round }
+  pills_start = 12 + [ sends, hears ].map(&:length).max * 6.6
+  legend = [ [ "hears", hears ], [ "part", hears_part ], [ "little", hears_little ] ]
+%>
+<figure class="diagram diagram--wide">
+  <svg viewBox="0 0 520 <%= bottom + 48 %>" role="img" aria-labelledby="<%= id %>-title <%= id %>-description">
+    <title id="<%= id %>-title"><%= title %></title>
+    <desc id="<%= id %>-description"><%= description %></desc>
+
+    <% cells.each do |band, cell| %>
+      <%= tag.rect class: "diagram-band diagram-band--#{band}", x: cell[:x], y: 0, width: cell[:width], height: bottom, rx: 6 %>
+      <text class="diagram-label" x="<%= cell[:x] + cell[:width] / 2 %>" y="24"><%= band == :m ? m_band : o_band %></text>
+      <text class="diagram-note" x="<%= cell[:x] + cell[:width] / 2 %>" y="42"><%= band == :m ? m_frequency : o_frequency %></text>
+    <% end %>
+
+    <% rows.each_with_index do |row, index| %>
+      <% row_top = top + index * row_height %>
+      <line class="diagram-row-rule" x1="0" y1="<%= row_top %>" x2="520" y2="<%= row_top %>"/>
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="4" y="<%= row_top + 28 %>"><%= row[:name] %></text>
+      <text class="diagram-note diagram-note--start" x="4" y="<%= row_top + 44 %>"><%= row[:note] %></text>
+
+      <% cells.each do |band, cell| %>
+        <% said = row.fetch(band, {}) %>
+        <% lines = [ [ 10, sends, Array(said[:sends]).map { [ it, "sends" ] } ],
+                     [ 36, hears, Array(said[:hears]).map { [ it, "hears" ] } +
+                                  Array(said[:hears_part]).map { [ it, "part" ] } +
+                                  Array(said[:hears_little]).map { [ it, "little" ] } ] ] %>
+        <% lines.each do |offset, verb, pills| %>
+          <% if pills.any? %>
+            <text class="diagram-note diagram-note--start" x="<%= cell[:x] + 6 %>" y="<%= row_top + offset + 14 %>"><%= verb %></text>
+          <% end %>
+          <% x = cell[:x] + pills_start %>
+          <% pills.each do |protocol, kind| %>
+            <% width = pill_width.(protocol) %>
+            <%= tag.rect class: "diagram-pill diagram-pill--#{kind}", x:, y: row_top + offset, width:, height: 20, rx: 10 %>
+            <%= tag.text protocol, class: "diagram-pill-text diagram-pill-text--#{kind}", x: x + width / 2.0, y: row_top + offset + 14 %>
+            <% x += width + 6 %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% legend.each_with_index do |(kind, label), index| %>
+      <% lx = 4 + index * 150 %>
+      <%= tag.rect class: "diagram-pill diagram-pill--#{kind}", x: lx, y: bottom + 20, width: 28, height: 16, rx: 8 %>
+      <text class="diagram-note diagram-note--start" x="<%= lx + 34 %>" y="<%= bottom + 32 %>"><%= label %></text>
+    <% end %>
+  </svg>
+</figure>
