@@ -233,6 +233,20 @@ TEST_CASE("trusted browsers: one press, an expiry and a confirmed recovery trust
     CHECK_FALSE(desk.config.browsers_dirty());
 }
 
+TEST_CASE("trusted browsers: a key proved while a prompt stands is not trusted by its press") {
+    Desk desk;
+    desk.say(kSet);
+    REQUIRE(desk.config.pending() == common::Pending::Set);
+    REQUIRE_FALSE(desk.config.prompt_trusts_browser());
+
+    REQUIRE(desk.connect_as(kBrowserSeed) == kUntrusted);
+    CHECK_FALSE(desk.config.prompt_trusts_browser());
+    desk.config.confirm();
+    CHECK(desk.settings.units == go::Units::Metric);
+    CHECK(desk.config.trusted_browsers().count() == 0);
+    CHECK_FALSE(desk.config.browsers_dirty());
+}
+
 TEST_CASE("trusted browsers: only a trusted browser reads the list") {
     Desk desk;
     desk.enroll(kOtherBrowserSeed);

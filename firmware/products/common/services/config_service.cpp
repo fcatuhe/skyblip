@@ -147,6 +147,7 @@ void ConfigService::set_own_flarm(std::optional<uint32_t> flarm_id) {
 void ConfigService::stage(Pending pending, link::Reason reason) {
     pending_ = pending;
     pending_since_ms_ = channel_.now_ms();
+    prompt_enrolls_ = browsers_.enrolls(channel_.claim().peer());
     prompts_staged_++;
     prompt_detail_[0] = 0;
     channel_.acknowledge_pending(reason);
