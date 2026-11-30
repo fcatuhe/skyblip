@@ -117,14 +117,35 @@ TEST_CASE("bravo capture: an arm while one runs and a stop while none runs are r
     CHECK(rig.product.diagnostics().profile() == diagnostics::Profile::PowerRun);
 }
 
-TEST_CASE("bravo capture: a frame with no profile, or one past stop, stages nothing") {
+TEST_CASE("bravo capture: a mode_s capture is armed with one press and runs on through a flight") {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(2);
+    comms::Diagnostics price{};
+    rig.product.capture().describe(price);
+    CHECK(price.capture_keeps_mode_s_s > 0);
+    CHECK(price.capture_keeps_mode_s_s < price.capture_keeps_power_run_s);
+
+    allow(rig, "mode_s");
+    CHECK(rig.last_on(events::Endpoint::Config) == kArmed);
+    REQUIRE(rig.product.diagnostics().profile() == diagnostics::Profile::ModeS);
+    rig.seconds_with_fix(20, 25000);
+    REQUIRE(rig.state().flight.confirmed_state == flight::FlightState::Airborne);
+    CHECK(rig.product.capture().capturing());
+    rig.hear_aircraft(0x4CA2B1, 2000);
+    rig.hear_aircraft(0x4CA2B1, 2000);
+    rig.run_for(1000);
+    CHECK(rig.product.capture().records_written() > 0);
+}
+
+TEST_CASE("bravo capture: a frame with no profile, or one past mode_s, stages nothing") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.seconds_with_fix(2);
     rig.send("{\"command\":\"capture\"}");
     rig.run_for(200);
     CHECK(rig.last_on(events::Endpoint::Config) == refusal("invalid"));
-    rig.send("{\"command\":\"capture\",\"profile\":4}");
+    rig.send("{\"command\":\"capture\",\"profile\":5}");
     rig.run_for(200);
     CHECK(rig.last_on(events::Endpoint::Config) == refusal("out_of_range"));
     CHECK(rig.product.button().prompt() == common::Pending::None);

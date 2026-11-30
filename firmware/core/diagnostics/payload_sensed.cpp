@@ -209,6 +209,27 @@ Record record_of(const Adsb& value, const Instant& at) {
     return record;
 }
 
+Record record_of(const Level& value, const Instant& at) {
+    Record record = framed(Type::Level, at);
+    wire::put_uint24(record.payload + level_at::kAddress, value.address & kAdsbAddressMask);
+    record.payload[level_at::kDownlinkFormat] = value.downlink_format;
+    wire::put_uint16(record.payload + level_at::kRssiHighRaw, value.rssi_high_raw);
+    wire::put_uint16(record.payload + level_at::kRssiAvgRaw, value.rssi_avg_raw);
+    record.payload[level_at::kLqiRaw] = value.lqi_raw;
+    record.payload[level_at::kFramesInRead] = value.frames_in_read;
+    wire::put_uint16(record.payload + level_at::kGround10m, clamp_uint16(value.ground_m / 10));
+    wire::put_int16(record.payload + level_at::kUpM, clamp_int16(value.up_m));
+    record.payload[level_at::kPositionAge100ms] = clamped<uint8_t>(value.position_age_ms / 100);
+    record.payload[level_at::kCategory] = value.category;
+    set_flag(record.flags, kLevelFlagFrameRepaired, value.frame_repaired);
+    set_flag(record.flags, kLevelFlagByParity, value.by_parity);
+    set_flag(record.flags, kLevelFlagOwn, value.own);
+    set_flag(record.flags, kLevelFlagPlaced, value.placed);
+    set_flag(record.flags, kLevelFlagUpValid, value.up_valid);
+    set_flag(record.flags, kLevelFlagUpFromPressure, value.up_valid && value.up_from_pressure);
+    return record;
+}
+
 Receiver receiver_of(const ports::AdsbReceiverStatistics& statistics, bool listening) {
     Receiver value{};
     value.frames = statistics.frames;

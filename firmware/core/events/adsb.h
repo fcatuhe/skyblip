@@ -11,6 +11,10 @@ namespace skyblip::events {
 struct AdsbFrame {
     uint64_t at_us;
     int8_t rssi_dbm;
+    uint16_t rssi_high_raw;
+    uint16_t rssi_avg_raw;
+    uint8_t lqi_raw;
+    uint8_t frames_in_read;
     bool rssi_valid;
     bool repaired;
     std::array<uint8_t, adsb::kFrameBytes> bytes;

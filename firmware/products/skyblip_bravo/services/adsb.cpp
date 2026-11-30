@@ -14,14 +14,14 @@ namespace skyblip::bravo {
 void AdsbService::tick(uint32_t now_ms) {
     bus::State& state = context_.state;
     const GateChoice gate = gate_.choose(state.own, now_ms);
-    const uint32_t aircraft_address = gate_.aircraft_address(settings_.aircraft_address);
+    aircraft_address_ = gate_.aircraft_address(settings_.aircraft_address);
     state.traffic.set_own_reference(gate.own);
-    state.traffic.set_aircraft_address(aircraft_address);
-    assembly_.set_own_address(aircraft_address);
+    state.traffic.set_aircraft_address(aircraft_address_);
+    assembly_.set_own_address(aircraft_address_);
     const adsb::Reference here = reference(gate.own);
     events::AdsbFrame frame{};
     for (int heard = 0; heard < kFramesPerPassCeiling && frames_.pop(frame); heard++)
-        hear(frame, here, now_ms);
+        hear(frame, here, gate.own, now_ms);
     if (on_ground())
         own_transponder_.tick(now_ms);
     else
@@ -59,7 +59,7 @@ void AdsbService::record_second(const GateChoice& gate, uint32_t now_ms) {
         recorded_ = false;
         return;
     }
-    if (recorded_ && now_ms - recorded_ms_ < kRecordPeriodMs) return;
+    if (recorded_ && now_ms - recorded_ms_ < record_period_ms()) return;
     recorded_ = true;
     recorded_ms_ = now_ms;
     const diagnostics::Instant at = context_.instant(now_ms);
@@ -84,6 +84,12 @@ void AdsbService::record_second(const GateChoice& gate, uint32_t now_ms) {
     context_.diagnostics.record(reception, at);
 }
 
+uint32_t AdsbService::record_period_ms() const {
+    return context_.diagnostics.profile() == diagnostics::Profile::ModeS
+               ? diagnostics::kModeSContextPeriodMs
+               : kRecordPeriodMs;
+}
+
 uint32_t AdsbService::due_in_ms(uint32_t) const {
     if (!frames_.empty()) return 0;
     return events::kAdsbQueueDrainWindowMs - kFlashPassCeilingMs;
@@ -98,7 +104,7 @@ adsb::Reference AdsbService::reference(const model::Ownship& own) {
 }
 
 void AdsbService::hear(const events::AdsbFrame& frame, const adsb::Reference& here,
-                       uint32_t now_ms) {
+                       const model::Ownship& own, uint32_t now_ms) {
     adsb::Message message{};
     const adsb::Reception reception{frame.at_us, frame.rssi_dbm, frame.rssi_valid};
     const Status status =
@@ -116,7 +122,13 @@ void AdsbService::hear(const events::AdsbFrame& frame, const adsb::Reference& he
     }
     if (!transponders_.hear(message, now_ms)) return;
     if (on_ground()) own_transponder_.hear(message, now_ms);
-    if (message.kind == adsb::Kind::AllCall || message.kind == adsb::Kind::Reply) return;
+    if (message.kind != adsb::Kind::AllCall && message.kind != adsb::Kind::Reply)
+        fold(frame, message, here, now_ms);
+    (void)level_capture_.record(frame, message, own, aircraft_address_, now_ms);
+}
+
+void AdsbService::fold(const events::AdsbFrame& frame, const adsb::Message& message,
+                       const adsb::Reference& here, uint32_t now_ms) {
     const bus::State& state = context_.state;
     const uint32_t now_s = state.traffic_now_s(now_ms);
     const events::Stamp received =

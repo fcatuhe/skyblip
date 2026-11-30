@@ -64,6 +64,7 @@ period are four different things that all read as "a delay" in conversation:
 |---|---|---|---|
 | `kDutyPeriodCeilingMs` | 60000 (1 min) | milliseconds | Ceiling |
 | `kPowerRunRecordPeriodMs` | 30000 (30 s) | milliseconds | Period |
+| `kModeSContextPeriodMs` | 10000 (10 s) | milliseconds | Period |
 | `kStageMarginStepUs` | 10 | microseconds | - |
 | `kMaxRecords` | 64 | records | - |
 
@@ -307,6 +308,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kBearinglessRefreshPeriodMs` | 10000 (10 s) | milliseconds | Period |
 | `kFlashPassCeilingMs` | `events::kAdsbQueueDrainWindowMs / 2` = 50 | milliseconds | Ceiling |
 | `kClaimMaxAgeMs` | 4000 (4 s) | milliseconds | MaxAge |
+| `kPositionMaxAgeMs` | 3000 (3 s) | milliseconds | MaxAge |
 | `kTargetUpdateFloorMs` | 500 | milliseconds | Floor |
 | `kLeadHoldMs` | 10000 (10 s) | milliseconds | Hold |
 | `kLeadHoldSamples` | 10 | samples | Hold |

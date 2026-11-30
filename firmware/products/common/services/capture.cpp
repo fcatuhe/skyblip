@@ -10,6 +10,7 @@ comms::CaptureProfile profile_of(diagnostics::Profile profile) {
     switch (profile) {
         case diagnostics::Profile::PowerRun: return comms::CaptureProfile::PowerRun;
         case diagnostics::Profile::FlightRun: return comms::CaptureProfile::FlightRun;
+        case diagnostics::Profile::ModeS: return comms::CaptureProfile::ModeS;
         case diagnostics::Profile::Full: break;
     }
     return comms::CaptureProfile::Full;
@@ -24,6 +25,7 @@ void order_capture(diagnostics::Recorder& recorder, comms::CaptureProfile profil
         case comms::CaptureProfile::FlightRun:
             recorder.arm(diagnostics::Profile::FlightRun);
             return;
+        case comms::CaptureProfile::ModeS: recorder.arm(diagnostics::Profile::ModeS); return;
         case comms::CaptureProfile::Stop: recorder.disarm(); return;
     }
 }
@@ -241,6 +243,7 @@ void CaptureService::describe(comms::Diagnostics& out) const {
     out.capture_evicts_flights = state.evicted_flights;
     out.capture_keeps_full_s = keeps_s(diagnostics::Profile::Full);
     out.capture_keeps_power_run_s = keeps_s(diagnostics::Profile::PowerRun);
+    out.capture_keeps_mode_s_s = config_.receives_adsb() ? keeps_s(diagnostics::Profile::ModeS) : 0;
 }
 
 uint32_t CaptureService::span_s(uint32_t slots, uint32_t records_per_hour) {

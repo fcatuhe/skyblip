@@ -40,7 +40,8 @@ int format_capture_detail(char* out, comms::CaptureProfile profile, uint32_t evi
     if (profile == comms::CaptureProfile::Stop) return format_string(out, "STOP THE CAPTURE");
     int written = format_string(out, "START A ");
     written += format_string(out + written, comms::capture_profile_word(profile));
-    if (profile == comms::CaptureProfile::Full) written += format_string(out + written, " CAPTURE");
+    if (profile == comms::CaptureProfile::Full || profile == comms::CaptureProfile::ModeS)
+        written += format_string(out + written, " CAPTURE");
     if (evicts_flights == 0) return written;
     written += format_string(out + written, ", ERASES ");
     written += format_unsigned(out + written, evicts_flights);

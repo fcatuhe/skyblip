@@ -438,6 +438,28 @@ inline bool read(const Record& record, Drain& out) {
     return true;
 }
 
+inline bool read(const Record& record, Level& out) {
+    if (record.type != Type::Level) return false;
+    out = Level{};
+    out.address = wire::get_uint24(record.payload + level_at::kAddress);
+    out.downlink_format = record.payload[level_at::kDownlinkFormat];
+    out.rssi_high_raw = wire::get_uint16(record.payload + level_at::kRssiHighRaw);
+    out.rssi_avg_raw = wire::get_uint16(record.payload + level_at::kRssiAvgRaw);
+    out.lqi_raw = record.payload[level_at::kLqiRaw];
+    out.frames_in_read = record.payload[level_at::kFramesInRead];
+    out.ground_m = wire::get_uint16(record.payload + level_at::kGround10m) * 10u;
+    out.up_m = wire::get_int16(record.payload + level_at::kUpM);
+    out.position_age_ms = record.payload[level_at::kPositionAge100ms] * 100u;
+    out.category = record.payload[level_at::kCategory];
+    out.frame_repaired = record.flagged(kLevelFlagFrameRepaired);
+    out.by_parity = record.flagged(kLevelFlagByParity);
+    out.own = record.flagged(kLevelFlagOwn);
+    out.placed = record.flagged(kLevelFlagPlaced);
+    out.up_valid = record.flagged(kLevelFlagUpValid);
+    out.up_from_pressure = record.flagged(kLevelFlagUpFromPressure);
+    return true;
+}
+
 }
 
 #endif

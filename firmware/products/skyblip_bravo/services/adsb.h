@@ -10,6 +10,7 @@
 #include "products/common/services/adsb_capture.h"
 #include "products/common/traffic_settings.h"
 #include "products/skyblip_bravo/gate_reference.h"
+#include "products/skyblip_bravo/level_capture.h"
 #include "products/skyblip_bravo/own_transponder.h"
 #include "products/skyblip_bravo/transponders.h"
 #include "protocols/adsb/assembly.h"
@@ -32,7 +33,8 @@ class AdsbService : public runtime::Service {
           receiver_(receiver),
           settings_(settings),
           gate_(gate),
-          capture_(context) {}
+          capture_(context),
+          level_capture_(context) {}
 
     void tick(uint32_t now_ms) override;
     uint32_t due_in_ms(uint32_t now_ms) const override;
@@ -52,9 +54,13 @@ class AdsbService : public runtime::Service {
 
    private:
     static adsb::Reference reference(const model::Ownship& own);
-    void hear(const events::AdsbFrame& frame, const adsb::Reference& here, uint32_t now_ms);
+    void hear(const events::AdsbFrame& frame, const adsb::Reference& here,
+              const model::Ownship& own, uint32_t now_ms);
+    void fold(const events::AdsbFrame& frame, const adsb::Message& message,
+              const adsb::Reference& here, uint32_t now_ms);
     void refuse(Status status);
     void record_second(const GateChoice& gate, uint32_t now_ms);
+    uint32_t record_period_ms() const;
     bool on_ground() const {
         return context_.state.flight.confirmed_state == flight::FlightState::Ground;
     }
@@ -64,6 +70,7 @@ class AdsbService : public runtime::Service {
     common::TrafficSettings settings_;
     const GateReference& gate_;
     common::AdsbCapture capture_;
+    LevelCapture level_capture_;
     adsb::Assembly assembly_{};
     OwnTransponder own_transponder_{};
     Transponders transponders_{};
@@ -75,6 +82,7 @@ class AdsbService : public runtime::Service {
     uint32_t repaired_{0};
     uint32_t repairs_refused_{0};
     uint32_t recorded_ms_{0};
+    uint32_t aircraft_address_{0};
     bool recorded_{false};
 };
 

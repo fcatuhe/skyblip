@@ -230,6 +230,8 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
     uint16_t rx_high_threshold{0};
     uint16_t last_length{0};
     uint16_t rssi_high_raw{0};
+    uint16_t rssi_avg_raw{0};
+    uint8_t lqi_raw{0};
     uint16_t ook_packets{0};
     uint16_t noise_raw{240};
     std::vector<uint16_t> commands_seen;
@@ -475,8 +477,9 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
                 respond({high(ook_packets), low(ook_packets), 0, 0, 0, 0});
                 break;
             case chip::kGetOokPacketStatus:
-                respond({high(last_length), low(last_length), 0, low(rssi_high_raw >> 1),
-                         low(rssi_high_raw & 0x01), 0});
+                respond({high(last_length), low(last_length), low(rssi_avg_raw >> 1),
+                         low(rssi_high_raw >> 1),
+                         low(((rssi_avg_raw & 0x01) << 2) | (rssi_high_raw & 0x01)), lqi_raw});
                 break;
             case chip::kClearRxFifo: fifo.clear(); break;
             case chip::kConfigFifoIrq:

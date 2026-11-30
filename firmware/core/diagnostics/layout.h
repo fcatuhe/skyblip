@@ -34,14 +34,16 @@ enum class Type : uint8_t {
     Framing = 24,
     Screening = 25,
     Drain = 26,
+    Level = 27,
 };
 
-constexpr uint8_t kHighestType = 26;
+constexpr uint8_t kHighestType = 27;
 
 enum class Profile : uint8_t {
     Full = 0,
     PowerRun = 1,
     FlightRun = 2,
+    ModeS = 3,
 };
 
 enum class Refusal : uint8_t {
@@ -512,6 +514,28 @@ enum : uint32_t {
     kRepairsRefused = 14,
 };
 }
+
+namespace level_at {
+enum : uint32_t {
+    kAddress = 0,
+    kDownlinkFormat = 3,
+    kRssiHighRaw = 4,
+    kRssiAvgRaw = 6,
+    kLqiRaw = 8,
+    kFramesInRead = 9,
+    kGround10m = 10,
+    kUpM = 12,
+    kPositionAge100ms = 14,
+    kCategory = 15,
+};
+}
+
+constexpr uint8_t kLevelFlagFrameRepaired = 1u << 2;
+constexpr uint8_t kLevelFlagByParity = 1u << 3;
+constexpr uint8_t kLevelFlagOwn = 1u << 4;
+constexpr uint8_t kLevelFlagPlaced = 1u << 5;
+constexpr uint8_t kLevelFlagUpValid = 1u << 6;
+constexpr uint8_t kLevelFlagUpFromPressure = 1u << 7;
 
 }
 

@@ -154,6 +154,8 @@ class ConfigService {
         radio_protocols_ = protocols;
     }
 
+    bool receives_adsb() const;
+
     void confirm();
     void cancel();
 

@@ -295,6 +295,7 @@ constexpr bool on_the_wire(comms::CaptureProfile value) {
         case comms::CaptureProfile::PowerRun:
         case comms::CaptureProfile::FlightRun:
         case comms::CaptureProfile::Stop:
+        case comms::CaptureProfile::ModeS:
             return true;
     }
     return false;
@@ -506,6 +507,7 @@ static_assert(code(comms::CaptureProfile::Full) == 0, "capture_profile full");
 static_assert(code(comms::CaptureProfile::PowerRun) == 1, "capture_profile power_run");
 static_assert(code(comms::CaptureProfile::FlightRun) == 2, "capture_profile flight_run");
 static_assert(code(comms::CaptureProfile::Stop) == 3, "capture_profile stop");
+static_assert(code(comms::CaptureProfile::ModeS) == 4, "capture_profile mode_s");
 static_assert(on_the_wire(comms::CaptureProfile::Full), "capture_profile");
 
 static_assert(code(ports::StagedCheck::Unchecked) == 0, "staged_check unchecked");

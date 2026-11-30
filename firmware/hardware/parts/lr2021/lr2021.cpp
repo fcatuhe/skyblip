@@ -27,8 +27,15 @@ uint32_t be32(const uint8_t* in) {
 
 uint16_t be16(const uint8_t* in) { return static_cast<uint16_t>((in[0] << 8) | in[1]); }
 
-int8_t rssi_high_dbm(const uint8_t* status) {
-    const int raw = (status[3] << 1) | (status[4] & 0x01);
+uint16_t rssi_avg_raw(const uint8_t* status) {
+    return static_cast<uint16_t>((status[2] << 1) | ((status[4] >> 2) & 0x01));
+}
+
+uint16_t rssi_high_raw(const uint8_t* status) {
+    return static_cast<uint16_t>((status[3] << 1) | (status[4] & 0x01));
+}
+
+int8_t dbm_of(uint16_t raw) {
     const int dbm = -(raw / 2);
     return static_cast<int8_t>(dbm < -128 ? -128 : dbm);
 }
@@ -154,7 +161,9 @@ Status Lr2021::take_snapshot() {
         return restart_receive();
     }
     newest_rssi_valid_ = packets_before == packets_after;
-    newest_rssi_dbm_ = rssi_high_dbm(packet);
+    newest_rssi_high_raw_ = rssi_high_raw(packet);
+    newest_rssi_avg_raw_ = rssi_avg_raw(packet);
+    newest_lqi_raw_ = packet[5];
     if (packets_before != packets_after) {
         split_counts_++;
         const uint16_t landed = be16(level) / lr2021::kFifoFrameBytes;
@@ -543,7 +552,12 @@ Status Lr2021::read_frames(uint8_t* frames, uint8_t count, Lr2021Event& event) {
     note_status(status);
     last_opcode_ = lr2021::kReadRadioRxFifo;
     event.rssi_valid = frames_waiting_ == count && newest_rssi_valid_;
-    event.rssi_dbm = event.rssi_valid ? newest_rssi_dbm_ : 0;
+    if (event.rssi_valid) {
+        event.rssi_dbm = dbm_of(newest_rssi_high_raw_);
+        event.rssi_high_raw = newest_rssi_high_raw_;
+        event.rssi_avg_raw = newest_rssi_avg_raw_;
+        event.lqi_raw = newest_lqi_raw_;
+    }
     return Status::Ok;
 }
 
