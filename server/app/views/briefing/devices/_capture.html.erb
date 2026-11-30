@@ -5,11 +5,11 @@
     <div class="field">
       <label for="unit-capture-profile"><%= t("briefing.capture.profile") %></label>
       <select id="unit-capture-profile" name="profile" data-unit-target="captureProfile" aria-describedby="unit-capture-hint">
-        <% t("briefing.capture.profile_names").each do |value, name| %>
+        <% capture_profile_names(@slug).each do |value, name| %>
           <option value="<%= value %>"><%= name %></option>
         <% end %>
       </select>
-      <p class="field-hint" id="unit-capture-hint"><%= t("briefing.capture.hint") %></p>
+      <p class="field-hint" id="unit-capture-hint"><%= capture_hint(@slug) %></p>
     </div>
   </fieldset>
 

@@ -29,6 +29,17 @@ module BriefingHelper
     release.stable? ? release.tag : release.version
   end
 
+  def capture_profile_names(slug)
+    names = t("briefing.capture.profile_names")
+    slug.start_with?("bravo-") ? names : names.except(:mode_s)
+  end
+
+  def capture_hint(slug)
+    hints = [ t("briefing.capture.hint") ]
+    hints << t("briefing.capture.hint_mode_s") if slug.start_with?("bravo-")
+    hints.join(" ")
+  end
+
   def aircraft_address_hint(slug)
     t("settings.aircraft_address_hints.#{slug.split("-").first}")
   end

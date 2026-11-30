@@ -301,7 +301,7 @@
         command: 'diagnostics', group: 'capture', part: 1, more: false, armed: Boolean(this.capturing),
         ...(this.capturing ? { profile: this.capture } : {}), session: this.capturing ? 60 : 0, records: this.capturing ? 960 : 0,
         records_dropped: 0, sectors: 0, keeps_s: this.capturing ? 433500 : 0, takes_sectors: 170, evicts_flights: this.evictsFlights,
-        keeps_full_s: 1926, keeps_power_run_s: 433500,
+        keeps_full_s: 1926, keeps_power_run_s: 433500, ...(this.product === 'bravo' ? { keeps_mode_s_s: 14400 } : {}),
       });
     }
 

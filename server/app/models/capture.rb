@@ -5,7 +5,7 @@ class Capture < CapturesRecord
   BROWSER = /\A[0-9A-HJKMNP-TV-Z]{8}\z/
   MAX_BYTES = 4.megabytes
 
-  enum :profile, %w[full power_run flight_run].index_by(&:itself), suffix: true, validate: true
+  enum :profile, %w[full power_run flight_run mode_s].index_by(&:itself), suffix: true, validate: true
 
   validates :device, format: { with: DEVICE }
   validates :browser, format: { with: BROWSER }, allow_nil: true
@@ -39,7 +39,7 @@ class Capture < CapturesRecord
     end
 
     def lifetime
-      full_profile? ? Rails.configuration.x.tracker_lifetime : Rails.configuration.x.retention
+      full_profile? || mode_s_profile? ? Rails.configuration.x.tracker_lifetime : Rails.configuration.x.retention
     end
 
     def announce
