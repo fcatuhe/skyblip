@@ -77,7 +77,6 @@ class Annunciator : public ports::Annunciator {
     uint32_t silences() const { return silences_; }
     uint32_t motor_starts() const { return motor_starts_; }
     uint32_t guard_cuts() const { return guard_cuts_; }
-    PinMotor& pin_motor() { return pin_motor_; }
 
    private:
     struct Guard {
