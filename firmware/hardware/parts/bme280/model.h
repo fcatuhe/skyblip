@@ -93,7 +93,6 @@ class Bme280 : public io::I2c {
         const int code = (registers[kRegisterConfig] >> 2) & 0x07;
         return code == 0 ? 1 : (code >= 4 ? 16 : 1 << code);
     }
-    uint8_t standby_code() const { return registers[kRegisterConfig] >> 5; }
 
     uint8_t registers[256]{};
     uint8_t pointer{0};

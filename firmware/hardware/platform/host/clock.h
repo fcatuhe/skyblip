@@ -15,7 +15,6 @@ class Clock : public ports::Clock {
     }
     void set_microseconds(uint64_t now_us) { now_us_ = now_us; }
     void advance(uint32_t elapsed_ms) { now_us_ += static_cast<uint64_t>(elapsed_ms) * 1000; }
-    void advance_us(uint64_t elapsed_us) { now_us_ += elapsed_us; }
 
    private:
     uint64_t now_us_{0};
