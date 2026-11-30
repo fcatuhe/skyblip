@@ -1,4 +1,5 @@
 #include <cmath>
+#include <cstring>
 
 #include "doctest/doctest.h"
 #include "products/skyblip_go/glass.h"
@@ -65,6 +66,23 @@ bool value_matches(const Glass& canvas, Tile tile, const char* text) {
     return true;
 }
 
+bool level_matches(const Glass& canvas, const char* hundreds, const char* feet) {
+    const Tile tile = kTiles[1];
+    const int y0 = value_y(tile);
+    const int hundreds_width =
+        static_cast<int>(std::strlen(hundreds)) * 6 * kValueScale - kValueScale;
+    const int width = hundreds_width + 2 + static_cast<int>(std::strlen(feet)) * 6 - 1;
+    const int left = tile.centre_x - width / 2;
+    Glass expected;
+    expected.clear(true);
+    expected.draw_text(left, y0, hundreds, true, kValueScale);
+    expected.draw_text(left + hundreds_width + 2, y0 + 7, feet, true, 1);
+    for (int y = y0; y < y0 + 7 * kValueScale; y++)
+        for (int x = tile.centre_x - 32; x <= tile.centre_x + 32; x++)
+            if (canvas.get_pixel(x, y) != expected.get_pixel(x, y)) return false;
+    return true;
+}
+
 SixPackSnapshot flying() {
     SixPackSnapshot snapshot;
     snapshot.fix_valid = true;
@@ -75,8 +93,8 @@ SixPackSnapshot flying() {
     snapshot.climb_valid = true;
     snapshot.track_deg = 270;
     snapshot.turn_cdps = 300;
-    snapshot.battery_percent = 64;
-    snapshot.battery_valid = true;
+    snapshot.pressure_altitude_ft = 3280;
+    snapshot.pressure_altitude_valid = true;
     return snapshot;
 }
 }
@@ -104,9 +122,7 @@ TEST_CASE("sixpack page: without a fix the needles park at zero and the numbers 
     CHECK(ink_at(canvas, kTiles[3], 90));
     CHECK(ink_at(canvas, kTiles[3], -90));
 
-    for (const Tile& tile : kTiles)
-        if (&tile != &kTiles[1]) CHECK(value_matches(canvas, tile, "---"));
-    CHECK(value_matches(canvas, kTiles[1], "--%"));
+    for (const Tile& tile : kTiles) CHECK(value_matches(canvas, tile, "---"));
 }
 
 TEST_CASE("sixpack page: a baro vertical speed reads on without a fix") {
@@ -129,12 +145,12 @@ TEST_CASE("sixpack page: a baro vertical speed reads on without a fix") {
     CHECK(none.get_pixel(kTiles[5].centre_x - kFaceRadius, kTiles[5].centre_y));
 }
 
-TEST_CASE("sixpack page: a fix lost in flight withholds the dials and leaves the cell alone") {
+TEST_CASE("sixpack page: a fix lost in flight withholds the dials and leaves the flight level") {
     SixPackSnapshot lost = flying();
     lost.fix_valid = false;
     Glass canvas;
     draw_sixpack(canvas, lost);
-    CHECK(value_matches(canvas, kTiles[1], "64%"));
+    CHECK(level_matches(canvas, "032", "80"));
     CHECK(value_matches(canvas, kTiles[0], "---"));
 }
 
@@ -205,6 +221,8 @@ TEST_CASE("sixpack page: the unit setting decides the speed dial, and only the s
     nautical.climb_fpm = 500;
     nautical.climb_valid = true;
     nautical.track_deg = 7;
+    nautical.pressure_altitude_ft = 3450;
+    nautical.pressure_altitude_valid = true;
     SixPackSnapshot metric = nautical;
     metric.units = skyblip::go::Units::Metric;
 
@@ -220,55 +238,53 @@ TEST_CASE("sixpack page: the unit setting decides the speed dial, and only the s
         CHECK(value_matches(*canvas, kTiles[2], "3450"));
         CHECK(value_matches(*canvas, kTiles[5], "+500"));
         CHECK(value_matches(*canvas, kTiles[4], "007"));
+        CHECK(level_matches(*canvas, "034", "50"));
     }
     for (int i = 1; i < 6; i++)
         CHECK(black_in(metric_glass, kTiles[i], 30) == black_in(nautical_glass, kTiles[i], 30));
 }
 
-TEST_CASE("sixpack page: the middle number is the state of charge, with the unit on the figure") {
-    SixPackSnapshot snapshot = flying();
+TEST_CASE("sixpack page: the middle number is the flight level, its feet small beside it" *
+          doctest::test_suite("main")) {
     Glass canvas;
-    draw_sixpack(canvas, snapshot);
-    CHECK(value_matches(canvas, kTiles[1], "64%"));
+    draw_sixpack(canvas, flying());
+    CHECK(title_matches(canvas, kTiles[1], "FL"));
+    CHECK(level_matches(canvas, "032", "80"));
 
-    SixPackSnapshot full = snapshot;
-    full.battery_percent = 100;
-    Glass full_glass;
-    draw_sixpack(full_glass, full);
-    CHECK(value_matches(full_glass, kTiles[1], "100%"));
+    SixPackSnapshot high = flying();
+    high.pressure_altitude_ft = 12478;
+    Glass high_glass;
+    draw_sixpack(high_glass, high);
+    CHECK(level_matches(high_glass, "124", "80"));
+
+    high.pressure_altitude_ft = 12495;
+    Glass rounded_glass;
+    draw_sixpack(rounded_glass, high);
+    CHECK(level_matches(rounded_glass, "125", "00"));
 }
 
-TEST_CASE("sixpack page: a cell nobody measured withholds the figure and keeps the sign") {
-    SixPackSnapshot snapshot = flying();
-    snapshot.battery_valid = false;
+TEST_CASE("sixpack page: a pressure altitude below sea level keeps its sign before two digits") {
+    SixPackSnapshot low = flying();
+    low.pressure_altitude_ft = -457;
     Glass canvas;
-    draw_sixpack(canvas, snapshot);
-    CHECK(value_matches(canvas, kTiles[1], "--%"));
+    draw_sixpack(canvas, low);
+    CHECK(level_matches(canvas, "-04", "60"));
 }
 
-TEST_CASE(
-    "sixpack page: on the cable the middle dial reads the charge rail in volts, not the cell") {
-    SixPackSnapshot cable = flying();
-    cable.battery_valid = false;
-    cable.charging = true;
-    cable.battery_mv = 4802;
+TEST_CASE("sixpack page: no barometer withholds the flight level and keeps its title") {
+    SixPackSnapshot blind = flying();
+    blind.pressure_altitude_valid = false;
     Glass canvas;
-    draw_sixpack(canvas, cable);
-    CHECK(title_matches(canvas, kTiles[1], "CHARGE V"));
-    CHECK(value_matches(canvas, kTiles[1], "4.80"));
+    draw_sixpack(canvas, blind);
+    CHECK(title_matches(canvas, kTiles[1], "FL"));
+    CHECK(value_matches(canvas, kTiles[1], "---"));
+    CHECK(value_matches(canvas, kTiles[2], "3450"));
+}
 
-    cable.battery_mv = 4717;
-    Glass reads_4_72;
-    draw_sixpack(reads_4_72, cable);
-    CHECK(value_matches(reads_4_72, kTiles[1], "4.72"));
-    cable.battery_mv = 4755;
-    Glass reads_4_76;
-    draw_sixpack(reads_4_76, cable);
-    CHECK(value_matches(reads_4_76, kTiles[1], "4.76"));
-
-    Glass off;
-    draw_sixpack(off, flying());
-    CHECK(black_in(canvas, kTiles[1], 28) == black_in(off, kTiles[1], 28));
+TEST_CASE("sixpack page: the track says it is from true north, as no compass is aboard") {
+    Glass canvas;
+    draw_sixpack(canvas, flying());
+    CHECK(title_matches(canvas, kTiles[4], "TRK TRUE"));
 }
 
 TEST_CASE("sixpack page: the turn coordinator flies an aeroplane between four marks") {
@@ -374,26 +390,6 @@ TEST_CASE("sixpack page: the horizon carries two wing bars and a dot, clear of e
     CHECK_FALSE(canvas.get_pixel(attitude.centre_x + 21, attitude.centre_y));
 }
 
-TEST_CASE("sixpack page: the middle dial is titled BATTERY whatever the cell reads") {
-    SixPackSnapshot snapshot = flying();
-    Glass canvas;
-    draw_sixpack(canvas, snapshot);
-    CHECK(title_matches(canvas, kTiles[1], "BATTERY"));
-
-    SixPackSnapshot flat = snapshot;
-    flat.battery_percent = 4;
-    Glass full_glass;
-    draw_sixpack(full_glass, flat);
-    CHECK(title_matches(full_glass, kTiles[1], "BATTERY"));
-
-    SixPackSnapshot unmeasured = snapshot;
-    unmeasured.battery_valid = false;
-    Glass unmeasured_glass;
-    draw_sixpack(unmeasured_glass, unmeasured);
-    CHECK(title_matches(unmeasured_glass, kTiles[1], "BATTERY"));
-    CHECK(black_in(unmeasured_glass, kTiles[1], 28) == black_in(canvas, kTiles[1], 28));
-}
-
 TEST_CASE("sixpack page: a track due north reads 360") {
     SixPackSnapshot snapshot = flying();
     snapshot.track_deg = 0;
@@ -427,12 +423,12 @@ TEST_CASE("sixpack page: the horizon banks with the turn and pitches with climb"
     CHECK(black_in(turning_glass, attitude, 28) != black_in(level_glass, attitude, 28));
     CHECK(black_in(climbing_glass, attitude, 28) < black_in(level_glass, attitude, 28));
 
-    SixPackSnapshot later = level;
-    later.battery_percent = 12;
-    Glass later_glass;
-    draw_sixpack(later_glass, later);
-    CHECK(black_in(later_glass, attitude, 28) == black_in(level_glass, attitude, 28));
-    CHECK(value_matches(later_glass, attitude, "12%"));
+    SixPackSnapshot higher = level;
+    higher.pressure_altitude_ft = 9500;
+    Glass higher_glass;
+    draw_sixpack(higher_glass, higher);
+    CHECK(black_in(higher_glass, attitude, 28) == black_in(level_glass, attitude, 28));
+    CHECK(level_matches(higher_glass, "095", "00"));
 }
 
 TEST_CASE("sixpack page: the speed dial rests at the bottom and stands 100 kt straight up") {

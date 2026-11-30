@@ -358,28 +358,23 @@ TEST_CASE("product: the status page carries the device's name and a cell that is
     CHECK(status_ink("", 3450, true) != low);
 }
 
-TEST_CASE("product: the six-pack reads the charge rail on the cable and the cell off it") {
-    auto sixpack = [](bool on_cable) {
-        Rig rig;
-        REQUIRE(rig.setup() == Status::Ok);
-        rig.platform.battery().divider_mv = on_cable ? 4790 : 4050;
-        rig.platform.battery().external_power = on_cable;
-        rig.now_ms = 100;
-        rig.show(go::Page::SixPack);
-        rig.run(rig.now_ms, rig.now_ms + 8000);
-        REQUIRE(rig.product.screen().page() == go::Page::SixPack);
-        REQUIRE(rig.state().power.battery.charging == on_cable);
-        return rig.product.screen().framebuffer();
-    };
+TEST_CASE(
+    "product: the six-pack reads the barometer's flight level, and dashes once it is silent") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.platform.barometer().chip.set_altitude_mm(1371600);
+    rig.now_ms = 100;
+    rig.show(go::Page::SixPack);
+    rig.run(rig.now_ms, rig.now_ms + 4000);
+    rig.now_ms += 4000;
+    REQUIRE(rig.product.screen().page() == go::Page::SixPack);
+    CHECK(reads_in(rig.product.screen().framebuffer(), "045", 60, 10, 140, 34, 2));
+    CHECK(reads_in(rig.product.screen().framebuffer(), "00", 60, 10, 140, 34));
 
-    const go::Glass cable = sixpack(true);
-    CHECK(reads_in(cable, "CHARGE V", 60, 0, 140, 14));
-    CHECK(reads_in(cable, "4.79", 60, 10, 140, 34, 2));
-    CHECK_FALSE(reads_in(cable, "BATTERY", 60, 0, 140, 14));
-
-    const go::Glass cell = sixpack(false);
-    CHECK(reads_in(cell, "BATTERY", 60, 0, 140, 14));
-    CHECK_FALSE(reads_in(cell, "CHARGE V", 60, 0, 140, 14));
+    rig.platform.barometer().fitted = false;
+    rig.run(rig.now_ms, rig.now_ms + 4000);
+    CHECK(reads_in(rig.product.screen().framebuffer(), "---", 60, 10, 140, 34, 2));
+    CHECK_FALSE(reads_in(rig.product.screen().framebuffer(), "045", 60, 10, 140, 34, 2));
 }
 
 TEST_CASE("product: the status page marks a low cell when the monitor says so, not before") {

@@ -32,6 +32,8 @@ constexpr int kFaceRadius = kDialRadius - 1;
 constexpr int kDeadInnerRadius = kDialRadius - 7;
 constexpr int kShortNeedleLength = kDialRadius - 15;
 constexpr int kHubRadius = 2;
+constexpr int32_t kFlightLevelStepFt = 10;
+constexpr int kFlightLevelFeetGap = 2;
 using ui::kCellWidth;
 using ui::kCharacterHeight;
 
@@ -274,22 +276,31 @@ int32_t inferred_bank_deg(int32_t turn_dps, int32_t speed_kt) {
            wire::kAngle16PerTurn;
 }
 
-void battery_dial(ui::Canvas& canvas, int centre_x, int row, const SixPackSnapshot& snapshot) {
-    char text[8];
-    int written = 0;
-    if (snapshot.charging) {
-        dial(canvas, centre_x, row, "CHARGE V", 0);
-        written = format_unsigned(
-            text, static_cast<uint32_t>(wire::divide_rounded<int32_t>(snapshot.battery_mv, 10)), 1,
-            2);
+void flight_level_dial(ui::Canvas& canvas, int centre_x, int row, const SixPackSnapshot& snapshot) {
+    dial(canvas, centre_x, row, "FL", 0);
+    if (snapshot.pressure_altitude_valid) {
+        const int32_t altitude_ft =
+            wire::divide_rounded<int32_t>(snapshot.pressure_altitude_ft, kFlightLevelStepFt) *
+            kFlightLevelStepFt;
+        const int32_t magnitude_ft = altitude_ft < 0 ? -altitude_ft : altitude_ft;
+        char hundreds[8];
+        int written = altitude_ft < 0 ? format_string(hundreds, "-") : 0;
+        written += format_unsigned(hundreds + written, static_cast<uint32_t>(magnitude_ft / 100),
+                                   altitude_ft < 0 ? 2 : 3);
+        hundreds[written] = 0;
+        char feet[4];
+        feet[format_unsigned(feet, static_cast<uint32_t>(magnitude_ft % 100), 2)] = 0;
+
+        const int hundreds_width = text_cells(hundreds) * kCellWidth * kValueScale - kValueScale;
+        const int feet_width = text_cells(feet) * kCellWidth - 1;
+        const int left = centre_x - (hundreds_width + kFlightLevelFeetGap + feet_width) / 2;
+        const int y = value_y(row);
+        canvas.draw_text(left, y, hundreds, true, kValueScale);
+        canvas.draw_text(left + hundreds_width + kFlightLevelFeetGap,
+                         y + kCharacterHeight * (kValueScale - 1), feet, true);
     } else {
-        dial(canvas, centre_x, row, "BATTERY", 0);
-        written = snapshot.battery_valid ? format_unsigned(text, snapshot.battery_percent)
-                                         : format_string(text, "--");
-        written += format_string(text + written, "%");
+        value_text(canvas, centre_x, row, "---");
     }
-    text[written] = 0;
-    value_text(canvas, centre_x, row, text);
 }
 
 }
@@ -318,7 +329,7 @@ void draw_sixpack(ui::Canvas& canvas, const SixPackSnapshot& snapshot) {
            kNeedleLength, false, true);
     centred_value(canvas, kCentreX[0], 0, snapshot.fix_valid, speed, false);
 
-    battery_dial(canvas, kCentreX[1], 0, snapshot);
+    flight_level_dial(canvas, kCentreX[1], 0, snapshot);
     horizon(canvas, kCentreX[1], kCentreY[0], pitch, bank);
 
     dial(canvas, kCentreX[2], 0, "ALT FT", kAltitudeTicks);
@@ -335,7 +346,7 @@ void draw_sixpack(ui::Canvas& canvas, const SixPackSnapshot& snapshot) {
     inclinometer(canvas, kCentreX[0], kCentreY[1], snapshot);
     centred_value(canvas, kCentreX[0], 1, snapshot.fix_valid, turn_dps, true);
 
-    dial(canvas, kCentreX[1], 1, "TRK", 0);
+    dial(canvas, kCentreX[1], 1, "TRK TRUE", 0);
     heading_card(canvas, kCentreX[1], kCentreY[1], track);
     centred_value(canvas, kCentreX[1], 1, snapshot.fix_valid, track == 0 ? 360 : track, false, 3);
 

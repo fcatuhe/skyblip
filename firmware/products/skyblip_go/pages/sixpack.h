@@ -17,10 +17,8 @@ struct SixPackSnapshot {
     bool climb_valid{false};
     uint16_t track_deg{0};
     int16_t turn_cdps{0};
-    uint8_t battery_percent{0};
-    bool battery_valid{false};
-    bool charging{false};
-    uint16_t battery_mv{0};
+    int32_t pressure_altitude_ft{0};
+    bool pressure_altitude_valid{false};
     int16_t lateral_mg{0};
     bool inclinometer_fitted{false};
     bool lateral_valid{false};

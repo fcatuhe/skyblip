@@ -5,7 +5,7 @@ slug: strumenti
 description: "Sei quadranti con letture di GPS e barometro. Il Go+ ha anche un accelerometro che conserva gli estremi del volo. Non sono strumenti di volo certificati."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 ---
 
 <section>
@@ -20,12 +20,13 @@ updated_on: "2026-11-25"
 <section>
   <div class="feature feature--reverse">
     <div>
-      <h3 id="six-pack">Sei quadranti e <span class="highlight">la carica della batteria</span>.</h3>
+      <h3 id="six-pack">Sei quadranti e <span class="highlight">il livello di volo</span>.</h3>
       <p>
         Velocità al suolo, orizzonte, altimetro, virata, rotta al suolo, velocità verticale: i quadranti mostrano
-        in modo giocoso le letture di GPS e barometro. Sopra il quadrante centrale, la percentuale della batteria indica la carica
-        rimasta al dispositivo. Gli altri cinque non possono dirtelo. Il tempo dal
-        decollo si trova sul radar, per il tuo libretto di volo.
+        in modo giocoso le letture di GPS e barometro. Sopra l&rsquo;orizzonte, FL mostra la quota barometrica
+        riferita alla pressione standard, anche senza posizione GPS. Se manca la lettura del barometro, compaiono dei trattini.
+        ALT FT indica la quota GPS sul livello medio del mare. TRK TRUE indica la rotta al suolo rispetto al nord vero, non la prua.
+        La carica della batteria si legge sulla prima riga della pagina degli aeromobili nelle vicinanze e sul radar quando è bassa.
       </p>
       <p>
         Questi non sono strumenti di volo. L&rsquo;orizzonte mostra l&rsquo;angolo di inclinazione che
@@ -35,7 +36,7 @@ updated_on: "2026-11-25"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "sixpack.png", alt: "La pagina con sei quadranti: velocità al suolo, orizzonte artificiale con la percentuale della batteria sopra, altimetro, coordinatore di virata con pallina, rosa della rotta al suolo e velocità verticale" %>
+      <%= screen_image_tag "sixpack.png", alt: "La pagina con sei quadranti: velocità al suolo, orizzonte con FL sopra (037 in grande e 50 in piccolo), altimetro GPS, coordinatore di virata con pallina, rotta al suolo rispetto al nord vero e velocità verticale" %>
       <figcaption>Sei quadranti</figcaption>
     </figure>
   </div>
