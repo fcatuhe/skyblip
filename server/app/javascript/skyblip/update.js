@@ -379,10 +379,6 @@ export class Updater {
     return this.#ask('pair', { tag });
   }
 
-  resetSettings() {
-    if (this.#state.defaults) return this.saveSettings(this.#state.defaults);
-  }
-
   orderCapture(profile) {
     if (this.inFlight) return this.#set({ notice: { key: 'in_flight', during: 'capture' } });
     this.#captureProfile = profile;

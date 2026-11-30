@@ -24,8 +24,8 @@ const RECONNECT = new Set(["cancelled", "refused_on_device", "claimed"])
 const FIELDS = { go: ["aircraft_type", "callsign", "aircraft_address"], tango: ["aircraft_type", "callsign", "aircraft_address"], bravo: ["aircraft_address"] }
 
 export default class extends Controller {
-  static targets = ["title", "steps", "panel", "install", "driveText", "byHand", "chooseDrive", "writingText", "connectText", "connect", "connectHint",
-                    "finishText", "pressBravo", "retry", "reconnect", "aircraftText", "aircraftForm", "aircraftFields", "transponder", "transponderSummary", "save", "editNow", "later",
+  static targets = ["steps", "panel", "install", "driveText", "byHand", "chooseDrive", "writingText", "connectText", "connect", "connectHint",
+                    "finishText", "pressBravo", "retry", "reconnect", "aircraftText", "aircraftFields", "transponder", "transponderSummary", "save", "editNow", "later",
                     "doneText", "open", "setUpPartner", "guides", "unsupportedText", "message", "messageText", "connectRunning", "noDevice", "installers",
                     "linux", "bluetoothFirst", "phoneAhead", "handoff", "handoffCode", "handoffText", "another", "copyLink", "byHandLink", "usePhone", "activationHandoff", "activationCode"]
   static values = { devices: String, setup: String, partner: String, challenges: String, registrations: String, installed: String, tag: String, handoff: String, build: String }

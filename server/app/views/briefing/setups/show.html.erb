@@ -14,7 +14,7 @@
       setup_glass_outlet: ".glass-prompt"
     } do %>
   <header class="unit-head">
-    <h1 class="unit-name" data-setup-target="title"><%= t("briefing.setup.title") %></h1>
+    <h1 class="unit-name"><%= t("briefing.setup.title") %></h1>
   </header>
 
   <ol class="setup-steps" data-setup-target="steps">
@@ -116,7 +116,7 @@
 
   <section class="setup-step" data-setup-target="panel" data-panel="aircraft" hidden>
     <p class="unit-lede" data-setup-target="aircraftText"></p>
-    <form class="setup-aircraft" data-setup-target="aircraftForm" data-action="submit->setup#saveAircraft input->setup#edited change->setup#edited">
+    <form class="setup-aircraft" data-action="submit->setup#saveAircraft input->setup#edited change->setup#edited">
       <fieldset class="setup-fields" data-setup-target="aircraftFields">
         <legend class="visually-hidden"><%= t("briefing.settings.aircraft") %></legend>
         <div class="field" data-setting="aircraft_type">

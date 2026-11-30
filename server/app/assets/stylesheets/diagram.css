@@ -62,9 +62,6 @@
   .diagram-lane { fill: var(--sky-soft); }
   .diagram-lane-split { stroke: var(--sky); stroke-width: 1; }
   .diagram-second { stroke: var(--card-bg); stroke-width: 1.5; }
-  .diagram-position,
-  .diagram-status,
-  .diagram-callsign { fill: var(--blip-text); }
   .diagram .diagram-added { fill: var(--blip-soft); stroke: var(--blip-text); stroke-width: 1.25; }
 
   .diagram-hold { fill: var(--sky-soft); }

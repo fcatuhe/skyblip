@@ -8,7 +8,7 @@ const PRODUCT_WORDS = { go: "Go", bravo: "Bravo" }
 const PAIR_NOTICES = ["pair_notices", "notices"]
 
 export default class extends Controller {
-  static targets = ["title", "text", "pressBravo", "actions", "pair", "connect", "setup", "connectNew", "message"]
+  static targets = ["title", "text", "pressBravo", "pair", "connect", "setup", "connectNew", "message"]
   static values = { slug: String, setup: String }
 
   connect() {
