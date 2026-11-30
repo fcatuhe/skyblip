@@ -37,7 +37,7 @@ bool stages_prompt(link::Command command) {
 void ConfigService::tick(uint32_t now_ms) {
     channel_.tick(now_ms);
     if (status_push_due_ && link_up()) push_status();
-    install_held_ = upload_window_open_ && dfu_ != nullptr && dfu_->upload_finished();
+    note_upload_finished();
     if (upload_window_open_ && !install_held_ &&
         now_ms - upload_window_opened_ms_ >= kUploadWindowMs) {
         upload_window_open_ = false;
@@ -97,8 +97,13 @@ void ConfigService::forget_holder() {
     refused_on_device_ = false;
     pending_ = Pending::None;
     pending_set_bytes_ = 0;
+    note_upload_finished();
     if (!install_held_) upload_window_open_ = false;
     window_closed_owed_ = false;
+}
+
+void ConfigService::note_upload_finished() {
+    install_held_ = upload_window_open_ && dfu_ != nullptr && dfu_->upload_finished();
 }
 
 namespace {

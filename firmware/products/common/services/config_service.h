@@ -249,6 +249,7 @@ class ConfigService {
     void request_capture(const cbor::Reader& frame);
     void request_pairing(const cbor::Reader& frame);
     void start_pairing(uint16_t tag);
+    void note_upload_finished();
     void install_received_image();
     void refuse_landing(link::Reason reason);
     void open_upload_window();
