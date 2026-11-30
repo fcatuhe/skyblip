@@ -1,0 +1,10 @@
+ADS-L.4.SRD860.B.5 AdslSoftVersioning.ReadableByEveryCloseClient: a position keys in a version every close client reads, once the radio has read it before the channel check
+ADS-L.4.SRD860.C.2 AdslMediaAccess.BackoffWithinC2: every backoff lasts 15 to 250 ms
+ADS-L.4.SRD860.C.2.5 AdslSchedule.Alternates: positions and Status alternate channel, unless a whole turn is lost or the rate changes
+ADS-L.4.SRD860.C.2.5 AdslSchedule.OneBurstPerDwell: no two of our bursts share a channel in one second, whatever is missed
+ADS-L.4.SRD860.C.5 AdslMediaAccess.InsideTheSlot: a burst keys inside its window, deferred or forced
+ADS-L.4.SRD860.D.3 AdslMediaAccess.ForcedAfterThreeSeconds: a burst is forced only 3000 ms after the first busy attempt of its turn
+ADS-L.4.SRD860.D.3 AdslMediaAccess.QuietAfterForce: no burst keys within 2000 ms of a forced one
+ADS-L.4.SRD860.D.3 AdslMediaAccess.GroundTurnGetsThrough: a ground turn held busy is forced through, unless under 15 ms of window is left or a forced burst silences it
+ADS-L.4.SRD860.G.1.16 AdslSchedule.PositionCadence: with nothing missed, positions go every second in flight and at most 11 s apart on the ground
+ADS-L.4.SRD860.G.2.11 AdslSchedule.StatusWithin20: a Status goes out at least every 20 s, unless a whole Status turn is lost
