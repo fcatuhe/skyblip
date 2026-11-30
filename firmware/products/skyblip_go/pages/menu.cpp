@@ -7,9 +7,9 @@ namespace skyblip::go {
 
 namespace {
 
-constexpr MenuRow kRadarMenuRows[] = {MenuRow::Light, MenuRow::Aircraft, MenuRow::Flarm,
-                                      MenuRow::Units, MenuRow::Range,    MenuRow::Plot,
-                                      MenuRow::Alarm, MenuRow::Bravo,    MenuRow::Power};
+constexpr MenuRow kRadarMenuRows[] = {
+    MenuRow::Light, MenuRow::Aircraft, MenuRow::Flarm, MenuRow::Units, MenuRow::Range,
+    MenuRow::Plot,  MenuRow::Alarm,    MenuRow::Bravo, MenuRow::ModeS, MenuRow::Power};
 constexpr MenuRow kAircraftMenuRows[] = {MenuRow::Detected, MenuRow::AircraftType,
                                          MenuRow::Callsign, MenuRow::AircraftAddress};
 constexpr MenuRow kFlarmMenuRows[] = {MenuRow::FlarmHeard, MenuRow::FlarmId};
@@ -129,6 +129,7 @@ const char* menu_row_label(MenuRow row) {
         case MenuRow::Bravo: return "BRAVO";
         case MenuRow::Aircraft: return "AIRCRAFT";
         case MenuRow::Power: return "POWER";
+        case MenuRow::ModeS: return "MODE S";
         case MenuRow::Flarm: return "FLARM";
         case MenuRow::FlarmId: return kFlarmIdLabel;
         default: return "";
@@ -244,6 +245,9 @@ int menu_row_value(char* out, MenuRow row, const MenuValues& values) {
                 format_string(out, values.settings.plot == RadarPlot::All ? "ALL" : "TO SCALE");
             break;
         case MenuRow::Light: written = format_string(out, values.light ? "ON" : "OFF"); break;
+        case MenuRow::ModeS:
+            written = format_string(out, values.settings.mode_s ? "ON" : "OFF");
+            break;
         case MenuRow::Power:
             written = format_string(
                 out, values.settings.power_switch == power::Switch::Cable ? "CABLE" : "BUTTON");

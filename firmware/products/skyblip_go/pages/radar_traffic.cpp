@@ -44,13 +44,7 @@ struct Plotted {
 };
 
 ui::Vertical vertical_of(const RadarTarget& target) {
-    if (!target.up_valid) return ui::Vertical::Unknown;
-    const int32_t up_m = target.up_m;
-    const int32_t apart = up_m < 0 ? -up_m : up_m;
-    if (apart <= kLevelM) return ui::Vertical::Level;
-    const bool beyond = apart > traffic::kAdvisoryAltitudeM;
-    if (up_m > 0) return beyond ? ui::Vertical::FarAbove : ui::Vertical::Above;
-    return beyond ? ui::Vertical::FarBelow : ui::Vertical::Below;
+    return radar::vertical_of(target.up_m, target.up_valid);
 }
 
 ui::Trend trend_of(const RadarTarget& target) {
@@ -59,6 +53,19 @@ ui::Trend trend_of(const RadarTarget& target) {
     if (target.climb_e8 <= -kCaretClimbE8) return ui::Trend::Sinking;
     return ui::Trend::Steady;
 }
+
+}
+
+ui::Vertical vertical_of(int32_t up_m, bool up_valid) {
+    if (!up_valid) return ui::Vertical::Unknown;
+    const int32_t apart = up_m < 0 ? -up_m : up_m;
+    if (apart <= kLevelM) return ui::Vertical::Level;
+    const bool beyond = apart > traffic::kAdvisoryAltitudeM;
+    if (up_m > 0) return beyond ? ui::Vertical::FarAbove : ui::Vertical::Above;
+    return beyond ? ui::Vertical::FarBelow : ui::Vertical::Below;
+}
+
+namespace {
 
 int64_t ring_metres(const RadarSnapshot& snapshot) {
     return go::range_metres(snapshot.range_step, snapshot.units);

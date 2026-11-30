@@ -17,6 +17,7 @@ constexpr int kRuleDrop = 10;
 constexpr int kFigureUnitGap = 1;
 constexpr int kRelativeHundredsCeiling = 99;
 constexpr int32_t kDistanceCeilingE1 = 999;
+constexpr char kBearinglessLetter = 'S';
 
 void figure(ui::Canvas& canvas, int x_end, int y, const char* value, const char* unit) {
     int x = x_end;
@@ -105,28 +106,41 @@ int32_t relative_hundreds_of_feet(int32_t up_m) {
     return rounded;
 }
 
-void draw_id(ui::Canvas& canvas, int y, const traffic::RangeRow& row) {
+void draw_id(ui::Canvas& canvas, int y, char letter, uint32_t address, const char* callsign) {
     char text[16];
-    text[0] = model::source_letter(row.source);
+    text[0] = letter;
     text[1] = 0;
     canvas.draw_text(kNearbyIdX, y, text, true, kNearbyScale);
-    if (row.callsign == nullptr || row.callsign[0] == 0) {
-        text[format_hex(text, row.address, 6)] = 0;
+    if (callsign == nullptr || callsign[0] == 0) {
+        text[format_hex(text, address, 6)] = 0;
         canvas.draw_text(kNearbyAddressX, y + kNearbyAddressDrop, text, true, 1);
         return;
     }
     int written = 0;
-    while (written < kNearbyIdCharacters - 2 && row.callsign[written] != 0) {
-        text[written] = row.callsign[written];
+    while (written < kNearbyIdCharacters - 2 && callsign[written] != 0) {
+        text[written] = callsign[written];
         written++;
     }
     text[written] = 0;
     canvas.draw_text(kNearbyAddressX, y, text, true, kNearbyScale);
 }
 
+void draw_relative_altitude(ui::Canvas& canvas, int y, int32_t up_m, bool up_valid) {
+    char text[8];
+    int written = 0;
+    if (up_valid) {
+        const int32_t relative = relative_hundreds_of_feet(up_m);
+        written = format_signed(text, relative, 2, 0, relative != 0);
+    } else {
+        written = format_string(text, "--");
+    }
+    text[written] = 0;
+    right_aligned(canvas, kNearbyRelativeAltitudeEnd, y, text, kNearbyScale);
+}
+
 void draw_row(ui::Canvas& canvas, int y, const traffic::RangeRow& row, bool metric) {
     char text[16];
-    draw_id(canvas, y, row);
+    draw_id(canvas, y, model::source_letter(row.source), row.address, row.callsign);
 
     const int32_t distance_e1 =
         metric ? wire::divide_rounded(row.ground_m, 100) : to_nm_e1(Metres(row.ground_m)).value;
@@ -135,15 +149,38 @@ void draw_row(ui::Canvas& canvas, int y, const traffic::RangeRow& row, bool metr
                       : format_unsigned(text, static_cast<uint32_t>(distance_e1), 2, 1);
     text[written] = 0;
     right_aligned(canvas, kNearbyDistanceEnd, y, text, kNearbyScale);
+    draw_relative_altitude(canvas, y, row.up_m, row.up_valid);
+}
 
-    if (row.up_valid) {
-        const int32_t relative = relative_hundreds_of_feet(row.up_m);
-        written = format_signed(text, relative, 2, 0, relative != 0);
-    } else {
-        written = format_string(text, "--");
-    }
+void draw_bearingless_row(ui::Canvas& canvas, int y, const traffic::BearinglessRow& row) {
+    draw_id(canvas, y, kBearinglessLetter, row.address, row.callsign);
+    right_aligned(canvas, kNearbyDistanceEnd, y, "--", kNearbyScale);
+    draw_relative_altitude(canvas, y, row.up_m, true);
+}
+
+void draw_bearingless_more(ui::Canvas& canvas, int y, int more) {
+    char text[16];
+    text[0] = kBearinglessLetter;
+    text[1] = 0;
+    canvas.draw_text(kNearbyIdX, y, text, true, kNearbyScale);
+    int written = format_string(text, "+");
+    written += format_unsigned(text + written, static_cast<uint32_t>(more));
+    written += format_string(text + written, " MORE");
     text[written] = 0;
-    right_aligned(canvas, kNearbyRelativeAltitudeEnd, y, text, kNearbyScale);
+    canvas.draw_text(kNearbyAddressX, y + kNearbyAddressDrop, text, true, 1);
+}
+
+int draw_bearingless(ui::Canvas& canvas, int y, const NearbySnapshot& snapshot) {
+    int rows = 0;
+    for (int i = 0; i < snapshot.bearingless_count && i < kBearinglessShown; i++)
+        draw_bearingless_row(canvas, y + rows++ * kNearbyLineHeight, snapshot.bearingless[i]);
+    if (snapshot.bearingless_more > 0)
+        draw_bearingless_more(canvas, y + rows++ * kNearbyLineHeight, snapshot.bearingless_more);
+    if (rows == 0) return 0;
+    const int rule_y = y + (rows - 1) * kNearbyLineHeight + kNearbyBearinglessRuleDrop;
+    for (int x = kNearbyIdX; x < kNearbyRelativeAltitudeEnd; x += 2 * kNearbyBearinglessDashPx)
+        canvas.horizontal_line(x, rule_y, kNearbyBearinglessDashPx, true);
+    return rows;
 }
 
 }
@@ -158,17 +195,19 @@ void draw_nearby(ui::Canvas& canvas, const NearbySnapshot& snapshot) {
         banner(canvas, kNearbyBannerY + shift, "NO FIX");
         return;
     }
-    if (snapshot.row_count == 0 || snapshot.rows == nullptr) {
+    const int top = kNearbyFirstRowY + shift;
+    const int unplaced = snapshot.bearingless ? draw_bearingless(canvas, top, snapshot) : 0;
+    const int placed = snapshot.rows ? snapshot.row_count : 0;
+    if (unplaced == 0 && placed == 0) {
         banner(canvas, kNearbyBannerY + shift, "NO TRAFFIC");
         return;
     }
 
-    const int fit = kNearbyRows - (paired ? 1 : 0);
-    const int rows = snapshot.row_count < fit ? snapshot.row_count : fit;
+    const int fit = kNearbyRows - (paired ? 1 : 0) - unplaced;
+    const int rows = placed < fit ? placed : fit;
     const bool metric = snapshot.units == go::Units::Metric;
     for (int i = 0; i < rows; i++)
-        draw_row(canvas, kNearbyFirstRowY + shift + i * kNearbyLineHeight, snapshot.rows[i],
-                 metric);
+        draw_row(canvas, top + (unplaced + i) * kNearbyLineHeight, snapshot.rows[i], metric);
 }
 
 }

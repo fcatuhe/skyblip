@@ -7,6 +7,7 @@
 #include "core/comms/peer.h"
 #include "core/gnss/acquisition.h"
 #include "core/traffic/alarm.h"
+#include "core/traffic/bearingless.h"
 #include "core/units/units.h"
 #include "products/skyblip_go/glass.h"
 #include "products/skyblip_go/pages/page.h"
@@ -59,6 +60,9 @@ struct RadarSnapshot {
     comms::BravoState bravo{comms::BravoState::Unpaired};
     bool bravo_battery_low{false};
     std::optional<uint8_t> bravo_battery_percent{};
+    int bearingless_count{0};
+    const traffic::BearinglessRow* bearingless{nullptr};
+    int bearingless_more{0};
 };
 
 void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot);

@@ -25,6 +25,7 @@
 #include "core/timing/slot_timing_statistics.h"
 #include "core/timing/transmit_gate.h"
 #include "core/traffic/aboard.h"
+#include "core/traffic/bearingless.h"
 #include "core/traffic/callsigns.h"
 #include "core/traffic/table.h"
 
@@ -202,6 +203,7 @@ struct State {
     model::Ownship own_second{};
     timing::ClockState clock{};
     traffic::TrafficTable traffic{};
+    traffic::BearinglessTable bearingless{};
     traffic::CallsignTable callsigns{};
     radio::Log radio_log{};
     RfState rf{};

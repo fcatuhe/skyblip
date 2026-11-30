@@ -114,11 +114,11 @@ TEST_CASE("radar menu: a paired Go that cannot sound reads BRAVO LOUD whole on i
     CHECK(row_value_reads(drawn, MenuRow::Alarm, "BRAVO LOUD", true));
 }
 
-TEST_CASE("radar menu: seven rows fit the glass, and the focus on POWER slides the menu up two") {
+TEST_CASE("radar menu: seven rows fit the glass, and the focus on POWER slides the menu up three") {
     MenuValues values = default_menu_values();
     values.settings.alarm = go::Alarm::Visual;
     const Menu menu = menu_for(Page::Radar);
-    REQUIRE(menu.row_count == kMenuLines + 2);
+    REQUIRE(menu.row_count == kMenuLines + 3);
 
     const Drawn bravo = page_of(Page::Radar, values, MenuRow::Bravo);
     CHECK(line_of(bravo, MenuRow::Aircraft) == 0);
@@ -127,7 +127,7 @@ TEST_CASE("radar menu: seven rows fit the glass, and the focus on POWER slides t
     CHECK(reads_pad_key(bravo.canvas, "NEXT"));
 
     const Drawn last = page_of(Page::Radar, values, MenuRow::Power);
-    CHECK(line_of(last, MenuRow::Flarm) == 0);
+    CHECK(line_of(last, MenuRow::Units) == 0);
     CHECK(line_of(last, MenuRow::Power) == kMenuLines - 1);
     CHECK(row_label_reads(last, MenuRow::Power, true));
     CHECK(row_value_reads(last, MenuRow::Power, "BUTTON", true));
@@ -394,4 +394,16 @@ TEST_CASE("menu editor: a metric pilot steps whole kilometres, not a converted m
 
     CHECK(range_value(bench.values.settings.range_step, Units::Nautical) == 8);
     CHECK(range_metres(bench.values.settings.range_step, Units::Nautical) == 8 * kMetresPerNm);
+}
+
+TEST_CASE("radar menu: MODE S stands under BRAVO and reads ON or OFF") {
+    MenuValues values = default_menu_values();
+    const Menu menu = menu_for(Page::Radar);
+    CHECK(menu_row_index(menu, MenuRow::ModeS) == menu_row_index(menu, MenuRow::Bravo) + 1);
+    CHECK(
+        row_value_reads(page_of(Page::Radar, values, MenuRow::ModeS), MenuRow::ModeS, "ON", true));
+
+    values.settings.mode_s = false;
+    CHECK(
+        row_value_reads(page_of(Page::Radar, values, MenuRow::ModeS), MenuRow::ModeS, "OFF", true));
 }

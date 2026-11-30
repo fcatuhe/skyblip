@@ -15,11 +15,13 @@ namespace skyblip::go {
 namespace {
 
 constexpr size_t kPayload = sizeof(Settings);
-static_assert(kPayload == 40, "a version 16 blob is read with this payload size");
+static_assert(kPayload == 44, "a version 17 blob is read with this payload size");
 static_assert(offsetof(Settings, flarm_id) == kPayloadBeforeFlarmId, "version 16 appends flarm_id");
+static_assert(offsetof(Settings, mode_s) == kPayloadBeforeModeS, "version 17 appends mode_s");
 
 size_t payload_of(uint8_t version) {
     if (version == kBlobVersion) return kPayload;
+    if (version == kBlobVersionBeforeModeS) return kPayloadBeforeModeS;
     if (version == kBlobVersionBeforeFlarmId || version == kBlobVersionBeforePowerSwitch)
         return kPayloadBeforeFlarmId;
     return 0;

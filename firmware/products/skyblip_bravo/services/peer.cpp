@@ -4,6 +4,7 @@
 
 #include "core/dfu/update.h"
 #include "core/units/units.h"
+#include "protocols/adsl/packet.h"
 
 namespace skyblip::bravo {
 
@@ -50,6 +51,7 @@ void PeerService::tick(uint32_t now_ms) {
     const std::optional<comms::UtcSource> source = context_.state.utc_source(now_ms);
     send_health(choice, source, now_ms);
     send_observations(choice, source.has_value(), now_ms);
+    send_bearingless(choice, source.has_value(), now_ms);
 }
 
 uint32_t PeerService::due_in_ms(uint32_t now_ms) const {
@@ -83,6 +85,7 @@ void PeerService::forget_gone() {
         if (go.asked) pairing_.withdraw(go.address);
         go = Go{};
         pacer_.forget(static_cast<int>(&go - gos_.data()));
+        bearingless_pacer_.forget(static_cast<int>(&go - gos_.data()));
     }
 }
 
@@ -185,6 +188,7 @@ PeerService::Go* PeerService::go_of(const events::RxFrame& frame, bool& new_conn
         go = Go{peer, address, false, true};
         new_connection = true;
         pacer_.forget(static_cast<int>(&go - gos_.data()));
+        bearingless_pacer_.forget(static_cast<int>(&go - gos_.data()));
         health_owed_ = true;
         return &go;
     }
@@ -304,17 +308,86 @@ void PeerService::serve(int slot, const traffic::Target& target,
         if (!go.used || blocked[static_cast<size_t>(seat)]) continue;
         if (!pacer_.owed(seat, slot, target, heard_s, now_ms)) continue;
         if (bytes == 0) bytes = comms::write_observation(observation, header, frame, sizeof(frame));
-        const Status sent = context_.roles.link.send_to(
-            go.peer, events::Endpoint::Peer, ConstByteSpan(frame, static_cast<size_t>(bytes)));
-        if (sent == Status::WouldBlock) {
-            blocked[static_cast<size_t>(seat)] = true;
-            continue;
-        }
-        if (sent == Status::Ok)
-            delivered = true;
-        else
-            dropped_++;
+        const Status sent =
+            deliver(ConstByteSpan(frame, static_cast<size_t>(bytes)), seat, blocked);
+        if (sent == Status::WouldBlock) continue;
+        if (sent == Status::Ok) delivered = true;
         pacer_.spend(seat, slot, target, heard_s, now_ms);
+    }
+    if (delivered) {
+        sequence_++;
+        observed_ = true;
+    }
+}
+
+Status PeerService::deliver(const ConstByteSpan& frame, int seat,
+                            std::array<bool, ObservationPacer::kRecipients>& blocked) {
+    const Status sent = context_.roles.link.send_to(gos_[static_cast<size_t>(seat)].peer,
+                                                    events::Endpoint::Peer, frame);
+    if (sent == Status::WouldBlock)
+        blocked[static_cast<size_t>(seat)] = true;
+    else if (sent != Status::Ok)
+        dropped_++;
+    return sent;
+}
+
+void PeerService::send_bearingless(const GateChoice& choice, bool utc_valid, uint32_t now_ms) {
+    if (!utc_valid || choice.reference == comms::ExportReference::None) return;
+    std::array<bool, ObservationPacer::kRecipients> blocked{};
+    for (int step = 0; step < Transponders::kMaxTransponders; step++) {
+        const int slot = (next_bearingless_ + step) % Transponders::kMaxTransponders;
+        const Transponders::Transponder& transponder = *transponders_.at(slot);
+        if (!bearingless(transponder, now_ms)) continue;
+        serve_bearingless(slot, transponder, blocked, now_ms);
+        const bool anyone = std::any_of(gos_.begin(), gos_.end(), [&](const Go& go) {
+            return go.used && !blocked[static_cast<size_t>(&go - gos_.data())];
+        });
+        if (!anyone) {
+            next_bearingless_ = slot;
+            return;
+        }
+    }
+}
+
+bool PeerService::bearingless(const Transponders::Transponder& transponder, uint32_t now_ms) const {
+    const uint32_t aircraft_address = gate_.aircraft_address(settings_.aircraft_address);
+    return aircraft_address != kAircraftAddressUnset && transponder.address != aircraft_address &&
+           Transponders::altitude_fresh(transponder, now_ms) &&
+           now_ms - transponder.admitted_ms >= kBearinglessSettleMs &&
+           context_.state.traffic.find(adsl::kAddressTableIcao, transponder.address) < 0;
+}
+
+void PeerService::serve_bearingless(int slot, const Transponders::Transponder& transponder,
+                                    std::array<bool, ObservationPacer::kRecipients>& blocked,
+                                    uint32_t now_ms) {
+    model::AircraftObservation observation{};
+    observation.address = transponder.address;
+    observation.address_mapping_table = adsl::kAddressTableIcao;
+    observation.source = model::Source::Adsb;
+    observation.pressure_altitude_valid = true;
+    observation.pressure_altitude_ft = transponder.pressure_altitude_ft;
+    observation.received.at_s =
+        context_.state.traffic_now_s(now_ms) - (now_ms - transponder.altitude_ms) / 1000;
+    const traffic::CallsignTable& callsigns = context_.state.callsigns;
+    comms::ObservationFrame header{};
+    header.boot_epoch = boot_epoch_;
+    header.sequence = sequence_;
+    header.callsign = callsigns.find(adsl::kAddressTableIcao, transponder.address);
+    header.callsign_heard_valid = true;
+    header.callsign_heard_s = callsigns.heard_s(adsl::kAddressTableIcao, transponder.address);
+    uint8_t frame[comms::kPeerPayloadFloorBytes];
+    int bytes = 0;
+    bool delivered = false;
+    for (int seat = 0; seat < BearinglessPacer::kRecipients; seat++) {
+        const Go& go = gos_[static_cast<size_t>(seat)];
+        if (!go.used || blocked[static_cast<size_t>(seat)]) continue;
+        if (!bearingless_pacer_.owed(seat, slot, transponder, now_ms)) continue;
+        if (bytes == 0) bytes = comms::write_observation(observation, header, frame, sizeof(frame));
+        const Status sent =
+            deliver(ConstByteSpan(frame, static_cast<size_t>(bytes)), seat, blocked);
+        if (sent == Status::WouldBlock) continue;
+        if (sent == Status::Ok) delivered = true;
+        bearingless_pacer_.spend(seat, slot, transponder, now_ms);
     }
     if (delivered) {
         sequence_++;

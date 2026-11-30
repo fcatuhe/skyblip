@@ -87,3 +87,26 @@ TEST_CASE("transponders: a full roster gives up the transponder heard longest ag
     CHECK_FALSE(transponders.hear(received(adsb::altitude_reply(0x400000, 3500)), 2000));
     CHECK(transponders.hear(received(adsb::altitude_reply(0x400001, 3500)), 2000));
 }
+
+TEST_CASE("transponders: the altitude a reply or an airborne position carries is kept with it") {
+    Transponders transponders;
+    REQUIRE(transponders.hear(received(adsb::all_call(kModeS, 5)), 1000));
+    REQUIRE(transponders.hear(received(adsb::altitude_reply(kModeS, 3500)), 2000));
+    const Transponders::Transponder* held = transponders.at(0);
+    REQUIRE(held != nullptr);
+    CHECK(held->address == kModeS);
+    CHECK(held->admitted_ms == 1000);
+    CHECK(held->pressure_altitude_ft == 3500);
+    CHECK(held->altitude_ms == 2000);
+    CHECK(Transponders::altitude_fresh(*held, 2000 + Transponders::kAltitudeMaxAgeMs));
+    CHECK_FALSE(Transponders::altitude_fresh(*held, 2001 + Transponders::kAltitudeMaxAgeMs));
+
+    adsb::Message position{};
+    REQUIRE(adsb_hear(adsb::airborne_position(kExtended, 0, 48.5, 8.5, false, 4200), position) ==
+            Status::Ok);
+    REQUIRE(transponders.hear(position, 3000));
+    const Transponders::Transponder* extended = transponders.at(1);
+    REQUIRE(extended != nullptr);
+    CHECK(extended->pressure_altitude_ft == 4200);
+    CHECK(extended->altitude_ms == 3000);
+}

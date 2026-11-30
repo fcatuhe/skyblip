@@ -11,11 +11,13 @@
 #include "ports/adsb_receiver.h"
 #include "products/common/services/alarm.h"
 #include "products/common/services/config_service.h"
+#include "products/skyblip_bravo/bearingless_pacer.h"
 #include "products/skyblip_bravo/gate_reference.h"
 #include "products/skyblip_bravo/observation_pacer.h"
 #include "products/skyblip_bravo/own_transponder.h"
 #include "products/skyblip_bravo/pairing.h"
 #include "products/skyblip_bravo/settings.h"
+#include "products/skyblip_bravo/transponders.h"
 #include "runtime/service.h"
 
 namespace skyblip::bravo {
@@ -25,16 +27,19 @@ class PeerService : public runtime::Service {
     static constexpr uint32_t kHealthPeriodMs = 1000;
     static constexpr uint32_t kAcceptanceWindowMs = 60000;
     static constexpr uint32_t kCallMaxAgeMs = 3000;
+    static constexpr uint32_t kBearinglessSettleMs = 5000;
 
     PeerService(runtime::Context& context, Settings& settings, common::ConfigService& config,
                 const ports::AdsbReceiver& receiver, GateReference& gate,
-                const OwnTransponder& own_transponder, const common::AlarmService& alarm)
+                const OwnTransponder& own_transponder, const Transponders& transponders,
+                const common::AlarmService& alarm)
         : runtime::Service(context),
           settings_(settings),
           config_(config),
           receiver_(receiver),
           gate_(gate),
           own_transponder_(own_transponder),
+          transponders_(transponders),
           alarm_(alarm) {}
 
     Status setup() override;
@@ -91,15 +96,24 @@ class PeerService : public runtime::Service {
     void send_observations(const GateChoice& choice, bool utc_valid, uint32_t now_ms);
     void serve(int slot, const traffic::Target& target,
                std::array<bool, ObservationPacer::kRecipients>& blocked, uint32_t now_ms);
+    void send_bearingless(const GateChoice& choice, bool utc_valid, uint32_t now_ms);
+    bool bearingless(const Transponders::Transponder& transponder, uint32_t now_ms) const;
+    void serve_bearingless(int slot, const Transponders::Transponder& transponder,
+                           std::array<bool, ObservationPacer::kRecipients>& blocked,
+                           uint32_t now_ms);
+    Status deliver(const ConstByteSpan& frame, int seat,
+                   std::array<bool, ObservationPacer::kRecipients>& blocked);
 
     Settings& settings_;
     common::ConfigService& config_;
     const ports::AdsbReceiver& receiver_;
     GateReference& gate_;
     const OwnTransponder& own_transponder_;
+    const Transponders& transponders_;
     const common::AlarmService& alarm_;
     Pairing pairing_{settings_.peer};
     ObservationPacer pacer_{};
+    BearinglessPacer bearingless_pacer_{};
     std::array<Go, ObservationPacer::kRecipients> gos_{};
     PeerPin kept_{};
     std::optional<Following> following_{};
@@ -108,6 +122,7 @@ class PeerService : public runtime::Service {
     uint32_t boot_epoch_{0};
     uint32_t sequence_{0};
     int next_target_{0};
+    int next_bearingless_{0};
     uint32_t health_sent_ms_{0};
     uint32_t refused_{0};
     uint32_t dropped_{0};

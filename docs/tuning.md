@@ -242,6 +242,8 @@ period are four different things that all read as "a delay" in conversation:
 | `kAlertMaxAgeMs` | 5000 (5 s) | milliseconds | MaxAge |
 | `kRenotifyFloorMs` | 2000 (2 s) | milliseconds | Floor |
 | `kGroundRenotifyFloorMs` | 60000 (1 min) | milliseconds | Floor |
+| `kBearinglessAltitudeM` | 610 | metres | - |
+| `kBearinglessForgetS` | 30 | seconds | Forget |
 | `kCallsignForgetS` | 600 | seconds | Forget |
 | `kRangeM` | 1000 | metres | - |
 | `kVerticalM` | 100 | metres | - |
@@ -301,6 +303,8 @@ period are four different things that all read as "a delay" in conversation:
 
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
+| `kBearinglessUpdateFloorMs` | 1000 (1 s) | milliseconds | Floor |
+| `kBearinglessRefreshPeriodMs` | 10000 (10 s) | milliseconds | Period |
 | `kFlashPassCeilingMs` | `events::kAdsbQueueDrainWindowMs / 2` = 50 | milliseconds | Ceiling |
 | `kClaimMaxAgeMs` | 4000 (4 s) | milliseconds | MaxAge |
 | `kTargetUpdateFloorMs` | 500 | milliseconds | Floor |
@@ -321,6 +325,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kHealthPeriodMs` | 1000 (1 s) | milliseconds | Period |
 | `kAcceptanceWindowMs` | 60000 (1 min) | milliseconds | Window |
 | `kCallMaxAgeMs` | 3000 (3 s) | milliseconds | MaxAge |
+| `kBearinglessSettleMs` | 5000 (5 s) | milliseconds | Settle |
 
 ## `firmware/products/skyblip_go`
 
@@ -331,6 +336,8 @@ period are four different things that all read as "a delay" in conversation:
 | `kEmitterMaxAgeMs` | 25000 (25 s) | milliseconds | MaxAge |
 | `kRefusalParkCeilingMs` | 6000 (6 s) | milliseconds | Ceiling |
 | `kRadioParkCeilingMs` | 2000 (2 s) | milliseconds | Ceiling |
+| `kBlobVersionBeforeModeS` | 16 | seconds | - |
+| `kPayloadBeforeModeS` | 40 | seconds | - |
 
 ## `firmware/products/skyblip_go/input`
 

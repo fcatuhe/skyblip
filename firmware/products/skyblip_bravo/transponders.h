@@ -16,6 +16,17 @@ class Transponders {
     static constexpr uint32_t kTransponderForgetMs = 30000;
     static constexpr uint32_t kAltitudeMaxAgeMs = kTransponderForgetMs;
 
+    struct Transponder {
+        uint32_t address{0};
+        uint32_t admitted_ms{0};
+        uint32_t heard_ms{0};
+        uint32_t altitude_ms{0};
+        int32_t pressure_altitude_ft{0};
+        bool extended_squitter{false};
+        bool altitude_heard{false};
+        bool used{false};
+    };
+
     bool hear(const adsb::Message& message, uint32_t now_ms);
     void age_out(uint32_t now_ms);
 
@@ -23,17 +34,18 @@ class Transponders {
     int mode_s_only() const;
     int mode_s_only_with_altitude(uint32_t now_ms) const;
     uint32_t unmatched() const { return unmatched_; }
+    const Transponder* at(int slot) const {
+        return (slot >= 0 && slot < kMaxTransponders) ? &transponders_[static_cast<size_t>(slot)]
+                                                      : nullptr;
+    }
+    static bool altitude_fresh(const Transponder& transponder, uint32_t now_ms) {
+        return transponder.used && transponder.altitude_heard &&
+               now_ms - transponder.altitude_ms <= kAltitudeMaxAgeMs;
+    }
 
    private:
-    struct Transponder {
-        uint32_t address{0};
-        uint32_t heard_ms{0};
-        uint32_t altitude_ms{0};
-        bool extended_squitter{false};
-        bool altitude_heard{false};
-        bool used{false};
-    };
-
+    static void read_altitude(Transponder& transponder, int32_t pressure_altitude_ft,
+                              uint32_t now_ms);
     Transponder* find(uint32_t address);
     Transponder* admit(uint32_t address, uint32_t now_ms);
 
