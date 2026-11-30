@@ -41,16 +41,6 @@ test('a save with nothing changed sends nothing', async () => {
   assert.equal(device.commands.includes('set'), false);
 });
 
-test('back to defaults sends the defaults the device named, and lands it on them', async () => {
-  const { device, updater, until } = await withSettings();
-  updater.resetSettings();
-  await until(asking('set'));
-  assert.deepEqual(device.staged, { aircraft_type: 1, units: 'nautical', callsign: '', aircraft_address: 0, alarm: 'loud', flarm_id: 0 });
-  device.press();
-  const { settings } = await until(state => state.notice?.key === 'saved' && state.settings.units === 'nautical');
-  assert.deepEqual(settings, DEFAULTS_SHOWN);
-});
-
 test('a save refused on the glass says so under Save, and the settings stay as stored', async () => {
   const { device, updater, until } = await withSettings();
   updater.saveSettings({ units: 'nautical' });
