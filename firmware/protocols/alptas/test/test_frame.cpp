@@ -210,6 +210,27 @@ TEST_CASE("alptas: a non-position message type is not decoded as traffic") {
     CHECK(decode(frame, kUtcS, 480000000, 87000000, got) == Status::Unsupported);
 }
 
+TEST_CASE("alptas: a version or sub-type other than the one we read is refused before any key") {
+    for (const uint8_t version : {2, 4}) {
+        CAPTURE(int(version));
+        uint8_t frame[kFrameBytes];
+        encoded(frame);
+        frame[7] = static_cast<uint8_t>((frame[7] & 0xF0) | version);
+        set_crc(frame);
+        Position got;
+        uint32_t keyed = 0;
+        CHECK(decode(frame, kUtcS, 480000000, 87000000, got) == Status::Unsupported);
+        CHECK(keyed_second(frame, kUtcS + 18, keyed) == Status::Unsupported);
+    }
+
+    uint8_t subtype[kFrameBytes];
+    encoded(subtype);
+    subtype[6] = static_cast<uint8_t>(subtype[6] | 0x01);
+    set_crc(subtype);
+    Position got;
+    CHECK(decode(subtype, kUtcS, 480000000, 87000000, got) == Status::Unsupported);
+}
+
 TEST_CASE("alptas: a position that unwraps past the pole or the antimeridian is not a target") {
     constexpr int32_t kReferenceLatitude1e7 = 895000000;
     constexpr int32_t kReferenceLongitude1e7 = 1799900000;
@@ -309,6 +330,8 @@ TEST_CASE("alptas: a second further out than a clock can plausibly be is not sea
     uint8_t noise[kFrameBytes];
     for (int i = 0; i < kDataBytes; i++) noise[i] = static_cast<uint8_t>(i * 37 + 11);
     noise[3] = static_cast<uint8_t>((noise[3] & 0xF0) | kMessageTypePosition);
+    noise[6] = static_cast<uint8_t>(noise[6] & 0xC0);
+    noise[7] = static_cast<uint8_t>((noise[7] & 0xF0) | kVersion3);
     set_crc(noise);
     CHECK(keyed_second(noise, kUtcS, keyed) == Status::Invalid);
 

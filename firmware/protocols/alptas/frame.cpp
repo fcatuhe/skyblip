@@ -144,10 +144,14 @@ uint16_t carried_crc(const uint8_t* frame) {
     return static_cast<uint16_t>((frame[kDataBytes] << 8) | frame[kDataBytes + 1]);
 }
 
+bool known_message(const uint8_t* frame) {
+    return read_bits(frame, kMessageTypeField) == kMessageTypePosition &&
+           read_bits(frame, kMessageSubtypeField) == 0 &&
+           read_bits(frame, kVersionField) == kVersion3;
+}
+
 bool structured(const uint8_t* decrypted) {
-    return read_bits(decrypted, kVersionField) == kVersion3 &&
-           read_bits(decrypted, kMessageSubtypeField) == 0 &&
-           read_bits(decrypted, kQuarterBitsField) == 0 &&
+    return read_bits(decrypted, kQuarterBitsField) == 0 &&
            read_bits(decrypted, kAircraftTypeField) <= kAircraftTypeUavCertified &&
            read_bits(decrypted, kNicField) <= kNicLargest &&
            read_bits(decrypted, kTrackField) <= kTrackLargestCode;
@@ -209,7 +213,7 @@ Status receive(uint8_t* frame, const uint8_t* erasures) {
 
 Status keyed_second(const uint8_t* frame, uint32_t rx_utc_s, uint32_t& keyed_utc_s) {
     if (!crc_ok(frame)) return Status::Crc;
-    if (read_bits(frame, kMessageTypeField) != kMessageTypePosition) return Status::Unsupported;
+    if (!known_message(frame)) return Status::Unsupported;
 
     const uint32_t first = (rx_utc_s - kKeyWindowS) >> 4;
     const uint32_t last = (rx_utc_s + kKeyWindowS) >> 4;
@@ -235,7 +239,7 @@ bool no_track(const uint8_t* frame) { return read_bits(frame, kNoTrackField) != 
 Status decode(const uint8_t* frame, uint32_t rx_utc_s, int32_t reference_latitude_1e7,
               int32_t reference_longitude_1e7, Position& out) {
     if (!crc_ok(frame)) return Status::Crc;
-    if (read_bits(frame, kMessageTypeField) != kMessageTypePosition) return Status::Unsupported;
+    if (!known_message(frame)) return Status::Unsupported;
 
     uint8_t data[kDataBytes];
     __builtin_memcpy(data, frame, kDataBytes);
