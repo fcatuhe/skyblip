@@ -37,6 +37,16 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_nil cookies[:session_id]
   end
 
+  test "after 10 tries in 3 minutes, even the right password waits" do
+    10.times { post session_path, params: { email: "francois@skyblip.test", password: "wrong" } }
+
+    post session_path, params: { email: "francois@skyblip.test", password: "secret-password" }
+
+    assert_redirected_to new_session_path
+    assert_equal "Try again later.", flash[:alert]
+    assert_nil cookies[:session_id]
+  end
+
   test "signs out" do
     sign_in_as users(:francois)
 

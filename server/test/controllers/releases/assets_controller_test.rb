@@ -37,6 +37,46 @@ class Releases::AssetsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a stranger gets 30 assets a minute, then a 429 that says when to come back" do
+    30.times do
+      get "/releases/main/config.yml"
+      assert_response :not_found
+    end
+
+    get "/releases/main/config.yml"
+
+    assert_response :too_many_requests
+    assert_equal "60", response.headers["Retry-After"]
+  end
+
+  test "the local simulator build is served uncached, outside the limit, and only its runtime files" do
+    31.times do
+      get "/releases/local/skyblip-simulator-scenarios.json"
+      assert_response :not_found
+    end
+
+    with_config(simulator_build: nil) do
+      get "/releases/local/skyblip-simulator.js"
+      assert_response :not_found
+    end
+
+    Dir.mktmpdir do |directory|
+      Release::SIMULATOR_RUNTIME.each { |file| File.write(File.join(directory, file), "export {}") }
+
+      with_config(simulator_build: directory) { get "/releases/local/skyblip-simulator.js" }
+    end
+
+    assert_response :success
+    assert_equal "text/javascript", response.media_type
+    assert_includes response.headers["Cache-Control"], "no-cache"
+  end
+
+  test "a GitHub that cannot list the releases answers 502, not a 500" do
+    VCR.use_cassette("github/unavailable") { get "/releases/dev-1765/skyblip-go-dev-1765.signed.bin" }
+
+    assert_response :bad_gateway
+  end
+
   test "a tag or a file no published release holds is refused without a download" do
     VCR.use_cassette("github/releases", allow_playback_repeats: true) do
       [ "/releases/dev-9999/skyblip-go-dev-9999.signed.bin", "/releases/dev-1765/skyblip-go-dev-1764.signed.bin" ].each do |path|

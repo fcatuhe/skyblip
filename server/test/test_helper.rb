@@ -18,6 +18,8 @@ module ActiveSupport
 
     fixtures :all
 
+    setup { ActionController::Base.cache_store.clear }
+
     include Configuring
     include Caching
     include CaptureBodies
