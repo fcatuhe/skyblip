@@ -193,7 +193,7 @@ TEST_CASE("alptas: a random frame with a readable header passes the gate about o
     wire::Random random(0xA1B2C3D4);
     int accepted = 0;
     int refused = 0;
-    for (int trial = 0; trial < 500; trial++) {
+    for (int trial = 0; trial < 50000; trial++) {
         uint8_t frame[kFrameBytes];
         for (int i = 0; i < kDataBytes; i++) frame[i] = static_cast<uint8_t>(random.next() >> 9);
         frame[3] = static_cast<uint8_t>((frame[3] & 0xF0) | kMessageTypePosition);
@@ -205,8 +205,9 @@ TEST_CASE("alptas: a random frame with a readable header passes the gate about o
         if (decoded == Status::Ok) accepted++;
         if (decoded == Status::Invalid) refused++;
     }
-    CHECK(accepted <= 10);
-    CHECK(accepted + refused == 500);
+    CHECK(accepted >= 210);
+    CHECK(accepted <= 310);
+    CHECK(accepted + refused == 50000);
 }
 
 TEST_CASE("alptas: a non-position message type is not decoded as traffic") {
