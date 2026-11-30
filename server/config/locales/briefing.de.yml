@@ -398,6 +398,7 @@ de:
       no_bluetooth: Dieser Browser unterstützt Web Bluetooth nicht. Verwenden Sie Chrome oder Edge unter Android oder auf einem Computer.
       not_skyblip: Dieses Gerät hat keinen skyBlip-Dienst für Updates. Es ist kein skyBlip.
       link_lost: Die Verbindung ist abgebrochen. Bringen Sie das Gerät näher heran und verbinden Sie es erneut. Eine laufende Übertragung wird an derselben Stelle fortgesetzt.
+      unreachable: Das Gerät hat nicht geantwortet. Prüfen Sie, ob es eingeschaltet und in der Nähe ist, und verbinden Sie es dann erneut.
       not_back: Das Gerät hat sich nach dem Neustart nicht wieder verbunden. Verbinden Sie es erneut.
       timeout: Das Gerät antwortet nicht mehr. Stellen Sie die Verbindung wieder her und versuchen Sie es erneut.
       no_params: Das Gerät hat nicht gemeldet, wie viele Daten es auf einmal empfangen kann. Verbinden Sie es erneut.

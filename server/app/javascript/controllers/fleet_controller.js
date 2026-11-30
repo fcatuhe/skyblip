@@ -44,6 +44,7 @@ export default class extends Controller {
     try {
       const unit = await this.fleet.connect(slug)
       if (this.variantValue === "home" && unit.linked) this.#open(unit)
+      if (!unit.linked && unit.state?.notice && slug !== this.currentValue) this.#say(sayNotice(unit.state.notice, "notices"))
     } catch (error) {
       this.#say(sayNotice({ key: "failed", detail: error.message }, "notices"))
     }
@@ -51,7 +52,7 @@ export default class extends Controller {
 
   #open(unit) {
     if (unit.slug.startsWith("activate-") || unit.needsActivation) return Turbo.visit(this.activationValue)
-    if (unit.state?.notice?.key === "not_skyblip") return this.#say(sayNotice(unit.state.notice, "notices"))
+    if (["not_skyblip", "unreachable"].includes(unit.state?.notice?.key)) return this.#say(sayNotice(unit.state.notice, "notices"))
     if (unit.remembered) Turbo.visit(this.#path(unit))
   }
 

@@ -398,6 +398,7 @@ en:
       no_bluetooth: This browser does not support Web Bluetooth. Use Chrome or Edge on Android or a computer.
       not_skyblip: This device has no skyBlip update service. It is not a skyBlip.
       link_lost: The connection dropped. Bring the device closer and reconnect. An upload in progress resumes where it stopped.
+      unreachable: The device did not answer. Check it is switched on and close by, then connect again.
       not_back: The device did not come back after its restart. Connect it again.
       timeout: The device stopped answering. Reconnect and try again.
       no_params: The device did not report how much data it can receive at once. Reconnect.

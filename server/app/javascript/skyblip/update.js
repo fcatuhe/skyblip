@@ -251,7 +251,10 @@ export class Updater {
     try {
       await this.#open();
     } catch (error) {
-      if (error.name === 'NetworkError' && !this.#device) this.#bluetoothDevice = null;
+      if (error.name === 'NetworkError' && !this.#device) {
+        this.#bluetoothDevice = null;
+        return this.#set({ phase: 'offline', notice: { key: 'unreachable' } });
+      }
       return this.#set({ phase: 'offline', notice: error.name === 'NotFoundError' ? null : noticeOf(error) });
     }
   }

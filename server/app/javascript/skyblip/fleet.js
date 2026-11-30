@@ -49,6 +49,10 @@ export function nameOf(slug) {
   return namesOf(slug)[0] ?? slug;
 }
 
+function tapStillActive() {
+  return navigator.userActivation?.isActive ?? true;
+}
+
 function newestOf({ upgrade, file, running }, track, before) {
   if (upgrade === true) return { newest: file.version, newestRelease: file.channel === 'release' };
   if (upgrade === false) return { newest: running, newestRelease: track === 'release' };
@@ -233,7 +237,7 @@ export class Fleet {
   async connect(slug) {
     const unit = this.unit(slug) ?? this.#add(new Unit(this, slug));
     if (unit.handle) await unit.connect();
-    if (unit.handle) return unit;
+    if (unit.handle || !tapStillActive()) return unit;
     const device = await this.#choose({ names: namesOf(slug) }, 'named', slug);
     if (!device) return unit;
     unit.attach(device);

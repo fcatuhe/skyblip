@@ -398,6 +398,7 @@ es:
       no_bluetooth: "Este navegador no admite Web Bluetooth. Usa Chrome o Edge en Android o en un ordenador."
       not_skyblip: "Este dispositivo no tiene el servicio de actualización de skyBlip. No es un skyBlip."
       link_lost: "Se ha perdido la conexión. Acerca el dispositivo y vuelve a conectarlo. Si había un envío en curso, se reanuda donde se quedó."
+      unreachable: "El dispositivo no ha respondido. Comprueba que está encendido y cerca, y vuelve a conectarlo."
       not_back: "El dispositivo no ha vuelto a conectarse tras reiniciar. Conéctalo otra vez."
       timeout: "El dispositivo ha dejado de responder. Vuelve a conectarlo e inténtalo otra vez."
       no_params: "El dispositivo no ha indicado cuántos datos puede recibir a la vez. Vuelve a conectarlo."

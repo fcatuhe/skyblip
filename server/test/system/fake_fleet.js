@@ -83,6 +83,7 @@
         bravo: null,
         pairedTag: null,
         pairDelayMs: 300,
+        answers: true,
       }, options);
       this.deviceId ??= this.vectors?.device_id ?? deviceIdOf(this.name);
       this.connected = false;
@@ -128,6 +129,7 @@
           get connected() { return unit.connected; },
           connect: async () => {
             if (unit.rebooting) throw new Error('Connection attempt failed.');
+            if (!unit.answers) throw Object.assign(new Error('Connection Error: Connection attempt failed.'), { name: 'NetworkError' });
             unit.connected = true;
             later(() => unit.linkUp());
             return server;
