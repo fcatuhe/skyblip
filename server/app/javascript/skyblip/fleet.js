@@ -49,7 +49,6 @@ export function nameOf(slug) {
   return namesOf(slug)[0] ?? slug;
 }
 
-// INFO: fc 30nov26 Chrome opens the chooser only within 5 s of a tap, and a device that does not answer takes up to 7 s to fail
 function tapStillActive() {
   return navigator.userActivation?.isActive ?? true;
 }
