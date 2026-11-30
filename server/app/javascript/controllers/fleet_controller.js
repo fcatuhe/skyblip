@@ -11,7 +11,7 @@ let started = false
 
 export default class extends Controller {
   static targets = ["list", "row", "unsupported", "first", "title", "connectNew", "setUp", "notice"]
-  static values = { variant: String, current: String, devices: String, activation: String, setup: String }
+  static values = { variant: String, current: String, devices: String, activation: String }
 
   connect() {
     this.session = joinFleet(() => this.#render())
