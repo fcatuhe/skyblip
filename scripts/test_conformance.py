@@ -121,6 +121,54 @@ class AdslConformance(unittest.TestCase):
             conformance.render_adsl(stray, SKIPPED, SPEC, EN300220, VERSION)
 
 
+MODEL_LISTING = """ADS-L.4.SRD860.C.2.5 Schedule.Alternates: positions alternate channel
+ADS-L.4.SRD860.G.1.16 Schedule.Cadence: positions go every second in flight
+"""
+
+MODEL_CONFIG = """CONSTANTS
+    Step = 2
+SPECIFICATION Spec
+INVARIANTS
+    TypeOK
+    Alternates
+PROPERTY Cadence
+"""
+
+
+class ModelClaims(unittest.TestCase):
+    def claims(self, listing=MODEL_LISTING, config=MODEL_CONFIG):
+        return conformance.model_claims(listing, lambda model: config)
+
+    def test_a_model_claim_follows_the_test_files_under_its_clause(self):
+        text = conformance.render_adsl(PASSED, SKIPPED, SPEC, EN300220, VERSION, self.claims())
+        self.assertIn(f"`{DEVICE}`\n"
+                      "- consecutive Traffic transmissions change frequency\n\n"
+                      "`test/tla/Schedule.tla`\n"
+                      "- positions alternate channel (`Alternates`)", text)
+        self.assertIn("4 pass and 1 are skipped (1 prose). TLC checks 2 more claims", text)
+
+    def test_a_property_the_configuration_does_not_check_stops_the_report(self):
+        listing = MODEL_LISTING + "ADS-L.4.SRD860.C.5 Schedule.InsideTheSlot: a burst ends in time\n"
+        with self.assertRaisesRegex(ValueError, r"Schedule\.cfg does not check InsideTheSlot"):
+            self.claims(listing=listing)
+
+    def test_a_property_checked_under_no_clause_stops_the_report(self):
+        config = MODEL_CONFIG + "INVARIANT Quiet\n"
+        with self.assertRaisesRegex(ValueError, r"no clause names: Schedule\.Quiet"):
+            self.claims(config=config)
+
+    def test_a_model_claim_naming_no_clause_of_the_specification_stops_the_report(self):
+        listing = "ADS-L.4.SRD860.Z.9 Schedule.Alternates: positions alternate channel\n" \
+                  "ADS-L.4.SRD860.G.1.16 Schedule.Cadence: positions go every second in flight\n"
+        with self.assertRaisesRegex(ValueError, r"no clause.*ADS-L\.4\.SRD860\.Z\.9"):
+            conformance.render_adsl(PASSED, SKIPPED, SPEC, EN300220, VERSION,
+                                    self.claims(listing=listing))
+
+    def test_a_malformed_line_is_named(self):
+        with self.assertRaisesRegex(ValueError, r"clauses\.txt:3: not a model claim: Schedule"):
+            self.claims(listing=MODEL_LISTING + "Schedule\n")
+
+
 ADSB_CLAUSES = """# Receive-side clauses with an interleaved appendix entry
 DO-260B 2.2.4.3.4 Receiver Signal Processing
 DO-260B A.1.7.9.2 Emitter Centered Local Decoding
