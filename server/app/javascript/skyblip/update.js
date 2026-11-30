@@ -128,6 +128,7 @@ export function captureOf(dump, now = Date.now()) {
     evictsFlights: group.evicts_flights ?? 0,
     keepsFull: group.keeps_full_s ?? 0,
     keepsPowerRun: group.keeps_power_run_s ?? 0,
+    keepsModeS: group.keeps_mode_s_s ?? 0,
   };
 }
 

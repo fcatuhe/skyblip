@@ -1,19 +1,24 @@
+#include <algorithm>
+
 #include "products/common/services/config_service.h"
 
 namespace skyblip::common {
 
 namespace {
-constexpr uint32_t kLastProfileCode = static_cast<uint32_t>(comms::CaptureProfile::Stop);
+constexpr uint32_t kStopCode = static_cast<uint32_t>(comms::CaptureProfile::Stop);
+constexpr uint32_t kHighestProfileCode = static_cast<uint32_t>(comms::CaptureProfile::ModeS);
 }
 
 void ConfigService::request_capture(const cbor::Reader& frame) {
     const Result<uint32_t> code = frame.read_unsigned(link::capture_key::kProfile);
-    const bool stop = code.ok() && code.value() == kLastProfileCode;
+    const bool stop = code.ok() && code.value() == kStopCode;
+    const bool mode_s =
+        code.ok() && code.value() == static_cast<uint32_t>(comms::CaptureProfile::ModeS);
     if (in_flight()) {
         refuse(link::Reason::InFlight);
     } else if (!code.ok()) {
         refuse(link::Reason::Invalid);
-    } else if (code.value() > kLastProfileCode) {
+    } else if (code.value() > kHighestProfileCode || (mode_s && !receives_adsb())) {
         refuse(link::Reason::OutOfRange);
     } else if (!capture_available_) {
         refuse(link::Reason::NoStorage);
@@ -27,6 +32,12 @@ void ConfigService::request_capture(const cbor::Reader& frame) {
         (void)format_capture_detail(prompt_detail_, staged_capture_,
                                     diagnostics_.capture_evicts_flights);
     }
+}
+
+bool ConfigService::receives_adsb() const {
+    return std::ranges::any_of(radio_protocols_, [](comms::RadioProtocol protocol) {
+        return protocol == comms::RadioProtocol::Adsb;
+    });
 }
 
 }

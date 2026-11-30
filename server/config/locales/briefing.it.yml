@@ -93,12 +93,15 @@ it:
         full: Completo
         power_run: Test dei consumi
         flight_run: Test in volo
+        mode_s: "Mode S"
       hint: "Completo registra tutti i tipi di dati. Test dei consumi registra il consumo energetico e il ciclo di lavoro. Test in volo registra gli stessi dati con il timer di volo in funzione. Il dispositivo chiede di premere prima di iniziare e registra da solo finché non lo fermi."
+      hint_mode_s: "Mode S registra il livello di ogni trama a 1090 MHz con la distanza dell'aeromobile che l'ha inviata quando l'ADS-B lo localizza, e continua durante il volo: attivala a terra prima del decollo."
       arm: Prepara
       stop: Ferma l'acquisizione
       idle: Nessuna registrazione in corso.
       running: "Acquisizione in corso (%{profile}) da %{elapsed}, avvio: %{since}. %{records} record all'ultima lettura. Il dispositivo ne conserva gli ultimi %{keeps}."
       price: "Un'acquisizione completa conserva %{full}, un test dei consumi o in volo %{run}."
+      price_mode_s: "Un'acquisizione Mode S conserva circa %{mode_s}."
       erases:
         one: "Avviarne una cancella 1 volo memorizzato."
         other: "Avviarne una cancella %{count} voli memorizzati."
@@ -106,7 +109,7 @@ it:
         one: 1 mese
         other: "%{count} mesi"
       send: Recupera e invia
-      send_hint: "Ferma l'acquisizione, poi inviala a skyBlip da qui. Contiene le tue posizioni e gli aeromobili ricevuti. Conserviamo un'acquisizione completa per %{full} e un test dei consumi o in volo per %{run}, poi li eliminiamo."
+      send_hint: "Ferma l'acquisizione, poi inviala a skyBlip da qui. Contiene le tue posizioni e gli aeromobili ricevuti. Conserviamo un'acquisizione completa o Mode S per %{full} e un test dei consumi o in volo per %{run}, poi li eliminiamo."
       fetching: "Lettura dell'acquisizione: %{at} di %{total} record."
       uploading: Invio dell'acquisizione.
       sent: "Inviata. Comunica il codice di assistenza %{code} quando ci scrivi."

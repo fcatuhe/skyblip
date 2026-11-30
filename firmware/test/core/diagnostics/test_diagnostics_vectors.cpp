@@ -420,6 +420,24 @@ Drain drain() {
     return value;
 }
 
+Level level() {
+    Level value{};
+    value.address = 0x4CA2B1;
+    value.downlink_format = 17;
+    value.rssi_high_raw = 141;
+    value.rssi_avg_raw = 177;
+    value.lqi_raw = 41;
+    value.frames_in_read = 3;
+    value.ground_m = 2345;
+    value.up_m = -87;
+    value.position_age_ms = 1500;
+    value.emitter = 33;
+    value.frame_repaired = true;
+    value.placed = true;
+    value.up_valid = true;
+    return value;
+}
+
 std::vector<std::vector<uint8_t>> written() {
     const Instant at = vector_instant();
     return {bytes_of(record_of(boot(), at)),      bytes_of(record_of(config(), at)),
@@ -434,7 +452,8 @@ std::vector<std::vector<uint8_t>> written() {
             bytes_of(record_of(hop(), at)),       bytes_of(record_of(loop(), at)),
             bytes_of(record_of(adsb(), at)),      bytes_of(record_of(receiver(), at)),
             bytes_of(record_of(reception(), at)), bytes_of(record_of(framing(), at)),
-            bytes_of(record_of(screening(), at)), bytes_of(record_of(drain(), at))};
+            bytes_of(record_of(screening(), at)), bytes_of(record_of(drain(), at)),
+            bytes_of(record_of(level(), at))};
 }
 
 }

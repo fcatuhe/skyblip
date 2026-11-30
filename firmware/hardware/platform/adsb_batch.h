@@ -27,6 +27,12 @@ inline uint8_t hand_over(const uint8_t* batch, const parts::Lr2021Event& event, 
         frame.at_us = woke_us;
         frame.rssi_valid = newest && event.rssi_valid;
         frame.rssi_dbm = frame.rssi_valid ? event.rssi_dbm : 0;
+        if (frame.rssi_valid) {
+            frame.rssi_high_raw = event.rssi_high_raw;
+            frame.rssi_avg_raw = event.rssi_avg_raw;
+            frame.lqi_raw = event.lqi_raw;
+        }
+        frame.frames_in_read = event.frames;
         const adsb::Screened screened =
             statistics.admit(frame.bytes.data(), frame.rssi_dbm, frame.rssi_valid, woke_us);
         frame.repaired = screened == adsb::Screened::Repaired;

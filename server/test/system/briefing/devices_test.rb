@@ -281,6 +281,19 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     end
   end
 
+  test "a Bravo offers a Mode S capture and says what it keeps, and a Go does not" do
+    in_range a_bravo
+    on_the_shelf do
+      connect_device
+      within("[data-unit-target=capture]") do
+        assert_selector "[data-unit-target=captureState]", text: "A Mode S capture keeps about 4 h."
+        select "Mode S", from: "Profile"
+        click_button "Arm"
+      end
+      assert_equal "mode_s", page.evaluate_script("#{unit("3F2A")}.capture")
+    end
+  end
+
   test "a Go says what a capture costs, asks for it on its glass, and says it records" do
     in_range a_go
     on_the_shelf do
@@ -319,7 +332,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_go(diagnostics: [ { session: 1_785_628_800, records: CAPTURE, closed: true } ])
     on_the_shelf do
       connect_device
-      assert_text "a full capture 13 months and a power run or a flight run 25 months"
+      assert_text "a full or Mode S capture 13 months and a power run or a flight run 25 months"
       click_button "Fetch and send"
       assert_selector ".unit-message.is-good", text: /Sent. Give your support code \w{4}-\w{4} when you write to us./
       capture = Capture.sole

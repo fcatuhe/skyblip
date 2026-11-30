@@ -193,6 +193,13 @@ class Outages(unittest.TestCase):
         sky.seconds(6)
         self.assertIn("0 reception outages", sky.report())
 
+    def test_a_mode_s_capture_pairs_context_records_ten_seconds_apart(self):
+        sky = Sky()
+        sky.records[0]["profile"] = "mode_s"
+        sky.seconds(6, step_s=10, **HEARING)
+        self.assertEqual(len(check.seconds_of(sky.records)), 5)
+        self.assertIn("0 reception outages", sky.report(min_seconds=30))
+
     def test_an_outage_is_timed_by_the_seconds_it_spans_not_the_records_it_holds(self):
         sky = Sky()
         sky.seconds(20, **HEARING)

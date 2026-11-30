@@ -432,6 +432,7 @@ export default class extends Controller {
           elapsed: span(Math.max(60, (Date.now() - capture.startedAt) / 1000)), since: startedText(capture.startedAt),
         })]
       : [say("capture.idle"), say("capture.price", { full: span(capture.keepsFull), run: span(capture.keepsPowerRun) }),
+         capture.keepsModeS > 0 ? say("capture.price_mode_s", { mode_s: span(capture.keepsModeS) }) : null,
          capture.evictsFlights > 0 ? sayCount("capture.erases", capture.evictsFlights) : null]
     this.captureStateTarget.textContent = lines.filter(Boolean).join(" ")
   }

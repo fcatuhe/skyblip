@@ -60,7 +60,7 @@ test('a Go asks for a capture on its glass, and the dump then says it records', 
   const { device, updater, until } = await connected();
   const idle = await until(state => state.capture);
   assert.deepEqual(idle.capture, {
-    armed: false, profile: null, session: 0, startedAt: null, records: 0, keeps: 0, takesSectors: 170, evictsFlights: 3, keepsFull: 1926, keepsPowerRun: 433500,
+    armed: false, profile: null, session: 0, startedAt: null, records: 0, keeps: 0, takesSectors: 170, evictsFlights: 3, keepsFull: 1926, keepsPowerRun: 433500, keepsModeS: 0,
   });
   updater.orderCapture('power_run');
   await until(asking('capture'));

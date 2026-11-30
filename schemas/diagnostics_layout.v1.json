@@ -319,6 +319,24 @@
       {"name": "transactions", "kind": "u16", "at": 10},
       {"name": "repaired", "kind": "u16", "at": 12},
       {"name": "repairs_refused", "kind": "u16", "at": 14}
+    ]},
+    {"name": "level", "code": 27, "fields": [
+      {"name": "address", "kind": "u24", "at": 0},
+      {"name": "downlink_format", "kind": "u8", "at": 3},
+      {"name": "rssi_high_raw", "kind": "u16", "at": 4},
+      {"name": "rssi_avg_raw", "kind": "u16", "at": 6},
+      {"name": "lqi_raw", "kind": "u8", "at": 8},
+      {"name": "frames_in_read", "kind": "u8", "at": 9},
+      {"name": "ground_10m", "kind": "u16", "at": 10, "valid_when": "placed"},
+      {"name": "up_m", "kind": "i16", "at": 12, "valid_when": "up_valid"},
+      {"name": "position_age_100ms", "kind": "u8", "at": 14, "valid_when": "placed"},
+      {"name": "emitter", "kind": "u8", "at": 15},
+      {"name": "frame_repaired", "kind": "flag", "bit": 2},
+      {"name": "by_parity", "kind": "flag", "bit": 3},
+      {"name": "own", "kind": "flag", "bit": 4},
+      {"name": "placed", "kind": "flag", "bit": 5},
+      {"name": "up_valid", "kind": "flag", "bit": 6},
+      {"name": "up_from_pressure", "kind": "flag", "bit": 7, "valid_when": "up_valid"}
     ]}
   ],
   "enums": {
@@ -346,7 +364,8 @@
       "values": [
         {"name": "full", "code": 0},
         {"name": "power_run", "code": 1},
-        {"name": "flight_run", "code": 2}
+        {"name": "flight_run", "code": 2},
+        {"name": "mode_s", "code": 3}
       ]},
     "alarm_setting": {
       "values": [

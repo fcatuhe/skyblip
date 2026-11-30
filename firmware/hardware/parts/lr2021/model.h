@@ -88,7 +88,8 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
         return true;
     }
 
-    bool receive_air(const uint8_t* chips, size_t chip_bytes, int8_t rssi_dbm = -70) {
+    bool receive_air(const uint8_t* chips, size_t chip_bytes, int8_t rssi_dbm = -70,
+                     uint16_t avg_raw = 0, uint8_t lqi = 0) {
         if (!listening_for_adsb()) return false;
         std::vector<bool> wanted;
         wanted.reserve(static_cast<size_t>(pattern_length) + static_cast<size_t>(sync_bits));
@@ -123,6 +124,8 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
             last_length = payload_bytes;
             ook_packets++;
             rssi_high_raw = static_cast<uint16_t>(-2 * rssi_dbm);
+            rssi_avg_raw = avg_raw;
+            lqi_raw = lqi;
             irq |= parts::lr2021::kIrqRxDone;
             return true;
         }
@@ -230,6 +233,8 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
     uint16_t rx_high_threshold{0};
     uint16_t last_length{0};
     uint16_t rssi_high_raw{0};
+    uint16_t rssi_avg_raw{0};
+    uint8_t lqi_raw{0};
     uint16_t ook_packets{0};
     uint16_t noise_raw{240};
     std::vector<uint16_t> commands_seen;
@@ -475,8 +480,9 @@ class Lr2021 : public io::Spi, public io::Gpio, public io::Delay {
                 respond({high(ook_packets), low(ook_packets), 0, 0, 0, 0});
                 break;
             case chip::kGetOokPacketStatus:
-                respond({high(last_length), low(last_length), 0, low(rssi_high_raw >> 1),
-                         low(rssi_high_raw & 0x01), 0});
+                respond({high(last_length), low(last_length), low(rssi_avg_raw >> 1),
+                         low(rssi_high_raw >> 1),
+                         low(((rssi_avg_raw & 0x01) << 2) | (rssi_high_raw & 0x01)), lqi_raw});
                 break;
             case chip::kClearRxFifo: fifo.clear(); break;
             case chip::kConfigFifoIrq:
