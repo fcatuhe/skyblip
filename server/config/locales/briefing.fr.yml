@@ -398,6 +398,7 @@ fr:
       not_skyblip: "Cet appareil n\u2019a pas le service de mise à jour skyBlip. Ce n\u2019est pas un skyBlip."
       no_bluetooth: "Ce navigateur n\u2019est pas compatible avec Web Bluetooth. Utilisez Chrome ou Edge sur Android ou sur un ordinateur."
       link_lost: "La connexion a été coupée. Rapprochez l\u2019appareil et reconnectez-le. Un envoi en cours reprend où il s\u2019était arrêté."
+      unreachable: "L\u2019appareil n\u2019a pas répondu. Vérifiez qu\u2019il est allumé et à proximité, puis reconnectez-le."
       not_back: "L\u2019appareil n\u2019est pas revenu après son redémarrage. Reconnectez-le."
       timeout: "L\u2019appareil ne répond plus. Reconnectez-le et réessayez."
       no_params: "L\u2019appareil n\u2019a pas indiqué la quantité de données acceptée par envoi. Reconnectez-le."

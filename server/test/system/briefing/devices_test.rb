@@ -518,6 +518,41 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     end
   end
 
+  test "a new device that does not answer says so under Connect a device" do
+    in_range a_go(answers: false)
+    on_the_shelf do
+      visit "/briefing"
+      click_button "Connect a device"
+      assert_selector ".fleet-notice", text: "The device did not answer. Check it is switched on and close by, then connect again."
+      assert_current_path "/briefing"
+    end
+  end
+
+  test "a device that does not answer says so in words, on the home page and on its own page" do
+    in_range a_go, a_bravo
+    on_the_shelf do
+      visit "/briefing"
+      click_button "Connect a device"
+      assert_field "Callsign", with: "F-JXYZ"
+      page.execute_script("fakeFleet.pick = 'skyBlip Bravo 3F2A'")
+      within(".fleet--rail") { click_button "Connect a device" }
+      assert_selector ".fleet-unit.is-linked", count: 2
+
+      visit "/briefing"
+      page.execute_script("fakeFleet.unit('Go 00012A').answers = false")
+      find(".fleet-unit", text: "Go 00012A").click_button("Connect")
+      assert_selector ".fleet-notice", text: "The device did not answer. Check it is switched on and close by, then connect again."
+      assert_no_text "Something failed"
+      screen "12b-home-unreachable"
+
+      click_link "Go 00012A"
+      within(".unit") { click_button "Connect" }
+      assert_selector ".unit-notes", text: "The device did not answer."
+      assert_no_text "Something failed"
+      screen "12c-device-unreachable"
+    end
+  end
+
   test "a browser without Web Bluetooth says where to open the app, and offers nothing it cannot do" do
     in_firefox
     visit "/briefing"

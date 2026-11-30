@@ -164,6 +164,32 @@ test('a device the browser lost track of is asked for again by its name, in the 
   unit.disconnect();
 });
 
+test('a device that answers after the tap is over says it did not answer, and the next tap asks the chooser by its name', async () => {
+  const radio = airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 }));
+  const fleet = new Fleet({ storage: storage() });
+  const unit = await fleet.connectNew();
+  unit.disconnect();
+  await settled(fleet, () => !unit.linked);
+  const handle = unit.handle;
+  const connect = handle.gatt.connect;
+  handle.gatt.connect = async () => {
+    navigator.userActivation = { isActive: false };
+    throw Object.assign(new Error('Connection Error: Connection attempt failed.'), { name: 'NetworkError' });
+  };
+
+  await fleet.connect('go-00012a');
+  assert.equal(radio.asked.length, 1);
+  assert.equal(unit.linked, false);
+  assert.deepEqual(unit.state.notice, { key: 'unreachable' });
+
+  navigator.userActivation = { isActive: true };
+  handle.gatt.connect = connect;
+  await fleet.connect('go-00012a');
+  assert.deepEqual(radio.asked.at(-1), [{ name: 'skyBlip Go 00012A' }, { name: 'skyBlip Go+ 00012A' }]);
+  assert.equal(unit.linked, true);
+  unit.disconnect();
+});
+
 test('a device that refuses for another reason keeps its handle and shows why', async () => {
   const radio = airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 }));
   const fleet = new Fleet({ storage: storage() });
