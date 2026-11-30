@@ -3,7 +3,6 @@
 
 #include <cstdint>
 
-#include "hardware/io/i2c_scan.h"
 #include "hardware/io/io.h"
 #include "hardware/parts/bhi260/bhi260.h"
 #include "hardware/parts/bme280/bme280.h"
@@ -13,6 +12,8 @@
 namespace skyblip::boards::t_echo_plus {
 
 constexpr uint8_t kRtcAddress = 0x51;
+constexpr uint8_t kI2cFirstAddress = 0x08;
+constexpr uint8_t kI2cLastAddress = 0x77;
 
 constexpr const char* i2c_role(uint8_t address) {
     switch (address) {
@@ -27,7 +28,8 @@ constexpr const char* i2c_role(uint8_t address) {
 }
 
 inline void scan_i2c(io::I2c& bus, ports::Inventory& inventory) {
-    io::scan_i2c(bus, inventory);
+    for (uint8_t address = kI2cFirstAddress; address <= kI2cLastAddress; address++)
+        if (bus.write(address, nullptr, 0)) inventory.add_i2c_address(address);
     inventory.rtc_fitted = inventory.has_i2c_address(kRtcAddress);
 }
 
