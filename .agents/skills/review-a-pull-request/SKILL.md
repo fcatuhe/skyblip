@@ -143,3 +143,18 @@ flowchart TD
 Leave out the Findings section when there is none, and the diagram when the change is trivial. On a re-review, add one line per earlier finding under the first sentence: fixed or still open.
 
 Outside CI, print the review instead of posting it, unless the owner asks for the post.
+
+## After fixing findings
+
+The workflow reviews a pull request once, when it opens. An agent that fixes the findings asks for the next review itself:
+
+1. Push the fixes. Reply on each fixed finding's thread with the commit and the test that covers it, then resolve the thread.
+2. Reply on a finding you do not fix with the reason, and leave its thread open for the owner.
+3. Ask for one re-review, which prints its run's URL, and wait for it:
+
+   ```sh
+   gh workflow run review -f pull_request=<n>
+   gh run watch <run id from the URL> --exit-status
+   ```
+
+4. Fix what the re-review finds the same way. Stop after two re-reviews and hand what is left to the owner: a finding still open after two rounds means you and the reviewer disagree.
