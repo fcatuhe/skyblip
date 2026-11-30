@@ -11,8 +11,9 @@
 (* the frame's, so a level on another frame is a wrong measurement.        *)
 (*                                                                         *)
 (* Order says how the part closes a packet: status and count in one step,  *)
-(* or one before the other. The datasheet says only that both are updated  *)
-(* at the end of a reception (DS 16.3.7).                                  *)
+(* or one before the other, or a reception that updates the status and     *)
+(* counts no packet. The datasheet says only that both are updated at the  *)
+(* end of a reception (DS 16.3.7).                                         *)
 (***************************************************************************)
 EXTENDS Naturals, Sequences, FiniteSets
 
@@ -49,7 +50,7 @@ Counted == /\ fifo' = Append(fifo, next)
 
 Land ==
     /\ next <= Packets
-    /\ \/ /\ Order = "together"
+    /\ \/ /\ Order \in {"together", "uncounted"}
           /\ Counted
           /\ status' = next
           /\ next' = next + 1
@@ -72,6 +73,10 @@ Land ==
           /\ half' = "none"
           /\ next' = next + 1
           /\ UNCHANGED <<fifo, counted>>
+       \/ /\ Order = "uncounted"
+          /\ status' = next
+          /\ next' = next + 1
+          /\ UNCHANGED <<fifo, counted, half>>
     /\ UNCHANGED Driver
 
 Unread(count) == count - atClear - sinceClear
