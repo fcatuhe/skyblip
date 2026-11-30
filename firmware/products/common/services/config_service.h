@@ -164,7 +164,7 @@ class ConfigService {
     bool prompt_trusts_browser() const {
         return (pending_ == Pending::Set || pending_ == Pending::Dfu ||
                 pending_ == Pending::Register || pending_ == Pending::Pair) &&
-               browsers_.enrolls(channel_.claim().peer());
+               prompt_enrolls_ && browsers_.enrolls(channel_.claim().peer());
     }
     uint32_t prompt_seconds_left(uint32_t now_ms) const;
     bool settings_dirty() const { return settings_dirty_; }
@@ -294,6 +294,7 @@ class ConfigService {
     std::optional<events::Peer> pairing_peer_{};
     Pending pending_{Pending::None};
     bool refused_on_device_{false};
+    bool prompt_enrolls_{false};
     bool settings_dirty_{false};
     bool upload_window_open_{false};
     bool window_closed_owed_{false};
