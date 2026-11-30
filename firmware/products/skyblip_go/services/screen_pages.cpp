@@ -438,7 +438,7 @@ BravoCorner ScreenService::bravo_corner() const {
 }
 
 traffic::BearinglessRanking ScreenService::rank_bearingless(bool plotted) {
-    if (!plotted || !comms::relaying(context_.state.bravo)) return {};
+    if (!settings_.mode_s || !plotted || !comms::relaying(context_.state.bravo)) return {};
     return traffic::rank_bearingless(context_.state.bearingless, context_.state.traffic,
                                      context_.state.callsigns, context_.state.own,
                                      bearingless_rows_, kBearinglessShown);

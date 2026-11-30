@@ -33,6 +33,7 @@ enum class MenuRow : uint8_t {
     Flarm,
     FlarmHeard,
     FlarmId,
+    ModeS,
     kCount
 };
 

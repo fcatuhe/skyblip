@@ -50,11 +50,14 @@ struct Settings {
     events::BluetoothAddress bravo{};
     power::Switch power_switch{power::Switch::Button};
     uint32_t flarm_id{kFlarmIdUnset};
+    bool mode_s{true};
 
     static constexpr uint8_t kCurrentVersion = 1;
 };
 
-constexpr uint8_t kBlobVersion = 16;
+constexpr uint8_t kBlobVersion = 17;
+constexpr uint8_t kBlobVersionBeforeModeS = 16;
+constexpr size_t kPayloadBeforeModeS = 40;
 constexpr uint8_t kBlobVersionBeforeFlarmId = 15;
 constexpr size_t kPayloadBeforeFlarmId = 36;
 constexpr uint8_t kBlobVersionBeforePowerSwitch = 14;

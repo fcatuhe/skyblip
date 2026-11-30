@@ -336,6 +336,8 @@ period are four different things that all read as "a delay" in conversation:
 | `kEmitterMaxAgeMs` | 25000 (25 s) | milliseconds | MaxAge |
 | `kRefusalParkCeilingMs` | 6000 (6 s) | milliseconds | Ceiling |
 | `kRadioParkCeilingMs` | 2000 (2 s) | milliseconds | Ceiling |
+| `kBlobVersionBeforeModeS` | 16 | seconds | - |
+| `kPayloadBeforeModeS` | 40 | seconds | - |
 
 ## `firmware/products/skyblip_go/input`
 

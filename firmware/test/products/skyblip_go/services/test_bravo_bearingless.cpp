@@ -83,3 +83,16 @@ TEST_CASE("bravo traffic: nearby lists the transponder Bravo cannot place first,
     flight.fly(4);
     CHECK(go::nearby_lists(flight.glass(), 'S', "3C4B12"));
 }
+
+TEST_CASE(
+    "bravo traffic: with MODE S off, neither the corner nor nearby show Bravo's transponders") {
+    Flight flight(mode_s_every(2, 8));
+    flight.go().settings().mode_s = false;
+    flight.fly(5);
+    CHECK(flight.state().bearingless.count() == 1);
+    CHECK_FALSE(corner_has_s(flight));
+
+    flight.go().show(go::Page::Nearby);
+    flight.fly(2);
+    CHECK_FALSE(go::nearby_lists(flight.glass(), 'S', "3C4B12"));
+}

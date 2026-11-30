@@ -403,6 +403,33 @@ TEST_CASE("settings: a version 15 blob keeps its settings and comes up with no F
     CHECK(out.flarm_id == kFlarmIdUnset);
 }
 
+TEST_CASE("settings: a version 16 blob keeps its settings and comes up showing Mode S" *
+          doctest::test_suite("main")) {
+    Settings shipped = defaults();
+    std::memcpy(shipped.callsign, "DEABC", 6);
+    shipped.flarm_id = 0xDD1234;
+    uint8_t blob[128];
+    settings::seal(kBlobVersionBeforeModeS, &shipped, kPayloadBeforeModeS, blob, sizeof(blob));
+
+    Settings out = defaults();
+    out.mode_s = false;
+    REQUIRE(from_blob(blob, settings::blob_bytes(kPayloadBeforeModeS), out) == Status::Ok);
+    CHECK(std::string(out.callsign) == "DEABC");
+    CHECK(out.flarm_id == 0xDD1234u);
+    CHECK(out.mode_s);
+}
+
+TEST_CASE("settings: Mode S turned off is stored") {
+    Settings settings = defaults();
+    REQUIRE(settings.mode_s);
+    settings.mode_s = false;
+    uint8_t blob[64];
+    to_blob(settings, blob, sizeof(blob));
+    Settings loaded;
+    REQUIRE(from_blob(blob, blob_size(), loaded) == Status::Ok);
+    CHECK_FALSE(loaded.mode_s);
+}
+
 TEST_CASE("settings: the FLARM ID is stored, and a new unit ships with none" *
           doctest::test_suite("main")) {
     Settings settings = defaults();

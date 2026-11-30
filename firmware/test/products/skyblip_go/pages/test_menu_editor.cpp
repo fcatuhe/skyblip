@@ -412,6 +412,18 @@ TEST_CASE("menu editor: the plot starts on all, and one press each way flips it 
     CHECK(bench.values.settings.plot == RadarPlot::All);
 }
 
+TEST_CASE("menu editor: Mode S starts on, and one press each way turns it off and on" *
+          doctest::test_suite("main")) {
+    Bench bench;
+    bench.focus_on(MenuRow::ModeS);
+    REQUIRE(bench.values.settings.mode_s);
+
+    CHECK(bench.change() == MenuAction::Changed);
+    CHECK_FALSE(bench.values.settings.mode_s);
+    CHECK(bench.change() == MenuAction::Changed);
+    CHECK(bench.values.settings.mode_s);
+}
+
 TEST_CASE("menu editor: a value that would not validate is never handed back") {
     Bench bench;
     bench.values.settings.aircraft_type = 200;
