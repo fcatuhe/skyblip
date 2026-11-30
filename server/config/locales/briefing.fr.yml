@@ -95,7 +95,7 @@ fr:
         flight_run: "Vol simulé"
         mode_s: "Mode S"
       hint: "Complète enregistre tous les types de données. Autonomie enregistre l\u2019énergie et le rapport cyclique. Vol simulé enregistre les mêmes données avec le chronomètre de vol en marche. L\u2019appareil demande un appui avant de commencer, puis enregistre seul jusqu\u2019à ce que vous l\u2019arrêtiez."
-      hint_mode_s: "Mode S enregistre le niveau de chaque trame 1090\u00a0MHz avec la distance de l\u2019aéronef qui l\u2019a émise, et continue pendant le vol\u00a0: armez-la au sol avant de décoller."
+      hint_mode_s: "Mode S enregistre le niveau de chaque trame 1090\u00a0MHz avec la distance de l\u2019aéronef qui l\u2019a émise quand l\u2019ADS-B le place, et continue pendant le vol\u00a0: armez-la au sol avant de décoller."
       arm: "Armer"
       stop: "Arrêter la capture"
       idle: "Aucun enregistrement en cours."

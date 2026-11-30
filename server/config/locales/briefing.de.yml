@@ -95,7 +95,7 @@ de:
         flight_run: Flug
         mode_s: "Mode S"
       hint: "Vollständig zeichnet alle Datentypen auf. Stromverbrauch erfasst Verbrauch und Sendezeitanteil. Flug erfasst dieselben Daten bei laufender Flugzeituhr. Bestätigen Sie den Start am Gerät. Die Aufzeichnung läuft von selbst, bis Sie sie stoppen."
-      hint_mode_s: "Mode S zeichnet den Pegel jedes 1090-MHz-Telegramms mit der Entfernung des sendenden Luftfahrzeugs auf und läuft im Flug weiter. Starten Sie es am Boden vor dem Abflug."
+      hint_mode_s: "Mode S zeichnet den Pegel jedes 1090-MHz-Telegramms mit der Entfernung des sendenden Luftfahrzeugs auf, sobald ADS-B es ortet, und läuft im Flug weiter. Starten Sie es am Boden vor dem Abflug."
       arm: Aufzeichnung vorbereiten
       stop: Aufzeichnung stoppen
       idle: Keine Aufzeichnung aktiv.

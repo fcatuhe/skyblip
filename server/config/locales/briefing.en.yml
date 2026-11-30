@@ -95,7 +95,7 @@ en:
         flight_run: Flight run
         mode_s: Mode S
       hint: "Full records all types of data. Power run records power use and duty cycle. Flight run records the same data with the flight timer running. The device asks for a press before it starts, and records on its own until you stop it."
-      hint_mode_s: "Mode S records the level of each 1090 MHz frame with the distance of the aircraft that sent it, and runs on through the flight: arm it on the ground before you take off."
+      hint_mode_s: "Mode S records the level of each 1090 MHz frame with the distance of the aircraft that sent it when ADS-B places it, and runs on through the flight: arm it on the ground before you take off."
       arm: Arm
       stop: Stop the capture
       idle: Nothing is recording.

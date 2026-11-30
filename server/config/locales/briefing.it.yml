@@ -95,7 +95,7 @@ it:
         flight_run: Test in volo
         mode_s: "Mode S"
       hint: "Completo registra tutti i tipi di dati. Test dei consumi registra il consumo energetico e il ciclo di lavoro. Test in volo registra gli stessi dati con il timer di volo in funzione. Il dispositivo chiede di premere prima di iniziare e registra da solo finché non lo fermi."
-      hint_mode_s: "Mode S registra il livello di ogni trama a 1090 MHz con la distanza dell'aeromobile che l'ha inviata, e continua durante il volo: attivala a terra prima del decollo."
+      hint_mode_s: "Mode S registra il livello di ogni trama a 1090 MHz con la distanza dell'aeromobile che l'ha inviata quando l'ADS-B lo localizza, e continua durante il volo: attivala a terra prima del decollo."
       arm: Prepara
       stop: Ferma l'acquisizione
       idle: Nessuna registrazione in corso.
