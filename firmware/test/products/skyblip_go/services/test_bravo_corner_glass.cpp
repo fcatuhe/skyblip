@@ -133,6 +133,21 @@ TEST_CASE(
     }
 }
 
+TEST_CASE("bravo corner glass: a Bravo not lost is framed, so it never reads as a title") {
+    for (const go::MarkLines lines : {go::MarkLines::WordAndReason, go::MarkLines::OneLine}) {
+        const go::BravoCorner corner{comms::BravoState::CellLow, true, 9};
+        go::Glass canvas;
+        canvas.clear(true);
+        go::draw_bravo_corner_over(canvas, corner, lines);
+        const go::CornerPatch patch = go::bravo_corner_patch(corner, lines);
+        const int right = patch.x + patch.width - 1, bottom = patch.y + patch.height - 1;
+        CHECK(canvas.get_pixel(patch.x, patch.y));
+        CHECK(canvas.get_pixel(right, bottom));
+        CHECK(canvas.get_pixel(patch.x, bottom));
+        CHECK_FALSE(canvas.get_pixel(patch.x + 1, patch.y + 1));
+    }
+}
+
 TEST_CASE("bravo corner glass: both marks in one line leave every row from kOneLineMarkEndY") {
     go::Glass canvas;
     canvas.clear(true);

@@ -86,6 +86,8 @@ CornerPatch draw_bravo_corner(ui::Canvas& canvas, const BravoCorner& corner, Mar
     const CornerPatch patch = patch_of(text, right);
     if (text.count == 0) return patch;
     canvas.rectangle(patch.x, patch.y, patch.width, patch.height, false, true);
+    if (!comms::lost(corner.state))
+        canvas.rectangle(patch.x, patch.y, patch.width, patch.height, true);
     const int pitch = ui::kCharacterHeight + kBravoCornerStackGap;
     for (int i = 0; i < text.count; i++)
         canvas.draw_text(right - text_width(text.rows[i], 1), kBravoCornerMargin + i * pitch,
