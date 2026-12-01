@@ -337,14 +337,14 @@ test('the window closing mid-upload says so, and the next window resumes at the 
   assert.deepEqual(device.slot, signedImage(NEWER, IMAGE_BYTES));
 });
 
-test('a link that drops mid-upload says so', async () => {
+test('a link that drops mid-upload says the upload was cut, apart from a link lost elsewhere', async () => {
   const { device, updater, until } = await chosen();
   device.dropAfterPackets = 3;
   updater.install();
   await until(asking('dfu'));
   device.press();
   const state = await until(state => state.phase === 'offline');
-  assert.equal(state.notice.key, 'link_lost');
+  assert.equal(state.notice.key, 'upload_lost');
 });
 
 test('a link that drops once the last chunk is in waits for the device to come back, and says nothing was lost', async () => {

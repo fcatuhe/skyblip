@@ -115,6 +115,7 @@ de:
       sent: "Gesendet. Geben Sie beim Schreiben Ihren Supportcode %{code} an."
       empty: Auf dem Gerät ist keine Aufzeichnung gespeichert.
       not_sent: "Die Aufzeichnung konnte nicht gesendet werden: %{detail}. Versuchen Sie es später erneut."
+      not_read: "Die Aufzeichnung konnte nicht vom Gerät gelesen werden (%{detail}). Versuchen Sie es erneut."
     report:
       title: Bericht senden
       hint: "Sendet die Zähler des Geräts ohne Position und Adresse an skyBlip. Nutzen Sie die Funktion, wenn das Gerät nicht wie erwartet funktioniert."
@@ -259,6 +260,7 @@ de:
       write_failed: "Das Laufwerk hat die Datei abgelehnt. Ziehen Sie das Kabel ab, schließen Sie es wieder an und versuchen Sie es erneut:"
       not_verified: "Briefing konnte die neue Firmware nicht bestätigen. Prüfen Sie, ob Sie das richtige Gerät ausgewählt haben, und versuchen Sie es erneut."
       failed: "Ein Fehler ist aufgetreten:"
+      save_dropped: "Die Verbindung ist abgebrochen, bevor das Gerät gespeichert hat. Es wurde nichts geändert. Stellen Sie das Luftfahrzeug später auf der Geräteseite ein."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -289,7 +291,9 @@ de:
       phones_connected: Drei Smartphones sind mit Go verbunden. Trennen Sie eines und versuchen Sie es erneut.
       narrow_link: "Die Verbindung zwischen Go und Bravo kann nicht genug Daten übertragen. Starten Sie beide neu und versuchen Sie es erneut."
       no_answer: Die Taste am Bravo wurde nicht innerhalb von dreißig Sekunden gedrückt. Versuchen Sie es erneut.
-      link_lost: Go hat beim Koppeln die Verbindung zu Bravo verloren. Halten Sie beide nahe beieinander und versuchen Sie es erneut.
+      bravo_lost: Go hat beim Koppeln die Verbindung zu Bravo verloren. Halten Sie beide nahe beieinander und versuchen Sie es erneut.
+      unlinked_go: Dieser Browser hat beim Koppeln die Verbindung zu Go verloren. Bringen Sie Go näher heran, verbinden Sie es erneut und versuchen Sie es dann noch einmal.
+      unlinked_bravo: Dieser Browser hat beim Koppeln die Verbindung zu Bravo verloren. Bringen Sie Bravo näher heran, verbinden Sie es erneut und versuchen Sie es dann noch einmal.
       unknown_protocol: Die Firmware von Bravo lässt sich nicht mit diesem Go koppeln. Aktualisieren Sie beide Geräte und versuchen Sie es erneut.
       in_flight: Koppeln Sie die Geräte am Boden.
       timeout: "Go hat kein Ergebnis gemeldet. Lesen Sie das Display und versuchen Sie es erneut."
@@ -400,7 +404,8 @@ de:
     notices:
       no_bluetooth: Dieser Browser unterstützt Web Bluetooth nicht. Verwenden Sie Chrome oder Edge unter Android oder auf einem Computer.
       not_skyblip: Dieses Gerät hat keinen skyBlip-Dienst für Updates. Es ist kein skyBlip.
-      link_lost: Die Verbindung ist abgebrochen. Bringen Sie das Gerät näher heran und verbinden Sie es erneut. Eine laufende Übertragung wird an derselben Stelle fortgesetzt.
+      link_lost: Die Verbindung ist abgebrochen. Bringen Sie das Gerät näher heran und verbinden Sie es erneut.
+      upload_lost: Die Verbindung ist während der Übertragung abgebrochen. Bringen Sie das Gerät näher heran und verbinden Sie es erneut. Die Übertragung wird an derselben Stelle fortgesetzt.
       unreachable: Das Gerät hat nicht geantwortet. Prüfen Sie, ob es eingeschaltet und in der Nähe ist, und verbinden Sie es dann erneut.
       not_back: Das Gerät hat sich nach dem Neustart nicht wieder verbunden. Verbinden Sie es erneut.
       timeout: Das Gerät antwortet nicht mehr. Stellen Sie die Verbindung wieder her und versuchen Sie es erneut.
@@ -443,7 +448,6 @@ de:
         no_record: "Das Gerät startete mit %{running} statt mit %{attempted}. Es hat keine Aufzeichnung zur Installation gespeichert."
       settings_prior: Die Einstellungen stammen von vor dem Update. Prüfen Sie sie.
       settings_defaults: Die Einstellungen gingen verloren. Das Gerät nutzt Standardwerte. Prüfen Sie Rufzeichen und Luftfahrzeugtyp.
-      swap_unpowered: Der Akkustand ist kritisch und für die Installation zu niedrig. Laden Sie zuerst den Akku.
       went_dark_flat: Das Gerät hat sich zuletzt wegen eines leeren Akkus ausgeschaltet. Laden Sie es vor der Installation.
       imu_writing: Das Gerät schreibt die Firmware für den Bewegungssensor. Das dauert bis zu einer Minute. Lassen Sie das Gerät eingeschaltet.
       not_activated: Noch nicht aktiviert. Das Gerät sendet und empfängt nicht.
@@ -477,7 +481,6 @@ de:
       invalid: Das Gerät konnte den zu entfernenden Browser nicht erkennen. Laden Sie die Seite neu und versuchen Sie es erneut.
       unknown_browser: Das Gerät vertraut diesem Browser nicht mehr.
       untrusted: Das Gerät vertraut diesem Browser nicht mehr. Verbinden Sie es erneut.
-      timeout: Das Gerät antwortet nicht mehr. Stellen Sie die Verbindung wieder her und versuchen Sie es erneut.
     activation_notices:
       activated: "Aktiviert: %{name}. Das Funkmodul ist eingeschaltet. Geben Sie Rufzeichen und Luftfahrzeugtyp ein."
       no_bluetooth: Dieser Browser unterstützt Web Bluetooth nicht. Verwenden Sie Chrome oder Edge unter Android oder auf einem Computer.

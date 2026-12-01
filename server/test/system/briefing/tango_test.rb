@@ -135,6 +135,45 @@ class Briefing::TangoTest < ApplicationSystemTestCase
     end
   end
 
+  test "a pairing refused on the Go's glass is said once, by the note that offers the reconnect" do
+    in_range a_go(bluetoothTag: 0x1b2c), a_bravo(name: "skyBlip Bravo 5C1D", bluetoothTag: 0x5c1d)
+    on_the_shelf do
+      connect_both
+      click_button "Pair with Bravo 5C1D"
+      assert_glass "PAIR BRAVO"
+      page.execute_script("#{unit("Go 00012A")}.refuse()")
+      assert_selector ".unit-notes", text: "Refused on the device. Nothing changed. Reconnect before the device can ask again."
+      assert_selector ".tango", text: "Not paired."
+      assert_no_text "Refused on the Go."
+      assert_no_button "Try again"
+    end
+  end
+
+  test "a pairing another app holds the Go for is said once, in the notes" do
+    in_range a_go(bluetoothTag: 0x1b2c, refuses: { pair: "claimed" }), a_bravo(name: "skyBlip Bravo 5C1D", bluetoothTag: 0x5c1d)
+    on_the_shelf do
+      connect_both
+      click_button "Pair with Bravo 5C1D"
+      within(".unit-notes") { assert_text "Another app controls this device's settings. Close that app then reconnect." }
+      assert_selector ".tango", text: "Not paired."
+      assert_text "Another app controls this device's settings.", count: 1
+    end
+  end
+
+  test "a Go whose link drops while it asks to pair says the link dropped, once, and not that the Go lost the Bravo" do
+    in_range a_go(bluetoothTag: 0x1b2c), a_bravo(name: "skyBlip Bravo 5C1D", bluetoothTag: 0x5c1d)
+    on_the_shelf do
+      connect_both
+      click_button "Pair with Bravo 5C1D"
+      assert_glass "PAIR BRAVO"
+      page.execute_script("#{unit("Go 00012A")}.drop()")
+      assert_selector ".unit-notes", text: "The connection dropped. Bring the device closer and reconnect."
+      assert_selector ".tango", text: "Not paired."
+      assert_no_text "The Go lost the Bravo"
+      assert_text "The connection dropped.", count: 1
+    end
+  end
+
   private
     def connect_both
       connect_device

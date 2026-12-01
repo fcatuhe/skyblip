@@ -54,6 +54,14 @@ test('a Go that does not find its Bravo ends the pairing with its reason, during
   assert.deepEqual((await until(settled)).notice, { key: 'not_found', during: 'pair' });
 });
 
+test('a Go that loses its Bravo during the pairing says so as bravo_lost, apart from this browser losing the Go', async () => {
+  const { device, updater, until } = await connected({ pairVerdict: 'link_lost' });
+  updater.pair(0x3f2a);
+  await until(asking('pair'));
+  device.press();
+  assert.deepEqual((await until(settled)).notice, { key: 'bravo_lost', during: 'pair' });
+});
+
 test('a Bravo that trusts this browser arms its acceptance, and one that does not is left to its own press', async () => {
   const { load } = await trustedKey();
   const trusted = await connected({ product: 'bravo', name: 'skyBlip Bravo 3F2A', browserKey: load });

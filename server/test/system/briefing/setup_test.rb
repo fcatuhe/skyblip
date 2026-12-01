@@ -196,7 +196,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
       page.execute_script("fakeUsb.plug(#{a_meshtastic_go.to_json})")
       install_and_connect
-      assert_text "Nothing to type."
+      assert_text "Nothing to type.", wait: 10
       click_button "Set them now"
       fill_in "Callsign", with: "F-CABC"
       fill_in "ADS-B address", with: "3c6586"
@@ -558,6 +558,43 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       assert_no_link "Install it by hand instead"
       assert_no_selector ".setup-steps"
       screen "64-iphone-from-code"
+    end
+  end
+
+  test "a Go that does not answer Connect to verify is said not to answer, not to run the wrong firmware" do
+    in_range a_new_go(answers: false)
+    with_installers do
+      visit "/briefing/setup?installed=go&tag=3f2a&build=0.1.0%2B1000"
+      click_button "Connect to verify"
+      assert_selector ".unit-message", text: "The device did not answer. Check it is switched on and close by, then connect again."
+      assert_no_text "Briefing could not confirm the new firmware."
+    end
+  end
+
+  test "a phone that cannot reach the new Go it chose says so on the phone's step" do
+    in_chrome_on "Android", mobile: true
+    in_range a_new_go(answers: false)
+    with_installers do
+      visit "/briefing/setup"
+      click_button "Connect it"
+      assert_selector ".unit-message", text: "The device did not answer. Check it is switched on and close by, then connect again."
+    end
+  end
+
+  test "a Bravo whose link drops while it asks to store its address says so on the aircraft step" do
+    in_chrome_on "Android", mobile: true
+    in_range a_new_bravo
+    with_installers do
+      visit "/briefing/setup?installed=bravo&tag=5c1d"
+      click_button "Connect"
+      find("summary", text: "Know its address already? Enter it now").click
+      fill_in "ADS-B address", with: "3c6586"
+      click_button "Save"
+      assert_selector ".glass-prompt", visible: true
+      page.execute_script("#{unit("Bravo 5C1D")}.drop()")
+      assert_selector ".unit-message", text: "The connection dropped before the device saved. Nothing changed. Set the aircraft later, on the device's page."
+      click_button "Done"
+      assert_text "Bravo 5C1D is ready."
     end
   end
 

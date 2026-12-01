@@ -95,7 +95,7 @@ function until(fleet, predicate, withinMs) {
 
 function settled(unit) {
   const state = unit.state;
-  if (!unit.linked) return { key: 'link_lost' };
+  if (!unit.linked) return { key: `unlinked_${unit.product}` };
   if (state.task === 'pair') return null;
   return state.notice?.during === 'pair' ? state.notice : { key: 'refused' };
 }
