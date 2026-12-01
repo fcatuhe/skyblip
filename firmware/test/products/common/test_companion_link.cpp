@@ -133,7 +133,8 @@ TEST_CASE("companion link: a Go arms a capture a page asks for once the glass is
     CHECK(rig.product.alarm().indicator_condition() == indication::Condition::AliveCapturing);
 }
 
-TEST_CASE("companion link: the capture prompt shows its own words, not the end of the settings one") {
+TEST_CASE(
+    "companion link: the capture prompt shows its own words, not the end of the settings one") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     taxi(rig, 6);
