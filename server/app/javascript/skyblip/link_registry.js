@@ -1644,6 +1644,12 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "bootloader_keys",
           "number": 11,
           "type": "bytes"
+        },
+        {
+          "name": "panel",
+          "number": 12,
+          "type": "bytes",
+          "bytes": 21
         }
       ]
     },

@@ -240,6 +240,9 @@ struct UpdateBench {
         held.holding = dfu::HubImage::Held;
         for (uint8_t& byte : held.digest) byte = 0xAB;
         config.set_hub_image(held);
+        ConfigService::PanelId panel{};
+        panel.fill(0xEE);
+        config.set_panel_id(panel);
         link.clear();
         config.on_rx(config_frame("{\"command\":\"update\"}"));
     }
@@ -248,11 +251,11 @@ struct UpdateBench {
 }
 
 TEST_CASE(
-    "comms: the update report fits it too, widest versions, a settings fallback, a hub image "
-    "and a key") {
+    "comms: the update report fits it too, widest versions, a settings fallback, a hub image, "
+    "a key and a panel") {
     UpdateBench bench(false);
     REQUIRE(bench.link.sent.size() == 1);
-    CHECK(bench.link.last().bytes.size() == 57);
+    CHECK(bench.link.last().bytes.size() == 80);
     const std::string body = link_text(bench.link.last().bytes);
     CHECK(body.find("\"swap_powered\":false") != std::string::npos);
     CHECK(body.find("\"from\":\"9.99.99+99999\"") != std::string::npos);
@@ -260,6 +263,7 @@ TEST_CASE(
     CHECK(body.find("\"settings\":\"defaults\"") != std::string::npos);
     CHECK(body.find("\"imu\":\"held\",\"imu_digest\":\"abababababababab\"") != std::string::npos);
     CHECK(body.find("\"key\":\"ffffffff\"") != std::string::npos);
+    CHECK(body.find("\"panel\":\"" + std::string(42, 'e') + "\"") != std::string::npos);
     CHECK(body.find("\"product\"") == std::string::npos);
     CHECK(bench.config.link_drops() == 0);
 }
@@ -267,9 +271,9 @@ TEST_CASE(
 TEST_CASE(
     "comms: an update report too wide for the payload is refused small_mtu and counted, never "
     "sent without its key") {
-    UpdateBench fits(true, 59);
-    CHECK(fits.link.last().bytes.size() == 59);
-    UpdateBench bench(true, 58);
+    UpdateBench fits(true, 82);
+    CHECK(fits.link.last().bytes.size() == 82);
+    UpdateBench bench(true, 81);
     REQUIRE(bench.link.sent.size() == 1);
     CHECK(link_text(bench.link.last().bytes) == kSmallMtuRefusal);
     CHECK(bench.config.link_drops() == 1);

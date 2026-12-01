@@ -270,6 +270,7 @@ void speak_every_key_the_rig_leaves_out(platform::host::Link& link) {
     dfu::HubImageReport held{};
     held.holding = dfu::HubImage::Held;
     config.set_hub_image(held);
+    config.set_panel_id(common::ConfigService::PanelId{});
     config.set_bravo_state(comms::BravoState::NoUtc);
     comms::OwnTransponderHeard heard{0x3A4B5C, "FJABC", 1};
     config.set_own_transponder(heard);

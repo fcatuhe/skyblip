@@ -244,6 +244,9 @@ int ConfigService::format_update(uint8_t* out, int capacity) {
         writer.add_bytes(link::update_key::kBootloaderKeys,
                          ConstByteSpan(ids, bootloader.count * link::update_bytes::kKey));
     }
+    if (panel_id_)
+        writer.add_bytes(link::update_key::kPanel,
+                         ConstByteSpan(panel_id_->data(), panel_id_->size()));
     return writer.finish();
 }
 

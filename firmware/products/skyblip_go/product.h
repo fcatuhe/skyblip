@@ -58,6 +58,8 @@ class Product {
         roles_.capabilities = board_.capabilities();
         config_link_.set_product_name(product_name(roles_.capabilities));
         config_link_.config().set_variant(variant_of(roles_.capabilities));
+        const parts::PanelId& panel = board_.display().panel_id();
+        if (panel.valid) config_link_.config().set_panel_id(parts::panel_id_bytes(panel));
         const power::ResetCause causes = shell_.read_reset();
         if (board == Status::Ok) config_link_.load();
 

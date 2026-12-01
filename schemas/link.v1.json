@@ -206,7 +206,8 @@
         {"name": "imu_digest", "number": 7, "type": "bytes", "bytes": 8},
         {"name": "downgrade", "number": 8, "type": "boolean"},
         {"name": "key", "number": 9, "type": "bytes", "bytes": 4},
-        {"name": "bootloader_keys", "number": 11, "type": "bytes"}
+        {"name": "bootloader_keys", "number": 11, "type": "bytes"},
+        {"name": "panel", "number": 12, "type": "bytes", "bytes": 21}
       ]
     },
     {
