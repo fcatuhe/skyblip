@@ -21,9 +21,20 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     else import("#skyblip/journal").then(({ sharedJournal }) => sharedJournal().flush()).then(done, error => done(error.message))
   JS
 
+  POLICY_VIOLATIONS = <<~JS.freeze
+    window.policyViolations = []
+    document.addEventListener("securitypolicyviolation", ({ effectiveDirective, blockedURI }) =>
+      policyViolations.push(`${effectiveDirective} ${blockedURI}`))
+  JS
+
+  setup { page.driver.browser.page.evaluate_on_new_document(POLICY_VIOLATIONS) }
+
   def before_teardown
     super
-    assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED) if page.current_url.start_with?("http")
+    if page.current_url.start_with?("http")
+      assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED)
+      assert_empty page.evaluate_script("window.policyViolations"), "The content security policy blocked these"
+    end
   end
 
   STIMULUS_CONNECTED = <<~JS.freeze
