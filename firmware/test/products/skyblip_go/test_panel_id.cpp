@@ -17,8 +17,7 @@ std::string update_frame(Rig& rig) {
 
 }
 
-// A pilot can only read UNLISTED on the self-test page, so the bytes must reach the briefing app.
-TEST_CASE("panel: the phone is told the 21 bytes an unlisted panel answered") {
+TEST_CASE("panel: the phone is told the 21 bytes of a panel the self test can only call unlisted") {
     Rig rig;
     parts::PanelId unlisted{{0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA},
                             {0xBB, 0xCC, 0xDD, 0xEE, 0xFF, 0x01, 0x02, 0x03, 0x04, 0x05},
