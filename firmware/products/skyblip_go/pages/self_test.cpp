@@ -27,10 +27,10 @@ void leaders(ui::Canvas& canvas, int from_x, int to_x, int y) {
     for (int x = from_x; x < to_x; x += 2 * kCellWidth) canvas.draw_text(x, y, ".", true, 1);
 }
 
-const char* bravo_verdict(comms::BravoState state) {
+const char* bravo_verdict(comms::BravoState state, BravoLink link) {
     if (state == comms::BravoState::Unpaired) return "";
-    if (comms::relaying(state)) return "ON";
-    return bravo_word(state);
+    if (const char* word = bravo_word(state, link)) return word;
+    return "ON";
 }
 
 void named_row(ui::Canvas& canvas, int y, const char* name, const char* mark) {
@@ -45,7 +45,7 @@ void bravo_row(ui::Canvas& canvas, int y, const SelfTestSnapshot& snapshot) {
     int written = format_string(name, "BRAVO ");
     written += format_hex(name + written, snapshot.bravo_tag, 4);
     name[written] = 0;
-    named_row(canvas, y, name, bravo_verdict(snapshot.bravo));
+    named_row(canvas, y, name, bravo_verdict(snapshot.bravo, snapshot.bravo_link));
 }
 
 }

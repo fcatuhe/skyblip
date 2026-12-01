@@ -4,9 +4,12 @@
 #include <cstdint>
 
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pages/no_tx.h"
 #include "products/skyblip_go/settings.h"
 
 namespace skyblip::go {
+
+constexpr int kSixPackMarks = 2;
 
 struct SixPackSnapshot {
     bool fix_valid{false};
@@ -22,6 +25,7 @@ struct SixPackSnapshot {
     int16_t lateral_mg{0};
     bool inclinometer_fitted{false};
     bool lateral_valid{false};
+    CornerPatch marks[kSixPackMarks]{};
 };
 
 void draw_sixpack(ui::Canvas& canvas, const SixPackSnapshot& snapshot);

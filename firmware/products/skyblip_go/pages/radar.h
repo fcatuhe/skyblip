@@ -11,6 +11,7 @@
 #include "core/units/units.h"
 #include "products/skyblip_go/glass.h"
 #include "products/skyblip_go/pages/page.h"
+#include "products/skyblip_go/pairing.h"
 #include "products/skyblip_go/settings.h"
 
 namespace skyblip::go {
@@ -58,6 +59,7 @@ struct RadarSnapshot {
     bool battery_low{false};
     std::optional<uint8_t> off_in_min{};
     comms::BravoState bravo{comms::BravoState::Unpaired};
+    BravoLink bravo_link{BravoLink::Down};
     bool bravo_battery_low{false};
     std::optional<uint8_t> bravo_battery_percent{};
     int bearingless_count{0};

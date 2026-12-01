@@ -346,6 +346,7 @@ TEST_CASE("self-test page: a paired Go lists its Bravo by tag under the bus, and
     for (const Row row : {Row{skyblip::comms::BravoState::Waiting, "NO LINK"},
                           Row{skyblip::comms::BravoState::Live, "ON"},
                           Row{skyblip::comms::BravoState::CellLow, "ON"},
+                          Row{skyblip::comms::BravoState::Untimed, "ON"},
                           Row{skyblip::comms::BravoState::FindsFix, "FINDS FIX"},
                           Row{skyblip::comms::BravoState::LinkDown, "NO LINK"},
                           Row{skyblip::comms::BravoState::ReceiverDown, "RX DOWN"},
@@ -357,6 +358,24 @@ TEST_CASE("self-test page: a paired Go lists its Bravo by tag under the bus, and
         draw_self_test(canvas, snapshot);
         CHECK(reads_at(canvas, kSelfTestLeftX, self_test_row_y(3), "BRAVO 3F2A"));
         CHECK(row_reads(canvas, 3, row.verdict));
+    }
+}
+
+TEST_CASE("self-test page: a Bravo whose link the Go refused reads UPDATE, not NO LINK") {
+    const SelfTestPart parts[] = {{"RADIO", PartState::Pass}, {"LINK", PartState::Pass, "BLE"}};
+    const uint8_t found[] = {0x76};
+    const char* const roles[] = {"BARO"};
+    SelfTestSnapshot snapshot = page(parts, 2, true);
+    snapshot.i2c_addresses = found;
+    snapshot.i2c_roles = roles;
+    snapshot.i2c_address_count = 1;
+    snapshot.bravo_tag = 0x3F2A;
+    snapshot.bravo = skyblip::comms::BravoState::LinkDown;
+    for (const BravoLink link : {BravoLink::Unsupported, BravoLink::Narrow}) {
+        snapshot.bravo_link = link;
+        Glass canvas;
+        draw_self_test(canvas, snapshot);
+        CHECK(row_reads(canvas, 3, "UPDATE"));
     }
 }
 

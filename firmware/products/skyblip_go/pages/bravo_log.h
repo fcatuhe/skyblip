@@ -6,11 +6,13 @@
 #include "core/comms/peer.h"
 #include "products/skyblip_go/bravo_log.h"
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pairing.h"
 
 namespace skyblip::go {
 
 struct BravoLogSnapshot {
     comms::BravoState state{comms::BravoState::Unpaired};
+    BravoLink link{BravoLink::Down};
     uint16_t tag{0};
     const comms::PeerHealth* health{nullptr};
     uint32_t folded{0};
