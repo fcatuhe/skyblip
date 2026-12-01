@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pages/bravo_corner.h"
 #include "products/skyblip_go/pairing.h"
 
 namespace skyblip::go {
@@ -22,6 +23,7 @@ struct BravoView {
 
 struct BravoSnapshot {
     BravoView view{};
+    BravoCorner corner{};
     int focus{0};
     bool confirming{false};
     bool unpairing{false};

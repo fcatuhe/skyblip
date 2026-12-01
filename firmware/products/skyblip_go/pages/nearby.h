@@ -9,6 +9,7 @@
 #include "core/traffic/bearingless.h"
 #include "core/traffic/range.h"
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pairing.h"
 #include "products/skyblip_go/settings.h"
 
 namespace skyblip::go {
@@ -25,6 +26,7 @@ struct NearbyGo {
 
 struct NearbyBravo {
     comms::BravoState state{comms::BravoState::Unpaired};
+    BravoLink link{BravoLink::Down};
     std::optional<uint8_t> battery_percent{};
     bool charging{false};
     bool charged{false};
