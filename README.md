@@ -1,18 +1,102 @@
+<p align="center">
+  <a href="https://skyblip.eu"><img src="server/content_images/share/tango.jpg" width="640" alt="skyBlip Tango: a LilyGO T-Echo running skyBlip Go beside a SenseCAP MeshTracker X1 running skyBlip Bravo, receiving ADS-B, ADS-L and FLARM"></a>
+</p>
+
 # skyBlip
 
-Open-source electronic conspicuity for general aviation: [ADS-L 4 SRD-860](https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r) for aircraft (skyBlip) and ground stations (skyPost).
+**Nearby traffic, in your pocket.**
 
-## What it does
+skyBlip is open-source firmware that shows nearby aircraft on a pocket screen or in your navigation app. With a skyBlip Go, you can also broadcast your position to pilots with compatible receivers. You pay only for the hardware (from EUR 68 for a Go), with free software and updates and no subscription.
 
-[`docs/behavior.md`](docs/behavior.md) lists the main claims the firmware makes about itself, straight from the host test suite that checks them. It links one page per area of the tree, under [`docs/behavior/`](docs/behavior), with every claim under the test file that checks it. It is generated, so it cannot describe a behavior that stopped being true.
+[Website](https://skyblip.eu) · [Try the simulator](https://skyblip.eu/try) · [Buy](https://skyblip.eu/buy) · [Install](https://skyblip.eu/install) · [Guides](https://skyblip.eu/guides) · [Blog](https://skyblip.eu/blog)
 
-[`docs/adsl-conformance.md`](docs/adsl-conformance.md) lists each clause of ADS-L 4 SRD-860 Issue 2 in the specification's order, with the cases that pass and the reasons for skips. It is the test report the ADS-L declaration of conformity attaches. [`docs/adsb-conformance.md`](docs/adsb-conformance.md) reports the same evidence for the receive-side clauses of RTCA DO-260B draft 4.2 that the Bravo suite reads.
+[![Latest firmware](https://img.shields.io/github/v/release/fcatuhe/skyblip?label=firmware)](https://github.com/fcatuhe/skyblip/releases/latest) [![firmware CI](https://github.com/fcatuhe/skyblip/actions/workflows/firmware.yml/badge.svg?branch=main)](https://github.com/fcatuhe/skyblip/actions/workflows/firmware.yml) [![server CI](https://github.com/fcatuhe/skyblip/actions/workflows/server.yml/badge.svg?branch=main)](https://github.com/fcatuhe/skyblip/actions/workflows/server.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[`docs/tuning.md`](docs/tuning.md) is the other half: every number that behavior is tuned by, with the line of source that justifies it. Also generated, from the constants themselves.
+## Choose your device
 
-## The hardware
+What you see depends on what the other aircraft transmits. These are the three kinds of signals skyBlip can receive:
 
-skyBlip runs on the LilyGO T-Echo: a T-Echo Plus, the reference board for the tracker, is a skyBlip Go+, and a plain T-Echo, without the inertial unit, the buzzer and the vibration motor, is a skyBlip Go. skyBlip Bravo is a Seeed SenseCAP MeshTracker X1 that will run skyBlip firmware as a receive-only ADS-B 1090 MHz receiver. The X1 is on sale with Meshtastic, and the Bravo firmware is in development: [skyblip.eu/bravo](https://skyblip.eu/bravo). A Go paired with a Bravo is a skyBlip Tango, and a Go+ paired with a Bravo a Tango+: [skyblip.eu/tango](https://skyblip.eu/tango). The devices after them are on [skyblip.eu/roadmap](https://skyblip.eu/roadmap).
+- [ADS-L](https://skyblip.eu/blog/why-ads-l) is a low-power radio standard for sharing aircraft positions, backed by the European Union Aviation Safety Agency.
+- **FLARM** is a traffic warning system common in gliders and tow planes.
+- **ADS-B** is the system many aircraft transponders use to broadcast their position.
+
+| Device | What it does | Hardware | Guide price |
+|---|---|---|---|
+| [Go](https://skyblip.eu/go) | Broadcasts your position in ADS-L and shows ADS-L and FLARM traffic on its own e-paper screen. | LilyGO T-Echo | From EUR 68 |
+| [Go+](https://skyblip.eu/buy) | Does what Go does and adds sound and vibration to its alerts, plus a sensor that measures g-forces. | LilyGO T-Echo Plus | From EUR 96 |
+| [Bravo](https://skyblip.eu/bravo) | Sends ADS-B traffic to a navigation app over Bluetooth. It has no screen and sounds and vibrates on an alert. | Seeed SenseCAP MeshTracker X1 | USD 55.95 from Seeed Studio, delivered to France |
+| [Tango](https://skyblip.eu/tango) | Pairs a Go or Go+ with a Bravo to show ADS-L, FLARM and ADS-B on one screen. | T-Echo or T-Echo Plus and a MeshTracker X1 | Go or Go+ price plus USD 55.95 |
+
+For Go or Go+, choose the [868 MHz model with a BME280 barometer](https://skyblip.eu/buy). Go receives FLARM but does not transmit it or replace your FLARM.
+
+Bravo receives ADS-B directly at 1090 MHz. It detects Mode S transponders too, but Mode S alone gives no position. Bravo does not receive ADS-L or FLARM or transmit your position.
+
+[Check who can see your Go](https://skyblip.eu/blog/who-sees-ads-l) or [compare skyBlip with other traffic systems](https://skyblip.eu/compare).
+
+## What a Go does in flight
+
+<img align="right" width="160" src="server/content_images/pages/skyblip-go/radar.png" alt="Go radar with your aircraft in the centre and three nearby aircraft marked above, below and at your level">
+
+- **Shows where to look.** Your track points up. Each symbol shows whether traffic is above, level with you or below. Its line shows where it will be in a minute if it holds its track.
+- **Flashes on the side of the traffic.** When traffic is within 3 km horizontally and 300 m vertically, the quarter of the screen facing it flashes.
+- **Broadcasts your position every second.** ADS-L works directly between aircraft, with no mobile network.
+- **Shares the same traffic over Bluetooth.** See it in SDVFR Next, SkyDemon, ForeFlight and other compatible apps.
+
+<br clear="right">
+
+[See all Go features](https://skyblip.eu/go).
+
+## Get started
+
+1. [Try the radar in your browser](https://skyblip.eu/try). Switch between Go and Tango to see what Bravo adds.
+2. [Get the hardware](https://skyblip.eu/buy). Check the model and sellers for your country.
+3. [Install the firmware](https://skyblip.eu/install). Plug in a USB-C data cable and open Briefing, the browser installer, in Chrome or Edge on a computer. A new Go activates without an account.
+4. [Fly with it](https://skyblip.eu/guides). Follow the first steps for your device before you take off.
+
+François Catuhe builds skyBlip on community work. Start [inside the repository](#inside-the-repository) to find the code and build instructions.
+
+**Keep looking outside.** skyBlip is an uncertified aid to visual lookout. Air traffic control radar does not show ADS-L. skyBlip does not replace a required transponder.
+
+> Safety isn't a premium feature. Our safety features for recreational flying and air sports stay open source and free.
+
+[Read the pledge](https://skyblip.eu/about#pledge).
+
+## Inside the repository
+
+| Directory | What lives there |
+|---|---|
+| [`firmware/`](firmware) | the C++ tree: `core/`, `disciplines/`, `ui/`, `ports/`, the Zephyr platform, the host test suite, and the simulator's world |
+| [`server/`](server) | [skyblip.eu](https://skyblip.eu), public content and the device tools under `/briefing`, served by Rails ([`server/README.md`](server/README.md)) |
+| [`docs/`](docs) | the generated behavior and tuning indexes, the conformance reports and the [release process](docs/releases.md) |
+| `schemas/`, `scripts/`, `lib/` | the wire schemas, and the build and release tooling and its Ruby logic |
+
+The firmware and the server share a tree so that a change in behavior and the page documenting it can land in one commit. They do not share a build: each has its own workflow, gated on the paths it owns.
+
+A doc's file name is lowercase kebab-case, as `docs/adsl-conformance.md`. Only a file that a tool looks up by name keeps its capitals: `README.md`, `NOTICE.md`, `LICENSE` and `SKILL.md`.
+
+### What the firmware claims, with the tests that prove it
+
+- [`docs/behavior.md`](docs/behavior.md) lists the main claims the firmware makes about itself, straight from the host test suite that checks them. It links one page per area of the tree, under [`docs/behavior/`](docs/behavior), with every claim under the test file that checks it. It is generated, so it cannot describe a behavior that stopped being true.
+- [`docs/adsl-conformance.md`](docs/adsl-conformance.md) lists each clause of ADS-L 4 SRD-860 Issue 2 in the specification's order, with the cases that pass and the reasons for skips. It is the test report the ADS-L declaration of conformity attaches ([skyblip.eu/ads-l/conformity](https://skyblip.eu/ads-l/conformity)). [`docs/adsb-conformance.md`](docs/adsb-conformance.md) reports the same evidence for the receive-side clauses of RTCA DO-260B draft 4.2 that the Bravo suite reads.
+- [`docs/tuning.md`](docs/tuning.md) lists every number that behavior is tuned by, with the line of source that justifies it. It is generated too, from the constants themselves.
+
+### Building
+
+The host test suite needs nothing but a C++ compiler: `make -C firmware test`. The browser simulator builds with `make -C firmware browser`, which installs the pinned Emscripten on first use (`scripts/emsdk.rb`).
+
+The device image is built off a committed ref, `main` by default, into `builds/`:
+
+```sh
+scripts/build_local.sh                          # skyblip_go
+scripts/build_local.sh skyblip_go skyblip_bravo
+SKYBLIP_REF=HEAD scripts/build_local.sh skyblip_bravo
+```
+
+The first run needs `cmake ninja dtc gperf ruby`, then bootstraps a Zephyr workspace under `~/.cache/skyblip/west` and installs the SDK under `~/.local/opt`.
+
+CI builds every image too, signs it with a key that decides which units it can update, and publishes it on the Releases page. [`docs/releases.md`](docs/releases.md) explains the keys, what each release holds and which unit takes which image.
+
+### The reference hardware
 
 <img align="right" width="122" alt="skyBlip Go+: white T-Echo Plus with its antenna, skyBlip shown on the e-paper screen" src="https://github.com/fcatuhe/skyblip/raw/4f44ff307a161aadb9ce767cb732e3f13576e5b1/readme/01-skyblip-go-techo.jpg">
 
@@ -31,41 +115,7 @@ skyBlip runs on the LilyGO T-Echo: a T-Echo Plus, the reference board for the tr
 
 <br clear="right">
 
-## The tree
-
-| Directory | What lives there |
-|---|---|
-| [`firmware/`](firmware) | the C++ tree: `core/`, `disciplines/`, `ui/`, `ports/`, the Zephyr platform, the host test suite, and the simulator's world |
-| [`server/`](server) | [skyblip.eu](https://skyblip.eu), public content and the device tools under `/briefing`, served by Rails on crooz |
-| `docs/`, `schemas/`, `scripts/`, `lib/` | the generated behavior and tuning indexes, the conformance reports, the wire schemas, and the build and release tooling and its Ruby logic |
-
-The firmware and the server share a tree so that a change in behavior and the page documenting it can land in one commit. They do not share a build: each has its own workflow, gated on the paths it owns. Firmware releases include the browser simulator runtime. Rails discovers releases through separate Turbo Frame requests, so publishing firmware does not redeploy the server.
-
-A doc's file name is lowercase kebab-case, as `docs/adsl-conformance.md`. Only a file that a tool looks up by name keeps its capitals: `README.md`, `NOTICE.md`, `LICENSE` and `SKILL.md`.
-
-## Building
-
-The host test suite needs nothing but a C++ compiler: `make -C firmware test`. The browser simulator builds with `make -C firmware browser`, which installs the pinned Emscripten on first use (`scripts/emsdk.rb`).
-
-The device image is built off a committed ref, `main` by default, into `builds/`:
-
-```
-scripts/build_local.sh                          # skyblip_go
-scripts/build_local.sh skyblip_go skyblip_bravo
-SKYBLIP_REF=HEAD scripts/build_local.sh skyblip_bravo
-```
-
-The first run needs `cmake ninja dtc gperf ruby`, then bootstraps a Zephyr workspace under `~/.cache/skyblip/west` and installs the SDK under `~/.local/opt`.
-
-CI builds it too, and which key signs it decides which units it can update over Bluetooth ([`firmware/keys/`](firmware/keys)):
-
-- a pull request: a key made for the run, so the build is proven and the image updates nothing;
-- `main`, or a branch run by hand: the development key, published by [`firmware.yml`](.github/workflows/firmware.yml) as one pre-release on the Releases page, `dev-<build number>` for `main` (the last three kept) and `dev-<build number>-<branch>` for a branch (its newest kept until its pull request closes);
-- a `v*` tag on `main`: the production key, after an approval, into a draft release ([`release.yml`](.github/workflows/release.yml)). The tag must equal [`firmware/VERSION`](firmware/VERSION), the one firmware version every product carries. The draft lists every pull request since the last release that touched the firmware under What's new and Nouveautés, for the owner to prune, rewrite for pilots and translate before publishing.
-
-Each release holds every product's images, named `skyblip-<product>-<version or dev tag>`, with the simulator, a `NOTICE.md` that holds the third-party notices and every license text, and a `SHA256SUMS` over all of them. A production release adds `PROTOCOLS.md`, the radio protocol versions each product carries and the specification each implements, and a pre-release puts them in its notes. A product with no sensor hub has no `.full.signed.bin`.
-
-The build number after the `+` is the commit count. A unit on the production key refuses an image older than the one it runs, so it only goes up or installs the same version again. A unit on the development key takes any development image, older ones included. Drag-and-drop of a `.uf2` takes either anywhere. A `.uf2` built before November 15, 2026 can hang a unit that has installed an update over Bluetooth, in its bootloader with the LED steady. Dropping a current `.uf2` recovers it, because each one now blanks the sector where MCUboot keeps its swap status (`scripts/mkuf2.py`).
+A plain T-Echo, without the inertial unit, the buzzer and the vibration motor, is a skyBlip Go. Bravo runs on the Seeed SenseCAP MeshTracker X1 ([skyblip.eu/bravo](https://skyblip.eu/bravo)). The devices after them, a panel unit and the skyPost ground stations, are on [skyblip.eu/roadmap](https://skyblip.eu/roadmap).
 
 ## Identifiers
 
@@ -90,6 +140,8 @@ Some of what this tree compiles in names skyBlip and nobody else. A product buil
 | MCUboot image vendor name `skyblip.eu` | `CONFIG_MCUBOOT_IMGTOOL_UUID_VID_NAME` in `firmware/products/common/prj.conf` | sets its own domain, from which imgtool derives the image's vendor UUID |
 | The skyblip.eu server key, id `8c06724d` | `firmware/keys/server.pub`, compiled in by `firmware/cmake/skyblip.cmake` | runs its own activation server with its own key, or leaves `CONFIG_SKYBLIP_ACTIVATION` off |
 
+The [MIT license post](https://skyblip.eu/blog/mit-license) explains why the code is free to reuse and the names are not.
+
 ## Acknowledgements
 
 skyBlip stands on a decade of open work by the free-flight community. Thanks to the authors of the projects we learned from while building it:
@@ -97,6 +149,7 @@ skyBlip stands on a decade of open work by the free-flight community. Thanks to 
 - **Paweł Jałocha**: the ADS-L reference implementation and [nrf52-ogn-tracker](https://github.com/pjalocha/nrf52-ogn-tracker)
 - **Linar Yusupov**: [SoftRF](https://github.com/lyusupov/SoftRF)
 - **Moshe Braner**: the [SoftRF fork](https://github.com/moshe-braner/SoftRF)
+- **Perry Casson**: [cb-tfc](https://github.com/perryc/cb-tfc), and his work on the MeshTracker X1 to receive ADS-B positions
 - **John McNelly**, Pants for Birds: [ADSBee](https://github.com/PantsForBirds/adsbee), the open-source ADS-B receiver
 
 ## License
