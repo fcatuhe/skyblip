@@ -93,6 +93,29 @@ TEST_CASE("radio verdicts: a message type this firmware does not implement says 
     CHECK(heard_verdict(rig) == radio::Verdict::Unsupported);
 }
 
+TEST_CASE("radio verdicts: an ALP-TAS version we do not read is a dialect, not a failure") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    fly(rig, rig.now_ms, 3);
+    const uint32_t bad_before = rig.state().air.rx_bad;
+
+    const model::Ownship& own = rig.state().own;
+    uint8_t frame[alptas::kFrameBytes];
+    REQUIRE(simulator::alptas_encode(frame, target(own), own.utc_s) == Status::Ok);
+    frame[7] = static_cast<uint8_t>((frame[7] & 0xF0) | 4);
+    alptas::set_crc(frame);
+
+    hear_alptas(rig, frame);
+    settle(rig, rig.now_ms);
+
+    const radio::Entry* entry = heard_entry(rig);
+    REQUIRE(entry != nullptr);
+    CHECK(entry->verdict == radio::Verdict::Unsupported);
+    CHECK(entry->address == 0xC5D804);
+    CHECK(rig.state().air.rx_type == 1);
+    CHECK(rig.state().air.rx_bad == bad_before);
+}
+
 TEST_CASE("radio verdicts: a frame the plausibility gate refuses is still a decode failure") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

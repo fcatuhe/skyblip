@@ -179,26 +179,35 @@ TEST_CASE("alptas: the decrypt gate rejects a frame with one byte changed") {
     for (int i = 0; i < kDataBytes; i++) {
         uint8_t bad[kFrameBytes];
         std::memcpy(bad, frame, sizeof(bad));
-        bad[i] = static_cast<uint8_t>(bad[i] ^ 0x5A);
+        const uint8_t outside_header = i == 3 ? 0xF0 : i == 6 ? 0xC0 : i == 7 ? 0xF0 : 0x5A;
+        bad[i] = static_cast<uint8_t>(bad[i] ^ outside_header);
         set_crc(bad);
         REQUIRE(crc_ok(bad));
         Position got;
         CAPTURE(i);
-        CHECK(decode(bad, kUtcS, 480000000, 87000000, got) != Status::Ok);
+        CHECK(decode(bad, kUtcS, 480000000, 87000000, got) == Status::Invalid);
     }
 }
 
-TEST_CASE("alptas: the decrypt gate rejects random frames") {
+TEST_CASE("alptas: a random frame with a readable header passes the gate about one time in 190") {
     wire::Random random(0xA1B2C3D4);
     int accepted = 0;
-    for (int trial = 0; trial < 500; trial++) {
+    int refused = 0;
+    for (int trial = 0; trial < 50000; trial++) {
         uint8_t frame[kFrameBytes];
         for (int i = 0; i < kDataBytes; i++) frame[i] = static_cast<uint8_t>(random.next() >> 9);
+        frame[3] = static_cast<uint8_t>((frame[3] & 0xF0) | kMessageTypePosition);
+        frame[6] = static_cast<uint8_t>(frame[6] & 0xC0);
+        frame[7] = static_cast<uint8_t>((frame[7] & 0xF0) | kVersion3);
         set_crc(frame);
         Position got;
-        if (decode(frame, kUtcS, 480000000, 87000000, got) == Status::Ok) accepted++;
+        const Status decoded = decode(frame, kUtcS, 480000000, 87000000, got);
+        if (decoded == Status::Ok) accepted++;
+        if (decoded == Status::Invalid) refused++;
     }
-    CHECK(accepted == 0);
+    CHECK(accepted >= 210);
+    CHECK(accepted <= 310);
+    CHECK(accepted + refused == 50000);
 }
 
 TEST_CASE("alptas: a non-position message type is not decoded as traffic") {
@@ -208,6 +217,32 @@ TEST_CASE("alptas: a non-position message type is not decoded as traffic") {
     set_crc(frame);
     Position got;
     CHECK(decode(frame, kUtcS, 480000000, 87000000, got) == Status::Unsupported);
+}
+
+TEST_CASE("alptas: a version or sub-type other than the one we read is refused before any key") {
+    for (const uint8_t version : {2, 4, 11}) {
+        CAPTURE(int(version));
+        uint8_t frame[kFrameBytes];
+        encoded(frame);
+        frame[7] = static_cast<uint8_t>((frame[7] & 0xF0) | version);
+        set_crc(frame);
+        Position got;
+        uint32_t keyed = 0;
+        CHECK(decode(frame, kUtcS, 480000000, 87000000, got) == Status::Unsupported);
+        CHECK(keyed_second(frame, kUtcS + 18, keyed) == Status::Unsupported);
+    }
+
+    for (const uint8_t subtype_bit : {0x01, 0x20}) {
+        CAPTURE(int(subtype_bit));
+        uint8_t frame[kFrameBytes];
+        encoded(frame);
+        frame[6] = static_cast<uint8_t>(frame[6] | subtype_bit);
+        set_crc(frame);
+        Position got;
+        uint32_t keyed = 0;
+        CHECK(decode(frame, kUtcS, 480000000, 87000000, got) == Status::Unsupported);
+        CHECK(keyed_second(frame, kUtcS + 18, keyed) == Status::Unsupported);
+    }
 }
 
 TEST_CASE("alptas: a position that unwraps past the pole or the antimeridian is not a target") {
@@ -309,6 +344,8 @@ TEST_CASE("alptas: a second further out than a clock can plausibly be is not sea
     uint8_t noise[kFrameBytes];
     for (int i = 0; i < kDataBytes; i++) noise[i] = static_cast<uint8_t>(i * 37 + 11);
     noise[3] = static_cast<uint8_t>((noise[3] & 0xF0) | kMessageTypePosition);
+    noise[6] = static_cast<uint8_t>(noise[6] & 0xC0);
+    noise[7] = static_cast<uint8_t>((noise[7] & 0xF0) | kVersion3);
     set_crc(noise);
     CHECK(keyed_second(noise, kUtcS, keyed) == Status::Invalid);
 
