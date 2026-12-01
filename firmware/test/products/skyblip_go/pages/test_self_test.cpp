@@ -346,6 +346,7 @@ TEST_CASE("self-test page: a paired Go lists its Bravo by tag under the bus, and
     for (const Row row : {Row{skyblip::comms::BravoState::Waiting, "NO LINK"},
                           Row{skyblip::comms::BravoState::Live, "ON"},
                           Row{skyblip::comms::BravoState::CellLow, "ON"},
+                          Row{skyblip::comms::BravoState::Untimed, "ON"},
                           Row{skyblip::comms::BravoState::FindsFix, "FINDS FIX"},
                           Row{skyblip::comms::BravoState::LinkDown, "NO LINK"},
                           Row{skyblip::comms::BravoState::ReceiverDown, "RX DOWN"},

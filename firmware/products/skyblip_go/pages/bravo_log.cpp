@@ -27,7 +27,7 @@ constexpr int kRightEnd = column_x(32);
 const char* state_word(comms::BravoState state, BravoLink link) {
     if (state == comms::BravoState::Unpaired) return "NOT PAIRED";
     if (const char* word = bravo_word(state, link)) return word;
-    return comms::relaying(state) ? "LIVE" : nullptr;
+    return "LIVE";
 }
 
 const char* verdict_word(BravoVerdict verdict) {

@@ -30,7 +30,7 @@ void leaders(ui::Canvas& canvas, int from_x, int to_x, int y) {
 const char* bravo_verdict(comms::BravoState state, BravoLink link) {
     if (state == comms::BravoState::Unpaired) return "";
     if (const char* word = bravo_word(state, link)) return word;
-    return comms::relaying(state) ? "ON" : nullptr;
+    return "ON";
 }
 
 void named_row(ui::Canvas& canvas, int y, const char* name, const char* mark) {
