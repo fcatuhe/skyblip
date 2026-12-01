@@ -1,26 +1,15 @@
 require "test_helper"
+require_relative "../../../test_helpers/analytics_test_helper"
 
 class Analytics::Visit::ComputeJobTest < ActiveJob::TestCase
-  def setup
-    Ahoy::Event.delete_all
-    Ahoy::Visit.delete_all
-    Analytics::Visit.delete_all
-  end
+  include AnalyticsTestHelper
+
+  setup { clear_analytics }
 
   test "perform creates analytics visit record" do
-    visit = Ahoy::Visit.create!(
-      visit_token: "visit-1",
-      visitor_token: "visitor-1",
-      started_at: Time.zone.parse("2026-01-15 10:00:00"),
-      landing_page: "/home"
-    )
+    visit = create_visit("visit-1", "visitor-1", landing_page: "/home")
 
-    Ahoy::Event.create!(
-      name: "$view",
-      time: visit.started_at + 1.minute,
-      visit_id: visit.id,
-      properties: { "page" => "/home" }
-    )
+    create_pageview(visit, "/home", offset: 1.minute)
 
     Analytics::Visit::ComputeJob.perform_now(visit)
 
@@ -31,11 +20,7 @@ class Analytics::Visit::ComputeJobTest < ActiveJob::TestCase
   end
 
   test "compute_later enqueues job" do
-    visit = Ahoy::Visit.create!(
-      visit_token: "visit-1",
-      visitor_token: "visitor-1",
-      started_at: Time.zone.parse("2026-01-15 10:00:00")
-    )
+    visit = create_visit("visit-1", "visitor-1")
 
     assert_enqueued_with(job: Analytics::Visit::ComputeJob, args: [ visit ]) do
       Analytics::Visit.compute_later(visit)

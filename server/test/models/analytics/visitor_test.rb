@@ -1,14 +1,13 @@
 require "test_helper"
+require_relative "../../test_helpers/analytics_test_helper"
 
 class Analytics::VisitorTest < ActiveSupport::TestCase
-  def setup
-    Ahoy::Event.delete_all
-    Ahoy::Visit.delete_all
-    Analytics::Visit.delete_all
+  include AnalyticsTestHelper
 
-    @visit_one = Ahoy::Visit.create!(
-      visit_token: "visit-one",
-      visitor_token: "visitor-1",
+  def setup
+    clear_analytics
+
+    @visit_one = create_visit("visit-one", "visitor-1",
       user_id: 10,
       started_at: Time.zone.parse("2026-02-01 10:00:00"),
       landing_page: "/home",
@@ -18,12 +17,9 @@ class Analytics::VisitorTest < ActiveSupport::TestCase
       city: "Paris",
       browser: "Chrome",
       os: "macOS",
-      device_type: "Desktop"
-    )
+      device_type: "Desktop")
 
-    @visit_two = Ahoy::Visit.create!(
-      visit_token: "visit-two",
-      visitor_token: "visitor-1",
+    @visit_two = create_visit("visit-two", "visitor-1",
       user_id: 10,
       started_at: Time.zone.parse("2026-02-02 11:00:00"),
       landing_page: "/pricing",
@@ -33,27 +29,11 @@ class Analytics::VisitorTest < ActiveSupport::TestCase
       city: "Lyon",
       browser: "Firefox",
       os: "Windows",
-      device_type: "Desktop"
-    )
+      device_type: "Desktop")
 
-    Ahoy::Event.create!(
-      name: "$view",
-      time: @visit_one.started_at + 1.minute,
-      visit_id: @visit_one.id,
-      properties: { "page" => "/home", "utm_campaign" => "winter" }
-    )
-    Ahoy::Event.create!(
-      name: "signup",
-      time: @visit_one.started_at + 2.minutes,
-      visit_id: @visit_one.id,
-      properties: { "plan" => "pro" }
-    )
-    Ahoy::Event.create!(
-      name: "$view",
-      time: @visit_two.started_at + 1.minute,
-      visit_id: @visit_two.id,
-      properties: { "page" => "/pricing" }
-    )
+    create_event(@visit_one, "$view", offset: 1.minute, properties: { "page" => "/home", "utm_campaign" => "winter" })
+    create_event(@visit_one, "signup", offset: 2.minutes, properties: { "plan" => "pro" })
+    create_pageview(@visit_two, "/pricing", offset: 1.minute)
 
     compute_all
   end
@@ -69,12 +49,7 @@ class Analytics::VisitorTest < ActiveSupport::TestCase
   end
 
   test "pagehide computes visible duration from first event" do
-    Ahoy::Event.create!(
-      name: "$pagehide",
-      time: @visit_one.started_at + 5.minutes,
-      visit_id: @visit_one.id,
-      properties: { "page" => "/home" }
-    )
+    create_event(@visit_one, "$pagehide", offset: 5.minutes, properties: { "page" => "/home" })
     compute_all
 
     visitor = Analytics::Visitor.new(visitor_token: "visitor-1")
@@ -102,10 +77,10 @@ class Analytics::VisitorTest < ActiveSupport::TestCase
   end
 
   test "metadata names every user the visitor signed in as" do
-    auth_first = Ahoy::Visit.create!(visit_token: "visit-auth-first", visitor_token: "visitor-mixed", user_id: 30, started_at: Time.zone.parse("2026-02-01 09:00:00"))
-    auth_second = Ahoy::Visit.create!(visit_token: "visit-auth-second", visitor_token: "visitor-mixed", user_id: 20, started_at: Time.zone.parse("2026-02-01 12:00:00"))
-    Ahoy::Event.create!(name: "$view", time: auth_first.started_at + 1.minute, visit_id: auth_first.id, properties: { "page" => "/home" })
-    Ahoy::Event.create!(name: "$view", time: auth_second.started_at + 1.minute, visit_id: auth_second.id, properties: { "page" => "/dashboard" })
+    auth_first = create_visit("visit-auth-first", "visitor-mixed", user_id: 30, started_at: Time.zone.parse("2026-02-01 09:00:00"))
+    auth_second = create_visit("visit-auth-second", "visitor-mixed", user_id: 20, started_at: Time.zone.parse("2026-02-01 12:00:00"))
+    create_pageview(auth_first, "/home", offset: 1.minute)
+    create_pageview(auth_second, "/dashboard", offset: 1.minute)
     compute_all
 
     visitor = Analytics::Visitor.new(visitor_token: "visitor-mixed")
@@ -114,8 +89,8 @@ class Analytics::VisitorTest < ActiveSupport::TestCase
   end
 
   test "all visits are included regardless of date" do
-    outside_visit = Ahoy::Visit.create!(visit_token: "visit-outside", visitor_token: "visitor-1", started_at: Time.zone.parse("2026-02-10 10:00:00"), landing_page: "/late")
-    Ahoy::Event.create!(name: "$view", time: outside_visit.started_at + 1.minute, visit_id: outside_visit.id, properties: { "page" => "/late" })
+    outside_visit = create_visit("visit-outside", "visitor-1", started_at: Time.zone.parse("2026-02-10 10:00:00"), landing_page: "/late")
+    create_pageview(outside_visit, "/late", offset: 1.minute)
     compute_all
 
     assert_equal 3, Analytics::Visitor.new(visitor_token: "visitor-1").metrics[:visits]
@@ -166,16 +141,11 @@ class Analytics::VisitorTest < ActiveSupport::TestCase
   end
 
   test "duration computation with visibility events" do
-    Ahoy::Event.create!(name: "$visibilitychange", time: @visit_one.started_at + 3.minutes, visit_id: @visit_one.id, properties: { "page" => "/home", "state" => "hidden" })
-    Ahoy::Event.create!(name: "$visibilitychange", time: @visit_one.started_at + 5.minutes, visit_id: @visit_one.id, properties: { "page" => "/home", "state" => "visible" })
-    Ahoy::Event.create!(name: "$pagehide", time: @visit_one.started_at + 7.minutes, visit_id: @visit_one.id, properties: { "page" => "/home" })
+    create_event(@visit_one, "$visibilitychange", offset: 3.minutes, properties: { "page" => "/home", "state" => "hidden" })
+    create_event(@visit_one, "$visibilitychange", offset: 5.minutes, properties: { "page" => "/home", "state" => "visible" })
+    create_event(@visit_one, "$pagehide", offset: 7.minutes, properties: { "page" => "/home" })
     compute_all
 
     assert_equal 240, Analytics::Visitor.new(visitor_token: "visitor-1").metrics[:visit_duration]
   end
-
-  private
-    def compute_all
-      Ahoy::Visit.find_each { |v| Analytics::Visit.compute_now(v) }
-    end
 end
