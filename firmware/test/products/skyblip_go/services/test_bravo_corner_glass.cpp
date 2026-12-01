@@ -72,6 +72,18 @@ TEST_CASE(
     CHECK(reads_in(on(flight, go::Page::BravoLog), "UPDATE", 100, 0, go::kGlassWidth, 12));
 }
 
+TEST_CASE("bravo corner glass: the BRAVO page says the corner's reason in place of CONNECTED") {
+    Flight flight;
+    flight.fly(3);
+    CHECK(reads_in(on(flight, go::Page::Bravo), "CONNECTED", 0, 0, go::kGlassWidth,
+                   go::kGlassHeight, 2));
+    flight.tango.bravo.health.status_fields =
+        "\"battery_percent\":9,\"charging\":false,\"power_level\":\"low\"";
+    flight.fly(2);
+    CHECK(reads_in(on(flight, go::Page::Bravo), "BAT 9%", 0, 0, go::kGlassWidth, go::kGlassHeight,
+                   2));
+}
+
 TEST_CASE("bravo corner glass: a live Bravo leaves the corner empty, and a low cell says so") {
     Flight flight;
     flight.fly(3);

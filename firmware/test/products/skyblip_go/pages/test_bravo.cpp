@@ -161,6 +161,25 @@ TEST_CASE("bravo page: a paired Go reads its Bravo's tag and whether it is conne
     CHECK(reads_pad_key(canvas, "KEEP"));
 }
 
+TEST_CASE("bravo page: a paired Go says what is wrong with its Bravo in place of CONNECTED") {
+    BravoSnapshot snapshot;
+    snapshot.view.paired = true;
+    snapshot.view.paired_tag = 0x3F2A;
+    snapshot.view.link = BravoLink::Up;
+    struct Case {
+        BravoCorner corner;
+        const char* status;
+    };
+    for (const Case& each : {Case{{comms::BravoState::LinkDown}, "NO LINK"},
+                             Case{{comms::BravoState::ReceiverDown}, "RX DOWN"},
+                             Case{{comms::BravoState::CellLow, true, 9}, "BAT 9%"},
+                             Case{{comms::BravoState::Live}, "CONNECTED"}}) {
+        CAPTURE(each.status);
+        snapshot.corner = each.corner;
+        CHECK(centred_reads(drawn(snapshot), each.status, kMenuScale));
+    }
+}
+
 TEST_CASE("bravo page: the notice of a pin Bravo does not hold says the Go dropped it too") {
     Glass canvas;
     draw_bravo_forgot_notice(canvas);

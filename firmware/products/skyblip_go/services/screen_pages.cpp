@@ -340,6 +340,7 @@ void ScreenService::render(uint32_t now_ms) {
         case Page::Bravo: {
             BravoSnapshot snapshot;
             snapshot.view = bravo_view();
+            snapshot.corner = bravo_corner();
             snapshot.focus = bravo_page_.focus();
             snapshot.confirming = bravo_page_.confirming();
             snapshot.unpairing = bravo_page_.unpairing();
