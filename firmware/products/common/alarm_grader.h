@@ -31,7 +31,9 @@ class AlarmGrader {
     void dismiss_announcement(uint32_t announcement) {
         if (announcement == call_.announcement) tracker_.dismiss();
     }
-    std::optional<uint32_t> dismissed_announcement() const { return follower_.dismissed(); }
+    std::optional<uint32_t> dismissed_announcement(uint32_t leader) const {
+        return follower_.dismissed(leader);
+    }
 
     int formation_members() const { return formation_.members(); }
 
