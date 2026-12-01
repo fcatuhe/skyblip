@@ -131,6 +131,17 @@ test('a connection names the keys the unit\'s bootloader verifies', async () => 
   unit.disconnect();
 });
 
+test('a connection names the bytes the unit\'s panel answered', async () => {
+  const panel = '00112233445566778899aabbccddeeff0102030405';
+  airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', panel }));
+  const journal = recorder();
+  const fleet = new Fleet({ journal });
+  const unit = await fleet.connectNew();
+  await settled(fleet, () => unit.state.running && journal.named('device.read').length);
+  assert.equal(journal.named('device.read')[0].panel, panel);
+  unit.disconnect();
+});
+
 test('a chooser closed with no pick is told, with the browser\'s words for why', async () => {
   airwaves();
   const journal = recorder();

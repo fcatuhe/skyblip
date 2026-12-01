@@ -55,8 +55,8 @@ device.drop_reported:
 device.read:
   group: Devices
   from: browser
-  keys: [product, variant, version, release, device_id, bluetooth_tag, running, track, image, key, bootloader_keys, imu, settings, swap_powered, trust, activated, flight, battery_percent, charging, power_level]
-  says: Once a connection has learned it, what the device runs and holds, its identity as its identity frame states it, product, variant, version, release build, DEVICEID and Bluetooth tag, absent on firmware without the frame, then its firmware, track, image state, the first four bytes of the signing key it runs as `key`, those of each key its bootloader verifies as `bootloader_keys`, motion sensor firmware, settings fallback, whether it trusts this browser, whether it is activated, its flight state and its battery.
+  keys: [product, variant, version, release, device_id, bluetooth_tag, running, track, image, key, bootloader_keys, imu, panel, settings, swap_powered, trust, activated, flight, battery_percent, charging, power_level]
+  says: Once a connection has learned it, what the device runs and holds, its identity as its identity frame states it, product, variant, version, release build, DEVICEID and Bluetooth tag, absent on firmware without the frame, then its firmware, track, image state, the first four bytes of the signing key it runs as `key`, those of each key its bootloader verifies as `bootloader_keys`, motion sensor firmware, the 21 bytes a Go's e-paper panel answers from its ID registers 0x2D and 0x2E as `panel`, absent on a Bravo and on firmware without the key, settings fallback, whether it trusts this browser, whether it is activated, its flight state and its battery.
   answers: Which firmware the fleet runs, how many units fell back on their settings or hold a reverted image, and what a unit was like when its pilot asked for help.
 device.noticed:
   group: Devices
