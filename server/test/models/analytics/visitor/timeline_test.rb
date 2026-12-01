@@ -1,11 +1,10 @@
 require "test_helper"
+require_relative "../../../test_helpers/analytics_test_helper"
 
 class Analytics::Visitor::TimelineTest < ActiveSupport::TestCase
-  def setup
-    Ahoy::Event.delete_all
-    Ahoy::Visit.delete_all
-    Analytics::Visit.delete_all
-  end
+  include AnalyticsTestHelper
+
+  setup { clear_analytics }
 
   test "first page shows only the first page of visits" do
     visit_day1 = create_visit("visit-d1", "visitor-pag", started_at: Time.zone.parse("2026-03-02 10:00:00"))
@@ -97,27 +96,4 @@ class Analytics::Visitor::TimelineTest < ActiveSupport::TestCase
     assert server_entries.any? { it.type == "signup" }
     assert server_entries.none? { it.type == "$view" }
   end
-
-  private
-
-    def create_visit(token, visitor_token, started_at:)
-      Ahoy::Visit.create!(visit_token: token, visitor_token: visitor_token, started_at: started_at)
-    end
-
-    def create_pageview(visit, path, offset:)
-      create_event(visit, "$view", offset: offset, properties: { "page" => path })
-    end
-
-    def create_event(visit, name, offset:, properties: {})
-      Ahoy::Event.create!(
-        name: name,
-        time: visit.started_at + offset,
-        visit_id: visit.id,
-        properties: properties
-      )
-    end
-
-    def compute_all
-      Ahoy::Visit.find_each { |v| Analytics::Visit.compute_now(v) }
-    end
 end
