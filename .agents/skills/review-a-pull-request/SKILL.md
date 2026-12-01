@@ -21,7 +21,7 @@ From the body, write down three lists before reading any code:
 
 - **Acknowledged:** every limit the author admits, such as "not tested on the bench", "intentional", "deferred" or "known". Never report these as findings. Name them in the summary.
 - **Claims:** every "fixes X", "now does Y" and every requirement of a closing issue. A claim the diff does not deliver is a finding at the severity of the bug it claims to fix.
-- **Previous review:** the newest review or comment on the pull request whose body holds `<!-- claude-review sha=`. If one exists and `git merge-base --is-ancestor <sha> HEAD` succeeds, look for new findings only in `git diff <sha>..HEAD`, and recheck each earlier finding against HEAD as fixed or still open. Never report an open earlier finding as new.
+- **Previous review:** the newest review or comment on the pull request whose body holds `<!-- claude-review sha=`. If one exists and `git merge-base --is-ancestor <sha> <headRefOid>` succeeds, look for new findings only in the hunks of `gh pr diff` that `git diff <sha> <headRefOid>` also changes. `HEAD` can be a merge with the base, and the author can merge the base into the branch, so a plain `git diff <sha>..HEAD` also holds the base's commits since the last review. Recheck each earlier finding against HEAD as fixed or still open. Never report an open earlier finding as new.
 
 ## 2. Read beyond the diff
 
