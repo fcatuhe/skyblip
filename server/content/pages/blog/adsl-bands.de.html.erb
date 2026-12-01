@@ -1,0 +1,154 @@
+---
+title: "ADS-L einfach erklärt: Wer hört wen?"
+nav_title: ADS-L einfach erklärt
+slug: blog/ads-l-einfach-erklaert
+description: "Warum ein Go ein FLARM-Segelflugzeug zeigt, das ihn nicht sieht, warum PilotAware auf einem anderen Band ist, und eine Bitte, damit sich alle hören."
+published_on: "2026-11-30"
+parent: blog
+updated_on: "2026-11-30"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 30. November 2026</p>
+  <h1>ADS-L einfach erklärt</h1>
+  <p class="lede">Ihr Go kann ein Segelflugzeug mit FLARM anzeigen, auch wenn das Segelflugzeug Sie nicht sieht. Zwei Grafiken erklären, warum: Die eine zeigt, wer was sendet und hört, die andere, wie das Funkmodul die Frequenz wechselt. Danach stellen wir eine Bitte, mit der sich alle gegenseitig hören könnten.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Was ADS-L macht</h2>
+  <h3>Jedes Luftfahrzeug meldet einmal pro Sekunde, wo es ist.</h3>
+  <p>Ein ADS-L-Gerät liest seine Position vom GPS und sendet sie per Funk, im Flug normalerweise einmal pro Sekunde. Jedes Gerät in der Nähe, das die Meldung hört, kann das Luftfahrzeug auf seinem Bildschirm anzeigen. Der Verkehr geht direkt von Luftfahrzeug zu Luftfahrzeug, ohne Internet. Die EASA veröffentlicht das Format, daher darf jeder ein Gerät bauen, das es nutzt.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wo es funkt</h2>
+  <h3>Zwei Bänder, drei Frequenzen.</h3>
+  <ul>
+    <li><strong>Das M-Band</strong> hat zwei Frequenzen, 868,2 und 868,4&nbsp;MHz. FLARM funkt bereits dort, und ADS-L funkt dort auch.</li>
+    <li><strong>Das O-Band</strong> hat eine Frequenz, 869,525&nbsp;MHz, die mit zwei Geschwindigkeiten genutzt wird. PilotAware sendet dort ADS-L mit der langsamen Geschwindigkeit. Bodenstationen senden dort mit der schnellen Geschwindigkeit einen Uplink mit dem Verkehr, den sie hören.</li>
+  </ul>
+  <p>Die meisten Geräte haben ein Funkmodul. Es hört jeweils auf einer Frequenz und mit einer Geschwindigkeit. Um eine Meldung zu hören, muss es auch ihr Format verstehen, FLARM oder ADS-L.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wer was sendet und hört</h2>
+  <h3>Sie sehen ein Luftfahrzeug, wenn es etwas sendet, das Ihr Gerät hört, auf demselben Band.</h3>
+  <%= render "shared/who_hears", id: "who-hears",
+        title: "Wer was sendet und hört",
+        description: "FLARM sendet FLARM im M-Band und hört dort FLARM, ADS-L je nach Modell kaum oder gar nicht. FLARM mit ADS-L sendet auch ADS-L. skyBlip Go sendet ADS-L im M-Band, hört dort FLARM und einen Teil von ADS-L und hört im O-Band den schnellen Uplink. PilotAware FX sendet und hört langsames ADS-L im O-Band. Eine Bodenstation mit ADS-L-Uplink hört beide Bänder und sendet den schnellen Uplink im O-Band.",
+        m_band: "M-Band", m_frequency: "868,2 und 868,4 MHz",
+        o_band: "O-Band", o_frequency: "869,525 MHz",
+        sends: "sendet", hears: "hört",
+        hears_part: "hört teilweise", hears_little: "je nach Modell kaum/nicht",
+        rows: [
+          { name: "FLARM", note: "die meisten Segler",
+            m: { sends: %w[FLARM], hears: %w[FLARM], hears_little: %w[ADS-L] } },
+          { name: "FLARM + ADS-L", note: "Lizenz oder ab Werk",
+            m: { sends: %w[FLARM ADS-L], hears: %w[FLARM], hears_little: %w[ADS-L] } },
+          { name: "skyBlip Go", note: "Leichtflugzeuge",
+            m: { sends: %w[ADS-L], hears: %w[FLARM], hears_part: %w[ADS-L] },
+            o: { hears: [ "Uplink schnell" ] } },
+          { name: "PilotAware FX", note: "in GB verbreitet",
+            o: { sends: [ "ADS-L langsam" ], hears: [ "ADS-L langsam" ] } },
+          { name: "Uplink-Station", note: "wo vorhanden",
+            m: { hears: %w[FLARM ADS-L] },
+            o: { sends: [ "Uplink schnell" ], hears: [ "ADS-L langsam" ] } }
+        ] %>
+  <ul>
+    <li><strong>Ein Go und ein Segelflugzeug mit FLARM hören sich ungleich.</strong> Der Go hört FLARM. Die meisten FLARM-Geräte hören ADS-L kaum oder gar nicht, daher sieht das Segelflugzeug den Go womöglich nicht.</li>
+    <li><strong>PilotAware und das M-Band treffen sich nicht.</strong> Beide sprechen vielleicht ADS-L, aber PilotAware funkt im O-Band, FLARM und der Go im M-Band.</li>
+    <li><strong>Eine Uplink-Station kann die Lücke schließen.</strong> Wo es eine gibt, hört sie beide Bänder und sendet den Verkehr mit der schnellen Geschwindigkeit weiter, die der Go hört.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Zwei Frequenzen, ein Funkmodul</h2>
+  <h3>Im M-Band wechseln die Meldungen zwischen 868,2 und 868,4&nbsp;MHz.</h3>
+  <p>FLARM sendet jede Position zweimal in derselben Sekunde: zuerst auf 868,2&nbsp;MHz, dann noch einmal auf 868,4&nbsp;MHz. Ein FLARM-Gerät mit einem Funkmodul folgt demselben Ablauf und hört deshalb immer eine der beiden Kopien.</p>
+  <p>ADS-L sendet jede Position einmal und wechselt die Frequenz von einer Meldung zur nächsten. Die Spezifikation legt nicht fest, wann in der Sekunde. Sendet ADS-L im FLARM-Takt, landet jede Position dort, wo ein Empfänger mit einem Funkmodul gerade hört. Sendet es zu beliebiger Zeit, landet etwa die Hälfte auf der anderen Frequenz und geht verloren. Deshalb hört der Go heute nur einen Teil des ADS-L um ihn herum. Wir hoffen, dass Issue&nbsp;3 von ADS-L alle Hersteller im M-Band auf ein Timing verpflichtet, das dem von FLARM entspricht.</p>
+  <%= render "shared/alternation", id: "alternation", separator: ",",
+        title: "Zwei Sekunden im M-Band",
+        description: "Über zwei Sekunden hört ein Empfänger mit einem Funkmodul wie FLARM in der ersten Hälfte jeder Sekunde auf 868,2 MHz und in der zweiten Hälfte auf 868,4 MHz. FLARM sendet jede Position auf beiden Frequenzen und wird daher immer gehört. ADS-L im FLARM-Takt sendet früh in der geraden Sekunde auf 868,2 MHz und spät in der ungeraden Sekunde auf 868,4 MHz, und beide werden gehört. ADS-L zu beliebiger Zeit sendet früh in der ungeraden Sekunde auf 868,4 MHz, während der Empfänger auf 868,2 MHz ist, und diese Position geht verloren.",
+        even_second: "gerade Sekunde", odd_second: "ungerade Sekunde",
+        on_clock: "ADS-L im FLARM-Takt", any_time: "ADS-L zu beliebiger Zeit",
+        flarm_position: "FLARM-Position", adsl_position: "ADS-L-Position",
+        listens: "hier hört ein Funkmodul", missed: "verpasst",
+        missed_meaning: "verpasst: falscher Kanal" %>
+  <p>Der <%= link_to_page "timing", label: "Leitfaden zum Timing" %> nennt die genauen Zeiten.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Positionen und andere Meldungen</h2>
+  <h3>Positionen kommen jede Sekunde. Andere Meldungen kommen seltener.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr><th>Meldung</th><th>Was sie sagt</th><th>Wie oft</th><th>Wo</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Position</th><td>wo ich bin, wie hoch, in welche Richtung, wie schnell</td><td>im Flug jede Sekunde, am Boden alle 10&nbsp;s</td><td>M-Band, mit Frequenzwechsel. PilotAware: O-Band, langsam</td></tr>
+        <tr><th>Status</th><td>was mein Gerät hören kann</td><td>mindestens alle 20&nbsp;s. Der Go sendet ihn etwa alle 10&nbsp;s</td><td>M-Band, mit Frequenzwechsel</td></tr>
+        <tr><th>Rufzeichen</th><td>wer ich bin. Der Go sendet es in einer eigenen Meldung, weil ADS-L noch kein Rufzeichen hat</td><td>etwa alle 10&nbsp;s</td><td>868,4&nbsp;MHz</td></tr>
+        <tr><th>Uplink</th><td>Verkehr und bei manchen Stationen Wetter, gesendet von einer Bodenstation. Der Go nutzt den Verkehr</td><td>jede Sekunde in einem eigenen Zeitfenster, wo es eine Station gibt</td><td>O-Band, schnell</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Warum ein Go FLARM hört</h2>
+  <h3>Im M-Band nutzt ADS-L die Funkeinstellungen von FLARM.</h3>
+  <p>ADS-L nutzt im M-Band die Frequenzen, die Geschwindigkeit und die Modulation von FLARM. Die beiden Formate beginnen mit Signalmustern, die gleich anfangen. Ein <%= link_to_page "skyblip-go", label: "Go" %> wartet auf diesen gemeinsamen Anfang und erkennt so beide Formate, ohne neu abzustimmen. Viele vorhandene FLARM-Funkmodule verwerfen ADS-L-Meldungen, bevor die Software sie sieht.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Kontinentaleuropa und Großbritannien</h2>
+  <h3>Piloten treffen sich auf verschiedenen Bändern.</h3>
+  <p>In Kontinentaleuropa haben die meisten Segelflugzeuge FLARM an Bord, im M-Band. ADS-L-Geräte wie der Go funken dort auch. Im M-Band können sich Piloten also treffen.</p>
+  <p>In Großbritannien haben viele Leichtflugzeuge PilotAware an Bord, im O-Band, Segelflugzeuge dagegen FLARM, im M-Band. Luftfahrzeuge auf verschiedenen Bändern sehen sich nur über eine Bodenstation oder mit einem Gerät, das beide Bänder hört.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Unser Vorschlag für Kontinentaleuropa</h2>
+  <h3>Eine Bitte: ADS-L im FLARM-Takt senden.</h3>
+  <p>Jedes ADS-L-Gerät sollte seine Position 450 bis 820&nbsp;ms nach Sekundenbeginn auf 868,2&nbsp;MHz senden oder 830 bis 1000&nbsp;ms danach auf 868,4&nbsp;MHz, mit Frequenzwechsel von einer Position zur nächsten. Ein Empfänger mit einem Funkmodul hört dann von 450 bis 820&nbsp;ms auf 868,2&nbsp;MHz und von 830 bis 1200&nbsp;ms auf 868,4&nbsp;MHz, weil die zweite Kopie von FLARM bis 1200&nbsp;ms eintreffen kann.</p>
+  <p>Die Spezifikation lässt den Sender schon heute die Frequenz wählen, solange er wechselt. ADS-L muss dafür also nicht geändert werden. Jede ADS-L-Position landet dann dort, wo Empfänger mit einem Funkmodul hören, wie die zweite Grafik zeigt. Das passt auch zu FLARM-Geräten. Sie könnten ADS-L in den Zeitfenstern senden, die sie schon nutzen, und, wo das Funkmodul es erlaubt, ADS-L auf der Frequenz hören, auf der sie ohnehin gerade hören, ohne auf FLARM-Empfang zu verzichten.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Quellen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue 2</a>, C.1 bis C.5, G.1.16 und G.2.
+      <span class="support">Das M-Band und die langsamen und schnellen Kanäle im O-Band, die Regel für den Frequenzwechsel, die Positionsrate und die vier Empfangsstufen.</span>
+    </li>
+    <li>
+      <strong>FLARM</strong> &middot; <a href="https://www.flarm.com/en/general-aviation/electronic-conspicuity-and-ads-l/">ADS-L and FASST-CH</a>, abgerufen am 30. November 2026.
+      <span class="support">Senden von ADS-L per Lizenz oder ab Werk, und ADS-L-Empfang, der bei Geräten mit einem Funkmodul »in der Regel nicht oder nur eingeschränkt möglich« ist.</span>
+    </li>
+    <li>
+      <strong>XC Tracer</strong> &middot; <a href="https://www.xctracer.com/en/post/ads-l-an-analysis">ADS-L: an analysis</a>, abgerufen am 30. November 2026.
+      <span class="support">ADS-L wird »von vielen vorhandenen FLARM-Empfängern schon auf Funkebene verworfen«, und etwa die Hälfte geht allein wegen der Frequenz verloren.</span>
+    </li>
+    <li>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/fx">PilotAware FX</a> und <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue 2 and the future of European electronic conspicuity</a>, 18. April 2026.
+      <span class="support">Der FX auf 869,525&nbsp;MHz, der ADS-L im O-Band sieht und sendet.</span>
+    </li>
+    <li>
+      <strong>Open Glider Network</strong> &middot; <a href="https://github.com/lyusupov/SoftRF/blob/master/software/firmware/source/libraries/OGN/freqplan.h">freqplan.h</a>, wie in SoftRF ausgeliefert, und Moshe Braner in der <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">SoftRF_community</a>.
+      <span class="support">Der europäische Plan von FLARM, erst 868,2&nbsp;MHz, dann 868,4&nbsp;MHz, mit derselben Position in beiden Zeitfenstern.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "ads-l/conformity", label: "Konformitätserklärung" %> und <%= link_to_page "timing", label: "Leitfaden zum Timing" %>.
+      <span class="support">Der Go erklärt teilweisen Empfang im M-Band und nutzt den Verkehrs-Uplink, kein Wetter. Seine genauen Empfangs- und Sendezeiten.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

@@ -357,6 +357,25 @@ struct Drain {
 Drain drain_of(const ports::AdsbReceiverStatistics& statistics, uint32_t repaired,
                uint32_t repairs_refused);
 
+struct Level {
+    uint32_t address{0};
+    uint8_t downlink_format{0};
+    uint16_t rssi_high_raw{0};
+    uint16_t rssi_avg_raw{0};
+    uint8_t lqi_raw{0};
+    uint8_t frames_in_read{0};
+    uint32_t ground_m{0};
+    int32_t up_m{0};
+    uint32_t position_age_ms{0};
+    uint8_t emitter{0};
+    bool frame_repaired{false};
+    bool by_parity{false};
+    bool own{false};
+    bool placed{false};
+    bool up_valid{false};
+    bool up_from_pressure{false};
+};
+
 Record record_of(const Boot& value, const Instant& at);
 Record record_of(const Config& value, const Instant& at);
 Record record_of(const Gnss& value, const Instant& at);
@@ -383,6 +402,7 @@ Record record_of(const Reception& value, const Instant& at);
 Record record_of(const Framing& value, const Instant& at);
 Record record_of(const Screening& value, const Instant& at);
 Record record_of(const Drain& value, const Instant& at);
+Record record_of(const Level& value, const Instant& at);
 
 }
 

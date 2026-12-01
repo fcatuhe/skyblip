@@ -184,6 +184,24 @@ TEST_CASE("lr2021: the part's 14 Manchester bytes come up as the frame the decod
     CHECK(radio.poll(frame, sizeof(frame)).type == Lr2021EventType::None);
 }
 
+TEST_CASE("lr2021: a frame carries the packet status's three levels raw, half-dB bits kept") {
+    models::Lr2021 part;
+    Lr2021 radio = lr2021_receiving(part);
+    const AdsbAir air = identification(kAddress);
+    REQUIRE(part.receive_air(air.chips, sizeof(air.chips)));
+    part.rssi_high_raw = 123;
+    part.rssi_avg_raw = 177;
+    part.lqi_raw = 41;
+
+    uint8_t frame[adsb::kFrameBytes]{};
+    const parts::Lr2021Event event = radio.poll(frame, sizeof(frame));
+    REQUIRE(event.rssi_valid);
+    CHECK(event.rssi_high_raw == 123);
+    CHECK(event.rssi_avg_raw == 177);
+    CHECK(event.lqi_raw == 41);
+    CHECK(event.rssi_dbm == -61);
+}
+
 TEST_CASE("lr2021: the IRQ line rises at the FIFO's tenth frame, and a drain lowers it") {
     models::Lr2021 part;
     Lr2021 radio = lr2021_receiving(part);

@@ -18,6 +18,9 @@ struct Lr2021Event {
     Lr2021EventType type{Lr2021EventType::None};
     uint8_t frames{0};
     int8_t rssi_dbm{0};
+    uint16_t rssi_high_raw{0};
+    uint16_t rssi_avg_raw{0};
+    uint8_t lqi_raw{0};
     bool rssi_valid{false};
 };
 
@@ -99,7 +102,9 @@ class Lr2021 {
     uint16_t last_opcode_{0};
     uint8_t last_status_[2]{};
     uint8_t frames_waiting_{0};
-    int8_t newest_rssi_dbm_{0};
+    uint16_t newest_rssi_high_raw_{0};
+    uint16_t newest_rssi_avg_raw_{0};
+    uint8_t newest_lqi_raw_{0};
     bool newest_rssi_valid_{false};
     bool reset_owed_{false};
     bool part_receiving_{false};

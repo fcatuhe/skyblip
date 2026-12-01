@@ -102,6 +102,7 @@ TEST_CASE("capture: the dump's capture group prices every capture, then names th
     CHECK(price.capture_takes_sectors == platform::host::FlashRegion::kSectorCount);
     CHECK(price.capture_keeps_full_s > 0);
     CHECK(price.capture_keeps_power_run_s > 100 * price.capture_keeps_full_s);
+    CHECK(price.capture_keeps_mode_s_s == 0);
     CHECK(rig.product.capture().keeps_s(diagnostics::Profile::FlightRun) ==
           price.capture_keeps_power_run_s);
 
@@ -420,5 +421,19 @@ TEST_CASE("capture: a device with no partition refuses a capture as no_storage")
     CHECK(reply ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"no_storage\"}");
     CHECK_FALSE(rig.product.diagnostics().armed());
+    CHECK_FALSE(rig.product.capture().capturing());
+}
+
+TEST_CASE("capture: a Go, which hears no 1090 MHz, refuses a mode_s capture as out_of_range") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.now_ms = 100;
+    taxi(rig, 5);
+
+    rig.send("{\"command\":\"capture\",\"profile\":\"mode_s\"}");
+    rig.run_for(1000);
+    CHECK(last_config(rig) ==
+          "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"out_of_range\"}");
+    CHECK(rig.product.config_link().config().pending() == common::Pending::None);
     CHECK_FALSE(rig.product.capture().capturing());
 }

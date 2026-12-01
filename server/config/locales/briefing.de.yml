@@ -93,12 +93,15 @@ de:
         full: Vollständig
         power_run: Stromverbrauch
         flight_run: Flug
+        mode_s: "Mode S"
       hint: "Vollständig zeichnet alle Datentypen auf. Stromverbrauch erfasst Verbrauch und Sendezeitanteil. Flug erfasst dieselben Daten bei laufender Flugzeituhr. Bestätigen Sie den Start am Gerät. Die Aufzeichnung läuft von selbst, bis Sie sie stoppen."
+      hint_mode_s: "Mode S zeichnet den Pegel jedes 1090-MHz-Telegramms mit der Entfernung des sendenden Luftfahrzeugs auf, sobald ADS-B es ortet, und läuft im Flug weiter. Starten Sie es am Boden vor dem Abflug."
       arm: Aufzeichnung vorbereiten
       stop: Aufzeichnung stoppen
       idle: Keine Aufzeichnung aktiv.
       running: "Aufzeichnung mit Profil %{profile} seit %{elapsed}, Start: %{since}. Beim letzten Auslesen %{records} Datensätze. Das Gerät behält die letzten %{keeps}."
       price: "Das Profil Vollständig hält %{full} fest. Die Profile Stromverbrauch und Flug halten %{run} fest."
+      price_mode_s: "Das Profil Mode S hält etwa %{mode_s} fest."
       erases:
         one: "Der Start löscht 1 gespeicherten Flug."
         other: "Der Start löscht %{count} gespeicherte Flüge."
@@ -106,7 +109,7 @@ de:
         one: 1 Monat
         other: "%{count} Monate"
       send: Abrufen und senden
-      send_hint: "Stoppen Sie die Aufzeichnung und senden Sie sie von hier an skyBlip. Sie enthält Ihre Positionen und die empfangenen Luftfahrzeuge. Wir speichern vollständige Aufzeichnungen %{full} lang und Verbrauchs- oder Flugaufzeichnungen %{run} lang. Danach löschen wir sie."
+      send_hint: "Stoppen Sie die Aufzeichnung und senden Sie sie von hier an skyBlip. Sie enthält Ihre Positionen und die empfangenen Luftfahrzeuge. Wir speichern vollständige und Mode-S-Aufzeichnungen %{full} lang und Verbrauchs- oder Flugaufzeichnungen %{run} lang. Danach löschen wir sie."
       fetching: "Aufzeichnung wird gelesen: %{at} von %{total} Datensätzen."
       uploading: Aufzeichnung wird gesendet.
       sent: "Gesendet. Geben Sie beim Schreiben Ihren Supportcode %{code} an."

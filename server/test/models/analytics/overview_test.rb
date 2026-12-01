@@ -1,10 +1,11 @@
 require "test_helper"
+require_relative "../../test_helpers/analytics_test_helper"
 
 class Analytics::OverviewTest < ActiveSupport::TestCase
+  include AnalyticsTestHelper
+
   def setup
-    Ahoy::Event.delete_all
-    Ahoy::Visit.delete_all
-    Analytics::Visit.delete_all
+    clear_analytics
 
     @start_on = Date.parse("2026-01-01 00:00:00")
     @end_on = Date.parse("2026-01-31 23:59:59")
@@ -343,27 +344,4 @@ class Analytics::OverviewTest < ActiveSupport::TestCase
 
     assert chrome_row.key?(:duration)
   end
-
-  private
-    def create_visit(token, visitor_token, **attrs)
-      defaults = { started_at: Time.zone.parse("2026-01-15 10:00:00") }
-      Ahoy::Visit.create!(visit_token: token, visitor_token: visitor_token, **defaults.merge(attrs))
-    end
-
-    def create_pageview(visit, path, offset:)
-      create_event(visit, "$view", offset: offset, properties: { "page" => path })
-    end
-
-    def create_event(visit, name, offset:, properties: {})
-      Ahoy::Event.create!(
-        name: name,
-        time: visit.started_at + offset,
-        visit_id: visit.id,
-        properties: properties
-      )
-    end
-
-    def compute_all
-      Ahoy::Visit.find_each { |v| Analytics::Visit.compute_now(v) }
-    end
 end

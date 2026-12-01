@@ -18,8 +18,43 @@ static_assert(kPowerRunRecordPeriodMs <= kDutyPeriodCeilingMs,
 
 constexpr uint32_t kPowerRunRecordsPerPass = 2;
 
-constexpr bool lists(Profile profile, Type type) {
-    if (profile == Profile::Full) return type != Type::None;
+constexpr uint32_t kModeSContextPeriodMs = 10000;
+
+constexpr bool lists_mode_s(Type type) {
+    switch (type) {
+        case Type::Boot:
+        case Type::Config:
+        case Type::Power:
+        case Type::Gap:
+        case Type::End:
+        case Type::Flight:
+        case Type::Receiver:
+        case Type::Reception:
+        case Type::Framing:
+        case Type::Screening:
+        case Type::Level: return true;
+        case Type::None:
+        case Type::Gnss:
+        case Type::Pps:
+        case Type::Burst:
+        case Type::Dwell:
+        case Type::Barometer:
+        case Type::Motion:
+        case Type::Contact:
+        case Type::Link:
+        case Type::Traffic:
+        case Type::Write:
+        case Type::Screen:
+        case Type::Duty:
+        case Type::Switch:
+        case Type::Loop:
+        case Type::Adsb:
+        case Type::Drain: return false;
+    }
+    return false;
+}
+
+constexpr bool lists_paced(Type type) {
     switch (type) {
         case Type::Boot:
         case Type::Config:
@@ -47,7 +82,18 @@ constexpr bool lists(Profile profile, Type type) {
         case Type::Reception:
         case Type::Framing:
         case Type::Screening:
-        case Type::Drain: return false;
+        case Type::Drain:
+        case Type::Level: return false;
+    }
+    return false;
+}
+
+constexpr bool lists(Profile profile, Type type) {
+    switch (profile) {
+        case Profile::Full: return type != Type::None && type != Type::Level;
+        case Profile::ModeS: return lists_mode_s(type);
+        case Profile::PowerRun:
+        case Profile::FlightRun: return lists_paced(type);
     }
     return false;
 }

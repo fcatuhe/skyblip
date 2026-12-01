@@ -93,12 +93,15 @@ en:
         full: Full
         power_run: Power run
         flight_run: Flight run
+        mode_s: Mode S
       hint: "Full records all types of data. Power run records power use and duty cycle. Flight run records the same data with the flight timer running. The device asks for a press before it starts, and records on its own until you stop it."
+      hint_mode_s: "Mode S records the level of each 1090 MHz frame with the distance of the aircraft that sent it when ADS-B places it, and runs on through the flight: arm it on the ground before you take off."
       arm: Arm
       stop: Stop the capture
       idle: Nothing is recording.
       running: "Recording a %{profile} capture for %{elapsed}, started %{since}. %{records} records at the last read. The device keeps the last %{keeps} of it."
       price: "A full capture keeps %{full}, a power run or a flight run %{run}."
+      price_mode_s: "A Mode S capture keeps about %{mode_s}."
       erases:
         one: "Starting one erases 1 stored flight."
         other: "Starting one erases %{count} stored flights."
@@ -106,7 +109,7 @@ en:
         one: 1 month
         other: "%{count} months"
       send: Fetch and send
-      send_hint: "Stop the capture, then send it to skyBlip from here. It holds your positions and the aircraft you heard. We keep a full capture %{full} and a power run or a flight run %{run}, then delete it."
+      send_hint: "Stop the capture, then send it to skyBlip from here. It holds your positions and the aircraft you heard. We keep a full or Mode S capture %{full} and a power run or a flight run %{run}, then delete it."
       fetching: "Reading the capture: %{at} of %{total} records."
       uploading: Sending the capture.
       sent: "Sent. Give your support code %{code} when you write to us."

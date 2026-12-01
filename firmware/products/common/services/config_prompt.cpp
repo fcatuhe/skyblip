@@ -37,14 +37,22 @@ const char* pending_detail(Pending pending) {
 }
 
 int format_capture_detail(char* out, comms::CaptureProfile profile, uint32_t evicts_flights) {
-    if (profile == comms::CaptureProfile::Stop) return format_string(out, "STOP THE CAPTURE");
-    int written = format_string(out, "START A ");
-    written += format_string(out + written, comms::capture_profile_word(profile));
-    if (profile == comms::CaptureProfile::Full) written += format_string(out + written, " CAPTURE");
-    if (evicts_flights == 0) return written;
-    written += format_string(out + written, ", ERASES ");
-    written += format_unsigned(out + written, evicts_flights);
-    return written + format_string(out + written, evicts_flights == 1 ? " FLIGHT" : " FLIGHTS");
+    int written = 0;
+    if (profile == comms::CaptureProfile::Stop) {
+        written = format_string(out, "STOP THE CAPTURE");
+    } else {
+        written = format_string(out, "START A ");
+        written += format_string(out + written, comms::capture_profile_word(profile));
+        if (profile == comms::CaptureProfile::Full || profile == comms::CaptureProfile::ModeS)
+            written += format_string(out + written, " CAPTURE");
+        if (evicts_flights != 0) {
+            written += format_string(out + written, ", ERASES ");
+            written += format_unsigned(out + written, evicts_flights);
+            written += format_string(out + written, evicts_flights == 1 ? " FLIGHT" : " FLIGHTS");
+        }
+    }
+    out[written] = 0;
+    return written;
 }
 
 int format_pair_detail(char* out, uint16_t tag) {

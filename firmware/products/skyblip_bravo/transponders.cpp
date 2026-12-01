@@ -2,6 +2,14 @@
 
 namespace skyblip::bravo {
 
+namespace {
+
+constexpr uint8_t kFirstIdentification = 1;
+constexpr uint8_t kLastIdentification = 4;
+constexpr uint8_t kEmitterTypeShift = 3;
+
+}
+
 bool Transponders::hear(const adsb::Message& message, uint32_t now_ms) {
     Transponder* transponder = find(message.address);
     if (transponder == nullptr) {
@@ -14,6 +22,10 @@ bool Transponders::hear(const adsb::Message& message, uint32_t now_ms) {
     transponder->heard_ms = now_ms;
     if (message.kind != adsb::Kind::AllCall && message.kind != adsb::Kind::Reply)
         transponder->extended_squitter = true;
+    if (message.kind == adsb::Kind::Identification && message.type_code >= kFirstIdentification &&
+        message.type_code <= kLastIdentification)
+        transponder->emitter = static_cast<uint8_t>((message.type_code << kEmitterTypeShift) |
+                                                    message.identification.category);
     if (message.kind == adsb::Kind::Reply && message.reply.pressure_altitude_valid)
         read_altitude(*transponder, message.reply.pressure_altitude_ft, now_ms);
     if (message.kind == adsb::Kind::AirbornePosition &&
@@ -56,8 +68,19 @@ int Transponders::mode_s_only_with_altitude(uint32_t now_ms) const {
     return heard;
 }
 
+uint8_t Transponders::emitter(uint32_t address) const {
+    const Transponder* transponder = find(address);
+    return transponder != nullptr ? transponder->emitter : 0;
+}
+
 Transponders::Transponder* Transponders::find(uint32_t address) {
     for (Transponder& transponder : transponders_)
+        if (transponder.used && transponder.address == address) return &transponder;
+    return nullptr;
+}
+
+const Transponders::Transponder* Transponders::find(uint32_t address) const {
+    for (const Transponder& transponder : transponders_)
         if (transponder.used && transponder.address == address) return &transponder;
     return nullptr;
 }

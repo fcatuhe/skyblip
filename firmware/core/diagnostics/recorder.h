@@ -18,7 +18,11 @@ class Recorder {
     static constexpr uint32_t kSecondsPerHour = 3600;
     static constexpr uint32_t kMillisecondsPerHour = kSecondsPerHour * 1000;
 
+    // TODO: fc 30nov26 a third of 50 sweeps a second, a guess until the first flight measures it
+    static constexpr uint32_t kModeSRecordsPerSecond = 16;
+
     static constexpr uint32_t records_per_hour(Profile profile) {
+        if (profile == Profile::ModeS) return kModeSRecordsPerSecond * kSecondsPerHour;
         return paced(profile)
                    ? kPowerRunRecordsPerPass * kMillisecondsPerHour / kPowerRunRecordPeriodMs
                    : kPeriodicRecordsPerSecond * kSecondsPerHour;

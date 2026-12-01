@@ -1,0 +1,71 @@
+<%
+  left = 92
+  second_width = 212
+  half = second_width / 2
+  lane_y = { "868.2" => 0, "868.4" => 32 }
+  separator = local_assigns.fetch(:separator, ".")
+  at = ->(second, part) { left + second * second_width + part * half }
+  panels = [
+    { title: on_clock, adsl: [ [ 0, 0.65, "868.2", true ], [ 1, 1.65, "868.4", true ] ] },
+    { title: any_time, adsl: [ [ 0, 0.65, "868.2", true ], [ 1, 0.3, "868.4", false ] ] }
+  ]
+  flarm_dots = [ [ 0, 0.4, "868.2" ], [ 0, 1.4, "868.4" ], [ 1, 0.4, "868.2" ], [ 1, 1.4, "868.4" ] ]
+%>
+<figure class="diagram diagram--wide">
+  <svg viewBox="0 0 520 300" role="img" aria-labelledby="<%= id %>-title <%= id %>-description">
+    <title id="<%= id %>-title"><%= title %></title>
+    <desc id="<%= id %>-description"><%= description %></desc>
+
+    <text class="diagram-label" x="<%= at.(0, 1) %>" y="14"><%= even_second %></text>
+    <text class="diagram-label" x="<%= at.(1, 1) %>" y="14"><%= odd_second %></text>
+
+    <% panels.each_with_index do |panel, index| %>
+      <% y0 = 30 + index * 110 %>
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="4" y="<%= y0 + 10 %>"><%= panel[:title] %></text>
+      <% lane_y.each do |frequency, offset| %>
+        <%= tag.rect class: "diagram-track", x: left, y: y0 + 22 + offset, width: 2 * second_width, height: 28 %>
+        <text class="diagram-note diagram-note--start" x="4" y="<%= y0 + 40 + offset %>"><%= frequency.tr(".", separator) %> MHz</text>
+      <% end %>
+      <% 2.times do |second| %>
+        <%= tag.rect class: "diagram-window", x: at.(second, 0), y: y0 + 22, width: half, height: 28 %>
+        <%= tag.rect class: "diagram-window", x: at.(second, 1), y: y0 + 54, width: half, height: 28 %>
+      <% end %>
+      <line class="diagram-rule" x1="<%= at.(1, 0) %>" y1="<%= y0 + 18 %>" x2="<%= at.(1, 0) %>" y2="<%= y0 + 86 %>"/>
+
+      <% flarm_dots.each do |second, part, frequency| %>
+        <% cx = at.(second, part) %>
+        <% cy = y0 + 36 + lane_y[frequency] %>
+        <%= tag.rect class: "diagram-dot diagram-dot--flarm", x: cx - 6, y: cy - 6, width: 12, height: 12 %>
+      <% end %>
+      <% panel[:adsl].each do |second, part, frequency, heard| %>
+        <% cx = at.(second, part) %>
+        <% cy = y0 + 36 + lane_y[frequency] %>
+        <% if heard %>
+          <%= tag.circle class: "diagram-dot diagram-dot--adsl", cx:, cy:, r: 7 %>
+        <% else %>
+          <%= tag.circle class: "diagram-dot diagram-dot--missed", cx:, cy:, r: 7 %>
+          <path class="diagram-dot-cross" d="M<%= cx - 4 %>,<%= cy - 4 %> L<%= cx + 4 %>,<%= cy + 4 %> M<%= cx + 4 %>,<%= cy - 4 %> L<%= cx - 4 %>,<%= cy + 4 %>"/>
+          <text class="diagram-note diagram-note--start diagram-note--missed" x="<%= cx + 12 %>" y="<%= cy + 4 %>"><%= missed %></text>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% legend = [ [ :flarm, flarm_position ], [ :adsl, adsl_position ], [ :window, listens ], [ :missed, missed_meaning ] ] %>
+    <% legend.each_with_index do |(kind, label), index| %>
+      <% lx = 4 + (index % 2) * 260 %>
+      <% ly = 262 + (index / 2) * 24 %>
+      <% case kind %>
+      <% when :flarm %>
+        <rect class="diagram-dot diagram-dot--flarm" x="<%= lx + 4 %>" y="<%= ly - 6 %>" width="12" height="12"/>
+      <% when :adsl %>
+        <circle class="diagram-dot diagram-dot--adsl" cx="<%= lx + 10 %>" cy="<%= ly %>" r="7"/>
+      <% when :window %>
+        <rect class="diagram-window" x="<%= lx %>" y="<%= ly - 8 %>" width="22" height="16"/>
+      <% when :missed %>
+        <circle class="diagram-dot diagram-dot--missed" cx="<%= lx + 10 %>" cy="<%= ly %>" r="7"/>
+        <path class="diagram-dot-cross" d="M<%= lx + 6 %>,<%= ly - 4 %> L<%= lx + 14 %>,<%= ly + 4 %> M<%= lx + 14 %>,<%= ly - 4 %> L<%= lx + 6 %>,<%= ly + 4 %>"/>
+      <% end %>
+      <text class="diagram-note diagram-note--start" x="<%= lx + 30 %>" y="<%= ly + 4 %>"><%= label %></text>
+    <% end %>
+  </svg>
+</figure>

@@ -9,12 +9,14 @@ class CaptureTest < ActiveSupport::TestCase
     assert_equal "go-00012a-1785628800.ndjson.gz", capture.filename
   end
 
-  test "a full capture is kept 13 months and a power or flight run 25" do
+  test "a full or Mode S capture is kept 13 months and a power or flight run 25" do
     freeze_time do
       full = Capture.create!(device: "go-00012a", profile: "full", body: capture_body(profile: "full"))
+      mode_s = Capture.create!(device: "bravo-3f2a", profile: "mode_s", body: capture_body(profile: "mode_s"))
       run = Capture.create!(device: "bravo-3f2a", profile: "flight_run", body: capture_body(profile: "flight_run"))
 
       assert_equal 13.months.from_now, full.kept_until
+      assert_equal 13.months.from_now, mode_s.kept_until
       assert_equal 25.months.from_now, run.kept_until
     end
   end

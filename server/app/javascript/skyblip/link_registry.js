@@ -1055,6 +1055,11 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 98,
           "type": "enum",
           "enum": "gnss_band"
+        },
+        {
+          "name": "keeps_mode_s_s",
+          "number": 99,
+          "type": "unsigned"
         }
       ],
       "keys_of": "diagnostics"
@@ -1562,6 +1567,11 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 98,
           "type": "enum",
           "enum": "gnss_band"
+        },
+        {
+          "name": "keeps_mode_s_s",
+          "number": 99,
+          "type": "unsigned"
         }
       ]
     },
@@ -3897,6 +3907,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "stop",
           "code": 3,
           "mirrors": "Stop"
+        },
+        {
+          "name": "mode_s",
+          "code": 4,
+          "mirrors": "ModeS"
         }
       ]
     },
