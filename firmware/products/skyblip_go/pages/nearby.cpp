@@ -82,7 +82,7 @@ void draw_units(ui::Canvas& canvas, const NearbySnapshot& snapshot) {
     const NearbyBravo& bravo = snapshot.bravo;
     if (bravo.state == comms::BravoState::Unpaired) return;
     unit_row(canvas, kNearbyUnitY + kNearbyLineHeight, "B", bravo.battery_percent, bravo.charging,
-             bravo.charged, bravo_word(bravo.state), bravo.satellites, bravo.traffic);
+             bravo.charged, bravo_word(bravo.state, bravo.link), bravo.satellites, bravo.traffic);
 }
 
 void banner(ui::Canvas& canvas, int y, const char* text) {

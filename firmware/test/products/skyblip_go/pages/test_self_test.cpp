@@ -360,6 +360,24 @@ TEST_CASE("self-test page: a paired Go lists its Bravo by tag under the bus, and
     }
 }
 
+TEST_CASE("self-test page: a Bravo whose link the Go refused reads UPDATE, not NO LINK") {
+    const SelfTestPart parts[] = {{"RADIO", PartState::Pass}, {"LINK", PartState::Pass, "BLE"}};
+    const uint8_t found[] = {0x76};
+    const char* const roles[] = {"BARO"};
+    SelfTestSnapshot snapshot = page(parts, 2, true);
+    snapshot.i2c_addresses = found;
+    snapshot.i2c_roles = roles;
+    snapshot.i2c_address_count = 1;
+    snapshot.bravo_tag = 0x3F2A;
+    snapshot.bravo = skyblip::comms::BravoState::LinkDown;
+    for (const BravoLink link : {BravoLink::Unsupported, BravoLink::Narrow}) {
+        snapshot.bravo_link = link;
+        Glass canvas;
+        draw_self_test(canvas, snapshot);
+        CHECK(row_reads(canvas, 3, "UPDATE"));
+    }
+}
+
 TEST_CASE(
     "self-test page: the aircraft-address warning takes the Bravo row unless it is lost or "
     "waiting") {

@@ -208,7 +208,8 @@ RingWords ring_words(const RadarSnapshot& snapshot, char* cell_buffer) {
 }
 
 BravoCorner bravo_corner(const RadarSnapshot& snapshot) {
-    return {snapshot.bravo, snapshot.bravo_battery_low, snapshot.bravo_battery_percent};
+    return {snapshot.bravo, snapshot.bravo_battery_low, snapshot.bravo_battery_percent,
+            snapshot.bravo_link};
 }
 
 Box word_box(const char* word, int y, int scale) {

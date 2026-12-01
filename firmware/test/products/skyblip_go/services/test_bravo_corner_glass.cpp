@@ -56,6 +56,22 @@ TEST_CASE("bravo corner glass: nearby and BRAVO LOG say the corner's word in the
     CHECK(reads_in(flight.glass(), "NO LINK", 100, 0, go::kGlassWidth, 12));
 }
 
+TEST_CASE(
+    "bravo corner glass: a Bravo whose link the Go refused says UPDATE, not NO LINK, wherever "
+    "Bravo is named") {
+    Flight flight;
+    flight.fly(3);
+    flight.tango.bravo.health.protocol_version = BravoStub::kProtocolVersion + 1;
+    flight.fly(6);
+    const ui::Canvas& status = on(flight, go::Page::Status);
+    CHECK(go::corner_reads(status, "UPDATE", false));
+    CHECK_FALSE(go::corner_reads(status, "NO LINK", false));
+    CHECK(top_line_reads(on(flight, go::Page::SixPack), "BRAVO UPDATE", false));
+    CHECK(go::corner_reads(on(flight, go::Page::Radar), "UPDATE", false));
+    CHECK(reads_in(on(flight, go::Page::Nearby), "UPDATE", 0, 0, go::kGlassWidth, 40, 2));
+    CHECK(reads_in(on(flight, go::Page::BravoLog), "UPDATE", 100, 0, go::kGlassWidth, 12));
+}
+
 TEST_CASE("bravo corner glass: a live Bravo leaves the corner empty, and a low cell says so") {
     Flight flight;
     flight.fly(3);

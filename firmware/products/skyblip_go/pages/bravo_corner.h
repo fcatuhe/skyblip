@@ -7,6 +7,7 @@
 #include "core/comms/peer.h"
 #include "products/skyblip_go/glass.h"
 #include "products/skyblip_go/pages/no_tx.h"
+#include "products/skyblip_go/pairing.h"
 
 namespace skyblip::go {
 
@@ -14,6 +15,7 @@ struct BravoCorner {
     comms::BravoState state{comms::BravoState::Unpaired};
     bool cell_low{false};
     std::optional<uint8_t> cell_percent{};
+    BravoLink link{BravoLink::Down};
 };
 
 constexpr int kBravoCornerMargin = kNoTxMargin;

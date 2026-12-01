@@ -24,10 +24,10 @@ constexpr int kVerdictX = column_x(13);
 constexpr int kAddressX = column_x(19);
 constexpr int kRightEnd = column_x(32);
 
-const char* state_word(comms::BravoState state) {
+const char* state_word(comms::BravoState state, BravoLink link) {
     if (state == comms::BravoState::Unpaired) return "NOT PAIRED";
-    if (comms::relaying(state)) return "LIVE";
-    return bravo_word(state);
+    if (const char* word = bravo_word(state, link)) return word;
+    return comms::relaying(state) ? "LIVE" : nullptr;
 }
 
 const char* verdict_word(BravoVerdict verdict) {
@@ -54,7 +54,7 @@ void draw_title(ui::Canvas& canvas, const BravoLogSnapshot& snapshot) {
     written += format_hex(text + written, snapshot.tag, 4);
     text[written] = 0;
     canvas.draw_text(kLeft, kTitleY, text, true, 1);
-    const char* state = state_word(snapshot.state);
+    const char* state = state_word(snapshot.state, snapshot.link);
     right_aligned(canvas, kRightEnd, kTitleY, state);
 }
 

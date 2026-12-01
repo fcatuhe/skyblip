@@ -21,7 +21,7 @@ struct CornerText {
 
 void fill(CornerText& text, const BravoCorner& corner, MarkLines marks) {
     if (corner.state == comms::BravoState::Unpaired) return;
-    const char* word = bravo_word(corner.state);
+    const char* word = bravo_word(corner.state, corner.link);
     if (marks == MarkLines::OneLine) {
         const char* reason = bravo_reason(corner, text.cell);
         if (reason == nullptr) return;
@@ -67,7 +67,7 @@ int format_cell(char* out, std::optional<uint8_t> percent) {
 
 const char* bravo_reason(const BravoCorner& corner, char* cell) {
     if (corner.state == comms::BravoState::Unpaired) return nullptr;
-    if (const char* word = bravo_word(corner.state)) return word;
+    if (const char* word = bravo_word(corner.state, corner.link)) return word;
     if (!corner.cell_low) return nullptr;
     format_cell(cell, corner.cell_percent);
     return cell;
