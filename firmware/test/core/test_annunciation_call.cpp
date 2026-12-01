@@ -9,11 +9,13 @@ using skyblip::traffic::Level;
 
 namespace {
 
-Call advisory(uint32_t announcement) {
-    return Call{Level::Advisory, Level::Advisory, announcement};
+constexpr uint32_t kLeader = 7;
+
+FollowedCall advisory(uint32_t announcement, uint32_t leader = kLeader) {
+    return FollowedCall{Call{Level::Advisory, Level::Advisory, announcement}, leader};
 }
 
-constexpr Call kQuiet{Level::None, Level::None, 0};
+constexpr FollowedCall kQuiet{Call{Level::None, Level::None, 0}, kLeader};
 
 }
 
@@ -45,7 +47,7 @@ TEST_CASE("annunciation call: a press holds the call it heard, and a new call en
     Follower follower;
     (void)follower.follow(advisory(3));
     follower.dismiss();
-    REQUIRE(follower.dismissed() == std::optional<uint32_t>(3));
+    REQUIRE(follower.dismissed(kLeader) == std::optional<uint32_t>(3));
 
     const Follower::Heard held = follower.follow(advisory(3));
     CHECK(held.level == Level::None);
@@ -56,20 +58,34 @@ TEST_CASE("annunciation call: a press holds the call it heard, and a new call en
     CHECK(next.announced);
     CHECK(next.level == Level::Advisory);
     CHECK(next.undismissed == Level::Advisory);
-    CHECK(follower.dismissed() == std::optional<uint32_t>(3));
+    CHECK(follower.dismissed(kLeader) == std::optional<uint32_t>(3));
 }
 
 TEST_CASE("annunciation call: a press with no leader holds nothing, and a lost leader forgets it") {
     Follower follower;
     follower.dismiss();
-    CHECK_FALSE(follower.dismissed().has_value());
+    CHECK_FALSE(follower.dismissed(kLeader).has_value());
 
     (void)follower.follow(advisory(2));
     follower.dismiss();
-    REQUIRE(follower.dismissed().has_value());
+    REQUIRE(follower.dismissed(kLeader).has_value());
     follower.lose();
-    CHECK_FALSE(follower.dismissed().has_value());
+    CHECK_FALSE(follower.dismissed(kLeader).has_value());
     CHECK(follower.follow(advisory(2)).level == Level::Advisory);
+}
+
+TEST_CASE("annunciation call: a press on one leader's number never holds another leader's") {
+    Follower follower;
+    (void)follower.follow(advisory(3));
+    follower.dismiss();
+    REQUIRE(follower.dismissed(kLeader) == std::optional<uint32_t>(3));
+
+    const Follower::Heard other = follower.follow(advisory(3, kLeader + 1));
+    CHECK(other.level == Level::Advisory);
+    CHECK(other.undismissed == Level::Advisory);
+    CHECK_FALSE(follower.dismissed(kLeader).has_value());
+    CHECK_FALSE(follower.dismissed(kLeader + 1).has_value());
+    CHECK(follower.follow(advisory(4, kLeader + 1)).announced);
 }
 
 TEST_CASE("annunciation call: a quiet leader is followed as quiet") {

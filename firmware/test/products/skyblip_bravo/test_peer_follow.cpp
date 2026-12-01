@@ -29,6 +29,7 @@ struct Call {
     uint32_t announcement{0};
     std::string undismissed{"none"};
     bool paired{true};
+    uint32_t boot_epoch{7};
 };
 
 Call advisory(uint32_t announcement, const char* alarm = "loud") {
@@ -37,10 +38,11 @@ Call advisory(uint32_t announcement, const char* alarm = "loud") {
 
 std::string claim_json(const Call& call) {
     return complete_registry_frame(
-        std::string("{\"command\":\"peer_claim\",\"boot_epoch\":7,\"paired\":") +
-        (call.paired ? "true" : "false") + ",\"alarm\":\"" + call.alarm + "\",\"announcing\":\"" +
-        call.announcing + "\",\"announcement\":" + std::to_string(call.announcement) +
-        ",\"undismissed\":\"" + call.undismissed + "\"}");
+        std::string("{\"command\":\"peer_claim\",\"boot_epoch\":") +
+        std::to_string(call.boot_epoch) + ",\"paired\":" + (call.paired ? "true" : "false") +
+        ",\"alarm\":\"" + call.alarm + "\",\"announcing\":\"" + call.announcing +
+        "\",\"announcement\":" + std::to_string(call.announcement) + ",\"undismissed\":\"" +
+        call.undismissed + "\"}");
 }
 
 struct Pinned {
@@ -195,6 +197,48 @@ TEST_CASE("bravo follow: a press dismisses the Go's call at once and tells the G
     pinned.second(&next);
     CHECK(pinned.tones() > tones);
     CHECK(pinned.lamp_level() == traffic::Level::Advisory);
+}
+
+TEST_CASE("bravo follow: a press on one Go's call never silences the Go that replaces it") {
+    Pinned pinned;
+    pinned.seconds(20, &kQuiet);
+    const Call first = advisory(5);
+    pinned.second(&first);
+    pinned.rig.platform.set_button_down(true);
+    pinned.run_for(150);
+    pinned.rig.platform.set_button_down(false);
+    pinned.run_for(150);
+    REQUIRE(pinned.lamp_level() == traffic::Level::None);
+
+    PairedLink next{pinned.rig.platform.link(), 2, kStranger};
+    pinned.stranger = &next;
+    REQUIRE(next.connect());
+    Call asking = kQuiet;
+    asking.paired = false;
+    asking.boot_epoch = 8;
+    REQUIRE(next.write(claim_json(asking)) == Status::Ok);
+    pinned.second(&first);
+    REQUIRE(pinned.rig.product.peer().requested());
+    REQUIRE(pinned.rig.product.peer().answer(pinned.rig.now_ms));
+    pinned.second(&first);
+
+    Call quiet = kQuiet;
+    quiet.announcement = 4;
+    quiet.boot_epoch = 8;
+    const size_t sent = pinned.to_stranger.size();
+    REQUIRE(next.write(claim_json(quiet)) == Status::Ok);
+    pinned.second(&first);
+    REQUIRE(pinned.rig.product.peer().paired());
+
+    Call replacing = advisory(5);
+    replacing.boot_epoch = 8;
+    const uint32_t tones = pinned.tones();
+    REQUIRE(next.write(claim_json(replacing)) == Status::Ok);
+    pinned.second(&first);
+    CHECK(pinned.tones() > tones);
+    CHECK(pinned.lamp_level() == traffic::Level::Advisory);
+    for (size_t i = sent; i < pinned.to_stranger.size(); i++)
+        CHECK(field(pinned.to_stranger[i], "dismissed_announcement").empty());
 }
 
 TEST_CASE("bravo follow: with its Go's link down, Bravo grades its own ADS-B at the Go's alarm" *
