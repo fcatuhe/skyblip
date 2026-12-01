@@ -21,6 +21,11 @@ constexpr bool operator==(const Call& a, const Call& b) {
 
 constexpr bool operator!=(const Call& a, const Call& b) { return !(a == b); }
 
+struct FollowedCall {
+    Call call{};
+    uint32_t leader{0};
+};
+
 class Follower {
    public:
     struct Heard {
@@ -29,13 +34,16 @@ class Follower {
         bool announced{false};
     };
 
-    Heard follow(const Call& call);
+    Heard follow(const FollowedCall& followed);
     void dismiss();
     void lose();
 
-    std::optional<uint32_t> dismissed() const { return dismissed_; }
+    std::optional<uint32_t> dismissed(uint32_t leader) const {
+        return leader_ == leader ? dismissed_ : std::nullopt;
+    }
 
    private:
+    std::optional<uint32_t> leader_{};
     std::optional<uint32_t> heard_{};
     std::optional<uint32_t> dismissed_{};
 };

@@ -49,6 +49,13 @@ const char* link_state(BravoLink link) {
     return "NOT CONNECTED";
 }
 
+const char* paired_status(const BravoSnapshot& snapshot, char* cell) {
+    const BravoLink link = snapshot.view.link;
+    if (link == BravoLink::Narrow || link == BravoLink::Unsupported) return link_state(link);
+    if (const char* reason = bravo_reason(snapshot.corner, cell)) return reason;
+    return link_state(link);
+}
+
 void draw_paired(ui::Canvas& canvas, const BravoSnapshot& snapshot) {
     const Tag tag(snapshot.view.paired_tag);
     if (snapshot.unpairing) {
@@ -59,7 +66,8 @@ void draw_paired(ui::Canvas& canvas, const BravoSnapshot& snapshot) {
         return;
     }
     draw_heading(canvas, "BRAVO", Heading::Opened);
-    const BodyLine body[] = {{tag.text, kTagScale}, {""}, {link_state(snapshot.view.link)}};
+    char cell[kMarkLineBytes];
+    const BodyLine body[] = {{tag.text, kTagScale}, {""}, {paired_status(snapshot, cell)}};
     draw_body(canvas, Heading::Opened, true, body, 3);
     draw_keys(canvas, {"UNPAIR", "BACK"});
 }

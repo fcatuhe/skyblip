@@ -297,6 +297,7 @@ enum : uint32_t {
     kIrqArmed = 96,
     kFailedWrites = 97,
     kReceiverBand = 98,
+    kKeepsModeSS = 99,
 };
 }
 

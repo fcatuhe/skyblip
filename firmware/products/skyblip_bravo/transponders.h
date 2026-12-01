@@ -21,6 +21,7 @@ class Transponders {
         uint32_t admitted_ms{0};
         uint32_t heard_ms{0};
         uint32_t altitude_ms{0};
+        uint8_t emitter{0};
         int32_t pressure_altitude_ft{0};
         bool extended_squitter{false};
         bool altitude_heard{false};
@@ -34,6 +35,7 @@ class Transponders {
     int mode_s_only() const;
     int mode_s_only_with_altitude(uint32_t now_ms) const;
     uint32_t unmatched() const { return unmatched_; }
+    uint8_t emitter(uint32_t address) const;
     const Transponder* at(int slot) const {
         return (slot >= 0 && slot < kMaxTransponders) ? &transponders_[static_cast<size_t>(slot)]
                                                       : nullptr;
@@ -47,6 +49,7 @@ class Transponders {
     static void read_altitude(Transponder& transponder, int32_t pressure_altitude_ft,
                               uint32_t now_ms);
     Transponder* find(uint32_t address);
+    const Transponder* find(uint32_t address) const;
     Transponder* admit(uint32_t address, uint32_t now_ms);
 
     std::array<Transponder, kMaxTransponders> transponders_{};

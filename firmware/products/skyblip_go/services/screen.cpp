@@ -377,7 +377,7 @@ bool ScreenService::panel_ready(uint32_t now_ms) {
 }
 
 void ScreenService::flash_alarm() {
-    if (!alarm_flashing()) return;
+    if (!alarm_stands()) return;
     alarm_flash_ = !alarm_flash_;
     dirty_ = true;
 }

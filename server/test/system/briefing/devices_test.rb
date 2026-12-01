@@ -281,6 +281,19 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     end
   end
 
+  test "a Bravo offers a Mode S capture and says what it keeps, and a Go does not" do
+    in_range a_bravo
+    on_the_shelf do
+      connect_device
+      within("[data-unit-target=capture]") do
+        assert_selector "[data-unit-target=captureState]", text: "A Mode S capture keeps about 4 h."
+        select "Mode S", from: "Profile"
+        click_button "Arm"
+      end
+      assert_equal "mode_s", page.evaluate_script("#{unit("3F2A")}.capture")
+    end
+  end
+
   test "a Go says what a capture costs, asks for it on its glass, and says it records" do
     in_range a_go
     on_the_shelf do
@@ -319,7 +332,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_go(diagnostics: [ { session: 1_785_628_800, records: CAPTURE, closed: true } ])
     on_the_shelf do
       connect_device
-      assert_text "a full capture 13 months and a power run or a flight run 25 months"
+      assert_text "a full or Mode S capture 13 months and a power run or a flight run 25 months"
       click_button "Fetch and send"
       assert_selector ".unit-message.is-good", text: /Sent. Give your support code \w{4}-\w{4} when you write to us./
       capture = Capture.sole
@@ -622,6 +635,60 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       assert_selector ".unit-banner", text: "0.1.0+1765 est sortie. Vous avez 0.1.0+1000."
       assert_field "Indicatif", with: "F-JXYZ"
       screen "13-french"
+    end
+  end
+
+  test "a save another app holds the device for is said once, in the notes that offer the reconnect" do
+    in_range a_go(refuses: { set: "claimed" })
+    on_the_shelf do
+      connect_device
+      fill_in "Callsign", with: "f-abcd"
+      click_button "Save 1 change"
+      within(".unit-notes") do
+        assert_text "Another app controls this device's settings. Close that app then reconnect."
+        assert_button "Reconnect"
+      end
+      assert_text "Another app controls this device's settings.", count: 1
+    end
+  end
+
+  test "a forget another app holds the device for is said once, in the notes that offer the reconnect" do
+    in_range a_go(browsers: [ { id: "0102030405060708", label: "Edge on Windows" } ])
+    on_the_shelf do
+      connect_device
+      select "Loud sound + visual", from: "Alarm"
+      click_button "Save 1 change"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector "[data-unit-target=browsers] li", count: 2
+
+      page.execute_script("#{unit("00012A")}.refuses = { forget_browser: 'claimed' }")
+      click_button "Forget the other browsers"
+      within(".unit-notes") { assert_text "Another app controls this device's settings. Close that app then reconnect." }
+      assert_text "Another app controls this device's settings.", count: 1
+    end
+  end
+
+  test "a capture refused as the device takes off is said by the in-flight note alone" do
+    in_range a_go
+    on_the_shelf do
+      connect_device
+      within("[data-unit-target=capture]") { click_button "Arm" }
+      assert_glass "CAPTURE"
+      page.execute_script("#{unit("00012A")}.takeOff()")
+      assert_selector ".unit-notes", text: "Changes are available again after landing."
+      assert_no_text "The device is in flight."
+    end
+  end
+
+  test "a capture the device cannot read back is said beside Fetch and send" do
+    in_range a_go(diagnostics: [ { session: 1_785_628_800, records: CAPTURE, closed: true } ], logRefusal: "read_failed")
+    on_the_shelf do
+      connect_device
+      click_button "Fetch and send"
+      within("[data-unit-target=captureSendSection]") do
+        assert_selector ".unit-message", text: "The capture could not be read off the device (read_failed). Try again."
+      end
+      within("[data-unit-target=capture]") { assert_selector ".unit-message", count: 1 }
     end
   end
 

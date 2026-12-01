@@ -1,11 +1,10 @@
 require "test_helper"
+require_relative "../../test_helpers/analytics_test_helper"
 
 class Analytics::VisitTest < ActiveSupport::TestCase
-  def setup
-    Ahoy::Event.delete_all
-    Ahoy::Visit.delete_all
-    Analytics::Visit.delete_all
-  end
+  include AnalyticsTestHelper
+
+  setup { clear_analytics }
 
   test "compute_now creates analytics visit with pageview metrics" do
     visit = create_visit("visit-1", "visitor-1")
@@ -334,22 +333,4 @@ class Analytics::VisitTest < ActiveSupport::TestCase
     assert_equal "/home", analytics.entry_path
     assert_equal "/home", analytics.exit_path
   end
-
-  private
-    def create_visit(token, visitor_token, started_at: Time.zone.parse("2026-01-15 10:00:00"), **attrs)
-      Ahoy::Visit.create!(visit_token: token, visitor_token:, started_at:, **attrs)
-    end
-
-    def create_pageview(visit, path, offset:)
-      create_event(visit, "$view", offset: offset, properties: { "page" => path })
-    end
-
-    def create_event(visit, name, offset:, properties: {})
-      Ahoy::Event.create!(
-        name: name,
-        time: visit.started_at + offset,
-        visit_id: visit.id,
-        properties: properties
-      )
-    end
 end

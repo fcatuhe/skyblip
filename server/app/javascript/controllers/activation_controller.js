@@ -8,6 +8,7 @@ import { factsOf, shortName } from "controllers/briefing/facts"
 import { say, sayNotice } from "controllers/briefing/words"
 
 const WORKING = { asking: "words.asking_server", registering: "words.registering", unlocking: "words.registering" }
+const BUSY = new Set(["asking", "confirming", "registering", "unlocking"])
 const RECONNECT = new Set(["cancelled", "refused_on_device", "claimed", "small_mtu", "link_lost"])
 
 export default class extends Controller {
@@ -46,10 +47,12 @@ export default class extends Controller {
   }
 
   activate() {
+    this.failure = null
     this.#activator.activate()
   }
 
   async reconnect() {
+    this.failure = null
     this.handoffTarget.hidden = true
     const unit = this.candidate
     if (this.#activator.state.notice?.key === "small_mtu" || unit.state?.notice?.key === "small_mtu") this.mtuRetry = unit
@@ -78,6 +81,9 @@ export default class extends Controller {
     if (unit?.state?.address) return this.#activated(unit)
     const linked = unit?.linked ?? false
     const activator = linked ? this.#activator : null
+    const busy = BUSY.has(activator?.state.phase)
+    if (this.busy && !busy && this.#dropped(activator)) this.failure = { key: "link_lost" }
+    this.busy = busy
     if (activator && activator.state.phase === "offline") activator.connect()
     const state = activator?.state
     this.factsTarget.textContent = unit ? [...factsOf(unit), say("words.not_activated")].join(" · ") : ""
@@ -94,6 +100,11 @@ export default class extends Controller {
     this.usePhoneTarget.hidden = !(linked && notice?.key === "small_mtu" && this.mtuRetry === unit) || usingPhone
     this.#message(state, notice)
     this.#glass(unit, state)
+  }
+
+  #dropped(activator) {
+    const key = activator?.state.notice?.key
+    return !key || key === "link_lost"
   }
 
   #activated(unit) {

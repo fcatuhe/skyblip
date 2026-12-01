@@ -201,8 +201,6 @@ class ScreenService : public runtime::Service {
 
     bool alarm_stands() const { return context_.state.alarm_undismissed != traffic::Level::None; }
 
-    bool alarm_flashing() const { return alarm_stands(); }
-
     void flash_alarm();
 
     bool receiver_listening() const {

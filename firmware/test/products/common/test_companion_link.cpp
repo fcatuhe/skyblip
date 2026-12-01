@@ -133,6 +133,26 @@ TEST_CASE("companion link: a Go arms a capture a page asks for once the glass is
     CHECK(rig.product.alarm().indicator_condition() == indication::Condition::AliveCapturing);
 }
 
+TEST_CASE(
+    "companion link: the capture prompt shows its own words, not the end of the settings one") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    taxi(rig, 6);
+
+    rig.send("{\"command\":\"set\",\"callsign\":\"F-JABC\",\"alarm\":2}");
+    rig.run_for(3000);
+    REQUIRE(std::string(rig.product.config_link().config().prompt_detail()) ==
+            "CALLSIGN F-JABC\nALARM SOFT");
+    rig.press();
+    rig.run_for(1000);
+    REQUIRE(rig.product.config_link().config().pending() == common::Pending::None);
+
+    rig.send("{\"command\":\"capture\",\"profile\":\"power_run\"}");
+    rig.run_for(1000);
+    REQUIRE(rig.product.screen().prompt() == common::Pending::Capture);
+    CHECK(std::string(rig.product.config_link().config().prompt_detail()) == "START A POWER RUN");
+}
+
 TEST_CASE("companion link: a callsign written in flight is refused, not staged") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);

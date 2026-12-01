@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { joinFleet } from "#skyblip/fleet"
 import { PARTNER, PairingFailed, pairTango, sides, tagText, tangoView } from "#skyblip/tango"
 import { shortName } from "controllers/briefing/facts"
+import { heldForLanding, inNotes, refusedHere } from "controllers/briefing/notices"
 import { say, sayNotice } from "controllers/briefing/words"
 
 const PRODUCT_WORDS = { go: "Go", bravo: "Bravo" }
@@ -36,7 +37,7 @@ export default class extends Controller {
       await pairTango({ fleet: this.fleet, ...sides(this.unit, partner), onStep: step => this.#step(step) })
     } catch (error) {
       if (!(error instanceof PairingFailed)) throw error
-      this.pairing = { ...this.pairing, failure: { key: error.key, detail: error.detail } }
+      this.pairing = { ...this.pairing, failure: { key: error.key, detail: error.detail, self: error.side === this.unit.product } }
     }
     this.#render()
   }
@@ -81,7 +82,8 @@ export default class extends Controller {
     this.pressBravoTarget.hidden = true
     if (pairing) this.#pairing(unit, pairing)
     else this.#offer(unit, view, other)
-    const notice = pairing?.failure ? sayNotice(pairing.failure, ...PAIR_NOTICES) : this.failure ? sayNotice(this.failure, "notices") : ""
+    const failure = pairing?.failure && !this.#saidInNotes(unit, pairing.failure) ? pairing.failure : null
+    const notice = failure ? sayNotice(failure, ...PAIR_NOTICES) : this.failure ? sayNotice(this.failure, "notices") : ""
     this.messageTarget.hidden = !notice
     this.messageTarget.textContent = notice
   }
@@ -116,7 +118,12 @@ export default class extends Controller {
     const values = { go: shortName(go), bravo: shortName(bravo) }
     this.textTarget.textContent = say(failure ? "tango.not_paired" : `tango.steps.${step}`, values)
     this.pressBravoTarget.hidden = Boolean(failure) || step !== "press_bravo"
-    if (failure && partner.linked) this.#button(this.pairTarget, say("tango.try_again"))
+    if (failure && partner.linked && unit.linked && !unit.state.refusedOnDevice) this.#button(this.pairTarget, say("tango.try_again"))
+  }
+
+  #saidInNotes(unit, { key, self }) {
+    const notice = { key, during: "pair" }
+    return self && (key.startsWith("unlinked_") || refusedHere(notice, unit.state) || inNotes(notice) || heldForLanding(notice, unit.state))
   }
 
   #button(target, label) {

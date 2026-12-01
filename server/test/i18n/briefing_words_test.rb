@@ -8,8 +8,8 @@ class BriefingWordsTest < ActiveSupport::TestCase
   NEVER_ASKED = %w[no_command no_version invalid].freeze
   UPDATE_NOTICES = %w[
     claimed window_closed older wrong_key wrong_product unmarked_image too_large not_image flash smp failed refused
-    timeout link_lost not_back not_skyblip no_bluetooth no_file no_params shelf_failed needs_full recovering
-    probation reverted image_refused settings_prior settings_defaults swap_unpowered went_dark_flat imu_writing not_activated
+    timeout link_lost upload_lost not_back not_skyblip no_bluetooth no_file no_params shelf_failed needs_full recovering
+    probation reverted image_refused settings_prior settings_defaults went_dark_flat imu_writing not_activated
   ].freeze
   NEVER_SENT = %w[out_of_range].freeze
   CAPTURE_NOTICES = %w[capture_armed capture_stopped expired cancelled prompt_pending refused_on_device].freeze
@@ -17,13 +17,14 @@ class BriefingWordsTest < ActiveSupport::TestCase
   PROMPT_REFUSALS = %w[expired cancelled prompt_pending refused_on_device claimed small_mtu].freeze
   SERVER_REFUSALS = %w[invalid unknown_server_key expired bad_signature other_key revoked_key daily_cap network_cap no_serial rate_limited unreachable failed].freeze
   ACTIVATION_NOTICES = %w[activated no_bluetooth not_skyblip link_lost failed refused].freeze
-  BROWSER_NOTICES = %w[untrusted invalid timeout].freeze
+  BROWSER_NOTICES = %w[untrusted invalid].freeze
   PAIR_NEVER_ASKED = %w[untrusted out_of_range].freeze
-  PAIR_NOTICES = %w[timeout].freeze
+  PAIR_NOTICES = %w[timeout unlinked_go unlinked_bravo].freeze
+  PAIR_RENAMED = { "link_lost" => "bravo_lost" }.freeze
   GO_PAIRING = Rails.root.join("../firmware/products/skyblip_go/services/bravo.cpp")
   SETUP_NOTICES = %w[
     port_closed port_failed port_busy port_busy_linux other_board not_drive drive_denied drive_failed download_failed no_image
-    image_not_uf2 image_wrong_product image_no_image image_no_room write_failed failed
+    image_not_uf2 image_wrong_product image_no_image image_no_room write_failed failed save_dropped
   ].freeze
   INSTALL_CAUSES = Rails.root.join("app/javascript/skyblip/install_report.js").read[/INSTALL_CAUSES = \[(.*?)\]/, 1].scan(/'(\w+)'/).flatten
 
@@ -70,9 +71,10 @@ class BriefingWordsTest < ActiveSupport::TestCase
     end
 
     test "every refusal and verdict of a pairing has words in #{locale}" do
-      verdicts = GO_PAIRING.read.scan(/return link::Reason::(\w+);/).flatten.map(&:underscore)
+      verdicts = GO_PAIRING.read.scan(/return link::Reason::(\w+);/).flatten.map { PAIR_RENAMED.fetch(it.underscore, it.underscore) }
       keys = refusals("#{CONFIG}/config_pair.cpp", "refuse\\(") - NEVER_ASKED - PAIR_NEVER_ASKED + verdicts + PROMPT_REFUSALS + PAIR_NOTICES
       assert_includes verdicts, "not_found"
+      assert_includes verdicts, "bravo_lost"
       assert_empty keys - words(locale, :pair_notices) - words(locale, :notices)
     end
 

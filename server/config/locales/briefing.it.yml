@@ -93,12 +93,15 @@ it:
         full: Completo
         power_run: Test dei consumi
         flight_run: Test in volo
+        mode_s: "Mode S"
       hint: "Completo registra tutti i tipi di dati. Test dei consumi registra il consumo energetico e il ciclo di lavoro. Test in volo registra gli stessi dati con il timer di volo in funzione. Il dispositivo chiede di premere prima di iniziare e registra da solo finché non lo fermi."
+      hint_mode_s: "Mode S registra il livello di ogni trama a 1090 MHz con la distanza dell'aeromobile che l'ha inviata quando l'ADS-B lo localizza, e continua durante il volo: attivala a terra prima del decollo."
       arm: Prepara
       stop: Ferma l'acquisizione
       idle: Nessuna registrazione in corso.
       running: "Acquisizione in corso (%{profile}) da %{elapsed}, avvio: %{since}. %{records} record all'ultima lettura. Il dispositivo ne conserva gli ultimi %{keeps}."
       price: "Un'acquisizione completa conserva %{full}, un test dei consumi o in volo %{run}."
+      price_mode_s: "Un'acquisizione Mode S conserva circa %{mode_s}."
       erases:
         one: "Avviarne una cancella 1 volo memorizzato."
         other: "Avviarne una cancella %{count} voli memorizzati."
@@ -106,12 +109,13 @@ it:
         one: 1 mese
         other: "%{count} mesi"
       send: Recupera e invia
-      send_hint: "Ferma l'acquisizione, poi inviala a skyBlip da qui. Contiene le tue posizioni e gli aeromobili ricevuti. Conserviamo un'acquisizione completa per %{full} e un test dei consumi o in volo per %{run}, poi li eliminiamo."
+      send_hint: "Ferma l'acquisizione, poi inviala a skyBlip da qui. Contiene le tue posizioni e gli aeromobili ricevuti. Conserviamo un'acquisizione completa o Mode S per %{full} e un test dei consumi o in volo per %{run}, poi li eliminiamo."
       fetching: "Lettura dell'acquisizione: %{at} di %{total} record."
       uploading: Invio dell'acquisizione.
       sent: "Inviata. Comunica il codice di assistenza %{code} quando ci scrivi."
       empty: Il dispositivo non contiene acquisizioni.
       not_sent: "Impossibile inviare l'acquisizione: %{detail}. Riprova più tardi."
+      not_read: "Impossibile leggere l'acquisizione dal dispositivo (%{detail}). Riprova."
     report:
       title: Invia una segnalazione
       hint: "Invia a skyBlip i contatori del dispositivo, senza posizione né indirizzo. Usalo quando il dispositivo non funziona bene."
@@ -256,6 +260,7 @@ it:
       write_failed: "L'unità ha rifiutato il file. Scollega il dispositivo, ricollegalo e riprova:"
       not_verified: "Briefing non ha potuto confermare il nuovo firmware. Verifica di aver scelto il dispositivo giusto e riprova."
       failed: "Qualcosa non ha funzionato:"
+      save_dropped: "Il collegamento si è interrotto prima che il dispositivo salvasse. Non è cambiato nulla. Imposta l'aeromobile più tardi, nella pagina del dispositivo."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -286,7 +291,9 @@ it:
       phones_connected: Tre telefoni sono collegati al Go. Scollegane uno e riprova.
       narrow_link: "Il collegamento tra Go e Bravo ha una capacità troppo bassa. Riavvia entrambi e riprova."
       no_answer: Nessuno ha premuto il pulsante di Bravo entro trenta secondi. Riprova.
-      link_lost: Il Go ha perso il collegamento con Bravo durante l'abbinamento. Tienili vicini e riprova.
+      bravo_lost: Il Go ha perso il collegamento con Bravo durante l'abbinamento. Tienili vicini e riprova.
+      unlinked_go: Questo browser ha perso il collegamento con il Go durante l'abbinamento. Avvicinalo, ricollegalo e riprova.
+      unlinked_bravo: Questo browser ha perso il collegamento con Bravo durante l'abbinamento. Avvicinalo, ricollegalo e riprova.
       unknown_protocol: Bravo ha un firmware che questo Go non può abbinare. Aggiorna entrambi e riprova.
       in_flight: Esegui l'abbinamento a terra.
       timeout: "Il Go non ha comunicato come si è concluso l'abbinamento. Leggi il suo schermo e riprova."
@@ -397,7 +404,8 @@ it:
     notices:
       no_bluetooth: Questo browser non supporta Web Bluetooth. Usa Chrome o Edge su Android o su un computer.
       not_skyblip: Questo dispositivo non ha il servizio di aggiornamento skyBlip. Non è uno skyBlip.
-      link_lost: Il collegamento si è interrotto. Avvicina il dispositivo e ricollega. Un trasferimento in corso riprende da dove si era fermato.
+      link_lost: Il collegamento si è interrotto. Avvicina il dispositivo e ricollega.
+      upload_lost: Il collegamento si è interrotto durante il trasferimento. Avvicina il dispositivo e ricollega. Il trasferimento riprende da dove si era fermato.
       unreachable: Il dispositivo non ha risposto. Controlla che sia acceso e vicino, poi ricollega.
       not_back: Il dispositivo non si è ricollegato dopo il riavvio. Collegalo di nuovo.
       timeout: Il dispositivo non risponde più. Ricollega e riprova.
@@ -440,7 +448,6 @@ it:
         no_record: "Il dispositivo si è riavviato con %{running} anziché %{attempted}. Non ha conservato traccia dell'installazione."
       settings_prior: Le impostazioni sono quelle precedenti all'aggiornamento. Controllale.
       settings_defaults: Ha perso le impostazioni e usa i valori predefiniti. Controlla il nominativo e il tipo di aeromobile.
-      swap_unpowered: La batteria è quasi esaurita. È troppo scarica per installare il firmware. Ricaricala prima.
       went_dark_flat: L'ultimo spegnimento del dispositivo è stato causato dalla batteria scarica. Ricaricalo prima di installare.
       imu_writing: Il dispositivo sta scrivendo il firmware del sensore di movimento. Può volerci fino a un minuto. Lascialo acceso.
       not_activated: Non ancora attivato. Non trasmette e non riceve.
@@ -474,7 +481,6 @@ it:
       invalid: Il dispositivo non è riuscito a identificare il browser da dimenticare. Ricarica la pagina e riprova.
       unknown_browser: Quel browser non è più autorizzato dal dispositivo.
       untrusted: Questo browser non è più autorizzato dal dispositivo. Ricollega.
-      timeout: Il dispositivo non risponde più. Ricollega e riprova.
     activation_notices:
       activated: "Attivato: %{name}. La radio è accesa. Aggiungi il nominativo e il tipo di aeromobile."
       no_bluetooth: Questo browser non supporta Web Bluetooth. Usa Chrome o Edge su Android o su un computer.

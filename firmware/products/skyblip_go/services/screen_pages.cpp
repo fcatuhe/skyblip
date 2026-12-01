@@ -44,7 +44,7 @@ bool carries_bravo_corner(Page page) {
 }
 
 MarkLines marks_lines(Page page) {
-    return page == Page::SixPack ? MarkLines::WordOnly : MarkLines::WordAndReason;
+    return page == Page::SixPack ? MarkLines::OneLine : MarkLines::WordAndReason;
 }
 }
 
@@ -180,6 +180,7 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.bravo = corner.state;
             snapshot.bravo_battery_low = corner.cell_low;
             snapshot.bravo_battery_percent = corner.cell_percent;
+            snapshot.bravo_link = corner.link;
             const traffic::BearinglessRanking bearingless = rank_bearingless(plotted.has_value());
             snapshot.bearingless_count = bearingless.shown;
             snapshot.bearingless_more = bearingless.more;
@@ -243,6 +244,9 @@ void ScreenService::render(uint32_t now_ms) {
                 ports::has(context_.roles.capabilities, ports::Capability::Inclinometer);
             snapshot.lateral_valid = context_.state.slip.valid;
             snapshot.lateral_mg = context_.state.slip.lateral_mg;
+            snapshot.marks[0] =
+                no_tx_patch(context_.state.transmit.shown(), marks_lines(Page::SixPack));
+            snapshot.marks[1] = bravo_corner_patch(bravo_corner(), marks_lines(Page::SixPack));
             draw_sixpack(framebuffer_, snapshot);
             break;
         }
@@ -287,6 +291,7 @@ void ScreenService::render(uint32_t now_ms) {
             now.aircraft_address_warning =
                 bravo_.aircraft_address_warning().stands(settings.aircraft_address);
             now.bravo = context_.state.bravo;
+            now.bravo_link = bravo_.link();
             now.bravo_tag = events::bluetooth_tag(settings.bravo);
             draw_self_test(framebuffer_, now);
             break;
@@ -321,6 +326,7 @@ void ScreenService::render(uint32_t now_ms) {
         case Page::BravoLog: {
             BravoLogSnapshot snapshot;
             snapshot.state = context_.state.bravo;
+            snapshot.link = bravo_.link();
             snapshot.tag = events::bluetooth_tag(settings.bravo);
             snapshot.health = bravo_.health();
             snapshot.folded = bravo_.folded();
@@ -334,6 +340,7 @@ void ScreenService::render(uint32_t now_ms) {
         case Page::Bravo: {
             BravoSnapshot snapshot;
             snapshot.view = bravo_view();
+            snapshot.corner = bravo_corner();
             snapshot.focus = bravo_page_.focus();
             snapshot.confirming = bravo_page_.confirming();
             snapshot.unpairing = bravo_page_.unpairing();
@@ -428,6 +435,7 @@ NearbyGo ScreenService::nearby_go() const {
 BravoCorner ScreenService::bravo_corner() const {
     BravoCorner corner;
     corner.state = context_.state.bravo;
+    corner.link = bravo_.link();
     if (const comms::PeerHealth* health = bravo_.health()) {
         corner.cell_low = power::needs_charge(health->power_level);
         corner.cell_percent = health->battery_percent;
@@ -445,6 +453,7 @@ traffic::BearinglessRanking ScreenService::rank_bearingless(bool plotted) {
 NearbyBravo ScreenService::nearby_bravo() const {
     NearbyBravo bravo;
     bravo.state = context_.state.bravo;
+    bravo.link = bravo_.link();
     bravo.traffic = context_.state.traffic.count_of(model::Source::Adsb);
     if (const comms::PeerHealth* health = bravo_.health()) {
         bravo.battery_percent = health->battery_percent;

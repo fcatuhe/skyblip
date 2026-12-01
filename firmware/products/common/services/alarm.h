@@ -52,8 +52,8 @@ class AlarmService : public runtime::Service {
 
     void dismiss() { grader_.dismiss(); }
     void dismiss_announcement(uint32_t announcement) { grader_.dismiss_announcement(announcement); }
-    std::optional<uint32_t> dismissed_announcement() const {
-        return grader_.dismissed_announcement();
+    std::optional<uint32_t> dismissed_announcement(uint32_t leader) const {
+        return grader_.dismissed_announcement(leader);
     }
     Alarm alarm_in_force() const { return settings_.in_force(context_.roles.capabilities); }
 

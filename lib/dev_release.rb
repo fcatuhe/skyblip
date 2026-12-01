@@ -30,9 +30,9 @@ class DevRelease
         files.stage(into: release, name: tag, simulator:, source:)
         previous = previous_main_tag(release_tags) if main?
         changes = changes_since(previous, sha:, repository:) if previous
-        puts gh("release", "create", tag, *Dir.children(release).sort.map { |file| File.join(release, file) },
-                "--target", sha, "--prerelease", "--latest=false", "--title", title,
-                "--notes", notes(sha:, repository:, source:, changes:))
+        puts Gh.run("release", "create", tag, *Dir.children(release).sort.map { |file| File.join(release, file) },
+                    "--target", sha, "--prerelease", "--latest=false", "--title", title,
+                    "--notes", notes(sha:, repository:, source:, changes:))
       end
     end
   end
@@ -40,7 +40,7 @@ class DevRelease
   def prune
     stale_tags(release_tags, open_branches).each do |stale|
       puts "deleting #{stale}"
-      gh "release", "delete", stale, "--cleanup-tag", "--yes"
+      Gh.run "release", "delete", stale, "--cleanup-tag", "--yes"
     end
   end
 
@@ -107,11 +107,9 @@ class DevRelease
     end
 
     def released? = system("gh", "release", "view", tag, out: File::NULL, err: File::NULL)
-    def release_tags = gh("release", "list", "-L", "100", "--json", "tagName", "--jq", ".[].tagName").lines(chomp: true)
+    def release_tags = Gh.run("release", "list", "-L", "100", "--json", "tagName", "--jq", ".[].tagName").lines(chomp: true)
 
     def open_branches
-      gh("pr", "list", "--state", "open", "-L", "1000", "--json", "headRefName", "--jq", ".[].headRefName").lines(chomp: true).map { |branch| self.class.branch_label(branch) }
+      Gh.run("pr", "list", "--state", "open", "-L", "1000", "--json", "headRefName", "--jq", ".[].headRefName").lines(chomp: true).map { |branch| self.class.branch_label(branch) }
     end
-
-    def gh(*arguments) = Gh.run(*arguments)
 end

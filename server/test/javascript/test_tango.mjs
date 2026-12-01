@@ -160,6 +160,17 @@ test('a refusal on either side ends the pairing and says which side refused', as
   await assert.rejects(pairTango({ fleet, go: lost, bravo: armed }), { side: 'go', key: 'not_found' });
 });
 
+test('a unit this browser loses during the pairing names its side, not the Go losing the Bravo', async () => {
+  const fleet = new Fleet();
+  const bravo = unit(fleet, { product: 'bravo', tag: 0x3f2a, answers: { pair: self => {
+    self.linked = false;
+    fleet.changed();
+  } } });
+  const go = unit(fleet, { product: 'go', tag: 0x1b2c });
+  await assert.rejects(pairTango({ fleet, go, bravo }), { side: 'bravo', key: 'unlinked_bravo' });
+  assert.deepEqual(go.asked, []);
+});
+
 test('a Go that never gives its verdict times out rather than holding the page', async () => {
   const fleet = new Fleet();
   const bravo = unit(fleet, { product: 'bravo', tag: 0x3f2a, answers: { pair: self => done(self, 'pair_armed') } });

@@ -301,8 +301,9 @@ inline constexpr Value kCaptureProfileValues[] = {
     {"power_run", 1},
     {"flight_run", 2},
     {"stop", 3},
+    {"mode_s", 4},
 };
-inline constexpr Enumeration kCaptureProfile{kCaptureProfileValues, 4};
+inline constexpr Enumeration kCaptureProfile{kCaptureProfileValues, 5};
 
 inline constexpr Value kStagedCheckValues[] = {
     {"unchecked", 0},
@@ -567,6 +568,7 @@ inline constexpr Key kDiagnosticsKeys[] = {
     {"irq_armed", 96, Type::Boolean, nullptr, 0, false},
     {"failed_writes", 97, Type::Unsigned, nullptr, 0, false},
     {"receiver_band", 98, Type::Enum, &kGnssBand, 0, false},
+    {"keeps_mode_s_s", 99, Type::Unsigned, nullptr, 0, false},
 };
 
 inline constexpr Key kUpdateKeys[] = {
@@ -862,8 +864,8 @@ inline constexpr Frame kFrames[] = {
     {"status", 5, events::Endpoint::Config, Sender::Both, kStatusKeys, 14},
     {"timing", 6, events::Endpoint::Config, Sender::Both, kTimingKeys, 16},
     {"flash", 7, events::Endpoint::Config, Sender::Both, kFlashKeys, 9},
-    {"radio", 8, events::Endpoint::Config, Sender::Both, kDiagnosticsKeys, 97},
-    {"diagnostics", 9, events::Endpoint::Config, Sender::Both, kDiagnosticsKeys, 97},
+    {"radio", 8, events::Endpoint::Config, Sender::Both, kDiagnosticsKeys, 98},
+    {"diagnostics", 9, events::Endpoint::Config, Sender::Both, kDiagnosticsKeys, 98},
     {"update", 10, events::Endpoint::Config, Sender::Both, kUpdateKeys, 11},
     {"dfu", 11, events::Endpoint::Config, Sender::Host, kDfuKeys, 2},
     {"recovery", 12, events::Endpoint::Config, Sender::Host, kRecoveryKeys, 1},

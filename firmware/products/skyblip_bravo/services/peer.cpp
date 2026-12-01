@@ -44,8 +44,10 @@ void PeerService::tick(uint32_t now_ms) {
     expire_call(now_ms);
     context_.state.link.pairing_standing = pairing_.requested();
     context_.state.followed_call =
-        following_ ? std::optional<annunciation::Call>(following_->call) : std::nullopt;
-    if (alarm_.dismissed_announcement() != dismissed_told_) health_owed_ = true;
+        following_ ? std::optional<annunciation::FollowedCall>(
+                         annunciation::FollowedCall{following_->call, following_->boot_epoch})
+                   : std::nullopt;
+    if (dismissal() != dismissed_told_) health_owed_ = true;
 
     const GateChoice choice = gate_.choose(context_.state.own, now_ms);
     const std::optional<comms::UtcSource> source = context_.state.utc_source(now_ms);
@@ -160,7 +162,7 @@ void PeerService::adopt_aircraft_address(uint32_t aircraft_address) {
 
 void PeerService::follow(const events::BluetoothAddress& go, const comms::PeerClaim& claim,
                          uint32_t now_ms) {
-    following_ = Following{go, claim.call, now_ms};
+    following_ = Following{go, claim.call, claim.boot_epoch, now_ms};
     const Alarm alarm = static_cast<Alarm>(claim.alarm);
     if (settings_.go_alarm == alarm) return;
     settings_.go_alarm = alarm;
@@ -175,6 +177,10 @@ void PeerService::expire_call(uint32_t now_ms) {
 
 bool PeerService::follows(const events::BluetoothAddress& go) const {
     return following_ && following_->go == go;
+}
+
+std::optional<uint32_t> PeerService::dismissal() const {
+    return following_ ? alarm_.dismissed_announcement(following_->boot_epoch) : std::nullopt;
 }
 
 PeerService::Go* PeerService::go_of(const events::RxFrame& frame, bool& new_connection) {
@@ -253,7 +259,7 @@ void PeerService::send_health(const GateChoice& choice, std::optional<comms::Utc
     health.export_reference = choice.reference;
     health.own_transponder = own_transponder_.heard();
     describe_self(health, now_ms);
-    dismissed_told_ = alarm_.dismissed_announcement();
+    dismissed_told_ = dismissal();
     bool blocked = false;
     for (const Go& go : gos_) {
         if (!go.used) continue;

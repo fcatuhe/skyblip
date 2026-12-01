@@ -17,7 +17,7 @@
 
 namespace skyblip::comms {
 
-enum class CaptureProfile : uint8_t { Full = 0, PowerRun = 1, FlightRun = 2, Stop = 3 };
+enum class CaptureProfile : uint8_t { Full = 0, PowerRun = 1, FlightRun = 2, Stop = 3, ModeS = 4 };
 
 const char* capture_profile_word(CaptureProfile profile);
 
@@ -109,6 +109,7 @@ struct Diagnostics {
     uint32_t capture_evicts_flights{0};
     uint32_t capture_keeps_full_s{0};
     uint32_t capture_keeps_power_run_s{0};
+    uint32_t capture_keeps_mode_s_s{0};
 
     power::ResetReason reset{power::ResetReason::Unknown};
     uint32_t link_drops{0};

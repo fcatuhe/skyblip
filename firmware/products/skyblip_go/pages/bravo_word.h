@@ -3,10 +3,15 @@
 
 #include "core/comms/peer.h"
 #include "core/gnss/acquisition.h"
+#include "products/skyblip_go/pairing.h"
 
 namespace skyblip::go {
 
-inline const char* bravo_word(comms::BravoState state) {
+constexpr const char* kBravoRefusedWord = "UPDATE";
+
+inline const char* bravo_word(comms::BravoState state, BravoLink link) {
+    if (state == comms::BravoState::Unpaired) return nullptr;
+    if (link == BravoLink::Narrow || link == BravoLink::Unsupported) return kBravoRefusedWord;
     switch (state) {
         case comms::BravoState::Waiting:
         case comms::BravoState::LinkDown: return "NO LINK";

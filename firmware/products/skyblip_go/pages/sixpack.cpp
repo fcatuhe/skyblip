@@ -123,12 +123,21 @@ void tick(ui::Canvas& canvas, int centre_x, int centre_y, int16_t angle, int len
     radial_mark(canvas, centre_x, centre_y, angle, kDialRadius - length, kFaceRadius);
 }
 
-void dial(ui::Canvas& canvas, int centre_x, int row, const char* title, int ticks = kTicks) {
+bool under_a_mark(const SixPackSnapshot& snapshot, int centre_x, int row, const char* title) {
+    const int width = text_cells(title) * kCellWidth;
+    return std::ranges::any_of(snapshot.marks, [&](const CornerPatch& mark) {
+        return overlaps(mark, centre_x - width / 2, title_y(row), width, kCharacterHeight);
+    });
+}
+
+void dial(ui::Canvas& canvas, const SixPackSnapshot& snapshot, int centre_x, int row,
+          const char* title, int ticks = kTicks) {
     const int centre_y = kCentreY[row];
     canvas.circle(centre_x, centre_y, kDialRadius, true);
     for (int i = 0; i < ticks; i++)
         tick(canvas, centre_x, centre_y, angle16_of_degrees(i * (360 / ticks)));
-    centred_text(canvas, centre_x, title_y(row), title);
+    if (!under_a_mark(snapshot, centre_x, row, title))
+        centred_text(canvas, centre_x, title_y(row), title);
 }
 
 void dead_sector(ui::Canvas& canvas, int centre_x, int centre_y, int32_t from_deg, int32_t to_deg) {
@@ -277,7 +286,7 @@ int32_t inferred_bank_deg(int32_t turn_dps, int32_t speed_kt) {
 }
 
 void flight_level_dial(ui::Canvas& canvas, int centre_x, int row, const SixPackSnapshot& snapshot) {
-    dial(canvas, centre_x, row, "FL", 0);
+    dial(canvas, snapshot, centre_x, row, "FL", 0);
     if (snapshot.pressure_altitude_valid) {
         const int32_t altitude_ft =
             wire::divide_rounded<int32_t>(snapshot.pressure_altitude_ft, kFlightLevelStepFt) *
@@ -322,7 +331,7 @@ void draw_sixpack(ui::Canvas& canvas, const SixPackSnapshot& snapshot) {
     const int32_t speed = metric ? (speed_kt * 1852 + 500) / 1000 : speed_kt;
     const int32_t speed_full = metric ? kAsiFullScaleKmh : kAsiFullScaleKt;
 
-    dial(canvas, kCentreX[0], 0, metric ? "GS KM/H" : "GS KT", kAsiTicks);
+    dial(canvas, snapshot, kCentreX[0], 0, metric ? "GS KM/H" : "GS KT", kAsiTicks);
     dead_sector(canvas, kCentreX[0], kCentreY[0], kAsiZeroDeg + kAsiSpanDeg, kAsiZeroDeg);
     needle(canvas, kCentreX[0], kCentreY[0],
            kAsiZeroDeg + (std::clamp<int32_t>(speed, 0, speed_full) * kAsiSpanDeg) / speed_full,
@@ -332,7 +341,7 @@ void draw_sixpack(ui::Canvas& canvas, const SixPackSnapshot& snapshot) {
     flight_level_dial(canvas, kCentreX[1], 0, snapshot);
     horizon(canvas, kCentreX[1], kCentreY[0], pitch, bank);
 
-    dial(canvas, kCentreX[2], 0, "ALT FT", kAltitudeTicks);
+    dial(canvas, snapshot, kCentreX[2], 0, "ALT FT", kAltitudeTicks);
     const int32_t on_scale = altitude_ft < 0 ? 0 : altitude_ft;
     needle(canvas, kCentreX[2], kCentreY[0],
            ((on_scale % kAltitudeThousandsPerTurn) * 360) / kAltitudeThousandsPerTurn,
@@ -341,16 +350,16 @@ void draw_sixpack(ui::Canvas& canvas, const SixPackSnapshot& snapshot) {
            ((on_scale % kAltitudeHundredsPerTurn) * 360) / kAltitudeHundredsPerTurn, kNeedleLength);
     centred_value(canvas, kCentreX[2], 0, snapshot.fix_valid, altitude_ft, false);
 
-    dial(canvas, kCentreX[0], 1, "TURN D/S", 0);
+    dial(canvas, snapshot, kCentreX[0], 1, "TURN D/S", 0);
     turn_coordinator(canvas, kCentreX[0], kCentreY[1], turn_cdps);
     inclinometer(canvas, kCentreX[0], kCentreY[1], snapshot);
     centred_value(canvas, kCentreX[0], 1, snapshot.fix_valid, turn_dps, true);
 
-    dial(canvas, kCentreX[1], 1, "TRK TRUE", 0);
+    dial(canvas, snapshot, kCentreX[1], 1, "TRK TRUE", 0);
     heading_card(canvas, kCentreX[1], kCentreY[1], track);
     centred_value(canvas, kCentreX[1], 1, snapshot.fix_valid, track == 0 ? 360 : track, false, 3);
 
-    dial(canvas, kCentreX[2], 1, "VS FPM", 0);
+    dial(canvas, snapshot, kCentreX[2], 1, "VS FPM", 0);
     vsi_face(canvas, kCentreX[2], kCentreY[1]);
     needle(canvas, kCentreX[2], kCentreY[1], vsi_deg(climb_fpm), kNeedleLength, false, true);
     centred_value(canvas, kCentreX[2], 1, snapshot.climb_valid, climb_figure_fpm(climb_fpm), true);

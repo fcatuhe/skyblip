@@ -29,11 +29,11 @@ test('an empty diagnostics store fetches nothing, and says no failure', async ()
   assert.equal(updater.state.notice, null);
 });
 
-test('a fetch the unit refuses is a notice under the capture control', async () => {
+test('a fetch the unit refuses is a notice of the fetch, said beside Fetch and send', async () => {
   const { updater } = await connected({ logStore: new FakeLogStore({ refuse: 'no_diagnostics' }) });
   assert.equal(await updater.fetchCapture(), null);
   assert.equal(updater.state.notice.key, 'no_diagnostics');
-  assert.equal(updater.state.notice.during, 'capture');
+  assert.equal(updater.state.notice.during, 'fetch');
 });
 
 test('a capture is sent gzipped, with the profile its boot record names, the browser and the token', async () => {

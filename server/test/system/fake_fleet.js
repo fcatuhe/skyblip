@@ -84,6 +84,9 @@
         pairedTag: null,
         pairDelayMs: 300,
         answers: true,
+        refuses: {},
+        wentDarkFlat: false,
+        logRefusal: null,
       }, options);
       this.deviceId ??= this.vectors?.device_id ?? deviceIdOf(this.name);
       this.connected = false;
@@ -179,15 +182,19 @@
         command: 'status', flight: this.flight, upload: this.windowOpen, charging: this.charging,
         ...(this.battery === null ? null : { battery_percent: this.battery }),
         power_level: this.battery === null ? 'normal' : this.battery < 10 ? 'critical' : this.battery < 20 ? 'low' : 'normal',
-        went_dark_flat: false, ...(this.charged ? { charged: true } : null),
+        went_dark_flat: this.wentDarkFlat, ...(this.charged ? { charged: true } : null),
         ...(this.bravo === null ? null : { bravo: this.bravo }),
         ...(this.flight === 'ground' ? this.heard : null),
       });
     }
 
+    flat() {
+      return this.battery !== null && this.battery < 10;
+    }
+
     sendUpdate() {
       const held = /^[0-9a-f]{16}$/.test(this.imu ?? '');
-      const frame = { command: 'update', image: this.image, imu: held ? 'held' : this.imu ?? 'none', swap_powered: this.battery >= 10 };
+      const frame = { command: 'update', image: this.image, imu: held ? 'held' : this.imu ?? 'none', swap_powered: !this.flat() };
       if (held) frame.imu_digest = this.imu;
       if (this.image !== 'confirmed') Object.assign(frame, { from: this.from, to: this.to });
       if (this.downgrade) frame.downgrade = true;
@@ -225,6 +232,7 @@
     async onConfig(raw) {
       const [{ decodeFrame }] = await modules();
       const { command, ...fields } = decodeFrame(raw);
+      if (this.refuses[command]) return this.acknowledge(false, this.refuses[command]);
       if (command === 'status') return this.status();
       if (command === 'identity') return this.sendIdentity();
       if (command === 'update') return this.sendUpdate();
@@ -233,10 +241,12 @@
       if (command === 'install_report') return this.reply({ command, ...this.installReport });
       if (command === 'protocols') return this.reply({ command, ...(this.protocols ?? this.stacks()) });
       if (command === 'set') {
+        if (this.flat()) return this.acknowledge(false, 'low_power');
         this.staged = fields;
         return this.ask('set', 'confirm');
       }
       if (command === 'dfu') {
+        if (this.flight !== 'airborne' && this.flat()) return this.acknowledge(false, 'low_power');
         this.approved = fields.version;
         return this.ask('dfu', 'confirm_dfu');
       }
@@ -271,6 +281,7 @@
     logReplies({ command, index, session, from = 0, count = 1 }) {
       const sessions = this.diagnostics.map(each => ({ ...each, held: bytes(each.records) }));
       const refuse = reason => [{ command: 'log', acknowledge: false, reason }];
+      if (this.logRefusal) return refuse(this.logRefusal);
       if (command === 'list' && index === undefined) return [{ command: 'log', acknowledge: true, sessions: sessions.length }];
       if (command === 'list') {
         if (!sessions[index]) return refuse('no_session');
@@ -301,7 +312,7 @@
         command: 'diagnostics', group: 'capture', part: 1, more: false, armed: Boolean(this.capturing),
         ...(this.capturing ? { profile: this.capture } : {}), session: this.capturing ? 60 : 0, records: this.capturing ? 960 : 0,
         records_dropped: 0, sectors: 0, keeps_s: this.capturing ? 433500 : 0, takes_sectors: 170, evicts_flights: this.evictsFlights,
-        keeps_full_s: 1926, keeps_power_run_s: 433500,
+        keeps_full_s: 1926, keeps_power_run_s: 433500, ...(this.product === 'bravo' ? { keeps_mode_s_s: 14400 } : {}),
       });
     }
 
@@ -416,6 +427,10 @@
 
     takeOff() {
       this.flight = 'airborne';
+      if (this.pending && this.pending !== 'register') {
+        this.pending = null;
+        this.acknowledge(false, 'in_flight');
+      }
       this.status();
     }
 

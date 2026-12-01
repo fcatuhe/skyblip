@@ -26,6 +26,7 @@ FIFO_FRAMES = 18
 QUEUE_FRAMES = 64
 PEAK_MARGIN_FRAMES = 2
 MAX_STEP_S = 5
+MODE_S_MAX_STEP_S = 20
 DETECTION_THRESHOLD_DBM = -105
 NOISE_RISE_DB = 6
 FLOOD_FACTOR = 3
@@ -81,6 +82,7 @@ def read(path):
 
 
 def seconds_of(records):
+    max_step_s = max_step_of(records)
     seconds = []
     before = None
     receiver = None
@@ -112,7 +114,7 @@ def seconds_of(records):
             receiver = record
         elif record["type"] == "reception" and receiver is not None:
             pair = {**receiver, **(framing or {}), **(screening or {}), **(drain or {}), **record}
-            if before is None or not steps(before, pair):
+            if before is None or not steps(before, pair, max_step_s):
                 stretch += 1
             else:
                 seconds.append(Second(pair["at_s"], pair.get("utc_dated", False),
@@ -123,14 +125,19 @@ def seconds_of(records):
     return seconds
 
 
+def max_step_of(records):
+    boot = next((record for record in records if record.get("type") == "boot"), {})
+    return MODE_S_MAX_STEP_S if boot.get("profile") == "mode_s" else MAX_STEP_S
+
+
 def breaks(record, last_index):
     return (record.get("error") or record.get("type") in BREAKS
             or (last_index is not None and record["index"] != last_index + 1))
 
 
-def steps(before, after):
+def steps(before, after, max_step_s):
     return (before.get("utc_dated") == after.get("utc_dated")
-            and 0 < after["at_s"] - before["at_s"] <= MAX_STEP_S)
+            and 0 < after["at_s"] - before["at_s"] <= max_step_s)
 
 
 def counts(before, after):

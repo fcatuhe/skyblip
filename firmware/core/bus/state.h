@@ -229,7 +229,7 @@ struct State {
     AircraftTransponder aircraft_transponder{};
     std::optional<traffic::AboardHeard> aboard{};
     annunciation::Call alarm_call{};
-    std::optional<annunciation::Call> followed_call{};
+    std::optional<annunciation::FollowedCall> followed_call{};
 
     struct AirCounts {
         uint32_t rx_ok{0};

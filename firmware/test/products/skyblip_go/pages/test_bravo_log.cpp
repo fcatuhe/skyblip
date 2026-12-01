@@ -65,6 +65,13 @@ TEST_CASE("bravo log page: the head says the tag, the state, the firmware, the c
     CHECK(reads_in(charged, "BAT FULL", 100, 10, 200, 22));
 }
 
+TEST_CASE("bravo log page: a live Bravo whose traffic the Go cannot time still reads LIVE") {
+    BravoLogSnapshot snapshot;
+    snapshot.state = comms::BravoState::Untimed;
+    snapshot.tag = 0x3F2A;
+    CHECK(reads_in(page(snapshot), "LIVE", 100, 0, 200, 12));
+}
+
 TEST_CASE("bravo log page: an unpaired Go or a lost Bravo says so, and draws no reading") {
     BravoLogSnapshot unpaired;
     CHECK(reads_in(page(unpaired), "NOT PAIRED", 100, 0, 200, 12));

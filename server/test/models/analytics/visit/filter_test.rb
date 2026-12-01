@@ -1,11 +1,10 @@
 require "test_helper"
+require_relative "../../../test_helpers/analytics_test_helper"
 
 class Analytics::Visit::FilterTest < ActiveSupport::TestCase
-  def setup
-    Ahoy::Event.delete_all
-    Ahoy::Visit.delete_all
-    Analytics::Visit.delete_all
-  end
+  include AnalyticsTestHelper
+
+  setup { clear_analytics }
 
   test "returns Analytics::Visit relation" do
     create_computed_visit("visit-1", "visitor-1", pages: [ "/home" ])
@@ -48,8 +47,7 @@ class Analytics::Visit::FilterTest < ActiveSupport::TestCase
     create_computed_visit("visit-1", "visitor-1", pages: [ "/buy" ])
     create_computed_visit("visit-2", "visitor-2", pages: [ "/buy" ])
     clicked = Ahoy::Visit.find_by!(visit_token: "visit-1")
-    Ahoy::Event.create!(name: "$click", time: clicked.started_at + 2.minutes, visit_id: clicked.id,
-                        properties: { "page" => "/buy", "href" => "https://link.amazon/B00EaKI0W" })
+    create_event(clicked, "$click", offset: 2.minutes, properties: { "page" => "/buy", "href" => "https://link.amazon/B00EaKI0W" })
 
     assert_equal [ clicked.id ], filtered(outbound: "https://link.amazon/B00EaKI0W").pluck(:ahoy_visit_id)
     assert_equal 0, filtered(outbound: "https://link.amazon/B05es09aX").count
@@ -60,9 +58,8 @@ class Analytics::Visit::FilterTest < ActiveSupport::TestCase
     create_computed_visit("visit-2", "visitor-2", pages: [ "/briefing/activate" ])
     create_computed_visit("visit-3", "visitor-3", pages: [ "/briefing/activate" ])
     named, unnamed = Ahoy::Visit.where(visit_token: %w[visit-1 visit-2]).order(:visit_token)
-    Ahoy::Event.create!(name: "unit_activated", time: named.started_at + 2.minutes, visit_id: named.id, properties: { "unit_id" => 4 })
-    Ahoy::Event.create!(name: "registrations#create", time: unnamed.started_at + 2.minutes, visit_id: unnamed.id,
-                        properties: { "controller" => "activation/registrations", "action" => "create" })
+    create_event(named, "unit_activated", offset: 2.minutes, properties: { "unit_id" => 4 })
+    create_event(unnamed, "registrations#create", offset: 2.minutes, properties: { "controller" => "activation/registrations", "action" => "create" })
 
     assert_equal [ named.id, unnamed.id ].sort, filtered(activation: "activated").pluck(:ahoy_visit_id).sort
     assert_equal 0, filtered(activation: "anything else").count
@@ -104,24 +101,9 @@ class Analytics::Visit::FilterTest < ActiveSupport::TestCase
     end
 
     def create_computed_visit(token, visitor_token, pages: [], events: [], **attrs)
-      visit = Ahoy::Visit.create!(
-        visit_token: token,
-        visitor_token: visitor_token,
-        started_at: attrs.delete(:started_at) || Time.zone.parse("2026-01-15 10:00:00"),
-        **attrs
-      )
-
-      offset = 1.minute
-      pages.each do |path|
-        Ahoy::Event.create!(name: "$view", time: visit.started_at + offset, visit_id: visit.id, properties: { "page" => path })
-        offset += 1.minute
-      end
-
-      events.each do |name|
-        Ahoy::Event.create!(name: name, time: visit.started_at + offset, visit_id: visit.id, properties: { "page" => "/home" })
-        offset += 1.minute
-      end
-
+      visit = create_visit(token, visitor_token, **attrs)
+      pages.each.with_index(1) { |path, minutes| create_pageview(visit, path, offset: minutes.minutes) }
+      events.each.with_index(pages.size + 1) { |name, minutes| create_event(visit, name, offset: minutes.minutes, properties: { "page" => "/home" }) }
       Analytics::Visit.compute_now(visit)
     end
 end

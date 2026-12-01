@@ -214,6 +214,7 @@ void DiagnosticsReport::add_capture(const Diagnostics& diagnostics) {
     add(Group::Capture, key::kKeepsFullS, Kind::Unsigned, diagnostics.capture_keeps_full_s);
     add(Group::Capture, key::kKeepsPowerRunS, Kind::Unsigned,
         diagnostics.capture_keeps_power_run_s);
+    add(Group::Capture, key::kKeepsModeSS, Kind::Unsigned, diagnostics.capture_keeps_mode_s_s);
 }
 
 const char* capture_profile_word(CaptureProfile profile) {
@@ -221,6 +222,7 @@ const char* capture_profile_word(CaptureProfile profile) {
         case CaptureProfile::Full: return "FULL";
         case CaptureProfile::PowerRun: return "POWER RUN";
         case CaptureProfile::FlightRun: return "FLIGHT RUN";
+        case CaptureProfile::ModeS: return "MODE S";
         case CaptureProfile::Stop: break;
     }
     return "STOP";

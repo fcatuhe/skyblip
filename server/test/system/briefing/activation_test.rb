@@ -84,4 +84,17 @@ class Briefing::ActivationTest < ApplicationSystemTestCase
     assert_current_path "/briefing/activate"
     assert_selector "h1", text: "Activate a new Go"
   end
+
+  test "a link that drops while the glass asks to activate is said" do
+    in_range a_new_go
+    on_the_shelf do
+      visit "/briefing/activate"
+      click_button "Find the new Go"
+      click_button "Activate"
+      assert_glass "ACTIVATE"
+      page.execute_script("#{unit("3F2A skyBlip")}.drop()")
+      assert_selector ".unit-message", text: "The connection dropped. Bring the device closer and reconnect. Activate again."
+      assert_button "Find the new Go"
+    end
+  end
 end

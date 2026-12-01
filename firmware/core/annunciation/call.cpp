@@ -2,7 +2,10 @@
 
 namespace skyblip::annunciation {
 
-Follower::Heard Follower::follow(const Call& call) {
+Follower::Heard Follower::follow(const FollowedCall& followed) {
+    if (leader_ != followed.leader) lose();
+    leader_ = followed.leader;
+    const Call& call = followed.call;
     Heard heard{};
     heard.announced = heard_ && *heard_ != call.announcement;
     heard_ = call.announcement;
@@ -17,6 +20,7 @@ void Follower::dismiss() {
 }
 
 void Follower::lose() {
+    leader_.reset();
     heard_.reset();
     dismissed_.reset();
 }

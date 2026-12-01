@@ -8,6 +8,7 @@
 #include "core/timing/transmit_gate.h"
 #include "ports/gnss.h"
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pairing.h"
 
 namespace skyblip::go {
 
@@ -35,6 +36,7 @@ struct SelfTestSnapshot {
     int i2c_address_count{0};
     bool aircraft_address_warning{false};
     comms::BravoState bravo{comms::BravoState::Unpaired};
+    BravoLink bravo_link{BravoLink::Down};
     uint16_t bravo_tag{0};
 };
 

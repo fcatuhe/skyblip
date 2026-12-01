@@ -73,6 +73,7 @@ class PeerService : public runtime::Service {
     struct Following {
         events::BluetoothAddress go{};
         annunciation::Call call{};
+        uint32_t boot_epoch{0};
         uint32_t heard_ms{0};
     };
 
@@ -84,6 +85,7 @@ class PeerService : public runtime::Service {
     void follow(const events::BluetoothAddress& go, const comms::PeerClaim& claim, uint32_t now_ms);
     void expire_call(uint32_t now_ms);
     bool follows(const events::BluetoothAddress& go) const;
+    std::optional<uint32_t> dismissal() const;
     void take(const events::RxFrame& frame, uint32_t now_ms);
     Go* go_of(const events::RxFrame& frame, bool& new_connection);
     void keep_pin();

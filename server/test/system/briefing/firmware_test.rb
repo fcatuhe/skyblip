@@ -277,4 +277,45 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
       assert_field "Or a file ending in .signed.bin"
     end
   end
+
+  test "a battery too low to install is said once, before the install and after the device refuses it" do
+    in_range a_go(battery: 8, wentDarkFlat: true)
+    on_the_shelf do
+      connect_device
+      click_link "Firmware"
+      assert_selector ".unit-message span", count: 1, text: "The battery is too low to install. Charge it first."
+      screen "29a-firmware-battery-low"
+
+      click_button "Install 0.1.0+1765"
+      assert_selector ".unit-message span", count: 1, text: "The battery is too low to install. Charge it first."
+      assert_no_selector ".unit-notes p"
+    end
+  end
+
+  test "a link that drops during the upload is said on the firmware page, with its reconnect" do
+    in_range a_go(mtu: 498, uploadDelayMs: 200)
+    on_the_shelf do
+      connect_device
+      click_link "Firmware"
+      click_button "Install 0.1.0+1765"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector ".firmware-status", text: "Sending 0.1.0+1765"
+
+      page.execute_script("#{unit("00012A")}.drop()")
+      assert_selector ".unit-notes", text: "The connection dropped during the upload. Bring the device closer and reconnect. The upload resumes where it stopped."
+      assert_button "Connect"
+    end
+  end
+
+  test "a device that does not answer the firmware page's connect is said so there" do
+    in_range a_go
+    on_the_shelf do
+      connect_device
+      click_link "Firmware"
+      page.execute_script("Object.assign(#{unit("00012A")}, { answers: false }).drop()")
+      within(".unit") { click_button "Connect" }
+      assert_selector ".unit-notes", text: "The device did not answer. Check it is switched on and close by, then connect again."
+      assert_no_selector ".fleet-notice"
+    end
+  end
 end
