@@ -16,21 +16,18 @@ struct BravoCorner {
     std::optional<uint8_t> cell_percent{};
 };
 
-struct CornerPatch {
-    int x{0};
-    int y{0};
-    int width{0};
-    int height{0};
-};
-
 constexpr int kBravoCornerMargin = kNoTxMargin;
 constexpr int kBravoCornerPad = kNoTxPad;
 constexpr int kBravoCornerStackGap = kNoTxStackGap;
 constexpr int kBravoCornerLines = 3;
 
 int format_cell(char* out, std::optional<uint8_t> percent);
+const char* bravo_reason(const BravoCorner& corner, char* cell);
 constexpr int kBravoCornerRight = kGlassWidth - kBravoCornerMargin;
 
+CornerPatch bravo_corner_patch(const BravoCorner& corner,
+                               MarkLines marks = MarkLines::WordAndReason,
+                               int right = kBravoCornerRight);
 CornerPatch draw_bravo_corner(ui::Canvas& canvas, const BravoCorner& corner,
                               MarkLines marks = MarkLines::WordAndReason,
                               int right = kBravoCornerRight);

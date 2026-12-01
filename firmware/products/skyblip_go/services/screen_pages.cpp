@@ -44,7 +44,7 @@ bool carries_bravo_corner(Page page) {
 }
 
 MarkLines marks_lines(Page page) {
-    return page == Page::SixPack ? MarkLines::WordOnly : MarkLines::WordAndReason;
+    return page == Page::SixPack ? MarkLines::OneLine : MarkLines::WordAndReason;
 }
 }
 
@@ -243,6 +243,9 @@ void ScreenService::render(uint32_t now_ms) {
                 ports::has(context_.roles.capabilities, ports::Capability::Inclinometer);
             snapshot.lateral_valid = context_.state.slip.valid;
             snapshot.lateral_mg = context_.state.slip.lateral_mg;
+            snapshot.marks[0] =
+                no_tx_patch(context_.state.transmit.shown(), marks_lines(Page::SixPack));
+            snapshot.marks[1] = bravo_corner_patch(bravo_corner(), marks_lines(Page::SixPack));
             draw_sixpack(framebuffer_, snapshot);
             break;
         }
