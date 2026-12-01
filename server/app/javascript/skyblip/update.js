@@ -404,7 +404,7 @@ export class Updater {
       if (this.#state.task === 'fetch') this.#set({ phase: 'ready', task: null, fetching: null });
       return fetched;
     } catch (error) {
-      if (this.#state.task === 'fetch') this.#set({ phase: this.#device ? 'ready' : 'offline', task: null, fetching: null, notice: { key: error.reason ?? 'failed', detail: error.message, during: 'capture' } });
+      if (this.#state.task === 'fetch') this.#set({ phase: this.#device ? 'ready' : 'offline', task: null, fetching: null, notice: { key: error.reason ?? 'failed', detail: error.message, during: 'fetch' } });
       return null;
     }
   }
@@ -542,8 +542,13 @@ export class Updater {
     if (reply.acknowledge && reply.reason === task) return this.#granted(task);
     if (task === 'install') this.#windowVersion = null;
     const refusedOnDevice = this.#state.refusedOnDevice || reply.reason === 'refused_on_device' || (reply.reason === 'cancelled' && phase === 'confirming');
-    this.#set({ phase: 'ready', task: null, refusedOnDevice, notice: this.#noticeDuring(task, { key: reply.reason || 'refused' }) });
+    this.#set({ phase: 'ready', task: null, refusedOnDevice, notice: this.#noticeDuring(task, { key: this.#reasonOf(task, reply.reason) }) });
     if (task === 'install' && LANDING_REFUSALS.has(reply.reason)) return this.#send({ command: 'install_report' });
+  }
+
+  #reasonOf(task, reason) {
+    if (task === 'pair' && reason === 'link_lost') return 'bravo_lost';
+    return reason || 'refused';
   }
 
   #narrow() {
@@ -675,7 +680,7 @@ export class Updater {
       if (next === 'rebooting' && this.#returnEveryMs !== null && !leaving) this.#awaitReturn();
       return;
     }
-    const notice = BUSY.has(phase) && !leaving ? { key: 'link_lost' } : this.#state.notice;
+    const notice = BUSY.has(phase) && !leaving ? { key: phase === 'uploading' ? 'upload_lost' : 'link_lost' } : this.#state.notice;
     this.#set({
       phase: 'offline', task: null, device: null, identity: null, identityRefused: null, running: null, status: null, settings: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false,
       progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null,

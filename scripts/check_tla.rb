@@ -59,12 +59,28 @@ EXPECTED = {
   "firmware/test/tla/SixPackLevel.cfg" => [ "SixPackLevel.tla", :holds ],
   "firmware/test/tla/SixPackLevelNoExpiry.cfg" => [ "SixPackLevel.tla", :breaks ],
   "firmware/test/tla/SixPackLevelNoSecond.cfg" => [ "SixPackLevel.tla", :breaks ],
+  "server/test/tla/ActivationNotices.cfg" => [ "ActivationNotices.tla", :holds ],
+  "server/test/tla/ActivationNoticesAsWas.cfg" => [ "ActivationNotices.tla", :breaks ],
   "server/test/tla/FirmwarePage.cfg" => [ "FirmwarePage.tla", :holds ],
   "server/test/tla/FirmwarePageAsWas.cfg" => [ "FirmwarePage.tla", :breaks ],
+  "server/test/tla/SetupNotices.cfg" => [ "SetupNotices.tla", :holds ],
+  "server/test/tla/SetupNoticesAsWas.cfg" => [ "SetupNotices.tla", :breaks ],
+  "server/test/tla/SetupNoticesNoConnect.cfg" => [ "SetupNotices.tla", :breaks ],
+  "server/test/tla/SetupNoticesNoDrop.cfg" => [ "SetupNotices.tla", :breaks ],
+  "server/test/tla/SetupNoticesNoPhone.cfg" => [ "SetupNotices.tla", :breaks ],
+  "server/test/tla/SetupNoticesNoTango.cfg" => [ "SetupNotices.tla", :breaks ],
   "server/test/tla/TangoPairing.cfg" => [ "TangoPairing.tla", :holds ],
   "server/test/tla/TangoPairingAsWas.cfg" => [ "TangoPairing.tla", :breaks ],
   "server/test/tla/TangoPairingNoOld.cfg" => [ "TangoPairing.tla", :breaks ],
-  "server/test/tla/TangoPairingNoReread.cfg" => [ "TangoPairing.tla", :breaks ]
+  "server/test/tla/TangoPairingNoReread.cfg" => [ "TangoPairing.tla", :breaks ],
+  "server/test/tla/UnitNotices.cfg" => [ "UnitNotices.tla", :holds ],
+  "server/test/tla/UnitNoticesAsWas.cfg" => [ "UnitNotices.tla", :breaks ],
+  "server/test/tla/UnitNoticesNoBattery.cfg" => [ "UnitNotices.tla", :breaks ],
+  "server/test/tla/UnitNoticesNoClaims.cfg" => [ "UnitNotices.tla", :breaks ],
+  "server/test/tla/UnitNoticesNoEverywhere.cfg" => [ "UnitNotices.tla", :breaks ],
+  "server/test/tla/UnitNoticesNoFetch.cfg" => [ "UnitNotices.tla", :breaks ],
+  "server/test/tla/UnitNoticesNoLanding.cfg" => [ "UnitNotices.tla", :breaks ],
+  "server/test/tla/UnitNoticesNoTango.cfg" => [ "UnitNotices.tla", :breaks ]
 }
 
 def outcome(jar, folder, spec, config)

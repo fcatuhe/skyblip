@@ -4,6 +4,7 @@ import { channelOfImage, fitting, offerNewest, pick, picked, shelfIn, take, take
 import { changesSince } from "controllers/briefing/changelog"
 import { imageName, productWord, runningName, trackOf } from "controllers/briefing/facts"
 import { installCause, reportShown } from "#skyblip/install_report"
+import { heldForLanding, inNotes, refusedHere } from "controllers/briefing/notices"
 import { say, sayNotice } from "controllers/briefing/words"
 
 const RECHECK_MS = 5000
@@ -12,7 +13,7 @@ const MS_PER_MINUTE = 60_000
 const ESTIMATE_AFTER_SHARE = 0.05
 const IMAGE_NOTES = { probation: "probation", reverted: "reverted", refused: "image_refused" }
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting", "recovering"])
-const REFUSALS = new Set(["cancelled", "refused_on_device"])
+const UNSAID = new Set(["needs_full", "low_power"])
 
 export default class extends Controller {
   static targets = ["panel", "status", "progress", "bar", "progressText", "message", "report", "changes", "changeList", "install", "back", "other", "file", "release", "recovery", "recover"]
@@ -208,16 +209,17 @@ export default class extends Controller {
   #message(state) {
     const lines = []
     const { notice, image, status } = state
-    const refusedHere = state.refusedOnDevice && REFUSALS.has(notice?.key)
-    if (notice && !notice.during && notice.key !== "needs_full" && !refusedHere) lines.push(sayNotice(notice, "notices"))
+    const said = notice && !notice.during && !UNSAID.has(notice.key) && !refusedHere(notice, state) && !heldForLanding(notice, state) && !inNotes(notice)
+    if (said) lines.push(sayNotice(notice, "notices"))
     if (this.shelfFailed) lines.push(say("notices.shelf_failed"))
     const attempted = state.attempt?.restarted ? state.attempt.version : null
     const cause = installCause({ image, report: state.installReport, running: state.running, attempted })
     if (cause) lines.push(say(`notices.install_report.${cause}`, { running: state.running, attempted }))
     else if (IMAGE_NOTES[image?.state] && image.state !== "probation") lines.push(`${say(`notices.${IMAGE_NOTES[image.state]}`)} ${image.to ?? ""}`.trim())
     if (image?.imu === "writing") lines.push(say("notices.imu_writing"))
-    if (image && !image.swapPowered) lines.push(say("notices.swap_unpowered"))
-    if (status?.wentDarkFlat) lines.push(say("notices.went_dark_flat"))
+    const lowPower = (image && !image.swapPowered) || (notice?.key === "low_power" && !notice.during)
+    if (lowPower) lines.push(say("notices.low_power"))
+    else if (status?.wentDarkFlat) lines.push(say("notices.went_dark_flat"))
     this.#report(state, cause)
     this.messageTarget.hidden = lines.length === 0
     const drawn = lines.join("\n")

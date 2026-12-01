@@ -638,6 +638,60 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     end
   end
 
+  test "a save another app holds the device for is said once, in the notes that offer the reconnect" do
+    in_range a_go(refuses: { set: "claimed" })
+    on_the_shelf do
+      connect_device
+      fill_in "Callsign", with: "f-abcd"
+      click_button "Save 1 change"
+      within(".unit-notes") do
+        assert_text "Another app controls this device's settings. Close that app then reconnect."
+        assert_button "Reconnect"
+      end
+      assert_text "Another app controls this device's settings.", count: 1
+    end
+  end
+
+  test "a forget another app holds the device for is said once, in the notes that offer the reconnect" do
+    in_range a_go(browsers: [ { id: "0102030405060708", label: "Edge on Windows" } ])
+    on_the_shelf do
+      connect_device
+      select "Loud sound + visual", from: "Alarm"
+      click_button "Save 1 change"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector "[data-unit-target=browsers] li", count: 2
+
+      page.execute_script("#{unit("00012A")}.refuses = { forget_browser: 'claimed' }")
+      click_button "Forget the other browsers"
+      within(".unit-notes") { assert_text "Another app controls this device's settings. Close that app then reconnect." }
+      assert_text "Another app controls this device's settings.", count: 1
+    end
+  end
+
+  test "a capture refused as the device takes off is said by the in-flight note alone" do
+    in_range a_go
+    on_the_shelf do
+      connect_device
+      within("[data-unit-target=capture]") { click_button "Arm" }
+      assert_glass "CAPTURE"
+      page.execute_script("#{unit("00012A")}.takeOff()")
+      assert_selector ".unit-notes", text: "Changes are available again after landing."
+      assert_no_text "The device is in flight."
+    end
+  end
+
+  test "a capture the device cannot read back is said beside Fetch and send" do
+    in_range a_go(diagnostics: [ { session: 1_785_628_800, records: CAPTURE, closed: true } ], logRefusal: "read_failed")
+    on_the_shelf do
+      connect_device
+      click_button "Fetch and send"
+      within("[data-unit-target=captureSendSection]") do
+        assert_selector ".unit-message", text: "The capture could not be read off the device (read_failed). Try again."
+      end
+      within("[data-unit-target=capture]") { assert_selector ".unit-message", count: 1 }
+    end
+  end
+
   private
     def heard_rows
       page.evaluate_script("[...document.querySelectorAll('.unit-heard-changes tbody tr')].map(row => [...row.cells].map(cell => cell.textContent))")

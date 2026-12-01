@@ -81,7 +81,8 @@ export default class extends Controller {
     this.connectTarget.disabled = true
     try {
       const unit = await this.fleet.connectNew(installedNames(product, tag))
-      if (unit && this.#verified(unit, waiting)) this.#onboard(unit)
+      if (unit && !unit.linked) this.failure = this.#unreached(unit)
+      else if (unit && this.#verified(unit, waiting)) this.#onboard(unit)
     } catch (error) {
       this.failure = { key: "failed", detail: error.message }
     } finally {
@@ -94,12 +95,17 @@ export default class extends Controller {
     this.failure = null
     try {
       const unit = await this.fleet.connectNew()
-      if (unit?.needsActivation || unit?.slug.startsWith("activate-")) return this.#onboard(unit)
-      if (unit?.remembered) return Turbo.visit(this.#path(unit.slug))
+      if (unit && !unit.linked) this.failure = this.#unreached(unit)
+      else if (unit?.needsActivation || unit?.slug.startsWith("activate-")) return this.#onboard(unit)
+      else if (unit?.remembered) return Turbo.visit(this.#path(unit.slug))
     } catch (error) {
       this.failure = { key: "failed", detail: error.message }
     }
     this.#render()
+  }
+
+  #unreached(unit) {
+    return unit.state?.notice ?? { key: "unreachable" }
   }
 
   async retry() {
@@ -258,7 +264,7 @@ export default class extends Controller {
   }
 
   #elsewhere(support) {
-    if (support === "phone" && bluetoothReadiness().ready) return this.#show("phone")
+    if (support === "phone" && bluetoothReadiness().ready) return this.#show("phone", { notice: this.failure })
     this.#show("unsupported", { text: say(`setup.unsupported_${support}`) })
   }
 
@@ -422,8 +428,15 @@ export default class extends Controller {
     const confirming = this.saving && state?.phase === "confirming" && state.task === "set"
     if (this.glass) confirming ? this.glass.show({ title: "SETTINGS", prompt: "set", product: PRODUCT_WORDS[target.product], lamp: target.product === "bravo",
       argument: JSON.stringify(state.asked), settings: JSON.stringify({ command: "set", ...settingsFrame(state.settings ?? {}) }) }) : this.glass.hide()
-    const saveNotice = this.saving && state?.notice?.during === "set" && state.notice.key !== "saved" ? state.notice : null
-    this.#show("aircraft", { notice: saveNotice ?? this.pairFailure, scopes: saveNotice ? ["set_notices", "notices"] : ["pair_notices", "notices"] })
+    const saveNotice = this.#saveNotice(target)
+    this.#show("aircraft", { notice: saveNotice ?? this.pairFailure, scopes: saveNotice ? ["setup_notices", "set_notices", "notices"] : ["pair_notices", "notices"] })
+  }
+
+  #saveNotice(target) {
+    const notice = target?.state?.notice
+    if (!this.saving || !notice || notice.key === "saved") return null
+    if (notice.key === "link_lost" && !target.linked) return { key: "save_dropped" }
+    return notice.during === "set" ? notice : null
   }
 
   #fill(settings, target) {

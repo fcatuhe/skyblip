@@ -7,6 +7,7 @@ import { labelOf, shownIn } from "controllers/briefing/fields"
 import { heardRow, heardView, proposedIn } from "controllers/briefing/heard"
 import { offerNewest, shelfIn } from "controllers/briefing/shelf"
 import { browserRow } from "controllers/briefing/browsers"
+import { inNotes, inSection } from "controllers/briefing/notices"
 import { span } from "controllers/briefing/span"
 import { say, sayCount, sayNotice } from "controllers/briefing/words"
 import { sendCapture } from "#skyblip/capture_upload"
@@ -18,8 +19,6 @@ const CAPTURE_NOTICES = ["capture_notices", "notices"]
 const BROWSER_NOTICES = ["browsers_notices", "notices"]
 const CAPTURE_DONE = new Set(["capture_armed", "capture_stopped"])
 const PROMPTS = { set: "SETTINGS", capture: "CAPTURE", pair: "PAIR BRAVO" }
-const LINK_NOTICES = new Set(["link_lost", "unreachable", "not_back", "timeout", "claimed", "small_mtu", "no_bluetooth", "not_skyblip", "failed", "no_params"])
-const REFUSALS = new Set(["cancelled", "refused_on_device"])
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting"])
 const LAST_READ = ["aircraft_type", "callsign", "aircraft_address", "flarm_id", "units", "alarm"]
 const CAPTURE_TICK_MS = 30_000
@@ -205,7 +204,7 @@ export default class extends Controller {
     this.reconnectTargets.forEach(button => (button.hidden = !state?.refusedOnDevice))
     this.#offline(unit, linked || state?.phase === "rebooting")
     const activated = page && linked && this.#activated()
-    this.#notes(unit, state, page, activated)
+    this.#notes(unit, state, activated)
     if (!page) return
     const asking = state?.phase === "confirming" && Boolean(PROMPTS[state.task])
     const quiet = asking || activated || state?.refusedOnDevice || state?.status?.flight === "airborne"
@@ -265,7 +264,7 @@ export default class extends Controller {
     }))
   }
 
-  #notes(unit, state, page, activated) {
+  #notes(unit, state, activated) {
     const notes = []
     if (activated) notes.push([say("words.activated", { name: unit.name }), null, "is-good"])
     if (unit?.needsActivation) notes.push([say("notices.not_activated"), "activate"])
@@ -273,7 +272,7 @@ export default class extends Controller {
     if (state?.refusedOnDevice) notes.push([say("words.reconnect_needed")])
     if (state?.image?.settings) notes.push([say(`notices.settings_${state.image.settings}`)])
     const notice = state?.notice
-    if (page && notice && notice.during !== "set" && LINK_NOTICES.has(notice.key) && !state?.refusedOnDevice) notes.push([sayNotice(notice, "notices"), unit.linked ? "reconnect" : null])
+    if (inNotes(notice) && !state.refusedOnDevice) notes.push([sayNotice(notice, "notices"), unit.linked ? "reconnect" : null])
     if (this.failure) notes.push([sayNotice(this.failure, "notices")])
     const shown = notes.filter(([text]) => text)
     const drawn = JSON.stringify(shown)
@@ -341,7 +340,7 @@ export default class extends Controller {
     const settings = state?.settings
     const linked = this.unit?.linked ?? false
     this.settingsTarget.hidden = !linked || !settings || this.#prompting(state)
-    const notice = state?.notice?.during === "set" && !this.#refusedHere(state) ? sayNotice(state.notice, ...SET_NOTICES) : ""
+    const notice = inSection(state?.notice, "set", state) ? sayNotice(state.notice, ...SET_NOTICES) : ""
     this.settingsMessageTarget.hidden = !notice
     this.settingsMessageTarget.textContent = notice
     this.settingsMessageTarget.classList.toggle("is-good", state?.notice?.key === "saved")
@@ -403,7 +402,7 @@ export default class extends Controller {
   #capture(unit, state) {
     const linked = unit?.linked ?? false
     this.captureTarget.hidden = !linked || !state?.capture || this.#prompting(state)
-    const notice = state?.notice?.during === "capture" && !this.#refusedHere(state) && !LINK_NOTICES.has(state.notice.key) ? sayNotice(state.notice, ...CAPTURE_NOTICES) : ""
+    const notice = inSection(state?.notice, "capture", state) ? sayNotice(state.notice, ...CAPTURE_NOTICES) : ""
     this.captureMessageTarget.hidden = !notice
     this.captureMessageTarget.textContent = notice
     this.captureMessageTarget.classList.toggle("is-good", CAPTURE_DONE.has(state?.notice?.key))
@@ -447,7 +446,8 @@ export default class extends Controller {
       this.captureProgressBarTarget.value = fetching.at
       this.captureProgressTextTarget.textContent = say("capture.fetching", { at: fetching.at, total: fetching.total ?? "?" })
     }
-    const sending = fetching ? null : this.sending
+    const unread = inSection(state.notice, "fetch", state) ? { key: "not_read", values: { detail: state.notice.key } } : null
+    const sending = fetching ? null : unread ?? this.sending
     this.captureSendMessageTarget.hidden = !sending
     this.captureSendMessageTarget.textContent = sending ? say(`capture.${sending.key}`, sending.values) : ""
     this.captureSendMessageTarget.classList.toggle("is-good", sending?.good === true)
@@ -463,7 +463,7 @@ export default class extends Controller {
   #browsers(unit, state) {
     const trusted = (unit?.linked ?? false) && state.trust === "trusted" && Boolean(state.browsers)
     this.browsersTarget.hidden = !trusted || this.#prompting(state)
-    const notice = state?.notice?.during === "browsers" ? sayNotice(state.notice, ...BROWSER_NOTICES) : ""
+    const notice = inSection(state?.notice, "browsers", state) ? sayNotice(state.notice, ...BROWSER_NOTICES) : ""
     this.browsersMessageTarget.hidden = !notice
     this.browsersMessageTarget.textContent = notice
     if (!trusted) return
@@ -475,10 +475,6 @@ export default class extends Controller {
     }
     this.forgetOthersTarget.hidden = !state.browsers.some(browser => !browser.self)
     this.forgetOthersTarget.disabled = !idle
-  }
-
-  #refusedHere({ notice, refusedOnDevice }) {
-    return refusedOnDevice && REFUSALS.has(notice?.key)
   }
 
   #fill(settings) {
