@@ -127,11 +127,21 @@ test('a unit already in its bootloader goes straight to its drive, and is never 
   assert.equal(node.restarted, false);
 });
 
-test('a T-Echo on SoftRF, which cannot restart into its drive, gets the gesture at once, with no wait', async () => {
+test('an X1 already in its bootloader goes straight to its drive as a Bravo, and is never opened', async () => {
+  const port = new FakePort(new FakeNode(), { usbVendorId: 0x2886, usbProductId: 0x0057 });
+  const { unit, node, recorded } = installer({ port });
+  await unit.restart();
+  assert.deepEqual({ phase: unit.state.phase, drive: unit.state.drive, product: unit.state.product }, { phase: 'drive', drive: 'ready', product: 'bravo' });
+  assert.equal(port.opened, null);
+  assert.equal(node.restarted, false);
+  assert.deepEqual(recorded.find(([name]) => name === 'installer.port_chosen'), ['installer.port_chosen', { usb_vendor: 0x2886, usb_product: 0x0057, firmware: 'bootloader' }]);
+});
+
+test('a unit on SoftRF, which cannot restart into its drive, gets the gesture at once, with no product, since a T-Echo and an X1 show the same port', async () => {
   const port = new FakePort(new FakeNode(), { usbVendorId: 0x239a, usbProductId: 0x8029 });
   const { unit, recorded } = installer({ port });
   await unit.restart();
-  assert.deepEqual({ phase: unit.state.phase, drive: unit.state.drive, product: unit.state.product }, { phase: 'drive', drive: 'gesture', product: 'go' });
+  assert.deepEqual({ phase: unit.state.phase, drive: unit.state.drive, product: unit.state.product }, { phase: 'drive', drive: 'gesture', product: null });
   assert.equal(port.opened, null);
   assert.deepEqual(recorded.find(([name]) => name === 'installer.port_chosen'), ['installer.port_chosen', { usb_vendor: 0x239a, usb_product: 0x8029, firmware: 'softrf' }]);
 });
