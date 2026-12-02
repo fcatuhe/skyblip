@@ -1,3 +1,4 @@
+#include "boards/lilygo/t_echo_plus/pack.h"
 #include "core/events/sensor.h"
 #include "doctest/doctest.h"
 #include "hardware/platform/host/clock.h"
@@ -25,7 +26,7 @@ struct ThermalRig {
     diagnostics::Recorder recorder{};
     runtime::Context context{roles, bus, state, recorder};
     int16_t battery_offset_mv{0};
-    common::PowerService power{context, battery_offset_mv};
+    common::PowerService power{context, battery_offset_mv, boards::t_echo_plus::kTEchoPlusPack};
 
     ThermalRig() { roles.capabilities = ports::Capability::DieTemperature; }
 

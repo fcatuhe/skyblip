@@ -28,8 +28,6 @@ constexpr uint16_t kBootLockoutMv = 3400;
 static_assert(kFlatMv < kBootLockoutMv,
               "a cell recovers once the load stops: the shutdown would be undone by the next "
               "press");
-static_assert(kBootLockoutMv < kCriticalMv,
-              "a boot refused before the pilot has been warned is a device that reads as dead");
 static_assert(kImplausibleFloorMv < kFlatMv,
               "an unpopulated divider must fall through the lockout, not into it");
 

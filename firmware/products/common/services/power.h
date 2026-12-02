@@ -5,6 +5,7 @@
 #include "core/power/battery.h"
 #include "core/power/charging.h"
 #include "core/power/cutoff.h"
+#include "core/power/pack.h"
 #include "ports/capabilities.h"
 #include "ports/die_temperature.h"
 #include "runtime/service.h"
@@ -22,8 +23,16 @@ struct PowerSettings {
 
 class PowerService : public runtime::Service {
    public:
-    PowerService(runtime::Context& context, PowerSettings settings)
-        : runtime::Service(context), settings_(settings) {}
+    PowerService(runtime::Context& context, PowerSettings settings, const power::Pack& pack)
+        : runtime::Service(context),
+          gauge_(pack.curve),
+          cutoff_(pack.ladder),
+          settings_(settings) {}
+
+    void fit(const power::Pack& pack) {
+        gauge_ = power::Gauge{pack.curve};
+        cutoff_ = power::CutoffMonitor{pack.ladder};
+    }
 
     void tick(uint32_t now_ms) override;
     uint32_t due_in_ms(uint32_t now_ms) const override;
@@ -63,8 +72,8 @@ class PowerService : public runtime::Service {
     uint32_t power_period_ms() const;
     uint32_t duty_period_ms() const;
 
-    power::Gauge gauge_{};
-    power::CutoffMonitor cutoff_{};
+    power::Gauge gauge_;
+    power::CutoffMonitor cutoff_;
     power::ChargeCondition charge_{power::ChargeCondition::Unknown};
     uint32_t charge_warnings_{0};
     uint32_t recorded_ms_{0};

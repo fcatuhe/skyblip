@@ -15,6 +15,7 @@
 #include "products/common/solution_rate.h"
 #include "products/skyblip_go/capture_settings.h"
 #include "products/skyblip_go/flash_window.h"
+#include "products/skyblip_go/pack.h"
 #include "products/skyblip_go/product_name.h"
 #include "products/skyblip_go/radio_protocols.h"
 #include "products/skyblip_go/self_test_parts.h"
@@ -56,6 +57,7 @@ class Product {
         board_.probe();
         const Status board = board_.begin();
         roles_.capabilities = board_.capabilities();
+        power_.fit(pack_of(variant_of(roles_.capabilities)));
         config_link_.set_product_name(product_name(roles_.capabilities));
         config_link_.config().set_variant(variant_of(roles_.capabilities));
         const parts::PanelId& panel = board_.display().panel_id();
@@ -282,7 +284,8 @@ class Product {
     common::RecordStore capture_store_{pool_, store::SectorOwner::Diagnostics};
     CaptureSettings capture_settings_{settings_};
 
-    common::PowerService power_{context_, settings_.battery_offset_mv};
+    common::PowerService power_{context_, settings_.battery_offset_mv,
+                                pack_of(identity::Variant::Standard)};
     SettingsStore settings_store_{settings_, state_.activation, state_.own_transponder,
                                   state_.aboard, roles_.capabilities};
     common::ConfigLinkService config_link_{

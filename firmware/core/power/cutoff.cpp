@@ -8,22 +8,15 @@ namespace skyblip::power {
 
 namespace {
 
-struct Step {
-    PowerLevel level;
-    uint16_t entered_below_mv;
-};
-
-constexpr Step kLadder[] = {
-    {PowerLevel::Low, kLowMv},
-    {PowerLevel::Critical, kCriticalMv},
-    {PowerLevel::Flat, kFlatMv},
-};
+constexpr PowerLevel kDescending[] = {PowerLevel::Low, PowerLevel::Critical, PowerLevel::Flat};
 
 int depth(PowerLevel level) {
-    for (int i = 0; i < static_cast<int>(std::size(kLadder)); i++)
-        if (kLadder[i].level == level) return i + 1;
+    for (int i = 0; i < static_cast<int>(std::size(kDescending)); i++)
+        if (kDescending[i] == level) return i + 1;
     return 0;
 }
+
+PowerLevel level_at(int step) { return kDescending[step]; }
 
 uint8_t lengthened(uint8_t run) {
     return run < kLevelSamples ? static_cast<uint8_t>(run + 1) : run;
@@ -69,11 +62,11 @@ PowerLevel CutoffMonitor::apply(const events::BatterySample& sample) {
 }
 
 void CutoffMonitor::count(uint16_t divider_mv) {
-    static_assert(std::size(kLadder) == kSteps,
+    static_assert(std::size(kDescending) == kSteps,
                   "a step the monitor cannot count is a step nobody reaches");
     for (int i = 0; i < kSteps; i++) {
-        const bool below = divider_mv < kLadder[i].entered_below_mv;
-        const bool cleared = divider_mv >= kLadder[i].entered_below_mv + kRecoveryMarginMv;
+        const bool below = divider_mv < entered_below_mv(i);
+        const bool cleared = divider_mv >= entered_below_mv(i) + kRecoveryMarginMv;
         below_[i] = below ? lengthened(below_[i]) : 0;
         cleared_[i] = cleared ? lengthened(cleared_[i]) : 0;
     }
@@ -89,14 +82,22 @@ void CutoffMonitor::forget_runs() {
 PowerLevel CutoffMonitor::settled(uint16_t divider_mv) const {
     const int current = depth(level_);
     for (int i = kSteps - 1; i >= current; i--)
-        if (below_[i] >= kLevelSamples) return kLadder[i].level;
+        if (below_[i] >= kLevelSamples) return level_at(i);
 
     if (level_ == PowerLevel::Unknown)
-        return divider_mv >= kLowMv ? PowerLevel::Normal : PowerLevel::Unknown;
+        return divider_mv >= ladder_.low_mv ? PowerLevel::Normal : PowerLevel::Unknown;
 
     int risen = current;
     while (risen > 0 && cleared_[risen - 1] >= kLevelSamples) risen--;
-    return risen == 0 ? PowerLevel::Normal : kLadder[risen - 1].level;
+    return risen == 0 ? PowerLevel::Normal : level_at(risen - 1);
+}
+
+uint16_t CutoffMonitor::entered_below_mv(int step) const {
+    switch (level_at(step)) {
+        case PowerLevel::Low: return ladder_.low_mv;
+        case PowerLevel::Critical: return ladder_.critical_mv;
+        default: return kFlatMv;
+    }
 }
 
 }

@@ -77,7 +77,7 @@ struct LinkRig {
     bus::State state{};
     diagnostics::Recorder recorder{};
     runtime::Context context{roles, bus, state, recorder};
-    power::CutoffMonitor cutoff{};
+    power::CutoffMonitor cutoff{power::Ladder{3600, 3500}};
     WideSettings settings;
     common::ConfigLinkService link{
         context, settings, cutoff, "skyBlip Test", identity::bluetooth_name, dfu::Product::Go};

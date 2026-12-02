@@ -9,10 +9,22 @@
 using namespace skyblip;
 using namespace skyblip::power;
 
+namespace {
+
+constexpr CurvePoint kCurve[] = {
+    {3200, 0},  {3300, 2},  {3500, 5},  {3600, 12}, {3700, 25}, {3750, 40},  {3800, 55},
+    {3850, 65}, {3900, 75}, {3950, 83}, {4000, 89}, {4100, 95}, {4200, 100},
+};
+constexpr Ladder kLadder{3600, 3500};
+constexpr uint16_t kLowMv = kLadder.low_mv;
+constexpr uint16_t kCriticalMv = kLadder.critical_mv;
+
+}
+
 TEST_CASE("battery: tens of millivolts are tens of percent in the flat middle") {
-    CHECK(int(percent_from_mv(3800)) == 55);
-    CHECK(int(percent_from_mv(3760)) == 43);
-    CHECK(int(percent_from_mv(3840)) == 63);
+    CHECK(int(percent_from_mv(kCurve, 3800)) == 55);
+    CHECK(int(percent_from_mv(kCurve, 3760)) == 43);
+    CHECK(int(percent_from_mv(kCurve, 3840)) == 63);
 }
 
 TEST_CASE("battery: the trim is a signed millivolt offset, and zero is the identity") {
@@ -45,10 +57,10 @@ TEST_CASE("battery: the trimmed sample is the same sample, charger state and all
     CHECK(raw.divider_mv > kCriticalMv);
     CHECK(trimmed.divider_mv < kCriticalMv);
 
-    Gauge gauge;
-    CutoffMonitor monitor;
-    Gauge untrimmed_gauge;
-    CutoffMonitor untrimmed_monitor;
+    Gauge gauge{kCurve};
+    CutoffMonitor monitor{kLadder};
+    Gauge untrimmed_gauge{kCurve};
+    CutoffMonitor untrimmed_monitor{kLadder};
     for (int i = 0; i < kLevelSamples + 1; i++) {
         gauge.apply(trimmed);
         monitor.apply(trimmed);
@@ -71,15 +83,15 @@ TEST_CASE("battery: a unit that reads high is corrected by one number from the l
     events::BatterySample sample{};
     sample.divider_mv = kThisUnitReadsMv;
 
-    Gauge uncalibrated;
-    Gauge trimmed;
+    Gauge uncalibrated{kCurve};
+    Gauge trimmed{kCurve};
     for (int i = 0; i < 3; i++) {
         uncalibrated.apply(sample);
         trimmed.apply(calibrated(sample, settings.battery_offset_mv));
     }
     CHECK(uncalibrated.state().cell_mv == kThisUnitReadsMv);
     CHECK(trimmed.state().cell_mv == kBenchMv);
-    CHECK(trimmed.state().percent == percent_from_mv(kBenchMv));
+    CHECK(trimmed.state().percent == percent_from_mv(kCurve, kBenchMv));
     CHECK(int(uncalibrated.state().percent) == 65);
     CHECK(int(trimmed.state().percent) == 55);
 }
