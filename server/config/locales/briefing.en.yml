@@ -70,6 +70,13 @@ en:
       unit_names:
         nautical: "NM, kt"
         metric: "km, km/h"
+      panel_drive: "Screen refresh"
+      panel_drive_hint: "For testing a screen that fades, on beta units."
+      panel_drive_names:
+        standard: "Standard"
+        held: "Panel kept powered"
+        reink: "Re-ink on every refresh"
+        full: "Full refresh every 12"
       alarm: Alarm
       alarm_names:
         "off": "Off"

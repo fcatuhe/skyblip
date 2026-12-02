@@ -17,6 +17,7 @@ class SettingsStore {
     virtual void write_default_fields(cbor::Writer& writer) const = 0;
     virtual Status apply(const cbor::Reader& frame) = 0;
     virtual Status describe_changes(const cbor::Reader& frame, char* out, int capacity) const = 0;
+    virtual bool asks_pilot(const cbor::Reader&) const { return true; }
     virtual void restore_defaults() = 0;
     virtual uint8_t blob_version() const = 0;
     virtual Status adopt(const uint8_t* blob, size_t blob_bytes) = 0;

@@ -25,6 +25,8 @@ module BriefingHelper
     end
   end
 
+  def in_beta?(slug) = Unit.in_beta?(slug)
+
   def version_name(release)
     release.stable? ? release.tag : release.version
   end

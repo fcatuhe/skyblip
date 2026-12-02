@@ -48,7 +48,7 @@
 
     <details class="firmware-other" data-firmware-target="other">
       <summary><%= t("briefing.firmware.other") %></summary>
-      <%= render "briefing/shelf" %>
+      <%= render "briefing/shelf", slug: @slug %>
       <div class="field">
         <label for="firmware-file"><%= t("briefing.firmware.file") %></label>
         <input type="file" id="firmware-file" accept=".bin" data-firmware-target="file" data-action="firmware#choose">

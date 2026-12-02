@@ -337,8 +337,9 @@ void ScreenService::tick(uint32_t now_ms) {
         redrive_owed_since_ms_ && now_ms - *redrive_owed_since_ms_ >= kRedriveAfterChangeMs;
     if (!changed && !redrive) return;
 
-    const ports::Refresh mode = redrive ? ports::Refresh::Redrive : ports::Refresh::Partial;
+    const ports::Refresh mode = routine_refresh(redrive);
     const uint64_t present_began_us = context_.roles.clock.microseconds();
+    context_.roles.display.set_drive(settings_.panel_drive);
     context_.roles.display.present(framebuffer_, mode, now_ms);
     panel_waiting_ = true;
     present_us_ = microseconds_since(present_began_us);
@@ -369,6 +370,15 @@ uint32_t ScreenService::due_in_ms(uint32_t now_ms) const {
     const uint32_t floor_ms =
         presented_once_ ? runtime::remaining_ms(now_ms - last_present_ms_, kPresentFloorMs) : 0;
     return std::max(runtime::kServicePassCeilingMs, std::min(window_ms, floor_ms));
+}
+
+ports::Refresh ScreenService::routine_refresh(bool redrive) {
+    if (settings_.panel_drive == ports::PanelDrive::Full &&
+        ++refreshes_since_full_ >= kRefreshesPerFullDrive) {
+        refreshes_since_full_ = 0;
+        return ports::Refresh::Full;
+    }
+    return redrive ? ports::Refresh::Redrive : ports::Refresh::Partial;
 }
 
 bool ScreenService::panel_ready(uint32_t now_ms) {

@@ -31,6 +31,16 @@ class Briefing::DevicesControllerTest < ActionDispatch::IntegrationTest
     assert_select "link[rel=manifest][href='/briefing/manifest']"
   end
 
+  test "only a beta unit gets the screen refresh setting" do
+    get briefing_device_path(slug: "go-000001")
+    assert_select "select[name=panel_drive]", count: 0
+
+    units(:bound).enroll_in_beta
+    get briefing_device_path(slug: "go-000001")
+    assert_select "select[name=panel_drive] option", count: 4
+    assert_select "select[name=panel_drive] option[value=held]", text: "Panel kept powered"
+  end
+
   test "each device explains its own ICAO address in its own terms" do
     get briefing_device_path(slug: "go-00012a")
     assert_select "#unit-aircraft-address-hint", text: /The Go transmits under it/

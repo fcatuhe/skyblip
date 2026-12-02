@@ -49,6 +49,7 @@ class Ssd1681 : public ports::Display {
     void power_off() override;
     void power_on() override { begin(); }
     void set_backlight(bool on) override;
+    void set_drive(ports::PanelDrive drive) override { drive_ = drive; }
 
     bool refreshing() const { return refreshing_; }
     ports::Refresh refresh_mode() const {
@@ -65,6 +66,7 @@ class Ssd1681 : public ports::Display {
     void initialise_panel();
     void ensure_awake();
     void activate(uint8_t sequence, bool full, uint32_t now_ms);
+    uint8_t partial_sequence() const;
     void abort_refresh();
     void finish_refresh();
     void enter_sleep();
@@ -90,6 +92,7 @@ class Ssd1681 : public ports::Display {
     bool refreshing_{false};
     bool partial_refresh_{false};
     int partials_since_reink_{0};
+    ports::PanelDrive drive_{ports::PanelDrive::Standard};
     PanelId panel_id_{};
     Panel panel_{Panel::Unknown};
     uint32_t ready_at_ms_{0};

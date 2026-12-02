@@ -70,6 +70,13 @@ de:
       unit_names:
         nautical: "NM, kt"
         metric: "km, km/h"
+      panel_drive: "Bildschirmaktualisierung"
+      panel_drive_hint: "Zum Testen eines verblassenden Displays, auf Beta-Geräten."
+      panel_drive_names:
+        standard: "Standard"
+        held: "Display bleibt eingeschaltet"
+        reink: "Bei jeder Aktualisierung neu einfärben"
+        full: "Vollständige Aktualisierung alle 12"
       alarm: Warnung
       alarm_names:
         "off": "Aus"

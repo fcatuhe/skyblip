@@ -70,6 +70,13 @@ it:
       unit_names:
         nautical: "NM, kt"
         metric: "km, km/h"
+      panel_drive: "Aggiornamento dello schermo"
+      panel_drive_hint: "Per provare uno schermo che sbiadisce, sulle unità in beta."
+      panel_drive_names:
+        standard: "Standard"
+        held: "Schermo sempre alimentato"
+        reink: "Ripassa l\u2019inchiostro a ogni aggiornamento"
+        full: "Aggiornamento completo ogni 12"
       alarm: Allarme
       alarm_names:
         "off": "Disattivato"

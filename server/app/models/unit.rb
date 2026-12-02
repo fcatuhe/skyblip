@@ -1,5 +1,5 @@
 class Unit < ApplicationRecord
-  include Activating, Reporting
+  include Activating, Beta, Reporting
 
   MANUFACTURER_PREFIX = 0x00
   BLUETOOTH_TAGS = 0..0xFFFF

@@ -351,6 +351,10 @@ void ConfigService::stage_settings(const events::RxFrame& frame) {
         apply_settings(reader);
         return;
     }
+    if (!store_.asks_pilot(reader)) {
+        apply_unasked_settings(reader);
+        return;
+    }
     pending_set_bytes_ = frame.bytes;
     std::memcpy(pending_set_frame_, frame.data.data(), frame.bytes);
     stage(Pending::Set, link::Reason::Confirm);
@@ -364,6 +368,16 @@ void ConfigService::apply_settings(const cbor::Reader& frame) {
         return;
     }
     remember_browser();
+    settings_dirty_ = true;
+    acknowledge(true);
+}
+
+void ConfigService::apply_unasked_settings(const cbor::Reader& frame) {
+    const Status applied = store_.apply(frame);
+    if (applied != Status::Ok) {
+        acknowledge(false, settings_refusal(applied));
+        return;
+    }
     settings_dirty_ = true;
     acknowledge(true);
 }

@@ -104,4 +104,14 @@
   <p>None yet: a browser reports the firmware on every connection once the unit runs firmware that names itself, and an activated unit signs it.</p>
 <% end %>
 
+<h2>Beta</h2>
+<% if @unit.beta? %>
+  <p>The briefing offers this unit every beta build newer than the latest release, and the beta settings.</p>
+  <%= button_to "Take out of the beta", admin_unit_beta_path(@unit), method: :delete, class: "button button--small" %>
+<% else %>
+  <p>The briefing offers this unit releases only, like every other unit.</p>
+  <%= button_to "Put in the beta", admin_unit_beta_path(@unit), class: "button button--primary button--small",
+        form: { data: { turbo_confirm: "Put this unit in the beta? The briefing proposes the beta builds to its pilot before they are released, and shows the beta settings." } } %>
+<% end %>
+
 <p><% if @unit.slug %><%= link_to "Timeline", admin_events_path(device: @unit.slug) %> · <% end %><%= link_to "All units", admin_units_path %></p>

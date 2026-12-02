@@ -1,4 +1,4 @@
-export const SETTING_KEYS = ['aircraft_type', 'units', 'callsign', 'aircraft_address', 'alarm', 'flarm_id'];
+export const SETTING_KEYS = ['aircraft_type', 'units', 'callsign', 'aircraft_address', 'alarm', 'flarm_id', 'panel_drive'];
 
 const HEX_KEYS = new Set(['aircraft_address', 'flarm_id']);
 

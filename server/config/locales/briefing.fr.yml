@@ -70,6 +70,13 @@ fr:
       unit_names:
         nautical: "NM, kt"
         metric: "km, km/h"
+      panel_drive: "Rafraîchissement de l\u2019écran"
+      panel_drive_hint: "Pour tester un écran qui pâlit, sur les unités en bêta."
+      panel_drive_names:
+        standard: "Standard"
+        held: "Écran maintenu sous tension"
+        reink: "Réencrage à chaque rafraîchissement"
+        full: "Rafraîchissement complet toutes les 12 fois"
       alarm: "Alarme"
       alarm_names:
         "off": "Désactivée"

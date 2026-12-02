@@ -417,6 +417,7 @@ std::map<std::string, std::string> samples(const GroundedUnitWithLogs& unit) {
         {"set.annunciator_fitted", "true"},
         {"set.paired_tag", "16170"},
         {"set.flarm_id", "14488116"},
+        {"set.panel_drive", "\"held\""},
         {"dfu.version", "\"0.4.0+1\""},
         {"register.server_nonce",
          "\"" + hex_text(ConstByteSpan(kServerNonce.data(), kServerNonce.size())) + "\""},

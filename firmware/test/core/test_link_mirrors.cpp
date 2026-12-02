@@ -17,6 +17,7 @@
 #include "core/timing/transmit_gate.h"
 #include "core/traffic/alarm.h"
 #include "ports/dfu.h"
+#include "ports/display.h"
 #include "ports/gnss.h"
 #include "products/skyblip_go/settings.h"
 
@@ -46,6 +47,17 @@ constexpr bool on_the_wire(traffic::Level value) {
     switch (value) {
         case traffic::Level::None:
         case traffic::Level::Advisory:
+            return true;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(ports::PanelDrive value) {
+    switch (value) {
+        case ports::PanelDrive::Standard:
+        case ports::PanelDrive::Held:
+        case ports::PanelDrive::Reink:
+        case ports::PanelDrive::Full:
             return true;
     }
     return false;
@@ -368,6 +380,12 @@ static_assert(on_the_wire(go::Alarm::Off), "alarm");
 static_assert(code(traffic::Level::None) == 0, "alarm_level none");
 static_assert(code(traffic::Level::Advisory) == 1, "alarm_level advisory");
 static_assert(on_the_wire(traffic::Level::None), "alarm_level");
+
+static_assert(code(ports::PanelDrive::Standard) == 0, "panel_drive standard");
+static_assert(code(ports::PanelDrive::Held) == 1, "panel_drive held");
+static_assert(code(ports::PanelDrive::Reink) == 2, "panel_drive reink");
+static_assert(code(ports::PanelDrive::Full) == 3, "panel_drive full");
+static_assert(on_the_wire(ports::PanelDrive::Standard), "panel_drive");
 
 static_assert(code(go::Units::Nautical) == 0, "units nautical");
 static_assert(code(go::Units::Metric) == 1, "units metric");

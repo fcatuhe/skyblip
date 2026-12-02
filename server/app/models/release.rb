@@ -17,6 +17,7 @@ class Release
   DOWNLOAD_HOSTS = %w[github.com release-assets.githubusercontent.com objects.githubusercontent.com].freeze
   MAX_BYTES = 32 * 1024 * 1024
   DEVELOPMENT_VERSION = /\d+\.\d+\.\d+\+\d+/
+  BETA_TAG = /\Av\d+\.\d+\.\d+-beta\.\d+\z/
   KEYS = { "development" => "212602F2", "release" => "88A4BEF5" }.freeze
 
   def self.all = shelf(published)
@@ -49,9 +50,11 @@ class Release
     end
   end
 
-  def self.shelf(releases)
+  def self.shelf(releases, betas: false)
     newest_first = releases.sort_by(&:committed_at).reverse
-    [ newest_first.find(&:stable?), *newest_first.select(&:development?) ].compact
+    stable = newest_first.find(&:stable?)
+    offered = betas ? newest_first.select { it.beta? && (stable.nil? || it.committed_at > stable.committed_at) } : []
+    [ *offered, stable, *newest_first.select(&:development?) ].compact
   end
 
   def self.prompt_glass_embed
@@ -166,11 +169,12 @@ class Release
     end
   end
 
-  def version = stable? ? tag.delete_prefix("v") : name[DEVELOPMENT_VERSION]
+  def version = development? ? name[DEVELOPMENT_VERSION] : tag.delete_prefix("v")
 
   def development? = tag.start_with?("dev-")
   def main_development? = /\Adev-\d+\z/.match?(tag)
-  def stable? = tag.start_with?("v") && !@prerelease
+  def beta? = BETA_TAG.match?(tag)
+  def stable? = tag.start_with?("v") && !@prerelease && !beta?
   def channel = development? ? "development" : "release"
   def key = KEYS.fetch(channel)
   def url = "https://github.com/#{REPOSITORY}/releases/tag/#{tag}"

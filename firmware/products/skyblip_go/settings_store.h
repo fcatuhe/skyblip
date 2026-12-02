@@ -33,12 +33,14 @@ class SettingsStore : public common::SettingsStore {
         writer.add_boolean(link::config_key::kAnnunciatorFitted, common::can_sound(fitted_));
         if (paired_tag) writer.add_unsigned(link::config_key::kPairedTag, *paired_tag);
         writer.add_unsigned(link::config_key::kFlarmId, settings_.flarm_id);
+        writer.add_code(link::config_key::kPanelDrive, settings_.panel_drive);
     }
 
     void write_default_fields(cbor::Writer& writer) const override {
         const Settings shipped = fitted_defaults();
         write_settings_fields(writer, shipped);
         writer.add_unsigned(link::config_key::kFlarmId, shipped.flarm_id);
+        writer.add_code(link::config_key::kPanelDrive, shipped.panel_drive);
     }
 
     Status apply(const cbor::Reader& frame) override {
@@ -55,6 +57,14 @@ class SettingsStore : public common::SettingsStore {
             (void)describe_settings_changes(settings_, next, out, capacity,
                                             common::can_sound(fitted_));
         return applied;
+    }
+
+    bool asks_pilot(const cbor::Reader& frame) const override {
+        Settings next = settings_;
+        if (apply_fitted(next, frame) != Status::Ok || next.panel_drive == settings_.panel_drive)
+            return true;
+        next.panel_drive = settings_.panel_drive;
+        return next != settings_;
     }
 
     void restore_defaults() override { settings_ = fitted(defaults()); }
