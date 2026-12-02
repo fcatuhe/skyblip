@@ -59,6 +59,7 @@ class AdsbService : public runtime::Service {
     void fold(const events::AdsbFrame& frame, const adsb::Message& message,
               const adsb::Reference& here, uint32_t now_ms);
     void refuse(Status status);
+    void accrue_listening();
     void record_second(const GateChoice& gate, uint32_t now_ms);
     uint32_t record_period_ms() const;
     bool on_ground() const {
@@ -85,6 +86,9 @@ class AdsbService : public runtime::Service {
     uint32_t aircraft_address_{0};
     uint32_t fifo_peak_frames_{0};
     uint32_t queue_peak_frames_{0};
+    uint64_t listened_us_{0};
+    uint64_t accounted_us_{0};
+    bool listening_{false};
     bool recorded_{false};
 };
 

@@ -37,6 +37,21 @@ TEST_CASE("bravo: the gauge reads the X1's own pack, not a textbook cell" *
     }
 }
 
+TEST_CASE(
+    "bravo: the duty counts the time the 1090 MHz receiver listened, so a power run "
+    "charges it" *
+    doctest::test_suite("main")) {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(2);
+    REQUIRE(rig.product.board().receiver().listening());
+    const uint32_t before_ms = rig.state().duty.rx_armed_ms;
+    rig.run_for(60000);
+    const uint32_t listened_ms = rig.state().duty.rx_armed_ms - before_ms;
+    CHECK(listened_ms >= 60000 - runtime::kServicePassCeilingMs);
+    CHECK(listened_ms <= 60000 + runtime::kServicePassCeilingMs);
+}
+
 TEST_CASE("bravo: low and critical come near a fifth and a tenth of the X1's pack" *
           doctest::test_suite("main")) {
     const struct {

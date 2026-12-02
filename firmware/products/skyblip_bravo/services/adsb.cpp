@@ -12,6 +12,7 @@
 namespace skyblip::bravo {
 
 void AdsbService::tick(uint32_t now_ms) {
+    accrue_listening();
     bus::State& state = context_.state;
     const GateChoice gate = gate_.choose(state.own, now_ms);
     aircraft_address_ = gate_.aircraft_address(settings_.aircraft_address);
@@ -33,6 +34,14 @@ void AdsbService::tick(uint32_t now_ms) {
     state.traffic.age_out(now_s);
     state.callsigns.age_out(now_s);
     record_second(gate, now_ms);
+}
+
+void AdsbService::accrue_listening() {
+    const uint64_t now_us = context_.roles.clock.microseconds();
+    if (listening_) listened_us_ += now_us - accounted_us_;
+    accounted_us_ = now_us;
+    listening_ = receiver_.listening();
+    context_.state.duty.rx_armed_ms = static_cast<uint32_t>(listened_us_ / 1000);
 }
 
 uint32_t AdsbService::crc() const { return crc_ + receiver_.statistics().parity_refused; }
