@@ -116,6 +116,50 @@ TEST_CASE("product: a press while the panel still draws the prompt cannot answer
     CHECK(answered > 0);
 }
 
+// A hot panel holds the prompt back past any settle delay counted from the request.
+TEST_CASE("product: a prompt a hot panel held back cannot be answered while it draws") {
+    constexpr ports::Capabilities kWithDie = static_cast<ports::Capabilities>(
+        static_cast<uint32_t>(platform::host::Platform::kFullyFitted) |
+        static_cast<uint32_t>(ports::Capability::DieTemperature));
+    constexpr uint32_t kStepMs = 10;
+    int answered = 0;
+    for (uint32_t press_after_ms = 0; press_after_ms <= 1600; press_after_ms += 20) {
+        CAPTURE(press_after_ms);
+        Rig rig{kWithDie};
+        rig.platform.die_temperature().hold(go::ScreenService::kRefreshCeilingDeciCelsius + 1);
+        REQUIRE(rig.setup() == Status::Ok);
+        rig.now_ms = 100;
+        on_ground(rig);
+        const models::Ssd1681& epd = rig.platform.chips().epd;
+        const int held_presents = epd.present_count;
+
+        rig.send("{\"command\":\"dfu\",\"version\":\"0.2.0+15\"}");
+        rig.run_for(2000);
+        REQUIRE(rig.product.screen().prompt() == common::Pending::Dfu);
+        REQUIRE(epd.present_count == held_presents);
+
+        rig.platform.die_temperature().hold(go::ScreenService::kRefreshCeilingDeciCelsius);
+        for (uint32_t waited = 0; epd.present_count == held_presents; waited += kStepMs) {
+            REQUIRE(waited < common::kPromptCeilingMs);
+            rig.run_for(kStepMs, kStepMs);
+        }
+        REQUIRE(epd.refreshing());
+        bool readable = false;
+        for (uint32_t waited = 0; waited < press_after_ms; waited += kStepMs) {
+            rig.run_for(kStepMs, kStepMs);
+            readable = readable || !epd.refreshing();
+        }
+        REQUIRE(rig.product.screen().prompt() == common::Pending::Dfu);
+
+        rig.press();
+        rig.run_for(200);
+        const bool accepted = rig.product.config_link().config().upload_allowed();
+        if (!readable) CHECK_FALSE(accepted);
+        if (accepted) answered++;
+    }
+    CHECK(answered > 0);
+}
+
 TEST_CASE("product: a long press in the middle of an edit still switches the device off") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
