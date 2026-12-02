@@ -79,6 +79,43 @@ TEST_CASE("product: a prompt takes the page, and the taps already in flight cann
     CHECK(rig.product.screen().editor().focus() == go::MenuRow::Light);
 }
 
+TEST_CASE("product: a press while the panel still draws the prompt cannot answer it") {
+    constexpr uint32_t kStepMs = 10;
+    constexpr int kWholeGlass = parts::Ssd1681::kGlassWidth * parts::Ssd1681::kGlassHeight;
+    int answered = 0;
+    for (uint32_t press_after_ms = 20; press_after_ms <= 2000; press_after_ms += 20) {
+        CAPTURE(press_after_ms);
+        Rig rig;
+        REQUIRE(rig.setup() == Status::Ok);
+        rig.now_ms = 100;
+        on_ground(rig);
+        rig.run_for(2000);
+        const models::Ssd1681& epd = rig.platform.chips().epd;
+        int presents = epd.present_count;
+        bool prompt_drawn = false;
+        bool readable = false;
+
+        rig.send("{\"command\":\"dfu\",\"version\":\"0.2.0+15\"}");
+        for (uint32_t waited = 0; waited < press_after_ms; waited += kStepMs) {
+            rig.run_for(kStepMs, kStepMs);
+            if (!prompt_drawn && epd.present_count != presents) {
+                presents = epd.present_count;
+                prompt_drawn = rig.product.screen().prompt() == common::Pending::Dfu &&
+                               epd.framebuffer().count_black() < kWholeGlass;
+            }
+            readable = readable || (prompt_drawn && !epd.refreshing());
+        }
+        REQUIRE(rig.product.screen().prompt() == common::Pending::Dfu);
+
+        rig.press();
+        rig.run_for(200);
+        const bool accepted = rig.product.config_link().config().upload_allowed();
+        if (!readable) CHECK_FALSE(accepted);
+        if (accepted) answered++;
+    }
+    CHECK(answered > 0);
+}
+
 TEST_CASE("product: a long press in the middle of an edit still switches the device off") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
