@@ -46,7 +46,11 @@ Rails.application.routes.draw do
     end
     resources :agents, only: %i[index destroy]
     resources :users
-    resources :units, only: %i[index show]
+    resources :units, only: %i[index show] do
+      scope module: :units do
+        resource :beta, only: %i[create destroy]
+      end
+    end
     resource :activation_cap, only: %i[edit update]
     resources :captures, only: %i[index show]
     resources :unit_keys, only: [] do

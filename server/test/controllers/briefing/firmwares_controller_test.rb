@@ -6,7 +6,18 @@ class Briefing::FirmwaresControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "input[type=file]"
-    assert_select "turbo-frame#firmware_shelf[src='/briefing/firmwares']"
+    assert_select "turbo-frame#firmware_shelf[src='/briefing/firmwares?device=go-00012a']"
+  end
+
+  test "the shelf of a beta unit still lists every release the others see" do
+    units(:bound).enroll_in_beta
+
+    VCR.use_cassette("github/releases") do
+      get "/briefing/firmwares", params: { device: "go-000001" }
+    end
+
+    assert_response :success
+    assert_equal 12, css_select("option[data-kind]").size
   end
 
   test "the shelf is populated from published releases on its own request" do

@@ -111,6 +111,26 @@ class ReleaseTest < ActiveSupport::TestCase
     assert_equal %w[v0.2.0 dev-1010-feat-x dev-1005], Release.shelf([ older_stable, main, candidate, branch, newer_stable ]).map(&:tag)
   end
 
+  test "a beta unit is also offered every beta build newer than the latest release" do
+    passed = release("v0.2.0-beta.1", prerelease: true, committed_at: "2026-10-05T00:00:00Z")
+    stable = release("v0.2.0", committed_at: "2026-10-10T00:00:00Z")
+    first = release("v0.3.0-beta.1", prerelease: true, committed_at: "2026-10-12T00:00:00Z")
+    second = release("v0.3.0-beta.2", prerelease: true, committed_at: "2026-10-13T00:00:00Z")
+    main = release("dev-1005", prerelease: true, committed_at: "2026-10-14T00:00:00Z")
+
+    assert_equal %w[v0.3.0-beta.2 v0.3.0-beta.1 v0.2.0 dev-1005], Release.shelf([ passed, main, first, stable, second ], betas: true).map(&:tag)
+    assert_equal %w[v0.2.0 dev-1005], Release.shelf([ passed, main, first, stable, second ]).map(&:tag)
+  end
+
+  test "a beta is signed like a release and named by its tag, but is never the stable release" do
+    beta = release("v0.3.0-beta.1", committed_at: "2026-10-12T00:00:00Z")
+
+    assert beta.beta?
+    assert_not beta.stable?
+    assert_equal [ "release", "88A4BEF5", "0.3.0-beta.1" ], [ beta.channel, beta.key, beta.version ]
+    assert_not release("v0.3.0").beta?
+  end
+
   test "the firmware shelf lists every base image newest first, then every full one" do
     older = release("dev-1002", committed_at: "2026-10-14T00:00:00Z", assets: %w[skyblip-go-dev-1002.full.signed.bin skyblip-go-dev-1002.signed.bin])
     newer = release("dev-1005", committed_at: "2026-10-15T00:00:00Z", assets: %w[skyblip-go-dev-1005.full.signed.bin skyblip-go-dev-1005.signed.bin])

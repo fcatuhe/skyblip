@@ -5,6 +5,7 @@ CI builds every device image, and which key signs it decides which units it can 
 - a pull request: a key made for the run, so the build is proven and the image updates nothing;
 - `main`, or a branch run by hand: the development key, published by [`firmware.yml`](../.github/workflows/firmware.yml) as one pre-release on the Releases page, `dev-<build number>` for `main` (the last three kept) and `dev-<build number>-<branch>` for a branch (its newest kept until its pull request closes);
 - a `v*` tag on `main`: the production key, after an approval, into a draft release ([`release.yml`](../.github/workflows/release.yml)). The tag must equal [`firmware/VERSION`](../firmware/VERSION), the one firmware version every product carries. The draft lists every pull request since the last release that touched the firmware under What's new and Nouveautés, for the owner to prune, rewrite for pilots and translate before publishing.
+- a `vX.Y.Z-beta.N` tag on `main`, `X.Y.Z` being `firmware/VERSION`: a beta, built and signed like a release but drafted as a pre-release. Briefing offers it only to the units an admin put in the beta on the unit's admin page, and only while it is newer than the latest release. Briefing shows the beta settings to the same units.
 
 ## What a release holds
 
