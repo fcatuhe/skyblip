@@ -11,6 +11,7 @@
 #include "core/traffic/aboard.h"
 #include "core/util/cbor.h"
 #include "core/util/result.h"
+#include "ports/display.h"
 #include "products/common/alarm.h"
 
 namespace skyblip::go {
@@ -51,11 +52,15 @@ struct Settings {
     power::Switch power_switch{power::Switch::Button};
     uint32_t flarm_id{kFlarmIdUnset};
     bool mode_s{true};
+    ports::PanelDrive panel_drive{ports::PanelDrive::Standard};
 
     static constexpr uint8_t kCurrentVersion = 1;
+
+    bool operator==(const Settings&) const = default;
 };
 
-constexpr uint8_t kBlobVersion = 17;
+constexpr uint8_t kBlobVersion = 18;
+constexpr uint8_t kBlobVersionBeforePanelDrive = 17;
 constexpr uint8_t kBlobVersionBeforeModeS = 16;
 constexpr size_t kPayloadBeforeModeS = 40;
 constexpr uint8_t kBlobVersionBeforeFlarmId = 15;

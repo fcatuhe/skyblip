@@ -70,6 +70,13 @@ es:
       unit_names:
         nautical: "NM, kt"
         metric: "km, km/h"
+      panel_drive: "Refresco de pantalla"
+      panel_drive_hint: "Para probar una pantalla que se desvanece, en las unidades beta."
+      panel_drive_names:
+        standard: "Estándar"
+        held: "Pantalla siempre alimentada"
+        reink: "Repintar en cada refresco"
+        full: "Refresco completo cada 12"
       alarm: "Alerta"
       alarm_names:
         "off": "Desactivada"

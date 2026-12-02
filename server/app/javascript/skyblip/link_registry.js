@@ -134,6 +134,12 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "flarm_id",
           "number": 16,
           "type": "unsigned"
+        },
+        {
+          "name": "panel_drive",
+          "number": 17,
+          "type": "enum",
+          "enum": "panel_drive"
         }
       ]
     },
@@ -220,6 +226,12 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "flarm_id",
           "number": 16,
           "type": "unsigned"
+        },
+        {
+          "name": "panel_drive",
+          "number": 17,
+          "type": "enum",
+          "enum": "panel_drive"
         }
       ],
       "keys_of": "config"
@@ -307,6 +319,12 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "flarm_id",
           "number": 16,
           "type": "unsigned"
+        },
+        {
+          "name": "panel_drive",
+          "number": 17,
+          "type": "enum",
+          "enum": "panel_drive"
         }
       ],
       "keys_of": "config"
@@ -3249,6 +3267,34 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "advisory",
           "code": 1,
           "mirrors": "Advisory"
+        }
+      ]
+    },
+    "panel_drive": {
+      "mirrors": {
+        "type": "ports::PanelDrive",
+        "header": "ports/display.h"
+      },
+      "values": [
+        {
+          "name": "standard",
+          "code": 0,
+          "mirrors": "Standard"
+        },
+        {
+          "name": "held",
+          "code": 1,
+          "mirrors": "Held"
+        },
+        {
+          "name": "reink",
+          "code": 2,
+          "mirrors": "Reink"
+        },
+        {
+          "name": "full",
+          "code": 3,
+          "mirrors": "Full"
         }
       ]
     },

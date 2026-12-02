@@ -23,6 +23,7 @@ constexpr uint8_t kDeepSleepRetainRam = 0x01;
 
 constexpr uint8_t kSequenceFull = 0xF7;
 constexpr uint8_t kSequencePartial = 0xFF;
+constexpr uint8_t kSequencePartialHeld = 0xFC;
 constexpr uint8_t kSequenceWipe = 0xFC;
 
 constexpr uint8_t kBorderFollowLut1 = 0x05;
@@ -75,8 +76,9 @@ void Ssd1681::present(const ui::Canvas& canvas, ports::Refresh mode, uint32_t no
     set_window(0, 0, kGlassWidth - 1, kGlassHeight - 1);
     command(kBorderWaveform);
     data(full ? kBorderFollowLut1 : kBorderVcom);
-    const bool reink = !full && (mode == ports::Refresh::Redrive ||
-                                 ++partials_since_reink_ >= kReinkPeriodPartials);
+    const bool reink =
+        !full && (mode == ports::Refresh::Redrive || drive_ == ports::PanelDrive::Reink ||
+                  ++partials_since_reink_ >= kReinkPeriodPartials);
     if (full) {
         stage(canvas.data());
         write_bank(kWriteRamPrevious);
@@ -93,7 +95,11 @@ void Ssd1681::present(const ui::Canvas& canvas, ports::Refresh mode, uint32_t no
     }
     write_bank(kWriteRam);
 
-    activate(full ? kSequenceFull : kSequencePartial, full, now_ms);
+    activate(full ? kSequenceFull : partial_sequence(), full, now_ms);
+}
+
+uint8_t Ssd1681::partial_sequence() const {
+    return drive_ == ports::PanelDrive::Held ? kSequencePartialHeld : kSequencePartial;
 }
 
 void Ssd1681::paint_black(uint32_t now_ms) {

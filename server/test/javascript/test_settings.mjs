@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { goAlarmOf, heardSettings, noTxMark, settingsFrame, settingsOf, soundsOf, statusOf } from '#skyblip/settings';
+import { changedSettings, goAlarmOf, heardSettings, noTxMark, settingsFrame, settingsOf, soundsOf, statusOf } from '#skyblip/settings';
 
 const GO = { aircraft_type: 1, callsign: 'F-JXYZ', aircraft_address: '', units: 'nautical' };
 const BRAVO = { alarm_enabled: true, alarm_volume: 'loud', aircraft_address: '' };
@@ -69,4 +69,9 @@ test('the FLARM ID travels as a number and shows as six hex digits, 0 as an empt
   assert.deepEqual(settingsOf({ command: 'config', flarm_id: 0 }), { flarm_id: '' });
   assert.deepEqual(settingsFrame({ flarm_id: 'DD1234', callsign: 'F-JABC' }), { flarm_id: 0xdd1234, callsign: 'F-JABC' });
   assert.deepEqual(settingsFrame({ flarm_id: '' }), { flarm_id: 0 });
+});
+
+test('the screen refresh a release candidate carries is read and sent back by its name', () => {
+  assert.deepEqual(settingsOf({ command: 'config', panel_drive: 'held', alarm: 'loud' }), { alarm: 'loud', panel_drive: 'held' });
+  assert.deepEqual(changedSettings({ panel_drive: 'standard', alarm: 'loud' }, { panel_drive: 'reink', alarm: 'loud' }), { panel_drive: 'reink' });
 });

@@ -15,12 +15,14 @@ namespace skyblip::go {
 namespace {
 
 constexpr size_t kPayload = sizeof(Settings);
-static_assert(kPayload == 44, "a version 17 blob is read with this payload size");
+static_assert(kPayload == 44, "a version 17 or 18 blob is read with this payload size");
 static_assert(offsetof(Settings, flarm_id) == kPayloadBeforeFlarmId, "version 16 appends flarm_id");
 static_assert(offsetof(Settings, mode_s) == kPayloadBeforeModeS, "version 17 appends mode_s");
+static_assert(offsetof(Settings, panel_drive) == kPayloadBeforeModeS + 1,
+              "version 18 puts panel_drive in the padding after mode_s");
 
 size_t payload_of(uint8_t version) {
-    if (version == kBlobVersion) return kPayload;
+    if (version == kBlobVersion || version == kBlobVersionBeforePanelDrive) return kPayload;
     if (version == kBlobVersionBeforeModeS) return kPayloadBeforeModeS;
     if (version == kBlobVersionBeforeFlarmId || version == kBlobVersionBeforePowerSwitch)
         return kPayloadBeforeFlarmId;
@@ -66,6 +68,7 @@ Status validate(const Settings& settings) {
     if (settings.bravo.type > kBluetoothAddressTypeCeiling) return Status::OutOfRange;
     if (settings.power_switch > power::Switch::Cable) return Status::OutOfRange;
     if (settings.flarm_id > settings::kAddressMask) return Status::OutOfRange;
+    if (settings.panel_drive > ports::PanelDrive::Full) return Status::OutOfRange;
     return Status::Ok;
 }
 
@@ -84,6 +87,7 @@ Status from_blob(const uint8_t* in, size_t length, Settings& out) {
     const Status status = settings::open(in, length, payload, &loaded);
     if (status != Status::Ok) return status;
     if (version == kBlobVersionBeforePowerSwitch) loaded.power_switch = power::Switch::Button;
+    if (version < kBlobVersion) loaded.panel_drive = ports::PanelDrive::Standard;
     if (validate(loaded) != Status::Ok) return Status::Invalid;
     out = loaded;
     return Status::Ok;
@@ -118,6 +122,12 @@ Status apply_settings(Settings& settings, const cbor::Reader& frame, const Heard
         status = apply_key(frame.read_unsigned(link::set_key::kAlarm), [&](uint32_t value) {
             if (value > static_cast<uint32_t>(Alarm::Loud)) return Status::OutOfRange;
             next.alarm = static_cast<Alarm>(value);
+            return Status::Ok;
+        });
+    if (status == Status::Ok)
+        status = apply_key(frame.read_unsigned(link::set_key::kPanelDrive), [&](uint32_t value) {
+            if (value > static_cast<uint32_t>(ports::PanelDrive::Full)) return Status::OutOfRange;
+            next.panel_drive = static_cast<ports::PanelDrive>(value);
             return Status::Ok;
         });
     if (status == Status::Ok)

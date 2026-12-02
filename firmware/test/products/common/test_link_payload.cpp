@@ -31,6 +31,7 @@ go::Settings widest_settings() {
     std::memcpy(settings.callsign, "ABCDEFGHI", 10);
     settings.aircraft_address = 0xFFFFFE;
     settings.flarm_id = 0xFFFFFF;
+    settings.panel_drive = ports::PanelDrive::Full;
     return settings;
 }
 
@@ -163,12 +164,12 @@ TEST_CASE("comms: the config reply fits it too, as one flat map, byte for byte")
     REQUIRE(link.sent.size() == 1);
     const std::string frame = link.last().bytes;
     CHECK(frame.size() <= static_cast<size_t>(kSmallestSupportedPayloadBytes));
-    const uint8_t golden[] = {0xAB, 0x00, 0x02, 0x01, 0x01, 0x02, 0x19, 0xFF, 0xFF, 0x03, 0x18,
-                              0x3A, 0x04, 0x11, 0x07, 0x00, 0x08, 0x69, 'A',  'B',  'C',  'D',
-                              'E',  'F',  'G',  'H',  'I',  0x0B, 0x1A, 0x00, 0xFF, 0xFF, 0xFE,
-                              0x0C, 0x03, 0x0E, 0xF5, 0x10, 0x1A, 0x00, 0xFF, 0xFF, 0xFF};
+    const uint8_t golden[] = {
+        0xAC, 0x00, 0x02, 0x01, 0x01, 0x02, 0x19, 0xFF, 0xFF, 0x03, 0x18, 0x3A, 0x04, 0x11, 0x07,
+        0x00, 0x08, 0x69, 'A',  'B',  'C',  'D',  'E',  'F',  'G',  'H',  'I',  0x0B, 0x1A, 0x00,
+        0xFF, 0xFF, 0xFE, 0x0C, 0x03, 0x0E, 0xF5, 0x10, 0x1A, 0x00, 0xFF, 0xFF, 0xFF, 0x11, 0x03};
     CHECK(frame == std::string(reinterpret_cast<const char*>(golden), sizeof(golden)));
-    CHECK(frame.size() == 43);
+    CHECK(frame.size() == 45);
     CHECK(config.link_drops() == 0);
 
     const std::string body = link_text(frame);
@@ -178,7 +179,7 @@ TEST_CASE("comms: the config reply fits it too, as one flat map, byte for byte")
     CHECK(body.find("\"address_mapping_table\":58") != std::string::npos);
     CHECK(body.find("\"callsign\":\"ABCDEFGHI\"") != std::string::npos);
     CHECK(body.find("\"aircraft_address\":16777214") != std::string::npos);
-    CHECK(body.find("\"flarm_id\":16777215}") != std::string::npos);
+    CHECK(body.find("\"flarm_id\":16777215,\"panel_drive\":\"full\"}") != std::string::npos);
 }
 
 TEST_CASE("comms: the widest set, every key the unit stores, fits three 18-byte prepare segments") {
@@ -189,8 +190,9 @@ TEST_CASE("comms: the widest set, every key the unit stores, fits three 18-byte 
     const events::RxFrame set = config_frame(
         "{\"command\":\"set\",\"aircraft_type\":17,\"units\":\"nautical\","
         "\"callsign\":\"ABCDEFGHI\",\"battery_offset_mv\":-250,\"frequency_trim_e1_ppm\":-100,"
-        "\"aircraft_address\":16777214,\"alarm\":\"loud\",\"flarm_id\":16777215}");
-    CHECK(set.bytes == 38);
+        "\"aircraft_address\":16777214,\"alarm\":\"loud\",\"flarm_id\":16777215,"
+        "\"panel_drive\":\"full\"}");
+    CHECK(set.bytes == 40);
     CHECK(set.bytes <= kPrepareSegments * kPrepareSegmentBytes);
 
     platform::host::Link link;
@@ -205,6 +207,7 @@ TEST_CASE("comms: the widest set, every key the unit stores, fits three 18-byte 
     CHECK(settings.aircraft_address == 0xFFFFFEu);
     CHECK(settings.frequency_trim_e1_ppm == -100);
     CHECK(settings.flarm_id == 0xFFFFFFu);
+    CHECK(settings.panel_drive == ports::PanelDrive::Full);
 }
 
 TEST_CASE("comms: the capture command is 6 bytes at its widest, inside any link's one write") {

@@ -82,6 +82,19 @@
         </select>
         <p class="field-default" data-unit-target="default" data-setting="units" hidden></p>
       </div>
+
+      <% if in_beta?(slug) %>
+        <div class="field">
+          <label for="unit-panel-drive"><%= t("briefing.settings.panel_drive") %></label>
+          <select id="unit-panel-drive" name="panel_drive" aria-describedby="unit-panel-drive-hint">
+            <% t("briefing.settings.panel_drive_names").each do |value, name| %>
+              <option value="<%= value %>"><%= name %></option>
+            <% end %>
+          </select>
+          <p class="field-hint" id="unit-panel-drive-hint"><%= t("briefing.settings.panel_drive_hint") %></p>
+          <p class="field-default" data-unit-target="default" data-setting="panel_drive" hidden></p>
+        </div>
+      <% end %>
     </section>
   </fieldset>
 

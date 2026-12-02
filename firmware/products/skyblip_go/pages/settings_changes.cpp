@@ -10,7 +10,7 @@ namespace skyblip::go {
 
 namespace {
 
-constexpr int kMaxChanges = 8;
+constexpr int kMaxChanges = 9;
 
 constexpr int kRowBytes = 2 * kConfirmDetailColumns + 2;
 
@@ -36,6 +36,23 @@ void callsign_row(Rows& rows, const Settings& to) {
     int written = format_string(out, menu_row_label(MenuRow::Callsign));
     out[written++] = ' ';
     written += format_string(out + written, to.callsign[0] != 0 ? to.callsign : "NONE");
+    out[written] = 0;
+}
+
+const char* panel_drive_word(ports::PanelDrive drive) {
+    switch (drive) {
+        case ports::PanelDrive::Held: return "HELD";
+        case ports::PanelDrive::Reink: return "REINK";
+        case ports::PanelDrive::Full: return "FULL";
+        case ports::PanelDrive::Standard: break;
+    }
+    return "STANDARD";
+}
+
+void panel_drive_row(Rows& rows, const Settings& to) {
+    char* out = rows.next();
+    int written = format_string(out, "SCREEN ");
+    written += format_string(out + written, panel_drive_word(to.panel_drive));
     out[written] = 0;
 }
 
@@ -85,6 +102,7 @@ int describe_settings_changes(const Settings& from, const Settings& to, char* ou
     if (to.flarm_id != from.flarm_id) menu_row(rows, MenuRow::FlarmId, to);
     if (to.units != from.units) menu_row(rows, MenuRow::Units, to);
     if (to.alarm != from.alarm) menu_row(rows, MenuRow::Alarm, to, sounds);
+    if (to.panel_drive != from.panel_drive) panel_drive_row(rows, to);
     if (to.battery_offset_mv != from.battery_offset_mv)
         signed_row(rows, "BATTERY", to.battery_offset_mv, 0, " MV");
     if (to.frequency_trim_e1_ppm != from.frequency_trim_e1_ppm)
