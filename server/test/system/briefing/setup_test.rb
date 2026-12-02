@@ -261,22 +261,40 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  test "a T-Echo on a firmware that cannot restart into its drive gets the gesture at once, and one already in its bootloader goes straight to the drive" do
+  test "an X1 on SoftRF gets both gestures at once, since SoftRF shows a T-Echo's port, and goes on as a Bravo from its drive" do
     in_range
-    plugged_in a_meshtastic_go(mode: "softrf")
+    plugged_in a_meshtastic_bravo(mode: "softrf")
     with_installers do
       visit "/briefing/setup"
       click_button "Install"
-      assert_text "Start the installer of Go by hand", wait: 1
+      assert_text "If it shows a USB drive named TECHOBOOT or X1, choose it. If not, start its installer by hand first:", wait: 1
       assert_text "Go: press RESET twice, quickly. It is the upper button on its left side."
+      assert_text "Bravo: unplug it, hold its button, plug it back in, and release once the LED above the button turns white."
+      assert_no_text "Start the installer of Go by hand"
       screen "53-softrf-gesture"
 
+      page.execute_script("fakeUsb.plug(#{a_meshtastic_bravo(mode: "bootloader").to_json})")
+      click_button "Choose the drive"
+      assert_text "Choose skyBlip Bravo … in the list."
+    end
+  end
+
+  test "a Go or an X1 already in its bootloader goes straight to its drive, named for its product" do
+    in_range
+    plugged_in a_meshtastic_go(mode: "bootloader")
+    with_installers do
       visit "/briefing/setup"
-      page.execute_script("fakeUsb.plug(#{a_meshtastic_go(mode: "bootloader").to_json})")
       click_button "Install"
       assert_text "Go shows a USB drive named TECHOBOOT. Choose that drive in the next window, then let Briefing save to it.", wait: 1
       assert_no_text "press RESET"
       screen "54-already-bootloader"
+
+      visit "/briefing/setup"
+      page.execute_script("fakeUsb.plug(#{a_meshtastic_bravo(mode: "bootloader").to_json})")
+      click_button "Install"
+      assert_text "Bravo shows a USB drive named X1. Choose that drive in the next window, then let Briefing save to it.", wait: 1
+      assert_no_text "unplug it"
+      screen "57-x1-already-bootloader"
       assert_equal 0, page.evaluate_script("fakeUsb.restarts")
     end
   end

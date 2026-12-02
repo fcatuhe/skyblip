@@ -7,13 +7,16 @@ export const BAUD_RATE = 115200;
 export const DRIVE_FILE = 'SKYBLIP.UF2';
 const INFO_FILE = 'INFO_UF2.TXT';
 export const DRIVE_NAMES = { go: 'TECHOBOOT', bravo: 'X1' };
-const FIRMWARE_OF_PORT = { 0x239a: { 0x0029: 'bootloader', 0x002a: 'bootloader', 0x4405: 'meshtastic', 0x8029: 'softrf' } };
+const FIRMWARE_OF_PORT = { 0x239a: { 0x0029: 'bootloader', 0x002a: 'bootloader', 0x4405: 'meshtastic', 0x8029: 'softrf' }, 0x2886: { 0x0057: 'bootloader' } };
 const PRODUCT_OF_VENDOR = { 0x239a: 'go', 0x2886: 'bravo' };
+const FIRMWARE_WITH_ONE_PORT_ON_BOTH_PRODUCTS = ['softrf'];
 
 export function portOf(info = {}) {
   const vendor = info.usbVendorId ?? null;
   const id = info.usbProductId ?? null;
-  return { vendor, id, firmware: FIRMWARE_OF_PORT[vendor]?.[id] ?? 'unknown', product: PRODUCT_OF_VENDOR[vendor] ?? null };
+  const firmware = FIRMWARE_OF_PORT[vendor]?.[id] ?? 'unknown';
+  const product = FIRMWARE_WITH_ONE_PORT_ON_BOTH_PRODUCTS.includes(firmware) ? null : PRODUCT_OF_VENDOR[vendor] ?? null;
+  return { vendor, id, firmware, product };
 }
 
 async function textOf(directory, name) {

@@ -90,9 +90,10 @@
           }
         },
       });
-      const ids = { meshtastic: 0x4405, softrf: 0x8029, bootloader: 0x0029 }[device.mode] ?? 0x1234;
+      const ports = { go: { meshtastic: [0x239a, 0x4405], softrf: [0x239a, 0x8029], bootloader: [0x239a, 0x0029] }, bravo: { softrf: [0x239a, 0x8029], bootloader: [0x2886, 0x0057] } };
+      const [usbVendorId, usbProductId] = ports[device.product][device.mode] ?? [device.product === 'go' ? 0x239a : 0x2886, 0x1234];
       return {
-        getInfo: () => ({ usbVendorId: device.product === 'go' ? 0x239a : 0x2886, usbProductId: device.product === 'go' ? ids : 0x1234 }),
+        getInfo: () => ({ usbVendorId, usbProductId }),
         open: async () => {
           if (device.refusesOpen) throw named('NetworkError', 'Failed to open serial port.');
         },
