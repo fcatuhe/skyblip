@@ -74,7 +74,7 @@ TEST_CASE("nmea: the cell and the temperature reach a tablet in $LK8EX1, on the 
                        100) <= 1);
     CHECK(std::stol(values[5]) == 1000 + rig.state().power.battery.percent);
     CHECK(std::stol(values[5]) >= 1000);
-    CHECK(int(rig.state().power.battery.percent) == 55);
+    CHECK(int(rig.state().power.battery.percent) == 41);
     REQUIRE(rig.state().barometer.temperature_valid);
     CHECK(rig.state().barometer.temperature_dc == -72);
     CHECK(values[4] == "-7");
@@ -111,7 +111,7 @@ TEST_CASE("nmea: a unit whose barometer went quiet still tells the tablet about 
     CHECK(values[2] == "99999");
     CHECK(values[4] == "99");
     CHECK(std::stol(values[5]) == 1000 + rig.state().power.battery.percent);
-    CHECK(int(rig.state().power.battery.percent) == 12);
+    CHECK(int(rig.state().power.battery.percent) == 21);
 }
 
 TEST_CASE("nmea: GPRMC/GPGGA give a panel-mounted tablet the position it has no GNSS for") {

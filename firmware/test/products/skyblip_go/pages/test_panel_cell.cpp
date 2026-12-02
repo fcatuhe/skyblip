@@ -11,7 +11,8 @@ TEST_CASE("product: a cable takes the cell's word off the radar, and no charge c
     REQUIRE(rig.setup() == Status::Ok);
     rig.run_for(2000);
 
-    rig.platform.battery().divider_mv = power::kCriticalMv - 100;
+    rig.platform.battery().divider_mv =
+        boards::t_echo_plus::kTEchoPlusPack.ladder.critical_mv - 100;
     rig.run_for(8000);
     REQUIRE(rig.state().power.level == power::PowerLevel::Critical);
     CHECK(reads_in(rig.platform.chips().epd.framebuffer(), "BAT", 40, 120, 160, 160, 2));
@@ -181,7 +182,8 @@ TEST_CASE("product: a switch-off on a critical cell asks for the charger under t
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.run(0, 2000);
-    rig.platform.battery().divider_mv = power::kCriticalMv - 100;
+    rig.platform.battery().divider_mv =
+        boards::t_echo_plus::kTEchoPlusPack.ladder.critical_mv - 100;
     rig.run(2000, 10000);
     REQUIRE(rig.state().power.level == power::PowerLevel::Critical);
 
@@ -203,7 +205,7 @@ TEST_CASE(
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.run(0, 2000);
-    rig.platform.battery().divider_mv = power::kLowMv - 50;
+    rig.platform.battery().divider_mv = boards::t_echo_plus::kTEchoPlusPack.ladder.low_mv - 50;
     rig.run(2000, 10000);
     REQUIRE(rig.state().power.level == power::PowerLevel::Low);
     CHECK(reads_in(rig.platform.chips().epd.framebuffer(), "BAT", 40, 120, 160, 160, 2));
@@ -220,11 +222,11 @@ TEST_CASE(
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.run(0, 2000);
-    rig.platform.battery().divider_mv = power::kCriticalMv - 10;
+    rig.platform.battery().divider_mv = boards::t_echo_plus::kTEchoPlusPack.ladder.critical_mv - 10;
     rig.run(2000, 10000);
     REQUIRE(rig.state().power.level == power::PowerLevel::Critical);
 
-    rig.platform.battery().divider_mv = power::kCriticalMv + 5;
+    rig.platform.battery().divider_mv = boards::t_echo_plus::kTEchoPlusPack.ladder.critical_mv + 5;
     rig.run(10000, 11500);
     REQUIRE(rig.state().power.level == power::PowerLevel::Critical);
 
@@ -238,7 +240,8 @@ TEST_CASE("product: a switch-off on the cable wears the plain mark, however low 
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.run(0, 2000);
-    rig.platform.battery().divider_mv = power::kCriticalMv - 100;
+    rig.platform.battery().divider_mv =
+        boards::t_echo_plus::kTEchoPlusPack.ladder.critical_mv - 100;
     rig.platform.battery().external_power = true;
     rig.run(2000, 10000);
 

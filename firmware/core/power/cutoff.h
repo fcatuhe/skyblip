@@ -7,17 +7,19 @@
 
 namespace skyblip::power {
 
-constexpr uint16_t kLowMv = 3600;
-constexpr uint16_t kCriticalMv = 3500;
 constexpr uint16_t kFlatMv = 3200;
-
-static_assert(kFlatMv < kCriticalMv && kCriticalMv < kLowMv,
-              "the ladder is read downwards: a step out of order is a step nobody reaches");
 
 constexpr uint16_t kRecoveryMarginMv = 35;
 
-static_assert(kCriticalMv + kRecoveryMarginMv < kLowMv,
-              "a cell climbing out of Critical must land in Low, not need to clear Low too");
+struct Ladder {
+    uint16_t low_mv;
+    uint16_t critical_mv;
+};
+
+constexpr bool climbs_in_order(Ladder ladder) {
+    return kFlatMv + kRecoveryMarginMv < ladder.critical_mv &&
+           ladder.critical_mv + kRecoveryMarginMv < ladder.low_mv;
+}
 
 constexpr uint16_t kImplausibleFloorMv = 1800;
 
@@ -42,6 +44,8 @@ bool may_refresh(PowerLevel level, bool supply_warned, PanelRefresh kind);
 
 class CutoffMonitor {
    public:
+    explicit CutoffMonitor(Ladder ladder) : ladder_(ladder) {}
+
     PowerLevel apply(const events::BatterySample& sample);
 
     PowerLevel level() const { return level_; }
@@ -66,7 +70,9 @@ class CutoffMonitor {
     void count(uint16_t divider_mv);
     void forget_runs();
     PowerLevel settled(uint16_t divider_mv) const;
+    uint16_t entered_below_mv(int step) const;
 
+    Ladder ladder_;
     PowerLevel level_{PowerLevel::Unknown};
     uint8_t below_[kSteps]{};
     uint8_t cleared_[kSteps]{};

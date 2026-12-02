@@ -95,7 +95,8 @@ TEST_CASE("product: a critical cell blinks the lamp red" * doctest::test_suite("
     settle(rig);
     REQUIRE(rig.product.alarm().indicator_condition() == indication::Condition::Alive);
 
-    rig.platform.battery().divider_mv = power::kCriticalMv - 100;
+    rig.platform.battery().divider_mv =
+        boards::t_echo_plus::kTEchoPlusPack.ladder.critical_mv - 100;
     settle(rig, 5000);
     REQUIRE(rig.state().power.level == power::PowerLevel::Critical);
     CHECK(rig.product.alarm().indicator_condition() == indication::Condition::Critical);
@@ -110,7 +111,7 @@ TEST_CASE("product: a cell past the knee winks red at the rate a healthy one win
     settle(rig);
     REQUIRE(rig.product.alarm().indicator_condition() == indication::Condition::Alive);
 
-    rig.platform.battery().divider_mv = power::kLowMv - 50;
+    rig.platform.battery().divider_mv = boards::t_echo_plus::kTEchoPlusPack.ladder.low_mv - 50;
     settle(rig, 5000);
     REQUIRE(rig.state().power.level == power::PowerLevel::Low);
     CHECK(rig.product.alarm().indicator_condition() == indication::Condition::Low);
@@ -122,7 +123,8 @@ TEST_CASE("product: a cell past the knee winks red at the rate a healthy one win
     CHECK(low.on_ms == alive.on_ms);
     CHECK(low.off_ms == alive.off_ms);
 
-    rig.platform.battery().divider_mv = power::kCriticalMv - 100;
+    rig.platform.battery().divider_mv =
+        boards::t_echo_plus::kTEchoPlusPack.ladder.critical_mv - 100;
     settle(rig, 5000);
     CHECK(rig.product.alarm().indicator_condition() == indication::Condition::Critical);
 }
@@ -156,7 +158,8 @@ TEST_CASE("product: a cable in leaves the lamp saying what the charger cannot") 
 TEST_CASE("product: a low cell on the cable is not low, and the cutoff monitor is why") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
-    rig.platform.battery().divider_mv = power::kCriticalMv - 200;
+    rig.platform.battery().divider_mv =
+        boards::t_echo_plus::kTEchoPlusPack.ladder.critical_mv - 200;
     settle(rig, 6000);
     REQUIRE(rig.state().power.level == power::PowerLevel::Critical);
     REQUIRE(rig.product.alarm().indicator_condition() == indication::Condition::Critical);
