@@ -60,13 +60,25 @@ class ReleaseDraftTest < Minitest::Test
     end
   end
 
+  def test_a_beta_is_drafted_as_a_pre_release_with_the_changes_since_the_last_release
+    Dir.mktmpdir do |root|
+      run = draft(root, tags: %w[v0.9.0-beta.1 v0.8.0], tag: "v0.9.0-beta.2")
+
+      assert run.success, run.output
+      create = run.creates.first
+      assert_equal [ "release", "create", "v0.9.0-beta.2" ], create.first(3)
+      assert_equal [ "--verify-tag", "--draft", "--prerelease", "--notes" ], create[create.index("--verify-tag"), 4]
+      assert_equal [ "--notes-start-tag", "v0.8.0" ], create.last(2)
+    end
+  end
+
   private
     Run = Struct.new(:success, :output, :calls) do
       def creates = calls.select { |call| call.first(2) == %w[release create] }
       def generated = calls.select { |call| call.first(2) == [ "api", "repos/fcatuhe/skyblip/releases/generate-notes" ] }
     end
 
-    def draft(root, tags:, generated: GENERATED)
+    def draft(root, tags:, generated: GENERATED, tag: "v0.9.0")
       files, state = %w[release gh].map { |name| File.join(root, name).tap { |dir| FileUtils.mkdir_p(dir) } }
       %w[skyblip-go-0.9.0.signed.bin SHA256SUMS].each { |file| File.write(File.join(files, file), file) }
       File.write(File.join(state, "tags"), tags.map { |tag| "#{tag}\n" }.join)
@@ -74,7 +86,7 @@ class ReleaseDraftTest < Minitest::Test
       File.write(File.join(state, "gh"), FAKE_GH)
       File.chmod(0o755, File.join(state, "gh"))
 
-      env = { "PATH" => "#{state}:#{ENV.fetch("PATH")}", "HOME" => ENV.fetch("HOME"), "FAKE_GH_STATE" => state, "GITHUB_REF_NAME" => "v0.9.0",
+      env = { "PATH" => "#{state}:#{ENV.fetch("PATH")}", "HOME" => ENV.fetch("HOME"), "FAKE_GH_STATE" => state, "GITHUB_REF_NAME" => tag,
               "GH_REPO" => "fcatuhe/skyblip", "FAKE_GH_GENERATED" => generated, "FAKE_GH_FILES" => JSON.generate(PULL_REQUEST_FILES) }
       output, status = Open3.capture2e(env, RbConfig.ruby, File.join(ROOT, "scripts/release_draft.rb"), files, unsetenv_others: true)
       Run.new(status.success?, output, File.readlines(File.join(state, "calls")).map { |line| JSON.parse(line) })
