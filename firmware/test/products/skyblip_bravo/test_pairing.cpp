@@ -196,7 +196,7 @@ TEST_CASE("bravo pairing: an advisory outranks the request, and its press only d
     };
     CHECK(healths() == 0);
 
-    run_for(1000);
+    run_for(common::PromptAnswer::kAnswerSettleMs + 400);
     CHECK(rig.lamp() == indication::Condition::Pairing);
     rig.press();
     run_for(100);
@@ -295,7 +295,7 @@ TEST_CASE("bravo pairing: a press that began before the gesture armed never pair
     CHECK(asked.rig.product.peer().requested());
     CHECK_FALSE(asked.offered());
 
-    asked.run_for(1000);
+    asked.run_for(common::PromptAnswer::kAnswerSettleMs + 400);
     asked.rig.press();
     asked.run_for(100);
     CHECK_FALSE(asked.rig.product.peer().requested());

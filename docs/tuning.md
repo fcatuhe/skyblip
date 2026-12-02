@@ -269,7 +269,7 @@ period are four different things that all read as "a delay" in conversation:
 
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
-| `kAnswerSettleMs` | 600 | milliseconds | Settle |
+| `kAnswerSettleMs` | 1000 (1 s) | milliseconds | Settle |
 
 ## `firmware/products/common/services`
 

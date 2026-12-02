@@ -40,7 +40,7 @@ TEST_CASE("bravo: a set from a phone blinks the prompt and one press stores it" 
     REQUIRE(rig.setup() == Status::Ok);
     rig.seconds_with_fix(2);
     rig.send("{\"command\":\"set\",\"alarm\":\"visual\"}");
-    rig.run_for(1000);
+    rig.settle_prompt();
     REQUIRE(rig.product.button().prompt() == common::Pending::Set);
     CHECK(rig.lamp() == indication::Condition::Prompt);
     CHECK(rig.product.settings().alarm == bravo::Alarm::Loud);
@@ -81,7 +81,7 @@ TEST_CASE("bravo: with no fix since boot a power-off from the phone stands, and 
     rig.seconds_blind(2);
     REQUIRE(rig.state().flight.confirmed_state == flight::FlightState::Unknown);
     rig.send("{\"command\":\"power_off\"}");
-    rig.run_for(1000);
+    rig.settle_prompt();
     REQUIRE(rig.lamp() == indication::Condition::Prompt);
 
     rig.press();
@@ -180,7 +180,7 @@ TEST_CASE("bravo: the gesture stays disarmed while the button is down, and arms 
     rig.run_for(1500);
     CHECK_FALSE(rig.product.button().armed());
     rig.platform.set_button_down(false);
-    rig.run_for(300);
+    rig.run_for(common::PromptAnswer::kAnswerSettleMs - 300);
     CHECK_FALSE(rig.product.button().armed());
     rig.run_for(500);
     REQUIRE(rig.product.button().armed());
@@ -244,7 +244,7 @@ TEST_CASE(
     CHECK_FALSE(rig.product.shutdown().going_down());
     CHECK(rig.product.button().prompt() == common::Pending::PowerOff);
 
-    rig.run_for(700);
+    rig.run_for(common::PromptAnswer::kAnswerSettleMs + 100);
     rig.press();
     CHECK(rig.product.shutdown().reason() == power::ShutdownReason::LinkRequest);
 }

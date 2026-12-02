@@ -9,7 +9,9 @@ namespace skyblip::common {
 
 class PromptAnswer {
    public:
-    static constexpr uint32_t kAnswerSettleMs = 600;
+    // INFO: fc 02dec26 a press answers a question only 1 s after it showed, like Firefox's dialog
+    // delay, so the pilot has read it
+    static constexpr uint32_t kAnswerSettleMs = 1000;
 
     void ask(uint32_t now_ms) {
         asked_ms_ = now_ms;
