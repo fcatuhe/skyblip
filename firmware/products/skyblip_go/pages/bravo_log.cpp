@@ -89,7 +89,7 @@ void draw_health(ui::Canvas& canvas, const comms::PeerHealth& health) {
 }
 
 void draw_counts(ui::Canvas& canvas, const BravoLogSnapshot& snapshot) {
-    char text[32];
+    char text[sizeof("B  IN  OUT ") + 3 * kUint32Digits];
     int written = format_string(text, "B ");
     written += format_unsigned(text + written, static_cast<uint32_t>(snapshot.tracked));
     written += format_string(text + written, " IN ");
