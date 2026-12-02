@@ -16,7 +16,6 @@ constexpr CurvePoint kCurve[] = {
     {3850, 65}, {3900, 75}, {3950, 83}, {4000, 89}, {4100, 95}, {4200, 100},
 };
 constexpr Ladder kLadder{3600, 3500};
-constexpr uint16_t kLowMv = kLadder.low_mv;
 constexpr uint16_t kCriticalMv = kLadder.critical_mv;
 
 }
