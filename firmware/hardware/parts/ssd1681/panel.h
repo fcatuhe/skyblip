@@ -1,6 +1,7 @@
 #ifndef SKYBLIP_HARDWARE_PARTS_SSD1681_PANEL_H
 #define SKYBLIP_HARDWARE_PARTS_SSD1681_PANEL_H
 
+#include <array>
 #include <cstdint>
 
 namespace skyblip::parts {
@@ -62,6 +63,13 @@ inline bool panel_id_equal(const PanelId& left, const PanelId& right) {
     for (int i = 0; i < kPanelIdBytes2e; i++)
         if (left.register_2e[i] != right.register_2e[i]) return false;
     return true;
+}
+
+inline std::array<uint8_t, kPanelIdBytes> panel_id_bytes(const PanelId& id) {
+    std::array<uint8_t, kPanelIdBytes> bytes{};
+    for (int i = 0; i < kPanelIdBytes2d; i++) bytes[i] = id.register_2d[i];
+    for (int i = 0; i < kPanelIdBytes2e; i++) bytes[kPanelIdBytes2d + i] = id.register_2e[i];
+    return bytes;
 }
 
 inline Panel identify_panel(const PanelId& id) {

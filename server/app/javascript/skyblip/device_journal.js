@@ -139,7 +139,7 @@ function readOf(state) {
     bluetooth_tag: identity?.bluetoothTag, running, image: image.state, key: image.key,
     track: image.key ? (image.downgrade ? 'development' : 'release') : null,
     bootloader_keys: image.bootloaderKeys?.join(' ') ?? null,
-    imu: IMU_STATES.has(image.imu) ? image.imu : image.imu ? 'held' : null,
+    imu: IMU_STATES.has(image.imu) ? image.imu : image.imu ? 'held' : null, panel: image.panel,
     settings: image.settings, swap_powered: image.swapPowered, trust,
     activated: product === 'go' ? address !== null : null,
     flight: status?.flight, battery_percent: status?.batteryPercent, charging: status?.charging, power_level: status?.powerLevel,

@@ -103,6 +103,7 @@ export class FakeSkyblip {
     key = PRODUCTION_KEY,
     downgrade = false,
     bootloaderKeys = null,
+    panel = null,
     address = 0x00012a,
     product = 'go',
     variant = 'standard',
@@ -120,7 +121,7 @@ export class FakeSkyblip {
     keepsNotifySessions = false,
   } = {}) {
     Object.assign(this, { running, image, from, to, settings, imu, flight, swapPowered, bufSize, mtu, claimedBy });
-    Object.assign(this, { stored: { ...stored }, key, downgrade, bootloaderKeys, address, product, variant, deviceId, bluetoothTag, release, identity });
+    Object.assign(this, { stored: { ...stored }, key, downgrade, bootloaderKeys, panel, address, product, variant, deviceId, bluetoothTag, release, identity });
     Object.assign(this, { echo, writeCeiling, oversize, verdictFirst, name, logStore, installReport, protocols, evictsFlights, pairedTag, pairVerdict });
     this.keepsNotifySessions = keepsNotifySessions;
     this.hasSmp = smp;
@@ -442,6 +443,7 @@ export class FakeSkyblip {
     if (this.downgrade) frame.downgrade = true;
     if (this.key !== null) frame.key = keyName(this.key);
     if (this.bootloaderKeys) frame.bootloader_keys = this.bootloaderKeys.map(keyName).join('');
+    if (this.panel) frame.panel = this.panel;
     this.reply(frame, { asked });
   }
 

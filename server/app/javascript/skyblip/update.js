@@ -70,6 +70,7 @@ function imageOf(reply) {
     downgrade: reply.downgrade === true,
     key: reply.key ? hex(reply.key).toUpperCase() : null,
     bootloaderKeys: reply.bootloader_keys ? hex(reply.bootloader_keys).toUpperCase().match(/.{8}/g) : null,
+    panel: reply.panel ? hex(reply.panel) : null,
   };
 }
 

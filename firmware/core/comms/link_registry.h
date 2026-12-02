@@ -313,12 +313,14 @@ enum : uint32_t {
     kDowngrade = 8,
     kKey = 9,
     kBootloaderKeys = 11,
+    kPanel = 12,
 };
 }
 
 namespace update_bytes {
 constexpr size_t kImuDigest = 8;
 constexpr size_t kKey = 4;
+constexpr size_t kPanel = 21;
 }
 
 namespace dfu_key {

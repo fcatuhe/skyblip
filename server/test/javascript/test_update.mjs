@@ -590,7 +590,7 @@ test('an update frame pushed on connect is read without being asked', async () =
   const { image } = await until(state => state.image);
   assert.deepEqual(image, {
     state: 'reverted', from: '0.1.0+12', to: '0.2.0+15', settings: 'prior', swapPowered: true, imu: BLOB_PIN.slice(0, 16),
-    downgrade: false, key: 'B2B2B2B2', bootloaderKeys: null,
+    downgrade: false, key: 'B2B2B2B2', bootloaderKeys: null, panel: null,
   });
 });
 

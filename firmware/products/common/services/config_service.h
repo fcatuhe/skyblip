@@ -1,6 +1,7 @@
 #ifndef SKYBLIP_PRODUCTS_COMMON_SERVICES_CONFIG_SERVICE_H
 #define SKYBLIP_PRODUCTS_COMMON_SERVICES_CONFIG_SERVICE_H
 
+#include <array>
 #include <optional>
 
 #include "core/comms/browser_link.h"
@@ -149,6 +150,9 @@ class ConfigService {
     void set_product(dfu::Product product) { product_ = product; }
 
     void set_variant(identity::Variant variant) { variant_ = variant; }
+
+    using PanelId = std::array<uint8_t, link::update_bytes::kPanel>;
+    void set_panel_id(const PanelId& id) { panel_id_ = id; }
 
     void set_radio_protocols(Span<const comms::RadioProtocol> protocols) {
         radio_protocols_ = protocols;
@@ -318,6 +322,7 @@ class ConfigService {
     dfu::HubImageReport hub_image_{};
     dfu::Product product_{dfu::Product::Go};
     identity::Variant variant_{identity::Variant::Standard};
+    std::optional<PanelId> panel_id_{};
     Span<const comms::RadioProtocol> radio_protocols_{};
 
     static constexpr uint32_t kUploadWindowMs = 10u * 60u * 1000u;

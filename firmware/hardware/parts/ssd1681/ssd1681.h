@@ -25,7 +25,11 @@ class Ssd1681 : public ports::Display {
 
     void begin();
 
-    void adopt(const PanelId& id) { panel_ = identify_panel(id); }
+    void adopt(const PanelId& id) {
+        panel_id_ = id;
+        panel_ = identify_panel(id);
+    }
+    const PanelId& panel_id() const { return panel_id_; }
     Panel panel() const { return panel_; }
     const char* panel_name() const { return parts::panel_name(panel_); }
 
@@ -86,6 +90,7 @@ class Ssd1681 : public ports::Display {
     bool refreshing_{false};
     bool partial_refresh_{false};
     int partials_since_reink_{0};
+    PanelId panel_id_{};
     Panel panel_{Panel::Unknown};
     uint32_t ready_at_ms_{0};
     uint32_t timeout_at_ms_{0};
