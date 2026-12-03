@@ -69,6 +69,15 @@ class DeploymentTest < Minitest::Test
     end
   end
 
+  def test_a_workflow_runs_on_main_when_a_push_to_main_a_schedule_or_a_dispatch_starts_it
+    [ { "push" => { "branches" => [ "main" ] } }, { "push" => nil }, "push", %w[push pull_request], { "push" => { "branches" => [ "**" ] } },
+      { "push" => { "paths" => [ "server/**" ] } }, { "push" => { "branches-ignore" => [ "wip" ] } }, { "schedule" => [ { "cron" => "0 3 * * *" } ] },
+      { "workflow_dispatch" => nil }, { "repository_dispatch" => nil } ].each { assert runs_on_main?(true => it), it.inspect }
+
+    [ { "push" => { "tags" => [ "v*" ] } }, { "push" => { "branches" => [ "release" ] } }, { "push" => { "branches-ignore" => [ "main" ] } },
+      { "pull_request" => nil }, "pull_request" ].each { refute runs_on_main?(true => it), it.inspect }
+  end
+
   def test_every_emsdk_setup_installs_the_version_the_pins_hold
     %w[firmware release server].each do |name|
       steps = workflow(name).fetch("jobs").values.flat_map { |job| job.fetch("steps", []) }
@@ -120,8 +129,18 @@ class DeploymentTest < Minitest::Test
     def workflow(name) = YAML.load_file(File.join(ROOT, ".github/workflows/#{name}.yml"))
 
     def runs_on_main?(workflow)
-      triggers = workflow.fetch(true)
-      triggers.key?("workflow_dispatch") || triggers.dig("push", "branches").to_a.include?("main")
+      triggers = Array(workflow.fetch(true)).to_h { |trigger, filter| [ trigger, filter ] }
+      triggers.keys.intersect?(%w[workflow_dispatch schedule repository_dispatch]) || (triggers.key?("push") && pushes_to_main?(triggers["push"].to_h))
+    end
+
+    def pushes_to_main?(filter)
+      if filter.key?("branches")
+        filter["branches"].any? { it == "main" || it.include?("*") }
+      elsif filter.key?("branches-ignore")
+        !filter["branches-ignore"].include?("main")
+      else
+        !filter.key?("tags")
+      end
     end
 
     def holds_a_secret?(job)
