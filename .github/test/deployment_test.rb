@@ -8,6 +8,7 @@ require_relative "../../lib/radio_protocols"
 
 class DeploymentTest < Minitest::Test
   ROOT = File.expand_path("../..", __dir__)
+  PINNED = /\A[\w.-]+\/[\w.\/-]+@\h{40}\z/
 
   def test_deployment_waits_for_the_gates_on_main
     workflow = YAML.load_file(File.join(ROOT, ".github/workflows/server.yml"))
@@ -49,7 +50,20 @@ class DeploymentTest < Minitest::Test
       refute_empty jobs, name
       jobs.each do |job_name, job|
         job.fetch("steps").filter_map { it["uses"] }.each do |action|
-          assert_match(/\A[\w.-]+\/[\w.\/-]+@\h{40}\z/, action, "#{name}.yml #{job_name}")
+          assert_match PINNED, action, "#{name}.yml #{job_name}"
+        end
+      end
+    end
+  end
+
+  def test_every_action_outside_github_that_can_write_the_cache_of_main_is_pinned_by_commit
+    workflows = Dir[File.join(ROOT, ".github/workflows/*.yml")].map { File.basename(it, ".yml") }.select { runs_on_main?(workflow(it)) }
+
+    assert_equal %w[firmware review server], workflows.sort
+    workflows.each do |name|
+      workflow(name).fetch("jobs").each do |job_name, job|
+        job.fetch("steps", []).filter_map { it["uses"] }.reject { it.start_with?("actions/") }.each do |action|
+          assert_match PINNED, action, "#{name}.yml #{job_name}"
         end
       end
     end
@@ -104,6 +118,11 @@ class DeploymentTest < Minitest::Test
 
   private
     def workflow(name) = YAML.load_file(File.join(ROOT, ".github/workflows/#{name}.yml"))
+
+    def runs_on_main?(workflow)
+      triggers = workflow.fetch(true)
+      triggers.key?("workflow_dispatch") || triggers.dig("push", "branches").to_a.include?("main")
+    end
 
     def holds_a_secret?(job)
       job.key?("environment") || job.to_s.include?("secrets.") || job.fetch("permissions", {}).value?("write")
