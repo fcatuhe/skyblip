@@ -67,7 +67,7 @@ class AlarmService : public runtime::Service {
 
    private:
     bool lost_go();
-    bool stopped_transmitting_in_flight();
+    bool owes_no_tx_sign();
     void drive_buzzer(const annunciation::Command& command);
     void drive_motor(bool vibrating);
     void drive_lamp(uint32_t now_ms, bool running, indication::Signal signal);
@@ -102,6 +102,7 @@ class AlarmService : public runtime::Service {
     bool bravo_lost_{false};
     bool following_go_{false};
     bool no_tx_in_flight_{false};
+    bool no_tx_owed_{false};
     annunciation::Policy annunciation_{};
     indication::Policy indication_{};
     indication::SignPlayer sign_{};

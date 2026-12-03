@@ -154,6 +154,32 @@ TEST_CASE("no tx glass: in flight the Go shakes once as NO TX appears, not again
     CHECK(simulator.platform().annunciator().guard_cuts() == cuts);
 }
 
+TEST_CASE("no tx glass: in flight NO TX shakes once while an announced target stands silent") {
+    simulator::Simulator simulator;
+    REQUIRE(simulator.setup() == Status::Ok);
+    simulator.world().set_fix(true);
+    simulator.world().set_speed_kt(120);
+    const uint32_t settled_ms = past_settling(simulator);
+    run_on(simulator, settled_ms, 20000);
+    REQUIRE(simulator.product().state().flight.confirmed_state == flight::FlightState::Airborne);
+
+    simulator.world().add_threat();
+    const uint32_t threat_ms = settled_ms + 20005;
+    run_on(simulator, threat_ms, 5000);
+    REQUIRE(simulator.announcing_level() == traffic::Level::Advisory);
+
+    simulator.world().set_pps_locked(false);
+    const uint32_t lost_ms = threat_ms + 5005;
+    const uint32_t shown_ms =
+        lost_ms + timing::kPpsEdgeMaxAgeMs + timing::TransmitGate::kNoTxHoldMs;
+    run_on(simulator, lost_ms, shown_ms - lost_ms - 2000);
+    const uint32_t before = simulator.platform().annunciator().motor_starts();
+    run_on(simulator, shown_ms - 1995, 4000);
+    REQUIRE(wears_no_tx(simulator, "PPS"));
+    REQUIRE(simulator.announcing_level() == traffic::Level::Advisory);
+    CHECK(simulator.platform().annunciator().motor_starts() == before + 1);
+}
+
 TEST_CASE("no tx glass: on the ground NO TX appears without a shake, which comes at takeoff") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);

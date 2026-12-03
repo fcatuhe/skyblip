@@ -140,6 +140,10 @@ class Policy {
     traffic::Level announcing_level() const {
         return voice_ == Voice::Traffic ? level_ : traffic::Level::None;
     }
+    bool calling() const {
+        return voice_ == Voice::Traffic &&
+               (phase_on_ || resting_before_tune_ || note_index_ + 1 < tune_.count);
+    }
     bool sounding() const { return commanded_sounding_; }
     bool vibrating() const { return commanded_vibrating_; }
 
