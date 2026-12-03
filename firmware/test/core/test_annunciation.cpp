@@ -189,6 +189,21 @@ TEST_CASE("annunciation: a standing advisory is said once, however long it stand
     CHECK(buzzer.policy.announcing_level() == Level::Advisory);
 }
 
+TEST_CASE("annunciation: an advisory calls through its rest, and stops calling once it stands") {
+    Buzzer buzzer;
+    uint32_t now_ms = 1000;
+    buzzer.announce(standing(Level::Advisory), now_ms, kStepMs);
+    CHECK(buzzer.policy.calling());
+    buzzer.run(standing(Level::Advisory), now_ms, kAdvisorySkyMs + kAdvisoryBlipMs);
+    REQUIRE_FALSE(buzzer.on);
+    CHECK(buzzer.policy.calling());
+
+    buzzer.run(standing(Level::Advisory), now_ms, 5000);
+    REQUIRE(buzzer.beeps == kAdvisoryCalls);
+    CHECK_FALSE(buzzer.policy.calling());
+    CHECK(buzzer.policy.voice() == Voice::Traffic);
+}
+
 TEST_CASE("annunciation: the buzzer and the motor are released the moment their reason goes") {
     SUBCASE("the level falls to nothing: the target has gone") {
         Buzzer buzzer;

@@ -21,9 +21,14 @@ void AlarmService::tick(uint32_t now_ms) {
         sign_on_pending_ = false;
         sign_.begin(indication::kSignOn, now_ms);
     }
-    if (stopped_transmitting_in_flight()) sign_.begin(indication::kSignNoTx, now_ms);
+    const bool no_tx_owed = owes_no_tx_sign();
     const annunciation::Command command = annunciation_.update(situation, now_ms);
-    if (annunciation_.voice() == annunciation::Voice::Traffic) sign_.cancel();
+    if (annunciation_.calling()) {
+        sign_.cancel();
+    } else if (no_tx_owed) {
+        sign_.begin(indication::kSignNoTx, now_ms);
+        no_tx_owed_ = false;
+    }
     const indication::Signal signal = sign_.update(now_ms);
     if (command.tone_changed) drive_buzzer(command);
     drive_motor(sign_.playing() ? signal.vibrating : command.vibrating);
@@ -47,12 +52,13 @@ bool AlarmService::lost_go() {
     return lost;
 }
 
-bool AlarmService::stopped_transmitting_in_flight() {
+bool AlarmService::owes_no_tx_sign() {
     const bool shown = context_.state.transmit.shown() != timing::NoTx::None;
     const bool airborne = context_.state.flight.confirmed_state == flight::FlightState::Airborne;
-    const bool stopped = shown && airborne && !no_tx_in_flight_;
-    no_tx_in_flight_ = shown && airborne;
-    return stopped;
+    const bool in_flight = shown && airborne;
+    no_tx_owed_ = in_flight && (no_tx_owed_ || !no_tx_in_flight_);
+    no_tx_in_flight_ = in_flight;
+    return no_tx_owed_;
 }
 
 void AlarmService::sign_off(uint32_t now_ms) {
