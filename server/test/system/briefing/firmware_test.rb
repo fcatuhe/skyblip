@@ -245,6 +245,22 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     end
   end
 
+  test "a Bravo's USB drive is the X1, opened from its button, never a T-Echo's TECHOBOOT" do
+    in_range a_bravo
+    on_the_shelf do
+      connect_device
+      click_link "Firmware"
+      find(".firmware-recovery summary").click
+      assert_selector ".firmware-recovery .note", text: "hold its button, plug it into a computer"
+      click_button "Restart into the USB drive"
+      assert_selector ".glass-lamp", text: "The LED above the button blinks green fast."
+      page.execute_script("#{unit("3F2A")}.press()")
+      assert_selector ".firmware-status", text: "The device is now a USB drive named X1"
+      assert_no_text "TECHOBOOT"
+      assert_no_text "RESET"
+    end
+  end
+
   test "the glass asks for an install even when its controller registers last" do
     in_range a_go
     on_the_shelf do

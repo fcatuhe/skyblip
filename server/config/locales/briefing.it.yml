@@ -146,7 +146,9 @@ it:
       release: Note di rilascio e file .uf2
       changes: Cosa è cambiato dalla tua versione
       recovery: Il firmware non si installa?
-      recovery_hint: "Senza Bluetooth: collega il dispositivo a un computer e premi RESET due volte entro mezzo secondo. Compare come unità USB chiamata TECHOBOOT: copiaci il file .uf2 di una versione."
+      recovery_hints:
+        go: "Senza Bluetooth: collega il dispositivo a un computer e premi RESET due volte entro mezzo secondo. Compare come unità USB chiamata TECHOBOOT: copiaci il file .uf2 di una versione."
+        bravo: "Senza Bluetooth: scollega il dispositivo, tieni premuto il pulsante, collegalo a un computer e rilascia quando il LED sopra il pulsante diventa bianco. Compare come unità USB chiamata X1: copiaci il file .uf2 di una versione."
       recover: Riavvia come unità USB
       report_received_html: "skyBlip ha ricevuto i dettagli di questo errore. Se ci scrivi, dicci cosa hai fatto e comunica il codice di assistenza %{code}."
     terminal:
@@ -459,6 +461,7 @@ it:
       imu_writing: Il dispositivo sta scrivendo il firmware del sensore di movimento. Può volerci fino a un minuto. Lascialo acceso.
       not_activated: Non ancora attivato. Non trasmette e non riceve.
       recovering: "Il dispositivo ora è un'unità USB chiamata TECHOBOOT. Se lo schermo mostra PUSH THE BUTTON TO START IT, premi una volta. Copiaci il file .uf2 o premi RESET per tornare a skyBlip. Nel frattempo non trasmette nulla."
+      recovering_bravo: "Il dispositivo ora è un'unità USB chiamata X1, con il LED sopra il pulsante bianco. Copiaci il file .uf2. Nel frattempo non trasmette nulla."
     set_notices:
       saved: Salvato sul dispositivo.
       in_flight: Il dispositivo è in volo. Nulla è cambiato. Salva dopo l'atterraggio.

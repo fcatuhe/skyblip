@@ -45,4 +45,8 @@ module BriefingHelper
   def aircraft_address_hint(slug)
     t("settings.aircraft_address_hints.#{slug.split("-").first}")
   end
+
+  def recovery_hint(slug)
+    t("briefing.firmware.recovery_hints.#{slug.split("-").first}")
+  end
 end
