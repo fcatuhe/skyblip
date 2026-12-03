@@ -35,7 +35,7 @@ void ScreenService::handle_input(uint32_t now_ms) {
         prompt_on_glass_ = false;
     }
     if (answering()) {
-        const bool readable = prompt_on_glass_ ||
+        const bool readable = prompt_read(now_ms) ||
                               !ports::has(context_.roles.capabilities, ports::Capability::Display);
         answer_.arm_once_quiet(readable, now_ms);
     }
@@ -402,6 +402,11 @@ bool ScreenService::clear_read(uint32_t now_ms) const {
            common::PromptAnswer::settled_since(now_ms, clear_on_glass_since_ms_);
 }
 
+bool ScreenService::prompt_read(uint32_t now_ms) const {
+    return prompt_on_glass_ &&
+           common::PromptAnswer::settled_since(now_ms, prompt_on_glass_since_ms_);
+}
+
 bool ScreenService::refresh_allowed() const {
     return thermal() == Thermal::Refresh &&
            power::may_refresh(context_.state.power.level, context_.state.power.supply_warned,
@@ -439,6 +444,7 @@ void ScreenService::note_presented(uint32_t now_ms) {
     cell_on_glass_ = power::CellOnGlass::None;
     presented_once_ = true;
     context_.state.panel_presented = true;
+    if (answering() && !prompt_on_glass_) prompt_on_glass_since_ms_ = now_ms;
     prompt_on_glass_ = answering();
     if (drawn_.notice && !notice_on_glass_) notice_on_glass_since_ms_ = now_ms;
     notice_on_glass_ = drawn_.notice;

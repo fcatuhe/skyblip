@@ -131,6 +131,7 @@ class ScreenService : public runtime::Service {
     bool new_flarm(const FlarmDetected& detected) const;
     void use_noticed_flarm();
     bool clear_read(uint32_t now_ms) const;
+    bool prompt_read(uint32_t now_ms) const;
     void change_screen();
     void draw_prompt(uint32_t now_ms);
     void draw_menu_page(uint32_t now_ms);
@@ -255,6 +256,7 @@ class ScreenService : public runtime::Service {
     MenuEditor editor_{};
 
     bool prompt_on_glass_{false};
+    uint32_t prompt_on_glass_since_ms_{0};
     bool receiving_{false};
     std::optional<bool> activated_{};
 

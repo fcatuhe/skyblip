@@ -9,7 +9,7 @@ namespace skyblip::common {
 
 class PromptAnswer {
    public:
-    static constexpr uint32_t kAnswerSettleMs = 600;
+    static constexpr uint32_t kAnswerSettleMs = 1000;
 
     void ask(uint32_t now_ms) {
         asked_ms_ = now_ms;

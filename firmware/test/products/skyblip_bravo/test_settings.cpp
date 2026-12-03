@@ -13,7 +13,7 @@ namespace {
 
 void confirm_set(BravoRig& rig, const char* json) {
     rig.send(json);
-    rig.run_for(1000);
+    rig.settle_prompt();
     rig.press();
     rig.run_for(1000);
 }
