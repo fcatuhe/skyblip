@@ -194,22 +194,22 @@ DO-260B 2.2.3.2.7.8 Extended Squitter Aircraft Status Messages with TYPE Code=28
 DO-260B 2.2.3.2.7.9 RESERVED TYPE Code "30" ADS-B Messages
 DO-260B 2.2.4 ADS-B Receiver Characteristics
 DO-260B 2.2.4.1 Minimum Triggering Level (MTL) Definition
-# TODO: fc 17nov26 Bravo's MTL is not measured, until the #172 bench run gives one
+# TODO: fc 17nov26 Bravo's MTL is not measured, until the #169 bench run gives one
   - the MTL is the level at which 90% of messages are received
-    unmeasured: no bench has found the level at which Bravo receives 90% of messages (#172)
+    unmeasured: no bench has found the level at which Bravo receives 90% of messages (#169)
 DO-260B 2.2.4.3 Receivers Not Shared With TCAS
 DO-260B 2.2.4.3.1 In-Band Acceptance and Re-Triggerable Capability
 DO-260B 2.2.4.3.1.1 In-Band Acceptance
-# TODO: fc 17nov26 Bravo's MTL is not measured, until the #172 bench run gives one
+# TODO: fc 17nov26 Bravo's MTL is not measured, until the #169 bench run gives one
   - a class A0 receiver's MTL is -72 dBm or better
-    unmeasured: the -72 dBm of Table 2-79 has not been measured at Bravo's antenna (#172)
+    unmeasured: the -72 dBm of Table 2-79 has not been measured at Bravo's antenna (#169)
 DO-260B 2.2.4.3.1.2 Re-Triggerable Capability
   - a preamble 3 dB stronger re-triggers the receiver
     optional: re-triggering binds classes A1S to A3, and Bravo's 100 tracks are A0
 DO-260B 2.2.4.3.2 Out-of-Band Rejection
 # TODO: fc 17nov26 out-of-band rejection is unmeasured, until a bench run with a signal generator
   - off 1090 MHz a message needs 3 to 60 dB more to be received
-    unmeasured: Table 2-80's rejection has not been measured on the LR2021 (#172)
+    unmeasured: Table 2-80's rejection has not been measured on the LR2021 (#169)
 DO-260B 2.2.4.3.3 Dynamic Minimum Trigger Level (DMTL)
 DO-260B 2.2.4.3.4 1090 MHz ADS-B Message Reception Techniques
 DO-260B 2.2.4.3.4.1 ADS-B Message Reception
