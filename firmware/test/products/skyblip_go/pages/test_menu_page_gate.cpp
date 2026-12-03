@@ -116,7 +116,6 @@ TEST_CASE("product: a press while the panel still draws the prompt cannot answer
     CHECK(answered > 0);
 }
 
-// A hot panel holds the prompt back past any settle delay counted from the request.
 TEST_CASE("product: a prompt a hot panel held back cannot be answered while it draws") {
     constexpr ports::Capabilities kWithDie = static_cast<ports::Capabilities>(
         static_cast<uint32_t>(platform::host::Platform::kFullyFitted) |
