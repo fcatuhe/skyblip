@@ -9,6 +9,15 @@ class Briefing::FirmwaresControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#firmware_shelf[src='/briefing/firmwares?device=go-00012a']"
   end
 
+  test "the recovery steps follow the device's product" do
+    get "/briefing/devices/go-00012a/firmware"
+    assert_select ".firmware-recovery .note", text: /RESET twice.*TECHOBOOT/
+
+    get "/briefing/devices/bravo-3f2a/firmware"
+    assert_select ".firmware-recovery .note", text: /hold its button.*named X1/
+    assert_select ".firmware-recovery .note", text: /TECHOBOOT|RESET/, count: 0
+  end
+
   test "the shelf of a beta unit still lists every release the others see" do
     units(:bound).enroll_in_beta
 

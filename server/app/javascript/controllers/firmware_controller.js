@@ -171,7 +171,7 @@ export default class extends Controller {
     if (phase === "uploading") return say("words.sending", { version: file ? imageName(file) : "" })
     if (phase === "installing") return say("words.installing")
     if (phase === "rebooting") return `${say("words.installing")} ${say("words.reconnecting")}`
-    if (phase === "recovering") return say("notices.recovering")
+    if (phase === "recovering") return say(unit.product === "bravo" ? "notices.recovering_bravo" : "notices.recovering")
     if (image?.state === "probation") return say("words.probation", { version: running ?? image.to ?? "" })
     if (this.#done(state)) return say("words.done", { version: running })
     if (taken(unit)) return ""

@@ -58,7 +58,7 @@
 
     <details class="firmware-recovery" data-firmware-target="recovery">
       <summary><%= t("briefing.firmware.recovery") %></summary>
-      <p class="note"><%= t("briefing.firmware.recovery_hint") %></p>
+      <p class="note"><%= recovery_hint(@slug) %></p>
       <button type="button" class="button-app button-app--quiet" data-firmware-target="recover" data-action="firmware#recover" disabled><%= t("briefing.firmware.recover") %></button>
     </details>
   </section>

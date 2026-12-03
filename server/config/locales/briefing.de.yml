@@ -146,7 +146,9 @@ de:
       release: Versionshinweise und .uf2-Datei
       changes: Änderungen seit Ihrer Version
       recovery: Lässt sich die Firmware nicht installieren?
-      recovery_hint: "Ohne Bluetooth: Schließen Sie das Gerät an einen Computer an und drücken Sie zweimal innerhalb einer halben Sekunde RESET. Das Gerät erscheint als USB-Laufwerk TECHOBOOT. Kopieren Sie die .uf2-Datei einer Version darauf."
+      recovery_hints:
+        go: "Ohne Bluetooth: Schließen Sie das Gerät an einen Computer an und drücken Sie zweimal innerhalb einer halben Sekunde RESET. Das Gerät erscheint als USB-Laufwerk TECHOBOOT. Kopieren Sie die .uf2-Datei einer Version darauf."
+        bravo: "Ohne Bluetooth: Ziehen Sie das Kabel ab. Halten Sie die Taste gedrückt und schließen Sie das Gerät an einen Computer an. Lassen Sie los, wenn die LED über der Taste weiß leuchtet. Das Gerät erscheint als USB-Laufwerk X1. Kopieren Sie die .uf2-Datei einer Version darauf."
       recover: Als USB-Laufwerk neu starten
       report_received_html: "skyBlip hat die Fehlerdetails erhalten. Wenn Sie uns schreiben, beschreiben Sie Ihre Schritte und geben Sie den Supportcode %{code} an."
     terminal:
@@ -459,6 +461,7 @@ de:
       imu_writing: Das Gerät schreibt die Firmware für den Bewegungssensor. Das dauert bis zu einer Minute. Lassen Sie das Gerät eingeschaltet.
       not_activated: Noch nicht aktiviert. Das Gerät sendet und empfängt nicht.
       recovering: "Das Gerät ist jetzt ein USB-Laufwerk namens TECHOBOOT. Zeigt das Display PUSH THE BUTTON TO START IT, drücken Sie die Taste einmal. Kopieren Sie die .uf2-Datei auf das Laufwerk oder drücken Sie RESET, um zu skyBlip zurückzukehren. Das Gerät sendet in der Zwischenzeit nichts."
+      recovering_bravo: "Das Gerät ist jetzt ein USB-Laufwerk namens X1, und die LED über der Taste leuchtet weiß. Kopieren Sie die .uf2-Datei auf das Laufwerk. Das Gerät sendet in der Zwischenzeit nichts."
     set_notices:
       saved: Auf dem Gerät gespeichert.
       in_flight: Das Gerät ist im Flug. Nichts wurde geändert. Speichern Sie nach der Landung.

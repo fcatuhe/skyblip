@@ -146,7 +146,9 @@ en:
       release: Release notes and the .uf2
       changes: What changed since your version
       recovery: Firmware will not take?
-      recovery_hint: "Without Bluetooth: plug the device into a computer and press RESET twice within half a second. It shows up as a USB drive named TECHOBOOT: drop the .uf2 file of a release on it."
+      recovery_hints:
+        go: "Without Bluetooth: plug the device into a computer and press RESET twice within half a second. It shows up as a USB drive named TECHOBOOT: drop the .uf2 file of a release on it."
+        bravo: "Without Bluetooth: unplug the device, hold its button, plug it into a computer, and release once the LED above the button turns white. It shows up as a USB drive named X1: drop the .uf2 file of a release on it."
       recover: Restart into the USB drive
       report_received_html: "skyBlip received the details of this failure. If you write to us, tell us what you did and give your support code %{code}."
     terminal:
@@ -459,6 +461,7 @@ en:
       imu_writing: The device is writing the motion sensor firmware. This takes up to a minute. Leave it on.
       not_activated: Not activated yet. It neither transmits nor receives.
       recovering: "The device is now a USB drive named TECHOBOOT. If its glass reads PUSH THE BUTTON TO START IT, press once. Drop the .uf2 file on it, or press RESET to go back to skyBlip. Nothing transmits meanwhile."
+      recovering_bravo: "The device is now a USB drive named X1, and the LED above its button is white. Drop the .uf2 file on it. Nothing transmits meanwhile."
     set_notices:
       saved: Saved on the device.
       in_flight: The device is in flight. Nothing changed. Save once it has landed.
