@@ -206,6 +206,15 @@ jobs:
       - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+      - name: Trust only crooz's own host key at its address
+        env:
+          SKYBLIP_SERVER_IP: ${{ secrets.SKYBLIP_SERVER_IP }}
+          SKYBLIP_SERVER_HOST_KEY: ${{ secrets.SKYBLIP_SERVER_HOST_KEY }}
+        run: |
+          test -n "$SKYBLIP_SERVER_HOST_KEY" \
+            || { echo "FAIL: the server_production environment has no SKYBLIP_SERVER_HOST_KEY"; exit 1; }
+          mkdir -p ~/.ssh
+          printf '%s %s\n' "$SKYBLIP_SERVER_IP" "$SKYBLIP_SERVER_HOST_KEY" >> ~/.ssh/known_hosts
       - name: Skip a commit older than the one production runs
         id: order
         run: ruby ../scripts/deploy_order.rb "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
