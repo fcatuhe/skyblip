@@ -113,7 +113,7 @@
 		compatible = "gpio-keys";
 		status = "disabled";
 
-		/* TODO: fc 11nov26 SoftRF and Meshtastic hold this AG3335 reset high to reset, unverified until #171 */
+		/* TODO: fc 11nov26 SoftRF and Meshtastic hold this AG3335 reset high to reset, unverified until #169 */
 		gnss_reset_gpio: gnss_reset {
 			gpios = <&gpio0 8 GPIO_ACTIVE_HIGH>;
 			label = "gnss-reset";
@@ -129,7 +129,7 @@
 			label = "gnss-rtc-wake";
 		};
 
-		/* TODO: fc 11nov26 SoftRF and Seeed say GNSS PPS, Meshtastic says VCC_ADC, unverified until #171 */
+		/* TODO: fc 11nov26 SoftRF and Seeed say GNSS PPS, Meshtastic says VCC_ADC, unverified until #169 */
 		gnss_pps_gpio: gnss_pps {
 			gpios = <&gpio0 4 GPIO_ACTIVE_HIGH>;
 			label = "gnss-pps";
@@ -369,7 +369,7 @@
 	clock-frequency = <I2C_BITRATE_STANDARD>;
 };
 
-/* TODO: fc 11nov26 115200 is the AG3335's default per SoftRF and Meshtastic, unverified until #171 */
+/* TODO: fc 11nov26 115200 is the AG3335's default per SoftRF and Meshtastic, unverified until #169 */
 &uart0 {
 	compatible = "nordic,nrf-uarte";
 	status = "okay";
