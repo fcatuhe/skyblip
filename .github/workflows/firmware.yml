@@ -32,7 +32,7 @@ jobs:
       - name: every product in the tree
         id: products
         run: echo "products=$(ruby scripts/firmware_tree.rb products firmware)" >> "$GITHUB_OUTPUT"
-      - uses: dorny/paths-filter@v4
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           predicate-quantifier: some-with-excludes
@@ -342,7 +342,7 @@ jobs:
         run: |
           version=$(ruby scripts/upstream_pins.rb version emscripten-core/emsdk)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: mymindstorm/setup-emsdk@v16
+      - uses: mymindstorm/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984 # v16
         with:
           version: ${{ steps.emsdk.outputs.version }}
           actions-cache-folder: emsdk-cache
@@ -427,7 +427,7 @@ jobs:
           key: west-${{ hashFiles('firmware/west.yml') }}
 
       - name: set up Zephyr
-        uses: zephyrproject-rtos/action-zephyr-setup@v1
+        uses: zephyrproject-rtos/action-zephyr-setup@cc223fe61661d8573c1cd3f95f72f90cce729ae9 # v1.0.16
         with:
           app-path: firmware
           manifest-file-name: west.yml
