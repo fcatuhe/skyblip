@@ -9,14 +9,12 @@ import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from itertools import chain
 
-import behavior_index
 import check_clauses
+from behavior_index import FIRMWARE, SUBJECT_SEPARATOR as SEPARATOR, TEST_BINARY, claim_of, subject_of
 
 ROOT = check_clauses.ROOT
 ADSL = next(s for s in check_clauses.STANDARDS if s.title.startswith("ADS-L"))
 DO260B = next(s for s in check_clauses.STANDARDS if s.title.startswith("DO-260B"))
-FIRMWARE = os.path.join(ROOT, "firmware")
-TEST_BINARY = os.path.join(FIRMWARE, "build", "skyblip_tests")
 EN300220_CLAUSES = os.path.join(FIRMWARE, "test", "en300220", "clauses.txt")
 TLA = os.path.join(FIRMWARE, "test", "tla")
 TLA_CLAUSES = os.path.join(TLA, "clauses.txt")
@@ -42,7 +40,6 @@ EN300220_CLAUSE = re.compile(r"^(EN 300 220-\d \d+(?:\.\d+)*) (.*)$")
 MODEL_CLAIM = re.compile(r"^(\S+) (\w+)\.(\w+): (.+)$")
 CHECKED_SECTIONS = ("INVARIANT", "INVARIANTS", "PROPERTY", "PROPERTIES")
 UNCLAIMED = {"TypeOK"}
-SEPARATOR = behavior_index.SUBJECT_SEPARATOR
 
 ADSL_HEADER = """# ADS-L conformance
 
@@ -375,14 +372,6 @@ def kind_counts(messages):
 
 def quoted(version_h, name):
     return re.search(rf'{name}\[\] = "([^"]*)"', version_h).group(1)
-
-
-def subject_of(name):
-    return name.split(SEPARATOR, 1)[0]
-
-
-def claim_of(name):
-    return name.split(SEPARATOR, 1)[1]
 
 
 def ascii_dashes(text):

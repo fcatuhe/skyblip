@@ -1,39 +1,14 @@
 #include "core/traffic/formation.h"
 #include "core/traffic/lease.h"
-#include "core/units/units.h"
 #include "doctest/doctest.h"
-#include "protocols/common/geometry.h"
 #include "test/support/glass_text.h"
 #include "test/support/nearby_glass.h"
 #include "test/support/screen_rig.h"
+#include "test/support/traffic_scene.h"
 
 using namespace skyblip;
 
 namespace {
-
-model::AircraftObservation target_at(const model::Ownship& own, int north_m, int east_m, int up_m,
-                                     int speed_mps, int track_deg, uint32_t at_ms) {
-    model::AircraftObservation observation{};
-    observation.address = 0x515151;
-    observation.address_mapping_table = 6;
-    observation.position_valid = true;
-    observation.speed_valid = true;
-    observation.speed_q = static_cast<uint16_t>(speed_mps * 4);
-    observation.track_c9 = to_cordic9(CentiDegrees(track_deg * 100)).value;
-    observation.altitude_m = to_metres(Millimetres(own.altitude_hae_mm)).value + up_m;
-    observation.latitude_1e7 =
-        own.latitude_1e7 + static_cast<int32_t>(static_cast<int64_t>(north_m) * 1000000 / 11132);
-    const int16_t latitude_angle =
-        static_cast<int16_t>((static_cast<int64_t>(own.latitude_1e7) * 65536) / 3600000000LL);
-    const int64_t east_scaled =
-        static_cast<int64_t>(east_m) * wire::kTrigOne / wire::cosine(latitude_angle);
-    observation.longitude_1e7 =
-        own.longitude_1e7 + static_cast<int32_t>(east_scaled * 1000000 / 11132);
-    observation.received.at_s = at_ms / 1000;
-    observation.at_ms = at_ms;
-    observation.source = model::Source::AdslDirect;
-    return observation;
-}
 
 struct Flight {
     ScreenRig rig;
@@ -148,6 +123,7 @@ TEST_CASE("formation: a member under three metres a second of closure stays a me
         flight.rig.state.own.fix_at_ms = now_ms;
         model::AircraftObservation observation =
             target_at(flight.rig.state.own, -60, -120, 10, 40, 90, now_ms);
+        observation.address = 0x515151;
         observation.speed_q = 173;
         flight.rig.state.traffic.update(observation, now_ms / 1000);
         flight.rig.alarm_service.tick(now_ms);
