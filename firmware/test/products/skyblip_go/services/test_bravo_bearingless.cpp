@@ -77,6 +77,18 @@ TEST_CASE(
     CHECK_FALSE(corner_has_s(flight));
 }
 
+TEST_CASE("bravo traffic: transponders far above keep no room from one at our height") {
+    std::vector<BravoStub::Recorded> recording = mode_s_every(2, 3);
+    for (uint32_t i = 0; i < traffic::BearinglessTable::kMaxBearingless; i++)
+        recording.push_back({edge_ms_of(3) + 400 + i, mode_s(3, 9000, 0x3D0000 + i)});
+    Flight flight(recording);
+    flight.go().show(go::Page::Nearby);
+    flight.fly(5);
+
+    CHECK(flight.state().bearingless.count() == traffic::BearinglessTable::kMaxBearingless);
+    CHECK(go::nearby_lists(flight.glass(), 'S', "3C4B12"));
+}
+
 TEST_CASE("bravo traffic: nearby lists the transponder Bravo cannot place first, as S") {
     Flight flight(mode_s_every(2, 6));
     flight.go().show(go::Page::Nearby);

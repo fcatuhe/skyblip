@@ -29,6 +29,7 @@ void TrafficService::tick(uint32_t now_ms) {
                                            context_.state.activation.address().value_or(0));
     context_.state.traffic.set_aircraft_address(settings_.aircraft_address);
     context_.state.bearingless.set_aircraft_address(settings_.aircraft_address);
+    context_.state.bearingless.set_own_reference(context_.state.own);
     context_.state.traffic.set_flarm_id(flarm_id_);
     events::RfEvent event{};
     while (rf_.pop(event)) {
