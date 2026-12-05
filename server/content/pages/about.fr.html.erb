@@ -24,6 +24,28 @@ updated_on: "2026-12-05"
 
 <section id="thanks" class="band band--tint">
   <h2 class="section-title">Remercier les personnes qui ont ouvert la voie</h2>
-  <p>skyBlip s&rsquo;appuie sur les travaux de la communauté. Merci à Paweł Jałocha pour le code de référence ADS-L et <%= link_to "nrf52-ogn-tracker", "https://github.com/pjalocha/nrf52-ogn-tracker" %>, à Linar Yusupov pour <%= link_to "SoftRF", "https://github.com/lyusupov/SoftRF" %>, à Moshe Braner pour sa <%= link_to "version adaptée de SoftRF", "https://github.com/moshe-braner/SoftRF" %> et à Perry Casson pour <%= link_to "cb-tfc", "https://github.com/perryc/cb-tfc" %> et son travail sur le MeshTracker X1 pour recevoir les positions que les aéronefs émettent en ADS-B.</p>
-  <p><%= link_to "Consulter le code de skyBlip", "https://github.com/fcatuhe/skyblip" %> · <%= link_to_page "roadmap", label: "Découvrir les projets à venir" %></p>
+  <p class="section-intro">skyBlip s&rsquo;appuie sur dix ans de travaux open source des communautés de l&rsquo;aviation de loisir et des sports aériens. Merci aux auteurs des projets dont nous nous sommes inspirés.</p>
+  <div class="resource-cards">
+    <article>
+      <h3>Paweł Jałocha</h3>
+      <p>Paweł a coécrit le logiciel des récepteurs au sol de l&rsquo;<%= link_to "Open Glider Network", "https://www.glidernet.org" %> (OGN), qui suit les planeurs et d&rsquo;autres aéronefs. Il a aussi écrit le logiciel de la balise <%= link_to "nrf52-ogn-tracker", "https://github.com/pjalocha/nrf52-ogn-tracker" %> et le code de référence de l&rsquo;ADS&#8209;L.</p>
+    </article>
+    <article>
+      <h3>Linar Yusupov</h3>
+      <p>Pionnier du repérage du trafic avec des appareils à monter soi-même, Linar a lancé <%= link_to "SoftRF", "https://github.com/lyusupov/SoftRF" %> en 2015. Du bracelet au boîtier de tableau de bord, SoftRF émet votre position et signale les aéronefs proches en FLARM, FANET ou ADS&#8209;L.</p>
+    </article>
+    <article>
+      <h3>Moshe Braner</h3>
+      <p>Moshe a ajouté à sa <%= link_to "version adaptée de SoftRF", "https://github.com/moshe-braner/SoftRF" %> la prévision des collisions en virage. Quand des planeurs spiralent dans le même thermique, le logiciel estime le vent pour déterminer s&rsquo;ils risquent de passer trop près.</p>
+    </article>
+    <article>
+      <h3>Perry Casson</h3>
+      <p>Avec <%= link_to "cb-tfc", "https://github.com/perryc/cb-tfc" %>, Perry a transformé le MeshTracker X1, une balise de randonnée, en boîtier de poche pour voir le trafic et être vu. Sa radio alterne entre les échanges de position en FANET et la réception des positions émises en ADS&#8209;B.</p>
+    </article>
+    <article>
+      <h3>John McNelly</h3>
+      <p>John a conçu <%= link_to "ADSBee", "https://github.com/PantsForBirds/adsbee" %>, une gamme de récepteurs open source qui décodent l&rsquo;ADS&#8209;B sur deux fréquences sans ordinateur externe. L&rsquo;ADSBee 1421 reçoit les signaux à 1090&nbsp;MHz avec la même puce radio que le MeshTracker X1.</p>
+    </article>
+  </div>
+  <p class="signature"><%= link_to "Consulter le code de skyBlip", "https://github.com/fcatuhe/skyblip" %> · <%= link_to_page "roadmap", label: "Découvrir les projets à venir" %></p>
 </section>
