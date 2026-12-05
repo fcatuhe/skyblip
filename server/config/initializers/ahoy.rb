@@ -44,3 +44,7 @@ Ahoy.api_only = Rails.env.local?
 Ahoy.geocode = false
 
 Ahoy.visitor_duration = Rails.configuration.x.tracker_lifetime
+
+Rails.application.config.to_prepare do
+  Ahoy::BaseController.rate_limit to: 120, within: 1.minute, with: -> { head :too_many_requests, retry_after: 1.minute.to_i }
+end
