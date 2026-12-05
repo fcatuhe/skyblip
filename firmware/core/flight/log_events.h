@@ -21,6 +21,7 @@ class LogEvents {
     void vacant(int slot);
     void bravo(uint8_t state, bool lost, uint32_t utc_s);
     void close();
+    void reset();
 
     bool peek(LogEvent& out) const;
     void commit();
