@@ -32,6 +32,7 @@ go::Settings widest_settings() {
     settings.aircraft_address = 0xFFFFFE;
     settings.flarm_id = 0xFFFFFF;
     settings.panel_drive = ports::PanelDrive::Full;
+    settings.power_switch = power::Switch::Cable;
     return settings;
 }
 
@@ -164,12 +165,13 @@ TEST_CASE("comms: the config reply fits it too, as one flat map, byte for byte")
     REQUIRE(link.sent.size() == 1);
     const std::string frame = link.last().bytes;
     CHECK(frame.size() <= static_cast<size_t>(kSmallestSupportedPayloadBytes));
-    const uint8_t golden[] = {
-        0xAC, 0x00, 0x02, 0x01, 0x01, 0x02, 0x19, 0xFF, 0xFF, 0x03, 0x18, 0x3A, 0x04, 0x11, 0x07,
-        0x00, 0x08, 0x69, 'A',  'B',  'C',  'D',  'E',  'F',  'G',  'H',  'I',  0x0B, 0x1A, 0x00,
-        0xFF, 0xFF, 0xFE, 0x0C, 0x03, 0x0E, 0xF5, 0x10, 0x1A, 0x00, 0xFF, 0xFF, 0xFF, 0x11, 0x03};
+    const uint8_t golden[] = {0xAD, 0x00, 0x02, 0x01, 0x01, 0x02, 0x19, 0xFF, 0xFF, 0x03,
+                              0x18, 0x3A, 0x04, 0x11, 0x07, 0x00, 0x08, 0x69, 'A',  'B',
+                              'C',  'D',  'E',  'F',  'G',  'H',  'I',  0x0B, 0x1A, 0x00,
+                              0xFF, 0xFF, 0xFE, 0x0C, 0x03, 0x0E, 0xF5, 0x10, 0x1A, 0x00,
+                              0xFF, 0xFF, 0xFF, 0x11, 0x03, 0x12, 0x01};
     CHECK(frame == std::string(reinterpret_cast<const char*>(golden), sizeof(golden)));
-    CHECK(frame.size() == 45);
+    CHECK(frame.size() == 47);
     CHECK(config.link_drops() == 0);
 
     const std::string body = link_text(frame);
@@ -179,7 +181,8 @@ TEST_CASE("comms: the config reply fits it too, as one flat map, byte for byte")
     CHECK(body.find("\"address_mapping_table\":58") != std::string::npos);
     CHECK(body.find("\"callsign\":\"ABCDEFGHI\"") != std::string::npos);
     CHECK(body.find("\"aircraft_address\":16777214") != std::string::npos);
-    CHECK(body.find("\"flarm_id\":16777215,\"panel_drive\":\"full\"}") != std::string::npos);
+    CHECK(body.find("\"flarm_id\":16777215,\"panel_drive\":\"full\",\"power_switch\":\"cable\"}") !=
+          std::string::npos);
 }
 
 TEST_CASE("comms: the widest set, every key the unit stores, fits three 18-byte prepare segments") {
@@ -191,8 +194,8 @@ TEST_CASE("comms: the widest set, every key the unit stores, fits three 18-byte 
         "{\"command\":\"set\",\"aircraft_type\":17,\"units\":\"nautical\","
         "\"callsign\":\"ABCDEFGHI\",\"battery_offset_mv\":-250,\"frequency_trim_e1_ppm\":-100,"
         "\"aircraft_address\":16777214,\"alarm\":\"loud\",\"flarm_id\":16777215,"
-        "\"panel_drive\":\"full\"}");
-    CHECK(set.bytes == 40);
+        "\"panel_drive\":\"full\",\"power_switch\":\"cable\"}");
+    CHECK(set.bytes == 42);
     CHECK(set.bytes <= kPrepareSegments * kPrepareSegmentBytes);
 
     platform::host::Link link;
@@ -208,6 +211,7 @@ TEST_CASE("comms: the widest set, every key the unit stores, fits three 18-byte 
     CHECK(settings.frequency_trim_e1_ppm == -100);
     CHECK(settings.flarm_id == 0xFFFFFFu);
     CHECK(settings.panel_drive == ports::PanelDrive::Full);
+    CHECK(settings.power_switch == power::Switch::Cable);
 }
 
 TEST_CASE("comms: the capture command is 6 bytes at its widest, inside any link's one write") {

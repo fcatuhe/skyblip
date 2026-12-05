@@ -17,10 +17,13 @@ class SettingsStore : public common::SettingsStore {
     void write_fields(cbor::Writer& writer, std::optional<uint16_t> paired_tag) const override {
         write_config_fields(writer, settings_);
         if (paired_tag) writer.add_unsigned(link::config_key::kPairedTag, *paired_tag);
+        writer.add_code(link::config_key::kPowerSwitch, settings_.power_switch);
     }
 
     void write_default_fields(cbor::Writer& writer) const override {
-        write_settings_fields(writer, defaults());
+        const Settings shipped = defaults();
+        write_settings_fields(writer, shipped);
+        writer.add_code(link::config_key::kPowerSwitch, shipped.power_switch);
     }
 
     Status apply(const cbor::Reader& frame) override { return apply_settings(settings_, frame); }
