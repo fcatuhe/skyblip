@@ -9,9 +9,9 @@
 #include "core/events/link.h"
 #include "core/util/cbor.h"
 #include "doctest/doctest.h"
-#include "simulator/world/hex.h"
 #include "simulator/world/link_names.h"
 #include "simulator/world/link_text.h"
+#include "test/support/trust_browser.h"
 
 namespace skyblip {
 
@@ -48,12 +48,6 @@ inline bool carries_its_type(const simulator::link_names::Key& key, const cbor::
                    names_code(*key.enumeration, entry.argument);
     }
     return false;
-}
-
-inline std::string hex_text(ConstByteSpan bytes) {
-    std::string out(2 * bytes.size(), '0');
-    hex::write(bytes, out.data());
-    return out;
 }
 
 inline const simulator::link_names::Frame* frame_coded(uint64_t code) {
