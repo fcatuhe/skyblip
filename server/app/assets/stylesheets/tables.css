@@ -94,6 +94,31 @@
     inline-size: 100%;
   }
 
+  @media (max-width: 36rem) {
+    .offer-code {
+      display: block;
+      margin: var(--space-2xs) 0 0;
+    }
+
+    .offers--other,
+    .offers--other tbody { display: block; }
+
+    .offers--other tr {
+      display: grid;
+      grid-template-columns: 6ch 1fr;
+      align-items: baseline;
+      border-block-end: 1px solid var(--card-border);
+    }
+
+    .offers--other tr > td { border: 0; }
+
+    .offers--other td.offer-details {
+      display: block;
+      grid-column: 1 / -1;
+      padding-block-start: 0;
+    }
+  }
+
   .offer-details {
     display: block;
     margin-block-start: var(--space-2xs);
