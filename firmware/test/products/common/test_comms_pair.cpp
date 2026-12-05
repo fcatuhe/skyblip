@@ -11,8 +11,8 @@
 #include "hardware/platform/host/watchdog.h"
 #include "products/common/services/config_service.h"
 #include "products/skyblip_go/settings_store.h"
-#include "simulator/world/hex.h"
 #include "test/support/config_frame.h"
+#include "test/support/trust_browser.h"
 
 using namespace skyblip;
 
@@ -25,12 +25,6 @@ constexpr uint16_t kBravoTag = 0x3F2A;
 std::string acknowledgement(bool accepted, const char* reason) {
     return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":") +
            (accepted ? "true" : "false") + ",\"reason\":\"" + reason + "\"}";
-}
-
-std::string hex_text(ConstByteSpan bytes) {
-    std::string out(2 * bytes.size(), '?');
-    hex::write(bytes, out.data());
-    return out;
 }
 
 struct Desk {
@@ -69,15 +63,7 @@ struct Desk {
         config.trusted_browsers().store(key, "Chrome on Android");
         random.queue(kNonce);
         say("{\"command\":\"browser_challenge\"}");
-        std::string message = link::trust_browser_signed_over::kSignature;
-        message.append(reinterpret_cast<const char*>(kNonce.data()), kNonce.size());
-        const crypto::Ed25519::Signature signature = crypto::Ed25519::sign(
-            kBrowserSeed,
-            ConstByteSpan(reinterpret_cast<const uint8_t*>(message.data()), message.size()));
-        REQUIRE(say("{\"command\":\"trust_browser\",\"key\":\"" +
-                    hex_text(ConstByteSpan(key.data(), key.size())) + "\",\"signature\":\"" +
-                    hex_text(ConstByteSpan(signature.data(), signature.size())) + "\"}") ==
-                acknowledgement(true, "trusted"));
+        REQUIRE(say(trust_browser(kBrowserSeed, kNonce)) == acknowledgement(true, "trusted"));
     }
 };
 
@@ -95,18 +81,9 @@ TEST_CASE("pair: a trusted browser starts the Go's pairing at once, and hands it
 TEST_CASE("pair: an untrusted browser's pair asks on the Go's glass, and the press trusts it" *
           doctest::test_suite("main")) {
     Desk desk(common::PairingSide::Go);
-    const crypto::Ed25519::PublicKey key = crypto::Ed25519::public_key_of(kBrowserSeed);
     desk.random.queue(kNonce);
     desk.say("{\"command\":\"browser_challenge\"}");
-    std::string message = link::trust_browser_signed_over::kSignature;
-    message.append(reinterpret_cast<const char*>(kNonce.data()), kNonce.size());
-    const crypto::Ed25519::Signature signature = crypto::Ed25519::sign(
-        kBrowserSeed,
-        ConstByteSpan(reinterpret_cast<const uint8_t*>(message.data()), message.size()));
-    REQUIRE(desk.say("{\"command\":\"trust_browser\",\"key\":\"" +
-                     hex_text(ConstByteSpan(key.data(), key.size())) + "\",\"signature\":\"" +
-                     hex_text(ConstByteSpan(signature.data(), signature.size())) + "\"}") ==
-            acknowledgement(false, "untrusted"));
+    REQUIRE(desk.say(trust_browser(kBrowserSeed, kNonce)) == acknowledgement(false, "untrusted"));
 
     CHECK(desk.pair(kBravoTag) ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"pending\":true,"

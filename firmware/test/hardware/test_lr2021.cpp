@@ -18,14 +18,6 @@ namespace {
 constexpr uint32_t kAddress = 0x4840D6;
 constexpr uint32_t kOtherAddress = 0x3C6586;
 
-uint32_t address_in(const uint8_t* frame) {
-    adsb::Message message{};
-    if (adsb::receive(frame, adsb::kFrameBytes, adsb::Reception{0, -70}, message) !=
-        wire::Status::Ok)
-        return 0;
-    return message.address;
-}
-
 AdsbAir identification(uint32_t address) { return adsb_air(adsb::squitter(address, 5, 4)); }
 
 }

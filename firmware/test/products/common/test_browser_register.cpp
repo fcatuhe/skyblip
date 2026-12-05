@@ -1,11 +1,10 @@
 #include <string>
 
-#include "core/comms/link_registry.h"
 #include "doctest/doctest.h"
 #include "products/common/services/config_service.h"
-#include "simulator/world/hex.h"
 #include "test/support/activation_vectors.h"
 #include "test/support/product_rig.h"
+#include "test/support/trust_browser.h"
 
 using namespace skyblip;
 
@@ -15,12 +14,6 @@ constexpr uint16_t kChromePayloadBytes = 495;
 
 const crypto::Ed25519::Seed kBrowserSeed{0x42, 51};
 const identity::Nonce kBrowserNonce{6, 6, 6, 6};
-
-std::string hex_text(ConstByteSpan bytes) {
-    std::string out(2 * bytes.size(), '?');
-    hex::write(bytes, out.data());
-    return out;
-}
 
 std::string refusal(const char* word) {
     return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"") +
@@ -70,14 +63,7 @@ struct Bench {
         if (trusted) config().trusted_browsers().store(key, "Chrome on Android");
         rig.platform.random().queue(kBrowserNonce);
         say("{\"command\":\"browser_challenge\"}");
-        std::string message = link::trust_browser_signed_over::kSignature;
-        message.append(reinterpret_cast<const char*>(kBrowserNonce.data()), kBrowserNonce.size());
-        const crypto::Ed25519::Signature signature = crypto::Ed25519::sign(
-            kBrowserSeed,
-            ConstByteSpan(reinterpret_cast<const uint8_t*>(message.data()), message.size()));
-        return say("{\"command\":\"trust_browser\",\"key\":\"" +
-                   hex_text(ConstByteSpan(key.data(), key.size())) + "\",\"signature\":\"" +
-                   hex_text(ConstByteSpan(signature.data(), signature.size())) + "\"}");
+        return say(trust_browser(kBrowserSeed, kBrowserNonce));
     }
 
     void challenge() {

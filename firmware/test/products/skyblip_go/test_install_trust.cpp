@@ -1,10 +1,9 @@
 #include <string>
 
-#include "core/comms/link_registry.h"
 #include "doctest/doctest.h"
-#include "simulator/world/hex.h"
 #include "test/support/install_trust.h"
 #include "test/support/product_rig.h"
+#include "test/support/trust_browser.h"
 
 using namespace skyblip;
 
@@ -13,26 +12,7 @@ namespace {
 const crypto::Ed25519::Seed kBrowserSeed{0x42, 9};
 const identity::Nonce kNonce{3, 1, 4, 1};
 
-std::string hex_text(ConstByteSpan bytes) {
-    std::string out(2 * bytes.size(), '?');
-    hex::write(bytes, out.data());
-    return out;
-}
-
 crypto::Ed25519::PublicKey browser_key() { return crypto::Ed25519::public_key_of(kBrowserSeed); }
-
-std::string trust_browser() {
-    std::string message = link::trust_browser_signed_over::kSignature;
-    message.append(reinterpret_cast<const char*>(kNonce.data()), kNonce.size());
-    const crypto::Ed25519::Signature signature = crypto::Ed25519::sign(
-        kBrowserSeed,
-        ConstByteSpan(reinterpret_cast<const uint8_t*>(message.data()), message.size()));
-    const crypto::Ed25519::PublicKey key = browser_key();
-    return "{\"command\":\"trust_browser\",\"key\":\"" +
-           hex_text(ConstByteSpan(key.data(), key.size())) + "\",\"signature\":\"" +
-           hex_text(ConstByteSpan(signature.data(), signature.size())) +
-           "\",\"label\":\"Chrome on macOS\"}";
-}
 
 common::ConfigService& config(Rig& rig) { return rig.product.config_link().config(); }
 
@@ -70,7 +50,7 @@ TEST_CASE("product: the browser whose record the .uf2 carried changes the settin
 
     rig.platform.random().queue(kNonce);
     say(rig, "{\"command\":\"browser_challenge\"}");
-    say(rig, trust_browser());
+    say(rig, trust_browser(kBrowserSeed, kNonce, "Chrome on macOS"));
     CHECK(rig.last_on(events::Endpoint::Config) ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":true,\"reason\":\"trusted\"}");
     say(rig, "{\"command\":\"set\",\"units\":\"metric\"}");

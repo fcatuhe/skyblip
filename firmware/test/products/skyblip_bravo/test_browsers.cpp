@@ -2,8 +2,8 @@
 
 #include "core/comms/link_registry.h"
 #include "doctest/doctest.h"
-#include "simulator/world/hex.h"
 #include "test/support/bravo_rig.h"
+#include "test/support/trust_browser.h"
 
 using namespace skyblip;
 
@@ -12,28 +12,9 @@ namespace {
 const crypto::Ed25519::Seed kBrowserSeed{0x42, 13};
 const identity::Nonce kNonce{5, 6, 7, 8};
 
-std::string hex_text(ConstByteSpan bytes) {
-    std::string out(2 * bytes.size(), '?');
-    hex::write(bytes, out.data());
-    return out;
-}
-
 std::string id_text() {
     const crypto::Ed25519::PublicKey key = crypto::Ed25519::public_key_of(kBrowserSeed);
     return hex_text(ConstByteSpan(key.data(), link::browser_bytes::kId));
-}
-
-std::string trust_browser() {
-    std::string message = link::trust_browser_signed_over::kSignature;
-    message.append(reinterpret_cast<const char*>(kNonce.data()), kNonce.size());
-    const crypto::Ed25519::Signature signature = crypto::Ed25519::sign(
-        kBrowserSeed,
-        ConstByteSpan(reinterpret_cast<const uint8_t*>(message.data()), message.size()));
-    const crypto::Ed25519::PublicKey key = crypto::Ed25519::public_key_of(kBrowserSeed);
-    return "{\"command\":\"trust_browser\",\"key\":\"" +
-           hex_text(ConstByteSpan(key.data(), key.size())) + "\",\"signature\":\"" +
-           hex_text(ConstByteSpan(signature.data(), signature.size())) +
-           "\",\"label\":\"Chrome on Android\"}";
 }
 
 std::string say(BravoRig& rig, const std::string& json) {
@@ -51,7 +32,8 @@ TEST_CASE(
     REQUIRE(rig.setup() == Status::Ok);
     rig.platform.random().queue(kNonce);
     say(rig, "{\"command\":\"browser_challenge\"}");
-    CHECK(say(rig, trust_browser()).find("untrusted") != std::string::npos);
+    CHECK(say(rig, trust_browser(kBrowserSeed, kNonce, "Chrome on Android")).find("untrusted") !=
+          std::string::npos);
     say(rig, "{\"command\":\"set\",\"alarm\":\"soft\"}");
     common::ConfigService& config = rig.product.config_link().config();
     REQUIRE(config.pending() == common::Pending::Set);
