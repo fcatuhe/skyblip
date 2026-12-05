@@ -26,4 +26,6 @@ Highest impact: minting or using an OAuth token for `/admin/mcp` without being a
 
 - Public `Briefing::` pages and `Releases::AssetsController` (`skip_forgery_protection`, unauthenticated): they serve the briefing and release assets on purpose.
 - `EventsController` is unauthenticated by design: browsers post their journal without an account. Its volume, not its openness, is the risk.
+- Activation is self-signed by design (issue #126): anyone can enroll a made-up DEVICEID with a key of their own, the first key bound wins, and serials are never reclaimed. `Activation::Cap` bounds it per day and per network, and `rate_limit` per address. Flag a way past those limits, not the design. A private address counting toward no network is issue #205.
+- `Unit::Reporting` trusts unsigned journal reports by design: they never activate a unit, change only an unactivated unit's identity, and write firmware rows whose `source` (`read`, `installed`) ranks below `attested`. `Activation::Cap` caps the units they add. Flag a report that changes an activated unit's identity, lowers an attested row's source, or gets past those caps.
 - `app/javascript/**`: browser code talking to the device over Bluetooth. `Math.random` in the simulators and `fetch` to same-origin paths are not security-relevant.
