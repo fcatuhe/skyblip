@@ -26,6 +26,8 @@ class CaptureService : public runtime::Service {
 
     static constexpr uint32_t kTailSlotsReserved = 2;
 
+    static constexpr uint32_t kRotationRecords = 3;
+
     CaptureService(runtime::Context& context, RecordStore& store, const RecordStore& flights,
                    const CaptureSettings& settings, const ConfigService& config)
         : runtime::Service(context),
@@ -54,6 +56,8 @@ class CaptureService : public runtime::Service {
     void open(uint32_t now_ms);
     void record_boot(uint32_t now_ms);
     void record_config(uint32_t now_ms);
+    diagnostics::Record boot_record(const diagnostics::Instant& at) const;
+    diagnostics::Record config_record(const diagnostics::Instant& at) const;
     bool close(uint32_t now_ms);
     bool write_end(uint32_t now_ms);
     void drain(uint32_t now_ms);
