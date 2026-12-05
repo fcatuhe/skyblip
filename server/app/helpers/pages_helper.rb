@@ -1,5 +1,11 @@
 module PagesHelper
   DEVICE_PAGES = %w[features skyblip-bravo skyblip-tango].freeze
+  STORES = {
+    "link.amazon" => "Amazon",
+    "www.seeedstudio.com" => "Seeed Studio",
+    "www.lilygo.cc" => "LilyGO",
+    "s.click.aliexpress.com" => "AliExpress"
+  }.freeze
 
   def link_to_page(slug, label: nil, label_type: :title, anchor: nil, **html_options)
     page = find_page(slug)
@@ -36,6 +42,15 @@ module PagesHelper
   def content_image_tag(path, options = {})
     width, height = Content::Image.dimensions(path)
     image_tag path, { width:, height: }.merge(options)
+  end
+
+  def offer_link(price, url, **html_options)
+    store = STORES.fetch(URI(url).host)
+    html_options = html_options.merge(class: token_list("offer-price", html_options[:class]), target: "_blank", rel: "sponsored")
+
+    link_to url, html_options do
+      safe_join [ tag.span(price, class: "offer-amount"), tag.span(store, class: "offer-store") ], " "
+    end
   end
 
   def seeed_promo_code
