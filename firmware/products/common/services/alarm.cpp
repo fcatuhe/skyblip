@@ -113,6 +113,7 @@ void AlarmService::drive_lamp(uint32_t now_ms, bool running, indication::Signal 
     situation.fix_valid = context_.state.own.fix_valid;
     situation.prompting = lamp_shows_link_ && context_.state.link.prompt_standing;
     situation.pairing = lamp_shows_link_ && context_.state.link.pairing_standing;
+    situation.off_soon = context_.state.power.cable_off_in_ms.has_value();
     situation.linked = lamp_shows_link_ && context_.state.link.phone_connected;
     situation.capturing = context_.state.capture.armed;
 
