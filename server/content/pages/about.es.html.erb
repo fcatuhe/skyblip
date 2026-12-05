@@ -3,7 +3,7 @@ title: "Por qué creamos skyBlip"
 slug: acerca-de
 nav_title: "Acerca de"
 description: "Las funciones de seguridad de skyBlip siguen siendo gratis para la aviación recreativa. Revisa el código que recibe el tráfico y comparte tu posición."
-updated_on: "2026-11-18"
+updated_on: "2026-12-05"
 ---
 
 <header class="page-hero">
@@ -19,6 +19,28 @@ updated_on: "2026-11-18"
 
 <section id="thanks" class="band">
   <h2 class="section-title">Gracias a quienes lo han hecho posible</h2>
-  <p>François Catuhe desarrolla skyBlip a partir del trabajo de la comunidad. Gracias a Paweł Jałocha por el código de referencia de ADS-L y por <%= link_to "nrf52-ogn-tracker", "https://github.com/pjalocha/nrf52-ogn-tracker" %>, a Linar Yusupov por <%= link_to "SoftRF", "https://github.com/lyusupov/SoftRF" %>, a Moshe Braner por su <%= link_to "adaptación de SoftRF", "https://github.com/moshe-braner/SoftRF" %> y a Perry Casson por <%= link_to "cb-tfc", "https://github.com/perryc/cb-tfc" %> y por su trabajo en el MeshTracker X1 para recibir las posiciones que transmiten las aeronaves en ADS-B.</p>
-  <p><%= link_to "Lee el código de skyBlip", "https://github.com/fcatuhe/skyblip" %> · <%= link_to_page "roadmap", label: "Consulta los próximos proyectos" %></p>
+  <p class="section-intro">François Catuhe desarrolla skyBlip a partir de diez años de trabajo de código abierto de las comunidades de la aviación recreativa y los deportes aéreos. Gracias a los autores de los proyectos de los que ha aprendido.</p>
+  <div class="resource-cards">
+    <article>
+      <h3>Paweł Jałocha</h3>
+      <p>El código de referencia de ADS-L y <%= link_to "nrf52-ogn-tracker", "https://github.com/pjalocha/nrf52-ogn-tracker" %>.</p>
+    </article>
+    <article>
+      <h3>Linar Yusupov</h3>
+      <p><%= link_to "SoftRF", "https://github.com/lyusupov/SoftRF" %>.</p>
+    </article>
+    <article>
+      <h3>Moshe Braner</h3>
+      <p>Su <%= link_to "adaptación de SoftRF", "https://github.com/moshe-braner/SoftRF" %>.</p>
+    </article>
+    <article>
+      <h3>Perry Casson</h3>
+      <p><%= link_to "cb-tfc", "https://github.com/perryc/cb-tfc" %>, y su trabajo en el MeshTracker X1 para recibir las posiciones que transmiten las aeronaves en ADS&#8209;B.</p>
+    </article>
+    <article>
+      <h3>John McNelly</h3>
+      <p><%= link_to "ADSBee", "https://github.com/PantsForBirds/adsbee" %>, el receptor ADS-B de código abierto de Pants for Birds.</p>
+    </article>
+  </div>
+  <p class="signature"><%= link_to "Lee el código de skyBlip", "https://github.com/fcatuhe/skyblip" %> · <%= link_to_page "roadmap", label: "Consulta los próximos proyectos" %></p>
 </section>

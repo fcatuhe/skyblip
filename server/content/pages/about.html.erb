@@ -2,7 +2,7 @@
 title: "Why we build skyBlip"
 nav_title: About
 description: "skyBlip's safety features stay free for recreational pilots. Anyone can read the code that receives traffic and shares your position."
-updated_on: "2026-11-18"
+updated_on: "2026-12-05"
 ---
 
 <header class="page-hero">
@@ -18,6 +18,28 @@ updated_on: "2026-11-18"
 
 <section id="thanks" class="band">
   <h2 class="section-title">Thank the people who made it possible</h2>
-  <p>François Catuhe builds skyBlip on the work of the community. Thanks to Paweł Jałocha for the ADS-L reference code and <%= link_to "nrf52-ogn-tracker", "https://github.com/pjalocha/nrf52-ogn-tracker" %>, to Linar Yusupov for <%= link_to "SoftRF", "https://github.com/lyusupov/SoftRF" %>, to Moshe Braner for his <%= link_to "adaptation of SoftRF", "https://github.com/moshe-braner/SoftRF" %>, and to Perry Casson for <%= link_to "cb-tfc", "https://github.com/perryc/cb-tfc" %> and his work on the MeshTracker X1 to receive the positions aircraft transmit in ADS-B.</p>
-  <p><%= link_to "Read the skyBlip code", "https://github.com/fcatuhe/skyblip" %> · <%= link_to_page "roadmap", label: "See what's next" %></p>
+  <p class="section-intro">François Catuhe builds skyBlip on a decade of open-source work by the recreational flying and air sports communities. Thanks to the authors of the projects he learned from.</p>
+  <div class="resource-cards">
+    <article>
+      <h3>Paweł Jałocha</h3>
+      <p>The ADS-L reference code and <%= link_to "nrf52-ogn-tracker", "https://github.com/pjalocha/nrf52-ogn-tracker" %>.</p>
+    </article>
+    <article>
+      <h3>Linar Yusupov</h3>
+      <p><%= link_to "SoftRF", "https://github.com/lyusupov/SoftRF" %>.</p>
+    </article>
+    <article>
+      <h3>Moshe Braner</h3>
+      <p>His <%= link_to "adaptation of SoftRF", "https://github.com/moshe-braner/SoftRF" %>.</p>
+    </article>
+    <article>
+      <h3>Perry Casson</h3>
+      <p><%= link_to "cb-tfc", "https://github.com/perryc/cb-tfc" %>, and his work on the MeshTracker X1 to receive the positions aircraft transmit in ADS&#8209;B.</p>
+    </article>
+    <article>
+      <h3>John McNelly</h3>
+      <p><%= link_to "ADSBee", "https://github.com/PantsForBirds/adsbee" %>, the open-source ADS-B receiver from Pants for Birds.</p>
+    </article>
+  </div>
+  <p class="signature"><%= link_to "Read the skyBlip code", "https://github.com/fcatuhe/skyblip" %> · <%= link_to_page "roadmap", label: "See what's next" %></p>
 </section>
