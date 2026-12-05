@@ -146,6 +146,7 @@ enum : uint32_t {
     kPairedTag = 15,
     kFlarmId = 16,
     kPanelDrive = 17,
+    kPowerSwitch = 18,
 };
 }
 
@@ -704,7 +705,7 @@ constexpr uint64_t host_keys(Command command) {
         case Command::Identity:
             return 0x1;
         case Command::Set:
-            return 0x3FF9F;
+            return 0x7FF9F;
         case Command::Dfu:
         case Command::Erase:
         case Command::Capture:

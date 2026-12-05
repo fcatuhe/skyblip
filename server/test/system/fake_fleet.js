@@ -17,7 +17,7 @@
   const MAX_READ_CHUNKS = 8;
   const BROWSER_COMMANDS = ['browser_challenge', 'trust_browser', 'browsers', 'forget_browser'];
   const TRUSTED_TASKS = ['set', 'dfu', 'register', 'pair'];
-  const DEFAULTS = { aircraft_type: 1, units: 'nautical', callsign: '', aircraft_address: 0, alarm: 'loud', flarm_id: 0 };
+  const DEFAULTS = { aircraft_type: 1, units: 'nautical', callsign: '', aircraft_address: 0, alarm: 'loud', flarm_id: 0, power_switch: 'button' };
   const encoder = new TextEncoder();
   const modules = () => Promise.all([import('#skyblip/link'), import('#skyblip/cbor'), import('#skyblip/image')]);
   const later = (fn, ms = 0) => setTimeout(fn, ms);
@@ -64,7 +64,7 @@
         flight: 'ground',
         battery: 82,
         charging: false,
-        stored: { aircraft_type: 3, units: 'nautical', callsign: 'F-JXYZ', aircraft_address: 0, alarm: 'soft', flarm_id: 0 },
+        stored: { aircraft_type: 3, units: 'nautical', callsign: 'F-JXYZ', aircraft_address: 0, alarm: 'soft', flarm_id: 0, power_switch: 'button' },
         mtu: 247,
         pressAfterMs: null,
         uploadDelayMs: 0,
@@ -214,7 +214,7 @@
       const paired = this.goAlarm !== null;
       const pairedTag = this.pairedTag === null ? {} : { paired_tag: this.pairedTag };
       const stored = this.product === 'bravo'
-        ? { aircraft_address: this.stored.aircraft_address, alarm: paired ? this.goAlarm : this.stored.alarm, alarm_from_go: paired }
+        ? { aircraft_address: this.stored.aircraft_address, alarm: paired ? this.goAlarm : this.stored.alarm, alarm_from_go: paired, power_switch: this.stored.power_switch }
         : { ...this.stored, annunciator_fitted: this.sounds };
       return this.reply({ command: 'config', version: 1, ...address, address_mapping_table: 58, ...stored, ...pairedTag });
     }

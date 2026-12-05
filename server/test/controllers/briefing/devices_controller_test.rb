@@ -41,6 +41,14 @@ class Briefing::DevicesControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name=panel_drive] option[value=held]", text: "Panel kept powered"
   end
 
+  test "a Go and a Bravo both offer the switch to cable mode" do
+    %w[go-00012a bravo-3f2a].each do |slug|
+      get briefing_device_path(slug:)
+      assert_select "select[name=power_switch] option", count: 2
+      assert_select "select[name=power_switch] option[value=cable]", text: "Cable, with the master switch"
+    end
+  end
+
   test "each device explains its own ICAO address in its own terms" do
     get briefing_device_path(slug: "go-00012a")
     assert_select "#unit-aircraft-address-hint", text: /The Go transmits under it/

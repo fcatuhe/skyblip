@@ -10,7 +10,7 @@ namespace skyblip::go {
 
 namespace {
 
-constexpr int kMaxChanges = 9;
+constexpr int kMaxChanges = 10;
 
 constexpr int kRowBytes = 2 * kConfirmDetailColumns + 2;
 
@@ -103,6 +103,7 @@ int describe_settings_changes(const Settings& from, const Settings& to, char* ou
     if (to.units != from.units) menu_row(rows, MenuRow::Units, to);
     if (to.alarm != from.alarm) menu_row(rows, MenuRow::Alarm, to, sounds);
     if (to.panel_drive != from.panel_drive) panel_drive_row(rows, to);
+    if (to.power_switch != from.power_switch) menu_row(rows, MenuRow::Power, to);
     if (to.battery_offset_mv != from.battery_offset_mv)
         signed_row(rows, "BATTERY", to.battery_offset_mv, 0, " MV");
     if (to.frequency_trim_e1_ppm != from.frequency_trim_e1_ppm)

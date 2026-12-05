@@ -5,7 +5,7 @@ slug: bravo-erste-schritte
 description: "Schalten Sie Bravo ein, lesen Sie die LED und sehen Sie ADS-B-Verkehr in Ihrer App oder auf dem Radar des Go."
 parent: guides
 share_image: bravo
-updated_on: "2026-11-25"
+updated_on: "2026-12-05"
 ---
 
 <section>
@@ -62,11 +62,22 @@ updated_on: "2026-11-25"
         <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Zweimaliges Blinken alle 3&nbsp;s</th><td>Eine Diagnoseaufzeichnung ist vorgemerkt. Die Farbe zeigt weiterhin den Positionsstatus.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rot, alle 3&nbsp;s</th><td>Akkustand niedrig.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rot, alle 600&nbsp;ms</th><td>Akkustand kritisch. Bei vollem Akku bedeutet dieses Blinken, dass ein Verkehrsempfänger oder der Satellitenempfänger nicht antwortet. Bravo nimmt dann den Betrieb nicht auf.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Dreimal rot alle 3&nbsp;s</th><td>Im Kabelmodus ist am Boden der USB-Strom weggefallen. Bravo schaltet sich innerhalb von fünf Minuten aus, außer der Strom kommt zurück.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Drei rote Lichtimpulse mit Vibration</th><td>Das Gerät schaltet sich aus. Die LED erlischt.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rot, dauerhaft</th><td>Ausgeschaltet, der Akku lädt über USB. Die LED erlischt, sobald der Akku voll oder das Kabel abgezogen ist.</td></tr>
         <tr><th>Dunkel</th><td>Aus.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--white" aria-hidden="true"></span> Weißes Dauerlicht</th><td>Der X1 erscheint als USB-Laufwerk zur Installation von skyBlip.</td></tr>
       </tbody>
     </table>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="cable-mode">Schalten Sie Bravo <span class="highlight">mit dem Hauptschalter</span> ein und aus.</h3>
+      <p>Lassen Sie Bravo an der USB-Buchse des Luftfahrzeugs angeschlossen. Wählen Sie auf der Seite von Bravo in <%= link_to "Briefing", briefing_root_path %> unter Ein/Aus die Option Kabel und speichern Sie. Wenn Sie den Hauptschalter einschalten, startet Bravo mit einem grünen Lichtimpuls, den Sie spüren. Solange USB-Strom anliegt, lädt der Akku.</p>
+      <p>Fällt am Boden der USB-Strom weg, läuft Bravo mit seinem Akku weiter, und die LED blinkt alle 3&nbsp;s dreimal rot. Nach fünf Minuten schaltet sich Bravo mit drei roten Lichtimpulsen mit Vibration aus. Liegt vorher wieder USB-Strom an, kehrt die LED zu ihrem üblichen Rhythmus zurück. Im Flug bleibt Bravo bei einem Ausfall der USB-Stromversorgung eingeschaltet. Er startet den Countdown erst nach der Landung.</p>
+      <p>Die Taste schaltet Bravo weiterhin ein und aus. Schalten Sie Bravo bei anliegendem USB-Strom mit der Taste aus, bleibt er aus und lädt. Er startet wieder, sobald das nächste Mal USB-Strom anliegt.</p>
+    </div>
   </div>
 </section>
 

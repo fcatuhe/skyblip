@@ -4,7 +4,7 @@ nav_title: Power
 description: "Charge skyBlip Go over USB-C. Understand low-battery warnings, BATTERY EMPTY, shutdown and why the e-paper screen keeps its image when off."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-05"
 ---
 
 <section>
@@ -90,9 +90,9 @@ updated_on: "2026-11-25"
   <div class="feature feature--reverse">
     <div>
       <h3 id="cable-mode">Switch the Go on and off <span class="highlight">with the master switch</span>.</h3>
-      <p>Leave your Go or Go+ plugged into the aircraft&rsquo;s USB socket, with its battery in. From the radar, press the button to open <span class="mono">SETTINGS</span>. Tap the pad to reach <%= link_to_page "controls", label: "the last row", anchor: "two-contacts" %>, <span class="mono">POWER</span>. Press the button once on that row to change <span class="mono">BUTTON</span>, the default, to <span class="mono">CABLE</span>. Set it on the Go, not in Briefing.</p>
+      <p>Leave your Go or Go+ plugged into the aircraft&rsquo;s USB socket, with its battery in. From the radar, press the button to open <span class="mono">SETTINGS</span>. Tap the pad to reach <%= link_to_page "controls", label: "the last row", anchor: "two-contacts" %>, <span class="mono">POWER</span>. Press the button once on that row to change <span class="mono">BUTTON</span>, the default, to <span class="mono">CABLE</span>. You can also choose Cable under Power on the Go&rsquo;s page in <%= link_to "Briefing", briefing_root_path %>.</p>
       <p>When the master comes on, a Go that is off starts with one green pulse. On the Go+, you feel it too. The battery charges while USB power is on.</p>
-      <p>On the ground, if USB power goes, the Go runs on its battery. The radar ring replaces its usual status or battery message with <span class="mono">OFF IN</span> above the minutes left, from <span class="mono">5 MIN</span> to <span class="mono">1 MIN</span>. After five minutes it switches off with three short red pulses. If power returns first, the countdown clears and the Go keeps running. Losing USB power in flight does not switch the Go off. It runs on its battery and waits until landing to start the countdown.</p>
+      <p>On the ground, if USB power goes, the Go runs on its battery. The radar ring replaces its usual status or battery message with <span class="mono">OFF IN</span> above the minutes left, from <span class="mono">5 MIN</span> to <span class="mono">1 MIN</span>. Meanwhile the light winks red three times every 3&nbsp;s. After five minutes it switches off with three short red pulses. If power returns first, the countdown clears and the Go keeps running. Losing USB power in flight does not switch the Go off. It runs on its battery and waits until landing to start the countdown.</p>
       <p>The battery carries the Go through cranking. The five-minute wait covers time with the master off while the starter cools after a failed start. Rotax gives the 912 two minutes after ten seconds of cranking. Lycoming gives the IO-320 five minutes between attempts.</p>
       <p>Press <span class="mono">RESET</span>, the upper control on the left, to start the Go without USB power. The factory start-up software opens update mode if the button is held at start-up, so the button cannot wake the Go in this mode. Hold the button for two seconds to switch off. The Go stays off until USB power next comes on or you press <span class="mono">RESET</span>.</p>
     </div>

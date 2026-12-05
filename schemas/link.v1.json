@@ -30,7 +30,8 @@
         {"name": "annunciator_fitted", "number": 14, "type": "boolean"},
         {"name": "paired_tag", "number": 15, "type": "unsigned"},
         {"name": "flarm_id", "number": 16, "type": "unsigned"},
-        {"name": "panel_drive", "number": 17, "type": "enum", "enum": "panel_drive"}
+        {"name": "panel_drive", "number": 17, "type": "enum", "enum": "panel_drive"},
+        {"name": "power_switch", "number": 18, "type": "enum", "enum": "power_switch"}
       ]
     },
     {
@@ -598,6 +599,13 @@
         {"name": "held", "code": 1, "mirrors": "Held"},
         {"name": "reink", "code": 2, "mirrors": "Reink"},
         {"name": "full", "code": 3, "mirrors": "Full"}
+      ]
+    },
+    "power_switch": {
+      "mirrors": {"type": "power::Switch", "header": "core/power/cable.h"},
+      "values": [
+        {"name": "button", "code": 0, "mirrors": "Button"},
+        {"name": "cable", "code": 1, "mirrors": "Cable"}
       ]
     },
     "units": {

@@ -50,7 +50,7 @@ TEST_CASE("comms: defaults answers what a new unit ships on, and sent back as a 
     CHECK(body ==
           "{\"command\":\"defaults\",\"aircraft_type\":1,\"units\":\"nautical\","
           "\"callsign\":\"\",\"aircraft_address\":0,\"alarm\":\"loud\",\"flarm_id\":0,"
-          "\"panel_drive\":\"standard\"}");
+          "\"panel_drive\":\"standard\",\"power_switch\":\"button\"}");
 
     const std::string set = "{\"command\":\"set\"" + body.substr(body.find(','));
     config.on_rx(config_frame(set.c_str()));

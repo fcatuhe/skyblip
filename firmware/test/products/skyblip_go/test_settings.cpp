@@ -474,3 +474,14 @@ TEST_CASE("settings: the power switch is stored, and a new unit ships on the but
     settings.power_switch = static_cast<power::Switch>(2);
     CHECK(validate(settings) == Status::OutOfRange);
 }
+
+TEST_CASE("settings: the power switch is set over the link and refused whole past cable") {
+    Settings settings = defaults();
+    CHECK(apply_patch(settings, "{\"power_switch\":1}") == Status::Ok);
+    CHECK(settings.power_switch == power::Switch::Cable);
+    CHECK(apply_patch(settings, "{\"power_switch\":2,\"units\":1}") == Status::OutOfRange);
+    CHECK(settings.power_switch == power::Switch::Cable);
+    CHECK(settings.units == Units::Nautical);
+    CHECK(apply_patch(settings, "{\"power_switch\":0}") == Status::Ok);
+    CHECK(settings.power_switch == power::Switch::Button);
+}

@@ -41,6 +41,7 @@ class MeshtrackerX1 {
     void begin_wake() {
         system_power_.read_causes();
         (void)lines_.begin_inputs();
+        (void)lines_.key_value().begin();
     }
 
     Status begin() {

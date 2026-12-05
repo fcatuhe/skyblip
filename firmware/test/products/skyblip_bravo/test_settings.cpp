@@ -20,14 +20,16 @@ void confirm_set(BravoRig& rig, const char* json) {
 
 }
 
-TEST_CASE("bravo: config answers aircraft_address, alarm and alarm_from_go, and nothing else") {
+TEST_CASE(
+    "bravo: config answers aircraft_address, alarm, alarm_from_go and power_switch, and nothing "
+    "else") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.send("{\"command\":\"get\"}");
     rig.run_for(200);
     CHECK(rig.last_on(events::Endpoint::Config) ==
           "{\"command\":\"config\",\"aircraft_address\":0,\"alarm\":\"loud\","
-          "\"alarm_from_go\":false}");
+          "\"alarm_from_go\":false,\"power_switch\":\"button\"}");
 }
 
 TEST_CASE("bravo: paired, config answers its Go's alarm, and a set of alarm is refused set_on_go") {
@@ -40,7 +42,7 @@ TEST_CASE("bravo: paired, config answers its Go's alarm, and a set of alarm is r
     rig.run_for(200);
     CHECK(rig.last_on(events::Endpoint::Config) ==
           "{\"command\":\"config\",\"aircraft_address\":0,\"alarm\":\"soft\","
-          "\"alarm_from_go\":true}");
+          "\"alarm_from_go\":true,\"power_switch\":\"button\"}");
 
     rig.send("{\"command\":\"set\",\"alarm\":\"soft\"}");
     rig.run_for(200);
@@ -54,14 +56,15 @@ TEST_CASE("bravo: paired, config answers its Go's alarm, and a set of alarm is r
     CHECK(rig.product.settings().peer.pinned);
 }
 
-TEST_CASE("bravo: defaults name the same two keys, as a new unit ships them") {
+TEST_CASE("bravo: defaults name the keys a pilot sets, as a new unit ships them") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.product.settings().aircraft_address = 0x3C6586;
     rig.send("{\"command\":\"defaults\"}");
     rig.run_for(200);
     CHECK(rig.last_on(events::Endpoint::Config) ==
-          "{\"command\":\"defaults\",\"aircraft_address\":0,\"alarm\":\"loud\"}");
+          "{\"command\":\"defaults\",\"aircraft_address\":0,\"alarm\":\"loud\","
+          "\"power_switch\":\"button\"}");
 }
 
 TEST_CASE("bravo: a set stores Bravo's keys and ignores the Go's, as address is ignored") {
@@ -69,9 +72,11 @@ TEST_CASE("bravo: a set stores Bravo's keys and ignores the Go's, as address is 
     REQUIRE(rig.setup() == Status::Ok);
     confirm_set(rig,
                 "{\"command\":\"set\",\"aircraft_type\":4,\"units\":\"metric\","
-                "\"callsign\":\"F-JABC\",\"alarm\":\"soft\",\"aircraft_address\":3958150}");
+                "\"callsign\":\"F-JABC\",\"alarm\":\"soft\",\"aircraft_address\":3958150,"
+                "\"power_switch\":\"cable\"}");
     CHECK(rig.product.settings().alarm == bravo::Alarm::Soft);
     CHECK(rig.product.settings().aircraft_address == 3958150u);
+    CHECK(rig.product.power_switch() == power::Switch::Cable);
     CHECK(rig.last_on(events::Endpoint::Config) ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
 }
@@ -83,6 +88,10 @@ TEST_CASE("bravo: a set past Bravo's range is refused at the door") {
     rig.run_for(200);
     CHECK(rig.last_on(events::Endpoint::Config).find("out_of_range") != std::string::npos);
     CHECK(rig.product.button().prompt() == common::Pending::None);
+
+    bravo::Settings settings = bravo::defaults();
+    settings.power_switch = static_cast<power::Switch>(2);
+    CHECK(bravo::validate(settings) == Status::OutOfRange);
 }
 
 TEST_CASE("bravo: the settings come back from flash after a reboot") {
@@ -92,6 +101,7 @@ TEST_CASE("bravo: the settings come back from flash after a reboot") {
         REQUIRE(first.setup() == Status::Ok);
         first.settings().aircraft_address = 0x3C6586;
         first.settings().alarm = bravo::Alarm::Off;
+        first.settings().power_switch = power::Switch::Cable;
         first.config_link().config().note_settings_changed();
         first.config_link().flush_settings(1000);
     }
@@ -99,6 +109,7 @@ TEST_CASE("bravo: the settings come back from flash after a reboot") {
     REQUIRE(second.setup() == Status::Ok);
     CHECK(second.settings().aircraft_address == 0x3C6586u);
     CHECK(second.settings().alarm == bravo::Alarm::Off);
+    CHECK(second.power_switch() == power::Switch::Cable);
     CHECK_FALSE(second.settings().peer.pinned);
 }
 
@@ -113,29 +124,50 @@ TEST_CASE("bravo: a capture records the alarm Bravo plays, its Go's while paired
     settings.peer.pinned = true;
     capture.describe(record);
     CHECK(record.alarm_setting == static_cast<uint8_t>(bravo::Alarm::Soft));
-    CHECK(record.settings_version == 4);
+    CHECK(record.settings_version == 5);
 }
 
-TEST_CASE("bravo: blob version 4 carries the peer pin and the Go's alarm, and no other version") {
+TEST_CASE("bravo: blob version 5 carries the peer pin, the Go's alarm and the power switch") {
     bravo::Settings pinned = bravo::defaults();
     pinned.peer.pinned = true;
     pinned.peer.address_type = 1;
     const uint8_t address[bravo::kPeerAddressBytes] = {0xC0, 0x11, 0x22, 0x33, 0x44, 0x55};
     std::memcpy(pinned.peer.address, address, sizeof(address));
     pinned.go_alarm = bravo::Alarm::Visual;
+    pinned.power_switch = power::Switch::Cable;
 
     uint8_t blob[64]{};
     bravo::to_blob(pinned, blob, sizeof(blob));
-    CHECK(settings::blob_version(blob) == 4);
+    CHECK(settings::blob_version(blob) == 5);
     bravo::Settings read{};
     REQUIRE(bravo::from_blob(blob, bravo::blob_size(), read) == Status::Ok);
     CHECK(read.peer.pinned);
     CHECK(read.peer.address_type == 1);
     CHECK(std::memcmp(read.peer.address, address, sizeof(address)) == 0);
     CHECK(read.go_alarm == bravo::Alarm::Visual);
+    CHECK(read.power_switch == power::Switch::Cable);
 
-    blob[0] = 5;
+    blob[0] = 6;
     CHECK(bravo::from_blob(blob, bravo::blob_size(), read) == Status::Unsupported);
     settings::seal(3, &pinned, sizeof(pinned), blob, sizeof(blob));
     CHECK(bravo::from_blob(blob, bravo::blob_size(), read) == Status::Unsupported);
+}
+
+TEST_CASE(
+    "bravo: a version 4 blob keeps its settings and comes up switched by the button, "
+    "whatever the padding after go_alarm held" *
+    doctest::test_suite("main")) {
+    bravo::Settings shipped = bravo::defaults();
+    shipped.aircraft_address = 0x3C6586;
+    shipped.alarm = bravo::Alarm::Soft;
+    shipped.power_switch = static_cast<power::Switch>(0xa5);
+    uint8_t blob[64]{};
+    settings::seal(bravo::kBlobVersionBeforePowerSwitch, &shipped, sizeof(shipped), blob,
+                   sizeof(blob));
+
+    bravo::Settings read{};
+    REQUIRE(bravo::from_blob(blob, bravo::blob_size(), read) == Status::Ok);
+    CHECK(read.aircraft_address == 0x3C6586u);
+    CHECK(read.alarm == bravo::Alarm::Soft);
+    CHECK(read.power_switch == power::Switch::Button);
 }
