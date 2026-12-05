@@ -36,7 +36,7 @@ export class Installer {
   #browserKey;
   #identifyWithinMs;
   #journal;
-  #port = null;
+  #watching = null;
   #since = performance.now();
   #state = { phase: 'idle', product: null, tag: null, board: null, drive: null, meshtastic: null, version: null, trusted: false, notice: null };
 
@@ -157,10 +157,9 @@ export class Installer {
   }
 
   #watch(port) {
-    this.#port = port;
-    port.addEventListener('disconnect', () => {
-      if (port === this.#port) this.#record('installer.port_lost', { phase: this.#state.phase });
-    }, { once: true });
+    this.#watching?.abort();
+    this.#watching = new AbortController();
+    port.addEventListener('disconnect', () => this.#record('installer.port_lost', { phase: this.#state.phase }), { once: true, signal: this.#watching.signal });
   }
 
   #record(name, properties) {

@@ -174,6 +174,24 @@ test('a port chosen before the last one is no longer recorded when it goes away'
   assert.deepEqual(recorded.filter(([name]) => name === 'installer.port_lost'), [['installer.port_lost', { phase: 'drive' }]]);
 });
 
+test('a port picked again after it was busy is recorded once when it goes away', async () => {
+  const port = new FakePort(new FakeNode());
+  let busy = true;
+  const open = port.open.bind(port);
+  port.open = async options => {
+    if (busy) {
+      busy = false;
+      throw namedError('NetworkError', 'Failed to open serial port.');
+    }
+    return open(options);
+  };
+  const { unit, recorded } = installer({ port });
+  await unit.restart();
+  await unit.restart();
+  port.dispatchEvent(new Event('disconnect'));
+  assert.deepEqual(recorded.filter(([name]) => name === 'installer.port_lost'), [['installer.port_lost', { phase: 'drive' }]]);
+});
+
 test('an install leaves a trail of steps and facts, with no personal data', async () => {
   const { unit, recorded } = installer({ node: new FakeNode({ nodeNum: 0x9a3f2a, hwModel: 7 }) });
   await unit.restart();
