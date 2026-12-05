@@ -44,6 +44,7 @@ en:
       bravo log: "Bravo log"
   promo_code:
     copy: "copy"
+    with: "with code"
     copied: "copied"
   tango:
     title: "skyBlip Tango"

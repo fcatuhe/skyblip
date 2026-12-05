@@ -37,6 +37,24 @@
 
   .offers .promo-code { position: relative; z-index: 1; }
 
+  .offer-code {
+    margin-inline-start: var(--space-inline-s);
+    color: var(--ink-soft);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+
+  .offer-code .promo-code {
+    padding-block: var(--space-2xs);
+    font-size: var(--text-s);
+  }
+
+  .offers--other .offer-code {
+    display: block;
+    margin: var(--space-2xs) 0 0;
+  }
+
   .offer-amount {
     font-family: var(--font-display);
     font-size: var(--text-xl);

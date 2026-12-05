@@ -44,6 +44,7 @@ fr:
       bravo log: "Journal Bravo"
   promo_code:
     copy: "copier"
+    with: "avec le code"
     copied: "copié"
   tango:
     title: "skyBlip Tango"
