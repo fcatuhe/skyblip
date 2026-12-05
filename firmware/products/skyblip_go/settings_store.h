@@ -34,6 +34,7 @@ class SettingsStore : public common::SettingsStore {
         if (paired_tag) writer.add_unsigned(link::config_key::kPairedTag, *paired_tag);
         writer.add_unsigned(link::config_key::kFlarmId, settings_.flarm_id);
         writer.add_code(link::config_key::kPanelDrive, settings_.panel_drive);
+        writer.add_code(link::config_key::kPowerSwitch, settings_.power_switch);
     }
 
     void write_default_fields(cbor::Writer& writer) const override {
@@ -41,6 +42,7 @@ class SettingsStore : public common::SettingsStore {
         write_settings_fields(writer, shipped);
         writer.add_unsigned(link::config_key::kFlarmId, shipped.flarm_id);
         writer.add_code(link::config_key::kPanelDrive, shipped.panel_drive);
+        writer.add_code(link::config_key::kPowerSwitch, shipped.power_switch);
     }
 
     Status apply(const cbor::Reader& frame) override {

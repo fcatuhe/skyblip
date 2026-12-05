@@ -75,3 +75,9 @@ test('the screen refresh a release candidate carries is read and sent back by it
   assert.deepEqual(settingsOf({ command: 'config', panel_drive: 'held', alarm: 'loud' }), { alarm: 'loud', panel_drive: 'held' });
   assert.deepEqual(changedSettings({ panel_drive: 'standard', alarm: 'loud' }, { panel_drive: 'reink', alarm: 'loud' }), { panel_drive: 'reink' });
 });
+
+test('the power switch a Go or a Bravo carries is read and sent back by its name', () => {
+  assert.deepEqual(settingsOf({ command: 'config', aircraft_address: 0, alarm: 'loud', alarm_from_go: false, power_switch: 'button' }), { aircraft_address: '', alarm: 'loud', power_switch: 'button' });
+  assert.deepEqual(changedSettings({ power_switch: 'button', alarm: 'loud' }, { power_switch: 'cable', alarm: 'loud' }), { power_switch: 'cable' });
+  assert.deepEqual(settingsFrame({ power_switch: 'cable' }), { power_switch: 'cable' });
+});

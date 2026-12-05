@@ -20,7 +20,7 @@ const BROWSER_NOTICES = ["browsers_notices", "notices"]
 const CAPTURE_DONE = new Set(["capture_armed", "capture_stopped"])
 const PROMPTS = { set: "SETTINGS", capture: "CAPTURE", pair: "PAIR BRAVO" }
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting"])
-const LAST_READ = ["aircraft_type", "callsign", "aircraft_address", "flarm_id", "units", "alarm"]
+const LAST_READ = ["aircraft_type", "callsign", "aircraft_address", "flarm_id", "units", "alarm", "power_switch"]
 const CAPTURE_TICK_MS = 30_000
 
 export default class extends Controller {

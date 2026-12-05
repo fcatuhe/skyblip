@@ -16,6 +16,7 @@ namespace skyblip::platform::zephyr {
 class KeyValueStore : public ports::KeyValueStore {
    public:
     Status begin() {
+        if (mounted_) return Status::Ok;
         file_system_.flash_device = PARTITION_DEVICE(storage_partition);
         if (!device_is_ready(file_system_.flash_device)) return Status::Down;
         file_system_.offset = PARTITION_OFFSET(storage_partition);
