@@ -77,6 +77,11 @@ fr:
         held: "Écran maintenu sous tension"
         reink: "Réencrage à chaque rafraîchissement"
         full: "Rafraîchissement complet toutes les 12 fois"
+      power_switch: "Alimentation"
+      power_switch_hint: "Avec Câble, l\u2019appareil démarre quand l\u2019alimentation USB arrive et s\u2019éteint cinq minutes après sa coupure, sauf en vol."
+      power_switch_names:
+        button: "Bouton"
+        cable: "Câble, avec le contact général"
       alarm: "Alarme"
       alarm_names:
         "off": "Désactivée"

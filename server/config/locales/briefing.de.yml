@@ -77,6 +77,11 @@ de:
         held: "Display bleibt eingeschaltet"
         reink: "Bei jeder Aktualisierung neu einfärben"
         full: "Vollständige Aktualisierung alle 12"
+      power_switch: "Ein/Aus"
+      power_switch_hint: "Mit Kabel startet das Gerät, sobald USB-Strom anliegt, und schaltet sich fünf Minuten nach dessen Wegfall aus, außer im Flug."
+      power_switch_names:
+        button: "Taste"
+        cable: "Kabel, mit dem Hauptschalter"
       alarm: Warnung
       alarm_names:
         "off": "Aus"

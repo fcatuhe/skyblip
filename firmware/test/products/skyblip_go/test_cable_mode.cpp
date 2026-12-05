@@ -246,3 +246,23 @@ TEST_CASE("product: a cable back on the ground stops the countdown the ring read
     CHECK_FALSE(rig.state().power.cable_off_in_ms);
     CHECK_FALSE(rig.product.shutdown().going_down());
 }
+
+TEST_CASE(
+    "product: the Go's lamp winks the countdown as Bravo's does, and drops it with the cable"
+    " back") {
+    Rig rig;
+    store_power_switch(rig, power::Switch::Cable);
+    rig.platform.battery().external_power = true;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.run_for(5000);
+    CHECK(rig.product.alarm().indicator_condition() != indication::Condition::OffSoon);
+
+    pull_cable_for(rig, 30000);
+    CHECK(rig.product.alarm().indicator_condition() == indication::Condition::OffSoon);
+    CHECK(indication::indication_for(indication::Condition::OffSoon).lamp ==
+          indication::Colour::Red);
+
+    rig.platform.battery().external_power = true;
+    rig.run_for(5000);
+    CHECK(rig.product.alarm().indicator_condition() != indication::Condition::OffSoon);
+}

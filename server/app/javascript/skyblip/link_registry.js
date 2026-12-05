@@ -140,6 +140,12 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 17,
           "type": "enum",
           "enum": "panel_drive"
+        },
+        {
+          "name": "power_switch",
+          "number": 18,
+          "type": "enum",
+          "enum": "power_switch"
         }
       ]
     },
@@ -232,6 +238,12 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 17,
           "type": "enum",
           "enum": "panel_drive"
+        },
+        {
+          "name": "power_switch",
+          "number": 18,
+          "type": "enum",
+          "enum": "power_switch"
         }
       ],
       "keys_of": "config"
@@ -325,6 +337,12 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 17,
           "type": "enum",
           "enum": "panel_drive"
+        },
+        {
+          "name": "power_switch",
+          "number": 18,
+          "type": "enum",
+          "enum": "power_switch"
         }
       ],
       "keys_of": "config"
@@ -3295,6 +3313,24 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "full",
           "code": 3,
           "mirrors": "Full"
+        }
+      ]
+    },
+    "power_switch": {
+      "mirrors": {
+        "type": "power::Switch",
+        "header": "core/power/cable.h"
+      },
+      "values": [
+        {
+          "name": "button",
+          "code": 0,
+          "mirrors": "Button"
+        },
+        {
+          "name": "cable",
+          "code": 1,
+          "mirrors": "Cable"
         }
       ]
     },

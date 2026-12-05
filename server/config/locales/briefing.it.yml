@@ -77,6 +77,11 @@ it:
         held: "Schermo sempre alimentato"
         reink: "Ripassa l\u2019inchiostro a ogni aggiornamento"
         full: "Aggiornamento completo ogni 12"
+      power_switch: "Accensione"
+      power_switch_hint: "Con Cavo, il dispositivo si accende quando arriva l\u2019alimentazione USB e si spegne cinque minuti dopo che manca, tranne in volo."
+      power_switch_names:
+        button: "Pulsante"
+        cable: "Cavo, con l\u2019interruttore generale"
       alarm: Allarme
       alarm_names:
         "off": "Disattivato"

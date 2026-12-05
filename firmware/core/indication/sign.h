@@ -43,6 +43,19 @@ static_assert(kSignOn.pulses != kSignOff.pulses, "on and off have to be told apa
 static_assert(length_ms(kSignOff) < power::kParkSettleMs,
               "the off sign ends inside the wait every shutdown already spends parking");
 
+constexpr bool off_soon_winks_the_off_sign() {
+    for (const Row& row : kTable) {
+        if (row.condition != Condition::OffSoon) continue;
+        const Indication& winks = row.indication;
+        return winks.lamp == kSignOff.lamp && winks.flashes == kSignOff.pulses &&
+               winks.between_ms == kSignOff.gap_ms;
+    }
+    return false;
+}
+
+static_assert(off_soon_winks_the_off_sign(),
+              "the countdown to a switch-off winks the off sign it ends on, in small");
+
 struct Signal {
     Colour lamp{Colour::None};
     bool vibrating{false};

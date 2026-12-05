@@ -83,6 +83,17 @@
         <p class="field-default" data-unit-target="default" data-setting="units" hidden></p>
       </div>
 
+      <div class="field">
+        <label for="unit-power-switch"><%= t("briefing.settings.power_switch") %></label>
+        <select id="unit-power-switch" name="power_switch" aria-describedby="unit-power-switch-hint">
+          <% t("briefing.settings.power_switch_names").each do |value, name| %>
+            <option value="<%= value %>"><%= name %></option>
+          <% end %>
+        </select>
+        <p class="field-hint" id="unit-power-switch-hint"><%= t("briefing.settings.power_switch_hint") %></p>
+        <p class="field-default" data-unit-target="default" data-setting="power_switch" hidden></p>
+      </div>
+
       <% if in_beta?(slug) %>
         <div class="field">
           <label for="unit-panel-drive"><%= t("briefing.settings.panel_drive") %></label>
