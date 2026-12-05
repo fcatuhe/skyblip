@@ -1,5 +1,11 @@
 module PagesHelper
   DEVICE_PAGES = %w[features skyblip-bravo skyblip-tango].freeze
+  STORES = {
+    "link.amazon" => "Amazon",
+    "www.seeedstudio.com" => "Seeed Studio",
+    "www.lilygo.cc" => "LilyGO",
+    "s.click.aliexpress.com" => "AliExpress"
+  }.freeze
 
   def link_to_page(slug, label: nil, label_type: :title, anchor: nil, **html_options)
     page = find_page(slug)
@@ -38,22 +44,35 @@ module PagesHelper
     image_tag path, { width:, height: }.merge(options)
   end
 
-  def seeed_promo_code
-    code = Rails.configuration.x.seeed.promo_code
+  def offer_link(price, url, **html_options)
+    store = STORES.fetch(URI(url).host)
+    html_options = html_options.merge(class: token_list("offer-price", html_options[:class]), target: "_blank", rel: "sponsored")
 
-    tag.button type: "button", class: "promo-code", data: {
-      controller: "copy-to-clipboard", action: "copy-to-clipboard#copy",
-      copy_to_clipboard_content_value: code, copy_to_clipboard_success_class: "promo-code--copied"
-    } do
-      safe_join [
-        tag.code(code),
-        tag.span(t("promo_code.copy"), class: "promo-code-copy"),
-        tag.span(t("promo_code.copied"), class: "promo-code-copied", aria: { live: "polite" })
-      ]
+    link_to url, html_options do
+      safe_join [ tag.span(price, class: "offer-amount"), tag.span(store, class: "offer-store") ], " "
+    end
+  end
+
+  def seeed_promo_code
+    tag.span class: "offer-code" do
+      safe_join [ t("promo_code.with"), promo_code_button(Rails.configuration.x.seeed.promo_code) ], " "
     end
   end
 
   private
+    def promo_code_button(code)
+      tag.button type: "button", class: "promo-code", data: {
+        controller: "copy-to-clipboard", action: "copy-to-clipboard#copy",
+        copy_to_clipboard_content_value: code, copy_to_clipboard_success_class: "promo-code--copied"
+      } do
+        safe_join [
+          tag.code(code),
+          tag.span(t("promo_code.copy"), class: "promo-code-copy"),
+          tag.span(t("promo_code.copied"), class: "promo-code-copied", aria: { live: "polite" })
+        ]
+      end
+    end
+
     def find_page(slug)
       page = Content::Page.find_by(base_slug: slug) || Content::Page.find_by(base_slug: slug, locale: I18n.default_locale)
       raise Decant::FileNotFound, "Couldn't find Content::Page with 'base_slug'=#{slug} and 'locale'=#{I18n.locale}" unless page

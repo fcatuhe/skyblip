@@ -54,7 +54,7 @@ class Content::MetaTest < ActionDispatch::IntegrationTest
 
     get "/bravo"
     offer = structured_data("Product")["offers"]
-    assert_equal [ "AggregateOffer", "44.91", "USD" ], offer.values_at("@type", "lowPrice", "priceCurrency")
+    assert_equal [ "AggregateOffer", "52.15", "EUR" ], offer.values_at("@type", "lowPrice", "priceCurrency")
 
     %w[/tango /buy /].each do |path|
       get path
