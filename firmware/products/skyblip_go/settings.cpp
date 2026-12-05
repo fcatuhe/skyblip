@@ -131,6 +131,12 @@ Status apply_settings(Settings& settings, const cbor::Reader& frame, const Heard
             return Status::Ok;
         });
     if (status == Status::Ok)
+        status = apply_key(frame.read_unsigned(link::set_key::kPowerSwitch), [&](uint32_t value) {
+            if (value > static_cast<uint32_t>(power::Switch::Cable)) return Status::OutOfRange;
+            next.power_switch = static_cast<power::Switch>(value);
+            return Status::Ok;
+        });
+    if (status == Status::Ok)
         status = apply_key(frame.read_unsigned(link::set_key::kUnits), [&](uint32_t value) {
             if (value > static_cast<uint32_t>(Units::Metric)) return Status::OutOfRange;
             next.units = static_cast<Units>(value);

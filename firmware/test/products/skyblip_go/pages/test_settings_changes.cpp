@@ -75,17 +75,28 @@ TEST_CASE(
     CHECK(described(from, to) == "ADS-B NONE\nUNITS METRIC");
 }
 
+TEST_CASE("settings changes page: the power switch reads as the menu's POWER row") {
+    const Settings from = defaults();
+    Settings to = from;
+    to.power_switch = power::Switch::Cable;
+    CHECK(described(from, to) == "POWER CABLE");
+    CHECK(described(to, from) == "POWER BUTTON");
+}
+
 TEST_CASE("settings changes page: every key a set may change at once still counts on three rows") {
     Settings from = defaults();
     Settings to = from;
     to.aircraft_type = 7;
     std::strcpy(to.callsign, "F-JXYZ");
     to.aircraft_address = 0x3C6586;
+    to.flarm_id = 0xDD1234;
     to.units = Units::Metric;
     to.alarm = Alarm::Off;
+    to.panel_drive = ports::PanelDrive::Held;
+    to.power_switch = power::Switch::Cable;
     to.battery_offset_mv = -20;
     to.frequency_trim_e1_ppm = 15;
-    CHECK(described(from, to) == "TYPE PARAGLIDER\nCALLSIGN F-JXYZ\nAND 5 MORE");
+    CHECK(described(from, to) == "TYPE PARAGLIDER\nCALLSIGN F-JXYZ\nAND 8 MORE");
 }
 
 TEST_CASE("settings changes page: past three rows the last one counts the rest") {

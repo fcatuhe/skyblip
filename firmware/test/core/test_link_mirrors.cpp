@@ -9,6 +9,7 @@
 #include "core/gnss/validity.h"
 #include "core/identity/variant.h"
 #include "core/model/aircraft.h"
+#include "core/power/cable.h"
 #include "core/power/charging.h"
 #include "core/power/cutoff.h"
 #include "core/power/reset_reason.h"
@@ -58,6 +59,15 @@ constexpr bool on_the_wire(ports::PanelDrive value) {
         case ports::PanelDrive::Held:
         case ports::PanelDrive::Reink:
         case ports::PanelDrive::Full:
+            return true;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(power::Switch value) {
+    switch (value) {
+        case power::Switch::Button:
+        case power::Switch::Cable:
             return true;
     }
     return false;
@@ -386,6 +396,10 @@ static_assert(code(ports::PanelDrive::Held) == 1, "panel_drive held");
 static_assert(code(ports::PanelDrive::Reink) == 2, "panel_drive reink");
 static_assert(code(ports::PanelDrive::Full) == 3, "panel_drive full");
 static_assert(on_the_wire(ports::PanelDrive::Standard), "panel_drive");
+
+static_assert(code(power::Switch::Button) == 0, "power_switch button");
+static_assert(code(power::Switch::Cable) == 1, "power_switch cable");
+static_assert(on_the_wire(power::Switch::Button), "power_switch");
 
 static_assert(code(go::Units::Nautical) == 0, "units nautical");
 static_assert(code(go::Units::Metric) == 1, "units metric");

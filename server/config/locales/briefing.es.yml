@@ -77,6 +77,11 @@ es:
         held: "Pantalla siempre alimentada"
         reink: "Repintar en cada refresco"
         full: "Refresco completo cada 12"
+      power_switch: "Encendido"
+      power_switch_hint: "Con Cable, el dispositivo arranca cuando llega la alimentación USB y se apaga cinco minutos después de que se corte, salvo en vuelo."
+      power_switch_names:
+        button: "Botón"
+        cable: "Cable, con el interruptor general"
       alarm: "Alerta"
       alarm_names:
         "off": "Desactivada"
