@@ -5,7 +5,7 @@ slug: primi-passi-bravo
 description: "Accendi Bravo, leggi la sua spia e vedi il traffico ADS-B nella tua app o sul radar del Go."
 parent: guides
 share_image: bravo
-updated_on: "2026-11-25"
+updated_on: "2026-12-05"
 ---
 
 <section>
@@ -62,11 +62,22 @@ updated_on: "2026-11-25"
         <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Due brevi lampi ogni 3&nbsp;s</th><td>Una registrazione diagnostica è pronta a partire. Il colore continua a indicare lo stato della posizione.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rosso, ogni 3&nbsp;s</th><td>Batteria quasi scarica.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rosso, ogni 600&nbsp;ms</th><td>Batteria a livello critico. Se la batteria è carica, questo lampeggio indica che un ricevitore di traffico o il ricevitore satellitare non risponde. In questo caso Bravo non si avvia.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Tre lampi rossi ogni 3&nbsp;s</th><td>In modalità cavo, l&rsquo;alimentazione USB è mancata a terra. Bravo si spegne entro cinque minuti, a meno che non torni.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Tre impulsi rossi con vibrazioni</th><td>Si sta spegnendo, poi la spia si spegne.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rosso fisso</th><td>Spento e in carica via USB. La spia si spegne a batteria carica o a cavo scollegato.</td></tr>
         <tr><th>Spia spenta</th><td>Dispositivo spento.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--white" aria-hidden="true"></span> Bianco fisso</th><td>X1 compare come un&rsquo;unità USB per installare skyBlip.</td></tr>
       </tbody>
     </table>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="cable-mode">Accendi e spegni Bravo <span class="highlight">con l&rsquo;interruttore generale</span>.</h3>
+      <p>Lascia Bravo collegato alla presa USB di bordo. Nella pagina di Bravo in <%= link_to "Briefing", briefing_root_path %>, scegli Cavo alla voce Accensione e salva. Quando attivi l&rsquo;interruttore generale, Bravo si accende con un impulso verde che senti. La batteria si ricarica finché la presa USB è alimentata.</p>
+      <p>Se a terra viene a mancare l&rsquo;alimentazione USB, Bravo continua a batteria e la spia lampeggia in rosso tre volte ogni 3&nbsp;s. Dopo cinque minuti Bravo si spegne con tre impulsi rossi con vibrazioni. Se l&rsquo;alimentazione torna prima, la spia riprende il suo ritmo abituale. Se l&rsquo;alimentazione USB manca in volo, Bravo resta acceso. Fa partire il conto alla rovescia solo dopo l&rsquo;atterraggio.</p>
+      <p>Il pulsante continua ad accendere e spegnere Bravo. Se lo spegni con il pulsante mentre la presa USB è alimentata, resta spento e si ricarica. Si riaccende la prossima volta che arriva l&rsquo;alimentazione USB.</p>
+    </div>
   </div>
 </section>
 
