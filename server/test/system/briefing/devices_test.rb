@@ -495,6 +495,22 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     end
   end
 
+  test "a Bravo is switched to cable mode from its settings, with a press on its button" do
+    in_range a_bravo
+    on_the_shelf do
+      visit "/briefing"
+      click_button "Connect a device"
+      assert_current_path "/briefing/devices/bravo-3f2a"
+      assert_select "Power", selected: "Button"
+      assert_text "With Cable, the device starts when USB power comes on"
+      select "Cable, with the master switch", from: "Power"
+      screen "11d-bravo-power-cable"
+      click_button "Save 1 change"
+      assert_selector ".glass-press", text: "Press the Bravo's button."
+      assert_equal({ "power_switch" => "cable" }, page.evaluate_script("#{unit("3F2A")}.staged"))
+    end
+  end
+
   test "a Go with no buzzer and no haptic paired with a Bravo offers Bravo soft and Bravo loud, and its glass says BRAVO" do
     in_range a_go(sounds: false, bravo: "live", stored: { aircraft_type: 3, units: "nautical", callsign: "F-JXYZ", aircraft_address: 0, alarm: "loud" })
     on_the_shelf do
