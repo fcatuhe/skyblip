@@ -276,6 +276,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       page.execute_script("fakeUsb.plug(#{a_meshtastic_bravo(mode: "bootloader").to_json})")
       click_button "Choose the drive"
       assert_text "Choose skyBlip Bravo … in the list."
+      assert_equal "drive", journaled("installer.port_lost").payload["phase"]
     end
   end
 

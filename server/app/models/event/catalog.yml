@@ -129,6 +129,12 @@ installer.port_chosen:
   keys: [usb_vendor, usb_product, firmware]
   says: The pilot picked a USB serial port, with its vendor and product ids and the firmware they point to, `bootloader`, `meshtastic`, `softrf` or `unknown`.
   answers: What new units arrive running, and which USB ids the table that reads them is missing.
+installer.port_lost:
+  group: Installer
+  from: browser
+  keys: [phase]
+  says: The USB serial port the pilot picked went away, as it does when the unit restarts into its drive or is unplugged, with the step the setup was at.
+  answers: Whether a pilot who closed the drive picker opened it before the unit restarted into its drive, or could not find the drive once it was there.
 installer.identified:
   group: Installer
   from: browser

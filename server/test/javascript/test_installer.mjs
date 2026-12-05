@@ -15,8 +15,9 @@ function namedError(name, message = name) {
   return Object.assign(new Error(message), { name });
 }
 
-class FakePort {
+class FakePort extends EventTarget {
   constructor(node, info = { usbVendorId: 0x239a, usbProductId: 0x4405 }) {
+    super();
     this.node = node;
     this.info = info;
     this.opened = null;
@@ -72,7 +73,13 @@ function installer({ node = new FakeNode(), drive = new FakeDrive(T_ECHO_INFO), 
   const states = [];
   const fakePort = port ?? new FakePort(node);
   const asked = [];
-  const serial = { requestPort: async options => (asked.push(options), fakePort instanceof Error ? Promise.reject(fakePort) : fakePort) };
+  const serial = {
+    requestPort: async options => {
+      asked.push(options);
+      const chosen = Array.isArray(fakePort) ? fakePort.shift() : fakePort;
+      return chosen instanceof Error ? Promise.reject(chosen) : chosen;
+    },
+  };
   const pickDrive = async () => (drive instanceof Error ? Promise.reject(drive) : drive);
   const download = async product => ({ bytes: (release ?? releaseUf2(product)).bytes, version: '0.1.0+1858' });
   const recorded = [];
@@ -144,6 +151,27 @@ test('a unit on SoftRF, which cannot restart into its drive, gets the gesture at
   assert.deepEqual({ phase: unit.state.phase, drive: unit.state.drive, product: unit.state.product }, { phase: 'drive', drive: 'gesture', product: null });
   assert.equal(port.opened, null);
   assert.deepEqual(recorded.find(([name]) => name === 'installer.port_chosen'), ['installer.port_chosen', { usb_vendor: 0x239a, usb_product: 0x8029, firmware: 'softrf' }]);
+});
+
+test('a unit that leaves the USB port it was chosen on is recorded with the step it left at, once', async () => {
+  const port = new FakePort(new FakeNode(), { usbVendorId: 0x239a, usbProductId: 0x8029 });
+  const { unit, recorded } = installer({ port, drive: namedError('AbortError', 'The user aborted a request.') });
+  await unit.restart();
+  await unit.install();
+  port.dispatchEvent(new Event('disconnect'));
+  port.dispatchEvent(new Event('disconnect'));
+  assert.deepEqual(recorded.filter(([name]) => name === 'installer.port_lost'), [['installer.port_lost', { phase: 'drive' }]]);
+});
+
+test('a port chosen before the last one is no longer recorded when it goes away', async () => {
+  const first = new FakePort(new FakeNode(), { usbVendorId: 0x239a, usbProductId: 0x8029 });
+  const second = new FakePort(new FakeNode(), { usbVendorId: 0x239a, usbProductId: 0x0029 });
+  const { unit, recorded } = installer({ port: [first, second] });
+  await unit.restart();
+  await unit.restart();
+  first.dispatchEvent(new Event('disconnect'));
+  second.dispatchEvent(new Event('disconnect'));
+  assert.deepEqual(recorded.filter(([name]) => name === 'installer.port_lost'), [['installer.port_lost', { phase: 'drive' }]]);
 });
 
 test('an install leaves a trail of steps and facts, with no personal data', async () => {

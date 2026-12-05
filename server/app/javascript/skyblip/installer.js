@@ -36,6 +36,7 @@ export class Installer {
   #browserKey;
   #identifyWithinMs;
   #journal;
+  #port = null;
   #since = performance.now();
   #state = { phase: 'idle', product: null, tag: null, board: null, drive: null, meshtastic: null, version: null, trusted: false, notice: null };
 
@@ -64,6 +65,7 @@ export class Installer {
     }
     const usb = portOf(port.getInfo?.());
     this.#record('installer.port_chosen', { usb_vendor: usb.vendor, usb_product: usb.id, firmware: usb.firmware });
+    this.#watch(port);
     if (usb.firmware === 'bootloader') return this.#set({ phase: 'drive', product: usb.product, drive: 'ready' });
     if (usb.firmware === 'softrf') return this.#set({ phase: 'drive', product: usb.product, drive: 'gesture' });
     this.#set({ phase: 'reading' });
@@ -152,6 +154,13 @@ export class Installer {
     const { product, version, trusted } = this.#state;
     this.#record('installer.wrote', { product, version, trusted, write_ms: Math.round(performance.now() - started), detail: cut });
     this.#set({ phase: 'written', notice: null });
+  }
+
+  #watch(port) {
+    this.#port = port;
+    port.addEventListener('disconnect', () => {
+      if (port === this.#port) this.#record('installer.port_lost', { phase: this.#state.phase });
+    }, { once: true });
   }
 
   #record(name, properties) {
