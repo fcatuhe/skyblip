@@ -53,7 +53,7 @@ Bravo receives ADS-B directly at 1090 MHz. It detects Mode S transponders too, b
 3. [Install the firmware](https://skyblip.eu/install). Plug in a USB-C data cable and open Briefing, the browser installer, in Chrome or Edge on a computer. A new Go activates without an account.
 4. [Fly with it](https://skyblip.eu/guides). Follow the first steps for your device before you take off.
 
-François Catuhe builds skyBlip on community work. Start [inside the repository](#inside-the-repository) to find the code and build instructions.
+skyBlip builds on community work. Start [inside the repository](#inside-the-repository) to find the code and build instructions.
 
 **Keep looking outside.** skyBlip is an uncertified aid to visual lookout. Air traffic control radar does not show ADS-L. skyBlip does not replace a required transponder.
 
