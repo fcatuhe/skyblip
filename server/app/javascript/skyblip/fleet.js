@@ -238,7 +238,9 @@ export class Fleet {
     unit.record = { ...unit.record, channel, chosenAt: Math.floor(now / 1000), pending: true };
     this.#remember();
     const state = unit.state;
-    this.#journal?.record('device.channel_chosen', { from, to: channel, track: trackOf(state, this.betas), bootloader: bootloaderOf(state?.image), held: Boolean(state?.channel) }, { device: unit.slug });
+    this.#journal?.record('device.channel_chosen', {
+      from, to: channel, track: trackOf(state, this.betas), bootloader: bootloaderOf(state?.image), held: Boolean(state?.channel), device_id: state?.identity?.deviceId,
+    }, { device: unit.slug });
     this.#settle(unit, state);
     this.changed();
   }

@@ -25,6 +25,18 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal [ "beta", "unit" ], [ unit.reload.channel, unit.channel_from ]
   end
 
+  test "a channel the pilot chooses is recorded at once, held by the unit or kept by the browser" do
+    hear read
+    unit = Unit.find_by!(device_id: DEVICE_ID)
+
+    hear entry("device.channel_chosen", device_id: DEVICE_ID, from: "release", to: "beta", held: true)
+    assert_equal [ "beta", "unit" ], [ unit.reload.channel, unit.channel_from ]
+
+    hear entry("device.channel_chosen", device_id: DEVICE_ID, from: "beta", to: "development", held: false),
+      entry("device.channel_chosen", device_id: DEVICE_ID, from: "development", to: "nightly", held: true)
+    assert_equal [ "development", "browser" ], [ unit.reload.channel, unit.channel_from ]
+  end
+
   test "a read that names an unknown track or channel is not heard" do
     hear read(track: "nightly"), read(channel: "nightly")
 

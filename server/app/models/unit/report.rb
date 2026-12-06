@@ -4,6 +4,10 @@ class Unit::Report
 
   LONGEST_INSTALL = 1.day
 
+  def self.chosen(payload)
+    new(device_id: payload["device_id"], channel: payload["to"], channel_from: payload["held"] ? "unit" : "browser")
+  end
+
   attribute :device_id, :string
   attribute :product, :string
   attribute :variant, :string
@@ -27,6 +31,7 @@ class Unit::Report
   validates :track, inclusion: { in: Unit::TRACKS }, allow_nil: true, on: :read
   validates :bootloader, inclusion: { in: Unit::Firmware.bootloaders.keys }, allow_nil: true, on: :read
   validates :channel, inclusion: { in: Unit.channels.keys }, allow_nil: true, on: :read
+  validates :channel, inclusion: { in: Unit.channels.keys }, on: :channel
   validates :channel_from, inclusion: { in: Unit.channel_froms.keys }, allow_nil: true, on: :read
   validates :to, format: { with: Activation::VERSION }, on: :install
   validates :from, format: { with: Activation::VERSION }, allow_nil: true, on: :install

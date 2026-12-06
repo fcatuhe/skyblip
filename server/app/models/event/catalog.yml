@@ -61,8 +61,8 @@ device.read:
 device.channel_chosen:
   group: Devices
   from: browser
-  keys: [from, to, track, bootloader, held]
-  says: The pilot chose a firmware channel on the Channel page, `release`, `beta` or `development`, `from` the one the page showed, with the track the unit runs, its bootloader, and whether its firmware holds the channel, `held`, or the browser keeps it until it does.
+  keys: [from, to, track, bootloader, held, device_id]
+  says: The pilot chose a firmware channel on the Channel page, `release`, `beta` or `development`, `from` the one the page showed, with the track the unit runs, its bootloader, whether its firmware holds the channel, `held`, or the browser keeps it until it does, and the unit's DEVICEID, which the server records the choice under.
   answers: Who joins and leaves the beta and the development builds, and how many choices wait for firmware that holds them.
 device.noticed:
   group: Devices
