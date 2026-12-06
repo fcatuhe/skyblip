@@ -332,3 +332,17 @@ test('a browser takes the channel a newer choice left on the unit, over the one 
   assert.deepEqual(unit.channel, { held: 'development', at: 20 });
   assert.deepEqual([go.record.channel, go.record.chosenAt], ['development', 20]);
 });
+
+test('a browser that cannot store the betas still learns them once, and renders no more for them', () => {
+  const fleet = new Fleet({ storage: null });
+  let renders = 0;
+  fleet.listen(() => {
+    renders += 1;
+    if (renders < 50) fleet.knowBetas(['0.8.3+3246']);
+  });
+
+  fleet.knowBetas(['0.8.3+3246']);
+
+  assert.equal(renders, 1);
+  assert.deepEqual(fleet.betas, ['0.8.3+3246']);
+});

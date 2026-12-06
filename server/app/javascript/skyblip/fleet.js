@@ -195,6 +195,7 @@ export class Fleet {
   #seenThisSession = new WeakSet();
   #journal;
   #attestations;
+  #betas;
 
   constructor({ storage = null, returnEveryMs = RETURN_EVERY_MS, journal = journalOrNull(), attestations = null } = {}) {
     this.#storage = storage;
@@ -202,6 +203,7 @@ export class Fleet {
     this.#journal = journal;
     this.#attestations = attestations;
     for (const record of this.#recall()) this.#units.set(record.slug, new Unit(this, record.slug, record));
+    this.#betas = this.#recallBetas();
   }
 
   get units() {
@@ -217,17 +219,12 @@ export class Fleet {
   }
 
   get betas() {
-    try {
-      const builds = JSON.parse(this.#storage?.getItem(BETAS_KEY) ?? '[]');
-      return Array.isArray(builds) ? builds.filter(build => typeof build === 'string') : [];
-    } catch (error) {
-      console.warn('The betas this browser remembered could not be read:', error.message);
-      return [];
-    }
+    return this.#betas;
   }
 
   knowBetas(builds) {
-    if (JSON.stringify(builds) === JSON.stringify(this.betas)) return;
+    if (JSON.stringify(builds) === JSON.stringify(this.#betas)) return;
+    this.#betas = builds;
     try {
       this.#storage?.setItem(BETAS_KEY, JSON.stringify(builds));
     } catch (error) {
@@ -369,6 +366,16 @@ export class Fleet {
     unit.slug = slug;
     unit.record = { ...(this.unit(slug)?.record ?? {}), slug, name: nameOf(slug) };
     this.#units.set(slug, unit);
+  }
+
+  #recallBetas() {
+    try {
+      const builds = JSON.parse(this.#storage?.getItem(BETAS_KEY) ?? '[]');
+      return Array.isArray(builds) ? builds.filter(build => typeof build === 'string') : [];
+    } catch (error) {
+      console.warn('The betas this browser remembered could not be read:', error.message);
+      return [];
+    }
   }
 
   #recall() {
