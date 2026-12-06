@@ -207,9 +207,27 @@
       return this.status();
     }
 
+    async grantCapture() {
+      this.capturingNow(this.capture !== 'stop');
+      await this.acknowledge(true, 'capture');
+      if (this.capture === 'screen' && !this.reportsStepLate) return this.showScreenTest('electrical');
+      if (this.screenStep) return this.showScreenTest(null);
+    }
+
+    capturingNow(capturing) {
+      this.capturedBefore = Boolean(this.capturing);
+      this.capturing = capturing;
+    }
+
+    dumpedCapturing() {
+      if (!this.staleDumps) return Boolean(this.capturing);
+      this.staleDumps--;
+      return this.capturedBefore;
+    }
+
     finishScreenTest(records) {
       this.screenStep = null;
-      this.capturing = false;
+      this.capturingNow(false);
       this.diagnostics = [...this.diagnostics, { session: 1_785_628_800, records, closed: true }];
       return this.status();
     }
@@ -258,6 +276,7 @@
     }
 
     async onConfig(raw) {
+      if (!this.connected) return;
       const [{ decodeFrame }] = await modules();
       const { command, ...fields } = decodeFrame(raw);
       if (this.refuses[command]) return this.acknowledge(false, this.refuses[command]);
@@ -342,11 +361,12 @@
     }
 
     async dump() {
+      const armed = this.dumpedCapturing();
       await this.reply({ command: 'diagnostics', group: 'system', part: 0, more: true, uptime_s: 120, reset: 'power_on' });
       return this.reply({
-        command: 'diagnostics', group: 'capture', part: 1, more: false, armed: Boolean(this.capturing),
-        ...(this.capturing ? { profile: this.capture } : {}), session: this.capturing ? 60 : 0, records: this.capturing ? 960 : 0,
-        records_dropped: 0, sectors: 0, keeps_s: this.capturing ? 433500 : 0, takes_sectors: 170, evicts_flights: this.evictsFlights,
+        command: 'diagnostics', group: 'capture', part: 1, more: false, armed,
+        ...(armed ? { profile: this.capture } : {}), session: armed ? 60 : 0, records: armed ? 960 : 0,
+        records_dropped: 0, sectors: 0, keeps_s: armed ? 433500 : 0, takes_sectors: 170, evicts_flights: this.evictsFlights,
         keeps_full_s: 1926, keeps_power_run_s: 433500, ...(this.product === 'bravo' ? { keeps_mode_s_s: 14400 } : {}),
       });
     }
@@ -398,10 +418,7 @@
         this.browsers = [...this.browsers, this.proven];
         this.trusted = true;
       }
-      if (task === 'capture') {
-        this.capturing = this.capture !== 'stop';
-        return this.acknowledge(true, 'capture');
-      }
+      if (task === 'capture') return this.grantCapture();
       if (task === 'set') {
         if (this.aircraftRefusal(this.staged)) return this.acknowledge(false, 'aircraft_changed');
         this.applySet(this.staged);

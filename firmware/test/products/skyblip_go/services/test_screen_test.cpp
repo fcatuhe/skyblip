@@ -210,6 +210,8 @@ TEST_CASE("screen test: the glass names the drive on it and counts its partials"
     const parts::Ssd1681Glass& glass = rig.chip.framebuffer();
     CHECK(reads_in(glass, "2/5 HELD", 0, 140, go::kGlassWidth, go::kGlassHeight, go::kFrameScale));
     CHECK(reads_in(glass, go::kScreenTestTitle, 0, 0, go::kGlassWidth, 30, go::kFrameScale));
+    CHECK_FALSE(reads_in(glass, go::kScreenTestPress, 0, 0, go::kGlassWidth, go::kGlassHeight,
+                         go::kFrameScale));
     CHECK(glass.get_pixel(go::kScreenTestBlockX + go::kScreenTestBlockSide / 2,
                           go::kScreenTestBlockY + go::kScreenTestBlockSide / 2));
     CHECK(rig.state.screen_test == comms::ScreenTestStep::Held);
@@ -267,8 +269,8 @@ TEST_CASE("screen test: a hot die holds the glass, so the test stops instead of 
 }
 
 TEST_CASE(
-    "screen test: each drive holds its last frame until a press, so the pilot can judge it, then "
-    "the next drive starts") {
+    "screen test: each drive holds its last frame, PRESS beside the 20, until a press, so the "
+    "pilot can judge it, then the next drive starts") {
     ScreenRig rig;
     arm_screen_test(rig);
     run_to_the_hold(rig);
@@ -281,6 +283,10 @@ TEST_CASE(
     CHECK(reads_in(rig.chip.framebuffer(), "20", go::kScreenTestBlockX + go::kScreenTestBlockSide,
                    go::kScreenTestBlockY, go::kGlassWidth,
                    go::kScreenTestBlockY + go::kScreenTestBlockSide, 4));
+    CHECK(reads_in(rig.chip.framebuffer(), go::kScreenTestPress,
+                   go::kScreenTestBlockX + go::kScreenTestBlockSide, go::kScreenTestBlockY,
+                   go::kGlassWidth, go::kScreenTestBlockY + go::kScreenTestBlockSide,
+                   go::kFrameScale));
     CHECK(queued_as<diagnostics::PanelVariant>(rig.recorder).size() == 1);
 
     rig.press();

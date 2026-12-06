@@ -1,5 +1,5 @@
 class Capture < CapturesRecord
-  include Contents, Scores
+  include Contents, Scores, ScreenRun
 
   DEVICE = /\A(?:go|bravo)-\h{1,8}\z/
   BROWSER = /\A[0-9A-HJKMNP-TV-Z]{8}\z/
@@ -43,6 +43,6 @@ class Capture < CapturesRecord
     end
 
     def announce
-      Rails.event.notify "capture.received", device:, capture_id: id, profile:, session:, records:, bytes:, firmware:, **{ scores:, observations: }.compact
+      Rails.event.notify "capture.received", device:, capture_id: id, profile:, session:, records:, bytes:, firmware:, **{ scores:, observations:, screen_outcome:, screen_reached: }.compact
     end
 end

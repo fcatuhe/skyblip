@@ -57,6 +57,23 @@ class CaptureTest < ActiveSupport::TestCase
       body: capture_body(profile: "screen")).valid?
   end
 
+  test "a screen test keeps how its run ended and the last way the device showed, off its own screen_test line" do
+    capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "stock" => "grey", "held" => "black" },
+      body: capture_body(profile: "screen", screen_test: { outcome: "stopped", step: "held", variants: 1 }))
+
+    assert_equal [ "stopped", "held" ], capture.reload.values_at(:screen_outcome, :screen_reached)
+  end
+
+  test "a score or an observation for a way the device never showed is refused" do
+    held = capture_body(profile: "screen", screen_test: { outcome: "alarm", step: "held", variants: 1 })
+    electrical = capture_body(profile: "screen", screen_test: { outcome: "stopped", step: "electrical", variants: 0 })
+
+    assert_not Capture.new(device: "go-00012a", profile: "screen", scores: { "split" => "grey" }, body: held).valid?
+    assert_not Capture.new(device: "go-00012a", profile: "screen", observations: { "vcom" => { "first" => "grey" } }, body: held).valid?
+    assert_not Capture.new(device: "go-00012a", profile: "screen", scores: { "stock" => "grey" }, body: electrical).valid?
+    assert Capture.new(device: "go-00012a", profile: "screen", scores: { "stock" => "grey", "held" => "black" }, body: held).valid?
+  end
+
   test "a body that is not a gzipped capture session, or names another profile, is refused" do
     assert_not Capture.new(device: "go-00012a", profile: "full", body: "not gzip").valid?
     assert_not Capture.new(device: "go-00012a", profile: "full", body: capture_body(profile: "full", note_type: "flight")).valid?
@@ -112,5 +129,13 @@ class CaptureTest < ActiveSupport::TestCase
 
     payload = Event.find_by!(name: "capture.received").payload
     assert_equal [ { "held" => "black" }, { "held" => { "greyed" => "no" } } ], payload.values_at("scores", "observations")
+  end
+
+  test "a screen test received names how its run ended and the last way the device showed" do
+    Capture.create!(device: "go-00012a", profile: "screen",
+      body: capture_body(profile: "screen", screen_test: { outcome: "finished", step: "lilygo", variants: 5 }))
+
+    payload = Event.find_by!(name: "capture.received").payload
+    assert_equal [ "finished", "lilygo" ], payload.values_at("screen_outcome", "screen_reached")
   end
 end

@@ -142,6 +142,7 @@ export class FakeSkyblip {
     this.refusedOnDevice = false;
     this.staged = null;
     this.capturing = false;
+    this.staleDumps = 0;
     this.linkDropReason = 0;
     this.windowOpen = false;
     this.slot = null;
@@ -399,9 +400,11 @@ export class FakeSkyblip {
   }
 
   sendDiagnostics() {
+    const armed = this.staleDumps > 0 ? !this.capturing : this.capturing;
+    this.staleDumps = Math.max(0, this.staleDumps - 1);
     const groups = [['system', { uptime_s: 120, reset: 'power_on', link_drop_reason: this.linkDropReason }], ['capture', {
-      armed: this.capturing, ...(this.capturing ? { profile: this.staged ?? 'full' } : {}), session: this.capturing ? 1785628800 : 0,
-      records: this.capturing ? 960 : 0, records_dropped: 0, sectors: 0, keeps_s: 0, takes_sectors: 170, evicts_flights: this.evictsFlights,
+      armed, ...(armed ? { profile: this.staged ?? 'full' } : {}), session: armed ? 1785628800 : 0,
+      records: armed ? 960 : 0, records_dropped: 0, sectors: 0, keeps_s: 0, takes_sectors: 170, evicts_flights: this.evictsFlights,
       keeps_full_s: 1926, keeps_power_run_s: 433500,
     }]];
     const payload = this.mtu - ATT_HEADER_BYTES;

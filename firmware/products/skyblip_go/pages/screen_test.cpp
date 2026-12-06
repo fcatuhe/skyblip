@@ -10,6 +10,12 @@ constexpr int kCounterDigits = 2;
 constexpr int kVariantY = 154;
 constexpr int kKeepStillY = 178;
 constexpr int kVariantTextBytes = 24;
+constexpr int kPressY = kScreenTestBlockY + 2 * kScreenTestBlockSide / 3 + 4;
+
+int column_centre_x(const char* text, int scale) {
+    return kScreenTestBlockX + kScreenTestBlockSide +
+           (kGlassWidth - kScreenTestBlockX - kScreenTestBlockSide - text_width(text, scale)) / 2;
+}
 }
 
 void draw_screen_test(ui::Canvas& canvas, const ScreenTestFrame& frame) {
@@ -20,12 +26,12 @@ void draw_screen_test(ui::Canvas& canvas, const ScreenTestFrame& frame) {
 
     char counter[kUint32Digits + 1]{};
     counter[format_unsigned(counter, static_cast<uint32_t>(frame.counter), kCounterDigits)] = 0;
-    const int counter_x = kScreenTestBlockX + kScreenTestBlockSide +
-                          (kGlassWidth - kScreenTestBlockX - kScreenTestBlockSide -
-                           text_width(counter, kCounterScale)) /
-                              2;
+    const int counter_x = column_centre_x(counter, kCounterScale);
     canvas.draw_text(counter_x, kScreenTestBlockY + kScreenTestBlockSide / 3, counter, true,
                      kCounterScale);
+    if (frame.held)
+        canvas.draw_text(column_centre_x(kScreenTestPress, kFrameScale), kPressY, kScreenTestPress,
+                         true, kFrameScale);
 
     char variant[kVariantTextBytes]{};
     int written = format_unsigned(variant, static_cast<uint32_t>(frame.index));

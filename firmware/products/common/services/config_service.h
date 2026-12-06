@@ -199,9 +199,12 @@ class ConfigService {
     void serve_screen_test() { serves_screen_test_ = true; }
     void set_alarm_standing(bool standing) { alarm_standing_ = standing; }
     void set_screen_test(comms::ScreenTestStep step);
-    void set_capture(bool available, bool armed) {
+    void set_capture(bool available, bool armed, comms::CaptureProfile profile) {
         capture_available_ = available;
         capture_armed_ = armed;
+        diagnostics_.capture_available = available;
+        diagnostics_.capture_armed = armed;
+        diagnostics_.capture_profile = profile;
     }
 
     void serve_pairing(PairingSide side) { pairing_side_ = side; }

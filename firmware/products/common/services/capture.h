@@ -17,6 +17,7 @@ class CaptureSettings {
 };
 
 void order_capture(diagnostics::Recorder& recorder, comms::CaptureProfile profile);
+comms::CaptureProfile capture_profile_of(diagnostics::Profile profile);
 
 class CaptureService : public runtime::Service {
    public:

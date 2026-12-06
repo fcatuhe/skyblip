@@ -12,4 +12,5 @@
     <label for="screen-note-<%= way %>"><%= t("briefing.screen_test.questions.note") %></label>
     <textarea id="screen-note-<%= way %>" name="observations[<%= way %>][note]" rows="2" maxlength="<%= Capture::NOTE_LENGTH %>"></textarea>
   </div>
+  <p class="unit-screen-next" data-screen-test-target="underWay" data-way="<%= way %>" hidden></p>
 </fieldset>

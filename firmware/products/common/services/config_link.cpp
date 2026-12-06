@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "core/events/link.h"
+#include "products/common/services/capture.h"
 
 namespace skyblip::common {
 
@@ -38,7 +39,8 @@ void ConfigLinkService::tick(uint32_t now_ms) {
     config_.set_own_flarm(traffic::flarm_id_of(context_.state.aboard));
     config_.set_no_tx(context_.state.transmit.shown());
     config_.set_capture(context_.state.capture.available,
-                        context_.diagnostics.armed() || context_.state.capture.armed);
+                        context_.diagnostics.armed() || context_.state.capture.armed,
+                        capture_profile_of(context_.diagnostics.profile()));
     config_.set_alarm_standing(context_.state.alarm_undismissed != traffic::Level::None);
     config_.set_screen_test(screen_capture_open() ? context_.state.screen_test
                                                   : comms::ScreenTestStep::None);

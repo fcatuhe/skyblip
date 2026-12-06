@@ -32,7 +32,7 @@ module Capture::Scores
     end
 
     def scored_screen_variants?
-      scores.is_a?(Hash) && scores.all? { |variant, score| SCREEN_VARIANTS.include?(variant) && SCREEN_SCORES.include?(score) }
+      scores.is_a?(Hash) && scores.all? { |variant, score| screen_ways_shown.include?(variant) && SCREEN_SCORES.include?(score) }
     end
 
     def observations_answer_screen_questions
@@ -44,7 +44,7 @@ module Capture::Scores
     end
 
     def observed_screen_variants?
-      observations.is_a?(Hash) && observations.all? { |variant, seen| SCREEN_VARIANTS.include?(variant) && answers_screen_questions?(seen) }
+      observations.is_a?(Hash) && observations.all? { |variant, seen| screen_ways_shown.include?(variant) && answers_screen_questions?(seen) }
     end
 
     def answers_screen_questions?(seen)

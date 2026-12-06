@@ -205,8 +205,8 @@ void ScreenTest::finish_variant(uint32_t now_ms) {
 }
 
 void ScreenTest::draw(Glass& glass, int counter) const {
-    draw_screen_test(glass,
-                     ScreenTestFrame{variant_ + 1, kVariants, kVariantNames[variant_], counter});
+    draw_screen_test(glass, ScreenTestFrame{variant_ + 1, kVariants, kVariantNames[variant_],
+                                            counter, counter == kPartialsPerVariant});
 }
 
 }

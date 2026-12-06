@@ -5,6 +5,7 @@ namespace skyblip::go {
 bool ScreenService::run_screen_test(uint32_t now_ms) {
     if (!screen_test_.running()) {
         if (!screen_test_wanted()) return false;
+        context_.state.screen_test = comms::ScreenTestStep::Electrical;
         if (!panel_ready(now_ms)) return true;
         screen_test_.start(now_ms);
     }
