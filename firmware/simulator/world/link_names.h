@@ -136,6 +136,14 @@ inline constexpr Value kPowerSwitchValues[] = {
 };
 inline constexpr Enumeration kPowerSwitch{kPowerSwitchValues, 2};
 
+inline constexpr Value kFirmwareChannelValues[] = {
+    {"none", 0},
+    {"release", 1},
+    {"beta", 2},
+    {"development", 3},
+};
+inline constexpr Enumeration kFirmwareChannel{kFirmwareChannelValues, 4};
+
 inline constexpr Value kUnitsValues[] = {
     {"nautical", 0},
     {"metric", 1},
@@ -436,6 +444,8 @@ inline constexpr Key kConfigKeys[] = {
     {"flarm_id", 16, Type::Unsigned, nullptr, 0, false},
     {"panel_drive", 17, Type::Enum, &kPanelDrive, 0, false},
     {"power_switch", 18, Type::Enum, &kPowerSwitch, 0, false},
+    {"firmware_channel", 19, Type::Enum, &kFirmwareChannel, 0, false},
+    {"firmware_channel_at", 20, Type::Unsigned, nullptr, 0, false},
 };
 
 inline constexpr Key kStatusKeys[] = {
@@ -875,9 +885,9 @@ inline constexpr Key kPairKeys[] = {
 inline constexpr Frame kFrames[] = {
     {"acknowledgement", 0, events::Endpoint::Config, Sender::Unit, kAcknowledgementKeys, 5},
     {"get", 1, events::Endpoint::Config, Sender::Host, kGetKeys, 1},
-    {"config", 2, events::Endpoint::Config, Sender::Unit, kConfigKeys, 17},
-    {"defaults", 3, events::Endpoint::Config, Sender::Both, kConfigKeys, 17},
-    {"set", 4, events::Endpoint::Config, Sender::Host, kConfigKeys, 17},
+    {"config", 2, events::Endpoint::Config, Sender::Unit, kConfigKeys, 19},
+    {"defaults", 3, events::Endpoint::Config, Sender::Both, kConfigKeys, 19},
+    {"set", 4, events::Endpoint::Config, Sender::Host, kConfigKeys, 19},
     {"status", 5, events::Endpoint::Config, Sender::Both, kStatusKeys, 14},
     {"timing", 6, events::Endpoint::Config, Sender::Both, kTimingKeys, 16},
     {"flash", 7, events::Endpoint::Config, Sender::Both, kFlashKeys, 9},
