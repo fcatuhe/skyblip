@@ -170,7 +170,7 @@ fr:
       delay_source: "par la station ou par internet"
   to_your_app:
     title: "Tout le trafic, réuni par skyBlip, vers votre application"
-    description: "Au centre, skyBlip : un Go et un Bravo, qui ensemble reçoivent tout le trafic autour de vous. Les planeurs en FLARM, que le Go reçoit. Les ULM et les parapentes en ADS-L, dans les deux sens. Les avions en ADS-B et en Mode S, que le Bravo reçoit. Les avions équipés d'un Go, en ADS-L dans les deux sens. La station sol skyPost, en conception, qui relaie en ADS-L le trafic, les informations de vol et la météo. Le Go envoie tout ce trafic en Bluetooth à l'application de navigation du pilote sur sa tablette : par exemple SDVFR Next, comme ici, ou SkyDemon, ForeFlight et d'autres."
+    description: "Au centre, skyBlip : un Go et un Bravo, qui ensemble reçoivent tout le trafic autour de vous. Les planeurs en FLARM, que le Go reçoit. Les ULM et les parapentes en ADS-L, dans les deux sens. Les avions en ADS-B, que le Bravo reçoit. Les avions équipés d'un Go, en ADS-L dans les deux sens. La station sol skyPost, en conception, qui relaie en ADS-L le trafic, les informations de vol et la météo. Le Go envoie tout ce trafic en Bluetooth à l'application de navigation du pilote sur sa tablette : par exemple SDVFR Next, comme ici, ou SkyDemon, ForeFlight et d'autres."
     image_alt: "SDVFR Next sur la tablette : la carte avec le trafic reçu du Go, chaque aéronef accompagné de son indicatif."
     example: "exemple\u00A0: SDVFR Next"
   settings:
