@@ -190,7 +190,7 @@ export class FakeSkyblip {
     const server = {
       async getPrimaryService(uuid) {
         const chars = services[uuid];
-        if (!chars) throw new Error(`no service ${uuid}`);
+        if (!chars) throw new DOMException(`No Services matching UUID ${uuid} found in Device.`, 'NotFoundError');
         return { getCharacteristic: async id => chars[id] };
       },
     };

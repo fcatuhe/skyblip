@@ -207,6 +207,28 @@ test('a device that refuses for another reason keeps its handle and shows why', 
   assert.deepEqual(unit.state.notice, { key: 'failed', detail: 'Connection attempt failed.' });
 });
 
+test('a device whose services the browser cannot read says it did not answer, not that it is no skyBlip', async () => {
+  airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 }));
+  const fleet = new Fleet({ storage: storage() });
+  const unit = await fleet.connectNew();
+  unit.disconnect();
+  await settled(fleet, () => !unit.linked);
+  const handle = unit.handle;
+  const connect = handle.gatt.connect;
+  handle.gatt.connect = async () => {
+    await connect();
+    return {
+      getPrimaryService: async () => {
+        throw Object.assign(new Error('GATT Server is disconnected. Cannot retrieve services. (Re)connect first with `device.gatt.connect`.'), { name: 'NetworkError' });
+      },
+    };
+  };
+
+  await fleet.connect('go-00012a');
+  assert.equal(unit.linked, false);
+  assert.deepEqual(unit.state.notice, { key: 'unreachable' });
+});
+
 test('a chooser closed without a pick leaves nothing new behind', async () => {
   airwaves();
   const fleet = new Fleet({ storage: storage() });
