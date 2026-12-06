@@ -41,7 +41,7 @@
   };
   const server = {
     getPrimaryService: async uuid => {
-      if (uuid !== NUS) throw new Error(`no service ${uuid}`);
+      if (uuid !== NUS) throw new DOMException(`No Services matching UUID ${uuid} found in Device.`, 'NotFoundError');
       return { getCharacteristic: async id => (id === NUS_TX || id === NUS_RX ? characteristic : null) };
     },
   };
