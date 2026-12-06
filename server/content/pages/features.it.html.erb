@@ -8,7 +8,7 @@ product:
   currency: EUR
   image: pages/index/skyblip-go-techo.avif
 description: "Vedi il traffico ADS-L e FLARM sul radar del Go. Trasmetti la tua posizione in ADS-L. Un avviso di traffico ti indica dove guardare."
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -92,12 +92,12 @@ updated_on: "2026-11-25"
   </div>
   <div class="feature feature--reverse">
     <div>
-      <h3 id="callsign">Imposta il nominativo sul Go o in Briefing</h3>
-      <p id="asked">Cambia il tipo di aeromobile o il nominativo nel menu del Go o via Bluetooth in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-      <p class="feature-guide"><%= link_to_page "controls", label: "Inserisci il nominativo", anchor: "callsign" %> <small>(Dalla guida «Comandi e menu»)</small></p>
+      <h3 id="callsign">I tuoi aeromobili sul Go, da cambiare con poche pressioni</h3>
+      <p id="asked">Il Go conserva fino a 8 aeromobili, ciascuno con tipo, nominativo, indirizzo ADS-B e ID FLARM. Scegli quello su cui voli nel menu del Go, oppure aggiungili e modificali via Bluetooth in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Cambia aeromobile", anchor: "aircraft" %> <small>(Dalla guida «Comandi e menu»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign.png", alt: "Il campo del nominativo mostra S-BLIP in grande. Una barra indica il terzo carattere. I comandi indicano NEXT per il pulsante e CHANGE per il pad." %>
+      <%= screen_image_tag "menu-aircraft.png", alt: "L'elenco degli aeromobili mostra D-EFLY, F-JXYZ e D-KABC. Una stella indica F-JXYZ, l'aeromobile in uso. Il pulsante indica USE su D-EFLY." %>
     </figure>
   </div>
 </section>

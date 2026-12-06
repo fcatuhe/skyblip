@@ -4,7 +4,7 @@ nav_title: Phone
 description: "See skyBlip Go traffic in SDVFR Next, SkyDemon or ForeFlight over Bluetooth. Three connections at once, with no pairing."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -61,8 +61,8 @@ updated_on: "2026-11-25"
     for permission. Once approved, it is shown on the status screen and broadcast
     once every ten seconds. It can appear on nearby aircraft&rsquo;s screens if their devices can read that message. You can also type it on the
     device itself, in <%= link_to_page "controls", label: "the callsign field", anchor: "callsign" %>,
-    or set it from a browser in <%= link_to "Briefing", briefing_root_path %>, beside
-    the aircraft type, the units and the alarm.
+    or set it from a browser in <%= link_to "Briefing", briefing_root_path %>, under Aircraft,
+    where each aircraft the Go keeps has its type, callsign, ADS-B address and FLARM ID.
   </p>
   <p class="lede">
     A press only counts once the question is on screen and you have stopped
@@ -73,7 +73,8 @@ updated_on: "2026-11-25"
   <h3 id="firmware">Install an update <span class="highlight">from a browser</span>.</h3>
   <p class="lede">
     <%= link_to "Briefing", briefing_root_path %> sends a signed
-    firmware file over the same Bluetooth link, from Chrome or Edge. The screen asks for permission
+    firmware file over the same Bluetooth link, from Chrome or Edge. On the device&rsquo;s page, open Firmware, under Device:
+    it shows the installed version and whether an update exists. The screen asks for permission
     once and names the version before the device accepts the file and installs it. The new
     firmware must then start its radio, receive data from its receiver and update its
     screen before it is kept. If it cannot, the device returns to the

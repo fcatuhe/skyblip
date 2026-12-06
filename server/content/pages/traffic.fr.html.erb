@@ -5,7 +5,7 @@ slug: trafic
 description: "Comment skyBlip Go choisit le trafic à signaler : limites de 3 km et 300 m, règles au sol, durée de conservation des positions et vol en formation."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -49,7 +49,7 @@ updated_on: "2026-11-25"
   <p class="lede">Un Go reçoit directement les messages radio ADS-L et FLARM. Les messages ADS-B lui parviennent par un récepteur <%= link_to_page "skyblip-bravo", label: "Bravo" %> appairé. Il peut aussi recevoir du trafic relayé par une station sol. Chaque source fournit un état de vol parmi les mêmes possibilités&nbsp;: en vol, au sol ou inconnu. Le Go applique les mêmes règles quelle que soit la source. Un état inconnu est traité comme un état en vol.</p>
   <p class="lede">Quand plusieurs sources signalent le même aéronef, le Go préfère la réception directe ADS-L ou FLARM, puis l&rsquo;ADS-B, puis le relais d&rsquo;une station sol. Il utilise une source moins prioritaire seulement lorsque les données de la source préférée sont devenues trop anciennes. L&rsquo;ADS-B passe après la réception directe parce que ses données arrivent dans des messages séparés, chacun avec son propre âge. ADS-L et FLARM les regroupent dans une même émission.</p>
   <p class="lede">Le Go ne regroupe deux messages que si leur adresse et leur table d&rsquo;adresses sont identiques. Cette table indique le système d&rsquo;adressage utilisé. Un aéronef équipé d&rsquo;un Go et d&rsquo;un transpondeur n&rsquo;apparaît donc qu&rsquo;une fois si le Go émet l&rsquo;adresse OACI du transpondeur. Le réglage d&rsquo;adresse de l&rsquo;aéronef fait émettre cette adresse par le Go. Le Go ne devine pas que des identités différentes désignent le même aéronef.</p>
-  <p class="lede">Le Go filtre sa propre identité radio et l&rsquo;adresse OACI configurée pour l&rsquo;aéronef qui le transporte. Ainsi, une station sol qui relaie sa position ou un Bravo qui reçoit son propre transpondeur ne crée pas de cible. Le réglage d&rsquo;une adresse d&rsquo;aéronef retire du radar toute cible portant cette identité dès le cycle de traitement suivant.</p>
+  <p class="lede">Le Go filtre sa propre identité radio, ainsi que l&rsquo;adresse OACI et l&rsquo;ID FLARM de l&rsquo;aéronef en service. Ainsi, une station sol qui relaie sa position ou un Bravo qui reçoit son propre transpondeur ne crée pas de cible. Le réglage de cette adresse, ou le passage à un autre aéronef, retire du radar toute cible portant cette identité dès le cycle de traitement suivant.</p>
   <p class="lede">Le Go n&rsquo;applique à l&rsquo;ADS-B aucune limite de distance choisie. Il vérifie toutefois le décodage et la vraisemblance des positions. Il refuse une position au-delà de 1115&nbsp;km, considérée comme une erreur de décodage. Cette limite correspond à l&rsquo;horizon radio entre deux aéronefs au FL600. Le Go peut conserver 48 cibles. Quand toutes les places sont occupées, il retire d&rsquo;abord les aéronefs au sol, puis les plus éloignés. Il ne retire jamais une cible qui déclenche une alarme pour faire de la place. Il envoie les données de trafic à la tablette à tour de rôle, jusqu&rsquo;à 10 aéronefs par seconde.</p>
 
   <h3 id="dismiss">Un appui prolongé arrête les alertes déjà déclenchées.</h3>

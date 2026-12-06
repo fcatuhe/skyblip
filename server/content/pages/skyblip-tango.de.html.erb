@@ -4,7 +4,7 @@ nav_title: Tango
 slug: tango
 share_image: tango
 description: "Koppeln Sie Go und Bravo, um ADS-L-, FLARM- und ADS-B-Verkehr auf einem Radar zu sehen. Go sendet Ihre Position weiterhin per ADS-L."
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -60,7 +60,7 @@ updated_on: "2026-11-25"
     </details>
     <details>
       <summary>Kann ich einen Tango von einem Flugzeug ins nächste mitnehmen?</summary>
-      <p>Ja, beide Geräte passen in eine Flugtasche. Bravo braucht dort keine eigenen Satelliten: Solange Go die GPS-Zeit hat, übernimmt Bravo die Zeit von Go und sendet ihm weiter ADS-B-Verkehr. Hat das Flugzeug einen Transponder, stellen Sie vor dem Flug seine ICAO-Adresse ein. Dann bezeichnen Ihr ADS-L und sein ADS-B dasselbe Luftfahrzeug. Am Boden, mit dem Transponder auf ALT, schlägt Go die Adresse vor, die Bravo hört.</p>
+      <p>Ja, beide Geräte passen in eine Flugtasche. Bravo braucht dort keine eigenen Satelliten: Solange Go die GPS-Zeit hat, übernimmt Bravo die Zeit von Go und sendet ihm weiter ADS-B-Verkehr. Hat das Flugzeug einen Transponder, muss seine ICAO-Adresse vor dem Flug eingestellt sein. Dann bezeichnen Ihr ADS-L und sein ADS-B dasselbe Luftfahrzeug. Go speichert bis zu 8 Luftfahrzeuge mit ihren Adressen. Am Boden, mit dem Transponder auf ALT, erkennt Go das Luftfahrzeug, das Bravo hört, und bietet an, es zu verwenden oder beim ersten Mal hinzuzufügen. <%= link_to_page "controls", label: "Das Luftfahrzeug am Go wechseln", anchor: "aircraft" %>.</p>
     </details>
     <details>
       <summary>Brauche ich noch ein Smartphone?</summary>

@@ -26,10 +26,10 @@ updated_on: "2026-11-25"
     <div>
       <h3>Bravo erkennt den eigenen Transponder an der Signalstärke.</h3>
       <p>Stellen Sie den Transponder auf <span class="mono">ALT</span>. In <span class="mono">STBY</span> sendet er nichts. Empfängt Bravo einen Transponder dauerhaft deutlich stärker als alle anderen, schlägt er ihn dem Go vor. Aus der ADS-B-Kennung übernimmt er auch Kennzeichen und Luftfahrzeugtyp. Bei einem Mode-S-Transponder ohne ADS-B Out erkennt er nur die Adresse.</p>
-      <p>Öffnen Sie auf der Radarseite das Einstellungsmenü und wählen Sie <span class="mono">AIRCRAFT</span>. Oben steht der Vorschlag von Bravo, darunter die bisher gespeicherten Angaben. Das Kennzeichen erscheint in dreifacher Schrifthöhe, damit Sie es mit dem am Flugzeug vergleichen können. Drücken Sie die Taste bei <span class="mono">SET</span>, um Typ, Rufzeichen und Adresse gemeinsam zu übernehmen.</p>
+      <p>Öffnen Sie auf der Radarseite das Einstellungsmenü, wählen Sie <span class="mono">AIRCRAFT</span> und drücken Sie <span class="mono">EDIT</span> beim Luftfahrzeug in Verwendung, das ein Stern markiert. Oben steht der Vorschlag von Bravo, darunter die bisher gespeicherten Angaben. Das Kennzeichen erscheint in dreifacher Schrifthöhe, damit Sie es mit dem am Flugzeug vergleichen können. Drücken Sie die Taste bei <span class="mono">ADD</span>, um Typ, Rufzeichen und Adresse gemeinsam als neues Luftfahrzeug zu speichern und zu verwenden.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-proposal.png", alt: "Das Menü AIRCRAFT: oben ein schwarzer Block mit LIGHT, dem dreifach hohen Kennzeichen D-EFLY und ADS-B 3C4A21. Darunter stehen TYPE LIGHT, CALLSIGN D-EABC und ADS-B 3C6586. Die Tasten heißen SET und NEXT" %>
+      <%= screen_image_tag "aircraft-proposal.png", alt: "Die Zeilen von D-EABC: oben ein schwarzer Block mit LIGHT, dem dreifach hohen Kennzeichen D-EFLY und ADS-B 3C4A21. Darunter stehen TYPE LIGHT, CALLSIGN D-EABC und ADS-B 3C6586. Die Tasten heißen ADD und NEXT" %>
       <figcaption>Oben der Vorschlag von Bravo, darunter die gespeicherten Angaben</figcaption>
     </figure>
   </div>
@@ -52,11 +52,11 @@ updated_on: "2026-11-25"
     <div>
       <h3>Für den Transponder brauchen Sie keine Flugzeugprofile.</h3>
       <p>Nehmen Sie den Go ins nächste Vereinsflugzeug mit, erkennt Bravo dessen Transponder am Boden. Weicht seine Adresse von der gespeicherten ab, erscheint einmal pro Einschalten ein Hinweis, unabhängig von der gerade geöffneten Seite. Im Bild war zuletzt D-EABC gespeichert. Jetzt hört Bravo D-EFLY.</p>
-      <p>Mit der Taste bei <span class="mono">SET</span> übernehmen Sie das neue Flugzeug. Das Touchfeld schließt den Hinweis ohne Änderung. Dasselbe geschieht nach 30&nbsp;Sekunden oder wenn Bravo den Transponder nicht mehr als eigenen erkennt, etwa beim Start.</p>
+      <p>Mit der Taste bei <span class="mono">ADD</span> speichern Sie D-EFLY als neues Luftfahrzeug und verwenden es. Kennt der Go D-EFLY schon, steht dort stattdessen <span class="mono">USE</span>. Das Touchfeld schließt den Hinweis ohne Änderung. Dasselbe geschieht nach 30&nbsp;Sekunden oder wenn Bravo den Transponder nicht mehr als eigenen erkennt, etwa beim Start.</p>
       <p>Ohne Bravo tragen Sie die Adresse selbst in die Zeile <span class="mono">ADS-B</span> ein. Gemeint ist die ICAO-24-Bit-Adresse des Flugzeugs: sechs Hexadezimalziffern, die der Eintragungsstaat vergibt.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-notice.png", alt: "Der Hinweis BRAVO HEARS zeigt LIGHT, das dreifach hohe Kennzeichen D-EFLY und ADS-B 3C4A21. Darunter stehen CANCELS IN 24 S und die Tasten SET und CLOSE" %>
+      <%= screen_image_tag "aircraft-notice.png", alt: "Der Hinweis BRAVO HEARS zeigt LIGHT, das dreifach hohe Kennzeichen D-EFLY und ADS-B 3C4A21. Darunter stehen CANCELS IN 25 S und die Tasten ADD und CLOSE" %>
       <figcaption>Der Hinweis erscheint einmal pro Einschalten über der aktuellen Seite</figcaption>
     </figure>
   </div>
@@ -71,7 +71,7 @@ updated_on: "2026-11-25"
       <p>Prüfen und bestätigen Sie die Adresse vor dem Start, wenn Sie den Go zum ersten Mal in diesem Flugzeug verwenden.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-in-flight.png", alt: "Das Menü AIRCRAFT im Flug: oben stehen IN FLIGHT und BRAVO FINDS IT ON THE GROUND. Darunter stehen TYPE LIGHT, CALLSIGN S-BLIP und ADS-B 3C6586. Als einzige Taste wird NEXT angezeigt" %>
+      <%= screen_image_tag "aircraft-in-flight.png", alt: "Die Zeilen des Luftfahrzeugs in Verwendung im Flug: oben stehen IN FLIGHT und BRAVO FINDS IT ON THE GROUND. Darunter stehen TYPE LIGHT, CALLSIGN S-BLIP und ADS-B 3C6586. Als einzige Taste wird NEXT angezeigt" %>
       <figcaption>Im Flug lässt sich kein Vorschlag übernehmen</figcaption>
     </figure>
   </div>

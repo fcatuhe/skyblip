@@ -8,7 +8,7 @@ product:
   currency: EUR
   image: pages/index/skyblip-go-techo.avif
 description: "Sehen Sie ADS-L- und FLARM-Verkehr auf dem Radar des Go. Senden Sie Ihre Position per ADS-L. Eine Verkehrswarnung zeigt, wohin Sie schauen sollten."
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -92,12 +92,12 @@ updated_on: "2026-11-25"
   </div>
   <div class="feature feature--reverse">
     <div>
-      <h3 id="callsign">Geben Sie Ihr Rufzeichen am Go oder in Briefing ein</h3>
-      <p id="asked">Ändern Sie Ihren Luftfahrzeugtyp oder Ihr Rufzeichen im Go-Menü oder per Bluetooth in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-      <p class="feature-guide"><%= link_to_page "controls", label: "Ihr Rufzeichen eingeben", anchor: "callsign" %> <small>(Aus der Anleitung »Bedienung«)</small></p>
+      <h3 id="callsign">Speichern Sie Ihre Luftfahrzeuge auf Go, wechseln Sie mit wenigen Tastendrücken</h3>
+      <p id="asked">Go speichert bis zu 8 Luftfahrzeuge, jedes mit Typ, Rufzeichen, ADS-B-Adresse und FLARM-ID. Wählen Sie das geflogene im Go-Menü, oder fügen Sie Luftfahrzeuge per Bluetooth in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> hinzu und bearbeiten Sie sie dort.</p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Das Luftfahrzeug wechseln", anchor: "aircraft" %> <small>(Aus der Anleitung »Bedienung«)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign.png", alt: "Im Rufzeichenfeld steht S-BLIP in großer Schrift. Ein Balken markiert das dritte Zeichen. Für die Taste steht NEXT, für das Touchfeld CHANGE." %>
+      <%= screen_image_tag "menu-aircraft.png", alt: "Die Liste der Luftfahrzeuge zeigt D-EFLY, F-JXYZ und D-KABC. Ein Stern markiert F-JXYZ, das Luftfahrzeug in Verwendung. Bei D-EFLY steht USE für die Taste." %>
     </figure>
   </div>
 </section>

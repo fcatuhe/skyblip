@@ -5,7 +5,7 @@ slug: telephone
 description: "Recevez le trafic de skyBlip Go dans SDVFR Next, SkyDemon ou ForeFlight en Bluetooth. Trois connexions à la fois, sans appairage."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -75,8 +75,8 @@ updated_on: "2026-11-25"
     Il est émis sur les ondes une fois toutes les dix secondes. Il peut apparaître
     sur les écrans des aéronefs autour de vous si leurs appareils lisent ce message. Vous pouvez aussi le saisir sur l&rsquo;appareil
     lui-même, dans <%= link_to_page "controls", label: "le champ indicatif", anchor: "callsign" %>,
-    ou le régler depuis un navigateur dans <%= link_to "le Briefing", briefing_root_path %>,
-    à côté du type d&rsquo;aéronef, des unités et de l&rsquo;alarme.
+    ou le régler depuis un navigateur dans <%= link_to "le Briefing", briefing_root_path %>, sous Aéronef,
+    où chaque aéronef que garde le Go a son type, son indicatif, son adresse ADS-B et son ID FLARM.
   </p>
   <p class="lede">
     Une pression ne compte qu&rsquo;une fois la question affichée à
@@ -87,7 +87,8 @@ updated_on: "2026-11-25"
   <h3 id="firmware">Installer une mise à jour <span class="highlight">depuis un navigateur</span>.</h3>
   <p class="lede">
     <%= link_to "Le Briefing", briefing_root_path %> envoie un
-    fichier de firmware signé via la même liaison Bluetooth, depuis Chrome ou Edge. L&rsquo;écran
+    fichier de firmware signé via la même liaison Bluetooth, depuis Chrome ou Edge. Sur la page de l&rsquo;appareil, ouvrez Firmware, sous Appareil&nbsp;:
+    elle indique la version installée et si une mise à jour existe. L&rsquo;écran
     demande votre accord une fois et indique la version avant d&rsquo;accepter le fichier et
     de l&rsquo;installer. Le nouveau firmware doit ensuite démarrer sa radio,
     recevoir les données de son récepteur et mettre à jour son écran avant d&rsquo;être conservé. Sinon,

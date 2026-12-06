@@ -4,7 +4,7 @@ nav_title: Traffic
 description: "How skyBlip Go chooses traffic to warn about: one ring with 3 km and 300 m limits, ground rules, position retention and aircraft flying with you."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -48,7 +48,7 @@ updated_on: "2026-11-25"
   <p class="lede">A Go receives ADS-L and FLARM radio reports directly. It receives ADS-B reports through a paired <%= link_to_page "skyblip-bravo", label: "Bravo" %> receiver, and can receive traffic relayed by a ground station. Each source supplies one of the same possible flight states: airborne, on the ground or unknown. The Go applies the same rules regardless of the source. An unknown state is treated as airborne.</p>
   <p class="lede">When several sources report the same aircraft, the Go prefers direct ADS-L or FLARM reception, then ADS-B, then a ground-station relay. It uses a lower-priority source only when the preferred source&rsquo;s data has become too old. ADS-B ranks below direct reception because it sends individual fields in separate messages, each with its own age. ADS-L and FLARM carry them together in a burst.</p>
   <p class="lede">The Go merges reports only if they have the same address and the same address table. That table identifies the addressing system. An aircraft carrying both a Go and a transponder therefore appears once only if the Go transmits the transponder&rsquo;s ICAO address. Setting the aircraft address makes the Go transmit that address. The Go does not guess that different identities belong to the same aircraft.</p>
-  <p class="lede">The Go filters out its own radio identity and the configured ICAO address of the aircraft carrying it. This prevents a ground station relaying its own position back, or a Bravo receiving its own transponder, from creating a target. Setting the aircraft address removes any target with that identity from the radar on the next processing pass.</p>
+  <p class="lede">The Go filters out its own radio identity, and the ICAO address and FLARM ID of the aircraft in use. This prevents a ground station relaying its own position back, or a Bravo receiving its own transponder, from creating a target. Setting that address, or switching to another aircraft, removes any target with that identity from the radar on the next processing pass.</p>
   <p class="lede">The Go applies no chosen distance cutoff to ADS-B. It still checks decoding and position plausibility. It rejects a position beyond 1115&nbsp;km as a decoding error. This limit corresponds to the radio horizon between two aircraft at FL600. The Go can keep 48 targets. When all slots are full, it removes ground aircraft first, then the farthest aircraft. It never removes a target triggering an alarm to make room. It sends traffic data to the tablet in turn through the table, up to 10 aircraft a second.</p>
 
   <h3 id="dismiss">A long touch stops alerts already triggered.</h3>

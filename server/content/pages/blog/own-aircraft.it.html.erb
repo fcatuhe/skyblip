@@ -26,10 +26,10 @@ updated_on: "2026-11-25"
     <div>
       <h3>Bravo riconosce il transponder che riceve più forte.</h3>
       <p>Metti il transponder su <span class="mono">ALT</span> prima di rullare. In <span class="mono">STBY</span> non trasmette nulla. Quando il segnale di un transponder resta a lungo nettamente più forte degli altri, Bravo ne propone l&rsquo;indirizzo al Go. Dall&rsquo;identificazione ADS-B ricava anche l&rsquo;immatricolazione e il tipo di aeromobile. Con un transponder Mode&nbsp;S senza ADS-B Out, propone solo l&rsquo;indirizzo.</p>
-      <p>Dal radar, premi il pulsante per aprire le impostazioni, poi scegli <span class="mono">AIRCRAFT</span>. Il riquadro in alto mostra ciò che riceve Bravo. Le righe sotto mostrano i dati salvati nel Go. L&rsquo;immatricolazione è alta il triplo del resto del testo, così puoi confrontarla con quella sulla fusoliera. Premi il pulsante su <span class="mono">SET</span> per salvare insieme tipo, nominativo e indirizzo.</p>
+      <p>Dal radar, premi il pulsante per aprire le impostazioni, scegli <span class="mono">AIRCRAFT</span>, poi premi <span class="mono">EDIT</span> sull&rsquo;aeromobile in uso, segnato da una stella. Il riquadro in alto mostra ciò che riceve Bravo. Le righe sotto mostrano i dati salvati nel Go. L&rsquo;immatricolazione è alta il triplo del resto del testo, così puoi confrontarla con quella sulla fusoliera. Premi il pulsante su <span class="mono">ADD</span> per salvare insieme tipo, nominativo e indirizzo come nuovo aeromobile, e usarlo.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-proposal.png", alt: "Il menu AIRCRAFT: un blocco nero con LIGHT, D-EFLY a tripla altezza e ADS-B 3C4A21, sopra le righe TYPE LIGHT, CALLSIGN D-EABC e ADS-B 3C6586, con i tasti SET e NEXT" %>
+      <%= screen_image_tag "aircraft-proposal.png", alt: "Le righe di D-EABC: un blocco nero con LIGHT, D-EFLY a tripla altezza e ADS-B 3C4A21, sopra le righe TYPE LIGHT, CALLSIGN D-EABC e ADS-B 3C6586, con i tasti ADD e NEXT" %>
       <figcaption>In alto ciò che riceve Bravo, sotto i dati salvati nel Go</figcaption>
     </figure>
   </div>
@@ -52,11 +52,11 @@ updated_on: "2026-11-25"
     <div>
       <h3>Il Tango ti propone il nuovo aereo senza un profilo.</h3>
       <p>Quando Bravo riconosce un transponder diverso da quello salvato, il Go mostra un avviso sopra la pagina aperta. Lo fa una volta per accensione. Qui il Go ha volato l&rsquo;ultima volta su D-EABC, ma ora è a bordo di D-EFLY.</p>
-      <p>Premi il pulsante su <span class="mono">SET</span> per salvare i nuovi dati. Il pad chiude l&rsquo;avviso senza salvare nulla. Succede lo stesso allo scadere dei 30&nbsp;secondi o quando Bravo smette di riconoscere il transponder, anche al decollo.</p>
+      <p>Premi il pulsante su <span class="mono">ADD</span> per salvare D-EFLY come nuovo aeromobile e usarlo. Se il Go conosce già D-EFLY, l&rsquo;avviso propone <span class="mono">USE</span>. Il pad chiude l&rsquo;avviso senza salvare nulla. Succede lo stesso allo scadere dei 30&nbsp;secondi o quando Bravo smette di riconoscere il transponder, anche al decollo.</p>
       <p>Senza Bravo, inserisci l&rsquo;indirizzo nella riga <span class="mono">ADS-B</span> dello stesso menu. È l&rsquo;indirizzo ICAO a 24&nbsp;bit dell&rsquo;aeromobile: sei cifre esadecimali assegnate dallo Stato di immatricolazione.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-notice.png", alt: "L'avviso BRAVO HEARS: LIGHT, D-EFLY a tripla altezza e ADS-B 3C4A21, un conto alla rovescia CANCELS IN 24 S e i tasti SET e CLOSE" %>
+      <%= screen_image_tag "aircraft-notice.png", alt: "L'avviso BRAVO HEARS: LIGHT, D-EFLY a tripla altezza e ADS-B 3C4A21, un conto alla rovescia CANCELS IN 25 S e i tasti ADD e CLOSE" %>
       <figcaption>L&rsquo;avviso compare una volta per accensione, sopra qualsiasi pagina</figcaption>
     </figure>
   </div>
@@ -71,7 +71,7 @@ updated_on: "2026-11-25"
       <p>Imposta l&rsquo;indirizzo a terra, prima del primo decollo con quell&rsquo;aereo.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-in-flight.png", alt: "Il menu AIRCRAFT in volo: il blocco dice IN FLIGHT, BRAVO FINDS IT ON THE GROUND, sopra le righe TYPE, CALLSIGN e ADS-B, con il solo tasto NEXT" %>
+      <%= screen_image_tag "aircraft-in-flight.png", alt: "Le righe dell'aeromobile in uso, in volo: il blocco dice IN FLIGHT, BRAVO FINDS IT ON THE GROUND, sopra le righe TYPE, CALLSIGN e ADS-B, con il solo tasto NEXT" %>
       <figcaption>In volo il menu non propone indirizzi da salvare</figcaption>
     </figure>
   </div>

@@ -4,7 +4,7 @@ nav_title: Screens
 description: "See the skyBlip Go screens, from traffic to diagnostics. Compare PLOT ALL and PLOT TO SCALE with the same traffic scenes."
 parent: guides
 share_image: radar
-updated_on: "2026-11-29"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -20,7 +20,7 @@ updated_on: "2026-11-29"
 <section>
   <h2 class="kicker" id="both-ways">The radar, both ways</h2>
   <p class="lede">
-    <span class="mono">PLOT</span> in the settings menu offers two radar display modes. <span class="mono">ALL</span> is the first option and the default on a new device. In this mode, the ring shrinks. Every aircraft beyond it appears on the surrounding band, on its bearing. <span class="mono">TO SCALE</span> displays aircraft to the ring&rsquo;s scale. Aircraft beyond the edges of the screen are not shown. These three situations were each captured in both modes using the same firmware.
+    <span class="mono">PLOT</span>, in the <span class="mono">SETUP</span> menu, offers two radar display modes. <span class="mono">ALL</span> is the first option and the default on a new device. In this mode, the ring shrinks. Every aircraft beyond it appears on the surrounding band, on its bearing. <span class="mono">TO SCALE</span> displays aircraft to the ring&rsquo;s scale. Aircraft beyond the edges of the screen are not shown. These three situations were each captured in both modes using the same firmware.
   </p>
 
   <div class="plot" data-controller="plot" data-plot-view-value="both">
@@ -124,8 +124,20 @@ updated_on: "2026-11-29"
   <h2 class="kicker" id="settings">Settings</h2>
   <div class="shots">
     <figure class="shot">
-      <%= screen_image_tag "menu-radar.png", alt: "The settings menu: light, aircraft, FLARM, units, range, plot and alarm, with the button's key CHANGE and the pad's key NEXT at the foot" %>
+      <%= screen_image_tag "menu-radar.png", alt: "The settings menu: light, aircraft S-BLIP, range, alarm and setup, with the button's key CHANGE and the pad's key NEXT at the foot" %>
       <figcaption>The radar menu</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "SETUP with its last row selected: units, plot, Bravo, Mode S, and POWER reading BUTTON, with the pad's key BACK" %>
+      <figcaption>The setup menu</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "The aircraft list: D-EFLY selected with the button's key USE, F-JXYZ marked with a star as the aircraft in use, D-KABC, and NEW AIRCRAFT" %>
+      <figcaption>The aircraft list</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "The rows of D-EFLY: BRAVO UNPAIRED, TYPE LIGHT selected, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 and DELETE" %>
+      <figcaption>The aircraft in use</figcaption>
     </figure>
     <figure class="shot">
       <%= screen_image_tag "menu-callsign.png", alt: "The callsign field: S-BLIP at triple height, a bar under the third character, and the keys NEXT for the button and CHANGE for the pad" %>
@@ -136,7 +148,7 @@ updated_on: "2026-11-29"
       <figcaption>A blank as the first character</figcaption>
     </figure>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign-none.png", alt: "The aircraft menu after the press, with the CALLSIGN row selected and reading NONE" %>
+      <%= screen_image_tag "menu-callsign-none.png", alt: "The aircraft's rows after the press, with the CALLSIGN row selected and reading NONE, and the aircraft now named NEW" %>
       <figcaption>No callsign, one press later</figcaption>
     </figure>
   </div>
@@ -182,6 +194,10 @@ updated_on: "2026-11-29"
       <figcaption>Waiting for a position</figcaption>
     </figure>
     <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "The radar on the ground: GROUND in the ring with D-EFLY, the aircraft in use, under it" %>
+      <figcaption>On the ground, the aircraft in use</figcaption>
+    </figure>
+    <figure class="shot">
       <%= screen_image_tag "low-battery.png", alt: "The radar page in flight with a low battery: BAT and the percentage in the ring, in place of the status word" %>
       <figcaption>Low battery</figcaption>
     </figure>
@@ -213,6 +229,10 @@ updated_on: "2026-11-29"
     <figure class="shot">
       <%= screen_image_tag "confirm.png", alt: "The authorization prompt for settings sent by the phone: SETTINGS under the large mark, the change it makes, CANCELS IN with the seconds left, the button's key ACCEPT and the pad's key CANCEL" %>
       <figcaption>It asks before changing settings</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "The notice BRAVO HEARS: LIGHT, D-EFLY at triple height and ADS-B 3C4A21, a countdown reading CANCELS IN 9 S, and the keys USE and CLOSE" %>
+      <figcaption>Bravo hears a stored aircraft</figcaption>
     </figure>
     <figure class="shot">
       <%= screen_image_tag "recovery.png", alt: "The recovery page: RECOVERY under the large mark, the USB drive name TECHOBOOT, COPY A .UF2 FILE TO IT, TO GO BACK, PUSH RESET, and the button's key START" %>

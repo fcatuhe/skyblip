@@ -5,7 +5,7 @@ nav_title: "Pantallas"
 description: "Consulta las pantallas de skyBlip Go, del radar al diagnóstico. Compara PLOT ALL y PLOT TO SCALE con las mismas situaciones de tráfico."
 parent: guides
 share_image: radar
-updated_on: "2026-11-29"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -20,7 +20,7 @@ updated_on: "2026-11-29"
 <section>
   <h2 class="kicker" id="both-ways">Los dos modos del radar</h2>
   <p class="lede">
-    El ajuste <span class="mono">PLOT</span>, en el menú de ajustes, ofrece dos modos de radar. <span class="mono">ALL</span> es la primera opción y la predeterminada en un dispositivo nuevo. En este modo, el círculo se reduce. Las aeronaves que quedan fuera aparecen en la banda que lo rodea, en su dirección. <span class="mono">TO SCALE</span> muestra las aeronaves a la escala del círculo. Las que quedan más allá de los bordes de la pantalla no se muestran. Las tres situaciones siguientes se han capturado en ambos modos con el mismo firmware.
+    El ajuste <span class="mono">PLOT</span>, en el menú <span class="mono">SETUP</span>, ofrece dos modos de radar. <span class="mono">ALL</span> es la primera opción y la predeterminada en un dispositivo nuevo. En este modo, el círculo se reduce. Las aeronaves que quedan fuera aparecen en la banda que lo rodea, en su dirección. <span class="mono">TO SCALE</span> muestra las aeronaves a la escala del círculo. Las que quedan más allá de los bordes de la pantalla no se muestran. Las tres situaciones siguientes se han capturado en ambos modos con el mismo firmware.
   </p>
 
   <div class="plot" data-controller="plot" data-plot-view-value="both">
@@ -121,8 +121,20 @@ updated_on: "2026-11-29"
   <h2 class="kicker" id="settings">Ajustes</h2>
   <div class="shots">
     <figure class="shot">
-      <%= screen_image_tag "menu-radar.png", alt: "Menú de ajustes: luz, aeronave, FLARM, unidades, alcance, modo de radar y alerta. Abajo aparecen CHANGE para el botón y NEXT para el panel táctil" %>
+      <%= screen_image_tag "menu-radar.png", alt: "Menú de ajustes: luz, aeronave S-BLIP, alcance, alerta y configuración. Abajo aparecen CHANGE para el botón y NEXT para el panel táctil" %>
       <figcaption>El menú del radar</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "Menú SETUP con su última fila seleccionada: unidades, modo de radar, Bravo, Mode S y POWER con el valor BUTTON, y BACK para el panel táctil" %>
+      <figcaption>El menú de configuración</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "La lista de aeronaves: D-EFLY seleccionada con USE para el botón, F-JXYZ marcada con una estrella como aeronave en uso, D-KABC y NEW AIRCRAFT" %>
+      <figcaption>La lista de aeronaves</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "Las filas de D-EFLY: BRAVO UNPAIRED, TYPE LIGHT seleccionada, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 y DELETE" %>
+      <figcaption>La aeronave en uso</figcaption>
     </figure>
     <figure class="shot">
       <%= screen_image_tag "menu-callsign.png", alt: "Campo del indicativo: S-BLIP a triple altura, una barra bajo el tercer carácter y las teclas NEXT para el botón y CHANGE para el panel táctil" %>
@@ -133,7 +145,7 @@ updated_on: "2026-11-29"
       <figcaption>Un espacio como primer carácter</figcaption>
     </figure>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign-none.png", alt: "Menú de aeronave tras la pulsación, con la fila CALLSIGN seleccionada y el valor NONE" %>
+      <%= screen_image_tag "menu-callsign-none.png", alt: "Filas de la aeronave tras la pulsación, con la fila CALLSIGN seleccionada y el valor NONE. La aeronave pasa a llamarse NEW" %>
       <figcaption>Sin indicativo, una pulsación después</figcaption>
     </figure>
   </div>
@@ -179,6 +191,10 @@ updated_on: "2026-11-29"
       <figcaption>A la espera de posición</figcaption>
     </figure>
     <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "El radar en tierra: GROUND dentro del círculo y debajo D-EFLY, la aeronave en uso" %>
+      <figcaption>En tierra, la aeronave en uso</figcaption>
+    </figure>
+    <figure class="shot">
       <%= screen_image_tag "low-battery.png", alt: "Pantalla del radar en vuelo con batería baja: BAT y el porcentaje dentro del círculo, en lugar del texto de estado" %>
       <figcaption>Batería baja</figcaption>
     </figure>
@@ -210,6 +226,10 @@ updated_on: "2026-11-29"
     <figure class="shot">
       <%= screen_image_tag "confirm.png", alt: "Solicitud de autorización de los ajustes enviados por el móvil: SETTINGS bajo el símbolo grande, el cambio solicitado, CANCELS IN con los segundos restantes, ACCEPT para el botón y CANCEL para el panel táctil" %>
       <figcaption>Pide permiso antes de cambiar los ajustes</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "El aviso BRAVO HEARS: LIGHT, D-EFLY a triple altura y ADS-B 3C4A21, una cuenta atrás CANCELS IN 9 S y las teclas USE y CLOSE" %>
+      <figcaption>Bravo recibe una aeronave guardada</figcaption>
     </figure>
     <figure class="shot">
       <%= screen_image_tag "recovery.png", alt: "Pantalla de recuperación: RECOVERY bajo el símbolo grande, el nombre de la unidad USB TECHOBOOT, COPY A .UF2 FILE TO IT, TO GO BACK, PUSH RESET y START para el botón" %>
