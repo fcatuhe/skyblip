@@ -14,6 +14,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import blip_ndjson as ndjson  # noqa: E402
 import blip_records as records  # noqa: E402
 import link_budget  # noqa: E402
+from test_blip import diagnostics_record  # noqa: E402
 
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1] / "firmware"
 SX1262_H = FIRMWARE / "hardware" / "parts" / "sx1262" / "sx1262.h"
@@ -42,22 +43,12 @@ VERDICTS = {name: code for code, name in enumerate(records.ENUMS["verdict"])}
 QUARTER_WAVE_ANTENNA = "ANT-868-CW-QW-SMA"
 
 
-def slot(type_id, payload, flags, at_s, into_ms=0):
-    raw = bytearray(24)
-    raw[0] = type_id
-    raw[1] = flags
-    raw[2:4] = into_ms.to_bytes(2, "little")
-    raw[4:8] = at_s.to_bytes(4, "little")
-    raw[8:8 + len(payload)] = payload
-    return bytes(raw)
-
-
 def config(address, power_dbm=14, pa_rated_dbm=22):
     payload = bytearray(16)
     payload[0:4] = address.to_bytes(4, "little")
     payload[12] = power_dbm & 0xFF
     payload[13] = pa_rated_dbm & 0xFF
-    return slot(CONFIG, bytes(payload), DATED, FIX_AT)
+    return diagnostics_record(CONFIG, bytes(payload), DATED, at_s=FIX_AT)
 
 
 def burst(verdict, at_s, into_ms, address=0, channel=0, rssi_dbm=0, flags=DATED):
@@ -70,7 +61,7 @@ def burst(verdict, at_s, into_ms, address=0, channel=0, rssi_dbm=0, flags=DATED)
         flags |= ADDR_VALID
     if verdict not in link_budget.OWN_VERDICTS:
         flags |= RSSI_VALID
-    return slot(BURST, bytes(payload), flags, at_s, into_ms)
+    return diagnostics_record(BURST, bytes(payload), flags, into_ms, at_s)
 
 
 def sent(at_s, into_ms=462, channel=0, flags=DATED):
@@ -86,13 +77,13 @@ def traffic(address, at_s, dist_m):
     payload = bytearray(16)
     payload[0:4] = address.to_bytes(4, "little")
     payload[4:6] = dist_m.to_bytes(2, "little")
-    return slot(TRAFFIC, bytes(payload), DATED | POSITION_VALID, at_s)
+    return diagnostics_record(TRAFFIC, bytes(payload), DATED | POSITION_VALID, at_s=at_s)
 
 
 def gap(at_s, dropped=12):
     payload = bytearray(16)
     payload[0:4] = dropped.to_bytes(4, "little")
-    return slot(GAP, bytes(payload), DATED, at_s)
+    return diagnostics_record(GAP, bytes(payload), DATED, at_s=at_s)
 
 
 def session_lines(raw_records, session=1):
