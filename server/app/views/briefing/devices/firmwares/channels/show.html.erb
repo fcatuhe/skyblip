@@ -43,19 +43,6 @@
       <%= link_to t("briefing.channel.to_cable_release"), briefing_setup_path, class: "button-app button-app--quiet", hidden: true, data: { channel_target: "cableRelease" } %>
     </div>
 
-    <section class="channel-beta" aria-labelledby="channel-beta-title" data-channel-target="beta" hidden>
-      <h2 class="unit-label" id="channel-beta-title"><%= t("briefing.channel.beta_settings") %></h2>
-      <div class="field">
-        <label for="channel-panel-drive"><%= t("briefing.settings.panel_drive") %></label>
-        <select id="channel-panel-drive" name="panel_drive" aria-describedby="channel-panel-drive-hint" data-channel-target="panelDrive" data-action="channel#drive">
-          <% t("briefing.settings.panel_drive_names").each do |value, label| %>
-            <option value="<%= value %>"><%= label %></option>
-          <% end %>
-        </select>
-        <p class="field-hint" id="channel-panel-drive-hint"><%= t("briefing.settings.panel_drive_hint") %></p>
-      </div>
-    </section>
-
     <p class="note" data-channel-target="production" hidden>
       <%= t("briefing.channel.production_html", link: link_to(t("briefing.channel.production_link"), briefing_setup_path)) %>
     </p>

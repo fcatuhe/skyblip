@@ -3,6 +3,7 @@ require "application_system_test_case"
 class Briefing::ChannelTest < ApplicationSystemTestCase
   RELEASE = "88A4BEF5".freeze
   DEVELOPMENT = "212602F2".freeze
+  STORED = { aircraft_type: 3, units: "nautical", callsign: "F-JXYZ", aircraft_address: 0, alarm: "soft", flarm_id: 0, power_switch: "button", panel_drive: "standard" }.freeze
 
   test "a release unit on the production bootloader that chooses development is sent to the cable, and the unit keeps the choice" do
     in_range a_go(running: "0.1.0+1765", key: RELEASE, downgrade: false, bootloaderKeys: [ RELEASE ], channel: { held: nil, at: 0 })
@@ -17,7 +18,6 @@ class Briefing::ChannelTest < ApplicationSystemTestCase
       assert_current_path "/briefing/devices/go-00012a/firmware/channel"
       assert_selector ".channel-runs", text: "Runs v0.1.0, production bootloader."
       assert_checked_field "Release"
-      assert_no_selector ".channel-beta"
       screen "61-channel-release"
 
       choose "Development"
@@ -33,16 +33,35 @@ class Briefing::ChannelTest < ApplicationSystemTestCase
     end
   end
 
-  test "a development unit follows development, shows the beta settings and the way back to the production bootloader" do
-    in_range a_go(running: "0.1.0+1765", bootloaderKeys: [ DEVELOPMENT, RELEASE ], channel: { held: nil, at: 0 }, stored: { aircraft_type: 3, units: "nautical", callsign: "F-JXYZ", aircraft_address: 0, alarm: "soft", flarm_id: 0, power_switch: "button", panel_drive: "standard" })
+  test "the beta settings show on the settings page once the channel is beta, and hide on release" do
+    in_range a_go(running: "0.1.0+1765", key: RELEASE, downgrade: false, bootloaderKeys: [ RELEASE ], channel: { held: nil, at: 0 }, stored: STORED)
+    on_the_shelf do
+      visit "/briefing"
+      click_button "Connect a device"
+      assert_field "Callsign", with: "F-JXYZ", wait: 15
+      assert_no_select "Screen refresh"
+
+      click_link "Firmware"
+      find(".unit-row", text: "Channel").click
+      choose "Beta"
+      assert_selector ".channel-said", text: /Beta|published/
+      click_link "Back to firmware"
+      click_link "Back to skyBlip Go 00012A"
+      assert_select "Screen refresh", selected: "Standard"
+      screen "64-settings-beta-section"
+    end
+  end
+
+  test "a development unit follows development, with the beta settings and the way back to the production bootloader" do
+    in_range a_go(running: "0.1.0+1765", bootloaderKeys: [ DEVELOPMENT, RELEASE ], channel: { held: nil, at: 0 }, stored: STORED)
     on_the_shelf do
       connect_device
+      assert_select "Screen refresh", selected: "Standard"
       click_link "Firmware"
       find(".unit-row", text: "Channel").click
       assert_selector ".channel-runs", text: "Runs 0.1.0+1765, development, development bootloader."
       assert_checked_field "Development"
       assert_selector ".channel-said", text: "Up to date on Development."
-      assert_select "Screen refresh", selected: "Standard"
       assert_selector ".channel p.note", text: "To return to the production bootloader, install Release by USB cable."
       screen "63-channel-development"
     end

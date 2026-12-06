@@ -94,6 +94,21 @@
         <p class="field-default" data-unit-target="default" data-setting="power_switch" hidden></p>
       </div>
     </section>
+
+    <section class="unit-section" aria-labelledby="unit-beta-title" data-unit-target="channelSection" data-channels="beta development" hidden>
+      <h2 class="unit-label" id="unit-beta-title"><%= t("briefing.channel.names.beta") %></h2>
+
+      <div class="field" hidden>
+        <label for="unit-panel-drive"><%= t("briefing.settings.panel_drive") %></label>
+        <select id="unit-panel-drive" name="panel_drive" aria-describedby="unit-panel-drive-hint">
+          <% t("briefing.settings.panel_drive_names").each do |value, name| %>
+            <option value="<%= value %>"><%= name %></option>
+          <% end %>
+        </select>
+        <p class="field-hint" id="unit-panel-drive-hint"><%= t("briefing.settings.panel_drive_hint") %></p>
+        <p class="field-default" data-unit-target="default" data-setting="panel_drive" hidden></p>
+      </div>
+    </section>
   </fieldset>
 
   <p class="unit-message" role="status" data-unit-target="settingsMessage" hidden></p>

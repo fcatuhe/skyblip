@@ -31,10 +31,11 @@ class Briefing::DevicesControllerTest < ActionDispatch::IntegrationTest
     assert_select "link[rel=manifest][href='/briefing/manifest']"
   end
 
-  test "the settings leave the screen refresh to the channel page" do
+  test "the screen refresh sits in a Beta section of the settings, for the beta and development channels to show" do
     get briefing_device_path(slug: "go-000001")
 
-    assert_select "select[name=panel_drive]", count: 0
+    assert_select "section.unit-section[hidden][data-channels='beta development'] h2", text: "Beta"
+    assert_select "section[data-channels] select[name=panel_drive] option[value=held]", text: "Panel kept powered"
   end
 
   test "disconnecting sits beside the device's name, and the menu keeps only forgetting" do

@@ -6,10 +6,9 @@ import { betasIn, planFor, shelfIn } from "controllers/briefing/shelf"
 import { say } from "controllers/briefing/words"
 
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting", "recovering"])
-const OFF_RELEASE = new Set(["beta", "development"])
 
 export default class extends Controller {
-  static targets = ["panel", "runs", "choice", "said", "kept", "firmware", "cable", "cableRelease", "beta", "panelDrive", "production"]
+  static targets = ["panel", "runs", "choice", "said", "kept", "firmware", "cable", "cableRelease", "production"]
   static values = { slug: String }
 
   connect() {
@@ -39,10 +38,6 @@ export default class extends Controller {
     this.unit?.chooseChannel(event.target.value)
   }
 
-  drive(event) {
-    this.unit?.updater.saveSettings({ panel_drive: event.target.value })
-  }
-
   #render() {
     const unit = this.unit
     const state = unit?.state
@@ -62,10 +57,6 @@ export default class extends Controller {
     this.firmwareTarget.hidden = !["update", "hop"].includes(planned.say)
     this.cableTarget.hidden = planned.say !== "cable"
     this.cableReleaseTarget.hidden = planned.say !== "wait"
-    const drive = state.settings?.panel_drive
-    this.betaTarget.hidden = !OFF_RELEASE.has(planned.track) || drive === undefined
-    if (drive !== undefined && document.activeElement !== this.panelDriveTarget) this.panelDriveTarget.value = drive
-    this.panelDriveTarget.disabled = working
     this.productionTarget.hidden = planned.bootloader !== "development"
   }
 }

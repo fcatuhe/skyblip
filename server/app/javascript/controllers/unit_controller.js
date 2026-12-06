@@ -5,7 +5,7 @@ import { readSetting, settingsFrame, showSetting } from "#skyblip/settings"
 import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, startedText, trackOf } from "controllers/briefing/facts"
 import { labelOf, shownIn } from "controllers/briefing/fields"
 import { heardRow, heardView, proposedIn } from "controllers/briefing/heard"
-import { betasIn, offerNewest, shelfIn } from "controllers/briefing/shelf"
+import { betasIn, offerNewest, planFor, shelfIn } from "controllers/briefing/shelf"
 import { browserRow } from "controllers/briefing/browsers"
 import { inNotes, inSection } from "controllers/briefing/notices"
 import { span } from "controllers/briefing/span"
@@ -25,7 +25,7 @@ const CAPTURE_TICK_MS = 30_000
 
 export default class extends Controller {
   static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerAction", "offline", "lastRead", "connect", "reconnect",
-                    "settings", "fields", "default", "setOnGo", "heard", "heardText", "heardChanges", "heardRows", "heardUse", "flarmHeard", "flarmHeardText", "flarmHeardUse", "save", "reset", "settingsMessage", "firmwareRow", "firmware", "terminalRow",
+                    "settings", "fields", "default", "setOnGo", "heard", "heardText", "heardChanges", "heardRows", "heardUse", "flarmHeard", "flarmHeardText", "flarmHeardUse", "save", "reset", "settingsMessage", "channelSection", "firmwareRow", "firmware", "terminalRow",
                     "capture", "captureState", "captureFields", "captureProfile", "captureArm", "captureStop", "captureMessage",
                     "captureSendSection", "captureSend", "captureProgress", "captureProgressBar", "captureProgressText", "captureSendMessage",
                     "report", "reportMessage",
@@ -352,6 +352,7 @@ export default class extends Controller {
     this.settingsMessageTarget.classList.toggle("is-good", state?.notice?.key === "saved")
     if (!linked || !settings) return
     if (settings !== this.shown) this.#fill(settings)
+    this.#channelSections()
     this.#setOnGo(state.goAlarm ?? null)
     const { sounds, onBravo } = this.#alarmOn(state)
     for (const option of this.settingsTarget.querySelectorAll("option[data-sounds]")) {
@@ -378,6 +379,14 @@ export default class extends Controller {
     for (const note of this.defaultTargets) this.#default(note, edited, defaults)
     this.#heard(state.status?.ownTransponder, edited)
     this.#flarmHeard(state.status?.ownFlarm ?? null, edited)
+  }
+
+  #channelSections() {
+    const { channel } = planFor(this.unit, shelfIn(this.element), this.betas)
+    for (const section of this.channelSectionTargets) {
+      section.hidden = !section.dataset.channels.split(" ").includes(channel)
+      for (const field of section.querySelectorAll(".field")) field.querySelector("[name]").disabled = section.hidden || field.hidden
+    }
   }
 
   #flarmHeard(heard, edited) {
@@ -515,7 +524,8 @@ export default class extends Controller {
 
   #edited() {
     const { elements } = this.settingsTarget
-    return Object.fromEntries(Object.keys(this.shown ?? {}).filter(key => elements[key]).map(key => [key, readSetting(elements[key])]))
+    return Object.fromEntries(Object.keys(this.shown ?? {}).filter(key => elements[key] && !elements[key].closest("[data-channels][hidden]"))
+      .map(key => [key, readSetting(elements[key])]))
   }
 
   #default(note, edited, defaults) {

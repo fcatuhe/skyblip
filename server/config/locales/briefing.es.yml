@@ -183,7 +183,6 @@ es:
       to_firmware: "Ir al firmware"
       to_cable: "Instalar por cable USB"
       to_cable_release: "Instalar la versión estable por cable USB"
-      beta_settings: "Ajustes beta"
       production_html: "Este dispositivo tiene el bootloader de desarrollo, que acepta todos los canales por Bluetooth. Para volver al bootloader de producción, %{link}."
       production_link: "instala la versión estable por cable USB"
     terminal:

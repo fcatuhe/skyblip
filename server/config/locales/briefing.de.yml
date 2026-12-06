@@ -183,7 +183,6 @@ de:
       to_firmware: "Zur Firmware"
       to_cable: "Per USB-Kabel installieren"
       to_cable_release: "Release per USB-Kabel installieren"
-      beta_settings: "Beta-Einstellungen"
       production_html: "Dieses Gerät hat den Entwicklungs-Bootloader, der jeden Kanal per Bluetooth annimmt. Zurück zum Produktions-Bootloader: %{link}."
       production_link: "Release per USB-Kabel installieren"
     terminal:
