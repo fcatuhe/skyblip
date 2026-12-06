@@ -88,7 +88,7 @@ en:
       bravo_alarm_names:
         soft: Bravo soft + visual
         loud: Bravo loud + visual
-      save: Save
+      save: Apply
       reset: Back to defaults
       heard_setting: Setting
       heard_now: Now
@@ -132,7 +132,7 @@ en:
       not_sent: "The report waits in this browser and leaves once it is online. Your support code is %{code}."
     browsers:
       title: Trusted browsers
-      hint: "These browsers can change the device's settings and start updates without a button press on the device. A browser joins the list when you press to allow its first save or update."
+      hint: "These browsers can change the device's settings and start updates without a button press on the device. A browser joins the list when you press to allow its first change or update."
       this_browser: this browser
       unnamed: A browser with no name
       forget: Forget
@@ -269,7 +269,7 @@ en:
       guide_go: New to the Go? Read its first steps.
       guide_bravo: New to Bravo? Read its first steps.
       try_again: Try again
-      save: Save
+      save: Apply
       later: Later
       done: Done
       set_now: Set them now
@@ -303,7 +303,7 @@ en:
       write_failed: "The drive refused the file. Unplug the device, plug it back in, then try again:"
       not_verified: "Briefing could not confirm the new firmware. Check that you chose the right device, then try again."
       failed: "Something failed:"
-      save_dropped: "The connection dropped before the device saved. Nothing changed. Set the aircraft later, on the device's page."
+      save_dropped: "The connection dropped before the device applied it. Nothing changed. Set the aircraft later, on the device's page."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -348,7 +348,7 @@ en:
       refused: "The device refused:"
     glass:
       lamp: The LED above the button blinks green fast.
-      remembers: "Allowing it also adds this browser to the trusted list. Future saves and updates need no button press. You can forget the browser from this page."
+      remembers: "Allowing it also adds this browser to the trusted list. Future changes and updates need no button press. You can forget the browser from this page."
     figures:
       go_reset: "A skyBlip Go seen from the front, an arrow on its left side pointing at RESET, the upper of its two side buttons."
       reset_twice: RESET, twice
@@ -409,8 +409,8 @@ en:
       motion_sensor_needs: the motion sensor needs its firmware
       motion_sensor_banner: "The motion sensor has no firmware, so the slip ball is off. Your device is running %{running}."
       save_count:
-        one: Save 1 change
-        other: "Save %{count} changes"
+        one: Apply 1 change
+        other: "Apply %{count} changes"
       default: "Default: %{value}"
       heard: "Bravo hears %{aircraft}."
       heard_same: "Bravo hears %{aircraft}, as set."
@@ -498,11 +498,11 @@ en:
       recovering: "The device is now a USB drive named TECHOBOOT. If its glass reads PUSH THE BUTTON TO START IT, press once. Drop the .uf2 file on it, or press RESET to go back to skyBlip. Nothing transmits meanwhile."
       recovering_bravo: "The device is now a USB drive named X1, and the LED above its button is white. Drop the .uf2 file on it. Nothing transmits meanwhile."
     set_notices:
-      saved: Saved on the device.
-      in_flight: The device is in flight. Nothing changed. Save once it has landed.
+      saved: Applied on the device.
+      in_flight: The device is in flight. Nothing changed. Apply once it has landed.
       low_power: The battery is too low to store settings. Charge it first.
       expired: Nobody pressed within thirty seconds. Nothing changed.
-      timeout: The device did not say whether it saved. Check the settings it reads back before you save again.
+      timeout: The device did not say whether it applied the changes. Check the settings it reads back before you apply again.
       cancelled: Refused on the device. Nothing changed.
       refused_on_device: Refused on the device. Nothing changed.
       prompt_pending: The device is already asking a question. Answer it or wait thirty seconds.

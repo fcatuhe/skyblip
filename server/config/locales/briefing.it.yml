@@ -88,7 +88,7 @@ it:
       bravo_alarm_names:
         soft: Bravo basso + visivo
         loud: Bravo forte + visivo
-      save: Salva
+      save: Applica
       reset: Ripristina i valori predefiniti
       heard_setting: Impostazione
       heard_now: Ora
@@ -132,7 +132,7 @@ it:
       not_sent: "La segnalazione resta in attesa in questo browser e viene inviata appena torna online. Il tuo codice di assistenza è %{code}."
     browsers:
       title: Browser autorizzati
-      hint: "Questi browser possono cambiare le impostazioni del dispositivo e avviare aggiornamenti senza premere un pulsante sul dispositivo. Un browser entra nell'elenco quando premi per autorizzare il suo primo salvataggio o aggiornamento."
+      hint: "Questi browser possono cambiare le impostazioni del dispositivo e avviare aggiornamenti senza premere un pulsante sul dispositivo. Un browser entra nell'elenco quando premi per autorizzare la sua prima modifica o il suo primo aggiornamento."
       this_browser: questo browser
       unnamed: Un browser senza nome
       forget: Dimentica
@@ -269,7 +269,7 @@ it:
       guide_go: È il tuo primo Go? Leggi la guida ai primi passi.
       guide_bravo: È il tuo primo Bravo? Leggi la guida ai primi passi.
       try_again: Riprova
-      save: Salva
+      save: Applica
       later: Più tardi
       done: Fatto
       set_now: Imposta ora
@@ -303,7 +303,7 @@ it:
       write_failed: "L'unità ha rifiutato il file. Scollega il dispositivo, ricollegalo e riprova:"
       not_verified: "Briefing non ha potuto confermare il nuovo firmware. Verifica di aver scelto il dispositivo giusto e riprova."
       failed: "Qualcosa non ha funzionato:"
-      save_dropped: "Il collegamento si è interrotto prima che il dispositivo salvasse. Non è cambiato nulla. Imposta l'aeromobile più tardi, nella pagina del dispositivo."
+      save_dropped: "Il collegamento si è interrotto prima che il dispositivo applicasse l'impostazione. Non è cambiato nulla. Imposta l'aeromobile più tardi, nella pagina del dispositivo."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -348,7 +348,7 @@ it:
       refused: "Il dispositivo ha rifiutato:"
     glass:
       lamp: Il LED sopra il pulsante lampeggia rapidamente in verde.
-      remembers: "L'autorizzazione aggiunge anche questo browser all'elenco di quelli autorizzati. I prossimi salvataggi e aggiornamenti non richiederanno di premere il pulsante. Puoi dimenticare il browser da questa pagina."
+      remembers: "L'autorizzazione aggiunge anche questo browser all'elenco di quelli autorizzati. Le prossime modifiche e i prossimi aggiornamenti non richiederanno di premere il pulsante. Puoi dimenticare il browser da questa pagina."
     figures:
       go_reset: "Uno skyBlip Go visto di fronte, una freccia sul lato sinistro indica RESET, il più alto dei due pulsanti laterali."
       reset_twice: RESET, due volte
@@ -409,8 +409,8 @@ it:
       motion_sensor_needs: il sensore di movimento richiede il suo firmware
       motion_sensor_banner: "Il sensore di movimento non ha il firmware, quindi la pallina dello sbandometro è disattivata. Il tuo dispositivo usa %{running}."
       save_count:
-        one: Salva 1 modifica
-        other: "Salva %{count} modifiche"
+        one: Applica 1 modifica
+        other: "Applica %{count} modifiche"
       default: "Valore predefinito: %{value}"
       heard: "Bravo riceve %{aircraft}."
       heard_same: "Bravo riceve %{aircraft}, come impostato."
@@ -498,11 +498,11 @@ it:
       recovering: "Il dispositivo ora è un'unità USB chiamata TECHOBOOT. Se lo schermo mostra PUSH THE BUTTON TO START IT, premi una volta. Copiaci il file .uf2 o premi RESET per tornare a skyBlip. Nel frattempo non trasmette nulla."
       recovering_bravo: "Il dispositivo ora è un'unità USB chiamata X1, con il LED sopra il pulsante bianco. Copiaci il file .uf2. Nel frattempo non trasmette nulla."
     set_notices:
-      saved: Salvato sul dispositivo.
-      in_flight: Il dispositivo è in volo. Nulla è cambiato. Salva dopo l'atterraggio.
+      saved: Applicato sul dispositivo.
+      in_flight: Il dispositivo è in volo. Nulla è cambiato. Applica dopo l'atterraggio.
       low_power: La batteria è troppo scarica per memorizzare le impostazioni. Ricaricala prima.
       expired: Nessuno ha premuto entro trenta secondi. Nulla è cambiato.
-      timeout: Il dispositivo non ha comunicato se ha salvato. Controlla le impostazioni che rimanda prima di salvare di nuovo.
+      timeout: Il dispositivo non ha comunicato se ha applicato le modifiche. Controlla le impostazioni che rimanda prima di applicare di nuovo.
       cancelled: Rifiutato sul dispositivo. Nulla è cambiato.
       refused_on_device: Rifiutato sul dispositivo. Nulla è cambiato.
       prompt_pending: Il dispositivo sta già facendo una domanda. Rispondi o attendi trenta secondi.

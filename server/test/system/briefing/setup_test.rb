@@ -36,7 +36,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
       select "Glider", from: "Aircraft type"
       fill_in "Callsign", with: "F-CABC"
-      click_button "Save"
+      click_button "Apply"
       assert_text "Go 000003 is ready. Its settings stay on its page."
       assert_link "Set up a Bravo", href: "/briefing/setup?for=go-000003"
       assert_link "New to the Go? Read its first steps.", href: "/go-first-steps"
@@ -197,7 +197,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       fill_in "ADS-B address", with: "3c6586"
       screen "40-bravo-then-go-set-now"
 
-      click_button "Save"
+      click_button "Apply"
       assert_text "Your Tango is ready: Go 000003 shows the ADS-B traffic Bravo 5C1D hears."
       assert_equal 0x3c6586, page.evaluate_script("#{unit("Go 000003")}.stored.aircraft_address")
     end
@@ -603,10 +603,10 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       click_button "Connect"
       find("summary", text: "Know its address already? Enter it now").click
       fill_in "ADS-B address", with: "3c6586"
-      click_button "Save"
+      click_button "Apply"
       assert_selector ".glass-prompt", visible: true
       page.execute_script("#{unit("Bravo 5C1D")}.drop()")
-      assert_selector ".unit-message", text: "The connection dropped before the device saved. Nothing changed. Set the aircraft later, on the device's page."
+      assert_selector ".unit-message", text: "The connection dropped before the device applied it. Nothing changed. Set the aircraft later, on the device's page."
       click_button "Done"
       assert_text "Bravo 5C1D is ready."
     end

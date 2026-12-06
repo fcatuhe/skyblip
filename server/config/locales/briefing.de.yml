@@ -88,7 +88,7 @@ de:
       bravo_alarm_names:
         soft: Bravo leise + optisch
         loud: Bravo laut + optisch
-      save: Speichern
+      save: Übernehmen
       reset: Standardwerte wiederherstellen
       heard_setting: Einstellung
       heard_now: Jetzt
@@ -132,7 +132,7 @@ de:
       not_sent: "Der Bericht bleibt im Browser und wird gesendet, sobald er online ist. Ihr Supportcode lautet %{code}."
     browsers:
       title: Vertrauenswürdige Browser
-      hint: "Diese Browser können Einstellungen ändern und Updates starten, ohne dass Sie die Gerätetaste drücken. Ein Browser kommt in die Liste, sobald Sie sein erstes Speichern oder Update am Gerät bestätigen."
+      hint: "Diese Browser können Einstellungen ändern und Updates starten, ohne dass Sie die Gerätetaste drücken. Ein Browser kommt in die Liste, sobald Sie seine erste Änderung oder sein erstes Update am Gerät bestätigen."
       this_browser: dieser Browser
       unnamed: Unbenannter Browser
       forget: Entfernen
@@ -269,7 +269,7 @@ de:
       guide_go: Neu bei Go? Lesen Sie die ersten Schritte.
       guide_bravo: Neu bei Bravo? Lesen Sie die ersten Schritte.
       try_again: Erneut versuchen
-      save: Speichern
+      save: Übernehmen
       later: Später
       done: Fertig
       set_now: Jetzt einstellen
@@ -303,7 +303,7 @@ de:
       write_failed: "Das Laufwerk hat die Datei abgelehnt. Ziehen Sie das Kabel ab, schließen Sie es wieder an und versuchen Sie es erneut:"
       not_verified: "Briefing konnte die neue Firmware nicht bestätigen. Prüfen Sie, ob Sie das richtige Gerät ausgewählt haben, und versuchen Sie es erneut."
       failed: "Ein Fehler ist aufgetreten:"
-      save_dropped: "Die Verbindung ist abgebrochen, bevor das Gerät gespeichert hat. Es wurde nichts geändert. Stellen Sie das Luftfahrzeug später auf der Geräteseite ein."
+      save_dropped: "Die Verbindung ist abgebrochen, bevor das Gerät die Einstellung übernommen hat. Es wurde nichts geändert. Stellen Sie das Luftfahrzeug später auf der Geräteseite ein."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -348,7 +348,7 @@ de:
       refused: "Das Gerät hat die Anfrage abgelehnt:"
     glass:
       lamp: Die LED über der Taste blinkt schnell grün.
-      remembers: "Wenn Sie zustimmen, wird der Browser auch als vertrauenswürdig eingestuft. Beim nächsten Speichern oder Aktualisieren brauchen Sie keine Taste zu drücken. Auf dieser Seite können Sie den Browser entfernen."
+      remembers: "Wenn Sie zustimmen, wird der Browser auch als vertrauenswürdig eingestuft. Bei der nächsten Änderung oder Aktualisierung brauchen Sie keine Taste zu drücken. Auf dieser Seite können Sie den Browser entfernen."
     figures:
       go_reset: "Ein skyBlip Go von vorn. Links zeigt ein Pfeil auf RESET, die obere der beiden Tasten an der Seite."
       reset_twice: RESET, zweimal
@@ -409,8 +409,8 @@ de:
       motion_sensor_needs: Der Bewegungssensor braucht seine Firmware
       motion_sensor_banner: "Dem Bewegungssensor fehlt die Firmware. Die Libelle ist deshalb aus. Auf Ihrem Gerät läuft %{running}."
       save_count:
-        one: 1 Änderung speichern
-        other: "%{count} Änderungen speichern"
+        one: 1 Änderung übernehmen
+        other: "%{count} Änderungen übernehmen"
       default: "Standard: %{value}"
       heard: "Bravo empfängt %{aircraft}."
       heard_same: "Bravo empfängt wie eingestellt %{aircraft}."
@@ -498,11 +498,11 @@ de:
       recovering: "Das Gerät ist jetzt ein USB-Laufwerk namens TECHOBOOT. Zeigt das Display PUSH THE BUTTON TO START IT, drücken Sie die Taste einmal. Kopieren Sie die .uf2-Datei auf das Laufwerk oder drücken Sie RESET, um zu skyBlip zurückzukehren. Das Gerät sendet in der Zwischenzeit nichts."
       recovering_bravo: "Das Gerät ist jetzt ein USB-Laufwerk namens X1, und die LED über der Taste leuchtet weiß. Kopieren Sie die .uf2-Datei auf das Laufwerk. Das Gerät sendet in der Zwischenzeit nichts."
     set_notices:
-      saved: Auf dem Gerät gespeichert.
-      in_flight: Das Gerät ist im Flug. Nichts wurde geändert. Speichern Sie nach der Landung.
+      saved: Auf dem Gerät übernommen.
+      in_flight: Das Gerät ist im Flug. Nichts wurde geändert. Übernehmen Sie nach der Landung.
       low_power: Der Akkustand ist zu niedrig, um Einstellungen zu speichern. Laden Sie zuerst den Akku.
       expired: Innerhalb von dreißig Sekunden wurde keine Taste gedrückt. Nichts wurde geändert.
-      timeout: Das Gerät hat nicht gemeldet, ob es gespeichert hat. Prüfen Sie die Einstellungen, die es zurückmeldet, bevor Sie erneut speichern.
+      timeout: Das Gerät hat nicht gemeldet, ob es die Änderungen übernommen hat. Prüfen Sie die Einstellungen, die es zurückmeldet, bevor Sie erneut übernehmen.
       cancelled: Am Gerät abgelehnt. Nichts wurde geändert.
       refused_on_device: Am Gerät abgelehnt. Nichts wurde geändert.
       prompt_pending: Das Gerät zeigt bereits eine Anfrage. Antworten Sie darauf oder warten Sie dreißig Sekunden.
