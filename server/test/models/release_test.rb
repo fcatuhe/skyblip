@@ -22,7 +22,7 @@ class ReleaseTest < ActiveSupport::TestCase
     stable = release("v0.1.0", name: nil, assets: %w[skyblip-go-0.1.0.signed.bin skyblip-go-0.1.0.full.signed.bin SHA256SUMS evil.js])
 
     assert_equal "v0.1.0", stable.name
-    assert_equal "release", stable.channel
+    assert_equal "release", stable.track
     assert_equal %w[skyblip-go-0.1.0.signed.bin skyblip-go-0.1.0.full.signed.bin], stable.firmware_files
   end
 
@@ -64,18 +64,27 @@ class ReleaseTest < ActiveSupport::TestCase
     assert_empty Release.installers([ branch ])
   end
 
-  test "a USB install for development builds offers the usual choice first, then every development build newest first" do
+  test "a USB install from the development channel chooses the newest main build first, then lists every development build and the release" do
     older_stable = release("v0.0.9", committed_at: "2026-09-01T00:00:00Z", assets: %w[skyblip-go-0.0.9.uf2])
     stable = release("v0.1.0", committed_at: "2026-10-01T00:00:00Z", assets: %w[skyblip-go-0.1.0.uf2])
     candidate = release("v0.2.0-rc1", prerelease: true, committed_at: "2026-10-12T00:00:00Z", assets: %w[skyblip-go-0.2.0-rc1.uf2])
     main = release("dev-1005", prerelease: true, committed_at: "2026-10-14T00:00:00Z", assets: %w[skyblip-go-dev-1005.uf2 skyblip-bravo-dev-1005.uf2])
     branch = release("dev-1010-feat-x", prerelease: true, committed_at: "2026-10-15T00:00:00Z", assets: %w[skyblip-go-dev-1010-feat-x.uf2])
 
-    installers = Release.installers([ older_stable, stable, candidate, main, branch ], development: true)
+    installers = Release.installers([ older_stable, stable, candidate, main, branch ], channel: "development")
 
-    assert_equal %w[v0.1.0 dev-1010-feat-x dev-1005], installers.fetch("go").map { |release, _file| release.tag }
+    assert_equal %w[dev-1005 dev-1010-feat-x v0.1.0], installers.fetch("go").map { |release, _file| release.tag }
     assert_equal %w[dev-1005], installers.fetch("bravo").map { |release, _file| release.tag }
-    assert_equal [ "dev-1010-feat-x" ], Release.installers([ branch ], development: true).fetch("go").map { |release, _file| release.tag }
+    assert_equal [ "dev-1010-feat-x" ], Release.installers([ branch ], channel: "development").fetch("go").map { |release, _file| release.tag }
+  end
+
+  test "a USB install from the beta channel chooses the newest beta past the release, then the release" do
+    stable = release("v0.1.0", committed_at: "2026-10-01T00:00:00Z", assets: %w[skyblip-go-0.1.0.uf2])
+    passed = release("v0.1.0-beta.1", prerelease: true, committed_at: "2026-09-20T00:00:00Z", assets: %w[skyblip-go-0.1.0-beta.1.uf2])
+    beta = release("v0.2.0-beta.1", prerelease: true, committed_at: "2026-10-12T00:00:00Z", assets: %w[skyblip-go-0.2.0-beta.1.uf2])
+
+    assert_equal %w[v0.2.0-beta.1 v0.1.0], Release.installers([ passed, stable, beta ], channel: "beta").fetch("go").map { |release, _file| release.tag }
+    assert_equal %w[v0.1.0], Release.installers([ passed, stable, beta ]).fetch("go").map { |release, _file| release.tag }
   end
 
   test "a build is offered by when its commit was made, not by when its run published it" do
@@ -111,15 +120,15 @@ class ReleaseTest < ActiveSupport::TestCase
     assert_equal %w[v0.2.0 dev-1010-feat-x dev-1005], Release.shelf([ older_stable, main, candidate, branch, newer_stable ]).map(&:tag)
   end
 
-  test "a beta unit is also offered every beta build newer than the latest release" do
-    passed = release("v0.2.0-beta.1", prerelease: true, committed_at: "2026-10-05T00:00:00Z")
+  test "the shelf offers every beta build newer than the latest release, and Briefing knows the build of every beta" do
+    passed = release("v0.2.0-beta.1", name: "skyBlip beta 0.2.0+990", prerelease: true, committed_at: "2026-10-05T00:00:00Z")
     stable = release("v0.2.0", committed_at: "2026-10-10T00:00:00Z")
-    first = release("v0.3.0-beta.1", prerelease: true, committed_at: "2026-10-12T00:00:00Z")
+    first = release("v0.3.0-beta.1", name: "skyBlip beta 0.3.0+1001", prerelease: true, committed_at: "2026-10-12T00:00:00Z")
     second = release("v0.3.0-beta.2", prerelease: true, committed_at: "2026-10-13T00:00:00Z")
     main = release("dev-1005", prerelease: true, committed_at: "2026-10-14T00:00:00Z")
 
-    assert_equal %w[v0.3.0-beta.2 v0.3.0-beta.1 v0.2.0 dev-1005], Release.shelf([ passed, main, first, stable, second ], betas: true).map(&:tag)
-    assert_equal %w[v0.2.0 dev-1005], Release.shelf([ passed, main, first, stable, second ]).map(&:tag)
+    assert_equal %w[v0.3.0-beta.2 v0.3.0-beta.1 v0.2.0 dev-1005], Release.shelf([ passed, main, first, stable, second ]).map(&:tag)
+    assert_equal %w[0.2.0+990 0.3.0+1001], Release.beta_builds([ passed, main, first, stable, second ])
   end
 
   test "a beta is signed like a release and named by its tag, but is never the stable release" do
@@ -127,8 +136,17 @@ class ReleaseTest < ActiveSupport::TestCase
 
     assert beta.beta?
     assert_not beta.stable?
-    assert_equal [ "release", "88A4BEF5", "0.3.0-beta.1" ], [ beta.channel, beta.key, beta.version ]
+    assert_equal [ "beta", "88A4BEF5", "0.3.0-beta.1" ], [ beta.track, beta.key, beta.version ]
     assert_not release("v0.3.0").beta?
+  end
+
+  test "every release names its build in its title, and one from before has none" do
+    assert_equal "0.8.2+3014", release("v0.8.2", name: "skyBlip 0.8.2+3014").build
+    assert_equal "0.8.3+3246", release("v0.8.3-beta.1", name: "skyBlip beta 0.8.3+3246").build
+    assert_equal "0.8.3+3315", release("dev-3315", name: "skyBlip dev 0.8.3+3315").build
+    assert_nil release("v0.8.1", name: "v0.8.1").build
+    assert release("dev-1010-feat-x").branch?
+    assert_not release("dev-1010").branch?
   end
 
   test "the firmware shelf lists every base image newest first, then every full one" do
@@ -188,7 +206,7 @@ class ReleaseTest < ActiveSupport::TestCase
 
     changelog = Release.changelog([ stable, branch, silent, main ], :en)
 
-    assert_equal [ [ "0.1.0+1005", "development" ], [ "0.2.0", "release" ] ], changelog.map { |release, _| [ release.version, release.channel ] }
+    assert_equal [ [ "0.1.0+1005", "development" ], [ "0.2.0", "release" ] ], changelog.map { |release, _| [ release.version, release.track ] }
     assert_equal [ [ "ui: draw traffic" ], [ "The alarm warbles." ] ], changelog.map { |_, changes| changes.map(&:text) }
   end
 

@@ -15,7 +15,7 @@ namespace {
 constexpr const char* kStoredKeys[] = {
     ConfigLinkService::kSettingsKey, ConfigLinkService::kBrowsersKey,
     ConfigLinkService::kUpdateKey,   ConfigLinkService::kPriorSettingsKey,
-    ConfigLinkService::kReportKey,
+    ConfigLinkService::kReportKey,   ConfigLinkService::kChannelKey,
 };
 
 }

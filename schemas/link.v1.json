@@ -31,7 +31,9 @@
         {"name": "paired_tag", "number": 15, "type": "unsigned"},
         {"name": "flarm_id", "number": 16, "type": "unsigned"},
         {"name": "panel_drive", "number": 17, "type": "enum", "enum": "panel_drive"},
-        {"name": "power_switch", "number": 18, "type": "enum", "enum": "power_switch"}
+        {"name": "power_switch", "number": 18, "type": "enum", "enum": "power_switch"},
+        {"name": "firmware_channel", "number": 19, "type": "enum", "enum": "firmware_channel"},
+        {"name": "firmware_channel_at", "number": 20, "type": "unsigned"}
       ]
     },
     {
@@ -606,6 +608,15 @@
       "values": [
         {"name": "button", "code": 0, "mirrors": "Button"},
         {"name": "cable", "code": 1, "mirrors": "Cable"}
+      ]
+    },
+    "firmware_channel": {
+      "mirrors": {"type": "dfu::Channel", "header": "core/dfu/channel.h"},
+      "values": [
+        {"name": "none", "code": 0, "mirrors": "None"},
+        {"name": "release", "code": 1, "mirrors": "Release"},
+        {"name": "beta", "code": 2, "mirrors": "Beta"},
+        {"name": "development", "code": 3, "mirrors": "Development"}
       ]
     },
     "units": {

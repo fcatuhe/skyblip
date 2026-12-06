@@ -5,7 +5,7 @@ import { readSetting, settingsFrame, showSetting } from "#skyblip/settings"
 import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, startedText, trackOf } from "controllers/briefing/facts"
 import { labelOf, shownIn } from "controllers/briefing/fields"
 import { heardRow, heardView, proposedIn } from "controllers/briefing/heard"
-import { offerNewest, shelfIn } from "controllers/briefing/shelf"
+import { betasIn, offerNewest, planFor, shelfIn } from "controllers/briefing/shelf"
 import { browserRow } from "controllers/briefing/browsers"
 import { inNotes, inSection } from "controllers/briefing/notices"
 import { span } from "controllers/briefing/span"
@@ -25,7 +25,7 @@ const CAPTURE_TICK_MS = 30_000
 
 export default class extends Controller {
   static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerAction", "offline", "lastRead", "connect", "reconnect",
-                    "settings", "fields", "default", "setOnGo", "heard", "heardText", "heardChanges", "heardRows", "heardUse", "flarmHeard", "flarmHeardText", "flarmHeardUse", "save", "reset", "settingsMessage", "firmwareRow", "firmware", "terminalRow",
+                    "settings", "fields", "default", "setOnGo", "heard", "heardText", "heardChanges", "heardRows", "heardUse", "flarmHeard", "flarmHeardText", "flarmHeardUse", "save", "reset", "settingsMessage", "channelSection", "firmwareRow", "firmware", "terminalRow",
                     "capture", "captureState", "captureFields", "captureProfile", "captureArm", "captureStop", "captureMessage",
                     "captureSendSection", "captureSend", "captureProgress", "captureProgressBar", "captureProgressText", "captureSendMessage",
                     "report", "reportMessage",
@@ -200,7 +200,7 @@ export default class extends Controller {
     this.#protocols(linked, state)
     const settling = !page && state?.image?.state === "probation"
     this.menuTarget.hidden = !unit || settling || (working && !(page && PROMPTS[state.task]))
-    this.disconnectTarget.hidden = !linked
+    this.disconnectTarget.hidden = !linked || settling || working
     this.reconnectTargets.forEach(button => (button.hidden = !state?.refusedOnDevice))
     this.#offline(unit, linked || state?.phase === "rebooting")
     const activated = page && linked && this.#activated()
@@ -216,11 +216,17 @@ export default class extends Controller {
     this.#report(unit, state)
     this.#browsers(unit, state)
     this.#glass(unit, asking)
-    if (linked) offerNewest(unit, shelfIn(this.element))?.then(() => this.#render())
+    if (linked) offerNewest(unit, shelfIn(this.element), this.betas)?.then(() => this.#render())
+  }
+
+  get betas() {
+    const known = betasIn(shelfIn(this.element))
+    if (known) this.fleet.knowBetas(known)
+    return this.fleet.betas
   }
 
   #facts(unit, state) {
-    const facts = unit ? factsOf(unit) : [say("words.not_met")]
+    const facts = unit ? factsOf(unit, this.betas) : [say("words.not_met")]
     const airborne = state?.status?.flight === "airborne" ? say("words.flight.airborne") : null
     this.factsTarget.replaceChildren(...facts.flatMap((fact, index) => {
       const item = Object.assign(document.createElement("span"), { textContent: fact })
@@ -309,14 +315,14 @@ export default class extends Controller {
     const shown = Boolean(news || motionSensor) && !quiet
     this.bannerTarget.hidden = !shown
     this.bannerActionTarget.hidden = !linked
-    const running = runningName(unit?.state?.running ?? unit?.record.running, trackOf(unit?.state?.image) ?? unit?.record.track)
+    const running = runningName(unit?.state?.running ?? unit?.record.running, trackOf(unit?.state, this.betas) ?? unit?.record.track)
     if (shown) this.bannerTextTarget.textContent = motionSensor ? say("words.motion_sensor_banner", { running }) : say("words.update_banner", { version: news, running })
   }
 
   #firmwareRow(state, linked) {
     this.firmwareRowTarget.hidden = !linked
     if (!linked) return
-    const version = running(state.running, trackOf(state.image))
+    const version = running(state.running, trackOf(state, this.betas))
     const news = state.motionSensorWithoutFirmware ? say("words.motion_sensor_needs") : state.upgrade === true ? say("words.firmware_out", { version: imageName(state.file) }) :
       state.upgrade === false ? say("words.firmware_current") : null
     this.firmwareTarget.textContent = [version, news].filter(Boolean).join(" · ")
@@ -346,6 +352,7 @@ export default class extends Controller {
     this.settingsMessageTarget.classList.toggle("is-good", state?.notice?.key === "saved")
     if (!linked || !settings) return
     if (settings !== this.shown) this.#fill(settings)
+    this.#channelSections()
     this.#setOnGo(state.goAlarm ?? null)
     const { sounds, onBravo } = this.#alarmOn(state)
     for (const option of this.settingsTarget.querySelectorAll("option[data-sounds]")) {
@@ -372,6 +379,14 @@ export default class extends Controller {
     for (const note of this.defaultTargets) this.#default(note, edited, defaults)
     this.#heard(state.status?.ownTransponder, edited)
     this.#flarmHeard(state.status?.ownFlarm ?? null, edited)
+  }
+
+  #channelSections() {
+    const { channel } = planFor(this.unit, shelfIn(this.element), this.betas)
+    for (const section of this.channelSectionTargets) {
+      section.hidden = !section.dataset.channels.split(" ").includes(channel)
+      for (const field of section.querySelectorAll(".field")) field.querySelector("[name]").disabled = section.hidden || field.hidden
+    }
   }
 
   #flarmHeard(heard, edited) {
@@ -509,7 +524,8 @@ export default class extends Controller {
 
   #edited() {
     const { elements } = this.settingsTarget
-    return Object.fromEntries(Object.keys(this.shown ?? {}).filter(key => elements[key]).map(key => [key, readSetting(elements[key])]))
+    return Object.fromEntries(Object.keys(this.shown ?? {}).filter(key => elements[key] && !elements[key].closest("[data-channels][hidden]"))
+      .map(key => [key, readSetting(elements[key])]))
   }
 
   #default(note, edited, defaults) {

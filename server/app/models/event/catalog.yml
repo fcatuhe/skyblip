@@ -55,9 +55,15 @@ device.drop_reported:
 device.read:
   group: Devices
   from: browser
-  keys: [product, variant, version, release, device_id, bluetooth_tag, running, track, image, key, bootloader_keys, imu, panel, settings, swap_powered, trust, activated, flight, battery_percent, charging, power_level]
-  says: Once a connection has learned it, what the device runs and holds, its identity as its identity frame states it, product, variant, version, release build, DEVICEID and Bluetooth tag, absent on firmware without the frame, then its firmware, track, image state, the first four bytes of the signing key it runs as `key`, those of each key its bootloader verifies as `bootloader_keys`, motion sensor firmware, the 21 bytes a Go's e-paper panel answers from its ID registers 0x2D and 0x2E as `panel`, absent on a Bravo and on firmware without the key, settings fallback, whether it trusts this browser, whether it is activated, its flight state and its battery.
+  keys: [product, variant, version, release, device_id, bluetooth_tag, running, track, image, key, bootloader, bootloader_keys, channel, channel_from, imu, panel, settings, swap_powered, trust, activated, flight, battery_percent, charging, power_level]
+  says: Once a connection has learned it, what the device runs and holds, its identity as its identity frame states it, product, variant, version, release build, DEVICEID and Bluetooth tag, absent on firmware without the frame, then its firmware, its track, `release`, `beta` or `development` (`beta` only since firmware channels, a beta read as `release` before), image state, the first four bytes of the signing key it runs as `key`, its bootloader, `production` or `development`, and the first four bytes of each key it verifies as `bootloader_keys`, the firmware channel it follows and where Briefing read it, `unit` when the unit holds it, `browser` when the browser chose it for firmware that cannot hold it, `track` when nobody chose, absent before the settings arrive, motion sensor firmware, the 21 bytes a Go's e-paper panel answers from its ID registers 0x2D and 0x2E as `panel`, absent on a Bravo and on firmware without the key, settings fallback, whether it trusts this browser, whether it is activated, its flight state and its battery.
   answers: Which firmware the fleet runs, how many units fell back on their settings or hold a reverted image, and what a unit was like when its pilot asked for help.
+device.channel_chosen:
+  group: Devices
+  from: browser
+  keys: [from, to, track, bootloader, held, device_id]
+  says: The pilot chose a firmware channel on the Channel page, `release`, `beta` or `development`, `from` the one the page showed, with the track the unit runs, its bootloader, whether its firmware holds the channel, `held`, or the browser keeps it until it does, and the unit's DEVICEID, which the server records the choice under.
+  answers: Who joins and leaves the beta and the development builds, and how many choices wait for firmware that holds them.
 device.noticed:
   group: Devices
   from: browser
@@ -68,7 +74,7 @@ device.task_started:
   group: Devices
   from: browser
   keys: [task, profile, version, full, key, sha, advice, upgrade]
-  says: The app asked a device to do something that needs its approval, an install, a recovery, a settings save or a capture, with for a capture the `profile`, `full`, `power_run`, `flight_run`, `mode_s` or `stop`, and for an install the version, whether the file is the full image, the first four bytes of the key that signed it as `key`, the first eight bytes of its SHA-256 as `sha`, the image the device needs and whether it is newer.
+  says: The app asked a device to do something that needs its approval, an install, a recovery, a settings save, a channel the unit holds or a capture, with for a capture the `profile`, `full`, `power_run`, `flight_run`, `mode_s` or `stop`, and for an install the version, whether the file is the full image, the first four bytes of the key that signed it as `key`, the first eight bytes of its SHA-256 as `sha`, the image the device needs and whether it is newer.
   answers: How often pilots install, save settings or arm a capture, and with which files.
 device.task_ended:
   group: Devices
@@ -211,10 +217,6 @@ unit.variant_changed:
   group: Units
   says: A unit was read or signed on another variant than the one before, `from` and `to`, such as a Go+ that boots as a Go, with the firmware it ran and the `source`, `read` from a browser that any browser can post, or `attested` by the unit. An activated unit's variant changes only from an attestation.
   answers: Which units lost or gained a part between two connections, a Plus reading as a Go being the sign of a part that stopped answering its probe.
-unit.beta_chosen:
-  group: Units
-  says: An admin, `by_id`, put a unit in the beta or took it out, `beta`. The briefing offers a beta unit the beta builds, production-signed pre-releases tagged `vX.Y.Z-beta.N`, and the beta settings.
-  answers: Which units test a release before pilots get it, and who chose them.
 unit_key.promoted:
   group: Units
   says: An admin, `by_id`, made a pending key the active one of a unit.
