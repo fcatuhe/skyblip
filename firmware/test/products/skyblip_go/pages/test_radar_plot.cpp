@@ -128,6 +128,23 @@ TEST_CASE("radar page: a leader line runs the minute ahead of the target, out to
     CHECK(running_out.get_pixel(kPlotX, 0));
 }
 
+TEST_CASE("radar page: a target faster than any aircraft still runs its leader to the rim") {
+    RadarTarget fast[1] = {{kMetresPerNm / 2, 0, 0, Level::None, 0, false, 100000, 0}};
+    RadarTarget absurd[1] = {{kMetresPerNm / 2, 0, 0, Level::None, 0, false, 16000000, 0}};
+    RadarSnapshot snapshot = one_target(fast);
+    snapshot.range_step = 0;
+    const Glass plausible = radar(snapshot);
+    snapshot.targets = absurd;
+    const Glass implausible = radar(snapshot);
+
+    int differing = 0;
+    for (int y = 0; y < kGlassHeight; y++)
+        for (int x = 0; x < kGlassWidth; x++)
+            if (plausible.get_pixel(x, y) != implausible.get_pixel(x, y)) differing++;
+    CHECK(differing == 0);
+    CHECK(ink_in(implausible, kPlotX - 1, 10, kPlotX + 2, 40) > 0);
+}
+
 TEST_CASE("radar page: a formation is own-ship, counted by quadrant" *
           doctest::test_suite("main")) {
     RadarTarget flight[4] = {
