@@ -118,6 +118,7 @@ enum class Reason : uint8_t {
     UnknownProtocol = 62,
     WindowClosed = 63,
     NotOwnFlarm = 64,
+    Alarm = 65,
 };
 
 namespace acknowledgement_key {
@@ -165,6 +166,7 @@ enum : uint32_t {
     kNoTx = 12,
     kOwnFlarm = 13,
     kCharged = 14,
+    kScreenTest = 15,
 };
 }
 

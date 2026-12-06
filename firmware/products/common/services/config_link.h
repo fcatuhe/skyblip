@@ -65,6 +65,10 @@ class ConfigLinkService : public runtime::Service {
     void install();
 
    private:
+    bool screen_capture_open() const {
+        return context_.state.capture.armed &&
+               context_.diagnostics.profile() == diagnostics::Profile::Screen;
+    }
     void publish_identity(uint32_t now_ms);
     void advertise(uint32_t now_ms);
     void place_unlock(uint32_t now_ms);

@@ -2,6 +2,7 @@
 #include <cstdint>
 
 #include "core/comms/peer.h"
+#include "core/comms/screen_test.h"
 #include "core/dfu/update.h"
 #include "core/events/input.h"
 #include "core/events/link.h"
@@ -52,6 +53,20 @@ constexpr bool on_the_wire(dfu::ImageState value) {
         case dfu::ImageState::Probation:
         case dfu::ImageState::Reverted:
         case dfu::ImageState::Refused:
+            return true;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(comms::ScreenTestStep value) {
+    switch (value) {
+        case comms::ScreenTestStep::None:
+        case comms::ScreenTestStep::Electrical:
+        case comms::ScreenTestStep::Stock:
+        case comms::ScreenTestStep::Held:
+        case comms::ScreenTestStep::Split:
+        case comms::ScreenTestStep::Vcom:
+        case comms::ScreenTestStep::Lilygo:
             return true;
     }
     return false;
@@ -284,6 +299,15 @@ static_assert(code(dfu::ImageState::Probation) == 1, "image_state probation");
 static_assert(code(dfu::ImageState::Reverted) == 2, "image_state reverted");
 static_assert(code(dfu::ImageState::Refused) == 3, "image_state refused");
 static_assert(on_the_wire(dfu::ImageState::Confirmed), "image_state");
+
+static_assert(code(comms::ScreenTestStep::None) == 0, "screen_test_step none");
+static_assert(code(comms::ScreenTestStep::Electrical) == 1, "screen_test_step electrical");
+static_assert(code(comms::ScreenTestStep::Stock) == 2, "screen_test_step stock");
+static_assert(code(comms::ScreenTestStep::Held) == 3, "screen_test_step held");
+static_assert(code(comms::ScreenTestStep::Split) == 4, "screen_test_step split");
+static_assert(code(comms::ScreenTestStep::Vcom) == 5, "screen_test_step vcom");
+static_assert(code(comms::ScreenTestStep::Lilygo) == 6, "screen_test_step lilygo");
+static_assert(on_the_wire(comms::ScreenTestStep::None), "screen_test_step");
 
 static_assert(code(gnss::FixReject::None) == 0, "reject NONE");
 static_assert(code(gnss::FixReject::NoSolution) == 1, "reject NO SOLUTION");

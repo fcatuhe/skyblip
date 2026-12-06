@@ -438,22 +438,92 @@ Level level() {
     return value;
 }
 
+PanelRegister panel_register() {
+    PanelRegister value{};
+    value.which = 0x2D;
+    value.length = 11;
+    value.bytes[2] = 0x04;
+    value.bytes[6] = 0x40;
+    value.answered = true;
+    return value;
+}
+
+PanelLoad panel_load() {
+    PanelLoad value{};
+    value.temperature_dc = -100;
+    value.lut_mode = 2;
+    value.vcom = 0x3C;
+    value.lut_crc = 0xBEEF;
+    value.busy_us = 1234;
+    value.settled = true;
+    value.answered = true;
+    return value;
+}
+
+PanelCrc panel_crc() {
+    PanelCrc value{};
+    value.crc_before = 0x1234;
+    value.crc_after = 0x5678;
+    value.answered = true;
+    return value;
+}
+
+PanelVariant panel_variant() {
+    PanelVariant value{};
+    value.variant = comms::ScreenTestStep::Held;
+    value.partials = 20;
+    value.full_busy_ms = 2600;
+    value.quickest_partial_ms = 360;
+    value.slowest_partial_ms = 412;
+    value.partials_busy_ms = 7400;
+    value.span_ms = 23500;
+    value.completed = true;
+    return value;
+}
+
+ScreenTest screen_test() {
+    ScreenTest value{};
+    value.outcome = ScreenTestOutcome::Alarm;
+    value.step = comms::ScreenTestStep::Split;
+    value.variants = 2;
+    value.span_ms = 61234;
+    return value;
+}
+
 std::vector<std::vector<uint8_t>> written() {
     const Instant at = vector_instant();
-    return {bytes_of(record_of(boot(), at)),      bytes_of(record_of(config(), at)),
-            bytes_of(record_of(gnss(), at)),      bytes_of(record_of(pps(), at)),
-            bytes_of(record_of(burst())),         bytes_of(record_of(dwell(), at)),
-            bytes_of(record_of(flight(), at)),    bytes_of(record_of(power(), at)),
-            bytes_of(record_of(barometer(), at)), bytes_of(record_of(motion(), at)),
-            bytes_of(record_of(contact(), at)),   bytes_of(record_of(link(), at)),
-            bytes_of(record_of(traffic(), at)),   bytes_of(record_of(write(), at)),
-            bytes_of(record_of(screen(), at)),    bytes_of(record_of(gap(), at)),
-            bytes_of(record_of(end(), at)),       bytes_of(record_of(duty(), at)),
-            bytes_of(record_of(hop(), at)),       bytes_of(record_of(loop(), at)),
-            bytes_of(record_of(adsb(), at)),      bytes_of(record_of(receiver(), at)),
-            bytes_of(record_of(reception(), at)), bytes_of(record_of(framing(), at)),
-            bytes_of(record_of(screening(), at)), bytes_of(record_of(drain(), at)),
-            bytes_of(record_of(level(), at))};
+    return {bytes_of(record_of(boot(), at)),
+            bytes_of(record_of(config(), at)),
+            bytes_of(record_of(gnss(), at)),
+            bytes_of(record_of(pps(), at)),
+            bytes_of(record_of(burst())),
+            bytes_of(record_of(dwell(), at)),
+            bytes_of(record_of(flight(), at)),
+            bytes_of(record_of(power(), at)),
+            bytes_of(record_of(barometer(), at)),
+            bytes_of(record_of(motion(), at)),
+            bytes_of(record_of(contact(), at)),
+            bytes_of(record_of(link(), at)),
+            bytes_of(record_of(traffic(), at)),
+            bytes_of(record_of(write(), at)),
+            bytes_of(record_of(screen(), at)),
+            bytes_of(record_of(gap(), at)),
+            bytes_of(record_of(end(), at)),
+            bytes_of(record_of(duty(), at)),
+            bytes_of(record_of(hop(), at)),
+            bytes_of(record_of(loop(), at)),
+            bytes_of(record_of(adsb(), at)),
+            bytes_of(record_of(receiver(), at)),
+            bytes_of(record_of(reception(), at)),
+            bytes_of(record_of(framing(), at)),
+            bytes_of(record_of(screening(), at)),
+            bytes_of(record_of(drain(), at)),
+            bytes_of(record_of(level(), at)),
+            bytes_of(record_of(panel_register(), at)),
+            bytes_of(record_of(panel_load(), at)),
+            bytes_of(record_of(panel_crc(), at)),
+            bytes_of(record_of(panel_variant(), at)),
+            bytes_of(record_of(screen_test(), at))};
 }
 
 }

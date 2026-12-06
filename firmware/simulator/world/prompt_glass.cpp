@@ -47,7 +47,8 @@ struct NamedProfile {
 constexpr NamedProfile kProfiles[] = {{"full", comms::CaptureProfile::Full},
                                       {"power_run", comms::CaptureProfile::PowerRun},
                                       {"flight_run", comms::CaptureProfile::FlightRun},
-                                      {"stop", comms::CaptureProfile::Stop}};
+                                      {"stop", comms::CaptureProfile::Stop},
+                                      {"screen", comms::CaptureProfile::Screen}};
 
 bool capture_detail(const char* argument, char* out) {
     const char* colon = std::strchr(argument, ':');

@@ -143,6 +143,12 @@ void ConfigService::set_own_transponder(const std::optional<comms::OwnTransponde
     if (changed && link_up()) push_status();
 }
 
+void ConfigService::set_screen_test(comms::ScreenTestStep step) {
+    const bool changed = step != screen_test_;
+    screen_test_ = step;
+    if (changed && link_up()) push_status();
+}
+
 void ConfigService::set_own_flarm(std::optional<uint32_t> flarm_id) {
     const bool changed = flarm_id != own_flarm_;
     own_flarm_ = flarm_id;

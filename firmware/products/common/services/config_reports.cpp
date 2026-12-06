@@ -57,6 +57,8 @@ int ConfigService::format_status(uint8_t* out, int capacity) {
     if (no_tx_ != timing::NoTx::None) writer.add_code(link::status_key::kNoTx, no_tx_);
     if (own_flarm_) writer.add_unsigned(link::status_key::kOwnFlarm, *own_flarm_);
     if (battery.charged) writer.add_boolean(link::status_key::kCharged, true);
+    if (screen_test_ != comms::ScreenTestStep::None)
+        writer.add_code(link::status_key::kScreenTest, screen_test_);
     return writer.finish();
 }
 

@@ -3,6 +3,7 @@
 
 #include "core/comms/diagnostics.h"
 #include "core/comms/peer.h"
+#include "core/comms/screen_test.h"
 #include "core/dfu/update.h"
 #include "core/flight/state.h"
 #include "core/gnss/acquisition.h"
@@ -318,6 +319,7 @@ constexpr bool on_the_wire(comms::CaptureProfile value) {
         case comms::CaptureProfile::FlightRun:
         case comms::CaptureProfile::Stop:
         case comms::CaptureProfile::ModeS:
+        case comms::CaptureProfile::Screen:
             return true;
     }
     return false;
@@ -374,6 +376,21 @@ constexpr bool on_the_wire(timing::NoTx value) {
         case timing::NoTx::Held:
             return true;
         case timing::NoTx::None:
+            return false;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(comms::ScreenTestStep value) {
+    switch (value) {
+        case comms::ScreenTestStep::Electrical:
+        case comms::ScreenTestStep::Stock:
+        case comms::ScreenTestStep::Held:
+        case comms::ScreenTestStep::Split:
+        case comms::ScreenTestStep::Vcom:
+        case comms::ScreenTestStep::Lilygo:
+            return true;
+        case comms::ScreenTestStep::None:
             return false;
     }
     return false;
@@ -540,6 +557,7 @@ static_assert(code(comms::CaptureProfile::PowerRun) == 1, "capture_profile power
 static_assert(code(comms::CaptureProfile::FlightRun) == 2, "capture_profile flight_run");
 static_assert(code(comms::CaptureProfile::Stop) == 3, "capture_profile stop");
 static_assert(code(comms::CaptureProfile::ModeS) == 4, "capture_profile mode_s");
+static_assert(code(comms::CaptureProfile::Screen) == 5, "capture_profile screen");
 static_assert(on_the_wire(comms::CaptureProfile::Full), "capture_profile");
 
 static_assert(code(ports::StagedCheck::Unchecked) == 0, "staged_check unchecked");
@@ -575,5 +593,13 @@ static_assert(code(timing::NoTx::Utc) == 5, "no_tx utc");
 static_assert(code(timing::NoTx::Pps) == 6, "no_tx pps");
 static_assert(code(timing::NoTx::Held) == 7, "no_tx held");
 static_assert(on_the_wire(timing::NoTx::Address), "no_tx");
+
+static_assert(code(comms::ScreenTestStep::Electrical) == 1, "screen_test electrical");
+static_assert(code(comms::ScreenTestStep::Stock) == 2, "screen_test stock");
+static_assert(code(comms::ScreenTestStep::Held) == 3, "screen_test held");
+static_assert(code(comms::ScreenTestStep::Split) == 4, "screen_test split");
+static_assert(code(comms::ScreenTestStep::Vcom) == 5, "screen_test vcom");
+static_assert(code(comms::ScreenTestStep::Lilygo) == 6, "screen_test lilygo");
+static_assert(on_the_wire(comms::ScreenTestStep::Electrical), "screen_test");
 
 }

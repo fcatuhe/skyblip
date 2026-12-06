@@ -74,6 +74,9 @@ TEST_CASE(
         same(glass, confirm(common::Pending::Capture, "START A POWER RUN, ERASES 3 FLIGHTS", 30)));
     REQUIRE(simulator::draw_prompt(glass, "capture", "stop:0", "", 30));
     CHECK(same(glass, confirm(common::Pending::Capture, "STOP THE CAPTURE", 30)));
+    REQUIRE(simulator::draw_prompt(glass, "capture", "screen:2", "", 30));
+    CHECK(same(glass, confirm(common::Pending::Capture,
+                              "SCREEN FLICKERS FOR 2-3 MINUTES, KEEP IT STILL", 30)));
     CHECK_FALSE(simulator::draw_prompt(glass, "capture", "launch:3", "", 30));
     CHECK_FALSE(simulator::draw_prompt(glass, "capture", "full:many", "", 30));
 }
