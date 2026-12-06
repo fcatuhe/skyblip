@@ -422,9 +422,9 @@ export class Updater {
   }
 
   readDiagnostics() {
-    clearTimeout(this.#rereadTimer);
-    this.#rereadTimer = setTimeout(() => this.#readDump(), this.#rereadAfterMs);
-    return this.#readDump();
+    this.#dumpAsked = true;
+    this.#dumpPending = true;
+    return this.#send({ command: 'diagnostics' });
   }
 
   async fetchCapture() {
@@ -508,10 +508,10 @@ export class Updater {
     }
   }
 
-  #readDump() {
-    this.#dumpAsked = true;
-    this.#dumpPending = true;
-    return this.#send({ command: 'diagnostics' });
+  #readCaptureChange() {
+    clearTimeout(this.#rereadTimer);
+    this.#rereadTimer = setTimeout(() => this.readDiagnostics(), this.#rereadAfterMs);
+    return this.readDiagnostics();
   }
 
   #ask(task, fields = {}) {
@@ -538,7 +538,7 @@ export class Updater {
   #statused(reply) {
     const leftScreenTest = Boolean(this.#state.status?.screenTest) && !reply.screen_test;
     this.#set({ status: statusOf(reply) });
-    if (leftScreenTest) this.readDiagnostics();
+    if (leftScreenTest) this.#readCaptureChange();
     const listed = this.#state.aircraft;
     if (listed && !this.#reading && reply.aircraft_revision !== undefined && reply.aircraft_revision !== listed.revision) this.#send({ command: 'get' });
   }
@@ -612,7 +612,7 @@ export class Updater {
     if (reply.reason === 'aircraft_changed') this.#send({ command: 'get' });
     const refusedOnDevice = this.#state.refusedOnDevice || reply.reason === 'refused_on_device' || (reply.reason === 'cancelled' && phase === 'confirming');
     this.#set({ phase: 'ready', task: null, refusedOnDevice, notice: this.#noticeDuring(task, { key: this.#reasonOf(task, reply.reason) }) });
-    if (task === 'capture') return this.readDiagnostics();
+    if (task === 'capture') return this.#readCaptureChange();
     if (task === 'install' && LANDING_REFUSALS.has(reply.reason)) return this.#send({ command: 'install_report' });
   }
 
@@ -631,7 +631,7 @@ export class Updater {
     if (task === 'capture') {
       const key = { stop: 'capture_stopped', screen: 'screen_test_armed' }[this.#captureProfile] ?? 'capture_armed';
       this.#set({ phase: 'ready', task: null, notice: { key, during: 'capture' } });
-      return this.readDiagnostics();
+      return this.#readCaptureChange();
     }
     if (task === 'pair') return this.#pairing();
     if (task === 'dfu') {

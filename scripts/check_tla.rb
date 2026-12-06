@@ -127,6 +127,7 @@ EXPECTED = {
   "server/test/tla/ScreenTestNoSettle.cfg" => [ "ScreenTest.tla", :breaks ],
   "server/test/tla/ScreenTestNoShown.cfg" => [ "ScreenTest.tla", :breaks ],
   "server/test/tla/ScreenTestOldFirmware.cfg" => [ "ScreenTest.tla", :holds ],
+  "server/test/tla/ScreenTestOldFirmwareDrop.cfg" => [ "ScreenTest.tla", :holds ],
   "server/test/tla/ScreenTestStaleStep.cfg" => [ "ScreenTest.tla", :breaks ],
   "server/test/tla/SetupNotices.cfg" => [ "SetupNotices.tla", :holds ],
   "server/test/tla/SetupNoticesAsWas.cfg" => [ "SetupNotices.tla", :breaks ],

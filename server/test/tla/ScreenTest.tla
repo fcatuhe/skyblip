@@ -207,7 +207,7 @@ Connect ==
     /\ ~linked
     /\ linked' = TRUE
     /\ down' = <<[k |-> "status", v |-> d.rep]>>
-    /\ up' = Reads
+    /\ up' = <<[k |-> "read"]>>
     /\ UNCHANGED <<d, p, runs, drops>>
 
 Clicked(task) ==
@@ -274,6 +274,12 @@ PageFollowsGlass ==
                  Say \in {"watch", "press", "press_end"} /\ DriveOf(Step) = d.way
           [] Glass = "none" -> Say \in {"start", "answer", "send", "sent"}
           [] OTHER -> TRUE
+
+RefusalShowsStop ==
+    Settled /\ p.phase = "ready" /\ p.notice = "capturing" /\ d.armed /\ ~Draining => ~StartShown
+
+RefusalShowsStart ==
+    Settled /\ p.phase = "ready" /\ p.notice = "not_capturing" /\ ~d.armed => ~StopShown
 
 AskOnlyShown == Settled => WaysShown \subseteq 1..d.shown
 

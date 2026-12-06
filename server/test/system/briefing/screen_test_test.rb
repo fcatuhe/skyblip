@@ -110,7 +110,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     in_range a_go
     on_the_shelf do
       start_the_screen_test
-      page.execute_script("#{unit("00012A")}.lagsDump = true")
+      page.execute_script("#{unit("00012A")}.staleDumps = 1")
       WAYS.each do |way|
         shown(way)
         answer(way, first: "Black", score: "Still black", greyed: "No", numbers: "As black as the block")
@@ -182,18 +182,21 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     end
   end
 
-  test "a unit whose dump lags a second, dropped just after the test starts, shows the test running once back, not Start" do
-    in_range a_go
+  test "a unit whose dump lags, back right after the test starts, answers a Start with what runs and offers Stop" do
+    in_range a_go(reportsStepLate: true)
     on_the_shelf do
       connect_device
       click_link "Diagnostics"
       click_link "Screen test"
-      page.execute_script("#{unit("00012A")}.lagsDump = true")
       click_button "Start the screen test"
       page.execute_script("#{unit("00012A")}.press()")
       page.execute_script("#{unit("00012A")}.drop()")
+      assert_button "Connect"
+      page.execute_script("#{unit("00012A")}.staleDumps = 1")
       click_button "Connect"
+      click_button "Start the screen test"
 
+      assert_selector "[data-screen-test-target=message]", text: "A capture is already running. Stop it first."
       assert_selector "[data-screen-test-target=state]", text: "The device is reading the screen's settings."
       assert_button "Stop the screen test"
       assert_no_button "Start the screen test"

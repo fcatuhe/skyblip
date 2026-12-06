@@ -15,7 +15,6 @@
   const CHUNK_ENVELOPE_BYTES = 20;
   const MAX_RECORDS_PER_CHUNK = 19;
   const MAX_READ_CHUNKS = 8;
-  const SNAPSHOT_MS = 1000;
   const BROWSER_COMMANDS = ['browser_challenge', 'trust_browser', 'browsers', 'forget_browser'];
   const TRUSTED_TASKS = ['set', 'dfu', 'register', 'pair'];
   const DEFAULTS = { aircraft_type: 1, units: 'nautical', callsign: '', aircraft_address: 0, alarm: 'loud', flarm_id: 0, power_switch: 'button' };
@@ -211,19 +210,19 @@
     async grantCapture() {
       this.capturingNow(this.capture !== 'stop');
       await this.acknowledge(true, 'capture');
-      if (this.capture === 'screen' && !this.lagsDump) return this.showScreenTest('electrical');
+      if (this.capture === 'screen' && !this.reportsStepLate) return this.showScreenTest('electrical');
       if (this.screenStep) return this.showScreenTest(null);
     }
 
     capturingNow(capturing) {
       this.capturedBefore = Boolean(this.capturing);
-      this.capturingSince = performance.now();
       this.capturing = capturing;
     }
 
     dumpedCapturing() {
-      const stale = this.lagsDump && performance.now() - this.capturingSince < SNAPSHOT_MS;
-      return stale ? this.capturedBefore : Boolean(this.capturing);
+      if (!this.staleDumps) return Boolean(this.capturing);
+      this.staleDumps--;
+      return this.capturedBefore;
     }
 
     finishScreenTest(records) {
@@ -277,6 +276,7 @@
     }
 
     async onConfig(raw) {
+      if (!this.connected) return;
       const [{ decodeFrame }] = await modules();
       const { command, ...fields } = decodeFrame(raw);
       if (this.refuses[command]) return this.acknowledge(false, this.refuses[command]);

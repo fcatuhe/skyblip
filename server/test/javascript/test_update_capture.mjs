@@ -40,14 +40,49 @@ test('the dump is read again once the status drops the screen test, on any page'
   assert.equal(read.status.screenTest, null);
 });
 
-test('a dump read just after a change is read again once the unit refreshed its snapshot, so a stale reply does not stick', async () => {
-  const { device, updater, until } = await connected({ rereadAfterMs: 0 });
+test('a dump read when the status drops the screen test is read again once the unit refreshed its snapshot, so a stale reply does not stick', async () => {
+  const { device, until } = await connected({ rereadAfterMs: 0 });
   await until(state => state.capture?.armed === false);
+  const status = { command: 'status', flight: 'ground', upload: false, charging: false, power_level: 'normal', went_dark_flat: false };
   device.capturing = true;
+  device.push({ ...status, screen_test: 'lilygo' });
+  await until(state => state.status?.screenTest === 'lilygo');
+  device.capturing = false;
   device.staleDumps = 1;
-  updater.readDiagnostics();
-  await until(state => state.capture?.armed === true);
-  assert.equal(device.staleDumps, 0);
+  device.push(status);
+  await until(state => state.status?.screenTest === null && device.staleDumps === 0 && state.capture?.armed === false);
+  assert.equal(device.commands.filter(command => command === 'diagnostics').length, 3);
+});
+
+test('the second read waiting after a capture change is dropped with the link, so it never says the link was lost', async t => {
+  const { device, updater, until } = await connected({ rereadAfterMs: 1_000 });
+  await until(state => state.capture);
+  const status = { command: 'status', flight: 'ground', upload: false, charging: false, power_level: 'normal', went_dark_flat: false };
+  device.push({ ...status, screen_test: 'lilygo' });
+  await until(state => state.status?.screenTest === 'lilygo');
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const replied = until(state => state.status?.screenTest === null && device.commands.filter(command => command === 'diagnostics').length === 2);
+  device.push(status);
+  for (let turn = 0; turn < 50; turn++) {
+    await new Promise(resolve => setImmediate(resolve));
+    t.mock.timers.tick(1);
+  }
+  await replied;
+  updater.disconnect();
+  for (let turn = 0; turn < 50; turn++) {
+    await new Promise(resolve => setImmediate(resolve));
+    t.mock.timers.tick(100);
+  }
+  assert.equal(updater.state.phase, 'offline');
+  assert.equal(updater.state.notice, null);
+});
+
+test('the dump read on connect is read once, with no second read to confirm it', async () => {
+  const { device, until } = await connected({ rereadAfterMs: 0 });
+  await until(state => state.capture);
+  device.push({ command: 'status', flight: 'airborne', upload: false, charging: false, power_level: 'normal', went_dark_flat: false });
+  await until(state => state.status?.flight === 'airborne');
+  assert.equal(device.commands.filter(command => command === 'diagnostics').length, 1);
 });
 
 test('a capture refused as capturing reads the dump again, so the page learns a capture runs', async () => {
