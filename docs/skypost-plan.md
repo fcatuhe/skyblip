@@ -10,7 +10,7 @@ A pilot flies with a Go near an airfield that has a skyPost on the clubhouse roo
 
 The club member who sets the station up does it in four steps:
 
-1. Plug the board into a computer and install skyPost from Briefing in Chrome or Edge.
+1. Plug the board into a computer and open the skyPost section of Briefing in Chrome or Edge.
 2. Give it the club's Wi-Fi and a station name in the same page.
 3. Mount it with its two antennas and its power supply.
 4. Leave it. Its screen says whether it is relaying, and why not when it is not.
@@ -116,16 +116,46 @@ OGN's data usage rules (glidernet.org/ogn-data-usage) put the data under the ODb
 
 The ODbL also asks for credit: name OGN as the source of the relayed traffic on the skyPost pages of skyblip.eu.
 
-## Install from Briefing
+## skyPost in Briefing
 
-The ESP32-S3 has its own USB, which Chrome and Edge reach over WebSerial with Espressif's vendor ID, 0x303A. Briefing installs the station the way it installs a Go, through a different loader:
+A station gets its own section of Briefing, apart from everything a pilot uses. Few people will ever set up a station: a club member, an airfield operator, us. The section is easy to reach for them and stays out of every pilot's way.
 
-1. **Detect the board.** Briefing adds a skyPost product. `installer.js` learns the vendor ID, and `serial.js` opens the port.
+### Where it lives
+
+- **Path.** The section lives under `/briefing/skypost`, with its own routes in a `skypost` namespace inside `briefing`:
+  - `/briefing/skypost` lists the stations this browser has set up.
+  - `/briefing/skypost/install` installs a board.
+  - `/briefing/skypost/stations/post-00xxxx` shows one station.
+- **Entry points.** It has two, both quiet:
+  - The last row of the Tools page, under Console, Comparison, Simulator and Ownship, reads "skyPost ground stations: install and look after a station at an airfield".
+  - A link sits under skyPost Helio on the roadmap page.
+- **Hidden everywhere else.** The section has no entry in the Briefing menu, no button on the home page and no place in the sitemap or `llms.txt`. Briefing's layout already tells search engines not to index it.
+- **Apart from the pilot's fleet.** A station never appears in the fleet strip of the Briefing home page, and the home page never offers to set one up. The fleet controller's slugs stay `go-` and `bravo-`.
+
+### Saying it is not a skyBlip
+
+- **The header.** It names skyPost with its own wordmark, not skyBlip, on every page of the section.
+- **The first lines.** Every page opens on two lines: "skyPost is a ground station for an airfield. It is not a skyBlip and does not go in an aircraft."
+- **The words.** The section talks of a station, its site and its mast, never of a device, a flight or a pilot. It uses the existing Briefing styles and palette.
+- **A Go plugged in here.** If someone plugs a Go into this section, it names the board and links to the pilot's install. It never offers to put skyPost on it. The pilot's install does the same in reverse when it meets an ESP32-S3.
+
+### The station page
+
+- **State.** It shows the same lines as the OLED, read over USB. When the station is not plugged in, it shows the last install or rollback the station reported to skyblip.eu.
+- **Settings.** The Wi-Fi network and password, the station name and the relay mode, with the wide mode marked as a test.
+- **Updates.** The version the station runs, the one on offer and the last install or rollback.
+- **List and feed.** The date of its not-tracked list and the state of its OGN feed.
+
+### Installing a board
+
+The ESP32-S3 has its own USB, which Chrome and Edge reach over WebSerial with Espressif's vendor ID, 0x303A. The section installs the station the way Briefing installs a Go, through a different loader:
+
+1. **Detect the board.** `serial.js` opens the port. The skyPost installer recognizes the vendor ID, so the pilot's `installer.js` does not have to.
 2. **Write the images.** Briefing resets the chip into its ROM loader and writes the MCUboot bootloader and the signed application. Espressif's `esptool-js` speaks the ROM loader's protocol. Check its upkeep before adding it as an importmap pin, as for any new dependency.
 3. **Trust the browser.** Briefing writes the browser's trust record, as `uf2.js` does today for a Go, so this browser may configure the station later.
 4. **Activate the station.** On first boot, Briefing activates it over the same port. skyblip.eu assigns its serial in table 58 against the ESP32's eFuse ID and signs it, as it does for a Go against the nRF FICR ID. The station is a unit with product `skypost`. Its slug needs its own prefix, such as `post-00xxxx`, because `Unit` parses `go-00xxxx` today.
 5. **Set it up.** Briefing sets the Wi-Fi network and password, the station name and the relay mode. The settings travel as the config messages a Go takes over Bluetooth, through a USB serial link behind `ports/link.h`.
-6. **Confirm.** Briefing reads the station's state back, the same lines its OLED shows, and reports the install to skyblip.eu as it does for a Go.
+6. **Confirm.** Briefing reads the station's state back, the same lines its OLED shows, reports the install to skyblip.eu as it does for a Go, and opens the station page.
 
 ## Updates over the air
 
@@ -188,7 +218,7 @@ The screen dims after 2 minutes and goes dark after 10 minutes, so a station tha
 | `firmware/core/timing/` | The ground role in the scheduler: transmit in the uplink window, nothing else |
 | `firmware/core/uplink/` | The relay modes, the not-tracked list and its age, choosing, pacing, extrapolating and converting altitude, plus the airtime budget |
 | `firmware/products/skypost/` | The product: main loop, settings, services for power, the feed, the uplink, the update and the screen |
-| `server/` | The daily job and the signed not-tracked list. Also `skypost` units and their slug, activation against an eFuse ID, the image endpoint, and the ESP32 install in Briefing |
+| `server/` | The daily job and the signed not-tracked list. Also `skypost` units and their slug, activation against an eFuse ID, the image endpoint, and the skyPost section of Briefing under `/briefing/skypost` |
 | `.github/workflows/firmware.yml` | Build, sign and publish the skyPost image with the others |
 
 The station reuses these parts unchanged:
@@ -210,7 +240,7 @@ Each milestone ends on a check that a person can run.
 | 2 | Power | The cell charges to 4.0 V and stops outside the temperature window. The station relays from the cell when USB is pulled. It powers off at the cutoff and comes back when USB returns. The draw is measured, and the Power page shows the hours left |
 | 3 | Uplink from a test feed | The station uplinks aircraft from a recorded OGN capture, and a Go beside it shows them at the right place and height |
 | 4 | Uplink from OGN | An aircraft on the not-tracked list never goes on air, and a station whose list is 8 days old stops relaying. Over a flying afternoon, the Go shows the aircraft OGN lists within 10 km, with a median age under 3 s at reception and airtime under 5%. The wide mode shows traffic on a day with none nearby |
-| 5 | Install from Briefing | A blank board goes from the box to relaying through Briefing alone: install, activation, Wi-Fi, name and mode |
+| 5 | skyPost in Briefing | Starting from the Tools page, a blank board goes from the box to relaying through the skyPost section alone: install, activation, Wi-Fi, name and mode. The Briefing home page and menu show nothing of it, and a Go plugged into the section is sent back to the pilot's install |
 | 6 | Updates over the air | A station on the mast takes a new release and confirms it. It also rolls back from an image built to fail its checks |
 | 7 | First site | One station runs two weeks at one airfield. It relays for over 99% of the daylight hours and rides through a mains cut, and the pilots there see the traffic on their Gos |
 
