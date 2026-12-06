@@ -26,6 +26,15 @@ class Ownship::AircraftTypeTest < ActiveSupport::TestCase
     assert_equal [ 7.8, 11.23 ], light.planforms.first(2).map { it.span.round(2) }
   end
 
+  test "a planform is found by its key and mirrors its half outline into a closed polygon" do
+    glider = Ownship::AircraftType.find("glider").planform("js3")
+
+    assert_equal "js3", glider.key
+    assert_equal [ 0.0, 0.0 ], glider.polygon.first
+    assert_equal [ -0.12, 0.15 ], glider.polygon.last(2).first
+    assert_raises(KeyError) { Ownship::AircraftType.default.planform("concorde") }
+  end
+
   test "an unknown key is the default type" do
     assert_equal Ownship::AircraftType.default, Ownship::AircraftType.find("zeppelin")
     assert_equal Ownship::AircraftType.default, Ownship::AircraftType.find(nil)

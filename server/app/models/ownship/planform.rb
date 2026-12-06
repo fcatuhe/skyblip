@@ -13,6 +13,7 @@ class Ownship::Planform
     @name.is_a?(Hash) ? @name.fetch(I18n.locale.to_s) { @name.fetch(I18n.default_locale.to_s) } : @name
   end
 
+  def polygon = outline + outline.reverse.map { |x, y| [ -x, y ] }
   def span = 2 * outline.map(&:first).max
   def length = outline.map(&:last).max
 
