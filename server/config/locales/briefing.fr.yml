@@ -63,9 +63,17 @@ fr:
       settings: "Réglages"
       firmware: "Firmware"
       update: "Mettre à jour"
+      device: "Appareil"
     settings:
+      setup: "Configuration"
+      plot: "Affichage"
+      plot_hint: "Tout garde chaque aéronef à l\u2019écran\u00a0: au-delà de la portée, il se place sur la bande autour du cercle, dans son relèvement. À l\u2019échelle omet les aéronefs au-delà des bords de l\u2019écran."
+      plot_names:
+        all: "Tout"
+        to_scale: "À l\u2019échelle"
+      mode_s: "Mode S"
+      mode_s_hint: "Montre les transpondeurs que votre Bravo entend sans position, par leur hauteur, sur le radar et la page des proches."
       aircraft: "Aéronef"
-      device: "Sur l\u2019appareil"
       units: "Unités"
       unit_names:
         nautical: "NM, kt"
@@ -97,7 +105,33 @@ fr:
       heard_setting: "Réglage"
       heard_now: "Actuel"
       heard_from: "Selon Bravo"
+    aircraft:
+      in_use: "En service"
+      use: "Utiliser"
+      use_named: "Utiliser %{name}"
+      edit: "Modifier"
+      editing: "Modifier %{name}"
+      save: "Enregistrer"
+      cancel: "Annuler"
+      delete: "Supprimer"
+      delete_in_use: "Supprimer %{name} met %{next} en service."
+      add: "Ajouter un aéronef"
+      add_heard: "L\u2019ajouter et l\u2019utiliser"
       use_flarm: "Utiliser cet ID"
+      new: "Nouvel aéronef"
+      no_address: "Pas d\u2019adresse ADS-B"
+      now_using: "Le Go utilise maintenant %{name}."
+      changed_on_device: "La liste des aéronefs a changé sur le Go. Vérifiez-la, puis réessayez."
+      full: "Le Go garde %{count} aéronefs, son maximum. Supprimez-en un pour en ajouter un autre."
+      full_heard: "Le Go garde déjà 8 aéronefs. Supprimez-en un pour ajouter celui-ci."
+      set_by_go: "Votre Go appairé la règle sur l\u2019adresse de l\u2019aéronef qu\u2019il utilise."
+      update_for_list: "Une mise à jour du firmware permet au Go de garder plusieurs aéronefs et de passer de l\u2019un à l\u2019autre."
+      stored:
+        one: "1 enregistré"
+        other: "%{count} enregistrés"
+    diagnostics:
+      title: "Diagnostic"
+      row: "Enregistrement, rapport, terminal"
     capture:
       title: "Capture de diagnostic"
       profile: "Profil"
@@ -137,6 +171,7 @@ fr:
     browsers:
       title: "Navigateurs de confiance"
       hint: "Ces navigateurs peuvent changer les réglages et lancer une mise à jour sans appui sur l\u2019appareil. Un navigateur entre dans la liste quand vous appuyez pour autoriser son premier enregistrement ou sa première mise à jour."
+      untrusted: "Ce navigateur n\u2019est pas encore dans la liste. Il y entre quand vous appuyez pour autoriser son premier enregistrement ou sa première mise à jour."
       this_browser: "ce navigateur"
       unnamed: "Un navigateur sans nom"
       forget: "Oublier"
@@ -384,6 +419,7 @@ fr:
       default: "D\u2019origine\u00a0: %{value}"
       heard: "Bravo entend %{aircraft}."
       heard_same: "Bravo entend %{aircraft}, comme saisi."
+      aircraft: "Aéronef"
       use_heard:
         one: "Utiliser cette valeur"
         other: "Utiliser ces valeurs"
@@ -468,6 +504,9 @@ fr:
       recovering: "L\u2019appareil est maintenant une clé USB nommée TECHOBOOT. Si son écran affiche PUSH THE BUTTON TO START IT, appuyez une fois. Déposez-y le fichier .uf2, ou appuyez sur RESET pour revenir à skyBlip. Rien n\u2019est émis entre-temps."
       recovering_bravo: "L\u2019appareil est maintenant une clé USB nommée X1, et le voyant au-dessus de son bouton est blanc. Déposez-y le fichier .uf2. Rien n\u2019est émis entre-temps."
     set_notices:
+      aircraft_changed: "La liste des aéronefs a changé sur le Go depuis que cette page l\u2019a lue. Rien n\u2019a changé. Vérifiez la liste, puis réessayez."
+      aircraft_full: "Le Go garde déjà 8 aéronefs. Rien n\u2019a changé. Supprimez-en un d\u2019abord."
+      aircraft_taken: "Un autre aéronef enregistré a déjà cette adresse ADS-B. Rien n\u2019a changé."
       saved: "Enregistré sur l\u2019appareil."
       in_flight: "Votre aéronef est en vol. Rien n\u2019a changé. Enregistrez après atterrissage."
       low_power: "La batterie est trop faible pour enregistrer. Chargez-le d\u2019abord."

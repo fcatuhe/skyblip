@@ -61,7 +61,7 @@ class Briefing::BluetoothCheckTest < ApplicationSystemTestCase
       page.execute_script("fakeFleet.plugAdapter(true)")
       assert_no_selector ".bluetooth-check"
       within(".unit") { click_button "Connect" }
-      assert_field "Callsign", with: "F-JXYZ"
+      assert_selector ".aircraft-row", text: "F-JXYZ"
     end
   end
 end

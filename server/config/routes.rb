@@ -93,6 +93,8 @@ Rails.application.routes.draw do
     resource :manifest, only: :show, defaults: { format: :json }
     resources :devices, only: :show, param: :slug, constraints: { slug: /(go|bravo)-[0-9a-f]+/ } do
       resource :firmware, only: :show, module: :devices
+      resource :diagnostics, only: :show, module: :devices
+      resource :browsers, only: :show, module: :devices
       resource :terminal, only: :show, module: :devices
       resources :captures, only: :create, module: :devices
     end

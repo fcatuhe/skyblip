@@ -4,6 +4,7 @@ import { FirmwareAttestation } from '#skyblip/attestation';
 import { installReportOf, landingOf } from '#skyblip/install_report';
 import { hex } from '#skyblip/link';
 import { LogReader, fetchDiagnostics } from '#skyblip/log';
+import { aircraftOf, keepsSeveral } from '#skyblip/aircraft';
 import { changedSettings, goAlarmOf, settingsFrame, settingsOf, soundsOf, statusOf } from '#skyblip/settings';
 import {
   GROUP, RC, SmpClient, SmpError, SmpTimeout, SmpWriteRejected,
@@ -174,6 +175,7 @@ export class Updater {
   #dumpAsked = false;
   #dumpPending = false;
   #identityPending = false;
+  #reading = null;
   #windowVersion = null;
   #leaving = false;
   #choice = 0;
@@ -195,6 +197,8 @@ export class Updater {
     running: null,
     status: null,
     settings: null,
+    aircraft: null,
+    keepsSeveral: false,
     goAlarm: null,
     sounds: null,
     address: null,
@@ -373,6 +377,12 @@ export class Updater {
     return this.#ask('set', settingsFrame(changed));
   }
 
+  changeAircraft(change) {
+    if (this.inFlight && !this.#trust.trusted) return this.#set({ notice: { key: 'in_flight', during: 'set' } });
+    this.#set({ notice: null });
+    return this.#ask('set', settingsFrame(change));
+  }
+
   readSettings() {
     return this.#send({ command: 'get' });
   }
@@ -489,8 +499,9 @@ export class Updater {
     if (reply.command !== 'identity' && reply.command !== 'acknowledgement') this.#identityPending = false;
     if (reply.command === 'identity') this.#identified(reply);
     else if (reply.command === 'update') this.#set({ image: imageOf(reply) });
-    else if (reply.command === 'status') this.#set({ status: statusOf(reply) });
+    else if (reply.command === 'status') this.#statused(reply);
     else if (reply.command === 'config') this.#configured(reply);
+    else if (reply.command === 'aircraft') this.#listed(reply);
     else if (reply.command === 'defaults') this.#set({ defaults: settingsOf(reply) });
     else if (reply.command === 'install_report') this.#reported(reply);
     else if (reply.command === 'protocols') this.#set({ protocols: protocolsOf(reply) });
@@ -498,9 +509,36 @@ export class Updater {
     else if (reply.command === 'acknowledgement') this.#acked(reply);
   }
 
+  #statused(reply) {
+    this.#set({ status: statusOf(reply) });
+    const listed = this.#state.aircraft;
+    if (listed && !this.#reading && reply.aircraft_revision !== undefined && reply.aircraft_revision !== listed.revision) this.#send({ command: 'get' });
+  }
+
   #configured(reply) {
-    this.#set({ settings: settingsOf(reply), goAlarm: goAlarmOf(reply), sounds: soundsOf(reply), pairedTag: reply.paired_tag ?? null, ...activationOf(reply) });
+    const several = keepsSeveral(reply);
+    this.#set({ settings: settingsOf(reply), keepsSeveral: several, ...(several ? {} : { aircraft: null }), goAlarm: goAlarmOf(reply), sounds: soundsOf(reply), pairedTag: reply.paired_tag ?? null, ...activationOf(reply) });
+    if (several) this.#readList(reply);
     if (!this.#dumpAsked) this.readDiagnostics();
+  }
+
+  #readList({ aircraft_count: count, aircraft_in_use: inUse, aircraft_revision: revision, aircraft_used_before: usedBefore = null }) {
+    this.#reading = { count, inUse, revision, usedBefore, list: [] };
+    if (count === 0) return this.#listed({ index: 0, aircraft_count: 0, aircraft_revision: revision });
+    return this.#send({ command: 'aircraft_list', index: 0 });
+  }
+
+  #listed(reply) {
+    const reading = this.#reading;
+    if (!reading || reply.index !== reading.list.length) return;
+    if (reply.aircraft_revision !== reading.revision || reply.aircraft_count !== reading.count) {
+      this.#reading = null;
+      return this.#send({ command: 'get' });
+    }
+    if (reply.index < reading.count) reading.list.push(aircraftOf(reply));
+    if (reading.list.length < reading.count) return this.#send({ command: 'aircraft_list', index: reading.list.length });
+    this.#reading = null;
+    this.#set({ aircraft: { list: reading.list, inUse: reading.inUse, usedBefore: reading.usedBefore, revision: reading.revision } });
   }
 
   #dumped({ command, group, part, more, ...fields }) {
@@ -542,6 +580,7 @@ export class Updater {
     if (reply.acknowledge && task === 'pair' && reply.reason === 'paired') return this.#paired();
     if (reply.acknowledge && reply.reason === task) return this.#granted(task);
     if (task === 'install') this.#windowVersion = null;
+    if (reply.reason === 'aircraft_changed') this.#send({ command: 'get' });
     const refusedOnDevice = this.#state.refusedOnDevice || reply.reason === 'refused_on_device' || (reply.reason === 'cancelled' && phase === 'confirming');
     this.#set({ phase: 'ready', task: null, refusedOnDevice, notice: this.#noticeDuring(task, { key: this.#reasonOf(task, reply.reason) }) });
     if (task === 'install' && LANDING_REFUSALS.has(reply.reason)) return this.#send({ command: 'install_report' });
@@ -670,6 +709,7 @@ export class Updater {
     this.#dumpAsked = false;
     this.#dumpPending = false;
     this.#identityPending = false;
+    this.#reading = null;
     this.#smp.close(new LinkLost());
     this.#trust.close();
     this.#attestation?.close();
@@ -677,13 +717,13 @@ export class Updater {
     if (EXPECTED_DROP.has(phase) || awaitingVerdict) {
       const next = phase === 'recovering' ? 'recovering' : 'rebooting';
       const { attempt } = this.#state;
-      this.#set({ phase: next, task: null, attempt: attempt && next === 'rebooting' ? { ...attempt, restarted: true } : attempt, identity: null, identityRefused: null, running: null, status: null, settings: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false, progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null, left: leaving });
+      this.#set({ phase: next, task: null, attempt: attempt && next === 'rebooting' ? { ...attempt, restarted: true } : attempt, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false, progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null, left: leaving });
       if (next === 'rebooting' && this.#returnEveryMs !== null && !leaving) this.#awaitReturn();
       return;
     }
     const notice = BUSY.has(phase) && !leaving ? { key: phase === 'uploading' ? 'upload_lost' : 'link_lost' } : this.#state.notice;
     this.#set({
-      phase: 'offline', task: null, device: null, identity: null, identityRefused: null, running: null, status: null, settings: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false,
+      phase: 'offline', task: null, device: null, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false,
       progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null,
       notice, left: leaving,
     });

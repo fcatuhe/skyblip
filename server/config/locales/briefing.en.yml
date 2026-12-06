@@ -63,9 +63,17 @@ en:
       settings: Settings
       firmware: Firmware
       update: Update
+      device: "Device"
     settings:
+      setup: "Setup"
+      plot: "Plot"
+      plot_hint: "All keeps every aircraft on the screen: one beyond the range sits on the band around the ring, on its bearing. To scale leaves out aircraft beyond the edges of the screen."
+      plot_names:
+        all: "All"
+        to_scale: "To scale"
+      mode_s: "Mode S"
+      mode_s_hint: "Shows the transponders your Bravo hears that send no position, by their height, on the radar and the nearby page."
       aircraft: Aircraft
-      device: On the device
       units: Units
       unit_names:
         nautical: "NM, kt"
@@ -97,7 +105,33 @@ en:
       heard_setting: Setting
       heard_now: Now
       heard_from: From Bravo
-      use_flarm: Use this ID
+    aircraft:
+      in_use: "In use"
+      use: "Use"
+      use_named: "Use %{name}"
+      edit: "Edit"
+      editing: "Edit %{name}"
+      save: "Save"
+      cancel: "Cancel"
+      delete: "Delete"
+      delete_in_use: "Deleting %{name} puts %{next} in use."
+      add: "Add an aircraft"
+      add_heard: "Add it and use it"
+      use_flarm: "Use this ID"
+      new: "New aircraft"
+      no_address: "No ADS-B address"
+      now_using: "The Go now uses %{name}."
+      changed_on_device: "The aircraft list changed on the Go. Check it, then try again."
+      full: "The Go keeps %{count} aircraft, its most. Delete one to add another."
+      full_heard: "The Go already keeps 8 aircraft. Delete one to add this one."
+      set_by_go: "Your paired Go sets it to the address of the aircraft it uses."
+      update_for_list: "A firmware update lets the Go keep several aircraft and switch between them."
+      stored:
+        one: "1 stored"
+        other: "%{count} stored"
+    diagnostics:
+      title: "Diagnostics"
+      row: "Capture, report, terminal"
     capture:
       title: Diagnostics capture
       profile: Profile
@@ -137,6 +171,7 @@ en:
     browsers:
       title: Trusted browsers
       hint: "These browsers can change the device's settings and start updates without a button press on the device. A browser joins the list when you press to allow its first save or update."
+      untrusted: "This browser is not on the list yet. It joins when you press to allow its first save or update."
       this_browser: this browser
       unnamed: A browser with no name
       forget: Forget
@@ -384,6 +419,7 @@ en:
       default: "Default: %{value}"
       heard: "Bravo hears %{aircraft}."
       heard_same: "Bravo hears %{aircraft}, as set."
+      aircraft: "Aircraft"
       use_heard:
         one: Use this value
         other: Use these values
@@ -468,6 +504,9 @@ en:
       recovering: "The device is now a USB drive named TECHOBOOT. If its glass reads PUSH THE BUTTON TO START IT, press once. Drop the .uf2 file on it, or press RESET to go back to skyBlip. Nothing transmits meanwhile."
       recovering_bravo: "The device is now a USB drive named X1, and the LED above its button is white. Drop the .uf2 file on it. Nothing transmits meanwhile."
     set_notices:
+      aircraft_changed: "The aircraft list changed on the Go since this page read it. Nothing changed. Check the list, then try again."
+      aircraft_full: "The Go already keeps 8 aircraft. Nothing changed. Delete one first."
+      aircraft_taken: "Another stored aircraft already has this ADS-B address. Nothing changed."
       saved: Saved on the device.
       in_flight: The device is in flight. Nothing changed. Save once it has landed.
       low_power: The battery is too low to store settings. Charge it first.

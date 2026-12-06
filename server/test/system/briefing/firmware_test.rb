@@ -287,7 +287,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
     VCR.use_cassette("github/unavailable", allow_playback_repeats: true) do
       visit "/briefing"
       click_button "Connect a device"
-      assert_field "Callsign", with: "F-JXYZ"
+      assert_selector ".aircraft-row", text: "F-JXYZ"
       click_link "Firmware"
       find(".firmware-other summary").click
       assert_text "The published firmware list is unavailable. Choose a file instead."

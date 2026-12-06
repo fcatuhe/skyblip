@@ -70,6 +70,20 @@ test('a connected device is remembered by this browser, and listed again after a
   assert.ok(again.record.seen);
 });
 
+test('a Go that keeps several aircraft is remembered with how many it stores, beside the one in use', async () => {
+  const shelf = storage();
+  const aircraft = [{ aircraft_type: 1, callsign: 'D-EFLY', aircraft_address: 0, flarm_id: 0 }, { aircraft_type: 4, callsign: 'F-CABC', aircraft_address: 0, flarm_id: 0 }];
+  airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300, aircraft, inUse: 1 }));
+  const fleet = new Fleet({ storage: shelf });
+  const unit = await fleet.connectNew();
+  await settled(fleet, () => unit.state.running && unit.state.aircraft);
+  unit.disconnect();
+
+  const [again] = new Fleet({ storage: shelf }).remembered;
+  assert.equal(again.record.aircraftCount, 2);
+  assert.equal(again.record.settings.callsign, 'F-CABC');
+});
+
 test('an image taken from a release is remembered as one, beside its version', async () => {
   const shelf = storage();
   airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 }));

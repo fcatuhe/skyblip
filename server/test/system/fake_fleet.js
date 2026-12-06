@@ -18,6 +18,10 @@
   const BROWSER_COMMANDS = ['browser_challenge', 'trust_browser', 'browsers', 'forget_browser'];
   const TRUSTED_TASKS = ['set', 'dfu', 'register', 'pair'];
   const DEFAULTS = { aircraft_type: 1, units: 'nautical', callsign: '', aircraft_address: 0, alarm: 'loud', flarm_id: 0, power_switch: 'button' };
+  const LIST_DEFAULTS = { plot: 'all', mode_s: true };
+  const AIRCRAFT_FIELDS = ['aircraft_type', 'callsign', 'aircraft_address', 'flarm_id'];
+  const LIST_CHANGES = ['edit_aircraft', 'add_aircraft', 'use_aircraft', 'delete_aircraft'];
+  const MOST_AIRCRAFT = 8;
   const encoder = new TextEncoder();
   const modules = () => Promise.all([import('#skyblip/link'), import('#skyblip/cbor'), import('#skyblip/image')]);
   const later = (fn, ms = 0) => setTimeout(fn, ms);
@@ -87,8 +91,12 @@
         refuses: {},
         wentDarkFlat: false,
         logRefusal: null,
+        aircraft: null,
+        inUse: 0,
+        revision: 1,
       }, options);
       this.deviceId ??= this.vectors?.device_id ?? deviceIdOf(this.name);
+      if (this.aircraft) this.order = [...this.order, ...this.aircraft.keys()].filter((index, at, all) => all.indexOf(index) === at);
       this.connected = false;
       this.rebooting = false;
       this.pending = null;
@@ -215,7 +223,7 @@
       const pairedTag = this.pairedTag === null ? {} : { paired_tag: this.pairedTag };
       const stored = this.product === 'bravo'
         ? { aircraft_address: this.stored.aircraft_address, alarm: paired ? this.goAlarm : this.stored.alarm, alarm_from_go: paired, power_switch: this.stored.power_switch }
-        : { ...this.stored, annunciator_fitted: this.sounds };
+        : { ...this.stored, ...this.aircraftInUse(), annunciator_fitted: this.sounds };
       return this.reply({ command: 'config', version: 1, ...address, address_mapping_table: 58, ...stored, ...pairedTag });
     }
 
@@ -237,11 +245,14 @@
       if (command === 'identity') return this.sendIdentity();
       if (command === 'update') return this.sendUpdate();
       if (command === 'get') return this.config();
-      if (command === 'defaults') return this.reply({ command: 'defaults', ...DEFAULTS, ...(this.sounds || this.bravo !== null ? {} : { alarm: 'visual' }) });
+      if (command === 'defaults') return this.reply({ command: 'defaults', ...DEFAULTS, ...(this.aircraft ? LIST_DEFAULTS : {}), ...(this.sounds || this.bravo !== null ? {} : { alarm: 'visual' }) });
+      if (command === 'aircraft_list') return this.listAircraft(fields.index);
       if (command === 'install_report') return this.reply({ command, ...this.installReport });
       if (command === 'protocols') return this.reply({ command, ...(this.protocols ?? this.stacks()) });
       if (command === 'set') {
         if (this.flat()) return this.acknowledge(false, 'low_power');
+        const refusal = this.aircraftRefusal(fields);
+        if (refusal) return this.acknowledge(false, refusal);
         this.staged = fields;
         return this.ask('set', 'confirm');
       }
@@ -368,7 +379,8 @@
         return this.acknowledge(true, 'capture');
       }
       if (task === 'set') {
-        Object.assign(this.stored, this.staged);
+        if (this.aircraftRefusal(this.staged)) return this.acknowledge(false, 'aircraft_changed');
+        this.applySet(this.staged);
         return this.reply({ command: 'acknowledgement', acknowledge: true });
       }
       if (task === 'dfu') {
@@ -384,6 +396,71 @@
         this.acknowledge(true, 'pair');
         return this.pairWith(this.pairing);
       }
+    }
+
+    get inUse() {
+      return this.order[0];
+    }
+
+    set inUse(index) {
+      this.order = [index, ...(this.order ?? []).filter(each => each !== index)];
+    }
+
+    aircraftInUse() {
+      if (!this.aircraft) return {};
+      const inUse = this.aircraft[this.inUse];
+      const before = this.order.length > 1 ? { aircraft_used_before: this.order[1] } : {};
+      return { ...Object.fromEntries(AIRCRAFT_FIELDS.map(key => [key, inUse[key]])), aircraft_count: this.aircraft.length, aircraft_in_use: this.inUse, aircraft_revision: this.revision, ...before };
+    }
+
+    useOnGo(index) {
+      this.inUse = index;
+      this.revision += 1;
+      return this.reply({ command: 'status', flight: this.flight, upload: false, charging: false, power_level: 'normal', went_dark_flat: false, aircraft_revision: this.revision });
+    }
+
+    listAircraft(index) {
+      if (!this.aircraft) return this.acknowledge(false, 'unknown_command');
+      const entry = this.aircraft[index];
+      const fields = entry ? Object.fromEntries(AIRCRAFT_FIELDS.map(key => [key, entry[key]])) : {};
+      return this.reply({ command: 'aircraft', index, aircraft_count: this.aircraft.length, aircraft_revision: this.revision, ...fields });
+    }
+
+    aircraftRefusal(fields) {
+      const change = fields.add_aircraft ? 'add_aircraft' : LIST_CHANGES.find(key => key in fields && fields[key] !== false);
+      if (!this.aircraft) return change ? 'invalid' : null;
+      const edits = AIRCRAFT_FIELDS.some(key => key in fields);
+      if (!change && !edits) return null;
+      if (change && fields.aircraft_revision === undefined) return 'invalid';
+      if (fields.aircraft_revision !== undefined && fields.aircraft_revision !== this.revision) return 'aircraft_changed';
+      const index = change === 'add_aircraft' ? null : change ? fields[change] : this.inUse;
+      if (index !== null && index >= this.aircraft.length) return 'out_of_range';
+      if (change === 'delete_aircraft' && this.aircraft.length === 1) return 'out_of_range';
+      if (change === 'add_aircraft' && this.aircraft.length >= MOST_AIRCRAFT) return 'aircraft_full';
+      const address = fields.aircraft_address;
+      if (address && this.aircraft.some((entry, at) => at !== index && entry.aircraft_address === address)) return 'aircraft_taken';
+      return null;
+    }
+
+    applySet(fields) {
+      const settings = Object.fromEntries(Object.entries(fields).filter(([key]) => !AIRCRAFT_FIELDS.includes(key) && !LIST_CHANGES.includes(key) && key !== 'aircraft_revision'));
+      Object.assign(this.stored, settings);
+      const edits = Object.fromEntries(AIRCRAFT_FIELDS.filter(key => key in fields).map(key => [key, fields[key]]));
+      if (!this.aircraft) return Object.assign(this.stored, edits);
+      if (!LIST_CHANGES.some(key => key in fields) && Object.keys(edits).length === 0) return;
+      if (fields.add_aircraft) {
+        this.aircraft.push({ ...Object.fromEntries(AIRCRAFT_FIELDS.map(key => [key, DEFAULTS[key]])), ...edits });
+        this.order.push(this.aircraft.length - 1);
+        if ('use_aircraft' in fields) this.inUse = fields.use_aircraft;
+      } else if ('use_aircraft' in fields) this.inUse = fields.use_aircraft;
+      else if ('delete_aircraft' in fields) this.deleteAircraft(fields.delete_aircraft);
+      else if (Object.keys(edits).length > 0) Object.assign(this.aircraft['edit_aircraft' in fields ? fields.edit_aircraft : this.inUse], edits);
+      this.revision += 1;
+    }
+
+    deleteAircraft(index) {
+      this.aircraft.splice(index, 1);
+      this.order = this.order.filter(each => each !== index).map(each => (each > index ? each - 1 : each));
     }
 
     askToPair(tag) {

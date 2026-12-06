@@ -1,36 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { bluetoothReadiness, joinFleet, nameOf } from "#skyblip/fleet"
-import { readSetting, settingsFrame, showSetting } from "#skyblip/settings"
-import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, startedText, trackOf } from "controllers/briefing/facts"
-import { labelOf, shownIn } from "controllers/briefing/fields"
-import { heardRow, heardView, proposedIn } from "controllers/briefing/heard"
+import { listFrame } from "#skyblip/aircraft"
+import { settingsFrame } from "#skyblip/settings"
+import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, trackOf } from "controllers/briefing/facts"
+import { lastRead } from "controllers/briefing/last_read"
 import { offerNewest, shelfIn } from "controllers/briefing/shelf"
-import { browserRow } from "controllers/briefing/browsers"
-import { inNotes, inSection } from "controllers/briefing/notices"
-import { span } from "controllers/briefing/span"
-import { say, sayCount, sayNotice } from "controllers/briefing/words"
-import { sendCapture } from "#skyblip/capture_upload"
-import { sharedJournal } from "#skyblip/journal"
+import { PROMPTS, inNotes } from "controllers/briefing/notices"
+import { alarmOn } from "controllers/briefing/alarm"
+import { say, sayNotice } from "controllers/briefing/words"
 import { tagText } from "#skyblip/tango"
 
-const SET_NOTICES = ["set_notices", "notices"]
-const CAPTURE_NOTICES = ["capture_notices", "notices"]
-const BROWSER_NOTICES = ["browsers_notices", "notices"]
-const CAPTURE_DONE = new Set(["capture_armed", "capture_stopped"])
-const PROMPTS = { set: "SETTINGS", capture: "CAPTURE", pair: "PAIR BRAVO" }
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting"])
-const LAST_READ = ["aircraft_type", "callsign", "aircraft_address", "flarm_id", "units", "alarm", "power_switch"]
-const CAPTURE_TICK_MS = 30_000
 
 export default class extends Controller {
   static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerAction", "offline", "lastRead", "connect", "reconnect",
-                    "settings", "fields", "default", "setOnGo", "heard", "heardText", "heardChanges", "heardRows", "heardUse", "flarmHeard", "flarmHeardText", "flarmHeardUse", "save", "reset", "settingsMessage", "firmwareRow", "firmware", "terminalRow",
-                    "capture", "captureState", "captureFields", "captureProfile", "captureArm", "captureStop", "captureMessage",
-                    "captureSendSection", "captureSend", "captureProgress", "captureProgressBar", "captureProgressText", "captureSendMessage",
-                    "report", "reportMessage",
-                    "forgetDialog", "forgetQuestion", "browsers", "browserList", "browsersMessage", "forgetOthers"]
-  static values = { slug: String, home: String, activation: String }
+                    "settings", "firmwareRow", "firmware", "diagnosticsRow", "browsersRow", "browsersCount", "terminalRow", "forgetDialog", "forgetQuestion"]
+  static values = { slug: String, home: String, activation: String, named: Boolean, prompts: Array }
   static outlets = ["glass"]
 
   connect() {
@@ -43,7 +29,6 @@ export default class extends Controller {
 
   disconnect() {
     this.element.removeEventListener("turbo:frame-load", this.framed)
-    clearInterval(this.captureTicker)
     this.session.leave()
   }
 
@@ -99,124 +84,43 @@ export default class extends Controller {
     Turbo.visit(this.homeValue)
   }
 
-  edit() {
-    this.#settings(this.unit.state)
-  }
-
-  save(event) {
-    event.preventDefault()
-    const edited = this.#edited()
-    const changed = Object.keys(edited).some(key => edited[key] !== this.unit.state.settings[key])
-    if (!changed && this.#activated()) return Turbo.visit(location.pathname, { action: "replace" })
-    this.unit.updater.saveSettings(edited)
-  }
-
-  armCapture(event) {
-    event.preventDefault()
-    this.unit.updater.orderCapture(this.captureProfileTarget.value)
-  }
-
-  stopCapture() {
-    this.unit.updater.orderCapture("stop")
-  }
-
-  async sendCapture() {
-    const { updater } = this.unit
-    const journal = sharedJournal()
-    this.sending = { key: "uploading" }
-    const fetched = await updater.fetchCapture()
-    if (!fetched) {
-      this.sending = updater.state.notice ? null : { key: "empty" }
-      return this.#render()
-    }
-    this.sending = { key: "uploading" }
-    this.#render()
-    try {
-      await sendCapture({ url: this.captureSendTarget.dataset.url, fetched, browser: journal.browser, token: this.#token() })
-      this.sending = { key: "sent", good: true, values: { code: journal.supportCode } }
-    } catch (error) {
-      this.sending = { key: "not_sent", values: { detail: error.message } }
-    }
-    this.#render()
-  }
-
-  async sendReport() {
-    const journal = sharedJournal()
-    journal.record("device.diagnosed", { dump: this.unit.state.dump }, { device: this.slugValue })
-    const sent = await journal.flush()
-    this.reported = { key: sent ? "sent" : "not_sent", good: sent, values: { code: journal.supportCode } }
-    this.#render()
-  }
-
-  #token() {
-    return document.querySelector('meta[name="csrf-token"]')?.content ?? null
-  }
-
-  forgetBrowser({ params: { id } }) {
-    this.unit.updater.forgetBrowsers([id])
-  }
-
-  forgetOtherBrowsers() {
-    const others = (this.unit.state.browsers ?? []).filter(browser => !browser.self)
-    this.unit.updater.forgetBrowsers(others.map(browser => browser.id))
-  }
-
   #activated() {
     return new URLSearchParams(location.search).has("activated")
-  }
-
-  reset() {
-    const { defaults } = this.unit.state
-    const { elements } = this.settingsTarget
-    for (const [key, value] of Object.entries(defaults)) {
-      if (elements[key] && !elements[key].disabled) showSetting(elements[key], value)
-    }
-    this.#settings(this.unit.state)
-  }
-
-  useHeard() {
-    const { elements } = this.settingsTarget
-    const proposed = proposedIn(this.settingsTarget, this.unit.state.status.ownTransponder, this.#edited())
-    for (const [key, value] of Object.entries(proposed)) showSetting(elements[key], value)
-    this.#settings(this.unit.state)
-  }
-
-  useFlarm() {
-    const field = this.settingsTarget.elements.flarm_id
-    const heard = this.unit.state.status?.ownFlarm
-    if (!field || field.disabled || !heard) return
-    showSetting(field, heard)
-    this.#settings(this.unit.state)
   }
 
   #render() {
     const unit = this.unit
     const state = unit?.state ?? null
     const linked = unit?.linked ?? false
-    const page = this.hasSettingsTarget
+    const named = this.namedValue
     const working = WORKING.has(state?.phase)
-    if (page) this.nameTarget.textContent = unit?.name ?? nameOf(this.slugValue)
+    const asks = this.promptsValue.includes(state?.task)
+    if (named) this.nameTarget.textContent = unit?.name ?? nameOf(this.slugValue)
     this.#facts(unit, state)
     this.#protocols(linked, state)
-    const settling = !page && state?.image?.state === "probation"
-    this.menuTarget.hidden = !unit || settling || (working && !(page && PROMPTS[state.task]))
+    const settling = !named && state?.image?.state === "probation"
+    this.menuTarget.hidden = !unit || settling || (working && !asks)
     this.disconnectTarget.hidden = !linked
     this.reconnectTargets.forEach(button => (button.hidden = !state?.refusedOnDevice))
     this.#offline(unit, linked || state?.phase === "rebooting")
-    const activated = page && linked && this.#activated()
+    const activated = named && linked && this.#activated()
     this.#notes(unit, state, activated)
-    if (!page) return
-    const asking = state?.phase === "confirming" && Boolean(PROMPTS[state.task])
-    const quiet = asking || activated || state?.refusedOnDevice || state?.status?.flight === "airborne"
-    this.#banner(unit, linked, quiet)
-    this.#settings(state)
-    this.#firmwareRow(state, linked && !asking)
-    this.terminalRowTarget.hidden = !linked || asking
-    this.#capture(unit, state)
-    this.#report(unit, state)
-    this.#browsers(unit, state)
-    this.#glass(unit, asking)
-    if (linked) offerNewest(unit, shelfIn(this.element))?.then(() => this.#render())
+    const asking = state?.phase === "confirming" && asks
+    if (this.hasBannerTarget) this.#banner(unit, linked, asking || activated || state?.refusedOnDevice || state?.status?.flight === "airborne")
+    this.#rows(state, linked && !asking)
+    if (this.promptsValue.length > 0) this.#glass(unit, asking)
+    if (named && linked) offerNewest(unit, shelfIn(this.element))?.then(() => this.#render())
+  }
+
+  #rows(state, shown) {
+    if (this.hasFirmwareRowTarget) this.#firmwareRow(state, shown)
+    if (this.hasDiagnosticsRowTarget) this.diagnosticsRowTarget.hidden = !shown
+    if (this.hasTerminalRowTarget) this.terminalRowTarget.hidden = !shown
+    if (this.hasBrowsersRowTarget) {
+      const browsers = shown && state.trust === "trusted" ? state.browsers : null
+      this.browsersRowTarget.hidden = !browsers
+      this.browsersCountTarget.textContent = browsers ? browsers.length : ""
+    }
   }
 
   #facts(unit, state) {
@@ -245,13 +149,7 @@ export default class extends Controller {
   }
 
   #lastRead(unit, away) {
-    const record = unit?.record ?? {}
-    const settings = record.settings ?? {}
-    const rows = [
-      ...LAST_READ.filter(key => key in settings && settings[key] !== "")
-        .map(key => [labelOf(this.settingsTarget, key), shownIn(this.settingsTarget, key, settings[key])]),
-      [say("words.firmware"), running(record.running, record.track)],
-    ].filter(([, value]) => value)
+    const rows = lastRead(unit?.record ?? {}, this.settingsTarget)
     this.lastReadTarget.hidden = away || rows.length === 0
     this.lastReadTarget.replaceChildren(...rows.map(([term, value]) => {
       const row = document.createElement("div")
@@ -327,196 +225,12 @@ export default class extends Controller {
     const remembers = ["set", "pair"].includes(unit?.state?.task) && unit.state.trust === "proven"
     if (!asking) return this.glass.hide()
     const { task, asked, settings } = unit.state
-    const { sounds, onBravo } = this.#alarmOn(unit.state)
+    const { sounds, onBravo } = alarmOn(unit.state)
     this.glass.show({
       sounds, paired: onBravo,
       title: PROMPTS[task], prompt: task, product: productWord(unit), lamp: unit.product === "bravo", remembers,
       argument: task === "set" ? JSON.stringify(asked) : task === "capture" ? `${asked.profile}:${unit.state.capture?.evictsFlights ?? 0}` : task === "pair" ? tagText(asked.tag) : "",
-      settings: task === "set" ? JSON.stringify({ command: "set", ...settingsFrame(settings ?? {}) }) : ""
+      settings: task === "set" ? JSON.stringify({ command: "set", ...settingsFrame(settings ?? {}), ...listFrame(unit.state) }) : ""
     })
   }
-
-  #settings(state) {
-    const settings = state?.settings
-    const linked = this.unit?.linked ?? false
-    this.settingsTarget.hidden = !linked || !settings || this.#prompting(state)
-    const notice = inSection(state?.notice, "set", state) ? sayNotice(state.notice, ...SET_NOTICES) : ""
-    this.settingsMessageTarget.hidden = !notice
-    this.settingsMessageTarget.textContent = notice
-    this.settingsMessageTarget.classList.toggle("is-good", state?.notice?.key === "saved")
-    if (!linked || !settings) return
-    if (settings !== this.shown) this.#fill(settings)
-    this.#setOnGo(state.goAlarm ?? null)
-    const { sounds, onBravo } = this.#alarmOn(state)
-    for (const option of this.settingsTarget.querySelectorAll("option[data-sounds]")) {
-      option.hidden = option.disabled = !sounds && !onBravo
-      option.textContent = onBravo ? option.dataset.onBravo : option.dataset.label
-    }
-    const edited = this.#edited()
-    const changed = Object.keys(edited).filter(key => edited[key] !== settings[key])
-    const airborne = state.status?.flight === "airborne" && state.trust !== "trusted"
-    const idle = state.phase === "ready" && !airborne && !state.refusedOnDevice
-    this.fieldsTarget.disabled = !idle
-    for (const field of this.settingsTarget.querySelectorAll(".field")) {
-      field.classList.toggle("is-edited", changed.includes(field.querySelector("[name]")?.name))
-    }
-    const done = this.#activated() && changed.length === 0
-    this.saveTarget.hidden = state.refusedOnDevice
-    this.saveTarget.disabled = !done && (!idle || changed.length === 0)
-    this.saveTarget.textContent = airborne ? say("words.locked") : done ? say("words.done_setting_up") : changed.length === 0 ? this.saveTarget.dataset.label : sayCount("words.save_count", changed.length)
-    const { defaults } = state
-    const differs = defaults ? Object.keys(defaults).filter(key => key in edited && defaults[key] !== edited[key]) : []
-    this.resetTarget.hidden = differs.length === 0 || airborne || state.refusedOnDevice
-    this.resetTarget.disabled = !idle
-    this.resetTarget.textContent = say("words.reset_count", { count: differs.length })
-    for (const note of this.defaultTargets) this.#default(note, edited, defaults)
-    this.#heard(state.status?.ownTransponder, edited)
-    this.#flarmHeard(state.status?.ownFlarm ?? null, edited)
-  }
-
-  #flarmHeard(heard, edited) {
-    const shown = Boolean(heard) && "flarm_id" in edited
-    this.flarmHeardTarget.hidden = !shown
-    if (!shown) return
-    const same = edited.flarm_id === heard
-    this.flarmHeardTextTarget.textContent = say(same ? "words.flarm_heard_same" : "words.flarm_heard", { id: heard })
-    this.flarmHeardUseTarget.hidden = same
-  }
-
-  #heard(heard, edited) {
-    const view = heard && "aircraft_address" in edited ? heardView(this.settingsTarget, heard, edited) : null
-    this.heardTarget.hidden = !view
-    const drawn = JSON.stringify(view)
-    if (!view || drawn === this.drawnHeard) return
-    this.drawnHeard = drawn
-    this.heardTextTarget.textContent = view.text
-    this.heardChangesTarget.hidden = this.heardUseTarget.hidden = view.rows.length === 0
-    this.heardRowsTarget.replaceChildren(...view.rows.map(heardRow))
-    this.heardUseTarget.textContent = sayCount("words.use_heard", view.rows.length)
-  }
-
-  #prompting(state) {
-    return ["asking", "confirming"].includes(state?.phase) && Boolean(PROMPTS[state.task])
-  }
-
-  #capture(unit, state) {
-    const linked = unit?.linked ?? false
-    this.captureTarget.hidden = !linked || !state?.capture || this.#prompting(state)
-    const notice = inSection(state?.notice, "capture", state) ? sayNotice(state.notice, ...CAPTURE_NOTICES) : ""
-    this.captureMessageTarget.hidden = !notice
-    this.captureMessageTarget.textContent = notice
-    this.captureMessageTarget.classList.toggle("is-good", CAPTURE_DONE.has(state?.notice?.key))
-    if (this.captureTarget.hidden) return
-    const airborne = state.status?.flight === "airborne"
-    const idle = state.phase === "ready" && !airborne && !state.refusedOnDevice
-    const armed = state.capture.armed
-    this.#captureState(state.capture)
-    this.captureFieldsTarget.hidden = armed
-    this.captureFieldsTarget.disabled = !idle
-    this.captureArmTarget.disabled = !idle
-    this.captureArmTarget.hidden = armed || state.refusedOnDevice
-    this.captureArmTarget.textContent = airborne ? say("words.locked") : this.captureArmTarget.dataset.label
-    this.captureStopTarget.disabled = !idle
-    this.captureStopTarget.hidden = !armed || airborne || state.refusedOnDevice
-    this.#captureSend(state, idle)
-  }
-
-  #captureState(capture) {
-    if (capture?.armed && !this.captureTicker) this.captureTicker = setInterval(() => this.#captureState(this.unit?.state?.capture), CAPTURE_TICK_MS)
-    if (!capture?.armed) this.captureTicker = clearInterval(this.captureTicker)
-    if (!capture) return
-    const lines = capture.armed
-      ? [say("capture.running", {
-          profile: say(`capture.profile_names.${capture.profile}`), records: capture.records, keeps: span(capture.keeps),
-          elapsed: span(Math.max(60, (Date.now() - capture.startedAt) / 1000)), since: startedText(capture.startedAt),
-        })]
-      : [say("capture.idle"), say("capture.price", { full: span(capture.keepsFull), run: span(capture.keepsPowerRun) }),
-         capture.keepsModeS > 0 ? say("capture.price_mode_s", { mode_s: span(capture.keepsModeS) }) : null,
-         capture.evictsFlights > 0 ? sayCount("capture.erases", capture.evictsFlights) : null]
-    this.captureStateTarget.textContent = lines.filter(Boolean).join(" ")
-  }
-
-  #captureSend(state, idle) {
-    const fetching = state.fetching
-    this.captureSendSectionTarget.hidden = !state.capture || state.capture.armed
-    this.captureSendTarget.disabled = !idle || Boolean(fetching) || this.sending?.key === "uploading"
-    this.captureProgressTarget.hidden = !fetching
-    if (fetching) {
-      this.captureProgressBarTarget.max = fetching.total ?? 1
-      this.captureProgressBarTarget.value = fetching.at
-      this.captureProgressTextTarget.textContent = say("capture.fetching", { at: fetching.at, total: fetching.total ?? "?" })
-    }
-    const unread = inSection(state.notice, "fetch", state) ? { key: "not_read", values: { detail: state.notice.key } } : null
-    const sending = fetching ? null : unread ?? this.sending
-    this.captureSendMessageTarget.hidden = !sending
-    this.captureSendMessageTarget.textContent = sending ? say(`capture.${sending.key}`, sending.values) : ""
-    this.captureSendMessageTarget.classList.toggle("is-good", sending?.good === true)
-  }
-
-  #report(unit, state) {
-    this.reportTarget.hidden = !(unit?.linked ?? false) || !state?.dump || this.#prompting(state)
-    this.reportMessageTarget.hidden = !this.reported
-    this.reportMessageTarget.textContent = this.reported ? say(`report.${this.reported.key}`, this.reported.values) : ""
-    this.reportMessageTarget.classList.toggle("is-good", this.reported?.good === true)
-  }
-
-  #browsers(unit, state) {
-    const trusted = (unit?.linked ?? false) && state.trust === "trusted" && Boolean(state.browsers)
-    this.browsersTarget.hidden = !trusted || this.#prompting(state)
-    const notice = inSection(state?.notice, "browsers", state) ? sayNotice(state.notice, ...BROWSER_NOTICES) : ""
-    this.browsersMessageTarget.hidden = !notice
-    this.browsersMessageTarget.textContent = notice
-    if (!trusted) return
-    const idle = state.phase === "ready"
-    const drawn = JSON.stringify([state.browsers, idle])
-    if (drawn !== this.drawnBrowsers) {
-      this.drawnBrowsers = drawn
-      this.browserListTarget.replaceChildren(...state.browsers.map(browser => browserRow(browser, idle)))
-    }
-    this.forgetOthersTarget.hidden = !state.browsers.some(browser => !browser.self)
-    this.forgetOthersTarget.disabled = !idle
-  }
-
-  #fill(settings) {
-    this.shown = settings
-    const { elements } = this.settingsTarget
-    for (const field of this.settingsTarget.querySelectorAll(".field")) {
-      const input = field.querySelector("[name]")
-      const held = Boolean(input) && input.name in settings
-      field.hidden = !held
-      if (input) input.disabled = !held
-    }
-    for (const [key, value] of Object.entries(settings)) {
-      if (elements[key]) showSetting(elements[key], value)
-    }
-  }
-
-  #alarmOn(state) {
-    const sounds = state?.sounds !== false
-    return { sounds, onBravo: !sounds && Boolean(state?.status?.bravo) }
-  }
-
-  #setOnGo(goAlarm) {
-    const field = this.settingsTarget.elements.alarm
-    this.setOnGoTarget.hidden = goAlarm === null
-    if (field && goAlarm === null) field.removeAttribute("aria-describedby")
-    if (!field || goAlarm === null) return
-    field.setAttribute("aria-describedby", this.setOnGoTarget.id)
-    field.closest(".field").hidden = false
-    field.disabled = true
-    showSetting(field, goAlarm)
-  }
-
-  #edited() {
-    const { elements } = this.settingsTarget
-    return Object.fromEntries(Object.keys(this.shown ?? {}).filter(key => elements[key]).map(key => [key, readSetting(elements[key])]))
-  }
-
-  #default(note, edited, defaults) {
-    const key = note.dataset.setting
-    const differs = Boolean(defaults) && key in defaults && key in edited && defaults[key] !== edited[key]
-    note.hidden = !differs
-    note.textContent = differs ? say("words.default", { value: shownIn(this.settingsTarget, key, defaults[key]) }) : ""
-  }
-
 }

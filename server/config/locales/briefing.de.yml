@@ -63,9 +63,17 @@ de:
       settings: Einstellungen
       firmware: Firmware
       update: Aktualisieren
+      device: "Gerät"
     settings:
+      setup: "Einrichtung"
+      plot: "Darstellung"
+      plot_hint: "Alle hält jedes Luftfahrzeug auf dem Bildschirm: Eines jenseits der Reichweite steht auf dem Band um den Ring, in seiner Peilung. Maßstäblich lässt Luftfahrzeuge jenseits der Bildschirmränder weg."
+      plot_names:
+        all: "Alle"
+        to_scale: "Maßstäblich"
+      mode_s: "Mode S"
+      mode_s_hint: "Zeigt die Transponder ohne Position, die Ihr Bravo empfängt, nach ihrer Höhe auf dem Radar und der Seite für nahen Verkehr."
       aircraft: Luftfahrzeug
-      device: Am Gerät
       units: Einheiten
       unit_names:
         nautical: "NM, kt"
@@ -97,7 +105,33 @@ de:
       heard_setting: Einstellung
       heard_now: Jetzt
       heard_from: Von Bravo
-      use_flarm: Diese ID übernehmen
+    aircraft:
+      in_use: "In Verwendung"
+      use: "Verwenden"
+      use_named: "%{name} verwenden"
+      edit: "Bearbeiten"
+      editing: "%{name} bearbeiten"
+      save: "Speichern"
+      cancel: "Abbrechen"
+      delete: "Löschen"
+      delete_in_use: "Nach dem Löschen von %{name} ist %{next} in Verwendung."
+      add: "Luftfahrzeug hinzufügen"
+      add_heard: "Hinzufügen und verwenden"
+      use_flarm: "Diese ID übernehmen"
+      new: "Neues Luftfahrzeug"
+      no_address: "Keine ADS-B-Adresse"
+      now_using: "Der Go verwendet jetzt %{name}."
+      changed_on_device: "Die Liste der Luftfahrzeuge hat sich am Go geändert. Prüfen Sie sie und versuchen Sie es erneut."
+      full: "Der Go speichert %{count} Luftfahrzeuge, sein Maximum. Löschen Sie eines, um ein weiteres hinzuzufügen."
+      full_heard: "Der Go speichert bereits 8 Luftfahrzeuge. Löschen Sie eines, um dieses hinzuzufügen."
+      set_by_go: "Ihr gekoppelter Go setzt sie auf die Adresse des Luftfahrzeugs, das er verwendet."
+      update_for_list: "Mit einem Firmware-Update speichert der Go mehrere Luftfahrzeuge und wechselt zwischen ihnen."
+      stored:
+        one: "1 gespeichert"
+        other: "%{count} gespeichert"
+    diagnostics:
+      title: "Diagnose"
+      row: "Aufzeichnung, Bericht, Terminal"
     capture:
       title: Diagnoseaufzeichnung
       profile: Profil
@@ -137,6 +171,7 @@ de:
     browsers:
       title: Vertrauenswürdige Browser
       hint: "Diese Browser können Einstellungen ändern und Updates starten, ohne dass Sie die Gerätetaste drücken. Ein Browser kommt in die Liste, sobald Sie sein erstes Speichern oder Update am Gerät bestätigen."
+      untrusted: "Dieser Browser steht noch nicht in der Liste. Er kommt hinein, sobald Sie sein erstes Speichern oder Update am Gerät bestätigen."
       this_browser: dieser Browser
       unnamed: Unbenannter Browser
       forget: Entfernen
@@ -384,6 +419,7 @@ de:
       default: "Standard: %{value}"
       heard: "Bravo empfängt %{aircraft}."
       heard_same: "Bravo empfängt wie eingestellt %{aircraft}."
+      aircraft: "Luftfahrzeug"
       use_heard:
         one: Diesen Wert übernehmen
         other: Diese Werte übernehmen
@@ -468,6 +504,9 @@ de:
       recovering: "Das Gerät ist jetzt ein USB-Laufwerk namens TECHOBOOT. Zeigt das Display PUSH THE BUTTON TO START IT, drücken Sie die Taste einmal. Kopieren Sie die .uf2-Datei auf das Laufwerk oder drücken Sie RESET, um zu skyBlip zurückzukehren. Das Gerät sendet in der Zwischenzeit nichts."
       recovering_bravo: "Das Gerät ist jetzt ein USB-Laufwerk namens X1, und die LED über der Taste leuchtet weiß. Kopieren Sie die .uf2-Datei auf das Laufwerk. Das Gerät sendet in der Zwischenzeit nichts."
     set_notices:
+      aircraft_changed: "Die Liste der Luftfahrzeuge hat sich am Go geändert, seit diese Seite sie gelesen hat. Nichts wurde geändert. Prüfen Sie die Liste und versuchen Sie es erneut."
+      aircraft_full: "Der Go speichert bereits 8 Luftfahrzeuge. Nichts wurde geändert. Löschen Sie zuerst eines."
+      aircraft_taken: "Ein anderes gespeichertes Luftfahrzeug hat bereits diese ADS-B-Adresse. Nichts wurde geändert."
       saved: Auf dem Gerät gespeichert.
       in_flight: Das Gerät ist im Flug. Nichts wurde geändert. Speichern Sie nach der Landung.
       low_power: Der Akkustand ist zu niedrig, um Einstellungen zu speichern. Laden Sie zuerst den Akku.
