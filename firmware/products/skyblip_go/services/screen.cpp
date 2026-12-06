@@ -381,11 +381,6 @@ ports::Refresh ScreenService::routine_refresh(bool redrive) {
         full_owed_ = false;
         return ports::Refresh::Full;
     }
-    if (settings_.panel_drive == ports::PanelDrive::Full &&
-        ++refreshes_since_full_ >= kRefreshesPerFullDrive) {
-        refreshes_since_full_ = 0;
-        return ports::Refresh::Full;
-    }
     return redrive ? ports::Refresh::Redrive : ports::Refresh::Partial;
 }
 

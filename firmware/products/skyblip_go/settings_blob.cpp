@@ -43,13 +43,17 @@ size_t legacy_payload_of(uint8_t version) {
     return 0;
 }
 
+ports::PanelDrive drive_or(ports::PanelDrive stored, ports::PanelDrive fallback) {
+    return stored <= ports::PanelDrive::Held ? stored : fallback;
+}
+
 void copy_callsign(char* out, const char* in) {
     size_t at = 0;
     for (; at + 1 < kCallsignBytes && in[at] != 0; at++) out[at] = in[at];
     for (; at < kCallsignBytes; at++) out[at] = 0;
 }
 
-Settings migrated(const LegacySettings& legacy, uint8_t version) {
+Settings migrated(const LegacySettings& legacy, uint8_t version, ports::PanelDrive fallback) {
     Settings settings = defaults();
     settings.version = legacy.version;
     settings.battery_offset_mv = legacy.battery_offset_mv;
@@ -63,8 +67,9 @@ Settings migrated(const LegacySettings& legacy, uint8_t version) {
     settings.power_switch =
         version == kBlobVersionBeforePowerSwitch ? power::Switch::Button : legacy.power_switch;
     settings.mode_s = legacy.mode_s;
-    settings.panel_drive = version == kBlobVersionBeforeAircraftList ? legacy.panel_drive
-                                                                     : ports::PanelDrive::Standard;
+    settings.panel_drive = version == kBlobVersionBeforeAircraftList
+                               ? drive_or(legacy.panel_drive, fallback)
+                               : fallback;
     Aircraft& aircraft = settings.aircraft[0];
     aircraft.aircraft_type = legacy.aircraft_type;
     copy_callsign(aircraft.callsign, legacy.callsign);
@@ -79,7 +84,7 @@ Status open_legacy(const uint8_t* in, size_t length, uint8_t version, Settings& 
     LegacySettings legacy{};
     const Status status = settings::open(in, length, payload, &legacy);
     if (status != Status::Ok) return status;
-    out = migrated(legacy, version);
+    out = migrated(legacy, version, out.panel_drive);
     return Status::Ok;
 }
 
@@ -128,7 +133,7 @@ Status open_settings(const uint8_t* in, size_t length, Settings& out) {
     out.bravo = record.bravo;
     out.power_switch = record.power_switch;
     out.mode_s = record.mode_s;
-    out.panel_drive = record.panel_drive;
+    out.panel_drive = drive_or(record.panel_drive, out.panel_drive);
     return Status::Ok;
 }
 

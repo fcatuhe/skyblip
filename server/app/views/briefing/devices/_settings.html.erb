@@ -64,12 +64,7 @@
           <p class="field-default" data-settings-target="default" data-setting="power_switch" hidden></p>
         </div>
 
-      </div>
-
-      <div class="unit-section" data-settings-target="channelSection" data-channels="beta development" hidden>
-        <h3 class="unit-label" id="unit-beta-title"><%= t("briefing.channel.names.beta") %></h3>
-
-        <div class="field" hidden>
+        <div class="field">
           <label for="unit-panel-drive"><%= t("briefing.settings.panel_drive") %></label>
           <select id="unit-panel-drive" name="panel_drive" aria-describedby="unit-panel-drive-hint">
             <% t("briefing.settings.panel_drive_names").each do |value, name| %>
@@ -79,6 +74,7 @@
           <p class="field-hint" id="unit-panel-drive-hint"><%= t("briefing.settings.panel_drive_hint") %></p>
           <p class="field-default" data-settings-target="default" data-setting="panel_drive" hidden></p>
         </div>
+
       </div>
     </fieldset>
 

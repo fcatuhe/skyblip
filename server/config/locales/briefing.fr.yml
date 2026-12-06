@@ -74,13 +74,11 @@ fr:
       unit_names:
         nautical: "NM, kt"
         metric: "km, km/h"
-      panel_drive: "Rafraîchissement de l\u2019écran"
-      panel_drive_hint: "Pour tester un écran qui pâlit."
+      panel_drive: "Écran"
+      panel_drive_hint: "Choisissez Toujours alimenté si l\u2019image pâlit après chaque mise à jour."
       panel_drive_names:
         standard: "Standard"
-        held: "Écran maintenu sous tension"
-        reink: "Réencrage à chaque rafraîchissement"
-        full: "Rafraîchissement complet toutes les 12 fois"
+        held: "Toujours alimenté"
       power_switch: "Alimentation"
       power_switch_hint: "Avec Câble, l\u2019appareil démarre quand l\u2019alimentation USB arrive et s\u2019éteint cinq minutes après sa coupure, sauf en vol."
       power_switch_names:

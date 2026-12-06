@@ -174,6 +174,27 @@ TEST_CASE("ssd1681: the five IDs shipped in T-Echos are told apart") {
     CHECK(parts::identify_panel(parts::panels::kElecrowM1) == parts::Panel::ElecrowM1);
 }
 
+TEST_CASE(
+    "ssd1681: a panel signed CA FE in 0x2E is the cafe lot whatever its other bytes, and it alone "
+    "fades unpowered") {
+    const parts::PanelId go_plus_9{
+        {0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00},
+        {0xCA, 0xFE, 0x00, 0x16, 0x81, 0x00, 0x67, 0x01, 0x00, 0x8E},
+        true};
+    const parts::PanelId go_plus_10{
+        {0x00, 0x08, 0x04, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00},
+        {0xCA, 0xFE, 0x00, 0x16, 0x81, 0x02, 0x13, 0x01, 0x00, 0x6E},
+        true};
+    CHECK(parts::identify_panel(go_plus_9) == parts::Panel::Cafe);
+    CHECK(parts::identify_panel(go_plus_10) == parts::Panel::Cafe);
+    CHECK(std::string(parts::panel_name(parts::Panel::Cafe)) == "CAFE");
+
+    CHECK(parts::fades_unpowered(parts::Panel::Cafe));
+    CHECK_FALSE(parts::fades_unpowered(parts::Panel::Unlisted));
+    CHECK_FALSE(parts::fades_unpowered(parts::Panel::Unknown));
+    CHECK_FALSE(parts::fades_unpowered(parts::Panel::Gdeh0154D67Syx2118));
+}
+
 TEST_CASE("ssd1681: 2118 and 2129 are the same in 0x2D and only 0x2E separates them") {
     for (int i = 0; i < parts::kPanelIdBytes2d; i++)
         CHECK(parts::panels::kGdeh0154D67Syx2118.register_2d[i] ==
@@ -210,7 +231,7 @@ TEST_CASE("ssd1681: the identity is a name the self-test page can print") {
     driver.adopt(parts::panels::kDepg0150Bn);
     CHECK(std::string(driver.panel_name()) == "DEPG0150");
 
-    for (int i = 0; i <= int(parts::Panel::ElecrowM1); i++) {
+    for (int i = 0; i <= int(parts::Panel::Cafe); i++) {
         const char* name = parts::panel_name(static_cast<parts::Panel>(i));
         CHECK(std::string(name).size() <= 8);
     }

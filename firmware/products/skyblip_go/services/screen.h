@@ -42,7 +42,6 @@ class ScreenService : public runtime::Service {
     static constexpr uint32_t kRenderPeriodMs = 1000;
     static constexpr uint32_t kPresentFloorMs = 1000;
     static constexpr uint32_t kRedriveAfterChangeMs = 10000;
-    static constexpr int kRefreshesPerFullDrive = 12;
     static constexpr uint32_t kLockedRedrawWindowStartMs = 600;
     static constexpr uint32_t kLockedRedrawWindowEndMs = 800;
 
@@ -290,7 +289,6 @@ class ScreenService : public runtime::Service {
     uint32_t present_us_{0};
     uint32_t last_present_ms_{0};
     std::optional<uint32_t> redrive_owed_since_ms_{};
-    int refreshes_since_full_{0};
     traffic::Level last_alarm_undismissed_{traffic::Level::None};
     bool alarm_flash_{false};
     bool dirty_{true};

@@ -88,10 +88,9 @@ TEST_CASE("settings: a corrupted blob is detected (CRC), caller falls back") {
 }
 
 TEST_CASE("settings: a sealed blob of an older layout is Unsupported") {
-    Settings settings = defaults();
+    const uint8_t payload[kSettingsPayload]{};
     uint8_t blob[blob_size()];
-    settings::seal(kBlobVersionBeforePowerSwitch - 1, &settings, sizeof(Settings), blob,
-                   sizeof(blob));
+    settings::seal(kBlobVersionBeforePowerSwitch - 1, payload, sizeof(payload), blob, sizeof(blob));
     Settings out;
     CHECK(from_blob(blob, blob_size(), out) == Status::Unsupported);
 }

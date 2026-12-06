@@ -64,6 +64,8 @@ class Product {
             config_link_.config().serve_screen_test();
         const parts::PanelId& panel = board_.display().panel_id();
         if (panel.valid) config_link_.config().set_panel_id(parts::panel_id_bytes(panel));
+        if (parts::fades_unpowered(board_.display().panel()))
+            settings_store_.fit_panel_drive(ports::PanelDrive::Held);
         const power::ResetCause causes = shell_.read_reset();
         if (board == Status::Ok) config_link_.load();
 
