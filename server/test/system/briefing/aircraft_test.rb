@@ -43,7 +43,7 @@ class Briefing::AircraftTest < ApplicationSystemTestCase
       within(".aircraft-row", text: "F-CABC") do
         assert_select "Aircraft type", selected: "Glider"
         assert_field "Callsign", with: "F-CABC"
-        assert_button "Save", disabled: true
+        assert_button "Apply", disabled: true
         assert_button "Delete"
       end
       assert_no_button "Add an aircraft"
@@ -51,10 +51,10 @@ class Briefing::AircraftTest < ApplicationSystemTestCase
       assert_selector ".aircraft-editor .field.is-edited", count: 1
       screen "43-aircraft-edit"
 
-      within(".aircraft-editor") { click_button "Save" }
+      within(".aircraft-editor") { click_button "Apply" }
       assert_glass_words "EDIT AIRCRAFT. F-CABC."
       page.execute_script("#{unit("00012A")}.press()")
-      assert_selector ".aircraft .unit-message.is-good", text: "Saved on the device."
+      assert_selector ".aircraft .unit-message.is-good", text: "Applied on the device."
       assert_selector ".aircraft-row", text: /F-CABC\s*Glider · ADS-B 39A1B2/
       assert_no_selector ".aircraft-editor"
       assert_equal({ "edit_aircraft" => 1, "aircraft_address" => 0x39A1B2, "aircraft_revision" => 1 }, page.evaluate_script("#{unit("00012A")}.staged"))
@@ -75,7 +75,7 @@ class Briefing::AircraftTest < ApplicationSystemTestCase
       within(".aircraft-row", text: "F-CABC") { click_button "Edit" }
       assert_field "Callsign", with: "F-CABC"
       fill_in "ADS-B address", with: "3C6586"
-      within(".aircraft-editor") { click_button "Save" }
+      within(".aircraft-editor") { click_button "Apply" }
       assert_selector ".aircraft .unit-message", text: "Another stored aircraft already has this ADS-B address. Nothing changed."
       assert_field "ADS-B address", with: "3C6586"
     end
@@ -89,14 +89,14 @@ class Briefing::AircraftTest < ApplicationSystemTestCase
       within(".aircraft-editor") do
         assert_select "Aircraft type", selected: "Light aircraft"
         assert_field "Callsign", with: ""
-        assert_button "Save", disabled: true
+        assert_button "Apply", disabled: true
         assert_no_button "Delete"
       end
       fill_in "Callsign", with: "d-kxyz"
       select "Glider", from: "Aircraft type"
       screen "44-aircraft-add"
 
-      within(".aircraft-editor") { click_button "Save" }
+      within(".aircraft-editor") { click_button "Apply" }
       assert_glass_words "NEW AIRCRAFT. D-KXYZ."
       page.execute_script("#{unit("00012A")}.press()")
       assert_selector ".aircraft-row", count: 4
@@ -160,7 +160,7 @@ class Briefing::AircraftTest < ApplicationSystemTestCase
       within(".aircraft-row", text: "F-CABC") { click_button "Edit" }
       page.execute_script("Object.assign(#{unit("00012A")}, { inUse: 2, revision: 7 })")
       fill_in "Callsign", with: "f-cabd"
-      within(".aircraft-editor") { click_button "Save" }
+      within(".aircraft-editor") { click_button "Apply" }
       assert_selector ".aircraft .unit-message", text: "The aircraft list changed on the Go. Check it, then try again."
       assert_no_selector ".aircraft-editor"
       assert_selector ".aircraft-row.is-in-use", text: "ADS-B 3A4B5C"
@@ -238,7 +238,7 @@ class Briefing::AircraftTest < ApplicationSystemTestCase
       within(".aircraft-row") { click_button "Edit" }
       assert_no_button "Delete"
       fill_in "Callsign", with: "f-abcd"
-      within(".aircraft-editor") { click_button "Save" }
+      within(".aircraft-editor") { click_button "Apply" }
       assert_selector ".glass-press", text: "Press the Go's button."
       page.execute_script("#{unit("00012A")}.press()")
       assert_selector ".aircraft-row", text: "F-ABCD"
@@ -256,10 +256,10 @@ class Briefing::AircraftTest < ApplicationSystemTestCase
       assert_no_select "Range"
       uncheck "Mode S"
       select "To scale", from: "Plot"
-      click_button "Save 2 changes"
+      click_button "Apply 2 changes"
       assert_selector ".glass-press", text: "Press the Go's button."
       page.execute_script("#{unit("00012A")}.press()")
-      assert_selector ".unit-settings .unit-message", text: "Saved on the device."
+      assert_selector ".unit-settings .unit-message", text: "Applied on the device."
       assert_no_selector ".aircraft .unit-message"
       assert_equal({ "plot" => "to_scale", "mode_s" => false }, page.evaluate_script("#{unit("00012A")}.staged"))
       assert_equal 1, page.evaluate_script("#{unit("00012A")}.revision")

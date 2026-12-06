@@ -36,7 +36,12 @@ class SettingsStore : public common::SettingsStore {
         writer.add_boolean(link::config_key::kAnnunciatorFitted, common::can_sound(fitted_));
         if (paired_tag) writer.add_unsigned(link::config_key::kPairedTag, *paired_tag);
         writer.add_unsigned(link::config_key::kFlarmId, shown.flown().flarm_id);
-        write_setup_fields(writer, shown);
+        write_drive_fields(writer, shown);
+    }
+
+    void write_later_fields(cbor::Writer& writer) const override {
+        const Settings shown = fitted(settings_);
+        write_radar_fields(writer, shown);
         writer.add_unsigned(link::config_key::kAircraftCount, shown.aircraft_count);
         writer.add_unsigned(link::config_key::kAircraftInUse,
                             static_cast<uint32_t>(shown.in_use()));
@@ -50,7 +55,8 @@ class SettingsStore : public common::SettingsStore {
     void write_default_fields(cbor::Writer& writer) const override {
         const Settings shipped = fitted_defaults();
         write_settings_fields(writer, shipped);
-        write_setup_fields(writer, shipped);
+        write_drive_fields(writer, shipped);
+        write_radar_fields(writer, shipped);
     }
 
     bool keeps_aircraft() const override { return true; }
@@ -137,9 +143,12 @@ class SettingsStore : public common::SettingsStore {
     }
 
    private:
-    static void write_setup_fields(cbor::Writer& writer, const Settings& settings) {
+    static void write_drive_fields(cbor::Writer& writer, const Settings& settings) {
         writer.add_code(link::config_key::kPanelDrive, settings.panel_drive);
         writer.add_code(link::config_key::kPowerSwitch, settings.power_switch);
+    }
+
+    static void write_radar_fields(cbor::Writer& writer, const Settings& settings) {
         writer.add_code(link::config_key::kPlot, settings.plot);
         writer.add_boolean(link::config_key::kModeS, settings.mode_s);
     }

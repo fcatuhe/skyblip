@@ -46,11 +46,7 @@ Rails.application.routes.draw do
     end
     resources :agents, only: %i[index destroy]
     resources :users
-    resources :units, only: %i[index show] do
-      scope module: :units do
-        resource :beta, only: %i[create destroy]
-      end
-    end
+    resources :units, only: %i[index show]
     resource :activation_cap, only: %i[edit update]
     resources :captures, only: %i[index show]
     resources :unit_keys, only: [] do
@@ -92,7 +88,9 @@ Rails.application.routes.draw do
     root "devices#index"
     resource :manifest, only: :show, defaults: { format: :json }
     resources :devices, only: :show, param: :slug, constraints: { slug: /(go|bravo)-[0-9a-f]+/ } do
-      resource :firmware, only: :show, module: :devices
+      resource :firmware, only: :show, module: :devices do
+        resource :channel, only: :show, module: :firmwares
+      end
       resource :diagnostics, only: :show, module: :devices
       resource :browsers, only: :show, module: :devices
       resource :terminal, only: :show, module: :devices
@@ -103,7 +101,7 @@ Rails.application.routes.draw do
       resource :handoff, only: :show, module: :setups, defaults: { format: :svg }
     end
     resource :installer, only: :show
-    resource :preferences, only: %i[show update]
+    resource :preferences, only: :show
     resource :tools, only: :show
     resource :firmwares, only: :show
     resource :simulator_build, only: :show

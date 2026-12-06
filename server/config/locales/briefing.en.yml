@@ -17,10 +17,6 @@ en:
       language: Language
       support_code: Support code
       support_code_hint: "When you ask for help, give this code. It lets us read what happened between this browser and your devices: connections, refusals, installs and errors. It holds nothing you typed."
-      software: "Software"
-      development_builds: "Offer development builds"
-      development_builds_hint: "Setup lists them under the latest release, which stays chosen. They are untested, for testing skyBlip."
-      every_build: "See every build on GitHub."
     devices:
       attention: Needs attention
       paired: Paired with this Go
@@ -79,7 +75,7 @@ en:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Screen refresh"
-      panel_drive_hint: "For testing a screen that fades, on beta units."
+      panel_drive_hint: "For testing a screen that fades."
       panel_drive_names:
         standard: "Standard"
         held: "Panel kept powered"
@@ -100,7 +96,7 @@ en:
       bravo_alarm_names:
         soft: Bravo soft + visual
         loud: Bravo loud + visual
-      save: Save
+      save: Apply
       reset: Back to defaults
       heard_setting: Setting
       heard_now: Now
@@ -111,7 +107,7 @@ en:
       use_named: "Use %{name}"
       edit: "Edit"
       editing: "Edit %{name}"
-      save: "Save"
+      save: "Apply"
       cancel: "Cancel"
       delete: "Delete"
       delete_in_use: "Deleting %{name} puts %{next} in use."
@@ -170,8 +166,8 @@ en:
       not_sent: "The report waits in this browser and leaves once it is online. Your support code is %{code}."
     browsers:
       title: Trusted browsers
-      hint: "These browsers can change the device's settings and start updates without a button press on the device. A browser joins the list when you press to allow its first save or update."
-      untrusted: "This browser is not on the list yet. It joins when you press to allow its first save or update."
+      hint: "These browsers can change the device's settings and start updates without a button press on the device. A browser joins the list when you press to allow its first change or update."
+      untrusted: "This browser is not on the list yet. It joins when you press to allow its first change or update."
       this_browser: this browser
       unnamed: A browser with no name
       forget: Forget
@@ -191,6 +187,37 @@ en:
         bravo: "Without Bluetooth: unplug the device, hold its button, plug it into a computer, and release once the LED above the button turns white. It shows up as a USB drive named X1: drop the .uf2 file of a release on it."
       recover: Restart into the USB drive
       report_received_html: "skyBlip received the details of this failure. If you write to us, tell us what you did and give your support code %{code}."
+    channel:
+      title: "Firmware channel"
+      back: "Back to firmware"
+      row: "Channel"
+      choice: "Channel"
+      names:
+        release: "Release"
+        beta: "Beta"
+        development: "Development"
+      hints:
+        release: "Tested builds, for flying."
+        beta: "The next release, early. Tell us what looks wrong."
+        development: "Every change on main, untested. For testing skyBlip."
+      runs: "Runs %{version}"
+      bootloaders:
+        production: "Production bootloader"
+        development: "Development bootloader"
+      says:
+        current: "Up to date on %{channel}."
+        update: "The Firmware page offers %{offer}."
+        hop: "Two installs: %{offer} first, then %{target}. The Firmware page offers them in turn."
+        cable: "Development builds need the development bootloader, which goes on once by USB cable. The USB install guides you step by step, and it puts the newest development build on too. After it, updates and channel switches go over Bluetooth again."
+        wait: "This device runs a build newer than %{target}, and its production bootloader refuses older firmware. It moves to %{channel} with the next release. To switch now, the USB install guides you step by step."
+        none: "No build of this channel is published yet."
+      by_cable: "%{name} · USB install first"
+      kept: "This browser keeps the choice until the device runs firmware that stores it."
+      to_firmware: "Go to Firmware"
+      to_cable: "Install by USB cable"
+      to_cable_release: "Install Release by USB cable"
+      production_html: "This device has the development bootloader, which takes every channel over Bluetooth. To return to the production bootloader, %{link}. The USB install guides you step by step."
+      production_link: "install Release by USB cable"
     terminal:
       title: Terminal
       row: Every Bluetooth frame
@@ -275,7 +302,7 @@ en:
       guide_go: New to the Go? Read its first steps.
       guide_bravo: New to Bravo? Read its first steps.
       try_again: Try again
-      save: Save
+      save: Apply
       later: Later
       done: Done
       set_now: Set them now
@@ -309,7 +336,7 @@ en:
       write_failed: "The drive refused the file. Unplug the device, plug it back in, then try again:"
       not_verified: "Briefing could not confirm the new firmware. Check that you chose the right device, then try again."
       failed: "Something failed:"
-      save_dropped: "The connection dropped before the device saved. Nothing changed. Set the aircraft later, on the device's page."
+      save_dropped: "The connection dropped before the device applied it. Nothing changed. Set the aircraft later, on the device's page."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -354,7 +381,7 @@ en:
       refused: "The device refused:"
     glass:
       lamp: The LED above the button blinks green fast.
-      remembers: "Allowing it also adds this browser to the trusted list. Future saves and updates need no button press. You can forget the browser from this page."
+      remembers: "Allowing it also adds this browser to the trusted list. Future changes and updates need no button press. You can forget the browser from this page."
     figures:
       go_reset: "A skyBlip Go seen from the front, an arrow on its left side pointing at RESET, the upper of its two side buttons."
       reset_twice: RESET, twice
@@ -407,6 +434,7 @@ en:
         unknown: No GPS fix yet
       track:
         development: development
+        beta: "beta"
       running: "%{version}, %{track}"
       firmware_current: up to date
       firmware_out: "%{version} is out"
@@ -414,8 +442,8 @@ en:
       motion_sensor_needs: the motion sensor needs its firmware
       motion_sensor_banner: "The motion sensor has no firmware, so the slip ball is off. Your device is running %{running}."
       save_count:
-        one: Save 1 change
-        other: "Save %{count} changes"
+        one: Apply 1 change
+        other: "Apply %{count} changes"
       default: "Default: %{value}"
       heard: "Bravo hears %{aircraft}."
       heard_same: "Bravo hears %{aircraft}, as set."
@@ -507,11 +535,11 @@ en:
       aircraft_changed: "The aircraft list changed on the Go since this page read it. Nothing changed. Check the list, then try again."
       aircraft_full: "The Go already keeps 8 aircraft. Nothing changed. Delete one first."
       aircraft_taken: "Another stored aircraft already has this ADS-B address. Nothing changed."
-      saved: Saved on the device.
-      in_flight: The device is in flight. Nothing changed. Save once it has landed.
+      saved: Applied on the device.
+      in_flight: The device is in flight. Nothing changed. Apply once it has landed.
       low_power: The battery is too low to store settings. Charge it first.
       expired: Nobody pressed within thirty seconds. Nothing changed.
-      timeout: The device did not say whether it saved. Check the settings it reads back before you save again.
+      timeout: The device did not say whether it applied the changes. Check the settings it reads back before you apply again.
       cancelled: Refused on the device. Nothing changed.
       refused_on_device: Refused on the device. Nothing changed.
       prompt_pending: The device is already asking a question. Answer it or wait thirty seconds.

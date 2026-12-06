@@ -75,6 +75,11 @@ function imageOf(reply) {
   };
 }
 
+function channelOf(reply) {
+  if (!('firmware_channel' in reply)) return null;
+  return { held: reply.firmware_channel === 'none' ? null : reply.firmware_channel, at: reply.firmware_channel_at ?? 0 };
+}
+
 function identityOf(reply) {
   return {
     product: reply.product,
@@ -187,6 +192,7 @@ export class Updater {
   #verdictTimer = null;
   #trust;
   #attestation;
+  #channelTried = null;
   #state = {
     phase: 'offline',
     task: null,
@@ -199,6 +205,7 @@ export class Updater {
     settings: null,
     aircraft: null,
     keepsSeveral: false,
+    channel: null,
     goAlarm: null,
     sounds: null,
     address: null,
@@ -329,7 +336,7 @@ export class Updater {
     this.#set({ file: null, attempt: null, notice: null });
   }
 
-  async choose(bytes, name, { channel = null } = {}) {
+  async choose(bytes, name, { track = null } = {}) {
     const image = readImage(bytes);
     const choice = ++this.#choice;
     if (!image) {
@@ -341,7 +348,7 @@ export class Updater {
     this.#image = bytes;
     this.#sha = sha;
     this.#version = image.version;
-    const file = { name, version: versionText(image.version), channel, bytes: bytes.length, key: image.key, sha: hex(sha.subarray(0, 8)), ...image.imu };
+    const file = { name, version: versionText(image.version), track, bytes: bytes.length, key: image.key, sha: hex(sha.subarray(0, 8)), ...image.imu };
     this.#key = image.key;
     this.#product = image.product;
     this.#set({ file, attempt: null, notice: this.#needsFull(file) ? { key: 'needs_full' } : null });
@@ -385,6 +392,15 @@ export class Updater {
 
   readSettings() {
     return this.#send({ command: 'get' });
+  }
+
+  holdChannel({ channel, at }) {
+    const asked = { command: 'set', firmware_channel: channel, firmware_channel_at: at };
+    const tried = `${channel}@${at}`;
+    if (this.#channelTried === tried) return;
+    this.#channelTried = tried;
+    this.#set({ phase: 'asking', task: 'channel', asked });
+    return this.#send(asked);
   }
 
   pair(tag) {
@@ -517,7 +533,7 @@ export class Updater {
 
   #configured(reply) {
     const several = keepsSeveral(reply);
-    this.#set({ settings: settingsOf(reply), keepsSeveral: several, ...(several ? {} : { aircraft: null }), goAlarm: goAlarmOf(reply), sounds: soundsOf(reply), pairedTag: reply.paired_tag ?? null, ...activationOf(reply) });
+    this.#set({ settings: settingsOf(reply), keepsSeveral: several, ...(several ? {} : { aircraft: null }), channel: channelOf(reply), goAlarm: goAlarmOf(reply), sounds: soundsOf(reply), pairedTag: reply.paired_tag ?? null, ...activationOf(reply) });
     if (several) this.#readList(reply);
     if (!this.#dumpAsked) this.readDiagnostics();
   }
@@ -577,6 +593,7 @@ export class Updater {
     if (phase !== 'asking' && phase !== 'confirming' && phase !== 'uploading') return;
     if (reply.pending) return this.#set({ phase: 'confirming' });
     if (reply.acknowledge && task === 'set' && !reply.reason) return this.#saved();
+    if (reply.acknowledge && task === 'channel' && !reply.reason) return this.#channelHeld();
     if (reply.acknowledge && task === 'pair' && reply.reason === 'paired') return this.#paired();
     if (reply.acknowledge && reply.reason === task) return this.#granted(task);
     if (task === 'install') this.#windowVersion = null;
@@ -621,6 +638,11 @@ export class Updater {
 
   async #paired() {
     this.#set({ phase: 'ready', task: null, notice: { key: 'paired', during: 'pair' } });
+    await this.#send({ command: 'get' });
+  }
+
+  async #channelHeld() {
+    this.#set({ phase: 'ready', task: null });
     await this.#send({ command: 'get' });
   }
 
@@ -707,6 +729,7 @@ export class Updater {
     this.#log = null;
     this.#dump = {};
     this.#dumpAsked = false;
+    this.#channelTried = null;
     this.#dumpPending = false;
     this.#identityPending = false;
     this.#reading = null;
@@ -717,13 +740,13 @@ export class Updater {
     if (EXPECTED_DROP.has(phase) || awaitingVerdict) {
       const next = phase === 'recovering' ? 'recovering' : 'rebooting';
       const { attempt } = this.#state;
-      this.#set({ phase: next, task: null, attempt: attempt && next === 'rebooting' ? { ...attempt, restarted: true } : attempt, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false, progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null, left: leaving });
+      this.#set({ phase: next, task: null, attempt: attempt && next === 'rebooting' ? { ...attempt, restarted: true } : attempt, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, channel: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false, progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null, left: leaving });
       if (next === 'rebooting' && this.#returnEveryMs !== null && !leaving) this.#awaitReturn();
       return;
     }
     const notice = BUSY.has(phase) && !leaving ? { key: phase === 'uploading' ? 'upload_lost' : 'link_lost' } : this.#state.notice;
     this.#set({
-      phase: 'offline', task: null, device: null, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false,
+      phase: 'offline', task: null, device: null, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, channel: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false,
       progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null,
       notice, left: leaving,
     });

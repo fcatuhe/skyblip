@@ -7,7 +7,7 @@
         <label for="installer-<%= product %>"><%= t("briefing.setup.version") %></label>
         <select id="installer-<%= product %>">
           <% choices.each do |release, file| %>
-            <option value="<%= release_asset_path(release.tag, file) %>" data-version="<%= version_name(release) %>"><%= release.name %></option>
+            <option value="<%= release_asset_path(release.tag, file) %>" data-version="<%= version_name(release) %>"><%= release_label(release) %></option>
           <% end %>
         </select>
       </div>

@@ -16,7 +16,7 @@ constexpr const char* kStoredKeys[] = {
     ConfigLinkService::kSettingsKey,  ConfigLinkService::kBrowsersKey,
     ConfigLinkService::kUpdateKey,    ConfigLinkService::kPriorSettingsKey,
     ConfigLinkService::kReportKey,    ConfigLinkService::kListKey,
-    ConfigLinkService::kPriorListKey,
+    ConfigLinkService::kPriorListKey, ConfigLinkService::kChannelKey,
 };
 
 }

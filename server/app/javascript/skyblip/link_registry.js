@@ -148,54 +148,65 @@ export const LINK_REGISTRY = Object.freeze({
           "enum": "power_switch"
         },
         {
-          "name": "plot",
+          "name": "firmware_channel",
           "number": 19,
+          "type": "enum",
+          "enum": "firmware_channel"
+        },
+        {
+          "name": "firmware_channel_at",
+          "number": 20,
+          "type": "unsigned"
+        },
+        {
+          "name": "plot",
+          "number": 21,
           "type": "enum",
           "enum": "plot"
         },
         {
           "name": "mode_s",
-          "number": 20,
+          "number": 22,
           "type": "boolean"
         },
         {
           "name": "aircraft_count",
-          "number": 21,
-          "type": "unsigned"
-        },
-        {
-          "name": "aircraft_in_use",
-          "number": 22,
-          "type": "unsigned"
-        },
-        {
-          "name": "aircraft_revision",
           "number": 23,
           "type": "unsigned"
         },
         {
-          "name": "edit_aircraft",
+          "name": "aircraft_in_use",
           "number": 24,
           "type": "unsigned"
         },
         {
-          "name": "add_aircraft",
+          "name": "aircraft_revision",
           "number": 25,
-          "type": "boolean"
+          "type": "unsigned"
         },
         {
-          "name": "use_aircraft",
+          "name": "edit_aircraft",
           "number": 26,
           "type": "unsigned"
         },
         {
-          "name": "delete_aircraft",
+          "name": "add_aircraft",
           "number": 27,
+          "type": "boolean"
+        },
+        {
+          "name": "use_aircraft",
+          "number": 28,
+          "type": "unsigned"
+        },
+        {
+          "name": "delete_aircraft",
+          "number": 29,
           "type": "unsigned"
         },
         {
           "name": "aircraft_used_before",
-          "number": 28,
+          "number": 30,
           "type": "unsigned"
         }
       ]
@@ -297,54 +308,65 @@ export const LINK_REGISTRY = Object.freeze({
           "enum": "power_switch"
         },
         {
-          "name": "plot",
+          "name": "firmware_channel",
           "number": 19,
+          "type": "enum",
+          "enum": "firmware_channel"
+        },
+        {
+          "name": "firmware_channel_at",
+          "number": 20,
+          "type": "unsigned"
+        },
+        {
+          "name": "plot",
+          "number": 21,
           "type": "enum",
           "enum": "plot"
         },
         {
           "name": "mode_s",
-          "number": 20,
+          "number": 22,
           "type": "boolean"
         },
         {
           "name": "aircraft_count",
-          "number": 21,
-          "type": "unsigned"
-        },
-        {
-          "name": "aircraft_in_use",
-          "number": 22,
-          "type": "unsigned"
-        },
-        {
-          "name": "aircraft_revision",
           "number": 23,
           "type": "unsigned"
         },
         {
-          "name": "edit_aircraft",
+          "name": "aircraft_in_use",
           "number": 24,
           "type": "unsigned"
         },
         {
-          "name": "add_aircraft",
+          "name": "aircraft_revision",
           "number": 25,
-          "type": "boolean"
+          "type": "unsigned"
         },
         {
-          "name": "use_aircraft",
+          "name": "edit_aircraft",
           "number": 26,
           "type": "unsigned"
         },
         {
-          "name": "delete_aircraft",
+          "name": "add_aircraft",
           "number": 27,
+          "type": "boolean"
+        },
+        {
+          "name": "use_aircraft",
+          "number": 28,
+          "type": "unsigned"
+        },
+        {
+          "name": "delete_aircraft",
+          "number": 29,
           "type": "unsigned"
         },
         {
           "name": "aircraft_used_before",
-          "number": 28,
+          "number": 30,
           "type": "unsigned"
         }
       ],
@@ -447,54 +469,65 @@ export const LINK_REGISTRY = Object.freeze({
           "enum": "power_switch"
         },
         {
-          "name": "plot",
+          "name": "firmware_channel",
           "number": 19,
+          "type": "enum",
+          "enum": "firmware_channel"
+        },
+        {
+          "name": "firmware_channel_at",
+          "number": 20,
+          "type": "unsigned"
+        },
+        {
+          "name": "plot",
+          "number": 21,
           "type": "enum",
           "enum": "plot"
         },
         {
           "name": "mode_s",
-          "number": 20,
+          "number": 22,
           "type": "boolean"
         },
         {
           "name": "aircraft_count",
-          "number": 21,
-          "type": "unsigned"
-        },
-        {
-          "name": "aircraft_in_use",
-          "number": 22,
-          "type": "unsigned"
-        },
-        {
-          "name": "aircraft_revision",
           "number": 23,
           "type": "unsigned"
         },
         {
-          "name": "edit_aircraft",
+          "name": "aircraft_in_use",
           "number": 24,
           "type": "unsigned"
         },
         {
-          "name": "add_aircraft",
+          "name": "aircraft_revision",
           "number": 25,
-          "type": "boolean"
+          "type": "unsigned"
         },
         {
-          "name": "use_aircraft",
+          "name": "edit_aircraft",
           "number": 26,
           "type": "unsigned"
         },
         {
-          "name": "delete_aircraft",
+          "name": "add_aircraft",
           "number": 27,
+          "type": "boolean"
+        },
+        {
+          "name": "use_aircraft",
+          "number": 28,
+          "type": "unsigned"
+        },
+        {
+          "name": "delete_aircraft",
+          "number": 29,
           "type": "unsigned"
         },
         {
           "name": "aircraft_used_before",
-          "number": 28,
+          "number": 30,
           "type": "unsigned"
         }
       ],
@@ -3573,6 +3606,34 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "cable",
           "code": 1,
           "mirrors": "Cable"
+        }
+      ]
+    },
+    "firmware_channel": {
+      "mirrors": {
+        "type": "dfu::Channel",
+        "header": "core/dfu/channel.h"
+      },
+      "values": [
+        {
+          "name": "none",
+          "code": 0,
+          "mirrors": "None"
+        },
+        {
+          "name": "release",
+          "code": 1,
+          "mirrors": "Release"
+        },
+        {
+          "name": "beta",
+          "code": 2,
+          "mirrors": "Beta"
+        },
+        {
+          "name": "development",
+          "code": 3,
+          "mirrors": "Development"
         }
       ]
     },

@@ -8,10 +8,14 @@ module Unit::Reporting
 
     def hear_now(uuids, ip_address: nil)
       Event.where(uuid: uuids).order(:id).each do |event|
-        report = Unit::Report.new(event.payload.to_h.stringify_keys.slice(*Unit::Report.attribute_names))
+        payload = event.payload.to_h.stringify_keys
+        report = Unit::Report.new(payload.slice(*Unit::Report.attribute_names))
         case event.name
         when "device.read" then report_read(report, at: event.occurred_at, ip_address:) if report.valid?(:read)
         when "device.installed" then report_install(report, at: event.occurred_at) if report.valid?(:install)
+        when "device.channel_chosen"
+          chosen = Unit::Report.chosen(payload)
+          report_channel(chosen) if chosen.valid?(:channel)
         end
       end
     end
@@ -30,6 +34,10 @@ module Unit::Reporting
             firmware.continue(source: "installed", at:, from_version: report.from, lasted_ms: report.lasted_ms)
           end
         end
+      end
+
+      def report_channel(report)
+        find_by(device_id: report.device_id)&.update!(channel: report.channel, channel_from: report.channel_from)
       end
 
       def heard_first(device_id, at, ip_address)
@@ -59,7 +67,9 @@ module Unit::Reporting
       update!(updated_at: at)
     end
     if at >= (latest_firmware&.created_at || at)
-      record_firmware(version: report.version, release: report.release, variant: report.variant, source: "read", at:)
+      record_firmware(version: report.version, release: report.release, variant: report.variant, source: "read", at:,
+        track: report.track, bootloader: report.bootloader)
     end
+    update!(channel: report.channel, channel_from: report.channel_from) if report.channel && at >= updated_at
   end
 end

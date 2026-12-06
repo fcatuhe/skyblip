@@ -19,6 +19,7 @@ class SettingsStore {
     virtual ~SettingsStore() = default;
     virtual void write_fields(cbor::Writer& writer, std::optional<uint16_t> paired_tag) const = 0;
     virtual void write_default_fields(cbor::Writer& writer) const = 0;
+    virtual void write_later_fields(cbor::Writer&) const {}
     virtual Status apply(const cbor::Reader& frame) = 0;
     virtual Status describe_changes(const cbor::Reader& frame, char* out, int capacity) const = 0;
     virtual bool asks_pilot(const cbor::Reader&) const { return true; }

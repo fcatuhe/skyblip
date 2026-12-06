@@ -9,6 +9,8 @@
   .unit-settings-section:not(:has(> :is(.unit-settings, .tango):not([hidden]))) { display: none; }
   .unit-device:not(:has(.unit-row:not([hidden]))) { display: none; }
 
+  .field--check input { justify-self: end; inline-size: 1.4rem; block-size: 1.4rem; accent-color: var(--blip); }
+
   .aircraft-list {
     display: grid;
     margin: 0;

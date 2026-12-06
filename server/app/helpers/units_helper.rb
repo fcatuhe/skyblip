@@ -3,17 +3,30 @@ module UnitsHelper
   FIRMWARE_SOURCES = { "read" => "reported by a browser", "installed" => "installed from the briefing app", "attested" => "signed by the unit" }.freeze
 
   def unit_build(record)
-    case record&.release
-    when true then "release"
-    when false then "development"
+    if record.try(:track)
+      record.track
+    else
+      case record&.release
+      when true then "release"
+      when false then "development"
+      end
     end
   end
 
   def unit_version(record)
-    if record&.release && (triple = record.version.to_s[/\A(\d+\.\d+\.\d+)(?:[.+]\d+)?\z/, 1])
+    if unit_build(record) == "release" && (triple = record.version.to_s[/\A(\d+\.\d+\.\d+)(?:[.+]\d+)?\z/, 1])
       "v#{triple}"
     else
       record&.version
+    end
+  end
+
+  def unit_channel(unit)
+    case unit.channel_from
+    when "unit" then "#{unit.channel}, held by the unit"
+    when "browser" then "#{unit.channel}, chosen in a browser, the firmware cannot hold it"
+    when "track" then "#{unit.channel}, nobody chose: the track it runs"
+    else "not read yet"
     end
   end
 

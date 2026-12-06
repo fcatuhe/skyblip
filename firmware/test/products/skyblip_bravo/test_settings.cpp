@@ -21,15 +21,15 @@ void confirm_set(BravoRig& rig, const char* json) {
 }
 
 TEST_CASE(
-    "bravo: config answers aircraft_address, alarm, alarm_from_go and power_switch, and nothing "
-    "else") {
+    "bravo: config answers aircraft_address, alarm, alarm_from_go, power_switch and "
+    "firmware_channel, and nothing else") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.send("{\"command\":\"get\"}");
     rig.run_for(200);
     CHECK(rig.last_on(events::Endpoint::Config) ==
           "{\"command\":\"config\",\"aircraft_address\":0,\"alarm\":\"loud\","
-          "\"alarm_from_go\":false,\"power_switch\":\"button\"}");
+          "\"alarm_from_go\":false,\"power_switch\":\"button\",\"firmware_channel\":\"none\"}");
 }
 
 TEST_CASE("bravo: paired, config answers its Go's alarm, and a set of alarm is refused set_on_go") {
@@ -42,7 +42,7 @@ TEST_CASE("bravo: paired, config answers its Go's alarm, and a set of alarm is r
     rig.run_for(200);
     CHECK(rig.last_on(events::Endpoint::Config) ==
           "{\"command\":\"config\",\"aircraft_address\":0,\"alarm\":\"soft\","
-          "\"alarm_from_go\":true,\"power_switch\":\"button\"}");
+          "\"alarm_from_go\":true,\"power_switch\":\"button\",\"firmware_channel\":\"none\"}");
 
     rig.send("{\"command\":\"set\",\"alarm\":\"soft\"}");
     rig.run_for(200);

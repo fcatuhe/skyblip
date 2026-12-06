@@ -139,6 +139,14 @@ inline constexpr Value kPowerSwitchValues[] = {
 };
 inline constexpr Enumeration kPowerSwitch{kPowerSwitchValues, 2};
 
+inline constexpr Value kFirmwareChannelValues[] = {
+    {"none", 0},
+    {"release", 1},
+    {"beta", 2},
+    {"development", 3},
+};
+inline constexpr Enumeration kFirmwareChannel{kFirmwareChannelValues, 4};
+
 inline constexpr Value kPlotValues[] = {
     {"all", 0},
     {"to_scale", 1},
@@ -447,16 +455,18 @@ inline constexpr Key kConfigKeys[] = {
     {"flarm_id", 16, Type::Unsigned, nullptr, 0, false},
     {"panel_drive", 17, Type::Enum, &kPanelDrive, 0, false},
     {"power_switch", 18, Type::Enum, &kPowerSwitch, 0, false},
-    {"plot", 19, Type::Enum, &kPlot, 0, false},
-    {"mode_s", 20, Type::Boolean, nullptr, 0, false},
-    {"aircraft_count", 21, Type::Unsigned, nullptr, 0, false},
-    {"aircraft_in_use", 22, Type::Unsigned, nullptr, 0, false},
-    {"aircraft_revision", 23, Type::Unsigned, nullptr, 0, false},
-    {"edit_aircraft", 24, Type::Unsigned, nullptr, 0, false},
-    {"add_aircraft", 25, Type::Boolean, nullptr, 0, false},
-    {"use_aircraft", 26, Type::Unsigned, nullptr, 0, false},
-    {"delete_aircraft", 27, Type::Unsigned, nullptr, 0, false},
-    {"aircraft_used_before", 28, Type::Unsigned, nullptr, 0, false},
+    {"firmware_channel", 19, Type::Enum, &kFirmwareChannel, 0, false},
+    {"firmware_channel_at", 20, Type::Unsigned, nullptr, 0, false},
+    {"plot", 21, Type::Enum, &kPlot, 0, false},
+    {"mode_s", 22, Type::Boolean, nullptr, 0, false},
+    {"aircraft_count", 23, Type::Unsigned, nullptr, 0, false},
+    {"aircraft_in_use", 24, Type::Unsigned, nullptr, 0, false},
+    {"aircraft_revision", 25, Type::Unsigned, nullptr, 0, false},
+    {"edit_aircraft", 26, Type::Unsigned, nullptr, 0, false},
+    {"add_aircraft", 27, Type::Boolean, nullptr, 0, false},
+    {"use_aircraft", 28, Type::Unsigned, nullptr, 0, false},
+    {"delete_aircraft", 29, Type::Unsigned, nullptr, 0, false},
+    {"aircraft_used_before", 30, Type::Unsigned, nullptr, 0, false},
 };
 
 inline constexpr Key kStatusKeys[] = {
@@ -913,9 +923,9 @@ inline constexpr Key kAircraftKeys[] = {
 inline constexpr Frame kFrames[] = {
     {"acknowledgement", 0, events::Endpoint::Config, Sender::Unit, kAcknowledgementKeys, 5},
     {"get", 1, events::Endpoint::Config, Sender::Host, kGetKeys, 1},
-    {"config", 2, events::Endpoint::Config, Sender::Unit, kConfigKeys, 27},
-    {"defaults", 3, events::Endpoint::Config, Sender::Both, kConfigKeys, 27},
-    {"set", 4, events::Endpoint::Config, Sender::Host, kConfigKeys, 27},
+    {"config", 2, events::Endpoint::Config, Sender::Unit, kConfigKeys, 29},
+    {"defaults", 3, events::Endpoint::Config, Sender::Both, kConfigKeys, 29},
+    {"set", 4, events::Endpoint::Config, Sender::Host, kConfigKeys, 29},
     {"status", 5, events::Endpoint::Config, Sender::Both, kStatusKeys, 15},
     {"timing", 6, events::Endpoint::Config, Sender::Both, kTimingKeys, 16},
     {"flash", 7, events::Endpoint::Config, Sender::Both, kFlashKeys, 9},

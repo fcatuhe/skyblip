@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { channelOfImage, fitting, offerNewest, pick, picked } from '../../app/javascript/controllers/briefing/shelf.js';
+import { fitting, offerNewest, pick, picked, trackOfImage } from '../../app/javascript/controllers/briefing/shelf.js';
 
 const DEVELOPMENT = '212602F2';
 const RELEASE = '88A4BEF5';
@@ -44,21 +44,23 @@ test('a unit that names no product is offered nothing', () => {
   assert.deepEqual(offered(options, unit('0.1.0+1800', { key: RELEASE }, null)), []);
 });
 
-test('the changelog follows the channel of the image offered, and the unit\'s own track for a file from disk', () => {
+test('the changelog follows the track of the image offered, and the unit\'s own track for a file from disk', () => {
   const development = unit('0.1.0+2328', { key: DEVELOPMENT, downgrade: true });
   const release = unit('0.8.0+2405', { key: RELEASE });
+  const beta = unit('0.8.3+3246', { key: RELEASE });
 
-  assert.equal(channelOfImage({ channel: 'release' }, development), 'release');
-  assert.equal(channelOfImage({ channel: 'development' }, release), 'development');
-  assert.equal(channelOfImage({ channel: null }, development), 'development');
-  assert.equal(channelOfImage(null, release), 'release');
+  assert.equal(trackOfImage({ track: 'release' }, development), 'release');
+  assert.equal(trackOfImage({ track: 'development' }, release), 'development');
+  assert.equal(trackOfImage({ track: null }, development), 'development');
+  assert.equal(trackOfImage(null, release), 'release');
+  assert.equal(trackOfImage(null, beta, ['0.8.3+3246']), 'beta');
 });
 
 test('an image the pilot picked stays picked on every page, and the newest one the page offers is not', async () => {
   const updater = { state: { device: 'skyBlip Go 00012A', settings: {}, running: '0.2.0+1900', identity: { product: 'go' }, image: { key: DEVELOPMENT } }, clearImage() {}, choose() {} };
   const go = { updater, get state() { return updater.state; } };
   const newest = option('0.2.0+1950', DEVELOPMENT);
-  Object.assign(newest.dataset, { kind: 'base', channel: 'release' });
+  Object.assign(newest.dataset, { kind: 'base', track: 'development', build: '0.2.0+1950' });
   const read = async () => new Uint8Array();
 
   assert.equal(picked(go), false);

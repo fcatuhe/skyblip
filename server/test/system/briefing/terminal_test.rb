@@ -35,7 +35,6 @@ class Briefing::TerminalTest < ApplicationSystemTestCase
       assert_selector ".terminal-line.is-nmea", count: 2
       assert_no_selector ".terminal-line", text: "$PGRMZ,2000"
 
-      find(".unit-menu summary").click
       click_button "Disconnect"
       assert_selector ".terminal-line.is-event", text: "-- link closed"
 

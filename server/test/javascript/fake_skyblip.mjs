@@ -126,12 +126,14 @@ export class FakeSkyblip {
     inUse = 0,
     listChangesOnRead = false,
     usedBefore = null,
+    channel = null,
   } = {}) {
     Object.assign(this, { running, image, from, to, settings, imu, flight, swapPowered, bufSize, mtu, claimedBy });
     Object.assign(this, { stored: { ...stored }, key, downgrade, bootloaderKeys, panel, address, product, variant, deviceId, bluetoothTag, release, identity });
     Object.assign(this, { echo, writeCeiling, oversize, verdictFirst, name, logStore, installReport, protocols, evictsFlights, pairedTag, pairVerdict });
     this.keepsNotifySessions = keepsNotifySessions;
     Object.assign(this, { aircraft: aircraft && aircraft.map(each => ({ ...each })), inUse, usedBefore, revision: 1, listChangesOnRead });
+    this.channel = channel;
     this.hasSmp = smp;
     this.writesInPacket = 0;
     this.uploadWrites = [];
@@ -277,6 +279,17 @@ export class FakeSkyblip {
     });
   }
 
+  channelFields() {
+    if (!this.channel) return {};
+    return { firmware_channel: this.channel.held ?? 'none', ...(this.channel.at ? { firmware_channel_at: this.channel.at } : {}) };
+  }
+
+  holdChannel({ firmware_channel: held, firmware_channel_at: at, ...others }) {
+    if (Object.keys(others).length > 0) return this.acknowledge(false, 'invalid');
+    this.channel = { held, at };
+    return this.acknowledge(true);
+  }
+
   acknowledge(ok, reason) {
     this.reply({ command: 'acknowledgement', acknowledge: ok, reason });
   }
@@ -298,8 +311,9 @@ export class FakeSkyblip {
     if (command === 'identity' && this.identity) return this.sendIdentity();
     if (command === 'update') return this.sendUpdate();
     if (command === 'status') return this.sendStatus();
-    if (command === 'get') return this.reply({ command: 'config', version: 1, ...this.addressFields(), ...this.stored, ...this.listFields(), ...(this.pairedTag === null ? {} : { paired_tag: this.pairedTag }) });
+    if (command === 'get') return this.reply({ command: 'config', version: 1, ...this.addressFields(), ...this.stored, ...this.listFields(), ...(this.pairedTag === null ? {} : { paired_tag: this.pairedTag }), ...this.channelFields() });
     if (command === 'aircraft_list' && this.aircraft) return this.listAircraft(fields.index);
+    if (command === 'set' && this.channel && 'firmware_channel' in fields) return this.holdChannel(fields);
     if (command === 'pair') return this.askToPair(fields);
     if (command === 'defaults') return this.reply({ command: 'defaults', ...DEFAULTS });
     if (command === 'capture') return this.stageCapture(fields);

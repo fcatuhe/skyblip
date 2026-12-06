@@ -5,7 +5,7 @@ import { listFrame } from "#skyblip/aircraft"
 import { settingsFrame } from "#skyblip/settings"
 import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, trackOf } from "controllers/briefing/facts"
 import { lastRead } from "controllers/briefing/last_read"
-import { offerNewest, shelfIn } from "controllers/briefing/shelf"
+import { betasIn, offerNewest, shelfIn } from "controllers/briefing/shelf"
 import { PROMPTS, inNotes } from "controllers/briefing/notices"
 import { alarmOn } from "controllers/briefing/alarm"
 import { say, sayNotice } from "controllers/briefing/words"
@@ -100,7 +100,7 @@ export default class extends Controller {
     this.#protocols(linked, state)
     const settling = !named && state?.image?.state === "probation"
     this.menuTarget.hidden = !unit || settling || (working && !asks)
-    this.disconnectTarget.hidden = !linked
+    this.disconnectTarget.hidden = !linked || settling || working
     this.reconnectTargets.forEach(button => (button.hidden = !state?.refusedOnDevice))
     this.#offline(unit, linked || state?.phase === "rebooting")
     const activated = named && linked && this.#activated()
@@ -109,7 +109,13 @@ export default class extends Controller {
     if (this.hasBannerTarget) this.#banner(unit, linked, asking || activated || state?.refusedOnDevice || state?.status?.flight === "airborne")
     this.#rows(state, linked && !asking)
     if (this.promptsValue.length > 0) this.#glass(unit, asking)
-    if (named && linked) offerNewest(unit, shelfIn(this.element))?.then(() => this.#render())
+    if (named && linked) offerNewest(unit, shelfIn(this.element), this.betas)?.then(() => this.#render())
+  }
+
+  get betas() {
+    const known = betasIn(shelfIn(this.element))
+    if (known) this.fleet.knowBetas(known)
+    return this.fleet.betas
   }
 
   #rows(state, shown) {
@@ -124,7 +130,7 @@ export default class extends Controller {
   }
 
   #facts(unit, state) {
-    const facts = unit ? factsOf(unit) : [say("words.not_met")]
+    const facts = unit ? factsOf(unit, this.betas) : [say("words.not_met")]
     const airborne = state?.status?.flight === "airborne" ? say("words.flight.airborne") : null
     this.factsTarget.replaceChildren(...facts.flatMap((fact, index) => {
       const item = Object.assign(document.createElement("span"), { textContent: fact })
@@ -207,14 +213,14 @@ export default class extends Controller {
     const shown = Boolean(news || motionSensor) && !quiet
     this.bannerTarget.hidden = !shown
     this.bannerActionTarget.hidden = !linked
-    const running = runningName(unit?.state?.running ?? unit?.record.running, trackOf(unit?.state?.image) ?? unit?.record.track)
+    const running = runningName(unit?.state?.running ?? unit?.record.running, trackOf(unit?.state, this.betas) ?? unit?.record.track)
     if (shown) this.bannerTextTarget.textContent = motionSensor ? say("words.motion_sensor_banner", { running }) : say("words.update_banner", { version: news, running })
   }
 
   #firmwareRow(state, linked) {
     this.firmwareRowTarget.hidden = !linked
     if (!linked) return
-    const version = running(state.running, trackOf(state.image))
+    const version = running(state.running, trackOf(state, this.betas))
     const news = state.motionSensorWithoutFirmware ? say("words.motion_sensor_needs") : state.upgrade === true ? say("words.firmware_out", { version: imageName(state.file) }) :
       state.upgrade === false ? say("words.firmware_current") : null
     this.firmwareTarget.textContent = [version, news].filter(Boolean).join(" · ")

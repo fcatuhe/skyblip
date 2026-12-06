@@ -32,16 +32,18 @@
         {"name": "flarm_id", "number": 16, "type": "unsigned"},
         {"name": "panel_drive", "number": 17, "type": "enum", "enum": "panel_drive"},
         {"name": "power_switch", "number": 18, "type": "enum", "enum": "power_switch"},
-        {"name": "plot", "number": 19, "type": "enum", "enum": "plot"},
-        {"name": "mode_s", "number": 20, "type": "boolean"},
-        {"name": "aircraft_count", "number": 21, "type": "unsigned"},
-        {"name": "aircraft_in_use", "number": 22, "type": "unsigned"},
-        {"name": "aircraft_revision", "number": 23, "type": "unsigned"},
-        {"name": "edit_aircraft", "number": 24, "type": "unsigned"},
-        {"name": "add_aircraft", "number": 25, "type": "boolean"},
-        {"name": "use_aircraft", "number": 26, "type": "unsigned"},
-        {"name": "delete_aircraft", "number": 27, "type": "unsigned"},
-        {"name": "aircraft_used_before", "number": 28, "type": "unsigned"}
+        {"name": "firmware_channel", "number": 19, "type": "enum", "enum": "firmware_channel"},
+        {"name": "firmware_channel_at", "number": 20, "type": "unsigned"},
+        {"name": "plot", "number": 21, "type": "enum", "enum": "plot"},
+        {"name": "mode_s", "number": 22, "type": "boolean"},
+        {"name": "aircraft_count", "number": 23, "type": "unsigned"},
+        {"name": "aircraft_in_use", "number": 24, "type": "unsigned"},
+        {"name": "aircraft_revision", "number": 25, "type": "unsigned"},
+        {"name": "edit_aircraft", "number": 26, "type": "unsigned"},
+        {"name": "add_aircraft", "number": 27, "type": "boolean"},
+        {"name": "use_aircraft", "number": 28, "type": "unsigned"},
+        {"name": "delete_aircraft", "number": 29, "type": "unsigned"},
+        {"name": "aircraft_used_before", "number": 30, "type": "unsigned"}
       ]
     },
     {
@@ -638,6 +640,15 @@
       "values": [
         {"name": "button", "code": 0, "mirrors": "Button"},
         {"name": "cable", "code": 1, "mirrors": "Cable"}
+      ]
+    },
+    "firmware_channel": {
+      "mirrors": {"type": "dfu::Channel", "header": "core/dfu/channel.h"},
+      "values": [
+        {"name": "none", "code": 0, "mirrors": "None"},
+        {"name": "release", "code": 1, "mirrors": "Release"},
+        {"name": "beta", "code": 2, "mirrors": "Beta"},
+        {"name": "development", "code": 3, "mirrors": "Development"}
       ]
     },
     "plot": {

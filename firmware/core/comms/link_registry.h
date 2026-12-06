@@ -152,16 +152,18 @@ enum : uint32_t {
     kFlarmId = 16,
     kPanelDrive = 17,
     kPowerSwitch = 18,
-    kPlot = 19,
-    kModeS = 20,
-    kAircraftCount = 21,
-    kAircraftInUse = 22,
-    kAircraftRevision = 23,
-    kEditAircraft = 24,
-    kAddAircraft = 25,
-    kUseAircraft = 26,
-    kDeleteAircraft = 27,
-    kAircraftUsedBefore = 28,
+    kFirmwareChannel = 19,
+    kFirmwareChannelAt = 20,
+    kPlot = 21,
+    kModeS = 22,
+    kAircraftCount = 23,
+    kAircraftInUse = 24,
+    kAircraftRevision = 25,
+    kEditAircraft = 26,
+    kAddAircraft = 27,
+    kUseAircraft = 28,
+    kDeleteAircraft = 29,
+    kAircraftUsedBefore = 30,
 };
 }
 
@@ -740,7 +742,7 @@ constexpr uint64_t host_keys(Command command) {
         case Command::Aircraft:
             return 0x1;
         case Command::Set:
-            return 0x1FFFFF9F;
+            return 0x7FFFFF9F;
         case Command::Dfu:
         case Command::Erase:
         case Command::Capture:

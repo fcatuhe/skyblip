@@ -328,6 +328,8 @@ void ConfigService::send_config() {
     cbor::Writer writer(frame, sizeof(frame));
     writer.add_code(link::kCommandKey, link::Command::Config);
     store_.write_fields(writer, paired_tag_);
+    write_channel(writer);
+    store_.write_later_fields(writer);
     told_revision_ = store_.aircraft_revision();
     const int bytes = writer.finish();
     if (bytes == 0) {
@@ -365,6 +367,10 @@ void ConfigService::stage_settings(const events::RxFrame& frame) {
         return;
     }
     const cbor::Reader reader(ConstByteSpan(frame.data.data(), frame.bytes));
+    if (!reader.keys_within(~kChannelKeys)) {
+        choose_channel(reader);
+        return;
+    }
     char detail[sizeof(prompt_detail_)]{};
     const Status described =
         store_.describe_changes(reader, detail, static_cast<int>(sizeof(detail)));

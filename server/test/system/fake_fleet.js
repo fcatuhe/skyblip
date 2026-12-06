@@ -61,6 +61,8 @@
         running: '0.1.0+1000',
         key: '212602F2',
         downgrade: true,
+        bootloaderKeys: null,
+        channel: null,
         imu: '318def511fd8eb76',
         image: 'confirmed',
         from: null,
@@ -209,6 +211,7 @@
       if (this.image !== 'confirmed') Object.assign(frame, { from: this.from, to: this.to });
       if (this.downgrade) frame.downgrade = true;
       if (this.key) frame.key = this.key;
+      if (this.bootloaderKeys) frame.bootloader_keys = Uint8Array.from(this.bootloaderKeys.join('').match(/../g), pair => Number.parseInt(pair, 16));
       return this.reply(frame);
     }
 
@@ -226,7 +229,8 @@
       const stored = this.product === 'bravo'
         ? { aircraft_address: this.stored.aircraft_address, alarm: paired ? this.goAlarm : this.stored.alarm, alarm_from_go: paired, power_switch: this.stored.power_switch }
         : { ...this.stored, ...this.aircraftInUse(), annunciator_fitted: this.sounds };
-      return this.reply({ command: 'config', version: 1, ...address, address_mapping_table: 58, ...stored, ...pairedTag });
+      const channel = this.channel ? { firmware_channel: this.channel.held ?? 'none', ...(this.channel.at ? { firmware_channel_at: this.channel.at } : {}) } : {};
+      return this.reply({ command: 'config', version: 1, ...address, address_mapping_table: 58, ...stored, ...pairedTag, ...channel });
     }
 
     ask(task, reason) {
@@ -251,6 +255,10 @@
       if (command === 'aircraft_list') return this.listAircraft(fields.index);
       if (command === 'install_report') return this.reply({ command, ...this.installReport });
       if (command === 'protocols') return this.reply({ command, ...(this.protocols ?? this.stacks()) });
+      if (command === 'set' && this.channel && 'firmware_channel' in fields) {
+        this.channel = { held: fields.firmware_channel, at: fields.firmware_channel_at };
+        return this.acknowledge(true);
+      }
       if (command === 'set') {
         if (this.flat()) return this.acknowledge(false, 'low_power');
         const refusal = this.aircraftRefusal(fields);

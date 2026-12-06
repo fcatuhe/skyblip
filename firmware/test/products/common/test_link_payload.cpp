@@ -169,6 +169,7 @@ TEST_CASE("comms: the config reply fits it too, as one flat map, byte for byte")
     go::Settings settings = widest_settings();
     go::SettingsStore store(settings, kWidestAddress, kNoOwnTransponder, kNothingAboard);
     ConfigService config(link, store);
+    config.set_firmware_channel(dfu::ChannelChoice{dfu::Channel::Development, UINT32_MAX});
 
     config.on_rx(config_frame("{\"command\":\"get\"}"));
     REQUIRE(link.sent.size() == 1);
@@ -177,16 +178,17 @@ TEST_CASE("comms: the config reply fits it too, as one flat map, byte for byte")
     const uint32_t revision = go::aircraft_revision(settings);
     REQUIRE(revision > 0xFFFFu);
     const uint8_t golden[] = {
-        0xB3, 0x00, 0x02, 0x01, 0x01, 0x02, 0x19, 0xFF, 0xFF, 0x03, 0x18, 0x3A, 0x04, 0x11, 0x07,
-        0x00, 0x08, 0x69, 'A',  'B',  'C',  'D',  'E',  'F',  'G',  'H',  'I',  0x0B, 0x1A, 0x00,
-        0xFF, 0xFF, 0xFE, 0x0C, 0x03, 0x0E, 0xF5, 0x10, 0x1A, 0x00, 0xFF, 0xFF, 0xFF, 0x11, 0x03,
-        0x12, 0x01, 0x13, 0x01, 0x14, 0xF4, 0x15, 0x08, 0x16, 0x00, 0x17, 0x1A};
+        0xB5, 0x00, 0x02, 0x01, 0x01, 0x02, 0x19, 0xFF, 0xFF, 0x03, 0x18, 0x3A, 0x04, 0x11,
+        0x07, 0x00, 0x08, 0x69, 'A',  'B',  'C',  'D',  'E',  'F',  'G',  'H',  'I',  0x0B,
+        0x1A, 0x00, 0xFF, 0xFF, 0xFE, 0x0C, 0x03, 0x0E, 0xF5, 0x10, 0x1A, 0x00, 0xFF, 0xFF,
+        0xFF, 0x11, 0x03, 0x12, 0x01, 0x13, 0x03, 0x14, 0x1A, 0xFF, 0xFF, 0xFF, 0xFF, 0x15,
+        0x01, 0x16, 0xF4, 0x17, 0x08, 0x18, 0x18, 0x00, 0x18, 0x19, 0x1A};
     std::string expected(reinterpret_cast<const char*>(golden), sizeof(golden));
     for (int shift = 24; shift >= 0; shift -= 8)
         expected += static_cast<char>((revision >> shift) & 0xFF);
-    expected += std::string("\x18\x1C\x07", 3);
+    expected += std::string("\x18\x1E\x07", 3);
     CHECK(frame == expected);
-    CHECK(frame.size() == 64);
+    CHECK(frame.size() == 74);
     CHECK(config.link_drops() == 0);
 
     const std::string body = link_text(frame);
@@ -197,6 +199,7 @@ TEST_CASE("comms: the config reply fits it too, as one flat map, byte for byte")
     CHECK(body.find("\"callsign\":\"ABCDEFGHI\"") != std::string::npos);
     CHECK(body.find("\"aircraft_address\":16777214") != std::string::npos);
     CHECK(body.find("\"flarm_id\":16777215,\"panel_drive\":\"full\",\"power_switch\":\"cable\","
+                    "\"firmware_channel\":\"development\",\"firmware_channel_at\":4294967295,"
                     "\"plot\":\"to_scale\",\"mode_s\":false,\"aircraft_count\":8,"
                     "\"aircraft_in_use\":0,\"aircraft_revision\":") != std::string::npos);
 }
@@ -236,7 +239,7 @@ TEST_CASE("comms: the widest set, every key the unit stores, fits three 18-byte 
         "{\"command\":\"set\",\"aircraft_type\":17,\"callsign\":\"ABCDEFGHI\","
         "\"aircraft_address\":16777214,\"flarm_id\":16777215,\"aircraft_revision\":4294967295,"
         "\"edit_aircraft\":7}");
-    CHECK(edit.bytes == 37);
+    CHECK(edit.bytes == 38);
     CHECK(edit.bytes <= kPrepareSegments * kPrepareSegmentBytes);
 }
 

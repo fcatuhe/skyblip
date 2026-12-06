@@ -2,6 +2,7 @@
 #define SKYBLIP_PRODUCTS_COMMON_SERVICES_CONFIG_LINK_H
 
 #include "core/comms/install_trust.h"
+#include "core/dfu/channel.h"
 #include "core/dfu/install_report.h"
 #include "core/dfu/update.h"
 #include "core/diagnostics/payload.h"
@@ -22,6 +23,7 @@ class ConfigLinkService : public runtime::Service {
     static constexpr const char* kSettingsKey = "settings";
     static constexpr const char* kBrowsersKey = "browsers";
     static constexpr const char* kUpdateKey = "update";
+    static constexpr const char* kChannelKey = "channel";
     static constexpr const char* kPriorSettingsKey = "settings.prior";
     static constexpr const char* kReportKey = "install.report";
     static constexpr const char* kListKey = "aircraft";
@@ -94,6 +96,7 @@ class ConfigLinkService : public runtime::Service {
     void drain_browsers(uint32_t now_ms);
     void write_browsers(uint32_t now_ms, bool forced);
     void drain_install_trust(uint32_t now_ms);
+    void load_channel();
     bool persist();
     bool newer_layout(int record, const uint8_t* blob, size_t blob_bytes) const;
     static bool blob_fits(int record, size_t blob_bytes) {
@@ -106,6 +109,8 @@ class ConfigLinkService : public runtime::Service {
     bool adopt(int record, const uint8_t* blob, size_t blob_bytes);
     void remember(int record, const uint8_t* blob, size_t blob_bytes);
     bool persist_record(int record);
+    bool persist_settings();
+    bool persist_channel();
     void keep_settings_for_a_revert();
     static const char* key_of(int record) {
         return record == kSettingsRecord ? kSettingsKey : kListKey;
@@ -161,6 +166,7 @@ class ConfigLinkService : public runtime::Service {
     uint8_t stored_[kMostRecords][kBlobBytes]{};
     size_t stored_bytes_[kMostRecords]{};
     bool newer_kept_[kMostRecords]{};
+    dfu::ChannelChoice stored_channel_{};
     settings::Fallback fallback_{settings::Fallback::None};
     static constexpr int kConfirmAttempts = 3;
     bool image_confirmed_{false};

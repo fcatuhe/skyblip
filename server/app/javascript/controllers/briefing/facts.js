@@ -1,3 +1,4 @@
+import { trackOf } from "#skyblip/channel"
 import { compareVersions, parseVersion, versionName } from "#skyblip/image"
 import { noTxMark } from "#skyblip/settings"
 import { say } from "controllers/briefing/words"
@@ -28,7 +29,7 @@ export function flight(status) {
 export function running(version, track) {
   if (!version) return null
   const name = runningName(version, track)
-  return track === "development" ? say("words.running", { version: name, track: say("words.track.development") }) : name
+  return track === "development" || track === "beta" ? say("words.running", { version: name, track: say(`words.track.${track}`) }) : name
 }
 
 export function runningName(version, track) {
@@ -36,7 +37,7 @@ export function runningName(version, track) {
 }
 
 export function imageName(file) {
-  return versionName(file.version, file.channel === "release")
+  return versionName(file.version, file.track === "release")
 }
 
 export function protocolsLine(protocols) {
@@ -44,10 +45,7 @@ export function protocolsLine(protocols) {
   return say("words.protocols", { protocols: protocols.map(({ name, version }) => `${name} ${version}`).join(", ") })
 }
 
-export function trackOf(image) {
-  if (!image?.key) return null
-  return image.downgrade ? "development" : "release"
-}
+export { trackOf }
 
 export function seen(record) {
   if (!record.seen) return say("words.not_met")
@@ -69,11 +67,11 @@ export function newsOf(unit) {
   return a && b && compareVersions(a, b) > 0 ? versionName(newest, newestRelease) : null
 }
 
-export function factsOf(unit) {
+export function factsOf(unit, betas = []) {
   const phase = unit.state?.phase
   if (unit.linked) {
-    const { status, running: version, image } = unit.state
-    return [say("words.connected"), noTxMark(status), battery(status), flight(status), running(version, trackOf(image))].filter(Boolean)
+    const { status, running: version } = unit.state
+    return [say("words.connected"), noTxMark(status), battery(status), flight(status), running(version, trackOf(unit.state, betas))].filter(Boolean)
   }
   if (phase === "rebooting") return [say("words.restarting")]
   if (phase === "connecting") return [say("words.connecting")]

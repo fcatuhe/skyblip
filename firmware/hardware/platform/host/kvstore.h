@@ -72,7 +72,7 @@ class KeyValueStore : public ports::KeyValueStore {
         size_t bytes{0};
         uint32_t writes{0};
     };
-    Entry entries_[8];
+    Entry entries_[10];
     uint32_t writes_{0};
 };
 

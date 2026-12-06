@@ -3,7 +3,7 @@ module BriefingHelper
 
   def briefing_words
     t("briefing").slice(:words, :aircraft, :notices, :set_notices, :capture, :capture_notices, :report, :activation_notices, :browsers, :browsers_notices,
-      :setup, :setup_notices, :tango, :pair_notices)
+      :setup, :setup_notices, :tango, :pair_notices, :channel)
   end
 
   def site_root_path
@@ -19,16 +19,24 @@ module BriefingHelper
 
   def firmware_label(release, file)
     if Release.kind_of(file) == "full"
-      "#{release.name}, #{t("firmwares.full")}"
+      "#{release_label(release)}, #{t("firmwares.full")}"
     else
-      release.name
+      release_label(release)
     end
   end
 
-  def in_beta?(slug) = Unit.in_beta?(slug)
+  def release_label(release)
+    if release.beta? && release.build
+      t("briefing.words.running", version: release.build, track: t("briefing.words.track.beta"))
+    elsif release.development?
+      release.name
+    else
+      release.tag
+    end
+  end
 
   def version_name(release)
-    release.stable? ? release.tag : release.version
+    release.development? ? release.version : release_label(release)
   end
 
   def capture_profile_names(slug)

@@ -41,7 +41,7 @@ test('a save with nothing changed sends nothing', async () => {
   assert.equal(device.commands.includes('set'), false);
 });
 
-test('a save refused on the glass says so under Save, and the settings stay as stored', async () => {
+test('a save refused on the glass says so under Apply, and the settings stay as stored', async () => {
   const { device, updater, until } = await withSettings();
   updater.saveSettings({ units: 'nautical' });
   await until(asking('set'));

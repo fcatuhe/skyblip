@@ -221,3 +221,32 @@ TEST_CASE("settings records: a newer list layout loads the prior list and is nev
     REQUIRE(go::list_from_blob(stored, count, prior) == Status::Ok);
     CHECK(std::string(prior.flown().callsign) == "N12345");
 }
+
+TEST_CASE(
+    "settings records: the channel choice, the settings and the list each keep their own "
+    "record across a reboot" *
+    doctest::test_suite("main")) {
+    Rig rig;
+    keep_shipped(rig, ConfigLinkService::kSettingsKey);
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds(3, 0, 0);
+    rig.raise_link();
+    rig.send("{\"command\":\"set\",\"firmware_channel\":\"beta\",\"firmware_channel_at\":7}");
+    rig.run_for(3000);
+    set_callsign_over_the_link(rig, "F-JABC");
+
+    platform::host::KeyValueStore& store = rig.platform.key_value();
+    CHECK(store.writes_of(ConfigLinkService::kChannelKey) == 1);
+    CHECK(store.writes_of(ConfigLinkService::kListKey) == 2);
+    uint8_t version = 0;
+    REQUIRE(reads_as_a_shipped_image(rig, ConfigLinkService::kSettingsKey, version));
+    CHECK(version == go::kBlobVersion);
+
+    Rebooted after(rig, kRunning, true);
+    REQUIRE(after.rig.setup() == Status::Ok);
+    CHECK(after.rig.product.config_link().settings_fallback() == settings::Fallback::None);
+    CHECK(after.rig.product.config_link().config().firmware_channel() ==
+          dfu::ChannelChoice{dfu::Channel::Beta, 7});
+    CHECK(std::string(after.rig.settings().flown().callsign) == "F-JABC");
+    CHECK(after.rig.settings().bravo == kPairedBravo);
+}
