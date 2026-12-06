@@ -9,9 +9,13 @@ export function profileOf(lines) {
   return lines.find(line => line.type === 'boot')?.profile ?? 'full';
 }
 
-export async function sendCapture({ url, fetched, browser, token = null, fetch = globalThis.fetch }) {
+export async function sendCapture({ url, fetched, browser, scores = {}, token = null, fetch = globalThis.fetch }) {
   const form = new FormData();
-  form.append('capture[profile]', profileOf(fetched.lines));
+  const profile = profileOf(fetched.lines);
+  form.append('capture[profile]', profile);
+  if (profile === 'screen') {
+    for (const [way, score] of Object.entries(scores)) form.append(`capture[scores][${way}]`, score);
+  }
   form.append('capture[body]', await gzipped(ndjson(fetched.lines)), `diagnostics-${fetched.session.session}.ndjson.gz`);
   const response = await fetch(url, {
     method: 'POST',

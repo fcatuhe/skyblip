@@ -17,7 +17,14 @@
 
 namespace skyblip::comms {
 
-enum class CaptureProfile : uint8_t { Full = 0, PowerRun = 1, FlightRun = 2, Stop = 3, ModeS = 4 };
+enum class CaptureProfile : uint8_t {
+    Full = 0,
+    PowerRun = 1,
+    FlightRun = 2,
+    Stop = 3,
+    ModeS = 4,
+    Screen = 5
+};
 
 const char* capture_profile_word(CaptureProfile profile);
 

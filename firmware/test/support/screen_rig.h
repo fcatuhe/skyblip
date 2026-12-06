@@ -23,7 +23,7 @@ namespace {
 
 struct ScreenRig {
     models::Ssd1681 chip;
-    parts::Ssd1681 epd{chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin};
+    parts::Ssd1681 epd{chip, chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin};
     platform::host::Clock clock;
     ports::NullRoles null;
     platform::host::Identity identity{platform::host::Identity::kSerial};
@@ -58,7 +58,7 @@ struct ScreenRig {
     common::CaptureService capture{context, capture_store, flights_store, capture_settings, config};
     go::BravoService bravo{context,      settings,           config,
                            null.central, bus.central_events, alarm_service};
-    go::ScreenService screen{context, settings, config, alarm_service, self_test, bravo};
+    go::ScreenService screen{context, settings, config, alarm_service, self_test, bravo, &epd};
 
     ScreenRig() {
         chip.attach_clock(clock);

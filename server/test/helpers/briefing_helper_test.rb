@@ -17,6 +17,13 @@ class BriefingHelperTest < ActionView::TestCase
     assert_not_includes capture_hint("go-00012a"), "Mode S"
   end
 
+  test "only a Go offers the screen test, and its hint says it carries no position" do
+    assert_includes capture_profile_names("go-00012a").keys, :screen
+    assert_not_includes capture_profile_names("bravo-3f2a").keys, :screen
+    assert_includes capture_hint("go-00012a"), "no position and no traffic"
+    assert_not_includes capture_hint("bravo-3f2a"), "Screen test"
+  end
+
   private
     def release(tag, name:, prerelease: false)
       Release.new("tag_name" => tag, "name" => name, "prerelease" => prerelease, "created_at" => "2026-11-24T00:00:00Z", "assets" => [], "body" => nil)

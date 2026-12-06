@@ -2,35 +2,12 @@
 
 #include <cstring>
 
+#include "hardware/parts/ssd1681/opcodes.h"
+
 namespace skyblip::parts {
 
 namespace {
-constexpr uint8_t kDriverOutputControl = 0x01;
-constexpr uint8_t kDataEntryMode = 0x11;
-constexpr uint8_t kSoftwareReset = 0x12;
-constexpr uint8_t kTemperatureSensorControl = 0x18;
-constexpr uint8_t kMasterActivation = 0x20;
-constexpr uint8_t kDisplayUpdateControl2 = 0x22;
-constexpr uint8_t kWriteRam = 0x24;
-constexpr uint8_t kWriteRamPrevious = 0x26;
-constexpr uint8_t kBorderWaveform = 0x3C;
-constexpr uint8_t kSetRamXRange = 0x44;
-constexpr uint8_t kSetRamYRange = 0x45;
-constexpr uint8_t kSetRamXCounter = 0x4E;
-constexpr uint8_t kSetRamYCounter = 0x4F;
-constexpr uint8_t kDeepSleep = 0x10;
-constexpr uint8_t kDeepSleepRetainRam = 0x01;
-
-constexpr uint8_t kSequenceFull = 0xF7;
-constexpr uint8_t kSequencePartial = 0xFF;
-constexpr uint8_t kSequencePartialHeld = 0xFC;
-constexpr uint8_t kSequenceWipe = 0xFC;
-
-constexpr uint8_t kBorderFollowLut1 = 0x05;
-constexpr uint8_t kBorderVcom = 0x80;
-
-constexpr uint8_t kRamWhite = 0xFF;
-constexpr uint8_t kRamBlack = 0x00;
+using namespace ssd1681;
 
 void turn_block(const uint8_t* rows, uint8_t* gates) {
     uint32_t upper = 0;
@@ -95,7 +72,8 @@ void Ssd1681::present(const ui::Canvas& canvas, ports::Refresh mode, uint32_t no
     }
     write_bank(kWriteRam);
 
-    activate(full ? kSequenceFull : partial_sequence(), full, now_ms);
+    activate(full ? kSequenceFull : partial_sequence(), full, now_ms,
+             full ? kReadyAfterFullMs : kReadyAfterPartialMs);
 }
 
 uint8_t Ssd1681::partial_sequence() const {
@@ -114,7 +92,7 @@ void Ssd1681::paint_black(uint32_t now_ms) {
     write_bank(kWriteRam);
     partials_since_reink_ = 0;
 
-    activate(kSequenceWipe, false, now_ms);
+    activate(kSequenceWipe, false, now_ms, kReadyAfterPartialMs);
 }
 
 void Ssd1681::ensure_awake() {
@@ -124,7 +102,7 @@ void Ssd1681::ensure_awake() {
     asleep_ = false;
 }
 
-void Ssd1681::activate(uint8_t sequence, bool full, uint32_t now_ms) {
+void Ssd1681::activate(uint8_t sequence, bool full, uint32_t now_ms, uint32_t ready_floor_ms) {
     command(kDisplayUpdateControl2);
     data(sequence);
     command(kMasterActivation);
@@ -136,7 +114,7 @@ void Ssd1681::activate(uint8_t sequence, bool full, uint32_t now_ms) {
     glass_known_ = true;
     refreshing_ = true;
     partial_refresh_ = !full;
-    ready_at_ms_ = now_ms + (full ? kReadyAfterFullMs : kReadyAfterPartialMs);
+    ready_at_ms_ = now_ms + ready_floor_ms;
     timeout_at_ms_ = now_ms + kBusyTimeoutMs;
 }
 
@@ -206,7 +184,7 @@ void Ssd1681::initialise_panel() {
     data(kBorderFollowLut1);
 
     command(kTemperatureSensorControl);
-    data(0x80);
+    data(kInternalTemperatureSensor);
 
     set_cursor(0, 0);
     wait_busy();

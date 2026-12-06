@@ -30,6 +30,7 @@
 #include "products/skyblip_go/pages/sixpack.h"
 #include "products/skyblip_go/pages/status.h"
 #include "products/skyblip_go/services/bravo.h"
+#include "products/skyblip_go/services/screen_test.h"
 #include "runtime/service.h"
 
 namespace skyblip::go {
@@ -53,13 +54,14 @@ class ScreenService : public runtime::Service {
 
     ScreenService(runtime::Context& context, Settings& settings, common::ConfigService& config,
                   common::AlarmService& alarm, const SelfTestSnapshot& self_test,
-                  BravoService& bravo)
+                  BravoService& bravo, parts::Ssd1681* panel = nullptr)
         : runtime::Service(context),
           settings_(settings),
           config_(config),
           alarm_(alarm),
           self_test_(self_test),
-          bravo_(bravo) {}
+          bravo_(bravo),
+          screen_test_(context, panel) {}
 
     void tick(uint32_t now_ms) override;
     uint32_t due_in_ms(uint32_t now_ms) const override;
@@ -104,9 +106,14 @@ class ScreenService : public runtime::Service {
     NoticeOffer notice_offer() const;
     const BravoPage& bravo_page() const { return bravo_page_; }
     void mark_dirty() { dirty_ = true; }
+    const ScreenTest& screen_test() const { return screen_test_; }
 
    private:
     void render(uint32_t now_ms);
+    bool run_screen_test(uint32_t now_ms);
+    bool screen_test_wanted() const;
+    std::optional<diagnostics::ScreenTestOutcome> screen_test_halt() const;
+    void retake_glass();
     bool on_bravo_page() const { return mode_ == Mode::Page && page_ == Page::Bravo; }
     BravoView bravo_view() const;
     uint32_t bravo_seconds_left(const BravoView& view, uint32_t now_ms) const;
@@ -233,6 +240,8 @@ class ScreenService : public runtime::Service {
     const SelfTestSnapshot& self_test_;
     SelfTestPart self_test_rows_[kSelfTestRows]{};
     BravoService& bravo_;
+    ScreenTest screen_test_;
+    bool full_owed_{false};
     BravoPage bravo_page_{};
     uint32_t notice_since_ms_{0};
     Notice notice_kind_{Notice::BravoForgot};

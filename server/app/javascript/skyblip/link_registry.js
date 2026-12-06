@@ -620,8 +620,14 @@ export const LINK_REGISTRY = Object.freeze({
           "type": "boolean"
         },
         {
-          "name": "aircraft_revision",
+          "name": "screen_test",
           "number": 15,
+          "type": "enum",
+          "enum": "screen_test"
+        },
+        {
+          "name": "aircraft_revision",
+          "number": 16,
           "type": "unsigned"
         }
       ]
@@ -3504,16 +3510,20 @@ export const LINK_REGISTRY = Object.freeze({
           "code": 64
         },
         {
-          "name": "aircraft_changed",
+          "name": "alarm",
           "code": 65
         },
         {
-          "name": "aircraft_full",
+          "name": "aircraft_changed",
           "code": 66
         },
         {
-          "name": "aircraft_taken",
+          "name": "aircraft_full",
           "code": 67
+        },
+        {
+          "name": "aircraft_taken",
+          "code": 68
         }
       ]
     },
@@ -4321,6 +4331,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "mode_s",
           "code": 4,
           "mirrors": "ModeS"
+        },
+        {
+          "name": "screen",
+          "code": 5,
+          "mirrors": "Screen"
         }
       ]
     },
@@ -4486,6 +4501,47 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "held",
           "code": 7,
           "mirrors": "Held"
+        }
+      ]
+    },
+    "screen_test": {
+      "mirrors": {
+        "type": "comms::ScreenTestStep",
+        "header": "core/comms/screen_test.h",
+        "off_the_wire": [
+          "None"
+        ]
+      },
+      "values": [
+        {
+          "name": "electrical",
+          "code": 1,
+          "mirrors": "Electrical"
+        },
+        {
+          "name": "stock",
+          "code": 2,
+          "mirrors": "Stock"
+        },
+        {
+          "name": "held",
+          "code": 3,
+          "mirrors": "Held"
+        },
+        {
+          "name": "split",
+          "code": 4,
+          "mirrors": "Split"
+        },
+        {
+          "name": "vcom",
+          "code": 5,
+          "mirrors": "Vcom"
+        },
+        {
+          "name": "lilygo",
+          "code": 6,
+          "mirrors": "Lilygo"
         }
       ]
     },

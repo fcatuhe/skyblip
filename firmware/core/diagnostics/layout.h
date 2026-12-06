@@ -35,15 +35,31 @@ enum class Type : uint8_t {
     Screening = 25,
     Drain = 26,
     Level = 27,
+    PanelRegister = 28,
+    PanelLoad = 29,
+    PanelCrc = 30,
+    PanelVariant = 31,
+    ScreenTest = 32,
 };
 
-constexpr uint8_t kHighestType = 27;
+constexpr uint8_t kHighestType = 32;
 
 enum class Profile : uint8_t {
     Full = 0,
     PowerRun = 1,
     FlightRun = 2,
     ModeS = 3,
+    Screen = 4,
+};
+
+enum class ScreenTestOutcome : uint8_t {
+    Finished = 0,
+    Alarm = 1,
+    Airborne = 2,
+    Prompt = 3,
+    RefreshHeld = 4,
+    Stopped = 5,
+    Parked = 6,
 };
 
 enum class Refusal : uint8_t {
@@ -536,6 +552,73 @@ constexpr uint8_t kLevelFlagOwn = 1u << 4;
 constexpr uint8_t kLevelFlagPlaced = 1u << 5;
 constexpr uint8_t kLevelFlagUpValid = 1u << 6;
 constexpr uint8_t kLevelFlagUpFromPressure = 1u << 7;
+
+namespace panel_register_at {
+enum : uint32_t {
+    kRegister = 0,
+    kLength = 1,
+    kByteA = 2,
+    kByteB = 3,
+    kByteC = 4,
+    kByteD = 5,
+    kByteE = 6,
+    kByteF = 7,
+    kByteG = 8,
+    kByteH = 9,
+    kByteI = 10,
+    kByteJ = 11,
+    kByteK = 12,
+};
+}
+
+constexpr uint8_t kPanelRegisterFlagAnswered = 1u << 2;
+
+namespace panel_load_at {
+enum : uint32_t {
+    kTemperatureDc = 0,
+    kLutMode = 2,
+    kVcom = 3,
+    kLutCrc = 4,
+    kBusyUs = 6,
+};
+}
+
+constexpr uint8_t kPanelLoadFlagSensed = 1u << 2;
+constexpr uint8_t kPanelLoadFlagSettled = 1u << 3;
+constexpr uint8_t kPanelLoadFlagAnswered = 1u << 4;
+
+namespace panel_crc_at {
+enum : uint32_t {
+    kCrcBefore = 0,
+    kCrcAfter = 2,
+};
+}
+
+constexpr uint8_t kPanelCrcFlagAnswered = 1u << 2;
+
+namespace panel_variant_at {
+enum : uint32_t {
+    kVariant = 0,
+    kPartials = 1,
+    kFullBusyMs = 2,
+    kQuickestPartialMs = 4,
+    kSlowestPartialMs = 6,
+    kPartialsBusyMs = 8,
+    kSpanMs = 12,
+};
+}
+
+constexpr uint8_t kPanelVariantFlagCompleted = 1u << 2;
+constexpr uint8_t kPanelVariantFlagTimedOut = 1u << 3;
+
+namespace screen_test_at {
+enum : uint32_t {
+    kOutcome = 0,
+    kStep = 1,
+    kVariants = 2,
+    kSpanMs = 4,
+};
+}
 
 }
 

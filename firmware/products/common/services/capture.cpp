@@ -11,6 +11,7 @@ comms::CaptureProfile profile_of(diagnostics::Profile profile) {
         case diagnostics::Profile::PowerRun: return comms::CaptureProfile::PowerRun;
         case diagnostics::Profile::FlightRun: return comms::CaptureProfile::FlightRun;
         case diagnostics::Profile::ModeS: return comms::CaptureProfile::ModeS;
+        case diagnostics::Profile::Screen: return comms::CaptureProfile::Screen;
         case diagnostics::Profile::Full: break;
     }
     return comms::CaptureProfile::Full;
@@ -26,6 +27,7 @@ void order_capture(diagnostics::Recorder& recorder, comms::CaptureProfile profil
             recorder.arm(diagnostics::Profile::FlightRun);
             return;
         case comms::CaptureProfile::ModeS: recorder.arm(diagnostics::Profile::ModeS); return;
+        case comms::CaptureProfile::Screen: recorder.arm(diagnostics::Profile::Screen); return;
         case comms::CaptureProfile::Stop: recorder.disarm(); return;
     }
 }

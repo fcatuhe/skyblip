@@ -1,0 +1,203 @@
+#include "products/skyblip_go/services/screen_test.h"
+
+#include <algorithm>
+#include <optional>
+
+#include "products/skyblip_go/pages/screen_test.h"
+
+namespace skyblip::go {
+
+namespace {
+constexpr const char* kVariantNames[ScreenTest::kVariants] = {"STOCK", "HELD", "SPLIT", "VCOM",
+                                                              "LILYGO"};
+
+constexpr parts::PanelRegister kRecordedRegisters[] = {
+    parts::PanelRegister::DisplayOption, parts::PanelRegister::UserId, parts::PanelRegister::Status,
+    parts::PanelRegister::Temperature};
+
+constexpr parts::LutMode kLoadedModes[] = {parts::LutMode::Mode2, parts::LutMode::Mode1};
+
+static_assert(diagnostics::kPanelRegisterBytes >= parts::kLongestPanelRegisterBytes);
+static_assert(static_cast<int>(parts::BenchDrive::Lilygo) == ScreenTest::kVariants - 1);
+static_assert(static_cast<int>(comms::ScreenTestStep::Lilygo) -
+                  static_cast<int>(comms::ScreenTestStep::Stock) ==
+              ScreenTest::kVariants - 1);
+
+comms::ScreenTestStep step_of(int variant) {
+    return static_cast<comms::ScreenTestStep>(static_cast<int>(comms::ScreenTestStep::Stock) +
+                                              variant);
+}
+
+std::optional<int8_t> celsius_of(int temperature) {
+    if (temperature >= ScreenTest::kWrittenTemperatures) return std::nullopt;
+    return static_cast<int8_t>(ScreenTest::kColdestLoadCelsius +
+                               temperature * ScreenTest::kLoadStepCelsius);
+}
+
+bool reached(uint32_t now_ms, uint32_t at_ms) { return static_cast<int32_t>(now_ms - at_ms) >= 0; }
+}
+
+const char* ScreenTest::variant_name(int variant) { return kVariantNames[variant]; }
+
+void ScreenTest::start(uint32_t now_ms) {
+    phase_ = Phase::Registers;
+    step_ = comms::ScreenTestStep::Electrical;
+    started_ms_ = now_ms;
+    temperature_ = 0;
+    variant_ = 0;
+    variants_done_ = 0;
+    result_ = diagnostics::PanelVariant{};
+}
+
+void ScreenTest::tick(Glass& glass, uint32_t now_ms) {
+    switch (phase_) {
+        case Phase::Idle: return;
+        case Phase::Registers: read_registers(now_ms); return;
+        case Phase::Loads: load_at(temperature_, now_ms); return;
+        case Phase::Crc: check_crc(now_ms); return;
+        case Phase::Full: begin_variant(glass, now_ms); return;
+        case Phase::WaitFull:
+            if (panel_->ready(now_ms)) after_full(now_ms);
+            return;
+        case Phase::WaitRails:
+            if (!panel_->ready(now_ms)) return;
+            if (!reached(next_partial_ms_, now_ms + kSplitRailsSettleMs))
+                next_partial_ms_ = now_ms + kSplitRailsSettleMs;
+            phase_ = Phase::Partial;
+            return;
+        case Phase::Partial:
+            if (reached(now_ms, next_partial_ms_)) present_partial(glass, now_ms);
+            return;
+        case Phase::WaitPartial:
+            if (panel_->ready(now_ms)) after_partial(now_ms);
+            return;
+        case Phase::WaitFinish:
+            if (panel_->ready(now_ms)) finish_variant(now_ms);
+            return;
+    }
+}
+
+uint32_t ScreenTest::due_in_ms(uint32_t now_ms) const {
+    if (phase_ != Phase::Partial || reached(now_ms, next_partial_ms_))
+        return runtime::kServicePassCeilingMs;
+    return std::max(runtime::kServicePassCeilingMs, next_partial_ms_ - now_ms);
+}
+
+void ScreenTest::end(diagnostics::ScreenTestOutcome outcome, uint32_t now_ms) {
+    if (!running()) return;
+    if (phase_ >= Phase::WaitFull && !result_.completed) {
+        result_.span_ms = now_ms - result_started_ms_;
+        record(result_, now_ms);
+    }
+    panel_->reset_bench();
+    diagnostics::ScreenTest value{};
+    value.outcome = outcome;
+    value.step = step_;
+    value.variants = static_cast<uint8_t>(variants_done_);
+    value.span_ms = now_ms - started_ms_;
+    record(value, now_ms);
+    context_.diagnostics.disarm();
+    phase_ = Phase::Idle;
+}
+
+void ScreenTest::read_registers(uint32_t now_ms) {
+    for (const parts::PanelRegister which : kRecordedRegisters) {
+        diagnostics::PanelRegister value{};
+        value.which = static_cast<uint8_t>(which);
+        value.length = static_cast<uint8_t>(parts::register_bytes(which));
+        value.answered = panel_->read_register(which, value.bytes);
+        record(value, now_ms);
+    }
+    phase_ = Phase::Loads;
+}
+
+void ScreenTest::load_at(int temperature, uint32_t now_ms) {
+    const std::optional<int8_t> celsius = celsius_of(temperature);
+    for (const parts::LutMode mode : kLoadedModes) {
+        const parts::WaveformLoad load = panel_->load_waveform(celsius, mode, context_.roles.clock);
+        diagnostics::PanelLoad value{};
+        value.temperature_dc = load.temperature_dc;
+        value.lut_mode = static_cast<uint8_t>(mode);
+        value.vcom = load.vcom;
+        value.lut_crc = load.crc;
+        value.busy_us = load.busy_us;
+        value.sensed = load.sensed;
+        value.settled = load.settled;
+        value.answered = load.answered;
+        record(value, now_ms);
+    }
+    if (++temperature_ == kTemperatures) phase_ = Phase::Crc;
+}
+
+void ScreenTest::check_crc(uint32_t now_ms) {
+    const parts::CrcCheck check = panel_->check_crc_covers_lut();
+    diagnostics::PanelCrc value{};
+    value.crc_before = check.before;
+    value.crc_after = check.after;
+    value.answered = check.answered;
+    record(value, now_ms);
+    panel_->restore_temperature_sensor();
+    phase_ = Phase::Full;
+}
+
+void ScreenTest::begin_variant(Glass& glass, uint32_t now_ms) {
+    step_ = step_of(variant_);
+    result_ = diagnostics::PanelVariant{};
+    result_.variant = step_;
+    result_started_ms_ = now_ms;
+    panel_->reset_bench();
+    draw(glass, 0);
+    panel_->present(glass, ports::Refresh::Full, now_ms);
+    activated_ms_ = now_ms;
+    phase_ = Phase::WaitFull;
+}
+
+void ScreenTest::after_full(uint32_t now_ms) {
+    result_.full_busy_ms = busy_ms(now_ms);
+    panel_->prepare_drive(drive(), now_ms);
+    next_partial_ms_ = now_ms + kPartialPeriodMs;
+    phase_ = drive() == parts::BenchDrive::Split ? Phase::WaitRails : Phase::Partial;
+}
+
+void ScreenTest::present_partial(Glass& glass, uint32_t now_ms) {
+    draw(glass, result_.partials + 1);
+    panel_->present_drive(glass, drive(), now_ms);
+    activated_ms_ = now_ms;
+    next_partial_ms_ += kPartialPeriodMs;
+    phase_ = Phase::WaitPartial;
+}
+
+void ScreenTest::after_partial(uint32_t now_ms) {
+    const uint32_t took_ms = busy_ms(now_ms);
+    result_.quickest_partial_ms =
+        result_.partials == 0 ? took_ms : std::min(result_.quickest_partial_ms, took_ms);
+    result_.slowest_partial_ms = std::max(result_.slowest_partial_ms, took_ms);
+    result_.partials_busy_ms += took_ms;
+    result_.timed_out = result_.timed_out || took_ms >= parts::Ssd1681::kBusyTimeoutMs;
+    result_.partials++;
+    if (result_.partials < kPartialsPerVariant) {
+        phase_ = Phase::Partial;
+        return;
+    }
+    panel_->finish_drive(drive(), now_ms);
+    phase_ = Phase::WaitFinish;
+}
+
+void ScreenTest::finish_variant(uint32_t now_ms) {
+    result_.completed = true;
+    result_.span_ms = now_ms - result_started_ms_;
+    record(result_, now_ms);
+    variants_done_++;
+    if (++variant_ < kVariants) {
+        phase_ = Phase::Full;
+        return;
+    }
+    end(diagnostics::ScreenTestOutcome::Finished, now_ms);
+}
+
+void ScreenTest::draw(Glass& glass, int counter) const {
+    draw_screen_test(glass,
+                     ScreenTestFrame{variant_ + 1, kVariants, kVariantNames[variant_], counter});
+}
+
+}

@@ -18,6 +18,7 @@ test('connecting reads the running version, the image state and the status', asy
   assert.equal(updater.state.image.state, 'confirmed');
   assert.deepEqual(updater.state.status, {
     flight: 'ground', upload: false, batteryPercent: 80, charging: false, charged: false, powerLevel: 'normal', wentDarkFlat: false, bravo: null, ownTransponder: null, ownFlarm: null, noTx: null,
+    screenTest: null,
   });
 });
 

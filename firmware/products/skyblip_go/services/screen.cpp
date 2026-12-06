@@ -5,10 +5,6 @@
 #include "core/events/input.h"
 #include "core/power/cutoff.h"
 #include "core/util/crc32.h"
-#include "products/skyblip_go/pages/installing.h"
-#include "products/skyblip_go/pages/parked.h"
-#include "products/skyblip_go/pages/recovery.h"
-#include "ui/widgets/wordmark.h"
 
 namespace skyblip::go {
 
@@ -309,6 +305,7 @@ void ScreenService::tick(uint32_t now_ms) {
     if (panel_waiting_) (void)panel_ready(now_ms);
     settle_park(now_ms);
     if (!powered_) return;
+    if (run_screen_test(now_ms)) return;
 
     if (change_ != Change::Wiped && !refresh_allowed()) {
         (void)panel_ready(now_ms);
@@ -338,7 +335,7 @@ void ScreenService::tick(uint32_t now_ms) {
 
     const uint32_t frame_crc = crc32(framebuffer_.data(), Glass::kBytes);
     const bool changed =
-        !presented_once_ || change_ == Change::Wiped || frame_crc != presented_crc_;
+        !presented_once_ || change_ == Change::Wiped || full_owed_ || frame_crc != presented_crc_;
     const bool redrive =
         redrive_owed_since_ms_ && now_ms - *redrive_owed_since_ms_ >= kRedriveAfterChangeMs;
     if (!changed && !redrive) return;
@@ -362,6 +359,7 @@ void ScreenService::tick(uint32_t now_ms) {
 uint32_t ScreenService::due_in_ms(uint32_t now_ms) const {
     if (!ports::has(context_.roles.capabilities, ports::Capability::Display))
         return runtime::kServiceRestCeilingMs;
+    if (screen_test_.running()) return screen_test_.due_in_ms(now_ms);
     if (park_ != ParkStep::None || change_ != Change::None || notice_ || answering())
         return runtime::kServicePassCeilingMs;
     if (panel_waiting_)
@@ -379,6 +377,10 @@ uint32_t ScreenService::due_in_ms(uint32_t now_ms) const {
 }
 
 ports::Refresh ScreenService::routine_refresh(bool redrive) {
+    if (full_owed_) {
+        full_owed_ = false;
+        return ports::Refresh::Full;
+    }
     if (settings_.panel_drive == ports::PanelDrive::Full &&
         ++refreshes_since_full_ >= kRefreshesPerFullDrive) {
         refreshes_since_full_ = 0;
@@ -483,98 +485,5 @@ void ScreenService::set_power(bool on) {
     dirty_ = true;
     park_for_off();
 }
-
-void ScreenService::park(ParkFrame frame) {
-    powered_ = false;
-    park_frame_ = frame;
-    if (!may_present_park_frame())
-        park_ = ParkStep::Sleep;
-    else
-        park_ = worn_powered_off(frame) ? ParkStep::Frame : ParkStep::Wipe;
-}
-
-bool ScreenService::worn_powered_off(ParkFrame frame) {
-    return frame != ParkFrame::Installing && frame != ParkFrame::Recovery;
-}
-
-void ScreenService::settle_park(uint32_t now_ms) {
-    if (park_ == ParkStep::None) return;
-    if (!panel_ready(now_ms)) return;
-    if (park_ == ParkStep::Wipe) {
-        park_ = ParkStep::Frame;
-        paint_black(now_ms);
-        return;
-    }
-    if (park_ == ParkStep::Frame) {
-        park_ = ParkStep::Sleep;
-        draw_park_frame(park_frame_);
-        const ports::Refresh mode =
-            worn_powered_off(park_frame_) ? ports::Refresh::Full : ports::Refresh::Partial;
-        context_.roles.display.present(framebuffer_, mode, now_ms);
-        panel_waiting_ = true;
-        count_refresh(mode);
-        cell_on_glass_ = park_frame_ == ParkFrame::FlatCell  ? power::CellOnGlass::Flat
-                         : park_frame_ == ParkFrame::LowCell ? power::CellOnGlass::Low
-                                                             : power::CellOnGlass::None;
-        return;
-    }
-    sleep_panel(now_ms);
-}
-
-void ScreenService::sleep_panel(uint32_t now_ms) {
-    powered_ = false;
-    park_ = ParkStep::None;
-    context_.roles.display.power_off();
-    accrue_backlight(now_ms);
-    set_backlight(false);
-}
-
-void ScreenService::draw_park_frame(ParkFrame frame) {
-    switch (frame) {
-        case ParkFrame::Installing: draw_installing(framebuffer_); return;
-        case ParkFrame::Recovery: draw_recovery(framebuffer_, recovery_path_); return;
-        case ParkFrame::Blank: framebuffer_.clear(true); return;
-        case ParkFrame::FlatCell: draw_parked_cell(kParkedFlatCell, kParkedFlatCellLines); return;
-        case ParkFrame::LowCell: draw_parked_cell(kParkedLowCell, kParkedLowCellLines); return;
-        case ParkFrame::Wordmark:
-        default:
-            framebuffer_.clear(true);
-            ui::draw_wordmark(framebuffer_, kGlassWidth / 2, kGlassHeight / 2);
-            return;
-    }
-}
-
-void ScreenService::draw_parked_cell(const BodyLine* said, int count) {
-    framebuffer_.clear(true);
-    ui::draw_wordmark(framebuffer_, kGlassWidth / 2, kGlassHeight / 2);
-    const int wordmark_bottom = kGlassHeight / 2 + ui::wordmark_height() / 2;
-    int y = wordmark_bottom + (kGlassHeight - wordmark_bottom - body_height(said, count)) / 2;
-    for (int i = 0; i < count; i++) {
-        framebuffer_.draw_text(centred_x(said[i].text, said[i].scale), y, said[i].text, true,
-                               said[i].scale);
-        y += line_pitch(said[i].scale);
-    }
-}
-
-bool ScreenService::may_present_park_frame() const {
-    if (thermal() == Thermal::Hold) return false;
-    return power::may_refresh(context_.state.power.level, context_.state.power.supply_warned,
-                              power::PanelRefresh::Park);
-}
-
-void ScreenService::park_for_install() { park(ParkFrame::Installing); }
-
-void ScreenService::park_for_recovery(ports::RecoveryPath path) {
-    recovery_path_ = path;
-    park(ParkFrame::Recovery);
-}
-
-void ScreenService::park_for_stow() { park(ParkFrame::Blank); }
-
-void ScreenService::park_for_off() { park(ParkFrame::Wordmark); }
-
-void ScreenService::park_for_flat_cell() { park(ParkFrame::FlatCell); }
-
-void ScreenService::park_for_low_cell() { park(ParkFrame::LowCell); }
 
 }

@@ -18,6 +18,16 @@ test('a capture is asked on Bravo and armed by its press', async () => {
   assert.equal(device.capturing, true);
 });
 
+test('a screen test allowed on the device says it runs and to keep the device still', async () => {
+  const { device, updater, until } = await connected();
+  updater.orderCapture('screen');
+  await until(asking('capture'));
+  assert.equal(device.staged, 'screen');
+  device.press();
+  const armed = await until(state => state.notice?.key === 'screen_test_armed');
+  assert.equal(armed.notice.during, 'capture');
+});
+
 test('a stop allowed on Bravo says the capture stopped', async () => {
   const { device, updater, until } = await bravo();
   device.capturing = true;

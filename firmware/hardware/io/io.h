@@ -52,6 +52,13 @@ class Spi {
     virtual void select(bool on) = 0;
 };
 
+class HalfDuplexSpi {
+   public:
+    virtual ~HalfDuplexSpi() = default;
+    [[nodiscard]] virtual bool release() = 0;
+    [[nodiscard]] virtual bool read(uint8_t* out, size_t bytes) = 0;
+};
+
 class I2c {
    public:
     virtual ~I2c() = default;

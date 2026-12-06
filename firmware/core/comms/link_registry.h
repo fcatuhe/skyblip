@@ -120,9 +120,10 @@ enum class Reason : uint8_t {
     UnknownProtocol = 62,
     WindowClosed = 63,
     NotOwnFlarm = 64,
-    AircraftChanged = 65,
-    AircraftFull = 66,
-    AircraftTaken = 67,
+    Alarm = 65,
+    AircraftChanged = 66,
+    AircraftFull = 67,
+    AircraftTaken = 68,
 };
 
 namespace acknowledgement_key {
@@ -182,7 +183,8 @@ enum : uint32_t {
     kNoTx = 12,
     kOwnFlarm = 13,
     kCharged = 14,
-    kAircraftRevision = 15,
+    kScreenTest = 15,
+    kAircraftRevision = 16,
 };
 }
 
