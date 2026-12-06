@@ -28,6 +28,37 @@ test('a screen test allowed on the device says it runs and to keep the device st
   assert.equal(armed.notice.during, 'capture');
 });
 
+test('the dump is read again once the status drops the screen test, on any page', async () => {
+  const { device, until } = await connected();
+  await until(state => state.capture?.evictsFlights === 3);
+  const status = { command: 'status', flight: 'ground', upload: false, charging: false, power_level: 'normal', went_dark_flat: false };
+  device.push({ ...status, screen_test: 'lilygo' });
+  await until(state => state.status?.screenTest === 'lilygo');
+  device.evictsFlights = 4;
+  device.push(status);
+  const read = await until(state => state.capture?.evictsFlights === 4);
+  assert.equal(read.status.screenTest, null);
+});
+
+test('a dump read just after a change is read again once the unit refreshed its snapshot, so a stale reply does not stick', async () => {
+  const { device, updater, until } = await connected({ rereadAfterMs: 0 });
+  await until(state => state.capture?.armed === false);
+  device.capturing = true;
+  device.staleDumps = 1;
+  updater.readDiagnostics();
+  await until(state => state.capture?.armed === true);
+  assert.equal(device.staleDumps, 0);
+});
+
+test('a capture refused as capturing reads the dump again, so the page learns a capture runs', async () => {
+  const { device, updater, until } = await connected({ rereadAfterMs: 60_000 });
+  await until(state => state.capture?.armed === false);
+  device.capturing = true;
+  updater.orderCapture('screen');
+  const refused = await until(state => state.notice?.key === 'capturing' && state.capture?.armed === true);
+  assert.equal(refused.phase, 'ready');
+});
+
 test('a stop allowed on Bravo says the capture stopped', async () => {
   const { device, updater, until } = await bravo();
   device.capturing = true;

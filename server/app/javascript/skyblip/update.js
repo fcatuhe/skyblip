@@ -33,6 +33,7 @@ const RETURN_WITHIN_MS = 120_000;
 const BOOT_SECONDS_WRAP = 2 ** 32 / 1000;
 export const RETURN_EVERY_MS = 3_000;
 export const VERDICT_WITHIN_MS = 60_000;
+export const SNAPSHOT_SETTLED_MS = 1_200;
 const EXPECTED_DROP = new Set(['installing', 'rebooting', 'recovering']);
 const BUSY = new Set(['asking', 'confirming', 'uploading']);
 const AWAITING_VERDICT = new Set(['asking', 'confirming']);
@@ -190,6 +191,8 @@ export class Updater {
   #returnWithinMs;
   #returnTimer = null;
   #verdictTimer = null;
+  #rereadTimer = null;
+  #rereadAfterMs;
   #trust;
   #attestation;
   #channelTried = null;
@@ -231,7 +234,8 @@ export class Updater {
     left: false,
   };
 
-  constructor({ onChange, device = null, returnEveryMs = null, returnWithinMs = RETURN_WITHIN_MS, browserKey = storedBrowserKey, attestations = null }) {
+  constructor({ onChange, device = null, returnEveryMs = null, returnWithinMs = RETURN_WITHIN_MS, rereadAfterMs = SNAPSHOT_SETTLED_MS, browserKey = storedBrowserKey, attestations = null }) {
+    this.#rereadAfterMs = rereadAfterMs;
     this.#onChange = onChange;
     this.#trust = new BrowserTrust({ send: command => this.#device.sendConfig(command), loadKey: browserKey, onChange: patch => this.#set(patch) });
     this.#attestation = attestations && new FirmwareAttestation({
@@ -418,9 +422,9 @@ export class Updater {
   }
 
   readDiagnostics() {
-    this.#dumpAsked = true;
-    this.#dumpPending = true;
-    return this.#send({ command: 'diagnostics' });
+    clearTimeout(this.#rereadTimer);
+    this.#rereadTimer = setTimeout(() => this.#readDump(), this.#rereadAfterMs);
+    return this.#readDump();
   }
 
   async fetchCapture() {
@@ -504,6 +508,12 @@ export class Updater {
     }
   }
 
+  #readDump() {
+    this.#dumpAsked = true;
+    this.#dumpPending = true;
+    return this.#send({ command: 'diagnostics' });
+  }
+
   #ask(task, fields = {}) {
     const asked = { command: task, ...fields };
     this.#set({ phase: 'asking', task, asked });
@@ -526,7 +536,9 @@ export class Updater {
   }
 
   #statused(reply) {
+    const leftScreenTest = Boolean(this.#state.status?.screenTest) && !reply.screen_test;
     this.#set({ status: statusOf(reply) });
+    if (leftScreenTest) this.readDiagnostics();
     const listed = this.#state.aircraft;
     if (listed && !this.#reading && reply.aircraft_revision !== undefined && reply.aircraft_revision !== listed.revision) this.#send({ command: 'get' });
   }
@@ -600,6 +612,7 @@ export class Updater {
     if (reply.reason === 'aircraft_changed') this.#send({ command: 'get' });
     const refusedOnDevice = this.#state.refusedOnDevice || reply.reason === 'refused_on_device' || (reply.reason === 'cancelled' && phase === 'confirming');
     this.#set({ phase: 'ready', task: null, refusedOnDevice, notice: this.#noticeDuring(task, { key: this.#reasonOf(task, reply.reason) }) });
+    if (task === 'capture') return this.readDiagnostics();
     if (task === 'install' && LANDING_REFUSALS.has(reply.reason)) return this.#send({ command: 'install_report' });
   }
 
@@ -729,6 +742,8 @@ export class Updater {
     this.#log = null;
     this.#dump = {};
     this.#dumpAsked = false;
+    clearTimeout(this.#rereadTimer);
+    this.#rereadTimer = null;
     this.#channelTried = null;
     this.#dumpPending = false;
     this.#identityPending = false;
