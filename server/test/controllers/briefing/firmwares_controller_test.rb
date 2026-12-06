@@ -6,7 +6,7 @@ class Briefing::FirmwaresControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "input[type=file]"
-    assert_select "turbo-frame#firmware_shelf[src='/briefing/firmwares?device=go-00012a']"
+    assert_select "turbo-frame#firmware_shelf[src='/briefing/firmwares']"
   end
 
   test "the recovery steps follow the device's product" do
@@ -18,15 +18,10 @@ class Briefing::FirmwaresControllerTest < ActionDispatch::IntegrationTest
     assert_select ".firmware-recovery .note", text: /TECHOBOOT|RESET/, count: 0
   end
 
-  test "the shelf of a beta unit still lists every release the others see" do
-    units(:bound).enroll_in_beta
+  test "the firmware page ends on a quiet row to the channel page" do
+    get "/briefing/devices/go-00012a/firmware"
 
-    VCR.use_cassette("github/releases") do
-      get "/briefing/firmwares", params: { device: "go-000001" }
-    end
-
-    assert_response :success
-    assert_equal 12, css_select("option[data-kind]").size
+    assert_select ".unit-rows a.unit-row[hidden][href='/briefing/devices/go-00012a/firmware/channel']", text: /Channel/
   end
 
   test "the shelf is populated from published releases on its own request" do
@@ -36,7 +31,9 @@ class Briefing::FirmwaresControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#firmware_shelf select[data-shelf]"
-    assert_select "option[data-channel=development][data-key='212602F2']", minimum: 1
+    assert_select "select[data-shelf][data-betas='']"
+    assert_select "option[data-track=development][data-key='212602F2'][data-build]", minimum: 1
+    assert_select "option[data-track=development][data-branch]", minimum: 1
     assert_select "option[value*='/dev-1765/'][data-version='0.1.0+1765']", count: 3
     assert_select "option[value^='/releases/dev-']", minimum: 1
     assert_select "option[data-product=go][value*='/skyblip-go-']", minimum: 1
@@ -53,7 +50,7 @@ class Briefing::FirmwaresControllerTest < ActionDispatch::IntegrationTest
       get "/briefing/firmwares"
     end
 
-    sections = css_select("template[data-changes] section[data-channel=development]")
+    sections = css_select("template[data-changes] section[data-track=development]")
     assert_equal %w[0.1.0+1765 0.1.0+1758 0.1.0+1748], sections.map { |section| section["data-version"] }
     assert_select sections.first, "li a[href='https://github.com/fcatuhe/skyblip/pull/351']", text: "infra(deps): track emsdk, doctest and Zephyr with Dependabot"
   end

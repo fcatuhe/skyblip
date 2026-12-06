@@ -17,10 +17,6 @@ en:
       language: Language
       support_code: Support code
       support_code_hint: "When you ask for help, give this code. It lets us read what happened between this browser and your devices: connections, refusals, installs and errors. It holds nothing you typed."
-      software: "Software"
-      development_builds: "Offer development builds"
-      development_builds_hint: "Setup lists them under the latest release, which stays chosen. They are untested, for testing skyBlip."
-      every_build: "See every build on GitHub."
     devices:
       attention: Needs attention
       paired: Paired with this Go
@@ -71,7 +67,7 @@ en:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Screen refresh"
-      panel_drive_hint: "For testing a screen that fades, on beta units."
+      panel_drive_hint: "For testing a screen that fades."
       panel_drive_names:
         standard: "Standard"
         held: "Panel kept powered"
@@ -156,6 +152,40 @@ en:
         bravo: "Without Bluetooth: unplug the device, hold its button, plug it into a computer, and release once the LED above the button turns white. It shows up as a USB drive named X1: drop the .uf2 file of a release on it."
       recover: Restart into the USB drive
       report_received_html: "skyBlip received the details of this failure. If you write to us, tell us what you did and give your support code %{code}."
+    channel:
+      title: "Firmware channel"
+      back: "Back to firmware"
+      row: "Channel"
+      choice: "Channel"
+      names:
+        release: "Release"
+        beta: "Beta"
+        development: "Development"
+      hints:
+        release: "Tested builds, for flying."
+        beta: "The next release, early. Tell us what looks wrong."
+        development: "Every change on main, untested. For testing skyBlip."
+      runs: "Runs %{version}, %{bootloader}."
+      bootloaders:
+        production: "production bootloader"
+        development: "development bootloader"
+      says:
+        current: "Up to date on %{channel}."
+        update: "The Firmware page offers %{offer}."
+        hop: "Two installs: %{offer} first, then %{target}. The Firmware page offers them in turn."
+        cable: "Development builds need the development bootloader, installed once by USB cable. After that, you switch channels here."
+        wait: "This device runs a build newer than %{target}, and its bootloader refuses older firmware. It moves to %{channel} with the next release, or now by USB cable."
+        none: "No build of this channel is published yet."
+      short:
+        cable: "Development builds need one install by USB cable first: see Channel below."
+        wait: "This build is newer than the latest release, so the device waits for the next one: see Channel below."
+      kept: "This browser keeps the choice until the device runs firmware that stores it."
+      to_firmware: "Go to Firmware"
+      to_cable: "Install by USB cable"
+      to_cable_release: "Install Release by USB cable"
+      beta_settings: "Beta settings"
+      production_html: "This device has the development bootloader, which takes every channel over Bluetooth. To return to the production bootloader, %{link}."
+      production_link: "install Release by USB cable"
     terminal:
       title: Terminal
       row: Every Bluetooth frame
@@ -372,6 +402,7 @@ en:
         unknown: No GPS fix yet
       track:
         development: development
+        beta: "beta"
       running: "%{version}, %{track}"
       firmware_current: up to date
       firmware_out: "%{version} is out"

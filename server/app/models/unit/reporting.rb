@@ -59,7 +59,9 @@ module Unit::Reporting
       update!(updated_at: at)
     end
     if at >= (latest_firmware&.created_at || at)
-      record_firmware(version: report.version, release: report.release, variant: report.variant, source: "read", at:)
+      record_firmware(version: report.version, release: report.release, variant: report.variant, source: "read", at:,
+        track: report.track, bootloader: report.bootloader)
     end
+    update!(channel: report.channel, channel_from: report.channel_from) if report.channel && at >= updated_at
   end
 end

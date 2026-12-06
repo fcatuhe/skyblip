@@ -129,18 +129,13 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  test "a pilot who asked for development builds installs the one chosen, the latest release chosen until then" do
+  test "the channel page's cable link installs the newest development build, with the release still on the list" do
     in_range
     plugged_in a_meshtastic_bravo
     with_installers "github/development_installers" do
-      visit "/briefing/preferences"
-      check "Offer development builds"
-      assert_link "See every build on GitHub."
-
-      visit "/briefing/setup"
+      visit "/briefing/setup?channel=development"
       click_button "Install"
-      assert_select "Version", selected: "v0.8.1", with_options: [ "skyBlip dev 0.8.1+2763", "skyBlip dev 0.8.1+2786 (feat-bravo-receiver-health)" ]
-      select "skyBlip dev 0.8.1+2763", from: "Version"
+      assert_select "Version", selected: "skyBlip dev 0.8.1+2763", with_options: [ "v0.8.1", "skyBlip dev 0.8.1+2786 (feat-bravo-receiver-health)" ]
       screen "27-bravo-choose-build"
 
       click_button "Choose the drive"

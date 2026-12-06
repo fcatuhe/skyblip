@@ -13,6 +13,10 @@ class Unit::Report
   attribute :from, :string
   attribute :to, :string
   attribute :lasted_ms
+  attribute :track, :string
+  attribute :bootloader, :string
+  attribute :channel, :string
+  attribute :channel_from, :string
 
   validates :device_id, format: { with: Activation::DEVICE_ID }
   validates :product, inclusion: { in: Unit.products.keys }, on: :read
@@ -20,6 +24,10 @@ class Unit::Report
   validates :version, format: { with: Activation::VERSION }, on: :read
   validates :release, inclusion: { in: [ true, false ] }, on: :read
   validates :bluetooth_tag, inclusion: { in: Unit::BLUETOOTH_TAGS }, on: :read
+  validates :track, inclusion: { in: Unit::TRACKS }, allow_nil: true, on: :read
+  validates :bootloader, inclusion: { in: Unit::Firmware.bootloaders.keys }, allow_nil: true, on: :read
+  validates :channel, inclusion: { in: Unit.channels.keys }, allow_nil: true, on: :read
+  validates :channel_from, inclusion: { in: Unit.channel_froms.keys }, allow_nil: true, on: :read
   validates :to, format: { with: Activation::VERSION }, on: :install
   validates :from, format: { with: Activation::VERSION }, allow_nil: true, on: :install
   validates :lasted_ms, numericality: { only_integer: true, in: 0..LONGEST_INSTALL.in_milliseconds }, allow_nil: true, on: :install

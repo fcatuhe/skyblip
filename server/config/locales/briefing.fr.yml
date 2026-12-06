@@ -17,10 +17,6 @@ fr:
       language: "Langue"
       support_code: "Code d\u2019assistance"
       support_code_hint: "Donnez ce code quand vous demandez de l\u2019aide. Il nous permet de lire ce qui s\u2019est passé entre ce navigateur et vos appareils\u00a0: connexions, refus, installations et erreurs. Il ne contient rien de ce que vous avez saisi."
-      software: "Logiciel"
-      development_builds: "Proposer les versions de développement"
-      development_builds_hint: "L\u2019installation les liste sous la dernière version, qui reste choisie. Elles ne sont pas testées\u00a0: elles servent à tester skyBlip."
-      every_build: "Voir toutes les versions sur GitHub."
     devices:
       attention: "Demande votre attention"
       paired: "Appairé avec ce Go"
@@ -71,7 +67,7 @@ fr:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Rafraîchissement de l\u2019écran"
-      panel_drive_hint: "Pour tester un écran qui pâlit, sur les unités en bêta."
+      panel_drive_hint: "Pour tester un écran qui pâlit."
       panel_drive_names:
         standard: "Standard"
         held: "Écran maintenu sous tension"
@@ -156,6 +152,40 @@ fr:
         bravo: "Sans Bluetooth\u00a0: débranchez l\u2019appareil, maintenez son bouton, branchez-le sur un ordinateur et relâchez quand le voyant au-dessus du bouton devient blanc. Il apparaît comme une clé USB nommée X1\u00a0: déposez-y le fichier .uf2 d\u2019une version."
       recover: "Redémarrer en clé USB"
       report_received_html: "skyBlip a reçu le détail de cet échec. Si vous nous écrivez, dites ce que vous avez fait et donnez votre code d\u2019assistance %{code}."
+    channel:
+      title: "Canal du firmware"
+      back: "Retour au firmware"
+      row: "Canal"
+      choice: "Canal"
+      names:
+        release: "Version stable"
+        beta: "Bêta"
+        development: "Développement"
+      hints:
+        release: "Des versions testées, pour voler."
+        beta: "La prochaine version, en avance. Dites-nous ce qui cloche."
+        development: "Chaque changement de main, non testé. Pour tester skyBlip."
+      runs: "Tourne en %{version}, %{bootloader}."
+      bootloaders:
+        production: "bootloader de production"
+        development: "bootloader de développement"
+      says:
+        current: "À jour sur %{channel}."
+        update: "La page Firmware propose %{offer}."
+        hop: "Deux installations\u00a0: d\u2019abord %{offer}, puis %{target}. La page Firmware les propose l\u2019une après l\u2019autre."
+        cable: "Les versions de développement demandent le bootloader de développement, installé une fois par câble USB. Ensuite, vous changez de canal ici."
+        wait: "Cet appareil tourne avec une version plus récente que %{target}, et son bootloader refuse un firmware plus ancien. Il passe en %{channel} à la prochaine version, ou dès maintenant par câble USB."
+        none: "Aucune version de ce canal n\u2019est encore publiée."
+      short:
+        cable: "Les versions de développement demandent d\u2019abord une installation par câble USB\u00a0: voir Canal plus bas."
+        wait: "Cette version est plus récente que la dernière version stable, l\u2019appareil attend donc la prochaine\u00a0: voir Canal plus bas."
+      kept: "Ce navigateur garde le choix jusqu\u2019à ce que l\u2019appareil ait un firmware qui le retient."
+      to_firmware: "Aller au firmware"
+      to_cable: "Installer par câble USB"
+      to_cable_release: "Installer la version stable par câble USB"
+      beta_settings: "Réglages bêta"
+      production_html: "Cet appareil a le bootloader de développement, qui accepte tous les canaux par Bluetooth. Pour revenir au bootloader de production, %{link}."
+      production_link: "installez la version stable par câble USB"
     terminal:
       title: "Terminal"
       row: "Chaque trame Bluetooth"
@@ -372,6 +402,7 @@ fr:
         unknown: "Pas encore de position GPS"
       track:
         development: "développement"
+        beta: "bêta"
       running: "%{version}, %{track}"
       firmware_current: "à jour"
       firmware_out: "%{version} est sortie"

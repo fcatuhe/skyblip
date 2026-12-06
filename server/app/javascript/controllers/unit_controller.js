@@ -5,7 +5,7 @@ import { readSetting, settingsFrame, showSetting } from "#skyblip/settings"
 import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, startedText, trackOf } from "controllers/briefing/facts"
 import { labelOf, shownIn } from "controllers/briefing/fields"
 import { heardRow, heardView, proposedIn } from "controllers/briefing/heard"
-import { offerNewest, shelfIn } from "controllers/briefing/shelf"
+import { betasIn, offerNewest, shelfIn } from "controllers/briefing/shelf"
 import { browserRow } from "controllers/briefing/browsers"
 import { inNotes, inSection } from "controllers/briefing/notices"
 import { span } from "controllers/briefing/span"
@@ -216,11 +216,17 @@ export default class extends Controller {
     this.#report(unit, state)
     this.#browsers(unit, state)
     this.#glass(unit, asking)
-    if (linked) offerNewest(unit, shelfIn(this.element))?.then(() => this.#render())
+    if (linked) offerNewest(unit, shelfIn(this.element), this.betas)?.then(() => this.#render())
+  }
+
+  get betas() {
+    const known = betasIn(shelfIn(this.element))
+    if (known) this.fleet.knowBetas(known)
+    return this.fleet.betas
   }
 
   #facts(unit, state) {
-    const facts = unit ? factsOf(unit) : [say("words.not_met")]
+    const facts = unit ? factsOf(unit, this.betas) : [say("words.not_met")]
     const airborne = state?.status?.flight === "airborne" ? say("words.flight.airborne") : null
     this.factsTarget.replaceChildren(...facts.flatMap((fact, index) => {
       const item = Object.assign(document.createElement("span"), { textContent: fact })
@@ -309,14 +315,14 @@ export default class extends Controller {
     const shown = Boolean(news || motionSensor) && !quiet
     this.bannerTarget.hidden = !shown
     this.bannerActionTarget.hidden = !linked
-    const running = runningName(unit?.state?.running ?? unit?.record.running, trackOf(unit?.state?.image) ?? unit?.record.track)
+    const running = runningName(unit?.state?.running ?? unit?.record.running, trackOf(unit?.state, this.betas) ?? unit?.record.track)
     if (shown) this.bannerTextTarget.textContent = motionSensor ? say("words.motion_sensor_banner", { running }) : say("words.update_banner", { version: news, running })
   }
 
   #firmwareRow(state, linked) {
     this.firmwareRowTarget.hidden = !linked
     if (!linked) return
-    const version = running(state.running, trackOf(state.image))
+    const version = running(state.running, trackOf(state, this.betas))
     const news = state.motionSensorWithoutFirmware ? say("words.motion_sensor_needs") : state.upgrade === true ? say("words.firmware_out", { version: imageName(state.file) }) :
       state.upgrade === false ? say("words.firmware_current") : null
     this.firmwareTarget.textContent = [version, news].filter(Boolean).join(" · ")

@@ -17,10 +17,6 @@ de:
       language: Sprache
       support_code: Supportcode
       support_code_hint: "Geben Sie diesen Code an, wenn Sie Hilfe brauchen. Damit sehen wir, was zwischen diesem Browser und Ihren Geräten passiert ist: Verbindungen, Ablehnungen, Installationen und Fehler. Ihre Eingaben sind darin nicht enthalten."
-      software: "Software"
-      development_builds: "Entwicklungsversionen anbieten"
-      development_builds_hint: "Die Einrichtung listet sie unter der neuesten Version, die ausgewählt bleibt. Sie sind ungetestet und dienen zum Testen von skyBlip."
-      every_build: "Alle Versionen auf GitHub ansehen."
     devices:
       attention: Handlungsbedarf
       paired: Mit diesem Go gekoppelt
@@ -71,7 +67,7 @@ de:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Bildschirmaktualisierung"
-      panel_drive_hint: "Zum Testen eines verblassenden Displays, auf Beta-Geräten."
+      panel_drive_hint: "Zum Testen eines verblassenden Displays."
       panel_drive_names:
         standard: "Standard"
         held: "Display bleibt eingeschaltet"
@@ -156,6 +152,40 @@ de:
         bravo: "Ohne Bluetooth: Ziehen Sie das Kabel ab. Halten Sie die Taste gedrückt und schließen Sie das Gerät an einen Computer an. Lassen Sie los, wenn die LED über der Taste weiß leuchtet. Das Gerät erscheint als USB-Laufwerk X1. Kopieren Sie die .uf2-Datei einer Version darauf."
       recover: Als USB-Laufwerk neu starten
       report_received_html: "skyBlip hat die Fehlerdetails erhalten. Wenn Sie uns schreiben, beschreiben Sie Ihre Schritte und geben Sie den Supportcode %{code} an."
+    channel:
+      title: "Firmware-Kanal"
+      back: "Zurück zur Firmware"
+      row: "Kanal"
+      choice: "Kanal"
+      names:
+        release: "Release"
+        beta: "Beta"
+        development: "Entwicklung"
+      hints:
+        release: "Getestete Versionen, zum Fliegen."
+        beta: "Die nächste Version, früher. Sagen Sie uns, was nicht stimmt."
+        development: "Jede Änderung auf main, ungetestet. Zum Testen von skyBlip."
+      runs: "Läuft mit %{version}, %{bootloader}."
+      bootloaders:
+        production: "Produktions-Bootloader"
+        development: "Entwicklungs-Bootloader"
+      says:
+        current: "Aktuell auf %{channel}."
+        update: "Die Firmware-Seite bietet %{offer} an."
+        hop: "Zwei Installationen: zuerst %{offer}, dann %{target}. Die Firmware-Seite bietet sie nacheinander an."
+        cable: "Entwicklungsversionen brauchen den Entwicklungs-Bootloader, einmal per USB-Kabel installiert. Danach wechseln Sie den Kanal hier."
+        wait: "Dieses Gerät läuft mit einer neueren Version als %{target}, und sein Bootloader lehnt ältere Firmware ab. Es wechselt mit der nächsten Version zu %{channel}, oder sofort per USB-Kabel."
+        none: "Von diesem Kanal ist noch keine Version veröffentlicht."
+      short:
+        cable: "Entwicklungsversionen brauchen zuerst eine Installation per USB-Kabel: siehe Kanal unten."
+        wait: "Diese Version ist neuer als die letzte Release, also wartet das Gerät auf die nächste: siehe Kanal unten."
+      kept: "Dieser Browser behält die Wahl, bis das Gerät eine Firmware hat, die sie speichert."
+      to_firmware: "Zur Firmware"
+      to_cable: "Per USB-Kabel installieren"
+      to_cable_release: "Release per USB-Kabel installieren"
+      beta_settings: "Beta-Einstellungen"
+      production_html: "Dieses Gerät hat den Entwicklungs-Bootloader, der jeden Kanal per Bluetooth annimmt. Zurück zum Produktions-Bootloader: %{link}."
+      production_link: "Release per USB-Kabel installieren"
     terminal:
       title: Terminal
       row: Alle Bluetooth-Frames
@@ -372,6 +402,7 @@ de:
         unknown: Noch kein GPS-Fix
       track:
         development: Entwicklung
+        beta: "Beta"
       running: "%{version}, %{track}"
       firmware_current: aktuell
       firmware_out: "%{version} ist verfügbar"

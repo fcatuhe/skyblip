@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { joinFleet } from "#skyblip/fleet"
-import { channelOfImage, fitting, offerNewest, pick, picked, shelfIn, take, taken } from "controllers/briefing/shelf"
+import { betasIn, fitting, offerNewest, pick, picked, planFor, shelfIn, take, taken, trackOfImage } from "controllers/briefing/shelf"
 import { changesSince } from "controllers/briefing/changelog"
 import { imageName, productWord, runningName, trackOf } from "controllers/briefing/facts"
 import { installCause, reportShown } from "#skyblip/install_report"
@@ -15,8 +15,10 @@ const IMAGE_NOTES = { probation: "probation", reverted: "reverted", refused: "im
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting", "recovering"])
 const UNSAID = new Set(["needs_full", "low_power"])
 
+const busy = state => WORKING.has(state.phase) || state.image?.state === "probation" || state.image?.imu === "writing"
+
 export default class extends Controller {
-  static targets = ["panel", "status", "progress", "bar", "progressText", "message", "report", "changes", "changeList", "install", "back", "other", "file", "release", "recovery", "recover"]
+  static targets = ["channel", "channelValue", "panel", "status", "progress", "bar", "progressText", "message", "report", "changes", "changeList", "install", "back", "other", "file", "release", "recovery", "recover"]
   static values = { slug: String }
   static outlets = ["glass"]
 
@@ -53,6 +55,12 @@ export default class extends Controller {
 
   get shelf() {
     return shelfIn(this.element)
+  }
+
+  get betas() {
+    const known = betasIn(this.shelf)
+    if (known) this.fleet.knowBetas(known)
+    return this.fleet.betas
   }
 
   async take() {
@@ -96,15 +104,15 @@ export default class extends Controller {
     if (!shown) return this.glass?.hide()
     const idle = state.phase === "ready" && state.status?.flight !== "airborne"
     const asks = idle && !state.refusedOnDevice
-    if (unit.linked) offerNewest(unit, this.shelf)?.then(() => this.#render())
+    if (unit.linked) offerNewest(unit, this.shelf, this.betas)?.then(() => this.#render())
     this.#upgradeToFull(unit, state)
     this.#offer(unit, state, idle)
     this.#changes(unit, state)
+    this.#channel(unit, busy(state))
     this.#install(unit, state, asks)
     this.recoverTarget.disabled = !asks
-    const busy = WORKING.has(state.phase) || state.image?.state === "probation" || state.image?.imu === "writing"
-    this.otherTarget.hidden = busy
-    this.recoveryTarget.hidden = busy
+    this.otherTarget.hidden = busy(state)
+    this.recoveryTarget.hidden = busy(state)
     const done = this.#done(state)
     this.statusTarget.textContent = this.#status(state, unit)
     this.statusTarget.classList.toggle("is-good", done)
@@ -130,11 +138,18 @@ export default class extends Controller {
 
   #changes(unit, state) {
     const changelog = this.element.querySelector("template[data-changes]")
-    const sections = changelog ? changesSince([...changelog.content.querySelectorAll("section[data-version]")], { channel: channelOfImage(state.file, unit), running: state.running, offered: state.file?.version }) : []
+    const sections = changelog ? changesSince([...changelog.content.querySelectorAll("section[data-version]")], { track: trackOfImage(state.file, unit, this.betas), running: state.running, offered: state.file?.version }) : []
     const shown = sections.map(section => section.dataset.version).join(" ")
     if (shown !== this.changesShown) this.changeListTarget.replaceChildren(...sections.map(section => document.importNode(section, true)))
     this.changesShown = shown
     this.changesTarget.hidden = sections.length === 0
+  }
+
+  #channel(unit, working) {
+    const { channel, say: said } = planFor(unit, this.shelf, this.betas)
+    this.channelTarget.hidden = !channel || working
+    if (channel) this.channelValueTarget.textContent = say(`channel.names.${channel}`)
+    this.planned = said
   }
 
   #upgradeToFull(unit, state) {
@@ -167,7 +182,7 @@ export default class extends Controller {
 
   #status(state, unit) {
     const { phase, file, upgrade, image } = state
-    const running = runningName(state.running, trackOf(image))
+    const running = runningName(state.running, trackOf(state, this.betas))
     if (phase === "uploading") return say("words.sending", { version: file ? imageName(file) : "" })
     if (phase === "installing") return say("words.installing")
     if (phase === "rebooting") return `${say("words.installing")} ${say("words.reconnecting")}`
@@ -178,6 +193,7 @@ export default class extends Controller {
     if (state.motionSensorWithoutFirmware) return say("words.motion_sensor_without_firmware", { version: running })
     if (upgrade === false) return say("words.newest", { version: running })
     if (state.identityRefused && !file) return say("words.no_product")
+    if (!file && (this.planned === "cable" || this.planned === "wait")) return say(`channel.short.${this.planned}`)
     if (!file && this.shelf && fitting(this.shelf, unit).length === 0) return say("words.no_image")
     return ""
   }

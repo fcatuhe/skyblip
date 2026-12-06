@@ -203,7 +203,7 @@
     border-block-end: 1px solid var(--card-border);
   }
   .field label { font-size: var(--text-s); color: var(--ink-soft); }
-  .field :is(input:not([type="checkbox"]), select) {
+  .field :is(input:not([type="checkbox"], [type="radio"]), select) {
     inline-size: 100%;
     min-block-size: var(--tap);
     padding: var(--space-2xs) var(--space-inline-xs);
@@ -217,7 +217,9 @@
   .field.is-edited { box-shadow: inset 3px 0 0 var(--signal); padding-inline-start: var(--space-inline-s); }
   .field :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
   .field :user-invalid { border-color: var(--blip-text); }
-  .field--check input { justify-self: end; inline-size: 1.4rem; block-size: 1.4rem; accent-color: var(--blip); }
+  .field--choice { grid-template-columns: auto minmax(0, 1fr); }
+  .field--choice input { inline-size: 1.4rem; block-size: 1.4rem; margin: 0; accent-color: var(--blip); }
+  .field--choice label { font-size: inherit; font-weight: 700; color: var(--ink); }
 
   .field-hint,
   .field-default { grid-column: 1 / -1; margin: 0; font-size: var(--text-s); line-height: 1.5; }
@@ -318,24 +320,22 @@
   .firmware-change ul { margin: 0; padding-inline-start: var(--space-m); }
   .support-code { font-family: var(--font-mono); letter-spacing: 0.05em; user-select: all; }
   .firmware .field { grid-template-columns: minmax(0, 1fr); border: 0; padding: 0; }
+
+  .channel { display: grid; gap: var(--space-m); }
+  .channel-runs,
+  .channel-said { margin: 0; }
+  .channel-runs { font-weight: 700; }
+  .channel-said:empty { display: none; }
+  .channel-choice legend { padding: 0; }
+  .channel-beta { display: grid; }
   .firmware .field :is(select, input) { inline-size: 100%; }
 
   .tools,
   .preferences { display: grid; gap: var(--space-m); }
-  .preferences .unit-fields { gap: 0; border-block-start: 0; }
-  .preferences legend {
-    float: inline-start;
-    inline-size: 100%;
-    padding: 0;
-    font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.015em;
-  }
   .preferences-language { display: flex; align-items: center; justify-content: space-between; gap: var(--space-inline-m); }
   .preferences-support { display: grid; gap: var(--space-xs); }
   :is(.preferences-language, .preferences-support) :is(h2, p) { margin: 0; }
   :is(.preferences-language, .preferences-support) h2 { font-size: inherit; }
-  .preferences .field--check { grid-template-columns: minmax(0, 1fr) auto; }
   .tools-list { display: grid; margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--card-border); }
   .tools-link {
     display: grid;

@@ -17,10 +17,6 @@ it:
       language: Lingua
       support_code: Codice di assistenza
       support_code_hint: "Quando chiedi aiuto, comunica questo codice. Ci permette di leggere cosa è successo tra questo browser e i tuoi dispositivi: connessioni, rifiuti, installazioni ed errori. Non contiene nulla di ciò che hai digitato."
-      software: "Software"
-      development_builds: "Proponi le versioni di sviluppo"
-      development_builds_hint: "L'installazione le elenca sotto l'ultima versione, che resta scelta. Non sono collaudate: servono a provare skyBlip."
-      every_build: "Vedi tutte le versioni su GitHub."
     devices:
       attention: Richiede attenzione
       paired: Abbinato a questo Go
@@ -71,7 +67,7 @@ it:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Aggiornamento dello schermo"
-      panel_drive_hint: "Per provare uno schermo che sbiadisce, sulle unità in beta."
+      panel_drive_hint: "Per provare uno schermo che sbiadisce."
       panel_drive_names:
         standard: "Standard"
         held: "Schermo sempre alimentato"
@@ -156,6 +152,40 @@ it:
         bravo: "Senza Bluetooth: scollega il dispositivo, tieni premuto il pulsante, collegalo a un computer e rilascia quando il LED sopra il pulsante diventa bianco. Compare come unità USB chiamata X1: copiaci il file .uf2 di una versione."
       recover: Riavvia come unità USB
       report_received_html: "skyBlip ha ricevuto i dettagli di questo errore. Se ci scrivi, dicci cosa hai fatto e comunica il codice di assistenza %{code}."
+    channel:
+      title: "Canale del firmware"
+      back: "Torna al firmware"
+      row: "Canale"
+      choice: "Canale"
+      names:
+        release: "Versione stabile"
+        beta: "Beta"
+        development: "Sviluppo"
+      hints:
+        release: "Versioni collaudate, per volare."
+        beta: "La prossima versione, in anticipo. Dicci cosa non va."
+        development: "Ogni modifica di main, non collaudata. Per provare skyBlip."
+      runs: "Funziona con %{version}, %{bootloader}."
+      bootloaders:
+        production: "bootloader di produzione"
+        development: "bootloader di sviluppo"
+      says:
+        current: "Aggiornato su %{channel}."
+        update: "La pagina Firmware propone %{offer}."
+        hop: "Due installazioni: prima %{offer}, poi %{target}. La pagina Firmware le propone una dopo l'altra."
+        cable: "Le versioni di sviluppo richiedono il bootloader di sviluppo, installato una volta via cavo USB. Poi cambi canale qui."
+        wait: "Questo dispositivo funziona con una versione più recente di %{target}, e il suo bootloader rifiuta un firmware più vecchio. Passa a %{channel} con la prossima versione, o subito via cavo USB."
+        none: "Nessuna versione di questo canale è ancora pubblicata."
+      short:
+        cable: "Le versioni di sviluppo richiedono prima un'installazione via cavo USB: vedi Canale più sotto."
+        wait: "Questa versione è più recente dell'ultima stabile, quindi il dispositivo aspetta la prossima: vedi Canale più sotto."
+      kept: "Questo browser tiene la scelta finché il dispositivo non ha un firmware che la memorizza."
+      to_firmware: "Vai al firmware"
+      to_cable: "Installa via cavo USB"
+      to_cable_release: "Installa la versione stabile via cavo USB"
+      beta_settings: "Impostazioni beta"
+      production_html: "Questo dispositivo ha il bootloader di sviluppo, che accetta ogni canale via Bluetooth. Per tornare al bootloader di produzione, %{link}."
+      production_link: "installa la versione stabile via cavo USB"
     terminal:
       title: Terminale
       row: Ogni frame Bluetooth
@@ -372,6 +402,7 @@ it:
         unknown: Nessun fix GPS ancora
       track:
         development: sviluppo
+        beta: "beta"
       running: "%{version}, %{track}"
       firmware_current: aggiornato
       firmware_out: "%{version} è disponibile"

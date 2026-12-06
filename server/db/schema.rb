@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_210007) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_130239) do
   create_table "activation_caps", force: :cascade do |t|
     t.integer "new_units_per_day", default: 50, null: false
     t.datetime "created_at", null: false
@@ -113,6 +113,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_210007) do
     t.string "variant"
     t.string "from_version"
     t.integer "lasted_ms"
+    t.string "track"
+    t.string "bootloader"
     t.index ["unit_id", "created_at"], name: "index_unit_firmwares_on_unit_id_and_created_at"
   end
 
@@ -140,6 +142,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_210007) do
     t.integer "bluetooth_tag"
     t.datetime "activated_at"
     t.boolean "beta", default: false, null: false
+    t.string "channel"
+    t.string "channel_from"
     t.index ["activated_at"], name: "index_units_on_activated_at"
     t.index ["device_id"], name: "index_units_on_device_id", unique: true
     t.index ["product", "bluetooth_tag"], name: "index_units_on_product_and_bluetooth_tag"
