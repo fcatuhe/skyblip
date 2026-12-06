@@ -299,6 +299,7 @@ void ScreenService::tick(uint32_t now_ms) {
     if (panel_waiting_) (void)panel_ready(now_ms);
     settle_park(now_ms);
     if (!powered_) return;
+    if (run_screen_test(now_ms)) return;
 
     if (change_ != Change::Wiped && !refresh_allowed()) {
         (void)panel_ready(now_ms);
@@ -328,7 +329,7 @@ void ScreenService::tick(uint32_t now_ms) {
 
     const uint32_t frame_crc = crc32(framebuffer_.data(), Glass::kBytes);
     const bool changed =
-        !presented_once_ || change_ == Change::Wiped || frame_crc != presented_crc_;
+        !presented_once_ || change_ == Change::Wiped || full_owed_ || frame_crc != presented_crc_;
     const bool redrive =
         redrive_owed_since_ms_ && now_ms - *redrive_owed_since_ms_ >= kRedriveAfterChangeMs;
     if (!changed && !redrive) return;
@@ -352,6 +353,7 @@ void ScreenService::tick(uint32_t now_ms) {
 uint32_t ScreenService::due_in_ms(uint32_t now_ms) const {
     if (!ports::has(context_.roles.capabilities, ports::Capability::Display))
         return runtime::kServiceRestCeilingMs;
+    if (screen_test_.running()) return screen_test_.due_in_ms(now_ms);
     if (park_ != ParkStep::None || change_ != Change::None || notice_ || answering())
         return runtime::kServicePassCeilingMs;
     if (panel_waiting_)
@@ -369,6 +371,10 @@ uint32_t ScreenService::due_in_ms(uint32_t now_ms) const {
 }
 
 ports::Refresh ScreenService::routine_refresh(bool redrive) {
+    if (full_owed_) {
+        full_owed_ = false;
+        return ports::Refresh::Full;
+    }
     if (settings_.panel_drive == ports::PanelDrive::Full &&
         ++refreshes_since_full_ >= kRefreshesPerFullDrive) {
         refreshes_since_full_ = 0;

@@ -392,6 +392,8 @@ period are four different things that all read as "a delay" in conversation:
 | `kLockedRedrawWindowStartMs` | 600 | milliseconds | Window |
 | `kLockedRedrawWindowEndMs` | 800 | milliseconds | Window |
 | `kRecordPeriodMs` | `kRenderPeriodMs` = 1000 (1 s) | milliseconds | Period |
+| `kPartialPeriodMs` | 1000 (1 s) | milliseconds | Period |
+| `kSplitRailsSettleMs` | 100 | milliseconds | Settle |
 
 ## `firmware/protocols/adsb`
 

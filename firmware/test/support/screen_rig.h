@@ -58,7 +58,7 @@ struct ScreenRig {
     common::CaptureService capture{context, capture_store, flights_store, capture_settings, config};
     go::BravoService bravo{context,      settings,           config,
                            null.central, bus.central_events, alarm_service};
-    go::ScreenService screen{context, settings, config, alarm_service, self_test, bravo};
+    go::ScreenService screen{context, settings, config, alarm_service, self_test, bravo, &epd};
 
     ScreenRig() {
         chip.attach_clock(clock);

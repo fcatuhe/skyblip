@@ -8,6 +8,7 @@
 namespace skyblip::go {
 
 void ScreenService::park(ParkFrame frame) {
+    screen_test_.end(diagnostics::ScreenTestOutcome::Parked, last_tick_ms_);
     powered_ = false;
     park_frame_ = frame;
     if (!may_present_park_frame())
@@ -45,6 +46,7 @@ void ScreenService::settle_park(uint32_t now_ms) {
 }
 
 void ScreenService::sleep_panel(uint32_t now_ms) {
+    screen_test_.end(diagnostics::ScreenTestOutcome::Parked, now_ms);
     powered_ = false;
     park_ = ParkStep::None;
     context_.roles.display.power_off();
