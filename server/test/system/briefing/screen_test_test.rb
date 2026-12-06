@@ -39,6 +39,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       page.execute_script("#{unit("00012A")}.finishScreenTest(#{SCREEN_CAPTURE.to_json})")
 
       assert_selector "[data-unit-target=screenTestState]", text: "The screen test is done."
+      assert_no_text "The screen test runs."
       assert_selector "fieldset.unit-screen-way", count: 5
       assert_no_selector ".unit-message.is-good", text: "Sent."
       WAYS.drop(1).each_with_index do |way, index|

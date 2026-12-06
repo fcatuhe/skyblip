@@ -57,7 +57,8 @@ export class CaptureCard {
     const c = this.#controller
     const linked = unit?.linked ?? false
     c.captureTarget.hidden = !linked || !state?.capture || prompting
-    const notice = inSection(state?.notice, "capture", state) ? sayNotice(state.notice, ...CAPTURE_NOTICES) : ""
+    const ran = state?.notice?.key === "screen_test_armed" && !state.capture?.armed
+    const notice = inSection(state?.notice, "capture", state) && !ran ? sayNotice(state.notice, ...CAPTURE_NOTICES) : ""
     c.captureMessageTarget.hidden = !notice
     c.captureMessageTarget.textContent = notice
     c.captureMessageTarget.classList.toggle("is-good", CAPTURE_DONE.has(state?.notice?.key))
