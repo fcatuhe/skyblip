@@ -23,7 +23,7 @@ namespace {
 
 struct ScreenRig {
     models::Ssd1681 chip;
-    parts::Ssd1681 epd{chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin};
+    parts::Ssd1681 epd{chip, chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin};
     platform::host::Clock clock;
     ports::NullRoles null;
     platform::host::Identity identity{platform::host::Identity::kSerial};
