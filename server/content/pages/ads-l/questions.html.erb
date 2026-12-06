@@ -4,7 +4,7 @@ nav_title: ADS-L questions
 description: "skyBlip's open questions to EASA on ADS-L Issue 2, numbered SB-Q1 to SB-Q11, each with the source clauses, current firmware behaviour and answer status."
 published_on: "2026-11-14"
 parent: ads-l
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -82,7 +82,7 @@ updated_on: "2026-11-25"
       <p>No Traffic message shall be sent containing navigation data older than 500&nbsp;ms.</p>
     </blockquote>
     <p>Go calculates vertical rate from the change in barometric height between two samples a second apart. The BME280 pressure sensor&rsquo;s filter delays a step change by about 0.75&nbsp;s. Go counts the rate&rsquo;s age from the newest pressure sample and sends it only if that sample is still under 500&nbsp;ms old when the burst ends. If we take the midpoint between the samples and allow for the filter delay, the rate describes the aircraft about 1.25&nbsp;s before the newest sample.</p>
-    <p>This behaviour is in <a href="https://github.com/fcatuhe/skyblip/pull/477">pull request #477</a>, which has not been merged.</p>
+    <p>This behaviour is in <a href="https://github.com/fcatuhe/skyblip/pull/477">pull request #477</a>, released in firmware 0.8.1 on 25 November 2026.</p>
     <ol>
       <li><p><strong>Does the 500&nbsp;ms limit run from the newest pressure sample or from the instant the rate describes?</strong> If the limit runs from the time the rate describes, Go would need to shorten the interval between samples and reduce the filtering. That would roughly double the noise in each reading.</p></li>
     </ol>
@@ -226,7 +226,7 @@ updated_on: "2026-11-25"
       </ol>
     </blockquote>
     <p>B.5 does not say whether a client must hear the other client directly. Go counts only clients it hears directly when it chooses a Traffic version. For that decision, it leaves out Traffic or Status with the F.2 relay flag set, as well as targets in a G.3 Traffic Uplink. A client Go hears only through a relay may be too far away to receive Go&rsquo;s Traffic.</p>
-    <p>This behaviour is in <a href="https://github.com/fcatuhe/skyblip/pull/471">pull request #471</a>, which has not been merged.</p>
+    <p>This behaviour is in <a href="https://github.com/fcatuhe/skyblip/pull/471">pull request #471</a>, released in firmware 0.8.1 on 25 November 2026.</p>
     <ol>
       <li><p><strong>Does B.5 cover clients heard only through a relay?</strong> Counting them would make Go send a lower version more often and could never make it send a higher one.</p></li>
     </ol>
@@ -248,7 +248,7 @@ updated_on: "2026-11-25"
       <p>A value of 0 shall always be encoded as non-negative, i.e. the sign bit shall be cleared.</p>
     </blockquote>
     <p>Every nonzero magnitude has a positive and a negative encoding, so negative zero, <code>0x100</code>, is the only spare signed code. OGN&rsquo;s Issue 1 implementation sends it for absent climb. Go reads it as absent in direct version 0 Traffic, rather than as level flight, and does not transmit it.</p>
-    <p>This behaviour is in <a href="https://github.com/fcatuhe/skyblip/pull/466">pull request #466</a>, which has not been merged.</p>
+    <p>This behaviour is in <a href="https://github.com/fcatuhe/skyblip/pull/466">pull request #466</a>, released in firmware 0.8.1 on 25 November 2026.</p>
     <ol>
       <li><p><strong>Did Issue 1 intend <code>0x100</code> as the special value for an absent vertical rate?</strong></p></li>
     </ol>
