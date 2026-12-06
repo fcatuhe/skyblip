@@ -1,0 +1,78 @@
+<figure class="to-app">
+  <div class="to-app-row">
+    <svg class="to-app-ring" viewBox="0 -36 580 516" role="img" aria-labelledby="to-app-title to-app-description">
+      <title id="to-app-title"><%= t "to_your_app.title" %></title>
+      <desc id="to-app-description"><%= t "to_your_app.description" %></desc>
+      <defs>
+        <% %w[adsl radio].each do |kind| %>
+          <marker id="to-app-head-<%= kind %>" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse">
+            <path class="to-app-head--<%= kind %>" d="M0,1 L10,5 L0,9 z"/>
+          </marker>
+        <% end %>
+        <%= render "shared/aircraft_shapes", prefix: "to-app" %>
+      </defs>
+
+      <circle class="to-app-ring-line" cx="300" cy="225" r="125"/>
+
+      <g class="to-app-link to-app-link--side">
+        <path d="M425,225 H580"/>
+        <text x="502" y="212">Bluetooth</text>
+      </g>
+      <g class="to-app-link to-app-link--down">
+        <path d="M300,350 V480"/>
+        <text class="to-app-link-label--end" x="288" y="430">Bluetooth</text>
+      </g>
+
+      <line class="to-app-arrow to-app-arrow--radio" x1="137.9" y1="99.4" x2="191.5" y2="140.9" marker-end="url(#to-app-head-radio)"/>
+      <use class="to-app-craft--blue" href="#to-app-glider" transform="translate(100 70) rotate(125) scale(5)"/>
+      <%= render "shared/chip", label: "FLARM", x: 14, y: 110, role: "air-air" %>
+
+      <line class="to-app-arrow to-app-arrow--radio" x1="326" y1="29.7" x2="318.4" y2="88.9" marker-end="url(#to-app-head-radio)"/>
+      <use class="to-app-craft--black" href="#to-app-light-aircraft" transform="translate(326 -4) rotate(190) scale(5.5)"/>
+      <%= render "shared/chip", label: "ADS-B, Mode S", x: 366, y: -20, role: "historique" %>
+
+      <line class="to-app-arrow to-app-arrow--adsl" x1="474.9" y1="122.6" x2="418.5" y2="155.7" marker-start="url(#to-app-head-adsl)" marker-end="url(#to-app-head-adsl)"/>
+      <use class="to-app-craft--blue" href="#to-app-light-aircraft" transform="translate(505 105) rotate(240) scale(5.5)"/>
+      <%= render "shared/chip", label: "ADS-L", x: 462, y: 136, role: "air-air" %>
+
+      <line class="to-app-arrow to-app-arrow--adsl" x1="66.6" y1="266.2" x2="164.8" y2="248.8" marker-start="url(#to-app-head-adsl)" marker-end="url(#to-app-head-adsl)"/>
+      <use class="to-app-craft--blue" href="#to-app-trike" transform="translate(60 214) rotate(93) scale(0.75)"/>
+      <use class="to-app-craft--blue" href="#to-app-paraglider" transform="translate(64 300) rotate(35) scale(0.75)"/>
+      <%= render "shared/chip", label: "ADS-L", x: 16, y: 342, role: "air-air" %>
+
+      <g class="to-app-uplink" transform="translate(451.9 339.5) rotate(-53.0)">
+        <% [ 8, -8, -24 ].each_with_index do |y, index| %>
+          <path d="M-18,<%= y %> Q0,<%= y - 14 %> 18,<%= y %>" stroke-opacity="<%= skypost_wave_opacity(index, 3) %>"/>
+        <% end %>
+      </g>
+      <g class="to-app-station">
+        <path d="M478,429.4 L489,371.4 L500,429.4 M481,415.4 H497 M484,401.4 H494 M486,387.4 H492"/>
+        <circle cx="489" cy="367.4" r="5"/>
+        <line x1="461" y1="429.4" x2="517" y2="429.4"/>
+      </g>
+      <%= render "shared/skypost_logo", x: 431, y: 411.4 %>
+
+      <image class="to-app-photo" href="<%= image_path "pages/index/skyblip-go-techo.avif" %>" x="208" y="132" width="67" height="150"/>
+      <text class="to-app-plus" x="291" y="232">+</text>
+      <image class="to-app-photo" href="<%= image_path "pages/skyblip-bravo/seeed-x1.avif" %>" x="306" y="172" width="105" height="85"/>
+
+      <g class="to-app-wordmark">
+        <text class="to-app-name to-app-name--end" x="318.5" y="322"><tspan class="to-app-quiet">sky</tspan>Bl</text>
+        <text class="to-app-name" x="321.7" y="322">&#305;</text>
+        <text class="to-app-name to-app-name--start" x="324.9" y="322">p</text>
+        <g class="to-app-blip" transform="translate(313 285.5) scale(0.435)">
+          <circle cx="20" cy="34" r="5.5"/>
+          <path class="to-app-blip-arc to-app-blip-arc--near" d="M10 25 A14 14 0 0 1 30 25"/>
+          <path class="to-app-blip-arc to-app-blip-arc--far" d="M4 15 A22 22 0 0 1 36 15"/>
+        </g>
+      </g>
+    </svg>
+
+    <figure class="to-app-tablet">
+      <div class="to-app-tablet-frame">
+        <%= content_image_tag "pages/index/sdvfr-next-traffic.avif", alt: t("to_your_app.image_alt") %>
+      </div>
+      <figcaption><%= t "to_your_app.example" %><span class="to-app-credit">SkyDreamSoft · <a href="https://skydreamsoft.fr">skydreamsoft.fr</a></span></figcaption>
+    </figure>
+  </div>
+</figure>
