@@ -1,0 +1,121 @@
+---
+title: "skyBlip for the FFA: ADS-L in flying clubs"
+nav_title: FFA
+description: "A letter to the FFA president and an introduction to skyBlip for pilots and flying clubs: ADS-L on a portable device from €68."
+updated_on: "2026-12-06"
+---
+
+<header class="page-hero">
+  <p class="kicker">skyBlip and the Fédération Française Aéronautique (FFA)</p>
+  <h1>A pocket device to help pilots see each other</h1>
+  <p class="page-hero-subtitle">ADS-L on off-the-shelf hardware from &euro;68, with open-source software written to EASA&rsquo;s specification.</p>
+  <figure class="pair">
+    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go: a white LilyGO T-Echo with its antenna and the traffic radar on screen." %>
+    <span class="pair-plus" aria-hidden="true">+</span>
+    <%= content_image_tag "pages/skyblip-bravo/seeed-x1.avif", alt: "skyBlip Bravo: a black, card-sized Seeed SenseCAP MeshTracker X1.", class: "photo-x1" %>
+  </figure>
+  <div class="pair-roles">
+    <p><strong>Go</strong>: transmits and receives ADS-L, receives FLARM</p>
+    <p><strong>Bravo</strong>: receives ADS-B and Mode&nbsp;S</p>
+  </div>
+</header>
+
+<section id="lettre" class="band band--snug">
+  <p class="kicker">Letter to Mr Dupuch, president of the FFA</p>
+  <p>Dear Mr Dupuch,</p>
+  <p>I&rsquo;ve been interested in electronic conspicuity since the PCAS units of the 2000s, such as Zaon. They didn&rsquo;t convince me. Then I saw FLARM take off in gliding and other protocols spring up, including FANET, OGN and PilotAware. Some are well developed but expensive. Others are hard to set up if you&rsquo;re not comfortable with computers. For those reasons, none really caught on in light aircraft or three-axis microlights, even as glider and free flight pilots adopted traffic devices widely.</p>
+  <p>I welcome what EASA is doing with ADS-L. Issue&nbsp;2, published in December 2025, already works in practice and lets different devices talk to each other fairly well. Issue&nbsp;3 is expected in 2027 and should improve that further. The software is being aligned with Issue&nbsp;3.</p>
+  <p>That&rsquo;s where skyBlip comes in. It&rsquo;s a portable device that can also stay mounted in the cockpit. It transmits and receives ADS-L and receives FLARM. To keep costs down, it uses off-the-shelf devices built for Meshtastic and MeshCore networks, with open-source software that runs on them. The hardware costs as little as &euro;68. I don&rsquo;t sell it.</p>
+  <p>After first contacting EASA&rsquo;s ADS-L working group, skyBlip received its own manufacturer address range in the ADS-L registry in October 2026. The Swiss FASST-CH programme also identified skyBlip for its equipment list in December 2026.</p>
+  <p>I didn&rsquo;t invent this on my own. The open-source community has been exploring this ground for ten years. I brought my engineer&rsquo;s approach to it: every ADS-L requirement the software implements has a test, and every release goes through regression testing. I also spent a lot of time making it easy for any pilot to use.</p>
+
+  <div class="feature">
+    <div>
+      <p>The first device, Go, fits in your hand. Set it on the glareshield and it transmits your position in ADS-L every second. It displays the ADS-L and FLARM traffic it receives directly from other aircraft over air-to-air radio, with no mobile network and no subscription.</p>
+    </div>
+    <figure class="shot">
+      <%= content_image_tag "pages/ffa/radar-crossing.png", alt: "Go's radar screen: an aircraft at 11 o'clock, at your altitude, is heading southwest. You'll pass well clear of it, with no alert. Another at 4 o'clock is below you and climbing." %>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <p>When traffic is within 3&nbsp;km horizontally and 300&nbsp;m vertically, the quarter of the screen on that side flashes.</p>
+    </div>
+    <figure class="shot">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="<%= image_path "pages/ffa/radar-alarm.png" %>">
+        <%= content_image_tag "pages/ffa/radar-alarm.gif", alt: "Go's radar screen during an alert: an aircraft is closing from the right on a steady bearing, and the right quarter of the screen flashes black once a second." %>
+      </picture>
+    </figure>
+  </div>
+  <p>For now, transmitting in ADS-L alone isn&rsquo;t enough. Go pairs with a second device, Bravo, which costs about &euro;50, receives ADS-B and detects Mode&nbsp;S. Together they form a Tango. On the same radar, you see gliders with FLARM, microlights and free flight pilots transmitting ADS-L, and aircraft transmitting ADS-B. For aircraft with Mode&nbsp;S alone, the display shows their altitude. Tango is useful from the first flight, even if nobody else nearby transmits ADS-L yet.</p>
+  <%= render "shared/who_sees_you" %>
+  <p>Go also sends all that traffic over Bluetooth to navigation apps such as SDVFR Next, SkyDemon and ForeFlight. Pilots see it on the map they already use.</p>
+  <%= render "shared/to_your_app" %>
+
+  <h3>What the FFA could do with skyBlip&rsquo;s help</h3>
+  <ul>
+    <li><strong>Promote an effective, low-cost air-to-air option</strong> by introducing skyBlip in flying clubs. That would also help pilots prepare for U-space, where ADS-L is one of the accepted ways to be electronically conspicuous.</li>
+    <li><strong>Host skyPost ground-to-air stations at flying clubs.</strong> We&rsquo;re refining them with early users. They will relay traffic, flight information and weather around each airfield to Go units over ADS-L. Flying clubs would be among the first to do this, again with low-cost equipment, and would help everyone who shares the airspace.</li>
+    <li><strong>Earn recognition as a leader in electronic conspicuity</strong> and keep costs down for members over the long term. The software is open source and will stay that way. Our written pledge keeps position transmissions, traffic reception and alerts free, including through ground relays.</li>
+  </ul>
+  <p>I&rsquo;d be happy to meet you to show you skyBlip. We could see how it fits in an aircraft and try it in flight if you&rsquo;d like.</p>
+  <p>I look forward to meeting you. Fly safe,</p>
+  <p class="signature">François Catuhe</p>
+  <p class="signature"><a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a></p>
+</section>
+
+<section id="complements" class="band band--snug">
+  <h2 class="section-title">How traffic reaches you</h2>
+  <%= render "shared/radio_or_network" %>
+</section>
+
+<section id="decouvrir" class="band band--tint">
+  <h2 class="section-title">Explore <span class="highlight">further</span></h2>
+  <div class="resource-cards">
+    <article>
+      <h3>Try the radar</h3>
+      <p>The simulator runs in your browser, with or without Bravo.</p>
+      <p><%= link_to_page "skyblip-go", label: "Try Go" %></p>
+    </article>
+    <article>
+      <h3>Choose a device</h3>
+      <p>See what Go, Bravo and Tango transmit and receive, and where to buy the hardware.</p>
+      <p><%= link_to_page "skyblip-tango", label: "Tango" %> &middot; <%= link_to_page "skyblip-bravo", label: "Bravo" %> &middot; <%= link_to_page "buy", label: "Where to buy" %></p>
+    </article>
+    <article>
+      <h3>Equip a flying club</h3>
+      <p>Keep shared Go units with the aircraft keys, mount them, or power them from a socket that follows the master switch.</p>
+      <p><%= link_to_page "blog/club-fleet", label: "Club fleet" %> &middot; <%= link_to_page "mount", label: "Mounting" %> &middot; <%= link_to_page "blog/cable-mode", label: "Cable mode" %></p>
+    </article>
+    <article>
+      <h3>Understand ADS-L</h3>
+      <p>Read where the specification stands, which devices hear each other and where visual lookout has its limits.</p>
+      <p><%= link_to_page "blog/adsl-status-2026-12", label: "State of ADS-L" %> &middot; <%= link_to_page "blog/adsl-bands", label: "Who hears whom" %> &middot; <%= link_to_page "see-and-avoid", label: "See and avoid" %></p>
+    </article>
+    <article>
+      <h3>Compare your options</h3>
+      <p>Compare skyBlip with installed devices, FLARM and apps.</p>
+      <p><%= link_to_page "compare", label: "Comparison" %></p>
+    </article>
+    <article>
+      <h3>For the committee</h3>
+      <p>Read the registry entry, the questions to EASA, the draft declaration and the tests.</p>
+      <p><%= link_to_page "ads-l/registry", label: "Registry" %> &middot; <%= link_to_page "ads-l/questions", label: "Questions" %> &middot; <%= link_to_page "ads-l/conformity", label: "Declaration" %></p>
+    </article>
+  </div>
+</section>
+
+<section id="references" class="band">
+  <h2 class="kicker">References</h2>
+  <ul class="sources">
+    <li><strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/newsroom-and-events/news/be-seen-and-be-aware-publication-new-technical-specification-ads-l-4">Publication of ADS-L Issue&nbsp;2</a>, 1 December 2025, and <a href="https://www.easa.europa.eu/en/downloads/137419/en">AMC1 SERA.6005(c)</a>. <span class="support">The specification and the accepted ways to be electronically conspicuous in U-space.</span></li>
+    <li><strong>Issue&nbsp;3</strong> &middot; <%= link_to_page "blog/adsl-status-2026-12", label: "State of ADS-L, December 2026" %>. <span class="support">The expected changes in Issue&nbsp;3 and their timing.</span></li>
+    <li><strong>ADS-L registry</strong> &middot; <%= link_to_page "ads-l/registry", label: "skyBlip's manufacturer address range" %>, <%= link_to_page "ads-l/questions", label: "questions to EASA" %> and <%= link_to_page "ads-l/conformity", label: "the draft declaration" %>. <span class="support">The registry entry, correspondence and draft paperwork.</span></li>
+    <li><strong>FOCA</strong> &middot; <a href="https://www.bazl.admin.ch/en/fasst-ch">FASST-CH programme</a>. <span class="support">The Swiss programme for electronic conspicuity.</span></li>
+    <li><strong>Open-source software</strong> &middot; <a href="https://www.glidernet.org">Open Glider Network</a>, <a href="https://github.com/lyusupov/SoftRF">SoftRF</a>, <a href="https://meshtastic.org">Meshtastic</a> and <a href="https://meshcore.co.uk">MeshCore</a>. <span class="support">The projects skyBlip builds on.</span></li>
+    <li><strong>Tests</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-conformance.md">ADS-L test report</a>, <a href="https://github.com/fcatuhe/skyblip/tree/main/docs/bench">bench measurements</a> and <a href="https://github.com/fcatuhe/skyblip">source code</a>. <span class="support">The clause-by-clause tests and the raw data.</span></li>
+    <li><strong>skyBlip</strong> &middot; <%= link_to_page "skyblip-tango", label: "Tango" %>, <%= link_to_page "blog/network-or-radio", label: "network or radio" %>, <%= link_to_page "roadmap", label: "skyPost and skyBlip Panel" %> and <%= link_to_page "about", label: "our pledge", anchor: "pledge" %>. <span class="support">Bluetooth traffic in apps, ground stations and what stays free.</span></li>
+    <li><strong>Photo</strong> &middot; The photo of the Seeed SenseCAP MeshTracker X1 is by Seeed Studio.</li>
+  </ul>
+</section>

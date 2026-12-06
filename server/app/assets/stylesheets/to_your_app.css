@@ -1,0 +1,109 @@
+@layer components {
+  .to-app {
+    margin: var(--space-2xl) 0;
+    --to-app-blue: var(--signal);
+    --to-app-black: var(--ink);
+    --to-app-adsl: var(--blip);
+    --to-app-radio: var(--ink-soft);
+  }
+
+  .to-app-row {
+    display: grid;
+    justify-items: center;
+    align-items: center;
+  }
+
+  .to-app-ring {
+    inline-size: min(580px, 100%);
+    block-size: auto;
+    font-family: var(--font-sans);
+  }
+
+  .to-app-ring text { text-anchor: middle; }
+  .to-app-ring-line { fill: none; stroke: var(--sky); stroke-width: 1.5; stroke-dasharray: 2 6; }
+  .to-app-craft--blue { color: var(--to-app-blue); }
+  .to-app-craft--black { color: var(--to-app-black); }
+  .to-app-photo { mix-blend-mode: multiply; }
+  .to-app-plus { font-family: var(--font-display); font-size: var(--text-svg); font-weight: 700; fill: var(--blip-text); }
+
+  .to-app-arrow { fill: none; stroke-width: 3.5; stroke-linecap: round; }
+  .to-app-arrow--radio { stroke: var(--to-app-radio); }
+  .to-app-arrow--adsl { stroke: var(--to-app-adsl); }
+  .to-app-head--radio { fill: var(--to-app-radio); }
+  .to-app-head--adsl { fill: var(--to-app-adsl); }
+
+
+  .to-app-uplink path { fill: none; stroke: var(--to-app-adsl); stroke-width: 3; stroke-linecap: round; }
+  .to-app-station path,
+  .to-app-station line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  .to-app-station circle { fill: var(--to-app-adsl); }
+
+  .to-app-name { font-family: var(--font-display); font-size: calc(var(--text-svg) * 1.1); font-weight: 700; fill: var(--ink); letter-spacing: -0.018em; }
+  .to-app-ring .to-app-name--end { text-anchor: end; }
+  .to-app-ring .to-app-name--start { text-anchor: start; }
+  .to-app-quiet { fill: var(--quiet); }
+  .to-app-blip circle { fill: var(--blip); }
+  .to-app-blip-arc { fill: none; stroke: var(--blip); stroke-width: 3.5; stroke-linecap: round; }
+  .to-app-blip-arc--near { stroke-opacity: 0.65; }
+  .to-app-blip-arc--far { stroke-opacity: 0.3; }
+
+  .to-app-link path { fill: none; stroke: var(--ink-muted); stroke-width: 2; stroke-dasharray: 6 5; }
+  .to-app-link text { font-size: var(--text-svg); fill: var(--ink-muted); }
+  .to-app-ring .to-app-link-label--end { text-anchor: end; }
+  .to-app-link--side { display: none; }
+
+  .to-app-tablet {
+    margin: 0;
+    inline-size: min(300px, 75%);
+  }
+
+  .to-app-tablet-frame {
+    position: relative;
+    padding: var(--space-xs);
+    background: var(--ink);
+    border-radius: var(--space-l);
+    box-shadow: 0 var(--space-xs) var(--space-l) color-mix(in oklab, var(--ink) 25%, transparent);
+  }
+
+  .to-app-tablet-frame::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc((var(--space-xs) - var(--space-2xs)) / 2);
+    margin-inline: auto;
+    inline-size: var(--space-2xs);
+    block-size: var(--space-2xs);
+    border-radius: 50%;
+    background: var(--ink-soft);
+  }
+
+  .to-app-tablet-frame img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: 30% 50%;
+    border-radius: calc(var(--space-l) - var(--space-xs));
+  }
+
+  .to-app-tablet figcaption {
+    margin-block-start: var(--space-xs);
+    font-size: var(--text-xs);
+    text-align: center;
+    color: var(--quiet-text);
+  }
+
+  .to-app-credit { display: block; }
+
+  @media (width >= 60rem) {
+    .to-app-row {
+      grid-template-columns: minmax(0, 580px) 280px;
+      justify-content: center;
+    }
+
+    .to-app-tablet { inline-size: 100%; }
+    .to-app-link--side { display: inline; }
+    .to-app-link--down { display: none; }
+  }
+}

@@ -1,0 +1,151 @@
+<figure class="who-sees">
+  <svg class="who-sees-scene" viewBox="0 0 798 1100" role="img" aria-labelledby="who-sees-title who-sees-description">
+    <title id="who-sees-title"><%= t "who_sees_you.title" %></title>
+    <desc id="who-sees-description"><%= t "who_sees_you.description" %></desc>
+    <defs>
+      <% %w[adsl radio internet].each do |protocol| %>
+        <marker id="who-sees-head-<%= protocol %>" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto-start-reverse">
+          <path class="who-sees-head who-sees-head--<%= protocol %>" d="M0,1 L10,5 L0,9 z"/>
+        </marker>
+      <% end %>
+      <marker id="who-sees-head-soon" viewBox="0 0 12 12" refX="9" refY="6" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto-start-reverse">
+        <path class="who-sees-head who-sees-head--soon" d="M1.5,2 L10,6 L1.5,10 z"/>
+      </marker>
+      <%= render "shared/aircraft_shapes", prefix: "who-sees" %>
+      <linearGradient id="who-sees-solutions" x1="0" y1="0" x2="0" y2="1">
+        <stop class="who-sees-stop--black" offset="0.15"/>
+        <stop class="who-sees-stop--blue" offset="0.54"/>
+        <stop class="who-sees-stop--green" offset="0.88"/>
+      </linearGradient>
+      <g id="who-sees-receiver">
+        <path d="M-9,26 L0,-18 L9,26 M-6,12 H6 M-3,-2 H3"/>
+        <path d="M-10,-26 Q-16,-18 -10,-10 M10,-26 Q16,-18 10,-10"/>
+      </g>
+      <g id="who-sees-datacenter">
+        <rect x="-30" y="-52" width="60" height="52" rx="3"/>
+        <path d="M-22,-42 V-10 M-11,-42 V-10 M0,-42 V-10 M11,-42 V-10 M22,-42 V-10"/>
+        <path d="M-24,-46 H24"/>
+      </g>
+    </defs>
+
+    <rect class="who-sees-sky" x="0" y="0" width="798" height="1100" rx="24"/>
+    <rect class="who-sees-solutions" x="596" y="40" width="5" height="680" rx="2.5"/>
+    <circle class="who-sees-ring" cx="330" cy="320" r="110"/>
+
+    <text class="who-sees-group" x="52" y="28"><%= t "who_sees_you.gliders" %></text>
+    <%= render "shared/chip", label: "FLARM", x: 52, y: 40, role: "air-air" %>
+    <%= render "shared/chip", label: "OGN", x: 52, y: 78, role: "air-air" %>
+    <line class="who-sees-arrow who-sees-arrow--radio" x1="176.0" y1="192.2" x2="237.3" y2="240" marker-end="url(#who-sees-head-radio)"/>
+    <line class="who-sees-arrow who-sees-arrow--soon" x1="229.1" y1="248.9" x2="168.6" y2="201.6" marker-start="url(#who-sees-head-soon)" marker-end="url(#who-sees-head-soon)"/>
+    <line class="who-sees-internet" x1="50" y1="248" x2="45" y2="816.5" marker-end="url(#who-sees-head-internet)"/>
+    <use class="who-sees-craft who-sees-craft--blue" href="#who-sees-two-seat-glider" transform="translate(124 160) rotate(128) scale(5.2)"/>
+    <use class="who-sees-craft who-sees-craft--blue" href="#who-sees-glider" transform="translate(202 112) rotate(148) scale(3.6)"/>
+    <use class="who-sees-craft who-sees-craft--blue" href="#who-sees-glider" transform="translate(62 200) rotate(114) scale(3.6)"/>
+
+    <% free_flight = t("who_sees_you.free_flight") %>
+    <% free_flight_x = [ 108, 220 - Chip.text_width(free_flight.first, weight: :regular, font_size: 22, letter_spacing: 0.02) ].min.round(1) %>
+    <% free_flight.each_with_index do |line, index| %>
+      <text class="who-sees-group" x="<%= free_flight_x %>" y="<%= 320 - 24 * (free_flight.size - 1 - index) %>"><%= line %></text>
+    <% end %>
+    <%= render "shared/chip", label: "FANET", x: free_flight_x, y: 332, role: "air-air" %>
+    <line class="who-sees-arrow who-sees-arrow--soon" x1="248.1" y1="412.2" x2="185.2" y2="482.9" marker-start="url(#who-sees-head-soon)" marker-end="url(#who-sees-head-soon)"/>
+    <line class="who-sees-internet" x1="108" y1="466" x2="56.3" y2="818" marker-end="url(#who-sees-head-internet)"/>
+    <use class="who-sees-craft who-sees-craft--blue" href="#who-sees-trike" transform="translate(158 414) rotate(61) scale(0.8)"/>
+    <use class="who-sees-craft who-sees-craft--blue" href="#who-sees-paraglider" transform="translate(170 500) rotate(42) scale(0.8)"/>
+    <use class="who-sees-craft who-sees-craft--blue" href="#who-sees-hang-glider" transform="translate(244 516) rotate(24) scale(0.7)"/>
+
+    <% t("who_sees_you.model_aircraft").each_with_index do |line, index| %>
+      <text class="who-sees-group" x="108" y="<%= 588 + 24 * index %>"><%= line %></text>
+    <% end %>
+    <%= render "shared/chip", label: "Remote ID", x: 108, y: 626, role: "sol-air" %>
+    <use class="who-sees-craft who-sees-craft--remote-id" href="#who-sees-drone" transform="translate(142 698) scale(1.1)"/>
+    <use class="who-sees-craft who-sees-craft--remote-id" href="#who-sees-model-aircraft" transform="translate(202 694) rotate(60) scale(4)"/>
+    <line class="who-sees-internet" x1="184" y1="730" x2="311.3" y2="852.6" marker-end="url(#who-sees-head-internet)"/>
+
+    <text class="who-sees-group who-sees-group--end" x="561" y="28"><%= t "who_sees_you.aeroplanes" %></text>
+    <% pills = %w[legacy air_to_air ground_to_air].map { t("solutions.#{it}") } %>
+    <% pill_x = [ 680, 611.4 + pills.map { Chip.new(label: it).width }.max / 2 ].max.round(1) %>
+    <%= render "shared/chip", label: pills[0], x: pill_x, y: 125, role: "historique", align: :middle, tinted: true %>
+    <line class="who-sees-arrow who-sees-arrow--radio who-sees-arrow--altitude" x1="484.4" y1="133.1" x2="404.7" y2="223.1" marker-end="url(#who-sees-head-radio)"/>
+    <line class="who-sees-arrow who-sees-arrow--radio" x1="500.1" y1="231.1" x2="438" y2="262.2" marker-end="url(#who-sees-head-radio)"/>
+    <use class="who-sees-craft who-sees-craft--ghost" href="#who-sees-light-aircraft" transform="translate(505 106) rotate(217) scale(5.5)"/>
+    <use class="who-sees-craft who-sees-craft--black" href="#who-sees-light-aircraft" transform="translate(530 215) rotate(242) scale(5.5)"/>
+    <%= render "shared/chip", label: "Mode S", x: 561, y: 40, role: "historique", align: :end %>
+    <%= render "shared/chip", label: "ADS-B", x: 530, y: 144, role: "historique", align: :middle %>
+
+    <%= render "shared/chip", label: pills[1], x: pill_x, y: 391, role: "air-air", align: :middle, tinted: true %>
+    <text class="who-sees-latency" x="<%= pill_x %>" y="442"><%= t "who_sees_you.delay" %></text>
+    <text class="who-sees-latency" x="<%= pill_x %>" y="460"><%= t "who_sees_you.air_to_air_delay" %></text>
+    <line class="who-sees-arrow who-sees-arrow--radio" x1="495.6" y1="297.5" x2="451" y2="301.7" marker-end="url(#who-sees-head-radio)"/>
+    <line class="who-sees-arrow who-sees-arrow--adsl" x1="496.8" y1="309.4" x2="452.2" y2="313.6" marker-start="url(#who-sees-head-adsl)" marker-end="url(#who-sees-head-adsl)"/>
+    <line class="who-sees-arrow who-sees-arrow--adsl" x1="498.4" y1="436.1" x2="428.6" y2="392.5" marker-start="url(#who-sees-head-adsl)" marker-end="url(#who-sees-head-adsl)"/>
+    <line class="who-sees-arrow who-sees-arrow--radio who-sees-arrow--altitude" x1="505" y1="426.1" x2="435.3" y2="382.5" marker-end="url(#who-sees-head-radio)"/>
+    <use class="who-sees-craft who-sees-craft--blue" href="#who-sees-light-aircraft" transform="translate(530 300) rotate(264) scale(5.5)"/>
+    <use class="who-sees-craft who-sees-craft--blue" href="#who-sees-light-aircraft" transform="translate(530 450) rotate(304) scale(5.5)"/>
+    <%= render "shared/chip", label: "ADS-B", x: 530, y: 338, role: "historique", size: :small, align: :middle %>
+    <%= render "shared/chip", label: "ADS-L", x: 530, y: 362, role: "air-air", align: :middle %>
+    <%= render "shared/chip", label: "Mode S", x: 530, y: 486, role: "historique", size: :small, align: :middle %>
+    <%= render "shared/chip", label: "ADS-L", x: 530, y: 510, role: "air-air", align: :middle %>
+
+    <%= render "shared/chip", label: pills[2], x: pill_x, y: 621, role: "sol-air", align: :middle, tinted: true %>
+    <text class="who-sees-latency" x="<%= pill_x %>" y="672"><%= t "who_sees_you.delay" %></text>
+    <text class="who-sees-latency" x="<%= pill_x %>" y="690"><%= t "who_sees_you.ground_to_air_delay" %></text>
+    <line class="who-sees-arrow who-sees-arrow--radio who-sees-arrow--altitude" x1="441.6" y1="568.7" x2="378.5" y2="432.3" marker-end="url(#who-sees-head-radio)"/>
+    <use class="who-sees-craft who-sees-craft--green" href="#who-sees-light-aircraft" transform="translate(455 600) rotate(337) scale(5.5)"/>
+    <%= render "shared/chip", label: "Mode S", x: 455, y: 628, role: "historique", size: :small, align: :middle %>
+    <%= render "shared/chip", label: "SafeSky", x: 455, y: 652, role: "sol-air", align: :middle %>
+    <line class="who-sees-internet" x1="449" y1="688" x2="422.3" y2="815.2" marker-end="url(#who-sees-head-internet)"/>
+
+    <g class="who-sees-uplink">
+      <% [ 752, 721, 690, 658, 627, 596, 565, 534, 502, 471, 440 ].each_with_index do |y, index| %>
+        <path d="M306,<%= y + 9 %> Q330,<%= y - 7 %> 354,<%= y + 9 %>" stroke-opacity="<%= skypost_wave_opacity(index, 11) %>"/>
+      <% end %>
+    </g>
+
+    <circle class="who-sees-halo" cx="330" cy="320" r="70"/>
+    <use class="who-sees-own" href="#who-sees-menestrel" transform="translate(330 320) scale(15)"/>
+    <g class="who-sees-wordmark">
+      <text class="who-sees-name who-sees-name--end" x="348.5" y="194"><tspan class="who-sees-wordmark-quiet">sky</tspan>Bl</text>
+      <text class="who-sees-name" x="351.7" y="194">&#305;</text>
+      <text class="who-sees-name who-sees-name--start" x="354.9" y="194">p</text>
+      <g class="who-sees-blip" transform="translate(343 157.5) scale(0.435)">
+        <circle cx="20" cy="34" r="5.5"/>
+        <path class="who-sees-blip-arc who-sees-blip-arc--near" d="M10 25 A14 14 0 0 1 30 25"/>
+        <path class="who-sees-blip-arc who-sees-blip-arc--far" d="M4 15 A22 22 0 0 1 36 15"/>
+      </g>
+    </g>
+
+    <rect class="who-sees-ground-area" x="0" y="880" width="798" height="50"/>
+    <line class="who-sees-ground" x1="24" y1="880" x2="774" y2="880"/>
+    <path class="who-sees-fibre" d="M50,883 V916 H562 V883"/>
+    <path class="who-sees-fibre" d="M330,883 V906 H542 V883"/>
+    <path class="who-sees-fibre" d="M430,883 V896 H522 V883"/>
+    <use class="who-sees-receiver" href="#who-sees-receiver" transform="translate(50 854)"/>
+    <use class="who-sees-receiver" href="#who-sees-receiver" transform="translate(430 854)"/>
+    <text class="who-sees-ground-label" x="446" y="860">4G/5G</text>
+    <text class="who-sees-ground-label" x="68" y="860">OGN</text>
+    <g class="who-sees-station">
+      <path class="who-sees-mast" d="M318,880 L330,820 L342,880 M321,865 L339,865 M324,850 L336,850 M327,835 L333,835"/>
+      <circle class="who-sees-antenna" cx="330" cy="816" r="5"/>
+    </g>
+    <use class="who-sees-datacenter" href="#who-sees-datacenter" transform="translate(542 880)"/>
+    <%= render "shared/skypost_logo", x: 330, y: 800 %>
+    <text class="who-sees-ground-label" x="582" y="860"><%= t "who_sees_you.servers" %></text>
+
+    <g class="who-sees-legend">
+      <line class="who-sees-arrow who-sees-arrow--radio" x1="40" y1="976" x2="104" y2="976" marker-end="url(#who-sees-head-radio)"/>
+      <text x="124" y="984"><%= t "who_sees_you.legend.radio" %></text>
+      <line class="who-sees-arrow who-sees-arrow--radio who-sees-arrow--altitude" x1="420" y1="976" x2="484" y2="976" marker-end="url(#who-sees-head-radio)"/>
+      <text x="504" y="984"><%= t "who_sees_you.legend.altitude" %></text>
+
+      <line class="who-sees-arrow who-sees-arrow--adsl" x1="40" y1="1016" x2="104" y2="1016" marker-start="url(#who-sees-head-adsl)" marker-end="url(#who-sees-head-adsl)"/>
+      <text x="124" y="1024"><%= t "who_sees_you.legend.adsl" %></text>
+      <line class="who-sees-arrow who-sees-arrow--soon" x1="420" y1="1016" x2="482" y2="1016" marker-start="url(#who-sees-head-soon)" marker-end="url(#who-sees-head-soon)"/>
+      <text x="504" y="1024"><%= t "who_sees_you.legend.planned" %></text>
+
+      <line class="who-sees-fibre" x1="40" y1="1056" x2="104" y2="1056"/>
+      <text x="124" y="1064"><%= t "solutions.ground_to_air" %></text>
+    </g>
+  </svg>
+
+</figure>

@@ -1,0 +1,84 @@
+@layer components {
+  .who-sees {
+    --who-sees-black: var(--ink);
+    --who-sees-blue: var(--signal);
+    --who-sees-green: var(--lamp-green);
+    --who-sees-adsl: var(--blip);
+    --who-sees-radio: var(--ink-soft);
+    --who-sees-remote-id: var(--ink-muted);
+    --who-sees-internet: var(--who-sees-green);
+
+    margin: var(--space-2xl) 0;
+    display: grid;
+    justify-items: center;
+  }
+
+  .who-sees-scene {
+    inline-size: min(860px, 100%);
+    block-size: auto;
+    font-family: var(--font-sans);
+  }
+
+  .who-sees-scene text { text-anchor: middle; }
+
+  .who-sees-sky { fill: var(--sky-soft); }
+  .who-sees-ring { fill: none; stroke: var(--sky); stroke-width: 1.5; stroke-dasharray: 2 6; }
+  .who-sees-solutions { fill: url(#who-sees-solutions); }
+  .who-sees-ground-area { fill: var(--card-bg); }
+  .who-sees-stop--black { stop-color: var(--who-sees-black); }
+  .who-sees-stop--blue { stop-color: var(--who-sees-blue); }
+  .who-sees-stop--green { stop-color: var(--who-sees-green); }
+
+  .who-sees-halo { fill: var(--card-bg); stroke: var(--who-sees-blue); stroke-width: 1.5; }
+  .who-sees-own { color: var(--who-sees-blue); }
+  .who-sees-craft--black { color: var(--who-sees-black); }
+  .who-sees-craft--blue { color: var(--who-sees-blue); }
+  .who-sees-craft--green { color: var(--who-sees-green); }
+  .who-sees-craft--remote-id { color: var(--who-sees-remote-id); }
+  .who-sees-craft--ghost { --aircraft-fill: var(--card-bg); color: var(--who-sees-black); stroke: currentColor; stroke-width: 0.25; stroke-dasharray: 0.6 0.4; }
+  .who-sees-datacenter { fill: var(--card-bg); stroke: var(--who-sees-green); stroke-width: 2.5; stroke-linejoin: round; }
+  .who-sees-receiver { fill: none; stroke: var(--who-sees-green); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+
+  .who-sees-arrow { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+  .who-sees-arrow--radio { stroke: var(--who-sees-radio); }
+  .who-sees-arrow--adsl { stroke: var(--who-sees-adsl); }
+  .who-sees-arrow--green { stroke: var(--who-sees-green); }
+  .who-sees .who-sees-arrow--altitude { stroke-width: 3; stroke-dasharray: 8 7; stroke-linecap: butt; }
+  .who-sees .who-sees-arrow--soon { stroke: var(--who-sees-adsl); stroke-width: 3; stroke-dasharray: 0.1 7; }
+  .who-sees-internet { fill: none; stroke: var(--who-sees-internet); stroke-width: 3; stroke-dasharray: 0.1 6; stroke-linecap: round; }
+  .who-sees-fibre { fill: none; stroke: var(--who-sees-green); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .who-sees .who-sees-group { font-size: var(--text-svg); fill: var(--ink-muted); text-anchor: start; letter-spacing: 0.02em; }
+  .who-sees .who-sees-group--end { text-anchor: end; }
+  .who-sees-latency { font-size: calc(var(--text-svg) * 0.75); fill: var(--ink-muted); }
+  .who-sees-wordmark text { letter-spacing: -0.018em; }
+  .who-sees-wordmark-quiet { fill: var(--quiet); }
+  .who-sees-blip circle { fill: var(--blip); }
+  .who-sees-blip-arc { fill: none; stroke: var(--blip); stroke-width: 3.5; stroke-linecap: round; }
+  .who-sees-blip-arc--near { stroke-opacity: 0.65; }
+  .who-sees-blip-arc--far { stroke-opacity: 0.3; }
+
+  .who-sees-head--adsl { fill: var(--who-sees-adsl); }
+  .who-sees-head--radio { fill: var(--who-sees-radio); }
+  .who-sees-head--internet { fill: var(--who-sees-internet); }
+  .who-sees-head--soon { fill: var(--card-bg); stroke: var(--who-sees-adsl); stroke-width: 1.6; }
+
+
+  .who-sees-name { font-family: var(--font-display); font-size: calc(var(--text-svg) * 1.1); font-weight: 700; fill: var(--ink); }
+  .who-sees-note { font-size: var(--text-svg); fill: var(--ink-soft); }
+  .who-sees .who-sees-note--start { text-anchor: start; }
+  .who-sees .who-sees-goal { font-size: var(--text-svg); fill: var(--ink-soft); text-anchor: end; }
+  .who-sees .who-sees-goal--start,
+  .who-sees .who-sees-name--start { text-anchor: start; }
+  .who-sees .who-sees-name--end { text-anchor: end; }
+
+
+
+  .who-sees-uplink path { fill: none; stroke: var(--who-sees-adsl); stroke-width: 3; stroke-linecap: round; }
+  .who-sees-uplink-note { font-size: var(--text-svg); fill: var(--blip-text); }
+  .who-sees .who-sees-ground-label { font-size: calc(var(--text-svg) * 0.82); fill: var(--who-sees-green); text-anchor: start; }
+  .who-sees-ground { stroke: var(--ink-muted); stroke-width: 2; stroke-linecap: round; }
+  .who-sees-mast { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  .who-sees-antenna { fill: var(--who-sees-adsl); }
+
+  .who-sees-legend text { font-size: var(--text-svg); fill: var(--ink); text-anchor: start; }
+}

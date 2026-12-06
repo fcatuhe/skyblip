@@ -1,0 +1,41 @@
+<g id="<%= prefix %>-menestrel" class="aircraft-shape">
+  <path d="<%= planform_path "light_aircraft", "menestrel" %>"/>
+  <rect x="-0.72" y="-2.5" width="1.44" height="0.1" rx="0.05"/>
+  <path d="M-0.06,1.9 L0.06,1.9 L0.05,2.9 L0,2.98 L-0.05,2.9 Z"/>
+</g>
+<g id="<%= prefix %>-light-aircraft" class="aircraft-shape">
+  <path d="<%= planform_path "light_aircraft", "skyship_reference" %>"/>
+  <rect x="-0.9" y="-3.6" width="1.8" height="0.12" rx="0.06"/>
+</g>
+<use id="<%= prefix %>-model-aircraft" href="#<%= prefix %>-light-aircraft"/>
+<path id="<%= prefix %>-glider" class="aircraft-shape" d="<%= planform_path "glider", "js3" %>"/>
+<use id="<%= prefix %>-two-seat-glider" href="#<%= prefix %>-glider" transform="scale(1 1.096)"/>
+<g id="<%= prefix %>-trike" class="aircraft-shape">
+  <rect x="-4" y="4" width="8" height="14" rx="3"/>
+  <rect x="-8.5" y="19" width="17" height="3" rx="1.5"/>
+  <circle cx="-9" cy="13" r="3"/>
+  <circle cx="9" cy="13" r="3"/>
+  <path d="M0,-28 L50,4 Q51,9 46,9 L8,2 L0,5 L-8,2 L-46,9 Q-51,9 -50,4 Z"/>
+  <g class="aircraft-shape-cutout">
+    <ellipse cx="0" cy="-5" rx="4.5" ry="11"/>
+    <circle cx="0" cy="-10" r="1.8"/>
+    <circle cx="0" cy="-1" r="1.8"/>
+  </g>
+</g>
+<g id="<%= prefix %>-paraglider" class="aircraft-shape">
+  <path class="aircraft-shape-lines" d="M-36,8 L0,30 L36,8 M-18,4 L0,30 L18,4 M0,2 L0,30"/>
+  <circle cx="0" cy="30" r="4"/>
+  <path d="M-44,8 Q-42,-8 0,-12 Q42,-8 44,8 L39,12 Q0,1 -39,12 Z"/>
+</g>
+<g id="<%= prefix %>-hang-glider" class="aircraft-shape">
+  <rect x="-3" y="2" width="6" height="20" rx="3"/>
+  <path d="M0,-22 L48,12 Q48,16 44,15 L0,5 L-44,15 Q-48,16 -48,12 Z"/>
+</g>
+<g id="<%= prefix %>-drone" class="aircraft-shape">
+  <path class="aircraft-shape-arms" d="M-15,-15 L15,15 M15,-15 L-15,15"/>
+  <circle class="aircraft-shape-rotor" cx="-15" cy="-15" r="9"/>
+  <circle class="aircraft-shape-rotor" cx="15" cy="-15" r="9"/>
+  <circle class="aircraft-shape-rotor" cx="-15" cy="15" r="9"/>
+  <circle class="aircraft-shape-rotor" cx="15" cy="15" r="9"/>
+  <rect x="-7" y="-7" width="14" height="14" rx="3"/>
+</g>
