@@ -46,11 +46,11 @@ class Simulator : public UnitSimulator<Simulator, platform::host::Platform,
     void after_load() { name_device(scenario_.callsign); }
 
     void name_device(const std::string& callsign) {
-        char* out = product_.settings().callsign;
+        char* out = product_.settings().flown().callsign;
         const size_t bytes =
             callsign.size() < go::kCallsignBytes - 1 ? callsign.size() : go::kCallsignBytes - 1;
+        std::memset(out, 0, go::kCallsignBytes);
         std::memcpy(out, callsign.c_str(), bytes);
-        out[bytes] = 0;
     }
 
     parts::Ssd1681& panel_driver() { return product_.board().display(); }

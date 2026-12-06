@@ -574,12 +574,12 @@ TEST_CASE("product: a set on an image older than its settings never writes over 
     REQUIRE(rig.setup() == Status::Ok);
 
     set_callsign_over_the_link(rig, "F-JABC");
-    CHECK(std::string(rig.settings().callsign) == "F-JABC");
+    CHECK(std::string(rig.settings().flown().callsign) == "F-JABC");
     CHECK(holds(rig, "settings", newer.bytes, sizeof(newer.bytes)));
 
     Rebooted after(rig, kRunning, true);
     REQUIRE(after.rig.setup() == Status::Ok);
-    CHECK(std::string(after.rig.settings().callsign) == "F-JABC");
+    CHECK(std::string(after.rig.settings().flown().callsign) == "F-JABC");
     CHECK(after.rig.product.config_link().settings_fallback() == settings::Fallback::Prior);
     CHECK(holds(after.rig, "settings", newer.bytes, sizeof(newer.bytes)));
 }
@@ -621,12 +621,12 @@ TEST_CASE("product: a sector that lost a bit is written over, not kept as a newe
     CHECK(rig.product.config_link().settings_fallback() == settings::Fallback::Defaults);
 
     set_callsign_over_the_link(rig, "F-JABC");
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     size_t count = 0;
     REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), count) == Status::Ok);
     go::Settings stored;
     REQUIRE(go::from_blob(blob, count, stored) == Status::Ok);
-    CHECK(std::string(stored.callsign) == "F-JABC");
+    CHECK(std::string(stored.flown().callsign) == "F-JABC");
 }
 
 TEST_CASE("product: a revert puts back the settings the pilot had when the swap began" *
@@ -646,7 +646,7 @@ TEST_CASE("product: a revert puts back the settings the pilot had when the swap 
     Rebooted reverted(landed.rig, kRunning, true, kStaged);
     REQUIRE(reverted.rig.setup() == Status::Ok);
     CHECK(config(reverted.rig).image_state() == dfu::ImageState::Reverted);
-    CHECK(std::string(reverted.rig.settings().callsign) == "D-KXYZ");
+    CHECK(std::string(reverted.rig.settings().flown().callsign) == "D-KXYZ");
     CHECK(reverted.rig.product.config_link().settings_fallback() == settings::Fallback::Prior);
 
     reverted.rig.raise_link();

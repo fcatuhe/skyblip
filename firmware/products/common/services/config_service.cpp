@@ -15,6 +15,9 @@ link::Reason settings_refusal(Status status) {
         case Status::Conflict: return link::Reason::NotOwnTransponder;
         case Status::Mismatch: return link::Reason::NotOwnFlarm;
         case Status::Unsupported: return link::Reason::SetOnGo;
+        case Status::Stale: return link::Reason::AircraftChanged;
+        case Status::Full: return link::Reason::AircraftFull;
+        case Status::Duplicate: return link::Reason::AircraftTaken;
         default: return link::Reason::Invalid;
     }
 }
@@ -36,7 +39,7 @@ bool stages_prompt(link::Command command) {
 
 void ConfigService::tick(uint32_t now_ms) {
     channel_.tick(now_ms);
-    if (status_push_due_ && link_up()) push_status();
+    if ((status_push_due_ || aircraft_changed()) && link_up()) push_status();
     note_upload_finished();
     if (upload_window_open_ && !install_held_ &&
         now_ms - upload_window_opened_ms_ >= kUploadWindowMs) {
@@ -266,6 +269,7 @@ void ConfigService::on_rx(const events::RxFrame& frame) {
         case link::Command::InstallReport: send_install_report(); return;
         case link::Command::Protocols: send_protocols(); return;
         case link::Command::Identity: send_identity(); return;
+        case link::Command::AircraftList: send_aircraft(reader); return;
         default: return;
     }
 }
@@ -298,6 +302,7 @@ bool ConfigService::answers(link::Command command) const {
         case link::Command::Capture: return serves_captures_;
         case link::Command::Protocols: return !radio_protocols_.empty();
         case link::Command::Pair: return pairing_side_ != PairingSide::None;
+        case link::Command::AircraftList: return store_.keeps_aircraft();
         case link::Command::Acknowledgement:
         case link::Command::Config:
         case link::Command::Registration:
@@ -312,7 +317,8 @@ bool ConfigService::answers(link::Command command) const {
         case link::Command::Observation:
         case link::Command::Health:
         case link::Command::PeerClaim:
-        case link::Command::Browser: return false;
+        case link::Command::Browser:
+        case link::Command::Aircraft: return false;
     }
     return false;
 }
@@ -322,12 +328,31 @@ void ConfigService::send_config() {
     cbor::Writer writer(frame, sizeof(frame));
     writer.add_code(link::kCommandKey, link::Command::Config);
     store_.write_fields(writer, paired_tag_);
+    told_revision_ = store_.aircraft_revision();
     const int bytes = writer.finish();
     if (bytes == 0) {
         diagnostics_.link_drops++;
         return;
     }
     (void)reply(frame, bytes);
+}
+
+void ConfigService::send_aircraft(const cbor::Reader& frame) {
+    const Result<uint32_t> index = frame.read_unsigned(link::aircraft_list_key::kIndex);
+    if (!index.ok()) {
+        refuse(link::Reason::Invalid);
+        return;
+    }
+    uint8_t reply_frame[comms::kSmallestSupportedPayloadBytes];
+    cbor::Writer writer(reply_frame, sizeof(reply_frame));
+    writer.add_code(link::kCommandKey, link::Command::Aircraft);
+    store_.write_aircraft_fields(writer, index.value());
+    const int bytes = writer.finish();
+    if (bytes == 0) {
+        diagnostics_.link_drops++;
+        return;
+    }
+    (void)reply(reply_frame, bytes);
 }
 
 void ConfigService::stage_settings(const events::RxFrame& frame) {

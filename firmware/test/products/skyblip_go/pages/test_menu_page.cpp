@@ -18,8 +18,11 @@ go::Glass expected_page(Rig& rig) {
     go::MenuSnapshot snapshot;
     snapshot.page = rig.product.screen().editor().page();
     snapshot.values.settings = rig.settings();
+    snapshot.values.aircraft = rig.settings().flown();
     snapshot.values.light = rig.product.screen().backlight();
-    snapshot.focus = rig.product.screen().editor().focus();
+    snapshot.focus = rig.product.screen().menu_focus();
+    snapshot.focus_index = rig.product.screen().editor().focus_index();
+    snapshot.submenu = rig.product.screen().editor().submenu();
     go::Glass canvas;
     go::draw_menu(canvas, snapshot);
     return canvas;
@@ -44,11 +47,11 @@ TEST_CASE("product: a press opens the menu of the page a pilot is standing on" *
     CHECK(rig.product.screen().editor().page() == go::Page::Radar);
     CHECK(rig.product.screen().editor().active());
 
-    REQUIRE(rig.product.screen().editor().focus() == go::MenuRow::Light);
+    REQUIRE(rig.product.screen().menu_focus() == go::MenuRow::Light);
     move(rig);
-    CHECK(rig.product.screen().editor().focus() == go::MenuRow::Aircraft);
+    CHECK(rig.product.screen().menu_focus() == go::MenuRow::Aircraft);
 
-    focus_on(rig, go::MenuRow::Power);
+    focus_on(rig, go::MenuRow::Setup);
     move(rig);
     CHECK(rig.product.screen().mode() == go::Mode::Page);
     CHECK(rig.product.screen().page() == go::Page::Radar);
@@ -60,7 +63,7 @@ TEST_CASE("product: a press opens the menu of the page a pilot is standing on" *
     rig.press();
     settle(rig);
     CHECK(rig.product.screen().editor().page() == go::Page::Nearby);
-    CHECK(rig.product.screen().editor().focus() == go::MenuRow::Status);
+    CHECK(rig.product.screen().menu_focus() == go::MenuRow::Status);
 }
 
 TEST_CASE("product: a press on the light row switches the front light and gives the page back") {
@@ -143,7 +146,7 @@ TEST_CASE("product: the settings page reaches the glass, drawn from what the dev
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
-    rig.settings().aircraft_type = 4;
+    rig.settings().flown().aircraft_type = 4;
     open_menu(rig);
     rig.run_for(4000);
 
@@ -172,7 +175,7 @@ TEST_CASE("product: the alarm a pilot sets on the glass is the one that survives
     CHECK(stored.alarm == go::Alarm::Soft);
 
     Rig again;
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     size_t count = 0;
     REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), count) == Status::Ok);
     REQUIRE(again.platform.key_value().write("settings", blob, count) == Status::Ok);
@@ -200,7 +203,7 @@ TEST_CASE("product: the range and the plot a pilot picks on the glass survive a 
     CHECK(stored.plot == go::RadarPlot::ToScale);
 
     Rig again;
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     size_t count = 0;
     REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), count) == Status::Ok);
     REQUIRE(again.platform.key_value().write("settings", blob, count) == Status::Ok);
@@ -214,18 +217,18 @@ TEST_CASE("product: the aircraft type set on the glass is the one that goes on t
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
-    REQUIRE(rig.settings().aircraft_type == go::kAircraftTypeLight);
+    REQUIRE(rig.settings().flown().aircraft_type == go::kAircraftTypeLight);
 
     open_menu(rig);
     focus_on(rig, go::MenuRow::AircraftType);
     change(rig);
     change(rig);
     run_past_the_write_settle(rig);
-    CHECK(rig.settings().aircraft_type == 3);
+    CHECK(rig.settings().flown().aircraft_type == 3);
 
     go::Settings stored{};
     REQUIRE(stored_settings(rig, stored));
-    CHECK(stored.aircraft_type == 3);
+    CHECK(stored.flown().aircraft_type == 3);
 
     push_fix(rig, 25000, 500);
     rig.run(rig.now_ms, rig.now_ms + 1000);
@@ -237,7 +240,7 @@ TEST_CASE("product: a callsign typed on the glass is stored and put on the air" 
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
-    REQUIRE(rig.settings().callsign[0] == 0);
+    REQUIRE(rig.settings().flown().callsign[0] == 0);
 
     open_menu(rig);
     focus_on(rig, go::MenuRow::Callsign);
@@ -253,11 +256,11 @@ TEST_CASE("product: a callsign typed on the glass is stored and put on the air" 
     CHECK_FALSE(rig.product.screen().editor().editing());
 
     run_past_the_write_settle(rig);
-    CHECK(std::string(rig.settings().callsign) == "F-J");
+    CHECK(std::string(rig.settings().flown().callsign) == "F-J");
 
     go::Settings stored{};
     REQUIRE(stored_settings(rig, stored));
-    CHECK(std::string(stored.callsign) == "F-J");
+    CHECK(std::string(stored.flown().callsign) == "F-J");
 }
 
 TEST_CASE(
@@ -266,7 +269,7 @@ TEST_CASE(
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
-    REQUIRE(rig.settings().aircraft_address == go::kAircraftAddressUnset);
+    REQUIRE(rig.settings().flown().aircraft_address == go::kAircraftAddressUnset);
 
     open_menu(rig);
     focus_on(rig, go::MenuRow::AircraftAddress);
@@ -290,10 +293,10 @@ TEST_CASE(
     }
     CHECK_FALSE(rig.product.screen().editor().editing());
     run_past_the_write_settle(rig);
-    CHECK(rig.settings().aircraft_address == 0x3C6586u);
+    CHECK(rig.settings().flown().aircraft_address == 0x3C6586u);
     go::Settings stored{};
     REQUIRE(stored_settings(rig, stored));
-    CHECK(stored.aircraft_address == 0x3C6586u);
+    CHECK(stored.flown().aircraft_address == 0x3C6586u);
 
     change(rig);
     REQUIRE(rig.product.screen().editor().editing());
@@ -317,9 +320,9 @@ TEST_CASE(
     change(rig);
     CHECK_FALSE(rig.product.screen().editor().editing());
     run_past_the_write_settle(rig);
-    CHECK(rig.settings().aircraft_address == go::kAircraftAddressUnset);
+    CHECK(rig.settings().flown().aircraft_address == go::kAircraftAddressUnset);
     REQUIRE(stored_settings(rig, stored));
-    CHECK(stored.aircraft_address == go::kAircraftAddressUnset);
+    CHECK(stored.flown().aircraft_address == go::kAircraftAddressUnset);
 }
 
 TEST_CASE("product: walking the rows without changing one writes nothing at all") {
@@ -333,7 +336,7 @@ TEST_CASE("product: walking the rows without changing one writes nothing at all"
 
     CHECK(rig.product.screen().page() == go::Page::Radar);
     CHECK_FALSE(rig.product.screen().editor().active());
-    CHECK(rig.settings().aircraft_type == before.aircraft_type);
+    CHECK(rig.settings().flown().aircraft_type == before.flown().aircraft_type);
     CHECK(rig.settings().alarm == before.alarm);
 
     go::Settings stored{};
@@ -371,7 +374,7 @@ TEST_CASE("product: an invalid setting is never written by the page that could n
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
-    rig.settings().aircraft_type = 200;
+    rig.settings().flown().aircraft_type = 200;
     REQUIRE(go::validate(rig.settings()) != Status::Ok);
 
     open_menu(rig);

@@ -196,7 +196,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kBudgetMs` | `kWindowMs / 1000 * kLimitPermille` = 36000 (36 s) | milliseconds | - |
 | `kWordWriteUs` | 41 | microseconds | - |
 | `kPageEraseMs` | 85 | milliseconds | - |
-| `kWorstWriteMs` | `kPageEraseMs + (kBlobWords * kWordWriteUs + 999) / 1000` = 91 | milliseconds | - |
+| `kWorstWriteMs` | `kPageEraseMs + (kBlobWords * kWordWriteUs + 999) / 1000` = 92 | milliseconds | - |
 | `kPartialEraseMs` | 4 | milliseconds | - |
 | `kSettleMs` | 750 | milliseconds | Settle |
 | `kDeferCeilingMs` | 3000 (3 s) | milliseconds | Ceiling |

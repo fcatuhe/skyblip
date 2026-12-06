@@ -116,12 +116,19 @@ struct ScreenRig {
         tick(now_ms += 100);
     }
 
+    void walk_to(go::MenuRow row) {
+        for (int i = 0; i < 2 * go::kMenuLines && screen.menu_focus() != row; i++) tap();
+    }
+
     void show(go::Page page) {
         for (int i = 0; i < go::kPageCount && screen.page() != go::menu_owner(page); i++) tap();
         if (go::walked(page)) return;
         press();
-        const go::Menu menu = go::menu_for(go::menu_owner(page));
-        for (int i = 0; i < menu.row_count && go::page_behind(screen.editor().focus()) != page; i++)
+        if (go::menu_owner(page) == go::Page::Radar) {
+            walk_to(go::MenuRow::Setup);
+            press();
+        }
+        for (int i = 0; i < 2 * go::kMenuLines && go::page_behind(screen.menu_focus()) != page; i++)
             tap();
         press();
     }

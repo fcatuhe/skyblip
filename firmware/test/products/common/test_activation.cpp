@@ -268,8 +268,8 @@ TEST_CASE("activation: the page activates, then stores the settings it offers, o
     CHECK(bench.say("{\"command\":\"set\",\"aircraft_type\":4,\"callsign\":\"F-JABC\"}")
               .find("\"pending\":true") != std::string::npos);
     CHECK(bench.accept() == "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
-    CHECK(int(bench.rig.settings().aircraft_type) == 4);
-    CHECK(std::string(bench.rig.settings().callsign) == "F-JABC");
+    CHECK(int(bench.rig.settings().flown().aircraft_type) == 4);
+    CHECK(std::string(bench.rig.settings().flown().callsign) == "F-JABC");
 }
 
 TEST_CASE("activation: register and unlock without a challenge have no session to sign against") {

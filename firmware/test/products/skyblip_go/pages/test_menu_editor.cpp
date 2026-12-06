@@ -33,24 +33,18 @@ TEST_CASE("nearby menu: every row opens a page rather than changing a value" *
 TEST_CASE("menu editor: the pad moves down a row, the button changes the row it is on" *
           doctest::test_suite("main")) {
     Bench bench;
-    CHECK(bench.editor.focus() == MenuRow::Light);
+    CHECK(bench.focus() == MenuRow::Light);
 
     CHECK(bench.move() == MenuAction::Moved);
-    CHECK(bench.editor.focus() == MenuRow::Aircraft);
+    CHECK(bench.focus() == MenuRow::Aircraft);
     CHECK(bench.move() == MenuAction::Moved);
-    CHECK(bench.editor.focus() == MenuRow::Flarm);
+    CHECK(bench.focus() == MenuRow::Range);
     CHECK(bench.move() == MenuAction::Moved);
-    CHECK(bench.editor.focus() == MenuRow::Units);
-    CHECK(bench.move() == MenuAction::Moved);
-    CHECK(bench.editor.focus() == MenuRow::Range);
-    CHECK(bench.move() == MenuAction::Moved);
-    CHECK(bench.editor.focus() == MenuRow::Plot);
-    CHECK(bench.move() == MenuAction::Moved);
-    CHECK(bench.editor.focus() == MenuRow::Alarm);
+    CHECK(bench.focus() == MenuRow::Alarm);
 
     CHECK(bench.values.settings.alarm == go::Alarm::Loud);
     CHECK(bench.change() == MenuAction::Changed);
-    CHECK(bench.editor.focus() == MenuRow::Alarm);
+    CHECK(bench.focus() == MenuRow::Alarm);
     CHECK(bench.values.settings.alarm == go::Alarm::Soft);
 
     CHECK(bench.change() == MenuAction::Changed);
@@ -59,14 +53,14 @@ TEST_CASE("menu editor: the pad moves down a row, the button changes the row it 
 
 TEST_CASE("menu editor: the light is the first row, and a press on it switches it and leaves") {
     Bench bench;
-    REQUIRE(bench.editor.focus() == MenuRow::Light);
+    REQUIRE(bench.focus() == MenuRow::Light);
     REQUIRE_FALSE(bench.values.light);
     const go::Settings before = bench.values.settings;
 
     CHECK(bench.change() == MenuAction::Light);
     CHECK(bench.values.light);
     CHECK_FALSE(bench.editor.active());
-    CHECK(before.aircraft_type == bench.values.settings.aircraft_type);
+    CHECK(before.flown().aircraft_type == bench.values.settings.flown().aircraft_type);
     CHECK(before.alarm == bench.values.settings.alarm);
 
     char value[kMenuValueBytes];
@@ -89,9 +83,9 @@ TEST_CASE("menu editor: the callsign is rolled a character at a time and stored 
     CHECK(std::string(bench.editor.text()) == "         ");
     CHECK(bench.editor.cursor() == 0);
 
-    const MenuRow focused = bench.editor.focus();
+    const MenuRow focused = bench.focus();
     for (int i = 0; i < 6; i++) bench.move();
-    CHECK(bench.editor.focus() == focused);
+    CHECK(bench.focus() == focused);
     CHECK(bench.editor.text()[0] == 'E');
     CHECK(bench.editor.cursor() == 0);
 
@@ -104,26 +98,26 @@ TEST_CASE("menu editor: the callsign is rolled a character at a time and stored 
 
     CHECK(bench.change() == MenuAction::Changed);
     CHECK_FALSE(bench.editor.editing());
-    CHECK(std::string(bench.values.settings.callsign) == "E-");
-    CHECK(bench.editor.focus() == MenuRow::Callsign);
+    CHECK(std::string(bench.values.settings.flown().callsign) == "E-");
+    CHECK(bench.focus() == MenuRow::Callsign);
 }
 
 TEST_CASE("menu editor: the callsign field opens on what is stored") {
     Bench bench;
-    std::memcpy(bench.values.settings.callsign, "F-JABC", 7);
+    std::memcpy(bench.values.settings.flown().callsign, "F-JABC", 7);
     bench.focus_on(MenuRow::Callsign);
     REQUIRE(bench.change() == MenuAction::Moved);
     CHECK(std::string(bench.editor.text()) == "F-JABC   ");
 
     for (int i = 1; i < kCallsignCharacters; i++) bench.change();
     CHECK(bench.change() == MenuAction::Changed);
-    CHECK(std::string(bench.values.settings.callsign) == "F-JABC");
+    CHECK(std::string(bench.values.settings.flown().callsign) == "F-JABC");
 }
 
 TEST_CASE("menu editor: a press on a blank first character removes the stored name" *
           doctest::test_suite("main")) {
     Bench bench;
-    std::memcpy(bench.values.settings.callsign, "F-JABC", 7);
+    std::memcpy(bench.values.settings.flown().callsign, "F-JABC", 7);
     bench.focus_on(MenuRow::Callsign);
     REQUIRE(bench.change() == MenuAction::Moved);
 
@@ -133,8 +127,8 @@ TEST_CASE("menu editor: a press on a blank first character removes the stored na
 
     CHECK(bench.change() == MenuAction::Changed);
     CHECK_FALSE(bench.editor.editing());
-    CHECK(bench.values.settings.callsign[0] == 0);
-    CHECK(bench.editor.focus() == MenuRow::Callsign);
+    CHECK(bench.values.settings.flown().callsign[0] == 0);
+    CHECK(bench.focus() == MenuRow::Callsign);
 }
 
 TEST_CASE("menu editor: a blank first character on an unnamed device stores nothing") {
@@ -145,12 +139,12 @@ TEST_CASE("menu editor: a blank first character on an unnamed device stores noth
 
     CHECK(bench.change() == MenuAction::Moved);
     CHECK_FALSE(bench.editor.editing());
-    CHECK(bench.values.settings.callsign[0] == 0);
+    CHECK(bench.values.settings.flown().callsign[0] == 0);
 }
 
 TEST_CASE("menu editor: a field nobody finished stores nothing") {
     Bench bench;
-    std::memcpy(bench.values.settings.callsign, "F-JABC", 7);
+    std::memcpy(bench.values.settings.flown().callsign, "F-JABC", 7);
     bench.focus_on(MenuRow::Callsign);
     REQUIRE(bench.change() == MenuAction::Moved);
     for (int i = 0; i < 3; i++) bench.move();
@@ -158,7 +152,7 @@ TEST_CASE("menu editor: a field nobody finished stores nothing") {
 
     CHECK(bench.run(MenuEditor::kIdleReturnHoldMs + 100) == MenuAction::Leave);
     CHECK_FALSE(bench.editor.editing());
-    CHECK(std::string(bench.values.settings.callsign) == "F-JABC");
+    CHECK(std::string(bench.values.settings.flown().callsign) == "F-JABC");
 }
 
 namespace {
@@ -186,8 +180,8 @@ TEST_CASE("menu editor: the aircraft address is typed in hex, six digits, and st
     CHECK(bench.editor.cursor() == kAircraftAddressCharacters - 1);
     CHECK(bench.change() == MenuAction::Changed);
     CHECK_FALSE(bench.editor.editing());
-    CHECK(bench.values.settings.aircraft_address == 0x3C6586u);
-    CHECK(bench.editor.focus() == MenuRow::AircraftAddress);
+    CHECK(bench.values.settings.flown().aircraft_address == 0x3C6586u);
+    CHECK(bench.focus() == MenuRow::AircraftAddress);
 
     REQUIRE(bench.change() == MenuAction::Moved);
     CHECK(std::string(bench.editor.text()) == "3C6586");
@@ -195,7 +189,7 @@ TEST_CASE("menu editor: the aircraft address is typed in hex, six digits, and st
 
 TEST_CASE("menu editor: an aircraft address with a digit left blank stores nothing") {
     Bench bench;
-    bench.values.settings.aircraft_address = 0x3C6586;
+    bench.values.settings.flown().aircraft_address = 0x3C6586;
     bench.focus_on(MenuRow::AircraftAddress);
     REQUIRE(bench.change() == MenuAction::Moved);
     for (int at = 0; at < kAircraftAddressCharacters - 1; at++)
@@ -206,13 +200,13 @@ TEST_CASE("menu editor: an aircraft address with a digit left blank stores nothi
 
     CHECK(bench.change() == MenuAction::Moved);
     CHECK_FALSE(bench.editor.editing());
-    CHECK(bench.values.settings.aircraft_address == 0x3C6586u);
+    CHECK(bench.values.settings.flown().aircraft_address == 0x3C6586u);
 }
 
 TEST_CASE(
     "menu editor: clearing the aircraft address is asked again: the button clears, the pad keeps") {
     Bench bench;
-    bench.values.settings.aircraft_address = 0x3C6586;
+    bench.values.settings.flown().aircraft_address = 0x3C6586;
     bench.focus_on(MenuRow::AircraftAddress);
 
     for (const bool confirm : {false, true}) {
@@ -222,18 +216,18 @@ TEST_CASE(
         CHECK(bench.change() == MenuAction::Moved);
         REQUIRE(bench.editor.clearing());
         CHECK(std::string(bench.editor.text()) == "3C6586");
-        CHECK(bench.values.settings.aircraft_address == 0x3C6586u);
+        CHECK(bench.values.settings.flown().aircraft_address == 0x3C6586u);
 
         if (confirm) {
             CHECK(bench.change() == MenuAction::Changed);
-            CHECK(bench.values.settings.aircraft_address == kAircraftAddressUnset);
+            CHECK(bench.values.settings.flown().aircraft_address == kAircraftAddressUnset);
         } else {
             CHECK(bench.move() == MenuAction::Moved);
-            CHECK(bench.values.settings.aircraft_address == 0x3C6586u);
+            CHECK(bench.values.settings.flown().aircraft_address == 0x3C6586u);
         }
         CHECK_FALSE(bench.editor.clearing());
         CHECK_FALSE(bench.editor.editing());
-        CHECK(bench.editor.focus() == MenuRow::AircraftAddress);
+        CHECK(bench.focus() == MenuRow::AircraftAddress);
     }
 }
 
@@ -245,19 +239,21 @@ TEST_CASE("menu editor: a clear nobody confirms, or of no address, changes nothi
     CHECK_FALSE(bench.editor.clearing());
     CHECK_FALSE(bench.editor.editing());
 
-    bench.values.settings.aircraft_address = 0x3C6586;
-    REQUIRE(bench.change() == MenuAction::Moved);
-    type(bench, " ");
-    REQUIRE(bench.change() == MenuAction::Moved);
-    REQUIRE(bench.editor.clearing());
-    CHECK(bench.run(MenuEditor::kIdleReturnHoldMs + 100) == MenuAction::Leave);
-    CHECK_FALSE(bench.editor.clearing());
-    CHECK(bench.values.settings.aircraft_address == 0x3C6586u);
+    Bench stored;
+    stored.values.settings.flown().aircraft_address = 0x3C6586;
+    stored.focus_on(MenuRow::AircraftAddress);
+    REQUIRE(stored.change() == MenuAction::Moved);
+    type(stored, " ");
+    REQUIRE(stored.change() == MenuAction::Moved);
+    REQUIRE(stored.editor.clearing());
+    CHECK(stored.run(MenuEditor::kIdleReturnHoldMs + 100) == MenuAction::Leave);
+    CHECK_FALSE(stored.editor.clearing());
+    CHECK(stored.values.settings.flown().aircraft_address == 0x3C6586u);
 }
 
 TEST_CASE("menu editor: a clear nobody answers is kept after thirty seconds, and counts down") {
     Bench bench;
-    bench.values.settings.aircraft_address = 0x3C6586;
+    bench.values.settings.flown().aircraft_address = 0x3C6586;
     bench.focus_on(MenuRow::AircraftAddress);
     REQUIRE(bench.change() == MenuAction::Moved);
     type(bench, " ");
@@ -271,22 +267,22 @@ TEST_CASE("menu editor: a clear nobody answers is kept after thirty seconds, and
     CHECK(bench.run(1000) == MenuAction::Moved);
     CHECK_FALSE(bench.editor.clearing());
     CHECK(bench.editor.active());
-    CHECK(bench.values.settings.aircraft_address == 0x3C6586u);
+    CHECK(bench.values.settings.flown().aircraft_address == 0x3C6586u);
 }
 
 TEST_CASE("menu editor: the focus only ever advances, and walks out of the menu") {
     Bench bench;
     for (int i = 1; i < bench.rows(); i++) {
         CHECK(bench.move() == MenuAction::Moved);
-        CHECK(bench.editor.focus() == menu_for(Page::Radar).rows[i]);
+        CHECK(bench.focus() == menu_for(Page::Radar).rows[i]);
     }
-    REQUIRE(bench.editor.focus() == MenuRow::Power);
+    REQUIRE(bench.focus() == MenuRow::Setup);
 
     CHECK(bench.move() == MenuAction::Leave);
     CHECK_FALSE(bench.editor.active());
 
     bench.editor.enter(Page::Radar, bench.now_ms);
-    CHECK(bench.editor.focus() == MenuRow::Light);
+    CHECK(bench.focus() == MenuRow::Light);
     CHECK(bench.editor.active());
 }
 
@@ -296,7 +292,7 @@ TEST_CASE("menu editor: moving the focus over a row is not editing it") {
     const int range_before = bench.values.settings.range_step;
     for (int i = 0; i < bench.rows(); i++) bench.move();
     CHECK_FALSE(bench.editor.active());
-    CHECK(before.aircraft_type == bench.values.settings.aircraft_type);
+    CHECK(before.flown().aircraft_type == bench.values.settings.flown().aircraft_type);
     CHECK(before.alarm == bench.values.settings.alarm);
     CHECK(before.units == bench.values.settings.units);
     CHECK(range_before == bench.values.settings.range_step);
@@ -306,22 +302,22 @@ TEST_CASE("menu editor: aircraft type walks the categories that name an aircraft
           doctest::test_suite("main")) {
     Bench bench;
     bench.focus_on(MenuRow::AircraftType);
-    REQUIRE(bench.values.settings.aircraft_type == go::kAircraftTypeLight);
+    REQUIRE(bench.values.settings.flown().aircraft_type == go::kAircraftTypeLight);
 
     CHECK(bench.change() == MenuAction::Changed);
-    CHECK(bench.values.settings.aircraft_type == 2);
+    CHECK(bench.values.settings.flown().aircraft_type == 2);
 
     CHECK(bench.change() == MenuAction::Changed);
-    CHECK(bench.values.settings.aircraft_type == 3);
-    CHECK(bench.editor.focus() == MenuRow::AircraftType);
+    CHECK(bench.values.settings.flown().aircraft_type == 3);
+    CHECK(bench.focus() == MenuRow::AircraftType);
 
     for (int i = 0; i < kNamedAircraftTypes; i++) {
-        CHECK(named_aircraft_type(bench.values.settings.aircraft_type));
-        CHECK(aircraft_type_name(bench.values.settings.aircraft_type)[0] != 0);
+        CHECK(named_aircraft_type(bench.values.settings.flown().aircraft_type));
+        CHECK(aircraft_type_name(bench.values.settings.flown().aircraft_type)[0] != 0);
         CHECK(go::validate(bench.values.settings) == Status::Ok);
         bench.change();
     }
-    CHECK(bench.values.settings.aircraft_type == 3);
+    CHECK(bench.values.settings.flown().aircraft_type == 3);
 }
 
 TEST_CASE("menu editor: the alarm steps down from loud through soft and visual to off, and round" *
@@ -426,14 +422,14 @@ TEST_CASE("menu editor: Mode S starts on, and one press each way turns it off an
 
 TEST_CASE("menu editor: a value that would not validate is never handed back") {
     Bench bench;
-    bench.values.settings.aircraft_type = 200;
+    bench.values.settings.flown().aircraft_type = 200;
     bench.focus_on(MenuRow::Alarm);
     REQUIRE(go::validate(bench.values.settings) != Status::Ok);
 
     const go::Alarm volume = bench.values.settings.alarm;
     CHECK(bench.change() == MenuAction::None);
     CHECK(bench.values.settings.alarm == volume);
-    CHECK(bench.values.settings.aircraft_type == 200);
+    CHECK(bench.values.settings.flown().aircraft_type == 200);
 }
 
 TEST_CASE("menu editor: a menu nobody is pressing hands the traffic picture back") {

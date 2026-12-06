@@ -11,6 +11,7 @@
 #include "doctest/doctest.h"
 #include "products/skyblip_go/settings.h"
 #include "simulator/world/link_names.h"
+#include "test/support/legacy_settings.h"
 #include "test/support/settings_link.h"
 
 using namespace skyblip;
@@ -20,14 +21,14 @@ using namespace skyblip::settings;
 TEST_CASE("settings: defaults are valid") {
     Settings settings = defaults();
     CHECK(validate(settings) == Status::Ok);
-    CHECK(int(settings.aircraft_type) == kAircraftTypeLight);
+    CHECK(int(settings.flown().aircraft_type) == kAircraftTypeLight);
 }
 
 TEST_CASE("settings: blob round-trips through version+crc framing") {
     Settings settings = defaults();
     settings.alarm = Alarm::Soft;
     settings.units = Units::Metric;
-    uint8_t blob[128];
+    uint8_t blob[blob_size()];
     to_blob(settings, blob, sizeof(blob));
     Settings out;
     CHECK(from_blob(blob, blob_size(), out) == Status::Ok);
@@ -43,7 +44,7 @@ TEST_CASE("settings: the radar's range and plot are stored, and a new unit ships
 
     settings.range_step = 0;
     settings.plot = RadarPlot::ToScale;
-    uint8_t blob[128];
+    uint8_t blob[blob_size()];
     to_blob(settings, blob, sizeof(blob));
     Settings out;
     REQUIRE(from_blob(blob, blob_size(), out) == Status::Ok);
@@ -58,28 +59,28 @@ TEST_CASE("settings: the radar's range and plot are stored, and a new unit ships
     CHECK(validate(no_such_plot) == Status::OutOfRange);
 }
 
-TEST_CASE(
-    "settings: the range and the plot are the glass's, and the link neither shows nor sets them") {
+TEST_CASE("settings: the range is the glass's alone, and the link shows and sets the plot") {
     Settings settings = defaults();
+    settings.plot = RadarPlot::ToScale;
     const std::string json = config_fields(settings, settings::address_of(0x3456));
     CHECK(json.find("range") == std::string::npos);
-    CHECK(json.find("plot") == std::string::npos);
 
     int set_frames = 0;
     for (const simulator::link_names::Frame& frame : simulator::link_names::kFrames) {
         if (std::strcmp(frame.command, "set") != 0) continue;
         set_frames++;
-        for (int i = 0; i < frame.count; i++) {
+        for (int i = 0; i < frame.count; i++)
             CHECK(std::string(frame.keys[i].name).find("range") == std::string::npos);
-            CHECK(std::string(frame.keys[i].name).find("plot") == std::string::npos);
-        }
     }
     CHECK(set_frames == 1);
+    CHECK(apply_patch(settings, "{\"plot\":\"all\",\"mode_s\":false}") == Status::Ok);
+    CHECK(settings.plot == RadarPlot::All);
+    CHECK_FALSE(settings.mode_s);
 }
 
 TEST_CASE("settings: a corrupted blob is detected (CRC), caller falls back") {
     Settings settings = defaults();
-    uint8_t blob[128];
+    uint8_t blob[blob_size()];
     to_blob(settings, blob, sizeof(blob));
     blob[3] ^= 0xFF;
     Settings out;
@@ -88,7 +89,7 @@ TEST_CASE("settings: a corrupted blob is detected (CRC), caller falls back") {
 
 TEST_CASE("settings: a sealed blob of an older layout is Unsupported") {
     Settings settings = defaults();
-    uint8_t blob[128];
+    uint8_t blob[blob_size()];
     settings::seal(kBlobVersionBeforePowerSwitch - 1, &settings, sizeof(Settings), blob,
                    sizeof(blob));
     Settings out;
@@ -102,17 +103,17 @@ TEST_CASE("settings: the config fields and a set patch round-trip over the link"
 
     const char* patch = "{\"aircraft_type\":4,\"alarm\":0,\"units\":1}";
     CHECK(apply_patch(settings, patch) == Status::Ok);
-    CHECK(int(settings.aircraft_type) == 4);
+    CHECK(int(settings.flown().aircraft_type) == 4);
     CHECK(settings.alarm == Alarm::Off);
     CHECK(settings.units == Units::Metric);
 }
 
 TEST_CASE("settings: a set patch out of range is refused atomically") {
     Settings settings = defaults();
-    uint8_t before = settings.aircraft_type;
+    uint8_t before = settings.flown().aircraft_type;
     const char* bad = "{\"aircraft_type\":99}";
     CHECK(apply_patch(settings, bad) == Status::OutOfRange);
-    CHECK(settings.aircraft_type == before);
+    CHECK(settings.flown().aircraft_type == before);
 
     const char* past_loud = "{\"alarm\":4}";
     CHECK(apply_patch(settings, past_loud) == Status::OutOfRange);
@@ -159,7 +160,7 @@ TEST_CASE("settings: the battery trim is bounded at the boundary, in both framin
     CHECK_FALSE(defaults().battery_offset_manual);
 
     settings.battery_offset_mv = -47;
-    uint8_t blob[128] = {0};
+    uint8_t blob[blob_size()] = {0};
     to_blob(settings, blob, sizeof(blob));
     Settings out;
     REQUIRE(from_blob(blob, blob_size(), out) == Status::Ok);
@@ -205,7 +206,7 @@ TEST_CASE("settings: the frequency trim is bounded at the boundary, in both fram
 
     settings.frequency_trim_e1_ppm = -37;
     REQUIRE(validate(settings) == Status::Ok);
-    uint8_t blob[128] = {0};
+    uint8_t blob[blob_size()] = {0};
     to_blob(settings, blob, sizeof(blob));
     Settings out;
     REQUIRE(from_blob(blob, blob_size(), out) == Status::Ok);
@@ -234,7 +235,7 @@ TEST_CASE("settings: the frequency trim is set over the link and refused whole w
 
 TEST_CASE("settings: a blob from a version this firmware never wrote is refused") {
     Settings settings = defaults();
-    uint8_t blob[128];
+    uint8_t blob[blob_size()];
     to_blob(settings, blob, sizeof(blob));
     blob[0] = kBlobVersion + 1;
     Settings out;
@@ -278,22 +279,22 @@ TEST_CASE("settings: a callsign is what the glass can draw, and a patch that is 
     Settings settings = defaults();
     const char* ok = "{\"callsign\":\"G-ABCD\"}";
     CHECK(apply_patch(settings, ok) == Status::Ok);
-    CHECK(std::string(settings.callsign) == "G-ABCD");
+    CHECK(std::string(settings.flown().callsign) == "G-ABCD");
 
     Settings bad = settings;
-    bad.callsign[2] = 0x07;
+    bad.flown().callsign[2] = 0x07;
     CHECK(validate(bad) == Status::Invalid);
 
     const char* full = "{\"callsign\":\"123456789\"}";
     CHECK(apply_patch(settings, full) == Status::Ok);
-    CHECK(std::string(settings.callsign) == "123456789");
+    CHECK(std::string(settings.flown().callsign) == "123456789");
 }
 
 TEST_CASE("settings: a callsign longer than the field is refused, not cut to fit") {
     Settings settings = defaults();
     const char* ten = "{\"callsign\":\"1234567890\"}";
     CHECK(apply_patch(settings, ten) == Status::OutOfRange);
-    CHECK(std::string(settings.callsign).empty());
+    CHECK(std::string(settings.flown().callsign).empty());
 }
 
 TEST_CASE("settings: a callsign is only what the menu can type, so a comma or a star is refused") {
@@ -303,7 +304,7 @@ TEST_CASE("settings: a callsign is only what the menu can type, so a comma or a 
         CAPTURE(patch);
         Settings settings = defaults();
         CHECK(apply_patch(settings, patch) == Status::Invalid);
-        CHECK(std::string(settings.callsign).empty());
+        CHECK(std::string(settings.flown().callsign).empty());
     }
 }
 
@@ -312,14 +313,14 @@ TEST_CASE("settings: a type or an alarm is refused before it is narrowed, never 
         CAPTURE(patch);
         Settings settings = defaults();
         CHECK(apply_patch(settings, patch) == Status::OutOfRange);
-        CHECK(int(settings.aircraft_type) == int(defaults().aircraft_type));
+        CHECK(int(settings.flown().aircraft_type) == int(defaults().flown().aircraft_type));
         CHECK(int(settings.alarm) == int(defaults().alarm));
     }
     for (const char* patch : {"{\"aircraft_type\":-252}", "{\"alarm\":-253}"}) {
         CAPTURE(patch);
         Settings settings = defaults();
         CHECK(apply_patch(settings, patch) == Status::Invalid);
-        CHECK(int(settings.aircraft_type) == int(defaults().aircraft_type));
+        CHECK(int(settings.flown().aircraft_type) == int(defaults().flown().aircraft_type));
         CHECK(int(settings.alarm) == int(defaults().alarm));
     }
 }
@@ -339,83 +340,83 @@ TEST_CASE(
     "settings: the aircraft address is set over the link, cleared by 0, and refused whole past 24 "
     "bits") {
     Settings settings = defaults();
-    CHECK(settings.aircraft_address == kAircraftAddressUnset);
+    CHECK(settings.flown().aircraft_address == kAircraftAddressUnset);
     CHECK(config_fields(settings, std::nullopt).find("\"aircraft_address\":0,") !=
           std::string::npos);
 
     CHECK(apply_patch(settings, "{\"aircraft_address\":3958150}") == Status::Ok);
-    CHECK(settings.aircraft_address == 0x3C6586u);
+    CHECK(settings.flown().aircraft_address == 0x3C6586u);
     CHECK(config_fields(settings, std::nullopt).find("\"aircraft_address\":3958150,") !=
           std::string::npos);
 
     CHECK(apply_patch(settings, "{\"aircraft_type\":4,\"aircraft_address\":16777216}") ==
           Status::OutOfRange);
-    CHECK(settings.aircraft_address == 0x3C6586u);
-    CHECK(int(settings.aircraft_type) == int(kAircraftTypeLight));
+    CHECK(settings.flown().aircraft_address == 0x3C6586u);
+    CHECK(int(settings.flown().aircraft_type) == int(kAircraftTypeLight));
     CHECK(apply_patch(settings, "{\"aircraft_address\":16777214}") == Status::Ok);
-    CHECK(settings.aircraft_address == 0xFFFFFEu);
+    CHECK(settings.flown().aircraft_address == 0xFFFFFEu);
 
-    uint8_t blob[64];
+    uint8_t blob[blob_size()];
     to_blob(settings, blob, sizeof(blob));
     Settings loaded;
     REQUIRE(from_blob(blob, blob_size(), loaded) == Status::Ok);
-    CHECK(loaded.aircraft_address == 0xFFFFFEu);
+    CHECK(loaded.flown().aircraft_address == 0xFFFFFEu);
 
     CHECK(apply_patch(settings, "{\"aircraft_address\":0}") == Status::Ok);
-    CHECK(settings.aircraft_address == kAircraftAddressUnset);
+    CHECK(settings.flown().aircraft_address == kAircraftAddressUnset);
 
-    settings.aircraft_address = 0x1000000;
+    settings.flown().aircraft_address = 0x1000000;
     CHECK(validate(settings) == Status::OutOfRange);
 }
 
 TEST_CASE("settings: a v0.8.0 blob keeps its settings and comes up switched by the button" *
           doctest::test_suite("main")) {
-    Settings shipped = defaults();
+    LegacySettings shipped;
     std::memcpy(shipped.callsign, "DEABC", 6);
     shipped.battery_offset_mv = 40;
     shipped.power_switch = static_cast<power::Switch>(0xa5);
-    uint8_t blob[128];
-    settings::seal(kBlobVersionBeforePowerSwitch, &shipped, kPayloadBeforeFlarmId, blob,
-                   sizeof(blob));
+    uint8_t blob[kLegacyBlobBytes];
+    seal_legacy(shipped, kBlobVersionBeforePowerSwitch, kPayloadBeforeFlarmId, blob, sizeof(blob));
 
     Settings out;
     REQUIRE(from_blob(blob, settings::blob_bytes(kPayloadBeforeFlarmId), out) == Status::Ok);
-    CHECK(std::string(out.callsign) == "DEABC");
+    CHECK(std::string(out.flown().callsign) == "DEABC");
     CHECK(out.battery_offset_mv == 40);
     CHECK(out.power_switch == power::Switch::Button);
-    CHECK(out.flarm_id == kFlarmIdUnset);
+    CHECK(out.flown().flarm_id == kFlarmIdUnset);
 }
 
 TEST_CASE("settings: a version 15 blob keeps its settings and comes up with no FLARM ID" *
           doctest::test_suite("main")) {
-    Settings shipped = defaults();
+    LegacySettings shipped;
     std::memcpy(shipped.callsign, "DEABC", 6);
     shipped.power_switch = power::Switch::Cable;
     shipped.flarm_id = 0xDD1234;
-    uint8_t blob[128];
-    settings::seal(kBlobVersionBeforeFlarmId, &shipped, kPayloadBeforeFlarmId, blob, sizeof(blob));
+    uint8_t blob[kLegacyBlobBytes];
+    seal_legacy(shipped, kBlobVersionBeforeFlarmId, kPayloadBeforeFlarmId, blob, sizeof(blob));
 
     Settings out = defaults();
-    out.flarm_id = 0xABCDEF;
+    out.flown().flarm_id = 0xABCDEF;
     REQUIRE(from_blob(blob, settings::blob_bytes(kPayloadBeforeFlarmId), out) == Status::Ok);
-    CHECK(std::string(out.callsign) == "DEABC");
+    CHECK(std::string(out.flown().callsign) == "DEABC");
     CHECK(out.power_switch == power::Switch::Cable);
-    CHECK(out.flarm_id == kFlarmIdUnset);
+    CHECK(out.flown().flarm_id == kFlarmIdUnset);
 }
 
 TEST_CASE("settings: a version 16 blob keeps its settings and comes up showing Mode S" *
           doctest::test_suite("main")) {
-    Settings shipped = defaults();
+    LegacySettings shipped;
     std::memcpy(shipped.callsign, "DEABC", 6);
     shipped.flarm_id = 0xDD1234;
-    uint8_t blob[128];
-    settings::seal(kBlobVersionBeforeModeS, &shipped, kPayloadBeforeModeS, blob, sizeof(blob));
+    shipped.mode_s = false;
+    uint8_t blob[kLegacyBlobBytes];
+    seal_legacy(shipped, kBlobVersionBeforeModeS, kPayloadBeforeModeS, blob, sizeof(blob));
 
     Settings out = defaults();
     out.mode_s = false;
     REQUIRE(from_blob(blob, settings::blob_bytes(kPayloadBeforeModeS), out) == Status::Ok);
-    CHECK(std::string(out.callsign) == "DEABC");
-    CHECK(out.flarm_id == 0xDD1234u);
+    CHECK(std::string(out.flown().callsign) == "DEABC");
+    CHECK(out.flown().flarm_id == 0xDD1234u);
     CHECK(out.mode_s);
 }
 
@@ -423,7 +424,7 @@ TEST_CASE("settings: Mode S turned off is stored") {
     Settings settings = defaults();
     REQUIRE(settings.mode_s);
     settings.mode_s = false;
-    uint8_t blob[64];
+    uint8_t blob[blob_size()];
     to_blob(settings, blob, sizeof(blob));
     Settings loaded;
     REQUIRE(from_blob(blob, blob_size(), loaded) == Status::Ok);
@@ -433,30 +434,30 @@ TEST_CASE("settings: Mode S turned off is stored") {
 TEST_CASE("settings: the FLARM ID is stored, and a new unit ships with none" *
           doctest::test_suite("main")) {
     Settings settings = defaults();
-    CHECK(settings.flarm_id == kFlarmIdUnset);
+    CHECK(settings.flown().flarm_id == kFlarmIdUnset);
     CHECK(apply_patch(settings, "{\"flarm_id\":14488116}") == Status::Ok);
-    CHECK(settings.flarm_id == 0xDD1234u);
+    CHECK(settings.flown().flarm_id == 0xDD1234u);
 
-    uint8_t blob[64];
+    uint8_t blob[blob_size()];
     to_blob(settings, blob, sizeof(blob));
     Settings loaded;
     REQUIRE(from_blob(blob, blob_size(), loaded) == Status::Ok);
-    CHECK(loaded.flarm_id == 0xDD1234u);
+    CHECK(loaded.flown().flarm_id == 0xDD1234u);
 
     CHECK(apply_patch(settings, "{\"flarm_id\":16777216}") == Status::OutOfRange);
-    CHECK(settings.flarm_id == 0xDD1234u);
+    CHECK(settings.flown().flarm_id == 0xDD1234u);
     CHECK(apply_patch(settings, "{\"flarm_id\":0}") == Status::Ok);
-    CHECK(settings.flarm_id == kFlarmIdUnset);
+    CHECK(settings.flown().flarm_id == kFlarmIdUnset);
 }
 
 TEST_CASE("settings: a FLARM ID other than the one the Go hears aboard is refused, a clear never") {
     Settings settings = defaults();
     CHECK(apply_patch(settings, "{\"flarm_id\":14488117}", std::nullopt, 0xDD1234u) ==
           Status::Mismatch);
-    CHECK(settings.flarm_id == kFlarmIdUnset);
+    CHECK(settings.flown().flarm_id == kFlarmIdUnset);
     CHECK(apply_patch(settings, "{\"flarm_id\":14488116}", std::nullopt, 0xDD1234u) == Status::Ok);
     CHECK(apply_patch(settings, "{\"flarm_id\":0}", std::nullopt, 0xDD1235u) == Status::Ok);
-    CHECK(settings.flarm_id == kFlarmIdUnset);
+    CHECK(settings.flown().flarm_id == kFlarmIdUnset);
 }
 
 TEST_CASE("settings: the power switch is stored, and a new unit ships on the button" *
@@ -465,7 +466,7 @@ TEST_CASE("settings: the power switch is stored, and a new unit ships on the but
     CHECK(settings.power_switch == power::Switch::Button);
 
     settings.power_switch = power::Switch::Cable;
-    uint8_t blob[128];
+    uint8_t blob[blob_size()];
     to_blob(settings, blob, sizeof(blob));
     Settings out;
     REQUIRE(from_blob(blob, blob_size(), out) == Status::Ok);

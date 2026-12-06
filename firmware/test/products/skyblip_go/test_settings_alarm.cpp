@@ -38,7 +38,7 @@ TEST_CASE("settings: a Go that cannot sound ships on visual, reads loud as visua
 
     Settings loud = defaults();
     loud.alarm = Alarm::Loud;
-    uint8_t blob[128] = {0};
+    uint8_t blob[blob_size()] = {0};
     to_blob(loud, blob, sizeof(blob));
     REQUIRE(store.adopt(blob, blob_size()) == Status::Ok);
     CHECK(settings.alarm == Alarm::Visual);
@@ -61,7 +61,7 @@ TEST_CASE("settings: a Go that cannot sound takes soft and loud only while paire
     CHECK(apply_json(store, "{\"command\":\"set\",\"alarm\":\"loud\"}") == Status::Ok);
     CHECK(settings.alarm == Alarm::Loud);
 
-    uint8_t blob[128] = {0};
+    uint8_t blob[blob_size()] = {0};
     const size_t bytes = store.to_blob(blob, sizeof(blob));
     REQUIRE(bytes > 0);
     Settings read = defaults();

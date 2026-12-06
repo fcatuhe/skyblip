@@ -6,7 +6,7 @@
 
 namespace skyblip::common {
 
-static_assert(comms::TrustedBrowsers::kBlobBytes + 64 <=
+static_assert(comms::TrustedBrowsers::kBlobBytes + ConfigLinkService::kBlobBytes <=
                   size_t{timing::DurableWriteWindow::kBlobWords} * 4,
               "the durable-write budget copies every live record a garbage collection moves");
 

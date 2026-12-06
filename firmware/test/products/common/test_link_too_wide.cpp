@@ -18,7 +18,7 @@ namespace {
 
 go::Settings callsigned_settings() {
     go::Settings settings = go::defaults();
-    std::memcpy(settings.callsign, "ABCDEFGHI", 10);
+    std::memcpy(settings.flown().callsign, "ABCDEFGHI", 10);
     return settings;
 }
 

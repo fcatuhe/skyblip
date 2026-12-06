@@ -25,7 +25,7 @@ std::vector<simulator::AirRecord> held_from_cycle_start(int speed_kt, uint32_t h
                                                         uint64_t& held_from_us, uint32_t& forced) {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
-    std::strncpy(simulator.product().settings().callsign, "D-KXYZ", go::kCallsignBytes - 1);
+    std::strncpy(simulator.product().settings().flown().callsign, "D-KXYZ", go::kCallsignBytes - 1);
     simulator.world().set_fix(true);
     simulator.world().set_speed_kt(speed_kt);
     uint32_t now_ms = past_settling(simulator);

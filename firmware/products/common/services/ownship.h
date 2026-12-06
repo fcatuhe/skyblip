@@ -20,12 +20,31 @@
 
 namespace skyblip::common {
 
-struct OwnshipSettings {
-    OwnshipSettings(const uint8_t& aircraft_type_of) : aircraft_type(aircraft_type_of) {}
+class OwnshipSettings {
+   public:
+    OwnshipSettings(const uint8_t& aircraft_type_of)
+        : source_(&aircraft_type_of), read_(&byte_at) {}
     OwnshipSettings(uint8_t&&) = delete;
     OwnshipSettings(const uint8_t&&) = delete;
 
-    const uint8_t& aircraft_type;
+    template <class Source>
+    explicit OwnshipSettings(const Source& source)
+        : source_(&source), read_(&aircraft_type_of<Source>) {}
+    template <class Source>
+    explicit OwnshipSettings(const Source&&) = delete;
+
+    uint8_t aircraft_type() const { return read_(source_); }
+
+   private:
+    static uint8_t byte_at(const void* source) { return *static_cast<const uint8_t*>(source); }
+
+    template <class Source>
+    static uint8_t aircraft_type_of(const void* source) {
+        return flown_aircraft_type(*static_cast<const Source*>(source));
+    }
+
+    const void* source_;
+    uint8_t (*read_)(const void*);
 };
 
 class OwnshipService : public runtime::Service {

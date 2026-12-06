@@ -52,7 +52,7 @@ std::vector<Sent> sent_on(const simulator::Air& air) {
 
 void fly(simulator::Simulator& simulator) {
     REQUIRE(simulator.setup() == Status::Ok);
-    std::strncpy(simulator.product().settings().callsign, "D-KXYZ", go::kCallsignBytes - 1);
+    std::strncpy(simulator.product().settings().flown().callsign, "D-KXYZ", go::kCallsignBytes - 1);
     simulator.world().set_fix(true);
     simulator.world().set_speed_kt(50);
 }
@@ -76,7 +76,7 @@ TEST_CASE("rf: an aircraft address puts Traffic, Status and name under table 5 a
           doctest::test_suite("main")) {
     simulator::Simulator simulator;
     fly(simulator);
-    simulator.product().settings().aircraft_address = kAircraftAddress;
+    simulator.product().settings().flown().aircraft_address = kAircraftAddress;
     run_on(simulator, past_settling(simulator), 21000);
 
     const std::vector<Sent> sent = sent_on(simulator.world().air());
@@ -91,7 +91,7 @@ TEST_CASE(
     doctest::test_suite("main")) {
     simulator::Simulator simulator;
     fly(simulator);
-    REQUIRE(simulator.product().settings().aircraft_address == go::kAircraftAddressUnset);
+    REQUIRE(simulator.product().settings().flown().aircraft_address == go::kAircraftAddressUnset);
     run_on(simulator, past_settling(simulator), 21000);
 
     const std::vector<Sent> sent = sent_on(simulator.world().air());
@@ -103,14 +103,14 @@ TEST_CASE(
 TEST_CASE("rf: clearing the aircraft address puts table 58 and the serial back on the next burst") {
     simulator::Simulator simulator;
     fly(simulator);
-    simulator.product().settings().aircraft_address = kAircraftAddress;
+    simulator.product().settings().flown().aircraft_address = kAircraftAddress;
     const uint32_t from_ms = past_settling(simulator);
     run_on(simulator, from_ms, 10000);
     REQUIRE(
         all_from(sent_on(simulator.world().air()), {adsl::kAddressTableIcao, kAircraftAddress}));
 
     simulator.world().air().clear();
-    simulator.product().settings().aircraft_address = go::kAircraftAddressUnset;
+    simulator.product().settings().flown().aircraft_address = go::kAircraftAddressUnset;
     run_on(simulator, from_ms + 10000 + simulator::Simulator::kStepMs, 21000);
 
     const std::vector<Sent> sent = sent_on(simulator.world().air());
@@ -128,7 +128,7 @@ TEST_CASE("rf: setting an aircraft address mid-flight moves no burst in time or 
     REQUIRE(past_settling(set) == from_ms);
     run_on(unset, from_ms, 10000);
     run_on(set, from_ms, 10000);
-    set.product().settings().aircraft_address = kAircraftAddress;
+    set.product().settings().flown().aircraft_address = kAircraftAddress;
     run_on(unset, from_ms + 10000 + simulator::Simulator::kStepMs, 21000);
     run_on(set, from_ms + 10000 + simulator::Simulator::kStepMs, 21000);
 
@@ -151,7 +151,7 @@ TEST_CASE(
     "silent") {
     Rig rig(platform::host::Platform::kFullyFitted, std::nullopt);
     REQUIRE(rig.setup() == Status::Ok);
-    rig.settings().aircraft_address = kAircraftAddress;
+    rig.settings().flown().aircraft_address = kAircraftAddress;
     rig.seconds(20, 0, 300);
 
     CHECK_FALSE(rig.state().activation.activated());
@@ -165,7 +165,7 @@ TEST_CASE("product: status names the address on air, the aircraft address once i
           doctest::test_suite("main")) {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
-    rig.settings().aircraft_address = kAircraftAddress;
+    rig.settings().flown().aircraft_address = kAircraftAddress;
     rig.now_ms = 100;
     rig.show(go::Page::Status);
     rig.run(rig.now_ms, rig.now_ms + 4000);

@@ -65,6 +65,7 @@ struct RadarSnapshot {
     int bearingless_count{0};
     const traffic::BearinglessRow* bearingless{nullptr};
     int bearingless_more{0};
+    const char* aircraft{""};
 };
 
 void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot);

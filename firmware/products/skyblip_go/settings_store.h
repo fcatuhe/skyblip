@@ -9,6 +9,8 @@
 #include "products/common/alarm.h"
 #include "products/common/services/config_service.h"
 #include "products/common/settings_store.h"
+#include "products/skyblip_go/aircraft_list.h"
+#include "products/skyblip_go/aircraft_set.h"
 #include "products/skyblip_go/pages/settings_changes.h"
 #include "products/skyblip_go/settings.h"
 
@@ -29,20 +31,45 @@ class SettingsStore : public common::SettingsStore {
           fitted_(fitted) {}
 
     void write_fields(cbor::Writer& writer, std::optional<uint16_t> paired_tag) const override {
-        write_config_fields(writer, fitted(settings_), activation_.address());
+        const Settings shown = fitted(settings_);
+        write_config_fields(writer, shown, activation_.address());
         writer.add_boolean(link::config_key::kAnnunciatorFitted, common::can_sound(fitted_));
         if (paired_tag) writer.add_unsigned(link::config_key::kPairedTag, *paired_tag);
-        writer.add_unsigned(link::config_key::kFlarmId, settings_.flarm_id);
-        writer.add_code(link::config_key::kPanelDrive, settings_.panel_drive);
-        writer.add_code(link::config_key::kPowerSwitch, settings_.power_switch);
+        writer.add_unsigned(link::config_key::kFlarmId, shown.flown().flarm_id);
+        write_setup_fields(writer, shown);
+        writer.add_unsigned(link::config_key::kAircraftCount, shown.aircraft_count);
+        writer.add_unsigned(link::config_key::kAircraftInUse,
+                            static_cast<uint32_t>(shown.in_use()));
+        writer.add_unsigned(link::config_key::kAircraftRevision, go::aircraft_revision(shown));
+        const int before = used_before(shown, shown.in_use());
+        if (before >= 0)
+            writer.add_unsigned(link::config_key::kAircraftUsedBefore,
+                                static_cast<uint32_t>(before));
     }
 
     void write_default_fields(cbor::Writer& writer) const override {
         const Settings shipped = fitted_defaults();
         write_settings_fields(writer, shipped);
-        writer.add_unsigned(link::config_key::kFlarmId, shipped.flarm_id);
-        writer.add_code(link::config_key::kPanelDrive, shipped.panel_drive);
-        writer.add_code(link::config_key::kPowerSwitch, shipped.power_switch);
+        write_setup_fields(writer, shipped);
+    }
+
+    bool keeps_aircraft() const override { return true; }
+
+    std::optional<uint32_t> aircraft_revision() const override {
+        return go::aircraft_revision(settings_);
+    }
+
+    void write_aircraft_fields(cbor::Writer& writer, uint32_t index) const override {
+        writer.add_unsigned(link::aircraft_key::kIndex, index);
+        writer.add_unsigned(link::aircraft_key::kAircraftCount, settings_.aircraft_count);
+        writer.add_unsigned(link::aircraft_key::kAircraftRevision,
+                            go::aircraft_revision(settings_));
+        if (index >= settings_.aircraft_count) return;
+        const Aircraft& aircraft = settings_.aircraft[index];
+        writer.add_unsigned(link::aircraft_key::kAircraftType, aircraft.aircraft_type);
+        writer.add_text(link::aircraft_key::kCallsign, aircraft.callsign);
+        writer.add_unsigned(link::aircraft_key::kAircraftAddress, aircraft.aircraft_address);
+        writer.add_unsigned(link::aircraft_key::kFlarmId, aircraft.flarm_id);
     }
 
     Status apply(const cbor::Reader& frame) override {
@@ -55,7 +82,10 @@ class SettingsStore : public common::SettingsStore {
     Status describe_changes(const cbor::Reader& frame, char* out, int capacity) const override {
         Settings next = settings_;
         const Status applied = apply_fitted(next, frame);
-        if (applied == Status::Ok)
+        if (applied != Status::Ok) return applied;
+        if (const std::optional<AircraftChange> change = aircraft_change(settings_, frame))
+            (void)describe_aircraft_change(*change, out, capacity);
+        else
             (void)describe_settings_changes(settings_, next, out, capacity,
                                             common::can_sound(fitted_));
         return applied;
@@ -87,6 +117,13 @@ class SettingsStore : public common::SettingsStore {
     }
 
    private:
+    static void write_setup_fields(cbor::Writer& writer, const Settings& settings) {
+        writer.add_code(link::config_key::kPanelDrive, settings.panel_drive);
+        writer.add_code(link::config_key::kPowerSwitch, settings.power_switch);
+        writer.add_code(link::config_key::kPlot, settings.plot);
+        writer.add_boolean(link::config_key::kModeS, settings.mode_s);
+    }
+
     static constexpr ports::Capabilities kSounding =
         ports::Capability::Buzzer | ports::Capability::Haptic;
 

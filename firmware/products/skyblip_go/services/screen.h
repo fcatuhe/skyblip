@@ -90,6 +90,7 @@ class ScreenService : public runtime::Service {
     Mode mode() const { return mode_; }
     common::Pending prompt() const { return prompt_; }
     const MenuEditor& editor() const { return editor_; }
+    MenuRow menu_focus() const { return editor_.focus(settings_); }
     int range_step() const { return settings_.range_step; }
     bool backlight() const { return backlight_; }
     bool powered() const { return powered_; }
@@ -100,6 +101,7 @@ class ScreenService : public runtime::Service {
 
     bool noticing() const { return notice_; }
     Notice notice() const { return notice_kind_; }
+    NoticeOffer notice_offer() const;
     const BravoPage& bravo_page() const { return bravo_page_; }
     void mark_dirty() { dirty_ = true; }
 
@@ -125,10 +127,12 @@ class ScreenService : public runtime::Service {
     Detected detected_to_store(const Detected& shown) const;
     bool new_aircraft(const Detected& detected) const;
     bool notice_read(uint32_t now_ms) const;
+    bool offer_on_glass();
     void use_noticed_aircraft();
     FlarmDetected flarm_detected() const;
     FlarmDetected flarm_to_store(const FlarmDetected& shown) const;
     bool new_flarm(const FlarmDetected& detected) const;
+    std::optional<uint32_t> transponder_heard() const;
     void use_noticed_flarm();
     bool clear_read(uint32_t now_ms) const;
     bool prompt_read(uint32_t now_ms) const;
@@ -245,6 +249,7 @@ class ScreenService : public runtime::Service {
         Detected detected{};
         FlarmDetected flarm{};
         bool clearing{false};
+        NoticeShown offer{};
     };
     Drawn drawn_{};
     Drawn on_glass_{};

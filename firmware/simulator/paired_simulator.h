@@ -79,7 +79,7 @@ class PairedSimulator {
     Status pin() {
         go::Settings go_settings = go::defaults();
         go_settings.bravo = PairedLink::kPeripheralAddress;
-        go_settings.aircraft_address = kAircraftAddress;
+        go_settings.flown().aircraft_address = kAircraftAddress;
         std::vector<uint8_t> go_blob(go::blob_size());
         go::to_blob(go_settings, go_blob.data(), go_blob.size());
 

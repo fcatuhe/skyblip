@@ -309,7 +309,7 @@ std::optional<comms::OwnTransponderHeard> BravoService::own_transponder_on_groun
 
 bus::AircraftTransponder BravoService::aircraft_transponder() const {
     const bus::AircraftTransponder& kept = context_.state.aircraft_transponder;
-    const uint32_t entered = settings_.aircraft_address;
+    const uint32_t entered = settings_.flown().aircraft_address;
     const bool kept_for_entered = kept.address != 0 && kept.address == entered;
     const std::optional<comms::OwnTransponderHeard>& heard = context_.state.own_transponder;
     if (heard && heard->address == entered) {
@@ -446,7 +446,7 @@ bool BravoService::claim(uint32_t now_ms) {
     claim.pressure_altitude_valid = own.pressure_altitude_valid;
     claim.pressure_altitude_mm = own.pressure_altitude_mm;
     claim.pressure_altitude_age_ms = now_ms - own.pressure_altitude_at_ms;
-    claim.aircraft_address = settings_.aircraft_address;
+    claim.aircraft_address = settings_.flown().aircraft_address;
     claim.alarm = static_cast<uint8_t>(settings_.alarm);
     claim.call = context_.state.alarm_call;
     claim.paired = paired(settings_);

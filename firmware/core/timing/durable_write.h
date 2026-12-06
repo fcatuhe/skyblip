@@ -21,7 +21,8 @@ class DurableWriteWindow {
     static constexpr uint32_t kWordWriteUs = 41;
     static constexpr uint32_t kPageEraseMs = 85;
 
-    static constexpr uint32_t kBlobWords = (64 + 462 + 3) / 4;
+    static constexpr uint32_t kSettingsBlobBytes = 200;
+    static constexpr uint32_t kBlobWords = (kSettingsBlobBytes + 462 + 3) / 4;
     static constexpr uint32_t kWorstWriteMs =
         kPageEraseMs + (kBlobWords * kWordWriteUs + 999) / 1000;
 

@@ -6,8 +6,10 @@
 #include "products/skyblip_go/glass.h"
 #include "products/skyblip_go/pages/confirm.h"
 #include "products/skyblip_go/pages/frame.h"
+#include "products/skyblip_go/pages/settings_changes.h"
 #include "simulator/world/prompt_glass.h"
 #include "test/support/frame_glass.h"
+#include "test/support/glass_text.h"
 
 using namespace skyblip;
 
@@ -126,4 +128,44 @@ TEST_CASE("prompt glass: the words a screen reader hears are the page's, keys la
     REQUIRE(simulator::draw_prompt(glass, "power_off", "", "", 0, words, sizeof(words)));
     CHECK(std::string(words) ==
           "POWER OFF. STOP THE DEVICE. PUSH TO ACCEPT. TOUCH THE PAD TO CANCEL.");
+}
+
+TEST_CASE("prompt glass: an aircraft set reads the list Briefing passes, as the Go does" *
+          doctest::test_suite("main")) {
+    const char* settings =
+        "{\"command\":\"config\",\"alarm\":\"loud\",\"aircraft_revision\":7,\"aircraft_in_use\":0,"
+        "\"aircraft\":[{\"aircraft_type\":1,\"callsign\":\"D-EFLY\",\"aircraft_address\":3958150,"
+        "\"flarm_id\":0},{\"aircraft_type\":4,\"callsign\":\"F-CABC\",\"aircraft_address\":0,"
+        "\"flarm_id\":0}]}";
+    go::Glass glass;
+    char words[simulator::kPromptWordsBytes];
+    REQUIRE(simulator::draw_prompt(
+        glass, "set", "{\"command\":\"set\",\"use_aircraft\":1,\"aircraft_revision\":7}", settings,
+        27, words, sizeof(words)));
+    go::AircraftChange change;
+    change.operation = go::AircraftOperation::Use;
+    change.aircraft.aircraft_type = 4;
+    std::strcpy(change.aircraft.callsign, "F-CABC");
+    go::Glass expected;
+    go::draw_aircraft_confirm(expected, change, false, 27);
+    CHECK(same(glass, expected));
+    CHECK(std::string(words).find("USE AIRCRAFT. F-CABC.") == 0);
+}
+
+TEST_CASE(
+    "prompt glass: deleting the aircraft in use names the one used before it, as the Go does" *
+    doctest::test_suite("main")) {
+    const char* settings =
+        "{\"command\":\"config\",\"aircraft_in_use\":1,\"aircraft_used_before\":2,"
+        "\"aircraft\":[{\"aircraft_type\":1,\"callsign\":\"D-EFLY\",\"aircraft_address\":0,"
+        "\"flarm_id\":0},{\"aircraft_type\":1,\"callsign\":\"F-CABC\",\"aircraft_address\":0,"
+        "\"flarm_id\":0},{\"aircraft_type\":1,\"callsign\":\"D-1234\",\"aircraft_address\":0,"
+        "\"flarm_id\":0}]}";
+    go::Glass glass;
+    char words[simulator::kPromptWordsBytes];
+    REQUIRE(simulator::draw_prompt(
+        glass, "set", "{\"command\":\"set\",\"delete_aircraft\":1,\"aircraft_revision\":7}",
+        settings, 27, words, sizeof(words)));
+    CHECK(std::string(words).find("DELETE AIRCRAFT. F-CABC, THEN D-1234.") == 0);
+    CHECK(reads_in(glass, "D-1234", 0, 0, go::kGlassWidth, go::kKeyTop, go::kFrameScale));
 }

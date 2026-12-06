@@ -80,9 +80,9 @@ TEST_CASE("aircraft detection: a transponder Bravo hears is proposed once, and a
     tango.go.press();
     tango.run_for(500);
     CHECK_FALSE(tango.go.product.screen().noticing());
-    CHECK(tango.go.settings().aircraft_address == kHeardAddress);
-    CHECK(std::string(tango.go.settings().callsign) == "F-JABC");
-    CHECK(tango.go.settings().aircraft_type == 4);
+    CHECK(tango.go.settings().flown().aircraft_address == kHeardAddress);
+    CHECK(std::string(tango.go.settings().flown().callsign) == "F-JABC");
+    CHECK(tango.go.settings().flown().aircraft_type == 4);
 
     tango.run_for(1500);
     REQUIRE_FALSE(tango.bravo.claims.empty());
@@ -101,7 +101,7 @@ TEST_CASE("aircraft detection: a pad on the notice closes it and stores nothing"
     REQUIRE(tango.go.product.screen().noticing());
     tango.go.tap();
     CHECK_FALSE(tango.go.product.screen().noticing());
-    CHECK(tango.go.settings().aircraft_address == go::kAircraftAddressUnset);
+    CHECK(tango.go.settings().flown().aircraft_address == go::kAircraftAddressUnset);
 }
 
 TEST_CASE("aircraft detection: a notice nobody answers closes after thirty seconds") {
@@ -114,12 +114,12 @@ TEST_CASE("aircraft detection: a notice nobody answers closes after thirty secon
     CHECK(tango.go.product.screen().noticing());
     tango.run_for(3000);
     CHECK_FALSE(tango.go.product.screen().noticing());
-    CHECK(tango.go.settings().aircraft_address == go::kAircraftAddressUnset);
+    CHECK(tango.go.settings().flown().aircraft_address == go::kAircraftAddressUnset);
 }
 
 TEST_CASE("aircraft detection: the transponder the Go already holds raises no notice") {
     Tango tango;
-    tango.go.settings().aircraft_address = kHeardAddress;
+    tango.go.settings().flown().aircraft_address = kHeardAddress;
     paired_on_the_radar(tango);
     tango.bravo.health.own_transponder_fields = heard_fields(kHeardAddress);
     tango.run_for(3000);
@@ -141,13 +141,13 @@ TEST_CASE("aircraft detection: the AIRCRAFT menu reads what Bravo hears, and a p
                    go::kGlassHeight, 2, false));
 
     change(tango.go);
-    CHECK(tango.go.settings().aircraft_address == kHeardAddress);
-    CHECK(tango.go.product.screen().editor().focus() == go::MenuRow::Aircraft);
+    CHECK(tango.go.settings().flown().aircraft_address == kHeardAddress);
+    CHECK(tango.go.product.screen().menu_focus() == go::MenuRow::Aircraft);
     run_past_the_write_settle(tango.go);
     go::Settings stored{};
     REQUIRE(stored_settings(tango.go, stored));
-    CHECK(stored.aircraft_address == kHeardAddress);
-    CHECK(std::string(stored.callsign) == "F-JABC");
+    CHECK(stored.flown().aircraft_address == kHeardAddress);
+    CHECK(std::string(stored.flown().callsign) == "F-JABC");
 }
 
 TEST_CASE("aircraft detection: the Go's status names what Bravo hears, as the glass names it") {
@@ -196,7 +196,7 @@ TEST_CASE("aircraft detection: in flight nothing is proposed, and the menu says 
     CHECK(reads_in(flight.glass(), "IN FLIGHT", 0, 0, go::kGlassWidth, go::kGlassHeight,
                    go::kMenuScale, false));
     change(flight.go());
-    CHECK(flight.go().settings().aircraft_address == go::kAircraftAddressUnset);
+    CHECK(flight.go().settings().flown().aircraft_address == go::kAircraftAddressUnset);
 }
 
 TEST_CASE("aircraft detection: a Go with no fix proposes nothing, and the menu says why") {
@@ -213,7 +213,7 @@ TEST_CASE("aircraft detection: a Go with no fix proposes nothing, and the menu s
     CHECK(reads_in(tango.go.product.screen().framebuffer(), "NO FIX", 0, 0, go::kGlassWidth,
                    go::kGlassHeight, go::kMenuScale, false));
     change(tango.go);
-    CHECK(tango.go.settings().aircraft_address == go::kAircraftAddressUnset);
+    CHECK(tango.go.settings().flown().aircraft_address == go::kAircraftAddressUnset);
 }
 
 TEST_CASE("aircraft detection: a press before the notice is read stores nothing") {
@@ -223,7 +223,7 @@ TEST_CASE("aircraft detection: a press before the notice is read stores nothing"
     for (int i = 0; i < 60 && !tango.go.product.screen().noticing(); i++) tango.run_for(50);
     REQUIRE(tango.go.product.screen().noticing());
     tango.go.press();
-    CHECK(tango.go.settings().aircraft_address == go::kAircraftAddressUnset);
+    CHECK(tango.go.settings().flown().aircraft_address == go::kAircraftAddressUnset);
     CHECK(tango.go.product.screen().noticing());
 }
 
@@ -236,7 +236,7 @@ TEST_CASE("aircraft detection: the notice goes when Bravo stops hearing what it 
     tango.bravo.health.own_transponder_fields.clear();
     tango.run_for(1500);
     CHECK_FALSE(tango.go.product.screen().noticing());
-    CHECK(tango.go.settings().aircraft_address == go::kAircraftAddressUnset);
+    CHECK(tango.go.settings().flown().aircraft_address == go::kAircraftAddressUnset);
 }
 
 TEST_CASE("aircraft detection: an A7 transponder proposes a light rotorcraft, never a heavy one") {
@@ -252,7 +252,7 @@ TEST_CASE("aircraft detection: an A7 transponder proposes a light rotorcraft, ne
     REQUIRE(tango.go.product.screen().noticing());
     tango.go.press();
     tango.run_for(500);
-    CHECK(tango.go.settings().aircraft_type == 3);
+    CHECK(tango.go.settings().flown().aircraft_type == 3);
 }
 
 TEST_CASE("aircraft detection: a press on a block not yet on the glass stores nothing") {
@@ -264,14 +264,16 @@ TEST_CASE("aircraft detection: a press on a block not yet on the glass stores no
     REQUIRE_FALSE(tango.go.product.screen().noticing());
 
     open_menu(tango.go);
-    tango.go.tap();
-    REQUIRE(tango.go.product.screen().editor().focus() == go::MenuRow::Aircraft);
+    walk_to(tango.go, go::MenuRow::Aircraft);
     tango.go.press();
-    REQUIRE(tango.go.product.screen().editor().aircraft());
+    REQUIRE(tango.go.product.screen().editor().submenu() == go::Submenu::AircraftList);
     tango.go.press();
-    CHECK(tango.go.settings().aircraft_address == go::kAircraftAddressUnset);
+    REQUIRE(tango.go.product.screen().editor().submenu() == go::Submenu::AircraftEditor);
+    REQUIRE(tango.go.product.screen().menu_focus() == go::MenuRow::Detected);
+    tango.go.press();
+    CHECK(tango.go.settings().flown().aircraft_address == go::kAircraftAddressUnset);
 
     tango.run_for(3000);
     change(tango.go);
-    CHECK(tango.go.settings().aircraft_address == kHeardAddress);
+    CHECK(tango.go.settings().flown().aircraft_address == kHeardAddress);
 }

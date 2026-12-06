@@ -17,6 +17,7 @@
 #include "products/common/services/config_service.h"
 #include "products/skyblip_bravo/radio_protocols.h"
 #include "products/skyblip_bravo/settings_store.h"
+#include "products/skyblip_go/aircraft_list.h"
 #include "products/skyblip_go/services/diagnostics.h"
 #include "products/skyblip_go/settings_store.h"
 #include "simulator/world/hex.h"
@@ -33,7 +34,12 @@ using platform::host::Identity;
 
 namespace {
 
-const std::set<std::string> kWrittenOnlyByTheHost = {"battery_offset_mv", "frequency_trim_e1_ppm"};
+const std::set<std::string> kWrittenOnlyByTheHost = {"battery_offset_mv", "frequency_trim_e1_ppm",
+                                                     "edit_aircraft",     "add_aircraft",
+                                                     "use_aircraft",      "delete_aircraft"};
+
+const std::set<std::string> kAircraftOperationKeys = {
+    "aircraft_revision", "edit_aircraft", "add_aircraft", "use_aircraft", "delete_aircraft"};
 
 class Witness {
    public:
@@ -186,6 +192,7 @@ void speak_every_reply(GroundedUnitWithLogs& unit) {
         unit.say(std::string("{\"command\":\"") + command + "\"}");
     unit.say("{\"command\":\"set\",\"units\":\"metric\",\"callsign\":\"D-KXYZ\"}");
     unit.confirm();
+    unit.say("{\"command\":\"aircraft_list\",\"index\":0}");
     unit.say("{\"command\":\"dfu\",\"version\":\"0.4.0+1\"}");
     unit.cancel();
     unit.reconnect();
@@ -248,6 +255,7 @@ void speak_every_key_the_rig_leaves_out(platform::host::Link& link) {
     dfu.allows_downgrade = true;
     dfu.bootloader.count = 2;
     go::Settings settings = go::defaults();
+    REQUIRE(go::add_aircraft(settings, go::Aircraft{}, true) == Status::Ok);
     go::SettingsStore store(settings, kTestActivation, kNoOwnTransponder, kNothingAboard);
     common::ConfigService config(link, store, &dfu);
     link.raise_link(1);
@@ -385,6 +393,7 @@ const std::vector<Answer> kAnswers = {
      "unknown_command"},
     {"capture", kConfig, prompt("confirm_capture"), "invalid"},
     {"pair", kConfig, prompt("confirm_pair"), "invalid"},
+    {"aircraft_list", kConfig, reply("aircraft"), "invalid"},
     {"attest", kConfig, reply("attestation"), "invalid"},
     {"browser_challenge", kConfig, reply("browser_challenge"), "invalid"},
     {"trust_browser", kConfig,
@@ -419,6 +428,12 @@ std::map<std::string, std::string> samples(const GroundedUnitWithLogs& unit) {
         {"set.flarm_id", "14488116"},
         {"set.panel_drive", "\"held\""},
         {"set.power_switch", "\"cable\""},
+        {"set.plot", "\"to_scale\""},
+        {"set.mode_s", "false"},
+        {"set.aircraft_count", "2"},
+        {"set.aircraft_in_use", "0"},
+        {"set.aircraft_used_before", "1"},
+        {"aircraft_list.index", "1"},
         {"dfu.version", "\"0.4.0+1\""},
         {"register.server_nonce",
          "\"" + hex_text(ConstByteSpan(kServerNonce.data(), kServerNonce.size())) + "\""},
@@ -462,6 +477,24 @@ std::string with_every_key(const names::Frame& frame,
     return json + "}";
 }
 
+std::vector<std::string> set_frames(const names::Frame& frame,
+                                    const std::map<std::string, std::string>& values,
+                                    uint32_t revision) {
+    std::string legacy = "{\"command\":\"set\"";
+    for (int i = 0; i < frame.count; i++) {
+        const names::Key& key = frame.keys[i];
+        if (key.number == link::kCommandKey || kAircraftOperationKeys.count(key.name) > 0) continue;
+        const std::string name = std::string("set.") + key.name;
+        REQUIRE_MESSAGE(values.count(name) == 1, "no sample for ", name);
+        legacy += ",\"" + std::string(key.name) + "\":" + values.at(name);
+    }
+    const std::string set =
+        "{\"command\":\"set\",\"aircraft_revision\":" + std::to_string(revision);
+    return {legacy + "}", set + ",\"edit_aircraft\":1,\"callsign\":\"F-JXYZ\"}",
+            set + ",\"add_aircraft\":true,\"use_aircraft\":2}", set + ",\"use_aircraft\":1}",
+            set + ",\"delete_aircraft\":1}"};
+}
+
 events::RxFrame with_a_foreign_key(const names::Frame& frame) {
     uint32_t foreign = 1;
     if (frame.sender == names::Sender::Host)
@@ -490,18 +523,27 @@ TEST_CASE("link registry: the unit reads every key a host frame may carry, and r
     unit.rig.platform.random().queue(kUnitNonce);
     unit.rig.platform.random().queue(kUnitNonce);
     const std::map<std::string, std::string> values = samples(unit);
+    go::Aircraft second{};
+    second.aircraft_address = 0x3C0001;
+    REQUIRE(go::add_aircraft(unit.rig.product.settings(), second, false) == Status::Ok);
+    const uint32_t revision = go::aircraft_revision(unit.rig.product.settings());
     for (const names::Frame& frame : names::kFrames) {
         if (frame.sender == names::Sender::Unit || !on_a_phone_endpoint(frame)) continue;
         const Answer* answer = answer_to(frame);
         REQUIRE_MESSAGE(answer != nullptr, "no answer for ", std::string(frame.command));
-        const std::string json = with_every_key(frame, values);
-        CAPTURE(json);
-
-        size_t before = unit.rig.platform.link().sent.size();
-        unit.say(frame.endpoint, json);
-        taxi(unit.rig, 3);
-        CHECK(unit.answered(before, answer->endpoint, answer->reads));
-        if (answer->reads.find("\"pending\":true") != std::string::npos) unit.outwait_prompt();
+        const std::vector<std::string> jsons =
+            std::string(frame.command) == "set"
+                ? set_frames(frame, values, revision)
+                : std::vector<std::string>{with_every_key(frame, values)};
+        size_t before = 0;
+        for (const std::string& json : jsons) {
+            CAPTURE(json);
+            before = unit.rig.platform.link().sent.size();
+            unit.say(frame.endpoint, json);
+            taxi(unit.rig, 3);
+            CHECK(unit.answered(before, answer->endpoint, answer->reads));
+            if (answer->reads.find("\"pending\":true") != std::string::npos) unit.outwait_prompt();
+        }
 
         before = unit.rig.platform.link().sent.size();
         unit.rig.platform.link().push_rx(with_a_foreign_key(frame));

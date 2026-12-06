@@ -56,7 +56,7 @@ TEST_CASE("flight log: a takeoff opens a session, a landing closes it, the groun
 TEST_CASE("flight log: a paraglider soaring at walking pace is logged, and its landing closes it") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
-    rig.settings().aircraft_type = 7;
+    rig.settings().flown().aircraft_type = 7;
 
     taxi(rig, 30);
     REQUIRE_FALSE(rig.product.flight_log().recording());

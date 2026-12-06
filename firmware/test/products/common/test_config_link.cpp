@@ -89,7 +89,7 @@ struct LinkRig {
     }
 };
 
-constexpr size_t kWiderThanTheLinkBuffer = 100;
+constexpr size_t kWiderThanTheLinkBuffer = common::ConfigLinkService::kBlobBytes + 1;
 
 }
 
@@ -124,7 +124,7 @@ TEST_CASE("config link: the Go's store writes no blob into a buffer narrower tha
     go::Settings settings = go::defaults();
     const go::SettingsStore store{settings, identity::Activation{}, kNoOwnTransponder,
                                   kNothingAboard};
-    uint8_t blob[64]{};
+    uint8_t blob[common::ConfigLinkService::kBlobBytes]{};
 
     CHECK(store.to_blob(blob, go::blob_size() - 1) == 0);
     CHECK(store.to_blob(blob, sizeof(blob)) == go::blob_size());

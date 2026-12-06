@@ -12,21 +12,17 @@
 #include "core/radio/log.h"
 #include "core/traffic/callsigns.h"
 #include "core/traffic/versions.h"
-#include "products/common/traffic_settings.h"
 #include "products/skyblip_go/own_flarm.h"
+#include "products/skyblip_go/settings.h"
 #include "runtime/service.h"
 
 namespace skyblip::go {
 
 class TrafficService : public runtime::Service {
    public:
-    TrafficService(runtime::Context& context, bus::RfQueue& rf, common::TrafficSettings settings,
-                   const uint32_t& flarm_id, traffic::VersionTable& versions)
-        : runtime::Service(context),
-          rf_(rf),
-          settings_(settings),
-          flarm_id_(flarm_id),
-          versions_(versions) {}
+    TrafficService(runtime::Context& context, bus::RfQueue& rf, const Settings& settings,
+                   traffic::VersionTable& versions)
+        : runtime::Service(context), rf_(rf), settings_(settings), versions_(versions) {}
 
     void tick(uint32_t now_ms) override;
     uint32_t due_in_ms(uint32_t now_ms) const override;
@@ -56,8 +52,7 @@ class TrafficService : public runtime::Service {
     protocol::AdslUplink uplink_codec_{};
     protocol::AlptasReceiver alptas_receiver_{};
     bus::RfQueue& rf_;
-    common::TrafficSettings settings_;
-    const uint32_t& flarm_id_;
+    const Settings& settings_;
     traffic::VersionTable& versions_;
     OwnFlarm own_flarm_{};
 };

@@ -73,6 +73,15 @@ constexpr bool on_the_wire(power::Switch value) {
     return false;
 }
 
+constexpr bool on_the_wire(go::RadarPlot value) {
+    switch (value) {
+        case go::RadarPlot::All:
+        case go::RadarPlot::ToScale:
+            return true;
+    }
+    return false;
+}
+
 constexpr bool on_the_wire(go::Units value) {
     switch (value) {
         case go::Units::Nautical:
@@ -400,6 +409,10 @@ static_assert(on_the_wire(ports::PanelDrive::Standard), "panel_drive");
 static_assert(code(power::Switch::Button) == 0, "power_switch button");
 static_assert(code(power::Switch::Cable) == 1, "power_switch cable");
 static_assert(on_the_wire(power::Switch::Button), "power_switch");
+
+static_assert(code(go::RadarPlot::All) == 0, "plot all");
+static_assert(code(go::RadarPlot::ToScale) == 1, "plot to_scale");
+static_assert(on_the_wire(go::RadarPlot::All), "plot");
 
 static_assert(code(go::Units::Nautical) == 0, "units nautical");
 static_assert(code(go::Units::Metric) == 1, "units metric");

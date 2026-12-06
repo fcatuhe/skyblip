@@ -24,6 +24,7 @@ class ConfigLinkService : public runtime::Service {
     static constexpr const char* kUpdateKey = "update";
     static constexpr const char* kPriorSettingsKey = "settings.prior";
     static constexpr const char* kReportKey = "install.report";
+    static constexpr size_t kBlobBytes = timing::DurableWriteWindow::kSettingsBlobBytes;
 
     ConfigLinkService(runtime::Context& context, SettingsStore& store,
                       const power::CutoffMonitor& power, const char* product_name,
@@ -82,7 +83,6 @@ class ConfigLinkService : public runtime::Service {
     void publish_link();
 
     static constexpr uint32_t kAdvertiseRetryPeriodMs = 1000;
-    static constexpr size_t kBlobBytes = 64;
 
     void drain_link_events(uint32_t now_ms);
     void take_request(uint32_t now_ms);

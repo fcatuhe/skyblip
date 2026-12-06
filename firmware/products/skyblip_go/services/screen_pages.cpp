@@ -13,6 +13,7 @@
 #include "products/skyblip_go/pages/bravo_log.h"
 #include "products/skyblip_go/pages/installing.h"
 #include "products/skyblip_go/pages/no_tx.h"
+#include "products/skyblip_go/pages/settings_changes.h"
 #include "products/skyblip_go/self_test_parts.h"
 #include "products/skyblip_go/services/screen.h"
 #include "protocols/common/geometry.h"
@@ -49,6 +50,15 @@ MarkLines marks_lines(Page page) {
 }
 
 void ScreenService::draw_prompt(uint32_t now_ms) {
+    if (prompt_ == common::Pending::Set) {
+        const std::optional<AircraftChange> change =
+            aircraft_change(settings_, config_.pending_set());
+        if (change) {
+            draw_aircraft_confirm(framebuffer_, *change, config_.prompt_trusts_browser(),
+                                  config_.prompt_seconds_left(now_ms));
+            return;
+        }
+    }
     ConfirmSnapshot snapshot;
     snapshot.title = common::pending_title(prompt_);
     snapshot.detail = config_.prompt_detail();
@@ -62,7 +72,15 @@ void ScreenService::draw_menu_page(uint32_t now_ms) {
         ClearSnapshot clear;
         clear.title = menu_row_label(editor_.field());
         clear.text = editor_.text();
-        if (editor_.field() == MenuRow::FlarmId) clear.owner = kFlarmClearOwner;
+        if (editor_.field() == MenuRow::FlarmId) clear.lines = kFlarmClearLines;
+        if (editor_.field() == MenuRow::Delete) {
+            clear.text = editor_.name();
+            clear.text_scale =
+                text_cells(clear.text) > kCallsignCharacters ? kMenuScale : kCallsignScale;
+            clear.lines = kDeleteClearLines;
+            clear.line_count = 2;
+            clear.verb = kDeleteVerb;
+        }
         drawn_.clearing = true;
         clear.seconds_left = editor_.clear_seconds_left(now_ms);
         draw_clear(framebuffer_, clear);
@@ -74,6 +92,7 @@ void ScreenService::draw_menu_page(uint32_t now_ms) {
         field.text = editor_.text();
         field.cursor = editor_.cursor();
         field.clears = callsign_press_clears(field.text, field.cursor);
+        if (editor_.refusal() == MenuEditor::Refusal::Taken) field.taken_by = editor_.name();
         if (editor_.field() == MenuRow::AircraftAddress) {
             field.heard = comms::address_of(context_.state.own_transponder);
             field.heard_text = kOwnTransponderText;
@@ -89,11 +108,14 @@ void ScreenService::draw_menu_page(uint32_t now_ms) {
     MenuSnapshot snapshot;
     snapshot.page = editor_.page();
     snapshot.values = menu_values();
-    snapshot.focus = editor_.focus();
-    snapshot.aircraft = editor_.aircraft();
-    snapshot.flarm = editor_.flarm();
-    if (snapshot.aircraft) drawn_.detected = snapshot.values.detected;
-    if (snapshot.flarm) drawn_.flarm = snapshot.values.flarm;
+    snapshot.focus = editor_.focus(settings_);
+    snapshot.focus_index = editor_.focus_index();
+    snapshot.submenu = editor_.submenu();
+    snapshot.drafting = editor_.drafting();
+    if (snapshot.submenu == Submenu::AircraftEditor) {
+        if (snapshot.focus == MenuRow::Detected) drawn_.detected = snapshot.values.detected;
+        if (snapshot.focus == MenuRow::FlarmHeard) drawn_.flarm = snapshot.values.flarm;
+    }
     draw_menu(framebuffer_, snapshot);
 }
 
@@ -125,6 +147,7 @@ void ScreenService::render(uint32_t now_ms) {
     }
     if (notice_) {
         drawn_.notice = true;
+        drawn_.offer = notice_shown(settings_, notice_offer());
         switch (notice_kind_) {
             case Notice::BravoForgot: draw_bravo_forgot_notice(framebuffer_); break;
             case Notice::BravoAsks:
@@ -132,11 +155,11 @@ void ScreenService::render(uint32_t now_ms) {
                                                                   BravoService::kAnswerCeilingMs));
                 break;
             case Notice::NewAircraft:
-                draw_aircraft_notice(framebuffer_, noticed_aircraft_,
+                draw_aircraft_notice(framebuffer_, noticed_aircraft_, notice_offer(), settings_,
                                      seconds_left(notice_since_ms_, now_ms, notice_ceiling_ms()));
                 break;
             case Notice::NewFlarm:
-                draw_flarm_notice(framebuffer_, noticed_flarm_,
+                draw_flarm_notice(framebuffer_, noticed_flarm_, notice_offer(), settings_,
                                   seconds_left(notice_since_ms_, now_ms, notice_ceiling_ms()));
                 break;
         }
@@ -185,6 +208,9 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.bearingless_count = bearingless.shown;
             snapshot.bearingless_more = bearingless.more;
             snapshot.bearingless = bearingless_rows_;
+            char aircraft[kAircraftNameBytes];
+            aircraft_name(aircraft, settings.flown());
+            snapshot.aircraft = aircraft;
             int count = 0;
             if (plotted) {
                 const model::Ownship own_now = flight::carried_to(*plotted, now_ms);
@@ -289,7 +315,7 @@ void ScreenService::render(uint32_t now_ms) {
             now.parts = self_test_now();
             now.address = context_.state.activation.address();
             now.aircraft_address_warning =
-                bravo_.aircraft_address_warning().stands(settings.aircraft_address);
+                bravo_.aircraft_address_warning().stands(settings.flown().aircraft_address);
             now.bravo = context_.state.bravo;
             now.bravo_link = bravo_.link();
             now.bravo_tag = events::bluetooth_tag(settings.bravo);
@@ -351,10 +377,10 @@ void ScreenService::render(uint32_t now_ms) {
         case Page::Status:
         default: {
             StatusSnapshot snapshot;
-            snapshot.address =
-                settings::on_air(context_.state.activation.address(), settings.aircraft_address)
-                    .address;
-            snapshot.callsign = settings.callsign;
+            snapshot.address = settings::on_air(context_.state.activation.address(),
+                                                settings.flown().aircraft_address)
+                                   .address;
+            snapshot.callsign = settings.flown().callsign;
             snapshot.fix_valid = own.fix_valid;
             snapshot.utc_valid = own.utc_valid;
             snapshot.transmitting = context_.state.transmit.on_air();

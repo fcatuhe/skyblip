@@ -44,10 +44,9 @@ struct StampRig {
     bus::State state{};
     diagnostics::Recorder recorder{};
     runtime::Context context{roles, bus, state, recorder};
-    uint32_t aircraft_address{};
-    uint32_t flarm_id{};
+    go::Settings settings{};
     traffic::VersionTable versions{};
-    go::TrafficService traffic{context, bus.rf, aircraft_address, flarm_id, versions};
+    go::TrafficService traffic{context, bus.rf, settings, versions};
 
     StampRig() {
         roles.capabilities = ports::Capability::Rf;

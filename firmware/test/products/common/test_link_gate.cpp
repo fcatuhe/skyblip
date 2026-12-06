@@ -184,13 +184,13 @@ TEST_CASE("product: a set with no fix since boot is confirmed by a press and sto
     rig.press();
     rig.run(rig.now_ms, rig.now_ms + 2000);
     CHECK(rig.config().pending() == common::Pending::None);
-    CHECK(std::strcmp(rig.product.settings().callsign, "F-JXYZ") == 0);
-    uint8_t blob[64];
+    CHECK(std::strcmp(rig.product.settings().flown().callsign, "F-JXYZ") == 0);
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     size_t count = 0;
     REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), count) == Status::Ok);
     go::Settings stored{};
     REQUIRE(go::from_blob(blob, count, stored) == Status::Ok);
-    CHECK(std::strcmp(stored.callsign, "F-JXYZ") == 0);
+    CHECK(std::strcmp(stored.flown().callsign, "F-JXYZ") == 0);
 }
 
 TEST_CASE("product: a set sent in flight never puts a prompt over the radar") {
