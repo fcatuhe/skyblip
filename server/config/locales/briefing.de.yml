@@ -106,8 +106,10 @@ de:
         power_run: Stromverbrauch
         flight_run: Flug
         mode_s: "Mode S"
+        screen: "Bildschirmtest"
       hint: "Vollständig zeichnet alle Datentypen auf. Stromverbrauch erfasst Verbrauch und Sendezeitanteil. Flug erfasst dieselben Daten bei laufender Flugzeituhr. Bestätigen Sie den Start am Gerät. Die Aufzeichnung läuft von selbst, bis Sie sie stoppen."
       hint_mode_s: "Mode S zeichnet den Pegel jedes 1090-MHz-Telegramms mit der Entfernung des sendenden Luftfahrzeugs auf, sobald ADS-B es ortet, und läuft im Flug weiter. Starten Sie es am Boden vor dem Abflug."
+      hint_screen: "Der Bildschirmtest prüft, wie der Bildschirm Schwarz hält. Etwa 3 Minuten lang liest er die Einstellungen des Bildschirms und zeigt dann einen schwarzen Block, der auf fünf Arten angesteuert wird. Halten Sie das Gerät still und bewerten Sie jede Art unten. Er zeichnet weder Position noch Verkehr auf, endet von selbst, und diese Seite sendet ihn, sobald alle fünf bewertet sind."
       arm: Aufzeichnung vorbereiten
       stop: Aufzeichnung stoppen
       idle: Keine Aufzeichnung aktiv.
@@ -128,6 +130,15 @@ de:
       empty: Auf dem Gerät ist keine Aufzeichnung gespeichert.
       not_sent: "Die Aufzeichnung konnte nicht gesendet werden: %{detail}. Versuchen Sie es später erneut."
       not_read: "Die Aufzeichnung konnte nicht vom Gerät gelesen werden (%{detail}). Versuchen Sie es erneut."
+      screen_running: "Der Bildschirmtest läuft, Start: %{since}. Halten Sie das Gerät still."
+      screen_electrical: "Das Gerät liest die Einstellungen des Bildschirms. Der Bildschirm ändert sich noch nicht."
+      screen_on_glass: "Jetzt auf dem Bildschirm: %{way}. Wenn der Zähler 20 erreicht, bewerten Sie, wie der schwarze Block aussieht."
+      screen_done: "Der Bildschirmtest ist beendet. Bewerten Sie, wie der schwarze Block am Ende jeder Art aussah."
+      screen_send_hint: "Diese Seite sendet den Bildschirmtest an skyBlip, sobald er endet und alle fünf Arten bewertet sind. Er enthält weder Position noch Verkehr. Wir speichern ihn %{run} lang. Danach löschen wir ihn."
+      screen_scores:
+        black: "Noch schwarz"
+        grey: "Grau"
+        gone: "Verschwunden"
     report:
       title: Bericht senden
       hint: "Sendet die Zähler des Geräts ohne Position und Adresse an skyBlip. Nutzen Sie die Funktion, wenn das Gerät nicht wie erwartet funktioniert."
@@ -492,6 +503,8 @@ de:
       cancelled: Am Gerät abgelehnt. Nichts wurde geändert.
       refused_on_device: Am Gerät abgelehnt. Nichts wurde geändert.
       prompt_pending: Das Gerät zeigt bereits eine Anfrage. Antworten Sie darauf oder warten Sie dreißig Sekunden.
+      screen_test_armed: "Der Bildschirmtest läuft. Der Bildschirm flackert etwa 3 Minuten lang. Halten Sie das Gerät still."
+      alarm: "Am Gerät steht ein Alarm an. Bestätigen Sie ihn und starten Sie den Bildschirmtest erneut."
     browsers_notices:
       invalid: Das Gerät konnte den zu entfernenden Browser nicht erkennen. Laden Sie die Seite neu und versuchen Sie es erneut.
       unknown_browser: Das Gerät vertraut diesem Browser nicht mehr.

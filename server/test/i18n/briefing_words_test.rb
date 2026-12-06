@@ -12,7 +12,7 @@ class BriefingWordsTest < ActiveSupport::TestCase
     probation reverted image_refused settings_prior settings_defaults went_dark_flat imu_writing not_activated
   ].freeze
   NEVER_SENT = %w[out_of_range].freeze
-  CAPTURE_NOTICES = %w[capture_armed capture_stopped expired cancelled prompt_pending refused_on_device].freeze
+  CAPTURE_NOTICES = %w[capture_armed capture_stopped screen_test_armed expired cancelled prompt_pending refused_on_device].freeze
   SET_REFUSALS = %w[in_flight low_power expired cancelled prompt_pending refused_on_device small_mtu unknown_command out_of_range not_own_transponder not_own_flarm set_on_go].freeze
   PROMPT_REFUSALS = %w[expired cancelled prompt_pending refused_on_device claimed small_mtu].freeze
   SERVER_REFUSALS = %w[invalid unknown_server_key expired bad_signature other_key revoked_key daily_cap network_cap no_serial rate_limited unreachable failed].freeze

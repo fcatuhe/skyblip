@@ -33,12 +33,12 @@ module BriefingHelper
 
   def capture_profile_names(slug)
     names = t("briefing.capture.profile_names")
-    slug.start_with?("bravo-") ? names : names.except(:mode_s)
+    slug.start_with?("bravo-") ? names.except(:screen) : names.except(:mode_s)
   end
 
   def capture_hint(slug)
     hints = [ t("briefing.capture.hint") ]
-    hints << t("briefing.capture.hint_mode_s") if slug.start_with?("bravo-")
+    hints << (slug.start_with?("bravo-") ? t("briefing.capture.hint_mode_s") : t("briefing.capture.hint_screen"))
     hints.join(" ")
   end
 

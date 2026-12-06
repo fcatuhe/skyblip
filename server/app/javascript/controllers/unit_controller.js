@@ -23,7 +23,8 @@ export default class extends Controller {
   static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerAction", "offline", "lastRead", "connect", "reconnect",
                     "settings", "fields", "default", "setOnGo", "heard", "heardText", "heardChanges", "heardRows", "heardUse", "flarmHeard", "flarmHeardText", "flarmHeardUse", "save", "reset", "settingsMessage", "firmwareRow", "firmware", "terminalRow",
                     "capture", "captureState", "captureFields", "captureProfile", "captureArm", "captureStop", "captureMessage",
-                    "captureSendSection", "captureSend", "captureProgress", "captureProgressBar", "captureProgressText", "captureSendMessage",
+                    "captureSendSection", "captureSendHint", "captureSend", "captureProgress", "captureProgressBar", "captureProgressText", "captureSendMessage",
+                    "screenTest", "screenTestState", "screenWays",
                     "report", "reportMessage",
                     "forgetDialog", "forgetQuestion", "browsers", "browserList", "browsersMessage", "forgetOthers"]
   static values = { slug: String, home: String, activation: String }
@@ -119,6 +120,10 @@ export default class extends Controller {
 
   sendCapture() {
     return this.captureCard.send()
+  }
+
+  scoreScreen({ params: { way }, target }) {
+    this.captureCard.score(way, target.value)
   }
 
   render() {

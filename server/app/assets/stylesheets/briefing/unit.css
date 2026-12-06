@@ -177,6 +177,23 @@
   .unit-capture,
   .unit-browsers { margin-block-start: var(--space-s); }
   .unit-capture-send { display: grid; gap: var(--space-s); }
+  .unit-capture-screen { display: grid; gap: var(--space-s); }
+  .unit-capture-screen[hidden] { display: none; }
+  .unit-capture-screen > .unit-label { margin: 0; }
+  .unit-screen-ways { display: grid; border-block-start: 1px solid var(--card-border); }
+  .unit-screen-way {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-inline-m);
+    margin: 0;
+    padding: var(--space-xs) 0;
+    border: 0;
+    border-block-end: 1px solid var(--card-border);
+    font-size: var(--text-s);
+  }
+  .unit-screen-way legend { float: inline-start; min-inline-size: 7em; padding: 0; font-family: var(--font-mono); font-weight: 700; }
+  .unit-screen-way.is-current legend { color: var(--sky-deep); }
 
   .unit-fields {
     display: grid;
