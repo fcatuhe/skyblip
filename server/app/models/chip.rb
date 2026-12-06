@@ -1,7 +1,8 @@
 class Chip
   SIZES = {
     normal: { font_size: 22, weight: :bold, height: 30, padding: 14 },
-    small: { font_size: 14.96, weight: :regular, height: 20, padding: 8 }
+    small: { font_size: 14.96, weight: :regular, height: 20, padding: 8 },
+    diagram: { font_size: 13.5, weight: :bold, height: 20, padding: 7 }
   }.freeze
   CAP_HEIGHT = 0.734
   INTER_ADVANCES_PER_MILLE_EM = {

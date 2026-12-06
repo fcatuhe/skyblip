@@ -15,6 +15,14 @@ class ChipTest < ActiveSupport::TestCase
     assert_equal text_svg.to_i, Chip::SIZES.dig(:normal, :font_size)
   end
 
+  test "a diagram chip measures its label at the diagrams' text size on the widest screens" do
+    stylesheets = Rails.root.join("app/assets/stylesheets")
+    text_xs = stylesheets.join("_global.css").read[/--text-xs:\s*([\d.]+)rem/, 1].to_f
+    widest_root = stylesheets.join("base.css").read.scan(/html \{ font-size: ([\d.]+)%; \}/).flatten.map(&:to_f).max
+
+    assert_in_delta text_xs * 16 * widest_root / 100, Chip::SIZES.dig(:diagram, :font_size), 0.01
+  end
+
   test "baseline puts the centre of the capitals on the middle of the pill" do
     chip = Chip.new(label: "FLARM")
     cap_centre = chip.baseline(40) - Chip::CAP_HEIGHT * 22 / 2
