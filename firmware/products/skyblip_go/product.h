@@ -286,8 +286,9 @@ class Product {
 
     common::PowerService power_{context_, settings_.battery_offset_mv,
                                 pack_of(identity::Variant::Standard)};
-    static_assert(blob_size() <= common::ConfigLinkService::kBlobBytes,
-                  "the settings blob fits the store's buffer");
+    static_assert(blob_size() <= common::ConfigLinkService::kSettingsBlobBytes &&
+                      list_blob_size() <= common::ConfigLinkService::kBlobBytes,
+                  "each record fits the store's buffer for it");
     SettingsStore settings_store_{settings_, state_.activation, state_.own_transponder,
                                   state_.aboard, roles_.capabilities};
     common::ConfigLinkService config_link_{

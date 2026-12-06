@@ -10,6 +10,10 @@
 
 namespace skyblip::common {
 
+constexpr int kSettingsRecord = 0;
+constexpr int kListRecord = 1;
+constexpr int kMostRecords = 2;
+
 class SettingsStore {
    public:
     virtual ~SettingsStore() = default;
@@ -22,9 +26,11 @@ class SettingsStore {
     virtual std::optional<uint32_t> aircraft_revision() const { return std::nullopt; }
     virtual void write_aircraft_fields(cbor::Writer&, uint32_t) const {}
     virtual void restore_defaults() = 0;
-    virtual uint8_t blob_version() const = 0;
-    virtual Status adopt(const uint8_t* blob, size_t blob_bytes) = 0;
-    virtual size_t to_blob(uint8_t* out, size_t capacity) const = 0;
+    virtual int record_count() const { return 1; }
+    virtual bool needs(int) const { return false; }
+    virtual uint8_t blob_version(int record) const = 0;
+    virtual Status adopt(int record, const uint8_t* blob, size_t blob_bytes) = 0;
+    virtual size_t to_blob(int record, uint8_t* out, size_t capacity) const = 0;
 };
 
 }

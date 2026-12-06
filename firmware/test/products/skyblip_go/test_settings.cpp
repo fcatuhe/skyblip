@@ -356,10 +356,10 @@ TEST_CASE(
     CHECK(apply_patch(settings, "{\"aircraft_address\":16777214}") == Status::Ok);
     CHECK(settings.flown().aircraft_address == 0xFFFFFEu);
 
-    uint8_t blob[blob_size()];
-    to_blob(settings, blob, sizeof(blob));
+    uint8_t blob[list_blob_size()];
+    list_to_blob(settings, blob, sizeof(blob));
     Settings loaded;
-    REQUIRE(from_blob(blob, blob_size(), loaded) == Status::Ok);
+    REQUIRE(list_from_blob(blob, list_blob_size(), loaded) == Status::Ok);
     CHECK(loaded.flown().aircraft_address == 0xFFFFFEu);
 
     CHECK(apply_patch(settings, "{\"aircraft_address\":0}") == Status::Ok);
@@ -438,10 +438,10 @@ TEST_CASE("settings: the FLARM ID is stored, and a new unit ships with none" *
     CHECK(apply_patch(settings, "{\"flarm_id\":14488116}") == Status::Ok);
     CHECK(settings.flown().flarm_id == 0xDD1234u);
 
-    uint8_t blob[blob_size()];
-    to_blob(settings, blob, sizeof(blob));
+    uint8_t blob[list_blob_size()];
+    list_to_blob(settings, blob, sizeof(blob));
     Settings loaded;
-    REQUIRE(from_blob(blob, blob_size(), loaded) == Status::Ok);
+    REQUIRE(list_from_blob(blob, list_blob_size(), loaded) == Status::Ok);
     CHECK(loaded.flown().flarm_id == 0xDD1234u);
 
     CHECK(apply_patch(settings, "{\"flarm_id\":16777216}") == Status::OutOfRange);

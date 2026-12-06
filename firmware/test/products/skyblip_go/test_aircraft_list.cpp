@@ -212,13 +212,40 @@ TEST_CASE("aircraft list: a version 18 blob comes up as one aircraft in use, eve
     CHECK(validate(out) == Status::Ok);
 }
 
-TEST_CASE("aircraft list: the list survives the blob, its order and use order with it") {
+TEST_CASE("aircraft list: the list survives its own record, its order and use order with it") {
     Settings settings = three_aircraft();
     use_aircraft(settings, 2);
+    settings.alarm = Alarm::Soft;
+    uint8_t list[list_blob_size()];
+    list_to_blob(settings, list, sizeof(list));
     uint8_t blob[blob_size()];
     to_blob(settings, blob, sizeof(blob));
     Settings out;
     REQUIRE(from_blob(blob, sizeof(blob), out) == Status::Ok);
+    CHECK(out.aircraft_count == 1);
+    REQUIRE(list_from_blob(list, sizeof(list), out) == Status::Ok);
     CHECK(out == settings);
     CHECK(aircraft_revision(out) == aircraft_revision(settings));
+}
+
+TEST_CASE("aircraft list: the settings record carries no aircraft, the list record no setting" *
+          doctest::test_suite("main")) {
+    Settings settings = three_aircraft();
+    settings.units = Units::Metric;
+    uint8_t blob[blob_size()];
+    to_blob(settings, blob, sizeof(blob));
+    Settings device = defaults();
+    REQUIRE(from_blob(blob, sizeof(blob), device) == Status::Ok);
+    CHECK(device.units == Units::Metric);
+    CHECK(device.aircraft_count == 1);
+    CHECK(device.flown() == Aircraft{});
+
+    uint8_t list[list_blob_size()];
+    list_to_blob(settings, list, sizeof(list));
+    Settings listed = defaults();
+    REQUIRE(list_from_blob(list, sizeof(list), listed) == Status::Ok);
+    CHECK(listed.units == Units::Nautical);
+    CHECK(listed.aircraft_count == 3);
+    CHECK(carries_aircraft(kBlobVersionBeforeAircraftList));
+    CHECK_FALSE(carries_aircraft(kBlobVersion));
 }

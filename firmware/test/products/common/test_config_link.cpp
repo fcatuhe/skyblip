@@ -50,9 +50,9 @@ struct WideSettings : common::SettingsStore {
     Status describe_changes(const cbor::Reader&, char*, int) const override { return Status::Ok; }
 
     void restore_defaults() override {}
-    uint8_t blob_version() const override { return 1; }
-    Status adopt(const uint8_t*, size_t) override { return Status::Crc; }
-    size_t to_blob(uint8_t*, size_t) const override { return reported_bytes; }
+    uint8_t blob_version(int) const override { return 1; }
+    Status adopt(int, const uint8_t*, size_t) override { return Status::Crc; }
+    size_t to_blob(int, uint8_t*, size_t) const override { return reported_bytes; }
 
     size_t reported_bytes;
 };
@@ -89,11 +89,13 @@ struct LinkRig {
     }
 };
 
-constexpr size_t kWiderThanTheLinkBuffer = common::ConfigLinkService::kBlobBytes + 1;
+constexpr size_t kWiderThanTheLinkBuffer = common::ConfigLinkService::kSettingsBlobBytes + 1;
 
 }
 
-TEST_CASE("config link: a blob wider than the link's buffer is a failed write, never written") {
+TEST_CASE(
+    "config link: a settings blob wider than a shipped image reads is a failed write, never "
+    "written") {
     LinkRig rig{kWiderThanTheLinkBuffer};
     rig.change_and_flush();
 
@@ -126,6 +128,8 @@ TEST_CASE("config link: the Go's store writes no blob into a buffer narrower tha
                                   kNothingAboard};
     uint8_t blob[common::ConfigLinkService::kBlobBytes]{};
 
-    CHECK(store.to_blob(blob, go::blob_size() - 1) == 0);
-    CHECK(store.to_blob(blob, sizeof(blob)) == go::blob_size());
+    CHECK(store.to_blob(common::kSettingsRecord, blob, go::blob_size() - 1) == 0);
+    CHECK(store.to_blob(common::kSettingsRecord, blob, sizeof(blob)) == go::blob_size());
+    CHECK(store.to_blob(common::kListRecord, blob, go::list_blob_size() - 1) == 0);
+    CHECK(store.to_blob(common::kListRecord, blob, sizeof(blob)) == go::list_blob_size());
 }

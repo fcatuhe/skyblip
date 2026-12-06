@@ -99,21 +99,41 @@ class SettingsStore : public common::SettingsStore {
         return next != settings_;
     }
 
-    void restore_defaults() override { settings_ = fitted(defaults()); }
+    void restore_defaults() override {
+        settings_ = fitted(defaults());
+        list_in_settings_ = false;
+    }
 
-    uint8_t blob_version() const override { return kBlobVersion; }
+    int record_count() const override { return common::kMostRecords; }
 
-    Status adopt(const uint8_t* blob, size_t blob_bytes) override {
-        Settings loaded;
-        const Status read = from_blob(blob, blob_bytes, loaded);
-        if (is_ok(read)) settings_ = fitted(loaded);
+    bool needs(int record) const override {
+        return record == common::kListRecord && !list_in_settings_;
+    }
+
+    uint8_t blob_version(int record) const override {
+        return record == common::kListRecord ? kListBlobVersion : kBlobVersion;
+    }
+
+    Status adopt(int record, const uint8_t* blob, size_t blob_bytes) override {
+        Settings loaded = settings_;
+        const bool list = record == common::kListRecord;
+        const Status read =
+            list ? list_from_blob(blob, blob_bytes, loaded) : from_blob(blob, blob_bytes, loaded);
+        if (!is_ok(read)) return read;
+        settings_ = fitted(loaded);
+        if (!list) list_in_settings_ = carries_aircraft(settings::blob_version(blob));
         return read;
     }
 
-    size_t to_blob(uint8_t* out, size_t capacity) const override {
-        if (capacity < blob_size()) return 0;
-        go::to_blob(settings_, out, capacity);
-        return blob_size();
+    size_t to_blob(int record, uint8_t* out, size_t capacity) const override {
+        const bool list = record == common::kListRecord;
+        const size_t bytes = list ? list_blob_size() : blob_size();
+        if (capacity < bytes) return 0;
+        if (list)
+            list_to_blob(settings_, out, capacity);
+        else
+            go::to_blob(settings_, out, capacity);
+        return bytes;
     }
 
    private:
@@ -153,6 +173,7 @@ class SettingsStore : public common::SettingsStore {
     const std::optional<comms::OwnTransponderHeard>& own_transponder_;
     const std::optional<traffic::AboardHeard>& aboard_;
     const ports::Capabilities& fitted_;
+    bool list_in_settings_{false};
 };
 
 }

@@ -11,6 +11,7 @@
 #include "products/skyblip_go/settings.h"
 #include "test/support/menu_route.h"
 #include "test/support/product_rig.h"
+#include "test/support/stored_settings.h"
 
 using namespace skyblip;
 
@@ -86,11 +87,7 @@ inline void focus_on(Rig& rig, go::MenuRow row) {
 }
 
 inline bool stored_settings(Rig& rig, go::Settings& out) {
-    uint8_t blob[common::ConfigLinkService::kBlobBytes];
-    size_t count = 0;
-    if (rig.platform.key_value().read("settings", blob, sizeof(blob), count) != Status::Ok)
-        return false;
-    return go::from_blob(blob, count, out) == Status::Ok;
+    return stored_go_settings(rig.platform.key_value(), out);
 }
 
 }

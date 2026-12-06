@@ -12,6 +12,7 @@
 #include "test/support/frame_glass.h"
 #include "test/support/glass_text.h"
 #include "test/support/product_rig.h"
+#include "test/support/stored_settings.h"
 #include "test/support/update_rig.h"
 
 using namespace skyblip;
@@ -57,16 +58,17 @@ const go::SelfTestPart& storage_row(Rig& rig) {
 }
 
 struct NewerBlob {
-    uint8_t bytes[settings::blob_bytes(40)]{};
+    static constexpr size_t kPayload = go::kShippedSettingsReadBytes - settings::kBlobOverhead;
+    uint8_t bytes[settings::blob_bytes(kPayload)]{};
     NewerBlob() {
-        uint8_t payload[40];
+        uint8_t payload[kPayload];
         for (size_t i = 0; i < sizeof(payload); i++) payload[i] = static_cast<uint8_t>(0xA0 + i);
         settings::seal(go::kBlobVersion + 1, payload, sizeof(payload), bytes, sizeof(bytes));
     }
 };
 
 bool holds(Rig& rig, const char* key, const uint8_t* blob, size_t blob_bytes) {
-    uint8_t stored[64];
+    uint8_t stored[go::kShippedSettingsReadBytes];
     size_t count = 0;
     if (rig.platform.key_value().read(key, stored, sizeof(stored), count) != Status::Ok)
         return false;
@@ -621,11 +623,8 @@ TEST_CASE("product: a sector that lost a bit is written over, not kept as a newe
     CHECK(rig.product.config_link().settings_fallback() == settings::Fallback::Defaults);
 
     set_callsign_over_the_link(rig, "F-JABC");
-    uint8_t blob[common::ConfigLinkService::kBlobBytes];
-    size_t count = 0;
-    REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), count) == Status::Ok);
     go::Settings stored;
-    REQUIRE(go::from_blob(blob, count, stored) == Status::Ok);
+    REQUIRE(stored_go_settings(rig.platform.key_value(), stored));
     CHECK(std::string(stored.flown().callsign) == "F-JABC");
 }
 

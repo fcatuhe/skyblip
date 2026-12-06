@@ -215,7 +215,7 @@ TEST_CASE("flash window: the write counters are readable over the companion link
     CHECK(reply.find("\"writes\":1") != std::string::npos);
     CHECK(reply.find("\"forced\":0") != std::string::npos);
     CHECK(reply.find("\"worst_wait_ms\":") != std::string::npos);
-    CHECK(reply.find("\"budget_ms\":92") != std::string::npos);
+    CHECK(reply.find("\"budget_ms\":93") != std::string::npos);
     CHECK(reply.find("\"bound_ms\":3000") != std::string::npos);
 }
 

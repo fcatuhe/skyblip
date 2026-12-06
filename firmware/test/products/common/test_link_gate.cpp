@@ -9,6 +9,7 @@
 #include "runtime/tasks.h"
 #include "test/support/confirm_glass.h"
 #include "test/support/housekeeping_rig.h"
+#include "test/support/stored_settings.h"
 
 using namespace skyblip;
 
@@ -185,11 +186,8 @@ TEST_CASE("product: a set with no fix since boot is confirmed by a press and sto
     rig.run(rig.now_ms, rig.now_ms + 2000);
     CHECK(rig.config().pending() == common::Pending::None);
     CHECK(std::strcmp(rig.product.settings().flown().callsign, "F-JXYZ") == 0);
-    uint8_t blob[common::ConfigLinkService::kBlobBytes];
-    size_t count = 0;
-    REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), count) == Status::Ok);
     go::Settings stored{};
-    REQUIRE(go::from_blob(blob, count, stored) == Status::Ok);
+    REQUIRE(stored_go_settings(rig.platform.key_value(), stored));
     CHECK(std::strcmp(stored.flown().callsign, "F-JXYZ") == 0);
 }
 

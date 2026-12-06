@@ -77,6 +77,10 @@ struct Settings {
 };
 
 constexpr uint8_t kBlobVersion = 19;
+constexpr size_t kSettingsPayload = 20;
+constexpr size_t kShippedSettingsReadBytes = 64;
+constexpr uint8_t kListBlobVersion = 1;
+constexpr size_t kListPayload = 172;
 constexpr uint8_t kBlobVersionBeforeAircraftList = 18;
 constexpr uint8_t kBlobVersionBeforePanelDrive = 17;
 constexpr uint8_t kBlobVersionBeforeModeS = 16;
@@ -111,9 +115,16 @@ struct Heard {
     std::optional<uint32_t> own_flarm{};
 };
 
-constexpr size_t blob_size() { return settings::blob_bytes(sizeof(Settings)); }
+constexpr size_t blob_size() { return settings::blob_bytes(kSettingsPayload); }
+static_assert(blob_size() <= kShippedSettingsReadBytes,
+              "every shipped image reads the settings record into 64 bytes, so a revert finds it");
 void to_blob(const Settings& settings, uint8_t* out, size_t capacity);
 Status from_blob(const uint8_t* in, size_t length, Settings& out);
+bool carries_aircraft(uint8_t settings_version);
+
+constexpr size_t list_blob_size() { return settings::blob_bytes(kListPayload); }
+void list_to_blob(const Settings& settings, uint8_t* out, size_t capacity);
+Status list_from_blob(const uint8_t* in, size_t length, Settings& out);
 
 void write_config_fields(cbor::Writer& writer, const Settings& settings,
                          settings::AirAddress address);
