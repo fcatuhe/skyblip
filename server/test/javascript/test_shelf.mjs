@@ -57,7 +57,7 @@ test('the changelog follows the track of the image offered, and the unit\'s own 
 });
 
 test('an image the pilot picked stays picked on every page, and the newest one the page offers is not', async () => {
-  const updater = { state: { device: 'skyBlip Go 00012A', settings: {}, running: '0.2.0+1900', identity: { product: 'go' }, image: { key: DEVELOPMENT } }, clearImage() {}, choose() {} };
+  const updater = { state: { device: 'skyBlip Go 00012A', phase: 'ready', settings: {}, running: '0.2.0+1900', identity: { product: 'go' }, image: { key: DEVELOPMENT } }, clearImage() {}, choose() {} };
   const go = { updater, get state() { return updater.state; } };
   const newest = option('0.2.0+1950', DEVELOPMENT);
   Object.assign(newest.dataset, { kind: 'base', track: 'development', build: '0.2.0+1950' });
@@ -68,4 +68,66 @@ test('an image the pilot picked stays picked on every page, and the newest one t
   assert.equal(picked(go), true);
   await offerNewest(go, shelf(newest));
   assert.equal(picked(go), false);
+});
+
+const base = (build, key, track) => {
+  const image = option(build.split('+')[0], key);
+  Object.assign(image.dataset, { kind: 'base', track, build });
+  image.value = `data:,${build}`;
+  return image;
+};
+
+const linkedGo = () => {
+  const updater = {
+    state: { device: 'skyBlip Go 000001', phase: 'ready', settings: {}, running: '0.8.3+3246', identity: { product: 'go' }, image: { key: RELEASE, bootloaderKeys: [DEVELOPMENT, RELEASE] }, file: null },
+    clearImage() { this.state = { ...this.state, file: null }; },
+    async choose(bytes, name) { this.state = { ...this.state, file: { name: name.split(',').pop() } }; },
+  };
+  return { updater, record: {}, get state() { return updater.state; } };
+};
+
+const read = async () => new Uint8Array();
+const choose = (go, channel) => { go.record = { channel, chosenAt: 1, pending: true }; };
+
+test('a channel chosen after the page offered an image swaps the offer for that channel\'s newest', async () => {
+  const go = linkedGo();
+  const shelved = shelf(base('0.8.3+3246', RELEASE, 'release'), base('0.8.3+3347', DEVELOPMENT, 'development'));
+
+  await offerNewest(go, shelved);
+  assert.equal(go.state.file.name, '0.8.3+3246');
+  choose(go, 'development');
+  await offerNewest(go, shelved);
+  assert.equal(go.state.file.name, '0.8.3+3347');
+  assert.equal(offerNewest(go, shelved), null);
+});
+
+test('a channel whose newest needs the cable takes back the image the page offered', async () => {
+  const go = linkedGo();
+  go.updater.state = { ...go.state, image: { key: RELEASE, bootloaderKeys: [RELEASE] } };
+  const shelved = shelf(base('0.8.3+3246', RELEASE, 'release'), base('0.8.3+3347', DEVELOPMENT, 'development'));
+
+  await offerNewest(go, shelved);
+  assert.equal(go.state.file.name, '0.8.3+3246');
+  choose(go, 'development');
+  await offerNewest(go, shelved);
+  assert.equal(go.state.file, null);
+});
+
+test('an image the pilot picked stays when the channel changes', async () => {
+  const go = linkedGo();
+  const release = base('0.8.3+3246', RELEASE, 'release');
+  const shelved = shelf(release, base('0.8.3+3347', DEVELOPMENT, 'development'));
+
+  await pick(go, release, read);
+  choose(go, 'development');
+  assert.equal(offerNewest(go, shelved), null);
+  assert.equal(go.state.file.name, '0.8.3+3246');
+});
+
+test('a page whose shelf has not landed keeps the image another page offered', async () => {
+  const go = linkedGo();
+
+  await offerNewest(go, shelf(base('0.8.3+3246', RELEASE, 'release')));
+  assert.equal(offerNewest(go, shelf()), null);
+  assert.equal(go.state.file.name, '0.8.3+3246');
 });
