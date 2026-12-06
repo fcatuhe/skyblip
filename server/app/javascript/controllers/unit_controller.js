@@ -200,7 +200,7 @@ export default class extends Controller {
     this.#protocols(linked, state)
     const settling = !page && state?.image?.state === "probation"
     this.menuTarget.hidden = !unit || settling || (working && !(page && PROMPTS[state.task]))
-    this.disconnectTarget.hidden = !linked
+    this.disconnectTarget.hidden = !linked || settling || working
     this.reconnectTargets.forEach(button => (button.hidden = !state?.refusedOnDevice))
     this.#offline(unit, linked || state?.phase === "rebooting")
     const activated = page && linked && this.#activated()

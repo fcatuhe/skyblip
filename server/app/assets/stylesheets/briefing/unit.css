@@ -22,14 +22,14 @@
 
   .unit-head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: start;
     gap: var(--space-2xs) var(--space-inline-s);
   }
 
   .unit-facts,
   .unit-protocols {
-    grid-column: 1;
+    grid-column: 1 / span 2;
     margin: 0;
     font-size: var(--text-s);
     color: var(--ink-muted);
@@ -38,7 +38,8 @@
   .unit-facts:empty { display: none; }
   .unit-facts .is-airborne { color: var(--blip-text); font-weight: 700; }
 
-  .unit-menu { grid-column: 2; grid-row: 1 / span 2; position: relative; }
+  .unit-disconnect { grid-column: 2; grid-row: 1; align-self: center; }
+  .unit-menu { grid-column: 3; grid-row: 1 / span 2; position: relative; }
   .unit-menu summary {
     list-style: none;
     min-block-size: var(--tap);

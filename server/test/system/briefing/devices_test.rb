@@ -635,7 +635,6 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       click_button "Connect a device"
       assert_selector ".unit-protocols", text: "Radio protocols: ADS-L 0.1.0, ALP-TAS 0.1.0"
 
-      find(".unit-menu summary").click
       click_button "Disconnect"
       assert_selector ".unit-facts", text: "Not connected"
       assert_no_selector ".unit-protocols"
