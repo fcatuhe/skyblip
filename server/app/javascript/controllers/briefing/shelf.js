@@ -45,14 +45,19 @@ function older(option, { state }) {
 }
 
 export function offerNewest(unit, shelf, betas) {
-  const { device, settings, notice, file } = unit.state ?? {}
+  const { device, settings, notice, file, phase } = unit.state ?? {}
   if (!device) offered.delete(unit)
-  if (!device || !settings || notice || file || offered.get(unit) === device || taking.has(unit)) return null
-  const newest = planFor(unit, shelf, betas).offer
-  if (!newest) return null
-  offered.set(unit, device)
+  const last = offered.get(unit)
+  if (!device || !settings || notice || phase !== "ready" || taking.has(unit)) return null
+  if (file && (picked(unit) || last?.device !== device)) return null
+  const { target, offer } = planFor(unit, shelf, betas)
+  const value = offer?.value ?? null
+  if (!target || (last?.device === device && last.value === value)) return null
+  offered.set(unit, { device, value })
   picks.set(unit, false)
-  return take(unit, newest)
+  if (offer) return take(unit, offer)
+  if (file) unit.updater.clearImage()
+  return null
 }
 
 export function taken(unit) {

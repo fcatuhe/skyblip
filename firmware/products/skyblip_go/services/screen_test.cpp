@@ -74,6 +74,9 @@ void ScreenTest::tick(Glass& glass, uint32_t now_ms) {
         case Phase::WaitFinish:
             if (panel_->ready(now_ms)) finish_variant(now_ms);
             return;
+        case Phase::Hold:
+            if (now_ms - held_ms_ >= kHoldCeilingMs) go_on(now_ms);
+            return;
     }
 }
 
@@ -81,6 +84,15 @@ uint32_t ScreenTest::due_in_ms(uint32_t now_ms) const {
     if (phase_ != Phase::Partial || reached(now_ms, next_partial_ms_))
         return runtime::kServicePassCeilingMs;
     return std::max(runtime::kServicePassCeilingMs, next_partial_ms_ - now_ms);
+}
+
+void ScreenTest::go_on(uint32_t now_ms) {
+    if (!holding()) return;
+    if (++variant_ < kVariants) {
+        phase_ = Phase::Full;
+        return;
+    }
+    end(diagnostics::ScreenTestOutcome::Finished, now_ms);
 }
 
 void ScreenTest::end(diagnostics::ScreenTestOutcome outcome, uint32_t now_ms) {
@@ -188,11 +200,8 @@ void ScreenTest::finish_variant(uint32_t now_ms) {
     result_.span_ms = now_ms - result_started_ms_;
     record(result_, now_ms);
     variants_done_++;
-    if (++variant_ < kVariants) {
-        phase_ = Phase::Full;
-        return;
-    }
-    end(diagnostics::ScreenTestOutcome::Finished, now_ms);
+    held_ms_ = now_ms;
+    phase_ = Phase::Hold;
 }
 
 void ScreenTest::draw(Glass& glass, int counter) const {

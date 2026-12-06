@@ -137,7 +137,6 @@ en:
         screen: "Screen test"
       hint: "Full records all types of data. Power run records power use and duty cycle. Flight run records the same data with the flight timer running. The device asks for a press before it starts, and records on its own until you stop it."
       hint_mode_s: "Mode S records the level of each 1090 MHz frame with the distance of the aircraft that sent it when ADS-B places it, and runs on through the flight: arm it on the ground before you take off."
-      hint_screen: "Screen test checks how the screen holds black. For about 3 minutes it reads the screen's settings, then shows a black block, driven five ways. Keep the device still and score each way below. It records no position and no traffic, stops on its own, and this page sends it once all five are scored."
       arm: Arm
       stop: Stop the capture
       idle: Nothing is recording.
@@ -159,14 +158,39 @@ en:
       not_sent: "The capture could not be sent: %{detail}. Try again later."
       not_read: "The capture could not be read off the device (%{detail}). Try again."
       screen_running: "The screen test runs, started %{since}. Keep the device still."
-      screen_electrical: "The device is reading the screen's settings. The screen does not change yet."
-      screen_on_glass: "On the screen now: %{way}. When its counter reaches 20, score how the black block looks."
-      screen_done: "The screen test is done. Score how the black block looked at the end of each way."
-      screen_send_hint: "This page sends the screen test to skyBlip once it stops and all five ways are scored. It holds no position and no traffic. We keep it %{run}, then delete it."
-      screen_scores:
-        black: "Still black"
-        grey: "Grey"
-        gone: "Gone"
+    screen_test:
+      title: "Screen test"
+      row: "Five ways to drive black"
+      back: "Back to diagnostics"
+      hint: "The screen test checks how the screen holds black. It reads the screen's settings, then shows a black block driven five ways, 20 refreshes each. Watch each way from its first refresh. At 20 the screen holds the block: answer the questions for that way, then press the button on the device for the next one. It records no position and no traffic."
+      start: "Start the screen test"
+      stop: "Stop the screen test"
+      electrical: "The device is reading the screen's settings. The screen does not change yet."
+      on_glass: "On the screen now: %{way}. Watch the first refreshes. At 20 the screen holds the block. Answer below, then press the button for the next way."
+      done: "The screen test is done. Answer for each way, then send it."
+      questions:
+        first: "At the first refreshes"
+        score: "At 20"
+        greyed: "Did pixels turn grey over the refreshes?"
+        numbers: "The numbers"
+        note: "What else did you see? (optional)"
+      answers:
+        first:
+          black: "Black"
+          grey: "Grey"
+          faint: "Faint"
+        score:
+          black: "Still black"
+          grey: "Grey"
+          gone: "Gone"
+        greyed:
+          yes: "Yes"
+          no: "No"
+        numbers:
+          same: "As black as the block"
+          greyer: "Greyer"
+      send: "Send the screen test"
+      send_hint: "Answer the four questions of each way to send it. It holds no position and no traffic. We keep it %{run}, then delete it."
     report:
       title: Send a report
       hint: "Sends the device's counters to skyBlip, with no position and no address. Use it when the device misbehaves."
@@ -568,8 +592,9 @@ en:
       cancelled: Refused on the device. Nothing changed.
       refused_on_device: Refused on the device. Nothing changed.
       prompt_pending: The device is already asking a question. Answer it or wait thirty seconds.
-      screen_test_armed: "The screen test runs. The screen flickers for about 3 minutes. Keep the device still."
+      screen_test_armed: "The screen test runs. Keep the device still. At the 20th refresh of each way, the screen holds the block until you press the button."
       alarm: "An alarm stands on the device. Dismiss it, then start the screen test again."
+      out_of_range: This firmware cannot run that capture. Update it, then try again.
     browsers_notices:
       invalid: The device could not identify which browser to forget. Reload the page and try again.
       unknown_browser: The device no longer trusts that browser.

@@ -11,7 +11,6 @@ class BriefingWordsTest < ActiveSupport::TestCase
     timeout link_lost upload_lost not_back not_skyblip no_bluetooth no_file no_params shelf_failed needs_full recovering
     probation reverted image_refused settings_prior settings_defaults went_dark_flat imu_writing not_activated
   ].freeze
-  NEVER_SENT = %w[out_of_range].freeze
   CAPTURE_NOTICES = %w[capture_armed capture_stopped screen_test_armed expired cancelled prompt_pending refused_on_device].freeze
   SET_REFUSALS = %w[aircraft_changed aircraft_full aircraft_taken in_flight low_power expired cancelled prompt_pending refused_on_device small_mtu unknown_command out_of_range not_own_transponder not_own_flarm set_on_go].freeze
   PROMPT_REFUSALS = %w[expired cancelled prompt_pending refused_on_device claimed small_mtu].freeze
@@ -52,7 +51,7 @@ class BriefingWordsTest < ActiveSupport::TestCase
     end
 
     test "every refusal and verdict of a capture has words in #{locale}" do
-      keys = refusals("#{CONFIG}/config_capture.cpp", "refuse\\(") - NEVER_ASKED - NEVER_SENT + CAPTURE_NOTICES
+      keys = refusals("#{CONFIG}/config_capture.cpp", "refuse\\(") - NEVER_ASKED + CAPTURE_NOTICES
       assert_empty keys - words(locale, :capture_notices)
     end
 

@@ -137,7 +137,6 @@ it:
         screen: "Test dello schermo"
       hint: "Completo registra tutti i tipi di dati. Test dei consumi registra il consumo energetico e il ciclo di lavoro. Test in volo registra gli stessi dati con il timer di volo in funzione. Il dispositivo chiede di premere prima di iniziare e registra da solo finché non lo fermi."
       hint_mode_s: "Mode S registra il livello di ogni trama a 1090 MHz con la distanza dell'aeromobile che l'ha inviata quando l'ADS-B lo localizza, e continua durante il volo: attivala a terra prima del decollo."
-      hint_screen: "Il test dello schermo verifica come lo schermo mantiene il nero. Per circa 3 minuti legge le impostazioni dello schermo, poi mostra un blocco nero pilotato in cinque modi. Tieni fermo il dispositivo e valuta ogni modo qui sotto. Non registra posizioni né traffico, si ferma da solo e questa pagina lo invia appena hai valutato tutti e cinque."
       arm: Prepara
       stop: Ferma l'acquisizione
       idle: Nessuna registrazione in corso.
@@ -159,14 +158,39 @@ it:
       not_sent: "Impossibile inviare l'acquisizione: %{detail}. Riprova più tardi."
       not_read: "Impossibile leggere l'acquisizione dal dispositivo (%{detail}). Riprova."
       screen_running: "Test dello schermo in corso, avvio: %{since}. Tieni fermo il dispositivo."
-      screen_electrical: "Il dispositivo sta leggendo le impostazioni dello schermo. Lo schermo non cambia ancora."
-      screen_on_glass: "Ora sullo schermo: %{way}. Quando il contatore arriva a 20, valuta come appare il blocco nero."
-      screen_done: "Il test dello schermo è terminato. Valuta come appariva il blocco nero alla fine di ogni modo."
-      screen_send_hint: "Questa pagina invia il test dello schermo a skyBlip appena si ferma e tutti e cinque i modi sono valutati. Non contiene posizioni né traffico. Lo conserviamo per %{run}, poi lo eliminiamo."
-      screen_scores:
-        black: "Ancora nero"
-        grey: "Grigio"
-        gone: "Sparito"
+    screen_test:
+      title: "Test dello schermo"
+      row: "Cinque modi di pilotare il nero"
+      back: "Torna alla diagnostica"
+      hint: "Il test dello schermo verifica come lo schermo mantiene il nero. Legge le impostazioni dello schermo, poi mostra un blocco nero pilotato in cinque modi, 20 aggiornamenti ciascuno. Osserva ogni modo dal primo aggiornamento. A 20 lo schermo mantiene il blocco: rispondi alle domande di quel modo, poi premi il pulsante del dispositivo per il successivo. Non registra posizioni né traffico."
+      start: "Avvia il test dello schermo"
+      stop: "Ferma il test dello schermo"
+      electrical: "Il dispositivo sta leggendo le impostazioni dello schermo. Lo schermo non cambia ancora."
+      on_glass: "Ora sullo schermo: %{way}. Osserva i primi aggiornamenti. A 20 lo schermo mantiene il blocco. Rispondi qui sotto, poi premi il pulsante per il modo successivo."
+      done: "Il test dello schermo è terminato. Rispondi per ogni modo, poi invialo."
+      questions:
+        first: "Ai primi aggiornamenti"
+        score: "A 20"
+        greyed: "Alcuni pixel sono diventati grigi nel corso degli aggiornamenti?"
+        numbers: "Le cifre"
+        note: "Cos'altro hai visto? (facoltativo)"
+      answers:
+        first:
+          black: "Nero"
+          grey: "Grigio"
+          faint: "Sbiadito"
+        score:
+          black: "Ancora nero"
+          grey: "Grigio"
+          gone: "Sparito"
+        greyed:
+          yes: "Sì"
+          no: "No"
+        numbers:
+          same: "Neri come il blocco"
+          greyer: "Più grigie"
+      send: "Invia il test dello schermo"
+      send_hint: "Rispondi alle quattro domande di ogni modo per inviarlo. Non contiene posizioni né traffico. Lo conserviamo per %{run}, poi lo eliminiamo."
     report:
       title: Invia una segnalazione
       hint: "Invia a skyBlip i contatori del dispositivo, senza posizione né indirizzo. Usalo quando il dispositivo non funziona bene."
@@ -568,8 +592,9 @@ it:
       cancelled: Rifiutato sul dispositivo. Nulla è cambiato.
       refused_on_device: Rifiutato sul dispositivo. Nulla è cambiato.
       prompt_pending: Il dispositivo sta già facendo una domanda. Rispondi o attendi trenta secondi.
-      screen_test_armed: "Test dello schermo in corso. Lo schermo lampeggia per circa 3 minuti. Tieni fermo il dispositivo."
+      screen_test_armed: "Test dello schermo in corso. Tieni fermo il dispositivo. Al 20° aggiornamento di ogni modo, lo schermo mantiene il blocco finché non premi il pulsante."
       alarm: "Sul dispositivo è attivo un allarme. Annullalo, poi riavvia il test dello schermo."
+      out_of_range: Questo firmware non può eseguire questa acquisizione. Aggiornalo, poi riprova.
     browsers_notices:
       invalid: Il dispositivo non è riuscito a identificare il browser da dimenticare. Ricarica la pagina e riprova.
       unknown_browser: Quel browser non è più autorizzato dal dispositivo.

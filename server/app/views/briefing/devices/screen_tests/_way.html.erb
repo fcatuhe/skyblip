@@ -1,0 +1,15 @@
+<fieldset class="unit-screen-way" data-screen-test-target="way" data-way="<%= way %>" hidden>
+  <legend><%= legend %></legend>
+  <% screen_test_questions(way).each do |question, field, answers| %>
+    <fieldset class="unit-screen-question">
+      <legend><%= t("briefing.screen_test.questions.#{question}") %></legend>
+      <% answers.each do |answer| %>
+        <label><input type="radio" name="<%= field %>" value="<%= answer %>"> <%= t("briefing.screen_test.answers.#{question}.#{answer}") %></label>
+      <% end %>
+    </fieldset>
+  <% end %>
+  <div class="field">
+    <label for="screen-note-<%= way %>"><%= t("briefing.screen_test.questions.note") %></label>
+    <textarea id="screen-note-<%= way %>" name="observations[<%= way %>][note]" rows="2" maxlength="<%= Capture::NOTE_LENGTH %>"></textarea>
+  </div>
+</fieldset>

@@ -92,6 +92,7 @@ Rails.application.routes.draw do
         resource :channel, only: :show, module: :firmwares
       end
       resource :diagnostics, only: :show, module: :devices
+      resource :screen_test, only: :show, module: :devices, constraints: { device_slug: /go-[0-9a-f]+/ }
       resource :browsers, only: :show, module: :devices
       resource :terminal, only: :show, module: :devices
       resources :captures, only: :create, module: :devices

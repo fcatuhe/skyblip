@@ -1,8 +1,6 @@
-import { sendCapture } from "#skyblip/capture_upload"
-import { sharedJournal } from "#skyblip/journal"
+import { drawSending, sendLastCapture } from "controllers/briefing/capture_send"
 import { startedText } from "controllers/briefing/facts"
 import { inSection } from "controllers/briefing/notices"
-import { screenStateText, scoredAll, waysShown, wayScores } from "controllers/briefing/screen_test"
 import { span } from "controllers/briefing/span"
 import { say, sayCount, sayNotice } from "controllers/briefing/words"
 
@@ -14,7 +12,6 @@ export class CaptureCard {
   #controller
   #ticker = null
   #sending = null
-  #screen = { scores: {}, step: null, watched: false, sent: false, drawn: null }
 
   constructor(controller) {
     this.#controller = controller
@@ -25,40 +22,21 @@ export class CaptureCard {
   }
 
   arm(profile) {
-    if (profile === "screen") this.#screen = { scores: {}, step: null, watched: false, sent: false, drawn: null }
     this.#controller.unit.updater.orderCapture(profile)
   }
 
-  score(way, score) {
-    this.#screen.scores = { ...this.#screen.scores, [way]: score }
-    this.#controller.render()
-  }
-
   async send() {
-    const { updater } = this.#controller.unit
-    const journal = sharedJournal()
     this.#sending = { key: "uploading" }
-    const fetched = await updater.fetchCapture()
-    if (!fetched) {
-      this.#sending = updater.state.notice ? null : { key: "empty" }
-      return this.#controller.render()
-    }
     this.#controller.render()
-    try {
-      await sendCapture({ url: this.#controller.captureSendTarget.dataset.url, fetched, browser: journal.browser, scores: this.#screen.scores, token: this.#controller.token })
-      this.#sending = { key: "sent", good: true, values: { code: journal.supportCode } }
-    } catch (error) {
-      this.#sending = { key: "not_sent", values: { detail: error.message } }
-    }
+    this.#sending = await sendLastCapture(this.#controller.unit.updater, { url: this.#controller.captureSendTarget.dataset.url, token: this.#controller.token })
     this.#controller.render()
   }
 
-  render(unit, state, prompting) {
+  render(unit, state) {
     const c = this.#controller
     const linked = unit?.linked ?? false
-    c.captureTarget.hidden = !linked || !state?.capture || prompting
-    const ran = state?.notice?.key === "screen_test_armed" && !state.capture?.armed
-    const notice = inSection(state?.notice, "capture", state) && !ran ? sayNotice(state.notice, ...CAPTURE_NOTICES) : ""
+    c.captureTarget.hidden = !linked || !state?.capture
+    const notice = inSection(state?.notice, "capture", state) ? sayNotice(state.notice, ...CAPTURE_NOTICES) : ""
     c.captureMessageTarget.hidden = !notice
     c.captureMessageTarget.textContent = notice
     c.captureMessageTarget.classList.toggle("is-good", CAPTURE_DONE.has(state?.notice?.key))
@@ -74,8 +52,7 @@ export class CaptureCard {
     c.captureArmTarget.textContent = airborne ? say("words.locked") : c.captureArmTarget.dataset.label
     c.captureStopTarget.disabled = !idle
     c.captureStopTarget.hidden = !armed || airborne || state.refusedOnDevice
-    const screen = this.#screenTest(state)
-    this.#sendSection(state, idle, screen)
+    this.#sendSection(state, idle)
   }
 
   #state(capture) {
@@ -95,46 +72,10 @@ export class CaptureCard {
     this.#controller.captureStateTarget.textContent = lines.filter(Boolean).join(" ")
   }
 
-  #screenTest(state) {
+  #sendSection(state, idle) {
     const c = this.#controller
-    const screen = this.#screen
-    const step = state.status?.screenTest ?? null
-    if (screen.step && !step) this.#controller.unit.updater.readDiagnostics()
-    screen.watched = screen.watched || Boolean(step)
-    screen.step = step
-    const capture = state.capture
-    const shown = Boolean(step) || (screen.watched && capture.profile === "screen" && !capture.armed)
-    c.screenTestTarget.hidden = !shown
-    if (!shown) return false
-    c.screenTestStateTarget.textContent = screenStateText(step)
-    const drawn = JSON.stringify([step, screen.scores])
-    if (drawn !== screen.drawn) {
-      screen.drawn = drawn
-      c.screenWaysTarget.replaceChildren(...waysShown(step).map(way => wayScores(way, screen.scores[way], way === step)))
-    }
-    if (!step && !capture.armed && scoredAll(screen.scores) && !screen.sent && state.phase === "ready") {
-      screen.sent = true
-      this.send()
-    }
-    return true
-  }
-
-  #sendSection(state, idle, screen) {
-    const c = this.#controller
-    const fetching = state.fetching
     c.captureSendSectionTarget.hidden = !state.capture || state.capture.armed
-    c.captureSendHintTarget.hidden = screen
-    c.captureSendTarget.disabled = !idle || Boolean(fetching) || this.#sending?.key === "uploading"
-    c.captureProgressTarget.hidden = !fetching
-    if (fetching) {
-      c.captureProgressBarTarget.max = fetching.total ?? 1
-      c.captureProgressBarTarget.value = fetching.at
-      c.captureProgressTextTarget.textContent = say("capture.fetching", { at: fetching.at, total: fetching.total ?? "?" })
-    }
-    const unread = inSection(state.notice, "fetch", state) ? { key: "not_read", values: { detail: state.notice.key } } : null
-    const sending = fetching ? null : unread ?? this.#sending
-    c.captureSendMessageTarget.hidden = !sending
-    c.captureSendMessageTarget.textContent = sending ? say(`capture.${sending.key}`, sending.values) : ""
-    c.captureSendMessageTarget.classList.toggle("is-good", sending?.good === true)
+    c.captureSendTarget.disabled = !idle || Boolean(state.fetching) || this.#sending?.key === "uploading"
+    drawSending({ progress: c.captureProgressTarget, bar: c.captureProgressBarTarget, text: c.captureProgressTextTarget, message: c.captureSendMessageTarget }, state, this.#sending)
   }
 }
