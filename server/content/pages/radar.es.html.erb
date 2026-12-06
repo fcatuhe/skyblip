@@ -92,7 +92,10 @@ updated_on: "2026-12-06"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "alarm.png", alt: "Pantalla del radar durante un aviso de tráfico: sector negro de 90 grados centrado en la dirección del tráfico, con el rombo relleno de la aeronave que converge y su trayectoria prevista de un minuto en blanco" %>
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="<%= image_path "pages/ffa/radar-alarm.png" %>">
+        <%= content_image_tag "pages/ffa/radar-alarm.gif", alt: "Pantalla del radar durante un aviso de tráfico: una aeronave converge por la derecha con la marcación constante, y el cuarto derecho de la pantalla parpadea en negro una vez por segundo" %>
+      </picture>
       <figcaption>Aviso de tráfico</figcaption>
     </figure>
   </div>
@@ -105,6 +108,16 @@ updated_on: "2026-12-06"
     <li>Un toque en el panel táctil la silencia</li>
     <li>Un aviso, nunca una instrucción</li>
   </ul>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>A más de 3&nbsp;km, una aeronave no activa la alerta, aunque esté a tu altitud. Su símbolo sigue vacío, y su línea muestra si se acerca.</p>
+    </div>
+    <figure class="shot">
+      <%= content_image_tag "pages/ffa/radar-crossing.png", alt: "Pantalla del radar sin alerta: un avión a las 11, a tu altitud, se dirige al suroeste y pasará lejos. Otro, a las 4, vuela por debajo y sube" %>
+      <figcaption>Sin alerta</figcaption>
+    </figure>
+  </div>
 
   <h3 id="shapes">Seis formas para la altitud relativa <span class="highlight">que se entienden de un vistazo</span>.</h3>
   <p class="lede">

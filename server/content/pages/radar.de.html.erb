@@ -92,7 +92,10 @@ updated_on: "2026-12-06"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "alarm.png", alt: "Radar bei einem Verkehrshinweis: ein schwarzer 90-Grad-Sektor in Richtung des Verkehrs. Darauf erscheinen die ausgefüllte Raute des sich nähernden Luftfahrzeugs und seine Kurslinie für eine Minute in Weiß." %>
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="<%= image_path "pages/ffa/radar-alarm.png" %>">
+        <%= content_image_tag "pages/ffa/radar-alarm.gif", alt: "Radar bei einem Verkehrshinweis: Ein Luftfahrzeug nähert sich von rechts unter gleichbleibendem Winkel, und das rechte Viertel des Displays blinkt einmal pro Sekunde schwarz." %>
+      </picture>
       <figcaption>Verkehrshinweis</figcaption>
     </figure>
   </div>
@@ -105,6 +108,16 @@ updated_on: "2026-12-06"
     <li>Eine Berührung des Touchfelds schaltet die Warnung stumm</li>
     <li>Ein Hinweis, nie eine Anweisung</li>
   </ul>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>Weiter als 3&nbsp;km entfernt löst ein Luftfahrzeug keine Warnung aus, auch auf Ihrer Höhe. Sein Symbol bleibt leer, und seine Linie zeigt, ob es sich nähert.</p>
+    </div>
+    <figure class="shot">
+      <%= content_image_tag "pages/ffa/radar-crossing.png", alt: "Radar ohne Warnung: Ein Flugzeug auf 11 Uhr, auf Ihrer Höhe, fliegt nach Südwesten und passiert in sicherem Abstand. Ein anderes auf 4 Uhr fliegt unter Ihnen und steigt." %>
+      <figcaption>Keine Warnung</figcaption>
+    </figure>
+  </div>
 
   <h3 id="shapes">Sechs Formen für die relative Höhe, <span class="highlight">die Sie ohne Lernen verstehen</span>.</h3>
   <p class="lede">

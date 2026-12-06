@@ -93,7 +93,10 @@ updated_on: "2026-12-06"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "alarm.png", alt: "The radar page during a traffic advisory: a black 90-degree sector centred on the direction of the traffic, with the filled diamond of the converging aircraft and its one-minute projected track shown in white against it" %>
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="<%= image_path "pages/ffa/radar-alarm.png" %>">
+        <%= content_image_tag "pages/ffa/radar-alarm.gif", alt: "The radar page during a traffic advisory: an aircraft closes from the right on a steady bearing, and the right quarter of the screen flashes black once a second" %>
+      </picture>
       <figcaption>Traffic advisory</figcaption>
     </figure>
   </div>
@@ -106,6 +109,16 @@ updated_on: "2026-12-06"
     <li>One touch of the pad silences it</li>
     <li>A caution, never an instruction</li>
   </ul>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>Further than 3&nbsp;km, an aircraft raises no alarm, even at your level. Its symbol stays open, and its line shows whether it is closing.</p>
+    </div>
+    <figure class="shot">
+      <%= content_image_tag "pages/ffa/radar-crossing.png", alt: "The radar page with no alarm: an aircraft at 11 o'clock, at your level, heads southwest and will pass well clear. Another at 4 o'clock is below you and climbing" %>
+      <figcaption>No alarm</figcaption>
+    </figure>
+  </div>
 
   <h3 id="shapes">Six shapes for relative altitude, <span class="highlight">readable without learning them</span>.</h3>
   <p class="lede">
