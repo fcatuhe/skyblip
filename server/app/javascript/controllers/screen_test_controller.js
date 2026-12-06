@@ -2,19 +2,21 @@ import { Controller } from "@hotwired/stimulus"
 import { joinFleet } from "#skyblip/fleet"
 import { drawSending, sendLastCapture } from "controllers/briefing/capture_send"
 import { inSection } from "controllers/briefing/notices"
-import { answeredAll, answersIn, screenStateText, waysShown } from "controllers/briefing/screen_test"
-import { startedText } from "controllers/briefing/facts"
+import { answersIn, furthest, nextAction, sayAction, sayUnderWay, waysShown } from "controllers/briefing/screen_test"
 import { say, sayNotice } from "controllers/briefing/words"
 
-const GOOD_NOTICES = new Set(["screen_test_armed", "capture_stopped"])
+const GOOD_NOTICES = new Set(["capture_stopped"])
+const SAID_BY_THE_STATE = new Set(["screen_test_armed"])
+const SENDABLE = new Set(["send", "stopped_send", "stopped_before"])
 
 export default class extends Controller {
-  static targets = ["panel", "state", "message", "start", "stop", "way", "sendSection", "progress", "progressBar", "progressText", "sendMessage", "send"]
+  static targets = ["panel", "state", "message", "start", "stop", "way", "underWay", "sendSection", "progress", "progressBar", "progressText", "sendMessage", "send"]
   static values = { slug: String }
 
   connect() {
-    this.step = null
+    this.started = false
     this.watched = false
+    this.reached = null
     this.sending = null
     this.session = joinFleet(() => this.render())
     this.fleet = this.session.fleet
@@ -31,7 +33,9 @@ export default class extends Controller {
 
   start() {
     this.panelTarget.reset()
+    this.started = true
     this.watched = false
+    this.reached = null
     this.sending = null
     this.unit.updater.orderCapture("screen")
   }
@@ -46,7 +50,7 @@ export default class extends Controller {
 
   async send(event) {
     event.preventDefault()
-    const { scores, observations } = answersIn(this.panelTarget)
+    const { scores, observations } = answersIn(this.panelTarget, waysShown(null, true, this.reached))
     const token = document.querySelector('meta[name="csrf-token"]')?.content ?? null
     this.sending = { key: "uploading" }
     this.render()
@@ -57,40 +61,55 @@ export default class extends Controller {
   render() {
     const unit = this.unit
     const state = unit?.state
-    this.panelTarget.hidden = !unit?.linked || !state?.capture
+    if (!unit?.linked) this.started = false
+    this.panelTarget.hidden = !unit?.linked || !state?.capture || !state?.status
     if (this.panelTarget.hidden) return
-    const capture = state.capture
-    const step = state.status?.screenTest ?? null
-    if (this.step && !step) unit.updater.readDiagnostics()
-    this.step = step
+    const step = state.status.screenTest
     this.watched = this.watched || Boolean(step)
-    const done = this.watched && !step && !capture.armed
-    const idle = state.phase === "ready" && state.status?.flight !== "airborne" && !state.refusedOnDevice
-    this.startTarget.hidden = capture.armed
+    this.reached = step === "electrical" ? null : furthest(this.reached, step)
+    const ended = this.watched && !step
+    const armed = !ended && !step && state.capture.armed
+    const starting = !ended && !step && ((this.started && state.notice?.key === "screen_test_armed") || (armed && state.capture.profile === "screen"))
+    const other = armed && !starting
+    const busy = Boolean(step) || starting || other
+    const sent = this.sending?.good === true
+    const shown = waysShown(step, ended, this.reached)
+    const answers = answersIn(this.panelTarget, shown)
+    const next = nextAction({ asking: this.#asking(state), ended, sent, step, starting, other, reached: this.reached, answers })
+    const idle = state.phase === "ready" && state.status.flight !== "airborne" && !state.refusedOnDevice
+    this.startTarget.hidden = busy || (ended && !sent)
     this.startTarget.disabled = !idle
-    this.stopTarget.hidden = !capture.armed
+    this.stopTarget.hidden = !busy
+    this.stopTarget.textContent = say(other ? "screen_test.stop_capture" : "screen_test.stop")
     this.stopTarget.disabled = !idle
-    this.#state(capture, step, done)
-    this.#message(state, done)
-    const shown = waysShown(step, done)
+    this.stateTarget.textContent = sayAction(next)
+    this.#message(state)
+    this.#ways(step, shown, next)
+    this.sendSectionTarget.hidden = !ended
+    this.sendTarget.disabled = !idle || !SENDABLE.has(next.key) || Boolean(state.fetching) || this.sending?.key === "uploading"
+    drawSending({ progress: this.progressTarget, bar: this.progressBarTarget, text: this.progressTextTarget, message: this.sendMessageTarget }, state, this.sending)
+  }
+
+  #asking(state) {
+    if (state.task !== "capture" || !["asking", "confirming"].includes(state.phase)) return null
+    return state.asked?.profile === "stop" ? "confirm_stop" : "confirm_start"
+  }
+
+  #ways(step, shown, next) {
     for (const way of this.wayTargets) {
       way.hidden = !shown.includes(way.dataset.way)
       way.classList.toggle("is-current", way.dataset.way === step)
     }
-    this.sendSectionTarget.hidden = !done
-    const answers = answersIn(this.panelTarget)
-    this.sendTarget.disabled = !idle || !answeredAll(answers) || Boolean(state.fetching) || this.sending?.key === "uploading" || this.sending?.good === true
-    drawSending({ progress: this.progressTarget, bar: this.progressBarTarget, text: this.progressTextTarget, message: this.sendMessageTarget }, state, this.sending)
+    for (const under of this.underWayTargets) {
+      const said = under.dataset.way === next.way ? sayUnderWay(next) : ""
+      under.hidden = !said
+      under.textContent = said
+    }
   }
 
-  #state(capture, step, done) {
-    const running = capture.armed && capture.profile === "screen" && !step
-    this.stateTarget.textContent = running ? say("capture.screen_running", { since: startedText(capture.startedAt) }) : screenStateText(step, done)
-  }
-
-  #message(state, done) {
+  #message(state) {
     const notice = state.notice
-    const shown = inSection(notice, "capture", state) && !(done && notice.key === "screen_test_armed")
+    const shown = inSection(notice, "capture", state) && !SAID_BY_THE_STATE.has(notice.key)
     this.messageTarget.hidden = !shown
     this.messageTarget.textContent = shown ? sayNotice(notice, "capture_notices", "notices") : ""
     this.messageTarget.classList.toggle("is-good", GOOD_NOTICES.has(notice?.key))

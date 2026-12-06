@@ -191,6 +191,8 @@
   .unit-screen-way[hidden] { display: none; }
   .unit-screen-way > legend { padding: 0 0 var(--space-2xs); font-family: var(--font-mono); font-weight: 700; }
   .unit-screen-way.is-current > legend { color: var(--sky-deep); }
+  .unit-screen-next { margin: 0; font-weight: 700; color: var(--sky-deep); }
+  .unit-screen-next[hidden] { display: none; }
   .unit-screen-question {
     display: flex;
     flex-wrap: wrap;

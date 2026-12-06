@@ -1,10 +1,21 @@
 require "application_system_test_case"
 
 class Briefing::ScreenTestTest < ApplicationSystemTestCase
-  SCREEN_CAPTURE = %w[
+  FINISHED = %w[
+    0107b00400f15365ff1f0000921000000700010203010400
+    1f07b00400f153650314280a68019c01e81c0000cc5b0000
+    2003b00400f153650006050032ef00000000000000000000
+    1103b00400f15365a00f0000090000000000000000000000
+  ].join.freeze
+  ALARM_AT_SPLIT = %w[
     0107b00400f15365ff1f0000921000000700010203010400
     1f07b00400f153650314280a68019c01e81c0000cc5b0000
     2003b00400f153650104020032ef00000000000000000000
+    1103b00400f15365a00f0000090000000000000000000000
+  ].join.freeze
+  STOPPED_AT_ELECTRICAL = %w[
+    0107b00400f15365ff1f0000921000000700010203010400
+    2003b00400f153650501000032ef00000000000000000000
     1103b00400f15365a00f0000090000000000000000000000
   ].join.freeze
   WAYS = %w[stock held split vcom lilygo].freeze
@@ -17,13 +28,13 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       assert_selector "[data-screen-test-target=state]", text: "The device is reading the screen's settings."
       WAYS.each_with_index do |way, index|
         shown(way)
-        assert_selector "[data-screen-test-target=state]", text: "On the screen now: #{index + 1}/5 #{way.upcase}. Watch the first refreshes."
+        assert_selector "[data-screen-test-target=state]", text: "On the screen now: #{index + 1}/5 #{way.upcase}. Watch it from the first refresh."
         answer(way, first: "Grey", score: "Still black", greyed: "Yes", numbers: way == "vcom" ? "Greyer" : "As black as the block")
       end
       within("fieldset.unit-screen-way[data-way=stock]") { fill_in "What else did you see? (optional)", with: "The numbers stayed grey." }
-      page.execute_script("#{unit("00012A")}.finishScreenTest(#{SCREEN_CAPTURE.to_json})")
+      page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
 
-      assert_selector "[data-screen-test-target=state]", text: "The screen test is done. Answer for each way, then send it."
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is done. Send it."
       assert_selector "fieldset.unit-screen-way", count: 5
       click_button "Send the screen test"
 
@@ -43,7 +54,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       shown("stock")
       answer("stock", first: "Faint", score: "Grey", greyed: "No", numbers: "Greyer")
       shown("lilygo")
-      page.execute_script("#{unit("00012A")}.finishScreenTest(#{SCREEN_CAPTURE.to_json})")
+      page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
 
       assert_selector "[data-screen-test-target=state]", text: "The screen test is done."
       assert_no_text "The screen test runs."
@@ -75,6 +86,133 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     end
   end
 
+  test "under the way on the screen, the page says when to answer, then to press the button for the next way, and on the last way that the press ends the test" do
+    in_range a_go
+    on_the_shelf do
+      start_the_screen_test
+      shown("stock")
+      assert_selector under_way("stock"), text: "Answer once the screen shows 20 and PRESS."
+      answer("stock", first: "Black", score: "Still black", greyed: "No", numbers: "As black as the block")
+
+      pressing = "Once the screen shows PRESS, press the button on the device for the next way, 2/5 HELD."
+      assert_selector under_way("stock"), text: pressing
+      assert_selector "[data-screen-test-target=state]", text: pressing
+      shown("held")
+      assert_no_selector under_way("stock")
+      assert_selector under_way("held"), text: "Answer once the screen shows 20 and PRESS."
+      shown("lilygo")
+      answer("lilygo", first: "Black", score: "Still black", greyed: "No", numbers: "As black as the block")
+      assert_selector under_way("lilygo"), text: "Once the screen shows PRESS, press the button on the device to end the test. Then send it below."
+    end
+  end
+
+  test "once the device ends the test, the page offers the send and never the stop, even while the dump still says the capture runs" do
+    in_range a_go
+    on_the_shelf do
+      start_the_screen_test
+      page.execute_script("#{unit("00012A")}.lagsDump = true")
+      WAYS.each do |way|
+        shown(way)
+        answer(way, first: "Black", score: "Still black", greyed: "No", numbers: "As black as the block")
+      end
+      page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
+
+      assert_button "Send the screen test", disabled: false
+      assert_no_button "Stop the screen test"
+      assert_no_button "Start the screen test"
+      click_button "Send the screen test"
+      assert_selector ".unit-message.is-good", text: "Sent."
+    end
+  end
+
+  test "a test that ends while the link is down offers the send once the device is back, with the answers kept" do
+    in_range a_go
+    on_the_shelf do
+      start_the_screen_test
+      WAYS.each do |way|
+        shown(way)
+        answer(way, first: "Grey", score: "Grey", greyed: "Yes", numbers: "Greyer")
+      end
+      page.execute_script("#{unit("00012A")}.drop()")
+      page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
+      click_button "Connect"
+
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is done. Send it."
+      assert_no_button "Stop the screen test"
+      click_button "Send the screen test"
+      assert_selector ".unit-message.is-good", text: "Sent."
+      assert_equal WAYS.index_with("grey"), Capture.sole.scores
+    end
+  end
+
+  test "a test that stops early asks only the ways the device showed, and sends once those are answered" do
+    in_range a_go
+    on_the_shelf do
+      start_the_screen_test
+      %w[stock held split].each { |way| shown(way) }
+      %w[stock held].each { |way| answer(way, first: "Black", score: "Still black", greyed: "No", numbers: "As black as the block") }
+      page.execute_script("#{unit("00012A")}.finishScreenTest(#{ALARM_AT_SPLIT.to_json})")
+
+      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped at 3/5 SPLIT. Answer the ways it showed, then send it."
+      assert_selector "fieldset.unit-screen-way", count: 3
+      assert_button "Send the screen test", disabled: true
+      answer("split", first: "Faint", score: "Gone", greyed: "Yes", numbers: "Greyer")
+      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped at 3/5 SPLIT. Send it."
+      click_button "Send the screen test"
+
+      assert_selector ".unit-message.is-good", text: "Sent."
+      capture = Capture.sole
+      assert_equal [ "alarm", "split" ], capture.values_at(:screen_outcome, :screen_reached)
+      assert_equal({ "stock" => "black", "held" => "black", "split" => "gone" }, capture.scores)
+    end
+  end
+
+  test "a test stopped before the first way asks nothing and sends at once" do
+    in_range a_go
+    on_the_shelf do
+      start_the_screen_test
+      page.execute_script("#{unit("00012A")}.finishScreenTest(#{STOPPED_AT_ELECTRICAL.to_json})")
+
+      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped before the first way. Send it."
+      assert_no_selector "fieldset.unit-screen-way"
+      click_button "Send the screen test"
+
+      assert_selector ".unit-message.is-good", text: "Sent."
+      assert_equal [ "stopped", "electrical", nil ], Capture.sole.values_at(:screen_outcome, :screen_reached, :scores)
+    end
+  end
+
+  test "a unit whose dump lags a second, dropped just after the test starts, shows the test running once back, not Start" do
+    in_range a_go
+    on_the_shelf do
+      connect_device
+      click_link "Diagnostics"
+      click_link "Screen test"
+      page.execute_script("#{unit("00012A")}.lagsDump = true")
+      click_button "Start the screen test"
+      page.execute_script("#{unit("00012A")}.press()")
+      page.execute_script("#{unit("00012A")}.drop()")
+      click_button "Connect"
+
+      assert_selector "[data-screen-test-target=state]", text: "The device is reading the screen's settings."
+      assert_button "Stop the screen test"
+      assert_no_button "Start the screen test"
+    end
+  end
+
+  test "a capture of another profile running offers to stop it before the screen test starts" do
+    in_range a_go(capturing: true, capture: "power_run")
+    on_the_shelf do
+      connect_device
+      click_link "Diagnostics"
+      click_link "Screen test"
+
+      assert_selector "[data-screen-test-target=state]", text: "A capture is running on the device. Stop it, then start the screen test."
+      assert_button "Stop the capture"
+      assert_no_button "Start the screen test"
+    end
+  end
+
   test "a Bravo offers no screen test" do
     in_range a_bravo
     on_the_shelf do
@@ -93,7 +231,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       assert_text "It records no position and no traffic"
       click_button "Start the screen test"
       page.execute_script("#{unit("00012A")}.press()")
-      assert_text "The screen test runs. Keep the device still."
+      assert_selector "[data-screen-test-target=state]", text: "The device is reading the screen's settings."
     end
 
     def answer(way, **answers)
@@ -103,6 +241,10 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
           within("fieldset.unit-screen-question", text: questions.fetch(question)) { choose choice }
         end
       end
+    end
+
+    def under_way(way)
+      "[data-screen-test-target=underWay][data-way=#{way}]"
     end
 
     def shown(step)
