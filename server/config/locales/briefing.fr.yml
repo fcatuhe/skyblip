@@ -572,6 +572,7 @@ fr:
       prompt_pending: "L\u2019appareil pose déjà une question. Répondez-y ou attendez trente secondes."
       screen_test_armed: "Test d\u2019écran en cours. L\u2019écran clignote pendant environ 3\u00a0minutes. Gardez l\u2019appareil immobile."
       alarm: "Une alarme est en cours sur l\u2019appareil. Acquittez-la, puis relancez le test d\u2019écran."
+      out_of_range: Ce firmware ne sait pas faire cette capture. Mettez-le à jour, puis réessayez.
     browsers_notices:
       invalid: "L\u2019appareil n\u2019a pas compris quel navigateur oublier. Rechargez la page et réessayez."
       unknown_browser: "L\u2019appareil ne fait plus confiance à ce navigateur."

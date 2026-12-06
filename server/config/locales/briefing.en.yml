@@ -572,6 +572,7 @@ en:
       prompt_pending: The device is already asking a question. Answer it or wait thirty seconds.
       screen_test_armed: "The screen test runs. The screen flickers for about 3 minutes. Keep the device still."
       alarm: "An alarm stands on the device. Dismiss it, then start the screen test again."
+      out_of_range: This firmware cannot run that capture. Update it, then try again.
     browsers_notices:
       invalid: The device could not identify which browser to forget. Reload the page and try again.
       unknown_browser: The device no longer trusts that browser.

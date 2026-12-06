@@ -572,6 +572,7 @@ de:
       prompt_pending: Das Gerät zeigt bereits eine Anfrage. Antworten Sie darauf oder warten Sie dreißig Sekunden.
       screen_test_armed: "Der Bildschirmtest läuft. Der Bildschirm flackert etwa 3 Minuten lang. Halten Sie das Gerät still."
       alarm: "Am Gerät steht ein Alarm an. Bestätigen Sie ihn und starten Sie den Bildschirmtest erneut."
+      out_of_range: Diese Firmware kann diese Aufzeichnung nicht ausführen. Aktualisieren Sie sie und versuchen Sie es erneut.
     browsers_notices:
       invalid: Das Gerät konnte den zu entfernenden Browser nicht erkennen. Laden Sie die Seite neu und versuchen Sie es erneut.
       unknown_browser: Das Gerät vertraut diesem Browser nicht mehr.

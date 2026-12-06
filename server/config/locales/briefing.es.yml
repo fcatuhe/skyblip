@@ -572,6 +572,7 @@ es:
       prompt_pending: "El dispositivo ya tiene una solicitud pendiente. Respóndela o espera treinta segundos."
       screen_test_armed: "Prueba de pantalla en curso. La pantalla parpadea durante unos 3 minutos. Mantén el dispositivo quieto."
       alarm: "Hay una alarma activa en el dispositivo. Descártala y vuelve a iniciar la prueba de pantalla."
+      out_of_range: Este firmware no puede hacer esta captura. Actualízalo y vuelve a intentarlo.
     browsers_notices:
       invalid: "El dispositivo no ha podido identificar qué navegador debe olvidar. Recarga la página e inténtalo otra vez."
       unknown_browser: "El dispositivo ya no confía en ese navegador."

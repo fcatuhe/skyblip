@@ -572,6 +572,7 @@ it:
       prompt_pending: Il dispositivo sta già facendo una domanda. Rispondi o attendi trenta secondi.
       screen_test_armed: "Test dello schermo in corso. Lo schermo lampeggia per circa 3 minuti. Tieni fermo il dispositivo."
       alarm: "Sul dispositivo è attivo un allarme. Annullalo, poi riavvia il test dello schermo."
+      out_of_range: Questo firmware non può eseguire questa acquisizione. Aggiornalo, poi riprova.
     browsers_notices:
       invalid: Il dispositivo non è riuscito a identificare il browser da dimenticare. Ricarica la pagina e riprova.
       unknown_browser: Quel browser non è più autorizzato dal dispositivo.
