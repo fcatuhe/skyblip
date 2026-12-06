@@ -79,6 +79,17 @@ EXPECTED = {
   "firmware/test/tla/SixPackLevelNoSecond.cfg" => [ "SixPackLevel.tla", :breaks ],
   "server/test/tla/ActivationNotices.cfg" => [ "ActivationNotices.tla", :holds ],
   "server/test/tla/ActivationNoticesAsWas.cfg" => [ "ActivationNotices.tla", :breaks ],
+  "server/test/tla/FirmwareChannel.cfg" => [ "FirmwareChannel.tla", :holds ],
+  "server/test/tla/FirmwareChannelAsWas.cfg" => [ "FirmwareChannel.tla", :breaks ],
+  "server/test/tla/FirmwareChannelNoAdopt.cfg" => [ "FirmwareChannel.tla", :breaks ],
+  "server/test/tla/FirmwareChannelNoCable.cfg" => [ "FirmwareChannel.tla", :breaks ],
+  "server/test/tla/FirmwareChannelNoChoice.cfg" => [ "FirmwareChannel.tla", :breaks ],
+  "server/test/tla/FirmwareChannelNoHop.cfg" => [ "FirmwareChannel.tla", :breaks ],
+  "server/test/tla/FirmwareChannelNoPending.cfg" => [ "FirmwareChannel.tla", :breaks ],
+  "server/test/tla/FirmwareChannelNoRecord.cfg" => [ "FirmwareChannel.tla", :breaks ],
+  "server/test/tla/FirmwareChannelNoTime.cfg" => [ "FirmwareChannel.tla", :breaks ],
+  "server/test/tla/FirmwareChannelNoTrack.cfg" => [ "FirmwareChannel.tla", :breaks ],
+  "server/test/tla/FirmwareChannelNoWait.cfg" => [ "FirmwareChannel.tla", :breaks ],
   "server/test/tla/FirmwarePage.cfg" => [ "FirmwarePage.tla", :holds ],
   "server/test/tla/FirmwarePageAsWas.cfg" => [ "FirmwarePage.tla", :breaks ],
   "server/test/tla/SetupNotices.cfg" => [ "SetupNotices.tla", :holds ],
@@ -107,7 +118,7 @@ def outcome(jar, folder, spec, config)
                     "-metadir", meta, "-config", config, spec, chdir: folder)
   end
   if output.include?("Model checking completed. No error has been found.") then :holds
-  elsif output.match?(/is violated|were violated/) then :breaks
+  elsif output.match?(/is violated|was violated|were violated/) then :breaks
   else output
   end
 end
