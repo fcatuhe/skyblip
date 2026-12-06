@@ -77,6 +77,10 @@ updated_on: "2026-12-06"
     shows the same traffic in both modes, one button press apart.
   </p>
 
+  <h3 id="mode-s">Mode&nbsp;S alone, <span class="highlight">in the corner</span>.</h3>
+  <p class="lede">A paired Bravo also hears transponders that send no position, only their altitude: Mode&nbsp;S without ADS-B. The Go cannot place them on the radar, so it shows up to two of them in the top-right corner, beside a framed <span class="mono">S</span>, each with the shape it would have on the radar: above, level or below you. Only aircraft within 610&nbsp;m (2,000&nbsp;ft) of your altitude show, the nearest in height first, with a count such as <span class="mono">+2</span> beneath for the others. One leaves the corner 30&nbsp;s after Bravo last heard it, or as soon as its ADS-B places it on the radar.</p>
+  <p class="lede">These aircraft never trigger the alarm, and the Go does not send them to your navigation app. They show only once your aircraft&rsquo;s ADS-B address is set, so your own transponder never appears. <span class="mono">MODE S</span> in <span class="mono">SETUP</span> turns them off.</p>
+
   <div class="feature">
     <div>
       <h3 id="alarm">One alarm that shows <span class="highlight">where to look</span>.</h3>
@@ -177,7 +181,7 @@ updated_on: "2026-12-06"
         <span class="mono">L</span> for an ADS-L message received directly,
         <span class="mono">F</span> for FLARM-compatible traffic,
         <span class="mono">U</span> for an aircraft relayed by a ground station,
-        <span class="mono">B</span> for ADS-B received by a paired Bravo.
+        <span class="mono">B</span> for ADS-B received by a paired Bravo, <span class="mono">S</span> for a Mode&nbsp;S transponder heard by a paired Bravo, with no position. Up to two <span class="mono">S</span> rows sit at the top of the list, with two dashes in place of the distance, above a dotted rule.
       </p>
     </div>
     <figure class="shot">

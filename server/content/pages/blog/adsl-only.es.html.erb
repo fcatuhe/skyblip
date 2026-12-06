@@ -5,7 +5,7 @@ slug: blog/solo-ads-l
 description: "El Go recibe FLARM y solo transmite ADS-L. Qué supone para el vuelo a vela, cómo comparte su radio el Go y por qué el Bravo lleva la suya."
 published_on: "2026-11-27"
 parent: blog
-updated_on: "2026-11-27"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -47,7 +47,7 @@ updated_on: "2026-11-27"
   <h2 class="kicker">Una radio aparte para ADS-B</h2>
   <h3>El Bravo escucha en 1090&nbsp;MHz sin quitarle tiempo al Go.</h3>
   <p><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> funciona en el SenseCAP MeshTracker X1 y usa su propia radio LR2021 para recibir ADS-B. El Bravo puede enviar el tráfico ADS-B directamente a una aplicación de navegación. Emparéjalo con un Go y tendrás un <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>, con el tráfico ADS-L, FLARM y ADS-B en un mismo radar. El Go conserva sus intervalos de transmisión y escucha.</p>
-  <p>El Bravo también detecta transpondedores de modo S que no transmiten ADS-B. Esas señales no llevan posición. Por ahora, el Bravo no comunica esas detecciones. Antes de hacerlo, estamos midiendo cómo se relaciona la intensidad de la señal con la distancia.</p>
+  <p>El Bravo también detecta transpondedores de modo S que no transmiten ADS-B. Esas señales no llevan posición. Un Go emparejado muestra su altitud en la esquina de su radar, sin alerta. Las aplicaciones de navegación no las reciben.</p>
 </section>
 
 <section>

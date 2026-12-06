@@ -23,7 +23,7 @@ updated_on: "2026-12-06"
         <tr><th>Frequenza</th><th>Chi la usa</th><th>skyBlip</th></tr>
       </thead>
       <tbody>
-        <tr><th>1090&nbsp;MHz</th><td>Transponder ADS-B, Mode S e Mode A/C, in tutto il mondo</td><td>Bravo riceve ADS-B e rileva il Mode S. Non trasmette nulla.</td></tr>
+        <tr><th>1090&nbsp;MHz</th><td>Transponder ADS-B, Mode S e Mode A/C, in tutto il mondo</td><td>Bravo riceve ADS-B e la quota dei transponder Mode S. Non trasmette nulla.</td></tr>
         <tr><th>978&nbsp;MHz</th><td>UAT, l&rsquo;ADS-B dell&rsquo;aviazione leggera negli Stati Uniti</td><td>Non ricevuto. UAT non è consentito in Europa.</td></tr>
         <tr><th>868,2 e 868,4&nbsp;MHz</th><td>ADS-L, FLARM e tracker OGN, nella banda condivisa a corto raggio</td><td>Il Go trasmette in ADS-L e riceve ADS-L e FLARM.</td></tr>
         <tr><th>869,525&nbsp;MHz</th><td>Collegamento ADS-L da terra verso gli aeromobili, e PilotAware</td><td>Il Go ascolta il collegamento ADS-L da terra. Non riceve PilotAware.</td></tr>
@@ -62,7 +62,7 @@ updated_on: "2026-12-06"
     <li><strong>ADS-L</strong> da ogni dispositivo che lo trasmette.</li>
     <li><strong>FLARM</strong>, così alianti e aerei trainatori compaiono sul radar. Il Go legge FLARM ma non lo trasmette mai, perché trasmettere FLARM richiede una licenza di FLARM.</li>
     <li><strong>ADS-B</strong> tramite un <%= link_to_page "skyblip-bravo", label: "Bravo" %> abbinato. Aerei di linea, jet d&rsquo;affari, elicotteri e aerei leggeri con transponder ADS-B compaiono da decine di miglia nautiche.</li>
-    <li><strong>Mode S senza ADS-B</strong>: Bravo rileva questi transponder, ma non inviano una posizione. Stiamo misurando il legame fra intensità del segnale e distanza, per segnalarli sul Go e nelle app di navigazione.</li>
+    <li><strong>Mode S senza ADS-B</strong>: Bravo rileva questi transponder, ma non inviano una posizione. Il Go mostra la loro quota nell&rsquo;angolo in alto a destra del radar e in cima alla lista Nearby, senza avviso. Le app di navigazione non li ricevono.</li>
     <li><strong>Traffico ritrasmesso da terra</strong>, dove una stazione trasmette il collegamento ADS-L verso gli aeromobili.</li>
   </ul>
   <p>Questi sistemi di ricezione non mostrano un aeromobile che non trasmette nulla. È la lacuna più grande di ogni sistema, e il motivo per cui teniamo il prezzo della trasmissione il più basso possibile.</p>

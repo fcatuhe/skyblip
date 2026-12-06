@@ -11,7 +11,7 @@ updated_on: "2026-12-06"
 
 <header class="page-hero">
   <h1>Ajoutez le trafic ADS&#8209;B au radar de votre Go</h1>
-  <p class="page-hero-subtitle">Un Go et un Bravo forment un Tango. Le Go émet votre position en ADS-L et affiche le trafic ADS-L et FLARM. Bravo détecte les transpondeurs Mode S et ADS-B, et envoie le trafic ADS-B au Go en Bluetooth. Le radar du Go affiche le trafic ADS-B avec le trafic ADS-L et FLARM.</p>
+  <p class="page-hero-subtitle">Un Go et un Bravo forment un Tango. Le Go émet votre position en ADS-L et affiche le trafic ADS-L et FLARM. Bravo détecte les transpondeurs Mode S et ADS-B, et envoie le trafic ADS-B au Go en Bluetooth. Le radar du Go affiche le trafic ADS-B avec le trafic ADS-L et FLARM. Pour les avions en Mode&nbsp;S seul, il affiche leur altitude.</p>
   <figure class="pair">
     <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go : un LilyGO T-Echo blanc avec son antenne, le radar de trafic à l'écran." %>
     <span class="pair-plus" aria-hidden="true">+</span>
@@ -23,8 +23,10 @@ updated_on: "2026-12-06"
 <section id="traffic" class="band band--tint">
   <h2 class="section-title">Trois types de trafic sur le même radar</h2>
   <p>Sur le même écran, vous voyez le planeur équipé FLARM, l&rsquo;ULM qui émet en ADS-L et l&rsquo;avion qui émet en ADS-B. Ce peut être un avion récent ou un avion plus ancien dont le propriétaire a fait installer un glass cockpit relié à un émetteur ADS-B ou un nouveau transpondeur ADS-B. À proximité d&rsquo;un terrain, vous voyez aussi les avions de ligne et les jets d&rsquo;affaires qui émettent en ADS-B.</p>
+  <%= render "shared/who_sees_you" %>
+  <p>La plupart des avions légers ont un transpondeur Mode&nbsp;S sans ADS-B. Il n&rsquo;envoie pas de position, et le Go ne peut donc pas les placer sur le radar. Bravo transmet leur altitude au Go, qui en affiche jusqu&rsquo;à deux dans le coin supérieur droit du radar quand ils sont à moins de 2&nbsp;000&nbsp;ft de votre altitude. Ils ne déclenchent aucune alarme et n&rsquo;arrivent jamais dans votre application de navigation. Le réglage <span class="mono">MODE S</span> du menu <span class="mono">SETUP</span> du Go les masque.</p>
   <%= render "shared/tango" %>
-  <p>Le Go continue d&rsquo;émettre votre position en ADS-L uniquement. Connectez votre application de navigation au Go pour retrouver le trafic réuni. Bravo occupe une connexion Bluetooth sur le Go. Il en reste deux pour vos appareils.</p>
+  <p>Le Go continue d&rsquo;émettre votre position en ADS-L uniquement. Connectez votre application de navigation au Go pour retrouver le trafic réuni, sans le Mode&nbsp;S. Bravo occupe une connexion Bluetooth sur le Go. Il en reste deux pour vos appareils.</p>
 </section>
 
 <section id="alarm" class="band">
@@ -52,7 +54,7 @@ updated_on: "2026-12-06"
     </details>
     <details>
       <summary>Quelles bandes couvre un Tango ?</summary>
-      <p>Le 1090&nbsp;MHz ADS-B avec Bravo. Le 868&nbsp;MHz avec le Go : l&rsquo;ADS-L en réception et en émission, le FLARM en réception. Le Go écoute aussi les stations sol ADS-L sur 869,525&nbsp;MHz. Aucun des deux ne reçoit l&rsquo;UAT sur 978&nbsp;MHz, qui n&rsquo;est pas ouvert en Europe. <%= link_to_page "blog/who-sees-ads-l", label: "Chaque bande, et qui l'utilise" %>.</p>
+      <p>Le 1090&nbsp;MHz ADS-B et Mode&nbsp;S avec Bravo. Le 868&nbsp;MHz avec le Go : l&rsquo;ADS-L en réception et en émission, le FLARM en réception. Le Go écoute aussi les stations sol ADS-L sur 869,525&nbsp;MHz. Aucun des deux ne reçoit l&rsquo;UAT sur 978&nbsp;MHz, qui n&rsquo;est pas ouvert en Europe. <%= link_to_page "blog/who-sees-ads-l", label: "Chaque bande, et qui l'utilise" %>.</p>
     </details>
     <details>
       <summary>Un avion équipé d&rsquo;un GTX 345 me verra-t-il ?</summary>

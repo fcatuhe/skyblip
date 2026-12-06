@@ -23,7 +23,7 @@ updated_on: "2026-12-06"
         <tr><th>Frequenz</th><th>Wer sie nutzt</th><th>skyBlip</th></tr>
       </thead>
       <tbody>
-        <tr><th>1090&nbsp;MHz</th><td>Transponder mit ADS-B, Mode S und Mode A/C, weltweit</td><td>Bravo empfängt ADS-B und erkennt Mode S. Er sendet nichts.</td></tr>
+        <tr><th>1090&nbsp;MHz</th><td>Transponder mit ADS-B, Mode S und Mode A/C, weltweit</td><td>Bravo empfängt ADS-B und die Höhe von Mode-S-Transpondern. Er sendet nichts.</td></tr>
         <tr><th>978&nbsp;MHz</th><td>UAT, das ADS-B der Leichtflugzeuge in den USA</td><td>Wird nicht empfangen. UAT ist in Europa nicht freigegeben.</td></tr>
         <tr><th>868,2 und 868,4&nbsp;MHz</th><td>ADS-L, FLARM und OGN-Tracker im gemeinsam genutzten Kurzstreckenband</td><td>Go sendet ADS-L und empfängt ADS-L und FLARM.</td></tr>
         <tr><th>869,525&nbsp;MHz</th><td>ADS-L-Uplink von Bodenstationen und PilotAware</td><td>Go hört den ADS-L-Uplink. PilotAware empfängt er nicht.</td></tr>
@@ -62,7 +62,7 @@ updated_on: "2026-12-06"
     <li><strong>ADS-L</strong> von jedem Gerät, das es sendet.</li>
     <li><strong>FLARM</strong>, damit Segelflugzeuge und Schleppflugzeuge auf dem Radar erscheinen. Go liest FLARM, sendet es aber nie, denn zum Senden von FLARM braucht man eine Lizenz von FLARM.</li>
     <li><strong>ADS-B</strong> über einen gekoppelten <%= link_to_page "skyblip-bravo", label: "Bravo" %>. Verkehrsflugzeuge, Geschäftsreiseflugzeuge, Hubschrauber und Leichtflugzeuge mit ADS-B-Transponder erscheinen schon aus Dutzenden nautischen Meilen.</li>
-    <li><strong>Mode S ohne ADS-B</strong>: Bravo erkennt diese Transponder, aber sie senden keine Position. Wir messen, wie die Signalstärke mit der Entfernung zusammenhängt, um sie auf dem Go und in Navigations-Apps zu melden.</li>
+    <li><strong>Mode S ohne ADS-B</strong>: Bravo erkennt diese Transponder, aber sie senden keine Position. Go zeigt ihre Höhe oben rechts auf dem Radar und oben in der Nearby-Liste an, ohne Warnung. Navigations-Apps erhalten sie nicht.</li>
     <li><strong>Vom Boden weitergeleiteter Verkehr</strong>, wo eine Station den ADS-L-Uplink sendet.</li>
   </ul>
   <p>Diese Empfangssysteme zeigen Ihnen kein Luftfahrzeug, das nichts sendet. Das ist die größte Lücke jedes Systems, und deshalb halten wir den Preis fürs Senden so niedrig wie möglich.</p>
