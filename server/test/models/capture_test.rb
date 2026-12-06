@@ -21,6 +21,24 @@ class CaptureTest < ActiveSupport::TestCase
     end
   end
 
+  test "a screen test is kept 25 months, since it holds no position, with the score its pilot gave each way" do
+    freeze_time do
+      capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "stock" => "grey", "lilygo" => "black" },
+        body: capture_body(profile: "screen"))
+
+      assert_equal 25.months.from_now, capture.kept_until
+      assert_equal({ "stock" => "grey", "lilygo" => "black" }, capture.reload.scores)
+    end
+  end
+
+  test "scores on another profile, or naming a way or a score the screen test does not have, are refused" do
+    assert_not Capture.new(device: "go-00012a", profile: "full", scores: { "stock" => "grey" }, body: capture_body(profile: "full")).valid?
+    [ { "sideways" => "grey" }, { "stock" => "pink" }, [ "grey" ] ].each do |scores|
+      assert_not Capture.new(device: "go-00012a", profile: "screen", scores:, body: capture_body(profile: "screen")).valid?
+    end
+    assert Capture.new(device: "go-00012a", profile: "screen", body: capture_body(profile: "screen")).valid?
+  end
+
   test "a body that is not a gzipped capture session, or names another profile, is refused" do
     assert_not Capture.new(device: "go-00012a", profile: "full", body: "not gzip").valid?
     assert_not Capture.new(device: "go-00012a", profile: "full", body: capture_body(profile: "full", note_type: "flight")).valid?
@@ -60,5 +78,11 @@ class CaptureTest < ActiveSupport::TestCase
     assert_equal "bravo-3f2a", event.device
     assert_equal({ "capture_id" => capture.id, "profile" => "power_run", "session" => 1785628800, "records" => 2,
                    "bytes" => capture.bytes, "firmware" => "0.4.1+1702", "device" => "bravo-3f2a" }, event.payload)
+  end
+
+  test "a screen test received names the score its pilot gave each way" do
+    Capture.create!(device: "go-00012a", profile: "screen", scores: { "held" => "black" }, body: capture_body(profile: "screen"))
+
+    assert_equal({ "held" => "black" }, Event.find_by!(name: "capture.received").payload["scores"])
   end
 end

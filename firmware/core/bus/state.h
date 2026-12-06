@@ -5,6 +5,7 @@
 
 #include "core/annunciation/call.h"
 #include "core/comms/peer.h"
+#include "core/comms/screen_test.h"
 #include "core/dfu/update.h"
 #include "core/events/rf.h"
 #include "core/flight/atmosphere.h"
@@ -218,6 +219,7 @@ struct State {
     ImuState imu{};
     FormationState formation{};
     CaptureState capture{};
+    comms::ScreenTestStep screen_test{comms::ScreenTestStep::None};
     DutyState duty{};
     LinkState link{};
     identity::Activation activation{};

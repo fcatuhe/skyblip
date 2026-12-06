@@ -12,6 +12,7 @@
 #include "core/comms/link_registry.h"
 #include "core/comms/peer.h"
 #include "core/comms/radio_protocols.h"
+#include "core/comms/screen_test.h"
 #include "core/dfu/channel.h"
 #include "core/dfu/install_report.h"
 #include "core/dfu/update.h"
@@ -194,6 +195,9 @@ class ConfigService {
     void set_no_tx(timing::NoTx reason);
 
     void serve_captures() { serves_captures_ = true; }
+    void serve_screen_test() { serves_screen_test_ = true; }
+    void set_alarm_standing(bool standing) { alarm_standing_ = standing; }
+    void set_screen_test(comms::ScreenTestStep step);
     void set_capture(bool available, bool armed) {
         capture_available_ = available;
         capture_armed_ = armed;
@@ -301,6 +305,9 @@ class ConfigService {
     std::optional<Action> confirmed_{};
     events::Peer log_erase_peer_{0, 0};
     bool serves_captures_{false};
+    bool serves_screen_test_{false};
+    bool alarm_standing_{false};
+    comms::ScreenTestStep screen_test_{comms::ScreenTestStep::None};
     bool capture_available_{false};
     bool capture_armed_{false};
     comms::CaptureProfile staged_capture_{comms::CaptureProfile::Stop};

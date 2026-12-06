@@ -275,6 +275,7 @@ void speak_every_key_the_rig_leaves_out(platform::host::Link& link) {
     comms::OwnTransponderHeard heard{0x3A4B5C, "FJABC", 1};
     config.set_own_transponder(heard);
     config.set_own_flarm(0xDD1234);
+    config.set_screen_test(comms::ScreenTestStep::Held);
     dfu::InstallReport report{};
     report.request = {ports::StagedCheck::Matched, -5, ports::SwapType::Test};
     report.booted(true, power::ResetReason::Watchdog);

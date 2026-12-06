@@ -18,6 +18,11 @@ test('status says whether a Go holds a Bravo, and what it makes of it', () => {
   assert.equal(statusOf({ command: 'status', flight: 'ground' }).bravo, null);
 });
 
+test('status names the way a screen test drives the glass, and nothing when none runs', () => {
+  assert.equal(statusOf({ command: 'status', flight: 'ground', screen_test: 'held' }).screenTest, 'held');
+  assert.equal(statusOf({ command: 'status', flight: 'ground' }).screenTest, null);
+});
+
 test('status names why a Go does not transmit in the words its glass draws', () => {
   assert.equal(statusOf({ command: 'status', flight: 'airborne', no_tx: 'pps' }).noTx, 'pps');
   assert.equal(noTxMark(statusOf({ command: 'status', no_tx: 'pps' })), 'NO TX PPS');

@@ -465,6 +465,12 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "charged",
           "number": 14,
           "type": "boolean"
+        },
+        {
+          "name": "screen_test",
+          "number": 15,
+          "type": "enum",
+          "enum": "screen_test"
         }
       ]
     },
@@ -3272,6 +3278,10 @@ export const LINK_REGISTRY = Object.freeze({
         {
           "name": "not_own_flarm",
           "code": 64
+        },
+        {
+          "name": "alarm",
+          "code": 65
         }
       ]
     },
@@ -4061,6 +4071,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "mode_s",
           "code": 4,
           "mirrors": "ModeS"
+        },
+        {
+          "name": "screen",
+          "code": 5,
+          "mirrors": "Screen"
         }
       ]
     },
@@ -4226,6 +4241,47 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "held",
           "code": 7,
           "mirrors": "Held"
+        }
+      ]
+    },
+    "screen_test": {
+      "mirrors": {
+        "type": "comms::ScreenTestStep",
+        "header": "core/comms/screen_test.h",
+        "off_the_wire": [
+          "None"
+        ]
+      },
+      "values": [
+        {
+          "name": "electrical",
+          "code": 1,
+          "mirrors": "Electrical"
+        },
+        {
+          "name": "stock",
+          "code": 2,
+          "mirrors": "Stock"
+        },
+        {
+          "name": "held",
+          "code": 3,
+          "mirrors": "Held"
+        },
+        {
+          "name": "split",
+          "code": 4,
+          "mirrors": "Split"
+        },
+        {
+          "name": "vcom",
+          "code": 5,
+          "mirrors": "Vcom"
+        },
+        {
+          "name": "lilygo",
+          "code": 6,
+          "mirrors": "Lilygo"
         }
       ]
     },

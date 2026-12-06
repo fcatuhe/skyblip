@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "core/comms/peer.h"
+#include "core/comms/screen_test.h"
 #include "core/dfu/update.h"
 #include "core/diagnostics/record.h"
 #include "core/events/input.h"
@@ -376,6 +377,51 @@ struct Level {
     bool up_from_pressure{false};
 };
 
+constexpr int kPanelRegisterBytes = 11;
+
+struct PanelRegister {
+    uint8_t which{0};
+    uint8_t length{0};
+    uint8_t bytes[kPanelRegisterBytes]{};
+    bool answered{false};
+};
+
+struct PanelLoad {
+    int16_t temperature_dc{0};
+    uint8_t lut_mode{0};
+    uint8_t vcom{0};
+    uint16_t lut_crc{0};
+    uint32_t busy_us{0};
+    bool sensed{false};
+    bool settled{false};
+    bool answered{false};
+};
+
+struct PanelCrc {
+    uint16_t crc_before{0};
+    uint16_t crc_after{0};
+    bool answered{false};
+};
+
+struct PanelVariant {
+    comms::ScreenTestStep variant{comms::ScreenTestStep::None};
+    uint8_t partials{0};
+    uint32_t full_busy_ms{0};
+    uint32_t quickest_partial_ms{0};
+    uint32_t slowest_partial_ms{0};
+    uint32_t partials_busy_ms{0};
+    uint32_t span_ms{0};
+    bool completed{false};
+    bool timed_out{false};
+};
+
+struct ScreenTest {
+    ScreenTestOutcome outcome{ScreenTestOutcome::Finished};
+    comms::ScreenTestStep step{comms::ScreenTestStep::None};
+    uint8_t variants{0};
+    uint32_t span_ms{0};
+};
+
 Record record_of(const Boot& value, const Instant& at);
 Record record_of(const Config& value, const Instant& at);
 Record record_of(const Gnss& value, const Instant& at);
@@ -403,6 +449,11 @@ Record record_of(const Framing& value, const Instant& at);
 Record record_of(const Screening& value, const Instant& at);
 Record record_of(const Drain& value, const Instant& at);
 Record record_of(const Level& value, const Instant& at);
+Record record_of(const PanelRegister& value, const Instant& at);
+Record record_of(const PanelLoad& value, const Instant& at);
+Record record_of(const PanelCrc& value, const Instant& at);
+Record record_of(const PanelVariant& value, const Instant& at);
+Record record_of(const ScreenTest& value, const Instant& at);
 
 }
 

@@ -1,11 +1,11 @@
 class Capture < CapturesRecord
-  include Contents
+  include Contents, Scores
 
   DEVICE = /\A(?:go|bravo)-\h{1,8}\z/
   BROWSER = /\A[0-9A-HJKMNP-TV-Z]{8}\z/
   MAX_BYTES = 4.megabytes
 
-  enum :profile, %w[full power_run flight_run mode_s].index_by(&:itself), suffix: true, validate: true
+  enum :profile, %w[full power_run flight_run mode_s screen].index_by(&:itself), suffix: true, validate: true
 
   validates :device, format: { with: DEVICE }
   validates :browser, format: { with: BROWSER }, allow_nil: true
@@ -43,6 +43,6 @@ class Capture < CapturesRecord
     end
 
     def announce
-      Rails.event.notify "capture.received", device:, capture_id: id, profile:, session:, records:, bytes:, firmware:
+      Rails.event.notify "capture.received", device:, capture_id: id, profile:, session:, records:, bytes:, firmware:, **{ scores: }.compact
     end
 end

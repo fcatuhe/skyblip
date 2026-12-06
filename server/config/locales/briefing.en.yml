@@ -102,8 +102,10 @@ en:
         power_run: Power run
         flight_run: Flight run
         mode_s: Mode S
+        screen: "Screen test"
       hint: "Full records all types of data. Power run records power use and duty cycle. Flight run records the same data with the flight timer running. The device asks for a press before it starts, and records on its own until you stop it."
       hint_mode_s: "Mode S records the level of each 1090 MHz frame with the distance of the aircraft that sent it when ADS-B places it, and runs on through the flight: arm it on the ground before you take off."
+      hint_screen: "Screen test checks how the screen holds black. For about 3 minutes it reads the screen's settings, then shows a black block, driven five ways. Keep the device still and score each way below. It records no position and no traffic, stops on its own, and this page sends it once all five are scored."
       arm: Arm
       stop: Stop the capture
       idle: Nothing is recording.
@@ -124,6 +126,15 @@ en:
       empty: The device holds no capture.
       not_sent: "The capture could not be sent: %{detail}. Try again later."
       not_read: "The capture could not be read off the device (%{detail}). Try again."
+      screen_running: "The screen test runs, started %{since}. Keep the device still."
+      screen_electrical: "The device is reading the screen's settings. The screen does not change yet."
+      screen_on_glass: "On the screen now: %{way}. When its counter reaches 20, score how the black block looks."
+      screen_done: "The screen test is done. Score how the black block looked at the end of each way."
+      screen_send_hint: "This page sends the screen test to skyBlip once it stops and all five ways are scored. It holds no position and no traffic. We keep it %{run}, then delete it."
+      screen_scores:
+        black: "Still black"
+        grey: "Grey"
+        gone: "Gone"
     report:
       title: Send a report
       hint: "Sends the device's counters to skyBlip, with no position and no address. Use it when the device misbehaves."
@@ -520,6 +531,8 @@ en:
       cancelled: Refused on the device. Nothing changed.
       refused_on_device: Refused on the device. Nothing changed.
       prompt_pending: The device is already asking a question. Answer it or wait thirty seconds.
+      screen_test_armed: "The screen test runs. The screen flickers for about 3 minutes. Keep the device still."
+      alarm: "An alarm stands on the device. Dismiss it, then start the screen test again."
     browsers_notices:
       invalid: The device could not identify which browser to forget. Reload the page and try again.
       unknown_browser: The device no longer trusts that browser.

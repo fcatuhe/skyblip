@@ -1,0 +1,259 @@
+#include <algorithm>
+#include <cstdint>
+#include <vector>
+
+#include "core/diagnostics/payload.h"
+#include "doctest/doctest.h"
+#include "products/skyblip_go/pages/screen_test.h"
+#include "products/skyblip_go/services/screen_test.h"
+#include "test/support/glass_text.h"
+#include "test/support/panel_records.h"
+#include "test/support/screen_rig.h"
+
+using namespace skyblip;
+using diagnostics::queued_as;
+
+namespace {
+
+constexpr parts::PanelId kFadingLot{
+    {0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00},
+    {0xCA, 0xFE, 0x00, 0x16, 0x81, 0x00, 0x00, 0x00, 0x00, 0x00},
+    true};
+
+constexpr uint32_t kTickMs = 10;
+constexpr uint32_t kRunCeilingMs = 400000;
+
+void arm_screen_test(ScreenRig& rig) {
+    rig.chip.panel_id = kFadingLot;
+    rig.run_seconds(2);
+    rig.recorder.arm(diagnostics::Profile::Screen);
+}
+
+void run_until(ScreenRig& rig, bool (*done)(const ScreenRig&)) {
+    const uint32_t until_ms = rig.now_ms + kRunCeilingMs;
+    while (!done(rig) && rig.now_ms < until_ms) rig.tick(rig.now_ms += kTickMs);
+    REQUIRE(done(rig));
+}
+
+void run_to_the_end(ScreenRig& rig) {
+    run_until(rig, [](const ScreenRig& at) { return !at.recorder.armed(); });
+}
+
+std::vector<uint8_t> drive_sequences() {
+    std::vector<uint8_t> expected;
+    const auto partials = [&expected](std::initializer_list<uint8_t> each) {
+        for (int i = 0; i < go::ScreenTest::kPartialsPerVariant; i++)
+            expected.insert(expected.end(), each);
+    };
+    expected.push_back(0xF7);
+    partials({0xFF});
+    expected.push_back(0xF7);
+    partials({0xFC});
+    expected.push_back(0x03);
+    expected.insert(expected.end(), {0xF7, 0xC0});
+    partials({0x3C});
+    expected.push_back(0x03);
+    expected.push_back(0xF7);
+    partials({0xB9, 0xCF});
+    expected.push_back(0xF7);
+    partials({0xCF});
+    return expected;
+}
+
+std::vector<uint8_t> load_sequences() {
+    std::vector<uint8_t> expected;
+    for (int i = 0; i < go::ScreenTest::kWrittenTemperatures; i++)
+        expected.insert(expected.end(), {0x99, 0x91});
+    expected.insert(expected.end(), {0xB9, 0xB1});
+    return expected;
+}
+
+diagnostics::ScreenTest outcome_of(ScreenRig& rig) {
+    const std::vector<diagnostics::ScreenTest> ends =
+        queued_as<diagnostics::ScreenTest>(rig.recorder);
+    REQUIRE(ends.size() == 1);
+    return ends.front();
+}
+
+}
+
+TEST_CASE(
+    "screen test: it reads the panel's registers, then loads both modes at every "
+    "temperature from -10 to 50 C and at the sensor's own") {
+    ScreenRig rig;
+    rig.chip.sensed_celsius = 23;
+    arm_screen_test(rig);
+    run_to_the_end(rig);
+
+    const auto registers = queued_as<diagnostics::PanelRegister>(rig.recorder);
+    REQUIRE(registers.size() == 4);
+    CHECK(registers[0].which == 0x2D);
+    CHECK(registers[0].length == 11);
+    CHECK(registers[0].bytes[2] == 0x04);
+    CHECK(registers[1].which == 0x2E);
+    CHECK(registers[1].bytes[0] == 0xCA);
+    CHECK(registers[2].which == 0x2F);
+    CHECK(registers[3].which == 0x1B);
+    CHECK(std::all_of(registers.begin(), registers.end(),
+                      [](const diagnostics::PanelRegister& read) { return read.answered; }));
+
+    const auto loads = queued_as<diagnostics::PanelLoad>(rig.recorder);
+    REQUIRE(loads.size() == 2 * go::ScreenTest::kTemperatures);
+    for (int i = 0; i < go::ScreenTest::kWrittenTemperatures; i++) {
+        CAPTURE(i);
+        CHECK(loads[2 * i].temperature_dc == (-10 + 5 * i) * 10);
+        CHECK(loads[2 * i].lut_mode == 2);
+        CHECK(loads[2 * i].vcom == rig.chip.otp_vcom_mode2);
+        CHECK(loads[2 * i + 1].lut_mode == 1);
+        CHECK(loads[2 * i + 1].vcom == rig.chip.otp_vcom_mode1);
+        CHECK_FALSE(loads[2 * i].sensed);
+    }
+    CHECK(loads.back().sensed);
+    CHECK(loads.back().temperature_dc == 230);
+
+    const auto crc = queued_as<diagnostics::PanelCrc>(rig.recorder);
+    REQUIRE(crc.size() == 1);
+    CHECK(crc.front().answered);
+    CHECK(crc.front().crc_before != crc.front().crc_after);
+}
+
+TEST_CASE(
+    "screen test: each drive starts on a full refresh, then runs its 20 partials a second "
+    "apart, and no page presents until the page comes back on a full refresh") {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    const size_t before = rig.chip.sequences.size();
+    run_to_the_end(rig);
+
+    std::vector<uint8_t> expected = load_sequences();
+    const std::vector<uint8_t> drives = drive_sequences();
+    expected.insert(expected.end(), drives.begin(), drives.end());
+    expected.push_back(0xF7);
+    const std::vector<uint8_t> ran(rig.chip.sequences.begin() + static_cast<std::ptrdiff_t>(before),
+                                   rig.chip.sequences.end());
+    CHECK(ran == expected);
+
+    const auto variants = queued_as<diagnostics::PanelVariant>(rig.recorder);
+    REQUIRE(variants.size() == go::ScreenTest::kVariants);
+    const comms::ScreenTestStep order[] = {
+        comms::ScreenTestStep::Stock, comms::ScreenTestStep::Held, comms::ScreenTestStep::Split,
+        comms::ScreenTestStep::Vcom, comms::ScreenTestStep::Lilygo};
+    for (int i = 0; i < go::ScreenTest::kVariants; i++) {
+        CAPTURE(i);
+        CHECK(variants[i].variant == order[i]);
+        CHECK(variants[i].completed);
+        CHECK(variants[i].partials == go::ScreenTest::kPartialsPerVariant);
+        CHECK(variants[i].full_busy_ms >= models::Ssd1681::kFullBusyMs);
+        CHECK(variants[i].quickest_partial_ms > 0);
+        CHECK(variants[i].span_ms >=
+              go::ScreenTest::kPartialsPerVariant * go::ScreenTest::kPartialPeriodMs);
+    }
+    CHECK(variants[0].slowest_partial_ms >= models::Ssd1681::kPartialBusyMs);
+}
+
+TEST_CASE("screen test: the whole run sends no opcode that programs the OTP, nor 0x37" *
+          doctest::test_suite("main")) {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    run_to_the_end(rig);
+    rig.run_seconds(3);
+
+    CHECK(rig.chip.lut_loads > 0);
+    CHECK(rig.chip.otp_commands == 0);
+    for (const uint8_t opcode : {0x08, 0x2A, 0x30, 0x36, 0x37, 0x38, 0x39}) {
+        CAPTURE(opcode);
+        CHECK_FALSE(rig.chip.saw_command(opcode));
+    }
+}
+
+TEST_CASE(
+    "screen test: it stops itself, then the page comes back after a reset and a full "
+    "refresh") {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    run_until(rig, [](const ScreenRig& at) {
+        return at.screen.screen_test().step() == comms::ScreenTestStep::Lilygo;
+    });
+    rig.run_seconds(6);
+    const int resets = rig.chip.reset_pulses;
+    run_to_the_end(rig);
+
+    const diagnostics::ScreenTest outcome = outcome_of(rig);
+    CHECK(outcome.outcome == diagnostics::ScreenTestOutcome::Finished);
+    CHECK(outcome.variants == go::ScreenTest::kVariants);
+    CHECK(outcome.step == comms::ScreenTestStep::Lilygo);
+    CHECK_FALSE(rig.screen.screen_test().running());
+    CHECK(rig.chip.reset_pulses == resets + 1);
+    CHECK(rig.chip.sequences.back() == 0xF7);
+    CHECK_FALSE(reads_in(rig.chip.framebuffer(), go::kScreenTestTitle, 0, 0, go::kGlassWidth,
+                         go::kGlassHeight, go::kFrameScale));
+}
+
+TEST_CASE("screen test: the glass names the drive on it and counts its partials") {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    run_until(rig, [](const ScreenRig& at) {
+        return at.screen.screen_test().step() == comms::ScreenTestStep::Held;
+    });
+    rig.run_seconds(6);
+
+    const parts::Ssd1681Glass& glass = rig.chip.framebuffer();
+    CHECK(reads_in(glass, "2/5 HELD", 0, 140, go::kGlassWidth, go::kGlassHeight, go::kFrameScale));
+    CHECK(reads_in(glass, go::kScreenTestTitle, 0, 0, go::kGlassWidth, 30, go::kFrameScale));
+    CHECK(glass.get_pixel(go::kScreenTestBlockX + go::kScreenTestBlockSide / 2,
+                          go::kScreenTestBlockY + go::kScreenTestBlockSide / 2));
+    CHECK(rig.state.screen_test == comms::ScreenTestStep::Held);
+}
+
+TEST_CASE("screen test: an alarm standing when it would start refuses it, and nothing is driven") {
+    ScreenRig rig;
+    rig.alarm(traffic::Level::Advisory);
+    arm_screen_test(rig);
+    const int loads = rig.chip.lut_loads;
+    run_to_the_end(rig);
+
+    const diagnostics::ScreenTest outcome = outcome_of(rig);
+    CHECK(outcome.outcome == diagnostics::ScreenTestOutcome::Alarm);
+    CHECK(outcome.variants == 0);
+    CHECK(queued_as<diagnostics::PanelLoad>(rig.recorder).empty());
+    CHECK(rig.chip.lut_loads == loads);
+}
+
+TEST_CASE("screen test: an alarm rising during a drive stops the test and gives the glass back") {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    run_until(rig, [](const ScreenRig& at) {
+        return at.screen.screen_test().step() == comms::ScreenTestStep::Split;
+    });
+    rig.run_seconds(7);
+    rig.alarm(traffic::Level::Advisory);
+    run_to_the_end(rig);
+
+    const diagnostics::ScreenTest outcome = outcome_of(rig);
+    CHECK(outcome.outcome == diagnostics::ScreenTestOutcome::Alarm);
+    CHECK(outcome.step == comms::ScreenTestStep::Split);
+    CHECK(outcome.variants == 2);
+    const auto variants = queued_as<diagnostics::PanelVariant>(rig.recorder);
+    REQUIRE(variants.size() == 3);
+    CHECK_FALSE(variants.back().completed);
+    CHECK(variants.back().partials > 0);
+
+    rig.run_seconds(3);
+    CHECK_FALSE(rig.chip.rails_on);
+    CHECK_FALSE(reads_in(rig.chip.framebuffer(), go::kScreenTestTitle, 0, 0, go::kGlassWidth, 30,
+                         go::kFrameScale));
+}
+
+TEST_CASE("screen test: a hot die holds the glass, so the test stops instead of refreshing") {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    run_until(rig, [](const ScreenRig& at) {
+        return at.screen.screen_test().step() == comms::ScreenTestStep::Stock;
+    });
+    rig.die_temperature(go::ScreenService::kRefreshCeilingDeciCelsius + 10);
+    const int presents = rig.chip.present_count;
+    run_to_the_end(rig);
+
+    CHECK(outcome_of(rig).outcome == diagnostics::ScreenTestOutcome::RefreshHeld);
+    CHECK(rig.chip.present_count <= presents + 1);
+}

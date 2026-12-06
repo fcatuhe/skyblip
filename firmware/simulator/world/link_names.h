@@ -105,8 +105,9 @@ inline constexpr Value kReasonValues[] = {
     {"unknown_protocol", 62},
     {"window_closed", 63},
     {"not_own_flarm", 64},
+    {"alarm", 65},
 };
-inline constexpr Enumeration kReason{kReasonValues, 64};
+inline constexpr Enumeration kReason{kReasonValues, 65};
 
 inline constexpr Value kAlarmValues[] = {
     {"off", 0},
@@ -324,8 +325,9 @@ inline constexpr Value kCaptureProfileValues[] = {
     {"flight_run", 2},
     {"stop", 3},
     {"mode_s", 4},
+    {"screen", 5},
 };
-inline constexpr Enumeration kCaptureProfile{kCaptureProfileValues, 5};
+inline constexpr Enumeration kCaptureProfile{kCaptureProfileValues, 6};
 
 inline constexpr Value kStagedCheckValues[] = {
     {"unchecked", 0},
@@ -368,6 +370,16 @@ inline constexpr Value kNoTxValues[] = {
     {"held", 7},
 };
 inline constexpr Enumeration kNoTx{kNoTxValues, 7};
+
+inline constexpr Value kScreenTestValues[] = {
+    {"electrical", 1},
+    {"stock", 2},
+    {"held", 3},
+    {"split", 4},
+    {"vcom", 5},
+    {"lilygo", 6},
+};
+inline constexpr Enumeration kScreenTest{kScreenTestValues, 6};
 
 inline constexpr Value kCommandValues[] = {
     {"acknowledgement", 0},
@@ -463,6 +475,7 @@ inline constexpr Key kStatusKeys[] = {
     {"no_tx", 12, Type::Enum, &kNoTx, 0, false},
     {"own_flarm", 13, Type::Unsigned, nullptr, 0, false},
     {"charged", 14, Type::Boolean, nullptr, 0, false},
+    {"screen_test", 15, Type::Enum, &kScreenTest, 0, false},
 };
 
 inline constexpr Key kTimingKeys[] = {
@@ -888,7 +901,7 @@ inline constexpr Frame kFrames[] = {
     {"config", 2, events::Endpoint::Config, Sender::Unit, kConfigKeys, 19},
     {"defaults", 3, events::Endpoint::Config, Sender::Both, kConfigKeys, 19},
     {"set", 4, events::Endpoint::Config, Sender::Host, kConfigKeys, 19},
-    {"status", 5, events::Endpoint::Config, Sender::Both, kStatusKeys, 14},
+    {"status", 5, events::Endpoint::Config, Sender::Both, kStatusKeys, 15},
     {"timing", 6, events::Endpoint::Config, Sender::Both, kTimingKeys, 16},
     {"flash", 7, events::Endpoint::Config, Sender::Both, kFlashKeys, 9},
     {"radio", 8, events::Endpoint::Config, Sender::Both, kDiagnosticsKeys, 98},

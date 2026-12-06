@@ -12,6 +12,19 @@ class Briefing::Devices::CapturesControllerTest < ActionDispatch::IntegrationTes
     assert_equal capture.kept_until.iso8601, response.parsed_body["kept_until"]
   end
 
+  test "a screen test's scores travel with its upload, and scores on another profile refuse it" do
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", scores: { stock: "gone", held: "black" }, body: gzipped(capture_body(profile: "screen")) } }
+
+    assert_response :created
+    assert_equal({ "stock" => "gone", "held" => "black" }, Capture.sole.scores)
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "power_run", scores: { stock: "gone" }, body: gzipped(capture_body) } }
+    assert_response :unprocessable_content
+    assert_equal 1, Capture.count
+  end
+
   test "a body that is no capture session is refused, and nothing is kept" do
     post briefing_device_captures_path(device_slug: "go-00012a"),
       params: { capture: { profile: "full", body: gzipped("not a capture") } }

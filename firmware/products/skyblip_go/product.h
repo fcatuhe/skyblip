@@ -60,6 +60,8 @@ class Product {
         power_.fit(pack_of(variant_of(roles_.capabilities)));
         config_link_.set_product_name(product_name(roles_.capabilities));
         config_link_.config().set_variant(variant_of(roles_.capabilities));
+        if (ports::has(roles_.capabilities, ports::Capability::Display))
+            config_link_.config().serve_screen_test();
         const parts::PanelId& panel = board_.display().panel_id();
         if (panel.valid) config_link_.config().set_panel_id(parts::panel_id_bytes(panel));
         const power::ResetCause causes = shell_.read_reset();
@@ -304,8 +306,9 @@ class Product {
                                     config_link_.config()};
     BravoService bravo_{context_,         settings_,           config_link_.config(),
                         board_.central(), bus_.central_events, alarm_};
-    ScreenService screen_{context_, settings_,           config_link_.config(),
-                          alarm_,   self_test_snapshot_, bravo_};
+    ScreenService screen_{context_,         settings_,           config_link_.config(),
+                          alarm_,           self_test_snapshot_, bravo_,
+                          &board_.display()};
 
     static constexpr int kServiceCount = 11;
     const runtime::LoopEntry services_[kServiceCount]{

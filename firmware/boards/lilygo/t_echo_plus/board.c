@@ -4,6 +4,7 @@
 #include <zephyr/dt-bindings/pinctrl/nrf-pinctrl.h>
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
+#include <hal/nrf_spim.h>
 #include <string.h>
 
 enum {
@@ -98,6 +99,7 @@ static const struct gpio_dt_spec epd_mosi = GPIO_DT_SPEC_GET(DT_NODELABEL(epd_mo
 static const struct gpio_dt_spec epd_sck = GPIO_DT_SPEC_GET(DT_NODELABEL(epd_sck_gpio), gpios);
 static const struct gpio_dt_spec buzzer_sense =
 	GPIO_DT_SPEC_GET(DT_NODELABEL(buzzer_sense_gpio), gpios);
+static NRF_SPIM_Type *const epd_spim = (NRF_SPIM_Type *)DT_REG_ADDR(DT_ALIAS(epd_spi));
 
 static uint8_t panel_id[PANEL_ID_BYTES];
 static bool panel_id_read;
@@ -131,6 +133,20 @@ static uint8_t panel_clock_in(void)
 	return value;
 }
 
+static void panel_release(void)
+{
+	gpio_pin_configure_dt(&epd_mosi, GPIO_INPUT);
+}
+
+static void panel_receive(uint8_t *out, size_t bytes)
+{
+	for (size_t i = 0; i < bytes; i++) {
+		out[i] = panel_clock_in();
+	}
+
+	gpio_pin_set_dt(&epd_sck, 0);
+}
+
 static void panel_read_register(uint8_t register_address, uint8_t *out, size_t bytes)
 {
 	gpio_pin_configure_dt(&epd_mosi, GPIO_OUTPUT_INACTIVE);
@@ -139,14 +155,10 @@ static void panel_read_register(uint8_t register_address, uint8_t *out, size_t b
 
 	panel_clock_out(register_address);
 
-	gpio_pin_configure_dt(&epd_mosi, GPIO_INPUT);
+	panel_release();
 	gpio_pin_set_dt(&epd_dc, 1);
+	panel_receive(out, bytes);
 
-	for (size_t i = 0; i < bytes; i++) {
-		out[i] = panel_clock_in();
-	}
-
-	gpio_pin_set_dt(&epd_sck, 0);
 	gpio_pin_set_dt(&epd_dc, 0);
 	gpio_pin_set_dt(&epd_cs, 0);
 }
@@ -215,6 +227,24 @@ int board_buzzer_pin_held_low(void)
 	return buzzer_pin_low_against_pullup ? 1 : 0;
 }
 
+int board_panel_release_between_transfers(void)
+{
+	if (nrf_spim_enable_check(epd_spim) || !gpio_is_ready_dt(&epd_mosi) ||
+	    !gpio_is_ready_dt(&epd_sck)) {
+		return -EBUSY;
+	}
+
+	panel_release();
+	return 0;
+}
+
+size_t board_panel_receive(uint8_t *out, size_t bytes)
+{
+	panel_receive(out, bytes);
+	gpio_pin_configure_dt(&epd_mosi, GPIO_OUTPUT_INACTIVE);
+	return bytes;
+}
+
 #else
 
 static void board_probe_fitted_parts(void)
@@ -230,6 +260,18 @@ size_t board_panel_id(uint8_t *out, size_t capacity)
 
 int board_buzzer_pin_held_low(void)
 {
+	return 0;
+}
+
+int board_panel_release_between_transfers(void)
+{
+	return -ENODEV;
+}
+
+size_t board_panel_receive(uint8_t *out, size_t bytes)
+{
+	(void)out;
+	(void)bytes;
 	return 0;
 }
 

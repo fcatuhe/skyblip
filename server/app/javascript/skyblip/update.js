@@ -577,7 +577,7 @@ export class Updater {
 
   #granted(task) {
     if (task === 'capture') {
-      const key = this.#captureProfile === 'stop' ? 'capture_stopped' : 'capture_armed';
+      const key = { stop: 'capture_stopped', screen: 'screen_test_armed' }[this.#captureProfile] ?? 'capture_armed';
       this.#set({ phase: 'ready', task: null, notice: { key, during: 'capture' } });
       return this.readDiagnostics();
     }

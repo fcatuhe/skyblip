@@ -8,7 +8,7 @@
 namespace skyblip {
 
 inline parts::Ssd1681 driver_for(models::Ssd1681& chip) {
-    return parts::Ssd1681(chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin);
+    return parts::Ssd1681(chip, chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin);
 }
 
 inline void refresh_to_ready(parts::Ssd1681& driver, uint32_t issued_ms) {

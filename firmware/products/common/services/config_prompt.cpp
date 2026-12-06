@@ -40,6 +40,8 @@ int format_capture_detail(char* out, comms::CaptureProfile profile, uint32_t evi
     int written = 0;
     if (profile == comms::CaptureProfile::Stop) {
         written = format_string(out, "STOP THE CAPTURE");
+    } else if (profile == comms::CaptureProfile::Screen) {
+        written = format_string(out, "SCREEN FLICKERS FOR 2-3 MINUTES, KEEP IT STILL");
     } else {
         written = format_string(out, "START A ");
         written += format_string(out + written, comms::capture_profile_word(profile));
