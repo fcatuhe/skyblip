@@ -98,6 +98,14 @@ class CaptureTest < ActiveSupport::TestCase
                    "bytes" => capture.bytes, "firmware" => "0.4.1+1702", "device" => "bravo-3f2a" }, event.payload)
   end
 
+  test "a note's line breaks count once, as the textarea counted them, though the browser sends each as CRLF" do
+    note = ([ "x" * 99 ] * 5).join("\r\n")
+    capture = Capture.create!(device: "go-00012a", profile: "screen", observations: { "stock" => { "note" => note } },
+      body: capture_body(profile: "screen"))
+
+    assert_equal 499, capture.reload.observations["stock"]["note"].length
+  end
+
   test "a screen test received names the score and what its pilot saw on each way" do
     Capture.create!(device: "go-00012a", profile: "screen", scores: { "held" => "black" }, observations: { "held" => { "greyed" => "no" } },
       body: capture_body(profile: "screen"))

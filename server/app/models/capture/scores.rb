@@ -8,7 +8,18 @@ module Capture::Scores
   NOTE_LENGTH = 500
 
   included do
+    normalizes :observations, with: ->(observations) { Capture::Scores.with_single_line_breaks(observations) }
     validate :scores_name_screen_variants, :observations_answer_screen_questions
+  end
+
+  def self.with_single_line_breaks(observations)
+    if observations.is_a?(Hash)
+      observations.transform_values do |seen|
+        seen.is_a?(Hash) && seen["note"].is_a?(String) ? seen.merge("note" => seen["note"].gsub("\r\n", "\n")) : seen
+      end
+    else
+      observations
+    end
   end
 
   private
