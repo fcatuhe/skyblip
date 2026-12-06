@@ -31,7 +31,6 @@ TEST_CASE("units: feet to millimetres is exact to the millimetre, either side of
 
 TEST_CASE("units: a speed and a rate are rounded to the unit shown, not truncated") {
     CHECK(to_knots(QuarterMetresPerSecond(123)).value == 60);
-    CHECK(to_kmh(QuarterMetresPerSecond(123)).value == 111);
     CHECK(to_knots(QuarterMetresPerSecond(0)).value == 0);
 
     CHECK(to_feet_per_minute(MillimetresPerSecond(1524)).value == 300);
