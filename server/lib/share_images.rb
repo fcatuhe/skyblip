@@ -23,7 +23,7 @@ class ShareImages
       browser.set_viewport(width: WIDTH, height: HEIGHT, scale_factor: 1)
       CARDS.keys.map do |name|
         browser.go_to("#{base_url}/card?#{{ name: }.to_query}")
-        browser.network.wait_for_idle
+        browser.network.wait_idle!
         path = DIRECTORY.join(self.class.filename(name))
         browser.screenshot(path: path.to_s, format: "jpeg", quality: 88)
         path
