@@ -582,6 +582,20 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     end
   end
 
+  test "a device whose services the browser cannot read says it did not answer, not that it is no skyBlip" do
+    in_range a_go
+    on_the_shelf do
+      connect_device
+      visit "/briefing"
+      page.execute_script("fakeFleet.unit('Go 00012A').servicesRead = false")
+      click_link "Go 00012A"
+      within(".unit") { click_button "Connect" }
+      assert_selector ".unit-notes", text: "The device did not answer."
+      assert_no_text "No serial or config service"
+      screen "12d-device-services-unread"
+    end
+  end
+
   test "a browser without Web Bluetooth says where to open the app, and offers nothing it cannot do" do
     in_firefox
     visit "/briefing"

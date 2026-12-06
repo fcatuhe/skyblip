@@ -84,6 +84,7 @@
         pairedTag: null,
         pairDelayMs: 300,
         answers: true,
+        servicesRead: true,
         refuses: {},
         wentDarkFlat: false,
         logRefusal: null,
@@ -119,8 +120,9 @@
       };
       const server = {
         getPrimaryService: async uuid => {
+          if (!unit.servicesRead) throw Object.assign(new Error('GATT Server is disconnected. Cannot retrieve services. (Re)connect first with `device.gatt.connect`.'), { name: 'NetworkError' });
           const service = services[uuid];
-          if (!service) throw new Error(`no service ${uuid}`);
+          if (!service) throw new DOMException(`No Services matching UUID ${uuid} found in Device.`, 'NotFoundError');
           return { getCharacteristic: async id => service[id] };
         },
       };
