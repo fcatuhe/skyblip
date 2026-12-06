@@ -4,6 +4,7 @@
 #include "core/comms/diagnostics.h"
 #include "core/comms/peer.h"
 #include "core/comms/screen_test.h"
+#include "core/dfu/channel.h"
 #include "core/dfu/update.h"
 #include "core/flight/state.h"
 #include "core/gnss/acquisition.h"
@@ -69,6 +70,17 @@ constexpr bool on_the_wire(power::Switch value) {
     switch (value) {
         case power::Switch::Button:
         case power::Switch::Cable:
+            return true;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(dfu::Channel value) {
+    switch (value) {
+        case dfu::Channel::None:
+        case dfu::Channel::Release:
+        case dfu::Channel::Beta:
+        case dfu::Channel::Development:
             return true;
     }
     return false;
@@ -417,6 +429,12 @@ static_assert(on_the_wire(ports::PanelDrive::Standard), "panel_drive");
 static_assert(code(power::Switch::Button) == 0, "power_switch button");
 static_assert(code(power::Switch::Cable) == 1, "power_switch cable");
 static_assert(on_the_wire(power::Switch::Button), "power_switch");
+
+static_assert(code(dfu::Channel::None) == 0, "firmware_channel none");
+static_assert(code(dfu::Channel::Release) == 1, "firmware_channel release");
+static_assert(code(dfu::Channel::Beta) == 2, "firmware_channel beta");
+static_assert(code(dfu::Channel::Development) == 3, "firmware_channel development");
+static_assert(on_the_wire(dfu::Channel::None), "firmware_channel");
 
 static_assert(code(go::Units::Nautical) == 0, "units nautical");
 static_assert(code(go::Units::Metric) == 1, "units metric");

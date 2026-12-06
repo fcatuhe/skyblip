@@ -17,10 +17,6 @@ it:
       language: Lingua
       support_code: Codice di assistenza
       support_code_hint: "Quando chiedi aiuto, comunica questo codice. Ci permette di leggere cosa è successo tra questo browser e i tuoi dispositivi: connessioni, rifiuti, installazioni ed errori. Non contiene nulla di ciò che hai digitato."
-      software: "Software"
-      development_builds: "Proponi le versioni di sviluppo"
-      development_builds_hint: "L'installazione le elenca sotto l'ultima versione, che resta scelta. Non sono collaudate: servono a provare skyBlip."
-      every_build: "Vedi tutte le versioni su GitHub."
     devices:
       attention: Richiede attenzione
       paired: Abbinato a questo Go
@@ -71,7 +67,7 @@ it:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Aggiornamento dello schermo"
-      panel_drive_hint: "Per provare uno schermo che sbiadisce, sulle unità in beta."
+      panel_drive_hint: "Per provare uno schermo che sbiadisce."
       panel_drive_names:
         standard: "Standard"
         held: "Schermo sempre alimentato"
@@ -92,7 +88,7 @@ it:
       bravo_alarm_names:
         soft: Bravo basso + visivo
         loud: Bravo forte + visivo
-      save: Salva
+      save: Applica
       reset: Ripristina i valori predefiniti
       heard_setting: Impostazione
       heard_now: Ora
@@ -147,7 +143,7 @@ it:
       not_sent: "La segnalazione resta in attesa in questo browser e viene inviata appena torna online. Il tuo codice di assistenza è %{code}."
     browsers:
       title: Browser autorizzati
-      hint: "Questi browser possono cambiare le impostazioni del dispositivo e avviare aggiornamenti senza premere un pulsante sul dispositivo. Un browser entra nell'elenco quando premi per autorizzare il suo primo salvataggio o aggiornamento."
+      hint: "Questi browser possono cambiare le impostazioni del dispositivo e avviare aggiornamenti senza premere un pulsante sul dispositivo. Un browser entra nell'elenco quando premi per autorizzare la sua prima modifica o il suo primo aggiornamento."
       this_browser: questo browser
       unnamed: Un browser senza nome
       forget: Dimentica
@@ -167,6 +163,37 @@ it:
         bravo: "Senza Bluetooth: scollega il dispositivo, tieni premuto il pulsante, collegalo a un computer e rilascia quando il LED sopra il pulsante diventa bianco. Compare come unità USB chiamata X1: copiaci il file .uf2 di una versione."
       recover: Riavvia come unità USB
       report_received_html: "skyBlip ha ricevuto i dettagli di questo errore. Se ci scrivi, dicci cosa hai fatto e comunica il codice di assistenza %{code}."
+    channel:
+      title: "Canale del firmware"
+      back: "Torna al firmware"
+      row: "Canale"
+      choice: "Canale"
+      names:
+        release: "Versione stabile"
+        beta: "Beta"
+        development: "Sviluppo"
+      hints:
+        release: "Versioni collaudate, per volare."
+        beta: "La prossima versione, in anticipo. Dicci cosa non va."
+        development: "Ogni modifica di main, non collaudata. Per provare skyBlip."
+      runs: "Funziona con %{version}"
+      bootloaders:
+        production: "Bootloader di produzione"
+        development: "Bootloader di sviluppo"
+      says:
+        current: "Aggiornato su %{channel}."
+        update: "La pagina Firmware propone %{offer}."
+        hop: "Due installazioni: prima %{offer}, poi %{target}. La pagina Firmware le propone una dopo l'altra."
+        cable: "Le versioni di sviluppo richiedono il bootloader di sviluppo, che si installa una volta via cavo USB. L'installazione USB ti guida passo passo e mette anche l'ultima versione di sviluppo. Dopo, aggiornamenti e cambi di canale tornano via Bluetooth."
+        wait: "Questo dispositivo funziona con una versione più recente di %{target}, e il suo bootloader di produzione rifiuta un firmware più vecchio. Passa a %{channel} con la prossima versione. Per cambiare subito, l'installazione USB ti guida passo passo."
+        none: "Nessuna versione di questo canale è ancora pubblicata."
+      by_cable: "%{name} · prima installazione USB"
+      kept: "Questo browser tiene la scelta finché il dispositivo non ha un firmware che la memorizza."
+      to_firmware: "Vai al firmware"
+      to_cable: "Installa via cavo USB"
+      to_cable_release: "Installa la versione stabile via cavo USB"
+      production_html: "Questo dispositivo ha il bootloader di sviluppo, che accetta ogni canale via Bluetooth. Per tornare al bootloader di produzione, %{link}. L'installazione USB ti guida passo passo."
+      production_link: "installa la versione stabile via cavo USB"
     terminal:
       title: Terminale
       row: Ogni frame Bluetooth
@@ -251,7 +278,7 @@ it:
       guide_go: È il tuo primo Go? Leggi la guida ai primi passi.
       guide_bravo: È il tuo primo Bravo? Leggi la guida ai primi passi.
       try_again: Riprova
-      save: Salva
+      save: Applica
       later: Più tardi
       done: Fatto
       set_now: Imposta ora
@@ -285,7 +312,7 @@ it:
       write_failed: "L'unità ha rifiutato il file. Scollega il dispositivo, ricollegalo e riprova:"
       not_verified: "Briefing non ha potuto confermare il nuovo firmware. Verifica di aver scelto il dispositivo giusto e riprova."
       failed: "Qualcosa non ha funzionato:"
-      save_dropped: "Il collegamento si è interrotto prima che il dispositivo salvasse. Non è cambiato nulla. Imposta l'aeromobile più tardi, nella pagina del dispositivo."
+      save_dropped: "Il collegamento si è interrotto prima che il dispositivo applicasse l'impostazione. Non è cambiato nulla. Imposta l'aeromobile più tardi, nella pagina del dispositivo."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -330,7 +357,7 @@ it:
       refused: "Il dispositivo ha rifiutato:"
     glass:
       lamp: Il LED sopra il pulsante lampeggia rapidamente in verde.
-      remembers: "L'autorizzazione aggiunge anche questo browser all'elenco di quelli autorizzati. I prossimi salvataggi e aggiornamenti non richiederanno di premere il pulsante. Puoi dimenticare il browser da questa pagina."
+      remembers: "L'autorizzazione aggiunge anche questo browser all'elenco di quelli autorizzati. Le prossime modifiche e i prossimi aggiornamenti non richiederanno di premere il pulsante. Puoi dimenticare il browser da questa pagina."
     figures:
       go_reset: "Uno skyBlip Go visto di fronte, una freccia sul lato sinistro indica RESET, il più alto dei due pulsanti laterali."
       reset_twice: RESET, due volte
@@ -383,6 +410,7 @@ it:
         unknown: Nessun fix GPS ancora
       track:
         development: sviluppo
+        beta: "beta"
       running: "%{version}, %{track}"
       firmware_current: aggiornato
       firmware_out: "%{version} è disponibile"
@@ -390,8 +418,8 @@ it:
       motion_sensor_needs: il sensore di movimento richiede il suo firmware
       motion_sensor_banner: "Il sensore di movimento non ha il firmware, quindi la pallina dello sbandometro è disattivata. Il tuo dispositivo usa %{running}."
       save_count:
-        one: Salva 1 modifica
-        other: "Salva %{count} modifiche"
+        one: Applica 1 modifica
+        other: "Applica %{count} modifiche"
       default: "Valore predefinito: %{value}"
       heard: "Bravo riceve %{aircraft}."
       heard_same: "Bravo riceve %{aircraft}, come impostato."
@@ -479,11 +507,11 @@ it:
       recovering: "Il dispositivo ora è un'unità USB chiamata TECHOBOOT. Se lo schermo mostra PUSH THE BUTTON TO START IT, premi una volta. Copiaci il file .uf2 o premi RESET per tornare a skyBlip. Nel frattempo non trasmette nulla."
       recovering_bravo: "Il dispositivo ora è un'unità USB chiamata X1, con il LED sopra il pulsante bianco. Copiaci il file .uf2. Nel frattempo non trasmette nulla."
     set_notices:
-      saved: Salvato sul dispositivo.
-      in_flight: Il dispositivo è in volo. Nulla è cambiato. Salva dopo l'atterraggio.
+      saved: Applicato sul dispositivo.
+      in_flight: Il dispositivo è in volo. Nulla è cambiato. Applica dopo l'atterraggio.
       low_power: La batteria è troppo scarica per memorizzare le impostazioni. Ricaricala prima.
       expired: Nessuno ha premuto entro trenta secondi. Nulla è cambiato.
-      timeout: Il dispositivo non ha comunicato se ha salvato. Controlla le impostazioni che rimanda prima di salvare di nuovo.
+      timeout: Il dispositivo non ha comunicato se ha applicato le modifiche. Controlla le impostazioni che rimanda prima di applicare di nuovo.
       cancelled: Rifiutato sul dispositivo. Nulla è cambiato.
       refused_on_device: Rifiutato sul dispositivo. Nulla è cambiato.
       prompt_pending: Il dispositivo sta già facendo una domanda. Rispondi o attendi trenta secondi.

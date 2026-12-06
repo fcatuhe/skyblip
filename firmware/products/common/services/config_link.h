@@ -2,6 +2,7 @@
 #define SKYBLIP_PRODUCTS_COMMON_SERVICES_CONFIG_LINK_H
 
 #include "core/comms/install_trust.h"
+#include "core/dfu/channel.h"
 #include "core/dfu/install_report.h"
 #include "core/dfu/update.h"
 #include "core/diagnostics/payload.h"
@@ -22,6 +23,7 @@ class ConfigLinkService : public runtime::Service {
     static constexpr const char* kSettingsKey = "settings";
     static constexpr const char* kBrowsersKey = "browsers";
     static constexpr const char* kUpdateKey = "update";
+    static constexpr const char* kChannelKey = "channel";
     static constexpr const char* kPriorSettingsKey = "settings.prior";
     static constexpr const char* kReportKey = "install.report";
 
@@ -95,7 +97,10 @@ class ConfigLinkService : public runtime::Service {
     void drain_browsers(uint32_t now_ms);
     void write_browsers(uint32_t now_ms, bool forced);
     void drain_install_trust(uint32_t now_ms);
+    void load_channel();
     bool persist();
+    bool persist_settings();
+    bool persist_channel();
     bool newer_layout(const uint8_t* blob, size_t blob_bytes) const;
     static bool blob_fits(size_t blob_bytes) { return blob_bytes > 0 && blob_bytes <= kBlobBytes; }
     void load_prior();
@@ -147,6 +152,7 @@ class ConfigLinkService : public runtime::Service {
     bool loaded_{false};
     uint8_t stored_[kBlobBytes]{};
     size_t stored_bytes_{0};
+    dfu::ChannelChoice stored_channel_{};
     bool newer_kept_{false};
     settings::Fallback fallback_{settings::Fallback::None};
     static constexpr int kConfirmAttempts = 3;

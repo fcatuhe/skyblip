@@ -287,6 +287,7 @@ void speak_every_key_the_rig_leaves_out(platform::host::Link& link) {
     config.tick(0);
     config.set_radio_protocols(bravo::kRadioProtocols);
     config.set_paired_tag(0x3F2A);
+    config.set_firmware_channel(dfu::ChannelChoice{dfu::Channel::Beta, 1767225600});
     for (const char* command :
          {"status", "diagnostics", "update", "install_report", "protocols", "get"})
         config.on_rx(config_frame((std::string("{\"command\":\"") + command + "\"}").c_str()));
@@ -420,6 +421,8 @@ std::map<std::string, std::string> samples(const GroundedUnitWithLogs& unit) {
         {"set.flarm_id", "14488116"},
         {"set.panel_drive", "\"held\""},
         {"set.power_switch", "\"cable\""},
+        {"set.firmware_channel", "\"beta\""},
+        {"set.firmware_channel_at", "1767225600"},
         {"dfu.version", "\"0.4.0+1\""},
         {"register.server_nonce",
          "\"" + hex_text(ConstByteSpan(kServerNonce.data(), kServerNonce.size())) + "\""},
@@ -449,13 +452,18 @@ std::map<std::string, std::string> samples(const GroundedUnitWithLogs& unit) {
     };
 }
 
+bool travels_alone(const names::Frame& frame, const names::Key& key) {
+    return frame.code == static_cast<uint32_t>(link::Command::Set) &&
+           ((common::kChannelKeys >> key.number) & 1) != 0;
+}
+
 std::string with_every_key(const names::Frame& frame,
-                           const std::map<std::string, std::string>& values) {
+                           const std::map<std::string, std::string>& values, bool alone = false) {
     std::string json = std::string("{\"command\":\"") + frame.command + "\"";
     if (frame.sender == names::Sender::Both) return json + "}";
     for (int i = 0; i < frame.count; i++) {
         const names::Key& key = frame.keys[i];
-        if (key.number == link::kCommandKey) continue;
+        if (key.number == link::kCommandKey || travels_alone(frame, key) != alone) continue;
         const std::string name = std::string(frame.command) + "." + key.name;
         REQUIRE_MESSAGE(values.count(name) == 1, "no sample for ", name);
         json += ",\"" + std::string(key.name) + "\":" + values.at(name);
@@ -508,5 +516,23 @@ TEST_CASE("link registry: the unit reads every key a host frame may carry, and r
         unit.rig.platform.link().push_rx(with_a_foreign_key(frame));
         taxi(unit.rig, 3);
         CHECK(unit.answered(before, frame.endpoint, refusal(frame, *answer)));
+    }
+}
+
+TEST_CASE("link registry: the unit reads the keys a set carries alone, and takes them") {
+    GroundedUnitWithLogs unit;
+    unit.rig.raise_link(1);
+    const std::map<std::string, std::string> values = samples(unit);
+    for (const names::Frame& frame : names::kFrames) {
+        if (frame.code != static_cast<uint32_t>(link::Command::Set)) continue;
+        const std::string json = with_every_key(frame, values, true);
+        CAPTURE(json);
+        CHECK(json.find("firmware_channel") != std::string::npos);
+
+        const size_t before = unit.rig.platform.link().sent.size();
+        unit.say(frame.endpoint, json);
+        taxi(unit.rig, 3);
+        CHECK(unit.answered(before, kConfig,
+                            "{\"command\":\"acknowledgement\",\"acknowledge\":true}"));
     }
 }

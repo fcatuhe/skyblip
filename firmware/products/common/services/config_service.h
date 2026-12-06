@@ -13,6 +13,7 @@
 #include "core/comms/peer.h"
 #include "core/comms/radio_protocols.h"
 #include "core/comms/screen_test.h"
+#include "core/dfu/channel.h"
 #include "core/dfu/install_report.h"
 #include "core/dfu/update.h"
 #include "core/events/link.h"
@@ -67,6 +68,9 @@ constexpr uint32_t kPromptCeilingMs = 30u * 1000u;
 constexpr uint8_t kBatteryPushStepPercent = 5;
 
 constexpr int kPromptDetailBytes = 128;
+
+constexpr uint64_t kChannelKeys = (uint64_t{1} << link::set_key::kFirmwareChannel) |
+                                  (uint64_t{1} << link::set_key::kFirmwareChannelAt);
 
 class ConfigService {
    public:
@@ -179,6 +183,9 @@ class ConfigService {
 
     void note_settings_changed() { settings_dirty_ = true; }
 
+    const dfu::ChannelChoice& firmware_channel() const { return firmware_channel_; }
+    void set_firmware_channel(const dfu::ChannelChoice& choice) { firmware_channel_ = choice; }
+
     void set_reset_reason(power::ResetReason reason) { diagnostics_.reset = reason; }
     power::ResetReason reset_reason() const { return diagnostics_.reset; }
     void set_went_dark_flat(bool flat) { went_dark_flat_ = flat; }
@@ -255,6 +262,8 @@ class ConfigService {
     bool trusted_browser() const { return browsers_.trusts(channel_.claim().peer()); }
     void request_firmware(const cbor::Reader& frame);
     void stage_settings(const events::RxFrame& frame);
+    void choose_channel(const cbor::Reader& frame);
+    void write_channel(cbor::Writer& writer) const;
     void answer_prompt_request(link::Command command, const cbor::Reader& frame);
     void request_capture(const cbor::Reader& frame);
     void request_pairing(const cbor::Reader& frame);
@@ -332,6 +341,7 @@ class ConfigService {
     identity::Variant variant_{identity::Variant::Standard};
     std::optional<PanelId> panel_id_{};
     Span<const comms::RadioProtocol> radio_protocols_{};
+    dfu::ChannelChoice firmware_channel_{};
 
     static constexpr uint32_t kUploadWindowMs = 10u * 60u * 1000u;
 };

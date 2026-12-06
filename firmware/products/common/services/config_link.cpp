@@ -13,6 +13,7 @@ static_assert(comms::TrustedBrowsers::kBlobBytes + 64 <=
 Status ConfigLinkService::setup() {
     load();
     load_browsers();
+    load_channel();
     adopt_install_trust();
     return Status::Ok;
 }
@@ -371,8 +372,34 @@ void ConfigLinkService::remember(const uint8_t* blob, size_t blob_bytes) {
     stored_bytes_ = blob_bytes;
 }
 
+void ConfigLinkService::load_channel() {
+    if (!storable()) return;
+    uint8_t blob[dfu::kChannelRecordBytes];
+    size_t blob_bytes = 0;
+    dfu::ChannelChoice choice;
+    if (!is_ok(context_.roles.key_value.read(kChannelKey, blob, sizeof(blob), blob_bytes)) ||
+        !dfu::from_blob(blob, blob_bytes, choice))
+        return;
+    stored_channel_ = choice;
+    config_.set_firmware_channel(choice);
+}
+
 bool ConfigLinkService::persist() {
     if (!storable()) return true;
+    return persist_channel() && persist_settings();
+}
+
+bool ConfigLinkService::persist_channel() {
+    const dfu::ChannelChoice& choice = config_.firmware_channel();
+    if (choice == stored_channel_) return true;
+    uint8_t blob[dfu::kChannelRecordBytes];
+    const size_t blob_bytes = dfu::to_blob(choice, blob, sizeof(blob));
+    if (!is_ok(context_.roles.key_value.write(kChannelKey, blob, blob_bytes))) return false;
+    stored_channel_ = choice;
+    return true;
+}
+
+bool ConfigLinkService::persist_settings() {
     uint8_t blob[kBlobBytes];
     const size_t blob_bytes = store_.to_blob(blob, sizeof(blob));
     if (!blob_fits(blob_bytes)) return false;

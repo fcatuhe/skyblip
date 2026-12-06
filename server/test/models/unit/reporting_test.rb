@@ -14,6 +14,35 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal 2.hours.ago, unit.created_at
   end
 
+  test "a read from today's Briefing names track, bootloader and channel, and one from before names none and still counts" do
+    hear read(at: 3.hours.ago, track: "release")
+    unit = Unit.find_by!(device_id: DEVICE_ID)
+    assert_equal [ "release", nil ], [ unit.latest_firmware.track, unit.latest_firmware.bootloader ]
+    assert_nil unit.channel
+
+    hear read(at: 2.hours.ago, track: "beta", bootloader: "development", channel: "beta", channel_from: "unit")
+    assert_equal [ [ "0.3.0+1234", "beta", "development" ] ], unit.firmwares.pluck(:version, :track, :bootloader)
+    assert_equal [ "beta", "unit" ], [ unit.reload.channel, unit.channel_from ]
+  end
+
+  test "a channel the pilot chooses is recorded at once, held by the unit or kept by the browser" do
+    hear read
+    unit = Unit.find_by!(device_id: DEVICE_ID)
+
+    hear entry("device.channel_chosen", device_id: DEVICE_ID, from: "release", to: "beta", held: true)
+    assert_equal [ "beta", "unit" ], [ unit.reload.channel, unit.channel_from ]
+
+    hear entry("device.channel_chosen", device_id: DEVICE_ID, from: "beta", to: "development", held: false),
+      entry("device.channel_chosen", device_id: DEVICE_ID, from: "development", to: "nightly", held: true)
+    assert_equal [ "development", "browser" ], [ unit.reload.channel, unit.channel_from ]
+  end
+
+  test "a read that names an unknown track or channel is not heard" do
+    hear read(track: "nightly"), read(channel: "nightly")
+
+    assert_nil Unit.find_by(device_id: DEVICE_ID)
+  end
+
   test "a read on the same firmware extends its stretch, and a new version opens another" do
     hear read(at: 3.hours.ago)
     hear read(at: 2.hours.ago)

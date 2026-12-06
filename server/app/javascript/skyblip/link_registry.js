@@ -146,6 +146,17 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 18,
           "type": "enum",
           "enum": "power_switch"
+        },
+        {
+          "name": "firmware_channel",
+          "number": 19,
+          "type": "enum",
+          "enum": "firmware_channel"
+        },
+        {
+          "name": "firmware_channel_at",
+          "number": 20,
+          "type": "unsigned"
         }
       ]
     },
@@ -244,6 +255,17 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 18,
           "type": "enum",
           "enum": "power_switch"
+        },
+        {
+          "name": "firmware_channel",
+          "number": 19,
+          "type": "enum",
+          "enum": "firmware_channel"
+        },
+        {
+          "name": "firmware_channel_at",
+          "number": 20,
+          "type": "unsigned"
         }
       ],
       "keys_of": "config"
@@ -343,6 +365,17 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 18,
           "type": "enum",
           "enum": "power_switch"
+        },
+        {
+          "name": "firmware_channel",
+          "number": 19,
+          "type": "enum",
+          "enum": "firmware_channel"
+        },
+        {
+          "name": "firmware_channel_at",
+          "number": 20,
+          "type": "unsigned"
         }
       ],
       "keys_of": "config"
@@ -3341,6 +3374,34 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "cable",
           "code": 1,
           "mirrors": "Cable"
+        }
+      ]
+    },
+    "firmware_channel": {
+      "mirrors": {
+        "type": "dfu::Channel",
+        "header": "core/dfu/channel.h"
+      },
+      "values": [
+        {
+          "name": "none",
+          "code": 0,
+          "mirrors": "None"
+        },
+        {
+          "name": "release",
+          "code": 1,
+          "mirrors": "Release"
+        },
+        {
+          "name": "beta",
+          "code": 2,
+          "mirrors": "Beta"
+        },
+        {
+          "name": "development",
+          "code": 3,
+          "mirrors": "Development"
         }
       ]
     },

@@ -1,5 +1,8 @@
 class Unit < ApplicationRecord
-  include Activating, Beta, Reporting
+  include Activating, Reporting
+
+  TRACKS = %w[release beta development].freeze
+  self.ignored_columns += %w[beta]
 
   MANUFACTURER_PREFIX = 0x00
   BLUETOOTH_TAGS = 0..0xFFFF
@@ -12,6 +15,8 @@ class Unit < ApplicationRecord
 
   enum :product, %w[go bravo].index_by(&:itself), validate: { allow_nil: true }
   enum :variant, %w[standard plus].index_by(&:itself), validate: { allow_nil: true }
+  enum :channel, TRACKS.index_by(&:itself), prefix: true, validate: { allow_nil: true }
+  enum :channel_from, %w[unit browser track].index_by(&:itself), prefix: true, validate: { allow_nil: true }
 
   validates :device_id, uniqueness: true, format: { with: Activation::DEVICE_ID }
   validates :bluetooth_tag, inclusion: { in: BLUETOOTH_TAGS }, allow_nil: true
@@ -66,12 +71,12 @@ class Unit < ApplicationRecord
     end
   end
 
-  def record_firmware(version:, release:, source:, variant: nil, at: Time.current)
+  def record_firmware(version:, release:, source:, variant: nil, at: Time.current, track: nil, bootloader: nil)
     latest = firmwares.newest_first.first
     if latest&.continued_by?(version:, release:, source:, variant:)
-      latest.continue(source:, variant:, at:)
+      latest.continue(source:, variant:, at:, track:, bootloader:)
     else
-      firmwares.create!(version:, release:, variant:, source:, created_at: at, updated_at: at)
+      firmwares.create!(version:, release:, variant:, source:, track:, bootloader:, created_at: at, updated_at: at)
     end
   end
 

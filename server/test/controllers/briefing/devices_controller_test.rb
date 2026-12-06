@@ -31,14 +31,19 @@ class Briefing::DevicesControllerTest < ActionDispatch::IntegrationTest
     assert_select "link[rel=manifest][href='/briefing/manifest']"
   end
 
-  test "only a beta unit gets the screen refresh setting" do
+  test "the screen refresh sits in a Beta section of the settings, for the beta and development channels to show" do
     get briefing_device_path(slug: "go-000001")
-    assert_select "select[name=panel_drive]", count: 0
 
-    units(:bound).enroll_in_beta
+    assert_select "section.unit-section[hidden][data-channels='beta development'] h2", text: "Beta"
+    assert_select "section[data-channels] select[name=panel_drive] option[value=held]", text: "Panel kept powered"
+  end
+
+  test "disconnecting sits beside the device's name, and the menu keeps only forgetting" do
     get briefing_device_path(slug: "go-000001")
-    assert_select "select[name=panel_drive] option", count: 4
-    assert_select "select[name=panel_drive] option[value=held]", text: "Panel kept powered"
+
+    assert_select ".unit-head > button.unit-disconnect[hidden][data-action='unit#unlink']", text: "Disconnect"
+    assert_select ".unit-menu button", count: 1
+    assert_select ".unit-menu button[data-action='unit#askToForget']"
   end
 
   test "a Go and a Bravo both offer the switch to cable mode" do

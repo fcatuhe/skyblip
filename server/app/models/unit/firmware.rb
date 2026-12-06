@@ -5,6 +5,8 @@ class Unit::Firmware < ApplicationRecord
 
   enum :source, SOURCES.index_by(&:itself)
   enum :variant, Unit.variants, validate: { allow_nil: true }
+  enum :track, Unit::TRACKS.index_by(&:itself), prefix: true, validate: { allow_nil: true }
+  enum :bootloader, %w[production development].index_by(&:itself), prefix: true, validate: { allow_nil: true }
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 

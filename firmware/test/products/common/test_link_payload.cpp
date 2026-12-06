@@ -160,18 +160,19 @@ TEST_CASE("comms: the config reply fits it too, as one flat map, byte for byte")
     go::Settings settings = widest_settings();
     go::SettingsStore store(settings, kWidestAddress, kNoOwnTransponder, kNothingAboard);
     ConfigService config(link, store);
+    config.set_firmware_channel(dfu::ChannelChoice{dfu::Channel::Development, UINT32_MAX});
 
     config.on_rx(config_frame("{\"command\":\"get\"}"));
     REQUIRE(link.sent.size() == 1);
     const std::string frame = link.last().bytes;
     CHECK(frame.size() <= static_cast<size_t>(kSmallestSupportedPayloadBytes));
-    const uint8_t golden[] = {0xAD, 0x00, 0x02, 0x01, 0x01, 0x02, 0x19, 0xFF, 0xFF, 0x03,
-                              0x18, 0x3A, 0x04, 0x11, 0x07, 0x00, 0x08, 0x69, 'A',  'B',
-                              'C',  'D',  'E',  'F',  'G',  'H',  'I',  0x0B, 0x1A, 0x00,
-                              0xFF, 0xFF, 0xFE, 0x0C, 0x03, 0x0E, 0xF5, 0x10, 0x1A, 0x00,
-                              0xFF, 0xFF, 0xFF, 0x11, 0x03, 0x12, 0x01};
+    const uint8_t golden[] = {0xAF, 0x00, 0x02, 0x01, 0x01, 0x02, 0x19, 0xFF, 0xFF, 0x03, 0x18,
+                              0x3A, 0x04, 0x11, 0x07, 0x00, 0x08, 0x69, 'A',  'B',  'C',  'D',
+                              'E',  'F',  'G',  'H',  'I',  0x0B, 0x1A, 0x00, 0xFF, 0xFF, 0xFE,
+                              0x0C, 0x03, 0x0E, 0xF5, 0x10, 0x1A, 0x00, 0xFF, 0xFF, 0xFF, 0x11,
+                              0x03, 0x12, 0x01, 0x13, 0x03, 0x14, 0x1A, 0xFF, 0xFF, 0xFF, 0xFF};
     CHECK(frame == std::string(reinterpret_cast<const char*>(golden), sizeof(golden)));
-    CHECK(frame.size() == 47);
+    CHECK(frame.size() == 55);
     CHECK(config.link_drops() == 0);
 
     const std::string body = link_text(frame);
@@ -181,7 +182,8 @@ TEST_CASE("comms: the config reply fits it too, as one flat map, byte for byte")
     CHECK(body.find("\"address_mapping_table\":58") != std::string::npos);
     CHECK(body.find("\"callsign\":\"ABCDEFGHI\"") != std::string::npos);
     CHECK(body.find("\"aircraft_address\":16777214") != std::string::npos);
-    CHECK(body.find("\"flarm_id\":16777215,\"panel_drive\":\"full\",\"power_switch\":\"cable\"}") !=
+    CHECK(body.find("\"flarm_id\":16777215,\"panel_drive\":\"full\",\"power_switch\":\"cable\","
+                    "\"firmware_channel\":\"development\",\"firmware_channel_at\":4294967295}") !=
           std::string::npos);
 }
 

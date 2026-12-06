@@ -1,5 +1,6 @@
 import { attestationServer } from '#skyblip/attestation';
 import { hasWebBluetooth, permittedDevices, requestDevice } from '#skyblip/ble';
+import { bootloaderOf, channelOf, settling, trackOf } from '#skyblip/channel';
 import { ActivationWitness, DeviceWitness } from '#skyblip/device_journal';
 import { journalOrNull, localStorageOrNull } from '#skyblip/journal';
 import { bluetoothReadiness } from '#skyblip/readiness';
@@ -8,6 +9,7 @@ import { LINKED_PHASES, RETURN_EVERY_MS, Updater, productOf } from '#skyblip/upd
 export { bluetoothReadiness, hasWebBluetooth };
 
 const STORAGE_KEY = 'skyblip.devices.v1';
+const BETAS_KEY = 'skyblip.betas.v1';
 const PRODUCT_NAME = /^skyBlip (Go\+?|Bravo) ([0-9A-F]+)$/;
 const ACTIVATION_NAME = /^activate ([0-9A-F]+) skyBlip$/;
 const SLUG = /^(go|bravo|activate)-([0-9a-f]+)$/;
@@ -54,14 +56,14 @@ function tapStillActive() {
 }
 
 function newestOf({ upgrade, file, running }, track, before) {
-  if (upgrade === true) return { newest: file.version, newestRelease: file.channel === 'release' };
+  if (upgrade === true) return { newest: file.version, newestRelease: file.track === 'release' };
   if (upgrade === false) return { newest: running, newestRelease: track === 'release' };
   return { newest: before.newest ?? null, newestRelease: before.newestRelease ?? false };
 }
 
-function recordOf(slug, state, before = {}) {
-  const { device, running, image, settings, address } = state;
-  const track = image?.key ? (image.downgrade ? 'development' : 'release') : before.track ?? null;
+function recordOf(slug, state, before = {}, betas = []) {
+  const { device, running, settings, address } = state;
+  const track = trackOf(state, betas) ?? before.track ?? null;
   return {
     slug,
     name: slugOf(device) === slug ? device : before.name ?? nameOf(slug),
@@ -73,6 +75,9 @@ function recordOf(slug, state, before = {}) {
     track,
     settings: settings ?? before.settings ?? null,
     pairedTag: settings ? state.pairedTag ?? null : before.pairedTag ?? null,
+    channel: before.channel ?? null,
+    chosenAt: before.chosenAt ?? null,
+    pending: before.pending ?? false,
     seen: before.seen ?? null,
   };
 }
@@ -175,6 +180,10 @@ export class Unit {
   disconnect() {
     this.#updater?.disconnect();
   }
+
+  chooseChannel(channel, now = Date.now()) {
+    this.#fleet.chooseChannel(this, channel, now);
+  }
 }
 
 export class Fleet {
@@ -186,6 +195,7 @@ export class Fleet {
   #seenThisSession = new WeakSet();
   #journal;
   #attestations;
+  #betas;
 
   constructor({ storage = null, returnEveryMs = RETURN_EVERY_MS, journal = journalOrNull(), attestations = null } = {}) {
     this.#storage = storage;
@@ -193,6 +203,7 @@ export class Fleet {
     this.#journal = journal;
     this.#attestations = attestations;
     for (const record of this.#recall()) this.#units.set(record.slug, new Unit(this, record.slug, record));
+    this.#betas = this.#recallBetas();
   }
 
   get units() {
@@ -205,6 +216,33 @@ export class Fleet {
 
   get holdsLink() {
     return this.units.some(unit => unit.linked || unit.busy);
+  }
+
+  get betas() {
+    return this.#betas;
+  }
+
+  knowBetas(builds) {
+    if (JSON.stringify(builds) === JSON.stringify(this.#betas)) return;
+    this.#betas = builds;
+    try {
+      this.#storage?.setItem(BETAS_KEY, JSON.stringify(builds));
+    } catch (error) {
+      console.warn('This browser could not remember the betas:', error.message);
+    }
+    this.changed();
+  }
+
+  chooseChannel(unit, channel, now) {
+    const from = channelOf(unit.state, unit.record, this.betas)?.channel ?? null;
+    unit.record = { ...unit.record, channel, chosenAt: Math.floor(now / 1000), pending: true };
+    this.#remember();
+    const state = unit.state;
+    this.#journal?.record('device.channel_chosen', {
+      from, to: channel, track: trackOf(state, this.betas), bootloader: bootloaderOf(state?.image), held: Boolean(state?.channel), device_id: state?.identity?.deviceId,
+    }, { device: unit.slug });
+    this.#settle(unit, state);
+    this.changed();
   }
 
   unit(slug) {
@@ -298,9 +336,9 @@ export class Fleet {
 
   #heard(unit, state) {
     if (unit.slug.startsWith('activate-') && state.address) this.#rename(unit, `go-${state.address.toLowerCase()}`);
-    this.#record(unit, unit.witness.witness(state, { attempted: state.attempt?.version ?? null }));
+    this.#record(unit, unit.witness.witness(state, { attempted: state.attempt?.version ?? null, record: unit.record, betas: this.betas }));
     if (unit.remembered && LINKED_PHASES.has(state.phase)) {
-      const record = recordOf(unit.slug, state, unit.record);
+      const record = recordOf(unit.slug, state, unit.record, this.betas);
       const changed = JSON.stringify(record) !== JSON.stringify(unit.record);
       unit.record = record;
       if (changed || !this.#seenThisSession.has(unit)) {
@@ -308,8 +346,17 @@ export class Fleet {
         unit.record.seen = new Date().toISOString();
         this.#remember();
       }
+      this.#settle(unit, state);
     }
     this.changed();
+  }
+
+  #settle(unit, state) {
+    const settle = state && LINKED_PHASES.has(state.phase) ? settling(state, unit.record) : null;
+    if (settle?.write && state.phase === 'ready' && !state.task) unit.updater.holdChannel(settle.write);
+    if (settle?.sent) unit.record = { ...unit.record, pending: false };
+    if (settle?.adopt) unit.record = { ...unit.record, channel: settle.adopt.channel, chosenAt: settle.adopt.at, pending: false };
+    if (settle?.sent || settle?.adopt) this.#remember();
   }
 
   #record(unit, entries) {
@@ -321,6 +368,16 @@ export class Fleet {
     unit.slug = slug;
     unit.record = { ...(this.unit(slug)?.record ?? {}), slug, name: nameOf(slug) };
     this.#units.set(slug, unit);
+  }
+
+  #recallBetas() {
+    try {
+      const builds = JSON.parse(this.#storage?.getItem(BETAS_KEY) ?? '[]');
+      return Array.isArray(builds) ? builds.filter(build => typeof build === 'string') : [];
+    } catch (error) {
+      console.warn('The betas this browser remembered could not be read:', error.message);
+      return [];
+    }
   }
 
   #recall() {
