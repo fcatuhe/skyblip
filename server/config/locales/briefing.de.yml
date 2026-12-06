@@ -165,7 +165,7 @@ de:
         release: "Getestete Versionen, zum Fliegen."
         beta: "Die nächste Version, früher. Sagen Sie uns, was nicht stimmt."
         development: "Jede Änderung auf main, ungetestet. Zum Testen von skyBlip."
-      runs: "Läuft mit %{version}, %{bootloader}."
+      runs: "Läuft mit %{version}"
       bootloaders:
         production: "Produktions-Bootloader"
         development: "Entwicklungs-Bootloader"
@@ -173,17 +173,15 @@ de:
         current: "Aktuell auf %{channel}."
         update: "Die Firmware-Seite bietet %{offer} an."
         hop: "Zwei Installationen: zuerst %{offer}, dann %{target}. Die Firmware-Seite bietet sie nacheinander an."
-        cable: "Entwicklungsversionen brauchen den Entwicklungs-Bootloader, einmal per USB-Kabel installiert. Danach wechseln Sie den Kanal hier."
-        wait: "Dieses Gerät läuft mit einer neueren Version als %{target}, und sein Bootloader lehnt ältere Firmware ab. Es wechselt mit der nächsten Version zu %{channel}, oder sofort per USB-Kabel."
+        cable: "Entwicklungsversionen brauchen den Entwicklungs-Bootloader, der einmal per USB-Kabel aufgespielt wird. Die USB-Installation führt Sie Schritt für Schritt und spielt auch die neueste Entwicklungsversion auf. Danach laufen Updates und Kanalwechsel wieder über Bluetooth."
+        wait: "Dieses Gerät läuft mit einer neueren Version als %{target}, und sein Produktions-Bootloader lehnt ältere Firmware ab. Es wechselt mit der nächsten Version zu %{channel}. Um sofort zu wechseln, führt Sie die USB-Installation Schritt für Schritt."
         none: "Von diesem Kanal ist noch keine Version veröffentlicht."
-      short:
-        cable: "Entwicklungsversionen brauchen zuerst eine Installation per USB-Kabel: siehe Kanal unten."
-        wait: "Diese Version ist neuer als die letzte Release, also wartet das Gerät auf die nächste: siehe Kanal unten."
+      by_cable: "%{name} · zuerst USB-Installation"
       kept: "Dieser Browser behält die Wahl, bis das Gerät eine Firmware hat, die sie speichert."
       to_firmware: "Zur Firmware"
       to_cable: "Per USB-Kabel installieren"
       to_cable_release: "Release per USB-Kabel installieren"
-      production_html: "Dieses Gerät hat den Entwicklungs-Bootloader, der jeden Kanal per Bluetooth annimmt. Zurück zum Produktions-Bootloader: %{link}."
+      production_html: "Dieses Gerät hat den Entwicklungs-Bootloader, der jeden Kanal per Bluetooth annimmt. Zurück zum Produktions-Bootloader: %{link}. Die USB-Installation führt Sie Schritt für Schritt."
       production_link: "Release per USB-Kabel installieren"
     terminal:
       title: Terminal

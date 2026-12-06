@@ -16,20 +16,40 @@ class Briefing::ChannelTest < ApplicationSystemTestCase
       click_link "Firmware"
       find(".unit-row", text: "Channel").click
       assert_current_path "/briefing/devices/go-00012a/firmware/channel"
-      assert_selector ".channel-runs", text: "Runs v0.1.0, production bootloader."
+      assert_selector ".channel-runs", text: "Runs v0.1.0"
+      assert_selector ".channel-runs .chip:not(.is-off-release)", text: "Release"
+      assert_selector ".channel-runs .chip:not(.is-off-release)", text: "Production bootloader"
       assert_checked_field "Release"
       screen "61-channel-release"
 
       choose "Development"
-      assert_selector ".channel-said", text: "Development builds need the development bootloader, installed once by USB cable."
+      assert_selector ".channel-said", text: "Development builds need the development bootloader, which goes on once by USB cable. The USB install guides you step by step"
       assert_link "Install by USB cable", href: "/briefing/setup?channel=development"
       assert_no_link "Go to Firmware"
       assert_equal({ "held" => "development", "at" => page.evaluate_script("#{unit("00012A")}.channel.at") }, page.evaluate_script("#{unit("00012A")}.channel"))
       screen "62-channel-development-needs-cable"
 
       click_link "Back to firmware"
-      assert_selector ".firmware-status", text: "Development builds need one install by USB cable first"
-      assert_selector ".unit-row", text: /Channel\s+Development/
+      assert_selector ".firmware-status", text: "The USB install guides you step by step"
+      assert_link "Install by USB cable", href: "/briefing/setup?channel=development"
+      assert_selector ".unit-row .chip.is-off-release", text: "Development"
+    end
+  end
+
+  test "a development build picked on the production bootloader is not fetched, and the page leads to the USB install" do
+    in_range a_go(running: "0.1.0+1765", key: RELEASE, downgrade: false, bootloaderKeys: [ RELEASE ], channel: { held: nil, at: 0 })
+    on_the_shelf do
+      visit "/briefing"
+      click_button "Connect a device"
+      assert_button "Disconnect", wait: 15
+      click_link "Firmware"
+      find(".firmware-other summary").click
+      select "skyBlip dev 0.1.0+1765 · USB install first", from: "firmware-shelf"
+      assert_selector ".firmware-status", text: "Development builds need the development bootloader, which goes on once by USB cable."
+      assert_link "Install by USB cable", href: "/briefing/setup?channel=development"
+      assert_no_button "Install", exact: true
+      assert_no_button "Install 0.1.0+1765"
+      screen "65-firmware-development-needs-cable"
     end
   end
 
@@ -59,7 +79,8 @@ class Briefing::ChannelTest < ApplicationSystemTestCase
       assert_select "Screen refresh", selected: "Standard"
       click_link "Firmware"
       find(".unit-row", text: "Channel").click
-      assert_selector ".channel-runs", text: "Runs 0.1.0+1765, development, development bootloader."
+      assert_selector ".channel-runs", text: "Runs 0.1.0+1765"
+      assert_selector ".channel-runs .chip.is-off-release", text: "Development bootloader"
       assert_checked_field "Development"
       assert_selector ".channel-said", text: "Up to date on Development."
       assert_selector ".channel p.note", text: "To return to the production bootloader, install Release by USB cable."

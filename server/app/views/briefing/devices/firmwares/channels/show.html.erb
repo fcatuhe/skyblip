@@ -21,7 +21,11 @@
   </div>
 
   <section class="channel" data-channel-target="panel" hidden>
-    <p class="channel-runs" data-channel-target="runs"></p>
+    <p class="channel-runs">
+      <span data-channel-target="runs"></span>
+      <span class="chip" data-channel-target="track"></span>
+      <span class="chip" data-channel-target="bootloader"></span>
+    </p>
 
     <fieldset class="unit-fields channel-choice" data-channel-target="choice">
       <legend class="unit-label"><%= t("briefing.channel.choice") %></legend>

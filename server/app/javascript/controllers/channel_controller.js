@@ -1,14 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 import { holds } from "#skyblip/channel"
 import { joinFleet } from "#skyblip/fleet"
-import { running } from "controllers/briefing/facts"
+import { runningName } from "controllers/briefing/facts"
 import { betasIn, planFor, shelfIn } from "controllers/briefing/shelf"
 import { say } from "controllers/briefing/words"
 
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting", "recovering"])
 
 export default class extends Controller {
-  static targets = ["panel", "runs", "choice", "said", "kept", "firmware", "cable", "cableRelease", "production"]
+  static targets = ["panel", "runs", "track", "bootloader", "choice", "said", "kept", "firmware", "cable", "cableRelease", "production"]
   static values = { slug: String }
 
   connect() {
@@ -47,7 +47,11 @@ export default class extends Controller {
     const betas = this.betas
     const planned = planFor(unit, shelfIn(this.element), betas)
     const working = WORKING.has(state.phase)
-    this.runsTarget.textContent = say("channel.runs", { version: running(state.running, planned.track) ?? state.running, bootloader: say(`channel.bootloaders.${planned.bootloader}`) })
+    this.runsTarget.textContent = say("channel.runs", { version: runningName(state.running, planned.track) ?? state.running })
+    this.trackTarget.textContent = say(`channel.names.${planned.track}`)
+    this.trackTarget.classList.toggle("is-off-release", planned.track !== "release")
+    this.bootloaderTarget.textContent = say(`channel.bootloaders.${planned.bootloader}`)
+    this.bootloaderTarget.classList.toggle("is-off-release", planned.bootloader === "development")
     for (const input of this.choiceTarget.querySelectorAll("input")) {
       input.checked = input.value === planned.channel
       input.disabled = working

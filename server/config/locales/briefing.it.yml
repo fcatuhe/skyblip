@@ -165,25 +165,23 @@ it:
         release: "Versioni collaudate, per volare."
         beta: "La prossima versione, in anticipo. Dicci cosa non va."
         development: "Ogni modifica di main, non collaudata. Per provare skyBlip."
-      runs: "Funziona con %{version}, %{bootloader}."
+      runs: "Funziona con %{version}"
       bootloaders:
-        production: "bootloader di produzione"
-        development: "bootloader di sviluppo"
+        production: "Bootloader di produzione"
+        development: "Bootloader di sviluppo"
       says:
         current: "Aggiornato su %{channel}."
         update: "La pagina Firmware propone %{offer}."
         hop: "Due installazioni: prima %{offer}, poi %{target}. La pagina Firmware le propone una dopo l'altra."
-        cable: "Le versioni di sviluppo richiedono il bootloader di sviluppo, installato una volta via cavo USB. Poi cambi canale qui."
-        wait: "Questo dispositivo funziona con una versione più recente di %{target}, e il suo bootloader rifiuta un firmware più vecchio. Passa a %{channel} con la prossima versione, o subito via cavo USB."
+        cable: "Le versioni di sviluppo richiedono il bootloader di sviluppo, che si installa una volta via cavo USB. L'installazione USB ti guida passo passo e mette anche l'ultima versione di sviluppo. Dopo, aggiornamenti e cambi di canale tornano via Bluetooth."
+        wait: "Questo dispositivo funziona con una versione più recente di %{target}, e il suo bootloader di produzione rifiuta un firmware più vecchio. Passa a %{channel} con la prossima versione. Per cambiare subito, l'installazione USB ti guida passo passo."
         none: "Nessuna versione di questo canale è ancora pubblicata."
-      short:
-        cable: "Le versioni di sviluppo richiedono prima un'installazione via cavo USB: vedi Canale più sotto."
-        wait: "Questa versione è più recente dell'ultima stabile, quindi il dispositivo aspetta la prossima: vedi Canale più sotto."
+      by_cable: "%{name} · prima installazione USB"
       kept: "Questo browser tiene la scelta finché il dispositivo non ha un firmware che la memorizza."
       to_firmware: "Vai al firmware"
       to_cable: "Installa via cavo USB"
       to_cable_release: "Installa la versione stabile via cavo USB"
-      production_html: "Questo dispositivo ha il bootloader di sviluppo, che accetta ogni canale via Bluetooth. Per tornare al bootloader di produzione, %{link}."
+      production_html: "Questo dispositivo ha il bootloader di sviluppo, che accetta ogni canale via Bluetooth. Per tornare al bootloader di produzione, %{link}. L'installazione USB ti guida passo passo."
       production_link: "installa la versione stabile via cavo USB"
     terminal:
       title: Terminale

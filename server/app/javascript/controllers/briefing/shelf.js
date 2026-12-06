@@ -30,6 +30,12 @@ export function fitting(shelf, unit) {
   return [...shelf.options].filter(option => option.value && trusted.includes(option.dataset.key) && option.dataset.product === productOf(unit.state) && !older(option, unit))
 }
 
+export function byCable(shelf, unit) {
+  const trusted = trustedKeys(unit.state?.image)
+  if (!shelf || !trusted) return []
+  return [...shelf.options].filter(option => option.value && option.dataset.track === "development" && !trusted.includes(option.dataset.key) && option.dataset.product === productOf(unit.state))
+}
+
 function older(option, { state }) {
   const offered = parseVersion(option.dataset.version)
   const running = parseVersion(state?.running)

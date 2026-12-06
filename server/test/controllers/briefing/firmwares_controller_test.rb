@@ -22,6 +22,9 @@ class Briefing::FirmwaresControllerTest < ActionDispatch::IntegrationTest
     get "/briefing/devices/go-00012a/firmware"
 
     assert_select ".unit-rows a.unit-row[hidden][href='/briefing/devices/go-00012a/firmware/channel']", text: /Channel/
+    assert_select ".unit-row .chip[data-firmware-target=channelValue]"
+    assert_select "a[data-firmware-target=cable][hidden][href='/briefing/setup?channel=development']", text: "Install by USB cable"
+    assert_select "a[data-firmware-target=cableRelease][hidden][href='/briefing/setup']"
   end
 
   test "the shelf is populated from published releases on its own request" do
