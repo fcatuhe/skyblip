@@ -104,16 +104,9 @@ updated_on: "2026-12-06"
 
 <section id="apps" class="band band--tint">
   <h2 class="section-title">Le même trafic dans vos applications</h2>
-  <div class="feature">
-    <div>
-      <p>Choisissez votre Go dans SDVFR Next, SkyDemon ou ForeFlight. Le Go envoie le trafic en Bluetooth à trois appareils à la fois. Votre tablette, votre téléphone et celui de votre passager peuvent recevoir le même trafic.</p>
-      <p class="feature-guide"><%= link_to_page "phone", label: "Connecter votre application", anchor: "by-name" %> <small>(Extrait du guide « Téléphone et firmware »)</small></p>
-    </div>
-    <figure class="shot shot--photo shot--app">
-      <%= content_image_tag "pages/index/sdvfr-next-traffic.avif", alt: "SDVFR Next : la carte avec le trafic reçu de skyBlip Go, chaque aéronef accompagné de son indicatif." %>
-      <figcaption>SkyDreamSoft SDVFR Next.</figcaption>
-    </figure>
-  </div>
+  <p>Choisissez votre Go dans SDVFR Next, SkyDemon ou ForeFlight. Le Go envoie le trafic en Bluetooth à trois appareils à la fois. Votre tablette, votre téléphone et celui de votre passager peuvent recevoir le même trafic.</p>
+  <p class="feature-guide"><%= link_to_page "phone", label: "Connecter votre application", anchor: "by-name" %> <small>(Extrait du guide « Téléphone et firmware »)</small></p>
+  <%= render "shared/to_your_app" %>
 </section>
 
 <section id="instruments" class="band">

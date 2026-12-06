@@ -5,7 +5,7 @@ slug: blog/netz-oder-funk
 description: "SafeSky per Mobilfunk, ADS-L per Direktfunk: Wo beide funktionieren, wo Verkehrsdaten fehlen und warum wir mit beiden fliegen."
 published_on: "2026-11-13"
 parent: blog
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -18,7 +18,8 @@ updated_on: "2026-11-25"
   <h2 class="kicker">Zwei Wege</h2>
   <h3>SafeSky geht über das Netz. ADS-L geht von Luftfahrzeug zu Luftfahrzeug.</h3>
   <p>SafeSky ist eine App. Ihr Smartphone sendet Ihre Position über das Mobilfunknetz an die Server von SafeSky. Diese Server führen sie mit Verkehr aus mehr als dreißig Quellen zusammen, darunter OGN-Bodenstationen, ADS-B-Empfänger und andere SafeSky-Nutzer. Anschließend schicken sie das Gesamtbild an jedes Smartphone zurück. Die App allein ist kostenlos. Für den Verkehr in Ihrer Navigations-App oder für Verkehr von einem Funkgerät wie einem FLARM-Empfänger brauchen Sie SafeSky Premium für 39,99&nbsp;€ im Jahr.</p>
-  <p>Mit ADS-L werden Positionen per Funk ausgetauscht. Ein Gerät in Ihrem Luftfahrzeug sendet Ihre Position jede Sekunde auf 868&nbsp;MHz, und jeder Empfänger im Umkreis einiger Kilometer hört sie direkt. Kein Server, keine SIM-Karte, kein Abo.</p>
+  <p>Mit ADS-L werden Positionen per Funk ausgetauscht. Ein Gerät in Ihrem Luftfahrzeug sendet Ihre Position jede Sekunde auf 868&nbsp;MHz, und jeder Empfänger im Umkreis einiger Kilometer hört sie direkt.</p>
+  <%= render "shared/radio_or_network" %>
 </section>
 
 <section>

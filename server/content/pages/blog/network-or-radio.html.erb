@@ -4,7 +4,7 @@ nav_title: Network or radio
 description: "SafeSky uses the mobile network. ADS-L uses direct radio. Where each works, where it loses traffic and why we fly with both."
 published_on: "2026-11-13"
 parent: blog
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -17,7 +17,8 @@ updated_on: "2026-11-25"
   <h2 class="kicker">Two roads</h2>
   <h3>SafeSky goes through the network. ADS-L goes from aircraft to aircraft.</h3>
   <p>SafeSky is an app. Your phone sends your position over the mobile network to SafeSky&rsquo;s servers. They combine it with traffic from more than thirty sources, including OGN ground stations, ADS-B receivers and other SafeSky users. They then send the combined traffic back to every phone. The app alone is free. Showing its traffic in your navigation app, or receiving traffic from a radio device such as a FLARM receiver, requires SafeSky Premium, at &euro;39.99 a year.</p>
-  <p>ADS-L shares positions by radio. A device in your aircraft broadcasts your position every second on 868&nbsp;MHz, and every receiver within a few kilometres hears it directly. No server, no SIM card, no subscription.</p>
+  <p>ADS-L shares positions by radio. A device in your aircraft broadcasts your position every second on 868&nbsp;MHz, and every receiver within a few kilometres hears it directly.</p>
+  <%= render "shared/radio_or_network" %>
 </section>
 
 <section>
