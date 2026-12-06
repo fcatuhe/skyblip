@@ -289,6 +289,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
       click_button "Connect a device"
       assert_selector ".aircraft-row", text: "F-JXYZ"
       click_link "Firmware"
+      assert_selector "#firmware_shelf p.note", text: "The published firmware list is unavailable.", visible: :all
       find(".firmware-other summary").click
       assert_text "The published firmware list is unavailable. Choose a file instead."
       assert_field "Or a file ending in .signed.bin"
