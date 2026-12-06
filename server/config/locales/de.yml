@@ -125,6 +125,54 @@ de:
     far: "zu weit entfernt"
     high: "zu hoch"
     on_ground: "am Boden"
+  solutions:
+    legacy: "herkömmlich"
+    air_to_air: "Luft-Luft"
+    ground_to_air: "Boden-Luft"
+  who_sees_you:
+    title: "Wer mit skyBlip wen sieht"
+    description: "Ihr Flugzeug, in der Mitte, in Blau, trägt skyBlip: einen Go und einen Bravo, die zusammen diesen ganzen Verkehr empfangen und Ihnen zeigen. Die Farbe eines Luftfahrzeugs gibt seine Kategorie nach der FFA an: Schwarz für herkömmliche, an Bord eingebaute Ausrüstung: die Transponder. Blau für Luft-Luft, direkt zwischen Luftfahrzeugen, mit einer Verzögerung von weniger als einer halben Sekunde. Grün für Boden-Luft, über ein Relais am Boden, mit einer Verzögerung von 2 bis 10 Sekunden. Rechts die Flugzeuge. Herkömmlich, in Schwarz: das Flugzeug nur mit Mode S, von dem Sie nur die Höhe sehen, und das Flugzeug mit ADS-B, das Sie sehen. Die meisten Flugzeuge haben einen Mode-S-Transponder, den der Bravo empfängt: Sie sehen nur ihre Höhe. Luft-Luft, in Blau: das Flugzeug, das ADS-B sendet und mit Ihnen auch ADS-L austauscht, und das Flugzeug mit einem Go, mit ADS-L in beide Richtungen und dazu seinem Mode S. Boden-Luft, in Grün: das Flugzeug mit einer vernetzten App, zum Beispiel SafeSky, die über das Mobilfunknetz und einen 4G-Mast läuft. Sein Mode S gibt Ihnen seine Höhe. Links die heutigen Luft-Luft-Lösungen, in Blau: Segelflugzeuge, ein- und doppelsitzig, mit FLARM, das der Go direkt empfängt, und mit OGN, dann Trikes mit Motor sowie Gleitschirme und Drachen ohne Motor, alle mit FANET. All diese Luftfahrzeuge sind Ihrem Flugzeug zugewandt. Die Signale von FLARM, OGN und FANET empfängt eine OGN-Bodenstation. Für alle drei ist der Wechsel zu ADS-L, in beide Richtungen, mit Issue 3 geplant, dessen erster Entwurf Anfang 2027 erwartet wird. Am Boden sind der 4G-Mast, die Empfänger und die ADS-L-Bodenstation skyPost, in Entwicklung, über unterirdische Glasfaser nahezu in Echtzeit mit den Servern der Online-Verkehrsdatenbank verbunden. Die Station empfängt auch das Remote ID von Modellflugzeugen und Drohnen, die Sie nur über ihr Relais sehen, Boden-Luft. Sie leitet Ihnen per Funk in ADS-L den Verkehr, Fluginformationen und das Wetter weiter. Weitergeleiteter Verkehr, der älter als 10 Sekunden ist, wird weder weitergegeben noch angezeigt. Das ist nützlich rund um Vereinsflugplätze und Modellfluggelände."
+    gliders: "Segelflugzeuge"
+    free_flight: ["Trikes,", "Gleitschirme", "und Drachen"]
+    model_aircraft: ["Modellflug", "und Drohnen"]
+    aeroplanes: "Flugzeuge"
+    delay: "Verzögerung"
+    air_to_air_delay: "< 0,5 s"
+    ground_to_air_delay: "2 bis 10 s"
+    servers: "Server"
+    legend:
+      radio: "direkt per Funk"
+      altitude: "nur Höhe"
+      adsl: "ADS-L in beide Richtungen"
+      planned: "geplant, Issue 3"
+  radio_or_network:
+    air:
+      title: "Luft-Luft"
+      description: "Per Funk, von Luftfahrzeug zu Luftfahrzeug. Heute sind FLARM und ADS-L getrennt. Mit ADS-L Issue 3, dessen erster Entwurf Anfang 2027 erwartet wird, sollen FLARM-Geräte ADS-L empfangen: Flugzeuge, UL, Gleitschirme und Segelflugzeuge würden sich dann alle direkt sehen, ohne etwas dazwischen. Das funktioniert fern von jedem Mast, ohne Mobilfunknetz und ohne Abo. In ADS-L, von Luftfahrzeug zu Luftfahrzeug, beträgt die Verzögerung weniger als eine halbe Sekunde."
+      target: "Ziel Issue 3:"
+      interoperable: "alle interoperabel"
+      flarm_compatible: "FLARM kompatibel mit ADS-L"
+      far: "fern von jedem Mast"
+      no_network: "ohne Mobilfunknetz, ohne Abo"
+      delay: "Verzögerung < 0,5 s"
+      delay_source: "ADS-L, von Bord zu Bord"
+    ground:
+      title: "Boden-Luft"
+      description: "Eine App auf dem Telefon, im Cockpit, durchläuft eine ganze Kette: einen 4G- oder 5G-Mast, das Netz des Betreibers, das Internet, Server und eine Online-Verkehrsdatenbank, dann denselben Weg zurück bis zum Telefon im anderen Flugzeug. Eine Bodenstation tauscht über eine Internetverbindung Daten mit derselben Datenbank aus, in beide Richtungen. Per Funk, ohne Telefon, empfängt sie das ADS-L eines Flugzeugs, das ADS-L sendet, in Orange, und leitet ihm den Verkehr der Datenbank in ADS-L weiter. Über die Station oder über das Internet beträgt die Verzögerung 2 bis 10 Sekunden. Eine Position, die älter als 10 Sekunden ist, wird weder weitergegeben noch angezeigt."
+      database: ["Online-", "Verkehrsdatenbank"]
+      servers: "Server"
+      internet: "Internet"
+      operator: "Netzbetreiber"
+      mast: "4G/5G-Mast"
+      phone: "Telefon"
+      station: "Bodenstation"
+      delay: "Verzögerung 2 bis 10 s"
+      delay_source: "über die Station oder das Internet"
+  to_your_app:
+    title: "Der ganze Verkehr, von skyBlip gesammelt, in Ihrer App"
+    description: "In der Mitte skyBlip: ein Go und ein Bravo, die zusammen den ganzen Verkehr um Sie herum empfangen. Segelflugzeuge mit FLARM, das der Go empfängt. UL und Gleitschirme mit ADS-L, in beide Richtungen. Flugzeuge mit ADS-B, die der Bravo empfängt. Flugzeuge mit einem Go, mit ADS-L in beide Richtungen. Die Bodenstation skyPost, in Entwicklung, die Verkehr, Fluginformationen und Wetter in ADS-L weiterleitet. Der Go sendet diesen ganzen Verkehr per Bluetooth an die Navigations-App des Piloten auf seinem Tablet: zum Beispiel SDVFR Next, wie hier, oder SkyDemon, ForeFlight und andere."
+    image_alt: "SDVFR Next auf dem Tablet: die Karte mit dem vom Go empfangenen Verkehr, jedes Luftfahrzeug mit seinem Rufzeichen."
+    example: "Beispiel: SDVFR Next"
   settings:
     aircraft_type: "Luftfahrzeugtyp"
     callsign: "Rufzeichen"

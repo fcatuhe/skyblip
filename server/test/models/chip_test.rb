@@ -37,6 +37,17 @@ class ChipTest < ActiveSupport::TestCase
     assert_in_delta plain + 3 * 0.02 * 22, Chip.text_width("OGN", weight: :bold, font_size: 22, letter_spacing: 0.02), 0.1
   end
 
+  test "has a width for every glyph of the measured figure labels in every locale" do
+    I18n.available_locales.each do |locale|
+      %w[legacy air_to_air ground_to_air].each do |solution|
+        assert_operator Chip.new(label: I18n.t("solutions.#{solution}", locale:)).width, :>, 28, locale
+      end
+      I18n.t("who_sees_you.free_flight", locale:).each do |line|
+        assert_operator Chip.text_width(line, weight: :regular, font_size: 22), :>, 0, locale
+      end
+    end
+  end
+
   test "fails on a glyph it has no width for" do
     assert_raises(KeyError) { Chip.new(label: "€").width }
   end

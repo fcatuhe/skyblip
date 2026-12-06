@@ -43,7 +43,7 @@
     <use class="who-sees-craft who-sees-craft--blue" href="#who-sees-glider" transform="translate(62 200) rotate(114) scale(3.6)"/>
 
     <% free_flight = t("who_sees_you.free_flight") %>
-    <% free_flight_x = [ 108, 220 - Chip.text_width(free_flight.first, weight: :regular, font_size: 22, letter_spacing: 0.02) ].min.round(1) %>
+    <% free_flight_x = [ 108, 220 - free_flight.map { Chip.text_width(it, weight: :regular, font_size: 22, letter_spacing: 0.02) }.max ].min.round(1) %>
     <% free_flight.each_with_index do |line, index| %>
       <text class="who-sees-group" x="<%= free_flight_x %>" y="<%= 320 - 24 * (free_flight.size - 1 - index) %>"><%= line %></text>
     <% end %>
