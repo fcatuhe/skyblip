@@ -4,9 +4,7 @@
 
 namespace skyblip::common {
 
-namespace {
-
-comms::CaptureProfile profile_of(diagnostics::Profile profile) {
+comms::CaptureProfile capture_profile_of(diagnostics::Profile profile) {
     switch (profile) {
         case diagnostics::Profile::PowerRun: return comms::CaptureProfile::PowerRun;
         case diagnostics::Profile::FlightRun: return comms::CaptureProfile::FlightRun;
@@ -15,8 +13,6 @@ comms::CaptureProfile profile_of(diagnostics::Profile profile) {
         case diagnostics::Profile::Full: break;
     }
     return comms::CaptureProfile::Full;
-}
-
 }
 
 void order_capture(diagnostics::Recorder& recorder, comms::CaptureProfile profile) {
@@ -242,9 +238,6 @@ uint32_t CaptureService::keeps_s(diagnostics::Profile profile) const {
 
 void CaptureService::describe(comms::Diagnostics& out) const {
     const bus::CaptureState& state = context_.state.capture;
-    out.capture_available = state.available;
-    out.capture_armed = state.armed;
-    out.capture_profile = profile_of(context_.diagnostics.profile());
     out.capture_session = state.session_id;
     out.capture_records = state.records;
     out.capture_dropped = state.dropped;

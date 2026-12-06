@@ -6,6 +6,7 @@
 #include "doctest/doctest.h"
 #include "hardware/platform/host/link.h"
 #include "products/common/services/config_service.h"
+#include "products/skyblip_go/services/diagnostics.h"
 #include "products/skyblip_go/settings.h"
 #include "products/skyblip_go/settings_store.h"
 #include "test/support/capture_rig.h"
@@ -63,12 +64,37 @@ std::vector<std::string> statuses(Rig& rig) {
     return found;
 }
 
+std::string capture_group(Rig& rig) {
+    for (const auto& frame : rig.platform.link().sent) {
+        const std::string text = link_text(frame.bytes);
+        if (frame.endpoint == events::Endpoint::Config && field(text, "command") == "diagnostics" &&
+            field(text, "group") == "capture")
+            return text;
+    }
+    return "";
+}
+
+std::string first_step(const std::vector<std::string>& pushed) {
+    for (const std::string& status : pushed)
+        if (!field(status, "screen_test").empty()) return field(status, "screen_test");
+    return "";
+}
+
+void press_to_the_end(Rig& rig) {
+    for (uint32_t ran_ms = 0; rig.product.capture().capturing() && ran_ms < kRunCeilingMs;
+         ran_ms += 1000) {
+        if (rig.product.screen().screen_test().holding()) rig.press();
+        rig.run_for(1000);
+    }
+    REQUIRE_FALSE(rig.product.capture().capturing());
+}
+
 common::ConfigService& screen_ready_config(platform::host::Link& link,
                                            common::ConfigService& config) {
     link.raise_link(1);
     config.set_flight_state(flight::FlightState::Ground);
     config.serve_captures();
-    config.set_capture(true, false);
+    config.set_capture(true, false, comms::CaptureProfile::Full);
     link.clear();
     return config;
 }
@@ -122,6 +148,49 @@ TEST_CASE(
     CHECK(named_held);
     CHECK(field(pushed.back(), "screen_test").empty());
     CHECK(rig.platform.chips().epd.otp_commands == 0);
+}
+
+TEST_CASE(
+    "screen test: once the status drops the step, the dump says no capture runs, however old the "
+    "collector's snapshot") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.now_ms = 100;
+    taxi(rig, 5);
+    go::DiagnosticsCollector<Go> collector;
+    arm_over_the_link(rig, "screen");
+    collector.step(rig.product, rig.now_ms);
+    REQUIRE(rig.product.config_link().config().diagnostics().capture_armed);
+
+    press_to_the_end(rig);
+    REQUIRE(field(statuses(rig).back(), "screen_test").empty());
+    rig.platform.link().clear();
+    rig.send("{\"command\":\"diagnostics\"}");
+    rig.run_for(200);
+
+    const std::string capture = capture_group(rig);
+    REQUIRE_FALSE(capture.empty());
+    CHECK(field(capture, "armed") == "false");
+    CHECK(field(capture, "profile").empty());
+}
+
+TEST_CASE(
+    "screen test: a second test in one boot reports its own first step, never the last drive of "
+    "the test before") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.now_ms = 100;
+    taxi(rig, 5);
+    go::DiagnosticsCollector<Go> collector;
+    collector.step(rig.product, rig.now_ms);
+    arm_over_the_link(rig, "screen");
+    press_to_the_end(rig);
+    rig.run_for(2000);
+
+    rig.platform.link().clear();
+    arm_over_the_link(rig, "screen");
+
+    CHECK(first_step(statuses(rig)) == "electrical");
 }
 
 TEST_CASE("screen test: a Go with no display refuses it as out_of_range") {
