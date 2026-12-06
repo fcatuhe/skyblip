@@ -86,6 +86,15 @@ constexpr bool on_the_wire(dfu::Channel value) {
     return false;
 }
 
+constexpr bool on_the_wire(go::RadarPlot value) {
+    switch (value) {
+        case go::RadarPlot::All:
+        case go::RadarPlot::ToScale:
+            return true;
+    }
+    return false;
+}
+
 constexpr bool on_the_wire(go::Units value) {
     switch (value) {
         case go::Units::Nautical:
@@ -435,6 +444,10 @@ static_assert(code(dfu::Channel::Release) == 1, "firmware_channel release");
 static_assert(code(dfu::Channel::Beta) == 2, "firmware_channel beta");
 static_assert(code(dfu::Channel::Development) == 3, "firmware_channel development");
 static_assert(on_the_wire(dfu::Channel::None), "firmware_channel");
+
+static_assert(code(go::RadarPlot::All) == 0, "plot all");
+static_assert(code(go::RadarPlot::ToScale) == 1, "plot to_scale");
+static_assert(on_the_wire(go::RadarPlot::All), "plot");
 
 static_assert(code(go::Units::Nautical) == 0, "units nautical");
 static_assert(code(go::Units::Metric) == 1, "units metric");

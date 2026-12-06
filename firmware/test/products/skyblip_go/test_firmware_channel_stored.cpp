@@ -31,7 +31,7 @@ TEST_CASE("product: a Go with no channel record reports none, and writes none on
     REQUIRE(rig.setup() == Status::Ok);
     rig.run_for(10000);
 
-    CHECK(say(rig, "{\"command\":\"get\"}").find("\"firmware_channel\":\"none\"}") !=
+    CHECK(say(rig, "{\"command\":\"get\"}").find("\"firmware_channel\":\"none\",\"plot\"") !=
           std::string::npos);
     uint8_t blob[dfu::kChannelRecordBytes];
     size_t bytes = 0;
@@ -64,6 +64,6 @@ TEST_CASE(
     after.platform.key_value() = before.platform.key_value();
     REQUIRE(after.setup() == Status::Ok);
     CHECK(say(after, "{\"command\":\"get\"}")
-              .find("\"firmware_channel\":\"beta\",\"firmware_channel_at\":1767225600}") !=
+              .find("\"firmware_channel\":\"beta\",\"firmware_channel_at\":1767225600,\"plot\"") !=
           std::string::npos);
 }

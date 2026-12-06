@@ -111,7 +111,7 @@ void OwnshipService::apply_solution(const gnss::GnssSolution& solution, uint32_t
     own.fix_in_hand_ms = now_ms;
     own.fix_dated = dated.trusted;
     own.satellites = solution.satellites;
-    own.aircraft_category = settings_.aircraft_type;
+    own.aircraft_category = settings_.aircraft_type();
 
     context_.state.clock.utc_valid = solution.utc_valid;
     keep_solution_second(solution);

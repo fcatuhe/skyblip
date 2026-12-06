@@ -91,6 +91,8 @@ Rails.application.routes.draw do
       resource :firmware, only: :show, module: :devices do
         resource :channel, only: :show, module: :firmwares
       end
+      resource :diagnostics, only: :show, module: :devices
+      resource :browsers, only: :show, module: :devices
       resource :terminal, only: :show, module: :devices
       resources :captures, only: :create, module: :devices
     end

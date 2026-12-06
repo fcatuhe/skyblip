@@ -5,7 +5,7 @@ slug: smartphone
 description: "Sehen Sie den Verkehr von skyBlip Go per Bluetooth in SDVFR Next, SkyDemon oder ForeFlight. Drei Verbindungen gleichzeitig, ohne Kopplung."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -53,7 +53,7 @@ updated_on: "2026-11-25"
   </figure>
 
   <p class="lede">
-    Auch das Rufzeichen ist eine dieser Einstellungen. Die App sendet es. Das Display fragt nach Ihrer Zustimmung. Danach erscheint es in der Statusansicht. Go sendet es alle zehn Sekunden. Geräte in Luftfahrzeugen in der Nähe können es anzeigen, wenn sie diese Meldung auswerten. Sie können es auch direkt am Gerät im <%= link_to_page "controls", label: "Rufzeichenfeld", anchor: "callsign" %> eingeben oder im Browser in <%= link_to "Briefing", briefing_root_path %> neben Luftfahrzeugtyp, Einheiten und Warnung einstellen.
+    Auch das Rufzeichen ist eine dieser Einstellungen. Die App sendet es. Das Display fragt nach Ihrer Zustimmung. Danach erscheint es in der Statusansicht. Go sendet es alle zehn Sekunden. Geräte in Luftfahrzeugen in der Nähe können es anzeigen, wenn sie diese Meldung auswerten. Sie können es auch direkt am Gerät im <%= link_to_page "controls", label: "Rufzeichenfeld", anchor: "callsign" %> eingeben oder im Browser in <%= link_to "Briefing", briefing_root_path %> unter Luftfahrzeug einstellen. Dort hat jedes Luftfahrzeug, das Go speichert, Typ, Rufzeichen, ADS-B-Adresse und FLARM-ID.
   </p>
   <p class="lede">
     Erst wenn die Frage angezeigt wird und Sie die Taste losgelassen haben, zählt ein Tastendruck. Eine Folge von Tastendrücken zum Ändern einer Einstellung kann also nicht auch eine Anfrage bestätigen.
@@ -61,7 +61,7 @@ updated_on: "2026-11-25"
 
   <h3 id="firmware">Ein Update <span class="highlight">im Browser installieren</span>.</h3>
   <p class="lede">
-    <%= link_to "Briefing", briefing_root_path %> sendet eine signierte Firmwaredatei über dieselbe Bluetooth-Verbindung aus Chrome oder Edge. Das Display fragt einmal nach und nennt die Version, bevor das Gerät die Datei annimmt und installiert. Das Gerät behält die neue Firmware nur, wenn diese das Funkmodul startet, Daten vom Empfänger empfängt und das Display aktualisiert. Andernfalls kehrt es zur vorherigen Firmware und zu den Einstellungen vom Beginn des Updates zurück.
+    <%= link_to "Briefing", briefing_root_path %> sendet eine signierte Firmwaredatei über dieselbe Bluetooth-Verbindung aus Chrome oder Edge. Öffnen Sie auf der Geräteseite Firmware unter Gerät. Dort stehen die installierte Version und ob ein Update vorliegt. Das Display fragt einmal nach und nennt die Version, bevor das Gerät die Datei annimmt und installiert. Das Gerät behält die neue Firmware nur, wenn diese das Funkmodul startet, Daten vom Empfänger empfängt und das Display aktualisiert. Andernfalls kehrt es zur vorherigen Firmware und zu den Einstellungen vom Beginn des Updates zurück.
   </p>
   <p class="lede">
     Kann das Gerät Ihre Einstellungen nicht lesen, meldet es das und verwendet die Standardwerte. Im Selbsttest steht in der Zeile <span class="mono">STORAGE</span> der Eintrag <span class="mono">NVS+NOR DEFAULTS</span>. Das Smartphone zeigt einen Hinweis an: Prüfen Sie Rufzeichen und Luftfahrzeugtyp vor dem Flug.

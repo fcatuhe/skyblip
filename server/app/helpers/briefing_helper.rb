@@ -2,7 +2,7 @@ module BriefingHelper
   DEVICE_NAMES = { "go" => "skyBlip Go", "bravo" => "skyBlip Bravo" }.freeze
 
   def briefing_words
-    t("briefing").slice(:words, :notices, :set_notices, :capture, :capture_notices, :report, :activation_notices, :browsers, :browsers_notices,
+    t("briefing").slice(:words, :aircraft, :notices, :set_notices, :capture, :capture_notices, :report, :activation_notices, :browsers, :browsers_notices,
       :setup, :setup_notices, :tango, :pair_notices, :channel)
   end
 

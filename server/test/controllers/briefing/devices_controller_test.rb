@@ -34,8 +34,8 @@ class Briefing::DevicesControllerTest < ActionDispatch::IntegrationTest
   test "the screen refresh sits in a Beta section of the settings, for the beta and development channels to show" do
     get briefing_device_path(slug: "go-000001")
 
-    assert_select "section.unit-section[hidden][data-channels='beta development'] h2", text: "Beta"
-    assert_select "section[data-channels] select[name=panel_drive] option[value=held]", text: "Panel kept powered"
+    assert_select "form.unit-settings .unit-section[hidden][data-channels='beta development'] h3", text: "Beta"
+    assert_select "[data-channels] select[name=panel_drive] option[value=held]", text: "Panel kept powered"
   end
 
   test "disconnecting sits beside the device's name, and the menu keeps only forgetting" do
@@ -54,12 +54,29 @@ class Briefing::DevicesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a device page holds the aircraft, then the settings with their setup group, then the device rows" do
+    get briefing_device_path(slug: "go-00012a")
+
+    sections = css_select(".unit > section").map { it["class"] }
+    assert_equal %w[aircraft unit-settings-section unit-device], sections.last(3)
+    assert_select ".aircraft form.aircraft-editor select[name=aircraft_type]"
+    assert_select ".aircraft form.aircraft-editor input[name=flarm_id]"
+    assert_select "#aircraft-callsign[aria-describedby=aircraft-callsign-hint]"
+    assert_select "#aircraft-callsign-hint", text: /the name they hear on the radio/
+    assert_select "form.unit-settings [name=aircraft_type], form.unit-settings [name=callsign]", count: 0
+    assert_select "form.unit-settings [name=range]", count: 0
+    assert_equal %w[alarm units plot mode_s power_switch panel_drive], css_select("form.unit-settings [name]").map { it["name"] }
+    assert_select "form.unit-settings select[name=plot] option[value=to_scale]", text: "To scale"
+    assert_select ".unit-settings-section > .tango"
+    assert_equal %w[firmware diagnostics browsers], css_select(".unit-device a.unit-row").map { it["href"].split("/").last }
+  end
+
   test "each device explains its own ICAO address in its own terms" do
     get briefing_device_path(slug: "go-00012a")
-    assert_select "#unit-aircraft-address-hint", text: /The Go transmits under it/
+    assert_select "#aircraft-address-hint", text: /The Go transmits under it/
 
     get briefing_device_path(slug: "bravo-3f2a")
-    assert_select "#unit-aircraft-address-hint", text: /Bravo leaves it out of the traffic/
+    assert_select "#aircraft-address-hint", text: /Bravo leaves it out of the traffic/
   end
 
   test "an address that names no skyBlip is not a device page" do

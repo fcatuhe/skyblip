@@ -13,7 +13,7 @@ namespace {
 void store_power_switch(Rig& rig, power::Switch power_switch) {
     go::Settings settings = go::defaults();
     settings.power_switch = power_switch;
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     go::to_blob(settings, blob, sizeof(blob));
     REQUIRE(rig.platform.key_value().write("settings", blob, go::blob_size()) == Status::Ok);
 }

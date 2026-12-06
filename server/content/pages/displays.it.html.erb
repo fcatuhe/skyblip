@@ -5,7 +5,7 @@ slug: schermate
 description: "Vedi le schermate di skyBlip Go, dal radar alla diagnostica. Confronta PLOT ALL e PLOT TO SCALE nelle stesse situazioni di traffico."
 parent: guides
 share_image: radar
-updated_on: "2026-11-29"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -22,7 +22,7 @@ updated_on: "2026-11-29"
 <section>
   <h2 class="kicker" id="both-ways">Il radar, in due modi</h2>
   <p class="lede">
-    L&rsquo;impostazione <span class="mono">PLOT</span>, nel menu delle impostazioni, offre due modalità
+    L&rsquo;impostazione <span class="mono">PLOT</span>, nel menu <span class="mono">SETUP</span>, offre due modalità
     di visualizzazione del radar. <span class="mono">ALL</span> è la prima scelta
     e l&rsquo;impostazione predefinita su un dispositivo nuovo. In questa modalità il cerchio si restringe.
     Ogni aeromobile oltre il cerchio appare sulla fascia esterna, nella sua direzione.
@@ -136,8 +136,20 @@ updated_on: "2026-11-29"
   <h2 class="kicker" id="settings">Impostazioni</h2>
   <div class="shots">
     <figure class="shot">
-      <%= screen_image_tag "menu-radar.png", alt: "Il menu delle impostazioni: luce, aeromobile, FLARM, unità, portata, visualizzazione e allarme, con il tasto CHANGE del pulsante e il tasto NEXT del pad in basso" %>
+      <%= screen_image_tag "menu-radar.png", alt: "Il menu delle impostazioni: luce, aeromobile S-BLIP, portata, allarme e configurazione, con il tasto CHANGE del pulsante e il tasto NEXT del pad in basso" %>
       <figcaption>Il menu radar</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "Il menu SETUP con l'ultima riga selezionata: unità, visualizzazione, Bravo, Mode S e POWER che mostra BUTTON, con il tasto BACK del pad" %>
+      <figcaption>Il menu di configurazione</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "L'elenco degli aeromobili: D-EFLY selezionato con il tasto USE del pulsante, F-JXYZ contrassegnato da una stella come aeromobile in uso, D-KABC e NEW AIRCRAFT" %>
+      <figcaption>L&rsquo;elenco degli aeromobili</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "Le righe di D-EFLY: BRAVO UNPAIRED, TYPE LIGHT selezionata, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 e DELETE" %>
+      <figcaption>L&rsquo;aeromobile in uso</figcaption>
     </figure>
     <figure class="shot">
       <%= screen_image_tag "menu-callsign.png", alt: "Il campo del nominativo: S-BLIP ad altezza tripla, una barra sotto il terzo carattere e i tasti NEXT per il pulsante e CHANGE per il pad" %>
@@ -148,7 +160,7 @@ updated_on: "2026-11-29"
       <figcaption>Uno spazio come primo carattere</figcaption>
     </figure>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign-none.png", alt: "Il menu aeromobile dopo la pressione, con la riga CALLSIGN selezionata che mostra NONE" %>
+      <%= screen_image_tag "menu-callsign-none.png", alt: "Le righe dell'aeromobile dopo la pressione, con la riga CALLSIGN selezionata che mostra NONE e l'aeromobile ora chiamato NEW" %>
       <figcaption>Nessun nominativo, una pressione dopo</figcaption>
     </figure>
   </div>
@@ -194,6 +206,10 @@ updated_on: "2026-11-29"
       <figcaption>In attesa della posizione</figcaption>
     </figure>
     <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "Il radar a terra: GROUND nel cerchio con sotto D-EFLY, l'aeromobile in uso" %>
+      <figcaption>A terra, l&rsquo;aeromobile in uso</figcaption>
+    </figure>
+    <figure class="shot">
       <%= screen_image_tag "low-battery.png", alt: "La pagina radar in volo con batteria quasi scarica: BAT e la percentuale nel cerchio al posto della parola di stato" %>
       <figcaption>Batteria quasi scarica</figcaption>
     </figure>
@@ -225,6 +241,10 @@ updated_on: "2026-11-29"
     <figure class="shot">
       <%= screen_image_tag "confirm.png", alt: "La richiesta di autorizzazione per le impostazioni inviate dal telefono: SETTINGS sotto il grande simbolo, la modifica richiesta, CANCELS IN con i secondi rimanenti, il tasto ACCEPT del pulsante e il tasto CANCEL del pad" %>
       <figcaption>Chiede prima di modificare le impostazioni</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "L'avviso BRAVO HEARS: LIGHT, D-EFLY a tripla altezza e ADS-B 3C4A21, un conto alla rovescia CANCELS IN 9 S e i tasti USE e CLOSE" %>
+      <figcaption>Bravo riceve un aeromobile salvato</figcaption>
     </figure>
     <figure class="shot">
       <%= screen_image_tag "recovery.png", alt: "La pagina di ripristino: RECOVERY sotto il grande simbolo, il nome dell'unità USB TECHOBOOT, COPY A .UF2 FILE TO IT, TO GO BACK, PUSH RESET e il tasto START del pulsante" %>

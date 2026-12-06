@@ -225,19 +225,26 @@ struct Rig {
             tap(clock_ms);
         if (go::walked(page)) return;
         press(clock_ms);
-        const go::Menu menu = go::menu_for(go::menu_owner(page));
-        for (int i = 0; i < menu.row_count && product.screen().editor().focus() != row_for(page);
-             i++)
-            tap(clock_ms);
+        const go::MenuRow row = row_for(page);
+        if (go::menu_row_index(go::setup_menu(), row) >= 0) {
+            walk_to(clock_ms, go::MenuRow::Setup);
+            press(clock_ms);
+        }
+        walk_to(clock_ms, row);
         press(clock_ms);
         run(clock_ms, clock_ms + 200);
         clock_ms += 200;
     }
 
+    void walk_to(uint32_t& clock_ms, go::MenuRow row) {
+        for (int i = 0; i < 2 * go::kMenuLines && product.screen().menu_focus() != row; i++)
+            tap(clock_ms);
+    }
+
     static go::MenuRow row_for(go::Page page) {
-        const go::Menu menu = go::menu_for(go::menu_owner(page));
-        for (int i = 0; i < menu.row_count; i++)
-            if (go::page_behind(menu.rows[i]) == page) return menu.rows[i];
+        for (const go::Menu menu : {go::menu_for(go::menu_owner(page)), go::setup_menu()})
+            for (int i = 0; i < menu.row_count; i++)
+                if (go::page_behind(menu.rows[i]) == page) return menu.rows[i];
         return go::MenuRow::kCount;
     }
 

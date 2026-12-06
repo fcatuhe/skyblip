@@ -56,7 +56,7 @@ struct BravoBench {
 TEST_CASE("firmware channel: a Go and a Bravo that hold no choice report none, and no time") {
     GoBench go;
     const std::string go_config = go.send("{\"command\":\"get\"}");
-    CHECK(go_config.find("\"power_switch\":\"button\",\"firmware_channel\":\"none\"}") !=
+    CHECK(go_config.find("\"power_switch\":\"button\",\"firmware_channel\":\"none\",\"plot\"") !=
           std::string::npos);
     CHECK(go_config.find("firmware_channel_at") == std::string::npos);
 
@@ -76,7 +76,7 @@ TEST_CASE("firmware channel: the Go takes a channel set alone at once, with noth
     CHECK(bench.config.pending() == common::Pending::None);
     CHECK(bench.config.settings_dirty());
     CHECK(bench.send("{\"command\":\"get\"}")
-              .find("\"firmware_channel\":\"beta\",\"firmware_channel_at\":1767225600}") !=
+              .find("\"firmware_channel\":\"beta\",\"firmware_channel_at\":1767225600,\"plot\"") !=
           std::string::npos);
 }
 
@@ -98,7 +98,7 @@ TEST_CASE("firmware channel: a channel set without asking leaves the browser unt
     bench.send("{\"command\":\"set\",\"callsign\":\"F-JXYZ\"}");
 
     CHECK(bench.config.pending() == common::Pending::Set);
-    CHECK(std::string(bench.settings.callsign).empty());
+    CHECK(std::string(bench.settings.flown().callsign).empty());
 }
 
 TEST_CASE("firmware channel: a set that mixes the channel with a setting is refused whole") {

@@ -36,16 +36,16 @@ class SettingsStore : public common::SettingsStore {
 
     void restore_defaults() override { settings_ = defaults(); }
 
-    uint8_t blob_version() const override { return kBlobVersion; }
+    uint8_t blob_version(int) const override { return kBlobVersion; }
 
-    Status adopt(const uint8_t* blob, size_t blob_bytes) override {
+    Status adopt(int, const uint8_t* blob, size_t blob_bytes) override {
         Settings loaded;
         const Status read = from_blob(blob, blob_bytes, loaded);
         if (is_ok(read)) settings_ = loaded;
         return read;
     }
 
-    size_t to_blob(uint8_t* out, size_t capacity) const override {
+    size_t to_blob(int, uint8_t* out, size_t capacity) const override {
         if (capacity < blob_size()) return 0;
         bravo::to_blob(settings_, out, capacity);
         return blob_size();

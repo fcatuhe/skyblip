@@ -10,30 +10,6 @@ namespace skyblip::simulator {
 
 namespace {
 
-std::vector<std::string> objects_in_array(const std::string& text, const char* key) {
-    std::vector<std::string> out;
-    const std::string needle = std::string("\"") + key + "\"";
-    size_t at = text.find(needle);
-    if (at == std::string::npos) return out;
-    at = text.find('[', at);
-    if (at == std::string::npos) return out;
-
-    int depth = 0;
-    size_t start = 0;
-    for (size_t i = at; i < text.size(); i++) {
-        const char character = text[i];
-        if (character == ']' && depth == 0) break;
-        if (character == '{') {
-            if (depth == 0) start = i;
-            depth++;
-        } else if (character == '}') {
-            depth--;
-            if (depth == 0) out.push_back(text.substr(start, i - start + 1));
-        }
-    }
-    return out;
-}
-
 long integer_or(const json::Reader& reader, const char* key, long fallback) {
     long value = 0;
     return reader.read_integer(key, value) ? value : fallback;
@@ -145,7 +121,7 @@ bool parse_scenario(const char* json, int bytes, Scenario& parsed) {
     out.turn_dps = static_cast<int32_t>(integer_or(top, "turn_dps", out.turn_dps));
     out.duration_ms = static_cast<uint32_t>(integer_or(top, "duration_ms", out.duration_ms));
 
-    for (const std::string& object : objects_in_array(text, "aircraft")) {
+    for (const std::string& object : json::objects_in_array(text, "aircraft")) {
         const json::Reader reader(object.c_str(), static_cast<int>(object.size()));
         ScenarioAircraft aircraft;
         if (reader.read_string("system", buffer, sizeof(buffer)))
@@ -165,7 +141,7 @@ bool parse_scenario(const char* json, int bytes, Scenario& parsed) {
         out.aircraft.push_back(aircraft);
     }
 
-    for (const std::string& object : objects_in_array(text, "events")) {
+    for (const std::string& object : json::objects_in_array(text, "events")) {
         const json::Reader reader(object.c_str(), static_cast<int>(object.size()));
         ScenarioEvent event;
         if (!event_from(reader, event)) continue;

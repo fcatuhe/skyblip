@@ -9,7 +9,9 @@
 #include "products/common/prompt_answer.h"
 #include "products/skyblip_go/pages/menu.h"
 #include "products/skyblip_go/settings.h"
+#include "test/support/menu_route.h"
 #include "test/support/product_rig.h"
+#include "test/support/stored_settings.h"
 
 using namespace skyblip;
 
@@ -52,34 +54,40 @@ inline void run_past_the_write_settle(Rig& rig) {
 }
 
 inline void walk_to(Rig& rig, go::MenuRow row) {
-    for (int i = 0; i < rig.product.screen().editor().menu().row_count; i++) {
-        if (rig.product.screen().editor().focus() == row) break;
+    const go::MenuEditor& editor = rig.product.screen().editor();
+    for (int i = 0; i < editor.menu(rig.product.settings()).row_count; i++) {
+        if (rig.product.screen().menu_focus() == row) break;
         move(rig);
     }
-    REQUIRE(rig.product.screen().editor().focus() == row);
+    REQUIRE(rig.product.screen().menu_focus() == row);
+}
+
+inline void open_submenu(Rig& rig, go::Submenu submenu) {
+    const go::MenuEditor& editor = rig.product.screen().editor();
+    if (editor.submenu() == submenu) return;
+    REQUIRE(editor.submenu() == go::Submenu::None);
+    if (submenu == go::Submenu::Setup) {
+        walk_to(rig, go::MenuRow::Setup);
+        change(rig);
+        return;
+    }
+    walk_to(rig, go::MenuRow::Aircraft);
+    change(rig);
+    if (submenu == go::Submenu::AircraftList) return;
+    for (int i = 0;
+         i < go::kAircraftCeiling && editor.focus_index() != rig.product.settings().in_use(); i++)
+        move(rig);
+    change(rig);
+    REQUIRE(editor.submenu() == go::Submenu::AircraftEditor);
 }
 
 inline void focus_on(Rig& rig, go::MenuRow row) {
-    if (!rig.product.screen().editor().aircraft() &&
-        go::menu_row_index(go::aircraft_menu(), row) >= 0) {
-        walk_to(rig, go::MenuRow::Aircraft);
-        change(rig);
-        REQUIRE(rig.product.screen().editor().aircraft());
-    }
-    if (!rig.product.screen().editor().flarm() && go::menu_row_index(go::flarm_menu(), row) >= 0) {
-        walk_to(rig, go::MenuRow::Flarm);
-        change(rig);
-        REQUIRE(rig.product.screen().editor().flarm());
-    }
+    open_submenu(rig, go::submenu_holding(row));
     walk_to(rig, row);
 }
 
 inline bool stored_settings(Rig& rig, go::Settings& out) {
-    uint8_t blob[64];
-    size_t count = 0;
-    if (rig.platform.key_value().read("settings", blob, sizeof(blob), count) != Status::Ok)
-        return false;
-    return go::from_blob(blob, count, out) == Status::Ok;
+    return stored_go_settings(rig.platform.key_value(), out);
 }
 
 }

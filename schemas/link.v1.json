@@ -33,7 +33,17 @@
         {"name": "panel_drive", "number": 17, "type": "enum", "enum": "panel_drive"},
         {"name": "power_switch", "number": 18, "type": "enum", "enum": "power_switch"},
         {"name": "firmware_channel", "number": 19, "type": "enum", "enum": "firmware_channel"},
-        {"name": "firmware_channel_at", "number": 20, "type": "unsigned"}
+        {"name": "firmware_channel_at", "number": 20, "type": "unsigned"},
+        {"name": "plot", "number": 21, "type": "enum", "enum": "plot"},
+        {"name": "mode_s", "number": 22, "type": "boolean"},
+        {"name": "aircraft_count", "number": 23, "type": "unsigned"},
+        {"name": "aircraft_in_use", "number": 24, "type": "unsigned"},
+        {"name": "aircraft_revision", "number": 25, "type": "unsigned"},
+        {"name": "edit_aircraft", "number": 26, "type": "unsigned"},
+        {"name": "add_aircraft", "number": 27, "type": "boolean"},
+        {"name": "use_aircraft", "number": 28, "type": "unsigned"},
+        {"name": "delete_aircraft", "number": 29, "type": "unsigned"},
+        {"name": "aircraft_used_before", "number": 30, "type": "unsigned"}
       ]
     },
     {
@@ -58,7 +68,8 @@
         {"name": "no_tx", "number": 12, "type": "enum", "enum": "no_tx"},
         {"name": "own_flarm", "number": 13, "type": "unsigned"},
         {"name": "charged", "number": 14, "type": "boolean"},
-        {"name": "screen_test", "number": 15, "type": "enum", "enum": "screen_test"}
+        {"name": "screen_test", "number": 15, "type": "enum", "enum": "screen_test"},
+        {"name": "aircraft_revision", "number": 16, "type": "unsigned"}
       ]
     },
     {
@@ -508,6 +519,24 @@
       "keys": [
         {"name": "tag", "number": 1, "type": "unsigned", "required": true}
       ]
+    },
+    {
+      "command": "aircraft_list", "code": 41, "endpoint": "config", "sender": "host",
+      "keys": [
+        {"name": "index", "number": 1, "type": "unsigned", "required": true}
+      ]
+    },
+    {
+      "command": "aircraft", "code": 42, "endpoint": "config", "sender": "unit",
+      "keys": [
+        {"name": "index", "number": 1, "type": "unsigned", "required": true},
+        {"name": "aircraft_count", "number": 2, "type": "unsigned", "required": true},
+        {"name": "aircraft_revision", "number": 3, "type": "unsigned", "required": true},
+        {"name": "aircraft_type", "number": 4, "type": "unsigned"},
+        {"name": "callsign", "number": 5, "type": "text"},
+        {"name": "aircraft_address", "number": 6, "type": "unsigned"},
+        {"name": "flarm_id", "number": 7, "type": "unsigned"}
+      ]
     }
   ],
   "enums": {
@@ -577,7 +606,10 @@
         {"name": "unknown_protocol", "code": 62},
         {"name": "window_closed", "code": 63},
         {"name": "not_own_flarm", "code": 64},
-        {"name": "alarm", "code": 65}
+        {"name": "alarm", "code": 65},
+        {"name": "aircraft_changed", "code": 66},
+        {"name": "aircraft_full", "code": 67},
+        {"name": "aircraft_taken", "code": 68}
       ]
     },
     "alarm": {
@@ -619,6 +651,13 @@
         {"name": "release", "code": 1, "mirrors": "Release"},
         {"name": "beta", "code": 2, "mirrors": "Beta"},
         {"name": "development", "code": 3, "mirrors": "Development"}
+      ]
+    },
+    "plot": {
+      "mirrors": {"type": "go::RadarPlot", "header": "products/skyblip_go/settings.h"},
+      "values": [
+        {"name": "all", "code": 0, "mirrors": "All"},
+        {"name": "to_scale", "code": 1, "mirrors": "ToScale"}
       ]
     },
     "units": {

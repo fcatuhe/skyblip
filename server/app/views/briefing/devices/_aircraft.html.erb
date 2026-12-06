@@ -1,0 +1,88 @@
+<%= tag.section class: "aircraft", hidden: true, aria: { labelledby: "aircraft-title" }, data: { controller: "aircraft", aircraft_slug_value: slug } do %>
+  <h2 class="unit-label" id="aircraft-title"><%= t("briefing.settings.aircraft") %></h2>
+
+  <div class="unit-heard" data-aircraft-target="heard" hidden>
+    <p class="unit-heard-title" role="status" data-aircraft-target="heardText"></p>
+    <table class="unit-heard-changes" data-aircraft-target="heardChanges">
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden"><%= t("briefing.settings.heard_setting") %></span></th>
+          <th scope="col"><%= t("briefing.settings.heard_now") %></th>
+          <th scope="col"><%= t("briefing.settings.heard_from") %></th>
+        </tr>
+      </thead>
+      <tbody data-aircraft-target="heardRows"></tbody>
+    </table>
+    <button type="button" class="button-app button-app--small" data-aircraft-target="heardAction" data-action="aircraft#takeHeard" data-aircraft-source-param="transponder"></button>
+  </div>
+
+  <div class="unit-heard" data-aircraft-target="flarmHeard" hidden>
+    <p class="unit-heard-title" role="status" data-aircraft-target="flarmHeardText"></p>
+    <button type="button" class="button-app button-app--small" data-aircraft-target="flarmHeardAction" data-action="aircraft#takeHeard" data-aircraft-source-param="flarm"></button>
+  </div>
+
+  <ul class="aircraft-list" data-aircraft-target="list"></ul>
+
+  <template data-aircraft-target="row">
+    <li class="aircraft-row">
+      <div class="aircraft-summary">
+        <p class="aircraft-name"><span data-field="name"></span> <span class="aircraft-in-use" data-field="inUse"><%= t("briefing.aircraft.in_use") %></span></p>
+        <p class="aircraft-facts" data-field="facts"></p>
+      </div>
+      <div class="aircraft-actions">
+        <button type="button" class="button-app button-app--small" data-field="use" data-action="aircraft#use"><%= t("briefing.aircraft.use") %></button>
+        <button type="button" class="button-app button-app--small button-app--quiet" data-field="edit" data-action="aircraft#edit"><%= t("briefing.aircraft.edit") %></button>
+      </div>
+    </li>
+  </template>
+
+  <form class="aircraft-editor" data-aircraft-target="editor" data-action="input->aircraft#change change->aircraft#change submit->aircraft#save" aria-labelledby="aircraft-editor-title" hidden>
+    <h3 class="aircraft-editor-title" id="aircraft-editor-title" data-aircraft-target="editorTitle"></h3>
+    <fieldset class="unit-fields" data-aircraft-target="fields">
+      <legend class="visually-hidden"><%= t("briefing.settings.aircraft") %></legend>
+      <div class="field">
+        <label for="aircraft-type"><%= t("settings.aircraft_type") %></label>
+        <select id="aircraft-type" name="aircraft_type">
+          <% Ownship::AircraftType.all.each do |type| %>
+            <option value="<%= type.code %>"><%= type.name %></option>
+          <% end %>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="aircraft-callsign"><%= t("settings.callsign") %></label>
+        <input type="text" id="aircraft-callsign" name="callsign" maxlength="9" pattern="[A-Za-z0-9 \-]*"
+               autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="aircraft-callsign-hint">
+        <p class="field-hint" id="aircraft-callsign-hint"><%= t("settings.callsign_hint") %></p>
+      </div>
+
+      <div class="field">
+        <label for="aircraft-address"><%= t("settings.aircraft_address") %></label>
+        <input type="text" id="aircraft-address" name="aircraft_address" maxlength="6" pattern="[0-9A-Fa-f]{6}"
+               autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="aircraft-address-hint">
+        <p class="field-hint" id="aircraft-address-hint"><%= aircraft_address_hint(slug) %></p>
+      </div>
+
+      <div class="field">
+        <label for="aircraft-flarm-id"><%= t("settings.flarm_id") %></label>
+        <input type="text" id="aircraft-flarm-id" name="flarm_id" maxlength="6" pattern="[0-9A-Fa-f]{6}"
+               autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="aircraft-flarm-id-hint">
+        <p class="field-hint" id="aircraft-flarm-id-hint"><%= t("settings.flarm_id_hint") %></p>
+      </div>
+    </fieldset>
+
+    <div class="aircraft-editor-actions">
+      <button type="submit" class="button-app button-app--small" data-aircraft-target="save"><%= t("briefing.aircraft.save") %></button>
+      <button type="button" class="button-app button-app--small button-app--quiet" data-action="aircraft#cancel"><%= t("briefing.aircraft.cancel") %></button>
+      <button type="button" class="button-app button-app--text aircraft-delete" data-aircraft-target="delete" data-action="aircraft#remove" aria-describedby="aircraft-delete-note"><%= t("briefing.aircraft.delete") %></button>
+    </div>
+    <p class="field-hint aircraft-delete-note" id="aircraft-delete-note" data-aircraft-target="deleteNote" hidden></p>
+  </form>
+
+  <div class="aircraft-foot">
+    <button type="button" class="button-app button-app--small button-app--quiet" data-aircraft-target="add" data-action="aircraft#add" hidden><%= t("briefing.aircraft.add") %></button>
+    <p class="field-hint" data-aircraft-target="count" hidden></p>
+  </div>
+  <p class="field-hint" data-aircraft-target="single" hidden></p>
+  <p class="unit-message" role="status" data-aircraft-target="message" hidden></p>
+<% end %>

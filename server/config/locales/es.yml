@@ -128,6 +128,7 @@ es:
   settings:
     aircraft_type: "Tipo de aeronave"
     callsign: "Indicativo"
+    callsign_hint: "Los demás pilotos lo ven junto a tu aeronave, así que usa el nombre que oyen por radio. Suele ser la matrícula, como EC-ABC, el indicativo radio F-J de un ultraligero francés en lugar de su número de identificación, tu número de concurso en planeador o un nombre corto que elijas en parapente o ala delta."
     aircraft_address: "Dirección ADS-B"
     aircraft_address_hints:
       go: "La dirección de tu transpondedor, por ejemplo 3C6586. El Go transmite con esa dirección. Si no tienes transpondedor, déjala en blanco."

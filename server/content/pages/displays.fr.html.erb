@@ -5,7 +5,7 @@ slug: ecrans
 description: "Retrouvez les écrans de skyBlip Go, du radar aux diagnostics. Comparez PLOT ALL et PLOT TO SCALE sur les mêmes scènes de trafic."
 parent: guides
 share_image: radar
-updated_on: "2026-11-29"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -22,7 +22,7 @@ updated_on: "2026-11-29"
 <section>
   <h2 class="kicker" id="both-ways">Le radar, de deux façons</h2>
   <p class="lede">
-    Le réglage <span class="mono">PLOT</span>, dans le menu des réglages, propose deux modes
+    Le réglage <span class="mono">PLOT</span>, dans le menu <span class="mono">SETUP</span>, propose deux modes
     d&rsquo;affichage du radar. <span class="mono">ALL</span> est son premier choix
     et le réglage par défaut sur un appareil neuf. Dans ce mode, le cercle rétrécit.
     Chaque aéronef au-delà apparaît sur la bande qui l&rsquo;entoure, dans sa direction.
@@ -137,8 +137,20 @@ updated_on: "2026-11-29"
   <h2 class="kicker" id="settings">Réglages</h2>
   <div class="shots">
     <figure class="shot">
-      <%= screen_image_tag "menu-radar.png", alt: "Le menu des réglages : éclairage, aéronef, FLARM, unités, portée, tracé et alarme, avec la touche du bouton CHANGE et celle du pavé NEXT en bas" %>
+      <%= screen_image_tag "menu-radar.png", alt: "Le menu des réglages : éclairage, aéronef S-BLIP, portée, alarme et configuration, avec la touche du bouton CHANGE et celle du pavé NEXT en bas" %>
       <figcaption>Le menu du radar</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "Le menu SETUP avec sa dernière ligne sélectionnée : unités, tracé, Bravo, Mode S, et POWER qui affiche BUTTON, avec la touche du pavé BACK" %>
+      <figcaption>Le menu de configuration</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "La liste des aéronefs : D-EFLY sélectionné avec la touche du bouton USE, F-JXYZ marqué d'une étoile comme aéronef en service, D-KABC, et NEW AIRCRAFT" %>
+      <figcaption>La liste des aéronefs</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "Les lignes de D-EFLY : BRAVO UNPAIRED, TYPE LIGHT sélectionné, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 et DELETE" %>
+      <figcaption>L&rsquo;aéronef en service</figcaption>
     </figure>
     <figure class="shot">
       <%= screen_image_tag "menu-callsign.png", alt: "Le champ indicatif : S-BLIP en triple hauteur, une barre sous le troisième caractère, et les touches NEXT pour le bouton et CHANGE pour le pavé" %>
@@ -149,7 +161,7 @@ updated_on: "2026-11-29"
       <figcaption>Un espace en premier caractère</figcaption>
     </figure>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign-none.png", alt: "Le menu aéronef après l'appui, avec la ligne CALLSIGN sélectionnée qui affiche NONE" %>
+      <%= screen_image_tag "menu-callsign-none.png", alt: "Les lignes de l'aéronef après l'appui, avec la ligne CALLSIGN sélectionnée qui affiche NONE, et l'aéronef désormais nommé NEW" %>
       <figcaption>Aucun indicatif, une pression plus tard</figcaption>
     </figure>
   </div>
@@ -195,6 +207,10 @@ updated_on: "2026-11-29"
       <figcaption>En attente de position</figcaption>
     </figure>
     <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "La page radar au sol : GROUND dans le cercle avec D-EFLY, l'aéronef en service, dessous" %>
+      <figcaption>Au sol, l&rsquo;aéronef en service</figcaption>
+    </figure>
+    <figure class="shot">
       <%= screen_image_tag "low-battery.png", alt: "La page radar en vol avec une batterie faible : BAT et le pourcentage dans le cercle, à la place du mot d'état" %>
       <figcaption>Batterie faible</figcaption>
     </figure>
@@ -226,6 +242,10 @@ updated_on: "2026-11-29"
     <figure class="shot">
       <%= screen_image_tag "confirm.png", alt: "La demande d'autorisation pour des réglages envoyés par le téléphone : SETTINGS sous le grand logo, le changement demandé, CANCELS IN avec les secondes restantes, la touche du bouton ACCEPT et la touche du pavé CANCEL" %>
       <figcaption>Il demande avant de modifier les réglages</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "L'écran BRAVO HEARS : LIGHT, D-EFLY en triple hauteur et ADS-B 3C4A21, un compte à rebours CANCELS IN 9 S, et les touches USE et CLOSE" %>
+      <figcaption>Bravo entend un aéronef enregistré</figcaption>
     </figure>
     <figure class="shot">
       <%= screen_image_tag "recovery.png", alt: "La page de récupération : RECOVERY sous le grand logo, le nom de la clé USB TECHOBOOT, COPY A .UF2 FILE TO IT, TO GO BACK, PUSH RESET, et la touche du bouton START" %>

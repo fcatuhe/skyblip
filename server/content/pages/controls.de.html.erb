@@ -1,11 +1,11 @@
 ---
-title: "Go: Einstellungen, Rufzeichen und Bedienung"
+title: "Go: Luftfahrzeuge, Einstellungen und Bedienung"
 nav_title: Bedienung
 slug: bedienung
-description: "Bedienen Sie skyBlip Go mit Touchfeld und Taste. Geben Sie Ihr Rufzeichen ein, ändern Sie Radareinstellungen und öffnen Sie die Diagnose ohne Smartphone."
+description: "Bedienen Sie Go mit Touchfeld und Taste. Wählen Sie Ihr Luftfahrzeug, geben Sie ein Rufzeichen ein, stellen Sie das Radar ein und öffnen Sie die Diagnose."
 parent: guides
 share_image: radar
-updated_on: "2026-11-28"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -24,22 +24,22 @@ updated_on: "2026-11-28"
         Mit dem kapazitiven Touchfeld an der Oberkante wechseln Sie durch die vier Ansichten, ohne Einstellungen zu ändern. Die Taste an der Seite öffnet das Menü der laufenden Ansicht. Jeder weitere Druck ändert den Wert der gewählten Zeile.
       </p>
       <p>
-        Zwei Ansichten haben ein Menü. Beim Einrichten beginnen Sie mit dem Radar. Sein Menü enthält alle Einstellungen, die Sie mit Touchfeld und Taste ändern können. Jeder Tastendruck setzt die Änderung sofort um. Nur das Löschen der ADS-B-Adresse müssen Sie auf einer zweiten Ansicht bestätigen.
+        Zwei Ansichten haben ein Menü. Das Radarmenü <span class="mono">SETTINGS</span> beginnt mit <span class="mono">LIGHT</span>. <span class="mono">AIRCRAFT</span>, die zweite Zeile, zeigt das Luftfahrzeug in Verwendung und öffnet <a href="#aircraft">Ihre Liste der Luftfahrzeuge</a>. Danach folgen <span class="mono">RANGE</span> und <span class="mono">ALARM</span>, die Sie im Flug ändern. <span class="mono">SETUP</span> öffnet, was Sie einmal einstellen. Jeder Tastendruck setzt die Änderung sofort um. Nur das Löschen einer ADS-B-Adresse oder FLARM-ID und das Löschen eines Luftfahrzeugs müssen Sie auf einer zweiten Ansicht bestätigen.
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-radar.png", alt: "Einstellungsmenü mit LIGHT, AIRCRAFT, FLARM, UNITS, RANGE, PLOT und ALARM. Unten stehen CHANGE für die Taste und NEXT für das Touchfeld." %>
+      <%= screen_image_tag "menu-radar.png", alt: "Einstellungsmenü mit LIGHT, AIRCRAFT S-BLIP, RANGE, ALARM und SETUP. Unten stehen CHANGE für die Taste und NEXT für das Touchfeld." %>
       <figcaption>Das Radarmenü</figcaption>
     </figure>
   </div>
 
   <div class="feature feature--reverse">
     <div>
-      <p>Die letzte Zeile im Menü <span class="mono">SETTINGS</span> heißt <span class="mono">POWER</span> und legt fest, wie Go ein- und ausgeschaltet wird. Tippen Sie auf das Touchfeld, um jeweils eine Zeile weiterzugehen. Bei <span class="mono">BRAVO</span> rückt das Menü eine Zeile nach oben, bei <span class="mono">POWER</span> eine weitere. <%= link_to_page "power", label: "So funktioniert der Kabelmodus", anchor: "cable-mode" %>.</p>
+      <p><span class="mono">SETUP</span> enthält <span class="mono">UNITS</span>, <span class="mono">PLOT</span>, <span class="mono">BRAVO</span> zum Koppeln, <span class="mono">MODE S</span> und <span class="mono">POWER</span>. <span class="mono">POWER</span> legt fest, wie Go ein- und ausgeschaltet wird. <%= link_to_page "power", label: "So funktioniert der Kabelmodus", anchor: "cable-mode" %>. Tippen Sie nach <span class="mono">POWER</span> auf das Touchfeld, um zu <span class="mono">SETTINGS</span> zurückzukehren.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-power.png", alt: "Menü SETTINGS mit ausgewählter letzter Zeile: Bei POWER steht BUTTON" %>
-      <figcaption>Das Radarmenü mit der letzten Zeile</figcaption>
+      <%= screen_image_tag "menu-setup.png", alt: "Menü SETUP mit ausgewählter letzter Zeile: UNITS, PLOT, BRAVO, MODE S und POWER mit BUTTON. Unten steht BACK für das Touchfeld." %>
+      <figcaption>Das Einrichtungsmenü</figcaption>
     </figure>
   </div>
 
@@ -48,17 +48,76 @@ updated_on: "2026-11-28"
     <li>Berühren Sie das Touchfeld eine Sekunde lang, um eine aktive Warnung stummzuschalten. Ohne aktive Warnung kehren Sie zum Radar zurück</li>
     <li>Drücken Sie die Taste, um das Menü zu öffnen, sofern die Ansicht eines hat</li>
     <li>Drücken Sie erneut, um den Wert der gewählten Zeile zu ändern</li>
-    <li>Tippen Sie im Menü nach der letzten Zeile auf das Touchfeld, um zur Ansicht zurückzukehren</li>
+    <li>Tippen Sie in <span class="mono">SETTINGS</span> nach der letzten Zeile auf das Touchfeld, um zur Ansicht zurückzukehren. Aus einem darin geöffneten Menü kehren Sie zu <span class="mono">SETTINGS</span> zurück</li>
     <li>Berühren Sie die Bedienelemente eine Minute lang nicht. Das Gerät kehrt dann selbst zur Ansicht zurück</li>
   </ul>
+
+  <div class="feature">
+    <div>
+      <h3 id="aircraft">Mehrere Luftfahrzeuge speichern, <span class="highlight">das geflogene wählen</span>.</h3>
+      <p>
+        Go speichert bis zu 8 Luftfahrzeuge, jedes mit Typ, Rufzeichen, ADS-B-Adresse und FLARM-ID. Eines davon ist in Verwendung: Go sendet sein Rufzeichen und seine Adresse und blendet den eigenen Transponder und das eigene FLARM auf dem Radar aus. Ein gekoppelter Bravo übernimmt dieselbe Adresse. Öffnen Sie <span class="mono">AIRCRAFT</span>, um die Liste zu sehen. Ein Stern markiert das Luftfahrzeug in Verwendung. Die Liste behält die Reihenfolge, in der Sie die Luftfahrzeuge hinzugefügt haben. So bleibt jedes in seiner Zeile.
+      </p>
+      <p>
+        Zum Wechseln drücken Sie in der Radaransicht die Taste, tippen einmal auf das Touchfeld bis <span class="mono">AIRCRAFT</span> und drücken erneut. Die Liste öffnet sich in ihrer ersten Zeile. Tippen Sie bis zum Luftfahrzeug und drücken Sie <span class="mono">USE</span>. Das sind drei Tastendrücke und ein Tippen, dazu ein Tippen für jede Zeile unter der ersten. Go kehrt zum Radar zurück, das neue Luftfahrzeug ist in Verwendung, und sonst ändert sich nichts.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "Liste der Luftfahrzeuge: D-EFLY ist gewählt, die Taste zeigt USE. F-JXYZ ist als Luftfahrzeug in Verwendung mit einem Stern markiert. Darunter D-KABC und NEW AIRCRAFT." %>
+      <figcaption>Drei Luftfahrzeuge, F-JXYZ in Verwendung</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>
+        Beim Luftfahrzeug in Verwendung zeigt die Taste <span class="mono">EDIT</span>. Sie öffnet die Zeilen dieses Luftfahrzeugs: <span class="mono">BRAVO</span>, <span class="mono">TYPE</span>, <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span>, <span class="mono">FLARM</span>, <span class="mono">FLARM ID</span> und <span class="mono">DELETE</span>. Go bearbeitet nur das Luftfahrzeug, das Sie fliegen. Um ein anderes zu ändern, verwenden Sie es zuerst. Tippen Sie nach der letzten Zeile auf das Touchfeld, um zu <span class="mono">SETTINGS</span> zurückzukehren.
+      </p>
+      <p>
+        <span class="mono">BRAVO</span> und <span class="mono">FLARM</span> zeigen, was Bravo und Go an Bord empfangen: einen Namen oder ein Wort, das sagt, warum nichts empfangen wird, etwa <span class="mono">UNPAIRED</span>, <span class="mono">IN FLIGHT</span> oder <span class="mono">NOT HEARD</span>. Tippen Sie bis zu einer der beiden Zeilen, um die Einzelheiten zu sehen. Ihre Taste bietet dasselbe wie der unten beschriebene Hinweis: <span class="mono">USE</span>, <span class="mono">SET</span>, <span class="mono">ADD</span> oder <span class="mono">REPLACE</span>. <span class="mono">SET</span> füllt nur ein leeres Feld aus und benennt nie ein Luftfahrzeug um. Um eine Adresse zu korrigieren, geben Sie sie ein. Ist kein Bravo gekoppelt, öffnet die Taste bei <span class="mono">BRAVO</span> die Bravo-Ansicht.
+      </p>
+      <p>
+        <span class="mono">NEW AIRCRAFT</span>, die letzte Zeile der Liste, öffnet leere Zeilen. Das Luftfahrzeug wird gespeichert und in Verwendung genommen, sobald Sie seine erste Zeile speichern. Verlassen Sie die Zeilen vorher, wird nichts gespeichert. Sind 8 Luftfahrzeuge gespeichert, verschwindet die Zeile. <span class="mono">DELETE</span> erscheint, wenn Sie mehr als ein Luftfahrzeug speichern, und verlangt eine Bestätigung. Danach ist wieder das Luftfahrzeug in Verwendung, das Sie davor geflogen sind.
+      </p>
+      <p>
+        Ein Luftfahrzeug trägt den Namen seines Rufzeichens, sonst seiner ADS-B-Adresse, seiner FLARM-ID oder <span class="mono">NEW</span>. Am Boden zeigt das Radar diesen Namen unter <span class="mono">GROUND</span> oder <span class="mono">TAXI</span>. So prüfen Sie ihn vor dem Start.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "Die Zeilen von D-EFLY: BRAVO UNPAIRED, TYPE LIGHT ausgewählt, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 und DELETE" %>
+      <figcaption>Das Luftfahrzeug in Verwendung, mit EDIT geöffnet</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "Radaransicht am Boden: GROUND im Kreis, darunter D-EFLY" %>
+      <figcaption>Das Luftfahrzeug in Verwendung, am Boden angezeigt</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "Hinweis BRAVO HEARS: LIGHT, D-EFLY in dreifacher Höhe und ADS-B 3C4A21, ein Countdown mit CANCELS IN 9 S sowie USE und CLOSE" %>
+      <figcaption>Bravo empfängt ein gespeichertes Luftfahrzeug</figcaption>
+    </figure>
+  </div>
+
+  <p>
+    Mit einem gekoppelten Bravo am Boden und dem Transponder auf <span class="mono">ALT</span> bietet Go das Luftfahrzeug an, das Bravo empfängt. Ist es ein gespeichertes Luftfahrzeug, bietet der Hinweis <span class="mono">USE</span> an. Hat das Luftfahrzeug in Verwendung noch keine ADS-B-Adresse und kein anderes Rufzeichen, trägt <span class="mono">SET</span> beides ein. Sonst speichert <span class="mono">ADD</span> ein neues Luftfahrzeug und nimmt es in Verwendung. Sind 8 gespeichert, ersetzt <span class="mono">REPLACE</span> das am längsten nicht verwendete Luftfahrzeug, das der Hinweis nennt. Ein Hinweis ändert nie die Adresse eines Luftfahrzeugs, die Sie bereits eingestellt haben. Empfängt Go keinen Transponder, macht ein FLARM an Bord dasselbe über seine FLARM-ID, unter <span class="mono">GO HEARS</span>. Ein Hinweis erscheint einmal pro Einschalten des Go. Tippen Sie auf das Touchfeld, um ihn zu schließen.
+  </p>
 
   <div class="feature feature--reverse">
     <div>
       <h3 id="callsign">Ihr Rufzeichen, <span class="highlight">eingegeben mit zwei Bedienelementen</span>.</h3>
       <p>
-        <span class="mono">CALLSIGN</span> öffnet als einzige Zeile ein Eingabefeld, statt einen Wert zu ändern. Darin tauschen die Bedienelemente ihre Aufgaben. Das Touchfeld ändert das Zeichen über dem Balken. Die Taste springt zum nächsten Zeichen. Die Folge läuft vom Leerzeichen über den Bindestrich, <span class="mono">A</span> bis
+        Das Rufzeichen sendet Go. Andere Piloten sehen es neben Ihrem Symbol. Verwenden Sie also den Namen, den sie im Funk hören.
+        Bei den meisten Luftfahrzeugen ist das das Kennzeichen, etwa D-EFLY oder HB-KXY. Ein Ultraleichtflugzeug nutzt sein Kennzeichen, etwa D-MABC.
+        Ein Segelflugzeug, das mit Wettbewerbskennzeichen fliegt, kann dieses verwenden.
+        Für Gleitschirm oder Hängegleiter wählen Sie einen kurzen Namen oder keinen. Wechselt nur der Schirm oder der Drachen, behalten Sie denselben Eintrag,
+        denn Ihre Identität in der Luft bleibt dieselbe.
+      </p>
+      <p>
+        <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span> und <span class="mono">FLARM ID</span> öffnen ein Eingabefeld, statt einen Wert zu ändern. Darin tauschen die Bedienelemente ihre Aufgaben. Das Touchfeld ändert das Zeichen über dem Balken. Die Taste springt zum nächsten Zeichen. Die Folge läuft vom Leerzeichen über den Bindestrich, <span class="mono">A</span> bis
         <span class="mono">Z</span>, <span class="mono">0</span> bis
-        <span class="mono">9</span> und zurück zum Leerzeichen. Haben Sie einen Buchstaben übersprungen, tippen Sie weiter, bis er wieder erscheint.
+        <span class="mono">9</span> und zurück zum Leerzeichen. Haben Sie einen Buchstaben übersprungen, tippen Sie weiter, bis er wieder erscheint. Die beiden Adressen bestehen aus sechs Hexadezimalziffern, <span class="mono">0</span> bis <span class="mono">9</span>, dann <span class="mono">A</span> bis <span class="mono">F</span>. Go lehnt eine ADS-B-Adresse ab, die bereits ein anderes gespeichertes Luftfahrzeug hat, und nennt dieses Luftfahrzeug.
       </p>
       <p>
         Drücken Sie beim letzten Zeichen die Taste, um das Rufzeichen zu speichern. Leerzeichen am Ende werden entfernt. Zum Löschen stellen Sie das erste Zeichen auf ein Leerzeichen und drücken die Taste. Die Beschriftung der Taste wechselt zu <span class="mono">ERASE</span>, sobald das erste Zeichen ein Leerzeichen ist. Verlassen Sie das Feld vorher oder berühren Sie eine Minute lang nichts, speichert das Gerät nichts.
@@ -76,7 +135,7 @@ updated_on: "2026-11-28"
       <figcaption>Das erste Zeichen ist ein Leerzeichen</figcaption>
     </figure>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign-none.png", alt: "Menü AIRCRAFT nach dem Tastendruck. Die Zeile CALLSIGN ist gewählt und zeigt NONE." %>
+      <%= screen_image_tag "menu-callsign-none.png", alt: "Die Zeilen des Luftfahrzeugs nach dem Tastendruck. Die Zeile CALLSIGN ist gewählt und zeigt NONE. Das Luftfahrzeug heißt jetzt NEW." %>
       <figcaption>Das Rufzeichen ist gelöscht</figcaption>
     </figure>
   </div>
@@ -126,7 +185,7 @@ updated_on: "2026-11-28"
         <tr>
           <th>Touchfeld antippen</th>
           <td>Öffnet die nächste Ansicht oder lehnt eine Anfrage auf dem Display ab</td>
-          <td>Wechselt zur nächsten Zeile oder nach der letzten Zeile zurück zur Ansicht</td>
+          <td>Wechselt zur nächsten Zeile. Nach der letzten Zeile geht es von <span class="mono">SETTINGS</span> zurück zur Ansicht, aus einem darin geöffneten Menü zurück zu <span class="mono">SETTINGS</span></td>
         </tr>
         <tr>
           <th>Touchfeld 1&nbsp;s berühren</th>

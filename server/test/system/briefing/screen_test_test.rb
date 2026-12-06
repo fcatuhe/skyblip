@@ -14,10 +14,10 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     on_the_shelf do
       start_the_screen_test
       shown("electrical")
-      assert_selector "[data-unit-target=screenTestState]", text: "The device is reading the screen's settings."
+      assert_selector "[data-diagnostics-target=screenTestState]", text: "The device is reading the screen's settings."
       WAYS.zip(%w[Gone Grey Still\ black Grey Still\ black]).each_with_index do |(way, score), index|
         shown(way)
-        assert_selector "[data-unit-target=screenTestState]", text: "On the screen now: #{index + 1}/5 #{way.upcase}."
+        assert_selector "[data-diagnostics-target=screenTestState]", text: "On the screen now: #{index + 1}/5 #{way.upcase}."
         within("fieldset.is-current", text: "#{index + 1}/5 #{way.upcase}") { choose score }
       end
       page.execute_script("#{unit("00012A")}.finishScreenTest(#{SCREEN_CAPTURE.to_json})")
@@ -38,7 +38,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       shown("lilygo")
       page.execute_script("#{unit("00012A")}.finishScreenTest(#{SCREEN_CAPTURE.to_json})")
 
-      assert_selector "[data-unit-target=screenTestState]", text: "The screen test is done."
+      assert_selector "[data-diagnostics-target=screenTestState]", text: "The screen test is done."
       assert_no_text "The screen test runs."
       assert_selector "fieldset.unit-screen-way", count: 5
       assert_no_selector ".unit-message.is-good", text: "Sent."
@@ -55,14 +55,16 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     in_range a_bravo
     on_the_shelf do
       connect_device
-      within("[data-unit-target=capture]") { assert_no_select "Profile", with_options: [ "Screen test" ] }
+      click_link "Diagnostics"
+      within("[data-diagnostics-target=capture]") { assert_no_select "Profile", with_options: [ "Screen test" ] }
     end
   end
 
   private
     def start_the_screen_test
       connect_device
-      within("[data-unit-target=capture]") do
+      click_link "Diagnostics"
+      within("[data-diagnostics-target=capture]") do
         assert_text "It records no position and no traffic"
         select "Screen test", from: "Profile"
         click_button "Arm"

@@ -57,7 +57,7 @@ struct Outcomes {
 };
 
 void fly_name_second(Armings& armings, Outcomes& outcomes) {
-    std::strncpy(armings.settings.callsign, "D-KXYZ", go::kCallsignBytes - 1);
+    std::strncpy(armings.settings.flown().callsign, "D-KXYZ", go::kCallsignBytes - 1);
     armings.clock.set_microseconds(Armings::kEdgeUs);
     REQUIRE(armings.radio.setup() == Status::Ok);
     uint32_t utc_s = 1000;

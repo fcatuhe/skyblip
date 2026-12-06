@@ -46,7 +46,7 @@ struct PairedProducts {
     }
 
     static std::string stored_in(platform::host::KeyValueStore& store) {
-        uint8_t blob[64] = {};
+        uint8_t blob[common::ConfigLinkService::kBlobBytes] = {};
         size_t bytes = 0;
         if (store.read("settings", blob, sizeof(blob), bytes) != Status::Ok) return {};
         return std::string(reinterpret_cast<const char*>(blob), bytes);

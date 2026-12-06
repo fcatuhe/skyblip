@@ -1,11 +1,11 @@
 ---
-title: "Ajustes del Go, indicativo y mandos"
+title: "Aeronaves, ajustes y mandos del Go"
 slug: mandos
 nav_title: "Mandos"
-description: "Usa el panel táctil y el botón de skyBlip Go. Introduce tu indicativo, cambia los ajustes del radar y abre las pantallas de diagnóstico sin móvil."
+description: "Usa el panel táctil y el botón de skyBlip Go. Cambia de aeronave, introduce un indicativo, ajusta el radar y abre las pantallas de diagnóstico sin móvil."
 parent: guides
 share_image: radar
-updated_on: "2026-11-28"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -24,22 +24,25 @@ updated_on: "2026-11-28"
         El panel táctil capacitivo del borde superior recorre las cuatro pantallas sin cambiar ajustes. El botón lateral abre el menú de la pantalla actual. Cada pulsación posterior cambia el valor de la fila seleccionada.
       </p>
       <p>
-        Dos pantallas tienen menú. El radar es la primera pantalla que usas para configurar el dispositivo. Su menú reúne todos los ajustes que puedes cambiar con el panel táctil y el botón. Cada pulsación aplica el cambio al momento, salvo al borrar la dirección ADS-B, que requiere confirmación en otra pantalla.
+        Dos pantallas tienen menú. El menú del radar, <span class="mono">SETTINGS</span>, empieza por <span class="mono">LIGHT</span>.
+        <span class="mono">AIRCRAFT</span>, la segunda fila, muestra la aeronave en uso y abre <a href="#aircraft">tu lista de aeronaves</a>.
+        Después vienen <span class="mono">RANGE</span> y <span class="mono">ALARM</span>, que cambias en vuelo. <span class="mono">SETUP</span> abre lo que configuras una sola vez. Cada pulsación aplica el cambio al momento,
+        salvo al borrar una dirección ADS-B o un ID FLARM y al eliminar una aeronave, que requieren confirmación en otra pantalla.
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-radar.png", alt: "Menú de ajustes: luz, aeronave, FLARM, unidades, alcance, modo de radar y alerta. Abajo aparecen CHANGE para el botón y NEXT para el panel táctil" %>
+      <%= screen_image_tag "menu-radar.png", alt: "Menú de ajustes: luz, aeronave S-BLIP, alcance, alerta y configuración. Abajo aparecen CHANGE para el botón y NEXT para el panel táctil" %>
       <figcaption>El menú del radar</figcaption>
     </figure>
   </div>
 
   <div class="feature feature--reverse">
     <div>
-      <p>En la última fila de <span class="mono">SETTINGS</span>, <span class="mono">POWER</span>, eliges qué enciende y apaga el Go. Toca el panel táctil para bajar de una fila a otra. Al llegar a <span class="mono">BRAVO</span>, el menú se desplaza una fila hacia arriba, y otra más en <span class="mono">POWER</span>. Consulta <%= link_to_page "power", label: "cómo funciona el modo por cable", anchor: "cable-mode" %>.</p>
+      <p><span class="mono">SETUP</span> reúne <span class="mono">UNITS</span>, <span class="mono">PLOT</span>, <span class="mono">BRAVO</span> para el emparejamiento, <span class="mono">MODE S</span> y <span class="mono">POWER</span>, donde eliges qué enciende y apaga el Go. Consulta <%= link_to_page "power", label: "cómo funciona el modo por cable", anchor: "cable-mode" %>. Toca el panel táctil después de <span class="mono">POWER</span> para volver a <span class="mono">SETTINGS</span>.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-power.png", alt: "Menú SETTINGS con la última fila seleccionada: POWER muestra BUTTON" %>
-      <figcaption>El menú del radar con la última fila a la vista</figcaption>
+      <%= screen_image_tag "menu-setup.png", alt: "Menú SETUP con su última fila seleccionada: unidades, modo de radar, Bravo, Mode S y POWER con el valor BUTTON, y BACK para el panel táctil" %>
+      <figcaption>El menú de configuración</figcaption>
     </figure>
   </div>
 
@@ -48,17 +51,79 @@ updated_on: "2026-11-28"
     <li>Mantén el dedo un segundo en el panel táctil para silenciar una alerta activa o volver al radar si no hay ninguna</li>
     <li>Pulsa el botón para abrir el menú si la pantalla tiene uno</li>
     <li>Pulsa otra vez para cambiar el valor de la fila seleccionada</li>
-    <li>En el menú, toca el panel táctil después de la última fila para volver a la pantalla</li>
+    <li>En <span class="mono">SETTINGS</span>, toca el panel táctil después de la última fila para volver a la pantalla. En un menú abierto desde él, vuelves a <span class="mono">SETTINGS</span></li>
     <li>No toques los mandos durante un minuto para volver a la pantalla de forma automática</li>
   </ul>
+
+  <div class="feature">
+    <div>
+      <h3 id="aircraft">Guarda varias aeronaves, <span class="highlight">elige la que vuelas</span>.</h3>
+      <p>
+        El Go guarda hasta 8 aeronaves, cada una con su tipo, indicativo, dirección ADS-B e ID FLARM. Una de ellas está en uso: el Go transmite su indicativo y su dirección, y oculta del radar el transpondedor y el FLARM de esa aeronave. Un Bravo emparejado toma la misma dirección. Abre <span class="mono">AIRCRAFT</span> para ver la lista. Una estrella marca la aeronave en uso. La lista conserva el orden en que las añadiste, así que cada aeronave se queda en su fila.
+      </p>
+      <p>
+        Para cambiar de aeronave, pulsa el botón en el radar, toca el panel táctil una vez hasta <span class="mono">AIRCRAFT</span> y pulsa otra vez. La lista se abre en su primera fila. Baja con el panel táctil hasta la aeronave y pulsa <span class="mono">USE</span>. Son tres pulsaciones y un toque, más un toque por cada fila debajo de la primera. El Go vuelve al radar con la nueva aeronave en uso y no cambia nada más.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "La lista de aeronaves: D-EFLY seleccionada con USE para el botón, F-JXYZ marcada con una estrella como aeronave en uso, D-KABC y NEW AIRCRAFT" %>
+      <figcaption>Tres aeronaves, F-JXYZ en uso</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>
+        En la aeronave en uso, el botón muestra <span class="mono">EDIT</span>. Abre las filas de esa aeronave: <span class="mono">BRAVO</span>, <span class="mono">TYPE</span>, <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span>, <span class="mono">FLARM</span>, <span class="mono">FLARM ID</span> y <span class="mono">DELETE</span>. El Go solo edita la aeronave que vuelas. Para cambiar otra, úsala primero. Toca el panel táctil después de la última fila para volver a <span class="mono">SETTINGS</span>.
+      </p>
+      <p>
+        <span class="mono">BRAVO</span> y <span class="mono">FLARM</span> muestran lo que reciben a bordo Bravo y el Go: un nombre, o una palabra que explica por qué no se recibe nada, como <span class="mono">UNPAIRED</span>, <span class="mono">IN FLIGHT</span> o <span class="mono">NOT HEARD</span>. Baja con el panel táctil hasta una de ellas para ver los detalles. Su botón ofrece lo mismo que el aviso que se describe más abajo: <span class="mono">USE</span>, <span class="mono">SET</span>, <span class="mono">ADD</span> o <span class="mono">REPLACE</span>. <span class="mono">SET</span> solo completa un campo vacío y nunca cambia el nombre de una aeronave. Para corregir una dirección, escríbela. Sin un Bravo emparejado, el botón en <span class="mono">BRAVO</span> abre la pantalla de Bravo.
+      </p>
+      <p>
+        <span class="mono">NEW AIRCRAFT</span>, la última fila de la lista, abre filas vacías. La aeronave queda guardada y en uso en cuanto guardas su primera fila. Si sales antes, no se guarda nada. La fila desaparece cuando hay 8 aeronaves guardadas. <span class="mono">DELETE</span> aparece cuando guardas más de una aeronave y pide confirmación. Entonces vuelve a estar en uso la aeronave que volabas antes.
+      </p>
+      <p>
+        Una aeronave se nombra por su indicativo o, si no tiene, por su dirección ADS-B, su ID FLARM o <span class="mono">NEW</span>. En tierra, el radar muestra ese nombre debajo de <span class="mono">GROUND</span> o <span class="mono">TAXI</span>, para que puedas comprobarlo antes de despegar.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "Las filas de D-EFLY: BRAVO UNPAIRED, TYPE LIGHT seleccionada, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 y DELETE" %>
+      <figcaption>La aeronave en uso, abierta con EDIT</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "El radar en tierra: GROUND dentro del círculo y D-EFLY debajo" %>
+      <figcaption>La aeronave en uso, con su nombre en tierra</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "El aviso BRAVO HEARS: LIGHT, D-EFLY a triple altura y ADS-B 3C4A21, una cuenta atrás CANCELS IN 9 S y las teclas USE y CLOSE" %>
+      <figcaption>Bravo recibe una aeronave guardada</figcaption>
+    </figure>
+  </div>
+
+  <p>
+    Con un Bravo emparejado en tierra y el transpondedor en <span class="mono">ALT</span>, el Go te ofrece la aeronave que recibe Bravo. Si es una aeronave guardada, el aviso ofrece <span class="mono">USE</span>. Si la aeronave en uso aún no tiene dirección ADS-B ni un indicativo distinto, <span class="mono">SET</span> los completa. Si no, <span class="mono">ADD</span> guarda una aeronave nueva y la deja en uso. Con 8 guardadas, <span class="mono">REPLACE</span> sustituye a la aeronave usada hace más tiempo, cuyo nombre aparece en el aviso. Un aviso nunca cambia la dirección de una aeronave que ya configuraste. Si no se recibe ningún transpondedor, un FLARM a bordo hace lo mismo con su ID FLARM, bajo <span class="mono">GO HEARS</span>. Cada aviso aparece una vez por encendido del Go. Toca el panel táctil para cerrarlo.
+  </p>
 
   <div class="feature feature--reverse">
     <div>
       <h3 id="callsign">Tu indicativo <span class="highlight">con dos mandos</span>.</h3>
       <p>
-        <span class="mono">CALLSIGN</span> es la única fila que abre un campo de entrada en lugar de cambiar un valor. Dentro del campo, los mandos intercambian funciones. El panel táctil cambia el carácter sobre la barra y el botón pasa al siguiente. El ciclo pasa del espacio al guion, de la <span class="mono">A</span> a la
+        El indicativo es lo que transmite el Go. Los demás pilotos lo ven junto a tu símbolo, así que usa el nombre que oyen por radio.
+        En la mayoría de las aeronaves es la matrícula, como EC-ABC. Un ultraligero también usa la matrícula que dice por radio.
+        Un ULM francés usa su indicativo de radio, F-J seguido de tres letras, y no su número de identificación.
+        Un velero que vuela con número de competición puede usar ese número. Para un parapente o un ala delta, elige un nombre corto, o ninguno.
+        Si solo cambias de ala, conserva la misma aeronave en la lista, porque tu identidad en el aire no cambia.
+      </p>
+      <p>
+        <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span> y <span class="mono">FLARM ID</span> abren un campo de entrada en lugar de cambiar un valor. Dentro del campo, los mandos intercambian funciones. El panel táctil cambia el carácter sobre la barra y el botón pasa al siguiente. El ciclo pasa del espacio al guion, de la <span class="mono">A</span> a la
         <span class="mono">Z</span>, del <span class="mono">0</span> al
-        <span class="mono">9</span> y vuelve al espacio. Si te pasas de una letra, sigue tocando hasta volver a ella.
+        <span class="mono">9</span> y vuelve al espacio. Si te pasas de una letra, sigue tocando hasta volver a ella. Las dos direcciones llevan seis
+        dígitos hexadecimales, del <span class="mono">0</span> al <span class="mono">9</span>
+        y luego de la <span class="mono">A</span> a la <span class="mono">F</span>. El Go rechaza una
+        dirección ADS-B que ya tiene otra aeronave guardada e indica cuál es.
       </p>
       <p>
         Pulsa el botón en el último carácter para guardar el indicativo. Los espacios al final se eliminan. Para borrar un indicativo, cambia el primer carácter por un espacio y pulsa el botón. El texto del botón cambia a <span class="mono">ERASE</span> cuando el primer carácter es un espacio. Si sales del campo antes de terminar o no lo tocas durante un minuto, no se guarda nada.
@@ -76,7 +141,7 @@ updated_on: "2026-11-28"
       <figcaption>El primer carácter en blanco</figcaption>
     </figure>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign-none.png", alt: "Menú de aeronave tras la pulsación, con la fila CALLSIGN seleccionada y el valor NONE" %>
+      <%= screen_image_tag "menu-callsign-none.png", alt: "Filas de la aeronave tras la pulsación, con la fila CALLSIGN seleccionada y el valor NONE. La aeronave pasa a llamarse NEW" %>
       <figcaption>Indicativo borrado</figcaption>
     </figure>
   </div>
@@ -126,7 +191,7 @@ updated_on: "2026-11-28"
         <tr>
           <th>Toca el panel táctil</th>
           <td>Pasa a la pantalla siguiente o rechaza una solicitud de confirmación en pantalla</td>
-          <td>Pasa a la fila siguiente o vuelve a la pantalla del menú tras la última fila</td>
+          <td>Pasa a la fila siguiente. Tras la última fila, vuelve a la pantalla desde <span class="mono">SETTINGS</span>, o a <span class="mono">SETTINGS</span> desde un menú abierto en él</td>
         </tr>
         <tr>
           <th>Toca el panel táctil 1&nbsp;s</th>

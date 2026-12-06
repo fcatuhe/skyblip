@@ -128,6 +128,7 @@ fr:
   settings:
     aircraft_type: "Type d\u2019aéronef"
     callsign: "Indicatif"
+    callsign_hint: "Les autres pilotes le voient à côté de votre plot\u00a0: mettez le nom qu\u2019ils entendent à la radio. C\u2019est en général l\u2019immatriculation, l\u2019indicatif radio F-J d\u2019un ULM plutôt que son numéro d\u2019identification, votre numéro de concours en planeur, ou un nom court de votre choix en parapente ou en delta."
     aircraft_address: "Adresse ADS-B"
     aircraft_address_hints:
       go: "L\u2019adresse de votre transpondeur, comme 3C6586. Le Go émet sous cette adresse. Laissez vide sans transpondeur."

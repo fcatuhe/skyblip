@@ -2,14 +2,20 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <optional>
+#include <string>
+#include <vector>
 
 #include "core/dfu/update.h"
 #include "core/util/cbor.h"
 #include "core/util/format.h"
 #include "products/common/services/config_service.h"
+#include "products/skyblip_go/aircraft_list.h"
+#include "products/skyblip_go/aircraft_set.h"
 #include "products/skyblip_go/pages/confirm.h"
 #include "products/skyblip_go/pages/settings_changes.h"
 #include "products/skyblip_go/settings.h"
+#include "simulator/world/json.h"
 #include "simulator/world/link_text.h"
 
 namespace skyblip::simulator {
@@ -89,15 +95,81 @@ bool applied(go::Settings& settings, const char* json) {
     return go::apply_settings(settings, reader) == Status::Ok;
 }
 
+bool applied(go::Settings& settings, const std::string& json) {
+    return applied(settings, json.c_str());
+}
+
 constexpr events::BluetoothAddress kAnyBravo{1, {1, 0, 0, 0, 0, 0xC0}};
 
-bool settings_detail(const char* set, const char* settings, PromptUnit unit, char* out,
-                     int capacity) {
-    go::Settings from = go::defaults();
+go::Aircraft aircraft_of(const json::Reader& reader) {
+    go::Aircraft aircraft{};
+    uint32_t value = 0;
+    if (reader.read_unsigned("aircraft_type", value))
+        aircraft.aircraft_type = static_cast<uint8_t>(value);
+    if (reader.read_unsigned("aircraft_address", value)) aircraft.aircraft_address = value;
+    if (reader.read_unsigned("flarm_id", value)) aircraft.flarm_id = value;
+    char callsign[go::kCallsignBytes] = {0};
+    if (reader.read_string("callsign", callsign, sizeof(callsign)))
+        std::memcpy(aircraft.callsign, callsign, sizeof(callsign));
+    return aircraft;
+}
+
+bool keep_list(go::Settings& settings, const std::string& text) {
+    const std::vector<std::string> objects = json::objects_in_array(text, "aircraft");
+    if (objects.empty()) return true;
+    if (objects.size() > static_cast<size_t>(go::kAircraftCeiling)) return false;
+    const json::Reader top(text.c_str(), static_cast<int>(text.size()));
+    uint32_t in_use = 0;
+    (void)top.read_unsigned("aircraft_in_use", in_use);
+    if (in_use >= objects.size()) return false;
+    for (size_t i = 0; i < objects.size(); i++) {
+        const json::Reader reader(objects[i].c_str(), static_cast<int>(objects[i].size()));
+        if (i == 0)
+            settings.aircraft[0] = aircraft_of(reader);
+        else if (go::add_aircraft(settings, aircraft_of(reader), false) != Status::Ok)
+            return false;
+    }
+    uint32_t before = 0;
+    if (top.read_unsigned("aircraft_used_before", before)) {
+        if (before >= objects.size() || before == in_use) return false;
+        go::use_aircraft(settings, static_cast<int>(before));
+    }
+    go::use_aircraft(settings, static_cast<int>(in_use));
+    return go::validate(settings) == Status::Ok;
+}
+
+std::string device_and_flown(const char* settings) {
+    return json::without_key(
+        json::without_key(json::without_key(settings, "aircraft"), "aircraft_revision"),
+        "aircraft_used_before");
+}
+
+std::string pinned_to(const char* set, const go::Settings& from) {
+    std::string text = set;
+    if (text.find("\"aircraft_revision\"") == std::string::npos) return text;
+    const std::string unpinned = json::without_key(text, "aircraft_revision");
+    return unpinned.substr(0, unpinned.rfind('}')) +
+           ",\"aircraft_revision\":" + std::to_string(go::aircraft_revision(from)) + "}";
+}
+
+std::optional<go::AircraftChange> aircraft_set(const char* set, const go::Settings& from) {
+    uint8_t frame[kFrameBytes];
+    const int bytes = link_text::frame_from_text(pinned_to(set, from).c_str(), frame, kFrameBytes);
+    if (bytes <= 0) return std::nullopt;
+    return go::aircraft_change(from,
+                               cbor::Reader(ConstByteSpan(frame, static_cast<size_t>(bytes))));
+}
+
+bool unit_settings(const char* settings, PromptUnit unit, go::Settings& from) {
+    from = go::defaults();
     if (unit.paired) from.bravo = kAnyBravo;
-    if (!applied(from, settings)) return false;
+    return keep_list(from, settings) && applied(from, device_and_flown(settings));
+}
+
+bool settings_detail(const char* set, const go::Settings& from, PromptUnit unit, char* out,
+                     int capacity) {
     go::Settings to = from;
-    if (!applied(to, set)) return false;
+    if (!applied(to, pinned_to(set, from))) return false;
     return go::describe_settings_changes(from, to, out, capacity, unit.sounds) > 0;
 }
 
@@ -135,7 +207,18 @@ bool draw_prompt(go::Glass& glass, const char* prompt, const char* argument, con
     if (pending == common::Pending::None) return false;
     char detail[common::kPromptDetailBytes]{};
     if (pending == common::Pending::Set) {
-        if (!settings_detail(argument, settings, unit, detail, sizeof(detail))) return false;
+        go::Settings from;
+        if (!unit_settings(settings, unit, from)) return false;
+        if (const std::optional<go::AircraftChange> change = aircraft_set(argument, from)) {
+            go::draw_aircraft_confirm(glass, *change, false, seconds_left);
+            (void)go::describe_aircraft_change(*change, detail, sizeof(detail));
+            const char* lines = std::strchr(detail, '\n');
+            if (words != nullptr && words_capacity > 0)
+                say(words, words_capacity, go::aircraft_change_title(change->operation),
+                    lines != nullptr ? lines + 1 : "", seconds_left);
+            return true;
+        }
+        if (!settings_detail(argument, from, unit, detail, sizeof(detail))) return false;
     } else if (pending == common::Pending::Dfu) {
         ports::ImageVersion version;
         if (!dfu::parse_version(argument, version)) return false;

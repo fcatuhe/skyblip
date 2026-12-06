@@ -4,7 +4,7 @@ nav_title: Premiers pas Go
 slug: go-premiers-pas
 description: "Allumez votre Go, vérifiez sa position et apprenez à lire son radar. Choisissez votre type d'aéronef et réglez votre indicatif."
 parent: guides
-updated_on: "2026-12-05"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -72,7 +72,9 @@ updated_on: "2026-12-05"
 
 <section id="type" class="band band--tint">
   <h2 class="section-title">Choisissez le type de votre aéronef</h2>
-  <p>Vous pouvez choisir un type et un indicatif pendant l&rsquo;installation, ou les régler plus tard. Dans le <%= link_to "Briefing", briefing_root_path %>, ouvrez la page de votre Go. Sur le Go, appuyez sur le bouton depuis le radar et ouvrez le menu <code>AIRCRAFT</code>. La ligne <code>TYPE</code> règle le type d&rsquo;aéronef. La ligne <code>CALLSIGN</code> règle <%= link_to_page "controls", label: "l'indicatif", anchor: "callsign" %>.</p>
+  <p>Vous pouvez choisir un type et un indicatif pendant l&rsquo;installation, ou les régler plus tard. Dans le <%= link_to "Briefing", briefing_root_path %>, ouvrez la page de votre Go et modifiez l&rsquo;aéronef sous Aéronef. Sur le Go, appuyez sur le bouton depuis le radar, touchez le pavé jusqu&rsquo;à <code>AIRCRAFT</code> et appuyez à nouveau, puis appuyez sur <code>EDIT</code> sur l&rsquo;aéronef marqué d&rsquo;une étoile. La ligne <code>TYPE</code> règle le type d&rsquo;aéronef. La ligne <code>CALLSIGN</code> règle <%= link_to_page "controls", label: "l'indicatif", anchor: "callsign" %>.</p>
+  <p>L&rsquo;indicatif est ce que les autres pilotes voient à côté de votre symbole. Choisissez donc le nom qu&rsquo;ils entendent à la radio&nbsp;: l&rsquo;immatriculation pour la plupart des aéronefs, l&rsquo;indicatif radio en F-J plutôt que le numéro d&rsquo;identification pour un ULM français, le numéro de concours pour un planeur qui en a un. Pour un parapente ou un delta, choisissez un nom court, ou aucun. Une nouvelle voile ne demande pas de nouvel aéronef dans la liste.</p>
+  <p>Si vous pilotez plusieurs aéronefs, ajoutez-les tous. Le Go en garde jusqu&rsquo;à 8 et <%= link_to_page "controls", label: "passe de l'un à l'autre en quelques pressions", anchor: "aircraft" %>.</p>
   <div class="table-scroll">
     <table class="compare">
       <thead><tr><th scope="col">Nom dans le Briefing</th><th scope="col">Nom sur le Go</th></tr></thead>

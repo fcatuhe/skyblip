@@ -8,7 +8,7 @@ product:
   currency: EUR
   image: pages/index/skyblip-go-techo.avif
 description: "See ADS-L and FLARM traffic on Go's radar. Transmit your position in ADS-L. A traffic alert shows you where to look."
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -92,12 +92,12 @@ updated_on: "2026-11-25"
   </div>
   <div class="feature feature--reverse">
     <div>
-      <h3 id="callsign">Set your callsign on Go or in Briefing</h3>
-      <p id="asked">Change your aircraft type or callsign in Go&rsquo;s menu or over Bluetooth in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-      <p class="feature-guide"><%= link_to_page "controls", label: "Enter your callsign", anchor: "callsign" %> <small>(From the guide &quot;Controls and menus&quot;)</small></p>
+      <h3 id="callsign">Keep your aircraft on Go, switch in a few presses</h3>
+      <p id="asked">Go keeps up to 8 aircraft, each with its type, callsign, ADS-B address and FLARM ID. Pick the one you fly in Go&rsquo;s menu, or add and edit them over Bluetooth in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Switch aircraft", anchor: "aircraft" %> <small>(From the guide &quot;Controls and menus&quot;)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign.png", alt: "The callsign field shows S-BLIP in large type. A bar marks the third character. The controls say NEXT for the button and CHANGE for the pad." %>
+      <%= screen_image_tag "menu-aircraft.png", alt: "The aircraft list shows D-EFLY, F-JXYZ and D-KABC. A star marks F-JXYZ, the aircraft in use. The button says USE on D-EFLY." %>
     </figure>
   </div>
 </section>

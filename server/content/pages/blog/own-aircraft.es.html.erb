@@ -26,10 +26,10 @@ updated_on: "2026-11-25"
     <div>
       <h3>Bravo identifica el transpondedor de tu aeronave.</h3>
       <p>Pon el transpondedor en <span class="mono">ALT</span> antes de rodar. En <span class="mono">STBY</span> no transmite. Bravo identifica el transpondedor cuya señal se mantiene mucho más fuerte que las demás. Obtiene su dirección y, si recibe la identificación ADS-B, la matrícula y el tipo de aeronave. También identifica un transpondedor modo&nbsp;S sin ADS-B Out, aunque solo obtiene su dirección.</p>
-      <p>Desde el radar, pulsa el botón para abrir los ajustes y entra en <span class="mono">AIRCRAFT</span>. Arriba aparece lo que recibe Bravo. Debajo, lo que tiene guardado el Go. La matrícula aparece a triple altura para que puedas comprobarla. Pulsa el botón de <span class="mono">SET</span> para guardar el tipo, el indicativo y la dirección a la vez.</p>
+      <p>Desde el radar, pulsa el botón para abrir los ajustes, entra en <span class="mono">AIRCRAFT</span> y pulsa <span class="mono">EDIT</span> sobre la aeronave en uso, marcada con una estrella. Arriba aparece lo que recibe Bravo. Debajo, lo que tiene guardado el Go. La matrícula aparece a triple altura para que puedas comprobarla. Pulsa el botón de <span class="mono">ADD</span> para guardar el tipo, el indicativo y la dirección a la vez como una nueva aeronave, y usarla.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-proposal.png", alt: "El menú AIRCRAFT: un bloque negro con LIGHT, D-EFLY a triple altura y ADS-B 3C4A21, sobre las filas TYPE LIGHT, CALLSIGN D-EABC y ADS-B 3C6586, con las teclas SET y NEXT" %>
+      <%= screen_image_tag "aircraft-proposal.png", alt: "Las filas de D-EABC: un bloque negro con LIGHT, D-EFLY a triple altura y ADS-B 3C4A21, sobre las filas TYPE LIGHT, CALLSIGN D-EABC y ADS-B 3C6586, con las teclas ADD y NEXT" %>
       <figcaption>Arriba, lo que recibe Bravo. Debajo, lo que guarda el Go.</figcaption>
     </figure>
   </div>
@@ -52,11 +52,11 @@ updated_on: "2026-11-25"
     <div>
       <h3>Comprueba la nueva matrícula y pulsa el botón.</h3>
       <p>Con un Tango no necesitas perfiles para cada aeronave con transpondedor. Si Bravo identifica un transpondedor distinto del guardado, el Go muestra un aviso sobre cualquier página, una vez por encendido. En esta pantalla, el Go tiene guardada D-EABC, pero ahora está en D-EFLY.</p>
-      <p>Pulsa <span class="mono">SET</span> para guardar la nueva aeronave. Si tocas el panel táctil, pasan los 30&nbsp;segundos de la cuenta atrás o Bravo deja de identificar el transpondedor, incluido al despegar, el aviso se cierra sin guardar nada.</p>
+      <p>Pulsa <span class="mono">ADD</span> para guardar D-EFLY como nueva aeronave y volar con ella. Si el Go ya guarda D-EFLY, el aviso ofrece <span class="mono">USE</span> en su lugar. Si tocas el panel táctil, pasan los 30&nbsp;segundos de la cuenta atrás o Bravo deja de identificar el transpondedor, incluido al despegar, el aviso se cierra sin guardar nada.</p>
       <p>Sin Bravo, escribe la dirección en la fila <span class="mono">ADS-B</span> del mismo menú. Es la dirección OACI de 24&nbsp;bits de la aeronave: seis dígitos hexadecimales asignados por su Estado de matrícula.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-notice.png", alt: "El aviso BRAVO HEARS: LIGHT, D-EFLY a triple altura y ADS-B 3C4A21, una cuenta atrás CANCELS IN 24 S y las teclas SET y CLOSE" %>
+      <%= screen_image_tag "aircraft-notice.png", alt: "El aviso BRAVO HEARS: LIGHT, D-EFLY a triple altura y ADS-B 3C4A21, una cuenta atrás CANCELS IN 25 S y las teclas ADD y CLOSE" %>
       <figcaption>El Go avisa del cambio una vez por encendido.</figcaption>
     </figure>
   </div>
@@ -71,7 +71,7 @@ updated_on: "2026-11-25"
       <p>Comprueba y guarda la dirección en tierra antes de volar en otra aeronave.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-in-flight.png", alt: "El menú AIRCRAFT en vuelo: el bloque dice IN FLIGHT, BRAVO FINDS IT ON THE GROUND, sobre las filas TYPE, CALLSIGN y ADS-B, solo con la tecla NEXT" %>
+      <%= screen_image_tag "aircraft-in-flight.png", alt: "Las filas de la aeronave en uso, en vuelo: el bloque dice IN FLIGHT, BRAVO FINDS IT ON THE GROUND, sobre las filas TYPE, CALLSIGN y ADS-B, solo con la tecla NEXT" %>
       <figcaption>En vuelo puedes consultar el menú, pero no aceptar una propuesta.</figcaption>
     </figure>
   </div>

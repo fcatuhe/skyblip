@@ -56,7 +56,7 @@ TEST_CASE("diagnostics config: arming names the settings every other record was 
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
-    rig.settings().aircraft_type = 9;
+    rig.settings().flown().aircraft_type = 9;
     rig.settings().alarm = go::Alarm::Soft;
     rig.settings().battery_offset_mv = -30;
     rig.settings().battery_offset_manual = true;

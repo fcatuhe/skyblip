@@ -1,10 +1,10 @@
-<form class="unit-capture" data-unit-target="capture" data-action="submit->unit#armCapture" aria-labelledby="unit-capture-title" hidden>
+<form class="unit-capture" data-diagnostics-target="capture" data-action="submit->diagnostics#arm" aria-labelledby="unit-capture-title" hidden>
   <h2 class="unit-label" id="unit-capture-title"><%= t("briefing.capture.title") %></h2>
-  <p class="unit-capture-state" data-unit-target="captureState"></p>
-  <fieldset class="unit-fields" data-unit-target="captureFields">
+  <p class="unit-capture-state" data-diagnostics-target="captureState"></p>
+  <fieldset class="unit-fields" data-diagnostics-target="captureFields">
     <div class="field">
       <label for="unit-capture-profile"><%= t("briefing.capture.profile") %></label>
-      <select id="unit-capture-profile" name="profile" data-unit-target="captureProfile" aria-describedby="unit-capture-hint">
+      <select id="unit-capture-profile" name="profile" data-diagnostics-target="captureProfile" aria-describedby="unit-capture-hint">
         <% capture_profile_names(@slug).each do |value, name| %>
           <option value="<%= value %>"><%= name %></option>
         <% end %>
@@ -13,31 +13,31 @@
     </div>
   </fieldset>
 
-  <p class="unit-message" role="status" data-unit-target="captureMessage" hidden></p>
+  <p class="unit-message" role="status" data-diagnostics-target="captureMessage" hidden></p>
   <div class="unit-capture-actions">
-    <button type="submit" class="button-app" data-unit-target="captureArm" data-label="<%= t("briefing.capture.arm") %>" disabled><%= t("briefing.capture.arm") %></button>
-    <button type="button" class="button-app" data-unit-target="captureStop" data-action="unit#stopCapture" hidden><%= t("briefing.capture.stop") %></button>
+    <button type="submit" class="button-app" data-diagnostics-target="captureArm" data-label="<%= t("briefing.capture.arm") %>" disabled><%= t("briefing.capture.arm") %></button>
+    <button type="button" class="button-app" data-diagnostics-target="captureStop" data-action="diagnostics#stop" hidden><%= t("briefing.capture.stop") %></button>
   </div>
 
-  <section class="unit-capture-screen" data-unit-target="screenTest" aria-labelledby="unit-screen-test-title" hidden>
+  <section class="unit-capture-screen" data-diagnostics-target="screenTest" aria-labelledby="unit-screen-test-title" hidden>
     <h3 class="unit-label" id="unit-screen-test-title"><%= t("briefing.capture.profile_names.screen") %></h3>
-    <p class="unit-capture-state" role="status" data-unit-target="screenTestState"></p>
-    <div class="unit-screen-ways" data-unit-target="screenWays"></div>
+    <p class="unit-capture-state" role="status" data-diagnostics-target="screenTestState"></p>
+    <div class="unit-screen-ways" data-diagnostics-target="screenWays"></div>
     <p class="field-hint"><%= t("briefing.capture.screen_send_hint",
           run: t("briefing.capture.months", count: Rails.configuration.x.retention.in_months.round)) %></p>
   </section>
 
-  <div class="unit-capture-send" data-unit-target="captureSendSection" hidden>
-    <p class="field-hint" data-unit-target="captureSendHint"><%= t("briefing.capture.send_hint",
+  <div class="unit-capture-send" data-diagnostics-target="captureSendSection" hidden>
+    <p class="field-hint" data-diagnostics-target="captureSendHint"><%= t("briefing.capture.send_hint",
           full: t("briefing.capture.months", count: Rails.configuration.x.tracker_lifetime.in_months.round),
           run: t("briefing.capture.months", count: Rails.configuration.x.retention.in_months.round)) %></p>
-    <div class="firmware-progress" data-unit-target="captureProgress" hidden>
-      <progress data-unit-target="captureProgressBar" aria-labelledby="unit-capture-progress-text"></progress>
-      <p class="firmware-progress-text" id="unit-capture-progress-text" data-unit-target="captureProgressText"></p>
+    <div class="firmware-progress" data-diagnostics-target="captureProgress" hidden>
+      <progress data-diagnostics-target="captureProgressBar" aria-labelledby="unit-capture-progress-text"></progress>
+      <p class="firmware-progress-text" id="unit-capture-progress-text" data-diagnostics-target="captureProgressText"></p>
     </div>
-    <p class="unit-message" role="status" data-unit-target="captureSendMessage" hidden></p>
+    <p class="unit-message" role="status" data-diagnostics-target="captureSendMessage" hidden></p>
     <div class="unit-capture-actions">
-      <button type="button" class="button-app" data-unit-target="captureSend" data-action="unit#sendCapture"
+      <button type="button" class="button-app" data-diagnostics-target="captureSend" data-action="diagnostics#send"
               data-url="<%= briefing_device_captures_path(device_slug: @slug) %>"><%= t("briefing.capture.send") %></button>
     </div>
   </div>

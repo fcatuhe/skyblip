@@ -288,16 +288,19 @@ class Product {
 
     common::PowerService power_{context_, settings_.battery_offset_mv,
                                 pack_of(identity::Variant::Standard)};
+    static_assert(blob_size() <= common::ConfigLinkService::kSettingsBlobBytes &&
+                      list_blob_size() <= common::ConfigLinkService::kBlobBytes,
+                  "each record fits the store's buffer for it");
     SettingsStore settings_store_{settings_, state_.activation, state_.own_transponder,
                                   state_.aboard, roles_.capabilities};
     common::ConfigLinkService config_link_{
         context_,     settings_store_,          power_.cutoff_monitor(),
         "skyBlip Go", identity::bluetooth_name, dfu::Product::Go};
-    common::OwnshipService ownship_{context_, settings_.aircraft_type, &bus_.accelerometer};
+    common::OwnshipService ownship_{context_, common::OwnshipSettings{settings_},
+                                    &bus_.accelerometer};
     traffic::VersionTable versions_{};
     RadioService radio_{context_, settings_, versions_};
-    TrafficService traffic_{context_, bus_.rf, settings_.aircraft_address, settings_.flarm_id,
-                            versions_};
+    TrafficService traffic_{context_, bus_.rf, settings_, versions_};
     common::AlarmService alarm_{context_, common::AlarmSettings{settings_.alarm}};
     common::NmeaService nmea_{context_, config_link_.config()};
     common::FlightLogService flight_log_{context_, flights_store_, &capture_store_,

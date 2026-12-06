@@ -9,6 +9,7 @@
 #include "test/support/frame_glass.h"
 #include "test/support/glass_text.h"
 #include "test/support/menu_bench.h"
+#include "test/support/menu_route.h"
 
 using namespace skyblip;
 using namespace skyblip::go;
@@ -23,15 +24,18 @@ constexpr int kAircraftAddressTextX =
 
 struct Drawn {
     Glass canvas;
-    Page page{Page::Radar};
-    MenuRow focus{MenuRow::Light};
-    bool aircraft{false};
+    MenuSnapshot snapshot;
 };
 
 int line_of(const Drawn& drawn, MenuRow row) {
-    if (drawn.aircraft) return kDetectedLines + menu_row_index(aircraft_menu(), row) - 1;
-    const Menu menu = menu_for(drawn.page);
-    return menu_row_index(menu, row) - menu_first_row(menu, drawn.focus);
+    const Menu menu = snapshot_menu(drawn.snapshot);
+    const int index = menu_row_index(menu, row);
+    if (drawn.snapshot.submenu != Submenu::AircraftEditor)
+        return index - menu_first_row(menu, drawn.snapshot.focus_index);
+    int line = 0;
+    for (int i = editor_first_row(menu, drawn.snapshot.focus_index); i < index; i++)
+        line += editor_row_lines(menu.rows[i], drawn.snapshot.focus);
+    return line;
 }
 
 bool row_label_reads(const Drawn& drawn, MenuRow row, bool focused) {
@@ -45,28 +49,25 @@ bool row_value_reads(const Drawn& drawn, MenuRow row, const char* value, bool fo
                     menu_line_text_y(line_of(drawn, row)), value, kMenuScale, !focused);
 }
 
-Drawn page_of(Page page, const MenuValues& values, MenuRow focus) {
-    MenuSnapshot snapshot;
-    snapshot.page = page;
-    snapshot.values = values;
-    snapshot.focus = focus;
+Drawn drawn_of(Page page, Submenu submenu, const MenuValues& values, MenuRow focus) {
     Drawn drawn;
-    drawn.page = page;
-    drawn.focus = focus;
-    draw_menu(drawn.canvas, snapshot);
+    drawn.snapshot.page = page;
+    drawn.snapshot.submenu = submenu;
+    drawn.snapshot.values = values;
+    drawn.snapshot.values.aircraft = values.settings.flown();
+    drawn.snapshot.focus = focus;
+    drawn.snapshot.focus_index = menu_row_index(snapshot_menu(drawn.snapshot), focus);
+    draw_menu(drawn.canvas, drawn.snapshot);
     return drawn;
 }
 
+Drawn page_of(Page page, const MenuValues& values, MenuRow focus) {
+    return drawn_of(page, page == Page::Radar ? submenu_holding(focus) : Submenu::None, values,
+                    focus);
+}
+
 Drawn aircraft_of(const MenuValues& values, MenuRow focus) {
-    MenuSnapshot snapshot;
-    snapshot.values = values;
-    snapshot.focus = focus;
-    snapshot.aircraft = true;
-    Drawn drawn;
-    drawn.focus = focus;
-    drawn.aircraft = true;
-    draw_menu(drawn.canvas, snapshot);
-    return drawn;
+    return drawn_of(Page::Radar, Submenu::AircraftEditor, values, focus);
 }
 
 }
@@ -74,7 +75,7 @@ Drawn aircraft_of(const MenuValues& values, MenuRow focus) {
 TEST_CASE("radar menu: every row names what it holds, and the focused one is reversed out" *
           doctest::test_suite("main")) {
     MenuValues values = default_menu_values();
-    std::strcpy(values.settings.callsign, "F-JABCDEF");
+    std::strcpy(values.settings.flown().callsign, "F-JABCDEF");
     values.settings.alarm = go::Alarm::Soft;
 
     const Drawn drawn = page_of(Page::Radar, values, MenuRow::Alarm);
@@ -84,15 +85,18 @@ TEST_CASE("radar menu: every row names what it holds, and the focused one is rev
     CHECK(row_label_reads(drawn, MenuRow::Aircraft, false));
     CHECK(row_value_reads(drawn, MenuRow::Aircraft, "F-JABC", false));
     CHECK(row_value_reads(drawn, MenuRow::Range, "4 NM", false));
-    CHECK(row_value_reads(drawn, MenuRow::Plot, "ALL", false));
-    CHECK(row_value_reads(drawn, MenuRow::Units, "NAUTICAL", false));
+    CHECK(row_label_reads(drawn, MenuRow::Setup, false));
+    const Drawn setup = page_of(Page::Radar, values, MenuRow::Units);
+    CHECK(row_value_reads(setup, MenuRow::Plot, "ALL", false));
+    CHECK(row_value_reads(setup, MenuRow::Units, "NAUTICAL", true));
+    CHECK(reads_heading(setup.canvas, "SETUP", Heading::Opened));
 
     CHECK(row_label_reads(drawn, MenuRow::Alarm, true));
     CHECK(row_value_reads(drawn, MenuRow::Alarm, "SOFT", true));
     CHECK_FALSE(row_label_reads(drawn, MenuRow::Alarm, false));
 
     int bars = 0;
-    for (int line = 0; line < kMenuLines; line++)
+    for (int line = 0; line < menu_for(Page::Radar).row_count; line++)
         if (row_label_reads(drawn, menu_for(Page::Radar).rows[line], true)) bars++;
     CHECK(bars == 1);
     CHECK(reads_heading(drawn.canvas, "SETTINGS", Heading::Opened));
@@ -114,21 +118,35 @@ TEST_CASE("radar menu: a paired Go that cannot sound reads BRAVO LOUD whole on i
     CHECK(row_value_reads(drawn, MenuRow::Alarm, "BRAVO LOUD", true));
 }
 
-TEST_CASE("radar menu: seven rows fit the glass, and the focus on POWER slides the menu up three") {
+TEST_CASE("radar menu: LIGHT, AIRCRAFT, RANGE, ALARM and SETUP fit the glass with no scrolling") {
     MenuValues values = default_menu_values();
     values.settings.alarm = go::Alarm::Visual;
     const Menu menu = menu_for(Page::Radar);
-    REQUIRE(menu.row_count == kMenuLines + 3);
+    REQUIRE(menu.row_count == 5);
+    CHECK(menu.row_count <= kMenuLines);
+    const MenuRow order[] = {MenuRow::Light, MenuRow::Aircraft, MenuRow::Range, MenuRow::Alarm,
+                             MenuRow::Setup};
+    for (int i = 0; i < menu.row_count; i++) CHECK(menu.rows[i] == order[i]);
 
-    const Drawn bravo = page_of(Page::Radar, values, MenuRow::Bravo);
-    CHECK(line_of(bravo, MenuRow::Aircraft) == 0);
-    CHECK(line_of(bravo, MenuRow::Bravo) == kMenuLines - 1);
-    CHECK(row_value_reads(bravo, MenuRow::Alarm, "VISUAL", false));
-    CHECK(reads_pad_key(bravo.canvas, "NEXT"));
+    const Drawn last = page_of(Page::Radar, values, MenuRow::Setup);
+    CHECK(line_of(last, MenuRow::Light) == 0);
+    CHECK(line_of(last, MenuRow::Setup) == 4);
+    CHECK(row_value_reads(last, MenuRow::Alarm, "VISUAL", false));
+    CHECK(row_label_reads(last, MenuRow::Setup, true));
+    CHECK(reads_button_key(last.canvas, "OPEN"));
+    CHECK(reads_pad_key(last.canvas, "BACK"));
+}
+
+TEST_CASE("setup menu: UNITS, PLOT, BRAVO, MODE S and POWER, the last one going back") {
+    MenuValues values = default_menu_values();
+    const Menu menu = setup_menu();
+    const MenuRow order[] = {MenuRow::Units, MenuRow::Plot, MenuRow::Bravo, MenuRow::ModeS,
+                             MenuRow::Power};
+    REQUIRE(menu.row_count == 5);
+    for (int i = 0; i < menu.row_count; i++) CHECK(menu.rows[i] == order[i]);
 
     const Drawn last = page_of(Page::Radar, values, MenuRow::Power);
     CHECK(line_of(last, MenuRow::Units) == 0);
-    CHECK(line_of(last, MenuRow::Power) == kMenuLines - 1);
     CHECK(row_label_reads(last, MenuRow::Power, true));
     CHECK(row_value_reads(last, MenuRow::Power, "BUTTON", true));
     CHECK(reads_pad_key(last.canvas, "BACK"));
@@ -149,15 +167,16 @@ TEST_CASE("menu page: the button's key names what a press does to the focused ro
                         Heading::Opened));
 }
 
-TEST_CASE("radar menu: the aircraft address row shows the six hex digits stored, or NONE") {
+TEST_CASE("aircraft editor: the ADS-B row shows the six hex digits stored, or NONE") {
     MenuValues values = default_menu_values();
     char value[kMenuValueBytes];
     menu_row_value(value, MenuRow::AircraftAddress, values);
     CHECK(std::string(value) == "NONE");
-    values.settings.aircraft_address = 0x3C6586;
+    values.aircraft.aircraft_address = 0x3C6586;
     menu_row_value(value, MenuRow::AircraftAddress, values);
     CHECK(std::string(value) == "3C6586");
-    values.settings.aircraft_address = 0x00A0F1;
+    values.aircraft.aircraft_address = 0x00A0F1;
+    values.settings.flown().aircraft_address = 0x00A0F1;
     menu_row_value(value, MenuRow::AircraftAddress, values);
     CHECK(std::string(value) == "00A0F1");
 
@@ -168,17 +187,18 @@ TEST_CASE("radar menu: the aircraft address row shows the six hex digits stored,
 
 TEST_CASE("menu page: no label and value a row can hold meet at double height") {
     MenuValues values = default_menu_values();
-    std::strcpy(values.settings.callsign, "F-JABCDEF");
-    values.settings.aircraft_address = 0xFFFFFF;
-    for (const Menu& menu : {menu_for(Page::Radar), menu_for(Page::Nearby), aircraft_menu()}) {
+    std::strcpy(values.settings.flown().callsign, "F-JABCDEF");
+    values.settings.flown().aircraft_address = 0xFFFFFF;
+    for (const Menu& menu : {menu_for(Page::Radar), menu_for(Page::Nearby), setup_menu(),
+                             aircraft_editor_menu(true)}) {
         for (int i = 0; i < menu.row_count; i++) {
-            if (menu.rows[i] == MenuRow::Detected) continue;
             const int label_end =
                 kMenuLeftX +
                 static_cast<int>(std::strlen(menu_row_label(menu.rows[i]))) * kMenuCellWidth;
             CHECK(label_end <= kMenuRightX);
             for (uint8_t type = 0; type < 18; type++) {
-                values.settings.aircraft_type = type;
+                values.settings.flown().aircraft_type = type;
+                values.aircraft = values.settings.flown();
                 for (Units units : {Units::Nautical, Units::Metric}) {
                     values.settings.units = units;
                     for (int step = 0; step < kRangeStepCount; step++) {
@@ -217,7 +237,7 @@ TEST_CASE("menu page: a page with nothing behind it opens no menu at all") {
 
 TEST_CASE("menu page: a category the phone stored but the page does not name is still shown") {
     MenuValues values = default_menu_values();
-    values.settings.aircraft_type = 13;
+    values.settings.flown().aircraft_type = 13;
     const Drawn menu = aircraft_of(values, MenuRow::AircraftAddress);
     CHECK(row_value_reads(menu, MenuRow::AircraftType, "CODE 13", false));
 
@@ -233,7 +253,7 @@ TEST_CASE(
     for (const auto& type : kIssue2) {
         CAPTURE(int(type.code));
         MenuValues values = default_menu_values();
-        values.settings.aircraft_type = type.code;
+        values.settings.flown().aircraft_type = type.code;
         const Drawn menu = aircraft_of(values, MenuRow::AircraftAddress);
         CHECK(row_value_reads(menu, MenuRow::AircraftType, type.name, false));
     }
@@ -245,7 +265,7 @@ TEST_CASE(
 
 TEST_CASE("menu page: the UAV categories are not a choice a pilot can make on the glass") {
     MenuValues values = default_menu_values();
-    values.settings.aircraft_type = 11;
+    values.settings.flown().aircraft_type = 11;
     const Drawn menu = aircraft_of(values, MenuRow::AircraftAddress);
     CHECK(row_value_reads(menu, MenuRow::AircraftType, "CODE 11", false));
     CHECK(next_aircraft_type(11) == 0);
@@ -396,9 +416,9 @@ TEST_CASE("menu editor: a metric pilot steps whole kilometres, not a converted m
     CHECK(range_metres(bench.values.settings.range_step, Units::Nautical) == 8 * kMetresPerNm);
 }
 
-TEST_CASE("radar menu: MODE S stands under BRAVO and reads ON or OFF") {
+TEST_CASE("setup menu: MODE S stands under BRAVO and reads ON or OFF") {
     MenuValues values = default_menu_values();
-    const Menu menu = menu_for(Page::Radar);
+    const Menu menu = setup_menu();
     CHECK(menu_row_index(menu, MenuRow::ModeS) == menu_row_index(menu, MenuRow::Bravo) + 1);
     CHECK(
         row_value_reads(page_of(Page::Radar, values, MenuRow::ModeS), MenuRow::ModeS, "ON", true));

@@ -1,11 +1,11 @@
 ---
-title: "Réglages du Go, indicatif et menus"
+title: "Aéronefs, réglages et commandes du Go"
 nav_title: Commandes
 slug: commandes
-description: "Utilisez le pavé et le bouton de skyBlip Go. Saisissez l'indicatif, réglez le radar et ouvrez les pages de diagnostic sans téléphone."
+description: "Utilisez le pavé et le bouton de skyBlip Go. Changez d'aéronef, saisissez un indicatif, réglez le radar et ouvrez les pages de diagnostic sans téléphone."
 parent: guides
 share_image: radar
-updated_on: "2026-11-28"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -27,24 +27,25 @@ updated_on: "2026-11-28"
         affichée. Chaque pression suivante change la valeur de la ligne sélectionnée.
       </p>
       <p>
-        Deux pages ont un menu. Le radar est le premier écran utilisé pour configurer
-        l&rsquo;appareil. Son menu réunit tous les réglages accessibles avec le pavé et le bouton. Chaque pression applique le changement
-        immédiatement, sauf l&rsquo;effacement de l&rsquo;adresse ADS-B, qui demande une confirmation sur un second écran.
+        Deux pages ont un menu. Le menu du radar, <span class="mono">SETTINGS</span>, commence par <span class="mono">LIGHT</span>.
+        <span class="mono">AIRCRAFT</span>, la deuxième ligne, affiche l&rsquo;aéronef en service et ouvre <a href="#aircraft">la liste de vos aéronefs</a>.
+        <span class="mono">RANGE</span> et <span class="mono">ALARM</span>, que vous changez en vol, suivent. <span class="mono">SETUP</span> ouvre ce que vous réglez une fois pour toutes. Chaque pression applique le changement
+        immédiatement, sauf l&rsquo;effacement d&rsquo;une adresse ADS-B ou d&rsquo;un ID FLARM et la suppression d&rsquo;un aéronef, qui demandent une confirmation sur un second écran.
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-radar.png", alt: "Le menu des réglages : éclairage, aéronef, FLARM, unités, portée, tracé et alarme, avec la touche du bouton CHANGE et celle du pavé NEXT en bas" %>
+      <%= screen_image_tag "menu-radar.png", alt: "Le menu des réglages : éclairage, aéronef S-BLIP, portée, alarme et configuration, avec la touche du bouton CHANGE et celle du pavé NEXT en bas" %>
       <figcaption>Le menu du radar</figcaption>
     </figure>
   </div>
 
   <div class="feature feature--reverse">
     <div>
-      <p>La dernière ligne du menu <span class="mono">SETTINGS</span>, <span class="mono">POWER</span>, détermine ce qui allume et éteint le Go. Touchez brièvement le pavé pour passer à la ligne suivante. Le menu remonte d&rsquo;une ligne à <span class="mono">BRAVO</span>, puis d&rsquo;une autre à <span class="mono">POWER</span>. Découvrez <%= link_to_page "power", label: "comment fonctionne le mode câble", anchor: "cable-mode" %>.</p>
+      <p><span class="mono">SETUP</span> réunit <span class="mono">UNITS</span>, <span class="mono">PLOT</span>, <span class="mono">BRAVO</span> pour l&rsquo;appairage, <span class="mono">MODE S</span> et <span class="mono">POWER</span>, qui détermine ce qui allume et éteint le Go. Découvrez <%= link_to_page "power", label: "comment fonctionne le mode câble", anchor: "cable-mode" %>. Touchez brièvement le pavé après <span class="mono">POWER</span> pour revenir à <span class="mono">SETTINGS</span>.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-power.png", alt: "Le menu SETTINGS avec la dernière ligne sélectionnée : POWER affiche BUTTON" %>
-      <figcaption>La dernière ligne du menu du radar</figcaption>
+      <%= screen_image_tag "menu-setup.png", alt: "Le menu SETUP avec sa dernière ligne sélectionnée : unités, tracé, Bravo, Mode S, et POWER qui affiche BUTTON, avec la touche du pavé BACK" %>
+      <figcaption>Le menu de configuration</figcaption>
     </figure>
   </div>
 
@@ -53,22 +54,84 @@ updated_on: "2026-11-28"
     <li>Gardez le doigt sur le pavé une seconde pour couper le son d&rsquo;une alarme en cours, ou revenir au radar si aucune alarme n&rsquo;est active</li>
     <li>Appuyez sur le bouton pour ouvrir le menu, si la page en a un</li>
     <li>Appuyez à nouveau pour changer la valeur de la ligne sélectionnée</li>
-    <li>Dans le menu, touchez le pavé après la dernière ligne pour revenir à la page</li>
+    <li>Dans <span class="mono">SETTINGS</span>, touchez le pavé après la dernière ligne pour revenir à la page. Dans un menu ouvert depuis celui-ci, vous revenez à <span class="mono">SETTINGS</span></li>
     <li>Ne touchez à rien pendant une minute pour revenir automatiquement à la page</li>
   </ul>
+
+  <div class="feature">
+    <div>
+      <h3 id="aircraft">Gardez plusieurs aéronefs, <span class="highlight">choisissez celui que vous pilotez</span>.</h3>
+      <p>
+        Le Go garde jusqu&rsquo;à 8 aéronefs, chacun avec son type, son indicatif, son adresse ADS-B et son ID FLARM. L&rsquo;un d&rsquo;eux est en service&nbsp;: le Go émet son indicatif et son adresse, et masque sur le radar son propre transpondeur et son FLARM. Un Bravo appairé prend la même adresse. Ouvrez <span class="mono">AIRCRAFT</span> pour voir la liste. Une étoile marque l&rsquo;aéronef en service. La liste garde l&rsquo;ordre dans lequel vous les avez ajoutés, et chaque aéronef reste donc sur sa ligne.
+      </p>
+      <p>
+        Pour changer d&rsquo;aéronef, appuyez sur le bouton depuis le radar, touchez une fois le pavé pour atteindre <span class="mono">AIRCRAFT</span> et appuyez à nouveau. La liste s&rsquo;ouvre sur sa première ligne. Touchez le pavé pour descendre jusqu&rsquo;à l&rsquo;aéronef et appuyez sur <span class="mono">USE</span>. Cela fait trois pressions et un bref contact, plus un bref contact par ligne sous la première. Le Go revient au radar avec le nouvel aéronef en service, et rien d&rsquo;autre ne change.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "La liste des aéronefs : D-EFLY sélectionné avec la touche du bouton USE, F-JXYZ marqué d'une étoile comme aéronef en service, D-KABC, et NEW AIRCRAFT" %>
+      <figcaption>Trois aéronefs, F-JXYZ en service</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>
+        Sur l&rsquo;aéronef en service, le bouton affiche <span class="mono">EDIT</span>. Il ouvre les lignes de cet aéronef&nbsp;: <span class="mono">BRAVO</span>, <span class="mono">TYPE</span>, <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span>, <span class="mono">FLARM</span>, <span class="mono">FLARM ID</span> et <span class="mono">DELETE</span>. Le Go ne modifie que l&rsquo;aéronef que vous pilotez. Pour en modifier un autre, mettez-le d&rsquo;abord en service. Touchez le pavé après la dernière ligne pour revenir à <span class="mono">SETTINGS</span>.
+      </p>
+      <p>
+        <span class="mono">BRAVO</span> et <span class="mono">FLARM</span> indiquent ce que Bravo et le Go entendent à bord&nbsp;: un nom, ou un mot qui explique pourquoi rien n&rsquo;est entendu, comme <span class="mono">UNPAIRED</span>, <span class="mono">IN FLIGHT</span> ou <span class="mono">NOT HEARD</span>. Touchez le pavé pour descendre sur l&rsquo;une de ces lignes et voir le détail. Son bouton offre le même choix que la proposition décrite plus bas&nbsp;: <span class="mono">USE</span>, <span class="mono">SET</span>, <span class="mono">ADD</span> ou <span class="mono">REPLACE</span>. <span class="mono">SET</span> ne complète qu&rsquo;un champ vide et ne renomme jamais un aéronef. Pour corriger une adresse, saisissez-la. Sans Bravo appairé, le bouton sur <span class="mono">BRAVO</span> ouvre la page Bravo.
+      </p>
+      <p>
+        <span class="mono">NEW AIRCRAFT</span>, la dernière ligne de la liste, ouvre des lignes vides. L&rsquo;aéronef est enregistré et mis en service dès que vous validez sa première ligne. Si vous sortez avant, rien n&rsquo;est enregistré. La ligne disparaît quand 8 aéronefs sont enregistrés. <span class="mono">DELETE</span> apparaît quand vous gardez plus d&rsquo;un aéronef et demande une confirmation. L&rsquo;aéronef que vous pilotiez avant revient alors en service.
+      </p>
+      <p>
+        Un aéronef est désigné par son indicatif, à défaut par son adresse ADS-B, son ID FLARM, ou <span class="mono">NEW</span>. Au sol, le radar affiche ce nom sous <span class="mono">GROUND</span> ou <span class="mono">TAXI</span>, pour que vous le vérifiiez avant le décollage.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "Les lignes de D-EFLY : BRAVO UNPAIRED, TYPE LIGHT sélectionné, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 et DELETE" %>
+      <figcaption>L&rsquo;aéronef en service, ouvert avec EDIT</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "Le radar au sol : GROUND dans le cercle avec D-EFLY dessous" %>
+      <figcaption>Le nom de l&rsquo;aéronef en service, au sol</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "L'écran BRAVO HEARS : LIGHT, D-EFLY en triple hauteur et ADS-B 3C4A21, un compte à rebours CANCELS IN 9 S, et les touches USE et CLOSE" %>
+      <figcaption>Bravo entend un aéronef enregistré</figcaption>
+    </figure>
+  </div>
+
+  <p>
+    Avec un Bravo appairé au sol et le transpondeur sur <span class="mono">ALT</span>, le Go propose l&rsquo;aéronef qu&rsquo;entend Bravo. S&rsquo;il s&rsquo;agit d&rsquo;un aéronef enregistré, la proposition affiche <span class="mono">USE</span>. Si l&rsquo;aéronef en service n&rsquo;a pas encore d&rsquo;adresse ADS-B ni d&rsquo;autre indicatif, <span class="mono">SET</span> les complète. Sinon, <span class="mono">ADD</span> enregistre un nouvel aéronef et le met en service. Avec 8 aéronefs enregistrés, <span class="mono">REPLACE</span> prend la place de l&rsquo;aéronef utilisé il y a le plus longtemps, nommé sur la proposition. Une proposition ne change jamais l&rsquo;adresse d&rsquo;un aéronef que vous avez déjà réglée. Si aucun transpondeur n&rsquo;est entendu, un FLARM à bord fait de même avec son ID FLARM, sous <span class="mono">GO HEARS</span>. Une proposition s&rsquo;affiche une fois à chaque mise en marche du Go. Touchez le pavé pour la fermer.
+  </p>
 
   <div class="feature feature--reverse">
     <div>
       <h3 id="callsign">Votre indicatif, <span class="highlight">saisi avec deux commandes</span>.</h3>
       <p>
-        <span class="mono">CALLSIGN</span> est la seule ligne qui ouvre un champ de saisie
+        L&rsquo;indicatif est ce qu&rsquo;émet le Go. Les autres pilotes le voient à côté de votre symbole. Choisissez donc le nom qu&rsquo;ils entendent à la radio.
+        Pour la plupart des aéronefs, c&rsquo;est l&rsquo;immatriculation, comme F-GABC. Un ULM français utilise son indicatif radio, F-J suivi de trois lettres,
+        plutôt que son numéro d&rsquo;identification comme 64-ABC. Un planeur qui vole avec un numéro de concours peut utiliser ce numéro.
+        Pour un parapente ou un delta, choisissez un nom court, ou aucun. Si seule la voile change, gardez le même aéronef dans la liste,
+        puisque votre identité en vol reste la même.
+      </p>
+      <p>
+        <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span> et <span class="mono">FLARM ID</span> ouvrent un champ de saisie
         au lieu de changer une valeur. Les commandes y échangent
         leurs rôles&nbsp;: le pavé change le caractère au-dessus de la barre, le
         bouton passe au suivant. Le cycle commence par un espace, puis un tiret,
         <span class="mono">A</span> à <span class="mono">Z</span>,
         <span class="mono">0</span> à <span class="mono">9</span>, puis de
         nouveau un espace. Si vous dépassez une lettre, continuez à faire défiler
-        les caractères pour la retrouver avec le même geste.
+        les caractères pour la retrouver avec le même geste. Les deux adresses prennent six
+        chiffres hexadécimaux, <span class="mono">0</span> à <span class="mono">9</span>
+        puis <span class="mono">A</span> à <span class="mono">F</span>. Le Go refuse une
+        adresse ADS-B qu&rsquo;a déjà un autre aéronef enregistré, et nomme cet aéronef.
       </p>
       <p>
         Appuyez sur le bouton au dernier caractère pour enregistrer l&rsquo;indicatif. Les espaces
@@ -90,7 +153,7 @@ updated_on: "2026-11-28"
       <figcaption>Le premier caractère effacé</figcaption>
     </figure>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign-none.png", alt: "Le menu aéronef après l'appui, avec la ligne CALLSIGN sélectionnée qui affiche NONE" %>
+      <%= screen_image_tag "menu-callsign-none.png", alt: "Les lignes de l'aéronef après l'appui, avec la ligne CALLSIGN sélectionnée qui affiche NONE, et l'aéronef désormais nommé NEW" %>
       <figcaption>L&rsquo;indicatif est effacé</figcaption>
     </figure>
   </div>
@@ -151,7 +214,7 @@ updated_on: "2026-11-28"
         <tr>
           <th>Un bref contact sur le pavé</th>
           <td>passe à la page suivante, ou refuse une demande de confirmation à l&rsquo;écran</td>
-          <td>passe à la ligne suivante, ou revient à la page du menu après la dernière ligne</td>
+          <td>passe à la ligne suivante. Après la dernière ligne, revient à la page depuis <span class="mono">SETTINGS</span>, ou à <span class="mono">SETTINGS</span> depuis un menu ouvert dans celui-ci</td>
         </tr>
         <tr>
           <th>Contact d&rsquo;1&nbsp;s sur le pavé</th>

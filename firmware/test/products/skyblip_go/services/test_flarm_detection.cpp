@@ -94,7 +94,7 @@ TEST_CASE("flarm detection: the FLARM aboard is proposed once, and a press store
     rig.press();
     rig.run_for(500);
     CHECK_FALSE(rig.product.screen().noticing());
-    CHECK(rig.settings().flarm_id == kOwnFlarm);
+    CHECK(rig.settings().flown().flarm_id == kOwnFlarm);
 
     listen(rig, held_seconds(), 0xDD9999);
     CHECK_FALSE(rig.product.screen().noticing());
@@ -107,7 +107,7 @@ TEST_CASE("flarm detection: the stored FLARM is never traffic, and its neighbour
     listen(rig, 3);
     CHECK(rig.state().traffic.find(adsl::kAddressTableFlarm, kOwnFlarm) >= 0);
 
-    rig.settings().flarm_id = kOwnFlarm;
+    rig.settings().flown().flarm_id = kOwnFlarm;
     listen(rig, 3);
     CHECK(rig.state().traffic.find(adsl::kAddressTableFlarm, kOwnFlarm) < 0);
     CHECK(rig.state().traffic.find(adsl::kAddressTableFlarm, kNeighbourFlarm) >= 0);
@@ -126,7 +126,7 @@ TEST_CASE("flarm detection: the Go's status names the FLARM aboard, and a set mu
     rig.send("{\"command\":\"set\",\"flarm_id\":14505592}");
     rig.run_for(200);
     CHECK(field(rig.last_on(events::Endpoint::Config), "reason") == "not_own_flarm");
-    CHECK(rig.settings().flarm_id == go::kFlarmIdUnset);
+    CHECK(rig.settings().flown().flarm_id == go::kFlarmIdUnset);
 }
 
 TEST_CASE("flarm detection: a device aboard under an ICAO address is no FLARM ID to store") {
@@ -142,7 +142,7 @@ TEST_CASE("flarm detection: a device aboard under an ICAO address is no FLARM ID
     rig.run_for(3000);
     CHECK(glass_reads(rig, "ICAO ADDRESS", go::kMenuScale, false));
     change(rig);
-    CHECK(rig.settings().flarm_id == go::kFlarmIdUnset);
+    CHECK(rig.settings().flown().flarm_id == go::kFlarmIdUnset);
 }
 
 TEST_CASE("flarm detection: the FLARM menu reads what the Go hears, and a press stores it") {
@@ -152,7 +152,7 @@ TEST_CASE("flarm detection: the FLARM menu reads what the Go hears, and a press 
     REQUIRE(rig.product.screen().noticing());
     rig.tap();
     REQUIRE_FALSE(rig.product.screen().noticing());
-    CHECK(rig.settings().flarm_id == go::kFlarmIdUnset);
+    CHECK(rig.settings().flown().flarm_id == go::kFlarmIdUnset);
 
     open_menu(rig);
     focus_on(rig, go::MenuRow::FlarmHeard);
@@ -161,12 +161,12 @@ TEST_CASE("flarm detection: the FLARM menu reads what the Go hears, and a press 
     CHECK(glass_reads(rig, go::kFlarmIdLabel, go::kMenuScale, false));
 
     change(rig);
-    CHECK(rig.settings().flarm_id == kOwnFlarm);
-    CHECK(rig.product.screen().editor().focus() == go::MenuRow::Flarm);
+    CHECK(rig.settings().flown().flarm_id == kOwnFlarm);
+    CHECK(rig.product.screen().menu_focus() == go::MenuRow::Aircraft);
     run_past_the_write_settle(rig);
     go::Settings stored{};
     REQUIRE(stored_settings(rig, stored));
-    CHECK(stored.flarm_id == kOwnFlarm);
+    CHECK(stored.flown().flarm_id == kOwnFlarm);
 }
 
 TEST_CASE("flarm detection: a press on a block not yet on the glass stores nothing") {
@@ -176,16 +176,16 @@ TEST_CASE("flarm detection: a press on a block not yet on the glass stores nothi
     rig.tap();
     open_menu(rig);
     walk_to(rig, go::MenuRow::Aircraft);
-    rig.tap();
-    REQUIRE(rig.product.screen().editor().focus() == go::MenuRow::Flarm);
     rig.press();
-    REQUIRE(rig.product.screen().editor().flarm());
     rig.press();
-    CHECK(rig.settings().flarm_id == go::kFlarmIdUnset);
+    REQUIRE(rig.product.screen().editor().submenu() == go::Submenu::AircraftEditor);
+    while (rig.product.screen().menu_focus() != go::MenuRow::FlarmHeard) rig.tap();
+    rig.press();
+    CHECK(rig.settings().flown().flarm_id == go::kFlarmIdUnset);
 
     rig.run_for(3000);
     change(rig);
-    CHECK(rig.settings().flarm_id == kOwnFlarm);
+    CHECK(rig.settings().flown().flarm_id == kOwnFlarm);
 }
 
 TEST_CASE("flarm detection: in flight nothing is proposed, and the menu says it waits") {
@@ -201,13 +201,13 @@ TEST_CASE("flarm detection: in flight nothing is proposed, and the menu says it 
     rig.seconds(3, 30000, 900);
     CHECK(glass_reads(rig, "IN FLIGHT", go::kMenuScale, false));
     change(rig);
-    CHECK(rig.settings().flarm_id == go::kFlarmIdUnset);
+    CHECK(rig.settings().flown().flarm_id == go::kFlarmIdUnset);
 }
 
 TEST_CASE("flarm detection: a stored FLARM ID is erased only from the question on the glass") {
     Rig rig;
     parked_on_the_radar(rig);
-    rig.settings().flarm_id = kOwnFlarm;
+    rig.settings().flown().flarm_id = kOwnFlarm;
     open_menu(rig);
     focus_on(rig, go::MenuRow::FlarmId);
     change(rig);
@@ -217,13 +217,13 @@ TEST_CASE("flarm detection: a stored FLARM ID is erased only from the question o
     REQUIRE(rig.product.screen().editor().clearing());
     rig.press();
     CHECK(rig.product.screen().editor().clearing());
-    CHECK(rig.settings().flarm_id == kOwnFlarm);
+    CHECK(rig.settings().flown().flarm_id == kOwnFlarm);
 
     rig.run_for(3000);
-    CHECK(glass_reads(rig, go::kFlarmClearOwner, go::kFrameScale));
+    CHECK(glass_reads(rig, go::kFlarmClearLines[0], go::kFrameScale));
     change(rig);
     CHECK_FALSE(rig.product.screen().editor().clearing());
-    CHECK(rig.settings().flarm_id == go::kFlarmIdUnset);
+    CHECK(rig.settings().flown().flarm_id == go::kFlarmIdUnset);
 }
 
 TEST_CASE("flarm detection: after a landing the FLARM waits for its hold on the ground") {

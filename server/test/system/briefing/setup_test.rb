@@ -46,7 +46,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
       click_link "Open Go 000003"
       assert_current_path "/briefing/devices/go-000003"
-      assert_field "Callsign", with: "F-CABC"
+      assert_selector ".aircraft-row", text: "F-CABC"
       assert_selector ".tango", text: "Have a Bravo?"
     end
   end

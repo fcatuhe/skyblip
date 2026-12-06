@@ -76,7 +76,7 @@ TEST_CASE("product: a prompt takes the page, and the taps already in flight cann
     CHECK(rig.product.config_link().config().upload_allowed());
 
     CHECK(rig.product.screen().mode() == go::Mode::Menu);
-    CHECK(rig.product.screen().editor().focus() == go::MenuRow::Light);
+    CHECK(rig.product.screen().menu_focus() == go::MenuRow::Light);
 }
 
 TEST_CASE("product: a press while the panel still draws the prompt cannot answer it") {

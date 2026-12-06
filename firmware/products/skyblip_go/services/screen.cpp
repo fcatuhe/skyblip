@@ -144,7 +144,7 @@ void ScreenService::press(uint32_t now_ms) {
     if (receiving_) return;
     if (!context_.state.activation.activated()) return;
     if (notice_ && (notice_kind_ == Notice::NewAircraft || notice_kind_ == Notice::NewFlarm)) {
-        if (!notice_read(now_ms)) return;
+        if (!notice_read(now_ms) || !offer_on_glass()) return;
         if (notice_kind_ == Notice::NewAircraft)
             use_noticed_aircraft();
         else
@@ -231,6 +231,7 @@ void ScreenService::leave_menu() {
 MenuValues ScreenService::menu_values() const {
     MenuValues values;
     values.settings = settings_;
+    values.aircraft = editor_.edited(settings_);
     values.light = backlight_;
     values.detected = detected();
     values.own_transponder = comms::address_of(context_.state.own_transponder);
@@ -259,6 +260,11 @@ void ScreenService::step_editor(uint32_t now_ms) {
         case MenuAction::Leave: leave_menu(); break;
         case MenuAction::Light:
             set_backlight(next.light);
+            leave_menu();
+            break;
+        case MenuAction::Use:
+            settings_ = next.settings;
+            config_.note_settings_changed();
             leave_menu();
             break;
         case MenuAction::None:
@@ -392,11 +398,6 @@ void ScreenService::flash_alarm() {
     if (!alarm_stands()) return;
     alarm_flash_ = !alarm_flash_;
     dirty_ = true;
-}
-
-bool ScreenService::notice_read(uint32_t now_ms) const {
-    return notice_on_glass_ &&
-           common::PromptAnswer::settled_since(now_ms, notice_on_glass_since_ms_);
 }
 
 bool ScreenService::clear_read(uint32_t now_ms) const {

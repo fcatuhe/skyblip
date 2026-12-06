@@ -4,7 +4,7 @@ nav_title: "Go: Erste Schritte"
 slug: go-erste-schritte
 description: "Schalten Sie Go ein, prüfen Sie seine Position und lernen Sie das Radar kennen. Wählen Sie Ihren Luftfahrzeugtyp und geben Sie Ihr Rufzeichen ein."
 parent: guides
-updated_on: "2026-12-05"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -72,7 +72,9 @@ updated_on: "2026-12-05"
 
 <section id="type" class="band band--tint">
   <h2 class="section-title">Wählen Sie Ihren Luftfahrzeugtyp</h2>
-  <p>Wählen Sie bei der Installation Ihren Luftfahrzeugtyp und Ihr Rufzeichen oder stellen Sie beides später ein. Öffnen Sie die Geräteseite Ihres Go in <%= link_to "Briefing", briefing_root_path %>. Drücken Sie am Go in der Radaransicht die Taste und öffnen Sie das Menü <code>AIRCRAFT</code>. <code>TYPE</code> stellt den Luftfahrzeugtyp ein. <code>CALLSIGN</code> ist das Feld für <%= link_to_page "controls", label: "Ihr Rufzeichen", anchor: "callsign" %>.</p>
+  <p>Wählen Sie bei der Installation Ihren Luftfahrzeugtyp und Ihr Rufzeichen oder stellen Sie beides später ein. Öffnen Sie die Geräteseite Ihres Go in <%= link_to "Briefing", briefing_root_path %> und bearbeiten Sie das Luftfahrzeug unter Luftfahrzeug. Drücken Sie am Go in der Radaransicht die Taste, tippen Sie bis <code>AIRCRAFT</code> und drücken Sie erneut. Drücken Sie dann <code>EDIT</code> beim Luftfahrzeug mit dem Stern. <code>TYPE</code> stellt den Luftfahrzeugtyp ein. <code>CALLSIGN</code> ist das Feld für <%= link_to_page "controls", label: "Ihr Rufzeichen", anchor: "callsign" %>.</p>
+  <p>Das Rufzeichen sehen andere Piloten neben Ihrem Symbol. Verwenden Sie also den Namen, den sie im Funk hören: bei den meisten Luftfahrzeugen das Kennzeichen, beim Ultraleichtflugzeug also D-M..., beim Segelflugzeug das Wettbewerbskennzeichen, falls Sie mit einem fliegen. Für Gleitschirm oder Hängegleiter wählen Sie einen kurzen Namen oder keinen. Ein neuer Schirm braucht keinen neuen Eintrag.</p>
+  <p>Fliegen Sie mehr als ein Luftfahrzeug, fügen Sie jedes hinzu. Go speichert bis zu 8 und <%= link_to_page "controls", label: "wechselt mit wenigen Tastendrücken zwischen ihnen", anchor: "aircraft" %>.</p>
   <div class="table-scroll">
     <table class="compare">
       <thead><tr><th scope="col">Bezeichnung in Briefing</th><th scope="col">Bezeichnung auf Go</th></tr></thead>

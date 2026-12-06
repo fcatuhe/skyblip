@@ -7,6 +7,7 @@
 #include "products/skyblip_go/pages/settings_changes.h"
 #include "products/skyblip_go/settings.h"
 #include "products/skyblip_go/settings_store.h"
+#include "test/support/legacy_settings.h"
 #include "test/support/settings_link.h"
 
 using namespace skyblip;
@@ -42,7 +43,7 @@ TEST_CASE("panel drive: set over the link, stored, and a drive the firmware lack
     CHECK(apply_patch(settings, "{\"panel_drive\":1}") == Status::Ok);
     CHECK(settings.panel_drive == ports::PanelDrive::Held);
 
-    uint8_t blob[64];
+    uint8_t blob[go::blob_size()];
     to_blob(settings, blob, sizeof(blob));
     Settings loaded;
     REQUIRE(from_blob(blob, blob_size(), loaded) == Status::Ok);
@@ -57,16 +58,16 @@ TEST_CASE(
     "whatever "
     "the padding after mode_s held" *
     doctest::test_suite("main")) {
-    Settings shipped = defaults();
+    LegacySettings shipped;
     std::memcpy(shipped.callsign, "DEABC", 6);
     shipped.mode_s = false;
     shipped.panel_drive = static_cast<ports::PanelDrive>(0xA5);
-    uint8_t blob[128];
-    settings::seal(kBlobVersionBeforePanelDrive, &shipped, sizeof(Settings), blob, sizeof(blob));
+    uint8_t blob[kLegacyBlobBytes];
+    seal_legacy(shipped, kBlobVersionBeforePanelDrive, sizeof(LegacySettings), blob, sizeof(blob));
 
     Settings out = defaults();
-    REQUIRE(from_blob(blob, blob_size(), out) == Status::Ok);
-    CHECK(std::string(out.callsign) == "DEABC");
+    REQUIRE(from_blob(blob, kLegacyBlobBytes, out) == Status::Ok);
+    CHECK(std::string(out.flown().callsign) == "DEABC");
     CHECK_FALSE(out.mode_s);
     CHECK(out.panel_drive == ports::PanelDrive::Standard);
 }
@@ -118,7 +119,7 @@ TEST_CASE("panel drive: a change applied without asking leaves the browser untru
     bench.send("{\"command\":\"set\",\"callsign\":\"F-JXYZ\"}");
 
     CHECK(bench.config.pending() == common::Pending::Set);
-    CHECK(std::string(bench.settings.callsign).empty());
+    CHECK(std::string(bench.settings.flown().callsign).empty());
 }
 
 TEST_CASE("panel drive: a change that touches another setting still asks the pilot for both") {

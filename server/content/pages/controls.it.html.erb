@@ -1,11 +1,11 @@
 ---
-title: "Impostazioni, nominativo e comandi del Go"
+title: "Aeromobili, impostazioni e comandi del Go"
 nav_title: Comandi
 slug: comandi
-description: "Usa il pad e il pulsante di skyBlip Go. Inserisci il nominativo, modifica le impostazioni del radar e apri le pagine diagnostiche senza telefono."
+description: "Usa il pad e il pulsante di skyBlip Go. Cambia aeromobile, inserisci un nominativo, regola il radar e apri le pagine diagnostiche senza telefono."
 parent: guides
 share_image: radar
-updated_on: "2026-11-28"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -27,25 +27,25 @@ updated_on: "2026-11-28"
         e ogni pressione successiva modifica il valore della riga selezionata.
       </p>
       <p>
-        Due pagine hanno un menu. Il radar è la prima schermata usata per configurare
-        il dispositivo. Il suo menu raccoglie tutte le impostazioni accessibili con il pad e il pulsante.
-        Ogni pressione applica subito la modifica, tranne la cancellazione dell&rsquo;indirizzo ADS-B,
-        che richiede una conferma su una seconda schermata.
+        Due pagine hanno un menu. Il menu radar, <span class="mono">SETTINGS</span>, inizia con <span class="mono">LIGHT</span>.
+        <span class="mono">AIRCRAFT</span>, la seconda riga, mostra l&rsquo;aeromobile in uso e apre <a href="#aircraft">il tuo elenco di aeromobili</a>.
+        Seguono <span class="mono">RANGE</span> e <span class="mono">ALARM</span>, che modifichi in volo. <span class="mono">SETUP</span> apre ciò che imposti una volta sola. Ogni pressione applica subito la modifica,
+        tranne la cancellazione di un indirizzo ADS-B o di un ID FLARM e l&rsquo;eliminazione di un aeromobile, che richiedono una conferma su una seconda schermata.
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-radar.png", alt: "Il menu delle impostazioni: luce, aeromobile, FLARM, unità, portata, visualizzazione e allarme, con il tasto CHANGE del pulsante e il tasto NEXT del pad in basso" %>
+      <%= screen_image_tag "menu-radar.png", alt: "Il menu delle impostazioni: luce, aeromobile S-BLIP, portata, allarme e configurazione, con il tasto CHANGE del pulsante e il tasto NEXT del pad in basso" %>
       <figcaption>Il menu radar</figcaption>
     </figure>
   </div>
 
   <div class="feature feature--reverse">
     <div>
-      <p>L&rsquo;ultima riga del menu <span class="mono">SETTINGS</span>, <span class="mono">POWER</span>, stabilisce come si accende e si spegne il Go. Tocca brevemente il pad per passare da una riga all&rsquo;altra. Il menu scorre verso l&rsquo;alto di una riga a <span class="mono">BRAVO</span> e di un&rsquo;altra a <span class="mono">POWER</span>. Scopri <%= link_to_page "power", label: "come funziona la modalità cavo", anchor: "cable-mode" %>.</p>
+      <p><span class="mono">SETUP</span> raccoglie <span class="mono">UNITS</span>, <span class="mono">PLOT</span>, <span class="mono">BRAVO</span> per l&rsquo;abbinamento, <span class="mono">MODE S</span> e <span class="mono">POWER</span>, che stabilisce come si accende e si spegne il Go. Scopri <%= link_to_page "power", label: "come funziona la modalità cavo", anchor: "cable-mode" %>. Tocca brevemente il pad dopo <span class="mono">POWER</span> per tornare a <span class="mono">SETTINGS</span>.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-power.png", alt: "Il menu SETTINGS con l'ultima riga selezionata: POWER mostra BUTTON" %>
-      <figcaption>Il menu radar con l&rsquo;ultima riga visibile</figcaption>
+      <%= screen_image_tag "menu-setup.png", alt: "Il menu SETUP con l'ultima riga selezionata: unità, visualizzazione, Bravo, Mode S e POWER che mostra BUTTON, con il tasto BACK del pad" %>
+      <figcaption>Il menu di configurazione</figcaption>
     </figure>
   </div>
 
@@ -54,21 +54,83 @@ updated_on: "2026-11-28"
     <li>Tieni il dito sul pad per un secondo per silenziare un allarme attivo o tornare al radar se non ci sono allarmi attivi</li>
     <li>Premi il pulsante per aprire il menu, se la pagina ne ha uno</li>
     <li>Premi di nuovo per modificare il valore della riga selezionata</li>
-    <li>Nel menu, tocca il pad dopo l&rsquo;ultima riga per tornare alla pagina</li>
+    <li>In <span class="mono">SETTINGS</span>, tocca il pad dopo l&rsquo;ultima riga per tornare alla pagina. In un menu aperto da lì, torni a <span class="mono">SETTINGS</span></li>
     <li>Non toccare i comandi per un minuto per tornare automaticamente alla pagina</li>
   </ul>
+
+  <div class="feature">
+    <div>
+      <h3 id="aircraft">Conserva più aeromobili, <span class="highlight">scegli quello su cui voli</span>.</h3>
+      <p>
+        Il Go conserva fino a 8 aeromobili, ciascuno con tipo, nominativo, indirizzo ADS-B e ID FLARM. Uno di loro è in uso: il Go ne trasmette il nominativo e l&rsquo;indirizzo e nasconde dal radar il suo transponder e il suo FLARM. Un Bravo abbinato prende lo stesso indirizzo. Apri <span class="mono">AIRCRAFT</span> per vedere l&rsquo;elenco. Una stella indica l&rsquo;aeromobile in uso. L&rsquo;elenco mantiene l&rsquo;ordine in cui li hai aggiunti, così ogni aeromobile resta sulla sua riga.
+      </p>
+      <p>
+        Per cambiare aeromobile, premi il pulsante sul radar, tocca brevemente il pad una volta per raggiungere <span class="mono">AIRCRAFT</span> e premi di nuovo. L&rsquo;elenco si apre sulla prima riga. Scendi con il pad fino all&rsquo;aeromobile e premi <span class="mono">USE</span>. Sono tre pressioni e un tocco, più un tocco per ogni riga sotto la prima. Il Go torna al radar con il nuovo aeromobile in uso, e non cambia nient&rsquo;altro.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "L'elenco degli aeromobili: D-EFLY selezionato con il tasto USE del pulsante, F-JXYZ contrassegnato da una stella come aeromobile in uso, D-KABC e NEW AIRCRAFT" %>
+      <figcaption>Tre aeromobili, F-JXYZ in uso</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>
+        Sull&rsquo;aeromobile in uso, il pulsante mostra <span class="mono">EDIT</span>. Apre le righe di quell&rsquo;aeromobile: <span class="mono">BRAVO</span>, <span class="mono">TYPE</span>, <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span>, <span class="mono">FLARM</span>, <span class="mono">FLARM ID</span> e <span class="mono">DELETE</span>. Il Go modifica solo l&rsquo;aeromobile su cui voli. Per modificarne un altro, mettilo prima in uso. Tocca brevemente il pad dopo l&rsquo;ultima riga per tornare a <span class="mono">SETTINGS</span>.
+      </p>
+      <p>
+        <span class="mono">BRAVO</span> e <span class="mono">FLARM</span> mostrano ciò che Bravo e il Go ricevono a bordo: un nome, oppure una parola che spiega perché non ricevono nulla, come <span class="mono">UNPAIRED</span>, <span class="mono">IN FLIGHT</span> o <span class="mono">NOT HEARD</span>. Scendi con il pad su una delle due righe per vederne i dettagli. Il pulsante propone ciò che proporrebbe l&rsquo;avviso descritto più sotto: <span class="mono">USE</span>, <span class="mono">SET</span>, <span class="mono">ADD</span> o <span class="mono">REPLACE</span>. <span class="mono">SET</span> compila solo un campo vuoto e non rinomina mai un aeromobile. Per correggere un indirizzo, inseriscilo a mano. Senza un Bravo abbinato, il pulsante su <span class="mono">BRAVO</span> apre la pagina di Bravo.
+      </p>
+      <p>
+        <span class="mono">NEW AIRCRAFT</span>, l&rsquo;ultima riga dell&rsquo;elenco, apre righe vuote. L&rsquo;aeromobile viene salvato e messo in uso quando salvi la sua prima riga. Se esci prima, non viene salvato nulla. La riga scompare quando sono salvati 8 aeromobili. <span class="mono">DELETE</span> compare quando conservi più di un aeromobile e chiede una conferma. L&rsquo;aeromobile su cui volavi prima torna allora in uso.
+      </p>
+      <p>
+        Un aeromobile prende il nome dal suo nominativo, altrimenti dal suo indirizzo ADS-B, dal suo ID FLARM o da <span class="mono">NEW</span>. A terra, il radar mostra quel nome sotto <span class="mono">GROUND</span> o <span class="mono">TAXI</span>, così puoi controllarlo prima del decollo.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "Le righe di D-EFLY: BRAVO UNPAIRED, TYPE LIGHT selezionata, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 e DELETE" %>
+      <figcaption>L&rsquo;aeromobile in uso, aperto con EDIT</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "Il radar a terra: GROUND nel cerchio con D-EFLY sotto" %>
+      <figcaption>Il nome dell&rsquo;aeromobile in uso, a terra</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "L'avviso BRAVO HEARS: LIGHT, D-EFLY a tripla altezza e ADS-B 3C4A21, un conto alla rovescia CANCELS IN 9 S e i tasti USE e CLOSE" %>
+      <figcaption>Bravo riceve un aeromobile salvato</figcaption>
+    </figure>
+  </div>
+
+  <p>
+    Con un Bravo abbinato a terra e il transponder su <span class="mono">ALT</span>, il Go propone l&rsquo;aeromobile che riceve Bravo. Se è un aeromobile salvato, l&rsquo;avviso propone <span class="mono">USE</span>. Se l&rsquo;aeromobile in uso non ha ancora un indirizzo ADS-B né un altro nominativo, <span class="mono">SET</span> li compila. Altrimenti <span class="mono">ADD</span> salva un nuovo aeromobile e lo mette in uso. Con 8 aeromobili salvati, <span class="mono">REPLACE</span> prende il posto dell&rsquo;aeromobile usato meno di recente, indicato nell&rsquo;avviso. Un avviso non cambia mai l&rsquo;indirizzo di un aeromobile che hai già impostato. Se non riceve nessun transponder, il Go fa lo stesso con un FLARM a bordo, tramite il suo ID FLARM, sotto <span class="mono">GO HEARS</span>. Un avviso compare una volta per ogni accensione del Go. Tocca brevemente il pad per chiuderlo.
+  </p>
 
   <div class="feature feature--reverse">
     <div>
       <h3 id="callsign">Il tuo nominativo, <span class="highlight">inserito con due comandi</span>.</h3>
       <p>
-        <span class="mono">CALLSIGN</span> è l&rsquo;unica riga che apre un campo di inserimento
+        Il nominativo è ciò che il Go trasmette. Gli altri piloti lo vedono accanto al tuo simbolo, quindi usa il nome che sentono alla radio.
+        Per la maggior parte degli aeromobili è l&rsquo;immatricolazione, come I-ABCD. Un ultraleggero VDS usa le sue marche, quelle che pronunci alla radio.
+        Un aliante che vola con un numero di gara può usare quel numero.
+        Per un parapendio o un deltaplano, scegli un nome breve, oppure nessuno. Se cambi solo la vela, mantieni lo stesso aeromobile,
+        perché in volo la tua identità resta la stessa.
+      </p>
+      <p>
+        <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span> e <span class="mono">FLARM ID</span> aprono un campo di inserimento
         invece di modificare un valore. Al suo interno, i comandi si scambiano i ruoli:
         il pad cambia il carattere sopra la barra e il pulsante passa al
         carattere successivo. Il ciclo parte da uno spazio, poi un trattino, da <span class="mono">A</span> a
         <span class="mono">Z</span>, da <span class="mono">0</span> a
         <span class="mono">9</span>, poi torna allo spazio. Se superi una lettera,
-        continua a scorrere per raggiungerla di nuovo con lo stesso gesto.
+        continua a scorrere per raggiungerla di nuovo con lo stesso gesto. I due indirizzi richiedono sei
+        cifre esadecimali, da <span class="mono">0</span> a <span class="mono">9</span>
+        poi da <span class="mono">A</span> a <span class="mono">F</span>. Il Go rifiuta un
+        indirizzo ADS-B che ha già un altro aeromobile salvato e indica quale.
       </p>
       <p>
         Premi il pulsante sull&rsquo;ultimo carattere per salvare il nominativo. Gli spazi
@@ -90,7 +152,7 @@ updated_on: "2026-11-28"
       <figcaption>Il primo carattere cancellato</figcaption>
     </figure>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign-none.png", alt: "Il menu aeromobile dopo la pressione, con la riga CALLSIGN selezionata che mostra NONE" %>
+      <%= screen_image_tag "menu-callsign-none.png", alt: "Le righe dell'aeromobile dopo la pressione, con la riga CALLSIGN selezionata che mostra NONE e l'aeromobile ora chiamato NEW" %>
       <figcaption>Il nominativo è stato cancellato</figcaption>
     </figure>
   </div>
@@ -150,7 +212,7 @@ updated_on: "2026-11-28"
         <tr>
           <th>Tocca brevemente il pad</th>
           <td>passa alla pagina successiva o rifiuta una richiesta di conferma sullo schermo</td>
-          <td>passa alla riga successiva o torna alla pagina del menu dopo l&rsquo;ultima riga</td>
+          <td>passa alla riga successiva. Dopo l&rsquo;ultima riga, torna alla pagina da <span class="mono">SETTINGS</span>, oppure a <span class="mono">SETTINGS</span> da un menu aperto lì</td>
         </tr>
         <tr>
           <th>Tocca il pad per 1&nbsp;s</th>

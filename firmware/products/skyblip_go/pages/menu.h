@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "products/skyblip_go/aircraft_list.h"
 #include "products/skyblip_go/glass.h"
 #include "products/skyblip_go/pages/aircraft.h"
 #include "products/skyblip_go/pages/frame.h"
@@ -30,10 +31,13 @@ enum class MenuRow : uint8_t {
     Detected,
     BravoLog,
     Power,
-    Flarm,
+    Setup,
     FlarmHeard,
     FlarmId,
     ModeS,
+    ListedAircraft,
+    NewAircraft,
+    Delete,
     kCount
 };
 
@@ -42,9 +46,12 @@ struct Menu {
     int row_count{0};
 };
 
+enum class Submenu : uint8_t { None, Setup, AircraftList, AircraftEditor };
+
 Menu menu_for(Page page);
-Menu aircraft_menu();
-Menu flarm_menu();
+Menu setup_menu();
+Menu aircraft_list_menu(int aircraft_count);
+Menu aircraft_editor_menu(bool deletable);
 
 constexpr bool hex_field(MenuRow row) {
     return row == MenuRow::AircraftAddress || row == MenuRow::FlarmId;
@@ -52,6 +59,7 @@ constexpr bool hex_field(MenuRow row) {
 
 struct MenuValues {
     go::Settings settings{};
+    Aircraft aircraft{};
     bool light{false};
     Detected detected{};
     std::optional<uint32_t> own_transponder{};
@@ -64,9 +72,12 @@ struct MenuSnapshot {
     Page page{Page::Radar};
     MenuValues values{};
     MenuRow focus{MenuRow::Light};
-    bool aircraft{false};
-    bool flarm{false};
+    int focus_index{0};
+    Submenu submenu{Submenu::None};
+    bool drafting{false};
 };
+
+Menu snapshot_menu(const MenuSnapshot& snapshot);
 
 constexpr int kCallsignCharacters = static_cast<int>(kCallsignBytes) - 1;
 constexpr char kCallsignBlank = ' ';
@@ -92,11 +103,15 @@ constexpr int kNamedAircraftTypes =
     static_cast<int>(sizeof(kAircraftTypes) / sizeof(kAircraftTypes[0]));
 bool named_aircraft_type(uint8_t code);
 
-enum class MenuAction : uint8_t { None, Moved, Changed, Open, Leave, Light };
+enum class MenuAction : uint8_t { None, Moved, Changed, Open, Leave, Light, Use };
 
 const char* menu_row_label(MenuRow row);
 const char* aircraft_type_name(uint8_t code);
 uint8_t next_aircraft_type(uint8_t code);
+
+constexpr bool opens_a_submenu(MenuRow row) {
+    return row == MenuRow::Aircraft || row == MenuRow::Setup;
+}
 
 constexpr bool opens_a_page(MenuRow row) {
     return row == MenuRow::RadioLog || row == MenuRow::Satellites || row == MenuRow::Status ||
@@ -123,10 +138,31 @@ constexpr int menu_line_top(int line) { return kMenuRowsTop + line * kMenuRowHei
 constexpr int menu_line_text_y(int line) { return menu_line_top(line) + kMenuTextInset; }
 
 int menu_row_index(const Menu& menu, MenuRow row);
-int menu_first_row(const Menu& menu, MenuRow focus);
+int menu_first_row(const Menu& menu, int focus_index);
+
+int editor_row_lines(MenuRow row, MenuRow focus);
+int editor_first_row(const Menu& menu, int focus_index);
+
+constexpr const char* kSetupTitle = "SETUP";
+constexpr const char* kAircraftListTitle = "AIRCRAFT";
+constexpr const char* kNewAircraftTitle = "NEW AIRCRAFT";
+constexpr const char* kNewAircraftRow = "NEW AIRCRAFT";
+constexpr const char* kInUseMark = "*";
+constexpr const char* kTransponderHeardLabel = "BRAVO";
+constexpr const char* kFlarmHeardLabel = "FLARM";
+constexpr const char* kReplacesWord = "REPLACES ";
+constexpr int kReplacedCells = 6;
+constexpr int kAircraftRowCells = 6;
 
 Keys menu_keys(const MenuSnapshot& snapshot);
 void draw_menu(ui::Canvas& canvas, const MenuSnapshot& snapshot);
+void menu_row_text(ui::Canvas& canvas, int line, const char* label, const char* value,
+                   bool focused);
+int aircraft_row_label(char* out, const Aircraft& aircraft, bool in_use);
+Settings offer_view(const Settings& settings, bool drafting);
+NoticeOffer heard_offer(MenuRow row, const MenuValues& values, bool drafting);
+void draw_aircraft_list(ui::Canvas& canvas, const MenuSnapshot& snapshot, const Menu& menu);
+void draw_aircraft_editor(ui::Canvas& canvas, const MenuSnapshot& snapshot, const Menu& menu);
 
 struct CallsignSnapshot {
     const char* title{"CALLSIGN"};
@@ -136,6 +172,7 @@ struct CallsignSnapshot {
     std::optional<uint32_t> heard{};
     const char* heard_text{""};
     bool refused{false};
+    const char* taken_by{""};
 };
 
 bool callsign_press_clears(const char* text, int cursor);
@@ -153,23 +190,29 @@ constexpr int kOwnTransponderY = kCallsignCursorY + kCallsignCursorHeight + 8;
 constexpr const char* kOwnTransponderText = "BRAVO HEARS";
 constexpr const char* kOwnFlarmText = "GO HEARS";
 constexpr const char* kOwnTransponderRefusedText = "NOT ACCEPTED";
+constexpr const char* kTakenText = "ALREADY ON";
 
 constexpr const char* kFieldChangeVerb = "CHANGE";
 constexpr const char* kFieldNextVerb = "NEXT";
 constexpr const char* kFieldSaveVerb = "SAVE";
 constexpr const char* kFieldEraseVerb = "ERASE";
 constexpr const char* kFieldKeepVerb = "KEEP";
+constexpr const char* kDeleteVerb = "DELETE";
 
 const char* field_button_verb(const CallsignSnapshot& snapshot);
 void draw_callsign(ui::Canvas& canvas, const CallsignSnapshot& snapshot);
 
 constexpr const char* kAircraftAddressClearLines[] = {"YOUR TRANSPONDER", "SHOWS AS", "TRAFFIC"};
-constexpr const char* kFlarmClearOwner = "YOUR FLARM";
+constexpr const char* kFlarmClearLines[] = {"YOUR FLARM", "SHOWS AS", "TRAFFIC"};
+constexpr const char* kDeleteClearLines[] = {"LEAVES THE", "AIRCRAFT LIST"};
 
 struct ClearSnapshot {
     const char* title{""};
     const char* text{""};
-    const char* owner{kAircraftAddressClearLines[0]};
+    int text_scale{kCallsignScale};
+    const char* const* lines{kAircraftAddressClearLines};
+    int line_count{3};
+    const char* verb{kFieldEraseVerb};
     uint32_t seconds_left{0};
 };
 
@@ -179,15 +222,19 @@ class MenuEditor {
    public:
     static constexpr uint32_t kIdleReturnHoldMs = 60000;
 
+    enum class Refusal : uint8_t { None, Heard, Taken };
+
     void enter(Page page, uint32_t now_ms);
     void leave();
 
     bool active() const { return active_; }
     Page page() const { return page_; }
-    bool aircraft() const { return submenu_ == Submenu::Aircraft; }
-    bool flarm() const { return submenu_ == Submenu::Flarm; }
-    Menu menu() const;
-    MenuRow focus() const;
+    Submenu submenu() const { return submenu_; }
+    bool drafting() const { return drafting_; }
+    Menu menu(const Settings& settings) const;
+    MenuRow focus(const Settings& settings) const;
+    int focus_index() const { return focus_; }
+    Aircraft edited(const Settings& settings) const;
     Page opening() const { return opening_; }
 
     void button(uint32_t now_ms);
@@ -196,7 +243,9 @@ class MenuEditor {
     bool editing() const { return editing_; }
     bool clearing() const { return clearing_; }
     uint32_t clear_seconds_left(uint32_t now_ms) const;
-    bool refused() const { return refused_; }
+    bool refused() const { return refusal_ != Refusal::None; }
+    Refusal refusal() const { return refusal_; }
+    const char* name() const { return name_; }
     MenuRow field() const { return field_; }
     const char* text() const { return text_; }
     int cursor() const { return cursor_; }
@@ -204,23 +253,32 @@ class MenuEditor {
     MenuAction tick(uint32_t now_ms, const MenuValues& current, MenuValues& next);
 
    private:
+    MenuAction handle(uint32_t now_ms, const MenuValues& current, MenuValues& next);
+    bool pinned() const {
+        return submenu_ == Submenu::AircraftList || submenu_ == Submenu::AircraftEditor;
+    }
+    MenuAction unpin(const Settings& settings);
     MenuAction act(const MenuValues& current, MenuValues& next);
-    MenuAction advance();
-    MenuAction use_detected(const MenuValues& current, MenuValues& next);
-    MenuAction use_flarm(const MenuValues& current, MenuValues& next);
+    MenuAction advance(const Settings& settings);
+    MenuAction open_listed(const MenuValues& current, MenuValues& next);
+    MenuAction take_heard(MenuRow row, const MenuValues& current, MenuValues& next);
+    MenuAction use(const MenuValues& current, MenuValues& next, int index);
+    MenuAction commit(const MenuValues& current, MenuValues& next, const Aircraft& aircraft);
+    void open(Submenu submenu, int focus);
     void back_to_settings();
-    void edit(MenuRow field, const MenuValues& current);
+    void edit(MenuRow field, const Aircraft& aircraft);
     int characters() const;
     MenuAction roll();
     MenuAction step(const MenuValues& current, MenuValues& next);
     MenuAction store(const MenuValues& current, MenuValues& next);
+    MenuAction refuse(Refusal refusal, const Aircraft* holder = nullptr);
     MenuAction clear(const MenuValues& current, MenuValues& next);
     MenuAction confirm_clear(const MenuValues& current, MenuValues& next);
+    MenuAction delete_flown(const MenuValues& current, MenuValues& next);
     MenuAction keep();
     void close_field();
 
     enum class Pending : uint8_t { None, Act, Advance };
-    enum class Submenu : uint8_t { None, Aircraft, Flarm };
 
     Page page_{Page::Radar};
     Page opening_{Page::Radar};
@@ -229,12 +287,16 @@ class MenuEditor {
     Pending pending_{Pending::None};
     bool active_{false};
     Submenu submenu_{Submenu::None};
+    bool drafting_{false};
+    Aircraft draft_{};
+    uint32_t pinned_revision_{0};
     bool editing_{false};
     bool clearing_{false};
-    bool refused_{false};
+    Refusal refusal_{Refusal::None};
     MenuRow field_{MenuRow::Callsign};
     int cursor_{0};
     char text_[kCallsignBytes]{0};
+    char name_[kAircraftNameBytes]{0};
 };
 
 }

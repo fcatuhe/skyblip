@@ -26,10 +26,10 @@ updated_on: "2026-11-25"
     <div>
       <h3>Bravo repère votre transpondeur. Vous confirmez.</h3>
       <p>Passez le transpondeur sur <span class="mono">ALT</span> avant de rouler. En <span class="mono">STBY</span>, il n&rsquo;émet rien. Au sol, Bravo repère celui qu&rsquo;il entend durablement bien plus fort que tous les autres. Il transmet son adresse au Go, ainsi que l&rsquo;immatriculation et le type d&rsquo;aéronef fournis par l&rsquo;identification ADS-B. Avec un transpondeur mode&nbsp;S sans ADS-B Out, il ne dispose que de l&rsquo;adresse.</p>
-      <p>Depuis le radar, ouvrez les réglages, puis <span class="mono">AIRCRAFT</span>. Le bloc du haut montre ce que Bravo reçoit. Les lignes du dessous montrent ce que le Go a enregistré. L&rsquo;immatriculation en grands caractères permet de vérifier l&rsquo;avion proposé. Appuyez sur le bouton <span class="mono">SET</span> pour enregistrer ensemble le type, l&rsquo;indicatif et l&rsquo;adresse.</p>
+      <p>Depuis le radar, ouvrez les réglages, puis <span class="mono">AIRCRAFT</span>, et appuyez sur <span class="mono">EDIT</span> sur l&rsquo;aéronef en service, marqué d&rsquo;une étoile. Le bloc du haut montre ce que Bravo reçoit. Les lignes du dessous montrent ce que le Go a enregistré. L&rsquo;immatriculation en grands caractères permet de vérifier l&rsquo;avion proposé. Appuyez sur le bouton <span class="mono">ADD</span> pour enregistrer ensemble le type, l&rsquo;indicatif et l&rsquo;adresse comme un nouvel aéronef, mis en service.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-proposal.png", alt: "Le menu AIRCRAFT : un bloc noir avec LIGHT, D-EFLY en triple hauteur et ADS-B 3C4A21, au-dessus des lignes TYPE LIGHT, CALLSIGN D-EABC et ADS-B 3C6586, avec les touches SET et NEXT" %>
+      <%= screen_image_tag "aircraft-proposal.png", alt: "Les lignes de D-EABC : un bloc noir avec LIGHT, D-EFLY en triple hauteur et ADS-B 3C4A21, au-dessus des lignes TYPE LIGHT, CALLSIGN D-EABC et ADS-B 3C6586, avec les touches ADD et NEXT" %>
       <figcaption>En haut, l&rsquo;avion reçu. En dessous, l&rsquo;avion enregistré.</figcaption>
     </figure>
   </div>
@@ -52,11 +52,11 @@ updated_on: "2026-11-25"
     <div>
       <h3>Un nouvel avion, un appui. Pas de profil à choisir.</h3>
       <p>Frank proposait des profils pour passer d&rsquo;un avion de club à l&rsquo;autre. Avec un transpondeur et un Tango, ils ne sont pas nécessaires. Quand Bravo repère un transpondeur dont l&rsquo;adresse diffère de celle enregistrée, le Go vous le signale par-dessus la page affichée, une fois par mise en marche. Ici, le Go a quitté D-EABC pour D-EFLY.</p>
-      <p>Le bouton <span class="mono">SET</span> enregistre le nouvel avion. Le pavé ferme la proposition sans rien changer. Elle se ferme aussi après 30&nbsp;secondes ou si Bravo cesse d&rsquo;identifier le transpondeur, notamment au décollage.</p>
+      <p>Le bouton <span class="mono">ADD</span> enregistre D-EFLY comme nouvel aéronef et le met en service. Si le Go connaît déjà D-EFLY, la proposition affiche <span class="mono">USE</span> à la place. Le pavé ferme la proposition sans rien changer. Elle se ferme aussi après 30&nbsp;secondes ou si Bravo cesse d&rsquo;identifier le transpondeur, notamment au décollage.</p>
       <p>Sans Bravo, saisissez l&rsquo;adresse dans la ligne <span class="mono">ADS-B</span> du même menu. Il s&rsquo;agit de l&rsquo;adresse OACI sur 24&nbsp;bits de l&rsquo;avion : six caractères hexadécimaux attribués par son État d&rsquo;immatriculation.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-notice.png", alt: "L'écran BRAVO HEARS : LIGHT, D-EFLY en triple hauteur et ADS-B 3C4A21, un compte à rebours CANCELS IN 24 S et les touches SET et CLOSE" %>
+      <%= screen_image_tag "aircraft-notice.png", alt: "L'écran BRAVO HEARS : LIGHT, D-EFLY en triple hauteur et ADS-B 3C4A21, un compte à rebours CANCELS IN 25 S et les touches ADD et CLOSE" %>
       <figcaption>Le Go propose le nouvel avion, quelle que soit la page affichée.</figcaption>
     </figure>
   </div>
@@ -71,7 +71,7 @@ updated_on: "2026-11-25"
       <p>Vérifiez et enregistrez l&rsquo;adresse avant de décoller avec un nouvel avion.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-in-flight.png", alt: "Le menu AIRCRAFT en vol : le bloc indique IN FLIGHT, BRAVO FINDS IT ON THE GROUND, au-dessus des lignes TYPE, CALLSIGN et ADS-B, avec la seule touche NEXT" %>
+      <%= screen_image_tag "aircraft-in-flight.png", alt: "Les lignes de l'aéronef en service, en vol : le bloc indique IN FLIGHT, BRAVO FINDS IT ON THE GROUND, au-dessus des lignes TYPE, CALLSIGN et ADS-B, avec la seule touche NEXT" %>
       <figcaption>En vol, aucune adresse à confirmer.</figcaption>
     </figure>
   </div>

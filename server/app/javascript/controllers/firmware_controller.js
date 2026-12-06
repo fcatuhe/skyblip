@@ -26,7 +26,7 @@ export default class extends Controller {
     this.session = joinFleet(() => this.#render())
     this.fleet = this.session.fleet
     this.framed = () => {
-      this.changelogLanded = true
+      this.shelfLanded = true
       this.#render()
     }
     this.element.addEventListener("turbo:frame-load", this.framed)
@@ -158,7 +158,7 @@ export default class extends Controller {
 
   #channel(unit, working) {
     const planned = planFor(unit, this.shelf, this.betas)
-    this.channelTarget.hidden = !planned.channel || working
+    this.channelTarget.hidden = !this.#shelfSettled() || !planned.channel || working
     if (planned.channel) this.channelValueTarget.textContent = say(`channel.names.${planned.channel}`)
     this.channelValueTarget.classList.toggle("is-off-release", planned.channel !== "release")
     this.planned = planned
@@ -177,7 +177,7 @@ export default class extends Controller {
   #install(unit, state, asks) {
     const { file, advice } = state
     const airborne = state.status?.flight === "airborne"
-    this.installTarget.disabled = !asks || !file || Boolean(taken(unit)) || !this.#changelogSettled()
+    this.installTarget.disabled = !asks || !file || Boolean(taken(unit)) || !this.#shelfSettled()
     const settling = state.image?.state === "probation" || state.image?.imu === "writing"
     const restoresMotionSensor = state.motionSensorWithoutFirmware && Boolean(file?.full) && file.version === state.running
     this.installTarget.hidden = state.refusedOnDevice || (WORKING.has(state.phase) && state.phase !== "asking") || settling || this.#done(state) || !this.cableTarget.hidden ||
@@ -187,8 +187,8 @@ export default class extends Controller {
     else this.installTarget.textContent = this.installTarget.dataset.label
   }
 
-  #changelogSettled() {
-    return Boolean(this.changelogLanded || this.element.querySelector("template[data-changes]"))
+  #shelfSettled() {
+    return Boolean(this.shelfLanded || this.element.querySelector("template[data-changes]"))
   }
 
   #done({ attempt, running, image, motionSensorWithoutFirmware }) {
@@ -206,6 +206,7 @@ export default class extends Controller {
     if (this.#done(state)) return say("words.done", { version: running })
     if (taken(unit)) return ""
     if (state.motionSensorWithoutFirmware) return say("words.motion_sensor_without_firmware", { version: running })
+    if (!this.#shelfSettled()) return this.statusTarget.dataset.loading
     if (upgrade === false) return say("words.newest", { version: running })
     if (state.identityRefused && !file) return say("words.no_product")
     if (this.cablePicked) return say("channel.says.cable")

@@ -29,13 +29,20 @@ FlarmDetected ScreenService::flarm_to_store(const FlarmDetected& shown) const {
     return unseen;
 }
 
+std::optional<uint32_t> ScreenService::transponder_heard() const {
+    const Detected heard = detected();
+    if (heard.state != Detection::Heard) return std::nullopt;
+    return heard.address;
+}
+
 bool ScreenService::new_flarm(const FlarmDetected& detected) const {
-    return detected.state == FlarmDetection::Heard && detected.id != settings_.flarm_id;
+    return flarm_offer(settings_, detected, transponder_heard()).verb != NoticeVerb::None;
 }
 
 void ScreenService::use_noticed_flarm() {
     if (!same_flarm(flarm_detected(), noticed_flarm_)) return;
-    if (!adopt_flarm(noticed_flarm_, settings_)) return;
+    const NoticeOffer offer = flarm_offer(settings_, noticed_flarm_, transponder_heard());
+    if (!take_flarm_offer(settings_, offer, noticed_flarm_)) return;
     config_.note_settings_changed();
 }
 

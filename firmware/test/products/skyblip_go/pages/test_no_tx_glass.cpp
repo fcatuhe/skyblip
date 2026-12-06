@@ -35,7 +35,7 @@ uint32_t press(simulator::Simulator& simulator, uint32_t now_ms) {
 uint32_t open_from_nearby(simulator::Simulator& simulator, uint32_t now_ms, go::MenuRow page) {
     now_ms = tap(simulator, now_ms);
     now_ms = press(simulator, now_ms);
-    for (int row = 0; row < 8 && simulator.product().screen().editor().focus() != page; row++)
+    for (int row = 0; row < 8 && simulator.product().screen().menu_focus() != page; row++)
         now_ms = tap(simulator, now_ms);
     now_ms = press(simulator, now_ms);
     run_on(simulator, now_ms, 2000);

@@ -121,8 +121,10 @@ void ScreenService::sync_notice(uint32_t now_ms) {
 
 bool ScreenService::proposal_gone() const {
     if (!notice_) return false;
-    if (notice_kind_ == Notice::NewAircraft) return !same_aircraft(detected(), noticed_aircraft_);
-    if (notice_kind_ == Notice::NewFlarm) return !same_flarm(flarm_detected(), noticed_flarm_);
+    if (notice_kind_ == Notice::NewAircraft)
+        return !same_aircraft(detected(), noticed_aircraft_) || !new_aircraft(noticed_aircraft_);
+    if (notice_kind_ == Notice::NewFlarm)
+        return !same_flarm(flarm_detected(), noticed_flarm_) || !new_flarm(noticed_flarm_);
     return false;
 }
 
@@ -163,13 +165,22 @@ Detected ScreenService::detected_to_store(const Detected& shown) const {
 }
 
 bool ScreenService::new_aircraft(const Detected& detected) const {
-    return detected.state == Detection::Heard && detected.address != settings_.aircraft_address;
+    return transponder_offer(settings_, detected).verb != NoticeVerb::None;
 }
 
 void ScreenService::use_noticed_aircraft() {
     if (!same_aircraft(detected(), noticed_aircraft_)) return;
-    if (!adopt(noticed_aircraft_, settings_)) return;
+    const NoticeOffer offer = transponder_offer(settings_, noticed_aircraft_);
+    if (!take_transponder_offer(settings_, offer, noticed_aircraft_)) return;
     config_.note_settings_changed();
+}
+
+NoticeOffer ScreenService::notice_offer() const {
+    if (!notice_) return {};
+    if (notice_kind_ == Notice::NewAircraft) return transponder_offer(settings_, noticed_aircraft_);
+    if (notice_kind_ == Notice::NewFlarm)
+        return flarm_offer(settings_, noticed_flarm_, transponder_heard());
+    return {};
 }
 
 bool ScreenService::close_notice() {
@@ -178,6 +189,18 @@ bool ScreenService::close_notice() {
     notice_on_glass_ = false;
     change_screen();
     return true;
+}
+
+bool ScreenService::notice_read(uint32_t now_ms) const {
+    return notice_on_glass_ &&
+           common::PromptAnswer::settled_since(now_ms, notice_on_glass_since_ms_);
+}
+
+bool ScreenService::offer_on_glass() {
+    if (notice_shown(settings_, notice_offer()) == on_glass_.offer) return true;
+    notice_on_glass_ = false;
+    dirty_ = true;
+    return false;
 }
 
 }

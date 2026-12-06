@@ -128,6 +128,7 @@ en:
   settings:
     aircraft_type: "Aircraft type"
     callsign: "Callsign"
+    callsign_hint: "Other pilots see it beside your blip, so use the name they hear on the radio. That is usually the registration, the F-J radio callsign for a French ultralight rather than its identification number, your competition number in a glider, or a short name of your choice for a paraglider or hang glider."
     aircraft_address: "ADS-B address"
     aircraft_address_hints:
       go: "Your transponder's address, such as 3C6586. The Go transmits under it. Leave blank without a transponder."

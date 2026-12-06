@@ -172,6 +172,7 @@ class ConfigService {
     uint32_t prompts_staged() const { return prompts_staged_; }
     bool prompt_allowed_in(flight::FlightState state) const;
     const char* prompt_detail() const;
+    cbor::Reader pending_set() const;
     bool prompt_trusts_browser() const {
         return (pending_ == Pending::Set || pending_ == Pending::Dfu ||
                 pending_ == Pending::Register || pending_ == Pending::Pair) &&
@@ -231,10 +232,14 @@ class ConfigService {
     void forget_holder();
     void stage(Pending pending, link::Reason reason);
     void send_config();
+    void send_aircraft(const cbor::Reader& frame);
     void send_status();
     void send_defaults();
     void push_status();
-    int format_status(uint8_t* out, int capacity);
+    int format_status(uint8_t* out, int capacity, std::optional<uint32_t> revision = std::nullopt);
+    bool aircraft_changed() const {
+        return told_revision_ && store_.aircraft_revision() != told_revision_;
+    }
     void send_timing();
     void send_flash();
     void send_radio();
@@ -279,7 +284,6 @@ class ConfigService {
     bool activated() const { return identity_ != nullptr && identity_->activated(); }
     bool register_exempt() const { return pending_ == Pending::Register && !activated(); }
     bool prompt_allowed() const { return prompt_allowed_in(flight_state_); }
-    cbor::Reader pending_set() const;
 
     static_assert(comms::ConfigChannel::kHeldFrameBytes >=
                       comms::IdentityLink::kRegistrationFrameBytes,
@@ -302,6 +306,7 @@ class ConfigService {
     std::optional<uint32_t> own_flarm_{};
     timing::NoTx no_tx_{timing::NoTx::None};
     bool status_push_due_{false};
+    std::optional<uint32_t> told_revision_{};
     std::optional<Action> confirmed_{};
     events::Peer log_erase_peer_{0, 0};
     bool serves_captures_{false};

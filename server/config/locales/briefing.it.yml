@@ -59,9 +59,17 @@ it:
       settings: Impostazioni
       firmware: Firmware
       update: Aggiorna
+      device: "Dispositivo"
     settings:
+      setup: "Configurazione"
+      plot: "Visualizzazione"
+      plot_hint: "Tutti tiene ogni aeromobile sullo schermo: quello oltre la portata sta sulla fascia attorno all'anello, nella sua direzione. In scala omette gli aeromobili oltre i bordi dello schermo."
+      plot_names:
+        all: "Tutti"
+        to_scale: "In scala"
+      mode_s: "Mode S"
+      mode_s_hint: "Mostra i transponder che il tuo Bravo riceve senza posizione, in base alla quota, sul radar e sulla pagina del traffico vicino."
       aircraft: Aeromobile
-      device: Sul dispositivo
       units: Unità di misura
       unit_names:
         nautical: "NM, kt"
@@ -93,7 +101,33 @@ it:
       heard_setting: Impostazione
       heard_now: Ora
       heard_from: Da Bravo
-      use_flarm: Usa questo ID
+    aircraft:
+      in_use: "In uso"
+      use: "Usa"
+      use_named: "Usa %{name}"
+      edit: "Modifica"
+      editing: "Modifica %{name}"
+      save: "Applica"
+      cancel: "Annulla"
+      delete: "Elimina"
+      delete_in_use: "Eliminando %{name}, %{next} passa in uso."
+      add: "Aggiungi un aeromobile"
+      add_heard: "Aggiungilo e usalo"
+      use_flarm: "Usa questo ID"
+      new: "Nuovo aeromobile"
+      no_address: "Nessun indirizzo ADS-B"
+      now_using: "Il Go ora usa %{name}."
+      changed_on_device: "L'elenco degli aeromobili è cambiato sul Go. Controllalo, poi riprova."
+      full: "Il Go conserva %{count} aeromobili, il suo massimo. Eliminane uno per aggiungerne un altro."
+      full_heard: "Il Go conserva già 8 aeromobili. Eliminane uno per aggiungere questo."
+      set_by_go: "Il Go abbinato lo imposta sull'indirizzo dell'aeromobile che usa."
+      update_for_list: "Un aggiornamento del firmware permette al Go di conservare più aeromobili e passare dall'uno all'altro."
+      stored:
+        one: "1 salvato"
+        other: "%{count} salvati"
+    diagnostics:
+      title: "Diagnostica"
+      row: "Registrazione, rapporto, terminale"
     capture:
       title: Acquisizione diagnostica
       profile: Profilo
@@ -144,6 +178,7 @@ it:
     browsers:
       title: Browser autorizzati
       hint: "Questi browser possono cambiare le impostazioni del dispositivo e avviare aggiornamenti senza premere un pulsante sul dispositivo. Un browser entra nell'elenco quando premi per autorizzare la sua prima modifica o il suo primo aggiornamento."
+      untrusted: "Questo browser non è ancora nell'elenco. Ci entra quando premi per autorizzare la sua prima modifica o il suo primo aggiornamento."
       this_browser: questo browser
       unnamed: Un browser senza nome
       forget: Dimentica
@@ -423,6 +458,7 @@ it:
       default: "Valore predefinito: %{value}"
       heard: "Bravo riceve %{aircraft}."
       heard_same: "Bravo riceve %{aircraft}, come impostato."
+      aircraft: "Aeromobile"
       use_heard:
         one: Usa questo valore
         other: Usa questi valori
@@ -507,6 +543,9 @@ it:
       recovering: "Il dispositivo ora è un'unità USB chiamata TECHOBOOT. Se lo schermo mostra PUSH THE BUTTON TO START IT, premi una volta. Copiaci il file .uf2 o premi RESET per tornare a skyBlip. Nel frattempo non trasmette nulla."
       recovering_bravo: "Il dispositivo ora è un'unità USB chiamata X1, con il LED sopra il pulsante bianco. Copiaci il file .uf2. Nel frattempo non trasmette nulla."
     set_notices:
+      aircraft_changed: "L'elenco degli aeromobili è cambiato sul Go da quando questa pagina l'ha letto. Non è cambiato nulla. Controlla l'elenco, poi riprova."
+      aircraft_full: "Il Go conserva già 8 aeromobili. Non è cambiato nulla. Eliminane prima uno."
+      aircraft_taken: "Un altro aeromobile salvato ha già questo indirizzo ADS-B. Non è cambiato nulla."
       saved: Applicato sul dispositivo.
       in_flight: Il dispositivo è in volo. Nulla è cambiato. Applica dopo l'atterraggio.
       low_power: La batteria è troppo scarica per memorizzare le impostazioni. Ricaricala prima.

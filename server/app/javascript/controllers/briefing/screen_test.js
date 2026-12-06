@@ -27,8 +27,8 @@ export function wayScores(way, scored, onGlass) {
   const legend = Object.assign(document.createElement("legend"), { textContent: wayOnGlass(way) })
   fieldset.append(legend, ...SCORES.map(score => {
     const input = Object.assign(document.createElement("input"), { type: "radio", name: `screen-${way}`, value: score, checked: scored === score })
-    input.dataset.action = "unit#scoreScreen"
-    input.dataset.unitWayParam = way
+    input.dataset.action = "diagnostics#scoreScreen"
+    input.dataset.diagnosticsWayParam = way
     const label = document.createElement("label")
     label.append(input, " ", say(`capture.screen_scores.${score}`))
     return label

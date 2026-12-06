@@ -74,6 +74,7 @@ function recordOf(slug, state, before = {}, betas = []) {
     ...newestOf(state, track, before),
     track,
     settings: settings ?? before.settings ?? null,
+    aircraftCount: settings ? state.aircraft?.list.length ?? null : before.aircraftCount ?? null,
     pairedTag: settings ? state.pairedTag ?? null : before.pairedTag ?? null,
     channel: before.channel ?? null,
     chosenAt: before.chosenAt ?? null,

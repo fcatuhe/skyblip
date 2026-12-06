@@ -59,9 +59,17 @@ es:
       settings: "Ajustes"
       firmware: "Firmware"
       update: "Actualizar"
+      device: "Dispositivo"
     settings:
+      setup: "Configuración"
+      plot: "Trazado"
+      plot_hint: "Todo mantiene cada aeronave en la pantalla: la que está más allá del alcance se sitúa en la banda alrededor del anillo, en su rumbo. A escala omite las aeronaves más allá de los bordes de la pantalla."
+      plot_names:
+        all: "Todo"
+        to_scale: "A escala"
+      mode_s: "Modo S"
+      mode_s_hint: "Muestra los transpondedores que tu Bravo recibe sin posición, por su altura, en el radar y en la página de tráfico cercano."
       aircraft: "Aeronave"
-      device: "En el dispositivo"
       units: "Unidades"
       unit_names:
         nautical: "NM, kt"
@@ -93,7 +101,33 @@ es:
       heard_setting: "Ajuste"
       heard_now: "Ahora"
       heard_from: "De Bravo"
+    aircraft:
+      in_use: "En uso"
+      use: "Usar"
+      use_named: "Usar %{name}"
+      edit: "Editar"
+      editing: "Editar %{name}"
+      save: "Aplicar"
+      cancel: "Cancelar"
+      delete: "Eliminar"
+      delete_in_use: "Al eliminar %{name}, %{next} pasa a estar en uso."
+      add: "Añadir una aeronave"
+      add_heard: "Añadirla y usarla"
       use_flarm: "Usar este ID"
+      new: "Aeronave nueva"
+      no_address: "Sin dirección ADS-B"
+      now_using: "El Go usa ahora %{name}."
+      changed_on_device: "La lista de aeronaves cambió en el Go. Revísala y vuelve a intentarlo."
+      full: "El Go guarda %{count} aeronaves, su máximo. Elimina una para añadir otra."
+      full_heard: "El Go ya guarda 8 aeronaves. Elimina una para añadir esta."
+      set_by_go: "Tu Go emparejado la ajusta a la dirección de la aeronave que usa."
+      update_for_list: "Una actualización del firmware permite al Go guardar varias aeronaves y cambiar entre ellas."
+      stored:
+        one: "1 guardada"
+        other: "%{count} guardadas"
+    diagnostics:
+      title: "Diagnóstico"
+      row: "Captura, informe, terminal"
     capture:
       title: "Captura de diagnóstico"
       profile: "Perfil"
@@ -144,6 +178,7 @@ es:
     browsers:
       title: "Navegadores de confianza"
       hint: "Estos navegadores pueden cambiar los ajustes e iniciar actualizaciones sin pulsar el botón del dispositivo. El navegador se añade a la lista cuando pulsas para autorizar su primer cambio o actualización."
+      untrusted: "Este navegador aún no está en la lista. Se añade cuando pulsas para autorizar su primer cambio o actualización."
       this_browser: "este navegador"
       unnamed: "Un navegador sin nombre"
       forget: "Olvidar"
@@ -423,6 +458,7 @@ es:
       default: "Predeterminado: %{value}"
       heard: "Bravo recibe %{aircraft}."
       heard_same: "Bravo recibe %{aircraft}, que ya está configurado."
+      aircraft: "Aeronave"
       use_heard:
         one: "Usar este valor"
         other: "Usar estos valores"
@@ -507,6 +543,9 @@ es:
       recovering: "El dispositivo es ahora una unidad USB llamada TECHOBOOT. Si la pantalla muestra PUSH THE BUTTON TO START IT, pulsa una vez. Copia el archivo .uf2 en la unidad o pulsa RESET para volver a skyBlip. Mientras tanto, el dispositivo no transmite."
       recovering_bravo: "El dispositivo es ahora una unidad USB llamada X1, con el LED de encima del botón en blanco. Copia el archivo .uf2 en la unidad. Mientras tanto, el dispositivo no transmite."
     set_notices:
+      aircraft_changed: "La lista de aeronaves cambió en el Go desde que esta página la leyó. No ha cambiado nada. Revisa la lista y vuelve a intentarlo."
+      aircraft_full: "El Go ya guarda 8 aeronaves. No ha cambiado nada. Elimina una primero."
+      aircraft_taken: "Otra aeronave guardada ya tiene esta dirección ADS-B. No ha cambiado nada."
       saved: "Aplicado en el dispositivo."
       in_flight: "El dispositivo está en vuelo. Nada ha cambiado. Aplica después de aterrizar."
       low_power: "La batería está demasiado baja para guardar ajustes. Cárgala primero."

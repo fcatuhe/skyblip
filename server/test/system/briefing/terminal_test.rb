@@ -5,6 +5,7 @@ class Briefing::TerminalTest < ApplicationSystemTestCase
     in_range a_go(mtu: 498)
     on_the_shelf do
       connect_device
+      click_link "Diagnostics"
       click_link "Terminal"
       assert_current_path "/briefing/devices/go-00012a/terminal"
       assert_button "Pause"
@@ -50,6 +51,7 @@ class Briefing::TerminalTest < ApplicationSystemTestCase
     in_range a_go(mtu: 498)
     on_the_shelf do
       connect_device
+      click_link "Diagnostics"
       click_link "Terminal"
       assert_button "Pause"
       page.execute_script("#{unit("00012A")}.status()")
