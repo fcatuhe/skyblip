@@ -43,6 +43,6 @@ class Capture < CapturesRecord
     end
 
     def announce
-      Rails.event.notify "capture.received", device:, capture_id: id, profile:, session:, records:, bytes:, firmware:, **{ scores: }.compact
+      Rails.event.notify "capture.received", device:, capture_id: id, profile:, session:, records:, bytes:, firmware:, **{ scores:, observations: }.compact
     end
 end

@@ -25,6 +25,17 @@ class Briefing::Devices::CapturesControllerTest < ActionDispatch::IntegrationTes
     assert_equal 1, Capture.count
   end
 
+  test "what the pilot saw on each way travels with the screen test, and a question it does not ask is dropped" do
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", scores: { vcom: "black" },
+        observations: { vcom: { first: "grey", greyed: "yes", numbers: "greyer", note: "The numbers stayed grey.", colour: "pink" } },
+        body: gzipped(capture_body(profile: "screen")) } }
+
+    assert_response :created
+    assert_equal({ "vcom" => { "first" => "grey", "greyed" => "yes", "numbers" => "greyer", "note" => "The numbers stayed grey." } },
+      Capture.sole.observations)
+  end
+
   test "a body that is no capture session is refused, and nothing is kept" do
     post briefing_device_captures_path(device_slug: "go-00012a"),
       params: { capture: { profile: "full", body: gzipped("not a capture") } }

@@ -1,0 +1,31 @@
+import { sendCapture } from "#skyblip/capture_upload"
+import { sharedJournal } from "#skyblip/journal"
+import { inSection } from "controllers/briefing/notices"
+import { say } from "controllers/briefing/words"
+
+export async function sendLastCapture(updater, { url, token, scores = {}, observations = {} }) {
+  const journal = sharedJournal()
+  const fetched = await updater.fetchCapture()
+  if (!fetched) return updater.state.notice ? null : { key: "empty" }
+  try {
+    await sendCapture({ url, fetched, browser: journal.browser, scores, observations, token })
+    return { key: "sent", good: true, values: { code: journal.supportCode } }
+  } catch (error) {
+    return { key: "not_sent", values: { detail: error.message } }
+  }
+}
+
+export function drawSending({ progress, bar, text, message }, state, sending) {
+  const fetching = state.fetching
+  progress.hidden = !fetching
+  if (fetching) {
+    bar.max = fetching.total ?? 1
+    bar.value = fetching.at
+    text.textContent = say("capture.fetching", { at: fetching.at, total: fetching.total ?? "?" })
+  }
+  const unread = inSection(state.notice, "fetch", state) ? { key: "not_read", values: { detail: state.notice.key } } : null
+  const said = fetching ? null : unread ?? sending
+  message.hidden = !said
+  message.textContent = said ? say(`capture.${said.key}`, said.values) : ""
+  message.classList.toggle("is-good", said?.good === true)
+}

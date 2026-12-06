@@ -26,6 +26,12 @@
   <%= render "briefing/devices/report" %>
 
   <div class="unit-rows">
+    <% if @slug.start_with?("go-") %>
+      <%= link_to briefing_device_screen_test_path(device_slug: @slug), class: "unit-row" do %>
+        <span><%= t("briefing.screen_test.title") %></span>
+        <span class="unit-row-value"><%= t("briefing.screen_test.row") %></span>
+      <% end %>
+    <% end %>
     <%= link_to briefing_device_terminal_path(device_slug: @slug), class: "unit-row", data: { unit_target: "terminalRow" }, hidden: true do %>
       <span><%= t("briefing.terminal.title") %></span>
       <span class="unit-row-value"><%= t("briefing.terminal.row") %></span>

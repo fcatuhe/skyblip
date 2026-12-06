@@ -139,7 +139,6 @@ de:
         screen: "Bildschirmtest"
       hint: "Vollständig zeichnet alle Datentypen auf. Stromverbrauch erfasst Verbrauch und Sendezeitanteil. Flug erfasst dieselben Daten bei laufender Flugzeituhr. Bestätigen Sie den Start am Gerät. Die Aufzeichnung läuft von selbst, bis Sie sie stoppen."
       hint_mode_s: "Mode S zeichnet den Pegel jedes 1090-MHz-Telegramms mit der Entfernung des sendenden Luftfahrzeugs auf, sobald ADS-B es ortet, und läuft im Flug weiter. Starten Sie es am Boden vor dem Abflug."
-      hint_screen: "Der Bildschirmtest prüft, wie der Bildschirm Schwarz hält. Etwa 3 Minuten lang liest er die Einstellungen des Bildschirms und zeigt dann einen schwarzen Block, der auf fünf Arten angesteuert wird. Halten Sie das Gerät still und bewerten Sie jede Art unten. Er zeichnet weder Position noch Verkehr auf, endet von selbst, und diese Seite sendet ihn, sobald alle fünf bewertet sind."
       arm: Aufzeichnung vorbereiten
       stop: Aufzeichnung stoppen
       idle: Keine Aufzeichnung aktiv.
@@ -161,14 +160,39 @@ de:
       not_sent: "Die Aufzeichnung konnte nicht gesendet werden: %{detail}. Versuchen Sie es später erneut."
       not_read: "Die Aufzeichnung konnte nicht vom Gerät gelesen werden (%{detail}). Versuchen Sie es erneut."
       screen_running: "Der Bildschirmtest läuft, Start: %{since}. Halten Sie das Gerät still."
-      screen_electrical: "Das Gerät liest die Einstellungen des Bildschirms. Der Bildschirm ändert sich noch nicht."
-      screen_on_glass: "Jetzt auf dem Bildschirm: %{way}. Wenn der Zähler 20 erreicht, bewerten Sie, wie der schwarze Block aussieht."
-      screen_done: "Der Bildschirmtest ist beendet. Bewerten Sie, wie der schwarze Block am Ende jeder Art aussah."
-      screen_send_hint: "Diese Seite sendet den Bildschirmtest an skyBlip, sobald er endet und alle fünf Arten bewertet sind. Er enthält weder Position noch Verkehr. Wir speichern ihn %{run} lang. Danach löschen wir ihn."
-      screen_scores:
-        black: "Noch schwarz"
-        grey: "Grau"
-        gone: "Verschwunden"
+    screen_test:
+      title: "Bildschirmtest"
+      row: "Fünf Arten, Schwarz anzusteuern"
+      back: "Zurück zur Diagnose"
+      hint: "Der Bildschirmtest prüft, wie der Bildschirm Schwarz hält. Er liest die Einstellungen des Bildschirms und zeigt dann einen schwarzen Block, der auf fünf Arten angesteuert wird, je 20 Aktualisierungen. Beobachten Sie jede Art ab der ersten Aktualisierung. Bei 20 hält der Bildschirm den Block. Beantworten Sie dann die Fragen zu dieser Art und drücken Sie die Taste am Gerät für die nächste. Er zeichnet weder Position noch Verkehr auf."
+      start: "Bildschirmtest starten"
+      stop: "Bildschirmtest stoppen"
+      electrical: "Das Gerät liest die Einstellungen des Bildschirms. Der Bildschirm ändert sich noch nicht."
+      on_glass: "Jetzt auf dem Bildschirm: %{way}. Beobachten Sie die ersten Aktualisierungen. Bei 20 hält der Bildschirm den Block. Antworten Sie unten und drücken Sie dann die Taste für die nächste Art."
+      done: "Der Bildschirmtest ist beendet. Antworten Sie zu jeder Art und senden Sie ihn dann."
+      questions:
+        first: "Bei den ersten Aktualisierungen"
+        score: "Bei 20"
+        greyed: "Wurden Pixel im Lauf der Aktualisierungen grau?"
+        numbers: "Die Ziffern"
+        note: "Was haben Sie sonst gesehen? (optional)"
+      answers:
+        first:
+          black: "Schwarz"
+          grey: "Grau"
+          faint: "Blass"
+        score:
+          black: "Noch schwarz"
+          grey: "Grau"
+          gone: "Weg"
+        greyed:
+          yes: "Ja"
+          no: "Nein"
+        numbers:
+          same: "So schwarz wie der Block"
+          greyer: "Grauer"
+      send: "Bildschirmtest senden"
+      send_hint: "Beantworten Sie die vier Fragen jeder Art, um ihn zu senden. Er enthält weder Position noch Verkehr. Wir speichern ihn %{run} lang. Danach löschen wir ihn."
     report:
       title: Bericht senden
       hint: "Sendet die Zähler des Geräts ohne Position und Adresse an skyBlip. Nutzen Sie die Funktion, wenn das Gerät nicht wie erwartet funktioniert."
@@ -570,7 +594,7 @@ de:
       cancelled: Am Gerät abgelehnt. Nichts wurde geändert.
       refused_on_device: Am Gerät abgelehnt. Nichts wurde geändert.
       prompt_pending: Das Gerät zeigt bereits eine Anfrage. Antworten Sie darauf oder warten Sie dreißig Sekunden.
-      screen_test_armed: "Der Bildschirmtest läuft. Der Bildschirm flackert etwa 3 Minuten lang. Halten Sie das Gerät still."
+      screen_test_armed: "Der Bildschirmtest läuft. Halten Sie das Gerät still. Bei der 20. Aktualisierung jeder Art hält der Bildschirm den Block, bis Sie die Taste drücken."
       alarm: "Am Gerät steht ein Alarm an. Bestätigen Sie ihn und starten Sie den Bildschirmtest erneut."
       out_of_range: Diese Firmware kann diese Aufzeichnung nicht ausführen. Aktualisieren Sie sie und versuchen Sie es erneut.
     browsers_notices:

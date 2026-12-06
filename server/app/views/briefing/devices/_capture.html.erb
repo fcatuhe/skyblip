@@ -19,16 +19,8 @@
     <button type="button" class="button-app" data-diagnostics-target="captureStop" data-action="diagnostics#stop" hidden><%= t("briefing.capture.stop") %></button>
   </div>
 
-  <section class="unit-capture-screen" data-diagnostics-target="screenTest" aria-labelledby="unit-screen-test-title" hidden>
-    <h3 class="unit-label" id="unit-screen-test-title"><%= t("briefing.capture.profile_names.screen") %></h3>
-    <p class="unit-capture-state" role="status" data-diagnostics-target="screenTestState"></p>
-    <div class="unit-screen-ways" data-diagnostics-target="screenWays"></div>
-    <p class="field-hint"><%= t("briefing.capture.screen_send_hint",
-          run: t("briefing.capture.months", count: Rails.configuration.x.retention.in_months.round)) %></p>
-  </section>
-
   <div class="unit-capture-send" data-diagnostics-target="captureSendSection" hidden>
-    <p class="field-hint" data-diagnostics-target="captureSendHint"><%= t("briefing.capture.send_hint",
+    <p class="field-hint"><%= t("briefing.capture.send_hint",
           full: t("briefing.capture.months", count: Rails.configuration.x.tracker_lifetime.in_months.round),
           run: t("briefing.capture.months", count: Rails.configuration.x.retention.in_months.round)) %></p>
     <div class="firmware-progress" data-diagnostics-target="captureProgress" hidden>

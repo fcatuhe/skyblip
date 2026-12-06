@@ -2,13 +2,12 @@ import { Controller } from "@hotwired/stimulus"
 import { joinFleet } from "#skyblip/fleet"
 import { sharedJournal } from "#skyblip/journal"
 import { CaptureCard } from "controllers/briefing/capture_card"
-import { prompting } from "controllers/briefing/notices"
 import { say } from "controllers/briefing/words"
 
 export default class extends Controller {
   static targets = ["capture", "captureState", "captureFields", "captureProfile", "captureArm", "captureStop", "captureMessage",
-                    "captureSendSection", "captureSendHint", "captureSend", "captureProgress", "captureProgressBar", "captureProgressText", "captureSendMessage",
-                    "screenTest", "screenTestState", "screenWays", "report", "reportMessage"]
+                    "captureSendSection", "captureSend", "captureProgress", "captureProgressBar", "captureProgressText", "captureSendMessage",
+                    "report", "reportMessage"]
   static values = { slug: String }
 
   connect() {
@@ -44,10 +43,6 @@ export default class extends Controller {
     return this.captureCard.send()
   }
 
-  scoreScreen({ params: { way }, target }) {
-    this.captureCard.score(way, target.value)
-  }
-
   async report() {
     const journal = sharedJournal()
     journal.record("device.diagnosed", { dump: this.unit.state.dump }, { device: this.slugValue })
@@ -59,12 +54,12 @@ export default class extends Controller {
   render() {
     const unit = this.unit
     const state = unit?.state ?? null
-    this.captureCard.render(unit, state, prompting(state))
+    this.captureCard.render(unit, state)
     this.#report(unit, state)
   }
 
   #report(unit, state) {
-    this.reportTarget.hidden = !(unit?.linked ?? false) || !state?.dump || prompting(state)
+    this.reportTarget.hidden = !(unit?.linked ?? false) || !state?.dump
     this.reportMessageTarget.hidden = !this.reported
     this.reportMessageTarget.textContent = this.reported ? say(`report.${this.reported.key}`, this.reported.values) : ""
     this.reportMessageTarget.classList.toggle("is-good", this.reported?.good === true)

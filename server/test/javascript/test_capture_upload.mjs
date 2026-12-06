@@ -63,11 +63,12 @@ test('a capture with no boot record goes as full, and a refusal is an error', as
   await assert.rejects(sendCapture({ url: '/x', fetched: { session: { session: 1 }, lines: [] }, browser: 'B', fetch }), /422/);
 });
 
+const linesOf = profile => [
+  { type: 'session', log: 'diagnostics', session: 300, records: 1, closed: true, truncated: false },
+  { log: 'diagnostics', session: 300, index: 0, type: 'boot', profile },
+];
+
 test('a screen test carries the score the pilot gave each way, and another capture carries none', async () => {
-  const linesOf = profile => [
-    { type: 'session', log: 'diagnostics', session: 300, records: 1, closed: true, truncated: false },
-    { log: 'diagnostics', session: 300, index: 0, type: 'boot', profile },
-  ];
   const bodies = [];
   const fetch = async (url, init) => {
     bodies.push(init.body);
@@ -82,4 +83,20 @@ test('a screen test carries the score the pilot gave each way, and another captu
   assert.equal(bodies[0].get('capture[scores][stock]'), 'grey');
   assert.equal(bodies[0].get('capture[scores][lilygo]'), 'black');
   assert.equal(bodies[1].get('capture[scores][stock]'), null);
+});
+
+test('a screen test carries what the pilot saw on each way, and leaves out a note left empty', async () => {
+  const bodies = [];
+  const fetch = async (url, init) => {
+    bodies.push(init.body);
+    return new Response('{}', { status: 201 });
+  };
+  const observations = { vcom: { first: 'grey', greyed: 'yes', numbers: 'greyer', note: 'The numbers stayed grey.' }, stock: { first: 'black', note: '  ' } };
+  const lines = linesOf('screen');
+  await sendCapture({ url: '/c', fetched: { session: lines[0], lines }, browser: '01AZ018Z', observations, fetch });
+
+  assert.equal(bodies[0].get('capture[observations][vcom][numbers]'), 'greyer');
+  assert.equal(bodies[0].get('capture[observations][vcom][note]'), 'The numbers stayed grey.');
+  assert.equal(bodies[0].get('capture[observations][stock][first]'), 'black');
+  assert.equal(bodies[0].get('capture[observations][stock][note]'), null);
 });
