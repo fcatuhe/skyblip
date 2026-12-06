@@ -11,7 +11,7 @@ namespace skyblip::ports {
 
 enum class Refresh : uint8_t { Full, Partial, Redrive };
 
-enum class PanelDrive : uint8_t { Standard = 0, Held = 1, Reink = 2, Full = 3 };
+enum class PanelDrive : uint8_t { Standard = 0, Held = 1 };
 
 class Display {
    public:

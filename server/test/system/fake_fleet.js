@@ -71,6 +71,7 @@
         battery: 82,
         charging: false,
         stored: { aircraft_type: 3, units: 'nautical', callsign: 'F-JXYZ', aircraft_address: 0, alarm: 'soft', flarm_id: 0, power_switch: 'button' },
+        defaults: {},
         mtu: 247,
         pressAfterMs: null,
         uploadDelayMs: 0,
@@ -264,7 +265,7 @@
       if (command === 'identity') return this.sendIdentity();
       if (command === 'update') return this.sendUpdate();
       if (command === 'get') return this.config();
-      if (command === 'defaults') return this.reply({ command: 'defaults', ...DEFAULTS, ...(this.aircraft ? LIST_DEFAULTS : {}), ...(this.sounds || this.bravo !== null ? {} : { alarm: 'visual' }) });
+      if (command === 'defaults') return this.reply({ command: 'defaults', ...DEFAULTS, ...(this.aircraft ? LIST_DEFAULTS : {}), ...(this.sounds || this.bravo !== null ? {} : { alarm: 'visual' }), ...this.defaults });
       if (command === 'aircraft_list') return this.listAircraft(fields.index);
       if (command === 'install_report') return this.reply({ command, ...this.installReport });
       if (command === 'protocols') return this.reply({ command, ...(this.protocols ?? this.stacks()) });

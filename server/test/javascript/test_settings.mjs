@@ -76,9 +76,9 @@ test('the FLARM ID travels as a number and shows as six hex digits, 0 as an empt
   assert.deepEqual(settingsFrame({ flarm_id: '' }), { flarm_id: 0 });
 });
 
-test('the screen refresh a release candidate carries is read and sent back by its name', () => {
+test('the screen drive is read and sent back by its name', () => {
   assert.deepEqual(settingsOf({ command: 'config', panel_drive: 'held', alarm: 'loud' }), { alarm: 'loud', panel_drive: 'held' });
-  assert.deepEqual(changedSettings({ panel_drive: 'standard', alarm: 'loud' }, { panel_drive: 'reink', alarm: 'loud' }), { panel_drive: 'reink' });
+  assert.deepEqual(changedSettings({ panel_drive: 'standard', alarm: 'loud' }, { panel_drive: 'held', alarm: 'loud' }), { panel_drive: 'held' });
 });
 
 test('the power switch a Go or a Bravo carries is read and sent back by its name', () => {

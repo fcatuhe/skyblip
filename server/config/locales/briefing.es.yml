@@ -74,13 +74,11 @@ es:
       unit_names:
         nautical: "NM, kt"
         metric: "km, km/h"
-      panel_drive: "Refresco de pantalla"
-      panel_drive_hint: "Para probar una pantalla que se desvanece."
+      panel_drive: "Pantalla"
+      panel_drive_hint: "Elige Siempre alimentada si la imagen se desvanece tras cada actualización."
       panel_drive_names:
         standard: "Estándar"
-        held: "Pantalla siempre alimentada"
-        reink: "Repintar en cada refresco"
-        full: "Refresco completo cada 12"
+        held: "Siempre alimentada"
       power_switch: "Encendido"
       power_switch_hint: "Con Cable, el dispositivo arranca cuando llega la alimentación USB y se apaga cinco minutos después de que se corte, salvo en vuelo."
       power_switch_names:

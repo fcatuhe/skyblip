@@ -3588,16 +3588,6 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "held",
           "code": 1,
           "mirrors": "Held"
-        },
-        {
-          "name": "reink",
-          "code": 2,
-          "mirrors": "Reink"
-        },
-        {
-          "name": "full",
-          "code": 3,
-          "mirrors": "Full"
         }
       ]
     },

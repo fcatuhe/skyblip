@@ -632,9 +632,7 @@
       "mirrors": {"type": "ports::PanelDrive", "header": "ports/display.h"},
       "values": [
         {"name": "standard", "code": 0, "mirrors": "Standard"},
-        {"name": "held", "code": 1, "mirrors": "Held"},
-        {"name": "reink", "code": 2, "mirrors": "Reink"},
-        {"name": "full", "code": 3, "mirrors": "Full"}
+        {"name": "held", "code": 1, "mirrors": "Held"}
       ]
     },
     "power_switch": {

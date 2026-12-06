@@ -4,7 +4,6 @@ import { joinFleet } from "#skyblip/fleet"
 import { aircraftAsked } from "#skyblip/aircraft"
 import { readSetting, showSetting } from "#skyblip/settings"
 import { shownIn } from "controllers/briefing/fields"
-import { planFor, shelfIn } from "controllers/briefing/shelf"
 import { inSection, prompting } from "controllers/briefing/notices"
 import { alarmOn } from "controllers/briefing/alarm"
 import { say, sayCount, sayNotice } from "controllers/briefing/words"
@@ -12,7 +11,7 @@ import { say, sayCount, sayNotice } from "controllers/briefing/words"
 const SET_NOTICES = ["set_notices", "notices"]
 
 export default class extends Controller {
-  static targets = ["form", "fields", "channelSection", "default", "setOnGo", "save", "reset", "message"]
+  static targets = ["form", "fields", "default", "setOnGo", "save", "reset", "message"]
   static values = { slug: String }
 
   connect() {
@@ -67,7 +66,6 @@ export default class extends Controller {
     if (!linked || !settings) return (this.drawn = null)
     const held = this.#held(settings)
     if (held !== this.drawn) this.#fill(settings, held)
-    this.#channelSections()
     this.#setOnGo(state.goAlarm ?? null)
     const { sounds, onBravo } = alarmOn(state)
     for (const option of this.formTarget.querySelectorAll("option[data-sounds]")) {
@@ -114,14 +112,6 @@ export default class extends Controller {
     }
   }
 
-  #channelSections() {
-    const { channel } = planFor(this.unit, shelfIn(this.element.closest(".unit")), this.fleet.betas)
-    for (const section of this.channelSectionTargets) {
-      section.hidden = !section.dataset.channels.split(" ").includes(channel)
-      for (const field of section.querySelectorAll(".field")) field.querySelector("[name]").disabled = section.hidden || field.hidden
-    }
-  }
-
   #setOnGo(goAlarm) {
     const field = this.formTarget.elements.alarm
     this.setOnGoTarget.hidden = goAlarm === null
@@ -135,7 +125,7 @@ export default class extends Controller {
 
   #edited() {
     const { elements } = this.formTarget
-    return Object.fromEntries(Object.keys(this.shown ?? {}).filter(key => elements[key] && !elements[key].closest("[data-channels][hidden]"))
+    return Object.fromEntries(Object.keys(this.shown ?? {}).filter(key => elements[key])
       .map(key => [key, readSetting(elements[key])]))
   }
 

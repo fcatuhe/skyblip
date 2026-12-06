@@ -43,9 +43,7 @@ void callsign_row(Rows& rows, const Aircraft& to) {
 
 const char* panel_drive_word(ports::PanelDrive drive) {
     switch (drive) {
-        case ports::PanelDrive::Held: return "HELD";
-        case ports::PanelDrive::Reink: return "REINK";
-        case ports::PanelDrive::Full: return "FULL";
+        case ports::PanelDrive::Held: return "POWERED";
         case ports::PanelDrive::Standard: break;
     }
     return "STANDARD";

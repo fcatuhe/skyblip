@@ -53,9 +53,8 @@ void Ssd1681::present(const ui::Canvas& canvas, ports::Refresh mode, uint32_t no
     set_window(0, 0, kGlassWidth - 1, kGlassHeight - 1);
     command(kBorderWaveform);
     data(full ? kBorderFollowLut1 : kBorderVcom);
-    const bool reink =
-        !full && (mode == ports::Refresh::Redrive || drive_ == ports::PanelDrive::Reink ||
-                  ++partials_since_reink_ >= kReinkPeriodPartials);
+    const bool reink = !full && (mode == ports::Refresh::Redrive ||
+                                 ++partials_since_reink_ >= kReinkPeriodPartials);
     if (full) {
         stage(canvas.data());
         write_bank(kWriteRamPrevious);

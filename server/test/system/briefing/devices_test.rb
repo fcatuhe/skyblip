@@ -134,6 +134,21 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     end
   end
 
+  test "a Go whose screen fades unpowered defaults to a constantly powered screen, and back to defaults picks it" do
+    in_range a_go(stored: { aircraft_type: 3, units: "nautical", callsign: "F-JXYZ", aircraft_address: 0, alarm: "loud", flarm_id: 0, power_switch: "button", panel_drive: "standard" }, defaults: { panel_drive: "held" })
+    on_the_shelf do
+      connect_device
+      assert_select "Screen", selected: "Standard"
+      assert_text "Choose Constantly powered if the picture fades after each update."
+      assert_selector ".field-default", text: "Default: Constantly powered"
+      screen "11e-go-screen"
+
+      click_button "Back to defaults (1)"
+      assert_select "Screen", selected: "Constantly powered"
+      assert_button "Apply 1 change"
+    end
+  end
+
   test "a press that refuses holds every question until a reconnect, which needs no chooser" do
     in_range a_go
     on_the_shelf do

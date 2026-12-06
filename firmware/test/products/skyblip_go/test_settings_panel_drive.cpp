@@ -15,8 +15,10 @@ using namespace skyblip::go;
 
 namespace {
 
-std::string store_fields(Settings& settings, bool shipped) {
+std::string store_fields(Settings& settings, bool shipped,
+                         ports::PanelDrive panel_drive = ports::PanelDrive::Standard) {
     SettingsStore store(settings, kTestActivation, kNoOwnTransponder, kNothingAboard);
+    store.fit_panel_drive(panel_drive);
     uint8_t frame[256];
     cbor::Writer writer(frame, sizeof(frame));
     writer.add_code(link::kCommandKey, shipped ? link::Command::Defaults : link::Command::Config);
@@ -33,9 +35,22 @@ std::string store_fields(Settings& settings, bool shipped) {
 TEST_CASE("panel drive: a new unit ships on the standard drive, and the config reply names it") {
     Settings settings = defaults();
     CHECK(settings.panel_drive == ports::PanelDrive::Standard);
-    settings.panel_drive = ports::PanelDrive::Full;
-    CHECK(store_fields(settings, false).find("\"panel_drive\":\"full\"") != std::string::npos);
+    settings.panel_drive = ports::PanelDrive::Held;
+    CHECK(store_fields(settings, false).find("\"panel_drive\":\"held\"") != std::string::npos);
     CHECK(store_fields(settings, true).find("\"panel_drive\":\"standard\"") != std::string::npos);
+}
+
+TEST_CASE(
+    "panel drive: a panel that fades unpowered ships on the held drive, and back to defaults keeps "
+    "it") {
+    Settings settings = defaults();
+    CHECK(store_fields(settings, true, ports::PanelDrive::Held).find("\"panel_drive\":\"held\"") !=
+          std::string::npos);
+
+    SettingsStore store(settings, kTestActivation, kNoOwnTransponder, kNothingAboard);
+    store.fit_panel_drive(ports::PanelDrive::Held);
+    store.restore_defaults();
+    CHECK(settings.panel_drive == ports::PanelDrive::Held);
 }
 
 TEST_CASE("panel drive: set over the link, stored, and a drive the firmware lacks is refused") {
@@ -49,14 +64,13 @@ TEST_CASE("panel drive: set over the link, stored, and a drive the firmware lack
     REQUIRE(from_blob(blob, blob_size(), loaded) == Status::Ok);
     CHECK(loaded.panel_drive == ports::PanelDrive::Held);
 
-    CHECK(apply_patch(settings, "{\"panel_drive\":4}") == Status::OutOfRange);
+    CHECK(apply_patch(settings, "{\"panel_drive\":2}") == Status::OutOfRange);
     CHECK(settings.panel_drive == ports::PanelDrive::Held);
 }
 
 TEST_CASE(
-    "panel drive: a version 17 blob keeps its settings and comes up on the standard drive, "
-    "whatever "
-    "the padding after mode_s held" *
+    "panel drive: a version 17 blob keeps its settings and comes up on the panel's default drive, "
+    "whatever the padding after mode_s held" *
     doctest::test_suite("main")) {
     LegacySettings shipped;
     std::memcpy(shipped.callsign, "DEABC", 6);
@@ -70,15 +84,36 @@ TEST_CASE(
     CHECK(std::string(out.flown().callsign) == "DEABC");
     CHECK_FALSE(out.mode_s);
     CHECK(out.panel_drive == ports::PanelDrive::Standard);
+
+    Settings fading = defaults();
+    fading.panel_drive = ports::PanelDrive::Held;
+    REQUIRE(from_blob(blob, kLegacyBlobBytes, fading) == Status::Ok);
+    CHECK(fading.panel_drive == ports::PanelDrive::Held);
+}
+
+TEST_CASE(
+    "panel drive: a drive a beta stored and this firmware dropped turns to the panel's default, "
+    "and the rest stays") {
+    Settings stored = defaults();
+    stored.units = Units::Metric;
+    stored.panel_drive = static_cast<ports::PanelDrive>(2);
+    uint8_t blob[go::blob_size()];
+    to_blob(stored, blob, sizeof(blob));
+
+    Settings out = defaults();
+    out.panel_drive = ports::PanelDrive::Held;
+    REQUIRE(from_blob(blob, blob_size(), out) == Status::Ok);
+    CHECK(out.panel_drive == ports::PanelDrive::Held);
+    CHECK(out.units == Units::Metric);
 }
 
 TEST_CASE("panel drive: the glass asks the pilot to confirm the drive by its name") {
     const Settings from = defaults();
     Settings to = from;
-    to.panel_drive = ports::PanelDrive::Reink;
+    to.panel_drive = ports::PanelDrive::Held;
     char out[kSettingsChangesBytes];
     const int written = describe_settings_changes(from, to, out, sizeof(out), true);
-    CHECK(std::string(out, static_cast<size_t>(written)) == "SCREEN REINK");
+    CHECK(std::string(out, static_cast<size_t>(written)) == "SCREEN POWERED");
 }
 
 namespace {
@@ -114,7 +149,7 @@ TEST_CASE("panel drive: a change of the drive alone is applied at once, with not
 
 TEST_CASE("panel drive: a change applied without asking leaves the browser untrusted") {
     SetBench bench;
-    bench.send("{\"command\":\"set\",\"panel_drive\":\"reink\"}");
+    bench.send("{\"command\":\"set\",\"panel_drive\":\"held\"}");
 
     bench.send("{\"command\":\"set\",\"callsign\":\"F-JXYZ\"}");
 
@@ -125,11 +160,11 @@ TEST_CASE("panel drive: a change applied without asking leaves the browser untru
 TEST_CASE("panel drive: a change that touches another setting still asks the pilot for both") {
     SetBench bench;
 
-    bench.send("{\"command\":\"set\",\"panel_drive\":\"full\",\"units\":\"metric\"}");
+    bench.send("{\"command\":\"set\",\"panel_drive\":\"held\",\"units\":\"metric\"}");
 
     CHECK(bench.config.pending() == common::Pending::Set);
     CHECK(bench.settings.panel_drive == ports::PanelDrive::Standard);
     bench.config.confirm();
-    CHECK(bench.settings.panel_drive == ports::PanelDrive::Full);
+    CHECK(bench.settings.panel_drive == ports::PanelDrive::Held);
     CHECK(bench.settings.units == Units::Metric);
 }

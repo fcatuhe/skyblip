@@ -74,13 +74,11 @@ de:
       unit_names:
         nautical: "NM, kt"
         metric: "km, km/h"
-      panel_drive: "Bildschirmaktualisierung"
-      panel_drive_hint: "Zum Testen eines verblassenden Displays."
+      panel_drive: "Bildschirm"
+      panel_drive_hint: "Wählen Sie Dauerhaft versorgt, wenn das Bild nach jeder Aktualisierung verblasst."
       panel_drive_names:
         standard: "Standard"
-        held: "Display bleibt eingeschaltet"
-        reink: "Bei jeder Aktualisierung neu einfärben"
-        full: "Vollständige Aktualisierung alle 12"
+        held: "Dauerhaft versorgt"
       power_switch: "Ein/Aus"
       power_switch_hint: "Mit Kabel startet das Gerät, sobald USB-Strom anliegt, und schaltet sich fünf Minuten nach dessen Wegfall aus, außer im Flug."
       power_switch_names:

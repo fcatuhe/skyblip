@@ -129,10 +129,8 @@ inline constexpr Enumeration kAlarmLevel{kAlarmLevelValues, 2};
 inline constexpr Value kPanelDriveValues[] = {
     {"standard", 0},
     {"held", 1},
-    {"reink", 2},
-    {"full", 3},
 };
-inline constexpr Enumeration kPanelDrive{kPanelDriveValues, 4};
+inline constexpr Enumeration kPanelDrive{kPanelDriveValues, 2};
 
 inline constexpr Value kPowerSwitchValues[] = {
     {"button", 0},

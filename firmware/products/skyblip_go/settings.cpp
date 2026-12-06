@@ -53,7 +53,7 @@ Status apply_device_settings(Settings& next, const cbor::Reader& frame) {
     });
     if (status == Status::Ok)
         status = apply_key(frame.read_unsigned(link::set_key::kPanelDrive), [&](uint32_t value) {
-            if (value > static_cast<uint32_t>(ports::PanelDrive::Full)) return Status::OutOfRange;
+            if (value > static_cast<uint32_t>(ports::PanelDrive::Held)) return Status::OutOfRange;
             next.panel_drive = static_cast<ports::PanelDrive>(value);
             return Status::Ok;
         });
@@ -128,7 +128,7 @@ Status validate(const Settings& settings) {
         return Status::OutOfRange;
     if (settings.bravo.type > kBluetoothAddressTypeCeiling) return Status::OutOfRange;
     if (settings.power_switch > power::Switch::Cable) return Status::OutOfRange;
-    if (settings.panel_drive > ports::PanelDrive::Full) return Status::OutOfRange;
+    if (settings.panel_drive > ports::PanelDrive::Held) return Status::OutOfRange;
     if (settings.aircraft_count < 1 || settings.aircraft_count > kAircraftCeiling)
         return Status::OutOfRange;
     if (!use_order_valid(settings)) return Status::Invalid;

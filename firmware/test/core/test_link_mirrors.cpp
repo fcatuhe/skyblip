@@ -59,8 +59,6 @@ constexpr bool on_the_wire(ports::PanelDrive value) {
     switch (value) {
         case ports::PanelDrive::Standard:
         case ports::PanelDrive::Held:
-        case ports::PanelDrive::Reink:
-        case ports::PanelDrive::Full:
             return true;
     }
     return false;
@@ -431,8 +429,6 @@ static_assert(on_the_wire(traffic::Level::None), "alarm_level");
 
 static_assert(code(ports::PanelDrive::Standard) == 0, "panel_drive standard");
 static_assert(code(ports::PanelDrive::Held) == 1, "panel_drive held");
-static_assert(code(ports::PanelDrive::Reink) == 2, "panel_drive reink");
-static_assert(code(ports::PanelDrive::Full) == 3, "panel_drive full");
 static_assert(on_the_wire(ports::PanelDrive::Standard), "panel_drive");
 
 static_assert(code(power::Switch::Button) == 0, "power_switch button");

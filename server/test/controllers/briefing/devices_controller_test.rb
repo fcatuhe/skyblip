@@ -31,11 +31,12 @@ class Briefing::DevicesControllerTest < ActionDispatch::IntegrationTest
     assert_select "link[rel=manifest][href='/briefing/manifest']"
   end
 
-  test "the screen refresh sits in a Beta section of the settings, for the beta and development channels to show" do
+  test "the screen setting offers every unit the standard drive or a constantly powered screen" do
     get briefing_device_path(slug: "go-000001")
 
-    assert_select "form.unit-settings .unit-section[hidden][data-channels='beta development'] h3", text: "Beta"
-    assert_select "[data-channels] select[name=panel_drive] option[value=held]", text: "Panel kept powered"
+    assert_select "form.unit-settings [data-channels]", count: 0
+    assert_equal [ "Standard", "Constantly powered" ], css_select("select[name=panel_drive] option").map(&:text)
+    assert_select "#unit-panel-drive-hint", text: "Choose Constantly powered if the picture fades after each update."
   end
 
   test "disconnecting sits beside the device's name, and the menu keeps only forgetting" do

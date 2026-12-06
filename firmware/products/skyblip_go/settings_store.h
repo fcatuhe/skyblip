@@ -30,6 +30,8 @@ class SettingsStore : public common::SettingsStore {
           aboard_(aboard),
           fitted_(fitted) {}
 
+    void fit_panel_drive(ports::PanelDrive drive) { panel_drive_ = drive; }
+
     void write_fields(cbor::Writer& writer, std::optional<uint16_t> paired_tag) const override {
         const Settings shown = fitted(settings_);
         write_config_fields(writer, shown, activation_.address());
@@ -106,7 +108,7 @@ class SettingsStore : public common::SettingsStore {
     }
 
     void restore_defaults() override {
-        settings_ = fitted(defaults());
+        settings_ = fitted(panel_defaults());
         list_in_settings_ = false;
     }
 
@@ -162,8 +164,14 @@ class SettingsStore : public common::SettingsStore {
         return settings;
     }
 
-    Settings fitted_defaults() const {
+    Settings panel_defaults() const {
         Settings settings = defaults();
+        settings.panel_drive = panel_drive_;
+        return settings;
+    }
+
+    Settings fitted_defaults() const {
+        Settings settings = panel_defaults();
         settings.bravo = settings_.bravo;
         return fitted(settings);
     }
@@ -182,6 +190,7 @@ class SettingsStore : public common::SettingsStore {
     const std::optional<comms::OwnTransponderHeard>& own_transponder_;
     const std::optional<traffic::AboardHeard>& aboard_;
     const ports::Capabilities& fitted_;
+    ports::PanelDrive panel_drive_{ports::PanelDrive::Standard};
     bool list_in_settings_{false};
 };
 

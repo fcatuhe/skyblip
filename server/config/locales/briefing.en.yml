@@ -74,13 +74,11 @@ en:
       unit_names:
         nautical: "NM, kt"
         metric: "km, km/h"
-      panel_drive: "Screen refresh"
-      panel_drive_hint: "For testing a screen that fades."
+      panel_drive: "Screen"
+      panel_drive_hint: "Choose Constantly powered if the picture fades after each update."
       panel_drive_names:
         standard: "Standard"
-        held: "Panel kept powered"
-        reink: "Re-ink on every refresh"
-        full: "Full refresh every 12"
+        held: "Constantly powered"
       power_switch: "Power"
       power_switch_hint: "With Cable, the device starts when USB power comes on, and switches off five minutes after it goes, unless in flight."
       power_switch_names:
