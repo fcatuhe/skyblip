@@ -2,7 +2,8 @@ module CapturesHelper
   def capture_scores(capture)
     scores, observations = capture.scores.to_h, capture.observations.to_h
     ways = scores.keys | observations.keys
-    ways.map { |way| capture_way(way, scores[way], observations[way].to_h) }.join("; ").presence
+    run = "#{capture.screen_outcome} at #{capture.screen_reached}" if capture.screen_outcome
+    [ run, *ways.map { |way| capture_way(way, scores[way], observations[way].to_h) } ].compact.join("; ").presence
   end
 
   def capture_way(way, score, seen)
