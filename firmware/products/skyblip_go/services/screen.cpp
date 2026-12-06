@@ -141,6 +141,10 @@ void ScreenService::press(uint32_t now_ms) {
         if (answer_.press()) close_prompt(true);
         return;
     }
+    if (screen_test_.running()) {
+        screen_test_.go_on(now_ms);
+        return;
+    }
     if (receiving_) return;
     if (!context_.state.activation.activated()) return;
     if (notice_ && (notice_kind_ == Notice::NewAircraft || notice_kind_ == Notice::NewFlarm)) {

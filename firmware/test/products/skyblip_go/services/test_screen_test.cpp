@@ -35,8 +35,22 @@ void run_until(ScreenRig& rig, bool (*done)(const ScreenRig&)) {
     REQUIRE(done(rig));
 }
 
+void run_to_the_hold(ScreenRig& rig) {
+    run_until(rig, [](const ScreenRig& at) {
+        return at.screen.screen_test().holding() || !at.recorder.armed();
+    });
+}
+
+void run_to_drive(ScreenRig& rig, comms::ScreenTestStep drive) {
+    while (rig.screen.screen_test().step() != drive) {
+        run_to_the_hold(rig);
+        REQUIRE(rig.recorder.armed());
+        rig.press();
+    }
+}
+
 void run_to_the_end(ScreenRig& rig) {
-    run_until(rig, [](const ScreenRig& at) { return !at.recorder.armed(); });
+    for (run_to_the_hold(rig); rig.recorder.armed(); run_to_the_hold(rig)) rig.press();
 }
 
 std::vector<uint8_t> drive_sequences() {
@@ -167,13 +181,11 @@ TEST_CASE("screen test: the whole run sends no opcode that programs the OTP, nor
 }
 
 TEST_CASE(
-    "screen test: it stops itself, then the page comes back after a reset and a full "
-    "refresh") {
+    "screen test: it ends on the press after the last drive, then the page comes back after a "
+    "reset and a full refresh") {
     ScreenRig rig;
     arm_screen_test(rig);
-    run_until(rig, [](const ScreenRig& at) {
-        return at.screen.screen_test().step() == comms::ScreenTestStep::Lilygo;
-    });
+    run_to_drive(rig, comms::ScreenTestStep::Lilygo);
     rig.run_seconds(6);
     const int resets = rig.chip.reset_pulses;
     run_to_the_end(rig);
@@ -192,9 +204,7 @@ TEST_CASE(
 TEST_CASE("screen test: the glass names the drive on it and counts its partials") {
     ScreenRig rig;
     arm_screen_test(rig);
-    run_until(rig, [](const ScreenRig& at) {
-        return at.screen.screen_test().step() == comms::ScreenTestStep::Held;
-    });
+    run_to_drive(rig, comms::ScreenTestStep::Held);
     rig.run_seconds(6);
 
     const parts::Ssd1681Glass& glass = rig.chip.framebuffer();
@@ -222,9 +232,7 @@ TEST_CASE("screen test: an alarm standing when it would start refuses it, and no
 TEST_CASE("screen test: an alarm rising during a drive stops the test and gives the glass back") {
     ScreenRig rig;
     arm_screen_test(rig);
-    run_until(rig, [](const ScreenRig& at) {
-        return at.screen.screen_test().step() == comms::ScreenTestStep::Split;
-    });
+    run_to_drive(rig, comms::ScreenTestStep::Split);
     rig.run_seconds(7);
     rig.alarm(traffic::Level::Advisory);
     run_to_the_end(rig);
@@ -256,4 +264,61 @@ TEST_CASE("screen test: a hot die holds the glass, so the test stops instead of 
 
     CHECK(outcome_of(rig).outcome == diagnostics::ScreenTestOutcome::RefreshHeld);
     CHECK(rig.chip.present_count <= presents + 1);
+}
+
+TEST_CASE(
+    "screen test: each drive holds its last frame until a press, so the pilot can judge it, then "
+    "the next drive starts") {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    run_to_the_hold(rig);
+    const int presents = rig.chip.present_count;
+    rig.run_seconds(120);
+
+    CHECK(rig.screen.screen_test().holding());
+    CHECK(rig.chip.present_count == presents);
+    CHECK(rig.state.screen_test == comms::ScreenTestStep::Stock);
+    CHECK(reads_in(rig.chip.framebuffer(), "20", go::kScreenTestBlockX + go::kScreenTestBlockSide,
+                   go::kScreenTestBlockY, go::kGlassWidth,
+                   go::kScreenTestBlockY + go::kScreenTestBlockSide, 4));
+    CHECK(queued_as<diagnostics::PanelVariant>(rig.recorder).size() == 1);
+
+    rig.press();
+    rig.run_seconds(2);
+    CHECK_FALSE(rig.screen.screen_test().holding());
+    CHECK(rig.state.screen_test == comms::ScreenTestStep::Held);
+    CHECK(rig.screen.mode() == go::Mode::Page);
+}
+
+TEST_CASE("screen test: the last drive holds too, and the glass comes back only on the press") {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    for (int drive = 1; drive < go::ScreenTest::kVariants; drive++) {
+        run_to_the_hold(rig);
+        rig.press();
+    }
+    run_to_the_hold(rig);
+    rig.run_seconds(120);
+
+    CHECK(rig.recorder.armed());
+    CHECK(rig.state.screen_test == comms::ScreenTestStep::Lilygo);
+    CHECK(reads_in(rig.chip.framebuffer(), go::kScreenTestTitle, 0, 0, go::kGlassWidth, 30,
+                   go::kFrameScale));
+
+    rig.press();
+    rig.run_seconds(3);
+    CHECK_FALSE(rig.recorder.armed());
+    CHECK(outcome_of(rig).outcome == diagnostics::ScreenTestOutcome::Finished);
+    CHECK_FALSE(rig.screen.screen_test().running());
+}
+
+TEST_CASE("screen test: a hold nobody answers goes on by itself after ten minutes") {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    run_to_the_hold(rig);
+    rig.run_seconds(static_cast<int>(go::ScreenTest::kHoldCeilingMs / 1000) - 5);
+    CHECK(rig.state.screen_test == comms::ScreenTestStep::Stock);
+
+    rig.run_seconds(10);
+    CHECK(rig.state.screen_test == comms::ScreenTestStep::Held);
 }

@@ -17,6 +17,7 @@ class ScreenTest {
     static constexpr int kPartialsPerVariant = 20;
     static constexpr uint32_t kPartialPeriodMs = 1000;
     static constexpr uint32_t kSplitRailsSettleMs = 100;
+    static constexpr uint32_t kHoldCeilingMs = 10 * 60 * 1000;
     static constexpr int8_t kColdestLoadCelsius = -10;
     static constexpr int8_t kWarmestLoadCelsius = 50;
     static constexpr int8_t kLoadStepCelsius = 5;
@@ -29,10 +30,12 @@ class ScreenTest {
 
     bool fitted() const { return panel_ != nullptr; }
     bool running() const { return phase_ != Phase::Idle; }
+    bool holding() const { return phase_ == Phase::Hold; }
     comms::ScreenTestStep step() const { return step_; }
 
     void start(uint32_t now_ms);
     void tick(Glass& glass, uint32_t now_ms);
+    void go_on(uint32_t now_ms);
     void end(diagnostics::ScreenTestOutcome outcome, uint32_t now_ms);
     uint32_t due_in_ms(uint32_t now_ms) const;
 
@@ -50,6 +53,7 @@ class ScreenTest {
         Partial,
         WaitPartial,
         WaitFinish,
+        Hold,
     };
 
     void read_registers(uint32_t now_ms);
@@ -77,6 +81,7 @@ class ScreenTest {
     uint32_t result_started_ms_{0};
     uint32_t activated_ms_{0};
     uint32_t next_partial_ms_{0};
+    uint32_t held_ms_{0};
     int temperature_{0};
     int variant_{0};
     int variants_done_{0};

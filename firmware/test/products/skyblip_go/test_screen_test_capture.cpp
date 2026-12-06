@@ -76,8 +76,8 @@ common::ConfigService& screen_ready_config(platform::host::Link& link,
 }
 
 TEST_CASE(
-    "screen test: a Go runs one asked over the link, stops it itself, and the capture holds "
-    "the panel records and no position" *
+    "screen test: a Go runs one asked over the link, ends it on the press after the last drive, "
+    "and the capture holds the panel records and no position" *
     doctest::test_suite("main")) {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -88,7 +88,7 @@ TEST_CASE(
     rig.run_for(3000);
     REQUIRE(rig.product.config_link().config().pending() == common::Pending::Capture);
     CHECK(std::string(rig.product.config_link().config().prompt_detail()) ==
-          "SCREEN FLICKERS FOR 2-3 MINUTES, KEEP IT STILL");
+          "SCREEN FLICKERS, PRESS AFTER EACH OF 5 WAYS");
     rig.press();
     rig.run_for(1000);
     REQUIRE(rig.product.diagnostics().armed());
@@ -96,8 +96,10 @@ TEST_CASE(
     const uint32_t session = rig.product.capture().session_id();
 
     for (uint32_t ran_ms = 0; rig.product.capture().capturing() && ran_ms < kRunCeilingMs;
-         ran_ms += 1000)
+         ran_ms += 1000) {
+        if (rig.product.screen().screen_test().holding()) rig.press();
         rig.run_for(1000);
+    }
     REQUIRE_FALSE(rig.product.capture().capturing());
     rig.run_for(2000);
     const std::vector<std::string> pushed = statuses(rig);
