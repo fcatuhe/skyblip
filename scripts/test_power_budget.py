@@ -13,6 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import blip_ndjson as ndjson  # noqa: E402
 import blip_records as records  # noqa: E402
 import power_budget  # noqa: E402
+from test_blip import diagnostics_record  # noqa: E402
 
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1] / "firmware"
 PAYLOAD_H = FIRMWARE / "core" / "diagnostics" / "payload.h"
@@ -43,22 +44,12 @@ ERASED = b"\xff" * 24
 LEVELS = {name: code for code, name in enumerate(records.POWER_LEVEL)}
 
 
-def slot(type_id, payload, flags, at_s, into_ms=0):
-    raw = bytearray(24)
-    raw[0] = type_id
-    raw[1] = flags
-    raw[2:4] = into_ms.to_bytes(2, "little")
-    raw[4:8] = at_s.to_bytes(4, "little")
-    raw[8:8 + len(payload)] = payload
-    return bytes(raw)
-
-
 def duty(at_s, partial=0, full=0, backlight_ms=0, rx_armed_ms=0, tx_keyed_ms=0,
          ble_connected_ms=0, annunciator_ms=0, flags=PHASE_VALID):
     counters = (partial, full, backlight_ms, rx_armed_ms, tx_keyed_ms, ble_connected_ms,
                 annunciator_ms)
     payload = b"".join((value % power_budget.WRAP).to_bytes(2, "little") for value in counters)
-    return slot(DUTY, payload, flags, at_s)
+    return diagnostics_record(DUTY, payload, flags, at_s=at_s)
 
 
 def power(at_s, cell_mv=4187, percent=100, level="normal", flags=PHASE_VALID | GAUGE_VALID):
@@ -66,26 +57,26 @@ def power(at_s, cell_mv=4187, percent=100, level="normal", flags=PHASE_VALID | G
     payload[0:2] = cell_mv.to_bytes(2, "little")
     payload[10] = percent
     payload[11] = LEVELS[level]
-    return slot(POWER, bytes(payload), flags, at_s)
+    return diagnostics_record(POWER, bytes(payload), flags, at_s=at_s)
 
 
 def gap(at_s, dropped=12, span_ms=360000):
     payload = bytearray(16)
     payload[0:4] = dropped.to_bytes(4, "little")
     payload[4:8] = span_ms.to_bytes(4, "little")
-    return slot(GAP, bytes(payload), PHASE_VALID, at_s)
+    return diagnostics_record(GAP, bytes(payload), PHASE_VALID, at_s=at_s)
 
 
 def boot(at_s, capabilities=FULLY_FITTED, profile=None):
     payload = bytearray(capabilities.to_bytes(4, "little") + bytes(12))
     if profile is None:
-        return slot(BOOT, bytes(payload), PHASE_VALID, at_s)
+        return diagnostics_record(BOOT, bytes(payload), PHASE_VALID, at_s=at_s)
     payload[14] = records.ENUMS["profile"].index(profile)
-    return slot(BOOT, bytes(payload), PHASE_VALID | PROFILE_RECORDED, at_s)
+    return diagnostics_record(BOOT, bytes(payload), PHASE_VALID | PROFILE_RECORDED, at_s=at_s)
 
 
 def end(at_s, flags=PHASE_VALID):
-    return slot(END, bytes(16), flags, at_s)
+    return diagnostics_record(END, bytes(16), flags, at_s=at_s)
 
 
 def discharging(seconds, from_percent=100, to_percent=0, closing_level="flat", rx_share=0.0,
