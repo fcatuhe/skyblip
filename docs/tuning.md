@@ -395,6 +395,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kRecordPeriodMs` | `kRenderPeriodMs` = 1000 (1 s) | milliseconds | Period |
 | `kPartialPeriodMs` | 1000 (1 s) | milliseconds | Period |
 | `kSplitRailsSettleMs` | 100 | milliseconds | Settle |
+| `kHoldCeilingMs` | `10 * 60 * 1000` = 600000 (10 min) | milliseconds | Ceiling |
 
 ## `firmware/protocols/adsb`
 
