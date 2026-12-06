@@ -6,8 +6,9 @@
 <p>
   Pilots send these from a device page. A full capture is kept
   <%= distance_of_time_in_words(Rails.configuration.x.tracker_lifetime) %>, because it holds positions
-  and the aircraft heard. A power run or a flight run is kept
-  <%= distance_of_time_in_words(Rails.configuration.x.retention) %>.
+  and the aircraft heard. A power run, a flight run or a screen test is kept
+  <%= distance_of_time_in_words(Rails.configuration.x.retention) %>. A screen test carries the score the pilot
+  gave each way of driving the screen.
 </p>
 
 <% if @captures.empty? %>
@@ -19,6 +20,7 @@
         <tr>
           <th>Device</th>
           <th>Profile</th>
+          <th>Scores</th>
           <th>Session</th>
           <th>Records</th>
           <th>Size</th>
@@ -33,6 +35,7 @@
           <tr>
             <th><%= link_to capture.device, admin_capture_path(capture) %></th>
             <td><%= capture.profile %></td>
+            <td><%= capture_scores(capture) %></td>
             <td class="mono"><%= capture.session %></td>
             <td><%= capture.records %></td>
             <td><%= number_to_human_size(capture.bytes) %></td>

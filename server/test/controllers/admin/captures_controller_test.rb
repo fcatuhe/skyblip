@@ -14,6 +14,15 @@ class Admin::CapturesControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr:first-child th a", text: "bravo-3f2a"
   end
 
+  test "a screen test is listed with the score its pilot gave each way" do
+    Capture.create!(device: "go-00012a", profile: "screen", scores: { "stock" => "grey", "held" => "black" },
+      body: capture_body(profile: "screen"))
+
+    get admin_captures_path
+
+    assert_select "tbody tr td", text: "stock grey, held black"
+  end
+
   test "a download sends the gzipped capture, and says who read it" do
     capture = Capture.create!(device: "go-00012a", profile: "full", body: capture_body(profile: "full"))
 

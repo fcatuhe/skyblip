@@ -225,7 +225,7 @@ unit_key.revoked:
   answers: How often a unit's key is withdrawn by hand.
 capture.received:
   group: Devices
-  says: A pilot sent a diagnostics capture from a device page, `capture_id`, with its profile, session, records, gzipped bytes and the firmware its boot record names.
+  says: A pilot sent a diagnostics capture from a device page, `capture_id`, with its profile, session, records, gzipped bytes and the firmware its boot record names, and for a screen test the `scores` the pilot gave each drive, `black`, `grey` or `gone`.
   answers: How many pilots help by sending captures, of which profile and from which firmware, and which capture to read after a pilot writes in.
 capture.downloaded:
   group: Admins
