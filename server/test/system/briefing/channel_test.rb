@@ -36,6 +36,30 @@ class Briefing::ChannelTest < ApplicationSystemTestCase
     end
   end
 
+  test "the firmware page says it loads the published list, and shows the Channel row once it has" do
+    in_range a_go(running: "0.1.0+1765", key: RELEASE, downgrade: false, bootloaderKeys: [ RELEASE ], channel: { held: nil, at: 0 })
+    on_the_shelf do
+      visit "/briefing"
+      click_button "Connect a device"
+      assert_button "Disconnect", wait: 15
+      page.execute_script(<<~JS)
+        addEventListener("turbo:before-fetch-request", event => {
+          if (!event.detail.url.pathname.startsWith("/briefing/firmwares")) return
+          event.preventDefault()
+          window.releaseShelf = event.detail.resume
+        })
+      JS
+      click_link "Firmware"
+      page.document.synchronize { page.evaluate_script("Boolean(window.releaseShelf)") || raise(Capybara::ExpectationNotMet, "the published list was not asked for") }
+      assert_selector ".firmware-status", text: "Loading the published firmware."
+      assert_no_selector ".unit-row", text: "Channel"
+
+      page.execute_script("releaseShelf()")
+      assert_selector ".unit-row", text: "Channel"
+      assert_selector ".firmware-status", text: /\S/
+    end
+  end
+
   test "a development build picked on the production bootloader is not fetched, and the page leads to the USB install" do
     in_range a_go(running: "0.1.0+1765", key: RELEASE, downgrade: false, bootloaderKeys: [ RELEASE ], channel: { held: nil, at: 0 })
     on_the_shelf do
