@@ -8,8 +8,8 @@ product:
   low_price: "52.15"
   currency: EUR
   image: pages/skyblip-bravo/seeed-x1.avif
-description: "Bravo rileva i transponder Mode S e ADS-B. Invia il traffico ADS-B alla tua app di navigazione o al radar del Go."
-updated_on: "2026-12-06"
+description: "Bravo invia posizioni ADS-B e quote Mode S via Bluetooth a un'app di navigazione compatibile o a un Go abbinato."
+updated_on: "2026-12-07"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -26,7 +26,7 @@ updated_on: "2026-12-06"
 <section id="status" class="band band--tint">
   <h2 class="section-title">Vedi gli aeromobili con cui già condividi il cielo</h2>
   <p>Bravo rileva gli aeromobili più recenti dotati di ADS-B e quelli meno recenti aggiornati con strumentazione digitale collegata a un trasmettitore ADS-B o con un nuovo transponder ADS-B. Nei pressi di un campo di volo o di un aeroporto vedi anche gli aerei di linea, i jet d&rsquo;affari e gli elicotteri che trasmettono in ADS-B.</p>
-  <p>Bravo rileva anche i transponder Mode S senza ADS-B. Non forniscono la posizione, solo la quota. Un Go abbinato mostra questa quota nell&rsquo;angolo del suo radar. Bravo riceve questi segnali direttamente a bordo a 1090 MHz, senza una stazione a terra. Non riceve ADS-L né FLARM. Non trasmette la tua posizione.</p>
+  <p>Bravo rileva anche i transponder Mode S senza ADS-B. Forniscono la quota, non la posizione. Un Go abbinato mostra questa quota nell&rsquo;angolo del radar. Da solo, Bravo invia via Bluetooth la quota di uno di questi aeromobili a un&rsquo;app di navigazione compatibile. Bravo riceve questi segnali direttamente a bordo a 1090 MHz, senza una stazione a terra. Non riceve ADS-L né FLARM e non trasmette la tua posizione.</p>
   <p>Bravo è un ausilio non certificato alla sorveglianza visiva.</p>
 </section>
 
@@ -48,7 +48,7 @@ updated_on: "2026-12-06"
     </details>
     <details>
       <summary>E gli aeromobili con Mode S ma senza ADS-B?</summary>
-      <p>Bravo li rileva, ma una risposta Mode S non contiene la posizione, solo una quota. Bravo invia questa quota a un Go abbinato. Il Go mostra fino a due di questi aeromobili entro 2.000&nbsp;ft dalla tua quota nell&rsquo;angolo in alto a destra del radar, sopra, alla tua quota o sotto, e li mette in cima alla lista Nearby con la lettera S. Non fanno scattare alcun avviso e non arrivano mai alla tua app di navigazione. <span class="mono">MODE S</span>, nel menu <span class="mono">SETUP</span> del Go, li disattiva.</p>
+      <p>Una risposta Mode S contiene la quota, non la posizione. Bravo da solo o un Go abbinato segnala a un&rsquo;app di navigazione compatibile un aeromobile alla volta: quello più vicino alla tua quota, entro 2.000&nbsp;ft. Imposta prima l&rsquo;indirizzo ADS-B del tuo aeromobile per escludere il tuo transponder. Il messaggio riporta la differenza di quota in formato FLARM, senza indicare la direzione. La distanza indicata è sempre di 4&nbsp;NM (7,4&nbsp;km). Bravo non la misura e l&rsquo;aeromobile può essere molto più vicino. Un Go abbinato ne mostra fino a due nell&rsquo;angolo in alto a destra del radar e li mette in cima alla lista Nearby con la lettera S. Non fanno scattare alcun avviso. <span class="mono">MODE S</span>, nel menu <span class="mono">SETUP</span>, li nasconde solo sullo schermo del Go.</p>
     </details>
     <details>
       <summary>Un solo dispositivo senza schermo può fare anche ADS-L e FLARM?</summary>
