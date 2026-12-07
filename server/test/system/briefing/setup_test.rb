@@ -256,7 +256,6 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  # Pilots on SoftRF opened the drive window before the drive existed, while the words offered the drive first.
   test "an X1 on SoftRF gets both gestures at once, before the drive, since SoftRF shows a T-Echo's port, and goes on as a Bravo from its drive" do
     in_range
     plugged_in a_meshtastic_bravo(mode: "softrf")
