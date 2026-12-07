@@ -4,7 +4,10 @@ require_relative "gh"
 class ReleaseDraft
   NEWS = {
     "What's new" => "For pilots, in English: one \"- \" line per change they will notice. Delete the firmware pull requests below that they will not, and rewrite the rest for them.",
-    "Nouveautés" => "Pour les pilotes, en français : une ligne « - » par changement qu'ils remarqueront. Supprimez les pull requests ci-dessous qu'ils ne remarqueront pas, et traduisez le reste pour eux."
+    "Nouveautés" => "Pour les pilotes, en français : une ligne « - » par changement qu'ils remarqueront. Supprimez les pull requests ci-dessous qu'ils ne remarqueront pas, et traduisez le reste pour eux.",
+    "Neuigkeiten" => "Für Piloten, auf Deutsch: eine Zeile „- “ pro Änderung, die sie bemerken. Löschen Sie die Pull Requests unten, die sie nicht bemerken, und übersetzen Sie den Rest für sie.",
+    "Novità" => "Per i piloti, in italiano: una riga « - » per ogni modifica che noteranno. Eliminate le pull request qui sotto che non noteranno e traducete il resto per loro.",
+    "Novedades" => "Para los pilotos, en español: una línea «- » por cada cambio que notarán. Borre las pull requests de abajo que no notarán y traduzca el resto para ellos."
   }.freeze
 
   BETA = /-beta\.\d+\z/

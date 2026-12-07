@@ -1,5 +1,5 @@
 class Release::Notes
-  NEWS_HEADINGS = { en: "What's new", fr: "Nouveautés" }.freeze
+  NEWS_HEADINGS = { en: "What's new", fr: "Nouveautés", de: "Neuigkeiten", it: "Novità", es: "Novedades" }.freeze
   TECHNICAL_HEADING = "What's Changed".freeze
   PULL_REQUEST = %r{\A(?<title>.+) by @\S+ in (?<url>https://github\.com/#{Release::REPOSITORY}/pull/\d+)\z}
   Change = Data.define(:text, :url)
