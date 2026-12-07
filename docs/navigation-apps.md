@@ -15,15 +15,16 @@ An app can show skyBlip traffic only if it reads FLARM NMEA over Bluetooth LE. A
 
 ## Status by app
 
-Read on 7 December 2026 unless a line says otherwise. "Tested by us" comes from François. The EFB test matrix for Bravo alone is #182, the paired one #198.
+Read on 7 December 2026 unless a line says otherwise. "Tested by us" means François tested it. "Reported" means a pilot told us and we have not confirmed it, so the site says "Reported to work". The EFB test matrix for Bravo alone is #182, the paired one #198.
 
 | App | Bluetooth LE FLARM NMEA | Go, ADS-L and FLARM | Bravo or Tango, ADS-B | Evidence |
 |---|---|---|---|---|
-| SDVFR Next | yes | works, tested by us | not tested | the screenshot in `server/app/views/shared/_to_your_app.html.erb` |
-| SkyDemon | yes | works, tested by us | not seen by one pilot, open | FLARM FTD-115, SkyDemon Connectivity, Frank Toorenburg's email |
-| EasyVFR 4 | yes, per one pilot | not tested | works, per one pilot | Frank Toorenburg's email |
+| SDVFR Next | yes | reported by pilots, not tested by us | not tested | pilot reports to François, not recorded here yet |
+| SkyDemon | yes | reported by pilots, not tested by us | not seen by one pilot, open | FLARM FTD-115, SkyDemon Connectivity, Frank Toorenburg's email |
+| EasyVFR 4 | yes, per one pilot | not tested | reported by one pilot | Frank Toorenburg's email |
 | XCSoar | yes | works, tested by us | not tested | FLARM FTD-115, XCSoar source |
 | LK8000 | yes, on HM-10 | works, tested by us | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md` |
+| VFRnav | yes | reported by one pilot, on the ground | not tested | zx900ee on ULforum.de, SoftRF wiki |
 | SeeYou Navigator | yes | should work | should work | FLARM FTD-115 |
 | Enroute Flight Navigation | yes | should work | should work | FLARM FTD-115, SoftRF wiki |
 | XCTrack | yes | should work | should work | SoftRF wiki |
@@ -32,7 +33,7 @@ Read on 7 December 2026 unless a line says otherwise. "Tested by us" comes from 
 | Airmate | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | FLARM FTD-115 |
 | Helios Horizon | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | FLARM FTD-115 |
 
-To confirm: the device François used for the XCSoar and LK8000 tests, and the SDVFR Next and SkyDemon tests behind "tested by us".
+To do: test SDVFR Next and SkyDemon with a Go ourselves, and record the pilot reports for both with their links. Confirm the device François used for the XCSoar and LK8000 tests.
 
 ## Sources
 
@@ -82,6 +83,10 @@ Open: Frank Toorenburg saw no ADS-B traffic from his Bravo in SkyDemon on 7 Dece
 - [Connectivity](https://easyvfr4.aero/features/connectivity/) compares Wi-Fi receivers only: SkyEcho 2, Stratux, PilotAware Rosetta, PowerMouse+, Neurone, Dynon DRX, Stratus 3 and iLevil.
 
 Cloudflare blocks the EasyVFR sites to `curl`, so read them in a browser.
+
+### VFRnav
+
+zx900ee on [ULforum.de](https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/11270_ads-l-auf-hardware-ab-68-eur-open-source-feedback-willkommen#post_176072), 29 November 2026, after testing a Go on the ground: "Die Verkehrsdaten können via BT an ein Tablet etc. übertragen werden und dort entsprechend in der moving map dargestellt werden (mit VFRnav hat es funktioniert, andere Apps habe ich nicht getestet)".
 
 ### SoftRF
 

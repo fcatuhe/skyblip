@@ -21,18 +21,19 @@ updated_on: "2026-12-07"
         <tr><th scope="col">App</th><th scope="col">ADS-L- und FLARM-Verkehr von einem Go</th><th scope="col">ADS-B-Verkehr von einem Bravo oder Tango</th><th scope="col">Verbindung</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">SDVFR Next</th><td>Funktioniert <small>Von uns getestet</small></td><td>Noch nicht getestet</td><td>Bluetooth</td></tr>
-        <tr><th scope="row">SkyDemon</th><td>Funktioniert <small>Von uns getestet</small></td><td>Noch nicht gesehen <small>Ein Pilot sah im Dezember 2026 keinen ADS-B-Verkehr. Wir gehen dem nach</small></td><td>Bluetooth, als &bdquo;NMEA (FLARM or GPS)&ldquo;</td></tr>
-        <tr><th scope="row">EasyVFR&nbsp;4</th><td>Noch nicht getestet</td><td>Funktioniert <small>Von einem Piloten gemeldet, Dezember 2026</small></td><td>Bluetooth</td></tr>
+        <tr><th scope="row">SDVFR Next</th><td>Funktioniert laut Piloten <small>Von uns noch nicht getestet</small></td><td>Noch nicht getestet</td><td>Bluetooth</td></tr>
+        <tr><th scope="row">SkyDemon</th><td>Funktioniert laut Piloten <small>Von uns noch nicht getestet</small></td><td>Noch nicht gesehen <small>Ein Pilot sah im Dezember 2026 keinen ADS-B-Verkehr. Wir gehen dem nach</small></td><td>Bluetooth, als &bdquo;NMEA (FLARM or GPS)&ldquo;</td></tr>
+        <tr><th scope="row">EasyVFR&nbsp;4</th><td>Noch nicht getestet</td><td>Funktioniert laut einem Piloten <small>Dezember 2026</small></td><td>Bluetooth</td></tr>
         <tr><th scope="row">XCSoar</th><td>Funktioniert <small>Von uns getestet</small></td><td>Noch nicht getestet</td><td>Bluetooth, mit dem FLARM-Treiber</td></tr>
         <tr><th scope="row">LK8000</th><td>Funktioniert <small>Von uns getestet</small></td><td>Noch nicht getestet</td><td>Bluetooth</td></tr>
+        <tr><th scope="row">VFRnav</th><td>Funktioniert laut einem Piloten <small>November 2026</small></td><td>Noch nicht getestet</td><td>Bluetooth</td></tr>
         <tr><th scope="row">SeeYou Navigator</th><td>Sollte funktionieren <small>Noch nicht getestet</small></td><td>Sollte funktionieren <small>Noch nicht getestet</small></td><td>Bluetooth, als FLARM-Gerät</td></tr>
         <tr><th scope="row">Enroute Flight Navigation</th><td>Sollte funktionieren <small>Noch nicht getestet</small></td><td>Sollte funktionieren <small>Noch nicht getestet</small></td><td>Bluetooth</td></tr>
         <tr><th scope="row">XCTrack</th><td>Sollte funktionieren <small>Noch nicht getestet</small></td><td>Sollte funktionieren <small>Noch nicht getestet</small></td><td>Bluetooth</td></tr>
         <tr><th scope="row">ForeFlight</th><td>Verbindet sich nicht</td><td>Verbindet sich nicht</td><td>Nur WLAN</td></tr>
       </tbody>
       <tfoot>
-        <tr><td colspan="4">&bdquo;Sollte funktionieren&ldquo; heißt: Die App liest FLARM-Verkehr per Bluetooth von anderen Geräten, aber noch niemand hat sie mit skyBlip ausprobiert. Stand 7. Dezember 2026.</td></tr>
+        <tr><td colspan="4">&bdquo;Laut Piloten&ldquo; heißt: Ein Pilot hat uns gesagt, dass er den Verkehr gesehen hat, aber wir haben ihn selbst noch nicht gesehen. &bdquo;Sollte funktionieren&ldquo; heißt: Die App liest FLARM-Verkehr per Bluetooth von anderen Geräten, aber noch niemand hat sie mit skyBlip ausprobiert. Stand 7. Dezember 2026.</td></tr>
       </tfoot>
     </table>
   </div>
@@ -50,17 +51,22 @@ updated_on: "2026-12-07"
   <div class="systems">
     <article id="sdvfr-next" class="system">
       <h3>SDVFR Next</h3>
-      <p>Der Screenshot auf unserer Startseite zeigt SDVFR Next mit dem Verkehr, den ein Go empfängt, jedes Luftfahrzeug mit seinem Rufzeichen.</p>
+      <p>Piloten berichten, dass SDVFR Next den Verkehr eines Go zeigt. Wir haben es selbst noch nicht getestet.</p>
     </article>
 
     <article id="skydemon" class="system">
       <h3>SkyDemon</h3>
-      <p>Fügen Sie unter Connectivity ein Bluetooth-Gerät hinzu, wählen Sie den Go oder den Bravo und dann &bdquo;NMEA (FLARM or GPS)&ldquo;. FLARM nennt dieselben Schritte für sein PowerFLARM. Im Dezember 2026 sah ein Pilot in SkyDemon keinen ADS-B-Verkehr seines Bravo, während EasyVFR ihn zeigte. Wir klären die Ursache, bevor wir sagen, dass es funktioniert.</p>
+      <p>Fügen Sie unter Connectivity ein Bluetooth-Gerät hinzu, wählen Sie den Go oder den Bravo und dann &bdquo;NMEA (FLARM or GPS)&ldquo;. FLARM nennt dieselben Schritte für sein PowerFLARM. Piloten berichten, dass SkyDemon den Verkehr eines Go zeigt. Wir haben es selbst noch nicht getestet. Im Dezember 2026 sah ein Pilot in SkyDemon keinen ADS-B-Verkehr seines Bravo, während EasyVFR ihn zeigte. Wir klären die Ursache, bevor wir sagen, dass es funktioniert.</p>
     </article>
 
     <article id="easyvfr" class="system">
       <h3>EasyVFR&nbsp;4</h3>
       <p>Im Dezember 2026 sah ein Pilot den ADS-B-Verkehr seines Bravo per Bluetooth in EasyVFR. Mit einem Go haben wir es noch nicht getestet.</p>
+    </article>
+
+    <article id="vfrnav" class="system">
+      <h3>VFRnav</h3>
+      <p>Im November 2026 sah ein Pilot am Boden den Verkehr seines Go per Bluetooth in VFRnav. SoftRF nennt VFRnav auch für seine T-Echo-Firmware. Wir haben es selbst noch nicht getestet.</p>
     </article>
 
     <article id="xcsoar" class="system">
