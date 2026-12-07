@@ -34,6 +34,15 @@ const Dwell& dwell_at(int phase_ms) {
         if (at_ms < dwell_of(dwell.window).end_ms) return dwell;
     return kDwells[2];
 }
+
+void forget_drifted_anchor(ClockState& clock, uint64_t now_us) {
+    const bool drifted = clock.utc_s != 0 && since_edge_us(clock.utc_edge_us, now_us) >
+                                                 uint64_t{kUtcReferenceMaxAgeMs} * 1000;
+    if (drifted) {
+        clock.utc_s = 0;
+        clock.utc_anchor_fixed = false;
+    }
+}
 }
 
 void carry_utc_to_edge(ClockState& clock, uint64_t edge_us) {
@@ -49,6 +58,7 @@ void carry_utc_to_edge(ClockState& clock, uint64_t edge_us) {
 void take_edge(ClockState& clock, uint64_t edge_us, uint64_t now_us) {
     const bool edged = clock.pps_locked || edge_us != 0;
     clock.since_edge_ms = edged ? static_cast<uint32_t>(since_edge_us(edge_us, now_us) / 1000) : 0;
+    forget_drifted_anchor(clock, now_us);
     carry_utc_to_edge(clock, edge_us);
 }
 
