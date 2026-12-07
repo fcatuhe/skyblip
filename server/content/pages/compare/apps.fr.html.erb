@@ -33,7 +33,7 @@ updated_on: "2026-12-07"
         <tr><th scope="row">ForeFlight</th><td>Ne se connecte pas</td><td>Ne se connecte pas</td><td>Ne se connecte pas</td><td>Ne se connecte pas</td></tr>
       </tbody>
       <tfoot>
-        <tr><td colspan="5">Le Go envoie le trafic ADS-L et FLARM au même format&nbsp;: une application qui affiche l&rsquo;un affiche l&rsquo;autre. Le Go et le Bravo envoient les avions en Mode&nbsp;S sans position à partir de la prochaine version du firmware. &laquo;&nbsp;Signalé comme fonctionnant&nbsp;&raquo; signifie qu&rsquo;un pilote nous a dit avoir vu le trafic, et que nous ne l&rsquo;avons pas encore vu nous-mêmes. &laquo;&nbsp;Devrait fonctionner&nbsp;&raquo; signifie que l&rsquo;application lit le trafic FLARM en Bluetooth pour d&rsquo;autres appareils, et que personne ne l&rsquo;a encore essayée avec skyBlip. Lu le 7 décembre 2026.</td></tr>
+        <tr><td colspan="5">Le Go envoie le trafic ADS-L et FLARM au même format&nbsp;: une application qui affiche l&rsquo;un affiche l&rsquo;autre. Le Go et le Bravo envoient les avions en Mode&nbsp;S sans position. &laquo;&nbsp;Signalé comme fonctionnant&nbsp;&raquo; signifie qu&rsquo;un pilote nous a dit avoir vu le trafic, et que nous ne l&rsquo;avons pas encore vu nous-mêmes. &laquo;&nbsp;Devrait fonctionner&nbsp;&raquo; signifie que l&rsquo;application lit le trafic FLARM en Bluetooth pour d&rsquo;autres appareils, et que personne ne l&rsquo;a encore essayée avec skyBlip. Lu le 7 décembre 2026.</td></tr>
       </tfoot>
     </table>
   </div>
@@ -44,7 +44,7 @@ updated_on: "2026-12-07"
   <p>Le Go et le Bravo ont le Bluetooth et pas le Wi-Fi, qui consomme bien plus. Ils envoient le trafic comme le fait un FLARM, au format NMEA FLARM. Ils le proposent par les deux profils série Bluetooth que cherchent les applications, celui des appareils FLARM et Nordic UART.</p>
   <p>Une application affiche le trafic skyBlip quand elle lit le trafic FLARM en Bluetooth. Une application qui ne prend le trafic qu&rsquo;en Wi-Fi, en GDL&nbsp;90 ou en NMEA FLARM sur une connexion réseau, ne peut pas se connecter à un Go ou à un Bravo. <%= link_to_page "blog/skyblip-softrf-stratux", label: "Pourquoi le Go n&rsquo;a pas de Wi-Fi".html_safe %>.</p>
   <p>Le Go et le Bravo envoient aussi leur propre position GPS chaque seconde, qu&rsquo;une application peut utiliser sur une tablette sans GPS. Un Go accepte trois applications à la fois. <%= link_to_page "phone", label: "Connecter votre application" %>.</p>
-  <p>À partir de la prochaine version du firmware, un Go dans un Tango et un Bravo seul envoient aussi l&rsquo;avion en Mode&nbsp;S le plus proche de votre altitude qui n&rsquo;a pas de position ADS-B, comme un FLARM envoie une cible sans relèvement. L&rsquo;application sait que l&rsquo;avion est là, pas où il est. Chaque application l&rsquo;affiche à sa façon, et certaines seulement si un réglage est activé.</p>
+  <p>Un Go dans un Tango et un Bravo seul envoient aussi l&rsquo;avion en Mode&nbsp;S le plus proche de votre altitude qui n&rsquo;a pas de position ADS-B, comme un FLARM envoie une cible sans relèvement. L&rsquo;application sait que l&rsquo;avion est là, pas où il est. Chaque application l&rsquo;affiche à sa façon, et certaines seulement si un réglage est activé.</p>
 </section>
 
 <section id="apps" class="band band--tint">
