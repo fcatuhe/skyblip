@@ -305,7 +305,7 @@ es:
       no_device: "¿Aún no tienes un Go ni un Bravo?"
       see_hardware: "Consulta los equipos y los precios"
       drive: "%{name} se ha reiniciado como unidad USB con el nombre %{drive}. Elige esa unidad en la ventana siguiente y permite que Briefing guarde en ella."
-      drive_by_hand: "Si aparece una unidad USB llamada %{drive}, elígela. Si no, inicia primero el instalador a mano:"
+      drive_softrf: "Tu dispositivo usa SoftRF, así que Briefing no puede iniciar su instalador. Sigue primero los pasos de tu modelo y luego elige la unidad USB llamada %{drive}:"
       drive_ready: "%{name} aparece como unidad USB con el nombre %{drive}. Elige esa unidad en la ventana siguiente y permite que Briefing guarde en ella."
       drive_gesture: "Inicia a mano el instalador de %{name} y elige la unidad USB %{drive} en la ventana siguiente:"
       or: " o "
