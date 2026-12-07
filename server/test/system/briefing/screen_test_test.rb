@@ -38,7 +38,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     on_the_shelf do
       start_the_screen_test
       shown("electrical")
-      assert_selector "[data-screen-test-target=state]", text: "The device is reading the screen's settings. The screen may flicker while it reads its settings."
+      assert_selector "[data-screen-test-target=state]", text: "The device is reading the screen's settings. The screen flashes black and white for about 40 seconds. This is expected."
       WAYS.each_with_index do |way, index|
         shown(way)
         assert_selector "[data-screen-test-target=state]", text: "On the screen now: #{index + 1}/7 #{way.upcase}. Watch it from the first refresh."
