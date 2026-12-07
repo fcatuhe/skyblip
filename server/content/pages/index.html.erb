@@ -104,10 +104,7 @@ updated_on: "2026-12-07"
         SkyDemon and <%= link_to_page "compare/apps", label: "other compatible apps" %>.
       </p>
     </div>
-    <figure class="shot shot--photo shot--app">
-      <%= pages_image_tag "sdvfr-next-traffic.avif", alt: "SDVFR Next: the map with the traffic received from skyBlip Go, each aircraft labelled with its callsign" %>
-      <figcaption>SkyDreamSoft SDVFR Next <a href="https://skydreamsoft.fr">skydreamsoft.fr</a></figcaption>
-    </figure>
+    <%= render "shared/sdvfr_next_tablet", alt: "SDVFR Next: the map with the traffic received from skyBlip Go, each aircraft labelled with its callsign" %>
   </div>
 
   <p class="signature"><%= link_to_page "features", label: "See every feature" %></p>

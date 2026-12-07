@@ -68,11 +68,6 @@
       </g>
     </svg>
 
-    <figure class="to-app-tablet">
-      <div class="to-app-tablet-frame">
-        <%= content_image_tag "pages/index/sdvfr-next-traffic.avif", alt: t("to_your_app.image_alt") %>
-      </div>
-      <figcaption><%= t "to_your_app.example" %><span class="to-app-credit">SkyDreamSoft · <a href="https://skydreamsoft.fr">skydreamsoft.fr</a></span></figcaption>
-    </figure>
+    <%= render "shared/sdvfr_next_tablet", alt: t("to_your_app.image_alt"), caption: t("to_your_app.example") %>
   </div>
 </figure>

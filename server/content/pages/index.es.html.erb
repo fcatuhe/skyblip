@@ -99,10 +99,7 @@ updated_on: "2026-12-07"
         Por Bluetooth, el tráfico aparece en SDVFR Next, EasyVFR, SkyDemon y <%= link_to_page "compare/apps", label: "otras aplicaciones compatibles" %>.
       </p>
     </div>
-    <figure class="shot shot--photo shot--app">
-      <%= pages_image_tag "sdvfr-next-traffic.avif", alt: "SDVFR Next: mapa con el tráfico recibido de skyBlip Go. Cada aeronave lleva su indicativo" %>
-      <figcaption>SkyDreamSoft SDVFR Next <a href="https://skydreamsoft.fr">skydreamsoft.fr</a></figcaption>
-    </figure>
+    <%= render "shared/sdvfr_next_tablet", alt: "SDVFR Next: mapa con el tráfico recibido de skyBlip Go. Cada aeronave lleva su indicativo" %>
   </div>
 
   <p class="signature"><%= link_to_page "features", label: "Consulta todas las funciones" %></p>
