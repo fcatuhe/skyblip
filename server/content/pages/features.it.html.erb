@@ -8,7 +8,7 @@ product:
   currency: EUR
   image: pages/index/skyblip-go-techo.avif
 description: "Vedi il traffico ADS-L e FLARM sul radar del Go. Trasmetti la tua posizione in ADS-L. Un avviso di traffico ti indica dove guardare."
-updated_on: "2026-12-06"
+updated_on: "2026-12-07"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -104,7 +104,7 @@ updated_on: "2026-12-06"
 
 <section id="apps" class="band band--tint">
   <h2 class="section-title">Lo stesso traffico nelle tue app</h2>
-  <p>Seleziona il tuo Go in SDVFR Next, SkyDemon o ForeFlight. Il Go invia il traffico via Bluetooth a tre dispositivi alla volta. Il tuo tablet, il tuo telefono e quello del passeggero possono ricevere lo stesso traffico.</p>
+  <p>Seleziona il tuo Go in SDVFR Next, EasyVFR, SkyDemon o un&rsquo;altra <%= link_to_page "compare/apps", label: "app compatibile" %>. Il Go invia il traffico via Bluetooth a tre dispositivi alla volta. Il tuo tablet, il tuo telefono e quello del passeggero possono ricevere lo stesso traffico.</p>
   <p class="feature-guide"><%= link_to_page "phone", label: "Connetti la tua app", anchor: "by-name" %> <small>(Dalla guida «Telefono e firmware»)</small></p>
   <%= render "shared/to_your_app" %>
 </section>
@@ -170,7 +170,7 @@ updated_on: "2026-12-06"
     </details>
     <details>
       <summary>Invia GDL&nbsp;90?</summary>
-      <p>No. Il T-Echo ha il Bluetooth ma non il Wi-Fi, che consuma molta più corrente, e il GDL&nbsp;90 viaggia via Wi-Fi. Il Go invia NMEA via Bluetooth, che SDVFR Next, SkyDemon e ForeFlight leggono.</p>
+      <p>No. Il T-Echo ha il Bluetooth ma non il Wi-Fi, che consuma molta più corrente, e il GDL&nbsp;90 viaggia via Wi-Fi. Il Go invia NMEA via Bluetooth, che SDVFR Next, EasyVFR e SkyDemon leggono. <%= link_to_page "compare/apps", label: "App di navigazione compatibili" %>.</p>
     </details>
     <details>
       <summary>Il Go fornisce la posizione GPS al mio tablet?</summary>

@@ -1,11 +1,11 @@
 ---
-title: "Il traffico in SDVFR, SkyDemon e ForeFlight"
+title: "Il traffico in SDVFR, EasyVFR e SkyDemon"
 nav_title: Telefono
 slug: telefono
-description: "Vedi il traffico di skyBlip Go in SDVFR Next, SkyDemon o ForeFlight via Bluetooth. Tre connessioni alla volta, senza abbinamento."
+description: "Vedi il traffico di skyBlip Go in SDVFR Next, EasyVFR o SkyDemon via Bluetooth. Tre connessioni alla volta, senza abbinamento."
 parent: guides
 share_image: radar
-updated_on: "2026-12-06"
+updated_on: "2026-12-07"
 ---
 
 <section>
@@ -23,7 +23,7 @@ updated_on: "2026-12-06"
     l&rsquo;indirizzo a 24 bit ricevuto quando è stato <%= link_to "attivato", briefing_activation_path %>.
     Non servono abbinamento o codici da inserire. Il Go invia il traffico come flusso di dati
     nel formato NMEA FLARM. Usa entrambi i tipi di connessione seriale Bluetooth
-    cercati dai software di navigazione. Per questo l&rsquo;app con cui voli già lo trova.
+    cercati dai software di navigazione. Per questo l&rsquo;app con cui voli già lo trova. <%= link_to_page "compare/apps", label: "Quali app mostrano il traffico" %>.
   </p>
   <p class="lede">Il Go invia anche la sua posizione GPS ogni secondo sulla stessa connessione Bluetooth. Prima del fix GPS, invia solo l&rsquo;ora UTC appena il suo ricevitore la conosce, segnata come priva di posizione. Se la tua app di navigazione usa il Go come fonte, riceve la posizione anche su un iPad senza GPS. <%= link_to_page "blog/gps-to-tablet", label: "Come il Go invia posizione e traffico al tuo tablet" %>.</p>
   <p class="lede">
@@ -38,7 +38,7 @@ updated_on: "2026-12-06"
     <li>Collegati senza abbinamento, codice o account</li>
     <li>Usa tre connessioni contemporaneamente</li>
     <li>Collegati tramite i profili Nordic UART o di tipo FLARM</li>
-    <li>Usa SDVFR Next, SkyDemon, ForeFlight e le altre app</li>
+    <li>Usa SDVFR Next, EasyVFR, SkyDemon e le <%= link_to_page "compare/apps", label: "altre app compatibili" %></li>
     <li>Il dispositivo conserva i tuoi ultimi voli</li>
     <li>Scaricali a terra tramite lo stesso collegamento</li>
   </ul>

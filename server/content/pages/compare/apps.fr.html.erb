@@ -1,0 +1,109 @@
+---
+title: "Applications de navigation compatibles avec skyBlip"
+nav_title: Applications de navigation
+slug: comparatif/applications
+description: "SDVFR Next, SkyDemon, EasyVFR, XCSoar, LK8000, ForeFlight : quelles applications de navigation affichent en Bluetooth le trafic d'un skyBlip Go ou Bravo."
+parent: compare
+updated_on: "2026-12-07"
+---
+
+<header class="page-hero">
+  <p class="kicker"><%= link_to_page "compare", label_type: :nav, class: "cta" %></p>
+  <h1>Quelles applications de navigation affichent le trafic skyBlip</h1>
+  <p class="page-hero-subtitle">Un Go ou un Bravo envoie son trafic en Bluetooth à l&rsquo;application avec laquelle vous volez déjà. Ce tableau dit, pour chaque type de trafic, quelles applications l&rsquo;affichent, testées par nous ou signalées par des pilotes. Nous voulons couvrir toutes les applications de navigation&nbsp;: écrivez-nous si la vôtre manque ou n&rsquo;est pas encore testée.</p>
+</header>
+
+<section id="table" class="band band--tint">
+  <h2 class="section-title">Les applications d&rsquo;un coup d&rsquo;œil</h2>
+  <div class="table-scroll">
+    <table class="compare systems-table">
+      <thead>
+        <tr><th scope="col">Application</th><th scope="col">ADS-L, d&rsquo;un Go</th><th scope="col">FLARM, d&rsquo;un Go</th><th scope="col">ADS-B, d&rsquo;un Bravo ou d&rsquo;un Tango</th><th scope="col">Mode S, d&rsquo;un Bravo ou d&rsquo;un Tango</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">SDVFR Next</th><td>Signalé comme fonctionnant <small>Par des pilotes</small></td><td>Signalé comme fonctionnant <small>Par des pilotes</small></td><td>Pas encore testé</td><td>Pas encore testé</td></tr>
+        <tr><th scope="row">EasyVFR&nbsp;4</th><td>Pas encore testé</td><td>Pas encore testé</td><td>Signalé comme fonctionnant <small>Par un pilote, décembre 2026</small></td><td>Pas encore testé</td></tr>
+        <tr><th scope="row">SkyDemon</th><td>Signalé comme fonctionnant <small>Par des pilotes</small></td><td>Signalé comme fonctionnant <small>Par des pilotes</small></td><td>Pas encore vu <small>Un pilote n&rsquo;en a vu aucun, décembre 2026</small></td><td>Devrait fonctionner</td></tr>
+        <tr><th scope="row">XCSoar</th><td>Fonctionne <small>Testé par nous</small></td><td>Fonctionne <small>Testé par nous</small></td><td>Pas encore testé</td><td>Pas encore testé</td></tr>
+        <tr><th scope="row">LK8000</th><td>Fonctionne <small>Testé par nous</small></td><td>Fonctionne <small>Testé par nous</small></td><td>Pas encore testé</td><td>Pas encore testé</td></tr>
+        <tr><th scope="row">VFRnav</th><td>Signalé comme fonctionnant <small>Par un pilote, novembre 2026</small></td><td>Signalé comme fonctionnant <small>Par un pilote, novembre 2026</small></td><td>Pas encore testé</td><td>Pas encore testé</td></tr>
+        <tr><th scope="row">SeeYou Navigator</th><td>Devrait fonctionner</td><td>Devrait fonctionner</td><td>Devrait fonctionner</td><td>Pas encore testé</td></tr>
+        <tr><th scope="row">Enroute Flight Navigation</th><td>Devrait fonctionner</td><td>Devrait fonctionner</td><td>Devrait fonctionner</td><td>Pas encore testé</td></tr>
+        <tr><th scope="row">XCTrack</th><td>Devrait fonctionner</td><td>Devrait fonctionner</td><td>Devrait fonctionner</td><td>Pas encore testé</td></tr>
+        <tr><th scope="row">ForeFlight</th><td>Ne se connecte pas</td><td>Ne se connecte pas</td><td>Ne se connecte pas</td><td>Ne se connecte pas</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td colspan="5">Le Go envoie le trafic ADS-L et FLARM au même format&nbsp;: une application qui affiche l&rsquo;un affiche l&rsquo;autre. Le Go et le Bravo envoient les avions en Mode&nbsp;S sans position à partir de la prochaine version du firmware. &laquo;&nbsp;Signalé comme fonctionnant&nbsp;&raquo; signifie qu&rsquo;un pilote nous a dit avoir vu le trafic, et que nous ne l&rsquo;avons pas encore vu nous-mêmes. &laquo;&nbsp;Devrait fonctionner&nbsp;&raquo; signifie que l&rsquo;application lit le trafic FLARM en Bluetooth pour d&rsquo;autres appareils, et que personne ne l&rsquo;a encore essayée avec skyBlip. Lu le 7 décembre 2026.</td></tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section id="why" class="band">
+  <h2 class="section-title">Ce qu&rsquo;il faut à une application pour afficher le trafic</h2>
+  <p>Le Go et le Bravo ont le Bluetooth et pas le Wi-Fi, qui consomme bien plus. Ils envoient le trafic comme le fait un FLARM, au format NMEA FLARM. Ils le proposent par les deux profils série Bluetooth que cherchent les applications, celui des appareils FLARM et Nordic UART.</p>
+  <p>Une application affiche le trafic skyBlip quand elle lit le trafic FLARM en Bluetooth. Une application qui ne prend le trafic qu&rsquo;en Wi-Fi, en GDL&nbsp;90 ou en NMEA FLARM sur une connexion réseau, ne peut pas se connecter à un Go ou à un Bravo. <%= link_to_page "blog/skyblip-softrf-stratux", label: "Pourquoi le Go n&rsquo;a pas de Wi-Fi".html_safe %>.</p>
+  <p>Le Go et le Bravo envoient aussi leur propre position GPS chaque seconde, qu&rsquo;une application peut utiliser sur une tablette sans GPS. Un Go accepte trois applications à la fois. <%= link_to_page "phone", label: "Connecter votre application" %>.</p>
+  <p>À partir de la prochaine version du firmware, un Go dans un Tango et un Bravo seul envoient aussi l&rsquo;avion en Mode&nbsp;S le plus proche de votre altitude qui n&rsquo;a pas de position ADS-B, comme un FLARM envoie une cible sans relèvement. L&rsquo;application sait que l&rsquo;avion est là, pas où il est. Chaque application l&rsquo;affiche à sa façon, et certaines seulement si un réglage est activé.</p>
+</section>
+
+<section id="apps" class="band band--tint">
+  <h2 class="section-title">Application par application</h2>
+  <div class="systems">
+    <article id="sdvfr-next" class="system">
+      <h3>SDVFR Next</h3>
+      <p>Des pilotes signalent que SDVFR Next affiche le trafic d&rsquo;un Go. Nous ne l&rsquo;avons pas encore testé nous-mêmes.</p>
+    </article>
+
+    <article id="easyvfr" class="system">
+      <h3>EasyVFR&nbsp;4</h3>
+      <p>En décembre 2026, un pilote a vu dans EasyVFR le trafic ADS-B de son Bravo, en Bluetooth. Nous ne l&rsquo;avons pas encore testé avec un Go.</p>
+    </article>
+
+    <article id="skydemon" class="system">
+      <h3>SkyDemon</h3>
+      <p>Dans Connectivity, ajoutez un appareil Bluetooth, choisissez le Go ou le Bravo, puis sélectionnez &laquo;&nbsp;NMEA (FLARM or GPS)&nbsp;&raquo;. FLARM donne les mêmes étapes pour son PowerFLARM. Des pilotes signalent que SkyDemon affiche le trafic d&rsquo;un Go. Nous ne l&rsquo;avons pas encore testé nous-mêmes. En décembre 2026, un pilote n&rsquo;a vu dans SkyDemon aucun trafic ADS-B de son Bravo, alors qu&rsquo;EasyVFR l&rsquo;affichait. Nous cherchons pourquoi avant d&rsquo;affirmer que cela fonctionne. SkyDemon affiche les avions en Mode&nbsp;S sans position quand il lit le format FLARM, comme avec un PowerFLARM.</p>
+    </article>
+
+    <article id="vfrnav" class="system">
+      <h3>VFRnav</h3>
+      <p>En novembre 2026, un pilote a vu au sol le trafic de son Go dans VFRnav, en Bluetooth. SoftRF cite aussi VFRnav pour son firmware du T-Echo. Nous ne l&rsquo;avons pas encore testé nous-mêmes.</p>
+    </article>
+
+    <article id="xcsoar" class="system">
+      <h3>XCSoar et LK8000</h3>
+      <p>Ces deux calculateurs de vol à voile lisent le flux de données FLARM, et tous deux lisent le niveau de batterie du Go. Dans XCSoar, choisissez le Go comme capteur Bluetooth, avec le pilote FLARM.</p>
+    </article>
+
+    <article id="should-work" class="system">
+      <h3>SeeYou Navigator, Enroute Flight Navigation et XCTrack</h3>
+      <p>Chacune lit le trafic FLARM en Bluetooth depuis d&rsquo;autres appareils. FLARM cite SeeYou Navigator et Enroute pour son PowerFLARM, et SoftRF cite Enroute et XCTrack pour son firmware du T-Echo. Dites-nous si vous en essayez une avec skyBlip.</p>
+    </article>
+
+    <article id="foreflight" class="system">
+      <h3>ForeFlight</h3>
+      <p>ForeFlight affiche le trafic FLARM du Sentry Plus, du SkyEcho&nbsp;2, et des appareils qui envoient du GDL&nbsp;90 ou du NMEA FLARM, un PowerFLARM passant par un module Wi-Fi. Sa page d&rsquo;assistance ne cite aucune connexion Bluetooth pour le trafic FLARM, et le guide de FLARM ne le connecte qu&rsquo;en Wi-Fi. Il ne peut pas se connecter à un Go ou à un Bravo. Le guide de FLARM ne donne aussi qu&rsquo;une connexion Wi-Fi pour Air Navigation Pro, Airmate et Helios Horizon.</p>
+    </article>
+  </div>
+</section>
+
+<section id="report" class="band">
+  <h2 class="section-title">Vous volez avec une autre application&nbsp;?</h2>
+  <p>Nous voulons que ce tableau couvre toutes les applications de navigation des pilotes. Écrivez à <%= mail_to Rails.configuration.x.contact_email %> avec l&rsquo;application, sa version, votre téléphone ou votre tablette, votre appareil skyBlip et le trafic que vous avez vu&nbsp;: ADS-L, FLARM, ADS-B ou Mode&nbsp;S. Nous ajoutons chaque résultat à ce tableau.</p>
+</section>
+
+<section id="sources" class="band band--tint">
+  <h2 class="section-title">D&rsquo;où viennent les faits</h2>
+  <ul>
+    <li>FLARM&nbsp;: le <a href="https://www.flarm.com/wp-content/uploads/2026/03/FTD-115-FLARM-Hub-EFB-Guide-v1.02.pdf">guide des applications de vol</a> pour les PowerFLARM Flex et Fusion, FTD-115 version 1.02.</li>
+    <li>ForeFlight&nbsp;: <a href="https://support.foreflight.com/hc/en-us/articles/360049494814-Does-ForeFlight-support-FLARM">Does ForeFlight support FLARM?</a>, mis à jour le 4 novembre 2024.</li>
+    <li>SkyDemon&nbsp;: <a href="https://www.skydemon.aero/start/connectivity">Connectivity</a>.</li>
+    <li>SoftRF&nbsp;: la page <a href="https://github.com/lyusupov/SoftRF/wiki/Badge-Edition">Badge Edition</a> pour le T-Echo.</li>
+  </ul>
+  <p>skyBlip Go et Bravo sont des aides non certifiées à la veille visuelle. Une application n&rsquo;affiche que le trafic que votre appareil reçoit.</p>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

@@ -1,10 +1,10 @@
 ---
-title: "Traffic in SDVFR, SkyDemon and ForeFlight"
+title: "Traffic in SDVFR, EasyVFR and SkyDemon"
 nav_title: Phone
-description: "See skyBlip Go traffic in SDVFR Next, SkyDemon or ForeFlight over Bluetooth. Three connections at once, with no pairing."
+description: "See skyBlip Go traffic in SDVFR Next, EasyVFR or SkyDemon over Bluetooth. Three connections at once, with no pairing."
 parent: guides
 share_image: radar
-updated_on: "2026-12-06"
+updated_on: "2026-12-07"
 ---
 
 <section>
@@ -20,7 +20,7 @@ updated_on: "2026-12-06"
   <p class="lede">
     <span class="mono">skyBlip Go+ 00012A</span>: the product, then the
     24-bit address it got when it was <%= link_to "activated", briefing_activation_path %>.
-    No pairing or code is needed. The Go sends traffic as a FLARM NMEA data stream. It supports both Bluetooth serial connection types that navigation software looks for, so the app you already fly with can find it.
+    No pairing or code is needed. The Go sends traffic as a FLARM NMEA data stream. It supports both Bluetooth serial connection types that navigation software looks for, so the app you already fly with can find it. <%= link_to_page "compare/apps", label: "Which apps show the traffic" %>.
   </p>
   <p class="lede">The Go also sends its GPS position over the same Bluetooth link once a second. Before its GPS fix, it sends the UTC time alone as soon as its receiver knows it, marked as having no position. Your navigation app can use it on an iPad without GPS when you fly with the Go as its source. <%= link_to_page "blog/gps-to-tablet", label: "How the Go supplies position and traffic to your tablet" %>.</p>
   <p class="lede">
@@ -35,7 +35,7 @@ updated_on: "2026-12-06"
     <li>Connect without pairing, a code or an account</li>
     <li>Use three connections at once</li>
     <li>Connect through Nordic UART or FLARM-style profiles</li>
-    <li>Use SDVFR Next, SkyDemon, ForeFlight and the rest</li>
+    <li>Use SDVFR Next, EasyVFR, SkyDemon and <%= link_to_page "compare/apps", label: "other compatible apps" %></li>
     <li>The device keeps your latest flights</li>
     <li>Download them over the same link on the ground</li>
   </ul>
