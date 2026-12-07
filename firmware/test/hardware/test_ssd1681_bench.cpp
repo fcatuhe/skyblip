@@ -17,6 +17,8 @@ constexpr parts::PanelId kFadingLot{
     {0xCA, 0xFE, 0x00, 0x16, 0x81, 0x00, 0x00, 0x00, 0x00, 0x00},
     true};
 
+constexpr parts::BottomLeftCorner kSquareCorner{27, 160};
+
 parts::Ssd1681Glass block_frame(int counter) {
     parts::Ssd1681Glass canvas;
     canvas.clear(true);
@@ -137,7 +139,7 @@ TEST_CASE("ssd1681: each bench drive ends its partial with its own update sequen
         REQUIRE(driver.ready(parts::Ssd1681::kReadyAfterFullMs));
         const size_t before = chip.sequences.size();
 
-        driver.prepare_drive(run.drive, 2000);
+        driver.prepare_drive(run.drive, kSquareCorner, 2000);
         for (int partial = 1; partial <= 2; partial++)
             driver.present_drive(block_frame(partial), run.drive, 2000 + partial * 1000);
         driver.finish_drive(run.drive, 5000);
@@ -165,7 +167,7 @@ TEST_CASE("ssd1681: the LilyGO drive writes its table and voltages and leaves 0x
     driver.begin();
     driver.present(block_frame(0), ports::Refresh::Full, 0);
 
-    driver.prepare_drive(parts::BenchDrive::Lilygo, 2000);
+    driver.prepare_drive(parts::BenchDrive::Lilygo, kSquareCorner, 2000);
     driver.present_drive(block_frame(1), parts::BenchDrive::Lilygo, 3000);
 
     for (const uint8_t opcode : {0x32, 0x3F, 0x03, 0x04, 0x2C}) {
@@ -184,7 +186,7 @@ TEST_CASE("ssd1681: a bench reset resets the chip and the next present is a full
     parts::Ssd1681 driver = driver_for(chip);
     driver.begin();
     driver.present(block_frame(0), ports::Refresh::Full, 0);
-    driver.prepare_drive(parts::BenchDrive::Lilygo, 2000);
+    driver.prepare_drive(parts::BenchDrive::Lilygo, kSquareCorner, 2000);
     const int resets = chip.reset_pulses;
     const size_t commands = chip.commands.size();
 

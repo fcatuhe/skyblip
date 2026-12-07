@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "hardware/parts/ssd1681/opcodes.h"
 #include "hardware/parts/ssd1681/ssd1681.h"
 
@@ -115,7 +117,8 @@ void Ssd1681::reset_bench() {
     glass_known_ = false;
 }
 
-void Ssd1681::prepare_drive(BenchDrive drive, uint32_t now_ms) {
+void Ssd1681::prepare_drive(BenchDrive drive, BottomLeftCorner undriven, uint32_t now_ms) {
+    scan_gates(first_gate_under(undriven));
     if (drive == BenchDrive::Split) {
         activate(kSequenceRailsOn, false, now_ms, 0);
         return;
@@ -145,9 +148,16 @@ void Ssd1681::present_drive(const ui::Canvas& canvas, BenchDrive drive, uint32_t
 }
 
 void Ssd1681::finish_drive(BenchDrive drive, uint32_t now_ms) {
-    if (drive != BenchDrive::Held && drive != BenchDrive::Split) return;
     if (refreshing_) abort_refresh();
+    scan_gates(kGlassHeight);
+    if (drive != BenchDrive::Held && drive != BenchDrive::Split) return;
     activate(kSequenceRailsOff, false, now_ms, 0);
+}
+
+int Ssd1681::first_gate_under(BottomLeftCorner corner) const {
+    const int gate =
+        rotation_ == GlassRotation::Degrees270 ? kGlassWidth - 1 - corner.right_x : corner.top_y;
+    return std::clamp(gate, 1, kGlassHeight);
 }
 
 bool Ssd1681::run_sequence(uint8_t sequence) {

@@ -25,6 +25,7 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
     static constexpr size_t kLutBytes = 153;
 
     static constexpr uint32_t kResetLowFloorUs = 10000;
+    static constexpr int kGates = parts::Ssd1681::kGlassHeight;
 
     void attach_clock(const ports::Clock& clock) { clock_ = &clock; }
 
@@ -70,6 +71,7 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
                 commands.push_back(byte);
                 if (programs_otp(byte)) otp_commands++;
                 data_index_ = 0;
+                if (byte == kSoftwareReset) scanned_gates = kGates;
                 if (byte == kWriteRam) ram.clear();
                 if (byte == kWriteRamPrevious) ram_previous.clear();
                 if (byte == kDeepSleep) {
@@ -100,6 +102,7 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
                     sequences.push_back(byte);
                     if (byte & kDisplay) last_full = !(byte & kLoadLutMode2);
                 }
+                if (pending_opcode_ == kDriverOutputControl) scan(byte);
                 if (pending_opcode_ == kBorderWaveform) border = byte;
                 if (pending_opcode_ == kWriteVcom) vcom = byte;
                 if (pending_opcode_ == kWriteTemperature && data_index_ < 2)
@@ -176,10 +179,14 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
     bool powered{true};
     bool rails_on{false};
     uint8_t border{0};
+    int scanned_gates{kGates};
+    std::array<int, kGates> gate_drives{};
     bool backlight{false};
     bool last_full{true};
 
    private:
+    static constexpr uint8_t kDriverOutputControl = 0x01;
+    static constexpr uint8_t kSoftwareReset = 0x12;
     static constexpr uint8_t kWriteTemperature = 0x1A;
     static constexpr uint8_t kReadTemperature = 0x1B;
     static constexpr uint8_t kWriteVcom = 0x2C;
@@ -206,6 +213,11 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
     static constexpr bool programs_otp(uint8_t opcode) {
         return opcode == 0x08 || opcode == 0x2A || opcode == 0x30 || opcode == 0x36 ||
                opcode == 0x37 || opcode == 0x38 || opcode == 0x39;
+    }
+
+    void scan(uint8_t byte) {
+        if (data_index_ == 0) mux_low_ = byte;
+        if (data_index_ == 1) scanned_gates = ((byte & 0x01) << 8 | mux_low_) + 1;
     }
 
     void load(uint8_t sequence) {
@@ -249,6 +261,7 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
         powered = true;
         rails_on = false;
         refresh_span_ms_ = 0;
+        scanned_gates = kGates;
         vcom = 0;
         temperature_ = {0x7F, 0xF0};
     }
@@ -259,9 +272,11 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
 
     void rasterise() {
         if (ram.size() < parts::Ssd1681::kGlassBytes) return;
+        const int gates = std::min(scanned_gates, kGates);
         uint8_t* out = panel_.data();
-        for (size_t i = 0; i < parts::Ssd1681::kGlassBytes; i++)
+        for (size_t i = 0; i < static_cast<size_t>(gates) * parts::Ssd1681::kGlassStride; i++)
             out[i] = static_cast<uint8_t>(~ram[i]);
+        for (int gate = 0; gate < gates; gate++) gate_drives[static_cast<size_t>(gate)]++;
     }
 
     const ports::Clock* clock_{nullptr};
@@ -275,6 +290,7 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
     bool reset_level_{true};
     uint64_t reset_low_since_us_{0};
     uint8_t pending_opcode_{0};
+    uint8_t mux_low_{0};
     size_t data_index_{0};
     std::array<uint8_t, 2> temperature_{0x7F, 0xF0};
     uint16_t crc_{0};

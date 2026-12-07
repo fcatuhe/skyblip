@@ -18,7 +18,11 @@ struct ScreenTestFrame {
     bool held{false};
 };
 
-constexpr int kScreenTestBlockX = 12;
+constexpr int kScreenTestReferenceX = 4;
+constexpr int kScreenTestReferenceY = 160;
+constexpr int kScreenTestReferenceSide = 24;
+
+constexpr int kScreenTestBlockX = kScreenTestReferenceX + kScreenTestReferenceSide + 4;
 constexpr int kScreenTestBlockY = 40;
 constexpr int kScreenTestBlockSide = 104;
 

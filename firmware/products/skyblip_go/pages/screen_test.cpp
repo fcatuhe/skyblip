@@ -12,10 +12,15 @@ constexpr int kKeepStillY = 178;
 constexpr int kVariantTextBytes = 24;
 constexpr int kPressY = kScreenTestBlockY + 2 * kScreenTestBlockSide / 3 + 4;
 
-int column_centre_x(const char* text, int scale) {
-    return kScreenTestBlockX + kScreenTestBlockSide +
-           (kGlassWidth - kScreenTestBlockX - kScreenTestBlockSide - text_width(text, scale)) / 2;
+int centre_x_from(int left, const char* text, int scale) {
+    return left + (kGlassWidth - left - text_width(text, scale)) / 2;
 }
+
+int column_centre_x(const char* text, int scale) {
+    return centre_x_from(kScreenTestBlockX + kScreenTestBlockSide, text, scale);
+}
+
+int line_centre_x(const char* text) { return centre_x_from(kScreenTestBlockX, text, kFrameScale); }
 }
 
 void draw_screen_test(ui::Canvas& canvas, const ScreenTestFrame& frame) {
@@ -23,6 +28,8 @@ void draw_screen_test(ui::Canvas& canvas, const ScreenTestFrame& frame) {
     draw_heading(canvas, kScreenTestTitle, Heading::Opened);
     canvas.rectangle(kScreenTestBlockX, kScreenTestBlockY, kScreenTestBlockSide,
                      kScreenTestBlockSide, true, true);
+    canvas.rectangle(kScreenTestReferenceX, kScreenTestReferenceY, kScreenTestReferenceSide,
+                     kScreenTestReferenceSide, true, true);
 
     char counter[kUint32Digits + 1]{};
     counter[format_unsigned(counter, static_cast<uint32_t>(frame.counter), kCounterDigits)] = 0;
@@ -40,9 +47,9 @@ void draw_screen_test(ui::Canvas& canvas, const ScreenTestFrame& frame) {
     written += format_string(variant + written, " ");
     written += format_string(variant + written, frame.name);
     variant[written] = 0;
-    canvas.draw_text(centred_x(variant, kFrameScale), kVariantY, variant, true, kFrameScale);
-    canvas.draw_text(centred_x(kScreenTestKeepStill, kFrameScale), kKeepStillY,
-                     kScreenTestKeepStill, true, kFrameScale);
+    canvas.draw_text(line_centre_x(variant), kVariantY, variant, true, kFrameScale);
+    canvas.draw_text(line_centre_x(kScreenTestKeepStill), kKeepStillY, kScreenTestKeepStill, true,
+                     kFrameScale);
 }
 
 }
