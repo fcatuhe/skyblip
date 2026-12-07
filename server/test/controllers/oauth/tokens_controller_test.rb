@@ -74,6 +74,15 @@ class OAuth::TokensControllerTest < ActionDispatch::IntegrationTest
     assert_equal "invalid_grant", response.parsed_body["error"]
   end
 
+  test "a code redeemed with another redirect_uri than the one it was sent to is refused, and stays unspent" do
+    code = approve(client_id: CLAUDE_CODE).fetch("code")
+
+    redeem code, client_id: CLAUDE_CODE, redirect_uri: "http://127.0.0.1:53682/elsewhere"
+    assert_equal "invalid_grant", response.parsed_body["error"]
+
+    assert redeem(code, client_id: CLAUDE_CODE).key?("access_token")
+  end
+
   test "a code redeemed after its minute is refused" do
     code = approve(client_id: CLAUDE_CODE).fetch("code")
 
@@ -92,6 +101,28 @@ class OAuth::TokensControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_not_equal tokens.fetch("refresh_token"), response.parsed_body.fetch("refresh_token")
+  end
+
+  test "a refresh token presented by another client is refused, and still rotates for its own" do
+    tokens = connect(client_id: CLAUDE_CODE)
+
+    post oauth_token_path, params: { grant_type: "refresh_token", refresh_token: tokens.fetch("refresh_token"), client_id: CODEX }
+    assert_equal "invalid_grant", response.parsed_body["error"]
+
+    post oauth_token_path, params: { grant_type: "refresh_token", refresh_token: tokens.fetch("refresh_token"),
+                                     client_id: CLAUDE_CODE }
+    assert_response :success
+  end
+
+  test "an access token renews nothing, and a refresh token opens no door at /admin/mcp" do
+    tokens = connect(client_id: CLAUDE_CODE)
+
+    post oauth_token_path, params: { grant_type: "refresh_token", refresh_token: tokens.fetch("access_token"),
+                                     client_id: CLAUDE_CODE }
+    assert_equal "invalid_grant", response.parsed_body["error"]
+
+    mcp "tools/list", token: tokens.fetch("refresh_token")
+    assert_response :unauthorized
   end
 
   test "a refresh token used twice revokes the connection" do
@@ -173,6 +204,18 @@ class OAuth::TokensControllerTest < ActionDispatch::IntegrationTest
                                        client_id: CLAUDE_CODE }
       assert_equal "invalid_grant", response.parsed_body["error"]
     end
+  end
+
+  test "a stranger gets 30 token requests a minute, then a 429 that says when to come back" do
+    30.times do
+      post oauth_token_path, params: { grant_type: "refresh_token", refresh_token: "guess", client_id: CLAUDE_CODE }
+      assert_equal "invalid_grant", response.parsed_body["error"]
+    end
+
+    post oauth_token_path, params: { grant_type: "refresh_token", refresh_token: "guess", client_id: CLAUDE_CODE }
+
+    assert_response :too_many_requests
+    assert_equal "60", response.headers["Retry-After"]
   end
 
   test "a grant type skyBlip does not take is refused" do
