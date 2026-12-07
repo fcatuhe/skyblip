@@ -18,7 +18,7 @@ module ActiveSupport
 
     fixtures :all
 
-    setup { ActionController::Base.cache_store.clear }
+    setup { [ ActionController::Base, ActionController::API ].each { it.cache_store.clear } }
 
     include Configuring
     include Caching

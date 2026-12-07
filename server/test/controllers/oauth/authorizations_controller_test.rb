@@ -130,6 +130,37 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "st4te", answer["state"]
   end
 
+  test "a plain PKCE challenge goes back to the agent as invalid_request" do
+    sign_in_as users(:francois)
+    vcr("oauth/claude.ai") do
+      get new_oauth_authorization_path(consent_query(client_id: CLAUDE_CODE, code_challenge: code_verifier,
+                                                     code_challenge_method: "plain"))
+    end
+
+    assert_equal "invalid_request", Rack::Utils.parse_query(URI(response.location).query)["error"]
+  end
+
+  test "a response type other than code goes back to the agent as unsupported_response_type" do
+    sign_in_as users(:francois)
+    vcr("oauth/claude.ai") do
+      get new_oauth_authorization_path(consent_query(client_id: CLAUDE_CODE, response_type: "token"))
+    end
+
+    assert_equal "unsupported_response_type", Rack::Utils.parse_query(URI(response.location).query)["error"]
+  end
+
+  test "approving a token for another resource goes back to the agent as invalid_target, and grants nothing" do
+    sign_in_as users(:francois)
+    vcr("oauth/claude.ai") do
+      post oauth_authorization_path, params: consent_query(client_id: CLAUDE_CODE, resource: "https://elsewhere.example/mcp")
+    end
+
+    answer = Rack::Utils.parse_query(URI(response.location).query)
+    assert_equal "invalid_target", answer["error"]
+    assert_nil answer["code"]
+    assert_empty OAuth::Grant.all
+  end
+
   test "a scope skyBlip does not grant goes back to the agent as invalid_scope" do
     sign_in_as users(:francois)
     vcr("oauth/claude.ai") do

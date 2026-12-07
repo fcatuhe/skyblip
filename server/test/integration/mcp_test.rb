@@ -71,6 +71,18 @@ class McpTest < ActionDispatch::IntegrationTest
     assert_not Event.exists?(name: "error.reported")
   end
 
+  test "an agent gets 300 calls a minute, then a 429 that says when to come back" do
+    300.times do
+      mcp "ping"
+      assert_response :success
+    end
+
+    mcp "ping"
+
+    assert_response :too_many_requests
+    assert_equal "60", response.headers["Retry-After"]
+  end
+
   private
     def mcp(method, params = {}, token: nil)
       post mcp_path, params: { jsonrpc: "2.0", id: 1, method:, params: }.to_json,
