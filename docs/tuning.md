@@ -320,6 +320,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kReceiverParkCeilingMs` | `(parts::lr2021::kCommandBusyCeilingUs + parts::lr2021::kBootBusyCeilingUs + parts::lr2021::kSleepSettleUs) / 1000` | milliseconds | Ceiling |
 | `kTransponderForgetMs` | 30000 (30 s) | milliseconds | Forget |
 | `kAltitudeMaxAgeMs` | `kTransponderForgetMs` = 30000 (30 s) | milliseconds | MaxAge |
+| `kBearinglessSettleMs` | 5000 (5 s) | milliseconds | Settle |
 
 ## `firmware/products/skyblip_bravo/services`
 
@@ -329,7 +330,6 @@ period are four different things that all read as "a delay" in conversation:
 | `kHealthPeriodMs` | 1000 (1 s) | milliseconds | Period |
 | `kAcceptanceWindowMs` | 60000 (1 min) | milliseconds | Window |
 | `kCallMaxAgeMs` | 3000 (3 s) | milliseconds | MaxAge |
-| `kBearinglessSettleMs` | 5000 (5 s) | milliseconds | Settle |
 
 ## `firmware/products/skyblip_go`
 

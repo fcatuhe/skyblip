@@ -1,5 +1,8 @@
 #include "products/skyblip_bravo/transponders.h"
 
+#include "products/skyblip_bravo/settings.h"
+#include "protocols/adsl/packet.h"
+
 namespace skyblip::bravo {
 
 namespace {
@@ -45,6 +48,14 @@ void Transponders::age_out(uint32_t now_ms) {
     for (Transponder& transponder : transponders_)
         if (transponder.used && now_ms - transponder.heard_ms > kTransponderForgetMs)
             transponder = Transponder{};
+}
+
+bool Transponders::bearingless(const Transponder& transponder, uint32_t aircraft_address,
+                               const traffic::TrafficTable& placed, uint32_t now_ms) {
+    return aircraft_address != kAircraftAddressUnset && transponder.address != aircraft_address &&
+           altitude_fresh(transponder, now_ms) &&
+           now_ms - transponder.admitted_ms >= kBearinglessSettleMs &&
+           placed.find(adsl::kAddressTableIcao, transponder.address) < 0;
 }
 
 int Transponders::count() const {
