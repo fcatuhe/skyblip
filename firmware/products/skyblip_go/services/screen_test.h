@@ -60,7 +60,7 @@ class ScreenTest {
     };
 
     void read_registers(uint32_t now_ms);
-    void load_at(int temperature, uint32_t now_ms);
+    void load_at(int temperature);
     void after_load(uint32_t now_ms);
     void check_crc(uint32_t now_ms);
     void begin_variant(Glass& glass, uint32_t now_ms);

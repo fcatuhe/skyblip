@@ -175,6 +175,28 @@ TEST_CASE(
 }
 
 TEST_CASE(
+    "screen test: a table that runs past the busy ceiling reads as timed out, though its load "
+    "held the loop before the refresh started") {
+    ScreenRig rig;
+    rig.chip.cold_table_ms_per_celsius = 200;
+    arm_screen_test(rig);
+    constexpr uint32_t kLoadHeldMs = 200;
+    for (int i = 0; i < 3000; i++) {
+        rig.now_ms += kTickMs;
+        rig.clock.set_milliseconds(rig.now_ms + kLoadHeldMs);
+        rig.screen.tick(rig.now_ms);
+    }
+
+    const auto loads = queued_as<diagnostics::PanelLoad>(rig.recorder);
+    REQUIRE(loads.size() >= 2);
+    for (int i = 0; i < 2; i++) {
+        CAPTURE(i);
+        CHECK(loads[i].timed_out);
+        CHECK(loads[i].refresh_ms >= parts::Ssd1681::kBusyTimeoutMs);
+    }
+}
+
+TEST_CASE(
     "screen test: a test halted while a load's refresh runs still records that load, untimed") {
     ScreenRig rig;
     arm_screen_test(rig);

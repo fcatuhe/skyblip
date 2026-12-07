@@ -58,7 +58,7 @@ void ScreenTest::tick(Glass& glass, uint32_t now_ms) {
     switch (phase_) {
         case Phase::Idle: return;
         case Phase::Registers: read_registers(now_ms); return;
-        case Phase::Loads: load_at(temperature_, now_ms); return;
+        case Phase::Loads: load_at(temperature_); return;
         case Phase::WaitLoad:
             if (panel_->ready(now_ms)) after_load(now_ms);
             return;
@@ -132,7 +132,7 @@ void ScreenTest::read_registers(uint32_t now_ms) {
     phase_ = Phase::Loads;
 }
 
-void ScreenTest::load_at(int temperature, uint32_t now_ms) {
+void ScreenTest::load_at(int temperature) {
     const parts::LutMode mode = kLoadedModes[mode_];
     const parts::WaveformLoad load =
         panel_->load_waveform(celsius_of(temperature), mode, context_.roles.clock);
@@ -145,8 +145,8 @@ void ScreenTest::load_at(int temperature, uint32_t now_ms) {
     load_.sensed = load.sensed;
     load_.settled = load.settled;
     load_.answered = load.answered;
-    panel_->run_loaded_table(mode, now_ms);
     activated_ms_ = context_.roles.clock.milliseconds();
+    panel_->run_loaded_table(mode, activated_ms_);
     phase_ = Phase::WaitLoad;
 }
 
