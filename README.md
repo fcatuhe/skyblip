@@ -40,7 +40,7 @@ Bravo receives ADS-B directly at 1090 MHz. It detects Mode S transponders too, b
 - **Shows where to look.** Your track points up. Each symbol shows whether traffic is above, level with you or below. Its line shows where it will be in a minute if it holds its track.
 - **Flashes on the side of the traffic.** When traffic is within 3 km horizontally and 300 m vertically, the quarter of the screen facing it flashes.
 - **Broadcasts your position every second.** ADS-L works directly between aircraft, with no mobile network.
-- **Shares the same traffic over Bluetooth.** See it in SDVFR Next, SkyDemon, ForeFlight and other compatible apps.
+- **Shares the same traffic over Bluetooth.** See it in SDVFR Next, EasyVFR, SkyDemon and [other compatible apps](https://skyblip.eu/compare/apps).
 
 <br clear="right">
 
@@ -79,6 +79,7 @@ A doc's file name is lowercase kebab-case, as `docs/adsl-conformance.md`. Only a
 - [`docs/behavior.md`](docs/behavior.md) lists the main claims the firmware makes about itself, straight from the host test suite that checks them. It links one page per area of the tree, under [`docs/behavior/`](docs/behavior), with every claim under the test file that checks it. It is generated, so it cannot describe a behavior that stopped being true.
 - [`docs/adsl-conformance.md`](docs/adsl-conformance.md) lists each clause of ADS-L 4 SRD-860 Issue 2 in the specification's order, with the cases that pass and the reasons for skips. It is the test report the ADS-L declaration of conformity attaches ([skyblip.eu/ads-l/conformity](https://skyblip.eu/ads-l/conformity)). [`docs/adsb-conformance.md`](docs/adsb-conformance.md) reports the same evidence for the receive-side clauses of RTCA DO-260B draft 4.2 that the Bravo suite reads.
 - [`docs/tuning.md`](docs/tuning.md) lists every number that behavior is tuned by, with the line of source that justifies it. It is generated too, from the constants themselves.
+- [`docs/navigation-apps.md`](docs/navigation-apps.md) records what each navigation app's maker says about reading traffic over Bluetooth, and what we and pilots saw in each app. It is the evidence behind [skyblip.eu/compare/apps](https://skyblip.eu/compare/apps).
 
 ### Building
 

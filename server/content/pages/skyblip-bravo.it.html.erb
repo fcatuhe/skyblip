@@ -9,14 +9,14 @@ product:
   currency: EUR
   image: pages/skyblip-bravo/seeed-x1.avif
 description: "Bravo rileva i transponder Mode S e ADS-B. Invia il traffico ADS-B alla tua app di navigazione o al radar del Go."
-updated_on: "2026-12-06"
+updated_on: "2026-12-07"
 ---
 
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
   <h1>Vedi il traffico ADS-B nella tua app di navigazione</h1>
-  <p class="page-hero-subtitle">skyBlip Bravo rileva i transponder Mode S e ADS-B. Invia il traffico ADS-B via Bluetooth a un&rsquo;app di navigazione compatibile come SDVFR o SkyDemon. Il MeshTracker X1 non ha schermo. In volo emette un suono e vibra se il traffico fa scattare un avviso.</p>
+  <p class="page-hero-subtitle">skyBlip Bravo rileva i transponder Mode S e ADS-B. Invia il traffico ADS-B via Bluetooth a un&rsquo;app di navigazione compatibile come SDVFR, EasyVFR o SkyDemon. Il MeshTracker X1 non ha schermo. In volo emette un suono e vibra se il traffico fa scattare un avviso.</p>
   <figure class="hero-figure">
     <%= pages_image_tag "seeed-x1.avif", alt: "Il Seeed SenseCAP MeshTracker X1, un dispositivo nero grande come una tessera, con un pulsante verde." %>
     <figcaption class="pair-caption">Foto: Seeed Studio.</figcaption>
@@ -60,7 +60,7 @@ updated_on: "2026-12-06"
     </details>
     <details>
       <summary>Quali app mostrano il suo traffico?</summary>
-      <p>Le app di navigazione che leggono il traffico via Bluetooth, come SDVFR Next e SkyDemon. Se è abbinato a un Go, il traffico compare invece sul radar del Go, che lo inoltra alle tue app.</p>
+      <p>Le app di navigazione che leggono il traffico via Bluetooth, come SDVFR Next, EasyVFR e SkyDemon. Se è abbinato a un Go, il traffico compare invece sul radar del Go, che lo inoltra alle tue app. <%= link_to_page "compare/apps", label: "App di navigazione compatibili" %>.</p>
     </details>
     <details>
       <summary>Anche Bravo fornisce una posizione GPS al mio tablet?</summary>

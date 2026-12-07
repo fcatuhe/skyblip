@@ -1,0 +1,108 @@
+# Navigation apps
+
+This file records what we know about each navigation app that could show skyBlip traffic: what the app's maker says, what other device makers say, and what we or pilots saw. It is the evidence behind [skyblip.eu/compare/apps](https://skyblip.eu/compare/apps) (`server/content/pages/compare/apps*.html.erb`). Change the page only after you add the fact here, with its source and the date you read it.
+
+## What skyBlip sends
+
+- Go and Bravo have Bluetooth LE and no Wi-Fi.
+- Both expose two serial GATT services: HM-10, service `FFE0` with characteristic `FFE1`, the one FLARM devices use, and Nordic UART `6E400001-B5A3-F393-E0A9-E50E24DCCA9E` (`firmware/hardware/platform/zephyr/link_gatt.cpp`). They advertise `FFE0` (`link_advertising.cpp`).
+- The stream is FLARM's data port format: `$GPRMC`, `$GPGGA`, `$PFLAU`, `$PFLAA`, `$PGRMZ` with a barometer, and `$LK8EX1` (`docs/adsl-nmea-proposal.md`, "The stack today").
+- An ADS-B target's `$PFLAA` ends with `,0,1,`: NoTrack 0 and Source 1, with RSSI empty or set. ADS-L, FLARM and uplink targets keep the 11 fields (#175, `firmware/core/protocol/nmea_out.cpp`).
+- `$PFLAA` positions are relative to our own fix, so with no fix no target is sent.
+- A Mode S transponder with no ADS-B position goes out as a FLARM non-directional `$PFLAA`: the nearest in height within 610 m, at a fixed 7408 m in RelativeNorth, RelativeEast empty, Source 6, AlarmLevel 0 (#719).
+- A Go accepts three connections at once.
+
+An app can show skyBlip traffic only if it reads FLARM NMEA over Bluetooth LE. An app that reads GDL 90, or FLARM NMEA over Wi-Fi only, cannot.
+
+## Status by app
+
+Read on 7 December 2026 unless a line says otherwise. "Tested by us" means François tested it. "Reported" means a pilot told us and we have not confirmed it, so the site says "Reported to work". The EFB test matrix for Bravo alone is #182, the paired one #198.
+
+| App | Bluetooth LE FLARM NMEA | ADS-L, Go | FLARM, Go | ADS-B, Bravo or Tango | Mode S, Bravo or Tango | Evidence |
+|---|---|---|---|---|---|---|
+| SDVFR Next | yes | reported by pilots | reported by pilots | not tested | not tested | pilot reports to François, not recorded here yet |
+| EasyVFR 4 | yes, per one pilot | not tested | not tested | reported by one pilot | not tested | Frank Toorenburg's email |
+| SkyDemon | yes | reported by pilots | reported by pilots | not seen by one pilot, open | should work | FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170, Frank Toorenburg's email |
+| XCSoar | yes | works, tested by us | works, tested by us | not tested | not tested | FLARM FTD-115, XCSoar source |
+| LK8000 | yes, on HM-10 | works, tested by us | works, tested by us | not tested | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md` |
+| VFRnav | yes | reported by one pilot, on the ground | same | not tested | not tested | zx900ee on ULforum.de, SoftRF wiki |
+| SeeYou Navigator | yes | should work | should work | should work | not tested | FLARM FTD-115 |
+| Enroute Flight Navigation | yes | should work | should work | should work | not tested | FLARM FTD-115, SoftRF wiki |
+| XCTrack | yes | should work | should work | should work | not tested | SoftRF wiki |
+| ForeFlight | no | does not connect | does not connect | does not connect | does not connect | ForeFlight support, FLARM FTD-115 |
+| Air Navigation Pro | Wi-Fi TCP only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
+| Airmate | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
+| Helios Horizon | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
+
+A Go sends ADS-L and FLARM targets with the same 11-field `$PFLAA`, so an app that draws one draws the other. Mode S targets with no position go out as FLARM non-directional `$PFLAA`, with RelativeEast empty, Source 6 and no alarm, from a Go in a Tango or a Bravo alone (#719, merged 7 December 2026, not in 0.8.2). The site says "from the next firmware release" until it ships.
+
+To do: test SDVFR Next and SkyDemon with a Go ourselves, and record the pilot reports for both with their links. Confirm the device François used for the XCSoar and LK8000 tests.
+
+## Sources
+
+### FLARM, EFB guide FTD-115 version 1.02
+
+[FTD-115 v1.02](https://www.flarm.com/wp-content/uploads/2026/03/FTD-115-FLARM-Hub-EFB-Guide-v1.02.pdf), revised 19 March 2026, covers the PowerFLARM Flex and Fusion. It sends the FLARM ICD over BLE on `FFE0`/`FFE1` for iOS and Android, the FLARM ICD over Wi-Fi on TCP port 2000 or a WebSocket, and GDL 90 over Wi-Fi on UDP port 4000. "FLARM-specific messages are not included" in GDL 90. Hub 1.80 and later support BLE only, not Bluetooth Classic. Only one BLE connection is possible at a time.
+
+Per app:
+
+- Air Navigation Pro: Wi-Fi, traffic source "FLARM [...]", 10.10.10.10 port 2000.
+- Airmate: Wi-Fi, "ADS-B Device", GDL 90.
+- Enroute: BLE, traffic source Bluetooth LE, protocol NMEA. Also Wi-Fi GDL 90 on UDP 4000.
+- EasyVFR: Wi-Fi, "GDL90 Stratux [...]". No BLE line.
+- ForeFlight: Wi-Fi, GDL 90 with auto-discovery. Bluetooth Classic listed as legacy only. No BLE line.
+- Helios Horizon: Wi-Fi, "Stratux or Compatible GDL90 Device".
+- SeeYou Navigator: BLE, add a FLARM device under Devices, enable the FLARM layer.
+- SkyDemon: BLE, "Add Bluetooth Device under Connectivity: Select FLARM device", then "NMEA (FLARM or GPS)". Also Wi-Fi as "GDL90 Compatible Device".
+- XCSoar: BLE, port is the device name as "BLE sensor", driver FLARM. Also Wi-Fi TCP client on port 2000.
+
+### ForeFlight
+
+[Does ForeFlight support FLARM?](https://support.foreflight.com/hc/en-us/articles/360049494814-Does-ForeFlight-support-FLARM), updated 4 November 2024. It names four FLARM paths:
+
+- Sentry Plus, from ForeFlight 14.5, with a FLARM decoding licence.
+- uAvionix SkyEcho 2, in Europe, from 11.5, with a FLARM decoding licence.
+- "FLARM via NMEA or GDL90". From 11.7, FLARM traffic "can be received via the GDL90 protocol (Europe only) or FLARM NMEA messages. Supported FLARM messages include PFLAU and PFLAA for traffic and GPRMC, GPGGA, and GPGSA for GPS. An adapter may be needed to convert NMEA data for compatibility with the iPad."
+- PowerFLARM "through the air-avionics air-connect WiFi module when hosted at IP address 192.168.1.1 on TCP Port 2000".
+
+It names no Bluetooth path for FLARM traffic. [FLARM NMEA Support](https://foreflight.com/enhancements/flarm-nmea-support), August 2019, release 11.7, says "Third-party devices that deliver FLARM traffic information via the NMEA protocol can now display that traffic" and names no transport. ForeFlight's GDL 90 extension specifies UDP port 4000 ([foreflight.com/connect/spec](https://www.foreflight.com/connect/spec/)). Cloudflare blocks the support site to `curl`, so read it in a browser.
+
+Conclusion: ForeFlight cannot take traffic from a Go or a Bravo. We removed it from the site on 7 December 2026.
+
+### SkyDemon
+
+- [Connectivity](https://www.skydemon.aero/start/connectivity): "In 2024 we built Bluetooth LE capabilities into SkyDemon, enabling stable wireless connectivity to a wide range of cockpit avionics that support RS232 communication." For traffic, "SkyDemon connects to most of these devices via WiFi". It names FLARM devices as receiving "FLARM data and many devices receive ADS-B data too". It says nothing about ADS-B in `$PFLAA` over Bluetooth.
+- SkyDemon forum [topic 32592](http://forums.skydemon.aero/PrintTopic32592.aspx), December 2020: SkyDemon rejects a `$PFLAA` IDType of 3 with "Unexpected GPS data". It accepts 0, 1 and 2. Tim Dawson of SkyDemon, 16 December 2020: "If we encountered a 3 we would indeed abort the connection" (quoted in #175). Our `address_mapping_table_to_id_type` never sends 0 or 3 (`firmware/test/core/test_nmea_out.cpp`).
+- SkyDemon forum [topic 33170](http://forums.skydemon.aero/PrintTopic33170.aspx), 2021: with a PowerFLARM Fusion as a GDL 90 device, SkyDemon shows FLARM and ADS-B targets but no bearingless Mode S ones. Those need the FLARM protocol.
+- The GA/TAS tracker sends `,<NoTrack>,<Source>,` on every `$PFLAA`, and its README says SkyDemon was tested in flight over Bluetooth and Wi-Fi NMEA (rvt/openace, cited in #175).
+
+Open: Frank Toorenburg saw no ADS-B traffic from his Bravo in SkyDemon on 7 December 2026, while EasyVFR showed it (Hangar topic 235). He sent a photo of a SkyDemon screen that Hangar did not keep. Possible causes, none checked: SkyDemon drops targets with Source 1, the connection was set up as another device type, or Bravo had no fix. The Bravo page keeps SkyDemon. `compare/apps` says "Not seen yet" until this is settled.
+
+### EasyVFR 4
+
+- Frank Toorenburg, email of 7 December 2026: Bravo's ADS-B shows in EasyVFR, and "in their manual they confirm that they support ADSB over BLE". We have not found that manual page.
+- [Why does EasyVFR not use Bluetooth/PowerFLARM?](https://support.easyvfr4.aero/help/why-does-easyvfr-not-use-bluetooth-powerflarm), updated 10 August 2023: "At this moment we don't have the resources to get the extremely expensive licenses from Apple to use Bluetooth in our app." Frank's report contradicts it, so the article is likely out of date.
+- [Remote tuning of your VHF Radio via bluetooth or wifi](https://support.easyvfr4.aero/help/remote-tuning-of-your-vhf-radio), and the 4.6.15 RC3 release of 23 December 2025, "Bluetooth Radio Tuning": EasyVFR has used Bluetooth since late 2025.
+- [Connectivity](https://easyvfr4.aero/features/connectivity/) compares Wi-Fi receivers only: SkyEcho 2, Stratux, PilotAware Rosetta, PowerMouse+, Neurone, Dynon DRX, Stratus 3 and iLevil.
+
+Cloudflare blocks the EasyVFR sites to `curl`, so read them in a browser.
+
+### VFRnav
+
+zx900ee on [ULforum.de](https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/11270_ads-l-auf-hardware-ab-68-eur-open-source-feedback-willkommen#post_176072), 29 November 2026, after testing a Go on the ground: "Die Verkehrsdaten können via BT an ein Tablet etc. übertragen werden und dort entsprechend in der moving map dargestellt werden (mit VFRnav hat es funktioniert, andere Apps habe ich nicht getestet)".
+
+### SoftRF
+
+The [Badge Edition](https://github.com/lyusupov/SoftRF/wiki/Badge-Edition) page lists the apps known to work with a T-Echo over Bluetooth LE, which sends NMEA on HM-10 and Nordic UART: XCSoar, LK8000, FlySkyHy, XCTrack, Enroute Flight Navigation, VFRnav and SkyTraffic Radar. It does not say which service each app uses.
+
+### XCSoar
+
+`src/Device/Driver/FLARM/StaticParser.cpp` reads NoTrack, Source and RSSI whenever they are present, with no version check, and reads a missing Source as FLARM (#175). The generic parser reads all six of our sentence types whatever driver the pilot selects (`docs/adsl-nmea-proposal.md`).
+
+### Enroute Flight Navigation
+
+`processFLARMMessagePFLAA` reads the first 11 fields and ignores the rest (#175).
+
+### ADSBee
+
+PantsForBirds/adsbee pull requests [#410](https://github.com/PantsForBirds/adsbee/pull/410) and [#411](https://github.com/PantsForBirds/adsbee/pull/411) add FLARM NMEA over BLE to an ADS-B receiver. They list SkyDemon, SeeYou Navigator, LK8000 and XCTrack as supporting it per FTD-115, all "not tested", and ForeFlight and Garmin Pilot as GDL 90 over Wi-Fi only.

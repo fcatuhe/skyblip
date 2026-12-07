@@ -10,7 +10,7 @@
       <div>
         <h2><%= t "footer.choose" %></h2>
         <ul>
-          <% %w[skyblip-go features skyblip-bravo skyblip-tango compare buy].each do |slug| %>
+          <% %w[skyblip-go features skyblip-bravo skyblip-tango compare compare/apps buy].each do |slug| %>
             <li><%= link_to_page slug, label_type: :nav %></li>
           <% end %>
         </ul>

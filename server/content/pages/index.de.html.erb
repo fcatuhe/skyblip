@@ -1,7 +1,7 @@
 ---
 title: "Flugverkehr in Ihrer Nähe, im Taschenformat"
 description: "Senden Sie Ihre Position per ADS-L und sehen Sie ADS-L- und FLARM-Verkehr mit skyBlip Go. Ab 68 €, ohne Abo."
-updated_on: "2026-12-06"
+updated_on: "2026-12-07"
 ---
 
 <% content_for :stylesheets, area_stylesheet_link_tags("simulator") %>
@@ -89,7 +89,7 @@ updated_on: "2026-12-06"
   <div class="feature feature--reverse">
     <div>
       <h3>Flugverkehr <span class="highlight">in Ihrer App</span>.</h3>
-      <p>Per Bluetooth erscheint der Verkehr in SDVFR Next, SkyDemon, ForeFlight und anderen Apps.</p>
+      <p>Per Bluetooth erscheint der Verkehr in SDVFR Next, EasyVFR, SkyDemon und <%= link_to_page "compare/apps", label: "anderen kompatiblen Apps" %>.</p>
     </div>
     <figure class="shot shot--photo shot--app">
       <%= pages_image_tag "sdvfr-next-traffic.avif", alt: "SDVFR Next: Auf der Karte erscheint der von skyBlip Go empfangene Verkehr. Bei jedem Luftfahrzeug steht sein Rufzeichen." %>
