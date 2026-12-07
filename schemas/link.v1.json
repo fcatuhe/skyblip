@@ -70,7 +70,8 @@
         {"name": "charged", "number": 14, "type": "boolean"},
         {"name": "screen_test", "number": 15, "type": "enum", "enum": "screen_test"},
         {"name": "aircraft_revision", "number": 16, "type": "unsigned"},
-        {"name": "screen_reference", "number": 17, "type": "boolean"}
+        {"name": "screen_reference", "number": 17, "type": "boolean"},
+        {"name": "screen_drives", "number": 18, "type": "unsigned"}
       ]
     },
     {

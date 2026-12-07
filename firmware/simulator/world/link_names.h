@@ -499,6 +499,7 @@ inline constexpr Key kStatusKeys[] = {
     {"screen_test", 15, Type::Enum, &kScreenTest, 0, false},
     {"aircraft_revision", 16, Type::Unsigned, nullptr, 0, false},
     {"screen_reference", 17, Type::Boolean, nullptr, 0, false},
+    {"screen_drives", 18, Type::Unsigned, nullptr, 0, false},
 };
 
 inline constexpr Key kTimingKeys[] = {
@@ -940,7 +941,7 @@ inline constexpr Frame kFrames[] = {
     {"config", 2, events::Endpoint::Config, Sender::Unit, kConfigKeys, 29},
     {"defaults", 3, events::Endpoint::Config, Sender::Both, kConfigKeys, 29},
     {"set", 4, events::Endpoint::Config, Sender::Host, kConfigKeys, 29},
-    {"status", 5, events::Endpoint::Config, Sender::Both, kStatusKeys, 17},
+    {"status", 5, events::Endpoint::Config, Sender::Both, kStatusKeys, 18},
     {"timing", 6, events::Endpoint::Config, Sender::Both, kTimingKeys, 16},
     {"flash", 7, events::Endpoint::Config, Sender::Both, kFlashKeys, 9},
     {"radio", 8, events::Endpoint::Config, Sender::Both, kDiagnosticsKeys, 98},

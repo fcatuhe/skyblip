@@ -151,8 +151,8 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "screen test: every status that names a step says the Go draws the reference square, and the "
-    "status after the test says neither") {
+    "screen test: every status that names a step says the Go draws the reference square and runs "
+    "7 drives, and the status after the test says neither") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
@@ -166,6 +166,7 @@ TEST_CASE(
         const bool step = !field(status, "screen_test").empty();
         named += step ? 1 : 0;
         CHECK(field(status, "screen_reference") == (step ? "true" : ""));
+        CHECK(field(status, "screen_drives") == (step ? "7" : ""));
     }
     CHECK(named > 0);
     CHECK(field(statuses(rig).back(), "screen_reference").empty());

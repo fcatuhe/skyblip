@@ -28,6 +28,11 @@ test('status says whether the screen test draws the reference square, and no fir
   assert.equal(statusOf({ command: 'status', flight: 'ground', screen_test: 'held' }).screenReference, false);
 });
 
+test('status says how many drives the screen test runs, and nothing on firmware that does not count them', () => {
+  assert.equal(statusOf({ command: 'status', flight: 'ground', screen_test: 'held', screen_drives: 7 }).screenDrives, 7);
+  assert.equal(statusOf({ command: 'status', flight: 'ground', screen_test: 'held' }).screenDrives, null);
+});
+
 test('status names why a Go does not transmit in the words its glass draws', () => {
   assert.equal(statusOf({ command: 'status', flight: 'airborne', no_tx: 'pps' }).noTx, 'pps');
   assert.equal(noTxMark(statusOf({ command: 'status', no_tx: 'pps' })), 'NO TX PPS');

@@ -634,6 +634,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "screen_reference",
           "number": 17,
           "type": "boolean"
+        },
+        {
+          "name": "screen_drives",
+          "number": 18,
+          "type": "unsigned"
         }
       ]
     },
