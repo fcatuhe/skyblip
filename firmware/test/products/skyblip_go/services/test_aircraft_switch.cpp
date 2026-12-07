@@ -143,6 +143,19 @@ TEST_CASE("aircraft switch: the radar names the aircraft in use while on the gro
     CHECK(glass_reads(go, "F-JXYZ", 1));
 }
 
+TEST_CASE("aircraft switch: the radar says NO AIRCRAFT while the one in use has no name" *
+          doctest::test_suite("main")) {
+    Rig go;
+    REQUIRE(go.setup() == Status::Ok);
+    REQUIRE_FALSE(go::aircraft_identified(go.settings().flown()));
+    go.seconds(5, 0, 500);
+    REQUIRE(go.state().flight.confirmed_state == flight::FlightState::Ground);
+    go.long_touch();
+    go.run_for(3000);
+    CHECK(glass_reads(go, go::kNoAircraftName, 1));
+    CHECK_FALSE(glass_reads(go, go::kNewAircraftName, 1));
+}
+
 TEST_CASE("aircraft switch: Briefing's USE asks the pilot with an aircraft card" *
           doctest::test_suite("main")) {
     Rig go;

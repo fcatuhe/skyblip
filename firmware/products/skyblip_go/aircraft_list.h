@@ -12,6 +12,9 @@ namespace skyblip::go {
 constexpr int kAircraftNameCells = 12;
 constexpr size_t kAircraftNameBytes = kAircraftNameCells + 1;
 constexpr const char* kNewAircraftName = "NEW";
+constexpr const char* kNoAircraftName = "NO AIRCRAFT";
+
+bool aircraft_identified(const Aircraft& aircraft);
 
 int aircraft_name(char* out, const Aircraft& aircraft, int cells = kAircraftNameCells);
 
