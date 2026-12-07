@@ -22,6 +22,12 @@ class Unit < ApplicationRecord
 
   scope :newest_seen_first, -> { order(updated_at: :desc, id: :desc) }
 
+  def self.panels
+    where.not(panel: nil).pluck(:panel, :panel_vcoms).group_by(&:first).map do |panel, rows|
+      { panel:, units: rows.size, vcoms: rows.flat_map(&:last).uniq.sort }
+    end.sort_by { [ -it[:units], it[:panel] ] }
+  end
+
   def self.with_slug(slug)
     if (serial = slug.to_s[/\Ago-#{format("%02x", MANUFACTURER_PREFIX)}(\h{4})\z/, 1])
       where(serial: serial.hex)
@@ -78,6 +84,14 @@ class Unit < ApplicationRecord
       firmwares.create!(version:, release:, variant:, source:, track:, bootloader:, created_at: at, updated_at: at)
     end
   end
+
+  def record_panel(bytes)
+    read = Unit::Panel.new(bytes)
+    vcoms = panel == read.id ? panel_vcoms : []
+    update_columns(panel: read.id, panel_vcoms: (vcoms | [ read.vcom ]).sort)
+  end
+
+  def panel_lot = (Unit::Panel.new(panel).lot if panel)
 
   def address = (format("%02X%04X", MANUFACTURER_PREFIX, serial) if activated?)
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_082742) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_200523) do
   create_table "activation_caps", force: :cascade do |t|
     t.integer "new_units_per_day", default: 50, null: false
     t.datetime "created_at", null: false
@@ -143,8 +143,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_082742) do
     t.datetime "activated_at"
     t.string "channel"
     t.string "channel_from"
+    t.string "panel"
+    t.json "panel_vcoms", default: [], null: false
     t.index ["activated_at"], name: "index_units_on_activated_at"
     t.index ["device_id"], name: "index_units_on_device_id", unique: true
+    t.index ["panel"], name: "index_units_on_panel"
     t.index ["product", "bluetooth_tag"], name: "index_units_on_product_and_bluetooth_tag"
     t.index ["serial"], name: "index_units_on_serial", unique: true
     t.check_constraint "serial BETWEEN 1 AND 65535", name: "units_serial_from_one"

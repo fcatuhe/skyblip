@@ -36,6 +36,32 @@
 
 <%= render "help" %>
 
+<% if @panels.any? %>
+  <h2>Panels</h2>
+  <div class="table-scroll admin-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Lot</th>
+          <th>Panel ID</th>
+          <th>Units</th>
+          <th>VCOM bytes read</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @panels.each do |row| %>
+          <tr>
+            <th><%= panel_lot(row[:panel]) %></th>
+            <td class="mono"><%= row[:panel] %></td>
+            <td><%= row[:units] %></td>
+            <td><%= panel_vcoms(row[:vcoms]) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
 <%= form_with url: admin_units_path, method: :get, class: "admin-filters" do |form| %>
   <%= form.label :activated, "Activated only, the units that transmit on ADS-L" %>
   <%= form.check_box :activated, { checked: @activated_only }, "1", nil %>
@@ -53,6 +79,7 @@
         <th>Device ID</th>
         <th>Key</th>
         <th>Pending</th>
+        <th>Panel</th>
         <th>Firmware</th>
         <th>Build</th>
         <th>Source</th>
@@ -70,6 +97,7 @@
           <td class="mono"><%= unit.device_id %></td>
           <td class="mono"><%= unit.active_key&.public_key&.first(8) || "none" %></td>
           <td><%= unit.keys.count(&:pending?) %></td>
+          <td><%= panel_lot(unit.panel) %></td>
           <td class="mono"><%= unit_version(unit_firmware(unit)) %></td>
           <td><%= unit_build(unit_firmware(unit)) %></td>
           <td><%= firmware_source(unit_firmware(unit)) %></td>

@@ -37,8 +37,20 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal [ "development", "browser" ], [ unit.reload.channel, unit.channel_from ]
   end
 
-  test "a read that names an unknown track or channel is not heard" do
-    hear read(track: "nightly"), read(channel: "nightly")
+  test "a read names the unit's panel, with every VCOM byte it took, and a new panel starts its own" do
+    hear read(at: 3.hours.ago, panel: "000040201000400100000000000000000000000000"),
+      read(at: 2.hours.ago, panel: "002840201000400100000000000000000000000000"),
+      read(at: 1.hour.ago, panel: "002840201000400100000000000000000000000000")
+    unit = Unit.find_by!(device_id: DEVICE_ID)
+    assert_equal [ "000040201000400100000000000000000000000000", [ "00", "28" ] ], [ unit.panel, unit.panel_vcoms ]
+    assert_equal 1.hour.ago, unit.updated_at
+
+    hear read(panel: "0008040000004000000000cafe001681021301006e")
+    assert_equal [ "CAFE", [ "08" ] ], [ unit.reload.panel_lot, unit.panel_vcoms ]
+  end
+
+  test "a read that names an unknown track or channel, or a panel that is not 21 bytes, is not heard" do
+    hear read(track: "nightly"), read(channel: "nightly"), read(panel: "0028402010"), read(panel: "zz" * 21)
 
     assert_nil Unit.find_by(device_id: DEVICE_ID)
   end

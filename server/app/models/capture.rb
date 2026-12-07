@@ -13,7 +13,7 @@ class Capture < CapturesRecord
   validate :reads_as_a_session
 
   before_validation :measure, on: :create
-  before_create :keep
+  before_create :keep, :name_panel
   after_create_commit :announce
 
   scope :expired, -> { where(kept_until: ...Time.current) }
@@ -38,11 +38,15 @@ class Capture < CapturesRecord
       self.kept_until = Time.current + lifetime
     end
 
+    def name_panel
+      self.panel = Unit.with_slug(device).pick(:panel)
+    end
+
     def lifetime
       full_profile? || mode_s_profile? ? Rails.configuration.x.tracker_lifetime : Rails.configuration.x.retention
     end
 
     def announce
-      Rails.event.notify "capture.received", device:, capture_id: id, profile:, session:, records:, bytes:, firmware:, **{ scores:, observations:, screen_outcome:, screen_reached: }.compact
+      Rails.event.notify "capture.received", device:, capture_id: id, profile:, session:, records:, bytes:, firmware:, **{ panel:, scores:, observations:, screen_outcome:, screen_reached: }.compact
     end
 end

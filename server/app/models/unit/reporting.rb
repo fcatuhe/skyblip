@@ -71,5 +71,6 @@ module Unit::Reporting
         track: report.track, bootloader: report.bootloader)
     end
     update!(channel: report.channel, channel_from: report.channel_from) if report.channel && at >= updated_at
+    record_panel(report.panel) if report.panel
   end
 end

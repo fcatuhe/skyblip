@@ -15,6 +15,12 @@
     <dt>Device</dt>
     <dd class="mono"><%= @unit.slug %></dd>
   <% end %>
+  <% if @unit.panel %>
+    <dt>Panel</dt>
+    <dd><%= panel_lot(@unit.panel) %>, <span class="mono"><%= @unit.panel %></span></dd>
+    <dt>VCOM bytes read</dt>
+    <dd><%= panel_vcoms(@unit.panel_vcoms) %></dd>
+  <% end %>
   <dt>First seen</dt>
   <dd><%= l @unit.created_at, format: "%b %-d, %Y, %H:%M" %></dd>
   <dt>Channel</dt>
