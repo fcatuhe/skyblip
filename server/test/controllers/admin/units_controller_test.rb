@@ -20,6 +20,19 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "dd", text: /890026b1, public key #{vectors["server_public_key"]}/
   end
 
+  test "counts the units on each panel, with the VCOM bytes read, and names a unit's panel" do
+    sign_in_as users(:francois)
+    units(:bound).record_panel("002840201000400100000000000000000000000000")
+    units(:contested).record_panel("000040201000400100000000000000000000000000")
+
+    get admin_units_path
+    assert_select "tr", text: /UNLISTED\s*000040201000400100000000000000000000000000\s*2\s*00, 28/
+
+    get admin_unit_path(units(:bound))
+    assert_select "dd", text: "UNLISTED, 000040201000400100000000000000000000000000"
+    assert_select "dd", text: "28"
+  end
+
   test "shows a unit's keys with what an admin may do to each" do
     sign_in_as users(:francois)
 

@@ -4,6 +4,8 @@ class GetUnitTool < ApplicationTool
   description "What the server holds on a skyBlip unit, any product, from its first connection to the briefing app: its product " \
               "and variant, its DEVICEID and Bluetooth tag, and once activated its serial, address and each key it registered " \
               "with, active, pending or revoked, and the visitor tokens get_visitor reads for the browsers that activated it. " \
+              "For a Go on firmware 0.8.3 or later, its e-paper panel: the 21 bytes of its ID registers 0x2D and 0x2E as hex, " \
+              "with byte 1, the VCOM of the last table it loaded, read as 00, the lot the firmware names it, and every VCOM byte read. " \
               "Then its firmware, newest first, one stretch per version, build and variant, " \
               "each with its source: read, a browser's report nobody vouches for, installed, an install from the briefing app " \
               "the unit came back on, or attested, signed by the unit. A tag names up to 65536 units, so a slug from one can " \
@@ -29,6 +31,7 @@ class GetUnitTool < ApplicationTool
       bluetooth_tag: unit.bluetooth_tag && format("%04X", unit.bluetooth_tag), serial: unit.serial, address: unit.address,
       first_seen_at: unit.created_at.utc.iso8601, last_seen_at: unit.updated_at.utc.iso8601, activated_at: unit.activated_at&.utc&.iso8601,
       activated_by: Ahoy::Visit.activating(unit).distinct.pluck(:visitor_token),
+      panel: unit.panel, panel_lot: unit.panel_lot, panel_vcoms: unit.panel_vcoms,
       keys: unit.keys.sort_by(&:created_at).map do |key|
         { status: key.status, version: key.version, release: key.release, public_key_starts: key.public_key.first(16),
           first_registered_at: key.created_at.utc.iso8601, last_registered_at: key.updated_at.utc.iso8601 }

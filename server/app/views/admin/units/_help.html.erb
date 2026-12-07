@@ -20,6 +20,12 @@
     <dt>Device ID, device</dt>
     <dd>The device ID is the chip's FICR DEVICEID, which never changes. The device is the name the briefing app and the events use: <code>go-00012a</code> once activated, <code>activate-3f2a</code> before, <code>bravo-3f2a</code> for a Bravo. Its four hex digits are a Bluetooth tag that several units can share.</dd>
 
+    <dt>Panel, VCOM bytes read</dt>
+    <dd>
+      The e-paper panel of a Go, from the 21 bytes it answers in its ID registers 0x2D and 0x2E, which firmware 0.8.3 and later send on every connection. Byte 1 of 0x2D holds the VCOM of the last waveform table the panel loaded, so the panel ID reads it as <code>00</code>, and <em>VCOM bytes read</em> lists every value it took on the unit.
+      The lot is the name the firmware gives the panel: <code>CAFE</code> for a panel signed CA FE in 0x2E, <code>UNLISTED</code> for one the firmware does not know.
+    </dd>
+
     <dt>Firmware</dt>
     <dd>One row per stretch on one version, build and variant read. Reading the same again extends the row. A new version, a return to an earlier one, or another variant opens a row, so the rows say which parts the unit had on each firmware.</dd>
 

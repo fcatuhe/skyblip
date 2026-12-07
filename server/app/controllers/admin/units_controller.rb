@@ -6,6 +6,7 @@ class Admin::UnitsController < Admin::ApplicationController
     @sharing = Unit.where(id: Unit::Key.shared.select(:unit_id)).order(:serial).to_a
     @server_key = Identity::ServerKey.current if Identity::ServerKey.configured?
     @cap = Activation::Cap.current
+    @panels = Unit.panels
   end
 
   def show

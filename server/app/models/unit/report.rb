@@ -21,6 +21,7 @@ class Unit::Report
   attribute :bootloader, :string
   attribute :channel, :string
   attribute :channel_from, :string
+  attribute :panel, :string
 
   validates :device_id, format: { with: Activation::DEVICE_ID }
   validates :product, inclusion: { in: Unit.products.keys }, on: :read
@@ -33,6 +34,7 @@ class Unit::Report
   validates :channel, inclusion: { in: Unit.channels.keys }, allow_nil: true, on: :read
   validates :channel, inclusion: { in: Unit.channels.keys }, on: :channel
   validates :channel_from, inclusion: { in: Unit.channel_froms.keys }, allow_nil: true, on: :read
+  validates :panel, format: { with: Unit::Panel::BYTES }, allow_nil: true, on: :read
   validates :to, format: { with: Activation::VERSION }, on: :install
   validates :from, format: { with: Activation::VERSION }, allow_nil: true, on: :install
   validates :lasted_ms, numericality: { only_integer: true, in: 0..LONGEST_INSTALL.in_milliseconds }, allow_nil: true, on: :install

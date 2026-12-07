@@ -50,6 +50,10 @@ module UnitsHelper
 
   def unit_firmware(unit) = unit.latest_firmware || unit.active_key
 
+  def panel_lot(panel) = (tag.span(Unit::Panel.new(panel).lot, title: panel) if panel)
+
+  def panel_vcoms(vcoms) = tag.span(vcoms.join(", "), class: "mono")
+
   def firmware_source(record)
     case record
     when Unit::Firmware then FIRMWARE_SOURCES.fetch(record.source)
