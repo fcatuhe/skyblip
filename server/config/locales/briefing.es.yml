@@ -189,6 +189,7 @@ es:
         score: "En el 20, el bloque"
         numbers: "Los números"
         white: "El blanco alrededor del bloque"
+        reference: "El cuadrado pequeño, nunca refrescado, comparado con el bloque"
         note: "¿Qué más viste? (opcional)"
       answers:
         first:
@@ -212,8 +213,12 @@ es:
           clean: "Blanco limpio"
           grey: "Gris"
           patterned: "Con dibujo (damero, puntos)"
+        reference:
+          same: "Igual de negro"
+          lighter: "Más claro"
+          darker: "Más oscuro"
       send: "Enviar la prueba de pantalla"
-      send_hint: "Responde a las cinco preguntas de cada forma para enviarla. No contiene posiciones ni tráfico. La guardamos durante %{run}. Después la borramos."
+      send_hint: "Responde a las preguntas de cada forma para enviarla. No contiene posiciones ni tráfico. La guardamos durante %{run}. Después la borramos."
     report:
       title: "Enviar un informe"
       hint: "Envía los contadores del dispositivo a skyBlip, sin posición ni dirección. Úsalo si el dispositivo no funciona bien."

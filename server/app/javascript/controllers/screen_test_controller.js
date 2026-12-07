@@ -10,13 +10,14 @@ const SAID_BY_THE_STATE = new Set(["screen_test_armed"])
 const SENDABLE = new Set(["send", "stopped_send", "stopped_before"])
 
 export default class extends Controller {
-  static targets = ["panel", "state", "message", "start", "stop", "way", "underWay", "sendSection", "progress", "progressBar", "progressText", "sendMessage", "send"]
+  static targets = ["panel", "state", "message", "start", "stop", "way", "reference", "underWay", "sendSection", "progress", "progressBar", "progressText", "sendMessage", "send"]
   static values = { slug: String }
 
   connect() {
     this.started = false
     this.watched = false
     this.reached = null
+    this.reference = false
     this.sending = null
     this.session = joinFleet(() => this.render())
     this.fleet = this.session.fleet
@@ -36,6 +37,7 @@ export default class extends Controller {
     this.started = true
     this.watched = false
     this.reached = null
+    this.reference = false
     this.sending = null
     this.unit.updater.orderCapture("screen")
   }
@@ -67,6 +69,7 @@ export default class extends Controller {
     const step = state.status.screenTest
     this.watched = this.watched || Boolean(step)
     this.reached = step === "electrical" ? null : furthest(this.reached, step)
+    this.reference = state.status.screenReference || (step !== "electrical" && this.reference)
     const ended = this.watched && !step
     const armed = !ended && !step && state.capture.armed
     const starting = !ended && !step && ((this.started && state.notice?.key === "screen_test_armed") || (armed && state.capture.profile === "screen"))
@@ -75,7 +78,7 @@ export default class extends Controller {
     const sent = this.sending?.good === true
     const shown = waysShown(step, ended, this.reached)
     const answers = answersIn(this.panelTarget, shown)
-    const next = nextAction({ asking: this.#asking(state), ended, sent, step, starting, other, reached: this.reached, answers })
+    const next = nextAction({ asking: this.#asking(state), ended, sent, step, starting, other, reached: this.reached, answers, reference: this.reference })
     const idle = state.phase === "ready" && state.status.flight !== "airborne" && !state.refusedOnDevice
     this.startTarget.hidden = busy || (ended && !sent)
     this.startTarget.disabled = !idle
@@ -99,6 +102,10 @@ export default class extends Controller {
     for (const way of this.wayTargets) {
       way.hidden = !shown.includes(way.dataset.way)
       way.classList.toggle("is-current", way.dataset.way === step)
+    }
+    for (const question of this.referenceTargets) {
+      question.hidden = !this.reference
+      question.disabled = !this.reference
     }
     for (const under of this.underWayTargets) {
       const said = under.dataset.way === next.way ? sayUnderWay(next) : ""

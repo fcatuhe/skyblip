@@ -189,6 +189,7 @@ de:
         score: "Der Block bei 20"
         numbers: "Die Ziffern"
         white: "Das Weiß um den Block"
+        reference: "Das kleine Quadrat, nie aktualisiert, verglichen mit dem Block"
         note: "Was haben Sie sonst gesehen? (optional)"
       answers:
         first:
@@ -212,8 +213,12 @@ de:
           clean: "Sauberes Weiß"
           grey: "Grau"
           patterned: "Gemustert (Schachbrett, Punkte)"
+        reference:
+          same: "Genauso schwarz"
+          lighter: "Heller"
+          darker: "Dunkler"
       send: "Bildschirmtest senden"
-      send_hint: "Beantworten Sie die fünf Fragen jeder Art, um ihn zu senden. Er enthält weder Position noch Verkehr. Wir speichern ihn %{run} lang. Danach löschen wir ihn."
+      send_hint: "Beantworten Sie die Fragen jeder Art, um ihn zu senden. Er enthält weder Position noch Verkehr. Wir speichern ihn %{run} lang. Danach löschen wir ihn."
     report:
       title: Bericht senden
       hint: "Sendet die Zähler des Geräts ohne Position und Adresse an skyBlip. Nutzen Sie die Funktion, wenn das Gerät nicht wie erwartet funktioniert."

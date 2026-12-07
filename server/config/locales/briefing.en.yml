@@ -189,6 +189,7 @@ en:
         score: "At 20, the block"
         numbers: "The numbers"
         white: "The white around the block"
+        reference: "The small square, never refreshed, compared with the block"
         note: "What else did you see? (optional)"
       answers:
         first:
@@ -212,8 +213,12 @@ en:
           clean: "Clean white"
           grey: "Grey"
           patterned: "Patterned (checkerboard, dots)"
+        reference:
+          same: "As black"
+          lighter: "Lighter"
+          darker: "Darker"
       send: "Send the screen test"
-      send_hint: "Answer the five questions of each way to send it. It holds no position and no traffic. We keep it %{run}, then delete it."
+      send_hint: "Answer the questions of each way to send it. It holds no position and no traffic. We keep it %{run}, then delete it."
     report:
       title: Send a report
       hint: "Sends the device's counters to skyBlip, with no position and no address. Use it when the device misbehaves."

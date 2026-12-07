@@ -68,6 +68,7 @@
         from: null,
         to: null,
         flight: 'ground',
+        drawsReference: true,
         battery: 82,
         charging: false,
         stored: { aircraft_type: 3, units: 'nautical', callsign: 'F-JXYZ', aircraft_address: 0, alarm: 'soft', flarm_id: 0, power_switch: 'button' },
@@ -199,6 +200,7 @@
         ...(this.bravo === null ? null : { bravo: this.bravo }),
         ...(this.flight === 'ground' ? this.heard : null),
         ...(this.screenStep ? { screen_test: this.screenStep } : null),
+        ...(this.screenStep && this.drawsReference ? { screen_reference: true } : null),
       });
     }
 

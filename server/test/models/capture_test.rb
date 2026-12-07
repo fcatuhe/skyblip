@@ -41,7 +41,7 @@ class CaptureTest < ActiveSupport::TestCase
 
   test "a screen test keeps what its pilot saw on each way beside the score" do
     seen = { "vcom" => { "first" => "gradient", "trend" => "darker", "numbers" => "missing", "white" => "patterned",
-                         "note" => "The numbers never showed." } }
+                         "reference" => "lighter", "note" => "The numbers never showed." } }
     capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "vcom" => "black" }, observations: seen,
       body: capture_body(profile: "screen"))
 
@@ -52,6 +52,7 @@ class CaptureTest < ActiveSupport::TestCase
     assert_not Capture.new(device: "go-00012a", profile: "full", observations: { "stock" => { "first" => "grey" } }, body: capture_body(profile: "full")).valid?
     [ { "sideways" => { "first" => "grey" } }, { "stock" => { "colour" => "grey" } }, { "stock" => { "first" => "gone" } },
       { "stock" => { "trend" => "maybe" } }, { "stock" => { "numbers" => "gone" } }, { "stock" => { "white" => "black" } },
+      { "stock" => { "reference" => "gone" } },
       { "stock" => { "note" => "x" * 501 } }, { "stock" => "grey" }, [ "grey" ] ].each do |observations|
       assert_not Capture.new(device: "go-00012a", profile: "screen", observations:, body: capture_body(profile: "screen")).valid?, observations.inspect
     end
@@ -61,6 +62,13 @@ class CaptureTest < ActiveSupport::TestCase
 
   test "the greyed question, which mixed the block with the white, is refused now that trend and white ask them apart" do
     assert_not Capture.new(device: "go-00012a", profile: "screen", observations: { "lilygo" => { "greyed" => "yes" } },
+      body: capture_body(profile: "screen")).valid?
+  end
+
+  test "a screen test from firmware that draws no reference square is kept without the reference answer" do
+    seen = { "stock" => { "first" => "grey", "trend" => "same", "numbers" => "same", "white" => "clean" } }
+
+    assert Capture.new(device: "go-00012a", profile: "screen", scores: { "stock" => "black" }, observations: seen,
       body: capture_body(profile: "screen")).valid?
   end
 

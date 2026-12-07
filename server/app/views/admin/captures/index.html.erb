@@ -9,8 +9,8 @@
   and the aircraft heard. A power run, a flight run or a screen test is kept
   <%= distance_of_time_in_words(Rails.configuration.x.retention) %>. A screen test carries the score the pilot
   gave each way of driving the screen at its 20th refresh, and what they saw: the block at the first refreshes,
-  its trend over the 20, the numbers and the white around the block. A test sent before trend and white answers
-  greyed instead.
+  its trend over the 20, the numbers, the white around the block and, on firmware that draws it, the small square
+  the partials never refresh. A test sent before trend and white answers greyed instead.
 </p>
 
 <% if @captures.empty? %>

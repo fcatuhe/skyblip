@@ -189,6 +189,7 @@ fr:
         score: "À 20, le bloc"
         numbers: "Les chiffres"
         white: "Le blanc autour du bloc"
+        reference: "Le petit carré, jamais rafraîchi, comparé au bloc"
         note: "Qu\u2019avez-vous vu d\u2019autre\u00a0? (facultatif)"
       answers:
         first:
@@ -212,8 +213,12 @@ fr:
           clean: "Blanc net"
           grey: "Gris"
           patterned: "Avec un motif (damier, points)"
+        reference:
+          same: "Aussi noir"
+          lighter: "Plus clair"
+          darker: "Plus foncé"
       send: "Envoyer le test d\u2019écran"
-      send_hint: "Répondez aux cinq questions de chaque façon pour l\u2019envoyer. Il ne contient ni position ni trafic. Nous le gardons %{run}, puis nous le supprimons."
+      send_hint: "Répondez aux questions de chaque façon pour l\u2019envoyer. Il ne contient ni position ni trafic. Nous le gardons %{run}, puis nous le supprimons."
     report:
       title: "Envoyer un rapport"
       hint: "Envoie les compteurs de l\u2019appareil à skyBlip, sans position ni adresse. Utilisez-le quand l\u2019appareil se comporte mal."

@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Briefing::Devices::ScreenTestsControllerTest < ActionDispatch::IntegrationTest
-  test "a Go's screen test has its own page under Diagnostics, with five questions and a note for each of the five ways" do
+  test "a Go's screen test has its own page under Diagnostics, with five questions, the reference square's held back, and a note for each of the five ways" do
     get briefing_device_screen_test_path(device_slug: "go-00012a")
 
     assert_response :success
@@ -14,6 +14,7 @@ class Briefing::Devices::ScreenTestsControllerTest < ActionDispatch::Integration
       assert_select "input[type=radio][name='scores[vcom]']", count: 3
       assert_select "input[type=radio][name='observations[vcom][numbers]']", count: 3
       assert_select "input[type=radio][name='observations[vcom][white]']", count: 3
+      assert_select "fieldset[hidden][disabled][data-screen-test-target=reference] input[type=radio][name='observations[vcom][reference]']", count: 3
       assert_select "input[type=radio][name='observations[vcom][greyed]']", count: 0
       assert_select "textarea[name='observations[vcom][note]'][maxlength='500']"
     end

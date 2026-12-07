@@ -50,8 +50,16 @@ module BriefingHelper
 
   def screen_test_questions(way)
     Capture::SCREEN_ANSWERS.slice("first", "trend").merge("score" => Capture::SCREEN_SCORES)
-      .merge(Capture::SCREEN_ANSWERS.slice("numbers", "white")).map do |question, answers|
+      .merge(Capture::SCREEN_ANSWERS.slice("numbers", "white", "reference")).map do |question, answers|
       [ question, question == "score" ? "scores[#{way}]" : "observations[#{way}][#{question}]", answers ]
+    end
+  end
+
+  def screen_test_question_options(question)
+    if question == "reference"
+      { hidden: true, disabled: true, data: { screen_test_target: "reference" } }
+    else
+      {}
     end
   end
 
