@@ -36,7 +36,7 @@ We ask whether G.1.1 and G.1.16 intend to bind each transmission to a solution m
 
 ## SB-Q3. G.1.16: the age of a vertical rate
 
-The Go does this from pull request #477, not merged yet.
+The Go does this from pull request #477, released in firmware 0.8.1 on 25 November 2026.
 
 G.1.16 says "No Traffic message shall be sent containing navigation data older than 500 ms". The Go's vertical rate is the difference of two barometric heights a second apart, from a BME280 whose filter delays a step by about 0.75 s (`firmware/hardware/parts/bme280/`). The Go dates the rate by its newest pressure, and sends it only while that pressure is under 500 ms old when the burst ends (`firmware/core/timing/`). Measured by the middle of its second and the filter's delay, the same rate describes the aircraft about 1.25 s before its newest pressure. We ask how a differenced and filtered rate is to be aged: by its newest sample, or by the instant it describes. The second reading would need a shorter difference and less filtering, which roughly doubles the noise of each reading.
 
@@ -74,12 +74,12 @@ G.1.17 says uncertified devices "shall however not report all quality values as 
 
 ## SB-Q10. B.5: clients heard only through a relay
 
-The Go does this from pull request #471, not merged yet.
+The Go does this from pull request #471, released in firmware 0.8.1 on 25 November 2026.
 
 B.5 says "An ADS-L client with air-to-air connectivity shall keep track of the Max. Protocol Version of other clients" and "When sending a Traffic Payload, the client shall use a protocol version compatible with all other clients" closer than 1 km horizontally and 800 m vertically, or under 800 m vertically and less than 30 s from the closest point of approach. It does not say how the other client was heard. The Go counts only the clients it hears direct: a Traffic or a Status whose F.2 relay flag is set, or a target in a G.3 Traffic Uplink, sets no version (`firmware/core/traffic/`). We read the clause as covering the clients a device hears itself, since a client heard only through a relay may be out of range of our Traffic too. Counting relayed clients would lower the version more often and never raise it. We ask whether B.5 covers clients heard only through a relay.
 
 ## SB-Q11. Issue 1 G.1 and G.1.6: absent vertical rate
 
-The Go does this from pull request #466, not merged yet.
+The Go does this from pull request #466, released in firmware 0.8.1 on 25 November 2026.
 
 Issue 1's G.1 payload table lists a "special value for 'absent'" for vertical rate, but G.1.9 does not name the code. G.1.6 requires zero to be encoded with the sign bit cleared. Every nonzero magnitude has a positive and a negative encoding, so negative zero, 0x100, is the only spare signed code. OGN's Issue 1 implementation sends it for absent climb, and the Go reads it that way in version 0 Traffic. We ask whether Issue 1 intended 0x100 for absent climb.

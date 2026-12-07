@@ -125,6 +125,54 @@ it:
     far: "troppo lontano"
     high: "troppo in alto"
     on_ground: "a terra"
+  solutions:
+    legacy: "storico"
+    air_to_air: "aria-aria"
+    ground_to_air: "terra-aria"
+  who_sees_you:
+    title: "Chi vede chi con skyBlip"
+    description: "Il tuo aereo, al centro, in blu, porta skyBlip: un Go e un Bravo, che insieme ricevono tutto questo traffico e te lo mostrano. Il colore di un aeromobile indica la sua categoria FFA: nero per gli apparati storici, installati a bordo: i transponder. Blu per l'aria-aria, diretto tra aeromobili, con un ritardo inferiore a mezzo secondo. Verde per la terra-aria, tramite un relè a terra, con un ritardo da 2 a 10 secondi. A destra, gli aerei. Storici, in nero: l'aereo con il solo Mode S, di cui vedi solo la quota, e l'aereo con ADS-B, che vedi. La maggior parte degli aerei ha un transponder Mode S, che il Bravo capta: ne vedi solo la quota. Aria-aria, in blu: l'aereo che trasmette ADS-B e scambia anche ADS-L con te, e l'aereo dotato di un Go, con ADS-L nei due sensi e in più il suo Mode S. Terra-aria, in verde: l'aereo dotato di un'app connessa, per esempio SafeSky, che passa per la rete mobile e un'antenna 4G. Il suo Mode S ti dà la sua quota. A sinistra, le soluzioni aria-aria di oggi, in blu: gli alianti, monoposto e biposto, con FLARM, che il Go riceve direttamente, e con OGN, poi gli ultraleggeri e il volo libero: trike a motore, parapendii e deltaplani senza motore, tutti con FANET. Tutti questi aeromobili sono rivolti verso il tuo aereo. Una stazione OGN a terra capta i segnali FLARM, OGN e FANET. Per tutti e tre, il passaggio all'ADS-L, nei due sensi, è previsto con l'Issue 3, la cui prima bozza è attesa all'inizio del 2027. A terra, l'antenna 4G, i ricevitori e la stazione a terra ADS-L skyPost, in progettazione, sono collegati da fibra ottica interrata ai server della banca dati del traffico online, quasi in tempo reale. La stazione capta anche il Remote ID degli aeromodelli e dei droni, che vedi solo attraverso il suo relè, in terra-aria. Ti ritrasmette via radio, in ADS-L, il traffico, le informazioni di volo e il meteo. Un traffico ritrasmesso più vecchio di 10 secondi non viene né inoltrato né mostrato. È utile nei dintorni degli aeroclub e dei campi di aeromodellismo."
+    gliders: "Alianti"
+    free_flight: ["Ultraleggeri", "e volo libero"]
+    model_aircraft: ["Aeromodellismo", "e droni"]
+    aeroplanes: "Aerei"
+    delay: "ritardo"
+    air_to_air_delay: "< 0,5 s"
+    ground_to_air_delay: "da 2 a 10 s"
+    servers: "server"
+    legend:
+      radio: "diretto via radio"
+      altitude: "solo quota"
+      adsl: "ADS-L nei due sensi"
+      planned: "previsto, Issue 3"
+  radio_or_network:
+    air:
+      title: "Aria-aria"
+      description: "Via radio, da aeromobile ad aeromobile. Oggi FLARM e ADS-L sono separati. Con l'Issue 3 di ADS-L, la cui prima bozza è attesa all'inizio del 2027, i dispositivi FLARM dovrebbero ricevere l'ADS-L: aerei, ultraleggeri, parapendii e alianti si vedrebbero allora tutti direttamente, senza nulla in mezzo. Funziona lontano da qualsiasi antenna, senza rete mobile né abbonamento. In ADS-L, da aeromobile ad aeromobile, il ritardo è inferiore a mezzo secondo."
+      target: "obiettivo Issue 3:"
+      interoperable: "tutti interoperabili"
+      flarm_compatible: "FLARM compatibile con ADS-L"
+      far: "lontano da ogni antenna"
+      no_network: "senza rete mobile né abbonamento"
+      delay: "ritardo < 0,5 s"
+      delay_source: "ADS-L, da aereo ad aereo"
+    ground:
+      title: "Terra-aria"
+      description: "Un'app sul telefono, in cabina, passa per tutta una catena: un'antenna 4G o 5G, la rete dell'operatore, internet, i server e una banca dati del traffico online, poi lo stesso percorso al contrario fino al telefono dell'altro aereo. Una stazione a terra scambia dati con la stessa banca dati tramite una connessione internet, nei due sensi. Via radio, senza telefono, riceve l'ADS-L di un aereo che trasmette ADS-L, in arancione, e gli ritrasmette in ADS-L il traffico della banca dati. Tramite la stazione o tramite internet, il ritardo è da 2 a 10 secondi. Una posizione più vecchia di 10 secondi non viene né inoltrata né mostrata."
+      database: ["banca dati", "del traffico online"]
+      servers: "server"
+      internet: "internet"
+      operator: "operatore"
+      mast: "antenna 4G/5G"
+      phone: "telefono"
+      station: "stazione a terra"
+      delay: "ritardo da 2 a 10 s"
+      delay_source: "tramite la stazione o internet"
+  to_your_app:
+    title: "Tutto il traffico, raccolto da skyBlip, nella tua app"
+    description: "Al centro, skyBlip: un Go e un Bravo, che insieme ricevono tutto il traffico intorno a te. Gli alianti con FLARM, che il Go riceve. Gli ultraleggeri e i parapendii con ADS-L, nei due sensi. Gli aerei con ADS-B, che il Bravo riceve. Gli aerei dotati di un Go, con ADS-L nei due sensi. La stazione a terra skyPost, in progettazione, che ritrasmette in ADS-L il traffico, le informazioni di volo e il meteo. Il Go invia tutto questo traffico via Bluetooth all'app di navigazione del pilota sul suo tablet: per esempio SDVFR Next, come qui, oppure SkyDemon, ForeFlight e altre."
+    image_alt: "SDVFR Next sul tablet: la mappa con il traffico ricevuto dal Go, ogni aeromobile con il suo nominativo."
+    example: "esempio: SDVFR Next"
   settings:
     aircraft_type: "Tipo di aeromobile"
     callsign: "Nominativo"

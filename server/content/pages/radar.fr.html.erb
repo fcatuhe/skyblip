@@ -104,6 +104,10 @@ updated_on: "2026-12-06"
     de l&rsquo;un à l&rsquo;autre.
   </p>
 
+  <h3 id="mode-s">Le Mode&nbsp;S seul, <span class="highlight">dans le coin</span>.</h3>
+  <p class="lede">Un Bravo appairé capte aussi les transpondeurs qui n&rsquo;envoient pas de position, seulement leur altitude&nbsp;: le Mode&nbsp;S sans ADS-B. Le Go ne peut pas les placer sur le radar. Il en affiche jusqu&rsquo;à deux dans le coin supérieur droit, à côté d&rsquo;un <span class="mono">S</span> encadré, chacun avec la forme qu&rsquo;il aurait sur le radar&nbsp;: au-dessus, à votre niveau ou en dessous. Seuls les aéronefs à moins de 610&nbsp;m (2&nbsp;000&nbsp;ft) de votre altitude apparaissent, le plus proche en hauteur d&rsquo;abord, avec en dessous un compte comme <span class="mono">+2</span> pour les autres. Un aéronef quitte le coin 30&nbsp;s après la dernière réception du Bravo, ou dès que son ADS-B le place sur le radar.</p>
+  <p class="lede">Ces aéronefs ne déclenchent jamais l&rsquo;alarme, et le Go ne les envoie pas à votre application de navigation. Ils n&rsquo;apparaissent qu&rsquo;une fois l&rsquo;adresse ADS-B de votre aéronef réglée, pour que votre propre transpondeur ne s&rsquo;affiche jamais. <span class="mono">MODE S</span> dans <span class="mono">SETUP</span> les masque.</p>
+
   <div class="feature">
     <div>
       <h3 id="alarm">Une seule alarme, qui indique <span class="highlight">où regarder</span>.</h3>
@@ -128,7 +132,10 @@ updated_on: "2026-12-06"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "alarm.png", alt: "La page radar pendant un avis de trafic : un secteur noir de 90° centré sur la direction du trafic, avec le losange plein de l'aéronef convergent et sa trajectoire projetée sur une minute affichés en blanc sur fond noir" %>
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="<%= image_path "pages/ffa/radar-alarm.png" %>">
+        <%= content_image_tag "pages/ffa/radar-alarm.gif", alt: "La page radar pendant un avis de trafic : un aéronef converge par la droite, toujours sous le même angle, et le quart droit de l'écran clignote en noir une fois par seconde" %>
+      </picture>
       <figcaption>Avis de trafic</figcaption>
     </figure>
   </div>
@@ -141,6 +148,16 @@ updated_on: "2026-12-06"
     <li>Un contact sur le pavé le fait taire</li>
     <li>Un avertissement, jamais un ordre</li>
   </ul>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>Au-delà de 3&nbsp;km, un aéronef ne déclenche pas d&rsquo;alarme, même à votre altitude. Son symbole reste vide, et sa ligne montre s&rsquo;il se rapproche.</p>
+    </div>
+    <figure class="shot">
+      <%= content_image_tag "pages/ffa/radar-crossing.png", alt: "La page radar sans alarme : un avion à 11 h, à votre altitude, part vers le sud-ouest et passera à distance. Un autre, à 4 h, vole en dessous et monte" %>
+      <figcaption>Pas d&rsquo;alarme</figcaption>
+    </figure>
+  </div>
 
   <h3 id="shapes">Six formes pour l&rsquo;altitude relative, <span class="highlight">lisibles sans les apprendre</span>.</h3>
   <p class="lede">
@@ -215,7 +232,7 @@ updated_on: "2026-12-06"
         <span class="mono">F</span> pour un trafic compatible FLARM,
         <span class="mono">U</span> pour un aéronef relayé par une station au
         sol, <span class="mono">B</span> pour l&rsquo;ADS-B reçu par un Bravo
-        appairé.
+        appairé, <span class="mono">S</span> pour un transpondeur Mode&nbsp;S capté par un Bravo appairé, sans position. Jusqu&rsquo;à deux lignes <span class="mono">S</span> se placent en tête de liste, avec deux tirets à la place de la distance, au-dessus d&rsquo;un trait pointillé.
       </p>
     </div>
     <figure class="shot">

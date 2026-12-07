@@ -9,7 +9,7 @@ product:
   currency: EUR
   image: pages/skyblip-bravo/seeed-x1.avif
 description: "Bravo erkennt Mode-S- und ADS-B-Transponder. Es leitet ADS-B-Verkehr an Ihre Navigations-App oder an das Radar des Go weiter."
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -26,13 +26,13 @@ updated_on: "2026-11-25"
 <section id="status" class="band band--tint">
   <h2 class="section-title">Sehen Sie die Luftfahrzeuge, mit denen Sie den Luftraum teilen</h2>
   <p>Bravo erkennt neuere Luftfahrzeuge mit ADS-B und ältere, die mit einem Glascockpit samt ADS-B-Sender oder einem neuen ADS-B-Transponder nachgerüstet wurden. In der Nähe eines Flugplatzes oder Flughafens sehen Sie auch Verkehrsflugzeuge, Geschäftsreiseflugzeuge und Hubschrauber, die ADS-B senden.</p>
-  <p>Bravo erkennt auch Mode-S-Transponder ohne ADS-B. Sie liefern keine Position. Wir sammeln Daten zu diesen Signalen, um herauszufinden, wie Go und Navigations-Apps sie am besten anzeigen können. Bravo empfängt diese Signale direkt an Bord auf 1090 MHz, ohne Bodenstation. Es empfängt weder ADS-L noch FLARM. Es sendet Ihre Position nicht.</p>
+  <p>Bravo erkennt auch Mode-S-Transponder ohne ADS-B. Sie liefern keine Position, nur ihre Höhe. Ein gekoppelter Go zeigt diese Höhe in der Ecke seines Radars an. Bravo empfängt diese Signale direkt an Bord auf 1090 MHz, ohne Bodenstation. Es empfängt weder ADS-L noch FLARM. Es sendet Ihre Position nicht.</p>
   <p>Bravo ist eine nicht zugelassene Hilfe für die Luftraumbeobachtung.</p>
 </section>
 
 <section id="with-go" class="band">
   <h2 class="section-title">Zeigen Sie diesen Verkehr auch auf dem Radar des Go an</h2>
-  <p>Sie haben schon einen Go? Koppeln Sie ihn mit Bravo und machen Sie daraus einen Tango. Go zeigt ADS-B neben ADS-L und FLARM auf dem Radar an. Ihre Position sendet er weiterhin per ADS-L.</p>
+  <p>Sie haben schon einen Go? Koppeln Sie ihn mit Bravo und machen Sie daraus einen Tango. Go zeigt ADS-B neben ADS-L und FLARM auf dem Radar an, dazu die Höhe von Luftfahrzeugen nur mit Mode&nbsp;S. Ihre Position sendet er weiterhin per ADS-L.</p>
 </section>
 
 <section id="questions" class="band band--tint">
@@ -48,7 +48,7 @@ updated_on: "2026-11-25"
     </details>
     <details>
       <summary>Und Luftfahrzeuge mit Mode S, aber ohne ADS-B?</summary>
-      <p>Bravo erkennt sie, aber eine Mode-S-Antwort enthält keine Position. Wir messen, wie ihre Signalstärke mit der Entfernung zusammenhängt. So wollen wir diese Luftfahrzeuge auf dem Go und in Navigations-Apps ohne Fehlalarme melden.</p>
+      <p>Bravo erkennt sie, aber eine Mode-S-Antwort enthält keine Position, nur eine Höhe. Bravo leitet diese Höhe an einen gekoppelten Go weiter. Go zeigt bis zu zwei dieser Luftfahrzeuge innerhalb von 2.000&nbsp;ft um Ihre Höhe oben rechts auf dem Radar an, über, auf oder unter Ihrer Höhe, und führt sie mit dem Buchstaben S oben in der Nearby-Liste. Sie lösen keine Warnung aus und erreichen Ihre Navigations-App nie. <span class="mono">MODE S</span> im Menü <span class="mono">SETUP</span> des Go blendet sie aus.</p>
     </details>
     <details>
       <summary>Kann ein einziges Gerät ohne Display auch ADS-L und FLARM?</summary>

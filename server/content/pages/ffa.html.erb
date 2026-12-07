@@ -26,7 +26,7 @@ updated_on: "2026-12-06"
   <p>I&rsquo;ve been interested in electronic conspicuity since the PCAS units of the 2000s, such as Zaon. They didn&rsquo;t convince me. Then I saw FLARM take off in gliding and other protocols spring up, including FANET, OGN and PilotAware. Some are well developed but expensive. Others are hard to set up if you&rsquo;re not comfortable with computers. For those reasons, none really caught on in light aircraft or three-axis microlights, even as glider and free flight pilots adopted traffic devices widely.</p>
   <p>I welcome what EASA is doing with ADS-L. Issue&nbsp;2, published in December 2025, already works in practice and lets different devices talk to each other fairly well. Issue&nbsp;3 is expected in 2027 and should improve that further. The software is being aligned with Issue&nbsp;3.</p>
   <p>That&rsquo;s where skyBlip comes in. It&rsquo;s a portable device that can also stay mounted in the cockpit. It transmits and receives ADS-L and receives FLARM. To keep costs down, it uses off-the-shelf devices built for Meshtastic and MeshCore networks, with open-source software that runs on them. The hardware costs as little as &euro;68. I don&rsquo;t sell it.</p>
-  <p>After first contacting EASA&rsquo;s ADS-L working group, skyBlip received its own manufacturer address range in the ADS-L registry in October 2026. The Swiss FASST-CH programme also identified skyBlip for its equipment list in December 2026.</p>
+  <p>After first contacting EASA&rsquo;s ADS-L working group, skyBlip received its own manufacturer address range in the ADS-L registry in October 2026. In December 2026, the Swiss FASST-CH programme also contacted us to include skyBlip in its benchmark and its equipment list.</p>
   <p>I didn&rsquo;t invent this on my own. The open-source community has been exploring this ground for ten years. I brought my engineer&rsquo;s approach to it: every ADS-L requirement the software implements has a test, and every release goes through regression testing. I also spent a lot of time making it easy for any pilot to use.</p>
 
   <div class="feature">
@@ -50,7 +50,7 @@ updated_on: "2026-12-06"
   </div>
   <p>For now, transmitting in ADS-L alone isn&rsquo;t enough. Go pairs with a second device, Bravo, which costs about &euro;50, receives ADS-B and detects Mode&nbsp;S. Together they form a Tango. On the same radar, you see gliders with FLARM, microlights and free flight pilots transmitting ADS-L, and aircraft transmitting ADS-B. For aircraft with Mode&nbsp;S alone, the display shows their altitude. Tango is useful from the first flight, even if nobody else nearby transmits ADS-L yet.</p>
   <%= render "shared/who_sees_you" %>
-  <p>Go also sends all that traffic over Bluetooth to navigation apps such as SDVFR Next, SkyDemon and ForeFlight. Pilots see it on the map they already use.</p>
+  <p>Go also sends that traffic over Bluetooth to navigation apps such as SDVFR Next, SkyDemon and ForeFlight, except the aircraft with Mode&nbsp;S alone. Pilots see it on the map they already use.</p>
   <%= render "shared/to_your_app" %>
 
   <h3>What the FFA could do with skyBlip&rsquo;s help</h3>

@@ -78,6 +78,10 @@ updated_on: "2026-12-06"
     zeigt denselben Verkehr in den beiden Modi, die Sie mit einem Tastendruck wechseln.
   </p>
 
+  <h3 id="mode-s">Nur Mode&nbsp;S, <span class="highlight">in der Ecke</span>.</h3>
+  <p class="lede">Ein gekoppelter Bravo hört auch Transponder, die keine Position senden, nur ihre Höhe: Mode&nbsp;S ohne ADS-B. Go kann sie nicht auf dem Radar platzieren. Er zeigt bis zu zwei davon oben rechts in der Ecke, neben einem umrahmten <span class="mono">S</span>, jeweils mit der Form, die sie auf dem Radar hätten: über, auf oder unter Ihrer Höhe. Es erscheinen nur Luftfahrzeuge innerhalb von 610&nbsp;m (2.000&nbsp;ft) um Ihre Höhe, das in der Höhe nächste zuerst, darunter eine Zahl wie <span class="mono">+2</span> für die übrigen. Ein Luftfahrzeug verschwindet aus der Ecke 30&nbsp;s, nachdem Bravo es zuletzt gehört hat, oder sobald sein ADS-B es auf dem Radar platziert.</p>
+  <p class="lede">Diese Luftfahrzeuge lösen nie die Warnung aus, und Go sendet sie nicht an Ihre Navigations-App. Sie erscheinen erst, wenn die ADS-B-Adresse Ihres Luftfahrzeugs eingestellt ist, damit Ihr eigener Transponder nie auftaucht. <span class="mono">MODE S</span> in <span class="mono">SETUP</span> blendet sie aus.</p>
+
   <div class="feature">
     <div>
       <h3 id="alarm">Eine einzige Warnung zeigt, <span class="highlight">wohin Sie schauen sollten</span>.</h3>
@@ -92,7 +96,10 @@ updated_on: "2026-12-06"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "alarm.png", alt: "Radar bei einem Verkehrshinweis: ein schwarzer 90-Grad-Sektor in Richtung des Verkehrs. Darauf erscheinen die ausgefüllte Raute des sich nähernden Luftfahrzeugs und seine Kurslinie für eine Minute in Weiß." %>
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="<%= image_path "pages/ffa/radar-alarm.png" %>">
+        <%= content_image_tag "pages/ffa/radar-alarm.gif", alt: "Radar bei einem Verkehrshinweis: Ein Luftfahrzeug nähert sich von rechts unter gleichbleibendem Winkel, und das rechte Viertel des Displays blinkt einmal pro Sekunde schwarz." %>
+      </picture>
       <figcaption>Verkehrshinweis</figcaption>
     </figure>
   </div>
@@ -105,6 +112,16 @@ updated_on: "2026-12-06"
     <li>Eine Berührung des Touchfelds schaltet die Warnung stumm</li>
     <li>Ein Hinweis, nie eine Anweisung</li>
   </ul>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>Weiter als 3&nbsp;km entfernt löst ein Luftfahrzeug keine Warnung aus, auch auf Ihrer Höhe. Sein Symbol bleibt leer, und seine Linie zeigt, ob es sich nähert.</p>
+    </div>
+    <figure class="shot">
+      <%= content_image_tag "pages/ffa/radar-crossing.png", alt: "Radar ohne Warnung: Ein Flugzeug auf 11 Uhr, auf Ihrer Höhe, fliegt nach Südwesten und passiert in sicherem Abstand. Ein anderes auf 4 Uhr fliegt unter Ihnen und steigt." %>
+      <figcaption>Keine Warnung</figcaption>
+    </figure>
+  </div>
 
   <h3 id="shapes">Sechs Formen für die relative Höhe, <span class="highlight">die Sie ohne Lernen verstehen</span>.</h3>
   <p class="lede">
@@ -156,7 +173,7 @@ updated_on: "2026-12-06"
         <span class="mono">L</span> für direkt empfangenes ADS-L,
         <span class="mono">F</span> für FLARM-kompatiblen Verkehr,
         <span class="mono">U</span> für ein von einer Bodenstation weitergeleitetes Luftfahrzeug,
-        <span class="mono">B</span> für ADS-B von einem gekoppelten Bravo.
+        <span class="mono">B</span> für ADS-B von einem gekoppelten Bravo, <span class="mono">S</span> für einen Mode-S-Transponder, den ein gekoppelter Bravo hört, ohne Position. Bis zu zwei <span class="mono">S</span>-Zeilen stehen oben in der Liste, mit zwei Strichen statt der Entfernung, über einer gepunkteten Linie.
       </p>
     </div>
     <figure class="shot">

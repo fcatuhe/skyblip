@@ -26,7 +26,8 @@
 
   .band { padding-block: clamp(var(--space-3xl), 10vw, var(--space-4xl)); }
 
-  .band > :is(p, ul, h3):not([class]) {
+  .band > :is(p, ul, h3):not([class]),
+  .band > .feature-guide {
     max-inline-size: 46rem;
     margin-inline: auto;
   }

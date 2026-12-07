@@ -104,16 +104,9 @@ updated_on: "2026-12-06"
 
 <section id="apps" class="band band--tint">
   <h2 class="section-title">Derselbe Verkehr in Ihren Apps</h2>
-  <div class="feature">
-    <div>
-      <p>Wählen Sie Ihren Go in SDVFR Next, SkyDemon oder ForeFlight. Go sendet den Verkehr gleichzeitig per Bluetooth an drei Geräte. Ihr Tablet, Ihr Smartphone und das Smartphone Ihres Passagiers können denselben Verkehr empfangen.</p>
-      <p class="feature-guide"><%= link_to_page "phone", label: "Ihre App verbinden", anchor: "by-name" %> <small>(Aus der Anleitung »Smartphone«)</small></p>
-    </div>
-    <figure class="shot shot--photo shot--app">
-      <%= content_image_tag "pages/index/sdvfr-next-traffic.avif", alt: "Auf der Karte von SDVFR Next erscheint Verkehr von skyBlip Go. Neben jedem Luftfahrzeug steht sein Rufzeichen." %>
-      <figcaption>SkyDreamSoft SDVFR Next.</figcaption>
-    </figure>
-  </div>
+  <p>Wählen Sie Ihren Go in SDVFR Next, SkyDemon oder ForeFlight. Go sendet den Verkehr gleichzeitig per Bluetooth an drei Geräte. Ihr Tablet, Ihr Smartphone und das Smartphone Ihres Passagiers können denselben Verkehr empfangen.</p>
+  <p class="feature-guide"><%= link_to_page "phone", label: "Ihre App verbinden", anchor: "by-name" %> <small>(Aus der Anleitung »Smartphone«)</small></p>
+  <%= render "shared/to_your_app" %>
 </section>
 
 <section id="instruments" class="band">

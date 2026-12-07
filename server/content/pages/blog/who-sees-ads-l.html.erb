@@ -4,7 +4,7 @@ nav_title: Who sees ADS-L
 description: "Air traffic control, FLARM, a GTX 345, OGN stations: who receives the ADS-L a Go transmits, and which traffic a Go and a Bravo receive, band by band."
 published_on: "2026-11-02"
 parent: blog
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -22,7 +22,7 @@ updated_on: "2026-11-25"
         <tr><th>Frequency</th><th>Who uses it</th><th>skyBlip</th></tr>
       </thead>
       <tbody>
-        <tr><th>1090&nbsp;MHz</th><td>ADS-B, Mode S and Mode A/C transponders, worldwide</td><td>Bravo receives ADS-B and detects Mode S. It transmits nothing.</td></tr>
+        <tr><th>1090&nbsp;MHz</th><td>ADS-B, Mode S and Mode A/C transponders, worldwide</td><td>Bravo receives ADS-B, and the altitude of Mode S transponders. It transmits nothing.</td></tr>
         <tr><th>978&nbsp;MHz</th><td>UAT, the ADS-B of light aircraft in the United States</td><td>Not received. UAT is not open in Europe.</td></tr>
         <tr><th>868.2 and 868.4&nbsp;MHz</th><td>ADS-L, FLARM and OGN trackers, in the shared short-range band</td><td>Go transmits ADS-L and receives ADS-L and FLARM.</td></tr>
         <tr><th>869.525&nbsp;MHz</th><td>ADS-L uplink from ground stations, and PilotAware</td><td>Go listens for the ADS-L uplink. It does not receive PilotAware.</td></tr>
@@ -61,10 +61,11 @@ updated_on: "2026-11-25"
     <li><strong>ADS-L</strong> from every device that transmits it.</li>
     <li><strong>FLARM</strong>, so gliders and tugs show on the radar. Go reads FLARM but never transmits it, because transmitting FLARM takes a licence from FLARM.</li>
     <li><strong>ADS-B</strong> through a paired <%= link_to_page "skyblip-bravo", label: "Bravo" %>. Airliners, business jets, helicopters and the light aircraft that carry an ADS-B transponder show from tens of nautical miles.</li>
-    <li><strong>Mode S without ADS-B</strong>: Bravo detects these transponders, but they send no position. We are measuring how signal strength relates to distance, to report them on Go and in navigation apps.</li>
+    <li><strong>Mode S without ADS-B</strong>: Bravo detects these transponders, but they send no position. Go shows their altitude in the radar&rsquo;s top-right corner and at the top of Nearby, with no alarm. Navigation apps do not receive them.</li>
     <li><strong>Traffic relayed from the ground</strong>, where a station transmits the ADS-L uplink.</li>
   </ul>
   <p>These receiving systems cannot show an aircraft that transmits nothing. That is the largest gap in every system, and the reason we keep the price of transmitting as low as it goes.</p>
+  <%= render "shared/who_sees_you" %>
 </section>
 
 <section>

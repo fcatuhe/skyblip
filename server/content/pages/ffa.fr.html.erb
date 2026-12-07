@@ -2,7 +2,7 @@
 title: "skyBlip pour la FFA : l'ADS-L à portée des aéroclubs"
 nav_title: FFA
 description: "Une lettre au président de la FFA et une entrée sur skyBlip pour les pilotes et les aéroclubs : l'ADS-L sur un boîtier portable dès 68 €."
-updated_on: "2026-12-05"
+updated_on: "2026-12-06"
 ---
 
 <header class="page-hero">
@@ -26,7 +26,7 @@ updated_on: "2026-12-05"
   <p>La visibilité électronique m&rsquo;intéresse depuis les PCAS des années 2000 (Zaon et consorts), peu convaincants. Puis j&rsquo;ai vu le succès de FLARM en vol à voile et le foisonnement des protocoles (FANET, OGN, PilotAware). Certains sont très aboutis mais chers, d&rsquo;autres difficiles à prendre en main pour qui n&rsquo;est pas à l&rsquo;aise avec l&rsquo;informatique. Pour ces deux raisons, aucun n&rsquo;a vraiment percé chez les avions légers et les ULM 3&nbsp;axes, alors que les planeurs et le vol libre se sont largement équipés.</p>
   <p>Je vois d&rsquo;un bon œil ce que fait l&rsquo;EASA avec l&rsquo;ADS-L. L&rsquo;Issue&nbsp;2, publiée en décembre 2025, est déjà exploitable et raisonnablement interopérable. L&rsquo;Issue&nbsp;3, attendue en 2027, franchira un cap de plus dans cette direction.</p>
   <p>D&rsquo;où skyBlip, un boîtier portable que l&rsquo;on peut aussi installer à demeure dans le cockpit. Il émet et reçoit en ADS-L, et reçoit aussi le FLARM. Pour contenir les coûts, il reprend des boîtiers grand public des réseaux Meshtastic et MeshCore, avec un logiciel libre (open source) qui s&rsquo;installe dessus. Le résultat&nbsp;: un appareil à 68&nbsp;€&nbsp;!</p>
-  <p>Après un premier contact avec le groupe ADS-L de l&rsquo;EASA, skyBlip a obtenu en octobre 2026 sa plage constructeur au registre ADS-L. Le programme suisse FASST-CH l&rsquo;a également repéré en décembre 2026 pour référencer les appareils.</p>
+  <p>Après un premier contact avec le groupe ADS-L de l&rsquo;EASA, skyBlip a obtenu en octobre 2026 sa plage constructeur au registre ADS-L. En décembre 2026, le programme suisse FASST-CH l&rsquo;a également repéré pour son banc d&rsquo;essai comparatif et sa liste d&rsquo;équipements.</p>
   <p>Je n&rsquo;ai rien inventé seul. Le mouvement open source explore ce terrain depuis dix ans. J&rsquo;y ai ajouté ma rigueur d&rsquo;ingénieur&nbsp;: chaque exigence ADS-L mise en œuvre a son test, et chaque version passe les tests de non-régression. J&rsquo;ai aussi beaucoup travaillé pour rendre le tout ergonomique et simple d&rsquo;utilisation, accessible à tous les pilotes.</p>
 
   <div class="feature">
@@ -50,7 +50,7 @@ updated_on: "2026-12-05"
   </div>
   <p>Émettre seul en ADS-L ne suffit pas pour l&rsquo;instant. Le Go s&rsquo;associe donc à un second boîtier, le Bravo, à environ 50&nbsp;€, qui reçoit l&rsquo;ADS-B et détecte le Mode&nbsp;S. Ensemble, ils forment un Tango. Sur le même radar, vous voyez les planeurs équipés FLARM, les ULM et les pratiquants du vol libre qui émettent en ADS-L, et les avions qui émettent en ADS-B. Les avions en Mode&nbsp;S s&rsquo;affichent avec leur altitude. Le Tango sert donc dès le premier vol, même si personne autour n&rsquo;émet encore en ADS-L.</p>
   <%= render "shared/who_sees_you" %>
-  <p>Le Go transmet aussi tout ce trafic en Bluetooth aux applications de navigation, comme SDVFR Next, SkyDemon ou ForeFlight. Le pilote le retrouve sur la carte qu&rsquo;il utilise déjà.</p>
+  <p>Le Go transmet aussi ce trafic en Bluetooth aux applications de navigation, comme SDVFR Next, SkyDemon ou ForeFlight, sauf les avions en Mode&nbsp;S seul. Le pilote le retrouve sur la carte qu&rsquo;il utilise déjà.</p>
   <%= render "shared/to_your_app" %>
 
   <h3>Ce que la FFA pourrait faire, avec la contribution de skyBlip</h3>

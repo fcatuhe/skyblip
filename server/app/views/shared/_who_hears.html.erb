@@ -3,8 +3,8 @@
   row_height = 64
   cells = { m: { x: 140, width: 190 }, o: { x: 338, width: 178 } }
   bottom = top + rows.size * row_height
-  pill_width = ->(text) { (text.length * 7.5 + 18).round }
-  pills_start = 12 + [ sends, hears ].map(&:length).max * 6.6
+  verb_width = [ sends, hears ].map { Chip.text_width(it, weight: :regular, font_size: Chip::SIZES.dig(:diagram, :font_size)) }.max
+  pills_start = 12 + verb_width
   legend = [ [ "hears", hears ], [ "part", hears_part ], [ "little", hears_little ] ]
 %>
 <figure class="diagram diagram--wide">
@@ -36,10 +36,8 @@
           <% end %>
           <% x = cell[:x] + pills_start %>
           <% pills.each do |protocol, kind| %>
-            <% width = pill_width.(protocol) %>
-            <%= tag.rect class: "diagram-pill diagram-pill--#{kind}", x:, y: row_top + offset, width:, height: 20, rx: 10 %>
-            <%= tag.text protocol, class: "diagram-pill-text diagram-pill-text--#{kind}", x: x + width / 2.0, y: row_top + offset + 14 %>
-            <% x += width + 6 %>
+            <%= render "shared/chip", label: protocol, x:, y: row_top + offset, role: kind, size: :diagram %>
+            <% x += Chip.new(label: protocol, size: :diagram).width + 6 %>
           <% end %>
         <% end %>
       <% end %>
@@ -47,7 +45,9 @@
 
     <% legend.each_with_index do |(kind, label), index| %>
       <% lx = 4 + index * 150 %>
-      <%= tag.rect class: "diagram-pill diagram-pill--#{kind}", x: lx, y: bottom + 20, width: 28, height: 16, rx: 8 %>
+      <g class="chip chip--diagram chip--<%= kind %>">
+        <%= tag.rect x: lx, y: bottom + 20, width: 28, height: 16, rx: 8 %>
+      </g>
       <text class="diagram-note diagram-note--start" x="<%= lx + 34 %>" y="<%= bottom + 32 %>"><%= label %></text>
     <% end %>
   </svg>

@@ -16,26 +16,20 @@ updated_on: "2026-12-06"
 </section>
 
 <section>
-  <div class="feature">
-    <div>
-      <h3 id="by-name">The Go appears by name, and <span class="highlight">three connections</span> receive its traffic at once.</h3>
-      <p>
-        <span class="mono">skyBlip Go+ 00012A</span>: the product, then the
-        24-bit address it got when it was <%= link_to "activated", briefing_activation_path %>.
-        No pairing or code is needed. The Go sends traffic as a FLARM NMEA data stream. It supports both Bluetooth serial connection types that navigation software looks for, so the app you already fly with can find it.
-      </p>
-      <p>The Go also sends its GPS position over the same Bluetooth link once a second. Before its GPS fix, it sends the UTC time alone as soon as its receiver knows it, marked as having no position. Your navigation app can use it on an iPad without GPS when you fly with the Go as its source. <%= link_to_page "blog/gps-to-tablet", label: "How the Go supplies position and traffic to your tablet" %>.</p>
-      <p>
-        The tablet on the yoke, the phone in a pocket and the passenger&rsquo;s
-        iPad all see the same traffic. Only one app at a time can change
-        settings: the first app to save settings keeps that right until it
-        disconnects. The second app is told which app holds it.
-      </p>
-    </div>
-    <figure class="shot shot--photo">
-      <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "A skyBlip Go in a white case with its antenna and the traffic radar on its e-paper screen" %>
-    </figure>
-  </div>
+  <h3 id="by-name">The Go appears by name, and <span class="highlight">three connections</span> receive its traffic at once.</h3>
+  <p class="lede">
+    <span class="mono">skyBlip Go+ 00012A</span>: the product, then the
+    24-bit address it got when it was <%= link_to "activated", briefing_activation_path %>.
+    No pairing or code is needed. The Go sends traffic as a FLARM NMEA data stream. It supports both Bluetooth serial connection types that navigation software looks for, so the app you already fly with can find it.
+  </p>
+  <p class="lede">The Go also sends its GPS position over the same Bluetooth link once a second. Before its GPS fix, it sends the UTC time alone as soon as its receiver knows it, marked as having no position. Your navigation app can use it on an iPad without GPS when you fly with the Go as its source. <%= link_to_page "blog/gps-to-tablet", label: "How the Go supplies position and traffic to your tablet" %>.</p>
+  <p class="lede">
+    The tablet on the yoke, the phone in a pocket and the passenger&rsquo;s
+    iPad all see the same traffic. Only one app at a time can change
+    settings: the first app to save settings keeps that right until it
+    disconnects. The second app is told which app holds it.
+  </p>
+  <%= render "shared/to_your_app" %>
 
   <ul class="points">
     <li>Connect without pairing, a code or an account</li>

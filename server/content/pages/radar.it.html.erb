@@ -97,6 +97,10 @@ updated_on: "2026-12-06"
     mostra lo stesso traffico nelle due modalità, passando da una all&rsquo;altra con una pressione del pulsante.
   </p>
 
+  <h3 id="mode-s">Solo Mode&nbsp;S, <span class="highlight">nell&rsquo;angolo</span>.</h3>
+  <p class="lede">Un Bravo abbinato capta anche i transponder che non inviano la posizione, solo la quota: il Mode&nbsp;S senza ADS-B. Il Go non può collocarli sul radar, quindi ne mostra fino a due nell&rsquo;angolo in alto a destra, accanto a una <span class="mono">S</span> riquadrata, ognuno con la forma che avrebbe sul radar: sopra, alla tua quota o sotto. Compaiono solo gli aeromobili entro 610&nbsp;m (2.000&nbsp;ft) dalla tua quota, il più vicino in altezza per primo, con sotto un numero come <span class="mono">+2</span> per gli altri. Un aeromobile lascia l&rsquo;angolo 30&nbsp;s dopo l&rsquo;ultima ricezione del Bravo, o appena il suo ADS-B lo colloca sul radar.</p>
+  <p class="lede">Questi aeromobili non fanno mai scattare l&rsquo;allarme, e il Go non li invia alla tua app di navigazione. Compaiono solo quando l&rsquo;indirizzo ADS-B del tuo aeromobile è impostato, così il tuo transponder non appare mai. <span class="mono">MODE S</span>, in <span class="mono">SETUP</span>, li disattiva.</p>
+
   <div class="feature">
     <div>
       <h3 id="alarm">Un solo allarme, che dice <span class="highlight">dove guardare</span>.</h3>
@@ -121,7 +125,10 @@ updated_on: "2026-12-06"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "alarm.png", alt: "La pagina radar durante un avviso di traffico: un settore nero di 90 gradi centrato sulla direzione del traffico, con il rombo pieno dell'aeromobile in avvicinamento e la sua traiettoria prevista a un minuto disegnati in bianco sul settore" %>
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="<%= image_path "pages/ffa/radar-alarm.png" %>">
+        <%= content_image_tag "pages/ffa/radar-alarm.gif", alt: "La pagina radar durante un avviso di traffico: un aeromobile si avvicina da destra con rilevamento costante, e il quarto destro dello schermo lampeggia in nero una volta al secondo" %>
+      </picture>
       <figcaption>Avviso di traffico</figcaption>
     </figure>
   </div>
@@ -134,6 +141,16 @@ updated_on: "2026-12-06"
     <li>Un tocco sul pad lo silenzia</li>
     <li>Un avvertimento, mai un&rsquo;istruzione</li>
   </ul>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>Oltre 3&nbsp;km, un aeromobile non fa scattare l&rsquo;allarme, anche alla tua quota. Il suo simbolo resta vuoto, e la sua linea mostra se si avvicina.</p>
+    </div>
+    <figure class="shot">
+      <%= content_image_tag "pages/ffa/radar-crossing.png", alt: "La pagina radar senza allarme: un aereo a ore 11, alla tua quota, va verso sud-ovest e passerà a distanza. Un altro, a ore 4, vola più in basso e sale" %>
+      <figcaption>Nessun allarme</figcaption>
+    </figure>
+  </div>
 
   <h3 id="shapes">Sei forme per la quota relativa, <span class="highlight">leggibili senza doverle imparare</span>.</h3>
   <p class="lede">
@@ -204,7 +221,7 @@ updated_on: "2026-12-06"
         <span class="mono">L</span> per un messaggio ADS-L ricevuto direttamente,
         <span class="mono">F</span> per traffico compatibile FLARM,
         <span class="mono">U</span> per un aeromobile ritrasmesso da una stazione a terra,
-        <span class="mono">B</span> per ADS-B ricevuto da un Bravo abbinato.
+        <span class="mono">B</span> per ADS-B ricevuto da un Bravo abbinato, <span class="mono">S</span> per un transponder Mode&nbsp;S captato da un Bravo abbinato, senza posizione. Fino a due righe <span class="mono">S</span> stanno in cima alla lista, con due trattini al posto della distanza, sopra una linea tratteggiata.
       </p>
     </div>
     <figure class="shot">
