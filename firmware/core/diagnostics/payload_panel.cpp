@@ -48,7 +48,9 @@ Record record_of(const PanelVariant& value, const Instant& at) {
                      clamp_uint16(value.quickest_partial_ms));
     wire::put_uint16(record.payload + panel_variant_at::kSlowestPartialMs,
                      clamp_uint16(value.slowest_partial_ms));
-    wire::put_uint32(record.payload + panel_variant_at::kPartialsBusyMs, value.partials_busy_ms);
+    wire::put_uint24(record.payload + panel_variant_at::kPartialsBusyMs,
+                     clamp_uint24(value.partials_busy_ms));
+    record.payload[panel_variant_at::kReinkEvery] = value.reink_every;
     wire::put_uint32(record.payload + panel_variant_at::kSpanMs, value.span_ms);
     set_flag(record.flags, kPanelVariantFlagCompleted, value.completed);
     set_flag(record.flags, kPanelVariantFlagTimedOut, value.timed_out);

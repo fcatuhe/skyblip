@@ -52,7 +52,8 @@ inline bool read(const Record& record, PanelVariant& out) {
     out.quickest_partial_ms =
         wire::get_uint16(record.payload + panel_variant_at::kQuickestPartialMs);
     out.slowest_partial_ms = wire::get_uint16(record.payload + panel_variant_at::kSlowestPartialMs);
-    out.partials_busy_ms = wire::get_uint32(record.payload + panel_variant_at::kPartialsBusyMs);
+    out.partials_busy_ms = wire::get_uint24(record.payload + panel_variant_at::kPartialsBusyMs);
+    out.reink_every = record.payload[panel_variant_at::kReinkEvery];
     out.span_ms = wire::get_uint32(record.payload + panel_variant_at::kSpanMs);
     out.completed = record.flagged(kPanelVariantFlagCompleted);
     out.timed_out = record.flagged(kPanelVariantFlagTimedOut);

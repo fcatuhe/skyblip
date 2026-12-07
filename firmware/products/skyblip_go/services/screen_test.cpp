@@ -8,8 +8,8 @@
 namespace skyblip::go {
 
 namespace {
-constexpr const char* kVariantNames[ScreenTest::kVariants] = {"STOCK", "HELD", "SPLIT", "VCOM",
-                                                              "LILYGO"};
+constexpr const char* kVariantNames[ScreenTest::kVariants] = {"STOCK",  "HELD",  "SPLIT", "VCOM",
+                                                              "LILYGO", "REINK", "REINK5"};
 
 constexpr parts::PanelRegister kRecordedRegisters[] = {
     parts::PanelRegister::DisplayOption, parts::PanelRegister::UserId, parts::PanelRegister::Status,
@@ -18,8 +18,8 @@ constexpr parts::PanelRegister kRecordedRegisters[] = {
 constexpr parts::LutMode kLoadedModes[] = {parts::LutMode::Mode2, parts::LutMode::Mode1};
 
 static_assert(diagnostics::kPanelRegisterBytes >= parts::kLongestPanelRegisterBytes);
-static_assert(static_cast<int>(parts::BenchDrive::Lilygo) == ScreenTest::kVariants - 1);
-static_assert(static_cast<int>(comms::ScreenTestStep::Lilygo) -
+static_assert(static_cast<int>(parts::BenchDrive::Reink5) == ScreenTest::kVariants - 1);
+static_assert(static_cast<int>(comms::ScreenTestStep::Reink5) -
                   static_cast<int>(comms::ScreenTestStep::Stock) ==
               ScreenTest::kVariants - 1);
 
@@ -159,6 +159,7 @@ void ScreenTest::begin_variant(Glass& glass, uint32_t now_ms) {
     step_ = step_of(variant_);
     result_ = diagnostics::PanelVariant{};
     result_.variant = step_;
+    result_.reink_every = static_cast<uint8_t>(reink_every());
     result_started_ms_ = now_ms;
     panel_->reset_bench();
     draw(glass, 0);
@@ -175,8 +176,10 @@ void ScreenTest::after_full(uint32_t now_ms) {
 }
 
 void ScreenTest::present_partial(Glass& glass, uint32_t now_ms) {
-    draw(glass, result_.partials + 1);
-    panel_->present_drive(glass, drive(), now_ms);
+    const int partial = result_.partials + 1;
+    draw(glass, partial);
+    const int every = reink_every();
+    panel_->present_drive(glass, drive(), every != 0 && partial % every == 0, now_ms);
     activated_ms_ = now_ms;
     next_partial_ms_ += kPartialPeriodMs;
     phase_ = Phase::WaitPartial;
@@ -205,6 +208,19 @@ void ScreenTest::finish_variant(uint32_t now_ms) {
     variants_done_++;
     held_ms_ = now_ms;
     phase_ = Phase::Hold;
+}
+
+int ScreenTest::reink_every() const {
+    switch (drive()) {
+        case parts::BenchDrive::Reink: return 1;
+        case parts::BenchDrive::Reink5: return kSparseReinkPeriodPartials;
+        case parts::BenchDrive::Stock:
+        case parts::BenchDrive::Held:
+        case parts::BenchDrive::Split:
+        case parts::BenchDrive::Vcom:
+        case parts::BenchDrive::Lilygo: break;
+    }
+    return 0;
 }
 
 void ScreenTest::draw(Glass& glass, int counter) const {

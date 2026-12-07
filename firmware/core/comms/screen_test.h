@@ -5,7 +5,20 @@
 
 namespace skyblip::comms {
 
-enum class ScreenTestStep : uint8_t { None, Electrical, Stock, Held, Split, Vcom, Lilygo };
+enum class ScreenTestStep : uint8_t {
+    None,
+    Electrical,
+    Stock,
+    Held,
+    Split,
+    Vcom,
+    Lilygo,
+    Reink,
+    Reink5
+};
+
+constexpr int kScreenTestDrives =
+    static_cast<int>(ScreenTestStep::Reink5) - static_cast<int>(ScreenTestStep::Stock) + 1;
 
 }
 

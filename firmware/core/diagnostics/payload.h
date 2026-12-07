@@ -410,6 +410,7 @@ struct PanelVariant {
     uint32_t quickest_partial_ms{0};
     uint32_t slowest_partial_ms{0};
     uint32_t partials_busy_ms{0};
+    uint8_t reink_every{0};
     uint32_t span_ms{0};
     bool completed{false};
     bool timed_out{false};

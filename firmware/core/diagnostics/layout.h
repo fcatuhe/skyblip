@@ -604,6 +604,7 @@ enum : uint32_t {
     kQuickestPartialMs = 4,
     kSlowestPartialMs = 6,
     kPartialsBusyMs = 8,
+    kReinkEvery = 11,
     kSpanMs = 12,
 };
 }

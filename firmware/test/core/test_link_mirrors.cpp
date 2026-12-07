@@ -408,6 +408,8 @@ constexpr bool on_the_wire(comms::ScreenTestStep value) {
         case comms::ScreenTestStep::Split:
         case comms::ScreenTestStep::Vcom:
         case comms::ScreenTestStep::Lilygo:
+        case comms::ScreenTestStep::Reink:
+        case comms::ScreenTestStep::Reink5:
             return true;
         case comms::ScreenTestStep::None:
             return false;
@@ -627,6 +629,8 @@ static_assert(code(comms::ScreenTestStep::Held) == 3, "screen_test held");
 static_assert(code(comms::ScreenTestStep::Split) == 4, "screen_test split");
 static_assert(code(comms::ScreenTestStep::Vcom) == 5, "screen_test vcom");
 static_assert(code(comms::ScreenTestStep::Lilygo) == 6, "screen_test lilygo");
+static_assert(code(comms::ScreenTestStep::Reink) == 7, "screen_test reink");
+static_assert(code(comms::ScreenTestStep::Reink5) == 8, "screen_test reink5");
 static_assert(on_the_wire(comms::ScreenTestStep::Electrical), "screen_test");
 
 }

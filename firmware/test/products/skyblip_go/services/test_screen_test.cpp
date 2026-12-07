@@ -71,6 +71,10 @@ std::vector<uint8_t> drive_sequences() {
     partials({0xB9, 0xCF});
     expected.push_back(0xF7);
     partials({0xCF});
+    expected.push_back(0xF7);
+    partials({0xFF});
+    expected.push_back(0xF7);
+    partials({0xFF});
     return expected;
 }
 
@@ -150,8 +154,9 @@ TEST_CASE(
     const auto variants = queued_as<diagnostics::PanelVariant>(rig.recorder);
     REQUIRE(variants.size() == go::ScreenTest::kVariants);
     const comms::ScreenTestStep order[] = {
-        comms::ScreenTestStep::Stock, comms::ScreenTestStep::Held, comms::ScreenTestStep::Split,
-        comms::ScreenTestStep::Vcom, comms::ScreenTestStep::Lilygo};
+        comms::ScreenTestStep::Stock, comms::ScreenTestStep::Held,   comms::ScreenTestStep::Split,
+        comms::ScreenTestStep::Vcom,  comms::ScreenTestStep::Lilygo, comms::ScreenTestStep::Reink,
+        comms::ScreenTestStep::Reink5};
     for (int i = 0; i < go::ScreenTest::kVariants; i++) {
         CAPTURE(i);
         CHECK(variants[i].variant == order[i]);
@@ -185,7 +190,7 @@ TEST_CASE(
     "reset and a full refresh") {
     ScreenRig rig;
     arm_screen_test(rig);
-    run_to_drive(rig, comms::ScreenTestStep::Lilygo);
+    run_to_drive(rig, comms::ScreenTestStep::Reink5);
     rig.run_seconds(6);
     const int resets = rig.chip.reset_pulses;
     run_to_the_end(rig);
@@ -193,7 +198,7 @@ TEST_CASE(
     const diagnostics::ScreenTest outcome = outcome_of(rig);
     CHECK(outcome.outcome == diagnostics::ScreenTestOutcome::Finished);
     CHECK(outcome.variants == go::ScreenTest::kVariants);
-    CHECK(outcome.step == comms::ScreenTestStep::Lilygo);
+    CHECK(outcome.step == comms::ScreenTestStep::Reink5);
     CHECK_FALSE(rig.screen.screen_test().running());
     CHECK(rig.chip.reset_pulses == resets + 1);
     CHECK(rig.chip.sequences.back() == 0xF7);
@@ -208,7 +213,7 @@ TEST_CASE("screen test: the glass names the drive on it and counts its partials"
     rig.run_seconds(6);
 
     const parts::Ssd1681Glass& glass = rig.chip.framebuffer();
-    CHECK(reads_in(glass, "2/5 HELD", 0, 140, go::kGlassWidth, go::kGlassHeight, go::kFrameScale));
+    CHECK(reads_in(glass, "2/7 HELD", 0, 140, go::kGlassWidth, go::kGlassHeight, go::kFrameScale));
     CHECK(reads_in(glass, go::kScreenTestTitle, 0, 0, go::kGlassWidth, 30, go::kFrameScale));
     CHECK_FALSE(reads_in(glass, go::kScreenTestPress, 0, 0, go::kGlassWidth, go::kGlassHeight,
                          go::kFrameScale));
@@ -307,7 +312,7 @@ TEST_CASE("screen test: the last drive holds too, and the glass comes back only 
     rig.run_seconds(120);
 
     CHECK(rig.recorder.armed());
-    CHECK(rig.state.screen_test == comms::ScreenTestStep::Lilygo);
+    CHECK(rig.state.screen_test == comms::ScreenTestStep::Reink5);
     CHECK(reads_in(rig.chip.framebuffer(), go::kScreenTestTitle, 0, 0, go::kGlassWidth, 30,
                    go::kFrameScale));
 
@@ -351,4 +356,35 @@ TEST_CASE(
 
     run_to_the_end(rig);
     CHECK(rig.chip.scanned_gates == 200);
+}
+
+TEST_CASE(
+    "screen test: REINK re-inks on every partial and REINK5 on every 5th, the other drives never, "
+    "and each drive's record says which") {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    const size_t before = rig.chip.inverted_displays.size();
+    run_to_the_end(rig);
+
+    const std::vector<bool> displays(
+        rig.chip.inverted_displays.begin() + static_cast<std::ptrdiff_t>(before),
+        rig.chip.inverted_displays.end() - 1);
+    const size_t per_drive = 1 + go::ScreenTest::kPartialsPerVariant;
+    REQUIRE(displays.size() == go::ScreenTest::kVariants * per_drive);
+    const size_t reink = 5 * per_drive;
+    const size_t reink5 = 6 * per_drive;
+    CHECK(std::count(displays.begin(), displays.begin() + reink, true) == 0);
+    for (int partial = 1; partial <= go::ScreenTest::kPartialsPerVariant; partial++) {
+        CAPTURE(partial);
+        CHECK(displays[reink + partial]);
+        CHECK(displays[reink5 + partial] == (partial % 5 == 0));
+    }
+    CHECK_FALSE(displays[reink]);
+    CHECK_FALSE(displays[reink5]);
+
+    const auto variants = queued_as<diagnostics::PanelVariant>(rig.recorder);
+    REQUIRE(variants.size() == go::ScreenTest::kVariants);
+    for (int i = 0; i < 5; i++) CHECK(variants[i].reink_every == 0);
+    CHECK(variants[5].reink_every == 1);
+    CHECK(variants[6].reink_every == 5);
 }

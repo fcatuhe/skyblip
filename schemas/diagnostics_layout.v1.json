@@ -375,7 +375,8 @@
       {"name": "full_busy_ms", "kind": "u16", "at": 2},
       {"name": "quickest_partial_ms", "kind": "u16", "at": 4},
       {"name": "slowest_partial_ms", "kind": "u16", "at": 6},
-      {"name": "partials_busy_ms", "kind": "u32", "at": 8},
+      {"name": "partials_busy_ms", "kind": "u24", "at": 8},
+      {"name": "reink_every", "kind": "u8", "at": 11},
       {"name": "span_ms", "kind": "u32", "at": 12},
       {"name": "completed", "kind": "flag", "bit": 2},
       {"name": "timed_out", "kind": "flag", "bit": 3}
@@ -424,7 +425,9 @@
         {"name": "held", "code": 3, "mirrors": "Held"},
         {"name": "split", "code": 4, "mirrors": "Split"},
         {"name": "vcom", "code": 5, "mirrors": "Vcom"},
-        {"name": "lilygo", "code": 6, "mirrors": "Lilygo"}
+        {"name": "lilygo", "code": 6, "mirrors": "Lilygo"},
+        {"name": "reink", "code": 7, "mirrors": "Reink"},
+        {"name": "reink5", "code": 8, "mirrors": "Reink5"}
       ]},
     "screen_test_outcome": {"declared": true,
       "values": [

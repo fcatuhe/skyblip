@@ -470,12 +470,13 @@ PanelCrc panel_crc() {
 
 PanelVariant panel_variant() {
     PanelVariant value{};
-    value.variant = comms::ScreenTestStep::Held;
+    value.variant = comms::ScreenTestStep::Reink5;
     value.partials = 20;
     value.full_busy_ms = 2600;
     value.quickest_partial_ms = 360;
     value.slowest_partial_ms = 412;
     value.partials_busy_ms = 7400;
+    value.reink_every = 5;
     value.span_ms = 23500;
     value.completed = true;
     return value;

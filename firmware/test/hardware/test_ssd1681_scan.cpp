@@ -28,9 +28,10 @@ parts::Ssd1681 turned_driver_for(models::Ssd1681& chip) {
 
 constexpr int turned_gate(int canvas_x) { return 199 - canvas_x; }
 
-constexpr parts::BenchDrive kDrives[] = {parts::BenchDrive::Stock, parts::BenchDrive::Held,
-                                         parts::BenchDrive::Split, parts::BenchDrive::Vcom,
-                                         parts::BenchDrive::Lilygo};
+constexpr parts::BenchDrive kDrives[] = {parts::BenchDrive::Stock,  parts::BenchDrive::Held,
+                                         parts::BenchDrive::Split,  parts::BenchDrive::Vcom,
+                                         parts::BenchDrive::Lilygo, parts::BenchDrive::Reink,
+                                         parts::BenchDrive::Reink5};
 
 }
 
@@ -49,7 +50,7 @@ TEST_CASE(
         driver.prepare_drive(drive, kCorner, 2000);
         CHECK(chip.scanned_gates == kSquareY);
         for (int partial = 1; partial <= 2; partial++)
-            driver.present_drive(square_frame(partial, false), drive, 2000 + partial * 1000);
+            driver.present_drive(square_frame(partial, false), drive, false, 2000 + partial * 1000);
 
         CHECK(chip.framebuffer().get_pixel(kSquareX + 1, kSquareY + 1));
         CHECK(chip.framebuffer().get_pixel(152, 60));
@@ -73,7 +74,7 @@ TEST_CASE(
     REQUIRE(driver.ready(parts::Ssd1681::kReadyAfterFullMs));
 
     driver.prepare_drive(parts::BenchDrive::Stock, kCorner, 2000);
-    driver.present_drive(square_frame(1, false), parts::BenchDrive::Stock, 3000);
+    driver.present_drive(square_frame(1, false), parts::BenchDrive::Stock, false, 3000);
 
     CHECK(chip.scanned_gates == turned_gate(kSquareX + kSquareSide - 1));
     CHECK(chip.framebuffer().get_pixel(kSquareY + 1, turned_gate(kSquareX)));

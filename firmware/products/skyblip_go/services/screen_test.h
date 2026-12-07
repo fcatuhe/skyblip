@@ -13,8 +13,9 @@ namespace skyblip::go {
 
 class ScreenTest {
    public:
-    static constexpr int kVariants = 5;
+    static constexpr int kVariants = comms::kScreenTestDrives;
     static constexpr int kPartialsPerVariant = 20;
+    static constexpr int kSparseReinkPeriodPartials = 5;
     static constexpr uint32_t kPartialPeriodMs = 1000;
     static constexpr uint32_t kSplitRailsSettleMs = 100;
     static constexpr uint32_t kHoldCeilingMs = 10 * 60 * 1000;
@@ -67,6 +68,7 @@ class ScreenTest {
     void draw(Glass& glass, int counter) const;
     uint32_t busy_ms(uint32_t now_ms) const { return now_ms - activated_ms_; }
     parts::BenchDrive drive() const { return static_cast<parts::BenchDrive>(variant_); }
+    int reink_every() const;
 
     template <class Value>
     void record(const Value& value, uint32_t now_ms) {

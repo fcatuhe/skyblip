@@ -34,7 +34,8 @@ struct Drive {
         driver.present(frame(0), ports::Refresh::Full, 0);
         driver.prepare_drive(parts::BenchDrive::Stock, kCorner, 2000);
         for (int counter = 1; counter <= kPartials; counter++)
-            driver.present_drive(frame(counter), parts::BenchDrive::Stock, 2000 + counter * 1000);
+            driver.present_drive(frame(counter), parts::BenchDrive::Stock, false,
+                                 2000 + counter * 1000);
     }
 
     bool shows_last_frame() const {

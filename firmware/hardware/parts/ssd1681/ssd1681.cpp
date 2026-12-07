@@ -60,10 +60,7 @@ void Ssd1681::present(const ui::Canvas& canvas, ports::Refresh mode, uint32_t no
         write_bank(kWriteRamPrevious);
         partials_since_reink_ = 0;
     } else if (reink) {
-        stage(canvas.data());
-        invert_shadow();
-        write_bank(kWriteRamPrevious);
-        invert_shadow();
+        write_reink_previous(canvas.data());
         partials_since_reink_ = 0;
     } else {
         write_bank(kWriteRamPrevious);
@@ -228,6 +225,13 @@ void Ssd1681::stage(const uint8_t* canvas_bytes) {
                 turn_block(canvas_bytes + band * 8 * kGlassStride + column,
                            shadow_ + (kGlassHeight - 8 - column * 8) * kGlassStride + band);
     }
+}
+
+void Ssd1681::write_reink_previous(const uint8_t* canvas_bytes) {
+    stage(canvas_bytes);
+    invert_shadow();
+    write_bank(kWriteRamPrevious);
+    invert_shadow();
 }
 
 void Ssd1681::invert_shadow() {

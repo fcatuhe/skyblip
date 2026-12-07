@@ -129,6 +129,8 @@ TEST_CASE("ssd1681: each bench drive ends its partial with its own update sequen
         {parts::BenchDrive::Split, {0xC0, 0x3C, 0x3C, 0x03}},
         {parts::BenchDrive::Vcom, {0xB9, 0xCF, 0xB9, 0xCF}},
         {parts::BenchDrive::Lilygo, {0xCF, 0xCF}},
+        {parts::BenchDrive::Reink, {0xFF, 0xFF}},
+        {parts::BenchDrive::Reink5, {0xFF, 0xFF}},
     };
     for (const Case& run : cases) {
         CAPTURE(static_cast<int>(run.drive));
@@ -141,7 +143,7 @@ TEST_CASE("ssd1681: each bench drive ends its partial with its own update sequen
 
         driver.prepare_drive(run.drive, kSquareCorner, 2000);
         for (int partial = 1; partial <= 2; partial++)
-            driver.present_drive(block_frame(partial), run.drive, 2000 + partial * 1000);
+            driver.present_drive(block_frame(partial), run.drive, false, 2000 + partial * 1000);
         driver.finish_drive(run.drive, 5000);
 
         CHECK(sequences_since(chip, before) == run.sequences);
@@ -155,7 +157,7 @@ TEST_CASE("ssd1681: the VCOM drive sets -1.0 V after the load that would restore
     driver.begin();
     driver.present(block_frame(0), ports::Refresh::Full, 0);
 
-    driver.present_drive(block_frame(1), parts::BenchDrive::Vcom, 2000);
+    driver.present_drive(block_frame(1), parts::BenchDrive::Vcom, false, 2000);
 
     CHECK(chip.vcom == 0x28);
     CHECK(last_command(chip, 0x2C) > last_command(chip, 0x24));
@@ -168,7 +170,7 @@ TEST_CASE("ssd1681: the LilyGO drive writes its table and voltages and leaves 0x
     driver.present(block_frame(0), ports::Refresh::Full, 0);
 
     driver.prepare_drive(parts::BenchDrive::Lilygo, kSquareCorner, 2000);
-    driver.present_drive(block_frame(1), parts::BenchDrive::Lilygo, 3000);
+    driver.present_drive(block_frame(1), parts::BenchDrive::Lilygo, false, 3000);
 
     for (const uint8_t opcode : {0x32, 0x3F, 0x03, 0x04, 0x2C}) {
         CAPTURE(opcode);

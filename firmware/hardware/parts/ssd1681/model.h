@@ -91,6 +91,7 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
                             refresh_span_ms_ = last_full ? kFullBusyMs : partial_busy_ms();
                         }
                         if (powered) rasterise();
+                        inverted_displays.push_back(banks_inverted());
                     }
                 }
                 pending_opcode_ = byte;
@@ -165,6 +166,7 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
     std::vector<uint8_t> sequences;
     std::vector<uint8_t> ram;
     std::vector<uint8_t> ram_previous;
+    std::vector<bool> inverted_displays;
     int reset_pulses{0};
     int short_resets{0};
     uint64_t reset_low_us{0};
@@ -268,6 +270,13 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
 
     uint32_t partial_busy_ms() const {
         return (sequence_ & kDisableAnalog) ? kPartialBusyMs : kPartialBusyMs - kPowerDownMs;
+    }
+
+    bool banks_inverted() const {
+        if (ram.size() != ram_previous.size() || ram.empty()) return false;
+        for (size_t i = 0; i < ram.size(); i++)
+            if (ram_previous[i] != static_cast<uint8_t>(~ram[i])) return false;
+        return true;
     }
 
     void rasterise() {

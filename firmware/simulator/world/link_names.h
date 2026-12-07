@@ -385,8 +385,10 @@ inline constexpr Value kScreenTestValues[] = {
     {"split", 4},
     {"vcom", 5},
     {"lilygo", 6},
+    {"reink", 7},
+    {"reink5", 8},
 };
-inline constexpr Enumeration kScreenTest{kScreenTestValues, 6};
+inline constexpr Enumeration kScreenTest{kScreenTestValues, 8};
 
 inline constexpr Value kCommandValues[] = {
     {"acknowledgement", 0},
