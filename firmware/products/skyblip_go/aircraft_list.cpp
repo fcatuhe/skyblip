@@ -51,6 +51,11 @@ int aircraft_name(char* out, const Aircraft& aircraft, int cells) {
     return written;
 }
 
+bool aircraft_identified(const Aircraft& aircraft) {
+    return aircraft.callsign[0] != 0 || aircraft.aircraft_address != kAircraftAddressUnset ||
+           aircraft.flarm_id != kFlarmIdUnset;
+}
+
 uint32_t aircraft_revision(const Settings& settings) {
     const uint8_t* bytes = reinterpret_cast<const uint8_t*>(&settings);
     const size_t first = offsetof(Settings, aircraft_count);
