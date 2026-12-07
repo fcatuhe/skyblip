@@ -27,6 +27,19 @@ class Release::NotesTest < ActiveSupport::TestCase
     assert_equal [ nil ], notes.news(:fr).map(&:url).uniq
   end
 
+  test "the news is read in German, Italian and Spanish under their own headings" do
+    notes = Release::Notes.new("## What's new\n\n- The alarm warbles.\n\n## Neuigkeiten\n\n- Der Alarm trillert.\n\n" \
+                               "## Novità\n\n- L'allarme trilla.\n\n## Novedades\n\n- La alarma trina.\n")
+
+    assert_equal [ "Der Alarm trillert." ], notes.news(:de).map(&:text)
+    assert_equal [ "L'allarme trilla." ], notes.news(:it).map(&:text)
+    assert_equal [ "La alarma trina." ], notes.news(:es).map(&:text)
+  end
+
+  test "a heading for every language the briefing speaks" do
+    assert_equal I18n.available_locales.sort, Release::Notes::NEWS_HEADINGS.keys.sort
+  end
+
   test "news not written in French falls back to the English, and notes left as the draft's comments say nothing" do
     english_only = Release::Notes.new("## What's new\n\n- The alarm warbles.\n\n## Nouveautés\n\n<!-- - Pour les pilotes. -->\n")
 
