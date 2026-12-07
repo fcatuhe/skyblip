@@ -72,7 +72,7 @@ updated_on: "2026-12-07"
       <p>Innerhalb von 3&nbsp;km und 300&nbsp;m blinkt das Bildschirmviertel in Richtung des Verkehrs.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "alarm.png", alt: "Radaransicht bei einer Warnung: Das Bildschirmviertel in Richtung des Verkehrs ist schwarz." %>
+      <%= render "shared/alarm_screen" %>
     </figure>
   </div>
 
@@ -91,10 +91,7 @@ updated_on: "2026-12-07"
       <h3>Flugverkehr <span class="highlight">in Ihrer App</span>.</h3>
       <p>Per Bluetooth erscheint der Verkehr in SDVFR Next, EasyVFR, SkyDemon und <%= link_to_page "compare/apps", label: "anderen kompatiblen Apps" %>.</p>
     </div>
-    <figure class="shot shot--photo shot--app">
-      <%= pages_image_tag "sdvfr-next-traffic.avif", alt: "SDVFR Next: Auf der Karte erscheint der von skyBlip Go empfangene Verkehr. Bei jedem Luftfahrzeug steht sein Rufzeichen." %>
-      <figcaption>SkyDreamSoft SDVFR Next <a href="https://skydreamsoft.fr">skydreamsoft.fr</a></figcaption>
-    </figure>
+    <%= render "shared/sdvfr_next_tablet", alt: "SDVFR Next: Auf der Karte erscheint der von skyBlip Go empfangene Verkehr. Bei jedem Luftfahrzeug steht sein Rufzeichen." %>
   </div>
 
   <p class="signature"><%= link_to_page "features", label: "Alle Funktionen ansehen" %></p>

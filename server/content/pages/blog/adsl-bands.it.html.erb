@@ -66,7 +66,7 @@ updated_on: "2026-11-30"
   <h3>In banda M, i messaggi alternano fra 868,2 e 868,4&nbsp;MHz.</h3>
   <p>FLARM trasmette ogni posizione due volte nello stesso secondo: prima su 868,2&nbsp;MHz, poi di nuovo su 868,4&nbsp;MHz. Un dispositivo FLARM con una sola radio segue lo stesso percorso, quindi riceve sempre una delle due copie.</p>
   <p>ADS-L trasmette ogni posizione una sola volta e cambia frequenza da un messaggio al successivo. La specifica non dice in quale momento del secondo. Se ADS-L trasmette sui tempi di FLARM, ogni posizione arriva dove un ricevitore con una sola radio sta ascoltando. Se trasmette in qualunque momento, circa la metà arriva sull&rsquo;altra frequenza e va persa. Per questo oggi il Go riceve solo una parte dell&rsquo;ADS-L intorno a sé. Speriamo che l&rsquo;Issue&nbsp;3 di ADS-L allinei tutti i costruttori su tempi equivalenti a quelli di FLARM in banda M.</p>
-  <%= render "shared/alternation", id: "alternation", separator: ",",
+  <%= render "shared/alternation", id: "m-band-alternation", separator: ",",
         title: "Due secondi in banda M",
         description: "Su due secondi, un ricevitore con una sola radio ascolta su 868,2 MHz nella prima metà di ogni secondo e su 868,4 MHz nella seconda metà, come FLARM. FLARM trasmette ogni posizione su entrambe le frequenze, quindi viene sempre ricevuta. ADS-L sui tempi di FLARM trasmette su 868,2 MHz all'inizio del secondo pari e su 868,4 MHz alla fine del secondo dispari, ed entrambe vengono ricevute. ADS-L in qualunque momento trasmette su 868,4 MHz all'inizio del secondo dispari, mentre il ricevitore è su 868,2 MHz, quindi quella posizione va persa.",
         even_second: "secondo pari", odd_second: "secondo dispari",

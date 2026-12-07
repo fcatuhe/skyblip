@@ -132,10 +132,7 @@ updated_on: "2026-12-07"
       </p>
     </div>
     <figure class="shot">
-      <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="<%= image_path "pages/ffa/radar-alarm.png" %>">
-        <%= content_image_tag "pages/ffa/radar-alarm.gif", alt: "La page radar pendant un avis de trafic : un aéronef converge par la droite, toujours sous le même angle, et le quart droit de l'écran clignote en noir une fois par seconde" %>
-      </picture>
+      <%= render "shared/alarm_screen" %>
       <figcaption>Avis de trafic</figcaption>
     </figure>
   </div>

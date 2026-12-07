@@ -22,7 +22,7 @@ updated_on: "2026-12-06"
       <p>Le pavé tactile est sur le bord supérieur. Sur le côté gauche, le bouton est la commande du bas. RESET est au-dessus. Le port USB-C est à droite. Deux voyants sont près de l&rsquo;écran&nbsp;: celui de skyBlip, rouge, vert ou bleu, et celui du chargeur, rouge.</p>
       <p>Le papier électronique garde son image sans courant. Le logo signifie que le Go est éteint.</p>
     </div>
-    <%= render "shared/device", device: :go, label: "skyBlip Go avec les repères du pavé, du bouton, de RESET, des voyants et du port USB-C", marks: { pad: t("devices.pad"), button: t("devices.button"), reset: t("devices.reset"), lights: t("devices.lights"), usb: t("devices.usb") } %>
+    <%= render "shared/device", device: :go, id: "go-parts", label: "skyBlip Go avec les repères du pavé, du bouton, de RESET, des voyants et du port USB-C", marks: { pad: t("devices.pad"), button: t("devices.button"), reset: t("devices.reset"), lights: t("devices.lights"), usb: t("devices.usb") } %>
   </div>
 
   <div class="table-scroll">

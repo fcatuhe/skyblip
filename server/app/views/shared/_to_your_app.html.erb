@@ -1,4 +1,4 @@
-<figure class="to-app">
+<figure id="to-your-app" class="to-app">
   <div class="to-app-row">
     <svg class="to-app-ring" viewBox="0 -36 580 516" role="img" aria-labelledby="to-app-title to-app-description">
       <title id="to-app-title"><%= t "to_your_app.title" %></title>
@@ -68,11 +68,6 @@
       </g>
     </svg>
 
-    <figure class="to-app-tablet">
-      <div class="to-app-tablet-frame">
-        <%= content_image_tag "pages/index/sdvfr-next-traffic.avif", alt: t("to_your_app.image_alt") %>
-      </div>
-      <figcaption><%= t "to_your_app.example" %><span class="to-app-credit">SkyDreamSoft · <a href="https://skydreamsoft.fr">skydreamsoft.fr</a></span></figcaption>
-    </figure>
+    <%= render "shared/sdvfr_next_tablet", alt: t("to_your_app.image_alt"), caption: t("to_your_app.example") %>
   </div>
 </figure>

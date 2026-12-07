@@ -66,7 +66,7 @@ updated_on: "2026-11-30"
   <h3>Im M-Band wechseln die Meldungen zwischen 868,2 und 868,4&nbsp;MHz.</h3>
   <p>FLARM sendet jede Position zweimal in derselben Sekunde: zuerst auf 868,2&nbsp;MHz, dann noch einmal auf 868,4&nbsp;MHz. Ein FLARM-Gerät mit einem Funkmodul folgt demselben Ablauf und hört deshalb immer eine der beiden Kopien.</p>
   <p>ADS-L sendet jede Position einmal und wechselt die Frequenz von einer Meldung zur nächsten. Die Spezifikation legt nicht fest, wann in der Sekunde. Sendet ADS-L im FLARM-Takt, landet jede Position dort, wo ein Empfänger mit einem Funkmodul gerade hört. Sendet es zu beliebiger Zeit, landet etwa die Hälfte auf der anderen Frequenz und geht verloren. Deshalb hört der Go heute nur einen Teil des ADS-L um ihn herum. Wir hoffen, dass Issue&nbsp;3 von ADS-L alle Hersteller im M-Band auf ein Timing verpflichtet, das dem von FLARM entspricht.</p>
-  <%= render "shared/alternation", id: "alternation", separator: ",",
+  <%= render "shared/alternation", id: "m-band-alternation", separator: ",",
         title: "Zwei Sekunden im M-Band",
         description: "Über zwei Sekunden hört ein Empfänger mit einem Funkmodul wie FLARM in der ersten Hälfte jeder Sekunde auf 868,2 MHz und in der zweiten Hälfte auf 868,4 MHz. FLARM sendet jede Position auf beiden Frequenzen und wird daher immer gehört. ADS-L im FLARM-Takt sendet früh in der geraden Sekunde auf 868,2 MHz und spät in der ungeraden Sekunde auf 868,4 MHz, und beide werden gehört. ADS-L zu beliebiger Zeit sendet früh in der ungeraden Sekunde auf 868,4 MHz, während der Empfänger auf 868,2 MHz ist, und diese Position geht verloren.",
         even_second: "gerade Sekunde", odd_second: "ungerade Sekunde",

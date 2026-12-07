@@ -96,10 +96,7 @@ updated_on: "2026-12-07"
       </p>
     </div>
     <figure class="shot">
-      <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="<%= image_path "pages/ffa/radar-alarm.png" %>">
-        <%= content_image_tag "pages/ffa/radar-alarm.gif", alt: "Pantalla del radar durante un aviso de tráfico: una aeronave converge por la derecha con la marcación constante, y el cuarto derecho de la pantalla parpadea en negro una vez por segundo" %>
-      </picture>
+      <%= render "shared/alarm_screen" %>
       <figcaption>Aviso de tráfico</figcaption>
     </figure>
   </div>

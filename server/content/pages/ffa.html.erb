@@ -42,10 +42,7 @@ updated_on: "2026-12-07"
       <p>When traffic is within 3&nbsp;km horizontally and 300&nbsp;m vertically, the quarter of the screen on that side flashes.</p>
     </div>
     <figure class="shot">
-      <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="<%= image_path "pages/ffa/radar-alarm.png" %>">
-        <%= content_image_tag "pages/ffa/radar-alarm.gif", alt: "Go's radar screen during an alert: an aircraft is closing from the right on a steady bearing, and the right quarter of the screen flashes black once a second." %>
-      </picture>
+      <%= render "shared/alarm_screen" %>
     </figure>
   </div>
   <p>For now, transmitting in ADS-L alone isn&rsquo;t enough. Go pairs with a second device, Bravo, which costs about &euro;50, receives ADS-B and detects Mode&nbsp;S. Together they form a Tango. On the same radar, you see gliders with FLARM, microlights and free flight pilots transmitting ADS-L, and aircraft transmitting ADS-B. For aircraft with Mode&nbsp;S alone, the display shows their altitude. Tango is useful from the first flight, even if nobody else nearby transmits ADS-L yet.</p>

@@ -116,6 +116,8 @@ it:
     fast: "12 m/s, 23 kt"
     taxi: "da 1,5 m/s"
     speed: "Velocità al suolo"
+  alarm_screen:
+    alt: "La pagina radar durante un avviso di traffico: un aeromobile si avvicina da destra con rilevamento costante, e il quarto destro dello schermo lampeggia in nero una volta al secondo"
   advisory_ring:
     title: "L'anello degli avvisi"
     description: "Visto dall'alto e di lato, il volume intorno al tuo aeromobile: 3 km in orizzontale e 300 m sopra e sotto, un cilindro schiacciato. Un aeromobile al suo interno genera un avviso. Uno oltre i 3 km, uno più di 300 m sopra e uno a terra non lo generano."
