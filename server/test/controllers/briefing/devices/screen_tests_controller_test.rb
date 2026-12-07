@@ -8,6 +8,7 @@ class Briefing::Devices::ScreenTestsControllerTest < ActionDispatch::Integration
     assert_select "h1", text: "Screen test"
     assert_select "a.unit-back[href='/briefing/devices/go-00012a/diagnostics']"
     assert_select "fieldset.unit-screen-way", count: 7
+    assert_select ".field-hint", text: /First the screen may flicker while it reads its settings\./
     assert_select "fieldset.unit-screen-way[data-way=reink] .field-hint", text: "Every refresh re-inks every pixel."
     assert_select "fieldset.unit-screen-way[data-way=reink5] .field-hint", text: "Every 5th refresh re-inks every pixel."
     assert_select "fieldset.unit-screen-way[data-way=lilygo] .field-hint", count: 0
