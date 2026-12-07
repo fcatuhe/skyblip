@@ -29,6 +29,10 @@
 
 <%= render "help" %>
 
+<% if @proposal.linkable? %>
+  <%= render "proposal", proposal: @proposal %>
+<% end %>
+
 <% if @unit.keys.any? %>
   <div class="table-scroll admin-table">
     <table>

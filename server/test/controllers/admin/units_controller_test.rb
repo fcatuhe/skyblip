@@ -119,4 +119,40 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "[role=alert]", text: /share a key/, count: 0
   end
+
+  test "makes the links that propose a channel, the aircraft, settings and a capture to the unit's pilot, and leaves blank fields out" do
+    sign_in_as users(:francois)
+
+    get admin_unit_path(units(:bound), proposal: { channel: "beta", callsign: "F-ABCD", aircraft_address: "", alarm: "loud", mode_s: "false", profile: "power_run" })
+
+    assert_response :success
+    assert_select "a[href=?]", "http://www.example.com/briefing/devices/go-000001?alarm=loud&callsign=F-ABCD&mode_s=false"
+    assert_select "a[href=?]", "http://www.example.com/briefing/devices/go-000001/diagnostics?profile=power_run"
+    assert_select "a[href=?]", "http://www.example.com/briefing/devices/go-000001/firmware/channel?channel=beta"
+    assert_select "button[data-copy-to-clipboard-content-value=?]", "http://www.example.com/briefing/devices/go-000001/firmware/channel?channel=beta"
+    assert_select "select[name=?] option[selected][value=beta]", "proposal[channel]"
+  end
+
+  test "offers no link until a field is chosen, and no form for a unit Briefing has no page for" do
+    sign_in_as users(:francois)
+
+    get admin_unit_path(units(:bound), proposal: { screen_test: "0" })
+    assert_select "form[action=?][method=get]", admin_unit_path(units(:bound))
+    assert_select ".admin-link", count: 0
+
+    waiting = Unit.create!(device_id: "1111222233334444", product: "go", bluetooth_tag: 16170)
+    get admin_unit_path(waiting, proposal: { channel: "beta" })
+    assert_select "form[action=?][method=get]", admin_unit_path(waiting), count: 0
+    assert_select ".admin-link", count: 0
+  end
+  test "makes the link that asks a Go for a screen test, and offers none to a Bravo" do
+    sign_in_as users(:francois)
+
+    get admin_unit_path(units(:bound), proposal: { screen_test: "1" })
+    assert_select "a[href=?]", "http://www.example.com/briefing/devices/go-000001/screen_test"
+
+    get admin_unit_path(units(:bravo))
+    assert_select "form[action=?][method=get]", admin_unit_path(units(:bravo))
+    assert_select "input[type=checkbox][name=?]", "proposal[screen_test]", count: 0
+  end
 end

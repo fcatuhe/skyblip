@@ -1,0 +1,54 @@
+<%= tag.details class: "admin-help", open: proposal.proposed? do %>
+  <summary>Link for the pilot</summary>
+  <p>A link to this unit's pages in Briefing fills in what you choose here once the pilot connects. The aircraft fields go to the aircraft in use. Nothing changes until the pilot applies it, and a value the unit does not hold is left out.</p>
+
+  <%= form_with model: proposal, scope: :proposal, url: admin_unit_path(proposal.unit), method: :get, class: "admin-form" do |form| %>
+    <%= form.label :channel, t("briefing.channel.title") %>
+    <%= form.select :channel, Unit::TRACKS.map { [ t("briefing.channel.names.#{it}"), it ] }, include_blank: "Leave as is" %>
+
+    <%= form.label :aircraft_type, t("settings.aircraft_type") %>
+    <%= form.select :aircraft_type, Ownship::AircraftType.all.map { [ it.name, it.code ] }, include_blank: "Leave as is" %>
+
+    <%= form.label :callsign, t("settings.callsign") %>
+    <%= form.text_field :callsign, maxlength: 9, pattern: "[A-Za-z0-9 \\-]*", autocomplete: "off", placeholder: "Leave as is" %>
+
+    <%= form.label :aircraft_address, t("settings.aircraft_address") %>
+    <%= form.text_field :aircraft_address, maxlength: 6, pattern: "[0-9A-Fa-f]{6}", autocomplete: "off", placeholder: "Leave as is" %>
+
+    <%= form.label :flarm_id, t("settings.flarm_id") %>
+    <%= form.text_field :flarm_id, maxlength: 6, pattern: "[0-9A-Fa-f]{6}", autocomplete: "off", placeholder: "Leave as is" %>
+
+    <% { alarm: "alarm_names", units: "unit_names", plot: "plot_names", power_switch: "power_switch_names", panel_drive: "panel_drive_names" }.each do |field, names| %>
+      <%= form.label field, t("briefing.settings.#{field}") %>
+      <%= form.select field, t("briefing.settings.#{names}").map { |value, name| [ name, value ] }, include_blank: "Leave as is" %>
+    <% end %>
+
+    <%= form.label :mode_s, t("briefing.settings.mode_s") %>
+    <%= form.select :mode_s, [ [ t("briefing.words.on"), "true" ], [ t("briefing.words.off"), "false" ] ], include_blank: "Leave as is" %>
+
+    <%= form.label :profile, t("briefing.capture.title") %>
+    <%= form.select :profile, capture_profile_names(proposal.unit.slug).map { |value, name| [ name, value ] }, include_blank: "Leave as is" %>
+
+    <% if proposal.screen_testable? %>
+      <div class="admin-check">
+        <%= form.check_box :screen_test %>
+        <%= form.label :screen_test, "Ask for a screen test" %>
+      </div>
+    <% end %>
+
+    <%= form.submit "Make the links", name: nil, class: "button button--primary button--small" %>
+  <% end %>
+
+  <% if proposal.device_fields.any? %>
+    <%= render "proposal_link", url: briefing_device_url(slug: proposal.unit.slug, **proposal.device_fields.symbolize_keys) %>
+  <% end %>
+  <% if proposal.profile.present? %>
+    <%= render "proposal_link", url: briefing_device_diagnostics_url(device_slug: proposal.unit.slug, profile: proposal.profile) %>
+  <% end %>
+  <% if proposal.screen_test_proposed? %>
+    <%= render "proposal_link", url: briefing_device_screen_test_url(device_slug: proposal.unit.slug) %>
+  <% end %>
+  <% if proposal.channel_proposed %>
+    <%= render "proposal_link", url: briefing_device_firmware_channel_url(device_slug: proposal.unit.slug, channel: proposal.channel_proposed) %>
+  <% end %>
+<% end %>

@@ -1,0 +1,9 @@
+<p class="admin-link">
+  <%= link_to url, url, class: "mono", target: "_blank", rel: "noopener" %>
+  <%= tag.button type: "button", class: "button button--secondary button--small", data: {
+        controller: "copy-to-clipboard", action: "copy-to-clipboard#copy",
+        copy_to_clipboard_content_value: url, copy_to_clipboard_success_class: "is-copied"
+      } do %>
+    <span class="when-idle">Copy</span><span class="when-copied">Copied</span>
+  <% end %>
+</p>

@@ -11,5 +11,9 @@ class Admin::UnitsController < Admin::ApplicationController
   def show
     @unit = Unit.find(params[:id])
     @visitor_tokens = Ahoy::Visit.activating(@unit).distinct.pluck(:visitor_token)
+    @proposal = Unit::Proposal.new(@unit, proposal_params)
   end
+
+  private
+    def proposal_params = params.fetch(:proposal, {}).permit(*Unit::Proposal::FIELDS)
 end
