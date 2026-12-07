@@ -13,7 +13,7 @@ bin/rails test:system        # Cuprite, on the Chrome or Chromium it finds, BROW
 bin/screenshots              # retake the device screens off the firmware next door
 ```
 
-Rails 8.1 on Ruby 4, SQLite with Solid Cache, Queue and Cable, Hotwire over Propshaft and Importmap, Minitest with Cuprite for system tests and VCR for GitHub, Kamal to deploy ([deployment.md](deployment.md)).
+Rails 8.1 on Ruby 4, SQLite with Solid Cache and Queue, Hotwire over Propshaft and Importmap, Minitest with Cuprite for system tests and VCR for GitHub, Kamal to deploy ([deployment.md](deployment.md)).
 
 Tests that reach GitHub replay a cassette from `test/vcr_cassettes/github/`, system tests included: the app server runs in the test process, so the cassette a test inserts answers the request a Turbo Frame makes. `CASSETTES_RECORD=1` records them again against the real API.
 
