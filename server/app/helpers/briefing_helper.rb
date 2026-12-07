@@ -49,8 +49,8 @@ module BriefingHelper
   end
 
   def screen_test_questions(way)
-    { "first" => Capture::SCREEN_ANSWERS["first"], "score" => Capture::SCREEN_SCORES,
-      "greyed" => Capture::SCREEN_ANSWERS["greyed"], "numbers" => Capture::SCREEN_ANSWERS["numbers"] }.map do |question, answers|
+    Capture::SCREEN_ANSWERS.slice("first", "trend").merge("score" => Capture::SCREEN_SCORES)
+      .merge(Capture::SCREEN_ANSWERS.slice("numbers", "white")).map do |question, answers|
       [ question, question == "score" ? "scores[#{way}]" : "observations[#{way}][#{question}]", answers ]
     end
   end

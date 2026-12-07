@@ -184,28 +184,36 @@ es:
       under_way:
         watch: "Responde cuando la pantalla muestre 20 y PRESS."
       questions:
-        first: "En los primeros refrescos"
-        score: "En el 20"
-        greyed: "¿Se volvieron grises algunos píxeles a lo largo de los refrescos?"
+        first: "En los primeros refrescos, el bloque"
+        trend: "A lo largo de los 20 refrescos, el bloque"
+        score: "En el 20, el bloque"
         numbers: "Los números"
+        white: "El blanco alrededor del bloque"
         note: "¿Qué más viste? (opcional)"
       answers:
         first:
           black: "Negro"
-          grey: "Gris"
+          grey: "Gris uniforme"
+          gradient: "Degradado gris (más oscuro de un lado)"
           faint: "Pálido"
+        trend:
+          darker: "Se oscureció"
+          same: "Siguió igual"
+          lighter: "Se aclaró"
         score:
-          black: "Sigue negro"
+          black: "Negro"
           grey: "Gris"
           gone: "Desaparecido"
-        greyed:
-          yes: "Sí"
-          no: "No"
         numbers:
           same: "Tan negros como el bloque"
           greyer: "Más grises"
+          missing: "No aparecen"
+        white:
+          clean: "Blanco limpio"
+          grey: "Gris"
+          patterned: "Con dibujo (damero, puntos)"
       send: "Enviar la prueba de pantalla"
-      send_hint: "Responde a las cuatro preguntas de cada forma para enviarla. No contiene posiciones ni tráfico. La guardamos durante %{run}. Después la borramos."
+      send_hint: "Responde a las cinco preguntas de cada forma para enviarla. No contiene posiciones ni tráfico. La guardamos durante %{run}. Después la borramos."
     report:
       title: "Enviar un informe"
       hint: "Envía los contadores del dispositivo a skyBlip, sin posición ni dirección. Úsalo si el dispositivo no funciona bien."

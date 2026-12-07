@@ -16,11 +16,21 @@ class Admin::CapturesControllerTest < ActionDispatch::IntegrationTest
 
   test "a screen test is listed with the score and what its pilot saw on each way" do
     Capture.create!(device: "go-00012a", profile: "screen", scores: { "stock" => "grey", "held" => "black" },
-      observations: { "held" => { "first" => "faint", "greyed" => "no", "note" => "Darker each time." } }, body: capture_body(profile: "screen"))
+      observations: { "held" => { "first" => "gradient", "trend" => "darker", "white" => "clean", "note" => "Grey on the left." } },
+      body: capture_body(profile: "screen"))
 
     get admin_captures_path
 
-    assert_select "tbody tr td", text: %(stock grey; held black, first faint, greyed no, "Darker each time.")
+    assert_select "tbody tr td", text: %(stock grey; held black, first gradient, trend darker, white clean, "Grey on the left.")
+  end
+
+  test "a screen test stored with the greyed question is listed with it, as its pilot answered" do
+    capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "lilygo" => "black" }, body: capture_body(profile: "screen"))
+    capture.update_column :observations, { "lilygo" => { "first" => "grey", "greyed" => "yes", "numbers" => "same" } }
+
+    get admin_captures_path
+
+    assert_select "tbody tr td", text: "lilygo black, first grey, greyed yes, numbers same"
   end
 
   test "a screen test that stopped early is listed with how it ended and the last way the device showed" do

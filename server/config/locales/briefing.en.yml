@@ -184,28 +184,36 @@ en:
       under_way:
         watch: "Answer once the screen shows 20 and PRESS."
       questions:
-        first: "At the first refreshes"
-        score: "At 20"
-        greyed: "Did pixels turn grey over the refreshes?"
+        first: "At the first refreshes, the block"
+        trend: "Over the 20 refreshes, the block"
+        score: "At 20, the block"
         numbers: "The numbers"
+        white: "The white around the block"
         note: "What else did you see? (optional)"
       answers:
         first:
           black: "Black"
-          grey: "Grey"
+          grey: "Even grey"
+          gradient: "Grey gradient (darker on one side)"
           faint: "Faint"
+        trend:
+          darker: "Got darker"
+          same: "Stayed the same"
+          lighter: "Got lighter"
         score:
-          black: "Still black"
+          black: "Black"
           grey: "Grey"
           gone: "Gone"
-        greyed:
-          yes: "Yes"
-          no: "No"
         numbers:
           same: "As black as the block"
           greyer: "Greyer"
+          missing: "Missing"
+        white:
+          clean: "Clean white"
+          grey: "Grey"
+          patterned: "Patterned (checkerboard, dots)"
       send: "Send the screen test"
-      send_hint: "Answer the four questions of each way to send it. It holds no position and no traffic. We keep it %{run}, then delete it."
+      send_hint: "Answer the five questions of each way to send it. It holds no position and no traffic. We keep it %{run}, then delete it."
     report:
       title: Send a report
       hint: "Sends the device's counters to skyBlip, with no position and no address. Use it when the device misbehaves."

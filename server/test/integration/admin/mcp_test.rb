@@ -119,6 +119,17 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     assert response.parsed_body.dig("result", "isError")
   end
 
+  test "get_capture names what the pilot saw on each way of a screen test, the greyed question of an older one included" do
+    token = connect(client_id: CLAUDE_CODE).fetch("access_token")
+    capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "lilygo" => "black" }, body: capture_body(profile: "screen"))
+    capture.update_column :observations, { "lilygo" => { "first" => "grey", "greyed" => "yes", "numbers" => "same" } }
+
+    facts = JSON.parse(call_tool("get_capture", { capture_id: capture.id }, token:))
+
+    assert_equal [ { "lilygo" => "black" }, { "lilygo" => { "first" => "grey", "greyed" => "yes", "numbers" => "same" } } ],
+      facts.values_at("scores", "observations")
+  end
+
   test "get_insights reads the numbers for the period and the one before" do
     insights = JSON.parse(call_tool("get_insights", { days: 30 }, token: connect(client_id: CLAUDE_CODE).fetch("access_token")))
 

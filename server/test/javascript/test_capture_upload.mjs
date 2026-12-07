@@ -91,11 +91,12 @@ test('a screen test carries what the pilot saw on each way, and leaves out a not
     bodies.push(init.body);
     return new Response('{}', { status: 201 });
   };
-  const observations = { vcom: { first: 'grey', greyed: 'yes', numbers: 'greyer', note: 'The numbers stayed grey.' }, stock: { first: 'black', note: '  ' } };
+  const observations = { vcom: { first: 'grey', trend: 'darker', numbers: 'greyer', white: 'patterned', note: 'The numbers stayed grey.' }, stock: { first: 'black', note: '  ' } };
   const lines = linesOf('screen');
   await sendCapture({ url: '/c', fetched: { session: lines[0], lines }, browser: '01AZ018Z', observations, fetch });
 
   assert.equal(bodies[0].get('capture[observations][vcom][numbers]'), 'greyer');
+  assert.equal(bodies[0].get('capture[observations][vcom][white]'), 'patterned');
   assert.equal(bodies[0].get('capture[observations][vcom][note]'), 'The numbers stayed grey.');
   assert.equal(bodies[0].get('capture[observations][stock][first]'), 'black');
   assert.equal(bodies[0].get('capture[observations][stock][note]'), null);
