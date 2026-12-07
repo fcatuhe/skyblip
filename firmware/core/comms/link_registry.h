@@ -185,6 +185,7 @@ enum : uint32_t {
     kCharged = 14,
     kScreenTest = 15,
     kAircraftRevision = 16,
+    kScreenReference = 17,
 };
 }
 

@@ -629,6 +629,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "aircraft_revision",
           "number": 16,
           "type": "unsigned"
+        },
+        {
+          "name": "screen_reference",
+          "number": 17,
+          "type": "boolean"
         }
       ]
     },

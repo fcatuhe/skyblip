@@ -151,6 +151,27 @@ TEST_CASE(
 }
 
 TEST_CASE(
+    "screen test: every status that names a step says the Go draws the reference square, and the "
+    "status after the test says neither") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.now_ms = 100;
+    taxi(rig, 5);
+    arm_over_the_link(rig, "screen");
+    press_to_the_end(rig);
+    rig.run_for(2000);
+
+    int named = 0;
+    for (const std::string& status : statuses(rig)) {
+        const bool step = !field(status, "screen_test").empty();
+        named += step ? 1 : 0;
+        CHECK(field(status, "screen_reference") == (step ? "true" : ""));
+    }
+    CHECK(named > 0);
+    CHECK(field(statuses(rig).back(), "screen_reference").empty());
+}
+
+TEST_CASE(
     "screen test: once the status drops the step, the dump says no capture runs, however old the "
     "collector's snapshot") {
     Rig rig;
