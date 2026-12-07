@@ -321,7 +321,7 @@ fr:
       no_device: "Pas encore de Go ni de Bravo\u00a0?"
       see_hardware: "Voir les boîtiers et les prix"
       drive: "%{name} a redémarré en clé USB nommée %{drive}. Choisissez cette clé dans la fenêtre qui s\u2019ouvre, puis autorisez Briefing à y enregistrer."
-      drive_by_hand: "S\u2019il affiche une clé USB nommée %{drive}, choisissez-la. Sinon, lancez d\u2019abord son installateur à la main\u00a0:"
+      drive_softrf: "Votre appareil tourne sous SoftRF, donc Briefing ne peut pas lancer l\u2019installateur. Suivez d\u2019abord les étapes pour votre modèle, puis choisissez la clé USB nommée %{drive}\u00a0:"
       drive_ready: "%{name} affiche une clé USB nommée %{drive}. Choisissez cette clé dans la fenêtre qui s\u2019ouvre, puis autorisez le Briefing à y enregistrer."
       drive_gesture: "Lancez à la main l\u2019installateur de %{name}, puis choisissez la clé USB nommée %{drive} dans la fenêtre qui s\u2019ouvre\u00a0:"
       or: " ou "

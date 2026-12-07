@@ -321,7 +321,7 @@ it:
       no_device: "Non hai ancora un Go o un Bravo?"
       see_hardware: Vedi i dispositivi e i prezzi
       drive: "%{name} si è riavviato come unità USB chiamata %{drive}. Scegli quell'unità nella finestra successiva, poi consenti a Briefing di salvarci i file."
-      drive_by_hand: "Se mostra un'unità USB chiamata %{drive}, sceglila. Altrimenti, avvia prima il programma di installazione a mano:"
+      drive_softrf: "Il tuo dispositivo usa SoftRF, quindi Briefing non può avviare il programma di installazione. Segui prima i passaggi per il tuo modello, poi scegli l'unità USB chiamata %{drive}:"
       drive_ready: "%{name} mostra un'unità USB chiamata %{drive}. Scegli quell'unità nella finestra successiva, poi consenti a Briefing di salvarci i file."
       drive_gesture: "Avvia a mano il programma di installazione di %{name}, poi scegli l'unità USB chiamata %{drive} nella finestra successiva:"
       or: " oppure "

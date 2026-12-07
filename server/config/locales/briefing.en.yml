@@ -321,7 +321,7 @@ en:
       no_device: "No Go or Bravo yet?"
       see_hardware: See the hardware and prices
       drive: "%{name} restarted as a USB drive named %{drive}. Choose that drive in the next window, then let Briefing save to it."
-      drive_by_hand: "If it shows a USB drive named %{drive}, choose it. If not, start its installer by hand first:"
+      drive_softrf: "Your device runs SoftRF, so Briefing cannot start its installer. Follow the steps for your model first, then choose the USB drive named %{drive}:"
       drive_ready: "%{name} shows a USB drive named %{drive}. Choose that drive in the next window, then let Briefing save to it."
       drive_gesture: "Start the installer of %{name} by hand, then choose the USB drive named %{drive} in the next window:"
       or: " or "

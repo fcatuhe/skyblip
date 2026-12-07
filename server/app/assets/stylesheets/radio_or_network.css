@@ -23,7 +23,6 @@
 
   .radio-network-sky { fill: var(--sky-soft); }
   .radio-network-mountain { fill: var(--pledge-ink); }
-  .radio-network-rule { stroke: var(--card-border); stroke-width: 1.5; }
 
   .radio-network .radio-network-station-label { font-size: var(--text-m); font-weight: 700; fill: var(--ink); text-anchor: end; }
   .radio-network-note { font-size: var(--text-l); fill: var(--ink-soft); }
@@ -32,14 +31,10 @@
   .radio-network .radio-network-label--start { text-anchor: start; }
   .radio-network .radio-network-label--end { text-anchor: end; }
 
-
-
   .radio-network-craft--adsl { color: var(--radio-network-adsl); }
   .radio-network-craft--flarm { color: var(--radio-network-flarm); }
   .radio-network-craft--internet { color: var(--radio-network-internet); }
 
-  .radio-network-arrow { stroke-width: 3.5; stroke-linecap: round; }
-  .radio-network-arrow--adsl { stroke: var(--radio-network-adsl); }
   .radio-network-mesh line { stroke: var(--radio-network-adsl); stroke-width: 3; stroke-linecap: round; marker-start: url(#radio-network-head-adsl); marker-end: url(#radio-network-head-adsl); }
   .radio-network .radio-network-bridge { marker-end: url(#radio-network-head-flarm); }
   .radio-network .radio-network-bridge--top { stroke: url(#radio-network-bridge-top); }
@@ -50,7 +45,6 @@
   .radio-network-freshness rect { fill: var(--card-bg); stroke: var(--ink-muted); stroke-width: 1.5; }
   .radio-network-freshness text { font-size: var(--text-m); font-weight: 700; fill: var(--ink); }
   .radio-network .radio-network-freshness-source { font-weight: 400; fill: var(--ink-soft); }
-  .radio-network-arrow--flarm { stroke: var(--radio-network-flarm); }
   .radio-network-head--adsl { fill: var(--radio-network-adsl); }
   .radio-network-head--flarm { fill: var(--radio-network-flarm); }
   .radio-network-head--internet { fill: var(--radio-network-internet); }

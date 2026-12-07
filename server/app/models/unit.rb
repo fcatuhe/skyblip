@@ -2,7 +2,6 @@ class Unit < ApplicationRecord
   include Activating, Reporting
 
   TRACKS = %w[release beta development].freeze
-  self.ignored_columns += %w[beta]
 
   MANUFACTURER_PREFIX = 0x00
   BLUETOOTH_TAGS = 0..0xFFFF

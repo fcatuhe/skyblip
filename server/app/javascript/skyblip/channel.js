@@ -1,7 +1,6 @@
 import { compareVersions, parseVersion } from '#skyblip/image';
 
 export const DEVELOPMENT_KEY = '212602F2';
-export const CHANNELS = ['release', 'beta', 'development'];
 
 const TRACKS = { release: ['release'], beta: ['beta', 'release'], development: ['development'] };
 

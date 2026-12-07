@@ -256,13 +256,13 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  test "an X1 on SoftRF gets both gestures at once, since SoftRF shows a T-Echo's port, and goes on as a Bravo from its drive" do
+  test "an X1 on SoftRF gets both gestures at once, before the drive, since SoftRF shows a T-Echo's port, and goes on as a Bravo from its drive" do
     in_range
     plugged_in a_meshtastic_bravo(mode: "softrf")
     with_installers do
       visit "/briefing/setup"
       click_button "Install"
-      assert_text "If it shows a USB drive named TECHOBOOT or X1, choose it. If not, start its installer by hand first:", wait: 1
+      assert_text "Your device runs SoftRF, so Briefing cannot start its installer. Follow the steps for your model first, then choose the USB drive named TECHOBOOT or X1:", wait: 1
       assert_text "Go: press RESET twice, quickly. It is the upper button on its left side."
       assert_text "Bravo: unplug it, hold its button, plug it back in, and release once the LED above the button turns white."
       assert_no_text "Start the installer of Go by hand"
