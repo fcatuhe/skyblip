@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_130239) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_082742) do
   create_table "activation_caps", force: :cascade do |t|
     t.integer "new_units_per_day", default: 50, null: false
     t.datetime "created_at", null: false
@@ -141,7 +141,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_130239) do
     t.string "variant"
     t.integer "bluetooth_tag"
     t.datetime "activated_at"
-    t.boolean "beta", default: false, null: false
     t.string "channel"
     t.string "channel_from"
     t.index ["activated_at"], name: "index_units_on_activated_at"
