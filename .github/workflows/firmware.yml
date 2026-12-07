@@ -42,7 +42,6 @@ jobs:
               - '!*.md'
               - '!docs/!(behavior|tuning).md'
               - '!docs/bench/*.md'
-              - '!scripts/*.md'
               - '!.agents/**'
             release:
               - 'firmware/**'
