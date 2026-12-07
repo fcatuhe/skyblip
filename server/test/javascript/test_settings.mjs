@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { goAlarmOf, heardSettings, noTxMark, settingsFrame, settingsOf, soundsOf, statusOf } from '#skyblip/settings';
+import { changedSettings, goAlarmOf, heardSettings, noTxMark, settingsFrame, settingsOf, soundsOf, statusOf } from '#skyblip/settings';
 
 const GO = { aircraft_type: 1, callsign: 'F-JXYZ', aircraft_address: '', units: 'nautical' };
 const BRAVO = { alarm_enabled: true, alarm_volume: 'loud', aircraft_address: '' };
@@ -16,6 +16,11 @@ test('status reads the transponder Bravo hears in the shape the form shows', () 
 test('status says whether a Go holds a Bravo, and what it makes of it', () => {
   assert.equal(statusOf({ command: 'status', flight: 'ground', bravo: 'live' }).bravo, 'live');
   assert.equal(statusOf({ command: 'status', flight: 'ground' }).bravo, null);
+});
+
+test('status names the way a screen test drives the glass, and nothing when none runs', () => {
+  assert.equal(statusOf({ command: 'status', flight: 'ground', screen_test: 'held' }).screenTest, 'held');
+  assert.equal(statusOf({ command: 'status', flight: 'ground' }).screenTest, null);
 });
 
 test('status names why a Go does not transmit in the words its glass draws', () => {
@@ -69,4 +74,15 @@ test('the FLARM ID travels as a number and shows as six hex digits, 0 as an empt
   assert.deepEqual(settingsOf({ command: 'config', flarm_id: 0 }), { flarm_id: '' });
   assert.deepEqual(settingsFrame({ flarm_id: 'DD1234', callsign: 'F-JABC' }), { flarm_id: 0xdd1234, callsign: 'F-JABC' });
   assert.deepEqual(settingsFrame({ flarm_id: '' }), { flarm_id: 0 });
+});
+
+test('the screen drive is read and sent back by its name', () => {
+  assert.deepEqual(settingsOf({ command: 'config', panel_drive: 'held', alarm: 'loud' }), { alarm: 'loud', panel_drive: 'held' });
+  assert.deepEqual(changedSettings({ panel_drive: 'standard', alarm: 'loud' }, { panel_drive: 'held', alarm: 'loud' }), { panel_drive: 'held' });
+});
+
+test('the power switch a Go or a Bravo carries is read and sent back by its name', () => {
+  assert.deepEqual(settingsOf({ command: 'config', aircraft_address: 0, alarm: 'loud', alarm_from_go: false, power_switch: 'button' }), { aircraft_address: '', alarm: 'loud', power_switch: 'button' });
+  assert.deepEqual(changedSettings({ power_switch: 'button', alarm: 'loud' }, { power_switch: 'cable', alarm: 'loud' }), { power_switch: 'cable' });
+  assert.deepEqual(settingsFrame({ power_switch: 'cable' }), { power_switch: 'cable' });
 });

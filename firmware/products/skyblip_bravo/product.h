@@ -3,6 +3,7 @@
 
 #include "boards/seeed/meshtracker_x1/board.h"
 #include "boards/seeed/meshtracker_x1/log_flash.h"
+#include "boards/seeed/meshtracker_x1/pack.h"
 #include "core/indication/lamp.h"
 #include "core/power/charge_path.h"
 #include "hardware/parts/lr2021/lr2021.h"
@@ -58,6 +59,7 @@ class Product {
     Status setup() {
         platform_.begin_wake();
         const power::ResetCause causes = shell_.read_reset();
+        config_link_.load();
         if (shell_.read_boot(causes, battery_offset_mv_) != power::BootPath::Run) return Status::Ok;
         return bring_up();
     }
@@ -122,7 +124,7 @@ class Product {
     bool cable_returned() const { return shell_.cable_returned(); }
     bool charges_on_cable() const { return shell_.charges_on_cable(); }
     bool charge_lit() const { return charge_path_.lit(); }
-    power::Switch power_switch() const { return power::Switch::Button; }
+    power::Switch power_switch() const { return settings_.power_switch; }
     bool may_feed_watchdog(uint32_t now_ms) const { return shell_.may_feed_watchdog(now_ms); }
     uint32_t due_in_ms(uint32_t now_ms) const { return shell_.due_in_ms(now_ms); }
 
@@ -186,8 +188,7 @@ class Product {
     const int16_t battery_offset_mv_{0};
     const uint8_t aircraft_category_{kAircraftCategoryUnknown};
 
-    // TODO: fc 11nov26 the Go's LiPo curve and ladder, until #169 measures the X1's cell to cutoff
-    common::PowerService power_{context_, battery_offset_mv_};
+    common::PowerService power_{context_, battery_offset_mv_, boards::meshtracker_x1::kPack};
     SettingsStore settings_store_{settings_};
     common::ConfigLinkService config_link_{
         context_,     settings_store_,       power_.cutoff_monitor(),

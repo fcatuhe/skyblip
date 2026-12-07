@@ -70,13 +70,27 @@ test('a connected device is remembered by this browser, and listed again after a
   assert.ok(again.record.seen);
 });
 
+test('a Go that keeps several aircraft is remembered with how many it stores, beside the one in use', async () => {
+  const shelf = storage();
+  const aircraft = [{ aircraft_type: 1, callsign: 'D-EFLY', aircraft_address: 0, flarm_id: 0 }, { aircraft_type: 4, callsign: 'F-CABC', aircraft_address: 0, flarm_id: 0 }];
+  airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300, aircraft, inUse: 1 }));
+  const fleet = new Fleet({ storage: shelf });
+  const unit = await fleet.connectNew();
+  await settled(fleet, () => unit.state.running && unit.state.aircraft);
+  unit.disconnect();
+
+  const [again] = new Fleet({ storage: shelf }).remembered;
+  assert.equal(again.record.aircraftCount, 2);
+  assert.equal(again.record.settings.callsign, 'F-CABC');
+});
+
 test('an image taken from a release is remembered as one, beside its version', async () => {
   const shelf = storage();
   airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 }));
   const fleet = new Fleet({ storage: shelf });
   const unit = await fleet.connectNew();
   await settled(fleet, () => unit.state.running && unit.state.settings);
-  const option = { value: '/releases/v0.2.0/skyblip-go-0.2.0.signed.bin', dataset: { channel: 'release' } };
+  const option = { value: '/releases/v0.2.0/skyblip-go-0.2.0.signed.bin', dataset: { track: 'release' } };
   await take(unit, option, async () => signedImage({ major: 0, minor: 2, revision: 0, build: 15 }, 6000));
   await settled(fleet, () => unit.state.upgrade === true);
   unit.disconnect();
@@ -207,6 +221,28 @@ test('a device that refuses for another reason keeps its handle and shows why', 
   assert.deepEqual(unit.state.notice, { key: 'failed', detail: 'Connection attempt failed.' });
 });
 
+test('a device whose services the browser cannot read says it did not answer, not that it is no skyBlip', async () => {
+  airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 }));
+  const fleet = new Fleet({ storage: storage() });
+  const unit = await fleet.connectNew();
+  unit.disconnect();
+  await settled(fleet, () => !unit.linked);
+  const handle = unit.handle;
+  const connect = handle.gatt.connect;
+  handle.gatt.connect = async () => {
+    await connect();
+    return {
+      getPrimaryService: async () => {
+        throw Object.assign(new Error('GATT Server is disconnected. Cannot retrieve services. (Re)connect first with `device.gatt.connect`.'), { name: 'NetworkError' });
+      },
+    };
+  };
+
+  await fleet.connect('go-00012a');
+  assert.equal(unit.linked, false);
+  assert.deepEqual(unit.state.notice, { key: 'unreachable' });
+});
+
 test('a chooser closed without a pick leaves nothing new behind', async () => {
   airwaves();
   const fleet = new Fleet({ storage: storage() });
@@ -273,4 +309,54 @@ test('picking a connected device again leaves one client on its link, and an ins
   await settled(fleet, () => unit.state.phase === 'installing' || unit.state.phase === 'rebooting');
   assert.equal(unit.state.notice, null);
   unit.disconnect();
+});
+
+test('a channel chosen on firmware that cannot hold it waits in the browser, and lands on the unit once its firmware can', async () => {
+  const shelf = storage();
+  const old = new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 });
+  airwaves(old);
+  const fleet = new Fleet({ storage: shelf });
+  const unit = await fleet.connectNew();
+  await settled(fleet, () => unit.state.running && unit.state.settings);
+  unit.chooseChannel('beta', 1_800_000_000_000);
+  assert.deepEqual([unit.record.channel, unit.record.chosenAt, unit.record.pending], ['beta', 1_800_000_000, true]);
+  unit.disconnect();
+
+  const keyed = new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300, channel: { held: null, at: 0 } });
+  airwaves(keyed);
+  const later = new Fleet({ storage: shelf });
+  const again = await later.connectNew();
+  await settled(later, () => again.record.pending === false);
+  again.disconnect();
+
+  assert.deepEqual(keyed.channel, { held: 'beta', at: 1_800_000_000 });
+  assert.equal(again.record.channel, 'beta');
+});
+
+test('a browser takes the channel a newer choice left on the unit, over the one it remembers', async () => {
+  const shelf = storage();
+  shelf.setItem('skyblip.devices.v1', JSON.stringify([{ slug: 'go-00012a', name: 'skyBlip Go 00012A', channel: 'beta', chosenAt: 10, pending: true }]));
+  const unit = new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300, channel: { held: 'development', at: 20 } });
+  airwaves(unit);
+  const fleet = new Fleet({ storage: shelf });
+  const go = await fleet.connectNew();
+  await settled(fleet, () => go.record.pending === false);
+  go.disconnect();
+
+  assert.deepEqual(unit.channel, { held: 'development', at: 20 });
+  assert.deepEqual([go.record.channel, go.record.chosenAt], ['development', 20]);
+});
+
+test('a browser that cannot store the betas still learns them once, and renders no more for them', () => {
+  const fleet = new Fleet({ storage: null });
+  let renders = 0;
+  fleet.listen(() => {
+    renders += 1;
+    if (renders < 50) fleet.knowBetas(['0.8.3+3246']);
+  });
+
+  fleet.knowBetas(['0.8.3+3246']);
+
+  assert.equal(renders, 1);
+  assert.deepEqual(fleet.betas, ['0.8.3+3246']);
 });

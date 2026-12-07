@@ -47,7 +47,7 @@ DwellPhase view_at(int phase_ms, uint32_t at_ms) {
 TEST_CASE("durable write: the cost is the nRF52840's own page erase plus the copy") {
     CHECK(DurableWriteWindow::kPageEraseMs == 85);
     CHECK(DurableWriteWindow::kWordWriteUs == 41);
-    CHECK(DurableWriteWindow::kWorstWriteMs == 91);
+    CHECK(DurableWriteWindow::kWorstWriteMs == 93);
     CHECK(DurableWriteWindow::kPartialEraseMs < static_cast<uint32_t>(kSwitchRetuneMs));
 }
 
@@ -67,13 +67,13 @@ TEST_CASE("durable write: the free phase is the one the dwell map leaves") {
     }
     CHECK(stretches == 1);
     CHECK(first_free == 207);
-    CHECK(last_free == 346);
+    CHECK(last_free == 344);
 
     CHECK_FALSE(free_at(0));
     CHECK_FALSE(free_at(109));
     CHECK(free_at(207));
-    CHECK(free_at(346));
-    CHECK_FALSE(free_at(347));
+    CHECK(free_at(344));
+    CHECK_FALSE(free_at(345));
 }
 
 TEST_CASE("durable write: the retune guards between dwells are not free time") {
@@ -91,8 +91,8 @@ TEST_CASE("durable write: slot 0's head is refused because the direct slot follo
 
 TEST_CASE("durable write: a write is never allowed to span the top of the second") {
     CHECK(free_in_holdover_at(dwell_of(kWindowBMs).start_ms));
-    CHECK(free_in_holdover_at(904));
-    for (int phase = 905; phase < 1000; phase++) CHECK_FALSE(free_in_holdover_at(phase));
+    CHECK(free_in_holdover_at(902));
+    for (int phase = 903; phase < 1000; phase++) CHECK_FALSE(free_in_holdover_at(phase));
 }
 
 TEST_CASE("durable write: nothing pending is not a decision to make") {

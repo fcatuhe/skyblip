@@ -17,6 +17,8 @@
   <% end %>
   <dt>First seen</dt>
   <dd><%= l @unit.created_at, format: "%b %-d, %Y, %H:%M" %></dd>
+  <dt>Channel</dt>
+  <dd><%= unit_channel(@unit) %></dd>
   <dt>Activated</dt>
   <dd><%= @unit.activated_at ? l(@unit.activated_at, format: "%b %-d, %Y, %H:%M") : "no" %></dd>
   <% if @visitor_tokens.any? %>
@@ -77,7 +79,8 @@
       <thead>
         <tr>
           <th>Version</th>
-          <th>Build</th>
+          <th>Track</th>
+          <th>Bootloader</th>
           <th>Variant read</th>
           <th>Source</th>
           <th>Installed from</th>
@@ -90,6 +93,7 @@
           <tr>
             <th class="mono"><%= unit_version(firmware) %></th>
             <td><%= unit_build(firmware) %></td>
+            <td><%= firmware.bootloader %></td>
             <td><%= firmware.variant %></td>
             <td><%= firmware_source(firmware) %></td>
             <td class="mono"><%= firmware.from_version %></td>

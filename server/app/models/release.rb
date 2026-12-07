@@ -16,7 +16,8 @@ class Release
   LOCAL_TAG = "local".freeze
   DOWNLOAD_HOSTS = %w[github.com release-assets.githubusercontent.com objects.githubusercontent.com].freeze
   MAX_BYTES = 32 * 1024 * 1024
-  DEVELOPMENT_VERSION = /\d+\.\d+\.\d+\+\d+/
+  BUILD = /\d+\.\d+\.\d+\+\d+/
+  BETA_TAG = /\Av\d+\.\d+\.\d+-beta\.\d+\z/
   KEYS = { "development" => "212602F2", "release" => "88A4BEF5" }.freeze
 
   def self.all = shelf(published)
@@ -51,8 +52,12 @@ class Release
 
   def self.shelf(releases)
     newest_first = releases.sort_by(&:committed_at).reverse
-    [ newest_first.find(&:stable?), *newest_first.select(&:development?) ].compact
+    stable = newest_first.find(&:stable?)
+    offered = newest_first.select { it.beta? && (stable.nil? || it.committed_at > stable.committed_at) }
+    [ *offered, stable, *newest_first.select(&:development?) ].compact
   end
+
+  def self.beta_builds(releases) = releases.select(&:beta?).filter_map(&:build)
 
   def self.prompt_glass_embed
     if local_simulator
@@ -66,13 +71,17 @@ class Release
     end
   end
 
-  def self.installers(releases = published, development: false)
+  def self.installers(releases = published, channel: nil)
     newest_first = releases.sort_by(&:committed_at).reverse
     %w[go bravo].index_with do |product|
       holding = newest_first.select { |release| release.installer_file(product) }
       usual = holding.find(&:stable?) || holding.find(&:main_development?)
-      choices = development ? [ usual, *holding.select(&:development?) ].compact.uniq : [ usual ].compact
-      choices.map { |release| [ release, release.installer_file(product) ] }
+      chosen = case channel
+      when "development" then [ holding.find(&:main_development?), *holding.select(&:development?) ]
+      when "beta" then holding.select { it.beta? && (usual.nil? || it.committed_at > usual.committed_at) }.first(1)
+      else []
+      end
+      [ *chosen, usual ].compact.uniq.map { |release| [ release, release.installer_file(product) ] }
     end.compact_blank
   end
 
@@ -157,7 +166,7 @@ class Release
   end
 
   def changes(locale)
-    if stable?
+    if stable? || beta?
       notes.news(locale)
     elsif main_development?
       notes.technical
@@ -166,13 +175,16 @@ class Release
     end
   end
 
-  def version = stable? ? tag.delete_prefix("v") : name[DEVELOPMENT_VERSION]
+  def version = development? ? build : tag.delete_prefix("v")
+  def build = name[BUILD]
 
   def development? = tag.start_with?("dev-")
   def main_development? = /\Adev-\d+\z/.match?(tag)
-  def stable? = tag.start_with?("v") && !@prerelease
-  def channel = development? ? "development" : "release"
-  def key = KEYS.fetch(channel)
+  def branch? = development? && !main_development?
+  def beta? = BETA_TAG.match?(tag)
+  def stable? = tag.start_with?("v") && !@prerelease && !beta?
+  def track = development? ? "development" : beta? ? "beta" : "release"
+  def key = KEYS.fetch(development? ? "development" : "release")
   def url = "https://github.com/#{REPOSITORY}/releases/tag/#{tag}"
   def simulator? = (SIMULATOR_RUNTIME - assets).empty?
   def firmware_files = assets.grep(FIRMWARE)

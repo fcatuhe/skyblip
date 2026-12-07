@@ -38,11 +38,11 @@ std::string answer_to_set(Settings& settings,
 TEST_CASE("settings: an aircraft address of 24 ones is refused, and the one below it is stored") {
     Settings settings = defaults();
     CHECK(apply_patch(settings, "{\"aircraft_address\":16777215}") == Status::OutOfRange);
-    CHECK(settings.aircraft_address == kAircraftAddressUnset);
+    CHECK(settings.flown().aircraft_address == kAircraftAddressUnset);
     CHECK(apply_patch(settings, "{\"aircraft_address\":16777214}") == Status::Ok);
-    CHECK(settings.aircraft_address == 0xFFFFFEu);
+    CHECK(settings.flown().aircraft_address == 0xFFFFFEu);
 
-    settings.aircraft_address = 0xFFFFFF;
+    settings.flown().aircraft_address = 0xFFFFFF;
     CHECK(validate(settings) == Status::OutOfRange);
 }
 
@@ -52,24 +52,24 @@ TEST_CASE(
     Settings settings = defaults();
     CHECK(apply_patch(settings, "{\"aircraft_address\":3934737,\"units\":\"metric\"}", kHeard) ==
           Status::Conflict);
-    CHECK(settings.aircraft_address == kAircraftAddressUnset);
+    CHECK(settings.flown().aircraft_address == kAircraftAddressUnset);
     CHECK(settings.units == Units::Nautical);
 
     CHECK(apply_patch(settings, "{\"aircraft_address\":3958150}", kHeard) == Status::Ok);
-    CHECK(settings.aircraft_address == kHeard);
+    CHECK(settings.flown().aircraft_address == kHeard);
     CHECK(apply_patch(settings, "{\"aircraft_address\":3934737}") == Status::Ok);
-    CHECK(settings.aircraft_address == kOther);
+    CHECK(settings.flown().aircraft_address == kOther);
 }
 
 TEST_CASE(
     "settings: a clear, or a set without aircraft_address, is never refused for Bravo's "
     "transponder") {
     Settings settings = defaults();
-    settings.aircraft_address = kOther;
+    settings.flown().aircraft_address = kOther;
     CHECK(apply_patch(settings, "{\"units\":\"metric\"}", kHeard) == Status::Ok);
-    CHECK(settings.aircraft_address == kOther);
+    CHECK(settings.flown().aircraft_address == kOther);
     CHECK(apply_patch(settings, "{\"aircraft_address\":0}", kHeard) == Status::Ok);
-    CHECK(settings.aircraft_address == kAircraftAddressUnset);
+    CHECK(settings.flown().aircraft_address == kAircraftAddressUnset);
 }
 
 TEST_CASE(
@@ -79,15 +79,15 @@ TEST_CASE(
     CHECK(answer_to_set(settings, heard, "{\"command\":\"set\",\"aircraft_address\":3934737}") ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"not_own_"
           "transponder\"}");
-    CHECK(settings.aircraft_address == kAircraftAddressUnset);
+    CHECK(settings.flown().aircraft_address == kAircraftAddressUnset);
 
     CHECK(answer_to_set(settings, heard, "{\"command\":\"set\",\"aircraft_address\":3958150}") ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
-    CHECK(settings.aircraft_address == kHeard);
+    CHECK(settings.flown().aircraft_address == kHeard);
 
     CHECK(answer_to_set(settings, heard, "{\"command\":\"set\",\"aircraft_address\":16777215}") ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"out_of_range\"}");
-    CHECK(settings.aircraft_address == kHeard);
+    CHECK(settings.flown().aircraft_address == kHeard);
 }
 
 TEST_CASE(
@@ -107,5 +107,5 @@ TEST_CASE(
     CHECK(link_text(link.last().bytes) ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"not_own_"
           "transponder\"}");
-    CHECK(settings.aircraft_address == kAircraftAddressUnset);
+    CHECK(settings.flown().aircraft_address == kAircraftAddressUnset);
 }

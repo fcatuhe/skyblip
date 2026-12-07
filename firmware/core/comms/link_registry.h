@@ -51,6 +51,8 @@ enum class Command : uint8_t {
     Attestation = 38,
     Identity = 39,
     Pair = 40,
+    AircraftList = 41,
+    Aircraft = 42,
 };
 
 enum class Reason : uint8_t {
@@ -118,6 +120,10 @@ enum class Reason : uint8_t {
     UnknownProtocol = 62,
     WindowClosed = 63,
     NotOwnFlarm = 64,
+    Alarm = 65,
+    AircraftChanged = 66,
+    AircraftFull = 67,
+    AircraftTaken = 68,
 };
 
 namespace acknowledgement_key {
@@ -145,6 +151,20 @@ enum : uint32_t {
     kAnnunciatorFitted = 14,
     kPairedTag = 15,
     kFlarmId = 16,
+    kPanelDrive = 17,
+    kPowerSwitch = 18,
+    kFirmwareChannel = 19,
+    kFirmwareChannelAt = 20,
+    kPlot = 21,
+    kModeS = 22,
+    kAircraftCount = 23,
+    kAircraftInUse = 24,
+    kAircraftRevision = 25,
+    kEditAircraft = 26,
+    kAddAircraft = 27,
+    kUseAircraft = 28,
+    kDeleteAircraft = 29,
+    kAircraftUsedBefore = 30,
 };
 }
 
@@ -163,6 +183,8 @@ enum : uint32_t {
     kNoTx = 12,
     kOwnFlarm = 13,
     kCharged = 14,
+    kScreenTest = 15,
+    kAircraftRevision = 16,
 };
 }
 
@@ -313,12 +335,14 @@ enum : uint32_t {
     kDowngrade = 8,
     kKey = 9,
     kBootloaderKeys = 11,
+    kPanel = 12,
 };
 }
 
 namespace update_bytes {
 constexpr size_t kImuDigest = 8;
 constexpr size_t kKey = 4;
+constexpr size_t kPanel = 21;
 }
 
 namespace dfu_key {
@@ -665,6 +689,24 @@ enum : uint32_t {
 };
 }
 
+namespace aircraft_list_key {
+enum : uint32_t {
+    kIndex = 1,
+};
+}
+
+namespace aircraft_key {
+enum : uint32_t {
+    kIndex = 1,
+    kAircraftCount = 2,
+    kAircraftRevision = 3,
+    kAircraftType = 4,
+    kCallsign = 5,
+    kAircraftAddress = 6,
+    kFlarmId = 7,
+};
+}
+
 namespace defaults_key = config_key;
 
 namespace set_key = config_key;
@@ -699,9 +741,10 @@ constexpr uint64_t host_keys(Command command) {
         case Command::Protocols:
         case Command::Attestation:
         case Command::Identity:
+        case Command::Aircraft:
             return 0x1;
         case Command::Set:
-            return 0x1FF9F;
+            return 0x7FFFFF9F;
         case Command::Dfu:
         case Command::Erase:
         case Command::Capture:
@@ -709,6 +752,7 @@ constexpr uint64_t host_keys(Command command) {
         case Command::ForgetBrowser:
         case Command::Attest:
         case Command::Pair:
+        case Command::AircraftList:
             return 0x3;
         case Command::Register:
         case Command::Unlock:

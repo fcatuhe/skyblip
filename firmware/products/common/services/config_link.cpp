@@ -3,16 +3,21 @@
 #include <cstring>
 
 #include "core/events/link.h"
+#include "products/common/services/capture.h"
 
 namespace skyblip::common {
 
-static_assert(comms::TrustedBrowsers::kBlobBytes + 64 <=
+static_assert(dfu::kChannelRecordBytes <= timing::DurableWriteWindow::kChannelBlobBytes,
+              "the durable-write budget copies the channel record too");
+static_assert(comms::TrustedBrowsers::kBlobBytes + ConfigLinkService::kSettingsBlobBytes +
+                      ConfigLinkService::kBlobBytes + dfu::kChannelRecordBytes <=
                   size_t{timing::DurableWriteWindow::kBlobWords} * 4,
               "the durable-write budget copies every live record a garbage collection moves");
 
 Status ConfigLinkService::setup() {
     load();
     load_browsers();
+    load_channel();
     adopt_install_trust();
     return Status::Ok;
 }
@@ -34,7 +39,11 @@ void ConfigLinkService::tick(uint32_t now_ms) {
     config_.set_own_flarm(traffic::flarm_id_of(context_.state.aboard));
     config_.set_no_tx(context_.state.transmit.shown());
     config_.set_capture(context_.state.capture.available,
-                        context_.diagnostics.armed() || context_.state.capture.armed);
+                        context_.diagnostics.armed() || context_.state.capture.armed,
+                        capture_profile_of(context_.diagnostics.profile()));
+    config_.set_alarm_standing(context_.state.alarm_undismissed != traffic::Level::None);
+    config_.set_screen_test(screen_capture_open() ? context_.state.screen_test
+                                                  : comms::ScreenTestStep::None);
 
     config_.resume_replies(now_ms);
     events::RxFrame frame{};
@@ -322,61 +331,112 @@ void ConfigLinkService::load() {
         return;
     }
 
-    uint8_t blob[kBlobBytes];
-    size_t blob_bytes = 0;
-    const Status read = context_.roles.key_value.read(kSettingsKey, blob, sizeof(blob), blob_bytes);
-    if (read == Status::NotFound) return;
-    loaded_ = true;
-    if (!is_ok(read)) {
-        fallback_ = settings::Fallback::Defaults;
-    } else if (adopt(blob, blob_bytes)) {
-        remember(blob, blob_bytes);
-    } else if (newer_layout(blob, blob_bytes)) {
-        newer_kept_ = true;
-        load_prior();
-    } else {
-        remember(blob, blob_bytes);
-        fallback_ = settings::Fallback::Defaults;
+    bool found = false;
+    for (int record = 0; record < store_.record_count(); record++) {
+        uint8_t blob[kBlobBytes];
+        size_t blob_bytes = 0;
+        const Status read =
+            context_.roles.key_value.read(key_of(record), blob, sizeof(blob), blob_bytes);
+        if (read == Status::NotFound && !found) continue;
+        if (record == kSettingsRecord) found = true;
+        load_record(record, read, blob, blob_bytes);
     }
+    if (!found) return;
+    loaded_ = true;
     config_.set_settings_fallback(fallback_);
 }
 
-bool ConfigLinkService::newer_layout(const uint8_t* blob, size_t blob_bytes) const {
-    return settings::sealed(blob, blob_bytes) &&
-           settings::blob_version(blob) > store_.blob_version();
-}
-
-void ConfigLinkService::load_prior() {
-    uint8_t blob[kBlobBytes];
-    size_t blob_bytes = 0;
-    if (is_ok(context_.roles.key_value.read(kPriorSettingsKey, blob, sizeof(blob), blob_bytes)) &&
-        adopt(blob, blob_bytes)) {
-        remember(blob, blob_bytes);
-        fallback_ = settings::Fallback::Prior;
+void ConfigLinkService::load_record(int record, Status read, const uint8_t* blob,
+                                    size_t blob_bytes) {
+    if (read == Status::NotFound) {
+        if (store_.needs(record)) fall_back(settings::Fallback::Defaults);
+    } else if (!is_ok(read)) {
+        fall_back(settings::Fallback::Defaults);
+    } else if (adopt(record, blob, blob_bytes)) {
+        remember(record, blob, blob_bytes);
+    } else if (newer_layout(record, blob, blob_bytes)) {
+        newer_kept_[record] = true;
+        load_prior(record);
     } else {
-        fallback_ = settings::Fallback::Defaults;
+        remember(record, blob, blob_bytes);
+        fall_back(settings::Fallback::Defaults);
     }
 }
 
-bool ConfigLinkService::adopt(const uint8_t* blob, size_t blob_bytes) {
-    return is_ok(store_.adopt(blob, blob_bytes));
+void ConfigLinkService::fall_back(settings::Fallback fallback) {
+    if (fallback == settings::Fallback::Defaults || fallback_ == settings::Fallback::None)
+        fallback_ = fallback;
 }
 
-void ConfigLinkService::remember(const uint8_t* blob, size_t blob_bytes) {
+bool ConfigLinkService::newer_layout(int record, const uint8_t* blob, size_t blob_bytes) const {
+    return settings::sealed(blob, blob_bytes) &&
+           settings::blob_version(blob) > store_.blob_version(record);
+}
+
+void ConfigLinkService::load_prior(int record) {
+    uint8_t blob[kBlobBytes];
+    size_t blob_bytes = 0;
+    if (is_ok(
+            context_.roles.key_value.read(prior_key_of(record), blob, sizeof(blob), blob_bytes)) &&
+        adopt(record, blob, blob_bytes)) {
+        remember(record, blob, blob_bytes);
+        fall_back(settings::Fallback::Prior);
+    } else {
+        fall_back(settings::Fallback::Defaults);
+    }
+}
+
+bool ConfigLinkService::adopt(int record, const uint8_t* blob, size_t blob_bytes) {
+    return is_ok(store_.adopt(record, blob, blob_bytes));
+}
+
+void ConfigLinkService::remember(int record, const uint8_t* blob, size_t blob_bytes) {
     if (blob_bytes > kBlobBytes) return;
-    std::memcpy(stored_, blob, blob_bytes);
-    stored_bytes_ = blob_bytes;
+    std::memcpy(stored_[record], blob, blob_bytes);
+    stored_bytes_[record] = blob_bytes;
+}
+
+void ConfigLinkService::load_channel() {
+    if (!storable()) return;
+    uint8_t blob[dfu::kChannelRecordBytes];
+    size_t blob_bytes = 0;
+    dfu::ChannelChoice choice;
+    if (!is_ok(context_.roles.key_value.read(kChannelKey, blob, sizeof(blob), blob_bytes)) ||
+        !dfu::from_blob(blob, blob_bytes, choice))
+        return;
+    stored_channel_ = choice;
+    config_.set_firmware_channel(choice);
 }
 
 bool ConfigLinkService::persist() {
     if (!storable()) return true;
+    return persist_channel() && persist_settings();
+}
+
+bool ConfigLinkService::persist_channel() {
+    const dfu::ChannelChoice& choice = config_.firmware_channel();
+    if (choice == stored_channel_) return true;
+    uint8_t blob[dfu::kChannelRecordBytes];
+    const size_t blob_bytes = dfu::to_blob(choice, blob, sizeof(blob));
+    if (!is_ok(context_.roles.key_value.write(kChannelKey, blob, blob_bytes))) return false;
+    stored_channel_ = choice;
+    return true;
+}
+
+bool ConfigLinkService::persist_settings() {
+    for (int record = store_.record_count() - 1; record >= 0; record--)
+        if (!persist_record(record)) return false;
+    return true;
+}
+
+bool ConfigLinkService::persist_record(int record) {
     uint8_t blob[kBlobBytes];
-    const size_t blob_bytes = store_.to_blob(blob, sizeof(blob));
-    if (!blob_fits(blob_bytes)) return false;
-    if (stored_bytes_ == blob_bytes && std::memcmp(stored_, blob, blob_bytes) == 0) return true;
-    if (!is_ok(context_.roles.key_value.write(settings_key(), blob, blob_bytes))) return false;
-    std::memcpy(stored_, blob, blob_bytes);
-    stored_bytes_ = blob_bytes;
+    const size_t blob_bytes = store_.to_blob(record, blob, sizeof(blob));
+    if (!blob_fits(record, blob_bytes)) return false;
+    if (stored_bytes_[record] == blob_bytes && std::memcmp(stored_[record], blob, blob_bytes) == 0)
+        return true;
+    if (!is_ok(context_.roles.key_value.write(write_key(record), blob, blob_bytes))) return false;
+    remember(record, blob, blob_bytes);
     return true;
 }
 

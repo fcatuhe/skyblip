@@ -3,7 +3,7 @@ class Briefing::Devices::CapturesController < Briefing::ApplicationController
   rate_limit to: 10, within: 1.hour, with: -> { head :too_many_requests }
 
   def create
-    capture = Capture.new(profile:, body:, device: params[:device_slug],
+    capture = Capture.new(profile:, scores:, observations:, body:, device: params[:device_slug],
       browser: request.headers[Tracing::BROWSER_HEADER].presence)
 
     if capture.save
@@ -14,7 +14,16 @@ class Briefing::Devices::CapturesController < Briefing::ApplicationController
   end
 
   private
-    def profile = params.expect(capture: [ :profile ])[:profile]
+    def profile = capture_params[:profile]
+
+    def scores = capture_params[:scores]&.to_h
+
+    def observations = capture_params[:observations]&.to_h
+
+    def capture_params
+      params.expect(capture: [ :profile, scores: Capture::SCREEN_VARIANTS,
+        observations: Capture::SCREEN_VARIANTS.index_with { Capture::SCREEN_QUESTIONS } ])
+    end
 
     def body
       upload = params.expect(capture: [ :body ])[:body]

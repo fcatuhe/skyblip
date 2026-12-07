@@ -54,7 +54,8 @@ bool read_header(const uint8_t* data, size_t bytes, ImageHeader& out) {
     out.version.minor = data[21];
     out.version.revision = wire::get_uint16(data + 22);
     out.version.build = wire::get_uint32(data + 24);
-    return out.header_bytes >= kImageHeaderBytes;
+    const uint64_t tlvs_end = uint64_t{out.header_bytes} + out.body_bytes + out.protected_tlv_bytes;
+    return out.header_bytes >= kImageHeaderBytes && tlvs_end <= UINT32_MAX;
 }
 
 std::optional<uint32_t> image_end(const ImageHeader& header, const uint8_t* tlv_info,

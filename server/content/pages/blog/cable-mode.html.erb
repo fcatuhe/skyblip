@@ -27,10 +27,10 @@ updated_on: "2026-11-25"
     <li><strong>Update to 0.8.1.</strong> Connect the Go over Bluetooth in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> using Chrome or Edge. Confirm the update on the Go. If you are starting with a new unit, follow the <%= link_to_page "install", label: "installation guide" %>. An update from 0.8.0 keeps your settings and starts in <span class="mono">BUTTON</span>.</li>
     <li><strong>Set the aircraft type and callsign.</strong> Use Briefing or the <%= link_to_page "go-first-steps", label: "menu on the Go", anchor: "type" %>. If the aircraft transmits Mode S or ADS-B, set its transponder&rsquo;s ICAO address once in Briefing. ADS-L should use the same address so receivers know both signals come from one aircraft. Give each such aircraft its own Go.</li>
     <li><strong>Mount the Go with the antenna up.</strong> Give it a clear view of the sky. The <%= link_to_page "mount", label: "mounting guide" %> shows where it can go. Leave the battery in and plug in the USB-C cable. If the socket stays live when the master is off, the Go stays on.</li>
-    <li><strong>Set <span class="mono">POWER</span> to <span class="mono">CABLE</span> on the Go.</strong> From the radar, press the side button to open <span class="mono">SETTINGS</span>. Tap the top pad until you reach <span class="mono">POWER</span>, the last row. Press the button once to change <span class="mono">BUTTON</span> to <span class="mono">CABLE</span>. The Go saves this setting. You cannot change it in Briefing.</li>
+    <li><strong>Set <span class="mono">POWER</span> to <span class="mono">CABLE</span> on the Go.</strong> From the radar, press the side button to open <span class="mono">SETTINGS</span>. Tap the top pad to <span class="mono">SETUP</span>, the last row, and press the button. Tap down to <span class="mono">POWER</span>, its last row. Press the button once to change <span class="mono">BUTTON</span> to <span class="mono">CABLE</span>. The Go saves this setting. You can also set it in Briefing, under Setup.</li>
   </ol>
   <figure class="shot">
-    <%= screen_image_tag "menu-power.png", alt: "SETTINGS with the last row selected: POWER reads BUTTON" %>
+    <%= screen_image_tag "menu-setup.png", alt: "SETUP with the last row selected: POWER reads BUTTON" %>
     <figcaption>Press once on this row to select <span class="mono">CABLE</span>.</figcaption>
   </figure>
 </section>

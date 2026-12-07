@@ -13,6 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import blip_ndjson as ndjson  # noqa: E402
 import blip_records as records  # noqa: E402
 import power_budget  # noqa: E402
+from test_blip import diagnostics_record  # noqa: E402
 
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1] / "firmware"
 PAYLOAD_H = FIRMWARE / "core" / "diagnostics" / "payload.h"
@@ -36,20 +37,11 @@ FIX_DATED_AT = 1_700_000_000
 
 FULLY_FITTED = 32767
 PLAIN_T_ECHO = 12239
+BRAVO_ON_X1 = 49146
 
 ERASED = b"\xff" * 24
 
 LEVELS = {name: code for code, name in enumerate(records.POWER_LEVEL)}
-
-
-def slot(type_id, payload, flags, at_s, into_ms=0):
-    raw = bytearray(24)
-    raw[0] = type_id
-    raw[1] = flags
-    raw[2:4] = into_ms.to_bytes(2, "little")
-    raw[4:8] = at_s.to_bytes(4, "little")
-    raw[8:8 + len(payload)] = payload
-    return bytes(raw)
 
 
 def duty(at_s, partial=0, full=0, backlight_ms=0, rx_armed_ms=0, tx_keyed_ms=0,
@@ -57,7 +49,7 @@ def duty(at_s, partial=0, full=0, backlight_ms=0, rx_armed_ms=0, tx_keyed_ms=0,
     counters = (partial, full, backlight_ms, rx_armed_ms, tx_keyed_ms, ble_connected_ms,
                 annunciator_ms)
     payload = b"".join((value % power_budget.WRAP).to_bytes(2, "little") for value in counters)
-    return slot(DUTY, payload, flags, at_s)
+    return diagnostics_record(DUTY, payload, flags, at_s=at_s)
 
 
 def power(at_s, cell_mv=4187, percent=100, level="normal", flags=PHASE_VALID | GAUGE_VALID):
@@ -65,26 +57,26 @@ def power(at_s, cell_mv=4187, percent=100, level="normal", flags=PHASE_VALID | G
     payload[0:2] = cell_mv.to_bytes(2, "little")
     payload[10] = percent
     payload[11] = LEVELS[level]
-    return slot(POWER, bytes(payload), flags, at_s)
+    return diagnostics_record(POWER, bytes(payload), flags, at_s=at_s)
 
 
 def gap(at_s, dropped=12, span_ms=360000):
     payload = bytearray(16)
     payload[0:4] = dropped.to_bytes(4, "little")
     payload[4:8] = span_ms.to_bytes(4, "little")
-    return slot(GAP, bytes(payload), PHASE_VALID, at_s)
+    return diagnostics_record(GAP, bytes(payload), PHASE_VALID, at_s=at_s)
 
 
 def boot(at_s, capabilities=FULLY_FITTED, profile=None):
     payload = bytearray(capabilities.to_bytes(4, "little") + bytes(12))
     if profile is None:
-        return slot(BOOT, bytes(payload), PHASE_VALID, at_s)
+        return diagnostics_record(BOOT, bytes(payload), PHASE_VALID, at_s=at_s)
     payload[14] = records.ENUMS["profile"].index(profile)
-    return slot(BOOT, bytes(payload), PHASE_VALID | PROFILE_RECORDED, at_s)
+    return diagnostics_record(BOOT, bytes(payload), PHASE_VALID | PROFILE_RECORDED, at_s=at_s)
 
 
 def end(at_s, flags=PHASE_VALID):
-    return slot(END, bytes(16), flags, at_s)
+    return diagnostics_record(END, bytes(16), flags, at_s=at_s)
 
 
 def discharging(seconds, from_percent=100, to_percent=0, closing_level="flat", rx_share=0.0,
@@ -181,8 +173,63 @@ class Capabilities(Case):
         run = self.only_run([duty(0), duty(30)])
         charge, seconds, _, _ = power_budget.model(run)
         self.assertAlmostEqual(charge["IMU hub"], 0.6 * seconds, places=6)
-        self.assertIn("no boot record: every row is charged as if the unit had every part",
-                      self.text(run))
+        self.assertIn("no boot record: every row is charged as if the unit were a T-Echo with "
+                      "every part", self.text(run))
+
+
+class Boards(Case):
+    def test_a_unit_with_an_adsb_receiver_is_charged_as_a_meshtracker_x1(self):
+        run = self.only_run([boot(0, BRAVO_ON_X1), duty(0), duty(30)])
+        charge, seconds, _, _ = power_budget.model(run)
+        self.assertAlmostEqual(charge["GNSS receiver"], 23.0 * seconds, places=6)
+        self.assertNotIn("868 MHz receive", charge)
+        self.assertIn("board     MeshTracker X1", self.text(run))
+
+    def test_bravo_charges_its_receiver_for_the_time_the_duty_says_it_listened(self):
+        run = self.only_run([boot(0, BRAVO_ON_X1), duty(0, rx_armed_ms=500),
+                             duty(30, rx_armed_ms=20500)])
+        charge, _, _, _ = power_budget.model(run)
+        self.assertAlmostEqual(charge["1090 MHz receive"], 7.9 * 20, places=6)
+        self.assertAlmostEqual(charge["radio TCXO"], 2.0 * 20, places=6)
+        self.assertNotIn("counts no 1090 MHz listening", self.text(run))
+
+    def test_a_bravo_build_that_counts_no_listening_is_charged_for_the_whole_run_and_says_so(self):
+        run = self.only_run([boot(0, BRAVO_ON_X1), duty(0), duty(30)])
+        charge, seconds, _, _ = power_budget.model(run)
+        self.assertAlmostEqual(charge["1090 MHz receive"], 7.9 * seconds, places=6)
+        self.assertAlmostEqual(charge["radio TCXO"], 2.0 * seconds, places=6)
+        gnss, processor, barometer, receive, tcxo = 23.0, 3.5, 0.4, 7.9, 2.0
+        self.assertAlmostEqual(sum(charge.values()) / seconds,
+                               gnss + processor + barometer + receive + tcxo, places=6)
+        self.assertIn("a build that counts no 1090 MHz listening: the receiver is charged for "
+                      "every interval", self.text(run))
+
+    def test_a_t_echo_that_never_armed_its_receiver_is_charged_nothing_for_it(self):
+        run = self.only_run([boot(0, PLAIN_T_ECHO), duty(0), duty(30)])
+        charge, _, _, _ = power_budget.model(run)
+        self.assertEqual(charge["868 MHz receive"], 0)
+
+    def test_a_bravo_flight_run_has_no_transmit_it_could_not_send(self):
+        run = self.only_run([boot(0, BRAVO_ON_X1, profile="flight_run"), duty(0), duty(60)])
+        report = self.text(run)
+        self.assertIn("simulated flight 0h 01m", report)
+        self.assertNotIn("transmit not sent", report)
+
+    def test_a_partial_bravo_run_leans_on_the_x1_curve(self):
+        raw_records = whole_run(3600, from_percent=80, to_percent=60, closing_level="normal")
+        raw_records[0] = boot(0, BRAVO_ON_X1)
+        report = self.text(self.only_run(raw_records), 1100)
+        self.assertIn("one unit's run in boards/seeed/meshtracker_x1/pack.h", report)
+
+    def test_every_curve_the_report_names_is_a_file_in_the_firmware(self):
+        for board in (power_budget.T_ECHO, power_budget.MESHTRACKER_X1):
+            path = board.curve.split(" in ")[-1]
+            self.assertTrue((FIRMWARE / path).is_file(), path)
+
+    def test_a_t_echo_keeps_the_t_echo_table(self):
+        run = self.only_run([boot(0, PLAIN_T_ECHO), duty(0), duty(30)])
+        self.assertIs(run.board, power_budget.T_ECHO)
+        self.assertIn("board     T-Echo", self.text(run))
 
 
 class Postures(Case):
@@ -228,7 +275,8 @@ class FlightRuns(Case):
         self.assertIn("simulated flight 0h 01m", report)
         self.assertIn("transmit not sent", report)
         self.assertIn("+0.40", report)
-        self.assertAlmostEqual(power_budget.unsent_transmit_milliamps(60, 60), 0.405)
+        self.assertAlmostEqual(
+            power_budget.unsent_transmit_milliamps(power_budget.T_ECHO, 60, 60), 0.405)
 
     def test_a_burst_keys_for_the_air_time_the_firmware_books(self):
         booked = re.search(r"kAirTimeMs = (\d+);", TRANSMIT_H.read_text(encoding="utf-8"))
@@ -367,7 +415,9 @@ class Measured(Case):
         cell, _ = power_budget.measure(run, 2400)
         self.assertFalse(cell["whole"])
         self.assertAlmostEqual(cell["mah"], 480)
-        self.assertIn("points of the gauge's own curve", self.text(run, 2400))
+        report = self.text(run, 2400)
+        self.assertIn("points of the gauge's own curve", report)
+        self.assertIn("one unit's runs per pack in boards/lilygo/t_echo_plus/pack.h", report)
 
     def test_a_gauge_that_did_not_fall_is_no_measurement_and_says_so(self):
         run = self.only_run(whole_run(3600, from_percent=80, to_percent=80, closing_level="normal"))
@@ -420,18 +470,20 @@ class Measured(Case):
 
 class Caveats(Case):
     def test_every_uncited_current_is_counted_out_loud(self):
-        cited = sum(1 for consumer in power_budget.CONSUMERS if consumer.cited)
-        self.assertEqual(cited, 3)
         report = self.text(self.only_run([duty(0), duty(30)]))
         self.assertIn("no current in the table was metered on this board: 3 of 12 cite a "
                       "datasheet, 9 are estimates", report)
+        report = self.text(self.only_run([boot(0, BRAVO_ON_X1), duty(0), duty(30)]))
+        self.assertIn("no current in the table was metered on this board: 2 of 7 cite a "
+                      "datasheet, 5 are estimates", report)
 
     def test_a_row_citing_a_datasheet_names_the_table_it_came_from(self):
-        for consumer in power_budget.CONSUMERS:
-            self.assertGreater(consumer.milliamps, 0, consumer.name)
-            self.assertTrue(consumer.source, consumer.name)
-            if consumer.cited:
-                self.assertIn("table", consumer.source.lower(), consumer.name)
+        for board in (power_budget.T_ECHO, power_budget.MESHTRACKER_X1):
+            for consumer in board.consumers:
+                self.assertGreater(consumer.milliamps, 0, consumer.name)
+                self.assertTrue(consumer.source, consumer.name)
+                if consumer.cited:
+                    self.assertIn("table", consumer.source.lower(), consumer.name)
 
     def test_a_file_with_no_diagnostics_session_is_an_error_and_not_an_empty_budget(self):
         empty = self.capture([])
@@ -450,15 +502,21 @@ class Caveats(Case):
 class Fields(Case):
     def test_every_duty_field_the_budget_reads_is_a_field_the_decoder_decodes(self):
         decoded = records.decode_diagnostics_record(duty(0))
-        for consumer in power_budget.CONSUMERS:
-            kind, field, _ = consumer.counter
-            if kind != "elapsed":
-                self.assertIn(field, decoded)
+        for board in (power_budget.T_ECHO, power_budget.MESHTRACKER_X1):
+            for consumer in board.consumers:
+                kind, field, _ = consumer.counter
+                if kind != "elapsed":
+                    self.assertIn(field, decoded)
 
     def test_the_inclinometer_bit_is_the_firmwares(self):
         bit = re.search(r"Inclinometer = 1u << (\d+),", CAPABILITIES_H.read_text(encoding="utf-8"))
         self.assertIsNotNone(bit, "Inclinometer moved out of %s" % CAPABILITIES_H)
         self.assertEqual(power_budget.INCLINOMETER, 1 << int(bit.group(1)))
+
+    def test_the_adsb_receiver_bit_is_the_firmwares(self):
+        bit = re.search(r"AdsbReceiver = 1u << (\d+),", CAPABILITIES_H.read_text(encoding="utf-8"))
+        self.assertIsNotNone(bit, "AdsbReceiver moved out of %s" % CAPABILITIES_H)
+        self.assertEqual(power_budget.ADSB_RECEIVER, 1 << int(bit.group(1)))
 
     def test_the_longest_interval_the_budget_subtracts_is_the_firmwares_bound(self):
         bound = re.search(r"kDutyPeriodCeilingMs = (\d+);", PAYLOAD_H.read_text(encoding="utf-8"))

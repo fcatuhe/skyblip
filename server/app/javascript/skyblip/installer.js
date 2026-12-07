@@ -7,13 +7,16 @@ export const BAUD_RATE = 115200;
 export const DRIVE_FILE = 'SKYBLIP.UF2';
 const INFO_FILE = 'INFO_UF2.TXT';
 export const DRIVE_NAMES = { go: 'TECHOBOOT', bravo: 'X1' };
-const FIRMWARE_OF_PORT = { 0x239a: { 0x0029: 'bootloader', 0x002a: 'bootloader', 0x4405: 'meshtastic', 0x8029: 'softrf' } };
+const FIRMWARE_OF_PORT = { 0x239a: { 0x0029: 'bootloader', 0x002a: 'bootloader', 0x4405: 'meshtastic', 0x8029: 'softrf' }, 0x2886: { 0x0057: 'bootloader' } };
 const PRODUCT_OF_VENDOR = { 0x239a: 'go', 0x2886: 'bravo' };
+const FIRMWARE_WITH_ONE_PORT_ON_BOTH_PRODUCTS = ['softrf'];
 
 export function portOf(info = {}) {
   const vendor = info.usbVendorId ?? null;
   const id = info.usbProductId ?? null;
-  return { vendor, id, firmware: FIRMWARE_OF_PORT[vendor]?.[id] ?? 'unknown', product: PRODUCT_OF_VENDOR[vendor] ?? null };
+  const firmware = FIRMWARE_OF_PORT[vendor]?.[id] ?? 'unknown';
+  const product = FIRMWARE_WITH_ONE_PORT_ON_BOTH_PRODUCTS.includes(firmware) ? null : PRODUCT_OF_VENDOR[vendor] ?? null;
+  return { vendor, id, firmware, product };
 }
 
 async function textOf(directory, name) {
@@ -33,6 +36,7 @@ export class Installer {
   #browserKey;
   #identifyWithinMs;
   #journal;
+  #watching = null;
   #since = performance.now();
   #state = { phase: 'idle', product: null, tag: null, board: null, drive: null, meshtastic: null, version: null, trusted: false, notice: null };
 
@@ -61,6 +65,7 @@ export class Installer {
     }
     const usb = portOf(port.getInfo?.());
     this.#record('installer.port_chosen', { usb_vendor: usb.vendor, usb_product: usb.id, firmware: usb.firmware });
+    this.#watch(port);
     if (usb.firmware === 'bootloader') return this.#set({ phase: 'drive', product: usb.product, drive: 'ready' });
     if (usb.firmware === 'softrf') return this.#set({ phase: 'drive', product: usb.product, drive: 'gesture' });
     this.#set({ phase: 'reading' });
@@ -149,6 +154,12 @@ export class Installer {
     const { product, version, trusted } = this.#state;
     this.#record('installer.wrote', { product, version, trusted, write_ms: Math.round(performance.now() - started), detail: cut });
     this.#set({ phase: 'written', notice: null });
+  }
+
+  #watch(port) {
+    this.#watching?.abort();
+    this.#watching = new AbortController();
+    port.addEventListener('disconnect', () => this.#record('installer.port_lost', { phase: this.#state.phase }), { once: true, signal: this.#watching.signal });
   }
 
   #record(name, properties) {

@@ -25,6 +25,14 @@ class Event::JournalTest < ActiveSupport::TestCase
     assert_equal({ "key" => "88A4BEF5", "bootloader_keys" => "212602F2 88A4BEF5", "track" => "release" }, Event.sole.payload)
   end
 
+  test "a device read keeps the bytes the unit's panel answered, as a word" do
+    Event::Journal.new(browser: BROWSER, entries: [
+      entry("device.read", properties: { panel: "00112233445566778899aabbccddeeff0102030405", imu: "held" })
+    ]).record
+
+    assert_equal({ "panel" => "00112233445566778899aabbccddeeff0102030405", "imu" => "held" }, Event.sole.payload)
+  end
+
   test "a capture's start keeps the profile the page asked for" do
     Event::Journal.new(browser: BROWSER, entries: [
       entry("device.task_started", properties: { task: "capture", profile: "power_run" })

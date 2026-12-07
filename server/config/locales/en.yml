@@ -44,6 +44,7 @@ en:
       bravo log: "Bravo log"
   promo_code:
     copy: "copy"
+    with: "with code"
     copied: "copied"
   tango:
     title: "skyBlip Tango"
@@ -124,9 +125,58 @@ en:
     far: "too far"
     high: "too high"
     on_ground: "on the ground"
+  solutions:
+    legacy: "legacy"
+    air_to_air: "air-to-air"
+    ground_to_air: "ground-to-air"
+  who_sees_you:
+    title: "Who sees whom with skyBlip"
+    description: "Your aircraft, in the centre, in blue, carries skyBlip: a Go and a Bravo, which together receive all this traffic and show it to you. An aircraft's colour gives its FFA category: black for legacy equipment, installed on board: transponders. Blue for air-to-air, direct between aircraft, with a delay of less than half a second. Green for ground-to-air, through a relay on the ground, with a delay of 2 to 10 seconds. On the right, the aeroplanes. Legacy, in black: the aeroplane with Mode S only, of which you see only the altitude, and the aeroplane with ADS-B, which you see. Most aeroplanes have a Mode S transponder, which the Bravo picks up: you see their altitude only. Air-to-air, in blue: the aeroplane that transmits ADS-B and also exchanges ADS-L with you, and the aeroplane fitted with a Go, in ADS-L both ways, with its Mode S as well. Ground-to-air, in green: the aeroplane fitted with a connected app, for example SafeSky, which goes through the mobile network and a 4G mast. Its Mode S gives you its altitude. On the left, today's air-to-air solutions, in blue: gliders, single-seat and two-seat, with FLARM, which the Go receives directly, and with OGN, then microlights and free flight: powered weight-shift microlights, and paragliders and hang gliders without an engine, all with FANET. All these aircraft face your aircraft. The FLARM, OGN and FANET signals are picked up by an OGN ground station. For all three, the move to ADS-L, both ways, is planned with Issue 3 in 2027. On the ground, the 4G mast, the receivers and the skyPost ADS-L ground station, in design, are linked by underground optical fibre to the servers of the online traffic database, in near real time. The station also picks up the Remote ID of model aircraft and drones, which you only see through its relay, ground-to-air. It relays to you by radio, in ADS-L, the traffic, flight information and weather. Relayed traffic older than 10 seconds is neither forwarded nor shown. This is useful around flying clubs and model aircraft fields."
+    gliders: "Gliders"
+    free_flight: ["Microlights", "and free", "flight"]
+    model_aircraft: ["Model aircraft", "and drones"]
+    aeroplanes: "Aeroplanes"
+    delay: "delay"
+    air_to_air_delay: "< 0.5 s"
+    ground_to_air_delay: "2 to 10 s"
+    servers: "servers"
+    legend:
+      radio: "direct by radio"
+      altitude: "altitude only"
+      adsl: "ADS-L both ways"
+      planned: "planned, Issue 3 (2027)"
+  radio_or_network:
+    air:
+      title: "Air-to-air"
+      description: "By radio, from aircraft to aircraft. Today, FLARM and ADS-L are separate. With ADS-L Issue 3, planned for 2027, FLARM devices should receive ADS-L: aeroplanes, microlights, paragliders and gliders would then all see each other directly, with nothing in between. It works far from any mast, with no mobile network and no subscription. In ADS-L, from aircraft to aircraft, the delay is less than half a second."
+      target: "Issue 3 target (2027):"
+      interoperable: "all interoperable"
+      flarm_compatible: "FLARM compatible with ADS-L"
+      far: "far from any mast"
+      no_network: "no mobile network, no subscription"
+      delay: "delay < 0.5 s"
+      delay_source: "ADS-L, aircraft to aircraft"
+    ground:
+      title: "Ground-to-air"
+      description: "An app on the phone, in the cockpit, goes through a whole chain: a 4G or 5G mast, the operator's network, the internet, servers and an online traffic database, then the same path back to the other aeroplane's phone. A ground station exchanges with the same database over an internet link, both ways. By radio, without a phone, it receives the ADS-L of an aeroplane that transmits ADS-L, in orange, and relays the database's traffic to it in ADS-L. Through the station or through the internet, the delay is 2 to 10 seconds. A position older than 10 seconds is neither forwarded nor shown."
+      database: ["online traffic", "database"]
+      servers: "servers"
+      internet: "internet"
+      operator: "operator"
+      mast: "4G/5G mast"
+      phone: "phone"
+      station: "ground station"
+      delay: "delay 2 to 10 s"
+      delay_source: "via the station or the internet"
+  to_your_app:
+    title: "All the traffic, gathered by skyBlip, to your app"
+    description: "In the centre, skyBlip: a Go and a Bravo, which together receive all the traffic around you. Gliders with FLARM, which the Go receives. Microlights and paragliders with ADS-L, both ways. Aeroplanes with ADS-B and Mode S, which the Bravo receives. Aeroplanes fitted with a Go, with ADS-L both ways. The skyPost ground station, in design, which relays traffic, flight information and weather in ADS-L. The Go sends all this traffic over Bluetooth to the pilot's navigation app on their tablet: for example SDVFR Next, as here, or SkyDemon, ForeFlight and others."
+    image_alt: "SDVFR Next on the tablet: the map with the traffic received from the Go, each aircraft shown with its callsign."
+    example: "example: SDVFR Next"
   settings:
     aircraft_type: "Aircraft type"
     callsign: "Callsign"
+    callsign_hint: "Other pilots see it beside your blip, so use the name they hear on the radio. That is usually the registration, the F-J radio callsign for a French ultralight rather than its identification number, your competition number in a glider, or a short name of your choice for a paraglider or hang glider."
     aircraft_address: "ADS-B address"
     aircraft_address_hints:
       go: "Your transponder's address, such as 3C6586. The Go transmits under it. Leave blank without a transponder."

@@ -61,10 +61,10 @@ TEST_CASE("comms flight gate: a set with no fix since boot is staged, confirmed 
     Bench bench(flight::FlightState::Unknown);
     bench.config.on_rx(config_frame("{\"command\":\"set\",\"aircraft_type\":4}"));
     REQUIRE(bench.config.pending() == Pending::Set);
-    CHECK(int(bench.settings.aircraft_type) == 1);
+    CHECK(int(bench.settings.flown().aircraft_type) == 1);
 
     bench.config.confirm();
-    CHECK(int(bench.settings.aircraft_type) == 4);
+    CHECK(int(bench.settings.flown().aircraft_type) == 4);
     CHECK(bench.config.settings_dirty());
     CHECK(bench.last() == "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
 }

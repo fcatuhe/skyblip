@@ -36,7 +36,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
       select "Glider", from: "Aircraft type"
       fill_in "Callsign", with: "F-CABC"
-      click_button "Save"
+      click_button "Apply"
       assert_text "Go 000003 is ready. Its settings stay on its page."
       assert_link "Set up a Bravo", href: "/briefing/setup?for=go-000003"
       assert_link "New to the Go? Read its first steps.", href: "/go-first-steps"
@@ -46,7 +46,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
       click_link "Open Go 000003"
       assert_current_path "/briefing/devices/go-000003"
-      assert_field "Callsign", with: "F-CABC"
+      assert_selector ".aircraft-row", text: "F-CABC"
       assert_selector ".tango", text: "Have a Bravo?"
     end
   end
@@ -129,18 +129,13 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  test "a pilot who asked for development builds installs the one chosen, the latest release chosen until then" do
+  test "the channel page's cable link installs the newest development build, with the release still on the list" do
     in_range
     plugged_in a_meshtastic_bravo
     with_installers "github/development_installers" do
-      visit "/briefing/preferences"
-      check "Offer development builds"
-      assert_link "See every build on GitHub."
-
-      visit "/briefing/setup"
+      visit "/briefing/setup?channel=development"
       click_button "Install"
-      assert_select "Version", selected: "v0.8.1", with_options: [ "skyBlip dev 0.8.1+2763", "skyBlip dev 0.8.1+2786 (feat-bravo-receiver-health)" ]
-      select "skyBlip dev 0.8.1+2763", from: "Version"
+      assert_select "Version", selected: "skyBlip dev 0.8.1+2763", with_options: [ "v0.8.1", "skyBlip dev 0.8.1+2786 (feat-bravo-receiver-health)" ]
       screen "27-bravo-choose-build"
 
       click_button "Choose the drive"
@@ -202,7 +197,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       fill_in "ADS-B address", with: "3c6586"
       screen "40-bravo-then-go-set-now"
 
-      click_button "Save"
+      click_button "Apply"
       assert_text "Your Tango is ready: Go 000003 shows the ADS-B traffic Bravo 5C1D hears."
       assert_equal 0x3c6586, page.evaluate_script("#{unit("Go 000003")}.stored.aircraft_address")
     end
@@ -261,22 +256,41 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  test "a T-Echo on a firmware that cannot restart into its drive gets the gesture at once, and one already in its bootloader goes straight to the drive" do
+  test "an X1 on SoftRF gets both gestures at once, since SoftRF shows a T-Echo's port, and goes on as a Bravo from its drive" do
     in_range
-    plugged_in a_meshtastic_go(mode: "softrf")
+    plugged_in a_meshtastic_bravo(mode: "softrf")
     with_installers do
       visit "/briefing/setup"
       click_button "Install"
-      assert_text "Start the installer of Go by hand", wait: 1
+      assert_text "If it shows a USB drive named TECHOBOOT or X1, choose it. If not, start its installer by hand first:", wait: 1
       assert_text "Go: press RESET twice, quickly. It is the upper button on its left side."
+      assert_text "Bravo: unplug it, hold its button, plug it back in, and release once the LED above the button turns white."
+      assert_no_text "Start the installer of Go by hand"
       screen "53-softrf-gesture"
 
+      page.execute_script("fakeUsb.plug(#{a_meshtastic_bravo(mode: "bootloader").to_json})")
+      click_button "Choose the drive"
+      assert_text "Choose skyBlip Bravo … in the list."
+      assert_equal "drive", journaled("installer.port_lost").payload["phase"]
+    end
+  end
+
+  test "a Go or an X1 already in its bootloader goes straight to its drive, named for its product" do
+    in_range
+    plugged_in a_meshtastic_go(mode: "bootloader")
+    with_installers do
       visit "/briefing/setup"
-      page.execute_script("fakeUsb.plug(#{a_meshtastic_go(mode: "bootloader").to_json})")
       click_button "Install"
       assert_text "Go shows a USB drive named TECHOBOOT. Choose that drive in the next window, then let Briefing save to it.", wait: 1
       assert_no_text "press RESET"
       screen "54-already-bootloader"
+
+      visit "/briefing/setup"
+      page.execute_script("fakeUsb.plug(#{a_meshtastic_bravo(mode: "bootloader").to_json})")
+      click_button "Install"
+      assert_text "Bravo shows a USB drive named X1. Choose that drive in the next window, then let Briefing save to it.", wait: 1
+      assert_no_text "unplug it"
+      screen "57-x1-already-bootloader"
       assert_equal 0, page.evaluate_script("fakeUsb.restarts")
     end
   end
@@ -589,10 +603,10 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       click_button "Connect"
       find("summary", text: "Know its address already? Enter it now").click
       fill_in "ADS-B address", with: "3c6586"
-      click_button "Save"
+      click_button "Apply"
       assert_selector ".glass-prompt", visible: true
       page.execute_script("#{unit("Bravo 5C1D")}.drop()")
-      assert_selector ".unit-message", text: "The connection dropped before the device saved. Nothing changed. Set the aircraft later, on the device's page."
+      assert_selector ".unit-message", text: "The connection dropped before the device applied it. Nothing changed. Set the aircraft later, on the device's page."
       click_button "Done"
       assert_text "Bravo 5C1D is ready."
     end

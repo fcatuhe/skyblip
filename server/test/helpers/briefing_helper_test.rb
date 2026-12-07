@@ -17,6 +17,20 @@ class BriefingHelperTest < ActionView::TestCase
     assert_not_includes capture_hint("go-00012a"), "Mode S"
   end
 
+  test "the capture profiles leave out the screen test, which has its own page" do
+    assert_not_includes capture_profile_names("go-00012a").keys, :screen
+    assert_not_includes capture_profile_names("bravo-3f2a").keys, :screen
+    assert_not_includes capture_hint("go-00012a"), "Screen test"
+  end
+
+  test "each way of the screen test asks four questions, the score at 20 among them" do
+    questions = screen_test_questions("vcom")
+
+    assert_equal %w[first score greyed numbers], questions.map(&:first)
+    assert_equal [ "scores[vcom]", %w[black grey gone] ], questions.assoc("score").drop(1)
+    assert_equal [ "observations[vcom][greyed]", %w[yes no] ], questions.assoc("greyed").drop(1)
+  end
+
   private
     def release(tag, name:, prerelease: false)
       Release.new("tag_name" => tag, "name" => name, "prerelease" => prerelease, "created_at" => "2026-11-24T00:00:00Z", "assets" => [], "body" => nil)

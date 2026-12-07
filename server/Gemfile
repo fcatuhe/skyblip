@@ -16,7 +16,7 @@ gem "decant"
 gem "ahoy_matey"
 gem "maxminddb"
 gem "mission_control-jobs"
-gem "mcp", "~> 1.9"
+gem "mcp", "~> 1.12"
 gem "reverse_markdown"
 gem "rqrcode"
 

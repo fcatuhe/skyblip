@@ -88,7 +88,12 @@ Rails.application.routes.draw do
     root "devices#index"
     resource :manifest, only: :show, defaults: { format: :json }
     resources :devices, only: :show, param: :slug, constraints: { slug: /(go|bravo)-[0-9a-f]+/ } do
-      resource :firmware, only: :show, module: :devices
+      resource :firmware, only: :show, module: :devices do
+        resource :channel, only: :show, module: :firmwares
+      end
+      resource :diagnostics, only: :show, module: :devices
+      resource :screen_test, only: :show, module: :devices, constraints: { device_slug: /go-[0-9a-f]+/ }
+      resource :browsers, only: :show, module: :devices
       resource :terminal, only: :show, module: :devices
       resources :captures, only: :create, module: :devices
     end
@@ -97,7 +102,7 @@ Rails.application.routes.draw do
       resource :handoff, only: :show, module: :setups, defaults: { format: :svg }
     end
     resource :installer, only: :show
-    resource :preferences, only: %i[show update]
+    resource :preferences, only: :show
     resource :tools, only: :show
     resource :firmwares, only: :show
     resource :simulator_build, only: :show

@@ -196,7 +196,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kBudgetMs` | `kWindowMs / 1000 * kLimitPermille` = 36000 (36 s) | milliseconds | - |
 | `kWordWriteUs` | 41 | microseconds | - |
 | `kPageEraseMs` | 85 | milliseconds | - |
-| `kWorstWriteMs` | `kPageEraseMs + (kBlobWords * kWordWriteUs + 999) / 1000` = 91 | milliseconds | - |
+| `kWorstWriteMs` | `kPageEraseMs + (kBlobWords * kWordWriteUs + 999) / 1000` = 93 | milliseconds | - |
 | `kPartialEraseMs` | 4 | milliseconds | - |
 | `kSettleMs` | 750 | milliseconds | Settle |
 | `kDeferCeilingMs` | 3000 (3 s) | milliseconds | Ceiling |
@@ -269,7 +269,8 @@ period are four different things that all read as "a delay" in conversation:
 
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
-| `kAnswerSettleMs` | 600 | milliseconds | Settle |
+| `kAnswerSettleMs` | 1000 (1 s) | milliseconds | Settle |
+| `kMostRecords` | 2 | records | - |
 
 ## `firmware/products/common/services`
 
@@ -280,6 +281,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kBudgetCeilingRecords` | `static_cast<uint32_t>(kAircraft) * kBudgetWindowMs / kRecordPeriodMs` | records | Ceiling |
 | `kPublishPeriodMs` | 1000 (1 s) | milliseconds | Period |
 | `kDrainCeilingRecords` | 16 | records | Ceiling |
+| `kRotationRecords` | 3 | records | - |
 | `kAdvertiseRetryPeriodMs` | 1000 (1 s) | milliseconds | Period |
 | `kPromptCeilingMs` | `30u * 1000u` = 30000 (30 s) | milliseconds | Ceiling |
 | `kUploadWindowMs` | `10u * 60u * 1000u` = 600000 (10 min) | milliseconds | Window |
@@ -391,6 +393,9 @@ period are four different things that all read as "a delay" in conversation:
 | `kLockedRedrawWindowStartMs` | 600 | milliseconds | Window |
 | `kLockedRedrawWindowEndMs` | 800 | milliseconds | Window |
 | `kRecordPeriodMs` | `kRenderPeriodMs` = 1000 (1 s) | milliseconds | Period |
+| `kPartialPeriodMs` | 1000 (1 s) | milliseconds | Period |
+| `kSplitRailsSettleMs` | 100 | milliseconds | Settle |
+| `kHoldCeilingMs` | `10 * 60 * 1000` = 600000 (10 min) | milliseconds | Ceiling |
 
 ## `firmware/protocols/adsb`
 

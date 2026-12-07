@@ -337,6 +337,54 @@
       {"name": "placed", "kind": "flag", "bit": 5},
       {"name": "up_valid", "kind": "flag", "bit": 6},
       {"name": "up_from_pressure", "kind": "flag", "bit": 7, "valid_when": "up_valid"}
+    ]},
+    {"name": "panel_register", "code": 28, "fields": [
+      {"name": "register", "kind": "u8", "at": 0},
+      {"name": "length", "kind": "u8", "at": 1},
+      {"name": "byte_a", "kind": "u8", "at": 2, "valid_when": "answered"},
+      {"name": "byte_b", "kind": "u8", "at": 3, "valid_when": "answered"},
+      {"name": "byte_c", "kind": "u8", "at": 4, "valid_when": "answered"},
+      {"name": "byte_d", "kind": "u8", "at": 5, "valid_when": "answered"},
+      {"name": "byte_e", "kind": "u8", "at": 6, "valid_when": "answered"},
+      {"name": "byte_f", "kind": "u8", "at": 7, "valid_when": "answered"},
+      {"name": "byte_g", "kind": "u8", "at": 8, "valid_when": "answered"},
+      {"name": "byte_h", "kind": "u8", "at": 9, "valid_when": "answered"},
+      {"name": "byte_i", "kind": "u8", "at": 10, "valid_when": "answered"},
+      {"name": "byte_j", "kind": "u8", "at": 11, "valid_when": "answered"},
+      {"name": "byte_k", "kind": "u8", "at": 12, "valid_when": "answered"},
+      {"name": "answered", "kind": "flag", "bit": 2}
+    ]},
+    {"name": "panel_load", "code": 29, "fields": [
+      {"name": "temperature_dc", "kind": "i16", "at": 0, "valid_when": "answered"},
+      {"name": "lut_mode", "kind": "u8", "at": 2},
+      {"name": "vcom", "kind": "u8", "at": 3, "valid_when": "answered"},
+      {"name": "lut_crc", "kind": "u16", "at": 4, "valid_when": "answered"},
+      {"name": "busy_us", "kind": "u32", "at": 6},
+      {"name": "sensed", "kind": "flag", "bit": 2},
+      {"name": "settled", "kind": "flag", "bit": 3},
+      {"name": "answered", "kind": "flag", "bit": 4}
+    ]},
+    {"name": "panel_crc", "code": 30, "fields": [
+      {"name": "crc_before", "kind": "u16", "at": 0, "valid_when": "answered"},
+      {"name": "crc_after", "kind": "u16", "at": 2, "valid_when": "answered"},
+      {"name": "answered", "kind": "flag", "bit": 2}
+    ]},
+    {"name": "panel_variant", "code": 31, "fields": [
+      {"name": "variant", "kind": "enum8", "at": 0, "enum": "screen_test_step"},
+      {"name": "partials", "kind": "u8", "at": 1},
+      {"name": "full_busy_ms", "kind": "u16", "at": 2},
+      {"name": "quickest_partial_ms", "kind": "u16", "at": 4},
+      {"name": "slowest_partial_ms", "kind": "u16", "at": 6},
+      {"name": "partials_busy_ms", "kind": "u32", "at": 8},
+      {"name": "span_ms", "kind": "u32", "at": 12},
+      {"name": "completed", "kind": "flag", "bit": 2},
+      {"name": "timed_out", "kind": "flag", "bit": 3}
+    ]},
+    {"name": "screen_test", "code": 32, "fields": [
+      {"name": "outcome", "kind": "enum8", "at": 0, "enum": "screen_test_outcome"},
+      {"name": "step", "kind": "enum8", "at": 1, "enum": "screen_test_step"},
+      {"name": "variants", "kind": "u8", "at": 2},
+      {"name": "span_ms", "kind": "u32", "at": 4}
     ]}
   ],
   "enums": {
@@ -365,7 +413,28 @@
         {"name": "full", "code": 0},
         {"name": "power_run", "code": 1},
         {"name": "flight_run", "code": 2},
-        {"name": "mode_s", "code": 3}
+        {"name": "mode_s", "code": 3},
+        {"name": "screen", "code": 4}
+      ]},
+    "screen_test_step": {"mirrors": {"type": "comms::ScreenTestStep", "header": "core/comms/screen_test.h"},
+      "values": [
+        {"name": "none", "code": 0, "mirrors": "None"},
+        {"name": "electrical", "code": 1, "mirrors": "Electrical"},
+        {"name": "stock", "code": 2, "mirrors": "Stock"},
+        {"name": "held", "code": 3, "mirrors": "Held"},
+        {"name": "split", "code": 4, "mirrors": "Split"},
+        {"name": "vcom", "code": 5, "mirrors": "Vcom"},
+        {"name": "lilygo", "code": 6, "mirrors": "Lilygo"}
+      ]},
+    "screen_test_outcome": {"declared": true,
+      "values": [
+        {"name": "finished", "code": 0},
+        {"name": "alarm", "code": 1},
+        {"name": "airborne", "code": 2},
+        {"name": "prompt", "code": 3},
+        {"name": "refresh_held", "code": 4},
+        {"name": "stopped", "code": 5},
+        {"name": "parked", "code": 6}
       ]},
     "alarm_setting": {
       "values": [

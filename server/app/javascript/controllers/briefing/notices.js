@@ -3,6 +3,8 @@ import { say } from "controllers/briefing/words"
 export const LINK_NOTICES = new Set(["link_lost", "upload_lost", "unreachable", "not_back", "timeout", "claimed", "small_mtu", "no_bluetooth", "not_skyblip", "failed", "no_params"])
 export const REFUSALS = new Set(["cancelled", "refused_on_device"])
 
+export const PROMPTS = { set: "SETTINGS", capture: "CAPTURE", pair: "PAIR BRAVO" }
+
 const SCOPES = { set: "set_notices", capture: "capture_notices", fetch: "capture_notices", pair: "pair_notices", browsers: "browsers_notices" }
 
 export function inSection(notice, task, state) {
@@ -19,4 +21,8 @@ export function refusedHere(notice, state) {
 
 export function heldForLanding(notice, state) {
   return notice?.key === "in_flight" && state?.status?.flight === "airborne"
+}
+
+export function prompting(state) {
+  return ["asking", "confirming"].includes(state?.phase) && Boolean(PROMPTS[state.task])
 }

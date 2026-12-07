@@ -24,8 +24,8 @@ What you see depends on what the other aircraft transmits. These are the three k
 |---|---|---|---|
 | [Go](https://skyblip.eu/go) | Broadcasts your position in ADS-L and shows ADS-L and FLARM traffic on its own e-paper screen. | LilyGO T-Echo | From EUR 68 |
 | [Go+](https://skyblip.eu/buy) | Does what Go does and adds sound and vibration to its alerts, plus a sensor that measures g-forces. | LilyGO T-Echo Plus | From EUR 96 |
-| [Bravo](https://skyblip.eu/bravo) | Sends ADS-B traffic to a navigation app over Bluetooth. It has no screen and sounds and vibrates on an alert. | Seeed SenseCAP MeshTracker X1 | USD 55.95 from Seeed Studio, delivered to France |
-| [Tango](https://skyblip.eu/tango) | Pairs a Go or Go+ with a Bravo to show ADS-L, FLARM and ADS-B on one screen. | T-Echo or T-Echo Plus and a MeshTracker X1 | Go or Go+ price plus USD 55.95 |
+| [Bravo](https://skyblip.eu/bravo) | Sends ADS-B traffic to a navigation app over Bluetooth. It has no screen and sounds and vibrates on an alert. | Seeed SenseCAP MeshTracker X1 | EUR 52.15 or USD 55.95 from Seeed Studio, delivered to France |
+| [Tango](https://skyblip.eu/tango) | Pairs a Go or Go+ with a Bravo to show ADS-L, FLARM and ADS-B on one screen. | T-Echo or T-Echo Plus and a MeshTracker X1 | Go or Go+ price plus EUR 52.15 |
 
 For Go or Go+, choose the [868 MHz model with a BME280 barometer](https://skyblip.eu/buy). Go receives FLARM but does not transmit it or replace your FLARM.
 
@@ -53,7 +53,7 @@ Bravo receives ADS-B directly at 1090 MHz. It detects Mode S transponders too, b
 3. [Install the firmware](https://skyblip.eu/install). Plug in a USB-C data cable and open Briefing, the browser installer, in Chrome or Edge on a computer. A new Go activates without an account.
 4. [Fly with it](https://skyblip.eu/guides). Follow the first steps for your device before you take off.
 
-François Catuhe builds skyBlip on community work. Start [inside the repository](#inside-the-repository) to find the code and build instructions.
+skyBlip builds on community work. Start [inside the repository](#inside-the-repository) to find the code and build instructions.
 
 **Keep looking outside.** skyBlip is an uncertified aid to visual lookout. Air traffic control radar does not show ADS-L. skyBlip does not replace a required transponder.
 

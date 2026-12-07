@@ -83,14 +83,16 @@ void ConfigLinkService::record_update(const ports::SwapRequest& request) {
 }
 
 void ConfigLinkService::keep_settings_for_a_revert() {
-    uint8_t blob[kBlobBytes];
-    const size_t length = store_.to_blob(blob, sizeof(blob));
-    if (!blob_fits(length)) {
-        failed_++;
-        return;
+    for (int record = store_.record_count() - 1; record >= 0; record--) {
+        uint8_t blob[kBlobBytes];
+        const size_t length = store_.to_blob(record, blob, sizeof(blob));
+        if (!blob_fits(record, length)) {
+            failed_++;
+            continue;
+        }
+        if (!is_ok(context_.roles.key_value.write(prior_key_of(record), blob, length))) continue;
+        if (newer_kept_[record]) remember(record, blob, length);
     }
-    if (!is_ok(context_.roles.key_value.write(kPriorSettingsKey, blob, length))) return;
-    if (newer_kept_) remember(blob, length);
 }
 
 void ConfigLinkService::forget_update() {

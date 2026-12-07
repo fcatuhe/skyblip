@@ -22,7 +22,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       click_button "Connect a device"
       assert_current_path "/briefing/devices/go-00012a"
       assert_selector ".unit-facts", text: "Connected · 82 % · On the ground · 0.1.0+1000, development"
-      assert_field "Callsign", with: "F-JXYZ"
+      assert_selector ".aircraft-row", text: /F-JXYZ\s*Light helicopter/
       assert_select "Alarm", selected: "Soft sound + visual"
       assert_selector ".fleet-unit.is-linked", text: "Go 00012A"
       assert_selector ".unit-banner", text: "0.1.0+1765 is out. Your device is running 0.1.0+1000."
@@ -51,7 +51,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
 
       visit "/briefing"
       assert_current_path "/briefing/devices/go-00012a"
-      assert_selector ".unit-last", text: /Callsign\s*F-JXYZ/
+      assert_selector ".unit-last", text: /Aircraft\s*F-JXYZ/
       assert_selector ".unit-banner", text: "0.1.0+1765 is out. Your device is running 0.1.0+1000."
       assert_no_link "Update"
       screen "04-device-not-connected"
@@ -64,7 +64,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
 
       click_link "Go 00012A"
       within(".unit") { click_button "Connect" }
-      assert_field "Callsign", with: "F-JXYZ"
+      assert_selector ".aircraft-row", text: "F-JXYZ"
       assert_equal [ [ { "name" => "skyBlip Go 00012A" }, { "name" => "skyBlip Go+ 00012A" } ] ], page.evaluate_script("fakeFleet.asked")
     end
   end
@@ -74,62 +74,78 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     on_the_shelf do
       visit "/briefing"
       click_button "Connect a device"
-      assert_field "Callsign", with: "F-JXYZ"
+      assert_selector ".aircraft-row", text: "F-JXYZ"
 
       page.execute_script("fakeFleet.pick = 'skyBlip Bravo 3F2A'")
       within(".fleet--rail") { click_button "Connect a device" }
       assert_current_path "/briefing/devices/bravo-3f2a"
       assert_selector ".fleet-unit.is-linked", count: 2
-      assert_no_field "Callsign"
+      assert_selector ".aircraft-row", text: "No ADS-B address"
+      assert_no_button "Use"
       assert_select "Alarm", selected: "Soft sound + visual"
       screen "05-go-and-bravo"
 
       click_link "Go 00012A"
-      assert_field "Callsign", with: "F-JXYZ"
+      assert_selector ".aircraft-row", text: "F-JXYZ"
       assert_selector ".fleet-unit.is-linked", count: 2
     end
   end
 
-  test "a change is saved after a press on the glass, and the page shows what the device stored" do
+  test "a settings change is saved after a press on the glass, and the page shows what the device stored" do
     in_range a_go
     on_the_shelf do
       connect_device
-      fill_in "Callsign", with: "f-abcd"
       select "Loud sound + visual", from: "Alarm"
-      assert_button "Save 2 changes"
+      select "Cable, with the master switch", from: "Power"
+      assert_button "Apply 2 changes"
       screen "06-settings-edited"
 
-      click_button "Save 2 changes"
+      click_button "Apply 2 changes"
       assert_glass "SETTINGS"
       assert_selector ".glass-prompt canvas.glass[aria-label*='CANCELS IN 30 S.'], .glass-prompt canvas.glass[aria-label*='CANCELS IN 29 S.']"
       assert_selector ".glass-prompt canvas.glass[aria-label$='PUSH TO ACCEPT. TOUCH THE PAD TO CANCEL.']"
       assert_selector ".glass-press", text: "Press the Go's button."
       assert_selector ".glass-seconds", text: /\A(30|29)\z/
-      assert_no_field "Callsign"
+      assert_no_select "Alarm"
+      assert_no_selector ".aircraft-row"
       screen "07-glass-asking"
 
       page.execute_script("#{unit("00012A")}.press()")
-      assert_selector ".unit-message", text: "Saved on the device."
-      assert_field "Callsign", with: "F-ABCD"
+      assert_selector ".unit-message", text: "Applied on the device."
       assert_select "Alarm", selected: "Loud sound + visual"
-      assert_equal({ "callsign" => "F-ABCD", "alarm" => "loud" }, page.evaluate_script("#{unit("00012A")}.staged"))
+      assert_select "Power", selected: "Cable, with the master switch"
+      assert_equal({ "alarm" => "loud", "power_switch" => "cable" }, page.evaluate_script("#{unit("00012A")}.staged"))
       screen "08-settings-saved"
     end
   end
 
-  test "back to defaults fills the form with the firmware's values, and Save sends them" do
+  test "back to defaults fills the settings with the firmware's values, never the aircraft, and Apply sends them" do
     in_range a_go
     on_the_shelf do
       connect_device
-      click_button "Back to defaults (3)"
-      assert_select "Aircraft type", selected: "Light aircraft"
-      assert_field "Callsign", with: ""
+      click_button "Back to defaults (1)"
       assert_select "Alarm", selected: "Loud sound + visual"
-      click_button "Save 3 changes"
+      click_button "Apply 1 change"
       page.execute_script("#{unit("00012A")}.press()")
-      assert_selector ".unit-message", text: "Saved on the device."
-      assert_equal({ "aircraft_type" => 1, "callsign" => "", "alarm" => "loud" }, page.evaluate_script("#{unit("00012A")}.staged"))
-      assert_no_selector "[data-unit-target=reset]"
+      assert_selector ".unit-message", text: "Applied on the device."
+      assert_equal({ "alarm" => "loud" }, page.evaluate_script("#{unit("00012A")}.staged"))
+      assert_selector ".aircraft-row", text: "F-JXYZ"
+      assert_no_selector "[data-settings-target=reset]"
+    end
+  end
+
+  test "a Go whose screen fades unpowered defaults to a constantly powered screen, and back to defaults picks it" do
+    in_range a_go(stored: { aircraft_type: 3, units: "nautical", callsign: "F-JXYZ", aircraft_address: 0, alarm: "loud", flarm_id: 0, power_switch: "button", panel_drive: "standard" }, defaults: { panel_drive: "held" })
+    on_the_shelf do
+      connect_device
+      assert_select "Screen", selected: "Standard"
+      assert_text "Choose Constantly powered if the picture fades after each update."
+      assert_selector ".field-default", text: "Default: Constantly powered"
+      screen "11e-go-screen"
+
+      click_button "Back to defaults (1)"
+      assert_select "Screen", selected: "Constantly powered"
+      assert_button "Apply 1 change"
     end
   end
 
@@ -138,18 +154,18 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     on_the_shelf do
       connect_device
       select "Loud sound + visual", from: "Alarm"
-      click_button "Save 1 change"
+      click_button "Apply 1 change"
       assert_selector ".glass-prompt"
       page.execute_script("#{unit("00012A")}.refuse()")
       assert_selector ".unit-notes", text: "Refused on the device. Nothing changed. Reconnect before the device can ask again."
       assert_no_selector ".unit-message"
-      assert_no_button "Save 1 change"
+      assert_no_button "Apply 1 change"
       assert_no_selector ".unit-banner"
       screen "09-refused-on-device"
 
       within(".unit-settings") { click_button "Reconnect" }
       assert_no_selector ".unit-notes", text: "It asks nothing more"
-      assert_button "Save", disabled: true
+      assert_button "Apply", disabled: true
       assert_equal 1, page.evaluate_script("fakeFleet.asked.length")
     end
   end
@@ -158,28 +174,31 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_go(browsers: [ { id: "0102030405060708", label: "Edge on Windows" } ])
     on_the_shelf do
       connect_device
-      assert_no_selector "[data-unit-target=browsers]"
+      assert_no_selector "[data-unit-target=browsersRow]"
       select "Loud sound + visual", from: "Alarm"
-      click_button "Save 1 change"
+      click_button "Apply 1 change"
       assert_selector ".glass-remembers", text: "Allowing it also adds this browser to the trusted list"
       screen "15-glass-trusts"
       page.execute_script("#{unit("00012A")}.press()")
-      assert_selector ".unit-message", text: "Saved on the device."
+      assert_selector ".unit-message", text: "Applied on the device."
 
-      within("[data-unit-target=browsers]") do
+      click_link "Trusted browsers"
+      within("[data-browsers-target=section]") do
         assert_selector "li", count: 2
         assert_selector "li", text: "Edge on Windows"
         assert_selector "li", text: "· this browser"
       end
       screen "16-trusted-browsers"
 
+      click_link "Back to skyBlip Go 00012A"
       select "Soft sound + visual", from: "Alarm"
-      click_button "Save 1 change"
-      assert_selector ".unit-message", text: "Saved on the device."
+      click_button "Apply 1 change"
+      assert_selector ".unit-message", text: "Applied on the device."
       assert_no_selector ".glass-prompt"
 
+      click_link "Trusted browsers"
       click_button "Forget the other browsers"
-      within("[data-unit-target=browsers]") { assert_selector "li", count: 1, text: "this browser" }
+      within("[data-browsers-target=section]") { assert_selector "li", count: 1, text: "this browser" }
       assert_no_button "Forget the other browsers"
       assert_equal 1, page.evaluate_script("#{unit("00012A")}.browsers.length")
     end
@@ -190,16 +209,16 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     on_the_shelf do
       connect_device
       select "Loud sound + visual", from: "Alarm"
-      click_button "Save 1 change"
+      click_button "Apply 1 change"
       page.execute_script("#{unit("00012A")}.press()")
-      assert_selector "[data-unit-target=browsers] li", text: "this browser"
+      assert_selector ".unit-row", text: /Trusted browsers\s*1/
 
       page.execute_script("#{unit("00012A")}.takeOff()")
       assert_selector ".unit-notes", text: "This browser can still change the device's settings. Other actions are available again after landing."
       screen "17-trusted-airborne"
       select "Soft sound + visual", from: "Alarm"
-      click_button "Save 1 change"
-      assert_selector ".unit-message", text: "Saved on the device."
+      click_button "Apply 1 change"
+      assert_selector ".unit-message", text: "Applied on the device."
       assert_equal "soft", page.evaluate_script("#{unit("00012A")}.stored.alarm")
     end
   end
@@ -223,18 +242,18 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
   test "a Bravo in flight locks its capture too, and offers no stop" do
     in_range a_bravo
     on_the_shelf do
-      visit "/briefing"
-      click_button "Connect a device"
+      connect_device
+      click_link "Diagnostics"
       assert_select "Profile"
       page.execute_script("#{unit("3F2A")}.takeOff()")
       assert_selector ".unit-facts", text: "Airborne"
-      within("[data-unit-target=capture]") do
+      within("[data-diagnostics-target=capture]") do
         assert_button "Locked in flight", disabled: true
         assert_no_button "Stop the capture"
       end
 
       page.execute_script("#{unit("3F2A")}.land()")
-      within("[data-unit-target=capture]") { assert_button "Arm", disabled: false }
+      within("[data-diagnostics-target=capture]") { assert_button "Arm", disabled: false }
     end
   end
 
@@ -244,7 +263,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       connect_device
       assert_current_path "/briefing/devices/bravo-3f2a"
       select "Loud sound + visual", from: "Alarm"
-      click_button "Save 1 change"
+      click_button "Apply 1 change"
       assert_selector ".glass-lamp", text: /The LED above the button blinks green fast.\s+With no press, it refuses after thirty seconds./
       assert_selector ".glass-lamp svg[role=img][aria-label='A skyBlip Bravo, its round button marked press and the LED just above it marked.']", text: /Press\s+LED/
       assert_selector ".glass-lamp .lamp.lamp--green"
@@ -259,6 +278,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_bravo
     on_the_shelf do
       connect_device
+      click_link "Diagnostics"
       select "Power run", from: "Profile"
       click_button "Arm"
       assert_selector ".glass-lamp", text: "The LED above the button blinks green fast."
@@ -268,7 +288,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
 
       page.execute_script("#{unit("3F2A")}.press()")
       assert_selector ".unit-message.is-good", text: "Armed. The LED blinks twice every 3 s"
-      assert_selector "[data-unit-target=captureState]", text: "Recording a Power run capture for 1 min"
+      assert_selector "[data-diagnostics-target=captureState]", text: "Recording a Power run capture for 1 min"
       assert_no_select "Profile"
       assert_no_button "Arm"
 
@@ -285,8 +305,9 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_bravo
     on_the_shelf do
       connect_device
-      within("[data-unit-target=capture]") do
-        assert_selector "[data-unit-target=captureState]", text: "A Mode S capture keeps about 4 h."
+      click_link "Diagnostics"
+      within("[data-diagnostics-target=capture]") do
+        assert_selector "[data-diagnostics-target=captureState]", text: "A Mode S capture keeps about 4 h."
         select "Mode S", from: "Profile"
         click_button "Arm"
       end
@@ -298,8 +319,11 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_go
     on_the_shelf do
       connect_device
-      within("[data-unit-target=capture]") do
-        assert_selector "[data-unit-target=captureState]",
+      click_link "Diagnostics"
+      assert_selector "h1", text: "Diagnostics"
+      screen "18-diagnostics"
+      within("[data-diagnostics-target=capture]") do
+        assert_selector "[data-diagnostics-target=captureState]",
           text: "Nothing is recording. A full capture keeps 32 min, a power run or a flight run 120 h. Starting one erases 3 stored flights."
         assert_no_button "Stop the capture"
         select "Power run", from: "Profile"
@@ -307,7 +331,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       end
       assert_glass "CAPTURE"
       page.execute_script("#{unit("00012A")}.press()")
-      assert_selector "[data-unit-target=captureState]",
+      assert_selector "[data-diagnostics-target=captureState]",
         text: /\ARecording a Power run capture for 1 min, started \d\d:\d\d\. 960 records at the last read\. The device keeps the last 120 h of it\.\z/
       assert_no_button "Arm"
       assert_button "Stop the capture"
@@ -319,8 +343,9 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_bravo(capturing: true, capture: "power_run")
     on_the_shelf do
       connect_device
-      within("[data-unit-target=capture]") do
-        assert_selector "[data-unit-target=captureState]", text: "Recording a Power run capture for 1 min, started"
+      click_link "Diagnostics"
+      within("[data-diagnostics-target=capture]") do
+        assert_selector "[data-diagnostics-target=captureState]", text: "Recording a Power run capture for 1 min, started"
         assert_no_select "Profile"
         assert_no_button "Arm"
         assert_button "Stop the capture", disabled: false
@@ -332,6 +357,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_go(diagnostics: [ { session: 1_785_628_800, records: CAPTURE, closed: true } ])
     on_the_shelf do
       connect_device
+      click_link "Diagnostics"
       assert_text "a full or Mode S capture 13 months and a power run or a flight run 25 months"
       click_button "Fetch and send"
       assert_selector ".unit-message.is-good", text: /Sent. Give your support code \w{4}-\w{4} when you write to us./
@@ -345,6 +371,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_go
     on_the_shelf do
       connect_device
+      click_link "Diagnostics"
       click_button "Send a report"
       assert_selector ".unit-message.is-good", text: /Sent. Give your support code \w{4}-\w{4} when you write to us./
       report = journaled("device.diagnosed")
@@ -373,6 +400,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_bravo
     on_the_shelf do
       connect_device
+      click_link "Diagnostics"
       click_button "Arm"
       assert_selector ".glass-lamp"
       page.execute_script("#{unit("3F2A")}.refuse()")
@@ -386,15 +414,17 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_go
     on_the_shelf do
       connect_device
+      within(".aircraft-row", text: "F-JXYZ") { click_button "Edit" }
       fill_in "ADS-B address", with: "3C65"
-      click_button "Save 1 change"
-      assert_selector "#unit-aircraft-address:invalid"
+      within(".aircraft-editor") { click_button "Apply" }
+      assert_selector "#aircraft-address:invalid"
       assert_nil page.evaluate_script("#{unit("00012A")}.staged ?? null")
 
       fill_in "ADS-B address", with: "3c6586"
-      click_button "Save 1 change"
+      within(".aircraft-editor") { click_button "Apply" }
       page.execute_script("#{unit("00012A")}.press()")
-      assert_field "ADS-B address", with: "3C6586"
+      assert_selector ".aircraft-row", text: /F-JXYZ\s*Light helicopter · ADS-B 3C6586/
+      assert_no_selector ".aircraft-editor"
       assert_equal({ "aircraft_address" => 0x3C6586 }, page.evaluate_script("#{unit("00012A")}.staged"))
     end
   end
@@ -408,18 +438,18 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       screen "11a-bravo-hears"
 
       click_button "Use this value"
-      assert_field "ADS-B address", with: "3A4B5C"
-      click_button "Save 1 change"
+      assert_selector ".glass-press", text: "Press the Bravo's button."
       page.execute_script("#{unit("3F2A")}.press()")
-      assert_selector ".unit-message", text: "Saved on the device."
+      assert_selector ".unit-message", text: "Applied on the device."
       assert_equal({ "aircraft_address" => 0x3A4B5C }, page.evaluate_script("#{unit("3F2A")}.staged"))
+      assert_selector ".aircraft-row", text: "ADS-B 3A4B5C"
       assert_selector ".unit-heard-title", text: "Bravo hears Glider · F-JABC · ADS-B 3A4B5C, as set."
       assert_no_selector ".unit-heard-changes"
       assert_no_button "Use this value"
     end
   end
 
-  test "a Go proposes what its Bravo hears on the ground, as its AIRCRAFT menu does, and nothing in flight" do
+  test "a Go without the list takes what its Bravo hears on the ground, as its AIRCRAFT menu does, and nothing in flight" do
     in_range a_go(heard: { own_transponder: 0x3A4B5C, own_transponder_callsign: "F-JABC", own_transponder_category: 4 })
     on_the_shelf do
       connect_device
@@ -433,11 +463,10 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       screen "11c-go-hears"
 
       click_button "Use these values"
-      assert_select "Aircraft type", selected: "Glider"
-      assert_field "Callsign", with: "F-JABC"
-      assert_field "ADS-B address", with: "3A4B5C"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector ".aircraft-row", text: /F-JABC\s*Glider · ADS-B 3A4B5C/
+      assert_equal({ "aircraft_type" => 4, "callsign" => "F-JABC", "aircraft_address" => 0x3A4B5C }, page.evaluate_script("#{unit("00012A")}.staged"))
       assert_selector ".unit-heard-title", text: "Bravo hears Glider · F-JABC · ADS-B 3A4B5C, as set."
-      assert_button "Save 3 changes"
 
       page.execute_script("#{unit("00012A")}.takeOff()")
       assert_selector ".unit-facts", text: "Airborne"
@@ -445,19 +474,19 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     end
   end
 
-  test "a Go proposes the FLARM it hears aboard as its FLARM ID, as its FLARM menu does, and nothing in flight" do
+  test "a Go without the list takes the FLARM it hears aboard as its FLARM ID, as its FLARM menu does, and nothing in flight" do
     in_range a_go(heard: { own_flarm: 0xDD1234 })
     on_the_shelf do
       connect_device
       assert_selector ".unit-heard-title", text: "Your Go hears FLARM DD1234 aboard."
-      assert_field "FLARM ID", with: ""
       screen "11d-go-hears-flarm"
 
       click_button "Use this ID"
-      assert_field "FLARM ID", with: "DD1234"
+      page.execute_script("#{unit("00012A")}.press()")
       assert_selector ".unit-heard-title", text: "Your Go hears FLARM DD1234 aboard, as set."
+      assert_selector ".aircraft-row", text: "FLARM DD1234"
       assert_no_button "Use this ID"
-      assert_button "Save 1 change"
+      assert_equal({ "flarm_id" => 0xDD1234 }, page.evaluate_script("#{unit("00012A")}.staged"))
 
       page.execute_script("#{unit("00012A")}.takeOff()")
       assert_selector ".unit-facts", text: "Airborne"
@@ -488,10 +517,27 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       assert_equal "0.55", page.evaluate_script("getComputedStyle(document.getElementById('unit-alarm')).opacity")
       assert_equal "1", page.evaluate_script("getComputedStyle(document.getElementById('unit-alarm-set-on-go')).opacity")
       screen "11c-bravo-alarm-set-on-go"
+      within(".aircraft-row") { click_button "Edit" }
       fill_in "ADS-B address", with: "3C6586"
-      click_button "Save 1 change"
+      within(".aircraft-editor") { click_button "Apply" }
       assert_selector ".glass-press", text: "Press the Bravo's button."
       assert_equal({ "aircraft_address" => 0x3C6586 }, page.evaluate_script("#{unit("3F2A")}.staged"))
+    end
+  end
+
+  test "a Bravo is switched to cable mode from its settings, with a press on its button" do
+    in_range a_bravo
+    on_the_shelf do
+      visit "/briefing"
+      click_button "Connect a device"
+      assert_current_path "/briefing/devices/bravo-3f2a"
+      assert_select "Power", selected: "Button"
+      assert_text "With Cable, the device starts when USB power comes on"
+      select "Cable, with the master switch", from: "Power"
+      screen "11d-bravo-power-cable"
+      click_button "Apply 1 change"
+      assert_selector ".glass-press", text: "Press the Bravo's button."
+      assert_equal({ "power_switch" => "cable" }, page.evaluate_script("#{unit("3F2A")}.staged"))
     end
   end
 
@@ -504,7 +550,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       screen "11d-go-bravo-steps"
       select "Bravo soft + visual", from: "Alarm"
       assert_text "Default: Bravo loud + visual"
-      click_button "Save 1 change"
+      click_button "Apply 1 change"
       assert_glass "SETTINGS"
       assert_selector ".glass-prompt canvas.glass[aria-label*='ALARM BRAVO SOFT']"
       assert_equal({ "alarm" => "soft" }, page.evaluate_script("#{unit("00012A")}.staged"))
@@ -546,7 +592,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     on_the_shelf do
       visit "/briefing"
       click_button "Connect a device"
-      assert_field "Callsign", with: "F-JXYZ"
+      assert_selector ".aircraft-row", text: "F-JXYZ"
       page.execute_script("fakeFleet.pick = 'skyBlip Bravo 3F2A'")
       within(".fleet--rail") { click_button "Connect a device" }
       assert_selector ".fleet-unit.is-linked", count: 2
@@ -563,6 +609,20 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       assert_selector ".unit-notes", text: "The device did not answer."
       assert_no_text "Something failed"
       screen "12c-device-unreachable"
+    end
+  end
+
+  test "a device whose services the browser cannot read says it did not answer, not that it is no skyBlip" do
+    in_range a_go
+    on_the_shelf do
+      connect_device
+      visit "/briefing"
+      page.execute_script("fakeFleet.unit('Go 00012A').servicesRead = false")
+      click_link "Go 00012A"
+      within(".unit") { click_button "Connect" }
+      assert_selector ".unit-notes", text: "The device did not answer."
+      assert_no_text "No serial or config service"
+      screen "12d-device-services-unread"
     end
   end
 
@@ -587,7 +647,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
         click_button "Keep"
       end
       assert_no_selector "dialog[open]"
-      assert_field "Callsign", with: "F-JXYZ"
+      assert_selector ".aircraft-row", text: "F-JXYZ"
 
       find(".unit-menu summary").click
       click_button "Forget this device"
@@ -605,7 +665,6 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       click_button "Connect a device"
       assert_selector ".unit-protocols", text: "Radio protocols: ADS-L 0.1.0, ALP-TAS 0.1.0"
 
-      find(".unit-menu summary").click
       click_button "Disconnect"
       assert_selector ".unit-facts", text: "Not connected"
       assert_no_selector ".unit-protocols"
@@ -633,7 +692,8 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       assert_selector ".unit-facts", text: "Connecté · 82 %"
       assert_selector ".unit-protocols", text: "Protocoles radio : ADS-L 0.1.0, ALP-TAS 0.1.0"
       assert_selector ".unit-banner", text: "0.1.0+1765 est sortie. Vous avez 0.1.0+1000."
-      assert_field "Indicatif", with: "F-JXYZ"
+      assert_selector ".aircraft-row", text: /F-JXYZ\s*Hélicoptère léger/
+      assert_button "Modifier"
       screen "13-french"
     end
   end
@@ -642,8 +702,9 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_go(refuses: { set: "claimed" })
     on_the_shelf do
       connect_device
+      within(".aircraft-row") { click_button "Edit" }
       fill_in "Callsign", with: "f-abcd"
-      click_button "Save 1 change"
+      within(".aircraft-editor") { click_button "Apply" }
       within(".unit-notes") do
         assert_text "Another app controls this device's settings. Close that app then reconnect."
         assert_button "Reconnect"
@@ -657,9 +718,10 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     on_the_shelf do
       connect_device
       select "Loud sound + visual", from: "Alarm"
-      click_button "Save 1 change"
+      click_button "Apply 1 change"
       page.execute_script("#{unit("00012A")}.press()")
-      assert_selector "[data-unit-target=browsers] li", count: 2
+      click_link "Trusted browsers"
+      assert_selector "[data-browsers-target=section] li", count: 2
 
       page.execute_script("#{unit("00012A")}.refuses = { forget_browser: 'claimed' }")
       click_button "Forget the other browsers"
@@ -672,7 +734,8 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_go
     on_the_shelf do
       connect_device
-      within("[data-unit-target=capture]") { click_button "Arm" }
+      click_link "Diagnostics"
+      within("[data-diagnostics-target=capture]") { click_button "Arm" }
       assert_glass "CAPTURE"
       page.execute_script("#{unit("00012A")}.takeOff()")
       assert_selector ".unit-notes", text: "Changes are available again after landing."
@@ -684,11 +747,12 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     in_range a_go(diagnostics: [ { session: 1_785_628_800, records: CAPTURE, closed: true } ], logRefusal: "read_failed")
     on_the_shelf do
       connect_device
+      click_link "Diagnostics"
       click_button "Fetch and send"
-      within("[data-unit-target=captureSendSection]") do
+      within("[data-diagnostics-target=captureSendSection]") do
         assert_selector ".unit-message", text: "The capture could not be read off the device (read_failed). Try again."
       end
-      within("[data-unit-target=capture]") { assert_selector ".unit-message", count: 1 }
+      within("[data-diagnostics-target=capture]") { assert_selector ".unit-message", count: 1 }
     end
   end
 

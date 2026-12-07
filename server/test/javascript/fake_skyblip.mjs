@@ -81,6 +81,9 @@ class Characteristic {
   }
 }
 
+const AIRCRAFT_FIELDS = ['aircraft_type', 'callsign', 'aircraft_address', 'flarm_id'];
+const BLANK_AIRCRAFT = { aircraft_type: 1, callsign: '', aircraft_address: 0, flarm_id: 0 };
+
 export class FakeSkyblip {
   constructor({
     running = '0.1.0.12',
@@ -103,6 +106,7 @@ export class FakeSkyblip {
     key = PRODUCTION_KEY,
     downgrade = false,
     bootloaderKeys = null,
+    panel = null,
     address = 0x00012a,
     product = 'go',
     variant = 'standard',
@@ -118,11 +122,18 @@ export class FakeSkyblip {
     pairedTag = null,
     pairVerdict = 'paired',
     keepsNotifySessions = false,
+    aircraft = null,
+    inUse = 0,
+    listChangesOnRead = false,
+    usedBefore = null,
+    channel = null,
   } = {}) {
     Object.assign(this, { running, image, from, to, settings, imu, flight, swapPowered, bufSize, mtu, claimedBy });
-    Object.assign(this, { stored: { ...stored }, key, downgrade, bootloaderKeys, address, product, variant, deviceId, bluetoothTag, release, identity });
+    Object.assign(this, { stored: { ...stored }, key, downgrade, bootloaderKeys, panel, address, product, variant, deviceId, bluetoothTag, release, identity });
     Object.assign(this, { echo, writeCeiling, oversize, verdictFirst, name, logStore, installReport, protocols, evictsFlights, pairedTag, pairVerdict });
     this.keepsNotifySessions = keepsNotifySessions;
+    Object.assign(this, { aircraft: aircraft && aircraft.map(each => ({ ...each })), inUse, usedBefore, revision: 1, listChangesOnRead });
+    this.channel = channel;
     this.hasSmp = smp;
     this.writesInPacket = 0;
     this.uploadWrites = [];
@@ -131,6 +142,7 @@ export class FakeSkyblip {
     this.refusedOnDevice = false;
     this.staged = null;
     this.capturing = false;
+    this.staleDumps = 0;
     this.linkDropReason = 0;
     this.windowOpen = false;
     this.slot = null;
@@ -189,7 +201,7 @@ export class FakeSkyblip {
     const server = {
       async getPrimaryService(uuid) {
         const chars = services[uuid];
-        if (!chars) throw new Error(`no service ${uuid}`);
+        if (!chars) throw new DOMException(`No Services matching UUID ${uuid} found in Device.`, 'NotFoundError');
         return { getCharacteristic: async id => chars[id] };
       },
     };
@@ -268,6 +280,17 @@ export class FakeSkyblip {
     });
   }
 
+  channelFields() {
+    if (!this.channel) return {};
+    return { firmware_channel: this.channel.held ?? 'none', ...(this.channel.at ? { firmware_channel_at: this.channel.at } : {}) };
+  }
+
+  holdChannel({ firmware_channel: held, firmware_channel_at: at, ...others }) {
+    if (Object.keys(others).length > 0) return this.acknowledge(false, 'invalid');
+    this.channel = { held, at };
+    return this.acknowledge(true);
+  }
+
   acknowledge(ok, reason) {
     this.reply({ command: 'acknowledgement', acknowledge: ok, reason });
   }
@@ -289,7 +312,9 @@ export class FakeSkyblip {
     if (command === 'identity' && this.identity) return this.sendIdentity();
     if (command === 'update') return this.sendUpdate();
     if (command === 'status') return this.sendStatus();
-    if (command === 'get') return this.reply({ command: 'config', version: 1, ...this.addressFields(), ...this.stored, ...(this.pairedTag === null ? {} : { paired_tag: this.pairedTag }) });
+    if (command === 'get') return this.reply({ command: 'config', version: 1, ...this.addressFields(), ...this.stored, ...this.listFields(), ...(this.pairedTag === null ? {} : { paired_tag: this.pairedTag }), ...this.channelFields() });
+    if (command === 'aircraft_list' && this.aircraft) return this.listAircraft(fields.index);
+    if (command === 'set' && this.channel && 'firmware_channel' in fields) return this.holdChannel(fields);
     if (command === 'pair') return this.askToPair(fields);
     if (command === 'defaults') return this.reply({ command: 'defaults', ...DEFAULTS });
     if (command === 'capture') return this.stageCapture(fields);
@@ -305,6 +330,7 @@ export class FakeSkyblip {
     if (command === 'dfu' && this.older(parseVersion(fields.version))) return this.acknowledge(false, 'older');
     if (command === 'dfu') this.approved = fields.version;
     this.pending = command;
+    if (command === 'set' && this.aircraft && fields.aircraft_revision !== undefined && fields.aircraft_revision !== this.revision) return this.acknowledge(false, 'aircraft_changed');
     if (command === 'set') this.staged = fields;
     if (this.sessionTrusted && command !== 'recovery') return this.carryOut();
     if (command === 'set') return this.reply({ command: 'acknowledgement', acknowledge: false, pending: true, reason: 'confirm' });
@@ -374,9 +400,11 @@ export class FakeSkyblip {
   }
 
   sendDiagnostics() {
+    const armed = this.staleDumps > 0 ? !this.capturing : this.capturing;
+    this.staleDumps = Math.max(0, this.staleDumps - 1);
     const groups = [['system', { uptime_s: 120, reset: 'power_on', link_drop_reason: this.linkDropReason }], ['capture', {
-      armed: this.capturing, ...(this.capturing ? { profile: this.staged ?? 'full' } : {}), session: this.capturing ? 1785628800 : 0,
-      records: this.capturing ? 960 : 0, records_dropped: 0, sectors: 0, keeps_s: 0, takes_sectors: 170, evicts_flights: this.evictsFlights,
+      armed, ...(armed ? { profile: this.staged ?? 'full' } : {}), session: armed ? 1785628800 : 0,
+      records: armed ? 960 : 0, records_dropped: 0, sectors: 0, keeps_s: 0, takes_sectors: 170, evicts_flights: this.evictsFlights,
       keeps_full_s: 1926, keeps_power_run_s: 433500,
     }]];
     const payload = this.mtu - ATT_HEADER_BYTES;
@@ -442,6 +470,7 @@ export class FakeSkyblip {
     if (this.downgrade) frame.downgrade = true;
     if (this.key !== null) frame.key = keyName(this.key);
     if (this.bootloaderKeys) frame.bootloader_keys = this.bootloaderKeys.map(keyName).join('');
+    if (this.panel) frame.panel = this.panel;
     this.reply(frame, { asked });
   }
 
@@ -464,15 +493,50 @@ export class FakeSkyblip {
     });
   }
 
+  switchOnGo(index) {
+    [this.usedBefore, this.inUse] = [this.inUse, index];
+    this.revision += 1;
+    this.reply({ command: 'status', flight: this.flight, upload: false, charging: false, power_level: 'normal', went_dark_flat: false, aircraft_revision: this.revision });
+  }
+
   press() {
     const remembers = ['set', 'dfu', 'pair'].includes(this.pending) && this.proven;
     this.carryOut();
     if (remembers) this.trust(this.proven);
   }
 
+  listFields() {
+    if (!this.aircraft) return {};
+    const before = this.usedBefore === null ? {} : { aircraft_used_before: this.usedBefore };
+    return { ...this.aircraft[this.inUse], aircraft_count: this.aircraft.length, aircraft_in_use: this.inUse, aircraft_revision: this.revision, ...before };
+  }
+
+  listAircraft(index) {
+    if (this.listChangesOnRead) {
+      this.listChangesOnRead = false;
+      this.revision += 1;
+    }
+    this.reply({ command: 'aircraft', index, aircraft_count: this.aircraft.length, aircraft_revision: this.revision, ...this.aircraft[index] });
+  }
+
+  changeList({ command, aircraft_revision: revision, edit_aircraft: edit, add_aircraft: add, use_aircraft: use, delete_aircraft: remove, ...fields }) {
+    const aircraft = Object.fromEntries(Object.entries(fields).filter(([key]) => AIRCRAFT_FIELDS.includes(key)));
+    Object.assign(this.stored, Object.fromEntries(Object.entries(fields).filter(([key]) => !AIRCRAFT_FIELDS.includes(key))));
+    if (add) this.aircraft.push({ ...BLANK_AIRCRAFT, ...aircraft });
+    else if (use !== undefined) this.inUse = use;
+    else if (remove !== undefined) this.aircraft.splice(remove, 1);
+    else if (Object.keys(aircraft).length > 0) Object.assign(this.aircraft[edit ?? this.inUse], aircraft);
+    else return;
+    this.revision += 1;
+  }
+
   carryOut() {
     const task = this.pending;
     this.pending = null;
+    if (task === 'set' && this.aircraft) {
+      this.changeList(this.staged);
+      return this.reply({ command: 'acknowledgement', acknowledge: true });
+    }
     if (task === 'set') {
       Object.assign(this.stored, this.staged);
       return this.reply({ command: 'acknowledgement', acknowledge: true });

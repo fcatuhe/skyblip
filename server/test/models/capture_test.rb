@@ -21,6 +21,59 @@ class CaptureTest < ActiveSupport::TestCase
     end
   end
 
+  test "a screen test is kept 25 months, since it holds no position, with the score its pilot gave each way" do
+    freeze_time do
+      capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "stock" => "grey", "lilygo" => "black" },
+        body: capture_body(profile: "screen"))
+
+      assert_equal 25.months.from_now, capture.kept_until
+      assert_equal({ "stock" => "grey", "lilygo" => "black" }, capture.reload.scores)
+    end
+  end
+
+  test "scores on another profile, or naming a way or a score the screen test does not have, are refused" do
+    assert_not Capture.new(device: "go-00012a", profile: "full", scores: { "stock" => "grey" }, body: capture_body(profile: "full")).valid?
+    [ { "sideways" => "grey" }, { "stock" => "pink" }, [ "grey" ] ].each do |scores|
+      assert_not Capture.new(device: "go-00012a", profile: "screen", scores:, body: capture_body(profile: "screen")).valid?
+    end
+    assert Capture.new(device: "go-00012a", profile: "screen", body: capture_body(profile: "screen")).valid?
+  end
+
+  test "a screen test keeps what its pilot saw on each way beside the score" do
+    seen = { "vcom" => { "first" => "grey", "greyed" => "yes", "numbers" => "greyer", "note" => "The numbers stayed grey." } }
+    capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "vcom" => "black" }, observations: seen,
+      body: capture_body(profile: "screen"))
+
+    assert_equal seen, capture.reload.observations
+  end
+
+  test "observations on another profile, or naming a way, a question or an answer the screen test does not have, are refused" do
+    assert_not Capture.new(device: "go-00012a", profile: "full", observations: { "stock" => { "first" => "grey" } }, body: capture_body(profile: "full")).valid?
+    [ { "sideways" => { "first" => "grey" } }, { "stock" => { "colour" => "grey" } }, { "stock" => { "first" => "gone" } },
+      { "stock" => { "greyed" => "maybe" } }, { "stock" => { "note" => "x" * 501 } }, { "stock" => "grey" }, [ "grey" ] ].each do |observations|
+      assert_not Capture.new(device: "go-00012a", profile: "screen", observations:, body: capture_body(profile: "screen")).valid?, observations.inspect
+    end
+    assert Capture.new(device: "go-00012a", profile: "screen", observations: { "stock" => { "first" => "faint", "note" => "x" * 500 } },
+      body: capture_body(profile: "screen")).valid?
+  end
+
+  test "a screen test keeps how its run ended and the last way the device showed, off its own screen_test line" do
+    capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "stock" => "grey", "held" => "black" },
+      body: capture_body(profile: "screen", screen_test: { outcome: "stopped", step: "held", variants: 1 }))
+
+    assert_equal [ "stopped", "held" ], capture.reload.values_at(:screen_outcome, :screen_reached)
+  end
+
+  test "a score or an observation for a way the device never showed is refused" do
+    held = capture_body(profile: "screen", screen_test: { outcome: "alarm", step: "held", variants: 1 })
+    electrical = capture_body(profile: "screen", screen_test: { outcome: "stopped", step: "electrical", variants: 0 })
+
+    assert_not Capture.new(device: "go-00012a", profile: "screen", scores: { "split" => "grey" }, body: held).valid?
+    assert_not Capture.new(device: "go-00012a", profile: "screen", observations: { "vcom" => { "first" => "grey" } }, body: held).valid?
+    assert_not Capture.new(device: "go-00012a", profile: "screen", scores: { "stock" => "grey" }, body: electrical).valid?
+    assert Capture.new(device: "go-00012a", profile: "screen", scores: { "stock" => "grey", "held" => "black" }, body: held).valid?
+  end
+
   test "a body that is not a gzipped capture session, or names another profile, is refused" do
     assert_not Capture.new(device: "go-00012a", profile: "full", body: "not gzip").valid?
     assert_not Capture.new(device: "go-00012a", profile: "full", body: capture_body(profile: "full", note_type: "flight")).valid?
@@ -60,5 +113,29 @@ class CaptureTest < ActiveSupport::TestCase
     assert_equal "bravo-3f2a", event.device
     assert_equal({ "capture_id" => capture.id, "profile" => "power_run", "session" => 1785628800, "records" => 2,
                    "bytes" => capture.bytes, "firmware" => "0.4.1+1702", "device" => "bravo-3f2a" }, event.payload)
+  end
+
+  test "a note's line breaks count once, as the textarea counted them, though the browser sends each as CRLF" do
+    note = ([ "x" * 99 ] * 5).join("\r\n")
+    capture = Capture.create!(device: "go-00012a", profile: "screen", observations: { "stock" => { "note" => note } },
+      body: capture_body(profile: "screen"))
+
+    assert_equal 499, capture.reload.observations["stock"]["note"].length
+  end
+
+  test "a screen test received names the score and what its pilot saw on each way" do
+    Capture.create!(device: "go-00012a", profile: "screen", scores: { "held" => "black" }, observations: { "held" => { "greyed" => "no" } },
+      body: capture_body(profile: "screen"))
+
+    payload = Event.find_by!(name: "capture.received").payload
+    assert_equal [ { "held" => "black" }, { "held" => { "greyed" => "no" } } ], payload.values_at("scores", "observations")
+  end
+
+  test "a screen test received names how its run ended and the last way the device showed" do
+    Capture.create!(device: "go-00012a", profile: "screen",
+      body: capture_body(profile: "screen", screen_test: { outcome: "finished", step: "lilygo", variants: 5 }))
+
+    payload = Event.find_by!(name: "capture.received").payload
+    assert_equal [ "finished", "lilygo" ], payload.values_at("screen_outcome", "screen_reached")
   end
 end

@@ -39,7 +39,7 @@ TEST_CASE("companion link: the holder hears its verdict while a refusal waits fo
     link.clear();
     rig.press();
     rig.run_for(1000);
-    REQUIRE(std::string(rig.settings().callsign) == "F-JABC");
+    REQUIRE(std::string(rig.settings().flown().callsign) == "F-JABC");
     CHECK(told(rig, 1, "\"acknowledge\":true"));
 
     link.hold_session(2, false);
@@ -66,7 +66,7 @@ TEST_CASE("companion link: the holder's verdict the link refused takes the place
     link.clear();
     rig.press();
     rig.run_for(500);
-    REQUIRE(std::string(rig.settings().callsign) == "F-JABC");
+    REQUIRE(std::string(rig.settings().flown().callsign) == "F-JABC");
     link.hold_session(1, false);
     link.hold_session(2, false);
     rig.run_for(100);

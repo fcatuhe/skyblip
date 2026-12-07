@@ -19,14 +19,6 @@ constexpr uint32_t kFirst = 0x4840D6;
 constexpr uint32_t kSecond = 0x3C6586;
 constexpr uint32_t kThird = 0x40621D;
 
-uint32_t address_in(const uint8_t* frame) {
-    adsb::Message message{};
-    if (adsb::receive(frame, adsb::kFrameBytes, adsb::Reception{0, -70}, message) !=
-        wire::Status::Ok)
-        return 0;
-    return message.address;
-}
-
 void hear(models::Lr2021& part, uint32_t address, int8_t rssi_dbm = -70) {
     const AdsbAir air = adsb_air(adsb::squitter(address, 5, 4));
     REQUIRE(part.receive_air(air.chips, sizeof(air.chips), rssi_dbm));

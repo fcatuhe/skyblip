@@ -8,7 +8,7 @@ product:
   currency: EUR
   image: pages/index/skyblip-go-techo.avif
 description: "Ve el tráfico ADS-L y FLARM en el radar del Go. Transmite tu posición en ADS-L. Las alertas de tráfico te indican dónde mirar."
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -92,12 +92,12 @@ updated_on: "2026-11-25"
   </div>
   <div class="feature feature--reverse">
     <div>
-      <h3 id="callsign">Configura tu indicativo en el Go o en Briefing</h3>
-      <p id="asked">Cambia el tipo de aeronave o el indicativo en el menú del Go o por Bluetooth en <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-      <p class="feature-guide"><%= link_to_page "controls", label: "Introduce tu indicativo", anchor: "callsign" %> <small>(De la guía «Mandos y menús»)</small></p>
+      <h3 id="callsign">Guarda tus aeronaves en el Go y cambia en pocas pulsaciones</h3>
+      <p id="asked">El Go guarda hasta 8 aeronaves, cada una con su tipo, indicativo, dirección ADS-B e ID FLARM. Elige la que vuelas en el menú del Go, o añádelas y edítalas por Bluetooth en <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Cambia de aeronave", anchor: "aircraft" %> <small>(De la guía «Mandos y menús»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign.png", alt: "El campo del indicativo muestra S-BLIP en letras grandes. Una barra señala el tercer carácter. Los mandos indican NEXT para el botón y CHANGE para el panel táctil." %>
+      <%= screen_image_tag "menu-aircraft.png", alt: "La lista de aeronaves muestra D-EFLY, F-JXYZ y D-KABC. Una estrella marca F-JXYZ, la aeronave en uso. El botón indica USE en D-EFLY." %>
     </figure>
   </div>
 </section>

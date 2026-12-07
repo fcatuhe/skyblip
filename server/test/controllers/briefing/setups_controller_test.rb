@@ -9,6 +9,14 @@ class Briefing::SetupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", text: "Install"
   end
 
+  test "the channel page's cable link asks the installers for that channel, and only for a channel there is" do
+    get "/briefing/setup", params: { channel: "development" }
+    assert_select "turbo-frame#installers[src='/briefing/installer?channel=development']"
+
+    get "/briefing/setup", params: { channel: "nightly" }
+    assert_select "turbo-frame#installers[src='/briefing/installer']"
+  end
+
   test "a partner named for the pairing is kept only when it is a device slug" do
     get "/briefing/setup", params: { for: "go-000003" }
     assert_select "[data-setup-partner-value='go-000003']"

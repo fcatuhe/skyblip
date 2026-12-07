@@ -5,7 +5,7 @@ slug: telefono
 description: "Vedi il traffico di skyBlip Go in SDVFR Next, SkyDemon o ForeFlight via Bluetooth. Tre connessioni alla volta, senza abbinamento."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -72,8 +72,8 @@ updated_on: "2026-11-25"
     una volta ogni dieci secondi. Può comparire sugli schermi degli aeromobili nelle vicinanze
     se i loro dispositivi leggono questo messaggio. Puoi anche inserirlo sul
     dispositivo stesso, nel <%= link_to_page "controls", label: "campo del nominativo", anchor: "callsign" %>,
-    o impostarlo da un browser in <%= link_to "Briefing", briefing_root_path %>, accanto
-    al tipo di aeromobile, alle unità e all&rsquo;allarme.
+    o impostarlo da un browser in <%= link_to "Briefing", briefing_root_path %>, alla voce Aeromobile,
+    dove ogni aeromobile conservato dal Go ha tipo, nominativo, indirizzo ADS-B e ID FLARM.
   </p>
   <p class="lede">
     Una pressione conta solo dopo che la domanda è apparsa sullo schermo e hai smesso
@@ -84,7 +84,8 @@ updated_on: "2026-11-25"
   <h3 id="firmware">Installare un aggiornamento <span class="highlight">dal browser</span>.</h3>
   <p class="lede">
     <%= link_to "Briefing", briefing_root_path %> invia un file di
-    firmware firmato sullo stesso collegamento Bluetooth, da Chrome o Edge. Lo schermo chiede il permesso
+    firmware firmato sullo stesso collegamento Bluetooth, da Chrome o Edge. Nella pagina del dispositivo, apri Firmware, alla voce Dispositivo:
+    indica la versione installata e se esiste un aggiornamento. Lo schermo chiede il permesso
     una volta e indica la versione prima che il dispositivo accetti il file e lo installi. Il nuovo
     firmware deve poi avviare la radio, ricevere dati dal ricevitore e aggiornare lo
     schermo prima di essere mantenuto. Se non ci riesce, il dispositivo torna al

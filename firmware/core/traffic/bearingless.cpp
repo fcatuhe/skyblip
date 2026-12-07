@@ -38,10 +38,11 @@ void BearinglessTable::set_aircraft_address(uint32_t address) {
 void BearinglessTable::update(uint32_t address, int32_t pressure_altitude_ft, uint32_t at_s) {
     address &= settings::kAddressMask;
     if (address == 0 || address == aircraft_address_) return;
+    const Bearingless heard{address, pressure_altitude_ft, at_s, true};
     Bearingless* slot = find(address);
     if (slot && newer(slot->at_s, at_s)) return;
-    if (!slot) slot = &allocate();
-    *slot = Bearingless{address, pressure_altitude_ft, at_s, true};
+    if (!slot) slot = room_for(heard);
+    if (slot) *slot = heard;
 }
 
 void BearinglessTable::age_out(uint32_t now_s) {
@@ -64,13 +65,22 @@ Bearingless* BearinglessTable::find(uint32_t address) {
     return nullptr;
 }
 
-Bearingless& BearinglessTable::allocate() {
-    Bearingless* oldest = slots_.data();
+Bearingless* BearinglessTable::room_for(const Bearingless& heard) {
+    Bearingless* leaving = slots_.data();
     for (Bearingless& slot : slots_) {
-        if (!slot.used) return slot;
-        if (newer(oldest->at_s, slot.at_s)) oldest = &slot;
+        if (!slot.used) return &slot;
+        if (yields(slot, *leaving)) leaving = &slot;
     }
-    return *oldest;
+    return yields(heard, *leaving) ? nullptr : leaving;
+}
+
+bool BearinglessTable::yields(const Bearingless& heard, const Bearingless& other) const {
+    int32_t heard_up_m = 0;
+    int32_t other_up_m = 0;
+    if (relative_m(own_, heard, heard_up_m) && relative_m(own_, other, other_up_m) &&
+        apart_m(heard_up_m) != apart_m(other_up_m))
+        return apart_m(heard_up_m) > apart_m(other_up_m);
+    return newer(other.at_s, heard.at_s);
 }
 
 BearinglessRanking rank_bearingless(const BearinglessTable& table, const TrafficTable& placed,

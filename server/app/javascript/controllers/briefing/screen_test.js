@@ -1,0 +1,68 @@
+import { say } from "controllers/briefing/words"
+
+export const SCREEN_WAYS = ["stock", "held", "split", "vcom", "lilygo"]
+const ASKED = ["first", "greyed", "numbers"]
+
+export function wayOnGlass(way) {
+  return `${SCREEN_WAYS.indexOf(way) + 1}/${SCREEN_WAYS.length} ${way.toUpperCase()}`
+}
+
+export function furthest(reached, step) {
+  return SCREEN_WAYS.indexOf(step) > SCREEN_WAYS.indexOf(reached) ? step : reached
+}
+
+export function waysShown(step, ended, reached) {
+  const last = ended ? reached : step
+  return SCREEN_WAYS.slice(0, SCREEN_WAYS.indexOf(last) + 1)
+}
+
+export function nextAction({ asking, ended, sent, step, starting, other, reached, answers }) {
+  if (asking) return { key: asking }
+  if (ended && sent) return { key: "sent" }
+  if (ended) return endedAction(reached, answeredAll(answers, waysShown(step, ended, reached)))
+  if (step === "electrical" || (!step && starting)) return { key: "wait" }
+  if (other) return { key: "other" }
+  if (!SCREEN_WAYS.includes(step)) return { key: "start" }
+  if (!answeredWay(answers, step)) return { key: "watch", way: step }
+  const following = SCREEN_WAYS[SCREEN_WAYS.indexOf(step) + 1]
+  return following ? { key: "press", way: step, following } : { key: "press_end", way: step }
+}
+
+function endedAction(reached, answered) {
+  if (!reached) return { key: "stopped_before" }
+  if (reached !== SCREEN_WAYS.at(-1)) return { key: answered ? "stopped_send" : "stopped_answer", way: reached }
+  return { key: answered ? "send" : "answer" }
+}
+
+export function sayAction({ key, way, following }) {
+  const values = { way: way && wayOnGlass(way), following: following && wayOnGlass(following) }
+  return say(`screen_test.next.${key}`, values) ?? ""
+}
+
+export function sayUnderWay({ key, following }) {
+  if (key === "watch") return say("screen_test.under_way.watch")
+  if (key === "press") return say("screen_test.next.press", { following: wayOnGlass(following) })
+  if (key === "press_end") return say("screen_test.next.press_end")
+  return ""
+}
+
+export function answersIn(form, ways = SCREEN_WAYS) {
+  const data = new FormData(form)
+  const scores = {}
+  const observations = {}
+  for (const way of ways) {
+    const score = data.get(`scores[${way}]`)
+    if (score) scores[way] = score
+    const seen = Object.fromEntries([...ASKED, "note"].map(question => [question, data.get(`observations[${way}][${question}]`)]).filter(([, answer]) => answer))
+    if (Object.keys(seen).length > 0) observations[way] = seen
+  }
+  return { scores, observations }
+}
+
+export function answeredAll(answers, ways) {
+  return ways.every(way => answeredWay(answers, way))
+}
+
+function answeredWay({ scores, observations }, way) {
+  return Boolean(scores[way]) && ASKED.every(question => observations[way]?.[question])
+}

@@ -30,6 +30,7 @@
 #include "products/skyblip_go/pages/sixpack.h"
 #include "products/skyblip_go/pages/status.h"
 #include "products/skyblip_go/services/bravo.h"
+#include "products/skyblip_go/services/screen_test.h"
 #include "runtime/service.h"
 
 namespace skyblip::go {
@@ -52,13 +53,14 @@ class ScreenService : public runtime::Service {
 
     ScreenService(runtime::Context& context, Settings& settings, common::ConfigService& config,
                   common::AlarmService& alarm, const SelfTestSnapshot& self_test,
-                  BravoService& bravo)
+                  BravoService& bravo, parts::Ssd1681* panel = nullptr)
         : runtime::Service(context),
           settings_(settings),
           config_(config),
           alarm_(alarm),
           self_test_(self_test),
-          bravo_(bravo) {}
+          bravo_(bravo),
+          screen_test_(context, panel) {}
 
     void tick(uint32_t now_ms) override;
     uint32_t due_in_ms(uint32_t now_ms) const override;
@@ -89,6 +91,7 @@ class ScreenService : public runtime::Service {
     Mode mode() const { return mode_; }
     common::Pending prompt() const { return prompt_; }
     const MenuEditor& editor() const { return editor_; }
+    MenuRow menu_focus() const { return editor_.focus(settings_); }
     int range_step() const { return settings_.range_step; }
     bool backlight() const { return backlight_; }
     bool powered() const { return powered_; }
@@ -99,11 +102,17 @@ class ScreenService : public runtime::Service {
 
     bool noticing() const { return notice_; }
     Notice notice() const { return notice_kind_; }
+    NoticeOffer notice_offer() const;
     const BravoPage& bravo_page() const { return bravo_page_; }
     void mark_dirty() { dirty_ = true; }
+    const ScreenTest& screen_test() const { return screen_test_; }
 
    private:
     void render(uint32_t now_ms);
+    bool run_screen_test(uint32_t now_ms);
+    bool screen_test_wanted() const;
+    std::optional<diagnostics::ScreenTestOutcome> screen_test_halt() const;
+    void retake_glass();
     bool on_bravo_page() const { return mode_ == Mode::Page && page_ == Page::Bravo; }
     BravoView bravo_view() const;
     uint32_t bravo_seconds_left(const BravoView& view, uint32_t now_ms) const;
@@ -124,12 +133,15 @@ class ScreenService : public runtime::Service {
     Detected detected_to_store(const Detected& shown) const;
     bool new_aircraft(const Detected& detected) const;
     bool notice_read(uint32_t now_ms) const;
+    bool offer_on_glass();
     void use_noticed_aircraft();
     FlarmDetected flarm_detected() const;
     FlarmDetected flarm_to_store(const FlarmDetected& shown) const;
     bool new_flarm(const FlarmDetected& detected) const;
+    std::optional<uint32_t> transponder_heard() const;
     void use_noticed_flarm();
     bool clear_read(uint32_t now_ms) const;
+    bool prompt_read(uint32_t now_ms) const;
     void change_screen();
     void draw_prompt(uint32_t now_ms);
     void draw_menu_page(uint32_t now_ms);
@@ -189,6 +201,7 @@ class ScreenService : public runtime::Service {
 
     bool answering() const { return prompt_ != common::Pending::None; }
     bool panel_ready(uint32_t now_ms);
+    ports::Refresh routine_refresh(bool redrive);
     bool unit_activated();
 
     bool alarm_takes_glass() const {
@@ -226,6 +239,8 @@ class ScreenService : public runtime::Service {
     const SelfTestSnapshot& self_test_;
     SelfTestPart self_test_rows_[kSelfTestRows]{};
     BravoService& bravo_;
+    ScreenTest screen_test_;
+    bool full_owed_{false};
     BravoPage bravo_page_{};
     uint32_t notice_since_ms_{0};
     Notice notice_kind_{Notice::BravoForgot};
@@ -242,6 +257,7 @@ class ScreenService : public runtime::Service {
         Detected detected{};
         FlarmDetected flarm{};
         bool clearing{false};
+        NoticeShown offer{};
     };
     Drawn drawn_{};
     Drawn on_glass_{};
@@ -253,6 +269,7 @@ class ScreenService : public runtime::Service {
     MenuEditor editor_{};
 
     bool prompt_on_glass_{false};
+    uint32_t prompt_on_glass_since_ms_{0};
     bool receiving_{false};
     std::optional<bool> activated_{};
 

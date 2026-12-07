@@ -17,10 +17,6 @@ de:
       language: Sprache
       support_code: Supportcode
       support_code_hint: "Geben Sie diesen Code an, wenn Sie Hilfe brauchen. Damit sehen wir, was zwischen diesem Browser und Ihren Geräten passiert ist: Verbindungen, Ablehnungen, Installationen und Fehler. Ihre Eingaben sind darin nicht enthalten."
-      software: "Software"
-      development_builds: "Entwicklungsversionen anbieten"
-      development_builds_hint: "Die Einrichtung listet sie unter der neuesten Version, die ausgewählt bleibt. Sie sind ungetestet und dienen zum Testen von skyBlip."
-      every_build: "Alle Versionen auf GitHub ansehen."
     devices:
       attention: Handlungsbedarf
       paired: Mit diesem Go gekoppelt
@@ -63,13 +59,31 @@ de:
       settings: Einstellungen
       firmware: Firmware
       update: Aktualisieren
+      device: "Gerät"
     settings:
+      setup: "Einrichtung"
+      plot: "Darstellung"
+      plot_hint: "Alle hält jedes Luftfahrzeug auf dem Bildschirm: Eines jenseits der Reichweite steht auf dem Band um den Ring, in seiner Peilung. Maßstäblich lässt Luftfahrzeuge jenseits der Bildschirmränder weg."
+      plot_names:
+        all: "Alle"
+        to_scale: "Maßstäblich"
+      mode_s: "Mode S"
+      mode_s_hint: "Zeigt die Transponder ohne Position, die Ihr Bravo empfängt, nach ihrer Höhe auf dem Radar und der Seite für nahen Verkehr."
       aircraft: Luftfahrzeug
-      device: Am Gerät
       units: Einheiten
       unit_names:
         nautical: "NM, kt"
         metric: "km, km/h"
+      panel_drive: "Bildschirm"
+      panel_drive_hint: "Wählen Sie Dauerhaft versorgt, wenn das Bild nach jeder Aktualisierung verblasst."
+      panel_drive_names:
+        standard: "Standard"
+        held: "Dauerhaft versorgt"
+      power_switch: "Ein/Aus"
+      power_switch_hint: "Mit Kabel startet das Gerät, sobald USB-Strom anliegt, und schaltet sich fünf Minuten nach dessen Wegfall aus, außer im Flug."
+      power_switch_names:
+        button: "Taste"
+        cable: "Kabel, mit dem Hauptschalter"
       alarm: Warnung
       alarm_names:
         "off": "Aus"
@@ -80,12 +94,38 @@ de:
       bravo_alarm_names:
         soft: Bravo leise + optisch
         loud: Bravo laut + optisch
-      save: Speichern
+      save: Übernehmen
       reset: Standardwerte wiederherstellen
       heard_setting: Einstellung
       heard_now: Jetzt
       heard_from: Von Bravo
-      use_flarm: Diese ID übernehmen
+    aircraft:
+      in_use: "In Verwendung"
+      use: "Verwenden"
+      use_named: "%{name} verwenden"
+      edit: "Bearbeiten"
+      editing: "%{name} bearbeiten"
+      save: "Übernehmen"
+      cancel: "Abbrechen"
+      delete: "Löschen"
+      delete_in_use: "Nach dem Löschen von %{name} ist %{next} in Verwendung."
+      add: "Luftfahrzeug hinzufügen"
+      add_heard: "Hinzufügen und verwenden"
+      use_flarm: "Diese ID übernehmen"
+      new: "Neues Luftfahrzeug"
+      no_address: "Keine ADS-B-Adresse"
+      now_using: "Der Go verwendet jetzt %{name}."
+      changed_on_device: "Die Liste der Luftfahrzeuge hat sich am Go geändert. Prüfen Sie sie und versuchen Sie es erneut."
+      full: "Der Go speichert %{count} Luftfahrzeuge, sein Maximum. Löschen Sie eines, um ein weiteres hinzuzufügen."
+      full_heard: "Der Go speichert bereits 8 Luftfahrzeuge. Löschen Sie eines, um dieses hinzuzufügen."
+      set_by_go: "Ihr gekoppelter Go setzt sie auf die Adresse des Luftfahrzeugs, das er verwendet."
+      update_for_list: "Mit einem Firmware-Update speichert der Go mehrere Luftfahrzeuge und wechselt zwischen ihnen."
+      stored:
+        one: "1 gespeichert"
+        other: "%{count} gespeichert"
+    diagnostics:
+      title: "Diagnose"
+      row: "Aufzeichnung, Bericht, Terminal"
     capture:
       title: Diagnoseaufzeichnung
       profile: Profil
@@ -94,6 +134,7 @@ de:
         power_run: Stromverbrauch
         flight_run: Flug
         mode_s: "Mode S"
+        screen: "Bildschirmtest"
       hint: "Vollständig zeichnet alle Datentypen auf. Stromverbrauch erfasst Verbrauch und Sendezeitanteil. Flug erfasst dieselben Daten bei laufender Flugzeituhr. Bestätigen Sie den Start am Gerät. Die Aufzeichnung läuft von selbst, bis Sie sie stoppen."
       hint_mode_s: "Mode S zeichnet den Pegel jedes 1090-MHz-Telegramms mit der Entfernung des sendenden Luftfahrzeugs auf, sobald ADS-B es ortet, und läuft im Flug weiter. Starten Sie es am Boden vor dem Abflug."
       arm: Aufzeichnung vorbereiten
@@ -116,6 +157,55 @@ de:
       empty: Auf dem Gerät ist keine Aufzeichnung gespeichert.
       not_sent: "Die Aufzeichnung konnte nicht gesendet werden: %{detail}. Versuchen Sie es später erneut."
       not_read: "Die Aufzeichnung konnte nicht vom Gerät gelesen werden (%{detail}). Versuchen Sie es erneut."
+      screen_running: "Der Bildschirmtest läuft, Start: %{since}. Halten Sie das Gerät still."
+    screen_test:
+      title: "Bildschirmtest"
+      row: "Fünf Arten, Schwarz anzusteuern"
+      back: "Zurück zur Diagnose"
+      hint: "Der Bildschirmtest prüft, wie der Bildschirm Schwarz hält. Das Gerät liest die Einstellungen seines Bildschirms und steuert dann einen schwarzen Block auf fünf Arten an, je 20 Aktualisierungen. Beobachten Sie den Bildschirm bei jeder Art ab der ersten Aktualisierung. Wenn er 20 und PRESS zeigt, beantworten Sie hier die Fragen zu dieser Art und drücken Sie dann die Taste am Gerät für die nächste Art. Senden Sie den Test nach der fünften Art. Er zeichnet weder Position noch Verkehr auf."
+      start: "Bildschirmtest starten"
+      stop: "Bildschirmtest stoppen"
+      stop_capture: "Aufzeichnung stoppen"
+      next:
+        start: "Starten Sie den Test und drücken Sie dann die Taste am Gerät, um ihn zu erlauben."
+        confirm_start: "Drücken Sie die Taste am Gerät, um den Test zu starten."
+        confirm_stop: "Drücken Sie die Taste am Gerät, um den Test zu stoppen."
+        wait: "Das Gerät liest die Einstellungen des Bildschirms. Der Bildschirm ändert sich noch nicht. Halten Sie das Gerät still."
+        other: "Auf dem Gerät läuft eine Aufzeichnung. Stoppen Sie sie und starten Sie dann den Bildschirmtest."
+        watch: "Jetzt auf dem Bildschirm: %{way}. Beobachten Sie ihn ab der ersten Aktualisierung. Wenn der Bildschirm 20 und PRESS zeigt, antworten Sie unten."
+        press: "Sobald der Bildschirm PRESS zeigt, drücken Sie die Taste am Gerät für die nächste Art, %{following}."
+        press_end: "Sobald der Bildschirm PRESS zeigt, drücken Sie die Taste am Gerät, um den Test zu beenden. Senden Sie ihn dann unten."
+        answer: "Der Bildschirmtest ist beendet. Antworten Sie zu jeder Art und senden Sie ihn dann."
+        send: "Der Bildschirmtest ist beendet. Senden Sie ihn."
+        sent: "Der Bildschirmtest ist gesendet."
+        stopped_answer: "Der Bildschirmtest hat bei %{way} aufgehört. Antworten Sie zu den gezeigten Arten und senden Sie ihn dann."
+        stopped_send: "Der Bildschirmtest hat bei %{way} aufgehört. Senden Sie ihn."
+        stopped_before: "Der Bildschirmtest hat vor der ersten Art aufgehört. Senden Sie ihn."
+      under_way:
+        watch: "Antworten Sie, wenn der Bildschirm 20 und PRESS zeigt."
+      questions:
+        first: "Bei den ersten Aktualisierungen"
+        score: "Bei 20"
+        greyed: "Wurden Pixel im Lauf der Aktualisierungen grau?"
+        numbers: "Die Ziffern"
+        note: "Was haben Sie sonst gesehen? (optional)"
+      answers:
+        first:
+          black: "Schwarz"
+          grey: "Grau"
+          faint: "Blass"
+        score:
+          black: "Noch schwarz"
+          grey: "Grau"
+          gone: "Weg"
+        greyed:
+          yes: "Ja"
+          no: "Nein"
+        numbers:
+          same: "So schwarz wie der Block"
+          greyer: "Grauer"
+      send: "Bildschirmtest senden"
+      send_hint: "Beantworten Sie die vier Fragen jeder Art, um ihn zu senden. Er enthält weder Position noch Verkehr. Wir speichern ihn %{run} lang. Danach löschen wir ihn."
     report:
       title: Bericht senden
       hint: "Sendet die Zähler des Geräts ohne Position und Adresse an skyBlip. Nutzen Sie die Funktion, wenn das Gerät nicht wie erwartet funktioniert."
@@ -124,7 +214,8 @@ de:
       not_sent: "Der Bericht bleibt im Browser und wird gesendet, sobald er online ist. Ihr Supportcode lautet %{code}."
     browsers:
       title: Vertrauenswürdige Browser
-      hint: "Diese Browser können Einstellungen ändern und Updates starten, ohne dass Sie die Gerätetaste drücken. Ein Browser kommt in die Liste, sobald Sie sein erstes Speichern oder Update am Gerät bestätigen."
+      hint: "Diese Browser können Einstellungen ändern und Updates starten, ohne dass Sie die Gerätetaste drücken. Ein Browser kommt in die Liste, sobald Sie seine erste Änderung oder sein erstes Update am Gerät bestätigen."
+      untrusted: "Dieser Browser steht noch nicht in der Liste. Er kommt hinein, sobald Sie seine erste Änderung oder sein erstes Update am Gerät bestätigen."
       this_browser: dieser Browser
       unnamed: Unbenannter Browser
       forget: Entfernen
@@ -139,9 +230,42 @@ de:
       release: Versionshinweise und .uf2-Datei
       changes: Änderungen seit Ihrer Version
       recovery: Lässt sich die Firmware nicht installieren?
-      recovery_hint: "Ohne Bluetooth: Schließen Sie das Gerät an einen Computer an und drücken Sie zweimal innerhalb einer halben Sekunde RESET. Das Gerät erscheint als USB-Laufwerk TECHOBOOT. Kopieren Sie die .uf2-Datei einer Version darauf."
+      recovery_hints:
+        go: "Ohne Bluetooth: Schließen Sie das Gerät an einen Computer an und drücken Sie zweimal innerhalb einer halben Sekunde RESET. Das Gerät erscheint als USB-Laufwerk TECHOBOOT. Kopieren Sie die .uf2-Datei einer Version darauf."
+        bravo: "Ohne Bluetooth: Ziehen Sie das Kabel ab. Halten Sie die Taste gedrückt und schließen Sie das Gerät an einen Computer an. Lassen Sie los, wenn die LED über der Taste weiß leuchtet. Das Gerät erscheint als USB-Laufwerk X1. Kopieren Sie die .uf2-Datei einer Version darauf."
       recover: Als USB-Laufwerk neu starten
       report_received_html: "skyBlip hat die Fehlerdetails erhalten. Wenn Sie uns schreiben, beschreiben Sie Ihre Schritte und geben Sie den Supportcode %{code} an."
+    channel:
+      title: "Firmware-Kanal"
+      back: "Zurück zur Firmware"
+      row: "Kanal"
+      choice: "Kanal"
+      names:
+        release: "Release"
+        beta: "Beta"
+        development: "Entwicklung"
+      hints:
+        release: "Getestete Versionen, zum Fliegen."
+        beta: "Die nächste Version, früher. Sagen Sie uns, was nicht stimmt."
+        development: "Jede Änderung auf main, ungetestet. Zum Testen von skyBlip."
+      runs: "Läuft mit %{version}"
+      bootloaders:
+        production: "Produktions-Bootloader"
+        development: "Entwicklungs-Bootloader"
+      says:
+        current: "Aktuell auf %{channel}."
+        update: "Die Firmware-Seite bietet %{offer} an."
+        hop: "Zwei Installationen: zuerst %{offer}, dann %{target}. Die Firmware-Seite bietet sie nacheinander an."
+        cable: "Entwicklungsversionen brauchen den Entwicklungs-Bootloader, der einmal per USB-Kabel aufgespielt wird. Die USB-Installation führt Sie Schritt für Schritt und spielt auch die neueste Entwicklungsversion auf. Danach laufen Updates und Kanalwechsel wieder über Bluetooth."
+        wait: "Dieses Gerät läuft mit einer neueren Version als %{target}, und sein Produktions-Bootloader lehnt ältere Firmware ab. Es wechselt mit der nächsten Version zu %{channel}. Um sofort zu wechseln, führt Sie die USB-Installation Schritt für Schritt."
+        none: "Von diesem Kanal ist noch keine Version veröffentlicht."
+      by_cable: "%{name} · zuerst USB-Installation"
+      kept: "Dieser Browser behält die Wahl, bis das Gerät eine Firmware hat, die sie speichert."
+      to_firmware: "Zur Firmware"
+      to_cable: "Per USB-Kabel installieren"
+      to_cable_release: "Release per USB-Kabel installieren"
+      production_html: "Dieses Gerät hat den Entwicklungs-Bootloader, der jeden Kanal per Bluetooth annimmt. Zurück zum Produktions-Bootloader: %{link}. Die USB-Installation führt Sie Schritt für Schritt."
+      production_link: "Release per USB-Kabel installieren"
     terminal:
       title: Terminal
       row: Alle Bluetooth-Frames
@@ -226,7 +350,7 @@ de:
       guide_go: Neu bei Go? Lesen Sie die ersten Schritte.
       guide_bravo: Neu bei Bravo? Lesen Sie die ersten Schritte.
       try_again: Erneut versuchen
-      save: Speichern
+      save: Übernehmen
       later: Später
       done: Fertig
       set_now: Jetzt einstellen
@@ -260,7 +384,7 @@ de:
       write_failed: "Das Laufwerk hat die Datei abgelehnt. Ziehen Sie das Kabel ab, schließen Sie es wieder an und versuchen Sie es erneut:"
       not_verified: "Briefing konnte die neue Firmware nicht bestätigen. Prüfen Sie, ob Sie das richtige Gerät ausgewählt haben, und versuchen Sie es erneut."
       failed: "Ein Fehler ist aufgetreten:"
-      save_dropped: "Die Verbindung ist abgebrochen, bevor das Gerät gespeichert hat. Es wurde nichts geändert. Stellen Sie das Luftfahrzeug später auf der Geräteseite ein."
+      save_dropped: "Die Verbindung ist abgebrochen, bevor das Gerät die Einstellung übernommen hat. Es wurde nichts geändert. Stellen Sie das Luftfahrzeug später auf der Geräteseite ein."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -305,7 +429,7 @@ de:
       refused: "Das Gerät hat die Anfrage abgelehnt:"
     glass:
       lamp: Die LED über der Taste blinkt schnell grün.
-      remembers: "Wenn Sie zustimmen, wird der Browser auch als vertrauenswürdig eingestuft. Beim nächsten Speichern oder Aktualisieren brauchen Sie keine Taste zu drücken. Auf dieser Seite können Sie den Browser entfernen."
+      remembers: "Wenn Sie zustimmen, wird der Browser auch als vertrauenswürdig eingestuft. Bei der nächsten Änderung oder Aktualisierung brauchen Sie keine Taste zu drücken. Auf dieser Seite können Sie den Browser entfernen."
     figures:
       go_reset: "Ein skyBlip Go von vorn. Links zeigt ein Pfeil auf RESET, die obere der beiden Tasten an der Seite."
       reset_twice: RESET, zweimal
@@ -358,6 +482,7 @@ de:
         unknown: Noch kein GPS-Fix
       track:
         development: Entwicklung
+        beta: "Beta"
       running: "%{version}, %{track}"
       firmware_current: aktuell
       firmware_out: "%{version} ist verfügbar"
@@ -365,11 +490,12 @@ de:
       motion_sensor_needs: Der Bewegungssensor braucht seine Firmware
       motion_sensor_banner: "Dem Bewegungssensor fehlt die Firmware. Die Libelle ist deshalb aus. Auf Ihrem Gerät läuft %{running}."
       save_count:
-        one: 1 Änderung speichern
-        other: "%{count} Änderungen speichern"
+        one: 1 Änderung übernehmen
+        other: "%{count} Änderungen übernehmen"
       default: "Standard: %{value}"
       heard: "Bravo empfängt %{aircraft}."
       heard_same: "Bravo empfängt wie eingestellt %{aircraft}."
+      aircraft: "Luftfahrzeug"
       use_heard:
         one: Diesen Wert übernehmen
         other: Diese Werte übernehmen
@@ -452,12 +578,16 @@ de:
       imu_writing: Das Gerät schreibt die Firmware für den Bewegungssensor. Das dauert bis zu einer Minute. Lassen Sie das Gerät eingeschaltet.
       not_activated: Noch nicht aktiviert. Das Gerät sendet und empfängt nicht.
       recovering: "Das Gerät ist jetzt ein USB-Laufwerk namens TECHOBOOT. Zeigt das Display PUSH THE BUTTON TO START IT, drücken Sie die Taste einmal. Kopieren Sie die .uf2-Datei auf das Laufwerk oder drücken Sie RESET, um zu skyBlip zurückzukehren. Das Gerät sendet in der Zwischenzeit nichts."
+      recovering_bravo: "Das Gerät ist jetzt ein USB-Laufwerk namens X1, und die LED über der Taste leuchtet weiß. Kopieren Sie die .uf2-Datei auf das Laufwerk. Das Gerät sendet in der Zwischenzeit nichts."
     set_notices:
-      saved: Auf dem Gerät gespeichert.
-      in_flight: Das Gerät ist im Flug. Nichts wurde geändert. Speichern Sie nach der Landung.
+      aircraft_changed: "Die Liste der Luftfahrzeuge hat sich am Go geändert, seit diese Seite sie gelesen hat. Nichts wurde geändert. Prüfen Sie die Liste und versuchen Sie es erneut."
+      aircraft_full: "Der Go speichert bereits 8 Luftfahrzeuge. Nichts wurde geändert. Löschen Sie zuerst eines."
+      aircraft_taken: "Ein anderes gespeichertes Luftfahrzeug hat bereits diese ADS-B-Adresse. Nichts wurde geändert."
+      saved: Auf dem Gerät übernommen.
+      in_flight: Das Gerät ist im Flug. Nichts wurde geändert. Übernehmen Sie nach der Landung.
       low_power: Der Akkustand ist zu niedrig, um Einstellungen zu speichern. Laden Sie zuerst den Akku.
       expired: Innerhalb von dreißig Sekunden wurde keine Taste gedrückt. Nichts wurde geändert.
-      timeout: Das Gerät hat nicht gemeldet, ob es gespeichert hat. Prüfen Sie die Einstellungen, die es zurückmeldet, bevor Sie erneut speichern.
+      timeout: Das Gerät hat nicht gemeldet, ob es die Änderungen übernommen hat. Prüfen Sie die Einstellungen, die es zurückmeldet, bevor Sie erneut übernehmen.
       cancelled: Am Gerät abgelehnt. Nichts wurde geändert.
       refused_on_device: Am Gerät abgelehnt. Nichts wurde geändert.
       prompt_pending: Das Gerät zeigt bereits eine Anfrage. Antworten Sie darauf oder warten Sie dreißig Sekunden.
@@ -477,6 +607,9 @@ de:
       cancelled: Am Gerät abgelehnt. Nichts wurde geändert.
       refused_on_device: Am Gerät abgelehnt. Nichts wurde geändert.
       prompt_pending: Das Gerät zeigt bereits eine Anfrage. Antworten Sie darauf oder warten Sie dreißig Sekunden.
+      screen_test_armed: "Der Bildschirmtest läuft. Halten Sie das Gerät still. Bei der 20. Aktualisierung jeder Art hält der Bildschirm den Block, bis Sie die Taste drücken."
+      alarm: "Am Gerät steht ein Alarm an. Bestätigen Sie ihn und starten Sie den Bildschirmtest erneut."
+      out_of_range: Diese Firmware kann diese Aufzeichnung nicht ausführen. Aktualisieren Sie sie und versuchen Sie es erneut.
     browsers_notices:
       invalid: Das Gerät konnte den zu entfernenden Browser nicht erkennen. Laden Sie die Seite neu und versuchen Sie es erneut.
       unknown_browser: Das Gerät vertraut diesem Browser nicht mehr.

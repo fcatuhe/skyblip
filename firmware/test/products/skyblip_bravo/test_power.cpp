@@ -20,6 +20,56 @@ void check_parked(BravoRig& rig) {
 
 }
 
+TEST_CASE("bravo: the gauge reads the X1's own pack, not a textbook cell" *
+          doctest::test_suite("main")) {
+    const struct {
+        uint16_t cell_mv;
+        uint8_t percent;
+    } readings[] = {{4320, 100}, {4200, 91}, {3800, 47}, {3600, 4}};
+    for (const auto& reading : readings) {
+        CAPTURE(reading.cell_mv);
+        BravoRig rig;
+        rig.platform.battery().divider_mv = reading.cell_mv;
+        REQUIRE(rig.setup() == Status::Ok);
+        rig.run_for(12000);
+        REQUIRE(rig.state().power.battery.valid);
+        CHECK(rig.state().power.battery.percent == reading.percent);
+    }
+}
+
+TEST_CASE(
+    "bravo: the duty counts the time the 1090 MHz receiver listened, so a power run "
+    "charges it" *
+    doctest::test_suite("main")) {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.seconds_with_fix(2);
+    REQUIRE(rig.product.board().receiver().listening());
+    const uint32_t before_ms = rig.state().duty.rx_armed_ms;
+    rig.run_for(60000);
+    const uint32_t listened_ms = rig.state().duty.rx_armed_ms - before_ms;
+    CHECK(listened_ms >= 60000 - runtime::kServicePassCeilingMs);
+    CHECK(listened_ms <= 60000 + runtime::kServicePassCeilingMs);
+}
+
+TEST_CASE("bravo: low and critical come near a fifth and a tenth of the X1's pack" *
+          doctest::test_suite("main")) {
+    const struct {
+        uint16_t cell_mv;
+        power::PowerLevel level;
+    } readings[] = {{3750, power::PowerLevel::Normal},
+                    {3700, power::PowerLevel::Low},
+                    {3640, power::PowerLevel::Critical}};
+    for (const auto& reading : readings) {
+        CAPTURE(reading.cell_mv);
+        BravoRig rig;
+        rig.platform.battery().divider_mv = reading.cell_mv;
+        REQUIRE(rig.setup() == Status::Ok);
+        rig.run_for(12000);
+        CHECK(rig.state().power.level == reading.level);
+    }
+}
+
 TEST_CASE("bravo: a long press switches it off with the receiver asleep and every output parked") {
     BravoRig rig;
     REQUIRE(rig.setup() == Status::Ok);

@@ -5,6 +5,7 @@ class Briefing::TerminalTest < ApplicationSystemTestCase
     in_range a_go(mtu: 498)
     on_the_shelf do
       connect_device
+      click_link "Diagnostics"
       click_link "Terminal"
       assert_current_path "/briefing/devices/go-00012a/terminal"
       assert_button "Pause"
@@ -34,7 +35,6 @@ class Briefing::TerminalTest < ApplicationSystemTestCase
       assert_selector ".terminal-line.is-nmea", count: 2
       assert_no_selector ".terminal-line", text: "$PGRMZ,2000"
 
-      find(".unit-menu summary").click
       click_button "Disconnect"
       assert_selector ".terminal-line.is-event", text: "-- link closed"
 
@@ -51,6 +51,7 @@ class Briefing::TerminalTest < ApplicationSystemTestCase
     in_range a_go(mtu: 498)
     on_the_shelf do
       connect_device
+      click_link "Diagnostics"
       click_link "Terminal"
       assert_button "Pause"
       page.execute_script("#{unit("00012A")}.status()")

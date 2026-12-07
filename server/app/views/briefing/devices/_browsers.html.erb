@@ -1,9 +1,10 @@
-<section class="unit-browsers" data-unit-target="browsers" aria-labelledby="unit-browsers-title" hidden>
-  <h2 class="unit-label" id="unit-browsers-title"><%= t("briefing.browsers.title") %></h2>
+<section class="unit-browsers" data-browsers-target="section" aria-labelledby="unit-browsers-title" hidden>
+  <h2 class="unit-label visually-hidden" id="unit-browsers-title"><%= t("briefing.browsers.title") %></h2>
   <p class="field-hint"><%= t("briefing.browsers.hint") %></p>
-  <ul class="unit-browser-list" data-unit-target="browserList"></ul>
-  <p class="unit-message" role="status" data-unit-target="browsersMessage" hidden></p>
+  <p class="field-hint" data-browsers-target="untrusted" hidden><%= t("briefing.browsers.untrusted") %></p>
+  <ul class="unit-browser-list" data-browsers-target="list"></ul>
+  <p class="unit-message" role="status" data-browsers-target="message" hidden></p>
   <div class="unit-capture-actions">
-    <button type="button" class="button-app button-app--text" data-unit-target="forgetOthers" data-action="unit#forgetOtherBrowsers" hidden><%= t("briefing.browsers.forget_others") %></button>
+    <button type="button" class="button-app button-app--text" data-browsers-target="forgetOthers" data-action="browsers#forgetOthers" hidden><%= t("briefing.browsers.forget_others") %></button>
   </div>
 </section>

@@ -44,6 +44,7 @@ it:
       bravo log: "Registro Bravo"
   promo_code:
     copy: "copia"
+    with: "con il codice"
     copied: "copiato"
   tango:
     title: "skyBlip Tango"
@@ -127,6 +128,7 @@ it:
   settings:
     aircraft_type: "Tipo di aeromobile"
     callsign: "Nominativo"
+    callsign_hint: "Gli altri piloti lo vedono accanto al tuo aeromobile, quindi usa il nome che sentono alla radio. Di solito è la marca, come I-ABCD, il nominativo radio F-J di un ultraleggero francese invece del suo numero di identificazione, il tuo numero di gara in aliante o un nome breve a tua scelta in parapendio o deltaplano."
     aircraft_address: "Indirizzo ADS-B"
     aircraft_address_hints:
       go: "L'indirizzo del tuo transponder, ad esempio 3C6586. Il Go lo usa per trasmettere. Lascia vuoto se non hai un transponder."

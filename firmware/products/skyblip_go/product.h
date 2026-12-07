@@ -15,6 +15,7 @@
 #include "products/common/solution_rate.h"
 #include "products/skyblip_go/capture_settings.h"
 #include "products/skyblip_go/flash_window.h"
+#include "products/skyblip_go/pack.h"
 #include "products/skyblip_go/product_name.h"
 #include "products/skyblip_go/radio_protocols.h"
 #include "products/skyblip_go/self_test_parts.h"
@@ -56,8 +57,15 @@ class Product {
         board_.probe();
         const Status board = board_.begin();
         roles_.capabilities = board_.capabilities();
+        power_.fit(pack_of(variant_of(roles_.capabilities)));
         config_link_.set_product_name(product_name(roles_.capabilities));
         config_link_.config().set_variant(variant_of(roles_.capabilities));
+        if (ports::has(roles_.capabilities, ports::Capability::Display))
+            config_link_.config().serve_screen_test();
+        const parts::PanelId& panel = board_.display().panel_id();
+        if (panel.valid) config_link_.config().set_panel_id(parts::panel_id_bytes(panel));
+        if (parts::fades_unpowered(board_.display().panel()))
+            settings_store_.fit_panel_drive(ports::PanelDrive::Held);
         const power::ResetCause causes = shell_.read_reset();
         if (board == Status::Ok) config_link_.load();
 
@@ -280,17 +288,21 @@ class Product {
     common::RecordStore capture_store_{pool_, store::SectorOwner::Diagnostics};
     CaptureSettings capture_settings_{settings_};
 
-    common::PowerService power_{context_, settings_.battery_offset_mv};
+    common::PowerService power_{context_, settings_.battery_offset_mv,
+                                pack_of(identity::Variant::Standard)};
+    static_assert(blob_size() <= common::ConfigLinkService::kSettingsBlobBytes &&
+                      list_blob_size() <= common::ConfigLinkService::kBlobBytes,
+                  "each record fits the store's buffer for it");
     SettingsStore settings_store_{settings_, state_.activation, state_.own_transponder,
                                   state_.aboard, roles_.capabilities};
     common::ConfigLinkService config_link_{
         context_,     settings_store_,          power_.cutoff_monitor(),
         "skyBlip Go", identity::bluetooth_name, dfu::Product::Go};
-    common::OwnshipService ownship_{context_, settings_.aircraft_type, &bus_.accelerometer};
+    common::OwnshipService ownship_{context_, common::OwnshipSettings{settings_},
+                                    &bus_.accelerometer};
     traffic::VersionTable versions_{};
     RadioService radio_{context_, settings_, versions_};
-    TrafficService traffic_{context_, bus_.rf, settings_.aircraft_address, settings_.flarm_id,
-                            versions_};
+    TrafficService traffic_{context_, bus_.rf, settings_, versions_};
     common::AlarmService alarm_{context_, common::AlarmSettings{settings_.alarm}};
     common::NmeaService nmea_{context_, config_link_.config()};
     common::FlightLogService flight_log_{context_, flights_store_, &capture_store_,
@@ -299,8 +311,9 @@ class Product {
                                     config_link_.config()};
     BravoService bravo_{context_,         settings_,           config_link_.config(),
                         board_.central(), bus_.central_events, alarm_};
-    ScreenService screen_{context_, settings_,           config_link_.config(),
-                          alarm_,   self_test_snapshot_, bravo_};
+    ScreenService screen_{context_,         settings_,           config_link_.config(),
+                          alarm_,           self_test_snapshot_, bravo_,
+                          &board_.display()};
 
     static constexpr int kServiceCount = 11;
     const runtime::LoopEntry services_[kServiceCount]{

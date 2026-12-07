@@ -73,7 +73,7 @@ TEST_CASE("product: persisted settings are loaded on setup") {
     Rig rig;
     go::Settings settings = go::defaults();
     settings.alarm = go::Alarm::Soft;
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     go::to_blob(settings, blob, sizeof(blob));
     REQUIRE(rig.platform.key_value().write("settings", blob, go::blob_size()) == Status::Ok);
 
@@ -94,6 +94,23 @@ TEST_CASE("product: the identity a tablet is told is the unlock code's, not a st
     CHECK(reply.find("\"address_mapping_table\":58") != std::string::npos);
 }
 
+TEST_CASE("product: a Go warns low at 3725 mV on its small pack, a Go+ only at 3600 on its large" *
+          doctest::test_suite("main")) {
+    Rig go(ports::without(platform::host::Platform::kFullyFitted, go::kPlusParts));
+    Rig plus;
+    for (Rig* rig : {&go, &plus}) {
+        rig->platform.battery().divider_mv = 3650;
+        REQUIRE(rig->setup() == Status::Ok);
+        rig->run(0, 12000);
+    }
+    CHECK(go.state().power.level == power::PowerLevel::Low);
+    CHECK(go.state().power.battery.percent ==
+          power::percent_from_mv(boards::t_echo_plus::kTEchoPack.curve, 3650));
+    CHECK(plus.state().power.level == power::PowerLevel::Normal);
+    CHECK(plus.state().power.battery.percent ==
+          power::percent_from_mv(boards::t_echo_plus::kTEchoPlusPack.curve, 3650));
+}
+
 TEST_CASE("product: the board reads the cell and the gauge publishes it") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -103,7 +120,8 @@ TEST_CASE("product: the board reads the cell and the gauge publishes it") {
     rig.run(0, 12000);
     CHECK(rig.state().power.battery.valid);
     CHECK(rig.state().power.battery.cell_mv == 3800);
-    CHECK(rig.state().power.battery.percent == power::percent_from_mv(3800));
+    CHECK(rig.state().power.battery.percent ==
+          power::percent_from_mv(boards::t_echo_plus::kTEchoPlusPack.curve, 3800));
     CHECK_FALSE(rig.state().power.battery.charging);
     CHECK_FALSE(rig.state().power.battery.external_power);
 }
@@ -149,7 +167,7 @@ TEST_CASE("product: settings changed over the link are persisted" * doctest::tes
     rig.product.config_link().config().confirm();
     rig.run(300, 2400);
 
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     size_t count = 0;
     REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), count) == Status::Ok);
     go::Settings stored{};
@@ -275,7 +293,7 @@ TEST_CASE("product: the battery trim reaches the gauge and the cutoff rule toget
     Rig trimmed;
     go::Settings settings = go::defaults();
     settings.battery_offset_mv = -60;
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     go::to_blob(settings, blob, sizeof(blob));
     REQUIRE(trimmed.platform.key_value().write("settings", blob, go::blob_size()) == Status::Ok);
     REQUIRE(trimmed.setup() == Status::Ok);
@@ -284,7 +302,8 @@ TEST_CASE("product: the battery trim reaches the gauge and the cutoff rule toget
     trimmed.platform.battery().divider_mv = 3540;
     trimmed.run(0, 12000);
     CHECK(trimmed.state().power.battery.cell_mv == 3480);
-    CHECK(trimmed.state().power.battery.percent == power::percent_from_mv(3480));
+    CHECK(trimmed.state().power.battery.percent ==
+          power::percent_from_mv(boards::t_echo_plus::kTEchoPlusPack.curve, 3480));
     CHECK(trimmed.state().power.level == power::PowerLevel::Critical);
 
     Rig raw;
@@ -298,7 +317,7 @@ TEST_CASE("product: the battery trim reaches the gauge and the cutoff rule toget
 TEST_CASE("product: the boot lockout reads the trimmed cell, not the raw divider") {
     go::Settings settings = go::defaults();
     settings.battery_offset_mv = -60;
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     go::to_blob(settings, blob, sizeof(blob));
 
     Rig trimmed;

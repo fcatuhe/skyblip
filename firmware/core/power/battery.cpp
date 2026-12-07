@@ -8,23 +8,6 @@ namespace skyblip::power {
 
 namespace {
 
-struct Point {
-    uint16_t cell_mv;
-    uint8_t percent;
-};
-
-constexpr Point kDischargeCurve[] = {
-    {3200, 0},  {3300, 2},  {3500, 5},  {3600, 12}, {3700, 25}, {3750, 40},  {3800, 55},
-    {3850, 65}, {3900, 75}, {3950, 83}, {4000, 89}, {4100, 95}, {4200, 100},
-};
-
-static_assert(kDischargeCurve[0].cell_mv == kEmptyMv,
-              "the gauge reads zero where the device stops, or a pilot flies on a percentage "
-              "that ran out before the cell did");
-static_assert(kDischargeCurve[0].percent == 0 &&
-                  kDischargeCurve[sizeof(kDischargeCurve) / sizeof(Point) - 1].cell_mv == kFullMv,
-              "a curve that does not span empty to full is read past its ends");
-
 uint16_t median_of(uint16_t first, uint16_t second, uint16_t third) {
     if (first > second) {
         const uint16_t swap = first;
@@ -33,21 +16,6 @@ uint16_t median_of(uint16_t first, uint16_t second, uint16_t third) {
     }
     if (second > third) second = third > first ? third : first;
     return second;
-}
-
-template <int N>
-uint8_t percent_on(const Point (&curve)[N], uint16_t cell_mv) {
-    if (cell_mv <= curve[0].cell_mv) return curve[0].percent;
-    for (int i = 1; i < N; i++) {
-        if (cell_mv > curve[i].cell_mv) continue;
-        const Point& low = curve[i - 1];
-        const Point& high = curve[i];
-        const int32_t span_mv = high.cell_mv - low.cell_mv;
-        const int32_t span_percent = high.percent - low.percent;
-        const int32_t into = cell_mv - low.cell_mv;
-        return static_cast<uint8_t>(low.percent + (into * span_percent + span_mv / 2) / span_mv);
-    }
-    return curve[N - 1].percent;
 }
 
 }
@@ -65,7 +33,19 @@ events::BatterySample calibrated(const events::BatterySample& raw, int16_t offse
     return out;
 }
 
-uint8_t percent_from_mv(uint16_t cell_mv) { return percent_on(kDischargeCurve, cell_mv); }
+uint8_t percent_from_mv(DischargeCurve curve, uint16_t cell_mv) {
+    if (cell_mv <= curve.front().cell_mv) return curve.front().percent;
+    for (size_t i = 1; i < curve.size(); i++) {
+        if (cell_mv > curve[i].cell_mv) continue;
+        const CurvePoint& low = curve[i - 1];
+        const CurvePoint& high = curve[i];
+        const int32_t span_mv = high.cell_mv - low.cell_mv;
+        const int32_t span_percent = high.percent - low.percent;
+        const int32_t into = cell_mv - low.cell_mv;
+        return static_cast<uint8_t>(low.percent + (into * span_percent + span_mv / 2) / span_mv);
+    }
+    return curve.back().percent;
+}
 
 void Gauge::apply(const events::BatterySample& sample) {
     state_.sample_mv = sample.divider_mv;
@@ -89,7 +69,7 @@ void Gauge::apply(const events::BatterySample& sample) {
 
     const uint16_t cell_mv =
         seen_ < kWindowSamples ? recent_[0] : median_of(recent_[0], recent_[1], recent_[2]);
-    const uint8_t percent = percent_from_mv(cell_mv);
+    const uint8_t percent = percent_from_mv(curve_, cell_mv);
     state_.percent = state_.valid ? std::min(percent, state_.percent) : percent;
     state_.cell_mv = cell_mv;
     state_.valid = true;

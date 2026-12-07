@@ -6,6 +6,7 @@
 #include "doctest/doctest.h"
 #include "products/skyblip_go/pages/menu.h"
 #include "products/skyblip_go/settings.h"
+#include "test/support/menu_route.h"
 
 namespace skyblip::go {
 
@@ -29,7 +30,10 @@ struct Bench {
             now_ms += 10;
             MenuValues next;
             const MenuAction action = editor.tick(now_ms, values, next);
-            if (action == MenuAction::Changed || action == MenuAction::Light) values = next;
+            if (action == MenuAction::Changed || action == MenuAction::Light ||
+                action == MenuAction::Use)
+                values = next;
+            values.aircraft = editor.edited(values.settings);
             if (action != MenuAction::None) seen = action;
         }
         return seen;
@@ -45,19 +49,28 @@ struct Bench {
         return run(100);
     }
 
-    int rows() const { return editor.menu().row_count; }
+    int rows() const { return editor.menu(values.settings).row_count; }
+
+    MenuRow focus() const { return editor.focus(values.settings); }
+
+    void open(Submenu submenu) {
+        if (editor.submenu() == submenu) return;
+        REQUIRE(editor.submenu() == Submenu::None);
+        if (submenu == Submenu::Setup) {
+            walk_to(MenuRow::Setup);
+            REQUIRE(change() == MenuAction::Moved);
+            return;
+        }
+        walk_to(MenuRow::Aircraft);
+        REQUIRE(change() == MenuAction::Moved);
+        if (submenu == Submenu::AircraftList) return;
+        while (editor.focus_index() != values.settings.in_use()) move();
+        REQUIRE(change() == MenuAction::Moved);
+        REQUIRE(editor.submenu() == Submenu::AircraftEditor);
+    }
 
     void focus_on(MenuRow row) {
-        if (!editor.aircraft() && menu_row_index(aircraft_menu(), row) >= 0) {
-            walk_to(MenuRow::Aircraft);
-            REQUIRE(change() == MenuAction::Moved);
-            REQUIRE(editor.aircraft());
-        }
-        if (!editor.flarm() && menu_row_index(flarm_menu(), row) >= 0) {
-            walk_to(MenuRow::Flarm);
-            REQUIRE(change() == MenuAction::Moved);
-            REQUIRE(editor.flarm());
-        }
+        open(submenu_holding(row));
         walk_to(row);
     }
 
@@ -71,8 +84,8 @@ struct Bench {
     }
 
     void walk_to(MenuRow row) {
-        for (int i = 0; i < rows() && editor.focus() != row; i++) move();
-        REQUIRE(editor.focus() == row);
+        for (int i = 0; i < rows() && focus() != row; i++) move();
+        REQUIRE(focus() == row);
     }
 };
 

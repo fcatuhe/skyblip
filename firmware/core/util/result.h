@@ -22,6 +22,8 @@ enum class [[nodiscard]] Status : uint8_t {
     Conflict,
     Unsubscribed,
     Mismatch,
+    Stale,
+    Duplicate,
 };
 
 constexpr bool is_ok(Status status) { return status == Status::Ok; }

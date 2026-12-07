@@ -25,7 +25,9 @@ inline void change_alarm(Rig& rig, go::Alarm to) {
     rig.product.config_link().config().note_settings_changed();
 }
 
-inline uint32_t writes(Rig& rig) { return rig.platform.key_value().writes(); }
+inline uint32_t writes(Rig& rig) {
+    return rig.platform.key_value().writes_of(common::ConfigLinkService::kSettingsKey);
+}
 
 inline int published_phase(Rig& rig) { return rig.state().rf.dwell.phase_ms; }
 

@@ -8,7 +8,7 @@ product:
   currency: EUR
   image: pages/index/skyblip-go-techo.avif
 description: "Voyez le trafic ADS-L et FLARM sur le radar du Go. Émettez votre position en ADS-L. Une alerte vous indique où regarder."
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -92,12 +92,12 @@ updated_on: "2026-11-25"
   </div>
   <div class="feature feature--reverse">
     <div>
-      <h3 id="callsign">Réglez votre indicatif sur le Go ou dans le Briefing</h3>
-      <p id="asked">Modifiez votre type d&rsquo;aéronef ou votre indicatif dans le menu du Go ou en Bluetooth dans le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-      <p class="feature-guide"><%= link_to_page "controls", label: "Saisir votre indicatif", anchor: "callsign" %> <small>(Extrait du guide « Commandes et menus »)</small></p>
+      <h3 id="callsign">Gardez vos aéronefs sur le Go, changez en quelques pressions</h3>
+      <p id="asked">Le Go garde jusqu&rsquo;à 8 aéronefs, chacun avec son type, son indicatif, son adresse ADS-B et son ID FLARM. Choisissez celui que vous pilotez dans le menu du Go, ou ajoutez-les et modifiez-les en Bluetooth dans le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Changer d'aéronef", anchor: "aircraft" %> <small>(Extrait du guide « Commandes et menus »)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign.png", alt: "Le champ indicatif : S-BLIP en triple hauteur, une barre sous le troisième caractère et les touches NEXT pour le bouton et CHANGE pour le pavé." %>
+      <%= screen_image_tag "menu-aircraft.png", alt: "La liste des aéronefs montre D-EFLY, F-JXYZ et D-KABC. Une étoile marque F-JXYZ, l'aéronef en service. Le bouton affiche USE sur D-EFLY." %>
     </figure>
   </div>
 </section>

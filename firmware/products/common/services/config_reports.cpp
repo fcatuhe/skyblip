@@ -34,7 +34,7 @@ constexpr StackVersion kStackVersions[] = {
 };
 }
 
-int ConfigService::format_status(uint8_t* out, int capacity) {
+int ConfigService::format_status(uint8_t* out, int capacity, std::optional<uint32_t> revision) {
     cbor::Writer writer(out, capacity);
     writer.add_code(link::kCommandKey, link::Command::Status);
     writer.add_code(link::status_key::kFlight, flight_state_);
@@ -57,6 +57,9 @@ int ConfigService::format_status(uint8_t* out, int capacity) {
     if (no_tx_ != timing::NoTx::None) writer.add_code(link::status_key::kNoTx, no_tx_);
     if (own_flarm_) writer.add_unsigned(link::status_key::kOwnFlarm, *own_flarm_);
     if (battery.charged) writer.add_boolean(link::status_key::kCharged, true);
+    if (screen_test_ != comms::ScreenTestStep::None)
+        writer.add_code(link::status_key::kScreenTest, screen_test_);
+    if (revision) writer.add_unsigned(link::status_key::kAircraftRevision, *revision);
     return writer.finish();
 }
 
@@ -85,14 +88,19 @@ void ConfigService::send_defaults() {
 }
 
 void ConfigService::push_status() {
+    const std::optional<uint32_t> revision = store_.aircraft_revision();
+    const bool revised = aircraft_changed();
     uint8_t frame[comms::kSmallestSupportedPayloadBytes];
-    const int bytes = format_status(frame, static_cast<int>(sizeof(frame)));
+    const int bytes =
+        format_status(frame, static_cast<int>(sizeof(frame)), revised ? revision : std::nullopt);
     if (bytes == 0) {
         diagnostics_.link_drops++;
         status_push_due_ = false;
+        if (revised) told_revision_ = revision;
         return;
     }
     status_push_due_ = channel_.broadcast(frame, bytes) == Status::WouldBlock;
+    if (revised && !status_push_due_) told_revision_ = revision;
 }
 
 void ConfigService::send_timing() {
@@ -244,6 +252,9 @@ int ConfigService::format_update(uint8_t* out, int capacity) {
         writer.add_bytes(link::update_key::kBootloaderKeys,
                          ConstByteSpan(ids, bootloader.count * link::update_bytes::kKey));
     }
+    if (panel_id_)
+        writer.add_bytes(link::update_key::kPanel,
+                         ConstByteSpan(panel_id_->data(), panel_id_->size()));
     return writer.finish();
 }
 

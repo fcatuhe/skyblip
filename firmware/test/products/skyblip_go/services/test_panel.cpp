@@ -343,7 +343,8 @@ TEST_CASE("product: the status page carries the device's name and a cell that is
         REQUIRE(rig.setup() == Status::Ok);
         rig.platform.battery().divider_mv = divider_mv;
         rig.platform.battery().external_power = on_cable;
-        for (int i = 0; callsign[i] != 0 && i < 9; i++) rig.settings().callsign[i] = callsign[i];
+        for (int i = 0; callsign[i] != 0 && i < 9; i++)
+            rig.settings().flown().callsign[i] = callsign[i];
         rig.now_ms = 100;
         rig.show(go::Page::Status);
         rig.run(rig.now_ms, rig.now_ms + 8000);

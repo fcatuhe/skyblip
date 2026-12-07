@@ -32,6 +32,8 @@
   }
   .band--tint { background: var(--sky-soft); }
   .band--blip { background: var(--blip-soft); }
+  .band--snug { padding-block-start: var(--space-xl); }
+  .band:has(+ .band--snug) { padding-block-end: var(--space-2xl); }
 
   .page-hero {
     text-align: center;
@@ -53,6 +55,9 @@
     max-inline-size: 52ch;
     margin: 0 auto var(--space-s);
   }
+
+  .page-hero-subtitle + .pair { margin-block-start: var(--space-xl); }
+  .page-hero + .band--snug { padding-block-start: var(--space-2xs); }
 
   .page-hero--compact { padding-block: var(--space-l) var(--space-s); }
   .page-hero--compact h1 { margin-block-end: var(--space-2xs); }
@@ -229,6 +234,7 @@
     margin-block: var(--space-2xl) 0;
   }
 
+  .signature + .signature { margin-block-start: var(--space-2xs); }
   .signature:has(.button) a:not(.button) { white-space: nowrap; }
 
   .quote {

@@ -7,12 +7,19 @@ namespace skyblip::go {
 
 namespace {
 
-constexpr MenuRow kRadarMenuRows[] = {
-    MenuRow::Light, MenuRow::Aircraft, MenuRow::Flarm, MenuRow::Units, MenuRow::Range,
-    MenuRow::Plot,  MenuRow::Alarm,    MenuRow::Bravo, MenuRow::ModeS, MenuRow::Power};
-constexpr MenuRow kAircraftMenuRows[] = {MenuRow::Detected, MenuRow::AircraftType,
-                                         MenuRow::Callsign, MenuRow::AircraftAddress};
-constexpr MenuRow kFlarmMenuRows[] = {MenuRow::FlarmHeard, MenuRow::FlarmId};
+constexpr MenuRow kRadarMenuRows[] = {MenuRow::Light, MenuRow::Aircraft, MenuRow::Range,
+                                      MenuRow::Alarm, MenuRow::Setup};
+constexpr MenuRow kSetupMenuRows[] = {MenuRow::Units, MenuRow::Plot, MenuRow::Bravo, MenuRow::ModeS,
+                                      MenuRow::Power};
+constexpr MenuRow kAircraftListRows[] = {
+    MenuRow::ListedAircraft, MenuRow::ListedAircraft, MenuRow::ListedAircraft,
+    MenuRow::ListedAircraft, MenuRow::ListedAircraft, MenuRow::ListedAircraft,
+    MenuRow::ListedAircraft, MenuRow::ListedAircraft, MenuRow::NewAircraft};
+static_assert(sizeof(kAircraftListRows) / sizeof(kAircraftListRows[0]) == kAircraftCeiling + 1,
+              "one row per stored aircraft, then NEW AIRCRAFT");
+constexpr MenuRow kAircraftEditorRows[] = {
+    MenuRow::Detected,   MenuRow::AircraftType, MenuRow::Callsign, MenuRow::AircraftAddress,
+    MenuRow::FlarmHeard, MenuRow::FlarmId,      MenuRow::Delete};
 constexpr MenuRow kNearbyMenuRows[] = {MenuRow::Status, MenuRow::Satellites, MenuRow::RadioLog,
                                        MenuRow::BravoLog, MenuRow::SelfTest};
 
@@ -20,8 +27,6 @@ template <int Count>
 constexpr Menu menu_of(const MenuRow (&rows)[Count]) {
     return Menu{rows, Count};
 }
-
-constexpr int kCallsignRowCharacters = 6;
 
 const char* alarm_name(const go::Settings& settings, bool sounds) {
     const go::Alarm alarm = settings.alarm;
@@ -31,7 +36,10 @@ const char* alarm_name(const go::Settings& settings, bool sounds) {
     return alarm == go::Alarm::Soft ? "SOFT" : "LOUD";
 }
 
-void row_text(ui::Canvas& canvas, int line, const char* label, const char* value, bool focused) {
+}
+
+void menu_row_text(ui::Canvas& canvas, int line, const char* label, const char* value,
+                   bool focused) {
     const int top = menu_line_top(line);
     const int y = menu_line_text_y(line);
     if (focused)
@@ -42,30 +50,37 @@ void row_text(ui::Canvas& canvas, int line, const char* label, const char* value
     canvas.draw_text(kMenuRightX - text_cells(value) * kMenuCellWidth, y, value, ink, kMenuScale);
 }
 
+namespace {
+
+int aircraft_row_value(char* out, const Aircraft& aircraft) {
+    return aircraft_name(out, aircraft, kAircraftRowCells);
+}
+
 int callsign_value(char* out, const char* callsign) {
     if (callsign[0] == 0) return format_string(out, "NONE");
     int written = 0;
-    while (written < kCallsignRowCharacters && callsign[written] != 0) {
+    while (written < kAircraftRowCells && callsign[written] != 0) {
         out[written] = callsign[written];
         written++;
     }
     return written;
 }
 
-const char* detected_verb(const Detected& detected, const Settings& settings) {
-    if (detected.state == Detection::Unpaired) return "OPEN";
-    return detected.state == Detection::Heard && !matches(detected, settings) ? "SET" : "";
-}
-
-const char* row_verb(MenuRow row, const MenuValues& values) {
-    if (row == MenuRow::Detected) return detected_verb(values.detected, values.settings);
-    if (row == MenuRow::FlarmHeard)
-        return values.flarm.state == FlarmDetection::Heard &&
-                       !flarm_matches(values.flarm, values.settings)
-                   ? "SET"
-                   : "";
-    return opens_a_page(row) || row == MenuRow::Aircraft || row == MenuRow::Flarm ? "OPEN"
-                                                                                  : "CHANGE";
+const char* row_verb(const MenuSnapshot& snapshot) {
+    const MenuValues& values = snapshot.values;
+    switch (snapshot.focus) {
+        case MenuRow::Detected:
+            if (values.detected.state == Detection::Unpaired) return "OPEN";
+            return notice_verb_word(heard_offer(snapshot.focus, values, snapshot.drafting).verb);
+        case MenuRow::FlarmHeard:
+            return notice_verb_word(heard_offer(snapshot.focus, values, snapshot.drafting).verb);
+        case MenuRow::ListedAircraft:
+            return snapshot.focus_index == values.settings.in_use() ? "EDIT" : "USE";
+        case MenuRow::NewAircraft: return "ADD";
+        case MenuRow::Delete: return kDeleteVerb;
+        default: break;
+    }
+    return opens_a_page(snapshot.focus) || opens_a_submenu(snapshot.focus) ? "OPEN" : "CHANGE";
 }
 
 int hex_value(char* out, uint32_t value) {
@@ -73,16 +88,38 @@ int hex_value(char* out, uint32_t value) {
                                           : format_hex(out, value, kAircraftAddressCharacters);
 }
 
+void draw_lines_below_field(ui::Canvas& canvas, const char* const* lines, int count) {
+    int y = kOwnTransponderY;
+    for (int i = 0; i < count; i++) {
+        if (lines[i][0] == 0) continue;
+        canvas.draw_text(centred_x(lines[i], kMenuScale), y, lines[i], true, kMenuScale);
+        y += line_pitch(kMenuScale);
+    }
+}
+
+void draw_taken(ui::Canvas& canvas, const char* holder) {
+    const char* lines[] = {kOwnTransponderRefusedText, kTakenText, holder};
+    draw_lines_below_field(canvas, lines, 3);
+}
+
 void draw_heard(ui::Canvas& canvas, uint32_t address, const char* heard_text, bool refused) {
     char digits[kAircraftAddressCharacters + 1];
     digits[format_hex(digits, address, kAircraftAddressCharacters)] = 0;
-    int y = kOwnTransponderY;
-    for (const char* line : {refused ? kOwnTransponderRefusedText : "", heard_text,
-                             static_cast<const char*>(digits)}) {
-        if (line[0] == 0) continue;
-        canvas.draw_text(centred_x(line, kMenuScale), y, line, true, kMenuScale);
-        y += line_pitch(kMenuScale);
+    const char* lines[] = {refused ? kOwnTransponderRefusedText : "", heard_text, digits};
+    draw_lines_below_field(canvas, lines, 3);
+}
+
+const char* menu_heading(char* out, const MenuSnapshot& snapshot) {
+    switch (snapshot.submenu) {
+        case Submenu::Setup: return kSetupTitle;
+        case Submenu::AircraftList: return kAircraftListTitle;
+        case Submenu::AircraftEditor:
+            if (snapshot.drafting) return kNewAircraftTitle;
+            aircraft_name(out, snapshot.values.aircraft);
+            return out;
+        case Submenu::None: break;
     }
+    return menu_title(snapshot.page);
 }
 
 }
@@ -95,9 +132,17 @@ Menu menu_for(Page page) {
     }
 }
 
-Menu aircraft_menu() { return menu_of(kAircraftMenuRows); }
+Menu setup_menu() { return menu_of(kSetupMenuRows); }
 
-Menu flarm_menu() { return menu_of(kFlarmMenuRows); }
+Menu aircraft_list_menu(int aircraft_count) {
+    if (aircraft_count >= kAircraftCeiling) return Menu{kAircraftListRows, kAircraftCeiling};
+    return Menu{kAircraftListRows + (kAircraftCeiling - aircraft_count), aircraft_count + 1};
+}
+
+Menu aircraft_editor_menu(bool deletable) {
+    const Menu all = menu_of(kAircraftEditorRows);
+    return Menu{all.rows, deletable ? all.row_count : all.row_count - 1};
+}
 
 int menu_row_index(const Menu& menu, MenuRow row) {
     for (int i = 0; i < menu.row_count; i++)
@@ -105,10 +150,25 @@ int menu_row_index(const Menu& menu, MenuRow row) {
     return -1;
 }
 
-int menu_first_row(const Menu& menu, MenuRow focus) {
+int menu_first_row(const Menu&, int focus_index) {
     const int last_line = kMenuLines - 1;
-    const int focused = menu_row_index(menu, focus);
-    return focused > last_line ? focused - last_line : 0;
+    return focus_index > last_line ? focus_index - last_line : 0;
+}
+
+int editor_row_lines(MenuRow row, MenuRow focus) {
+    const bool heard = row == MenuRow::Detected || row == MenuRow::FlarmHeard;
+    return heard && row == focus ? kDetectedLines : 1;
+}
+
+int editor_first_row(const Menu& menu, int focus_index) {
+    if (focus_index < 0 || focus_index >= menu.row_count) return 0;
+    const MenuRow focus = menu.rows[focus_index];
+    int first = 0;
+    int lines = 0;
+    for (int i = 0; i <= focus_index; i++) lines += editor_row_lines(menu.rows[i], focus);
+    while (lines > kMenuLines && first < focus_index)
+        lines -= editor_row_lines(menu.rows[first++], focus);
+    return first;
 }
 
 const char* menu_row_label(MenuRow row) {
@@ -130,8 +190,12 @@ const char* menu_row_label(MenuRow row) {
         case MenuRow::Aircraft: return "AIRCRAFT";
         case MenuRow::Power: return "POWER";
         case MenuRow::ModeS: return "MODE S";
-        case MenuRow::Flarm: return "FLARM";
+        case MenuRow::Setup: return kSetupTitle;
         case MenuRow::FlarmId: return kFlarmIdLabel;
+        case MenuRow::Detected: return kTransponderHeardLabel;
+        case MenuRow::FlarmHeard: return kFlarmHeardLabel;
+        case MenuRow::NewAircraft: return kNewAircraftRow;
+        case MenuRow::Delete: return kDeleteVerb;
         default: return "";
     }
 }
@@ -206,7 +270,7 @@ int callsign_stored(char* out, const char* edited) {
         written++;
     }
     while (written > 0 && out[written - 1] == kCallsignBlank) written--;
-    out[written] = 0;
+    for (int at = written; at < static_cast<int>(kCallsignBytes); at++) out[at] = 0;
     return written;
 }
 
@@ -214,22 +278,23 @@ int menu_row_value(char* out, MenuRow row, const MenuValues& values) {
     int written = 0;
     switch (row) {
         case MenuRow::AircraftType: {
-            const char* name = aircraft_type_name(values.settings.aircraft_type);
+            const char* name = aircraft_type_name(values.aircraft.aircraft_type);
             if (name[0] != 0) {
                 written = format_string(out, name);
             } else {
                 written = format_string(out, "CODE ");
-                written += format_unsigned(out + written, values.settings.aircraft_type);
+                written += format_unsigned(out + written, values.aircraft.aircraft_type);
             }
             break;
         }
-        case MenuRow::Aircraft:
-        case MenuRow::Callsign: written = callsign_value(out, values.settings.callsign); break;
+        case MenuRow::Aircraft: written = aircraft_row_value(out, values.settings.flown()); break;
+        case MenuRow::Callsign: written = callsign_value(out, values.aircraft.callsign); break;
         case MenuRow::AircraftAddress:
-            written = hex_value(out, values.settings.aircraft_address);
+            written = hex_value(out, values.aircraft.aircraft_address);
             break;
-        case MenuRow::Flarm:
-        case MenuRow::FlarmId: written = hex_value(out, values.settings.flarm_id); break;
+        case MenuRow::FlarmId: written = hex_value(out, values.aircraft.flarm_id); break;
+        case MenuRow::Detected: written = detected_value(out, values.detected); break;
+        case MenuRow::FlarmHeard: written = flarm_detected_value(out, values.flarm); break;
         case MenuRow::Units:
             written = format_string(
                 out, values.settings.units == go::Units::Metric ? "METRIC" : "NAUTICAL");
@@ -266,60 +331,43 @@ int menu_row_value(char* out, MenuRow row, const MenuValues& values) {
     return written;
 }
 
-void draw_aircraft_menu(ui::Canvas& canvas, const MenuSnapshot& snapshot) {
-    const Menu menu = aircraft_menu();
-    draw_detected(canvas, snapshot.values.detected, snapshot.values.settings,
-                  snapshot.focus == MenuRow::Detected);
-    char value[kMenuValueBytes];
-    for (int i = 1; i < menu.row_count; i++) {
-        const MenuRow row = menu.rows[i];
-        menu_row_value(value, row, snapshot.values);
-        row_text(canvas, kDetectedLines + i - 1, menu_row_label(row), value, row == snapshot.focus);
-    }
-}
-
-void draw_flarm_menu(ui::Canvas& canvas, const MenuSnapshot& snapshot) {
-    draw_flarm_detected(canvas, snapshot.values.flarm, snapshot.values.settings,
-                        snapshot.focus == MenuRow::FlarmHeard);
-    char value[kMenuValueBytes];
-    menu_row_value(value, MenuRow::FlarmId, snapshot.values);
-    row_text(canvas, kDetectedLines, menu_row_label(MenuRow::FlarmId), value,
-             snapshot.focus == MenuRow::FlarmId);
-}
-
 Menu snapshot_menu(const MenuSnapshot& snapshot) {
-    if (snapshot.aircraft) return aircraft_menu();
-    if (snapshot.flarm) return flarm_menu();
+    switch (snapshot.submenu) {
+        case Submenu::Setup: return setup_menu();
+        case Submenu::AircraftList:
+            return aircraft_list_menu(snapshot.values.settings.aircraft_count);
+        case Submenu::AircraftEditor:
+            return aircraft_editor_menu(!snapshot.drafting &&
+                                        snapshot.values.settings.aircraft_count > 1);
+        case Submenu::None: break;
+    }
     return menu_for(snapshot.page);
 }
 
 Keys menu_keys(const MenuSnapshot& snapshot) {
     const Menu menu = snapshot_menu(snapshot);
-    const bool last = menu_row_index(menu, snapshot.focus) == menu.row_count - 1;
-    return {row_verb(snapshot.focus, snapshot.values), last ? "BACK" : "NEXT"};
+    const bool last = snapshot.focus_index == menu.row_count - 1;
+    return {row_verb(snapshot), last ? "BACK" : "NEXT"};
 }
 
 void draw_menu(ui::Canvas& canvas, const MenuSnapshot& snapshot) {
-    const char* title = snapshot.aircraft ? menu_row_label(MenuRow::Aircraft)
-                        : snapshot.flarm  ? menu_row_label(MenuRow::Flarm)
-                                          : menu_title(snapshot.page);
-    draw_heading(canvas, title, Heading::Opened);
-
-    if (snapshot.aircraft) {
-        draw_aircraft_menu(canvas, snapshot);
-    } else if (snapshot.flarm) {
-        draw_flarm_menu(canvas, snapshot);
+    char title[kAircraftNameBytes];
+    draw_heading(canvas, menu_heading(title, snapshot), Heading::Opened);
+    const Menu menu = snapshot_menu(snapshot);
+    if (snapshot.submenu == Submenu::AircraftEditor) {
+        draw_aircraft_editor(canvas, snapshot, menu);
+    } else if (snapshot.submenu == Submenu::AircraftList) {
+        draw_aircraft_list(canvas, snapshot, menu);
     } else {
-        const Menu menu = menu_for(snapshot.page);
-        const int first = menu_first_row(menu, snapshot.focus);
+        const int first = menu_first_row(menu, snapshot.focus_index);
         char value[kMenuValueBytes];
         for (int line = 0; line < kMenuLines && first + line < menu.row_count; line++) {
             const MenuRow row = menu.rows[first + line];
             menu_row_value(value, row, snapshot.values);
-            row_text(canvas, line, menu_row_label(row), value, row == snapshot.focus);
+            menu_row_text(canvas, line, menu_row_label(row), value,
+                          first + line == snapshot.focus_index);
         }
     }
-
     draw_keys(canvas, menu_keys(snapshot));
 }
 
@@ -336,19 +384,22 @@ void draw_callsign(ui::Canvas& canvas, const CallsignSnapshot& snapshot) {
     const int at = text_x + snapshot.cursor * kCallsignCellWidth;
     canvas.rectangle(at, kCallsignCursorY, 5 * kCallsignScale, kCallsignCursorHeight, true, true);
 
-    if (snapshot.heard) draw_heard(canvas, *snapshot.heard, snapshot.heard_text, snapshot.refused);
+    if (snapshot.taken_by[0] != 0)
+        draw_taken(canvas, snapshot.taken_by);
+    else if (snapshot.heard)
+        draw_heard(canvas, *snapshot.heard, snapshot.heard_text, snapshot.refused);
     draw_keys(canvas, {field_button_verb(snapshot), kFieldChangeVerb});
 }
 
 void draw_clear(ui::Canvas& canvas, const ClearSnapshot& snapshot) {
     draw_heading(canvas, snapshot.title, Heading::Opened);
-    const BodyLine body[] = {{snapshot.text, kCallsignScale},
-                             {""},
-                             {snapshot.owner},
-                             {kAircraftAddressClearLines[1]},
-                             {kAircraftAddressClearLines[2]}};
-    draw_question_body(canvas, Heading::Opened, snapshot.seconds_left, body, 5);
-    draw_keys(canvas, {kFieldEraseVerb, kFieldKeepVerb});
+    constexpr int kMostLines = 3;
+    BodyLine body[kMostLines + 2] = {{snapshot.text, snapshot.text_scale}, {""}};
+    int count = 2;
+    for (int i = 0; i < snapshot.line_count && i < kMostLines; i++)
+        body[count++] = {snapshot.lines[i]};
+    draw_question_body(canvas, Heading::Opened, snapshot.seconds_left, body, count);
+    draw_keys(canvas, {snapshot.verb, kFieldKeepVerb});
 }
 
 }

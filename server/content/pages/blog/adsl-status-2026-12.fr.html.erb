@@ -1,0 +1,160 @@
+---
+title: "Où en est l'ADS-L en décembre 2026"
+nav_title: L'ADS-L en décembre 2026
+slug: blog/etat-de-l-ads-l-2026-12
+description: "Les autorités et plus de trente fabricants soutiennent l'ADS-L. Pourquoi l'Issue 3 prend du temps, et ce que FLARM, PilotAware, SafeSky et FANET font déjà."
+published_on: "2026-12-05"
+parent: blog
+updated_on: "2026-12-05"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 5 décembre 2026</p>
+  <h1>Où en est l&rsquo;ADS-L en décembre 2026</h1>
+  <p class="lede">L&rsquo;EASA, des autorités nationales et presque tous les fabricants de systèmes de trafic travaillent sur l&rsquo;ADS-L. Il avance lentement parce qu&rsquo;il doit trouver sa place à côté des systèmes que les pilotes ont déjà payés&nbsp;: FLARM, PilotAware, FANET, SafeSky et les transpondeurs. Chacun de ces fabricants ajoute l&rsquo;ADS-L à ce que ses utilisateurs ont déjà à bord, et l&rsquo;Issue&nbsp;3, la prochaine version de la norme, est écrite autour d&rsquo;eux.</p>
+</section>
+
+<section>
+  <h2 class="kicker">La question du mois</h2>
+  <h3>L&rsquo;ADS-L va-t-il disparaître&nbsp;?</h3>
+  <p>Depuis nos premiers messages sur skyBlip, des pilotes nous demandent sur les forums français et allemands si l&rsquo;ADS-L va disparaître. Certains ont entendu que l&rsquo;EASA l&rsquo;avait mis de côté, et que l&rsquo;Europe reviendrait à l&rsquo;ADS-B en ouvrant la bande UAT sur 978&nbsp;MHz, comme aux États-Unis. On aurait alors un standard mondial, du matériel certifié, et la météo et le trafic envoyés depuis le sol.</p>
+  <p>Une partie est vraie. En novembre 2025, l&rsquo;Aéro-Club de Suisse et l&rsquo;Office fédéral de l&rsquo;aviation civile (OFAC) ont mis en service une station UAT d&rsquo;essai à Falkenfluh. Elle diffuse METAR, TAF, radar météo et trafic sur 978&nbsp;MHz, et cinq autres stations sont prévues. Sur le <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">Forum ULM ELA LSA</a>, un membre du groupe canadien CIFIB a écrit que le Canada choisit l&rsquo;UAT pour l&rsquo;aviation générale. Sur <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">Pilot und Flugzeug</a>, des pilotes nous ont demandé si un Go pourrait recevoir ces stations suisses.</p>
+</section>
+
+<section>
+  <h2 class="kicker">UAT et ADS-L</h2>
+  <h3>Une station qui envoie la météo ne rend pas les aéronefs visibles entre eux.</h3>
+  <p>Les stations UAT suisses envoient des informations du sol vers les aéronefs. L&rsquo;ADS-L permet à chaque aéronef d&rsquo;envoyer sa propre position aux autres, sans station entre eux. Les deux font des métiers différents, et la Suisse fait les deux. L&rsquo;OFAC, qui soutient l&rsquo;essai UAT, prévoit aussi une obligation de visibilité électronique pour 2028. Sa FAQ dit&nbsp;: «&nbsp;À partir de 2028, tout le trafic sera équipé soit d&rsquo;ADS-L, soit d&rsquo;ADS-B / Mode&nbsp;S.&nbsp;» Pour les avions légers, l&rsquo;OFAC présente l&rsquo;émission ADS-L comme «&nbsp;une alternative économique pour se conformer à la future obligation&nbsp;». Le projet UAT suisse compte d&rsquo;ailleurs l&rsquo;ADS-L parmi les sources de trafic qu&rsquo;il veut amener dans le cockpit.</p>
+  <p>L&rsquo;UAT demande aussi sa propre radio. Un appareil qui émet ou reçoit l&rsquo;ADS-B sur 1090&nbsp;MHz ne peut pas écouter le 978&nbsp;MHz en même temps, et certaines radios ne peuvent même pas s&rsquo;y accorder. L&rsquo;ADS-L réserve déjà du temps dans chaque seconde pour une liaison montante depuis le sol. De 200 à 450&nbsp;ms, un appareil à une seule radio peut recevoir le trafic et les informations de vol d&rsquo;une station, puis entendre directement les aéronefs le reste de la seconde. Les appareils restent ainsi bon marché, et des appareils bon marché se diffusent plus vite.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Pourquoi c&rsquo;est long</h2>
+  <h3>Les pilotes qui ont déjà payé pour leur sécurité ne doivent rien perdre.</h3>
+  <p>Chaque système qui vole aujourd&rsquo;hui a grandi sur sa propre bande, avec ses propres règles. FLARM émet sur 868,2 et 868,4&nbsp;MHz selon sa propre horloge. PilotAware parle sur 869,525&nbsp;MHz. Les parapentes utilisent FANET. SafeSky passe par le réseau mobile. Les transpondeurs et l&rsquo;ADS-B utilisent le 1090&nbsp;MHz. Chacun a des utilisateurs qui ont acheté leurs appareils il y a des années, et ces pionniers ont payé cher leur sécurité. Une nouvelle norme ne doit pas les laisser moins bien lotis.</p>
+  <ul>
+    <li><strong>La plupart des appareils n&rsquo;ont qu&rsquo;une radio.</strong> L&rsquo;ADS-L utilise en tout 3 fréquences, 3 modulations et 4 canaux. Les entendre tous à la fois demande presque une radio logicielle. Un appareil à une seule radio doit choisir où écouter, et chaque instant passé sur un canal est perdu pour les autres.</li>
+    <li><strong>Les radios les plus anciennes n&rsquo;entendent pas deux formats à la fois.</strong> Les puces récentes peuvent écouter FLARM et ADS-L ensemble. Certains des appareils les plus répandus ne le peuvent pas, et leurs fabricants ne sacrifieront pas ce que leurs utilisateurs reçoivent aujourd&rsquo;hui.</li>
+    <li><strong>Chaque fabricant organise sa seconde à sa façon.</strong> Deux appareils sur la même bande peuvent encore se manquer s&rsquo;ils émettent et écoutent à des moments différents. Notre <%= link_to_page "blog/adsl-bands", label: "article sur qui entend qui" %> montre comment.</li>
+    <li><strong>L&rsquo;Issue&nbsp;3 casse l&rsquo;Issue&nbsp;2.</strong> Plusieurs de ses changements ne sont pas rétrocompatibles. Chaque fabricant devra donc livrer un nouveau firmware, et le passage d&rsquo;une version à l&rsquo;autre reste à organiser.</li>
+  </ul>
+  <p>L&rsquo;OFAC le dit clairement. Tant que les utilisateurs équipés d&rsquo;ADS-L&nbsp;In ne «&nbsp;représentent pas une large majorité, il est recommandé de conserver les solutions existantes (p.&nbsp;ex. FLARM) et de les mettre à niveau vers l&rsquo;ADS-L&nbsp;». Personne n&rsquo;est invité à jeter un appareil qui fonctionne. C&rsquo;est pour cela que c&rsquo;est long.</p>
+</section>
+
+<section>
+  <h2 class="kicker">La norme</h2>
+  <h3>L&rsquo;Issue&nbsp;3 vise à ce que les aéronefs s&rsquo;entendent entre eux, quelle que soit leur marque.</h3>
+  <p>L&rsquo;EASA a publié l&rsquo;Issue&nbsp;2 de l&rsquo;ADS-L le 1er décembre 2025. FLARM le résume ainsi&nbsp;: «&nbsp;L&rsquo;Issue&nbsp;3 est en cours. Elle se concentre sur l&rsquo;interopérabilité air-air.&nbsp;» Urban M&auml;der a détaillé le travail en cours sur <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">SoftRF_community</a> le 1er décembre 2026&nbsp;:</p>
+  <ul>
+    <li><strong>Un nouveau message de trafic.</strong> Les données fixes passent dans un message lent, qui portera aussi l&rsquo;indicatif. Cela libère de la place dans le message de position rapide pour le taux de virage, qui aide à prévoir où sera un planeur ou un parapente qui spirale.</li>
+    <li><strong>La résilience.</strong> De nouvelles fonctions pour quand le GPS est brouillé ou faible.</li>
+    <li><strong>Un seul calendrier pour tous les canaux.</strong> Un calendrier fixe, à tour de rôle, pour que les appareils à une seule radio, de toutes marques, s&rsquo;entendent en vol. Le minutage et la liaison montante sont entièrement revus.</li>
+    <li><strong>Un mot de synchronisation commun sur la bande M.</strong> L&rsquo;ADS-L commencerait ses messages comme FLARM, ou presque, pour que les radios plus anciennes puissent aussi l&rsquo;entendre.</li>
+    <li><strong>Un label.</strong> Un marquage qui dit clairement à l&rsquo;acheteur ce qu&rsquo;un appareil émet et reçoit. «&nbsp;Reçoit l&rsquo;ADS-L&nbsp;» peut vouloir dire très peu aujourd&rsquo;hui, et le label doit y mettre fin.</li>
+  </ul>
+  <p>Il attend un premier projet envoyé aux fabricants début 2027, suivi de quelques mois de relecture, selon le volume de commentaires.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Les autorités</h2>
+  <h3>L&rsquo;EASA et la Suisse construisent sur l&rsquo;ADS-L.</h3>
+  <p>L&rsquo;EASA reconnaît l&rsquo;ADS-L comme moyen d&rsquo;être visible électroniquement en U-space au titre de SERA.6005(c). Au salon AERO de Friedrichshafen, en avril 2025, elle a lancé une déclaration &iexcl;Conspicuity signée par 11 autorités aéronautiques et d&rsquo;autres organismes, ainsi que l&rsquo;ADS-L Coalition des fabricants. La Suisse va le plus loin. L&rsquo;OFAC prévoit une obligation de visibilité électronique pour 2028, avec l&rsquo;ADS-L comme moyen économique de s&rsquo;y conformer, et soutient financièrement l&rsquo;équipement des cockpits pour les propriétaires qui en font la demande avant le 30 novembre 2027.</p>
+  <p>Sur <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">SoftRF_community</a>, Urban M&auml;der, qui participe aux groupes de rédaction, a cité ceux qui font l&rsquo;essentiel du travail sur la prochaine version&nbsp;: Eurocontrol, l&rsquo;OFAC suisse, l&rsquo;EASA, FLARM, l&rsquo;Open Glider Network et Zephyr Avionics. Il voit «&nbsp;un élan important des régulateurs&nbsp;» derrière l&rsquo;ADS-L, et y a consacré quatre ans.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Les fabricants</h2>
+  <h3>Chaque fabricant ajoute l&rsquo;ADS-L à ce que ses utilisateurs ont déjà à bord.</h3>
+  <p>L&rsquo;ADS-L Coalition compte aujourd&rsquo;hui plus de trente membres. Ils «&nbsp;s&rsquo;engagent à intégrer l&rsquo;ADS-L dans leurs produits actuels ou futurs&nbsp;», et couvrent chaque branche de l&rsquo;aviation légère&nbsp;:</p>
+  <ul>
+    <li><strong>Planeurs&nbsp;:</strong> FLARM, Naviter, Air Avionics et l&rsquo;Open Glider Network.</li>
+    <li><strong>Avions légers et ULM&nbsp;:</strong> PilotAware, SafeSky, AVIONIX, f.u.n.k.e. AVIONICS et Stratux for Europe.</li>
+    <li><strong>Parapentes et deltas&nbsp;:</strong> Skytraxx, XC Tracer, Flymaster et Syride.</li>
+    <li><strong>Drones&nbsp;:</strong> Dronetag, Droniq et les Joint European Drone Associations.</li>
+    <li><strong>Pilotes&nbsp;:</strong> IAOPA Europe et Europe Air Sports.</li>
+  </ul>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr><th>Système</th><th>Qui vole avec</th><th>Ce qu&rsquo;il fait de l&rsquo;ADS-L</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>FLARM</th><td>la plupart des planeurs</td><td>Émet l&rsquo;ADS-L avec une licence, de série sur le PowerFLARM Flex. Le reçoit peu ou pas sur les appareils à une seule radio, selon FLARM lui-même.</td></tr>
+        <tr><th>PilotAware</th><td>beaucoup d&rsquo;avions légers au Royaume-Uni</td><td>Émet et reçoit l&rsquo;ADS-L sur la bande O depuis sa mise à jour d&rsquo;avril 2026 pour le FX et le Rosetta, sans nouveau matériel. Ses stations sol ATOM relaient l&rsquo;ADS-L.</td></tr>
+        <tr><th>SafeSky avec l&rsquo;AERO Tracker</th><td>avions légers et ULM</td><td>Le boîtier émet et reçoit l&rsquo;ADS-L depuis sa mise à jour Issue&nbsp;2 de décembre 2025. Un pilote du Forum ULM ELA LSA a vu sur la carte en direct de SafeSky un delta marqué comme émetteur ADS-L.</td></tr>
+        <tr><th>Appareils FANET</th><td>parapentes et deltas</td><td>Skytraxx vend le Skytraxx&nbsp;5 avec l&rsquo;ADS-L. Skytraxx, XC Tracer et Flymaster sont membres de la coalition.</td></tr>
+        <tr><th>Stratux et SoftRF</th><td>les pilotes qui montent leur propre boîtier</td><td>Émettent et reçoivent l&rsquo;ADS-L. Le SoftRF de Moshe Braner gère l&rsquo;ADS-L, FLARM, FANET et PilotAware sur une seule radio.</td></tr>
+        <tr><th>Transpondeur et ADS-B</th><td>avions à moteur</td><td>Ne pourront pas passer à l&rsquo;ADS-L de sitôt, selon l&rsquo;EASA. Les récepteurs qui affichent ensemble ADS-B et ADS-L comblent l&rsquo;écart, et la Suisse recommande l&rsquo;ADS-B&nbsp;Out avec l&rsquo;ADS-L.</td></tr>
+        <tr><th>skyBlip Go</th><td>avions légers et ULM</td><td>Émet l&rsquo;ADS-L, reçoit FLARM et une partie de l&rsquo;ADS-L.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">skyBlip</h2>
+  <h3>Où nous en sommes.</h3>
+  <p>skyBlip dispose de sa propre plage d&rsquo;adresses constructeur dans le registre ADS-L depuis octobre 2026. En attendant que l&rsquo;Issue&nbsp;3 ajoute l&rsquo;indicatif, un Go envoie le vôtre dans un message séparé.</p>
+  <p>Quand l&rsquo;Issue&nbsp;2 peut se lire de plusieurs façons, nous interrogeons l&rsquo;EASA. Nous avons envoyé 11 questions le 25 novembre 2026, et nous publions chacune avec son état sur notre <%= link_to_page "ads-l/questions", label: "page des questions" %>. Aucune n&rsquo;a encore de réponse. Nous préparons notre <%= link_to_page "ads-l/conformity", label: "déclaration de conformité" %>. Le programme FASST-CH de l&rsquo;OFAC nous a contactés pour inclure skyBlip dans son banc d&rsquo;essai comparatif.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Ce que cela change pour vous</h2>
+  <h3>Gardez ce avec quoi vous volez, et activez l&rsquo;ADS-L quand vous le pouvez.</h3>
+  <ul>
+    <li><strong>Si vous avez déjà un système de trafic,</strong> gardez-le. Demandez à son fabricant s&rsquo;il peut émettre l&rsquo;ADS-L, et activez-le.</li>
+    <li><strong>Si vous n&rsquo;avez rien,</strong> un appareil ADS-L vous rend visible pour tous les systèmes qui reçoivent l&rsquo;ADS-L, et pour davantage chaque année.</li>
+    <li><strong>Quand l&rsquo;Issue&nbsp;3 sortira,</strong> tous les appareils devront recevoir un nouveau firmware. Un Go se met à jour en Bluetooth depuis <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>, et nous publierons les changements ici.</li>
+  </ul>
+  <p>Chaque appareil qui vole rend l&rsquo;espace aérien plus sûr pour tous, utilisateurs existants comme nouveaux.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>SoftRF_community</strong> &middot; <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">skyBlip: an open ADS-L platform with room for soaring</a>, à partir du 25 novembre 2026.
+      <span class="support">Urban M&auml;der sur qui rédige l&rsquo;Issue&nbsp;3, ce qu&rsquo;elle change et quand, et sur la réception de l&rsquo;ADS-L. Moshe Braner sur les quatre protocoles de SoftRF.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/domains/general-aviation/!conspicuity">Preventing mid-air collisions: ADS-L and &iexcl;Conspicuity</a> et <a href="https://www.easa.europa.eu/en/the-agency/faqs/automatic-dependent-surveillance-light-ads-l">FAQ ADS-L</a>, consultés le 5 décembre 2026.
+      <span class="support">Les membres de l&rsquo;ADS-L Coalition, l&rsquo;ADS-L en U-space au titre de SERA.6005(c), et les transpondeurs qui ne passeront pas à l&rsquo;ADS-L.</span>
+    </li>
+    <li>
+      <strong>ATC Network</strong> &middot; <a href="https://www.atc-network.com/atc-news/easa-european-aviation-safety-agency-germany/easa-launches-new-initiatives-to-prevent-mid-air-collisions-in-general-aviation">EASA launches new initiatives to prevent mid-air collisions in General Aviation</a>, 10 avril 2025.
+      <span class="support">La déclaration &iexcl;Conspicuity et l&rsquo;ADS-L Coalition, lancées au salon AERO de Friedrichshafen.</span>
+    </li>
+    <li>
+      <strong>OFAC</strong> &middot; <a href="https://www.bazl.admin.ch/en/fasst-faq-en">FAQ FASST-CH</a> et <a href="https://www.bazl.admin.ch/en/fasst-light-aircraft">recommandation pour les avions légers</a>, consultées le 5 décembre 2026.
+      <span class="support">L&rsquo;obligation prévue pour 2028, l&rsquo;ADS-L comme moyen économique de s&rsquo;y conformer, la conservation des systèmes existants mis à niveau, et le soutien financier pour les demandes faites avant le 30 novembre 2027.</span>
+    </li>
+    <li>
+      <strong>Aéro-Club de Suisse</strong> &middot; <a href="https://aeroclub.ch/erste-schweizer-ads-b-bodenstation-im-testbetrieb/">Erste Schweizer ADS-B-Bodenstation im Testbetrieb</a>, 4 novembre 2025.
+      <span class="support">La station UAT d&rsquo;essai de Falkenfluh et ce qu&rsquo;elle diffuse.</span>
+    </li>
+    <li>
+      <strong>FLARM</strong> &middot; <a href="https://www.flarm.com/en/general-aviation/electronic-conspicuity-and-ads-l/">ADS-L and FASST-CH</a>, consulté le 5 décembre 2026.
+      <span class="support">L&rsquo;émission ADS-L sous licence, la réception limitée sur les appareils à une seule radio, et l&rsquo;objectif de l&rsquo;Issue&nbsp;3.</span>
+    </li>
+    <li>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue 2 and the future of European electronic conspicuity</a>, 18 avril 2026.
+      <span class="support">L&rsquo;ADS-L sur la bande O pour le FX et le Rosetta, les stations ATOM, et la publication de l&rsquo;Issue&nbsp;2.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://www.safesky.app/post/aero-tracker-now-fully-compatible-with-ads-l-issue-2">Aero-Tracker now fully compatible with ADS-L Issue 2</a>, 2 décembre 2025.
+      <span class="support">L&rsquo;AERO Tracker émet et reçoit l&rsquo;ADS-L.</span>
+    </li>
+    <li>
+      <strong>Forums</strong> &middot; skyBlip sur <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27805">Pilotes Privés</a>, le <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">Forum ULM ELA LSA</a> et <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">Pilot und Flugzeug</a>, et <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>.
+      <span class="support">Les questions des pilotes sur l&rsquo;ADS-L, l&rsquo;ADS-B et l&rsquo;UAT, le Canada et l&rsquo;UAT, les stations suisses, et un delta ADS-L sur la carte en direct de SafeSky.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

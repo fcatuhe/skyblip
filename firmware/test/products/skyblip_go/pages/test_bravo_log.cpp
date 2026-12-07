@@ -65,6 +65,19 @@ TEST_CASE("bravo log page: the head says the tag, the state, the firmware, the c
     CHECK(reads_in(charged, "BAT FULL", 100, 10, 200, 22));
 }
 
+TEST_CASE("bravo log page: the largest counters print whole") {
+    comms::PeerHealth health{};
+    BravoLogSnapshot snapshot;
+    snapshot.state = comms::BravoState::Live;
+    snapshot.health = &health;
+    snapshot.tracked = 48;
+    snapshot.folded = UINT32_MAX;
+    snapshot.refused = 4000000000u;
+    snapshot.unplaced = 294967295u;
+    const Glass canvas = page(snapshot);
+    CHECK(reads_in(canvas, "OUT 4294967295", 100, 20, 200, 32));
+}
+
 TEST_CASE("bravo log page: a live Bravo whose traffic the Go cannot time still reads LIVE") {
     BravoLogSnapshot snapshot;
     snapshot.state = comms::BravoState::Untimed;

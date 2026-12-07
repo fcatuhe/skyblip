@@ -4,7 +4,7 @@ slug: primeros-pasos-go
 nav_title: "Primeros pasos con Go"
 description: "Enciende el Go, comprueba que tiene posición y aprende a leer el radar. Elige tu tipo de aeronave e introduce tu indicativo."
 parent: guides
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -59,6 +59,7 @@ updated_on: "2026-11-25"
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Roja, parpadeo rápido</th><td>Hay una alerta de tráfico activa.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Roja, cada 3&nbsp;s</th><td>Batería baja.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Roja, cada 600&nbsp;ms</th><td>Batería crítica. Aterriza y cárgala.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Tres destellos rojos cada 3&nbsp;s</th><td>En el modo por cable, se cortó la alimentación USB en tierra. El Go se apaga en cinco minutos, salvo que vuelva.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Un pulso verde de 400&nbsp;ms</th><td>Acaba de encenderse. En skyBlip Go+ también notas la vibración.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Tres pulsos rojos cortos</th><td>Se está apagando. En el Go+ también notas los pulsos.</td></tr>
         <tr><th>Sin luz</th><td>Apagado.</td></tr>
@@ -71,7 +72,9 @@ updated_on: "2026-11-25"
 
 <section id="type" class="band band--tint">
   <h2 class="section-title">Elige el tipo de aeronave</h2>
-  <p>Elige el tipo de aeronave y el indicativo durante la instalación o configúralos más tarde. En <%= link_to "Briefing", briefing_root_path %>, abre la página de tu Go. En el Go, pulsa el botón desde el radar y abre el menú <code>AIRCRAFT</code>. <code>TYPE</code> ajusta el tipo de aeronave. <code>CALLSIGN</code> ajusta <%= link_to_page "controls", label: "tu indicativo", anchor: "callsign" %>.</p>
+  <p>Elige el tipo de aeronave y el indicativo durante la instalación o configúralos más tarde. En <%= link_to "Briefing", briefing_root_path %>, abre la página de tu Go y edita la aeronave en Aeronave. En el Go, pulsa el botón desde el radar, toca el panel táctil hasta <code>AIRCRAFT</code> y pulsa otra vez. Después pulsa <code>EDIT</code> en la aeronave marcada con una estrella. <code>TYPE</code> ajusta el tipo de aeronave. <code>CALLSIGN</code> ajusta <%= link_to_page "controls", label: "tu indicativo", anchor: "callsign" %>.</p>
+  <p>Los demás pilotos ven el indicativo junto a tu símbolo, así que usa el nombre que oyen por radio: la matrícula en la mayoría de las aeronaves, también en un ultraligero, y el número de competición en un velero que vuela con uno. Para un parapente o un ala delta, elige un nombre corto, o ninguno. Si cambias de ala, no hace falta añadir otra aeronave.</p>
+  <p>Si vuelas en más de una aeronave, añade cada una. El Go guarda hasta 8 y <%= link_to_page "controls", label: "cambia de una a otra con unas pocas pulsaciones", anchor: "aircraft" %>.</p>
   <div class="table-scroll">
     <table class="compare">
       <thead><tr><th scope="col">Nombre en Briefing</th><th scope="col">Nombre en el Go</th></tr></thead>

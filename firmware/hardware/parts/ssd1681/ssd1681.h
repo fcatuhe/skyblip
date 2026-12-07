@@ -1,8 +1,11 @@
 #ifndef SKYBLIP_HARDWARE_PARTS_SSD1681_H
 #define SKYBLIP_HARDWARE_PARTS_SSD1681_H
 
+#include <optional>
+
 #include "hardware/io/io.h"
 #include "hardware/parts/ssd1681/panel.h"
+#include "ports/clock.h"
 #include "ports/display.h"
 #include "ui/canvas.h"
 
@@ -10,11 +13,54 @@ namespace skyblip::parts {
 
 enum class GlassRotation : uint8_t { Degrees0, Degrees270 };
 
+enum class PanelRegister : uint8_t {
+    Temperature = 0x1B,
+    DisplayOption = 0x2D,
+    UserId = 0x2E,
+    Status = 0x2F,
+    Crc = 0x35,
+};
+
+constexpr size_t register_bytes(PanelRegister which) {
+    switch (which) {
+        case PanelRegister::Temperature: return 2;
+        case PanelRegister::DisplayOption: return kPanelIdBytes2d;
+        case PanelRegister::UserId: return kPanelIdBytes2e;
+        case PanelRegister::Status: return 1;
+        case PanelRegister::Crc: return 2;
+    }
+    return 0;
+}
+
+constexpr size_t kLongestPanelRegisterBytes = kPanelIdBytes2d;
+
+enum class LutMode : uint8_t { Mode1 = 1, Mode2 = 2 };
+
+enum class BenchDrive : uint8_t { Stock, Held, Split, Vcom, Lilygo };
+
+struct WaveformLoad {
+    int16_t temperature_dc{0};
+    uint32_t busy_us{0};
+    uint16_t crc{0};
+    uint8_t vcom{0};
+    bool sensed{false};
+    bool settled{false};
+    bool answered{false};
+};
+
+struct CrcCheck {
+    uint16_t before{0};
+    uint16_t after{0};
+    bool answered{false};
+};
+
 class Ssd1681 : public ports::Display {
    public:
-    Ssd1681(io::Spi& spi, io::Gpio& gpio, io::Delay& delay, int dc_pin, int reset_pin, int busy_pin,
-            int backlight_pin = -1, GlassRotation rotation = GlassRotation::Degrees0)
+    Ssd1681(io::Spi& spi, io::HalfDuplexSpi& read_back, io::Gpio& gpio, io::Delay& delay,
+            int dc_pin, int reset_pin, int busy_pin, int backlight_pin = -1,
+            GlassRotation rotation = GlassRotation::Degrees0)
         : spi_(spi),
+          read_back_(read_back),
           gpio_(gpio),
           delay_(delay),
           dc_pin_(dc_pin),
@@ -25,7 +71,11 @@ class Ssd1681 : public ports::Display {
 
     void begin();
 
-    void adopt(const PanelId& id) { panel_ = identify_panel(id); }
+    void adopt(const PanelId& id) {
+        panel_id_ = id;
+        panel_ = identify_panel(id);
+    }
+    const PanelId& panel_id() const { return panel_id_; }
     Panel panel() const { return panel_; }
     const char* panel_name() const { return parts::panel_name(panel_); }
 
@@ -45,6 +95,17 @@ class Ssd1681 : public ports::Display {
     void power_off() override;
     void power_on() override { begin(); }
     void set_backlight(bool on) override;
+    void set_drive(ports::PanelDrive drive) override { drive_ = drive; }
+
+    bool read_register(PanelRegister which, uint8_t* out);
+    WaveformLoad load_waveform(std::optional<int8_t> celsius, LutMode mode,
+                               const ports::Clock& clock);
+    CrcCheck check_crc_covers_lut();
+    void restore_temperature_sensor();
+    void reset_bench();
+    void prepare_drive(BenchDrive drive, uint32_t now_ms);
+    void present_drive(const ui::Canvas& canvas, BenchDrive drive, uint32_t now_ms);
+    void finish_drive(BenchDrive drive, uint32_t now_ms);
 
     bool refreshing() const { return refreshing_; }
     ports::Refresh refresh_mode() const {
@@ -60,12 +121,16 @@ class Ssd1681 : public ports::Display {
    private:
     void initialise_panel();
     void ensure_awake();
-    void activate(uint8_t sequence, bool full, uint32_t now_ms);
+    void activate(uint8_t sequence, bool full, uint32_t now_ms, uint32_t ready_floor_ms);
+    bool run_sequence(uint8_t sequence);
+    bool calculate_crc(uint16_t& out);
+    uint8_t partial_sequence() const;
     void abort_refresh();
     void finish_refresh();
     void enter_sleep();
     void command(uint8_t opcode);
     void data(uint8_t byte);
+    void command_with(uint8_t opcode, const uint8_t* bytes, size_t count);
     void write_bank(uint8_t opcode);
     void send(const uint8_t* bytes, size_t count);
     void stage(const uint8_t* canvas_bytes);
@@ -75,6 +140,7 @@ class Ssd1681 : public ports::Display {
     bool wait_busy(uint32_t max_spins = 200000);
 
     io::Spi& spi_;
+    io::HalfDuplexSpi& read_back_;
     io::Gpio& gpio_;
     io::Delay& delay_;
     int dc_pin_, reset_pin_, busy_pin_, backlight_pin_;
@@ -86,6 +152,8 @@ class Ssd1681 : public ports::Display {
     bool refreshing_{false};
     bool partial_refresh_{false};
     int partials_since_reink_{0};
+    ports::PanelDrive drive_{ports::PanelDrive::Standard};
+    PanelId panel_id_{};
     Panel panel_{Panel::Unknown};
     uint32_t ready_at_ms_{0};
     uint32_t timeout_at_ms_{0};

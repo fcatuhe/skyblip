@@ -7,6 +7,8 @@
       unit_slug_value: @slug,
       unit_home_value: briefing_root_path,
       unit_activation_value: briefing_activation_path,
+      unit_named_value: true,
+      unit_prompts_value: %w[set pair].to_json,
       unit_glass_outlet: ".glass-prompt"
     } do %>
   <%= render "briefing/devices/header", name: %>
@@ -28,29 +30,31 @@
     </div>
   </div>
 
+  <%= render "briefing/devices/aircraft", slug: @slug %>
+
   <%= render "briefing/devices/settings", slug: @slug %>
 
-  <%= render "briefing/devices/tango", slug: @slug %>
+  <section class="unit-device" aria-labelledby="unit-device-title">
+    <h2 class="unit-label" id="unit-device-title"><%= t("briefing.unit.device") %></h2>
+    <div class="unit-rows">
+      <%= link_to briefing_device_firmware_path(device_slug: @slug), class: "unit-row", data: { unit_target: "firmwareRow" }, hidden: true do %>
+        <span><%= t("briefing.unit.firmware") %></span>
+        <span class="unit-row-value" data-unit-target="firmware"></span>
+      <% end %>
 
-  <div class="unit-rows">
-    <%= link_to briefing_device_firmware_path(device_slug: @slug), class: "unit-row", data: { unit_target: "firmwareRow" }, hidden: true do %>
-      <span><%= t("briefing.unit.firmware") %></span>
-      <span class="unit-row-value" data-unit-target="firmware"></span>
-    <% end %>
+      <%= link_to briefing_device_diagnostics_path(device_slug: @slug), class: "unit-row", data: { unit_target: "diagnosticsRow" }, hidden: true do %>
+        <span><%= t("briefing.diagnostics.title") %></span>
+        <span class="unit-row-value"><%= t("briefing.diagnostics.row") %></span>
+      <% end %>
 
-    <%= link_to briefing_device_terminal_path(device_slug: @slug), class: "unit-row", data: { unit_target: "terminalRow" }, hidden: true do %>
-      <span><%= t("briefing.terminal.title") %></span>
-      <span class="unit-row-value"><%= t("briefing.terminal.row") %></span>
-    <% end %>
-  </div>
-
-  <%= render "briefing/devices/capture" %>
-
-  <%= render "briefing/devices/report" %>
-
-  <%= render "briefing/devices/browsers" %>
+      <%= link_to briefing_device_browsers_path(device_slug: @slug), class: "unit-row", data: { unit_target: "browsersRow" }, hidden: true do %>
+        <span><%= t("briefing.browsers.title") %></span>
+        <span class="unit-row-value" data-unit-target="browsersCount"></span>
+      <% end %>
+    </div>
+  </section>
 
   <div hidden>
-    <%= render "briefing/shelf" %>
+    <%= render "briefing/shelf", slug: @slug %>
   </div>
 <% end %>

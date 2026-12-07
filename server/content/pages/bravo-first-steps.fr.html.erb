@@ -5,7 +5,7 @@ slug: bravo-premiers-pas
 description: "Allumez Bravo, lisez son voyant et retrouvez le trafic ADS-B dans votre application ou sur le radar du Go."
 parent: guides
 share_image: bravo
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -62,11 +62,22 @@ updated_on: "2026-11-25"
         <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Deux éclats toutes les 3&nbsp;s</th><td>Un enregistrement de diagnostic est armé. La couleur indique toujours si la position est connue.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rouge, toutes les 3&nbsp;s</th><td>Batterie faible.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rouge, toutes les 600&nbsp;ms</th><td>Batterie critique. Si la batterie est pleine, ce clignotement signale qu&rsquo;un récepteur de trafic ou le récepteur satellite ne répond pas. Bravo refuse alors de démarrer.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Trois éclats rouges toutes les 3&nbsp;s</th><td>En mode câble, l&rsquo;alimentation USB s&rsquo;est coupée au sol. Bravo s&rsquo;éteint dans les cinq minutes, sauf si elle revient.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Trois éclats rouges et trois vibrations</th><td>Bravo s&rsquo;éteint, puis le voyant aussi.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rouge fixe</th><td>Éteint et en charge sur l&rsquo;USB. Le voyant s&rsquo;éteint une fois la batterie pleine ou le câble débranché.</td></tr>
         <tr><th>Éteint</th><td>Appareil éteint.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--white" aria-hidden="true"></span> Blanc fixe</th><td>Le X1 apparaît comme un lecteur USB pour installer skyBlip.</td></tr>
       </tbody>
     </table>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="cable-mode">Allumer et éteindre Bravo <span class="highlight">avec le contact général</span>.</h3>
+      <p>Laissez Bravo branché à la prise USB de l&rsquo;aéronef. Sur la page de Bravo dans le <%= link_to "Briefing", briefing_root_path %>, choisissez Câble sous Alimentation, dans Configuration, puis enregistrez. Quand vous mettez le contact général, Bravo s&rsquo;allume avec un éclat vert et une vibration. La batterie se recharge tant que la prise USB est alimentée.</p>
+      <p>Au sol, si l&rsquo;alimentation USB se coupe, Bravo continue sur sa batterie et le voyant émet trois éclats rouges toutes les 3&nbsp;s. Au bout de cinq minutes, Bravo s&rsquo;éteint avec trois éclats rouges et trois vibrations. Si l&rsquo;alimentation revient avant, le voyant reprend son rythme habituel. En vol, une coupure de l&rsquo;alimentation USB n&rsquo;éteint pas Bravo. Il attend l&rsquo;atterrissage pour lancer le compte à rebours.</p>
+      <p>Le bouton allume et éteint toujours Bravo. Éteint au bouton pendant que la prise USB est alimentée, Bravo reste éteint et se recharge. Il se rallume au prochain retour de l&rsquo;alimentation USB.</p>
+    </div>
   </div>
 </section>
 
@@ -78,7 +89,7 @@ updated_on: "2026-11-25"
 
 <section class="band">
   <h2 class="section-title">Après le vol</h2>
-  <p>Maintenez le bouton deux secondes pour éteindre Bravo. Pour le mettre à jour, rallumez-le et ouvrez sa page dans le <%= link_to "Briefing", briefing_root_path %>. Suivez les indications à l&rsquo;écran.</p>
+  <p>Maintenez le bouton deux secondes pour éteindre Bravo. Pour le mettre à jour, rallumez-le, ouvrez sa page dans le <%= link_to "Briefing", briefing_root_path %>, puis Firmware, sous Appareil. Suivez les indications à l&rsquo;écran.</p>
 </section>
 
 <section class="band">

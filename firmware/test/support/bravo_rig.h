@@ -9,6 +9,7 @@
 #include "core/events/link.h"
 #include "core/gnss/nmea.h"
 #include "hardware/platform/host/meshtracker_x1.h"
+#include "products/common/prompt_answer.h"
 #include "products/skyblip_bravo/product.h"
 #include "test/support/adsb_frames.h"
 #include "test/support/config_frame.h"
@@ -107,6 +108,8 @@ struct BravoRig {
         hear(adsb::airborne_position(address, 0, latitude, longitude, false, altitude_ft));
         hear(adsb::airborne_position(address, 0, latitude, longitude, true, altitude_ft));
     }
+
+    void settle_prompt() { run_for(common::PromptAnswer::kAnswerSettleMs + 400); }
 
     void press() {
         platform.set_button_down(true);

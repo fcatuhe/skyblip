@@ -55,9 +55,15 @@ device.drop_reported:
 device.read:
   group: Devices
   from: browser
-  keys: [product, variant, version, release, device_id, bluetooth_tag, running, track, image, key, bootloader_keys, imu, settings, swap_powered, trust, activated, flight, battery_percent, charging, power_level]
-  says: Once a connection has learned it, what the device runs and holds, its identity as its identity frame states it, product, variant, version, release build, DEVICEID and Bluetooth tag, absent on firmware without the frame, then its firmware, track, image state, the first four bytes of the signing key it runs as `key`, those of each key its bootloader verifies as `bootloader_keys`, motion sensor firmware, settings fallback, whether it trusts this browser, whether it is activated, its flight state and its battery.
+  keys: [product, variant, version, release, device_id, bluetooth_tag, running, track, image, key, bootloader, bootloader_keys, channel, channel_from, imu, panel, settings, swap_powered, trust, activated, flight, battery_percent, charging, power_level]
+  says: Once a connection has learned it, what the device runs and holds, its identity as its identity frame states it, product, variant, version, release build, DEVICEID and Bluetooth tag, absent on firmware without the frame, then its firmware, its track, `release`, `beta` or `development` (`beta` only since firmware channels, a beta read as `release` before), image state, the first four bytes of the signing key it runs as `key`, its bootloader, `production` or `development`, and the first four bytes of each key it verifies as `bootloader_keys`, the firmware channel it follows and where Briefing read it, `unit` when the unit holds it, `browser` when the browser chose it for firmware that cannot hold it, `track` when nobody chose, absent before the settings arrive, motion sensor firmware, the 21 bytes a Go's e-paper panel answers from its ID registers 0x2D and 0x2E as `panel`, absent on a Bravo and on firmware without the key, settings fallback, whether it trusts this browser, whether it is activated, its flight state and its battery.
   answers: Which firmware the fleet runs, how many units fell back on their settings or hold a reverted image, and what a unit was like when its pilot asked for help.
+device.channel_chosen:
+  group: Devices
+  from: browser
+  keys: [from, to, track, bootloader, held, device_id]
+  says: The pilot chose a firmware channel on the Channel page, `release`, `beta` or `development`, `from` the one the page showed, with the track the unit runs, its bootloader, whether its firmware holds the channel, `held`, or the browser keeps it until it does, and the unit's DEVICEID, which the server records the choice under.
+  answers: Who joins and leaves the beta and the development builds, and how many choices wait for firmware that holds them.
 device.noticed:
   group: Devices
   from: browser
@@ -68,7 +74,7 @@ device.task_started:
   group: Devices
   from: browser
   keys: [task, profile, version, full, key, sha, advice, upgrade]
-  says: The app asked a device to do something that needs its approval, an install, a recovery, a settings save or a capture, with for a capture the `profile`, `full`, `power_run`, `flight_run`, `mode_s` or `stop`, and for an install the version, whether the file is the full image, the first four bytes of the key that signed it as `key`, the first eight bytes of its SHA-256 as `sha`, the image the device needs and whether it is newer.
+  says: The app asked a device to do something that needs its approval, an install, a recovery, a settings save, a channel the unit holds or a capture, with for a capture the `profile`, `full`, `power_run`, `flight_run`, `mode_s` or `stop`, and for an install the version, whether the file is the full image, the first four bytes of the key that signed it as `key`, the first eight bytes of its SHA-256 as `sha`, the image the device needs and whether it is newer.
   answers: How often pilots install, save settings or arm a capture, and with which files.
 device.task_ended:
   group: Devices
@@ -129,6 +135,12 @@ installer.port_chosen:
   keys: [usb_vendor, usb_product, firmware]
   says: The pilot picked a USB serial port, with its vendor and product ids and the firmware they point to, `bootloader`, `meshtastic`, `softrf` or `unknown`.
   answers: What new units arrive running, and which USB ids the table that reads them is missing.
+installer.port_lost:
+  group: Installer
+  from: browser
+  keys: [phase]
+  says: The USB serial port the pilot picked went away, as it does when the unit restarts into its drive or is unplugged, with the step the setup was at.
+  answers: Whether a pilot who closed the drive picker opened it before the unit restarted into its drive, or could not find the drive once it was there.
 installer.identified:
   group: Installer
   from: browser
@@ -215,7 +227,7 @@ unit_key.revoked:
   answers: How often a unit's key is withdrawn by hand.
 capture.received:
   group: Devices
-  says: A pilot sent a diagnostics capture from a device page, `capture_id`, with its profile, session, records, gzipped bytes and the firmware its boot record names.
+  says: A pilot sent a diagnostics capture from a device page, `capture_id`, with its profile, session, records, gzipped bytes and the firmware its boot record names, and for a screen test the `scores` the pilot gave each drive at its 20th refresh, `black`, `grey` or `gone`, and the `observations` of each drive, how the first refreshes looked (`first`), whether pixels turned grey over the refreshes (`greyed`), whether the numbers looked greyer than the block (`numbers`), and the pilot's `note`.
   answers: How many pilots help by sending captures, of which profile and from which firmware, and which capture to read after a pilot writes in.
 capture.downloaded:
   group: Admins

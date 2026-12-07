@@ -23,7 +23,7 @@ namespace {
 
 struct ScreenRig {
     models::Ssd1681 chip;
-    parts::Ssd1681 epd{chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin};
+    parts::Ssd1681 epd{chip, chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin};
     platform::host::Clock clock;
     ports::NullRoles null;
     platform::host::Identity identity{platform::host::Identity::kSerial};
@@ -58,7 +58,7 @@ struct ScreenRig {
     common::CaptureService capture{context, capture_store, flights_store, capture_settings, config};
     go::BravoService bravo{context,      settings,           config,
                            null.central, bus.central_events, alarm_service};
-    go::ScreenService screen{context, settings, config, alarm_service, self_test, bravo};
+    go::ScreenService screen{context, settings, config, alarm_service, self_test, bravo, &epd};
 
     ScreenRig() {
         chip.attach_clock(clock);
@@ -116,12 +116,19 @@ struct ScreenRig {
         tick(now_ms += 100);
     }
 
+    void walk_to(go::MenuRow row) {
+        for (int i = 0; i < 2 * go::kMenuLines && screen.menu_focus() != row; i++) tap();
+    }
+
     void show(go::Page page) {
         for (int i = 0; i < go::kPageCount && screen.page() != go::menu_owner(page); i++) tap();
         if (go::walked(page)) return;
         press();
-        const go::Menu menu = go::menu_for(go::menu_owner(page));
-        for (int i = 0; i < menu.row_count && go::page_behind(screen.editor().focus()) != page; i++)
+        if (go::menu_owner(page) == go::Page::Radar) {
+            walk_to(go::MenuRow::Setup);
+            press();
+        }
+        for (int i = 0; i < 2 * go::kMenuLines && go::page_behind(screen.menu_focus()) != page; i++)
             tap();
         press();
     }

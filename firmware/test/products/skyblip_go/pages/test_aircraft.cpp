@@ -30,8 +30,10 @@ Detected heard_glider() {
 Glass aircraft_menu_of(const MenuValues& values, MenuRow focus) {
     MenuSnapshot snapshot;
     snapshot.values = values;
+    snapshot.values.aircraft = values.settings.flown();
     snapshot.focus = focus;
-    snapshot.aircraft = true;
+    snapshot.submenu = Submenu::AircraftEditor;
+    snapshot.focus_index = menu_row_index(snapshot_menu(snapshot), focus);
     Glass canvas;
     draw_menu(canvas, snapshot);
     return canvas;
@@ -47,39 +49,39 @@ TEST_CASE(
     "aircraft: what Bravo heard becomes the aircraft address, the callsign and the type at once" *
     doctest::test_suite("main")) {
     Settings settings = go::defaults();
-    CHECK(adopt(heard_glider(), settings));
-    CHECK(settings.aircraft_address == kHeardAddress);
-    CHECK(std::string(settings.callsign) == "F-JABC");
-    CHECK(settings.aircraft_type == kGlider);
-    CHECK(matches(heard_glider(), settings));
+    CHECK(adopt(heard_glider(), settings.flown()));
+    CHECK(settings.flown().aircraft_address == kHeardAddress);
+    CHECK(std::string(settings.flown().callsign) == "F-JABC");
+    CHECK(settings.flown().aircraft_type == kGlider);
+    CHECK(matches(heard_glider(), settings.flown()));
 
-    CHECK_FALSE(adopt(heard_glider(), settings));
+    CHECK_FALSE(adopt(heard_glider(), settings.flown()));
 }
 
 TEST_CASE("aircraft: a callsign or a type the transponder does not send is kept as it was") {
     Settings settings = go::defaults();
-    std::strcpy(settings.callsign, "TYPED");
-    settings.aircraft_type = 6;
-    settings.aircraft_address = kHeardAddress;
+    std::strcpy(settings.flown().callsign, "TYPED");
+    settings.flown().aircraft_type = 6;
+    settings.flown().aircraft_address = kHeardAddress;
     Detected detected = heard_glider();
     detected.callsign[0] = 0;
     detected.aircraft_type = 0;
-    CHECK_FALSE(adopt(detected, settings));
-    CHECK(settings.aircraft_address == kHeardAddress);
-    CHECK(std::string(settings.callsign) == "TYPED");
-    CHECK(settings.aircraft_type == 6);
+    CHECK_FALSE(adopt(detected, settings.flown()));
+    CHECK(settings.flown().aircraft_address == kHeardAddress);
+    CHECK(std::string(settings.flown().callsign) == "TYPED");
+    CHECK(settings.flown().aircraft_type == 6);
 }
 
 TEST_CASE("aircraft: a new address heard with no callsign clears the one stored" *
           doctest::test_suite("main")) {
     Settings settings = go::defaults();
-    REQUIRE(adopt(heard_glider(), settings));
+    REQUIRE(adopt(heard_glider(), settings.flown()));
     Detected other = heard_glider();
     other.address = 0x3A0001;
     other.callsign[0] = 0;
-    CHECK(adopt(other, settings));
-    CHECK(settings.aircraft_address == 0x3A0001u);
-    CHECK(settings.callsign[0] == 0);
+    CHECK(adopt(other, settings.flown()));
+    CHECK(settings.flown().aircraft_address == 0x3A0001u);
+    CHECK(settings.flown().callsign[0] == 0);
 }
 
 TEST_CASE("aircraft: nothing but a transponder heard on the ground is ever adopted" *
@@ -89,17 +91,17 @@ TEST_CASE("aircraft: nothing but a transponder heard on the ground is ever adopt
         Detected detected = heard_glider();
         detected.state = state;
         Settings settings = go::defaults();
-        CHECK_FALSE(adopt(detected, settings));
-        CHECK(settings.aircraft_address == kAircraftAddressUnset);
-        CHECK_FALSE(matches(detected, settings));
+        CHECK_FALSE(adopt(detected, settings.flown()));
+        CHECK(settings.flown().aircraft_address == kAircraftAddressUnset);
+        CHECK_FALSE(matches(detected, settings.flown()));
     }
 }
 
-TEST_CASE("aircraft menu: what Bravo heard is on top, the three rows it sets under it") {
+TEST_CASE("aircraft editor: what Bravo heard is on top, the three rows it sets under it") {
     MenuValues values = default_menu_values();
     values.detected = heard_glider();
     const Glass focused = aircraft_menu_of(values, MenuRow::Detected);
-    CHECK(reads_heading(focused, "AIRCRAFT", Heading::Opened));
+    CHECK(reads_heading(focused, kNewAircraftName, Heading::Opened));
     const int top = menu_line_top(0);
     CHECK(reads_at(focused, kMenuLeftX, top + kDetectedTypeInset, "GLIDER", kMenuScale, false));
     CHECK(reads_at(focused, kMenuLeftX, top + kDetectedNameInset, "F-JABC", kCallsignScale, false));
@@ -108,39 +110,40 @@ TEST_CASE("aircraft menu: what Bravo heard is on top, the three rows it sets und
     CHECK(reads_button_key(focused, "SET"));
     for (int line = kDetectedLines; line < kMenuLines; line++)
         CHECK(reads_at(focused, kMenuLeftX, menu_line_text_y(line),
-                       menu_row_label(aircraft_menu().rows[line - kDetectedLines + 1]),
+                       menu_row_label(aircraft_editor_menu(false).rows[line - kDetectedLines + 1]),
                        kMenuScale));
 
     const Glass on_a_row = aircraft_menu_of(values, MenuRow::AircraftAddress);
-    CHECK(reads(on_a_row, "F-JABC", kCallsignScale));
-    CHECK(reads_at(on_a_row, kMenuLeftX, menu_line_text_y(kMenuLines - 1), "ADS-B", kMenuScale,
-                   false));
+    CHECK_FALSE(reads(on_a_row, "F-JABC", kCallsignScale));
+    CHECK(reads_at(on_a_row, kMenuLeftX, menu_line_text_y(0), kTransponderHeardLabel, kMenuScale));
+    CHECK(reads_at(on_a_row, kMenuLeftX, menu_line_text_y(3), "ADS-B", kMenuScale, false));
+    CHECK(reads_at(on_a_row, kMenuLeftX, menu_line_text_y(4), kFlarmHeardLabel, kMenuScale));
 }
 
 TEST_CASE(
-    "aircraft menu: a transponder already stored reads SAME, and the press is spent on "
+    "aircraft editor: a transponder already stored reads SAME, and the press is spent on "
     "nothing") {
     MenuValues values = default_menu_values();
     values.detected = heard_glider();
-    REQUIRE(adopt(values.detected, values.settings));
-    const Glass canvas = aircraft_menu_of(values, MenuRow::AircraftAddress);
-    CHECK(reads(canvas, "SAME", kMenuScale));
+    REQUIRE(adopt(values.detected, values.settings.flown()));
+    const Glass canvas = aircraft_menu_of(values, MenuRow::Detected);
+    CHECK(reads(canvas, "SAME", kMenuScale, false));
 
     Bench bench;
     bench.values = values;
     bench.focus_on(MenuRow::Detected);
     CHECK(bench.change() == MenuAction::None);
-    CHECK(bench.editor.aircraft());
+    CHECK(bench.editor.submenu() == Submenu::AircraftEditor);
 }
 
-TEST_CASE("aircraft menu: an address is shown where the transponder sends no callsign") {
+TEST_CASE("aircraft editor: an address is shown where the transponder sends no callsign") {
     MenuValues values = default_menu_values();
     values.detected = heard_glider();
     values.detected.callsign[0] = 0;
-    CHECK(reads(aircraft_menu_of(values, MenuRow::AircraftAddress), "3A4B5C", kCallsignScale));
+    CHECK(reads(aircraft_menu_of(values, MenuRow::Detected), "3A4B5C", kCallsignScale, false));
 }
 
-TEST_CASE("aircraft menu: each state with nothing to propose says why, and what to do") {
+TEST_CASE("aircraft editor: each state with nothing to propose says why, and what to do") {
     const struct {
         Detection state;
         const char* reads;
@@ -156,20 +159,20 @@ TEST_CASE("aircraft menu: each state with nothing to propose says why, and what 
         CAPTURE(each.reads);
         MenuValues values = default_menu_values();
         values.detected.state = each.state;
-        const Glass canvas = aircraft_menu_of(values, MenuRow::AircraftAddress);
-        CHECK(reads(canvas, each.reads, kMenuScale));
+        const Glass canvas = aircraft_menu_of(values, MenuRow::Detected);
+        CHECK(reads(canvas, each.reads, kMenuScale, false));
         if (each.detail == nullptr) continue;
         char line[kFrameColumns + 1];
         for (int at = take_line(each.detail, 0, line, kFrameColumns); line[0] != 0;
              at = take_line(each.detail, at, line, kFrameColumns))
-            CHECK(reads(canvas, line, kMenuScale));
+            CHECK(reads(canvas, line, kMenuScale, false));
     }
 }
 
 TEST_CASE("aircraft notice: it names what Bravo heard, and says what each contact does" *
           doctest::test_suite("main")) {
     Glass canvas;
-    draw_aircraft_notice(canvas, heard_glider(), 30);
+    draw_aircraft_notice(canvas, heard_glider(), {NoticeVerb::Set, 0}, go::defaults(), 30);
     CHECK(reads_heading(canvas, kAircraftNoticeTitle, Heading::Interrupt));
     CHECK(reads_foot_line(canvas, "CANCELS IN 30 S"));
     const BodyLine body[] = {{"GLIDER"}, {"F-JABC", kCallsignScale}, {"ADS-B 3A4B5C"}};
@@ -178,43 +181,47 @@ TEST_CASE("aircraft notice: it names what Bravo heard, and says what each contac
     CHECK(reads_pad_key(canvas, "CLOSE"));
 }
 
-TEST_CASE("aircraft menu: the settings row opens it, and the pad past its last row comes back") {
+TEST_CASE("aircraft editor: EDIT on the aircraft in use opens it, and its last row goes back") {
     Bench bench;
     bench.walk_to(MenuRow::Aircraft);
     CHECK(bench.change() == MenuAction::Moved);
-    REQUIRE(bench.editor.aircraft());
-    CHECK(bench.editor.focus() == MenuRow::Detected);
-    for (int i = 1; i < aircraft_menu().row_count; i++) CHECK(bench.move() == MenuAction::Moved);
-    CHECK(bench.editor.focus() == MenuRow::AircraftAddress);
+    REQUIRE(bench.editor.submenu() == Submenu::AircraftList);
+    CHECK(bench.focus() == MenuRow::ListedAircraft);
+    CHECK(bench.change() == MenuAction::Moved);
+    REQUIRE(bench.editor.submenu() == Submenu::AircraftEditor);
+    CHECK(bench.focus() == MenuRow::Detected);
+    CHECK(bench.rows() == 6);
+    for (int i = 1; i < bench.rows(); i++) CHECK(bench.move() == MenuAction::Moved);
+    CHECK(bench.focus() == MenuRow::FlarmId);
 
     CHECK(bench.move() == MenuAction::Moved);
-    CHECK_FALSE(bench.editor.aircraft());
-    CHECK(bench.editor.focus() == MenuRow::Aircraft);
+    CHECK(bench.editor.submenu() == Submenu::None);
+    CHECK(bench.focus() == MenuRow::Aircraft);
     CHECK(bench.editor.active());
 }
 
-TEST_CASE("aircraft menu: a press on what Bravo heard stores it and goes back to settings" *
+TEST_CASE("aircraft editor: a press on what Bravo heard stores it and goes back to settings" *
           doctest::test_suite("main")) {
     Bench bench;
     bench.values.detected = heard_glider();
     bench.focus_on(MenuRow::Detected);
     CHECK(bench.change() == MenuAction::Changed);
-    CHECK(bench.values.settings.aircraft_address == kHeardAddress);
-    CHECK(std::string(bench.values.settings.callsign) == "F-JABC");
-    CHECK_FALSE(bench.editor.aircraft());
-    CHECK(bench.editor.focus() == MenuRow::Aircraft);
+    CHECK(bench.values.settings.flown().aircraft_address == kHeardAddress);
+    CHECK(std::string(bench.values.settings.flown().callsign) == "F-JABC");
+    CHECK(bench.editor.submenu() == Submenu::None);
+    CHECK(bench.focus() == MenuRow::Aircraft);
     char value[kMenuValueBytes];
     menu_row_value(value, MenuRow::Aircraft, bench.values);
     CHECK(std::string(value) == "F-JABC");
 }
 
-TEST_CASE("aircraft menu: a press with nothing heard changes nothing, unpaired it opens BRAVO") {
+TEST_CASE("aircraft editor: a press with nothing heard changes nothing, unpaired it opens BRAVO") {
     Bench bench;
     bench.values.detected.state = Detection::Listening;
     bench.focus_on(MenuRow::Detected);
     CHECK(bench.change() == MenuAction::None);
-    CHECK(bench.editor.aircraft());
-    CHECK(bench.values.settings.aircraft_address == kAircraftAddressUnset);
+    CHECK(bench.editor.submenu() == Submenu::AircraftEditor);
+    CHECK(bench.values.settings.flown().aircraft_address == kAircraftAddressUnset);
 
     bench.values.detected.state = Detection::Unpaired;
     CHECK(bench.change() == MenuAction::Open);

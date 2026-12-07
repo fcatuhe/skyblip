@@ -1,0 +1,14 @@
+@layer components {
+  .chip { --chip-color: var(--ink-muted); }
+  .chip--historique { --chip-color: var(--ink); }
+  .chip--air-air { --chip-color: var(--signal); }
+  .chip--sol-air { --chip-color: var(--lamp-green); }
+  .chip--skyblip { --chip-color: var(--blip); }
+  .chip--flarm { --chip-color: var(--coverage); }
+
+  svg .chip rect { fill: var(--card-bg); stroke: var(--chip-color); stroke-width: 2; }
+  svg .chip text { font-family: var(--font-sans); font-size: var(--text-svg); font-weight: 700; fill: var(--ink); text-anchor: middle; }
+  svg .chip--tinted text { fill: var(--chip-color); }
+  svg .chip--small rect { stroke-width: 1.2; stroke-opacity: 0.4; }
+  svg .chip--small text { font-size: calc(var(--text-svg) * 0.68); font-weight: 400; fill: var(--ink-muted); }
+}

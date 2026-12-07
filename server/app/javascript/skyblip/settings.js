@@ -1,4 +1,4 @@
-export const SETTING_KEYS = ['aircraft_type', 'units', 'callsign', 'aircraft_address', 'alarm', 'flarm_id'];
+export const SETTING_KEYS = ['aircraft_type', 'units', 'callsign', 'aircraft_address', 'alarm', 'flarm_id', 'panel_drive', 'power_switch', 'plot', 'mode_s'];
 
 const HEX_KEYS = new Set(['aircraft_address', 'flarm_id']);
 
@@ -26,7 +26,7 @@ function hexNumber(text) {
   return text === '' ? 0 : HEX_DIGITS.test(text) ? Number.parseInt(text, 16) : text;
 }
 
-function hexText(value) {
+export function hexText(value) {
   return value === 0 ? '' : value.toString(16).toUpperCase().padStart(6, '0');
 }
 
@@ -47,6 +47,7 @@ export function statusOf(reply) {
     ownTransponder: ownTransponderOf(reply),
     ownFlarm: reply.own_flarm === undefined ? null : hexText(reply.own_flarm),
     noTx: reply.no_tx ?? null,
+    screenTest: reply.screen_test ?? null,
   };
 }
 

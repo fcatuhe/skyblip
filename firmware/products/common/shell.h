@@ -54,7 +54,8 @@ class Shell {
     }
 
     Status start(Status board) {
-        if (product_.config_link_.config().image_state() != dfu::ImageState::Confirmed)
+        if (boot_cell_.external_power ||
+            product_.config_link_.config().image_state() != dfu::ImageState::Confirmed)
             cable_.arm();
         if (board != Status::Ok) return board;
         if (!flyable_) return Status::Down;

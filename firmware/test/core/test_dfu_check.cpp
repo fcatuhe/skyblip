@@ -84,6 +84,17 @@ TEST_CASE("dfu check: an erased slot or a header past the slot is damaged, a fai
     CHECK(dfu::check_image(body_unreadable) == ports::StagedCheck::Unreadable);
 }
 
+TEST_CASE("dfu check: a body size that wraps the TLVs back into the header is damaged") {
+    std::vector<uint8_t> image =
+        from_hex("3db8f396000000000001000040ffffff00000000000100000700000000000000");
+    image.resize(0x40, 0);
+    const Sha256::Digest digest = Sha256::of(image.data(), image.size());
+    image.insert(image.end(), {0x07, 0x69, 0x28, 0x00, 0x10, 0x00, 0x20, 0x00});
+    image.insert(image.end(), digest.begin(), digest.end());
+    SlotImage slot(image);
+    CHECK(dfu::check_image(slot) == ports::StagedCheck::Damaged);
+}
+
 TEST_CASE("dfu check: an image with no SHA-256 TLV is undigested") {
     std::vector<uint8_t> image = signed_image();
     image[0x178 + 4] = 0x11;

@@ -26,10 +26,10 @@ updated_on: "2026-11-25"
     <div>
       <h3>Bravo finds your transponder. You confirm it.</h3>
       <p>Set the transponder to <span class="mono">ALT</span>. In <span class="mono">STBY</span> it sends nothing. On the ground, Bravo identifies a transponder whose signal stays much stronger than the others. It supplies the address and, from ADS-B identification, the registration and aircraft type. With Mode&nbsp;S but no ADS-B Out, it supplies the address alone.</p>
-      <p>Press the button on the radar page to open settings, then choose <span class="mono">AIRCRAFT</span>. The top block shows what Bravo hears. The rows below show the Go&rsquo;s stored settings. Check the registration, shown at triple height, then press the button marked <span class="mono">SET</span> to store the type, callsign and address together.</p>
+      <p>Press the button on the radar page to open settings, choose <span class="mono">AIRCRAFT</span>, then press <span class="mono">EDIT</span> on the aircraft in use, marked with a star. The top block shows what Bravo hears. The rows below show the Go&rsquo;s stored settings. Check the registration, shown at triple height, then press the button marked <span class="mono">ADD</span> to store the type, callsign and address together as a new aircraft, and use it.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-proposal.png", alt: "The AIRCRAFT menu: a black block reading LIGHT, D-EFLY at triple height and ADS-B 3C4A21, above the rows TYPE LIGHT, CALLSIGN D-EABC and ADS-B 3C6586, with the keys SET and NEXT" %>
+      <%= screen_image_tag "aircraft-proposal.png", alt: "The rows of D-EABC: a black block reading LIGHT, D-EFLY at triple height and ADS-B 3C4A21, above the rows TYPE LIGHT, CALLSIGN D-EABC and ADS-B 3C6586, with the keys ADD and NEXT" %>
       <figcaption>Bravo hears D-EFLY. The Go still holds D-EABC.</figcaption>
     </figure>
   </div>
@@ -52,11 +52,11 @@ updated_on: "2026-11-25"
     <div>
       <h3>The next aircraft gets a new proposal, not a profile.</h3>
       <p>When Bravo identifies a transponder different from the stored address, a notice appears over whichever page is open, once per power-on. Here, the Go last flew in D-EABC and now sits in D-EFLY.</p>
-      <p>Press <span class="mono">SET</span> to store the new aircraft. Tap the pad to close the notice without changing anything. It also closes without saving after 30&nbsp;seconds, or when Bravo stops identifying the transponder, including at takeoff.</p>
+      <p>Press <span class="mono">ADD</span> to store D-EFLY as a new aircraft and fly with it. If the Go already keeps D-EFLY, the notice offers <span class="mono">USE</span> instead. Tap the pad to close the notice without changing anything. It also closes without saving after 30&nbsp;seconds, or when Bravo stops identifying the transponder, including at takeoff.</p>
       <p>Without Bravo, enter the aircraft&rsquo;s ICAO address in the <span class="mono">ADS-B</span> row. This is its six-digit hexadecimal, 24-bit address, assigned by its state of registry.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-notice.png", alt: "The notice BRAVO HEARS: LIGHT, D-EFLY at triple height and ADS-B 3C4A21, a countdown reading CANCELS IN 24 S, and the keys SET and CLOSE" %>
+      <%= screen_image_tag "aircraft-notice.png", alt: "The notice BRAVO HEARS: LIGHT, D-EFLY at triple height and ADS-B 3C4A21, a countdown reading CANCELS IN 25 S, and the keys ADD and CLOSE" %>
       <figcaption>Confirm D-EFLY with one press.</figcaption>
     </figure>
   </div>
@@ -71,7 +71,7 @@ updated_on: "2026-11-25"
       <p>Check and store the address on the ground before flying in a different aircraft.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "aircraft-in-flight.png", alt: "The AIRCRAFT menu in flight: the block reads IN FLIGHT, BRAVO FINDS IT ON THE GROUND, above the rows TYPE, CALLSIGN and ADS-B, with only the key NEXT" %>
+      <%= screen_image_tag "aircraft-in-flight.png", alt: "The rows of the aircraft in use, in flight: the block reads IN FLIGHT, BRAVO FINDS IT ON THE GROUND, above the rows TYPE, CALLSIGN and ADS-B, with only the key NEXT" %>
       <figcaption>In flight, the menu offers no address to store.</figcaption>
     </figure>
   </div>

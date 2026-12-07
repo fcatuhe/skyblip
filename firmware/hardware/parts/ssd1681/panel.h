@@ -1,6 +1,7 @@
 #ifndef SKYBLIP_HARDWARE_PARTS_SSD1681_PANEL_H
 #define SKYBLIP_HARDWARE_PARTS_SSD1681_PANEL_H
 
+#include <array>
 #include <cstdint>
 
 namespace skyblip::parts {
@@ -24,6 +25,7 @@ enum class Panel : uint8_t {
     Depg0150Bn,
     Gdep015Oc1,
     ElecrowM1,
+    Cafe,
 };
 
 namespace panels {
@@ -56,12 +58,23 @@ constexpr PanelId kElecrowM1{{0x00, 0x00, 0x40, 0x20, 0x10, 0x00, 0x40, 0x03, 0x
 
 }
 
+inline bool signed_cafe(const PanelId& id) {
+    return id.register_2e[0] == 0xCA && id.register_2e[1] == 0xFE;
+}
+
 inline bool panel_id_equal(const PanelId& left, const PanelId& right) {
     for (int i = 0; i < kPanelIdBytes2d; i++)
         if (left.register_2d[i] != right.register_2d[i]) return false;
     for (int i = 0; i < kPanelIdBytes2e; i++)
         if (left.register_2e[i] != right.register_2e[i]) return false;
     return true;
+}
+
+inline std::array<uint8_t, kPanelIdBytes> panel_id_bytes(const PanelId& id) {
+    std::array<uint8_t, kPanelIdBytes> bytes{};
+    for (int i = 0; i < kPanelIdBytes2d; i++) bytes[i] = id.register_2d[i];
+    for (int i = 0; i < kPanelIdBytes2e; i++) bytes[kPanelIdBytes2d + i] = id.register_2e[i];
+    return bytes;
 }
 
 inline Panel identify_panel(const PanelId& id) {
@@ -72,6 +85,7 @@ inline Panel identify_panel(const PanelId& id) {
     if (panel_id_equal(id, panels::kDepg0150Bn)) return Panel::Depg0150Bn;
     if (panel_id_equal(id, panels::kGdep015Oc1)) return Panel::Gdep015Oc1;
     if (panel_id_equal(id, panels::kElecrowM1)) return Panel::ElecrowM1;
+    if (signed_cafe(id)) return Panel::Cafe;
     return Panel::Unlisted;
 }
 
@@ -83,11 +97,14 @@ constexpr const char* panel_name(Panel panel) {
         case Panel::Depg0150Bn: return "DEPG0150";
         case Panel::Gdep015Oc1: return "OC1";
         case Panel::ElecrowM1: return "M1";
+        case Panel::Cafe: return "CAFE";
         case Panel::Unlisted: return "UNLISTED";
         case Panel::Unknown: break;
     }
     return "NO ID";
 }
+
+constexpr bool fades_unpowered(Panel panel) { return panel == Panel::Cafe; }
 
 }
 

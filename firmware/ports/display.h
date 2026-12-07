@@ -11,6 +11,8 @@ namespace skyblip::ports {
 
 enum class Refresh : uint8_t { Full, Partial, Redrive };
 
+enum class PanelDrive : uint8_t { Standard = 0, Held = 1 };
+
 class Display {
    public:
     virtual ~Display() = default;
@@ -21,6 +23,7 @@ class Display {
     virtual void power_off() = 0;
     virtual void power_on() {}
     virtual void set_backlight(bool) {}
+    virtual void set_drive(PanelDrive) {}
 };
 
 }

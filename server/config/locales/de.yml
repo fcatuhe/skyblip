@@ -44,6 +44,7 @@ de:
       bravo log: "Bravo-Protokoll"
   promo_code:
     copy: "kopieren"
+    with: "mit Code"
     copied: "kopiert"
   tango:
     title: "skyBlip Tango"
@@ -127,6 +128,7 @@ de:
   settings:
     aircraft_type: "Luftfahrzeugtyp"
     callsign: "Rufzeichen"
+    callsign_hint: "Andere Piloten sehen es neben Ihrem Symbol, nehmen Sie also den Namen, den sie im Funk hören. Das ist meist das Kennzeichen wie D-EABC, bei einem französischen UL das Funkrufzeichen F-J statt der Kennnummer, im Segelflugzeug Ihr Wettbewerbskennzeichen oder bei Gleitschirm und Hängegleiter ein kurzer Name Ihrer Wahl."
     aircraft_address: "ADS-B-Adresse"
     aircraft_address_hints:
       go: "Die Adresse Ihres Transponders, etwa 3C6586. Go sendet unter dieser Adresse. Lassen Sie das Feld ohne Transponder leer."

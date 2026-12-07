@@ -131,6 +131,17 @@ test('a connection names the keys the unit\'s bootloader verifies', async () => 
   unit.disconnect();
 });
 
+test('a connection names the bytes the unit\'s panel answered', async () => {
+  const panel = '00112233445566778899aabbccddeeff0102030405';
+  airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', panel }));
+  const journal = recorder();
+  const fleet = new Fleet({ journal });
+  const unit = await fleet.connectNew();
+  await settled(fleet, () => unit.state.running && journal.named('device.read').length);
+  assert.equal(journal.named('device.read')[0].panel, panel);
+  unit.disconnect();
+});
+
 test('a chooser closed with no pick is told, with the browser\'s words for why', async () => {
   airwaves();
   const journal = recorder();
@@ -212,4 +223,17 @@ test('an activation is told step by step, with what refused it', () => {
   assert.deepEqual(witness.witness({ phase: 'ready', notice: null }), [['activation.stepped', { phase: 'ready', previous: 'connecting', lasted_ms: 1200 }]]);
   assert.deepEqual(witness.witness({ phase: 'ready', notice: { key: 'server_daily_cap' } }), [['activation.noticed', { key: 'server_daily_cap', detail: undefined, phase: 'ready' }]]);
   assert.deepEqual(witness.witness({ phase: 'ready', notice: { key: 'server_daily_cap' } }), []);
+});
+
+test('a read names the beta by its build, the bootloader, and the channel the unit holds', async () => {
+  airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300, running: '0.8.3.3246', bootloaderKeys: ['212602F2', '88A4BEF5'], channel: { held: 'beta', at: 20 } }));
+  const journal = recorder();
+  const storage = { items: new Map([['skyblip.betas.v1', '["0.8.3+3246"]']]), getItem(key) { return this.items.get(key) ?? null; }, setItem(key, value) { this.items.set(key, value); } };
+  const fleet = new Fleet({ journal, storage });
+  const unit = await fleet.connectNew();
+  await settled(fleet, () => unit.state.running && journal.named('device.read').length);
+  unit.disconnect();
+
+  const [read] = journal.named('device.read');
+  assert.deepEqual([read.track, read.bootloader, read.channel, read.channel_from], ['beta', 'development', 'beta', 'unit']);
 });
