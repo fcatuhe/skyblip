@@ -20,6 +20,14 @@ int format_pflaa(char* out, size_t capacity, const model::Ownship& own,
                  const model::AircraftObservation& target, uint8_t alarm_level,
                  const char* callsign);
 
+constexpr uint32_t kPowerFlarmPcasRangeM = 7408;
+// TODO: fc 07dec26 estimate the distance from the level once #239 finds a level that follows
+// distance
+constexpr uint32_t kNonDirectionalDistanceM = kPowerFlarmPcasRangeM;
+
+int format_pflaa_non_directional(char* out, size_t capacity, uint32_t address, int32_t up_m,
+                                 const char* callsign);
+
 uint8_t pflau_gps(const model::Ownship& own);
 
 int format_pflau(char* out, size_t capacity, const model::Ownship& own, bool transmitting,

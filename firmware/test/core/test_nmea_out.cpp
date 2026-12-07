@@ -190,6 +190,31 @@ TEST_CASE("nmea: PFLAA for an ADS-L target is the eleven fields it always was") 
     }
 }
 
+TEST_CASE("nmea: PFLAA gives a transponder with no position as FLARM's non-directional target" *
+          doctest::test_suite("main")) {
+    char buffer[128];
+    const int written =
+        format_pflaa_non_directional(buffer, sizeof(buffer), 0x3A0001, 152, nullptr);
+    const std::string sentence(buffer, written);
+    CHECK(sentence == "$PFLAA,0,7408,,152,1,3A0001,,,,,0,0,6,*23\r\n");
+    CHECK(data_fields(sentence) == 14);
+    CHECK(checksum_ok(sentence));
+
+    const int named =
+        format_pflaa_non_directional(buffer, sizeof(buffer), 0x3A0001, -610, "D-EFGH");
+    CHECK(std::string(buffer, named) == "$PFLAA,0,7408,,-610,1,3A0001!D-EFGH,,,,,0,0,6,*4B\r\n");
+}
+
+TEST_CASE("nmea: a non-directional PFLAA keeps the widest callsign whole inside 82 characters") {
+    char buffer[128];
+    const int written =
+        format_pflaa_non_directional(buffer, sizeof(buffer), 0xFFFFFF, INT32_MIN, "ABCDEFGHIJKLMN");
+    const std::string sentence(buffer, written);
+    CHECK(sentence.find(",1,FFFFFF!ABCDEFGHIJKLMN,") != std::string::npos);
+    CHECK(written <= kNmeaSentenceCeilingBytes);
+    CHECK(data_fields(sentence) == 14);
+}
+
 TEST_CASE("nmea: PFLAA returns 0 without own position") {
     model::Ownship own{};
     model::AircraftObservation observation{};

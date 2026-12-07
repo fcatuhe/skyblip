@@ -34,7 +34,10 @@ class NmeaService : public runtime::Service {
 
     static constexpr int kSentenceBytes = 128;
 
-    static constexpr int kMaxPassSentences = 5 + kTargetsPerPass;
+    static constexpr int kStatusSentences = 5;
+    static constexpr int kNonDirectionalPerPass = 1;
+    static constexpr int kMaxPassSentences =
+        kStatusSentences + kNonDirectionalPerPass + kTargetsPerPass;
     static constexpr int kPassBytes = kMaxPassSentences * kSentenceBytes;
 
     NmeaService(runtime::Context& context, const ConfigService& config)
@@ -59,6 +62,7 @@ class NmeaService : public runtime::Service {
     void emit_altitude();
     void emit_vario_and_battery();
     void emit_targets(uint32_t now_ms);
+    void emit_non_directional(const model::Ownship& own);
     void write(const char* sentence, int bytes);
     void drain();
     void abandon_pass();

@@ -340,10 +340,13 @@ Status PeerService::deliver(const ConstByteSpan& frame, int seat,
 void PeerService::send_bearingless(const GateChoice& choice, bool utc_valid, uint32_t now_ms) {
     if (!utc_valid || choice.reference == comms::ExportReference::None) return;
     std::array<bool, ObservationPacer::kRecipients> blocked{};
+    const uint32_t aircraft_address = gate_.aircraft_address(settings_.aircraft_address);
     for (int step = 0; step < Transponders::kMaxTransponders; step++) {
         const int slot = (next_bearingless_ + step) % Transponders::kMaxTransponders;
         const Transponders::Transponder& transponder = *transponders_.at(slot);
-        if (!bearingless(transponder, now_ms)) continue;
+        if (!Transponders::bearingless(transponder, aircraft_address, context_.state.traffic,
+                                       now_ms))
+            continue;
         serve_bearingless(slot, transponder, blocked, now_ms);
         const bool anyone = std::any_of(gos_.begin(), gos_.end(), [&](const Go& go) {
             return go.used && !blocked[static_cast<size_t>(&go - gos_.data())];
@@ -353,14 +356,6 @@ void PeerService::send_bearingless(const GateChoice& choice, bool utc_valid, uin
             return;
         }
     }
-}
-
-bool PeerService::bearingless(const Transponders::Transponder& transponder, uint32_t now_ms) const {
-    const uint32_t aircraft_address = gate_.aircraft_address(settings_.aircraft_address);
-    return aircraft_address != kAircraftAddressUnset && transponder.address != aircraft_address &&
-           Transponders::altitude_fresh(transponder, now_ms) &&
-           now_ms - transponder.admitted_ms >= kBearinglessSettleMs &&
-           context_.state.traffic.find(adsl::kAddressTableIcao, transponder.address) < 0;
 }
 
 void PeerService::serve_bearingless(int slot, const Transponders::Transponder& transponder,
@@ -373,7 +368,7 @@ void PeerService::serve_bearingless(int slot, const Transponders::Transponder& t
     observation.pressure_altitude_valid = true;
     observation.pressure_altitude_ft = transponder.pressure_altitude_ft;
     observation.received.at_s =
-        context_.state.traffic_now_s(now_ms) - (now_ms - transponder.altitude_ms) / 1000;
+        Transponders::altitude_at_s(transponder, context_.state.traffic_now_s(now_ms), now_ms);
     const traffic::CallsignTable& callsigns = context_.state.callsigns;
     comms::ObservationFrame header{};
     header.boot_epoch = boot_epoch_;
