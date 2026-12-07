@@ -9,6 +9,16 @@ class CaptureTest < ActiveSupport::TestCase
     assert_equal "go-00012a-1785628800.ndjson.gz", capture.filename
   end
 
+  test "a capture names the panel its unit last reported, and none for a unit that reported none" do
+    units(:bound).record_panel("002840201000400100000000000000000000000000")
+
+    named = Capture.create!(device: units(:bound).slug, profile: "screen", body: capture_body(profile: "screen"))
+    unnamed = Capture.create!(device: "go-00012a", profile: "screen", body: capture_body(profile: "screen"))
+
+    assert_equal "000040201000400100000000000000000000000000", named.panel
+    assert_nil unnamed.panel
+  end
+
   test "a full or Mode S capture is kept 13 months and a power or flight run 25" do
     freeze_time do
       full = Capture.create!(device: "go-00012a", profile: "full", body: capture_body(profile: "full"))

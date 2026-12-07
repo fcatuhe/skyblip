@@ -2,7 +2,7 @@ class GetCaptureTool < ApplicationTool
   tool_name "get_capture"
   title "Download a capture"
   description "Download a diagnostics capture a pilot sent from a device page, as the Captures page in the admin area does: " \
-              "its device, profile, the pilot's scores and observations for a screen test, how long one refresh of each table the screen test " \
+              "its device, the panel ID its unit last reported when it arrived, as get_unit gives it, profile, the pilot's scores and observations for a screen test, how long one refresh of each table the screen test " \
               "loaded took in ms, per temperature and mode, session, record count and firmware, then the file itself, the gzipped NDJSON " \
               "scripts/blip.py fetch writes, as a base64 blob. Decode the blob to a .ndjson.gz file and read it with " \
               "scripts/blip.py decode or scripts/power_budget.py, never in context: a full capture is up to 7 MB of NDJSON. " \
@@ -25,7 +25,7 @@ class GetCaptureTool < ApplicationTool
   end
 
   def self.file_of(capture, reader)
-    facts = capture.slice(:id, :device, :profile, :scores, :observations, :refresh_times, :session, :records, :bytes, :firmware, :filename)
+    facts = capture.slice(:id, :device, :panel, :profile, :scores, :observations, :refresh_times, :session, :records, :bytes, :firmware, :filename)
       .merge(received_at: capture.created_at.utc.iso8601, kept_until: capture.kept_until.utc.iso8601)
     blob = MCP::Resource::BlobContents.new(data: Base64.strict_encode64(capture.download(by: reader)),
       uri: Rails.application.routes.url_helpers.admin_capture_url(capture), mime_type: "application/gzip")

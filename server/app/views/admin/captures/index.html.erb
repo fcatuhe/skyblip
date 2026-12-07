@@ -24,6 +24,7 @@
         <tr>
           <th>Device</th>
           <th>Profile</th>
+          <th>Panel</th>
           <th>Scores</th>
           <th>Refresh times</th>
           <th>Session</th>
@@ -40,6 +41,7 @@
           <tr>
             <th><%= link_to capture.device, admin_capture_path(capture) %></th>
             <td><%= capture.profile %></td>
+            <td><%= panel_lot(capture.panel) %></td>
             <td><%= capture_scores(capture) %></td>
             <td>
               <% if capture.refresh_times %>
