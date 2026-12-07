@@ -1,7 +1,7 @@
 import { say } from "controllers/briefing/words"
 
 export const SCREEN_WAYS = ["stock", "held", "split", "vcom", "lilygo"]
-const ASKED = ["first", "greyed", "numbers"]
+const ASKED = ["first", "trend", "numbers", "white"]
 
 export function wayOnGlass(way) {
   return `${SCREEN_WAYS.indexOf(way) + 1}/${SCREEN_WAYS.length} ${way.toUpperCase()}`

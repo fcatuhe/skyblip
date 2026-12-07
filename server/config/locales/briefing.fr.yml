@@ -184,28 +184,36 @@ fr:
       under_way:
         watch: "Répondez quand l\u2019écran affiche 20 et PRESS."
       questions:
-        first: "Aux premiers rafraîchissements"
-        score: "À 20"
-        greyed: "Des pixels sont-ils devenus gris au fil des rafraîchissements\u00a0?"
+        first: "Aux premiers rafraîchissements, le bloc"
+        trend: "Au fil des 20 rafraîchissements, le bloc"
+        score: "À 20, le bloc"
         numbers: "Les chiffres"
+        white: "Le blanc autour du bloc"
         note: "Qu\u2019avez-vous vu d\u2019autre\u00a0? (facultatif)"
       answers:
         first:
           black: "Noir"
-          grey: "Gris"
+          grey: "Gris uniforme"
+          gradient: "Dégradé de gris (plus foncé d\u2019un côté)"
           faint: "Pâle"
+        trend:
+          darker: "S\u2019est assombri"
+          same: "Est resté pareil"
+          lighter: "S\u2019est éclairci"
         score:
-          black: "Toujours noir"
+          black: "Noir"
           grey: "Gris"
           gone: "Disparu"
-        greyed:
-          yes: "Oui"
-          no: "Non"
         numbers:
           same: "Aussi noirs que le bloc"
           greyer: "Plus gris"
+          missing: "Absents"
+        white:
+          clean: "Blanc net"
+          grey: "Gris"
+          patterned: "Avec un motif (damier, points)"
       send: "Envoyer le test d\u2019écran"
-      send_hint: "Répondez aux quatre questions de chaque façon pour l\u2019envoyer. Il ne contient ni position ni trafic. Nous le gardons %{run}, puis nous le supprimons."
+      send_hint: "Répondez aux cinq questions de chaque façon pour l\u2019envoyer. Il ne contient ni position ni trafic. Nous le gardons %{run}, puis nous le supprimons."
     report:
       title: "Envoyer un rapport"
       hint: "Envoie les compteurs de l\u2019appareil à skyBlip, sans position ni adresse. Utilisez-le quand l\u2019appareil se comporte mal."

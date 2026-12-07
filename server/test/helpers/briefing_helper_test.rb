@@ -23,12 +23,13 @@ class BriefingHelperTest < ActionView::TestCase
     assert_not_includes capture_hint("go-00012a"), "Screen test"
   end
 
-  test "each way of the screen test asks four questions, the score at 20 among them" do
+  test "each way of the screen test asks five questions in the order the pilot sees them, the score at 20 among them" do
     questions = screen_test_questions("vcom")
 
-    assert_equal %w[first score greyed numbers], questions.map(&:first)
+    assert_equal %w[first trend score numbers white], questions.map(&:first)
+    assert_equal [ "observations[vcom][first]", %w[black grey gradient faint] ], questions.assoc("first").drop(1)
     assert_equal [ "scores[vcom]", %w[black grey gone] ], questions.assoc("score").drop(1)
-    assert_equal [ "observations[vcom][greyed]", %w[yes no] ], questions.assoc("greyed").drop(1)
+    assert_equal [ "observations[vcom][white]", %w[clean grey patterned] ], questions.assoc("white").drop(1)
   end
 
   private

@@ -3,7 +3,8 @@ module Capture::Scores
 
   SCREEN_VARIANTS = %w[stock held split vcom lilygo]
   SCREEN_SCORES = %w[black grey gone]
-  SCREEN_ANSWERS = { "first" => %w[black grey faint], "greyed" => %w[yes no], "numbers" => %w[same greyer] }
+  SCREEN_ANSWERS = { "first" => %w[black grey gradient faint], "trend" => %w[darker same lighter],
+                     "numbers" => %w[same greyer missing], "white" => %w[clean grey patterned] }
   SCREEN_QUESTIONS = [ *SCREEN_ANSWERS.keys, "note" ]
   NOTE_LENGTH = 500
 

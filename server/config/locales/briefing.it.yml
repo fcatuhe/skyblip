@@ -184,28 +184,36 @@ it:
       under_way:
         watch: "Rispondi quando lo schermo mostra 20 e PRESS."
       questions:
-        first: "Ai primi aggiornamenti"
-        score: "A 20"
-        greyed: "Alcuni pixel sono diventati grigi nel corso degli aggiornamenti?"
+        first: "Ai primi aggiornamenti, il blocco"
+        trend: "Nel corso dei 20 aggiornamenti, il blocco"
+        score: "A 20, il blocco"
         numbers: "Le cifre"
+        white: "Il bianco intorno al blocco"
         note: "Cos'altro hai visto? (facoltativo)"
       answers:
         first:
           black: "Nero"
-          grey: "Grigio"
+          grey: "Grigio uniforme"
+          gradient: "Sfumatura di grigio (più scuro da un lato)"
           faint: "Sbiadito"
+        trend:
+          darker: "È diventato più scuro"
+          same: "È rimasto uguale"
+          lighter: "È diventato più chiaro"
         score:
-          black: "Ancora nero"
+          black: "Nero"
           grey: "Grigio"
           gone: "Sparito"
-        greyed:
-          yes: "Sì"
-          no: "No"
         numbers:
-          same: "Neri come il blocco"
+          same: "Nere come il blocco"
           greyer: "Più grigie"
+          missing: "Mancanti"
+        white:
+          clean: "Bianco pulito"
+          grey: "Grigio"
+          patterned: "Con un motivo (scacchiera, puntini)"
       send: "Invia il test dello schermo"
-      send_hint: "Rispondi alle quattro domande di ogni modo per inviarlo. Non contiene posizioni né traffico. Lo conserviamo per %{run}, poi lo eliminiamo."
+      send_hint: "Rispondi alle cinque domande di ogni modo per inviarlo. Non contiene posizioni né traffico. Lo conserviamo per %{run}, poi lo eliminiamo."
     report:
       title: Invia una segnalazione
       hint: "Invia a skyBlip i contatori del dispositivo, senza posizione né indirizzo. Usalo quando il dispositivo non funziona bene."

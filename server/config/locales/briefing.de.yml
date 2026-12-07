@@ -184,28 +184,36 @@ de:
       under_way:
         watch: "Antworten Sie, wenn der Bildschirm 20 und PRESS zeigt."
       questions:
-        first: "Bei den ersten Aktualisierungen"
-        score: "Bei 20"
-        greyed: "Wurden Pixel im Lauf der Aktualisierungen grau?"
+        first: "Der Block bei den ersten Aktualisierungen"
+        trend: "Der Block im Lauf der 20 Aktualisierungen"
+        score: "Der Block bei 20"
         numbers: "Die Ziffern"
+        white: "Das Weiß um den Block"
         note: "Was haben Sie sonst gesehen? (optional)"
       answers:
         first:
           black: "Schwarz"
-          grey: "Grau"
+          grey: "Gleichmäßig grau"
+          gradient: "Grauer Verlauf (auf einer Seite dunkler)"
           faint: "Blass"
+        trend:
+          darker: "Wurde dunkler"
+          same: "Blieb gleich"
+          lighter: "Wurde heller"
         score:
-          black: "Noch schwarz"
+          black: "Schwarz"
           grey: "Grau"
           gone: "Weg"
-        greyed:
-          yes: "Ja"
-          no: "Nein"
         numbers:
           same: "So schwarz wie der Block"
           greyer: "Grauer"
+          missing: "Fehlen"
+        white:
+          clean: "Sauberes Weiß"
+          grey: "Grau"
+          patterned: "Gemustert (Schachbrett, Punkte)"
       send: "Bildschirmtest senden"
-      send_hint: "Beantworten Sie die vier Fragen jeder Art, um ihn zu senden. Er enthält weder Position noch Verkehr. Wir speichern ihn %{run} lang. Danach löschen wir ihn."
+      send_hint: "Beantworten Sie die fünf Fragen jeder Art, um ihn zu senden. Er enthält weder Position noch Verkehr. Wir speichern ihn %{run} lang. Danach löschen wir ihn."
     report:
       title: Bericht senden
       hint: "Sendet die Zähler des Geräts ohne Position und Adresse an skyBlip. Nutzen Sie die Funktion, wenn das Gerät nicht wie erwartet funktioniert."

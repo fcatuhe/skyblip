@@ -40,7 +40,8 @@ class CaptureTest < ActiveSupport::TestCase
   end
 
   test "a screen test keeps what its pilot saw on each way beside the score" do
-    seen = { "vcom" => { "first" => "grey", "greyed" => "yes", "numbers" => "greyer", "note" => "The numbers stayed grey." } }
+    seen = { "vcom" => { "first" => "gradient", "trend" => "darker", "numbers" => "missing", "white" => "patterned",
+                         "note" => "The numbers never showed." } }
     capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "vcom" => "black" }, observations: seen,
       body: capture_body(profile: "screen"))
 
@@ -50,11 +51,24 @@ class CaptureTest < ActiveSupport::TestCase
   test "observations on another profile, or naming a way, a question or an answer the screen test does not have, are refused" do
     assert_not Capture.new(device: "go-00012a", profile: "full", observations: { "stock" => { "first" => "grey" } }, body: capture_body(profile: "full")).valid?
     [ { "sideways" => { "first" => "grey" } }, { "stock" => { "colour" => "grey" } }, { "stock" => { "first" => "gone" } },
-      { "stock" => { "greyed" => "maybe" } }, { "stock" => { "note" => "x" * 501 } }, { "stock" => "grey" }, [ "grey" ] ].each do |observations|
+      { "stock" => { "trend" => "maybe" } }, { "stock" => { "numbers" => "gone" } }, { "stock" => { "white" => "black" } },
+      { "stock" => { "note" => "x" * 501 } }, { "stock" => "grey" }, [ "grey" ] ].each do |observations|
       assert_not Capture.new(device: "go-00012a", profile: "screen", observations:, body: capture_body(profile: "screen")).valid?, observations.inspect
     end
     assert Capture.new(device: "go-00012a", profile: "screen", observations: { "stock" => { "first" => "faint", "note" => "x" * 500 } },
       body: capture_body(profile: "screen")).valid?
+  end
+
+  test "the greyed question, which mixed the block with the white, is refused now that trend and white ask them apart" do
+    assert_not Capture.new(device: "go-00012a", profile: "screen", observations: { "lilygo" => { "greyed" => "yes" } },
+      body: capture_body(profile: "screen")).valid?
+  end
+
+  test "a screen test stored with the greyed question reads back as it was" do
+    capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "lilygo" => "black" }, body: capture_body(profile: "screen"))
+    capture.update_column :observations, { "lilygo" => { "first" => "grey", "greyed" => "yes", "numbers" => "same" } }
+
+    assert_equal({ "first" => "grey", "greyed" => "yes", "numbers" => "same" }, capture.reload.observations["lilygo"])
   end
 
   test "a screen test keeps how its run ended and the last way the device showed, off its own screen_test line" do
@@ -124,11 +138,11 @@ class CaptureTest < ActiveSupport::TestCase
   end
 
   test "a screen test received names the score and what its pilot saw on each way" do
-    Capture.create!(device: "go-00012a", profile: "screen", scores: { "held" => "black" }, observations: { "held" => { "greyed" => "no" } },
+    Capture.create!(device: "go-00012a", profile: "screen", scores: { "held" => "black" }, observations: { "held" => { "trend" => "darker" } },
       body: capture_body(profile: "screen"))
 
     payload = Event.find_by!(name: "capture.received").payload
-    assert_equal [ { "held" => "black" }, { "held" => { "greyed" => "no" } } ], payload.values_at("scores", "observations")
+    assert_equal [ { "held" => "black" }, { "held" => { "trend" => "darker" } } ], payload.values_at("scores", "observations")
   end
 
   test "a screen test received names how its run ended and the last way the device showed" do
