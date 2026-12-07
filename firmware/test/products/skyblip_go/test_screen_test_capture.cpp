@@ -114,7 +114,7 @@ TEST_CASE(
     rig.run_for(3000);
     REQUIRE(rig.product.config_link().config().pending() == common::Pending::Capture);
     CHECK(std::string(rig.product.config_link().config().prompt_detail()) ==
-          "SCREEN FLICKERS, PRESS AFTER EACH OF 7 WAYS");
+          "SCREEN FLASHES, PRESS AFTER EACH OF 7 WAYS");
     rig.press();
     rig.run_for(1000);
     REQUIRE(rig.product.diagnostics().armed());

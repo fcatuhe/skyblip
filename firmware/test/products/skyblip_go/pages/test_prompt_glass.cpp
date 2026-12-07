@@ -78,7 +78,7 @@ TEST_CASE(
     CHECK(same(glass, confirm(common::Pending::Capture, "STOP THE CAPTURE", 30)));
     REQUIRE(simulator::draw_prompt(glass, "capture", "screen:2", "", 30));
     CHECK(same(glass, confirm(common::Pending::Capture,
-                              "SCREEN FLICKERS, PRESS AFTER EACH OF 7 WAYS", 30)));
+                              "SCREEN FLASHES, PRESS AFTER EACH OF 7 WAYS", 30)));
     CHECK_FALSE(simulator::draw_prompt(glass, "capture", "launch:3", "", 30));
     CHECK_FALSE(simulator::draw_prompt(glass, "capture", "full:many", "", 30));
 }
