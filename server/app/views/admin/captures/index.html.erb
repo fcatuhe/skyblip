@@ -10,7 +10,9 @@
   <%= distance_of_time_in_words(Rails.configuration.x.retention) %>. A screen test carries the score the pilot
   gave each way of driving the screen at its 20th refresh, and what they saw: the block at the first refreshes,
   its trend over the 20, the numbers, the white around the block and, on firmware that draws it, the small square
-  the partials never refresh. A test sent before trend and white answers greyed instead.
+  the partials never refresh. A test sent before trend and white answers greyed instead. On firmware that times
+  them, a screen test also carries how long one refresh of each table it loaded took, per written temperature and
+  mode: a refresh lasts as long as its table, so a different time means a different table.
 </p>
 
 <% if @captures.empty? %>
@@ -23,6 +25,7 @@
           <th>Device</th>
           <th>Profile</th>
           <th>Scores</th>
+          <th>Refresh times</th>
           <th>Session</th>
           <th>Records</th>
           <th>Size</th>
@@ -38,6 +41,21 @@
             <th><%= link_to capture.device, admin_capture_path(capture) %></th>
             <td><%= capture.profile %></td>
             <td><%= capture_scores(capture) %></td>
+            <td>
+              <% if capture.refresh_times %>
+                <details>
+                  <summary><%= capture_refresh_summary(capture.refresh_times) %></summary>
+                  <table>
+                    <thead><tr><th>Temperature</th><th>Mode 1</th><th>Mode 2</th></tr></thead>
+                    <tbody>
+                      <% capture.refresh_times.each do |temperature, modes| %>
+                        <tr><th><%= temperature %></th><td><%= modes["mode1"] %></td><td><%= modes["mode2"] %></td></tr>
+                      <% end %>
+                    </tbody>
+                  </table>
+                </details>
+              <% end %>
+            </td>
             <td class="mono"><%= capture.session %></td>
             <td><%= capture.records %></td>
             <td><%= number_to_human_size(capture.bytes) %></td>

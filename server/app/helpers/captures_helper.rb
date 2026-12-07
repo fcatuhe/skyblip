@@ -6,6 +6,13 @@ module CapturesHelper
     [ run, *ways.map { |way| capture_way(way, scores[way], observations[way].to_h) } ].compact.join("; ").presence
   end
 
+  def capture_refresh_summary(times)
+    %w[mode1 mode2].filter_map do |mode|
+      took = times.values.filter_map { it[mode] }
+      "mode #{mode.delete_prefix("mode")} #{took.minmax.uniq.join(" to ")} ms" if took.any?
+    end.join(", ")
+  end
+
   def capture_way(way, score, seen)
     answers = seen.except("note").map { |question, answer| "#{question} #{answer}" }
     note = %("#{seen["note"]}") if seen["note"].present?

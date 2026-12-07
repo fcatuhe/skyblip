@@ -20,7 +20,21 @@ module Capture::ScreenRun
 
   private
     def read_screen_run
-      run = body_lines.reverse.find { it in { type: "screen_test" } }
+      lines = body_lines
+      run = lines.reverse.find { it in { type: "screen_test" } }
       self.screen_outcome, self.screen_reached = run.values_at(:outcome, :step) if run
+      self.refresh_times = refresh_times_in(lines)
+    end
+
+    def refresh_times_in(lines)
+      timed = lines.select { it in { type: "panel_load", temperature_dc: Integer, lut_mode: 1 | 2, refresh_ms: Integer } }
+      timed.each_with_object({}) do |load, times|
+        (times[temperature_label(load)] ||= {})["mode#{load[:lut_mode]}"] = load[:refresh_ms]
+      end.presence
+    end
+
+    def temperature_label(load)
+      celsius = load[:temperature_dc] / 10.0
+      load[:sensed] ? format("sensed %.1f C", celsius) : format("%g C", celsius)
     end
 end

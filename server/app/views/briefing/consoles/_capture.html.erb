@@ -16,7 +16,7 @@
   <div class="hint">Arm and Stop send <code>capture</code> on the config endpoint. A Go asks on its glass
     and a skyBlip Bravo on its lamp: one press on its button allows it. Only <code>full</code> records the ADS-B aircraft, and only
     <code>mode_s</code>, on a Bravo, the level of each 1090 MHz frame with the distance of its aircraft. <code>screen</code>, on a Go,
-    reads the e-paper controller's registers and drives the screen seven ways, 20 refreshes each, holding after each until a press on its button. The unit
+    reads the e-paper controller's registers, times one refresh of each waveform table it loads at each temperature, and drives the screen seven ways, 20 refreshes each, holding after each until a press on its button. The unit
     writes the capture to its flash and closes it on Stop or at power off. Fetch reads the last session of the diagnostics store, as
     <code>blip.py fetch --log diagnostics</code> does. Stop before you fetch: a session still open is
     fetched without its last record, which may be a torn write.</div>

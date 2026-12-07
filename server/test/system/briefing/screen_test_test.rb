@@ -3,6 +3,7 @@ require "application_system_test_case"
 class Briefing::ScreenTestTest < ApplicationSystemTestCase
   FINISHED = %w[
     0107b00400f15365ff1f0000921000000700010203010400
+    1d3bb00400f153659cff023cefbed2040000e20e00000000
     1f07b00400f153650314280a68019c01e81c0000cc5b0000
     2003b00400f153650008070032ef00000000000000000000
     1103b00400f15365a00f0000090000000000000000000000
@@ -65,6 +66,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       assert_equal "lighter", capture.observations["held"]["reference"]
       assert_equal "patterned", capture.observations["lilygo"]["white"]
       assert_equal "The numbers stayed grey.", capture.observations["stock"]["note"]
+      assert_equal({ "-10 C" => { "mode2" => 3810 } }, capture.refresh_times)
     end
   end
 
