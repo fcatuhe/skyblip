@@ -49,7 +49,9 @@ uint8_t partial_sequence_of(BenchDrive drive) {
         case BenchDrive::Split: return kSequencePartialRailsUp;
         case BenchDrive::Vcom:
         case BenchDrive::Lilygo: return kSequencePartialLoadedLut;
-        case BenchDrive::Stock: break;
+        case BenchDrive::Stock:
+        case BenchDrive::Reink:
+        case BenchDrive::Reink5: break;
     }
     return kSequencePartial;
 }
@@ -98,6 +100,16 @@ WaveformLoad Ssd1681::load_waveform(std::optional<int8_t> celsius, LutMode mode,
     return out;
 }
 
+void Ssd1681::run_loaded_table(LutMode mode, uint32_t now_ms) {
+    if (refreshing_) abort_refresh();
+    set_window(0, 0, kGlassWidth - 1, kGlassHeight - 1);
+    command_with(kBorderWaveform, &kBorderVcom, 1);
+    write_bank(kWriteRamPrevious);
+    write_bank(kWriteRam);
+    const bool full = mode == LutMode::Mode1;
+    activate(full ? kSequenceFullLoadedLut : kSequencePartialLoadedLut, full, now_ms, 0);
+}
+
 CrcCheck Ssd1681::check_crc_covers_lut() {
     CrcCheck out{};
     const bool before = calculate_crc(out.before);
@@ -106,8 +118,9 @@ CrcCheck Ssd1681::check_crc_covers_lut() {
     return out;
 }
 
-void Ssd1681::restore_temperature_sensor() {
+void Ssd1681::restore_stock_table() {
     command_with(kTemperatureSensorControl, &kInternalTemperatureSensor, 1);
+    (void)run_sequence(kSequenceSenseLoadMode2);
 }
 
 void Ssd1681::reset_bench() {
@@ -132,13 +145,18 @@ void Ssd1681::prepare_drive(BenchDrive drive, BottomLeftCorner undriven, uint32_
     command_with(kBorderWaveform, &kBorderVcom, 1);
 }
 
-void Ssd1681::present_drive(const ui::Canvas& canvas, BenchDrive drive, uint32_t now_ms) {
+void Ssd1681::present_drive(const ui::Canvas& canvas, BenchDrive drive, bool reink,
+                            uint32_t now_ms) {
     if (!drives(canvas)) return;
     if (refreshing_) abort_refresh();
     set_window(0, 0, kGlassWidth - 1, kGlassHeight - 1);
     command_with(kBorderWaveform, &kBorderVcom, 1);
-    write_bank(kWriteRamPrevious);
-    stage(canvas.data());
+    if (reink) {
+        write_reink_previous(canvas.data());
+    } else {
+        write_bank(kWriteRamPrevious);
+        stage(canvas.data());
+    }
     write_bank(kWriteRam);
     if (drive == BenchDrive::Vcom) {
         (void)run_sequence(kSequenceSenseLoadMode2);

@@ -55,6 +55,11 @@ module BriefingHelper
     end
   end
 
+  def screen_test_way_hint(way)
+    key = "briefing.screen_test.ways.#{way}"
+    t(key) if I18n.exists?(key)
+  end
+
   def screen_test_question_options(question)
     if question == "reference"
       { hidden: true, disabled: true, data: { screen_test_target: "reference" } }

@@ -455,8 +455,10 @@ PanelLoad panel_load() {
     value.vcom = 0x3C;
     value.lut_crc = 0xBEEF;
     value.busy_us = 1234;
+    value.refresh_ms = 3810;
     value.settled = true;
     value.answered = true;
+    value.refreshed = true;
     return value;
 }
 
@@ -470,12 +472,13 @@ PanelCrc panel_crc() {
 
 PanelVariant panel_variant() {
     PanelVariant value{};
-    value.variant = comms::ScreenTestStep::Held;
+    value.variant = comms::ScreenTestStep::Reink5;
     value.partials = 20;
     value.full_busy_ms = 2600;
     value.quickest_partial_ms = 360;
     value.slowest_partial_ms = 412;
     value.partials_busy_ms = 7400;
+    value.reink_every = 5;
     value.span_ms = 23500;
     value.completed = true;
     return value;

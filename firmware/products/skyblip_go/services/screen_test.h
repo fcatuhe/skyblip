@@ -1,6 +1,7 @@
 #ifndef SKYBLIP_PRODUCTS_SKYBLIP_GO_SERVICES_SCREEN_TEST_H
 #define SKYBLIP_PRODUCTS_SKYBLIP_GO_SERVICES_SCREEN_TEST_H
 
+#include <cstddef>
 #include <cstdint>
 
 #include "core/comms/screen_test.h"
@@ -13,8 +14,9 @@ namespace skyblip::go {
 
 class ScreenTest {
    public:
-    static constexpr int kVariants = 5;
+    static constexpr int kVariants = comms::kScreenTestDrives;
     static constexpr int kPartialsPerVariant = 20;
+    static constexpr int kSparseReinkPeriodPartials = 5;
     static constexpr uint32_t kPartialPeriodMs = 1000;
     static constexpr uint32_t kSplitRailsSettleMs = 100;
     static constexpr uint32_t kHoldCeilingMs = 10 * 60 * 1000;
@@ -46,6 +48,7 @@ class ScreenTest {
         Idle,
         Registers,
         Loads,
+        WaitLoad,
         Crc,
         Full,
         WaitFull,
@@ -57,7 +60,8 @@ class ScreenTest {
     };
 
     void read_registers(uint32_t now_ms);
-    void load_at(int temperature, uint32_t now_ms);
+    void load_at(int temperature);
+    void after_load(uint32_t now_ms);
     void check_crc(uint32_t now_ms);
     void begin_variant(Glass& glass, uint32_t now_ms);
     void after_full(uint32_t now_ms);
@@ -67,6 +71,7 @@ class ScreenTest {
     void draw(Glass& glass, int counter) const;
     uint32_t busy_ms(uint32_t now_ms) const { return now_ms - activated_ms_; }
     parts::BenchDrive drive() const { return static_cast<parts::BenchDrive>(variant_); }
+    int reink_every() const;
 
     template <class Value>
     void record(const Value& value, uint32_t now_ms) {
@@ -83,6 +88,8 @@ class ScreenTest {
     uint32_t next_partial_ms_{0};
     uint32_t held_ms_{0};
     int temperature_{0};
+    size_t mode_{0};
+    diagnostics::PanelLoad load_{};
     int variant_{0};
     int variants_done_{0};
     diagnostics::PanelVariant result_{};

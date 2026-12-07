@@ -1,6 +1,7 @@
 #include "products/skyblip_go/services/screen_test.h"
 
 #include <algorithm>
+#include <iterator>
 #include <optional>
 
 #include "products/skyblip_go/pages/screen_test.h"
@@ -8,8 +9,8 @@
 namespace skyblip::go {
 
 namespace {
-constexpr const char* kVariantNames[ScreenTest::kVariants] = {"STOCK", "HELD", "SPLIT", "VCOM",
-                                                              "LILYGO"};
+constexpr const char* kVariantNames[ScreenTest::kVariants] = {"STOCK",  "HELD",  "SPLIT", "VCOM",
+                                                              "LILYGO", "REINK", "REINK5"};
 
 constexpr parts::PanelRegister kRecordedRegisters[] = {
     parts::PanelRegister::DisplayOption, parts::PanelRegister::UserId, parts::PanelRegister::Status,
@@ -18,8 +19,8 @@ constexpr parts::PanelRegister kRecordedRegisters[] = {
 constexpr parts::LutMode kLoadedModes[] = {parts::LutMode::Mode2, parts::LutMode::Mode1};
 
 static_assert(diagnostics::kPanelRegisterBytes >= parts::kLongestPanelRegisterBytes);
-static_assert(static_cast<int>(parts::BenchDrive::Lilygo) == ScreenTest::kVariants - 1);
-static_assert(static_cast<int>(comms::ScreenTestStep::Lilygo) -
+static_assert(static_cast<int>(parts::BenchDrive::Reink5) == ScreenTest::kVariants - 1);
+static_assert(static_cast<int>(comms::ScreenTestStep::Reink5) -
                   static_cast<int>(comms::ScreenTestStep::Stock) ==
               ScreenTest::kVariants - 1);
 
@@ -47,6 +48,7 @@ void ScreenTest::start(uint32_t now_ms) {
     step_ = comms::ScreenTestStep::Electrical;
     started_ms_ = now_ms;
     temperature_ = 0;
+    mode_ = 0;
     variant_ = 0;
     variants_done_ = 0;
     result_ = diagnostics::PanelVariant{};
@@ -56,7 +58,10 @@ void ScreenTest::tick(Glass& glass, uint32_t now_ms) {
     switch (phase_) {
         case Phase::Idle: return;
         case Phase::Registers: read_registers(now_ms); return;
-        case Phase::Loads: load_at(temperature_, now_ms); return;
+        case Phase::Loads: load_at(temperature_); return;
+        case Phase::WaitLoad:
+            if (panel_->ready(now_ms)) after_load(now_ms);
+            return;
         case Phase::Crc: check_crc(now_ms); return;
         case Phase::Full: begin_variant(glass, now_ms); return;
         case Phase::WaitFull:
@@ -100,6 +105,7 @@ void ScreenTest::go_on(uint32_t now_ms) {
 
 void ScreenTest::end(diagnostics::ScreenTestOutcome outcome, uint32_t now_ms) {
     if (!running()) return;
+    if (phase_ == Phase::WaitLoad) record(load_, now_ms);
     if (phase_ >= Phase::WaitFull && !result_.completed) {
         result_.span_ms = now_ms - result_started_ms_;
         record(result_, now_ms);
@@ -126,21 +132,33 @@ void ScreenTest::read_registers(uint32_t now_ms) {
     phase_ = Phase::Loads;
 }
 
-void ScreenTest::load_at(int temperature, uint32_t now_ms) {
-    const std::optional<int8_t> celsius = celsius_of(temperature);
-    for (const parts::LutMode mode : kLoadedModes) {
-        const parts::WaveformLoad load = panel_->load_waveform(celsius, mode, context_.roles.clock);
-        diagnostics::PanelLoad value{};
-        value.temperature_dc = load.temperature_dc;
-        value.lut_mode = static_cast<uint8_t>(mode);
-        value.vcom = load.vcom;
-        value.lut_crc = load.crc;
-        value.busy_us = load.busy_us;
-        value.sensed = load.sensed;
-        value.settled = load.settled;
-        value.answered = load.answered;
-        record(value, now_ms);
-    }
+void ScreenTest::load_at(int temperature) {
+    const parts::LutMode mode = kLoadedModes[mode_];
+    const parts::WaveformLoad load =
+        panel_->load_waveform(celsius_of(temperature), mode, context_.roles.clock);
+    load_ = diagnostics::PanelLoad{};
+    load_.temperature_dc = load.temperature_dc;
+    load_.lut_mode = static_cast<uint8_t>(mode);
+    load_.vcom = load.vcom;
+    load_.lut_crc = load.crc;
+    load_.busy_us = load.busy_us;
+    load_.sensed = load.sensed;
+    load_.settled = load.settled;
+    load_.answered = load.answered;
+    activated_ms_ = context_.roles.clock.milliseconds();
+    panel_->run_loaded_table(mode, activated_ms_);
+    phase_ = Phase::WaitLoad;
+}
+
+void ScreenTest::after_load(uint32_t now_ms) {
+    const uint32_t took_ms = busy_ms(now_ms);
+    load_.refresh_ms = took_ms;
+    load_.refreshed = true;
+    load_.timed_out = took_ms >= parts::Ssd1681::kBusyTimeoutMs;
+    record(load_, now_ms);
+    phase_ = Phase::Loads;
+    if (++mode_ < std::size(kLoadedModes)) return;
+    mode_ = 0;
     if (++temperature_ == kTemperatures) phase_ = Phase::Crc;
 }
 
@@ -151,7 +169,7 @@ void ScreenTest::check_crc(uint32_t now_ms) {
     value.crc_after = check.after;
     value.answered = check.answered;
     record(value, now_ms);
-    panel_->restore_temperature_sensor();
+    panel_->restore_stock_table();
     phase_ = Phase::Full;
 }
 
@@ -159,6 +177,7 @@ void ScreenTest::begin_variant(Glass& glass, uint32_t now_ms) {
     step_ = step_of(variant_);
     result_ = diagnostics::PanelVariant{};
     result_.variant = step_;
+    result_.reink_every = static_cast<uint8_t>(reink_every());
     result_started_ms_ = now_ms;
     panel_->reset_bench();
     draw(glass, 0);
@@ -175,8 +194,10 @@ void ScreenTest::after_full(uint32_t now_ms) {
 }
 
 void ScreenTest::present_partial(Glass& glass, uint32_t now_ms) {
-    draw(glass, result_.partials + 1);
-    panel_->present_drive(glass, drive(), now_ms);
+    const int partial = result_.partials + 1;
+    draw(glass, partial);
+    const int every = reink_every();
+    panel_->present_drive(glass, drive(), every != 0 && partial % every == 0, now_ms);
     activated_ms_ = now_ms;
     next_partial_ms_ += kPartialPeriodMs;
     phase_ = Phase::WaitPartial;
@@ -205,6 +226,19 @@ void ScreenTest::finish_variant(uint32_t now_ms) {
     variants_done_++;
     held_ms_ = now_ms;
     phase_ = Phase::Hold;
+}
+
+int ScreenTest::reink_every() const {
+    switch (drive()) {
+        case parts::BenchDrive::Reink: return 1;
+        case parts::BenchDrive::Reink5: return kSparseReinkPeriodPartials;
+        case parts::BenchDrive::Stock:
+        case parts::BenchDrive::Held:
+        case parts::BenchDrive::Split:
+        case parts::BenchDrive::Vcom:
+        case parts::BenchDrive::Lilygo: break;
+    }
+    return 0;
 }
 
 void ScreenTest::draw(Glass& glass, int counter) const {

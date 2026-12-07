@@ -392,9 +392,12 @@ struct PanelLoad {
     uint8_t vcom{0};
     uint16_t lut_crc{0};
     uint32_t busy_us{0};
+    uint32_t refresh_ms{0};
     bool sensed{false};
     bool settled{false};
     bool answered{false};
+    bool refreshed{false};
+    bool timed_out{false};
 };
 
 struct PanelCrc {
@@ -410,6 +413,7 @@ struct PanelVariant {
     uint32_t quickest_partial_ms{0};
     uint32_t slowest_partial_ms{0};
     uint32_t partials_busy_ms{0};
+    uint8_t reink_every{0};
     uint32_t span_ms{0};
     bool completed{false};
     bool timed_out{false};

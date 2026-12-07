@@ -42,6 +42,19 @@ class Admin::CapturesControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr td", text: "alarm at held; stock grey"
   end
 
+  test "a screen test is listed with how long one refresh of each loaded table took, per temperature and mode" do
+    Capture.create!(device: "go-00012a", profile: "screen", body: capture_body(profile: "screen", panel_loads: timed_panel_loads))
+
+    get admin_captures_path
+
+    assert_select "tbody tr td details summary", text: "mode 1 2600 to 3810 ms, mode 2 500 to 520 ms"
+    assert_select "tbody tr td details table thead th", text: "Mode 1"
+    assert_select "tbody tr td details table tbody tr" do |rows|
+      assert_equal [ [ "-10 C", "3810", "520" ], [ "50 C", "2600", "500" ], [ "sensed 23.1 C", "2900", "500" ] ],
+        rows.map { |row| row.element_children.map(&:text) }
+    end
+  end
+
   test "a download sends the gzipped capture, and says who read it" do
     capture = Capture.create!(device: "go-00012a", profile: "full", body: capture_body(profile: "full"))
 

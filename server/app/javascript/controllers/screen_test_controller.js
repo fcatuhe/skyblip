@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { joinFleet } from "#skyblip/fleet"
 import { drawSending, sendLastCapture } from "controllers/briefing/capture_send"
 import { inSection } from "controllers/briefing/notices"
-import { answersIn, furthest, nextAction, sayAction, sayUnderWay, waysShown } from "controllers/briefing/screen_test"
+import { UNCOUNTED_DRIVES, answersIn, furthest, nextAction, sayAction, sayUnderWay, wayOnGlass, waysShown } from "controllers/briefing/screen_test"
 import { say, sayNotice } from "controllers/briefing/words"
 
 const GOOD_NOTICES = new Set(["capture_stopped"])
@@ -18,6 +18,7 @@ export default class extends Controller {
     this.watched = false
     this.reached = null
     this.reference = false
+    this.drives = UNCOUNTED_DRIVES
     this.sending = null
     this.session = joinFleet(() => this.render())
     this.fleet = this.session.fleet
@@ -38,6 +39,7 @@ export default class extends Controller {
     this.watched = false
     this.reached = null
     this.reference = false
+    this.drives = UNCOUNTED_DRIVES
     this.sending = null
     this.unit.updater.orderCapture("screen")
   }
@@ -70,6 +72,7 @@ export default class extends Controller {
     this.watched = this.watched || Boolean(step)
     this.reached = step === "electrical" ? null : furthest(this.reached, step)
     this.reference = state.status.screenReference || (step !== "electrical" && this.reference)
+    if (step) this.drives = state.status.screenDrives ?? UNCOUNTED_DRIVES
     const ended = this.watched && !step
     const armed = !ended && !step && state.capture.armed
     const starting = !ended && !step && ((this.started && state.notice?.key === "screen_test_armed") || (armed && state.capture.profile === "screen"))
@@ -78,7 +81,7 @@ export default class extends Controller {
     const sent = this.sending?.good === true
     const shown = waysShown(step, ended, this.reached)
     const answers = answersIn(this.panelTarget, shown)
-    const next = nextAction({ asking: this.#asking(state), ended, sent, step, starting, other, reached: this.reached, answers, reference: this.reference })
+    const next = nextAction({ asking: this.#asking(state), ended, sent, step, starting, other, reached: this.reached, answers, reference: this.reference, drives: this.drives })
     const idle = state.phase === "ready" && state.status.flight !== "airborne" && !state.refusedOnDevice
     this.startTarget.hidden = busy || (ended && !sent)
     this.startTarget.disabled = !idle
@@ -101,6 +104,7 @@ export default class extends Controller {
   #ways(step, shown, next) {
     for (const way of this.wayTargets) {
       way.hidden = !shown.includes(way.dataset.way)
+      way.querySelector(":scope > legend").textContent = wayOnGlass(way.dataset.way, this.drives)
       way.classList.toggle("is-current", way.dataset.way === step)
     }
     for (const question of this.referenceTargets) {

@@ -1,5 +1,8 @@
 <fieldset class="unit-screen-way" data-screen-test-target="way" data-way="<%= way %>" hidden>
   <legend><%= legend %></legend>
+  <% if (hint = screen_test_way_hint(way)) %>
+    <p class="field-hint"><%= hint %></p>
+  <% end %>
   <% screen_test_questions(way).each do |question, field, answers| %>
     <%= tag.fieldset class: "unit-screen-question", **screen_test_question_options(question) do %>
       <legend><%= t("briefing.screen_test.questions.#{question}") %></legend>

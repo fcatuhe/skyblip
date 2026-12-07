@@ -96,6 +96,35 @@ class CaptureTest < ActiveSupport::TestCase
     assert Capture.new(device: "go-00012a", profile: "screen", scores: { "stock" => "grey", "held" => "black" }, body: held).valid?
   end
 
+  test "a screen test that ran the seven drives keeps the scores and answers of both re-ink drives" do
+    body = capture_body(profile: "screen", screen_test: { outcome: "finished", step: "reink5", variants: 7 })
+    capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "reink" => "black", "reink5" => "grey" },
+      observations: { "reink5" => { "first" => "black", "trend" => "lighter" } }, body:)
+
+    assert_equal [ "finished", "reink5" ], capture.reload.values_at(:screen_outcome, :screen_reached)
+    assert_equal({ "reink" => "black", "reink5" => "grey" }, capture.scores)
+  end
+
+  test "a test from a Go that runs five drives refuses a score for a re-ink drive it never showed" do
+    body = capture_body(profile: "screen", screen_test: { outcome: "finished", step: "lilygo", variants: 5 })
+
+    assert_not Capture.new(device: "go-00012a", profile: "screen", scores: { "reink" => "black" }, body:).valid?
+    assert Capture.new(device: "go-00012a", profile: "screen", scores: { "lilygo" => "black" }, body:).valid?
+  end
+
+  test "a screen test keeps how long one refresh of each loaded table took, per temperature and mode" do
+    capture = Capture.create!(device: "go-00012a", profile: "screen", body: capture_body(profile: "screen", panel_loads: timed_panel_loads))
+
+    assert_equal({ "-10 C" => { "mode1" => 3810, "mode2" => 520 }, "50 C" => { "mode1" => 2600, "mode2" => 500 },
+                   "sensed 23.1 C" => { "mode1" => 2900, "mode2" => 500 } }, capture.reload.refresh_times)
+  end
+
+  test "a screen test from firmware that times no refresh keeps no refresh times" do
+    loads = timed_panel_loads.map { it.except(:refresh_ms) }
+
+    assert_nil Capture.create!(device: "go-00012a", profile: "screen", body: capture_body(profile: "screen", panel_loads: loads)).refresh_times
+  end
+
   test "a body that is not a gzipped capture session, or names another profile, is refused" do
     assert_not Capture.new(device: "go-00012a", profile: "full", body: "not gzip").valid?
     assert_not Capture.new(device: "go-00012a", profile: "full", body: capture_body(profile: "full", note_type: "flight")).valid?

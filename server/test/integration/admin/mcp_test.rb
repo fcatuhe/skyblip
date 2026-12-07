@@ -130,6 +130,16 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
       facts.values_at("scores", "observations")
   end
 
+  test "get_capture gives how long one refresh of each table a screen test loaded took, per temperature and mode" do
+    token = connect(client_id: CLAUDE_CODE).fetch("access_token")
+    capture = Capture.create!(device: "go-00012a", profile: "screen", body: capture_body(profile: "screen", panel_loads: timed_panel_loads))
+
+    facts = JSON.parse(call_tool("get_capture", { capture_id: capture.id }, token:))
+
+    assert_equal({ "mode1" => 3810, "mode2" => 520 }, facts.dig("refresh_times", "-10 C"))
+    assert_equal({ "mode1" => 2900, "mode2" => 500 }, facts.dig("refresh_times", "sensed 23.1 C"))
+  end
+
   test "get_insights reads the numbers for the period and the one before" do
     insights = JSON.parse(call_tool("get_insights", { days: 30 }, token: connect(client_id: CLAUDE_CODE).fetch("access_token")))
 

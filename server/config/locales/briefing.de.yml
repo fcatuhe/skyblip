@@ -160,9 +160,9 @@ de:
       screen_running: "Der Bildschirmtest läuft, Start: %{since}. Halten Sie das Gerät still."
     screen_test:
       title: "Bildschirmtest"
-      row: "Fünf Arten, Schwarz anzusteuern"
+      row: "Arten, Schwarz anzusteuern"
       back: "Zurück zur Diagnose"
-      hint: "Der Bildschirmtest prüft, wie der Bildschirm Schwarz hält. Das Gerät liest die Einstellungen seines Bildschirms und steuert dann einen schwarzen Block auf fünf Arten an, je 20 Aktualisierungen. Beobachten Sie den Bildschirm bei jeder Art ab der ersten Aktualisierung. Wenn er 20 und PRESS zeigt, beantworten Sie hier die Fragen zu dieser Art und drücken Sie dann die Taste am Gerät für die nächste Art. Senden Sie den Test nach der fünften Art. Er zeichnet weder Position noch Verkehr auf."
+      hint: "Der Bildschirmtest prüft, wie der Bildschirm Schwarz hält. Zuerst liest das Gerät die Einstellungen des Bildschirms. Dabei blinkt der Bildschirm etwa 40 Sekunden lang schwarz und weiß. Das ist normal. Dann steuert das Gerät einen schwarzen Block auf mehrere Arten an, je 20 Aktualisierungen. Beobachten Sie den Bildschirm bei jeder Art ab der ersten Aktualisierung. Wenn er 20 und PRESS zeigt, beantworten Sie hier die Fragen zu dieser Art und drücken Sie dann die Taste am Gerät für die nächste Art. Senden Sie den Test nach der letzten Art. Er zeichnet weder Position noch Verkehr auf."
       start: "Bildschirmtest starten"
       stop: "Bildschirmtest stoppen"
       stop_capture: "Aufzeichnung stoppen"
@@ -170,7 +170,7 @@ de:
         start: "Starten Sie den Test und drücken Sie dann die Taste am Gerät, um ihn zu erlauben."
         confirm_start: "Drücken Sie die Taste am Gerät, um den Test zu starten."
         confirm_stop: "Drücken Sie die Taste am Gerät, um den Test zu stoppen."
-        wait: "Das Gerät liest die Einstellungen des Bildschirms. Der Bildschirm ändert sich noch nicht. Halten Sie das Gerät still."
+        wait: "Das Gerät liest die Einstellungen des Bildschirms. Dabei blinkt der Bildschirm etwa 40 Sekunden lang schwarz und weiß. Das ist normal. Halten Sie das Gerät still."
         other: "Auf dem Gerät läuft eine Aufzeichnung. Stoppen Sie sie und starten Sie dann den Bildschirmtest."
         watch: "Jetzt auf dem Bildschirm: %{way}. Beobachten Sie ihn ab der ersten Aktualisierung. Wenn der Bildschirm 20 und PRESS zeigt, antworten Sie unten."
         press: "Sobald der Bildschirm PRESS zeigt, drücken Sie die Taste am Gerät für die nächste Art, %{following}."
@@ -181,6 +181,9 @@ de:
         stopped_answer: "Der Bildschirmtest hat bei %{way} aufgehört. Antworten Sie zu den gezeigten Arten und senden Sie ihn dann."
         stopped_send: "Der Bildschirmtest hat bei %{way} aufgehört. Senden Sie ihn."
         stopped_before: "Der Bildschirmtest hat vor der ersten Art aufgehört. Senden Sie ihn."
+      ways:
+        reink: "Jede Aktualisierung färbt jedes Pixel neu ein."
+        reink5: "Jede 5. Aktualisierung färbt jedes Pixel neu ein."
       under_way:
         watch: "Antworten Sie, wenn der Bildschirm 20 und PRESS zeigt."
       questions:

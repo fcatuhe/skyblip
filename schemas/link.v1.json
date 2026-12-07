@@ -70,7 +70,8 @@
         {"name": "charged", "number": 14, "type": "boolean"},
         {"name": "screen_test", "number": 15, "type": "enum", "enum": "screen_test"},
         {"name": "aircraft_revision", "number": 16, "type": "unsigned"},
-        {"name": "screen_reference", "number": 17, "type": "boolean"}
+        {"name": "screen_reference", "number": 17, "type": "boolean"},
+        {"name": "screen_drives", "number": 18, "type": "unsigned"}
       ]
     },
     {
@@ -913,7 +914,9 @@
       {"name": "held", "code": 3, "mirrors": "Held"},
       {"name": "split", "code": 4, "mirrors": "Split"},
       {"name": "vcom", "code": 5, "mirrors": "Vcom"},
-      {"name": "lilygo", "code": 6, "mirrors": "Lilygo"}
+      {"name": "lilygo", "code": 6, "mirrors": "Lilygo"},
+      {"name": "reink", "code": 7, "mirrors": "Reink"},
+      {"name": "reink5", "code": 8, "mirrors": "Reink5"}
     ]}
   }
 }

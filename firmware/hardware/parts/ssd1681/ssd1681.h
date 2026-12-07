@@ -36,7 +36,7 @@ constexpr size_t kLongestPanelRegisterBytes = kPanelIdBytes2d;
 
 enum class LutMode : uint8_t { Mode1 = 1, Mode2 = 2 };
 
-enum class BenchDrive : uint8_t { Stock, Held, Split, Vcom, Lilygo };
+enum class BenchDrive : uint8_t { Stock, Held, Split, Vcom, Lilygo, Reink, Reink5 };
 
 struct BottomLeftCorner {
     int right_x{0};
@@ -105,11 +105,12 @@ class Ssd1681 : public ports::Display {
     bool read_register(PanelRegister which, uint8_t* out);
     WaveformLoad load_waveform(std::optional<int8_t> celsius, LutMode mode,
                                const ports::Clock& clock);
+    void run_loaded_table(LutMode mode, uint32_t now_ms);
     CrcCheck check_crc_covers_lut();
-    void restore_temperature_sensor();
+    void restore_stock_table();
     void reset_bench();
     void prepare_drive(BenchDrive drive, BottomLeftCorner undriven, uint32_t now_ms);
-    void present_drive(const ui::Canvas& canvas, BenchDrive drive, uint32_t now_ms);
+    void present_drive(const ui::Canvas& canvas, BenchDrive drive, bool reink, uint32_t now_ms);
     void finish_drive(BenchDrive drive, uint32_t now_ms);
 
     bool refreshing() const { return refreshing_; }
@@ -140,6 +141,7 @@ class Ssd1681 : public ports::Display {
     void send(const uint8_t* bytes, size_t count);
     void stage(const uint8_t* canvas_bytes);
     void invert_shadow();
+    void write_reink_previous(const uint8_t* canvas_bytes);
     void set_window(int x0, int y0, int x1, int y1);
     void scan_gates(int gates);
     int first_gate_under(BottomLeftCorner corner) const;

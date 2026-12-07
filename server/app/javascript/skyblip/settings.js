@@ -49,6 +49,7 @@ export function statusOf(reply) {
     noTx: reply.no_tx ?? null,
     screenTest: reply.screen_test ?? null,
     screenReference: reply.screen_reference === true,
+    screenDrives: reply.screen_drives ?? null,
   };
 }
 

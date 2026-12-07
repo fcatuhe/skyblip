@@ -34,6 +34,7 @@ UNITS = {
     "Fixes": "fixes",
     "Records": "records",
     "Reports": "reports of the aircraft's own",
+    "Partials": "partial refreshes",
     "Bpm": "beats per minute",
 }
 
