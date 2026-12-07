@@ -328,3 +328,27 @@ TEST_CASE("screen test: a hold nobody answers goes on by itself after ten minute
     rig.run_seconds(10);
     CHECK(rig.state.screen_test == comms::ScreenTestStep::Held);
 }
+
+TEST_CASE(
+    "screen test: each drive paints the reference square on its full refresh only, and the glass "
+    "scans all 200 gates while a drive holds and once the test ends") {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    run_to_the_hold(rig);
+    const auto stock = rig.chip.gate_drives;
+    CHECK(rig.chip.scanned_gates == 200);
+    CHECK(rig.chip.framebuffer().get_pixel(go::kScreenTestReferenceX + 2,
+                                           go::kScreenTestReferenceY + 2));
+
+    rig.press();
+    run_to_the_hold(rig);
+
+    const size_t square = go::kScreenTestReferenceY + 2;
+    const size_t block = go::kScreenTestBlockY + 2;
+    CHECK(rig.chip.gate_drives[square] == stock[square] + 1);
+    CHECK(rig.chip.gate_drives[block] == stock[block] + 1 + go::ScreenTest::kPartialsPerVariant);
+    CHECK(rig.chip.scanned_gates == 200);
+
+    run_to_the_end(rig);
+    CHECK(rig.chip.scanned_gates == 200);
+}

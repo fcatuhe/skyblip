@@ -69,7 +69,8 @@
         {"name": "own_flarm", "number": 13, "type": "unsigned"},
         {"name": "charged", "number": 14, "type": "boolean"},
         {"name": "screen_test", "number": 15, "type": "enum", "enum": "screen_test"},
-        {"name": "aircraft_revision", "number": 16, "type": "unsigned"}
+        {"name": "aircraft_revision", "number": 16, "type": "unsigned"},
+        {"name": "screen_reference", "number": 17, "type": "boolean"}
       ]
     },
     {

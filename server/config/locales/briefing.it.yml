@@ -189,6 +189,7 @@ it:
         score: "A 20, il blocco"
         numbers: "Le cifre"
         white: "Il bianco intorno al blocco"
+        reference: "Il quadratino, mai aggiornato, rispetto al blocco"
         note: "Cos'altro hai visto? (facoltativo)"
       answers:
         first:
@@ -212,8 +213,12 @@ it:
           clean: "Bianco pulito"
           grey: "Grigio"
           patterned: "Con un motivo (scacchiera, puntini)"
+        reference:
+          same: "Altrettanto nero"
+          lighter: "Più chiaro"
+          darker: "Più scuro"
       send: "Invia il test dello schermo"
-      send_hint: "Rispondi alle cinque domande di ogni modo per inviarlo. Non contiene posizioni né traffico. Lo conserviamo per %{run}, poi lo eliminiamo."
+      send_hint: "Rispondi alle domande di ogni modo per inviarlo. Non contiene posizioni né traffico. Lo conserviamo per %{run}, poi lo eliminiamo."
     report:
       title: Invia una segnalazione
       hint: "Invia a skyBlip i contatori del dispositivo, senza posizione né indirizzo. Usalo quando il dispositivo non funziona bene."

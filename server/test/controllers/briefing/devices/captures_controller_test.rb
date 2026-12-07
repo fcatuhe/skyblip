@@ -28,13 +28,14 @@ class Briefing::Devices::CapturesControllerTest < ActionDispatch::IntegrationTes
   test "what the pilot saw on each way travels with the screen test, and a question it does not ask, greyed among them, is dropped" do
     post briefing_device_captures_path(device_slug: "go-00012a"),
       params: { capture: { profile: "screen", scores: { vcom: "black" },
-        observations: { vcom: { first: "grey", trend: "same", numbers: "missing", white: "clean", note: "The numbers never showed.",
+        observations: { vcom: { first: "grey", trend: "same", numbers: "missing", white: "clean", reference: "darker",
+                                note: "The numbers never showed.",
                                 greyed: "yes", colour: "pink" } },
         body: gzipped(capture_body(profile: "screen")) } }
 
     assert_response :created
     assert_equal({ "vcom" => { "first" => "grey", "trend" => "same", "numbers" => "missing", "white" => "clean",
-                               "note" => "The numbers never showed." } }, Capture.sole.observations)
+                               "reference" => "darker", "note" => "The numbers never showed." } }, Capture.sole.observations)
   end
 
   test "a body that is no capture session is refused, and nothing is kept" do

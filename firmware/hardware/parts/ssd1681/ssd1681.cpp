@@ -169,10 +169,7 @@ void Ssd1681::initialise_panel() {
     command(kSoftwareReset);
     wait_busy();
 
-    command(kDriverOutputControl);
-    data(0xC7);
-    data(0x00);
-    data(0x00);
+    scan_gates(kGlassHeight);
 
     command(kDataEntryMode);
     data(0x03);
@@ -246,6 +243,14 @@ void Ssd1681::set_window(int x0, int y0, int x1, int y1) {
     data(static_cast<uint8_t>(y0 >> 8));
     data(static_cast<uint8_t>(y1));
     data(static_cast<uint8_t>(y1 >> 8));
+}
+
+void Ssd1681::scan_gates(int gates) {
+    const int last = gates - 1;
+    command(kDriverOutputControl);
+    data(static_cast<uint8_t>(last));
+    data(static_cast<uint8_t>(last >> 8));
+    data(0x00);
 }
 
 void Ssd1681::set_cursor(int x, int y) {

@@ -38,6 +38,11 @@ enum class LutMode : uint8_t { Mode1 = 1, Mode2 = 2 };
 
 enum class BenchDrive : uint8_t { Stock, Held, Split, Vcom, Lilygo };
 
+struct BottomLeftCorner {
+    int right_x{0};
+    int top_y{0};
+};
+
 struct WaveformLoad {
     int16_t temperature_dc{0};
     uint32_t busy_us{0};
@@ -103,7 +108,7 @@ class Ssd1681 : public ports::Display {
     CrcCheck check_crc_covers_lut();
     void restore_temperature_sensor();
     void reset_bench();
-    void prepare_drive(BenchDrive drive, uint32_t now_ms);
+    void prepare_drive(BenchDrive drive, BottomLeftCorner undriven, uint32_t now_ms);
     void present_drive(const ui::Canvas& canvas, BenchDrive drive, uint32_t now_ms);
     void finish_drive(BenchDrive drive, uint32_t now_ms);
 
@@ -136,6 +141,8 @@ class Ssd1681 : public ports::Display {
     void stage(const uint8_t* canvas_bytes);
     void invert_shadow();
     void set_window(int x0, int y0, int x1, int y1);
+    void scan_gates(int gates);
+    int first_gate_under(BottomLeftCorner corner) const;
     void set_cursor(int x, int y);
     bool wait_busy(uint32_t max_spins = 200000);
 

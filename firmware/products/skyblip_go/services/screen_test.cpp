@@ -34,6 +34,9 @@ std::optional<int8_t> celsius_of(int temperature) {
                                temperature * ScreenTest::kLoadStepCelsius);
 }
 
+constexpr parts::BottomLeftCorner kReference{kScreenTestReferenceX + kScreenTestReferenceSide - 1,
+                                             kScreenTestReferenceY};
+
 bool reached(uint32_t now_ms, uint32_t at_ms) { return static_cast<int32_t>(now_ms - at_ms) >= 0; }
 }
 
@@ -166,7 +169,7 @@ void ScreenTest::begin_variant(Glass& glass, uint32_t now_ms) {
 
 void ScreenTest::after_full(uint32_t now_ms) {
     result_.full_busy_ms = busy_ms(now_ms);
-    panel_->prepare_drive(drive(), now_ms);
+    panel_->prepare_drive(drive(), kReference, now_ms);
     next_partial_ms_ = now_ms + kPartialPeriodMs;
     phase_ = drive() == parts::BenchDrive::Split ? Phase::WaitRails : Phase::Partial;
 }

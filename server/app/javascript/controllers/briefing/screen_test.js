@@ -2,6 +2,7 @@ import { say } from "controllers/briefing/words"
 
 export const SCREEN_WAYS = ["stock", "held", "split", "vcom", "lilygo"]
 const ASKED = ["first", "trend", "numbers", "white"]
+const REFERENCE = "reference"
 
 export function wayOnGlass(way) {
   return `${SCREEN_WAYS.indexOf(way) + 1}/${SCREEN_WAYS.length} ${way.toUpperCase()}`
@@ -16,14 +17,14 @@ export function waysShown(step, ended, reached) {
   return SCREEN_WAYS.slice(0, SCREEN_WAYS.indexOf(last) + 1)
 }
 
-export function nextAction({ asking, ended, sent, step, starting, other, reached, answers }) {
+export function nextAction({ asking, ended, sent, step, starting, other, reached, answers, reference = false }) {
   if (asking) return { key: asking }
   if (ended && sent) return { key: "sent" }
-  if (ended) return endedAction(reached, answeredAll(answers, waysShown(step, ended, reached)))
+  if (ended) return endedAction(reached, answeredAll(answers, waysShown(step, ended, reached), reference))
   if (step === "electrical" || (!step && starting)) return { key: "wait" }
   if (other) return { key: "other" }
   if (!SCREEN_WAYS.includes(step)) return { key: "start" }
-  if (!answeredWay(answers, step)) return { key: "watch", way: step }
+  if (!answeredWay(answers, step, reference)) return { key: "watch", way: step }
   const following = SCREEN_WAYS[SCREEN_WAYS.indexOf(step) + 1]
   return following ? { key: "press", way: step, following } : { key: "press_end", way: step }
 }
@@ -53,16 +54,17 @@ export function answersIn(form, ways = SCREEN_WAYS) {
   for (const way of ways) {
     const score = data.get(`scores[${way}]`)
     if (score) scores[way] = score
-    const seen = Object.fromEntries([...ASKED, "note"].map(question => [question, data.get(`observations[${way}][${question}]`)]).filter(([, answer]) => answer))
+    const seen = Object.fromEntries([...ASKED, REFERENCE, "note"].map(question => [question, data.get(`observations[${way}][${question}]`)]).filter(([, answer]) => answer))
     if (Object.keys(seen).length > 0) observations[way] = seen
   }
   return { scores, observations }
 }
 
-export function answeredAll(answers, ways) {
-  return ways.every(way => answeredWay(answers, way))
+export function answeredAll(answers, ways, reference = false) {
+  return ways.every(way => answeredWay(answers, way, reference))
 }
 
-function answeredWay({ scores, observations }, way) {
-  return Boolean(scores[way]) && ASKED.every(question => observations[way]?.[question])
+function answeredWay({ scores, observations }, way, reference) {
+  const asked = reference ? [...ASKED, REFERENCE] : ASKED
+  return Boolean(scores[way]) && asked.every(question => observations[way]?.[question])
 }

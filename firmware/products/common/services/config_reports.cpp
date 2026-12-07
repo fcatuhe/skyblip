@@ -60,6 +60,8 @@ int ConfigService::format_status(uint8_t* out, int capacity, std::optional<uint3
     if (screen_test_ != comms::ScreenTestStep::None)
         writer.add_code(link::status_key::kScreenTest, screen_test_);
     if (revision) writer.add_unsigned(link::status_key::kAircraftRevision, *revision);
+    if (screen_test_ != comms::ScreenTestStep::None)
+        writer.add_boolean(link::status_key::kScreenReference, true);
     return writer.finish();
 }
 

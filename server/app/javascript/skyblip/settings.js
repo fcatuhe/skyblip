@@ -48,6 +48,7 @@ export function statusOf(reply) {
     ownFlarm: reply.own_flarm === undefined ? null : hexText(reply.own_flarm),
     noTx: reply.no_tx ?? null,
     screenTest: reply.screen_test ?? null,
+    screenReference: reply.screen_reference === true,
   };
 }
 
