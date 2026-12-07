@@ -4,14 +4,14 @@ nav_title: "Tango"
 slug: tango
 share_image: tango
 description: "Empareja un Go y un Bravo para ver el tráfico ADS-L, FLARM y ADS-B en un solo radar. El Go sigue transmitiendo tu posición en ADS-L."
-updated_on: "2026-12-06"
+updated_on: "2026-12-07"
 ---
 
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
   <h1>Añade el tráfico ADS-B al radar de tu Go</h1>
-  <p class="page-hero-subtitle">Un Go y un Bravo forman un Tango. El Go transmite tu posición en ADS-L y muestra el tráfico ADS-L y FLARM. Bravo detecta transpondedores Mode S y ADS-B y envía el tráfico ADS-B al Go por Bluetooth. El Go muestra el tráfico ADS-B junto al tráfico ADS-L y FLARM en un mismo radar. De las aeronaves que solo tienen Mode&nbsp;S, muestra la altitud.</p>
+  <p class="page-hero-subtitle">Un Go y un Bravo forman un Tango. El Go transmite tu posición en ADS-L y muestra el tráfico ADS-L y FLARM. Bravo detecta transpondedores Mode S y ADS-B y envía el tráfico ADS-B al Go por Bluetooth. El Go muestra el tráfico ADS-B junto al tráfico ADS-L y FLARM en un mismo radar. De las aeronaves que solo tienen Mode&nbsp;S, el Go muestra la altitud y envía la de una de ellas a una aplicación de navegación compatible.</p>
   <figure class="pair">
     <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, un LilyGO T-Echo blanco con antena y el radar de tráfico en la pantalla." %>
     <span class="pair-plus" aria-hidden="true">+</span>
@@ -24,9 +24,9 @@ updated_on: "2026-12-06"
   <h2 class="section-title">Tres tipos de tráfico en un solo radar</h2>
   <p>En la misma pantalla ves el planeador equipado con FLARM, el ultraligero que transmite en ADS-L y el avión que transmite en ADS-B. Puede ser un avión reciente o uno más antiguo con una cabina digital conectada a un emisor ADS-B o con un transpondedor ADS-B nuevo. Cerca de un aeródromo también ves aviones de línea y reactores ejecutivos que transmiten en ADS-B.</p>
   <%= render "shared/who_sees_you" %>
-  <p>La mayoría de las avionetas lleva un transpondedor Mode&nbsp;S sin ADS-B. No envía posición, así que el Go no puede situarlas en el radar. Bravo envía su altitud al Go, que muestra hasta dos de ellas en la esquina superior derecha del radar cuando están a menos de 2000&nbsp;ft de tu altitud. No activan ninguna alerta y nunca llegan a tu aplicación de navegación. <span class="mono">MODE S</span>, en el menú <span class="mono">SETUP</span> del Go, las desactiva.</p>
+  <p>La mayoría de las avionetas lleva un transpondedor Mode&nbsp;S sin ADS-B. Envía la altitud, pero no la posición. El Go muestra hasta dos de ellas en la esquina superior derecha del radar si la diferencia con tu altitud no supera los 2000&nbsp;ft. Aproximadamente una vez por segundo, el Go envía la altitud de la que vuela más cerca de tu nivel a una aplicación de navegación compatible por Bluetooth. La aplicación no recibe ninguna dirección ni distancia medida. El Go indica siempre 4&nbsp;NM (7,4&nbsp;km), aunque la aeronave puede estar mucho más cerca. Estas aeronaves no activan ninguna alerta. <span class="mono">MODE S</span>, en el menú <span class="mono">SETUP</span>, las oculta solo en la pantalla del Go.</p>
   <%= render "shared/tango" %>
-  <p>El Go sigue transmitiendo tu posición solo en ADS-L. Conecta tu aplicación de navegación al Go para ver todo el tráfico, salvo el Mode&nbsp;S. Bravo ocupa una conexión Bluetooth del Go. Te quedan dos para tus dispositivos.</p>
+  <p>El Go sigue transmitiendo tu posición solo en ADS-L. Conecta tu aplicación de navegación al Go para ver todo el tráfico. Bravo ocupa una conexión Bluetooth del Go. Te quedan dos para tus dispositivos.</p>
 </section>
 
 <section id="alarm" class="band">

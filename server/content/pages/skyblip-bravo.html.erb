@@ -8,7 +8,7 @@ product:
   low_price: "52.15"
   currency: EUR
   image: pages/skyblip-bravo/seeed-x1.avif
-description: "Bravo detects Mode S and ADS-B transponders. It sends ADS-B traffic to your navigation app or to Go's radar."
+description: "Bravo sends ADS-B positions and Mode S altitudes to a compatible navigation app over Bluetooth or to a paired Go."
 updated_on: "2026-12-07"
 ---
 
@@ -26,7 +26,7 @@ updated_on: "2026-12-07"
 <section id="status" class="band band--tint">
   <h2 class="section-title">See aircraft you already fly alongside</h2>
   <p>Bravo sees newer aircraft fitted with ADS-B and older aircraft upgraded with a glass cockpit connected to an ADS-B transmitter or with a new ADS-B transponder. Near an airfield or airport, you also see airliners, business jets and helicopters that transmit ADS-B.</p>
-  <p>Bravo also detects Mode S transponders without ADS-B. They give no position, only their altitude. A paired Go shows that altitude in the corner of its radar. Bravo receives these signals directly on board at 1090 MHz, without a ground station. It doesn&rsquo;t receive ADS-L or FLARM. It doesn&rsquo;t transmit your position.</p>
+  <p>Bravo also detects Mode S transponders without ADS-B. They send altitude, not position. A paired Go shows that altitude in the corner of its radar. On its own, Bravo sends one such aircraft&rsquo;s altitude to a compatible navigation app over Bluetooth. Bravo receives these signals on board at 1090 MHz, without a ground station. It doesn&rsquo;t receive ADS-L or FLARM or transmit your position.</p>
   <p>Bravo is an uncertified aid to visual lookout.</p>
 </section>
 
@@ -48,7 +48,7 @@ updated_on: "2026-12-07"
     </details>
     <details>
       <summary>What about aircraft with Mode S but no ADS-B?</summary>
-      <p>Bravo detects them, but a Mode S reply carries no position, only an altitude. Bravo sends that altitude to a paired Go. Go shows up to two of these aircraft within 2,000&nbsp;ft of your altitude in the top-right corner of its radar, as above, level or below you, and lists them first in Nearby with the letter S. They trigger no alarm and never reach your navigation app. <span class="mono">MODE S</span> in Go&rsquo;s <span class="mono">SETUP</span> menu turns them off.</p>
+      <p>A Mode S reply carries altitude, not position. Bravo on its own or a paired Go reports one aircraft at a time to a compatible navigation app: the one nearest your altitude within 2,000&nbsp;ft. Set your aircraft&rsquo;s ADS-B address first to keep your own transponder out. The report uses FLARM&rsquo;s format and gives the other aircraft&rsquo;s altitude relative to you, without direction. The reported distance is always 4&nbsp;NM (7.4&nbsp;km). Bravo does not measure it, and the aircraft can be much closer. A paired Go shows up to two in the radar&rsquo;s top-right corner and lists them first in Nearby with the letter S. They trigger no alarm. <span class="mono">MODE S</span> in <span class="mono">SETUP</span> hides them on Go&rsquo;s screen only.</p>
     </details>
     <details>
       <summary>Can one box without a screen do ADS-L and FLARM too?</summary>

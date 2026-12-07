@@ -68,7 +68,7 @@ en:
         all: "All"
         to_scale: "To scale"
       mode_s: "Mode S"
-      mode_s_hint: "Shows the transponders your Bravo hears that send no position, by their height, on the radar and the nearby page."
+      mode_s_hint: "Shows Mode S altitudes on Go's radar and Nearby page. A compatible navigation app still receives Mode S traffic when this is off."
       aircraft: Aircraft
       units: Units
       unit_names:

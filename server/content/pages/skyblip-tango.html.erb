@@ -4,14 +4,14 @@ nav_title: Tango
 slug: tango
 share_image: tango
 description: "Pair a Go and a Bravo to see ADS-L, FLARM and ADS-B traffic on one radar. Go keeps transmitting your position in ADS-L."
-updated_on: "2026-12-06"
+updated_on: "2026-12-07"
 ---
 
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
   <h1>Add ADS-B traffic to your Go&rsquo;s radar</h1>
-  <p class="page-hero-subtitle">A Go and a Bravo make a Tango. Go transmits your position in ADS-L and shows ADS-L and FLARM traffic. Bravo detects Mode S and ADS-B transponders and sends ADS-B traffic to Go over Bluetooth. Go shows ADS-B traffic alongside ADS-L and FLARM traffic on the same radar. For aircraft with Mode&nbsp;S alone, Go shows their altitude.</p>
+  <p class="page-hero-subtitle">A Go and a Bravo make a Tango. Go transmits your position in ADS-L and shows ADS-L and FLARM traffic. Bravo detects Mode S and ADS-B transponders and sends ADS-B traffic to Go over Bluetooth. Go shows ADS-B traffic alongside ADS-L and FLARM traffic on the same radar. For aircraft with Mode&nbsp;S alone, Go shows their altitude and sends one aircraft&rsquo;s altitude to a compatible navigation app.</p>
   <figure class="pair">
     <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, a white LilyGO T-Echo with an antenna and traffic radar on its screen." %>
     <span class="pair-plus" aria-hidden="true">+</span>
@@ -24,9 +24,9 @@ updated_on: "2026-12-06"
   <h2 class="section-title">Three types of traffic on one radar</h2>
   <p>On the same screen, see the glider fitted with FLARM, the microlight transmitting ADS-L and the aeroplane transmitting ADS-B. It could be a newer aeroplane or an older one upgraded with a glass cockpit connected to an ADS-B transmitter or with a new ADS-B transponder. Near an airfield you also see airliners and business jets transmitting ADS-B.</p>
   <%= render "shared/who_sees_you" %>
-  <p>Most light aircraft carry a Mode&nbsp;S transponder without ADS-B. It sends no position, so Go cannot place them on the radar. Bravo sends their altitude to Go, which shows up to two of them in the radar&rsquo;s top-right corner when they are within 2,000&nbsp;ft of your altitude. They trigger no alarm and never reach your navigation app. <span class="mono">MODE S</span> in Go&rsquo;s <span class="mono">SETUP</span> menu turns them off.</p>
+  <p>Most light aircraft carry a Mode&nbsp;S transponder without ADS-B. It sends altitude, not position. Go shows up to two of these aircraft within 2,000&nbsp;ft of your altitude in the radar&rsquo;s top-right corner. About once a second, Go sends the altitude of the one nearest your altitude to a compatible navigation app over Bluetooth. The app gets no direction or measured distance. Go always reports 4&nbsp;NM (7.4&nbsp;km), but the aircraft can be much closer. These aircraft trigger no alarm. <span class="mono">MODE S</span> in <span class="mono">SETUP</span> hides them on Go&rsquo;s screen only.</p>
   <%= render "shared/tango" %>
-  <p>Go still transmits your position in ADS-L only. Connect your navigation app to Go to see the combined traffic, without Mode&nbsp;S. Bravo uses one Bluetooth connection on Go. That leaves two for your devices.</p>
+  <p>Go still transmits your position in ADS-L only. Connect your navigation app to Go to see the combined traffic. Bravo uses one Bluetooth connection on Go. That leaves two for your devices.</p>
 </section>
 
 <section id="alarm" class="band">

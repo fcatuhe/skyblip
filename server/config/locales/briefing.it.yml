@@ -68,7 +68,7 @@ it:
         all: "Tutti"
         to_scale: "In scala"
       mode_s: "Mode S"
-      mode_s_hint: "Mostra i transponder che il tuo Bravo riceve senza posizione, in base alla quota, sul radar e sulla pagina del traffico vicino."
+      mode_s_hint: "Mostra la quota del traffico Mode S sul radar e sulla pagina del traffico vicino del Go. Un'app di navigazione compatibile riceve questo traffico anche se disattivi l'impostazione."
       aircraft: Aeromobile
       units: Unità di misura
       unit_names:

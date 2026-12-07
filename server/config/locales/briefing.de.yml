@@ -68,7 +68,7 @@ de:
         all: "Alle"
         to_scale: "Maßstäblich"
       mode_s: "Mode S"
-      mode_s_hint: "Zeigt die Transponder ohne Position, die Ihr Bravo empfängt, nach ihrer Höhe auf dem Radar und der Seite für nahen Verkehr."
+      mode_s_hint: "Zeigt die Höhe von Mode-S-Verkehr auf dem Radar und der Seite für nahen Verkehr des Go. Eine kompatible Navigations-App empfängt diesen Verkehr auch bei ausgeschalteter Einstellung."
       aircraft: Luftfahrzeug
       units: Einheiten
       unit_names:

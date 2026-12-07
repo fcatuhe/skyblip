@@ -33,7 +33,7 @@ updated_on: "2026-12-07"
         <tr><th scope="row">ForeFlight</th><td>Non si collega</td><td>Non si collega</td><td>Non si collega</td><td>Non si collega</td></tr>
       </tbody>
       <tfoot>
-        <tr><td colspan="5">Il Go invia il traffico ADS-L e FLARM nello stesso formato, quindi un&rsquo;app che mostra l&rsquo;uno mostra anche l&rsquo;altro. Il Go e il Bravo inviano gli aerei in Mode&nbsp;S senza posizione a partire dalla prossima versione del firmware. &laquo;Secondo i piloti&raquo; significa che un pilota ci ha detto di aver visto il traffico e che noi non l&rsquo;abbiamo ancora visto. &laquo;Dovrebbe funzionare&raquo; significa che l&rsquo;app legge il traffico FLARM via Bluetooth da altri dispositivi e che nessuno l&rsquo;ha ancora provata con skyBlip. Verificato il 7 dicembre 2026.</td></tr>
+        <tr><td colspan="5">Il Go invia il traffico ADS-L e FLARM nello stesso formato, quindi un&rsquo;app che mostra l&rsquo;uno mostra anche l&rsquo;altro. Il Go e il Bravo inviano gli aerei in Mode&nbsp;S senza posizione. &laquo;Secondo i piloti&raquo; significa che un pilota ci ha detto di aver visto il traffico e che noi non l&rsquo;abbiamo ancora visto. &laquo;Dovrebbe funzionare&raquo; significa che l&rsquo;app legge il traffico FLARM via Bluetooth da altri dispositivi e che nessuno l&rsquo;ha ancora provata con skyBlip. Verificato il 7 dicembre 2026.</td></tr>
       </tfoot>
     </table>
   </div>
@@ -44,7 +44,7 @@ updated_on: "2026-12-07"
   <p>Il Go e il Bravo hanno il Bluetooth e non il Wi-Fi, perché il Wi-Fi consuma molta più corrente. Inviano il traffico come fa un FLARM, nel formato NMEA FLARM. Lo offrono attraverso i due profili seriali Bluetooth che le app cercano, quello dei dispositivi FLARM e Nordic UART.</p>
   <p>Un&rsquo;app mostra il traffico di skyBlip quando legge il traffico FLARM via Bluetooth. Un&rsquo;app che riceve il traffico solo via Wi-Fi, in GDL&nbsp;90 o in NMEA FLARM su una connessione di rete, non può collegarsi a un Go o a un Bravo. <%= link_to_page "blog/skyblip-softrf-stratux", label: "Perché il Go non ha il Wi-Fi" %>.</p>
   <p>Il Go e il Bravo inviano anche la propria posizione GPS ogni secondo, che un&rsquo;app può usare su un tablet senza GPS. Un Go accetta tre app alla volta. <%= link_to_page "phone", label: "Collega la tua app" %>.</p>
-  <p>Dalla prossima versione del firmware, un Go in un Tango e un Bravo da solo inviano anche l&rsquo;aereo in Mode&nbsp;S più vicino alla tua quota che non ha una posizione ADS-B, come un FLARM invia un bersaglio senza rilevamento. L&rsquo;app sa che l&rsquo;aereo c&rsquo;è, non dove si trova. Ogni app lo disegna a modo suo, e alcune solo con un&rsquo;impostazione attiva.</p>
+  <p>Un Go in un Tango e un Bravo da solo inviano anche l&rsquo;aereo in Mode&nbsp;S più vicino alla tua quota che non ha una posizione ADS-B, come un FLARM invia un bersaglio senza rilevamento. L&rsquo;app sa che l&rsquo;aereo c&rsquo;è, non dove si trova. Ogni app lo disegna a modo suo, e alcune solo con un&rsquo;impostazione attiva.</p>
 </section>
 
 <section id="apps" class="band band--tint">

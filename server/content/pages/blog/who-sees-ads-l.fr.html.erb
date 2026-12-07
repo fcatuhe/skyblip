@@ -5,7 +5,7 @@ slug: blog/qui-voit-l-ads-l
 description: "Contrôle, FLARM, GTX 345, stations OGN : qui reçoit l'ADS-L émis par un Go, et quel trafic un Go et un Bravo reçoivent, bande par bande."
 published_on: "2026-11-02"
 parent: blog
-updated_on: "2026-12-06"
+updated_on: "2026-12-07"
 ---
 
 <section>
@@ -62,7 +62,7 @@ updated_on: "2026-12-06"
     <li><strong>L&rsquo;ADS-L</strong> de tous les appareils qui l&rsquo;émettent.</li>
     <li><strong>Le FLARM</strong>, pour que les planeurs et les remorqueurs apparaissent sur le radar. Go lit le FLARM mais ne l&rsquo;émet jamais, car émettre en FLARM exige une licence de FLARM.</li>
     <li><strong>L&rsquo;ADS-B</strong> via un <%= link_to_page "skyblip-bravo", label: "Bravo" %> associé. Les avions de ligne, les jets d&rsquo;affaires, les hélicoptères et les avions légers équipés d&rsquo;un transpondeur ADS-B apparaissent à plusieurs dizaines de milles nautiques.</li>
-    <li><strong>Le Mode S sans ADS-B</strong> : Bravo détecte ces transpondeurs, mais ils n&rsquo;envoient pas de position. Le Go affiche leur altitude dans le coin supérieur droit du radar et en tête de la liste Nearby, sans alarme. Les applications de navigation ne les reçoivent pas.</li>
+    <li><strong>Le Mode S sans ADS-B</strong> : Bravo détecte ces transpondeurs, mais ils n&rsquo;envoient pas de position. Le Go affiche leur altitude dans le coin supérieur droit du radar et en tête de la liste Nearby, sans alarme. Une application de navigation compatible reçoit l&rsquo;altitude d&rsquo;un seul de ces aéronefs à la fois, sans sa position.</li>
     <li><strong>Le trafic relayé depuis le sol</strong>, là où une station émet la liaison montante ADS-L.</li>
   </ul>
   <p>Ces systèmes de réception ne montrent pas un aéronef qui n&rsquo;émet rien. C&rsquo;est la plus grande lacune de tous les systèmes, et la raison pour laquelle nous gardons le prix de l&rsquo;émission aussi bas que possible.</p>

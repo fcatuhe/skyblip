@@ -4,14 +4,14 @@ nav_title: Tango
 slug: tango
 share_image: tango
 description: "Koppeln Sie Go und Bravo, um ADS-L-, FLARM- und ADS-B-Verkehr auf einem Radar zu sehen. Go sendet Ihre Position weiterhin per ADS-L."
-updated_on: "2026-12-06"
+updated_on: "2026-12-07"
 ---
 
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
   <h1>Sehen Sie ADS-B-Verkehr auf dem Radar Ihres Go</h1>
-  <p class="page-hero-subtitle">Ein Go und ein Bravo ergeben einen Tango. Go sendet Ihre Position per ADS-L und zeigt ADS-L- und FLARM-Verkehr an. Bravo erkennt Mode-S- und ADS-B-Transponder und leitet ADS-B-Verkehr per Bluetooth an Go weiter. Go zeigt ADS-B-Verkehr neben ADS-L- und FLARM-Verkehr auf demselben Radar an. Bei Luftfahrzeugen nur mit Mode&nbsp;S zeigt Go die Höhe.</p>
+  <p class="page-hero-subtitle">Ein Go und ein Bravo ergeben einen Tango. Go sendet Ihre Position per ADS-L und zeigt ADS-L- und FLARM-Verkehr an. Bravo erkennt Mode-S- und ADS-B-Transponder und leitet ADS-B-Verkehr per Bluetooth an Go weiter. Go zeigt ADS-B-Verkehr neben ADS-L- und FLARM-Verkehr auf demselben Radar an. Bei Luftfahrzeugen nur mit Mode&nbsp;S zeigt Go die Höhe an und sendet die Höhe eines dieser Luftfahrzeuge an eine kompatible Navigations-App.</p>
   <figure class="pair">
     <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, ein weißer LilyGO T-Echo mit Antenne und Verkehrsradar auf dem Display." %>
     <span class="pair-plus" aria-hidden="true">+</span>
@@ -24,9 +24,9 @@ updated_on: "2026-12-06"
   <h2 class="section-title">Drei Arten von Verkehr auf einem Radar</h2>
   <p>Auf einem Display sehen Sie das Segelflugzeug mit FLARM, das Ultraleicht mit ADS-L und das Flugzeug mit ADS-B. Das kann ein neueres Flugzeug sein oder ein älteres, das mit einem Glascockpit samt ADS-B-Sender oder einem neuen ADS-B-Transponder nachgerüstet wurde. In Flugplatznähe sehen Sie auch Verkehrs- und Geschäftsreiseflugzeuge, die ADS-B senden.</p>
   <%= render "shared/who_sees_you" %>
-  <p>Die meisten Leichtflugzeuge haben einen Mode-S-Transponder ohne ADS-B. Er sendet keine Position, deshalb kann Go sie nicht auf dem Radar platzieren. Bravo leitet ihre Höhe an Go weiter. Go zeigt bis zu zwei davon oben rechts auf dem Radar, wenn sie innerhalb von 2.000&nbsp;ft um Ihre Höhe fliegen. Sie lösen keine Warnung aus und erreichen Ihre Navigations-App nie. <span class="mono">MODE S</span> im Menü <span class="mono">SETUP</span> des Go blendet sie aus.</p>
+  <p>Die meisten Leichtflugzeuge haben einen Mode-S-Transponder ohne ADS-B. Er sendet die Höhe, aber keine Position. Go zeigt bis zu zwei dieser Luftfahrzeuge mit höchstens 2.000&nbsp;ft Höhenunterschied oben rechts auf dem Radar an. Etwa einmal pro Sekunde sendet Go die Höhe des Luftfahrzeugs mit dem kleinsten Höhenunterschied per Bluetooth an eine kompatible Navigations-App. Die App erhält weder eine Richtung noch eine gemessene Entfernung. Go meldet immer 4&nbsp;NM (7,4&nbsp;km), obwohl das Luftfahrzeug deutlich näher sein kann. Diese Luftfahrzeuge lösen keine Warnung aus. <span class="mono">MODE S</span> im Menü <span class="mono">SETUP</span> blendet sie nur auf dem Go-Display aus.</p>
   <%= render "shared/tango" %>
-  <p>Go sendet Ihre Position weiterhin nur per ADS-L. Verbinden Sie Ihre Navigations-App mit Go, um den gesamten Verkehr ohne Mode&nbsp;S zu sehen. Bravo belegt eine Bluetooth-Verbindung am Go. Zwei bleiben für Ihre Geräte frei.</p>
+  <p>Go sendet Ihre Position weiterhin nur per ADS-L. Verbinden Sie Ihre Navigations-App mit Go, um den gesamten Verkehr zu sehen. Bravo belegt eine Bluetooth-Verbindung am Go. Zwei bleiben für Ihre Geräte frei.</p>
 </section>
 
 <section id="alarm" class="band">

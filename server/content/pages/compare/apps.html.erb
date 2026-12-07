@@ -32,7 +32,7 @@ updated_on: "2026-12-07"
         <tr><th scope="row">ForeFlight</th><td>Does not connect</td><td>Does not connect</td><td>Does not connect</td><td>Does not connect</td></tr>
       </tbody>
       <tfoot>
-        <tr><td colspan="5">A Go sends ADS-L and FLARM traffic in the same format, so an app that shows one shows the other. Go and Bravo send Mode S aircraft with no position from the next firmware release. &ldquo;Reported to work&rdquo; means a pilot told us they saw the traffic, and we have not seen it ourselves yet. &ldquo;Should work&rdquo; means the app reads FLARM traffic over Bluetooth from other devices, and nobody has tried it with skyBlip yet. Read on 7 December 2026.</td></tr>
+        <tr><td colspan="5">A Go sends ADS-L and FLARM traffic in the same format, so an app that shows one shows the other. Go and Bravo send Mode S aircraft with no position. &ldquo;Reported to work&rdquo; means a pilot told us they saw the traffic, and we have not seen it ourselves yet. &ldquo;Should work&rdquo; means the app reads FLARM traffic over Bluetooth from other devices, and nobody has tried it with skyBlip yet. Read on 7 December 2026.</td></tr>
       </tfoot>
     </table>
   </div>
@@ -43,7 +43,7 @@ updated_on: "2026-12-07"
   <p>Go and Bravo have Bluetooth and no Wi-Fi, because Wi-Fi draws far more current. They send the traffic the way a FLARM unit does, as a FLARM NMEA data stream. They offer it through both Bluetooth serial profiles that apps look for, the one FLARM devices use and Nordic UART.</p>
   <p>An app shows skyBlip traffic when it reads FLARM traffic over Bluetooth. An app that takes traffic only over Wi-Fi, as GDL&nbsp;90 or as FLARM NMEA over a network connection, cannot connect to a Go or a Bravo. <%= link_to_page "blog/skyblip-softrf-stratux", label: "Why the Go has no Wi-Fi" %>.</p>
   <p>Go and Bravo also send their own GPS position once a second, so an app on a tablet without GPS can use it. A Go accepts three apps at once. <%= link_to_page "phone", label: "Connect your app" %>.</p>
-  <p>From the next firmware release, a Go in a Tango and a Bravo alone also send the Mode S aircraft nearest your height that has no ADS-B position, the way a FLARM unit sends a target with no bearing. The app learns that the aircraft is there, not where. Each app draws it its own way, and some show it only when a setting is on.</p>
+  <p>A Go in a Tango and a Bravo alone also send the Mode S aircraft nearest your height that has no ADS-B position, the way a FLARM unit sends a target with no bearing. The app learns that the aircraft is there, not where. Each app draws it its own way, and some show it only when a setting is on.</p>
 </section>
 
 <section id="apps" class="band band--tint">

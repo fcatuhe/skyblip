@@ -68,7 +68,7 @@ es:
         all: "Todo"
         to_scale: "A escala"
       mode_s: "Modo S"
-      mode_s_hint: "Muestra los transpondedores que tu Bravo recibe sin posición, por su altura, en el radar y en la página de tráfico cercano."
+      mode_s_hint: "Muestra la altitud del tráfico en Modo S en el radar y en la página de tráfico cercano del Go. Una aplicación de navegación compatible sigue recibiendo ese tráfico si desactivas este ajuste."
       aircraft: "Aeronave"
       units: "Unidades"
       unit_names:

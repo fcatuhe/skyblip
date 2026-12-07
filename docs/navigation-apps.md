@@ -34,7 +34,7 @@ Read on 7 December 2026 unless a line says otherwise. "Tested by us" means Fran√
 | Airmate | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
 | Helios Horizon | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
 
-A Go sends ADS-L and FLARM targets with the same 11-field `$PFLAA`, so an app that draws one draws the other. Mode S targets with no position go out as FLARM non-directional `$PFLAA`, with RelativeEast empty, Source 6 and no alarm, from a Go in a Tango or a Bravo alone (#719, merged 7 December 2026, not in 0.8.2). The site says "from the next firmware release" until it ships.
+A Go sends ADS-L and FLARM targets with the same 11-field `$PFLAA`, so an app that draws one draws the other. Mode S targets with no position go out as FLARM non-directional `$PFLAA`, with RelativeEast empty, Source 6 and no alarm, from a Go in a Tango or a Bravo alone (#719, merged 7 December 2026, not in 0.8.2).
 
 To do: test SDVFR Next and SkyDemon with a Go ourselves, and record the pilot reports for both with their links. Confirm the device Fran√ßois used for the XCSoar and LK8000 tests.
 
