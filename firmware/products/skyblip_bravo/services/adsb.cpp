@@ -33,7 +33,22 @@ void AdsbService::tick(uint32_t now_ms) {
     const uint32_t now_s = state.traffic_now_s(now_ms);
     state.traffic.age_out(now_s);
     state.callsigns.age_out(now_s);
+    hold_bearingless(gate.own, now_s, now_ms);
     record_second(gate, now_ms);
+}
+
+void AdsbService::hold_bearingless(const model::Ownship& own, uint32_t now_s, uint32_t now_ms) {
+    traffic::BearinglessTable& bearingless = context_.state.bearingless;
+    bearingless.set_aircraft_address(aircraft_address_);
+    bearingless.set_own_reference(own);
+    for (int slot = 0; slot < Transponders::kMaxTransponders; slot++) {
+        const Transponders::Transponder& transponder = *transponders_.at(slot);
+        if (Transponders::bearingless(transponder, aircraft_address_, context_.state.traffic,
+                                      now_ms))
+            bearingless.update(transponder.address, transponder.pressure_altitude_ft,
+                               Transponders::altitude_at_s(transponder, now_s, now_ms));
+    }
+    bearingless.age_out(now_s);
 }
 
 void AdsbService::accrue_listening() {

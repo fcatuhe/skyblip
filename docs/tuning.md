@@ -154,6 +154,8 @@ period are four different things that all read as "a delay" in conversation:
 |---|---|---|---|
 | `kAlptasFixAgeCeilingMs` | 2500 (2.5 s) | milliseconds | Ceiling |
 | `kFollowS` | 20 | seconds | - |
+| `kPowerFlarmPcasRangeM` | 7408 | metres | - |
+| `kNonDirectionalDistanceM` | `kPowerFlarmPcasRangeM` = 7408 | metres | - |
 | `kLk8NoAltitudeM` | 99999 | metres | - |
 | `kLk8NoVarioCmS` | 9999 | seconds | - |
 | `kLk8AltitudeFloorM` | -1000 | metres | Floor |

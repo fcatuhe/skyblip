@@ -132,6 +132,24 @@ int format_pflaa(char* out, size_t capacity, const model::Ownship& own,
     return deliver(out, capacity, sentence, written);
 }
 
+int format_pflaa_non_directional(char* out, size_t capacity, uint32_t address, int32_t up_m,
+                                 const char* callsign) {
+    static constexpr char kTail[] = ",,,,,0,0,6,";
+    char sentence[kScratchBytes];
+    int written = 0;
+    written += format_string(sentence + written, "$PFLAA,0,");
+    written += format_unsigned(sentence + written, kNonDirectionalDistanceM);
+    written += format_string(sentence + written, ",,");
+    written += format_signed(sentence + written, up_m, 1, 0, false);
+    written += format_string(sentence + written, ",1,");
+    written += format_hex(sentence + written, address, 6);
+    const int tail_bytes = static_cast<int>(sizeof(kTail)) - 1;
+    const int callsign_room = kNmeaSentenceCeilingBytes - kNmeaFinishBytes - written - tail_bytes;
+    written += format_callsign_suffix(sentence + written, callsign, callsign_room);
+    written += format_string(sentence + written, kTail);
+    return deliver(out, capacity, sentence, written);
+}
+
 uint8_t pflau_gps(const model::Ownship& own) {
     if (!own.fix_valid) return 0;
     return flight::state_from(own.flight_state) == flight::FlightState::Ground ? 1 : 2;

@@ -85,6 +85,10 @@ TEST_CASE("nmea: every formatter writes nothing into a buffer too small for its 
         [](char* out, size_t capacity, const model::Ownship& ship,
            const model::AircraftObservation& traffic,
            const Lk8Ex1&) { return format_pflaa(out, capacity, ship, traffic, 0, "DLH4AB"); },
+        [](char* out, size_t capacity, const model::Ownship&, const model::AircraftObservation&,
+           const Lk8Ex1&) {
+            return format_pflaa_non_directional(out, capacity, 0x3A0001, -150, "DLH4AB");
+        },
         [](char* out, size_t capacity, const model::Ownship& ship,
            const model::AircraftObservation& traffic, const Lk8Ex1&) {
             return format_pflau(out, capacity, ship, true, 1, &traffic, 1, 45, -50, true, 800);
