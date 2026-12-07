@@ -1,6 +1,7 @@
 import { drawSending, sendLastCapture } from "controllers/briefing/capture_send"
 import { startedText } from "controllers/briefing/facts"
 import { inSection } from "controllers/briefing/notices"
+import { propose, settle } from "controllers/briefing/proposal"
 import { span } from "controllers/briefing/span"
 import { say, sayCount, sayNotice } from "controllers/briefing/words"
 
@@ -12,6 +13,7 @@ export class CaptureCard {
   #controller
   #ticker = null
   #sending = null
+  #proposed = false
 
   constructor(controller) {
     this.#controller = controller
@@ -22,6 +24,7 @@ export class CaptureCard {
   }
 
   arm(profile) {
+    settle(this.#controller.captureTarget)
     this.#controller.unit.updater.orderCapture(profile)
   }
 
@@ -41,6 +44,10 @@ export class CaptureCard {
     c.captureMessageTarget.textContent = notice
     c.captureMessageTarget.classList.toggle("is-good", CAPTURE_DONE.has(state?.notice?.key))
     if (c.captureTarget.hidden) return
+    if (!this.#proposed) {
+      propose(c.captureTarget)
+      this.#proposed = true
+    }
     const airborne = state.status?.flight === "airborne"
     const idle = state.phase === "ready" && !airborne && !state.refusedOnDevice
     const armed = state.capture.armed

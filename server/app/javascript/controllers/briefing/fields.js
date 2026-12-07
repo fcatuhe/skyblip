@@ -12,6 +12,12 @@ export function shownIn(form, key, value) {
   return String(value)
 }
 
+export function offers(field, value) {
+  if (!field) return false
+  if (field.tagName === "SELECT") return Boolean(optionOf(field, value))
+  return field.maxLength < 0 || String(value).length <= field.maxLength
+}
+
 export function optionOf(select, value) {
   return [...select.options].find(option => option.value === String(value))
 }

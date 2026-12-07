@@ -7,6 +7,7 @@ import { readSetting, showSetting } from "#skyblip/settings"
 import { optionOf } from "controllers/briefing/fields"
 import { heardChanges, heardRow, heardText } from "controllers/briefing/heard"
 import { inSection, prompting } from "controllers/briefing/notices"
+import { propose, proposes, settle } from "controllers/briefing/proposal"
 import { say, sayCount, sayNotice } from "controllers/briefing/words"
 
 const SET_NOTICES = ["set_notices", "notices"]
@@ -61,6 +62,7 @@ export default class extends Controller {
     const { editing } = this
     const fleet = { ...fleetOf(this.unit.state), revision: editing.revision }
     const values = this.#edited()
+    settle(this.editor)
     const change = editing.index === null
       ? addChange(fleet, values)
       : editChange(fleet, editing.index, this.#changed(values))
@@ -145,7 +147,13 @@ export default class extends Controller {
     if (this.greeted) return
     this.greeted = true
     const inUse = fleet.list[fleet.inUse]
-    if (new URLSearchParams(location.search).has("activated") && !aircraftName(inUse)) this.#open({ index: fleet.inUse, revision: fleet.revision }, inUse)
+    const unnamed = new URLSearchParams(location.search).has("activated") && !aircraftName(inUse)
+    const proposed = proposes(this.editor)
+    if (unnamed || proposed) this.#open({ index: fleet.inUse, revision: fleet.revision }, inUse)
+    if (proposed) {
+      propose(this.editor)
+      this.#render()
+    }
   }
 
   #follow(state, fleet) {

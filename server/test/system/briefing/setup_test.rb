@@ -226,6 +226,24 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
+  test "a setup link names the aircraft before the Go connects, and Apply stores it" do
+    in_range
+    plugged_in a_meshtastic_go
+    with_installers do
+      visit "/briefing/setup?aircraft_type=4&callsign=F-CABC"
+      click_button "Install"
+      click_button "Choose the drive"
+      click_button "Connect to verify"
+      assert_text "Name your aircraft."
+      assert_select "Aircraft type", selected: "Glider"
+      assert_field "Callsign", with: "F-CABC"
+
+      click_button "Apply"
+      assert_text "Go 000003 is ready."
+      assert_equal({ "aircraft_type" => 4, "callsign" => "F-CABC" }, page.evaluate_script("#{unit("Go 000003")}.stored").slice("aircraft_type", "callsign"))
+    end
+  end
+
   test "a Go activated before and installed again from its bootloader is listed at Connect, and goes on to its aircraft" do
     in_range
     plugged_in a_meshtastic_go(mode: "bootloader", unit: a_go)

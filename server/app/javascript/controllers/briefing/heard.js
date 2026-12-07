@@ -1,5 +1,5 @@
 import { heardSettings } from "#skyblip/settings"
-import { labelOf, optionOf, shownIn } from "controllers/briefing/fields"
+import { labelOf, offers, optionOf, shownIn } from "controllers/briefing/fields"
 
 const SHOWN_IN = ["aircraft_type", "callsign", "aircraft_address"]
 
@@ -20,8 +20,4 @@ export function heardRow([setting, now, heard]) {
   const name = Object.assign(document.createElement("th"), { scope: "row", textContent: setting })
   row.append(name, ...[now, heard].map(text => Object.assign(document.createElement("td"), { textContent: text })))
   return row
-}
-
-function offers(field, value) {
-  return Boolean(field) && (field.tagName !== "SELECT" || Boolean(optionOf(field, value)))
 }

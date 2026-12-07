@@ -9,6 +9,7 @@ import { readSetting, settingsFrame, showSetting } from "#skyblip/settings"
 import { PARTNER, PairingFailed, pairTango, sides, tagText } from "#skyblip/tango"
 import { storedBrowserKey } from "#skyblip/trust"
 import { shortName } from "controllers/briefing/facts"
+import { propose, settle } from "controllers/briefing/proposal"
 import { say, sayNotice } from "controllers/briefing/words"
 
 const PANELS = {
@@ -155,6 +156,7 @@ export default class extends Controller {
     event.preventDefault()
     const target = this.#aircraftUnit()
     const values = this.#typed()
+    settle(this.aircraftFieldsTarget)
     if (!target || Object.keys(values).length === 0) return this.#finished()
     this.saving = true
     target.updater.saveSettings({ ...target.state.settings, ...values })
@@ -444,6 +446,7 @@ export default class extends Controller {
     for (const field of this.aircraftFieldsTarget.querySelectorAll("[name]")) {
       if (field.name in settings) showSetting(field, settings[field.name])
     }
+    propose(this.aircraftFieldsTarget)
   }
 
   #typed() {

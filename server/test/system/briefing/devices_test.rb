@@ -119,6 +119,42 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     end
   end
 
+  test "a link that proposes settings fills them in once the device connects, drops what the form cannot hold, and Apply sends them" do
+    in_range a_go
+    on_the_shelf do
+      visit "/briefing/devices/go-00012a?alarm=loud&power_switch=cable&units=furlongs"
+      within(".unit") { click_button "Connect" }
+      assert_select "Alarm", selected: "Loud sound + visual", wait: 15
+      assert_select "Power", selected: "Cable, with the master switch"
+      assert_select "Units", selected: "NM, kt"
+      assert_no_selector ".aircraft-editor"
+      assert_button "Apply 2 changes"
+      screen "06b-settings-proposed-by-link"
+
+      click_button "Apply 2 changes"
+      assert_glass "SETTINGS"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector ".unit-message", text: "Applied on the device."
+      assert_equal({ "alarm" => "loud", "power_switch" => "cable" }, page.evaluate_script("#{unit("00012A")}.staged"))
+      assert_current_path "/briefing/devices/go-00012a"
+    end
+  end
+
+  test "a link that proposes a capture picks its profile on the diagnostics page, and Arm sends it" do
+    in_range a_go
+    on_the_shelf do
+      visit "/briefing/devices/go-00012a/diagnostics?profile=power_run"
+      within(".unit") { click_button "Connect" }
+      assert_select "Profile", selected: "Power run", wait: 15
+
+      click_button "Arm"
+      assert_glass "CAPTURE"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector "[data-diagnostics-target=captureState]", text: /\ARecording a Power run capture/
+      assert_current_path "/briefing/devices/go-00012a/diagnostics"
+    end
+  end
+
   test "back to defaults fills the settings with the firmware's values, never the aircraft, and Apply sends them" do
     in_range a_go
     on_the_shelf do

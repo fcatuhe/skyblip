@@ -5,6 +5,7 @@ import { aircraftAsked } from "#skyblip/aircraft"
 import { readSetting, showSetting } from "#skyblip/settings"
 import { shownIn } from "controllers/briefing/fields"
 import { inSection, prompting } from "controllers/briefing/notices"
+import { propose, settle } from "controllers/briefing/proposal"
 import { alarmOn } from "controllers/briefing/alarm"
 import { say, sayCount, sayNotice } from "controllers/briefing/words"
 
@@ -36,6 +37,7 @@ export default class extends Controller {
     event.preventDefault()
     const edited = this.#edited()
     const changed = Object.keys(edited).some(key => edited[key] !== this.unit.state.settings[key])
+    settle(this.formTarget)
     if (!changed && this.#activated()) return Turbo.visit(location.pathname, { action: "replace" })
     this.unit.updater.saveSettings(edited)
   }
@@ -110,6 +112,7 @@ export default class extends Controller {
     for (const [key, value] of Object.entries(settings)) {
       if (elements[key]) showSetting(elements[key], value)
     }
+    propose(this.formTarget)
   }
 
   #setOnGo(goAlarm) {

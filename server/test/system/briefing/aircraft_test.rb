@@ -247,6 +247,31 @@ class Briefing::AircraftTest < ApplicationSystemTestCase
     end
   end
 
+  test "a link that names the aircraft opens the one in use with its values, and its Apply leaves the settings the link proposes" do
+    in_range a_club_go
+    on_the_shelf do
+      visit "/briefing/devices/go-00012a?callsign=d-ezzz&aircraft_type=4&flarm_id=ABCDEF0&mode_s=false"
+      within(".unit") { click_button "Connect" }
+      within(".aircraft-row.is-in-use") do
+        assert_field "Callsign", with: "d-ezzz", wait: 15
+        assert_select "Aircraft type", selected: "Glider"
+        assert_field "FLARM ID", with: "DD1234"
+      end
+      assert_selector ".aircraft-editor .field.is-edited", count: 2
+      assert_unchecked_field "Mode S"
+      assert_button "Apply 1 change"
+      screen "45-aircraft-proposed-by-link"
+
+      within(".aircraft-editor") { click_button "Apply" }
+      assert_glass_words "EDIT AIRCRAFT. D-EZZZ."
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector ".aircraft .unit-message.is-good", text: "Applied on the device."
+      assert_equal({ "edit_aircraft" => 0, "aircraft_type" => 4, "callsign" => "D-EZZZ", "aircraft_revision" => 1 }, page.evaluate_script("#{unit("00012A")}.staged"))
+      assert_current_path "/briefing/devices/go-00012a?mode_s=false"
+      assert_unchecked_field "Mode S"
+    end
+  end
+
   test "the settings show every stored Go setting, and save apart from the aircraft" do
     in_range a_club_go
     on_the_shelf do
