@@ -42,7 +42,6 @@
   .who-sees-arrow { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
   .who-sees-arrow--radio { stroke: var(--who-sees-radio); }
   .who-sees-arrow--adsl { stroke: var(--who-sees-adsl); }
-  .who-sees-arrow--green { stroke: var(--who-sees-green); }
   .who-sees .who-sees-arrow--altitude { stroke-width: 3; stroke-dasharray: 8 7; stroke-linecap: butt; }
   .who-sees .who-sees-arrow--soon { stroke: var(--who-sees-adsl); stroke-width: 3; stroke-dasharray: 0.1 7; }
   .who-sees-internet { fill: none; stroke: var(--who-sees-internet); stroke-width: 3; stroke-dasharray: 0.1 6; stroke-linecap: round; }
@@ -64,17 +63,10 @@
 
 
   .who-sees-name { font-family: var(--font-display); font-size: calc(var(--text-svg) * 1.1); font-weight: 700; fill: var(--ink); }
-  .who-sees-note { font-size: var(--text-svg); fill: var(--ink-soft); }
-  .who-sees .who-sees-note--start { text-anchor: start; }
-  .who-sees .who-sees-goal { font-size: var(--text-svg); fill: var(--ink-soft); text-anchor: end; }
-  .who-sees .who-sees-goal--start,
   .who-sees .who-sees-name--start { text-anchor: start; }
   .who-sees .who-sees-name--end { text-anchor: end; }
 
-
-
   .who-sees-uplink path { fill: none; stroke: var(--who-sees-adsl); stroke-width: 3; stroke-linecap: round; }
-  .who-sees-uplink-note { font-size: var(--text-svg); fill: var(--blip-text); }
   .who-sees .who-sees-ground-label { font-size: calc(var(--text-svg) * 0.82); fill: var(--who-sees-green); text-anchor: start; }
   .who-sees-ground { stroke: var(--ink-muted); stroke-width: 2; stroke-linecap: round; }
   .who-sees-mast { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
