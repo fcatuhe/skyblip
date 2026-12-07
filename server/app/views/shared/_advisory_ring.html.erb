@@ -14,7 +14,7 @@
 <% diamond = ->(cx, cy, css) { tag.path(class: css, d: "M#{cx},#{cy - 6} L#{cx + 5},#{cy} L#{cx},#{cy + 6} L#{cx - 5},#{cy} z") } %>
 <% own = ->(cx, cy) { tag.path(class: "diagram-own", d: "M#{cx},#{cy - 7} L#{cx + 5},#{cy + 6} L#{cx},#{cy + 3} L#{cx - 5},#{cy + 6} z") } %>
 <% ground_y = side[1] - ground_m * metre %>
-<figure class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
+<figure id="advisory-ring" class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
   <svg viewBox="0 0 <%= compact ? "280 140" : "420 200" %>" role="img" aria-labelledby="advisory-ring-title advisory-ring-description">
     <title id="advisory-ring-title"><%= t "advisory_ring.title" %></title>
     <desc id="advisory-ring-description"><%= t "advisory_ring.description" %></desc>

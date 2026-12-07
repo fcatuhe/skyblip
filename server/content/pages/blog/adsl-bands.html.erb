@@ -65,7 +65,7 @@ updated_on: "2026-11-30"
   <h3>On the M band, messages switch between 868.2 and 868.4&nbsp;MHz.</h3>
   <p>FLARM sends each position twice in the same second: first on 868.2&nbsp;MHz, then again on 868.4&nbsp;MHz. A FLARM device with one radio follows the same path, so it always hears one of the two copies.</p>
   <p>ADS-L sends each position once and switches frequency from one message to the next. The specification does not say when in the second. If ADS-L sends on FLARM&rsquo;s clock, every position lands where a one-radio receiver is listening. If it sends at any time, about half land on the other frequency and are missed. That is why the Go hears only part of the ADS-L around it today. We hope Issue&nbsp;3 of ADS-L aligns every maker on a timing equivalent to FLARM&rsquo;s on the M band.</p>
-  <%= render "shared/alternation", id: "alternation",
+  <%= render "shared/alternation", id: "m-band-alternation",
         title: "Two seconds on the M band",
         description: "Over two seconds, a one-radio receiver listens on 868.2 MHz in the first half of each second and on 868.4 MHz in the second half, like FLARM. FLARM sends each position on both frequencies, so it is always heard. ADS-L on FLARM's clock sends on 868.2 MHz early in the even second and on 868.4 MHz late in the odd second, and both are heard. ADS-L at any time sends on 868.4 MHz early in the odd second, while the receiver is on 868.2 MHz, so that position is missed.",
         even_second: "even second", odd_second: "odd second",

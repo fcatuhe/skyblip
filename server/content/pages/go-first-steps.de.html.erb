@@ -22,7 +22,7 @@ updated_on: "2026-12-06"
       <p>Das Touchfeld liegt an der Oberkante und reagiert auf Berührung. Links ist die Taste das untere der beiden Bedienelemente. RESET liegt darüber. Der USB-C-Anschluss sitzt rechts. Neben dem Display befinden sich die rote, grüne oder blaue skyBlip-LED und die rote Lade-LED.</p>
       <p>Das E-Paper-Display behält sein Bild ohne Strom. Zeigt es das Logo, ist Go aus.</p>
     </div>
-    <%= render "shared/device", device: :go, label: "skyBlip Go mit markiertem Touchfeld, Taste, RESET, LEDs und USB-C-Anschluss", marks: { pad: t("devices.pad"), button: t("devices.button"), reset: t("devices.reset"), lights: t("devices.lights"), usb: t("devices.usb") } %>
+    <%= render "shared/device", device: :go, id: "go-parts", label: "skyBlip Go mit markiertem Touchfeld, Taste, RESET, LEDs und USB-C-Anschluss", marks: { pad: t("devices.pad"), button: t("devices.button"), reset: t("devices.reset"), lights: t("devices.lights"), usb: t("devices.usb") } %>
   </div>
 
   <div class="table-scroll">

@@ -6,7 +6,7 @@
 <% burst_y = bar_y + 30 %>
 <% axis_y = compact ? 74 : 180 %>
 <% flag = ->(ms, from, to) { tag.line(class: "diagram-flag", x1: x.(ms), y1: from, x2: x.(ms), y2: to) } %>
-<figure class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
+<figure id="utc-second" class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
   <svg viewBox="0 0 <%= compact ? "280 140" : "420 262" %>" role="img" aria-labelledby="second-title second-description">
     <title id="second-title"><%= t "second.title" %></title>
     <desc id="second-description"><%= t "second.description" %></desc>

@@ -5,7 +5,7 @@
 <% top = compact ? 34 : 60 %>
 <% bottom = compact ? 94 : 140 %>
 <% axis_y = compact ? 118 : 200 %>
-<figure class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
+<figure id="airborne-or-on-ground" class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
   <svg viewBox="0 0 <%= compact ? "280 140" : "420 240" %>" role="img" aria-labelledby="flight-state-title flight-state-description">
     <title id="flight-state-title"><%= t "flight_state.title" %></title>
     <desc id="flight-state-description"><%= t "flight_state.description" %></desc>

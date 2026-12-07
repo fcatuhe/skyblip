@@ -83,6 +83,22 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     assert_equal %w[nav ul], css_select("nav.pager, ul.sources").map(&:name)
   end
 
+  test "every diagram has an id a link can point to, once on its page" do
+    Content::Page.all.each do |page|
+      get page.url_path
+
+      css_select("figure:has(svg[role=img])").each do |figure|
+        assert figure["id"].present?, "#{page.url_path}: #{figure["class"]}"
+        assert_equal 1, css_select("[id='#{figure["id"]}']").size, "#{page.url_path}##{figure["id"]}"
+      end
+    end
+
+    get "/fr/blog/sol-air"
+
+    assert_select "figure#who-sees"
+    assert_select "figure#radio-or-network"
+  end
+
   test "application routes never resolve to the content controller" do
     %w[/briefing /briefing/login /fr/briefing /fr/briefing/console].each do |path|
       route = begin
