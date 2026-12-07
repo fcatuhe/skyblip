@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 
+#include "core/protocol/nmea_out.h"
 #include "core/traffic/bearingless.h"
 #include "doctest/doctest.h"
 #include "products/skyblip_go/pages/nearby.h"
@@ -9,6 +10,7 @@
 #include "test/support/bravo_flight.h"
 #include "test/support/glass_text.h"
 #include "test/support/nearby_glass.h"
+#include "test/support/nmea_stream.h"
 
 using namespace skyblip;
 
@@ -29,6 +31,15 @@ std::vector<BravoStub::Recorded> mode_s_every(uint32_t from, uint32_t to, uint32
     for (uint32_t second = from; second < to; second += step)
         recording.push_back({edge_ms_of(second) + 400, mode_s(second)});
     return recording;
+}
+
+std::vector<std::vector<std::string>> non_directional(Flight& flight) {
+    std::vector<std::vector<std::string>> out;
+    for (const std::string& sentence : sentences(flight.go())) {
+        const std::vector<std::string> values = fields(sentence);
+        if (values[0] == "$PFLAA" && values.size() > 3 && values[3].empty()) out.push_back(values);
+    }
+    return out;
 }
 
 bool corner_has_s(Flight& flight) {
@@ -107,4 +118,57 @@ TEST_CASE(
     flight.go().show(go::Page::Nearby);
     flight.fly(2);
     CHECK_FALSE(go::nearby_lists(flight.glass(), 'S', "3C4B12"));
+}
+
+TEST_CASE("bravo traffic: the phone hears Bravo's transponder as FLARM's non-directional target" *
+          doctest::test_suite("main")) {
+    Flight flight(mode_s_every(2, 8));
+    flight.fly(5);
+
+    const std::vector<std::vector<std::string>> heard = non_directional(flight);
+    REQUIRE_FALSE(heard.empty());
+    const std::vector<std::string>& values = heard.back();
+    REQUIRE(values.size() == 15);
+    CHECK(values[1] == "0");
+    CHECK(values[2] == std::to_string(protocol::kNonDirectionalDistanceM));
+    CHECK(values[5] == "1");
+    CHECK(values[6] == "3C4B12");
+    CHECK(values[7].empty());
+    CHECK(values[9].empty());
+    CHECK(values[10].empty());
+    CHECK(values[13] == "6");
+}
+
+TEST_CASE("bravo traffic: the phone hears only the transponder nearest our height, once a pass") {
+    std::vector<BravoStub::Recorded> recording;
+    for (uint32_t second = 2; second < 8; second++) {
+        recording.push_back({edge_ms_of(second) + 400, mode_s(second)});
+        recording.push_back({edge_ms_of(second) + 450, mode_s(second, 1500, 0x3D0001)});
+    }
+    Flight flight(recording);
+    flight.fly(5);
+
+    REQUIRE(flight.state().bearingless.count() == 2);
+    const std::vector<std::vector<std::string>> heard = non_directional(flight);
+    REQUIRE_FALSE(heard.empty());
+    for (const std::vector<std::string>& values : heard) CHECK(values[6] == "3C4B12");
+    CHECK(heard.size() <= static_cast<size_t>(count_of(flight.go(), "$PFLAU")));
+}
+
+TEST_CASE(
+    "bravo traffic: a transponder the radar places reaches the phone with its position only") {
+    std::vector<BravoStub::Recorded> recording;
+    for (uint32_t second = 2; second < 6; second++) {
+        recording.push_back({edge_ms_of(second) + 300,
+                             "\"address\":" + std::to_string(kModeS) + "," +
+                                 heard_at(second, 100, 1500) + ",\"pressure_altitude_ft\":" +
+                                 std::to_string(kAboveFt) + ",\"pressure_altitude_age_ms\":0"});
+        recording.push_back({edge_ms_of(second) + 400, mode_s(second)});
+    }
+    Flight flight(recording);
+    flight.fly(6);
+
+    REQUIRE(flight.state().traffic.find(adsl::kAddressTableIcao, kModeS) >= 0);
+    CHECK(flight.state().bearingless.count() == 1);
+    CHECK(non_directional(flight).empty());
 }

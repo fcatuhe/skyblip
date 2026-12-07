@@ -27,7 +27,6 @@ class PeerService : public runtime::Service {
     static constexpr uint32_t kHealthPeriodMs = 1000;
     static constexpr uint32_t kAcceptanceWindowMs = 60000;
     static constexpr uint32_t kCallMaxAgeMs = 3000;
-    static constexpr uint32_t kBearinglessSettleMs = 5000;
 
     PeerService(runtime::Context& context, Settings& settings, common::ConfigService& config,
                 const ports::AdsbReceiver& receiver, GateReference& gate,
@@ -99,7 +98,6 @@ class PeerService : public runtime::Service {
     void serve(int slot, const traffic::Target& target,
                std::array<bool, ObservationPacer::kRecipients>& blocked, uint32_t now_ms);
     void send_bearingless(const GateChoice& choice, bool utc_valid, uint32_t now_ms);
-    bool bearingless(const Transponders::Transponder& transponder, uint32_t now_ms) const;
     void serve_bearingless(int slot, const Transponders::Transponder& transponder,
                            std::array<bool, ObservationPacer::kRecipients>& blocked,
                            uint32_t now_ms);

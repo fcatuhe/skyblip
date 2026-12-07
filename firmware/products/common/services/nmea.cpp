@@ -9,6 +9,7 @@
 #include "core/model/ownship.h"
 #include "core/protocol/nmea_out.h"
 #include "core/timing/transmit.h"
+#include "core/traffic/bearingless.h"
 #include "protocols/common/geometry.h"
 
 namespace skyblip::common {
@@ -236,6 +237,19 @@ void NmeaService::emit_targets(uint32_t now_ms) {
         resumes_[resume_count_++] = {pass_bytes_, (slot + 1) % traffic::TrafficTable::kMaxTargets};
         sent++;
     }
+    emit_non_directional(own);
+}
+
+void NmeaService::emit_non_directional(const model::Ownship& own) {
+    static_assert(kNonDirectionalPerPass == 1, "a pass ranks one transponder into one row");
+    traffic::BearinglessRow nearest{};
+    const traffic::BearinglessRanking ranking =
+        traffic::rank_bearingless(context_.state.bearingless, context_.state.traffic,
+                                  context_.state.callsigns, own, &nearest, kNonDirectionalPerPass);
+    if (ranking.shown > 0)
+        write(sentence_,
+              protocol::format_pflaa_non_directional(sentence_, sizeof(sentence_), nearest.address,
+                                                     nearest.up_m, nearest.callsign));
 }
 
 void NmeaService::write(const char* sentence, int bytes) {
