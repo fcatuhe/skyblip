@@ -4,7 +4,7 @@ class Content::SearchTest < ActiveSupport::TestCase
   test "a question finds its page by its rarer words, with the paragraph that answers" do
     result = Content::Search.new("How do I see the traffic in SkyDemon?", locale: :en).results.first
 
-    assert_equal "/compare/apps", result.page.url_path
+    assert_equal "/phone", result.page.url_path
     assert_match(/SkyDemon/, result.excerpt)
     assert_operator result.excerpt.size, :<=, Content::Search::EXCERPT
   end

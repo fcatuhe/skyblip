@@ -9,6 +9,7 @@ This file records what we know about each navigation app that could show skyBlip
 - The stream is FLARM's data port format: `$GPRMC`, `$GPGGA`, `$PFLAU`, `$PFLAA`, `$PGRMZ` with a barometer, and `$LK8EX1` (`docs/adsl-nmea-proposal.md`, "The stack today").
 - An ADS-B target's `$PFLAA` ends with `,0,1,`: NoTrack 0 and Source 1, with RSSI empty or set. ADS-L, FLARM and uplink targets keep the 11 fields (#175, `firmware/core/protocol/nmea_out.cpp`).
 - `$PFLAA` positions are relative to our own fix, so with no fix no target is sent.
+- A Mode S transponder with no ADS-B position goes out as a FLARM non-directional `$PFLAA`: the nearest in height within 610 m, at a fixed 7408 m in RelativeNorth, RelativeEast empty, Source 6, AlarmLevel 0 (#719).
 - A Go accepts three connections at once.
 
 An app can show skyBlip traffic only if it reads FLARM NMEA over Bluetooth LE. An app that reads GDL 90, or FLARM NMEA over Wi-Fi only, cannot.
@@ -17,21 +18,23 @@ An app can show skyBlip traffic only if it reads FLARM NMEA over Bluetooth LE. A
 
 Read on 7 December 2026 unless a line says otherwise. "Tested by us" means François tested it. "Reported" means a pilot told us and we have not confirmed it, so the site says "Reported to work". The EFB test matrix for Bravo alone is #182, the paired one #198.
 
-| App | Bluetooth LE FLARM NMEA | Go, ADS-L and FLARM | Bravo or Tango, ADS-B | Evidence |
-|---|---|---|---|---|
-| SDVFR Next | yes | reported by pilots, not tested by us | not tested | pilot reports to François, not recorded here yet |
-| SkyDemon | yes | reported by pilots, not tested by us | not seen by one pilot, open | FLARM FTD-115, SkyDemon Connectivity, Frank Toorenburg's email |
-| EasyVFR 4 | yes, per one pilot | not tested | reported by one pilot | Frank Toorenburg's email |
-| XCSoar | yes | works, tested by us | not tested | FLARM FTD-115, XCSoar source |
-| LK8000 | yes, on HM-10 | works, tested by us | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md` |
-| VFRnav | yes | reported by one pilot, on the ground | not tested | zx900ee on ULforum.de, SoftRF wiki |
-| SeeYou Navigator | yes | should work | should work | FLARM FTD-115 |
-| Enroute Flight Navigation | yes | should work | should work | FLARM FTD-115, SoftRF wiki |
-| XCTrack | yes | should work | should work | SoftRF wiki |
-| ForeFlight | no | does not connect | does not connect | ForeFlight support, FLARM FTD-115 |
-| Air Navigation Pro | Wi-Fi TCP only in FTD-115 | not checked | not checked | FLARM FTD-115 |
-| Airmate | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | FLARM FTD-115 |
-| Helios Horizon | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | FLARM FTD-115 |
+| App | Bluetooth LE FLARM NMEA | ADS-L, Go | FLARM, Go | ADS-B, Bravo or Tango | Mode S, Bravo or Tango | Evidence |
+|---|---|---|---|---|---|---|
+| SDVFR Next | yes | reported by pilots | reported by pilots | not tested | not tested | pilot reports to François, not recorded here yet |
+| EasyVFR 4 | yes, per one pilot | not tested | not tested | reported by one pilot | not tested | Frank Toorenburg's email |
+| SkyDemon | yes | reported by pilots | reported by pilots | not seen by one pilot, open | should work | FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170, Frank Toorenburg's email |
+| XCSoar | yes | works, tested by us | works, tested by us | not tested | not tested | FLARM FTD-115, XCSoar source |
+| LK8000 | yes, on HM-10 | works, tested by us | works, tested by us | not tested | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md` |
+| VFRnav | yes | reported by one pilot, on the ground | same | not tested | not tested | zx900ee on ULforum.de, SoftRF wiki |
+| SeeYou Navigator | yes | should work | should work | should work | not tested | FLARM FTD-115 |
+| Enroute Flight Navigation | yes | should work | should work | should work | not tested | FLARM FTD-115, SoftRF wiki |
+| XCTrack | yes | should work | should work | should work | not tested | SoftRF wiki |
+| ForeFlight | no | does not connect | does not connect | does not connect | does not connect | ForeFlight support, FLARM FTD-115 |
+| Air Navigation Pro | Wi-Fi TCP only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
+| Airmate | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
+| Helios Horizon | Wi-Fi GDL 90 only in FTD-115 | not checked | not checked | not checked | not checked | FLARM FTD-115 |
+
+A Go sends ADS-L and FLARM targets with the same 11-field `$PFLAA`, so an app that draws one draws the other. Mode S targets with no position go out as FLARM non-directional `$PFLAA`, with RelativeEast empty, Source 6 and no alarm, from a Go in a Tango or a Bravo alone (#719, merged 7 December 2026, not in 0.8.2). The site says "from the next firmware release" until it ships.
 
 To do: test SDVFR Next and SkyDemon with a Go ourselves, and record the pilot reports for both with their links. Confirm the device François used for the XCSoar and LK8000 tests.
 
