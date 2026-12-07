@@ -277,6 +277,7 @@ it:
         none: "Nessuna versione di questo canale è ancora pubblicata."
       by_cable: "%{name} · prima installazione USB"
       kept: "Questo browser tiene la scelta finché il dispositivo non ha un firmware che la memorizza."
+      switch: "Passa a %{channel}"
       to_firmware: "Vai al firmware"
       to_cable: "Installa via cavo USB"
       to_cable_release: "Installa la versione stabile via cavo USB"

@@ -35,6 +35,35 @@ class Briefing::ChannelTest < ApplicationSystemTestCase
     end
   end
 
+  test "a link that proposes beta checks it once the device connects, and the unit switches only when the pilot says so" do
+    in_range a_go(running: "0.1.0+1765", key: RELEASE, downgrade: false, bootloaderKeys: [ RELEASE ], channel: { held: nil, at: 0 })
+    on_the_shelf do
+      visit "/briefing/devices/go-00012a/firmware/channel?channel=beta"
+      within(".unit") { click_button "Connect" }
+      assert_checked_field "Beta", wait: 15
+      assert_no_selector ".channel-said", text: "Up to date"
+      assert_nil page.evaluate_script("#{unit("00012A")}.channel.held")
+      screen "66b-channel-proposed-by-link"
+
+      click_button "Switch to Beta"
+      assert_no_button "Switch to Beta"
+      assert_selector ".channel-said", text: /Beta|published/
+      assert_checked_field "Beta"
+      assert_equal "beta", page.evaluate_script("#{unit("00012A")}.channel.held")
+      assert_current_path "/briefing/devices/go-00012a/firmware/channel"
+    end
+  end
+
+  test "a link that proposes a channel Briefing does not offer switches nothing" do
+    in_range a_go(running: "0.1.0+1765", key: RELEASE, downgrade: false, bootloaderKeys: [ RELEASE ], channel: { held: nil, at: 0 })
+    on_the_shelf do
+      visit "/briefing/devices/go-00012a/firmware/channel?channel=nightly"
+      within(".unit") { click_button "Connect" }
+      assert_checked_field "Release", wait: 15
+      assert_no_button "Switch to", exact: false
+    end
+  end
+
   test "the firmware page says it loads the published list, and shows the Channel row once it has" do
     in_range a_go(running: "0.1.0+1765", key: RELEASE, downgrade: false, bootloaderKeys: [ RELEASE ], channel: { held: nil, at: 0 })
     on_the_shelf do

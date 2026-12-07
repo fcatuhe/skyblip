@@ -277,6 +277,7 @@ fr:
         none: "Aucune version de ce canal n\u2019est encore publiée."
       by_cable: "%{name} · installation USB d\u2019abord"
       kept: "Ce navigateur garde le choix jusqu\u2019à ce que l\u2019appareil ait un firmware qui le retient."
+      switch: "Passer au canal %{channel}"
       to_firmware: "Aller au firmware"
       to_cable: "Installer par câble USB"
       to_cable_release: "Installer la version stable par câble USB"

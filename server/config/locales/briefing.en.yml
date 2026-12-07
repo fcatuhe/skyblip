@@ -277,6 +277,7 @@ en:
         none: "No build of this channel is published yet."
       by_cable: "%{name} · USB install first"
       kept: "This browser keeps the choice until the device runs firmware that stores it."
+      switch: "Switch to %{channel}"
       to_firmware: "Go to Firmware"
       to_cable: "Install by USB cable"
       to_cable_release: "Install Release by USB cable"

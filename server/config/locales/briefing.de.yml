@@ -277,6 +277,7 @@ de:
         none: "Von diesem Kanal ist noch keine Version veröffentlicht."
       by_cable: "%{name} · zuerst USB-Installation"
       kept: "Dieser Browser behält die Wahl, bis das Gerät eine Firmware hat, die sie speichert."
+      switch: "Zu %{channel} wechseln"
       to_firmware: "Zur Firmware"
       to_cable: "Per USB-Kabel installieren"
       to_cable_release: "Release per USB-Kabel installieren"

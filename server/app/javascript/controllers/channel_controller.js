@@ -2,13 +2,14 @@ import { Controller } from "@hotwired/stimulus"
 import { holds } from "#skyblip/channel"
 import { joinFleet } from "#skyblip/fleet"
 import { runningName } from "controllers/briefing/facts"
+import { propose, settle } from "controllers/briefing/proposal"
 import { betasIn, planFor, shelfIn } from "controllers/briefing/shelf"
 import { say } from "controllers/briefing/words"
 
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting", "recovering"])
 
 export default class extends Controller {
-  static targets = ["panel", "runs", "track", "bootloader", "choice", "said", "kept", "firmware", "cable", "cableRelease", "production"]
+  static targets = ["panel", "runs", "track", "bootloader", "choice", "said", "kept", "firmware", "cable", "cableRelease", "production", "proposal"]
   static values = { slug: String }
 
   connect() {
@@ -35,7 +36,14 @@ export default class extends Controller {
   }
 
   choose(event) {
+    settle(this.choiceTarget)
     this.unit?.chooseChannel(event.target.value)
+  }
+
+  take() {
+    const channel = this.proposed
+    settle(this.choiceTarget)
+    this.unit?.chooseChannel(channel)
   }
 
   #render() {
@@ -56,11 +64,17 @@ export default class extends Controller {
       input.checked = input.value === planned.channel
       input.disabled = working
     }
-    this.saidTarget.textContent = planned.say ? say(`channel.says.${planned.say}`, { offer: labelOf(planned.offer), target: labelOf(planned.target), channel: say(`channel.names.${planned.channel}`) }) : ""
-    this.keptTarget.hidden = holds(state) || planned.from !== "browser"
-    this.firmwareTarget.hidden = !["update", "hop"].includes(planned.say)
-    this.cableTarget.hidden = planned.say !== "cable"
-    this.cableReleaseTarget.hidden = planned.say !== "wait"
+    const { channel: link } = propose(this.choiceTarget)
+    this.proposed = link && link !== planned.channel ? link : null
+    const proposed = this.proposed
+    const said = proposed ? null : planned.say
+    this.proposalTarget.hidden = !proposed
+    if (proposed) this.proposalTarget.textContent = say("channel.switch", { channel: say(`channel.names.${proposed}`) })
+    this.saidTarget.textContent = said ? say(`channel.says.${said}`, { offer: labelOf(planned.offer), target: labelOf(planned.target), channel: say(`channel.names.${planned.channel}`) }) : ""
+    this.keptTarget.hidden = holds(state) || planned.from !== "browser" || Boolean(proposed)
+    this.firmwareTarget.hidden = !["update", "hop"].includes(said)
+    this.cableTarget.hidden = said !== "cable"
+    this.cableReleaseTarget.hidden = said !== "wait"
     this.productionTarget.hidden = planned.bootloader !== "development"
   }
 }
