@@ -40,7 +40,7 @@ Bravo receives ADS-B directly at 1090 MHz. It detects Mode S transponders too, b
 - **Shows where to look.** Your track points up. Each symbol shows whether traffic is above, level with you or below. Its line shows where it will be in a minute if it holds its track.
 - **Flashes on the side of the traffic.** When traffic is within 3 km horizontally and 300 m vertically, the quarter of the screen facing it flashes.
 - **Broadcasts your position every second.** ADS-L works directly between aircraft, with no mobile network.
-- **Shares the same traffic over Bluetooth.** See it in SDVFR Next, SkyDemon, EasyVFR and other compatible apps.
+- **Shares the same traffic over Bluetooth.** See it in SDVFR Next, EasyVFR, SkyDemon and [other compatible apps](https://skyblip.eu/compare/apps).
 
 <br clear="right">
 
