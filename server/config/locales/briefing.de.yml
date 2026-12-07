@@ -318,7 +318,7 @@ de:
       no_device: "Noch kein Go oder Bravo?"
       see_hardware: Geräte und Preise ansehen
       drive: "%{name} wurde als USB-Laufwerk %{drive} neu gestartet. Wählen Sie es im nächsten Fenster und erlauben Sie Briefing, darauf zu speichern."
-      drive_by_hand: "Wird ein USB-Laufwerk namens %{drive} angezeigt, wählen Sie es. Andernfalls starten Sie zuerst das Installationsprogramm von Hand:"
+      drive_softrf: "Briefing kann das Installationsprogramm nicht starten, weil auf Ihrem Gerät SoftRF läuft. Folgen Sie zuerst der Anleitung für Ihr Modell und wählen Sie dann das USB-Laufwerk %{drive}:"
       drive_ready: "%{name} zeigt das USB-Laufwerk %{drive} an. Wählen Sie es im nächsten Fenster und erlauben Sie Briefing, darauf zu speichern."
       drive_gesture: "Starten Sie das Installationsprogramm von %{name} von Hand. Wählen Sie im nächsten Fenster das USB-Laufwerk %{drive}:"
       or: " oder "

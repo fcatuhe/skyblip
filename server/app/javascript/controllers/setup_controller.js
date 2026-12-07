@@ -270,7 +270,7 @@ export default class extends Controller {
 
   #drive(state, name) {
     const drive = DRIVE_NAMES[state.product] ?? `${DRIVE_NAMES.go}${say("setup.or")}${DRIVE_NAMES.bravo}`
-    const words = state.drive === "restarted" ? "setup.drive" : state.drive === "ready" ? "setup.drive_ready" : state.product ? "setup.drive_gesture" : "setup.drive_by_hand"
+    const words = state.drive === "restarted" ? "setup.drive" : state.drive === "ready" ? "setup.drive_ready" : state.product ? "setup.drive_gesture" : "setup.drive_softrf"
     this.driveTextTarget.textContent = say(words, { name, drive })
     this.byHandTarget.hidden = state.drive !== "gesture" && state.notice?.key !== "drive_closed"
     for (const item of this.byHandTarget.children) item.hidden = Boolean(state.product) && item.dataset.product !== state.product
