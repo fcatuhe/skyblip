@@ -81,9 +81,14 @@ std::vector<uint8_t> drive_sequences() {
 std::vector<uint8_t> load_sequences() {
     std::vector<uint8_t> expected;
     for (int i = 0; i < go::ScreenTest::kWrittenTemperatures; i++)
-        expected.insert(expected.end(), {0x99, 0x91});
-    expected.insert(expected.end(), {0xB9, 0xB1});
+        expected.insert(expected.end(), {0x99, 0xCF, 0x91, 0xC7});
+    expected.insert(expected.end(), {0xB9, 0xCF, 0xB1, 0xC7, 0xB9});
     return expected;
+}
+
+std::vector<diagnostics::PanelLoad> loads_of(ScreenRig& rig) {
+    run_to_the_hold(rig);
+    return queued_as<diagnostics::PanelLoad>(rig.recorder);
 }
 
 diagnostics::ScreenTest outcome_of(ScreenRig& rig) {
@@ -128,11 +133,62 @@ TEST_CASE(
     }
     CHECK(loads.back().sensed);
     CHECK(loads.back().temperature_dc == 230);
+    CHECK(std::all_of(loads.begin(), loads.end(), [](const diagnostics::PanelLoad& load) {
+        return load.refreshed && !load.timed_out;
+    }));
 
     const auto crc = queued_as<diagnostics::PanelCrc>(rig.recorder);
     REQUIRE(crc.size() == 1);
     CHECK(crc.front().answered);
     CHECK(crc.front().crc_before != crc.front().crc_after);
+}
+
+TEST_CASE(
+    "screen test: each load times one refresh of the table it loaded, the same at every "
+    "temperature on a panel whose table does not follow it, and longer when colder on one whose "
+    "table does") {
+    ScreenRig constant;
+    arm_screen_test(constant);
+    const std::vector<diagnostics::PanelLoad> same = loads_of(constant);
+    REQUIRE(same.size() == 2 * go::ScreenTest::kTemperatures);
+    for (const diagnostics::PanelLoad& load : same) {
+        CAPTURE(load.temperature_dc);
+        CHECK(load.refresh_ms == (load.lut_mode == 1 ? models::Ssd1681::kFullBusyMs
+                                                     : models::Ssd1681::kPartialBusyMs));
+    }
+
+    ScreenRig follows;
+    follows.chip.cold_table_ms_per_celsius = 20;
+    follows.chip.sensed_celsius = 23;
+    arm_screen_test(follows);
+    const std::vector<diagnostics::PanelLoad> colder = loads_of(follows);
+    REQUIRE(colder.size() == 2 * go::ScreenTest::kTemperatures);
+    for (int i = 0; i < go::ScreenTest::kTemperatures; i++) {
+        CAPTURE(i);
+        const uint32_t extra_ms =
+            20 * static_cast<uint32_t>(50 - colder[2 * i].temperature_dc / 10);
+        CHECK(colder[2 * i].refresh_ms == models::Ssd1681::kPartialBusyMs + extra_ms);
+        CHECK(colder[2 * i + 1].refresh_ms == models::Ssd1681::kFullBusyMs + extra_ms);
+    }
+    CHECK(colder[1].refresh_ms > colder[3].refresh_ms);
+    CHECK(colder.back().refresh_ms == models::Ssd1681::kFullBusyMs + 20 * (50 - 23));
+}
+
+TEST_CASE(
+    "screen test: a test halted while a load's refresh runs still records that load, untimed") {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    run_until(rig, [](const ScreenRig& at) { return at.chip.sequences.back() == 0xC7; });
+    rig.state.flight.confirmed_state = flight::FlightState::Airborne;
+    rig.run_seconds(4);
+
+    const auto loads = queued_as<diagnostics::PanelLoad>(rig.recorder);
+    REQUIRE(loads.size() == 2);
+    CHECK(loads[0].refreshed);
+    CHECK(loads[1].lut_mode == 1);
+    CHECK(loads[1].answered);
+    CHECK_FALSE(loads[1].refreshed);
+    CHECK(outcome_of(rig).outcome == diagnostics::ScreenTestOutcome::Airborne);
 }
 
 TEST_CASE(
@@ -366,9 +422,11 @@ TEST_CASE(
     const size_t before = rig.chip.inverted_displays.size();
     run_to_the_end(rig);
 
-    const std::vector<bool> displays(
-        rig.chip.inverted_displays.begin() + static_cast<std::ptrdiff_t>(before),
-        rig.chip.inverted_displays.end() - 1);
+    const auto loads_from =
+        rig.chip.inverted_displays.begin() + static_cast<std::ptrdiff_t>(before);
+    const auto drives_from = loads_from + 2 * go::ScreenTest::kTemperatures;
+    CHECK(std::count(loads_from, drives_from, true) == 0);
+    const std::vector<bool> displays(drives_from, rig.chip.inverted_displays.end() - 1);
     const size_t per_drive = 1 + go::ScreenTest::kPartialsPerVariant;
     REQUIRE(displays.size() == go::ScreenTest::kVariants * per_drive);
     const size_t reink = 5 * per_drive;

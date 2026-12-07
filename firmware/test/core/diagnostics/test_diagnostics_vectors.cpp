@@ -455,8 +455,10 @@ PanelLoad panel_load() {
     value.vcom = 0x3C;
     value.lut_crc = 0xBEEF;
     value.busy_us = 1234;
+    value.refresh_ms = 3810;
     value.settled = true;
     value.answered = true;
+    value.refreshed = true;
     return value;
 }
 

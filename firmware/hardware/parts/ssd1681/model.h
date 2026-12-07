@@ -23,6 +23,7 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
     static constexpr uint32_t kFullBusyMs = 2600;
     static constexpr uint32_t kPowerDownMs = 140;
     static constexpr size_t kLutBytes = 153;
+    static constexpr int kWarmestTableCelsius = 50;
 
     static constexpr uint32_t kResetLowFloorUs = 10000;
     static constexpr int kGates = parts::Ssd1681::kGlassHeight;
@@ -88,7 +89,8 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
                         present_count++;
                         if (clock_ != nullptr) {
                             refresh_since_ms_ = clock_->milliseconds();
-                            refresh_span_ms_ = last_full ? kFullBusyMs : partial_busy_ms();
+                            refresh_span_ms_ =
+                                (last_full ? kFullBusyMs : partial_busy_ms()) + cold_table_ms();
                         }
                         if (powered) rasterise();
                         inverted_displays.push_back(banks_inverted());
@@ -155,6 +157,7 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
     uint8_t otp_vcom_mode1{0x50};
     uint8_t otp_vcom_mode2{0x3C};
     int8_t sensed_celsius{22};
+    uint32_t cold_table_ms_per_celsius{0};
     uint8_t vcom{0};
     std::array<uint8_t, kLutBytes> lut{};
     int register_reads{0};
@@ -229,6 +232,7 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
         }
         if (!(sequence & kLoadLut)) return;
         lut_loads++;
+        lut_celsius_ = static_cast<int8_t>(temperature_[0]);
         const bool mode2 = (sequence & kLoadLutMode2) != 0;
         vcom = mode2 ? otp_vcom_mode2 : otp_vcom_mode1;
         lut.fill(static_cast<uint8_t>((mode2 ? 0x20 : 0x10) + temperature_[0]));
@@ -272,6 +276,11 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
         return (sequence_ & kDisableAnalog) ? kPartialBusyMs : kPartialBusyMs - kPowerDownMs;
     }
 
+    uint32_t cold_table_ms() const {
+        return cold_table_ms_per_celsius *
+               static_cast<uint32_t>(std::max(0, kWarmestTableCelsius - lut_celsius_));
+    }
+
     bool banks_inverted() const {
         if (ram.size() != ram_previous.size() || ram.empty()) return false;
         for (size_t i = 0; i < ram.size(); i++)
@@ -302,6 +311,7 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
     uint8_t mux_low_{0};
     size_t data_index_{0};
     std::array<uint8_t, 2> temperature_{0x7F, 0xF0};
+    int8_t lut_celsius_{kWarmestTableCelsius};
     uint16_t crc_{0};
 };
 

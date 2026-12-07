@@ -28,9 +28,12 @@ inline bool read(const Record& record, PanelLoad& out) {
     out.vcom = record.payload[panel_load_at::kVcom];
     out.lut_crc = wire::get_uint16(record.payload + panel_load_at::kLutCrc);
     out.busy_us = wire::get_uint32(record.payload + panel_load_at::kBusyUs);
+    out.refresh_ms = wire::get_uint16(record.payload + panel_load_at::kRefreshMs);
     out.sensed = record.flagged(kPanelLoadFlagSensed);
     out.settled = record.flagged(kPanelLoadFlagSettled);
     out.answered = record.flagged(kPanelLoadFlagAnswered);
+    out.refreshed = record.flagged(kPanelLoadFlagRefreshed);
+    out.timed_out = record.flagged(kPanelLoadFlagTimedOut);
     return true;
 }
 

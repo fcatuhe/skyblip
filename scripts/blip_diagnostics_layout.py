@@ -394,9 +394,12 @@ TYPES = (
         {"name": "vcom", "kind": "u8", "at": 3, "valid_bit": 4},
         {"name": "lut_crc", "kind": "u16", "at": 4, "valid_bit": 4},
         {"name": "busy_us", "kind": "u32", "at": 6},
+        {"name": "refresh_ms", "kind": "u16", "at": 10, "valid_bit": 5},
         {"name": "sensed", "kind": "flag", "bit": 2},
         {"name": "settled", "kind": "flag", "bit": 3},
         {"name": "answered", "kind": "flag", "bit": 4},
+        {"name": "refreshed", "kind": "flag", "bit": 5},
+        {"name": "timed_out", "kind": "flag", "bit": 6},
     )),
     (30, "panel_crc", (
         {"name": "crc_before", "kind": "u16", "at": 0, "valid_bit": 2},

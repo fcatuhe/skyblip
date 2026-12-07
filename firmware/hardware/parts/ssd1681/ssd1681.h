@@ -105,8 +105,9 @@ class Ssd1681 : public ports::Display {
     bool read_register(PanelRegister which, uint8_t* out);
     WaveformLoad load_waveform(std::optional<int8_t> celsius, LutMode mode,
                                const ports::Clock& clock);
+    void run_loaded_table(LutMode mode, uint32_t now_ms);
     CrcCheck check_crc_covers_lut();
-    void restore_temperature_sensor();
+    void restore_stock_table();
     void reset_bench();
     void prepare_drive(BenchDrive drive, BottomLeftCorner undriven, uint32_t now_ms);
     void present_drive(const ui::Canvas& canvas, BenchDrive drive, bool reink, uint32_t now_ms);

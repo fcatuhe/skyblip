@@ -580,12 +580,15 @@ enum : uint32_t {
     kVcom = 3,
     kLutCrc = 4,
     kBusyUs = 6,
+    kRefreshMs = 10,
 };
 }
 
 constexpr uint8_t kPanelLoadFlagSensed = 1u << 2;
 constexpr uint8_t kPanelLoadFlagSettled = 1u << 3;
 constexpr uint8_t kPanelLoadFlagAnswered = 1u << 4;
+constexpr uint8_t kPanelLoadFlagRefreshed = 1u << 5;
+constexpr uint8_t kPanelLoadFlagTimedOut = 1u << 6;
 
 namespace panel_crc_at {
 enum : uint32_t {

@@ -41,6 +41,7 @@ constexpr uint8_t kSequenceSenseLoadMode2 = 0xB9;
 constexpr uint8_t kSequenceRailsOn = 0xC0;
 constexpr uint8_t kSequenceRailsOff = 0x03;
 constexpr uint8_t kSequencePartialLoadedLut = 0xCF;
+constexpr uint8_t kSequenceFullLoadedLut = 0xC7;
 constexpr uint8_t kSequencePartialRailsUp = 0x3C;
 
 constexpr uint8_t kBorderFollowLut1 = 0x05;

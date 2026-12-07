@@ -329,6 +329,8 @@
     "busy_us": {"type": "integer", "minimum": 0},
     "sensed": {"type": "boolean"},
     "settled": {"type": "boolean"},
+    "refresh_ms": {"type": "integer", "minimum": 0, "maximum": 65535},
+    "refreshed": {"type": "boolean"},
     "crc_before": {"type": "integer", "minimum": 0, "maximum": 65535},
     "crc_after": {"type": "integer", "minimum": 0, "maximum": 65535},
     "variant": {"type": "string", "enum": ["none", "electrical", "stock", "held", "split", "vcom", "lilygo", "reink", "reink5"]},

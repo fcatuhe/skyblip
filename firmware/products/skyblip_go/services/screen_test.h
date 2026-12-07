@@ -1,6 +1,7 @@
 #ifndef SKYBLIP_PRODUCTS_SKYBLIP_GO_SERVICES_SCREEN_TEST_H
 #define SKYBLIP_PRODUCTS_SKYBLIP_GO_SERVICES_SCREEN_TEST_H
 
+#include <cstddef>
 #include <cstdint>
 
 #include "core/comms/screen_test.h"
@@ -47,6 +48,7 @@ class ScreenTest {
         Idle,
         Registers,
         Loads,
+        WaitLoad,
         Crc,
         Full,
         WaitFull,
@@ -59,6 +61,7 @@ class ScreenTest {
 
     void read_registers(uint32_t now_ms);
     void load_at(int temperature, uint32_t now_ms);
+    void after_load(uint32_t now_ms);
     void check_crc(uint32_t now_ms);
     void begin_variant(Glass& glass, uint32_t now_ms);
     void after_full(uint32_t now_ms);
@@ -85,6 +88,8 @@ class ScreenTest {
     uint32_t next_partial_ms_{0};
     uint32_t held_ms_{0};
     int temperature_{0};
+    size_t mode_{0};
+    diagnostics::PanelLoad load_{};
     int variant_{0};
     int variants_done_{0};
     diagnostics::PanelVariant result_{};
