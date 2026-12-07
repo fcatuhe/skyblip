@@ -121,6 +121,7 @@ EXPECTED = {
   "server/test/tla/ScreenTest.cfg" => [ "ScreenTest.tla", :holds ],
   "server/test/tla/ScreenTestAsWas.cfg" => [ "ScreenTest.tla", :breaks ],
   "server/test/tla/ScreenTestFirmwareOnly.cfg" => [ "ScreenTest.tla", :holds ],
+  "server/test/tla/ScreenTestNoCount.cfg" => [ "ScreenTest.tla", :breaks ],
   "server/test/tla/ScreenTestNoEnded.cfg" => [ "ScreenTest.tla", :breaks ],
   "server/test/tla/ScreenTestNoGranted.cfg" => [ "ScreenTest.tla", :breaks ],
   "server/test/tla/ScreenTestNoPress.cfg" => [ "ScreenTest.tla", :breaks ],

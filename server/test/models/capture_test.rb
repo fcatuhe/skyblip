@@ -96,6 +96,22 @@ class CaptureTest < ActiveSupport::TestCase
     assert Capture.new(device: "go-00012a", profile: "screen", scores: { "stock" => "grey", "held" => "black" }, body: held).valid?
   end
 
+  test "a screen test that ran the seven drives keeps the scores and answers of both re-ink drives" do
+    body = capture_body(profile: "screen", screen_test: { outcome: "finished", step: "reink5", variants: 7 })
+    capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "reink" => "black", "reink5" => "grey" },
+      observations: { "reink5" => { "first" => "black", "trend" => "lighter" } }, body:)
+
+    assert_equal [ "finished", "reink5" ], capture.reload.values_at(:screen_outcome, :screen_reached)
+    assert_equal({ "reink" => "black", "reink5" => "grey" }, capture.scores)
+  end
+
+  test "a test from a Go that runs five drives refuses a score for a re-ink drive it never showed" do
+    body = capture_body(profile: "screen", screen_test: { outcome: "finished", step: "lilygo", variants: 5 })
+
+    assert_not Capture.new(device: "go-00012a", profile: "screen", scores: { "reink" => "black" }, body:).valid?
+    assert Capture.new(device: "go-00012a", profile: "screen", scores: { "lilygo" => "black" }, body:).valid?
+  end
+
   test "a body that is not a gzipped capture session, or names another profile, is refused" do
     assert_not Capture.new(device: "go-00012a", profile: "full", body: "not gzip").valid?
     assert_not Capture.new(device: "go-00012a", profile: "full", body: capture_body(profile: "full", note_type: "flight")).valid?

@@ -160,9 +160,9 @@ fr:
       screen_running: "Test d\u2019écran en cours, début\u00a0: %{since}. Gardez l\u2019appareil immobile."
     screen_test:
       title: "Test d\u2019écran"
-      row: "Cinq façons de piloter le noir"
+      row: "Façons de piloter le noir"
       back: "Retour aux diagnostics"
-      hint: "Le test d\u2019écran vérifie comment l\u2019écran garde le noir. L\u2019appareil lit les réglages de son écran, puis pilote un bloc noir de cinq façons, 20 rafraîchissements chacune. Pour chaque façon, observez l\u2019écran dès son premier rafraîchissement. Quand il affiche 20 et PRESS, répondez ici aux questions de cette façon, puis appuyez sur le bouton de l\u2019appareil pour la façon suivante. Après la cinquième façon, envoyez le test. Il n\u2019enregistre ni position ni trafic."
+      hint: "Le test d\u2019écran vérifie comment l\u2019écran garde le noir. L\u2019appareil lit les réglages de son écran, puis pilote un bloc noir de plusieurs façons, 20 rafraîchissements chacune. Pour chaque façon, observez l\u2019écran dès son premier rafraîchissement. Quand il affiche 20 et PRESS, répondez ici aux questions de cette façon, puis appuyez sur le bouton de l\u2019appareil pour la façon suivante. Après la dernière façon, envoyez le test. Il n\u2019enregistre ni position ni trafic."
       start: "Lancer le test d\u2019écran"
       stop: "Arrêter le test d\u2019écran"
       stop_capture: "Arrêter la capture"
@@ -181,6 +181,9 @@ fr:
         stopped_answer: "Le test d\u2019écran s\u2019est arrêté à %{way}. Répondez pour les façons affichées, puis envoyez-le."
         stopped_send: "Le test d\u2019écran s\u2019est arrêté à %{way}. Envoyez-le."
         stopped_before: "Le test d\u2019écran s\u2019est arrêté avant la première façon. Envoyez-le."
+      ways:
+        reink: "Chaque rafraîchissement réencre tous les pixels."
+        reink5: "Un rafraîchissement sur 5 réencre tous les pixels."
       under_way:
         watch: "Répondez quand l\u2019écran affiche 20 et PRESS."
       questions:

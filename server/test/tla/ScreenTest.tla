@@ -1,7 +1,7 @@
 ----------------------------- MODULE ScreenTest -----------------------------
 EXTENDS Naturals, Sequences
 
-CONSTANTS Rules, FixedFirmware, Ways, Runs, Drops
+CONSTANTS Rules, FixedFirmware, CountedFirmware, Ways, PageWays, Runs, Drops
 
 NoStep == 0
 Electrical == 1
@@ -20,7 +20,7 @@ Init ==
             prompt |-> "none", rep |-> NoStep, last |-> NoStep]
     /\ p = [status |-> NoStep, cap |-> "no", phase |-> "ready", task |-> "none",
             notice |-> "none", started |-> FALSE, watched |-> FALSE, reached |-> 0,
-            answers |-> {}, sent |-> FALSE]
+            answers |-> {}, sent |-> FALSE, ways |-> PageWays]
     /\ down = <<>> /\ up = <<>> /\ linked = TRUE
     /\ runs = Runs /\ drops = Drops
 
@@ -45,7 +45,7 @@ StartShown == Panel /\ ~Busy /\ ~("ended" \in Rules /\ Ended /\ ~p.sent)
 StopShown == Panel /\ Busy
 SendShown == Panel /\ Ended
 WaysShown ==
-    IF Ended THEN IF "shown" \in Rules THEN 1..p.reached ELSE AllWays
+    IF Ended THEN IF "shown" \in Rules THEN 1..p.reached ELSE 1..p.ways
     ELSE IF Testing /\ Step # Electrical THEN 1..DriveOf(Step)
     ELSE {}
 
@@ -59,7 +59,7 @@ Say ==
     ELSE IF Testing
          THEN IF Step = Electrical THEN "wait"
               ELSE IF "press" \in Rules /\ DriveOf(Step) \in p.answers
-                   THEN IF DriveOf(Step) = Ways THEN "press_end" ELSE "press"
+                   THEN IF DriveOf(Step) = p.ways THEN "press_end" ELSE "press"
                    ELSE "watch"
     ELSE IF Busy THEN "wait"
     ELSE "start"
@@ -86,8 +86,12 @@ Reads == IF "settle" \in Rules THEN <<[k |-> "read"], [k |-> "late"]>> ELSE <<[k
 
 Snapshot == IF FixedFirmware THEN d.armed ELSE d.snap
 
+Counted(r) == IF CountedFirmware /\ r \in Steps THEN Ways ELSE 0
+
+Status(r) == [k |-> "status", v |-> r, n |-> Counted(r)]
+
 Report(r) ==
-    IF r # d.rep THEN Tell([k |-> "status", v |-> r]) ELSE down
+    IF r # d.rep THEN Tell(Status(r)) ELSE down
 
 TestStates == {"electrical", "running", "holding"}
 
@@ -123,7 +127,7 @@ Accept ==
        /\ d' = [d EXCEPT !.prompt = "none", !.ds = "opened", !.armed = TRUE, !.rep = r,
                          !.shown = 0]
        /\ down' = IF linked /\ r # d.rep
-                  THEN down \o <<[k |-> "ack", v |-> "granted"], [k |-> "status", v |-> r]>>
+                  THEN down \o <<[k |-> "ack", v |-> "granted"], Status(r)>>
                   ELSE Tell([k |-> "ack", v |-> "granted"])
     /\ UNCHANGED <<p, up, linked, runs, drops>>
 
@@ -176,6 +180,9 @@ Receive ==
     /\ LET m == Head(down) IN
        CASE m.k = "status" ->
                 /\ p' = [p EXCEPT !.status = m.v, !.watched = p.watched \/ m.v \in Steps,
+                                  !.ways = IF m.v \in Steps
+                                           THEN IF "count" \in Rules /\ m.n # 0 THEN m.n ELSE PageWays
+                                           ELSE p.ways,
                                   !.reached = CASE m.v = Electrical -> 0
                                                 [] m.v \in Steps /\ DriveOf(m.v) > p.reached -> DriveOf(m.v)
                                                 [] OTHER -> p.reached]
@@ -201,12 +208,12 @@ Lost(page) ==
 Drop == Lost(p)
 
 Reload == Lost([p EXCEPT !.notice = "none", !.watched = FALSE, !.reached = 0, !.answers = {},
-                         !.sent = FALSE])
+                         !.sent = FALSE, !.ways = PageWays])
 
 Connect ==
     /\ ~linked
     /\ linked' = TRUE
-    /\ down' = <<[k |-> "status", v |-> d.rep]>>
+    /\ down' = <<Status(d.rep)>>
     /\ up' = <<[k |-> "read"]>>
     /\ UNCHANGED <<d, p, runs, drops>>
 
@@ -218,7 +225,8 @@ Clicked(task) ==
 Start ==
     /\ StartShown /\ runs > 0
     /\ p' = [p EXCEPT !.phase = "asking", !.task = "screen", !.notice = "none", !.started = TRUE,
-                      !.watched = FALSE, !.reached = 0, !.answers = {}, !.sent = FALSE]
+                      !.watched = FALSE, !.reached = 0, !.answers = {}, !.sent = FALSE,
+                      !.ways = PageWays]
     /\ runs' = runs - 1
     /\ Clicked("screen")
 
@@ -258,6 +266,7 @@ TypeOK ==
     /\ p.status \in {NoStep, Unknown} \cup Steps
     /\ p.phase \in {"ready", "asking", "confirming"}
     /\ p.answers \subseteq AllWays
+    /\ p.ways \in {PageWays, Ways}
     /\ runs \in 0..Runs /\ drops \in 0..Drops
 
 StopOnlyWhileArmed == Settled /\ StopShown /\ p.phase = "ready" => d.armed

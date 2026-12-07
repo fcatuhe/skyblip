@@ -2,7 +2,7 @@ module Capture::ScreenRun
   extend ActiveSupport::Concern
 
   SCREEN_OUTCOMES = %w[finished alarm airborne prompt refresh_held stopped parked]
-  SCREEN_STEPS = %w[electrical stock held split vcom lilygo]
+  SCREEN_STEPS = %w[electrical stock held split vcom lilygo reink reink5]
 
   included do
     before_validation :read_screen_run, on: :create, if: :screen_profile?

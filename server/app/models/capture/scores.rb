@@ -1,7 +1,7 @@
 module Capture::Scores
   extend ActiveSupport::Concern
 
-  SCREEN_VARIANTS = %w[stock held split vcom lilygo]
+  SCREEN_VARIANTS = %w[stock held split vcom lilygo reink reink5]
   SCREEN_SCORES = %w[black grey gone]
   SCREEN_ANSWERS = { "first" => %w[black grey gradient faint], "trend" => %w[darker same lighter],
                      "numbers" => %w[same greyer missing], "white" => %w[clean grey patterned],
