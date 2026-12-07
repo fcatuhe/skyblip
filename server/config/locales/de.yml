@@ -116,6 +116,8 @@ de:
     fast: "12 m/s, 23 kt"
     taxi: "ab 1,5 m/s"
     speed: "Geschwindigkeit über Grund"
+  alarm_screen:
+    alt: "Radar bei einem Verkehrshinweis: Ein Luftfahrzeug nähert sich von rechts unter gleichbleibendem Winkel, und das rechte Viertel des Displays blinkt einmal pro Sekunde schwarz."
   advisory_ring:
     title: "Der Hinweisbereich"
     description: "Von oben und von der Seite: Der Bereich um Ihr Luftfahrzeug umfasst 3 km horizontal und 300 m darüber und darunter. Er bildet einen flachen Zylinder. Ein Luftfahrzeug darin löst einen Verkehrshinweis aus. Ein Luftfahrzeug jenseits von 3 km, mehr als 300 m darüber oder am Boden löst keinen aus."

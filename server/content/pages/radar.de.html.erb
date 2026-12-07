@@ -96,10 +96,7 @@ updated_on: "2026-12-07"
       </p>
     </div>
     <figure class="shot">
-      <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="<%= image_path "pages/ffa/radar-alarm.png" %>">
-        <%= content_image_tag "pages/ffa/radar-alarm.gif", alt: "Radar bei einem Verkehrshinweis: Ein Luftfahrzeug nähert sich von rechts unter gleichbleibendem Winkel, und das rechte Viertel des Displays blinkt einmal pro Sekunde schwarz." %>
-      </picture>
+      <%= render "shared/alarm_screen" %>
       <figcaption>Verkehrshinweis</figcaption>
     </figure>
   </div>

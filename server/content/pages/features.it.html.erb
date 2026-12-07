@@ -64,7 +64,7 @@ updated_on: "2026-12-07"
       <p class="feature-guide"><%= link_to_page "radar", label: "Leggi un avviso", anchor: "alarm" %> <small>(Dalla guida «Radar e traffico»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "alarm.png", alt: "Durante un avviso, il settore di 90 gradi del radar rivolto verso il traffico diventa nero." %>
+      <%= render "shared/alarm_screen" %>
     </figure>
   </div>
   <div class="feature feature--reverse">

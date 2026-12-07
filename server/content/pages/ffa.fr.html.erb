@@ -42,10 +42,7 @@ updated_on: "2026-12-07"
       <p>À moins de 3&nbsp;km et 300&nbsp;m, un quart de l&rsquo;écran clignote du côté du trafic.</p>
     </div>
     <figure class="shot">
-      <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="<%= image_path "pages/ffa/radar-alarm.png" %>">
-        <%= content_image_tag "pages/ffa/radar-alarm.gif", alt: "La page radar du Go pendant une alarme : un avion converge par la droite, toujours sous le même angle, et le quart droit de l'écran clignote en noir une fois par seconde." %>
-      </picture>
+      <%= render "shared/alarm_screen" %>
     </figure>
   </div>
   <p>Émettre seul en ADS-L ne suffit pas pour l&rsquo;instant. Le Go s&rsquo;associe donc à un second boîtier, le Bravo, à environ 50&nbsp;€, qui reçoit l&rsquo;ADS-B et détecte le Mode&nbsp;S. Ensemble, ils forment un Tango. Sur le même radar, vous voyez les planeurs équipés FLARM, les ULM et les pratiquants du vol libre qui émettent en ADS-L, et les avions qui émettent en ADS-B. Les avions en Mode&nbsp;S s&rsquo;affichent avec leur altitude. Le Tango sert donc dès le premier vol, même si personne autour n&rsquo;émet encore en ADS-L.</p>

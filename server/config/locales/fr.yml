@@ -116,6 +116,8 @@ fr:
     fast: "12 m/s, 23 kt"
     taxi: "dès 1,5 m/s"
     speed: "Vitesse sol"
+  alarm_screen:
+    alt: "La page radar pendant un avis de trafic : un aéronef converge par la droite, toujours sous le même angle, et le quart droit de l'écran clignote en noir une fois par seconde"
   advisory_ring:
     title: "L\u2019anneau d\u2019avis"
     description: "Vu de dessus et de côté, le volume autour de votre aéronef : 3 km horizontalement et 300 m au-dessus et en dessous, un cylindre aplati. Un aéronef à l\u2019intérieur déclenche un avis. Un aéronef au-delà de 3 km, un autre à plus de 300 m au-dessus et un autre au sol n\u2019en déclenchent pas."

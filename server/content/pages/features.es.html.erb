@@ -64,7 +64,7 @@ updated_on: "2026-12-07"
       <p class="feature-guide"><%= link_to_page "radar", label: "Interpreta una alerta", anchor: "alarm" %> <small>(De la guía «Radar y tráfico»)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "alarm.png", alt: "Durante una alerta, el sector de 90 grados del radar que apunta al tráfico se pone negro." %>
+      <%= render "shared/alarm_screen" %>
     </figure>
   </div>
   <div class="feature feature--reverse">

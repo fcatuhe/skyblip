@@ -116,6 +116,8 @@ en:
     fast: "12 m/s, 23 kt"
     taxi: "from 1.5 m/s"
     speed: "Ground speed"
+  alarm_screen:
+    alt: "The radar page during a traffic advisory: an aircraft closes from the right on a steady bearing, and the right quarter of the screen flashes black once a second"
   advisory_ring:
     title: "The advisory ring"
     description: "From above and from the side, the volume around your aircraft: 3 km horizontally and 300 m above and below, a flat cylinder. An aircraft inside it is an advisory. One beyond 3 km, one more than 300 m above and one on the ground are not."
