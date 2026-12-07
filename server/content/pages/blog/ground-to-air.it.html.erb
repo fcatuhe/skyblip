@@ -1,0 +1,114 @@
+---
+title: "Terra-aria, e una stazione sul tuo campo di volo"
+nav_title: Terra-aria
+slug: blog/terra-aria
+description: "SafeSky, OGN e le app di rete mostrano il traffico passando da terra. I loro limiti, perché aiutano comunque e cosa aggiunge una stazione sul tuo campo."
+published_on: "2026-12-06"
+parent: blog
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 6 dicembre 2026</p>
+  <h1>Il traffico terra-aria, e una stazione sul tuo campo di volo</h1>
+  <p class="lede">Molti piloti vedono il traffico per la prima volta su un telefono, con SafeSky o una mappa OGN. Quel traffico passa da terra: ricevitori e telefoni inviano le posizioni a dei server, e i server le rimandano a ogni telefono. Non costa nulla e aiuta la sicurezza, con limiti che conviene conoscere. Una stazione a terra su un campo di volo può anche ritrasmettere il traffico via radio agli aeromobili nei dintorni, senza telefono in cabina.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Come funziona</h2>
+  <h3>Ricevitori a terra, server e il tuo telefono.</h3>
+  <p>L&rsquo;Open Glider Network (OGN) è un progetto comunitario. I suoi membri gestiscono ricevitori sui campi di volo, nei club di volo a vela, sulle cime e a casa. Ogni ricevitore sente FLARM, i tracker OGN, ADS-L e altri segnali vicini, e invia le posizioni ai server di OGN. Chiunque può usare quel traffico rispettando le regole sui dati di OGN, per questo molte mappe e app lo mostrano.</p>
+  <p>SafeSky è un&rsquo;app. Il tuo telefono invia la tua posizione tramite la rete mobile, e i server di SafeSky la uniscono a più di trenta fonti, fra cui OGN. In cambio, SafeSky condivide con OGN le posizioni degli utenti della sua app. L&rsquo;app mostra poi l&rsquo;insieme su ogni telefono. Il nostro articolo <%= link_to_page "blog/network-or-radio", label: "rete o radio" %> la confronta in dettaglio con ADS-L.</p>
+  <p>Alcune stazioni a terra rimandano anche il traffico in aria via radio. ADS-L prevede per questo un collegamento in salita, in una finestra riservata di ogni secondo, e le stazioni ATOM di PilotAware ritrasmettono già ADS-L. Nella figura, il pannello terra-aria mostra le due strade, tramite un telefono o tramite una stazione.</p>
+  <%= render "shared/radio_or_network" %>
+</section>
+
+<section>
+  <h2 class="kicker">I limiti</h2>
+  <h3>Qualche secondo di ritardo, e solo dove arriva la rete.</h3>
+  <ul>
+    <li><strong>Un ritardo da 2 a 10 secondi.</strong> Ogni posizione percorre tutta la catena: un ricevitore o un telefono, internet, i server e ritorno. La guida di SafeSky indica 2-3 secondi per il traffico delle reti di ricevitori come ADS-B o FLARM. Due aerei che si incrociano di fronte, ciascuno a 100&nbsp;kt, si avvicinano di circa 100&nbsp;m al secondo. Una posizione vecchia di 2 secondi è spostata di circa 200&nbsp;m, una vecchia di 10 secondi di circa 1&nbsp;km.</li>
+    <li><strong>La copertura mobile a bassa quota e nelle valli.</strong> Le antenne della telefonia servono chi sta a terra. Bassi sulla campagna, o in una valle, un telefono può perdere la rete. SafeSky scrive di ottenere circa l&rsquo;80&nbsp;% di trasmissioni riuscite fino a 5000&nbsp;ft dal suolo, a seconda della copertura, e meno in montagna o nelle zone isolate. Senza rete, la tua posizione non arriva più agli altri, e il loro traffico non arriva più a te. Un pilota lo riassume su un forum francese: SafeSky è fantastico finché c&rsquo;è rete.</li>
+    <li><strong>Un telefono e una connessione dati.</strong> Il telefono deve essere carico, sistemato dove prende, con l&rsquo;app aperta e i dati mobili attivi. È uno schermo in più e un&rsquo;impostazione in più prima di ogni volo.</li>
+    <li><strong>Un limite di 10 secondi per il traffico ADS-L ritrasmesso.</strong> ADS-L consente a una stazione di ritrasmettere una posizione solo se ha meno di 10 secondi. Il traffico più vecchio viene scartato, non mostrato in ritardo. Quando la catena rallenta, un aeromobile sparisce dalla ritrasmissione invece di comparire dov&rsquo;era.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Perché aiuta comunque</h2>
+  <h3>Una posizione in ritardo ti dice comunque dove guardare.</h3>
+  <p>La visibilità elettronica ti indica quale parte del cielo scrutare. Un simbolo spostato di qualche centinaio di metri dà comunque la direzione e la quota verso cui guardare, e l&rsquo;aeromobile che mostra sarebbe forse rimasto nascosto dietro un&rsquo;ala o un montante della porta. Sullo stesso forum, Guillaume scrive che in almeno tre voli invernali su cinque è passato vicino a un traffico convergente riconosciuto grazie a SafeSky. Un altro pilota ha aggirato un paramotore che SafeSky mostrava sulla sua rotta, e l&rsquo;ha visto solo dopo la manovra.</p>
+  <p>Il terra-aria riunisce anche sistemi che via radio non si sentono. Un aliante con FLARM, un parapendio con FANET, un aereo con ADS-B e un pilota con un&rsquo;app possono comparire tutti sullo stesso telefono, ovunque un ricevitore li abbia sentiti. SafeSky e OGN si scambiano già il traffico, e noi voliamo con la radio e con la rete. La nostra guida <%= link_to_page "see-and-avoid", label: "vedere ed evitare" %> spiega perché ogni indizio in più conta.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Un primo passo senza costi</h2>
+  <h3>Comincia con il telefono, poi aggiungi l&rsquo;aria-aria.</h3>
+  <p>Il piano gratuito di SafeSky condivide la tua posizione, mostra il traffico e dà avvisi visivi e sonori. Anche le mappe di OGN sono gratuite. Il terra-aria è un buon modo per scoprire la visibilità elettronica con il telefono che hai già con te: impari a leggere un simbolo, a darci un&rsquo;occhiata e poi a guardare fuori.</p>
+  <p>Completalo poi con l&rsquo;aria-aria. Un dispositivo radio in cabina ti rende visibile a tutti i ricevitori compatibili vicini, senza rete mobile né abbonamento, con un ritardo inferiore a mezzo secondo. Il Go trasmette e riceve ADS-L, e riceve FLARM. Un ricevitore OGN che lo sente passa anche la tua posizione alle app. Tieni acceso il telefono per il traffico che conosce solo la rete. Il nostro <%= link_to_page "compare", label: "confronto" %> mette i dispositivi radio uno accanto all&rsquo;altro.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Una stazione sul tuo campo di volo</h2>
+  <h3>skyPost ritrasmetterà il traffico via radio intorno al campo.</h3>
+  <p>Stiamo perfezionando le nostre <%= link_to_page "roadmap", label: "stazioni skyPost" %> con i loro primi utenti. Una stazione skyPost riceverà l&rsquo;ADS-B e il Remote ID, aggiungerà il traffico di OGN e il meteo del campo, QNH, METAR e TAF, e ritrasmetterà tutto in ADS-L ai Go a portata. Helio si monterà su un palo e funzionerà a energia solare. Bridge funzionerà accanto a una stazione OGN, PiAware o adsb.lol già presente sul campo, e ritrasmetterà il traffico che riceve.</p>
+  <ul>
+    <li><strong>Nessun telefono in cabina.</strong> La stazione tiene la connessione internet a terra. I piloti intorno al campo ricevono il traffico ritrasmesso via radio, con lo stesso limite di 10 secondi.</li>
+    <li><strong>Traffico ADS-B senza Bravo.</strong> Un Go da solo sente ADS-L e FLARM. Con una stazione vicina, mostra anche il traffico ADS-B che la stazione riceve, e il traffico OGN oltre la propria portata. Il Go non mostra il meteo, ma un firmware futuro potrebbe passarlo alla tua app di navigazione.</li>
+    <li><strong>Anche gli utenti di SafeSky.</strong> SafeSky condivide con OGN le posizioni degli utenti della sua app, quindi una stazione può ritrasmetterle ai Go intorno al campo. I piloti che hanno chiesto al database di OGN di nasconderli restano nascosti.</li>
+    <li><strong>Droni e aeromodelli con Remote ID.</strong> Dal 1° gennaio 2024 i droni di classe C1, C2 o C3 trasmettono la loro posizione via Remote ID. ADS-L consente a una stazione di ritrasmettere questo traffico, e skyPost lo farà, così diventano visibili vicino ai campi di aeromodellismo. Gli aeromodelli senza Remote ID restano invisibili.</li>
+    <li><strong>Prima la ricezione diretta.</strong> Quando un Go sente un aeromobile direttamente, usa quella ricezione, e passa alla ritrasmissione solo quando i suoi dati diretti invecchiano. La <%= link_to_page "traffic", label: "guida al traffico" %> indica l&rsquo;ordine.</li>
+  </ul>
+  <%= render "shared/who_sees_you" %>
+  <p>Ospitare una stazione aiuta tutti quelli che condividono lo spazio aereo intorno al campo: piloti degli aeroclub, visitatori, alianti, ultraleggeri, volo libero e piloti di droni. Il nostro <%= link_to_page "about", label: "impegno scritto", anchor: "pledge" %> mantiene gratuiti la trasmissione della posizione, la ricezione del traffico e gli avvisi per il volo da diporto e gli sport aerei, anche attraverso i ripetitori a terra. Se il tuo campo di volo o il tuo club di aeromodellismo vuole ospitare una delle prime stazioni, scrivici a <a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a>.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Fonti</h2>
+  <ul class="sources">
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook, consultata il 6 dicembre 2026.
+      <span class="support">Più di 30 reti partner, fra cui OGN, un ritardo di 2-3 secondi per le reti ADS-B e FLARM, circa l&rsquo;80&nbsp;% di trasmissioni riuscite fino a 5000&nbsp;ft dal suolo, e meno copertura in montagna o nelle zone isolate.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; pagine <a href="https://www.safesky.app/application">App</a> e <a href="https://www.safesky.app/ground-station">Ground station</a>, consultate il 6 dicembre 2026.
+      <span class="support">Cosa comprende il piano gratuito, e stazioni a terra che ricevono anche il Remote ID dei droni.</span>
+    </li>
+    <li>
+      <strong>Open Glider Network</strong> &middot; <a href="https://www.glidernet.org/">glidernet.org</a>, <a href="https://www.glidernet.org/ogn-data-usage/">OGN data usage rules</a> e pagina <a href="https://wiki.glidernet.org/ads-l">ADS-L</a> del wiki OGN, consultate il 6 dicembre 2026.
+      <span class="support">Un progetto comunitario, ricevitori su campi di volo, club di volo a vela, cime e case private, dati liberi con licenza ODbL, e ADS-L decodificato in posizioni.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue 2</a>, C.5, G.1.16 e G.3.
+      <span class="support">La finestra del collegamento in salita, posizioni trasmesse entro 500&nbsp;ms dalla misura, traffico ritrasmesso con al massimo 10 secondi di età, e il Remote ID fra le fonti che una stazione può ritrasmettere.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/general-publications/drone-open-category-applicable-requirements-fly-1st-january">Drone open category, requisiti dal 1° gennaio 2024</a> e <a href="https://www.easa.europa.eu/en/the-agency/faqs/model-aircraft">FAQ sugli aeromodelli</a>.
+      <span class="support">Il Remote ID dei droni di classe C1, C2 e C3, e la registrazione come unico obbligo per i club di aeromodellismo.</span>
+    </li>
+    <li>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue 2 and the future of European electronic conspicuity</a>, 18 aprile 2026.
+      <span class="support">Le stazioni a terra ATOM che ritrasmettono ADS-L.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://forum.safesky.app/t/safesky-to-ogn-not-working/1521">Safesky to OGN not working?</a>, risposta del team di SafeSky sul suo forum, 28 marzo 2024, e pagina <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/privacy-handling">Privacy handling</a>, consultata il 6 dicembre 2026.
+      <span class="support">Le posizioni degli utenti dell&rsquo;app SafeSky condivise con OGN, e il database di OGN per restare nascosti.</span>
+    </li>
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, da dicembre 2025 a settembre 2026.
+      <span class="support">Un traffico convergente riconosciuto grazie a SafeSky, un paramotore evitato, e la dipendenza di SafeSky dalla copertura mobile.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "roadmap", label: "Prossimi progetti" %>, <%= link_to_page "about", label: "impegno", anchor: "pledge" %>, <%= link_to_page "ads-l/conformity", label: "dichiarazione di conformità" %> e <%= link_to_page "traffic", label: "guida al traffico" %>.
+      <span class="support">Cosa ritrasmetterà skyPost, cosa resta gratuito, il Go come client del collegamento in salita del traffico ma non del meteo, e l&rsquo;ordine delle fonti di traffico.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

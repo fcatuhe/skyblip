@@ -1,0 +1,114 @@
+---
+title: "Boden-Luft, und eine Station an Ihrem Flugplatz"
+nav_title: Boden-Luft
+slug: blog/boden-luft
+description: "SafeSky, OGN und Netz-Apps zeigen Verkehr über den Boden. Ihre Grenzen, warum sie trotzdem helfen, und was eine Station am Flugplatz bringt."
+published_on: "2026-12-06"
+parent: blog
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 6. Dezember 2026</p>
+  <h1>Boden-Luft-Verkehr, und eine Station an Ihrem Flugplatz</h1>
+  <p class="lede">Viele Piloten sehen Verkehr zum ersten Mal auf dem Smartphone, mit SafeSky oder einer OGN-Karte. Dieser Verkehr läuft über den Boden: Empfänger und Smartphones schicken Positionen an Server, und die Server schicken sie an jedes Smartphone zurück. Das kostet nichts und hilft der Sicherheit, mit Grenzen, die man kennen sollte. Eine Bodenstation am Flugplatz kann Verkehr außerdem per Funk an die Luftfahrzeuge in der Umgebung weiterleiten, ohne Smartphone im Cockpit.</p>
+</section>
+
+<section>
+  <h2 class="kicker">So funktioniert es</h2>
+  <h3>Empfänger am Boden, Server und Ihr Smartphone.</h3>
+  <p>Das Open Glider Network (OGN) ist ein Gemeinschaftsprojekt. Seine Mitglieder betreiben Empfänger an Flugplätzen, bei Segelflugvereinen, auf Berggipfeln und zu Hause. Jeder Empfänger hört FLARM, OGN-Tracker, ADS-L und andere Signale in der Nähe und schickt die Positionen an die Server des OGN. Jeder darf diesen Verkehr nutzen, wenn er sich an die Datenregeln des OGN hält, deshalb zeigen ihn viele Karten und Apps.</p>
+  <p>SafeSky ist eine App. Ihr Smartphone sendet Ihre Position über das Mobilfunknetz, und die Server von SafeSky führen sie mit mehr als dreißig Quellen zusammen, darunter das OGN. Im Gegenzug teilt SafeSky die Positionen seiner App-Nutzer mit dem OGN. Die App zeigt das Gesamtbild dann auf jedem Smartphone. Unser Beitrag <%= link_to_page "blog/network-or-radio", label: "Netz oder Funk" %> vergleicht sie ausführlich mit ADS-L.</p>
+  <p>Manche Bodenstationen senden den Verkehr auch per Funk zurück in die Luft. ADS-L sieht dafür einen Uplink vor, in einem eigenen Zeitfenster jeder Sekunde, und die ATOM-Stationen von PilotAware leiten ADS-L bereits weiter. In der Grafik zeigt das Boden-Luft-Feld beide Wege, über ein Smartphone oder über eine Station.</p>
+  <%= render "shared/radio_or_network" %>
+</section>
+
+<section>
+  <h2 class="kicker">Die Grenzen</h2>
+  <h3>Ein paar Sekunden zu spät, und nur dort, wo das Netz hinreicht.</h3>
+  <ul>
+    <li><strong>Eine Verzögerung von 2 bis 10 Sekunden.</strong> Jede Position durchläuft die ganze Kette: einen Empfänger oder ein Smartphone, das Internet, die Server und zurück. Der Leitfaden von SafeSky nennt 2 bis 3 Sekunden für Verkehr aus Empfängernetzen wie ADS-B oder FLARM. Zwei Flugzeuge, die sich frontal mit je 100&nbsp;kt nähern, kommen sich jede Sekunde etwa 100&nbsp;m näher. Eine 2 Sekunden alte Position liegt also etwa 200&nbsp;m daneben, eine 10 Sekunden alte etwa 1&nbsp;km.</li>
+    <li><strong>Mobilfunkempfang in geringer Höhe und in Tälern.</strong> Mobilfunkmasten versorgen Menschen am Boden. Tief über dem Land oder in einem Tal kann ein Smartphone das Netz verlieren. SafeSky schreibt, dass etwa 80&nbsp;% der Übertragungen bis 5.000&nbsp;ft über Grund gelingen, je nach Netzabdeckung, und weniger in den Bergen oder in abgelegenen Gegenden. Ohne Netz erreicht Ihre Position die anderen nicht mehr, und ihr Verkehr erreicht Sie nicht mehr. Ein Pilot fasst es in einem französischen Forum so zusammen: SafeSky ist super, solange man Netz hat.</li>
+    <li><strong>Ein Smartphone und eine Datenverbindung.</strong> Das Smartphone muss geladen sein, dort befestigt, wo es Empfang hat, und die App muss mit mobilen Daten laufen. Das ist ein Bildschirm mehr und eine Einstellung mehr vor jedem Flug.</li>
+    <li><strong>Eine 10-Sekunden-Grenze für weitergeleiteten ADS-L-Verkehr.</strong> ADS-L erlaubt einer Station, eine Position nur weiterzuleiten, wenn sie weniger als 10 Sekunden alt ist. Älterer Verkehr wird verworfen, nicht verspätet angezeigt. Wenn die Kette langsamer wird, verschwindet ein Luftfahrzeug aus der Weiterleitung, statt dort angezeigt zu werden, wo es war.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Warum es trotzdem hilft</h2>
+  <h3>Eine verspätete Position sagt Ihnen trotzdem, wohin Sie schauen sollen.</h3>
+  <p>Elektronische Sichtbarkeit sagt Ihnen, welchen Teil des Himmels Sie absuchen sollen. Ein Ziel, das ein paar hundert Meter daneben liegt, gibt trotzdem die Richtung und die Höhe vor, und das Luftfahrzeug, das es zeigt, wäre vielleicht hinter einer Tragfläche oder einem Türholm verborgen geblieben. Im selben Forum schreibt Guillaume, dass er bei mindestens drei von fünf Winterflügen nahe an konvergierendem Verkehr vorbeikam, den er dank SafeSky erkannt hatte. Ein anderer Pilot wich einem Motorschirm aus, den SafeSky auf seiner Route zeigte, und sah ihn erst nach dem Ausweichen.</p>
+  <p>Boden-Luft bringt außerdem Systeme zusammen, die sich per Funk nicht hören. Ein Segelflugzeug mit FLARM, ein Gleitschirm mit FANET, ein Flugzeug mit ADS-B und ein Pilot mit einer App können alle auf demselben Smartphone erscheinen, überall dort, wo ein Empfänger sie gehört hat. SafeSky und das OGN tauschen bereits Verkehr aus, und wir fliegen mit Funk und Netz. Unser Leitfaden <%= link_to_page "see-and-avoid", label: "Sehen und Ausweichen" %> erklärt, warum jeder zusätzliche Hinweis zählt.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Ein erster Schritt ohne Kosten</h2>
+  <h3>Beginnen Sie mit dem Smartphone, und ergänzen Sie dann Luft-Luft.</h3>
+  <p>Das kostenlose Angebot von SafeSky teilt Ihre Position, zeigt Verkehr und warnt optisch und akustisch. Die Karten des OGN sind ebenfalls kostenlos. Boden-Luft ist ein guter Einstieg in die elektronische Sichtbarkeit, mit dem Smartphone, das Sie ohnehin dabeihaben: Sie lernen, ein Ziel zu lesen, kurz hinzusehen und dann nach draußen zu schauen.</p>
+  <p>Ergänzen Sie es dann um Luft-Luft. Ein Funkgerät im Cockpit macht Sie für jeden kompatiblen Empfänger in der Nähe sichtbar, ohne Mobilfunknetz und ohne Abo, mit einer Verzögerung von weniger als einer halben Sekunde. Der Go sendet und empfängt ADS-L und empfängt FLARM. Ein OGN-Empfänger, der ihn hört, gibt Ihre Position auch an die Apps weiter. Lassen Sie das Smartphone für den Verkehr laufen, den nur das Netz kennt. Unser <%= link_to_page "compare", label: "Vergleich" %> stellt die Funkgeräte nebeneinander.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Eine Station an Ihrem Flugplatz</h2>
+  <h3>skyPost wird Verkehr per Funk rund um den Flugplatz weiterleiten.</h3>
+  <p>Wir verfeinern unsere <%= link_to_page "roadmap", label: "skyPost-Stationen" %> mit ihren ersten Nutzern. Eine skyPost-Station wird ADS-B und Remote ID empfangen, Verkehr aus dem OGN und das Flugplatzwetter hinzufügen, QNH, METAR und TAF, und alles per ADS-L an die Go in Reichweite senden. Helio wird an einem Mast stehen und mit Solarstrom laufen. Bridge wird neben einer OGN-, PiAware- oder adsb.lol-Station arbeiten, die ein Flugplatz bereits betreibt, und den Verkehr weiterleiten, den diese empfängt.</p>
+  <ul>
+    <li><strong>Kein Smartphone im Cockpit.</strong> Die Station hält die Internetverbindung am Boden. Piloten rund um den Flugplatz empfangen den weitergeleiteten Verkehr per Funk, mit derselben 10-Sekunden-Grenze.</li>
+    <li><strong>ADS-B-Verkehr ohne Bravo.</strong> Ein Go allein hört ADS-L und FLARM. Mit einer Station in der Nähe zeigt er auch den ADS-B-Verkehr, den die Station empfängt, und OGN-Verkehr jenseits seiner eigenen Reichweite. Das Wetter zeigt der Go nicht an, aber eine spätere Firmware könnte es an Ihre Navigations-App weitergeben.</li>
+    <li><strong>Auch SafeSky-Nutzer.</strong> SafeSky teilt die Positionen seiner App-Nutzer mit dem OGN, daher kann eine Station sie an die Go rund um den Flugplatz weiterleiten. Piloten, die sich in der Datenbank des OGN ausblenden lassen, bleiben ausgeblendet.</li>
+    <li><strong>Drohnen und Flugmodelle mit Remote ID.</strong> Seit dem 1. Januar 2024 senden Drohnen der Klassen C1, C2 und C3 ihre Position per Remote ID. ADS-L erlaubt einer Station, Remote-ID-Verkehr weiterzuleiten, und skyPost wird das tun. So werden sie in der Nähe von Modellflugplätzen sichtbar. Flugmodelle ohne Remote ID bleiben unsichtbar.</li>
+    <li><strong>Direkter Empfang zuerst.</strong> Wenn ein Go ein Luftfahrzeug direkt hört, nutzt er diesen Empfang und greift erst auf die Weiterleitung zurück, wenn seine direkten Daten veralten. Der <%= link_to_page "traffic", label: "Leitfaden zum Verkehr" %> nennt die Reihenfolge.</li>
+  </ul>
+  <%= render "shared/who_sees_you" %>
+  <p>Eine Station hilft allen, die sich den Luftraum rund um den Platz teilen: Vereinspiloten, Gästen, Segelfliegern, Ultraleichtpiloten, Gleitschirm- und Drachenfliegern und Drohnenpiloten. Unsere <%= link_to_page "about", label: "schriftliche Zusage", anchor: "pledge" %> hält das Senden der Position, den Empfang von Verkehr und die Warnungen für Freizeitflieger und Luftsportler kostenlos, auch über Bodenstationen. Wenn Ihr Flugplatz oder Ihr Modellflugverein eine der ersten Stationen aufstellen möchte, schreiben Sie uns an <a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a>.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Quellen</h2>
+  <ul class="sources">
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook, abgerufen am 6. Dezember 2026.
+      <span class="support">Mehr als 30 Partnernetze, darunter das OGN, 2 bis 3 Sekunden Verzögerung für ADS-B- und FLARM-Netze, etwa 80&nbsp;% gelungene Übertragungen bis 5.000&nbsp;ft über Grund, und weniger Abdeckung in den Bergen oder in abgelegenen Gegenden.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; Seiten <a href="https://www.safesky.app/application">App</a> und <a href="https://www.safesky.app/ground-station">Ground station</a>, abgerufen am 6. Dezember 2026.
+      <span class="support">Was das kostenlose Angebot umfasst, und Bodenstationen, die auch die Remote ID von Drohnen empfangen.</span>
+    </li>
+    <li>
+      <strong>Open Glider Network</strong> &middot; <a href="https://www.glidernet.org/">glidernet.org</a>, <a href="https://www.glidernet.org/ogn-data-usage/">OGN data usage rules</a> und Seite <a href="https://wiki.glidernet.org/ads-l">ADS-L</a> im OGN-Wiki, abgerufen am 6. Dezember 2026.
+      <span class="support">Ein Gemeinschaftsprojekt, Empfänger an Flugplätzen, bei Segelflugvereinen, auf Gipfeln und bei Privatleuten, freie Daten unter der ODbL-Lizenz, und ADS-L, das zu Positionen dekodiert wird.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue 2</a>, C.5, G.1.16 und G.3.
+      <span class="support">Das Uplink-Zeitfenster, Positionen höchstens 500&nbsp;ms nach der Messung gesendet, weitergeleiteter Verkehr höchstens 10 Sekunden alt, und Remote ID unter den Quellen, die eine Station weiterleiten darf.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/general-publications/drone-open-category-applicable-requirements-fly-1st-january">Drone open category, Anforderungen ab 1. Januar 2024</a> und <a href="https://www.easa.europa.eu/en/the-agency/faqs/model-aircraft">FAQ zu Flugmodellen</a>.
+      <span class="support">Remote ID für Drohnen der Klassen C1, C2 und C3, und die Registrierung als einzige Pflicht für Modellflugvereine.</span>
+    </li>
+    <li>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue 2 and the future of European electronic conspicuity</a>, 18. April 2026.
+      <span class="support">Die ATOM-Bodenstationen, die ADS-L weiterleiten.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://forum.safesky.app/t/safesky-to-ogn-not-working/1521">Safesky to OGN not working?</a>, Antwort des SafeSky-Teams im eigenen Forum, 28. März 2024, und Seite <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/privacy-handling">Privacy handling</a>, abgerufen am 6. Dezember 2026.
+      <span class="support">Die Positionen der SafeSky-App-Nutzer, die mit dem OGN geteilt werden, und die Datenbank des OGN, um ausgeblendet zu bleiben.</span>
+    </li>
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, Dezember 2025 bis September 2026.
+      <span class="support">Konvergierender Verkehr, der dank SafeSky erkannt wurde, ein vermiedener Motorschirm, und die Abhängigkeit von SafeSky vom Mobilfunknetz.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "roadmap", label: "Geplante Projekte" %>, <%= link_to_page "about", label: "Zusage", anchor: "pledge" %>, <%= link_to_page "ads-l/conformity", label: "Konformitätserklärung" %> und <%= link_to_page "traffic", label: "Leitfaden zum Verkehr" %>.
+      <span class="support">Was skyPost weiterleiten wird, was kostenlos bleibt, der Go als Empfänger des Verkehrs-Uplinks, aber nicht des Wetters, und die Reihenfolge der Verkehrsquellen.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

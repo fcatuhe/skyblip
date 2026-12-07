@@ -1,0 +1,113 @@
+---
+title: "Ground-to-air, and a station at your airfield"
+nav_title: Ground-to-air
+description: "SafeSky, OGN and network apps show traffic through the ground. Their limits, why they still help, and what a station at your airfield adds."
+published_on: "2026-12-06"
+parent: blog
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 6 December 2026</p>
+  <h1>Ground-to-air traffic, and a station at your airfield</h1>
+  <p class="lede">Many pilots see traffic for the first time on a phone, with SafeSky or an OGN map. That traffic goes through the ground: receivers and phones send positions to servers, and the servers send them back to every phone. It costs nothing and helps safety, with limits worth knowing. A ground station at an airfield can also relay traffic by radio to the aircraft around it, with no phone in the cockpit.</p>
+</section>
+
+<section>
+  <h2 class="kicker">How it works</h2>
+  <h3>Receivers on the ground, servers, and your phone.</h3>
+  <p>The Open Glider Network (OGN) is a community project. Its members run receivers at airfields, at gliding clubs, on summits and at home. Each receiver hears FLARM, OGN trackers, ADS-L and other signals nearby, and sends the positions to OGN&rsquo;s servers. Anyone may use that traffic if they follow OGN&rsquo;s data rules, so many maps and apps show it.</p>
+  <p>SafeSky is a phone app. Your phone sends your position over the mobile network, and SafeSky&rsquo;s servers combine it with more than thirty sources, OGN among them. In return, SafeSky shares the positions of its app users with OGN. The app then shows the combined traffic on every phone. Our post on <%= link_to_page "blog/network-or-radio", label: "network or radio" %> compares it with ADS-L in detail.</p>
+  <p>Some ground stations also send traffic back up by radio. ADS-L defines an uplink for that, in its own slot of each second, and PilotAware&rsquo;s ATOM stations already relay ADS-L. On the figure, the ground-to-air panel shows both paths, through a phone or through a station.</p>
+  <%= render "shared/radio_or_network" %>
+</section>
+
+<section>
+  <h2 class="kicker">The limits</h2>
+  <h3>A few seconds late, and only where the network reaches.</h3>
+  <ul>
+    <li><strong>A delay of 2 to 10 seconds.</strong> Every position takes the whole chain: a receiver or a phone, the internet, the servers, then back. SafeSky&rsquo;s guide gives 2 to 3 seconds for traffic from receiver networks such as ADS-B or FLARM. Two aircraft meeting head-on, each at 100&nbsp;kt, close about 100&nbsp;m every second. A position 2 seconds old is about 200&nbsp;m off, and one 10 seconds old about 1&nbsp;km.</li>
+    <li><strong>Mobile coverage at low altitude and in valleys.</strong> Mobile masts serve people on the ground. Low over the countryside or in a valley, a phone can lose the network. SafeSky writes that it achieves about 80&nbsp;% transmission success up to 5,000&nbsp;ft above ground, depending on coverage, and less in mountainous or remote areas. Without the network, your position no longer reaches the others, and their traffic no longer reaches you. One pilot on a French forum sums it up: SafeSky is great as long as you have network.</li>
+    <li><strong>A phone and a data link.</strong> The phone must be charged, mounted where it gets a signal, and running the app, with mobile data. That is one more screen and one more thing to set up before each flight.</li>
+    <li><strong>A 10-second limit on relayed ADS-L traffic.</strong> ADS-L lets a station relay a position only if it is less than 10 seconds old. Older traffic is dropped, not shown late. When the chain slows down, an aircraft disappears from the relay rather than appearing where it was.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Why it still helps</h2>
+  <h3>A late position still tells you where to look.</h3>
+  <p>Electronic conspicuity tells you which part of the sky to scan. A blip a few hundred metres off still gives the direction and the altitude to look at, and the aircraft it shows might otherwise have stayed hidden behind a wing or a door post. On the same forum, Guillaume wrote that on at least three of five winter flights, he passed close to converging traffic that he recognised thanks to SafeSky. Another pilot turned away from a paramotor that SafeSky showed on his route, and only saw it once he had turned.</p>
+  <p>Ground-to-air also brings together systems that cannot hear each other by radio. A glider with FLARM, a paraglider with FANET, an aircraft with ADS-B and a pilot with an app can all appear on the same phone, wherever a receiver heard them. SafeSky and OGN already exchange traffic, and we fly with both radio and network. Our <%= link_to_page "see-and-avoid", label: "see and avoid guide" %> explains why every extra cue counts.</p>
+</section>
+
+<section>
+  <h2 class="kicker">A first step at no cost</h2>
+  <h3>Start with the phone, then add air-to-air.</h3>
+  <p>The free SafeSky plan shares your position, shows traffic and gives visual and audible alerts. OGN&rsquo;s maps are free too. Ground-to-air is a good way to discover electronic conspicuity with the phone you already carry: you learn to read a blip, glance at it, then look outside.</p>
+  <p>Then complete it with air-to-air. A radio device in the cockpit makes you visible to every compatible receiver nearby, with no mobile network and no subscription, and with a delay of less than half a second. Go transmits and receives ADS-L and receives FLARM. An OGN receiver that hears it also passes your position on to the apps. Keep the phone running for the traffic only the network knows. Our <%= link_to_page "compare", label: "comparison" %> sets the radio devices side by side.</p>
+</section>
+
+<section>
+  <h2 class="kicker">A station at your airfield</h2>
+  <h3>skyPost will relay traffic by radio around the airfield.</h3>
+  <p>We are refining our <%= link_to_page "roadmap", label: "skyPost stations" %> with their first users. A skyPost station will receive ADS-B and Remote ID, add traffic from OGN and the airfield&rsquo;s weather, QNH, METAR and TAF, and relay all of it over ADS-L to the Go units in range. Helio will stand on a mast and run on solar power. Bridge will work beside an OGN, PiAware or adsb.lol station that an airfield already hosts, and relay the traffic it receives.</p>
+  <ul>
+    <li><strong>No phone in the cockpit.</strong> The station keeps the internet link on the ground. Pilots around the airfield receive the relayed traffic by radio, with the same 10-second limit.</li>
+    <li><strong>ADS-B traffic without a Bravo.</strong> A Go alone hears ADS-L and FLARM. With a station nearby, it also shows the ADS-B traffic the station receives, and OGN traffic beyond its own range. The Go does not show the weather, but a later firmware could pass it on to your navigation app.</li>
+    <li><strong>SafeSky users too.</strong> SafeSky shares its app users&rsquo; positions with OGN, so a station can relay them to the Go units around the airfield. Pilots who asked OGN&rsquo;s database to hide them stay hidden.</li>
+    <li><strong>Drones and model aircraft with Remote ID.</strong> Since 1 January 2024, drones marked C1, C2 or C3 broadcast their position by Remote ID. ADS-L lets a station relay Remote ID traffic, and skyPost will, so they become visible near model airfields. Model aircraft without Remote ID stay invisible.</li>
+    <li><strong>Direct reception first.</strong> When a Go hears an aircraft directly, it uses that, and falls back on the relay only when its direct data grows old. The <%= link_to_page "traffic", label: "traffic guide" %> gives the order.</li>
+  </ul>
+  <%= render "shared/who_sees_you" %>
+  <p>Hosting a station helps everyone who shares the airspace around the field: club pilots, visitors, gliders, microlights, free flight and drone pilots. Our <%= link_to_page "about", label: "written pledge", anchor: "pledge" %> keeps position transmissions, traffic reception and alerts free for recreational flying and air sports, including through ground relays. If your airfield or model club would like to host one of the first stations, write to us at <a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a>.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook, read on 6 December 2026.
+      <span class="support">More than 30 partner networks including OGN, a 2 to 3 second delay for ADS-B and FLARM networks, about 80&nbsp;% transmission success up to 5,000&nbsp;ft above ground, and less coverage in mountainous or remote areas.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://www.safesky.app/application">App</a> and <a href="https://www.safesky.app/ground-station">Ground station</a> pages, read on 6 December 2026.
+      <span class="support">What the free plan includes, and ground stations that also receive drones&rsquo; Remote ID.</span>
+    </li>
+    <li>
+      <strong>Open Glider Network</strong> &middot; <a href="https://www.glidernet.org/">glidernet.org</a>, <a href="https://www.glidernet.org/ogn-data-usage/">OGN data usage rules</a> and <a href="https://wiki.glidernet.org/ads-l">ADS-L</a> on the OGN wiki, read on 6 December 2026.
+      <span class="support">A community project, receivers at airfields, gliding clubs, summits and homes, free data under the ODbL licence, and ADS-L decoded into position reports.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue 2</a>, C.5, G.1.16 and G.3.
+      <span class="support">The uplink slot, positions sent within 500&nbsp;ms of the fix, relayed traffic limited to 10 seconds of age, and Remote ID among the sources a station may relay.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/general-publications/drone-open-category-applicable-requirements-fly-1st-january">Drone open category, requirements from 1 January 2024</a> and <a href="https://www.easa.europa.eu/en/the-agency/faqs/model-aircraft">Model aircraft FAQ</a>.
+      <span class="support">Remote ID on drones marked C1, C2 and C3, and registration as the only requirement for model aircraft clubs.</span>
+    </li>
+    <li>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue 2 and the future of European electronic conspicuity</a>, 18 April 2026.
+      <span class="support">The ATOM ground stations that relay ADS-L.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://forum.safesky.app/t/safesky-to-ogn-not-working/1521">Safesky to OGN not working?</a>, the SafeSky team&rsquo;s answer on its forum, 28 March 2024, and <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/privacy-handling">Privacy handling</a>, read on 6 December 2026.
+      <span class="support">The positions of SafeSky app users shared with OGN, and OGN&rsquo;s database as the way to stay hidden.</span>
+    </li>
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, December 2025 to September 2026.
+      <span class="support">Converging traffic seen on SafeSky, a paramotor avoided, and SafeSky&rsquo;s dependence on mobile coverage.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "roadmap", label: "Roadmap" %>, <%= link_to_page "about", label: "pledge", anchor: "pledge" %>, <%= link_to_page "ads-l/conformity", label: "declaration of conformity" %> and <%= link_to_page "traffic", label: "traffic guide" %>.
+      <span class="support">What skyPost will relay, what stays free, the Go as a traffic uplink client but not a weather one, and the order of traffic sources.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>
