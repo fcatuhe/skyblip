@@ -210,8 +210,7 @@ void ScreenService::render(uint32_t now_ms) {
             snapshot.bearingless = bearingless_rows_;
             char aircraft[kAircraftNameBytes];
             aircraft_name(aircraft, settings.flown());
-            snapshot.aircraft =
-                aircraft_identified(settings.flown()) ? aircraft : kNoAircraftName;
+            snapshot.aircraft = aircraft_identified(settings.flown()) ? aircraft : kNoAircraftName;
             int count = 0;
             if (plotted) {
                 const model::Ownship own_now = flight::carried_to(*plotted, now_ms);
