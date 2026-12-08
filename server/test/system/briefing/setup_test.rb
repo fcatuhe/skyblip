@@ -123,7 +123,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       click_button "Choose the drive"
       within ".unit-message" do
         assert_text "skyBlip cannot start on this bootloader, which was downgraded to install SoftRF."
-        assert_link "nRF52 Flasher", href: "https://skysignals.app/mysoftrf/flasher.html"
+        assert_equal "_blank", find_link("nRF52 Flasher", href: "https://skysignals.app/mysoftrf/flasher.html")[:target]
         assert_text "choose Upgrade (Bootloader 2.6.0, SoftDevice 7.3.0) and untick Install SoftRF afterwards."
         assert_text "Then come back here and choose the X1 drive again"
       end
