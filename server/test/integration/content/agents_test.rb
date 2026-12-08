@@ -57,7 +57,7 @@ class Content::AgentsTest < ActionDispatch::IntegrationTest
     links = response.body.scan(%r{\(https://skyblip\.eu(/[^)]*\.md)\)}).flatten
     assert_operator links.size, :>=, 30
     assert_equal links.sort, (Content::Page.all.map(&:markdown_path) & links).sort
-    assert_includes links, "/compare/apps.md"
+    assert_includes links, "/navigation-apps.md"
 
     get "/radar"
     assert_select "footer a[href='/llms.txt']"
@@ -69,7 +69,7 @@ class Content::AgentsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "(https://skyblip.eu/fr/a-propos.md)"
     assert_includes response.body, "(https://skyblip.eu/ads-l/nmea.md)"
-    assert_includes response.body, "(https://skyblip.eu/fr/comparatif/applications.md)"
+    assert_includes response.body, "(https://skyblip.eu/fr/applications-de-navigation.md)"
     assert_includes response.body, "(https://skyblip.eu/fr/llms-full.txt)"
     assert_includes response.body, "https://skyblip.eu/mcp,"
     assert_includes response.body, "- [English](https://skyblip.eu/llms.txt)"

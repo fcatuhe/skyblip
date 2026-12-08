@@ -12,7 +12,7 @@ class Content::SearchTest < ActiveSupport::TestCase
   test "of the paragraphs that match as well, the excerpt is the shortest, so a long table does not cut the word off" do
     result = Content::Search.new("SkyDemon Bluetooth", locale: :en).results.first
 
-    assert_equal "/compare/apps", result.page.url_path
+    assert_equal "/navigation-apps", result.page.url_path
     assert_match(/SkyDemon/, result.excerpt)
   end
 

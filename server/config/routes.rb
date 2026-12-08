@@ -83,6 +83,11 @@ Rails.application.routes.draw do
   get "fr/fonctionnalites", to: redirect("/fr/go")
   get "ads-l-registry", to: redirect("/ads-l/registry")
   get "ads-l-registry/nmea", to: redirect("/ads-l/nmea")
+  get "compare/apps", to: redirect("/navigation-apps")
+  get "fr/comparatif/applications", to: redirect("/fr/applications-de-navigation")
+  get "de/vergleich/apps", to: redirect("/de/navigations-apps")
+  get "es/comparativa/aplicaciones", to: redirect("/es/aplicaciones-de-navegacion")
+  get "it/confronto/app", to: redirect("/it/app-di-navigazione")
 
   namespace :briefing do
     root "devices#index"

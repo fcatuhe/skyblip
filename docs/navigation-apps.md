@@ -1,6 +1,6 @@
 # Navigation apps
 
-This file records what we know about each navigation app that could show skyBlip traffic: what the app's maker says, what other device makers say, and what we or pilots saw. It is the evidence behind [skyblip.eu/compare/apps](https://skyblip.eu/compare/apps) (`server/content/pages/compare/apps*.html.erb`). Change the page only after you add the fact here, with its source and the date you read it.
+This file records what we know about each navigation app that could show skyBlip traffic: what the app's maker says, what other device makers say, and what we or pilots saw. It is the evidence behind [skyblip.eu/navigation-apps](https://skyblip.eu/navigation-apps) (`server/content/pages/navigation-apps*.html.erb`). Change the page only after you add the fact here, with its source and the date you read it.
 
 ## What skyBlip sends
 
@@ -76,7 +76,7 @@ Conclusion: ForeFlight cannot take traffic from a Go or a Bravo. We removed it f
 - SkyDemon forum [topic 33170](http://forums.skydemon.aero/PrintTopic33170.aspx), 2021: with a PowerFLARM Fusion as a GDL 90 device, SkyDemon shows FLARM and ADS-B targets but no bearingless Mode S ones. Those need the FLARM protocol.
 - The GA/TAS tracker sends `,<NoTrack>,<Source>,` on every `$PFLAA`, and its README says SkyDemon was tested in flight over Bluetooth and Wi-Fi NMEA (rvt/openace, cited in #175).
 
-Open: Frank Toorenburg saw no ADS-B traffic from his Bravo in SkyDemon on 7 December 2026, while EasyVFR showed it (Hangar topic 235). He sent a photo of a SkyDemon screen that Hangar did not keep. Possible causes, none checked: SkyDemon drops targets with Source 1, the connection was set up as another device type, or Bravo had no fix. The Bravo page keeps SkyDemon. `compare/apps` says "Not seen yet" until this is settled.
+Open: Frank Toorenburg saw no ADS-B traffic from his Bravo in SkyDemon on 7 December 2026, while EasyVFR showed it (Hangar topic 235). He sent a photo of a SkyDemon screen that Hangar did not keep. Possible causes, none checked: SkyDemon drops targets with Source 1, the connection was set up as another device type, or Bravo had no fix. The Bravo page keeps SkyDemon. The navigation apps page says "Not seen yet" until this is settled.
 
 ### EasyVFR 4
 
