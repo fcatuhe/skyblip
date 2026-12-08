@@ -4,7 +4,7 @@ nav_title: Tango
 slug: tango
 share_image: tango
 description: "Koppeln Sie Go und Bravo, um ADS-L-, FLARM- und ADS-B-Verkehr auf einem Radar zu sehen. Go sendet Ihre Position weiterhin per ADS-L."
-updated_on: "2026-12-07"
+updated_on: "2026-12-08"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -24,7 +24,7 @@ updated_on: "2026-12-07"
   <h2 class="section-title">Drei Arten von Verkehr auf einem Radar</h2>
   <p>Auf einem Display sehen Sie das Segelflugzeug mit FLARM, das Ultraleicht mit ADS-L und das Flugzeug mit ADS-B. Das kann ein neueres Flugzeug sein oder ein älteres, das mit einem Glascockpit samt ADS-B-Sender oder einem neuen ADS-B-Transponder nachgerüstet wurde. In Flugplatznähe sehen Sie auch Verkehrs- und Geschäftsreiseflugzeuge, die ADS-B senden.</p>
   <%= render "shared/who_sees_you" %>
-  <p>Die meisten Leichtflugzeuge haben einen Mode-S-Transponder ohne ADS-B. Er sendet die Höhe, aber keine Position. Go zeigt bis zu zwei dieser Luftfahrzeuge mit höchstens 2.000&nbsp;ft Höhenunterschied oben rechts auf dem Radar an. Etwa einmal pro Sekunde sendet Go die Höhe des Luftfahrzeugs mit dem kleinsten Höhenunterschied per Bluetooth an eine kompatible Navigations-App. Die App erhält weder eine Richtung noch eine gemessene Entfernung. Go meldet immer 4&nbsp;NM (7,4&nbsp;km), obwohl das Luftfahrzeug deutlich näher sein kann. Diese Luftfahrzeuge lösen keine Warnung aus. <span class="mono">MODE S</span> im Menü <span class="mono">SETUP</span> blendet sie nur auf dem Go-Display aus.</p>
+  <p>Die meisten Leichtflugzeuge haben einen Mode-S-Transponder ohne ADS-B. Er sendet die Höhe, aber keine Position. Go zeigt bis zu zwei dieser Luftfahrzeuge mit höchstens 2.000&nbsp;ft Höhenunterschied oben rechts auf dem Radar an. Etwa einmal pro Sekunde sendet Go die Höhe des Luftfahrzeugs mit dem kleinsten Höhenunterschied per Bluetooth an eine <%= link_to_page "navigation-apps", label: "kompatible Navigations-App" %>. Die App erhält weder eine Richtung noch eine gemessene Entfernung. Go meldet immer 4&nbsp;NM (7,4&nbsp;km), obwohl das Luftfahrzeug deutlich näher sein kann. Diese Luftfahrzeuge lösen keine Warnung aus. <span class="mono">MODE S</span> im Menü <span class="mono">SETUP</span> blendet sie nur auf dem Go-Display aus.</p>
   <%= render "shared/tango" %>
   <p>Go sendet Ihre Position weiterhin nur per ADS-L. Verbinden Sie Ihre Navigations-App mit Go, um den gesamten Verkehr zu sehen. Bravo belegt eine Bluetooth-Verbindung am Go. Zwei bleiben für Ihre Geräte frei.</p>
 </section>
