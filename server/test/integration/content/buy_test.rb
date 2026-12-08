@@ -36,6 +36,15 @@ class Content::BuyTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the buy page's markdown, rendered with no visitor address, opens on the language's country" do
+    with_geolite_place("DE") do
+      markdown = Content::Page.find_by(base_slug: "buy", locale: :en).to_markdown
+
+      assert_includes markdown, "Where to buy"
+      assert_includes markdown, "£52"
+    end
+  end
+
   test "Bravo and the offers shipped from China stay outside the country tabs" do
     get "/buy"
 

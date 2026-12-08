@@ -71,7 +71,9 @@ module PagesHelper
 
   private
     def visitor_country
-      Maxmind::GeoliteCityDatabase.lookup(request.remote_ip)&.country&.iso_code&.downcase
+      if request.remote_ip.present?
+        Maxmind::GeoliteCityDatabase.lookup(request.remote_ip)&.country&.iso_code&.downcase
+      end
     end
 
     def promo_code_button(code)
