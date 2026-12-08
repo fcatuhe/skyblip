@@ -30,6 +30,19 @@ class Unit::PairingInferenceTest < ActiveSupport::TestCase
     assert_equal [ nil, nil, nil ], [ first, second, third ].map { it.reload.pairing_source }
   end
 
+  test "a later read in a browser that set up an old Tango does not undo a pairing the app saw after it" do
+    go, old, new = unit("go", 0x1111, serial: 11), unit("bravo", 0x2222), unit("bravo", 0x3333)
+    read "FFFFFFFF", go, old, at: 10.days.ago
+    read "GGGGGGGG", go, new, at: 5.days.ago
+    noticed "GGGGGGGG", go, "paired", at: 5.days.ago
+    read "FFFFFFFF", go, at: 1.day.ago
+
+    infer
+
+    assert_equal [ 0x3333, 5.days.ago ], [ go.reload.paired_tag, go.pairing_seen_at ]
+    assert_equal [ nil, 0x1111 ], [ old.reload.paired_tag, new.reload.paired_tag ]
+  end
+
   test "a Bravo paired with another Go later leaves the first unpaired, and no inference replaces a pairing a unit told" do
     left, go, bravo, told = unit("go", 0x1111, serial: 8), unit("go", 0x1212, serial: 9), unit("bravo", 0x2222), unit("go", 0x3333, serial: 10)
     told.record_pairing(nil, source: "read", at: 4.hours.ago)

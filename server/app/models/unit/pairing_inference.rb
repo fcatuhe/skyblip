@@ -20,7 +20,7 @@ class Unit::PairingInference
       reads.group_by(&:browser).filter_map do |browser, seen|
         units = read_in(browser)
         go, bravo = sole(units.select(&:go?)), sole(units.select(&:bravo?))
-        [ go, bravo, seen.last.occurred_at ] if go && bravo
+        [ go, bravo, [ go, bravo ].map { first_read(seen, it) }.max ] if go && bravo
       end
     end
 
@@ -30,6 +30,8 @@ class Unit::PairingInference
       end
       unit_of(armed.last.device) if armed.any?
     end
+
+    def first_read(seen, unit) = seen.find { it.payload["device_id"] == unit.device_id }.occurred_at
 
     def read_in(browser) = reads.select { it.browser == browser }.filter_map { units_by_device_id[it.payload["device_id"]] }.uniq
 
