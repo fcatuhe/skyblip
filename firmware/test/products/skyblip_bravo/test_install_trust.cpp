@@ -12,12 +12,6 @@ namespace {
 const crypto::Ed25519::Seed kBrowserSeed{0x42, 21};
 const identity::Nonce kNonce{2, 7, 1, 8};
 
-std::string say(BravoRig& rig, const std::string& json) {
-    rig.send(json.c_str());
-    rig.run_for(200);
-    return rig.last_on(events::Endpoint::Config);
-}
-
 }
 
 TEST_CASE(

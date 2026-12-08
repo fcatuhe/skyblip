@@ -170,6 +170,16 @@ struct BravoRig {
     indication::Condition lamp() { return product.alarm().indicator_condition(); }
 };
 
+inline std::string say(BravoRig& rig, const std::string& json) {
+    rig.send(json.c_str());
+    rig.run_for(200);
+    return rig.last_on(events::Endpoint::Config);
+}
+
+inline void run_until_off(BravoRig& rig) {
+    for (int i = 0; i < 2000 && !rig.product.ready_to_power_off(); i++) rig.run_for(10);
+}
+
 }
 
 #endif

@@ -15,17 +15,6 @@ namespace {
 
 constexpr uint32_t kAddress = 0x4840D6;
 
-Squitter sealed(Squitter frame) {
-    seal(frame.bytes);
-    return frame;
-}
-
-void flip_bit(Squitter& frame, uint8_t bit) {
-    const uint8_t index = static_cast<uint8_t>(bit - 1);
-    frame.bytes[index >> 3] =
-        static_cast<uint8_t>(frame.bytes[index >> 3] ^ (0x80u >> (index & 7)));
-}
-
 Status decode(const Squitter& frame) {
     Message message{};
     return receive(frame.bytes, kFrameBytes, Reception{0, -70, true}, message);

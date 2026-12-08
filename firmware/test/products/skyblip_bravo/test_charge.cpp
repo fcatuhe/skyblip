@@ -22,10 +22,6 @@ power::ChargeVerdict charge_for(BravoRig& rig, uint32_t span_ms) {
     return verdict;
 }
 
-void run_until_off(BravoRig& rig) {
-    for (int i = 0; i < 2000 && !rig.product.ready_to_power_off(); i++) rig.run_for(10);
-}
-
 }
 
 TEST_CASE("bravo: a cable into a switched-off unit lights the lamp red while the cell charges" *

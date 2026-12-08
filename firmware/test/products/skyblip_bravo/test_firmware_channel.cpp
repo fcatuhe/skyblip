@@ -5,16 +5,6 @@
 
 using namespace skyblip;
 
-namespace {
-
-std::string say(BravoRig& rig, const std::string& json) {
-    rig.send(json.c_str());
-    rig.run_for(200);
-    return rig.last_on(events::Endpoint::Config);
-}
-
-}
-
 TEST_CASE("bravo: a channel set alone is taken with no press, and kept through a restart") {
     BravoRig before;
     REQUIRE(before.setup() == Status::Ok);

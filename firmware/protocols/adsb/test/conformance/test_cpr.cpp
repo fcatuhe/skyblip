@@ -15,8 +15,6 @@ namespace {
 
 constexpr double kNmDegrees = 1852 / 111320.0;
 
-int32_t e7(double degrees) { return static_cast<int32_t>(std::lround(degrees * 1e7)); }
-
 CprPosition at(double latitude, double longitude) { return {e7(latitude), e7(longitude)}; }
 
 double metres_between(const CprPosition& one, double latitude, double longitude) {
