@@ -30,6 +30,22 @@ module UnitsHelper
     end
   end
 
+  def unit_pairing(unit)
+    if unit.pairing_source.nil?
+      "not read yet"
+    elsif unit.paired_tag.nil?
+      "none, #{unit_pairing_source(unit)}"
+    else
+      partner = unit.partner
+      named = partner ? link_to(unit_label(partner), admin_unit_path(partner), class: "mono") : tag.span(format("%04X", unit.paired_tag), class: "mono")
+      safe_join([ named, ", #{unit_pairing_source(unit)}" ])
+    end
+  end
+
+  def unit_pairing_source(unit)
+    unit.pairing_inferred? ? "inferred from the events before units told their pairing" : "read from the unit"
+  end
+
   def unit_label(unit) = unit.address || unit.slug || unit.device_id
 
   def unit_product(unit) = BriefingHelper::DEVICE_NAMES[unit.product]

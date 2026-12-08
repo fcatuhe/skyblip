@@ -25,6 +25,10 @@
   <dd><%= l @unit.created_at, format: "%b %-d, %Y, %H:%M" %></dd>
   <dt>Channel</dt>
   <dd><%= unit_channel(@unit) %></dd>
+  <% if @unit.product %>
+    <dt>Paired with</dt>
+    <dd><%= unit_pairing(@unit) %></dd>
+  <% end %>
   <dt>Activated</dt>
   <dd><%= @unit.activated_at ? l(@unit.activated_at, format: "%b %-d, %Y, %H:%M") : "no" %></dd>
   <% if @visitor_tokens.any? %>

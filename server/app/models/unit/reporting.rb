@@ -13,6 +13,7 @@ module Unit::Reporting
         case event.name
         when "device.read" then report_read(report, at: event.occurred_at, ip_address:) if report.valid?(:read)
         when "device.installed" then report_install(report, at: event.occurred_at) if report.valid?(:install)
+        when "device.pairing_read" then report_pairing(report, at: event.occurred_at) if report.valid?(:pairing)
         when "device.channel_chosen"
           chosen = Unit::Report.chosen(payload)
           report_channel(chosen) if chosen.valid?(:channel)
@@ -34,6 +35,10 @@ module Unit::Reporting
             firmware.continue(source: "installed", at:, from_version: report.from, lasted_ms: report.lasted_ms)
           end
         end
+      end
+
+      def report_pairing(report, at:)
+        find_by(device_id: report.device_id)&.record_pairing(report.held_tag, source: "read", at:)
       end
 
       def report_channel(report)

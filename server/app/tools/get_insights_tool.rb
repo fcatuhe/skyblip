@@ -5,6 +5,7 @@ class GetInsightsTool < ApplicationTool
               "the briefing app and those with no Bluetooth, devices connected and how long it takes, links dropped mid-task, " \
               "device choosers closed empty, the notices pilots read, tasks granted and refused, installs started, succeeded " \
               "and failed by cause, setups over USB by the browsers that reached each step, the firmware the fleet runs, " \
+              "the Tangos in the whole fleet, a Go and a Bravo paired, read on both sides, on one, or inferred from the events before units told their pairing, " \
               "activations, the browsers whose last step was a failure, " \
               "errors, slow requests, failing jobs, agents' calls by tool beside the sessions they opened, and the same for the public MCP server that reads the website, connectors. Read it to find what to improve, and again after a change."
   input_schema properties: {
