@@ -12,6 +12,15 @@
 
   @media (max-width: 40rem) {
     .clicks { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-l); }
+    .clicks .click { padding-inline: var(--space-inline-xs); }
+  }
+
+  .clicks-punchline {
+    margin: 0;
+    padding-block-start: 0.7em;
+    text-align: center;
+    font-size: clamp(2.25rem, 5vw, 3rem);
+    line-height: 1;
   }
 
   .click {
@@ -21,8 +30,8 @@
     grid-template-rows: subgrid;
     justify-items: center;
     align-items: start;
-    row-gap: var(--space-s);
-    padding: var(--space-l) var(--space-inline-l);
+    row-gap: var(--space-xs);
+    padding: var(--space-m) var(--space-inline-l);
     background: var(--card-bg);
     border-radius: var(--space-inline-xs);
     box-shadow: 0 1px 3px color-mix(in oklch, var(--ink) 12%, transparent);
@@ -51,16 +60,17 @@
 
   .click p { margin: 0; color: var(--card-ink); }
   .click-foot { display: grid; justify-items: center; gap: var(--space-xs); }
+  .click-action { padding-block: var(--space-s); }
   .click-action .button { font-size: var(--text-m); padding-block: var(--space-s); }
 
   .click-art {
     display: grid;
     place-items: center;
-    block-size: 8.5rem;
+    block-size: 7.5rem;
   }
 
-  .click-art img { block-size: 8.5rem; inline-size: auto; mix-blend-mode: multiply; }
-  .click-art .click-icon { block-size: 6rem; inline-size: auto; }
+  .click-art img { block-size: 7.5rem; inline-size: auto; mix-blend-mode: multiply; }
+  .click-art .click-icon { block-size: 5.5rem; inline-size: auto; }
 
   .click-note { font-size: var(--text-s); }
   .click p.click-note { color: var(--ink-muted); }

@@ -5,7 +5,7 @@
     <%= stylesheet_link_tag "reset", "_global", "base", "wordmark", "features", "products", "clicks" %>
     <link rel="stylesheet" href="/card.css">
   </head>
-  <body class="card">
+  <body class="<%= class_names("card", "card--clicks": card[:clicks]) %>">
     <div class="card-words">
       <%= render "layouts/wordmark", css: "card-wordmark" %>
       <% if card[:clicks] %>
@@ -14,7 +14,7 @@
             <li><%= render "shared/click_icon", icon: %></li>
           <% end %>
         </ol>
-        <p class="card-punchline"><%= card[:punchline] %></p>
+        <p class="card-punchline"><%= render "shared/et_voila", spaced: true %></p>
       <% else %>
         <p class="card-name"><%= card[:name] %></p>
         <p class="card-protocols"><%= card[:protocols] %></p>

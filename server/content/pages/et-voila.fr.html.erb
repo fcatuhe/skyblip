@@ -9,7 +9,6 @@ share_image: et-voila
 
 <header class="page-hero page-hero--compact">
   <h1>skyBlip en deux clics</h1>
-  <p class="page-hero-subtitle">Un clic pour acheter le boîtier. Un clic pour installer skyBlip. Et voilà&nbsp;!</p>
 </header>
 
 <section id="clics" class="band">
@@ -36,12 +35,13 @@ share_image: et-voila
     <li class="click">
       <h2>Installez skyBlip</h2>
       <div class="click-art"><%= render "shared/click_icon", icon: :plug, label: "Un ordinateur relié au boîtier par un câble USB-C." %></div>
-      <p>Branchez le boîtier à un ordinateur avec un câble USB-C de données. Ouvrez cette page dans Chrome ou Edge.</p>
+      <p>Branchez-le à un ordinateur en USB-C.<br>Ouvrez cette page dans Chrome ou Edge.</p>
       <p class="click-action"><%= link_to "Installer skyBlip", briefing_setup_path(locale: I18n.locale), class: "button button--primary" %></p>
       <div class="click-foot">
         <p class="click-note">Le Briefing vous guide ensuite. Gratuit, sans compte.</p>
       </div>
     </li>
   </ol>
+  <p class="clicks-punchline"><%= render "shared/et_voila" %></p>
 </section>
 

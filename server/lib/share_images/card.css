@@ -68,13 +68,9 @@
     font-size: 3rem;
   }
   .card-clicks .click-icon { block-size: 6rem; inline-size: auto; }
-  .card-punchline {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 4.5rem;
-    line-height: 1;
-    color: var(--blip-text);
-  }
+  .card-punchline { font-size: 4.5rem; line-height: 1; margin-block-start: var(--space-l); }
+  .card--clicks .card-photo--portrait { block-size: 480px; }
+  .card--clicks .card-words { padding-block-start: var(--space-3xl); }
 
   .card-photos {
     margin: 0;

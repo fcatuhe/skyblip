@@ -8,7 +8,6 @@ share_image: et-voila
 
 <header class="page-hero page-hero--compact">
   <h1>skyBlip in two clicks</h1>
-  <p class="page-hero-subtitle">One click to buy the device. One click to install skyBlip. Et voilà!</p>
 </header>
 
 <section id="clicks" class="band">
@@ -35,12 +34,13 @@ share_image: et-voila
     <li class="click">
       <h2>Install skyBlip</h2>
       <div class="click-art"><%= render "shared/click_icon", icon: :plug, label: "A computer linked to the device by a USB-C cable." %></div>
-      <p>Plug the device into a computer with a USB-C data cable. Open this page in Chrome or Edge.</p>
+      <p>Plug it into a computer over USB-C.<br>Open this page in Chrome or Edge.</p>
       <p class="click-action"><%= link_to "Install skyBlip", briefing_setup_path(locale: I18n.locale), class: "button button--primary" %></p>
       <div class="click-foot">
         <p class="click-note">Briefing guides you from there. Free, with no account.</p>
       </div>
     </li>
   </ol>
+  <p class="clicks-punchline"><%= render "shared/et_voila" %></p>
 </section>
 
