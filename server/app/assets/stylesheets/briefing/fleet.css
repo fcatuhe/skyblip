@@ -105,6 +105,8 @@
   .fleet-unsupported .when-copied,
   .fleet-unsupported .is-copied .when-idle { display: none; }
   .fleet-unsupported .is-copied .when-copied { display: inline; }
+  .fleet-unsupported.is-phone .when-computer,
+  .fleet-unsupported:not(.is-phone) .when-phone { display: none; }
 
   .fleet-first { display: grid; gap: var(--space-2xs); }
   .fleet-hint { margin: 0; color: var(--ink-soft); text-wrap: pretty; }

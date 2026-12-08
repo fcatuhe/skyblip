@@ -629,10 +629,34 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
   test "a browser without Web Bluetooth says where to open the app, and offers nothing it cannot do" do
     in_firefox
     visit "/briefing"
-    assert_selector ".fleet-unsupported h1", text: "Open this on Android or a computer"
+    assert_selector ".fleet-unsupported h1", text: "Open this in Chrome or Edge"
+    assert_no_text "Open this on Android or a computer"
     assert_no_button "Connect a device"
     assert_no_selector ".bluetooth-check"
     screen "12-no-bluetooth"
+  end
+
+  test "an iPhone, which has no Web Bluetooth, is sent to Android or a computer" do
+    page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: <<~JS)
+      Object.defineProperty(navigator, 'userAgentData', { value: undefined });
+      Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+    JS
+    without_web_bluetooth
+    visit "/briefing"
+    assert_selector ".fleet-unsupported h1", text: "Open this on Android or a computer"
+    assert_button "Copy the link"
+    screen "12-no-bluetooth-iphone"
+  end
+
+  test "an iPad, whose Safari says it is a Mac, is sent to Android or a computer too" do
+    page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: <<~JS)
+      Object.defineProperty(navigator, 'userAgentData', { value: undefined });
+      Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15' });
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 });
+    JS
+    without_web_bluetooth
+    visit "/briefing"
+    assert_selector ".fleet-unsupported h1", text: "Open this on Android or a computer"
   end
 
   test "forgetting a device asks first, then drops it from this browser" do

@@ -20,7 +20,9 @@ it:
     devices:
       attention: Richiede attenzione
       paired: Abbinato a questo Go
-      no_bluetooth_title: Apri su Android o su un computer
+      no_bluetooth_title:
+        phone: Apri su Android o su un computer
+        computer: Apri in Chrome o Edge
       no_bluetooth_tools: Il simulatore e l'editor del tuo aeromobile funzionano qui.
       title: I tuoi dispositivi
       first_title: Il tuo skyBlip

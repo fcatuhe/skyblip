@@ -20,7 +20,9 @@ en:
     devices:
       attention: Needs attention
       paired: Paired with this Go
-      no_bluetooth_title: Open this on Android or a computer
+      no_bluetooth_title:
+        phone: Open this on Android or a computer
+        computer: Open this in Chrome or Edge
       no_bluetooth_tools: The simulator and the ownship editor work here.
       title: Your devices
       first_title: Your skyBlip
