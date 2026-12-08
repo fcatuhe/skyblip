@@ -41,7 +41,8 @@ int format_pflaa_tail(char* out, const model::AircraftObservation& target, bool 
         written += format_unsigned(out + written, (static_cast<uint32_t>(target.speed_q) + 2) / 4);
     out[written++] = ',';
     if (target.climb_valid && !concealed) {
-        int32_t climb_dm = (static_cast<int32_t>(target.climb_e8) * 10 + 4) / 8;
+        const int32_t climb_dm =
+            wire::divide_rounded<int32_t>(static_cast<int32_t>(target.climb_e8) * 10, 8);
         written += format_signed(out + written, climb_dm, 1, 1, false);
     } else {
         out[written++] = '0';
@@ -196,13 +197,12 @@ int format_pflau(char* out, size_t capacity, const model::Ownship& own, bool tra
     return deliver(out, capacity, sentence, written);
 }
 
-int format_pgrmz(char* out, size_t capacity, int32_t altitude_ft, bool fix_valid) {
+int format_pgrmz(char* out, size_t capacity, int32_t altitude_ft) {
     char sentence[kScratchBytes];
     int written = 0;
     written += format_string(sentence + written, "$PGRMZ,");
     written += format_signed(sentence + written, altitude_ft, 1, 0, false);
-    written += format_string(sentence + written, ",F,");
-    sentence[written++] = fix_valid ? '3' : '1';
+    written += format_string(sentence + written, ",F,2");
     return deliver(out, capacity, sentence, written);
 }
 
@@ -332,6 +332,25 @@ int format_gpgga(char* out, size_t capacity, const model::Ownship& own) {
         written += format_unsigned(sentence + written, own.satellites, 2);
         written += format_string(sentence + written, ",,,,,,,");
     }
+    return deliver(out, capacity, sentence, written);
+}
+
+int format_gpgsa(char* out, size_t capacity, const model::Ownship& own) {
+    constexpr int kSatelliteFields = 12;
+    char sentence[kScratchBytes];
+    int written = 0;
+    written += format_string(sentence + written, "$GPGSA,A,");
+    const bool three_dimensional = own.fix_valid && own.altitude_hae_valid;
+    sentence[written++] = !own.fix_valid ? '1' : three_dimensional ? '3' : '2';
+    for (int field = 0; field < kSatelliteFields; field++) sentence[written++] = ',';
+    sentence[written++] = ',';
+    if (three_dimensional)
+        written +=
+            format_unsigned(sentence + written, wire::hypotenuse(own.hdop_e2, own.vdop_e2), 3, 2);
+    sentence[written++] = ',';
+    if (own.fix_valid) written += format_unsigned(sentence + written, own.hdop_e2, 3, 2);
+    sentence[written++] = ',';
+    if (three_dimensional) written += format_unsigned(sentence + written, own.vdop_e2, 3, 2);
     return deliver(out, capacity, sentence, written);
 }
 

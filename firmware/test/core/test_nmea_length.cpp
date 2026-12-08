@@ -30,13 +30,13 @@ TEST_CASE("nmea: PFLAA keeps the widest callsign whole under 1000 km, and drops 
     const auto adsl = widest(model::Source::AdslDirect, -89000000, -89000000);
     const int adsl_written = format_pflaa(buffer, sizeof(buffer), own, adsl, 3, "ABCDEFGHIJKLMN");
     CHECK(std::string(buffer, adsl_written) ==
-          "$PFLAA,3,-990748,-990748,-99999,2,DD8F12!ABCDEFGHIJKLMN,359,,16384,-4095.9,1*34\r\n");
+          "$PFLAA,3,-990748,-990748,-99999,2,DD8F12!ABCDEFGHIJKLMN,359,,16384,-4096.0,1*3E\r\n");
     CHECK(adsl_written <= kNmeaSentenceCeilingBytes);
 
     const auto adsb = widest(model::Source::Adsb, -89000000, -89000000);
     const int adsb_written = format_pflaa(buffer, sizeof(buffer), own, adsb, 3, "ABCDEFGH");
     CHECK(std::string(buffer, adsb_written) ==
-          "$PFLAA,3,-990748,-990748,-99999,1,3C6586!ABCDEFGH,359,,16384,-4095.9,9,0,1,*15\r\n");
+          "$PFLAA,3,-990748,-990748,-99999,1,3C6586!ABCDEFGH,359,,16384,-4096.0,9,0,1,*1F\r\n");
     CHECK(adsb_written <= kNmeaSentenceCeilingBytes);
 }
 
@@ -48,7 +48,7 @@ TEST_CASE("nmea: PFLAA drops the RSSI, then shortens the callsign, never a field
     const int adsl_written = format_pflaa(buffer, sizeof(buffer), own, adsl, 3, "ABCDEFGHIJKLMN");
     const std::string adsl_sentence(buffer, adsl_written);
     CHECK(adsl_sentence ==
-          "$PFLAA,3,-10018800,-20037600,-99999,2,DD8F12!ABCDEFGHIJK,359,,16384,-4095.9,1*7B\r\n");
+          "$PFLAA,3,-10018800,-20037600,-99999,2,DD8F12!ABCDEFGHIJK,359,,16384,-4096.0,1*71\r\n");
     CHECK(adsl_written == kNmeaSentenceCeilingBytes);
     CHECK(checksum_ok(adsl_sentence));
 
@@ -56,7 +56,7 @@ TEST_CASE("nmea: PFLAA drops the RSSI, then shortens the callsign, never a field
     const int adsb_written = format_pflaa(buffer, sizeof(buffer), own, adsb, 3, "ABCDEFGH");
     const std::string adsb_sentence(buffer, adsb_written);
     CHECK(adsb_sentence ==
-          "$PFLAA,3,-10018800,-20037600,-99999,1,3C6586!ABCDEF,359,,16384,-4095.9,9,0,1,*1A\r\n");
+          "$PFLAA,3,-10018800,-20037600,-99999,1,3C6586!ABCDEF,359,,16384,-4096.0,9,0,1,*10\r\n");
     CHECK(adsb_written == kNmeaSentenceCeilingBytes);
     CHECK(data_fields(adsb_sentence) == 14);
 }
@@ -68,7 +68,7 @@ TEST_CASE("nmea: PFLAA fits 82 characters at its types' widest, without callsign
     char buffer[128];
     const int written = format_pflaa(buffer, sizeof(buffer), own, adsb, 255, "ABCDEFGH");
     CHECK(std::string(buffer, written) ==
-          "$PFLAA,255,-10018800,-20037600,-2147483648,1,3C6586,359,,16384,-4095.9,9,0,1,*01\r\n");
+          "$PFLAA,255,-10018800,-20037600,-2147483648,1,3C6586,359,,16384,-4096.0,9,0,1,*0B\r\n");
     CHECK(written == kNmeaSentenceCeilingBytes);
 }
 
@@ -94,7 +94,7 @@ TEST_CASE("nmea: every formatter writes nothing into a buffer too small for its 
             return format_pflau(out, capacity, ship, true, 1, &traffic, 1, 45, -50, true, 800);
         },
         [](char* out, size_t capacity, const model::Ownship&, const model::AircraftObservation&,
-           const Lk8Ex1&) { return format_pgrmz(out, capacity, 3500, true); },
+           const Lk8Ex1&) { return format_pgrmz(out, capacity, 3500); },
         [](char* out, size_t capacity, const model::Ownship&, const model::AircraftObservation&,
            const Lk8Ex1& lk8) { return format_lk8ex1(out, capacity, lk8); },
         [](char* out, size_t capacity, const model::Ownship& ship,
@@ -103,6 +103,9 @@ TEST_CASE("nmea: every formatter writes nothing into a buffer too small for its 
         [](char* out, size_t capacity, const model::Ownship& ship,
            const model::AircraftObservation&,
            const Lk8Ex1&) { return format_gpgga(out, capacity, ship); },
+        [](char* out, size_t capacity, const model::Ownship& ship,
+           const model::AircraftObservation&,
+           const Lk8Ex1&) { return format_gpgsa(out, capacity, ship); },
     };
 
     for (const Formatter format : formatters) {

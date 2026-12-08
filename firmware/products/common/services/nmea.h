@@ -34,7 +34,7 @@ class NmeaService : public runtime::Service {
 
     static constexpr int kSentenceBytes = 128;
 
-    static constexpr int kStatusSentences = 5;
+    static constexpr int kStatusSentences = 6;
     static constexpr int kNonDirectionalPerPass = 1;
     static constexpr int kMaxPassSentences =
         kStatusSentences + kNonDirectionalPerPass + kTargetsPerPass;

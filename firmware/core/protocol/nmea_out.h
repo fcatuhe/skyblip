@@ -35,7 +35,7 @@ int format_pflau(char* out, size_t capacity, const model::Ownship& own, bool tra
                  int16_t relative_bearing_deg, int32_t relative_altitude_m,
                  bool relative_altitude_valid, int32_t relative_distance_m);
 
-int format_pgrmz(char* out, size_t capacity, int32_t altitude_ft, bool fix_valid);
+int format_pgrmz(char* out, size_t capacity, int32_t altitude_ft);
 
 constexpr uint32_t kLk8NoPressurePa = 999999;
 constexpr int32_t kLk8NoAltitudeM = 99999;
@@ -70,6 +70,7 @@ int format_lk8ex1(char* out, size_t capacity, const Lk8Ex1& reading);
 
 int format_gprmc(char* out, size_t capacity, const model::Ownship& own);
 int format_gpgga(char* out, size_t capacity, const model::Ownship& own);
+int format_gpgsa(char* out, size_t capacity, const model::Ownship& own);
 
 }
 

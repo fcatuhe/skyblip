@@ -1,12 +1,12 @@
 # Navigation apps
 
-This file records what we know about each navigation app that could show skyBlip traffic: what the app's maker says, what other device makers say, and what we or pilots saw. It is the evidence behind [skyblip.eu/navigation-apps](https://skyblip.eu/navigation-apps) (`server/content/pages/navigation-apps*.html.erb`). Change the page only after you add the fact here, with its source and the date you read it.
+This file records what we know about each navigation app that could show skyBlip traffic: what the app's maker says, what other device makers say, and what we or pilots saw. It is the evidence behind [skyblip.eu/navigation-apps](https://skyblip.eu/navigation-apps) (`server/content/pages/navigation-apps*.html.erb`). [skyblip.eu/navigation-apps/developers](https://skyblip.eu/navigation-apps/developers) describes the stream itself for app makers, and its examples are the lines `firmware/test/core/test_nmea_examples.cpp` checks. Change the page only after you add the fact here, with its source and the date you read it.
 
 ## What skyBlip sends
 
 - Go and Bravo have Bluetooth LE and no Wi-Fi.
 - Both expose two serial GATT services: HM-10, service `FFE0` with characteristic `FFE1`, the one FLARM devices use, and Nordic UART `6E400001-B5A3-F393-E0A9-E50E24DCCA9E` (`firmware/hardware/platform/zephyr/link_gatt.cpp`). They advertise `FFE0` (`link_advertising.cpp`).
-- The stream is FLARM's data port format: `$GPRMC`, `$GPGGA`, `$PFLAU`, `$PFLAA`, `$PGRMZ` with a barometer, and `$LK8EX1` (`docs/adsl-nmea-proposal.md`, "The stack today").
+- The stream is FLARM's data port format: `$GPRMC`, `$GPGGA`, `$GPGSA`, `$PFLAU`, `$PFLAA`, `$PGRMZ` with a barometer, and `$LK8EX1` (`docs/adsl-nmea-proposal.md`, "The stack today"). `$GPGSA` and the `,2` that ends `$PGRMZ` came after 0.8.3: 0.8.3 and earlier send no `$GPGSA` and end `$PGRMZ` with `,3` with a fix and `,1` without.
 - An ADS-B target's `$PFLAA` ends with `,0,1,`: NoTrack 0 and Source 1, with RSSI empty or set. ADS-L, FLARM and uplink targets keep the 11 fields (#175, `firmware/core/protocol/nmea_out.cpp`).
 - `$PFLAA` positions are relative to our own fix, so with no fix no target is sent.
 - A Mode S transponder with no ADS-B position goes out as a FLARM non-directional `$PFLAA`: the nearest in height within 610 m, at a fixed 7408 m in RelativeNorth, RelativeEast empty, Source 6, AlarmLevel 0 (#719).
@@ -75,6 +75,14 @@ Conclusion: ForeFlight cannot take traffic from a Go or a Bravo. We removed it f
 - SkyDemon forum [topic 32592](http://forums.skydemon.aero/PrintTopic32592.aspx), December 2020: SkyDemon rejects a `$PFLAA` IDType of 3 with "Unexpected GPS data". It accepts 0, 1 and 2. Tim Dawson of SkyDemon, 16 December 2020: "If we encountered a 3 we would indeed abort the connection" (quoted in #175). Our `address_mapping_table_to_id_type` never sends 0 or 3 (`firmware/test/core/test_nmea_out.cpp`).
 - SkyDemon forum [topic 33170](http://forums.skydemon.aero/PrintTopic33170.aspx), 2021: with a PowerFLARM Fusion as a GDL 90 device, SkyDemon shows FLARM and ADS-B targets but no bearingless Mode S ones. Those need the FLARM protocol.
 - The GA/TAS tracker sends `,<NoTrack>,<Source>,` on every `$PFLAA`, and its README says SkyDemon was tested in flight over Bluetooth and Wi-Fi NMEA (rvt/openace, cited in #175).
+
+SkyDemon support, replying to a pilot on 8 December 2026: "it doesn't look like you're receiving any altitude data from the connected device. Can you clarify if it has an in-built barometric sensor or if it's just a GPS chip? [...] without a barometer, we can't show other traffic from the device." Every Go and Bravo has a barometer, and a recording of Go 000001 in a Tango on 8 December 2026 shows `$PGRMZ` in every pass. What we found and changed after 0.8.3:
+
+- Garmin defines the third field of `$PGRMZ` as "2 = user altitude, 3 = GPS altitude" ([NMEA sentence information](http://www.microchem.fr/ayet/gps_maison/nmea_info.htm), read 8 December 2026). We sent `,3` with a fix, so we labelled our barometric altitude as GPS altitude, and `,1` without, which Garmin does not define. FLARM's data port document FTD-012 v1.1, section 8.10, says to treat `,3`, no field and `,2` alike and that FLARM sends only `,2`. We now always send `,2`.
+- GA/TAS (rvt/openace) left a note on a fixed `$GPGSA,A,3,...`: "We seem to need this to get altitude in SkyDemon" (`src/lib/dataport/ace/src/dataport.cpp`, read 8 December 2026). It now passes its receiver's sentences through, `$GPGSA` included. FTD-012 section 8.8 lists `$GPGSA` as sent by FLARM. We now send it after `$GPGGA`.
+- Tim Dawson of SkyDemon, forum [topic 32128](http://forums.skydemon.aero/Topic32128.aspx), 10 September 2020: a device posing as FLARM should not issue `$PFLAU` alarms, which override SkyDemon's own collision logic. We send alarm level 1 at most and have not changed it.
+
+Not confirmed yet: whether either change makes SkyDemon read the altitude. We sent nothing to SkyDemon yet.
 
 Open: Frank Toorenburg saw no ADS-B traffic from his Bravo in SkyDemon on 7 December 2026, while EasyVFR showed it (Hangar topic 235). He sent a photo of a SkyDemon screen that Hangar did not keep. Possible causes, none checked: SkyDemon drops targets with Source 1, the connection was set up as another device type, or Bravo had no fix. The Bravo page keeps SkyDemon. The navigation apps page says "Not seen yet" until this is settled.
 

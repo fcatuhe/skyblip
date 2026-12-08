@@ -22,22 +22,54 @@ using namespace skyblip::protocol;
 
 TEST_CASE("nmea: checksum appended correctly") {
     char buffer[128];
-    int written = format_pgrmz(buffer, sizeof(buffer), 3500, true);
+    int written = format_pgrmz(buffer, sizeof(buffer), 3500);
     std::string sentence(buffer, written);
     CHECK(sentence.rfind("$PGRMZ,", 0) == 0);
     CHECK(checksum_ok(sentence));
     CHECK(sentence.substr(sentence.size() - 2) == "\r\n");
 }
 
-TEST_CASE("nmea: PGRMZ field 3 is the fix dimension, not a hardcoded constant") {
+TEST_CASE("nmea: PGRMZ marks its altitude barometric, as FLARM does, with a fix or without") {
     char buffer[128];
-    int written = format_pgrmz(buffer, sizeof(buffer), 3500, true);
-    std::string sentence(buffer, written);
-    CHECK(sentence.rfind("$PGRMZ,3500,F,3*", 0) == 0);
+    int written = format_pgrmz(buffer, sizeof(buffer), 3500);
+    CHECK(std::string(buffer, written) == "$PGRMZ,3500,F,2*0C\r\n");
 
-    written = format_pgrmz(buffer, sizeof(buffer), 3500, false);
-    sentence.assign(buffer, written);
-    CHECK(sentence.rfind("$PGRMZ,3500,F,1*", 0) == 0);
+    written = format_pgrmz(buffer, sizeof(buffer), -646);
+    CHECK(std::string(buffer, written).rfind("$PGRMZ,-646,F,2*", 0) == 0);
+}
+
+TEST_CASE("nmea: GPGSA tells a 3D fix, a 2D fix and no fix apart, with their DOPs") {
+    auto own = own_at(481000000, 81000000, 1000);
+    own.hdop_e2 = 90;
+    own.vdop_e2 = 120;
+    char buffer[128];
+    int written = format_gpgsa(buffer, sizeof(buffer), own);
+    CHECK(std::string(buffer, written) == "$GPGSA,A,3,,,,,,,,,,,,,1.50,0.90,1.20*0C\r\n");
+
+    own.vdop_e2 = 0;
+    own.altitude_hae_valid = false;
+    written = format_gpgsa(buffer, sizeof(buffer), own);
+    CHECK(std::string(buffer, written) == "$GPGSA,A,2,,,,,,,,,,,,,,0.90,*0A\r\n");
+
+    own.fix_valid = false;
+    written = format_gpgsa(buffer, sizeof(buffer), own);
+    CHECK(std::string(buffer, written) == "$GPGSA,A,1,,,,,,,,,,,,,,,*1E\r\n");
+}
+
+TEST_CASE("nmea: PFLAA rounds a sinking target's climb to the nearest tenth, as a climbing one's") {
+    const auto own = own_at(481000000, 81000000, 1000);
+    auto target = heard(model::Source::AdslDirect, 481100000, 81100000, 1500);
+    char buffer[128];
+    for (const auto& [climb_e8, sent] : {std::pair<int16_t, const char*>{-40, ",-5.0,"},
+                                         {-3, ",-0.4,"},
+                                         {3, ",0.4,"},
+                                         {-1, ",-0.1,"},
+                                         {40, ",5.0,"}}) {
+        CAPTURE(climb_e8);
+        target.climb_e8 = climb_e8;
+        const int written = format_pflaa(buffer, sizeof(buffer), own, target, 0, nullptr);
+        CHECK(std::string(buffer, written).find(sent) != std::string::npos);
+    }
 }
 
 TEST_CASE("nmea: relative geometry, target due north is +north, ~0 east") {
