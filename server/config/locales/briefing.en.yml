@@ -322,6 +322,8 @@ en:
       connect_running: Connect it over Bluetooth
       no_device: "No Go or Bravo yet?"
       see_hardware: See the hardware and prices
+      downgraded_bootloader_html: "Upgrade it back in another tab with Vlad Belayev's %{flasher}. Connect the X1, choose <strong>Upgrade</strong> (Bootloader 2.6.0, SoftDevice 7.3.0) and untick <strong>Install SoftRF afterwards</strong>."
+      downgraded_bootloader_back: "Then come back here and choose the X1 drive again to continue the skyBlip install."
       drive: "%{name} restarted as a USB drive named %{drive}. Choose that drive in the next window, then let Briefing save to it."
       drive_softrf: "Your device runs SoftRF, so Briefing cannot start its installer. Follow the steps for your model first, then choose the USB drive named %{drive}:"
       drive_ready: "%{name} shows a USB drive named %{drive}. Choose that drive in the next window, then let Briefing save to it."
@@ -389,7 +391,8 @@ en:
       port_busy_linux: "Another program is using the device, or Linux does not let this browser open it. Close any program using it. If none is, run sudo usermod -aG dialout $USER in a terminal (the group is uucp on Arch Linux), log out and back in, then click Install again."
       other_board: "This board does not run skyBlip. skyBlip runs on a LilyGO T-Echo or T-Echo Plus, and on a Seeed MeshTracker X1."
       not_drive: "That is not the drive. Choose the drive named TECHOBOOT or X1."
-      other_softdevice: "skyBlip does not start on this bootloader. It is not the factory one, as on an X1 that ran SoftRF. Put the factory bootloader back as the maker's guide shows, then choose the drive again. The drive reports SoftDevice"
+      downgraded_bootloader: "skyBlip cannot start on this bootloader, which was downgraded to install SoftRF."
+      other_softdevice: "skyBlip does not start on this bootloader, which is not the factory one. Put the factory bootloader back as the maker's guide shows, then choose the drive again. The drive reports SoftDevice"
       drive_closed: "No drive was selected. If it is missing, follow the instructions below to put your device back into USB install mode."
       drive_denied: "Briefing needs permission to save to the drive. Choose it again, and click Allow or Save changes."
       drive_failed: "The drive could not be opened:"

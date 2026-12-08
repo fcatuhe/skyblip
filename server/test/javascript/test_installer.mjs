@@ -248,16 +248,16 @@ test('a UF2 drive of another board is refused, and named', async () => {
   assert.deepEqual(unit.state.notice, { key: 'other_board', detail: 'nRF52840-Feather-v1' });
 });
 
-test('a bootloader on another SoftDevice than the image needs is refused before anything is written, and named', async () => {
+test('a bootloader on another SoftDevice than the image needs is refused before anything is written', async () => {
   const cases = [
-    [X1_INFO.replace('SoftDevice: S140 7.3.0', 'SoftDevice: S140 6.1.1'), 'S140 6.1.1'],
-    [T_ECHO_INFO.replace('S140 version 6.1.1', 'S140 version 7.3.0'), 'S140 version 7.3.0'],
+    [X1_INFO.replace('SoftDevice: S140 7.3.0', 'SoftDevice: S140 6.1.1'), 'S140 6.1.1', { key: 'downgraded_bootloader' }],
+    [T_ECHO_INFO.replace('S140 version 6.1.1', 'S140 version 7.3.0'), 'S140 version 7.3.0', { key: 'other_softdevice', detail: 'S140 version 7.3.0' }],
   ];
-  for (const [info, softdevice] of cases) {
+  for (const [info, softdevice, notice] of cases) {
     const { unit, drive, recorded } = installer({ drive: new FakeDrive(info) });
     await unit.restart();
     await unit.install();
-    assert.deepEqual({ phase: unit.state.phase, notice: unit.state.notice }, { phase: 'drive', notice: { key: 'other_softdevice', detail: softdevice } });
+    assert.deepEqual({ phase: unit.state.phase, notice: unit.state.notice }, { phase: 'drive', notice });
     assert.equal(drive.files.has(DRIVE_FILE), false);
     assert.equal(recorded.find(([name]) => name === 'installer.drive_chosen')[1].softdevice, softdevice);
   }

@@ -174,6 +174,8 @@
 
   <div class="unit-message" role="status" data-setup-target="message" hidden>
     <p data-setup-target="messageText"></p>
+    <p data-setup-target="downgradedBootloader" hidden><%= t("briefing.setup.downgraded_bootloader_html", flasher: link_to("nRF52 Flasher", "https://skysignals.app/mysoftrf/flasher.html", target: "_blank", rel: "noopener")) %></p>
+    <p data-setup-target="downgradedBootloader" hidden><%= t("briefing.setup.downgraded_bootloader_back") %></p>
     <button type="button" class="button-app button-app--small button-app--quiet" data-setup-target="connectRunning" data-action="setup#connectRunning" hidden><%= t("briefing.setup.connect_running") %></button>
     <p class="note" data-setup-target="noDevice" hidden><%= t("briefing.setup.no_device") %> <%= link_to_page "buy", label: t("briefing.setup.see_hardware") %></p>
   </div>
