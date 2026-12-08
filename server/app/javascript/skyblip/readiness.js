@@ -15,7 +15,9 @@ function hasUsbInstall(scope = globalThis) {
 
 export function browserSupport(scope = globalThis) {
   const agent = scope.navigator?.userAgentData;
-  const mobile = Boolean(agent?.mobile) || ['Android', 'iOS'].includes(agent?.platform) || /Android|iPhone|iPad/.test(scope.navigator?.userAgent ?? '');
+  const userAgent = scope.navigator?.userAgent ?? '';
+  const ipad = /Macintosh/.test(userAgent) && scope.navigator?.maxTouchPoints > 1;
+  const mobile = Boolean(agent?.mobile) || ['Android', 'iOS'].includes(agent?.platform) || /Android|iPhone|iPad/.test(userAgent) || ipad;
   if (mobile) return 'phone';
   return hasUsbInstall(scope) ? 'usb' : 'other';
 }

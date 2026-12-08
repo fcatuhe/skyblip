@@ -92,3 +92,9 @@ test('a phone or a tablet installs from a computer, even when its browser has We
   assert.equal(browserSupport(scope({ userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 SamsungBrowser/30.0 Safari/537.36' })), 'phone');
   assert.equal(browserSupport(scope({ userAgentData: { mobile: false, platform: 'Windows' } })), 'usb');
 });
+
+test('an iPad, whose Safari says it is a Mac, is a tablet by its touch points, and a Mac is not', () => {
+  const safari = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
+  assert.equal(browserSupport({ navigator: { userAgent: safari, maxTouchPoints: 5 } }), 'phone');
+  assert.equal(browserSupport({ navigator: { userAgent: safari, maxTouchPoints: 0 } }), 'other');
+});
