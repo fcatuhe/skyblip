@@ -79,6 +79,17 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".admin-summary div", text: /Channel\s*not read/
   end
 
+  # A browser may post a read that names a channel and no source.
+  test "shows a channel recorded without its source" do
+    sign_in_as users(:francois)
+    units(:bound).update!(channel: "beta", channel_from: nil)
+
+    get admin_unit_path(units(:bound))
+
+    assert_response :success
+    assert_select ".admin-summary div", text: /Channel\s*beta\z/
+  end
+
   test "shows a unit's keys by their short form, with what an admin may do to each beside its status" do
     sign_in_as users(:francois)
 

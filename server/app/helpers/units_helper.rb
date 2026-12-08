@@ -39,8 +39,10 @@ module UnitsHelper
   end
 
   def unit_channel(unit)
-    if unit.channel
+    if unit.channel && unit.channel_from
       safe_join([ unit.channel, unit_aside(CHANNEL_SOURCES.fetch(unit.channel_from)) ], " ")
+    elsif unit.channel
+      unit.channel
     else
       admin_none("not read")
     end
