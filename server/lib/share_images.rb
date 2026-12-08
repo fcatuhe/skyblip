@@ -5,7 +5,8 @@ class ShareImages
     "go" => { name: "Go", protocols: "ADS-L · FLARM", photos: %w[pages/index/skyblip-go-techo.avif] },
     "radar" => { name: "Go", protocols: "ADS-L · FLARM", screen: "pages/skyblip-go/radar.png" },
     "bravo" => { name: "Bravo", protocols: "ADS-B 1090 MHz", photos: %w[pages/skyblip-bravo/seeed-x1.avif] },
-    "tango" => { name: "Tango", protocols: "ADS-B · ADS-L · FLARM", photos: %w[pages/index/skyblip-go-techo.avif pages/skyblip-bravo/seeed-x1.avif] }
+    "tango" => { name: "Tango", protocols: "ADS-B · ADS-L · FLARM", photos: %w[pages/index/skyblip-go-techo.avif pages/skyblip-bravo/seeed-x1.avif] },
+    "et-voila" => { clicks: %i[cart plug], photos: %w[pages/index/skyblip-go-techo.avif] }
   }
   PHOTO_CLASSES = { "pages/skyblip-bravo/seeed-x1.avif" => "photo-x1" }
   DIRECTORY = Rails.root.join("content_images/share")
