@@ -122,6 +122,17 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal [ "go", "plus" ], [ unit.reload.product, unit.variant ]
   end
 
+  test "a unit activated before registrations named its tag takes the first tag a read states, and keeps it" do
+    unit = units(:contested)
+
+    hear read(device_id: unit.device_id, product: "go", bluetooth_tag: 0x9e54, at: 3.hours.ago)
+    hear read(device_id: unit.device_id, product: "go", bluetooth_tag: 0x1b2c)
+    hear read(device_id: units(:bound).device_id, product: "go", bluetooth_tag: 0x1b2c)
+
+    assert_equal [ 0x9e54, "go-000002" ], [ unit.reload.bluetooth_tag, unit.slug ]
+    assert_equal 0x3f2a, units(:bound).reload.bluetooth_tag
+  end
+
   test "a journal posted late changes neither the unit's identity nor its firmware history" do
     hear read(variant: "plus", version: "0.4.0+1400", at: 1.hour.ago)
     hear read(variant: "standard", version: "0.3.0+1234", at: 3.hours.ago)

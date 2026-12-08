@@ -71,6 +71,7 @@ module Unit::Reporting
     elsif at > updated_at
       update!(updated_at: at)
     end
+    update!(bluetooth_tag: report.bluetooth_tag) if bluetooth_tag.nil?
     if at >= (latest_firmware&.created_at || at)
       record_firmware(version: report.version, release: report.release, variant: report.variant, source: "read", at:,
         track: report.track, bootloader: report.bootloader)
