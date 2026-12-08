@@ -50,6 +50,7 @@ class PeerService : public runtime::Service {
         return acceptance_ ? std::optional<uint16_t>(acceptance_->tag) : std::nullopt;
     }
     bool requested() const { return pairing_.requested(); }
+    std::optional<events::BluetoothAddress> requester() const { return pairing_.requester(); }
     bool paired() const { return pairing_.pinned(); }
     uint32_t boot_epoch() const { return boot_epoch_; }
     uint32_t refused() const { return refused_; }
