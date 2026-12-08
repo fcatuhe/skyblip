@@ -17,12 +17,6 @@ std::string id_text() {
     return hex_text(ConstByteSpan(key.data(), link::browser_bytes::kId));
 }
 
-std::string say(BravoRig& rig, const std::string& json) {
-    rig.send(json.c_str());
-    rig.run_for(200);
-    return rig.last_on(events::Endpoint::Config);
-}
-
 }
 
 TEST_CASE(
