@@ -79,6 +79,11 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
 
     get admin_unit_path(units(:bravo))
     assert_select "dd", text: "none, the unit transmits on no address"
+    assert_select "dd", text: "not read yet"
+
+    units(:bravo).record_pairing(0x3f2a, source: "read", at: 1.hour.ago)
+    get admin_unit_path(units(:bravo))
+    assert_select "dd", text: "000001, read from the unit"
     assert_select "th", text: "Public key", count: 0
 
     get admin_units_path(activated: "1")

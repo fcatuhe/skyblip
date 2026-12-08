@@ -1,5 +1,5 @@
 class Unit < ApplicationRecord
-  include Activating, Reporting
+  include Activating, Reporting, Pairing
 
   TRACKS = %w[release beta development].freeze
 

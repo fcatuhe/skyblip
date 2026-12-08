@@ -142,6 +142,43 @@ test('a connection names the bytes the unit\'s panel answered', async () => {
   unit.disconnect();
 });
 
+test('a connection reads which Go a Bravo is paired with, after what it runs, and once while it holds', async () => {
+  airwaves(new FakeSkyblip({ name: 'skyBlip Bravo 3F2A', product: 'bravo', address: null, bluetoothTag: 0x3f2a, pairedTag: 0x5afe }));
+  const journal = recorder();
+  const fleet = new Fleet({ journal });
+  const unit = await fleet.connectNew();
+  await settled(fleet, () => journal.named('device.pairing_read').length);
+  const before = unit.state.settings;
+  unit.updater.readSettings();
+  await settled(fleet, () => unit.state.settings !== before);
+  unit.disconnect();
+
+  const names = journal.entries.map(entry => entry.name);
+  assert.ok(names.indexOf('device.read') < names.indexOf('device.pairing_read'));
+  assert.deepEqual(
+    journal.named('device.pairing_read').map(({ device, product, device_id, paired, paired_tag }) => ({ device, product, device_id, paired, paired_tag })),
+    [{ device: 'bravo-3f2a', product: 'bravo', device_id: '8f3a1c2e9b7d4f60', paired: true, paired_tag: 0x5afe }],
+  );
+});
+
+test('a Go paired in the app is told as a pairing task, then read again with the Bravo it holds', async () => {
+  const fake = new FakeSkyblip({ name: 'skyBlip Go 00012A' });
+  airwaves(fake);
+  const journal = recorder();
+  const fleet = new Fleet({ journal });
+  const unit = await fleet.connectNew();
+  await settled(fleet, () => journal.named('device.pairing_read').length);
+  unit.updater.pair(0x3f2a);
+  await settled(fleet, () => unit.state.phase === 'confirming');
+  fake.press();
+  await settled(fleet, () => journal.named('device.pairing_read').length === 2);
+  unit.disconnect();
+
+  assert.deepEqual(journal.named('device.pairing_read').map(({ paired, paired_tag }) => ({ paired, paired_tag })), [{ paired: false, paired_tag: null }, { paired: true, paired_tag: 0x3f2a }]);
+  assert.deepEqual(journal.named('device.task_started').map(({ task }) => task), ['pair']);
+  assert.deepEqual(journal.named('device.task_ended').map(({ task, outcome, confirmed }) => ({ task, outcome, confirmed })), [{ task: 'pair', outcome: 'paired', confirmed: true }]);
+});
+
 test('a chooser closed with no pick is told, with the browser\'s words for why', async () => {
   airwaves();
   const journal = recorder();

@@ -25,6 +25,7 @@ Line the events up by time and find the last step that went wrong, then what cam
 - `device.task_ended` with an outcome other than `granted`: what refused their install, save or capture, and whether the glass asked them (`confirmed`).
 - `device.install_reported`: why an install did not take, with the unit's report. Its `cause` has words under `briefing.notices.install_report`.
 - `device.read`: the firmware, image state, settings fallback and battery they had.
+- `device.pairing_read`: whether the unit holds a pairing, and the tag of its Go or Bravo. `get_unit` names that partner and says whether a browser read the pairing or it was inferred.
 
 ## Answer
 

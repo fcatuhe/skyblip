@@ -49,6 +49,29 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal [ "CAFE", [ "08" ] ], [ unit.reload.panel_lot, unit.panel_vcoms ]
   end
 
+  test "a unit read paired records the tag it holds, read unpaired records none, and a read posted late changes neither" do
+    hear read(at: 3.hours.ago), pairing(at: 3.hours.ago, paired: true, paired_tag: 0x5afe)
+    unit = Unit.find_by!(device_id: DEVICE_ID)
+    assert_equal [ 0x5afe, "read", 3.hours.ago ], [ unit.paired_tag, unit.pairing_source, unit.pairing_seen_at ]
+
+    hear pairing(at: 1.hour.ago, paired: false), pairing(at: 2.hours.ago, paired: true, paired_tag: 0x1b2c)
+    assert_equal [ nil, "read", 1.hour.ago ], [ unit.reload.paired_tag, unit.pairing_source, unit.pairing_seen_at ]
+  end
+
+  test "a pairing read replaces one inferred, and one that states no valid tag, or a unit never read, is not heard" do
+    hear read
+    unit = Unit.find_by!(device_id: DEVICE_ID)
+    unit.record_pairing(0x1b2c, source: "inferred", at: 1.hour.ago)
+
+    hear pairing(paired: true), pairing(paired: true, paired_tag: 0x10000), pairing(paired_tag: 0x5afe),
+      pairing(device_id: "0a0b0c0d0e0f1012", paired: true, paired_tag: 0x5afe)
+    assert_equal [ 0x1b2c, "inferred" ], [ unit.reload.paired_tag, unit.pairing_source ]
+
+    hear pairing(at: 2.hours.ago, paired: true, paired_tag: 0x5afe)
+    assert_equal [ 0x5afe, "read" ], [ unit.reload.paired_tag, unit.pairing_source ]
+    assert_nil Unit.find_by(device_id: "0a0b0c0d0e0f1012")
+  end
+
   test "a read that names an unknown track or channel, or a panel that is not 21 bytes, is not heard" do
     hear read(track: "nightly"), read(channel: "nightly"), read(panel: "0028402010"), read(panel: "zz" * 21)
 
@@ -200,6 +223,8 @@ class Unit::ReportingTest < ActiveSupport::TestCase
       entry("device.read", at:, device_id: DEVICE_ID, product: "bravo", variant: "standard", version: "0.3.0+1234", release: true,
         bluetooth_tag: 0x0abc, **identity)
     end
+
+    def pairing(at: Time.current, **said) = entry("device.pairing_read", at:, device_id: DEVICE_ID, product: "bravo", **said)
 
     def entry(name, at: Time.current, **payload)
       Event.create!(uuid: SecureRandom.uuid, name:, payload:, occurred_at: at)

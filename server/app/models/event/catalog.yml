@@ -58,6 +58,12 @@ device.read:
   keys: [product, variant, version, release, device_id, bluetooth_tag, running, track, image, key, bootloader, bootloader_keys, channel, channel_from, imu, panel, settings, swap_powered, trust, activated, flight, battery_percent, charging, power_level]
   says: Once a connection has learned it, what the device runs and holds, its identity as its identity frame states it, product, variant, version, release build, DEVICEID and Bluetooth tag, absent on firmware without the frame, then its firmware, its track, `release`, `beta` or `development` (`beta` only since firmware channels, a beta read as `release` before), image state, the first four bytes of the signing key it runs as `key`, its bootloader, `production` or `development`, and the first four bytes of each key it verifies as `bootloader_keys`, the firmware channel it follows and where Briefing read it, `unit` when the unit holds it, `browser` when the browser chose it for firmware that cannot hold it, `track` when nobody chose, absent before the settings arrive, motion sensor firmware, the 21 bytes a Go's e-paper panel answers from its ID registers 0x2D and 0x2E as `panel`, absent on a Bravo and on firmware without the key, settings fallback, whether it trusts this browser, whether it is activated, its flight state and its battery.
   answers: Which firmware the fleet runs, how many units fell back on their settings or hold a reverted image, and what a unit was like when its pilot asked for help.
+device.pairing_read:
+  group: Devices
+  from: browser
+  keys: [product, device_id, paired, paired_tag]
+  says: Once a connection has read the device's settings, after `device.read`, and again whenever it changes on that link, whether the unit holds a pairing, `paired`, and the Bluetooth tag of the Go or Bravo it is paired with as `paired_tag`, with its product and DEVICEID, which the server records the pairing under. A pairing made on the Go's glass shows on the next connection.
+  answers: How many units form a Tango, a Go and a Bravo paired, read from both sides, and how many Bravos fly without their Go.
 device.channel_chosen:
   group: Devices
   from: browser
@@ -74,8 +80,8 @@ device.task_started:
   group: Devices
   from: browser
   keys: [task, profile, version, full, key, sha, advice, upgrade]
-  says: The app asked a device to do something that needs its approval, an install, a recovery, a settings save, a channel the unit holds or a capture, with for a capture the `profile`, `full`, `power_run`, `flight_run`, `mode_s` or `stop`, and for an install the version, whether the file is the full image, the first four bytes of the key that signed it as `key`, the first eight bytes of its SHA-256 as `sha`, the image the device needs and whether it is newer.
-  answers: How often pilots install, save settings or arm a capture, and with which files.
+  says: The app asked a device to do something that needs its approval, an install, a recovery, a settings save, a channel the unit holds, a pairing or a capture, with for a capture the `profile`, `full`, `power_run`, `flight_run`, `mode_s` or `stop`, and for an install the version, whether the file is the full image, the first four bytes of the key that signed it as `key`, the first eight bytes of its SHA-256 as `sha`, the image the device needs and whether it is newer.
+  answers: How often pilots install, save settings, pair or arm a capture, and with which files.
 device.task_ended:
   group: Devices
   from: browser

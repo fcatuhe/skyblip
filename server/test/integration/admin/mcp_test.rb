@@ -80,8 +80,11 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     assert_equal [ "active" ], unit["keys"].pluck("status")
     assert_equal [ [ "0.3.0+1300", true, "plus", "attested" ] ], unit["firmware"].map { it.values_at("version", "release", "variant", "source") }
 
+    units(:bound).record_pairing(0x3f2a, source: "read", at: 1.hour.ago)
+    units(:bravo).record_pairing(0x3f2a, source: "inferred", at: 2.hours.ago)
     bravo = JSON.parse(call_tool("get_unit", { device: "bravo-3f2a" }, token:)).sole
     assert_equal [ "bravo", nil, [ "read" ] ], [ bravo["product"], bravo["serial"], bravo["firmware"].pluck("source") ]
+    assert_equal [ "3F2A", "go-000001", "inferred" ], bravo.values_at("paired_tag", "paired_with", "pairing_source")
 
     call_tool("get_unit", { device: "go-00ffff" }, token:)
     assert response.parsed_body.dig("result", "isError")

@@ -22,6 +22,8 @@ class Unit::Report
   attribute :channel, :string
   attribute :channel_from, :string
   attribute :panel, :string
+  attribute :paired
+  attribute :paired_tag
 
   validates :device_id, format: { with: Activation::DEVICE_ID }
   validates :product, inclusion: { in: Unit.products.keys }, on: :read
@@ -35,7 +37,11 @@ class Unit::Report
   validates :channel, inclusion: { in: Unit.channels.keys }, on: :channel
   validates :channel_from, inclusion: { in: Unit.channel_froms.keys }, allow_nil: true, on: :read
   validates :panel, format: { with: Unit::Panel::BYTES }, allow_nil: true, on: :read
+  validates :paired, inclusion: { in: [ true, false ] }, on: :pairing
+  validates :paired_tag, inclusion: { in: Unit::BLUETOOTH_TAGS }, if: :paired, on: :pairing
   validates :to, format: { with: Activation::VERSION }, on: :install
   validates :from, format: { with: Activation::VERSION }, allow_nil: true, on: :install
   validates :lasted_ms, numericality: { only_integer: true, in: 0..LONGEST_INSTALL.in_milliseconds }, allow_nil: true, on: :install
+
+  def held_tag = (paired_tag if paired)
 end

@@ -23,7 +23,7 @@ class Event::Review
 
   def to_h
     { window: "#{since.to_date} to #{till.to_date}", headline:, browsers:, devices:, notices:, tasks:, installs:, setups:, firmware:,
-      activations:, stranded:, errors: errors.merge(open:), requests:, jobs:, agents:, connectors: }
+      tangos:, activations:, stranded:, errors: errors.merge(open:), requests:, jobs:, agents:, connectors: }
   end
 
   def headline
@@ -103,6 +103,8 @@ class Event::Review
     { running: top(latest.map { it["payload.running"] }), images_not_confirmed: top(latest.map { it["payload.image"] } - [ "confirmed" ]),
       settings_fallen_back: top(latest.filter_map { it["payload.settings"] }) }
   end
+
+  def tangos = Unit::Tango.summary
 
   def activations
     { enrolled: within("unit.enrolled").count, daily_cap:, refused_by_server: top(rows("activation.refused", "payload.reason").map { it["payload.reason"] }),
