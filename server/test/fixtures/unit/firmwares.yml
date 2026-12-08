@@ -4,6 +4,8 @@ bound_release:
   release: true
   variant: plus
   source: attested
+  track: release
+  bootloader: production
   created_at: <%= 3.days.ago %>
   updated_at: <%= 1.day.ago %>
 
@@ -13,5 +15,7 @@ bravo_read:
   release: true
   variant: standard
   source: read
+  track: release
+  bootloader: production
   created_at: <%= 5.days.ago %>
   updated_at: <%= 2.days.ago %>

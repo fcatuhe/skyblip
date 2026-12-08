@@ -21,6 +21,8 @@ A pilot chooses a channel on the device's Channel page in Briefing, one link dow
 
 Development builds need the development bootloader, which only a development `.uf2` writes, over USB. Briefing says so and links to the setup page with the newest development `.uf2` chosen. The development bootloader then takes every channel over Bluetooth. A beta or a release refuses older images whatever the bootloader, so on the development bootloader Briefing reaches an older release through the newest development build, which takes anything. On the production bootloader it says the unit waits for the next release, or offers the release `.uf2` over USB. The rules are modelled in [`server/test/tla/FirmwareChannel.tla`](../server/test/tla/FirmwareChannel.tla).
 
+The server records the track and the bootloader on each firmware row of a unit, from the newest read of the row by the browser's clock, whatever order the reads arrive in. A read that comes just before the unit signs its version still names the row the signature opened, and a read older than the row's newest read opens no row. The rules are modelled in [`server/test/tla/FirmwareStretch.tla`](../server/test/tla/FirmwareStretch.tla).
+
 ## Which unit takes which image
 
 The build number after the `+` is the commit count. A unit on the production key refuses an image older than the one it runs, so it only goes up or installs the same version again. A unit on the development key takes any development image, older ones included. Drag-and-drop of a `.uf2` takes either anywhere.

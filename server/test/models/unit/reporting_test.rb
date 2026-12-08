@@ -25,6 +25,29 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal [ "beta", "unit" ], [ unit.reload.channel, unit.channel_from ]
   end
 
+  test "a read heard after the statement that followed it still names the stretch's track and bootloader" do
+    unit = units(:bound)
+    unit.attest_firmware(version: "0.4.0+1400", release: true, product: "go", variant: "plus")
+
+    hear read(device_id: unit.device_id, product: "go", variant: "plus", version: "0.4.0+1400", at: 1.second.ago,
+      track: "release", bootloader: "development")
+    assert_equal [ "attested", "release", "development" ], unit.latest_firmware.reload.slice(:source, :track, :bootloader).values
+  end
+
+  test "an older read heard last leaves the track and bootloader of the newest read" do
+    hear read(at: 1.hour.ago, track: "release", bootloader: "production"),
+      read(at: 2.hours.ago, track: "release", bootloader: "development")
+
+    firmware = Unit.find_by!(device_id: DEVICE_ID).latest_firmware
+    assert_equal [ "production", 1.hour.ago ], [ firmware.bootloader, firmware.read_at ]
+  end
+
+  test "a read of another version older than the stretch's last read opens no stretch" do
+    hear read(at: 3.hours.ago), read(at: 1.hour.ago), read(version: "0.4.0+1400", at: 2.hours.ago)
+
+    assert_equal [ "0.3.0+1234" ], Unit.find_by!(device_id: DEVICE_ID).firmwares.pluck(:version)
+  end
+
   test "a channel the pilot chooses is recorded at once, held by the unit or kept by the browser" do
     hear read
     unit = Unit.find_by!(device_id: DEVICE_ID)

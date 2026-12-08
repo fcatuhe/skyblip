@@ -54,17 +54,18 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "dd a[href=?]", admin_analytics_visitor_path("pilot-token"), text: "pilot-to"
   end
 
-  test "shows each firmware stretch with its variant and where it came from" do
+  test "shows each firmware stretch with the track and bootloader read, its variant and where it came from" do
     sign_in_as users(:francois)
-    units(:bound).record_firmware(version: "0.4.0+1400", release: false, variant: "standard", source: "read")
+    units(:bound).record_firmware(version: "0.4.0+1400", release: true, variant: "standard", source: "read",
+      track: "release", bootloader: "development")
 
     get admin_unit_path(units(:bound))
 
     assert_select "dd", text: "skyBlip Go"
     assert_select "dd", text: "plus"
     assert_select "details.admin-help summary", text: "How to read these pages"
-    assert_select "tr", text: /0\.4\.0\+1400.*development.*standard.*reported by a browser/m
-    assert_select "tr", text: /v0\.3\.0.*release.*plus.*signed by the unit/m
+    assert_select "tr", text: /v0\.4\.0.*release.*development.*standard.*reported by a browser/m
+    assert_select "tr", text: /v0\.3\.0.*release.*production.*plus.*signed by the unit/m
 
     get admin_unit_path(units(:contested))
     assert_select "p", text: /None yet/
@@ -97,7 +98,7 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
 
     get admin_units_path
 
-    assert_select "tr", text: /000001.*0\.4\.0\+1400.*development/m
+    assert_select "tr", text: /000001.*0\.4\.0\+1400.*not read/m
     assert_select "tr", text: /000002.*0\.3\.0\+1200/m
   end
 
