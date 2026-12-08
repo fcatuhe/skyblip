@@ -9,11 +9,6 @@ using namespace skyblip;
 
 namespace {
 
-parts::Ssd1681 turned_driver_for(models::Ssd1681& chip) {
-    return parts::Ssd1681(chip, chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin, -1,
-                          parts::GlassRotation::Degrees270);
-}
-
 bool ram_black(const models::Ssd1681& chip, int source, int gate) {
     const size_t byte = size_t(gate) * parts::Ssd1681Glass::kStride + size_t(source >> 3);
     return byte < chip.ram.size() && (chip.ram[byte] & (0x80 >> (source & 7))) == 0;
