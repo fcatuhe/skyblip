@@ -156,6 +156,7 @@ de:
       fetching: "Aufzeichnung wird gelesen: %{at} von %{total} Datensätzen."
       uploading: Aufzeichnung wird gesendet.
       sent: "Gesendet. Geben Sie beim Schreiben Ihren Supportcode %{code} an."
+      kept: "Der Bildschirmtest ist bei skyBlip angekommen. Beantworten Sie jede Art und senden Sie dann Ihre Antworten."
       empty: Auf dem Gerät ist keine Aufzeichnung gespeichert.
       not_sent: "Die Aufzeichnung konnte nicht gesendet werden: %{detail}. Versuchen Sie es später erneut."
       not_read: "Die Aufzeichnung konnte nicht vom Gerät gelesen werden (%{detail}). Versuchen Sie es erneut."
@@ -164,7 +165,7 @@ de:
       title: "Bildschirmtest"
       row: "Arten, Schwarz anzusteuern"
       back: "Zurück zur Diagnose"
-      hint: "Der Bildschirmtest prüft, wie der Bildschirm Schwarz hält. Zuerst liest das Gerät die Einstellungen des Bildschirms. Dabei blinkt der Bildschirm etwa 40 Sekunden lang schwarz und weiß. Das ist normal. Dann steuert das Gerät einen schwarzen Block auf mehrere Arten an, je 20 Aktualisierungen. Beobachten Sie den Bildschirm bei jeder Art ab der ersten Aktualisierung. Wenn er 20 und PRESS zeigt, beantworten Sie hier die Fragen zu dieser Art und drücken Sie dann die Taste am Gerät für die nächste Art. Senden Sie den Test nach der letzten Art. Er zeichnet weder Position noch Verkehr auf."
+      hint: "Der Bildschirmtest prüft, wie der Bildschirm Schwarz hält. Zuerst liest das Gerät die Einstellungen des Bildschirms. Dabei blinkt der Bildschirm etwa 40 Sekunden lang schwarz und weiß. Das ist normal. Dann steuert das Gerät einen schwarzen Block auf mehrere Arten an, je 20 Aktualisierungen. Beobachten Sie den Bildschirm bei jeder Art ab der ersten Aktualisierung. Wenn er 20 und PRESS zeigt, beantworten Sie hier die Fragen zu dieser Art und drücken Sie dann die Taste am Gerät für die nächste Art. Wenn das Gerät den Test beendet, sendet diese Seite ihn mit Ihren Antworten an skyBlip. So geht nichts verloren, wenn die Seite schließt. Er zeichnet weder Position noch Verkehr auf."
       start: "Bildschirmtest starten"
       stop: "Bildschirmtest stoppen"
       stop_capture: "Aufzeichnung stoppen"
@@ -223,7 +224,7 @@ de:
           lighter: "Heller"
           darker: "Dunkler"
       send: "Bildschirmtest senden"
-      send_hint: "Beantworten Sie die Fragen jeder Art, um ihn zu senden. Er enthält weder Position noch Verkehr. Wir speichern ihn %{run} lang. Danach löschen wir ihn."
+      send_hint: "Beantworten Sie die Fragen jeder Art und senden Sie dann Ihre Antworten. Er enthält weder Position noch Verkehr. Wir speichern ihn %{run} lang. Danach löschen wir ihn."
     report:
       title: Bericht senden
       hint: "Sendet die Zähler des Geräts ohne Position und Adresse an skyBlip. Nutzen Sie die Funktion, wenn das Gerät nicht wie erwartet funktioniert."

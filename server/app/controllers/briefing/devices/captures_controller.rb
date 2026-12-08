@@ -7,13 +7,17 @@ class Briefing::Devices::CapturesController < Briefing::ApplicationController
       browser: request.headers[Tracing::BROWSER_HEADER].presence)
 
     if capture.save
-      render json: { kept_until: capture.kept_until.iso8601 }, status: :created
+      render json: receipt(capture), status: :created
+    elsif (kept = capture.sent_before)&.answer(scores:, observations:)
+      render json: receipt(kept)
     else
       head :unprocessable_content
     end
   end
 
   private
+    def receipt(capture) = { kept_until: capture.kept_until.iso8601 }
+
     def profile = capture_params[:profile]
 
     def scores = capture_params[:scores]&.to_h

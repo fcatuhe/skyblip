@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_200519) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_185449) do
   create_table "captures", force: :cascade do |t|
     t.string "device", null: false
     t.string "browser"
@@ -29,7 +29,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_200519) do
     t.string "screen_reached"
     t.json "refresh_times"
     t.string "panel"
+    t.string "digest"
     t.index ["browser"], name: "index_captures_on_browser"
+    t.index ["device", "browser", "digest"], name: "index_captures_on_device_and_browser_and_digest", unique: true
     t.index ["device", "created_at"], name: "index_captures_on_device_and_created_at"
     t.index ["kept_until"], name: "index_captures_on_kept_until"
     t.index ["panel"], name: "index_captures_on_panel"
