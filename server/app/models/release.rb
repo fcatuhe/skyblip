@@ -18,7 +18,7 @@ class Release
   MAX_BYTES = 32 * 1024 * 1024
   BUILD = /\d+\.\d+\.\d+\+\d+/
   BETA_TAG = /\Av\d+\.\d+\.\d+-beta\.\d+\z/
-  KEYS = { "development" => "212602F2", "release" => "88A4BEF5" }.freeze
+  KEYS = { "development" => "212602F2", "production" => "88A4BEF5" }.freeze
 
   def self.all = shelf(published)
 
@@ -184,7 +184,7 @@ class Release
   def beta? = BETA_TAG.match?(tag)
   def stable? = tag.start_with?("v") && !@prerelease && !beta?
   def track = development? ? "development" : beta? ? "beta" : "release"
-  def key = KEYS.fetch(development? ? "development" : "release")
+  def key = KEYS.fetch(development? ? "development" : "production")
   def url = "https://github.com/#{REPOSITORY}/releases/tag/#{tag}"
   def simulator? = (SIMULATOR_RUNTIME - assets).empty?
   def firmware_files = assets.grep(FIRMWARE)

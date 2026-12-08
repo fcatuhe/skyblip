@@ -427,11 +427,11 @@ export class Updater {
     return this.#send({ command: 'diagnostics' });
   }
 
-  async fetchCapture() {
+  async fetchCapture({ upTo = Infinity } = {}) {
     if (this.#state.phase !== 'ready' || !this.#log) return null;
     this.#set({ phase: 'asking', task: 'fetch', fetching: { at: 0, total: null }, notice: null });
     try {
-      const fetched = await fetchDiagnostics(this.#log, { onProgress: (at, total) => this.#set({ fetching: { at, total } }) });
+      const fetched = await fetchDiagnostics(this.#log, { upTo, onProgress: (at, total) => this.#set({ fetching: { at, total } }) });
       if (this.#state.task === 'fetch') this.#set({ phase: 'ready', task: null, fetching: null });
       return fetched;
     } catch (error) {

@@ -30,7 +30,10 @@
     <dd>One row per stretch on one version, build and variant read. Reading the same again extends the row. A new version, a return to an earlier one, or another variant opens a row, so the rows say which parts the unit had on each firmware.</dd>
 
     <dt>Build</dt>
-    <dd><code>release</code>, built from a <code>v*</code> tag and signed with the production key, or <code>development</code>.</dd>
+    <dd>What a key's registration signed: <code>release</code>, built from a <code>v*</code> tag and signed with the production key, or <code>development</code>. A beta is a <code>release</code> build.</dd>
+
+    <dt>Track, bootloader</dt>
+    <dd>What the briefing app read on the firmware row: its track, <code>release</code>, <code>beta</code> or <code>development</code>, and the bootloader, <code>development</code> when it verifies the development key, whatever the track, or <code>production</code>. The newest read of the row wins. <em>not read</em> means no browser read the row, only the unit signed it.</dd>
 
     <dt>Source</dt>
     <dd>

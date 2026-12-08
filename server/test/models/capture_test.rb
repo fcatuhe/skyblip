@@ -192,6 +192,48 @@ class CaptureTest < ActiveSupport::TestCase
     assert_equal [ { "held" => "black" }, { "held" => { "trend" => "darker" } } ], payload.values_at("scores", "observations")
   end
 
+  test "a screen test answered after it arrived is an event with the answers, and answers left out keep the ones it holds" do
+    capture = Capture.create!(device: "go-00012a", browser: "01AZ018Z", profile: "screen", body: capture_body(profile: "screen"))
+    again = Capture.new(device: "go-00012a", browser: "01AZ018Z", profile: "screen", scores: { "held" => "grey" },
+      body: capture_body(profile: "screen"))
+
+    assert_not again.save
+    assert_equal capture, again.sent_before
+    assert capture.answer(scores: { "held" => "grey" }, observations: nil)
+    assert capture.answer(scores: nil, observations: nil)
+
+    payload = Event.find_by!(name: "capture.answered").payload
+    assert_equal [ capture.id, { "held" => "grey" } ], payload.values_at("capture_id", "scores")
+    assert_equal 1, Event.where(name: "capture.answered").count
+    assert_equal({ "held" => "grey" }, capture.reload.scores)
+  end
+
+  test "a capture that reuses a session number for other contents is a capture of its own, and keeps its answers apart" do
+    first = Capture.create!(device: "go-00012a", browser: "01AZ018Z", profile: "screen", scores: { "stock" => "black" },
+      body: capture_body(profile: "screen", records: 50))
+    reused = Capture.new(device: "go-00012a", browser: "01AZ018Z", profile: "screen", scores: { "stock" => "gone" },
+      body: capture_body(profile: "screen", records: 55))
+
+    assert reused.save
+    assert_nil reused.sent_before
+    assert_equal [ [ 50, { "stock" => "black" } ], [ 55, { "stock" => "gone" } ] ],
+      Capture.order(:id).map { [ it.records, it.scores ] }
+    assert_equal first, Capture.new(device: "go-00012a", browser: "01AZ018Z", profile: "screen",
+      body: capture_body(profile: "screen", records: 50)).tap(&:save).sent_before
+  end
+
+  test "a capture of another session, device or browser was never sent before" do
+    Capture.create!(device: "go-00012a", browser: "01AZ018Z", profile: "screen", body: capture_body(profile: "screen"))
+
+    [ { session: 1785628801 }, { device: "go-00012b" }, { browser: "02BY029Y" } ].each do |other|
+      capture = Capture.new(device: other.fetch(:device, "go-00012a"), browser: other.fetch(:browser, "01AZ018Z"), profile: "screen",
+        body: capture_body(profile: "screen", session: other.fetch(:session, 1785628800)))
+
+      assert capture.save
+      assert_nil capture.sent_before
+    end
+  end
+
   test "a screen test received names how its run ended and the last way the device showed" do
     Capture.create!(device: "go-00012a", profile: "screen",
       body: capture_body(profile: "screen", screen_test: { outcome: "finished", step: "lilygo", variants: 5 }))

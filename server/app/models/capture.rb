@@ -11,6 +11,7 @@ class Capture < CapturesRecord
   validates :browser, format: { with: BROWSER }, allow_nil: true
   validates :bytes, numericality: { less_than_or_equal_to: MAX_BYTES }
   validate :reads_as_a_session
+  validates :digest, uniqueness: { scope: %i[device browser] }, on: :create, if: :browser?
 
   before_validation :measure, on: :create
   before_create :keep, :name_panel
@@ -24,6 +25,12 @@ class Capture < CapturesRecord
 
   def filename = "#{device}-#{session}.ndjson.gz"
 
+  def sent_before
+    if errors.attribute_names == [ :digest ] && errors.of_kind?(:digest, :taken)
+      Capture.find_by(device:, browser:, digest:, profile:)
+    end
+  end
+
   def download(by:)
     Rails.event.notify("capture.downloaded", by_id: by.id, capture_id: id, device:)
     body
@@ -32,6 +39,7 @@ class Capture < CapturesRecord
   private
     def measure
       self.bytes = body.to_s.bytesize
+      self.digest = Digest::SHA256.hexdigest(body.to_s)
     end
 
     def keep

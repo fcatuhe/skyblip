@@ -54,7 +54,8 @@ void Ssd1681::present(const ui::Canvas& canvas, ports::Refresh mode, uint32_t no
     command(kBorderWaveform);
     data(full ? kBorderFollowLut1 : kBorderVcom);
     const bool reink = !full && (mode == ports::Refresh::Redrive ||
-                                 ++partials_since_reink_ >= kReinkPeriodPartials);
+                                 ++partials_since_reink_ >= kReinkPeriodPartials ||
+                                 (fades_unpowered(panel_) && !rails_up_));
     if (full) {
         stage(canvas.data());
         write_bank(kWriteRamPrevious);
@@ -104,8 +105,11 @@ void Ssd1681::activate(uint8_t sequence, bool full, uint32_t now_ms, uint32_t re
     command(kMasterActivation);
     if (transfer_failed_) {
         glass_known_ = false;
+        rails_up_ = false;
         return;
     }
+    rails_up_ =
+        !(sequence & kSequenceDisablesAnalog) && (rails_up_ || (sequence & kSequenceEnablesAnalog));
 
     glass_known_ = true;
     refreshing_ = true;
@@ -134,6 +138,12 @@ uint32_t Ssd1681::ready_in_ms(uint32_t now_ms) const {
     return refreshing_ && until_ms > 0 ? static_cast<uint32_t>(until_ms) : 0;
 }
 
+bool Ssd1681::rest(uint32_t now_ms) {
+    if (refreshing_ || asleep_ || !rails_up_) return false;
+    activate(kSequenceRailsOff, false, now_ms, 0);
+    return true;
+}
+
 void Ssd1681::power_off() {
     if (refreshing_) abort_refresh();
     if (!wait_busy()) glass_known_ = false;
@@ -156,6 +166,7 @@ void Ssd1681::set_backlight(bool on) {
 
 void Ssd1681::initialise_panel() {
     transfer_failed_ = false;
+    rails_up_ = false;
     gpio_.set(reset_pin_, true);
     gpio_.set(reset_pin_, false);
     delay_.wait_at_least_us(epd::kResetHoldUs);
@@ -189,6 +200,7 @@ void Ssd1681::enter_sleep() {
     command(kDeepSleep);
     data(kDeepSleepRetainRam);
     asleep_ = true;
+    rails_up_ = false;
 }
 
 void Ssd1681::command(uint8_t opcode) {

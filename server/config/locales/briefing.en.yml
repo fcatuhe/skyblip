@@ -77,7 +77,7 @@ en:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Screen"
-      panel_drive_hint: "Choose Constantly powered if the picture fades after each update."
+      panel_drive_hint: "Choose Constantly powered if the picture fades or blinks after each update."
       panel_drive_names:
         standard: "Standard"
         held: "Constantly powered"
@@ -156,6 +156,7 @@ en:
       fetching: "Reading the capture: %{at} of %{total} records."
       uploading: Sending the capture.
       sent: "Sent. Give your support code %{code} when you write to us."
+      kept: "The screen test reached skyBlip. Answer every way, then send your answers."
       empty: The device holds no capture.
       not_sent: "The capture could not be sent: %{detail}. Try again later."
       not_read: "The capture could not be read off the device (%{detail}). Try again."
@@ -164,7 +165,7 @@ en:
       title: "Screen test"
       row: "Ways to drive black"
       back: "Back to diagnostics"
-      hint: "The screen test checks how the screen holds black. First the device reads the screen's settings. The screen flashes black and white for about 40 seconds. This is expected. Then the device drives a black block several ways, 20 refreshes each. For each way, watch the screen from its first refresh. When it shows 20 and PRESS, answer the questions for that way here, then press the button on the device for the next way. After the last way, send the test. It records no position and no traffic."
+      hint: "The screen test checks how the screen holds black. First the device reads the screen's settings. The screen flashes black and white for about 40 seconds. This is expected. Then the device drives a black block several ways, 20 refreshes each. For each way, watch the screen from its first refresh. When it shows 20 and PRESS, answer the questions for that way here, then press the button on the device for the next way. When the device ends the test, this page sends it to skyBlip with the answers you gave, so nothing is lost if the page closes. It records no position and no traffic."
       start: "Start the screen test"
       stop: "Stop the screen test"
       stop_capture: "Stop the capture"
@@ -223,7 +224,7 @@ en:
           lighter: "Lighter"
           darker: "Darker"
       send: "Send the screen test"
-      send_hint: "Answer the questions of each way to send it. It holds no position and no traffic. We keep it %{run}, then delete it."
+      send_hint: "Answer the questions of each way, then send your answers. It holds no position and no traffic. We keep it %{run}, then delete it."
     report:
       title: Send a report
       hint: "Sends the device's counters to skyBlip, with no position and no address. Use it when the device misbehaves."

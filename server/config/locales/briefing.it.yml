@@ -77,7 +77,7 @@ it:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Schermo"
-      panel_drive_hint: "Scegli Sempre alimentato se l\u2019immagine sbiadisce dopo ogni aggiornamento."
+      panel_drive_hint: "Scegli Sempre alimentato se l\u2019immagine sbiadisce o lampeggia dopo ogni aggiornamento."
       panel_drive_names:
         standard: "Standard"
         held: "Sempre alimentato"
@@ -156,6 +156,7 @@ it:
       fetching: "Lettura dell'acquisizione: %{at} di %{total} record."
       uploading: Invio dell'acquisizione.
       sent: "Inviata. Comunica il codice di assistenza %{code} quando ci scrivi."
+      kept: "Il test dello schermo è arrivato a skyBlip. Rispondi per ogni modo, poi invia le tue risposte."
       empty: Il dispositivo non contiene acquisizioni.
       not_sent: "Impossibile inviare l'acquisizione: %{detail}. Riprova più tardi."
       not_read: "Impossibile leggere l'acquisizione dal dispositivo (%{detail}). Riprova."
@@ -164,7 +165,7 @@ it:
       title: "Test dello schermo"
       row: "Modi di pilotare il nero"
       back: "Torna alla diagnostica"
-      hint: "Il test dello schermo verifica come lo schermo mantiene il nero. Prima il dispositivo legge le impostazioni dello schermo, che lampeggia in bianco e nero per circa 40 secondi. È normale. Poi il dispositivo pilota un blocco nero in più modi, 20 aggiornamenti ciascuno. Per ogni modo, osserva lo schermo dal primo aggiornamento. Quando mostra 20 e PRESS, rispondi qui alle domande di quel modo, poi premi il pulsante del dispositivo per il modo successivo. Dopo l'ultimo modo, invia il test. Non registra posizioni né traffico."
+      hint: "Il test dello schermo verifica come lo schermo mantiene il nero. Prima il dispositivo legge le impostazioni dello schermo, che lampeggia in bianco e nero per circa 40 secondi. È normale. Poi il dispositivo pilota un blocco nero in più modi, 20 aggiornamenti ciascuno. Per ogni modo, osserva lo schermo dal primo aggiornamento. Quando mostra 20 e PRESS, rispondi qui alle domande di quel modo, poi premi il pulsante del dispositivo per il modo successivo. Quando il dispositivo termina il test, questa pagina lo invia a skyBlip con le tue risposte, così non si perde nulla se la pagina si chiude. Non registra posizioni né traffico."
       start: "Avvia il test dello schermo"
       stop: "Ferma il test dello schermo"
       stop_capture: "Ferma l\u2019acquisizione"
@@ -223,7 +224,7 @@ it:
           lighter: "Più chiaro"
           darker: "Più scuro"
       send: "Invia il test dello schermo"
-      send_hint: "Rispondi alle domande di ogni modo per inviarlo. Non contiene posizioni né traffico. Lo conserviamo per %{run}, poi lo eliminiamo."
+      send_hint: "Rispondi alle domande di ogni modo, poi invia le tue risposte. Non contiene posizioni né traffico. Lo conserviamo per %{run}, poi lo eliminiamo."
     report:
       title: Invia una segnalazione
       hint: "Invia a skyBlip i contatori del dispositivo, senza posizione né indirizzo. Usalo quando il dispositivo non funziona bene."

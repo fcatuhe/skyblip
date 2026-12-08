@@ -20,6 +20,7 @@ class Display {
     virtual void paint_black(uint32_t) {}
     virtual bool ready(uint32_t) { return true; }
     virtual uint32_t ready_in_ms(uint32_t) const { return 0; }
+    virtual bool rest(uint32_t) { return false; }
     virtual void power_off() = 0;
     virtual void power_on() {}
     virtual void set_backlight(bool) {}

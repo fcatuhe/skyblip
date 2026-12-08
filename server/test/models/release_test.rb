@@ -26,8 +26,8 @@ class ReleaseTest < ActiveSupport::TestCase
     assert_equal %w[skyblip-go-0.1.0.signed.bin skyblip-go-0.1.0.full.signed.bin], stable.firmware_files
   end
 
-  test "each channel names the KEYHASH prefix of the key in firmware/keys that signs it" do
-    keys = { "development" => "development", "release" => "production" }.transform_values do |name|
+  test "each key is named after its file in firmware/keys, with its KEYHASH prefix" do
+    keys = %w[development production].index_with do |name|
       der = OpenSSL::PKey.read(Rails.root.join("../firmware/keys/#{name}.pub.pem").read).public_to_der
       OpenSSL::Digest::SHA256.hexdigest(der).first(8).upcase
     end

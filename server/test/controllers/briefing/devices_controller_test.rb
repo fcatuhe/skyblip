@@ -36,7 +36,7 @@ class Briefing::DevicesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "form.unit-settings [data-channels]", count: 0
     assert_equal [ "Standard", "Constantly powered" ], css_select("select[name=panel_drive] option").map(&:text)
-    assert_select "#unit-panel-drive-hint", text: "Choose Constantly powered if the picture fades after each update."
+    assert_select "#unit-panel-drive-hint", text: "Choose Constantly powered if the picture fades or blinks after each update."
   end
 
   test "disconnecting sits beside the device's name, and the menu keeps only forgetting" do

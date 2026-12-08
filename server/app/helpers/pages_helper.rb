@@ -54,13 +54,11 @@ module PagesHelper
   end
 
   def country_tabs(names)
-    checked = visitor_country.presence_in(names.keys.map(&:to_s)) || names.keys.first.to_s
+    country_tab_labels(names) { |name| name }
+  end
 
-    safe_join names.map { |code, name|
-      tag.label do
-        safe_join [ tag.input(type: "radio", name: "country", value: code, checked: code.to_s == checked), image_tag("flags/#{code}.svg", alt: "", class: "flag"), name ]
-      end
-    }
+  def country_flag_tabs(names)
+    country_tab_labels(names, titled: true) { |name| tag.span(name, class: "visually-hidden") }
   end
 
   def seeed_promo_code
@@ -74,6 +72,16 @@ module PagesHelper
       if request.remote_ip.present?
         Maxmind::GeoliteCityDatabase.lookup(request.remote_ip)&.country&.iso_code&.downcase
       end
+    end
+
+    def country_tab_labels(names, titled: false)
+      checked = visitor_country.presence_in(names.keys.map(&:to_s)) || names.keys.first.to_s
+
+      safe_join names.map { |code, name|
+        tag.label(title: (name if titled)) do
+          safe_join [ tag.input(type: "radio", name: "country", value: code, checked: code.to_s == checked), image_tag("flags/#{code}.svg", alt: "", class: "flag"), yield(name) ]
+        end
+      }
     end
 
     def promo_code_button(code)

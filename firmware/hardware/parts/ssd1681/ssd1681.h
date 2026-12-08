@@ -97,6 +97,7 @@ class Ssd1681 : public ports::Display {
     void paint_black(uint32_t now_ms) override;
     bool ready(uint32_t now_ms) override;
     uint32_t ready_in_ms(uint32_t now_ms) const override;
+    bool rest(uint32_t now_ms) override;
     void power_off() override;
     void power_on() override { begin(); }
     void set_backlight(bool on) override;
@@ -160,6 +161,7 @@ class Ssd1681 : public ports::Display {
     bool transfer_failed_{false};
     bool refreshing_{false};
     bool partial_refresh_{false};
+    bool rails_up_{false};
     int partials_since_reink_{0};
     ports::PanelDrive drive_{ports::PanelDrive::Standard};
     PanelId panel_id_{};

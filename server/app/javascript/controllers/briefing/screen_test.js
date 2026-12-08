@@ -2,6 +2,7 @@ import { say } from "controllers/briefing/words"
 
 export const SCREEN_WAYS = ["stock", "held", "split", "vcom", "lilygo", "reink", "reink5"]
 export const UNCOUNTED_DRIVES = 5
+export const SCREEN_TEST_RECORDS_MAX = 500
 const ASKED = ["first", "trend", "numbers", "white"]
 const REFERENCE = "reference"
 
@@ -36,6 +37,13 @@ function endedAction(reached, answered, drives) {
   return { key: answered ? "send" : "answer" }
 }
 
+export function screenRunOf(lines) {
+  const run = lines.findLast(line => line.type === "screen_test")
+  const reached = SCREEN_WAYS.includes(run?.step) ? run.step : null
+  const finished = run?.outcome === "finished" && reached
+  return { reached, drives: finished ? SCREEN_WAYS.indexOf(reached) + 1 : SCREEN_WAYS.length }
+}
+
 export function sayAction({ key, way, following, drives }) {
   const values = { way: way && wayOnGlass(way, drives), following: following && wayOnGlass(following, drives) }
   return say(`screen_test.next.${key}`, values) ?? ""
@@ -59,6 +67,17 @@ export function answersIn(form, ways = SCREEN_WAYS) {
     if (Object.keys(seen).length > 0) observations[way] = seen
   }
   return { scores, observations }
+}
+
+export function fillAnswers(form, { scores = {}, observations = {} }) {
+  const fields = [
+    ...Object.entries(scores).map(([way, score]) => [`scores[${way}]`, score]),
+    ...Object.entries(observations).flatMap(([way, seen]) => Object.entries(seen).map(([question, answer]) => [`observations[${way}][${question}]`, answer])),
+  ]
+  for (const [name, answer] of fields) {
+    const field = form.elements.namedItem(name)
+    if (field) field.value = answer
+  }
 }
 
 export function answeredAll(answers, ways, reference = false) {
