@@ -69,11 +69,7 @@ updated_on: "2026-12-06"
   <p>I prezzi includono la consegna. Scegli il tuo paese.</p>
   <fieldset class="country-tabs">
     <legend class="visually-hidden">Paese</legend>
-    <label><input type="radio" name="country" value="it" checked><%= image_tag "flags/it.svg", alt: "", class: "flag" %>Italia</label>
-    <label><input type="radio" name="country" value="gb"><%= image_tag "flags/gb.svg", alt: "", class: "flag" %>Regno Unito</label>
-    <label><input type="radio" name="country" value="fr"><%= image_tag "flags/fr.svg", alt: "", class: "flag" %>Francia</label>
-    <label><input type="radio" name="country" value="de"><%= image_tag "flags/de.svg", alt: "", class: "flag" %>Germania</label>
-    <label><input type="radio" name="country" value="es"><%= image_tag "flags/es.svg", alt: "", class: "flag" %>Spagna</label>
+    <%= country_tabs it: "Italia", gb: "Regno Unito", fr: "Francia", de: "Germania", es: "Spagna" %>
   </fieldset>
   <div class="table-scroll">
     <table class="compare offers">
