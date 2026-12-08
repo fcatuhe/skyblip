@@ -4,7 +4,7 @@ nav_title: Tango
 slug: tango
 share_image: tango
 description: "Associez un Go et un Bravo pour afficher le trafic ADS-L, FLARM et ADS-B sur le même radar. Le Go continue d'émettre votre position en ADS-L."
-updated_on: "2026-12-07"
+updated_on: "2026-12-08"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -24,7 +24,7 @@ updated_on: "2026-12-07"
   <h2 class="section-title">Trois types de trafic sur le même radar</h2>
   <p>Sur le même écran, vous voyez le planeur équipé FLARM, l&rsquo;ULM qui émet en ADS-L et l&rsquo;avion qui émet en ADS-B. Ce peut être un avion récent ou un avion plus ancien dont le propriétaire a fait installer un glass cockpit relié à un émetteur ADS-B ou un nouveau transpondeur ADS-B. À proximité d&rsquo;un terrain, vous voyez aussi les avions de ligne et les jets d&rsquo;affaires qui émettent en ADS-B.</p>
   <%= render "shared/who_sees_you" %>
-  <p>La plupart des avions légers ont un transpondeur Mode&nbsp;S sans ADS-B. Il envoie l&rsquo;altitude, pas la position. Le Go affiche jusqu&rsquo;à deux de ces avions dans le coin supérieur droit du radar si leur altitude est à 2&nbsp;000&nbsp;ft ou moins de la vôtre. Environ une fois par seconde, il transmet l&rsquo;altitude du plus proche en hauteur à une application de navigation compatible en Bluetooth. L&rsquo;application ne reçoit ni direction ni distance mesurée. Le Go indique toujours 4&nbsp;NM (7,4&nbsp;km), même si l&rsquo;avion est bien plus proche. Ces avions ne déclenchent aucune alarme. Le réglage <span class="mono">MODE S</span> du menu <span class="mono">SETUP</span> les masque uniquement sur l&rsquo;écran du Go.</p>
+  <p>La plupart des avions légers ont un transpondeur Mode&nbsp;S sans ADS-B. Il envoie l&rsquo;altitude, pas la position. Le Go affiche jusqu&rsquo;à deux de ces avions dans le coin supérieur droit du radar si leur altitude est à 2&nbsp;000&nbsp;ft ou moins de la vôtre. Environ une fois par seconde, il transmet l&rsquo;altitude du plus proche en hauteur à une <%= link_to_page "navigation-apps", label: "application de navigation compatible" %> en Bluetooth. L&rsquo;application ne reçoit ni direction ni distance mesurée. Le Go indique toujours 4&nbsp;NM (7,4&nbsp;km), même si l&rsquo;avion est bien plus proche. Ces avions ne déclenchent aucune alarme. Le réglage <span class="mono">MODE S</span> du menu <span class="mono">SETUP</span> les masque uniquement sur l&rsquo;écran du Go.</p>
   <%= render "shared/tango" %>
   <p>Le Go continue d&rsquo;émettre votre position en ADS-L uniquement. Connectez votre application de navigation au Go pour retrouver le trafic réuni. Bravo occupe une connexion Bluetooth sur le Go. Il en reste deux pour vos appareils.</p>
 </section>
