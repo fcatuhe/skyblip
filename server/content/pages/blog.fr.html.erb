@@ -3,7 +3,7 @@ title: "Blog skyBlip : ADS-L, trafic et aviation légère"
 nav_title: Blog
 slug: blog
 description: "ADS-L ou ADS-B, réseau mobile ou radio, boîtier de poche ou installé, flotte de club : des réponses sourcées aux questions des pilotes sur les forums."
-updated_on: "2026-12-06"
+updated_on: "2026-12-08"
 ---
 
 <header class="page-hero">
@@ -18,8 +18,7 @@ updated_on: "2026-12-06"
 
 <section id="compare" class="band">
   <h2 class="section-title">Comparer avant de choisir</h2>
-  <p>skyBlip face à l&rsquo;AERO Tracker, au PowerFLARM, au Funke TM350 et à SafeSky&nbsp;: ce que chacun émet, reçoit et coûte.</p>
-  <p class="signature"><%= link_to_page "compare", label: "Voir le comparatif", class: "button button--primary" %></p>
+  <%= render "shared/post_cards", slugs: %w[compare navigation-apps] %>
 </section>
 
 <section id="long-reads" class="band band--tint">

@@ -1,8 +1,24 @@
-<div class="resource-cards">
+<div class="guide-cards post-cards">
   <% slugs.each do |slug| %>
+    <% page = find_page(slug) %>
     <article>
+      <div class="post-card-visual">
+        <% if page.card_diagram == "sdvfr_next_tablet" %>
+          <%= render "shared/sdvfr_next_tablet", alt: "" %>
+        <% else %>
+          <div class="post-card-media">
+            <% if page.card_diagram %>
+              <%= render "shared/#{page.card_diagram}", compact: true %>
+            <% elsif page.card_screen %>
+              <%= content_image_tag page.card_screen, alt: "", class: "post-card-screen" %>
+            <% elsif page.card_photo %>
+              <%= content_image_tag page.card_photo, alt: "", class: "post-card-photo" %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
       <h3><%= link_to_page slug %></h3>
-      <p><%= find_page(slug).description %></p>
+      <p><%= page.description %></p>
     </article>
   <% end %>
 </div>

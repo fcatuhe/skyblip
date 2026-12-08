@@ -2,7 +2,7 @@
 title: "skyBlip blog: ADS-L, traffic and light aviation"
 nav_title: Blog
 description: "ADS-L or ADS-B, mobile network or radio, pocket or installed, club fleets: sourced answers to pilots' questions on forums."
-updated_on: "2026-12-06"
+updated_on: "2026-12-08"
 ---
 
 <header class="page-hero">
@@ -17,8 +17,7 @@ updated_on: "2026-12-06"
 
 <section id="compare" class="band">
   <h2 class="section-title">Compare before you choose</h2>
-  <p>skyBlip beside the AERO Tracker, PowerFLARM, the Funke TM350 and SafeSky: what each one transmits, receives and costs.</p>
-  <p class="signature"><%= link_to_page "compare", label: "See the comparison", class: "button button--primary" %></p>
+  <%= render "shared/post_cards", slugs: %w[compare navigation-apps] %>
 </section>
 
 <section id="long-reads" class="band band--tint">

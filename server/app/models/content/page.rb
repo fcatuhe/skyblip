@@ -96,6 +96,12 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
 
   def product = frontmatter[:product]
 
+  def card_screen = frontmatter[:card_screen]
+
+  def card_photo = frontmatter[:card_photo]
+
+  def card_diagram = frontmatter[:card_diagram]
+
   private
     def sort_for_reading(siblings)
       if order = listed_order

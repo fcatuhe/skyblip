@@ -96,6 +96,21 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     assert_equal %w[nav ul], css_select("nav.pager, ul.sources").map(&:name)
   end
 
+  test "every card on the blog shows a screen, a photo or a diagram from its page, in every language" do
+    Content::Page.all.select { it.base_slug == "blog" }.each do |blog|
+      get blog.url_path
+
+      cards = css_select(".post-cards article")
+      assert_operator cards.size, :>=, 18, blog.url_path
+      cards.each do |card|
+        assert card.at_css(".post-card-visual img, .post-card-visual svg"), "#{blog.url_path}: #{card.at_css("h3").text.squish}"
+      end
+    end
+
+    get "/blog"
+    assert_select ".post-cards .post-card-visual .tablet img[src*='sdvfr-next-traffic']"
+  end
+
   test "every diagram has an id a link can point to, once on its page" do
     Content::Page.all.each do |page|
       get page.url_path
