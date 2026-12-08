@@ -1,88 +1,41 @@
+<% content_for :title, "Units" %>
 <header class="admin-header">
   <h1>Units</h1>
+  <nav class="admin-tabs" aria-label="Units">
+    <%= link_to "All (#{@counts[:all]})", admin_units_path, "aria-current": ("page" unless @activated_only) %>
+    <%= link_to "Activated (#{@counts[:activated]})", admin_units_path(activated: 1), "aria-current": ("page" if @activated_only) %>
+  </nav>
 </header>
 
-<% if Unit.daily_cap_reached? %>
-  <p class="admin-flash admin-flash--alert" role="alert">
-    The daily cap of <%= Unit.daily_cap %> new units is reached: new units are refused until midnight UTC.
-  </p>
-<% end %>
-
-<% if @sharing.any? %>
-  <p class="admin-flash admin-flash--alert" role="alert">
-    <%= pluralize(@sharing.size, "unit") %> share a key with another unit, a key reused by a script or custom firmware, or an RNG that failed:
-    <%= unit_links(@sharing) %>.
-  </p>
-<% end %>
-
-<dl class="admin-details">
-  <dt>Caps on new units</dt>
-  <dd>
-    <%= pluralize(@cap.new_units_per_day, "unit") %> activated a day, <%= @cap.new_units_per_network_per_day %> from one network ·
-    <%= pluralize(@cap.reported_units_per_day, "unit") %> reported a day, <%= @cap.reported_units_per_network_per_day %> from one network ·
-    <%= link_to "Change", edit_admin_activation_cap_path %>
-  </dd>
-  <% if @server_key %>
-    <dt>Server key</dt>
-    <dd><span class="mono"><%= @server_key.id %></span>, public key <span class="mono"><%= @server_key.public_key %></span></dd>
-  <% end %>
-</dl>
-
-<% unless @server_key %>
-  <p class="admin-flash admin-flash--alert" role="alert">
-    No server key in the credentials: every activation fails. The README's Activation section says how to add it.
-  </p>
-<% end %>
-
-<%= render "help" %>
-
-<% if @panels.any? %>
-  <h2>Panels</h2>
-  <div class="table-scroll admin-table">
-    <table>
-      <thead>
-        <tr>
-          <th>Lot</th>
-          <th>Panel ID</th>
-          <th>Units</th>
-          <th>VCOM bytes read</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @panels.each do |row| %>
-          <tr>
-            <th><%= panel_lot(row[:panel]) %></th>
-            <td class="mono"><%= row[:panel] %></td>
-            <td><%= row[:units] %></td>
-            <td><%= panel_vcoms(row[:vcoms]) %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+<% if Unit.daily_cap_reached? || @sharing.any? || @server_key.nil? %>
+  <div class="admin-alerts">
+    <% if Unit.daily_cap_reached? %>
+      <p class="admin-flash admin-flash--alert" role="alert">
+        The daily cap of <%= Unit.daily_cap %> new units is reached: new units are refused until midnight UTC. <%= link_to "Change the caps", edit_admin_activation_cap_path %>
+      </p>
+    <% end %>
+    <% if @sharing.any? %>
+      <p class="admin-flash admin-flash--alert" role="alert">
+        <%= pluralize(@sharing.size, "unit") %> share a key with another unit, a key reused by a script or custom firmware, or an RNG that failed:
+        <%= unit_links(@sharing) %>.
+      </p>
+    <% end %>
+    <% if @server_key.nil? %>
+      <p class="admin-flash admin-flash--alert" role="alert">
+        No server key in the credentials: every activation fails. The README's Activation section says how to add it.
+      </p>
+    <% end %>
   </div>
 <% end %>
 
-<%= form_with url: admin_units_path, method: :get, class: "admin-filters" do |form| %>
-  <%= form.label :activated, "Activated only, the units that transmit on ADS-L" %>
-  <%= form.check_box :activated, { checked: @activated_only }, "1", nil %>
-  <%= form.submit "Show", class: "button button--small" %>
-<% end %>
-
-<div class="table-scroll admin-table">
+<div class="table-scroll admin-table admin-table--stack">
   <table>
     <thead>
       <tr>
         <th>Unit</th>
         <th>Product</th>
-        <th>Variant read</th>
-        <th>Serial</th>
-        <th>Device ID</th>
-        <th>Key</th>
-        <th>Pending</th>
-        <th>Panel</th>
+        <th>Keys</th>
         <th>Firmware</th>
-        <th>Track</th>
-        <th>Source</th>
         <th>Activated</th>
         <th>Last seen</th>
       </tr>
@@ -90,21 +43,69 @@
     <tbody>
       <% @units.each do |unit| %>
         <tr>
-          <th><%= link_to unit_label(unit), admin_unit_path(unit), class: "mono" %></th>
-          <td><%= unit_product(unit) %></td>
-          <td><%= unit.variant %></td>
-          <td><%= unit.serial %></td>
-          <td class="mono"><%= unit.device_id %></td>
-          <td class="mono"><%= unit.active_key&.public_key&.first(8) || "none" %></td>
-          <td><%= unit.keys.count(&:pending?) %></td>
-          <td><%= panel_lot(unit.panel) %></td>
-          <td class="mono"><%= unit_version(unit_firmware(unit)) %></td>
-          <td><%= unit_build(unit_firmware(unit)) %></td>
-          <td><%= firmware_source(unit_firmware(unit)) %></td>
-          <td><%= l unit.activated_at, format: "%b %-d, %Y" if unit.activated_at %></td>
-          <td><%= l unit.updated_at, format: "%b %-d, %Y" %></td>
+          <th><%= link_to unit_name(unit), admin_unit_path(unit), class: "mono" %></th>
+          <td data-label="Product"><%= unit_model(unit) || admin_none("unknown") %></td>
+          <td data-label="Keys"><%= unit_keys_status(unit, shared: @shared_ids.include?(unit.id)) %></td>
+          <td data-label="Firmware"><%= unit_firmware_summary(unit_firmware(unit)) %></td>
+          <td data-label="Activated"><%= unit.activated_at ? admin_time(unit.activated_at) : admin_none("no") %></td>
+          <td data-label="Last seen"><%= admin_time unit.updated_at %></td>
         </tr>
       <% end %>
     </tbody>
   </table>
 </div>
+
+<% if @panels.any? %>
+  <section id="panels">
+    <h2>Panels <small class="quiet"><%= @panels.size %></small></h2>
+    <div class="table-scroll admin-table admin-table--stack">
+      <table>
+        <thead>
+          <tr>
+            <th>Lot</th>
+            <th>Panel ID</th>
+            <th class="admin-number">Units</th>
+            <th>VCOM bytes read</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @panels.each do |row| %>
+            <tr>
+              <th><%= panel_lot(row[:panel]) %></th>
+              <td data-label="Panel ID" class="mono"><%= row[:panel] %></td>
+              <td data-label="Units" class="admin-number"><%= row[:units] %></td>
+              <td data-label="VCOM bytes read"><%= panel_vcoms(row[:vcoms]) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% end %>
+
+<section id="settings">
+  <h2>Activation settings</h2>
+  <dl class="admin-summary">
+    <div>
+      <dt>Units activated a day</dt>
+      <dd><%= @cap.new_units_per_day %> <%= unit_aside("#{@cap.new_units_per_network_per_day} from one network") %></dd>
+    </div>
+    <div>
+      <dt>New units reported a day</dt>
+      <dd><%= @cap.reported_units_per_day %> <%= unit_aside("#{@cap.reported_units_per_network_per_day} from one network") %></dd>
+    </div>
+    <div>
+      <dt>Server key</dt>
+      <dd>
+        <% if @server_key %>
+          <span class="mono"><%= @server_key.id %></span> <%= public_key_details(@server_key.public_key) %>
+        <% else %>
+          <%= admin_none %>
+        <% end %>
+      </dd>
+    </div>
+  </dl>
+  <p><%= link_to "Change the caps", edit_admin_activation_cap_path, class: "button button--secondary button--small" %></p>
+</section>
+
+<%= render "help" %>

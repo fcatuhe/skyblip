@@ -12,6 +12,7 @@ class Admin::CapturesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "tbody tr", count: 2
     assert_select "tbody tr:first-child th a", text: "bravo-3f2a"
+    assert_select ".admin-table tbody tr:first-child td.admin-number", text: "2"
   end
 
   test "a screen test is listed with the score and what its pilot saw on each way" do
@@ -53,6 +54,16 @@ class Admin::CapturesControllerTest < ActionDispatch::IntegrationTest
       assert_equal [ [ "-10 C", "3810", "520" ], [ "50 C", "2600", "500" ], [ "sensed 23.1 C", "2900", "500" ] ],
         rows.map { |row| row.element_children.map(&:text) }
     end
+  end
+
+  test "a capture links its device to the unit, its support code to the browser's events, and its size to the download" do
+    capture = Capture.create!(device: "go-000001", browser: "01AZ018Z", profile: "power_run", body: capture_body)
+
+    get admin_captures_path
+
+    assert_select "tbody th a[href=?]", admin_unit_path(units(:bound)), text: "go-000001"
+    assert_select "tbody td a[href=?]", admin_events_path(browser: "01AZ018Z"), text: "01AZ-018Z"
+    assert_select "tbody td a[href=?][title=?]", admin_capture_path(capture), capture.filename
   end
 
   test "a download sends the gzipped capture, and says who read it" do

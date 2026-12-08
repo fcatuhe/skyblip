@@ -1,6 +1,4 @@
 module EventsHelper
-  def event_time(time) = l(time, format: "%b %-d, %H:%M:%S")
-
   def support_code(browser) = (browser.present? ? "#{browser.first(4)}-#{browser.from(4)}" : nil)
 
   def event_facts(event)
@@ -14,7 +12,7 @@ module EventsHelper
         tag.span("none", class: "quiet")
       else
         tag.dl(class: "admin-details admin-details--nested") do
-          safe_join(value.map { |key, inner| tag.dt(insight_label(key)) + tag.dd(insight_value(inner)) })
+          safe_join(value.map { |key, inner| tag.dt(insight_label(key)) + tag.dd(insight_entry(key, inner)) })
         end
       end
     when Array
@@ -25,4 +23,12 @@ module EventsHelper
   end
 
   def insight_label(key) = key.is_a?(Symbol) ? key.to_s.humanize : key
+
+  def insight_entry(key, value)
+    if key.is_a?(Symbol) && key.match?(/(?:\A|_)at\z/) && value.is_a?(String)
+      admin_time(Time.zone.iso8601(value))
+    else
+      insight_value(value)
+    end
+  end
 end

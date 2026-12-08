@@ -12,7 +12,7 @@
 <% if @grants.empty? %>
   <p>No agent is connected.</p>
 <% else %>
-  <div class="table-scroll">
+  <div class="table-scroll admin-table">
     <table>
       <thead>
         <tr>
@@ -28,8 +28,8 @@
           <tr>
             <th><%= grant.client.name %></th>
             <td><%= grant.user.name %></td>
-            <td><%= l grant.approved_at, format: "%b %-d, %Y, %H:%M" %></td>
-            <td><%= grant.last_used_at ? l(grant.last_used_at, format: "%b %-d, %Y, %H:%M") : "never" %></td>
+            <td><%= admin_time grant.approved_at %></td>
+            <td><%= grant.last_used_at ? admin_time(grant.last_used_at) : "never" %></td>
             <td><%= button_to "Disconnect", admin_agent_path(grant), method: :delete, class: "button button--danger button--small" %></td>
           </tr>
         <% end %>

@@ -13,10 +13,12 @@ class Admin::Errors::ResolutionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_error_path(@error.fingerprint)
     follow_redirect!
     assert_select "button", text: "Reopen"
+    assert_select "dd .admin-status--muted", text: "resolved"
 
     get admin_errors_path
     assert_select "p", text: "Nothing broke in the last 7 days that is not resolved."
     assert_select "h2", text: "Resolved"
+    assert_select "tbody .admin-status--muted", text: "resolved"
   end
 
   test "an admin reopens a resolved error" do
@@ -26,7 +28,7 @@ class Admin::Errors::ResolutionsControllerTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "button", text: "Resolve"
-    assert_select "dt", text: "Resolved", count: 0
+    assert_select ".admin-status", text: "resolved", count: 0
   end
 
   test "an unknown error cannot be resolved" do
