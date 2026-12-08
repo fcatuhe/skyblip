@@ -515,6 +515,55 @@ TEST_CASE("bravo pairing: a Go that leaves its request takes the blinking lamp w
     CHECK(tango.bravo.lamp() != indication::Condition::Pairing);
 }
 
+TEST_CASE(
+    "bravo pairing: a request that passes to a second Go waits a quiet window for its press") {
+    Asked first;
+    BravoRig& rig = first.rig;
+    first.run_for(common::PromptAnswer::kAnswerSettleMs + 400);
+    REQUIRE(rig.product.button().pairing_armed());
+    PairedLink second{rig.platform.link(), 3, kSecondGo};
+    REQUIRE(second.connect());
+    const std::string unpaired = complete_registry_frame(
+        "{\"command\":\"peer_claim\",\"boot_epoch\":9,\"alarm\":\"loud\","
+        "\"announcing\":\"none\",\"announcement\":0,\"undismissed\":\"none\","
+        "\"paired\":false}");
+    const auto run_for = [&](uint32_t span_ms) {
+        for (uint32_t stepped = 0; stepped < span_ms; stepped += 10) {
+            rig.step();
+            first.go.pump();
+            second.pump();
+            rig.now_ms += 10;
+        }
+    };
+    const auto offered_second = [&second] {
+        bool offered = false;
+        for (std::string frame; second.take(frame);)
+            offered = offered || (field(link_text(frame), "command") == "health" &&
+                                  field(link_text(frame), "paired") == "true");
+        return offered;
+    };
+    REQUIRE(second.write(unpaired) == Status::Ok);
+    run_for(300);
+    REQUIRE_FALSE(offered_second());
+
+    REQUIRE(second.write(unpaired) == Status::Ok);
+    second.pump();
+    first.go.drop();
+    rig.step();
+    REQUIRE(rig.product.peer().requested());
+    run_for(20);
+    CHECK(rig.lamp() == indication::Condition::Pairing);
+    rig.press();
+    run_for(300);
+    CHECK_FALSE(offered_second());
+    CHECK(rig.product.peer().requested());
+
+    run_for(common::PromptAnswer::kAnswerSettleMs + 400);
+    rig.press();
+    run_for(300);
+    CHECK(offered_second());
+}
+
 TEST_CASE("bravo pairing: a second Go's request and a press replace the pin") {
     PairedProducts tango;
     tango.pair_and_store();
