@@ -20,7 +20,9 @@ fr:
     devices:
       attention: "Demande votre attention"
       paired: "Appairé avec ce Go"
-      no_bluetooth_title: "Ouvrez ceci sur Android ou un ordinateur"
+      no_bluetooth_title:
+        phone: "Ouvrez ceci sur Android ou un ordinateur"
+        computer: "Ouvrez ceci dans Chrome ou Edge"
       no_bluetooth_tools: "Le simulateur et l\u2019éditeur de l\u2019appareil marchent ici."
       title: "Vos appareils"
       first_title: "Votre skyBlip"

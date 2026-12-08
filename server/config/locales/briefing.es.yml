@@ -20,7 +20,9 @@ es:
     devices:
       attention: "Requiere atención"
       paired: "Emparejado con este Go"
-      no_bluetooth_title: "Abre esta página en Android o en un ordenador"
+      no_bluetooth_title:
+        phone: "Abre esta página en Android o en un ordenador"
+        computer: "Abre esta página en Chrome o Edge"
       no_bluetooth_tools: "El simulador y el editor del símbolo de tu aeronave funcionan aquí."
       title: "Tus dispositivos"
       first_title: "Tu skyBlip"
