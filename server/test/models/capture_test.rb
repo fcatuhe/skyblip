@@ -208,6 +208,20 @@ class CaptureTest < ActiveSupport::TestCase
     assert_equal({ "held" => "grey" }, capture.reload.scores)
   end
 
+  test "a capture that reuses a session number for other contents is a capture of its own, and keeps its answers apart" do
+    first = Capture.create!(device: "go-00012a", browser: "01AZ018Z", profile: "screen", scores: { "stock" => "black" },
+      body: capture_body(profile: "screen", records: 50))
+    reused = Capture.new(device: "go-00012a", browser: "01AZ018Z", profile: "screen", scores: { "stock" => "gone" },
+      body: capture_body(profile: "screen", records: 55))
+
+    assert reused.save
+    assert_nil reused.sent_before
+    assert_equal [ [ 50, { "stock" => "black" } ], [ 55, { "stock" => "gone" } ] ],
+      Capture.order(:id).map { [ it.records, it.scores ] }
+    assert_equal first, Capture.new(device: "go-00012a", browser: "01AZ018Z", profile: "screen",
+      body: capture_body(profile: "screen", records: 50)).tap(&:save).sent_before
+  end
+
   test "a capture of another session, device or browser was never sent before" do
     Capture.create!(device: "go-00012a", browser: "01AZ018Z", profile: "screen", body: capture_body(profile: "screen"))
 
