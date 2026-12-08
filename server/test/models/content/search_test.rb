@@ -9,6 +9,13 @@ class Content::SearchTest < ActiveSupport::TestCase
     assert_operator result.excerpt.size, :<=, Content::Search::EXCERPT
   end
 
+  test "of the paragraphs that match as well, the excerpt is the shortest, so a long table does not cut the word off" do
+    result = Content::Search.new("SkyDemon Bluetooth", locale: :en).results.first
+
+    assert_equal "/compare/apps", result.page.url_path
+    assert_match(/SkyDemon/, result.excerpt)
+  end
+
   test "a search reads one language, and finds a word with or without its accents" do
     assert_equal "/fr/ecrans", Content::Search.new("ecrans du Go", locale: :fr).results.first.page.url_path
     assert_equal "/fr/ecrans", Content::Search.new("Écrans du Go", locale: :fr).results.first.page.url_path
