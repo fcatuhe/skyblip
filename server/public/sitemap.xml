@@ -117,10 +117,6 @@
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
-    <loc>https://skyblip.eu/compare/apps</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
     <loc>https://skyblip.eu/controls</loc>
     <lastmod>2026-12-06</lastmod>
   </url>
@@ -261,6 +257,10 @@
     <lastmod>2026-12-06</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/de/navigations-apps</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/de/radar</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
@@ -293,10 +293,6 @@
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
-    <loc>https://skyblip.eu/de/vergleich/apps</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
     <loc>https://skyblip.eu/displays</loc>
     <lastmod>2026-12-06</lastmod>
   </url>
@@ -311,6 +307,10 @@
   <url>
     <loc>https://skyblip.eu/es/alimentacion</loc>
     <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/aplicaciones-de-navegacion</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/aviso-legal</loc>
@@ -386,10 +386,6 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/comparativa</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/es/comparativa/aplicaciones</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
@@ -493,6 +489,10 @@
     <lastmod>2026-12-06</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/fr/applications-de-navigation</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/fr/blog</loc>
     <lastmod>2026-12-06</lastmod>
   </url>
@@ -570,10 +570,6 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/comparatif</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/fr/comparatif/applications</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
@@ -689,6 +685,10 @@
     <lastmod>2026-12-06</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/it/app-di-navigazione</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/it/blog</loc>
     <lastmod>2026-12-06</lastmod>
   </url>
@@ -762,10 +762,6 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/confronto</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/it/confronto/app</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
@@ -855,6 +851,10 @@
   <url>
     <loc>https://skyblip.eu/mount</loc>
     <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/navigation-apps</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/phone</loc>

@@ -52,4 +52,22 @@ class RenamedPagesTest < ActionDispatch::IntegrationTest
     get "/ads-l-registry/nmea"
     assert_redirected_to "/ads-l/nmea"
   end
+
+  test "the navigation apps page's old addresses under the comparison lead to its own, in every language" do
+    get "/compare/apps"
+    assert_response :moved_permanently
+    assert_redirected_to "/navigation-apps"
+
+    {
+      "/fr/comparatif/applications" => "/fr/applications-de-navigation",
+      "/de/vergleich/apps" => "/de/navigations-apps",
+      "/es/comparativa/aplicaciones" => "/es/aplicaciones-de-navegacion",
+      "/it/confronto/app" => "/it/app-di-navigazione"
+    }.each do |old_path, new_path|
+      get old_path
+      assert_redirected_to new_path, old_path
+      follow_redirect!
+      assert_response :success, new_path
+    end
+  end
 end

@@ -109,7 +109,7 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
       case frontmatter[:parent]
       when "guides" then %w[mount go-first-steps bravo-first-steps radar instruments displays controls power phone radio timing gps traffic]
       when "ads-l" then %w[ads-l/registry ads-l/callsign ads-l/conformity ads-l/nmea ads-l/questions]
-      when "compare" then %w[compare/apps]
+      when "compare" then %w[navigation-apps]
       end
     end
 end
