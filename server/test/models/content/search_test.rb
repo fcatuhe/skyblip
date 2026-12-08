@@ -16,6 +16,13 @@ class Content::SearchTest < ActiveSupport::TestCase
     assert_match(/SkyDemon/, result.excerpt)
   end
 
+  test "a one-word search gets the paragraph that explains the word, not the heading that names it" do
+    result = Content::Search.new("ForeFlight", locale: :en).results.find { it.page.url_path == "/navigation-apps" }
+
+    assert_match(/ForeFlight/, result.excerpt)
+    assert_not result.excerpt.start_with?("#"), result.excerpt
+  end
+
   test "a search reads one language, and finds a word with or without its accents" do
     assert_equal "/fr/ecrans", Content::Search.new("ecrans du Go", locale: :fr).results.first.page.url_path
     assert_equal "/fr/ecrans", Content::Search.new("Écrans du Go", locale: :fr).results.first.page.url_path

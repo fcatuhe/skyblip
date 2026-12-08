@@ -15,6 +15,6 @@ class Content::Search::Document
   end
 
   def excerpt(weights)
-    @paragraphs.max_by { |_, folded| [ weights.sum { |pattern, weight| folded.match?(pattern) ? weight : 0 }, -folded.size ] }.first
+    @paragraphs.max_by { |_, folded| [ weights.sum { |pattern, weight| folded.match?(pattern) ? weight : 0 }, folded.start_with?("#") ? 0 : 1, -folded.size ] }.first
   end
 end
