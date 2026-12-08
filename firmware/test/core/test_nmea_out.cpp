@@ -40,6 +40,22 @@ TEST_CASE("nmea: PGRMZ field 3 is the fix dimension, not a hardcoded constant") 
     CHECK(sentence.rfind("$PGRMZ,3500,F,1*", 0) == 0);
 }
 
+TEST_CASE("nmea: PFLAA rounds a sinking target's climb to the nearest tenth, as a climbing one's") {
+    const auto own = own_at(481000000, 81000000, 1000);
+    auto target = heard(model::Source::AdslDirect, 481100000, 81100000, 1500);
+    char buffer[128];
+    for (const auto& [climb_e8, sent] : {std::pair<int16_t, const char*>{-40, ",-5.0,"},
+                                         {-3, ",-0.4,"},
+                                         {3, ",0.4,"},
+                                         {-1, ",-0.1,"},
+                                         {40, ",5.0,"}}) {
+        CAPTURE(climb_e8);
+        target.climb_e8 = climb_e8;
+        const int written = format_pflaa(buffer, sizeof(buffer), own, target, 0, nullptr);
+        CHECK(std::string(buffer, written).find(sent) != std::string::npos);
+    }
+}
+
 TEST_CASE("nmea: relative geometry, target due north is +north, ~0 east") {
     auto own = own_at(481000000, 81000000, 1000);
     model::AircraftObservation observation{};

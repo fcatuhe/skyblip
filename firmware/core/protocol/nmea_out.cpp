@@ -41,7 +41,8 @@ int format_pflaa_tail(char* out, const model::AircraftObservation& target, bool 
         written += format_unsigned(out + written, (static_cast<uint32_t>(target.speed_q) + 2) / 4);
     out[written++] = ',';
     if (target.climb_valid && !concealed) {
-        int32_t climb_dm = (static_cast<int32_t>(target.climb_e8) * 10 + 4) / 8;
+        const int32_t climb_dm =
+            wire::divide_rounded<int32_t>(static_cast<int32_t>(target.climb_e8) * 10, 8);
         written += format_signed(out + written, climb_dm, 1, 1, false);
     } else {
         out[written++] = '0';
