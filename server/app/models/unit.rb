@@ -80,8 +80,9 @@ class Unit < ApplicationRecord
     latest = firmwares.newest_first.first
     if latest&.continued_by?(version:, release:, source:, variant:)
       latest.continue(source:, variant:, at:, track:, bootloader:)
-    else
-      firmwares.create!(version:, release:, variant:, source:, track:, bootloader:, created_at: at, updated_at: at)
+    elsif source != "read" || latest.nil? || latest.precedes?(at)
+      firmwares.create!(version:, release:, variant:, source:, track:, bootloader:, read_at: (at if source == "read"),
+        created_at: at, updated_at: at)
     end
   end
 
