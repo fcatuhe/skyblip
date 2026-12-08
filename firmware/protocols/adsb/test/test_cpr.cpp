@@ -20,8 +20,6 @@ adsb::Message heard(const char* text) {
     return message;
 }
 
-int32_t e7(double degrees) { return static_cast<int32_t>(std::lround(degrees * 1e7)); }
-
 adsb::CprPosition at(double latitude, double longitude) { return {e7(latitude), e7(longitude)}; }
 
 adsb::CprPosition local_of(adsb::CprFormat format, const adsb::Cpr& cpr,

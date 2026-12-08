@@ -11,10 +11,22 @@
 
 namespace skyblip::adsb {
 
-inline wire::Status receive_sealed(Squitter frame, Message& message) {
+inline Squitter sealed(Squitter frame) {
     seal(frame.bytes);
-    return receive(frame.bytes, kFrameBytes, Reception{0, -70}, message);
+    return frame;
 }
+
+inline wire::Status receive_sealed(Squitter frame, Message& message) {
+    return receive(sealed(frame).bytes, kFrameBytes, Reception{0, -70}, message);
+}
+
+inline void flip_bit(Squitter& frame, uint8_t bit) {
+    const uint8_t index = static_cast<uint8_t>(bit - 1);
+    frame.bytes[index >> 3] =
+        static_cast<uint8_t>(frame.bytes[index >> 3] ^ (0x80u >> (index & 7)));
+}
+
+inline int32_t e7(double degrees) { return static_cast<int32_t>(std::lround(degrees * 1e7)); }
 
 inline int hex_value(char digit) {
     if (digit >= '0' && digit <= '9') return digit - '0';
@@ -45,8 +57,6 @@ constexpr double kHomeLongitude = 8.1;
 constexpr double kLatitude = 48.2;
 constexpr double kLongitude = 8.2;
 constexpr uint32_t kUtcS = 1700000000;
-
-inline int32_t e7(double degrees) { return static_cast<int32_t>(std::lround(degrees * 1e7)); }
 
 inline Reference reference_at(double latitude, double longitude) {
     Reference reference;
