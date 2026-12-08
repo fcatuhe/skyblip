@@ -2,7 +2,7 @@ import { bootloaderOf, channelOf, trackOf } from '#skyblip/channel';
 import { installCause, reportShown } from '#skyblip/install_report';
 import { LINKED_PHASES, productOf } from '#skyblip/update';
 
-const TASKS = new Set(['dfu', 'install', 'recovery', 'set', 'channel', 'capture']);
+const TASKS = new Set(['dfu', 'install', 'recovery', 'set', 'channel', 'capture', 'pair']);
 const EXPECTED_DROP = new Set(['rebooting', 'recovering']);
 const IMU_STATES = new Set(['none', 'missing', 'corrupt', 'unreadable', 'writing']);
 const DROP_REASONS = { 0x08: 'timeout', 0x13: 'central_closed', 0x14: 'central_low_resources', 0x15: 'central_powered_off', 0x16: 'unit_closed', 0x22: 'll_timeout', 0x3d: 'mic_failure', 0x3e: 'not_established' };
@@ -21,6 +21,7 @@ export class DeviceWitness {
   #returning = false;
   #read = false;
   #dropRead = false;
+  #pairingRead;
 
   constructor({ now = () => performance.now() } = {}) {
     this.#now = now;
@@ -35,6 +36,7 @@ export class DeviceWitness {
       ...this.#notice(before, state),
       ...this.#landing(before, state),
       ...this.#learned(state, attempted, record, betas),
+      ...this.#pairing(state),
       ...this.#lastDrop(state),
     ];
   }
@@ -50,6 +52,7 @@ export class DeviceWitness {
       this.#returning = returned;
       this.#read = false;
       this.#dropRead = false;
+      this.#pairingRead = undefined;
       return [['device.connected', { connect_ms: returned ? null : connectMs, returned }]];
     }
     if (linked(before) && !linked(state)) {
@@ -122,6 +125,14 @@ export class DeviceWitness {
       this.#returning = false;
     }
     return entries;
+  }
+
+  #pairing(state) {
+    if (!this.#read || !linked(state) || !state.settings) return [];
+    const tag = state.pairedTag ?? null;
+    if (tag === this.#pairingRead) return [];
+    this.#pairingRead = tag;
+    return [['device.pairing_read', { product: productOf(state), device_id: state.identity?.deviceId, paired: tag !== null, paired_tag: tag }]];
   }
 
   #lastDrop(state) {
