@@ -1,8 +1,11 @@
 module UnitsHelper
   UNITS_LISTED = 10
-  FIRMWARE_SOURCES = { "read" => "reported by a browser", "installed" => "installed from the briefing app", "attested" => "signed by the unit" }.freeze
+  FIRMWARE_SOURCES = { "read" => "reported", "installed" => "installed", "attested" => "signed" }.freeze
   FIRMWARE_SOURCE_TONES = { "read" => :muted, "installed" => :muted, "attested" => :ok }.freeze
   KEY_STATUS_TONES = { "active" => :ok, "pending" => :warn, "revoked" => :muted }.freeze
+  CHANNEL_SOURCES = { "unit" => "held by the unit", "browser" => "chosen in a browser", "track" => "the track it runs" }.freeze
+  PAIRING_SOURCES = { "read" => "read from the unit", "inferred" => "inferred from events" }.freeze
+  MODELS = { "go" => "Go", "bravo" => "Bravo" }.freeze
 
   def unit_build(record)
     case record
@@ -19,41 +22,56 @@ module UnitsHelper
     end
   end
 
+  def unit_name(unit) = unit.slug || unit.device_id
+
+  def unit_model(unit)
+    if (model = MODELS[unit.product])
+      unit.go? && unit.plus? ? "#{model}+" : model
+    end
+  end
+
+  def unit_activation(unit)
+    if unit.activated?
+      admin_status("activated", :ok)
+    elsif unit.go? || unit.product.nil?
+      admin_status("not activated", :muted)
+    end
+  end
+
   def unit_channel(unit)
-    case unit.channel_from
-    when "unit" then "#{unit.channel}, held by the unit"
-    when "browser" then "#{unit.channel}, chosen in a browser, the firmware cannot hold it"
-    when "track" then "#{unit.channel}, nobody chose: the track it runs"
-    else "not read yet"
+    if unit.channel
+      safe_join([ unit.channel, unit_aside(CHANNEL_SOURCES.fetch(unit.channel_from)) ], " ")
+    else
+      admin_none("not read")
     end
   end
 
   def unit_pairing(unit)
     if unit.pairing_source.nil?
-      "not read yet"
-    elsif unit.paired_tag.nil?
-      "none, #{unit_pairing_source(unit)}"
+      admin_none("not read")
     else
-      partner = unit.partner
-      named = partner ? link_to(unit_label(partner), admin_unit_path(partner), class: "mono") : tag.span(format("%04X", unit.paired_tag), class: "mono")
-      safe_join([ named, ", #{unit_pairing_source(unit)}" ])
+      partner = unit.partner if unit.paired_tag
+      named =
+        if partner then link_to(unit_name(partner), admin_unit_path(partner), class: "mono")
+        elsif unit.paired_tag then tag.span(format("%04X", unit.paired_tag), class: "mono")
+        else "none"
+        end
+      safe_join([ named, unit_aside(PAIRING_SOURCES.fetch(unit.pairing_source)) ], " ")
     end
   end
 
-  def unit_pairing_source(unit)
-    unit.pairing_inferred? ? "inferred from the events before units told their pairing" : "read from the unit"
+  def public_key_details(public_key)
+    tag.details(class: "admin-key") do
+      tag.summary(public_key.first(8), class: "mono", title: public_key) + tag.code(public_key)
+    end
   end
-
-  def unit_label(unit) = unit.address || unit.slug || unit.device_id
-
-  def unit_product(unit) = BriefingHelper::DEVICE_NAMES[unit.product]
 
   def unit_visitor_links(visitor_tokens)
     tag.span(safe_join(visitor_tokens.map { link_to it.first(8), admin_analytics_visitor_path(it) }, ", "), class: "mono")
   end
 
   def unit_links(units)
-    links = units.first(UNITS_LISTED).map { |unit| link_to unit_label(unit), admin_unit_path(unit), class: "mono" }
+    links = units.first(UNITS_LISTED).map { |unit| link_to unit_name(unit), admin_unit_path(unit), class: "mono" }
     more = units.size - UNITS_LISTED
     if more > 0
       safe_join(links, ", ") + ", and #{more} more"
@@ -83,4 +101,6 @@ module UnitsHelper
       status
     end
   end
+
+  def unit_aside(text) = tag.small(text, class: "quiet")
 end

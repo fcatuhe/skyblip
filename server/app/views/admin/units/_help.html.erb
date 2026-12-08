@@ -7,18 +7,18 @@
     <dt>Product</dt>
     <dd>What the unit is, and so which firmware it takes: skyBlip Go or skyBlip Bravo. An activated unit signs it on every connection, and a browser's word on it counts only until then.</dd>
 
-    <dt>Variant read</dt>
+    <dt>Variant</dt>
     <dd>
       The parts the unit found at its last boot, as it stated them, signed once the unit is activated. <code>plus</code> is a Go on which the motion sensor, the buzzer and the haptic motor were all found, <code>standard</code> any other unit.
       The unit works it out at every boot and stores it nowhere, so a Go+ whose haptic motor stops answering its probe reads <code>standard</code>: the sign of a failing part, not of another unit.
       Its Bluetooth name follows the same rule, skyBlip Go+ or skyBlip Go.
     </dd>
 
-    <dt>Serial, activated</dt>
-    <dd>The serial is the unit's ADS-L address, given at activation. Only an activated unit transmits on ADS-L, and <em>Activated only</em> lists those, the units an authority asks about. A Bravo is never activated.</dd>
+    <dt>Address, activated</dt>
+    <dd>The address is the unit's ADS-L address, given at activation, with its serial in decimal beside it. Only an activated unit transmits on ADS-L, and <em>Activated only</em> lists those, the units an authority asks about. A Bravo is never activated.</dd>
 
-    <dt>Device ID, device</dt>
-    <dd>The device ID is the chip's FICR DEVICEID, which never changes. The device is the name the briefing app and the events use: <code>go-00012a</code> once activated, <code>activate-3f2a</code> before, <code>bravo-3f2a</code> for a Bravo. Its four hex digits are a Bluetooth tag that several units can share.</dd>
+    <dt>Unit name, device ID</dt>
+    <dd>The device ID is the chip's FICR DEVICEID, which never changes. The unit's name is the one the briefing app and the events use: <code>go-00012a</code> once activated, <code>activate-3f2a</code> before, <code>bravo-3f2a</code> for a Bravo. Its four hex digits are a Bluetooth tag that several units can share.</dd>
 
     <dt>Panel, VCOM bytes read</dt>
     <dd>
@@ -27,20 +27,20 @@
     </dd>
 
     <dt>Firmware</dt>
-    <dd>One row per stretch on one version, build and variant read. Reading the same again extends the row. A new version, a return to an earlier one, or another variant opens a row, so the rows say which parts the unit had on each firmware.</dd>
+    <dd>One row per stretch on one version, build and variant. Reading the same again extends the row. A new version, a return to an earlier one, or another variant opens a row, so the rows say which parts the unit had on each firmware.</dd>
 
-    <dt>Build</dt>
-    <dd>What a key's registration signed: <code>release</code>, built from a <code>v*</code> tag and signed with the production key, or <code>development</code>. A beta is a <code>release</code> build.</dd>
+    <dt>Registered with</dt>
+    <dd>The version a key's registration signed, and its build: <code>release</code>, built from a <code>v*</code> tag and signed with the production key, or <code>development</code>. A beta is a <code>release</code> build.</dd>
 
     <dt>Track, bootloader</dt>
     <dd>What the briefing app read on the firmware row: its track, <code>release</code>, <code>beta</code> or <code>development</code>, and the bootloader, <code>development</code> when it verifies the development key, whatever the track, or <code>production</code>. The newest read of the row wins. <em>not read</em> means no browser read the row, only the unit signed it.</dd>
 
-    <dt>Source</dt>
+    <dt>Trust</dt>
     <dd>
       How far the row is trusted. It only rises:
-      <em>reported by a browser</em>, which any browser can post;
-      <em>installed from the briefing app</em>, once a browser said the unit came back on the version the app sent, with the version it left, still a browser's word;
-      <em>signed by the unit</em>, once an activated unit signed the version, the build, the product and the variant.
+      <em>reported</em>, by a browser, which any browser can post;
+      <em>installed</em> from the briefing app, once a browser said the unit came back on the version the app sent, with the version it left, still a browser's word;
+      <em>signed</em>, once an activated unit signed the version, the build, the product and the variant.
       <em>Registered with</em> is the version an activation signed, shown until a row exists.
     </dd>
 

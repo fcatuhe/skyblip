@@ -11,6 +11,10 @@ class Admin::UnitsController < Admin::ApplicationController
 
   def show
     @unit = Unit.find(params[:id])
+    @keys = @unit.keys.order(created_at: :desc).to_a
+    @others = @keys.index_with { it.other_units.to_a }
+    @shared_keys, @pending_keys = @keys.select { @others[it].any? }, @keys.select(&:pending?)
+    @firmwares = @unit.firmwares.newest_first.to_a
     @visitor_tokens = Ahoy::Visit.activating(@unit).distinct.pluck(:visitor_token)
   end
 end

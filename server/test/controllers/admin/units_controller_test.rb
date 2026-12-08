@@ -15,8 +15,8 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
     get admin_units_path
 
     assert_response :success
-    assert_select "a[href=?]", admin_unit_path(units(:contested)), text: "000002"
-    assert_select "tr", text: /000001.*v0\.3\.0.*release/m
+    assert_select "a[href=?]", admin_unit_path(units(:contested)), text: "go-000002"
+    assert_select "tr", text: /go-000001.*v0\.3\.0.*release/m
     assert_select "dd", text: /890026b1, public key #{vectors["server_public_key"]}/
   end
 
@@ -29,30 +29,68 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tr", text: /UNLISTED\s*000040201000400100000000000000000000000000\s*2\s*00, 28/
 
     get admin_unit_path(units(:bound))
-    assert_select "dd", text: "UNLISTED, 000040201000400100000000000000000000000000"
-    assert_select "dd", text: "28"
+    assert_select ".admin-summary dd", text: "UNLISTED 000040201000400100000000000000000000000000"
+    assert_select ".admin-summary dd", text: "28"
   end
 
-  test "shows a unit's keys with what an admin may do to each" do
+  test "heads a unit with its one name, its product and its states, and links its events" do
+    sign_in_as users(:francois)
+
+    get admin_unit_path(units(:bound))
+
+    assert_select "h1", text: "go-000001"
+    assert_select ".admin-crumb a[href=?]", admin_units_path
+    assert_select ".admin-statuses li", text: "Go+"
+    assert_select ".admin-statuses .admin-status--ok", text: "activated"
+    assert_select ".admin-statuses li", text: "v0.3.0 signed"
+    assert_select ".admin-header-actions a[href=?]", admin_events_path(device: "go-000001"), text: "Events"
+    assert_select ".admin-summary div", text: /Address\s*000001\s*serial 1/
+    assert_select ".admin-summary div", text: /Server key id\s*890026b1/
+
+    get admin_unit_path(units(:bravo))
+    assert_select "h1", text: "bravo-3f2a"
+    assert_select ".admin-statuses li", text: "Bravo"
+    assert_select ".admin-statuses .admin-status", text: /activated/, count: 0
+    assert_select ".admin-summary div", text: /Address\s*none/
+    assert_select ".admin-summary div", text: /Channel\s*not read/
+  end
+
+  test "shows a unit's keys by their short form, with what an admin may do to each beside its status" do
     sign_in_as users(:francois)
 
     get admin_unit_path(units(:contested))
 
     assert_response :success
-    assert_select "form[action=?]", admin_unit_key_promotion_path(unit_keys(:contested_pending))
-    assert_select "form[action=?]", admin_unit_key_revocation_path(unit_keys(:contested_active))
-    assert_select "tr", text: /#{unit_keys(:contested_pending).public_key}.*0\.3\.0\+1234.*development/m
-    assert_select "tr:has(th:contains(?)) .admin-status--warn", unit_keys(:contested_pending).public_key, text: "pending"
-    assert_select "tr:has(th:contains(?)) .admin-status--ok", unit_keys(:contested_active).public_key, text: "active"
+    assert_select "h2", text: "Keys 2"
+    pending = unit_keys(:contested_pending).public_key
+    assert_select "tr:has(summary[title=?])", pending do
+      assert_select "summary", text: pending.first(8)
+      assert_select "details code", text: pending
+      assert_select "td[data-label=Status] .admin-status--warn", text: "pending"
+      assert_select "td[data-label=Status] form[action=?]", admin_unit_key_promotion_path(unit_keys(:contested_pending))
+      assert_select "td[data-label='Registered with']", text: /0\.3\.0\+1234\s*development/
+    end
+    assert_select "tr:has(summary[title=?]) td[data-label=Status]", unit_keys(:contested_active).public_key do
+      assert_select ".admin-status--ok", text: "active"
+      assert_select "form[action=?]", admin_unit_key_revocation_path(unit_keys(:contested_active))
+    end
+    assert_select "th", text: pending, count: 0
+    assert_select "[role=status]", text: /A pending key waits/
   end
 
-  test "marks a key registered on another unit as shared" do
+  test "warns at the top of a unit whose key is registered on another unit, and marks the key shared" do
     sign_in_as users(:francois)
     Unit::Key.create!(unit: units(:contested), public_key: unit_keys(:bound_active).public_key, status: "pending", release: true, version: "0.3.0+1200", server_key_id: "890026b1")
 
     get admin_unit_path(units(:bound))
 
-    assert_select "tr:has(th:contains(?)) .admin-status--alert", unit_keys(:bound_active).public_key, text: "shared"
+    assert_select ".admin-alerts [role=alert]", text: "Its key a1a1a1a1 is also registered on go-000002." do
+      assert_select "a[href=?]", admin_unit_path(units(:contested))
+    end
+    assert_select "tr:has(summary[title=?])", unit_keys(:bound_active).public_key do
+      assert_select ".admin-status--alert", text: "shared"
+      assert_select "td[data-label='Shared with'] a", text: "go-000002"
+    end
   end
 
   test "links a unit to the visitors who activated it" do
@@ -65,23 +103,22 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "dd a[href=?]", admin_analytics_visitor_path("pilot-token"), text: "pilot-to"
   end
 
-  test "shows each firmware stretch with the track and bootloader read, its variant and where it came from" do
+  test "shows each firmware stretch with the track and bootloader read, its variant and how far it is trusted" do
     sign_in_as users(:francois)
     units(:bound).record_firmware(version: "0.4.0+1400", release: true, variant: "standard", source: "read",
       track: "release", bootloader: "development")
 
     get admin_unit_path(units(:bound))
 
-    assert_select "dd", text: "skyBlip Go"
-    assert_select "dd", text: "plus"
+    assert_select "h2", text: "Firmware 2"
     assert_select "details.admin-help summary", text: "How to read these pages"
-    assert_select "tr", text: /v0\.4\.0.*release.*development.*standard.*reported by a browser/m
-    assert_select "tr", text: /v0\.3\.0.*release.*production.*plus.*signed by the unit/m
-    assert_select "td .admin-status--ok", text: "signed by the unit"
-    assert_select "td .admin-status--muted", text: "reported by a browser"
+    assert_select "tr", text: /v0\.4\.0\s*release\s*development\s*standard\s*reported/
+    assert_select "tr", text: /v0\.3\.0\s*release\s*production\s*plus\s*signed/
+    assert_select "td[data-label=Trust] .admin-status--ok", text: "signed"
+    assert_select "td[data-label=Trust] .admin-status--muted", text: "reported"
 
     get admin_unit_path(units(:contested))
-    assert_select "p", text: /None yet/
+    assert_select "p", text: /No firmware read yet/
   end
 
   test "lists the units of every product, and only the activated ones when asked" do
@@ -89,20 +126,19 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
 
     get admin_units_path
     assert_select "a[href=?]", admin_unit_path(units(:bravo)), text: "bravo-3f2a"
-    assert_select "tr", text: /bravo-3f2a.*skyBlip Bravo.*v0\.2\.0.*reported by a browser/m
+    assert_select "tr", text: /bravo-3f2a.*Bravo.*v0\.2\.0.*reported/m
 
     get admin_unit_path(units(:bravo))
-    assert_select "dd", text: "none, the unit transmits on no address"
-    assert_select "dd", text: "not read yet"
+    assert_select ".admin-summary div", text: /Paired with\s*not read/
 
     units(:bravo).record_pairing(0x3f2a, source: "read", at: 1.hour.ago)
     get admin_unit_path(units(:bravo))
-    assert_select "dd", text: "000001, read from the unit"
-    assert_select "th", text: "Public key", count: 0
+    assert_select ".admin-summary dd", text: "go-000001 read from the unit"
+    assert_select "th", text: "Key", count: 0
 
     get admin_units_path(activated: "1")
     assert_select "a[href=?]", admin_unit_path(units(:bravo)), count: 0
-    assert_select "a[href=?]", admin_unit_path(units(:bound)), text: "000001"
+    assert_select "a[href=?]", admin_unit_path(units(:bound)), text: "go-000001"
   end
 
   test "lists each unit's newest signed firmware, or the one it registered with until it signs one" do
@@ -111,8 +147,8 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
 
     get admin_units_path
 
-    assert_select "tr", text: /000001.*0\.4\.0\+1400.*not read/m
-    assert_select "tr", text: /000002.*0\.3\.0\+1200/m
+    assert_select "tr", text: /go-000001.*0\.4\.0\+1400.*not read/m
+    assert_select "tr", text: /go-000002.*0\.3\.0\+1200/m
   end
 
   test "flags the units that share a key, on the list and beside the key" do
@@ -122,13 +158,13 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
 
     get admin_units_path
     assert_select "[role=alert]", text: /share a key/ do
-      assert_select "a[href=?]", admin_unit_path(units(:bound)), text: "000001"
-      assert_select "a[href=?]", admin_unit_path(clone), text: "000003"
+      assert_select "a[href=?]", admin_unit_path(units(:bound)), text: "go-000001"
+      assert_select "a[href=?]", admin_unit_path(clone)
       assert_select "a[href=?]", admin_unit_path(units(:contested)), count: 0
     end
 
     get admin_unit_path(units(:bound))
-    assert_select "tr", text: /#{unit_keys(:bound_active).public_key}.*000003/m
+    assert_select "tr:has(summary[title=?]) td[data-label='Shared with'] a[href=?]", unit_keys(:bound_active).public_key, admin_unit_path(clone)
   end
 
   test "names ten units that share a key and counts the rest" do

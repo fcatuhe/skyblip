@@ -26,6 +26,8 @@ module AdminHelper
     end
   end
 
+  def admin_none(text = "none") = tag.span(text, class: "quiet")
+
   def admin_device_link(slug)
     if slug
       ids = admin_unit_ids_named(slug)

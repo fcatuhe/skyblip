@@ -1,122 +1,164 @@
+<% content_for :title, "#{unit_name(@unit)} · Units" %>
+<p class="admin-crumb"><%= link_to "Units", admin_units_path %> /</p>
 <header class="admin-header">
-  <h1>Unit <span class="mono"><%= unit_label(@unit) %></span></h1>
+  <h1 class="mono"><%= unit_name(@unit) %></h1>
+  <% if @unit.slug %>
+    <div class="admin-header-actions">
+      <%= link_to "Events", admin_events_path(device: @unit.slug), class: "button button--secondary button--small" %>
+    </div>
+  <% end %>
+  <ul class="admin-statuses">
+    <li><%= unit_model(@unit) || admin_none("unknown product") %></li>
+    <% if (activation = unit_activation(@unit)) %>
+      <li><%= activation %></li>
+    <% end %>
+    <% if @firmwares.any? %>
+      <li><span class="mono"><%= unit_version(@firmwares.first) %></span> <%= firmware_source(@firmwares.first) %></li>
+    <% end %>
+  </ul>
 </header>
 
-<dl class="admin-details">
-  <dt>Product</dt>
-  <dd><%= unit_product(@unit) || "not stated yet" %></dd>
-  <dt>Variant read</dt>
-  <dd><%= @unit.variant || "not stated yet" %></dd>
-  <dt>Serial</dt>
-  <dd><%= @unit.serial || "none, the unit transmits on no address" %></dd>
-  <dt>Device ID</dt>
-  <dd class="mono"><%= @unit.device_id %></dd>
-  <% if @unit.slug %>
-    <dt>Device</dt>
-    <dd class="mono"><%= @unit.slug %></dd>
+<% if @shared_keys.any? || @pending_keys.any? %>
+  <div class="admin-alerts">
+    <% @shared_keys.each do |key| %>
+      <p class="admin-flash admin-flash--alert" role="alert">Its key <span class="mono"><%= key.public_key.first(8) %></span> is also registered on <%= unit_links(@others[key]) %>.</p>
+    <% end %>
+    <% if @pending_keys.any? %>
+      <p class="admin-flash" role="status"><%= @pending_keys.one? ? "A pending key waits" : "#{@pending_keys.size} pending keys wait" %>: promote one in <a href="#keys">Keys</a> after checking with the owner.</p>
+    <% end %>
+  </div>
+<% end %>
+
+<dl class="admin-summary">
+  <div>
+    <dt>Address</dt>
+    <dd><% if @unit.address %><span class="mono"><%= @unit.address %></span> <%= unit_aside("serial #{@unit.serial}") %><% else %><%= admin_none %><% end %></dd>
+  </div>
+  <div>
+    <dt>Device ID</dt>
+    <dd class="mono"><%= @unit.device_id %></dd>
+  </div>
+  <div>
+    <dt>Channel</dt>
+    <dd><%= unit_channel(@unit) %></dd>
+  </div>
+  <% if @unit.product %>
+    <div>
+      <dt>Paired with</dt>
+      <dd><%= unit_pairing(@unit) %></dd>
+    </div>
   <% end %>
   <% if @unit.panel %>
-    <dt>Panel</dt>
-    <dd><%= panel_lot(@unit.panel) %>, <span class="mono"><%= @unit.panel %></span></dd>
-    <dt>VCOM bytes read</dt>
-    <dd><%= panel_vcoms(@unit.panel_vcoms) %></dd>
+    <div>
+      <dt>Panel</dt>
+      <dd><%= panel_lot(@unit.panel) %> <small class="quiet mono admin-long"><%= @unit.panel %></small></dd>
+    </div>
+    <div>
+      <dt>VCOM bytes read</dt>
+      <dd><%= panel_vcoms(@unit.panel_vcoms) %></dd>
+    </div>
   <% end %>
-  <dt>First seen</dt>
-  <dd><%= admin_time @unit.created_at %></dd>
-  <dt>Channel</dt>
-  <dd><%= unit_channel(@unit) %></dd>
-  <% if @unit.product %>
-    <dt>Paired with</dt>
-    <dd><%= unit_pairing(@unit) %></dd>
-  <% end %>
-  <dt>Activated</dt>
-  <dd><%= @unit.activated_at ? admin_time(@unit.activated_at) : "no" %></dd>
+  <div>
+    <dt>Activated</dt>
+    <dd><%= @unit.activated_at ? admin_time(@unit.activated_at) : admin_none("no") %></dd>
+  </div>
   <% if @visitor_tokens.any? %>
-    <dt>Activated by</dt>
-    <dd><%= unit_visitor_links(@visitor_tokens) %></dd>
+    <div>
+      <dt>Activated by</dt>
+      <dd><%= unit_visitor_links(@visitor_tokens) %></dd>
+    </div>
+  <% end %>
+  <div>
+    <dt>First seen</dt>
+    <dd><%= admin_time @unit.created_at %></dd>
+  </div>
+  <div>
+    <dt>Last seen</dt>
+    <dd><%= admin_time @unit.updated_at %></dd>
+  </div>
+  <% if @keys.any? %>
+    <div>
+      <dt>Server key id</dt>
+      <dd class="mono"><%= @keys.map(&:server_key_id).compact.uniq.join(", ").presence || admin_none %></dd>
+    </div>
   <% end %>
 </dl>
 
+<section id="keys">
+  <h2>Keys <small class="quiet"><%= @keys.size %></small></h2>
+  <% if @keys.any? %>
+    <div class="table-scroll admin-table admin-table--stack">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Status</th>
+            <th>Shared with</th>
+            <th>Registered with</th>
+            <th>Seen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @keys.each do |key| %>
+            <tr>
+              <th><%= public_key_details(key.public_key) %></th>
+              <td data-label="Status">
+                <%= unit_key_status(key, shared: @others[key].any?) %>
+                <% if key.pending? %>
+                  <%= button_to "Promote", admin_unit_key_promotion_path(key), class: "button button--primary button--small",
+                        form: { class: "admin-row-action", data: { turbo_confirm: "Make this key the unit's own, and revoke the active one? Check with the owner first." } } %>
+                <% elsif key.active? %>
+                  <%= button_to "Revoke", admin_unit_key_revocation_path(key), class: "button button--danger button--small",
+                        form: { class: "admin-row-action", data: { turbo_confirm: "Revoke this key? The next registration of this unit binds its key, whoever sends it." } } %>
+                <% end %>
+              </td>
+              <td data-label="Shared with"><%= @others[key].any? ? unit_links(@others[key]) : admin_none %></td>
+              <td data-label="Registered with"><span class="mono"><%= unit_version(key) %></span> <%= unit_aside(unit_build(key)) %></td>
+              <td data-label="Seen"><%= admin_seen key.created_at, key.updated_at %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="note">No key registered yet.</p>
+  <% end %>
+</section>
+
+<section id="firmware">
+  <h2>Firmware <small class="quiet"><%= @firmwares.size %></small></h2>
+  <% if @firmwares.any? %>
+    <div class="table-scroll admin-table admin-table--stack">
+      <table>
+        <thead>
+          <tr>
+            <th>Version</th>
+            <th>Track</th>
+            <th>Bootloader</th>
+            <th>Variant</th>
+            <th>Trust</th>
+            <th>From</th>
+            <th>Seen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @firmwares.each do |firmware| %>
+            <tr>
+              <th class="mono"><%= unit_version(firmware) %></th>
+              <td data-label="Track"><%= unit_build(firmware) %></td>
+              <td data-label="Bootloader"><%= firmware.bootloader || "not read" %></td>
+              <td data-label="Variant"><%= firmware.variant || admin_none %></td>
+              <td data-label="Trust"><%= firmware_source(firmware) %></td>
+              <td data-label="From"><% if firmware.from_version %><span class="mono"><%= firmware.from_version %></span><% else %><%= admin_none %><% end %></td>
+              <td data-label="Seen"><%= admin_seen firmware.created_at, firmware.updated_at %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="note">No firmware read yet. A browser reports it on every connection, and an activated unit signs it.</p>
+  <% end %>
+</section>
+
 <%= render "help" %>
-
-<% if @unit.keys.any? %>
-  <div class="table-scroll admin-table">
-    <table>
-      <thead>
-        <tr>
-          <th>Public key</th>
-          <th>Status</th>
-          <th>Also on</th>
-          <th>Registered on</th>
-          <th>Build</th>
-          <th>Server key id</th>
-          <th>First seen</th>
-          <th>Last seen</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @unit.keys.order(created_at: :desc).each do |key| %>
-          <% others = key.other_units %>
-          <tr>
-            <th class="mono"><%= key.public_key %></th>
-            <td><%= unit_key_status(key, shared: others.any?) %></td>
-            <td><%= unit_links(others) %></td>
-            <td class="mono"><%= unit_version(key) %></td>
-            <td><%= unit_build(key) %></td>
-            <td class="mono"><%= key.server_key_id %></td>
-            <td><%= admin_time key.created_at %></td>
-            <td><%= admin_time key.updated_at %></td>
-            <td>
-              <% if key.pending? %>
-                <%= button_to "Promote", admin_unit_key_promotion_path(key), class: "button button--primary button--small",
-                      form: { data: { turbo_confirm: "Make this key the unit's own, and revoke the active one? Check with the owner first." } } %>
-              <% elsif key.active? %>
-                <%= button_to "Revoke", admin_unit_key_revocation_path(key), class: "button button--danger button--small",
-                      form: { data: { turbo_confirm: "Revoke this key? The next registration of this unit binds its key, whoever sends it." } } %>
-              <% end %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% end %>
-
-<h2>Firmware</h2>
-<% if @unit.firmwares.any? %>
-  <div class="table-scroll admin-table">
-    <table>
-      <thead>
-        <tr>
-          <th>Version</th>
-          <th>Track</th>
-          <th>Bootloader</th>
-          <th>Variant read</th>
-          <th>Source</th>
-          <th>Installed from</th>
-          <th>First seen</th>
-          <th>Last seen</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @unit.firmwares.newest_first.each do |firmware| %>
-          <tr>
-            <th class="mono"><%= unit_version(firmware) %></th>
-            <td><%= unit_build(firmware) %></td>
-            <td><%= firmware.bootloader || "not read" %></td>
-            <td><%= firmware.variant %></td>
-            <td><%= firmware_source(firmware) %></td>
-            <td class="mono"><%= firmware.from_version %></td>
-            <td><%= admin_time firmware.created_at %></td>
-            <td><%= admin_time firmware.updated_at %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% else %>
-  <p>None yet: a browser reports the firmware on every connection once the unit runs firmware that names itself, and an activated unit signs it.</p>
-<% end %>
-
-<p><% if @unit.slug %><%= link_to "Timeline", admin_events_path(device: @unit.slug) %> · <% end %><%= link_to "All units", admin_units_path %></p>

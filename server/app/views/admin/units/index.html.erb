@@ -90,8 +90,8 @@
     <tbody>
       <% @units.each do |unit| %>
         <tr>
-          <th><%= link_to unit_label(unit), admin_unit_path(unit), class: "mono" %></th>
-          <td><%= unit_product(unit) %></td>
+          <th><%= link_to unit_name(unit), admin_unit_path(unit), class: "mono" %></th>
+          <td><%= unit_model(unit) %></td>
           <td><%= unit.variant %></td>
           <td><%= unit.serial %></td>
           <td class="mono"><%= unit.device_id %></td>
