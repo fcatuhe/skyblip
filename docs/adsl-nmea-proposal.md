@@ -24,22 +24,23 @@ Clause numbers without another document name refer to ADS-L 4 SRD-860 Issue 2. F
 
 ## The current stack loses ADS-L fields
 
-A FLARM unit's output, as displays read it, is NMEA 0183 `$GPRMC`, `$GPGGA` and `$GPTXT`, FLARM's proprietary `$PFLA` sentences, and Garmin's proprietary `$PGRMZ` for barometric altitude. XCSoar's FLARM parser reads all of them. `FLA` is FLARM's NMEA-assigned manufacturer code.
+A FLARM unit's output, as displays read it, is NMEA 0183 `$GPRMC`, `$GPGGA`, `$GPGSA` and `$GPTXT`, FLARM's proprietary `$PFLA` sentences, and Garmin's proprietary `$PGRMZ` for barometric altitude. XCSoar's FLARM parser reads all of them. `FLA` is FLARM's NMEA-assigned manufacturer code.
 
-skyBlip sends these six sentence types on its once-per-second output pass:
+skyBlip sends these seven sentence types on its once-per-second output pass:
 
 | Sentence | Defined by | Carries | Output in skyBlip |
 |---|---|---|---|
-| `$GPRMC` | NMEA 0183 | own position, ground speed, track, date and time | 1 Hz with a fix and UTC |
-| `$GPGGA` | NMEA 0183 | own position, GNSS altitude and fix | 1 Hz with a fix and UTC |
+| `$GPRMC` | NMEA 0183 | own position, ground speed, track, date and time | 1 Hz once UTC is known |
+| `$GPGGA` | NMEA 0183 | own position, GNSS altitude and fix | 1 Hz once UTC is known |
+| `$GPGSA` | NMEA 0183 | fix type, none, 2D or 3D, and its DOPs | 1 Hz once UTC is known |
 | `$PFLAU` | FLARM | targets heard, fix, transmitting and the one worst threat | 1 Hz |
 | `$PFLAA` | FLARM | one target relative to own-ship | at most 10 sentences per second |
-| `$PGRMZ` | Garmin | own pressure altitude on 1013.25 hPa, in feet | 1 Hz, only with a barometer |
+| `$PGRMZ` | Garmin | own pressure altitude on 1013.25 hPa, in feet, marked as user altitude as FLARM marks it | 1 Hz, only with a barometer |
 | `$LK8EX1` | LK8000 | pressure, pressure altitude, vertical speed, temperature and battery | 1 Hz |
 
 skyBlip adds `$LK8EX1` because it is the only sentence XCSoar and LK8000 read a battery level from. Its name breaks NMEA 0183's proprietary naming rule: `P` followed by a registered three-letter manufacturer code. Displays match sentence names as strings, so they still read it.
 
-XCSoar's generic parser reads all six sentence types whatever driver the pilot selects. It does not read the standard `$--XDR` transducer sentence. Source: XCSoar `src/Device/Parser.cpp`, master, read 13 November 2026.
+XCSoar's generic parser reads all seven sentence types whatever driver the pilot selects. It does not read the standard `$--XDR` transducer sentence. Source: XCSoar `src/Device/Parser.cpp`, master, read 13 November 2026, and for `$GPGSA` on 8 December 2026.
 
 skyBlip holds 48 targets. Each must reach the display within 5 s, the age at which the device stops alarming on it. The output rotates through the table, sending at most 10 `$PFLAA` sentences per second. Sources: `firmware/products/common/services/nmea.cpp` and `firmware/core/protocol/nmea_out.cpp`.
 
@@ -342,7 +343,7 @@ GDL 90 section references below are to 560-1058-00 Rev A, 5 June 2007.
 | Fresh or extrapolated | n/a | none | always as heard | one bit per report (3.5.1.5) |
 | Capabilities | Status payload (G.2) | none | `$PDSLC` | none |
 | Alarm | none | per-target level in `$PFLAA`, one threat in `$PFLAU` | per-target level, up to 3 | one alert bit per target (3.5.1.1) |
-| Own-ship | Traffic payload | `$GPRMC`, `$GPGGA` | `$PDSLO` | Ownship Report and Ownship Geometric Altitude (3.4, 3.8) |
+| Own-ship | Traffic payload | `$GPRMC`, `$GPGGA`, `$GPGSA` | `$PDSLO` | Ownship Report and Ownship Geometric Altitude (3.4, 3.8) |
 | Barometer, vario | none | `$PGRMZ`, `$LK8EX1` | `$PDSLB` | pressure altitude in the Ownship Report, no vario |
 | Battery | none | `$LK8EX1` | `$PDSLS` | none (the Heartbeat's GPS Batt Low bit is the receiver's clock battery, 3.1.1) |
 | Device health | Status payload | `$PFLAU` | `$PDSLS`, `$PDSLV` | Heartbeat: position valid, maintenance required, UTC OK (3.1). ForeFlight's ID message 0x65 adds serial, names, capabilities |
@@ -358,7 +359,7 @@ The following records existing formats. No display reads the proposed family yet
 
 | Display | FLARM stack over Bluetooth LE | GDL 90 |
 |---|---|---|
-| XCSoar | yes, all six sentences with any driver | a driver over serial or UDP in 7.47, not released (XCSoar `NEWS.txt`) |
+| XCSoar | yes, all seven sentences with any driver | a driver over serial or UDP in 7.47, not released (XCSoar `NEWS.txt`) |
 | LK8000 | yes, on HM-10 | not checked |
 | SkyDemon | yes, tested in flight by GA/TAS (rvt/openace README) | not checked |
 | SeeYou Navigator | yes, traffic shown with GA/TAS (rvt/openace README) | not checked |
