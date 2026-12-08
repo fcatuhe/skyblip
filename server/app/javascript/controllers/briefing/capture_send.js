@@ -4,12 +4,16 @@ import { inSection } from "controllers/briefing/notices"
 import { say } from "controllers/briefing/words"
 
 export async function sendLastCapture(updater, { url, token, scores = {}, observations = {} }) {
-  const journal = sharedJournal()
   const fetched = await updater.fetchCapture()
   if (!fetched) return updater.state.notice ? null : { key: "empty" }
+  return sendFetched(fetched, { url, token, scores, observations })
+}
+
+export async function sendFetched(fetched, { url, token, scores = {}, observations = {}, key = "sent" }) {
+  const journal = sharedJournal()
   try {
     await sendCapture({ url, fetched, browser: journal.browser, scores, observations, token })
-    return { key: "sent", good: true, values: { code: journal.supportCode } }
+    return { key, good: true, values: { code: journal.supportCode } }
   } catch (error) {
     return { key: "not_sent", values: { detail: error.message } }
   }

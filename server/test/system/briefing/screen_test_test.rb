@@ -33,7 +33,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
   WAYS = %w[stock held split vcom lilygo reink reink5].freeze
   FIVE = WAYS.take(5).freeze
 
-  test "a Go's screen test has its own page, where the pilot answers way by way and sends it once it stops" do
+  test "a Go's screen test has its own page, where the pilot answers way by way, and the page sends it with the answers once the device ends it" do
     in_range a_go
     on_the_shelf do
       start_the_screen_test
@@ -49,15 +49,15 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       within("fieldset.unit-screen-way[data-way=stock]") { fill_in "What else did you see? (optional)", with: "The numbers stayed grey." }
       page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
 
-      assert_selector "[data-screen-test-target=state]", text: "The screen test is done. Send it."
       assert_selector "fieldset.unit-screen-way", count: 7
       assert_selector "fieldset.unit-screen-way[data-way=reink] legend", text: "6/7 REINK"
       assert_selector "fieldset.unit-screen-way[data-way=reink] .field-hint", text: "Every refresh re-inks every pixel."
       assert_selector "fieldset.unit-screen-way[data-way=reink5] legend", text: "7/7 REINK5"
       assert_selector "fieldset.unit-screen-way[data-way=reink5] .field-hint", text: "Every 5th refresh re-inks every pixel."
-      click_button "Send the screen test"
 
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is sent."
       assert_selector ".unit-message.is-good", text: /Sent. Give your support code \w{4}-\w{4} when you write to us./
+      assert_button "Send the screen test", disabled: true
       capture = Capture.sole
       assert_equal [ "go-00012a", "screen" ], [ capture.device, capture.profile ]
       assert_equal WAYS.index_with("black"), capture.scores
@@ -70,7 +70,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     end
   end
 
-  test "the seven ways stay on the page once the test stops, and the send waits for every answer" do
+  test "the seven ways stay on the page once the test stops, the test reaches skyBlip with the answers given so far, and the send of the rest waits for every answer" do
     in_range a_go
     on_the_shelf do
       start_the_screen_test
@@ -82,6 +82,8 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       assert_selector "[data-screen-test-target=state]", text: "The screen test is done."
       assert_no_text "The screen test runs."
       assert_selector "fieldset.unit-screen-way", count: 7
+      assert_selector ".unit-message.is-good", text: "The screen test reached skyBlip. Answer every way, then send your answers."
+      assert_equal({ "stock" => "grey" }, Capture.sole.scores)
       WAYS.drop(1).each { |way| answer(way, first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", reference: "As black") }
       assert_button "Send the screen test", disabled: true
       WAYS.drop(1).each { |way| answer(way, white: "Clean white") }
@@ -130,7 +132,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     end
   end
 
-  test "once the device ends the test, the page offers the send and never the stop, even while the dump still says the capture runs" do
+  test "once the device ends the test, the page never offers the stop, and sends the test once the dump says the capture stopped" do
     in_range a_go
     on_the_shelf do
       start_the_screen_test
@@ -141,15 +143,14 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       end
       page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
 
-      assert_button "Send the screen test", disabled: false
       assert_no_button "Stop the screen test"
-      assert_no_button "Start the screen test"
-      click_button "Send the screen test"
       assert_selector ".unit-message.is-good", text: "Sent."
+      assert_button "Start the screen test"
+      assert_equal WAYS.index_with("black"), Capture.sole.scores
     end
   end
 
-  test "a test that ends while the link is down offers the send once the device is back, with the answers kept" do
+  test "a test that ends while the link is down reaches skyBlip with its answers once the device is back" do
     in_range a_go
     on_the_shelf do
       start_the_screen_test
@@ -161,11 +162,34 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
       click_button "Connect"
 
-      assert_selector "[data-screen-test-target=state]", text: "The screen test is done. Send it."
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is sent."
       assert_no_button "Stop the screen test"
-      click_button "Send the screen test"
-      assert_selector ".unit-message.is-good", text: "Sent."
       assert_equal WAYS.index_with("grey"), Capture.sole.scores
+    end
+  end
+
+  # A pilot whose phone dropped 27 s after the test ended, and who reloaded after each stop, sent none of his six tests.
+  test "a Go holding a screen test this page never watched sends it on connect, and asks the ways it showed, answers kept across a reload" do
+    in_range a_go(diagnostics: [ { session: 1_785_628_800, records: ALARM_AT_SPLIT, closed: true } ])
+    on_the_shelf do
+      open_the_screen_test
+
+      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped at 3/7 SPLIT. Answer the ways it showed, then send it."
+      assert_selector ".unit-message.is-good", text: "The screen test reached skyBlip."
+      assert_selector "fieldset.unit-screen-way", count: 3
+      assert_equal [ "alarm", "split", nil ], Capture.sole.values_at(:screen_outcome, :screen_reached, :scores)
+      assert_button "Start the screen test"
+      answer("stock", first: "Black", trend: "Stayed the same", score: "Grey", numbers: "As black as the block", white: "Clean white")
+
+      visit current_path
+      click_button "Connect"
+      assert_selector ".unit-message.is-good", text: "The screen test reached skyBlip."
+      within("fieldset.unit-screen-way[data-way=stock]") { assert_checked_field "Grey" }
+      %w[held split].each { |way| answer(way, first: "Faint", trend: "Got lighter", score: "Gone", numbers: "Missing", white: "Grey") }
+      click_button "Send the screen test"
+
+      assert_selector ".unit-message.is-good", text: "Sent."
+      assert_equal({ "stock" => "grey", "held" => "gone", "split" => "gone" }, Capture.sole.scores)
     end
   end
 
@@ -191,7 +215,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     end
   end
 
-  test "a Go whose firmware draws no reference square is not asked about it, and sends without it" do
+  test "a Go whose firmware draws no reference square is not asked about it, and its test reaches skyBlip without it" do
     in_range a_go(drawsReference: false)
     on_the_shelf do
       start_the_screen_test
@@ -199,10 +223,8 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       answer("stock", first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", white: "Clean white")
       page.execute_script("#{unit("00012A")}.finishScreenTest(#{STOPPED_AT_STOCK.to_json})")
 
-      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped at 1/7 STOCK. Send it."
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is sent."
       assert_no_text "The small square"
-      click_button "Send the screen test"
-
       assert_selector ".unit-message.is-good", text: "Sent."
       assert_equal({ "first" => "black", "trend" => "same", "numbers" => "same", "white" => "clean" }, Capture.sole.observations["stock"])
     end
@@ -220,26 +242,22 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       assert_selector under_way("lilygo"), text: "press the button on the device to end the test"
       page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED_FIVE.to_json})")
 
-      assert_selector "[data-screen-test-target=state]", text: "The screen test is done. Send it."
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is sent."
       assert_selector "fieldset.unit-screen-way", count: 5
       assert_no_text "REINK"
-      click_button "Send the screen test"
-
       assert_selector ".unit-message.is-good", text: "Sent."
       assert_equal FIVE.index_with("black"), Capture.sole.scores
     end
   end
 
-  test "a test stopped before the first way asks nothing and sends at once" do
+  test "a test stopped before the first way asks nothing and reaches skyBlip at once" do
     in_range a_go
     on_the_shelf do
       start_the_screen_test
       page.execute_script("#{unit("00012A")}.finishScreenTest(#{STOPPED_AT_ELECTRICAL.to_json})")
 
-      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped before the first way. Send it."
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is sent."
       assert_no_selector "fieldset.unit-screen-way"
-      click_button "Send the screen test"
-
       assert_selector ".unit-message.is-good", text: "Sent."
       assert_equal [ "stopped", "electrical", nil ], Capture.sole.values_at(:screen_outcome, :screen_reached, :scores)
     end
@@ -291,13 +309,17 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
 
   private
     def start_the_screen_test
+      open_the_screen_test
+      click_button "Start the screen test"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector "[data-screen-test-target=state]", text: "The device is reading the screen's settings."
+    end
+
+    def open_the_screen_test
       connect_device
       click_link "Diagnostics"
       click_link "Screen test"
       assert_text "It records no position and no traffic"
-      click_button "Start the screen test"
-      page.execute_script("#{unit("00012A")}.press()")
-      assert_selector "[data-screen-test-target=state]", text: "The device is reading the screen's settings."
     end
 
     def answer(way, **answers)

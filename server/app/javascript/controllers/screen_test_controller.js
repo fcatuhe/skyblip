@@ -1,8 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
+import { profileOf } from "#skyblip/capture_upload"
 import { joinFleet } from "#skyblip/fleet"
-import { drawSending, sendLastCapture } from "controllers/briefing/capture_send"
+import { localStorageOrNull, sharedJournal } from "#skyblip/journal"
+import { drawSending, sendFetched } from "controllers/briefing/capture_send"
 import { inSection } from "controllers/briefing/notices"
-import { UNCOUNTED_DRIVES, answersIn, furthest, nextAction, sayAction, sayUnderWay, wayOnGlass, waysShown } from "controllers/briefing/screen_test"
+import { SCREEN_TEST_RECORDS_MAX, UNCOUNTED_DRIVES, answeredAll, answersIn, fillAnswers, furthest, nextAction, sayAction, sayUnderWay, screenRunOf, wayOnGlass, waysShown } from "controllers/briefing/screen_test"
 import { say, sayNotice } from "controllers/briefing/words"
 
 const GOOD_NOTICES = new Set(["capture_stopped"])
@@ -20,6 +22,8 @@ export default class extends Controller {
     this.reference = false
     this.drives = UNCOUNTED_DRIVES
     this.sending = null
+    this.#forgetCapture()
+    this.storage = localStorageOrNull("it will not keep a screen test's answers across a reload")
     this.session = joinFleet(() => this.render())
     this.fleet = this.session.fleet
     this.render()
@@ -41,6 +45,8 @@ export default class extends Controller {
     this.reference = false
     this.drives = UNCOUNTED_DRIVES
     this.sending = null
+    this.#forgetCapture()
+    this.storage?.setItem(this.#storageKey, JSON.stringify({ session: null }))
     this.unit.updater.orderCapture("screen")
   }
 
@@ -49,23 +55,28 @@ export default class extends Controller {
   }
 
   answer() {
+    this.#remember(answersIn(this.panelTarget))
     this.render()
   }
 
   async send(event) {
     event.preventDefault()
-    const { scores, observations } = answersIn(this.panelTarget, waysShown(null, true, this.reached))
-    const token = document.querySelector('meta[name="csrf-token"]')?.content ?? null
+    const answers = answersIn(this.panelTarget, waysShown(null, true, this.reached))
     this.sending = { key: "uploading" }
     this.render()
-    this.sending = await sendLastCapture(this.unit.updater, { url: this.panelTarget.dataset.url, token, scores, observations })
+    const fetched = this.fetched ?? await this.#fetchScreenTest()
+    this.sending = fetched ? await this.#sendWith(fetched, answers) : { key: "empty" }
+    if (this.sending.good) this.#remember({ session: fetched.session.session, kept: true, answered: true })
     this.render()
   }
 
   render() {
     const unit = this.unit
     const state = unit?.state
-    if (!unit?.linked) this.started = false
+    if (!unit?.linked) {
+      this.started = false
+      this.looked = false
+    }
     this.panelTarget.hidden = !unit?.linked || !state?.capture || !state?.status
     if (this.panelTarget.hidden) return
     const step = state.status.screenTest
@@ -83,7 +94,8 @@ export default class extends Controller {
     const answers = answersIn(this.panelTarget, shown)
     const next = nextAction({ asking: this.#asking(state), ended, sent, step, starting, other, reached: this.reached, answers, reference: this.reference, drives: this.drives })
     const idle = state.phase === "ready" && state.status.flight !== "airborne" && !state.refusedOnDevice
-    this.startTarget.hidden = busy || (ended && !sent)
+    if (idle && !step && !state.capture.armed && !this.looking && !this.looked && !this.kept?.good && (ended || (!this.watched && !this.started))) this.#lookBack()
+    this.startTarget.hidden = busy || (ended && !sent && !this.kept?.good)
     this.startTarget.disabled = !idle
     this.stopTarget.hidden = !busy
     this.stopTarget.textContent = say(other ? "screen_test.stop_capture" : "screen_test.stop")
@@ -93,7 +105,76 @@ export default class extends Controller {
     this.#ways(step, shown, next)
     this.sendSectionTarget.hidden = !ended
     this.sendTarget.disabled = !idle || !SENDABLE.has(next.key) || Boolean(state.fetching) || this.sending?.key === "uploading"
-    drawSending({ progress: this.progressTarget, bar: this.progressBarTarget, text: this.progressTextTarget, message: this.sendMessageTarget }, state, this.sending)
+    drawSending({ progress: this.progressTarget, bar: this.progressBarTarget, text: this.progressTextTarget, message: this.sendMessageTarget }, state, this.sending ?? this.kept)
+  }
+
+  async #lookBack() {
+    this.looking = true
+    const fetched = await this.#fetchScreenTest()
+    this.looking = false
+    this.looked = true
+    if (fetched) {
+      if (!this.watched) this.#restore(fetched.lines)
+      await this.#keep(fetched)
+    }
+    this.render()
+  }
+
+  async #fetchScreenTest() {
+    const fetched = await this.unit.updater.fetchCapture({ upTo: SCREEN_TEST_RECORDS_MAX })
+    return fetched && profileOf(fetched.lines) === "screen" ? fetched : null
+  }
+
+  #restore(lines) {
+    const { reached, drives } = screenRunOf(lines)
+    this.watched = true
+    this.reached = reached
+    this.drives = drives
+    this.reference = false
+  }
+
+  async #keep(fetched) {
+    const session = fetched.session.session
+    const saved = this.#saved()
+    const ours = saved?.session === session || saved?.session === null
+    if (ours) fillAnswers(this.panelTarget, saved)
+    this.fetched = fetched
+    if (ours && saved.kept) {
+      this.kept = { key: "kept", good: true }
+      if (saved.answered) this.sending = { key: "sent", good: true, values: { code: sharedJournal().supportCode } }
+      return
+    }
+    const ways = waysShown(null, true, this.reached)
+    const answers = answersIn(this.panelTarget, ways)
+    this.kept = await this.#sendWith(fetched, answers, "kept")
+    if (!this.kept.good) return
+    const answered = answeredAll(answers, ways, this.reference)
+    this.#remember({ session, kept: true, answered })
+    if (answered) this.sending = { ...this.kept, key: "sent" }
+  }
+
+  #sendWith(fetched, { scores, observations }, key = "sent") {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content ?? null
+    return sendFetched(fetched, { url: this.panelTarget.dataset.url, token, scores, observations, key })
+  }
+
+  #forgetCapture() {
+    this.fetched = null
+    this.kept = null
+    this.looking = false
+    this.looked = false
+  }
+
+  get #storageKey() {
+    return `skyblip.screen_test.${this.slugValue}`
+  }
+
+  #saved() {
+    return JSON.parse(this.storage?.getItem(this.#storageKey) ?? "null")
+  }
+
+  #remember(fields) {
+    this.storage?.setItem(this.#storageKey, JSON.stringify({ ...this.#saved(), ...fields }))
   }
 
   #asking(state) {
