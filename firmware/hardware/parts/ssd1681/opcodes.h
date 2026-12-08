@@ -30,6 +30,9 @@ constexpr uint8_t kSetRamYCounter = 0x4F;
 constexpr uint8_t kDeepSleepRetainRam = 0x01;
 constexpr uint8_t kInternalTemperatureSensor = 0x80;
 
+constexpr uint8_t kSequenceEnablesAnalog = 0x40;
+constexpr uint8_t kSequenceDisablesAnalog = 0x02;
+
 constexpr uint8_t kSequenceFull = 0xF7;
 constexpr uint8_t kSequencePartial = 0xFF;
 constexpr uint8_t kSequencePartialHeld = 0xFC;
