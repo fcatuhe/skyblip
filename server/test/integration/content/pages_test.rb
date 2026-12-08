@@ -61,6 +61,20 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # Scanners ask for /.env and /.git-credentials, and the homepage answered them 200
+  test "the homepage takes no extension" do
+    %w[/.env /.htpasswd /.json /.md /fr.env].each do |path|
+      assert_raises(ActionController::RoutingError, path) do
+        Rails.application.routes.recognize_path(path, method: :get)
+      end
+    end
+
+    get "/index.md"
+
+    assert_response :success
+    assert_equal "text/markdown", response.media_type
+  end
+
   test "every page in a section links the pages before and after it in its reading order" do
     Content::Page.all.select(&:parent).each do |page|
       get page.url_path
