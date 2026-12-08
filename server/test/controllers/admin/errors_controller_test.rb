@@ -14,6 +14,7 @@ class Admin::ErrorsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody th a", text: "RuntimeError"
     assert_select "tbody th a", text: "TypeError"
     assert_select ".table-scroll:not(.admin-table)", count: 0
+    assert_select "tbody th .admin-status--warn", text: "new", count: 2
     assert_select ".admin-table tr:has(th a[href*=?]) td.admin-number", "/admin/errors/", text: "2"
   end
 
@@ -38,7 +39,7 @@ class Admin::ErrorsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_select "tbody tr", count: 1
-    assert_select "tbody .admin-badge", text: "reopened"
+    assert_select "tbody .admin-status--alert", text: "reopened"
     assert_select "h2", text: "Resolved", count: 0
   end
 

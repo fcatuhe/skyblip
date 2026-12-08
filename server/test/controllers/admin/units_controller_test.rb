@@ -42,6 +42,17 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", admin_unit_key_promotion_path(unit_keys(:contested_pending))
     assert_select "form[action=?]", admin_unit_key_revocation_path(unit_keys(:contested_active))
     assert_select "tr", text: /#{unit_keys(:contested_pending).public_key}.*0\.3\.0\+1234.*development/m
+    assert_select "tr:has(th:contains(?)) .admin-status--warn", unit_keys(:contested_pending).public_key, text: "pending"
+    assert_select "tr:has(th:contains(?)) .admin-status--ok", unit_keys(:contested_active).public_key, text: "active"
+  end
+
+  test "marks a key registered on another unit as shared" do
+    sign_in_as users(:francois)
+    Unit::Key.create!(unit: units(:contested), public_key: unit_keys(:bound_active).public_key, status: "pending", release: true, version: "0.3.0+1200", server_key_id: "890026b1")
+
+    get admin_unit_path(units(:bound))
+
+    assert_select "tr:has(th:contains(?)) .admin-status--alert", unit_keys(:bound_active).public_key, text: "shared"
   end
 
   test "links a unit to the visitors who activated it" do
@@ -66,6 +77,8 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "details.admin-help summary", text: "How to read these pages"
     assert_select "tr", text: /v0\.4\.0.*release.*development.*standard.*reported by a browser/m
     assert_select "tr", text: /v0\.3\.0.*release.*production.*plus.*signed by the unit/m
+    assert_select "td .admin-status--ok", text: "signed by the unit"
+    assert_select "td .admin-status--muted", text: "reported by a browser"
 
     get admin_unit_path(units(:contested))
     assert_select "p", text: /None yet/

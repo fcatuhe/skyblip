@@ -120,6 +120,30 @@
 
   .admin-flash--alert { background: var(--blip-soft); color: var(--blip-text); }
 
+  .admin-status {
+    display: inline-block;
+    padding-inline: var(--space-inline-xs);
+    border: 1px solid var(--status-border, transparent);
+    border-radius: 999px;
+    background: var(--status-bg);
+    color: var(--status-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+    vertical-align: baseline;
+  }
+
+  .admin-status--ok {
+    --status-ink: color-mix(in oklch, var(--lamp-green) 70%, var(--ink));
+    --status-bg: color-mix(in oklch, var(--lamp-green) 12%, var(--paper));
+  }
+
+  .admin-status--warn { --status-ink: var(--sky-deep); --status-bg: var(--sky-soft); }
+  .admin-status--alert { --status-ink: var(--blip-text); --status-bg: var(--blip-soft); }
+  .admin-status--muted { --status-ink: var(--quiet-text); --status-bg: transparent; --status-border: var(--card-border); }
+
   .button--danger { background: var(--blip-text); border-color: var(--blip-text); color: var(--paper); }
   .button--danger:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 

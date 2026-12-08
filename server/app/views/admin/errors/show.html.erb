@@ -17,12 +17,12 @@
   <dt>Fingerprint</dt>
   <dd class="mono"><%= @error.fingerprint %></dd>
   <% if @error.resolution %>
-    <dt><%= @error.reopened? ? "Reopened" : "Resolved" %></dt>
+    <dt>Status</dt>
     <dd>
       <% if @error.reopened? %>
-        Seen again after it was resolved <%= event_time(@error.resolution.resolved_at) %>
+        <%= admin_status "reopened", :alert %> seen again after it was resolved <%= event_time(@error.resolution.resolved_at) %>
       <% else %>
-        <%= event_time(@error.resolution.resolved_at) %>
+        <%= admin_status "resolved", :muted %> <%= event_time(@error.resolution.resolved_at) %>
       <% end %>
     </dd>
   <% end %>

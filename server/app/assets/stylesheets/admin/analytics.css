@@ -52,7 +52,8 @@
   .admin-chips a {
     padding: var(--space-2xs) var(--space-inline-s);
     border-radius: 999px;
-    background: var(--blip-soft);
+    background: var(--ink);
+    color: var(--paper);
   }
 
   .admin-tabs {

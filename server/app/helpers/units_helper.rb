@@ -1,6 +1,8 @@
 module UnitsHelper
   UNITS_LISTED = 10
   FIRMWARE_SOURCES = { "read" => "reported by a browser", "installed" => "installed from the briefing app", "attested" => "signed by the unit" }.freeze
+  FIRMWARE_SOURCE_TONES = { "read" => :muted, "installed" => :muted, "attested" => :ok }.freeze
+  KEY_STATUS_TONES = { "active" => :ok, "pending" => :warn, "revoked" => :muted }.freeze
 
   def unit_build(record)
     case record
@@ -68,8 +70,17 @@ module UnitsHelper
 
   def firmware_source(record)
     case record
-    when Unit::Firmware then FIRMWARE_SOURCES.fetch(record.source)
+    when Unit::Firmware then admin_status(FIRMWARE_SOURCES.fetch(record.source), FIRMWARE_SOURCE_TONES.fetch(record.source))
     when Unit::Key then "registered with"
+    end
+  end
+
+  def unit_key_status(key, shared:)
+    status = admin_status(key.status, KEY_STATUS_TONES.fetch(key.status))
+    if shared
+      safe_join([ status, admin_status("shared", :alert) ], " ")
+    else
+      status
     end
   end
 end

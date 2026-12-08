@@ -16,8 +16,9 @@
         <tr>
           <th>
             <%= link_to error.error, admin_error_path(error.fingerprint) %>
-            <% if error.new_since?(since) %><span class="admin-badge">new</span><% end %>
-            <% if error.reopened? %><span class="admin-badge">reopened</span><% end %>
+            <% if error.new_since?(since) %><%= admin_status "new", :warn %><% end %>
+            <% if error.reopened? %><%= admin_status "reopened", :alert %><% end %>
+            <% if error.resolved? %><%= admin_status "resolved", :muted %><% end %>
             <div class="quiet"><%= error.message.to_s.truncate(120) %></div>
             <div class="mono quiet"><%= error.place %></div>
           </th>
