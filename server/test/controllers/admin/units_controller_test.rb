@@ -9,15 +9,39 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
-  test "lists the units by address and build, and the server key this server holds" do
+  test "lists the units by name, product, keys and firmware, and closes on the activation settings" do
     sign_in_as users(:francois)
 
     get admin_units_path
 
     assert_response :success
-    assert_select "a[href=?]", admin_unit_path(units(:contested)), text: "go-000002"
-    assert_select "tr", text: /go-000001.*v0\.3\.0.*release/m
-    assert_select "dd", text: /890026b1, public key #{vectors["server_public_key"]}/
+    assert_equal [ "Unit", "Product", "Keys", "Firmware", "Activated", "Last seen" ], css_select(".admin-table thead").first.css("th").map { it.text.strip }
+    assert_select "tr:has(a[href=?])", admin_unit_path(units(:bound)) do
+      assert_select "th a", text: "go-000001"
+      assert_select "td[data-label=Product]", text: "Go+"
+      assert_select "td[data-label=Keys] .admin-status--ok", text: "active"
+      assert_select "td[data-label=Firmware]", text: /v0\.3\.0\s*release\s*signed/
+    end
+    assert_select "tr:has(a[href=?]) td[data-label=Keys] .admin-status--warn", admin_unit_path(units(:contested)), text: "pending"
+    assert_select "tr:has(a[href=?]) td[data-label=Activated]", admin_unit_path(units(:bravo)), text: "no"
+    assert_select "#settings" do
+      assert_select "dd", text: /\A\s*890026b1/
+      assert_select "details.admin-key code", text: vectors["server_public_key"]
+      assert_select "a[href=?]", edit_admin_activation_cap_path
+    end
+    assert_select "td", text: vectors["server_public_key"], count: 0
+  end
+
+  test "splits the units into all and activated, with their counts" do
+    sign_in_as users(:francois)
+
+    get admin_units_path
+    assert_select ".admin-tabs a[aria-current=page]", text: "All (3)"
+    assert_select ".admin-tabs a[href=?]", admin_units_path(activated: 1), text: "Activated (2)"
+
+    get admin_units_path(activated: 1)
+    assert_select ".admin-tabs a[aria-current=page]", text: "Activated (2)"
+    assert_select "a[href=?]", admin_unit_path(units(:bravo)), count: 0
   end
 
   test "counts the units on each panel, with the VCOM bytes read, and names a unit's panel" do
@@ -121,12 +145,12 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /No firmware read yet/
   end
 
-  test "lists the units of every product, and only the activated ones when asked" do
+  test "lists the units of every product, and only the activated ones on their tab" do
     sign_in_as users(:francois)
 
     get admin_units_path
     assert_select "a[href=?]", admin_unit_path(units(:bravo)), text: "bravo-3f2a"
-    assert_select "tr", text: /bravo-3f2a.*Bravo.*v0\.2\.0.*reported/m
+    assert_select "tr", text: /bravo-3f2a\s*Bravo.*v0\.2\.0\s*release\s*reported/m
 
     get admin_unit_path(units(:bravo))
     assert_select ".admin-summary div", text: /Paired with\s*not read/
@@ -147,8 +171,8 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
 
     get admin_units_path
 
-    assert_select "tr", text: /go-000001.*0\.4\.0\+1400.*not read/m
-    assert_select "tr", text: /go-000002.*0\.3\.0\+1200/m
+    assert_select "tr", text: /go-000001.*0\.4\.0\+1400\s*not read\s*signed/m
+    assert_select "tr", text: /go-000002.*0\.3\.0\+1200\s*development\s*registered with/m
   end
 
   test "flags the units that share a key, on the list and beside the key" do

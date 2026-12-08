@@ -164,6 +164,7 @@
   }
 
   .admin-row-action { margin-block-start: var(--space-2xs); }
+  .admin-under { margin-block-start: var(--space-2xs); }
 
   .admin-flash {
     padding: var(--space-xs) var(--space-inline-m);

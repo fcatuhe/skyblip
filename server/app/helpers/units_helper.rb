@@ -102,5 +102,21 @@ module UnitsHelper
     end
   end
 
+  def unit_keys_status(unit, shared:)
+    if shared then admin_status("shared", :alert)
+    elsif unit.keys.any?(&:pending?) then admin_status("pending", :warn)
+    elsif unit.active_key then admin_status("active", :ok)
+    else admin_none
+    end
+  end
+
+  def unit_firmware_summary(record)
+    if record
+      tag.span(unit_version(record), class: "mono") + tag.div(safe_join([ unit_aside(unit_build(record)), firmware_source(record) ], " "), class: "admin-under")
+    else
+      admin_none
+    end
+  end
+
   def unit_aside(text) = tag.small(text, class: "quiet")
 end
