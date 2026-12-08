@@ -8,7 +8,7 @@ updated_on: "2026-12-08"
 <section>
   <p class="kicker"><%= link_to_page "navigation-apps", label_type: :nav, class: "cta" %></p>
   <h1>What a Go, a Bravo or a Tango sends to your app</h1>
-  <p class="lede">Each device sends its traffic and its own position over Bluetooth Low Energy, as a FLARM data port stream of NMEA 0183 sentences. This page describes the firmware released after 0.8.3, for the developers of navigation apps.</p>
+  <p class="lede">Each device sends its traffic and its own position over Bluetooth Low Energy, as a FLARM data port stream of NMEA 0183 sentences. This page describes firmware 0.8.4 and later, for the developers of navigation apps.</p>
   <p>Firmware 0.8.3 and earlier differ in three ways. Their <code>$PGRMZ</code> ends with 3 with a GNSS fix and 1 without, they send no <code>$GPGSA</code>, and they can round a sinking aircraft&rsquo;s climb rate 0.1&nbsp;m/s toward zero.</p>
   <p>If your app needs a sentence we do not send, reads a field differently, or needs something else from the device, write to <%= mail_to Rails.configuration.x.contact_email %>. We change the firmware to work with the apps pilots fly with.</p>
 </section>
