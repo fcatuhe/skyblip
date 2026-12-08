@@ -79,8 +79,7 @@ class Admin::UnitsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".admin-summary div", text: /Channel\s*not read/
   end
 
-  # A browser may post a read that names a channel and no source.
-  test "shows a channel recorded without its source" do
+  test "shows the channel of a read that named no source for it" do
     sign_in_as users(:francois)
     units(:bound).update!(channel: "beta", channel_from: nil)
 
