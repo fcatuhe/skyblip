@@ -77,7 +77,7 @@ de:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Bildschirm"
-      panel_drive_hint: "Wählen Sie Dauerhaft versorgt, wenn das Bild nach jeder Aktualisierung verblasst."
+      panel_drive_hint: "Wählen Sie Dauerhaft versorgt, wenn das Bild nach jeder Aktualisierung verblasst oder blinkt."
       panel_drive_names:
         standard: "Standard"
         held: "Dauerhaft versorgt"

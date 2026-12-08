@@ -77,7 +77,7 @@ it:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Schermo"
-      panel_drive_hint: "Scegli Sempre alimentato se l\u2019immagine sbiadisce dopo ogni aggiornamento."
+      panel_drive_hint: "Scegli Sempre alimentato se l\u2019immagine sbiadisce o lampeggia dopo ogni aggiornamento."
       panel_drive_names:
         standard: "Standard"
         held: "Sempre alimentato"

@@ -139,7 +139,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     on_the_shelf do
       connect_device
       assert_select "Screen", selected: "Standard"
-      assert_text "Choose Constantly powered if the picture fades after each update."
+      assert_text "Choose Constantly powered if the picture fades or blinks after each update."
       assert_selector ".field-default", text: "Default: Constantly powered"
       screen "11e-go-screen"
 

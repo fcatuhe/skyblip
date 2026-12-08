@@ -77,7 +77,7 @@ en:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Screen"
-      panel_drive_hint: "Choose Constantly powered if the picture fades after each update."
+      panel_drive_hint: "Choose Constantly powered if the picture fades or blinks after each update."
       panel_drive_names:
         standard: "Standard"
         held: "Constantly powered"
