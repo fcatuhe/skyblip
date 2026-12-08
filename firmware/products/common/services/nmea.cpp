@@ -179,8 +179,7 @@ void NmeaService::emit_altitude() {
     const int32_t altitude_cm = flight::pressure_to_altitude_cm(
         wire::divide_rounded<uint32_t>(context_.state.barometer.pressure_mpa, 1000));
     write(sentence_,
-          protocol::format_pgrmz(sentence_, sizeof(sentence_), centimetres_to_feet(altitude_cm),
-                                 context_.state.own.fix_valid));
+          protocol::format_pgrmz(sentence_, sizeof(sentence_), centimetres_to_feet(altitude_cm)));
 }
 
 void NmeaService::emit_vario_and_battery() {

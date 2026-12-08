@@ -22,22 +22,21 @@ using namespace skyblip::protocol;
 
 TEST_CASE("nmea: checksum appended correctly") {
     char buffer[128];
-    int written = format_pgrmz(buffer, sizeof(buffer), 3500, true);
+    int written = format_pgrmz(buffer, sizeof(buffer), 3500);
     std::string sentence(buffer, written);
     CHECK(sentence.rfind("$PGRMZ,", 0) == 0);
     CHECK(checksum_ok(sentence));
     CHECK(sentence.substr(sentence.size() - 2) == "\r\n");
 }
 
-TEST_CASE("nmea: PGRMZ field 3 is the fix dimension, not a hardcoded constant") {
+// Garmin's field 3 reads 2 for a user altitude and 3 for a GPS altitude, and FLARM only sends 2.
+TEST_CASE("nmea: PGRMZ marks its altitude barometric, as FLARM does, with a fix or without") {
     char buffer[128];
-    int written = format_pgrmz(buffer, sizeof(buffer), 3500, true);
-    std::string sentence(buffer, written);
-    CHECK(sentence.rfind("$PGRMZ,3500,F,3*", 0) == 0);
+    int written = format_pgrmz(buffer, sizeof(buffer), 3500);
+    CHECK(std::string(buffer, written) == "$PGRMZ,3500,F,2*0C\r\n");
 
-    written = format_pgrmz(buffer, sizeof(buffer), 3500, false);
-    sentence.assign(buffer, written);
-    CHECK(sentence.rfind("$PGRMZ,3500,F,1*", 0) == 0);
+    written = format_pgrmz(buffer, sizeof(buffer), -646);
+    CHECK(std::string(buffer, written).rfind("$PGRMZ,-646,F,2*", 0) == 0);
 }
 
 TEST_CASE("nmea: PFLAA rounds a sinking target's climb to the nearest tenth, as a climbing one's") {

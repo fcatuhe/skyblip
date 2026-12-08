@@ -166,8 +166,6 @@ TEST_CASE("nmea: PFLAU says GPS 1 on the ground, which XCSoar draws as a 2D fix"
     REQUIRE(flight::state_from(rig.state().own.flight_state) == flight::FlightState::Ground);
     CHECK(fields(last_of(rig, "$PFLAU"))[3] == "1");
 
-    CHECK(fields(last_of(rig, "$PGRMZ"))[3] == "3");
-
     rig.platform.link().clear();
     fly(rig, 12);
     REQUIRE(flight::state_from(rig.state().own.flight_state) == flight::FlightState::Airborne);

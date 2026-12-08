@@ -39,6 +39,7 @@ TEST_CASE("nmea: $PGRMZ carries pressure altitude on the standard datum" *
     const std::vector<std::string> values = fields(altitude);
     REQUIRE(values.size() >= 3);
     CHECK(values[2] == "F");
+    CHECK(values[3] == "2");
 
     const uint32_t pressure_pa = rig.state().barometer.pressure_mpa / 1000;
     const int32_t standard_cm = flight::pressure_to_altitude_cm(pressure_pa);

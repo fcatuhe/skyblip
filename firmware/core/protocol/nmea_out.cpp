@@ -197,13 +197,12 @@ int format_pflau(char* out, size_t capacity, const model::Ownship& own, bool tra
     return deliver(out, capacity, sentence, written);
 }
 
-int format_pgrmz(char* out, size_t capacity, int32_t altitude_ft, bool fix_valid) {
+int format_pgrmz(char* out, size_t capacity, int32_t altitude_ft) {
     char sentence[kScratchBytes];
     int written = 0;
     written += format_string(sentence + written, "$PGRMZ,");
     written += format_signed(sentence + written, altitude_ft, 1, 0, false);
-    written += format_string(sentence + written, ",F,");
-    sentence[written++] = fix_valid ? '3' : '1';
+    written += format_string(sentence + written, ",F,2");
     return deliver(out, capacity, sentence, written);
 }
 
