@@ -114,15 +114,19 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  test "a Bravo on the bootloader SoftRF installs is refused before the write, and told to put the factory one back" do
+  test "a Bravo on the bootloader SoftRF installs is refused before the write, and sent to the flasher to upgrade it back" do
     in_range
     plugged_in a_meshtastic_bravo(softdevice: "S140 6.1.1")
     with_installers do
       visit "/briefing/setup"
       click_button "Install"
       click_button "Choose the drive"
-      assert_selector ".unit-message", text: "skyBlip does not start on this bootloader. It is not the factory one, as on an X1 that ran SoftRF. " \
-        "Put the factory bootloader back as the maker's guide shows, then choose the drive again. The drive reports SoftDevice S140 6.1.1"
+      within ".unit-message" do
+        assert_text "skyBlip cannot start on this bootloader, which was downgraded to install SoftRF."
+        assert_link "nRF52 Flasher", href: "https://skysignals.app/mysoftrf/flasher.html"
+        assert_text "choose Upgrade (Bootloader 2.6.0, SoftDevice 7.3.0) and untick Install SoftRF afterwards."
+        assert_text "Then come back here and choose the X1 drive again"
+      end
       assert_button "Choose the drive"
       assert_equal false, page.evaluate_script("fakeUsb.drive.files.has('SKYBLIP.UF2')")
       screen "28-bravo-other-softdevice"

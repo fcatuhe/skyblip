@@ -320,6 +320,8 @@ it:
       connect_running: Collegalo via Bluetooth
       no_device: "Non hai ancora un Go o un Bravo?"
       see_hardware: Vedi i dispositivi e i prezzi
+      downgraded_bootloader_html: "Riaggiornalo in un'altra scheda con il %{flasher} di Vlad Belayev. Collega l'X1, scegli <strong>Upgrade</strong> (Bootloader 2.6.0, SoftDevice 7.3.0) e togli la spunta da <strong>Install SoftRF afterwards</strong>."
+      downgraded_bootloader_back: "Poi torna qui e scegli di nuovo l'unità X1 per continuare l'installazione di skyBlip."
       drive: "%{name} si è riavviato come unità USB chiamata %{drive}. Scegli quell'unità nella finestra successiva, poi consenti a Briefing di salvarci i file."
       drive_softrf: "Il tuo dispositivo usa SoftRF, quindi Briefing non può avviare il programma di installazione. Segui prima i passaggi per il tuo modello, poi scegli l'unità USB chiamata %{drive}:"
       drive_ready: "%{name} mostra un'unità USB chiamata %{drive}. Scegli quell'unità nella finestra successiva, poi consenti a Briefing di salvarci i file."
@@ -387,7 +389,8 @@ it:
       port_busy_linux: "Un altro programma sta usando il dispositivo, oppure Linux non lascia che questo browser lo apra. Chiudi ogni programma che lo usa. Se nessuno lo usa, esegui sudo usermod -aG dialout $USER in un terminale (su Arch Linux il gruppo è uucp), esci e rientra nella sessione, poi fai di nuovo clic su Installa."
       other_board: "Questa scheda non supporta skyBlip. skyBlip funziona su LilyGO T-Echo o T-Echo Plus e su Seeed MeshTracker X1."
       not_drive: "Non è l'unità giusta. Scegli l'unità chiamata TECHOBOOT o X1."
-      other_softdevice: "skyBlip non si avvia con questo bootloader. Non è quello di fabbrica, come su un X1 che ha avuto SoftRF. Rimetti il bootloader di fabbrica come mostra la guida del produttore, poi scegli di nuovo l'unità. L'unità indica SoftDevice"
+      downgraded_bootloader: "skyBlip non può avviarsi con questo bootloader, riportato a una versione precedente per installare SoftRF."
+      other_softdevice: "skyBlip non si avvia con questo bootloader, che non è quello di fabbrica. Rimetti il bootloader di fabbrica come mostra la guida del produttore, poi scegli di nuovo l'unità. L'unità indica SoftDevice"
       drive_closed: "Non hai selezionato alcuna unità. Se non compare, segui le istruzioni qui sotto per tornare alla modalità di installazione USB."
       drive_denied: "Briefing richiede il permesso di salvare sull'unità. Sceglila di nuovo e fai clic su Consenti o Salva modifiche."
       drive_failed: "Impossibile aprire l'unità:"

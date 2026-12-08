@@ -320,6 +320,8 @@ de:
       connect_running: Per Bluetooth verbinden
       no_device: "Noch kein Go oder Bravo?"
       see_hardware: Geräte und Preise ansehen
+      downgraded_bootloader_html: "Aktualisieren Sie ihn in einem anderen Tab mit dem %{flasher} von Vlad Belayev wieder. Schließen Sie den X1 an, wählen Sie <strong>Upgrade</strong> (Bootloader 2.6.0, SoftDevice 7.3.0) und entfernen Sie den Haken bei <strong>Install SoftRF afterwards</strong>."
+      downgraded_bootloader_back: "Kommen Sie dann hierher zurück und wählen Sie das Laufwerk X1 erneut, um die Installation von skyBlip fortzusetzen."
       drive: "%{name} wurde als USB-Laufwerk %{drive} neu gestartet. Wählen Sie es im nächsten Fenster und erlauben Sie Briefing, darauf zu speichern."
       drive_softrf: "Briefing kann das Installationsprogramm nicht starten, weil auf Ihrem Gerät SoftRF läuft. Folgen Sie zuerst der Anleitung für Ihr Modell und wählen Sie dann das USB-Laufwerk %{drive}:"
       drive_ready: "%{name} zeigt das USB-Laufwerk %{drive} an. Wählen Sie es im nächsten Fenster und erlauben Sie Briefing, darauf zu speichern."
@@ -387,7 +389,8 @@ de:
       port_busy_linux: "Ein anderes Programm nutzt das Gerät, oder Linux lässt diesen Browser es nicht öffnen. Schließen Sie jedes Programm, das es nutzt. Nutzt es keines, führen Sie sudo usermod -aG dialout $USER in einem Terminal aus (unter Arch Linux heißt die Gruppe uucp), melden Sie sich ab und wieder an und klicken Sie erneut auf Installieren."
       other_board: "Auf dieser Platine läuft skyBlip nicht. skyBlip läuft auf LilyGO T-Echo, T-Echo Plus und Seeed MeshTracker X1."
       not_drive: "Das ist nicht das richtige Laufwerk. Wählen Sie TECHOBOOT oder X1."
-      other_softdevice: "skyBlip startet mit diesem Bootloader nicht. Es ist nicht der ab Werk, wie auf einem X1, auf dem SoftRF lief. Spielen Sie den Werks-Bootloader wieder auf, wie es die Anleitung des Herstellers zeigt, und wählen Sie dann das Laufwerk erneut. Das Laufwerk meldet SoftDevice"
+      downgraded_bootloader: "skyBlip kann mit diesem Bootloader nicht starten, der für SoftRF auf eine ältere Version gesetzt wurde."
+      other_softdevice: "skyBlip startet mit diesem Bootloader nicht, denn er ist nicht der ab Werk. Spielen Sie den Werks-Bootloader wieder auf, wie es die Anleitung des Herstellers zeigt, und wählen Sie dann das Laufwerk erneut. Das Laufwerk meldet SoftDevice"
       drive_closed: "Kein Laufwerk ausgewählt. Wenn es fehlt, folgen Sie der Anleitung unten, um das Gerät wieder in den USB-Installationsmodus zu versetzen."
       drive_denied: "Briefing braucht Schreibzugriff auf das Laufwerk. Wählen Sie es erneut und klicken Sie auf Zulassen oder Änderungen speichern."
       drive_failed: "Das Laufwerk ließ sich nicht öffnen:"
