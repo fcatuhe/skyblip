@@ -1,0 +1,46 @@
+---
+title: "skyBlip mit zwei Klicks"
+nav_title: Zwei Klicks
+description: "Ein Klick, um das Gerät zu kaufen, ein Klick, um skyBlip zu installieren. Nichts zu löten, kein Abo."
+updated_on: "2026-12-08"
+share_image: et-voila
+---
+
+<header class="page-hero page-hero--compact">
+  <h1>skyBlip mit zwei Klicks</h1>
+</header>
+
+<section id="klicks" class="band">
+  <ol class="clicks">
+    <li class="click country-offers">
+      <h2>Kaufen Sie das Gerät</h2>
+      <div class="click-art"><%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "Das Gerät: ein weißer LilyGO T-Echo mit Antenne und kleinem Bildschirm." %></div>
+      <p>Ein LilyGO T-Echo. Mit skyBlip<br>wird daraus ein skyBlip Go.</p>
+      <p class="click-action">
+        <%= link_to "Bei Amazon kaufen, 68\u00a0€", "https://link.amazon/B00EaKI0W", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "fr" } %>
+        <%= link_to "Bei Amazon kaufen, 68\u00a0€", "https://link.amazon/B0bD44XPr", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "de" } %>
+        <%= link_to "Bei Amazon kaufen, 68\u00a0€", "https://link.amazon/B04VNC2lv", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "it" } %>
+        <%= link_to "Bei Amazon kaufen, 68\u00a0€", "https://link.amazon/B00bnKSXW", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "es" } %>
+        <%= link_to "Bei Amazon kaufen, 52\u00a0£", "https://link.amazon/B02Dnj0kb", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "gb" } %>
+      </p>
+      <div class="click-foot">
+        <fieldset class="country-tabs country-tabs--flags">
+          <legend>Lieferung nach</legend>
+          <%= country_flag_tabs de: "Deutschland", gb: "Vereinigtes Königreich", fr: "Frankreich", it: "Italien", es: "Spanien" %>
+        </fieldset>
+        <p class="click-note">Das richtige Modell: 868&nbsp;MHz, Barometer BME280. Affiliate-Link, ohne Mehrkosten für Sie.</p>
+      </div>
+    </li>
+    <li class="click">
+      <h2>Installieren Sie skyBlip</h2>
+      <div class="click-art"><%= render "shared/click_icon", icon: :plug, label: "Ein Computer, per USB-C-Kabel mit dem Gerät verbunden." %></div>
+      <p>Stecken Sie es per USB-C am Computer an.<br>Öffnen Sie diese Seite in Chrome oder Edge.</p>
+      <p class="click-action"><%= link_to "skyBlip installieren", briefing_setup_path(locale: I18n.locale), class: "button button--primary" %></p>
+      <div class="click-foot">
+        <p class="click-note">Briefing führt Sie weiter. Kostenlos, ohne Konto.</p>
+      </div>
+    </li>
+  </ol>
+  <p class="clicks-punchline"><%= render "shared/et_voila" %></p>
+</section>
+

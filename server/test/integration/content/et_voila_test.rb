@@ -4,9 +4,9 @@ require_relative "../../test_helpers/geolite_place_helper"
 class Content::EtVoilaTest < ActionDispatch::IntegrationTest
   include GeolitePlaceHelper
 
-  test "the two clicks page gives every country tab one buy button, and one install button" do
-    { "/et-voila" => "gb", "/fr/simple-comme-bonjour" => "fr" }.each do |path, country|
-      get path
+  test "the two clicks page opens on the language's country, gives every country tab one buy button, and has one install button" do
+    { en: "gb", fr: "fr", de: "de", it: "it", es: "es" }.each do |locale, country|
+      get Content::Page.find_by(base_slug: "et-voila", locale:).url_path
 
       assert_select ".click .country-tabs input[checked][value=?]", country
       css_select(".click .country-tabs input").each do |tab|
