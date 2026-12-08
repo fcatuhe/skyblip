@@ -9,21 +9,21 @@
 </header>
 
 <% headline, before = @review.headline, @review.previous.headline %>
-<div class="table-scroll">
+<div class="table-scroll admin-table">
   <table>
     <thead>
       <tr>
         <th></th>
-        <th>Last <%= @days %> days</th>
-        <th>The <%= @days %> before</th>
+        <th class="admin-number">Last <%= @days %> days</th>
+        <th class="admin-number">The <%= @days %> before</th>
       </tr>
     </thead>
     <tbody>
       <% headline.each do |key, value| %>
         <tr>
           <th><%= key.to_s.humanize %></th>
-          <td><%= value %></td>
-          <td><%= before[key] %></td>
+          <td class="admin-number"><%= value %></td>
+          <td class="admin-number"><%= before[key] %></td>
         </tr>
       <% end %>
     </tbody>

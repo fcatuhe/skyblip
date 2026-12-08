@@ -18,6 +18,8 @@ class Admin::EventsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "th a", text: "device.connected"
     assert_select "tr:not(.admin-unseen) th a", text: "device.connected"
+    assert_select ".table-scroll:not(.admin-table)", count: 0
+    assert_select ".admin-table tr:has(th a[href*=?]) td.admin-number", "device.connected", text: "1"
   end
 
   test "a support code narrows the events to that browser's, oldest first" do

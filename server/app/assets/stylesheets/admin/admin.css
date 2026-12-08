@@ -160,7 +160,28 @@
     gap: var(--space-s) var(--space-inline-2xl);
   }
 
+  .admin-table { margin-block: var(--space-xs) var(--space-l); }
+
+  .table-scroll.admin-table td { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
   .table-scroll.admin-table td.mono { font-family: var(--font-mono); }
+  .table-scroll.admin-table td a.mono { white-space: nowrap; }
+
+  .table-scroll.admin-table tbody th { white-space: normal; }
+
+  .table-scroll.admin-table tbody th.mono {
+    min-inline-size: 16ch;
+    overflow-wrap: anywhere;
+  }
+
+  .table-scroll :is(th, td).admin-number { text-align: end; font-variant-numeric: tabular-nums; }
+  .table-scroll td.admin-number { white-space: nowrap; }
+
+  .admin-table a {
+    text-decoration: underline;
+    text-decoration-color: var(--quiet);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
 
   .admin-help {
     max-inline-size: 70ch;

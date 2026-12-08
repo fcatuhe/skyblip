@@ -1,5 +1,5 @@
 <%# locals: (events:) %>
-<div class="table-scroll">
+<div class="table-scroll admin-table">
   <table class="admin-events">
     <thead>
       <tr>
@@ -13,7 +13,7 @@
     <tbody>
       <% events.each do |event| %>
         <tr>
-          <td class="mono"><%= event_time(event.occurred_at) %></td>
+          <td><%= event_time(event.occurred_at) %></td>
           <th><%= link_to event.name, admin_events_path(name: event.name) %></th>
           <td><%= link_to event.device, admin_events_path(device: event.device), class: "mono" if event.device %></td>
           <td><%= link_to support_code(event.browser), admin_events_path(browser: event.browser), class: "mono" if event.browser %></td>

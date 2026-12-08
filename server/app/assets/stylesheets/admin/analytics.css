@@ -96,18 +96,7 @@
     padding-block: var(--space-2xs);
   }
 
-  .admin-table { margin-block: var(--space-xs) var(--space-l); }
-  .admin-table th a { font-weight: 400; }
-  .table-scroll.admin-table td { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
-
-  .admin-table a {
-    text-decoration: underline;
-    text-decoration-color: var(--quiet);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.15em;
-  }
-
-  .table-scroll :is(th, td).admin-number { text-align: end; font-variant-numeric: tabular-nums; }
+  .admin-card .admin-table th a { font-weight: 400; }
 
   .table-scroll th.admin-day {
     padding-block-start: var(--space-m);

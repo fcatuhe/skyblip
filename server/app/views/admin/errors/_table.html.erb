@@ -1,12 +1,12 @@
-<div class="table-scroll">
+<div class="table-scroll admin-table">
   <table>
     <thead>
       <tr>
         <th>Error</th>
         <th>Side</th>
-        <th>Times</th>
-        <th>Devices</th>
-        <th>Browsers</th>
+        <th class="admin-number">Times</th>
+        <th class="admin-number">Devices</th>
+        <th class="admin-number">Browsers</th>
         <th>First seen</th>
         <th>Last seen</th>
       </tr>
@@ -22,9 +22,9 @@
             <div class="mono quiet"><%= error.place %></div>
           </th>
           <td><%= error.side %></td>
-          <td><%= error.count %></td>
-          <td><%= error.devices %></td>
-          <td><%= error.browsers %></td>
+          <td class="admin-number"><%= error.count %></td>
+          <td class="admin-number"><%= error.devices %></td>
+          <td class="admin-number"><%= error.browsers %></td>
           <td><%= event_time(error.first_at) %></td>
           <td><%= event_time(error.last_at) %></td>
         </tr>

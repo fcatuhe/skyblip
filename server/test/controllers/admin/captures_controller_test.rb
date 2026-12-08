@@ -12,6 +12,7 @@ class Admin::CapturesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "tbody tr", count: 2
     assert_select "tbody tr:first-child th a", text: "bravo-3f2a"
+    assert_select ".admin-table tbody tr:first-child td.admin-number", text: "2"
   end
 
   test "a screen test is listed with the score and what its pilot saw on each way" do

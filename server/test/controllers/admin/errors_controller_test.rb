@@ -13,6 +13,8 @@ class Admin::ErrorsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr", count: 2
     assert_select "tbody th a", text: "RuntimeError"
     assert_select "tbody th a", text: "TypeError"
+    assert_select ".table-scroll:not(.admin-table)", count: 0
+    assert_select ".admin-table tr:has(th a[href*=?]) td.admin-number", "/admin/errors/", text: "2"
   end
 
   test "an error shows where it was raised and its latest occurrences" do

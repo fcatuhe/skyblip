@@ -23,6 +23,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "a[href=?]", admin_user_path(users(:amelie)), text: "Amélie Pilot"
+    assert_select ".admin-table td", text: "amelie@skyblip.test"
   end
 
   test "creates a user with a name, an email, a password and a role" do

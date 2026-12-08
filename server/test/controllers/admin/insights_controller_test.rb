@@ -10,5 +10,6 @@ class Admin::InsightsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[aria-current=page]", text: "30 days"
     assert_select "h2", text: "Stranded"
+    assert_select ".admin-table tbody td.admin-number", minimum: 2
   end
 end

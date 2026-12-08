@@ -18,7 +18,7 @@
 <% if @captures.empty? %>
   <p>No capture has been sent.</p>
 <% else %>
-  <div class="table-scroll">
+  <div class="table-scroll admin-table">
     <table>
       <thead>
         <tr>
@@ -28,8 +28,8 @@
           <th>Scores</th>
           <th>Refresh times</th>
           <th>Session</th>
-          <th>Records</th>
-          <th>Size</th>
+          <th class="admin-number">Records</th>
+          <th class="admin-number">Size</th>
           <th>Firmware</th>
           <th>Support code</th>
           <th>Received</th>
@@ -59,8 +59,8 @@
               <% end %>
             </td>
             <td class="mono"><%= capture.session %></td>
-            <td><%= capture.records %></td>
-            <td><%= number_to_human_size(capture.bytes) %></td>
+            <td class="admin-number"><%= capture.records %></td>
+            <td class="admin-number"><%= number_to_human_size(capture.bytes) %></td>
             <td class="mono"><%= capture.firmware %></td>
             <td class="mono"><%= capture.browser %></td>
             <td><%= event_time(capture.created_at) %></td>

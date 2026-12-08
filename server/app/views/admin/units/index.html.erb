@@ -44,7 +44,7 @@
         <tr>
           <th>Lot</th>
           <th>Panel ID</th>
-          <th>Units</th>
+          <th class="admin-number">Units</th>
           <th>VCOM bytes read</th>
         </tr>
       </thead>
@@ -53,7 +53,7 @@
           <tr>
             <th><%= panel_lot(row[:panel]) %></th>
             <td class="mono"><%= row[:panel] %></td>
-            <td><%= row[:units] %></td>
+            <td class="admin-number"><%= row[:units] %></td>
             <td><%= panel_vcoms(row[:vcoms]) %></td>
           </tr>
         <% end %>
@@ -78,7 +78,7 @@
         <th>Serial</th>
         <th>Device ID</th>
         <th>Key</th>
-        <th>Pending</th>
+        <th class="admin-number">Pending</th>
         <th>Panel</th>
         <th>Firmware</th>
         <th>Track</th>
@@ -96,7 +96,7 @@
           <td><%= unit.serial %></td>
           <td class="mono"><%= unit.device_id %></td>
           <td class="mono"><%= unit.active_key&.public_key&.first(8) || "none" %></td>
-          <td><%= unit.keys.count(&:pending?) %></td>
+          <td class="admin-number"><%= unit.keys.count(&:pending?) %></td>
           <td><%= panel_lot(unit.panel) %></td>
           <td class="mono"><%= unit_version(unit_firmware(unit)) %></td>
           <td><%= unit_build(unit_firmware(unit)) %></td>
