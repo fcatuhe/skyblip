@@ -26,8 +26,8 @@
           <td class="admin-number"><%= error.count %></td>
           <td class="admin-number"><%= error.devices %></td>
           <td class="admin-number"><%= error.browsers %></td>
-          <td><%= event_time(error.first_at) %></td>
-          <td><%= event_time(error.last_at) %></td>
+          <td><%= admin_time error.first_at %></td>
+          <td><%= admin_time error.last_at %></td>
         </tr>
       <% end %>
     </tbody>

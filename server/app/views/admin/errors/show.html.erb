@@ -10,19 +10,21 @@
   <dd><%= @error.side %></dd>
   <dt>Times</dt>
   <dd><%= @error.count %>, on <%= pluralize(@error.devices, "device") %> and <%= pluralize(@error.browsers, "browser") %></dd>
-  <dt>First seen</dt>
-  <dd><%= event_time(@error.first_at) %></dd>
-  <dt>Last seen</dt>
-  <dd><%= event_time(@error.last_at) %><%= ", revision #{@error.latest.payload["revision"]}" if @error.latest.payload["revision"] %></dd>
+  <dt>Seen</dt>
+  <dd><%= admin_seen @error.first_at, @error.last_at %></dd>
+  <% if (revision = @error.latest.payload["revision"]) %>
+    <dt>Revision</dt>
+    <dd class="mono"><%= revision %></dd>
+  <% end %>
   <dt>Fingerprint</dt>
   <dd class="mono"><%= @error.fingerprint %></dd>
   <% if @error.resolution %>
     <dt>Status</dt>
     <dd>
       <% if @error.reopened? %>
-        <%= admin_status "reopened", :alert %> seen again after it was resolved <%= event_time(@error.resolution.resolved_at) %>
+        <%= admin_status "reopened", :alert %> seen again after it was resolved <%= admin_time @error.resolution.resolved_at %>
       <% else %>
-        <%= admin_status "resolved", :muted %> <%= event_time(@error.resolution.resolved_at) %>
+        <%= admin_status "resolved", :muted %> <%= admin_time @error.resolution.resolved_at %>
       <% end %>
     </dd>
   <% end %>

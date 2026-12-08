@@ -25,6 +25,8 @@ class Admin::ErrorsControllerTest < ActionDispatch::IntegrationTest
     get admin_error_path(error.fingerprint)
 
     assert_select "h1", text: "RuntimeError"
+    assert_select "dt", text: "Seen"
+    assert_select "dd time[datetime=?]", error.first_at.utc.iso8601
     assert_select ".admin-frames"
     assert_select ".admin-events tbody tr", count: 1
   end

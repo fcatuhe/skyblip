@@ -37,7 +37,7 @@
             <tr class="<%= "admin-unseen" unless @last_seen[entry.name] %>">
               <th><%= link_to entry.name, admin_events_path(name: entry.name) %></th>
               <td class="admin-number"><%= @counts[entry.name].to_i %></td>
-              <td><%= @last_seen[entry.name] ? event_time(@last_seen[entry.name]) : "never" %></td>
+              <td><%= @last_seen[entry.name] ? admin_time(@last_seen[entry.name]) : "never" %></td>
               <td><%= entry.says %></td>
             </tr>
           <% end %>

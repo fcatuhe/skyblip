@@ -22,7 +22,7 @@
     <dd><%= panel_vcoms(@unit.panel_vcoms) %></dd>
   <% end %>
   <dt>First seen</dt>
-  <dd><%= l @unit.created_at, format: "%b %-d, %Y, %H:%M" %></dd>
+  <dd><%= admin_time @unit.created_at %></dd>
   <dt>Channel</dt>
   <dd><%= unit_channel(@unit) %></dd>
   <% if @unit.product %>
@@ -30,7 +30,7 @@
     <dd><%= unit_pairing(@unit) %></dd>
   <% end %>
   <dt>Activated</dt>
-  <dd><%= @unit.activated_at ? l(@unit.activated_at, format: "%b %-d, %Y, %H:%M") : "no" %></dd>
+  <dd><%= @unit.activated_at ? admin_time(@unit.activated_at) : "no" %></dd>
   <% if @visitor_tokens.any? %>
     <dt>Activated by</dt>
     <dd><%= unit_visitor_links(@visitor_tokens) %></dd>
@@ -65,8 +65,8 @@
             <td class="mono"><%= unit_version(key) %></td>
             <td><%= unit_build(key) %></td>
             <td class="mono"><%= key.server_key_id %></td>
-            <td><%= l key.created_at, format: "%b %-d, %Y, %H:%M" %></td>
-            <td><%= l key.updated_at, format: "%b %-d, %Y, %H:%M" %></td>
+            <td><%= admin_time key.created_at %></td>
+            <td><%= admin_time key.updated_at %></td>
             <td>
               <% if key.pending? %>
                 <%= button_to "Promote", admin_unit_key_promotion_path(key), class: "button button--primary button--small",
@@ -108,8 +108,8 @@
             <td><%= firmware.variant %></td>
             <td><%= firmware_source(firmware) %></td>
             <td class="mono"><%= firmware.from_version %></td>
-            <td><%= l firmware.created_at, format: "%b %-d, %Y, %H:%M" %></td>
-            <td><%= l firmware.updated_at, format: "%b %-d, %Y, %H:%M" %></td>
+            <td><%= admin_time firmware.created_at %></td>
+            <td><%= admin_time firmware.updated_at %></td>
           </tr>
         <% end %>
       </tbody>

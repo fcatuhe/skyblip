@@ -34,4 +34,16 @@ class Admin::EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".admin-events tbody tr:first-child th", text: "device.noticed"
     assert_select ".admin-events-facts", text: /key=link_lost/
   end
+
+  test "an event links its device to the unit and its support code to the browser's events" do
+    sign_in_as users(:francois)
+    Event.create! name: "device.connected", context: { browser: "01AZ018Z", device: "go-000001" }, occurred_at: Time.utc(2026, 12, 8, 16, 24, 31)
+
+    get admin_events_path(name: "device.connected")
+
+    assert_select ".admin-events td a[href=?]", admin_unit_path(units(:bound)), text: "go-000001"
+    assert_select ".admin-events td a[href=?]", admin_events_path(device: "go-000001"), text: "filter"
+    assert_select ".admin-events td a[href=?]", admin_events_path(browser: "01AZ018Z"), text: "01AZ-018Z"
+    assert_select ".admin-events td time[datetime=?]", "2026-12-08T16:24:31Z"
+  end
 end

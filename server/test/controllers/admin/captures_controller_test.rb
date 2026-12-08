@@ -56,6 +56,16 @@ class Admin::CapturesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a capture links its device to the unit, its support code to the browser's events, and its size to the download" do
+    capture = Capture.create!(device: "go-000001", browser: "01AZ018Z", profile: "power_run", body: capture_body)
+
+    get admin_captures_path
+
+    assert_select "tbody th a[href=?]", admin_unit_path(units(:bound)), text: "go-000001"
+    assert_select "tbody td a[href=?]", admin_events_path(browser: "01AZ018Z"), text: "01AZ-018Z"
+    assert_select "tbody td a[href=?][title=?]", admin_capture_path(capture), capture.filename
+  end
+
   test "a download sends the gzipped capture, and says who read it" do
     capture = Capture.create!(device: "go-00012a", profile: "full", body: capture_body(profile: "full"))
 

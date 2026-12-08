@@ -188,7 +188,8 @@
 
   .table-scroll.admin-table td { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
   .table-scroll.admin-table td.mono { font-family: var(--font-mono); }
-  .table-scroll.admin-table td a.mono { white-space: nowrap; }
+  .table-scroll.admin-table :is(th, td) a.mono { white-space: nowrap; }
+  .table-scroll.admin-table time { white-space: nowrap; }
 
   .table-scroll.admin-table tbody th { white-space: normal; }
 

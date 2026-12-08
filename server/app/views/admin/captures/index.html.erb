@@ -29,7 +29,7 @@
           <th>Refresh times</th>
           <th>Session</th>
           <th class="admin-number">Records</th>
-          <th class="admin-number">Size</th>
+          <th class="admin-number">Download</th>
           <th>Firmware</th>
           <th>Support code</th>
           <th>Received</th>
@@ -39,7 +39,7 @@
       <tbody>
         <% @captures.each do |capture| %>
           <tr>
-            <th><%= link_to capture.device, admin_capture_path(capture) %></th>
+            <th><%= admin_device_link capture.device %></th>
             <td><%= capture.profile %></td>
             <td><%= panel_lot(capture.panel) %></td>
             <td><%= capture_scores(capture) %></td>
@@ -60,11 +60,11 @@
             </td>
             <td class="mono"><%= capture.session %></td>
             <td class="admin-number"><%= capture.records %></td>
-            <td class="admin-number"><%= number_to_human_size(capture.bytes) %></td>
+            <td class="admin-number"><%= link_to number_to_human_size(capture.bytes), admin_capture_path(capture), title: capture.filename %></td>
             <td class="mono"><%= capture.firmware %></td>
-            <td class="mono"><%= capture.browser %></td>
-            <td><%= event_time(capture.created_at) %></td>
-            <td><%= event_time(capture.kept_until) %></td>
+            <td><%= admin_support_link capture.browser %></td>
+            <td><%= admin_time capture.created_at %></td>
+            <td><%= admin_time capture.kept_until %></td>
           </tr>
         <% end %>
       </tbody>

@@ -13,10 +13,15 @@
     <tbody>
       <% events.each do |event| %>
         <tr>
-          <td><%= event_time(event.occurred_at) %></td>
+          <td><%= admin_time event.occurred_at, seconds: true %></td>
           <th><%= link_to event.name, admin_events_path(name: event.name) %></th>
-          <td><%= link_to event.device, admin_events_path(device: event.device), class: "mono" if event.device %></td>
-          <td><%= link_to support_code(event.browser), admin_events_path(browser: event.browser), class: "mono" if event.browser %></td>
+          <td>
+            <% if event.device %>
+              <%= admin_device_link event.device %>
+              <%= link_to "filter", admin_events_path(device: event.device), class: "quiet", title: "Events of #{event.device}" %>
+            <% end %>
+          </td>
+          <td><%= admin_support_link event.browser %></td>
           <td class="mono admin-events-facts">
             <%= event_facts(event) %>
             <% if event.fingerprint %>
