@@ -69,11 +69,7 @@ updated_on: "2026-12-06"
   <p>Die Preise enthalten den Versand. Wählen Sie Ihr Land.</p>
   <fieldset class="country-tabs">
     <legend class="visually-hidden">Land</legend>
-    <label><input type="radio" name="country" value="de" checked><%= image_tag "flags/de.svg", alt: "", class: "flag" %>Deutschland</label>
-    <label><input type="radio" name="country" value="gb"><%= image_tag "flags/gb.svg", alt: "", class: "flag" %>Vereinigtes Königreich</label>
-    <label><input type="radio" name="country" value="fr"><%= image_tag "flags/fr.svg", alt: "", class: "flag" %>Frankreich</label>
-    <label><input type="radio" name="country" value="it"><%= image_tag "flags/it.svg", alt: "", class: "flag" %>Italien</label>
-    <label><input type="radio" name="country" value="es"><%= image_tag "flags/es.svg", alt: "", class: "flag" %>Spanien</label>
+    <%= country_tabs de: "Deutschland", gb: "Vereinigtes Königreich", fr: "Frankreich", it: "Italien", es: "Spanien" %>
   </fieldset>
   <div class="table-scroll">
     <table class="compare offers">

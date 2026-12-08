@@ -53,6 +53,16 @@ module PagesHelper
     end
   end
 
+  def country_tabs(names)
+    checked = visitor_country.presence_in(names.keys.map(&:to_s)) || names.keys.first.to_s
+
+    safe_join names.map { |code, name|
+      tag.label do
+        safe_join [ tag.input(type: "radio", name: "country", value: code, checked: code.to_s == checked), image_tag("flags/#{code}.svg", alt: "", class: "flag"), name ]
+      end
+    }
+  end
+
   def seeed_promo_code
     tag.span class: "offer-code" do
       safe_join [ t("promo_code.with"), promo_code_button(Rails.configuration.x.seeed.promo_code) ], " "
@@ -60,6 +70,12 @@ module PagesHelper
   end
 
   private
+    def visitor_country
+      if request.remote_ip.present?
+        Maxmind::GeoliteCityDatabase.lookup(request.remote_ip)&.country&.iso_code&.downcase
+      end
+    end
+
     def promo_code_button(code)
       tag.button type: "button", class: "promo-code", data: {
         controller: "copy-to-clipboard", action: "copy-to-clipboard#copy",

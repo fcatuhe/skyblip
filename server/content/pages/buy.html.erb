@@ -68,11 +68,7 @@ updated_on: "2026-12-06"
   <p>Prices include delivery. Pick your country.</p>
   <fieldset class="country-tabs">
     <legend class="visually-hidden">Country</legend>
-    <label><input type="radio" name="country" value="gb" checked><%= image_tag "flags/gb.svg", alt: "", class: "flag" %>United Kingdom</label>
-    <label><input type="radio" name="country" value="fr"><%= image_tag "flags/fr.svg", alt: "", class: "flag" %>France</label>
-    <label><input type="radio" name="country" value="de"><%= image_tag "flags/de.svg", alt: "", class: "flag" %>Germany</label>
-    <label><input type="radio" name="country" value="it"><%= image_tag "flags/it.svg", alt: "", class: "flag" %>Italy</label>
-    <label><input type="radio" name="country" value="es"><%= image_tag "flags/es.svg", alt: "", class: "flag" %>Spain</label>
+    <%= country_tabs gb: "United Kingdom", fr: "France", de: "Germany", it: "Italy", es: "Spain" %>
   </fieldset>
   <div class="table-scroll">
     <table class="compare offers">
