@@ -310,6 +310,7 @@ void ScreenService::tick(uint32_t now_ms) {
     settle_park(now_ms);
     if (!powered_) return;
     if (run_screen_test(now_ms)) return;
+    rest_rails(now_ms);
 
     if (change_ != Change::Wiped && !refresh_allowed()) {
         (void)panel_ready(now_ms);
@@ -391,6 +392,12 @@ ports::Refresh ScreenService::routine_refresh(bool redrive) {
 bool ScreenService::panel_ready(uint32_t now_ms) {
     panel_waiting_ = !context_.roles.display.ready(now_ms);
     return !panel_waiting_;
+}
+
+void ScreenService::rest_rails(uint32_t now_ms) {
+    if (settings_.panel_drive != ports::PanelDrive::Held || !presented_once_) return;
+    if (now_ms - last_present_ms_ < kRailsHoldMs || !panel_ready(now_ms)) return;
+    if (context_.roles.display.rest(now_ms)) panel_waiting_ = true;
 }
 
 void ScreenService::flash_alarm() {

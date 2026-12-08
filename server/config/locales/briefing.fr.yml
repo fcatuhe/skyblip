@@ -77,7 +77,7 @@ fr:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Écran"
-      panel_drive_hint: "Choisissez Toujours alimenté si l\u2019image pâlit après chaque mise à jour."
+      panel_drive_hint: "Choisissez Toujours alimenté si l\u2019image pâlit ou clignote après chaque mise à jour."
       panel_drive_names:
         standard: "Standard"
         held: "Toujours alimenté"

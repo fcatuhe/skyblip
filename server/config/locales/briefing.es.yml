@@ -77,7 +77,7 @@ es:
         nautical: "NM, kt"
         metric: "km, km/h"
       panel_drive: "Pantalla"
-      panel_drive_hint: "Elige Siempre alimentada si la imagen se desvanece tras cada actualización."
+      panel_drive_hint: "Elige Siempre alimentada si la imagen se desvanece o parpadea tras cada actualización."
       panel_drive_names:
         standard: "Estándar"
         held: "Siempre alimentada"

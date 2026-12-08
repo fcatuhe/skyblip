@@ -42,6 +42,7 @@ class ScreenService : public runtime::Service {
     static constexpr uint32_t kRenderPeriodMs = 1000;
     static constexpr uint32_t kPresentFloorMs = 1000;
     static constexpr uint32_t kRedriveAfterChangeMs = 10000;
+    static constexpr uint32_t kRailsHoldMs = 5000;
     static constexpr uint32_t kLockedRedrawWindowStartMs = 600;
     static constexpr uint32_t kLockedRedrawWindowEndMs = 800;
 
@@ -201,6 +202,7 @@ class ScreenService : public runtime::Service {
 
     bool answering() const { return prompt_ != common::Pending::None; }
     bool panel_ready(uint32_t now_ms);
+    void rest_rails(uint32_t now_ms);
     ports::Refresh routine_refresh(bool redrive);
     bool unit_activated();
 

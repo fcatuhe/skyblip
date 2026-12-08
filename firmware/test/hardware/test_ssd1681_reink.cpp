@@ -20,6 +20,18 @@ parts::Ssd1681Glass counted_frame(int counter) {
     return canvas;
 }
 
+constexpr parts::PanelId kFadingLot{
+    {0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00},
+    {0xCA, 0xFE, 0x00, 0x16, 0x81, 0x00, 0x00, 0x00, 0x00, 0x00},
+    true};
+
+parts::Ssd1681 fading_driver(models::Ssd1681& chip) {
+    parts::Ssd1681 driver = driver_for(chip);
+    driver.adopt(kFadingLot);
+    driver.begin();
+    return driver;
+}
+
 parts::Ssd1681 painted_driver(models::Ssd1681& chip) {
     parts::Ssd1681 driver = driver_for(chip);
     driver.begin();
@@ -88,12 +100,11 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "ssd1681: on the held drive, the first partial after the rails come up re-inks, and the "
-    "partials that find them up do not") {
+    "ssd1681: on a panel that fades unpowered, the first partial after the rails come up re-inks, "
+    "and the partials that find them up do not") {
     models::Ssd1681 chip;
-    parts::Ssd1681 driver = driver_for(chip);
+    parts::Ssd1681 driver = fading_driver(chip);
     driver.set_drive(ports::PanelDrive::Held);
-    driver.begin();
     driver.present(counted_frame(0), ports::Refresh::Full, 0);
     REQUIRE(driver.ready(parts::Ssd1681::kReadyAfterFullMs));
     REQUIRE_FALSE(chip.rails_on);
@@ -107,11 +118,28 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "ssd1681: on the held drive, a black wipe brings the rails up, so the page behind it needs no "
-    "re-ink") {
+    "ssd1681: on the standard drive, a panel that fades unpowered re-inks every partial, since "
+    "each one brings the rails up") {
     models::Ssd1681 chip;
-    parts::Ssd1681 driver = painted_driver(chip);
+    parts::Ssd1681 driver = fading_driver(chip);
+    driver.present(counted_frame(0), ports::Refresh::Full, 0);
+    REQUIRE(driver.ready(parts::Ssd1681::kReadyAfterFullMs));
+
+    uint32_t now_ms = 2000;
+    for (int partial = 1; partial <= 3; partial++, now_ms += 1000)
+        driver.present(counted_frame(partial), ports::Refresh::Partial, now_ms);
+
+    CHECK(chip.inverted_displays == std::vector<bool>{false, true, true, true});
+}
+
+TEST_CASE(
+    "ssd1681: on a panel that fades unpowered, a black wipe brings the rails up, so the page "
+    "behind it needs no re-ink") {
+    models::Ssd1681 chip;
+    parts::Ssd1681 driver = fading_driver(chip);
     driver.set_drive(ports::PanelDrive::Held);
+    driver.present(counted_frame(0), ports::Refresh::Full, 0);
+    REQUIRE(driver.ready(parts::Ssd1681::kReadyAfterFullMs));
     driver.paint_black(2000);
     REQUIRE(driver.ready(3000));
 
@@ -120,11 +148,37 @@ TEST_CASE(
     CHECK_FALSE(chip.inverted_displays.back());
 }
 
-TEST_CASE("ssd1681: on the standard drive, the partial after a full refresh is no re-ink") {
+TEST_CASE("ssd1681: a panel that holds its ink unpowered is never re-inked as its rails come up") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver = painted_driver(chip);
 
     driver.present(counted_frame(1), ports::Refresh::Partial, 2000);
+    REQUIRE(driver.ready(3000));
+    driver.set_drive(ports::PanelDrive::Held);
+    driver.present(counted_frame(2), ports::Refresh::Partial, 4000);
 
-    CHECK_FALSE(chip.inverted_displays.back());
+    CHECK(chip.inverted_displays == std::vector<bool>{false, false, false});
+}
+
+TEST_CASE(
+    "ssd1681: a rest takes down the rails the held drive left up, once, and the next partial on a "
+    "panel that fades unpowered re-inks") {
+    models::Ssd1681 chip;
+    parts::Ssd1681 driver = fading_driver(chip);
+    driver.set_drive(ports::PanelDrive::Held);
+    driver.present(counted_frame(0), ports::Refresh::Full, 0);
+    REQUIRE(driver.ready(parts::Ssd1681::kReadyAfterFullMs));
+    driver.present(counted_frame(1), ports::Refresh::Partial, 2000);
+
+    CHECK_FALSE(driver.rest(2100));
+    REQUIRE(driver.ready(3000));
+    REQUIRE(chip.rails_on);
+    CHECK(driver.rest(8000));
+    CHECK_FALSE(chip.rails_on);
+    REQUIRE(driver.ready(9000));
+    CHECK_FALSE(driver.rest(9000));
+
+    driver.present(counted_frame(2), ports::Refresh::Partial, 10000);
+    CHECK(chip.inverted_displays.back());
+    CHECK(chip.rails_on);
 }

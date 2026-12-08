@@ -55,7 +55,7 @@ void Ssd1681::present(const ui::Canvas& canvas, ports::Refresh mode, uint32_t no
     data(full ? kBorderFollowLut1 : kBorderVcom);
     const bool reink = !full && (mode == ports::Refresh::Redrive ||
                                  ++partials_since_reink_ >= kReinkPeriodPartials ||
-                                 (drive_ == ports::PanelDrive::Held && !rails_up_));
+                                 (fades_unpowered(panel_) && !rails_up_));
     if (full) {
         stage(canvas.data());
         write_bank(kWriteRamPrevious);
@@ -136,6 +136,12 @@ bool Ssd1681::ready(uint32_t now_ms) {
 uint32_t Ssd1681::ready_in_ms(uint32_t now_ms) const {
     const int32_t until_ms = static_cast<int32_t>(ready_at_ms_ - now_ms);
     return refreshing_ && until_ms > 0 ? static_cast<uint32_t>(until_ms) : 0;
+}
+
+bool Ssd1681::rest(uint32_t now_ms) {
+    if (refreshing_ || asleep_ || !rails_up_) return false;
+    activate(kSequenceRailsOff, false, now_ms, 0);
+    return true;
 }
 
 void Ssd1681::power_off() {
