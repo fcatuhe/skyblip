@@ -12,6 +12,7 @@ module Capture::Scores
   included do
     normalizes :observations, with: ->(observations) { Capture::Scores.with_single_line_breaks(observations) }
     validate :scores_name_screen_variants, :observations_answer_screen_questions
+    after_update_commit :announce_answers, if: -> { saved_change_to_scores? || saved_change_to_observations? }
   end
 
   def self.with_single_line_breaks(observations)
@@ -24,7 +25,15 @@ module Capture::Scores
     end
   end
 
+  def answer(scores:, observations:)
+    update({ scores:, observations: }.compact)
+  end
+
   private
+    def announce_answers
+      Rails.event.notify "capture.answered", device:, capture_id: id, scores:, observations:
+    end
+
     def scores_name_screen_variants
       if scores && !screen_profile?
         errors.add(:scores, :screen_only)

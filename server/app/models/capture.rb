@@ -11,6 +11,7 @@ class Capture < CapturesRecord
   validates :browser, format: { with: BROWSER }, allow_nil: true
   validates :bytes, numericality: { less_than_or_equal_to: MAX_BYTES }
   validate :reads_as_a_session
+  validates :session, uniqueness: { scope: %i[device browser] }, on: :create, if: :browser?
 
   before_validation :measure, on: :create
   before_create :keep, :name_panel
@@ -23,6 +24,12 @@ class Capture < CapturesRecord
   def self.prune = expired.in_batches.delete_all
 
   def filename = "#{device}-#{session}.ndjson.gz"
+
+  def sent_before
+    if errors.attribute_names == [ :session ] && errors.of_kind?(:session, :taken)
+      Capture.find_by(device:, session:, browser:, profile:)
+    end
+  end
 
   def download(by:)
     Rails.event.notify("capture.downloaded", by_id: by.id, capture_id: id, device:)

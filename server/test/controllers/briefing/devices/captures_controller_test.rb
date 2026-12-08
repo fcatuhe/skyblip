@@ -38,6 +38,40 @@ class Briefing::Devices::CapturesControllerTest < ActionDispatch::IntegrationTes
                                "reference" => "darker", "note" => "The numbers never showed." } }, Capture.sole.observations)
   end
 
+  # The briefing sends a screen test the moment the Go ends it, before the pilot answers, so a page lost after that loses no capture.
+  test "the answers sent after a screen test land on the capture the same browser sent, and a send without answers keeps them" do
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", body: gzipped(capture_body(profile: "screen")) } }, headers: { "X-Briefing-Browser" => "01AZ018Z" }
+    assert_response :created
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", scores: { stock: "gone" }, observations: { stock: { first: "faint" } },
+        body: gzipped(capture_body(profile: "screen")) } }, headers: { "X-Briefing-Browser" => "01AZ018Z" }
+    assert_response :ok
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", body: gzipped(capture_body(profile: "screen")) } }, headers: { "X-Briefing-Browser" => "01AZ018Z" }
+    assert_response :ok
+
+    capture = Capture.sole
+    assert_equal [ { "stock" => "gone" }, { "stock" => { "first" => "faint" } } ], [ capture.scores, capture.observations ]
+  end
+
+  test "another browser sending the same session keeps a capture of its own, and answers it cannot give are refused" do
+    2.times do |index|
+      post briefing_device_captures_path(device_slug: "go-00012a"),
+        params: { capture: { profile: "screen", scores: { stock: "grey" }, body: gzipped(capture_body(profile: "screen")) } },
+        headers: { "X-Briefing-Browser" => [ "01AZ018Z", "02BY029Y" ][index] }
+      assert_response :created
+    end
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", scores: { stock: "pink" }, body: gzipped(capture_body(profile: "screen")) } },
+      headers: { "X-Briefing-Browser" => "01AZ018Z" }
+    assert_response :unprocessable_content
+    assert_equal [ { "stock" => "grey" } ] * 2, Capture.order(:id).map(&:scores)
+  end
+
   test "a body that is no capture session is refused, and nothing is kept" do
     post briefing_device_captures_path(device_slug: "go-00012a"),
       params: { capture: { profile: "full", body: gzipped("not a capture") } }
