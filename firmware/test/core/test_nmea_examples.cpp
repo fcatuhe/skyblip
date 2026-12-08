@@ -32,8 +32,9 @@ std::string line(const char* buffer, int written) { return std::string(buffer, w
 
 }
 
-// The examples on skyblip.eu/navigation-apps/developers are these lines: change both together.
-TEST_CASE("nmea: the pass the developers page shows comes out of the formatters") {
+TEST_CASE(
+    "nmea: the example pass skyblip.eu/navigation-apps/developers shows comes out of the "
+    "formatters") {
     const model::Ownship own = own_in_flight();
     char buffer[128];
 

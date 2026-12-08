@@ -29,7 +29,6 @@ TEST_CASE("nmea: checksum appended correctly") {
     CHECK(sentence.substr(sentence.size() - 2) == "\r\n");
 }
 
-// Garmin's field 3 reads 2 for a user altitude and 3 for a GPS altitude, and FLARM only sends 2.
 TEST_CASE("nmea: PGRMZ marks its altitude barometric, as FLARM does, with a fix or without") {
     char buffer[128];
     int written = format_pgrmz(buffer, sizeof(buffer), 3500);
