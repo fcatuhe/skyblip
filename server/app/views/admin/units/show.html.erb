@@ -103,7 +103,7 @@
           <tr>
             <th class="mono"><%= unit_version(firmware) %></th>
             <td><%= unit_build(firmware) %></td>
-            <td><%= firmware.bootloader %></td>
+            <td><%= firmware.bootloader || "not read" %></td>
             <td><%= firmware.variant %></td>
             <td><%= firmware_source(firmware) %></td>
             <td class="mono"><%= firmware.from_version %></td>

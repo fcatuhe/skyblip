@@ -3,18 +3,14 @@ module UnitsHelper
   FIRMWARE_SOURCES = { "read" => "reported by a browser", "installed" => "installed from the briefing app", "attested" => "signed by the unit" }.freeze
 
   def unit_build(record)
-    if record.try(:track)
-      record.track
-    else
-      case record&.release
-      when true then "release"
-      when false then "development"
-      end
+    case record
+    when Unit::Firmware then record.track || "not read"
+    when Unit::Key then record.release ? "release" : "development"
     end
   end
 
   def unit_version(record)
-    if unit_build(record) == "release" && (triple = record.version.to_s[/\A(\d+\.\d+\.\d+)(?:[.+]\d+)?\z/, 1])
+    if record.try(:track_release?) && (triple = record.version.to_s[/\A(\d+\.\d+\.\d+)(?:[.+]\d+)?\z/, 1])
       "v#{triple}"
     else
       record&.version
