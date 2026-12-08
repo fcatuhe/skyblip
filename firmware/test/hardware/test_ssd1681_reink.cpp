@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <vector>
 
 #include "doctest/doctest.h"
 #include "hardware/parts/ssd1681/model.h"
@@ -84,4 +85,46 @@ TEST_CASE(
     REQUIRE(product.size() == 30);
     CHECK(std::count(product.begin(), product.end(), true) == 1);
     CHECK(product.back());
+}
+
+TEST_CASE(
+    "ssd1681: on the held drive, the first partial after the rails come up re-inks, and the "
+    "partials that find them up do not") {
+    models::Ssd1681 chip;
+    parts::Ssd1681 driver = driver_for(chip);
+    driver.set_drive(ports::PanelDrive::Held);
+    driver.begin();
+    driver.present(counted_frame(0), ports::Refresh::Full, 0);
+    REQUIRE(driver.ready(parts::Ssd1681::kReadyAfterFullMs));
+    REQUIRE_FALSE(chip.rails_on);
+
+    uint32_t now_ms = 2000;
+    for (int partial = 1; partial <= 3; partial++, now_ms += 1000)
+        driver.present(counted_frame(partial), ports::Refresh::Partial, now_ms);
+
+    CHECK(chip.inverted_displays == std::vector<bool>{false, true, false, false});
+    CHECK(chip.rails_on);
+}
+
+TEST_CASE(
+    "ssd1681: on the held drive, a black wipe brings the rails up, so the page behind it needs no "
+    "re-ink") {
+    models::Ssd1681 chip;
+    parts::Ssd1681 driver = painted_driver(chip);
+    driver.set_drive(ports::PanelDrive::Held);
+    driver.paint_black(2000);
+    REQUIRE(driver.ready(3000));
+
+    driver.present(counted_frame(1), ports::Refresh::Partial, 4000);
+
+    CHECK_FALSE(chip.inverted_displays.back());
+}
+
+TEST_CASE("ssd1681: on the standard drive, the partial after a full refresh is no re-ink") {
+    models::Ssd1681 chip;
+    parts::Ssd1681 driver = painted_driver(chip);
+
+    driver.present(counted_frame(1), ports::Refresh::Partial, 2000);
+
+    CHECK_FALSE(chip.inverted_displays.back());
 }

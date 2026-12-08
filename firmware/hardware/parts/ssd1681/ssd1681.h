@@ -160,6 +160,7 @@ class Ssd1681 : public ports::Display {
     bool transfer_failed_{false};
     bool refreshing_{false};
     bool partial_refresh_{false};
+    bool rails_up_{false};
     int partials_since_reink_{0};
     ports::PanelDrive drive_{ports::PanelDrive::Standard};
     PanelId panel_id_{};
