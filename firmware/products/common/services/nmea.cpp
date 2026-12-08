@@ -158,6 +158,7 @@ void NmeaService::emit_ownship() {
     if (solution == nullptr) return;
     write(sentence_, protocol::format_gprmc(sentence_, sizeof(sentence_), *solution));
     write(sentence_, protocol::format_gpgga(sentence_, sizeof(sentence_), *solution));
+    write(sentence_, protocol::format_gpgsa(sentence_, sizeof(sentence_), *solution));
     if (solution == &context_.state.own_second) sent_second_s_ = solution->utc_s;
     sent_solution_ = true;
     sent_utc_s_ = solution->utc_s;

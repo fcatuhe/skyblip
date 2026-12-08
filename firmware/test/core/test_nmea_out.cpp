@@ -39,6 +39,24 @@ TEST_CASE("nmea: PGRMZ marks its altitude barometric, as FLARM does, with a fix 
     CHECK(std::string(buffer, written).rfind("$PGRMZ,-646,F,2*", 0) == 0);
 }
 
+TEST_CASE("nmea: GPGSA tells a 3D fix, a 2D fix and no fix apart, with their DOPs") {
+    auto own = own_at(481000000, 81000000, 1000);
+    own.hdop_e2 = 90;
+    own.vdop_e2 = 120;
+    char buffer[128];
+    int written = format_gpgsa(buffer, sizeof(buffer), own);
+    CHECK(std::string(buffer, written) == "$GPGSA,A,3,,,,,,,,,,,,,1.50,0.90,1.20*0C\r\n");
+
+    own.vdop_e2 = 0;
+    own.altitude_hae_valid = false;
+    written = format_gpgsa(buffer, sizeof(buffer), own);
+    CHECK(std::string(buffer, written) == "$GPGSA,A,2,,,,,,,,,,,,,,0.90,*0A\r\n");
+
+    own.fix_valid = false;
+    written = format_gpgsa(buffer, sizeof(buffer), own);
+    CHECK(std::string(buffer, written) == "$GPGSA,A,1,,,,,,,,,,,,,,,*1E\r\n");
+}
+
 TEST_CASE("nmea: PFLAA rounds a sinking target's climb to the nearest tenth, as a climbing one's") {
     const auto own = own_at(481000000, 81000000, 1000);
     auto target = heard(model::Source::AdslDirect, 481100000, 81100000, 1500);

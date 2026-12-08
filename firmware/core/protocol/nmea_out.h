@@ -70,6 +70,7 @@ int format_lk8ex1(char* out, size_t capacity, const Lk8Ex1& reading);
 
 int format_gprmc(char* out, size_t capacity, const model::Ownship& own);
 int format_gpgga(char* out, size_t capacity, const model::Ownship& own);
+int format_gpgsa(char* out, size_t capacity, const model::Ownship& own);
 
 }
 

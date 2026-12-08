@@ -115,7 +115,7 @@ TEST_CASE("nmea: a unit whose barometer went quiet still tells the tablet about 
     CHECK(int(rig.state().power.battery.percent) == 21);
 }
 
-TEST_CASE("nmea: GPRMC/GPGGA give a panel-mounted tablet the position it has no GNSS for") {
+TEST_CASE("nmea: GPRMC, GPGGA and GPGSA give a panel-mounted tablet the fix it has no GNSS for") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     fly(rig, 3);
@@ -124,10 +124,14 @@ TEST_CASE("nmea: GPRMC/GPGGA give a panel-mounted tablet the position it has no 
     REQUIRE(rig.state().own.fix_valid);
     REQUIRE(rig.state().own.utc_valid);
 
-    std::string rmc, gga;
+    std::string rmc, gga, gsa, after_gga;
+    std::string previous;
     for (const std::string& sentence : sentences(rig)) {
         if (sentence.rfind("$GPRMC,", 0) == 0) rmc = sentence;
         if (sentence.rfind("$GPGGA,", 0) == 0) gga = sentence;
+        if (sentence.rfind("$GPGSA,", 0) == 0) gsa = sentence;
+        if (previous.rfind("$GPGGA,", 0) == 0) after_gga = sentence;
+        previous = sentence;
     }
     REQUIRE_FALSE(rmc.empty());
     REQUIRE_FALSE(gga.empty());
@@ -145,9 +149,15 @@ TEST_CASE("nmea: GPRMC/GPGGA give a panel-mounted tablet the position it has no 
     CHECK(gga_fields[6] == "1");
     CHECK(std::stoi(gga_fields[7]) > 0);
 
+    REQUIRE_FALSE(gsa.empty());
+    CHECK(after_gga == gsa);
+    CHECK(checksum_ok(gsa));
+    CHECK(fields(gsa)[2] == "3");
+
     rig.platform.link().clear();
     fly(rig, 2);
     CHECK(count_of(rig, "$GPRMC") >= 2);
     CHECK(count_of(rig, "$GPGGA") >= 2);
     CHECK(count_of(rig, "$GPRMC") == count_of(rig, "$PFLAU"));
+    CHECK(count_of(rig, "$GPGSA") == count_of(rig, "$GPRMC"));
 }

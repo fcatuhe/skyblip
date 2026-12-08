@@ -335,4 +335,23 @@ int format_gpgga(char* out, size_t capacity, const model::Ownship& own) {
     return deliver(out, capacity, sentence, written);
 }
 
+int format_gpgsa(char* out, size_t capacity, const model::Ownship& own) {
+    constexpr int kSatelliteFields = 12;
+    char sentence[kScratchBytes];
+    int written = 0;
+    written += format_string(sentence + written, "$GPGSA,A,");
+    const bool three_dimensional = own.fix_valid && own.altitude_hae_valid;
+    sentence[written++] = !own.fix_valid ? '1' : three_dimensional ? '3' : '2';
+    for (int field = 0; field < kSatelliteFields; field++) sentence[written++] = ',';
+    sentence[written++] = ',';
+    if (three_dimensional)
+        written +=
+            format_unsigned(sentence + written, wire::hypotenuse(own.hdop_e2, own.vdop_e2), 3, 2);
+    sentence[written++] = ',';
+    if (own.fix_valid) written += format_unsigned(sentence + written, own.hdop_e2, 3, 2);
+    sentence[written++] = ',';
+    if (three_dimensional) written += format_unsigned(sentence + written, own.vdop_e2, 3, 2);
+    return deliver(out, capacity, sentence, written);
+}
+
 }

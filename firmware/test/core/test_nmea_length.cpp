@@ -103,6 +103,9 @@ TEST_CASE("nmea: every formatter writes nothing into a buffer too small for its 
         [](char* out, size_t capacity, const model::Ownship& ship,
            const model::AircraftObservation&,
            const Lk8Ex1&) { return format_gpgga(out, capacity, ship); },
+        [](char* out, size_t capacity, const model::Ownship& ship,
+           const model::AircraftObservation&,
+           const Lk8Ex1&) { return format_gpgsa(out, capacity, ship); },
     };
 
     for (const Formatter format : formatters) {
