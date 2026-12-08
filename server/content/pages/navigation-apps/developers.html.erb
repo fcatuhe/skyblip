@@ -1,0 +1,131 @@
+---
+title: "What skyBlip sends to navigation apps"
+nav_title: For app developers
+description: "The Bluetooth services, NMEA sentences, timing and fields a skyBlip Go, Bravo or Tango sends, for the developers of navigation apps."
+updated_on: "2026-12-08"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "navigation-apps", label_type: :nav, class: "cta" %></p>
+  <h1>What a Go, a Bravo or a Tango sends to your app</h1>
+  <p class="lede">Each device sends its traffic and its own position over Bluetooth Low Energy, as a FLARM data port stream of NMEA 0183 sentences. This page describes firmware 0.8.3 for the developers of navigation apps.</p>
+  <p>If your app needs a sentence we do not send, reads a field differently, or needs something else from the device, write to <%= mail_to Rails.configuration.x.contact_email %>. We change the firmware to work with the apps pilots fly with.</p>
+</section>
+
+<section>
+  <h2 class="kicker">The devices</h2>
+  <h3>Every device has its own GNSS receiver and a barometer.</h3>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Device</th><th>Hardware</th><th>Traffic it sends</th><th>Barometer</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Go and Go+</th><td>LilyGO T-Echo and T-Echo Plus</td><td>ADS-L and FLARM</td><td>Bosch BME280</td></tr>
+        <tr><th>Bravo</th><td>Seeed SenseCAP MeshTracker X1</td><td>ADS-B, and one Mode S aircraft with no position</td><td>SPA06</td></tr>
+        <tr><th>Tango</th><td>A Go or Go+ paired with a Bravo. The app connects to the Go</td><td>ADS-L, FLARM, ADS-B, and one Mode S aircraft with no position</td><td>The Go&rsquo;s BME280</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A Go broadcasts its own position in ADS-L. A Bravo transmits nothing. Neither device has Wi-Fi, so neither sends GDL&nbsp;90.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Bluetooth</h2>
+  <h3>Connect without pairing and subscribe to one of two serial services.</h3>
+  <p>The device advertises its name, the Nordic UART service and the HM-10 service. A Go is named after its 24-bit aircraft address, as <code>skyBlip Go 00012A</code> or <code>skyBlip Go+ 00012A</code>. A Bravo is named after its Bluetooth tag, as <code>skyBlip Bravo 3F2A</code>.</p>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Service</th><th>The device notifies on</th><th>The app may write on</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Nordic UART <code>6E400001-B5A3-F393-E0A9-E50E24DCCA9E</code></th><td><code>6E400003</code></td><td><code>6E400002</code></td></tr>
+        <tr><th>HM-10 <code>FFE0</code></th><td><code>FFE1</code></td><td><code>FFE1</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>Both services carry the same byte stream. Subscribe to one.</li>
+    <li>The device needs no pairing, bonding or PIN. Connect and enable notifications.</li>
+    <li>Three connections receive the stream at once. In a Tango, the Bravo takes one of the Go&rsquo;s three, which leaves two for apps. The device stops advertising while it is full.</li>
+    <li>The device fills each notification up to the smallest ATT payload among its connections, the MTU minus 3 bytes, from 20 to 244 bytes. Notification boundaries are not sentence boundaries. Reassemble lines on CR LF.</li>
+    <li>The device accepts writes on <code>6E400002</code> and <code>FFE1</code> and discards them. It answers no <code>$PFLAC</code>, <code>$PFLAV</code> or other request.</li>
+    <li>A third service carries settings, updates and flight logs for our own apps. Your app can ignore it.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Timing</h2>
+  <h3>The device sends one pass of sentences per GNSS second.</h3>
+  <p>A pass starts shortly after each new GNSS solution. It waits up to 100&nbsp;ms while the Go&rsquo;s radio transmits, and two passes are at least 500&nbsp;ms apart. Each pass sends the sentences in this order. This example is a Go in flight with two aircraft in range and a Bravo paired.</p>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Sentence</th><th>Example</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Status and nearest traffic</th><td><code>$PFLAU,2,1,2,1,0,122,0,500,1338,DD8F12*3E</code></td></tr>
+        <tr><th>Own position</th><td><code>$GPRMC,101507.25,A,4851.3200,N,00221.0500,E,85.3,272,081226,,,A*7E</code></td></tr>
+        <tr><th>Own fix and altitude</th><td><code>$GPGGA,101507.25,4851.3200,N,00221.0500,E,1,09,0.90,512,M,47,M,,*51</code></td></tr>
+        <tr><th>Own pressure altitude</th><td><code>$PGRMZ,1572,F,3*0A</code></td></tr>
+        <tr><th>Barometer, vertical speed and battery</th><td><code>$LK8EX1,95700,479,120,14,1072*0C</code></td></tr>
+        <tr><th>An ADS-L aircraft</th><td><code>$PFLAA,0,1113,743,500,2,DD8F12!D-KXYZ,90,,62,5.0,1*41</code></td></tr>
+        <tr><th>An ADS-B aircraft</th><td><code>$PFLAA,0,-2950,1840,-150,1,3C6586!DLH4AB,90,,62,5.0,9,0,1,-87*7B</code></td></tr>
+        <tr><th>A Mode S aircraft with no position</th><td><code>$PFLAA,0,7408,,152,1,3A0001,,,,,0,0,6,*23</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>The device keeps up to 48 aircraft. A pass sends at most 10 <code>$PFLAA</code> with a position, and the next pass resumes where it stopped, so every aircraft is sent at least once every 5&nbsp;s.</li>
+    <li>Each position is projected from the aircraft&rsquo;s last report to the time of the pass.</li>
+    <li>Without a GNSS fix, the device sends no <code>$PFLAA</code>.</li>
+    <li>Before its receiver knows UTC, the device sends no <code>$GPRMC</code> or <code>$GPGGA</code>. With UTC and no fix, it sends both with the time and no position. Each <code>$GPRMC</code> names a second the app has not read before.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">The fields</h2>
+  <h3>The sentences follow FLARM&rsquo;s data port document, with these choices.</h3>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Sentence</th><th>What the device puts in it</th></tr>
+      </thead>
+      <tbody>
+        <tr><th><code>$PFLAU</code></th><td>RX counts the aircraft with a position. TX is 1 while a Go broadcasts ADS-L, and always 0 on a Bravo. GPS is 0 without a fix, 1 on the ground and 2 otherwise. Power is always 1. The rest describes the aircraft with the highest alarm level, then the nearest: bearing relative to own track from -180 to 180, alarm type 2 with an alarm and 0 without, relative vertical and distance in metres, and its address. With no aircraft, those fields are empty and the alarm type is 0.</td></tr>
+        <tr><th><code>$GPRMC</code></th><td>Talker <code>GP</code>. Time with hundredths when the solution is not on a whole second. Latitude and longitude in degrees and minutes to 4 decimals. Ground speed in knots to 1 decimal, true track in whole degrees, no magnetic variation, mode <code>A</code>, or <code>N</code> without a fix.</td></tr>
+        <tr><th><code>$GPGGA</code></th><td>Talker <code>GP</code>. Quality 1 with a fix and 0 without, the satellites in use, HDOP to 2 decimals, altitude above mean sea level and geoid separation in whole metres.</td></tr>
+        <tr><th><code>$PGRMZ</code></th><td>Pressure altitude on 1013.25&nbsp;hPa in whole feet, from the device&rsquo;s barometer. The third field is 3 with a GNSS fix and 1 without. Not sent while the barometer is silent.</td></tr>
+        <tr><th><code>$LK8EX1</code></th><td>Pressure in pascals, pressure altitude in metres, vertical speed in cm/s, temperature in &deg;C, and battery as 1000 plus the percentage. An unknown value is sent as 999999, 99999, 9999, 99 or 999, in that order.</td></tr>
+        <tr><th><code>$PFLAA</code> with a position</th><td>Alarm level 0 or 1. Relative north, east and vertical in metres. ID type 1 for an ICAO address, 2 for any other address, such as a FLARM ID or a self-assigned ADS-L address. The address in 6 hex digits, followed by <code>!</code> and the callsign when the device knows it. Track in whole degrees, empty on the ground. Turn rate empty. Ground speed in whole m/s. Climb rate in m/s to 1 decimal, 0 when unknown. Aircraft type in hex, from the category the aircraft broadcasts. ADS-B aircraft add no-track 0, source 1 and RSSI in dBm, empty when unknown. ADS-L and FLARM aircraft end after the aircraft type. For an aircraft that asks not to be tracked, the callsign is left out and the climb rate is 0 unless it raises an alarm.</td></tr>
+        <tr><th><code>$PFLAA</code> with no position</th><td>A Mode S aircraft, sent as a PowerFLARM sends a non-directional target. Alarm level 0. Relative north is always 7408&nbsp;m, 4&nbsp;NM, and relative east is empty: the real distance is unknown and can be much shorter. Relative vertical from the two pressure altitudes. ID type 1 and the ICAO address. Aircraft type 0, no-track 0, source 6. Only the aircraft nearest your altitude within 610&nbsp;m, 2,000&nbsp;ft, at most one per pass.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Altitude and alarms</h2>
+  <h3>The device compares GNSS heights first, then pressure altitudes.</h3>
+  <p>The relative vertical of an aircraft is the difference of the two GNSS heights when the device knows both. Otherwise it is the difference of the two pressure altitudes. Most ADS-B and Mode S aircraft report only pressure altitude, so every device carries a barometer. An aircraft with no relative vertical is not sent.</p>
+  <p>The device raises alarm level 1 when an aircraft is within 3&nbsp;km and within 300&nbsp;m vertically, or within 3&nbsp;km with no relative vertical. It never sends level 2 or 3. Your app can apply its own collision logic to the positions instead.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Not sent</h2>
+  <h3>Tell us if your app needs one of these.</h3>
+  <ul>
+    <li><code>$GPGSA</code> and <code>$GPGSV</code>, the fix type and the satellites in view.</li>
+    <li><code>$PFLAE</code>, <code>$PFLAV</code> and <code>$PFLAO</code>, FLARM&rsquo;s self-test, version and alert zone sentences.</li>
+    <li>GDL&nbsp;90 and any output over Wi-Fi.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Write to us</h2>
+  <h3>Send us what your app expects.</h3>
+  <p>Write to <%= mail_to Rails.configuration.x.contact_email %> with your app, the sentences and fields it reads, and what it needs from the device. A capture of the stream from your test helps. We can send you one recorded from a Go, a Bravo or a Tango. You can also <a href="https://github.com/fcatuhe/skyblip/issues">open an issue on GitHub</a>.</p>
+  <p>The firmware is open source. The sentences are written in <a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/core/protocol/nmea_out.cpp"><code>nmea_out.cpp</code></a>, sent in <a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/products/common/services/nmea.cpp"><code>nmea.cpp</code></a>, and the Bluetooth services are declared in <a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/hardware/platform/zephyr/link_gatt.cpp"><code>link_gatt.cpp</code></a>. The field definitions follow FLARM&rsquo;s <a href="https://www.flarm.com/wp-content/uploads/2024/04/FTD-012-Data-Port-Interface-Control-Document-ICD.pdf">Data Port Interface Control Document</a>, FTD-012 version 1.1.</p>
+  <p>skyBlip Go and Bravo are uncertified aids to lookout.</p>
+</section>
