@@ -38,7 +38,6 @@ class Briefing::Devices::CapturesControllerTest < ActionDispatch::IntegrationTes
                                "reference" => "darker", "note" => "The numbers never showed." } }, Capture.sole.observations)
   end
 
-  # The briefing sends a screen test the moment the Go ends it, before the pilot answers, so a page lost after that loses no capture.
   test "the answers sent after a screen test land on the capture the same browser sent, and a send without answers keeps them" do
     post briefing_device_captures_path(device_slug: "go-00012a"),
       params: { capture: { profile: "screen", body: gzipped(capture_body(profile: "screen")) } }, headers: { "X-Briefing-Browser" => "01AZ018Z" }

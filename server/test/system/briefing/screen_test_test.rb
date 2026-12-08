@@ -168,7 +168,6 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     end
   end
 
-  # A pilot whose phone dropped 27 s after the test ended, and who reloaded after each stop, sent none of his six tests.
   test "a Go holding a screen test this page never watched sends it on connect, and asks the ways it showed, answers kept across a reload" do
     in_range a_go(diagnostics: [ { session: 1_785_628_800, records: ALARM_AT_SPLIT, closed: true } ])
     on_the_shelf do
