@@ -18,7 +18,7 @@ class Content::EtVoilaTest < ActionDispatch::IntegrationTest
 
   test "the two clicks page opens on the visitor's country, with the country names kept for screen readers" do
     with_geolite_place("DE") do
-      get "/fr/simple-comme-bonjour", headers: { "REMOTE_ADDR" => "203.0.113.8" }
+      get "/fr/et-voila", headers: { "REMOTE_ADDR" => "203.0.113.8" }
 
       assert_select ".click .country-tabs input[checked][value=de]"
       assert_select ".click .country-tabs label[title=Allemagne] .visually-hidden", text: "Allemagne"
