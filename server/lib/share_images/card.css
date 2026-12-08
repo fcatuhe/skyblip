@@ -40,6 +40,35 @@
     margin-block-start: var(--space-l);
   }
 
+  .card-clicks {
+    display: flex;
+    gap: var(--space-2xl);
+    margin: var(--space-2xl) 0 var(--space-m);
+    padding: 0;
+    list-style: none;
+    counter-reset: click;
+  }
+  .card-clicks li {
+    counter-increment: click;
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+  .card-clicks li::before {
+    content: counter(click);
+    display: grid;
+    place-items: center;
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    border-radius: 50%;
+    background: var(--blip);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 3rem;
+  }
+  .card-clicks .click-icon { block-size: 6rem; inline-size: auto; }
+
   .card-photos {
     margin: 0;
     display: flex;

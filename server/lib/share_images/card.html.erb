@@ -2,14 +2,22 @@
 <html lang="<%= I18n.locale %>">
   <head>
     <meta charset="utf-8">
-    <%= stylesheet_link_tag "reset", "_global", "base", "wordmark", "features", "products" %>
+    <%= stylesheet_link_tag "reset", "_global", "base", "wordmark", "features", "products", "clicks" %>
     <link rel="stylesheet" href="/card.css">
   </head>
   <body class="card">
     <div class="card-words">
       <%= render "layouts/wordmark", css: "card-wordmark" %>
-      <p class="card-name"><%= card[:name] %></p>
-      <p class="card-protocols"><%= card[:protocols] %></p>
+      <% if card[:clicks] %>
+        <ol class="card-clicks">
+          <% card[:clicks].each do |icon| %>
+            <li><%= render "shared/click_icon", icon: %></li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="card-name"><%= card[:name] %></p>
+        <p class="card-protocols"><%= card[:protocols] %></p>
+      <% end %>
       <p class="card-site">skyblip.eu</p>
     </div>
     <div class="card-art">

@@ -1,0 +1,16 @@
+<%# locals: (icon:, label: nil, css: nil) %>
+<%= tag.svg class: token_list("click-icon", "click-icon--#{icon}", css), viewBox: "0 0 120 80", role: (label ? "img" : nil), aria: { label:, hidden: label.nil? } do %>
+  <% case icon %>
+  <% when :cart %>
+    <path d="M14 14 H30 L44 54 H94 L106 24 H36"/>
+    <circle cx="52" cy="66" r="6"/>
+    <circle cx="86" cy="66" r="6"/>
+  <% when :plug %>
+    <rect x="6" y="14" width="56" height="38" rx="3"/>
+    <path d="M0 60 H68"/>
+    <path class="click-icon-cable" d="M62 46 C80 46 82 66 96 66"/>
+    <rect x="94" y="30" width="22" height="42" rx="5"/>
+    <path d="M105 30 V8"/>
+    <rect class="click-icon-screen" x="99" y="38" width="12" height="12" rx="1"/>
+  <% end %>
+<% end %>
