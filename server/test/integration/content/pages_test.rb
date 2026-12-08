@@ -61,8 +61,7 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Scanners ask for /.env and /.git-credentials, and the homepage answered them 200
-  test "the homepage takes no extension" do
+  test "the homepage takes no extension, so a scan for /.env gets a 404" do
     %w[/.env /.htpasswd /.json /.md /fr.env].each do |path|
       assert_raises(ActionController::RoutingError, path) do
         Rails.application.routes.recognize_path(path, method: :get)
