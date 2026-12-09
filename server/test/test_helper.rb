@@ -7,10 +7,16 @@ require_relative "test_helpers/connecting_agents"
 require_relative "test_helpers/configuring"
 require_relative "test_helpers/caching"
 require_relative "test_helpers/capture_bodies"
+require_relative "test_helpers/published_page_assertions"
 require "webmock/minitest"
 require "vcr"
 
 require_relative "test_helpers/vcr_config"
+
+if %w[EVENT_PROF TEST_MEM_PROF TAG_PROF FDOC SAMPLE SAMPLE_GROUPS TEST_PROF_REPORT TPS_PROF].any? { ENV[it].present? }
+  require "test_prof"
+  Minitest.load :test_prof
+end
 
 module ActiveSupport
   class TestCase

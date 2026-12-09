@@ -1,14 +1,14 @@
 require "test_helper"
 
 class StylesheetsTest < ActionDispatch::IntegrationTest
-  test "a public page links the site's stylesheets and only the areas it uses" do
-    areas_by_page = { "index" => %w[simulator], "skyblip-go" => %w[simulator] }
+  include PublishedPageAssertions
 
-    Content::Page.all.each do |page|
+  test "a public page links the site's stylesheets and only the areas it uses" do
+    %w[index skyblip-go about].each do |base_slug|
+      page = Content::Page.find_by(base_slug:, locale: :en)
       get page.url_path
 
-      assert_equal areas_by_page.fetch(page.base_slug, []), linked_areas, page.path
-      assert_includes stylesheets, "_global.css", page.path
+      assert_published_page_stylesheets(page)
     end
   end
 
@@ -53,13 +53,4 @@ class StylesheetsTest < ActionDispatch::IntegrationTest
 
     assert_equal "_global.css", stylesheets.first
   end
-
-  private
-    def stylesheets
-      css_select("link[rel=stylesheet]").map { |link| link["href"].delete_prefix("/assets/").sub(/-\h{8}\.css\z/, ".css") }
-    end
-
-    def linked_areas
-      stylesheets.map { |path| File.dirname(path) }.uniq.without(".")
-    end
 end

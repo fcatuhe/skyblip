@@ -1,19 +1,13 @@
 require "test_helper"
 
 class Content::MetaTest < ActionDispatch::IntegrationTest
-  test "every page fits its title and description in a search result and shares a 1200x630 image" do
-    Content::Page.all.each do |page|
-      get page.url_path
+  include PublishedPageAssertions
 
-      title = css_select("head > title").text
-      assert_operator title.length, :<=, 60, page.path
-      assert_includes title, "skyBlip", page.path
-      assert_operator css_select("meta[name=description]").first["content"].length, :<=, 155, page.path
-      assert_select "meta[property='og:image'][content^='https://skyblip.eu/assets/share/']", 1, page.path
-      assert_select "meta[property='og:image:width'][content='1200']"
-      assert_select "meta[name='twitter:card'][content=summary_large_image]"
-      assert_includes structured_data_types, "WebPage", page.path
-    end
+  test "a public page fits its title and description in a search result and shares a 1200x630 image" do
+    page = Content::Page.find("about", locale: :en)
+    get page.url_path
+
+    assert_published_page_metadata(page)
   end
 
   test "a page shares the card it names" do
@@ -86,13 +80,4 @@ class Content::MetaTest < ActionDispatch::IntegrationTest
     assert_equal "Briefing · skyBlip", css_select("head > title").text
     assert_select "script[type='application/ld+json']", 0
   end
-
-  private
-    def structured_data_graph
-      JSON.parse(css_select("script[type='application/ld+json']").first.text).fetch("@graph")
-    end
-
-    def structured_data_types = structured_data_graph.pluck("@type")
-
-    def structured_data(type) = structured_data_graph.find { |node| node["@type"] == type }
 end

@@ -1,14 +1,19 @@
 require "test_helper"
 
 class Content::AgentsTest < ActionDispatch::IntegrationTest
-  test "every page answers in Markdown at its .md address, naming its HTML as canonical" do
-    Content::Page.all.each do |page|
-      get page.markdown_path
+  I18n.available_locales.each do |locale|
+    test "every #{locale} page answers in Markdown at its .md address, naming its HTML as canonical" do
+      pages = Content::Page.all.select { it.locale == locale }
+      assert_not_empty pages
 
-      assert_response :success, page.markdown_path
-      assert_equal "text/markdown", response.media_type
-      assert_match(/^# \S/, response.body, page.markdown_path)
-      assert_equal %(<#{Content.canonical_url(page.url_path)}>; rel="canonical", <#{page.url_path}>; rel="alternate"; type="text/html"), response.headers["Link"]
+      pages.each do |page|
+        get page.markdown_path
+
+        assert_response :success, page.markdown_path
+        assert_equal "text/markdown", response.media_type
+        assert_match(/^# \S/, response.body, page.markdown_path)
+        assert_equal %(<#{Content.canonical_url(page.url_path)}>; rel="canonical", <#{page.url_path}>; rel="alternate"; type="text/html"), response.headers["Link"]
+      end
     end
   end
 

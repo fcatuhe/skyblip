@@ -24,18 +24,24 @@ test:
   primary:
     <<: *default
     database: storage/test.sqlite3
+    pragmas: &test_pragmas
+      synchronous: "off"
+      temp_store: "memory"
   analytics:
     <<: *default
     database: storage/test_analytics.sqlite3
     migrations_paths: db/analytics_migrate
+    pragmas: *test_pragmas
   events:
     <<: *default
     database: storage/test_events.sqlite3
     migrations_paths: db/events_migrate
+    pragmas: *test_pragmas
   captures:
     <<: *default
     database: storage/test_captures.sqlite3
     migrations_paths: db/captures_migrate
+    pragmas: *test_pragmas
 
 production:
   primary:
