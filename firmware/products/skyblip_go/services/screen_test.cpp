@@ -41,8 +41,6 @@ constexpr parts::BottomLeftCorner kReference{kScreenTestReferenceX + kScreenTest
 bool reached(uint32_t now_ms, uint32_t at_ms) { return static_cast<int32_t>(now_ms - at_ms) >= 0; }
 }
 
-const char* ScreenTest::variant_name(int variant) { return kVariantNames[variant]; }
-
 void ScreenTest::start(uint32_t now_ms) {
     phase_ = Phase::Registers;
     step_ = comms::ScreenTestStep::Electrical;

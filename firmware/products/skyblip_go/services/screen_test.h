@@ -41,8 +41,6 @@ class ScreenTest {
     void end(diagnostics::ScreenTestOutcome outcome, uint32_t now_ms);
     uint32_t due_in_ms(uint32_t now_ms) const;
 
-    static const char* variant_name(int variant);
-
    private:
     enum class Phase : uint8_t {
         Idle,
