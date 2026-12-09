@@ -17,7 +17,6 @@ class JournalTest < ApplicationSystemTestCase
     assert_equal [ "the gauge broke" ], Event.where(name: "browser.failed").map { it.payload["message"] }
   end
 
-  # Turbo handles a request the network drops, by a full load or by nothing for a prefetch, then rethrows it unhandled.
   test "a Turbo request the network dropped is left out, and the site's own rejection is told" do
     visit "/"
 
