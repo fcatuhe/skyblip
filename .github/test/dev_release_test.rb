@@ -8,6 +8,7 @@ require "tmpdir"
 require_relative "../../lib/dev_release"
 
 class DevReleaseTest < Minitest::Test
+  parallelize_me!
   ROOT = File.expand_path("../..", __dir__)
   NOTES_START = "skyBlip 0.1.0+1010 from main, built from deadbeef and signed with the development key.".freeze
   GO_NOTES = <<~NOTES.chomp
@@ -52,7 +53,7 @@ class DevReleaseTest < Minitest::Test
   BRAVO_FILES = %w[skyblip-bravo-%s.signed.bin skyblip-bravo-%s.uf2].freeze
 
   FAKE_GH = <<~'RUBY'.freeze
-    #!/usr/bin/env ruby
+    #!#{RbConfig.ruby} --disable-gems
     require "json"
     require "fileutils"
     state = ENV.fetch("FAKE_GH_STATE")
@@ -224,12 +225,12 @@ class DevReleaseTest < Minitest::Test
       File.write(File.join(state, "tags"), tags.map { |tag| "#{tag}\n" }.join)
       File.write(File.join(state, "branches"), branches.map { |branch| "#{branch}\n" }.join)
       File.write(File.join(state, "calls"), "")
-      File.write(File.join(state, "gh"), FAKE_GH)
+      File.write(File.join(state, "gh"), FAKE_GH.sub('#{RbConfig.ruby}', RbConfig.ruby))
       File.chmod(0o755, File.join(state, "gh"))
 
       env = { "PATH" => "#{state}:#{ENV.fetch("PATH")}", "HOME" => ENV.fetch("HOME"), "FAKE_GH_STATE" => state, "GITHUB_REF_NAME" => ref, "GITHUB_SHA" => "deadbeef", "GH_REPO" => "fcatuhe/skyblip",
               "FAKE_GH_GENERATED" => generated, "FAKE_GH_FILES" => JSON.generate(PULL_REQUEST_FILES) }
-      output, status = Open3.capture2e(env, RbConfig.ruby, File.join(ROOT, "scripts/dev_release.rb"), images, simulator, source,
+      output, status = Open3.capture2e(env, RbConfig.ruby, "--disable-gems", File.join(ROOT, "scripts/dev_release.rb"), images, simulator, source,
                                     unsetenv_others: true)
       Run.new(status.success?, output, File.readlines(File.join(state, "calls")).map { |line| JSON.parse(line) })
     end

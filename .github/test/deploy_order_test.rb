@@ -6,30 +6,27 @@ require "yaml"
 require_relative "../../lib/deploy_order"
 
 class DeployOrderTest < Minitest::Test
+  parallelize_me!
   ROOT = File.expand_path("../..", __dir__)
 
-  def setup
-    @repository = Dir.mktmpdir
-    git "init", "--quiet"
-    @older = commit("older")
-    @newer = commit("newer")
-  end
-
-  def teardown = FileUtils.remove_entry(@repository)
+  def teardown = FileUtils.remove_entry(@repository) if @repository
 
   def test_a_commit_older_than_the_one_production_runs_is_not_deployed
-    refute order(@older, running: @newer).deploy?
+    older, newer = two_commits
+    refute order(older, running: newer).deploy?
   end
 
   def test_a_newer_commit_the_same_one_again_or_an_empty_server_is_deployed
-    assert order(@newer, running: @older).deploy?
-    assert order(@newer, running: @newer).deploy?
-    assert order(@newer, running: "").deploy?
+    older, newer = two_commits
+    assert order(newer, running: older).deploy?
+    assert order(newer, running: newer).deploy?
+    assert order(newer, running: "").deploy?
   end
 
   def test_a_version_git_cannot_place_stops_the_deploy
-    assert_raises(DeployOrder::Unknown) { order(@newer, running: "f" * 40).deploy? }
-    assert_raises(DeployOrder::Unknown) { order(@newer, running: "#{@older}_uncommitted_1a2b").deploy? }
+    older, newer = two_commits
+    assert_raises(DeployOrder::Unknown) { order(newer, running: "f" * 40).deploy? }
+    assert_raises(DeployOrder::Unknown) { order(newer, running: "#{older}_uncommitted_1a2b").deploy? }
   end
 
   def test_the_workflow_asks_the_order_with_the_whole_history_before_it_deploys
@@ -45,6 +42,12 @@ class DeployOrderTest < Minitest::Test
   end
 
   private
+    def two_commits
+      @repository = Dir.mktmpdir
+      git "init", "--quiet"
+      [ commit("older"), commit("newer") ]
+    end
+
     def order(commit, running:) = DeployOrder.new(commit:, running:, repository: @repository)
 
     def commit(message)

@@ -1,4 +1,5 @@
 #!/usr/bin/env ruby
+require "etc"
 require "open3"
 require "tmpdir"
 
@@ -156,15 +157,21 @@ EXPECTED = {
   "server/test/tla/UnitNoticesNoTango.cfg" => [ "UnitNotices.tla", :breaks ]
 }
 
-def outcome(jar, folder, spec, config)
+def outcome(jar, folder, spec, config, workers:, fast_startup: false)
+  jvm = [ "java", "-XX:+UseParallelGC", "-XX:ParallelGCThreads=#{workers}" ]
+  jvm << "-XX:TieredStopAtLevel=1" if fast_startup
   output, = Dir.mktmpdir do |meta|
-    Open3.capture2e("java", "-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC", "-workers", "auto", "-cleanup",
+    Open3.capture2e(*jvm, "-cp", jar, "tlc2.TLC", "-workers", workers.to_s, "-cleanup",
                     "-metadir", meta, "-config", config, spec, chdir: folder)
   end
   if output.include?("Model checking completed. No error has been found.") then :holds
   elsif output.match?(/is violated|was violated|were violated/) then :breaks
   else output
   end
+end
+
+def heavy_config?(config, expected)
+  expected == :holds || File.read(File.join(ROOT, config)).match?(/^\s*PROPERTIES\b/)
 end
 
 jar = File.expand_path(ARGV.fetch(0) { abort USAGE })
@@ -175,11 +182,42 @@ configs = folders.flat_map do |folder|
 end
 unchecked = configs - EXPECTED.keys
 abort "FAIL: no expected outcome for #{unchecked.join(', ')}" if unchecked.any?
-failed = configs.reject do |config|
-  spec, expected = EXPECTED.fetch(config)
-  found = outcome(jar, File.join(ROOT, File.dirname(config)), spec, File.basename(config))
+
+cpus = Etc.nprocessors
+heavy_workers = configs.size == 1 ? cpus : [ cpus / 2, 1 ].max
+heavy = configs.to_h { |config| [ config, heavy_config?(config, EXPECTED.fetch(config).last) ] }
+ordered = configs.each_with_index.sort_by { |config, index| [ heavy.fetch(config) ? 0 : 1, index ] }
+
+mutex = Thread::Mutex.new
+available = Thread::ConditionVariable.new
+free_cores = cpus
+results = Array.new(configs.size)
+
+threads = ordered.map do |config, index|
+  spec, = EXPECTED.fetch(config)
+  is_heavy = heavy.fetch(config)
+  workers = is_heavy ? heavy_workers : 1
+  mutex.synchronize do
+    available.wait(mutex) while free_cores < workers
+    free_cores -= workers
+  end
+  Thread.new do
+    results[index] = outcome(jar, File.join(ROOT, File.dirname(config)), spec, File.basename(config),
+                             workers:, fast_startup: !is_heavy)
+  ensure
+    mutex.synchronize do
+      free_cores += workers
+      available.broadcast
+    end
+  end
+end
+threads.each(&:join)
+
+failed = configs.each_with_index.filter_map do |config, index|
+  _, expected = EXPECTED.fetch(config)
+  found = results[index]
   warn found.is_a?(Symbol) ? "#{config}: #{found}" : "#{config}: TLC did not finish\n#{found}"
-  found == expected
+  config unless found == expected
 end
 abort "FAIL: #{failed.join(', ')} did not end as expected" if failed.any?
 warn "OK: every model holds, and every configuration of the code as it was breaks."
