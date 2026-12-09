@@ -88,15 +88,28 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_empty OAuth::Grant.all
   end
 
-  test "a client off the list is refused on skyBlip's page, and nothing is fetched" do
+  test "an invalid or private client_id is refused on skyBlip's page, and no client is saved" do
     sign_in_as users(:francois)
-    [ "https://agents.example.com/client.json", "https://claude.ai/share/any-page-posing-as-claude-code" ].each do |client_id|
+    [ "http://agents.example/client.json", "https://skyblip.eu/client.json", "https://127.0.0.1/client.json",
+      "https://169.254.169.254/latest/meta-data", "https://claude.ai/oauth/../client.json" ].each do |client_id|
       get new_oauth_authorization_path(consent_query(client_id:))
 
-      assert_response :bad_request
-      assert_select "p", text: /skyBlip does not know the client/
+      assert_response :bad_request, client_id
     end
     assert_empty OAuth::Client.all
+  end
+
+  test "any third-party client with a valid metadata document can ask for consent" do
+    sign_in_as users(:francois)
+    vcr("oauth/chatgpt.com") do
+      get new_oauth_authorization_path(consent_query(client_id: "https://chatgpt.com/oauth/client.json",
+                                                     redirect_uri: "https://chatgpt.com/connector_platform_oauth_redirect"))
+    end
+
+    assert_response :success
+    assert_select "h1", text: "Connect ChatGPT"
+    assert_select ".admin-details dd", text: "https://chatgpt.com/oauth/client.json"
+    assert_select ".admin-details dd", text: "chatgpt.com"
   end
 
   test "the consent for Claude on the web says the code returns to claude.ai" do

@@ -1,9 +1,11 @@
 class OAuth::Client < ApplicationRecord
   AUTH_METHOD = "none"
-  FRESH_FOR = 1.day
-  LOOPBACK_HOSTS = %w[127.0.0.1 localhost].freeze
+  UNUSED_FOR = 48.hours
+  LOOPBACK_HOSTS = %w[127.0.0.1 localhost ::1].freeze
 
   has_many :grants, dependent: :destroy
+
+  scope :unused, -> { where.missing(:grants).where(updated_at: ...UNUSED_FOR.ago) }
 
   class << self
     def identified_by(document_url)
@@ -16,21 +18,25 @@ class OAuth::Client < ApplicationRecord
       end
     end
 
-    def listed?(document_url) = document_url.in?(Rails.configuration.x.oauth_client_ids)
+    def loopback?(uri) = uri.scheme == "http" && uri.hostname.in?(LOOPBACK_HOSTS)
 
-    def loopback?(uri) = uri.scheme == "http" && uri.host.in?(LOOPBACK_HOSTS)
+    def https_redirect?(uri) = uri.is_a?(URI::HTTPS) && uri.hostname.present? && !own_host?(uri.hostname)
 
-    def hosted_callback?(uri) = uri.to_s.in?(Rails.configuration.x.oauth_hosted_callbacks)
+    def own_host?(host)
+      return false if host.blank?
+
+      [ Rails.configuration.x.public_url, OAuth.issuer ].any? do |url|
+        URI.parse(url).hostname&.casecmp?(host)
+      end
+    end
   end
 
-  def fresh? = persisted? && fetched_at.after?(FRESH_FOR.ago)
-
-  def listed? = self.class.listed?(document_url)
+  def fresh? = persisted? && (expires_at || fetched_at + OAuth::Remote::MAX_CACHE).future?
 
   def read_its_document
     document = OAuth::Client::Document.fetch(document_url)
     update! name: document.name, client_uri: document.client_uri, redirect_uris: document.redirect_uris,
-            fetched_at: Time.current
+            fetched_at: Time.current, expires_at: document.expires_at
     self
   end
 
@@ -43,7 +49,7 @@ class OAuth::Client < ApplicationRecord
   def redirect_host(candidate)
     uri = parsed(candidate)
 
-    self.class.loopback?(uri) ? "this computer" : uri.host
+    self.class.loopback?(uri) ? "this computer" : uri.hostname
   end
 
   private
@@ -56,7 +62,7 @@ class OAuth::Client < ApplicationRecord
     def same_redirect?(registered, candidate)
       if self.class.loopback?(registered)
         self.class.loopback?(candidate) && candidate.userinfo.nil? && candidate.fragment.nil? &&
-          [ registered.host, registered.path, registered.query ] == [ candidate.host, candidate.path, candidate.query ]
+          [ registered.hostname, registered.path, registered.query ] == [ candidate.hostname, candidate.path, candidate.query ]
       else
         registered.to_s == candidate.to_s
       end
