@@ -21,7 +21,7 @@ Read on 7 December 2026 unless a line says otherwise. "Tested by us" means Fran�
 | App | Bluetooth LE FLARM NMEA | ADS-L, Go | FLARM, Go | ADS-B, Bravo or Tango | Mode S, Bravo or Tango | Evidence |
 |---|---|---|---|---|---|---|
 | SDVFR Next | yes | reported by pilots | reported by pilots | not tested | not tested | pilot reports to François, not recorded here yet |
-| SkyDemon | yes | works, confirmed by a pilot, December 2026 | works, confirmed by a pilot, December 2026 | works, confirmed by a pilot, December 2026 | should work | pilot confirmation to François (9 December 2026), FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170 |
+| SkyDemon | yes | reported by a pilot, December 2026 | reported by a pilot, December 2026 | reported by a pilot, December 2026 | should work | pilot report to François (9 December 2026), FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170 |
 | EasyVFR 4 | yes, per one pilot | not tested | not tested | reported by one pilot | not tested | Frank Toorenburg's email |
 | VFRnav | yes | reported by one pilot, on the ground | same | not tested | not tested | zx900ee on ULforum.de, SoftRF wiki |
 | XCSoar | yes | works, tested by us | works, tested by us | not tested | not tested | FLARM FTD-115, XCSoar source |
@@ -82,9 +82,9 @@ SkyDemon support, replying to a pilot on 8 December 2026: "it doesn't look like 
 - GA/TAS (rvt/openace) left a note on a fixed `$GPGSA,A,3,...`: "We seem to need this to get altitude in SkyDemon" (`src/lib/dataport/ace/src/dataport.cpp`, read 8 December 2026). It now passes its receiver's sentences through, `$GPGSA` included. FTD-012 section 8.8 lists `$GPGSA` as sent by FLARM. We now send it after `$GPGGA`.
 - Tim Dawson of SkyDemon, forum [topic 32128](http://forums.skydemon.aero/Topic32128.aspx), 10 September 2020: a device posing as FLARM should not issue `$PFLAU` alarms, which override SkyDemon's own collision logic. We send alarm level 1 at most and have not changed it.
 
-Confirmed on 9 December 2026: one pilot confirmed SkyDemon works for ADS-L, FLARM and ADS-B traffic (Mode S still not tested). We have not sent anything to SkyDemon ourselves yet.
+Reported on 9 December 2026: one pilot reported that SkyDemon shows ADS-L, FLARM and ADS-B traffic (Mode S still not tested). We have not sent anything to SkyDemon ourselves yet.
 
-Earlier, Frank Toorenburg saw no ADS-B traffic from his Bravo in SkyDemon on 7 December 2026, while EasyVFR showed it (Hangar topic 235). He sent a photo of a SkyDemon screen that Hangar did not keep. That earlier report predated the 0.8.4 `$PGRMZ`/`$GPGSA` changes and the 9 December 2026 confirmation.
+Earlier, Frank Toorenburg saw no ADS-B traffic from his Bravo in SkyDemon on 7 December 2026, while EasyVFR showed it (Hangar topic 235). He sent a photo of a SkyDemon screen that Hangar did not keep. That earlier report predated the 0.8.4 `$PGRMZ`/`$GPGSA` changes and the 9 December 2026 report.
 
 ### EasyVFR 4
 
