@@ -159,7 +159,7 @@ def report(session, seconds, min_seconds):
         return lines
     noise = [second.receiver["noise_dbm"] for second in seconds if "noise_dbm" in second.receiver]
     floor = statistics.median(noise) if noise else None
-    usual = statistics.median(rate(second, "frames") for second in seconds)
+    usual = statistics.median(views.rate(second, "frames") for second in seconds)
     lines += whole_run(seconds, floor)
     outages = silences(seconds, min_seconds)
     blind = unexported(seconds, min_seconds)
@@ -281,10 +281,6 @@ def keep(runs, run, min_seconds):
 
 def duration(run):
     return sum(second.elapsed_s for second in run)
-
-
-def rate(second, field):
-    return second.counts.get(field, 0) / second.elapsed_s
 
 
 def verdicts(run, floor, usual):
