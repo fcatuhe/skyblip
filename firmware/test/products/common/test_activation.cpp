@@ -16,6 +16,7 @@
 #include "test/support/activation_vectors.h"
 #include "test/support/config_frame.h"
 #include "test/support/glass_text.h"
+#include "test/support/hex_text.h"
 #include "test/support/product_rig.h"
 
 using namespace skyblip;
@@ -479,8 +480,8 @@ struct QueuedUnlock {
         bench.rig.platform.random().queue(nonce);
         REQUIRE(bench.say("{\"command\":\"challenge\"}").find("\"nonce\"") != std::string::npos);
         const identity::UnlockCode code = Identity::unlock_code_for(kNewSerial, nonce);
-        std::string signature(128, '?');
-        hex::write(ConstByteSpan(code.signature.data(), code.signature.size()), signature.data());
+        const std::string signature =
+            hex_text(ConstByteSpan(code.signature.data(), code.signature.size()));
         before = bench.rig.platform.link().sent.size();
         bench.rig.send(unlock_command(kNewSerial, signature).c_str());
         bench.pass(100);
@@ -524,8 +525,8 @@ TEST_CASE(
     bench.rig.platform.random().queue(nonce);
     REQUIRE(bench.say("{\"command\":\"challenge\"}").find("\"nonce\"") != std::string::npos);
     const identity::UnlockCode code = Identity::unlock_code_for(Identity::kSerial, nonce);
-    std::string signature(128, '?');
-    hex::write(ConstByteSpan(code.signature.data(), code.signature.size()), signature.data());
+    const std::string signature =
+        hex_text(ConstByteSpan(code.signature.data(), code.signature.size()));
     const size_t before = bench.rig.platform.link().sent.size();
     bench.rig.send(unlock_command(Identity::kSerial, signature).c_str());
     bench.pass(100);
@@ -584,12 +585,6 @@ TEST_CASE("activation: the name is Go+ with inclinometer, buzzer and haptic fitt
 }
 
 namespace {
-
-std::string hex_text(ConstByteSpan bytes) {
-    std::string out(2 * bytes.size(), '?');
-    hex::write(bytes, out.data());
-    return out;
-}
 
 struct Desk {
     platform::host::Link link;
@@ -796,16 +791,11 @@ TEST_CASE("activation: the registration frame at the widest version is exactly t
     desk.dfu.running_image_version = dfu::kWidestVersion;
     desk.say("{\"command\":\"challenge\"}");
     const identity::Nonce unit_nonce = desk.identity.unit_nonce();
-    char nonce_hex[33] = {0};
-    hex::write(ConstByteSpan(unit_nonce.data(), unit_nonce.size()), nonce_hex);
     const identity::Nonce server_nonce{7};
-    char server_hex[33] = {0};
-    hex::write(ConstByteSpan(server_nonce.data(), server_nonce.size()), server_hex);
     const crypto::Ed25519::Signature signature = crypto::Ed25519::sign(
         Identity::kTestServerSeed, identity::register_message(unit_nonce, server_nonce).bytes());
-    char signature_hex[129] = {0};
-    hex::write(ConstByteSpan(signature.data(), signature.size()), signature_hex);
-    desk.say(register_command(server_hex, signature_hex));
+    desk.say(register_command(hex_text(ConstByteSpan(server_nonce.data(), server_nonce.size())),
+                              hex_text(ConstByteSpan(signature.data(), signature.size()))));
     REQUIRE(desk.config.pending() == common::Pending::Register);
     desk.config.confirm();
     CHECK(desk.link.last().bytes.size() == size_t(comms::IdentityLink::kRegistrationFrameBytes));

@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "doctest/doctest.h"
-#include "simulator/world/hex.h"
+#include "test/support/hex_text.h"
 
 namespace skyblip {
 
@@ -30,10 +30,7 @@ class HexVectors {
         const std::string key = "\"hex\": \"";
         for (size_t at = text_.find(key, opened); at < closed; at = text_.find(key, at)) {
             at += key.size();
-            const std::string digits = text_.substr(at, text_.find('"', at) - at);
-            std::vector<uint8_t> frame(digits.size() / 2);
-            REQUIRE(hex::read(digits.c_str(), ByteSpan(frame.data(), frame.size())));
-            out.push_back(frame);
+            out.push_back(hex_bytes(text_.substr(at, text_.find('"', at) - at)));
         }
         REQUIRE_FALSE(out.empty());
         return out;

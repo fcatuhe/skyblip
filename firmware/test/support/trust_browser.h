@@ -8,15 +8,9 @@
 #include "core/crypto/ed25519.h"
 #include "core/identity/messages.h"
 #include "core/util/span.h"
-#include "simulator/world/hex.h"
+#include "test/support/hex_text.h"
 
 namespace skyblip {
-
-inline std::string hex_text(ConstByteSpan bytes) {
-    std::string out(2 * bytes.size(), '0');
-    hex::write(bytes, out.data());
-    return out;
-}
 
 inline std::string trust_browser(const crypto::Ed25519::Seed& seed, const identity::Nonce& nonce,
                                  const std::string& label = {}) {

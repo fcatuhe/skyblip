@@ -14,6 +14,7 @@
 #include "hardware/platform/host/random.h"
 #include "simulator/world/hex.h"
 #include "test/support/activation_vectors.h"
+#include "test/support/hex_text.h"
 
 using namespace skyblip;
 using crypto::Ed25519;
@@ -24,12 +25,6 @@ namespace {
 bool same(ConstByteSpan bytes, const std::vector<uint8_t>& expected) {
     return bytes.size() == expected.size() &&
            std::memcmp(bytes.data(), expected.data(), expected.size()) == 0;
-}
-
-std::string hex_of(ConstByteSpan bytes) {
-    std::string out(2 * bytes.size(), '?');
-    hex::write(bytes, out.data());
-    return out;
 }
 
 struct Exchange {
@@ -55,7 +50,7 @@ TEST_CASE(
     CHECK(Ed25519::public_key_of(x.server_seed) == x.server_key);
     CHECK(Ed25519::public_key_of(x.unit_seed) == x.unit_key);
     const identity::ServerKeyId key_id = identity::server_key_id(x.server_key);
-    CHECK(hex_of(ConstByteSpan(key_id.data(), key_id.size())) == x.vectors.text("server_key_id"));
+    CHECK(hex_text(ConstByteSpan(key_id.data(), key_id.size())) == x.vectors.text("server_key_id"));
 }
 
 TEST_CASE(
@@ -147,7 +142,7 @@ TEST_CASE("identity: a server key is named by the first four bytes of its SHA-25
     REQUIRE(hex::read("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
                       ByteSpan(key.data(), key.size())));
     const identity::ServerKeyId key_id = identity::server_key_id(key);
-    CHECK(hex_of(ConstByteSpan(key_id.data(), key_id.size())) == "21fe31df");
+    CHECK(hex_text(ConstByteSpan(key_id.data(), key_id.size())) == "21fe31df");
 }
 
 TEST_CASE("identity: hex is lowercase both ways, and a read takes exactly the digits it is owed") {
@@ -159,7 +154,7 @@ TEST_CASE("identity: hex is lowercase both ways, and a read takes exactly the di
     CHECK_FALSE(hex::read("0af", ByteSpan(out, 2)));
     CHECK_FALSE(hex::read("0aff00", ByteSpan(out, 2)));
     CHECK_FALSE(hex::read("0ag0", ByteSpan(out, 2)));
-    CHECK(hex_of(ConstByteSpan(out, 2)) == "0aff");
+    CHECK(hex_text(ConstByteSpan(out, 2)) == "0aff");
 }
 
 TEST_CASE(
