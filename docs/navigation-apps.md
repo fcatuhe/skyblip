@@ -22,7 +22,7 @@ Read on 7 December 2026 unless a line says otherwise. "Tested by us" means Fran�
 |---|---|---|---|---|---|---|
 | SDVFR Next | yes | reported by pilots | reported by pilots | not tested | not tested | pilot reports to François, not recorded here yet |
 | SkyDemon | yes | reported by a pilot, December 2026 | reported by a pilot, December 2026 | reported by a pilot, December 2026 | should work | pilot report to François (9 December 2026), FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170 |
-| EasyVFR 4 | yes, per one pilot | not tested | not tested | reported by one pilot | not tested | Frank Toorenburg's email |
+| EasyVFR 4 | yes, per one pilot | not tested | not tested | reported by one pilot | not tested | pilot email (7 December 2026) |
 | VFRnav | yes | reported by one pilot, on the ground | same | not tested | not tested | zx900ee on ULforum.de, SoftRF wiki |
 | XCSoar | yes | works, tested by us | works, tested by us | not tested | not tested | FLARM FTD-115, XCSoar source |
 | LK8000 | yes, on HM-10 | works, tested by us | works, tested by us | not tested | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md` |
@@ -84,12 +84,12 @@ SkyDemon support, replying to a pilot on 8 December 2026: "it doesn't look like 
 
 Reported on 9 December 2026: one pilot reported that SkyDemon shows ADS-L, FLARM and ADS-B traffic (Mode S still not tested). We have not sent anything to SkyDemon ourselves yet.
 
-Earlier, Frank Toorenburg saw no ADS-B traffic from his Bravo in SkyDemon on 7 December 2026, while EasyVFR showed it (Hangar topic 235). He sent a photo of a SkyDemon screen that Hangar did not keep. That earlier report predated the 0.8.4 `$PGRMZ`/`$GPGSA` changes and the 9 December 2026 report.
+Earlier, a pilot saw no ADS-B traffic from their Bravo in SkyDemon on 7 December 2026, while EasyVFR showed it. That earlier report predated the 0.8.4 `$PGRMZ`/`$GPGSA` changes and the 9 December 2026 report.
 
 ### EasyVFR 4
 
-- Frank Toorenburg, email of 7 December 2026: Bravo's ADS-B shows in EasyVFR, and "in their manual they confirm that they support ADSB over BLE". We have not found that manual page.
-- [Why does EasyVFR not use Bluetooth/PowerFLARM?](https://support.easyvfr4.aero/help/why-does-easyvfr-not-use-bluetooth-powerflarm), updated 10 August 2023: "At this moment we don't have the resources to get the extremely expensive licenses from Apple to use Bluetooth in our app." Frank's report contradicts it, so the article is likely out of date.
+- Pilot email, 7 December 2026: Bravo's ADS-B shows in EasyVFR, and "in their manual they confirm that they support ADSB over BLE". We have not found that manual page.
+- [Why does EasyVFR not use Bluetooth/PowerFLARM?](https://support.easyvfr4.aero/help/why-does-easyvfr-not-use-bluetooth-powerflarm), updated 10 August 2023: "At this moment we don't have the resources to get the extremely expensive licenses from Apple to use Bluetooth in our app." The pilot's report contradicts it, so the article is likely out of date.
 - [Remote tuning of your VHF Radio via bluetooth or wifi](https://support.easyvfr4.aero/help/remote-tuning-of-your-vhf-radio), and the 4.6.15 RC3 release of 23 December 2025, "Bluetooth Radio Tuning": EasyVFR has used Bluetooth since late 2025.
 - [Connectivity](https://easyvfr4.aero/features/connectivity/) compares Wi-Fi receivers only: SkyEcho 2, Stratux, PilotAware Rosetta, PowerMouse+, Neurone, Dynon DRX, Stratus 3 and iLevil.
 
