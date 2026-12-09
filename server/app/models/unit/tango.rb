@@ -25,8 +25,6 @@ class Unit::Tango
 
   def read_sides = [ claimant.pairing_read?, both_sides? && partner.pairing_read? ].count(true)
 
-  def inferred? = read_sides.zero?
-
   def standing?
     both_sides? || partner.nil? || partner.pairing_source.nil? || partner.pairing_seen_at < claimant.pairing_seen_at
   end
