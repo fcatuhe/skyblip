@@ -14,6 +14,11 @@
 #include "test/support/config_frame.h"
 #include "test/support/timed_fix.h"
 
+#ifdef SKYBLIP_HOST_TEST_EXTERN_TEMPLATES
+extern template class skyblip::boards::TEchoPlus<skyblip::platform::host::Platform>;
+extern template class skyblip::go::Product<skyblip::platform::host::Platform>;
+#endif
+
 namespace skyblip {
 
 using Go = go::Product<platform::host::Platform>;
