@@ -93,6 +93,10 @@ void ConfigService::send_defaults() {
 }
 
 void ConfigService::push_status() {
+    if (channel_.replying()) {
+        status_push_due_ = true;
+        return;
+    }
     const std::optional<uint32_t> revision = store_.aircraft_revision();
     const bool revised = aircraft_changed();
     uint8_t frame[comms::kSmallestSupportedPayloadBytes];
