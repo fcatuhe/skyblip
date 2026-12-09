@@ -32,6 +32,17 @@ class Event::ReviewTest < ActiveSupport::TestCase
     assert_equal %w[REFUSED0], review.stranded[:latest].pluck(:browser)
   end
 
+  test "a screen test the Go started is a granted capture, and its pilot is not stranded" do
+    journey "SCREEN00", "device.task_started", 4.minutes.ago, task: "capture", profile: "screen"
+    journey "SCREEN00", "device.task_ended", 3.minutes.ago, task: "capture", outcome: "screen_test_armed"
+    journey "SCREEN00", "device.noticed", 3.minutes.ago, key: "screen_test_armed"
+
+    review = Event::Review.new
+
+    assert_equal({ started: 1, granted: 1, refused: {} }, review.tasks["capture"])
+    assert_equal 0, review.stranded[:count]
+  end
+
   test "setups over USB count the browsers that reached each step, the notices they read and why they moved to a phone" do
     journey "CLOSED00", "installer.stepped", 9.minutes.ago, phase: "choosing_port"
     journey "CLOSED00", "installer.noticed", 8.minutes.ago, key: "port_closed"
