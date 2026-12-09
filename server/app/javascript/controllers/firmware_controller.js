@@ -7,7 +7,7 @@ import { installCause, reportShown } from "#skyblip/install_report"
 import { heldForLanding, inNotes, refusedHere } from "controllers/briefing/notices"
 import { say, sayNotice } from "controllers/briefing/words"
 
-const RECHECK_MS = 5000
+const RECHECK_MS = globalThis.__skyblipTestTimings?.recheckMs ?? 5000
 const KILOBYTE = 1000
 const MS_PER_MINUTE = 60_000
 const ESTIMATE_AFTER_SHARE = 0.05

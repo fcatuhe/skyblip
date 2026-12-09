@@ -151,7 +151,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
   test "a Go set up first, then its Bravo, pair with no press, and the Go names the aircraft from its transponder later" do
     in_range
-    plugged_in a_meshtastic_go
+    plugged_in a_meshtastic_go(unit: a_new_go(pairDelayMs: 300))
     with_installers do
       install_and_connect
       click_button "Done"

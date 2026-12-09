@@ -24,7 +24,14 @@
   const MOST_AIRCRAFT = 8;
   const encoder = new TextEncoder();
   const modules = () => Promise.all([import('#skyblip/link'), import('#skyblip/cbor'), import('#skyblip/image')]);
-  const later = (fn, ms = 0) => setTimeout(fn, ms);
+  const channel = new MessageChannel();
+  const queue = [];
+  channel.port1.onmessage = () => queue.shift()?.();
+  const asap = fn => {
+    queue.push(fn);
+    channel.port2.postMessage(null);
+  };
+  const later = (fn, ms = 0) => (ms > 0 ? setTimeout(fn, ms) : asap(fn));
   const bytes = (...hex) => Uint8Array.from(hex.join('').match(/../g), pair => parseInt(pair, 16));
   const hex = buffer => [...new Uint8Array(buffer)].map(byte => byte.toString(16).padStart(2, '0')).join('');
   const join = (...parts) => {
@@ -77,8 +84,9 @@
         mtu: 247,
         pressAfterMs: null,
         uploadDelayMs: 0,
-        rebootMs: 1500,
-        probationMs: 1500,
+        uploadPauseMs: 0,
+        rebootMs: 60,
+        probationMs: 80,
         vectors: null,
         diagnostics: [],
         evictsFlights: 3,
@@ -91,7 +99,7 @@
         goAlarm: null,
         bravo: null,
         pairedTag: null,
-        pairDelayMs: 300,
+        pairDelayMs: 20,
         answers: true,
         servicesRead: true,
         refuses: {},
@@ -629,13 +637,21 @@
       packet[2] = payload.length >> 8;
       packet[3] = payload.length & 0xff;
       packet.set(payload, SMP_HEADER);
+      let delay = 0;
+      if (id === 1 && group === 1) {
+        delay = this.uploadDelayMs;
+        if (this.uploadPauseMs > 0 && !this.pausedUpload && this.slot && this.reached >= this.slot.length / 4) {
+          this.pausedUpload = true;
+          delay = this.uploadPauseMs;
+        }
+      }
       later(() => {
         const fragment = this.mtu - 3;
         for (let at = 0; at < packet.length && this.connected; at += fragment) {
           const value = new DataView(packet.buffer, at, Math.min(fragment, packet.length - at));
           this.listeners.smp.forEach(listener => listener({ target: { value } }));
         }
-      }, id === 1 && group === 1 ? this.uploadDelayMs : 0);
+      }, delay);
     }
 
     upload({ off, len, data }, readImage, versionText) {
@@ -643,6 +659,7 @@
       if (off === 0) {
         this.slot = new Uint8Array(len);
         this.reached = 0;
+        this.pausedUpload = false;
       }
       if (off !== this.reached) return { off: this.reached };
       this.slot.set(data, off);
@@ -657,7 +674,7 @@
       if (!image || versionText(image.version) !== this.approved) return this.acknowledge(false, 'not_approved');
       this.landed = image;
       await this.acknowledge(true, 'install');
-      later(() => this.reboot(this.approved), 50);
+      later(() => this.reboot(this.approved), 20);
     }
 
     reboot(version) {

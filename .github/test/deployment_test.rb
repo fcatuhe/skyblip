@@ -7,6 +7,7 @@ require "fileutils"
 require_relative "../../lib/radio_protocols"
 
 class DeploymentTest < Minitest::Test
+  parallelize_me!
   ROOT = File.expand_path("../..", __dir__)
   PINNED = /\A[\w.-]+\/[\w.\/-]+@\h{40}\z/
 
@@ -89,7 +90,7 @@ class DeploymentTest < Minitest::Test
   end
 
   def test_scenario_bundle_contains_the_firmware_scenarios_from_any_directory
-    output, error, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "scripts/simulator_scenarios.rb"), chdir: Dir.tmpdir)
+    output, error, status = Open3.capture3(RbConfig.ruby, "--disable-gems", File.join(ROOT, "scripts/simulator_scenarios.rb"), chdir: Dir.tmpdir)
     paths = Dir.glob(File.join(ROOT, "firmware/scenarios/*.json")).sort
 
     assert status.success?, error
@@ -101,13 +102,13 @@ class DeploymentTest < Minitest::Test
   def test_scenario_bundle_accepts_a_source_directory_and_rejects_malformed_input
     Dir.mktmpdir do |directory|
       File.write(File.join(directory, "custom.json"), JSON.generate({ name: "custom", events: [] }))
-      output, error, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "scripts/simulator_scenarios.rb"), directory)
+      output, error, status = Open3.capture3(RbConfig.ruby, "--disable-gems", File.join(ROOT, "scripts/simulator_scenarios.rb"), directory)
 
       assert status.success?, error
       assert_equal({ "custom.json" => { "name" => "custom", "events" => [] } }, JSON.parse(output))
 
       File.write(File.join(directory, "broken.json"), "{")
-      output, error, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "scripts/simulator_scenarios.rb"), directory)
+      output, error, status = Open3.capture3(RbConfig.ruby, "--disable-gems", File.join(ROOT, "scripts/simulator_scenarios.rb"), directory)
 
       refute status.success?
       assert_empty output
@@ -117,7 +118,7 @@ class DeploymentTest < Minitest::Test
 
   def test_scenario_bundle_refuses_an_empty_directory
     Dir.mktmpdir do |directory|
-      output, error, status = Open3.capture3(RbConfig.ruby, File.join(ROOT, "scripts/simulator_scenarios.rb"), directory)
+      output, error, status = Open3.capture3(RbConfig.ruby, "--disable-gems", File.join(ROOT, "scripts/simulator_scenarios.rb"), directory)
 
       refute status.success?
       assert_empty output

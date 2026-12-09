@@ -1,10 +1,12 @@
 module BriefingTestHelper
   SCREENS = { phone: [ 412, 915 ], laptop: [ 1280, 820 ] }.freeze
   NEW_SETTINGS = { aircraft_type: 1, units: "nautical", callsign: "", aircraft_address: 0, alarm: "loud", flarm_id: 0 }.freeze
+  FAKE_FLEET_JS = Rails.root.join("test/system/fake_fleet.js").read.freeze
+  FAKE_USB_JS = Rails.root.join("test/system/fake_usb.js").read.freeze
 
   private
     def in_range(*units, adapter: true)
-      script = Rails.root.join("test/system/fake_fleet.js").read
+      script = FAKE_FLEET_JS.dup
       units.each { |unit| script << "\nfakeFleet.add(#{unit.to_json});" }
       script << "\nfakeFleet.adapter = false;" unless adapter
       page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: script)
@@ -26,7 +28,7 @@ module BriefingTestHelper
     end
 
     def plugged_in(device)
-      script = Rails.root.join("test/system/fake_usb.js").read << "\nfakeUsb.plug(#{device.to_json});"
+      script = "#{FAKE_USB_JS}\nfakeUsb.plug(#{device.to_json});"
       page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: script)
     end
 
@@ -39,8 +41,8 @@ module BriefingTestHelper
     def a_bravo(**options) = { name: "skyBlip Bravo 3F2A", product: "bravo", address: nil, running: "0.1.0+40", key: "212602F2", imu: nil, **options }
 
     def on_the_shelf
-      VCR.use_cassette("github/releases", allow_playback_repeats: true) do
-        VCR.use_cassette("github/firmware", allow_playback_repeats: true) do
+      VCR.use_cassette("github/firmware", allow_playback_repeats: true) do
+        VCR.use_cassette("github/releases", allow_playback_repeats: true) do
           yield
           assert_no_selector "html[aria-busy], turbo-frame#firmware_shelf:not([complete])", visible: :all
         end

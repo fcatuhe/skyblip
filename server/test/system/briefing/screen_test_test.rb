@@ -325,11 +325,26 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       questions = { first: "At the first refreshes, the block", trend: "Over the 20 refreshes, the block", score: "At 20, the block",
                     numbers: "The numbers", white: "The white around the block",
                     reference: "The small square, never refreshed, compared with the block" }
-      within("fieldset.unit-screen-way[data-way=#{way}]") do
-        answers.each do |question, choice|
-          within("fieldset.unit-screen-question", text: questions.fetch(question)) { choose choice }
-        end
-      end
+      find("fieldset.unit-screen-way[data-way=#{way}]")
+      pairs = answers.map { |question, choice| [ questions.fetch(question), choice ] }
+      error = page.evaluate_script(<<~JS)
+        (() => {
+          const fieldset = document.querySelector(`fieldset.unit-screen-way[data-way="${#{way.to_json}}"]`)
+          if (!fieldset || fieldset.hidden) return "way not shown"
+          for (const [legendText, choiceText] of #{pairs.to_json}) {
+            const question = [...fieldset.querySelectorAll("fieldset.unit-screen-question")].find(
+              el => !el.hidden && !el.disabled && el.querySelector("legend")?.textContent.trim().includes(legendText)
+            )
+            if (!question) return `question "${legendText}" not found`
+            const label = [...question.querySelectorAll("label")].find(el => el.textContent.trim() === choiceText)
+            const input = label?.querySelector("input[type=radio]")
+            if (!input || input.disabled) return `choice "${choiceText}" not found for "${legendText}"`
+            input.click()
+          }
+          return null
+        })()
+      JS
+      assert_nil error
     end
 
     def under_way(way)

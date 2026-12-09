@@ -16,6 +16,11 @@
 #include "test/support/lr2021_rig.h"
 #include "test/support/timed_fix.h"
 
+#ifdef SKYBLIP_HOST_TEST_EXTERN_TEMPLATES
+extern template class skyblip::boards::MeshtrackerX1<skyblip::platform::host::MeshtrackerX1>;
+extern template class skyblip::bravo::Product<skyblip::platform::host::MeshtrackerX1>;
+#endif
+
 namespace skyblip {
 
 using Bravo = bravo::Product<platform::host::MeshtrackerX1>;

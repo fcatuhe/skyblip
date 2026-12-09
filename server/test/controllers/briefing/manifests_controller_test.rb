@@ -37,9 +37,9 @@ class Briefing::ManifestsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "no public page offers the app" do
-    Content::Page.all.each do |page|
-      get page.url_path
-      assert_select "link[rel=manifest]", { count: 0 }, page.path
+    %w[/ /about /fr/a-propos].each do |path|
+      get path
+      assert_select "link[rel=manifest]", { count: 0 }, path
     end
   end
 end

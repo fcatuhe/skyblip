@@ -6,6 +6,7 @@ require "rbconfig"
 require "tmpdir"
 
 class ReleaseDraftTest < Minitest::Test
+  parallelize_me!
   ROOT = File.expand_path("../..", __dir__)
   GENERATED = <<~NOTES.chomp
     ## What's Changed
@@ -24,7 +25,7 @@ class ReleaseDraftTest < Minitest::Test
   SPANISH_GUIDE = "<!-- Para los pilotos, en español: una línea «- » por cada cambio que notarán. Borre las pull requests de abajo que no notarán y traduzca el resto para ellos. -->".freeze
 
   FAKE_GH = <<~'RUBY'.freeze
-    #!/usr/bin/env ruby
+    #!#{RbConfig.ruby} --disable-gems
     require "json"
     state = ENV.fetch("FAKE_GH_STATE")
     arguments = ARGV.map { |arg| File.file?(arg) ? File.basename(arg) : arg.dup.force_encoding(Encoding::UTF_8) }
@@ -100,12 +101,12 @@ class ReleaseDraftTest < Minitest::Test
       %w[skyblip-go-0.9.0.signed.bin SHA256SUMS].each { |file| File.write(File.join(files, file), file) }
       File.write(File.join(state, "tags"), tags.map { |tag| "#{tag}\n" }.join)
       File.write(File.join(state, "calls"), "")
-      File.write(File.join(state, "gh"), FAKE_GH)
+      File.write(File.join(state, "gh"), FAKE_GH.sub('#{RbConfig.ruby}', RbConfig.ruby))
       File.chmod(0o755, File.join(state, "gh"))
 
       env = { "PATH" => "#{state}:#{ENV.fetch("PATH")}", "HOME" => ENV.fetch("HOME"), "FAKE_GH_STATE" => state, "GITHUB_REF_NAME" => tag,
               "GH_REPO" => "fcatuhe/skyblip", "RELEASE_BUILD" => build, "FAKE_GH_GENERATED" => generated, "FAKE_GH_FILES" => JSON.generate(PULL_REQUEST_FILES) }
-      output, status = Open3.capture2e(env, RbConfig.ruby, File.join(ROOT, "scripts/release_draft.rb"), files, unsetenv_others: true)
+      output, status = Open3.capture2e(env, RbConfig.ruby, "--disable-gems", File.join(ROOT, "scripts/release_draft.rb"), files, unsetenv_others: true)
       Run.new(status.success?, output, File.readlines(File.join(state, "calls")).map { |line| JSON.parse(line) })
     end
 end

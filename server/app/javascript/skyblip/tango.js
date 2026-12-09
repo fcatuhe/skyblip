@@ -1,7 +1,7 @@
 export const PARTNER = { go: 'bravo', bravo: 'go' };
 const VERDICT_WITHIN_MS = 60_000;
 const READ_BACK_WITHIN_MS = 5_000;
-const READ_EVERY_MS = 500;
+const READ_EVERY_MS = globalThis.__skyblipTestTimings?.readEveryMs ?? 500;
 
 export function tagText(tag) {
   return tag === null || tag === undefined ? null : tag.toString(16).toUpperCase().padStart(4, '0');

@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 class Briefing::FirmwareTest < ApplicationSystemTestCase
   test "a device behind the newest image of its track is offered it, and comes back on it by itself" do
-    in_range a_go(mtu: 498, uploadDelayMs: 4, probationMs: 6000)
+    in_range a_go(mtu: 498, uploadPauseMs: 350, rebootMs: 400, probationMs: 400)
     on_the_shelf do
       connect_device
       within(".unit-banner") { click_link "Update" }
@@ -38,7 +38,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
   end
 
   test "a device that just installed one image installs another without a reload" do
-    in_range a_go(mtu: 498, uploadDelayMs: 4, probationMs: 1500)
+    in_range a_go(mtu: 498)
     on_the_shelf do
       connect_device
       click_link "Firmware"
@@ -51,6 +51,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
       screen "25a-firmware-another-image"
       assert_no_selector ".firmware-status.is-good"
       assert_no_link "Back to settings"
+      page.execute_script("#{unit("00012A")}.uploadPauseMs = 300")
       click_button "Install 0.1.0+1765"
       assert_selector ".firmware-status", text: "Sending 0.1.0+1765"
       assert_selector ".firmware-status.is-good", text: "Running 0.1.0+1765.", wait: 40
@@ -71,7 +72,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
   end
 
   test "a Go+ whose motion sensor holds another firmware is offered the full image, and holds the new one after" do
-    in_range a_go(running: "0.1.0+1748", imu: "0123456789abcdef", mtu: 498, uploadDelayMs: 4, probationMs: 1500)
+    in_range a_go(running: "0.1.0+1748", imu: "0123456789abcdef", mtu: 498)
     on_the_shelf do
       connect_device
       click_link "Firmware"
@@ -84,7 +85,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
   end
 
   test "a Go+ on the newest version whose motion sensor has no firmware is told so, and the full image of that version restores it" do
-    in_range a_go(running: "0.1.0+1765", imu: "missing", mtu: 498, uploadDelayMs: 4, probationMs: 1500)
+    in_range a_go(running: "0.1.0+1765", imu: "missing", mtu: 498)
     on_the_shelf do
       connect_device
       assert_selector ".unit-banner", text: "The motion sensor has no firmware, so the slip ball is off. Your device is running 0.1.0+1765."
@@ -120,7 +121,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
   end
 
   test "an install that comes back on the old firmware says so, and the report reaches skyBlip by itself" do
-    in_range a_go(mtu: 498, uploadDelayMs: 4, failure: { image: "confirmed" })
+    in_range a_go(mtu: 498, uploadPauseMs: 300, rebootMs: 350, failure: { image: "confirmed" })
     on_the_shelf do
       connect_device
       click_link "Firmware"
@@ -141,7 +142,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
   end
 
   test "an install that comes back on the old firmware says so to a pilot who left the page during the restart" do
-    in_range a_go(mtu: 498, uploadDelayMs: 4, failure: { image: "confirmed" })
+    in_range a_go(mtu: 498, uploadPauseMs: 300, rebootMs: 350, failure: { image: "confirmed" })
     on_the_shelf do
       connect_device
       click_link "Firmware"

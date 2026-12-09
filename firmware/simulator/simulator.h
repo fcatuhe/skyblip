@@ -9,6 +9,11 @@
 #include "products/skyblip_go/product.h"
 #include "simulator/unit_simulator.h"
 
+#ifdef SKYBLIP_HOST_TEST_EXTERN_TEMPLATES
+extern template class skyblip::boards::TEchoPlus<skyblip::platform::host::Platform>;
+extern template class skyblip::go::Product<skyblip::platform::host::Platform>;
+#endif
+
 namespace skyblip::simulator {
 
 class Simulator : public UnitSimulator<Simulator, platform::host::Platform,
@@ -55,6 +60,11 @@ class Simulator : public UnitSimulator<Simulator, platform::host::Platform,
 
     parts::Ssd1681& panel_driver() { return product_.board().display(); }
 };
+
+#ifdef SKYBLIP_HOST_TEST_EXTERN_TEMPLATES
+extern template class UnitSimulator<Simulator, platform::host::Platform,
+                                    go::Product<platform::host::Platform>>;
+#endif
 
 }
 
