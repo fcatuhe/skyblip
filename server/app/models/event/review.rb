@@ -3,7 +3,7 @@ class Event::Review
   SHOWN = 10
   CAP_HEADROOM = 2
   CAP_TARGET = 3
-  RESULTS = %w[saved capture_armed capture_stopped pair_armed paired activated needs_full].freeze
+  RESULTS = %w[saved capture_armed capture_stopped screen_test_armed pair_armed paired activated needs_full].freeze
   BUSY = %w[asking confirming uploading].freeze
   JOURNEY = %w[
     device.connected device.read device.task_ended device.installed device.noticed
