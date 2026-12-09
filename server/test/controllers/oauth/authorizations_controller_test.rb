@@ -162,6 +162,26 @@ class OAuth::AuthorizationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "unsupported_response_type", Rack::Utils.parse_query(URI(response.location).query)["error"]
   end
 
+  test "a refusal for an unapproved client with an https redirect stays on skyBlip's page, not bouncing off-site" do
+    sign_in_as users(:francois)
+    vcr("oauth/claude.ai") do
+      get new_oauth_authorization_path(consent_query(client_id: CLAUDE, redirect_uri: HOSTED, response_type: "token"))
+    end
+
+    assert_response :bad_request
+    assert_nil response.headers["Location"]
+    assert_select "p", text: /response_type=code alone/
+  end
+
+  test "a refusal for an already-approved client with an https redirect returns the OAuth error to it" do
+    approve(client_id: CLAUDE, redirect_uri: HOSTED)
+    vcr("oauth/claude.ai") do
+      get new_oauth_authorization_path(consent_query(client_id: CLAUDE, redirect_uri: HOSTED, response_type: "token"))
+    end
+
+    assert_equal "unsupported_response_type", Rack::Utils.parse_query(URI(response.location).query)["error"]
+  end
+
   test "approving a token for another resource goes back to the agent as invalid_target, and grants nothing" do
     sign_in_as users(:francois)
     vcr("oauth/claude.ai") do
