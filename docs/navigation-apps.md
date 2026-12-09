@@ -21,11 +21,11 @@ Read on 7 December 2026 unless a line says otherwise. "Tested by us" means Fran�
 | App | Bluetooth LE FLARM NMEA | ADS-L, Go | FLARM, Go | ADS-B, Bravo or Tango | Mode S, Bravo or Tango | Evidence |
 |---|---|---|---|---|---|---|
 | SDVFR Next | yes | reported by pilots | reported by pilots | not tested | not tested | pilot reports to François, not recorded here yet |
-| EasyVFR 4 | yes, per one pilot | not tested | not tested | reported by one pilot | not tested | Frank Toorenburg's email |
-| SkyDemon | yes | reported by pilots | reported by pilots | not seen by one pilot, open | should work | FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170, Frank Toorenburg's email |
+| SkyDemon | yes | reported by a pilot, December 2026 | reported by a pilot, December 2026 | reported by a pilot, December 2026 | should work | pilot report to François (9 December 2026), FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170 |
+| EasyVFR 4 | yes, per one pilot | not tested | not tested | reported by one pilot | not tested | pilot email (7 December 2026) |
+| VFRnav | yes | reported by one pilot, on the ground | same | not tested | not tested | zx900ee on ULforum.de, SoftRF wiki |
 | XCSoar | yes | works, tested by us | works, tested by us | not tested | not tested | FLARM FTD-115, XCSoar source |
 | LK8000 | yes, on HM-10 | works, tested by us | works, tested by us | not tested | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md` |
-| VFRnav | yes | reported by one pilot, on the ground | same | not tested | not tested | zx900ee on ULforum.de, SoftRF wiki |
 | SeeYou Navigator | yes | should work | should work | should work | not tested | FLARM FTD-115 |
 | Enroute Flight Navigation | yes | should work | should work | should work | not tested | FLARM FTD-115, SoftRF wiki |
 | XCTrack | yes | should work | should work | should work | not tested | SoftRF wiki |
@@ -72,7 +72,7 @@ Conclusion: ForeFlight cannot take traffic from a Go or a Bravo. We removed it f
 ### SkyDemon
 
 - [Connectivity](https://www.skydemon.aero/start/connectivity): "In 2024 we built Bluetooth LE capabilities into SkyDemon, enabling stable wireless connectivity to a wide range of cockpit avionics that support RS232 communication." For traffic, "SkyDemon connects to most of these devices via WiFi". It names FLARM devices as receiving "FLARM data and many devices receive ADS-B data too". It says nothing about ADS-B in `$PFLAA` over Bluetooth.
-- SkyDemon forum [topic 32592](http://forums.skydemon.aero/PrintTopic32592.aspx), December 2020: SkyDemon rejects a `$PFLAA` IDType of 3 with "Unexpected GPS data". It accepts 0, 1 and 2. Tim Dawson of SkyDemon, 16 December 2020: "If we encountered a 3 we would indeed abort the connection" (quoted in #175). Our `address_mapping_table_to_id_type` never sends 0 or 3 (`firmware/test/core/test_nmea_out.cpp`).
+- SkyDemon forum [topic 32592](http://forums.skydemon.aero/PrintTopic32592.aspx), December 2020: SkyDemon rejects a `$PFLAA` IDType of 3 with "Unexpected GPS data". It accepts 0, 1 and 2. Tim D. of SkyDemon, 16 December 2020: "If we encountered a 3 we would indeed abort the connection" (quoted in #175). Our `address_mapping_table_to_id_type` never sends 0 or 3 (`firmware/test/core/test_nmea_out.cpp`).
 - SkyDemon forum [topic 33170](http://forums.skydemon.aero/PrintTopic33170.aspx), 2021: with a PowerFLARM Fusion as a GDL 90 device, SkyDemon shows FLARM and ADS-B targets but no bearingless Mode S ones. Those need the FLARM protocol.
 - The GA/TAS tracker sends `,<NoTrack>,<Source>,` on every `$PFLAA`, and its README says SkyDemon was tested in flight over Bluetooth and Wi-Fi NMEA (rvt/openace, cited in #175).
 
@@ -80,16 +80,16 @@ SkyDemon support, replying to a pilot on 8 December 2026: "it doesn't look like 
 
 - Garmin defines the third field of `$PGRMZ` as "2 = user altitude, 3 = GPS altitude" ([NMEA sentence information](http://www.microchem.fr/ayet/gps_maison/nmea_info.htm), read 8 December 2026). We sent `,3` with a fix, so we labelled our barometric altitude as GPS altitude, and `,1` without, which Garmin does not define. FLARM's data port document FTD-012 v1.1, section 8.10, says to treat `,3`, no field and `,2` alike and that FLARM sends only `,2`. We now always send `,2`.
 - GA/TAS (rvt/openace) left a note on a fixed `$GPGSA,A,3,...`: "We seem to need this to get altitude in SkyDemon" (`src/lib/dataport/ace/src/dataport.cpp`, read 8 December 2026). It now passes its receiver's sentences through, `$GPGSA` included. FTD-012 section 8.8 lists `$GPGSA` as sent by FLARM. We now send it after `$GPGGA`.
-- Tim Dawson of SkyDemon, forum [topic 32128](http://forums.skydemon.aero/Topic32128.aspx), 10 September 2020: a device posing as FLARM should not issue `$PFLAU` alarms, which override SkyDemon's own collision logic. We send alarm level 1 at most and have not changed it.
+- Tim D. of SkyDemon, forum [topic 32128](http://forums.skydemon.aero/Topic32128.aspx), 10 September 2020: a device posing as FLARM should not issue `$PFLAU` alarms, which override SkyDemon's own collision logic. We send alarm level 1 at most and have not changed it.
 
-Not confirmed yet: whether either change makes SkyDemon read the altitude. We sent nothing to SkyDemon yet.
+Reported on 9 December 2026: one pilot reported that SkyDemon shows ADS-L, FLARM and ADS-B traffic (Mode S still not tested). We have not sent anything to SkyDemon ourselves yet.
 
-Open: Frank Toorenburg saw no ADS-B traffic from his Bravo in SkyDemon on 7 December 2026, while EasyVFR showed it (Hangar topic 235). He sent a photo of a SkyDemon screen that Hangar did not keep. Possible causes, none checked: SkyDemon drops targets with Source 1, the connection was set up as another device type, or Bravo had no fix. The Bravo page keeps SkyDemon. The navigation apps page says "Not seen yet" until this is settled.
+Earlier, a pilot saw no ADS-B traffic from their Bravo in SkyDemon on 7 December 2026, while EasyVFR showed it. That earlier report predated the 0.8.4 `$PGRMZ`/`$GPGSA` changes and the 9 December 2026 report.
 
 ### EasyVFR 4
 
-- Frank Toorenburg, email of 7 December 2026: Bravo's ADS-B shows in EasyVFR, and "in their manual they confirm that they support ADSB over BLE". We have not found that manual page.
-- [Why does EasyVFR not use Bluetooth/PowerFLARM?](https://support.easyvfr4.aero/help/why-does-easyvfr-not-use-bluetooth-powerflarm), updated 10 August 2023: "At this moment we don't have the resources to get the extremely expensive licenses from Apple to use Bluetooth in our app." Frank's report contradicts it, so the article is likely out of date.
+- Pilot email, 7 December 2026: Bravo's ADS-B shows in EasyVFR, and "in their manual they confirm that they support ADSB over BLE". We have not found that manual page.
+- [Why does EasyVFR not use Bluetooth/PowerFLARM?](https://support.easyvfr4.aero/help/why-does-easyvfr-not-use-bluetooth-powerflarm), updated 10 August 2023: "At this moment we don't have the resources to get the extremely expensive licenses from Apple to use Bluetooth in our app." The pilot's report contradicts it, so the article is likely out of date.
 - [Remote tuning of your VHF Radio via bluetooth or wifi](https://support.easyvfr4.aero/help/remote-tuning-of-your-vhf-radio), and the 4.6.15 RC3 release of 23 December 2025, "Bluetooth Radio Tuning": EasyVFR has used Bluetooth since late 2025.
 - [Connectivity](https://easyvfr4.aero/features/connectivity/) compares Wi-Fi receivers only: SkyEcho 2, Stratux, PilotAware Rosetta, PowerMouse+, Neurone, Dynon DRX, Stratus 3 and iLevil.
 

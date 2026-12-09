@@ -3,7 +3,7 @@ title: "Navigation apps that show skyBlip traffic"
 nav_title: Navigation apps
 description: "SDVFR Next, SkyDemon, EasyVFR, XCSoar, LK8000, ForeFlight: which navigation apps show the traffic of a skyBlip Go or Bravo over Bluetooth."
 parent: compare
-updated_on: "2026-12-08"
+updated_on: "2026-12-09"
 card_diagram: sdvfr_next_tablet
 ---
 
@@ -22,9 +22,9 @@ card_diagram: sdvfr_next_tablet
       </thead>
       <tbody>
         <tr><th scope="row">SDVFR Next</th><td>Reported to work <small>By pilots</small></td><td>Reported to work <small>By pilots</small></td><td>Not tested yet</td><td>Not tested yet</td></tr>
-        <tr><th scope="row">SkyDemon</th><td>Reported to work <small>By pilots</small></td><td>Reported to work <small>By pilots</small></td><td>Not seen yet <small>A pilot saw none, December 2026</small></td><td>Should work</td></tr>
-        <tr><th scope="row">VFRnav</th><td>Reported to work <small>By a pilot, November 2026</small></td><td>Reported to work <small>By a pilot, November 2026</small></td><td>Not tested yet</td><td>Not tested yet</td></tr>
+        <tr><th scope="row">SkyDemon</th><td>Reported to work <small>By a pilot, December 2026</small></td><td>Reported to work <small>By a pilot, December 2026</small></td><td>Reported to work <small>By a pilot, December 2026</small></td><td>Should work</td></tr>
         <tr><th scope="row">EasyVFR&nbsp;4</th><td>Not tested yet</td><td>Not tested yet</td><td>Reported to work <small>By a pilot, December 2026</small></td><td>Not tested yet</td></tr>
+        <tr><th scope="row">VFRnav</th><td>Reported to work <small>By a pilot, November 2026</small></td><td>Reported to work <small>By a pilot, November 2026</small></td><td>Not tested yet</td><td>Not tested yet</td></tr>
         <tr><th scope="row">XCSoar</th><td>Works <small>Tested by us</small></td><td>Works <small>Tested by us</small></td><td>Not tested yet</td><td>Not tested yet</td></tr>
         <tr><th scope="row">LK8000</th><td>Works <small>Tested by us</small></td><td>Works <small>Tested by us</small></td><td>Not tested yet</td><td>Not tested yet</td></tr>
         <tr><th scope="row">XCTrack</th><td>Should work</td><td>Should work</td><td>Should work</td><td>Not tested yet</td></tr>
@@ -33,7 +33,7 @@ card_diagram: sdvfr_next_tablet
         <tr><th scope="row">ForeFlight</th><td>Does not connect</td><td>Does not connect</td><td>Does not connect</td><td>Does not connect</td></tr>
       </tbody>
       <tfoot>
-        <tr><td colspan="5">A Go sends ADS-L and FLARM traffic in the same format, so an app that shows one shows the other. Go and Bravo send Mode S aircraft with no position. &ldquo;Reported to work&rdquo; means a pilot told us they saw the traffic, and we have not seen it ourselves yet. &ldquo;Should work&rdquo; means the app reads FLARM traffic over Bluetooth from other devices, and nobody has tried it with skyBlip yet. Read on 7 December 2026.</td></tr>
+        <tr><td colspan="5">A Go sends ADS-L and FLARM traffic in the same format, so an app that shows one shows the other. Go and Bravo send Mode S aircraft with no position. &ldquo;Reported to work&rdquo; means a pilot told us they saw the traffic, and we have not seen it ourselves yet. &ldquo;Should work&rdquo; means the app reads FLARM traffic over Bluetooth from other devices, and nobody has tried it with skyBlip yet. Read on 9 December 2026.</td></tr>
       </tfoot>
     </table>
   </div>
@@ -57,17 +57,17 @@ card_diagram: sdvfr_next_tablet
 
     <article id="skydemon" class="system">
       <h3>SkyDemon</h3>
-      <p>Under Connectivity, add a Bluetooth device, choose the Go or the Bravo, and select &ldquo;NMEA (FLARM or GPS)&rdquo;. FLARM gives the same steps for its PowerFLARM. Pilots report that SkyDemon shows the traffic of a Go. We have not tested it ourselves yet. A pilot saw no ADS-B traffic from his Bravo in SkyDemon in December 2026, while EasyVFR showed it. We are checking why before we say it works. SkyDemon shows Mode S aircraft with no position when it reads FLARM&rsquo;s format, as it does from a PowerFLARM.</p>
-    </article>
-
-    <article id="vfrnav" class="system">
-      <h3>VFRnav</h3>
-      <p>A pilot saw the traffic of their Go in VFRnav over Bluetooth, on the ground, in November 2026. SoftRF also lists VFRnav for its T-Echo firmware. We have not tested it ourselves yet.</p>
+      <p>Under Connectivity, add a Bluetooth device, choose the Go or the Bravo, and select &ldquo;NMEA (FLARM or GPS)&rdquo;. FLARM gives the same steps for its PowerFLARM. A pilot reported in December 2026 that SkyDemon shows ADS-L, FLARM and ADS-B traffic from skyBlip. We have not tested it ourselves yet. SkyDemon shows Mode S aircraft with no position when it reads FLARM&rsquo;s format, as it does from a PowerFLARM.</p>
     </article>
 
     <article id="easyvfr" class="system">
       <h3>EasyVFR&nbsp;4</h3>
       <p>A pilot saw the ADS-B traffic of his Bravo in EasyVFR over Bluetooth in December 2026. We have not tested it with a Go yet.</p>
+    </article>
+
+    <article id="vfrnav" class="system">
+      <h3>VFRnav</h3>
+      <p>A pilot saw the traffic of their Go in VFRnav over Bluetooth, on the ground, in November 2026. SoftRF also lists VFRnav for its T-Echo firmware. We have not tested it ourselves yet.</p>
     </article>
 
     <article id="xcsoar" class="system">
