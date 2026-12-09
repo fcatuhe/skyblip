@@ -3,23 +3,18 @@
 
 #include "core/util/sha256.h"
 #include "doctest/doctest.h"
+#include "test/support/hex_text.h"
 
 using namespace skyblip;
 
 namespace {
 
-std::string hex(const Sha256::Digest& digest) {
-    static const char kHexDigits[] = "0123456789abcdef";
-    std::string out;
-    for (uint8_t byte : digest) {
-        out += kHexDigits[byte >> 4];
-        out += kHexDigits[byte & 0x0F];
-    }
-    return out;
+std::string hex_of(const Sha256::Digest& digest) {
+    return hex_text(ConstByteSpan(digest.data(), digest.size()));
 }
 
 std::string hash_of(const char* text) {
-    return hex(Sha256::of(reinterpret_cast<const uint8_t*>(text), std::strlen(text)));
+    return hex_of(Sha256::of(reinterpret_cast<const uint8_t*>(text), std::strlen(text)));
 }
 
 }
@@ -49,7 +44,8 @@ TEST_CASE("sha256: a message streamed in uneven chunks hashes as the whole") {
         at += take;
         chunk = chunk * 3 % 997 + 1;
     }
-    CHECK(hex(hash.finish()) == "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
+    CHECK(hex_of(hash.finish()) ==
+          "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
 }
 
 TEST_CASE("sha256: finishing starts the next message from scratch") {
@@ -57,5 +53,6 @@ TEST_CASE("sha256: finishing starts the next message from scratch") {
     hash.update(reinterpret_cast<const uint8_t*>("abc"), 3);
     (void)hash.finish();
     hash.update(reinterpret_cast<const uint8_t*>("abc"), 3);
-    CHECK(hex(hash.finish()) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    CHECK(hex_of(hash.finish()) ==
+          "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
 }

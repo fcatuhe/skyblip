@@ -4,23 +4,17 @@
 
 #include "core/dfu/image.h"
 #include "doctest/doctest.h"
+#include "test/support/hex_text.h"
 
 using namespace skyblip;
 
 namespace {
 
-std::vector<uint8_t> from_hex(const std::string& hex) {
-    std::vector<uint8_t> out;
-    for (size_t i = 0; i + 1 < hex.size(); i += 2)
-        out.push_back(static_cast<uint8_t>(std::stoul(hex.substr(i, 2), nullptr, 16)));
-    return out;
-}
-
 std::vector<uint8_t> signed_image() {
     std::vector<uint8_t> image =
-        from_hex("3db8f3960000000020002c002c01000000000000000100000700000000000000");
+        hex_bytes("3db8f3960000000020002c002c01000000000000000100000700000000000000");
     for (int i = 0; i < 300; i++) image.push_back(static_cast<uint8_t>((i * 7 + 3) & 0xff));
-    const std::vector<uint8_t> tlvs = from_hex(
+    const std::vector<uint8_t> tlvs = hex_bytes(
         "08692c0074001000b6e3b0ae1d5b55ea8007e9e12850d63a7500100046d97790da405396a3547794"
         "56a0946507699600100020008b0aa2e6d5a67ed0034eaf150a99af385b78dbf93e5b6fd9d6af5dd0"
         "f21b7add010020003da9b792d5d27683a76e9d4ab377a115c08204c8e19d31d8b156c946fb06af1b"
@@ -86,7 +80,7 @@ TEST_CASE("dfu check: an erased slot or a header past the slot is damaged, a fai
 
 TEST_CASE("dfu check: a body size that wraps the TLVs back into the header is damaged") {
     std::vector<uint8_t> image =
-        from_hex("3db8f396000000000001000040ffffff00000000000100000700000000000000");
+        hex_bytes("3db8f396000000000001000040ffffff00000000000100000700000000000000");
     image.resize(0x40, 0);
     const Sha256::Digest digest = Sha256::of(image.data(), image.size());
     image.insert(image.end(), {0x07, 0x69, 0x28, 0x00, 0x10, 0x00, 0x20, 0x00});

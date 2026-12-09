@@ -1,30 +1,28 @@
-#include <cstdio>
 #include <cstring>
 #include <string>
 #include <vector>
 
 #include "core/dfu/bootloader_keys.h"
 #include "doctest/doctest.h"
+#include "test/support/hex_text.h"
 
 using namespace skyblip;
 
 namespace {
 
-std::vector<uint8_t> from_hex(const std::string& hex) {
-    std::vector<uint8_t> out;
-    for (size_t i = 0; i + 1 < hex.size(); i += 2)
-        out.push_back(static_cast<uint8_t>(std::stoul(hex.substr(i, 2), nullptr, 16)));
-    return out;
+std::vector<uint8_t> development_pub_der() {
+    return hex_bytes(
+        "3059301306072a8648ce3d020106082a8648ce3d030107034200044dc5f5e98c0c0daf12064a310cae38bcdb11"
+        "f8532c45c797e598d3e419b8b179ea44a1c9ef66d1f1c459be49bd4c8fda630def98ea01b52b6c214903299db4"
+        "5d");
 }
 
-const std::vector<uint8_t> kDevelopmentPubDer = from_hex(
-    "3059301306072a8648ce3d020106082a8648ce3d030107034200044dc5f5e98c0c0daf12064a310cae38bcdb11"
-    "f8532c45c797e598d3e419b8b179ea44a1c9ef66d1f1c459be49bd4c8fda630def98ea01b52b6c214903299db4"
-    "5d");
-const std::vector<uint8_t> kProductionPubDer = from_hex(
-    "3059301306072a8648ce3d020106082a8648ce3d0301070342000403c94ae6e02b057712f0db4fac4a96fe77e1"
-    "a47dd0b9f2290f6eaab2af6ffd4c0941c6c07a7cd8ef54de5ecbf9c55610e53e94c70705f4b1eeafbb4a2088ab"
-    "d2");
+std::vector<uint8_t> production_pub_der() {
+    return hex_bytes(
+        "3059301306072a8648ce3d020106082a8648ce3d0301070342000403c94ae6e02b057712f0db4fac4a96fe77e1"
+        "a47dd0b9f2290f6eaab2af6ffd4c0941c6c07a7cd8ef54de5ecbf9c55610e53e94c70705f4b1eeafbb4a2088ab"
+        "d2");
+}
 
 class Bootloader : public dfu::ImageReader {
    public:
@@ -49,17 +47,15 @@ class Bootloader : public dfu::ImageReader {
 };
 
 std::string id_of(const ports::SigningKeyHash& key) {
-    char text[9];
-    std::snprintf(text, sizeof(text), "%02x%02x%02x%02x", key[0], key[1], key[2], key[3]);
-    return text;
+    return hex_text(ConstByteSpan(key.data(), 4));
 }
 
 }
 
 TEST_CASE("bootloader keys: a development bootloader names the development and production keys") {
     Bootloader bootloader(0x3000);
-    bootloader.embed(kDevelopmentPubDer, 0x0f80);
-    bootloader.embed(kProductionPubDer, 0x2fa5);
+    bootloader.embed(development_pub_der(), 0x0f80);
+    bootloader.embed(production_pub_der(), 0x2fa5);
     ports::BootloaderKeys keys;
     REQUIRE(dfu::find_bootloader_keys(bootloader, keys));
     REQUIRE(keys.count == 2);
@@ -69,8 +65,8 @@ TEST_CASE("bootloader keys: a development bootloader names the development and p
 
 TEST_CASE("bootloader keys: a key across a read boundary, or at the very end, is found once") {
     Bootloader bootloader(0x1000);
-    bootloader.embed(kProductionPubDer, 0x100 - 40);
-    bootloader.embed(kProductionPubDer, 0x1000 - kProductionPubDer.size());
+    bootloader.embed(production_pub_der(), 0x100 - 40);
+    bootloader.embed(production_pub_der(), 0x1000 - production_pub_der().size());
     ports::BootloaderKeys keys;
     REQUIRE(dfu::find_bootloader_keys(bootloader, keys));
     CHECK(keys.count == 1);
@@ -83,7 +79,7 @@ TEST_CASE("bootloader keys: no key or a failed read is no answer, never an empty
     CHECK_FALSE(dfu::find_bootloader_keys(keyless, keys));
 
     Bootloader unreadable(0x1000);
-    unreadable.embed(kDevelopmentPubDer, 0x10);
+    unreadable.embed(development_pub_der(), 0x10);
     unreadable.failing_offset = 0x200;
     CHECK_FALSE(dfu::find_bootloader_keys(unreadable, keys));
 }
