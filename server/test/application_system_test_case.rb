@@ -22,13 +22,24 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     else import("#skyblip/journal").then(({ sharedJournal }) => sharedJournal().flush()).then(done, error => done(error.message))
   JS
 
-  POLICY_VIOLATIONS = <<~JS.freeze
+  TEST_TIMINGS = {
+    returnEveryMs: 40,
+    snapshotSettledMs: 50,
+    flushAfterMs: 40,
+    bootDelayMs: 0,
+    identifyWithinMs: 100,
+    readEveryMs: 40,
+    recheckMs: 100
+  }.freeze
+
+  PAGE_PRELUDE = <<~JS.freeze
+    window.__skyblipTestTimings = #{TEST_TIMINGS.to_json}
     window.policyViolations = []
     document.addEventListener("securitypolicyviolation", ({ effectiveDirective, blockedURI }) =>
       policyViolations.push(`${effectiveDirective} ${blockedURI}`))
   JS
 
-  setup { page.driver.browser.page.evaluate_on_new_document(POLICY_VIOLATIONS) }
+  setup { page.driver.browser.page.evaluate_on_new_document(PAGE_PRELUDE) }
 
   def before_teardown
     super
