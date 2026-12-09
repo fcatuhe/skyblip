@@ -72,7 +72,7 @@ Conclusion: ForeFlight cannot take traffic from a Go or a Bravo. We removed it f
 ### SkyDemon
 
 - [Connectivity](https://www.skydemon.aero/start/connectivity): "In 2024 we built Bluetooth LE capabilities into SkyDemon, enabling stable wireless connectivity to a wide range of cockpit avionics that support RS232 communication." For traffic, "SkyDemon connects to most of these devices via WiFi". It names FLARM devices as receiving "FLARM data and many devices receive ADS-B data too". It says nothing about ADS-B in `$PFLAA` over Bluetooth.
-- SkyDemon forum [topic 32592](http://forums.skydemon.aero/PrintTopic32592.aspx), December 2020: SkyDemon rejects a `$PFLAA` IDType of 3 with "Unexpected GPS data". It accepts 0, 1 and 2. Tim Dawson of SkyDemon, 16 December 2020: "If we encountered a 3 we would indeed abort the connection" (quoted in #175). Our `address_mapping_table_to_id_type` never sends 0 or 3 (`firmware/test/core/test_nmea_out.cpp`).
+- SkyDemon forum [topic 32592](http://forums.skydemon.aero/PrintTopic32592.aspx), December 2020: SkyDemon rejects a `$PFLAA` IDType of 3 with "Unexpected GPS data". It accepts 0, 1 and 2. Tim D. of SkyDemon, 16 December 2020: "If we encountered a 3 we would indeed abort the connection" (quoted in #175). Our `address_mapping_table_to_id_type` never sends 0 or 3 (`firmware/test/core/test_nmea_out.cpp`).
 - SkyDemon forum [topic 33170](http://forums.skydemon.aero/PrintTopic33170.aspx), 2021: with a PowerFLARM Fusion as a GDL 90 device, SkyDemon shows FLARM and ADS-B targets but no bearingless Mode S ones. Those need the FLARM protocol.
 - The GA/TAS tracker sends `,<NoTrack>,<Source>,` on every `$PFLAA`, and its README says SkyDemon was tested in flight over Bluetooth and Wi-Fi NMEA (rvt/openace, cited in #175).
 
@@ -80,7 +80,7 @@ SkyDemon support, replying to a pilot on 8 December 2026: "it doesn't look like 
 
 - Garmin defines the third field of `$PGRMZ` as "2 = user altitude, 3 = GPS altitude" ([NMEA sentence information](http://www.microchem.fr/ayet/gps_maison/nmea_info.htm), read 8 December 2026). We sent `,3` with a fix, so we labelled our barometric altitude as GPS altitude, and `,1` without, which Garmin does not define. FLARM's data port document FTD-012 v1.1, section 8.10, says to treat `,3`, no field and `,2` alike and that FLARM sends only `,2`. We now always send `,2`.
 - GA/TAS (rvt/openace) left a note on a fixed `$GPGSA,A,3,...`: "We seem to need this to get altitude in SkyDemon" (`src/lib/dataport/ace/src/dataport.cpp`, read 8 December 2026). It now passes its receiver's sentences through, `$GPGSA` included. FTD-012 section 8.8 lists `$GPGSA` as sent by FLARM. We now send it after `$GPGGA`.
-- Tim Dawson of SkyDemon, forum [topic 32128](http://forums.skydemon.aero/Topic32128.aspx), 10 September 2020: a device posing as FLARM should not issue `$PFLAU` alarms, which override SkyDemon's own collision logic. We send alarm level 1 at most and have not changed it.
+- Tim D. of SkyDemon, forum [topic 32128](http://forums.skydemon.aero/Topic32128.aspx), 10 September 2020: a device posing as FLARM should not issue `$PFLAU` alarms, which override SkyDemon's own collision logic. We send alarm level 1 at most and have not changed it.
 
 Reported on 9 December 2026: one pilot reported that SkyDemon shows ADS-L, FLARM and ADS-B traffic (Mode S still not tested). We have not sent anything to SkyDemon ourselves yet.
 
