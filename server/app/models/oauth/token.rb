@@ -18,7 +18,7 @@ class OAuth::Token < ApplicationRecord
     def verify(token)
       held = access.live.find_by(digest: OAuth.digest(token))
 
-      if held && held.grant.resource == OAuth.resource && held.grant.client.listed?
+      if held && held.grant.resource == OAuth.resource
         held.grant.used
         held.verified(token)
       else
@@ -29,7 +29,7 @@ class OAuth::Token < ApplicationRecord
     def renew(token, client_id:, resource: nil)
       held = refresh.find_by(digest: OAuth.digest(token))
 
-      if held && held.grant.client.document_url == client_id && held.grant.client.listed?
+      if held && held.grant.client.document_url == client_id
         held.rotate(resource:)
       else
         raise OAuth::Error.invalid_grant("The refresh token is unknown")

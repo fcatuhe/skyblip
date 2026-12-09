@@ -193,16 +193,21 @@ class OAuth::TokensControllerTest < ActionDispatch::IntegrationTest
     assert_equal "invalid_target", response.parsed_body["error"]
   end
 
-  test "a client taken off the list loses its connection, at /admin/mcp and at the token endpoint" do
+  test "issued tokens keep working and refreshing when a cached client's metadata endpoint goes down, while new consent fails" do
     tokens = connect(client_id: CLAUDE_CODE)
+    stub_request(:get, CLAUDE_CODE).to_return(status: 503)
 
-    with_config oauth_client_ids: Rails.configuration.x.oauth_client_ids - [ CLAUDE_CODE ] do
+    travel 6.minutes do
       mcp "tools/list", token: tokens.fetch("access_token")
-      assert_response :unauthorized
+      assert_response :success
 
       post oauth_token_path, params: { grant_type: "refresh_token", refresh_token: tokens.fetch("refresh_token"),
                                        client_id: CLAUDE_CODE }
-      assert_equal "invalid_grant", response.parsed_body["error"]
+      assert_response :success
+
+      sign_in_as users(:francois)
+      get new_oauth_authorization_path(consent_query(client_id: CLAUDE_CODE))
+      assert_response :bad_request
     end
   end
 

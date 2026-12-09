@@ -3,7 +3,7 @@ class OAuth::AuthorizationsController < Admin::ApplicationController
 
   def new
     if authorization.refusal
-      redirect_to authorization.refused_url, allow_other_host: true
+      refuse_request
     else
       render locals: { authorization: }
     end
@@ -11,7 +11,7 @@ class OAuth::AuthorizationsController < Admin::ApplicationController
 
   def create
     if authorization.refusal
-      redirect_to authorization.refused_url, allow_other_host: true
+      refuse_request
     else
       redirect_to authorization.approved_url(Current.session), allow_other_host: true
     end
@@ -24,6 +24,14 @@ class OAuth::AuthorizationsController < Admin::ApplicationController
   private
     def authorization
       @authorization ||= OAuth::Authorization.new(params.permit(*OAuth::Authorization::FIELDS))
+    end
+
+    def refuse_request
+      if authorization.redirects_refusal_for?(Current.user)
+        redirect_to authorization.refused_url, allow_other_host: true
+      else
+        refuse authorization.refusal
+      end
     end
 
     def refuse(error)
