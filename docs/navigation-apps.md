@@ -21,11 +21,11 @@ Read on 7 December 2026 unless a line says otherwise. "Tested by us" means Fran�
 | App | Bluetooth LE FLARM NMEA | ADS-L, Go | FLARM, Go | ADS-B, Bravo or Tango | Mode S, Bravo or Tango | Evidence |
 |---|---|---|---|---|---|---|
 | SDVFR Next | yes | reported by pilots | reported by pilots | not tested | not tested | pilot reports to François, not recorded here yet |
+| SkyDemon | yes | works, confirmed by a pilot, December 2026 | works, confirmed by a pilot, December 2026 | works, confirmed by a pilot, December 2026 | should work | pilot confirmation to François (9 December 2026), FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170 |
 | EasyVFR 4 | yes, per one pilot | not tested | not tested | reported by one pilot | not tested | Frank Toorenburg's email |
-| SkyDemon | yes | reported by pilots | reported by pilots | not seen by one pilot, open | should work | FLARM FTD-115, SkyDemon Connectivity, SkyDemon forum topic 33170, Frank Toorenburg's email |
+| VFRnav | yes | reported by one pilot, on the ground | same | not tested | not tested | zx900ee on ULforum.de, SoftRF wiki |
 | XCSoar | yes | works, tested by us | works, tested by us | not tested | not tested | FLARM FTD-115, XCSoar source |
 | LK8000 | yes, on HM-10 | works, tested by us | works, tested by us | not tested | not tested | SoftRF wiki, `docs/adsl-nmea-proposal.md` |
-| VFRnav | yes | reported by one pilot, on the ground | same | not tested | not tested | zx900ee on ULforum.de, SoftRF wiki |
 | SeeYou Navigator | yes | should work | should work | should work | not tested | FLARM FTD-115 |
 | Enroute Flight Navigation | yes | should work | should work | should work | not tested | FLARM FTD-115, SoftRF wiki |
 | XCTrack | yes | should work | should work | should work | not tested | SoftRF wiki |
@@ -82,9 +82,9 @@ SkyDemon support, replying to a pilot on 8 December 2026: "it doesn't look like 
 - GA/TAS (rvt/openace) left a note on a fixed `$GPGSA,A,3,...`: "We seem to need this to get altitude in SkyDemon" (`src/lib/dataport/ace/src/dataport.cpp`, read 8 December 2026). It now passes its receiver's sentences through, `$GPGSA` included. FTD-012 section 8.8 lists `$GPGSA` as sent by FLARM. We now send it after `$GPGGA`.
 - Tim Dawson of SkyDemon, forum [topic 32128](http://forums.skydemon.aero/Topic32128.aspx), 10 September 2020: a device posing as FLARM should not issue `$PFLAU` alarms, which override SkyDemon's own collision logic. We send alarm level 1 at most and have not changed it.
 
-Not confirmed yet: whether either change makes SkyDemon read the altitude. We sent nothing to SkyDemon yet.
+Confirmed on 9 December 2026: one pilot confirmed SkyDemon works for ADS-L, FLARM and ADS-B traffic (Mode S still not tested). We have not sent anything to SkyDemon ourselves yet.
 
-Open: Frank Toorenburg saw no ADS-B traffic from his Bravo in SkyDemon on 7 December 2026, while EasyVFR showed it (Hangar topic 235). He sent a photo of a SkyDemon screen that Hangar did not keep. Possible causes, none checked: SkyDemon drops targets with Source 1, the connection was set up as another device type, or Bravo had no fix. The Bravo page keeps SkyDemon. The navigation apps page says "Not seen yet" until this is settled.
+Earlier, Frank Toorenburg saw no ADS-B traffic from his Bravo in SkyDemon on 7 December 2026, while EasyVFR showed it (Hangar topic 235). He sent a photo of a SkyDemon screen that Hangar did not keep. That earlier report predated the 0.8.4 `$PGRMZ`/`$GPGSA` changes and the 9 December 2026 confirmation.
 
 ### EasyVFR 4
 
