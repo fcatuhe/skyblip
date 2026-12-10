@@ -60,6 +60,32 @@ class Unit::ReportingTest < ActiveSupport::TestCase
     assert_equal [ "development", "browser" ], [ unit.reload.channel, unit.channel_from ]
   end
 
+  test "a read heard after the statement that followed it still names the unit's channel" do
+    unit = units(:bound)
+    unit.attest_firmware(version: "0.4.0+1400", release: true, product: "go", variant: "plus")
+
+    hear read(device_id: unit.device_id, product: "go", variant: "plus", version: "0.4.0+1400", at: 1.second.ago,
+      channel: "beta", channel_from: "unit")
+    assert_equal [ "beta", "unit" ], [ unit.reload.channel, unit.channel_from ]
+  end
+
+  test "a read that changes the channel leaves the next read its channel and the time it was seen" do
+    hear read(at: 3.hours.ago, channel: "release", channel_from: "unit"), read(at: 2.hours.ago, channel: "beta", channel_from: "unit")
+
+    unit = Unit.find_by!(device_id: DEVICE_ID)
+    assert_equal [ "beta", 2.hours.ago ], [ unit.channel, unit.updated_at ]
+  end
+
+  test "the channel the newest choice or read states stands, whatever order they are heard in" do
+    hear read(at: 3.hours.ago)
+    unit = Unit.find_by!(device_id: DEVICE_ID)
+
+    hear entry("device.channel_chosen", at: 30.minutes.ago, device_id: DEVICE_ID, from: "beta", to: "development", held: true),
+      entry("device.channel_chosen", at: 1.hour.ago, device_id: DEVICE_ID, from: "beta", to: "release", held: false),
+      read(at: 90.minutes.ago, channel: "beta", channel_from: "unit")
+    assert_equal [ "development", "unit" ], [ unit.reload.channel, unit.channel_from ]
+  end
+
   test "a read names the unit's panel, with every VCOM byte it took, and a new panel starts its own" do
     hear read(at: 3.hours.ago, panel: "000040201000400100000000000000000000000000"),
       read(at: 2.hours.ago, panel: "002840201000400100000000000000000000000000"),
