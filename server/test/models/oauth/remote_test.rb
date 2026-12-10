@@ -59,6 +59,17 @@ class OAuth::RemoteTest < ActiveSupport::TestCase
     assert_unreadable "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: #{oversized.bytesize}\r\n\r\n#{oversized}"
   end
 
+  test "a peer that holds its answer open is cut at the deadline, before the timeout of each read" do
+    stub_const(OAuth::Remote, :DEADLINE, 0.2) do
+      answering("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 1000\r\n\r\n{", hold: true) do |uri|
+        with_public_address("127.0.0.1") do
+          error = assert_raises(OAuth::Remote::Unreadable) { OAuth::Remote.fetch(uri) }
+          assert_match(/within 0.2 seconds/, error.message)
+        end
+      end
+    end
+  end
+
   test "cache expiry follows Cache-Control and Expires, clamped between five minutes and a day" do
     freeze_time do
       assert_in_delta 1.hour.from_now, fetch_headers("Cache-Control: public, max-age=3600").expires_at, 1
@@ -107,7 +118,7 @@ class OAuth::RemoteTest < ActiveSupport::TestCase
       singleton.define_method(:public_address, original)
     end
 
-    def answering(answer)
+    def answering(answer, hold: false)
       context = OpenSSL::SSL::SSLContext.new.tap { |context| context.key, context.cert = KEY, CERTIFICATE }
       server = OpenSSL::SSL::SSLServer.new(TCPServer.new("127.0.0.1", 0), context)
       peer = Thread.new do
@@ -115,6 +126,7 @@ class OAuth::RemoteTest < ActiveSupport::TestCase
           socket = server.accept
           socket.gets("\r\n\r\n")
           socket.write(answer)
+          socket.to_io.wait_readable if hold
           socket.close
         end
       end
