@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 import pathlib
 import re
-import struct
 import sys
 import unittest
 import uuid
@@ -9,18 +8,9 @@ import uuid
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import check_image_product  # noqa: E402
+from test_check_imu_image import signed  # noqa: E402
 
 VENDOR = uuid.uuid5(uuid.NAMESPACE_DNS, "skyblip.eu").bytes
-
-
-def signed(tlvs):
-    header_size, body = 32, bytes(100)
-    entries = b"".join(struct.pack("<HH", kind, len(value)) + value for kind, value in tlvs)
-    protected = struct.pack("<HH", 0x6908, 4 + len(entries)) + entries
-    header = struct.pack("<IIHHI", 0x96F3B83D, 0, header_size, len(protected), len(body))
-    header += bytes(header_size - len(header))
-    hashed = struct.pack("<HH", 0x6907, 4 + 36) + struct.pack("<HH", 0x10, 32) + bytes(32)
-    return header + body + protected + hashed
 
 
 def named(product):
