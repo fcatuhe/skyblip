@@ -27,13 +27,12 @@
 #pragma GCC diagnostic error "-Wswitch"
 
 namespace skyblip {
+namespace {
 
 template <class Enumeration>
 constexpr uint32_t code(Enumeration value) {
     return static_cast<uint32_t>(value);
 }
-
-namespace {
 
 constexpr bool on_the_wire(go::Alarm value) {
     switch (value) {
@@ -417,8 +416,6 @@ constexpr bool on_the_wire(comms::ScreenTestStep value) {
     return false;
 }
 
-}
-
 static_assert(code(go::Alarm::Off) == 0, "alarm off");
 static_assert(code(go::Alarm::Visual) == 1, "alarm visual");
 static_assert(code(go::Alarm::Soft) == 2, "alarm soft");
@@ -633,4 +630,5 @@ static_assert(code(comms::ScreenTestStep::Reink) == 7, "screen_test reink");
 static_assert(code(comms::ScreenTestStep::Reink5) == 8, "screen_test reink5");
 static_assert(on_the_wire(comms::ScreenTestStep::Electrical), "screen_test");
 
+}
 }

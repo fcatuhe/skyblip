@@ -193,21 +193,22 @@ def names_header(registry):
 def mirrors_test(registry):
     mirrored = {name: enum for name, enum in registry["enums"].items() if "mirrors" in enum}
     headers = sorted({enum["mirrors"]["header"] for enum in mirrored.values()})
-    lines = [CLANG_FORMAT_OFF, "#include <cstdint>", ""] + ["#include \"%s\"" % header for header in headers]
-    lines += ["", "#pragma GCC diagnostic error \"-Wswitch\"", "", "namespace skyblip {", "",
-              "template <class Enumeration>", "constexpr uint32_t code(Enumeration value) {",
-              "    return static_cast<uint32_t>(value);", "}", "", "namespace {", ""]
+    lines = [CLANG_FORMAT_OFF, "#include <cstdint>", ""]
+    lines += ["#include \"%s\"" % header for header in headers]
+    lines += ["", "#pragma GCC diagnostic error \"-Wswitch\"", "", "namespace skyblip {",
+              "namespace {", "", "template <class Enumeration>",
+              "constexpr uint32_t code(Enumeration value) {",
+              "    return static_cast<uint32_t>(value);", "}", ""]
     for enum in mirrored.values():
         lines += exhaustive_switch(enum)
-    lines += ["}", ""]
     for name, enum in mirrored.items():
         cpp = enum["mirrors"]["type"]
         for value in enum["values"]:
             lines.append("static_assert(code(%s::%s) == %d, \"%s %s\");" % (
                 cpp, value["mirrors"], value["code"], name, value["name"]))
-        first = "%s::%s" % (cpp, enum["values"][0]["mirrors"])
-        lines += ["static_assert(on_the_wire(%s), \"%s\");" % (first, name), ""]
-    lines += ["}"]
+        lines += ["static_assert(on_the_wire(%s::%s), \"%s\");" % (
+            cpp, enum["values"][0]["mirrors"], name), ""]
+    lines += ["}", "}"]
     return "\n".join(lines) + "\n"
 
 
