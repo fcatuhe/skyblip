@@ -114,6 +114,45 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
+  test "a Go missing from the list after its USB write is said not to have started, and installs again from the same step" do
+    in_range
+    plugged_in a_meshtastic_go(flashDelayMs: 60_000)
+    with_installers do
+      visit "/briefing/setup"
+      click_button "Install"
+      click_button "Choose the drive"
+      assert_text "The USB step is done."
+      assert_no_button "Install again"
+      assert_no_button "Install another device"
+
+      click_button "Connect to verify"
+      assert_selector ".unit-message", text: "Not in the list? Wait a few seconds, then connect again. If it is still missing, its new firmware did not start. Install it again over USB."
+      assert_button "Connect to verify"
+      assert_equal({ "key" => "not_listed", "phase" => "connect" }, journaled("installer.noticed").payload.slice("key", "phase"))
+      screen "27-go-not-listed"
+
+      page.execute_script("fakeUsb.plugged.flashDelayMs = 0")
+      click_button "Install again"
+      assert_text "Go 3F2A restarted as a USB drive named TECHOBOOT."
+      click_button "Choose the drive"
+      click_button "Connect to verify"
+      assert_text "Name your aircraft."
+      assert_equal 2, page.evaluate_script("fakeUsb.flashed.length")
+    end
+  end
+
+  test "a phone that opens the code and finds no unit in the list is sent back to USB, with no install of its own" do
+    in_chrome_on "Android", mobile: true
+    in_range
+    with_installers do
+      visit "/briefing/setup?installed=go&tag=3f2a"
+      click_button "Connect"
+      assert_selector ".unit-message", text: "Not in the list? Wait a few seconds, then connect again. If it is still missing, its new firmware did not start. Install it again over USB."
+      assert_no_button "Install again"
+      assert_button "Connect"
+    end
+  end
+
   test "a Bravo on the bootloader SoftRF installs is refused before the write, and sent to the flasher to upgrade it back" do
     in_range
     plugged_in a_meshtastic_bravo(softdevice: "S140 6.1.1")
