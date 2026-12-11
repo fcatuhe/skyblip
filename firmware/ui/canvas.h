@@ -17,7 +17,6 @@ class Canvas {
 
     int width() const { return width_; }
     int height() const { return height_; }
-    int stride() const { return stride_; }
     size_t bytes() const { return static_cast<size_t>(stride_) * static_cast<size_t>(height_); }
 
     void clear(bool white = true);
