@@ -39,7 +39,6 @@ void Air::emit(uint64_t at_us, uint32_t frequency_hz, const uint8_t* chips, uint
 
 bool Air::detected_by(models::Sx1262& radio, Burst& burst) {
     if (burst.collided) {
-        collisions_++;
         log(burst, AirEvent::Collision);
         radio.receive_air(burst.chips, burst.bytes, true, burst.rssi_dbm, burst.chip_rate_bps);
         return true;
@@ -146,7 +145,7 @@ const AirRecord& Air::record_at(int index) const {
 void Air::clear() {
     for (Burst& burst : bursts_) burst.used = false;
     count_ = 0;
-    heard_ = deaf_ = collisions_ = 0;
+    heard_ = deaf_ = 0;
     tx_in_flight_ = false;
 }
 

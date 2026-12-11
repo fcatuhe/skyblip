@@ -21,9 +21,7 @@ class BravoAboard {
     void step(uint32_t now_ms);
 
     void set_fix(bool on) { bravo_.gnss().fix_valid = on; }
-    bool fix() const { return bravo_.gnss().fix_valid; }
     void set_utc(bool on);
-    bool utc() const { return utc_; }
     void set_link(bool up);
     bool link_up() const { return link_up_; }
     void connect_companion() { bravo_.link().raise_link(kCompanionSession); }
