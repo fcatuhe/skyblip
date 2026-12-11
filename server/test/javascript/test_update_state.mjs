@@ -153,6 +153,39 @@ test('taking off while the glass asks takes the question away, and the page says
   assert.deepEqual(device.stored, FLOWN);
 });
 
+test('an upload that ends aloft waits past the deadline for the landing that installs it', async t => {
+  const { device, updater, until } = await chosen();
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  updater.install();
+  await until(asking('dfu'));
+  device.press();
+  await until(state => state.phase === 'uploading');
+  device.takeOff();
+  await until(state => state.phase === 'asking' && state.task === 'install' && state.status.flight === 'airborne');
+  t.mock.timers.tick(VERDICT_WITHIN_MS);
+  assert.equal(updater.state.phase, 'asking');
+  assert.equal(updater.state.notice, null);
+  device.land();
+  await until(state => state.phase === 'installing');
+});
+
+test('an install verdict lost at the landing still gives up after its deadline', async t => {
+  const { device, updater, until } = await chosen();
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  updater.install();
+  await until(asking('dfu'));
+  device.press();
+  await until(state => state.phase === 'uploading');
+  device.takeOff();
+  await until(state => state.phase === 'asking' && state.task === 'install' && state.status.flight === 'airborne');
+  device.installHeld = false;
+  device.land();
+  await until(state => state.status.flight === 'ground');
+  t.mock.timers.tick(VERDICT_WITHIN_MS);
+  assert.equal(updater.state.phase, 'ready');
+  assert.deepEqual(updater.state.notice, { key: 'timeout' });
+});
+
 test('the SMP refusals the page words are the ones Zephyr sends', () => {
   assert.equal(noticeOf(new SmpError(11)).key, 'window_closed');
   assert.equal(noticeOf(new SmpError(27, 1)).key, 'older');
