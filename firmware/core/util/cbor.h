@@ -1,6 +1,7 @@
 #ifndef SKYBLIP_CORE_UTIL_CBOR_H
 #define SKYBLIP_CORE_UTIL_CBOR_H
 
+#include <cstddef>
 #include <cstdint>
 
 #include "core/util/result.h"
