@@ -147,6 +147,7 @@ export class FakeSkyblip {
     this.windowOpen = false;
     this.slot = null;
     this.finished = false;
+    this.installHeld = false;
     this.upload = null;
     this.commands = [];
     this.uploadOffsets = [];
@@ -423,7 +424,6 @@ export class FakeSkyblip {
 
   takeOff() {
     this.flight = 'airborne';
-    this.windowOpen = false;
     if (this.pending) {
       this.pending = null;
       this.acknowledge(false, 'in_flight');
@@ -434,6 +434,14 @@ export class FakeSkyblip {
   land() {
     this.flight = 'ground';
     this.sendStatus();
+    if (!this.installHeld) return;
+    this.installHeld = false;
+    this.installLanded();
+  }
+
+  landUpload() {
+    if (this.flight === 'airborne') this.installHeld = true;
+    else this.installLanded();
   }
 
   installLanded() {
@@ -614,7 +622,7 @@ export class FakeSkyblip {
   }
 
   imageUpload({ off, len, sha, data }) {
-    if (!this.windowOpen || this.flight === 'airborne') return { rc: MGMT_ERR_EACCESSDENIED };
+    if (!this.windowOpen || this.installHeld) return { rc: MGMT_ERR_EACCESSDENIED };
     if (--this.closeWindowAfterPackets === 0) this.windowOpen = false;
     this.uploadOffsets.push(off);
     if (off === 0) {
@@ -634,8 +642,8 @@ export class FakeSkyblip {
     if (reached === this.upload.len) {
       this.finished = true;
       this.upload = null;
-      if (this.verdictFirst) this.installLanded();
-      else setImmediate(() => this.installLanded());
+      if (this.verdictFirst) this.landUpload();
+      else setImmediate(() => this.landUpload());
     }
     return { off: reached };
   }

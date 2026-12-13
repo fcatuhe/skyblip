@@ -19,7 +19,6 @@ class Indicator : public ports::Indicator {
     void park() override {
         lamp_ = indication::Colour::None;
         parked_ = true;
-        parks_++;
     }
 
     indication::Colour lamp() const { return lamp_; }
@@ -27,13 +26,11 @@ class Indicator : public ports::Indicator {
     bool parked() const { return parked_; }
     uint32_t shows() const { return shows_; }
     uint32_t lightings() const { return lightings_; }
-    uint32_t parks() const { return parks_; }
 
    private:
     indication::Colour lamp_{indication::Colour::None};
     uint32_t shows_{0};
     uint32_t lightings_{0};
-    uint32_t parks_{0};
     bool parked_{false};
 };
 

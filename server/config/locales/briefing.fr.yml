@@ -347,6 +347,7 @@ fr:
       resumed: "skyBlip est installé sur %{name}. Connectez-le depuis ce téléphone pour terminer l\u2019installation."
       resumed_no_bluetooth: "skyBlip est installé sur %{name}, mais ce navigateur ne peut pas se connecter en Bluetooth. Ouvrez cette page dans Chrome sur un téléphone Android, ou sur un ordinateur doté du Bluetooth."
       another: "Installer un autre appareil"
+      install_again: "Réinstaller"
       handoff:
         use_phone: "Continuer sur un téléphone Android"
         activation: "Briefing a déconnecté ce navigateur. Scannez le code avec un téléphone Android, ouvrez le lien dans Chrome et connectez votre Go."
@@ -405,6 +406,7 @@ fr:
       image_no_room: "L\u2019image ne laisse pas de place pour la clé de ce navigateur\u00a0: l\u2019appareil demandera ses appuis."
       write_failed: "La clé a refusé le fichier. Débranchez l\u2019appareil, rebranchez-le, puis réessayez\u00a0:"
       not_verified: "Briefing n\u2019a pas pu confirmer le nouveau micrologiciel. Vérifiez que vous avez choisi le bon appareil, puis réessayez."
+      not_listed: "Absent de la liste\u00a0? Attendez quelques secondes, puis connectez-le à nouveau. S\u2019il manque toujours, son nouveau micrologiciel n\u2019a pas démarré. Réinstallez-le par USB."
       failed: "Une erreur s\u2019est produite\u00a0:"
       save_dropped: "La connexion a été coupée avant que l\u2019appareil applique le réglage. Rien n\u2019a changé. Réglez l\u2019aéronef plus tard, sur la page de l\u2019appareil."
     tango:

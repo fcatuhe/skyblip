@@ -84,6 +84,24 @@ class AnalyticsTrackingTest < ActionDispatch::IntegrationTest
     assert_equal [ "pages#show" ], Ahoy::Event.pluck(:name)
   end
 
+  test "a stranger gets 120 analytics posts a minute on each endpoint, then a 429 that says when to come back" do
+    tokens = { "Ahoy-Visit" => SecureRandom.uuid, "Ahoy-Visitor" => SecureRandom.uuid }
+    headers = tokens.merge("User-Agent" => SAFARI, "Content-Type" => "application/json")
+    view = { events: [ { name: "$view", properties: { page: "/features" } } ] }.to_json
+
+    120.times do
+      post "/hoy/events", params: view, headers: headers
+      assert_response :success
+    end
+
+    post "/hoy/events", params: view, headers: headers
+    assert_response :too_many_requests
+    assert_equal "60", response.headers["Retry-After"]
+
+    post "/hoy/visits", params: { visit_token: tokens["Ahoy-Visit"], visitor_token: tokens["Ahoy-Visitor"] }.to_json, headers: headers
+    assert_response :success
+  end
+
   test "a firmware download sets no cookie" do
     VCR.use_cassette("github/releases") do
       VCR.use_cassette("github/firmware") { get "/releases/dev-1765/skyblip-go-dev-1765.signed.bin", headers: { "User-Agent" => SAFARI } }

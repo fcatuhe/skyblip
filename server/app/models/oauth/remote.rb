@@ -5,6 +5,7 @@ require "time"
 
 module OAuth::Remote
   TIMEOUT = 5
+  DEADLINE = 10
   MAX_BYTES = 16.kilobytes
   MIN_CACHE = 5.minutes
   MAX_CACHE = 1.day
@@ -27,8 +28,10 @@ module OAuth::Remote
 
   class << self
     def fetch(uri)
-      body, expires_at = read(uri, public_address(uri.hostname))
+      body, expires_at = Timeout.timeout(DEADLINE) { read(uri, public_address(uri.hostname)) }
       Response.new(json: JSON.parse(body), expires_at:)
+    rescue Timeout::Error
+      raise Unreadable, "skyBlip could not read #{uri} within #{DEADLINE} seconds"
     rescue JSON::ParserError => error
       raise Unreadable, "skyBlip could not read #{uri}: #{error.message}"
     end

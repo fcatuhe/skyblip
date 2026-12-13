@@ -3,6 +3,7 @@
 
 #include <array>
 #include <optional>
+#include <span>
 
 #include "core/comms/browser_link.h"
 #include "core/comms/config.h"
@@ -27,7 +28,6 @@
 #include "core/timing/slot_timing_statistics.h"
 #include "core/timing/transmit_gate.h"
 #include "core/util/cbor.h"
-#include "core/util/span.h"
 #include "ports/dfu.h"
 #include "ports/link.h"
 #include "products/common/settings_store.h"
@@ -159,7 +159,7 @@ class ConfigService {
     using PanelId = std::array<uint8_t, link::update_bytes::kPanel>;
     void set_panel_id(const PanelId& id) { panel_id_ = id; }
 
-    void set_radio_protocols(Span<const comms::RadioProtocol> protocols) {
+    void set_radio_protocols(std::span<const comms::RadioProtocol> protocols) {
         radio_protocols_ = protocols;
     }
 
@@ -348,7 +348,7 @@ class ConfigService {
     dfu::Product product_{dfu::Product::Go};
     identity::Variant variant_{identity::Variant::Standard};
     std::optional<PanelId> panel_id_{};
-    Span<const comms::RadioProtocol> radio_protocols_{};
+    std::span<const comms::RadioProtocol> radio_protocols_{};
     dfu::ChannelChoice firmware_channel_{};
 
     static constexpr uint32_t kUploadWindowMs = 10u * 60u * 1000u;

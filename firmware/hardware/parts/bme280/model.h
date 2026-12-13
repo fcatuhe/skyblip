@@ -49,7 +49,6 @@ class Bme280 : public io::I2c {
     void set_pressure_mpa(uint32_t pressure_mpa) { pressure_mpa_ = pressure_mpa; }
     uint32_t pressure_mpa() const { return pressure_mpa_; }
     void set_temperature_dc(int16_t temperature_dc) { temperature_dc_ = temperature_dc; }
-    int16_t temperature_dc() const { return temperature_dc_; }
 
     bool write(uint8_t address, const uint8_t* data, size_t bytes) override {
         if (address != bus_address || !answers) return false;

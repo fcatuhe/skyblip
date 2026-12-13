@@ -347,6 +347,7 @@ it:
       resumed: "skyBlip è installato su %{name}. Collegalo da questo telefono per completare la configurazione."
       resumed_no_bluetooth: "skyBlip è installato su %{name}, ma questo browser non può collegarsi via Bluetooth. Apri questa pagina in Chrome su un telefono Android, o su un computer con Bluetooth."
       another: "Installa un altro dispositivo"
+      install_again: "Installa di nuovo"
       handoff:
         use_phone: "Continua su un telefono Android"
         activation: "Briefing ha scollegato questo browser. Scansiona il codice da un telefono Android, apri il link in Chrome e collega il Go."
@@ -405,6 +406,7 @@ it:
       image_no_room: "L'immagine non lascia spazio per la chiave di questo browser, quindi il dispositivo chiederà di premere il pulsante."
       write_failed: "L'unità ha rifiutato il file. Scollega il dispositivo, ricollegalo e riprova:"
       not_verified: "Briefing non ha potuto confermare il nuovo firmware. Verifica di aver scelto il dispositivo giusto e riprova."
+      not_listed: "Non è nell'elenco? Attendi qualche secondo, poi collegalo di nuovo. Se manca ancora, il nuovo firmware non è partito. Installalo di nuovo via USB."
       failed: "Qualcosa non ha funzionato:"
       save_dropped: "Il collegamento si è interrotto prima che il dispositivo applicasse l'impostazione. Non è cambiato nulla. Imposta l'aeromobile più tardi, nella pagina del dispositivo."
     tango:

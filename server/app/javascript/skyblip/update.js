@@ -537,7 +537,9 @@ export class Updater {
 
   #statused(reply) {
     const leftScreenTest = Boolean(this.#state.status?.screenTest) && !reply.screen_test;
+    const wasInFlight = this.inFlight;
     this.#set({ status: statusOf(reply) });
+    if (this.inFlight !== wasInFlight && this.#state.task === 'install') this.#awaitVerdict();
     if (leftScreenTest) this.#readCaptureChange();
     const listed = this.#state.aircraft;
     if (listed && !this.#reading && reply.aircraft_revision !== undefined && reply.aircraft_revision !== listed.revision) this.#send({ command: 'get' });
@@ -777,7 +779,8 @@ export class Updater {
   #awaitVerdict() {
     clearTimeout(this.#verdictTimer);
     const { phase, task } = this.#state;
-    const awaiting = AWAITING_VERDICT.has(phase) && !SELF_TIMED_TASKS.has(task);
+    const heldForLanding = task === 'install' && this.inFlight;
+    const awaiting = AWAITING_VERDICT.has(phase) && !SELF_TIMED_TASKS.has(task) && !heldForLanding;
     this.#verdictTimer = awaiting ? setTimeout(() => this.#unanswered(task), VERDICT_WITHIN_MS) : null;
   }
 
