@@ -81,8 +81,9 @@ export default class extends Controller {
     this.connectTarget.disabled = true
     try {
       const unit = await this.fleet.connectNew(installedNames(product, tag))
-      if (unit && !unit.linked) this.failure = this.#unreached(unit)
-      else if (unit && this.#verified(unit, waiting)) this.#onboard(unit)
+      if (!unit) this.#notListed()
+      else if (!unit.linked) this.failure = this.#unreached(unit)
+      else if (this.#verified(unit, waiting)) this.#onboard(unit)
     } catch (error) {
       this.failure = { key: "failed", detail: error.message }
     } finally {
@@ -106,6 +107,11 @@ export default class extends Controller {
 
   #unreached(unit) {
     return unit.state?.notice ?? { key: "unreachable" }
+  }
+
+  #notListed() {
+    this.failure = { key: "not_listed" }
+    sharedJournal().record("installer.noticed", { key: this.failure.key, phase: "connect" })
   }
 
   async retry() {
@@ -303,7 +309,9 @@ export default class extends Controller {
     const listed = waiting.product === "go" ? `activate ${code} skyBlip` : `skyBlip Bravo ${code}`
     this.connectTarget.hidden = !ready
     this.connectTarget.textContent = say(waiting.build ? "setup.verify" : "setup.connect")
-    this.anotherTarget.hidden = !installing || (ready && waiting.from !== "tab" && this.failure?.key !== "not_verified")
+    const notListed = this.failure?.key === "not_listed"
+    this.anotherTarget.hidden = !installing || (ready && waiting.from !== "tab" && this.failure?.key !== "not_verified" && !notListed)
+    this.anotherTarget.textContent = say(notListed ? "setup.install_again" : "setup.another")
     this.handoffTarget.hidden = ready
     if (ready) {
       const message = waiting.build ? (waiting.trusted ? "setup.verify_trusted" : "setup.verify_written") : "setup.resumed"
