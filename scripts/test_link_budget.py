@@ -11,10 +11,10 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-import blip_ndjson as ndjson  # noqa: E402
 import blip_records as records  # noqa: E402
 import link_budget  # noqa: E402
 from test_blip import diagnostics_record  # noqa: E402
+from test_power_budget import session_lines  # noqa: E402
 
 FIRMWARE = pathlib.Path(__file__).resolve().parents[1] / "firmware"
 SX1262_H = FIRMWARE / "hardware" / "parts" / "sx1262" / "sx1262.h"
@@ -84,17 +84,6 @@ def gap(at_s, dropped=12):
     payload = bytearray(16)
     payload[0:4] = dropped.to_bytes(4, "little")
     return diagnostics_record(GAP, bytes(payload), DATED, at_s=at_s)
-
-
-def session_lines(raw_records, session=1):
-    raw = b"".join(raw_records)
-    lines = []
-    sink = ndjson.SessionSink("diagnostics", {"session": session, "records": len(raw_records),
-                                               "closed": True, "truncated": False}, lines.append)
-    for record in records.decode_chunk("diagnostics", raw, 0, 0):
-        sink.write(record)
-    sink.finish(complete=True)
-    return lines
 
 
 def exchange(seconds, rssi_a_to_b=-40, rssi_b_to_a=-40):
