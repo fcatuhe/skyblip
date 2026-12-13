@@ -28,8 +28,6 @@ class Controls {
         return Gesture::LongTouch;
     }
 
-    bool touching() const { return touching_; }
-
    private:
     Gesture button(const events::ContactEvent& event) {
         if (event.down) {

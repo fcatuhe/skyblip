@@ -65,7 +65,6 @@ class Air {
     int format(int index, char* out, int capacity) const;
     uint32_t heard() const { return heard_; }
     uint32_t deaf() const { return deaf_; }
-    uint32_t collisions() const { return collisions_; }
 
    private:
     struct Burst {
@@ -92,7 +91,6 @@ class Air {
     int count_{0};
     uint32_t heard_{0};
     uint32_t deaf_{0};
-    uint32_t collisions_{0};
     uint64_t tx_done_at_us_{0};
     bool tx_in_flight_{false};
 };
