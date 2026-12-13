@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_112500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_063224) do
   create_table "activation_caps", force: :cascade do |t|
     t.integer "new_units_per_day", default: 50, null: false
     t.datetime "created_at", null: false
@@ -150,6 +150,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_112500) do
     t.integer "paired_tag"
     t.string "pairing_source"
     t.datetime "pairing_seen_at"
+    t.datetime "channel_seen_at"
     t.index ["activated_at"], name: "index_units_on_activated_at"
     t.index ["device_id"], name: "index_units_on_device_id", unique: true
     t.index ["paired_tag"], name: "index_units_on_paired_tag"

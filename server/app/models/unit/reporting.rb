@@ -16,7 +16,7 @@ module Unit::Reporting
         when "device.pairing_read" then report_pairing(report, at: event.occurred_at) if report.valid?(:pairing)
         when "device.channel_chosen"
           chosen = Unit::Report.chosen(payload)
-          report_channel(chosen) if chosen.valid?(:channel)
+          report_channel(chosen, at: event.occurred_at) if chosen.valid?(:channel)
         end
       end
     end
@@ -41,8 +41,8 @@ module Unit::Reporting
         find_by(device_id: report.device_id)&.record_pairing(report.held_tag, source: "read", at:)
       end
 
-      def report_channel(report)
-        find_by(device_id: report.device_id)&.update!(channel: report.channel, channel_from: report.channel_from)
+      def report_channel(report, at:)
+        find_by(device_id: report.device_id)&.record_channel(report.channel, from: report.channel_from, at:)
       end
 
       def heard_first(device_id, at, ip_address)
@@ -74,7 +74,13 @@ module Unit::Reporting
     update!(bluetooth_tag: report.bluetooth_tag) if bluetooth_tag.nil?
     record_firmware(version: report.version, release: report.release, variant: report.variant, source: "read", at:,
       track: report.track, bootloader: report.bootloader)
-    update!(channel: report.channel, channel_from: report.channel_from) if report.channel && at >= updated_at
+    record_channel(report.channel, from: report.channel_from, at:) if report.channel
     record_panel(report.panel) if report.panel
+  end
+
+  def record_channel(channel, from:, at:)
+    if channel_seen_at.nil? || at >= channel_seen_at
+      update_columns(channel:, channel_from: from, channel_seen_at: at)
+    end
   end
 end
