@@ -33,7 +33,9 @@ end
 Dir.mktmpdir do |scratch|
   driver = File.join(scratch, "aboard_trace")
   run_or_abort(
-    "c++", "-std=c++20", "-O2",
+    "c++", "-std=c++20", "-O2", "-Wall", "-Wextra", "-Wshadow", "-Werror",
+    "-fsanitize=address,undefined,float-cast-overflow",
+    "-fno-sanitize-recover=all", "-fno-omit-frame-pointer",
     "-I", File.join(ROOT, "firmware"),
     File.join(CONFORM_DIR, "aboard_trace.cpp"),
     "-o", driver
@@ -54,14 +56,25 @@ Dir.mktmpdir do |scratch|
     warn "conform #{name} (#{trace.lines.size} steps): ok"
   end
 
-  broken_path = File.join(scratch, "broken.jsonl")
+  broken_tick_path = File.join(scratch, "broken_tick.jsonl")
   lines = File.readlines(File.join(scratch, "scripted.jsonl"))
-  mutated = JSON.parse(lines[3])
-  mutated["state"]["held"] = true
-  lines[3] = "#{JSON.generate(mutated)}\n"
-  File.write(broken_path, lines.join)
-  check_trace(everystate, broken_path, expect_exit: 20)
-  warn "conform broken (negative control): rejected as expected (exit 20)"
+  mutated_tick = JSON.parse(lines[3])
+  mutated_tick["state"]["held"] = true
+  lines[3] = "#{JSON.generate(mutated_tick)}\n"
+  File.write(broken_tick_path, lines.join)
+  check_trace(everystate, broken_tick_path, expect_exit: 20)
+  warn "conform broken_tick (negative control): rejected as expected (exit 20)"
+
+  broken_hear_path = File.join(scratch, "broken_hear.jsonl")
+  hear_lines = File.readlines(File.join(scratch, "scripted.jsonl"))
+  hear_idx = hear_lines.index { |line| JSON.parse(line).dig("action") == "Hear" && JSON.parse(line).dig("state", "held") == true }
+  abort "FAIL: expected a held Hear step in scripted trace" unless hear_idx
+  mutated_hear = JSON.parse(hear_lines[hear_idx])
+  mutated_hear["state"]["leaderKey"] = mutated_hear["state"]["leaderKey"] == 1 ? 2 : 1
+  hear_lines[hear_idx] = "#{JSON.generate(mutated_hear)}\n"
+  File.write(broken_hear_path, hear_lines.join)
+  check_trace(everystate, broken_hear_path, expect_exit: 20)
+  warn "conform broken_hear (negative control): rejected as expected (exit 20)"
 end
 
 warn "OK: C++ traffic::Aboard traces conform to Aboard.tla, and a mutated trace is rejected."
