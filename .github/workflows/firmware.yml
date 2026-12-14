@@ -233,30 +233,31 @@ jobs:
           if-no-files-found: ignore
 
   tla:
-    name: TLA+ models checked with TLC
+    name: TLA+ models checked with everystate
     needs: changes
     if: needs.changes.outputs.firmware == 'true'
     runs-on: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "21"
-      - name: cache TLC 1.7.4
+      - name: cache everystate 0.4.12
         uses: actions/cache@v6
         with:
           path: ~/.cache/tla
-          key: tla2tools-v1.7.4-936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
-      - name: TLC 1.7.4, held to its digest
+          key: everystate-v0.4.12-linux-arm64-22fe5fc3f268cad566b8e7db0ea26ede2ec1441a578e02d78202edf5c5ec299c
+      - name: everystate 0.4.12, held to its digest
         run: |
           mkdir -p ~/.cache/tla
-          if [ ! -f ~/.cache/tla/tla2tools.jar ]; then
-            curl -fsSL -o ~/.cache/tla/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+          if [ ! -x ~/.cache/tla/everystate ]; then
+            curl -fsSL -o ~/.cache/tla/everystate.tar.gz https://github.com/mattzcarey/everystate/releases/download/v0.4.12/everystate-linux-arm64.tar.gz
+            echo "9315d21e45ee131f6e49b9ab95efa9aa099189cbc63d3957d6e98463b548c1a2  $HOME/.cache/tla/everystate.tar.gz" | sha256sum -c -
+            tar -xzf ~/.cache/tla/everystate.tar.gz -C ~/.cache/tla
+            rm -f ~/.cache/tla/everystate.tar.gz
           fi
-          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $HOME/.cache/tla/tla2tools.jar" | sha256sum -c -
+          echo "22fe5fc3f268cad566b8e7db0ea26ede2ec1441a578e02d78202edf5c5ec299c  $HOME/.cache/tla/everystate" | sha256sum -c -
       - name: each model holds, and each configuration of the code as it was breaks
-        run: ruby scripts/check_tla.rb ~/.cache/tla/tla2tools.jar firmware/test/tla
+        run: ruby scripts/check_tla.rb ~/.cache/tla/everystate firmware/test/tla
+      - name: C++ traces conform to their TLA+ model
+        run: ruby scripts/check_tla_conform.rb ~/.cache/tla/everystate
 
   lint:
     name: clang-format + clang-tidy

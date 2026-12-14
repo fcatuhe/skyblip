@@ -3,12 +3,15 @@ require "etc"
 require "open3"
 require "tmpdir"
 
-USAGE = "usage: scripts/check_tla.rb TLA2TOOLS_JAR FOLDER..."
+USAGE = "usage: scripts/check_tla.rb CHECKER FOLDER..."
 ROOT = File.expand_path("..", __dir__)
 EXPECTED = {
   "firmware/test/tla/Aboard.cfg" => [ "Aboard.tla", :holds ],
   "firmware/test/tla/AboardGlass.cfg" => [ "AboardGlass.tla", :holds ],
   "firmware/test/tla/AboardGlassAsWas.cfg" => [ "AboardGlass.tla", :breaks ],
+  "firmware/test/tla/AboardHold.cfg" => [ "AboardHold.tla", :holds ],
+  "firmware/test/tla/AdsbTrack.cfg" => [ "AdsbTrack.tla", :holds ],
+  "firmware/test/tla/AdsbTrackAsWas.cfg" => [ "AdsbTrack.tla", :breaks ],
   "firmware/test/tla/AdslMediaAccess.cfg" => [ "AdslMediaAccess.tla", :holds ],
   "firmware/test/tla/AdslMediaAccessAirborne.cfg" => [ "AdslMediaAccess.tla", :holds ],
   "firmware/test/tla/AdslMediaAccessNoCut.cfg" => [ "AdslMediaAccess.tla", :breaks ],
@@ -64,15 +67,26 @@ EXPECTED = {
   "firmware/test/tla/BearinglessNoRefresh.cfg" => [ "Bearingless.tla", :breaks ],
   "firmware/test/tla/BearinglessNoSettle.cfg" => [ "Bearingless.tla", :breaks ],
   "firmware/test/tla/BearinglessRefreshBySend.cfg" => [ "Bearingless.tla", :breaks ],
+  "firmware/test/tla/BearinglessSync.cfg" => [ "BearinglessSync.tla", :holds ],
+  "firmware/test/tla/BearinglessSyncAsWas.cfg" => [ "BearinglessSync.tla", :breaks ],
+  "firmware/test/tla/BearinglessSyncDrops.cfg" => [ "BearinglessSync.tla", :breaks ],
   "firmware/test/tla/BravoAddress.cfg" => [ "BravoAddress.tla", :holds ],
   "firmware/test/tla/BravoAddressNoClear.cfg" => [ "BravoAddress.tla", :breaks ],
   "firmware/test/tla/BravoAddressNoDown.cfg" => [ "BravoAddress.tla", :breaks ],
+  "firmware/test/tla/BravoButtonAlarm.cfg" => [ "BravoButton.tla", :holds ],
+  "firmware/test/tla/BravoButtonAlarmAsWas.cfg" => [ "BravoButton.tla", :breaks ],
+  "firmware/test/tla/BravoButtonPairing.cfg" => [ "BravoButton.tla", :holds ],
+  "firmware/test/tla/BravoButtonPairingAsWas.cfg" => [ "BravoButton.tla", :breaks ],
+  "firmware/test/tla/BravoButtonPrompt.cfg" => [ "BravoButton.tla", :holds ],
+  "firmware/test/tla/BravoButtonPromptAsWas.cfg" => [ "BravoButton.tla", :breaks ],
   "firmware/test/tla/BravoGlass.cfg" => [ "BravoGlass.tla", :holds ],
   "firmware/test/tla/BravoGlassAsWas.cfg" => [ "BravoGlass.tla", :breaks ],
   "firmware/test/tla/BravoGlassNoFrame.cfg" => [ "BravoGlass.tla", :breaks ],
   "firmware/test/tla/BravoGlassNoHeard.cfg" => [ "BravoGlass.tla", :breaks ],
   "firmware/test/tla/BravoGlassNoOneLine.cfg" => [ "BravoGlass.tla", :breaks ],
   "firmware/test/tla/BravoGlassNoRefusal.cfg" => [ "BravoGlass.tla", :breaks ],
+  "firmware/test/tla/CaptureRotation.cfg" => [ "CaptureRotation.tla", :holds ],
+  "firmware/test/tla/CaptureRotationAsWas.cfg" => [ "CaptureRotation.tla", :breaks ],
   "firmware/test/tla/ChargeLamp.cfg" => [ "ChargeLamp.tla", :holds ],
   "firmware/test/tla/ChargeLampCableMode.cfg" => [ "ChargeLamp.tla", :holds ],
   "firmware/test/tla/ChargeLampGo.cfg" => [ "ChargeLamp.tla", :holds ],
@@ -85,6 +99,14 @@ EXPECTED = {
   "firmware/test/tla/ChargeLampNoResettle.cfg" => [ "ChargeLamp.tla", :breaks ],
   "firmware/test/tla/ChargeLampNoSettle.cfg" => [ "ChargeLamp.tla", :breaks ],
   "firmware/test/tla/ChargeLampNoUnderway.cfg" => [ "ChargeLamp.tla", :breaks ],
+  "firmware/test/tla/ConfigSessionImage.cfg" => [ "ConfigSession.tla", :holds ],
+  "firmware/test/tla/ConfigSessionImageAsWas.cfg" => [ "ConfigSession.tla", :breaks ],
+  "firmware/test/tla/ConfigSessionTrust.cfg" => [ "ConfigSession.tla", :holds ],
+  "firmware/test/tla/ConfigSessionTrustAsWas.cfg" => [ "ConfigSession.tla", :breaks ],
+  "firmware/test/tla/FlightLogSession.cfg" => [ "FlightLogSession.tla", :holds ],
+  "firmware/test/tla/FlightLogSessionAsWas.cfg" => [ "FlightLogSession.tla", :breaks ],
+  "firmware/test/tla/FormationAlarm.cfg" => [ "FormationAlarm.tla", :holds ],
+  "firmware/test/tla/FormationAlarmAsWas.cfg" => [ "FormationAlarm.tla", :breaks ],
   "firmware/test/tla/LevelAttribution.cfg" => [ "LevelAttribution.tla", :holds ],
   "firmware/test/tla/LevelAttributionCountFirst.cfg" => [ "LevelAttribution.tla", :breaks ],
   "firmware/test/tla/LevelAttributionFifo.cfg" => [ "LevelAttribution.tla", :holds ],
@@ -95,9 +117,40 @@ EXPECTED = {
   "firmware/test/tla/Lr2021Receiver.cfg" => [ "Lr2021Receiver.tla", :holds ],
   "firmware/test/tla/Lr2021ReceiverAsWas.cfg" => [ "Lr2021Receiver.tla", :breaks ],
   "firmware/test/tla/Lr2021ReceiverNoLadder.cfg" => [ "Lr2021Receiver.tla", :breaks ],
+  "firmware/test/tla/NoTxSign.cfg" => [ "NoTxSign.tla", :holds ],
+  "firmware/test/tla/NoTxSignAsWas.cfg" => [ "NoTxSign.tla", :breaks ],
+  "firmware/test/tla/PeerCall.cfg" => [ "PeerCall.tla", :holds ],
+  "firmware/test/tla/PeerCallAsWas.cfg" => [ "PeerCall.tla", :breaks ],
+  "firmware/test/tla/PeerCallTwoAsWas.cfg" => [ "PeerCall.tla", :breaks ],
+  "firmware/test/tla/PeerLinkPair.cfg" => [ "PeerLinkPair.tla", :holds ],
+  "firmware/test/tla/PeerLinkPairLiveness.cfg" => [ "PeerLinkPair.tla", :holds ],
+  "firmware/test/tla/PeerLinkPairRace.cfg" => [ "PeerLinkPair.tla", :breaks ],
+  "firmware/test/tla/PeerPairing.cfg" => [ "PeerPairing.tla", :holds ],
+  "firmware/test/tla/PeerPairingLossy.cfg" => [ "PeerPairing.tla", :breaks ],
+  "firmware/test/tla/PowerLife.cfg" => [ "PowerLife.tla", :holds ],
+  "firmware/test/tla/PowerLifeAsWas.cfg" => [ "PowerLife.tla", :breaks ],
+  "firmware/test/tla/PowerLifeBravo.cfg" => [ "PowerLife.tla", :holds ],
+  "firmware/test/tla/PowerLifeBravoFault.cfg" => [ "PowerLife.tla", :holds ],
+  "firmware/test/tla/PowerLifeGoButton.cfg" => [ "PowerLife.tla", :holds ],
+  "firmware/test/tla/PowerLifeGoButtonFault.cfg" => [ "PowerLife.tla", :holds ],
+  "firmware/test/tla/PowerLifeGoCableFault.cfg" => [ "PowerLife.tla", :breaks ],
   "firmware/test/tla/SixPackLevel.cfg" => [ "SixPackLevel.tla", :holds ],
   "firmware/test/tla/SixPackLevelNoExpiry.cfg" => [ "SixPackLevel.tla", :breaks ],
   "firmware/test/tla/SixPackLevelNoSecond.cfg" => [ "SixPackLevel.tla", :breaks ],
+  "firmware/test/tla/StatusPush.cfg" => [ "StatusPush.tla", :holds ],
+  "firmware/test/tla/StatusPushAsWas.cfg" => [ "StatusPush.tla", :breaks ],
+  "firmware/test/tla/StatusPushEfb.cfg" => [ "StatusPush.tla", :holds ],
+  "firmware/test/tla/StatusPushEfbAsWas.cfg" => [ "StatusPush.tla", :breaks ],
+  "firmware/test/tla/UpdateFlow.cfg" => [ "UpdateFlow.tla", :holds ],
+  "firmware/test/tla/UpdateFlowAloft.cfg" => [ "UpdateFlow.tla", :breaks ],
+  "firmware/test/tla/UpdateFlowAsWas.cfg" => [ "UpdateFlow.tla", :breaks ],
+  "firmware/test/tla/UpdateFlowHeldDrop.cfg" => [ "UpdateFlow.tla", :breaks ],
+  "firmware/test/tla/UpdateFlowLastChunkDrop.cfg" => [ "UpdateFlow.tla", :holds ],
+  "firmware/test/tla/UpdateFlowUntrusted.cfg" => [ "UpdateFlow.tla", :holds ],
+  "firmware/test/tla/UtcAnchor.cfg" => [ "UtcAnchor.tla", :holds ],
+  "firmware/test/tla/UtcAnchorAsWas.cfg" => [ "UtcAnchor.tla", :breaks ],
+  "firmware/test/tla/UtcAnchorSlowDrift.cfg" => [ "UtcAnchor.tla", :holds ],
+  "firmware/test/tla/UtcAnchorSlowDriftAsWas.cfg" => [ "UtcAnchor.tla", :breaks ],
   "server/test/tla/ActivationNotices.cfg" => [ "ActivationNotices.tla", :holds ],
   "server/test/tla/ActivationNoticesAsWas.cfg" => [ "ActivationNotices.tla", :breaks ],
   "server/test/tla/AircraftPage.cfg" => [ "AircraftPage.tla", :holds ],
@@ -154,10 +207,17 @@ EXPECTED = {
   "server/test/tla/UnitNoticesNoEverywhere.cfg" => [ "UnitNotices.tla", :breaks ],
   "server/test/tla/UnitNoticesNoFetch.cfg" => [ "UnitNotices.tla", :breaks ],
   "server/test/tla/UnitNoticesNoLanding.cfg" => [ "UnitNotices.tla", :breaks ],
-  "server/test/tla/UnitNoticesNoTango.cfg" => [ "UnitNotices.tla", :breaks ]
+  "server/test/tla/UnitNoticesNoTango.cfg" => [ "UnitNotices.tla", :breaks ],
+  "server/test/tla/UnitReportingBravo.cfg" => [ "UnitReporting.tla", :holds ],
+  "server/test/tla/UnitReportingBravoChannel.cfg" => [ "UnitReporting.tla", :holds ],
+  "server/test/tla/UnitReportingBravoChannelAsWas.cfg" => [ "UnitReporting.tla", :breaks ],
+  "server/test/tla/UnitReportingBravoLastSeen.cfg" => [ "UnitReporting.tla", :holds ],
+  "server/test/tla/UnitReportingBravoLastSeenAsWas.cfg" => [ "UnitReporting.tla", :breaks ],
+  "server/test/tla/UnitReportingGoChannel.cfg" => [ "UnitReporting.tla", :holds ],
+  "server/test/tla/UnitReportingGoChannelAsWas.cfg" => [ "UnitReporting.tla", :breaks ]
 }
 
-def outcome(jar, folder, spec, config, workers:, fast_startup: false)
+def tlc_outcome(jar, folder, spec, config, workers:, fast_startup: false)
   output, = Dir.mktmpdir do |scratch|
     meta = File.join(scratch, "meta")
     tmp = File.join(scratch, "tmp")
@@ -168,9 +228,26 @@ def outcome(jar, folder, spec, config, workers:, fast_startup: false)
     Open3.capture2e(*jvm, "-cp", jar, "tlc2.TLC", "-workers", workers.to_s, "-cleanup",
                     "-metadir", meta, "-config", config, spec, chdir: folder)
   end
+  classify(output)
+end
+
+def native_outcome(checker, folder, spec, config, workers:)
+  output, = Open3.capture2e(checker, "-workers", workers.to_s, "-config", config, spec, chdir: folder)
+  classify(output)
+end
+
+def classify(output)
   if output.include?("Model checking completed. No error has been found.") then :holds
   elsif output.match?(/is violated|was violated|were violated/) then :breaks
   else output
+  end
+end
+
+def outcome(checker, folder, spec, config, workers:, fast_startup: false)
+  if checker.end_with?(".jar")
+    tlc_outcome(checker, folder, spec, config, workers:, fast_startup:)
+  else
+    native_outcome(checker, folder, spec, config, workers:)
   end
 end
 
@@ -178,7 +255,7 @@ def heavy_config?(config, expected)
   expected == :holds || File.read(File.join(ROOT, config)).match?(/^\s*PROPERTIES\b/)
 end
 
-jar = File.expand_path(ARGV.fetch(0) { abort USAGE })
+checker = File.expand_path(ARGV.fetch(0) { abort USAGE })
 folders = ARGV.drop(1).map { |folder| File.expand_path(folder) }
 abort USAGE if folders.empty?
 configs = folders.flat_map do |folder|
@@ -206,7 +283,7 @@ threads = ordered.map do |config, index|
     free_cores -= workers
   end
   Thread.new do
-    results[index] = outcome(jar, File.join(ROOT, File.dirname(config)), spec, File.basename(config),
+    results[index] = outcome(checker, File.join(ROOT, File.dirname(config)), spec, File.basename(config),
                              workers:, fast_startup: !is_heavy)
   ensure
     mutex.synchronize do
@@ -220,7 +297,7 @@ threads.each(&:join)
 failed = configs.each_with_index.filter_map do |config, index|
   _, expected = EXPECTED.fetch(config)
   found = results[index]
-  warn found.is_a?(Symbol) ? "#{config}: #{found}" : "#{config}: TLC did not finish\n#{found}"
+  warn found.is_a?(Symbol) ? "#{config}: #{found}" : "#{config}: checker did not finish\n#{found}"
   config unless found == expected
 end
 abort "FAIL: #{failed.join(', ')} did not end as expected" if failed.any?
