@@ -188,7 +188,6 @@ constexpr uint8_t kPacketTypeOok = 0x0A;
 constexpr uint8_t kSleepColdNoClock = 0x00;
 constexpr uint8_t kDioFunctionIrqPullDown = 0x11;
 constexpr uint8_t kCalibrateAllBlocks = 0x6F;
-constexpr uint32_t kRxContinuous = 0xFFFFFF;
 constexpr uint32_t kIrqAll = 0xFFFFFFFF;
 constexpr uint32_t kIrqRxFifo = 1UL << 0;
 constexpr uint32_t kIrqRxDone = 1UL << 18;

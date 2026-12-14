@@ -20,15 +20,6 @@
 
   .admin-unseen { color: var(--quiet-text); }
 
-  .admin-badge {
-    margin-inline-start: var(--space-inline-xs);
-    padding-inline: var(--space-inline-xs);
-    background: var(--blip-soft);
-    color: var(--blip-text);
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-  }
-
   .admin .quiet { color: var(--quiet-text); font-weight: 400; }
 
   .admin-frames {

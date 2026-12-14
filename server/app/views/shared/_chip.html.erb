@@ -1,0 +1,7 @@
+<% size = local_assigns.fetch(:size, :normal) %>
+<% align = local_assigns.fetch(:align, :start) %>
+<% chip = Chip.new(label:, size:) %>
+<g class="chip chip--<%= role %> chip--<%= size %><%= " chip--tinted" if local_assigns[:tinted] %>">
+  <rect x="<%= chip.left(x, align) %>" y="<%= y %>" width="<%= chip.width %>" height="<%= chip.height %>" rx="<%= chip.radius %>"/>
+  <text x="<%= chip.center(x, align) %>" y="<%= chip.baseline(y) %>"><%= label %></text>
+</g>

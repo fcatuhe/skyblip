@@ -9,7 +9,7 @@
   @media (min-width: 58rem) {
     .feature { grid-template-columns: minmax(0, 1fr) 400px; }
     .feature--reverse { grid-template-columns: 400px minmax(0, 1fr); }
-    .feature--reverse > .shot { order: -1; }
+    .feature--reverse > figure { order: -1; }
   }
 
   .feature p {
@@ -53,8 +53,6 @@
     box-shadow: 0 14px 28px -20px color-mix(in oklch, var(--ink) 65%, transparent);
     mix-blend-mode: multiply;
   }
-
-  .shot--app img { mix-blend-mode: normal; }
 
   .shot figcaption {
     font-size: var(--text-xs);

@@ -1,4 +1,9 @@
-require "ripper"
+require "strscan"
+begin
+  require "prism"
+rescue LoadError
+  require "ripper"
+end
 
 class Comments
   Found = Data.define(:path, :line, :text)
@@ -18,214 +23,272 @@ class Comments
   MARKUP = /\.(erb|html)\z/
   HASH = %r{\.(ya?ml|sh|cmake|conf|dict)\z|(\A|/)(CMakeLists\.txt|clauses\.txt|requirements\.txt|Makefile|Kconfig[^/]*|\w+_defconfig|VERSION|Dockerfile|secrets|\.gitignore|\.gitattributes|\.clang-format|\.clang-tidy)\z}
 
+  C_SCAN = %r{
+    (//[^\n]*)
+    | (/\*[\s\S]*?\*/)
+    | (?<!\w)(?:u8|u|U|L)?R"([^()\\\s]*)\(
+    | "(?:\\[\s\S]|[^"\\])*"
+    | '(?:\\[\s\S]|[^'\\])*'
+    | (?<![\w.])\d[\w.]*'[\w.']*
+  }x
+
+  JS_CODE_SCAN = %r{
+    (//[^\n]*)
+    | (/\*[\s\S]*?\*/)
+    | "(?:\\[^\n]|[^"\\\n])*"
+    | '(?:\\[^\n]|[^'\\\n])*'
+    | ([/`{}])
+  }x
+  JS_TEMPLATE_SCAN = /\\[\s\S]|(`)|(\$\{)/
+  JS_REGEX_BODY = %r{(?:\\[^\n]|\[(?:\\[^\n]|[^\]\\\n])*\]|[^/\\\n])*/}
+  WHITESPACE_BYTES = [ 9, 10, 11, 12, 13, 32 ].freeze
+  REGEX_PRECEDER_BYTES = "(,=:[!&|?{};+-*%<>~^".bytes.freeze
+
+  PYTHON_SCAN = %r{
+    (\#[^\n]*)
+    | """(?:\\[\s\S]|(?!""")[\s\S])*"""
+    | '''(?:\\[\s\S]|(?!''')[\s\S])*'''
+    | "(?:\\[\s\S]|[^"\\])*"
+    | '(?:\\[\s\S]|[^'\\])*'
+  }x
+
   def initialize(root)
     @root = root
   end
 
   def in(paths)
     files(paths).flat_map do |path|
-      source = File.read(File.join(@root, path), encoding: "UTF-8")
-      source.valid_encoding? ? of(path, source) : []
+      full = File.join(@root, path)
+      lang = language_by_path(path) || shebang_language(full)
+      next [] unless lang
+
+      source = File.read(full, encoding: "UTF-8")
+      source.valid_encoding? ? of_language(path, source, lang) : []
     end
   end
 
   def of(path, source)
-    note_until = nil
-    found(path, source).filter_map do |line, text, full_line|
-      if text.strip.match?(NOTE) || (full_line && note_until && line == note_until + 1)
-        note_until = line if full_line
-        nil
-      elsif !text.strip.match?(ALLOWED)
-        Found.new(path, line, text.strip)
-      end
-    end
+    lang = language(path, source)
+    lang ? of_language(path, source, lang) : []
   end
 
   private
+    def of_language(path, source, lang)
+      note_until = nil
+      found_for(lang, source).filter_map do |line, text, full_line|
+        stripped = text.strip
+        if stripped.match?(NOTE) || (full_line && note_until && line == note_until + 1)
+          note_until = line if full_line
+          nil
+        elsif !stripped.match?(ALLOWED)
+          Found.new(path, line, stripped)
+        end
+      end
+    end
+
     def files(paths)
       listed = IO.popen([ "git", "-C", @root, "ls-files", "-z", "--", *paths ], &:read).split("\0")
-      listed.reject { |path| path.match?(SKIPPED) || File.symlink?(File.join(@root, path)) || !File.file?(File.join(@root, path)) }
+      listed.reject do |path|
+        next true if path.match?(SKIPPED)
+
+        stat = begin
+          File.lstat(File.join(@root, path))
+        rescue Errno::ENOENT
+          next true
+        end
+        stat.symlink? || !stat.file?
+      end
     end
 
     def found(path, source)
-      case language(path, source)
+      lang = language(path, source)
+      lang ? found_for(lang, source) : []
+    end
+
+    def found_for(lang, source)
+      case lang
       when :c_like then c_comments(source)
       when :ruby then ruby_comments(source)
       when :python then python_comments(source)
       when :js then js_comments(source)
-      when :markup then source.each_line.with_index(1).filter_map { |text, line| [ line, text[/<%#.*|<!--.*/], false ] if text.match?(/<%#|<!--/) }
-      when :hash then full_lines(source, /\A\s*#/)
+      when :markup then markup_comments(source)
+      when :hash then hash_comments(source)
       else []
       end
     end
 
     def language(path, source)
-      first = source.lines.first.to_s
+      language_by_path(path) || language_by_shebang(first_line(source))
+    end
+
+    def language_by_path(path)
       if path.match?(C_LIKE) then :c_like
-      elsif path.match?(RUBY) || first.match?(/\A#!.*ruby/) then :ruby
-      elsif path.match?(PYTHON) || first.match?(/\A#!.*python/) then :python
-      elsif path.match?(JS) || first.match?(/\A#!.*node/) then :js
+      elsif path.match?(RUBY) then :ruby
+      elsif path.match?(PYTHON) then :python
+      elsif path.match?(JS) then :js
       elsif path.match?(MARKUP) then :markup
-      elsif path.match?(HASH) || first.match?(/\A#!.*sh\b/) then :hash
+      elsif path.match?(HASH) then :hash
       end
     end
 
-    def full_lines(source, pattern)
+    def shebang_language(full_path)
+      first = File.open(full_path, "rb") { |file| file.read(2) == "#!" ? "#!#{file.gets}" : nil }
+      return unless first
+
+      language_by_shebang(first)
+    end
+
+    def language_by_shebang(first)
+      return unless first.start_with?("#!")
+
+      if first.match?(/\A#!.*ruby/) then :ruby
+      elsif first.match?(/\A#!.*python/) then :python
+      elsif first.match?(/\A#!.*node/) then :js
+      elsif first.match?(/\A#!.*sh\b/) then :hash
+      end
+    end
+
+    def first_line(source)
+      newline = source.byteindex("\n")
+      newline ? source.byteslice(0, newline) : source
+    end
+
+    def markup_comments(source)
+      return [] unless source.include?("<%#") || source.include?("<!--")
+
+      source.each_line.with_index(1).filter_map { |text, line| [ line, text[/<%#.*|<!--.*/], false ] if text.match?(/<%#|<!--/) }
+    end
+
+    def hash_comments(source)
+      return [] unless source.include?("#") && source.match?(/^\s*#/)
+
       source.each_line.with_index(1).filter_map do |text, line|
-        [ line, text, true ] if text.match?(pattern)
+        [ line, text, true ] if text.match?(/\A\s*#/)
       end
     end
 
     def ruby_comments(source)
-      Ripper.lex(source).filter_map do |(line, column), type, token|
-        if type == :on_comment
-          [ line, token, source.lines[line - 1].byteslice(0, column).strip.empty? ]
-        elsif type == :on_embdoc_beg
-          [ line, token, true ]
+      return [] unless source.include?("#") || source.include?("=begin")
+
+      if defined?(Prism)
+        Prism.parse_comments(source).map do |comment|
+          loc = comment.location
+          if comment.is_a?(Prism::EmbDocComment)
+            [ loc.start_line, loc.slice[/\A[^\n]*/], true ]
+          else
+            line_start = loc.start_offset - loc.start_column
+            [ loc.start_line, loc.slice, source.byteslice(line_start, loc.start_column).strip.empty? ]
+          end
+        end
+      else
+        Ripper.lex(source).filter_map do |(line, column), type, token|
+          if type == :on_comment
+            [ line, token, source.lines[line - 1].byteslice(0, column).strip.empty? ]
+          elsif type == :on_embdoc_beg
+            [ line, token, true ]
+          end
         end
       end
     end
 
     def c_comments(source)
+      return [] unless source.include?("//") || source.include?("/*")
+
       spans = []
-      at = 0
-      number_from = nil
-      while at < source.size
-        char = source[at]
-        following = source[at + 1]
-        if char == "/" && following == "/"
-          ending = source.index("\n", at) || source.size
-          spans << [ at, ending ]
-          at = ending
-        elsif char == "/" && following == "*"
-          ending = source.index("*/", at + 2) + 2
-          spans << [ at, ending ]
-          at = ending
-        elsif char == '"' && at.positive? && source[at - 1] == "R"
-          delimiter = source[(at + 1)...source.index("(", at)]
-          at = source.index(")#{delimiter}\"", at) + delimiter.size + 2
-        elsif char == "'" && number_from && source[number_from].match?(/\d/)
-          at += 1
-          next
-        elsif char == '"' || char == "'"
-          at = string_end(source, at, char)
-        else
-          number_from = char.match?(/[\w.]/) ? (number_from || at) : nil
-          at += 1
-          next
+      scanner = StringScanner.new(source)
+      while scanner.scan_until(C_SCAN)
+        if (comment = scanner[1] || scanner[2])
+          to = scanner.pos
+          spans << [ to - comment.bytesize, to ]
+        elsif (delimiter = scanner[3])
+          scanner.skip_until(/\)#{Regexp.escape(delimiter)}"/)
         end
-        number_from = nil
       end
-      spans.map { |from, to| [ source[0...from].count("\n") + 1, source[from...to], line_alone?(source, from, to) ] }
+      spans_to_comments(source, spans)
     end
 
     def js_comments(source)
+      return [] unless source.include?("//") || source.include?("/*")
+
       spans = []
       contexts = [ :code ]
       braces = [ 0 ]
-      at = 0
-      while at < source.size
-        char = source[at]
+      scanner = StringScanner.new(source)
+      until scanner.eos?
         if contexts.last == :template
-          if char == "\\"
-            at += 2
-          elsif char == "`"
+          break unless scanner.scan_until(JS_TEMPLATE_SCAN)
+
+          if scanner[1]
             contexts.pop
-            at += 1
-          elsif source[at, 2] == "${"
+          elsif scanner[2]
             contexts.push(:code)
             braces.push(0)
-            at += 2
-          else
-            at += 1
           end
-        elsif source[at, 2] == "//"
-          ending = source.index("\n", at) || source.size
-          spans << [ at, ending ]
-          at = ending
-        elsif source[at, 2] == "/*"
-          ending = source.index("*/", at + 2) + 2
-          spans << [ at, ending ]
-          at = ending
-        elsif char == "'" || char == '"'
-          at = line_string_end(source, at, char)
-        elsif char == "/" && regex_may_start?(source, at)
-          at = line_string_end(source, at, "/")
-        elsif char == "`"
-          contexts.push(:template)
-          at += 1
-        elsif char == "{"
-          braces[-1] += 1
-          at += 1
-        elsif char == "}" && braces.last.zero? && contexts.size > 1
-          contexts.pop
-          braces.pop
-          at += 1
         else
-          braces[-1] -= 1 if char == "}"
-          at += 1
+          break unless scanner.scan_until(JS_CODE_SCAN)
+
+          if (comment = scanner[1] || scanner[2])
+            to = scanner.pos
+            spans << [ to - comment.bytesize, to ]
+          elsif (punct = scanner[3])
+            case punct
+            when "/"
+              scanner.skip(JS_REGEX_BODY) if regex_may_start?(source, scanner.pos - 1)
+            when "`"
+              contexts.push(:template)
+            when "{"
+              braces[-1] += 1
+            when "}"
+              if braces.last.zero? && contexts.size > 1
+                contexts.pop
+                braces.pop
+              else
+                braces[-1] -= 1
+              end
+            end
+          end
         end
       end
-      spans.map { |from, to| [ source[0...from].count("\n") + 1, source[from...to], line_alone?(source, from, to) ] }
+      spans_to_comments(source, spans)
     end
 
-    def line_string_end(source, at, quote)
-      at += 1
-      in_class = false
-      until at >= source.size || source[at] == "\n"
-        char = source[at]
-        if char == "\\"
-          at += 2
-          next
-        end
-        in_class = true if quote == "/" && char == "["
-        in_class = false if quote == "/" && char == "]"
-        return at + 1 if char == quote && !in_class
-        at += 1
-      end
-      at
-    end
+    def regex_may_start?(source, slash_pos)
+      back = slash_pos - 1
+      back -= 1 while back >= 0 && WHITESPACE_BYTES.include?(source.getbyte(back))
+      return true if back.negative? || REGEX_PRECEDER_BYTES.include?(source.getbyte(back))
 
-    def regex_may_start?(source, at)
-      back = at - 1
-      back -= 1 while back >= 0 && source[back].match?(/\s/)
-      back.negative? || source[back].match?(%r{[(,=:\[!&|?{};+\-*%<>~^]}) ||
-        source[[ back - 6, 0 ].max..back].match?(/\b(return|typeof|case|in|of|delete|void|throw|new|yield|await)\z/)
+      line_start = (source.byterindex("\n", back) || -1) + 1
+      source.byteslice(line_start..back).match?(/\b(return|typeof|case|in|of|delete|void|throw|new|yield|await)\z/)
     end
 
     def python_comments(source)
+      return [] unless source.include?("#")
+
       spans = []
-      at = 0
-      while at < source.size
-        char = source[at]
-        if char == "#"
-          ending = source.index("\n", at) || source.size
-          spans << [ at, ending ]
-          at = ending
-        elsif char == '"' || char == "'"
-          quote = source[at, 3] == char * 3 ? char * 3 : char
-          at = source.index(quote, string_body(source, at + quote.size, quote)) + quote.size
-        else
-          at += 1
+      scanner = StringScanner.new(source)
+      while scanner.scan_until(PYTHON_SCAN)
+        if (comment = scanner[1])
+          to = scanner.pos
+          spans << [ to - comment.bytesize, to ]
         end
       end
-      spans.map { |from, to| [ source[0...from].count("\n") + 1, source[from...to], line_alone?(source, from, to) ] }
+      spans_to_comments(source, spans)
     end
 
-    def string_end(source, at, quote)
-      at += 1
-      at += source[at] == "\\" ? 2 : 1 while source[at] != quote
-      at + 1
-    end
-
-    def string_body(source, at, quote)
-      at += source[at] == "\\" ? 2 : 1 until source[at, quote.size] == quote
-      at
+    def spans_to_comments(source, spans)
+      line = 1
+      cursor = 0
+      spans.map do |from, to|
+        line += source.byteslice(cursor, from - cursor).count("\n")
+        cursor = from
+        [ line, source.byteslice(from, to - from), line_alone?(source, from, to) ]
+      end
     end
 
     def line_alone?(source, from, to)
-      line_start = source.rindex("\n", [ from - 1, 0 ].max).to_i
-      line_start += 1 if source[line_start] == "\n"
-      source[line_start...from].strip.empty? && source[to...(source.index("\n", to) || source.size)].strip.empty?
+      line_start = from.zero? ? 0 : (source.byterindex("\n", from - 1) || -1) + 1
+      line_end = source.byteindex("\n", to) || source.bytesize
+      source.byteslice(line_start, from - line_start).strip.empty? &&
+        source.byteslice(to, line_end - to).strip.empty?
     end
 end

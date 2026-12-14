@@ -33,6 +33,17 @@ class OAuth::RevocationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "a stranger gets 30 revocations a minute, then a 429" do
+    30.times do
+      post oauth_revocation_path, params: { token: "guess", client_id: CLAUDE_CODE }
+      assert_response :success
+    end
+
+    post oauth_revocation_path, params: { token: "guess", client_id: CLAUDE_CODE }
+
+    assert_response :too_many_requests
+  end
+
   test "another client cannot revoke the token" do
     tokens = connect(client_id: CLAUDE_CODE)
 

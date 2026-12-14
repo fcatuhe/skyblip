@@ -1,0 +1,3 @@
+<%# locals: (css: nil, spaced: I18n.locale == :fr) %>
+<% label = spaced ? "Et voilà !" : "Et voilà!" %>
+<span class="<%= token_list("wordmark", css) %>" role="img" aria-label="<%= label %>"><span class="quiet">Et</span> <span class="loud">vo<%= render "layouts/blip_glyph" %>là<%= spaced ? "\u00a0!" : "!" %></span></span>

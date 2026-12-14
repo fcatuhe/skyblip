@@ -378,7 +378,7 @@ TEST_CASE("bravo traffic: a pressure-only target has a height while the baromete
 TEST_CASE("bravo traffic: a paired Go waits for its Bravo after boot, and loses it once it taxis") {
     PairedProducts pair;
     pair.pair_and_store();
-    uint8_t blob[64] = {};
+    uint8_t blob[common::ConfigLinkService::kBlobBytes] = {};
     size_t bytes = 0;
     REQUIRE(pair.go.platform.key_value().read("settings", blob, sizeof(blob), bytes) == Status::Ok);
 
@@ -402,7 +402,7 @@ TEST_CASE("bravo traffic: a paired Go waits for its Bravo after boot, and loses 
 TEST_CASE("bravo traffic: rolling counts only from the boot settle on") {
     PairedProducts pair;
     pair.pair_and_store();
-    uint8_t blob[64] = {};
+    uint8_t blob[common::ConfigLinkService::kBlobBytes] = {};
     size_t bytes = 0;
     REQUIRE(pair.go.platform.key_value().read("settings", blob, sizeof(blob), bytes) == Status::Ok);
 

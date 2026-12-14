@@ -1,4 +1,3 @@
-#include <cstdio>
 #include <cstring>
 #include <string>
 
@@ -6,6 +5,7 @@
 #include "core/flight/log_record.h"
 #include "doctest/doctest.h"
 #include "protocols/common/crc.h"
+#include "test/support/hex_text.h"
 #include "test/support/log_event_read.h"
 #include "test/support/log_record_write.h"
 #include "test/support/timed_fix.h"
@@ -39,16 +39,6 @@ flight::LogTarget glider(uint32_t address, uint16_t distance_m, uint8_t alarm) {
     target.source = 0;
     target.rssi_dbm = -88;
     return target;
-}
-
-std::string hex(const uint8_t* raw) {
-    std::string out;
-    char pair[3];
-    for (uint32_t i = 0; i < flight::kLogRecordBytes; i++) {
-        std::snprintf(pair, sizeof(pair), "%02x", raw[i]);
-        out += pair;
-    }
-    return out;
 }
 
 void reseal(uint8_t* raw) {
@@ -158,7 +148,7 @@ TEST_CASE("log event: the bytes the host decoder is pinned to") {
     status.status.tracked_peak = 5;
     status.status.external_power = true;
     flight::encode_log_event(status, kBaseUtcS, raw);
-    CHECK(hex(raw) == "3d00480f400401030505000000000000810000000000b84d");
+    CHECK(hex_text(raw) == "3d00480f400401030505000000000000810000000000b84d");
 
     flight::LogEvent pass{};
     pass.kind = flight::LogKind::Encounter;
@@ -166,12 +156,12 @@ TEST_CASE("log event: the bytes the host decoder is pinned to") {
     pass.target = glider(0xDD1234, 180, 1);
     pass.target.heard_s = 95;
     flight::encode_log_event(pass, kBaseUtcS, raw);
-    CHECK(hex(raw) == "2c013412dd06b400d6ff3b010c0001028300a80c5f004fc4");
+    CHECK(hex_text(raw) == "2c013412dd06b400d6ff3b010c0001028300a80c5f004fc4");
 
     pass.target.relative_altitude_m = 0;
     pass.target.relative_altitude_valid = false;
     flight::encode_log_event(pass, kBaseUtcS, raw);
-    CHECK(hex(raw) == "2c013412dd06b40000003b010c0001028300a8045f0041c9");
+    CHECK(hex_text(raw) == "2c013412dd06b40000003b010c0001028300a8045f0041c9");
 }
 
 TEST_CASE("log event: a target with no altitude comes back unknown, not level with us") {
@@ -322,7 +312,7 @@ TEST_CASE("log event: a Bravo lost and back is two records, each with the state 
 
     uint8_t raw[flight::kLogRecordBytes];
     flight::encode_log_event(out[0], kBaseUtcS, raw);
-    CHECK(hex(raw) == "140003000000000000000000000000008400000000005396");
+    CHECK(hex_text(raw) == "140003000000000000000000000000008400000000005396");
     flight::LogEvent back{};
     REQUIRE(flight::decode_log_event(raw, kBaseUtcS, back) == Status::Ok);
     CHECK(back.kind == flight::LogKind::Bravo);

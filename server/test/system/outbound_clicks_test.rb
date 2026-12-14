@@ -12,7 +12,18 @@ class OutboundClicksTest < ApplicationSystemTestCase
       middle_click find_link("£71", href: "https://link.amazon/B0g84Docp")
     end
 
-    assert_clicked [ [ "https://link.amazon/B02Dnj0kb", "go", "£52" ], [ "https://link.amazon/B0g84Docp", "go-plus", "£71" ] ]
+    assert_clicked [ [ "https://link.amazon/B02Dnj0kb", "go", "£52 Amazon" ], [ "https://link.amazon/B0g84Docp", "go-plus", "£71 Amazon" ] ]
+  end
+
+  test "a click on the product name of an offer row opens its store" do
+    visit "/buy"
+
+    name = find("#where th", text: "T-Echo Plus 868 MHz")
+    name.scroll_to(name)
+    x, y = name.evaluate_script("[this.getBoundingClientRect().x + 10, this.getBoundingClientRect().y + 10]")
+    page.driver.browser.mouse.click(x:, y:)
+
+    assert_clicked [ [ "https://link.amazon/B0g84Docp", "go-plus", "£71 Amazon" ] ]
   end
 
   private

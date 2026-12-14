@@ -11,7 +11,7 @@ class AdslDeclaration
     LocalServer.serving(rack_app) do |base_url|
       browser = Ferrum::Browser.new
       browser.go_to("#{base_url}/declaration")
-      browser.network.wait_for_idle
+      browser.network.wait_idle!
       browser.pdf(path: PATH.to_s, prefer_css_page_size: true)
       PATH
     ensure

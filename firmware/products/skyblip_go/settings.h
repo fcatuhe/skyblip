@@ -8,6 +8,7 @@
 #include "core/events/central.h"
 #include "core/power/cable.h"
 #include "core/settings/address.h"
+#include "core/settings/blob.h"
 #include "core/traffic/aboard.h"
 #include "core/util/cbor.h"
 #include "core/util/result.h"
@@ -36,30 +37,51 @@ constexpr uint32_t kFlarmIdUnset = 0;
 
 constexpr uint8_t kBluetoothAddressTypeCeiling = 3;
 
+constexpr int kAircraftCeiling = 8;
+
+struct Aircraft {
+    uint8_t aircraft_type{kAircraftTypeLight};
+    char callsign[kCallsignBytes]{0};
+    uint8_t reserved{0};
+    uint32_t aircraft_address{kAircraftAddressUnset};
+    uint32_t flarm_id{kFlarmIdUnset};
+
+    bool operator==(const Aircraft&) const = default;
+};
+
 struct Settings {
     uint8_t version{kCurrentVersion};
+    bool battery_offset_manual{false};
     int16_t battery_offset_mv{0};
     int16_t frequency_trim_e1_ppm{0};
-    bool battery_offset_manual{false};
-    uint8_t aircraft_type{kAircraftTypeLight};
     Alarm alarm{Alarm::Loud};
     Units units{Units::Nautical};
     uint8_t range_step{kDefaultRangeStep};
     RadarPlot plot{RadarPlot::All};
-    char callsign[kCallsignBytes]{0};
-    uint32_t aircraft_address{kAircraftAddressUnset};
     events::BluetoothAddress bravo{};
     power::Switch power_switch{power::Switch::Button};
-    uint32_t flarm_id{kFlarmIdUnset};
     bool mode_s{true};
     ports::PanelDrive panel_drive{ports::PanelDrive::Standard};
+    uint8_t aircraft_count{1};
+    uint8_t use_order[kAircraftCeiling]{};
+    uint8_t reserved[3]{};
+    Aircraft aircraft[kAircraftCeiling]{};
 
     static constexpr uint8_t kCurrentVersion = 1;
+
+    int in_use() const { return use_order[0]; }
+    Aircraft& flown() { return aircraft[use_order[0]]; }
+    const Aircraft& flown() const { return aircraft[use_order[0]]; }
 
     bool operator==(const Settings&) const = default;
 };
 
-constexpr uint8_t kBlobVersion = 18;
+constexpr uint8_t kBlobVersion = 19;
+constexpr size_t kSettingsPayload = 20;
+constexpr size_t kShippedSettingsReadBytes = 64;
+constexpr uint8_t kListBlobVersion = 1;
+constexpr size_t kListPayload = 172;
+constexpr uint8_t kBlobVersionBeforeAircraftList = 18;
 constexpr uint8_t kBlobVersionBeforePanelDrive = 17;
 constexpr uint8_t kBlobVersionBeforeModeS = 16;
 constexpr size_t kPayloadBeforeModeS = 40;
@@ -77,6 +99,11 @@ inline bool alarm_sounds(const Settings& settings, bool sounds) {
     return sounds || paired(settings);
 }
 
+inline uint8_t flown_aircraft_type(const Settings& settings) {
+    return settings.flown().aircraft_type;
+}
+
+Status validate(const Aircraft& aircraft);
 Status validate(const Settings& settings);
 
 bool contradicts(uint32_t aircraft_address, std::optional<uint32_t> own_transponder);
@@ -88,9 +115,16 @@ struct Heard {
     std::optional<uint32_t> own_flarm{};
 };
 
-size_t blob_size();
+constexpr size_t blob_size() { return settings::blob_bytes(kSettingsPayload); }
+static_assert(blob_size() <= kShippedSettingsReadBytes,
+              "every shipped image reads the settings record into 64 bytes, so a revert finds it");
 void to_blob(const Settings& settings, uint8_t* out, size_t capacity);
 Status from_blob(const uint8_t* in, size_t length, Settings& out);
+bool carries_aircraft(uint8_t settings_version);
+
+constexpr size_t list_blob_size() { return settings::blob_bytes(kListPayload); }
+void list_to_blob(const Settings& settings, uint8_t* out, size_t capacity);
+Status list_from_blob(const uint8_t* in, size_t length, Settings& out);
 
 void write_config_fields(cbor::Writer& writer, const Settings& settings,
                          settings::AirAddress address);

@@ -179,7 +179,7 @@ TEST_CASE("rf: a paraglider below the flight speed transmits every second, fligh
         CAPTURE(int(type));
         simulator::Simulator simulator;
         REQUIRE(simulator.setup() == Status::Ok);
-        simulator.product().settings().aircraft_type = type;
+        simulator.product().settings().flown().aircraft_type = type;
         simulator.world().set_fix(true);
         simulator.world().set_speed_kt(15);
         run_on(simulator, past_settling(simulator), 20000);

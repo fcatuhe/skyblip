@@ -4,7 +4,7 @@ nav_title: Bravo first steps
 description: "Switch on Bravo, read its light and see ADS-B traffic in your app or on Go's radar."
 parent: guides
 share_image: bravo
-updated_on: "2026-11-25"
+updated_on: "2026-12-08"
 ---
 
 <section>
@@ -21,7 +21,7 @@ updated_on: "2026-11-25"
       <h3 id="controls">Press to answer, <span class="highlight">hold to switch off</span>.</h3>
       <p>Bravo is a Seeed SenseCAP MeshTracker X1 running skyBlip. Its round button is on the top face. The USB-C port is on a short edge. There is no screen. The LED above the button, a buzzer and a vibration motor tell you what is happening.</p>
     </div>
-    <%= render "shared/device", device: :bravo, label: "skyBlip Bravo on a Seeed SenseCAP MeshTracker X1, with its button, the LED just above the button and its USB-C port marked", marks: { button: t("devices.button"), led: t("devices.led"), usb: t("devices.usb") }, caption: "The X1 running skyBlip Bravo. Photo Seeed Studio." %>
+    <%= render "shared/device", device: :bravo, id: "bravo-parts", label: "skyBlip Bravo on a Seeed SenseCAP MeshTracker X1, with its button, the LED just above the button and its USB-C port marked", marks: { button: t("devices.button"), led: t("devices.led"), usb: t("devices.usb") }, caption: "The X1 running skyBlip Bravo. Photo Seeed Studio." %>
   </div>
 
   <div class="table-scroll">
@@ -61,23 +61,34 @@ updated_on: "2026-11-25"
         <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Two winks every 3&nbsp;s</th><td>A diagnostic recording is armed. The colour still shows the position state.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Red, every 3&nbsp;s</th><td>Battery low.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Red, every 600&nbsp;ms</th><td>Battery critical. If the battery is full, this flashing means a traffic receiver or the satellite receiver is not responding. Bravo then refuses to start.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Three red winks every 3&nbsp;s</th><td>In cable mode, USB power went on the ground. Bravo switches off within five minutes unless power returns.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Three red pulses, felt</th><td>Switching off, then dark.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Red, steady</th><td>Switched off and charging on USB power. Dark once the battery is full or the cable is out.</td></tr>
         <tr><th>Dark</th><td>Off.</td></tr>
         <tr><th><span class="lamp lamp--dot lamp--white" aria-hidden="true"></span> Steady white</th><td>The X1 appears as a USB drive for installing skyBlip.</td></tr>
       </tbody>
     </table>
   </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="cable-mode">Switch Bravo on and off <span class="highlight">with the master switch</span>.</h3>
+      <p>Leave Bravo plugged into the aircraft&rsquo;s USB socket. On Bravo&rsquo;s page in <%= link_to "Briefing", briefing_root_path %>, choose Cable under Power, in Setup, then save. When the master comes on, Bravo starts with one green pulse you feel. The battery charges while USB power is on.</p>
+      <p>On the ground, if USB power goes, Bravo runs on its battery and the light winks red three times every 3&nbsp;s. After five minutes Bravo switches off with three red pulses you feel. If power returns first, the light goes back to its usual rhythm. Losing USB power in flight does not switch Bravo off. It waits until landing to start the countdown.</p>
+      <p>The button still switches Bravo on and off. Switched off with the button while USB power is on, Bravo stays off and charges. It starts again the next time USB power comes on.</p>
+    </div>
+  </div>
 </section>
 
 <section class="band band--tint">
   <h2 class="section-title">Before you set off</h2>
-  <p>Switch on Bravo in the open. When the light flashes green, Bravo knows its position. With Bravo on its own, connect your compatible navigation app over Bluetooth. With Tango, check on Go's radar that Bravo is connected. ADS-B traffic then appears on Go. It shows the positions that equipped aircraft transmit by radio.</p>
+  <p>Switch on Bravo in the open. When the light flashes green, Bravo knows its position. With Bravo on its own, connect your <%= link_to_page "navigation-apps", label: "compatible navigation app" %> over Bluetooth. With Tango, check on Go's radar that Bravo is connected. ADS-B traffic then appears on Go. It shows the positions that equipped aircraft transmit by radio.</p>
   <p>If your own transponder shows up as another aircraft, <%= link_to_page "install", label: "check its address on the ground", anchor: "si-quelque-chose-bloque" %>.</p>
 </section>
 
 <section class="band">
   <h2 class="section-title">After the flight</h2>
-  <p>Hold the button for two seconds to switch Bravo off. To update it, switch it back on and open its page in <%= link_to "Briefing", briefing_root_path %>. Follow the instructions on screen.</p>
+  <p>Hold the button for two seconds to switch Bravo off. To update it, switch it back on, open its page in <%= link_to "Briefing", briefing_root_path %>, then Firmware, under Device. Follow the instructions on screen.</p>
 </section>
 
 <section class="band">

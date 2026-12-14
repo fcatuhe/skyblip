@@ -27,9 +27,10 @@ void TrafficService::tick(uint32_t now_ms) {
     versions_.set_own_reference(context_.state.own);
     context_.state.traffic.set_own_address(settings::kSkyblipAddressMappingTable,
                                            context_.state.activation.address().value_or(0));
-    context_.state.traffic.set_aircraft_address(settings_.aircraft_address);
-    context_.state.bearingless.set_aircraft_address(settings_.aircraft_address);
-    context_.state.traffic.set_flarm_id(flarm_id_);
+    context_.state.traffic.set_aircraft_address(settings_.flown().aircraft_address);
+    context_.state.bearingless.set_aircraft_address(settings_.flown().aircraft_address);
+    context_.state.bearingless.set_own_reference(context_.state.own);
+    context_.state.traffic.set_flarm_id(settings_.flown().flarm_id);
     events::RfEvent event{};
     while (rf_.pop(event)) {
         switch (event.type) {

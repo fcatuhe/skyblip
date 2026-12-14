@@ -2,15 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://skyblip.eu/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/about</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/ads-l</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/ads-l/callsign</loc>
@@ -22,27 +22,35 @@
   </url>
   <url>
     <loc>https://skyblip.eu/ads-l/nmea</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/ads-l/questions</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/ads-l/registry</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/blog</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/adsl-bands</loc>
     <lastmod>2026-11-30</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/blog/adsl-interoperability</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/blog/adsl-only</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/blog/adsl-status-2026-12</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/cable-mode</loc>
@@ -57,12 +65,16 @@
     <lastmod>2026-11-25</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/blog/ground-to-air</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/blog/mit-license</loc>
     <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/network-or-radio</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/own-aircraft</loc>
@@ -73,12 +85,16 @@
     <lastmod>2026-11-26</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/blog/sdr-or-radio</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/blog/skyblip-softrf-stratux</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/who-sees-ads-l</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/why-ads-l</loc>
@@ -86,31 +102,31 @@
   </url>
   <url>
     <loc>https://skyblip.eu/bravo</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/bravo-first-steps</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/buy</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/compare</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/controls</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/anleitungen</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/ausprobieren</loc>
@@ -118,15 +134,27 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/bedienung</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/ads-l-einfach-erklaert</loc>
     <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/ads-l-interoperabilitaet</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/ads-l-stand-2026-12</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/boden-luft</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/eigenes-flugzeug</loc>
@@ -134,7 +162,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/flarm-und-ads-l</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/gps-auf-dem-tablet</loc>
@@ -150,11 +178,11 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/netz-oder-funk</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/skyblip-softrf-stratux</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/tasche-oder-einbau</loc>
@@ -170,15 +198,15 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/wer-sieht-ads-l</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/bravo</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/bravo-erste-schritte</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/cockpit-halterung</loc>
@@ -186,11 +214,15 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/displayansichten</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/et-voila</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/flugverkehr</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/funk</loc>
@@ -198,15 +230,15 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/geplante-projekte</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/go</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/go-erste-schritte</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/gps</loc>
@@ -226,11 +258,15 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/kaufen</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/navigations-apps</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/radar</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/sehen-und-ausweichen</loc>
@@ -242,39 +278,43 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/smartphone</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/strom-und-akku</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/tango</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/ueber-skyblip</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/vergleich</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/displays</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/acerca-de</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/alimentacion</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/aplicaciones-de-navegacion</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/aviso-legal</loc>
@@ -282,7 +322,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/ads-l-sencillo</loc>
@@ -293,12 +333,20 @@
     <lastmod>2026-11-26</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/es/blog/estado-de-ads-l-2026-12</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/es/blog/flota-del-club</loc>
     <lastmod>2026-11-26</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/gps-en-tu-tableta</loc>
     <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/interoperabilidad-ads-l</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/licencia-mit</loc>
@@ -314,19 +362,23 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/quien-ve-el-ads-l</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/red-o-radio</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/skyblip-softrf-stratux</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/solo-ads-l</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/tierra-aire</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/tu-propia-aeronave</loc>
@@ -334,19 +386,23 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/bravo</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/comparativa</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/comprar</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/et-voila</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/go</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/gps</loc>
@@ -354,7 +410,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/guias</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/instalar</loc>
@@ -366,7 +422,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/mandos</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/montaje</loc>
@@ -374,19 +430,19 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/movil</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/pantallas</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/primeros-pasos-bravo</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/primeros-pasos-go</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/probar</loc>
@@ -394,11 +450,11 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/proximos-proyectos</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/radar</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/radio</loc>
@@ -406,7 +462,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/tango</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/temporizacion</loc>
@@ -414,39 +470,55 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/trafico</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/ver-y-evitar</loc>
     <lastmod>2026-11-13</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/et-voila</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/ffa</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/fr</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/a-propos</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/a-venir</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/alimentation</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/applications-de-navigation</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/ads-l-en-clair</loc>
     <lastmod>2026-11-30</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/fr/blog/etat-de-l-ads-l-2026-12</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/fr/blog/flarm-et-ads-l</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/flotte-de-club</loc>
@@ -455,6 +527,10 @@
   <url>
     <loc>https://skyblip.eu/fr/blog/gps-sur-votre-tablette</loc>
     <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/interoperabilite-ads-l</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/licence-mit-et-revue-du-code</loc>
@@ -474,15 +550,19 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/qui-voit-l-ads-l</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/reseau-ou-radio</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/skyblip-softrf-stratux</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/sol-air</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/votre-propre-avion</loc>
@@ -490,23 +570,23 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/bravo</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/bravo-premiers-pas</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/commandes</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/comparatif</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/ecrans</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/emission</loc>
@@ -517,16 +597,24 @@
     <lastmod>2026-11-18</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/fr/et-voila</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/ffa</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/fr/fixation</loc>
     <lastmod>2026-11-25</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/go</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/go-premiers-pas</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/gps</loc>
@@ -534,7 +622,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/guides</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/installer</loc>
@@ -550,7 +638,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/radar</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/radio</loc>
@@ -558,19 +646,19 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/s-equiper</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/tango</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/telephone</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/trafic</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/voir-et-eviter</loc>
@@ -578,11 +666,11 @@
   </url>
   <url>
     <loc>https://skyblip.eu/go</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/go-first-steps</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/gps</loc>
@@ -590,7 +678,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/guides</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/install</loc>
@@ -602,19 +690,23 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/acquista</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/alimentazione</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/app-di-navigazione</loc>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/ads-l-in-parole-semplici</loc>
@@ -622,11 +714,11 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/chi-vede-ads-l</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/flarm-e-ads-l</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/flotta-del-club</loc>
@@ -639,6 +731,10 @@
   <url>
     <loc>https://skyblip.eu/it/blog/il-tuo-aereo</loc>
     <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/interoperabilita-ads-l</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/licenza-mit</loc>
@@ -654,31 +750,43 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/rete-o-radio</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/skyblip-softrf-stratux</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/stato-di-ads-l-2026-12</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/tascabile-o-installato</loc>
     <lastmod>2026-11-26</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/it/blog/terra-aria</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/it/bravo</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/comandi</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/confronto</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/et-voila</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/go</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/gps</loc>
@@ -686,11 +794,11 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/guide</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/il-progetto</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/installa</loc>
@@ -706,15 +814,15 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/primi-passi-bravo</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/primi-passi-go</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/prossimi-progetti</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/prova</loc>
@@ -722,7 +830,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/radar</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/radio</loc>
@@ -730,7 +838,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/schermate</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/strumenti</loc>
@@ -738,15 +846,15 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/tango</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/telefono</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/traffico</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/trasmissioni</loc>
@@ -765,16 +873,24 @@
     <lastmod>2026-11-25</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/navigation-apps</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/navigation-apps/developers</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/phone</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/power</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/radar</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/radio</loc>
@@ -782,7 +898,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/roadmap</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/see-and-avoid</loc>
@@ -790,7 +906,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/tango</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/timing</loc>
@@ -798,7 +914,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/traffic</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/try</loc>

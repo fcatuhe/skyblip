@@ -36,7 +36,7 @@ TEST_CASE("comms: status carries state, and why the device came up is the dump's
     platform::host::Link link;
     link.raise_link(1);
     go::Settings settings = go::defaults();
-    std::memcpy(settings.callsign, "D-KXYZ", 7);
+    std::memcpy(settings.flown().callsign, "D-KXYZ", 7);
     go::SettingsStore store(settings, kTestActivation, kNoOwnTransponder, kNothingAboard);
     ConfigService config(link, store);
     config.set_flight_state(flight::FlightState::Ground);
@@ -220,7 +220,7 @@ TEST_CASE("comms: status at its widest is this frame, byte for byte, inside 182 
     link.raise_link(1);
     link.declare_payload_bytes(kSmallestSupportedPayloadBytes);
     go::Settings settings = go::defaults();
-    std::memcpy(settings.callsign, "ABCDEFGHI", 10);
+    std::memcpy(settings.flown().callsign, "ABCDEFGHI", 10);
     go::SettingsStore store(settings, kTestActivation, kNoOwnTransponder, kNothingAboard);
     ConfigService config(link, store);
     config.set_flight_state(flight::FlightState::Airborne);

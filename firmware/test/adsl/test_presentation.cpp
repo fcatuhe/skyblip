@@ -77,7 +77,7 @@ TEST_CASE("ADS-L.4.SRD860.F.2.3: an ICAO address goes on the air exactly as it w
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
     go::Settings& settings = simulator.product().settings();
-    std::strncpy(settings.callsign, "D-KXYZ", go::kCallsignBytes - 1);
+    std::strncpy(settings.flown().callsign, "D-KXYZ", go::kCallsignBytes - 1);
     REQUIRE(apply_patch(settings, "{\"aircraft_address\":3934737}") == Status::Ok);
     simulator.world().set_fix(true);
     simulator.world().set_speed_kt(50);
@@ -89,7 +89,7 @@ TEST_CASE("ADS-L.4.SRD860.F.2.3: a cleared ICAO address puts the manufacturer's 
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
     go::Settings& settings = simulator.product().settings();
-    std::strncpy(settings.callsign, "D-KXYZ", go::kCallsignBytes - 1);
+    std::strncpy(settings.flown().callsign, "D-KXYZ", go::kCallsignBytes - 1);
     REQUIRE(apply_patch(settings, "{\"aircraft_address\":3934737}") == Status::Ok);
     simulator.world().set_fix(true);
     simulator.world().set_speed_kt(50);
@@ -107,7 +107,7 @@ TEST_CASE("ADS-L.4.SRD860.F.2.3: an address no aircraft holds, or not the one ab
     go::Settings settings = go::defaults();
     CHECK(apply_patch(settings, "{\"aircraft_address\":16777215}") == Status::OutOfRange);
     CHECK(apply_patch(settings, "{\"aircraft_address\":3934737}", 0x3C6586u) == Status::Conflict);
-    CHECK(settings.aircraft_address == go::kAircraftAddressUnset);
+    CHECK(settings.flown().aircraft_address == go::kAircraftAddressUnset);
     CHECK(apply_patch(settings, "{\"aircraft_address\":3958150}", 0x3C6586u) == Status::Ok);
     CHECK(apply_patch(settings, "{\"aircraft_address\":0}", 0x3C6586u) == Status::Ok);
 }

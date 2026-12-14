@@ -3,7 +3,7 @@ title: "skyBlip-Blog: ADS-L, Verkehr und Allgemeine Luftfahrt"
 nav_title: Blog
 slug: blog
 description: "ADS-L oder ADS-B, Mobilfunk oder Funk, Tasche oder Einbau, Vereinsflotte: Antworten mit Quellen auf Fragen von Piloten aus Foren."
-updated_on: "2026-11-27"
+updated_on: "2026-12-08"
 ---
 
 <header class="page-hero">
@@ -13,13 +13,12 @@ updated_on: "2026-11-27"
 
 <section id="forums" class="band band--tint">
   <h2 class="section-title">Was Piloten uns fragen</h2>
-  <%= render "shared/post_cards", slugs: %w[blog/adsl-bands blog/adsl-only blog/mit-license blog/cable-mode blog/pocket-or-installed blog/club-fleet blog/network-or-radio blog/own-aircraft blog/gps-to-tablet blog/skyblip-softrf-stratux blog/who-sees-ads-l blog/why-ads-l] %>
+  <%= render "shared/post_cards", slugs: %w[blog/adsl-interoperability blog/ground-to-air blog/adsl-status-2026-12 blog/adsl-bands blog/adsl-only blog/mit-license blog/cable-mode blog/pocket-or-installed blog/club-fleet blog/network-or-radio blog/own-aircraft blog/gps-to-tablet blog/skyblip-softrf-stratux blog/who-sees-ads-l blog/why-ads-l] %>
 </section>
 
 <section id="compare" class="band">
   <h2 class="section-title">Vergleichen vor der Wahl</h2>
-  <p>skyBlip neben AERO Tracker, PowerFLARM, Funke TM350 und SafeSky: was jedes Gerät sendet, empfängt und kostet.</p>
-  <p class="signature"><%= link_to_page "compare", label: "Zum Vergleich", class: "button button--primary" %></p>
+  <%= render "shared/post_cards", slugs: %w[compare navigation-apps] %>
 </section>
 
 <section id="long-reads" class="band band--tint">

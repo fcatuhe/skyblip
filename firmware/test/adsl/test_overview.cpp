@@ -224,7 +224,7 @@ TEST_CASE("ADS-L.4.SRD860.B.5: our own Traffic and Status heard back set no vers
     settle(rig, now_ms);
     CHECK(rig.state().air.rx_status == 0);
 
-    rig.settings().aircraft_address = kAircraftAddress;
+    rig.settings().flown().aircraft_address = kAircraftAddress;
     settle(rig, now_ms);
     adsl::Packet under_icao{};
     REQUIRE(protocol::from_own(under_icao, echo, settings::AirAddress{kAircraftAddress},

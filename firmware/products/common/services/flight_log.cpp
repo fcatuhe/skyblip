@@ -19,6 +19,7 @@ void FlightLogService::tick(uint32_t now_ms) {
         flights_.step_erase(now_ms);
         if (!flights_.erasing()) {
             session_.reset();
+            events_.reset();
             answer(erase_peer_, comms::LogStore::Flights, true, link::Reason::Erased);
         }
         return;

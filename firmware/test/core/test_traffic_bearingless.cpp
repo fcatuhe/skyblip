@@ -150,7 +150,7 @@ TEST_CASE("bearingless: without our pressure altitude, nothing can be ranked") {
     CHECK(ranking.more == 0);
 }
 
-TEST_CASE("bearingless: a full table makes room by dropping the oldest reading") {
+TEST_CASE("bearingless: without our pressure altitude, a full table drops the oldest reading") {
     Scene scene;
     for (int i = 0; i < BearinglessTable::kMaxBearingless; i++)
         scene.table.update(0x3D0000 + static_cast<uint32_t>(i), kOwnFt,
@@ -165,6 +165,29 @@ TEST_CASE("bearingless: a full table makes room by dropping the oldest reading")
     }
     CHECK_FALSE(oldest_kept);
     CHECK(newest_kept);
+}
+
+TEST_CASE(
+    "bearingless: a full table drops the reading farthest in height, and refuses a farther one") {
+    Scene scene;
+    scene.table.set_own_reference(own_at(kOwnFt));
+    for (int i = 0; i < BearinglessTable::kMaxBearingless; i++)
+        scene.table.update(0x3D0000 + static_cast<uint32_t>(i), kOwnFt + 3000 + 100 * i,
+                           kNowS + static_cast<uint32_t>(i));
+    scene.table.update(kLevel, kOwnFt, kNowS - 10);
+    scene.table.update(kHigher, kOwnFt + 9000, kNowS + 100);
+
+    CHECK(scene.table.count() == BearinglessTable::kMaxBearingless);
+    bool farthest_kept = false, level_kept = false, higher_kept = false;
+    for (int i = 0; i < BearinglessTable::kMaxBearingless; i++) {
+        farthest_kept |=
+            scene.table.at(i)->address == 0x3D0000 + BearinglessTable::kMaxBearingless - 1;
+        level_kept |= scene.table.at(i)->address == kLevel;
+        higher_kept |= scene.table.at(i)->address == kHigher;
+    }
+    CHECK_FALSE(farthest_kept);
+    CHECK(level_kept);
+    CHECK_FALSE(higher_kept);
 }
 
 TEST_CASE("bearingless: a row carries the callsign the aircraft gave, when it gave one") {

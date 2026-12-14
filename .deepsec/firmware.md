@@ -4,7 +4,7 @@ The C++ firmware of skyBlip, electronic conspicuity trackers for light aircraft 
 
 ## Trust shape
 
-- Bluetooth: no pairing, no bonding, anyone in range connects. Commands that change the unit or read its log stage a prompt the pilot must confirm on the device, unless the browser is a trusted browser (Ed25519 key stored in `comms::TrustedBrowsers`), and are refused `in_flight` while airborne (`core/comms/`).
+- Bluetooth: no pairing, no bonding, anyone in range connects. Commands that change the unit, and erasing its log, stage a prompt the pilot must confirm on the device, unless the browser is a trusted browser (Ed25519 key stored in `comms::TrustedBrowsers`), and are refused `in_flight` while airborne (`core/comms/`). Listing and reading the log need neither today (issue #748).
 - Frames on the config, log and peer endpoints are one strict CBOR map; `cbor::Reader` checks the whole frame before anything reads it, and `link::host_keys()` refuses unknown keys.
 - Updates: MCUboot verifies the image signature against keys built into the bootloader (`firmware/keys/`); the app refuses an image for another product (protected TLV) and, on release builds, an older one (`core/dfu/`).
 - Identity: each unit has its own Ed25519 key; it believes identity messages (register, unlock) only when signed by the server key in `firmware/keys/server.pub` (`core/identity/`).
@@ -23,4 +23,4 @@ Highest impact: anything in range (radio or Bluetooth) making a unit transmit fa
 ## Known false-positives
 
 - Code under `simulator/`, `test/` and `scenarios/` runs on the host only.
-- The Go-Bravo link has no cryptographic authentication on purpose (`core/comms/`).
+- The Go-Bravo link has no cryptographic authentication on purpose (`core/comms/`), so a spoofed Go or Bravo address is not a finding. Issue #291 tracks a signed challenge that would prove a Go to its Bravo.

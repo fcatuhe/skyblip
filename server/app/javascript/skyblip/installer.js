@@ -36,6 +36,7 @@ export class Installer {
   #browserKey;
   #identifyWithinMs;
   #journal;
+  #watching = null;
   #since = performance.now();
   #state = { phase: 'idle', product: null, tag: null, board: null, drive: null, meshtastic: null, version: null, trusted: false, notice: null };
 
@@ -64,6 +65,7 @@ export class Installer {
     }
     const usb = portOf(port.getInfo?.());
     this.#record('installer.port_chosen', { usb_vendor: usb.vendor, usb_product: usb.id, firmware: usb.firmware });
+    this.#watch(port);
     if (usb.firmware === 'bootloader') return this.#set({ phase: 'drive', product: usb.product, drive: 'ready' });
     if (usb.firmware === 'softrf') return this.#set({ phase: 'drive', product: usb.product, drive: 'gesture' });
     this.#set({ phase: 'reading' });
@@ -102,7 +104,7 @@ export class Installer {
     if (!board.product) return this.#set({ phase: 'drive', notice: { key: board.id ? 'other_board' : 'not_drive', detail: board.id } });
     const product = board.product;
     this.#record('installer.drive_chosen', { board: board.id, product, softdevice: board.softdevice });
-    if (!board.fits) return this.#set({ phase: 'drive', notice: { key: 'other_softdevice', detail: board.softdevice } });
+    if (!board.fits) return this.#set({ phase: 'drive', notice: product === 'bravo' ? { key: 'downgraded_bootloader' } : { key: 'other_softdevice', detail: board.softdevice } });
     this.#set({ phase: 'downloading', product, board: board.id, tag: product === this.#state.product ? this.#state.tag : null });
     let image;
     try {
@@ -152,6 +154,12 @@ export class Installer {
     const { product, version, trusted } = this.#state;
     this.#record('installer.wrote', { product, version, trusted, write_ms: Math.round(performance.now() - started), detail: cut });
     this.#set({ phase: 'written', notice: null });
+  }
+
+  #watch(port) {
+    this.#watching?.abort();
+    this.#watching = new AbortController();
+    port.addEventListener('disconnect', () => this.#record('installer.port_lost', { phase: this.#state.phase }), { once: true, signal: this.#watching.signal });
   }
 
   #record(name, properties) {

@@ -21,7 +21,7 @@
      cx = kind == :callsign ? left + (second + 1) * cell : left + second * cell + (channel == :a ? 0.5 : 0.7) * cell
      mark.(kind, cx.round(1), cy.round(1), extra)
    end %>
-<figure class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
+<figure id="20-second-cycle" class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
   <svg viewBox="0 0 <%= compact ? "280 140" : "420 #{key_y + 74}" %>" role="img" aria-labelledby="cycle-title cycle-description">
     <title id="cycle-title"><%= t "cycle.title" %></title>
     <desc id="cycle-description"><%= t "cycle.description" %></desc>

@@ -305,7 +305,7 @@ TEST_CASE(
     CHECK(rig.state().traffic.find(adsl::kAddressTableIcao, 0x3C6586) >= 0);
     CHECK(rig.state().traffic.count() == 2);
 
-    rig.settings().aircraft_address = 0x3C6586;
+    rig.settings().flown().aircraft_address = 0x3C6586;
     fly(rig, 1);
     CHECK(rig.state().traffic.find(adsl::kAddressTableIcao, 0x3C6586) < 0);
     CHECK(target_for(rig, 0x4D0001) != nullptr);

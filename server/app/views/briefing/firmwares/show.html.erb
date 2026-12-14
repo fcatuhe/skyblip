@@ -6,11 +6,11 @@
   <% else %>
     <div class="field">
       <label for="firmware-shelf"><%= t("firmwares.label") %></label>
-      <select id="firmware-shelf" data-shelf data-action="firmware#take" disabled>
+      <select id="firmware-shelf" data-shelf data-betas="<%= @beta_builds.join(" ") %>" data-action="firmware#take" disabled>
         <option value=""><%= t("firmwares.prompt") %></option>
         <% @images.each do |release, file| %>
           <option value="<%= release_asset_path(release.tag, file) %>"
-                  data-channel="<%= release.channel %>" data-key="<%= release.key %>" data-version="<%= release.version %>" data-product="<%= Release.product_of(file) %>" data-kind="<%= Release.kind_of(file) %>" data-release="<%= release.url %>" hidden><%= firmware_label(release, file) %></option>
+                  data-track="<%= release.track %>" data-build="<%= release.build %>" <%= "data-branch" if release.branch? %> data-key="<%= release.key %>" data-version="<%= release.version %>" data-product="<%= Release.product_of(file) %>" data-kind="<%= Release.kind_of(file) %>" data-release="<%= release.url %>" hidden><%= firmware_label(release, file) %></option>
         <% end %>
       </select>
     </div>
@@ -18,7 +18,7 @@
   <% unless @unavailable %>
     <template data-changes>
       <% @changelog.each do |release, changes| %>
-        <section class="firmware-change" data-version="<%= release.version %>" data-channel="<%= release.channel %>">
+        <section class="firmware-change" data-version="<%= release.version %>" data-build="<%= release.build %>" data-track="<%= release.track %>">
           <h3><%= version_name(release) %></h3>
           <ul>
             <% changes.each do |change| %>

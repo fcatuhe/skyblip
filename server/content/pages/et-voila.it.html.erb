@@ -1,0 +1,46 @@
+---
+title: "skyBlip in due clic"
+nav_title: Due clic
+description: "Un clic per comprare il dispositivo, un clic per installare skyBlip. Niente saldature, nessun abbonamento."
+updated_on: "2026-12-08"
+share_image: et-voila
+---
+
+<header class="page-hero page-hero--compact">
+  <h1>skyBlip in due clic</h1>
+</header>
+
+<section id="clic" class="band">
+  <ol class="clicks">
+    <li class="click country-offers">
+      <h2>Compra il dispositivo</h2>
+      <div class="click-art"><%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "Il dispositivo: un LilyGO T-Echo bianco, con la sua antenna e il suo piccolo schermo." %></div>
+      <p>Un LilyGO T-Echo. Con skyBlip<br>diventa uno skyBlip Go.</p>
+      <p class="click-action">
+        <%= link_to "Compra su Amazon, 68\u00a0€", "https://link.amazon/B00EaKI0W", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "fr" } %>
+        <%= link_to "Compra su Amazon, 68\u00a0€", "https://link.amazon/B0bD44XPr", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "de" } %>
+        <%= link_to "Compra su Amazon, 68\u00a0€", "https://link.amazon/B04VNC2lv", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "it" } %>
+        <%= link_to "Compra su Amazon, 68\u00a0€", "https://link.amazon/B00bnKSXW", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "es" } %>
+        <%= link_to "Compra su Amazon, 52\u00a0£", "https://link.amazon/B02Dnj0kb", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "gb" } %>
+      </p>
+      <div class="click-foot">
+        <fieldset class="country-tabs country-tabs--flags">
+          <legend>Consegna in</legend>
+          <%= country_flag_tabs it: "Italia", gb: "Regno Unito", fr: "Francia", de: "Germania", es: "Spagna" %>
+        </fieldset>
+        <p class="click-note">Il modello giusto: 868&nbsp;MHz, barometro BME280. Link di affiliazione, senza costi aggiuntivi per te.</p>
+      </div>
+    </li>
+    <li class="click">
+      <h2>Installa skyBlip</h2>
+      <div class="click-art"><%= render "shared/click_icon", icon: :plug, label: "Un computer collegato al dispositivo con un cavo USB-C." %></div>
+      <p>Collegalo a un computer via USB-C.<br>Apri questa pagina in Chrome o Edge.</p>
+      <p class="click-action"><%= link_to "Installa skyBlip", briefing_setup_path(locale: I18n.locale), class: "button button--primary" %></p>
+      <div class="click-foot">
+        <p class="click-note">Poi Briefing ti guida. Gratis, senza account.</p>
+      </div>
+    </li>
+  </ol>
+  <p class="clicks-punchline"><%= render "shared/et_voila" %></p>
+</section>
+

@@ -4,6 +4,8 @@ require "tmpdir"
 require_relative "../../lib/emsdk"
 
 class EmsdkTest < Minitest::Test
+  parallelize_me!
+
   def test_an_emcc_at_the_pin_is_used_as_it_is
     in_sandbox do |sandbox|
       emcc = fake_emcc(sandbox, "6.0.9")
@@ -65,15 +67,16 @@ class EmsdkTest < Minitest::Test
         upstream = File.join(sandbox, "upstream")
         FileUtils.mkdir_p(upstream)
         File.write(File.join(upstream, "emsdk"), <<~SCRIPT)
-          #!/usr/bin/env ruby
-          require "fileutils"
-          command, version = ARGV
-          if command == "install"
-            FileUtils.mkdir_p(File.join(__dir__, "upstream/emscripten"))
-            emcc = File.join(__dir__, "upstream/emscripten/emcc")
-            File.write(emcc, "#!/bin/sh\\necho 'emcc (Emscripten gcc/clang-like replacement) #{installs || '#{version}'} (0abc)'\\n")
-            File.chmod(0o755, emcc)
-          end
+          #!/bin/sh
+          if [ "$1" = "install" ]; then
+            dir="$(dirname "$0")/upstream/emscripten"
+            mkdir -p "$dir"
+            cat <<EOF > "$dir/emcc"
+          #!/bin/sh
+          echo 'emcc (Emscripten gcc/clang-like replacement) #{installs || "$2"} (0abc)'
+          EOF
+            chmod 755 "$dir/emcc"
+          fi
         SCRIPT
         File.chmod(0o755, File.join(upstream, "emsdk"))
         system("git", "init", "-q", upstream, exception: true)

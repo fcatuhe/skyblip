@@ -85,7 +85,8 @@ TEST_CASE("confirm page: a capture names its profile and the flights it erases, 
     char detail[common::kPromptDetailBytes];
     for (const comms::CaptureProfile profile :
          {comms::CaptureProfile::Full, comms::CaptureProfile::PowerRun,
-          comms::CaptureProfile::FlightRun, comms::CaptureProfile::Stop}) {
+          comms::CaptureProfile::FlightRun, comms::CaptureProfile::Stop,
+          comms::CaptureProfile::Screen}) {
         for (const uint32_t evicts : {0u, 1u, 99u}) {
             detail[common::format_capture_detail(detail, profile, evicts)] = 0;
             ConfirmSnapshot snapshot = prompt(common::Pending::Capture);

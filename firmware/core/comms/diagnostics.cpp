@@ -223,6 +223,7 @@ const char* capture_profile_word(CaptureProfile profile) {
         case CaptureProfile::PowerRun: return "POWER RUN";
         case CaptureProfile::FlightRun: return "FLIGHT RUN";
         case CaptureProfile::ModeS: return "MODE S";
+        case CaptureProfile::Screen: return "SCREEN TEST";
         case CaptureProfile::Stop: break;
     }
     return "STOP";

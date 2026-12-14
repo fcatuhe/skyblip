@@ -4,18 +4,15 @@
 
 namespace skyblip::common {
 
-namespace {
-
-comms::CaptureProfile profile_of(diagnostics::Profile profile) {
+comms::CaptureProfile capture_profile_of(diagnostics::Profile profile) {
     switch (profile) {
         case diagnostics::Profile::PowerRun: return comms::CaptureProfile::PowerRun;
         case diagnostics::Profile::FlightRun: return comms::CaptureProfile::FlightRun;
         case diagnostics::Profile::ModeS: return comms::CaptureProfile::ModeS;
+        case diagnostics::Profile::Screen: return comms::CaptureProfile::Screen;
         case diagnostics::Profile::Full: break;
     }
     return comms::CaptureProfile::Full;
-}
-
 }
 
 void order_capture(diagnostics::Recorder& recorder, comms::CaptureProfile profile) {
@@ -26,6 +23,7 @@ void order_capture(diagnostics::Recorder& recorder, comms::CaptureProfile profil
             recorder.arm(diagnostics::Profile::FlightRun);
             return;
         case comms::CaptureProfile::ModeS: recorder.arm(diagnostics::Profile::ModeS); return;
+        case comms::CaptureProfile::Screen: recorder.arm(diagnostics::Profile::Screen); return;
         case comms::CaptureProfile::Stop: recorder.disarm(); return;
     }
 }
@@ -79,6 +77,14 @@ void CaptureService::open(uint32_t now_ms) {
 }
 
 void CaptureService::record_boot(uint32_t now_ms) {
+    context_.diagnostics.record(boot_record(context_.instant(now_ms)));
+}
+
+void CaptureService::record_config(uint32_t now_ms) {
+    context_.diagnostics.record(config_record(context_.instant(now_ms)));
+}
+
+diagnostics::Record CaptureService::boot_record(const diagnostics::Instant& at) const {
     diagnostics::Boot value{};
     value.capabilities = static_cast<uint32_t>(context_.roles.capabilities);
     ports::ImageVersion running{};
@@ -92,17 +98,17 @@ void CaptureService::record_boot(uint32_t now_ms) {
     value.image_state = config_.image_state();
     value.profile = context_.diagnostics.profile();
     value.profile_recorded = true;
-    context_.diagnostics.record(value, context_.instant(now_ms));
+    return diagnostics::record_of(value, at);
 }
 
-void CaptureService::record_config(uint32_t now_ms) {
+diagnostics::Record CaptureService::config_record(const diagnostics::Instant& at) const {
     diagnostics::Config value{};
     value.address = context_.state.activation.address().value_or(0);
     settings_.describe(value);
     const ports::RfTransmitter transmitter = context_.roles.rf.transmitter();
     value.tx_power_dbm = transmitter.power_dbm;
     value.pa_rated_dbm = transmitter.pa_rated_dbm;
-    context_.diagnostics.record(value, context_.instant(now_ms));
+    return diagnostics::record_of(value, at);
 }
 
 bool CaptureService::close(uint32_t now_ms) {
@@ -168,17 +174,18 @@ uint32_t CaptureService::next_run(uint32_t most) {
 
 bool CaptureService::announce_rotation(uint32_t now_ms) {
     lost_records_ += store_.take_lost_records();
-    if (lost_records_ == 0) return true;
+    if (lost_records_ == 0 || store_.run_slots() < kRotationRecords) return true;
     diagnostics::Gap gap{};
     gap.dropped = lost_records_;
     gap.total = context_.diagnostics.dropped() + recycled_records_ + lost_records_;
     gap.capacity = static_cast<uint16_t>(diagnostics::Recorder::kMaxRecords);
-    diagnostics::encode_record(diagnostics::record_of(gap, context_.instant(now_ms)), scratch_);
-    if (store_.append(scratch_, now_ms) != Append::Ok) return false;
+    const diagnostics::Instant at = context_.instant(now_ms);
+    diagnostics::encode_record(diagnostics::record_of(gap, at), scratch_);
+    diagnostics::encode_record(boot_record(at), scratch_ + size_t{kStoreRecordBytes});
+    diagnostics::encode_record(config_record(at), scratch_ + 2 * size_t{kStoreRecordBytes});
+    if (store_.append(scratch_, kRotationRecords, now_ms) != Append::Ok) return false;
     recycled_records_ += lost_records_;
     lost_records_ = 0;
-    record_boot(now_ms);
-    record_config(now_ms);
     return true;
 }
 
@@ -231,9 +238,6 @@ uint32_t CaptureService::keeps_s(diagnostics::Profile profile) const {
 
 void CaptureService::describe(comms::Diagnostics& out) const {
     const bus::CaptureState& state = context_.state.capture;
-    out.capture_available = state.available;
-    out.capture_armed = state.armed;
-    out.capture_profile = profile_of(context_.diagnostics.profile());
     out.capture_session = state.session_id;
     out.capture_records = state.records;
     out.capture_dropped = state.dropped;

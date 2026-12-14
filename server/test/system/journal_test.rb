@@ -16,4 +16,31 @@ class JournalTest < ApplicationSystemTestCase
     assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED)
     assert_equal [ "the gauge broke" ], Event.where(name: "browser.failed").map { it.payload["message"] }
   end
+
+  test "a Turbo request the network dropped is left out, and the site's own rejection is told" do
+    visit "/"
+
+    dropped = page.evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1]
+      const fetch = window.fetch
+      window.fetch = () => {
+        window.fetch = fetch
+        return Promise.reject(new TypeError("Failed to fetch"))
+      }
+      document.addEventListener("turbo:fetch-request-error", ({ detail }) => done(detail.error.message), { once: true })
+      const frame = document.createElement("turbo-frame")
+      frame.id = "dropped"
+      frame.src = "/fr"
+      document.body.append(frame)
+    JS
+    page.execute_script(<<~JS)
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: new TypeError("the gauge broke") }))
+    JS
+
+    assert_equal "Failed to fetch", dropped
+
+    assert_equal "the gauge broke", journaled("browser.failed").payload["message"]
+    assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED)
+    assert_equal [ "the gauge broke" ], Event.where(name: "browser.failed").map { it.payload["message"] }
+  end
 end

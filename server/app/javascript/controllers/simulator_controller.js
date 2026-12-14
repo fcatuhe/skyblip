@@ -49,7 +49,7 @@ const FLIGHT_KEYS = {
 
 const TRAFFIC_KEY = "t"
 const WAKE_HOLD_MS = 1000
-const BOOT_DELAY_MS = 2000
+const BOOT_DELAY_MS = globalThis.__skyblipTestTimings?.bootDelayMs ?? 2000
 const FIRST_TRAFFIC_MS = 3000
 const TRAFFIC_MIN = 1
 const TRAFFIC_MAX_PER_GROUP = 8

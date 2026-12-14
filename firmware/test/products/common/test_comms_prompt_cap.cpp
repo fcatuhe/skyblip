@@ -118,7 +118,7 @@ TEST_CASE("comms prompt cap: a prompt command while a prompt stands leaves that 
 
     desk.config.tick(1000 + kPromptCeilingMs - 1);
     desk.config.confirm();
-    CHECK(int(desk.settings.aircraft_type) == 4);
+    CHECK(int(desk.settings.flown().aircraft_type) == 4);
     CHECK(desk.last() == "{\"command\":\"acknowledgement\",\"acknowledge\":true}");
 }
 
@@ -151,7 +151,7 @@ TEST_CASE("comms prompt cap: after a refusal, that link raises no prompt until i
     }
     CHECK(desk.erase() == refusal("refused_on_device"));
     CHECK(desk.say("{\"command\":\"get\"}").find("\"command\":\"config\"") != std::string::npos);
-    CHECK(int(desk.settings.aircraft_type) == 1);
+    CHECK(int(desk.settings.flown().aircraft_type) == 1);
 
     desk.reconnect();
     CHECK(desk.say(kSetType).find("\"pending\":true") != std::string::npos);
@@ -209,7 +209,7 @@ TEST_CASE("comms prompt cap: the update page's settings, install and retry run o
         REQUIRE(config.pending() == Pending::Set);
         rig.press();
         rig.run_for(1000);
-        CHECK(std::string(rig.settings().callsign) == callsign);
+        CHECK(std::string(rig.settings().flown().callsign) == callsign);
     }
 
     rig.send("{\"command\":\"recovery\"}");

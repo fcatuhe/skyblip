@@ -204,6 +204,7 @@ RingWords ring_words(const RadarSnapshot& snapshot, char* cell_buffer) {
         return {"OFF IN", cell_buffer, true};
     }
     if (const char* cell = cell_word(snapshot, cell_buffer)) return {cell, state};
+    if (own_fix && state != nullptr && snapshot.aircraft[0] != 0) return {state, snapshot.aircraft};
     return {state, stage};
 }
 

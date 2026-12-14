@@ -80,8 +80,11 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
     assert_equal [ "active" ], unit["keys"].pluck("status")
     assert_equal [ [ "0.3.0+1300", true, "plus", "attested" ] ], unit["firmware"].map { it.values_at("version", "release", "variant", "source") }
 
+    units(:bound).record_pairing(0x3f2a, source: "read", at: 1.hour.ago)
+    units(:bravo).record_pairing(0x3f2a, source: "inferred", at: 2.hours.ago)
     bravo = JSON.parse(call_tool("get_unit", { device: "bravo-3f2a" }, token:)).sole
     assert_equal [ "bravo", nil, [ "read" ] ], [ bravo["product"], bravo["serial"], bravo["firmware"].pluck("source") ]
+    assert_equal [ "3F2A", "go-000001", "inferred" ], bravo.values_at("paired_tag", "paired_with", "pairing_source")
 
     call_tool("get_unit", { device: "go-00ffff" }, token:)
     assert response.parsed_body.dig("result", "isError")
@@ -117,6 +120,27 @@ class Admin::McpTest < ActionDispatch::IntegrationTest
 
     call_tool("get_capture", { capture_id: capture.id + 1 }, token:)
     assert response.parsed_body.dig("result", "isError")
+  end
+
+  test "get_capture names what the pilot saw on each way of a screen test, the greyed question of an older one included" do
+    token = connect(client_id: CLAUDE_CODE).fetch("access_token")
+    capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "lilygo" => "black" }, body: capture_body(profile: "screen"))
+    capture.update_column :observations, { "lilygo" => { "first" => "grey", "greyed" => "yes", "numbers" => "same" } }
+
+    facts = JSON.parse(call_tool("get_capture", { capture_id: capture.id }, token:))
+
+    assert_equal [ { "lilygo" => "black" }, { "lilygo" => { "first" => "grey", "greyed" => "yes", "numbers" => "same" } } ],
+      facts.values_at("scores", "observations")
+  end
+
+  test "get_capture gives how long one refresh of each table a screen test loaded took, per temperature and mode" do
+    token = connect(client_id: CLAUDE_CODE).fetch("access_token")
+    capture = Capture.create!(device: "go-00012a", profile: "screen", body: capture_body(profile: "screen", panel_loads: timed_panel_loads))
+
+    facts = JSON.parse(call_tool("get_capture", { capture_id: capture.id }, token:))
+
+    assert_equal({ "mode1" => 3810, "mode2" => 520 }, facts.dig("refresh_times", "-10 C"))
+    assert_equal({ "mode1" => 2900, "mode2" => 500 }, facts.dig("refresh_times", "sensed 23.1 C"))
   end
 
   test "get_insights reads the numbers for the period and the one before" do

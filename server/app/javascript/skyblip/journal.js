@@ -5,7 +5,7 @@ const BROWSER = /^[0-9A-HJKMNP-TV-Z]{8}$/;
 const KEPT = 500;
 const BATCH = 50;
 const BATCH_BYTES = 60 * 1024;
-const FLUSH_AFTER_MS = 2_000;
+const FLUSH_AFTER_MS = globalThis.__skyblipTestTimings?.flushAfterMs ?? 2_000;
 const RETRY_AFTER_MS = 30_000;
 const BROWSER_LIFETIME_MONTHS = 13;
 

@@ -2,6 +2,7 @@
 #define SKYBLIP_PRODUCTS_COMMON_SERVICES_CONFIG_LINK_H
 
 #include "core/comms/install_trust.h"
+#include "core/dfu/channel.h"
 #include "core/dfu/install_report.h"
 #include "core/dfu/update.h"
 #include "core/diagnostics/payload.h"
@@ -22,8 +23,13 @@ class ConfigLinkService : public runtime::Service {
     static constexpr const char* kSettingsKey = "settings";
     static constexpr const char* kBrowsersKey = "browsers";
     static constexpr const char* kUpdateKey = "update";
+    static constexpr const char* kChannelKey = "channel";
     static constexpr const char* kPriorSettingsKey = "settings.prior";
     static constexpr const char* kReportKey = "install.report";
+    static constexpr const char* kListKey = "aircraft";
+    static constexpr const char* kPriorListKey = "aircraft.prior";
+    static constexpr size_t kBlobBytes = timing::DurableWriteWindow::kListBlobBytes;
+    static constexpr size_t kSettingsBlobBytes = timing::DurableWriteWindow::kSettingsBlobBytes;
 
     ConfigLinkService(runtime::Context& context, SettingsStore& store,
                       const power::CutoffMonitor& power, const char* product_name,
@@ -65,6 +71,10 @@ class ConfigLinkService : public runtime::Service {
     void install();
 
    private:
+    bool screen_capture_open() const {
+        return context_.state.capture.armed &&
+               context_.diagnostics.profile() == diagnostics::Profile::Screen;
+    }
     void publish_identity(uint32_t now_ms);
     void advertise(uint32_t now_ms);
     void place_unlock(uint32_t now_ms);
@@ -82,7 +92,6 @@ class ConfigLinkService : public runtime::Service {
     void publish_link();
 
     static constexpr uint32_t kAdvertiseRetryPeriodMs = 1000;
-    static constexpr size_t kBlobBytes = 64;
 
     void drain_link_events(uint32_t now_ms);
     void take_request(uint32_t now_ms);
@@ -91,14 +100,31 @@ class ConfigLinkService : public runtime::Service {
     void drain_browsers(uint32_t now_ms);
     void write_browsers(uint32_t now_ms, bool forced);
     void drain_install_trust(uint32_t now_ms);
+    void load_channel();
     bool persist();
-    bool newer_layout(const uint8_t* blob, size_t blob_bytes) const;
-    static bool blob_fits(size_t blob_bytes) { return blob_bytes > 0 && blob_bytes <= kBlobBytes; }
-    void load_prior();
-    bool adopt(const uint8_t* blob, size_t blob_bytes);
-    void remember(const uint8_t* blob, size_t blob_bytes);
+    bool newer_layout(int record, const uint8_t* blob, size_t blob_bytes) const;
+    static bool blob_fits(int record, size_t blob_bytes) {
+        return blob_bytes > 0 &&
+               blob_bytes <= (record == kSettingsRecord ? kSettingsBlobBytes : kBlobBytes);
+    }
+    void load_record(int record, Status read, const uint8_t* blob, size_t blob_bytes);
+    void load_prior(int record);
+    void fall_back(settings::Fallback fallback);
+    bool adopt(int record, const uint8_t* blob, size_t blob_bytes);
+    void remember(int record, const uint8_t* blob, size_t blob_bytes);
+    bool persist_record(int record);
+    bool persist_settings();
+    bool persist_channel();
     void keep_settings_for_a_revert();
-    const char* settings_key() const { return newer_kept_ ? kPriorSettingsKey : kSettingsKey; }
+    static const char* key_of(int record) {
+        return record == kSettingsRecord ? kSettingsKey : kListKey;
+    }
+    static const char* prior_key_of(int record) {
+        return record == kSettingsRecord ? kPriorSettingsKey : kPriorListKey;
+    }
+    const char* write_key(int record) const {
+        return newer_kept_[record] ? prior_key_of(record) : key_of(record);
+    }
     void load_image_state();
     void record_update(const ports::SwapRequest& request);
     void forget_update();
@@ -141,9 +167,10 @@ class ConfigLinkService : public runtime::Service {
     uint32_t failed_{0};
     bool held_{false};
     bool loaded_{false};
-    uint8_t stored_[kBlobBytes]{};
-    size_t stored_bytes_{0};
-    bool newer_kept_{false};
+    uint8_t stored_[kMostRecords][kBlobBytes]{};
+    size_t stored_bytes_[kMostRecords]{};
+    bool newer_kept_[kMostRecords]{};
+    dfu::ChannelChoice stored_channel_{};
     settings::Fallback fallback_{settings::Fallback::None};
     static constexpr int kConfirmAttempts = 3;
     bool image_confirmed_{false};

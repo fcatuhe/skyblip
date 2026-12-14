@@ -40,6 +40,10 @@ int format_capture_detail(char* out, comms::CaptureProfile profile, uint32_t evi
     int written = 0;
     if (profile == comms::CaptureProfile::Stop) {
         written = format_string(out, "STOP THE CAPTURE");
+    } else if (profile == comms::CaptureProfile::Screen) {
+        written = format_string(out, "SCREEN FLASHES, PRESS AFTER EACH OF ");
+        written += format_unsigned(out + written, static_cast<uint32_t>(comms::kScreenTestDrives));
+        written += format_string(out + written, " WAYS");
     } else {
         written = format_string(out, "START A ");
         written += format_string(out + written, comms::capture_profile_word(profile));

@@ -1,5 +1,6 @@
 #include <cstring>
 #include <string>
+#include <vector>
 
 #include "core/diagnostics/payload.h"
 #include "core/events/link.h"
@@ -119,7 +120,7 @@ TEST_CASE("capture: a rolling capture writes the hole it made and names the buil
     REQUIRE(rig.capture.capturing());
     const uint32_t session = rig.capture.session_id();
 
-    feed_gently(rig, flight::kLogSlotsPerSector * 3);
+    feed_gently(rig, flight::kLogSlotsPerSector * 3 + flight::kLogSlotsPerSector / 2);
     CHECK(rig.capture.capturing());
     CHECK(rig.capture.stopped() == bus::CaptureStop::None);
     CHECK(rig.pool.allocator().owned(store::SectorOwner::Flights) ==
@@ -147,6 +148,50 @@ TEST_CASE("capture: each rotation's gap totals every record recycled since armin
     REQUIRE(walk.gaps >= 2);
     CHECK(walk.totals_grow);
     CHECK(walk.last_total >= walk.biggest_gap * static_cast<uint32_t>(walk.gaps));
+}
+
+TEST_CASE("capture: a rotation's Gap has Boot and Config right behind it, past a queued backlog") {
+    SmallPoolRig rig{SmallPoolRig::kSectors + 3};
+    rig.fill_flights_to_the_floor();
+    rig.setup();
+    rig.now_ms = 1000;
+    rig.recorder.arm();
+    rig.capture.tick(rig.now_ms);
+    rig.now_ms += 50;
+    const uint32_t session = rig.capture.session_id();
+
+    uint32_t pushed = 0;
+    while (pushed < flight::kLogSlotsPerSector * 8 && rig.capture.capturing()) {
+        for (int i = 0; i < 14; i++)
+            if (rig.recorder.record(bench_record(kBaseUtcS + pushed))) pushed++;
+        rig.capture.tick(rig.now_ms);
+        rig.now_ms += 50;
+    }
+
+    std::vector<diagnostics::Type> types;
+    uint32_t sector = 0;
+    for (uint32_t index = 0; rig.pool.allocator().session_sector(store::SectorOwner::Diagnostics,
+                                                                 session, index, sector);
+         index++) {
+        for (uint32_t slot = 0; slot < rig.pool.slots_per_sector(); slot++) {
+            uint8_t raw[diagnostics::kRecordBytes];
+            diagnostics::Record record{};
+            if (!rig.pool.read_slot(sector, slot, raw) ||
+                diagnostics::decode_record(raw, record) != Status::Ok)
+                break;
+            types.push_back(record.type);
+        }
+    }
+    int rotations = 0;
+    int marked = 0;
+    for (size_t i = 0; i + 2 < types.size(); i++) {
+        if (types[i] != diagnostics::Type::Gap) continue;
+        rotations++;
+        if (types[i + 1] == diagnostics::Type::Boot && types[i + 2] == diagnostics::Type::Config)
+            marked++;
+    }
+    REQUIRE(rotations >= 2);
+    CHECK(marked == rotations);
 }
 
 TEST_CASE("capture: a second capture counts its own records and not the first one's") {

@@ -13,9 +13,10 @@ using platform::nvs_record_id;
 namespace {
 
 constexpr const char* kStoredKeys[] = {
-    ConfigLinkService::kSettingsKey, ConfigLinkService::kBrowsersKey,
-    ConfigLinkService::kUpdateKey,   ConfigLinkService::kPriorSettingsKey,
-    ConfigLinkService::kReportKey,
+    ConfigLinkService::kSettingsKey,  ConfigLinkService::kBrowsersKey,
+    ConfigLinkService::kUpdateKey,    ConfigLinkService::kPriorSettingsKey,
+    ConfigLinkService::kReportKey,    ConfigLinkService::kListKey,
+    ConfigLinkService::kPriorListKey, ConfigLinkService::kChannelKey,
 };
 
 }

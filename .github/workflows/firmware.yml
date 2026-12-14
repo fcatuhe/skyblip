@@ -32,7 +32,7 @@ jobs:
       - name: every product in the tree
         id: products
         run: echo "products=$(ruby scripts/firmware_tree.rb products firmware)" >> "$GITHUB_OUTPUT"
-      - uses: dorny/paths-filter@v4
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           predicate-quantifier: some-with-excludes
@@ -42,7 +42,6 @@ jobs:
               - '!*.md'
               - '!docs/!(behavior|tuning).md'
               - '!docs/bench/*.md'
-              - '!scripts/*.md'
               - '!.agents/**'
             release:
               - 'firmware/**'
@@ -75,7 +74,7 @@ jobs:
     runs-on: ubuntu-26.04-arm
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 500M
+      CCACHE_MAXSIZE: 2G
     steps:
       - uses: actions/checkout@v7
       - name: install ccache and cmake
@@ -88,7 +87,12 @@ jobs:
           restore-keys: ccache-plain-
       - name: build & run host tests
         working-directory: firmware
-        run: make test CXX="ccache g++"
+        run: |
+          if ! make test CXX="ccache g++" TEST_ARGS="--reporters=xml --out=build/doctest.xml"; then
+            test -x ./build/skyblip_tests && ./build/skyblip_tests --minimal
+            exit 1
+          fi
+          grep '<OverallResults' build/doctest.xml
       - name: each radio protocol stack builds and passes alone
         working-directory: firmware
         run: make test-protocols CXX="ccache g++"
@@ -123,13 +127,13 @@ jobs:
         run: python3 -m unittest discover -s scripts
       - name: behavior index matches the suite
         run: |
-          python3 scripts/behavior_index.py
+          python3 scripts/behavior_index.py --xml firmware/build/doctest.xml
           git add --intent-to-add docs/behavior.md docs/behavior
           git diff --exit-code docs/behavior.md docs/behavior
       - name: ADS-L and DO-260B reports match the suite
         run: |
-          python3 scripts/conformance.py adsl
-          python3 scripts/conformance.py adsb
+          python3 scripts/conformance.py adsl --xml firmware/build/doctest.xml
+          python3 scripts/conformance.py adsb --xml firmware/build/doctest.xml
           git add --intent-to-add docs/adsl-conformance.md docs/adsb-conformance.md
           git diff --exit-code docs/adsl-conformance.md docs/adsb-conformance.md
       - name: tuning index matches the sources
@@ -160,7 +164,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 500M
+      CCACHE_MAXSIZE: 2G
     steps:
       - uses: actions/checkout@v7
       - name: install the toolchain
@@ -198,7 +202,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 500M
+      CCACHE_MAXSIZE: 2G
     steps:
       - uses: actions/checkout@v7
       - name: install clang and ccache
@@ -235,16 +239,24 @@ jobs:
     runs-on: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
+      - name: cache TLC 1.7.4
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/tla
+          key: tla2tools-v1.7.4-936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
       - name: TLC 1.7.4, held to its digest
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/tla2tools.jar" https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
-          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
+          mkdir -p ~/.cache/tla
+          if [ ! -f ~/.cache/tla/tla2tools.jar ]; then
+            curl -fsSL -o ~/.cache/tla/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+          fi
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $HOME/.cache/tla/tla2tools.jar" | sha256sum -c -
       - name: each model holds, and each configuration of the code as it was breaks
-        run: ruby scripts/check_tla.rb "$RUNNER_TEMP/tla2tools.jar" firmware/test/tla
+        run: ruby scripts/check_tla.rb ~/.cache/tla/tla2tools.jar firmware/test/tla
 
   lint:
     name: clang-format + clang-tidy
@@ -342,7 +354,7 @@ jobs:
         run: |
           version=$(ruby scripts/upstream_pins.rb version emscripten-core/emsdk)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: mymindstorm/setup-emsdk@v16
+      - uses: mymindstorm/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984 # v16
         with:
           version: ${{ steps.emsdk.outputs.version }}
           actions-cache-folder: emsdk-cache
@@ -427,7 +439,7 @@ jobs:
           key: west-${{ hashFiles('firmware/west.yml') }}
 
       - name: set up Zephyr
-        uses: zephyrproject-rtos/action-zephyr-setup@v1
+        uses: zephyrproject-rtos/action-zephyr-setup@cc223fe61661d8573c1cd3f95f72f90cce729ae9 # v1.0.16
         with:
           app-path: firmware
           manifest-file-name: west.yml

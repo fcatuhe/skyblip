@@ -3,12 +3,15 @@
 
 #include "core/comms/diagnostics.h"
 #include "core/comms/peer.h"
+#include "core/comms/screen_test.h"
+#include "core/dfu/channel.h"
 #include "core/dfu/update.h"
 #include "core/flight/state.h"
 #include "core/gnss/acquisition.h"
 #include "core/gnss/validity.h"
 #include "core/identity/variant.h"
 #include "core/model/aircraft.h"
+#include "core/power/cable.h"
 #include "core/power/charging.h"
 #include "core/power/cutoff.h"
 #include "core/power/reset_reason.h"
@@ -24,13 +27,12 @@
 #pragma GCC diagnostic error "-Wswitch"
 
 namespace skyblip {
+namespace {
 
 template <class Enumeration>
 constexpr uint32_t code(Enumeration value) {
     return static_cast<uint32_t>(value);
 }
-
-namespace {
 
 constexpr bool on_the_wire(go::Alarm value) {
     switch (value) {
@@ -56,8 +58,35 @@ constexpr bool on_the_wire(ports::PanelDrive value) {
     switch (value) {
         case ports::PanelDrive::Standard:
         case ports::PanelDrive::Held:
-        case ports::PanelDrive::Reink:
-        case ports::PanelDrive::Full:
+            return true;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(power::Switch value) {
+    switch (value) {
+        case power::Switch::Button:
+        case power::Switch::Cable:
+            return true;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(dfu::Channel value) {
+    switch (value) {
+        case dfu::Channel::None:
+        case dfu::Channel::Release:
+        case dfu::Channel::Beta:
+        case dfu::Channel::Development:
+            return true;
+    }
+    return false;
+}
+
+constexpr bool on_the_wire(go::RadarPlot value) {
+    switch (value) {
+        case go::RadarPlot::All:
+        case go::RadarPlot::ToScale:
             return true;
     }
     return false;
@@ -308,6 +337,7 @@ constexpr bool on_the_wire(comms::CaptureProfile value) {
         case comms::CaptureProfile::FlightRun:
         case comms::CaptureProfile::Stop:
         case comms::CaptureProfile::ModeS:
+        case comms::CaptureProfile::Screen:
             return true;
     }
     return false;
@@ -369,6 +399,21 @@ constexpr bool on_the_wire(timing::NoTx value) {
     return false;
 }
 
+constexpr bool on_the_wire(comms::ScreenTestStep value) {
+    switch (value) {
+        case comms::ScreenTestStep::Electrical:
+        case comms::ScreenTestStep::Stock:
+        case comms::ScreenTestStep::Held:
+        case comms::ScreenTestStep::Split:
+        case comms::ScreenTestStep::Vcom:
+        case comms::ScreenTestStep::Lilygo:
+        case comms::ScreenTestStep::Reink:
+        case comms::ScreenTestStep::Reink5:
+            return true;
+        case comms::ScreenTestStep::None:
+            return false;
+    }
+    return false;
 }
 
 static_assert(code(go::Alarm::Off) == 0, "alarm off");
@@ -383,9 +428,21 @@ static_assert(on_the_wire(traffic::Level::None), "alarm_level");
 
 static_assert(code(ports::PanelDrive::Standard) == 0, "panel_drive standard");
 static_assert(code(ports::PanelDrive::Held) == 1, "panel_drive held");
-static_assert(code(ports::PanelDrive::Reink) == 2, "panel_drive reink");
-static_assert(code(ports::PanelDrive::Full) == 3, "panel_drive full");
 static_assert(on_the_wire(ports::PanelDrive::Standard), "panel_drive");
+
+static_assert(code(power::Switch::Button) == 0, "power_switch button");
+static_assert(code(power::Switch::Cable) == 1, "power_switch cable");
+static_assert(on_the_wire(power::Switch::Button), "power_switch");
+
+static_assert(code(dfu::Channel::None) == 0, "firmware_channel none");
+static_assert(code(dfu::Channel::Release) == 1, "firmware_channel release");
+static_assert(code(dfu::Channel::Beta) == 2, "firmware_channel beta");
+static_assert(code(dfu::Channel::Development) == 3, "firmware_channel development");
+static_assert(on_the_wire(dfu::Channel::None), "firmware_channel");
+
+static_assert(code(go::RadarPlot::All) == 0, "plot all");
+static_assert(code(go::RadarPlot::ToScale) == 1, "plot to_scale");
+static_assert(on_the_wire(go::RadarPlot::All), "plot");
 
 static_assert(code(go::Units::Nautical) == 0, "units nautical");
 static_assert(code(go::Units::Metric) == 1, "units metric");
@@ -526,6 +583,7 @@ static_assert(code(comms::CaptureProfile::PowerRun) == 1, "capture_profile power
 static_assert(code(comms::CaptureProfile::FlightRun) == 2, "capture_profile flight_run");
 static_assert(code(comms::CaptureProfile::Stop) == 3, "capture_profile stop");
 static_assert(code(comms::CaptureProfile::ModeS) == 4, "capture_profile mode_s");
+static_assert(code(comms::CaptureProfile::Screen) == 5, "capture_profile screen");
 static_assert(on_the_wire(comms::CaptureProfile::Full), "capture_profile");
 
 static_assert(code(ports::StagedCheck::Unchecked) == 0, "staged_check unchecked");
@@ -562,4 +620,15 @@ static_assert(code(timing::NoTx::Pps) == 6, "no_tx pps");
 static_assert(code(timing::NoTx::Held) == 7, "no_tx held");
 static_assert(on_the_wire(timing::NoTx::Address), "no_tx");
 
+static_assert(code(comms::ScreenTestStep::Electrical) == 1, "screen_test electrical");
+static_assert(code(comms::ScreenTestStep::Stock) == 2, "screen_test stock");
+static_assert(code(comms::ScreenTestStep::Held) == 3, "screen_test held");
+static_assert(code(comms::ScreenTestStep::Split) == 4, "screen_test split");
+static_assert(code(comms::ScreenTestStep::Vcom) == 5, "screen_test vcom");
+static_assert(code(comms::ScreenTestStep::Lilygo) == 6, "screen_test lilygo");
+static_assert(code(comms::ScreenTestStep::Reink) == 7, "screen_test reink");
+static_assert(code(comms::ScreenTestStep::Reink5) == 8, "screen_test reink5");
+static_assert(on_the_wire(comms::ScreenTestStep::Electrical), "screen_test");
+
+}
 }

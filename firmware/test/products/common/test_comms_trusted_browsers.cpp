@@ -2,7 +2,6 @@
 #include <string>
 
 #include "core/comms/identity_link.h"
-#include "core/comms/link_registry.h"
 #include "core/identity/unit.h"
 #include "doctest/doctest.h"
 #include "hardware/platform/host/identity.h"
@@ -12,8 +11,8 @@
 #include "hardware/platform/host/watchdog.h"
 #include "products/common/services/config_service.h"
 #include "products/skyblip_go/settings_store.h"
-#include "simulator/world/hex.h"
 #include "test/support/config_frame.h"
+#include "test/support/trust_browser.h"
 
 using namespace skyblip;
 using platform::host::Identity;
@@ -29,12 +28,6 @@ constexpr const char* kTrusted =
 
 const crypto::Ed25519::Seed kBrowserSeed{0x42, 1, 2, 3};
 const crypto::Ed25519::Seed kOtherBrowserSeed{0x43, 1, 2, 3};
-
-std::string hex_text(ConstByteSpan bytes) {
-    std::string out(2 * bytes.size(), '?');
-    hex::write(bytes, out.data());
-    return out;
-}
 
 std::string id_of(const crypto::Ed25519::Seed& seed) {
     const crypto::Ed25519::PublicKey key = crypto::Ed25519::public_key_of(seed);
@@ -80,15 +73,7 @@ struct Desk {
 
     std::string prove(const crypto::Ed25519::Seed& seed, const identity::Nonce& signed_nonce,
                       const std::string& label = "Chrome on Android") {
-        std::string message = link::trust_browser_signed_over::kSignature;
-        message.append(reinterpret_cast<const char*>(signed_nonce.data()), signed_nonce.size());
-        const crypto::Ed25519::Signature signature = crypto::Ed25519::sign(
-            seed, ConstByteSpan(reinterpret_cast<const uint8_t*>(message.data()), message.size()));
-        const crypto::Ed25519::PublicKey key = crypto::Ed25519::public_key_of(seed);
-        return say("{\"command\":\"trust_browser\",\"key\":\"" +
-                   hex_text(ConstByteSpan(key.data(), key.size())) + "\",\"signature\":\"" +
-                   hex_text(ConstByteSpan(signature.data(), signature.size())) + "\",\"label\":\"" +
-                   label + "\"}");
+        return say(trust_browser(seed, signed_nonce, label));
     }
 
     std::string connect_as(const crypto::Ed25519::Seed& seed) {
@@ -297,18 +282,8 @@ TEST_CASE("trusted browsers: each frame is as wide as the registry says at its w
     const std::string label(comms::kBrowserLabelBytes, 'x');
     desk.challenge();
     CHECK(desk.link.last().bytes.size() == comms::BrowserLink::kChallengeFrameBytes);
-    std::string message = link::trust_browser_signed_over::kSignature;
-    message.append(reinterpret_cast<const char*>(desk.nonce.data()), desk.nonce.size());
     const crypto::Ed25519::PublicKey key = crypto::Ed25519::public_key_of(kBrowserSeed);
-    const crypto::Ed25519::Signature signature = crypto::Ed25519::sign(
-        kBrowserSeed,
-        ConstByteSpan(reinterpret_cast<const uint8_t*>(message.data()), message.size()));
-    const std::string trust = "{\"command\":\"trust_browser\",\"key\":\"" +
-                              hex_text(ConstByteSpan(key.data(), key.size())) +
-                              "\",\"signature\":\"" +
-                              hex_text(ConstByteSpan(signature.data(), signature.size())) +
-                              "\",\"label\":\"" + label + "\"}";
-    CHECK(config_frame(trust.c_str()).bytes == 133);
+    CHECK(config_frame(trust_browser(kBrowserSeed, desk.nonce, label).c_str()).bytes == 133);
     CHECK(config_frame(
               ("{\"command\":\"forget_browser\",\"id\":\"" + id_of(kBrowserSeed) + "\"}").c_str())
               .bytes == 14);

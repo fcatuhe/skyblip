@@ -1,6 +1,9 @@
 require "test_helper"
+require_relative "../../test_helpers/geolite_place_helper"
 
 class Content::BuyTest < ActionDispatch::IntegrationTest
+  include GeolitePlaceHelper
+
   test "the buy page opens on the language's country and gives every country a recommended and an alternative offer" do
     { en: "gb", fr: "fr", de: "de", it: "it", es: "es" }.each do |locale, country|
       get Content::Page.find_by(base_slug: "buy", locale:).url_path
@@ -9,6 +12,36 @@ class Content::BuyTest < ActionDispatch::IntegrationTest
       css_select("#where .country-tabs input").each do |tab|
         assert_select "#where table.offers tbody[data-country=?]", tab["value"], count: 2
       end
+    end
+  end
+
+  test "the buy page opens on the visitor's country when it has a tab, whatever the language" do
+    with_geolite_place("DE") do
+      get "/buy", headers: { "REMOTE_ADDR" => "203.0.113.8" }
+      assert_select "#where .country-tabs input[checked]", count: 1
+      assert_select "#where .country-tabs input[checked][value=de]"
+
+      get "/fr/s-equiper", headers: { "REMOTE_ADDR" => "203.0.113.8" }
+      assert_select "#where .country-tabs input[checked][value=de]"
+    end
+  end
+
+  test "the buy page opens on the language's country for a visitor from a country with no tab or from an unknown address" do
+    with_geolite_place("NL") do
+      get "/buy", headers: { "REMOTE_ADDR" => "203.0.113.8" }
+      assert_select "#where .country-tabs input[checked][value=gb]"
+
+      get "/buy", headers: { "REMOTE_ADDR" => "10.0.0.8" }
+      assert_select "#where .country-tabs input[checked][value=gb]"
+    end
+  end
+
+  test "the buy page's markdown, rendered with no visitor address, opens on the language's country" do
+    with_geolite_place("DE") do
+      markdown = Content::Page.find_by(base_slug: "buy", locale: :en).to_markdown
+
+      assert_includes markdown, "Where to buy"
+      assert_includes markdown, "£52"
     end
   end
 

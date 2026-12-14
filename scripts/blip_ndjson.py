@@ -176,7 +176,22 @@ def summarise(lines_in):
     if end is not None:
         lines.append("device reports %s records written, %s dropped" %
                      (end.get("records"), end.get("dropped")))
+    lines.extend(refresh_lines(records))
     return lines
+
+
+def refresh_lines(records):
+    times = {}
+    for record in records:
+        if record.get("type") == "panel_load":
+            celsius = record.get("temperature_dc", 0) / 10
+            label = ("sensed %.1f C" % celsius) if record.get("sensed") else "%g C" % celsius
+            times.setdefault(label, {})[record.get("lut_mode")] = record.get("refresh_ms", "-")
+    if not times:
+        return []
+    return (["%-34s%6s  %6s" % ("refresh ms of each loaded table", "mode 1", "mode 2")] +
+            ["  %-32s%6s  %6s" % (label, modes.get(1, "-"), modes.get(2, "-"))
+             for label, modes in times.items()])
 
 
 def caveat_lines(notes, records):

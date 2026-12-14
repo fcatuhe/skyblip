@@ -1,11 +1,11 @@
 ---
-title: "Tráfico en SDVFR, SkyDemon y ForeFlight"
+title: "Tráfico en SDVFR, SkyDemon y EasyVFR"
 slug: movil
 nav_title: "Móvil"
-description: "Ve el tráfico de skyBlip Go en SDVFR Next, SkyDemon o ForeFlight por Bluetooth. Tres conexiones simultáneas, sin emparejar."
+description: "Ve el tráfico de skyBlip Go en SDVFR Next, SkyDemon o EasyVFR por Bluetooth. Tres conexiones simultáneas, sin emparejar."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-07"
 ---
 
 <section>
@@ -17,27 +17,21 @@ updated_on: "2026-11-25"
 </section>
 
 <section>
-  <div class="feature">
-    <div>
-      <h3 id="by-name">El Go aparece por su nombre y <span class="highlight">tres conexiones</span> reciben su tráfico a la vez.</h3>
-      <p>
-        <span class="mono">skyBlip Go+ 00012A</span>: el producto, seguido de la dirección de 24 bits que recibió al <%= link_to "activarse", briefing_activation_path %>. No tienes que emparejarlo ni introducir un código. El Go envía el tráfico en formato FLARM NMEA. Usa los dos tipos de conexión serie Bluetooth que buscan las aplicaciones de navegación. Por eso lo encuentra la aplicación con la que ya vuelas.
-      </p>
-      <p>El Go también envía cada segundo su posición GPS por la misma conexión Bluetooth. Antes de tener posición GPS, envía solo la hora UTC en cuanto su receptor la conoce, marcada como sin posición. Si tu aplicación de navegación usa el Go como fuente, recibe la posición aunque el iPad no tenga GPS. <%= link_to_page "blog/gps-to-tablet", label: "Cómo envía el Go la posición y el tráfico a tu tableta" %>.</p>
-      <p>
-        La tableta en los mandos, el móvil en el bolsillo y el iPad de tu acompañante ven el mismo tráfico. Solo una aplicación puede cambiar ajustes a la vez. La primera que guarda ajustes conserva el permiso hasta que se desconecta. La segunda recibe el nombre de la aplicación que tiene el permiso.
-      </p>
-    </div>
-    <figure class="shot shot--photo">
-      <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "Un skyBlip Go en una carcasa blanca con su antena y el radar de tráfico en la pantalla de tinta electrónica" %>
-    </figure>
-  </div>
+  <h3 id="by-name">El Go aparece por su nombre y <span class="highlight">tres conexiones</span> reciben su tráfico a la vez.</h3>
+  <p class="lede">
+    <span class="mono">skyBlip Go+ 00012A</span>: el producto, seguido de la dirección de 24 bits que recibió al <%= link_to "activarse", briefing_activation_path %>. No tienes que emparejarlo ni introducir un código. El Go envía el tráfico en formato FLARM NMEA. Usa los dos tipos de conexión serie Bluetooth que buscan las aplicaciones de navegación. Por eso lo encuentra la aplicación con la que ya vuelas. <%= link_to_page "navigation-apps", label: "Qué aplicaciones muestran el tráfico" %>.
+  </p>
+  <p class="lede">El Go también envía cada segundo su posición GPS por la misma conexión Bluetooth. Antes de tener posición GPS, envía solo la hora UTC en cuanto su receptor la conoce, marcada como sin posición. Si tu aplicación de navegación usa el Go como fuente, recibe la posición aunque el iPad no tenga GPS. <%= link_to_page "blog/gps-to-tablet", label: "Cómo envía el Go la posición y el tráfico a tu tableta" %>.</p>
+  <p class="lede">
+    La tableta en los mandos, el móvil en el bolsillo y el iPad de tu acompañante ven el mismo tráfico. Solo una aplicación puede cambiar ajustes a la vez. La primera que guarda ajustes conserva el permiso hasta que se desconecta. La segunda recibe el nombre de la aplicación que tiene el permiso.
+  </p>
+  <%= render "shared/to_your_app" %>
 
   <ul class="points">
     <li>Conecta sin emparejar, sin código y sin cuenta</li>
     <li>Usa tres conexiones a la vez</li>
     <li>Conecta con perfiles Nordic UART o de tipo FLARM</li>
-    <li>Usa SDVFR Next, SkyDemon, ForeFlight y otras aplicaciones</li>
+    <li>Usa SDVFR Next, SkyDemon, EasyVFR y <%= link_to_page "navigation-apps", label: "otras aplicaciones compatibles" %></li>
     <li>El dispositivo conserva tus últimos vuelos</li>
     <li>Descárgalos en tierra por la misma conexión</li>
   </ul>
@@ -53,7 +47,7 @@ updated_on: "2026-11-25"
   </figure>
 
   <p class="lede">
-    Tu indicativo es uno de esos ajustes. La aplicación lo envía y la pantalla pide permiso. Cuando lo confirmas, aparece en la pantalla de estado. Se transmite una vez cada diez segundos. Puede aparecer en las pantallas de las aeronaves cercanas si sus dispositivos leen ese mensaje. También puedes introducirlo en el dispositivo, en <%= link_to_page "controls", label: "el campo del indicativo", anchor: "callsign" %>, o configurarlo desde un navegador en <%= link_to "Briefing", briefing_root_path %>, junto al tipo de aeronave, las unidades y la alerta.
+    Tu indicativo es uno de esos ajustes. La aplicación lo envía y la pantalla pide permiso. Cuando lo confirmas, aparece en la pantalla de estado. Se transmite una vez cada diez segundos. Puede aparecer en las pantallas de las aeronaves cercanas si sus dispositivos leen ese mensaje. También puedes introducirlo en el dispositivo, en <%= link_to_page "controls", label: "el campo del indicativo", anchor: "callsign" %>, o configurarlo desde un navegador en <%= link_to "Briefing", briefing_root_path %>, en Aeronave, donde cada aeronave que guarda el Go tiene su tipo, indicativo, dirección ADS-B e ID FLARM.
   </p>
   <p class="lede">
     La pulsación solo cuenta si la pregunta ya está en pantalla y antes has soltado el botón. Las pulsaciones para cambiar un ajuste no sirven también para autorizar una solicitud.
@@ -61,7 +55,7 @@ updated_on: "2026-11-25"
 
   <h3 id="firmware">Instala una actualización <span class="highlight">desde el navegador</span>.</h3>
   <p class="lede">
-    <%= link_to "Briefing", briefing_root_path %> envía un archivo de firmware firmado por la misma conexión Bluetooth, desde Chrome o Edge. La pantalla pide permiso una vez e indica la versión antes de que el dispositivo acepte e instale el archivo. El nuevo firmware debe iniciar la radio, recibir datos del receptor y actualizar la pantalla antes de quedar instalado de forma definitiva. Si no lo consigue, el equipo vuelve al firmware anterior y a los ajustes que tenías al iniciar la actualización.
+    <%= link_to "Briefing", briefing_root_path %> envía un archivo de firmware firmado por la misma conexión Bluetooth, desde Chrome o Edge. En la página del dispositivo, abre Firmware, en Dispositivo: muestra la versión instalada y si hay una actualización. La pantalla pide permiso una vez e indica la versión antes de que el dispositivo acepte e instale el archivo. El nuevo firmware debe iniciar la radio, recibir datos del receptor y actualizar la pantalla antes de quedar instalado de forma definitiva. Si no lo consigue, el equipo vuelve al firmware anterior y a los ajustes que tenías al iniciar la actualización.
   </p>
   <p class="lede">
     Si el dispositivo no puede leer tus ajustes, te avisa y usa los valores predeterminados. En la comprobación de funcionamiento, la fila <span class="mono">STORAGE</span> muestra <span class="mono">NVS+NOR DEFAULTS</span>. El móvil te pide que compruebes el indicativo y el tipo de aeronave antes de volar.

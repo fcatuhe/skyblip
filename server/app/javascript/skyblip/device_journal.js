@@ -1,7 +1,8 @@
+import { bootloaderOf, channelOf, trackOf } from '#skyblip/channel';
 import { installCause, reportShown } from '#skyblip/install_report';
 import { LINKED_PHASES, productOf } from '#skyblip/update';
 
-const TASKS = new Set(['dfu', 'install', 'recovery', 'set', 'capture']);
+const TASKS = new Set(['dfu', 'install', 'recovery', 'set', 'channel', 'capture', 'pair']);
 const EXPECTED_DROP = new Set(['rebooting', 'recovering']);
 const IMU_STATES = new Set(['none', 'missing', 'corrupt', 'unreadable', 'writing']);
 const DROP_REASONS = { 0x08: 'timeout', 0x13: 'central_closed', 0x14: 'central_low_resources', 0x15: 'central_powered_off', 0x16: 'unit_closed', 0x22: 'll_timeout', 0x3d: 'mic_failure', 0x3e: 'not_established' };
@@ -20,12 +21,13 @@ export class DeviceWitness {
   #returning = false;
   #read = false;
   #dropRead = false;
+  #pairingRead;
 
   constructor({ now = () => performance.now() } = {}) {
     this.#now = now;
   }
 
-  witness(state, { attempted = null } = {}) {
+  witness(state, { attempted = null, record = null, betas = [] } = {}) {
     const before = this.#before;
     this.#before = state;
     return [
@@ -33,7 +35,8 @@ export class DeviceWitness {
       ...this.#tasks(before, state),
       ...this.#notice(before, state),
       ...this.#landing(before, state),
-      ...this.#learned(state, attempted),
+      ...this.#learned(state, attempted, record, betas),
+      ...this.#pairing(state),
       ...this.#lastDrop(state),
     ];
   }
@@ -49,6 +52,7 @@ export class DeviceWitness {
       this.#returning = returned;
       this.#read = false;
       this.#dropRead = false;
+      this.#pairingRead = undefined;
       return [['device.connected', { connect_ms: returned ? null : connectMs, returned }]];
     }
     if (linked(before) && !linked(state)) {
@@ -104,12 +108,12 @@ export class DeviceWitness {
     }]];
   }
 
-  #learned(state, attempted) {
+  #learned(state, attempted, record, betas) {
     if (!linked(state) || !state.running || !state.image) return [];
     const entries = [];
     if (!this.#read) {
       this.#read = true;
-      entries.push(['device.read', readOf(state)]);
+      entries.push(['device.read', readOf(state, record, betas)]);
       const report = reportOf(state, this.#returning ? attempted : null);
       if (report) entries.push(['device.install_reported', report]);
     }
@@ -123,6 +127,14 @@ export class DeviceWitness {
     return entries;
   }
 
+  #pairing(state) {
+    if (!this.#read || !linked(state) || !state.settings) return [];
+    const tag = state.pairedTag ?? null;
+    if (tag === this.#pairingRead) return [];
+    this.#pairingRead = tag;
+    return [['device.pairing_read', { product: productOf(state), device_id: state.identity?.deviceId, paired: tag !== null, paired_tag: tag }]];
+  }
+
   #lastDrop(state) {
     if (!linked(state) || !state.dump || this.#dropRead) return [];
     this.#dropRead = true;
@@ -131,14 +143,17 @@ export class DeviceWitness {
   }
 }
 
-function readOf(state) {
+function readOf(state, record, betas) {
   const { image, identity, running, trust, address, status } = state;
   const product = productOf(state);
+  const chosen = state.settings ? channelOf(state, record, betas) : null;
   return {
     product, variant: identity?.variant, version: identity?.version, release: identity?.release, device_id: identity?.deviceId,
     bluetooth_tag: identity?.bluetoothTag, running, image: image.state, key: image.key,
-    track: image.key ? (image.downgrade ? 'development' : 'release') : null,
+    track: trackOf(state, betas),
+    bootloader: bootloaderOf(image),
     bootloader_keys: image.bootloaderKeys?.join(' ') ?? null,
+    channel: chosen?.channel ?? null, channel_from: chosen?.from ?? null,
     imu: IMU_STATES.has(image.imu) ? image.imu : image.imu ? 'held' : null, panel: image.panel,
     settings: image.settings, swap_powered: image.swapPowered, trust,
     activated: product === 'go' ? address !== null : null,

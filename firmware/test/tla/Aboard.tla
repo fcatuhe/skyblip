@@ -79,7 +79,7 @@ Leader(t) ==
        ELSE IF runner # None /\ t[loud].level - t[runner].level < Lead * Sixteenths THEN None
        ELSE t[loud].key
 
-(* What the README says qualifies, with no loop: loud enough and a clear lead over every other *)
+(* What qualifies, with no loop: loud enough and a clear lead over every other *)
 Qualifies(k, t) ==
     \E i \in Slots :
         /\ t[i].used /\ t[i].age <= MaxAge /\ t[i].key = k

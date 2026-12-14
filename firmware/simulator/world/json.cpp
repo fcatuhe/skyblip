@@ -111,4 +111,53 @@ bool Reader::read_string(const char* key, char* out, int capacity) const {
     return true;
 }
 
+std::vector<std::string> objects_in_array(const std::string& text, const char* key) {
+    std::vector<std::string> out;
+    const std::string needle = std::string("\"") + key + "\"";
+    size_t at = text.find(needle);
+    if (at == std::string::npos) return out;
+    at = text.find('[', at);
+    if (at == std::string::npos) return out;
+
+    int depth = 0;
+    size_t start = 0;
+    for (size_t i = at; i < text.size(); i++) {
+        const char character = text[i];
+        if (character == ']' && depth == 0) break;
+        if (character == '{') {
+            if (depth == 0) start = i;
+            depth++;
+        } else if (character == '}') {
+            depth--;
+            if (depth == 0) out.push_back(text.substr(start, i - start + 1));
+        }
+    }
+    return out;
+}
+
+std::string without_key(const std::string& text, const char* key) {
+    const std::string needle = std::string("\"") + key + "\"";
+    const size_t start = text.find(needle);
+    if (start == std::string::npos) return text;
+    size_t end = text.find(':', start + needle.size());
+    if (end == std::string::npos) return text;
+    int depth = 0;
+    for (end++; end < text.size(); end++) {
+        const char character = text[end];
+        if (character == '[' || character == '{') depth++;
+        if ((character == ']' || character == '}') && depth > 0) {
+            depth--;
+            continue;
+        }
+        if (depth == 0 && (character == ',' || character == '}')) break;
+    }
+    size_t from = start;
+    size_t to = end;
+    if (to < text.size() && text[to] == ',')
+        to++;
+    else if (from > 0 && text[from - 1] == ',')
+        from--;
+    return text.substr(0, from) + text.substr(to);
+}
+
 }

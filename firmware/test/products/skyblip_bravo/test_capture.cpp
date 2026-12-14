@@ -21,7 +21,7 @@ std::string capture(const char* profile) {
 
 void allow(BravoRig& rig, const char* profile) {
     rig.send(capture(profile).c_str());
-    rig.run_for(1000);
+    rig.settle_prompt();
     REQUIRE(rig.product.button().armed());
     rig.press();
     rig.run_for(200);
@@ -35,7 +35,7 @@ TEST_CASE("bravo capture: the command blinks the prompt, and one press arms the 
     REQUIRE(rig.setup() == Status::Ok);
     rig.seconds_with_fix(2);
     rig.send(capture("power_run").c_str());
-    rig.run_for(1000);
+    rig.settle_prompt();
     CHECK(rig.last_on(events::Endpoint::Config) ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"pending\":true,"
           "\"reason\":\"confirm_capture\"}");

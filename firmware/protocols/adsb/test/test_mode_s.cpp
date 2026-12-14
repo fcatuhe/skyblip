@@ -34,12 +34,6 @@ Squitter short_frame_of(const char* text) {
     return frame;
 }
 
-void flip_bit(Squitter& frame, uint8_t bit) {
-    const uint8_t index = static_cast<uint8_t>(bit - 1);
-    frame.bytes[index >> 3] =
-        static_cast<uint8_t>(frame.bytes[index >> 3] ^ (0x80u >> (index & 7)));
-}
-
 }
 
 TEST_CASE("adsb: an all-call reply carries its address in clear, verified when the parity is 0" *

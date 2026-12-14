@@ -1,0 +1,86 @@
+@layer components {
+  .aircraft,
+  .unit-settings-section,
+  .unit-device { display: grid; gap: var(--space-s); }
+  .aircraft[hidden] { display: none; }
+  .aircraft > .unit-label,
+  .unit-settings-section > .unit-label,
+  .unit-device > .unit-label { margin: 0; }
+  .unit-settings-section:not(:has(> :is(.unit-settings, .tango):not([hidden]))) { display: none; }
+  .unit-device:not(:has(.unit-row:not([hidden]))) { display: none; }
+
+  .field--check input { justify-self: end; inline-size: 1.4rem; block-size: 1.4rem; accent-color: var(--blip); }
+
+  .aircraft-list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--card-border);
+    border-radius: var(--space-inline-xs);
+    background: var(--card-bg);
+  }
+
+  .aircraft-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-xs) var(--space-inline-m);
+    padding: var(--space-s) var(--space-inline-m);
+  }
+  .aircraft-row + .aircraft-row { border-block-start: 1px solid var(--card-border); }
+  .aircraft-row.is-in-use { box-shadow: inset 4px 0 0 var(--blip); background: var(--blip-soft); }
+  .aircraft-row.is-editing { background: var(--card-bg); }
+
+  .aircraft-summary { display: grid; gap: var(--space-2xs); min-inline-size: 0; }
+  .aircraft-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-inline-s);
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .aircraft-in-use {
+    padding: 0 var(--space-inline-xs);
+    border-radius: var(--space-inline-2xs);
+    background: var(--blip-text);
+    color: var(--paper);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .aircraft-in-use[hidden] { display: none; }
+  .aircraft-facts { margin: 0; font-size: var(--text-s); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+  .aircraft-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-xs) var(--space-inline-s); }
+
+  .aircraft-editor { display: grid; gap: var(--space-s); }
+  .aircraft-row > .aircraft-editor { grid-column: 1 / -1; }
+  .aircraft > .aircraft-editor {
+    padding: var(--space-s) var(--space-inline-m);
+    border: 1px solid var(--card-border);
+    border-radius: var(--space-inline-xs);
+    background: var(--card-bg);
+  }
+  .aircraft-editor-title { margin: 0; font-size: var(--text-base); letter-spacing: 0.02em; }
+  .aircraft-editor[hidden] { display: none; }
+  .aircraft-editor .unit-fields { border-block-start: 1px solid var(--card-border); }
+  .aircraft-editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-inline-s); }
+  .aircraft-delete { margin-inline-start: auto; color: var(--blip-text); }
+
+  .aircraft-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-inline-m); }
+  .aircraft-foot:not(:has(> :not([hidden]))) { display: none; }
+  .aircraft-foot .field-hint { flex: 1; }
+  .aircraft > .field-hint { margin: 0; }
+
+  @media (max-width: 59.99rem) {
+    .unit-settings .app-actions:not(:has(> .button-app:not([hidden], :disabled, .button-app--text))) {
+      position: static;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+  }
+}

@@ -35,16 +35,24 @@ class KeyValueStore : public ports::KeyValueStore {
                     slot = &entry;
                     slot->key = key;
                     slot->used = true;
+                    slot->writes = 0;
                     break;
                 }
         if (!slot || bytes > sizeof(slot->data)) return Status::Full;
         for (size_t i = 0; i < bytes; i++) slot->data[i] = data[i];
         slot->bytes = bytes;
+        slot->writes++;
         writes_++;
         return Status::Ok;
     }
 
     uint32_t writes() const { return writes_; }
+
+    uint32_t writes_of(const char* key) const {
+        for (const auto& entry : entries_)
+            if (entry.used && entry.key == key) return entry.writes;
+        return 0;
+    }
     bool refuse_writes{false};
     bool refuse_mount{false};
     bool broken{false};
@@ -62,8 +70,9 @@ class KeyValueStore : public ports::KeyValueStore {
         std::string key;
         uint8_t data[512]{};
         size_t bytes{0};
+        uint32_t writes{0};
     };
-    Entry entries_[6];
+    Entry entries_[10];
     uint32_t writes_{0};
 };
 

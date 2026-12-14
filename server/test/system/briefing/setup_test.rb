@@ -36,7 +36,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
       select "Glider", from: "Aircraft type"
       fill_in "Callsign", with: "F-CABC"
-      click_button "Save"
+      click_button "Apply"
       assert_text "Go 000003 is ready. Its settings stay on its page."
       assert_link "Set up a Bravo", href: "/briefing/setup?for=go-000003"
       assert_link "New to the Go? Read its first steps.", href: "/go-first-steps"
@@ -46,7 +46,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
       click_link "Open Go 000003"
       assert_current_path "/briefing/devices/go-000003"
-      assert_field "Callsign", with: "F-CABC"
+      assert_selector ".aircraft-row", text: "F-CABC"
       assert_selector ".tango", text: "Have a Bravo?"
     end
   end
@@ -114,33 +114,71 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  test "a Bravo on the bootloader SoftRF installs is refused before the write, and told to put the factory one back" do
+  test "a Go missing from the list after its USB write is said not to have started, and installs again from the same step" do
+    in_range
+    plugged_in a_meshtastic_go(flashDelayMs: 60_000)
+    with_installers do
+      visit "/briefing/setup"
+      click_button "Install"
+      click_button "Choose the drive"
+      assert_text "The USB step is done."
+      assert_no_button "Install again"
+      assert_no_button "Install another device"
+
+      click_button "Connect to verify"
+      assert_selector ".unit-message", text: "Not in the list? Wait a few seconds, then connect again. If it is still missing, its new firmware did not start. Install it again over USB."
+      assert_button "Connect to verify"
+      assert_equal({ "key" => "not_listed", "phase" => "connect" }, journaled("installer.noticed").payload.slice("key", "phase"))
+      screen "27-go-not-listed"
+
+      page.execute_script("fakeUsb.plugged.flashDelayMs = 0")
+      click_button "Install again"
+      assert_text "Go 3F2A restarted as a USB drive named TECHOBOOT."
+      click_button "Choose the drive"
+      click_button "Connect to verify"
+      assert_text "Name your aircraft."
+      assert_equal 2, page.evaluate_script("fakeUsb.flashed.length")
+    end
+  end
+
+  test "a phone that opens the code and finds no unit in the list is sent back to USB, with no install of its own" do
+    in_chrome_on "Android", mobile: true
+    in_range
+    with_installers do
+      visit "/briefing/setup?installed=go&tag=3f2a"
+      click_button "Connect"
+      assert_selector ".unit-message", text: "Not in the list? Wait a few seconds, then connect again. If it is still missing, its new firmware did not start. Install it again over USB."
+      assert_no_button "Install again"
+      assert_button "Connect"
+    end
+  end
+
+  test "a Bravo on the bootloader SoftRF installs is refused before the write, and sent to the flasher to upgrade it back" do
     in_range
     plugged_in a_meshtastic_bravo(softdevice: "S140 6.1.1")
     with_installers do
       visit "/briefing/setup"
       click_button "Install"
       click_button "Choose the drive"
-      assert_selector ".unit-message", text: "skyBlip does not start on this bootloader. It is not the factory one, as on an X1 that ran SoftRF. " \
-        "Put the factory bootloader back as the maker's guide shows, then choose the drive again. The drive reports SoftDevice S140 6.1.1"
+      within ".unit-message" do
+        assert_text "skyBlip cannot start on this bootloader, which was downgraded to install SoftRF."
+        assert_equal "_blank", find_link("nRF52 Flasher", href: "https://skysignals.app/mysoftrf/flasher.html")[:target]
+        assert_text "choose Upgrade (Bootloader 2.6.0, SoftDevice 7.3.0) and untick Install SoftRF afterwards."
+        assert_text "Then come back here and choose the X1 drive again"
+      end
       assert_button "Choose the drive"
       assert_equal false, page.evaluate_script("fakeUsb.drive.files.has('SKYBLIP.UF2')")
       screen "28-bravo-other-softdevice"
     end
   end
 
-  test "a pilot who asked for development builds installs the one chosen, the latest release chosen until then" do
+  test "the channel page's cable link installs the newest development build, with the release still on the list" do
     in_range
     plugged_in a_meshtastic_bravo
     with_installers "github/development_installers" do
-      visit "/briefing/preferences"
-      check "Offer development builds"
-      assert_link "See every build on GitHub."
-
-      visit "/briefing/setup"
+      visit "/briefing/setup?channel=development"
       click_button "Install"
-      assert_select "Version", selected: "v0.8.1", with_options: [ "skyBlip dev 0.8.1+2763", "skyBlip dev 0.8.1+2786 (feat-bravo-receiver-health)" ]
-      select "skyBlip dev 0.8.1+2763", from: "Version"
+      assert_select "Version", selected: "skyBlip dev 0.8.1+2763", with_options: [ "v0.8.1", "skyBlip dev 0.8.1+2786 (feat-bravo-receiver-health)" ]
       screen "27-bravo-choose-build"
 
       click_button "Choose the drive"
@@ -152,7 +190,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
   test "a Go set up first, then its Bravo, pair with no press, and the Go names the aircraft from its transponder later" do
     in_range
-    plugged_in a_meshtastic_go
+    plugged_in a_meshtastic_go(unit: a_new_go(pairDelayMs: 300))
     with_installers do
       install_and_connect
       click_button "Done"
@@ -202,7 +240,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       fill_in "ADS-B address", with: "3c6586"
       screen "40-bravo-then-go-set-now"
 
-      click_button "Save"
+      click_button "Apply"
       assert_text "Your Tango is ready: Go 000003 shows the ADS-B traffic Bravo 5C1D hears."
       assert_equal 0x3c6586, page.evaluate_script("#{unit("Go 000003")}.stored.aircraft_address")
     end
@@ -261,13 +299,13 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  test "an X1 on SoftRF gets both gestures at once, since SoftRF shows a T-Echo's port, and goes on as a Bravo from its drive" do
+  test "an X1 on SoftRF gets both gestures at once, before the drive, since SoftRF shows a T-Echo's port, and goes on as a Bravo from its drive" do
     in_range
     plugged_in a_meshtastic_bravo(mode: "softrf")
     with_installers do
       visit "/briefing/setup"
       click_button "Install"
-      assert_text "If it shows a USB drive named TECHOBOOT or X1, choose it. If not, start its installer by hand first:", wait: 1
+      assert_text "Your device runs SoftRF, so Briefing cannot start its installer. Follow the steps for your model first, then choose the USB drive named TECHOBOOT or X1:", wait: 1
       assert_text "Go: press RESET twice, quickly. It is the upper button on its left side."
       assert_text "Bravo: unplug it, hold its button, plug it back in, and release once the LED above the button turns white."
       assert_no_text "Start the installer of Go by hand"
@@ -276,6 +314,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       page.execute_script("fakeUsb.plug(#{a_meshtastic_bravo(mode: "bootloader").to_json})")
       click_button "Choose the drive"
       assert_text "Choose skyBlip Bravo … in the list."
+      assert_equal "drive", journaled("installer.port_lost").payload["phase"]
     end
   end
 
@@ -607,10 +646,10 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       click_button "Connect"
       find("summary", text: "Know its address already? Enter it now").click
       fill_in "ADS-B address", with: "3c6586"
-      click_button "Save"
+      click_button "Apply"
       assert_selector ".glass-prompt", visible: true
       page.execute_script("#{unit("Bravo 5C1D")}.drop()")
-      assert_selector ".unit-message", text: "The connection dropped before the device saved. Nothing changed. Set the aircraft later, on the device's page."
+      assert_selector ".unit-message", text: "The connection dropped before the device applied it. Nothing changed. Set the aircraft later, on the device's page."
       click_button "Done"
       assert_text "Bravo 5C1D is ready."
     end

@@ -5,7 +5,7 @@ nav_title: "Tráfico"
 description: "Cómo decide skyBlip Go de qué tráfico avisarte: límites de 3 km y 300 m, reglas en tierra, conservación de posiciones y vuelo en formación."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -49,7 +49,7 @@ updated_on: "2026-11-25"
   <p class="lede">El Go recibe por radio directamente los mensajes ADS-L y FLARM. Recibe los mensajes ADS-B a través de un receptor <%= link_to_page "skyblip-bravo", label: "Bravo" %> emparejado y puede recibir tráfico retransmitido por una estación terrestre. Cada fuente indica un estado de vuelo entre las mismas posibilidades: en vuelo, en tierra o desconocido. El Go aplica las mismas reglas sea cual sea la fuente. Un estado desconocido se trata como un estado en vuelo.</p>
   <p class="lede">Cuando varias fuentes indican la misma aeronave, el Go prefiere la recepción directa ADS-L o FLARM, después ADS-B y, por último, la retransmisión de una estación terrestre. Solo usa una fuente menos prioritaria cuando los datos de la preferida son demasiado antiguos. ADS-B va detrás de la recepción directa porque envía los campos por separado, con una antigüedad distinta para cada uno. ADS-L y FLARM los llevan juntos en una ráfaga.</p>
   <p class="lede">El Go solo agrupa dos mensajes si su dirección y su tabla de direcciones son idénticas. Esa tabla indica el sistema de direccionamiento utilizado. Una aeronave que lleva un Go y un transpondedor solo aparece una vez si el Go transmite la dirección OACI del transpondedor. Configura la dirección de la aeronave para que el Go transmita esa dirección. El Go no deduce que dos identidades distintas correspondan a la misma aeronave.</p>
-  <p class="lede">El Go filtra su propia identidad de radio y la dirección OACI configurada de la aeronave que lo lleva. Así, si una estación terrestre devuelve tu posición o Bravo recibe tu transpondedor, no aparece otro objetivo. Al configurar la dirección de la aeronave, cualquier objetivo con esa identidad desaparece del radar en el siguiente ciclo de procesamiento.</p>
+  <p class="lede">El Go filtra su propia identidad de radio, y la dirección OACI y el ID FLARM de la aeronave en uso. Así, si una estación terrestre devuelve tu posición o Bravo recibe tu transpondedor, no aparece otro objetivo. Al configurar esa dirección, o al cambiar a otra aeronave, cualquier objetivo con esa identidad desaparece del radar en el siguiente ciclo de procesamiento.</p>
   <p class="lede">El Go no aplica a ADS-B ningún límite de distancia elegido de antemano. Sí comprueba la decodificación y la plausibilidad de las posiciones. Rechaza una posición a más de 1115&nbsp;km porque la considera un error de decodificación. Ese límite corresponde al horizonte radioeléctrico entre dos aeronaves a FL600. El Go puede conservar 48 objetivos. Cuando todas las plazas están llenas, elimina primero las aeronaves en tierra y después las más lejanas. Nunca elimina un objetivo que activa una alerta para hacer sitio. Envía los datos de tráfico a la tableta por turnos entre los objetivos de la tabla, hasta 10 aeronaves por segundo.</p>
 
   <h3 id="dismiss">Un toque prolongado detiene las alertas ya activadas.</h3>

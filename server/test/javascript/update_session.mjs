@@ -37,9 +37,9 @@ export const asking = task => state => state.phase === 'confirming' && state.tas
 export const installing = state => state.phase === 'installing';
 export const settled = state => state.phase === 'ready' && state.notice;
 
-export async function connected({ returnEveryMs, returnWithinMs, browserKey, ...options } = {}) {
+export async function connected({ returnEveryMs, returnWithinMs, browserKey, rereadAfterMs, ...options } = {}) {
   const device = new FakeSkyblip({ bufSize: 300, ...options }).install();
-  const { updater, until } = session({ returnEveryMs, returnWithinMs, browserKey });
+  const { updater, until } = session({ returnEveryMs, returnWithinMs, browserKey, rereadAfterMs });
   await updater.connect();
   await until(state => state.status && state.running);
   return { device, updater, until };

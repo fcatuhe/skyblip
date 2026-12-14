@@ -6,6 +6,7 @@
 #include <tuple>
 
 #include "core/events/central.h"
+#include "core/power/cable.h"
 #include "core/util/cbor.h"
 #include "core/util/result.h"
 #include "products/common/alarm.h"
@@ -35,9 +36,11 @@ struct Settings {
     Alarm alarm{Alarm::Loud};
     bool aircraft_address_from_go{false};
     Alarm go_alarm{Alarm::Loud};
+    power::Switch power_switch{power::Switch::Button};
 };
 
-constexpr uint8_t kBlobVersion = 4;
+constexpr uint8_t kBlobVersion = 5;
+constexpr uint8_t kBlobVersionBeforePowerSwitch = 4;
 
 constexpr Alarm alarm_in_force(const Settings& settings) {
     return settings.peer.pinned ? settings.go_alarm : settings.alarm;

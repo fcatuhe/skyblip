@@ -3,6 +3,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
+#include <vector>
 
 namespace skyblip::simulator::json {
 
@@ -24,6 +26,10 @@ class Reader {
     bool next_key(int& i, int& key_start, int& key_end) const;
     bool read_number(const char* key, int64_t& out) const;
 };
+
+std::vector<std::string> objects_in_array(const std::string& text, const char* key);
+
+std::string without_key(const std::string& text, const char* key);
 
 }
 

@@ -92,7 +92,7 @@
       });
       const ports = { go: { meshtastic: [0x239a, 0x4405], softrf: [0x239a, 0x8029], bootloader: [0x239a, 0x0029] }, bravo: { softrf: [0x239a, 0x8029], bootloader: [0x2886, 0x0057] } };
       const [usbVendorId, usbProductId] = ports[device.product][device.mode] ?? [device.product === 'go' ? 0x239a : 0x2886, 0x1234];
-      return {
+      return (device.served = Object.assign(new EventTarget(), {
         getInfo: () => ({ usbVendorId, usbProductId }),
         open: async () => {
           if (device.refusesOpen) throw named('NetworkError', 'Failed to open serial port.');
@@ -100,7 +100,7 @@
         close: async () => {},
         readable,
         writable,
-      };
+      }));
     }
 
     hear(payload, push) {
@@ -137,6 +137,7 @@
     flashed: [],
     trusted: null,
     plug(options) {
+      this.plugged?.served?.dispatchEvent(new Event('disconnect'));
       this.plugged = options ? new Device(options) : null;
       if (this.plugged?.mode === 'bootloader') this.drive = new Drive(this.plugged);
       return this.plugged;

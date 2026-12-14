@@ -2,10 +2,10 @@
   <h1 class="unit-name" data-unit-target="name"><%= name %></h1>
   <p class="unit-facts" data-unit-target="facts"></p>
   <p class="unit-protocols" data-unit-target="protocols" hidden></p>
+  <button type="button" class="button-app button-app--quiet button-app--small unit-disconnect" data-unit-target="disconnect" data-action="unit#unlink" hidden><%= t("briefing.unit.disconnect") %></button>
   <details class="unit-menu" data-unit-target="menu">
     <summary aria-label="<%= t("briefing.unit.menu") %>" title="<%= t("briefing.unit.menu") %>">...</summary>
     <ul>
-      <li><button type="button" data-unit-target="disconnect" data-action="unit#unlink"><%= t("briefing.unit.disconnect") %></button></li>
       <li><button type="button" data-action="unit#askToForget"><%= t("briefing.unit.forget") %></button></li>
     </ul>
   </details>

@@ -128,7 +128,7 @@ void confirm_on_ground(Tango& tango, uint32_t aircraft_address, uint32_t heard,
                        const std::string& more) {
     tango.bravo.health.aircraft_address_set = true;
     tango.pair_and_store();
-    tango.go.settings().aircraft_address = aircraft_address;
+    tango.go.settings().flown().aircraft_address = aircraft_address;
     tango.go.seconds(tango.now_ms, 5, 0, 500);
     REQUIRE(tango.go.state().flight.confirmed_state == flight::FlightState::Ground);
     tango.bravo.health.own_transponder_fields =
@@ -306,7 +306,7 @@ TEST_CASE("ADS-L.4.SRD860.G.2.8: a transponder confirmed on the ground stays dec
     CHECK(report.transponder == adsl::Transponder::ModeS);
     CHECK(report.conspicuity_transmitted == adsl::conspicuity::kAdsb1090);
 
-    tango.go.settings().aircraft_address = 0x3A0001;
+    tango.go.settings().flown().aircraft_address = 0x3A0001;
     report = tango.go.product.radio().status_report();
     CHECK(report.transponder == adsl::Transponder::None);
     CHECK(report.conspicuity_transmitted == 0);

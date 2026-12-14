@@ -49,6 +49,15 @@ test('a session the unit never closed drops its last record, with a note saying 
   link.disconnect();
 });
 
+test('a last session longer than the records asked for is left unread', async () => {
+  const store = new FakeLogStore({ sessions: [sessionOf(100, 3), sessionOf(200, 60)] });
+  const { link, reader } = await bravoWith(store);
+  assert.equal(await fetchDiagnostics(reader, { upTo: 59 }), null);
+  assert.deepEqual(store.reads, []);
+  assert.equal((await fetchDiagnostics(reader, { upTo: 60 })).session.session, 200);
+  link.disconnect();
+});
+
 test('a store holding no session fetches nothing', async () => {
   const { link, reader } = await bravoWith(new FakeLogStore());
   assert.equal(await fetchDiagnostics(reader), null);

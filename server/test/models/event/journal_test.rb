@@ -33,6 +33,16 @@ class Event::JournalTest < ActiveSupport::TestCase
     assert_equal({ "panel" => "00112233445566778899aabbccddeeff0102030405", "imu" => "held" }, Event.sole.payload)
   end
 
+  test "a pairing read keeps whether the unit is paired, unpaired included, and the tag it holds as a count" do
+    Event::Journal.new(browser: BROWSER, entries: [
+      entry("device.pairing_read", properties: { product: "go", device_id: "0a0b0c0d0e0f1011", paired: true, paired_tag: 0x3f2a }),
+      entry("device.pairing_read", properties: { product: "go", device_id: "0a0b0c0d0e0f1011", paired: false, paired_tag: nil })
+    ]).record
+
+    assert_equal [ { "paired" => true, "paired_tag" => 0x3f2a }, { "paired" => false } ],
+      Event.order(:id).map { it.payload.slice("paired", "paired_tag") }
+  end
+
   test "a capture's start keeps the profile the page asked for" do
     Event::Journal.new(browser: BROWSER, entries: [
       entry("device.task_started", properties: { task: "capture", profile: "power_run" })

@@ -94,7 +94,7 @@ TEST_CASE("rf: the callsign goes out in slot 1's tail, once every ten seconds, o
           doctest::test_suite("main")) {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
-    std::strncpy(simulator.product().settings().callsign, "D-KXYZ", go::kCallsignBytes - 1);
+    std::strncpy(simulator.product().settings().flown().callsign, "D-KXYZ", go::kCallsignBytes - 1);
     simulator.world().set_fix(true);
     simulator.world().set_speed_kt(50);
     const uint32_t from_ms = past_settling(simulator);
@@ -130,7 +130,7 @@ TEST_CASE("rf: a device with no callsign set transmits no name") {
     REQUIRE(simulator.setup() == Status::Ok);
     simulator.world().set_fix(true);
     simulator.world().set_speed_kt(50);
-    REQUIRE(simulator.product().settings().callsign[0] == 0);
+    REQUIRE(simulator.product().settings().flown().callsign[0] == 0);
     run_on(simulator, past_settling(simulator), 21000);
 
     CHECK(count_payloads(simulator.world().air(), adsl_edge::kPayloadTypeOgnDiagnostics) == 0);

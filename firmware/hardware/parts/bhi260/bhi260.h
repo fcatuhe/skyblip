@@ -97,8 +97,6 @@ class Bhi260 {
     static constexpr uint8_t kRegisterFifoWakeup = 0x01;
     static constexpr uint8_t kRegisterFifoNonWakeup = 0x02;
     static constexpr uint8_t kRegisterStatusChannel = 0x03;
-    static constexpr uint8_t kRegisterChipControl = 0x05;
-    static constexpr uint8_t kRegisterHostInterfaceControl = 0x06;
     static constexpr uint8_t kRegisterResetRequest = 0x14;
     static constexpr uint8_t kRegisterProductId = 0x1C;
     static constexpr uint8_t kRegisterKernelVersion = 0x20;

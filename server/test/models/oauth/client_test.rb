@@ -1,26 +1,27 @@
 require "test_helper"
 
 class OAuth::ClientTest < ActiveSupport::TestCase
-  test "only a listed document is fetched, not another page on the same host" do
-    [ "https://claude.ai/oauth/other-client-metadata", "https://chatgpt.com/oauth/client.json",
-      "http://claude.ai/oauth/claude-code-client-metadata", "https://claude.ai/oauth/claude-code-client-metadata/",
-      "https://claude.ai/oauth/claude-code-client-metadata?as=admin", "https://claude.ai.evil.example/client.json",
-      "https://evil.example/client.json", "https://claude.ai:8443/oauth/claude-code-client-metadata",
-      "https://user@claude.ai/oauth/claude-code-client-metadata", "https://claude.ai/oauth/../oauth/claude-code-client-metadata",
-      "not a url", nil ].each do |document_url|
+  test "only a valid https client metadata URL outside skyBlip is accepted" do
+    [ "http://claude.ai/oauth/claude-code-client-metadata", "https://claude.ai", "https://claude.ai?a=1",
+      "https://user@claude.ai/client.json", "https://@claude.ai/client.json", "https://claude.ai/client.json#frag",
+      "https://claude.ai/client.json#", "https://claude.ai/./client.json", "https://claude.ai/oauth/../client.json",
+      "https://claude.ai/%2e%2e/client.json", "https://claude.ai./client.json", "https://claude.ai\\client.json",
+      "https://claude.ai/client.json\n", "https://claude.ai/#{"a" * 1020}", "https://skyblip.eu/client.json",
+      "https://www.example.com/client.json", "not a url", nil ].each do |document_url|
       error = assert_raises(OAuth::Error, document_url.inspect) { OAuth::Client.identified_by(document_url) }
       assert_equal "invalid_client", error.code
     end
   end
 
-  test "a client read within the day is not fetched again, and one read longer ago is" do
+  test "a client stays cached until its Cache-Control expiry, then is fetched again" do
     client = vcr("oauth/claude.ai") { OAuth::Client.identified_by(ConnectingAgents::CLAUDE_CODE) }
     assert_equal "Claude Code", client.name
+    assert_in_delta 5.minutes.from_now, client.expires_at, 2
 
     client.update! name: "Renamed since"
     assert_equal "Renamed since", OAuth::Client.identified_by(ConnectingAgents::CLAUDE_CODE).name
 
-    travel OAuth::Client::FRESH_FOR + 1.minute do
+    travel 5.minutes + 1.second do
       assert_equal "Claude Code", vcr("oauth/claude.ai") { OAuth::Client.identified_by(ConnectingAgents::CLAUDE_CODE) }.name
     end
   end
@@ -30,6 +31,7 @@ class OAuth::ClientTest < ActiveSupport::TestCase
 
     assert client.redirects_to?("http://127.0.0.1:53682/callback")
     assert client.redirects_to?("http://localhost/callback")
+    assert client.redirects_to?("http://[::1]:53682/callback")
     assert_not client.redirects_to?("http://127.0.0.1:53682/elsewhere")
     assert_not client.redirects_to?("http://localhost:3000/callback?then=https://evil.example")
     assert_not client.redirects_to?("https://127.0.0.1/callback")
@@ -46,8 +48,8 @@ class OAuth::ClientTest < ActiveSupport::TestCase
   end
 
   private
-    def native_client(redirect_uris: %w[http://localhost/callback http://127.0.0.1/callback])
+    def native_client(redirect_uris: %w[http://localhost/callback http://127.0.0.1/callback http://[::1]/callback])
       OAuth::Client.create! document_url: ConnectingAgents::CLAUDE_CODE, name: "Claude Code",
-                            redirect_uris:, fetched_at: Time.current
+                            redirect_uris:, fetched_at: Time.current, expires_at: 1.day.from_now
     end
 end

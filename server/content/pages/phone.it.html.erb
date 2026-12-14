@@ -1,11 +1,11 @@
 ---
-title: "Il traffico in SDVFR, SkyDemon e ForeFlight"
+title: "Il traffico in SDVFR, SkyDemon ed EasyVFR"
 nav_title: Telefono
 slug: telefono
-description: "Vedi il traffico di skyBlip Go in SDVFR Next, SkyDemon o ForeFlight via Bluetooth. Tre connessioni alla volta, senza abbinamento."
+description: "Vedi il traffico di skyBlip Go in SDVFR Next, SkyDemon o EasyVFR via Bluetooth. Tre connessioni alla volta, senza abbinamento."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-07"
 ---
 
 <section>
@@ -17,34 +17,28 @@ updated_on: "2026-11-25"
 </section>
 
 <section>
-  <div class="feature">
-    <div>
-      <h3 id="by-name">Il Go appare con il suo nome e <span class="highlight">tre connessioni</span> ricevono il suo traffico contemporaneamente.</h3>
-      <p>
-        <span class="mono">skyBlip Go+ 00012A</span>: il prodotto, poi
-        l&rsquo;indirizzo a 24 bit ricevuto quando è stato <%= link_to "attivato", briefing_activation_path %>.
-        Non servono abbinamento o codici da inserire. Il Go invia il traffico come flusso di dati
-        nel formato NMEA FLARM. Usa entrambi i tipi di connessione seriale Bluetooth
-        cercati dai software di navigazione. Per questo l&rsquo;app con cui voli già lo trova.
-      </p>
-      <p>Il Go invia anche la sua posizione GPS ogni secondo sulla stessa connessione Bluetooth. Prima del fix GPS, invia solo l&rsquo;ora UTC appena il suo ricevitore la conosce, segnata come priva di posizione. Se la tua app di navigazione usa il Go come fonte, riceve la posizione anche su un iPad senza GPS. <%= link_to_page "blog/gps-to-tablet", label: "Come il Go invia posizione e traffico al tuo tablet" %>.</p>
-      <p>
-        Il tablet sul volantino, il telefono in tasca e l&rsquo;iPad del passeggero
-        vedono lo stesso traffico. Solo un&rsquo;app alla volta può modificare
-        le impostazioni: la prima che salva le impostazioni mantiene questo diritto finché
-        non si scollega. La seconda viene informata di quale app lo detiene.
-      </p>
-    </div>
-    <figure class="shot shot--photo">
-      <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "Uno skyBlip Go bianco con la sua antenna e il radar del traffico sullo schermo e-paper" %>
-    </figure>
-  </div>
+  <h3 id="by-name">Il Go appare con il suo nome e <span class="highlight">tre connessioni</span> ricevono il suo traffico contemporaneamente.</h3>
+  <p class="lede">
+    <span class="mono">skyBlip Go+ 00012A</span>: il prodotto, poi
+    l&rsquo;indirizzo a 24 bit ricevuto quando è stato <%= link_to "attivato", briefing_activation_path %>.
+    Non servono abbinamento o codici da inserire. Il Go invia il traffico come flusso di dati
+    nel formato NMEA FLARM. Usa entrambi i tipi di connessione seriale Bluetooth
+    cercati dai software di navigazione. Per questo l&rsquo;app con cui voli già lo trova. <%= link_to_page "navigation-apps", label: "Quali app mostrano il traffico" %>.
+  </p>
+  <p class="lede">Il Go invia anche la sua posizione GPS ogni secondo sulla stessa connessione Bluetooth. Prima del fix GPS, invia solo l&rsquo;ora UTC appena il suo ricevitore la conosce, segnata come priva di posizione. Se la tua app di navigazione usa il Go come fonte, riceve la posizione anche su un iPad senza GPS. <%= link_to_page "blog/gps-to-tablet", label: "Come il Go invia posizione e traffico al tuo tablet" %>.</p>
+  <p class="lede">
+    Il tablet sul volantino, il telefono in tasca e l&rsquo;iPad del passeggero
+    vedono lo stesso traffico. Solo un&rsquo;app alla volta può modificare
+    le impostazioni: la prima che salva le impostazioni mantiene questo diritto finché
+    non si scollega. La seconda viene informata di quale app lo detiene.
+  </p>
+  <%= render "shared/to_your_app" %>
 
   <ul class="points">
     <li>Collegati senza abbinamento, codice o account</li>
     <li>Usa tre connessioni contemporaneamente</li>
     <li>Collegati tramite i profili Nordic UART o di tipo FLARM</li>
-    <li>Usa SDVFR Next, SkyDemon, ForeFlight e le altre app</li>
+    <li>Usa SDVFR Next, SkyDemon, EasyVFR e le <%= link_to_page "navigation-apps", label: "altre app compatibili" %></li>
     <li>Il dispositivo conserva i tuoi ultimi voli</li>
     <li>Scaricali a terra tramite lo stesso collegamento</li>
   </ul>
@@ -72,8 +66,8 @@ updated_on: "2026-11-25"
     una volta ogni dieci secondi. Può comparire sugli schermi degli aeromobili nelle vicinanze
     se i loro dispositivi leggono questo messaggio. Puoi anche inserirlo sul
     dispositivo stesso, nel <%= link_to_page "controls", label: "campo del nominativo", anchor: "callsign" %>,
-    o impostarlo da un browser in <%= link_to "Briefing", briefing_root_path %>, accanto
-    al tipo di aeromobile, alle unità e all&rsquo;allarme.
+    o impostarlo da un browser in <%= link_to "Briefing", briefing_root_path %>, alla voce Aeromobile,
+    dove ogni aeromobile conservato dal Go ha tipo, nominativo, indirizzo ADS-B e ID FLARM.
   </p>
   <p class="lede">
     Una pressione conta solo dopo che la domanda è apparsa sullo schermo e hai smesso
@@ -84,7 +78,8 @@ updated_on: "2026-11-25"
   <h3 id="firmware">Installare un aggiornamento <span class="highlight">dal browser</span>.</h3>
   <p class="lede">
     <%= link_to "Briefing", briefing_root_path %> invia un file di
-    firmware firmato sullo stesso collegamento Bluetooth, da Chrome o Edge. Lo schermo chiede il permesso
+    firmware firmato sullo stesso collegamento Bluetooth, da Chrome o Edge. Nella pagina del dispositivo, apri Firmware, alla voce Dispositivo:
+    indica la versione installata e se esiste un aggiornamento. Lo schermo chiede il permesso
     una volta e indica la versione prima che il dispositivo accetti il file e lo installi. Il nuovo
     firmware deve poi avviare la radio, ricevere dati dal ricevitore e aggiornare lo
     schermo prima di essere mantenuto. Se non ci riesce, il dispositivo torna al

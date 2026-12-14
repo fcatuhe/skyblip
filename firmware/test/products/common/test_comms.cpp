@@ -33,14 +33,14 @@ TEST_CASE("comms: get returns current config on the Config endpoint" *
     CHECK(link_text(link.last().bytes).find("config") != std::string::npos);
 }
 
-TEST_CASE("comms: defaults answers what a new unit ships on, and sent back as a set restores it") {
+TEST_CASE("comms: defaults answers the settings a new unit ships on, and never an aircraft") {
     platform::host::Link link;
     link.raise_link(1);
     go::Settings settings = go::defaults();
-    settings.aircraft_type = 7;
+    settings.flown().aircraft_type = 7;
     settings.alarm = go::Alarm::Soft;
-    std::memcpy(settings.callsign, "D-KXYZ", 7);
-    settings.aircraft_address = 0x3C6586;
+    std::memcpy(settings.flown().callsign, "D-KXYZ", 7);
+    settings.flown().aircraft_address = 0x3C6586;
     go::SettingsStore store(settings, kTestActivation, kNoOwnTransponder, kNothingAboard);
     ConfigService config(link, store);
     config.set_flight_state(flight::FlightState::Ground);
@@ -48,18 +48,18 @@ TEST_CASE("comms: defaults answers what a new unit ships on, and sent back as a 
     config.on_rx(config_frame("{\"command\":\"defaults\"}"));
     const std::string body = link_text(link.last().bytes);
     CHECK(body ==
-          "{\"command\":\"defaults\",\"aircraft_type\":1,\"units\":\"nautical\","
-          "\"callsign\":\"\",\"aircraft_address\":0,\"alarm\":\"loud\",\"flarm_id\":0,"
-          "\"panel_drive\":\"standard\"}");
+          "{\"command\":\"defaults\",\"units\":\"nautical\",\"alarm\":\"loud\","
+          "\"panel_drive\":\"standard\",\"power_switch\":\"button\",\"plot\":\"all\","
+          "\"mode_s\":true}");
 
     const std::string set = "{\"command\":\"set\"" + body.substr(body.find(','));
     config.on_rx(config_frame(set.c_str()));
     config.confirm();
     const go::Settings shipped = go::defaults();
-    CHECK(settings.aircraft_type == shipped.aircraft_type);
     CHECK(settings.alarm == shipped.alarm);
-    CHECK(std::string(settings.callsign).empty());
-    CHECK(settings.aircraft_address == go::kAircraftAddressUnset);
+    CHECK(settings.flown().aircraft_type == 7);
+    CHECK(std::string(settings.flown().callsign) == "D-KXYZ");
+    CHECK(settings.flown().aircraft_address == 0x3C6586u);
 }
 
 TEST_CASE("comms: set on the ground stages, needs confirmation, then applies" *
@@ -74,11 +74,11 @@ TEST_CASE("comms: set on the ground stages, needs confirmation, then applies" *
     config.on_rx(config_frame("{\"command\":\"set\",\"aircraft_type\":4}"));
     CHECK(config.pending() == Pending::Set);
     CHECK(link_text(link.last().bytes).find("confirm") != std::string::npos);
-    CHECK(int(settings.aircraft_type) == 1);
+    CHECK(int(settings.flown().aircraft_type) == 1);
 
     config.confirm();
     CHECK(config.pending() == Pending::None);
-    CHECK(int(settings.aircraft_type) == 4);
+    CHECK(int(settings.flown().aircraft_type) == 4);
     CHECK(config.settings_dirty());
     CHECK(link_text(link.last().bytes).find("\"acknowledge\":true") != std::string::npos);
 }
@@ -119,7 +119,7 @@ TEST_CASE("comms: a set out of range or invalid is refused at the door, never st
     CHECK(config.pending() == Pending::None);
     CHECK(link_text(link.last().bytes) ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"invalid\"}");
-    CHECK(int(settings.aircraft_type) == 1);
+    CHECK(int(settings.flown().aircraft_type) == 1);
 }
 
 TEST_CASE("comms: a set that fills the whole frame is staged to its last byte") {
@@ -251,6 +251,40 @@ TEST_CASE("comms: the holder leaving keeps a refused status push owed to the pho
     CHECK(link_text(link.last().bytes).find("\"command\":\"status\"") != std::string::npos);
 }
 
+TEST_CASE(
+    "comms: a status push waits for the status reply the link holds, so the phone reads it last") {
+    platform::host::Link link;
+    link.raise_link(1);
+    go::Settings settings = go::defaults();
+    go::SettingsStore store(settings, kTestActivation, kNoOwnTransponder, kNothingAboard);
+    ConfigService config(link, store);
+    config.set_flight_state(flight::FlightState::Airborne);
+    config.on_link_up(events::LinkUp{1, link.payload_bytes(), link.connection(1)});
+    link.hold_after(1);
+    link.serve();
+    config.on_rx(config_frame("{\"command\":\"get\"}"));
+    config.on_rx(config_frame("{\"command\":\"status\"}"));
+    REQUIRE(config.replying());
+    link.clear();
+
+    for (uint32_t now_ms = 10; now_ms <= 100; now_ms += 10) {
+        link.serve();
+        config.set_flight_state(flight::FlightState::Ground);
+        config.resume_replies(now_ms);
+        config.tick(now_ms);
+    }
+
+    std::vector<std::string> statuses;
+    for (const platform::host::Link::Frame& frame : link.sent)
+        if (link_text(frame.bytes).find("\"command\":\"status\"") != std::string::npos)
+            statuses.push_back(link_text(frame.bytes));
+    REQUIRE(statuses.size() == 2);
+    CHECK(statuses.front().find("\"flight\":\"airborne\"") != std::string::npos);
+    CHECK(statuses.back().find("\"flight\":\"ground\"") != std::string::npos);
+    CHECK_FALSE(config.status_push_due());
+    CHECK(config.link_drops() == 0);
+}
+
 TEST_CASE("comms: a set is refused on a critical cell, with the reason") {
     platform::host::Link link;
     link.raise_link(1);
@@ -269,7 +303,7 @@ TEST_CASE("comms: a set is refused on a critical cell, with the reason") {
     CHECK(config.pending() == Pending::None);
     CHECK(link_text(link.last().bytes).find("low_power") != std::string::npos);
     CHECK(link_text(link.last().bytes).find("\"acknowledge\":false") != std::string::npos);
-    CHECK(int(settings.aircraft_type) == 1);
+    CHECK(int(settings.flown().aircraft_type) == 1);
     CHECK_FALSE(config.settings_dirty());
 
     power::BatteryState charging{};
@@ -282,7 +316,7 @@ TEST_CASE("comms: a set is refused on a critical cell, with the reason") {
     config.on_rx(config_frame("{\"command\":\"set\",\"aircraft_type\":4}"));
     REQUIRE(config.pending() == Pending::Set);
     config.confirm();
-    CHECK(int(settings.aircraft_type) == 4);
+    CHECK(int(settings.flown().aircraft_type) == 4);
 }
 
 TEST_CASE("comms: a cell that falls while the prompt stands cancels the change") {
@@ -301,7 +335,7 @@ TEST_CASE("comms: a cell that falls while the prompt stands cancels the change")
     config.set_battery_state(low, power::PowerLevel::Flat);
     config.confirm();
     CHECK(config.pending() == Pending::None);
-    CHECK(int(settings.aircraft_type) == 1);
+    CHECK(int(settings.flown().aircraft_type) == 1);
     CHECK_FALSE(config.settings_dirty());
     CHECK(link_text(link.last().bytes).find("low_power") != std::string::npos);
 }

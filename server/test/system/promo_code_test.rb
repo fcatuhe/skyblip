@@ -7,8 +7,8 @@ class PromoCodeTest < ApplicationSystemTestCase
 
     within "#where" do
       assert_no_selector ".promo-code--copied"
-      click_button "5GO3A5DD"
-      assert_selector ".promo-code--copied", text: "copied"
+      click_button "5GO3A5DD", match: :first
+      assert_selector ".promo-code--copied", text: "copied", count: 1
     end
   end
 end

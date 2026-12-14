@@ -44,6 +44,7 @@ fr:
       bravo log: "Journal Bravo"
   promo_code:
     copy: "copier"
+    with: "avec le code"
     copied: "copié"
   tango:
     title: "skyBlip Tango"
@@ -115,6 +116,8 @@ fr:
     fast: "12 m/s, 23 kt"
     taxi: "dès 1,5 m/s"
     speed: "Vitesse sol"
+  alarm_screen:
+    alt: "La page radar pendant un avis de trafic : un aéronef converge par la droite, toujours sous le même angle, et le quart droit de l'écran clignote en noir une fois par seconde"
   advisory_ring:
     title: "L\u2019anneau d\u2019avis"
     description: "Vu de dessus et de côté, le volume autour de votre aéronef : 3 km horizontalement et 300 m au-dessus et en dessous, un cylindre aplati. Un aéronef à l\u2019intérieur déclenche un avis. Un aéronef au-delà de 3 km, un autre à plus de 300 m au-dessus et un autre au sol n\u2019en déclenchent pas."
@@ -124,9 +127,58 @@ fr:
     far: "trop loin"
     high: "trop haut"
     on_ground: "au sol"
+  solutions:
+    legacy: "historique"
+    air_to_air: "air-air"
+    ground_to_air: "sol-air"
+  who_sees_you:
+    title: "Qui voit qui avec skyBlip"
+    description: "Votre avion, au centre, en bleu, emporte skyBlip : un Go et un Bravo, qui ensemble reçoivent tout ce trafic et vous le montrent. La couleur d'un aéronef donne sa catégorie FFA : noir pour les équipements historiques, installés à bord : les transpondeurs. Bleu pour l'air-air, en direct entre aéronefs, avec un délai de moins d'une demi-seconde. Vert pour le sol-air, par un relais au sol, avec un délai de 2 à 10 secondes. À droite, les avions. Historiques, en noir : l'avion en Mode S seul, dont vous ne voyez que l'altitude, et l'avion en ADS-B, que vous voyez. La plupart des avions ont un transpondeur Mode S, que le Bravo capte : vous voyez leur altitude seule. Air-air, en bleu : l'avion qui émet en ADS-B et échange aussi en ADS-L avec vous, et l'avion équipé d'un Go, en ADS-L dans les deux sens, avec en plus son Mode S. Sol-air, en vert : l'avion équipé d'une application connectée, par exemple SafeSky, qui passe par le réseau mobile et une antenne 4G. Son Mode S vous donne son altitude. À gauche, les solutions air-air d'aujourd'hui, en bleu : les planeurs, monoplaces et biplaces, en FLARM, que le Go reçoit en direct, et en OGN, puis les ULM et le vol libre : ULM pendulaires, motorisés, parapentes et deltas sans moteur, tous en FANET. Tous ces aéronefs sont tournés vers votre avion. Les signaux FLARM, OGN et FANET sont captés par une station OGN au sol. Pour les trois, le passage à l'ADS-L, dans les deux sens, est prévu avec l'Issue 3, dont un premier projet est attendu début 2027. Au sol, l'antenne 4G, les récepteurs et la station sol ADS-L skyPost, en conception, sont reliés par fibre optique, sous terre, aux serveurs de la base de trafic en ligne, en quasi temps réel. La station capte aussi le Remote ID des modèles réduits et des drones, que vous ne voyez qu'à travers son relais, en sol-air. Elle vous relaie par radio en ADS-L le trafic, les informations de vol et la météo. Un trafic relayé de plus de 10 secondes n'est ni retransmis ni affiché. C'est utile aux abords des aéroclubs et des terrains d'aéromodélisme."
+    gliders: "Planeurs"
+    free_flight: ["ULM et", "vol libre"]
+    model_aircraft: ["Aéromodélisme", "et drones"]
+    aeroplanes: "Avions"
+    delay: "délai"
+    air_to_air_delay: "< 0,5 s"
+    ground_to_air_delay: "2 à 10 s"
+    servers: "serveurs"
+    legend:
+      radio: "direct par radio"
+      altitude: "altitude seule"
+      adsl: "ADS-L dans les deux sens"
+      planned: "prévu, Issue 3"
+  radio_or_network:
+    air:
+      title: "Air-air"
+      description: "Par radio, d'aéronef à aéronef. Aujourd'hui, FLARM et ADS-L sont séparés. Avec l'Issue 3 de l'ADS-L, dont un premier projet est attendu début 2027, les boîtiers FLARM devraient recevoir l'ADS-L : avions, ULM, parapentes et planeurs se verraient alors tous en direct, sans rien entre eux. Cela marche loin de toute antenne, sans réseau mobile ni abonnement. En ADS-L, d'aéronef à aéronef, le délai est de moins d'une demi-seconde."
+      target: "cible Issue 3 :"
+      interoperable: "tous interopérables"
+      flarm_compatible: "FLARM compatible ADS-L"
+      far: "loin de toute antenne"
+      no_network: "sans réseau mobile ni abonnement"
+      delay: "délai < 0,5 s"
+      delay_source: "ADS-L, d'aéronef à aéronef"
+    ground:
+      title: "Sol-air"
+      description: "Une application sur le téléphone, dans le cockpit, passe par toute une chaîne : une antenne 4G ou 5G, le réseau de l'opérateur, internet, des serveurs et une base de trafic en ligne, puis le même chemin en sens inverse jusqu'au téléphone de l'autre avion. Une station sol échange par une liaison internet avec la même base, dans les deux sens. Par radio, sans téléphone, elle reçoit l'ADS-L d'un avion qui émet en ADS-L, en orange, et lui relaie le trafic de la base en ADS-L. Par la station ou par internet, le délai est de 2 à 10 secondes. Une position de plus de 10 secondes n'est ni retransmise ni affichée."
+      database: ["base de trafic", "en ligne"]
+      servers: "serveurs"
+      internet: "internet"
+      operator: "opérateur"
+      mast: "antenne 4G/5G"
+      phone: "téléphone"
+      station: "station sol"
+      delay: "délai 2 à 10 s"
+      delay_source: "par la station ou par internet"
+  to_your_app:
+    title: "Tout le trafic, réuni par skyBlip, vers votre application"
+    description: "Au centre, skyBlip : un Go et un Bravo, qui ensemble reçoivent tout le trafic autour de vous. Les planeurs en FLARM, que le Go reçoit. Les ULM et les parapentes en ADS-L, dans les deux sens. Les avions en ADS-B, que le Bravo reçoit. Les avions équipés d'un Go, en ADS-L dans les deux sens. La station sol skyPost, en conception, qui relaie en ADS-L le trafic, les informations de vol et la météo. Le Go envoie tout ce trafic en Bluetooth à l'application de navigation du pilote sur sa tablette : par exemple SDVFR Next, comme ici, ou SkyDemon, EasyVFR et d'autres."
+    image_alt: "SDVFR Next sur la tablette : la carte avec le trafic reçu du Go, chaque aéronef accompagné de son indicatif."
+    example: "exemple\u00A0: SDVFR Next"
   settings:
     aircraft_type: "Type d\u2019aéronef"
     callsign: "Indicatif"
+    callsign_hint: "Les autres pilotes le voient à côté de votre plot\u00a0: mettez le nom qu\u2019ils entendent à la radio. C\u2019est en général l\u2019immatriculation, l\u2019indicatif radio F-J d\u2019un ULM plutôt que son numéro d\u2019identification, votre numéro de concours en planeur, ou un nom court de votre choix en parapente ou en delta."
     aircraft_address: "Adresse ADS-B"
     aircraft_address_hints:
       go: "L\u2019adresse de votre transpondeur, comme 3C6586. Le Go émet sous cette adresse. Laissez vide sans transpondeur."
@@ -151,6 +203,7 @@ fr:
       radar: "skyBlip Go, ADS-L et FLARM : la page radar, trois aéronefs autour de vous, chacun avec sa trajectoire sur une minute"
       bravo: "skyBlip Bravo : le Seeed SenseCAP MeshTracker X1, un boîtier noir au format carte qui reçoit l'ADS-B 1090 MHz"
       tango: "skyBlip Tango : un skyBlip Go et un Seeed SenseCAP MeshTracker X1 côte à côte. Associés, ils réunissent l'ADS-B, l'ADS-L et le FLARM sur un radar"
+      et-voila: "skyBlip en deux clics : 1, un panier pour acheter le boîtier. 2, un ordinateur relié au boîtier pour installer skyBlip. Et voilà ! À côté, le skyBlip Go"
   llms:
     intro: "skyBlip est open source, sans abonnement et sans compte. Les liens ci-dessous mènent à la version Markdown de chaque page. Chaque page de skyblip.eu répond en Markdown à son adresse suivie de `.md`, ou à une requête qui accepte `text/markdown`. Une page pas encore traduite figure ici en anglais. [llms-full.txt](%{full}) réunit toutes ces pages dans un seul fichier, et [feed.atom](%{feed}) les liste par date de dernière modification. Le serveur MCP de skyBlip, %{mcp}, liste, cherche et lit les mêmes pages, sans compte."
     full_intro: "Toutes les pages de skyblip.eu en français, l'une après l'autre, chacune sous son adresse. Une page pas encore traduite y figure en anglais."

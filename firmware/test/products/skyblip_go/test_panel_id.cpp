@@ -47,3 +47,20 @@ TEST_CASE("panel: a panel that answered nothing leaves the key out") {
     CHECK(frame.find("\"command\":\"update\"") != std::string::npos);
     CHECK(frame.find("\"panel\"") == std::string::npos);
 }
+
+TEST_CASE(
+    "panel: a Go whose panel fades unpowered starts on the held drive, and one that does not on "
+    "the standard") {
+    Rig cafe;
+    cafe.platform.chips().epd.panel_id = {
+        {0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00},
+        {0xCA, 0xFE, 0x00, 0x16, 0x81, 0x00, 0x67, 0x01, 0x00, 0x8E},
+        true};
+    REQUIRE(cafe.setup() == Status::Ok);
+    CHECK(cafe.product.settings().panel_drive == ports::PanelDrive::Held);
+
+    Rig listed;
+    listed.platform.chips().epd.panel_id = parts::panels::kGdeh0154D67Syx2118;
+    REQUIRE(listed.setup() == Status::Ok);
+    CHECK(listed.product.settings().panel_drive == ports::PanelDrive::Standard);
+}

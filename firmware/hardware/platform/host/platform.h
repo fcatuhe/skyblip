@@ -258,6 +258,7 @@ class Platform {
         if (bus == io::BusId::Epd) return chips_.epd;
         return chips_.radio;
     }
+    io::HalfDuplexSpi& half_duplex(io::BusId) { return chips_.epd; }
     io::Uart& uart(io::BusId) { return chips_.gnss; }
     io::UartRate& uart_rate(io::BusId) { return gnss_rate_; }
     void retune_gnss_port(bool on) { gnss_rate_.retunes = on; }

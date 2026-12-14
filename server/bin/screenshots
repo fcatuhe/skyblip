@@ -138,14 +138,37 @@ class Device {
     return this;
   }
 
-  openAircraftRow(row) {
+  openSetupRow(row) {
+    this.openMenu(PAGE.Radar, RADAR_MENU.Setup).press();
+    for (let step = 0; step < row; step++) this.tap();
+    return this;
+  }
+
+  openAircraftList(row = 0) {
     this.openMenu(PAGE.Radar, RADAR_MENU.Aircraft).press();
     for (let step = 0; step < row; step++) this.tap();
     return this;
   }
 
+  openEditorRow(row, inUse = 0) {
+    this.openAircraftList(inUse).press();
+    for (let step = 0; step < row; step++) this.tap();
+    return this;
+  }
+
+  addAircraft(count) {
+    this.openAircraftList(count).press().tap().press();
+    return this.closeMenu();
+  }
+
+  useAircraft(row) {
+    this.openAircraftList(row).press();
+    if (this.sim.menuOpen()) throw new Error(`USE on row ${row} left the menu open`);
+    return this;
+  }
+
   plotToScale() {
-    return this.openMenu(PAGE.Radar, RADAR_MENU.Plot).press().closeMenu();
+    return this.openSetupRow(SETUP_MENU.Plot).press().closeMenu();
   }
 
   frame() {
@@ -229,6 +252,29 @@ function setCallsign(device, callsign) {
 function namedAndFlying(device) {
   return flying(setCallsign(device, OWN_CALLSIGN));
 }
+
+function allowed(device, command) {
+  device.sim.sendConfig({ command: "set", ...command });
+  device.run(PROMPT_MS);
+  if (!device.sim.prompt()) throw new Error(`${JSON.stringify(command)} never reached the glass`);
+  device.allow();
+  if (device.sim.prompt()) throw new Error("the press did not answer the prompt");
+  return device;
+}
+
+function fleet(device, aircraft) {
+  aircraft.forEach((fields, index) => {
+    if (index > 0) device.addAircraft(index);
+    allowed(device, fields);
+  });
+  return device;
+}
+
+const CLUB_FLEET = [
+  { callsign: "D-EFLY", aircraft_address: 0x3c4a21, flarm_id: 0xdd4a21 },
+  { callsign: "F-JXYZ", aircraft_type: 6, aircraft_address: 0x39c2e5 },
+  { callsign: "D-KABC", aircraft_type: 4, flarm_id: 0xdd8b10 }
+];
 const CRUISE = { kt: 95, ft: 3911, track: 0, fpm: 0, dps: 0 };
 const PPS_LOST_SHOWN_MS = 15_000;
 const OWN_TRANSPONDER = "paired_own_transponder.json";
@@ -286,7 +332,8 @@ const menuSource = firmwareSource("products", "skyblip_go", "pages", "menu.cpp")
 const PAGE = pagesOf(pageHeader);
 const RADAR_MENU = menuRowsOf(menuSource, "kRadarMenuRows");
 const NEARBY_MENU = menuRowsOf(menuSource, "kNearbyMenuRows");
-const AIRCRAFT_MENU = menuRowsOf(menuSource, "kAircraftMenuRows");
+const SETUP_MENU = menuRowsOf(menuSource, "kSetupMenuRows");
+const EDITOR_MENU = menuRowsOf(menuSource, "kAircraftEditorRows");
 const WALKED_PAGES = Number(
   inside(pageHeader, /constexpr int kWalkedPages = (\d+);/, "kWalkedPages")
 );
@@ -383,15 +430,26 @@ const scenes = [
     page: PAGE.Radar,
     menu: true,
     scenario: OWN_TRANSPONDER,
-    shot: device =>
-      device.run(BRAVO_NAMES_MS).tap().openMenu(PAGE.Radar, RADAR_MENU.Aircraft).press()
+    shot: device => device.run(BRAVO_NAMES_MS).tap().openEditorRow(EDITOR_MENU.Detected)
+  },
+  {
+    name: "aircraft-use",
+    page: PAGE.Radar,
+    scenario: OWN_TRANSPONDER,
+    shot(device) {
+      fleet(device, [
+        { callsign: "D-EFLY", aircraft_address: 3951137 },
+        { callsign: "F-JXYZ", aircraft_type: 6 }
+      ]);
+      return device.run(BRAVO_NAMES_MS);
+    }
   },
   {
     name: "aircraft-in-flight",
     page: PAGE.Radar,
     menu: true,
     scenario: "paired_quiet_sky.json",
-    shot: device => device.run(20_000).openMenu(PAGE.Radar, RADAR_MENU.Aircraft).press()
+    shot: device => device.run(20_000).openEditorRow(EDITOR_MENU.Detected)
   },
   {
     name: "nearby",
@@ -434,11 +492,37 @@ const scenes = [
       setCallsign(device, OWN_CALLSIGN).fly(CRUISE).run(20_000).openMenu(PAGE.Radar)
   },
   {
-    name: "menu-power",
+    name: "menu-setup",
     page: PAGE.Radar,
     menu: true,
     shot: device =>
-      setCallsign(device, OWN_CALLSIGN).fly(CRUISE).run(20_000).openMenu(PAGE.Radar, RADAR_MENU.Power)
+      setCallsign(device, OWN_CALLSIGN).fly(CRUISE).run(20_000).openSetupRow(SETUP_MENU.Power)
+  },
+  {
+    name: "menu-aircraft",
+    page: PAGE.Radar,
+    menu: true,
+    shot: device =>
+      fleet(device.fly({ ...CRUISE, kt: 0 }).run(GROUND_MS), CLUB_FLEET)
+        .useAircraft(1)
+        .openAircraftList()
+  },
+  {
+    name: "aircraft-editor",
+    page: PAGE.Radar,
+    menu: true,
+    shot: device =>
+      fleet(device.fly({ ...CRUISE, kt: 0 }).run(GROUND_MS), CLUB_FLEET.slice(0, 2))
+        .useAircraft(0)
+        .openEditorRow(EDITOR_MENU.AircraftType)
+  },
+  {
+    name: "radar-ground",
+    page: PAGE.Radar,
+    shot: device =>
+      fleet(device.fly({ ...CRUISE, kt: 0 }).run(GROUND_MS), CLUB_FLEET.slice(0, 2))
+        .useAircraft(0)
+        .run(GROUND_MS)
   },
   {
     name: "menu-callsign",
@@ -446,7 +530,7 @@ const scenes = [
     menu: true,
     shot(device) {
       setCallsign(device, OWN_CALLSIGN);
-      device.openAircraftRow(AIRCRAFT_MENU.Callsign).press();
+      device.openEditorRow(EDITOR_MENU.Callsign).press();
       return device.press().press();
     }
   },
@@ -456,7 +540,7 @@ const scenes = [
     menu: true,
     shot(device) {
       setCallsign(device, OWN_CALLSIGN);
-      device.openAircraftRow(AIRCRAFT_MENU.Callsign).press();
+      device.openEditorRow(EDITOR_MENU.Callsign).press();
       for (let roll = 0; roll < 18; roll++) device.tap();
       return device;
     }
@@ -467,7 +551,7 @@ const scenes = [
     menu: true,
     shot(device) {
       setCallsign(device, OWN_CALLSIGN);
-      device.openAircraftRow(AIRCRAFT_MENU.Callsign).press();
+      device.openEditorRow(EDITOR_MENU.Callsign).press();
       for (let roll = 0; roll < 18; roll++) device.tap();
       return device.press();
     }
@@ -552,7 +636,7 @@ const scenes = [
     shot(device) {
       device.sim.setExternalPower(1);
       device.fly({ ...CRUISE, kt: 0 }).run(GROUND_MS);
-      device.openMenu(PAGE.Radar, RADAR_MENU.Power).press().closeMenu();
+      device.openSetupRow(SETUP_MENU.Power).press().closeMenu();
       device.sim.setExternalPower(0);
       device.run(90_000);
     }

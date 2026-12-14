@@ -50,11 +50,11 @@ class McpTest < ActionDispatch::IntegrationTest
 
   test "search_pages finds the page on a question, and get_page reads it whole" do
     found = JSON.parse(call_tool("search_pages", { query: "SkyDemon Bluetooth" })).first
-    assert_equal "https://skyblip.eu/phone", found["url"]
+    assert_equal "https://skyblip.eu/navigation-apps", found["url"]
     assert_match(/SkyDemon/, found["excerpt"])
 
     page = call_tool("get_page", { url: found["url"] })
-    assert page.start_with?("Source: https://skyblip.eu/phone\n\n")
+    assert page.start_with?("Source: https://skyblip.eu/navigation-apps\n\n")
     assert_includes page, "\n# "
   end
 
@@ -69,6 +69,18 @@ class McpTest < ActionDispatch::IntegrationTest
       assert response.parsed_body.dig("result", "isError"), url
     end
     assert_not Event.exists?(name: "error.reported")
+  end
+
+  test "an agent gets 300 calls a minute, then a 429 that says when to come back" do
+    300.times do
+      mcp "ping"
+      assert_response :success
+    end
+
+    mcp "ping"
+
+    assert_response :too_many_requests
+    assert_equal "60", response.headers["Retry-After"]
   end
 
   private

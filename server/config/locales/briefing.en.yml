@@ -17,14 +17,12 @@ en:
       language: Language
       support_code: Support code
       support_code_hint: "When you ask for help, give this code. It lets us read what happened between this browser and your devices: connections, refusals, installs and errors. It holds nothing you typed."
-      software: "Software"
-      development_builds: "Offer development builds"
-      development_builds_hint: "Setup lists them under the latest release, which stays chosen. They are untested, for testing skyBlip."
-      every_build: "See every build on GitHub."
     devices:
       attention: Needs attention
       paired: Paired with this Go
-      no_bluetooth_title: Open this on Android or a computer
+      no_bluetooth_title:
+        phone: Open this on Android or a computer
+        computer: Open this in Chrome or Edge
       no_bluetooth_tools: The simulator and the ownship editor work here.
       title: Your devices
       first_title: Your skyBlip
@@ -63,20 +61,31 @@ en:
       settings: Settings
       firmware: Firmware
       update: Update
+      device: "Device"
     settings:
+      setup: "Setup"
+      plot: "Plot"
+      plot_hint: "All keeps every aircraft on the screen: one beyond the range sits on the band around the ring, on its bearing. To scale leaves out aircraft beyond the edges of the screen."
+      plot_names:
+        all: "All"
+        to_scale: "To scale"
+      mode_s: "Mode S"
+      mode_s_hint: "Shows Mode S altitudes on Go's radar and Nearby page. A compatible navigation app still receives Mode S traffic when this is off."
       aircraft: Aircraft
-      device: On the device
       units: Units
       unit_names:
         nautical: "NM, kt"
         metric: "km, km/h"
-      panel_drive: "Screen refresh"
-      panel_drive_hint: "For testing a screen that fades, on beta units."
+      panel_drive: "Screen"
+      panel_drive_hint: "Choose Constantly powered if the picture fades or blinks after each update."
       panel_drive_names:
         standard: "Standard"
-        held: "Panel kept powered"
-        reink: "Re-ink on every refresh"
-        full: "Full refresh every 12"
+        held: "Constantly powered"
+      power_switch: "Power"
+      power_switch_hint: "With Cable, the device starts when USB power comes on, and switches off five minutes after it goes, unless in flight."
+      power_switch_names:
+        button: "Button"
+        cable: "Cable, with the master switch"
       alarm: Alarm
       alarm_names:
         "off": "Off"
@@ -87,12 +96,38 @@ en:
       bravo_alarm_names:
         soft: Bravo soft + visual
         loud: Bravo loud + visual
-      save: Save
+      save: Apply
       reset: Back to defaults
       heard_setting: Setting
       heard_now: Now
       heard_from: From Bravo
-      use_flarm: Use this ID
+    aircraft:
+      in_use: "In use"
+      use: "Use"
+      use_named: "Use %{name}"
+      edit: "Edit"
+      editing: "Edit %{name}"
+      save: "Apply"
+      cancel: "Cancel"
+      delete: "Delete"
+      delete_in_use: "Deleting %{name} puts %{next} in use."
+      add: "Add an aircraft"
+      add_heard: "Add it and use it"
+      use_flarm: "Use this ID"
+      new: "New aircraft"
+      no_address: "No ADS-B address"
+      now_using: "The Go now uses %{name}."
+      changed_on_device: "The aircraft list changed on the Go. Check it, then try again."
+      full: "The Go keeps %{count} aircraft, its most. Delete one to add another."
+      full_heard: "The Go already keeps 8 aircraft. Delete one to add this one."
+      set_by_go: "Your paired Go sets it to the address of the aircraft it uses."
+      update_for_list: "A firmware update lets the Go keep several aircraft and switch between them."
+      stored:
+        one: "1 stored"
+        other: "%{count} stored"
+    diagnostics:
+      title: "Diagnostics"
+      row: "Capture, report, terminal"
     capture:
       title: Diagnostics capture
       profile: Profile
@@ -101,6 +136,7 @@ en:
         power_run: Power run
         flight_run: Flight run
         mode_s: Mode S
+        screen: "Screen test"
       hint: "Full records all types of data. Power run records power use and duty cycle. Flight run records the same data with the flight timer running. The device asks for a press before it starts, and records on its own until you stop it."
       hint_mode_s: "Mode S records the level of each 1090 MHz frame with the distance of the aircraft that sent it when ADS-B places it, and runs on through the flight: arm it on the ground before you take off."
       arm: Arm
@@ -120,9 +156,75 @@ en:
       fetching: "Reading the capture: %{at} of %{total} records."
       uploading: Sending the capture.
       sent: "Sent. Give your support code %{code} when you write to us."
+      kept: "The screen test reached skyBlip. Answer every way, then send your answers."
       empty: The device holds no capture.
       not_sent: "The capture could not be sent: %{detail}. Try again later."
       not_read: "The capture could not be read off the device (%{detail}). Try again."
+      screen_running: "The screen test runs, started %{since}. Keep the device still."
+    screen_test:
+      title: "Screen test"
+      row: "Ways to drive black"
+      back: "Back to diagnostics"
+      hint: "The screen test checks how the screen holds black. First the device reads the screen's settings. The screen flashes black and white for about 40 seconds. This is expected. Then the device drives a black block several ways, 20 refreshes each. For each way, watch the screen from its first refresh. When it shows 20 and PRESS, answer the questions for that way here, then press the button on the device for the next way. When the device ends the test, this page sends it to skyBlip with the answers you gave, so nothing is lost if the page closes. It records no position and no traffic."
+      start: "Start the screen test"
+      stop: "Stop the screen test"
+      stop_capture: "Stop the capture"
+      next:
+        start: "Start the test, then press the button on the device to allow it."
+        confirm_start: "Press the button on the device to start the test."
+        confirm_stop: "Press the button on the device to stop the test."
+        wait: "The device is reading the screen's settings. The screen flashes black and white for about 40 seconds. This is expected. Keep the device still."
+        other: "A capture is running on the device. Stop it, then start the screen test."
+        watch: "On the screen now: %{way}. Watch it from the first refresh. When the screen shows 20 and PRESS, answer below."
+        press: "Once the screen shows PRESS, press the button on the device for the next way, %{following}."
+        press_end: "Once the screen shows PRESS, press the button on the device to end the test. Then send it below."
+        answer: "The screen test is done. Answer every way, then send it."
+        send: "The screen test is done. Send it."
+        sent: "The screen test is sent."
+        stopped_answer: "The screen test stopped at %{way}. Answer the ways it showed, then send it."
+        stopped_send: "The screen test stopped at %{way}. Send it."
+        stopped_before: "The screen test stopped before the first way. Send it."
+      ways:
+        reink: "Every refresh re-inks every pixel."
+        reink5: "Every 5th refresh re-inks every pixel."
+      under_way:
+        watch: "Answer once the screen shows 20 and PRESS."
+      questions:
+        first: "At the first refreshes, the block"
+        trend: "Over the 20 refreshes, the block"
+        score: "At 20, the block"
+        numbers: "The numbers"
+        white: "The white around the block"
+        reference: "The small square, never refreshed, compared with the block"
+        note: "What else did you see? (optional)"
+      answers:
+        first:
+          black: "Black"
+          grey: "Even grey"
+          gradient: "Grey gradient (darker on one side)"
+          faint: "Faint"
+        trend:
+          darker: "Got darker"
+          same: "Stayed the same"
+          lighter: "Got lighter"
+        score:
+          black: "Black"
+          grey: "Grey"
+          gone: "Gone"
+        numbers:
+          same: "As black as the block"
+          greyer: "Greyer"
+          missing: "Missing"
+        white:
+          clean: "Clean white"
+          grey: "Grey"
+          patterned: "Patterned (checkerboard, dots)"
+        reference:
+          same: "As black"
+          lighter: "Lighter"
+          darker: "Darker"
+      send: "Send the screen test"
+      send_hint: "Answer the questions of each way, then send your answers. It holds no position and no traffic. We keep it %{run}, then delete it."
     report:
       title: Send a report
       hint: "Sends the device's counters to skyBlip, with no position and no address. Use it when the device misbehaves."
@@ -131,7 +233,8 @@ en:
       not_sent: "The report waits in this browser and leaves once it is online. Your support code is %{code}."
     browsers:
       title: Trusted browsers
-      hint: "These browsers can change the device's settings and start updates without a button press on the device. A browser joins the list when you press to allow its first save or update."
+      hint: "These browsers can change the device's settings and start updates without a button press on the device. A browser joins the list when you press to allow its first change or update."
+      untrusted: "This browser is not on the list yet. It joins when you press to allow its first change or update."
       this_browser: this browser
       unnamed: A browser with no name
       forget: Forget
@@ -146,9 +249,42 @@ en:
       release: Release notes and the .uf2
       changes: What changed since your version
       recovery: Firmware will not take?
-      recovery_hint: "Without Bluetooth: plug the device into a computer and press RESET twice within half a second. It shows up as a USB drive named TECHOBOOT: drop the .uf2 file of a release on it."
+      recovery_hints:
+        go: "Without Bluetooth: plug the device into a computer and press RESET twice within half a second. It shows up as a USB drive named TECHOBOOT: drop the .uf2 file of a release on it."
+        bravo: "Without Bluetooth: unplug the device, hold its button, plug it into a computer, and release once the LED above the button turns white. It shows up as a USB drive named X1: drop the .uf2 file of a release on it."
       recover: Restart into the USB drive
       report_received_html: "skyBlip received the details of this failure. If you write to us, tell us what you did and give your support code %{code}."
+    channel:
+      title: "Firmware channel"
+      back: "Back to firmware"
+      row: "Channel"
+      choice: "Channel"
+      names:
+        release: "Release"
+        beta: "Beta"
+        development: "Development"
+      hints:
+        release: "Tested builds, for flying."
+        beta: "The next release, early. Tell us what looks wrong."
+        development: "Every change on main, untested. For testing skyBlip."
+      runs: "Runs %{version}"
+      bootloaders:
+        production: "Production bootloader"
+        development: "Development bootloader"
+      says:
+        current: "Up to date on %{channel}."
+        update: "The Firmware page offers %{offer}."
+        hop: "Two installs: %{offer} first, then %{target}. The Firmware page offers them in turn."
+        cable: "Development builds need the development bootloader, which goes on once by USB cable. The USB install guides you step by step, and it puts the newest development build on too. After it, updates and channel switches go over Bluetooth again."
+        wait: "This device runs a build newer than %{target}, and its production bootloader refuses older firmware. It moves to %{channel} with the next release. To switch now, the USB install guides you step by step."
+        none: "No build of this channel is published yet."
+      by_cable: "%{name} · USB install first"
+      kept: "This browser keeps the choice until the device runs firmware that stores it."
+      to_firmware: "Go to Firmware"
+      to_cable: "Install by USB cable"
+      to_cable_release: "Install Release by USB cable"
+      production_html: "This device has the development bootloader, which takes every channel over Bluetooth. To return to the production bootloader, %{link}. The USB install guides you step by step."
+      production_link: "install Release by USB cable"
     terminal:
       title: Terminal
       row: Every Bluetooth frame
@@ -187,8 +323,10 @@ en:
       connect_running: Connect it over Bluetooth
       no_device: "No Go or Bravo yet?"
       see_hardware: See the hardware and prices
+      downgraded_bootloader_html: "Upgrade it back in another tab with Vlad Belayev's %{flasher}. Connect the X1, choose <strong>Upgrade</strong> (Bootloader 2.6.0, SoftDevice 7.3.0) and untick <strong>Install SoftRF afterwards</strong>."
+      downgraded_bootloader_back: "Then come back here and choose the X1 drive again to continue the skyBlip install."
       drive: "%{name} restarted as a USB drive named %{drive}. Choose that drive in the next window, then let Briefing save to it."
-      drive_by_hand: "If it shows a USB drive named %{drive}, choose it. If not, start its installer by hand first:"
+      drive_softrf: "Your device runs SoftRF, so Briefing cannot start its installer. Follow the steps for your model first, then choose the USB drive named %{drive}:"
       drive_ready: "%{name} shows a USB drive named %{drive}. Choose that drive in the next window, then let Briefing save to it."
       drive_gesture: "Start the installer of %{name} by hand, then choose the USB drive named %{drive} in the next window:"
       or: " or "
@@ -209,6 +347,7 @@ en:
       resumed: "skyBlip is installed on %{name}. Connect it from this phone to finish the setup."
       resumed_no_bluetooth: "skyBlip is installed on %{name}, but this browser cannot connect over Bluetooth. Open this page in Chrome on an Android phone, or on a computer with Bluetooth."
       another: "Install another device"
+      install_again: "Install again"
       handoff:
         use_phone: "Continue on an Android phone"
         activation: "Briefing disconnected this browser. Scan this code with an Android phone, open the link in Chrome, and connect to your Go."
@@ -233,7 +372,7 @@ en:
       guide_go: New to the Go? Read its first steps.
       guide_bravo: New to Bravo? Read its first steps.
       try_again: Try again
-      save: Save
+      save: Apply
       later: Later
       done: Done
       set_now: Set them now
@@ -254,7 +393,8 @@ en:
       port_busy_linux: "Another program is using the device, or Linux does not let this browser open it. Close any program using it. If none is, run sudo usermod -aG dialout $USER in a terminal (the group is uucp on Arch Linux), log out and back in, then click Install again."
       other_board: "This board does not run skyBlip. skyBlip runs on a LilyGO T-Echo or T-Echo Plus, and on a Seeed MeshTracker X1."
       not_drive: "That is not the drive. Choose the drive named TECHOBOOT or X1."
-      other_softdevice: "skyBlip does not start on this bootloader. It is not the factory one, as on an X1 that ran SoftRF. Put the factory bootloader back as the maker's guide shows, then choose the drive again. The drive reports SoftDevice"
+      downgraded_bootloader: "skyBlip cannot start on this bootloader, which was downgraded to install SoftRF."
+      other_softdevice: "skyBlip does not start on this bootloader, which is not the factory one. Put the factory bootloader back as the maker's guide shows, then choose the drive again. The drive reports SoftDevice"
       drive_closed: "No drive was selected. If it is missing, follow the instructions below to put your device back into USB install mode."
       drive_denied: "Briefing needs permission to save to the drive. Choose it again, and click Allow or Save changes."
       drive_failed: "The drive could not be opened:"
@@ -266,8 +406,9 @@ en:
       image_no_room: "The image leaves no room for this browser's key, so the device will ask for its presses."
       write_failed: "The drive refused the file. Unplug the device, plug it back in, then try again:"
       not_verified: "Briefing could not confirm the new firmware. Check that you chose the right device, then try again."
+      not_listed: "Not in the list? Wait a few seconds, then connect again. If it is still missing, its new firmware did not start. Install it again over USB."
       failed: "Something failed:"
-      save_dropped: "The connection dropped before the device saved. Nothing changed. Set the aircraft later, on the device's page."
+      save_dropped: "The connection dropped before the device applied it. Nothing changed. Set the aircraft later, on the device's page."
     tango:
       title_go: Bravo
       title_bravo: Go
@@ -312,7 +453,7 @@ en:
       refused: "The device refused:"
     glass:
       lamp: The LED above the button blinks green fast.
-      remembers: "Allowing it also adds this browser to the trusted list. Future saves and updates need no button press. You can forget the browser from this page."
+      remembers: "Allowing it also adds this browser to the trusted list. Future changes and updates need no button press. You can forget the browser from this page."
     figures:
       go_reset: "A skyBlip Go seen from the front, an arrow on its left side pointing at RESET, the upper of its two side buttons."
       reset_twice: RESET, twice
@@ -365,6 +506,7 @@ en:
         unknown: No GPS fix yet
       track:
         development: development
+        beta: "beta"
       running: "%{version}, %{track}"
       firmware_current: up to date
       firmware_out: "%{version} is out"
@@ -372,11 +514,12 @@ en:
       motion_sensor_needs: the motion sensor needs its firmware
       motion_sensor_banner: "The motion sensor has no firmware, so the slip ball is off. Your device is running %{running}."
       save_count:
-        one: Save 1 change
-        other: "Save %{count} changes"
+        one: Apply 1 change
+        other: "Apply %{count} changes"
       default: "Default: %{value}"
       heard: "Bravo hears %{aircraft}."
       heard_same: "Bravo hears %{aircraft}, as set."
+      aircraft: "Aircraft"
       use_heard:
         one: Use this value
         other: Use these values
@@ -459,12 +602,16 @@ en:
       imu_writing: The device is writing the motion sensor firmware. This takes up to a minute. Leave it on.
       not_activated: Not activated yet. It neither transmits nor receives.
       recovering: "The device is now a USB drive named TECHOBOOT. If its glass reads PUSH THE BUTTON TO START IT, press once. Drop the .uf2 file on it, or press RESET to go back to skyBlip. Nothing transmits meanwhile."
+      recovering_bravo: "The device is now a USB drive named X1, and the LED above its button is white. Drop the .uf2 file on it. Nothing transmits meanwhile."
     set_notices:
-      saved: Saved on the device.
-      in_flight: The device is in flight. Nothing changed. Save once it has landed.
+      aircraft_changed: "The aircraft list changed on the Go since this page read it. Nothing changed. Check the list, then try again."
+      aircraft_full: "The Go already keeps 8 aircraft. Nothing changed. Delete one first."
+      aircraft_taken: "Another stored aircraft already has this ADS-B address. Nothing changed."
+      saved: Applied on the device.
+      in_flight: The device is in flight. Nothing changed. Apply once it has landed.
       low_power: The battery is too low to store settings. Charge it first.
       expired: Nobody pressed within thirty seconds. Nothing changed.
-      timeout: The device did not say whether it saved. Check the settings it reads back before you save again.
+      timeout: The device did not say whether it applied the changes. Check the settings it reads back before you apply again.
       cancelled: Refused on the device. Nothing changed.
       refused_on_device: Refused on the device. Nothing changed.
       prompt_pending: The device is already asking a question. Answer it or wait thirty seconds.
@@ -484,6 +631,9 @@ en:
       cancelled: Refused on the device. Nothing changed.
       refused_on_device: Refused on the device. Nothing changed.
       prompt_pending: The device is already asking a question. Answer it or wait thirty seconds.
+      screen_test_armed: "The screen test runs. Keep the device still. At the 20th refresh of each way, the screen holds the block until you press the button."
+      alarm: "An alarm stands on the device. Dismiss it, then start the screen test again."
+      out_of_range: This firmware cannot run that capture. Update it, then try again.
     browsers_notices:
       invalid: The device could not identify which browser to forget. Reload the page and try again.
       unknown_browser: The device no longer trusts that browser.

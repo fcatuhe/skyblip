@@ -30,6 +30,10 @@ class OAuth::Authorization
 
   def refused_url = answer(**refusal.to_h)
 
+  def redirects_refusal_for?(user)
+    OAuth::Client.loopback?(URI.parse(redirect_uri)) || client.grants.exists?(user:)
+  end
+
   def approved_url(session)
     grant = OAuth::Grant.approve(session:, client:)
 

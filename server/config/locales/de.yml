@@ -44,6 +44,7 @@ de:
       bravo log: "Bravo-Protokoll"
   promo_code:
     copy: "kopieren"
+    with: "mit Code"
     copied: "kopiert"
   tango:
     title: "skyBlip Tango"
@@ -115,6 +116,8 @@ de:
     fast: "12 m/s, 23 kt"
     taxi: "ab 1,5 m/s"
     speed: "Geschwindigkeit über Grund"
+  alarm_screen:
+    alt: "Radar bei einem Verkehrshinweis: Ein Luftfahrzeug nähert sich von rechts unter gleichbleibendem Winkel, und das rechte Viertel des Displays blinkt einmal pro Sekunde schwarz."
   advisory_ring:
     title: "Der Hinweisbereich"
     description: "Von oben und von der Seite: Der Bereich um Ihr Luftfahrzeug umfasst 3 km horizontal und 300 m darüber und darunter. Er bildet einen flachen Zylinder. Ein Luftfahrzeug darin löst einen Verkehrshinweis aus. Ein Luftfahrzeug jenseits von 3 km, mehr als 300 m darüber oder am Boden löst keinen aus."
@@ -124,9 +127,58 @@ de:
     far: "zu weit entfernt"
     high: "zu hoch"
     on_ground: "am Boden"
+  solutions:
+    legacy: "herkömmlich"
+    air_to_air: "Luft-Luft"
+    ground_to_air: "Boden-Luft"
+  who_sees_you:
+    title: "Wer mit skyBlip wen sieht"
+    description: "Ihr Flugzeug, in der Mitte, in Blau, trägt skyBlip: einen Go und einen Bravo, die zusammen diesen ganzen Verkehr empfangen und Ihnen zeigen. Die Farbe eines Luftfahrzeugs gibt seine Kategorie nach der FFA an: Schwarz für herkömmliche, an Bord eingebaute Ausrüstung: die Transponder. Blau für Luft-Luft, direkt zwischen Luftfahrzeugen, mit einer Verzögerung von weniger als einer halben Sekunde. Grün für Boden-Luft, über ein Relais am Boden, mit einer Verzögerung von 2 bis 10 Sekunden. Rechts die Flugzeuge. Herkömmlich, in Schwarz: das Flugzeug nur mit Mode S, von dem Sie nur die Höhe sehen, und das Flugzeug mit ADS-B, das Sie sehen. Die meisten Flugzeuge haben einen Mode-S-Transponder, den der Bravo empfängt: Sie sehen nur ihre Höhe. Luft-Luft, in Blau: das Flugzeug, das ADS-B sendet und mit Ihnen auch ADS-L austauscht, und das Flugzeug mit einem Go, mit ADS-L in beide Richtungen und dazu seinem Mode S. Boden-Luft, in Grün: das Flugzeug mit einer vernetzten App, zum Beispiel SafeSky, die über das Mobilfunknetz und einen 4G-Mast läuft. Sein Mode S gibt Ihnen seine Höhe. Links die heutigen Luft-Luft-Lösungen, in Blau: Segelflugzeuge, ein- und doppelsitzig, mit FLARM, das der Go direkt empfängt, und mit OGN, dann Trikes mit Motor sowie Gleitschirme und Drachen ohne Motor, alle mit FANET. All diese Luftfahrzeuge sind Ihrem Flugzeug zugewandt. Die Signale von FLARM, OGN und FANET empfängt eine OGN-Bodenstation. Für alle drei ist der Wechsel zu ADS-L, in beide Richtungen, mit Issue 3 geplant, dessen erster Entwurf Anfang 2027 erwartet wird. Am Boden sind der 4G-Mast, die Empfänger und die ADS-L-Bodenstation skyPost, in Entwicklung, über unterirdische Glasfaser nahezu in Echtzeit mit den Servern der Online-Verkehrsdatenbank verbunden. Die Station empfängt auch das Remote ID von Modellflugzeugen und Drohnen, die Sie nur über ihr Relais sehen, Boden-Luft. Sie leitet Ihnen per Funk in ADS-L den Verkehr, Fluginformationen und das Wetter weiter. Weitergeleiteter Verkehr, der älter als 10 Sekunden ist, wird weder weitergegeben noch angezeigt. Das ist nützlich rund um Vereinsflugplätze und Modellfluggelände."
+    gliders: "Segelflugzeuge"
+    free_flight: ["Trikes,", "Gleitschirme", "und Drachen"]
+    model_aircraft: ["Modellflug", "und Drohnen"]
+    aeroplanes: "Flugzeuge"
+    delay: "Verzögerung"
+    air_to_air_delay: "< 0,5 s"
+    ground_to_air_delay: "2 bis 10 s"
+    servers: "Server"
+    legend:
+      radio: "direkt per Funk"
+      altitude: "nur Höhe"
+      adsl: "ADS-L in beide Richtungen"
+      planned: "geplant, Issue 3"
+  radio_or_network:
+    air:
+      title: "Luft-Luft"
+      description: "Per Funk, von Luftfahrzeug zu Luftfahrzeug. Heute sind FLARM und ADS-L getrennt. Mit ADS-L Issue 3, dessen erster Entwurf Anfang 2027 erwartet wird, sollen FLARM-Geräte ADS-L empfangen: Flugzeuge, UL, Gleitschirme und Segelflugzeuge würden sich dann alle direkt sehen, ohne etwas dazwischen. Das funktioniert fern von jedem Mast, ohne Mobilfunknetz und ohne Abo. In ADS-L, von Luftfahrzeug zu Luftfahrzeug, beträgt die Verzögerung weniger als eine halbe Sekunde."
+      target: "Ziel Issue 3:"
+      interoperable: "alle interoperabel"
+      flarm_compatible: "FLARM kompatibel mit ADS-L"
+      far: "fern von jedem Mast"
+      no_network: "ohne Mobilfunknetz, ohne Abo"
+      delay: "Verzögerung < 0,5 s"
+      delay_source: "ADS-L, von Bord zu Bord"
+    ground:
+      title: "Boden-Luft"
+      description: "Eine App auf dem Telefon, im Cockpit, durchläuft eine ganze Kette: einen 4G- oder 5G-Mast, das Netz des Betreibers, das Internet, Server und eine Online-Verkehrsdatenbank, dann denselben Weg zurück bis zum Telefon im anderen Flugzeug. Eine Bodenstation tauscht über eine Internetverbindung Daten mit derselben Datenbank aus, in beide Richtungen. Per Funk, ohne Telefon, empfängt sie das ADS-L eines Flugzeugs, das ADS-L sendet, in Orange, und leitet ihm den Verkehr der Datenbank in ADS-L weiter. Über die Station oder über das Internet beträgt die Verzögerung 2 bis 10 Sekunden. Eine Position, die älter als 10 Sekunden ist, wird weder weitergegeben noch angezeigt."
+      database: ["Online-", "Verkehrsdatenbank"]
+      servers: "Server"
+      internet: "Internet"
+      operator: "Netzbetreiber"
+      mast: "4G/5G-Mast"
+      phone: "Telefon"
+      station: "Bodenstation"
+      delay: "Verzögerung 2 bis 10 s"
+      delay_source: "über die Station oder das Internet"
+  to_your_app:
+    title: "Der ganze Verkehr, von skyBlip gesammelt, in Ihrer App"
+    description: "In der Mitte skyBlip: ein Go und ein Bravo, die zusammen den ganzen Verkehr um Sie herum empfangen. Segelflugzeuge mit FLARM, das der Go empfängt. UL und Gleitschirme mit ADS-L, in beide Richtungen. Flugzeuge mit ADS-B, die der Bravo empfängt. Flugzeuge mit einem Go, mit ADS-L in beide Richtungen. Die Bodenstation skyPost, in Entwicklung, die Verkehr, Fluginformationen und Wetter in ADS-L weiterleitet. Der Go sendet diesen ganzen Verkehr per Bluetooth an die Navigations-App des Piloten auf seinem Tablet: zum Beispiel SDVFR Next, wie hier, oder SkyDemon, EasyVFR und andere."
+    image_alt: "SDVFR Next auf dem Tablet: die Karte mit dem vom Go empfangenen Verkehr, jedes Luftfahrzeug mit seinem Rufzeichen."
+    example: "Beispiel: SDVFR Next"
   settings:
     aircraft_type: "Luftfahrzeugtyp"
     callsign: "Rufzeichen"
+    callsign_hint: "Andere Piloten sehen es neben Ihrem Symbol, nehmen Sie also den Namen, den sie im Funk hören. Das ist meist das Kennzeichen wie D-EABC, bei einem französischen UL das Funkrufzeichen F-J statt der Kennnummer, im Segelflugzeug Ihr Wettbewerbskennzeichen oder bei Gleitschirm und Hängegleiter ein kurzer Name Ihrer Wahl."
     aircraft_address: "ADS-B-Adresse"
     aircraft_address_hints:
       go: "Die Adresse Ihres Transponders, etwa 3C6586. Go sendet unter dieser Adresse. Lassen Sie das Feld ohne Transponder leer."
@@ -151,6 +203,7 @@ de:
       radar: "skyBlip Go, ADS-L und FLARM: Radaransicht mit drei Luftfahrzeugen und je einer Kurslinie für eine Minute"
       bravo: "skyBlip Bravo: der Seeed SenseCAP MeshTracker X1, ein schwarzes Gerät im Kartenformat, das ADS-B auf 1090 MHz empfängt"
       tango: "skyBlip Tango: skyBlip Go und Seeed SenseCAP MeshTracker X1 nebeneinander. Gekoppelt zeigen sie ADS-B, ADS-L und FLARM auf einem Radar"
+      et-voila: "skyBlip mit zwei Klicks: 1, ein Warenkorb, um das Gerät zu kaufen. 2, ein Computer, mit dem Gerät verbunden, um skyBlip zu installieren. Et voilà! Daneben der skyBlip Go"
   llms:
     intro: "skyBlip ist Open Source, ohne Abo und ohne Konto. Die Links unten führen zur Markdown-Fassung jeder Seite. Jede Seite von skyblip.eu antwortet in Markdown unter ihrer Adresse mit angehängtem `.md` oder auf eine Anfrage, die `text/markdown` akzeptiert. Eine noch nicht übersetzte Seite steht hier auf Englisch. [llms-full.txt](%{full}) enthält alle diese Seiten in einer Datei, und [feed.atom](%{feed}) listet sie nach dem Tag ihrer letzten Änderung. Der MCP-Server von skyBlip, %{mcp}, listet, durchsucht und liest dieselben Seiten, ohne Konto."
     full_intro: "Alle deutschen Seiten von skyblip.eu, eine nach der anderen, jede unter ihrer Adresse. Eine noch nicht übersetzte Seite steht hier auf Englisch."

@@ -11,9 +11,9 @@
   <dt>Email</dt>
   <dd><%= @user.email %></dd>
   <dt>Role</dt>
-  <dd><%= @user.role %></dd>
+  <dd><%= user_role(@user) %></dd>
   <dt>Created</dt>
-  <dd><%= l @user.created_at, format: "%b %-d, %Y, %H:%M" %></dd>
+  <dd><%= admin_time @user.created_at %></dd>
 </dl>
 
 <p><%= link_to "All users", admin_users_path %></p>

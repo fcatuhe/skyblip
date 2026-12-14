@@ -46,11 +46,7 @@ Rails.application.routes.draw do
     end
     resources :agents, only: %i[index destroy]
     resources :users
-    resources :units, only: %i[index show] do
-      scope module: :units do
-        resource :beta, only: %i[create destroy]
-      end
-    end
+    resources :units, only: %i[index show]
     resource :activation_cap, only: %i[edit update]
     resources :captures, only: %i[index show]
     resources :unit_keys, only: [] do
@@ -85,14 +81,25 @@ Rails.application.routes.draw do
   get "fr/briefing(/*path)", format: false, to: redirect { |_params, request| request.fullpath.delete_prefix("/fr") }
   get "features", to: redirect("/go")
   get "fr/fonctionnalites", to: redirect("/fr/go")
+  get "simple-comme-bonjour", to: redirect("/fr/et-voila")
   get "ads-l-registry", to: redirect("/ads-l/registry")
   get "ads-l-registry/nmea", to: redirect("/ads-l/nmea")
+  get "compare/apps", to: redirect("/navigation-apps")
+  get "fr/comparatif/applications", to: redirect("/fr/applications-de-navigation")
+  get "de/vergleich/apps", to: redirect("/de/navigations-apps")
+  get "es/comparativa/aplicaciones", to: redirect("/es/aplicaciones-de-navegacion")
+  get "it/confronto/app", to: redirect("/it/app-di-navigazione")
 
   namespace :briefing do
     root "devices#index"
     resource :manifest, only: :show, defaults: { format: :json }
     resources :devices, only: :show, param: :slug, constraints: { slug: /(go|bravo)-[0-9a-f]+/ } do
-      resource :firmware, only: :show, module: :devices
+      resource :firmware, only: :show, module: :devices do
+        resource :channel, only: :show, module: :firmwares
+      end
+      resource :diagnostics, only: :show, module: :devices
+      resource :screen_test, only: :show, module: :devices, constraints: { device_slug: /go-[0-9a-f]+/ }
+      resource :browsers, only: :show, module: :devices
       resource :terminal, only: :show, module: :devices
       resources :captures, only: :create, module: :devices
     end
@@ -101,7 +108,7 @@ Rails.application.routes.draw do
       resource :handoff, only: :show, module: :setups, defaults: { format: :svg }
     end
     resource :installer, only: :show
-    resource :preferences, only: %i[show update]
+    resource :preferences, only: :show
     resource :tools, only: :show
     resource :firmwares, only: :show
     resource :simulator_build, only: :show

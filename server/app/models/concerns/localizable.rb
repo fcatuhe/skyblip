@@ -3,15 +3,28 @@ module Localizable
 
   class_methods do
     def find_by(base_slug:, locale: I18n.locale)
-      locale = locale.to_sym
-
-      all.find { |entry| entry.locale == locale && entry.base_slug == base_slug }
+      entries_by_locale_and_base_slug[[ locale.to_sym, base_slug ]]
     end
+
+    private
+      def entries_by_locale_and_base_slug
+        entries = all
+        source, index = @entries_index
+        return index if source.equal?(entries)
+
+        index = entries.each_with_object({}) do |entry, map|
+          map[[ entry.locale, entry.base_slug ]] ||= entry
+        end
+        @entries_index = [ entries, index ]
+        index
+      end
   end
 
   def locale
-    suffix = slug[/\.([a-z]{2,3})\z/, 1]&.to_sym
-    I18n.available_locales.include?(suffix) ? suffix : I18n.default_locale
+    @locale ||= begin
+      suffix = slug[/\.([a-z]{2,3})\z/, 1]&.to_sym
+      I18n.available_locales.include?(suffix) ? suffix : I18n.default_locale
+    end
   end
 
   def locale_parameter
@@ -19,6 +32,6 @@ module Localizable
   end
 
   def base_slug
-    slug.delete_suffix(".#{locale}")
+    @base_slug ||= slug.delete_suffix(".#{locale}")
   end
 end

@@ -333,7 +333,7 @@ TEST_CASE("adsb: an unparsed type code and a short report are refused") {
     CHECK(adsb::receive(frame, adsb::kFrameBytes - 1, kReception, message) == Status::Invalid);
 }
 
-TEST_CASE("adsb: Bravo's README example fails its parity and reads KLM1023 once mended") {
+TEST_CASE("adsb: a refused frame Bravo printed fails its parity and reads KLM1023 once mended") {
     const char* reported = "a665956555a669595559a5a55a6a16a55a59a5a955666a69579695";
     uint8_t coded[2 * adsb::kFrameBytes];
     coded[0] = static_cast<uint8_t>(~0x95);

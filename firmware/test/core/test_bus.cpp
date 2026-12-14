@@ -104,7 +104,7 @@ TEST_CASE("bus: past the PPS holdover the traffic clock counts on from the last 
     bus::State state = silent_since_last_edge();
     CHECK(traffic_s_at(state, 1000 + 59'500) == kLastS + 59);
     CHECK(traffic_s_at(state, 1000 + 61'500) == kLastS + 61);
-    CHECK(traffic_s_at(state, 1000 + 3'600'500) == kLastS + 3600);
+    CHECK(traffic_s_at(state, 1000 + 1'900'500) == kLastS + 1900);
 }
 
 TEST_CASE("bus: past the PPS holdover the traffic a silent receiver heard is kept, then ages out") {

@@ -226,6 +226,25 @@ TEST_CASE("dfu: a short or foreign header is not read as an image") {
     CHECK_FALSE(read_header(nullptr, 0, out));
 }
 
+TEST_CASE("dfu: a header whose sizes run past 4 GiB is not read as an image") {
+    std::vector<uint8_t> header = header_of({0, 1, 0, 892});
+    ImageHeader out;
+    header[12] = 0x00;
+    header[13] = 0xfe;
+    header[14] = 0xff;
+    header[15] = 0xff;
+    CHECK_FALSE(read_header(header.data(), header.size(), out));
+
+    header[12] = 0xff;
+    header[13] = 0xfd;
+    header[10] = 0x10;
+    CHECK_FALSE(read_header(header.data(), header.size(), out));
+
+    header[10] = 0x00;
+    REQUIRE(read_header(header.data(), header.size(), out));
+    CHECK(out.unprotected_tlv_offset() == 0xffffffffu);
+}
+
 TEST_CASE("dfu: the key hash is found among the TLVs, behind a protected area too") {
     ports::SigningKeyHash key{};
     const std::vector<uint8_t> plain = signed_tlvs(0x21);

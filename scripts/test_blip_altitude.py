@@ -7,16 +7,13 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import blip_records as records  # noqa: E402
+from test_blip import diagnostics_record  # noqa: E402
 
 BASE_UTC_S = 1_785_628_800
 
 
 def adsb_record(payload, flags):
-    raw = bytearray(24)
-    raw[0] = 21
-    raw[1] = flags
-    raw[8:8 + len(payload)] = payload
-    return records.decode_diagnostics_record(bytes(raw))
+    return records.decode_diagnostics_record(diagnostics_record(21, payload, flags))
 
 
 class AdsbRecord(unittest.TestCase):
@@ -64,11 +61,7 @@ class UnknownAltitude(unittest.TestCase):
 
     def test_a_capture_target_from_before_the_flag_keeps_its_altitude_and_claims_nothing(self):
         payload = struct.pack("<I2H2h2BbB", 0xDD1234, 2450, 270, -180, 32, 1, 1, -88, 12)
-        raw = bytearray(24)
-        raw[0] = 13
-        raw[1] = 0b0010_0100
-        raw[8:24] = payload
-        decoded = records.decode_diagnostics_record(bytes(raw))
+        decoded = records.decode_diagnostics_record(diagnostics_record(13, payload, 0b0010_0100))
         self.assertEqual(decoded["relative_altitude_m"], -180)
         self.assertNotIn("relative_altitude_valid", decoded)
 

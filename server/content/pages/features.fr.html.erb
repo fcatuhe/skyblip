@@ -8,7 +8,7 @@ product:
   currency: EUR
   image: pages/index/skyblip-go-techo.avif
 description: "Voyez le trafic ADS-L et FLARM sur le radar du Go. Émettez votre position en ADS-L. Une alerte vous indique où regarder."
-updated_on: "2026-11-25"
+updated_on: "2026-12-07"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -64,7 +64,7 @@ updated_on: "2026-11-25"
       <p class="feature-guide"><%= link_to_page "radar", label: "Lire une alerte", anchor: "alarm" %> <small>(Extrait du guide « Radar et trafic »)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "alarm.png", alt: "La page radar pendant une alarme : un secteur de 90° orienté vers le trafic, devenu noir." %>
+      <%= render "shared/alarm_screen" %>
     </figure>
   </div>
   <div class="feature feature--reverse">
@@ -92,28 +92,21 @@ updated_on: "2026-11-25"
   </div>
   <div class="feature feature--reverse">
     <div>
-      <h3 id="callsign">Réglez votre indicatif sur le Go ou dans le Briefing</h3>
-      <p id="asked">Modifiez votre type d&rsquo;aéronef ou votre indicatif dans le menu du Go ou en Bluetooth dans le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-      <p class="feature-guide"><%= link_to_page "controls", label: "Saisir votre indicatif", anchor: "callsign" %> <small>(Extrait du guide « Commandes et menus »)</small></p>
+      <h3 id="callsign">Gardez vos aéronefs sur le Go, changez en quelques pressions</h3>
+      <p id="asked">Le Go garde jusqu&rsquo;à 8 aéronefs, chacun avec son type, son indicatif, son adresse ADS-B et son ID FLARM. Choisissez celui que vous pilotez dans le menu du Go, ou ajoutez-les et modifiez-les en Bluetooth dans le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Changer d'aéronef", anchor: "aircraft" %> <small>(Extrait du guide « Commandes et menus »)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign.png", alt: "Le champ indicatif : S-BLIP en triple hauteur, une barre sous le troisième caractère et les touches NEXT pour le bouton et CHANGE pour le pavé." %>
+      <%= screen_image_tag "menu-aircraft.png", alt: "La liste des aéronefs montre D-EFLY, F-JXYZ et D-KABC. Une étoile marque F-JXYZ, l'aéronef en service. Le bouton affiche USE sur D-EFLY." %>
     </figure>
   </div>
 </section>
 
 <section id="apps" class="band band--tint">
   <h2 class="section-title">Le même trafic dans vos applications</h2>
-  <div class="feature">
-    <div>
-      <p>Choisissez votre Go dans SDVFR Next, SkyDemon ou ForeFlight. Le Go envoie le trafic en Bluetooth à trois appareils à la fois. Votre tablette, votre téléphone et celui de votre passager peuvent recevoir le même trafic.</p>
-      <p class="feature-guide"><%= link_to_page "phone", label: "Connecter votre application", anchor: "by-name" %> <small>(Extrait du guide « Téléphone et firmware »)</small></p>
-    </div>
-    <figure class="shot shot--photo shot--app">
-      <%= content_image_tag "pages/index/sdvfr-next-traffic.avif", alt: "SDVFR Next : la carte avec le trafic reçu de skyBlip Go, chaque aéronef accompagné de son indicatif." %>
-      <figcaption>SkyDreamSoft SDVFR Next.</figcaption>
-    </figure>
-  </div>
+  <p>Choisissez votre Go dans SDVFR Next, SkyDemon, EasyVFR ou une autre <%= link_to_page "navigation-apps", label: "application compatible" %>. Le Go envoie le trafic en Bluetooth à trois appareils à la fois. Votre tablette, votre téléphone et celui de votre passager peuvent recevoir le même trafic.</p>
+  <p class="feature-guide"><%= link_to_page "phone", label: "Connecter votre application", anchor: "by-name" %> <small>(Extrait du guide « Téléphone et firmware »)</small></p>
+  <%= render "shared/to_your_app" %>
 </section>
 
 <section id="instruments" class="band">
@@ -177,7 +170,7 @@ updated_on: "2026-11-25"
     </details>
     <details>
       <summary>Envoie-t-il du GDL&nbsp;90 ?</summary>
-      <p>Non. Le T-Echo a le Bluetooth mais pas le Wi-Fi, qui consomme bien plus, et le GDL&nbsp;90 passe par le Wi-Fi. Le Go envoie du NMEA en Bluetooth, que lisent SDVFR Next, SkyDemon et ForeFlight.</p>
+      <p>Non. Le T-Echo a le Bluetooth mais pas le Wi-Fi, qui consomme bien plus, et le GDL&nbsp;90 passe par le Wi-Fi. Le Go envoie du NMEA en Bluetooth, que lisent SDVFR Next, SkyDemon et EasyVFR. <%= link_to_page "navigation-apps", label: "Les applications de navigation compatibles" %>.</p>
     </details>
     <details>
       <summary>Le Go fournit-il la position GPS à ma tablette ?</summary>

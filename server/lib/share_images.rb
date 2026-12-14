@@ -5,7 +5,8 @@ class ShareImages
     "go" => { name: "Go", protocols: "ADS-L · FLARM", photos: %w[pages/index/skyblip-go-techo.avif] },
     "radar" => { name: "Go", protocols: "ADS-L · FLARM", screen: "pages/skyblip-go/radar.png" },
     "bravo" => { name: "Bravo", protocols: "ADS-B 1090 MHz", photos: %w[pages/skyblip-bravo/seeed-x1.avif] },
-    "tango" => { name: "Tango", protocols: "ADS-B · ADS-L · FLARM", photos: %w[pages/index/skyblip-go-techo.avif pages/skyblip-bravo/seeed-x1.avif] }
+    "tango" => { name: "Tango", protocols: "ADS-B · ADS-L · FLARM", photos: %w[pages/index/skyblip-go-techo.avif pages/skyblip-bravo/seeed-x1.avif] },
+    "et-voila" => { clicks: %i[cart plug], photos: %w[pages/index/skyblip-go-techo.avif] }
   }
   PHOTO_CLASSES = { "pages/skyblip-bravo/seeed-x1.avif" => "photo-x1" }
   DIRECTORY = Rails.root.join("content_images/share")
@@ -23,7 +24,7 @@ class ShareImages
       browser.set_viewport(width: WIDTH, height: HEIGHT, scale_factor: 1)
       CARDS.keys.map do |name|
         browser.go_to("#{base_url}/card?#{{ name: }.to_query}")
-        browser.network.wait_for_idle
+        browser.network.wait_idle!
         path = DIRECTORY.join(self.class.filename(name))
         browser.screenshot(path: path.to_s, format: "jpeg", quality: 88)
         path

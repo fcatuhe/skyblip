@@ -2,7 +2,9 @@
 #include <iterator>
 #include <string>
 
+#include "core/protocol/nmea_out.h"
 #include "doctest/doctest.h"
+#include "protocols/adsb/squitter.h"
 #include "test/support/bravo_rig.h"
 
 using namespace skyblip;
@@ -10,6 +12,7 @@ using namespace skyblip;
 namespace {
 
 constexpr uint32_t kAircraft = 0x3C6586;
+constexpr uint32_t kModeS = 0x3A0001;
 
 std::string field(const std::string& sentence, int index) {
     size_t at = 0;
@@ -25,6 +28,14 @@ bool pflaa_names(BravoRig& rig, uint32_t address) {
         if (sentence.rfind("$PFLAA", 0) == 0 && sentence.find(hex) != std::string::npos)
             return true;
     return false;
+}
+
+void seconds_hearing_mode_s(BravoRig& rig, int seconds) {
+    for (int second = 0; second < seconds; second++) {
+        rig.hear_mode_s(adsb::all_call(kModeS, 5));
+        rig.hear_mode_s(adsb::altitude_reply(kModeS, BravoRig::kAltitudeFt));
+        rig.seconds_with_fix(1);
+    }
 }
 
 }
@@ -163,4 +174,32 @@ TEST_CASE(
     REQUIRE(other >= 0);
     CHECK(rig.state().traffic.at(other)->observation.rssi_valid);
     CHECK(rig.state().traffic.at(other)->observation.rssi_dbm == -70);
+}
+
+TEST_CASE(
+    "bravo: a Mode S transponder held 5 s reaches the phone as FLARM's non-directional target" *
+    doctest::test_suite("main")) {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.product.settings().aircraft_address = kAircraft;
+    rig.raise_link();
+    seconds_hearing_mode_s(rig, 4);
+    CHECK_FALSE(pflaa_names(rig, kModeS));
+
+    seconds_hearing_mode_s(rig, 3);
+    const std::string sentence = rig.last_of("$PFLAA");
+    CHECK(field(sentence, 1) == "0");
+    CHECK(field(sentence, 2) == std::to_string(protocol::kNonDirectionalDistanceM));
+    CHECK(field(sentence, 3).empty());
+    CHECK(field(sentence, 6) == "3A0001");
+    CHECK(field(sentence, 13) == "6");
+    CHECK(rig.state().traffic.count() == 0);
+}
+
+TEST_CASE("bravo: no Mode S transponder reaches the phone until our own address is known") {
+    BravoRig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.raise_link();
+    seconds_hearing_mode_s(rig, 8);
+    CHECK(rig.count_of("$PFLAA") == 0);
 }

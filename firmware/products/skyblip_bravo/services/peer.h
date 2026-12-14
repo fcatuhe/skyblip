@@ -27,7 +27,6 @@ class PeerService : public runtime::Service {
     static constexpr uint32_t kHealthPeriodMs = 1000;
     static constexpr uint32_t kAcceptanceWindowMs = 60000;
     static constexpr uint32_t kCallMaxAgeMs = 3000;
-    static constexpr uint32_t kBearinglessSettleMs = 5000;
 
     PeerService(runtime::Context& context, Settings& settings, common::ConfigService& config,
                 const ports::AdsbReceiver& receiver, GateReference& gate,
@@ -51,6 +50,7 @@ class PeerService : public runtime::Service {
         return acceptance_ ? std::optional<uint16_t>(acceptance_->tag) : std::nullopt;
     }
     bool requested() const { return pairing_.requested(); }
+    std::optional<events::BluetoothAddress> requester() const { return pairing_.requester(); }
     bool paired() const { return pairing_.pinned(); }
     uint32_t boot_epoch() const { return boot_epoch_; }
     uint32_t refused() const { return refused_; }
@@ -99,7 +99,6 @@ class PeerService : public runtime::Service {
     void serve(int slot, const traffic::Target& target,
                std::array<bool, ObservationPacer::kRecipients>& blocked, uint32_t now_ms);
     void send_bearingless(const GateChoice& choice, bool utc_valid, uint32_t now_ms);
-    bool bearingless(const Transponders::Transponder& transponder, uint32_t now_ms) const;
     void serve_bearingless(int slot, const Transponders::Transponder& transponder,
                            std::array<bool, ObservationPacer::kRecipients>& blocked,
                            uint32_t now_ms);

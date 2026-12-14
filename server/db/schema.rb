@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_210007) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_063224) do
   create_table "activation_caps", force: :cascade do |t|
     t.integer "new_units_per_day", default: 50, null: false
     t.datetime "created_at", null: false
@@ -50,6 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_210007) do
     t.datetime "fetched_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "expires_at"
     t.index ["document_url"], name: "index_oauth_clients_on_document_url", unique: true
   end
 
@@ -113,6 +114,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_210007) do
     t.string "variant"
     t.string "from_version"
     t.integer "lasted_ms"
+    t.string "track"
+    t.string "bootloader"
+    t.datetime "read_at"
     t.index ["unit_id", "created_at"], name: "index_unit_firmwares_on_unit_id_and_created_at"
   end
 
@@ -139,11 +143,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_210007) do
     t.string "variant"
     t.integer "bluetooth_tag"
     t.datetime "activated_at"
-    t.boolean "beta", default: false, null: false
+    t.string "channel"
+    t.string "channel_from"
+    t.string "panel"
+    t.json "panel_vcoms", default: [], null: false
+    t.integer "paired_tag"
+    t.string "pairing_source"
+    t.datetime "pairing_seen_at"
+    t.datetime "channel_seen_at"
     t.index ["activated_at"], name: "index_units_on_activated_at"
     t.index ["device_id"], name: "index_units_on_device_id", unique: true
+    t.index ["paired_tag"], name: "index_units_on_paired_tag"
+    t.index ["panel"], name: "index_units_on_panel"
     t.index ["product", "bluetooth_tag"], name: "index_units_on_product_and_bluetooth_tag"
     t.index ["serial"], name: "index_units_on_serial", unique: true
+    t.check_constraint "paired_tag BETWEEN 0 AND 65535", name: "units_paired_tag_is_a_tag"
     t.check_constraint "serial BETWEEN 1 AND 65535", name: "units_serial_from_one"
   end
 

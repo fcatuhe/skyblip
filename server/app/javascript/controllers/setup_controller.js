@@ -26,7 +26,7 @@ const FIELDS = { go: ["aircraft_type", "callsign", "aircraft_address"], tango: [
 export default class extends Controller {
   static targets = ["steps", "panel", "install", "driveText", "byHand", "chooseDrive", "writingText", "connectText", "connect", "connectHint",
                     "finishText", "pressBravo", "retry", "reconnect", "aircraftText", "aircraftFields", "transponder", "transponderSummary", "save", "editNow", "later",
-                    "doneText", "open", "setUpPartner", "guides", "unsupportedText", "message", "messageText", "connectRunning", "noDevice", "installers",
+                    "doneText", "open", "setUpPartner", "guides", "unsupportedText", "message", "messageText", "connectRunning", "noDevice", "downgradedBootloader", "installers",
                     "linux", "bluetoothFirst", "phoneAhead", "handoff", "handoffCode", "handoffText", "another", "copyLink", "byHandLink", "usePhone", "activationHandoff", "activationCode"]
   static values = { devices: String, setup: String, partner: String, challenges: String, registrations: String, installed: String, tag: String, handoff: String, build: String }
   static outlets = ["glass"]
@@ -81,8 +81,9 @@ export default class extends Controller {
     this.connectTarget.disabled = true
     try {
       const unit = await this.fleet.connectNew(installedNames(product, tag))
-      if (unit && !unit.linked) this.failure = this.#unreached(unit)
-      else if (unit && this.#verified(unit, waiting)) this.#onboard(unit)
+      if (!unit) this.#notListed()
+      else if (!unit.linked) this.failure = this.#unreached(unit)
+      else if (this.#verified(unit, waiting)) this.#onboard(unit)
     } catch (error) {
       this.failure = { key: "failed", detail: error.message }
     } finally {
@@ -106,6 +107,11 @@ export default class extends Controller {
 
   #unreached(unit) {
     return unit.state?.notice ?? { key: "unreachable" }
+  }
+
+  #notListed() {
+    this.failure = { key: "not_listed" }
+    sharedJournal().record("installer.noticed", { key: this.failure.key, phase: "connect" })
   }
 
   async retry() {
@@ -270,7 +276,7 @@ export default class extends Controller {
 
   #drive(state, name) {
     const drive = DRIVE_NAMES[state.product] ?? `${DRIVE_NAMES.go}${say("setup.or")}${DRIVE_NAMES.bravo}`
-    const words = state.drive === "restarted" ? "setup.drive" : state.drive === "ready" ? "setup.drive_ready" : state.product ? "setup.drive_gesture" : "setup.drive_by_hand"
+    const words = state.drive === "restarted" ? "setup.drive" : state.drive === "ready" ? "setup.drive_ready" : state.product ? "setup.drive_gesture" : "setup.drive_softrf"
     this.driveTextTarget.textContent = say(words, { name, drive })
     this.byHandTarget.hidden = state.drive !== "gesture" && state.notice?.key !== "drive_closed"
     for (const item of this.byHandTarget.children) item.hidden = Boolean(state.product) && item.dataset.product !== state.product
@@ -303,7 +309,9 @@ export default class extends Controller {
     const listed = waiting.product === "go" ? `activate ${code} skyBlip` : `skyBlip Bravo ${code}`
     this.connectTarget.hidden = !ready
     this.connectTarget.textContent = say(waiting.build ? "setup.verify" : "setup.connect")
-    this.anotherTarget.hidden = !installing || (ready && waiting.from !== "tab" && this.failure?.key !== "not_verified")
+    const notListed = this.failure?.key === "not_listed"
+    this.anotherTarget.hidden = !installing || (ready && waiting.from !== "tab" && this.failure?.key !== "not_verified" && !notListed)
+    this.anotherTarget.textContent = say(notListed ? "setup.install_again" : "setup.another")
     this.handoffTarget.hidden = ready
     if (ready) {
       const message = waiting.build ? (waiting.trusted ? "setup.verify_trusted" : "setup.verify_written") : "setup.resumed"
@@ -513,6 +521,7 @@ export default class extends Controller {
     this.messageTextTarget.textContent = message
     this.connectRunningTarget.hidden = !running
     this.noDeviceTarget.hidden = notice?.key !== "port_closed"
+    for (const each of this.downgradedBootloaderTargets) each.hidden = notice?.key !== "downgraded_bootloader"
   }
 
   #path(slug) {

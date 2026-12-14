@@ -1,21 +1,18 @@
 import { heardSettings } from "#skyblip/settings"
 import { labelOf, optionOf, shownIn } from "controllers/briefing/fields"
-import { say } from "controllers/briefing/words"
 
 const SHOWN_IN = ["aircraft_type", "callsign", "aircraft_address"]
 
-export function proposedIn(form, heard, edited) {
-  const { elements } = form
-  return Object.fromEntries(Object.entries(heardSettings(heard, edited)).filter(([key, value]) => offers(elements[key], value)))
+export function heardChanges(form, heard, aircraft) {
+  const proposed = Object.fromEntries(Object.entries(heardSettings(heard, aircraft)).filter(([key, value]) => key in aircraft && offers(form.elements[key], value)))
+  const changed = Object.fromEntries(Object.entries(proposed).filter(([key, value]) => value !== aircraft[key]))
+  const rows = SHOWN_IN.filter(key => key in changed).map(key => [labelOf(form, key), shownIn(form, key, aircraft[key]), shownIn(form, key, changed[key])])
+  return { changed, rows }
 }
 
-export function heardView(form, heard, edited) {
-  const proposed = proposedIn(form, heard, edited)
-  const rows = SHOWN_IN.filter(key => key in proposed && proposed[key] !== edited[key])
-    .map(key => [labelOf(form, key), shownIn(form, key, edited[key]), shownIn(form, key, proposed[key])])
+export function heardText(form, heard) {
   const type = heard.aircraft_type === 0 ? null : optionOf(form.elements.aircraft_type, heard.aircraft_type)?.text
-  const aircraft = [type, heard.callsign, `ADS-B ${heard.aircraft_address}`].filter(Boolean).join(" · ")
-  return { text: say(rows.length > 0 ? "words.heard" : "words.heard_same", { aircraft }), rows }
+  return [type, heard.callsign, `ADS-B ${heard.aircraft_address}`].filter(Boolean).join(" · ")
 }
 
 export function heardRow([setting, now, heard]) {
@@ -26,5 +23,5 @@ export function heardRow([setting, now, heard]) {
 }
 
 function offers(field, value) {
-  return Boolean(field) && !field.disabled && (field.tagName !== "SELECT" || Boolean(optionOf(field, value)))
+  return Boolean(field) && (field.tagName !== "SELECT" || Boolean(optionOf(field, value)))
 }

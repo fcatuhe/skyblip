@@ -28,6 +28,14 @@ inline parts::Lr2021 lr2021_receiving(models::Lr2021& chip) {
     return radio;
 }
 
+inline uint32_t address_in(const uint8_t* frame) {
+    adsb::Message message{};
+    if (adsb::receive(frame, adsb::kFrameBytes, adsb::Reception{0, -70}, message) !=
+        wire::Status::Ok)
+        return 0;
+    return message.address;
+}
+
 }
 
 #endif

@@ -20,7 +20,7 @@ namespace {
 using Direction = PairedLink::Direction;
 
 std::string settings_blob(Rig& rig) {
-    uint8_t blob[64] = {};
+    uint8_t blob[common::ConfigLinkService::kBlobBytes] = {};
     size_t bytes = 0;
     REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), bytes) == Status::Ok);
     return std::string(reinterpret_cast<const char*>(blob), bytes);
@@ -315,18 +315,20 @@ TEST_CASE("bravo pairing: leaving the page stops the scan and frees the phone sl
 TEST_CASE("bravo pairing: no aircraft address on either side and nothing heard shows no notice") {
     PairedProducts pair;
     pair.pair();
-    CHECK(pair.service().aircraft_address_warning().stands(pair.go.settings().aircraft_address));
+    CHECK(pair.service().aircraft_address_warning().stands(
+        pair.go.settings().flown().aircraft_address));
     CHECK_FALSE(pair.go.product.screen().noticing());
 
     pair.air.set_in_range(false);
     pair.air.drop();
     pair.run_for(500);
-    CHECK_FALSE(
-        pair.service().aircraft_address_warning().stands(pair.go.settings().aircraft_address));
+    CHECK_FALSE(pair.service().aircraft_address_warning().stands(
+        pair.go.settings().flown().aircraft_address));
     pair.air.set_in_range(true);
     pair.run_for(4000);
     REQUIRE(pair.service().link() == go::BravoLink::Up);
-    CHECK(pair.service().aircraft_address_warning().stands(pair.go.settings().aircraft_address));
+    CHECK(pair.service().aircraft_address_warning().stands(
+        pair.go.settings().flown().aircraft_address));
     CHECK_FALSE(pair.go.product.screen().noticing());
 }
 
@@ -334,21 +336,21 @@ TEST_CASE("bravo pairing: Bravo's aircraft address, or the Go's, keeps the warni
     PairedProducts pair;
     pair.bravo.product.settings().aircraft_address = 0x3C6586;
     pair.pair();
-    CHECK_FALSE(
-        pair.service().aircraft_address_warning().stands(pair.go.settings().aircraft_address));
+    CHECK_FALSE(pair.service().aircraft_address_warning().stands(
+        pair.go.settings().flown().aircraft_address));
     CHECK_FALSE(pair.go.product.screen().noticing());
 
     pair.bravo.product.settings().aircraft_address = bravo::kAircraftAddressUnset;
-    pair.go.settings().aircraft_address = 0x3C6586;
+    pair.go.settings().flown().aircraft_address = 0x3C6586;
     pair.run_for(2000);
-    CHECK_FALSE(
-        pair.service().aircraft_address_warning().stands(pair.go.settings().aircraft_address));
+    CHECK_FALSE(pair.service().aircraft_address_warning().stands(
+        pair.go.settings().flown().aircraft_address));
     CHECK_FALSE(pair.go.product.screen().noticing());
 }
 
 TEST_CASE("bravo pairing: the peer_claim carries the Go's aircraft address") {
     PairedProducts pair;
-    pair.go.settings().aircraft_address = 0x3C6586;
+    pair.go.settings().flown().aircraft_address = 0x3C6586;
     pair.ask();
     REQUIRE_FALSE(claims(pair).empty());
     const std::string claim = claims(pair).back();
@@ -366,8 +368,8 @@ TEST_CASE("bravo pairing: a Bravo speaking an unknown peer protocol is refused a
     CHECK(tango.service().refusal() == go::BravoRefusal::UnknownProtocol);
     CHECK_FALSE(go::paired(tango.go.settings()));
     CHECK_FALSE(tango.go.platform.central().up());
-    CHECK_FALSE(
-        tango.service().aircraft_address_warning().stands(tango.go.settings().aircraft_address));
+    CHECK_FALSE(tango.service().aircraft_address_warning().stands(
+        tango.go.settings().flown().aircraft_address));
     CHECK(tango.go.platform.link().admits_phone());
 }
 

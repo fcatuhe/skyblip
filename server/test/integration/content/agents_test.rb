@@ -1,14 +1,19 @@
 require "test_helper"
 
 class Content::AgentsTest < ActionDispatch::IntegrationTest
-  test "every page answers in Markdown at its .md address, naming its HTML as canonical" do
-    Content::Page.all.each do |page|
-      get page.markdown_path
+  I18n.available_locales.each do |locale|
+    test "every #{locale} page answers in Markdown at its .md address, naming its HTML as canonical" do
+      pages = Content::Page.all.select { it.locale == locale }
+      assert_not_empty pages
 
-      assert_response :success, page.markdown_path
-      assert_equal "text/markdown", response.media_type
-      assert_match(/^# \S/, response.body, page.markdown_path)
-      assert_equal %(<#{Content.canonical_url(page.url_path)}>; rel="canonical", <#{page.url_path}>; rel="alternate"; type="text/html"), response.headers["Link"]
+      pages.each do |page|
+        get page.markdown_path
+
+        assert_response :success, page.markdown_path
+        assert_equal "text/markdown", response.media_type
+        assert_match(/^# \S/, response.body, page.markdown_path)
+        assert_equal %(<#{Content.canonical_url(page.url_path)}>; rel="canonical", <#{page.url_path}>; rel="alternate"; type="text/html"), response.headers["Link"]
+      end
     end
   end
 
@@ -57,6 +62,7 @@ class Content::AgentsTest < ActionDispatch::IntegrationTest
     links = response.body.scan(%r{\(https://skyblip\.eu(/[^)]*\.md)\)}).flatten
     assert_operator links.size, :>=, 30
     assert_equal links.sort, (Content::Page.all.map(&:markdown_path) & links).sort
+    assert_includes links, "/navigation-apps.md"
 
     get "/radar"
     assert_select "footer a[href='/llms.txt']"
@@ -68,6 +74,7 @@ class Content::AgentsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "(https://skyblip.eu/fr/a-propos.md)"
     assert_includes response.body, "(https://skyblip.eu/ads-l/nmea.md)"
+    assert_includes response.body, "(https://skyblip.eu/fr/applications-de-navigation.md)"
     assert_includes response.body, "(https://skyblip.eu/fr/llms-full.txt)"
     assert_includes response.body, "https://skyblip.eu/mcp,"
     assert_includes response.body, "- [English](https://skyblip.eu/llms.txt)"

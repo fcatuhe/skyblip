@@ -4,14 +4,14 @@ nav_title: Tango
 slug: tango
 share_image: tango
 description: "Koppeln Sie Go und Bravo, um ADS-L-, FLARM- und ADS-B-Verkehr auf einem Radar zu sehen. Go sendet Ihre Position weiterhin per ADS-L."
-updated_on: "2026-11-25"
+updated_on: "2026-12-08"
 ---
 
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
   <h1>Sehen Sie ADS-B-Verkehr auf dem Radar Ihres Go</h1>
-  <p class="page-hero-subtitle">Ein Go und ein Bravo ergeben einen Tango. Go sendet Ihre Position per ADS-L und zeigt ADS-L- und FLARM-Verkehr an. Bravo erkennt Mode-S- und ADS-B-Transponder und leitet ADS-B-Verkehr per Bluetooth an Go weiter. Go zeigt ADS-B-Verkehr neben ADS-L- und FLARM-Verkehr auf demselben Radar an.</p>
+  <p class="page-hero-subtitle">Ein Go und ein Bravo ergeben einen Tango. Go sendet Ihre Position per ADS-L und zeigt ADS-L- und FLARM-Verkehr an. Bravo erkennt Mode-S- und ADS-B-Transponder und leitet ADS-B-Verkehr per Bluetooth an Go weiter. Go zeigt ADS-B-Verkehr neben ADS-L- und FLARM-Verkehr auf demselben Radar an. Bei Luftfahrzeugen nur mit Mode&nbsp;S zeigt Go die Höhe an und sendet die Höhe eines dieser Luftfahrzeuge an eine kompatible Navigations-App.</p>
   <figure class="pair">
     <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, ein weißer LilyGO T-Echo mit Antenne und Verkehrsradar auf dem Display." %>
     <span class="pair-plus" aria-hidden="true">+</span>
@@ -23,6 +23,8 @@ updated_on: "2026-11-25"
 <section id="traffic" class="band band--tint">
   <h2 class="section-title">Drei Arten von Verkehr auf einem Radar</h2>
   <p>Auf einem Display sehen Sie das Segelflugzeug mit FLARM, das Ultraleicht mit ADS-L und das Flugzeug mit ADS-B. Das kann ein neueres Flugzeug sein oder ein älteres, das mit einem Glascockpit samt ADS-B-Sender oder einem neuen ADS-B-Transponder nachgerüstet wurde. In Flugplatznähe sehen Sie auch Verkehrs- und Geschäftsreiseflugzeuge, die ADS-B senden.</p>
+  <%= render "shared/who_sees_you" %>
+  <p>Die meisten Leichtflugzeuge haben einen Mode-S-Transponder ohne ADS-B. Er sendet die Höhe, aber keine Position. Go zeigt bis zu zwei dieser Luftfahrzeuge mit höchstens 2.000&nbsp;ft Höhenunterschied oben rechts auf dem Radar an. Etwa einmal pro Sekunde sendet Go die Höhe des Luftfahrzeugs mit dem kleinsten Höhenunterschied per Bluetooth an eine <%= link_to_page "navigation-apps", label: "kompatible Navigations-App" %>. Die App erhält weder eine Richtung noch eine gemessene Entfernung. Go meldet immer 4&nbsp;NM (7,4&nbsp;km), obwohl das Luftfahrzeug deutlich näher sein kann. Diese Luftfahrzeuge lösen keine Warnung aus. <span class="mono">MODE S</span> im Menü <span class="mono">SETUP</span> blendet sie nur auf dem Go-Display aus.</p>
   <%= render "shared/tango" %>
   <p>Go sendet Ihre Position weiterhin nur per ADS-L. Verbinden Sie Ihre Navigations-App mit Go, um den gesamten Verkehr zu sehen. Bravo belegt eine Bluetooth-Verbindung am Go. Zwei bleiben für Ihre Geräte frei.</p>
 </section>
@@ -52,7 +54,7 @@ updated_on: "2026-11-25"
     </details>
     <details>
       <summary>Welche Frequenzbänder deckt ein Tango ab?</summary>
-      <p>1090&nbsp;MHz ADS-B mit Bravo. 868&nbsp;MHz mit Go: ADS-L zum Empfangen und Senden, FLARM zum Empfangen. Go hört auch auf ADS-L-Meldungen von Bodenstationen auf 869,525&nbsp;MHz. Keines der beiden Geräte empfängt UAT auf 978&nbsp;MHz, das in Europa nicht zugelassen ist. <%= link_to_page "blog/who-sees-ads-l", label: "Jedes Frequenzband und wer es nutzt" %>.</p>
+      <p>1090&nbsp;MHz ADS-B und Mode&nbsp;S mit Bravo. 868&nbsp;MHz mit Go: ADS-L zum Empfangen und Senden, FLARM zum Empfangen. Go hört auch auf ADS-L-Meldungen von Bodenstationen auf 869,525&nbsp;MHz. Keines der beiden Geräte empfängt UAT auf 978&nbsp;MHz, das in Europa nicht zugelassen ist. <%= link_to_page "blog/who-sees-ads-l", label: "Jedes Frequenzband und wer es nutzt" %>.</p>
     </details>
     <details>
       <summary>Sieht mich ein Flugzeug mit GTX&nbsp;345?</summary>
@@ -60,7 +62,7 @@ updated_on: "2026-11-25"
     </details>
     <details>
       <summary>Kann ich einen Tango von einem Flugzeug ins nächste mitnehmen?</summary>
-      <p>Ja, beide Geräte passen in eine Flugtasche. Bravo braucht dort keine eigenen Satelliten: Solange Go die GPS-Zeit hat, übernimmt Bravo die Zeit von Go und sendet ihm weiter ADS-B-Verkehr. Hat das Flugzeug einen Transponder, stellen Sie vor dem Flug seine ICAO-Adresse ein. Dann bezeichnen Ihr ADS-L und sein ADS-B dasselbe Luftfahrzeug. Am Boden, mit dem Transponder auf ALT, schlägt Go die Adresse vor, die Bravo hört.</p>
+      <p>Ja, beide Geräte passen in eine Flugtasche. Bravo braucht dort keine eigenen Satelliten: Solange Go die GPS-Zeit hat, übernimmt Bravo die Zeit von Go und sendet ihm weiter ADS-B-Verkehr. Hat das Flugzeug einen Transponder, muss seine ICAO-Adresse vor dem Flug eingestellt sein. Dann bezeichnen Ihr ADS-L und sein ADS-B dasselbe Luftfahrzeug. Go speichert bis zu 8 Luftfahrzeuge mit ihren Adressen. Am Boden, mit dem Transponder auf ALT, erkennt Go das Luftfahrzeug, das Bravo hört, und bietet an, es zu verwenden oder beim ersten Mal hinzuzufügen. <%= link_to_page "controls", label: "Das Luftfahrzeug am Go wechseln", anchor: "aircraft" %>.</p>
     </details>
     <details>
       <summary>Brauche ich noch ein Smartphone?</summary>

@@ -51,6 +51,7 @@ module OAuth
       OAuth::Grant.lapsed.destroy_all
       OAuth::Grant.expired.destroy_all
       OAuth::Grant.elsewhere.destroy_all
+      OAuth::Client.unused.delete_all
     end
 
     def mint = SecureRandom.base58(43)

@@ -31,7 +31,7 @@ TEST_CASE("flash window: a change is held, not written, while the cell is critic
     CHECK(writes(rig) - before == 1);
     CHECK(rig.product.config_link().durable_writes().forced() == 0);
 
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     size_t count = 0;
     REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), count) == Status::Ok);
     go::Settings stored{};

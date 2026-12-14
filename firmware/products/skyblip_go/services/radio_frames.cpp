@@ -6,7 +6,7 @@ namespace skyblip::go {
 uint8_t RadioService::encode(const timing::Transmitter::Attempt& attempt, uint64_t tx_at_us,
                              uint32_t utc_s, uint8_t* chips) {
     const settings::OnAir sender =
-        settings::on_air(context_.state.activation.address(), settings_.aircraft_address);
+        settings::on_air(context_.state.activation.address(), settings_.flown().aircraft_address);
     bool built = false;
     switch (attempt.payload) {
         case Payload::Position: {
@@ -30,8 +30,9 @@ uint8_t RadioService::encode(const timing::Transmitter::Attempt& attempt, uint64
                                               sender.address_mapping_table, status_report());
             break;
         case Payload::Callsign:
-            built = protocol::from_own_callsign(outgoing_, sender.address,
-                                                sender.address_mapping_table, settings_.callsign);
+            built =
+                protocol::from_own_callsign(outgoing_, sender.address, sender.address_mapping_table,
+                                            settings_.flown().callsign);
             break;
     }
     if (!built) return 0;
@@ -74,7 +75,7 @@ adsl::StatusReport RadioService::status_report() const {
     if (comms::relaying(context_.state.bravo))
         report.conspicuity_received |= adsl::conspicuity::kAdsb1090;
     const bus::AircraftTransponder& transponder = context_.state.aircraft_transponder;
-    if (transponder.address != 0 && transponder.address == settings_.aircraft_address) {
+    if (transponder.address != 0 && transponder.address == settings_.flown().aircraft_address) {
         report.transponder = adsl::Transponder::ModeS;
         if (transponder.adsb_out) report.conspicuity_transmitted = adsl::conspicuity::kAdsb1090;
     }

@@ -289,8 +289,9 @@ export default class extends Controller {
     this.#drawTape()
     if (this.element.dataset.mode === "training") this.modeHintTarget.textContent = `mode: training, expectations failed: ${sim.failures()}`
     const level = sim.alarm()
-    this.alarmTarget.textContent = `${this.labels.ALARM[level] || level}${sim.alarmDismissed() ? " (dismissed)" : ""}`
-    this.alarmTarget.className = `alarm a${level}`
+    const alarm = this.labels.ALARM[level] || level
+    this.alarmTarget.textContent = `${alarm}${sim.alarmDismissed() ? " (dismissed)" : ""}`
+    this.alarmTarget.className = `alarm ${alarm}`
   }
 
   #drawGlass() {

@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { joinFleet } from "#skyblip/fleet"
 import { PARTNER, PairingFailed, pairTango, sides, tagText, tangoView } from "#skyblip/tango"
 import { shortName } from "controllers/briefing/facts"
-import { heldForLanding, inNotes, refusedHere } from "controllers/briefing/notices"
+import { heldForLanding, inNotes, prompting, refusedHere } from "controllers/briefing/notices"
 import { say, sayNotice } from "controllers/briefing/words"
 
 const PRODUCT_WORDS = { go: "Go", bravo: "Bravo" }
@@ -73,7 +73,8 @@ export default class extends Controller {
     const unit = this.unit
     const view = unit ? tangoView(unit, this.fleet.units) : null
     const pairing = this.pairing
-    if (!view && !pairing) return (this.element.hidden = true)
+    const askingElse = prompting(unit?.state) && unit.state.task !== "pair"
+    if ((!view && !pairing) || askingElse) return (this.element.hidden = true)
     this.element.hidden = false
     const product = unit.product
     const other = PARTNER[product]

@@ -30,7 +30,8 @@ struct Listening {
 
     explicit Listening(int speed_kt, const char* callsign = "") {
         REQUIRE(simulator.setup() == Status::Ok);
-        std::strncpy(simulator.product().settings().callsign, callsign, go::kCallsignBytes - 1);
+        std::strncpy(simulator.product().settings().flown().callsign, callsign,
+                     go::kCallsignBytes - 1);
         simulator.world().set_fix(true);
         simulator.world().set_speed_kt(speed_kt);
         now_ms = past_settling(simulator);

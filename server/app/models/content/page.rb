@@ -10,19 +10,47 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
   def self.find(slug, locale: I18n.locale)
     locale = locale.to_sym
 
-    all.find { |page| page.locale == locale && page.to_param == slug } ||
+    by_locale_and_param[[ locale, slug ]] ||
       raise(Decant::FileNotFound, "Couldn't find #{name} with 'slug'=#{slug} and 'locale'=#{locale}")
   end
 
   def self.routable?(slug, locale: I18n.default_locale)
-    all.any? { |page| page.locale == locale.to_sym && page.base_slug != "index" && page.to_param == slug }
+    page = by_locale_and_param[[ locale.to_sym, slug ]]
+    page.present? && page.base_slug != "index"
   end
 
   def self.at(path)
     path = path.to_s.delete_suffix("/").presence || "/"
 
-    all.find { |page| page.url_path == path || page.markdown_path == path }
+    by_path[path]
   end
+
+  def self.by_locale_and_param
+    entries = all
+    source, index = @by_locale_and_param_index
+    return index if source.equal?(entries)
+
+    index = entries.each_with_object({}) do |page, map|
+      map[[ page.locale, page.to_param ]] ||= page
+    end
+    @by_locale_and_param_index = [ entries, index ]
+    index
+  end
+  private_class_method :by_locale_and_param
+
+  def self.by_path
+    entries = all
+    source, index = @by_path_index
+    return index if source.equal?(entries)
+
+    index = entries.each_with_object({}) do |page, map|
+      map[page.url_path] ||= page
+      map[page.markdown_path] ||= page
+    end
+    @by_path_index = [ entries, index ]
+    index
+  end
+  private_class_method :by_path
 
   def self.read_in(locale)
     locale = locale.to_sym
@@ -34,12 +62,14 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
   end
 
   def url_path
-    segments = [ locale_parameter, (to_param unless base_slug == "index") ].compact
-    "/#{segments.join("/")}"
+    @url_path ||= begin
+      segments = [ locale_parameter, (to_param unless base_slug == "index") ].compact
+      "/#{segments.join("/")}"
+    end
   end
 
   def markdown_path
-    base_slug == "index" ? "#{url_path.delete_suffix("/")}/index.md" : "#{url_path}.md"
+    @markdown_path ||= base_slug == "index" ? "#{url_path.delete_suffix("/")}/index.md" : "#{url_path}.md"
   end
 
   def canonical_url = Content.canonical_url(url_path)
@@ -57,7 +87,7 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
   def slug = @slug ||= super
 
   def to_param
-    frontmatter&.dig(:slug)&.to_s.presence || base_slug
+    @to_param ||= frontmatter&.dig(:slug)&.to_s.presence || base_slug
   end
 
   def nav_label
@@ -96,6 +126,12 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
 
   def product = frontmatter[:product]
 
+  def card_screen = frontmatter[:card_screen]
+
+  def card_photo = frontmatter[:card_photo]
+
+  def card_diagram = frontmatter[:card_diagram]
+
   private
     def sort_for_reading(siblings)
       if order = listed_order
@@ -109,6 +145,7 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
       case frontmatter[:parent]
       when "guides" then %w[mount go-first-steps bravo-first-steps radar instruments displays controls power phone radio timing gps traffic]
       when "ads-l" then %w[ads-l/registry ads-l/callsign ads-l/conformity ads-l/nmea ads-l/questions]
+      when "compare" then %w[navigation-apps]
       end
     end
 end

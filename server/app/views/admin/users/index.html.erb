@@ -3,7 +3,7 @@
   <%= link_to "New user", new_admin_user_path, class: "button button--primary button--small" %>
 </header>
 
-<div class="table-scroll">
+<div class="table-scroll admin-table">
   <table>
     <thead>
       <tr>
@@ -18,8 +18,8 @@
         <tr>
           <th><%= link_to user.name, admin_user_path(user) %></th>
           <td><%= user.email %></td>
-          <td><%= user.role %></td>
-          <td><%= l user.created_at, format: "%b %-d, %Y" %></td>
+          <td><%= user_role(user) %></td>
+          <td><%= admin_time user.created_at %></td>
         </tr>
       <% end %>
     </tbody>

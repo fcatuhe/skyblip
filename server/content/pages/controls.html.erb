@@ -1,10 +1,10 @@
 ---
-title: "Go settings, callsign and button controls"
+title: "Go aircraft, settings and button controls"
 nav_title: Controls
-description: "Use the skyBlip Go pad and button. Enter your callsign, change radar settings and open diagnostic pages without a phone."
+description: "Use the skyBlip Go pad and button. Switch between your aircraft, enter a callsign, change radar settings and open diagnostic pages without a phone."
 parent: guides
 share_image: radar
-updated_on: "2026-11-28"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -25,24 +25,25 @@ updated_on: "2026-11-28"
         and each further press changes the value in the selected row.
       </p>
       <p>
-        Two pages have a menu. All the settings you can change with the controls are in the radar menu,
-        the first screen used to set up the device. Each press applies the change immediately,
-        except clearing the ADS-B address, which asks you to confirm on a second screen.
+        Two pages have a menu. The radar menu, <span class="mono">SETTINGS</span>, starts with <span class="mono">LIGHT</span>.
+        <span class="mono">AIRCRAFT</span>, the second row, shows the aircraft in use and opens <a href="#aircraft">your aircraft list</a>.
+        <span class="mono">RANGE</span> and <span class="mono">ALARM</span>, which you change in flight, follow. <span class="mono">SETUP</span> opens what you set once. Each press applies the change immediately,
+        except clearing an ADS-B address or a FLARM ID and deleting an aircraft, which ask you to confirm on a second screen.
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-radar.png", alt: "The settings menu: light, aircraft, FLARM, units, range, plot and alarm, with the button's key CHANGE and the pad's key NEXT at the foot" %>
+      <%= screen_image_tag "menu-radar.png", alt: "The settings menu: light, aircraft S-BLIP, range, alarm and setup, with the button's key CHANGE and the pad's key NEXT at the foot" %>
       <figcaption>The radar menu</figcaption>
     </figure>
   </div>
 
   <div class="feature feature--reverse">
     <div>
-      <p>The last row in <span class="mono">SETTINGS</span>, <span class="mono">POWER</span>, picks what switches the Go on and off. Tap the pad to move down the rows. The menu slides up one line at <span class="mono">BRAVO</span> and another at <span class="mono">POWER</span>. See <%= link_to_page "power", label: "how cable mode works", anchor: "cable-mode" %>.</p>
+      <p><span class="mono">SETUP</span> holds <span class="mono">UNITS</span>, <span class="mono">PLOT</span>, <span class="mono">BRAVO</span> for pairing, <span class="mono">MODE S</span> and <span class="mono">POWER</span>, which picks what switches the Go on and off. See <%= link_to_page "power", label: "how cable mode works", anchor: "cable-mode" %>. Tap the pad after <span class="mono">POWER</span> to return to <span class="mono">SETTINGS</span>.</p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-power.png", alt: "SETTINGS with the last row selected: POWER reads BUTTON" %>
-      <figcaption>The radar menu with its last row in view</figcaption>
+      <%= screen_image_tag "menu-setup.png", alt: "SETUP with its last row selected: units, plot, Bravo, Mode S, and POWER reading BUTTON, with the pad's key BACK" %>
+      <figcaption>The setup menu</figcaption>
     </figure>
   </div>
 
@@ -51,21 +52,83 @@ updated_on: "2026-11-28"
     <li>Touch the pad for a second to silence an active alarm, or return to the radar if no alarm is active</li>
     <li>Press the button to open the menu, if the page has one</li>
     <li>Press again to change the value in the selected row</li>
-    <li>In the menu, tap the pad after the last row to return to the page</li>
+    <li>In <span class="mono">SETTINGS</span>, tap the pad after the last row to return to the page. In a menu opened from it, you return to <span class="mono">SETTINGS</span></li>
     <li>Leave the controls untouched for a minute to return to the page automatically</li>
   </ul>
+
+  <div class="feature">
+    <div>
+      <h3 id="aircraft">Keep several aircraft, <span class="highlight">pick the one you fly</span>.</h3>
+      <p>
+        The Go keeps up to 8 aircraft, each with its type, callsign, ADS-B address and FLARM ID. One of them is in use: the Go sends its callsign and address, and hides its own transponder and FLARM from the radar. A paired Bravo takes the same address. Open <span class="mono">AIRCRAFT</span> to see the list. A star marks the aircraft in use. The list keeps the order you added them in, so each aircraft stays on its row.
+      </p>
+      <p>
+        To switch, press the button on the radar, tap the pad once to reach <span class="mono">AIRCRAFT</span> and press again. The list opens on its first row. Tap down to the aircraft and press <span class="mono">USE</span>. That is three presses and one tap, plus one tap for each row below the first. The Go returns to the radar with the new aircraft in use, and nothing else changes.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "The aircraft list: D-EFLY selected with the button's key USE, F-JXYZ marked with a star as the aircraft in use, D-KABC, and NEW AIRCRAFT" %>
+      <figcaption>Three aircraft, F-JXYZ in use</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>
+        On the aircraft in use, the button reads <span class="mono">EDIT</span>. It opens that aircraft&rsquo;s rows: <span class="mono">BRAVO</span>, <span class="mono">TYPE</span>, <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span>, <span class="mono">FLARM</span>, <span class="mono">FLARM ID</span> and <span class="mono">DELETE</span>. The Go only edits the aircraft you fly. To change another one, use it first. Tap the pad after the last row to return to <span class="mono">SETTINGS</span>.
+      </p>
+      <p>
+        <span class="mono">BRAVO</span> and <span class="mono">FLARM</span> show what Bravo and the Go hear aboard: a name, or a word saying why nothing is heard, such as <span class="mono">UNPAIRED</span>, <span class="mono">IN FLIGHT</span> or <span class="mono">NOT HEARD</span>. Tap down to one to see the details. Its button offers what the notice described below would: <span class="mono">USE</span>, <span class="mono">SET</span>, <span class="mono">ADD</span> or <span class="mono">REPLACE</span>. <span class="mono">SET</span> only fills in a field that is empty and never renames an aircraft. To correct an address, type it. With no Bravo paired, the button on <span class="mono">BRAVO</span> opens the Bravo page.
+      </p>
+      <p>
+        <span class="mono">NEW AIRCRAFT</span>, the last row of the list, opens empty rows. The aircraft is stored and put in use when you save its first row. Leave before that and nothing is stored. The row disappears once 8 aircraft are stored. <span class="mono">DELETE</span> shows when you keep more than one aircraft and asks you to confirm. The aircraft you flew before then goes back into use.
+      </p>
+      <p>
+        An aircraft is named by its callsign, or else by its ADS-B address, its FLARM ID, or <span class="mono">NEW</span>. On the ground, the radar shows that name under <span class="mono">GROUND</span> or <span class="mono">TAXI</span>, so you can check it before takeoff.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "The rows of D-EFLY: BRAVO UNPAIRED, TYPE LIGHT selected, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 and DELETE" %>
+      <figcaption>The aircraft in use, opened with EDIT</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "The radar on the ground: GROUND in the ring with D-EFLY under it" %>
+      <figcaption>The aircraft in use, named on the ground</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "The notice BRAVO HEARS: LIGHT, D-EFLY at triple height and ADS-B 3C4A21, a countdown reading CANCELS IN 9 S, and the keys USE and CLOSE" %>
+      <figcaption>Bravo hears a stored aircraft</figcaption>
+    </figure>
+  </div>
+
+  <p>
+    With a paired Bravo on the ground and the transponder on <span class="mono">ALT</span>, the Go offers the aircraft Bravo hears. If it is a stored aircraft, the notice offers <span class="mono">USE</span>. If the aircraft in use has no ADS-B address yet and no other callsign, <span class="mono">SET</span> fills them in. Otherwise <span class="mono">ADD</span> stores a new aircraft and puts it in use. With 8 stored, <span class="mono">REPLACE</span> takes the place of the aircraft used longest ago, named on the notice. A notice never changes the address of an aircraft you already set. With no transponder heard, a FLARM aboard does the same by its FLARM ID, under <span class="mono">GO HEARS</span>. A notice shows once each time the Go is switched on. Tap the pad to close it.
+  </p>
 
   <div class="feature feature--reverse">
     <div>
       <h3 id="callsign">Your callsign, <span class="highlight">entered with two controls</span>.</h3>
       <p>
-        <span class="mono">CALLSIGN</span> is the only row that opens an entry field
+        The callsign is what the Go broadcasts. Other pilots see it beside your blip, so use the name they hear on the radio.
+        For most aircraft, that is the registration, such as D-EFLY. A French ultralight uses its radio callsign, F-J followed by three letters,
+        rather than its identification number. A glider flown with a competition number can use that number.
+        For a paraglider or a hang glider, choose a short name, or none. When only the wing changes, keep the same aircraft entry,
+        since your identity in the air stays the same.
+      </p>
+      <p>
+        <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span> and <span class="mono">FLARM ID</span> open an entry field
         instead of changing a value. Inside it, the controls swap roles:
         the pad changes the character above the bar, and the button moves to the
         next character. The cycle runs from a blank to a dash, <span class="mono">A</span> to
         <span class="mono">Z</span>, <span class="mono">0</span> to
         <span class="mono">9</span>, then back to the blank. If you pass a letter,
-        keep cycling to reach it again with the same gesture.
+        keep cycling to reach it again with the same gesture. The two addresses take six
+        hexadecimal digits, <span class="mono">0</span> to <span class="mono">9</span>
+        then <span class="mono">A</span> to <span class="mono">F</span>. The Go refuses an
+        ADS-B address another stored aircraft already has, and names that aircraft.
       </p>
       <p>
         Press the button on the last character to save the callsign. Any blanks
@@ -86,7 +149,7 @@ updated_on: "2026-11-28"
       <figcaption>The first character blanked</figcaption>
     </figure>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign-none.png", alt: "The aircraft menu after the press, with the CALLSIGN row selected and reading NONE" %>
+      <%= screen_image_tag "menu-callsign-none.png", alt: "The aircraft's rows after the press, with the CALLSIGN row selected and reading NONE, and the aircraft now named NEW" %>
       <figcaption>The callsign is cleared</figcaption>
     </figure>
   </div>
@@ -136,7 +199,7 @@ updated_on: "2026-11-28"
         <tr>
           <th>Tap the pad</th>
           <td>goes to the next page, or rejects a confirmation request on the screen</td>
-          <td>moves to the next row, or returns to the menu&rsquo;s page after the last row</td>
+          <td>moves to the next row. After the last row, returns to the page from <span class="mono">SETTINGS</span>, or to <span class="mono">SETTINGS</span> from a menu opened in it</td>
         </tr>
         <tr>
           <th>Touch the pad, 1&nbsp;s</th>

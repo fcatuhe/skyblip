@@ -1,7 +1,7 @@
-<%# locals: (device:, label:, marks: {}, lamp: [], caption: nil) %>
+<%# locals: (device:, label:, marks: {}, lamp: [], caption: nil, id: nil) %>
 <% photo = device_photo(device) %>
 <% drawn = device_marks(device, marks) %>
-<figure class="device-figure device-figure--<%= device %>">
+<figure <%= tag.attributes id: %> class="device-figure device-figure--<%= device %>">
   <svg viewBox="<%= device_view_box(device, drawn) %>" role="img" aria-label="<%= label %>">
     <image href="<%= image_path photo.path %>" width="<%= photo.width %>" height="<%= photo.height %>"/>
     <% drawn.each do |mark| %>

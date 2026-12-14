@@ -1,10 +1,10 @@
 ---
-title: "Traffic in SDVFR, SkyDemon and ForeFlight"
+title: "Traffic in SDVFR, SkyDemon and EasyVFR"
 nav_title: Phone
-description: "See skyBlip Go traffic in SDVFR Next, SkyDemon or ForeFlight over Bluetooth. Three connections at once, with no pairing."
+description: "See skyBlip Go traffic in SDVFR Next, SkyDemon or EasyVFR over Bluetooth. Three connections at once, with no pairing."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-07"
 ---
 
 <section>
@@ -16,32 +16,26 @@ updated_on: "2026-11-25"
 </section>
 
 <section>
-  <div class="feature">
-    <div>
-      <h3 id="by-name">The Go appears by name, and <span class="highlight">three connections</span> receive its traffic at once.</h3>
-      <p>
-        <span class="mono">skyBlip Go+ 00012A</span>: the product, then the
-        24-bit address it got when it was <%= link_to "activated", briefing_activation_path %>.
-        No pairing or code is needed. The Go sends traffic as a FLARM NMEA data stream. It supports both Bluetooth serial connection types that navigation software looks for, so the app you already fly with can find it.
-      </p>
-      <p>The Go also sends its GPS position over the same Bluetooth link once a second. Before its GPS fix, it sends the UTC time alone as soon as its receiver knows it, marked as having no position. Your navigation app can use it on an iPad without GPS when you fly with the Go as its source. <%= link_to_page "blog/gps-to-tablet", label: "How the Go supplies position and traffic to your tablet" %>.</p>
-      <p>
-        The tablet on the yoke, the phone in a pocket and the passenger&rsquo;s
-        iPad all see the same traffic. Only one app at a time can change
-        settings: the first app to save settings keeps that right until it
-        disconnects. The second app is told which app holds it.
-      </p>
-    </div>
-    <figure class="shot shot--photo">
-      <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "A skyBlip Go in a white case with its antenna and the traffic radar on its e-paper screen" %>
-    </figure>
-  </div>
+  <h3 id="by-name">The Go appears by name, and <span class="highlight">three connections</span> receive its traffic at once.</h3>
+  <p class="lede">
+    <span class="mono">skyBlip Go+ 00012A</span>: the product, then the
+    24-bit address it got when it was <%= link_to "activated", briefing_activation_path %>.
+    No pairing or code is needed. The Go sends traffic as a FLARM NMEA data stream. It supports both Bluetooth serial connection types that navigation software looks for, so the app you already fly with can find it. <%= link_to_page "navigation-apps", label: "Which apps show the traffic" %>.
+  </p>
+  <p class="lede">The Go also sends its GPS position over the same Bluetooth link once a second. Before its GPS fix, it sends the UTC time alone as soon as its receiver knows it, marked as having no position. Your navigation app can use it on an iPad without GPS when you fly with the Go as its source. <%= link_to_page "blog/gps-to-tablet", label: "How the Go supplies position and traffic to your tablet" %>.</p>
+  <p class="lede">
+    The tablet on the yoke, the phone in a pocket and the passenger&rsquo;s
+    iPad all see the same traffic. Only one app at a time can change
+    settings: the first app to save settings keeps that right until it
+    disconnects. The second app is told which app holds it.
+  </p>
+  <%= render "shared/to_your_app" %>
 
   <ul class="points">
     <li>Connect without pairing, a code or an account</li>
     <li>Use three connections at once</li>
     <li>Connect through Nordic UART or FLARM-style profiles</li>
-    <li>Use SDVFR Next, SkyDemon, ForeFlight and the rest</li>
+    <li>Use SDVFR Next, SkyDemon, EasyVFR and <%= link_to_page "navigation-apps", label: "other compatible apps" %></li>
     <li>The device keeps your latest flights</li>
     <li>Download them over the same link on the ground</li>
   </ul>
@@ -61,8 +55,8 @@ updated_on: "2026-11-25"
     for permission. Once approved, it is shown on the status screen and broadcast
     once every ten seconds. It can appear on nearby aircraft&rsquo;s screens if their devices can read that message. You can also type it on the
     device itself, in <%= link_to_page "controls", label: "the callsign field", anchor: "callsign" %>,
-    or set it from a browser in <%= link_to "Briefing", briefing_root_path %>, beside
-    the aircraft type, the units and the alarm.
+    or set it from a browser in <%= link_to "Briefing", briefing_root_path %>, under Aircraft,
+    where each aircraft the Go keeps has its type, callsign, ADS-B address and FLARM ID.
   </p>
   <p class="lede">
     A press only counts once the question is on screen and you have stopped
@@ -73,7 +67,8 @@ updated_on: "2026-11-25"
   <h3 id="firmware">Install an update <span class="highlight">from a browser</span>.</h3>
   <p class="lede">
     <%= link_to "Briefing", briefing_root_path %> sends a signed
-    firmware file over the same Bluetooth link, from Chrome or Edge. The screen asks for permission
+    firmware file over the same Bluetooth link, from Chrome or Edge. On the device&rsquo;s page, open Firmware, under Device:
+    it shows the installed version and whether an update exists. The screen asks for permission
     once and names the version before the device accepts the file and installs it. The new
     firmware must then start its radio, receive data from its receiver and update its
     screen before it is kept. If it cannot, the device returns to the

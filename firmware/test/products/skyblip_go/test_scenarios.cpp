@@ -59,13 +59,13 @@ TEST_CASE("scenario: a loaded scenario names the device, and a file can say whic
     const int bytes = static_cast<int>(__builtin_strlen(kInlineScenario));
     REQUIRE(simulator::parse_scenario(kInlineScenario, bytes, scenario));
     simulator.load(scenario);
-    CHECK(std::string(simulator.product().settings().callsign) == "S-BLIP");
+    CHECK(std::string(simulator.product().settings().flown().callsign) == "S-BLIP");
 
     simulator::Scenario named;
     const char* json = "{\"name\":\"named\",\"callsign\":\"F-CBAY\"}";
     REQUIRE(simulator::parse_scenario(json, static_cast<int>(__builtin_strlen(json)), named));
     simulator.load(named);
-    CHECK(std::string(simulator.product().settings().callsign) == "F-CBAY");
+    CHECK(std::string(simulator.product().settings().flown().callsign) == "F-CBAY");
 }
 
 TEST_CASE("scenario: an empty callsign in the file leaves the device unnamed") {
@@ -76,7 +76,7 @@ TEST_CASE("scenario: an empty callsign in the file leaves the device unnamed") {
     const char* json = "{\"name\":\"quiet\",\"callsign\":\"\"}";
     REQUIRE(simulator::parse_scenario(json, static_cast<int>(__builtin_strlen(json)), scenario));
     simulator.load(scenario);
-    CHECK(std::string(simulator.product().settings().callsign).empty());
+    CHECK(std::string(simulator.product().settings().flown().callsign).empty());
 }
 
 TEST_CASE("scenario: an unparseable scenario is refused, not half-applied") {

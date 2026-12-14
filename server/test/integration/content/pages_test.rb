@@ -1,14 +1,18 @@
 require "test_helper"
 
 class Content::PagesTest < ActionDispatch::IntegrationTest
-  test "every published content URL renders through the content controller" do
-    Content::Page.all.each do |page|
-      get page.url_path
+  include PublishedPageAssertions
 
-      assert_response :success, page.url_path
-      assert_equal "content/pages", request.path_parameters[:controller]
-      assert_select "html[lang=?]", page.locale.to_s
-      assert_select "link[rel=canonical][href=?]", Content.canonical_url(page.url_path)
+  I18n.available_locales.each do |locale|
+    test "every #{locale} published page renders with its metadata, stylesheets, diagrams, pager, and no manifest" do
+      pages = Content::Page.all.select { it.locale == locale }
+      assert_not_empty pages
+
+      pages.each do |page|
+        get page.url_path
+
+        assert_published_page_contract(page)
+      end
     end
   end
 
@@ -61,26 +65,51 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "every page in a section links the pages before and after it in its reading order" do
-    Content::Page.all.select(&:parent).each do |page|
-      get page.url_path
-
-      assert_equal 1, css_select("nav.pager").size, page.url_path
-      assert_equal [ page.previous_page&.url_path ].compact, css_select("nav.pager a[rel=prev]").map { it["href"] }, page.url_path
-      assert_equal [ page.next_page&.url_path ].compact, css_select("nav.pager a[rel=next]").map { it["href"] }, page.url_path
+  test "the homepage takes no extension, so a scan for /.env gets a 404" do
+    %w[/.env /.htpasswd /.json /.md /fr.env].each do |path|
+      assert_raises(ActionController::RoutingError, path) do
+        Rails.application.routes.recognize_path(path, method: :get)
+      end
     end
+
+    get "/index.md"
+
+    assert_response :success
+    assert_equal "text/markdown", response.media_type
   end
 
   test "a blog post offers the next post on the right, before its sources" do
     get "/fr/blog/flotte-de-club"
 
-    assert_select ".pager-place", text: "Blog · 5 sur 12"
+    assert_select ".pager-place", text: "Blog · 5 sur 15"
     assert_select ".pager-link--previous[href='/fr/blog/reseau-ou-radio']", text: /Précédent/
     assert_select ".pager-link--next[href='/fr/blog/poche-ou-installe']", text: /Suivant/
 
     get "/blog/who-sees-ads-l"
 
     assert_equal %w[nav ul], css_select("nav.pager, ul.sources").map(&:name)
+  end
+
+  test "every card on the blog shows a screen, a photo or a diagram from its page, in every language" do
+    Content::Page.all.select { it.base_slug == "blog" }.each do |blog|
+      get blog.url_path
+
+      cards = css_select(".post-cards article")
+      assert_operator cards.size, :>=, 18, blog.url_path
+      cards.each do |card|
+        assert card.at_css(".post-card-visual img, .post-card-visual svg"), "#{blog.url_path}: #{card.at_css("h3").text.squish}"
+      end
+    end
+
+    get "/blog"
+    assert_select ".post-cards .post-card-visual .tablet img[src*='sdvfr-next-traffic']"
+  end
+
+  test "a translated page's diagrams carry their English ids" do
+    get "/fr/blog/sol-air"
+
+    assert_select "figure#who-sees"
+    assert_select "figure#radio-or-network"
   end
 
   test "application routes never resolve to the content controller" do

@@ -1,4 +1,8 @@
+require "bcrypt"
+
 Rails.application.configure do
+  BCrypt::Engine.cost = BCrypt::Engine::MIN_COST
+
   config.enable_reloading = false
 
   config.eager_load = ENV["CI"].present?

@@ -40,6 +40,22 @@ class OAuthTest < ActiveSupport::TestCase
     assert_equal [ held ], OAuth::Grant.all
   end
 
+  test "the sweep drops cached clients left with no grants after two days, keeping recent and granted ones" do
+    stale = OAuth::Client.create!(document_url: "https://stale.example/client.json", name: "Stale",
+                                  redirect_uris: %w[http://127.0.0.1/callback], fetched_at: 3.days.ago,
+                                  updated_at: OAuth::Client::UNUSED_FOR.ago - 1.minute)
+    recent = OAuth::Client.create!(document_url: "https://recent.example/client.json", name: "Recent",
+                                   redirect_uris: %w[http://127.0.0.1/callback], fetched_at: 1.hour.ago)
+    granted_client = granted("https://granted.example/client.json").client
+    granted_client.update_column :updated_at, OAuth::Client::UNUSED_FOR.ago - 1.day
+
+    OAuth.sweep
+
+    assert_not OAuth::Client.exists?(stale.id)
+    assert OAuth::Client.exists?(recent.id)
+    assert OAuth::Client.exists?(granted_client.id)
+  end
+
   private
     def granted(document_url)
       client = OAuth::Client.create!(document_url:, name: "Agent", redirect_uris: %w[http://127.0.0.1/callback],

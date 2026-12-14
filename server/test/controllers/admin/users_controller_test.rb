@@ -23,6 +23,19 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "a[href=?]", admin_user_path(users(:amelie)), text: "Amélie Pilot"
+    assert_select ".admin-table td", text: "amelie@skyblip.test"
+  end
+
+  test "marks the admins among the users" do
+    sign_in_as users(:francois)
+
+    get admin_users_path
+    assert_select "tr:has(a[href=?]) td .admin-status--alert", admin_user_path(users(:francois)), text: "admin"
+    assert_select "tr:has(a[href=?]) td", admin_user_path(users(:amelie)), text: "user"
+    assert_select ".admin-status", count: 1
+
+    get admin_user_path(users(:francois))
+    assert_select "dd .admin-status--alert", text: "admin"
   end
 
   test "creates a user with a name, an email, a password and a role" do

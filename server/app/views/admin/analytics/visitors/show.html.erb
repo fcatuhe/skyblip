@@ -23,9 +23,9 @@
       <li>
         <%= t("analytics.visitor.activated") %>
         <span class="mono"><%= link_to activation.device || t("analytics.unknown"), admin_unit_path(activation.unit_id) %></span>
-        <%= l(activation.time, format: "%b %-d, %H:%M") %>
+        <%= admin_time activation.time %>
         <% if activation.browser %>
-          &middot; <span class="mono"><%= link_to support_code(activation.browser), admin_events_path(browser: activation.browser) %></span>
+          &middot; <%= admin_support_link activation.browser %>
         <% end %>
       </li>
     <% end %>
@@ -35,11 +35,11 @@
 <dl class="admin-metrics">
   <div>
     <dt><%= t("analytics.visitor.first_seen") %></dt>
-    <dd><%= @visitor.metadata[:first_seen] ? l(@visitor.metadata[:first_seen], format: "%b %-d, %H:%M") : t("analytics.unknown") %></dd>
+    <dd><%= @visitor.metadata[:first_seen] ? admin_time(@visitor.metadata[:first_seen]) : t("analytics.unknown") %></dd>
   </div>
   <div>
     <dt><%= t("analytics.visitor.last_seen") %></dt>
-    <dd><%= @visitor.metadata[:last_seen] ? l(@visitor.metadata[:last_seen], format: "%b %-d, %H:%M") : t("analytics.unknown") %></dd>
+    <dd><%= @visitor.metadata[:last_seen] ? admin_time(@visitor.metadata[:last_seen]) : t("analytics.unknown") %></dd>
   </div>
   <div>
     <dt><%= t("analytics.visitor.visits") %></dt>

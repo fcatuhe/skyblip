@@ -9,11 +9,17 @@
 #include "core/events/link.h"
 #include "core/gnss/nmea.h"
 #include "hardware/platform/host/meshtracker_x1.h"
+#include "products/common/prompt_answer.h"
 #include "products/skyblip_bravo/product.h"
 #include "test/support/adsb_frames.h"
 #include "test/support/config_frame.h"
 #include "test/support/lr2021_rig.h"
 #include "test/support/timed_fix.h"
+
+#ifdef SKYBLIP_HOST_TEST_EXTERN_TEMPLATES
+extern template class skyblip::boards::MeshtrackerX1<skyblip::platform::host::MeshtrackerX1>;
+extern template class skyblip::bravo::Product<skyblip::platform::host::MeshtrackerX1>;
+#endif
 
 namespace skyblip {
 
@@ -108,6 +114,8 @@ struct BravoRig {
         hear(adsb::airborne_position(address, 0, latitude, longitude, true, altitude_ft));
     }
 
+    void settle_prompt() { run_for(common::PromptAnswer::kAnswerSettleMs + 400); }
+
     void press() {
         platform.set_button_down(true);
         run_for(100);
@@ -166,6 +174,16 @@ struct BravoRig {
     bus::State& state() { return product.state(); }
     indication::Condition lamp() { return product.alarm().indicator_condition(); }
 };
+
+inline std::string say(BravoRig& rig, const std::string& json) {
+    rig.send(json.c_str());
+    rig.run_for(200);
+    return rig.last_on(events::Endpoint::Config);
+}
+
+inline void run_until_off(BravoRig& rig) {
+    for (int i = 0; i < 2000 && !rig.product.ready_to_power_off(); i++) rig.run_for(10);
+}
 
 }
 

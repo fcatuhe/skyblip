@@ -16,7 +16,7 @@ class CaptureSettings final : public common::CaptureSettings {
     void describe(diagnostics::Config& record) const override {
         record.battery_offset_mv = settings_.battery_offset_mv;
         record.frequency_trim_e1_ppm = settings_.frequency_trim_e1_ppm;
-        record.aircraft_type = settings_.aircraft_type;
+        record.aircraft_type = settings_.flown().aircraft_type;
         record.address_mapping_table = settings::kSkyblipAddressMappingTable;
         record.settings_version = settings_.version;
         record.alarm_setting = static_cast<uint8_t>(settings_.alarm);

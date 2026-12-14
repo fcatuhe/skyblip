@@ -284,7 +284,7 @@ class TablesAgainstTheSchema(unittest.TestCase):
         named = [name for name, _ in
                  (records.DIAGNOSTICS_TYPES[key] for key in sorted(records.DIAGNOSTICS_TYPES))]
         self.assertEqual(named, self.schema["properties"]["type"]["enum"])
-        self.assertEqual(sorted(records.DIAGNOSTICS_TYPES), list(range(1, 28)))
+        self.assertEqual(sorted(records.DIAGNOSTICS_TYPES), list(range(1, 33)))
 
     def test_every_enum_tuple_is_the_schema_enum_in_the_same_order(self):
         for field, names in records.enum_fields():
@@ -457,6 +457,21 @@ class Summaries(unittest.TestCase):
              "records": 4, "dropped": 9}]
         lines = ndjson.summarise(corpus)
         self.assertTrue(any("4 records written, 9 dropped" in line for line in lines), lines)
+
+    def test_a_screen_test_reads_its_refresh_times_per_temperature_and_mode(self):
+        def load(temperature_dc, mode, refresh_ms=None, sensed=False):
+            record = {"type": "panel_load", "at_s": 10, "utc_dated": False,
+                      "temperature_dc": temperature_dc, "lut_mode": mode, "sensed": sensed}
+            return record if refresh_ms is None else {**record, "refresh_ms": refresh_ms}
+        corpus = [load(-100, 2, 520), load(-100, 1, 3810), load(500, 2, 500),
+                  load(500, 1, 2600), load(231, 2, sensed=True), load(231, 1, sensed=True)]
+        lines = ndjson.summarise(corpus)
+        at = lines.index("refresh ms of each loaded table   mode 1  mode 2")
+        self.assertEqual(lines[at + 1:at + 4], [
+            "  -10 C                             3810     520",
+            "  50 C                              2600     500",
+            "  sensed 23.1 C                        -       -",
+        ])
 
 
 if __name__ == "__main__":

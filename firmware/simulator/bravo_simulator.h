@@ -9,6 +9,11 @@
 #include "simulator/phone_stream.h"
 #include "simulator/unit_simulator.h"
 
+#ifdef SKYBLIP_HOST_TEST_EXTERN_TEMPLATES
+extern template class skyblip::boards::MeshtrackerX1<skyblip::platform::host::MeshtrackerX1>;
+extern template class skyblip::bravo::Product<skyblip::platform::host::MeshtrackerX1>;
+#endif
+
 namespace skyblip::simulator {
 
 class BravoSimulator : public UnitSimulator<BravoSimulator, platform::host::MeshtrackerX1,
@@ -28,6 +33,11 @@ class BravoSimulator : public UnitSimulator<BravoSimulator, platform::host::Mesh
 
     PhoneStream phone_{};
 };
+
+#ifdef SKYBLIP_HOST_TEST_EXTERN_TEMPLATES
+extern template class UnitSimulator<BravoSimulator, platform::host::MeshtrackerX1,
+                                    bravo::Product<platform::host::MeshtrackerX1>>;
+#endif
 
 }
 

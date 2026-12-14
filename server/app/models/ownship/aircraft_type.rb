@@ -43,6 +43,8 @@ class Ownship::AircraftType
     end
   end
 
+  def planform(key) = planforms.index_by(&:key).fetch(key)
+
   def ==(other) = other.is_a?(self.class) && key == other.key
 
   private

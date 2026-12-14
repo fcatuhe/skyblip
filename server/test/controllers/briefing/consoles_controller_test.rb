@@ -32,7 +32,7 @@ class Briefing::ConsolesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller~=console][data-controller~=capture]", count: 1
     assert_select "#capturepanel[hidden]", count: 1 do
       assert_select "label[for=captureprofile]", text: "Profile"
-      assert_select "select#captureprofile option", count: 4
+      assert_select "select#captureprofile option", count: 5
       assert_select "select#captureprofile option[value=stop]", count: 0
       assert_select "button", text: "Arm"
       assert_select "button", text: "Stop"

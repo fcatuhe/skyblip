@@ -39,6 +39,8 @@
 extern "C" {
 size_t board_panel_id(uint8_t* out, size_t capacity);
 int board_buzzer_pin_held_low(void);
+int board_panel_release_between_transfers(void);
+size_t board_panel_receive(uint8_t* out, size_t bytes);
 }
 
 namespace skyblip::platform::zephyr {
@@ -47,6 +49,14 @@ static_assert(IS_ENABLED(CONFIG_SKYBLIP_ACTIVATION),
               "the T-Echo Plus provisions the unit key, which only an activated product trusts");
 static_assert(IS_ENABLED(CONFIG_SKYBLIP_IMU_IMAGE),
               "the T-Echo Plus boots its BHI260AP hub from an image the build pins");
+
+class PanelDataLine : public io::HalfDuplexSpi {
+   public:
+    bool release() override { return board_panel_release_between_transfers() == 0; }
+    bool read(uint8_t* out, size_t bytes) override {
+        return board_panel_receive(out, bytes) == bytes;
+    }
+};
 
 class TEchoPlus {
    public:
@@ -84,6 +94,7 @@ class TEchoPlus {
         if (bus == io::BusId::Epd) return epd_spi_;
         return radio_spi_;
     }
+    io::HalfDuplexSpi& half_duplex(io::BusId) { return panel_data_line_; }
     io::Uart& uart(io::BusId) { return gnss_uart_; }
     static_assert(IS_ENABLED(CONFIG_UART_USE_RUNTIME_CONFIGURE),
                   "uart_rate() needs uart_configure(), which Nordic's SoC defconfig turns off");
@@ -189,6 +200,7 @@ class TEchoPlus {
     Delay delay_{};
     Spi radio_spi_{radio_spi_device_, kSpiConfig, radio_cs_};
     Spi epd_spi_{epd_spi_device_, kSpiConfig, epd_cs_};
+    PanelDataLine panel_data_line_{};
     Uart gnss_uart_{gnss_uart_device_};
     I2c sensor_i2c_{sensor_i2c_device_};
     parts::Bme280 bme280_{sensor_i2c_};

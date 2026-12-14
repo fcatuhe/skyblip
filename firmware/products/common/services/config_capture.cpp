@@ -6,20 +6,27 @@ namespace skyblip::common {
 
 namespace {
 constexpr uint32_t kStopCode = static_cast<uint32_t>(comms::CaptureProfile::Stop);
-constexpr uint32_t kHighestProfileCode = static_cast<uint32_t>(comms::CaptureProfile::ModeS);
+constexpr uint32_t kHighestProfileCode = static_cast<uint32_t>(comms::CaptureProfile::Screen);
+
+bool asks_for(const Result<uint32_t>& code, comms::CaptureProfile profile) {
+    return code.ok() && code.value() == static_cast<uint32_t>(profile);
+}
 }
 
 void ConfigService::request_capture(const cbor::Reader& frame) {
     const Result<uint32_t> code = frame.read_unsigned(link::capture_key::kProfile);
     const bool stop = code.ok() && code.value() == kStopCode;
-    const bool mode_s =
-        code.ok() && code.value() == static_cast<uint32_t>(comms::CaptureProfile::ModeS);
+    const bool mode_s = asks_for(code, comms::CaptureProfile::ModeS);
+    const bool screen = asks_for(code, comms::CaptureProfile::Screen);
     if (in_flight()) {
         refuse(link::Reason::InFlight);
     } else if (!code.ok()) {
         refuse(link::Reason::Invalid);
-    } else if (code.value() > kHighestProfileCode || (mode_s && !receives_adsb())) {
+    } else if (code.value() > kHighestProfileCode || (mode_s && !receives_adsb()) ||
+               (screen && !serves_screen_test_)) {
         refuse(link::Reason::OutOfRange);
+    } else if (screen && alarm_standing_) {
+        refuse(link::Reason::Alarm);
     } else if (!capture_available_) {
         refuse(link::Reason::NoStorage);
     } else if (capture_armed_ && !stop) {

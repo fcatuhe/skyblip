@@ -10,6 +10,7 @@ let opened = false
 let visit = "load"
 let visitedAt = null
 let told = new Set()
+const handledByTurbo = new WeakSet()
 
 export default class extends Controller {
   static values = { chatter: Boolean }
@@ -50,7 +51,10 @@ function listen(journal) {
   addEventListener("error", event => {
     if (!injected(event)) failed(journal, "error", event.error, event)
   })
-  addEventListener("unhandledrejection", event => failed(journal, "rejection", event.reason))
+  document.addEventListener("turbo:fetch-request-error", ({ detail }) => handledByTurbo.add(detail.error))
+  addEventListener("unhandledrejection", event => {
+    if (!handledByTurbo.has(event.reason)) failed(journal, "rejection", event.reason)
+  })
   addEventListener("stimulus:failed", ({ detail }) => failed(journal, "stimulus", detail.error, { controller: detail.identifier }))
   addEventListener("online", () => journal.flush())
   document.addEventListener("visibilitychange", () => {

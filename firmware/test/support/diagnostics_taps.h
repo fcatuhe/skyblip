@@ -36,16 +36,19 @@ inline bool last_of(const std::vector<diagnostics::Record>& records, T& out) {
     return found;
 }
 
-inline void arm(Rig& rig, diagnostics::Profile profile = diagnostics::Profile::Full) {
+template <class AnyRig>
+inline void arm(AnyRig& rig, diagnostics::Profile profile = diagnostics::Profile::Full) {
     rig.product.diagnostics().arm(profile);
     rig.run_for(100);
     REQUIRE(rig.product.capture().capturing());
 }
 
-inline void stop(Rig& rig) {
+template <class AnyRig>
+inline std::vector<diagnostics::Record> stop(AnyRig& rig) {
     rig.product.diagnostics().disarm();
     rig.run_for(4000);
     REQUIRE_FALSE(rig.product.capture().capturing());
+    return captured(rig);
 }
 
 inline std::vector<diagnostics::Record> armed_taxi(Rig& rig, uint32_t seconds) {
@@ -53,8 +56,7 @@ inline std::vector<diagnostics::Record> armed_taxi(Rig& rig, uint32_t seconds) {
     taxi(rig, 3);
     arm(rig);
     taxi(rig, seconds);
-    stop(rig);
-    return captured(rig);
+    return stop(rig);
 }
 
 }

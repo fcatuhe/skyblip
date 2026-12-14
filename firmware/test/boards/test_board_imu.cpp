@@ -10,6 +10,7 @@
 #include "hardware/parts/bhi260/image_store.h"
 #include "hardware/platform/host/platform.h"
 #include "runtime/tasks.h"
+#include "test/support/hex_text.h"
 
 using namespace skyblip;
 
@@ -139,7 +140,6 @@ void store_on_flash(platform::host::Platform& platform, const uint8_t* image, si
 }
 
 std::string reported(const bus::State& state) {
-    static const char kHexDigits[] = "0123456789abcdef";
     switch (state.imu.image.holding) {
         case dfu::HubImage::None: return "none";
         case dfu::HubImage::Missing: return "missing";
@@ -148,22 +148,11 @@ std::string reported(const bus::State& state) {
         case dfu::HubImage::Writing: return "writing";
         case dfu::HubImage::Held: break;
     }
-    std::string out;
-    for (uint8_t byte : state.imu.image.digest) {
-        out += kHexDigits[byte >> 4];
-        out += kHexDigits[byte & 0x0F];
-    }
-    return out;
+    return hex_text(state.imu.image.digest);
 }
 
 std::string hex_prefix(const Sha256::Digest& digest) {
-    static const char kHexDigits[] = "0123456789abcdef";
-    std::string out;
-    for (size_t i = 0; i < dfu::HubImageReport::kDigestBytes; i++) {
-        out += kHexDigits[digest[i] >> 4];
-        out += kHexDigits[digest[i] & 0x0F];
-    }
-    return out;
+    return hex_text(ConstByteSpan(digest.data(), dfu::HubImageReport::kDigestBytes));
 }
 
 }

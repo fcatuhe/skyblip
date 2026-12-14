@@ -1,7 +1,7 @@
 ---
 title: "Il traffico nelle vicinanze, in tasca"
 description: "Trasmetti la tua posizione in ADS-L e vedi il traffico ADS-L e FLARM con skyBlip Go. A partire da 68 €, senza abbonamento."
-updated_on: "2026-11-25"
+updated_on: "2026-12-07"
 ---
 
 <% content_for :stylesheets, area_stylesheet_link_tags("simulator") %>
@@ -76,7 +76,7 @@ updated_on: "2026-11-25"
       </p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "alarm.png", alt: "Il radar durante un allarme: il quarto di schermo rivolto verso il traffico diventa nero" %>
+      <%= render "shared/alarm_screen" %>
     </figure>
   </div>
 
@@ -96,13 +96,10 @@ updated_on: "2026-11-25"
     <div>
       <h3>Il traffico <span class="highlight">nella tua app</span>.</h3>
       <p>
-        Via Bluetooth, il traffico compare in SDVFR Next, SkyDemon, ForeFlight e altre app.
+        Via Bluetooth, il traffico compare in SDVFR Next, SkyDemon, EasyVFR e <%= link_to_page "navigation-apps", label: "altre app compatibili" %>.
       </p>
     </div>
-    <figure class="shot shot--photo shot--app">
-      <%= pages_image_tag "sdvfr-next-traffic.avif", alt: "SDVFR Next: la mappa mostra il traffico ricevuto da skyBlip Go, con il nominativo accanto a ogni aeromobile" %>
-      <figcaption>SkyDreamSoft SDVFR Next <a href="https://skydreamsoft.fr">skydreamsoft.fr</a></figcaption>
-    </figure>
+    <%= render "shared/sdvfr_next_tablet", alt: "SDVFR Next: la mappa mostra il traffico ricevuto da skyBlip Go, con il nominativo accanto a ogni aeromobile" %>
   </div>
 
   <p class="signature"><%= link_to_page "features", label: "Scopri tutte le funzioni" %></p>
@@ -180,7 +177,7 @@ updated_on: "2026-11-25"
     </details>
     <details>
       <summary>Posso vedere gli aeromobili dotati di transponder?</summary>
-      <p>Sì, se sono dotati di ADS-B. Con Bravo, la loro posizione compare nella tua app di navigazione o su un Go abbinato. Il solo Mode S non fornisce la posizione. Bravo lo rileva e stiamo raccogliendo dati per capire come segnalarlo al meglio sul Go e nelle app di navigazione.</p>
+      <p>Sì. Con ADS-B, Bravo invia la loro posizione alla tua app di navigazione o a un Go abbinato. Il solo Mode S fornisce la quota, non la posizione. Un Go abbinato mostra questa quota nell&rsquo;angolo del radar. Bravo da solo o un Go abbinato invia via Bluetooth la quota di uno di questi aeromobili a un&rsquo;app di navigazione compatibile. Il solo Mode S non fa scattare alcun avviso.</p>
     </details>
     <details>
       <summary>Serve un abbonamento?</summary>

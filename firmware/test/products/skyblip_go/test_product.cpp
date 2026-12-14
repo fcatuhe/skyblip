@@ -73,7 +73,7 @@ TEST_CASE("product: persisted settings are loaded on setup") {
     Rig rig;
     go::Settings settings = go::defaults();
     settings.alarm = go::Alarm::Soft;
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     go::to_blob(settings, blob, sizeof(blob));
     REQUIRE(rig.platform.key_value().write("settings", blob, go::blob_size()) == Status::Ok);
 
@@ -167,7 +167,7 @@ TEST_CASE("product: settings changed over the link are persisted" * doctest::tes
     rig.product.config_link().config().confirm();
     rig.run(300, 2400);
 
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     size_t count = 0;
     REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), count) == Status::Ok);
     go::Settings stored{};
@@ -293,7 +293,7 @@ TEST_CASE("product: the battery trim reaches the gauge and the cutoff rule toget
     Rig trimmed;
     go::Settings settings = go::defaults();
     settings.battery_offset_mv = -60;
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     go::to_blob(settings, blob, sizeof(blob));
     REQUIRE(trimmed.platform.key_value().write("settings", blob, go::blob_size()) == Status::Ok);
     REQUIRE(trimmed.setup() == Status::Ok);
@@ -317,7 +317,7 @@ TEST_CASE("product: the battery trim reaches the gauge and the cutoff rule toget
 TEST_CASE("product: the boot lockout reads the trimmed cell, not the raw divider") {
     go::Settings settings = go::defaults();
     settings.battery_offset_mv = -60;
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     go::to_blob(settings, blob, sizeof(blob));
 
     Rig trimmed;

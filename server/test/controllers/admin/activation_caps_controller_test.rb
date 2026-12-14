@@ -14,7 +14,9 @@ class Admin::ActivationCapsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:francois)
 
     get admin_units_path
-    assert_select "dd", text: /50 units activated a day, 5 from one network .* 100 units reported a day, 20 from one network/m do
+    assert_select "#settings" do
+      assert_select "div", text: /Units activated a day\s*50 5 from one network/
+      assert_select "div", text: /New units reported a day\s*100 20 from one network/
       assert_select "a[href=?]", edit_admin_activation_cap_path
     end
 

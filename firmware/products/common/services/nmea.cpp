@@ -9,6 +9,7 @@
 #include "core/model/ownship.h"
 #include "core/protocol/nmea_out.h"
 #include "core/timing/transmit.h"
+#include "core/traffic/bearingless.h"
 #include "protocols/common/geometry.h"
 
 namespace skyblip::common {
@@ -157,6 +158,7 @@ void NmeaService::emit_ownship() {
     if (solution == nullptr) return;
     write(sentence_, protocol::format_gprmc(sentence_, sizeof(sentence_), *solution));
     write(sentence_, protocol::format_gpgga(sentence_, sizeof(sentence_), *solution));
+    write(sentence_, protocol::format_gpgsa(sentence_, sizeof(sentence_), *solution));
     if (solution == &context_.state.own_second) sent_second_s_ = solution->utc_s;
     sent_solution_ = true;
     sent_utc_s_ = solution->utc_s;
@@ -178,8 +180,7 @@ void NmeaService::emit_altitude() {
     const int32_t altitude_cm = flight::pressure_to_altitude_cm(
         wire::divide_rounded<uint32_t>(context_.state.barometer.pressure_mpa, 1000));
     write(sentence_,
-          protocol::format_pgrmz(sentence_, sizeof(sentence_), centimetres_to_feet(altitude_cm),
-                                 context_.state.own.fix_valid));
+          protocol::format_pgrmz(sentence_, sizeof(sentence_), centimetres_to_feet(altitude_cm)));
 }
 
 void NmeaService::emit_vario_and_battery() {
@@ -236,6 +237,19 @@ void NmeaService::emit_targets(uint32_t now_ms) {
         resumes_[resume_count_++] = {pass_bytes_, (slot + 1) % traffic::TrafficTable::kMaxTargets};
         sent++;
     }
+    emit_non_directional(own);
+}
+
+void NmeaService::emit_non_directional(const model::Ownship& own) {
+    static_assert(kNonDirectionalPerPass == 1, "a pass ranks one transponder into one row");
+    traffic::BearinglessRow nearest{};
+    const traffic::BearinglessRanking ranking =
+        traffic::rank_bearingless(context_.state.bearingless, context_.state.traffic,
+                                  context_.state.callsigns, own, &nearest, kNonDirectionalPerPass);
+    if (ranking.shown > 0)
+        write(sentence_,
+              protocol::format_pflaa_non_directional(sentence_, sizeof(sentence_), nearest.address,
+                                                     nearest.up_m, nearest.callsign));
 }
 
 void NmeaService::write(const char* sentence, int bytes) {

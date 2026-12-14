@@ -20,6 +20,14 @@ int format_pflaa(char* out, size_t capacity, const model::Ownship& own,
                  const model::AircraftObservation& target, uint8_t alarm_level,
                  const char* callsign);
 
+constexpr uint32_t kPowerFlarmPcasRangeM = 7408;
+// TODO: fc 07dec26 estimate the distance from the level once #239 finds a level that follows
+// distance
+constexpr uint32_t kNonDirectionalDistanceM = kPowerFlarmPcasRangeM;
+
+int format_pflaa_non_directional(char* out, size_t capacity, uint32_t address, int32_t up_m,
+                                 const char* callsign);
+
 uint8_t pflau_gps(const model::Ownship& own);
 
 int format_pflau(char* out, size_t capacity, const model::Ownship& own, bool transmitting,
@@ -27,7 +35,7 @@ int format_pflau(char* out, size_t capacity, const model::Ownship& own, bool tra
                  int16_t relative_bearing_deg, int32_t relative_altitude_m,
                  bool relative_altitude_valid, int32_t relative_distance_m);
 
-int format_pgrmz(char* out, size_t capacity, int32_t altitude_ft, bool fix_valid);
+int format_pgrmz(char* out, size_t capacity, int32_t altitude_ft);
 
 constexpr uint32_t kLk8NoPressurePa = 999999;
 constexpr int32_t kLk8NoAltitudeM = 99999;
@@ -62,6 +70,7 @@ int format_lk8ex1(char* out, size_t capacity, const Lk8Ex1& reading);
 
 int format_gprmc(char* out, size_t capacity, const model::Ownship& own);
 int format_gpgga(char* out, size_t capacity, const model::Ownship& own);
+int format_gpgsa(char* out, size_t capacity, const model::Ownship& own);
 
 }
 

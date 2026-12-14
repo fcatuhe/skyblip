@@ -9,11 +9,11 @@
 #include "hardware/platform/host/random.h"
 #include "ports/null.h"
 #include "products/common/services/adsb_capture.h"
-#include "simulator/world/hex.h"
 #include "test/support/adsb_frames.h"
 #include "test/support/adsb_receiver.h"
 #include "test/support/diagnostics_corpus.h"
 #include "test/support/diagnostics_taps.h"
+#include "test/support/hex_text.h"
 #include "test/support/product_rig.h"
 #include "test/support/rig_moves.h"
 
@@ -203,7 +203,5 @@ TEST_CASE("adsb capture: DF17 frames folded, recorded, drained to flash and read
     uint8_t raw[diagnostics::kRecordBytes]{};
     for (const diagnostics::Record& record : records)
         if (record.type == diagnostics::Type::Adsb) diagnostics::encode_record(record, raw);
-    char text[2 * diagnostics::kRecordBytes + 1]{};
-    hex::write(ConstByteSpan(raw, sizeof(raw)), text);
-    CHECK(std::string(text) == "15ffc80083886e6a5e4d3c12b80b0000edfeb004e5017a02");
+    CHECK(hex_text(raw) == "15ffc80083886e6a5e4d3c12b80b0000edfeb004e5017a02");
 }

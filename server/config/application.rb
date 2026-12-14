@@ -38,12 +38,6 @@ module Skyblip
     config.x.oaci_chart.centre = { latitude: 44.8283, longitude: -0.7156 }
     config.x.oaci_chart.radius_km = 100
 
-    config.x.oauth_client_ids = %w[
-      https://claude.ai/oauth/claude-code-client-metadata https://chatgpt.com/oauth/codex/client.json
-      https://pi.dev/oauth/client.json https://claude.ai/oauth/mcp-oauth-client-metadata
-    ]
-    config.x.oauth_hosted_callbacks = %w[https://claude.ai/api/mcp/auth_callback]
-
     config.x.tracker_lifetime = 13.months
     config.x.retention = 25.months
     config.x.revision = ENV["KAMAL_VERSION"]

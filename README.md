@@ -24,8 +24,8 @@ What you see depends on what the other aircraft transmits. These are the three k
 |---|---|---|---|
 | [Go](https://skyblip.eu/go) | Broadcasts your position in ADS-L and shows ADS-L and FLARM traffic on its own e-paper screen. | LilyGO T-Echo | From EUR 68 |
 | [Go+](https://skyblip.eu/buy) | Does what Go does and adds sound and vibration to its alerts, plus a sensor that measures g-forces. | LilyGO T-Echo Plus | From EUR 96 |
-| [Bravo](https://skyblip.eu/bravo) | Sends ADS-B traffic to a navigation app over Bluetooth. It has no screen and sounds and vibrates on an alert. | Seeed SenseCAP MeshTracker X1 | USD 55.95 from Seeed Studio, delivered to France |
-| [Tango](https://skyblip.eu/tango) | Pairs a Go or Go+ with a Bravo to show ADS-L, FLARM and ADS-B on one screen. | T-Echo or T-Echo Plus and a MeshTracker X1 | Go or Go+ price plus USD 55.95 |
+| [Bravo](https://skyblip.eu/bravo) | Sends ADS-B traffic to a navigation app over Bluetooth. It has no screen and sounds and vibrates on an alert. | Seeed SenseCAP MeshTracker X1 | EUR 52.15 or USD 55.95 from Seeed Studio, delivered to France |
+| [Tango](https://skyblip.eu/tango) | Pairs a Go or Go+ with a Bravo to show ADS-L, FLARM and ADS-B on one screen. | T-Echo or T-Echo Plus and a MeshTracker X1 | Go or Go+ price plus EUR 52.15 |
 
 For Go or Go+, choose the [868 MHz model with a BME280 barometer](https://skyblip.eu/buy). Go receives FLARM but does not transmit it or replace your FLARM.
 
@@ -40,7 +40,7 @@ Bravo receives ADS-B directly at 1090 MHz. It detects Mode S transponders too, b
 - **Shows where to look.** Your track points up. Each symbol shows whether traffic is above, level with you or below. Its line shows where it will be in a minute if it holds its track.
 - **Flashes on the side of the traffic.** When traffic is within 3 km horizontally and 300 m vertically, the quarter of the screen facing it flashes.
 - **Broadcasts your position every second.** ADS-L works directly between aircraft, with no mobile network.
-- **Shares the same traffic over Bluetooth.** See it in SDVFR Next, SkyDemon, ForeFlight and other compatible apps.
+- **Shares the same traffic over Bluetooth.** See it in SDVFR Next, SkyDemon, EasyVFR and [other compatible apps](https://skyblip.eu/navigation-apps).
 
 <br clear="right">
 
@@ -53,7 +53,7 @@ Bravo receives ADS-B directly at 1090 MHz. It detects Mode S transponders too, b
 3. [Install the firmware](https://skyblip.eu/install). Plug in a USB-C data cable and open Briefing, the browser installer, in Chrome or Edge on a computer. A new Go activates without an account.
 4. [Fly with it](https://skyblip.eu/guides). Follow the first steps for your device before you take off.
 
-François Catuhe builds skyBlip on community work. Start [inside the repository](#inside-the-repository) to find the code and build instructions.
+skyBlip builds on community work. Start [inside the repository](#inside-the-repository) to find the code and build instructions.
 
 **Keep looking outside.** skyBlip is an uncertified aid to visual lookout. Air traffic control radar does not show ADS-L. skyBlip does not replace a required transponder.
 
@@ -79,6 +79,7 @@ A doc's file name is lowercase kebab-case, as `docs/adsl-conformance.md`. Only a
 - [`docs/behavior.md`](docs/behavior.md) lists the main claims the firmware makes about itself, straight from the host test suite that checks them. It links one page per area of the tree, under [`docs/behavior/`](docs/behavior), with every claim under the test file that checks it. It is generated, so it cannot describe a behavior that stopped being true.
 - [`docs/adsl-conformance.md`](docs/adsl-conformance.md) lists each clause of ADS-L 4 SRD-860 Issue 2 in the specification's order, with the cases that pass and the reasons for skips. It is the test report the ADS-L declaration of conformity attaches ([skyblip.eu/ads-l/conformity](https://skyblip.eu/ads-l/conformity)). [`docs/adsb-conformance.md`](docs/adsb-conformance.md) reports the same evidence for the receive-side clauses of RTCA DO-260B draft 4.2 that the Bravo suite reads.
 - [`docs/tuning.md`](docs/tuning.md) lists every number that behavior is tuned by, with the line of source that justifies it. It is generated too, from the constants themselves.
+- [`docs/navigation-apps.md`](docs/navigation-apps.md) records what each navigation app's maker says about reading traffic over Bluetooth, and what we and pilots saw in each app. It is the evidence behind [skyblip.eu/navigation-apps](https://skyblip.eu/navigation-apps).
 
 ### Building
 

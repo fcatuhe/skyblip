@@ -1,5 +1,7 @@
 class Unit < ApplicationRecord
-  include Activating, Beta, Reporting
+  include Activating, Reporting, Pairing
+
+  TRACKS = %w[release beta development].freeze
 
   MANUFACTURER_PREFIX = 0x00
   BLUETOOTH_TAGS = 0..0xFFFF
@@ -12,11 +14,19 @@ class Unit < ApplicationRecord
 
   enum :product, %w[go bravo].index_by(&:itself), validate: { allow_nil: true }
   enum :variant, %w[standard plus].index_by(&:itself), validate: { allow_nil: true }
+  enum :channel, TRACKS.index_by(&:itself), prefix: true, validate: { allow_nil: true }
+  enum :channel_from, %w[unit browser track].index_by(&:itself), prefix: true, validate: { allow_nil: true }
 
   validates :device_id, uniqueness: true, format: { with: Activation::DEVICE_ID }
   validates :bluetooth_tag, inclusion: { in: BLUETOOTH_TAGS }, allow_nil: true
 
   scope :newest_seen_first, -> { order(updated_at: :desc, id: :desc) }
+
+  def self.panels
+    where.not(panel: nil).pluck(:panel, :panel_vcoms).group_by(&:first).map do |panel, rows|
+      { panel:, units: rows.size, vcoms: rows.flat_map(&:last).uniq.sort }
+    end.sort_by { [ -it[:units], it[:panel] ] }
+  end
 
   def self.with_slug(slug)
     if (serial = slug.to_s[/\Ago-#{format("%02x", MANUFACTURER_PREFIX)}(\h{4})\z/, 1])
@@ -66,14 +76,23 @@ class Unit < ApplicationRecord
     end
   end
 
-  def record_firmware(version:, release:, source:, variant: nil, at: Time.current)
+  def record_firmware(version:, release:, source:, variant: nil, at: Time.current, track: nil, bootloader: nil)
     latest = firmwares.newest_first.first
     if latest&.continued_by?(version:, release:, source:, variant:)
-      latest.continue(source:, variant:, at:)
-    else
-      firmwares.create!(version:, release:, variant:, source:, created_at: at, updated_at: at)
+      latest.continue(source:, variant:, at:, track:, bootloader:)
+    elsif source != "read" || latest.nil? || latest.precedes?(at)
+      firmwares.create!(version:, release:, variant:, source:, track:, bootloader:, read_at: (at if source == "read"),
+        created_at: at, updated_at: at)
     end
   end
+
+  def record_panel(bytes)
+    read = Unit::Panel.new(bytes)
+    vcoms = panel == read.id ? panel_vcoms : []
+    update_columns(panel: read.id, panel_vcoms: (vcoms | [ read.vcom ]).sort)
+  end
+
+  def panel_lot = (Unit::Panel.new(panel).lot if panel)
 
   def address = (format("%02X%04X", MANUFACTURER_PREFIX, serial) if activated?)
 

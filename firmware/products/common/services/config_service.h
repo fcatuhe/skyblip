@@ -3,6 +3,7 @@
 
 #include <array>
 #include <optional>
+#include <span>
 
 #include "core/comms/browser_link.h"
 #include "core/comms/config.h"
@@ -12,6 +13,8 @@
 #include "core/comms/link_registry.h"
 #include "core/comms/peer.h"
 #include "core/comms/radio_protocols.h"
+#include "core/comms/screen_test.h"
+#include "core/dfu/channel.h"
 #include "core/dfu/install_report.h"
 #include "core/dfu/update.h"
 #include "core/events/link.h"
@@ -25,7 +28,6 @@
 #include "core/timing/slot_timing_statistics.h"
 #include "core/timing/transmit_gate.h"
 #include "core/util/cbor.h"
-#include "core/util/span.h"
 #include "ports/dfu.h"
 #include "ports/link.h"
 #include "products/common/settings_store.h"
@@ -66,6 +68,9 @@ constexpr uint32_t kPromptCeilingMs = 30u * 1000u;
 constexpr uint8_t kBatteryPushStepPercent = 5;
 
 constexpr int kPromptDetailBytes = 128;
+
+constexpr uint64_t kChannelKeys = (uint64_t{1} << link::set_key::kFirmwareChannel) |
+                                  (uint64_t{1} << link::set_key::kFirmwareChannelAt);
 
 class ConfigService {
    public:
@@ -154,7 +159,7 @@ class ConfigService {
     using PanelId = std::array<uint8_t, link::update_bytes::kPanel>;
     void set_panel_id(const PanelId& id) { panel_id_ = id; }
 
-    void set_radio_protocols(Span<const comms::RadioProtocol> protocols) {
+    void set_radio_protocols(std::span<const comms::RadioProtocol> protocols) {
         radio_protocols_ = protocols;
     }
 
@@ -167,6 +172,7 @@ class ConfigService {
     uint32_t prompts_staged() const { return prompts_staged_; }
     bool prompt_allowed_in(flight::FlightState state) const;
     const char* prompt_detail() const;
+    cbor::Reader pending_set() const;
     bool prompt_trusts_browser() const {
         return (pending_ == Pending::Set || pending_ == Pending::Dfu ||
                 pending_ == Pending::Register || pending_ == Pending::Pair) &&
@@ -178,6 +184,9 @@ class ConfigService {
 
     void note_settings_changed() { settings_dirty_ = true; }
 
+    const dfu::ChannelChoice& firmware_channel() const { return firmware_channel_; }
+    void set_firmware_channel(const dfu::ChannelChoice& choice) { firmware_channel_ = choice; }
+
     void set_reset_reason(power::ResetReason reason) { diagnostics_.reset = reason; }
     power::ResetReason reset_reason() const { return diagnostics_.reset; }
     void set_went_dark_flat(bool flat) { went_dark_flat_ = flat; }
@@ -187,9 +196,15 @@ class ConfigService {
     void set_no_tx(timing::NoTx reason);
 
     void serve_captures() { serves_captures_ = true; }
-    void set_capture(bool available, bool armed) {
+    void serve_screen_test() { serves_screen_test_ = true; }
+    void set_alarm_standing(bool standing) { alarm_standing_ = standing; }
+    void set_screen_test(comms::ScreenTestStep step);
+    void set_capture(bool available, bool armed, comms::CaptureProfile profile) {
         capture_available_ = available;
         capture_armed_ = armed;
+        diagnostics_.capture_available = available;
+        diagnostics_.capture_armed = armed;
+        diagnostics_.capture_profile = profile;
     }
 
     void serve_pairing(PairingSide side) { pairing_side_ = side; }
@@ -220,10 +235,14 @@ class ConfigService {
     void forget_holder();
     void stage(Pending pending, link::Reason reason);
     void send_config();
+    void send_aircraft(const cbor::Reader& frame);
     void send_status();
     void send_defaults();
     void push_status();
-    int format_status(uint8_t* out, int capacity);
+    int format_status(uint8_t* out, int capacity, std::optional<uint32_t> revision = std::nullopt);
+    bool aircraft_changed() const {
+        return told_revision_ && store_.aircraft_revision() != told_revision_;
+    }
     void send_timing();
     void send_flash();
     void send_radio();
@@ -251,6 +270,8 @@ class ConfigService {
     bool trusted_browser() const { return browsers_.trusts(channel_.claim().peer()); }
     void request_firmware(const cbor::Reader& frame);
     void stage_settings(const events::RxFrame& frame);
+    void choose_channel(const cbor::Reader& frame);
+    void write_channel(cbor::Writer& writer) const;
     void answer_prompt_request(link::Command command, const cbor::Reader& frame);
     void request_capture(const cbor::Reader& frame);
     void request_pairing(const cbor::Reader& frame);
@@ -266,7 +287,6 @@ class ConfigService {
     bool activated() const { return identity_ != nullptr && identity_->activated(); }
     bool register_exempt() const { return pending_ == Pending::Register && !activated(); }
     bool prompt_allowed() const { return prompt_allowed_in(flight_state_); }
-    cbor::Reader pending_set() const;
 
     static_assert(comms::ConfigChannel::kHeldFrameBytes >=
                       comms::IdentityLink::kRegistrationFrameBytes,
@@ -289,9 +309,13 @@ class ConfigService {
     std::optional<uint32_t> own_flarm_{};
     timing::NoTx no_tx_{timing::NoTx::None};
     bool status_push_due_{false};
+    std::optional<uint32_t> told_revision_{};
     std::optional<Action> confirmed_{};
     events::Peer log_erase_peer_{0, 0};
     bool serves_captures_{false};
+    bool serves_screen_test_{false};
+    bool alarm_standing_{false};
+    comms::ScreenTestStep screen_test_{comms::ScreenTestStep::None};
     bool capture_available_{false};
     bool capture_armed_{false};
     comms::CaptureProfile staged_capture_{comms::CaptureProfile::Stop};
@@ -324,7 +348,8 @@ class ConfigService {
     dfu::Product product_{dfu::Product::Go};
     identity::Variant variant_{identity::Variant::Standard};
     std::optional<PanelId> panel_id_{};
-    Span<const comms::RadioProtocol> radio_protocols_{};
+    std::span<const comms::RadioProtocol> radio_protocols_{};
+    dfu::ChannelChoice firmware_channel_{};
 
     static constexpr uint32_t kUploadWindowMs = 10u * 60u * 1000u;
 };

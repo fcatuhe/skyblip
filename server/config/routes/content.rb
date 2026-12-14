@@ -1,5 +1,5 @@
 scope module: :content do
-  root "pages#show", slug: "index"
+  root "pages#show", slug: "index", format: false
 
   get "/*slug", to: "pages#show", as: :page, format: /md/,
     constraints: ->(request) {

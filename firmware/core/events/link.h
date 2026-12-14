@@ -54,10 +54,6 @@ struct RxFrame {
 
 inline Peer peer_of(const RxFrame& frame) { return Peer{frame.session_id, frame.connection}; }
 
-struct DfuRequest {
-    uint16_t session_id;
-};
-
 }
 
 #endif

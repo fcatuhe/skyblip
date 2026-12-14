@@ -36,7 +36,7 @@ Said said_on_air(const simulator::Air& air) {
 }
 
 void park_on_the_bench(simulator::Simulator& simulator) {
-    std::strncpy(simulator.product().settings().callsign, "D-KXYZ", go::kCallsignBytes - 1);
+    std::strncpy(simulator.product().settings().flown().callsign, "D-KXYZ", go::kCallsignBytes - 1);
     simulator.world().set_fix(true);
     simulator.world().set_speed_kt(0);
     simulator.world().set_altitude_m(300);

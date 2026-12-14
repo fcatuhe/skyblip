@@ -13,7 +13,7 @@ namespace {
 void store_power_switch(Rig& rig, power::Switch power_switch) {
     go::Settings settings = go::defaults();
     settings.power_switch = power_switch;
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     go::to_blob(settings, blob, sizeof(blob));
     REQUIRE(rig.platform.key_value().write("settings", blob, go::blob_size()) == Status::Ok);
 }
@@ -245,4 +245,24 @@ TEST_CASE("product: a cable back on the ground stops the countdown the ring read
     rig.run_for(5000);
     CHECK_FALSE(rig.state().power.cable_off_in_ms);
     CHECK_FALSE(rig.product.shutdown().going_down());
+}
+
+TEST_CASE(
+    "product: the Go's lamp winks the countdown as Bravo's does, and drops it with the cable"
+    " back") {
+    Rig rig;
+    store_power_switch(rig, power::Switch::Cable);
+    rig.platform.battery().external_power = true;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.run_for(5000);
+    CHECK(rig.product.alarm().indicator_condition() != indication::Condition::OffSoon);
+
+    pull_cable_for(rig, 30000);
+    CHECK(rig.product.alarm().indicator_condition() == indication::Condition::OffSoon);
+    CHECK(indication::indication_for(indication::Condition::OffSoon).lamp ==
+          indication::Colour::Red);
+
+    rig.platform.battery().external_power = true;
+    rig.run_for(5000);
+    CHECK(rig.product.alarm().indicator_condition() != indication::Condition::OffSoon);
 }

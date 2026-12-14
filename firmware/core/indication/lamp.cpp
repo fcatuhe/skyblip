@@ -42,6 +42,7 @@ const char* to_string(Condition condition) {
         case Condition::Alive: return "alive";
         case Condition::Prompt: return "prompt";
         case Condition::Pairing: return "pairing";
+        case Condition::OffSoon: return "off-soon";
         case Condition::NoFixLinked: return "no-fix-linked";
         case Condition::AliveLinked: return "alive-linked";
         case Condition::NoFixCapturing: return "no-fix-capturing";
@@ -65,6 +66,7 @@ Condition condition_for(const Situation& situation) {
     if (situation.alarm_level >= kAlarmTakesLamp) return Condition::Alarm;
     if (situation.prompting) return Condition::Prompt;
     if (situation.pairing) return Condition::Pairing;
+    if (situation.off_soon) return Condition::OffSoon;
     switch (situation.power_level) {
         case power::PowerLevel::Critical:
         case power::PowerLevel::Flat: return Condition::Critical;

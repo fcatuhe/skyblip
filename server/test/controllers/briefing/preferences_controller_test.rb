@@ -11,20 +11,6 @@ class Briefing::PreferencesControllerTest < ActionDispatch::IntegrationTest
     assert_select "main script, main style, main [style], main [onclick]", count: 0
   end
 
-  test "development builds stay off until asked for" do
-    get briefing_preferences_path
-    assert_select "input[type=checkbox][name='preferences[development_builds]']:not([checked])"
-    assert_select "a[href$='/releases']", count: 0
-
-    patch briefing_preferences_path, params: { preferences: { development_builds: "1" } }
-
-    assert_redirected_to briefing_preferences_path
-    assert_equal "true", cookies[:development_builds]
-    follow_redirect!
-    assert_select "input[type=checkbox][name='preferences[development_builds]'][checked]"
-    assert_select "a[href='#{Rails.configuration.x.repository_url}/releases']"
-  end
-
   test "before any choice the app speaks the browser's language, and a choice wins over it" do
     get briefing_root_path, headers: { "Accept-Language" => "nl-NL,fr-FR;q=0.8,en;q=0.5" }
     assert_select "html[lang=fr]"

@@ -94,11 +94,12 @@ TEST_CASE("capture: the dump's capture group prices every capture, then names th
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
     taxi(rig, 5);
+    const comms::Diagnostics& dump = rig.product.config_link().config().diagnostics();
 
     comms::Diagnostics price{};
     rig.product.capture().describe(price);
-    CHECK(price.capture_available);
-    CHECK_FALSE(price.capture_armed);
+    CHECK(dump.capture_available);
+    CHECK_FALSE(dump.capture_armed);
     CHECK(price.capture_takes_sectors == platform::host::FlashRegion::kSectorCount);
     CHECK(price.capture_keeps_full_s > 0);
     CHECK(price.capture_keeps_power_run_s > 100 * price.capture_keeps_full_s);
@@ -112,8 +113,8 @@ TEST_CASE("capture: the dump's capture group prices every capture, then names th
     taxi(rig, 5);
     comms::Diagnostics running{};
     rig.product.capture().describe(running);
-    CHECK(running.capture_armed);
-    CHECK(running.capture_profile == comms::CaptureProfile::PowerRun);
+    CHECK(dump.capture_armed);
+    CHECK(dump.capture_profile == comms::CaptureProfile::PowerRun);
     CHECK(running.capture_session == rig.product.capture().session_id());
     CHECK(running.capture_records > 0);
 }

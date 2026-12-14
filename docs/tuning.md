@@ -154,6 +154,8 @@ period are four different things that all read as "a delay" in conversation:
 |---|---|---|---|
 | `kAlptasFixAgeCeilingMs` | 2500 (2.5 s) | milliseconds | Ceiling |
 | `kFollowS` | 20 | seconds | - |
+| `kPowerFlarmPcasRangeM` | 7408 | metres | - |
+| `kNonDirectionalDistanceM` | `kPowerFlarmPcasRangeM` = 7408 | metres | - |
 | `kLk8NoAltitudeM` | 99999 | metres | - |
 | `kLk8NoVarioCmS` | 9999 | seconds | - |
 | `kLk8AltitudeFloorM` | -1000 | metres | Floor |
@@ -196,7 +198,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kBudgetMs` | `kWindowMs / 1000 * kLimitPermille` = 36000 (36 s) | milliseconds | - |
 | `kWordWriteUs` | 41 | microseconds | - |
 | `kPageEraseMs` | 85 | milliseconds | - |
-| `kWorstWriteMs` | `kPageEraseMs + (kBlobWords * kWordWriteUs + 999) / 1000` = 91 | milliseconds | - |
+| `kWorstWriteMs` | `kPageEraseMs + (kBlobWords * kWordWriteUs + 999) / 1000` = 93 | milliseconds | - |
 | `kPartialEraseMs` | 4 | milliseconds | - |
 | `kSettleMs` | 750 | milliseconds | Settle |
 | `kDeferCeilingMs` | 3000 (3 s) | milliseconds | Ceiling |
@@ -269,7 +271,8 @@ period are four different things that all read as "a delay" in conversation:
 
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
-| `kAnswerSettleMs` | 600 | milliseconds | Settle |
+| `kAnswerSettleMs` | 1000 (1 s) | milliseconds | Settle |
+| `kMostRecords` | 2 | records | - |
 
 ## `firmware/products/common/services`
 
@@ -280,6 +283,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kBudgetCeilingRecords` | `static_cast<uint32_t>(kAircraft) * kBudgetWindowMs / kRecordPeriodMs` | records | Ceiling |
 | `kPublishPeriodMs` | 1000 (1 s) | milliseconds | Period |
 | `kDrainCeilingRecords` | 16 | records | Ceiling |
+| `kRotationRecords` | 3 | records | - |
 | `kAdvertiseRetryPeriodMs` | 1000 (1 s) | milliseconds | Period |
 | `kPromptCeilingMs` | `30u * 1000u` = 30000 (30 s) | milliseconds | Ceiling |
 | `kUploadWindowMs` | `10u * 60u * 1000u` = 600000 (10 min) | milliseconds | Window |
@@ -318,6 +322,7 @@ period are four different things that all read as "a delay" in conversation:
 | `kReceiverParkCeilingMs` | `(parts::lr2021::kCommandBusyCeilingUs + parts::lr2021::kBootBusyCeilingUs + parts::lr2021::kSleepSettleUs) / 1000` | milliseconds | Ceiling |
 | `kTransponderForgetMs` | 30000 (30 s) | milliseconds | Forget |
 | `kAltitudeMaxAgeMs` | `kTransponderForgetMs` = 30000 (30 s) | milliseconds | MaxAge |
+| `kBearinglessSettleMs` | 5000 (5 s) | milliseconds | Settle |
 
 ## `firmware/products/skyblip_bravo/services`
 
@@ -327,7 +332,6 @@ period are four different things that all read as "a delay" in conversation:
 | `kHealthPeriodMs` | 1000 (1 s) | milliseconds | Period |
 | `kAcceptanceWindowMs` | 60000 (1 min) | milliseconds | Window |
 | `kCallMaxAgeMs` | 3000 (3 s) | milliseconds | MaxAge |
-| `kBearinglessSettleMs` | 5000 (5 s) | milliseconds | Settle |
 
 ## `firmware/products/skyblip_go`
 
@@ -388,9 +392,14 @@ period are four different things that all read as "a delay" in conversation:
 | `kRenderPeriodMs` | 1000 (1 s) | milliseconds | Period |
 | `kPresentFloorMs` | 1000 (1 s) | milliseconds | Floor |
 | `kRedriveAfterChangeMs` | 10000 (10 s) | milliseconds | - |
+| `kRailsHoldMs` | 5000 (5 s) | milliseconds | Hold |
 | `kLockedRedrawWindowStartMs` | 600 | milliseconds | Window |
 | `kLockedRedrawWindowEndMs` | 800 | milliseconds | Window |
 | `kRecordPeriodMs` | `kRenderPeriodMs` = 1000 (1 s) | milliseconds | Period |
+| `kSparseReinkPeriodPartials` | 5 | partial refreshes | Period |
+| `kPartialPeriodMs` | 1000 (1 s) | milliseconds | Period |
+| `kSplitRailsSettleMs` | 100 | milliseconds | Settle |
+| `kHoldCeilingMs` | `10 * 60 * 1000` = 600000 (10 min) | milliseconds | Ceiling |
 
 ## `firmware/protocols/adsb`
 

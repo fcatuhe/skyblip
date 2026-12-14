@@ -82,6 +82,7 @@ export default class extends Controller {
     this.setUpTarget.classList.toggle("button-app--quiet", known)
     if (this.variantValue === "home") {
       this.unsupportedTarget.hidden = bluetooth || readiness.fixable
+      this.unsupportedTarget.classList.toggle("is-phone", browserSupport() === "phone")
       this.firstTarget.hidden = !bluetooth || units.length > 0
       this.titleTarget.hidden = units.length === 0
     }

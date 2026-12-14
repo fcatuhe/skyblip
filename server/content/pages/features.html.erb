@@ -8,7 +8,7 @@ product:
   currency: EUR
   image: pages/index/skyblip-go-techo.avif
 description: "See ADS-L and FLARM traffic on Go's radar. Transmit your position in ADS-L. A traffic alert shows you where to look."
-updated_on: "2026-11-25"
+updated_on: "2026-12-07"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -64,7 +64,7 @@ updated_on: "2026-11-25"
       <p class="feature-guide"><%= link_to_page "radar", label: "Read an alert", anchor: "alarm" %> <small>(From the guide &quot;Radar and traffic&quot;)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "alarm.png", alt: "During an alert, the 90-degree sector on the radar pointing towards the traffic turns black." %>
+      <%= render "shared/alarm_screen" %>
     </figure>
   </div>
   <div class="feature feature--reverse">
@@ -92,28 +92,21 @@ updated_on: "2026-11-25"
   </div>
   <div class="feature feature--reverse">
     <div>
-      <h3 id="callsign">Set your callsign on Go or in Briefing</h3>
-      <p id="asked">Change your aircraft type or callsign in Go&rsquo;s menu or over Bluetooth in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-      <p class="feature-guide"><%= link_to_page "controls", label: "Enter your callsign", anchor: "callsign" %> <small>(From the guide &quot;Controls and menus&quot;)</small></p>
+      <h3 id="callsign">Keep your aircraft on Go, switch in a few presses</h3>
+      <p id="asked">Go keeps up to 8 aircraft, each with its type, callsign, ADS-B address and FLARM ID. Pick the one you fly in Go&rsquo;s menu, or add and edit them over Bluetooth in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Switch aircraft", anchor: "aircraft" %> <small>(From the guide &quot;Controls and menus&quot;)</small></p>
     </div>
     <figure class="shot">
-      <%= screen_image_tag "menu-callsign.png", alt: "The callsign field shows S-BLIP in large type. A bar marks the third character. The controls say NEXT for the button and CHANGE for the pad." %>
+      <%= screen_image_tag "menu-aircraft.png", alt: "The aircraft list shows D-EFLY, F-JXYZ and D-KABC. A star marks F-JXYZ, the aircraft in use. The button says USE on D-EFLY." %>
     </figure>
   </div>
 </section>
 
 <section id="apps" class="band band--tint">
   <h2 class="section-title">The same traffic in your apps</h2>
-  <div class="feature">
-    <div>
-      <p>Choose your Go in SDVFR Next, SkyDemon or ForeFlight. Go sends traffic over Bluetooth to three devices at once. Your tablet, your phone and your passenger&rsquo;s phone can all receive the same traffic.</p>
-      <p class="feature-guide"><%= link_to_page "phone", label: "Connect your app", anchor: "by-name" %> <small>(From the guide &quot;Phone and firmware&quot;)</small></p>
-    </div>
-    <figure class="shot shot--photo shot--app">
-      <%= content_image_tag "pages/index/sdvfr-next-traffic.avif", alt: "The SDVFR Next map shows traffic from skyBlip Go, with a callsign beside each aircraft." %>
-      <figcaption>SkyDreamSoft SDVFR Next.</figcaption>
-    </figure>
-  </div>
+  <p>Choose your Go in SDVFR Next, SkyDemon, EasyVFR or another <%= link_to_page "navigation-apps", label: "compatible app" %>. Go sends traffic over Bluetooth to three devices at once. Your tablet, your phone and your passenger&rsquo;s phone can all receive the same traffic.</p>
+  <p class="feature-guide"><%= link_to_page "phone", label: "Connect your app", anchor: "by-name" %> <small>(From the guide &quot;Phone and firmware&quot;)</small></p>
+  <%= render "shared/to_your_app" %>
 </section>
 
 <section id="instruments" class="band">
@@ -177,7 +170,7 @@ updated_on: "2026-11-25"
     </details>
     <details>
       <summary>Does it send GDL&nbsp;90?</summary>
-      <p>No. The T-Echo has Bluetooth but no Wi-Fi, which draws far more current, and GDL&nbsp;90 travels over Wi-Fi. Go sends NMEA over Bluetooth, which SDVFR Next, SkyDemon and ForeFlight read.</p>
+      <p>No. The T-Echo has Bluetooth but no Wi-Fi, which draws far more current, and GDL&nbsp;90 travels over Wi-Fi. Go sends NMEA over Bluetooth, which SDVFR Next, SkyDemon and EasyVFR read. <%= link_to_page "navigation-apps", label: "Compatible navigation apps" %>.</p>
     </details>
     <details>
       <summary>Does Go give my tablet its GPS position?</summary>

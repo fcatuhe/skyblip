@@ -283,7 +283,7 @@ class Capture(unittest.TestCase):
         self.assertIn("no verdict", str(caught.exception))
 
     def test_the_profiles_offered_are_the_registry_s(self):
-        self.assertEqual(blip_capture.PROFILES, ("full", "power_run", "flight_run", "stop", "mode_s"))
+        self.assertEqual(blip_capture.PROFILES, ("full", "power_run", "flight_run", "stop", "mode_s", "screen"))
 
 
 GO_PROTOCOLS = {"command": "protocols", "adsl_version": "0.1.0", "alptas_version": "0.2.0"}

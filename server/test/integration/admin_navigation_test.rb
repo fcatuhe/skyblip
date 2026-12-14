@@ -42,7 +42,17 @@ class AdminNavigationTest < ActionDispatch::IntegrationTest
 
     assert_select ".admin-nav a[href=?]", admin_users_path, text: "Users"
     assert_select ".admin-nav a[href=?]", admin_mission_control_jobs_path, text: "Jobs"
-    assert_select ".admin-nav form[action=?] button", session_path, text: "Sign out"
+    assert_select ".admin-bar form[action=?] button", session_path, text: "Sign out"
+  end
+
+  test "the admin area leaves out the site nav and footer, and links home from its own bar" do
+    sign_in_as users(:francois)
+
+    get admin_units_path
+
+    assert_select ".site-nav", count: 0
+    assert_select ".site-footer", count: 0
+    assert_select ".admin-bar a[href=?]", root_path, text: /Admin/
   end
 
   test "the jobs dashboard is for admins only" do

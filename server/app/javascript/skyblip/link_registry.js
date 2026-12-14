@@ -140,6 +140,74 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 17,
           "type": "enum",
           "enum": "panel_drive"
+        },
+        {
+          "name": "power_switch",
+          "number": 18,
+          "type": "enum",
+          "enum": "power_switch"
+        },
+        {
+          "name": "firmware_channel",
+          "number": 19,
+          "type": "enum",
+          "enum": "firmware_channel"
+        },
+        {
+          "name": "firmware_channel_at",
+          "number": 20,
+          "type": "unsigned"
+        },
+        {
+          "name": "plot",
+          "number": 21,
+          "type": "enum",
+          "enum": "plot"
+        },
+        {
+          "name": "mode_s",
+          "number": 22,
+          "type": "boolean"
+        },
+        {
+          "name": "aircraft_count",
+          "number": 23,
+          "type": "unsigned"
+        },
+        {
+          "name": "aircraft_in_use",
+          "number": 24,
+          "type": "unsigned"
+        },
+        {
+          "name": "aircraft_revision",
+          "number": 25,
+          "type": "unsigned"
+        },
+        {
+          "name": "edit_aircraft",
+          "number": 26,
+          "type": "unsigned"
+        },
+        {
+          "name": "add_aircraft",
+          "number": 27,
+          "type": "boolean"
+        },
+        {
+          "name": "use_aircraft",
+          "number": 28,
+          "type": "unsigned"
+        },
+        {
+          "name": "delete_aircraft",
+          "number": 29,
+          "type": "unsigned"
+        },
+        {
+          "name": "aircraft_used_before",
+          "number": 30,
+          "type": "unsigned"
         }
       ]
     },
@@ -232,6 +300,74 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 17,
           "type": "enum",
           "enum": "panel_drive"
+        },
+        {
+          "name": "power_switch",
+          "number": 18,
+          "type": "enum",
+          "enum": "power_switch"
+        },
+        {
+          "name": "firmware_channel",
+          "number": 19,
+          "type": "enum",
+          "enum": "firmware_channel"
+        },
+        {
+          "name": "firmware_channel_at",
+          "number": 20,
+          "type": "unsigned"
+        },
+        {
+          "name": "plot",
+          "number": 21,
+          "type": "enum",
+          "enum": "plot"
+        },
+        {
+          "name": "mode_s",
+          "number": 22,
+          "type": "boolean"
+        },
+        {
+          "name": "aircraft_count",
+          "number": 23,
+          "type": "unsigned"
+        },
+        {
+          "name": "aircraft_in_use",
+          "number": 24,
+          "type": "unsigned"
+        },
+        {
+          "name": "aircraft_revision",
+          "number": 25,
+          "type": "unsigned"
+        },
+        {
+          "name": "edit_aircraft",
+          "number": 26,
+          "type": "unsigned"
+        },
+        {
+          "name": "add_aircraft",
+          "number": 27,
+          "type": "boolean"
+        },
+        {
+          "name": "use_aircraft",
+          "number": 28,
+          "type": "unsigned"
+        },
+        {
+          "name": "delete_aircraft",
+          "number": 29,
+          "type": "unsigned"
+        },
+        {
+          "name": "aircraft_used_before",
+          "number": 30,
+          "type": "unsigned"
         }
       ],
       "keys_of": "config"
@@ -325,6 +461,74 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 17,
           "type": "enum",
           "enum": "panel_drive"
+        },
+        {
+          "name": "power_switch",
+          "number": 18,
+          "type": "enum",
+          "enum": "power_switch"
+        },
+        {
+          "name": "firmware_channel",
+          "number": 19,
+          "type": "enum",
+          "enum": "firmware_channel"
+        },
+        {
+          "name": "firmware_channel_at",
+          "number": 20,
+          "type": "unsigned"
+        },
+        {
+          "name": "plot",
+          "number": 21,
+          "type": "enum",
+          "enum": "plot"
+        },
+        {
+          "name": "mode_s",
+          "number": 22,
+          "type": "boolean"
+        },
+        {
+          "name": "aircraft_count",
+          "number": 23,
+          "type": "unsigned"
+        },
+        {
+          "name": "aircraft_in_use",
+          "number": 24,
+          "type": "unsigned"
+        },
+        {
+          "name": "aircraft_revision",
+          "number": 25,
+          "type": "unsigned"
+        },
+        {
+          "name": "edit_aircraft",
+          "number": 26,
+          "type": "unsigned"
+        },
+        {
+          "name": "add_aircraft",
+          "number": 27,
+          "type": "boolean"
+        },
+        {
+          "name": "use_aircraft",
+          "number": 28,
+          "type": "unsigned"
+        },
+        {
+          "name": "delete_aircraft",
+          "number": 29,
+          "type": "unsigned"
+        },
+        {
+          "name": "aircraft_used_before",
+          "number": 30,
+          "type": "unsigned"
         }
       ],
       "keys_of": "config"
@@ -414,6 +618,27 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "charged",
           "number": 14,
           "type": "boolean"
+        },
+        {
+          "name": "screen_test",
+          "number": 15,
+          "type": "enum",
+          "enum": "screen_test"
+        },
+        {
+          "name": "aircraft_revision",
+          "number": 16,
+          "type": "unsigned"
+        },
+        {
+          "name": "screen_reference",
+          "number": 17,
+          "type": "boolean"
+        },
+        {
+          "name": "screen_drives",
+          "number": 18,
+          "type": "unsigned"
         }
       ]
     },
@@ -2961,6 +3186,78 @@ export const LINK_REGISTRY = Object.freeze({
           "required": true
         }
       ]
+    },
+    {
+      "command": "aircraft_list",
+      "code": 41,
+      "endpoint": "config",
+      "sender": "host",
+      "keys": [
+        {
+          "name": "command",
+          "number": 0,
+          "type": "enum",
+          "enum": "command"
+        },
+        {
+          "name": "index",
+          "number": 1,
+          "type": "unsigned",
+          "required": true
+        }
+      ]
+    },
+    {
+      "command": "aircraft",
+      "code": 42,
+      "endpoint": "config",
+      "sender": "unit",
+      "keys": [
+        {
+          "name": "command",
+          "number": 0,
+          "type": "enum",
+          "enum": "command"
+        },
+        {
+          "name": "index",
+          "number": 1,
+          "type": "unsigned",
+          "required": true
+        },
+        {
+          "name": "aircraft_count",
+          "number": 2,
+          "type": "unsigned",
+          "required": true
+        },
+        {
+          "name": "aircraft_revision",
+          "number": 3,
+          "type": "unsigned",
+          "required": true
+        },
+        {
+          "name": "aircraft_type",
+          "number": 4,
+          "type": "unsigned"
+        },
+        {
+          "name": "callsign",
+          "number": 5,
+          "type": "text"
+        },
+        {
+          "name": "aircraft_address",
+          "number": 6,
+          "type": "unsigned"
+        },
+        {
+          "name": "flarm_id",
+          "number": 7,
+          "type": "unsigned"
+        }
+      ]
     }
   ],
   "enums": {
@@ -3221,6 +3518,22 @@ export const LINK_REGISTRY = Object.freeze({
         {
           "name": "not_own_flarm",
           "code": 64
+        },
+        {
+          "name": "alarm",
+          "code": 65
+        },
+        {
+          "name": "aircraft_changed",
+          "code": 66
+        },
+        {
+          "name": "aircraft_full",
+          "code": 67
+        },
+        {
+          "name": "aircraft_taken",
+          "code": 68
         }
       ]
     },
@@ -3285,16 +3598,70 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "held",
           "code": 1,
           "mirrors": "Held"
+        }
+      ]
+    },
+    "power_switch": {
+      "mirrors": {
+        "type": "power::Switch",
+        "header": "core/power/cable.h"
+      },
+      "values": [
+        {
+          "name": "button",
+          "code": 0,
+          "mirrors": "Button"
         },
         {
-          "name": "reink",
+          "name": "cable",
+          "code": 1,
+          "mirrors": "Cable"
+        }
+      ]
+    },
+    "firmware_channel": {
+      "mirrors": {
+        "type": "dfu::Channel",
+        "header": "core/dfu/channel.h"
+      },
+      "values": [
+        {
+          "name": "none",
+          "code": 0,
+          "mirrors": "None"
+        },
+        {
+          "name": "release",
+          "code": 1,
+          "mirrors": "Release"
+        },
+        {
+          "name": "beta",
           "code": 2,
-          "mirrors": "Reink"
+          "mirrors": "Beta"
         },
         {
-          "name": "full",
+          "name": "development",
           "code": 3,
-          "mirrors": "Full"
+          "mirrors": "Development"
+        }
+      ]
+    },
+    "plot": {
+      "mirrors": {
+        "type": "go::RadarPlot",
+        "header": "products/skyblip_go/settings.h"
+      },
+      "values": [
+        {
+          "name": "all",
+          "code": 0,
+          "mirrors": "All"
+        },
+        {
+          "name": "to_scale",
+          "code": 1,
+          "mirrors": "ToScale"
         }
       ]
     },
@@ -3964,6 +4331,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "mode_s",
           "code": 4,
           "mirrors": "ModeS"
+        },
+        {
+          "name": "screen",
+          "code": 5,
+          "mirrors": "Screen"
         }
       ]
     },
@@ -4132,6 +4504,57 @@ export const LINK_REGISTRY = Object.freeze({
         }
       ]
     },
+    "screen_test": {
+      "mirrors": {
+        "type": "comms::ScreenTestStep",
+        "header": "core/comms/screen_test.h",
+        "off_the_wire": [
+          "None"
+        ]
+      },
+      "values": [
+        {
+          "name": "electrical",
+          "code": 1,
+          "mirrors": "Electrical"
+        },
+        {
+          "name": "stock",
+          "code": 2,
+          "mirrors": "Stock"
+        },
+        {
+          "name": "held",
+          "code": 3,
+          "mirrors": "Held"
+        },
+        {
+          "name": "split",
+          "code": 4,
+          "mirrors": "Split"
+        },
+        {
+          "name": "vcom",
+          "code": 5,
+          "mirrors": "Vcom"
+        },
+        {
+          "name": "lilygo",
+          "code": 6,
+          "mirrors": "Lilygo"
+        },
+        {
+          "name": "reink",
+          "code": 7,
+          "mirrors": "Reink"
+        },
+        {
+          "name": "reink5",
+          "code": 8,
+          "mirrors": "Reink5"
+        }
+      ]
+    },
     "command": {
       "values": [
         {
@@ -4297,6 +4720,14 @@ export const LINK_REGISTRY = Object.freeze({
         {
           "name": "pair",
           "code": 40
+        },
+        {
+          "name": "aircraft_list",
+          "code": 41
+        },
+        {
+          "name": "aircraft",
+          "code": 42
         }
       ]
     }

@@ -3,6 +3,7 @@
 
 #include "doctest/doctest.h"
 #include "hardware/platform/host/identity.h"
+#include "products/common/prompt_answer.h"
 #include "products/common/services/config_service.h"
 #include "test/support/activation_vectors.h"
 #include "test/support/product_rig.h"
@@ -14,6 +15,9 @@ namespace {
 constexpr uint16_t kChromePayloadBytes = 495;
 
 constexpr uint32_t kHeldThroughPromptMs = 1500;
+constexpr uint32_t kSettleMs = common::PromptAnswer::kAnswerSettleMs;
+constexpr uint32_t kReleaseMs = 2050;
+constexpr uint32_t kArmedMs = kReleaseMs + kSettleMs;
 
 constexpr common::Pending kPrompts[] = {
     common::Pending::Set,      common::Pending::Dfu,           common::Pending::Recovery,
@@ -123,7 +127,7 @@ TEST_CASE("product: after a held press the gesture arms only once the thumb has 
         CHECK(unit.prompt_stands());
         CHECK_FALSE(unit.allowed_anything());
 
-        unit.pass(800);
+        unit.pass(kSettleMs + 200);
         unit.rig.press();
         unit.pass(100);
         CHECK_FALSE(unit.prompt_stands());
@@ -142,13 +146,13 @@ TEST_CASE("product: a press that began before the gesture armed is never spent o
     rig.run(700, 2000);
     REQUIRE(rig.product.screen().prompt() == common::Pending::Set);
     rig.platform.board_gpio().button_down = false;
-    rig.run(2050, 2050);
-    rig.run(2090, 2610);
+    rig.run(kReleaseMs, kReleaseMs);
+    rig.run(kReleaseMs + 40, kArmedMs - 40);
     rig.platform.board_gpio().button_down = true;
-    rig.run(2650, 2690, 40);
+    rig.run(kArmedMs, kArmedMs + 40, 40);
     rig.platform.board_gpio().button_down = false;
-    rig.run(2730, 2770, 40);
-    rig.now_ms = 2810;
+    rig.run(kArmedMs + 80, kArmedMs + 120, 40);
+    rig.now_ms = kArmedMs + 160;
     rig.press();
     rig.run(rig.now_ms, rig.now_ms + 100);
     CHECK(rig.product.config_link().config().pending() == common::Pending::Set);
@@ -173,8 +177,8 @@ TEST_CASE("product: after a hold carried from boot the gesture waits a window fr
     CHECK(rig.product.config_link().config().pending() == common::Pending::Dfu);
     CHECK_FALSE(rig.product.config_link().config().receiving_firmware());
 
-    rig.run(rig.now_ms, rig.now_ms + 800);
-    rig.now_ms += 850;
+    rig.run(rig.now_ms, rig.now_ms + kSettleMs + 200);
+    rig.now_ms += kSettleMs + 250;
     rig.press();
     rig.run(rig.now_ms, rig.now_ms + 100);
     CHECK(rig.product.config_link().config().receiving_firmware());
@@ -217,20 +221,20 @@ TEST_CASE(
     rig.run(700, 2000);
     REQUIRE(rig.product.screen().prompt() == common::Pending::Set);
     rig.platform.board_gpio().button_down = false;
-    rig.run(2050, 2050);
-    rig.run(2090, 2610);
+    rig.run(kReleaseMs, kReleaseMs);
+    rig.run(kReleaseMs + 40, kArmedMs - 40);
     rig.platform.board_gpio().button_down = true;
-    rig.run(2650, 2690, 40);
+    rig.run(kArmedMs, kArmedMs + 40, 40);
     rig.platform.board_gpio().button_down = false;
-    rig.run(2730, 2770, 40);
-    rig.now_ms = 2810;
+    rig.run(kArmedMs + 80, kArmedMs + 120, 40);
+    rig.now_ms = kArmedMs + 160;
     rig.press();
     rig.run(rig.now_ms, rig.now_ms + 100);
     CHECK(rig.product.config_link().config().pending() == common::Pending::Set);
     CHECK(rig.settings().alarm == go::Alarm::Soft);
 
-    rig.run(rig.now_ms, rig.now_ms + 750);
-    rig.now_ms += 800;
+    rig.run(rig.now_ms, rig.now_ms + kSettleMs + 150);
+    rig.now_ms += kSettleMs + 200;
     rig.press();
     rig.run(rig.now_ms, rig.now_ms + 100);
     CHECK(rig.settings().alarm == go::Alarm::Loud);

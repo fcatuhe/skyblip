@@ -47,7 +47,7 @@ uint32_t show_satellites(simulator::Simulator& simulator, uint32_t now_ms) {
     const go::Menu menu = go::menu_for(go::Page::Nearby);
     for (int i = 0;
          i < menu.row_count &&
-         go::page_behind(simulator.product().screen().editor().focus()) != go::Page::Satellites;
+         go::page_behind(simulator.product().screen().menu_focus()) != go::Page::Satellites;
          i++)
         now_ms = tap(simulator, now_ms);
     return press(simulator, now_ms);

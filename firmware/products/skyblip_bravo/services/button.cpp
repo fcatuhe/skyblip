@@ -19,12 +19,12 @@ void ButtonService::tick(uint32_t now_ms) {
         pairing_.contact(event, now_ms);
         if (pressed) press(now_ms);
     }
-    if (requested_) pairing_.arm_once_quiet(pairing_readable(), now_ms);
+    if (requester_) pairing_.arm_once_quiet(pairing_readable(), now_ms);
     if (answering()) answer_.arm_once_quiet(prompt_readable(), now_ms);
 }
 
 uint32_t ButtonService::due_in_ms(uint32_t) const {
-    return answering() || requested_ ? runtime::kServicePassCeilingMs
+    return answering() || requester_ ? runtime::kServicePassCeilingMs
                                      : runtime::kServiceRestCeilingMs;
 }
 
@@ -33,17 +33,20 @@ void ButtonService::sync_prompt(uint32_t now_ms) {
                                         ? config_.pending()
                                         : common::Pending::None;
     const uint32_t staged = config_.prompts_staged();
-    if (pending == prompt_ && staged == prompts_staged_) return;
+    const bool shown = prompt_readable();
+    if (pending == prompt_ && staged == prompts_staged_ && shown == prompt_shown_) return;
     prompt_ = pending;
     prompts_staged_ = staged;
+    prompt_shown_ = shown;
     answer_.ask(now_ms);
 }
 
 void ButtonService::sync_pairing(uint32_t now_ms) {
-    if (!pairing_readable()) pairing_.disarm();
-    const bool requested = peer_.requested();
-    if (requested == requested_) return;
-    requested_ = requested;
+    const std::optional<events::BluetoothAddress> requester = peer_.requester();
+    const bool shown = pairing_readable();
+    if (requester == requester_ && shown == pairing_shown_) return;
+    requester_ = requester;
+    pairing_shown_ = shown;
     pairing_.ask(now_ms);
 }
 

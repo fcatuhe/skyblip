@@ -1,12 +1,12 @@
-<div class="table-scroll">
+<div class="table-scroll admin-table">
   <table>
     <thead>
       <tr>
         <th>Error</th>
         <th>Side</th>
-        <th>Times</th>
-        <th>Devices</th>
-        <th>Browsers</th>
+        <th class="admin-number">Times</th>
+        <th class="admin-number">Devices</th>
+        <th class="admin-number">Browsers</th>
         <th>First seen</th>
         <th>Last seen</th>
       </tr>
@@ -16,17 +16,18 @@
         <tr>
           <th>
             <%= link_to error.error, admin_error_path(error.fingerprint) %>
-            <% if error.new_since?(since) %><span class="admin-badge">new</span><% end %>
-            <% if error.reopened? %><span class="admin-badge">reopened</span><% end %>
+            <% if error.new_since?(since) %><%= admin_status "new", :warn %><% end %>
+            <% if error.reopened? %><%= admin_status "reopened", :alert %><% end %>
+            <% if error.resolved? %><%= admin_status "resolved", :muted %><% end %>
             <div class="quiet"><%= error.message.to_s.truncate(120) %></div>
             <div class="mono quiet"><%= error.place %></div>
           </th>
           <td><%= error.side %></td>
-          <td><%= error.count %></td>
-          <td><%= error.devices %></td>
-          <td><%= error.browsers %></td>
-          <td><%= event_time(error.first_at) %></td>
-          <td><%= event_time(error.last_at) %></td>
+          <td class="admin-number"><%= error.count %></td>
+          <td class="admin-number"><%= error.devices %></td>
+          <td class="admin-number"><%= error.browsers %></td>
+          <td><%= admin_time error.first_at %></td>
+          <td><%= admin_time error.last_at %></td>
         </tr>
       <% end %>
     </tbody>

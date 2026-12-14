@@ -79,15 +79,20 @@ class PairedSimulator {
     Status pin() {
         go::Settings go_settings = go::defaults();
         go_settings.bravo = PairedLink::kPeripheralAddress;
-        go_settings.aircraft_address = kAircraftAddress;
+        go_settings.flown().aircraft_address = kAircraftAddress;
         std::vector<uint8_t> go_blob(go::blob_size());
         go::to_blob(go_settings, go_blob.data(), go_blob.size());
+        std::vector<uint8_t> go_list(go::list_blob_size());
+        go::list_to_blob(go_settings, go_list.data(), go_list.size());
 
         bravo::Settings bravo_settings = bravo::defaults();
         bravo_settings.peer = bravo::pin_of(PairedLink::kCentralAddress);
         std::vector<uint8_t> bravo_blob(bravo::blob_size());
         bravo::to_blob(bravo_settings, bravo_blob.data(), bravo_blob.size());
 
+        const Status list_stored = go_.platform().key_value().write(
+            common::ConfigLinkService::kListKey, go_list.data(), go_list.size());
+        if (list_stored != Status::Ok) return list_stored;
         const Status go_stored = go_.platform().key_value().write(
             common::ConfigLinkService::kSettingsKey, go_blob.data(), go_blob.size());
         const Status bravo_stored = bravo_platform_.key_value().write(

@@ -26,6 +26,12 @@ module Capture::Contents
       []
     end
 
+    def body_lines
+      Zlib::GzipReader.new(StringIO.new(body.to_s)).each_line("\n", LINE_BYTES).map { JSON.parse(it, symbolize_names: true) }
+    rescue Zlib::Error, JSON::ParserError
+      []
+    end
+
     def session_note?(note)
       (note in { type: "session", log: "diagnostics" }) && unsigned?(note[:session], 32) && unsigned?(note[:records], 32)
     end

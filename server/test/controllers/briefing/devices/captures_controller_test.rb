@@ -12,6 +12,65 @@ class Briefing::Devices::CapturesControllerTest < ActionDispatch::IntegrationTes
     assert_equal capture.kept_until.iso8601, response.parsed_body["kept_until"]
   end
 
+  test "a screen test's scores travel with its upload, and scores on another profile refuse it" do
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", scores: { stock: "gone", held: "black" }, body: gzipped(capture_body(profile: "screen")) } }
+
+    assert_response :created
+    assert_equal({ "stock" => "gone", "held" => "black" }, Capture.sole.scores)
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "power_run", scores: { stock: "gone" }, body: gzipped(capture_body) } }
+    assert_response :unprocessable_content
+    assert_equal 1, Capture.count
+  end
+
+  test "what the pilot saw on each way travels with the screen test, and a question it does not ask, greyed among them, is dropped" do
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", scores: { vcom: "black" },
+        observations: { vcom: { first: "grey", trend: "same", numbers: "missing", white: "clean", reference: "darker",
+                                note: "The numbers never showed.",
+                                greyed: "yes", colour: "pink" } },
+        body: gzipped(capture_body(profile: "screen")) } }
+
+    assert_response :created
+    assert_equal({ "vcom" => { "first" => "grey", "trend" => "same", "numbers" => "missing", "white" => "clean",
+                               "reference" => "darker", "note" => "The numbers never showed." } }, Capture.sole.observations)
+  end
+
+  test "the answers sent after a screen test land on the capture the same browser sent, and a send without answers keeps them" do
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", body: gzipped(capture_body(profile: "screen")) } }, headers: { "X-Briefing-Browser" => "01AZ018Z" }
+    assert_response :created
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", scores: { stock: "gone" }, observations: { stock: { first: "faint" } },
+        body: gzipped(capture_body(profile: "screen")) } }, headers: { "X-Briefing-Browser" => "01AZ018Z" }
+    assert_response :ok
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", body: gzipped(capture_body(profile: "screen")) } }, headers: { "X-Briefing-Browser" => "01AZ018Z" }
+    assert_response :ok
+
+    capture = Capture.sole
+    assert_equal [ { "stock" => "gone" }, { "stock" => { "first" => "faint" } } ], [ capture.scores, capture.observations ]
+  end
+
+  test "another browser sending the same session keeps a capture of its own, and answers it cannot give are refused" do
+    2.times do |index|
+      post briefing_device_captures_path(device_slug: "go-00012a"),
+        params: { capture: { profile: "screen", scores: { stock: "grey" }, body: gzipped(capture_body(profile: "screen")) } },
+        headers: { "X-Briefing-Browser" => [ "01AZ018Z", "02BY029Y" ][index] }
+      assert_response :created
+    end
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", scores: { stock: "pink" }, body: gzipped(capture_body(profile: "screen")) } },
+      headers: { "X-Briefing-Browser" => "01AZ018Z" }
+    assert_response :unprocessable_content
+    assert_equal [ { "stock" => "grey" } ] * 2, Capture.order(:id).map(&:scores)
+  end
+
   test "a body that is no capture session is refused, and nothing is kept" do
     post briefing_device_captures_path(device_slug: "go-00012a"),
       params: { capture: { profile: "full", body: gzipped("not a capture") } }

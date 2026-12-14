@@ -2,6 +2,7 @@
 #define SKYBLIP_PRODUCTS_SKYBLIP_BRAVO_SERVICES_BUTTON_H
 
 #include <cstdint>
+#include <optional>
 
 #include "products/common/prompt_answer.h"
 #include "products/common/services/alarm.h"
@@ -40,9 +41,11 @@ class ButtonService : public runtime::Service {
     PeerService& peer_;
     common::PromptAnswer answer_{};
     common::PromptAnswer pairing_{};
-    bool requested_{false};
+    std::optional<events::BluetoothAddress> requester_{};
+    bool pairing_shown_{false};
     common::Pending prompt_{common::Pending::None};
     uint32_t prompts_staged_{0};
+    bool prompt_shown_{false};
     uint32_t receiving_since_ms_{0};
     bool receiving_{false};
 };

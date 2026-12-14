@@ -1,6 +1,6 @@
 class Briefing::InstallersController < Briefing::ApplicationController
   def show
-    @installers = Release.installers(development: preferences.development_builds)
+    @installers = Release.installers(channel: params[:channel])
   rescue Release::Unavailable => error
     Rails.logger.warn(error.message)
     @unavailable = true

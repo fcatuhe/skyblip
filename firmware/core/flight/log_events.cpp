@@ -5,13 +5,19 @@
 namespace skyblip::flight {
 
 void LogEvents::open() {
+    reset();
+    status_due_ = true;
+    open_ = true;
+}
+
+void LogEvents::reset() {
     for (Track& track : tracks_) track = Track{};
     head_ = 0;
     count_ = 0;
     tracked_peak_ = 0;
-    status_due_ = true;
+    status_due_ = false;
     bravo_lost_ = false;
-    open_ = true;
+    open_ = false;
 }
 
 void LogEvents::status(const LogStatus& now, uint32_t utc_s, uint32_t now_ms) {

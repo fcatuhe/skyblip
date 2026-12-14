@@ -46,7 +46,7 @@ Flown flown(uint8_t category, bool beside_issue1, uint16_t vdop_e2 = 150, int sp
             uint32_t for_ms = 15000, bool speed_reported = true) {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
-    simulator.product().settings().aircraft_type = category;
+    simulator.product().settings().flown().aircraft_type = category;
     simulator.world().set_fix(true);
     simulator.world().set_speed_kt(speed_kt);
     simulator.world().gnss().vdop_e2 = vdop_e2;
@@ -158,7 +158,7 @@ struct Flight {
 
     explicit Flight(uint32_t step = simulator::Simulator::kStepMs) : step_ms(step) {
         REQUIRE(simulator.setup() == Status::Ok);
-        simulator.product().settings().aircraft_type = kHeavyRotorcraft;
+        simulator.product().settings().flown().aircraft_type = kHeavyRotorcraft;
         simulator.world().set_fix(true);
         simulator.world().set_speed_kt(60);
         now_ms = past_settling(simulator);
@@ -328,7 +328,7 @@ TEST_CASE(
     constexpr uint8_t kModelPlane = 14;
     const int8_t held_dbm[1] = {-50};
     Flight parked;
-    parked.simulator.product().settings().aircraft_type = kModelPlane;
+    parked.simulator.product().settings().flown().aircraft_type = kModelPlane;
     parked.simulator.world().set_speed_kt(0);
     parked.run_for(70000);
     parked.step_ms = 1;

@@ -1,10 +1,10 @@
-#include <cstdio>
 #include <string>
 
 #include "core/util/sha256.h"
 #include "doctest/doctest.h"
 #include "products/skyblip_go/pages/sixpack.h"
 #include "test/support/glass_text.h"
+#include "test/support/hex_text.h"
 #include "test/support/product_rig.h"
 #include "test/support/update_rig.h"
 
@@ -177,12 +177,10 @@ TEST_CASE("inclinometer: the phone is told what the flash holds for the hub") {
     full.raise_link();
     full.run(0, 2000);
     const Sha256::Digest& pin = full.platform.imu_firmware_digest();
-    char expected[17];
-    for (int i = 0; i < 8; i++)
-        std::snprintf(expected + 2 * i, 3, "%02x", pin[static_cast<size_t>(i)]);
+    const std::string expected = hex_text(ConstByteSpan(pin.data(), 8));
     const std::string held = update_frame(full, 2000);
     CHECK(held.find("\"imu\":\"held\",") != std::string::npos);
-    CHECK(held.find(std::string("\"imu_digest\":\"") + expected + "\"") != std::string::npos);
+    CHECK(held.find("\"imu_digest\":\"" + expected + "\"") != std::string::npos);
 
     Rig base;
     base.platform.set_imu_firmware_linked(false);

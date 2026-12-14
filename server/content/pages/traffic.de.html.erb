@@ -5,7 +5,7 @@ slug: flugverkehr
 description: "Wie skyBlip Go Verkehrshinweise auswählt: Grenzen von 3 km und 300 m, Regeln am Boden, Speicherdauer von Positionen und Formationsflug."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -49,7 +49,7 @@ updated_on: "2026-11-25"
   <p class="lede">Go empfängt ADS-L- und FLARM-Meldungen direkt per Funk. ADS-B-Meldungen empfängt er über einen gekoppelten <%= link_to_page "skyblip-bravo", label: "Bravo" %>. Er kann auch Verkehr empfangen, den eine Bodenstation weiterleitet. Jede Quelle liefert einen Flugstatus aus denselben Kategorien: im Flug, am Boden oder unbekannt. Go wendet unabhängig von der Quelle dieselben Regeln an. Ein unbekannter Status wird wie der Status im Flug behandelt.</p>
   <p class="lede">Melden mehrere Quellen dasselbe Luftfahrzeug, bevorzugt Go direkt empfangenes ADS-L oder FLARM, danach ADS-B und dann die Weiterleitung einer Bodenstation. Eine nachrangige Quelle wird erst verwendet, wenn die Daten der bevorzugten Quelle zu alt sind. ADS-B steht hinter dem direkten Empfang, weil es einzelne Felder in getrennten Nachrichten mit jeweils eigenem Alter sendet. ADS-L und FLARM übertragen sie in einer Aussendung.</p>
   <p class="lede">Meldungen werden nur zusammengeführt, wenn sie dieselbe Adresse und dieselbe Adresstabelle haben. Die Tabelle kennzeichnet das Adresssystem. Ein Luftfahrzeug mit Go und Transponder erscheint deshalb nur dann einmal, wenn Go die ICAO-Adresse des Transponders sendet. Geben Sie dazu die Luftfahrzeugadresse ein. Dadurch sendet Go diese Adresse. Go nimmt nicht an, dass verschiedene Kennungen zum selben Luftfahrzeug gehören.</p>
-  <p class="lede">Go filtert seine eigene Funkkennung und die eingestellte ICAO-Adresse des eigenen Luftfahrzeugs aus. So erzeugt weder eine von einer Bodenstation zurückgesendete eigene Position noch der von Bravo empfangene eigene Transponder ein Ziel. Wenn Sie die Luftfahrzeugadresse eingeben, entfernt Go beim nächsten Durchlauf jedes Ziel mit dieser Kennung vom Radar.</p>
+  <p class="lede">Go filtert seine eigene Funkkennung sowie die ICAO-Adresse und die FLARM-ID des Luftfahrzeugs in Verwendung aus. So erzeugt weder eine von einer Bodenstation zurückgesendete eigene Position noch der von Bravo empfangene eigene Transponder ein Ziel. Wenn Sie diese Adresse eingeben oder zu einem anderen Luftfahrzeug wechseln, entfernt Go beim nächsten Durchlauf jedes Ziel mit dieser Kennung vom Radar.</p>
   <p class="lede">Go setzt für ADS-B keine frei gewählte Entfernungsgrenze. Es prüft aber die Dekodierung und die Plausibilität der Positionen. Eine Position jenseits von 1115&nbsp;km wird als Dekodierfehler verworfen. Diese Grenze entspricht dem Funkhorizont zwischen zwei Luftfahrzeugen auf FL600. Go kann 48 Ziele speichern. Sind alle Plätze belegt, entfernt es zuerst Luftfahrzeuge am Boden und dann die am weitesten entfernten. Ein Ziel mit aktiver Warnung wird nie entfernt, um Platz zu schaffen. Go sendet die Verkehrsdaten der Reihe nach aus der Tabelle an das Tablet, bis zu 10 Luftfahrzeuge pro Sekunde.</p>
 
   <h3 id="dismiss">Langes Berühren beendet bereits ausgelöste Warnungen.</h3>

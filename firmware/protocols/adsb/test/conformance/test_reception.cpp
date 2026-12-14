@@ -21,17 +21,6 @@ adsb::Squitter position() {
                                    false, 3000);
 }
 
-adsb::Squitter sealed(adsb::Squitter frame) {
-    adsb::seal(frame.bytes);
-    return frame;
-}
-
-void flip_bit(adsb::Squitter& frame, uint8_t bit) {
-    const uint8_t index = static_cast<uint8_t>(bit - 1);
-    frame.bytes[index >> 3] =
-        static_cast<uint8_t>(frame.bytes[index >> 3] ^ (0x80u >> (index & 7)));
-}
-
 Status receive_frame(const adsb::Squitter& frame, Message& message) {
     return receive(frame.bytes, kFrameBytes, Reception{}, message);
 }

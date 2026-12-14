@@ -2,35 +2,12 @@
 
 #include <cstring>
 
+#include "hardware/parts/ssd1681/opcodes.h"
+
 namespace skyblip::parts {
 
 namespace {
-constexpr uint8_t kDriverOutputControl = 0x01;
-constexpr uint8_t kDataEntryMode = 0x11;
-constexpr uint8_t kSoftwareReset = 0x12;
-constexpr uint8_t kTemperatureSensorControl = 0x18;
-constexpr uint8_t kMasterActivation = 0x20;
-constexpr uint8_t kDisplayUpdateControl2 = 0x22;
-constexpr uint8_t kWriteRam = 0x24;
-constexpr uint8_t kWriteRamPrevious = 0x26;
-constexpr uint8_t kBorderWaveform = 0x3C;
-constexpr uint8_t kSetRamXRange = 0x44;
-constexpr uint8_t kSetRamYRange = 0x45;
-constexpr uint8_t kSetRamXCounter = 0x4E;
-constexpr uint8_t kSetRamYCounter = 0x4F;
-constexpr uint8_t kDeepSleep = 0x10;
-constexpr uint8_t kDeepSleepRetainRam = 0x01;
-
-constexpr uint8_t kSequenceFull = 0xF7;
-constexpr uint8_t kSequencePartial = 0xFF;
-constexpr uint8_t kSequencePartialHeld = 0xFC;
-constexpr uint8_t kSequenceWipe = 0xFC;
-
-constexpr uint8_t kBorderFollowLut1 = 0x05;
-constexpr uint8_t kBorderVcom = 0x80;
-
-constexpr uint8_t kRamWhite = 0xFF;
-constexpr uint8_t kRamBlack = 0x00;
+using namespace ssd1681;
 
 void turn_block(const uint8_t* rows, uint8_t* gates) {
     uint32_t upper = 0;
@@ -76,18 +53,15 @@ void Ssd1681::present(const ui::Canvas& canvas, ports::Refresh mode, uint32_t no
     set_window(0, 0, kGlassWidth - 1, kGlassHeight - 1);
     command(kBorderWaveform);
     data(full ? kBorderFollowLut1 : kBorderVcom);
-    const bool reink =
-        !full && (mode == ports::Refresh::Redrive || drive_ == ports::PanelDrive::Reink ||
-                  ++partials_since_reink_ >= kReinkPeriodPartials);
+    const bool reink = !full && (mode == ports::Refresh::Redrive ||
+                                 ++partials_since_reink_ >= kReinkPeriodPartials ||
+                                 (fades_unpowered(panel_) && !rails_up_));
     if (full) {
         stage(canvas.data());
         write_bank(kWriteRamPrevious);
         partials_since_reink_ = 0;
     } else if (reink) {
-        stage(canvas.data());
-        invert_shadow();
-        write_bank(kWriteRamPrevious);
-        invert_shadow();
+        write_reink_previous(canvas.data());
         partials_since_reink_ = 0;
     } else {
         write_bank(kWriteRamPrevious);
@@ -95,7 +69,8 @@ void Ssd1681::present(const ui::Canvas& canvas, ports::Refresh mode, uint32_t no
     }
     write_bank(kWriteRam);
 
-    activate(full ? kSequenceFull : partial_sequence(), full, now_ms);
+    activate(full ? kSequenceFull : partial_sequence(), full, now_ms,
+             full ? kReadyAfterFullMs : kReadyAfterPartialMs);
 }
 
 uint8_t Ssd1681::partial_sequence() const {
@@ -114,7 +89,7 @@ void Ssd1681::paint_black(uint32_t now_ms) {
     write_bank(kWriteRam);
     partials_since_reink_ = 0;
 
-    activate(kSequenceWipe, false, now_ms);
+    activate(kSequenceWipe, false, now_ms, kReadyAfterPartialMs);
 }
 
 void Ssd1681::ensure_awake() {
@@ -124,19 +99,22 @@ void Ssd1681::ensure_awake() {
     asleep_ = false;
 }
 
-void Ssd1681::activate(uint8_t sequence, bool full, uint32_t now_ms) {
+void Ssd1681::activate(uint8_t sequence, bool full, uint32_t now_ms, uint32_t ready_floor_ms) {
     command(kDisplayUpdateControl2);
     data(sequence);
     command(kMasterActivation);
     if (transfer_failed_) {
         glass_known_ = false;
+        rails_up_ = false;
         return;
     }
+    rails_up_ =
+        !(sequence & kSequenceDisablesAnalog) && (rails_up_ || (sequence & kSequenceEnablesAnalog));
 
     glass_known_ = true;
     refreshing_ = true;
     partial_refresh_ = !full;
-    ready_at_ms_ = now_ms + (full ? kReadyAfterFullMs : kReadyAfterPartialMs);
+    ready_at_ms_ = now_ms + ready_floor_ms;
     timeout_at_ms_ = now_ms + kBusyTimeoutMs;
 }
 
@@ -158,6 +136,12 @@ bool Ssd1681::ready(uint32_t now_ms) {
 uint32_t Ssd1681::ready_in_ms(uint32_t now_ms) const {
     const int32_t until_ms = static_cast<int32_t>(ready_at_ms_ - now_ms);
     return refreshing_ && until_ms > 0 ? static_cast<uint32_t>(until_ms) : 0;
+}
+
+bool Ssd1681::rest(uint32_t now_ms) {
+    if (refreshing_ || asleep_ || !rails_up_) return false;
+    activate(kSequenceRailsOff, false, now_ms, 0);
+    return true;
 }
 
 void Ssd1681::power_off() {
@@ -182,6 +166,7 @@ void Ssd1681::set_backlight(bool on) {
 
 void Ssd1681::initialise_panel() {
     transfer_failed_ = false;
+    rails_up_ = false;
     gpio_.set(reset_pin_, true);
     gpio_.set(reset_pin_, false);
     delay_.wait_at_least_us(epd::kResetHoldUs);
@@ -192,10 +177,7 @@ void Ssd1681::initialise_panel() {
     command(kSoftwareReset);
     wait_busy();
 
-    command(kDriverOutputControl);
-    data(0xC7);
-    data(0x00);
-    data(0x00);
+    scan_gates(kGlassHeight);
 
     command(kDataEntryMode);
     data(0x03);
@@ -206,7 +188,7 @@ void Ssd1681::initialise_panel() {
     data(kBorderFollowLut1);
 
     command(kTemperatureSensorControl);
-    data(0x80);
+    data(kInternalTemperatureSensor);
 
     set_cursor(0, 0);
     wait_busy();
@@ -218,6 +200,7 @@ void Ssd1681::enter_sleep() {
     command(kDeepSleep);
     data(kDeepSleepRetainRam);
     asleep_ = true;
+    rails_up_ = false;
 }
 
 void Ssd1681::command(uint8_t opcode) {
@@ -256,6 +239,13 @@ void Ssd1681::stage(const uint8_t* canvas_bytes) {
     }
 }
 
+void Ssd1681::write_reink_previous(const uint8_t* canvas_bytes) {
+    stage(canvas_bytes);
+    invert_shadow();
+    write_bank(kWriteRamPrevious);
+    invert_shadow();
+}
+
 void Ssd1681::invert_shadow() {
     for (uint8_t& byte : shadow_) byte = static_cast<uint8_t>(~byte);
 }
@@ -269,6 +259,14 @@ void Ssd1681::set_window(int x0, int y0, int x1, int y1) {
     data(static_cast<uint8_t>(y0 >> 8));
     data(static_cast<uint8_t>(y1));
     data(static_cast<uint8_t>(y1 >> 8));
+}
+
+void Ssd1681::scan_gates(int gates) {
+    const int last = gates - 1;
+    command(kDriverOutputControl);
+    data(static_cast<uint8_t>(last));
+    data(static_cast<uint8_t>(last >> 8));
+    data(0x00);
 }
 
 void Ssd1681::set_cursor(int x, int y) {

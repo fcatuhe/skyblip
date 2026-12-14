@@ -60,6 +60,7 @@ class AdsbService : public runtime::Service {
               const adsb::Reference& here, uint32_t now_ms);
     void refuse(Status status);
     void accrue_listening();
+    void hold_bearingless(const model::Ownship& own, uint32_t now_s, uint32_t now_ms);
     void record_second(const GateChoice& gate, uint32_t now_ms);
     uint32_t record_period_ms() const;
     bool on_ground() const {

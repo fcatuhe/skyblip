@@ -116,7 +116,7 @@ TEST_CASE("EN 300 220-1 5.21.3.1: listening, dead time, on-time and off-time sit
 
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
-    std::strncpy(simulator.product().settings().callsign, "D-KXYZ", go::kCallsignBytes - 1);
+    std::strncpy(simulator.product().settings().flown().callsign, "D-KXYZ", go::kCallsignBytes - 1);
     simulator.world().set_fix(true);
     simulator.world().set_speed_kt(50);
     run_on(simulator, past_settling(simulator), 21000, 1);

@@ -2,6 +2,8 @@
 
 #include "doctest/doctest.h"
 #include "test/support/bravo_rig.h"
+#include "test/support/paired_link.h"
+#include "test/support/registry_frames.h"
 
 using namespace skyblip;
 
@@ -24,6 +26,47 @@ void hold_through_power_off(BravoRig& rig) {
     rig.platform.set_button_down(false);
 }
 
+std::string go_claim(bool paired, const char* call) {
+    return complete_registry_frame(
+        std::string("{\"command\":\"peer_claim\",\"boot_epoch\":7,\"alarm\":\"loud\",") + call +
+        ",\"paired\":" + (paired ? "true" : "false") + "}");
+}
+
+constexpr const char* kNoCall =
+    "\"announcing\":\"none\",\"announcement\":0,\"undismissed\":\"none\"";
+constexpr const char* kAdvisory =
+    "\"announcing\":\"advisory\",\"announcement\":1,\"undismissed\":\"advisory\"";
+
+struct BlindPair {
+    BravoRig rig{};
+    PairedLink go{rig.platform.link()};
+
+    BlindPair() {
+        REQUIRE(rig.setup() == Status::Ok);
+        rig.seconds_blind(2);
+        REQUIRE(go.connect());
+        REQUIRE(go.write(go_claim(false, kNoCall)) == Status::Ok);
+        run_for(common::PromptAnswer::kAnswerSettleMs + 400);
+        rig.press();
+        REQUIRE(go.write(go_claim(true, kNoCall)) == Status::Ok);
+        run_for(300);
+        REQUIRE(rig.product.peer().paired());
+    }
+
+    void run_for(uint32_t span_ms) {
+        for (uint32_t stepped = 0; stepped < span_ms; stepped += 10) {
+            rig.step();
+            go.pump();
+            rig.now_ms += 10;
+        }
+    }
+
+    void phone_sends(const char* json) {
+        rig.platform.link().raise_link(2);
+        rig.platform.link().push_rx(link_frame(events::Endpoint::Config, 2, json));
+    }
+};
+
 uint32_t arming_pass_ms() {
     BravoRig dry;
     hold_through_power_off(dry);
@@ -40,7 +83,7 @@ TEST_CASE("bravo: a set from a phone blinks the prompt and one press stores it" 
     REQUIRE(rig.setup() == Status::Ok);
     rig.seconds_with_fix(2);
     rig.send("{\"command\":\"set\",\"alarm\":\"visual\"}");
-    rig.run_for(1000);
+    rig.settle_prompt();
     REQUIRE(rig.product.button().prompt() == common::Pending::Set);
     CHECK(rig.lamp() == indication::Condition::Prompt);
     CHECK(rig.product.settings().alarm == bravo::Alarm::Loud);
@@ -81,7 +124,7 @@ TEST_CASE("bravo: with no fix since boot a power-off from the phone stands, and 
     rig.seconds_blind(2);
     REQUIRE(rig.state().flight.confirmed_state == flight::FlightState::Unknown);
     rig.send("{\"command\":\"power_off\"}");
-    rig.run_for(1000);
+    rig.settle_prompt();
     REQUIRE(rig.lamp() == indication::Condition::Prompt);
 
     rig.press();
@@ -180,7 +223,7 @@ TEST_CASE("bravo: the gesture stays disarmed while the button is down, and arms 
     rig.run_for(1500);
     CHECK_FALSE(rig.product.button().armed());
     rig.platform.set_button_down(false);
-    rig.run_for(300);
+    rig.run_for(common::PromptAnswer::kAnswerSettleMs - 300);
     CHECK_FALSE(rig.product.button().armed());
     rig.run_for(500);
     REQUIRE(rig.product.button().armed());
@@ -244,7 +287,47 @@ TEST_CASE(
     CHECK_FALSE(rig.product.shutdown().going_down());
     CHECK(rig.product.button().prompt() == common::Pending::PowerOff);
 
-    rig.run_for(700);
+    rig.run_for(common::PromptAnswer::kAnswerSettleMs + 100);
+    rig.press();
+    CHECK(rig.product.shutdown().reason() == power::ShutdownReason::LinkRequest);
+}
+
+TEST_CASE("bravo: an advisory outranks a prompt, and its press only dismisses") {
+    BlindPair pair;
+    BravoRig& rig = pair.rig;
+    REQUIRE(rig.state().flight.confirmed_state == flight::FlightState::Unknown);
+    pair.phone_sends("{\"command\":\"power_off\"}");
+    pair.run_for(common::PromptAnswer::kAnswerSettleMs + 400);
+    REQUIRE(rig.lamp() == indication::Condition::Prompt);
+    REQUIRE(rig.product.button().armed());
+
+    REQUIRE(pair.go.write(go_claim(true, kAdvisory)) == Status::Ok);
+    pair.run_for(300);
+    REQUIRE(rig.state().alarm_undismissed == traffic::Level::Advisory);
+    CHECK(rig.lamp() == indication::Condition::Alarm);
+    CHECK_FALSE(rig.product.button().armed());
+
+    rig.press();
+    CHECK(rig.state().alarm_undismissed == traffic::Level::None);
+    CHECK_FALSE(rig.product.shutdown().going_down());
+    CHECK(rig.product.button().prompt() == common::Pending::PowerOff);
+}
+
+TEST_CASE("bravo: a prompt back on the lamp after an advisory waits a quiet window for its press") {
+    BlindPair pair;
+    BravoRig& rig = pair.rig;
+    pair.phone_sends("{\"command\":\"power_off\"}");
+    REQUIRE(pair.go.write(go_claim(true, kAdvisory)) == Status::Ok);
+    pair.run_for(common::PromptAnswer::kAnswerSettleMs + 400);
+    REQUIRE(rig.lamp() == indication::Condition::Alarm);
+
+    REQUIRE(pair.go.write(go_claim(true, kNoCall)) == Status::Ok);
+    pair.run_for(100);
+    REQUIRE(rig.lamp() == indication::Condition::Prompt);
+    rig.press();
+    CHECK_FALSE(rig.product.shutdown().going_down());
+
+    pair.run_for(common::PromptAnswer::kAnswerSettleMs + 100);
     rig.press();
     CHECK(rig.product.shutdown().reason() == power::ShutdownReason::LinkRequest);
 }

@@ -1,0 +1,61 @@
+module PublishedPageAssertions
+  PAGE_STYLESHEET_AREAS = { "index" => %w[simulator], "skyblip-go" => %w[simulator] }
+
+  def assert_published_page_contract(page)
+    assert_response :success, page.url_path
+    assert_equal "content/pages", request.path_parameters[:controller]
+    assert_select "html[lang=?]", page.locale.to_s
+    assert_select "link[rel=canonical][href=?]", Content.canonical_url(page.url_path)
+    assert_select "link[rel=manifest]", { count: 0 }, page.path
+
+    assert_published_page_metadata(page)
+    assert_published_page_stylesheets(page)
+    assert_published_page_pager(page) if page.parent
+    assert_published_page_diagrams(page)
+  end
+
+  def assert_published_page_metadata(page)
+    title = css_select("head > title").text
+    assert_operator title.length, :<=, 60, page.path
+    assert_includes title, "skyBlip", page.path
+    assert_operator css_select("meta[name=description]").first["content"].length, :<=, 155, page.path
+    assert_select "meta[property='og:image'][content^='https://skyblip.eu/assets/share/']", 1, page.path
+    assert_select "meta[property='og:image:width'][content='1200']"
+    assert_select "meta[name='twitter:card'][content=summary_large_image]"
+    assert_includes structured_data_types, "WebPage", page.path
+  end
+
+  def assert_published_page_stylesheets(page)
+    assert_equal PAGE_STYLESHEET_AREAS.fetch(page.base_slug, []), linked_areas, page.path
+    assert_includes stylesheets, "_global.css", page.path
+  end
+
+  def assert_published_page_pager(page)
+    assert_equal 1, css_select("nav.pager").size, page.url_path
+    assert_equal [ page.previous_page&.url_path ].compact, css_select("nav.pager a[rel=prev]").map { it["href"] }, page.url_path
+    assert_equal [ page.next_page&.url_path ].compact, css_select("nav.pager a[rel=next]").map { it["href"] }, page.url_path
+  end
+
+  def assert_published_page_diagrams(page)
+    css_select("figure:has(svg[role=img])").each do |figure|
+      assert figure["id"].present?, "#{page.url_path}: #{figure["class"]}"
+      assert_equal 1, css_select("[id='#{figure["id"]}']").size, "#{page.url_path}##{figure["id"]}"
+    end
+  end
+
+  def stylesheets
+    css_select("link[rel=stylesheet]").map { |link| link["href"].delete_prefix("/assets/").sub(/-\h{8}\.css\z/, ".css") }
+  end
+
+  def linked_areas
+    stylesheets.map { |path| File.dirname(path) }.uniq.without(".")
+  end
+
+  def structured_data_graph
+    JSON.parse(css_select("script[type='application/ld+json']").first.text).fetch("@graph")
+  end
+
+  def structured_data_types = structured_data_graph.pluck("@type")
+
+  def structured_data(type) = structured_data_graph.find { |node| node["@type"] == type }
+end

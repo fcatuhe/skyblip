@@ -60,7 +60,7 @@ RTCA holds the copyright, so neither file is committed. `python3 scripts/fetch_r
 
 Issue 2 is read clause by clause by [`firmware/protocols/adsl/test/conformance/`](../../firmware/protocols/adsl/test/conformance), the cases the ADS-L component satisfies alone, and [`firmware/test/adsl/`](../../firmware/test/adsl), the cases that need the device around it, one file per subpart, every case named after the clause it checks: `ADS-L.4.SRD860.G.1.7: the altitude encodes the clause's worked examples`. Every heading of the document has a case, including the clauses this firmware does not satisfy, which are written as the clause requires and skipped over a `TODO:` naming the gap.
 
-`scripts/check_clauses.py` is what keeps the two lists equal: it reads the clause headings out of the markdown beside this file and the case subjects out of the suite, and fails on either a clause nobody read or a case naming a clause that does not exist. The suite's own README says how a gap is written.
+`scripts/check_clauses.py` is what keeps the two lists equal: it reads the clause headings out of the markdown beside this file and the case subjects out of the suite, and fails on either a clause nobody read or a case naming a clause that does not exist.
 
 The EN 300 220 clauses the device answers to have a suite of their own, [`firmware/test/en300220/`](../../firmware/test/en300220), named `EN 300 220-1 5.21.1: what holds`. Since the standards are not committed, `firmware/test/en300220/clauses.txt` lists the clauses it reads by number and heading, and `scripts/check_clauses.py` holds the suite to that list, and the list to the fetched documents' headings when they are here.
 

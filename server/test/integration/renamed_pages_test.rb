@@ -27,6 +27,12 @@ class RenamedPagesTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/fr/go"
   end
 
+  test "simple-comme-bonjour, the address shared with French pilots, leads to the French two clicks page" do
+    get "/simple-comme-bonjour"
+    assert_response :moved_permanently
+    assert_redirected_to "/fr/et-voila"
+  end
+
   test "the old French briefing addresses lead to the same page, query kept" do
     get "/fr/briefing"
     assert_response :moved_permanently
@@ -51,5 +57,23 @@ class RenamedPagesTest < ActionDispatch::IntegrationTest
 
     get "/ads-l-registry/nmea"
     assert_redirected_to "/ads-l/nmea"
+  end
+
+  test "the navigation apps page's old addresses under the comparison lead to its own, in every language" do
+    get "/compare/apps"
+    assert_response :moved_permanently
+    assert_redirected_to "/navigation-apps"
+
+    {
+      "/fr/comparatif/applications" => "/fr/applications-de-navigation",
+      "/de/vergleich/apps" => "/de/navigations-apps",
+      "/es/comparativa/aplicaciones" => "/es/aplicaciones-de-navegacion",
+      "/it/confronto/app" => "/it/app-di-navigazione"
+    }.each do |old_path, new_path|
+      get old_path
+      assert_redirected_to new_path, old_path
+      follow_redirect!
+      assert_response :success, new_path
+    end
   end
 end

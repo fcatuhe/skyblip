@@ -4,12 +4,14 @@
 #include "core/events/link.h"
 #include "core/flight/log_record.h"
 #include "core/flight/log_session.h"
+#include "core/model/aircraft_category.h"
 #include "core/store/sector.h"
 #include "doctest/doctest.h"
 #include "ports/link.h"
 #include "test/support/log_transfer.h"
 #include "test/support/product_rig.h"
 #include "test/support/rig_moves.h"
+#include "test/support/small_pool_rig.h"
 
 using namespace skyblip;
 
@@ -54,7 +56,7 @@ TEST_CASE("flight log: a takeoff opens a session, a landing closes it, the groun
 TEST_CASE("flight log: a paraglider soaring at walking pace is logged, and its landing closes it") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
-    rig.settings().aircraft_type = 7;
+    rig.settings().flown().aircraft_type = 7;
 
     taxi(rig, 30);
     REQUIRE_FALSE(rig.product.flight_log().recording());
@@ -159,4 +161,34 @@ TEST_CASE("flight log: the write frontier is found from the labels, not by readi
     CHECK(rebooted.product.flight_log().recovery_bytes_read() ==
           store::kSectorHeaderBytes * platform::host::FlashRegion::kSectorCount);
     CHECK(rebooted.product.flight_log().recovery_bytes_read() * 200 < partition);
+}
+
+TEST_CASE("flight log: an erase that lands while a session is open leaves no record behind") {
+    SmallPoolRig rig;
+    rig.setup();
+    common::FlightLogService log{rig.context, rig.flights, nullptr, rig.config};
+    model::Ownship& own = rig.state.own_second;
+    own.fix_valid = true;
+    own.utc_valid = true;
+    own.utc_s = kBaseUtcS;
+    own.aircraft_category = static_cast<uint8_t>(model::AircraftCategory::Paraglider);
+    rig.state.flight.rolling = true;
+    rig.state.rf.plan.tx_allowed = true;
+    log.tick(rig.now_ms = 1000);
+    REQUIRE(log.recording());
+    REQUIRE(log.records_written() == 0);
+
+    rig.state.flight.rolling = false;
+    rig.state.rf.plan.tx_allowed = false;
+    log.erase(events::Peer{rig.link.session_id(), rig.link.connection(rig.link.session_id())});
+    for (int pass = 0; pass < 1000 && log.erasing(); pass++) log.tick(rig.now_ms += 100);
+    REQUIRE_FALSE(log.erasing());
+
+    for (int second = 0; second < 5; second++) {
+        own.utc_s++;
+        log.tick(rig.now_ms += 1000);
+    }
+    CHECK_FALSE(log.recording());
+    CHECK(log.records_written() == 0);
+    CHECK(log.sectors_owned() == 0);
 }

@@ -9,6 +9,9 @@ namespace skyblip::bravo {
 namespace {
 
 constexpr size_t kPayload = sizeof(Settings);
+static_assert(kPayload == 16, "a version 4 or 5 blob is read with this payload size");
+static_assert(offsetof(Settings, power_switch) == 15,
+              "version 5 puts power_switch in the padding after go_alarm");
 
 template <class Value, class Assign>
 Status apply_key(const Result<Value>& read, Assign assign) {
@@ -39,6 +42,7 @@ PeerPin pin_of(const events::BluetoothAddress& address) {
 Status validate(const Settings& settings) {
     if (settings.alarm > Alarm::Loud || settings.go_alarm > Alarm::Loud) return Status::OutOfRange;
     if (settings.aircraft_address > settings::kAddressMask) return Status::OutOfRange;
+    if (settings.power_switch > power::Switch::Cable) return Status::OutOfRange;
     return Status::Ok;
 }
 
@@ -50,10 +54,13 @@ void to_blob(const Settings& settings, uint8_t* out, size_t capacity) {
 
 Status from_blob(const uint8_t* in, size_t length, Settings& out) {
     if (length < settings::kBlobOverhead) return Status::Crc;
-    if (settings::blob_version(in) != kBlobVersion) return Status::Unsupported;
+    const uint8_t version = settings::blob_version(in);
+    if (version != kBlobVersion && version != kBlobVersionBeforePowerSwitch)
+        return Status::Unsupported;
     Settings read{};
     const Status status = settings::open(in, length, kPayload, &read);
     if (status != Status::Ok) return status;
+    if (version == kBlobVersionBeforePowerSwitch) read.power_switch = power::Switch::Button;
     if (validate(read) != Status::Ok) return Status::Invalid;
     out = read;
     return Status::Ok;
@@ -85,6 +92,12 @@ Status apply_settings(Settings& settings, const cbor::Reader& frame) {
                 next.aircraft_address_from_go = false;
                 return Status::Ok;
             });
+    if (status == Status::Ok)
+        status = apply_key(frame.read_unsigned(link::set_key::kPowerSwitch), [&](uint32_t value) {
+            if (value > static_cast<uint32_t>(power::Switch::Cable)) return Status::OutOfRange;
+            next.power_switch = static_cast<power::Switch>(value);
+            return Status::Ok;
+        });
     if (status == Status::Ok) status = validate(next);
     if (status != Status::Ok) return status;
     settings = next;

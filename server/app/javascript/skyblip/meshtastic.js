@@ -19,7 +19,7 @@ const FIELD = {
 
 export const PRODUCT_OF_MODEL = { 7: 'go', 33: 'go', 128: 'bravo' };
 
-export const IDENTIFY_WITHIN_MS = 4_000;
+export const IDENTIFY_WITHIN_MS = globalThis.__skyblipTestTimings?.identifyWithinMs ?? 4_000;
 
 function varint(value) {
   const bytes = [];

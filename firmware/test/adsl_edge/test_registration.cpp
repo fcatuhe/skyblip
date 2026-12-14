@@ -88,7 +88,7 @@ TEST_CASE("adsl edge: the name goes under the ICAO address while one is set" *
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
     go::Settings& settings = simulator.product().settings();
-    std::strncpy(settings.callsign, "D-KXYZ", go::kCallsignBytes - 1);
+    std::strncpy(settings.flown().callsign, "D-KXYZ", go::kCallsignBytes - 1);
     REQUIRE(apply_patch(settings, "{\"aircraft_address\":3934737}") == Status::Ok);
     simulator.world().set_fix(true);
     simulator.world().set_speed_kt(50);

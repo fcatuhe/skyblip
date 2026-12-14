@@ -16,6 +16,7 @@ enum class Condition : uint8_t {
     Alarm,
     Prompt,
     Pairing,
+    OffSoon,
     Critical,
     Low,
     NoFix,
@@ -59,6 +60,7 @@ inline constexpr Row kTable[kRowCount] = {
     {Condition::Alarm, {Colour::Red, 50, 150}, Budget::Transient},
     {Condition::Prompt, {Colour::Green, 60, 190}, Budget::Transient},
     {Condition::Pairing, {Colour::Blue, 60, 190}, Budget::Transient},
+    {Condition::OffSoon, {Colour::Red, 30, 2610, 3, 150}, Budget::Transient},
     {Condition::Critical, {Colour::Red, 60, 540}, Budget::Transient},
     {Condition::Low, {Colour::Red, 30, 2970}, Budget::Steady},
     {Condition::NoFixCapturing, {Colour::Blue, 30, 2790, 2, 150}, Budget::Steady},
@@ -168,6 +170,7 @@ struct Situation {
     bool fix_valid{false};
     bool prompting{false};
     bool pairing{false};
+    bool off_soon{false};
     bool linked{false};
     bool capturing{false};
 };

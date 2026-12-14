@@ -69,11 +69,6 @@ struct EighthMetresPerSecond {
     constexpr EighthMetresPerSecond() = default;
     constexpr explicit EighthMetresPerSecond(int16_t eighths) : value(eighths) {}
 };
-struct MetresPerSecond {
-    int32_t value{0};
-    constexpr MetresPerSecond() = default;
-    constexpr explicit MetresPerSecond(int32_t metres_per_second) : value(metres_per_second) {}
-};
 struct MillimetresPerSecond {
     int32_t value{0};
     constexpr MillimetresPerSecond() = default;
@@ -84,12 +79,6 @@ struct Knots {
     int32_t value{0};
     constexpr Knots() = default;
     constexpr explicit Knots(int32_t knots) : value(knots) {}
-};
-struct KilometresPerHour {
-    int32_t value{0};
-    constexpr KilometresPerHour() = default;
-    constexpr explicit KilometresPerHour(int32_t kilometres_per_hour)
-        : value(kilometres_per_hour) {}
 };
 struct FeetPerMinute {
     int32_t value{0};
@@ -116,10 +105,6 @@ constexpr EighthMetresPerSecond to_climb_e8(MillimetresPerSecond climb) {
     return EighthMetresPerSecond(
         static_cast<int16_t>(eighths < -32768 ? -32768 : (eighths > 32767 ? 32767 : eighths)));
 }
-constexpr MetresPerSecond to_mps(MillimetresPerSecond speed) {
-    return MetresPerSecond(wire::divide_rounded(speed.value, kMillimetresPerMetre));
-}
-constexpr MetresPerSecond to_mps(QuarterMetresPerSecond speed) { return to_mps(to_mm_s(speed)); }
 
 constexpr Knots to_knots(MillimetresPerSecond speed) {
     return Knots(static_cast<int32_t>(
@@ -132,11 +117,6 @@ constexpr MillimetresPerSecond to_mm_s(Knots speed) {
 constexpr MillimetresPerSecond to_mm_s(FeetPerMinute climb) {
     return MillimetresPerSecond(wire::divide_rounded(climb.value * 127, 25));
 }
-constexpr KilometresPerHour to_kmh(MillimetresPerSecond speed) {
-    return KilometresPerHour(static_cast<int32_t>(
-        wire::divide_rounded<int64_t>(static_cast<int64_t>(speed.value) * 36, 10000)));
-}
-constexpr KilometresPerHour to_kmh(QuarterMetresPerSecond speed) { return to_kmh(to_mm_s(speed)); }
 constexpr FeetPerMinute to_feet_per_minute(MillimetresPerSecond speed) {
     return FeetPerMinute(static_cast<int32_t>(
         wire::divide_rounded<int64_t>(static_cast<int64_t>(speed.value) * 19685, 100000)));

@@ -6,10 +6,6 @@ using namespace skyblip;
 
 namespace {
 
-void run_until_off(BravoRig& rig) {
-    for (int i = 0; i < 2000 && !rig.product.ready_to_power_off(); i++) rig.run_for(10);
-}
-
 void check_parked(BravoRig& rig) {
     CHECK(rig.product.board().receiver().parked());
     CHECK(rig.platform.radio().mode == models::Lr2021::Mode::Sleep);

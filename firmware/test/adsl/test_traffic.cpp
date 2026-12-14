@@ -173,7 +173,7 @@ TEST_CASE("ADS-L.4.SRD860.G.1.2: a paraglider standing still is Undefined, and g
     const auto flown = [](uint8_t category, uint8_t& state) {
         simulator::Simulator simulator;
         REQUIRE(simulator.setup() == Status::Ok);
-        simulator.product().settings().aircraft_type = category;
+        simulator.product().settings().flown().aircraft_type = category;
         simulator.world().set_fix(true);
         simulator.world().set_speed_kt(0);
         run_on(simulator, past_settling(simulator), 15000);

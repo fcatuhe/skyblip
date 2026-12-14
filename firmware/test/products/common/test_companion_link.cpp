@@ -86,12 +86,12 @@ TEST_CASE("companion link: a callsign is written by an app and authorised on the
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     taxi(rig, 6);
-    REQUIRE(rig.settings().callsign[0] == 0);
+    REQUIRE(rig.settings().flown().callsign[0] == 0);
 
     rig.send("{\"command\":\"set\",\"callsign\":\"F-JABC\"}");
     rig.run_for(3000);
     REQUIRE(rig.product.config_link().config().pending() == common::Pending::Set);
-    CHECK(rig.settings().callsign[0] == 0);
+    CHECK(rig.settings().flown().callsign[0] == 0);
     go::ConfirmSnapshot expect;
     expect.title = common::pending_title(common::Pending::Set);
     expect.detail = "CALLSIGN F-JABC";
@@ -104,7 +104,7 @@ TEST_CASE("companion link: a callsign is written by an app and authorised on the
 
     rig.press();
     rig.run_for(1000);
-    CHECK(std::string(rig.settings().callsign) == "F-JABC");
+    CHECK(std::string(rig.settings().flown().callsign) == "F-JABC");
 }
 
 TEST_CASE("companion link: a Go arms a capture a page asks for once the glass is answered") {
@@ -163,7 +163,7 @@ TEST_CASE("companion link: a callsign written in flight is refused, not staged")
     CHECK(rig.product.config_link().config().pending() == common::Pending::None);
     rig.press();
     rig.run_for(200);
-    CHECK(rig.settings().callsign[0] == 0);
+    CHECK(rig.settings().flown().callsign[0] == 0);
 }
 
 TEST_CASE("companion link: a connection that drops takes the standing prompt with it") {

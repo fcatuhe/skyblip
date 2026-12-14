@@ -224,7 +224,7 @@ timing::Transmitter::Attempt RadioService::attempt(const timing::SlotPlan& plan,
                                                    uint32_t now_ms, Payload payload) const {
     const model::Ownship& own = context_.state.own;
     if (!context_.state.transmit.transmits()) return timing::Transmitter::Attempt{};
-    if (payload == Payload::Callsign && settings_.callsign[0] == 0)
+    if (payload == Payload::Callsign && settings_.flown().callsign[0] == 0)
         return timing::Transmitter::Attempt{};
     const uint32_t utc_s = slot_utc_s(now_ms);
     const Contention& contention = contention_[static_cast<int>(payload)];
@@ -261,7 +261,7 @@ bool RadioService::full_rate() const {
 void RadioService::count_given_up(uint32_t now_ms) {
     if (!context_.state.transmit.transmits()) return;
     context_.state.air.tx_given_up +=
-        transmitter_.give_up(slot_utc_s(now_ms), full_rate(), settings_.callsign[0] != 0);
+        transmitter_.give_up(slot_utc_s(now_ms), full_rate(), settings_.flown().callsign[0] != 0);
 }
 
 void RadioService::count_held_for_fix(const timing::SlotPlan& plan, int64_t origin_us,

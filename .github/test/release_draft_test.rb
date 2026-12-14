@@ -6,6 +6,7 @@ require "rbconfig"
 require "tmpdir"
 
 class ReleaseDraftTest < Minitest::Test
+  parallelize_me!
   ROOT = File.expand_path("../..", __dir__)
   GENERATED = <<~NOTES.chomp
     ## What's Changed
@@ -19,9 +20,12 @@ class ReleaseDraftTest < Minitest::Test
                          "3" => %w[scripts/mkuf2.py] }.freeze
   ENGLISH_GUIDE = "<!-- For pilots, in English: one \"- \" line per change they will notice. Delete the firmware pull requests below that they will not, and rewrite the rest for them. -->".freeze
   FRENCH_GUIDE = "<!-- Pour les pilotes, en français : une ligne « - » par changement qu'ils remarqueront. Supprimez les pull requests ci-dessous qu'ils ne remarqueront pas, et traduisez le reste pour eux. -->".freeze
+  GERMAN_GUIDE = "<!-- Für Piloten, auf Deutsch: eine Zeile „- “ pro Änderung, die sie bemerken. Löschen Sie die Pull Requests unten, die sie nicht bemerken, und übersetzen Sie den Rest für sie. -->".freeze
+  ITALIAN_GUIDE = "<!-- Per i piloti, in italiano: una riga « - » per ogni modifica che noteranno. Eliminate le pull request qui sotto che non noteranno e traducete il resto per loro. -->".freeze
+  SPANISH_GUIDE = "<!-- Para los pilotos, en español: una línea «- » por cada cambio que notarán. Borre las pull requests de abajo que no notarán y traduzca el resto para ellos. -->".freeze
 
   FAKE_GH = <<~'RUBY'.freeze
-    #!/usr/bin/env ruby
+    #!#{RbConfig.ruby} --disable-gems
     require "json"
     state = ENV.fetch("FAKE_GH_STATE")
     arguments = ARGV.map { |arg| File.file?(arg) ? File.basename(arg) : arg.dup.force_encoding(Encoding::UTF_8) }
@@ -34,7 +38,7 @@ class ReleaseDraftTest < Minitest::Test
     end
   RUBY
 
-  def test_the_draft_lists_every_firmware_pull_request_since_the_last_release_in_both_languages
+  def test_the_draft_lists_every_firmware_pull_request_since_the_last_release_in_every_language
     Dir.mktmpdir do |root|
       run = draft(root, tags: %w[bravo-v0.8.1 v0.8.0 v0.7.0])
 
@@ -42,8 +46,11 @@ class ReleaseDraftTest < Minitest::Test
       assert_equal [ "api", "repos/fcatuhe/skyblip/releases/generate-notes", "-f", "tag_name=v0.9.0", "-f", "previous_tag_name=v0.8.0",
                      "--jq", ".body" ], run.generated.first
       changes = "- fix(adsl): keep the climb rate fresh\n- infra: build the image with mkuf2"
-      assert_equal [ [ "release", "create", "v0.9.0", "SHA256SUMS", "skyblip-go-0.9.0.signed.bin", "--verify-tag", "--draft", "--notes",
-                       "## What's new\n\n#{ENGLISH_GUIDE}\n\n#{changes}\n\n## Nouveautés\n\n#{FRENCH_GUIDE}\n\n#{changes}",
+      assert_equal [ [ "release", "create", "v0.9.0", "SHA256SUMS", "skyblip-go-0.9.0.signed.bin", "--verify-tag", "--draft",
+                       "--title", "skyBlip 0.9.0+4200", "--notes",
+                       "## What's new\n\n#{ENGLISH_GUIDE}\n\n#{changes}\n\n## Nouveautés\n\n#{FRENCH_GUIDE}\n\n#{changes}\n\n" \
+                       "## Neuigkeiten\n\n#{GERMAN_GUIDE}\n\n#{changes}\n\n## Novità\n\n#{ITALIAN_GUIDE}\n\n#{changes}\n\n" \
+                       "## Novedades\n\n#{SPANISH_GUIDE}\n\n#{changes}",
                        "--generate-notes", "--notes-start-tag", "v0.8.0" ] ], run.creates
     end
   end
@@ -55,7 +62,8 @@ class ReleaseDraftTest < Minitest::Test
       assert run.success, run.output
       assert_equal [ "api", "repos/fcatuhe/skyblip/releases/generate-notes", "-f", "tag_name=v0.9.0", "--jq", ".body" ], run.generated.first
       create = run.creates.first
-      assert_equal "## What's new\n\n#{ENGLISH_GUIDE}\n\n## Nouveautés\n\n#{FRENCH_GUIDE}", create[create.index("--notes") + 1]
+      assert_equal "## What's new\n\n#{ENGLISH_GUIDE}\n\n## Nouveautés\n\n#{FRENCH_GUIDE}\n\n## Neuigkeiten\n\n#{GERMAN_GUIDE}\n\n" \
+                   "## Novità\n\n#{ITALIAN_GUIDE}\n\n## Novedades\n\n#{SPANISH_GUIDE}", create[create.index("--notes") + 1]
       assert_equal "--generate-notes", create.last
     end
   end
@@ -67,8 +75,18 @@ class ReleaseDraftTest < Minitest::Test
       assert run.success, run.output
       create = run.creates.first
       assert_equal [ "release", "create", "v0.9.0-beta.2" ], create.first(3)
-      assert_equal [ "--verify-tag", "--draft", "--prerelease", "--notes" ], create[create.index("--verify-tag"), 4]
+      assert_equal [ "--verify-tag", "--draft", "--prerelease", "--title", "skyBlip beta 0.9.0+4200", "--notes" ], create[create.index("--verify-tag"), 6]
       assert_equal [ "--notes-start-tag", "v0.8.0" ], create.last(2)
+    end
+  end
+
+  def test_a_build_of_another_version_stops_the_draft
+    Dir.mktmpdir do |root|
+      run = draft(root, tags: %w[v0.8.0], build: "0.8.9+4200")
+
+      refute run.success
+      assert_match "The images say 0.8.9+4200, which is not a build of v0.9.0", run.output
+      assert_empty run.creates
     end
   end
 
@@ -78,17 +96,17 @@ class ReleaseDraftTest < Minitest::Test
       def generated = calls.select { |call| call.first(2) == [ "api", "repos/fcatuhe/skyblip/releases/generate-notes" ] }
     end
 
-    def draft(root, tags:, generated: GENERATED, tag: "v0.9.0")
+    def draft(root, tags:, generated: GENERATED, tag: "v0.9.0", build: "0.9.0+4200")
       files, state = %w[release gh].map { |name| File.join(root, name).tap { |dir| FileUtils.mkdir_p(dir) } }
       %w[skyblip-go-0.9.0.signed.bin SHA256SUMS].each { |file| File.write(File.join(files, file), file) }
       File.write(File.join(state, "tags"), tags.map { |tag| "#{tag}\n" }.join)
       File.write(File.join(state, "calls"), "")
-      File.write(File.join(state, "gh"), FAKE_GH)
+      File.write(File.join(state, "gh"), FAKE_GH.sub('#{RbConfig.ruby}', RbConfig.ruby))
       File.chmod(0o755, File.join(state, "gh"))
 
       env = { "PATH" => "#{state}:#{ENV.fetch("PATH")}", "HOME" => ENV.fetch("HOME"), "FAKE_GH_STATE" => state, "GITHUB_REF_NAME" => tag,
-              "GH_REPO" => "fcatuhe/skyblip", "FAKE_GH_GENERATED" => generated, "FAKE_GH_FILES" => JSON.generate(PULL_REQUEST_FILES) }
-      output, status = Open3.capture2e(env, RbConfig.ruby, File.join(ROOT, "scripts/release_draft.rb"), files, unsetenv_others: true)
+              "GH_REPO" => "fcatuhe/skyblip", "RELEASE_BUILD" => build, "FAKE_GH_GENERATED" => generated, "FAKE_GH_FILES" => JSON.generate(PULL_REQUEST_FILES) }
+      output, status = Open3.capture2e(env, RbConfig.ruby, "--disable-gems", File.join(ROOT, "scripts/release_draft.rb"), files, unsetenv_others: true)
       Run.new(status.success?, output, File.readlines(File.join(state, "calls")).map { |line| JSON.parse(line) })
     end
 end

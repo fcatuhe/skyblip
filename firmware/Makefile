@@ -1,7 +1,8 @@
-MAKEFLAGS += -j$(shell nproc 2>/dev/null || echo 4)
+NPROC := $(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
+MAKEFLAGS += -j$(NPROC)
 
 CXX      ?= c++
-CXXFLAGS := -std=c++20 -O1 -g -Wall -Wextra -Wshadow -Werror \
+CXXFLAGS := -std=c++20 -O1 -g1 -Wall -Wextra -Wshadow -Werror \
             -fno-exceptions -fno-rtti -I. -Ivendor -MMD -MP \
             -DDOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS
 LDFLAGS  :=
@@ -53,7 +54,13 @@ FUZZ_NAMES := $(patsubst test/fuzz/fuzz_%.cpp,%,$(FUZZ_SRC))
 FUZZ_OBJ := $(patsubst %.cpp,$(BUILD)/%.o,$(FUZZ_SRC))
 FUZZERS := $(patsubst test/fuzz/%.cpp,$(BUILD)/%,$(FUZZ_SRC))
 
+TEST_INSTANTIATION_SRC := test/support/host_instantiations.cpp
+TEST_OBJ := $(patsubst %.cpp,$(BUILD)/%.o,$(filter-out $(TEST_INSTANTIATION_SRC),$(TEST_SRC)))
+TEST_CXXFLAGS := $(patsubst -O1,-O0,$(CXXFLAGS)) -DSKYBLIP_HOST_TEST_EXTERN_TEMPLATES
+
 OBJ := $(patsubst %.cpp,$(BUILD)/%.o,$(SRC) $(TEST_SRC)) $(VENDOR_OBJ)
+
+$(TEST_OBJ): CXXFLAGS := $(TEST_CXXFLAGS)
 
 BIN := $(BUILD)/skyblip_tests
 
@@ -73,7 +80,7 @@ WEB_CXXFLAGS := -std=c++20 -O2 -Wall -Wextra -Wshadow -Werror -I. -Ivendor -fno-
 all: test
 
 test: $(BIN)
-	$(BIN)
+	$(BIN) $(TEST_ARGS)
 
 test-sanitize:
 	@UBSAN_OPTIONS=print_stacktrace=1 $(MAKE) --no-print-directory test SANITIZE=1
@@ -93,24 +100,30 @@ test-protocol-%:
 	$(foreach extended,$(PROTOCOL_EXTENDS_$*),rm -rf $(PROTOCOLS_BUILD)/$*/tree/protocols/$(extended)/test;)
 	cp -R vendor/doctest $(PROTOCOLS_BUILD)/$*/tree/vendor/
 	printf '#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN\n#include "doctest/doctest.h"\n' > $(PROTOCOLS_BUILD)/$*/main.cpp
-	cd $(PROTOCOLS_BUILD)/$*/tree && $(CXX) $(PROTOCOLS_CXXFLAGS) -I. -Ivendor \
-	  $$(find protocols -name '*.cpp' | sort) ../main.cpp -o ../$*_tests
+	mkdir -p $(PROTOCOLS_BUILD)/$*/obj
+	cd $(PROTOCOLS_BUILD)/$*/tree && \
+	  { find protocols -name '*.cpp' | sort; printf '%s\n' ../main.cpp; } | \
+	  xargs -P $(NPROC) -I{} sh -c 'f="$$1"; o="../obj/$$(printf "%s" "$$f" | tr "/." "__").o"; $(CXX) $(PROTOCOLS_CXXFLAGS) -I. -Ivendor -c "$$f" -o "$$o"' _ {}
+	cd $(PROTOCOLS_BUILD)/$*/tree && $(CXX) $(PROTOCOLS_CXXFLAGS) ../obj/*.o -o ../$*_tests
 	cd $(PROTOCOLS_BUILD)/$*/tree && $(CXX) $(PROTOCOLS_CXXFLAGS) -I. -fsyntax-only -x c++ protocols/$*/version.h
 	$(PROTOCOLS_BUILD)/$*/$*_tests
 
 fuzz:
 	@$(MAKE) --no-print-directory fuzzers FUZZ=1
-	@$(MAKE) --no-print-directory -j1 $(addprefix fuzz-,$(FUZZ_NAMES))
+	@$(MAKE) --no-print-directory $(addprefix fuzz-run-,$(FUZZ_NAMES)) FUZZ=1
 
 fuzzers: $(FUZZERS)
 
-fuzz-%:
-	@$(MAKE) --no-print-directory $(FUZZ_BUILD)/fuzz_$* FUZZ=1
+fuzz-run-%:
 	@mkdir -p $(FUZZ_BUILD)/corpus/$* $(FUZZ_BUILD)/crashes
 	UBSAN_OPTIONS=print_stacktrace=1 $(FUZZ_BUILD)/fuzz_$* -max_total_time=$(or $(FUZZ_SECONDS),$(FUZZ_SECONDS_$*)) \
 	  -artifact_prefix=$(FUZZ_BUILD)/crashes/$*- \
 	  $(addprefix -dict=,$(wildcard test/fuzz/$*.dict)) \
 	  $(FUZZ_BUILD)/corpus/$* $(wildcard test/fuzz/corpus/$*)
+
+fuzz-%:
+	@$(MAKE) --no-print-directory $(FUZZ_BUILD)/fuzz_$* FUZZ=1
+	@$(MAKE) --no-print-directory fuzz-run-$* FUZZ=1
 
 $(BUILD)/fuzz_%: $(BUILD)/test/fuzz/fuzz_%.o $(patsubst %.cpp,$(BUILD)/%.o,$(SRC)) $(VENDOR_OBJ)
 	$(CXX) $(CXXFLAGS) -fsanitize=fuzzer $^ -o $@ $(LDFLAGS)
@@ -120,7 +133,7 @@ TIDY_SDK  := $(shell xcrun --show-sdk-path 2>/dev/null)
 TIDY_ARGS := $(filter-out -MMD -MP -Werror,$(CXXFLAGS)) $(if $(TIDY_SDK),-isysroot $(TIDY_SDK))
 
 tidy:
-	$(TIDY) --quiet $(SRC) -- $(TIDY_ARGS)
+	@printf '%s\n' $(SRC) | xargs -P $(NPROC) -n 8 sh -c 'exec $(TIDY) --quiet "$$@" -- $(TIDY_ARGS)' _
 
 $(BIN): $(OBJ)
 	$(CXX) $(CXXFLAGS) $(OBJ) -o $@ $(LDFLAGS)

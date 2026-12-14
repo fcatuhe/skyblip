@@ -15,6 +15,7 @@ class Content::Image
   def dimensions
     case path.extname
     when ".png" then path.binread(8, 16).unpack("NN")
+    when ".gif" then path.binread(4, 6).unpack("vv")
     when ".avif" then avif_dimensions
     else raise ArgumentError, "No dimensions for #{path.extname} images: #{path}"
     end

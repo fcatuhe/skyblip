@@ -26,13 +26,6 @@ void arm(BravoRig& rig, diagnostics::Profile profile = diagnostics::Profile::Mod
     REQUIRE(rig.product.capture().capturing());
 }
 
-std::vector<diagnostics::Record> stop(BravoRig& rig) {
-    rig.product.diagnostics().disarm();
-    rig.run_for(4000);
-    REQUIRE_FALSE(rig.product.capture().capturing());
-    return captured(rig);
-}
-
 std::vector<diagnostics::Level> levels_of(const std::vector<diagnostics::Record>& records) {
     std::vector<diagnostics::Level> out;
     for (const diagnostics::Record& record : records) {

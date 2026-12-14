@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20.0)
 
-project(shared_layers LANGUAGES C CXX)
-add_library(app STATIC)
+project(shared_layers LANGUAGES NONE)
+add_library(app OBJECT)
 set(ZEPHYR_BINARY_DIR ${CMAKE_BINARY_DIR}/zephyr)
 
 include(${CMAKE_CURRENT_LIST_DIR}/../../../cmake/skyblip.cmake)

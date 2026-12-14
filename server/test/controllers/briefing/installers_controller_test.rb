@@ -12,10 +12,9 @@ class Briefing::InstallersControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-installer=bravo] option[value='/releases/dev-1765/skyblip-bravo-dev-1765.uf2']"
   end
 
-  test "a pilot who asked for development builds gets every one, the usual choice first" do
-    cookies[:development_builds] = "true"
+  test "the development channel's cable install chooses the newest main build, and lists every development build" do
     VCR.use_cassette("github/releases") do
-      get "/briefing/installer"
+      get "/briefing/installer", params: { channel: "development" }
     end
 
     assert_select "[data-installer=go] option" do |options|

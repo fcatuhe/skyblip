@@ -9,6 +9,7 @@
 #include "doctest/doctest.h"
 #include "simulator/world/hex.h"
 #include "simulator/world/json.h"
+#include "test/support/hex_text.h"
 
 namespace skyblip {
 
@@ -50,12 +51,7 @@ class ActivationVectors {
         return out;
     }
 
-    std::vector<uint8_t> message(const char* key) const {
-        const std::string hex_text = text(key);
-        std::vector<uint8_t> out(hex_text.size() / 2);
-        REQUIRE(hex::read(hex_text.c_str(), ByteSpan(out.data(), out.size())));
-        return out;
-    }
+    std::vector<uint8_t> message(const char* key) const { return hex_bytes(text(key)); }
 
    private:
     simulator::json::Reader reader() const {

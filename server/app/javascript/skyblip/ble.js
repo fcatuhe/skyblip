@@ -27,8 +27,9 @@ export function nmeaSentence(text) {
 async function serviceOrNull(server, uuid) {
   try {
     return await server.getPrimaryService(uuid);
-  } catch {
-    return null;
+  } catch (error) {
+    if (error.name === 'NotFoundError') return null;
+    throw error;
   }
 }
 

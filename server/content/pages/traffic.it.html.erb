@@ -5,7 +5,7 @@ slug: traffico
 description: "Come skyBlip Go sceglie il traffico da segnalare: limiti di 3 km e 300 m, regole a terra, durata delle posizioni e riconoscimento della formazione."
 parent: guides
 share_image: radar
-updated_on: "2026-11-25"
+updated_on: "2026-12-06"
 ---
 
 <section>
@@ -49,7 +49,7 @@ updated_on: "2026-11-25"
   <p class="lede">Un Go riceve direttamente i messaggi radio ADS-L e FLARM. Riceve i messaggi ADS-B tramite un ricevitore <%= link_to_page "skyblip-bravo", label: "Bravo" %> abbinato e può ricevere traffico ritrasmesso da una stazione a terra. Ogni fonte fornisce uno stato di volo fra le stesse possibilità: in volo, a terra o sconosciuto. Il Go applica le stesse regole indipendentemente dalla fonte. Uno stato sconosciuto viene trattato come uno stato in volo.</p>
   <p class="lede">Quando più fonti segnalano lo stesso aeromobile, il Go preferisce la ricezione diretta ADS-L o FLARM, poi ADS-B, poi il ripetitore a terra. Usa una fonte con priorità inferiore solo quando i dati di quella preferita sono diventati troppo vecchi. ADS-B viene dopo la ricezione diretta perché invia i singoli campi in messaggi separati, ognuno con la propria età. ADS-L e FLARM li trasmettono insieme in un unico invio.</p>
   <p class="lede">Il Go unisce due messaggi solo se hanno lo stesso indirizzo e la stessa tabella di indirizzi. La tabella identifica il sistema di indirizzamento usato. Un aeromobile con un Go e un transponder compare quindi una volta sola soltanto se il Go trasmette l&rsquo;indirizzo ICAO del transponder. L&rsquo;impostazione dell&rsquo;indirizzo dell&rsquo;aeromobile fa trasmettere quell&rsquo;indirizzo al Go. Il Go non deduce che identità diverse appartengano allo stesso aeromobile.</p>
-  <p class="lede">Il Go filtra la propria identità radio e l&rsquo;indirizzo ICAO configurato per l&rsquo;aeromobile che lo trasporta. Così una stazione a terra che ritrasmette la sua posizione, o un Bravo che riceve il proprio transponder, non crea un bersaglio. Impostare l&rsquo;indirizzo dell&rsquo;aeromobile rimuove dal radar ogni bersaglio con quell&rsquo;identità al successivo passaggio di elaborazione.</p>
+  <p class="lede">Il Go filtra la propria identità radio, oltre all&rsquo;indirizzo ICAO e all&rsquo;ID FLARM dell&rsquo;aeromobile in uso. Così una stazione a terra che ritrasmette la sua posizione, o un Bravo che riceve il proprio transponder, non crea un bersaglio. Impostare quell&rsquo;indirizzo, o passare a un altro aeromobile, rimuove dal radar ogni bersaglio con quell&rsquo;identità al successivo passaggio di elaborazione.</p>
   <p class="lede">Il Go non applica ad ADS-B un limite di distanza scelto appositamente. Continua però a controllare la decodifica e la plausibilità delle posizioni. Rifiuta una posizione oltre 1115&nbsp;km, considerandola un errore di decodifica. Il limite corrisponde all&rsquo;orizzonte radio fra due aeromobili a FL600. La tabella del traffico può conservare 48 bersagli. Quando tutti i posti sono occupati, il Go rimuove prima gli aeromobili a terra, poi i più lontani. Non rimuove mai un bersaglio che attiva un allarme per fare spazio. Invia i dati di traffico al tablet a turno nella tabella, fino a 10 aeromobili al secondo.</p>
 
   <h3 id="dismiss">Un tocco prolungato ferma gli avvisi già attivati.</h3>

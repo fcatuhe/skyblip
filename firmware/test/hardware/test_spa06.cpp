@@ -159,7 +159,7 @@ constexpr models::Spa06::Coefficients kSmallTerms[] = {{50, 0, 100000, 3, -5, 7,
                                                        {50, 0, 100000, 0, 0, 0, 1, 0, 0, 0, 0}};
 
 TEST_CASE(
-    "spa06: the integer compensation stays within the README's bound of DS 4.6.1 over every "
+    "spa06: the integer compensation stays within its rounding bound of DS 4.6.1 over every "
     "raw word") {
     const int32_t raw_pressures[] = {-(1 << 23), -7000001, -1040384,     0,
                                      1040384,    7000001,  (1 << 23) - 1};

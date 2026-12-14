@@ -16,14 +16,6 @@ namespace {
 
 constexpr uint32_t kAddress = 0x4840D6;
 
-uint32_t address_in(const uint8_t* frame) {
-    adsb::Message message{};
-    if (adsb::receive(frame, adsb::kFrameBytes, adsb::Reception{0, -70}, message) !=
-        wire::Status::Ok)
-        return 0;
-    return message.address;
-}
-
 void air(models::Lr2021& part, uint32_t address) {
     const AdsbAir frame = adsb_air(adsb::squitter(address, 5, 4));
     REQUIRE(part.receive_air(frame.chips, sizeof(frame.chips)));

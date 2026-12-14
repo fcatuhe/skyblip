@@ -43,6 +43,11 @@ constexpr bool fills_the_platform_contract() {
         std::is_convertible_v<decltype(std::declval<Self>().spi(io::BusId::Radio)), io::Spi&>,
         "platform: spi(io::BusId) -> io::Spi&");
     static_assert(
+        std::is_convertible_v<decltype(std::declval<Self>().half_duplex(io::BusId::Epd)),
+                              io::HalfDuplexSpi&>,
+        "platform: half_duplex(io::BusId) -> io::HalfDuplexSpi&, which clocks bytes in on "
+        "the one data line a bus writes on");
+    static_assert(
         std::is_convertible_v<decltype(std::declval<Self>().i2c(io::BusId::Sensor)), io::I2c&>,
         "platform: i2c(io::BusId) -> io::I2c&");
     static_assert(

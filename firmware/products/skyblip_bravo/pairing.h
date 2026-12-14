@@ -26,6 +26,9 @@ class Pairing {
     void tick(uint32_t now_ms);
 
     bool requested() const { return request_.has_value(); }
+    std::optional<events::BluetoothAddress> requester() const {
+        return request_ ? std::optional<events::BluetoothAddress>(request_->go) : std::nullopt;
+    }
     bool requested_by(uint16_t tag) const {
         return request_ && events::bluetooth_tag(request_->go) == tag;
     }

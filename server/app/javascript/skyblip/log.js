@@ -64,12 +64,13 @@ export class LogReader {
   }
 }
 
-export async function fetchDiagnostics(reader, { onProgress = () => {} } = {}) {
+export async function fetchDiagnostics(reader, { onProgress = () => {}, upTo = Infinity } = {}) {
   await reader.ask({ command: 'list', log: LOG });
   const { sessions = 0 } = await reader.next('log');
   if (sessions === 0) return null;
   await reader.ask({ command: 'list', log: LOG, index: sessions - 1 });
   const session = await reader.next('session', entry => entry.index === sessions - 1);
+  if (session.records > upTo) return null;
   const records = await readSession(reader, session, onProgress);
   return { session, lines: sessionLines(session, records) };
 }

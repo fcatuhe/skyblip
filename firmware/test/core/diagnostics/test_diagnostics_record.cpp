@@ -43,7 +43,12 @@ TEST_CASE("diagnostics record: the type tag is the corpus, and these numbers nev
     CHECK(static_cast<uint8_t>(diagnostics::Type::Screening) == 25);
     CHECK(static_cast<uint8_t>(diagnostics::Type::Drain) == 26);
     CHECK(static_cast<uint8_t>(diagnostics::Type::Level) == 27);
-    CHECK(diagnostics::kHighestType == 27);
+    CHECK(static_cast<uint8_t>(diagnostics::Type::PanelRegister) == 28);
+    CHECK(static_cast<uint8_t>(diagnostics::Type::PanelLoad) == 29);
+    CHECK(static_cast<uint8_t>(diagnostics::Type::PanelCrc) == 30);
+    CHECK(static_cast<uint8_t>(diagnostics::Type::PanelVariant) == 31);
+    CHECK(static_cast<uint8_t>(diagnostics::Type::ScreenTest) == 32);
+    CHECK(diagnostics::kHighestType == 32);
 }
 
 TEST_CASE("diagnostics record: the header is written where a host decoder reads it") {

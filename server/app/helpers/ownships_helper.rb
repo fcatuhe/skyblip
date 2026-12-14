@@ -17,6 +17,12 @@ module OwnshipsHelper
     }
   end
 
+  def planform_path(type, key)
+    planform = Ownship::AircraftType.find(type).planform(key)
+    points = planform.polygon.map { |x, y| "#{x.round(2)},#{(y - planform.length / 2).round(2)}" }
+    "M#{points.join(" L")} Z"
+  end
+
   def ownship_source(source)
     safe_join(source.split(%r{(https?://\S+?)(?=,\s|\s|\z)}).map { it.match?(%r{\Ahttps?://}) ? link_to(it, it) : it })
   end

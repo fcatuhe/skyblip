@@ -9,7 +9,10 @@
 
   <% if variant == "home" %>
     <div class="fleet-unsupported" data-fleet-target="unsupported" hidden>
-      <h1><%= t("briefing.devices.no_bluetooth_title") %></h1>
+      <h1>
+        <span class="when-phone"><%= t("briefing.devices.no_bluetooth_title.phone") %></span>
+        <span class="when-computer"><%= t("briefing.devices.no_bluetooth_title.computer") %></span>
+      </h1>
       <p><%= t("briefing.devices.no_bluetooth") %></p>
       <button type="button" class="button-app button-app--quiet" data-controller="copy-to-clipboard" data-action="copy-to-clipboard#copy"
               data-copy-to-clipboard-content-value="<%= request.url %>" data-copy-to-clipboard-success-class="is-copied">

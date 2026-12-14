@@ -74,12 +74,12 @@ TEST_CASE("menu: an aircraft address typed against the transponder Bravo names s
     go::draw_callsign(expected, field);
     CHECK(glass_shows(tango.go, expected));
     run_past_the_write_settle(tango.go);
-    CHECK(tango.go.settings().aircraft_address == go::kAircraftAddressUnset);
+    CHECK(tango.go.settings().flown().aircraft_address == go::kAircraftAddressUnset);
 
     type_aircraft_address(tango.go, "3A4B5C");
     CHECK_FALSE(tango.go.product.screen().editor().editing());
     run_past_the_write_settle(tango.go);
-    CHECK(tango.go.settings().aircraft_address == kHeardAddress);
+    CHECK(tango.go.settings().flown().aircraft_address == kHeardAddress);
 }
 
 TEST_CASE("menu: an aircraft address of FFFFFF typed on the glass stores nothing") {
@@ -95,5 +95,5 @@ TEST_CASE("menu: an aircraft address of FFFFFF typed on the glass stores nothing
     type_aircraft_address(rig, "FFFFFF");
     CHECK_FALSE(rig.product.screen().editor().editing());
     run_past_the_write_settle(rig);
-    CHECK(rig.settings().aircraft_address == go::kAircraftAddressUnset);
+    CHECK(rig.settings().flown().aircraft_address == go::kAircraftAddressUnset);
 }

@@ -65,6 +65,8 @@ const char* meaning_of(Condition condition) {
         case Condition::Prompt: return "green, fast blink: a phone asks, one press allows";
         case Condition::Pairing:
             return "blue, fast blink: a skyBlip Go asks to pair, one press pairs";
+        case Condition::OffSoon:
+            return "red, three winks every 3 s: USB power went in cable mode, off within 5 min";
         case Condition::Critical:
             return "red, blinking every 600 ms: cell critical, land and charge";
         case Condition::Low:
@@ -439,4 +441,32 @@ TEST_CASE("indication: the next edge is the next flash start or end, then the ne
     const Indication& shown = indication_for(policy.condition());
     CHECK(policy.until_change_ms(1000) == shown.on_ms);
     CHECK(policy.until_change_ms(1000 + shown.on_ms) == cycle_ms(shown) - shown.on_ms);
+}
+
+TEST_CASE(
+    "indication: a countdown to a switch-off winks red three times every 3 s, below a "
+    "prompt and above the cell" *
+    doctest::test_suite("main")) {
+    Situation situation{};
+    situation.power_level = power::PowerLevel::Critical;
+    situation.fix_valid = true;
+    situation.off_soon = true;
+    situation.pairing = true;
+    CHECK(condition_for(situation) == Condition::Pairing);
+    situation.pairing = false;
+    CHECK(condition_for(situation) == Condition::OffSoon);
+    situation.alarm_level = Level::Advisory;
+    CHECK(condition_for(situation) == Condition::Alarm);
+    situation.alarm_level = Level::None;
+    situation.running = false;
+    CHECK(condition_for(situation) == Condition::Off);
+    situation.running = true;
+
+    LampRig lamp;
+    lamp.run(situation, 0, 30000);
+    CHECK(lamp.policy.condition() == Condition::OffSoon);
+    CHECK(lamp.flashes >= 29);
+    CHECK(lamp.flashes <= 31);
+    CHECK(lamp.duty_permille() <= kTransientDutyCeilingPermille);
+    CHECK(cycle_ms(indication_for(Condition::OffSoon)) == cycle_ms(indication_for(Condition::Low)));
 }

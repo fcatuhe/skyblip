@@ -95,7 +95,7 @@ TEST_CASE("flash window: six rapid changes are one write") {
     CHECK(writes(rig) - before == 1);
     CHECK(rig.product.config_link().durable_writes().writes() == 1);
 
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     size_t count = 0;
     REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), count) == Status::Ok);
     go::Settings stored{};
@@ -112,7 +112,7 @@ TEST_CASE("flash window: a thumb stepping the alarm on the glass writes flash on
     REQUIRE(rig.product.screen().mode() == go::Mode::Menu);
     rig.tap();
 
-    while (rig.product.screen().editor().focus() != go::MenuRow::Alarm) rig.tap();
+    while (rig.product.screen().menu_focus() != go::MenuRow::Alarm) rig.tap();
 
     const uint32_t before = writes(rig);
     const go::Alarm started_at = rig.settings().alarm;
@@ -215,7 +215,7 @@ TEST_CASE("flash window: the write counters are readable over the companion link
     CHECK(reply.find("\"writes\":1") != std::string::npos);
     CHECK(reply.find("\"forced\":0") != std::string::npos);
     CHECK(reply.find("\"worst_wait_ms\":") != std::string::npos);
-    CHECK(reply.find("\"budget_ms\":91") != std::string::npos);
+    CHECK(reply.find("\"budget_ms\":93") != std::string::npos);
     CHECK(reply.find("\"bound_ms\":3000") != std::string::npos);
 }
 
@@ -238,7 +238,7 @@ TEST_CASE("flash window: a hundred patches cost one write") {
     CHECK(writes(rig) - before == 1);
     CHECK(rig.product.config_link().durable_writes().writes() == 1);
 
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     size_t count = 0;
     REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), count) == Status::Ok);
     go::Settings stored{};
@@ -260,7 +260,7 @@ TEST_CASE("flash window: a write the store refused is retried until it lands") {
     rig.platform.key_value().refuse_writes = false;
     step_until(rig, rig.now_ms + 2 * timing::DurableWriteWindow::kDeferCeilingMs);
     CHECK_FALSE(rig.product.config_link().durable_writes().pending());
-    uint8_t blob[64];
+    uint8_t blob[common::ConfigLinkService::kBlobBytes];
     size_t count = 0;
     REQUIRE(rig.platform.key_value().read("settings", blob, sizeof(blob), count) == Status::Ok);
     go::Settings stored{};

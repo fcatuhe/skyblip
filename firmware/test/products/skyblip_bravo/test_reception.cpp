@@ -12,19 +12,6 @@ using namespace skyblip;
 
 namespace {
 
-void arm(BravoRig& rig, diagnostics::Profile profile = diagnostics::Profile::Full) {
-    rig.product.diagnostics().arm(profile);
-    rig.run_for(100);
-    REQUIRE(rig.product.capture().capturing());
-}
-
-std::vector<diagnostics::Record> stop(BravoRig& rig) {
-    rig.product.diagnostics().disarm();
-    rig.run_for(4000);
-    REQUIRE_FALSE(rig.product.capture().capturing());
-    return captured(rig);
-}
-
 void hear_corrupted(BravoRig& rig) {
     AdsbAir corrupted = adsb_air(adsb::airborne_position(0x3C6586, 0, 48.51, 8.5, false, 1800));
     corrupted.chips[10] ^= 0xCC;

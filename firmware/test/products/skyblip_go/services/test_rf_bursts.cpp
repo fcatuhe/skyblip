@@ -171,7 +171,7 @@ TEST_CASE("rf: a dwell carries two bursts and refuses a third") {
 TEST_CASE("rf: on the ground the name goes out in slot 1's tail, two seconds clear of ours") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
-    std::strncpy(simulator.product().settings().callsign, "D-KXYZ", go::kCallsignBytes - 1);
+    std::strncpy(simulator.product().settings().flown().callsign, "D-KXYZ", go::kCallsignBytes - 1);
     simulator.world().set_fix(true);
     simulator.world().set_speed_kt(0);
     run_on(simulator, past_settling(simulator), 40000);

@@ -14,7 +14,6 @@ class Briefing::DeploysTest < ApplicationSystemTestCase
         assert_equal true, page.evaluate_script("window.markedDocument")
 
         visit_by_turbo "/briefing/devices/go-00012a"
-        find(".unit-menu summary").click
         click_button "Disconnect"
         assert_selector ".unit-facts", text: "Not connected"
 

@@ -224,7 +224,8 @@ Leader leader_of(const RadarSnapshot& snapshot, const RadarTarget& target, int16
     HeadingUp end{0, 0};
     for (int step = 0; step < kStepsPerMinute; step++)
         end = on_glass_at(arc.advance(), snapshot, track_angle16);
-    if (end.right * end.right + end.ahead * end.ahead < kMinLeaderPx * kMinLeaderPx)
+    const int64_t wide_right = end.right, wide_ahead = end.ahead;
+    if (wide_right * wide_right + wide_ahead * wide_ahead < int64_t{kMinLeaderPx} * kMinLeaderPx)
         return {0, 0, false};
     return {end.right, end.ahead, true};
 }

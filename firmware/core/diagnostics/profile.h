@@ -49,6 +49,11 @@ constexpr bool lists_mode_s(Type type) {
         case Type::Switch:
         case Type::Loop:
         case Type::Adsb:
+        case Type::PanelRegister:
+        case Type::PanelLoad:
+        case Type::PanelCrc:
+        case Type::PanelVariant:
+        case Type::ScreenTest:
         case Type::Drain: return false;
     }
     return false;
@@ -83,6 +88,50 @@ constexpr bool lists_paced(Type type) {
         case Type::Framing:
         case Type::Screening:
         case Type::Drain:
+        case Type::PanelRegister:
+        case Type::PanelLoad:
+        case Type::PanelCrc:
+        case Type::PanelVariant:
+        case Type::ScreenTest:
+        case Type::Level: return false;
+    }
+    return false;
+}
+
+constexpr bool lists_screen(Type type) {
+    switch (type) {
+        case Type::Boot:
+        case Type::Config:
+        case Type::Power:
+        case Type::Gap:
+        case Type::End:
+        case Type::PanelRegister:
+        case Type::PanelLoad:
+        case Type::PanelCrc:
+        case Type::PanelVariant:
+        case Type::ScreenTest: return true;
+        case Type::None:
+        case Type::Gnss:
+        case Type::Pps:
+        case Type::Burst:
+        case Type::Dwell:
+        case Type::Flight:
+        case Type::Barometer:
+        case Type::Motion:
+        case Type::Contact:
+        case Type::Link:
+        case Type::Traffic:
+        case Type::Write:
+        case Type::Screen:
+        case Type::Duty:
+        case Type::Switch:
+        case Type::Loop:
+        case Type::Adsb:
+        case Type::Receiver:
+        case Type::Reception:
+        case Type::Framing:
+        case Type::Screening:
+        case Type::Drain:
         case Type::Level: return false;
     }
     return false;
@@ -92,6 +141,7 @@ constexpr bool lists(Profile profile, Type type) {
     switch (profile) {
         case Profile::Full: return type != Type::None && type != Type::Level;
         case Profile::ModeS: return lists_mode_s(type);
+        case Profile::Screen: return lists_screen(type);
         case Profile::PowerRun:
         case Profile::FlightRun: return lists_paced(type);
     }
