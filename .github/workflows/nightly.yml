@@ -1,0 +1,280 @@
+name: nightly verification
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+    - cron: '0 4 * * 0'
+  workflow_dispatch:
+    inputs:
+      run_tlc:
+        description: 'Run weekly TLC 1.7.4 differential check across all 209 configs'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fuzz-wire-nightly:
+    if: github.event.schedule != '0 4 * * 0'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: nightly wire fuzzing (arm64)
+            tag: wire-arm64
+            runner: ubuntu-26.04-arm
+            abi: ''
+            tree: fuzz
+            packages: clang libclang-rt-dev ccache
+          - name: nightly wire fuzzing (ILP32)
+            tag: wire-ilp32
+            runner: ubuntu-26.04
+            abi: ilp32
+            tree: fuzz-ilp32
+            packages: clang libclang-rt-dev g++-multilib ccache
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 2G
+    steps:
+      - uses: actions/checkout@v7
+      - name: install clang and ccache
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends ${{ matrix.packages }}
+      - name: restore compiled objects cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .ccache
+          key: ccache-${{ matrix.tree }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.tree }}-
+      - name: restore corpus cache
+        uses: actions/cache/restore@v6
+        with:
+          path: firmware/build/${{ matrix.tree }}/corpus
+          key: corpus-${{ matrix.tree }}-main-${{ github.sha }}
+          restore-keys: corpus-${{ matrix.tree }}-main-
+      - name: build & run deep wire fuzzers and minimize corpus
+        working-directory: firmware
+        run: |
+          make fuzzers ABI=${{ matrix.abi }} FUZZ=1 FUZZ_CXX="ccache clang++"
+          failed=0
+          for target in nmea adsb air adsb_assembly; do
+            mkdir -p build/${{ matrix.tree }}/corpus/$target build/${{ matrix.tree }}/crashes build/${{ matrix.tree }}/min/$target
+            dict_arg=""
+            if [ -f "test/fuzz/$target.dict" ]; then dict_arg="-dict=test/fuzz/$target.dict"; fi
+            if ! UBSAN_OPTIONS=print_stacktrace=1 build/${{ matrix.tree }}/fuzz_$target \
+              -max_total_time=600 -jobs=4 -workers=4 -reduce_inputs=1 \
+              -artifact_prefix=build/${{ matrix.tree }}/crashes/$target- \
+              $dict_arg build/${{ matrix.tree }}/corpus/$target test/fuzz/corpus/$target; then
+              failed=1
+            fi
+            build/${{ matrix.tree }}/fuzz_$target -merge=1 \
+              build/${{ matrix.tree }}/min/$target build/${{ matrix.tree }}/corpus/$target test/fuzz/corpus/$target || true
+            rm -rf build/${{ matrix.tree }}/corpus/$target
+            mv build/${{ matrix.tree }}/min/$target build/${{ matrix.tree }}/corpus/$target
+          done
+          exit $failed
+      - name: save minimized corpus cache
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: firmware/build/${{ matrix.tree }}/corpus
+          key: corpus-${{ matrix.tree }}-main-${{ github.run_id }}
+      - name: upload crashing inputs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-crashes-${{ matrix.tree }}
+          path: firmware/build/${{ matrix.tree }}/crashes/
+          if-no-files-found: ignore
+      - name: open or update fuzz-crash issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="fuzz-crash: ${{ matrix.tag }} failure on $(date -u +%Y-%m-%d)"
+          existing=$(gh issue list --label fuzz-crash --state open --search "in:title ${{ matrix.tag }}" --json number --jq '.[0].number')
+          body="Nightly ${{ matrix.name }} failed on commit ${{ github.sha }} (run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Download the \`nightly-crashes-${{ matrix.tree }}\` artifact to reproduce."
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --label fuzz-crash --title "$title" --body "$body"
+          fi
+
+  fuzz-rig-nightly:
+    if: github.event.schedule != '0 4 * * 0'
+    name: nightly rig fuzzing (AFL++ arm64)
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - name: install afl++ and clang
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends afl++ clang
+      - name: build & run AFL++ on stateful rig targets
+        working-directory: firmware
+        env:
+          AFL_USE_ASAN: "1"
+          AFL_USE_UBSAN: "1"
+          AFL_SKIP_CPUFREQ: "1"
+          AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES: "1"
+          AFL_NO_UI: "1"
+        run: |
+          src=$(make -s -f - print-src <<'MK'
+          include Makefile
+          print-src:
+          	@echo $(SRC) $(VENDOR_SRC)
+          MK
+          )
+          mkdir -p build/afl-rig/obj build/afl-rig/out build/afl-rig/crashes
+          objs=""
+          for f in $src; do
+            o="build/afl-rig/obj/$(echo "$f" | tr '/.' '__').o"
+            objs="$objs $o"
+            if [[ "$f" == *.c ]]; then
+              afl-clang-fast -O2 -g1 -I. -Ivendor -c "$f" -o "$o"
+            else
+              afl-clang-fast++ -std=c++20 -O2 -g1 -fno-exceptions -fno-rtti -I. -Ivendor -c "$f" -o "$o"
+            fi
+          done
+          failed=0
+          for target in link peer_bravo peer_go; do
+            afl-clang-fast++ -std=c++20 -O2 -g1 -fno-exceptions -fno-rtti -I. -Ivendor \
+              -c "test/fuzz/fuzz_$target.cpp" -o "build/afl-rig/fuzz_$target.o"
+            afl-clang-fast++ -O2 -g1 "build/afl-rig/fuzz_$target.o" $objs /usr/lib/afl/libAFLDriver.a \
+              -o "build/afl-rig/fuzz_$target"
+            dict_arg=""
+            if [ -f "test/fuzz/$target.dict" ]; then dict_arg="-x test/fuzz/$target.dict"; fi
+            afl-fuzz -V 900 -i "test/fuzz/corpus/$target" -o "build/afl-rig/out/$target" $dict_arg \
+              -- "build/afl-rig/fuzz_$target" @@ || true
+            if compgen -G "build/afl-rig/out/$target/default/crashes/id:*" > /dev/null; then
+              mkdir -p "build/afl-rig/crashes/$target"
+              cp build/afl-rig/out/$target/default/crashes/id:* "build/afl-rig/crashes/$target/"
+              failed=1
+            fi
+          done
+          exit $failed
+      - name: upload rig crashing inputs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-crashes-afl-rig
+          path: firmware/build/afl-rig/crashes/
+          if-no-files-found: ignore
+      - name: open or update fuzz-crash issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="fuzz-crash: afl-rig failure on $(date -u +%Y-%m-%d)"
+          existing=$(gh issue list --label fuzz-crash --state open --search "in:title afl-rig" --json number --jq '.[0].number')
+          body="Nightly AFL++ rig fuzzing found a crash on commit ${{ github.sha }} (run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Download the \`nightly-crashes-afl-rig\` artifact to reproduce."
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --label fuzz-crash --title "$title" --body "$body"
+          fi
+
+  conform-sweep:
+    if: github.event.schedule != '0 4 * * 0'
+    name: nightly trace conformance sweep (everystate conform)
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - name: cache everystate 0.4.12
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/tla
+          key: everystate-v0.4.12-linux-arm64-22fe5fc3f268cad566b8e7db0ea26ede2ec1441a578e02d78202edf5c5ec299c
+      - name: everystate 0.4.12, held to its digest
+        run: |
+          mkdir -p ~/.cache/tla
+          if [ ! -x ~/.cache/tla/everystate ]; then
+            curl -fsSL -o ~/.cache/tla/everystate.tar.gz https://github.com/mattzcarey/everystate/releases/download/v0.4.12/everystate-linux-arm64.tar.gz
+            echo "9315d21e45ee131f6e49b9ab95efa9aa099189cbc63d3957d6e98463b548c1a2  $HOME/.cache/tla/everystate.tar.gz" | sha256sum -c -
+            tar -xzf ~/.cache/tla/everystate.tar.gz -C ~/.cache/tla
+            rm -f ~/.cache/tla/everystate.tar.gz
+          fi
+          echo "22fe5fc3f268cad566b8e7db0ea26ede2ec1441a578e02d78202edf5c5ec299c  $HOME/.cache/tla/everystate" | sha256sum -c -
+      - name: sweep 200 random seeds (50,000 C++ Aboard steps)
+        run: |
+          ruby -e '
+            require "open3"
+            require "tmpdir"
+            ev = File.expand_path("~/.cache/tla/everystate")
+            Dir.mktmpdir do |td|
+              driver = File.join(td, "aboard_trace")
+              out, st = Open3.capture2e("c++", "-std=c++20", "-O2", "-Wall", "-Wextra", "-Werror",
+                "-fsanitize=address,undefined,float-cast-overflow", "-fno-sanitize-recover=all",
+                "-I", "firmware", "firmware/test/tla/conform/aboard_trace.cpp", "-o", driver)
+              abort out unless st.success?
+              (1..200).each do |seed|
+                trace = File.join(td, "s#{seed}.jsonl")
+                t_out, t_st = Open3.capture2e(driver, "random", seed.to_s, "250")
+                abort t_out unless t_st.success?
+                File.write(trace, t_out)
+                c_out, c_st = Open3.capture2e(ev, "conform", "-config", "conform/AboardConform.cfg",
+                  "-trace", trace, "Aboard.tla", chdir: "firmware/test/tla")
+                abort "FAIL seed #{seed}:\n#{c_out}" unless c_st.exitstatus == 0
+              end
+              warn "OK: 200 seeds (50,000 C++ transitions) conformed to Aboard.tla"
+            end
+          '
+
+  esbmc:
+    if: github.event.schedule != '0 4 * * 0'
+    name: nightly ESBMC bounded arithmetic checks
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - name: cache ESBMC 8.8
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/esbmc
+          key: esbmc-v8.8-linux-armv8-2e04a4c3afa2421bf532e21009b4814d85b298988fcf3f38f118f63836b99c3e
+      - name: ESBMC 8.8, held to its digest
+        run: |
+          mkdir -p ~/.cache/esbmc
+          if [ ! -x ~/.cache/esbmc/release/bin/esbmc ]; then
+            curl -fsSL -o ~/.cache/esbmc/esbmc.zip https://github.com/esbmc/esbmc/releases/download/v8.8/esbmc-linux-armv8.zip
+            echo "2e04a4c3afa2421bf532e21009b4814d85b298988fcf3f38f118f63836b99c3e  $HOME/.cache/esbmc/esbmc.zip" | sha256sum -c -
+            unzip -qo ~/.cache/esbmc/esbmc.zip -d ~/.cache/esbmc
+            rm -f ~/.cache/esbmc/esbmc.zip
+          fi
+          echo "aa0c53a0a8f1b3ea81af6390701b34f196843b98eaa6684c6f06a64c413f3995  $HOME/.cache/esbmc/release/bin/esbmc" | sha256sum -c -
+      - name: verify pure arithmetic harnesses and must-fail canaries
+        run: ruby scripts/check_esbmc.rb ~/.cache/esbmc/release/bin/esbmc
+
+  tlc-differential:
+    name: weekly TLC 1.7.4 differential check (all 209 configs)
+    if: github.event.schedule == '0 4 * * 0' || inputs.run_tlc == true
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: cache TLC 1.7.4
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/tla-tlc
+          key: tla2tools-v1.7.4-936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
+      - name: TLC 1.7.4, held to its digest
+        run: |
+          mkdir -p ~/.cache/tla-tlc
+          if [ ! -f ~/.cache/tla-tlc/tla2tools.jar ]; then
+            curl -fsSL -o ~/.cache/tla-tlc/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+          fi
+          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $HOME/.cache/tla-tlc/tla2tools.jar" | sha256sum -c -
+      - name: cross-check all 209 configs against golden state counts and violated properties
+        run: ruby scripts/check_tla.rb ~/.cache/tla-tlc/tla2tools.jar firmware/test/tla server/test/tla

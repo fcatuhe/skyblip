@@ -44,7 +44,14 @@ class Identity : public ports::Identity {
     }
 
     explicit Identity(std::optional<uint16_t> serial) {
-        if (serial) stored_unlock_code = unlock_code_for(*serial, identity::Nonce{});
+        if (!serial) return;
+        if (*serial == kSerial) {
+            static const identity::UnlockCode kDefaultCode =
+                unlock_code_for(kSerial, identity::Nonce{});
+            stored_unlock_code = kDefaultCode;
+            return;
+        }
+        stored_unlock_code = unlock_code_for(*serial, identity::Nonce{});
     }
 
     identity::DeviceId device_id() const override { return kDeviceId; }
