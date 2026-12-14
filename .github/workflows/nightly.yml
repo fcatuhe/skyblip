@@ -22,16 +22,19 @@ concurrency:
 
 jobs:
   fuzz-wire-nightly:
+    if: github.event.schedule != '0 4 * * 0'
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: nightly wire fuzzing (arm64)
+            tag: wire-arm64
             runner: ubuntu-26.04-arm
             abi: ''
             tree: fuzz
             packages: clang libclang-rt-dev ccache
           - name: nightly wire fuzzing (ILP32)
+            tag: wire-ilp32
             runner: ubuntu-26.04
             abi: ilp32
             tree: fuzz-ilp32
@@ -98,8 +101,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          title="fuzz-crash: ${{ matrix.tree }} failure on $(date -u +%Y-%m-%d)"
-          existing=$(gh issue list --label fuzz-crash --state open --search "${{ matrix.tree }}" --json number --jq '.[0].number')
+          title="fuzz-crash: ${{ matrix.tag }} failure on $(date -u +%Y-%m-%d)"
+          existing=$(gh issue list --label fuzz-crash --state open --search "in:title ${{ matrix.tag }}" --json number --jq '.[0].number')
           body="Nightly ${{ matrix.name }} failed on commit ${{ github.sha }} (run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Download the \`nightly-crashes-${{ matrix.tree }}\` artifact to reproduce."
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"
@@ -108,6 +111,7 @@ jobs:
           fi
 
   fuzz-rig-nightly:
+    if: github.event.schedule != '0 4 * * 0'
     name: nightly rig fuzzing (AFL++ arm64)
     runs-on: ubuntu-26.04-arm
     steps:
@@ -172,7 +176,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           title="fuzz-crash: afl-rig failure on $(date -u +%Y-%m-%d)"
-          existing=$(gh issue list --label fuzz-crash --state open --search "afl-rig" --json number --jq '.[0].number')
+          existing=$(gh issue list --label fuzz-crash --state open --search "in:title afl-rig" --json number --jq '.[0].number')
           body="Nightly AFL++ rig fuzzing found a crash on commit ${{ github.sha }} (run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Download the \`nightly-crashes-afl-rig\` artifact to reproduce."
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"
@@ -181,6 +185,7 @@ jobs:
           fi
 
   conform-sweep:
+    if: github.event.schedule != '0 4 * * 0'
     name: nightly trace conformance sweep (everystate conform)
     runs-on: ubuntu-26.04-arm
     steps:
@@ -226,6 +231,7 @@ jobs:
           '
 
   esbmc:
+    if: github.event.schedule != '0 4 * * 0'
     name: nightly ESBMC bounded arithmetic checks
     runs-on: ubuntu-26.04-arm
     steps:
