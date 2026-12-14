@@ -80,11 +80,18 @@ size_t act(Rig& rig, const uint8_t* input, size_t left) {
     return kWriteHeadBytes + frame_bytes;
 }
 
+bool has_log_action(const uint8_t* data, size_t size) {
+    for (size_t i = 0; i < size; i++) {
+        if (data[i] == 'L' || data[i] == 'l') return true;
+    }
+    return false;
+}
+
 }
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     Rig rig(kNoGlass);
-    rig.platform.log_flash().restore(logbook());
+    if (has_log_action(data, size)) rig.platform.log_flash().restore(logbook());
     if (rig.setup() != Status::Ok) __builtin_trap();
     rig.utc_offset_s = kTaxiOutSeconds + kFlightSeconds + kTaxiInSeconds;
     rig.seconds(kGroundSeconds, kTaxiMmS, kFieldAltitudeM);
@@ -92,7 +99,8 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     rig.raise_link(kSecondApp);
 
     size_t at = 0;
-    for (int action = 0; action < kMaxActions && at < size; action++)
+    for (int action = 0; action < kMaxActions && at < size; action++) {
         at += act(rig, data + at, size - at);
+    }
     return 0;
 }

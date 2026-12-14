@@ -60,7 +60,7 @@ class DeploymentTest < Minitest::Test
   def test_every_action_outside_github_that_can_write_the_cache_of_main_is_pinned_by_commit
     workflows = Dir[File.join(ROOT, ".github/workflows/*.yml")].map { File.basename(it, ".yml") }.select { runs_on_main?(workflow(it)) }
 
-    assert_equal %w[firmware review server], workflows.sort
+    assert_equal %w[firmware nightly review server], workflows.sort
     workflows.each do |name|
       workflow(name).fetch("jobs").each do |job_name, job|
         job.fetch("steps", []).filter_map { it["uses"] }.reject { it.start_with?("actions/") }.each do |action|

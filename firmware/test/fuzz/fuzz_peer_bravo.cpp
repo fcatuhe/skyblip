@@ -55,6 +55,16 @@ size_t act(BravoRig& rig, const uint8_t* input, size_t left) {
     return kWriteHeadBytes + frame_bytes;
 }
 
+void check_invariants(const BravoRig& rig, bool pressed) {
+    const auto& peer = rig.product.settings().peer;
+    if (peer.pinned) {
+        const events::BluetoothAddress go = bravo::address_of(peer);
+        const bool known = go == kPinnedAddress || go == kStrangerAddress;
+        if (!known) __builtin_trap();
+        if (!pressed && go == kStrangerAddress) __builtin_trap();
+    }
+}
+
 }
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
@@ -66,8 +76,12 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     rig.platform.link().raise_link(kStranger, kStrangerAddress);
     rig.seconds_with_fix(1);
 
+    bool pressed = false;
     size_t at = 1;
-    for (int action = 0; action < kMaxActions && at < size; action++)
+    for (int action = 0; action < kMaxActions && at < size; action++) {
+        if (data[at] == 'P') pressed = true;
         at += act(rig, data + at, size - at);
+        check_invariants(rig, pressed);
+    }
     return 0;
 }

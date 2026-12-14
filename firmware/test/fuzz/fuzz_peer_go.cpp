@@ -77,6 +77,11 @@ size_t act(Rig& rig, const uint8_t* input, size_t left) {
     return kNotifyHeadBytes + frame_bytes;
 }
 
+void check_invariants(Rig& rig) {
+    const auto& bravo = rig.settings().bravo;
+    if (bravo != events::BluetoothAddress{} && bravo != kBravoAddress) __builtin_trap();
+}
+
 }
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
@@ -90,7 +95,9 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
         start_pairing(rig);
 
     size_t at = 1;
-    for (int action = 0; action < kMaxActions && at < size; action++)
+    for (int action = 0; action < kMaxActions && at < size; action++) {
         at += act(rig, data + at, size - at);
+        check_invariants(rig);
+    }
     return 0;
 }

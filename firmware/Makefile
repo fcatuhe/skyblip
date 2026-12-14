@@ -35,7 +35,7 @@ FUZZ_BUILD := build/fuzz$(ABI_SUFFIX)
 ifdef FUZZ
 BUILD := $(FUZZ_BUILD)
 CXX := $(FUZZ_CXX)
-CXXFLAGS += $(SANITIZE_FLAGS) -fsanitize=fuzzer-no-link
+CXXFLAGS := $(patsubst -O1,-O2,$(CXXFLAGS)) $(SANITIZE_FLAGS) -fsanitize=fuzzer-no-link
 endif
 
 SRC := $(filter-out hardware/platform/zephyr/%,$(wildcard protocols/*/*.cpp core/*/*.cpp disciplines/*.cpp disciplines/*/*.cpp ui/*.cpp ui/*/*.cpp \
@@ -46,7 +46,7 @@ SRC := $(filter-out products/%/main.cpp %/test_%.cpp,$(SRC))
 VENDOR_SRC := $(wildcard vendor/monocypher/*.c)
 VENDOR_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(VENDOR_SRC))
 
-TEST_SRC := $(filter-out test/fuzz/% test/twister/% test/tla/%,$(wildcard test/*.cpp test/*/*.cpp test/*/*/*.cpp test/*/*/*/*.cpp)) \
+TEST_SRC := $(filter-out test/fuzz/% test/twister/% test/tla/% test/esbmc/%,$(wildcard test/*.cpp test/*/*.cpp test/*/*/*.cpp test/*/*/*/*.cpp)) \
             $(wildcard protocols/*/test/*.cpp protocols/*/test/*/*.cpp)
 
 FUZZ_SRC := $(wildcard test/fuzz/fuzz_*.cpp)
@@ -76,7 +76,9 @@ WEB_STAMP := $(BUILD)/web/emsdk-version
 WEB_OBJ := $(patsubst %.cpp,$(WEB_BUILD)/%.o,$(WEB_SRC)) $(patsubst %.c,$(WEB_BUILD)/%.o,$(VENDOR_SRC))
 WEB_CXXFLAGS := -std=c++20 -O2 -Wall -Wextra -Wshadow -Werror -I. -Ivendor -fno-exceptions -fno-rtti -MMD -MP
 
-.PHONY: test test-sanitize test-protocols fuzz fuzzers all clean browser watch tidy
+FUZZ_WIRE_NAMES := nmea adsb air adsb_assembly
+
+.PHONY: test test-sanitize test-protocols fuzz fuzz-replay fuzz-quick fuzzers all clean browser watch tidy
 all: test
 
 test: $(BIN)
@@ -112,7 +114,23 @@ fuzz:
 	@$(MAKE) --no-print-directory fuzzers FUZZ=1
 	@$(MAKE) --no-print-directory $(addprefix fuzz-run-,$(FUZZ_NAMES)) FUZZ=1
 
+fuzz-replay:
+	@$(MAKE) --no-print-directory fuzzers FUZZ=1
+	@$(MAKE) --no-print-directory $(addprefix fuzz-replay-run-,$(FUZZ_NAMES)) FUZZ=1
+
+fuzz-quick:
+	@$(MAKE) --no-print-directory fuzzers FUZZ=1
+	@$(MAKE) --no-print-directory $(addprefix fuzz-run-,$(FUZZ_WIRE_NAMES)) FUZZ=1 FUZZ_SECONDS=30
+
 fuzzers: $(FUZZERS)
+
+fuzz-replay-run-%:
+	@test -d test/fuzz/corpus/$* && test -n "$$(find test/fuzz/corpus/$* -maxdepth 1 -type f | head -n 1)" \
+	  || { echo "FAIL: missing checked-in seeds in test/fuzz/corpus/$*"; exit 1; }
+	@mkdir -p $(FUZZ_BUILD)/corpus/$* $(FUZZ_BUILD)/crashes
+	UBSAN_OPTIONS=print_stacktrace=1 $(FUZZ_BUILD)/fuzz_$* -runs=0 \
+	  -artifact_prefix=$(FUZZ_BUILD)/crashes/$*- \
+	  $(FUZZ_BUILD)/corpus/$* test/fuzz/corpus/$*
 
 fuzz-run-%:
 	@mkdir -p $(FUZZ_BUILD)/corpus/$* $(FUZZ_BUILD)/crashes
