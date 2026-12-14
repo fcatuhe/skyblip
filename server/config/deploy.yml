@@ -3,7 +3,7 @@ image: skyblip
 
 servers:
   web:
-    - <%= ENV.fetch("SKYBLIP_SERVER_IP", "crooz") %>
+    - <%= ENV.fetch("DEPLOY_HOST", "crooz") %>
 
 proxy:
   ssl: true

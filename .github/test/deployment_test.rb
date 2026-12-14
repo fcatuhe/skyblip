@@ -24,12 +24,15 @@ class DeploymentTest < Minitest::Test
 
   def test_deployment_knows_the_host_key_of_production_before_kamal_connects
     steps = workflow("server").dig("jobs", "deploy", "steps")
+    ssh_agent = steps.find { it["uses"].to_s.start_with?("webfactory/ssh-agent@") }
     known_host = steps.index { it["run"].to_s.include?("~/.ssh/known_hosts") }
     first_kamal = steps.index { it["run"].to_s.match?(/kamal|deploy_order/) }
 
     refute_nil known_host
     assert_operator known_host, :<, first_kamal
-    assert_equal "${{ secrets.SKYBLIP_SERVER_HOST_KEY }}", steps[known_host].dig("env", "SKYBLIP_SERVER_HOST_KEY")
+    assert_equal "${{ secrets.DEPLOY_SSH_KEY }}", ssh_agent.dig("with", "ssh-private-key")
+    assert_equal "${{ secrets.DEPLOY_HOST }}", steps[known_host].dig("env", "DEPLOY_HOST")
+    assert_equal "${{ secrets.DEPLOY_HOST_KEY }}", steps[known_host].dig("env", "DEPLOY_HOST_KEY")
   end
 
   def test_the_radio_protocols_notes_refuse_a_header_without_one_specification
