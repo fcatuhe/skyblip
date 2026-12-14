@@ -319,7 +319,7 @@ abort "FAIL: no expected outcome for #{unchecked.join(', ')}" if unchecked.any?
 missing = scoped_expected - configs
 abort "FAIL: expected config missing on disk: #{missing.join(', ')}" if missing.any?
 
-checker_digest = Digest::SHA256.file(checker).hexdigest
+checker_digest = cache_dir ? Digest::SHA256.file(checker).hexdigest : ""
 script_digest = Digest::SHA256.file(__FILE__).hexdigest
 folder_digests = folders.to_h do |folder|
   digest = Digest::SHA256.new
