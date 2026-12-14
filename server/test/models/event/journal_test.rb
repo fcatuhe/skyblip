@@ -6,15 +6,17 @@ class Event::JournalTest < ActiveSupport::TestCase
   BROWSER = "01AZ018Z"
 
   test "an entry is kept with the keys its event names, each of its type, and the page it came from" do
-    Event::Journal.new(browser: BROWSER, entries: [
-      entry("device.noticed", device: "go-00012a", path: "/briefing/devices/go-00012a/firmware?activated=1",
-        properties: { key: "link_lost", detail: "GATT Server is disconnected.", phase: "offline", password: "nope", confirmed: "yes" })
-    ]).record
+    travel_to Time.utc(2026, 11, 14, 10) do
+      Event::Journal.new(browser: BROWSER, entries: [
+        entry("device.noticed", device: "go-00012a", path: "/briefing/devices/go-00012a/firmware?activated=1",
+          properties: { key: "link_lost", detail: "GATT Server is disconnected.", phase: "offline", password: "nope", confirmed: "yes" })
+      ]).record
 
-    event = Event.sole
-    assert_equal({ "key" => "link_lost", "detail" => "GATT Server is disconnected.", "phase" => "offline" }, event.payload)
-    assert_equal [ "go-00012a", BROWSER, "/briefing/devices/go-00012a/firmware" ], [ event.device, event.browser, event.context["path"] ]
-    assert_equal Time.utc(2026, 11, 14, 10), event.occurred_at
+      event = Event.sole
+      assert_equal({ "key" => "link_lost", "detail" => "GATT Server is disconnected.", "phase" => "offline" }, event.payload)
+      assert_equal [ "go-00012a", BROWSER, "/briefing/devices/go-00012a/firmware" ], [ event.device, event.browser, event.context["path"] ]
+      assert_equal Time.utc(2026, 11, 14, 10), event.occurred_at
+    end
   end
 
   test "a device read keeps the keys the unit's bootloader verifies, as words" do
