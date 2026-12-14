@@ -1,176 +1,284 @@
 #!/usr/bin/env ruby
+require "digest"
 require "etc"
+require "fileutils"
 require "open3"
 require "tmpdir"
 
-USAGE = "usage: scripts/check_tla.rb TLA2TOOLS_JAR FOLDER..."
+USAGE = "usage: scripts/check_tla.rb [--cache-dir DIR] CHECKER FOLDER..."
 ROOT = File.expand_path("..", __dir__)
 EXPECTED = {
-  "firmware/test/tla/Aboard.cfg" => [ "Aboard.tla", :holds ],
-  "firmware/test/tla/AboardGlass.cfg" => [ "AboardGlass.tla", :holds ],
-  "firmware/test/tla/AboardGlassAsWas.cfg" => [ "AboardGlass.tla", :breaks ],
-  "firmware/test/tla/AdslMediaAccess.cfg" => [ "AdslMediaAccess.tla", :holds ],
-  "firmware/test/tla/AdslMediaAccessAirborne.cfg" => [ "AdslMediaAccess.tla", :holds ],
-  "firmware/test/tla/AdslMediaAccessNoCut.cfg" => [ "AdslMediaAccess.tla", :breaks ],
-  "firmware/test/tla/AdslMediaAccessNoSilent.cfg" => [ "AdslMediaAccess.tla", :breaks ],
-  "firmware/test/tla/AdslMediaAccessNoTurn.cfg" => [ "AdslMediaAccess.tla", :breaks ],
-  "firmware/test/tla/AdslMediaAccessNoWithdraw.cfg" => [ "AdslMediaAccess.tla", :breaks ],
-  "firmware/test/tla/AdslMediaAccessSbQ4.cfg" => [ "AdslMediaAccess.tla", :breaks ],
-  "firmware/test/tla/AdslMediaAccessWindowB.cfg" => [ "AdslMediaAccess.tla", :holds ],
-  "firmware/test/tla/AdslSchedule.cfg" => [ "AdslSchedule.tla", :holds ],
-  "firmware/test/tla/AdslScheduleNoEarlier.cfg" => [ "AdslSchedule.tla", :breaks ],
-  "firmware/test/tla/AdslScheduleNoScheduled.cfg" => [ "AdslSchedule.tla", :breaks ],
-  "firmware/test/tla/AdslScheduleOddRetry.cfg" => [ "AdslSchedule.tla", :breaks ],
-  "firmware/test/tla/AdslScheduleSbQ5.cfg" => [ "AdslSchedule.tla", :breaks ],
-  "firmware/test/tla/AdslScheduleTenSeconds.cfg" => [ "AdslSchedule.tla", :breaks ],
-  "firmware/test/tla/AdslScheduleUnnamed.cfg" => [ "AdslSchedule.tla", :holds ],
-  "firmware/test/tla/AdslSoftVersioning.cfg" => [ "AdslSoftVersioning.tla", :holds ],
-  "firmware/test/tla/AdslSoftVersioningNoHold.cfg" => [ "AdslSoftVersioning.tla", :breaks ],
-  "firmware/test/tla/AdslSoftVersioningNoReread.cfg" => [ "AdslSoftVersioning.tla", :breaks ],
-  "firmware/test/tla/AdslSoftVersioningStatusForgottenFirst.cfg" => [ "AdslSoftVersioning.tla", :holds ],
-  "firmware/test/tla/AircraftMenu.cfg" => [ "AircraftMenu.tla", :holds ],
-  "firmware/test/tla/AircraftMenuNoPinned.cfg" => [ "AircraftMenu.tla", :breaks ],
-  "firmware/test/tla/AircraftNotices.cfg" => [ "AircraftNotices.tla", :holds ],
-  "firmware/test/tla/AircraftNoticesAsWas.cfg" => [ "AircraftNotices.tla", :breaks ],
-  "firmware/test/tla/AircraftNoticesFlarm.cfg" => [ "AircraftNotices.tla", :holds ],
-  "firmware/test/tla/AircraftNoticesNoCallsign.cfg" => [ "AircraftNotices.tla", :breaks ],
-  "firmware/test/tla/AircraftNoticesNoOldest.cfg" => [ "AircraftNotices.tla", :breaks ],
-  "firmware/test/tla/AircraftNoticesNoOnGlass.cfg" => [ "AircraftNotices.tla", :breaks ],
-  "firmware/test/tla/AircraftNoticesNoReplace.cfg" => [ "AircraftNotices.tla", :breaks ],
-  "firmware/test/tla/AircraftNoticesNoTransponder.cfg" => [ "AircraftNotices.tla", :breaks ],
-  "firmware/test/tla/AircraftSets.cfg" => [ "AircraftSets.tla", :holds ],
-  "firmware/test/tla/AircraftSetsAsWas.cfg" => [ "AircraftSets.tla", :breaks ],
-  "firmware/test/tla/AircraftSetsNoNameUse.cfg" => [ "AircraftSets.tla", :breaks ],
-  "firmware/test/tla/AircraftSetsNoRevision.cfg" => [ "AircraftSets.tla", :breaks ],
-  "firmware/test/tla/AircraftSetsNoShift.cfg" => [ "AircraftSets.tla", :breaks ],
-  "firmware/test/tla/AircraftSetsNoTaken.cfg" => [ "AircraftSets.tla", :breaks ],
-  "firmware/test/tla/AircraftSetsThree.cfg" => [ "AircraftSets.tla", :holds ],
-  "firmware/test/tla/AlptasVerdict.cfg" => [ "AlptasVerdict.tla", :holds ],
-  "firmware/test/tla/AlptasVerdictAsWas.cfg" => [ "AlptasVerdict.tla", :breaks ],
-  "firmware/test/tla/AlptasVerdictNoKeySearch.cfg" => [ "AlptasVerdict.tla", :breaks ],
-  "firmware/test/tla/AlptasVerdictNoRangeGate.cfg" => [ "AlptasVerdict.tla", :breaks ],
-  "firmware/test/tla/AlptasVerdictNoRetry.cfg" => [ "AlptasVerdict.tla", :breaks ],
-  "firmware/test/tla/AlptasVerdictNoSubtype.cfg" => [ "AlptasVerdict.tla", :breaks ],
-  "firmware/test/tla/AlptasVerdictNoUnratedWindow.cfg" => [ "AlptasVerdict.tla", :breaks ],
-  "firmware/test/tla/AlptasVerdictNoVersion.cfg" => [ "AlptasVerdict.tla", :breaks ],
-  "firmware/test/tla/AlptasVerdictRatedSearch.cfg" => [ "AlptasVerdict.tla", :breaks ],
-  "firmware/test/tla/AlptasVerdictSubtypeAfterKey.cfg" => [ "AlptasVerdict.tla", :breaks ],
-  "firmware/test/tla/AlptasVerdictVersionAfterKey.cfg" => [ "AlptasVerdict.tla", :breaks ],
-  "firmware/test/tla/AlptasVerdictWholeByte.cfg" => [ "AlptasVerdict.tla", :breaks ],
-  "firmware/test/tla/Bearingless.cfg" => [ "Bearingless.tla", :holds ],
-  "firmware/test/tla/BearinglessAsWas.cfg" => [ "Bearingless.tla", :breaks ],
-  "firmware/test/tla/BearinglessNoGoDedup.cfg" => [ "Bearingless.tla", :breaks ],
-  "firmware/test/tla/BearinglessNoOwnFilter.cfg" => [ "Bearingless.tla", :breaks ],
-  "firmware/test/tla/BearinglessNoRefresh.cfg" => [ "Bearingless.tla", :breaks ],
-  "firmware/test/tla/BearinglessNoSettle.cfg" => [ "Bearingless.tla", :breaks ],
-  "firmware/test/tla/BearinglessRefreshBySend.cfg" => [ "Bearingless.tla", :breaks ],
-  "firmware/test/tla/BravoAddress.cfg" => [ "BravoAddress.tla", :holds ],
-  "firmware/test/tla/BravoAddressNoClear.cfg" => [ "BravoAddress.tla", :breaks ],
-  "firmware/test/tla/BravoAddressNoDown.cfg" => [ "BravoAddress.tla", :breaks ],
-  "firmware/test/tla/BravoGlass.cfg" => [ "BravoGlass.tla", :holds ],
-  "firmware/test/tla/BravoGlassAsWas.cfg" => [ "BravoGlass.tla", :breaks ],
-  "firmware/test/tla/BravoGlassNoFrame.cfg" => [ "BravoGlass.tla", :breaks ],
-  "firmware/test/tla/BravoGlassNoHeard.cfg" => [ "BravoGlass.tla", :breaks ],
-  "firmware/test/tla/BravoGlassNoOneLine.cfg" => [ "BravoGlass.tla", :breaks ],
-  "firmware/test/tla/BravoGlassNoRefusal.cfg" => [ "BravoGlass.tla", :breaks ],
-  "firmware/test/tla/ChargeLamp.cfg" => [ "ChargeLamp.tla", :holds ],
-  "firmware/test/tla/ChargeLampCableMode.cfg" => [ "ChargeLamp.tla", :holds ],
-  "firmware/test/tla/ChargeLampGo.cfg" => [ "ChargeLamp.tla", :holds ],
-  "firmware/test/tla/ChargeLampGoAsWas.cfg" => [ "ChargeLamp.tla", :breaks ],
-  "firmware/test/tla/ChargeLampGoCableMode.cfg" => [ "ChargeLamp.tla", :holds ],
-  "firmware/test/tla/ChargeLampNoAloft.cfg" => [ "ChargeLamp.tla", :breaks ],
-  "firmware/test/tla/ChargeLampNoArm.cfg" => [ "ChargeLamp.tla", :breaks ],
-  "firmware/test/tla/ChargeLampNoLamp.cfg" => [ "ChargeLamp.tla", :breaks ],
-  "firmware/test/tla/ChargeLampNoRecheck.cfg" => [ "ChargeLamp.tla", :breaks ],
-  "firmware/test/tla/ChargeLampNoResettle.cfg" => [ "ChargeLamp.tla", :breaks ],
-  "firmware/test/tla/ChargeLampNoSettle.cfg" => [ "ChargeLamp.tla", :breaks ],
-  "firmware/test/tla/ChargeLampNoUnderway.cfg" => [ "ChargeLamp.tla", :breaks ],
-  "firmware/test/tla/LevelAttribution.cfg" => [ "LevelAttribution.tla", :holds ],
-  "firmware/test/tla/LevelAttributionCountFirst.cfg" => [ "LevelAttribution.tla", :breaks ],
-  "firmware/test/tla/LevelAttributionFifo.cfg" => [ "LevelAttribution.tla", :holds ],
-  "firmware/test/tla/LevelAttributionNoNewest.cfg" => [ "LevelAttribution.tla", :breaks ],
-  "firmware/test/tla/LevelAttributionNoRecount.cfg" => [ "LevelAttribution.tla", :breaks ],
-  "firmware/test/tla/LevelAttributionStatusFirst.cfg" => [ "LevelAttribution.tla", :breaks ],
-  "firmware/test/tla/LevelAttributionUncounted.cfg" => [ "LevelAttribution.tla", :breaks ],
-  "firmware/test/tla/Lr2021Receiver.cfg" => [ "Lr2021Receiver.tla", :holds ],
-  "firmware/test/tla/Lr2021ReceiverAsWas.cfg" => [ "Lr2021Receiver.tla", :breaks ],
-  "firmware/test/tla/Lr2021ReceiverNoLadder.cfg" => [ "Lr2021Receiver.tla", :breaks ],
-  "firmware/test/tla/SixPackLevel.cfg" => [ "SixPackLevel.tla", :holds ],
-  "firmware/test/tla/SixPackLevelNoExpiry.cfg" => [ "SixPackLevel.tla", :breaks ],
-  "firmware/test/tla/SixPackLevelNoSecond.cfg" => [ "SixPackLevel.tla", :breaks ],
-  "server/test/tla/ActivationNotices.cfg" => [ "ActivationNotices.tla", :holds ],
-  "server/test/tla/ActivationNoticesAsWas.cfg" => [ "ActivationNotices.tla", :breaks ],
-  "server/test/tla/AircraftPage.cfg" => [ "AircraftPage.tla", :holds ],
-  "server/test/tla/AircraftPageAsWas.cfg" => [ "AircraftPage.tla", :breaks ],
-  "server/test/tla/AircraftPageNoCheck.cfg" => [ "AircraftPage.tla", :breaks ],
-  "server/test/tla/AircraftPageNoOpened.cfg" => [ "AircraftPage.tla", :breaks ],
-  "server/test/tla/AircraftPageNoPush.cfg" => [ "AircraftPage.tla", :breaks ],
-  "server/test/tla/AircraftPageOldFirmware.cfg" => [ "AircraftPage.tla", :holds ],
-  "server/test/tla/FirmwareChannel.cfg" => [ "FirmwareChannel.tla", :holds ],
-  "server/test/tla/FirmwareChannelAsWas.cfg" => [ "FirmwareChannel.tla", :breaks ],
-  "server/test/tla/FirmwareChannelNoAdopt.cfg" => [ "FirmwareChannel.tla", :breaks ],
-  "server/test/tla/FirmwareChannelNoCable.cfg" => [ "FirmwareChannel.tla", :breaks ],
-  "server/test/tla/FirmwareChannelNoChoice.cfg" => [ "FirmwareChannel.tla", :breaks ],
-  "server/test/tla/FirmwareChannelNoHop.cfg" => [ "FirmwareChannel.tla", :breaks ],
-  "server/test/tla/FirmwareChannelNoPending.cfg" => [ "FirmwareChannel.tla", :breaks ],
-  "server/test/tla/FirmwareChannelNoRecord.cfg" => [ "FirmwareChannel.tla", :breaks ],
-  "server/test/tla/FirmwareChannelNoTime.cfg" => [ "FirmwareChannel.tla", :breaks ],
-  "server/test/tla/FirmwareChannelNoTrack.cfg" => [ "FirmwareChannel.tla", :breaks ],
-  "server/test/tla/FirmwareChannelNoWait.cfg" => [ "FirmwareChannel.tla", :breaks ],
-  "server/test/tla/FirmwarePage.cfg" => [ "FirmwarePage.tla", :holds ],
-  "server/test/tla/FirmwarePageAsWas.cfg" => [ "FirmwarePage.tla", :breaks ],
-  "server/test/tla/FirmwareStretch.cfg" => [ "FirmwareStretch.tla", :holds ],
-  "server/test/tla/FirmwareStretchAsWas.cfg" => [ "FirmwareStretch.tla", :breaks ],
-  "server/test/tla/FirmwareStretchNoGuard.cfg" => [ "FirmwareStretch.tla", :breaks ],
-  "server/test/tla/FirmwareStretchNoKeep.cfg" => [ "FirmwareStretch.tla", :breaks ],
-  "server/test/tla/FirmwareStretchNoNewest.cfg" => [ "FirmwareStretch.tla", :breaks ],
-  "server/test/tla/FirmwareStretchNoOrder.cfg" => [ "FirmwareStretch.tla", :breaks ],
-  "server/test/tla/ScreenTest.cfg" => [ "ScreenTest.tla", :holds ],
-  "server/test/tla/ScreenTestAsWas.cfg" => [ "ScreenTest.tla", :breaks ],
-  "server/test/tla/ScreenTestFirmwareOnly.cfg" => [ "ScreenTest.tla", :holds ],
-  "server/test/tla/ScreenTestNoCount.cfg" => [ "ScreenTest.tla", :breaks ],
-  "server/test/tla/ScreenTestNoEnded.cfg" => [ "ScreenTest.tla", :breaks ],
-  "server/test/tla/ScreenTestNoGranted.cfg" => [ "ScreenTest.tla", :breaks ],
-  "server/test/tla/ScreenTestNoPress.cfg" => [ "ScreenTest.tla", :breaks ],
-  "server/test/tla/ScreenTestNoSettle.cfg" => [ "ScreenTest.tla", :breaks ],
-  "server/test/tla/ScreenTestNoShown.cfg" => [ "ScreenTest.tla", :breaks ],
-  "server/test/tla/ScreenTestOldFirmware.cfg" => [ "ScreenTest.tla", :holds ],
-  "server/test/tla/ScreenTestOldFirmwareDrop.cfg" => [ "ScreenTest.tla", :holds ],
-  "server/test/tla/ScreenTestStaleStep.cfg" => [ "ScreenTest.tla", :breaks ],
-  "server/test/tla/SetupNotices.cfg" => [ "SetupNotices.tla", :holds ],
-  "server/test/tla/SetupNoticesAsWas.cfg" => [ "SetupNotices.tla", :breaks ],
-  "server/test/tla/SetupNoticesNoConnect.cfg" => [ "SetupNotices.tla", :breaks ],
-  "server/test/tla/SetupNoticesNoDrop.cfg" => [ "SetupNotices.tla", :breaks ],
-  "server/test/tla/SetupNoticesNoPhone.cfg" => [ "SetupNotices.tla", :breaks ],
-  "server/test/tla/SetupNoticesNoTango.cfg" => [ "SetupNotices.tla", :breaks ],
-  "server/test/tla/TangoPairing.cfg" => [ "TangoPairing.tla", :holds ],
-  "server/test/tla/TangoPairingAsWas.cfg" => [ "TangoPairing.tla", :breaks ],
-  "server/test/tla/TangoPairingNoOld.cfg" => [ "TangoPairing.tla", :breaks ],
-  "server/test/tla/TangoPairingNoReread.cfg" => [ "TangoPairing.tla", :breaks ],
-  "server/test/tla/UnitNotices.cfg" => [ "UnitNotices.tla", :holds ],
-  "server/test/tla/UnitNoticesAsWas.cfg" => [ "UnitNotices.tla", :breaks ],
-  "server/test/tla/UnitNoticesNoBattery.cfg" => [ "UnitNotices.tla", :breaks ],
-  "server/test/tla/UnitNoticesNoClaims.cfg" => [ "UnitNotices.tla", :breaks ],
-  "server/test/tla/UnitNoticesNoEverywhere.cfg" => [ "UnitNotices.tla", :breaks ],
-  "server/test/tla/UnitNoticesNoFetch.cfg" => [ "UnitNotices.tla", :breaks ],
-  "server/test/tla/UnitNoticesNoLanding.cfg" => [ "UnitNotices.tla", :breaks ],
-  "server/test/tla/UnitNoticesNoTango.cfg" => [ "UnitNotices.tla", :breaks ]
+  "firmware/test/tla/Aboard.cfg" => [ "Aboard.tla", :holds, 17411 ],
+  "firmware/test/tla/AboardGlass.cfg" => [ "AboardGlass.tla", :holds, 1388295 ],
+  "firmware/test/tla/AboardGlassAsWas.cfg" => [ "AboardGlass.tla", :breaks, "OnlyWhatWasShown" ],
+  "firmware/test/tla/AboardHold.cfg" => [ "AboardHold.tla", :holds, 1511592 ],
+  "firmware/test/tla/AdsbTrack.cfg" => [ "AdsbTrack.tla", :holds, 50458 ],
+  "firmware/test/tla/AdsbTrackAsWas.cfg" => [ "AdsbTrack.tla", :breaks, "ConfirmedIsTrue" ],
+  "firmware/test/tla/AdslMediaAccess.cfg" => [ "AdslMediaAccess.tla", :holds, 1496170 ],
+  "firmware/test/tla/AdslMediaAccessAirborne.cfg" => [ "AdslMediaAccess.tla", :holds, 6005 ],
+  "firmware/test/tla/AdslMediaAccessNoCut.cfg" => [ "AdslMediaAccess.tla", :breaks, "InsideTheSlot" ],
+  "firmware/test/tla/AdslMediaAccessNoSilent.cfg" => [ "AdslMediaAccess.tla", :breaks, "QuietAfterForce" ],
+  "firmware/test/tla/AdslMediaAccessNoTurn.cfg" => [ "AdslMediaAccess.tla", :breaks, "GroundTurnGetsThrough" ],
+  "firmware/test/tla/AdslMediaAccessNoWithdraw.cfg" => [ "AdslMediaAccess.tla", :breaks, "QuietAfterForce" ],
+  "firmware/test/tla/AdslMediaAccessSbQ4.cfg" => [ "AdslMediaAccess.tla", :breaks, "GroundTurnGetsThrough" ],
+  "firmware/test/tla/AdslMediaAccessWindowB.cfg" => [ "AdslMediaAccess.tla", :holds, 98952 ],
+  "firmware/test/tla/AdslSchedule.cfg" => [ "AdslSchedule.tla", :holds, 180499 ],
+  "firmware/test/tla/AdslScheduleNoEarlier.cfg" => [ "AdslSchedule.tla", :breaks, "OneBurstPerDwell" ],
+  "firmware/test/tla/AdslScheduleNoScheduled.cfg" => [ "AdslSchedule.tla", :breaks, "OneBurstPerDwell" ],
+  "firmware/test/tla/AdslScheduleOddRetry.cfg" => [ "AdslSchedule.tla", :breaks, "OneBurstPerDwell" ],
+  "firmware/test/tla/AdslScheduleSbQ5.cfg" => [ "AdslSchedule.tla", :breaks, "Alternates" ],
+  "firmware/test/tla/AdslScheduleTenSeconds.cfg" => [ "AdslSchedule.tla", :breaks, "Alternates" ],
+  "firmware/test/tla/AdslScheduleUnnamed.cfg" => [ "AdslSchedule.tla", :holds, 44402 ],
+  "firmware/test/tla/AdslSoftVersioning.cfg" => [ "AdslSoftVersioning.tla", :holds, 650043 ],
+  "firmware/test/tla/AdslSoftVersioningNoHold.cfg" => [ "AdslSoftVersioning.tla", :breaks, "ReadableByEveryCloseClient" ],
+  "firmware/test/tla/AdslSoftVersioningNoReread.cfg" => [ "AdslSoftVersioning.tla", :breaks, "ReadableByEveryCloseClient" ],
+  "firmware/test/tla/AdslSoftVersioningStatusForgottenFirst.cfg" => [ "AdslSoftVersioning.tla", :holds, 687168 ],
+  "firmware/test/tla/AircraftMenu.cfg" => [ "AircraftMenu.tla", :holds, 4696 ],
+  "firmware/test/tla/AircraftMenuNoPinned.cfg" => [ "AircraftMenu.tla", :breaks, "MenuHitsWhatItShows" ],
+  "firmware/test/tla/AircraftNotices.cfg" => [ "AircraftNotices.tla", :holds, 18192 ],
+  "firmware/test/tla/AircraftNoticesAsWas.cfg" => [ "AircraftNotices.tla", :breaks, "NoticeNeverOverwrites" ],
+  "firmware/test/tla/AircraftNoticesFlarm.cfg" => [ "AircraftNotices.tla", :holds, 29830 ],
+  "firmware/test/tla/AircraftNoticesNoCallsign.cfg" => [ "AircraftNotices.tla", :breaks, "NoticeNeverOverwrites" ],
+  "firmware/test/tla/AircraftNoticesNoOldest.cfg" => [ "AircraftNotices.tla", :breaks, "ReplaceSparesInUse" ],
+  "firmware/test/tla/AircraftNoticesNoOnGlass.cfg" => [ "AircraftNotices.tla", :breaks, "NoticeDoesWhatItSays" ],
+  "firmware/test/tla/AircraftNoticesNoReplace.cfg" => [ "AircraftNotices.tla", :breaks, "FullIsNoDeadEnd" ],
+  "firmware/test/tla/AircraftNoticesNoTransponder.cfg" => [ "AircraftNotices.tla", :breaks, "TransponderDecides" ],
+  "firmware/test/tla/AircraftSets.cfg" => [ "AircraftSets.tla", :holds, 14031 ],
+  "firmware/test/tla/AircraftSetsAsWas.cfg" => [ "AircraftSets.tla", :breaks, "SetsHitWhatWasSeen" ],
+  "firmware/test/tla/AircraftSetsNoNameUse.cfg" => [ "AircraftSets.tla", :breaks, "ConfirmShowsChange" ],
+  "firmware/test/tla/AircraftSetsNoRevision.cfg" => [ "AircraftSets.tla", :breaks, "SetsHitWhatWasSeen" ],
+  "firmware/test/tla/AircraftSetsNoShift.cfg" => [ "AircraftSets.tla", :breaks, "InUseExists" ],
+  "firmware/test/tla/AircraftSetsNoTaken.cfg" => [ "AircraftSets.tla", :breaks, "AddressesUnique" ],
+  "firmware/test/tla/AircraftSetsThree.cfg" => [ "AircraftSets.tla", :holds, 197488 ],
+  "firmware/test/tla/AlptasVerdict.cfg" => [ "AlptasVerdict.tla", :holds, 239392 ],
+  "firmware/test/tla/AlptasVerdictAsWas.cfg" => [ "AlptasVerdict.tla", :breaks, "UnknownNamedAsType" ],
+  "firmware/test/tla/AlptasVerdictNoKeySearch.cfg" => [ "AlptasVerdict.tla", :breaks, "KeyNamesOffset" ],
+  "firmware/test/tla/AlptasVerdictNoRangeGate.cfg" => [ "AlptasVerdict.tla", :breaks, "ReadOnlyWhenKeyed" ],
+  "firmware/test/tla/AlptasVerdictNoRetry.cfg" => [ "AlptasVerdict.tla", :breaks, "ReadWhenKeyed" ],
+  "firmware/test/tla/AlptasVerdictNoSubtype.cfg" => [ "AlptasVerdict.tla", :breaks, "UnknownNamedAsType" ],
+  "firmware/test/tla/AlptasVerdictNoUnratedWindow.cfg" => [ "AlptasVerdict.tla", :breaks, "ReadWhenKeyed" ],
+  "firmware/test/tla/AlptasVerdictNoVersion.cfg" => [ "AlptasVerdict.tla", :breaks, "UnknownNamedAsType" ],
+  "firmware/test/tla/AlptasVerdictRatedSearch.cfg" => [ "AlptasVerdict.tla", :breaks, "KeyOnlyWhenOffset" ],
+  "firmware/test/tla/AlptasVerdictSubtypeAfterKey.cfg" => [ "AlptasVerdict.tla", :breaks, "UnknownNamedAsType" ],
+  "firmware/test/tla/AlptasVerdictVersionAfterKey.cfg" => [ "AlptasVerdict.tla", :breaks, "UnknownNamedAsType" ],
+  "firmware/test/tla/AlptasVerdictWholeByte.cfg" => [ "AlptasVerdict.tla", :breaks, "KnownNeverType" ],
+  "firmware/test/tla/Bearingless.cfg" => [ "Bearingless.tla", :holds, 3828352 ],
+  "firmware/test/tla/BearinglessAsWas.cfg" => [ "Bearingless.tla", :breaks, "ShownWhileHeard" ],
+  "firmware/test/tla/BearinglessNoGoDedup.cfg" => [ "Bearingless.tla", :breaks, "NeverTwice" ],
+  "firmware/test/tla/BearinglessNoOwnFilter.cfg" => [ "Bearingless.tla", :breaks, "NeverOwn" ],
+  "firmware/test/tla/BearinglessNoRefresh.cfg" => [ "Bearingless.tla", :breaks, "ShownWhileHeard" ],
+  "firmware/test/tla/BearinglessNoSettle.cfg" => [ "Bearingless.tla", :breaks, "NoFlash" ],
+  "firmware/test/tla/BearinglessRefreshBySend.cfg" => [ "Bearingless.tla", :breaks, "ShownWhileHeard" ],
+  "firmware/test/tla/BearinglessSync.cfg" => [ "BearinglessSync.tla", :holds, 4753276 ],
+  "firmware/test/tla/BearinglessSyncAsWas.cfg" => [ "BearinglessSync.tla", :breaks, "ClosestHeld" ],
+  "firmware/test/tla/BearinglessSyncDrops.cfg" => [ "BearinglessSync.tla", :breaks, "GoHoldsSent" ],
+  "firmware/test/tla/BravoAddress.cfg" => [ "BravoAddress.tla", :holds, 60 ],
+  "firmware/test/tla/BravoAddressNoClear.cfg" => [ "BravoAddress.tla", :breaks, "BravoFollows" ],
+  "firmware/test/tla/BravoAddressNoDown.cfg" => [ "BravoAddress.tla", :breaks, "WarningFollows" ],
+  "firmware/test/tla/BravoButtonAlarm.cfg" => [ "BravoButton.tla", :holds, 5328768 ],
+  "firmware/test/tla/BravoButtonAlarmAsWas.cfg" => [ "BravoButton.tla", :breaks, "AlarmPressDismisses" ],
+  "firmware/test/tla/BravoButtonPairing.cfg" => [ "BravoButton.tla", :holds, 5328768 ],
+  "firmware/test/tla/BravoButtonPairingAsWas.cfg" => [ "BravoButton.tla", :breaks, "PressAnswersArmedGo" ],
+  "firmware/test/tla/BravoButtonPrompt.cfg" => [ "BravoButton.tla", :holds, 5328768 ],
+  "firmware/test/tla/BravoButtonPromptAsWas.cfg" => [ "BravoButton.tla", :breaks, "PressAcceptsShownPrompt" ],
+  "firmware/test/tla/BravoGlass.cfg" => [ "BravoGlass.tla", :holds, 926464 ],
+  "firmware/test/tla/BravoGlassAsWas.cfg" => [ "BravoGlass.tla", :breaks, "UrgentOnGlass" ],
+  "firmware/test/tla/BravoGlassNoFrame.cfg" => [ "BravoGlass.tla", :breaks, "NeverReadsAsALabel" ],
+  "firmware/test/tla/BravoGlassNoHeard.cfg" => [ "BravoGlass.tla", :breaks, "ConnectedMeansHeard" ],
+  "firmware/test/tla/BravoGlassNoOneLine.cfg" => [ "BravoGlass.tla", :breaks, "UrgentOnGlass" ],
+  "firmware/test/tla/BravoGlassNoRefusal.cfg" => [ "BravoGlass.tla", :breaks, "RefusalNamed" ],
+  "firmware/test/tla/CaptureRotation.cfg" => [ "CaptureRotation.tla", :holds, 19073 ],
+  "firmware/test/tla/CaptureRotationAsWas.cfg" => [ "CaptureRotation.tla", :breaks, "RotationMarked" ],
+  "firmware/test/tla/ChargeLamp.cfg" => [ "ChargeLamp.tla", :holds, 3254 ],
+  "firmware/test/tla/ChargeLampCableMode.cfg" => [ "ChargeLamp.tla", :holds, 10520 ],
+  "firmware/test/tla/ChargeLampGo.cfg" => [ "ChargeLamp.tla", :holds, 702 ],
+  "firmware/test/tla/ChargeLampGoAsWas.cfg" => [ "ChargeLamp.tla", :breaks, "WarnedBeforeCableOff" ],
+  "firmware/test/tla/ChargeLampGoCableMode.cfg" => [ "ChargeLamp.tla", :holds, 2456 ],
+  "firmware/test/tla/ChargeLampNoAloft.cfg" => [ "ChargeLamp.tla", :breaks, "NeverOffForTheCableAloft" ],
+  "firmware/test/tla/ChargeLampNoArm.cfg" => [ "ChargeLamp.tla", :breaks, "NeverOffForACableNeverSeen" ],
+  "firmware/test/tla/ChargeLampNoLamp.cfg" => [ "ChargeLamp.tla", :breaks, "WarnedBeforeCableOff" ],
+  "firmware/test/tla/ChargeLampNoRecheck.cfg" => [ "ChargeLamp.tla", :breaks, "NoSilentCharge" ],
+  "firmware/test/tla/ChargeLampNoResettle.cfg" => [ "ChargeLamp.tla", :breaks, "NoSilentCharge" ],
+  "firmware/test/tla/ChargeLampNoSettle.cfg" => [ "ChargeLamp.tla", :breaks, "NoSilentCharge" ],
+  "firmware/test/tla/ChargeLampNoUnderway.cfg" => [ "ChargeLamp.tla", :breaks, "RunsOnlyWhenWanted" ],
+  "firmware/test/tla/ConfigSessionImage.cfg" => [ "ConfigSession.tla", :holds, 164939 ],
+  "firmware/test/tla/ConfigSessionImageAsWas.cfg" => [ "ConfigSession.tla", :breaks, "NoFinishedImageDropped" ],
+  "firmware/test/tla/ConfigSessionTrust.cfg" => [ "ConfigSession.tla", :holds, 606445 ],
+  "firmware/test/tla/ConfigSessionTrustAsWas.cfg" => [ "ConfigSession.tla", :breaks, "TrustOnlyAsShown" ],
+  "firmware/test/tla/FlightLogSession.cfg" => [ "FlightLogSession.tla", :holds, 40065 ],
+  "firmware/test/tla/FlightLogSessionAsWas.cfg" => [ "FlightLogSession.tla", :breaks, "FiledUnderOwnSession" ],
+  "firmware/test/tla/FormationAlarm.cfg" => [ "FormationAlarm.tla", :holds, 24118 ],
+  "firmware/test/tla/FormationAlarmAsWas.cfg" => [ "FormationAlarm.tla", :breaks, "SteadyCloserAnnouncedOnce" ],
+  "firmware/test/tla/LevelAttribution.cfg" => [ "LevelAttribution.tla", :holds, 527 ],
+  "firmware/test/tla/LevelAttributionCountFirst.cfg" => [ "LevelAttribution.tla", :breaks, "LevelIsItsFrames" ],
+  "firmware/test/tla/LevelAttributionFifo.cfg" => [ "LevelAttribution.tla", :holds, 519 ],
+  "firmware/test/tla/LevelAttributionNoNewest.cfg" => [ "LevelAttribution.tla", :breaks, "LevelIsItsFrames" ],
+  "firmware/test/tla/LevelAttributionNoRecount.cfg" => [ "LevelAttribution.tla", :breaks, "LevelIsItsFrames" ],
+  "firmware/test/tla/LevelAttributionStatusFirst.cfg" => [ "LevelAttribution.tla", :breaks, "LevelIsItsFrames" ],
+  "firmware/test/tla/LevelAttributionUncounted.cfg" => [ "LevelAttribution.tla", :breaks, "LevelIsItsFrames" ],
+  "firmware/test/tla/Lr2021Receiver.cfg" => [ "Lr2021Receiver.tla", :holds, 660 ],
+  "firmware/test/tla/Lr2021ReceiverAsWas.cfg" => [ "Lr2021Receiver.tla", :breaks, "StandbyBounded" ],
+  "firmware/test/tla/Lr2021ReceiverNoLadder.cfg" => [ "Lr2021Receiver.tla", :breaks, "DeafBounded" ],
+  "firmware/test/tla/NoTxSign.cfg" => [ "NoTxSign.tla", :holds, 160 ],
+  "firmware/test/tla/NoTxSignAsWas.cfg" => [ "NoTxSign.tla", :breaks, "NoTxFelt" ],
+  "firmware/test/tla/PeerCall.cfg" => [ "PeerCall.tla", :holds, 10832 ],
+  "firmware/test/tla/PeerCallAsWas.cfg" => [ "PeerCall.tla", :breaks, "DismissOnlyPressed" ],
+  "firmware/test/tla/PeerCallTwoAsWas.cfg" => [ "PeerCall.tla", :breaks, "DismissOnlyPressed" ],
+  "firmware/test/tla/PeerLinkPair.cfg" => [ "PeerLinkPair.tla", :holds, 2582992 ],
+  "firmware/test/tla/PeerLinkPairLiveness.cfg" => [ "PeerLinkPair.tla", :holds, 51596 ],
+  "firmware/test/tla/PeerLinkPairRace.cfg" => [ "PeerLinkPair.tla", :breaks, "PinsWhatItHeard" ],
+  "firmware/test/tla/PeerPairing.cfg" => [ "PeerPairing.tla", :holds, 81929 ],
+  "firmware/test/tla/PeerPairingLossy.cfg" => [ "PeerPairing.tla", :breaks, "ConnectingIsReal" ],
+  "firmware/test/tla/PowerLife.cfg" => [ "PowerLife.tla", :holds, 5847 ],
+  "firmware/test/tla/PowerLifeAsWas.cfg" => [ "PowerLife.tla", :breaks, "CableKeepsOn" ],
+  "firmware/test/tla/PowerLifeBravo.cfg" => [ "PowerLife.tla", :holds, 13349 ],
+  "firmware/test/tla/PowerLifeBravoFault.cfg" => [ "PowerLife.tla", :holds, 61027 ],
+  "firmware/test/tla/PowerLifeGoButton.cfg" => [ "PowerLife.tla", :holds, 6483 ],
+  "firmware/test/tla/PowerLifeGoButtonFault.cfg" => [ "PowerLife.tla", :holds, 27586 ],
+  "firmware/test/tla/PowerLifeGoCableFault.cfg" => [ "PowerLife.tla", :breaks, "CableKeepsOn" ],
+  "firmware/test/tla/SixPackLevel.cfg" => [ "SixPackLevel.tla", :holds, 10694 ],
+  "firmware/test/tla/SixPackLevelNoExpiry.cfg" => [ "SixPackLevel.tla", :breaks, "NoStaleLevel" ],
+  "firmware/test/tla/SixPackLevelNoSecond.cfg" => [ "SixPackLevel.tla", :breaks, "NoStaleLevel" ],
+  "firmware/test/tla/StatusPush.cfg" => [ "StatusPush.tla", :holds, 242314 ],
+  "firmware/test/tla/StatusPushAsWas.cfg" => [ "StatusPush.tla", :breaks, "RevisionCurrent" ],
+  "firmware/test/tla/StatusPushEfb.cfg" => [ "StatusPush.tla", :holds, 31149 ],
+  "firmware/test/tla/StatusPushEfbAsWas.cfg" => [ "StatusPush.tla", :breaks, "RevisionCurrent" ],
+  "firmware/test/tla/UpdateFlow.cfg" => [ "UpdateFlow.tla", :holds, 4240 ],
+  "firmware/test/tla/UpdateFlowAloft.cfg" => [ "UpdateFlow.tla", :breaks, "InstallExpected" ],
+  "firmware/test/tla/UpdateFlowAsWas.cfg" => [ "UpdateFlow.tla", :breaks, "NoTimeoutOverInstall" ],
+  "firmware/test/tla/UpdateFlowHeldDrop.cfg" => [ "UpdateFlow.tla", :breaks, "InstallExpected" ],
+  "firmware/test/tla/UpdateFlowLastChunkDrop.cfg" => [ "UpdateFlow.tla", :holds, 22283 ],
+  "firmware/test/tla/UpdateFlowUntrusted.cfg" => [ "UpdateFlow.tla", :holds, 8085 ],
+  "firmware/test/tla/UtcAnchor.cfg" => [ "UtcAnchor.tla", :holds, 2181 ],
+  "firmware/test/tla/UtcAnchorAsWas.cfg" => [ "UtcAnchor.tla", :breaks, "SettledRight" ],
+  "firmware/test/tla/UtcAnchorSlowDrift.cfg" => [ "UtcAnchor.tla", :holds, 2259 ],
+  "firmware/test/tla/UtcAnchorSlowDriftAsWas.cfg" => [ "UtcAnchor.tla", :breaks, "SettledRight" ],
+  "server/test/tla/ActivationNotices.cfg" => [ "ActivationNotices.tla", :holds, 39 ],
+  "server/test/tla/ActivationNoticesAsWas.cfg" => [ "ActivationNotices.tla", :breaks, "SaidOnPage" ],
+  "server/test/tla/AircraftPage.cfg" => [ "AircraftPage.tla", :holds, 166938 ],
+  "server/test/tla/AircraftPageAsWas.cfg" => [ "AircraftPage.tla", :breaks, "SetsHitWhatWasShown" ],
+  "server/test/tla/AircraftPageNoCheck.cfg" => [ "AircraftPage.tla", :breaks, "PageShowsOneList" ],
+  "server/test/tla/AircraftPageNoOpened.cfg" => [ "AircraftPage.tla", :breaks, "SetsHitWhatWasShown" ],
+  "server/test/tla/AircraftPageNoPush.cfg" => [ "AircraftPage.tla", :breaks, "Converges" ],
+  "server/test/tla/AircraftPageOldFirmware.cfg" => [ "AircraftPage.tla", :holds, 1170 ],
+  "server/test/tla/FirmwareChannel.cfg" => [ "FirmwareChannel.tla", :holds, 102194 ],
+  "server/test/tla/FirmwareChannelAsWas.cfg" => [ "FirmwareChannel.tla", :breaks, "ChannelIsChoice" ],
+  "server/test/tla/FirmwareChannelNoAdopt.cfg" => [ "FirmwareChannel.tla", :breaks, "Settles" ],
+  "server/test/tla/FirmwareChannelNoCable.cfg" => [ "FirmwareChannel.tla", :breaks, "CurrentIsTrue" ],
+  "server/test/tla/FirmwareChannelNoChoice.cfg" => [ "FirmwareChannel.tla", :breaks, "ChannelIsChoice" ],
+  "server/test/tla/FirmwareChannelNoHop.cfg" => [ "FirmwareChannel.tla", :breaks, "WaitIsReal" ],
+  "server/test/tla/FirmwareChannelNoPending.cfg" => [ "FirmwareChannel.tla", :breaks, "ChannelIsChoice" ],
+  "server/test/tla/FirmwareChannelNoRecord.cfg" => [ "FirmwareChannel.tla", :breaks, "ChannelIsChoice" ],
+  "server/test/tla/FirmwareChannelNoTime.cfg" => [ "FirmwareChannel.tla", :breaks, "ChannelIsChoice" ],
+  "server/test/tla/FirmwareChannelNoTrack.cfg" => [ "FirmwareChannel.tla", :breaks, "TrackIsTold" ],
+  "server/test/tla/FirmwareChannelNoWait.cfg" => [ "FirmwareChannel.tla", :breaks, "CurrentIsTrue" ],
+  "server/test/tla/FirmwarePage.cfg" => [ "FirmwarePage.tla", :holds, 58020 ],
+  "server/test/tla/FirmwarePageAsWas.cfg" => [ "FirmwarePage.tla", :breaks, "DoneMeansInstalled" ],
+  "server/test/tla/FirmwareStretch.cfg" => [ "FirmwareStretch.tla", :holds, 169396 ],
+  "server/test/tla/FirmwareStretchAsWas.cfg" => [ "FirmwareStretch.tla", :breaks, "BootloaderIsRead" ],
+  "server/test/tla/FirmwareStretchNoGuard.cfg" => [ "FirmwareStretch.tla", :breaks, "StretchesInOrder" ],
+  "server/test/tla/FirmwareStretchNoKeep.cfg" => [ "FirmwareStretch.tla", :breaks, "BootloaderIsRead" ],
+  "server/test/tla/FirmwareStretchNoNewest.cfg" => [ "FirmwareStretch.tla", :breaks, "BootloaderIsRead" ],
+  "server/test/tla/FirmwareStretchNoOrder.cfg" => [ "FirmwareStretch.tla", :breaks, "BootloaderIsRead" ],
+  "server/test/tla/ScreenTest.cfg" => [ "ScreenTest.tla", :holds, 26037 ],
+  "server/test/tla/ScreenTestAsWas.cfg" => [ "ScreenTest.tla", :breaks, "StopOnlyWhileArmed" ],
+  "server/test/tla/ScreenTestFirmwareOnly.cfg" => [ "ScreenTest.tla", :holds, 63967 ],
+  "server/test/tla/ScreenTestNoCount.cfg" => [ "ScreenTest.tla", :breaks, "PressIsSaid" ],
+  "server/test/tla/ScreenTestNoEnded.cfg" => [ "ScreenTest.tla", :breaks, "OneAction" ],
+  "server/test/tla/ScreenTestNoGranted.cfg" => [ "ScreenTest.tla", :breaks, "StartOnlyWhenIdle" ],
+  "server/test/tla/ScreenTestNoPress.cfg" => [ "ScreenTest.tla", :breaks, "PressIsSaid" ],
+  "server/test/tla/ScreenTestNoSettle.cfg" => [ "ScreenTest.tla", :breaks, "RefusalShowsStop" ],
+  "server/test/tla/ScreenTestNoShown.cfg" => [ "ScreenTest.tla", :breaks, "AskOnlyShown" ],
+  "server/test/tla/ScreenTestOldFirmware.cfg" => [ "ScreenTest.tla", :holds, 44855 ],
+  "server/test/tla/ScreenTestOldFirmwareDrop.cfg" => [ "ScreenTest.tla", :holds, 310133 ],
+  "server/test/tla/ScreenTestStaleStep.cfg" => [ "ScreenTest.tla", :breaks, "PageFollowsGlass" ],
+  "server/test/tla/SetupNotices.cfg" => [ "SetupNotices.tla", :holds, 332 ],
+  "server/test/tla/SetupNoticesAsWas.cfg" => [ "SetupNotices.tla", :breaks, "SaidOnPanel" ],
+  "server/test/tla/SetupNoticesNoConnect.cfg" => [ "SetupNotices.tla", :breaks, "SaidOnPanel" ],
+  "server/test/tla/SetupNoticesNoDrop.cfg" => [ "SetupNotices.tla", :breaks, "SaidOnPanel" ],
+  "server/test/tla/SetupNoticesNoPhone.cfg" => [ "SetupNotices.tla", :breaks, "SaidOnPanel" ],
+  "server/test/tla/SetupNoticesNoTango.cfg" => [ "SetupNotices.tla", :breaks, "SaidOnPanel" ],
+  "server/test/tla/TangoPairing.cfg" => [ "TangoPairing.tla", :holds, 18 ],
+  "server/test/tla/TangoPairingAsWas.cfg" => [ "TangoPairing.tla", :breaks, "ShownWhenDone" ],
+  "server/test/tla/TangoPairingNoOld.cfg" => [ "TangoPairing.tla", :breaks, "ShownWhenDone" ],
+  "server/test/tla/TangoPairingNoReread.cfg" => [ "TangoPairing.tla", :breaks, "ShownWhenDone" ],
+  "server/test/tla/UnitNotices.cfg" => [ "UnitNotices.tla", :holds, 12992 ],
+  "server/test/tla/UnitNoticesAsWas.cfg" => [ "UnitNotices.tla", :breaks, "SaidWhereAsked" ],
+  "server/test/tla/UnitNoticesNoBattery.cfg" => [ "UnitNotices.tla", :breaks, "SaidOnce" ],
+  "server/test/tla/UnitNoticesNoClaims.cfg" => [ "UnitNotices.tla", :breaks, "SaidWhereAsked" ],
+  "server/test/tla/UnitNoticesNoEverywhere.cfg" => [ "UnitNotices.tla", :breaks, "SaidWhereAsked" ],
+  "server/test/tla/UnitNoticesNoFetch.cfg" => [ "UnitNotices.tla", :breaks, "SaidWhereAsked" ],
+  "server/test/tla/UnitNoticesNoLanding.cfg" => [ "UnitNotices.tla", :breaks, "SaidOnce" ],
+  "server/test/tla/UnitNoticesNoTango.cfg" => [ "UnitNotices.tla", :breaks, "SaidOnce" ],
+  "server/test/tla/UnitReportingBravo.cfg" => [ "UnitReporting.tla", :holds, 787520 ],
+  "server/test/tla/UnitReportingBravoChannel.cfg" => [ "UnitReporting.tla", :holds, 4082816 ],
+  "server/test/tla/UnitReportingBravoChannelAsWas.cfg" => [ "UnitReporting.tla", :breaks, "ChannelNewest" ],
+  "server/test/tla/UnitReportingBravoLastSeen.cfg" => [ "UnitReporting.tla", :holds, 4082816 ],
+  "server/test/tla/UnitReportingBravoLastSeenAsWas.cfg" => [ "UnitReporting.tla", :breaks, "LastSeenNewest" ],
+  "server/test/tla/UnitReportingGoChannel.cfg" => [ "UnitReporting.tla", :holds, 10054448 ],
+  "server/test/tla/UnitReportingGoChannelAsWas.cfg" => [ "UnitReporting.tla", :breaks, "ChannelNewest" ]
 }
 
-def outcome(jar, folder, spec, config, workers:, fast_startup: false)
-  output, = Dir.mktmpdir do |scratch|
+def tlc_outcome(jar, folder, spec, config, workers:, fast_startup: false)
+  Dir.mktmpdir do |scratch|
     meta = File.join(scratch, "meta")
     tmp = File.join(scratch, "tmp")
     Dir.mkdir(meta)
     Dir.mkdir(tmp)
     jvm = [ "java", "-Djava.io.tmpdir=#{tmp}", "-XX:+UseParallelGC", "-XX:ParallelGCThreads=#{workers}" ]
     jvm << "-XX:TieredStopAtLevel=1" if fast_startup
-    Open3.capture2e(*jvm, "-cp", jar, "tlc2.TLC", "-workers", workers.to_s, "-cleanup",
-                    "-metadir", meta, "-config", config, spec, chdir: folder)
+    output, status = Open3.capture2e(*jvm, "-cp", jar, "tlc2.TLC", "-workers", workers.to_s, "-cleanup",
+                                     "-metadir", meta, "-config", config, spec, chdir: folder)
+    return classify(output, status.exitstatus, tlc: true)
   end
-  if output.include?("Model checking completed. No error has been found.") then :holds
-  elsif output.match?(/is violated|was violated|were violated/) then :breaks
-  else output
+end
+
+def native_outcome(checker, folder, spec, config, workers:)
+  Dir.mktmpdir do |scratch|
+    output, status = Open3.capture2e(
+      checker, "-DTLA-Library=#{folder}", "-workers", workers.to_s,
+      "-config", File.join(folder, config), File.join(folder, spec),
+      chdir: scratch
+    )
+    return classify(output, status.exitstatus, tlc: false)
+  end
+end
+
+def classify(output, exit_status, tlc:)
+  if exit_status == 0 && output.include?("Model checking completed. No error has been found.")
+    distinct = output.scan(/(\d+)\s+distinct states found/).last&.first&.to_i
+    return [ :holds, distinct ] if distinct
+  end
+  if [ 11, 12, 13, 14 ].include?(exit_status)
+    if (match = output.match(/Invariant\s+([A-Za-z0-9_]+)\s+is violated/))
+      return [ :breaks, match[1] ]
+    elsif (match = output.match(/Action property\s+([A-Za-z0-9_]+)\s+is violated/))
+      return [ :breaks, match[1] ]
+    elsif (match = output.match(/Temporal property\s+([A-Za-z0-9_]+)\s+was violated/))
+      return [ :breaks, match[1] ]
+    elsif (match = output.match(/Property\s+([A-Za-z0-9_]+)\s+was violated/))
+      return [ :breaks, match[1] ]
+    elsif output.include?("Temporal properties were violated")
+      return [ :breaks, tlc ? :temporal_any : "Temporal" ]
+    elsif output.include?("Deadlock reached")
+      return [ :breaks, "Deadlock" ]
+    end
+  end
+  [ :error, "exit=#{exit_status}\n#{output}" ]
+end
+
+def matches_expected?(found, expected_kind, expected_detail)
+  kind, detail = found
+  return false unless kind == expected_kind
+  return true if expected_kind == :breaks && detail == :temporal_any
+  detail == expected_detail
+end
+
+def outcome(checker, folder, spec, config, workers:, fast_startup: false)
+  if checker.end_with?(".jar")
+    tlc_outcome(checker, folder, spec, config, workers:, fast_startup:)
+  else
+    native_outcome(checker, folder, spec, config, workers:)
   end
 end
 
@@ -178,18 +286,53 @@ def heavy_config?(config, expected)
   expected == :holds || File.read(File.join(ROOT, config)).match?(/^\s*PROPERTIES\b/)
 end
 
-jar = File.expand_path(ARGV.fetch(0) { abort USAGE })
-folders = ARGV.drop(1).map { |folder| File.expand_path(folder) }
+def config_digest(checker_digest, script_digest, folder_digest, config)
+  digest = Digest::SHA256.new
+  digest.update(checker_digest)
+  digest.update(script_digest)
+  digest.update(folder_digest)
+  digest.update(config)
+  digest.update(File.read(File.join(ROOT, config)))
+  digest.hexdigest
+end
+
+cache_dir = nil
+args = ARGV.dup
+if args[0] == "--cache-dir"
+  args.shift
+  cache_dir = File.expand_path(args.shift || abort(USAGE))
+  FileUtils.mkdir_p(cache_dir)
+end
+
+checker = File.expand_path(args.fetch(0) { abort USAGE })
+folders = args.drop(1).map { |folder| File.expand_path(folder) }
 abort USAGE if folders.empty?
+
 configs = folders.flat_map do |folder|
   Dir.children(folder).grep(/\.cfg\z/).sort.map { |config| File.join(folder, config).delete_prefix("#{ROOT}/") }
 end
-unchecked = configs - EXPECTED.keys
+folder_prefixes = folders.map { |folder| "#{folder.delete_prefix("#{ROOT}/")}/" }
+scoped_expected = EXPECTED.keys.select { |key| folder_prefixes.any? { |prefix| key.start_with?(prefix) } }
+
+unchecked = configs - scoped_expected
 abort "FAIL: no expected outcome for #{unchecked.join(', ')}" if unchecked.any?
+missing = scoped_expected - configs
+abort "FAIL: expected config missing on disk: #{missing.join(', ')}" if missing.any?
+
+checker_digest = cache_dir ? Digest::SHA256.file(checker).hexdigest : ""
+script_digest = Digest::SHA256.file(__FILE__).hexdigest
+folder_digests = folders.to_h do |folder|
+  digest = Digest::SHA256.new
+  Dir.children(folder).grep(/\.tla\z/).sort.each do |file|
+    digest.update(file)
+    digest.update(File.read(File.join(folder, file)))
+  end
+  [ folder, digest.hexdigest ]
+end
 
 cpus = Etc.nprocessors
 heavy_workers = configs.size == 1 ? cpus : [ cpus / 2, 1 ].max
-heavy = configs.to_h { |config| [ config, heavy_config?(config, EXPECTED.fetch(config).last) ] }
+heavy = configs.to_h { |config| [ config, heavy_config?(config, EXPECTED.fetch(config)[1]) ] }
 ordered = configs.each_with_index.sort_by { |config, index| [ heavy.fetch(config) ? 0 : 1, index ] }
 
 mutex = Thread::Mutex.new
@@ -198,7 +341,13 @@ free_cores = cpus
 results = Array.new(configs.size)
 
 threads = ordered.map do |config, index|
-  spec, = EXPECTED.fetch(config)
+  spec, expected_kind, expected_detail = EXPECTED.fetch(config)
+  folder = File.join(ROOT, File.dirname(config))
+  cache_file = cache_dir && File.join(cache_dir, "#{config_digest(checker_digest, script_digest, folder_digests.fetch(folder), config)}.ok")
+  if cache_file && File.exist?(cache_file)
+    results[index] = [ expected_kind, expected_detail, :cached ]
+    next nil
+  end
   is_heavy = heavy.fetch(config)
   workers = is_heavy ? heavy_workers : 1
   mutex.synchronize do
@@ -206,22 +355,32 @@ threads = ordered.map do |config, index|
     free_cores -= workers
   end
   Thread.new do
-    results[index] = outcome(jar, File.join(ROOT, File.dirname(config)), spec, File.basename(config),
-                             workers:, fast_startup: !is_heavy)
+    found = outcome(checker, folder, spec, File.basename(config), workers:, fast_startup: !is_heavy)
+    File.write(cache_file, "ok\n") if cache_file && matches_expected?(found, expected_kind, expected_detail)
+    results[index] = found
   ensure
     mutex.synchronize do
       free_cores += workers
       available.broadcast
     end
   end
-end
+end.compact
 threads.each(&:join)
 
 failed = configs.each_with_index.filter_map do |config, index|
-  _, expected = EXPECTED.fetch(config)
+  _, expected_kind, expected_detail = EXPECTED.fetch(config)
   found = results[index]
-  warn found.is_a?(Symbol) ? "#{config}: #{found}" : "#{config}: TLC did not finish\n#{found}"
-  config unless found == expected
+  if found[2] == :cached
+    warn "#{config}: #{expected_kind} (#{expected_detail}, cached)"
+    next nil
+  end
+  ok = matches_expected?(found, expected_kind, expected_detail)
+  if found[0] == :error
+    warn "#{config}: checker did not finish\n#{found[1]}"
+  else
+    warn "#{config}: #{found[0]} (#{found[1]})"
+  end
+  config unless ok
 end
 abort "FAIL: #{failed.join(', ')} did not end as expected" if failed.any?
-warn "OK: every model holds, and every configuration of the code as it was breaks."
+warn "OK: every model holds with its expected state count, and every broken configuration violates its expected property."
