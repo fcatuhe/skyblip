@@ -158,9 +158,13 @@ EXPECTED = {
 }
 
 def outcome(jar, folder, spec, config, workers:, fast_startup: false)
-  jvm = [ "java", "-XX:+UseParallelGC", "-XX:ParallelGCThreads=#{workers}" ]
-  jvm << "-XX:TieredStopAtLevel=1" if fast_startup
-  output, = Dir.mktmpdir do |meta|
+  output, = Dir.mktmpdir do |scratch|
+    meta = File.join(scratch, "meta")
+    tmp = File.join(scratch, "tmp")
+    Dir.mkdir(meta)
+    Dir.mkdir(tmp)
+    jvm = [ "java", "-Djava.io.tmpdir=#{tmp}", "-XX:+UseParallelGC", "-XX:ParallelGCThreads=#{workers}" ]
+    jvm << "-XX:TieredStopAtLevel=1" if fast_startup
     Open3.capture2e(*jvm, "-cp", jar, "tlc2.TLC", "-workers", workers.to_s, "-cleanup",
                     "-metadir", meta, "-config", config, spec, chdir: folder)
   end
