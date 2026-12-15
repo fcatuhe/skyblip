@@ -4,6 +4,31 @@ require "capybara/cuprite"
 require_relative "test_helpers/briefing_test_helper"
 require_relative "test_helpers/admin_system_test_helper"
 
+module WarmHttpCacheCupriteReset
+  CLEAR_STORAGE_TYPES = "cookies,local_storage,indexeddb,service_workers,cache_storage"
+
+  private
+    def reset_browser
+      context = browser.default_context
+      if context.implicit?
+        old_targets = context.targets.values.select(&:page?)
+        base = @options[:base_url] || capybara_base_url
+        if base && (page_target = old_targets.first)
+          page_target.page.command("Storage.clearDataForOrigin", origin: base, storageTypes: CLEAR_STORAGE_TYPES)
+        end
+        browser.command("Browser.resetPermissions")
+        fresh = context.create_target
+        context.instance_variable_set(:@default_target, fresh)
+        old_targets.each do |target|
+          browser.command("Target.closeTarget", targetId: target.id) unless target.id == fresh.id
+        end
+      end
+      super
+    end
+end
+
+Capybara::Cuprite::Driver.prepend(WarmHttpCacheCupriteReset)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   SCREEN_SIZE = [ 1400, 1400 ].freeze
 
@@ -12,6 +37,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :cuprite,
     screen_size: SCREEN_SIZE,
     options: {
+      incognito: false,
       process_timeout: 30,
       url_blacklist: [ %r{\Ahttps?://(?!127\.0\.0\.1|localhost)} ]
     }

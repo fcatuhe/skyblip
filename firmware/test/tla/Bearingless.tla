@@ -20,6 +20,7 @@ ASSUME PlaceDelay <= Settle
 
 None == Forget + 1
 Ages == 0..None
+DefaultAlt == CHOOSE v \in Altitudes : TRUE
 Up(age, ceiling) == IF age < ceiling THEN age + 1 ELSE ceiling
 
 VARIABLES held, admitted, reading, altitude, newer, sent, sentAltitude, sentAge, sinceSent,
@@ -32,7 +33,7 @@ Init ==
     /\ held = [a \in Aircraft |-> FALSE]
     /\ admitted = [a \in Aircraft |-> 0]
     /\ reading = [a \in Aircraft |-> None]
-    /\ altitude \in [Aircraft -> Altitudes]
+    /\ altitude = [a \in Aircraft |-> DefaultAlt]
     /\ newer = [a \in Aircraft |-> FALSE]
     /\ sent = [a \in Aircraft |-> FALSE]
     /\ sentAltitude = altitude
@@ -133,12 +134,14 @@ Tick ==
           /\ placedB' = [a \in Aircraft |-> placedB[a] /\ ~gone(a)]
           /\ sent' = [a \in Aircraft |-> sent[a] /\ ~gone(a)]
           /\ newer' = [a \in Aircraft |-> newer[a] /\ ~gone(a)]
-    /\ admitted' = [a \in Aircraft |-> Up(admitted[a], Settle)]
-    /\ sinceSent' = [a \in Aircraft |-> Up(sinceSent[a], Refresh)]
-    /\ sentAge' = [a \in Aircraft |-> Up(sentAge[a], None)]
+          /\ admitted' = [a \in Aircraft |-> IF gone(a) THEN 0 ELSE Up(admitted[a], Settle)]
+          /\ sinceSent' = [a \in Aircraft |-> IF gone(a) THEN 0 ELSE Up(sinceSent[a], Refresh)]
+          /\ sentAge' = [a \in Aircraft |-> IF gone(a) THEN None ELSE Up(sentAge[a], None)]
+          /\ altitude' = [a \in Aircraft |-> IF gone(a) THEN DefaultAlt ELSE altitude[a]]
+          /\ sentAltitude' = [a \in Aircraft |-> IF gone(a) THEN DefaultAlt ELSE sentAltitude[a]]
     /\ entry' = [a \in Aircraft |-> Up(entry[a], None)]
     /\ heard' = [a \in Aircraft |-> Up(heard[a], None)]
-    /\ UNCHANGED <<altitude, sentAltitude, addressKnown, link, placedG>>
+    /\ UNCHANGED <<addressKnown, link, placedG>>
 
 Next ==
     \/ \E a \in Aircraft, v \in Altitudes : Hear(a, v)

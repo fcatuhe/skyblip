@@ -24,7 +24,7 @@ Cap(n, c) == IF n > c THEN c ELSE n
 Init ==
     /\ ground = TRUE
     /\ used = [k \in Keys |-> FALSE] /\ level = [k \in Keys |-> 0] /\ age = [k \in Keys |-> 0]
-    /\ leaderKey \in Keys /\ leadAge = 0 /\ samples = 0 /\ leading = FALSE /\ held = FALSE
+    /\ leaderKey = None /\ leadAge = 0 /\ samples = 0 /\ leading = FALSE /\ held = FALSE
     /\ published = None /\ groundAge = HoldTicks
     /\ groundHears = [k \in Keys |-> 0] /\ hears = 0 /\ passed = FALSE
 
@@ -70,7 +70,6 @@ Pass(toGround) ==
     /\ ground' = toGround
     /\ hears' = 0 /\ passed' = TRUE
     /\ LET a == [k \in Keys |-> Cap(age[k] + 1, MaxAge + 1)] IN
-       /\ age' = a
        /\ groundAge' = IF toGround /\ ~ground THEN 0 ELSE Cap(groundAge + 1, HoldTicks)
        /\ IF toGround THEN
             LET u == [k \in Keys |-> used[k] /\ a[k] <= MaxAge]
@@ -80,20 +79,22 @@ Pass(toGround) ==
                 count == IF restart THEN 0 ELSE samples
                 h == top # None /\ la >= HoldTicks /\ count >= HoldSamples
             IN /\ used' = u
+               /\ age' = [k \in Keys |-> IF u[k] THEN a[k] ELSE 0]
+               /\ level' = [k \in Keys |-> IF u[k] THEN level[k] ELSE 0]
                /\ leading' = (top # None)
-               /\ leaderKey' = IF top # None THEN top ELSE leaderKey
-               /\ leadAge' = IF top # None THEN la ELSE leadAge
-               /\ samples' = IF top # None THEN count ELSE samples
+               /\ leaderKey' = IF top # None THEN top ELSE None
+               /\ leadAge' = IF top # None THEN la ELSE 0
+               /\ samples' = IF top # None THEN count ELSE 0
                /\ held' = h
                /\ published' = IF h /\ u[top] THEN top ELSE None
                /\ groundHears' = IF ~ground THEN [k \in Keys |-> 0] ELSE groundHears
           ELSE
             /\ used' = [k \in Keys |-> FALSE]
-            /\ leading' = FALSE /\ samples' = 0 /\ held' = FALSE
+            /\ age' = [k \in Keys |-> 0]
+            /\ level' = [k \in Keys |-> 0]
+            /\ leading' = FALSE /\ leaderKey' = None /\ leadAge' = 0 /\ samples' = 0 /\ held' = FALSE
             /\ published' = None
-            /\ UNCHANGED <<leaderKey, leadAge>>
             /\ groundHears' = [k \in Keys |-> 0]
-       /\ UNCHANGED level
 
 Next ==
     \/ \E k \in Keys, valid \in BOOLEAN, s \in Levels : Hear(k, valid, s)

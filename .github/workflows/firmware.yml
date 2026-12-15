@@ -77,14 +77,14 @@ jobs:
       CCACHE_MAXSIZE: 2G
     steps:
       - uses: actions/checkout@v7
-      - name: install ccache and cmake
-        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ccache cmake
+      - name: install ccache, cmake and lld
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ccache cmake lld
       - name: cache the compiled objects
         uses: actions/cache@v6
         with:
           path: .ccache
-          key: ccache-plain-${{ github.sha }}
-          restore-keys: ccache-plain-
+          key: ccache-plain-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: ccache-plain-${{ runner.arch }}-
       - name: build & run host tests
         working-directory: firmware
         run: |
@@ -150,14 +150,14 @@ jobs:
             runner: ubuntu-26.04-arm
             abi: ''
             tree: sanitize
-            cxx: g++
-            packages: ccache
+            cxx: clang++
+            packages: ccache clang libclang-rt-dev lld
           - name: host unit tests (ASan + UBSan, ILP32)
             runner: ubuntu-26.04
             abi: ilp32
             tree: sanitize-ilp32
             cxx: clang++
-            packages: ccache clang libclang-rt-dev g++-multilib
+            packages: ccache clang libclang-rt-dev lld g++-multilib
     name: ${{ matrix.name }}
     needs: changes
     if: needs.changes.outputs.firmware == 'true'
@@ -175,8 +175,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .ccache
-          key: ccache-${{ matrix.tree }}-${{ github.sha }}
-          restore-keys: ccache-${{ matrix.tree }}-
+          key: ccache-${{ matrix.tree }}-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.tree }}-${{ runner.arch }}-
       - name: build & run host tests under sanitizers
         working-directory: firmware
         run: make test-sanitize ABI=${{ matrix.abi }} CXX="ccache ${{ matrix.cxx }}"
@@ -190,12 +190,12 @@ jobs:
             runner: ubuntu-26.04-arm
             abi: ''
             tree: fuzz
-            packages: clang libclang-rt-dev ccache
+            packages: clang libclang-rt-dev lld ccache
           - name: libFuzzer (radio, NMEA, companion link, ILP32)
             runner: ubuntu-26.04
             abi: ilp32
             tree: fuzz-ilp32
-            packages: clang libclang-rt-dev g++-multilib ccache
+            packages: clang libclang-rt-dev lld g++-multilib ccache
     name: ${{ matrix.name }}
     needs: changes
     if: needs.changes.outputs.firmware == 'true'
@@ -213,8 +213,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .ccache
-          key: ccache-${{ matrix.tree }}-${{ github.sha }}
-          restore-keys: ccache-${{ matrix.tree }}-
+          key: ccache-${{ matrix.tree }}-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.tree }}-${{ runner.arch }}-
       - name: restore corpus cache
         uses: actions/cache/restore@v6
         with:
@@ -233,7 +233,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: .ccache
-          key: ccache-${{ matrix.tree }}-${{ github.sha }}-${{ github.run_id }}
+          key: ccache-${{ matrix.tree }}-${{ runner.arch }}-${{ github.sha }}-${{ github.run_id }}
       - name: save corpus cache on main
         if: github.ref == 'refs/heads/main'
         uses: actions/cache/save@v6
@@ -260,8 +260,7 @@ jobs:
         with:
           path: ~/.cache/tla
           key: everystate-v0.4.12-linux-arm64-22fe5fc3f268cad566b8e7db0ea26ede2ec1441a578e02d78202edf5c5ec299c
-      - name: restore TLA+ results cache on PRs
-        if: github.event_name == 'pull_request'
+      - name: restore TLA+ results cache
         uses: actions/cache/restore@v6
         with:
           path: ~/.cache/tla-results
@@ -278,13 +277,7 @@ jobs:
           fi
           echo "22fe5fc3f268cad566b8e7db0ea26ede2ec1441a578e02d78202edf5c5ec299c  $HOME/.cache/tla/everystate" | sha256sum -c -
       - name: each model holds, and each configuration of the code as it was breaks
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            ruby scripts/check_tla.rb --cache-dir ~/.cache/tla-results ~/.cache/tla/everystate firmware/test/tla
-          else
-            rm -rf ~/.cache/tla-results && mkdir -p ~/.cache/tla-results
-            ruby scripts/check_tla.rb --cache-dir ~/.cache/tla-results ~/.cache/tla/everystate firmware/test/tla
-          fi
+        run: ruby scripts/check_tla.rb --cache-dir ~/.cache/tla-results ~/.cache/tla/everystate firmware/test/tla
       - name: save TLA+ results cache on main
         if: github.ref == 'refs/heads/main'
         uses: actions/cache/save@v6
@@ -299,10 +292,23 @@ jobs:
     needs: changes
     if: needs.changes.outputs.firmware == 'true'
     runs-on: ubuntu-26.04-arm
+    env:
+      TIDY_CACHE_DIR: ${{ github.workspace }}/.tidy-cache
     steps:
       - uses: actions/checkout@v7
+      - name: cache pip wheels
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pip
+          key: lint-pip-${{ runner.arch }}-${{ hashFiles('.github/lint/requirements.txt') }}
       - name: install clang-format and clang-tidy
         run: pip install --disable-pip-version-check -r .github/lint/requirements.txt
+      - name: restore clang-tidy cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .tidy-cache
+          key: clang-tidy-${{ runner.arch }}-${{ hashFiles('firmware/.clang-tidy', '.github/lint/requirements.txt') }}-${{ github.sha }}
+          restore-keys: clang-tidy-${{ runner.arch }}-${{ hashFiles('firmware/.clang-tidy', '.github/lint/requirements.txt') }}-
       - name: check formatting
         run: |
           find firmware/protocols firmware/core firmware/disciplines firmware/ui firmware/ports firmware/hardware \
@@ -311,6 +317,12 @@ jobs:
 
       - name: check the C++ subset rules
         run: make -C firmware tidy
+      - name: save clang-tidy cache on main
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v6
+        with:
+          path: .tidy-cache
+          key: clang-tidy-${{ runner.arch }}-${{ hashFiles('firmware/.clang-tidy', '.github/lint/requirements.txt') }}-${{ github.sha }}-${{ github.run_id }}
 
   product-image:
     strategy:
@@ -320,30 +332,54 @@ jobs:
     name: product image (${{ matrix.product }})
     needs: changes
     if: needs.changes.outputs.firmware == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04-arm
     environment:
       name: ${{ needs.changes.outputs.signing && format('firmware_{0}', needs.changes.outputs.signing) || '' }}
       deployment: false
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
+      - name: install the host build tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends cmake ninja-build device-tree-compiler gperf ccache python3-venv xz-utils
+
       - name: cache the west workspace
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
+            .west
             zephyr
             modules
             bootloader
-          key: west-${{ hashFiles('firmware/west.yml') }}
+          key: west-v2-${{ hashFiles('firmware/west.yml') }}
+
+      - name: cache the Zephyr Python virtualenv
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .zephyr-venv
+          key: zephyr-venv-build-${{ runner.arch }}-${{ hashFiles('firmware/west.yml', 'scripts/setup_zephyr_ci.sh') }}
+
+      - name: cache the Zephyr SDK
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/zephyr-sdk
+          key: zephyr-sdk-${{ runner.arch }}-${{ hashFiles('firmware/west.yml') }}
+
+      - name: cache compiled objects
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ccache-zephyr-${{ matrix.product }}-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: ccache-zephyr-${{ matrix.product }}-${{ runner.arch }}-
 
       - name: set up Zephyr
-        uses: zephyrproject-rtos/action-zephyr-setup@cc223fe61661d8573c1cd3f95f72f90cce729ae9 # v1.0.16
-        with:
-          app-path: firmware
-          manifest-file-name: west.yml
-          toolchains: arm-zephyr-eabi
+        run: scripts/setup_zephyr_ci.sh build
 
       - name: provision the signing key
         working-directory: firmware
@@ -383,8 +419,19 @@ jobs:
     needs: changes
     if: needs.changes.outputs.firmware == 'true' || needs.changes.outputs.glass == 'true'
     runs-on: ubuntu-26.04-arm
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
     steps:
       - uses: actions/checkout@v7
+      - name: install ccache
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ccache
+      - name: cache the compiled objects
+        uses: actions/cache@v6
+        with:
+          path: .ccache
+          key: ccache-browser-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: ccache-browser-${{ runner.arch }}-
       - name: Read the emsdk version .github/pins holds
         id: emsdk
         run: |
@@ -395,9 +442,11 @@ jobs:
           version: ${{ steps.emsdk.outputs.version }}
           actions-cache-folder: emsdk-cache
       - name: Build the WASM and bundle the scenarios
-        run: make -C firmware browser
+        run: make -C firmware browser EMCC_WRAPPER=ccache
       - name: The device screenshots are the firmware's own
         if: needs.changes.outputs.glass == 'true'
+        env:
+          SKYBLIP_SKIP_BROWSER_BUILD: "1"
         run: |
           server/bin/screenshots
           git diff --exit-code server/content_images
@@ -469,25 +518,49 @@ jobs:
     name: platform adapters (native_sim, meshtracker_x1)
     needs: changes
     if: needs.changes.outputs.firmware == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
     steps:
       - uses: actions/checkout@v7
+
+      - name: install the host build tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends cmake ninja-build device-tree-compiler gperf ccache gcc-multilib g++-multilib python3-venv xz-utils
 
       - name: cache the west workspace
         uses: actions/cache@v6
         with:
           path: |
+            .west
             zephyr
             modules
             bootloader
-          key: west-${{ hashFiles('firmware/west.yml') }}
+          key: west-v2-${{ hashFiles('firmware/west.yml') }}
+
+      - name: cache the Zephyr Python virtualenv
+        uses: actions/cache@v6
+        with:
+          path: .zephyr-venv
+          key: zephyr-venv-twister-${{ runner.arch }}-${{ hashFiles('firmware/west.yml', 'scripts/setup_zephyr_ci.sh') }}
+
+      - name: cache the Zephyr SDK
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/zephyr-sdk
+          key: zephyr-sdk-${{ runner.arch }}-${{ hashFiles('firmware/west.yml') }}
+
+      - name: cache compiled objects
+        uses: actions/cache@v6
+        with:
+          path: .ccache
+          key: ccache-zephyr-twister-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: ccache-zephyr-twister-${{ runner.arch }}-
 
       - name: set up Zephyr
-        uses: zephyrproject-rtos/action-zephyr-setup@cc223fe61661d8573c1cd3f95f72f90cce729ae9 # v1.0.16
-        with:
-          app-path: firmware
-          manifest-file-name: west.yml
-          toolchains: arm-zephyr-eabi
+        run: scripts/setup_zephyr_ci.sh twister
 
       - name: twister
         working-directory: firmware

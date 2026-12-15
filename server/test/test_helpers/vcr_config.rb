@@ -1,12 +1,31 @@
+require "digest"
 require_relative "recorded_geolite_archive"
 
+module CachedYamlCassetteSerializer
+  @cache = {}
+
+  def self.file_extension = "yml"
+
+  def self.serialize(hash) = VCR::Cassette::Serializers::YAML.serialize(hash)
+
+  def self.deserialize(string)
+    return VCR::Cassette::Serializers::YAML.deserialize(string) if ENV["CASSETTES_RECORD"] == "1"
+
+    key = Digest::SHA256.hexdigest(string)
+    dumped = @cache[key] ||= Marshal.dump(VCR::Cassette::Serializers::YAML.deserialize(string))
+    Marshal.load(dumped)
+  end
+end
+
 VCR.configure do |config|
+  config.cassette_serializers[:cached_yaml] = CachedYamlCassetteSerializer
   config.ignore_localhost = true
   config.allow_http_connections_when_no_cassette = false
   config.cassette_library_dir = "test/vcr_cassettes"
   config.hook_into :webmock
   config.default_cassette_options = {
-    record: ENV["CASSETTES_RECORD"] == "1" ? :all : :once
+    record: ENV["CASSETTES_RECORD"] == "1" ? :all : :once,
+    serialize_with: :cached_yaml
   }
 
   signed_assets = "https://release-assets.githubusercontent.com/"

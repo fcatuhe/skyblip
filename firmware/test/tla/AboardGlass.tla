@@ -174,9 +174,14 @@ SyncNotice(t, timeout, other) ==
 AlarmTakesMenu(t) == IF t.mode = "menu" /\ t.alarm THEN LeaveMenu(t) ELSE t
 
 Pass ==
-    \E g \in {"press", "tap", "long", "none"}, idle, timeout, other \in BOOLEAN :
-        s' = [AlarmTakesMenu(SyncNotice(EditorTimers(Obey(s, g), idle), timeout, other))
-                 EXCEPT !.synced = TRUE]
+    \E g \in {"press", "tap", "long", "none"} :
+        LET t1 == Obey(s, g) IN
+        \E idle \in IF t1.mode = "menu" THEN BOOLEAN ELSE {FALSE} :
+            LET t2 == EditorTimers(t1, idle) IN
+            \E timeout \in IF t2.notice # None THEN BOOLEAN ELSE {FALSE} :
+                \E other \in IF t2.alarm THEN {FALSE} ELSE BOOLEAN :
+                    s' = [AlarmTakesMenu(SyncNotice(t2, timeout, other))
+                             EXCEPT !.synced = TRUE]
 
 (* tick(): a wipe first, then the frame, which note_presented dates *)
 Wipe ==
@@ -213,11 +218,16 @@ Settle ==
 
 (* The detectors publish on the ground only: TrafficService and BravoService gate them *)
 World ==
-    \E f \in Flights, d \in FlarmIds \cup {None}, a \in Aircraft \cup {None}, al \in BOOLEAN :
-        s' = [s EXCEPT !.flight = f,
-                       !.heardDev = IF f = "ground" THEN d ELSE None,
-                       !.heardAc = IF f = "ground" THEN a ELSE None,
-                       !.alarm = al, !.synced = FALSE]
+    \/ \E d \in FlarmIds \cup {None}, a \in Aircraft \cup {None}, al \in BOOLEAN :
+           s' = [s EXCEPT !.flight = "ground",
+                          !.heardDev = d,
+                          !.heardAc = a,
+                          !.alarm = al, !.synced = FALSE]
+    \/ \E f \in {"air", "nofix"}, al \in BOOLEAN :
+           s' = [s EXCEPT !.flight = f,
+                          !.heardDev = None,
+                          !.heardAc = None,
+                          !.alarm = al, !.synced = FALSE]
 
 (* A phone's prompt takes the button: the editor leaves, and comes back on its first row *)
 Prompt ==

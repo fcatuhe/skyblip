@@ -52,124 +52,42 @@ struct BravoRig {
 
     Status setup() { return product.setup(); }
 
-    void step() {
-        platform.clock().set_milliseconds(now_ms);
-        if (gnss_on_air) platform.gnss().tick(now_ms);
-        product.run_pass(now_ms);
-    }
+    void step();
 
-    void run_for(uint32_t span_ms, uint32_t step_ms = runtime::kServicePassCeilingMs) {
-        const uint32_t until_ms = now_ms + span_ms;
-        for (; static_cast<int32_t>(until_ms - now_ms) > 0; now_ms += step_ms) step();
-        now_ms = until_ms;
-        step();
-    }
+    void run_for(uint32_t span_ms, uint32_t step_ms = runtime::kServicePassCeilingMs);
 
-    void push_fix(int32_t speed_mm_s = 0) {
-        product.bus().gnss.push(timed_fix({.utc_offset_s = utc_offset_s,
-                                           .sentences = ++fix_updates,
-                                           .altitude_msl_mm = kOwnAltitudeMm,
-                                           .speed_mm_s = speed_mm_s}));
-    }
+    void push_fix(int32_t speed_mm_s = 0);
 
-    void blind_fix() {
-        gnss::GnssSolution solution{};
-        solution.fix_valid = false;
-        solution.sentences = ++fix_updates;
-        product.bus().gnss.push(solution);
-    }
+    void blind_fix();
 
-    void seconds_with_fix(uint32_t seconds, int32_t speed_mm_s = 0) {
-        for (uint32_t i = 0; i < seconds; i++) {
-            push_fix(speed_mm_s);
-            run_for(1000);
-            utc_offset_s++;
-        }
-    }
+    void seconds_with_fix(uint32_t seconds, int32_t speed_mm_s = 0);
 
-    void seconds_blind(uint32_t seconds) {
-        for (uint32_t i = 0; i < seconds; i++) {
-            blind_fix();
-            run_for(1000);
-            utc_offset_s++;
-        }
-    }
+    void seconds_blind(uint32_t seconds);
 
-    void hear(adsb::Squitter frame, int8_t rssi_dbm = -70) {
-        const AdsbAir air = adsb_air(frame);
-        platform.radio().receive_air(air.chips, sizeof(air.chips), rssi_dbm);
-        step();
-    }
+    void hear(adsb::Squitter frame, int8_t rssi_dbm = -70);
 
-    void hear_mode_s(const adsb::Squitter& frame, int8_t rssi_dbm = -70) {
-        const AdsbAir air = mode_s_air(frame);
-        platform.radio().receive_air(air.chips, sizeof(air.chips), rssi_dbm);
-        step();
-    }
+    void hear_mode_s(const adsb::Squitter& frame, int8_t rssi_dbm = -70);
 
-    void hear_aircraft(uint32_t address, double north_m, int32_t altitude_ft = kAltitudeFt) {
-        const double latitude = kFixLatitude1e7 / 1e7 + north_m / 111320.0;
-        const double longitude = kFixLongitude1e7 / 1e7;
-        hear(adsb::airborne_position(address, 0, latitude, longitude, false, altitude_ft));
-        hear(adsb::airborne_position(address, 0, latitude, longitude, true, altitude_ft));
-    }
+    void hear_aircraft(uint32_t address, double north_m, int32_t altitude_ft = kAltitudeFt);
 
     void settle_prompt() { run_for(common::PromptAnswer::kAnswerSettleMs + 400); }
 
-    void press() {
-        platform.set_button_down(true);
-        run_for(100);
-        platform.set_button_down(false);
-        run_for(100);
-    }
+    void press();
 
-    void hold_button(uint32_t held_ms) {
-        platform.set_button_down(true);
-        run_for(held_ms);
-        platform.set_button_down(false);
-    }
+    void hold_button(uint32_t held_ms);
 
     void raise_link(uint16_t session_id = 1) { platform.link().raise_link(session_id); }
     bool link_up() { return product.config_link().config().link_up(); }
 
-    void send(const char* json) {
-        if (!platform.link().up()) raise_link();
-        platform.link().push_rx(
-            link_frame(events::Endpoint::Config, platform.link().session_id(), json));
-    }
+    void send(const char* json);
 
-    std::string last_on(events::Endpoint endpoint) {
-        const auto& sent = platform.link().sent;
-        for (auto it = sent.rbegin(); it != sent.rend(); ++it)
-            if (it->endpoint == endpoint) return link_text(it->bytes);
-        return std::string();
-    }
+    std::string last_on(events::Endpoint endpoint);
 
-    std::vector<std::string> sentences() {
-        std::string all;
-        for (const auto& frame : platform.link().sent)
-            if (frame.endpoint == events::Endpoint::Nmea) all += frame.bytes;
-        std::vector<std::string> out;
-        size_t at = 0;
-        for (size_t end = all.find("\r\n"); end != std::string::npos;
-             at = end + 2, end = all.find("\r\n", at))
-            out.push_back(all.substr(at, end - at));
-        return out;
-    }
+    std::vector<std::string> sentences();
 
-    int count_of(const char* kind) {
-        int count = 0;
-        for (const std::string& sentence : sentences())
-            if (sentence.rfind(kind, 0) == 0) count++;
-        return count;
-    }
+    int count_of(const char* kind);
 
-    std::string last_of(const char* kind) {
-        std::string found;
-        for (const std::string& sentence : sentences())
-            if (sentence.rfind(kind, 0) == 0) found = sentence;
-        return found;
-    }
+    std::string last_of(const char* kind);
 
     bus::State& state() { return product.state(); }
     indication::Condition lamp() { return product.alarm().indicator_condition(); }

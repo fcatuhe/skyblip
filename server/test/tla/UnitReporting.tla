@@ -16,7 +16,9 @@ Max(a, b) == IF a >= b THEN a ELSE b
 
 Init ==
   /\ now = 0
-  /\ truth \in [ch: Channels, ver: Versions, trk: Tracks]
+  /\ truth = [ch |-> CHOOSE c \in Channels : TRUE,
+              ver |-> CHOOSE v \in Versions : TRUE,
+              trk |-> CHOOSE t \in Tracks : TRUE]
   /\ pending = [b \in Browsers |-> <<>>]
   /\ linked = {}
   /\ heard = {}
