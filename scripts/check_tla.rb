@@ -325,9 +325,10 @@ def spec_digest_for(folder, spec, cache)
   end
 end
 
-def config_digest(checker_digest, spec_digest, config, expected_kind, expected_detail)
+def config_digest(script_digest, checker_digest, spec_digest, config, expected_kind, expected_detail)
   digest = Digest::SHA256.new
   digest.update(CACHE_VERSION)
+  digest.update(script_digest)
   digest.update(checker_digest)
   digest.update(spec_digest)
   digest.update(config)
@@ -359,6 +360,7 @@ abort "FAIL: no expected outcome for #{unchecked.join(', ')}" if unchecked.any?
 missing = scoped_expected - configs
 abort "FAIL: expected config missing on disk: #{missing.join(', ')}" if missing.any?
 
+script_digest = cache_dir ? Digest::SHA256.file(__FILE__).hexdigest : ""
 checker_digest = cache_dir ? Digest::SHA256.file(checker).hexdigest : ""
 spec_digests = {}
 tlc_mode = checker.end_with?(".jar")
@@ -373,7 +375,7 @@ configs.each_with_index do |config, index|
   folder = File.join(ROOT, File.dirname(config))
   cache_file = cache_dir && File.join(
     cache_dir,
-    "#{config_digest(checker_digest, spec_digest_for(folder, spec, spec_digests), config, expected_kind, expected_detail)}.ok"
+    "#{config_digest(script_digest, checker_digest, spec_digest_for(folder, spec, spec_digests), config, expected_kind, expected_detail)}.ok"
   )
   if cache_file && File.exist?(cache_file)
     results[index] = [ expected_kind, expected_detail, :cached ]

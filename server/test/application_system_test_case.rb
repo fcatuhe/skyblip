@@ -8,22 +8,33 @@ module WarmHttpCacheCupriteReset
   CLEAR_STORAGE_TYPES = "cookies,local_storage,indexeddb,service_workers,cache_storage"
 
   private
+    def start_browser
+      super.tap { |started| replace_implicit_pages(started) }
+    end
+
     def reset_browser
       context = browser.default_context
       if context.implicit?
-        old_targets = context.targets.values.select(&:page?)
         base = @options[:base_url] || capybara_base_url
-        if base && (page_target = old_targets.first)
+        if base && (page_target = context.targets.values.find(&:page?))
           page_target.page.command("Storage.clearDataForOrigin", origin: base, storageTypes: CLEAR_STORAGE_TYPES)
         end
         browser.command("Browser.resetPermissions")
-        fresh = context.create_target
-        context.instance_variable_set(:@default_target, fresh)
-        old_targets.each do |target|
-          browser.command("Target.closeTarget", targetId: target.id) unless target.id == fresh.id
-        end
+        replace_implicit_pages(browser)
       end
       super
+    end
+
+    def replace_implicit_pages(target_browser)
+      context = target_browser.default_context
+      return unless context.implicit?
+
+      old_targets = context.targets.values.select(&:page?)
+      fresh = context.create_target
+      context.instance_variable_set(:@default_target, fresh)
+      old_targets.each do |target|
+        target_browser.command("Target.closeTarget", targetId: target.id) unless target.id == fresh.id
+      end
     end
 end
 

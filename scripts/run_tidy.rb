@@ -44,7 +44,7 @@ if cache_dir
   Array.new([ cpus, files.size ].min) do
     Thread.new do
       while (file = queue.pop(true) rescue nil)
-        out, st = Open3.capture2e(cxx, "-E", "-P", *preprocess_flags, file)
+        out, st = Open3.capture2e(cxx, "-E", "-P", "-dD", "-CC", *preprocess_flags, file)
         unless st.success?
           mutex.synchronize { preprocess_err ||= "preprocess failed for #{file}:\n#{out}" }
           next
