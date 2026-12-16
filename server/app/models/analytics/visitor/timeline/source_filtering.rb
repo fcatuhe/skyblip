@@ -15,11 +15,11 @@ module Analytics
           end
 
           def browser_events
-            all_events.select { it.name.start_with?("$") }
+            all_events.select(&:browser?)
           end
 
           def server_events
-            all_events.reject { it.name.start_with?("$") }
+            all_events.reject(&:browser?)
           end
 
           def all_events

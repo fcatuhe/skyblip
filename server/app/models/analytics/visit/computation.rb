@@ -67,7 +67,7 @@ module Analytics
         end
 
         def browser_events?
-          @events.any? { it.name.start_with?("$") }
+          @events.any?(&:browser?)
         end
 
         def browser_user_ids
