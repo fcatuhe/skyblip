@@ -12,9 +12,7 @@ python=${PYTHON:-python3}
 west=${WEST:-west}
 firmware=$tree/firmware
 build=$firmware/build/image/$product
-base_build=$firmware/build/image-base/$product
 app=$build/$product/zephyr
-base_app=$base_build/$product/zephyr
 hub_image=$firmware/hardware/parts/bhi260/firmware/BHI260AP.fw
 out=$firmware/build/out
 topdir=$(cd "$firmware" && "$west" topdir)
@@ -31,35 +29,38 @@ main() {
     test -f "$public_key" || { echo "FAIL: no public key at $public_key"; exit 1; }
   fi
 
-  local version images signed
+  local version full_size
   version=$(image_version)
   board=$(declared_board)
   echo "== building $product $version, $channel ($(git -C "$tree" rev-parse --short HEAD))"
-  build_image "$version" "$build" y
-  images=("$app")
-  if has_hub; then
-    build_image "$version" "$base_build" n
-    images+=("$base_app")
-  fi
-  for image in "${images[@]}"; do
-    assert_version_stamped "$version" "$image"
-    if [ -n "$public_key" ]; then assert_signed_by "$public_key" "$image"; fi
-  done
+  build_image "$version" "$build" y "${SKYBLIP_PRISTINE:-0}"
+  assert_version_stamped "$version" "$app"
+  if [ -n "$public_key" ]; then assert_signed_by "$public_key" "$app"; fi
   assert_downgrade_rule "$build" "$app"
   assert_bootloader_keys "$build"
   if has_hub; then
-    assert_downgrade_rule "$base_build" "$base_app"
     "$python" "$tree/scripts/check_imu_image.py" "$app/zephyr.signed.bin" "$hub_image" full
-    "$python" "$tree/scripts/check_imu_image.py" "$base_app/zephyr.signed.bin" "$hub_image" base
   fi
-  signed=("$app/zephyr.signed.bin" "$app/zephyr.signed.confirmed.bin")
-  if has_hub; then signed+=("$base_app/zephyr.signed.bin"); fi
-  for image in "${signed[@]}"; do
+  for image in "$app/zephyr.signed.bin" "$app/zephyr.signed.confirmed.bin"; do
     "$python" "$tree/scripts/check_image_product.py" "$image" "$product"
   done
   assert_confirmed_image_differs
-  check_budgets
+  "$python" "$tree/scripts/size_check.py" "$app/zephyr.elf"
+  full_size=$(stat -c %s "$app/zephyr.signed.bin")
   stage_artifacts "$version"
+
+  if has_hub; then
+    build_image "$version" "$build" n 0
+    assert_version_stamped "$version" "$app"
+    if [ -n "$public_key" ]; then assert_signed_by "$public_key" "$app"; fi
+    assert_downgrade_rule "$build" "$app"
+    "$python" "$tree/scripts/check_imu_image.py" "$app/zephyr.signed.bin" "$hub_image" base
+    "$python" "$tree/scripts/check_image_product.py" "$app/zephyr.signed.bin" "$product"
+    cp "$app/zephyr.signed.bin" "$out/$slug.signed.bin"
+    echo "base image: $(stat -c %s "$out/$slug.signed.bin") B over the air, full: $full_size B"
+  else
+    echo "image: $full_size B over the air"
+  fi
 }
 
 image_version() {
@@ -94,7 +95,7 @@ has_hub() {
 }
 
 build_image() {
-  local version=$1 dir=$2 linked=$3 conf=$firmware/build-conf
+  local version=$1 dir=$2 linked=$3 pristine=${4:-0} conf=$firmware/build-conf
   mkdir -p "$conf"
   echo "SB_CONFIG_BOOT_SIGNATURE_KEY_FILE=\"$(bootloader_key_files)\"" > "$conf/signing.conf"
   echo "CONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION=\"$version\"" > "$conf/version.conf"
@@ -109,7 +110,7 @@ build_image() {
   local hub_flag=()
   if has_hub; then hub_flag=(-DSB_CONFIG_SKYBLIP_IMU_IMAGE_LINKED="$linked"); fi
 
-  if [ "${SKYBLIP_PRISTINE:-0}" = 1 ]; then rm -rf "$dir"; fi
+  if [ "$pristine" = 1 ]; then rm -rf "$dir"; fi
   drop_build_of_moved_sdk "$dir"
   (cd "$firmware" && "$west" build -b "$board" -d "$dir" "products/$product" --sysbuild \
     -- -DSB_EXTRA_CONF_FILE="$conf/signing.conf" \
@@ -174,15 +175,6 @@ assert_confirmed_image_differs() {
     || { echo "FAIL: the confirmed hex is byte-identical to the unconfirmed one"; exit 1; }
 }
 
-check_budgets() {
-  "$python" "$tree/scripts/size_check.py" "$app/zephyr.elf"
-  if has_hub; then
-    echo "base image: $(stat -c %s "$base_app/zephyr.signed.bin") B over the air, full: $(stat -c %s "$app/zephyr.signed.bin") B"
-  else
-    echo "image: $(stat -c %s "$app/zephyr.signed.bin") B over the air"
-  fi
-}
-
 stage_artifacts() {
   local version=$1
   "$python" "$tree/scripts/mkuf2.py" "$board" "$build/$slug.uf2" \
@@ -190,7 +182,6 @@ stage_artifacts() {
   rm -rf "$out" && mkdir -p "$out"
   cp "$build/$slug.uf2" "$out/$slug.uf2"
   if has_hub; then
-    cp "$base_app/zephyr.signed.bin" "$out/$slug.signed.bin"
     cp "$app/zephyr.signed.bin" "$out/$slug.full.signed.bin"
   else
     cp "$app/zephyr.signed.bin" "$out/$slug.signed.bin"

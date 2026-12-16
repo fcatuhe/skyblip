@@ -11,7 +11,7 @@ EXPECTED = {
   "firmware/test/tla/Aboard.cfg" => [ "Aboard.tla", :holds, 17411 ],
   "firmware/test/tla/AboardGlass.cfg" => [ "AboardGlass.tla", :holds, 1388295 ],
   "firmware/test/tla/AboardGlassAsWas.cfg" => [ "AboardGlass.tla", :breaks, "OnlyWhatWasShown" ],
-  "firmware/test/tla/AboardHold.cfg" => [ "AboardHold.tla", :holds, 1511592 ],
+  "firmware/test/tla/AboardHold.cfg" => [ "AboardHold.tla", :holds, 73732 ],
   "firmware/test/tla/AdsbTrack.cfg" => [ "AdsbTrack.tla", :holds, 50458 ],
   "firmware/test/tla/AdsbTrackAsWas.cfg" => [ "AdsbTrack.tla", :breaks, "ConfirmedIsTrue" ],
   "firmware/test/tla/AdslMediaAccess.cfg" => [ "AdslMediaAccess.tla", :holds, 1496170 ],
@@ -62,7 +62,7 @@ EXPECTED = {
   "firmware/test/tla/AlptasVerdictSubtypeAfterKey.cfg" => [ "AlptasVerdict.tla", :breaks, "UnknownNamedAsType" ],
   "firmware/test/tla/AlptasVerdictVersionAfterKey.cfg" => [ "AlptasVerdict.tla", :breaks, "UnknownNamedAsType" ],
   "firmware/test/tla/AlptasVerdictWholeByte.cfg" => [ "AlptasVerdict.tla", :breaks, "KnownNeverType" ],
-  "firmware/test/tla/Bearingless.cfg" => [ "Bearingless.tla", :holds, 3828352 ],
+  "firmware/test/tla/Bearingless.cfg" => [ "Bearingless.tla", :holds, 752976 ],
   "firmware/test/tla/BearinglessAsWas.cfg" => [ "Bearingless.tla", :breaks, "ShownWhileHeard" ],
   "firmware/test/tla/BearinglessNoGoDedup.cfg" => [ "Bearingless.tla", :breaks, "NeverTwice" ],
   "firmware/test/tla/BearinglessNoOwnFilter.cfg" => [ "Bearingless.tla", :breaks, "NeverOwn" ],
@@ -75,11 +75,9 @@ EXPECTED = {
   "firmware/test/tla/BravoAddress.cfg" => [ "BravoAddress.tla", :holds, 60 ],
   "firmware/test/tla/BravoAddressNoClear.cfg" => [ "BravoAddress.tla", :breaks, "BravoFollows" ],
   "firmware/test/tla/BravoAddressNoDown.cfg" => [ "BravoAddress.tla", :breaks, "WarningFollows" ],
-  "firmware/test/tla/BravoButtonAlarm.cfg" => [ "BravoButton.tla", :holds, 5328768 ],
+  "firmware/test/tla/BravoButton.cfg" => [ "BravoButton.tla", :holds, 5328768 ],
   "firmware/test/tla/BravoButtonAlarmAsWas.cfg" => [ "BravoButton.tla", :breaks, "AlarmPressDismisses" ],
-  "firmware/test/tla/BravoButtonPairing.cfg" => [ "BravoButton.tla", :holds, 5328768 ],
   "firmware/test/tla/BravoButtonPairingAsWas.cfg" => [ "BravoButton.tla", :breaks, "PressAnswersArmedGo" ],
-  "firmware/test/tla/BravoButtonPrompt.cfg" => [ "BravoButton.tla", :holds, 5328768 ],
   "firmware/test/tla/BravoButtonPromptAsWas.cfg" => [ "BravoButton.tla", :breaks, "PressAcceptsShownPrompt" ],
   "firmware/test/tla/BravoGlass.cfg" => [ "BravoGlass.tla", :holds, 926464 ],
   "firmware/test/tla/BravoGlassAsWas.cfg" => [ "BravoGlass.tla", :breaks, "UrgentOnGlass" ],
@@ -210,12 +208,11 @@ EXPECTED = {
   "server/test/tla/UnitNoticesNoFetch.cfg" => [ "UnitNotices.tla", :breaks, "SaidWhereAsked" ],
   "server/test/tla/UnitNoticesNoLanding.cfg" => [ "UnitNotices.tla", :breaks, "SaidOnce" ],
   "server/test/tla/UnitNoticesNoTango.cfg" => [ "UnitNotices.tla", :breaks, "SaidOnce" ],
-  "server/test/tla/UnitReportingBravo.cfg" => [ "UnitReporting.tla", :holds, 787520 ],
-  "server/test/tla/UnitReportingBravoChannel.cfg" => [ "UnitReporting.tla", :holds, 4082816 ],
+  "server/test/tla/UnitReportingBravo.cfg" => [ "UnitReporting.tla", :holds, 118469 ],
   "server/test/tla/UnitReportingBravoChannelAsWas.cfg" => [ "UnitReporting.tla", :breaks, "ChannelNewest" ],
-  "server/test/tla/UnitReportingBravoLastSeen.cfg" => [ "UnitReporting.tla", :holds, 4082816 ],
+  "server/test/tla/UnitReportingBravoFixed.cfg" => [ "UnitReporting.tla", :holds, 615427 ],
   "server/test/tla/UnitReportingBravoLastSeenAsWas.cfg" => [ "UnitReporting.tla", :breaks, "LastSeenNewest" ],
-  "server/test/tla/UnitReportingGoChannel.cfg" => [ "UnitReporting.tla", :holds, 10054448 ],
+  "server/test/tla/UnitReportingGoChannel.cfg" => [ "UnitReporting.tla", :holds, 1481336 ],
   "server/test/tla/UnitReportingGoChannelAsWas.cfg" => [ "UnitReporting.tla", :breaks, "ChannelNewest" ]
 }
 
@@ -282,17 +279,61 @@ def outcome(checker, folder, spec, config, workers:, fast_startup: false)
   end
 end
 
-def heavy_config?(config, expected)
-  expected == :holds || File.read(File.join(ROOT, config)).match?(/^\s*PROPERTIES\b/)
+CACHE_VERSION = "v2"
+
+def has_temporal?(config)
+  File.read(File.join(ROOT, config)).match?(/^\s*PROPERT(?:Y|IES)\b/)
 end
 
-def config_digest(checker_digest, script_digest, folder_digest, config)
+def heavy_config?(config, expected)
+  expected == :holds || has_temporal?(config)
+end
+
+def config_weight(config, expected_kind, expected_detail)
+  temporal = has_temporal?(config)
+  if expected_kind == :holds
+    temporal ? expected_detail.to_i * 10 : expected_detail.to_i
+  else
+    temporal ? 1_000_000 : 1
+  end
+end
+
+def transitive_tla_files(folder, spec, seen = {})
+  path = File.join(folder, spec)
+  return seen if seen.key?(path) || !File.exist?(path)
+  content = File.read(path)
+  seen[path] = content
+  content.scan(/\b(?:EXTENDS|INSTANCE)\s+([A-Za-z0-9_,\s]+)/).flatten.each do |names|
+    names.split(/[,\s]+/).each do |name|
+      next if name.empty?
+      candidate = "#{name}.tla"
+      transitive_tla_files(folder, candidate, seen) if File.exist?(File.join(folder, candidate))
+    end
+  end
+  seen
+end
+
+def spec_digest_for(folder, spec, cache)
+  key = [ folder, spec ]
+  cache[key] ||= begin
+    digest = Digest::SHA256.new
+    transitive_tla_files(folder, spec).sort.each do |path, content|
+      digest.update(File.basename(path))
+      digest.update(content)
+    end
+    digest.hexdigest
+  end
+end
+
+def config_digest(script_digest, checker_digest, spec_digest, config, expected_kind, expected_detail)
   digest = Digest::SHA256.new
-  digest.update(checker_digest)
+  digest.update(CACHE_VERSION)
   digest.update(script_digest)
-  digest.update(folder_digest)
+  digest.update(checker_digest)
+  digest.update(spec_digest)
   digest.update(config)
   digest.update(File.read(File.join(ROOT, config)))
+  digest.update("#{expected_kind}:#{expected_detail}")
   digest.hexdigest
 end
 
@@ -319,37 +360,50 @@ abort "FAIL: no expected outcome for #{unchecked.join(', ')}" if unchecked.any?
 missing = scoped_expected - configs
 abort "FAIL: expected config missing on disk: #{missing.join(', ')}" if missing.any?
 
+script_digest = cache_dir ? Digest::SHA256.file(__FILE__).hexdigest : ""
 checker_digest = cache_dir ? Digest::SHA256.file(checker).hexdigest : ""
-script_digest = Digest::SHA256.file(__FILE__).hexdigest
-folder_digests = folders.to_h do |folder|
-  digest = Digest::SHA256.new
-  Dir.children(folder).grep(/\.tla\z/).sort.each do |file|
-    digest.update(file)
-    digest.update(File.read(File.join(folder, file)))
-  end
-  [ folder, digest.hexdigest ]
-end
+spec_digests = {}
+tlc_mode = checker.end_with?(".jar")
 
 cpus = Etc.nprocessors
-heavy_workers = configs.size == 1 ? cpus : [ cpus / 2, 1 ].max
-heavy = configs.to_h { |config| [ config, heavy_config?(config, EXPECTED.fetch(config)[1]) ] }
-ordered = configs.each_with_index.sort_by { |config, index| [ heavy.fetch(config) ? 0 : 1, index ] }
+heavy_workers = [ cpus / 2, 1 ].max
+results = Array.new(configs.size)
+pending = []
+
+configs.each_with_index do |config, index|
+  spec, expected_kind, expected_detail = EXPECTED.fetch(config)
+  folder = File.join(ROOT, File.dirname(config))
+  cache_file = cache_dir && File.join(
+    cache_dir,
+    "#{config_digest(script_digest, checker_digest, spec_digest_for(folder, spec, spec_digests), config, expected_kind, expected_detail)}.ok"
+  )
+  if cache_file && File.exist?(cache_file)
+    results[index] = [ expected_kind, expected_detail, :cached ]
+  else
+    weight = config_weight(config, expected_kind, expected_detail)
+    pending << [ config, index, folder, spec, expected_kind, expected_detail, cache_file, weight, heavy_config?(config, expected_kind) ]
+  end
+end
+
+pending.sort_by! { |item| [ -item[7], item[1] ] }
+total_weight = pending.sum { |item| item[7] }
 
 mutex = Thread::Mutex.new
 available = Thread::ConditionVariable.new
 free_cores = cpus
-results = Array.new(configs.size)
 
-threads = ordered.map do |config, index|
-  spec, expected_kind, expected_detail = EXPECTED.fetch(config)
-  folder = File.join(ROOT, File.dirname(config))
-  cache_file = cache_dir && File.join(cache_dir, "#{config_digest(checker_digest, script_digest, folder_digests.fetch(folder), config)}.ok")
-  if cache_file && File.exist?(cache_file)
-    results[index] = [ expected_kind, expected_detail, :cached ]
-    next nil
+threads = pending.map do |config, index, folder, spec, expected_kind, expected_detail, cache_file, weight, is_heavy|
+  workers = if pending.size == 1
+    cpus
+  elsif tlc_mode
+    is_heavy ? heavy_workers : 1
+  elsif weight * cpus >= total_weight * 2 && weight >= 1_000_000
+    cpus
+  elsif weight >= 1_000_000
+    heavy_workers
+  else
+    1
   end
-  is_heavy = heavy.fetch(config)
-  workers = is_heavy ? heavy_workers : 1
   mutex.synchronize do
     available.wait(mutex) while free_cores < workers
     free_cores -= workers
@@ -364,7 +418,7 @@ threads = ordered.map do |config, index|
       available.broadcast
     end
   end
-end.compact
+end
 threads.each(&:join)
 
 failed = configs.each_with_index.filter_map do |config, index|

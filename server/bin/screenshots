@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { deflateSync } from "node:zlib";
 
 const website = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -26,9 +27,13 @@ const KT_TO_MM_S = 514;
 const FPM_TO_MM_S = 5080;
 const FEET_PER_METRE = 3.28084;
 
-execFileSync("make", ["-C", firmware, "browser"], { stdio: "inherit" });
+if (isMainThread && process.env.SKYBLIP_SKIP_BROWSER_BUILD !== "1") {
+  execFileSync("make", ["-C", firmware, "browser"], { stdio: "inherit" });
+}
 const { load } = await import(join(dist, "skyblip-simulator-embed.js"));
-const wasm = readFileSync(join(dist, "skyblip-simulator.wasm"));
+const wasmModule = isMainThread
+  ? new WebAssembly.Module(readFileSync(join(dist, "skyblip-simulator.wasm")))
+  : workerData.wasmModule;
 
 class Device {
   static async boot(boot = undefined) {
@@ -36,7 +41,7 @@ class Device {
     const sim = await load({
       boot,
       instantiateWasm(imports, done) {
-        const instance = new WebAssembly.Instance(new WebAssembly.Module(wasm), imports);
+        const instance = new WebAssembly.Instance(wasmModule, imports);
         memory = instance.exports.memory;
         done(instance);
         return instance.exports;
@@ -654,24 +659,27 @@ const scenes = [
   {
     name: "off-flat-battery",
     powered: false,
-    shot(device) {
+    async shot(device) {
       device.fly(CRUISE).run(20_000);
       device.sim.setBatteryMv(3100);
       device.run(20_000);
       const frame = png(panel(device.run(SETTLE_MS)));
-      if (!frame.equals(REFUSED_ON_A_SHELF))
+      if (!frame.equals(await refusedOnAShelf()))
         throw new Error("the cutoff and the refused boot do not write the same glass");
       return frame;
     }
   }
 ];
 
-async function refusedOnAShelf() {
-  const device = await Device.boot({ batteryMv: 3300 });
-  return png(panel(device.sleepAgain()));
-}
+let refusedOnAShelfCache = null;
 
-const REFUSED_ON_A_SHELF = await refusedOnAShelf();
+async function refusedOnAShelf() {
+  if (!refusedOnAShelfCache) {
+    const device = await Device.boot({ batteryMv: 3300 });
+    refusedOnAShelfCache = png(panel(device.sleepAgain()));
+  }
+  return refusedOnAShelfCache;
+}
 
 function tapeWithANameOnIt(device) {
   const before = device.sim.txNamed();
@@ -735,21 +743,56 @@ function* drawnBlips() {
   }
 }
 
-mkdirSync(shots, { recursive: true });
-for (const scene of scenes) {
+async function renderScene(scene) {
   const device = await Device.boot();
   if (scene.scenario) device.load(scene.scenario);
   device.run(STEP_MS);
-  const captured = scene.shot(device);
+  const captured = await scene.shot(device);
   const shot = captured instanceof Buffer ? captured : png(panel(device.run(SETTLE_MS)));
   verify(scene, device);
   writeFileSync(join(shots, `${scene.name}.png`), shot);
-  console.log(`${scene.name}.png  ${shot.length} bytes`);
+  return `${scene.name}.png  ${shot.length} bytes`;
 }
 
-mkdirSync(blips, { recursive: true });
-for (const [name, canvas] of drawnBlips()) {
-  const shot = png(canvas);
-  writeFileSync(join(blips, `${name}.png`), shot);
-  console.log(`blips/${name}.png  ${shot.length} bytes`);
+if (!isMainThread) {
+  const results = [];
+  for (const index of workerData.indices) {
+    results.push([index, await renderScene(scenes[index])]);
+  }
+  parentPort.postMessage(results);
+} else {
+  mkdirSync(shots, { recursive: true });
+  const workerCount = Math.min(availableParallelism(), scenes.length);
+  const buckets = Array.from({ length: workerCount }, () => []);
+  scenes.forEach((_, index) => buckets[index % workerCount].push(index));
+
+  const workers = buckets.map(
+    indices =>
+      new Promise((resolve, reject) => {
+        const worker = new Worker(fileURLToPath(import.meta.url), {
+          workerData: { wasmModule, indices }
+        });
+        let output = [];
+        worker.on("message", message => {
+          output = message;
+        });
+        worker.on("error", reject);
+        worker.on("exit", code => {
+          if (code === 0) resolve(output);
+          else reject(new Error(`screenshot worker exited with code ${code}`));
+        });
+      })
+  );
+
+  mkdirSync(blips, { recursive: true });
+  const blipLines = [];
+  for (const [name, canvas] of drawnBlips()) {
+    const shot = png(canvas);
+    writeFileSync(join(blips, `${name}.png`), shot);
+    blipLines.push(`blips/${name}.png  ${shot.length} bytes`);
+  }
+
+  const sceneLines = (await Promise.all(workers)).flat().sort((a, b) => a[0] - b[0]);
+  for (const [, line] of sceneLines) console.log(line);
+  for (const line of blipLines) console.log(line);
 }

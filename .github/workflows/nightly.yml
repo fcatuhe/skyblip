@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       run_tlc:
-        description: 'Run weekly TLC 1.7.4 differential check across all 209 configs'
+        description: 'Run weekly TLC 1.7.4 differential check across every TLA+ config'
         required: false
         type: boolean
         default: false
@@ -32,13 +32,13 @@ jobs:
             runner: ubuntu-26.04-arm
             abi: ''
             tree: fuzz
-            packages: clang libclang-rt-dev ccache
+            packages: clang libclang-rt-dev lld ccache
           - name: nightly wire fuzzing (ILP32)
             tag: wire-ilp32
             runner: ubuntu-26.04
             abi: ilp32
             tree: fuzz-ilp32
-            packages: clang libclang-rt-dev g++-multilib ccache
+            packages: clang libclang-rt-dev lld g++-multilib ccache
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     env:
@@ -54,8 +54,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .ccache
-          key: ccache-${{ matrix.tree }}-${{ github.sha }}
-          restore-keys: ccache-${{ matrix.tree }}-
+          key: ccache-${{ matrix.tree }}-${{ runner.arch }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.tree }}-${{ runner.arch }}-
       - name: restore corpus cache
         uses: actions/cache/restore@v6
         with:
@@ -132,21 +132,20 @@ jobs:
           src=$(make -s -f - print-src <<'MK'
           include Makefile
           print-src:
-          	@echo $(SRC) $(VENDOR_SRC)
+          	@echo $(SRC) $(VENDOR_SRC) $(FUZZ_SUPPORT_SRC)
           MK
           )
           mkdir -p build/afl-rig/obj build/afl-rig/out build/afl-rig/crashes
-          objs=""
-          for f in $src; do
-            o="build/afl-rig/obj/$(echo "$f" | tr '/.' '__').o"
-            objs="$objs $o"
-            if [[ "$f" == *.c ]]; then
-              afl-clang-fast -O2 -g1 -I. -Ivendor -c "$f" -o "$o"
-            else
-              afl-clang-fast++ -std=c++20 -O2 -g1 -fno-exceptions -fno-rtti -I. -Ivendor -c "$f" -o "$o"
-            fi
-          done
-          failed=0
+          printf '%s\n' $src | xargs -P "$(nproc)" -I{} sh -c '
+            f="$1"
+            o="build/afl-rig/obj/$(printf "%s" "$f" | tr "/." "__").o"
+            case "$f" in
+              *.c) afl-clang-fast -O2 -g1 -I. -Ivendor -c "$f" -o "$o" ;;
+              *) afl-clang-fast++ -std=c++20 -O2 -g1 -fno-exceptions -fno-rtti -I. -Ivendor -c "$f" -o "$o" ;;
+            esac
+          ' _ {}
+          objs=$(for f in $src; do echo "build/afl-rig/obj/$(printf '%s' "$f" | tr '/.' '__').o"; done)
+          pids=""
           for target in link peer_bravo peer_go; do
             afl-clang-fast++ -std=c++20 -O2 -g1 -fno-exceptions -fno-rtti -I. -Ivendor \
               -c "test/fuzz/fuzz_$target.cpp" -o "build/afl-rig/fuzz_$target.o"
@@ -154,8 +153,13 @@ jobs:
               -o "build/afl-rig/fuzz_$target"
             dict_arg=""
             if [ -f "test/fuzz/$target.dict" ]; then dict_arg="-x test/fuzz/$target.dict"; fi
-            afl-fuzz -V 900 -i "test/fuzz/corpus/$target" -o "build/afl-rig/out/$target" $dict_arg \
-              -- "build/afl-rig/fuzz_$target" @@ || true
+            (afl-fuzz -V 900 -i "test/fuzz/corpus/$target" -o "build/afl-rig/out/$target" $dict_arg \
+              -- "build/afl-rig/fuzz_$target" @@ || true) &
+            pids="$pids $!"
+          done
+          for pid in $pids; do wait "$pid" || true; done
+          failed=0
+          for target in link peer_bravo peer_go; do
             if compgen -G "build/afl-rig/out/$target/default/crashes/id:*" > /dev/null; then
               mkdir -p "build/afl-rig/crashes/$target"
               cp build/afl-rig/out/$target/default/crashes/id:* "build/afl-rig/crashes/$target/"
@@ -255,7 +259,7 @@ jobs:
         run: ruby scripts/check_esbmc.rb ~/.cache/esbmc/release/bin/esbmc
 
   tlc-differential:
-    name: weekly TLC 1.7.4 differential check (all 209 configs)
+    name: weekly TLC 1.7.4 differential check (every TLA+ config)
     if: github.event.schedule == '0 4 * * 0' || inputs.run_tlc == true
     runs-on: ubuntu-26.04-arm
     steps:
@@ -276,5 +280,5 @@ jobs:
             curl -fsSL -o ~/.cache/tla-tlc/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
           fi
           echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $HOME/.cache/tla-tlc/tla2tools.jar" | sha256sum -c -
-      - name: cross-check all 209 configs against golden state counts and violated properties
+      - name: cross-check every TLA+ config against golden state counts and violated properties
         run: ruby scripts/check_tla.rb ~/.cache/tla-tlc/tla2tools.jar firmware/test/tla server/test/tla

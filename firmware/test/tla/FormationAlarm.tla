@@ -27,26 +27,26 @@ Init ==
 Lifting == now - liftoffAt < HoldTicks
 
 \* the formation slot after one reception inside the band
-Observe(onStation, closing, s, a, os, df, cf) ==
+Observe(onStation, closing) ==
     IF ~anchored THEN
-        /\ a = TRUE /\ os = now /\ df = 0 /\ cf = 0
-        /\ s = IF Lifting THEN "Joining" ELSE state
+        [a |-> TRUE, os |-> now, df |-> 0, cf |-> 0,
+         s |-> IF Lifting THEN "Joining" ELSE state]
     ELSE
       LET countsClosure == Fixed \/ state # "None"
           cf1 == IF countsClosure /\ closing THEN closingFixes + 1 ELSE 0
       IN
       IF cf1 >= ClosingFixes THEN
           \* closure confirmed: anchor here, graded like other traffic
-          /\ a = TRUE /\ os = now /\ df = 0 /\ cf = 0 /\ s = "None"
+          [a |-> TRUE, os |-> now, df |-> 0, cf |-> 0, s |-> "None"]
       ELSE IF onStation THEN
-          /\ a = TRUE /\ os = onSince /\ df = 0 /\ cf = cf1
-          /\ s = IF state # "Together" /\ now - onSince >= HoldTicks THEN "Together" ELSE state
+          [a |-> TRUE, os |-> onSince, df |-> 0, cf |-> cf1,
+           s |-> IF state # "Together" /\ now - onSince >= HoldTicks THEN "Together" ELSE state]
       ELSE IF state \in {"None", "Joining"} THEN
-          /\ a = TRUE /\ os = now /\ df = 0 /\ cf = 0 /\ s = "None"
+          [a |-> TRUE, os |-> now, df |-> 0, cf |-> 0, s |-> "None"]
       ELSE IF state = "Together" /\ driftFixes + 1 >= BreakFixes THEN
-          /\ a = TRUE /\ os = now /\ df = driftFixes + 1 /\ cf = cf1 /\ s = "Parting"
+          [a |-> TRUE, os |-> now, df |-> driftFixes + 1, cf |-> cf1, s |-> "Parting"]
       ELSE
-          /\ a = TRUE /\ os = now /\ df = driftFixes + 1 /\ cf = cf1 /\ s = state
+          [a |-> TRUE, os |-> now, df |-> IF state = "Together" THEN driftFixes + 1 ELSE driftFixes, cf |-> cf1, s |-> state]
 
 \* AlarmTracker::update then AlarmGrader::silenced, for a target inside the ring
 Grade(s) ==
@@ -64,11 +64,10 @@ Reception ==
     /\ ~ownGround
     /\ now' = now + 1
     /\ \E onStation, closing \in BOOLEAN :
-       \E s \in States, a \in BOOLEAN, os \in 0..MaxTime, df \in 0..BreakFixes, cf \in 0..ClosingFixes :
-         /\ Observe(onStation, closing, s, a, os, df, cf)
-         /\ state' = s /\ anchored' = a /\ onSince' = os /\ driftFixes' = df /\ closingFixes' = cf
+       LET o == Observe(onStation, closing) IN
+         /\ state' = o.s /\ anchored' = o.a /\ onSince' = o.os /\ driftFixes' = o.df /\ closingFixes' = o.cf
          /\ closingRun' = IF closing THEN (IF closingRun < 9 THEN closingRun + 1 ELSE 9) ELSE 0
-         /\ Grade(s)
+         /\ Grade(o.s)
          /\ allClosing' = (allClosing /\ closing)
     /\ UNCHANGED <<ownGround, liftoffAt>>
 

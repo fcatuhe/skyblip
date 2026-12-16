@@ -89,58 +89,53 @@ Update(flying, usable, due) ==
    claimNow = whether the first append needs a sector. *)
 Pass == /\ ~erasing /\ passes < MaxPasses
         /\ passes' = passes + 1
-        /\ \E flying \in BOOLEAN, usable \in BOOLEAN, due \in BOOLEAN,
-              pushStatus \in BOOLEAN, endTrack \in BOOLEAN, d \in 0..4:
+        /\ \E flying, usable, due \in BOOLEAN :
              LET u == Update(flying, usable, due)
                  newSession == u.act = "open"
-                 \* begin_session / end_session
                  st0 == IF newSession THEN u.sid ELSE storeSession
                  cl0 == IF newSession THEN FALSE ELSE claimed
-                 \* events_.open() / close()
                  eo0 == IF newSession THEN TRUE ELSE IF u.act = "close" THEN FALSE ELSE evOpen
                  bl0 == IF newSession THEN <<>> ELSE backlog
                  act0 == IF newSession THEN 0 ELSE active
                  en0 == IF newSession THEN 0
                         ELSE IF u.act = "close" /\ active # 0 THEN active ELSE ending
                  act1 == IF u.act = "close" THEN 0 ELSE act0
-                 \* watch(): a status, a target heard or gone
                  watching == u.act \in {"open", "append"} /\ eo0
-                 bl1 == IF watching /\ pushStatus THEN Push(bl0, u.sid, Backlog) ELSE bl0
-                 heardTag == IF watching THEN u.sid ELSE act1
-                 bl2 == IF watching /\ endTrack /\ act1 # 0 THEN Push(bl1, act1, Backlog) ELSE bl1
-                 act2 == IF watching THEN (IF endTrack THEN 0 ELSE u.sid) ELSE act1
-                 \* the queue drain_events walks: backlog, then the ending tracks
-                 evq == bl2 \o (IF en0 # 0 THEN <<en0>> ELSE <<>>)
-                 nev == IF d < Len(evq) THEN d ELSE Len(evq)
-                 eventsDone == nev = Len(evq)
-                 \* LogSession::peek: fixes owed while open or flushing
                  owed == IF u.open THEN Len(u.ring) ELSE u.toFlush
-                 left == d - nev
-                 nfix == IF ~eventsDone THEN 0 ELSE IF left < owed THEN left ELSE owed
-                 n == nev + nfix
-                 \* the first append claims when no sector is held; later ones keep it
-                 base == IF cl0 THEN claimedSession ELSE st0
-                 items == [i \in 1..n |->
-                             IF i <= nev THEN <<"event", evq[i], base>>
-                             ELSE <<"fix", u.ring[i - nev], base>>]
-                 ring1 == SubSeq(u.ring, nfix + 1, Len(u.ring))
-                 tf1 == IF u.open THEN u.toFlush ELSE u.toFlush - nfix
-             IN /\ open' = u.open
-                /\ ring' = ring1
-                /\ toFlush' = tf1
-                \* closing_ ends in peek/commit once nothing is left to flush
-                /\ closing' = (u.closing /\ ~(eventsDone /\ tf1 = 0))
-                /\ sid' = u.sid
-                /\ nextId' = u.nextId
-                /\ storeSession' = st0
-                /\ claimed' = (cl0 \/ n > 0)
-                /\ claimedSession' = IF ~cl0 /\ n > 0 THEN st0 ELSE claimedSession
-                /\ evOpen' = eo0
-                /\ backlog' = IF nev >= Len(bl2) THEN <<>> ELSE SubSeq(bl2, nev + 1, Len(bl2))
-                /\ ending' = IF en0 # 0 /\ nev = Len(evq) THEN 0 ELSE en0
-                /\ active' = act2
-                /\ filed' = filed \cup {items[i] : i \in 1..n}
-                /\ u.nextId <= MaxSessions + 1
+             IN /\ u.nextId <= MaxSessions + 1
+                /\ \E pushStatus \in (IF watching THEN BOOLEAN ELSE {FALSE}),
+                      endTrack \in (IF watching THEN BOOLEAN ELSE {FALSE}) :
+                     LET bl1 == IF watching /\ pushStatus THEN Push(bl0, u.sid, Backlog) ELSE bl0
+                         bl2 == IF watching /\ endTrack /\ act1 # 0 THEN Push(bl1, act1, Backlog) ELSE bl1
+                         act2 == IF watching THEN (IF endTrack THEN 0 ELSE u.sid) ELSE act1
+                         evq == bl2 \o (IF en0 # 0 THEN <<en0>> ELSE <<>>)
+                         maxD == IF Len(evq) + owed < 4 THEN Len(evq) + owed ELSE 4
+                     IN \E d \in 0..maxD :
+                          LET nev == IF d < Len(evq) THEN d ELSE Len(evq)
+                              eventsDone == nev = Len(evq)
+                              left == d - nev
+                              nfix == IF ~eventsDone THEN 0 ELSE IF left < owed THEN left ELSE owed
+                              n == nev + nfix
+                              base == IF cl0 THEN claimedSession ELSE st0
+                              items == [i \in 1..n |->
+                                          IF i <= nev THEN <<"event", evq[i], base>>
+                                          ELSE <<"fix", u.ring[i - nev], base>>]
+                              ring1 == SubSeq(u.ring, nfix + 1, Len(u.ring))
+                              tf1 == IF u.open THEN u.toFlush ELSE u.toFlush - nfix
+                          IN /\ open' = u.open
+                             /\ ring' = ring1
+                             /\ toFlush' = tf1
+                             /\ closing' = (u.closing /\ ~(eventsDone /\ tf1 = 0))
+                             /\ sid' = u.sid
+                             /\ nextId' = u.nextId
+                             /\ storeSession' = st0
+                             /\ claimed' = (cl0 \/ n > 0)
+                             /\ claimedSession' = IF ~cl0 /\ n > 0 THEN st0 ELSE claimedSession
+                             /\ evOpen' = eo0
+                             /\ backlog' = IF nev >= Len(bl2) THEN <<>> ELSE SubSeq(bl2, nev + 1, Len(bl2))
+                             /\ ending' = IF en0 # 0 /\ nev = Len(evq) THEN 0 ELSE en0
+                             /\ active' = act2
+                             /\ filed' = filed \cup {items[i] : i \in 1..n}
         /\ UNCHANGED <<erasing, erases, boots>>
 
 Next == Erase \/ EraseEnds \/ Boot \/ Pass

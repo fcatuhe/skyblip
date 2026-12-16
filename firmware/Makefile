@@ -5,7 +5,8 @@ CXX      ?= c++
 CXXFLAGS := -std=c++20 -O1 -g1 -Wall -Wextra -Wshadow -Werror \
             -fno-exceptions -fno-rtti -I. -Ivendor -MMD -MP \
             -DDOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS
-LDFLAGS  :=
+FAST_LD  := $(shell command -v mold >/dev/null 2>&1 && echo -fuse-ld=mold || { command -v ld.lld >/dev/null 2>&1 && echo -fuse-ld=lld; })
+LDFLAGS  := $(FAST_LD)
 
 SANITIZE_FLAGS := -fsanitize=address,undefined,float-cast-overflow \
                   -fno-sanitize-recover=all -fno-omit-frame-pointer
@@ -54,11 +55,13 @@ FUZZ_NAMES := $(patsubst test/fuzz/fuzz_%.cpp,%,$(FUZZ_SRC))
 FUZZ_OBJ := $(patsubst %.cpp,$(BUILD)/%.o,$(FUZZ_SRC))
 FUZZERS := $(patsubst test/fuzz/%.cpp,$(BUILD)/%,$(FUZZ_SRC))
 
-TEST_INSTANTIATION_SRC := test/support/host_instantiations.cpp
+TEST_INSTANTIATION_SRC := test/support/host_instantiations.cpp test/support/host_rigs.cpp
+FUZZ_SUPPORT_SRC := test/support/host_rigs.cpp
+FUZZ_SUPPORT_OBJ := $(patsubst %.cpp,$(BUILD)/%.o,$(FUZZ_SUPPORT_SRC))
 TEST_OBJ := $(patsubst %.cpp,$(BUILD)/%.o,$(filter-out $(TEST_INSTANTIATION_SRC),$(TEST_SRC)))
 TEST_CXXFLAGS := $(patsubst -O1,-O0,$(CXXFLAGS)) -DSKYBLIP_HOST_TEST_EXTERN_TEMPLATES
 
-OBJ := $(patsubst %.cpp,$(BUILD)/%.o,$(SRC) $(TEST_SRC)) $(VENDOR_OBJ)
+OBJ := $(patsubst %.cpp,$(BUILD)/%.o,$(SRC) simulator/paired_simulator.cpp $(TEST_SRC)) $(VENDOR_OBJ)
 
 $(TEST_OBJ): CXXFLAGS := $(TEST_CXXFLAGS)
 
@@ -66,7 +69,7 @@ BIN := $(BUILD)/skyblip_tests
 
 EMCC ?= emcc
 EMXX ?= em++
-WEB_SRC := $(SRC) simulator/frontends/browser.cpp
+WEB_SRC := $(SRC) simulator/paired_simulator.cpp simulator/frontends/browser.cpp
 WEB_DIST := $(BUILD)/browser
 WEB_OUT := $(WEB_DIST)/skyblip-simulator.js
 WEB_EMBED := $(WEB_DIST)/skyblip-simulator-embed.js
@@ -82,7 +85,7 @@ FUZZ_WIRE_NAMES := nmea adsb air adsb_assembly
 all: test
 
 test: $(BIN)
-	$(BIN) $(TEST_ARGS)
+	ruby ../scripts/run_doctest.rb $(BIN) $(TEST_ARGS)
 
 test-sanitize:
 	@UBSAN_OPTIONS=print_stacktrace=1 $(MAKE) --no-print-directory test SANITIZE=1
@@ -143,7 +146,7 @@ fuzz-%:
 	@$(MAKE) --no-print-directory $(FUZZ_BUILD)/fuzz_$* FUZZ=1
 	@$(MAKE) --no-print-directory fuzz-run-$* FUZZ=1
 
-$(BUILD)/fuzz_%: $(BUILD)/test/fuzz/fuzz_%.o $(patsubst %.cpp,$(BUILD)/%.o,$(SRC)) $(VENDOR_OBJ)
+$(BUILD)/fuzz_%: $(BUILD)/test/fuzz/fuzz_%.o $(patsubst %.cpp,$(BUILD)/%.o,$(SRC)) $(VENDOR_OBJ) $(FUZZ_SUPPORT_OBJ)
 	$(CXX) $(CXXFLAGS) -fsanitize=fuzzer $^ -o $@ $(LDFLAGS)
 
 TIDY      ?= clang-tidy
@@ -151,7 +154,7 @@ TIDY_SDK  := $(shell xcrun --show-sdk-path 2>/dev/null)
 TIDY_ARGS := $(filter-out -MMD -MP -Werror,$(CXXFLAGS)) $(if $(TIDY_SDK),-isysroot $(TIDY_SDK))
 
 tidy:
-	@printf '%s\n' $(SRC) | xargs -P $(NPROC) -n 8 sh -c 'exec $(TIDY) --quiet "$$@" -- $(TIDY_ARGS)' _
+	@ruby ../scripts/run_tidy.rb "$(TIDY)" "$(TIDY_ARGS)" $(SRC)
 
 $(BIN): $(OBJ)
 	$(CXX) $(CXXFLAGS) $(OBJ) -o $@ $(LDFLAGS)
@@ -164,11 +167,11 @@ browser:
 
 $(WEB_BUILD)/%.o: %.cpp
 	@mkdir -p $(dir $@)
-	$(EMCC) $(WEB_CXXFLAGS) -c $< -o $@
+	$(EMCC_WRAPPER) $(EMCC) $(WEB_CXXFLAGS) -c $< -o $@
 
 $(WEB_BUILD)/%.o: %.c
 	@mkdir -p $(dir $@)
-	$(EMCC) $(WEB_CXXFLAGS) -x c++ -c $< -o $@
+	$(EMCC_WRAPPER) $(EMCC) $(WEB_CXXFLAGS) -x c++ -c $< -o $@
 
 $(WEB_OUT): $(WEB_OBJ) $(WEB_STAMP)
 	@mkdir -p $(WEB_DIST)
