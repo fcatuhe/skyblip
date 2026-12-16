@@ -35,11 +35,11 @@ module Analytics
         end
 
         def server_events
-          @server_events ||= @events.reject { it.name.start_with?("$") }
+          @server_events ||= @events.reject(&:browser?)
         end
 
         def page_paths
-          @page_paths ||= @events.select { it.name.start_with?("$") }.filter_map { it.properties&.dig("page") }
+          @page_paths ||= @events.select(&:browser?).filter_map { it.properties&.dig("page") }
         end
     end
   end

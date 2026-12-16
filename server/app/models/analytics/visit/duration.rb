@@ -31,20 +31,16 @@ module Analytics
             case event.name
             when "$visibilitychange"
               visible_since, accumulated = close_visible_span(visible_since, accumulated, at: event.time) if event.props[:state] == "hidden"
-              visible_since = open_visible_span(at: event.time) if event.props[:state] == "visible"
+              visible_since = event.time if event.props[:state] == "visible"
             when "$pagehide"
               visible_since, accumulated = close_visible_span(visible_since, accumulated, at: event.time)
             else
-              visible_since ||= open_visible_span(at: event.time)
+              visible_since ||= event.time
             end
           end
 
           visible_since, accumulated = close_visible_span(visible_since, accumulated, at: @events.last.time)
           accumulated.to_i
-        end
-
-        def open_visible_span(at:)
-          at
         end
 
         def close_visible_span(visible_since, accumulated, at:)

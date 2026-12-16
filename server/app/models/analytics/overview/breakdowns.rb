@@ -93,9 +93,7 @@ module Analytics
               "distinct_paths.label AS label",
               "CAST(ROUND(AVG(distinct_paths.visit_duration)) AS INTEGER) AS duration"
             )
-            .each_with_object({}) do |row, memo|
-              memo[row.label] = row.duration
-            end
+            .to_h { [ it.label, it.duration ] }
         end
 
         def referrer_label_column

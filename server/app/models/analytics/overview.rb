@@ -18,7 +18,7 @@ module Analytics
     def series
       rows = series_rows
 
-      SERIES.index_with { empty_buckets.merge(series_values(rows: rows, key: it)) }
+      SERIES.index_with { |key| empty_buckets.merge(rows.to_h { [ it.period, it.public_send(key) ] }) }
     end
 
     def chart = Chart.new(series, hourly: hourly?)
@@ -48,12 +48,6 @@ module Analytics
         ]
       end
 
-      def series_values(rows:, key:)
-        rows.each_with_object({}) do |row, values|
-          values[row.period] = row.public_send(key)
-        end
-      end
-
       def empty_buckets = @empty_buckets ||= bucket_periods.index_with(0)
 
       def bucket_periods
@@ -77,24 +71,10 @@ module Analytics
 
       def bucket_format = hourly? ? "%Y-%m-%d %H:00:00" : "%Y-%m-%d"
 
-      def time_grain
-        @time_grain ||= if hourly?
-          hourly_time_grain
-        else
-          daily_time_grain
-        end
-      end
+      def time_grain = "strftime('#{bucket_format}', ahoy_visits.started_at)"
 
       def period_in_days
         (filter_params[:end_on].to_date - filter_params[:start_on].to_date).to_i
-      end
-
-      def hourly_time_grain
-        "strftime('%Y-%m-%d %H:00:00', ahoy_visits.started_at)"
-      end
-
-      def daily_time_grain
-        "strftime('%Y-%m-%d', ahoy_visits.started_at)"
       end
   end
 end

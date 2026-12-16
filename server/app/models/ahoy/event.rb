@@ -22,6 +22,8 @@ class Ahoy::Event < AnalyticsRecord
 
   def self.property(key) = Arel::Nodes::NamedFunction.new("json_extract", [ arel_table[:properties], Arel::Nodes.build_quoted("$.#{key}") ])
 
+  def browser? = name.start_with?(JAVASCRIPT_EVENT_PREFIX)
+
   def props
     @props ||= (properties || {}).with_indifferent_access
   end
