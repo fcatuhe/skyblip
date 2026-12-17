@@ -86,11 +86,10 @@ export default class extends Controller {
     this.#stop()
     if (!("WebAssembly" in window)) return
     const generation = ++this.#generation
-    const { load, PAGES } = await import(this.srcValue)
-    if (generation !== this.#generation) return
-    this.pages = PAGES
-    const sim = await load()
-    if (generation !== this.#generation) return
+    const loaded = await this.#load(generation)
+    if (!loaded || generation !== this.#generation) return
+    this.pages = loaded.pages
+    const { sim } = loaded
     this.bravoControlTarget.hidden = false
     this.paired = this.bravoTarget.checked
     if (this.paired) {
@@ -103,6 +102,17 @@ export default class extends Controller {
     this.element.classList.add("simulator--running")
     for (const axis in AXES) this.#apply(axis)
     this.#run()
+  }
+
+  async #load(generation) {
+    try {
+      const { load, PAGES } = await import(this.srcValue)
+      if (generation !== this.#generation) return null
+      return { sim: await load(), pages: PAGES }
+    } catch (error) {
+      if (generation === this.#generation) console.warn("The simulator could not be loaded:", error?.message ?? error)
+      return null
+    }
   }
 
   #comeAndGo() {
