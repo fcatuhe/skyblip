@@ -14,6 +14,13 @@ class Analytics::Visit::SectionTest < ActiveSupport::TestCase
     assert_equal :briefing, section(server("content/pages"), server("briefing/firmwares"))
   end
 
+  test "an embedded simulator frame on a public page does not make it a briefing visit" do
+    assert_equal :public, section(server("content/pages"), server("briefing/simulator_builds"))
+    assert_equal :public, section(server("briefing/simulator_builds"), view("/"))
+    assert_equal :briefing, section(server("briefing/simulator_builds"), view("/briefing/simulator"))
+    assert_equal :briefing, section(server("briefing/simulators"), server("briefing/simulator_builds"))
+  end
+
   test "falls back on the pages the browser viewed" do
     assert_equal :admin, section(view("/admin/analytics"))
     assert_equal :admin, section(view("/session/new"))

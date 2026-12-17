@@ -6,6 +6,8 @@ module Analytics
         briefing: /\Abriefing\//
       }.freeze
 
+      EMBEDDED_CONTROLLERS = %w[briefing/simulator_builds].freeze
+
       PATH_PATTERNS = {
         admin: /\A\/(admin|session)(\/|\z)/,
         briefing: /\A(\/[a-z]{2})?\/briefing(\/|\z)/
@@ -21,8 +23,8 @@ module Analytics
 
       private
         def from_server_events
-          if server_events.any? { it.properties&.dig("controller").present? }
-            matching(CONTROLLER_PATTERNS) { |pattern| server_events.any? { it.properties&.dig("controller")&.match?(pattern) } }
+          if server_controllers.any?
+            matching(CONTROLLER_PATTERNS) { |pattern| server_controllers.any? { it.match?(pattern) } }
           end
         end
 
@@ -34,8 +36,8 @@ module Analytics
           patterns.find { |_section, pattern| yield pattern }&.first || :public
         end
 
-        def server_events
-          @server_events ||= @events.reject(&:browser?)
+        def server_controllers
+          @server_controllers ||= @events.reject(&:browser?).filter_map { it.properties&.dig("controller").presence } - EMBEDDED_CONTROLLERS
         end
 
         def page_paths
