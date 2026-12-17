@@ -1,4 +1,6 @@
 class Briefing::SimulatorBuildsController < Briefing::ApplicationController
+  skip_after_action :track_action
+
   def show
     @workbench = params[:mode] == "workbench"
     if !@workbench && Release.local_simulator
