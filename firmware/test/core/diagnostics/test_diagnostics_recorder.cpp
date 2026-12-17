@@ -1,3 +1,5 @@
+#include <initializer_list>
+
 #include "core/diagnostics/recorder.h"
 #include "doctest/doctest.h"
 #include "test/support/diagnostics_read.h"
@@ -281,6 +283,32 @@ TEST_CASE("diagnostics recorder: a full capture records every subject the device
     CHECK(recorder.record(diagnostics::Screen{}, at_ms(0)));
     CHECK(recorder.record(diagnostics::Duty{}, at_ms(0)));
     CHECK(recorder.queued() == 3);
+
+    SUBCASE("each profile lists its own record types") {
+        constexpr auto in = [](diagnostics::Type target,
+                               std::initializer_list<diagnostics::Type> set) {
+            for (diagnostics::Type item : set)
+                if (item == target) return true;
+            return false;
+        };
+        using T = diagnostics::Type;
+        for (uint8_t raw = 0; raw <= diagnostics::kHighestType; raw++) {
+            const auto type = static_cast<T>(raw);
+            const bool header = in(type, {T::Boot, T::Config, T::Power, T::Gap, T::End});
+            CHECK(diagnostics::lists(diagnostics::Profile::Full, type) ==
+                  (type != T::None && type != T::Level));
+            CHECK(diagnostics::lists(diagnostics::Profile::PowerRun, type) ==
+                  (header || type == T::Duty));
+            CHECK(diagnostics::lists(diagnostics::Profile::FlightRun, type) ==
+                  diagnostics::lists(diagnostics::Profile::PowerRun, type));
+            CHECK(diagnostics::lists(diagnostics::Profile::ModeS, type) ==
+                  (header || in(type, {T::Flight, T::Receiver, T::Reception, T::Framing,
+                                       T::Screening, T::Level})));
+            CHECK(diagnostics::lists(diagnostics::Profile::Screen, type) ==
+                  (header || in(type, {T::PanelRegister, T::PanelLoad, T::PanelCrc, T::PanelVariant,
+                                       T::ScreenTest})));
+        }
+    }
 }
 
 TEST_CASE("diagnostics recorder: a disarmed recorder refuses whatever profile it last held") {
