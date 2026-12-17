@@ -395,8 +395,9 @@ bool ScreenService::panel_ready(uint32_t now_ms) {
 }
 
 void ScreenService::rest_rails(uint32_t now_ms) {
-    if (settings_.panel_drive != ports::PanelDrive::Held || !presented_once_) return;
-    if (now_ms - last_present_ms_ < kRailsHoldMs || !panel_ready(now_ms)) return;
+    if (!presented_once_ || change_ == Change::Wiped) return;
+    const bool held = settings_.panel_drive == ports::PanelDrive::Held;
+    if ((held && now_ms - last_present_ms_ < kRailsHoldMs) || !panel_ready(now_ms)) return;
     if (context_.roles.display.rest(now_ms)) panel_waiting_ = true;
 }
 

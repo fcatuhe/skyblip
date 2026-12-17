@@ -30,3 +30,18 @@ TEST_CASE(
     rig.churn(1);
     CHECK(rig.chip.rails_on);
 }
+
+TEST_CASE(
+    "screen drive: switching from the powered screen to standard rests the rails even with no "
+    "redraw") {
+    ScreenRig rig;
+    rig.settings.panel_drive = ports::PanelDrive::Held;
+    rig.run_seconds(3);
+    rig.churn(3);
+    REQUIRE(rig.chip.rails_on);
+
+    rig.settings.panel_drive = ports::PanelDrive::Standard;
+    rig.run_seconds(2);
+    CHECK_FALSE(rig.chip.rails_on);
+    CHECK(rig.chip.deep_sleeps == 0);
+}
