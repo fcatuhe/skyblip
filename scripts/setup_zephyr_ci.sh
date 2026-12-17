@@ -47,15 +47,16 @@ if [ ! -x "$sdk_dir/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc" ]; then
   release=https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$version
   minimal=zephyr-sdk-${version}_${host}_minimal.tar.xz
   toolchain=toolchain_gnu_${host}_arm-zephyr-eabi.tar.xz
+  pins=$root/firmware/zephyr-sdk.sha256
   downloads=$(mktemp -d)
   trap 'rm -rf "$downloads"' EXIT
   mkdir -p "$sdk_base"
-  for file in sha256.sum "$minimal" "$toolchain"; do
+  awk -v a="$minimal" -v b="$toolchain" '$2 == a || $2 == b' "$pins" > "$downloads/expected.sum"
+  [ "$(wc -l < "$downloads/expected.sum")" = 2 ] \
+    || { echo "FAIL: $pins does not pin $minimal and $toolchain (update it for SDK $version)" >&2; exit 1; }
+  for file in "$minimal" "$toolchain"; do
     curl -fsSL -o "$downloads/$file" "$release/$file"
   done
-  grep -e "  $minimal\$" -e "  $toolchain\$" "$downloads/sha256.sum" > "$downloads/expected.sum" || true
-  [ "$(wc -l < "$downloads/expected.sum")" = 2 ] \
-    || { echo "FAIL: sha256.sum of SDK $version does not list $minimal and $toolchain" >&2; exit 1; }
   (cd "$downloads" && sha256sum -c expected.sum)
   [ -d "$sdk_dir" ] || tar -xf "$downloads/$minimal" -C "$sdk_base"
   mkdir -p "$sdk_dir/gnu"
