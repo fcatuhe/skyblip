@@ -1,29 +1,18 @@
-<% name = device_name(@slug) %>
-<% content_for :title, "#{t("briefing.diagnostics.title")} · #{name}" %>
-<% content_for :rail, render("briefing/rail", variant: "rail", current: @slug) %>
-<%= tag.div class: "unit unit--diagnostics", data: {
-      controller: "unit diagnostics",
-      unit_slug_value: @slug,
-      unit_home_value: briefing_root_path,
-      unit_activation_value: briefing_activation_path,
-      unit_prompts_value: %w[capture].to_json,
-      unit_glass_outlet: ".glass-prompt",
-      diagnostics_slug_value: @slug
+<%= render layout: "briefing/devices/page", locals: {
+      section: "diagnostics",
+      title: t("briefing.diagnostics.title"),
+      prompts: %w[capture]
     } do %>
-  <%= link_to t("briefing.firmware.back", name:), briefing_device_path(slug: @slug), class: "unit-back" %>
-  <%= render "briefing/devices/header", name: t("briefing.diagnostics.title") %>
-
-  <%= render "briefing/glass" %>
-
-  <div class="unit-offline" data-unit-target="offline">
-    <div class="app-actions">
-      <button type="button" class="button-app" data-unit-target="connect" data-action="unit#link" data-label="<%= t("briefing.unit.connect") %>"><%= t("briefing.unit.connect") %></button>
-    </div>
-  </div>
-
   <%= render "briefing/devices/capture" %>
 
-  <%= render "briefing/devices/report" %>
+  <section class="unit-capture" data-diagnostics-target="report" aria-labelledby="unit-report-title" hidden>
+    <h2 class="unit-label" id="unit-report-title"><%= t("briefing.report.title") %></h2>
+    <p class="field-hint"><%= t("briefing.report.hint") %></p>
+    <p class="unit-message" role="status" data-diagnostics-target="reportMessage" hidden></p>
+    <div class="unit-capture-actions">
+      <button type="button" class="button-app button-app--text" data-action="diagnostics#report"><%= t("briefing.report.send") %></button>
+    </div>
+  </section>
 
   <div class="unit-rows">
     <% if @slug.start_with?("go-") %>
