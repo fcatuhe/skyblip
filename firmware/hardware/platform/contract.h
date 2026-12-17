@@ -109,6 +109,11 @@ constexpr bool fills_the_platform_contract() {
                               bool>,
         "platform: system_power().take_supply_warning() -> bool, false with no comparator");
     static_assert(
+        std::is_convertible_v<
+            decltype(std::declval<Self>().system_power().take_external_power_rose()), bool>,
+        "platform: system_power().take_external_power_rose() -> bool, reads and clears "
+        "USBDETECTED");
+    static_assert(
         std::is_convertible_v<decltype(std::declval<Self>().system_power().cell_on_glass()),
                               power::CellOnGlass>,
         "platform: system_power().cell_on_glass() -> power::CellOnGlass, kept across "

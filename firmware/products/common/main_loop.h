@@ -47,6 +47,7 @@ template <class Platform, class Product, class Collector>
         if (product.may_feed_watchdog(now_ms)) platform.watchdog().feed();
 
         if (product.ready_to_power_off()) {
+            (void)platform.system_power().take_external_power_rose();
             if (product.cable_returned()) platform.system_power().restart(power::Underway::Running);
             if (product.charges_on_cable())
                 platform.system_power().restart(power::Underway::Charging);

@@ -4,23 +4,26 @@
    products/common/shell.h (serve, wind_down, watch_cable, drive_shutdown,
    cable_returned, charges_on_cable), core/power/shutdown.cpp
    (ShutdownSequencer, ButtonRelease), core/power/cable.cpp (CableWatch),
-   core/power/charge_path.cpp (ChargePath), products/common/main_loop.h and
-   hardware/platform/zephyr/power_down.h (system_off, restart).
-   One main-loop pass is atomic. Timers are none/fresh/old, and Elapse ages
-   every fresh timer. The cell is never flat at boot. *)
+   core/power/charge_path.cpp (ChargePath, restart_on_system_off),
+   products/common/main_loop.h and hardware/platform/zephyr/power_down.h
+   (system_off, restart).
+   One main-loop pass is atomic, and system_off's power-down walk is its own
+   mode so a cable edge can land during it. Timers are none/fresh/old, and
+   Elapse ages every fresh timer. The cell is never flat at boot. *)
 EXTENDS Naturals, TLC
 
 CONSTANTS Prod,        \* "Go" or "Bravo"
-          Sw,          \* "Button" or "Cable" (Bravo is always "Button")
+          Sw,          \* "Button" or "Cable"
           MaxEnv,      \* bound on cable, button and charger edges
           MaxFault,    \* bound on watchdog resets
           MaxReq,      \* bound on link power-off and low-battery requests
           UnconfirmedImage,
           SampleLag,   \* the battery sample may lag the cable by a pass
-          ArmAtBoot    \* the fix under test: a cable at boot arms the watch
+          ArmAtBoot,   \* a cable at boot arms the cable-gone watch
+          FixSystemOff \* clear stale USBDETECTED and restart cable mode into Running
 
 VARIABLES
-  mode,      \* "off", "run", "charge", "sleep" (SleepAgain refusal walk)
+  mode,      \* "off", "run", "charge", "sleep" (SleepAgain refusal), "walk" (system_off)
   underway,  \* retained across resets: "Running", "SwitchingOff", "Charging"
   cable, btn, chg, latch,   \* VBUS, button, charger line, USBDETECTED latched
   \* run: ShutdownSequencer
@@ -115,15 +118,15 @@ CablePlug ==
   /\ envN < MaxEnv /\ ~cable
   /\ envN' = envN + 1
   /\ cable' = TRUE
-  /\ pilotOff' = IF Sw = "Cable" /\ mode = "off" THEN FALSE ELSE pilotOff
+  /\ pilotOff' = IF (Sw = "Cable" /\ mode \in {"off", "walk"}) \/ (mode = "off" /\ btn)
+                 THEN FALSE ELSE pilotOff
   /\ ~(mode = "run" /\ pullUnseen)
   /\ UNCHANGED pullUnseen
   /\ IF mode = "off"
      THEN /\ Boot("UsbVbus", btn, TRUE)
           /\ UNCHANGED <<chg, btn, faultN, reqN>>
      ELSE /\ latch' = TRUE
-          /\ cableInRun' = (cableInRun \/ mode = "run")
-          /\ UNCHANGED <<mode, underway, chg, btn, faultN, reqN, bootCause>>
+          /\ UNCHANGED <<mode, underway, chg, btn, faultN, reqN, bootCause, cableInRun>>
           /\ UNCHANGED runVars /\ UNCHANGED chargeVars /\ UNCHANGED sleepVars
 
 CablePull ==
@@ -146,7 +149,7 @@ Press ==
   /\ envN' = envN + 1
   /\ btn' = TRUE
   /\ UNCHANGED pullUnseen
-  /\ pilotOff' = IF mode = "run" \/ (mode = "off" /\ ~ButtonWakes) THEN pilotOff ELSE FALSE
+  /\ pilotOff' = IF mode = "off" /\ ButtonWakes THEN FALSE ELSE pilotOff
   /\ IF mode = "off" /\ ButtonWakes
      THEN /\ Boot("LowPowerWake", TRUE, cable)
           /\ UNCHANGED <<cable, chg, faultN, reqN>>
@@ -160,7 +163,7 @@ Release ==
   /\ UNCHANGED runVars /\ UNCHANGED chargeVars /\ UNCHANGED sleepVars
 
 Fault ==
-  /\ faultN < MaxFault /\ mode # "off"
+  /\ faultN < MaxFault /\ mode \in {"run", "charge", "sleep"}
   /\ faultN' = faultN + 1
   /\ Boot("Watchdog", btn, cable)
   /\ pilotOff' = (pilotOff /\ ~btn)
@@ -193,7 +196,7 @@ RunPass(newSample, lowBattery, linkOff) ==
        \* serve, only while Running
        s1 == IF phase = "Running" THEN newSample ELSE sample
        seen1 == IF phase = "Running" /\ s1 THEN TRUE ELSE seen
-       watching == phase = "Running" /\ Prod = "Go" /\ Sw = "Cable"
+       watching == phase = "Running" /\ Sw = "Cable"
        goneReset == s1 \/ ~seen1
        goneFire == watching /\ ~goneReset /\ goneT = "old"
        goneT1 == IF ~watching THEN goneT
@@ -234,8 +237,7 @@ RunPass(newSample, lowBattery, linkOff) ==
        uw2 == IF phase2 = "Parking" /\ phase # "Parking" /\ EndsSwitchedOff(reason2)
               THEN "SwitchingOff" ELSE underway
        ready == phase2 = "Off" /\ released2
-       cableReturned == Prod = "Go" /\ Sw = "Cable" /\ cable
-                        /\ (poc2 \/ reason2 = "CableGone")
+       cableReturned == Sw = "Cable" /\ cable /\ (poc2 \/ reason2 = "CableGone")
        chargesOnCable == Charges /\ cable
      IN
      /\ pilotOff' = IF ready /\ cableReturned THEN FALSE
@@ -244,13 +246,13 @@ RunPass(newSample, lowBattery, linkOff) ==
      /\ IF ready
         THEN IF cableReturned THEN RestartInto("Running")
              ELSE IF chargesOnCable THEN RestartInto("Charging")
-             ELSE IF Charges /\ latch THEN RestartInto("Charging")
-             ELSE /\ mode' = "off" /\ latch' = FALSE   \* system_off
+             ELSE /\ mode' = "walk"
+                  /\ latch' = IF FixSystemOff THEN FALSE ELSE latch
                   /\ underway' = uw2
                   /\ UNCHANGED <<bootCause, cableInRun>>
                   /\ UNCHANGED runVars /\ UNCHANGED chargeVars /\ UNCHANGED sleepVars
         ELSE /\ UNCHANGED <<mode, latch, bootCause>>
-             /\ cableInRun' = (cableInRun \/ cable)
+             /\ cableInRun' = (cableInRun \/ s1)
              /\ underway' = uw2
              /\ phase' = phase2 /\ reason' = reason2 /\ parkT' = parkT2
              /\ relSeen' = relSeen2 /\ relT' = relT2 /\ released' = released2
@@ -282,29 +284,29 @@ ChargePass ==
           /\ cRelSeen' = rel[1] /\ cRelT' = rel[2]
           /\ IF rel[3]
              THEN \* wake_from_charge, bring_up
-                  /\ mode' = "run" /\ underway' = "Running"
+                  /\ mode' = "run" /\ underway' = "Running" /\ pilotOff' = FALSE
                   /\ FreshRun(btn, cable, "ChargeWake") /\ settleT' = settleT
                   /\ cableInRun' = cable
                   /\ latch' = FALSE
-             ELSE /\ UNCHANGED <<mode, underway, settleT, cableInRun>>
+             ELSE /\ UNCHANGED <<mode, underway, settleT, cableInRun, pilotOff>>
                   /\ latch' = FALSE
                   /\ UNCHANGED runVars
           /\ UNCHANGED <<bootCause>>
           /\ UNCHANGED sleepVars
      ELSE IF ~cable
      THEN /\ lit' = FALSE
-          /\ mode' = "off" /\ latch' = FALSE
-          /\ UNCHANGED <<underway, pressed, cRelSeen, cRelT, settleT, bootCause, cableInRun>>
+          /\ mode' = "walk" /\ latch' = FALSE
+          /\ UNCHANGED <<underway, pressed, cRelSeen, cRelT, settleT, bootCause, cableInRun, pilotOff>>
           /\ UNCHANGED runVars /\ UNCHANGED sleepVars
      ELSE /\ lit' = chg
           /\ latch' = FALSE
           /\ settleT' = settleT1
           /\ IF chg \/ restartTimer \/ settleT1 # "old"
              THEN UNCHANGED <<mode>>
-             ELSE mode' = "off"
-          /\ UNCHANGED <<underway, pressed, cRelSeen, cRelT, bootCause, cableInRun>>
+             ELSE mode' = "walk"
+          /\ UNCHANGED <<underway, pressed, cRelSeen, cRelT, bootCause, cableInRun, pilotOff>>
           /\ UNCHANGED runVars /\ UNCHANGED sleepVars
-  /\ UNCHANGED <<cable, btn, chg, envN, faultN, reqN, pilotOff, pullUnseen>>
+  /\ UNCHANGED <<cable, btn, chg, envN, faultN, reqN, pullUnseen>>
 
 \* park_refusal on a SleepAgain boot, then system_off.
 SleepPass ==
@@ -312,14 +314,37 @@ SleepPass ==
   /\ LET rel == Settle(sRelSeen, sRelT, btn) IN
      /\ sRelSeen' = rel[1] /\ sRelT' = rel[2]
      /\ IF rel[3]
-        THEN IF Charges /\ latch
-             THEN RestartInto("Charging") /\ UNCHANGED <<>>
-             ELSE /\ mode' = "off" /\ latch' = FALSE
-                  /\ UNCHANGED <<underway, bootCause, cableInRun>>
-                  /\ UNCHANGED runVars /\ UNCHANGED chargeVars
+        THEN /\ mode' = "walk"
+             /\ UNCHANGED <<underway, latch, bootCause, cableInRun>>
+             /\ UNCHANGED runVars /\ UNCHANGED chargeVars
         ELSE /\ UNCHANGED <<mode, underway, latch, bootCause, cableInRun>>
              /\ UNCHANGED runVars /\ UNCHANGED chargeVars
   /\ UNCHANGED <<cable, btn, chg, envN, faultN, reqN, pilotOff, pullUnseen>>
+
+\* End of PowerDown::system_off: after power_down(*this), check USBDETECTED before sys_poweroff.
+WalkEnd ==
+  /\ mode = "walk"
+  /\ LET restarting == IF FixSystemOff
+                       THEN latch /\ cable /\ (Sw = "Cable" \/ Charges)
+                       ELSE Charges /\ latch
+     IN
+     /\ pilotOff' = IF btn /\ restarting THEN FALSE ELSE pilotOff
+     /\ IF FixSystemOff
+        THEN IF latch /\ cable
+             THEN IF Sw = "Cable" THEN RestartInto("Running")
+                  ELSE IF Charges THEN RestartInto("Charging")
+                  ELSE /\ mode' = "off" /\ latch' = FALSE
+                       /\ UNCHANGED <<underway, bootCause, cableInRun>>
+                       /\ UNCHANGED runVars /\ UNCHANGED chargeVars /\ UNCHANGED sleepVars
+             ELSE /\ mode' = "off" /\ latch' = FALSE
+                  /\ UNCHANGED <<underway, bootCause, cableInRun>>
+                  /\ UNCHANGED runVars /\ UNCHANGED chargeVars /\ UNCHANGED sleepVars
+        ELSE IF Charges /\ latch
+             THEN RestartInto("Charging")
+             ELSE /\ mode' = "off" /\ latch' = FALSE
+                  /\ UNCHANGED <<underway, bootCause, cableInRun>>
+                  /\ UNCHANGED runVars /\ UNCHANGED chargeVars /\ UNCHANGED sleepVars
+  /\ UNCHANGED <<cable, btn, chg, envN, faultN, reqN, pullUnseen>>
 
 ----------------------------------------------------------------------------
 
@@ -337,26 +362,26 @@ Init ==
 
 Next ==
   \/ CablePlug \/ CablePull \/ ChargerFlip \/ Press \/ Release \/ Fault
-  \/ Elapse \/ Run \/ ChargePass \/ SleepPass
+  \/ Elapse \/ Run \/ ChargePass \/ SleepPass \/ WalkEnd
 
 RunFresh == RunPass(cable, FALSE, FALSE) /\ UNCHANGED reqN
 
 Spec == Init /\ [][Next]_vars
           /\ WF_vars(Elapse) /\ WF_vars(RunFresh) /\ WF_vars(ChargePass)
-          /\ WF_vars(SleepPass) /\ WF_vars(Release)
+          /\ WF_vars(SleepPass) /\ WF_vars(WalkEnd) /\ WF_vars(Release)
 
 ----------------------------------------------------------------------------
 \* Properties
 
-TypeOK == mode \in {"off", "run", "charge", "sleep"}
+TypeOK == mode \in {"off", "run", "charge", "sleep", "walk"}
 
 \* The unit serves again after the pilot switched it off only once a press or,
 \* in cable mode, a cable asks for it.
 PilotOffHolds == (mode = "run" /\ phase = "Running") => ~pilotOff
 
-\* Cable mode: with the cable in, the Go is off only because the pilot said so.
+\* Cable mode: with the cable in, a unit is off only because the pilot said so.
 CableKeepsOn ==
-  (Prod = "Go" /\ Sw = "Cable" /\ cable /\ mode = "off") => pilotOff
+  (Sw = "Cable" /\ cable /\ mode = "off") => pilotOff
 
 \* The lamp is red only on the cable.
 LitOnCable == (lit /\ ~cable) ~> (~lit \/ cable)
@@ -367,10 +392,10 @@ UnderwayTrue ==
   /\ (mode = "run" /\ phase = "Running") => underway = "Running"
   /\ (mode = "charge" /\ ~pressed) => underway = "Charging"
 
-\* Cable mode: a Go that saw its cable during this run switches off once it
+\* Cable mode: a unit that saw its cable during this run switches off once it
 \* stays out.
 CableGoneEndsRun ==
-  (Prod = "Go" /\ Sw = "Cable" /\ mode = "run" /\ phase = "Running"
+  (Sw = "Cable" /\ mode = "run" /\ phase = "Running"
      /\ cableInRun /\ ~cable)
     ~> (cable \/ mode # "run" \/ phase # "Running")
 

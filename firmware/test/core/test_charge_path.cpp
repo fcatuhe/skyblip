@@ -71,8 +71,22 @@ TEST_CASE("charge: a press still brings the device up once the cable is gone") {
 }
 
 TEST_CASE("charge: a cable in during the walk restarts into the path, but never a recovery") {
-    CHECK(restarts_into_charge(true, false, true));
-    CHECK_FALSE(restarts_into_charge(true, true, true));
-    CHECK_FALSE(restarts_into_charge(true, false, false));
-    CHECK_FALSE(restarts_into_charge(false, false, true));
+    CHECK(restart_on_system_off(true, false, Switch::Button, true, true) == Underway::Charging);
+    CHECK_FALSE(restart_on_system_off(true, true, Switch::Button, true, true));
+    CHECK_FALSE(restart_on_system_off(true, false, Switch::Button, true, false));
+    CHECK_FALSE(restart_on_system_off(false, false, Switch::Button, true, true));
+}
+
+TEST_CASE(
+    "charge: in cable mode a cable in during the walk restarts into a run, and a stale edge with "
+    "no cable restarts nothing") {
+    CHECK(restart_on_system_off(true, false, Switch::Cable, true, true) == Underway::Running);
+    CHECK(restart_on_system_off(false, false, Switch::Cable, true, true) == Underway::Running);
+    CHECK_FALSE(restart_on_system_off(true, true, Switch::Cable, true, true));
+    CHECK_FALSE(restart_on_system_off(false, true, Switch::Cable, true, true));
+    CHECK_FALSE(restart_on_system_off(true, false, Switch::Cable, false, true));
+    CHECK_FALSE(restart_on_system_off(false, false, Switch::Cable, false, true));
+    CHECK_FALSE(restart_on_system_off(true, false, Switch::Button, false, true));
+    CHECK_FALSE(restart_on_system_off(true, false, Switch::Cable, true, false));
+    CHECK_FALSE(restart_on_system_off(false, false, Switch::Cable, true, false));
 }
