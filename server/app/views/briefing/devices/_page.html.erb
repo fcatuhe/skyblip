@@ -1,0 +1,28 @@
+<%# locals: (section:, title:, back: nil, prompts: nil, glass: false, data: {}) %>
+<% name = device_name(@slug) %>
+<% back_label, back_path = back || [ t("briefing.firmware.back", name:), briefing_device_path(slug: @slug) ] %>
+<% content_for :title, "#{title} · #{name}" %>
+<% content_for :rail, render("briefing/rail", variant: "rail", current: @slug) %>
+<%= tag.div class: "unit unit--#{section}", data: {
+      controller: "unit #{section}",
+      unit_slug_value: @slug,
+      unit_home_value: briefing_root_path,
+      unit_activation_value: briefing_activation_path,
+      unit_prompts_value: prompts&.to_json,
+      unit_glass_outlet: (".glass-prompt" if prompts),
+      :"#{section.tr("-", "_")}_slug_value" => @slug,
+      **data
+    } do %>
+  <%= link_to back_label, back_path, class: "unit-back" %>
+  <%= render "briefing/devices/header", name: title %>
+
+  <%= render "briefing/glass" if prompts || glass %>
+
+  <div class="unit-offline" data-unit-target="offline">
+    <div class="app-actions">
+      <button type="button" class="button-app" data-unit-target="connect" data-action="unit#link" data-label="<%= t("briefing.unit.connect") %>"><%= t("briefing.unit.connect") %></button>
+    </div>
+  </div>
+
+  <%= yield %>
+<% end %>
