@@ -39,6 +39,65 @@ class SimulatorTest < ApplicationSystemTestCase
     assert_selector ".simulator-placeholder"
   end
 
+  test "a failed simulator module import keeps the device at rest, with no error" do
+    assert Release.local_simulator, "Run make -C firmware browser first"
+    Event.where(name: "browser.failed").delete_all
+    page.driver.browser.page.evaluate_on_new_document "globalThis.__skyblipTestTimings = { bootDelayMs: 60000 }"
+
+    visit "/try"
+    wait_for_simulator_controller
+    started = page.evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1]
+      const controller = Stimulus.getControllerForElementAndIdentifier(document.querySelector(".simulator"), "simulator")
+      controller.srcValue = "/releases/local/missing-simulator.js"
+      controller.start().then(() => done("started"), error => done(error?.message ?? String(error)))
+    JS
+
+    assert_equal "started", started
+    assert_no_selector ".simulator--running"
+    assert_selector ".simulator-placeholder"
+    assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED)
+    assert_empty Event.where(name: "browser.failed")
+  end
+
+  test "a failed simulator wasm fetch keeps the device at rest, with no error" do
+    assert Release.local_simulator, "Run make -C firmware browser first"
+    Event.where(name: "browser.failed").delete_all
+    page.driver.browser.page.evaluate_on_new_document(<<~JS)
+      globalThis.__skyblipTestTimings = { bootDelayMs: 60000 }
+      const originalFetch = window.fetch.bind(window)
+      window.fetch = (input, init) => {
+        const url = typeof input === "string" ? input : input?.url
+        if (String(url).includes(".wasm")) return Promise.reject(new TypeError("Failed to fetch"))
+        return originalFetch(input, init)
+      }
+      const originalOpen = XMLHttpRequest.prototype.open
+      const originalSend = XMLHttpRequest.prototype.send
+      XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+        this.__blockedWasm = String(url).includes(".wasm")
+        return originalOpen.call(this, method, url, ...rest)
+      }
+      XMLHttpRequest.prototype.send = function(...args) {
+        if (this.__blockedWasm) throw new DOMException("Failed to fetch", "NetworkError")
+        return originalSend.apply(this, args)
+      }
+    JS
+
+    visit "/try"
+    wait_for_simulator_controller
+    started = page.evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1]
+      Stimulus.getControllerForElementAndIdentifier(document.querySelector(".simulator"), "simulator").start()
+        .then(() => done("started"), error => done(error?.message ?? String(error)))
+    JS
+
+    assert_equal "started", started
+    assert_no_selector ".simulator--running"
+    assert_selector ".simulator-placeholder"
+    assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED)
+    assert_empty Event.where(name: "browser.failed")
+  end
+
   test "the home simulator waits for the frame to scroll into view and can pair with Bravo" do
     assert Release.local_simulator, "Run make -C firmware browser first"
 
@@ -154,6 +213,14 @@ class SimulatorTest < ApplicationSystemTestCase
   end
 
   private
+    def wait_for_simulator_controller
+      page.document.synchronize(8) do
+        raise Capybara::ExpectationNotMet, "the simulator has not connected" unless page.evaluate_script(<<~JS)
+          Boolean(document.querySelector(".simulator") && Stimulus.getControllerForElementAndIdentifier(document.querySelector(".simulator"), "simulator"))
+        JS
+      end
+    end
+
     def point_away_from_simulator
       page.driver.browser.mouse.move(x: 5, y: 5)
       assert_no_selector ".simulator:hover"
