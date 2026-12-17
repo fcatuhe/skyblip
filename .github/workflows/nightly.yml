@@ -14,7 +14,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: nightly-${{ github.ref }}
@@ -41,23 +40,28 @@ jobs:
             packages: clang libclang-rt-dev lld g++-multilib ccache
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      issues: write
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 2G
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: install clang and ccache
         run: |
           sudo apt-get update -q
           sudo apt-get install -yq --no-install-recommends ${{ matrix.packages }}
       - name: restore compiled objects cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .ccache
           key: ccache-${{ matrix.tree }}-${{ runner.arch }}-${{ github.sha }}
           restore-keys: ccache-${{ matrix.tree }}-${{ runner.arch }}-
       - name: restore corpus cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: firmware/build/${{ matrix.tree }}/corpus
           key: corpus-${{ matrix.tree }}-main-${{ github.sha }}
@@ -85,13 +89,13 @@ jobs:
           exit $failed
       - name: save minimized corpus cache
         if: always()
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: firmware/build/${{ matrix.tree }}/corpus
           key: corpus-${{ matrix.tree }}-main-${{ github.run_id }}
       - name: upload crashing inputs
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nightly-crashes-${{ matrix.tree }}
           path: firmware/build/${{ matrix.tree }}/crashes/
@@ -114,8 +118,13 @@ jobs:
     if: github.event.schedule != '0 4 * * 0'
     name: nightly rig fuzzing (AFL++ arm64)
     runs-on: ubuntu-26.04-arm
+    permissions:
+      contents: read
+      issues: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: install afl++ and clang
         run: |
           sudo apt-get update -q
@@ -169,7 +178,7 @@ jobs:
           exit $failed
       - name: upload rig crashing inputs
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nightly-crashes-afl-rig
           path: firmware/build/afl-rig/crashes/
