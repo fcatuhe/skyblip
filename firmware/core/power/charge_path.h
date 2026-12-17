@@ -5,6 +5,7 @@
 #include <optional>
 
 #include "core/power/shutdown.h"
+#include "core/power/wake.h"
 
 namespace skyblip::power {
 
@@ -15,9 +16,13 @@ constexpr uint32_t kChargerSettleMs = 2000;
 
 enum class ChargeVerdict : uint8_t { Stay, Run, Off };
 
-constexpr bool restarts_into_charge(bool charges_while_off, bool recovery_armed,
-                                    bool external_power_rose) {
-    return charges_while_off && !recovery_armed && external_power_rose;
+constexpr std::optional<Underway> restart_on_system_off(bool charges_while_off, bool recovery_armed,
+                                                        Switch power_switch, bool external_power,
+                                                        bool external_power_rose) {
+    if (recovery_armed || !external_power || !external_power_rose) return std::nullopt;
+    if (power_switch == Switch::Cable) return Underway::Running;
+    if (charges_while_off) return Underway::Charging;
+    return std::nullopt;
 }
 
 struct ChargeLines {

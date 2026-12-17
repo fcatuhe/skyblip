@@ -29,6 +29,12 @@ class SystemPower : private power::PowerDownSink {
         return true;
     }
 
+    bool take_external_power_rose() {
+        const bool rose = external_power_rose;
+        external_power_rose = false;
+        return rose;
+    }
+
     power::CellOnGlass cell_on_glass() const { return retained_cell_on_glass; }
     void set_cell_on_glass(power::CellOnGlass word) { retained_cell_on_glass = word; }
     bool went_dark_flat() const { return retained_went_dark_flat; }
@@ -44,6 +50,7 @@ class SystemPower : private power::PowerDownSink {
 
     power::ResetCause causes{power::ResetCause::PowerOn};
     bool supply_warning{false};
+    bool external_power_rose{false};
     power::CellOnGlass retained_cell_on_glass{power::CellOnGlass::None};
     bool retained_went_dark_flat{false};
     power::Underway retained_underway{power::Underway::Running};

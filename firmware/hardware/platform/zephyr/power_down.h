@@ -14,6 +14,8 @@
 #include <zephyr/sys/poweroff.h>
 #include <zephyr/sys/reboot.h>
 
+#include <optional>
+
 #include "core/power/charge_path.h"
 #include "core/power/reset_reason.h"
 #include "core/power/retained.h"
@@ -81,9 +83,10 @@ class PowerDown : protected power::PowerDownSink {
         (void)write_boot_magic(Dfu::boot_magic_for_system_off(factory_dfu_button_, power_switch));
         power::power_down(*this);
         clear_stale_latches();
-        if (power::restarts_into_charge(charges_while_off_, Dfu::recovery_armed(),
-                                        take_external_power_rose()))
-            restart(power::Underway::Charging);
+        if (const std::optional<power::Underway> underway = power::restart_on_system_off(
+                charges_while_off_, Dfu::recovery_armed(), power_switch,
+                nrf_power_usbregstatus_vbusdet_get(NRF_POWER), take_external_power_rose()))
+            restart(*underway);
         sys_poweroff();
     }
 
