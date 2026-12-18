@@ -3,7 +3,7 @@ module LocaleHelper
 
   def crawler? = DeviceDetector.new(request.user_agent).bot?
 
-  def locale_flag(locale) = image_tag("flags/#{FLAGS.fetch(locale.to_sym, locale)}.svg", alt: "", class: "flag")
+  def locale_flag(locale) = image_tag("flags/#{FLAGS.fetch(locale.to_sym, locale)}.svg", alt: "", class: "flag", width: 18, height: 12)
 
   def switcher_locales
     preferred = browser_locales.map(&:to_sym) & I18n.available_locales

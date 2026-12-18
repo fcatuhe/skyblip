@@ -23,6 +23,7 @@
     font-size: var(--text-m);
     font-weight: 700;
     text-decoration: none;
+    white-space: nowrap;
   }
 
   .device-tabs a:hover { color: var(--ink); background: color-mix(in oklch, var(--sky) 25%, var(--paper)); }
@@ -38,7 +39,11 @@
 
   @media (max-width: 36rem) {
     .device-tabs { gap: var(--space-inline-2xs); }
-    .device-tabs a { flex: 1 1 0; }
+    .device-tabs a {
+      flex: 1 1 0;
+      padding-inline: var(--space-inline-xs);
+      font-size: var(--text-s);
+    }
   }
 
 

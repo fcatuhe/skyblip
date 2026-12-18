@@ -12,7 +12,7 @@ updated_on: "2026-12-07"
     <p class="page-hero-subtitle">skyBlip Go émet votre position en ADS&#8209;L et affiche le trafic ADS&#8209;L et FLARM. skyBlip Bravo détecte les transpondeurs Mode S et ADS&#8209;B. Ensemble, ils forment skyBlip Tango.</p>
   </div>
   <figure class="hero-figure">
-    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "" %>
+    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "", fetchpriority: "high" %>
   </figure>
 </header>
 
@@ -127,9 +127,9 @@ updated_on: "2026-12-07"
     <%= content_image_tag "pages/skyblip-bravo/seeed-x1.avif", alt: "skyBlip Bravo : le Seeed SenseCAP MeshTracker X1, un boîtier noir au format carte.", class: "photo-x1" %>
   </figure>
   <ul>
-    <li><%= link_to_page "features", label: "Go" %> émet votre position en ADS-L et affiche le trafic ADS-L et FLARM. Le Go affiche les planeurs équipés de FLARM, mais il n&rsquo;émet pas en FLARM et ne remplace pas votre FLARM.</li>
-    <li><%= link_to_page "skyblip-bravo", label: "Bravo" %> détecte les transpondeurs Mode S et ADS-B, et envoie le trafic ADS-B à votre application de navigation. Il n&rsquo;émet pas votre position.</li>
-    <li><%= link_to_page "skyblip-tango", label: "Tango" %> associe un Go et un Bravo. Vous voyez les trois types de trafic sur le radar du Go, qui continue d&rsquo;émettre votre position en ADS-L.</li>
+    <li><%= link_to_page "features", label: "skyBlip Go" %> émet votre position en ADS-L et affiche le trafic ADS-L et FLARM. Le Go affiche les planeurs équipés de FLARM, mais il n&rsquo;émet pas en FLARM et ne remplace pas votre FLARM.</li>
+    <li><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> détecte les transpondeurs Mode S et ADS-B, et envoie le trafic ADS-B à votre application de navigation. Il n&rsquo;émet pas votre position.</li>
+    <li><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %> associe un Go et un Bravo. Vous voyez les trois types de trafic sur le radar du Go, qui continue d&rsquo;émettre votre position en ADS-L.</li>
   </ul>
 </section>
 
@@ -202,7 +202,7 @@ updated_on: "2026-12-07"
       <p>Oui. skyBlip laisse intact le programme qui sert à installer le logiciel. Le logiciel d&rsquo;origine du T-Echo et du X1 se télécharge sur le web pour le réinstaller.</p>
     </details>
   </div>
-  <p class="signature">D&rsquo;autres réponses sur les pages <%= link_to_page "features", label: "Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "Bravo", anchor: "questions" %> et <%= link_to_page "skyblip-tango", label: "Tango", anchor: "questions" %>.</p>
+  <p class="signature">D&rsquo;autres réponses sur les pages <%= link_to_page "features", label: "skyBlip Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", anchor: "questions" %> et <%= link_to_page "skyblip-tango", label: "skyBlip Tango", anchor: "questions" %>.</p>
 </section>
 
 <section id="resources" class="band band--tint">

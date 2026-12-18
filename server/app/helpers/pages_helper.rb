@@ -79,7 +79,7 @@ module PagesHelper
 
       safe_join names.map { |code, name|
         tag.label(title: (name if titled)) do
-          safe_join [ tag.input(type: "radio", name: "country", value: code, checked: code.to_s == checked), image_tag("flags/#{code}.svg", alt: "", class: "flag"), yield(name) ]
+          safe_join [ tag.input(type: "radio", name: "country", value: code, checked: code.to_s == checked), image_tag("flags/#{code}.svg", alt: "", class: "flag", width: 18, height: 12), yield(name) ]
         end
       }
     end
