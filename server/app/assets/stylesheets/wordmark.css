@@ -6,7 +6,7 @@
     line-height: 1;
     white-space: nowrap;
   }
-  .wordmark .quiet { color: var(--quiet); }
+  .wordmark .quiet { color: var(--quiet-text); }
   .wordmark .loud { color: var(--ink); }
 
   .glyph { position: relative; display: inline-block; }
