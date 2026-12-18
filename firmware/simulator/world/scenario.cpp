@@ -50,7 +50,7 @@ bool event_from(const json::Reader& reader, ScenarioEvent& out) {
 protocol::System system_from(const std::string& name) {
     if (name == "alptas") return protocol::System::Alptas;
     if (name == "adsl_uplink") return protocol::System::AdslUplink;
-    if (name == "adsb") return protocol::System::Unknown;
+    if (name == "adsb" || name == "mode_s") return protocol::System::Unknown;
     return protocol::System::AdslDirect;
 }
 
@@ -62,10 +62,11 @@ bool category_from(const std::string& name, AdsbOut& out) {
     return true;
 }
 
-bool adsb_from(const json::Reader& reader, protocol::System system, AdsbOut& adsb) {
+bool adsb_from(const json::Reader& reader, protocol::System system, bool mode_s, AdsbOut& adsb) {
     adsb.fitted = system == protocol::System::Unknown || integer_or(reader, "adsb", 0) != 0;
     adsb.on_ground = integer_or(reader, "on_ground", 0) != 0;
     adsb.pressure_only = integer_or(reader, "pressure_only", 0) != 0;
+    adsb.mode_s_only = mode_s || integer_or(reader, "mode_s", 0) != 0;
     adsb.aboard = integer_or(reader, "aboard", 0) != 0;
     char category[8] = {0};
     return !reader.read_string("category", category, sizeof(category)) ||
@@ -124,9 +125,12 @@ bool parse_scenario(const char* json, int bytes, Scenario& parsed) {
     for (const std::string& object : json::objects_in_array(text, "aircraft")) {
         const json::Reader reader(object.c_str(), static_cast<int>(object.size()));
         ScenarioAircraft aircraft;
-        if (reader.read_string("system", buffer, sizeof(buffer)))
+        bool mode_s = false;
+        if (reader.read_string("system", buffer, sizeof(buffer))) {
             aircraft.system = system_from(buffer);
-        if (!adsb_from(reader, aircraft.system, aircraft.adsb)) return false;
+            mode_s = std::strcmp(buffer, "mode_s") == 0;
+        }
+        if (!adsb_from(reader, aircraft.system, mode_s, aircraft.adsb)) return false;
         aircraft.address = static_cast<uint32_t>(integer_or(reader, "address", 0));
         if (reader.read_string("callsign", buffer, sizeof(buffer))) aircraft.callsign = buffer;
         aircraft.north_m = static_cast<double>(integer_or(reader, "north_m", 0));

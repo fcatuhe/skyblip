@@ -35,6 +35,7 @@ struct AdsbOut {
     bool fitted{false};
     bool on_ground{false};
     bool pressure_only{false};
+    bool mode_s_only{false};
     bool aboard{false};
     uint8_t category_type_code{4};
     uint8_t category{0};

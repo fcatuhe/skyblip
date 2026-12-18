@@ -457,6 +457,25 @@ const scenes = [
     shot: device => device.run(20_000).openEditorRow(EDITOR_MENU.Detected)
   },
   {
+    name: "radar-mode-s",
+    page: PAGE.Radar,
+    scenario: "paired_mode_s.json",
+    shot: device =>
+      fleet(device.run(2000), [{ callsign: "D-EFLY", aircraft_address: 0x3c4a21 }])
+        .fly(CRUISE)
+        .run(25_000)
+  },
+  {
+    name: "nearby-mode-s",
+    page: PAGE.Nearby,
+    scenario: "paired_mode_s.json",
+    shot: device =>
+      fleet(device.run(2000), [{ callsign: "D-EFLY", aircraft_address: 0x3c4a21 }])
+        .fly(CRUISE)
+        .run(25_000)
+        .walkTo(PAGE.Nearby)
+  },
+  {
     name: "nearby",
     page: PAGE.Nearby,
     shot(device) {
