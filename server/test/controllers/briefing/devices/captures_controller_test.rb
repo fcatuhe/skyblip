@@ -102,6 +102,21 @@ class Briefing::Devices::CapturesControllerTest < ActionDispatch::IntegrationTes
     assert_equal 0, Capture.count
   end
 
+  test "a screen test whose inflated body runs past the ceiling is refused, and nothing is kept" do
+    header = [
+      { type: "session", log: "diagnostics", session: 1785628800, records: 3000, closed: true, truncated: false },
+      { log: "diagnostics", session: 1785628800, type: "boot", firmware_major: 0, firmware_minor: 4, firmware_revision: 1,
+        firmware_build: 1702, profile: "screen" }
+    ].map { "#{it.to_json}\n" }.join
+    bomb = ActiveSupport::Gzip.compress(header + ("{}\n" * 2_100))
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", body: gzipped(bomb) } }
+
+    assert_response :unprocessable_content
+    assert_equal 0, Capture.count
+  end
+
   private
     def gzipped(bytes) = Rack::Test::UploadedFile.new(StringIO.new(bytes), "application/gzip", original_filename: "capture.ndjson.gz")
 end

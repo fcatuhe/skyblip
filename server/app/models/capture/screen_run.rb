@@ -3,9 +3,12 @@ module Capture::ScreenRun
 
   SCREEN_OUTCOMES = %w[finished alarm airborne prompt refresh_held stopped parked]
   SCREEN_STEPS = %w[electrical stock held split vcom lilygo reink reink5]
+  MAX_SCREEN_BYTES = 512.kilobytes
+  MAX_SCREEN_LINES = 2_000
 
   included do
     before_validation :read_screen_run, on: :create, if: :screen_profile?
+    validate :screen_body_within_bounds, on: :create, if: :screen_profile?
     validates :screen_outcome, inclusion: { in: SCREEN_OUTCOMES }, allow_nil: true
     validates :screen_reached, inclusion: { in: SCREEN_STEPS }, allow_nil: true
   end
@@ -20,17 +23,28 @@ module Capture::ScreenRun
 
   private
     def read_screen_run
-      lines = body_lines
-      run = lines.reverse.find { it in { type: "screen_test" } }
-      self.screen_outcome, self.screen_reached = run.values_at(:outcome, :step) if run
-      self.refresh_times = refresh_times_in(lines)
+      @screen_body_too_large = false
+      last_run = nil
+      times = {}
+
+      complete = each_body_line(max_bytes: MAX_SCREEN_BYTES, max_lines: MAX_SCREEN_LINES) do |line|
+        if line in { type: "screen_test" }
+          last_run = line
+        elsif line in { type: "panel_load", temperature_dc: Integer, lut_mode: 1 | 2, refresh_ms: Integer }
+          (times[temperature_label(line)] ||= {})["mode#{line[:lut_mode]}"] = line[:refresh_ms]
+        end
+      end
+
+      return unless complete
+
+      self.screen_outcome, self.screen_reached = last_run.values_at(:outcome, :step) if last_run
+      self.refresh_times = times.presence
+    rescue Capture::Contents::InflatedTooLarge
+      @screen_body_too_large = true
     end
 
-    def refresh_times_in(lines)
-      timed = lines.select { it in { type: "panel_load", temperature_dc: Integer, lut_mode: 1 | 2, refresh_ms: Integer } }
-      timed.each_with_object({}) do |load, times|
-        (times[temperature_label(load)] ||= {})["mode#{load[:lut_mode]}"] = load[:refresh_ms]
-      end.presence
+    def screen_body_within_bounds
+      errors.add(:body, :too_large) if @screen_body_too_large
     end
 
     def temperature_label(load)
