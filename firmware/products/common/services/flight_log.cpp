@@ -20,7 +20,8 @@ void FlightLogService::tick(uint32_t now_ms) {
         if (!flights_.erasing()) {
             session_.reset();
             events_.reset();
-            answer(erase_peer_, comms::LogStore::Flights, true, link::Reason::Erased);
+            erase_ack_pending_ = true;
+            deliver_erase_ack();
         }
         return;
     }
@@ -141,6 +142,8 @@ void FlightLogService::serve_link(uint32_t now_ms) {
     const Status held = flights_.pool().deliver_held(now_ms);
     if (held == Status::WouldBlock) return;
     if (!is_ok(held)) abandon_reads();
+    deliver_erase_ack();
+    if (flights_.pool().holding()) return;
     flights_.continue_read();
     if (diagnostics_ != nullptr) diagnostics_->continue_read();
     events::RxFrame frame{};
@@ -151,13 +154,19 @@ void FlightLogService::serve_link(uint32_t now_ms) {
     }
 }
 
+void FlightLogService::deliver_erase_ack() {
+    if (!erase_ack_pending_ || flights_.pool().holding()) return;
+    erase_ack_pending_ = false;
+    answer(erase_peer_, comms::LogStore::Flights, true, link::Reason::Erased);
+}
+
 void FlightLogService::abandon_reads() {
     flights_.abandon_read();
     if (diagnostics_ != nullptr) diagnostics_->abandon_read();
 }
 
 bool FlightLogService::replying() const {
-    return flights_.pool().holding() || flights_.reading() ||
+    return flights_.pool().holding() || erase_ack_pending_ || flights_.reading() ||
            (diagnostics_ != nullptr && diagnostics_->reading());
 }
 

@@ -30,6 +30,7 @@ class FlightLogService : public runtime::Service {
 
     void erase(const events::Peer& asked_by) {
         erase_peer_ = asked_by;
+        erase_ack_pending_ = false;
         flights_.begin_erase();
     }
 
@@ -52,6 +53,7 @@ class FlightLogService : public runtime::Service {
     void drain(uint32_t now_ms);
     bool drain_events(uint32_t now_ms);
     void serve_link(uint32_t now_ms);
+    void deliver_erase_ack();
     void abandon_reads();
     bool replying() const;
     void handle(const comms::LogRequest& request);
@@ -70,6 +72,7 @@ class FlightLogService : public runtime::Service {
     uint32_t recorded_drops_{0};
     uint16_t last_asker_session_{0};
     events::Peer erase_peer_{0, 0};
+    bool erase_ack_pending_{false};
 
     uint8_t scratch_[kStoreRecordBytes]{};
 };
