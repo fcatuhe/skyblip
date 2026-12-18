@@ -1,0 +1,86 @@
+---
+title: "Pourquoi skyBlip sépare Go et Bravo, sans Wi-Fi"
+nav_title: Deux boîtiers et BLE
+slug: blog/deux-boitiers-et-bluetooth
+description: "Pourquoi une seule radio ne peut pas écouter 868 MHz et 1090 MHz ensemble, et pourquoi le Bluetooth Low Energy donne de 19 à 50 heures d'autonomie."
+published_on: "2026-12-17"
+parent: blog
+updated_on: "2026-12-17"
+card_diagram: battery_budget
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 17 décembre 2026</p>
+  <h1>Pourquoi Go et Bravo sont deux boîtiers, sans Wi-Fi</h1>
+  <p class="lede">Deux questions reviennent régulièrement sur le Forum ULM ELA LSA, ULforum.de et Pilot und Flugzeug&nbsp;: pourquoi faut-il deux boîtiers (un Go et un Bravo) pour avoir à la fois l&rsquo;ADS-L et l&rsquo;ADS-B, et pourquoi skyBlip ne propose-t-il pas de Wi-Fi pour envoyer du GDL&nbsp;90&nbsp;? Les deux réponses tiennent aux mêmes choix d&rsquo;architecture&nbsp;: utiliser du matériel grand public à très basse consommation, et ne pas sacrifier une bande radio ni l&rsquo;autonomie sur batterie.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Une radio ne peut pas tout écouter</h2>
+  <h3>868&nbsp;MHz et 1090&nbsp;MHz sont trop éloignés et occupent chacun toute la seconde.</h3>
+  <p>Le Go utilise une puce radio Semtech SX1262 sur la bande 868&nbsp;MHz. Elle découpe déjà chaque seconde entière en quatre plages synchronisées sur le GPS&nbsp;: 868,2&nbsp;MHz et 868,4&nbsp;MHz pour l&rsquo;ADS-L et le FLARM en air-air, plus 869,525&nbsp;MHz entre 210 et 440&nbsp;ms pour les futures stations sol. Le détail de ce découpage est décrit dans notre <%= link_to_page "radio", label: "guide radio" %>.</p>
+  <p>L&rsquo;ADS-B et le Mode&nbsp;S travaillent à 1090&nbsp;MHz, soit 222&nbsp;MHz plus haut, avec une modulation par impulsions à 1&nbsp;Mbit/s sans aucun rapport avec le FSK à 100&nbsp;kbit/s du 868&nbsp;MHz. Une puce dédiée ne peut pas écouter ces deux mondes simultanément. C&rsquo;est aussi vrai pour l&rsquo;UAT sur 978&nbsp;MHz, comme l&rsquo;a demandé un pilote sur Pilot und Flugzeug&nbsp;: même si la puce LR2021 du Bravo pouvait être réglée sur 978&nbsp;MHz, elle cesserait d&rsquo;écouter 1090&nbsp;MHz pendant ce temps. Recevoir deux bandes en continu impose donc deux radios indépendantes.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Deux boîtiers de série plutôt qu&rsquo;une carte sur mesure</h2>
+  <h3>Associer deux cartes produites en grande série garde le prix bas et exploite les forces de chacune.</h3>
+  <p>Pour obtenir un prix proche de 68&nbsp;&euro; par boîtier, skyBlip s&rsquo;appuie sur des appareils déjà fabriqués en grande série pour les réseaux Meshtastic et MeshCore&nbsp;: le LilyGO T-Echo (et T-Echo Plus) pour le Go, et le Seeed SenseCAP MeshTracker&nbsp;X1 pour le Bravo. À notre connaissance, aucune carte grand public abordable n&rsquo;embarque aujourd&rsquo;hui à la fois une radio 868&nbsp;MHz performante, une radio 1090&nbsp;MHz, un GPS, un baromètre et un écran basse consommation.</p>
+  <%= render "shared/tango" %>
+  <p>La répartition entre les deux boîtiers suit la physique des deux signaux&nbsp;:</p>
+  <ul>
+    <li><strong>Le Go fait le travail exigeant sur 868&nbsp;MHz.</strong> En ADS-L et en FLARM, la puissance d&rsquo;émission est limitée à 25&nbsp;mW. L&rsquo;antenne externe du T-Echo et son boîtier un peu moins compact donnent une meilleure réception GPS et radio sur 868&nbsp;MHz, tout en offrant un écran e-paper lisible en plein soleil pour voler sans tablette.</li>
+    <li><strong>Le Bravo se consacre au 1090&nbsp;MHz.</strong> Les transpondeurs certifiés émettent à une puissance considérable (de 70 à 500&nbsp;W). Même avec l&rsquo;antenne interne du MeshTracker&nbsp;X1, posé sur le tableau de bord (ou même sur un rebord de fenêtre, où un pilote sur Pilot und Flugzeug a mesuré 7&nbsp;NM sur un avion de tourisme), Bravo capte le trafic ADS-B sur plusieurs dizaines de kilomètres.</li>
+  </ul>
+  <p>Appairés en Bluetooth, les deux boîtiers forment un <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>. Ils tiennent dans la poche, fonctionnent sur leur propre batterie ou en <%= link_to_page "blog/cable-mode", label: "mode câble sur le master" %>, et réunissent ADS-L, FLARM, ADS-B et Mode&nbsp;S sur un seul écran et vers une seule application de navigation.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Pourquoi le Bluetooth Low Energy plutôt que le Wi-Fi</h2>
+  <h3>Renoncer au Wi-Fi prive du GDL&nbsp;90, mais multiplie l&rsquo;autonomie par un ordre de grandeur.</h3>
+  <p>Les deux cartes retenues reposent sur le microcontrôleur Nordic nRF52840, qui intègre le Bluetooth Low Energy (BLE) et aucun module Wi-Fi. Ce choix n&rsquo;est pas un oubli&nbsp;: une liaison Wi-Fi consomme beaucoup plus d&rsquo;énergie qu&rsquo;une liaison BLE, et oblige souvent la tablette à basculer sur un réseau Wi-Fi sans accès Internet.</p>
+  <p>L&rsquo;autonomie mesurée au banc, et confirmée par les pilotes, montre ce que permet cette sobriété&nbsp;:</p>
+  <ul>
+    <li><strong>skyBlip Go</strong> (batterie 850&nbsp;mAh)&nbsp;: 19&nbsp;heures au sol relié en BLE à un Bravo, soit environ 18&nbsp;h&nbsp;50 projetées en vol avec une émission par seconde.</li>
+    <li><strong>skyBlip Go+</strong> (batterie 2&nbsp;400&nbsp;mAh)&nbsp;: 49&nbsp;h&nbsp;59 au banc. Un pilote sur ULforum.de vient aussi de mesurer presque 50&nbsp;heures dans sa fenêtre avec le point GPS actif et l&rsquo;écran maintenu alimenté.</li>
+    <li><strong>skyBlip Bravo</strong> (batterie 1&nbsp;100&nbsp;mAh)&nbsp;: 31&nbsp;h&nbsp;52 relié à un Go+ tout en recevant le trafic ADS-B.</li>
+  </ul>
+  <%= render "shared/battery_budget" %>
+  <p>Ensemble, un Go et un Bravo consomment environ 0,3&nbsp;W. À titre de comparaison, notre <%= link_to_page "blog/sdr-or-radio", label: "comparaison entre SDR et puces dédiées" %> (en anglais) chiffre un Stratux bi-bande à environ 4,6&nbsp;W, soit une quinzaine de fois plus. Le revers de la médaille est clair&nbsp;: sans Wi-Fi, skyBlip n&rsquo;émet pas en GDL&nbsp;90. Il envoie le trafic en NMEA FLARM sur BLE, un format lu par la plupart des applications européennes, mais pas par ForeFlight.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Et un boîtier sans écran pour l&rsquo;ADS-L&nbsp;?</h2>
+  <h3>Une piste pour plus tard, mais pas en remplaçant le 1090&nbsp;MHz dans le même boîtier.</h3>
+  <p>Plusieurs pilotes en pendulaire ou en biplace tandem étroit ont demandé si le Bravo pouvait un jour émettre et recevoir en ADS-L sans écran, voire avec une antenne déportée. Le MeshTracker&nbsp;X1 ne pourra jamais faire simultanément l&rsquo;ADS-L et l&rsquo;ADS-B, pour la raison de radio unique exposée plus haut. L&rsquo;utiliser uniquement en ADS-L demanderait par ailleurs de mesurer sa chaîne radio et son antenne interne pour vérifier la conformité EASA. En attendant, un Go reste à peine plus grand que le Bravo et peut être placé n&rsquo;importe où antenne vers le haut si vous consultez le trafic sur votre tablette. Une intégration au tableau de bord avec antenne extérieure fait partie des pistes de <%= link_to_page "roadmap", label: "skyBlip Panel" %>.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a>, décembre 2026.
+      <span class="support">Les questions sur le rôle respectif du Go et du Bravo et l&rsquo;idée d&rsquo;un boîtier unique sans écran.</span>
+    </li>
+    <li>
+      <strong>ULforum.de</strong> &middot; <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/11270_ads-l-auf-hardware-ab-68-eur-open-source-feedback-willkommen/seite-2.html#post_176106">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 16 décembre 2026.
+      <span class="support">Le test d&rsquo;autonomie indépendant de près de 50&nbsp;heures sur un Go+, et la question sur le GDL&nbsp;90.</span>
+    </li>
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, décembre 2026.
+      <span class="support">Les échanges sur la réception ADS-B du Bravo (7&nbsp;NM sur rebord de fenêtre) et sur le 978&nbsp;MHz UAT.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-11-26-power-run-E68BD9.md">Essai Go</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-10-15-power-run-0B1B2C.md">essai Go+</a> et <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-12-02-power-run-D582.md">essai Bravo</a>.
+      <span class="support">En anglais. Les mesures d&rsquo;autonomie complètes au banc.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

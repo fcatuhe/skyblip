@@ -1,0 +1,95 @@
+---
+title: "868 MHz überlastet, 25 mW zu schwach?"
+nav_title: 868 MHz und 25 mW
+slug: blog/868-mhz-leistung-und-belegung
+description: "Autoschlüssel, 25-mW-Grenze und 500-mW-Band: Warum 868 MHz für ADS-L im Flug funktioniert und wie skyBlip EN 300 220 einhält."
+published_on: "2026-12-09"
+parent: blog
+updated_on: "2026-12-09"
+card_diagram: srd860_bands
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 9. Dezember 2026</p>
+  <h1>868&nbsp;MHz überlastet, 25&nbsp;mW zu schwach?</h1>
+  <p class="lede">Bei Pilot und Flugzeug tauchen zwei Einwände immer wieder auf, sobald es um ADS-L auf 868&nbsp;MHz geht. Der erste: 25&nbsp;mW wirken gering, warum hat die EASA also nicht das 500-mW-Teilband gewählt? Der zweite: 868&nbsp;MHz ist ein lizenzfreies Band, auf dem auch Autoschlüssel, Garagentoröffner und LoRa-Sensoren senden. Am Boden sind beide Einwände berechtigt. Im Flug erzählen Funkphysik und europäische Vorschriften eine andere Geschichte.</p>
+</section>
+
+<section>
+  <h2 class="kicker">25&nbsp;mW in der Luft, nicht am Boden</h2>
+  <h3>Bei direkter Sichtverbindung Luft-Luft reichen 25&nbsp;mW bereits mehrere Kilometer weit.</h3>
+  <p>In Europa begrenzt das Teilband M (868,0 bis 868,6&nbsp;MHz) nach der CEPT-Empfehlung ERC/REC 70-03 und der Norm ETSI EN 300 220-2 die abgestrahlte Leistung auf <strong>25&nbsp;mW ERP</strong> (14&nbsp;dBm). Im skyBlip Go ist der Funkchip SX1262 auf 14&nbsp;dBm Ausgangsleistung eingestellt. Nach Abzug von Kabelverlusten und mit der 1,6-dBi-Antenne ergibt das rund 12,95&nbsp;dBm ERP (etwa 19,7&nbsp;mW), knapp unter dem gesetzlichen Grenzwert.</p>
+  <p>Am Boden, zwischen Gebäuden, Bäumen und Gelände, wirken 25&nbsp;mW bescheiden. In der Luft, zwischen zwei Luftfahrzeugen mit freier Sichtverbindung ohne Hindernisse, sieht die Linkbilanz ganz anders aus. FLARM nutzt genau dieses Band und dieselbe Leistungsklasse seit über zwanzig Jahren in Zehntausenden Segelflugzeugen und erreicht im Alltag Reichweiten von mehreren Kilometern, weit über den 3-km-Hinweisbereich des Go hinaus.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Autoschlüssel und Sensoren am Boden</h2>
+  <div class="feature">
+    <div>
+      <h3>Abstand, Dämpfung am Boden und 1&nbsp;% Duty Cycle schützen den Luftraum.</h3>
+      <p>Ja, Millionen Alltagsgeräte teilen sich das lizenzfreie 868-MHz-Band. Im Flug begrenzen drei Faktoren ihren Einfluss deutlich:</p>
+      <ul>
+        <li><strong>Diese Sender sind schwach und am Boden abgeschirmt.</strong> Ein Autoschlüssel, ein Wettersensor oder ein Garagentoröffner sendet oft nur mit wenigen Milliwatt, in Gebäuden, in einer Hosentasche oder hinter Mauern und mit winziger Antenne. In 500 oder 1.000&nbsp;m Höhe über Grund kommt ihr Signal stark gedämpft an, ganz anders als ein Luftfahrzeug in freier Sichtverbindung in 2&nbsp;km Entfernung.</li>
+        <li><strong>Der Duty Cycle begrenzt jedes Gerät auf 1&nbsp;%.</strong> Das Band M erlaubt höchstens 36&nbsp;Sekunden Sendezeit pro Stunde. Ein skyBlip Go sendet Pakete von 4,64&nbsp;ms (als 5&nbsp;ms gezählt), also rund 0,6&nbsp;% der Zeit im Flug und 0,15&nbsp;% am Boden. Ein gleitender 60-Minuten-Zähler in der Firmware verhindert, dass 1&nbsp;% überschritten wird.</li>
+        <li><strong>Der Sendezeitpunkt wechselt jede Sekunde.</strong> Der Go berechnet in jeder Sekunde die Start-Millisekunde seines Pakets neu und wechselt zwischen 868,2 (<span class="mono">M0</span>) und 868,4&nbsp;MHz (<span class="mono">M1</span>). Kommt es in einer Sekunde zu einer Funkkollision, startet das nächste Paket zu einem anderen Zeitpunkt und auf dem anderen Kanal.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Das Funkprotokoll des Go mit BAND -110 dBm, PPS LOCK und dem Wechsel von Senden und Empfangen auf den Kanälen M0 und M1" %>
+      <figcaption>Wechsel zwischen M0 und M1 sowie Grundrauschen des Bands im Funkprotokoll.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Warum nicht 500&nbsp;mW Luft-Luft</h2>
+  <h3>Das 500-mW-Band O gibt es in ADS-L durchaus, doch es dient dem Uplink vom Boden und teilt sich nicht die Kanäle mit FLARM.</h3>
+  <p>ERC/REC 70-03 enthält direkt daneben tatsächlich ein stärkeres Teilband: das Band O von 869,4 bis 869,65&nbsp;MHz mit bis zu <strong>500&nbsp;mW ERP</strong> und 10&nbsp;% Duty Cycle. Die EASA hat es nicht übersehen: Der Standard ADS-L 4 SRD-860 nutzt es auf 869,525&nbsp;MHz, insbesondere für Bodenstationen (Uplink von Verkehrs- und Fluginformationen) sowie einzelne dedizierte Sender.</p>
+  <%= render "shared/srd860_bands" %>
+  <p>Warum bleiben die Luft-Luft-Aussendungen des Go im Band M bei 25&nbsp;mW statt im Band O bei 500&nbsp;mW? Aus zwei praktischen Gründen. Erstens sind 868,2 und 868,4&nbsp;MHz genau die Kanäle, auf denen heute schon FLARM-Segelflugzeuge fliegen: Im Band M empfängt der Go gleichzeitig FLARM und ADS-L und bereitet die Luft-Luft-Interoperabilität vor, die <%= link_to_page "blog/adsl-interoperability", label: "ADS-L Issue 3" %> anstrebt. Zweitens würde eine zwanzigfach höhere Sendeleistung aller Luftfahrzeuge in einem stark beflogenen Luftraum den Radius vergrößern, in dem sie sich gegenseitig stören.</p>
+  <div class="feature feature--reverse">
+    <div>
+      <p>Auch der höfliche Kanalzugriff (<em>Listen Before Talk</em>, LBT) behindert die Kollisionswarnung nicht, wenn er sauber ausgelegt ist: Vor jeder 5-ms-Aussendung hört der Go den Kanal 200&nbsp;&mu;s lang ab (über dem Minimum von 160&nbsp;&mu;s laut EN 300 220-1). Liegt der Pegel über der Belegtschwelle (&minus;78&nbsp;dBm am Chip), verschiebt er die Aussendung innerhalb desselben Fensters um 15 bis 250&nbsp;ms, statt einen Nachbarn zu überdecken. Die Selbsttest-Seite prüft diese Belegterkennung (<span class="mono">CCA OK</span>) direkt beim Einschalten.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "Die Selbsttest-Seite des Go mit RADIO SX1262 CCA OK PASS, GNSS L76K 2 HZ PASS und BARO BME280 76 PASS" %>
+      <figcaption>Der Selbsttest prüft das Abhören vor dem Senden (CCA).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Und warum nicht UAT auf 978&nbsp;MHz</h2>
+  <h3>In den USA frei, in mehreren europäischen Ländern blockiert.</h3>
+  <p>In derselben Diskussion bei Pilot und Flugzeug erinnerte ein Pilot an den pragmatischen Grund: Das 978-MHz-Band des US-amerikanischen UAT ist in mehreren großen europäischen Ländern durch militärische Nutzung und Funknavigation belegt, was Versuche auf einzelne lokale Projekte beschränkt. Das SRD-Band bei 868&nbsp;MHz hingegen ist europaweit ohne individuelle Frequenzzuteilung nutzbar. Und die Zeiteinteilung der ADS-L-Sekunde reserviert das Fenster von 200 bis 450&nbsp;ms bereits für den Empfang von Bodenstationen auf 869,525&nbsp;MHz: Ein einziges 868-MHz-Funkmodul reicht also aus, um direkten Verkehr und künftige Boden-Luft-Relais zu empfangen.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Quellen</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 27. November bis 5. Dezember 2026.
+      <span class="support">Die Fragen zu 25&nbsp;mW Sendeleistung, dem 500-mW-Band, LBT, der Belegung von 868&nbsp;MHz und der Sperrung von 978&nbsp;MHz.</span>
+    </li>
+    <li>
+      <strong>CEPT / ETSI</strong> &middot; ERC/REC 70-03 (Anhang&nbsp;1) sowie EN 300 220-1 / EN 300 220-2.
+      <span class="support">Die Grenzwerte für Band M (868,0 bis 868,6&nbsp;MHz, 25&nbsp;mW ERP, 1&nbsp;%), Band O (869,4 bis 869,65&nbsp;MHz, 500&nbsp;mW ERP, 10&nbsp;%) und die LBT/CCA-Parameter.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue&nbsp;2, Anhänge C und D.
+      <span class="support">Die Bänder M und O, die Zeitfenster von 200 bis 450&nbsp;ms und 450 bis 1000&nbsp;ms sowie der Kanalzugriff.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/en300220.md">EN-300-220-Tests</a>, <%= link_to_page "radio", label: "Funk-Leitfaden" %> und <%= link_to_page "ads-l/conformity", label: "Entwurf der Konformitätserklärung" %>.
+      <span class="support">Tests und Entwurf der Konformitätserklärung auf Englisch. Die Leistungsbilanz von 12,95&nbsp;dBm ERP, die CCA-Schwelle von &minus;78&nbsp;dBm und der gleitende 1-%-Zähler.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

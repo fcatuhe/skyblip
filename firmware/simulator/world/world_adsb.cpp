@@ -8,6 +8,7 @@ namespace skyblip::simulator {
 namespace {
 
 constexpr uint64_t kSquitterPeriodUs = 500000;
+constexpr uint64_t kModeSPeriodUs = 1000000;
 constexpr uint64_t kIdentificationPeriodUs = 5000000;
 constexpr uint64_t kStillPositionPeriodUs = 5000000;
 constexpr uint64_t kStillIdentificationPeriodUs = 10000000;
@@ -57,6 +58,22 @@ void Sky::squitter(const VirtualAircraft& aircraft, uint64_t from_us, uint64_t t
     const bool still = out.on_ground && aircraft.speed_mps <= 0;
     const uint8_t capability = out.on_ground ? kGroundCapability : kAirborneCapability;
     const int8_t level = out.aboard ? kAboardLevelDbm : kSquitterLevelDbm;
+
+    if (out.mode_s_only) {
+        const Due replies = due(from_us, to_us, kModeSPeriodUs, phase % kModeSPeriodUs);
+        const double hae_mm = datum.own_hae_mm + aircraft.up_m * 1000;
+        const double pressure_mm = hae_mm - datum.geoid_separation_mm + datum.pressure_offset_mm;
+        for (uint64_t reply = replies.first; reply < replies.end; reply++) {
+            const AdsbAir call = mode_s_air(adsb::all_call(aircraft.address, capability));
+            adsb_sent_++;
+            if (radio.receive_air(call.chips, sizeof(call.chips), level)) adsb_heard_++;
+            const AdsbAir alt =
+                mode_s_air(adsb::altitude_reply(aircraft.address, feet_of(pressure_mm)));
+            adsb_sent_++;
+            if (radio.receive_air(alt.chips, sizeof(alt.chips), level)) adsb_heard_++;
+        }
+        return;
+    }
 
     const uint64_t position_period_us = still ? kStillPositionPeriodUs : kSquitterPeriodUs;
     const Due positions = due(from_us, to_us, position_period_us, phase % position_period_us);

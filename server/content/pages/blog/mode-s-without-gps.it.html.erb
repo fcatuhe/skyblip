@@ -1,0 +1,94 @@
+---
+title: "Mode S senza GPS: cosa dice skyBlip Bravo"
+nav_title: Mode S senza GPS
+slug: blog/mode-s-senza-gps
+description: "Un transponder Mode S indica la quota, non la posizione. Perché skyBlip non stima la distanza e come Bravo filtra i falsi echi."
+published_on: "2026-12-13"
+parent: blog
+updated_on: "2026-12-13"
+card_diagram: mode_s_band
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 13 dicembre 2026</p>
+  <h1>Mode&nbsp;S senza GPS: cosa un ricevitore può e non può dirti</h1>
+  <p class="lede">La maggior parte degli aerei leggeri in Europa vola con un transponder Mode&nbsp;S, senza ADS-B Out. Dalla versione 0.8.3, skyBlip Bravo li rileva e il Go mostra quelli più vicini in quota. Sul Forum ULM ELA LSA e su Pilot und Flugzeug i piloti chiedono quanto valga davvero questa indicazione: perché non ci sono né direzione né distanza misurata, e come evitare i falsi echi? Ecco cosa contiene un segnale Mode&nbsp;S e le protezioni inserite nel firmware.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Cosa contiene una trama Mode&nbsp;S</h2>
+  <h3>Un indirizzo ICAO e un&rsquo;altitudine di pressione, mai coordinate GPS.</h3>
+  <p>Un transponder Mode&nbsp;S senza ADS-B non conosce la posizione dell&rsquo;aereo. Trasmette spontaneamente il proprio indirizzo ICAO a 24&nbsp;bit in un breve messaggio di chiamata (DF11) e risponde alle interrogazioni dei radar secondari con la propria altitudine di pressione (1013,25&nbsp;hPa, a passi di 25&nbsp;ft o 100&nbsp;ft, in DF4 e DF20). Nulla in queste trame dice se l&rsquo;aereo è davanti a te, dietro di te, a 1&nbsp;NM o a 12&nbsp;NM.</p>
+  <p>L&rsquo;unico dato utile per la prevenzione delle collisioni è quindi lo scarto di quota rispetto alla tua altitudine di pressione, misurata dal barometro del Go o del Bravo, come spieghiamo nel nostro <%= link_to_page "blog/altitude-references", label: "articolo su altitudini e barometro" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Perché skyBlip non stima la distanza</h2>
+  <h3>La potenza ricevuta varia troppo da un aereo all&rsquo;altro per dare una cifra affidabile.</h3>
+  <p>Alcuni ricevitori portatili provano a tradurre la potenza radio ricevuta (RSSI) in una distanza approssimativa. Abbiamo scelto di non mostrare una distanza inventata. Un transponder Mode&nbsp;S di aviazione generale trasmette intorno a 70-250&nbsp;W, un transponder di aereo di linea fino a 500&nbsp;W. L&rsquo;antenna sta sotto il ventre dell&rsquo;aereo, spesso schermata dalla fusoliera, dal motore o da un&rsquo;ala in virata, e la ricezione cambia ancora in base a dove appoggi il dispositivo in cabina.</p>
+  <p>Un segnale forte può arrivare da un aereo di linea potente a 15&nbsp;NM, mentre un segnale debole schermato da una cofanatura motore può arrivare da un aereo leggero a 1&nbsp;NM. Indicare «4&nbsp;NM» o «1&nbsp;NM» su questa base rischierebbe di rassicurare a torto. In modalità diagnostica Bravo registra il livello ricevuto accanto alle distanze note degli aerei ADS-B per studiare il fenomeno sul campo, ma in volo il Go non finge di conoscere la distanza di un bersaglio Mode&nbsp;S.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Quattro filtri contro gli aerei fantasma</h2>
+  <h3>Senza regole rigide, i 1090&nbsp;MHz fabbricherebbero bersagli inesistenti o mostrerebbero il tuo aereo.</h3>
+  <p>La decodifica passiva del Mode&nbsp;S ha diversi trabocchetti noti. Bravo applica quattro filtri prima di passare un bersaglio al Go o a un&rsquo;app:</p>
+  <ul>
+    <li><strong>Indirizzo verificato in chiaro prima di qualsiasi risposta di quota.</strong> Nelle risposte DF4 e DF20, l&rsquo;indirizzo ICAO è combinato con la somma di controllo CRC a 24&nbsp;bit. Un singolo errore di bit su un segnale rumoroso sembrerebbe quindi un nuovo indirizzo ICAO casuale. Bravo ammette un transponder solo dopo averne sentito l&rsquo;indirizzo in chiaro in uno squitter verificato (DF11 senza codice interrogatore o DF17 valido). Le risposte da indirizzi sconosciuti vengono scartate.</li>
+    <li><strong>Attesa di 5&nbsp;secondi.</strong> Un aereo con ADS-B risponde anche ai radar in Mode&nbsp;S. Bravo attende 5&nbsp;secondi dopo aver ammesso un transponder prima di segnalarlo come solo Mode&nbsp;S, così le sue trame ADS-B hanno il tempo di collocarlo sul radar. Appena un aeromobile dispone di una posizione (via ADS-B, ADS-L o FLARM sotto lo stesso indirizzo ICAO), scompare dai bersagli Mode&nbsp;S.</li>
+    <li><strong>Indirizzo del tuo aereo obbligatorio.</strong> Finché non configuri l&rsquo;indirizzo ICAO del tuo aereo, Bravo non esporta alcun transponder Mode&nbsp;S. Senza questa precauzione, il tuo transponder apparirebbe di continuo alla tua quota esatta. Vedi <%= link_to_page "blog/own-aircraft", label: "come nascondere il tuo aereo" %>.</li>
+    <li><strong>Fascia di &plusmn;2.000&nbsp;ft e cancellazione dopo 30&nbsp;secondi.</strong> Il Go conserva fino a 16 transponder Mode&nbsp;S per 30&nbsp;secondi dall&rsquo;ultima quota ricevuta e tiene solo quelli entro 610&nbsp;m (2.000&nbsp;ft) dalla tua altitudine di pressione, ordinati dal più vicino in verticale al più lontano.</li>
+  </ul>
+  <%= render "shared/mode_s_band" %>
+</section>
+
+<section>
+  <h2 class="kicker">Sullo schermo e nella tua app</h2>
+  <div class="feature">
+    <div>
+      <h3>Discreto sul radar, senza allarme sonoro e disattivabile con un&rsquo;impostazione.</h3>
+      <p>Sul radar del Go, i due transponder Mode&nbsp;S più vicini alla tua quota appaiono nell&rsquo;angolo in alto a destra accanto a una <span class="mono">S</span> riquadrata, con la freccia sopra, allo stesso livello o sotto, seguiti da un contatore <span class="mono">+N</span> se altri rientrano nella fascia di &plusmn;2.000&nbsp;ft. L&rsquo;impostazione <span class="mono">MODE S</span> nel menu <span class="mono">SETUP</span> permette di nasconderli sullo schermo del Go.</p>
+      <p>Un bersaglio Mode&nbsp;S senza posizione non attiva mai un allarme sonoro né una vibrazione sul Go o sul Bravo: senza distanza, un aereo 200&nbsp;ft più alto ma a 10&nbsp;NM farebbe suonare la cabina in continuazione. L&rsquo;indicazione nell&rsquo;angolo dello schermo ricorda però che un aereo non localizzato vola nella tua fascia di quota e invita a intensificare la vigilanza visiva.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radar-mode-s.png", alt: "La pagina radar del Go in Tango: in alto a destra, la S riquadrata seguita da un triangolo in su, uno in giù e +1, accanto ai due aeromobili posizionati nell'anello" %>
+      <figcaption>In alto a destra sul radar: i due Mode&nbsp;S più vicini in quota, più un terzo.</figcaption>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <p>Nell&rsquo;elenco <span class="mono">NEARBY</span>, questi transponder compaiono in cima sopra una linea tratteggiata, con il simbolo <span class="mono">S</span>, il loro indirizzo esadecimale (o il nominativo, se noto), due trattini al posto della distanza e lo scarto di quota in centinaia di piedi.</p>
+      <p>Verso le <%= link_to_page "navigation-apps", label: "app di navigazione" %> via Bluetooth, il Go (in un <%= link_to_page "skyblip-tango", label: "Tango" %>) o un Bravo da solo invia ogni secondo soltanto il transponder Mode&nbsp;S più vicino in quota, nel formato FLARM di bersaglio non direzionale (<span class="mono">$PFLAA</span> con sorgente&nbsp;6 e livello di allarme&nbsp;0). Secondo la convenzione PowerFLARM, il campo distanza riporta sempre 7.408&nbsp;m (4&nbsp;NM) e il campo est resta vuoto: quella cifra è una convenzione di protocollo, mai una distanza misurata. L&rsquo;aereo può trovarsi molto più vicino o molto più lontano.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "nearby-mode-s.png", alt: "La pagina NEARBY di un Tango: in alto le batterie di Go (93%) e Bravo (77%), poi tre transponder Mode S senza distanza (3C4B12 a +04, 3A0001 a -06, +1 MORE) sopra un aeromobile ADS-L e un ADS-B" %>
+      <figcaption>Nella pagina NEARBY, i bersagli Mode&nbsp;S restano separati dal traffico localizzato.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Fonti</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %> e <%= link_to_page "navigation-apps/developers", label: "What skyBlip sends to navigation apps" %>.
+      <span class="support">La visualizzazione sul Go, il limite di 610&nbsp;m e il formato NMEA per bersagli non direzionali.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; Codice sorgente (<a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/products/skyblip_bravo/transponders.cpp">transponders.cpp</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/core/traffic/bearingless.cpp">bearingless.cpp</a>) e <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/bravo.md">specifica di comportamento Bravo</a>.
+      <span class="support">In inglese. L&rsquo;ammissione su indirizzo verificato, l&rsquo;attesa di 5&nbsp;s, il requisito dell&rsquo;indirizzo proprio e la durata di 30&nbsp;s.</span>
+    </li>
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a> e <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, dicembre 2026.
+      <span class="support">I riscontri dei piloti sulla visualizzazione dei transponder Mode&nbsp;S senza posizione.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

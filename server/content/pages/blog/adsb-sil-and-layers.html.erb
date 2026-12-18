@@ -1,0 +1,92 @@
+---
+title: "SIL=0 vs SIL=3: what a transponder sees"
+nav_title: SIL=0 and SIL=3
+description: "What SIL=0 and SIL=3 mean, why a 1090ES transponder sees neither FLARM nor ADS-L, and how Europe's two traffic layers complement each other."
+published_on: "2026-12-18"
+parent: blog
+updated_on: "2026-12-18"
+card_diagram: two_layers
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 18 December 2026</p>
+  <h1>SIL=0, SIL=3 and what an ADS-B transponder does not see</h1>
+  <p class="lede">In a lively Pilotes Privés thread about ADS-B Out, one pilot asked the question many hesitate to ask: &ldquo;What is a SIL?&rdquo; Others wonder whether to spend &euro;5,000 to &euro;10,000 on a certified 1090ES transponder, or wait for US-style UAT. Understanding that small SIL field clarifies the whole architecture taking shape in Europe: two distinct layers that serve different roles.</p>
+</section>
+
+<section>
+  <h2 class="kicker">What SIL means</h2>
+  <h3>The Source Integrity Level measures trust in the GPS source, not its average accuracy.</h3>
+  <p>In ADS-B on 1090&nbsp;MHz, every aircraft broadcasts its GPS position along with quality indicators. The decisive one is <strong>SIL</strong> (<em>Source Integrity Level</em>), coded from 0 to&nbsp;3. It states the probability that the position source drifts outside its containment radius without warning the pilot or the system.</p>
+  <ul>
+    <li><strong>SIL=3</strong> means that probability is below 10<sup>&minus;7</sup> per flight hour. In practice, that requires a certified SBAS/WAAS GNSS receiver meeting ETSO-C145c or C146c, wired to the transponder under certified installation rules. That is what Europe requires for the ADS-B Out mandate on aircraft above 5,700&nbsp;kg or faster than 250&nbsp;kt.</li>
+    <li><strong>SIL=0</strong> means the GPS source is uncertified and offers no demonstrated integrity guarantee. That applies to a consumer GPS wired to a microlight transponder, a portable 1090&nbsp;MHz emitter such as SkyEcho, or an uncertified beacon.</li>
+  </ul>
+  <p>The anecdote raised on the forum is no joke: uncertified SIL=0 devices can transmit from airfield vehicles, glider winches or experimental beacons. Certified displays and air traffic control surveillance therefore filter those targets out. A light aircraft transmitting ADS-B at SIL=0 shows up on portable receivers and on Flightradar24, but stays invisible to certified radar/ADS-B air traffic control and to much of certified avionics.</p>
+</section>
+
+<section>
+  <h2 class="kicker">What a &euro;10,000 transponder buys</h2>
+  <h3>Even with certified ADS-B In and Out, all uncertified VFR traffic stays off the screen.</h3>
+  <p>For the owner of a certified aircraft replacing an ageing Mode&nbsp;C or Mode&nbsp;S transponder, moving to a 1090ES unit (such as a GTX&nbsp;335 for ADS-B Out, or a GTX&nbsp;345 for ADS-B In and Out) makes sense in controlled airspace and under IFR. A certified GPS wired to an ES transponder makes the aircraft visible at SIL=3 to airliners, to controllers where ADS-B surveillance is deployed, and to other aircraft carrying a 1090&nbsp;MHz receiver.</p>
+  <p>What that invoice does not solve is low-level VFR collision avoidance:</p>
+  <ul>
+    <li>A certified 1090ES transponder listens neither to 868&nbsp;MHz nor to mobile networks. It sees no FLARM glider, no FANET or OGN paraglider, no ADS-L microlight and no U-space drone.</li>
+    <li>A GTX&nbsp;335 provides ADS-B Out, not ADS-B In: it shows no traffic in the cockpit without an extra receiver.</li>
+    <li>Even a GTX&nbsp;345 with 1090&nbsp;MHz ADS-B In only receives 1090ES targets (plus, depending on the installation, traffic interrogated by a dedicated traffic system) and in Europe receives neither FIS-B weather nor TIS-B traffic relays as in the United States.</li>
+  </ul>
+  <p>IFR pilots themselves point out this limit in the thread: even in an aircraft with a &euro;10,000 certified panel, you still need a second box to see gliders, paragliders and microlights around an uncontrolled airfield or in the mountains.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Two layers in Europe</h2>
+  <h3>1090ES for IFR and controlled airspace, ADS-L on 868&nbsp;MHz for VFR and U-space.</h3>
+  <p>Many European pilots look across the Atlantic and wish for 978&nbsp;MHz UAT with its free TIS-B and FIS-B services. In Europe, the 978&nbsp;MHz band is blocked by other aeronautical and military uses in several major countries, and no continent-wide network of UAT ground stations is funded. Our <%= link_to_page "blog/why-ads-l", label: "post on why ADS-L was chosen" %> covers that gap in detail.</p>
+  <p>EASA therefore explicitly treats the sky as two complementary layers. In FAQ&nbsp;141884, the agency states that ADS-L provides no credit for IFR operations beyond situational awareness. Conversely, ADS-L on 868&nbsp;MHz is designed to be accessible without costly certification to everything flying in uncontrolled airspace and U-space: light aircraft, microlights, gliders, paragliders, balloons and drones.</p>
+  <%= render "shared/two_layers" %>
+  <p>In that landscape, the two layers do not compete. An aircraft flying in controlled airspace or IFR keeps its Mode&nbsp;S transponder (and, if desired, certified 1090ES ADS-B Out). For the VFR and U-space layer, a standalone box such as skyBlip Go adds ADS-L transmission and ADS-L/FLARM reception for &euro;68 of hardware, without touching the panel or maintenance programme. Paired with a Bravo to form a <%= link_to_page "skyblip-tango", label: "Tango" %>, it also brings 1090&nbsp;MHz targets (certified and uncertified alike) and Mode&nbsp;S transponder altitudes onto the same screen.</p>
+</section>
+
+<section>
+  <h2 class="kicker">And what about the ICAO address</h2>
+  <div class="feature">
+    <div>
+      <h3>One aircraft, one address across both layers.</h3>
+      <p>If your aircraft already carries a Mode&nbsp;S or ADS-B Out transponder, enter its six-character hexadecimal ICAO address in skyBlip Go (or let Bravo detect it on the ground). The Go then transmits ADS-L under that same ICAO address, as the ADS-L standard requires, and hides your own transponder. Any receiver listening to both layers, in flight or at a ground station, then merges the two signals into a single aircraft. See our post <%= link_to_page "blog/own-aircraft", label: "When the Go hears its own aircraft" %>.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-proposal.png", alt: "The Go screen on the ground proposing the aircraft ICAO address 3C4A21 heard by Bravo to save it with one press" %>
+      <figcaption>On the ground, Bravo picks up your transponder&rsquo;s ICAO address.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilotes Privés</strong> &middot; <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27796">ADSB out obligatoire&nbsp;!</a>, December 2026.
+      <span class="support">Discussions on SIL=0 and SIL=3, the cost of GTX&nbsp;335/345 installations and the limits of 1090ES ADS-B in VFR.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/faq/70547">FAQ 70547</a> (ETSO-C145c/C146c certified GNSS sources and CS-ACNS) and <a href="https://www.easa.europa.eu/en/faq/141884">FAQ 141884</a> (ADS-L framework outside IFR credit).
+      <span class="support">The regulatory separation between certified 1090ES ADS-B surveillance and ADS-L electronic conspicuity.</span>
+    </li>
+    <li>
+      <strong>EASA and EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case</a>, May 2026.
+      <span class="support">Coexistence of existing systems and consistent aircraft identification across multiple channels.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/why-ads-l", label: "Why ADS-L, when ADS-B and UAT already exist?" %> and <%= link_to_page "blog/who-sees-ads-l", label: "ADS-L: who sees you and what traffic can you see?" %>.
+      <span class="support">Band-by-band breakdown and the relative cost of certification.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

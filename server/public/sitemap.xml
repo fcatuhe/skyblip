@@ -34,7 +34,15 @@
   </url>
   <url>
     <loc>https://skyblip.eu/blog</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/blog/868-mhz-power-and-crowding</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/blog/adsb-sil-and-layers</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/adsl-bands</loc>
@@ -53,12 +61,20 @@
     <lastmod>2026-12-06</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/blog/altitude-references</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/blog/cable-mode</loc>
     <lastmod>2026-11-25</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/club-fleet</loc>
     <lastmod>2026-11-26</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/blog/connecting-nav-apps</loc>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/gps-to-tablet</loc>
@@ -71,6 +87,10 @@
   <url>
     <loc>https://skyblip.eu/blog/mit-license</loc>
     <lastmod>2026-11-27</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/blog/mode-s-without-gps</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/network-or-radio</loc>
@@ -91,6 +111,10 @@
   <url>
     <loc>https://skyblip.eu/blog/skyblip-softrf-stratux</loc>
     <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/blog/two-boxes-and-ble</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/who-sees-ads-l</loc>
@@ -138,7 +162,15 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/868-mhz-leistung-und-belegung</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/ads-b-sil-und-zwei-schichten</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/ads-l-einfach-erklaert</loc>
@@ -169,12 +201,24 @@
     <lastmod>2026-11-25</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/de/blog/hoehen-gps-barometer</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/de/blog/kabelmodus</loc>
     <lastmod>2026-11-25</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/mit-und-codepruefung</loc>
     <lastmod>2026-11-27</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/mode-s-ohne-gps</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/navigationsapp-verbinden</loc>
+    <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/netz-oder-funk</loc>
@@ -199,6 +243,10 @@
   <url>
     <loc>https://skyblip.eu/de/blog/wer-sieht-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/zwei-geraete-und-bluetooth</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/de/bravo</loc>
@@ -322,15 +370,35 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/868-mhz-potencia-y-congestion</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/ads-b-sil-y-dos-capas</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/ads-l-sencillo</loc>
     <lastmod>2026-11-30</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/es/blog/altitudes-gps-barometro</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/es/blog/bolsillo-o-instalado</loc>
     <lastmod>2026-11-26</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/conectar-app-navegacion</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/dos-cajas-y-bluetooth</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/estado-de-ads-l-2026-12</loc>
@@ -351,6 +419,10 @@
   <url>
     <loc>https://skyblip.eu/es/blog/licencia-mit</loc>
     <lastmod>2026-11-27</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/mode-s-sin-gps</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/modo-cable</loc>
@@ -506,11 +578,31 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/868-mhz-puissance-et-encombrement</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/ads-b-sil-et-deux-couches</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/ads-l-en-clair</loc>
     <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/altitudes-gps-barometre</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/connecter-application-navigation</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/deux-boitiers-et-bluetooth</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/etat-de-l-ads-l-2026-12</loc>
@@ -539,6 +631,10 @@
   <url>
     <loc>https://skyblip.eu/fr/blog/mode-cable</loc>
     <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/mode-s-sans-gps</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/poche-ou-installe</loc>
@@ -706,15 +802,35 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-18</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/868-mhz-potenza-e-affollamento</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/ads-b-sil-e-due-livelli</loc>
+    <lastmod>2026-12-18</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/ads-l-in-parole-semplici</loc>
     <lastmod>2026-11-30</lastmod>
   </url>
   <url>
+    <loc>https://skyblip.eu/it/blog/altitudini-gps-barometro</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
     <loc>https://skyblip.eu/it/blog/chi-vede-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/collegare-app-navigazione</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/due-dispositivi-e-bluetooth</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/flarm-e-ads-l</loc>
@@ -743,6 +859,10 @@
   <url>
     <loc>https://skyblip.eu/it/blog/modalita-cavo</loc>
     <lastmod>2026-11-25</lastmod>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/mode-s-senza-gps</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/perche-ads-l</loc>

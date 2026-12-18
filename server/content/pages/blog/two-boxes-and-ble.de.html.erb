@@ -1,0 +1,86 @@
+---
+title: "Warum skyBlip Go und Bravo trennt, ohne WLAN"
+nav_title: Zwei Geräte und BLE
+slug: blog/zwei-geraete-und-bluetooth
+description: "Warum ein einzelnes Funkmodul nicht 868 MHz und 1090 MHz zugleich empfängt und warum Bluetooth Low Energy 19 bis 50 Stunden Laufzeit bringt."
+published_on: "2026-12-17"
+parent: blog
+updated_on: "2026-12-17"
+card_diagram: battery_budget
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 17. Dezember 2026</p>
+  <h1>Warum Go und Bravo zwei Geräte sind, ohne WLAN</h1>
+  <p class="lede">Zwei Fragen tauchen im Forum ULM ELA LSA, auf ULforum.de und bei Pilot und Flugzeug regelmäßig auf: Warum braucht man zwei Geräte (einen Go und einen Bravo) für ADS-L und ADS-B zugleich, und warum bietet skyBlip kein WLAN für GDL&nbsp;90 an? Beide Antworten gehen auf dieselben Architekturentscheidungen zurück: extrem sparsame Serienhardware nutzen und weder ein Funkband noch die Akkulaufzeit opfern.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Ein Funkmodul kann nicht alles zugleich empfangen</h2>
+  <h3>868&nbsp;MHz und 1090&nbsp;MHz liegen zu weit auseinander und füllen jeweils die gesamte Sekunde.</h3>
+  <p>Der Go arbeitet mit einem Semtech-SX1262-Funkchip im 868-MHz-Band. Er teilt bereits jede volle Sekunde GPS-synchronisiert in vier Zeitfenster auf: 868,2&nbsp;MHz und 868,4&nbsp;MHz für ADS-L und FLARM Luft-Luft sowie 869,525&nbsp;MHz zwischen 210 und 440&nbsp;ms für künftige Bodenstationen. Die genaue Einteilung beschreibt unser <%= link_to_page "radio", label: "Funk-Leitfaden" %>.</p>
+  <p>ADS-B und Mode&nbsp;S arbeiten bei 1090&nbsp;MHz, also 222&nbsp;MHz höher, mit einer Pulsmodulation bei 1&nbsp;Mbit/s, die mit der 100-kbit/s-FSK auf 868&nbsp;MHz nichts gemein hat. Ein einzelner dedizierter Chip kann diese beiden Welten nicht gleichzeitig abhören. Dasselbe gilt für UAT auf 978&nbsp;MHz, wonach ein Pilot bei Pilot und Flugzeug fragte: Selbst wenn sich der LR2021-Chip im Bravo auf 978&nbsp;MHz abstimmen ließe, würde er währenddessen 1090&nbsp;MHz verpassen. Wer zwei Bänder durchgehend empfangen will, braucht zwei unabhängige Funkmodule.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Zwei Seriengeräte statt einer Sonderplatine</h2>
+  <h3>Zwei in Großserie gefertigte Geräte zu kombinieren hält den Preis niedrig und nutzt die Stärken beider.</h3>
+  <p>Um bei rund 68&nbsp;&euro; pro Gerät zu bleiben, stützt sich skyBlip auf Geräte, die bereits in großer Stückzahl für Meshtastic- und MeshCore-Netze gefertigt werden: den LilyGO T-Echo (und T-Echo Plus) für den Go sowie den Seeed SenseCAP MeshTracker&nbsp;X1 für den Bravo. Nach unserem Kenntnisstand vereint heute keine bezahlbare Serienplatine gleichzeitig ein leistungsfähiges 868-MHz-Funkmodul, ein 1090-MHz-Funkmodul, GPS, Barometer und ein sparsames Display.</p>
+  <%= render "shared/tango" %>
+  <p>Die Aufgabenteilung zwischen beiden Geräten folgt der Physik der Signale:</p>
+  <ul>
+    <li><strong>Der Go übernimmt die anspruchsvolle Arbeit auf 868&nbsp;MHz.</strong> Bei ADS-L und FLARM ist die Sendeleistung auf 25&nbsp;mW begrenzt. Die externe Antenne des T-Echo und sein etwas größeres Gehäuse liefern besseren GPS- und 868-MHz-Empfang und bieten zudem ein im direkten Sonnenlicht ablesbares E-Paper-Display zum Fliegen ohne Tablet.</li>
+    <li><strong>Der Bravo widmet sich 1090&nbsp;MHz.</strong> Zugelassene Transponder senden mit erheblicher Leistung (70 bis 500&nbsp;W). Selbst mit der internen Antenne des MeshTracker&nbsp;X1 auf dem Instrumentenbrett (oder auf einer Fensterbank, wo ein Pilot bei Pilot und Flugzeug 7&nbsp;NM an einem Reiseflugzeug maß) empfängt Bravo ADS-B-Verkehr über mehrere Dutzend Kilometer.</li>
+  </ul>
+  <p>Per Bluetooth verbunden bilden beide Geräte einen <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>. Sie passen in die Tasche, laufen über ihren eigenen Akku oder im <%= link_to_page "blog/cable-mode", label: "Kabelmodus am Hauptschalter" %> und führen ADS-L, FLARM, ADS-B und Mode&nbsp;S auf einem Display und in einer einzigen Navigations-App zusammen.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Warum Bluetooth Low Energy statt WLAN</h2>
+  <h3>Der Verzicht auf WLAN kostet GDL&nbsp;90, vervielfacht aber die Laufzeit um eine Größenordnung.</h3>
+  <p>Beide ausgewählten Platinen basieren auf dem Mikrocontroller Nordic nRF52840, der Bluetooth Low Energy (BLE) enthält, aber kein WLAN-Modul. Das ist kein Versehen: Eine WLAN-Verbindung verbraucht ein Vielfaches an Strom gegenüber BLE und zwingt das Tablet oft in ein WLAN ohne Internetzugang.</p>
+  <p>Die auf dem Prüfstand gemessene und von Piloten bestätigte Akkulaufzeit zeigt, was diese Sparsamkeit bringt:</p>
+  <ul>
+    <li><strong>skyBlip Go</strong> (Akku 850&nbsp;mAh): 19&nbsp;Stunden am Boden per BLE mit einem Bravo verbunden, was im Flug mit einer Aussendung pro Sekunde rund 18&nbsp;h&nbsp;50 entspricht.</li>
+    <li><strong>skyBlip Go+</strong> (Akku 2.400&nbsp;mAh): 49&nbsp;h&nbsp;59 auf dem Prüfstand. Ein Pilot auf ULforum.de hat gerade ebenfalls fast 50&nbsp;Stunden am Fenster mit aktivem GPS-Fix und laufendem Display gemessen.</li>
+    <li><strong>skyBlip Bravo</strong> (Akku 1.100&nbsp;mAh): 31&nbsp;h&nbsp;52 verbunden mit einem Go+ bei laufendem ADS-B-Empfang.</li>
+  </ul>
+  <%= render "shared/battery_budget" %>
+  <p>Zusammen verbrauchen ein Go und ein Bravo etwa 0,3&nbsp;W. Zum Vergleich: Unser <%= link_to_page "blog/sdr-or-radio", label: "Vergleich zwischen SDR und dedizierten Funkchips" %> (auf Englisch) beziffert einen Dualband-Stratux auf rund 4,6&nbsp;W, also etwa das Fünfzehnfache. Die Kehrseite liegt offen auf dem Tisch: Ohne WLAN sendet skyBlip kein GDL&nbsp;90. Er liefert Verkehr als NMEA FLARM über BLE, was die meisten europäischen Apps verstehen, ForeFlight jedoch nicht.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Und ein Gerät ohne Display für ADS-L?</h2>
+  <h3>Eine Idee für später, aber nicht als Ersatz für 1090&nbsp;MHz im selben Gerät.</h3>
+  <p>Mehrere Piloten in Trikes oder engen Tandem-Zweisitzern haben gefragt, ob der Bravo künftig ohne Display ADS-L senden und empfangen könnte, eventuell mit abgesetzter Antenne. Gleichzeitig ADS-L und ADS-B kann der MeshTracker&nbsp;X1 aus dem oben genannten Grund eines einzigen Funkmoduls nie leisten. Ihn ausschließlich für ADS-L zu nutzen würde zudem Messungen seiner Funkkette und internen Antenne für die EASA-Konformität erfordern. Bis dahin ist ein Go kaum größer als der Bravo und lässt sich überall mit nach oben gerichteter Antenne platzieren, wenn Sie den Verkehr auf dem Tablet verfolgen. Eine Einbaulösung für das Instrumentenbrett mit Außenantenne gehört zu den Zielen von <%= link_to_page "roadmap", label: "skyBlip Panel" %>.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Quellen</h2>
+  <ul class="sources">
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip&nbsp;: l'ADS-L sur du matériel à 68&nbsp;&euro;</a>, Dezember 2026.
+      <span class="support">Die Fragen zu den Rollen von Go und Bravo sowie die Idee eines einzelnen Geräts ohne Display.</span>
+    </li>
+    <li>
+      <strong>ULforum.de</strong> &middot; <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/11270_ads-l-auf-hardware-ab-68-eur-open-source-feedback-willkommen/seite-2.html#post_176106">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 16. Dezember 2026.
+      <span class="support">Der unabhängige Laufzeittest von fast 50&nbsp;Stunden auf einem Go+ und die Frage zu GDL&nbsp;90.</span>
+    </li>
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, Dezember 2026.
+      <span class="support">Die Beiträge zum ADS-B-Empfang des Bravo (7&nbsp;NM auf der Fensterbank) und zu 978&nbsp;MHz UAT.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-11-26-power-run-E68BD9.md">Go-Messung</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-10-15-power-run-0B1B2C.md">Go+-Messung</a> und <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-12-02-power-run-D582.md">Bravo-Messung</a>.
+      <span class="support">Auf Englisch. Die vollständigen Laufzeitmessungen auf dem Prüfstand.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

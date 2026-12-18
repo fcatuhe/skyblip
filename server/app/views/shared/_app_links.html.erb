@@ -1,0 +1,78 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<figure id="app-links" class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "588 260" %>" role="img" aria-labelledby="app-links-title app-links-description">
+    <title id="app-links-title"><%= t "app_links.title" %></title>
+    <desc id="app-links-description"><%= t "app_links.description" %></desc>
+    <defs>
+      <% %w[receive link].each do |kind| %>
+        <marker id="app-links-<%= kind %>" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+          <path class="diagram-head diagram-head--<%= kind %>" d="M0,1 L10,5 L0,9 z"/>
+        </marker>
+      <% end %>
+    </defs>
+
+    <% if compact %>
+      <rect class="diagram-device" x="4" y="8" width="80" height="58" rx="8"/>
+      <text class="diagram-brand" x="44" y="31">skyBlip</text>
+      <text class="diagram-note diagram-note--strong" x="44" y="49">Go / Tango</text>
+
+      <text class="diagram-label" x="117" y="30">BLE</text>
+      <line class="diagram-receive" x1="86" y1="37" x2="148" y2="37" marker-end="url(#app-links-receive)"/>
+      <text class="diagram-note" x="117" y="51">NMEA</text>
+
+      <rect class="diagram-device" x="150" y="8" width="126" height="58" rx="8"/>
+      <text class="diagram-note diagram-note--strong" x="213" y="25"><%= t "app_links.ble_apps" %></text>
+      <text class="diagram-note" x="213" y="41">SkyDemon</text>
+      <text class="diagram-note" x="213" y="56">SDVFR · EasyVFR</text>
+
+      <line class="diagram-link" x1="44" y1="68" x2="44" y2="88" marker-end="url(#app-links-link)"/>
+
+      <rect class="diagram-window diagram-window--quiet" x="4" y="90" width="104" height="44" rx="8"/>
+      <text class="diagram-note diagram-note--strong" x="56" y="108">$PDSL</text>
+      <text class="diagram-note" x="56" y="124"><%= t "app_links.proposed" %></text>
+
+      <rect class="diagram-track" x="120" y="90" width="156" height="44" rx="8"/>
+      <circle class="diagram-dot diagram-dot--missed" cx="136" cy="112" r="7"/>
+      <path class="diagram-dot-cross" d="M132,108 L140,116 M140,108 L132,116"/>
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="152" y="108">Wi-Fi / GDL 90</text>
+      <text class="diagram-note diagram-note--start diagram-note--missed" x="152" y="124"><%= t "app_links.not_linked" %></text>
+    <% else %>
+      <rect class="diagram-device" x="4" y="28" width="144" height="144" rx="8"/>
+      <text class="diagram-brand" x="76" y="48">skyBlip</text>
+      <text class="diagram-phone" x="76" y="67">Go / Tango</text>
+      <text class="diagram-label" x="76" y="94">BLE</text>
+      <text class="diagram-note" x="76" y="109"><%= t "app_links.no_os_pairing" %></text>
+      <text class="diagram-note diagram-note--strong" x="76" y="138"><%= t "app_links.max_connections" %></text>
+      <text class="diagram-note" x="76" y="154"><%= t "app_links.connections_detail" %></text>
+
+      <line class="diagram-receive" x1="150" y1="63" x2="170" y2="63" marker-end="url(#app-links-receive)"/>
+      <line class="diagram-link" x1="150" y1="152" x2="170" y2="152" marker-end="url(#app-links-link)"/>
+
+      <rect class="diagram-window" x="172" y="18" width="224" height="90" rx="8"/>
+      <text class="diagram-label" x="284" y="38"><%= t "app_links.nmea_default" %></text>
+      <text class="diagram-note" x="284" y="55">Nordic UART · HM-10</text>
+      <text class="diagram-screen" x="284" y="77">$PFLAU $PFLAA</text>
+      <text class="diagram-screen" x="284" y="94">$PGRMZ $GPGSA</text>
+
+      <rect class="diagram-window diagram-window--quiet" x="172" y="122" width="224" height="60" rx="8"/>
+      <text class="diagram-note diagram-note--strong" x="284" y="145"><%= t "app_links.pdsl_title" %></text>
+      <text class="diagram-note" x="284" y="165"><%= t "app_links.pdsl_fields" %></text>
+
+      <line class="diagram-receive" x1="398" y1="63" x2="416" y2="63" marker-end="url(#app-links-receive)"/>
+
+      <rect class="diagram-device" x="418" y="18" width="166" height="126" rx="8"/>
+      <text class="diagram-phone" x="501" y="40"><%= t "app_links.ble_apps" %></text>
+      <text class="diagram-note" x="501" y="63">SkyDemon · EasyVFR 4</text>
+      <text class="diagram-note" x="501" y="81">SDVFR Next · VFRnav</text>
+      <text class="diagram-note" x="501" y="99">XCSoar · LK8000</text>
+      <text class="diagram-note diagram-note--transmit" x="501" y="128"><%= t "app_links.connect_in_app" %></text>
+
+      <rect class="diagram-track" x="172" y="200" width="412" height="48" rx="8"/>
+      <circle class="diagram-dot diagram-dot--missed" cx="190" cy="224" r="7"/>
+      <path class="diagram-dot-cross" d="M186,220 L194,228 M194,220 L186,228"/>
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="208" y="219"><%= t "app_links.wifi_only" %></text>
+      <text class="diagram-note diagram-note--end diagram-note--missed" x="572" y="219"><%= t "app_links.no_ble" %></text>
+      <text class="diagram-note diagram-note--start" x="208" y="236">ForeFlight, Air Nav Pro, Airmate</text>
+    <% end %>
+  </svg>
+</figure>

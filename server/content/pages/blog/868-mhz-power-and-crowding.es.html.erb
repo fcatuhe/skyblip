@@ -1,0 +1,95 @@
+---
+title: "¿868 MHz saturado y 25 mW insuficiente?"
+nav_title: 868 MHz y 25 mW
+slug: blog/868-mhz-potencia-y-congestion
+description: "Llaves de coche, límite de 25 mW y banda de 500 mW: por qué 868 MHz funciona en vuelo para ADS-L y cómo cumple skyBlip EN 300 220."
+published_on: "2026-12-09"
+parent: blog
+updated_on: "2026-12-09"
+card_diagram: srd860_bands
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 9 de diciembre de 2026</p>
+  <h1>¿868&nbsp;MHz saturado y 25&nbsp;mW insuficiente?</h1>
+  <p class="lede">En Pilot und Flugzeug vuelven dos objeciones en cuanto se habla de ADS-L en 868&nbsp;MHz. La primera: 25&nbsp;mW parecen pocos, así que ¿por qué EASA no eligió la subbanda de 500&nbsp;mW? La segunda: 868&nbsp;MHz es una banda sin licencia donde transmiten llaves de coche, mandos de garaje y sensores LoRa. Ambas observaciones son razonables en tierra. En vuelo, la física de la radio y la normativa europea cuentan otra historia.</p>
+</section>
+
+<section>
+  <h2 class="kicker">25&nbsp;mW en vuelo, no a ras de suelo</h2>
+  <h3>En línea de vista aire-aire, 25&nbsp;mW alcanzan varios kilómetros.</h3>
+  <p>En Europa, la subbanda M (de 868,0 a 868,6&nbsp;MHz), regulada por la recomendación CEPT ERC/REC 70-03 y la norma ETSI EN 300 220-2, limita la potencia radiada a <strong>25&nbsp;mW p.r.a.</strong> (14&nbsp;dBm). En skyBlip Go, el chip SX1262 está configurado a 14&nbsp;dBm de salida, lo que da unos 12,95&nbsp;dBm p.r.a. (unos 19,7&nbsp;mW) al contar el cable y la antena de 1,6&nbsp;dBi, justo por debajo del límite legal.</p>
+  <p>En tierra, entre edificios, árboles y relieve, 25&nbsp;mW parecen modestos. En vuelo, entre dos aeronaves en línea de vista sin obstáculos, el balance de enlace es muy distinto. FLARM usa exactamente esta misma banda y este mismo nivel de potencia desde hace más de veinte años en decenas de miles de planeadores, con alcances habituales de varios kilómetros, muy por encima del anillo de avisos de 3&nbsp;km del Go.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Llaves de coche y sensores en tierra</h2>
+  <div class="feature">
+    <div>
+      <h3>La distancia, la atenuación en tierra y el ciclo de trabajo del 1&nbsp;% protegen el aire.</h3>
+      <p>Sí, millones de dispositivos cotidianos comparten la banda de 868&nbsp;MHz sin licencia. En vuelo, tres factores limitan mucho su interferencia:</p>
+      <ul>
+        <li><strong>Esos emisores son débiles y están enterrados en tierra.</strong> Una llave de coche, un sensor meteorológico o un mando de garaje suele emitir unos pocos milivatios, dentro de un edificio, en un bolsillo o tras muros, con una antena diminuta. A 500 o 1000&nbsp;m sobre el terreno, su señal llega muy atenuada frente a una aeronave en línea de vista a 2&nbsp;km.</li>
+        <li><strong>El ciclo de trabajo limita cada dispositivo al 1&nbsp;%.</strong> La banda M solo permite transmitir durante 36&nbsp;segundos por hora como máximo. Un skyBlip Go emite tramas de 4,64&nbsp;ms (contadas como 5&nbsp;ms), es decir, alrededor del 0,6&nbsp;% del tiempo en vuelo y el 0,15&nbsp;% en tierra. Un contador deslizante de 60&nbsp;minutos en el firmware impide superar el 1&nbsp;%.</li>
+        <li><strong>El instante de transmisión cambia cada segundo.</strong> El Go recalcula cada segundo el milisegundo de inicio de su trama y alterna entre 868,2 (<span class="mono">M0</span>) y 868,4&nbsp;MHz (<span class="mono">M1</span>). Si ocurre una colisión radio en un segundo concreto, la siguiente trama sale en otro momento y en el otro canal.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "El registro de radio del Go mostrando BAND -110 dBm, PPS LOCK y la alternancia de emisiones y recepciones en los canales M0 y M1" %>
+      <figcaption>Alternancia M0/M1 y ruido de fondo de la banda en el registro de radio.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Por qué no 500&nbsp;mW en aire-aire</h2>
+  <h3>La banda O de 500&nbsp;mW existe en ADS-L, pero sirve para enlaces tierra-aire y no comparte los canales de FLARM.</h3>
+  <p>ERC/REC 70-03 incluye una subbanda más potente justo al lado: la banda O, de 869,4 a 869,65&nbsp;MHz, autorizada hasta <strong>500&nbsp;mW p.r.a.</strong> con un ciclo de trabajo del 10&nbsp;%. EASA no la olvidó: la norma ADS-L 4 SRD-860 la emplea en 869,525&nbsp;MHz, sobre todo para estaciones terrestres (enlace ascendente de tráfico e información de vuelo) y ciertos emisores dedicados.</p>
+  <%= render "shared/srd860_bands" %>
+  <p>¿Por qué mantener las emisiones aire-aire del Go en la banda M de 25&nbsp;mW y no en la banda O de 500&nbsp;mW? Por dos motivos concretos. Primero, los canales de 868,2 y 868,4&nbsp;MHz son los que ya usan los planeadores con FLARM: seguir en la banda M permite al Go escuchar FLARM y ADS-L a la vez, y prepara la interoperabilidad aire-aire que busca el <%= link_to_page "blog/adsl-interoperability", label: "Issue 3 de ADS-L" %>. Segundo, en un cielo concurrido, multiplicar por veinte la potencia de emisión de todas las aeronaves aumentaría el radio en el que se interfieren entre sí.</p>
+  <div class="feature feature--reverse">
+    <div>
+      <p>En cuanto al acceso cortés al canal (<em>Listen Before Talk</em>, LBT), no bloquea la alerta de tráfico cuando está bien dimensionado: antes de cada transmisión de 5&nbsp;ms, el Go escucha el canal durante 200&nbsp;&mu;s (por encima del mínimo de 160&nbsp;&mu;s de EN 300 220-1). Si el nivel supera el umbral de canal ocupado (&minus;78&nbsp;dBm en el chip), retrasa el envío entre 15 y 250&nbsp;ms dentro de la misma ventana, en lugar de pisar a un vecino. La página de autocomprobación verifica este control de escucha (<span class="mono">CCA OK</span>) nada más encender el equipo.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "La página de autocomprobación del Go mostrando RADIO SX1262 CCA OK PASS, GNSS L76K 2 HZ PASS y BARO BME280 76 PASS" %>
+      <figcaption>La autocomprobación verifica el control de escucha antes de emitir (CCA).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Y por qué no UAT en 978&nbsp;MHz</h2>
+  <h3>Libre en Estados Unidos, bloqueado en varios países europeos.</h3>
+  <p>En el mismo hilo de Pilot und Flugzeug, un piloto recordó la razón práctica: la banda de 978&nbsp;MHz del UAT estadounidense sigue bloqueada por usos militares y de radionavegación en varios grandes países europeos, lo que limita las pruebas a unas pocas iniciativas locales. La banda SRD de 868&nbsp;MHz, en cambio, está abierta en toda Europa sin licencia individual de estación. Además, el reparto del segundo en ADS-L reserva ya el tramo de 200 a 450&nbsp;ms para escuchar las estaciones terrestres en 869,525&nbsp;MHz: una sola radio de 868&nbsp;MHz basta para recibir tanto el tráfico directo como los futuros relés tierra-aire.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Fuentes</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 27 de noviembre al 5 de diciembre de 2026.
+      <span class="support">Las preguntas sobre la potencia de 25&nbsp;mW, la banda de 500&nbsp;mW, el LBT, la congestión en 868&nbsp;MHz y el bloqueo de 978&nbsp;MHz.</span>
+    </li>
+    <li>
+      <strong>CEPT / ETSI</strong> &middot; ERC/REC 70-03 (anexo&nbsp;1) y EN 300 220-1 / EN 300 220-2.
+      <span class="support">Los límites de la banda M (868,0 a 868,6&nbsp;MHz, 25&nbsp;mW p.r.a., 1&nbsp;%), de la banda O (869,4 a 869,65&nbsp;MHz, 500&nbsp;mW p.r.a., 10&nbsp;%) y los parámetros LBT/CCA.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue&nbsp;2, anexos C y D.
+      <span class="support">Las bandas M y O, los intervalos de 200 a 450&nbsp;ms y de 450 a 1000&nbsp;ms, y el acceso al canal.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/en300220.md">Pruebas EN 300 220</a>, <%= link_to_page "radio", label: "guía de radio" %> y <%= link_to_page "ads-l/conformity", label: "borrador de declaración de conformidad" %>.
+      <span class="support">En inglés para las pruebas y el borrador de declaración. El balance de 12,95&nbsp;dBm p.r.a., el umbral CCA de &minus;78&nbsp;dBm y el seguimiento deslizante del ciclo del 1&nbsp;%.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

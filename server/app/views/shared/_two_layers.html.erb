@@ -1,0 +1,88 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<figure id="two-layers" class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "520 272" %>" role="img" aria-labelledby="two-layers-title two-layers-description">
+    <title id="two-layers-title"><%= t "two_layers.title" %></title>
+    <desc id="two-layers-description"><%= t "two_layers.description" %></desc>
+    <defs>
+      <% %w[receive transmit].each do |kind| %>
+        <marker id="two-layers-<%= kind %>" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+          <path class="diagram-head diagram-head--<%= kind %>" d="M0,1 L10,5 L0,9 z"/>
+        </marker>
+      <% end %>
+    </defs>
+
+    <% if compact %>
+      <rect class="diagram-band--o" x="4" y="6" width="182" height="62" rx="6"/>
+      <text class="diagram-label diagram-label--start" x="12" y="21"><%= t "two_layers.band_1090_short" %></text>
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="12" y="41"><%= t "two_layers.sil3_short" %></text>
+      <line class="diagram-receive" x1="54" y1="37" x2="202" y2="37" marker-end="url(#two-layers-receive)"/>
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="12" y="59"><%= t "two_layers.sil0_short" %></text>
+      <line class="diagram-receive" x1="54" y1="55" x2="202" y2="55" marker-end="url(#two-layers-receive)"/>
+
+      <rect class="diagram-band--m" x="4" y="76" width="182" height="58" rx="6"/>
+      <text class="diagram-label diagram-label--start diagram-label--transmit" x="12" y="92"><%= t "two_layers.band_868_short" %></text>
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="12" y="118"><%= t "two_layers.adsl_flarm" %></text>
+      <line class="diagram-receive" x1="114" y1="110" x2="202" y2="110" marker-end="url(#two-layers-receive)"/>
+      <line class="diagram-transmit" x1="204" y1="120" x2="116" y2="120" marker-end="url(#two-layers-transmit)"/>
+
+      <rect class="diagram-device" x="204" y="10" width="72" height="120" rx="8"/>
+      <text class="diagram-phone" x="240" y="34">Tango</text>
+      <text class="diagram-note" x="240" y="54">1090</text>
+      <line class="diagram-row-rule" x1="212" y1="72" x2="268" y2="72"/>
+      <text class="diagram-note diagram-note--transmit" x="240" y="98">868</text>
+      <text class="diagram-note diagram-note--transmit" x="240" y="116"><%= t "two_layers.tx_adsl" %></text>
+    <% else %>
+      <rect class="diagram-band--o" x="8" y="16" width="380" height="116" rx="8"/>
+      <text class="diagram-label diagram-label--start" x="18" y="29"><%= t "two_layers.band_1090" %></text>
+
+      <rect class="diagram-track" x="16" y="44" width="158" height="34" rx="6"/>
+      <text class="diagram-note diagram-note--strong" x="95" y="58"><%= t "two_layers.sil3" %></text>
+      <text class="diagram-note" x="95" y="72"><%= t "two_layers.sil3_note" %></text>
+
+      <rect class="diagram-device diagram-device--quiet" x="226" y="44" width="120" height="34" rx="6"/>
+      <text class="diagram-note diagram-note--strong" x="286" y="58"><%= t "two_layers.atc_tcas" %></text>
+      <text class="diagram-note" x="286" y="72"><%= t "two_layers.gtx" %></text>
+
+      <line class="diagram-receive" x1="174" y1="61" x2="224" y2="61" marker-end="url(#two-layers-receive)"/>
+      <circle class="diagram-dot--flarm" cx="196" cy="61" r="2.5"/>
+      <path class="diagram-receive" fill="none" d="M196,61 V38 H368 V61 H400" marker-end="url(#two-layers-receive)"/>
+
+      <rect class="diagram-track" x="16" y="92" width="158" height="34" rx="6"/>
+      <text class="diagram-note diagram-note--strong" x="95" y="106"><%= t "two_layers.sil0" %></text>
+      <text class="diagram-note" x="95" y="120"><%= t "two_layers.sil0_note" %></text>
+
+      <line class="diagram-receive" x1="174" y1="109" x2="400" y2="109" marker-end="url(#two-layers-receive)"/>
+      <line class="diagram-link" x1="286" y1="109" x2="286" y2="100"/>
+      <circle class="diagram-dot--missed" cx="286" cy="93" r="7"/>
+      <path class="diagram-dot-cross" d="M282,89 L290,97 M290,89 L282,97"/>
+      <text class="diagram-note diagram-note--start diagram-note--missed" x="298" y="97"><%= t "two_layers.ignored" %></text>
+
+      <rect class="diagram-band--m" x="8" y="148" width="380" height="96" rx="8"/>
+      <text class="diagram-label diagram-label--start diagram-label--transmit" x="18" y="162"><%= t "two_layers.band_868" %></text>
+
+      <rect class="diagram-device diagram-device--quiet" x="226" y="168" width="120" height="22" rx="6"/>
+      <text class="diagram-note diagram-note--strong" x="286" y="183"><%= t "two_layers.gtx" %></text>
+
+      <rect class="diagram-track" x="16" y="203" width="158" height="34" rx="6"/>
+      <text class="diagram-note diagram-note--strong" x="95" y="217"><%= t "two_layers.adsl_flarm" %></text>
+      <text class="diagram-note" x="95" y="231"><%= t "two_layers.adsl_flarm_note" %></text>
+
+      <line class="diagram-receive" x1="174" y1="217" x2="400" y2="217" marker-end="url(#two-layers-receive)"/>
+      <line class="diagram-transmit" x1="402" y1="226" x2="176" y2="226" marker-end="url(#two-layers-transmit)"/>
+      <line class="diagram-link" x1="246" y1="217" x2="246" y2="210"/>
+      <circle class="diagram-dot--missed" cx="246" cy="203" r="7"/>
+      <path class="diagram-dot-cross" d="M242,199 L250,207 M250,199 L242,207"/>
+      <text class="diagram-note diagram-note--start diagram-note--missed" x="258" y="207"><%= t "two_layers.no_868" %></text>
+
+      <rect class="diagram-device" x="402" y="38" width="110" height="198" rx="8"/>
+      <text class="diagram-brand" x="457" y="58">skyBlip</text>
+      <text class="diagram-name" x="457" y="79">Tango</text>
+      <text class="diagram-note" x="457" y="112"><%= t "two_layers.bravo_1090" %></text>
+      <line class="diagram-row-rule" x1="412" y1="140" x2="502" y2="140"/>
+      <text class="diagram-note diagram-note--transmit" x="457" y="180"><%= t "two_layers.go_868" %></text>
+      <text class="diagram-note diagram-note--transmit" x="457" y="198"><%= t "two_layers.tx_adsl" %></text>
+
+      <text class="diagram-note" x="260" y="264"><%= t "two_layers.same_icao" %></text>
+    <% end %>
+  </svg>
+</figure>

@@ -1,0 +1,99 @@
+---
+title: "Tráfico en tu app: BLE, NMEA y GDL 90"
+nav_title: App y Bluetooth
+slug: blog/conectar-app-navegacion
+description: "Por qué skyBlip no se empareja en ajustes Bluetooth, qué corrigió v0.8.4 para SkyDemon, por qué $PDSL y los riesgos de los flujos dobles."
+published_on: "2026-12-15"
+parent: blog
+updated_on: "2026-12-15"
+card_diagram: app_links
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 15 de diciembre de 2026</p>
+  <h1>Conectar un receptor de tráfico a tu aplicación de navegación</h1>
+  <p class="lede">Estas dos últimas semanas, la mayoría de las preguntas prácticas recibidas en Pilot und Flugzeug, Pilotes Privés, Forum ULM ELA LSA y por correo trataban sobre el enlace entre el receptor de tráfico y la tableta: un iPad que no ve el Go en los ajustes de Bluetooth, SkyDemon que esperaba sentencias NMEA concretas, SDVFR Next buscando el protocolo adecuado o dos flujos de tráfico que se bloquean entre sí. Aquí explicamos por qué ocurren estos roces y cómo los resuelve skyBlip.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Bluetooth sin emparejamiento del sistema</h2>
+  <div class="feature">
+    <div>
+      <h3>No busques el Go en los ajustes Bluetooth del iPad o del móvil.</h3>
+      <p>Es el tropiezo número uno que cuentan los pilotos al recibir su equipo: abren los ajustes Bluetooth de iOS o Android, no ven el Go o no logran emparejarlo, y piensan que el Bluetooth está averiado. En realidad, skyBlip usa <strong>Bluetooth Low Energy (BLE) sin emparejamiento ni código PIN</strong>. La conexión se hace directamente <em>dentro</em> de la aplicación de navegación (o en Briefing desde el navegador).</p>
+      <p>Es una decisión deliberada. El emparejamiento BLE cifra el enlace a nivel de sistema, lo que dispara un fallo conocido de Web Bluetooth en Windows y rompería la instalación y la configuración desde el navegador. La seguridad se resuelve de otro modo: las actualizaciones están firmadas criptográficamente, los ajustes quedan bloqueados en vuelo y cualquier cambio sensible desde un navegador nuevo exige una confirmación física en el equipo.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "confirm.png", alt: "La pantalla de confirmación física en el Go: SETTINGS, CALLSIGN S-BLIP, CANCELS IN 26 S y los botones ACCEPT y CANCEL" %>
+      <figcaption>Sin emparejamiento del sistema, cada ajuste sensible se confirma con el botón.</figcaption>
+    </figure>
+  </div>
+  <p>Tanto el Go como el Bravo envían el mismo flujo NMEA por los dos servicios serie BLE que buscan las aplicaciones: <strong>Nordic UART</strong> (usado por XCSoar o Enroute) y <strong>HM-10</strong> (<span class="mono">FFE0/FFE1</span>, usado por SkyDemon, LK8000 y PowerFLARM). Un Go acepta hasta tres conexiones simultáneas, de las que quedan dos libres para tus aplicaciones cuando un Bravo ocupa la tercera en un <%= link_to_page "skyblip-tango", label: "Tango" %>. Consulta la guía <%= link_to_page "phone", label: "Muestra el tráfico en tu móvil" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">NMEA FLARM por BLE o GDL&nbsp;90 por Wi-Fi</h2>
+  <h3>Dos familias de enlaces, y por qué no todas las aplicaciones leen ambas.</h3>
+  <p>En cabina dominan dos formas de enviar el tráfico a una tableta:</p>
+  <ul>
+    <li><strong>GDL&nbsp;90 por Wi-Fi (UDP).</strong> Es el enlace de los Stratux, Sentry, SkyEcho o de nuevas pasarelas de red como Bridge90 (presentada en ULforum.de). Lo leen ForeFlight, SkyDemon, SDVFR Next o EasyVFR, pero obliga a usar un módulo Wi-Fi de alto consumo y suele ocupar el Wi-Fi de la tableta.</li>
+    <li><strong>NMEA FLARM por Bluetooth Low Energy.</strong> Es el enlace de los equipos de bajo consumo sin Wi-Fi, incluidos skyBlip Go y Bravo. Envía cada segundo la posición propia (<span class="mono">$GPRMC</span>, <span class="mono">$GPGGA</span>, <span class="mono">$GPGSA</span>), la altitud de presión (<span class="mono">$PGRMZ</span>), la batería y el vario (<span class="mono">$LK8EX1</span>), luego hasta diez objetivos (<span class="mono">$PFLAU</span>, <span class="mono">$PFLAA</span>) y como máximo un objetivo Modo&nbsp;S sin posición.</li>
+  </ul>
+  <%= render "shared/app_links" %>
+  <p>La <%= link_to_page "navigation-apps", label: "tabla de aplicaciones compatibles" %> resume lo que funciona hoy: SkyDemon, EasyVFR&nbsp;4, SDVFR Next, VFRnav, XCSoar y LK8000 leen el flujo BLE, mientras que ForeFlight, Air Navigation Pro, Airmate y Helios Horizon solo aceptan Wi-Fi. Nota también para quienes habían instalado SoftRF en un MeshTracker&nbsp;X1 antes de pasar a skyBlip Bravo: el antiguo cargador de arranque de SoftRF puede bloquear la actualización y dejar el equipo con su nombre Bluetooth anterior hasta reinstalar el cargador original de Seeed.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Qué corrigió la versión 0.8.4 para SkyDemon</h2>
+  <h3>Cada aplicación lee NMEA con sus propias exigencias.</h3>
+  <p>A principios de diciembre, varios pilotos vieron que SkyDemon se conectaba al Go pero rechazaba mostrar el tráfico. El soporte de SkyDemon indicó que no veía ninguna altitud barométrica utilizable en el flujo. Dos detalles técnicos explicaban ese rechazo:</p>
+  <ul>
+    <li>En <span class="mono">$PGRMZ</span>, skyBlip enviaba el código <span class="mono">3</span> (altitud GPS según Garmin) en lugar del código <span class="mono">2</span> (altitud barométrica de usuario) que envía un FLARM.</li>
+    <li>skyBlip no enviaba la sentencia <span class="mono">$GPGSA</span> (que indica una posición 3D y los índices PDOP/HDOP/VDOP) tras <span class="mono">$GPGGA</span>.</li>
+  </ul>
+  <p>La versión 0.8.4 corrigió ambos puntos al día siguiente, y varios pilotos confirmaron recibir ADS-L, FLARM y ADS-B en SkyDemon. Este enlace tiene además una ventaja inesperada frente a GDL&nbsp;90: SkyDemon sabe mostrar los objetivos Modo&nbsp;S sin marcación en NMEA FLARM, pero no en GDL&nbsp;90.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Por qué propusimos $PDSL</h2>
+  <h3>Traducir ADS-L a las sentencias de FLARM pierde datos por el camino.</h3>
+  <p>Como explicamos al autor de SDVFR Next en Pilotes Privés, el formato <span class="mono">$PFLAA</span> de FLARM funciona hoy en todas partes, pero nació para FLARM: transmite posiciones <em>relativas</em> en metros (lo que obliga a la aplicación a renunciar a su propio GPS), mezcla las tablas de direcciones ADS-L en solo dos códigos, pierde el detalle de las 18 categorías de aeronaves, elimina los seis indicadores de calidad y mete los objetivos Modo&nbsp;S en una distancia falsa de 4&nbsp;NM.</p>
+  <p>Por eso presentamos a EASA y a los desarrolladores de aplicaciones la <%= link_to_page "ads-l/nmea", label: "propuesta NMEA $PDSL" %> (en inglés). Transporta la posición absoluta, la referencia de altitud explícita (GNSS o presión), la categoría, el indicativo y los indicadores de calidad, solo cuando la aplicación la solicita. NMEA FLARM sigue siendo el formato por defecto para no romper ninguna aplicación existente.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Cuidado con los flujos dobles en una misma aplicación</h2>
+  <h3>Combinar radio y red móvil en una sola tableta suele provocar conflictos.</h3>
+  <p>En el Forum ULM ELA LSA, un piloto contó cómo el paso a SafeSky V4 le impidió mantener a la vez el flujo de su Stratux y el de SafeSky en SDVFR Next, obligándolo a elegir entre ambos o a volar con dos pantallas. El problema es habitual: la mayoría de las aplicaciones de navegación están pensadas para una sola fuente de tráfico externa a la vez, y mezclar un flujo de radio local con un flujo de red más lento produce pronto duplicados o cortes.</p>
+  <p>Para mantener una cabina sencilla y clara, conviene dar a la aplicación de navegación un único flujo de radio directo (por ejemplo tu Go o tu Tango por BLE). Si llevas varios emisores a bordo, configura la misma dirección OACI en todos para que los receptores capaces de fusionar varias fuentes muestren una sola aeronave.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Fuentes</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "navigation-apps", label: "Aplicaciones de navegación compatibles" %>, <%= link_to_page "navigation-apps/developers", label: "What skyBlip sends to navigation apps" %> y <%= link_to_page "ads-l/nmea", label: "ADS-L NMEA proposal ($PDSL)" %>.
+      <span class="support">Los servicios GATT, las sentencias exactas enviadas desde la versión 0.8.4 y la propuesta $PDSL.</span>
+    </li>
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 8 al 12 de diciembre de 2026.
+      <span class="support">Los comentarios sobre la ausencia de emparejamiento BLE en los ajustes del sistema y la corrección para SkyDemon en v0.8.4.</span>
+    </li>
+    <li>
+      <strong>Pilotes Privés</strong> &middot; <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27805">skyBlip: l'ADS-L sur du matériel à 68&nbsp;&euro;</a>, 7 al 9 de diciembre de 2026.
+      <span class="support">Los intercambios técnicos con SDVFR Next sobre BLE, NMEA FLARM y $PDSL.</span>
+    </li>
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, 2 al 13 de diciembre de 2026, y <strong>ULforum.de</strong> &middot; <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/11284_app-bridge90-ogn-und-ads-b-verkehrsdaten-via-gdl90-in-skydemon-und-anderen-navigationsapps">App Bridge90</a>, 12 de diciembre de 2026.
+      <span class="support">Las dificultades de los flujos dobles radio + red en una misma aplicación y el enfoque GDL&nbsp;90.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

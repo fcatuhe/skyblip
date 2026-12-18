@@ -1,0 +1,93 @@
+---
+title: "Mode S without GPS: what skyBlip Bravo shows"
+nav_title: Mode S without GPS
+description: "A Mode S transponder sends its altitude, not its position. Why skyBlip does not guess range and how Bravo filters out ghost targets."
+published_on: "2026-12-13"
+parent: blog
+updated_on: "2026-12-13"
+card_diagram: mode_s_band
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 13 December 2026</p>
+  <h1>Mode&nbsp;S without GPS: what a receiver can and cannot tell you</h1>
+  <p class="lede">Most light aircraft in Europe fly with a Mode&nbsp;S transponder and no ADS-B Out. Since version 0.8.3, skyBlip Bravo detects them and the Go shows the closest ones in altitude. On Forum ULM ELA LSA and Pilot und Flugzeug, pilots ask what that readout is worth: why is there no bearing or measured distance, and how do you avoid ghost targets? Here is what a Mode&nbsp;S signal actually carries and the safeguards built into the firmware.</p>
+</section>
+
+<section>
+  <h2 class="kicker">What a Mode&nbsp;S frame contains</h2>
+  <h3>An ICAO address and a pressure altitude, never GPS coordinates.</h3>
+  <p>A Mode&nbsp;S transponder without ADS-B does not know the aircraft&rsquo;s position. It spontaneously transmits its 24-bit ICAO address in a short acquisition squitter (DF11), and replies to secondary radar interrogations with its pressure altitude (1013.25&nbsp;hPa, in 25&nbsp;ft or 100&nbsp;ft steps, in DF4 and DF20). Nothing in those frames tells you whether the aircraft is ahead of you, behind you, 1&nbsp;NM away or 12&nbsp;NM away.</p>
+  <p>The only usable information for traffic awareness is therefore its altitude difference relative to your own pressure altitude, measured by the Go&rsquo;s or Bravo&rsquo;s barometer, as explained in our <%= link_to_page "blog/altitude-references", label: "post on altitudes and barometers" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Why skyBlip does not guess distance</h2>
+  <h3>Received signal strength varies too much from one aircraft to another to give a reliable figure.</h3>
+  <p>Some portable receivers try to turn received radio power (RSSI) into an approximate distance. We chose not to display a guessed range. A general aviation Mode&nbsp;S transponder transmits around 70 to 250&nbsp;W, an airliner transponder up to 500&nbsp;W. The antenna sits under the aircraft&rsquo;s belly, often shielded by the fuselage, engine or a wing in a turn, and reception also varies with where the receiver sits in your cockpit.</p>
+  <p>A strong signal can come from a high-power airliner 15&nbsp;NM away, while a weak signal shadowed by an engine cowling can come from a light aircraft 1&nbsp;NM away. Reporting &ldquo;4&nbsp;NM&rdquo; or &ldquo;1&nbsp;NM&rdquo; on that basis risks giving false reassurance. In diagnostic mode, Bravo logs received signal strength against known ADS-B distances so we can study that relationship in the field, but in flight the Go never pretends to know the range of a Mode&nbsp;S target.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Four filters against ghost aircraft</h2>
+  <h3>Without strict rules, 1090&nbsp;MHz would invent phantom targets or display your own aircraft.</h3>
+  <p>Passive Mode&nbsp;S decoding has well-known traps. Bravo applies four filters before passing a target to the Go or a navigation app:</p>
+  <ul>
+    <li><strong>Address verified in the clear before accepting any altitude reply.</strong> In DF4 and DF20 replies, the ICAO address is XORed into the 24-bit CRC checksum. A single bit error in a noisy signal would look like a random new ICAO address. Bravo only admits a transponder after hearing its address in the clear in a verified squitter (DF11 with zero interrogator code, or a valid DF17). Replies from unknown addresses are dropped.</li>
+    <li><strong>A 5-second wait.</strong> An ADS-B aircraft also replies to radar in Mode&nbsp;S. Bravo waits 5&nbsp;seconds after admitting a transponder before reporting it as Mode&nbsp;S only, giving its ADS-B frames time to place it on the radar. As soon as an aircraft has a position (from ADS-B, ADS-L or FLARM under the same ICAO address), it disappears from the Mode&nbsp;S list.</li>
+    <li><strong>Your own aircraft&rsquo;s address is mandatory.</strong> Until your aircraft&rsquo;s ICAO address is configured, Bravo exports no Mode&nbsp;S targets at all. Without that guard, your own transponder would show up permanently at your exact altitude. See <%= link_to_page "blog/own-aircraft", label: "how to hide your own aircraft" %>.</li>
+    <li><strong>A &plusmn;2,000&nbsp;ft band and 30-second expiry.</strong> The Go tracks up to 16 Mode&nbsp;S transponders for 30&nbsp;seconds after their last altitude reply, and keeps only those within 610&nbsp;m (2,000&nbsp;ft) of your pressure altitude, sorted from closest vertically to farthest.</li>
+  </ul>
+  <%= render "shared/mode_s_band" %>
+</section>
+
+<section>
+  <h2 class="kicker">On screen and in your app</h2>
+  <div class="feature">
+    <div>
+      <h3>Discreet on the radar, silent, and switchable in one setting.</h3>
+      <p>On the Go&rsquo;s radar, the two Mode&nbsp;S transponders closest to your altitude appear in the top-right corner beside a boxed <span class="mono">S</span>, with an up, level or down symbol, followed by a <span class="mono">+N</span> count if more are inside the &plusmn;2,000&nbsp;ft band. The <span class="mono">MODE S</span> setting in the <span class="mono">SETUP</span> menu lets you hide them from the Go&rsquo;s screen.</p>
+      <p>A bearingless Mode&nbsp;S target never triggers a sound or vibration alert on Go or Bravo: without range, an aircraft 200&nbsp;ft higher but 10&nbsp;NM away would beep continuously in the cockpit. The corner indicator instead reminds you that an unpositioned aircraft is flying in your altitude band and prompts an extra look outside.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radar-mode-s.png", alt: "The Go radar page in a Tango: in the top-right corner, the boxed S followed by an up triangle, a down triangle and +1, beside two positioned aircraft inside the ring" %>
+      <figcaption>Top right of the radar: the two Mode&nbsp;S targets closest in altitude, plus one more.</figcaption>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <p>In the <span class="mono">NEARBY</span> list, those transponders sit at the top above a dotted line, with the <span class="mono">S</span> tag, their hex address (or callsign if known), two dashes in place of distance and the altitude difference in hundreds of feet.</p>
+      <p>To <%= link_to_page "navigation-apps", label: "navigation apps" %> over Bluetooth, the Go (in a <%= link_to_page "skyblip-tango", label: "Tango" %>) or a standalone Bravo sends only the single closest Mode&nbsp;S transponder in altitude every second, using the FLARM bearingless target format (<span class="mono">$PFLAA</span> with source&nbsp;6 and alarm level&nbsp;0). Following the PowerFLARM convention, the distance field always reads 7,408&nbsp;m (4&nbsp;NM) and the east field stays blank: that figure is a protocol placeholder, never a measured distance. The aircraft may be much closer, or much farther away.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "nearby-mode-s.png", alt: "The Tango NEARBY page: Go (93%) and Bravo (77%) batteries at the top, then three bearingless Mode S transponders (3C4B12 at +04, 3A0001 at -06, +1 MORE) above an ADS-L aircraft and an ADS-B aircraft" %>
+      <figcaption>On the NEARBY page, Mode&nbsp;S targets stay separated from positioned traffic.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %> and <%= link_to_page "navigation-apps/developers", label: "What skyBlip sends to navigation apps" %>.
+      <span class="support">Display on the Go, the 610&nbsp;m limit and the bearingless NMEA target format.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; Source code (<a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/products/skyblip_bravo/transponders.cpp">transponders.cpp</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/core/traffic/bearingless.cpp">bearingless.cpp</a>) and <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/bravo.md">Bravo behaviour specification</a>.
+      <span class="support">Verified-address admission, the 5&nbsp;s wait, the own-address requirement and the 30&nbsp;s retention window.</span>
+    </li>
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a> and <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, December 2026.
+      <span class="support">Pilot feedback on displaying bearingless Mode&nbsp;S transponders.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>
