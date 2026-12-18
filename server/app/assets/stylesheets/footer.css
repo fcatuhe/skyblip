@@ -23,6 +23,7 @@
 
   .site-footer-home { text-decoration: none; }
   .wordmark-footer { font-size: var(--text-xl); }
+  .site-footer .wordmark-footer .quiet { color: var(--quiet); }
   .site-footer .wordmark-footer .loud { color: var(--paper); }
 
   .site-footer-columns {

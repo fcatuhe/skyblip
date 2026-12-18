@@ -1,17 +1,21 @@
 module PublishedPageAssertions
   PAGE_STYLESHEET_AREAS = { "index" => %w[simulator], "skyblip-go" => %w[simulator] }
+  GENERIC_LINK_TEXTS = [ "click here", "click this", "go", "here", "this", "start", "right here", "more", "learn more" ].freeze
 
   def assert_published_page_contract(page)
     assert_response :success, page.url_path
     assert_equal "content/pages", request.path_parameters[:controller]
     assert_select "html[lang=?]", page.locale.to_s
     assert_select "link[rel=canonical][href=?]", Content.canonical_url(page.url_path)
+    assert_select "link[rel=ard][href=?]", "https://skyblip.eu/.well-known/ard.json"
     assert_select "link[rel=manifest]", { count: 0 }, page.path
 
     assert_published_page_metadata(page)
     assert_published_page_stylesheets(page)
     assert_published_page_pager(page) if page.parent
     assert_published_page_diagrams(page)
+    assert_published_page_images(page)
+    assert_published_page_links(page)
   end
 
   def assert_published_page_metadata(page)
@@ -40,6 +44,19 @@ module PublishedPageAssertions
     css_select("figure:has(svg[role=img])").each do |figure|
       assert figure["id"].present?, "#{page.url_path}: #{figure["class"]}"
       assert_equal 1, css_select("[id='#{figure["id"]}']").size, "#{page.url_path}##{figure["id"]}"
+    end
+  end
+
+  def assert_published_page_images(page)
+    css_select("img").each do |image|
+      assert image["width"].present? && image["height"].present?, "#{page.url_path}: #{image.to_html}"
+    end
+  end
+
+  def assert_published_page_links(page)
+    css_select("a[href]").each do |link|
+      text = link.text.squish.downcase
+      assert_not_includes GENERIC_LINK_TEXTS, text, "#{page.url_path}: #{link.to_html}"
     end
   end
 

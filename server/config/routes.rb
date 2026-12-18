@@ -22,6 +22,7 @@ Rails.application.routes.draw do
   end
 
   scope ".well-known", format: false do
+    resource :ard, only: :show, path: "ard.json", controller: :ai_catalogs
     resource :ai_catalog, only: :show, path: "ai-catalog.json"
   end
 

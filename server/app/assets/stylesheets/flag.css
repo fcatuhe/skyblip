@@ -1,6 +1,7 @@
 @layer components {
   .flag {
     display: inline-block;
+    inline-size: auto;
     block-size: 1cap;
     aspect-ratio: 3 / 2;
     object-fit: cover;

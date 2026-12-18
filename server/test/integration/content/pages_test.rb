@@ -131,4 +131,12 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     get "/fr/a-propos", headers: { "User-Agent" => "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" }
     assert_select ".locale-switcher[data-controller=locale]"
   end
+
+  test "every homepage hints the hero image as high priority" do
+    Content::Page.all.select { it.base_slug == "index" }.each do |page|
+      get page.url_path
+
+      assert_select ".hero-figure img[fetchpriority=high]", 1, page.url_path
+    end
+  end
 end
