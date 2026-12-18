@@ -131,6 +131,8 @@ TEST_CASE("ssd1681: each bench drive ends its partial with its own update sequen
         {parts::BenchDrive::Lilygo, {0xCF, 0xCF}},
         {parts::BenchDrive::Reink, {0xFF, 0xFF}},
         {parts::BenchDrive::Reink5, {0xFF, 0xFF}},
+        {parts::BenchDrive::LilygoFast, {0xCF, 0xCF}},
+        {parts::BenchDrive::Rested, {0xFC, 0xFC, 0x03}},
     };
     for (const Case& run : cases) {
         CAPTURE(static_cast<int>(run.drive));
@@ -179,8 +181,64 @@ TEST_CASE("ssd1681: the LilyGO drive writes its table and voltages and leaves 0x
     CHECK(chip.vcom == 0x28);
     CHECK(chip.lut[0] == 0x00);
     CHECK(chip.lut[1] == 0x40);
+    CHECK(chip.lut[60] == 0x0F);
     CHECK_FALSE(chip.saw_command(0x37));
     CHECK(chip.otp_commands == 0);
+}
+
+TEST_CASE("ssd1681: the fast LilyGO drive halves TP0A in the table and keeps the voltages") {
+    models::Ssd1681 lilygo_chip;
+    parts::Ssd1681 lilygo = driver_for(lilygo_chip);
+    lilygo.begin();
+    lilygo.present(block_frame(0), ports::Refresh::Full, 0);
+    lilygo.prepare_drive(parts::BenchDrive::Lilygo, kSquareCorner, 2000);
+
+    models::Ssd1681 chip;
+    parts::Ssd1681 driver = driver_for(chip);
+    driver.begin();
+    driver.present(block_frame(0), ports::Refresh::Full, 0);
+
+    driver.prepare_drive(parts::BenchDrive::LilygoFast, kSquareCorner, 2000);
+    driver.present_drive(block_frame(1), parts::BenchDrive::LilygoFast, false, 3000);
+
+    for (const uint8_t opcode : {0x32, 0x3F, 0x03, 0x04, 0x2C}) {
+        CAPTURE(opcode);
+        CHECK(chip.saw_command(opcode));
+    }
+    CHECK(chip.vcom == 0x28);
+    CHECK(chip.lut[60] == 0x07);
+    for (size_t i = 0; i < chip.lut.size(); i++) {
+        if (i == 60) continue;
+        CAPTURE(i);
+        CHECK(chip.lut[i] == lilygo_chip.lut[i]);
+    }
+    CHECK(chip.sequences.back() == 0xCF);
+    CHECK_FALSE(chip.rails_on);
+    CHECK_FALSE(chip.saw_command(0x37));
+    CHECK(chip.otp_commands == 0);
+}
+
+TEST_CASE("ssd1681: the rested drive holds its rails between partials and rest_drive drops them") {
+    models::Ssd1681 chip;
+    parts::Ssd1681 driver = driver_for(chip);
+    driver.begin();
+    driver.present(block_frame(0), ports::Refresh::Full, 0);
+    REQUIRE(driver.ready(parts::Ssd1681::kReadyAfterFullMs));
+    const size_t before = chip.sequences.size();
+
+    driver.prepare_drive(parts::BenchDrive::Rested, kSquareCorner, 2000);
+    driver.present_drive(block_frame(1), parts::BenchDrive::Rested, true, 3000);
+    CHECK(chip.rails_on);
+    CHECK(chip.inverted_displays.back());
+    driver.rest_drive(4000);
+    CHECK_FALSE(chip.rails_on);
+    driver.present_drive(block_frame(2), parts::BenchDrive::Rested, false, 9000);
+    CHECK(chip.rails_on);
+    CHECK_FALSE(chip.inverted_displays.back());
+    driver.finish_drive(parts::BenchDrive::Rested, 10000);
+    CHECK_FALSE(chip.rails_on);
+    CHECK(chip.scanned_gates == 200);
+    CHECK(sequences_since(chip, before) == std::vector<uint8_t>{0xFC, 0x03, 0xFC, 0x03});
 }
 
 TEST_CASE("ssd1681: a bench reset resets the chip and the next present is a full refresh") {

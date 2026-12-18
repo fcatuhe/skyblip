@@ -3,7 +3,7 @@ import { localStorageOrNull, sharedJournal } from "#skyblip/journal"
 import { drawSending, sendFetched } from "controllers/briefing/capture_send"
 import { DeviceController } from "controllers/briefing/device"
 import { inSection } from "controllers/briefing/notices"
-import { SCREEN_TEST_RECORDS_MAX, UNCOUNTED_DRIVES, answeredAll, answersIn, fillAnswers, furthest, nextAction, sayAction, sayUnderWay, screenRunOf, wayOnGlass, waysShown } from "controllers/briefing/screen_test"
+import { SCREEN_TEST_RECORDS_MAX, UNCOUNTED_DRIVES, answeredAll, answersIn, fillAnswers, furthest, missingQuestions, nextAction, sayAction, sayUnderWay, screenRunOf, wayOnGlass, waysShown } from "controllers/briefing/screen_test"
 import { say, sayNotice } from "controllers/briefing/words"
 
 const GOOD_NOTICES = new Set(["capture_stopped"])
@@ -20,6 +20,7 @@ export default class extends DeviceController {
     this.reference = false
     this.drives = UNCOUNTED_DRIVES
     this.sending = null
+    this.scrolledToMissing = false
     this.#forgetCapture()
     this.storage = localStorageOrNull("it will not keep a screen test's answers across a reload")
     super.connect()
@@ -33,6 +34,7 @@ export default class extends DeviceController {
     this.reference = false
     this.drives = UNCOUNTED_DRIVES
     this.sending = null
+    this.scrolledToMissing = false
     this.#forgetCapture()
     this.storage?.setItem(this.#storageKey, JSON.stringify({ session: null }))
     this.unit.updater.orderCapture("screen")
@@ -49,7 +51,7 @@ export default class extends DeviceController {
 
   async send(event) {
     event.preventDefault()
-    const answers = answersIn(this.panelTarget, waysShown(null, true, this.reached))
+    const answers = answersIn(this.panelTarget, waysShown(null, true, this.reached, this.drives))
     this.sending = { key: "uploading" }
     this.render()
     const fetched = this.fetched ?? await this.#fetchScreenTest()
@@ -69,28 +71,34 @@ export default class extends DeviceController {
     if (this.panelTarget.hidden) return
     const step = state.status.screenTest
     this.watched = this.watched || Boolean(step)
-    this.reached = step === "electrical" ? null : furthest(this.reached, step)
-    this.reference = state.status.screenReference || (step !== "electrical" && this.reference)
     if (step) this.drives = state.status.screenDrives ?? UNCOUNTED_DRIVES
+    this.reached = step === "electrical" ? null : furthest(this.reached, step, this.drives)
+    this.reference = state.status.screenReference || (step !== "electrical" && this.reference)
     const ended = this.watched && !step
+    if (!ended) this.scrolledToMissing = false
     const armed = !ended && !step && state.capture.armed
     const starting = !ended && !step && ((this.started && state.notice?.key === "screen_test_armed") || (armed && state.capture.profile === "screen"))
     const other = armed && !starting
     const busy = Boolean(step) || starting || other
     const sent = this.sending?.good === true
-    const shown = waysShown(step, ended, this.reached)
+    const shown = waysShown(step, ended, this.reached, this.drives)
     const answers = answersIn(this.panelTarget, shown)
     const next = nextAction({ asking: this.#asking(state), ended, sent, step, starting, other, reached: this.reached, answers, reference: this.reference, drives: this.drives })
     const idle = state.phase === "ready" && state.status.flight !== "airborne" && !state.refusedOnDevice
-    if (idle && !step && !state.capture.armed && !this.looking && !this.looked && !this.kept?.good && (ended || (!this.watched && !this.started))) this.#lookBack()
-    this.startTarget.hidden = busy || (ended && !sent && !this.kept?.good)
+    if (idle && !step && !state.capture.armed && !this.looking && !this.looked && !this.kept?.saved && (ended || (!this.watched && !this.started))) this.#lookBack()
+    this.startTarget.hidden = busy || (ended && !sent && !this.kept?.saved)
     this.startTarget.disabled = !idle
     this.stopTarget.hidden = !busy
     this.stopTarget.textContent = say(other ? "screen_test.stop_capture" : "screen_test.stop")
     this.stopTarget.disabled = !idle
     this.stateTarget.textContent = sayAction(next)
     this.#message(state)
-    this.#ways(step, shown, next)
+    const due = sent ? [] : ended ? shown : shown.includes(step) ? shown.slice(0, shown.indexOf(step)) : []
+    const firstMissing = this.#ways(step, shown, next, missingQuestions(answers, due, this.reference))
+    if (ended && !sent && firstMissing && !this.scrolledToMissing) {
+      this.scrolledToMissing = true
+      firstMissing.scrollIntoView?.({ behavior: "smooth", block: "center" })
+    }
     this.sendSectionTarget.hidden = !ended
     this.sendTarget.disabled = !idle || !SENDABLE.has(next.key) || Boolean(state.fetching) || this.sending?.key === "uploading"
     drawSending({ progress: this.progressTarget, bar: this.progressBarTarget, text: this.progressTextTarget, message: this.sendMessageTarget }, state, this.sending ?? this.kept)
@@ -128,17 +136,17 @@ export default class extends DeviceController {
     if (ours) fillAnswers(this.panelTarget, saved)
     this.fetched = fetched
     if (ours && saved.kept) {
-      this.kept = { key: "kept", good: true }
-      if (saved.answered) this.sending = { key: "sent", good: true, values: { code: sharedJournal().supportCode } }
+      this.kept = { key: "kept", saved: true, good: false }
+      if (saved.answered) this.sending = { key: "sent", saved: true, good: true, values: { code: sharedJournal().supportCode } }
       return
     }
-    const ways = waysShown(null, true, this.reached)
+    const ways = waysShown(null, true, this.reached, this.drives)
     const answers = answersIn(this.panelTarget, ways)
     this.kept = await this.#sendWith(fetched, answers, "kept")
-    if (!this.kept.good) return
+    if (!this.kept.saved) return
     const answered = answeredAll(answers, ways, this.reference)
     this.#remember({ session, kept: true, answered })
-    if (answered) this.sending = { ...this.kept, key: "sent" }
+    if (answered) this.sending = { ...this.kept, key: "sent", good: true }
   }
 
   #sendWith(fetched, { scores, observations }, key = "sent") {
@@ -170,11 +178,19 @@ export default class extends DeviceController {
     return state.asked?.profile === "stop" ? "confirm_stop" : "confirm_start"
   }
 
-  #ways(step, shown, next) {
+  #ways(step, shown, next, missing) {
+    const missingKeys = new Set(missing.map(({ way, question }) => `${way}:${question}`))
+    let firstMissing = null
     for (const way of this.wayTargets) {
-      way.hidden = !shown.includes(way.dataset.way)
-      way.querySelector(":scope > legend").textContent = wayOnGlass(way.dataset.way, this.drives)
-      way.classList.toggle("is-current", way.dataset.way === step)
+      const name = way.dataset.way
+      way.hidden = !shown.includes(name)
+      way.querySelector(":scope > legend").textContent = wayOnGlass(name, this.drives)
+      way.classList.toggle("is-current", name === step)
+      for (const question of way.querySelectorAll("fieldset.unit-screen-question")) {
+        const unanswered = !way.hidden && missingKeys.has(`${name}:${question.dataset.question}`)
+        question.classList.toggle("is-missing", unanswered)
+        if (unanswered && !firstMissing) firstMissing = question
+      }
     }
     for (const question of this.referenceTargets) {
       question.hidden = !this.reference
@@ -185,6 +201,7 @@ export default class extends DeviceController {
       under.hidden = !said
       under.textContent = said
     }
+    return firstMissing
   }
 
   #message(state) {

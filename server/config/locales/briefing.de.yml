@@ -156,7 +156,7 @@ de:
       fetching: "Aufzeichnung wird gelesen: %{at} von %{total} Datensätzen."
       uploading: Aufzeichnung wird gesendet.
       sent: "Gesendet. Geben Sie beim Schreiben Ihren Supportcode %{code} an."
-      kept: "Der Bildschirmtest ist bei skyBlip angekommen. Beantworten Sie jede Art und senden Sie dann Ihre Antworten."
+      kept: "Der Bildschirmtest ist bei skyBlip gespeichert, aber einige Fragen sind noch unbeantwortet. Beantworten Sie die hervorgehobenen Fragen und senden Sie dann Ihre Antworten."
       empty: Auf dem Gerät ist keine Aufzeichnung gespeichert.
       not_sent: "Die Aufzeichnung konnte nicht gesendet werden: %{detail}. Versuchen Sie es später erneut."
       not_read: "Die Aufzeichnung konnte nicht vom Gerät gelesen werden (%{detail}). Versuchen Sie es erneut."
@@ -165,7 +165,7 @@ de:
       title: "Bildschirmtest"
       row: "Arten, Schwarz anzusteuern"
       back: "Zurück zur Diagnose"
-      hint: "Der Bildschirmtest prüft, wie der Bildschirm Schwarz hält. Zuerst liest das Gerät die Einstellungen des Bildschirms. Dabei blinkt der Bildschirm etwa 40 Sekunden lang schwarz und weiß. Das ist normal. Dann steuert das Gerät einen schwarzen Block auf mehrere Arten an, je 20 Aktualisierungen. Beobachten Sie den Bildschirm bei jeder Art ab der ersten Aktualisierung. Wenn er 20 und PRESS zeigt, beantworten Sie hier die Fragen zu dieser Art und drücken Sie dann die Taste am Gerät für die nächste Art. Wenn das Gerät den Test beendet, sendet diese Seite ihn mit Ihren Antworten an skyBlip. So geht nichts verloren, wenn die Seite schließt. Er zeichnet weder Position noch Verkehr auf."
+      hint: "Der Bildschirmtest prüft, wie der Bildschirm Schwarz hält. Zuerst liest das Gerät die Einstellungen des Bildschirms. Dabei blinkt der Bildschirm etwa 20 Sekunden lang schwarz und weiß. Das ist normal. Dann steuert das Gerät einen schwarzen Block auf mehrere Arten an, je 20 Aktualisierungen. Beobachten Sie den Bildschirm bei jeder Art ab der ersten Aktualisierung. Wenn er 20 und PRESS zeigt, beantworten Sie hier die Fragen zu dieser Art und drücken Sie dann die Taste am Gerät für die nächste Art. Wenn das Gerät den Test beendet, sendet diese Seite ihn mit Ihren Antworten an skyBlip. So geht nichts verloren, wenn die Seite schließt. Er zeichnet weder Position noch Verkehr auf."
       start: "Bildschirmtest starten"
       stop: "Bildschirmtest stoppen"
       stop_capture: "Aufzeichnung stoppen"
@@ -173,20 +173,26 @@ de:
         start: "Starten Sie den Test und drücken Sie dann die Taste am Gerät, um ihn zu erlauben."
         confirm_start: "Drücken Sie die Taste am Gerät, um den Test zu starten."
         confirm_stop: "Drücken Sie die Taste am Gerät, um den Test zu stoppen."
-        wait: "Das Gerät liest die Einstellungen des Bildschirms. Dabei blinkt der Bildschirm etwa 40 Sekunden lang schwarz und weiß. Das ist normal. Halten Sie das Gerät still."
+        wait: "Das Gerät liest die Einstellungen des Bildschirms. Dabei blinkt der Bildschirm etwa 20 Sekunden lang schwarz und weiß. Das ist normal. Halten Sie das Gerät still."
         other: "Auf dem Gerät läuft eine Aufzeichnung. Stoppen Sie sie und starten Sie dann den Bildschirmtest."
         watch: "Jetzt auf dem Bildschirm: %{way}. Beobachten Sie ihn ab der ersten Aktualisierung. Wenn der Bildschirm 20 und PRESS zeigt, antworten Sie unten."
         press: "Sobald der Bildschirm PRESS zeigt, drücken Sie die Taste am Gerät für die nächste Art, %{following}."
         press_end: "Sobald der Bildschirm PRESS zeigt, drücken Sie die Taste am Gerät, um den Test zu beenden. Senden Sie ihn dann unten."
-        answer: "Der Bildschirmtest ist beendet. Antworten Sie zu jeder Art und senden Sie ihn dann."
+        answer:
+          one: "Der Bildschirmtest ist beendet. Noch 1 Frage zu beantworten, dann senden Sie ihn."
+          other: "Der Bildschirmtest ist beendet. Noch %{count} Fragen zu beantworten, dann senden Sie ihn."
         send: "Der Bildschirmtest ist beendet. Senden Sie ihn."
         sent: "Der Bildschirmtest ist gesendet."
-        stopped_answer: "Der Bildschirmtest hat bei %{way} aufgehört. Antworten Sie zu den gezeigten Arten und senden Sie ihn dann."
+        stopped_answer:
+          one: "Der Bildschirmtest hat bei %{way} aufgehört. Noch 1 Frage zu beantworten, dann senden Sie ihn."
+          other: "Der Bildschirmtest hat bei %{way} aufgehört. Noch %{count} Fragen zu beantworten, dann senden Sie ihn."
         stopped_send: "Der Bildschirmtest hat bei %{way} aufgehört. Senden Sie ihn."
         stopped_before: "Der Bildschirmtest hat vor der ersten Art aufgehört. Senden Sie ihn."
       ways:
         reink: "Jede Aktualisierung färbt jedes Pixel neu ein."
         reink5: "Jede 5. Aktualisierung färbt jedes Pixel neu ein."
+        lilygo_fast: "Schnellere LilyGO-Tabelle, Spannung nach jeder Aktualisierung aus."
+        rested: "Hält die Spannung zwischen Aktualisierungen an, pausiert sie bei jeder 5. Aktualisierung für 5 Sekunden und färbt dann neu ein."
       under_way:
         watch: "Antworten Sie, wenn der Bildschirm 20 und PRESS zeigt."
       questions:

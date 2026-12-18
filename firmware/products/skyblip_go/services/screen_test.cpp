@@ -9,8 +9,20 @@
 namespace skyblip::go {
 
 namespace {
-constexpr const char* kVariantNames[ScreenTest::kVariants] = {"STOCK",  "HELD",  "SPLIT", "VCOM",
-                                                              "LILYGO", "REINK", "REINK5"};
+struct VariantSpec {
+    comms::ScreenTestStep step;
+    parts::BenchDrive drive;
+    const char* label;
+};
+
+constexpr VariantSpec kPlaylist[ScreenTest::kVariants] = {
+    {comms::ScreenTestStep::Stock, parts::BenchDrive::Stock, "STOCK"},
+    {comms::ScreenTestStep::Held, parts::BenchDrive::Held, "HELD"},
+    {comms::ScreenTestStep::Split, parts::BenchDrive::Split, "SPLIT"},
+    {comms::ScreenTestStep::Lilygo, parts::BenchDrive::Lilygo, "LILYGO"},
+    {comms::ScreenTestStep::LilygoFast, parts::BenchDrive::LilygoFast, "LILYGO F"},
+    {comms::ScreenTestStep::Rested, parts::BenchDrive::Rested, "RESTED"},
+};
 
 constexpr parts::PanelRegister kRecordedRegisters[] = {
     parts::PanelRegister::DisplayOption, parts::PanelRegister::UserId, parts::PanelRegister::Status,
@@ -19,15 +31,6 @@ constexpr parts::PanelRegister kRecordedRegisters[] = {
 constexpr parts::LutMode kLoadedModes[] = {parts::LutMode::Mode2, parts::LutMode::Mode1};
 
 static_assert(diagnostics::kPanelRegisterBytes >= parts::kLongestPanelRegisterBytes);
-static_assert(static_cast<int>(parts::BenchDrive::Reink5) == ScreenTest::kVariants - 1);
-static_assert(static_cast<int>(comms::ScreenTestStep::Reink5) -
-                  static_cast<int>(comms::ScreenTestStep::Stock) ==
-              ScreenTest::kVariants - 1);
-
-comms::ScreenTestStep step_of(int variant) {
-    return static_cast<comms::ScreenTestStep>(static_cast<int>(comms::ScreenTestStep::Stock) +
-                                              variant);
-}
 
 std::optional<int8_t> celsius_of(int temperature) {
     if (temperature >= ScreenTest::kWrittenTemperatures) return std::nullopt;
@@ -60,7 +63,6 @@ void ScreenTest::tick(Glass& glass, uint32_t now_ms) {
         case Phase::WaitLoad:
             if (panel_->ready(now_ms)) after_load(now_ms);
             return;
-        case Phase::Crc: check_crc(now_ms); return;
         case Phase::Full: begin_variant(glass, now_ms); return;
         case Phase::WaitFull:
             if (panel_->ready(now_ms)) after_full(now_ms);
@@ -76,6 +78,11 @@ void ScreenTest::tick(Glass& glass, uint32_t now_ms) {
             return;
         case Phase::WaitPartial:
             if (panel_->ready(now_ms)) after_partial(now_ms);
+            return;
+        case Phase::WaitRest:
+            if (!panel_->ready(now_ms)) return;
+            next_partial_ms_ = now_ms + kRestedPauseMs;
+            phase_ = Phase::Partial;
             return;
         case Phase::WaitFinish:
             if (panel_->ready(now_ms)) finish_variant(now_ms);
@@ -157,22 +164,13 @@ void ScreenTest::after_load(uint32_t now_ms) {
     phase_ = Phase::Loads;
     if (++mode_ < std::size(kLoadedModes)) return;
     mode_ = 0;
-    if (++temperature_ == kTemperatures) phase_ = Phase::Crc;
-}
-
-void ScreenTest::check_crc(uint32_t now_ms) {
-    const parts::CrcCheck check = panel_->check_crc_covers_lut();
-    diagnostics::PanelCrc value{};
-    value.crc_before = check.before;
-    value.crc_after = check.after;
-    value.answered = check.answered;
-    record(value, now_ms);
+    if (++temperature_ < kTemperatures) return;
     panel_->restore_stock_table();
     phase_ = Phase::Full;
 }
 
 void ScreenTest::begin_variant(Glass& glass, uint32_t now_ms) {
-    step_ = step_of(variant_);
+    step_ = kPlaylist[variant_].step;
     result_ = diagnostics::PanelVariant{};
     result_.variant = step_;
     result_.reink_every = static_cast<uint8_t>(reink_every());
@@ -194,8 +192,7 @@ void ScreenTest::after_full(uint32_t now_ms) {
 void ScreenTest::present_partial(Glass& glass, uint32_t now_ms) {
     const int partial = result_.partials + 1;
     draw(glass, partial);
-    const int every = reink_every();
-    panel_->present_drive(glass, drive(), every != 0 && partial % every == 0, now_ms);
+    panel_->present_drive(glass, drive(), reinks(partial), now_ms);
     activated_ms_ = now_ms;
     next_partial_ms_ += kPartialPeriodMs;
     phase_ = Phase::WaitPartial;
@@ -210,6 +207,11 @@ void ScreenTest::after_partial(uint32_t now_ms) {
     result_.timed_out = result_.timed_out || took_ms >= parts::Ssd1681::kBusyTimeoutMs;
     result_.partials++;
     if (result_.partials < kPartialsPerVariant) {
+        if (drive() == parts::BenchDrive::Rested && result_.partials % kRestedPeriodPartials == 0) {
+            panel_->rest_drive(now_ms);
+            phase_ = Phase::WaitRest;
+            return;
+        }
         phase_ = Phase::Partial;
         return;
     }
@@ -226,21 +228,18 @@ void ScreenTest::finish_variant(uint32_t now_ms) {
     phase_ = Phase::Hold;
 }
 
+parts::BenchDrive ScreenTest::drive() const { return kPlaylist[variant_].drive; }
+
 int ScreenTest::reink_every() const {
-    switch (drive()) {
-        case parts::BenchDrive::Reink: return 1;
-        case parts::BenchDrive::Reink5: return kSparseReinkPeriodPartials;
-        case parts::BenchDrive::Stock:
-        case parts::BenchDrive::Held:
-        case parts::BenchDrive::Split:
-        case parts::BenchDrive::Vcom:
-        case parts::BenchDrive::Lilygo: break;
-    }
-    return 0;
+    return drive() == parts::BenchDrive::Rested ? kRestedPeriodPartials : 0;
+}
+
+bool ScreenTest::reinks(int partial) const {
+    return drive() == parts::BenchDrive::Rested && (partial - 1) % kRestedPeriodPartials == 0;
 }
 
 void ScreenTest::draw(Glass& glass, int counter) const {
-    draw_screen_test(glass, ScreenTestFrame{variant_ + 1, kVariants, kVariantNames[variant_],
+    draw_screen_test(glass, ScreenTestFrame{variant_ + 1, kVariants, kPlaylist[variant_].label,
                                             counter, counter == kPartialsPerVariant});
 }
 

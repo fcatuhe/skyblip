@@ -23,10 +23,10 @@ parts::Ssd1681Glass square_frame(int counter, bool square) {
 
 constexpr int turned_gate(int canvas_x) { return 199 - canvas_x; }
 
-constexpr parts::BenchDrive kDrives[] = {parts::BenchDrive::Stock,  parts::BenchDrive::Held,
-                                         parts::BenchDrive::Split,  parts::BenchDrive::Vcom,
-                                         parts::BenchDrive::Lilygo, parts::BenchDrive::Reink,
-                                         parts::BenchDrive::Reink5};
+constexpr parts::BenchDrive kDrives[] = {
+    parts::BenchDrive::Stock,  parts::BenchDrive::Held,       parts::BenchDrive::Split,
+    parts::BenchDrive::Vcom,   parts::BenchDrive::Lilygo,     parts::BenchDrive::Reink,
+    parts::BenchDrive::Reink5, parts::BenchDrive::LilygoFast, parts::BenchDrive::Rested};
 
 }
 

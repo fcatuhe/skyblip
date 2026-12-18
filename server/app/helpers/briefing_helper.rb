@@ -62,9 +62,9 @@ module BriefingHelper
 
   def screen_test_question_options(question)
     if question == "reference"
-      { hidden: true, disabled: true, data: { screen_test_target: "reference" } }
+      { hidden: true, disabled: true, data: { question:, screen_test_target: "reference" } }
     else
-      {}
+      { data: { question: } }
     end
   end
 

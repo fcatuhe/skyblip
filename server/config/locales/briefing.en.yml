@@ -156,7 +156,7 @@ en:
       fetching: "Reading the capture: %{at} of %{total} records."
       uploading: Sending the capture.
       sent: "Sent. Give your support code %{code} when you write to us."
-      kept: "The screen test reached skyBlip. Answer every way, then send your answers."
+      kept: "The screen test is saved on skyBlip, but some questions are still unanswered. Finish the highlighted questions, then send your answers."
       empty: The device holds no capture.
       not_sent: "The capture could not be sent: %{detail}. Try again later."
       not_read: "The capture could not be read off the device (%{detail}). Try again."
@@ -165,7 +165,7 @@ en:
       title: "Screen test"
       row: "Ways to drive black"
       back: "Back to diagnostics"
-      hint: "The screen test checks how the screen holds black. First the device reads the screen's settings. The screen flashes black and white for about 40 seconds. This is expected. Then the device drives a black block several ways, 20 refreshes each. For each way, watch the screen from its first refresh. When it shows 20 and PRESS, answer the questions for that way here, then press the button on the device for the next way. When the device ends the test, this page sends it to skyBlip with the answers you gave, so nothing is lost if the page closes. It records no position and no traffic."
+      hint: "The screen test checks how the screen holds black. First the device reads the screen's settings. The screen flashes black and white for about 20 seconds. This is expected. Then the device drives a black block several ways, 20 refreshes each. For each way, watch the screen from its first refresh. When it shows 20 and PRESS, answer the questions for that way here, then press the button on the device for the next way. When the device ends the test, this page sends it to skyBlip with the answers you gave, so nothing is lost if the page closes. It records no position and no traffic."
       start: "Start the screen test"
       stop: "Stop the screen test"
       stop_capture: "Stop the capture"
@@ -173,20 +173,26 @@ en:
         start: "Start the test, then press the button on the device to allow it."
         confirm_start: "Press the button on the device to start the test."
         confirm_stop: "Press the button on the device to stop the test."
-        wait: "The device is reading the screen's settings. The screen flashes black and white for about 40 seconds. This is expected. Keep the device still."
+        wait: "The device is reading the screen's settings. The screen flashes black and white for about 20 seconds. This is expected. Keep the device still."
         other: "A capture is running on the device. Stop it, then start the screen test."
         watch: "On the screen now: %{way}. Watch it from the first refresh. When the screen shows 20 and PRESS, answer below."
         press: "Once the screen shows PRESS, press the button on the device for the next way, %{following}."
         press_end: "Once the screen shows PRESS, press the button on the device to end the test. Then send it below."
-        answer: "The screen test is done. Answer every way, then send it."
+        answer:
+          one: "The screen test is done. 1 question left to answer, then send it."
+          other: "The screen test is done. %{count} questions left to answer, then send it."
         send: "The screen test is done. Send it."
         sent: "The screen test is sent."
-        stopped_answer: "The screen test stopped at %{way}. Answer the ways it showed, then send it."
+        stopped_answer:
+          one: "The screen test stopped at %{way}. 1 question left to answer, then send it."
+          other: "The screen test stopped at %{way}. %{count} questions left to answer, then send it."
         stopped_send: "The screen test stopped at %{way}. Send it."
         stopped_before: "The screen test stopped before the first way. Send it."
       ways:
         reink: "Every refresh re-inks every pixel."
         reink5: "Every 5th refresh re-inks every pixel."
+        lilygo_fast: "Faster LilyGO table, rails off after each refresh."
+        rested: "Keeps rails up between refreshes, rests them for 5 seconds every 5th refresh, then re-inks."
       under_way:
         watch: "Answer once the screen shows 20 and PRESS."
       questions:

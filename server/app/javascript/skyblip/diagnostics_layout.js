@@ -5,7 +5,7 @@ export const DIAGNOSTICS_LAYOUT = Object.freeze({
     image_state: ["confirmed", "probation", "reverted", "refused"],
     profile: ["full", "power_run", "flight_run", "mode_s", "screen"],
     screen_test_step: ["none", "electrical", "stock", "held", "split", "vcom", "lilygo", "reink",
-                       "reink5"],
+                       "reink5", "lilygo_fast", "rested"],
     screen_test_outcome: ["finished", "alarm", "airborne", "prompt", "refresh_held", "stopped",
                           "parked"],
     alarm_setting: ["off", "visual", "soft", "loud"],

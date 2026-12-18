@@ -106,6 +106,41 @@ class CaptureTest < ActiveSupport::TestCase
     assert Capture.new(device: "go-00012a", profile: "screen", scores: { "stock" => "grey", "held" => "black" }, body: held).valid?
   end
 
+  test "a screen test that ran the six new drives keeps lilygo_fast and rested, and refuses legacy drives it never showed" do
+    variants = %w[stock held split lilygo lilygo_fast rested]
+    body = capture_body(profile: "screen", panel_variants: variants, screen_test: { outcome: "finished", step: "rested", variants: 6 })
+    capture = Capture.create!(device: "go-00012a", profile: "screen",
+      scores: { "lilygo_fast" => "black", "rested" => "grey" },
+      observations: { "rested" => { "first" => "black", "trend" => "same" } }, body:)
+
+    assert_equal [ "finished", "rested" ], capture.reload.values_at(:screen_outcome, :screen_reached)
+    assert_equal variants, capture.screen_ways_shown
+    assert_equal({ "lilygo_fast" => "black", "rested" => "grey" }, capture.scores)
+
+    %w[vcom reink reink5].each do |omitted|
+      assert_not Capture.new(device: "go-00012a", profile: "screen", scores: { omitted => "black" }, body:).valid?, omitted
+    end
+  end
+
+  test "a six-drive test without panel_variant lines infers the six-drive playlist for lilygo_fast and rested" do
+    fast = capture_body(profile: "screen", screen_test: { outcome: "stopped", step: "lilygo_fast", variants: 4 })
+    rested = capture_body(profile: "screen", screen_test: { outcome: "finished", step: "rested", variants: 6 })
+
+    assert Capture.new(device: "go-00012a", profile: "screen", scores: { "lilygo" => "black", "lilygo_fast" => "grey" }, body: fast).valid?
+    assert_not Capture.new(device: "go-00012a", profile: "screen", scores: { "rested" => "black" }, body: fast).valid?
+    assert_not Capture.new(device: "go-00012a", profile: "screen", scores: { "vcom" => "black" }, body: rested).valid?
+  end
+
+  test "a six-drive test stopped mid-lilygo allows lilygo and refuses vcom, even when answered after reload" do
+    body = capture_body(profile: "screen", panel_variants: %w[stock held split], screen_test: { outcome: "alarm", step: "lilygo", variants: 3 })
+    capture = Capture.create!(device: "go-00012a", browser: "01AZ018Z", profile: "screen", body:)
+    reloaded = Capture.find(capture.id)
+
+    assert_equal %w[stock held split lilygo], reloaded.screen_ways_shown
+    assert_not reloaded.answer(scores: { "vcom" => "black" }, observations: nil)
+    assert reloaded.answer(scores: { "stock" => "grey", "lilygo" => "black" }, observations: nil)
+  end
+
   test "a screen test that ran the seven drives keeps the scores and answers of both re-ink drives" do
     body = capture_body(profile: "screen", screen_test: { outcome: "finished", step: "reink5", variants: 7 })
     capture = Capture.create!(device: "go-00012a", profile: "screen", scores: { "reink" => "black", "reink5" => "grey" },

@@ -333,7 +333,7 @@
     "refreshed": {"type": "boolean"},
     "crc_before": {"type": "integer", "minimum": 0, "maximum": 65535},
     "crc_after": {"type": "integer", "minimum": 0, "maximum": 65535},
-    "variant": {"type": "string", "enum": ["none", "electrical", "stock", "held", "split", "vcom", "lilygo", "reink", "reink5"]},
+    "variant": {"type": "string", "enum": ["none", "electrical", "stock", "held", "split", "vcom", "lilygo", "reink", "reink5", "lilygo_fast", "rested"]},
     "partials": {"type": "integer", "minimum": 0, "maximum": 255},
     "full_busy_ms": {"type": "integer", "minimum": 0, "maximum": 65535},
     "quickest_partial_ms": {"type": "integer", "minimum": 0, "maximum": 65535},
@@ -343,7 +343,7 @@
     "completed": {"type": "boolean"},
     "timed_out": {"type": "boolean"},
     "outcome": {"type": "string", "enum": ["finished", "alarm", "airborne", "prompt", "refresh_held", "stopped", "parked"]},
-    "step": {"type": "string", "enum": ["none", "electrical", "stock", "held", "split", "vcom", "lilygo", "reink", "reink5"]},
+    "step": {"type": "string", "enum": ["none", "electrical", "stock", "held", "split", "vcom", "lilygo", "reink", "reink5", "lilygo_fast", "rested"]},
     "variants": {"type": "integer", "minimum": 0, "maximum": 7}
   },
   "additionalProperties": false

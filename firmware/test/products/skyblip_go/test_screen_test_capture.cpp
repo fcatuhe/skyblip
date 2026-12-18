@@ -114,7 +114,7 @@ TEST_CASE(
     rig.run_for(3000);
     REQUIRE(rig.product.config_link().config().pending() == common::Pending::Capture);
     CHECK(std::string(rig.product.config_link().config().prompt_detail()) ==
-          "SCREEN FLASHES, PRESS AFTER EACH OF 7 WAYS");
+          "SCREEN FLASHES, PRESS AFTER EACH OF 6 WAYS");
     rig.press();
     rig.run_for(1000);
     REQUIRE(rig.product.diagnostics().armed());
@@ -133,7 +133,7 @@ TEST_CASE(
     const std::vector<diagnostics::Record> records = offload(rig, session);
     CHECK(count_of(records, diagnostics::Type::PanelRegister) == 4);
     CHECK(count_of(records, diagnostics::Type::PanelLoad) == 2 * go::ScreenTest::kTemperatures);
-    CHECK(count_of(records, diagnostics::Type::PanelCrc) == 1);
+    CHECK(count_of(records, diagnostics::Type::PanelCrc) == 0);
     CHECK(count_of(records, diagnostics::Type::PanelVariant) == go::ScreenTest::kVariants);
     CHECK(count_of(records, diagnostics::Type::ScreenTest) == 1);
     CHECK(count_of(records, diagnostics::Type::Flight) == 0);
@@ -152,7 +152,7 @@ TEST_CASE(
 
 TEST_CASE(
     "screen test: every status that names a step says the Go draws the reference square and runs "
-    "7 drives, and the status after the test says neither") {
+    "6 drives, and the status after the test says neither") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
@@ -166,7 +166,7 @@ TEST_CASE(
         const bool step = !field(status, "screen_test").empty();
         named += step ? 1 : 0;
         CHECK(field(status, "screen_reference") == (step ? "true" : ""));
-        CHECK(field(status, "screen_drives") == (step ? "7" : ""));
+        CHECK(field(status, "screen_drives") == (step ? "6" : ""));
     }
     CHECK(named > 0);
     CHECK(field(statuses(rig).back(), "screen_reference").empty());

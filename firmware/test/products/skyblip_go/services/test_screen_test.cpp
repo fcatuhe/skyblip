@@ -55,9 +55,9 @@ void run_to_the_end(ScreenRig& rig) {
 
 std::vector<uint8_t> drive_sequences() {
     std::vector<uint8_t> expected;
-    const auto partials = [&expected](std::initializer_list<uint8_t> each) {
-        for (int i = 0; i < go::ScreenTest::kPartialsPerVariant; i++)
-            expected.insert(expected.end(), each);
+    const auto partials = [&expected](std::initializer_list<uint8_t> each,
+                                      int count = go::ScreenTest::kPartialsPerVariant) {
+        for (int i = 0; i < count; i++) expected.insert(expected.end(), each);
     };
     expected.push_back(0xF7);
     partials({0xFF});
@@ -68,13 +68,16 @@ std::vector<uint8_t> drive_sequences() {
     partials({0x3C});
     expected.push_back(0x03);
     expected.push_back(0xF7);
-    partials({0xB9, 0xCF});
+    partials({0xCF});
     expected.push_back(0xF7);
     partials({0xCF});
     expected.push_back(0xF7);
-    partials({0xFF});
-    expected.push_back(0xF7);
-    partials({0xFF});
+    for (int group = 0;
+         group < go::ScreenTest::kPartialsPerVariant / go::ScreenTest::kRestedPeriodPartials;
+         group++) {
+        partials({0xFC}, go::ScreenTest::kRestedPeriodPartials);
+        expected.push_back(0x03);
+    }
     return expected;
 }
 
@@ -121,10 +124,11 @@ TEST_CASE(
                       [](const diagnostics::PanelRegister& read) { return read.answered; }));
 
     const auto loads = queued_as<diagnostics::PanelLoad>(rig.recorder);
+    REQUIRE(loads.size() == 12);
     REQUIRE(loads.size() == 2 * go::ScreenTest::kTemperatures);
     for (int i = 0; i < go::ScreenTest::kWrittenTemperatures; i++) {
         CAPTURE(i);
-        CHECK(loads[2 * i].temperature_dc == (-10 + 5 * i) * 10);
+        CHECK(loads[2 * i].temperature_dc == (-10 + 15 * i) * 10);
         CHECK(loads[2 * i].lut_mode == 2);
         CHECK(loads[2 * i].vcom == rig.chip.otp_vcom_mode2);
         CHECK(loads[2 * i + 1].lut_mode == 1);
@@ -137,10 +141,7 @@ TEST_CASE(
         return load.refreshed && !load.timed_out;
     }));
 
-    const auto crc = queued_as<diagnostics::PanelCrc>(rig.recorder);
-    REQUIRE(crc.size() == 1);
-    CHECK(crc.front().answered);
-    CHECK(crc.front().crc_before != crc.front().crc_after);
+    CHECK(queued_as<diagnostics::PanelCrc>(rig.recorder).empty());
 }
 
 TEST_CASE(
@@ -232,9 +233,9 @@ TEST_CASE(
     const auto variants = queued_as<diagnostics::PanelVariant>(rig.recorder);
     REQUIRE(variants.size() == go::ScreenTest::kVariants);
     const comms::ScreenTestStep order[] = {
-        comms::ScreenTestStep::Stock, comms::ScreenTestStep::Held,   comms::ScreenTestStep::Split,
-        comms::ScreenTestStep::Vcom,  comms::ScreenTestStep::Lilygo, comms::ScreenTestStep::Reink,
-        comms::ScreenTestStep::Reink5};
+        comms::ScreenTestStep::Stock,      comms::ScreenTestStep::Held,
+        comms::ScreenTestStep::Split,      comms::ScreenTestStep::Lilygo,
+        comms::ScreenTestStep::LilygoFast, comms::ScreenTestStep::Rested};
     for (int i = 0; i < go::ScreenTest::kVariants; i++) {
         CAPTURE(i);
         CHECK(variants[i].variant == order[i]);
@@ -268,7 +269,7 @@ TEST_CASE(
     "reset and a full refresh") {
     ScreenRig rig;
     arm_screen_test(rig);
-    run_to_drive(rig, comms::ScreenTestStep::Reink5);
+    run_to_drive(rig, comms::ScreenTestStep::Rested);
     rig.run_seconds(6);
     const int resets = rig.chip.reset_pulses;
     run_to_the_end(rig);
@@ -276,7 +277,7 @@ TEST_CASE(
     const diagnostics::ScreenTest outcome = outcome_of(rig);
     CHECK(outcome.outcome == diagnostics::ScreenTestOutcome::Finished);
     CHECK(outcome.variants == go::ScreenTest::kVariants);
-    CHECK(outcome.step == comms::ScreenTestStep::Reink5);
+    CHECK(outcome.step == comms::ScreenTestStep::Rested);
     CHECK_FALSE(rig.screen.screen_test().running());
     CHECK(rig.chip.reset_pulses == resets + 1);
     CHECK(rig.chip.sequences.back() == 0xF7);
@@ -291,13 +292,24 @@ TEST_CASE("screen test: the glass names the drive on it and counts its partials"
     rig.run_seconds(6);
 
     const parts::Ssd1681Glass& glass = rig.chip.framebuffer();
-    CHECK(reads_in(glass, "2/7 HELD", 0, 140, go::kGlassWidth, go::kGlassHeight, go::kFrameScale));
+    CHECK(reads_in(glass, "2/6 HELD", 0, 140, go::kGlassWidth, go::kGlassHeight, go::kFrameScale));
     CHECK(reads_in(glass, go::kScreenTestTitle, 0, 0, go::kGlassWidth, 30, go::kFrameScale));
     CHECK_FALSE(reads_in(glass, go::kScreenTestPress, 0, 0, go::kGlassWidth, go::kGlassHeight,
                          go::kFrameScale));
     CHECK(glass.get_pixel(go::kScreenTestBlockX + go::kScreenTestBlockSide / 2,
                           go::kScreenTestBlockY + go::kScreenTestBlockSide / 2));
     CHECK(rig.state.screen_test == comms::ScreenTestStep::Held);
+
+    run_to_drive(rig, comms::ScreenTestStep::LilygoFast);
+    rig.run_seconds(6);
+    CHECK(reads_in(rig.chip.framebuffer(), "5/6 LILYGO F", go::kScreenTestBlockX, 140,
+                   go::kGlassWidth, go::kGlassHeight, go::kFrameScale));
+    CHECK(rig.chip.lut[60] == 0x07);
+
+    run_to_drive(rig, comms::ScreenTestStep::Rested);
+    rig.run_seconds(6);
+    CHECK(reads_in(rig.chip.framebuffer(), "6/6 RESTED", go::kScreenTestBlockX, 140,
+                   go::kGlassWidth, go::kGlassHeight, go::kFrameScale));
 }
 
 TEST_CASE("screen test: an alarm standing when it would start refuses it, and nothing is driven") {
@@ -390,7 +402,7 @@ TEST_CASE("screen test: the last drive holds too, and the glass comes back only 
     rig.run_seconds(120);
 
     CHECK(rig.recorder.armed());
-    CHECK(rig.state.screen_test == comms::ScreenTestStep::Reink5);
+    CHECK(rig.state.screen_test == comms::ScreenTestStep::Rested);
     CHECK(reads_in(rig.chip.framebuffer(), go::kScreenTestTitle, 0, 0, go::kGlassWidth, 30,
                    go::kFrameScale));
 
@@ -437,11 +449,45 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "screen test: REINK re-inks on every partial and REINK5 on every 5th, the other drives never, "
-    "and each drive's record says which") {
+    "screen test: RESTED drops rails for five seconds after every 5th partial and re-inks the "
+    "first partial after the full refresh and after each rest, while the other drives never "
+    "re-ink") {
     ScreenRig rig;
     arm_screen_test(rig);
     const size_t before = rig.chip.inverted_displays.size();
+    run_to_drive(rig, comms::ScreenTestStep::Rested);
+
+    std::vector<uint32_t> partial_times;
+    int last_presents = rig.chip.present_count;
+    bool saw_rails_down_in_pause = false;
+    uint32_t pause_due_ms = 0;
+    const uint32_t until_ms = rig.now_ms + kRunCeilingMs;
+    while (!rig.screen.screen_test().holding() && rig.now_ms < until_ms) {
+        rig.tick(rig.now_ms += kTickMs);
+        if (rig.chip.present_count != last_presents) {
+            last_presents = rig.chip.present_count;
+            if (!rig.chip.last_full) partial_times.push_back(rig.now_ms);
+        }
+        if (partial_times.size() == 5 && !rig.chip.rails_on) {
+            saw_rails_down_in_pause = true;
+            pause_due_ms = std::max(pause_due_ms, rig.screen.due_in_ms(rig.now_ms));
+        }
+    }
+    REQUIRE(rig.screen.screen_test().holding());
+    REQUIRE(partial_times.size() == go::ScreenTest::kPartialsPerVariant);
+    CHECK(saw_rails_down_in_pause);
+    CHECK(pause_due_ms >= go::ScreenTest::kRestedPauseMs - 100);
+    for (int i = 1; i < go::ScreenTest::kPartialsPerVariant; i++) {
+        CAPTURE(i);
+        const uint32_t gap_ms =
+            partial_times[static_cast<size_t>(i)] - partial_times[static_cast<size_t>(i - 1)];
+        if (i % go::ScreenTest::kRestedPeriodPartials == 0)
+            CHECK(gap_ms >= go::ScreenTest::kRestedPauseMs);
+        else
+            CHECK(gap_ms == go::ScreenTest::kPartialPeriodMs);
+    }
+
+    rig.press();
     run_to_the_end(rig);
 
     const auto loads_from =
@@ -451,20 +497,41 @@ TEST_CASE(
     const std::vector<bool> displays(drives_from, rig.chip.inverted_displays.end() - 1);
     const size_t per_drive = 1 + go::ScreenTest::kPartialsPerVariant;
     REQUIRE(displays.size() == go::ScreenTest::kVariants * per_drive);
-    const size_t reink = 5 * per_drive;
-    const size_t reink5 = 6 * per_drive;
-    CHECK(std::count(displays.begin(), displays.begin() + reink, true) == 0);
+    const size_t rested = 5 * per_drive;
+    CHECK(std::count(displays.begin(), displays.begin() + rested, true) == 0);
+    CHECK_FALSE(displays[rested]);
     for (int partial = 1; partial <= go::ScreenTest::kPartialsPerVariant; partial++) {
         CAPTURE(partial);
-        CHECK(displays[reink + partial]);
-        CHECK(displays[reink5 + partial] == (partial % 5 == 0));
+        CHECK(displays[rested + static_cast<size_t>(partial)] ==
+              ((partial - 1) % go::ScreenTest::kRestedPeriodPartials == 0));
     }
-    CHECK_FALSE(displays[reink]);
-    CHECK_FALSE(displays[reink5]);
 
     const auto variants = queued_as<diagnostics::PanelVariant>(rig.recorder);
     REQUIRE(variants.size() == go::ScreenTest::kVariants);
     for (int i = 0; i < 5; i++) CHECK(variants[i].reink_every == 0);
-    CHECK(variants[5].reink_every == 1);
-    CHECK(variants[6].reink_every == 5);
+    CHECK(variants[5].reink_every == go::ScreenTest::kRestedPeriodPartials);
+}
+
+TEST_CASE("screen test: halting during a RESTED pause still records the incomplete drive") {
+    ScreenRig rig;
+    arm_screen_test(rig);
+    run_to_drive(rig, comms::ScreenTestStep::Rested);
+    run_until(rig, [](const ScreenRig& at) {
+        return at.chip.sequences.size() >= 6 &&
+               at.chip.sequences[at.chip.sequences.size() - 2] == 0xFC &&
+               at.chip.sequences.back() == 0x03;
+    });
+    rig.alarm(traffic::Level::Advisory);
+    run_to_the_end(rig);
+
+    const diagnostics::ScreenTest outcome = outcome_of(rig);
+    CHECK(outcome.outcome == diagnostics::ScreenTestOutcome::Alarm);
+    CHECK(outcome.step == comms::ScreenTestStep::Rested);
+    CHECK(outcome.variants == 5);
+    const auto variants = queued_as<diagnostics::PanelVariant>(rig.recorder);
+    REQUIRE(variants.size() == 6);
+    CHECK(variants.back().variant == comms::ScreenTestStep::Rested);
+    CHECK_FALSE(variants.back().completed);
+    CHECK(variants.back().partials == go::ScreenTest::kRestedPeriodPartials);
+    CHECK_FALSE(rig.chip.rails_on);
 }
