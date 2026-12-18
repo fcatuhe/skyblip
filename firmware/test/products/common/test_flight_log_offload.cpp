@@ -564,3 +564,84 @@ TEST_CASE("flight log: the erase verdict answers the phone that asked, whoever a
     CHECK(to_other.find("\"reason\":\"claimed\"") != std::string::npos);
     CHECK(to_other.find("\"reason\":\"erased\"") == std::string::npos);
 }
+
+TEST_CASE("flight log: the erase verdict waits when another reply is held on the link") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    taxi(rig, 20);
+    fly(rig, 60);
+    taxi(rig, 40);
+
+    rig.raise_link(1);
+    rig.raise_link(2);
+    rig.send_log_from(1, "{\"command\":\"erase\"}");
+    rig.run_for(3000);
+    rig.press();
+    rig.run_for(100);
+    REQUIRE(rig.product.flight_log().erasing());
+
+    const uint32_t before = rig.platform.log_flash().erases;
+    const uint32_t sectors = rig.platform.log_flash().sector_count();
+    while (rig.product.flight_log().erasing() &&
+           rig.platform.log_flash().erases - before + common::kEraseCeilingSectors < sectors)
+        rig.run_for(50);
+    REQUIRE(rig.product.flight_log().erasing());
+
+    rig.platform.link().clear();
+    rig.platform.link().force_status(Status::WouldBlock, false);
+    rig.send_log_from(2, "{\"command\":\"list\"}");
+    while (rig.product.flight_log().erasing()) rig.run_for(50);
+
+    rig.platform.link().force_status(Status::Ok);
+    rig.run_for(500);
+
+    std::string to_holder;
+    std::string to_other;
+    for (const auto& frame : rig.platform.link().sent) {
+        if (frame.endpoint != events::Endpoint::Log) continue;
+        (frame.session == 1 ? to_holder : to_other) += link_text(frame.bytes);
+    }
+    CHECK(to_other.find("\"reason\":\"claimed\"") != std::string::npos);
+    CHECK(to_holder.find("\"reason\":\"erased\"") != std::string::npos);
+    CHECK(to_other.find("\"reason\":\"erased\"") == std::string::npos);
+}
+
+TEST_CASE("flight log: a held erase verdict never reaches a new phone on the same session id") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    taxi(rig, 20);
+    fly(rig, 60);
+    taxi(rig, 40);
+
+    rig.raise_link(1);
+    rig.raise_link(2);
+    rig.send_log_from(1, "{\"command\":\"erase\"}");
+    rig.run_for(3000);
+    rig.press();
+    rig.run_for(100);
+    REQUIRE(rig.product.flight_log().erasing());
+
+    const uint32_t before = rig.platform.log_flash().erases;
+    const uint32_t sectors = rig.platform.log_flash().sector_count();
+    while (rig.product.flight_log().erasing() &&
+           rig.platform.log_flash().erases - before + common::kEraseCeilingSectors < sectors)
+        rig.run_for(50);
+    REQUIRE(rig.product.flight_log().erasing());
+
+    rig.platform.link().clear();
+    rig.platform.link().force_status(Status::WouldBlock, false);
+    rig.send_log_from(2, "{\"command\":\"list\"}");
+    while (rig.product.flight_log().erasing()) rig.run_for(50);
+
+    rig.drop_link(1);
+    rig.raise_link(1);
+    rig.platform.link().force_status(Status::Ok);
+    rig.run_for(500);
+
+    int erased = 0;
+    for (const auto& frame : rig.platform.link().sent)
+        if (frame.endpoint == events::Endpoint::Log && frame.session == 1 &&
+            field(link_text(frame.bytes), "reason") == "erased")
+            erased++;
+    CHECK(erased == 0);
+}
