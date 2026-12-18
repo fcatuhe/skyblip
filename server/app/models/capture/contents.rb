@@ -5,6 +5,8 @@ module Capture::Contents
   LINE_BYTES = 2.kilobytes
   VERSION_BITS = { firmware_major: 8, firmware_minor: 8, firmware_revision: 16, firmware_build: 32 }
 
+  class InflatedTooLarge < StandardError; end
+
   private
     def reads_as_a_session
       note, *rest = head_lines
@@ -20,16 +22,36 @@ module Capture::Contents
     end
 
     def head_lines
+      return [] if body.to_s.bytesize > Capture::MAX_BYTES
+
       reader = Zlib::GzipReader.new(StringIO.new(body.to_s))
       Array.new(HEAD_LINES) { reader.gets("\n", LINE_BYTES) }.compact.map { JSON.parse(it, symbolize_names: true) }
     rescue Zlib::Error, JSON::ParserError
       []
+    ensure
+      reader&.close
     end
 
-    def body_lines
-      Zlib::GzipReader.new(StringIO.new(body.to_s)).each_line("\n", LINE_BYTES).map { JSON.parse(it, symbolize_names: true) }
+    def each_body_line(max_bytes:, max_lines:)
+      return false if body.to_s.bytesize > Capture::MAX_BYTES
+
+      reader = Zlib::GzipReader.new(StringIO.new(body.to_s))
+      bytes_read = 0
+      lines_read = 0
+
+      while (raw = reader.gets("\n", LINE_BYTES))
+        bytes_read += raw.bytesize
+        lines_read += 1
+        raise InflatedTooLarge if bytes_read > max_bytes || lines_read > max_lines
+
+        yield JSON.parse(raw, symbolize_names: true)
+      end
+
+      true
     rescue Zlib::Error, JSON::ParserError
-      []
+      false
+    ensure
+      reader&.close
     end
 
     def session_note?(note)

@@ -156,6 +156,23 @@ class CaptureTest < ActiveSupport::TestCase
     assert capture.errors.of_kind?(:bytes, :less_than_or_equal_to)
   end
 
+  test "a screen test whose inflated body runs past the byte or line ceiling is refused" do
+    header = [
+      { type: "session", log: "diagnostics", session: 1785628800, records: 3000, closed: true, truncated: false },
+      { log: "diagnostics", session: 1785628800, type: "boot", firmware_major: 0, firmware_minor: 4, firmware_revision: 1,
+        firmware_build: 1702, profile: "screen" }
+    ].map { "#{it.to_json}\n" }.join
+
+    byte_heavy = ActiveSupport::Gzip.compress(header + ("{\"type\":\"pad\",\"v\":\"#{"a" * 1000}\"}\n" * 600))
+    line_heavy = ActiveSupport::Gzip.compress(header + ("{}\n" * 2_100))
+
+    [ byte_heavy, line_heavy ].each do |body|
+      capture = Capture.new(device: "go-00012a", profile: "screen", body:)
+      assert_not capture.valid?
+      assert capture.errors.of_kind?(:body, :too_large)
+    end
+  end
+
   test "pruning deletes the captures past their keeping, and only those" do
     kept = Capture.create!(device: "go-00012a", profile: "full", body: capture_body(profile: "full"))
     expired = Capture.create!(device: "go-00012a", profile: "full", body: capture_body(profile: "full"))
