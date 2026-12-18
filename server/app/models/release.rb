@@ -19,19 +19,27 @@ class Release
   BUILD = /\d+\.\d+\.\d+\+\d+/
   BETA_TAG = /\Av\d+\.\d+\.\d+-beta\.\d+\z/
   KEYS = { "development" => "212602F2", "production" => "88A4BEF5" }.freeze
+  RELEASES_CACHE_KEY = "github/releases".freeze
+  RELEASES_CACHE_TTL = 1.hour
+  ASSET_CACHE_TTL = 7.days
+  RACE_CONDITION_TTL = 10.seconds
 
   def self.all = shelf(published)
 
   def self.published
-    body = Rails.cache.fetch("github/releases", expires_in: 5.minutes) { request(URI(API_URL)).body }
-    entries = JSON.parse(body)
-    raise TypeError unless entries.is_a?(Array)
+    body = Rails.cache.fetch(RELEASES_CACHE_KEY, expires_in: RELEASES_CACHE_TTL, race_condition_ttl: RACE_CONDITION_TTL) do
+      fetch_releases_body
+    end
+    parse_releases(body)
+  end
 
-    entries.reject { |entry| entry.fetch("draft") }
-      .select { |entry| TAG.match?(entry.fetch("tag_name")) }
-      .map { |entry| new(entry) }
-  rescue JSON::ParserError, KeyError, TypeError, ArgumentError => error
-    raise Unavailable, "Invalid GitHub release list: #{error.class}"
+  def self.refresh
+    body = fetch_releases_body
+    Rails.cache.write(RELEASES_CACHE_KEY, body, expires_in: RELEASES_CACHE_TTL)
+    parse_releases(body)
+  rescue Unavailable => error
+    Rails.logger.warn(error.message)
+    nil
   end
 
   def self.product_of(file) = file[FIRMWARE, 1]
@@ -99,9 +107,30 @@ class Release
     return local_file(file) if tag == LOCAL_TAG
     raise NotFound unless TAG.match?(tag) && FILE.match?(file) && published.any? { it.tag == tag && it.assets.include?(file) }
 
-    uri = URI("https://github.com/#{REPOSITORY}/releases/download/#{tag}/#{file}")
-    request(uri, downloads: true).body
+    Rails.cache.fetch("github/releases/#{tag}/#{file}", expires_in: ASSET_CACHE_TTL, race_condition_ttl: RACE_CONDITION_TTL) do
+      uri = URI("https://github.com/#{REPOSITORY}/releases/download/#{tag}/#{file}")
+      request(uri, downloads: true).body
+    end
   end
+
+  def self.fetch_releases_body
+    body = request(URI(API_URL)).body
+    parse_releases(body)
+    body
+  end
+  private_class_method :fetch_releases_body
+
+  def self.parse_releases(body)
+    entries = JSON.parse(body)
+    raise TypeError unless entries.is_a?(Array)
+
+    entries.reject { |entry| entry.fetch("draft") }
+      .select { |entry| TAG.match?(entry.fetch("tag_name")) }
+      .map { |entry| new(entry) }
+  rescue JSON::ParserError, KeyError, TypeError, ArgumentError => error
+    raise Unavailable, "Invalid GitHub release list: #{error.class}"
+  end
+  private_class_method :parse_releases
 
   def self.request(uri, downloads: false, redirects: 3)
     allowed = downloads ? DOWNLOAD_HOSTS.include?(uri.host) : uri.host == "api.github.com"

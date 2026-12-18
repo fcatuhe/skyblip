@@ -12,6 +12,21 @@ class Releases::AssetsControllerTest < ActionDispatch::IntegrationTest
     assert response.body.bytesize > 1000
   end
 
+  test "a cached release asset is served on the next request without reaching GitHub" do
+    with_memory_cache do
+      VCR.use_cassette("github/releases") do
+        VCR.use_cassette("github/firmware") { get "/releases/dev-1765/skyblip-go-dev-1765.signed.bin" }
+      end
+      first_body = response.body
+
+      get "/releases/dev-1765/skyblip-go-dev-1765.signed.bin"
+
+      assert_response :success
+      assert_equal "application/octet-stream", response.media_type
+      assert_equal first_body, response.body
+    end
+  end
+
   test "a release's .uf2 is fetched through our origin, for a USB install to write" do
     VCR.use_cassette("github/installers") do
       get "/releases/dev-1860/skyblip-bravo-dev-1860.uf2"

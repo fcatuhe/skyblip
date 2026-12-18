@@ -1,4 +1,5 @@
 require "test_helper"
+require "fugit"
 require_relative "../../../lib/firmware_tree"
 
 class ReleaseTest < ActiveSupport::TestCase
@@ -223,5 +224,45 @@ class ReleaseTest < ActiveSupport::TestCase
         assert_equal first.map(&:tag), Release.all.map(&:tag)
       end
     end
+  end
+
+  test "refresh warms the release list cache and keeps the cached list when GitHub is unavailable" do
+    with_memory_cache do
+      refreshed = VCR.use_cassette("github/releases") { Release.refresh }
+
+      assert_equal refreshed.map(&:tag), Release.published.map(&:tag)
+      assert_nil VCR.use_cassette("github/unavailable") { Release.refresh }
+      assert_equal refreshed.map(&:tag), Release.published.map(&:tag)
+    end
+  end
+
+  test "a downloaded release asset is fetched from GitHub once, then read from the cache" do
+    with_memory_cache do
+      bytes = VCR.use_cassette("github/releases") do
+        VCR.use_cassette("github/firmware") { Release.download("dev-1765", "skyblip-go-dev-1765.signed.bin") }
+      end
+
+      cached = Release.download("dev-1765", "skyblip-go-dev-1765.signed.bin")
+
+      assert_equal Encoding::BINARY, cached.encoding
+      assert_equal bytes, cached
+    end
+  end
+
+  test "an invalid GitHub release list is not cached" do
+    with_memory_cache do
+      stub_request(:get, Release::API_URL).to_return(status: 200, body: "not json")
+
+      assert_raises(Release::Unavailable) { Release.published }
+      assert_nil Rails.cache.read(Release::RELEASES_CACHE_KEY)
+    end
+  end
+
+  test "production schedules a recurring refresh of the release list" do
+    recurring = YAML.safe_load(ERB.new(Rails.root.join("config/recurring.yml").read).result).fetch("production")
+    task = recurring.fetch("refresh_releases")
+
+    assert_equal "Release.refresh", task.fetch("command")
+    assert Fugit.parse(task.fetch("schedule")), "Expected a valid schedule"
   end
 end
