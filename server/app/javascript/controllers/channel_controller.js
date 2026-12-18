@@ -1,44 +1,30 @@
-import { Controller } from "@hotwired/stimulus"
 import { holds } from "#skyblip/channel"
-import { joinFleet } from "#skyblip/fleet"
+import { DeviceController } from "controllers/briefing/device"
 import { runningName } from "controllers/briefing/facts"
-import { betasIn, planFor, shelfIn } from "controllers/briefing/shelf"
+import { planFor, shelfIn } from "controllers/briefing/shelf"
 import { say } from "controllers/briefing/words"
 
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting", "recovering"])
 
-export default class extends Controller {
+export default class extends DeviceController {
   static targets = ["panel", "runs", "track", "bootloader", "choice", "said", "kept", "firmware", "cable", "cableRelease", "production"]
-  static values = { slug: String }
 
   connect() {
-    this.session = joinFleet(() => this.#render())
-    this.fleet = this.session.fleet
-    this.framed = () => this.#render()
+    this.framed = () => this.render()
     this.element.addEventListener("turbo:frame-load", this.framed)
-    this.#render()
+    super.connect()
   }
 
   disconnect() {
     this.element.removeEventListener("turbo:frame-load", this.framed)
-    this.session.leave()
-  }
-
-  get unit() {
-    return this.fleet.unit(this.slugValue)
-  }
-
-  get betas() {
-    const known = betasIn(shelfIn(this.element))
-    if (known) this.fleet.knowBetas(known)
-    return this.fleet.betas
+    super.disconnect()
   }
 
   choose(event) {
     this.unit?.chooseChannel(event.target.value)
   }
 
-  #render() {
+  render() {
     const unit = this.unit
     const state = unit?.state
     const shown = Boolean(unit?.linked && state.running && state.image)

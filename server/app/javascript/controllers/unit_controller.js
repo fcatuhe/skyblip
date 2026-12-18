@@ -1,11 +1,11 @@
-import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
-import { bluetoothReadiness, joinFleet, nameOf } from "#skyblip/fleet"
+import { bluetoothReadiness, nameOf } from "#skyblip/fleet"
 import { listFrame } from "#skyblip/aircraft"
 import { settingsFrame } from "#skyblip/settings"
+import { DeviceController } from "controllers/briefing/device"
 import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, trackOf } from "controllers/briefing/facts"
 import { lastRead } from "controllers/briefing/last_read"
-import { betasIn, offerNewest, shelfIn } from "controllers/briefing/shelf"
+import { offerNewest, shelfIn } from "controllers/briefing/shelf"
 import { PROMPTS, inNotes } from "controllers/briefing/notices"
 import { alarmOn } from "controllers/briefing/alarm"
 import { say, sayNotice } from "controllers/briefing/words"
@@ -13,35 +13,21 @@ import { tagText } from "#skyblip/tango"
 
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting"])
 
-export default class extends Controller {
+export default class extends DeviceController {
   static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerAction", "offline", "lastRead", "connect", "reconnect",
                     "settings", "firmwareRow", "firmware", "diagnosticsRow", "browsersRow", "browsersCount", "terminalRow", "forgetDialog", "forgetQuestion"]
-  static values = { slug: String, home: String, activation: String, named: Boolean, prompts: Array }
+  static values = { home: String, activation: String, named: Boolean, prompts: Array }
   static outlets = ["glass"]
 
   connect() {
-    this.session = joinFleet(() => this.#render())
-    this.fleet = this.session.fleet
-    this.framed = () => this.#render()
+    this.framed = () => this.render()
     this.element.addEventListener("turbo:frame-load", this.framed)
-    this.#render()
+    super.connect()
   }
 
   disconnect() {
     this.element.removeEventListener("turbo:frame-load", this.framed)
-    this.session.leave()
-  }
-
-  glassOutletConnected(glass) {
-    this.glass = glass
-  }
-
-  glassOutletDisconnected() {
-    this.glass = null
-  }
-
-  get unit() {
-    return this.fleet.unit(this.slugValue)
+    super.disconnect()
   }
 
   async link() {
@@ -51,7 +37,7 @@ export default class extends Controller {
     } catch (error) {
       this.failure = { key: "failed", detail: error.message }
     }
-    this.#render()
+    this.render()
   }
 
   async reconnect() {
@@ -88,7 +74,7 @@ export default class extends Controller {
     return new URLSearchParams(location.search).has("activated")
   }
 
-  #render() {
+  render() {
     const unit = this.unit
     const state = unit?.state ?? null
     const linked = unit?.linked ?? false
@@ -109,13 +95,7 @@ export default class extends Controller {
     if (this.hasBannerTarget) this.#banner(unit, linked, asking || activated || state?.refusedOnDevice || state?.status?.flight === "airborne")
     this.#rows(state, linked && !asking)
     if (this.promptsValue.length > 0) this.#glass(unit, asking)
-    if (named && linked) offerNewest(unit, shelfIn(this.element), this.betas)?.then(() => this.#render())
-  }
-
-  get betas() {
-    const known = betasIn(shelfIn(this.element))
-    if (known) this.fleet.knowBetas(known)
-    return this.fleet.betas
+    if (named && linked) offerNewest(unit, shelfIn(this.element), this.betas)?.then(() => this.render())
   }
 
   #rows(state, shown) {

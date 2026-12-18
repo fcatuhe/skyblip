@@ -1,8 +1,7 @@
-import { Controller } from "@hotwired/stimulus"
 import { profileOf } from "#skyblip/capture_upload"
-import { joinFleet } from "#skyblip/fleet"
 import { localStorageOrNull, sharedJournal } from "#skyblip/journal"
 import { drawSending, sendFetched } from "controllers/briefing/capture_send"
+import { DeviceController } from "controllers/briefing/device"
 import { inSection } from "controllers/briefing/notices"
 import { SCREEN_TEST_RECORDS_MAX, UNCOUNTED_DRIVES, answeredAll, answersIn, fillAnswers, furthest, nextAction, sayAction, sayUnderWay, screenRunOf, wayOnGlass, waysShown } from "controllers/briefing/screen_test"
 import { say, sayNotice } from "controllers/briefing/words"
@@ -11,9 +10,8 @@ const GOOD_NOTICES = new Set(["capture_stopped"])
 const SAID_BY_THE_STATE = new Set(["screen_test_armed"])
 const SENDABLE = new Set(["send", "stopped_send", "stopped_before"])
 
-export default class extends Controller {
+export default class extends DeviceController {
   static targets = ["panel", "state", "message", "start", "stop", "way", "reference", "underWay", "sendSection", "progress", "progressBar", "progressText", "sendMessage", "send"]
-  static values = { slug: String }
 
   connect() {
     this.started = false
@@ -24,17 +22,7 @@ export default class extends Controller {
     this.sending = null
     this.#forgetCapture()
     this.storage = localStorageOrNull("it will not keep a screen test's answers across a reload")
-    this.session = joinFleet(() => this.render())
-    this.fleet = this.session.fleet
-    this.render()
-  }
-
-  disconnect() {
-    this.session.leave()
-  }
-
-  get unit() {
-    return this.fleet.unit(this.slugValue)
+    super.connect()
   }
 
   start() {
