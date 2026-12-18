@@ -4552,6 +4552,16 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "reink5",
           "code": 8,
           "mirrors": "Reink5"
+        },
+        {
+          "name": "lilygo_fast",
+          "code": 9,
+          "mirrors": "LilygoFast"
+        },
+        {
+          "name": "rested",
+          "code": 10,
+          "mirrors": "Rested"
         }
       ]
     },

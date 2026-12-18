@@ -76,7 +76,7 @@
         to: null,
         flight: 'ground',
         drawsReference: true,
-        screenDrives: 7,
+        screenDrives: 6,
         battery: 82,
         charging: false,
         stored: { aircraft_type: 3, units: 'nautical', callsign: 'F-JXYZ', aircraft_address: 0, alarm: 'soft', flarm_id: 0, power_switch: 'button' },

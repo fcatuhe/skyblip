@@ -102,9 +102,11 @@ class BriefingWordsTest < ActiveSupport::TestCase
     end
   end
 
-  test "both languages word the same things" do
-    english, french = I18n.available_locales.map { |locale| keys_of(I18n.t("briefing", locale:)) }
-    assert_equal english.sort, french.sort
+  test "all languages word the same things" do
+    english = keys_of(I18n.t("briefing", locale: :en)).sort
+    (I18n.available_locales - [ :en ]).each do |locale|
+      assert_equal english, keys_of(I18n.t("briefing", locale:)).sort, locale
+    end
   end
 
   private

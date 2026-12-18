@@ -13,7 +13,7 @@ export async function sendFetched(fetched, { url, token, scores = {}, observatio
   const journal = sharedJournal()
   try {
     await sendCapture({ url, fetched, browser: journal.browser, scores, observations, token })
-    return { key, good: true, values: { code: journal.supportCode } }
+    return { key, saved: true, good: key === "sent", values: { code: journal.supportCode } }
   } catch (error) {
     return { key: "not_sent", values: { detail: error.message } }
   }

@@ -16,13 +16,14 @@ class ScreenTest {
    public:
     static constexpr int kVariants = comms::kScreenTestDrives;
     static constexpr int kPartialsPerVariant = 20;
-    static constexpr int kSparseReinkPeriodPartials = 5;
+    static constexpr int kRestedPeriodPartials = 5;
+    static constexpr uint32_t kRestedPauseMs = 5000;
     static constexpr uint32_t kPartialPeriodMs = 1000;
     static constexpr uint32_t kSplitRailsSettleMs = 100;
     static constexpr uint32_t kHoldCeilingMs = 10 * 60 * 1000;
     static constexpr int8_t kColdestLoadCelsius = -10;
     static constexpr int8_t kWarmestLoadCelsius = 50;
-    static constexpr int8_t kLoadStepCelsius = 5;
+    static constexpr int8_t kLoadStepCelsius = 15;
     static constexpr int kWrittenTemperatures =
         (kWarmestLoadCelsius - kColdestLoadCelsius) / kLoadStepCelsius + 1;
     static constexpr int kTemperatures = kWrittenTemperatures + 1;
@@ -47,12 +48,12 @@ class ScreenTest {
         Registers,
         Loads,
         WaitLoad,
-        Crc,
         Full,
         WaitFull,
         WaitRails,
         Partial,
         WaitPartial,
+        WaitRest,
         WaitFinish,
         Hold,
     };
@@ -60,7 +61,6 @@ class ScreenTest {
     void read_registers(uint32_t now_ms);
     void load_at(int temperature);
     void after_load(uint32_t now_ms);
-    void check_crc(uint32_t now_ms);
     void begin_variant(Glass& glass, uint32_t now_ms);
     void after_full(uint32_t now_ms);
     void present_partial(Glass& glass, uint32_t now_ms);
@@ -68,8 +68,9 @@ class ScreenTest {
     void finish_variant(uint32_t now_ms);
     void draw(Glass& glass, int counter) const;
     uint32_t busy_ms(uint32_t now_ms) const { return now_ms - activated_ms_; }
-    parts::BenchDrive drive() const { return static_cast<parts::BenchDrive>(variant_); }
+    parts::BenchDrive drive() const;
     int reink_every() const;
+    bool reinks(int partial) const;
 
     template <class Value>
     void record(const Value& value, uint32_t now_ms) {

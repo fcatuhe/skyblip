@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <array>
 
 #include "hardware/parts/ssd1681/opcodes.h"
 #include "hardware/parts/ssd1681/ssd1681.h"
@@ -21,6 +22,20 @@ constexpr uint8_t kLilygoLut[] = {
     0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x00, 0x00, 0x00,
 };
 static_assert(sizeof(kLilygoLut) == 153, "0x32 takes the 153 bytes of section 6.7, voltages apart");
+
+constexpr size_t kLilygoTp0aByte = 60;
+constexpr uint8_t kLilygoFastTp0a = 0x07;
+
+constexpr std::array<uint8_t, sizeof(kLilygoLut)> lilygo_fast_lut() {
+    std::array<uint8_t, sizeof(kLilygoLut)> lut{};
+    for (size_t i = 0; i < sizeof(kLilygoLut); i++) lut[i] = kLilygoLut[i];
+    lut[kLilygoTp0aByte] = kLilygoFastTp0a;
+    return lut;
+}
+
+constexpr std::array<uint8_t, sizeof(kLilygoLut)> kLilygoFastLut = lilygo_fast_lut();
+static_assert(kLilygoLut[kLilygoTp0aByte] == 0x0F);
+static_assert(kLilygoFastLut[kLilygoTp0aByte] == kLilygoFastTp0a);
 
 constexpr uint8_t kLilygoEndOption = 0x02;
 constexpr uint8_t kLilygoGateVoltage = 0x17;
@@ -45,10 +60,12 @@ uint8_t load_sequence(LutMode mode, bool sensed) {
 
 uint8_t partial_sequence_of(BenchDrive drive) {
     switch (drive) {
-        case BenchDrive::Held: return kSequencePartialHeld;
+        case BenchDrive::Held:
+        case BenchDrive::Rested: return kSequencePartialHeld;
         case BenchDrive::Split: return kSequencePartialRailsUp;
         case BenchDrive::Vcom:
-        case BenchDrive::Lilygo: return kSequencePartialLoadedLut;
+        case BenchDrive::Lilygo:
+        case BenchDrive::LilygoFast: return kSequencePartialLoadedLut;
         case BenchDrive::Stock:
         case BenchDrive::Reink:
         case BenchDrive::Reink5: break;
@@ -136,8 +153,9 @@ void Ssd1681::prepare_drive(BenchDrive drive, BottomLeftCorner undriven, uint32_
         activate(kSequenceRailsOn, false, now_ms, 0);
         return;
     }
-    if (drive != BenchDrive::Lilygo) return;
-    command_with(kWriteLut, kLilygoLut, sizeof(kLilygoLut));
+    if (drive != BenchDrive::Lilygo && drive != BenchDrive::LilygoFast) return;
+    const uint8_t* lut = drive == BenchDrive::LilygoFast ? kLilygoFastLut.data() : kLilygoLut;
+    command_with(kWriteLut, lut, sizeof(kLilygoLut));
     command_with(kEndOption, &kLilygoEndOption, 1);
     command_with(kGateVoltage, &kLilygoGateVoltage, 1);
     command_with(kSourceVoltage, kLilygoSourceVoltage, sizeof(kLilygoSourceVoltage));
@@ -165,10 +183,16 @@ void Ssd1681::present_drive(const ui::Canvas& canvas, BenchDrive drive, bool rei
     activate(partial_sequence_of(drive), false, now_ms, 0);
 }
 
+void Ssd1681::rest_drive(uint32_t now_ms) {
+    if (refreshing_) abort_refresh();
+    activate(kSequenceRailsOff, false, now_ms, 0);
+}
+
 void Ssd1681::finish_drive(BenchDrive drive, uint32_t now_ms) {
     if (refreshing_) abort_refresh();
     scan_gates(kGlassHeight);
-    if (drive != BenchDrive::Held && drive != BenchDrive::Split) return;
+    if (drive != BenchDrive::Held && drive != BenchDrive::Split && drive != BenchDrive::Rested)
+        return;
     activate(kSequenceRailsOff, false, now_ms, 0);
 }
 

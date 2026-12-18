@@ -14,11 +14,12 @@ enum class ScreenTestStep : uint8_t {
     Vcom,
     Lilygo,
     Reink,
-    Reink5
+    Reink5,
+    LilygoFast,
+    Rested
 };
 
-constexpr int kScreenTestDrives =
-    static_cast<int>(ScreenTestStep::Reink5) - static_cast<int>(ScreenTestStep::Stock) + 1;
+constexpr int kScreenTestDrives = 6;
 
 }
 

@@ -36,7 +36,17 @@ constexpr size_t kLongestPanelRegisterBytes = kPanelIdBytes2d;
 
 enum class LutMode : uint8_t { Mode1 = 1, Mode2 = 2 };
 
-enum class BenchDrive : uint8_t { Stock, Held, Split, Vcom, Lilygo, Reink, Reink5 };
+enum class BenchDrive : uint8_t {
+    Stock,
+    Held,
+    Split,
+    Vcom,
+    Lilygo,
+    Reink,
+    Reink5,
+    LilygoFast,
+    Rested
+};
 
 struct BottomLeftCorner {
     int right_x{0};
@@ -112,6 +122,7 @@ class Ssd1681 : public ports::Display {
     void reset_bench();
     void prepare_drive(BenchDrive drive, BottomLeftCorner undriven, uint32_t now_ms);
     void present_drive(const ui::Canvas& canvas, BenchDrive drive, bool reink, uint32_t now_ms);
+    void rest_drive(uint32_t now_ms);
     void finish_drive(BenchDrive drive, uint32_t now_ms);
 
     bool refreshing() const { return refreshing_; }

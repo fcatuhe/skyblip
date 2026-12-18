@@ -5,6 +5,13 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     0107b00400f15365ff1f0000921000000700010203010400
     1d3bb00400f153659cff023cefbed2040000e20e00000000
     1f07b00400f153650314280a68019c01e81c0000cc5b0000
+    2003b00400f15365000a060032ef00000000000000000000
+    1103b00400f15365a00f0000090000000000000000000000
+  ].join.freeze
+  FINISHED_SEVEN = %w[
+    0107b00400f15365ff1f0000921000000700010203010400
+    1d3bb00400f153659cff023cefbed2040000e20e00000000
+    1f07b00400f153650314280a68019c01e81c0000cc5b0000
     2003b00400f153650008070032ef00000000000000000000
     1103b00400f15365a00f0000090000000000000000000000
   ].join.freeze
@@ -30,30 +37,36 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     2003b00400f153650502000032ef00000000000000000000
     1103b00400f15365a00f0000090000000000000000000000
   ].join.freeze
-  WAYS = %w[stock held split vcom lilygo reink reink5].freeze
-  FIVE = WAYS.take(5).freeze
+  WAYS = %w[stock held split lilygo lilygo_fast rested].freeze
+  GLASS = { "stock" => "1/6 STOCK", "held" => "2/6 HELD", "split" => "3/6 SPLIT", "lilygo" => "4/6 LILYGO",
+            "lilygo_fast" => "5/6 LILYGO F", "rested" => "6/6 RESTED" }.freeze
+  SEVEN = %w[stock held split vcom lilygo reink reink5].freeze
+  FIVE = SEVEN.take(5).freeze
 
   test "a Go's screen test has its own page, where the pilot answers way by way, and the page sends it with the answers once the device ends it" do
     in_range a_go
     on_the_shelf do
       start_the_screen_test
       shown("electrical")
-      assert_selector "[data-screen-test-target=state]", text: "The device is reading the screen's settings. The screen flashes black and white for about 40 seconds. This is expected."
-      WAYS.each_with_index do |way, index|
+      assert_selector "[data-screen-test-target=state]", text: "The device is reading the screen's settings. The screen flashes black and white for about 20 seconds. This is expected."
+      WAYS.each do |way|
         shown(way)
-        assert_selector "[data-screen-test-target=state]", text: "On the screen now: #{index + 1}/7 #{way.upcase}. Watch it from the first refresh."
+        assert_selector "[data-screen-test-target=state]", text: "On the screen now: #{GLASS.fetch(way)}. Watch it from the first refresh."
         answer(way, first: "Grey gradient (darker on one side)", trend: "Got darker", score: "Black",
-          numbers: way == "vcom" ? "Missing" : "As black as the block", white: way == "lilygo" ? "Patterned (checkerboard, dots)" : "Clean white",
+          numbers: way == "lilygo_fast" ? "Missing" : "As black as the block", white: way == "lilygo" ? "Patterned (checkerboard, dots)" : "Clean white",
           reference: way == "held" ? "Lighter" : "As black")
       end
       within("fieldset.unit-screen-way[data-way=stock]") { fill_in "What else did you see? (optional)", with: "The numbers stayed grey." }
       page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
 
-      assert_selector "fieldset.unit-screen-way", count: 7
-      assert_selector "fieldset.unit-screen-way[data-way=reink] legend", text: "6/7 REINK"
-      assert_selector "fieldset.unit-screen-way[data-way=reink] .field-hint", text: "Every refresh re-inks every pixel."
-      assert_selector "fieldset.unit-screen-way[data-way=reink5] legend", text: "7/7 REINK5"
-      assert_selector "fieldset.unit-screen-way[data-way=reink5] .field-hint", text: "Every 5th refresh re-inks every pixel."
+      assert_selector "fieldset.unit-screen-way", count: 6
+      assert_selector "fieldset.unit-screen-way[data-way=lilygo_fast] legend", text: "5/6 LILYGO F"
+      assert_selector "fieldset.unit-screen-way[data-way=lilygo_fast] .field-hint", text: "Faster LilyGO table, rails off after each refresh."
+      assert_selector "fieldset.unit-screen-way[data-way=rested] legend", text: "6/6 RESTED"
+      assert_selector "fieldset.unit-screen-way[data-way=rested] .field-hint",
+        text: "Keeps rails up between refreshes, rests them for 5 seconds every 5th refresh, then re-inks."
+      assert_no_text "VCOM"
+      assert_no_text "REINK"
 
       assert_selector "[data-screen-test-target=state]", text: "The screen test is sent."
       assert_selector ".unit-message.is-good", text: /Sent. Give your support code \w{4}-\w{4} when you write to us./
@@ -62,7 +75,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       assert_equal [ "go-00012a", "screen" ], [ capture.device, capture.profile ]
       assert_equal WAYS.index_with("black"), capture.scores
       assert_equal({ "first" => "gradient", "trend" => "darker", "numbers" => "missing", "white" => "clean", "reference" => "same" },
-        capture.observations["vcom"])
+        capture.observations["lilygo_fast"])
       assert_equal "lighter", capture.observations["held"]["reference"]
       assert_equal "patterned", capture.observations["lilygo"]["white"]
       assert_equal "The numbers stayed grey.", capture.observations["stock"]["note"]
@@ -70,21 +83,23 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     end
   end
 
-  test "the seven ways stay on the page once the test stops, the test reaches skyBlip with the answers given so far, and the send of the rest waits for every answer" do
+  test "the six ways stay on the page once the test stops, the test reaches skyBlip with the answers given so far, and the send of the rest waits for every answer" do
     in_range a_go
     on_the_shelf do
       start_the_screen_test
       shown("stock")
       answer("stock", first: "Faint", trend: "Got lighter", score: "Grey", numbers: "Greyer", white: "Grey", reference: "Darker")
-      shown("reink5")
+      shown("rested")
       page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
 
-      assert_selector "[data-screen-test-target=state]", text: "The screen test is done."
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is done. 30 questions left to answer, then send it."
       assert_no_text "The screen test runs."
-      assert_selector "fieldset.unit-screen-way", count: 7
-      assert_selector ".unit-message.is-good", text: "The screen test reached skyBlip. Answer every way, then send your answers."
+      assert_selector "fieldset.unit-screen-way", count: 6
+      assert_selector ".unit-message:not(.is-good)", text: "The screen test is saved on skyBlip, but some questions are still unanswered."
+      assert_no_selector ".unit-message.is-good"
       assert_equal({ "stock" => "grey" }, Capture.sole.scores)
       WAYS.drop(1).each { |way| answer(way, first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", reference: "As black") }
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is done. 5 questions left to answer, then send it."
       assert_button "Send the screen test", disabled: true
       WAYS.drop(1).each { |way| answer(way, white: "Clean white") }
       click_button "Send the screen test"
@@ -93,6 +108,40 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       assert_equal({ "first" => "faint", "trend" => "lighter", "numbers" => "greyer", "white" => "grey", "reference" => "darker" },
         Capture.sole.observations["stock"])
       assert_equal "grey", Capture.sole.scores["stock"]
+    end
+  end
+
+  test "a missed question is highlighted as soon as the device moves on, keeps the saved banner non-green with a remaining count, and clears once answered" do
+    in_range a_go
+    on_the_shelf do
+      start_the_screen_test
+      shown("stock")
+      answer("stock", first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", reference: "As black")
+      shown("held")
+
+      assert_selector "fieldset.unit-screen-way[data-way=stock] fieldset.unit-screen-question[data-question=white].is-missing"
+      assert_selector "fieldset.unit-screen-way[data-way=held] fieldset.unit-screen-question.is-missing", count: 0
+
+      WAYS.drop(1).each do |way|
+        shown(way)
+        answer(way, first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", white: "Clean white", reference: "As black")
+      end
+      page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
+
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is done. 1 question left to answer, then send it."
+      assert_selector ".unit-message:not(.is-good)", text: "Finish the highlighted questions, then send your answers."
+      assert_no_selector ".unit-message.is-good"
+      assert_selector "fieldset.unit-screen-question.is-missing", count: 1
+      assert_selector "fieldset.unit-screen-way[data-way=stock] fieldset.unit-screen-question[data-question=white].is-missing"
+      assert_button "Send the screen test", disabled: true
+
+      answer("stock", white: "Clean white")
+      assert_no_selector "fieldset.unit-screen-question.is-missing"
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is done. Send it."
+      click_button "Send the screen test"
+
+      assert_selector ".unit-message.is-good", text: "Sent."
+      assert_equal "clean", Capture.sole.observations["stock"]["white"]
     end
   end
 
@@ -120,15 +169,15 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       assert_selector under_way("stock"), text: "Answer once the screen shows 20 and PRESS."
       answer("stock", first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", white: "Clean white", reference: "As black")
 
-      pressing = "Once the screen shows PRESS, press the button on the device for the next way, 2/7 HELD."
+      pressing = "Once the screen shows PRESS, press the button on the device for the next way, 2/6 HELD."
       assert_selector under_way("stock"), text: pressing
       assert_selector "[data-screen-test-target=state]", text: pressing
       shown("held")
       assert_no_selector under_way("stock")
       assert_selector under_way("held"), text: "Answer once the screen shows 20 and PRESS."
-      shown("reink5")
-      answer("reink5", first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", white: "Clean white", reference: "As black")
-      assert_selector under_way("reink5"), text: "Once the screen shows PRESS, press the button on the device to end the test. Then send it below."
+      shown("rested")
+      answer("rested", first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", white: "Clean white", reference: "As black")
+      assert_selector under_way("rested"), text: "Once the screen shows PRESS, press the button on the device to end the test. Then send it below."
     end
   end
 
@@ -173,8 +222,8 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     on_the_shelf do
       open_the_screen_test
 
-      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped at 3/7 SPLIT. Answer the ways it showed, then send it."
-      assert_selector ".unit-message.is-good", text: "The screen test reached skyBlip."
+      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped at 3/6 SPLIT. 15 questions left to answer, then send it."
+      assert_selector ".unit-message:not(.is-good)", text: "The screen test is saved on skyBlip, but some questions are still unanswered."
       assert_selector "fieldset.unit-screen-way", count: 3
       assert_equal [ "alarm", "split", nil ], Capture.sole.values_at(:screen_outcome, :screen_reached, :scores)
       assert_button "Start the screen test"
@@ -182,7 +231,7 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
 
       visit current_path
       click_button "Connect"
-      assert_selector ".unit-message.is-good", text: "The screen test reached skyBlip."
+      assert_selector ".unit-message:not(.is-good)", text: "The screen test is saved on skyBlip, but some questions are still unanswered."
       within("fieldset.unit-screen-way[data-way=stock]") { assert_checked_field "Grey" }
       %w[held split].each { |way| answer(way, first: "Faint", trend: "Got lighter", score: "Gone", numbers: "Missing", white: "Grey") }
       click_button "Send the screen test"
@@ -200,11 +249,11 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       %w[stock held].each { |way| answer(way, first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", white: "Clean white", reference: "As black") }
       page.execute_script("#{unit("00012A")}.finishScreenTest(#{ALARM_AT_SPLIT.to_json})")
 
-      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped at 3/7 SPLIT. Answer the ways it showed, then send it."
+      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped at 3/6 SPLIT. 6 questions left to answer, then send it."
       assert_selector "fieldset.unit-screen-way", count: 3
       assert_button "Send the screen test", disabled: true
       answer("split", first: "Faint", trend: "Got lighter", score: "Gone", numbers: "Missing", white: "Grey", reference: "Darker")
-      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped at 3/7 SPLIT. Send it."
+      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped at 3/6 SPLIT. Send it."
       click_button "Send the screen test"
 
       assert_selector ".unit-message.is-good", text: "Sent."
@@ -244,8 +293,32 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
       assert_selector "[data-screen-test-target=state]", text: "The screen test is sent."
       assert_selector "fieldset.unit-screen-way", count: 5
       assert_no_text "REINK"
+      assert_no_text "RESTED"
       assert_selector ".unit-message.is-good", text: "Sent."
       assert_equal FIVE.index_with("black"), Capture.sole.scores
+    end
+  end
+
+  test "a Go on legacy seven-drive firmware is asked about all seven including reink and reink5" do
+    in_range a_go(screenDrives: 7)
+    on_the_shelf do
+      start_the_screen_test
+      SEVEN.each do |way|
+        shown(way)
+        answer(way, first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", white: "Clean white", reference: "As black")
+      end
+      assert_selector "fieldset.unit-screen-way[data-way=reink] legend", text: "6/7 REINK"
+      assert_selector "fieldset.unit-screen-way[data-way=reink] .field-hint", text: "Every refresh re-inks every pixel."
+      assert_selector "fieldset.unit-screen-way[data-way=reink5] legend", text: "7/7 REINK5"
+      assert_selector "fieldset.unit-screen-way[data-way=reink5] .field-hint", text: "Every 5th refresh re-inks every pixel."
+      assert_selector under_way("reink5"), text: "press the button on the device to end the test"
+      page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED_SEVEN.to_json})")
+
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is sent."
+      assert_selector "fieldset.unit-screen-way", count: 7
+      assert_no_text "RESTED"
+      assert_selector ".unit-message.is-good", text: "Sent."
+      assert_equal SEVEN.index_with("black"), Capture.sole.scores
     end
   end
 

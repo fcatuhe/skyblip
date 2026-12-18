@@ -203,6 +203,12 @@
     border: 0;
   }
   .unit-screen-question legend { float: inline-start; inline-size: 100%; padding: 0; color: var(--ink-soft); }
+  .unit-screen-question.is-missing {
+    padding: var(--space-xs) var(--space-inline-s);
+    border-inline-start: 3px solid var(--blip);
+    background: var(--blip-soft);
+  }
+  .unit-screen-question.is-missing legend { color: var(--blip-text); font-weight: 700; }
 
   .unit-fields {
     display: grid;
