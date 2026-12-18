@@ -1,0 +1,104 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<% left_x1 = compact ? 8 : 10 %>
+<% left_x2 = compact ? 142 : 242 %>
+<% level_y = compact ? 26 : 57 %>
+<% pressure_y = compact ? 54 : 142 %>
+<% msl_y = compact ? 86 : 194 %>
+<% wgs84_y = compact ? 118 : 244 %>
+<% arrows = compact ? [ [ 16, wgs84_y ], [ 34, msl_y ], [ 52, pressure_y ] ] : [ [ 16, wgs84_y ], [ 40, msl_y ], [ 64, pressure_y ] ] %>
+<figure id="altitude-references" class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "520 290" %>" role="img" aria-labelledby="alt-ref-title alt-ref-description">
+    <title id="alt-ref-title"><%= t "altitude_references.title" %></title>
+    <desc id="alt-ref-description"><%= t "altitude_references.description" %></desc>
+    <defs>
+      <marker id="alt-ref-dim" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto">
+        <path class="diagram-head diagram-head--receive" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+      <% unless compact %>
+        <% %w[transmit receive].each do |kind| %>
+          <marker id="alt-ref-<%= kind %>" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+            <path class="diagram-head diagram-head--<%= kind %>" d="M0,1 L10,5 L0,9 z"/>
+          </marker>
+        <% end %>
+      <% end %>
+    </defs>
+
+    <%= tag.rect class: "diagram-band--m", x: left_x1, y: msl_y, width: left_x2 - left_x1, height: wgs84_y - msl_y %>
+
+    <line class="diagram-row-rule" x1="<%= compact ? 148 : 252 %>" y1="8" x2="<%= compact ? 148 : 252 %>" y2="<%= compact ? 132 : 282 %>"/>
+
+    <% if compact %>
+      <path class="diagram-own" d="M50,17 L48,15.5 L42,15 L38.5,12.5 L31.5,12.5 L27.5,15 L20.5,15.5 L18.5,10 L16,10 L18,16.5 L18,18 L28,18.5 L44,19 L48.5,18.5 Z"/>
+      <rect class="diagram-own" x="51" y="13" width="1.2" height="8" rx="0.6"/>
+      <line class="diagram-flag" x1="10" y1="<%= level_y %>" x2="58" y2="<%= level_y %>"/>
+    <% else %>
+      <text class="diagram-label" x="126" y="18"><%= t "altitude_references.left_heading" %></text>
+      <path class="diagram-own" d="M63,45.5 L60,43.5 L51,42.5 L46,38.5 L36,38.5 L30,42.5 L20,43 L17,35 L13,35 L16,45 L16,47 L31,48 L54,48.5 L60,47.5 Z"/>
+      <rect class="diagram-own" x="64.5" y="39.5" width="1.5" height="11.5" rx="0.75"/>
+      <line class="diagram-flag" x1="10" y1="<%= level_y %>" x2="74" y2="<%= level_y %>"/>
+    <% end %>
+
+    <line class="diagram-rule" x1="<%= left_x1 %>" y1="<%= pressure_y %>" x2="<%= left_x2 %>" y2="<%= pressure_y %>"/>
+    <line class="diagram-axis" x1="<%= left_x1 %>" y1="<%= msl_y %>" x2="<%= left_x2 %>" y2="<%= msl_y %>"/>
+    <line class="diagram-ground-line" x1="<%= left_x1 %>" y1="<%= wgs84_y %>" x2="<%= left_x2 %>" y2="<%= wgs84_y %>"/>
+
+    <% arrows.each do |ax, datum_y| %>
+      <line class="diagram-dimension" x1="<%= ax %>" y1="<%= datum_y %>" x2="<%= ax %>" y2="<%= level_y + 1 %>" marker-end="url(#alt-ref-dim)"/>
+      <%= tag.circle class: "diagram-dot--flarm", cx: ax, cy: datum_y, r: compact ? 2 : 2.5 %>
+    <% end %>
+
+    <% bracket_x = compact ? 86 : 176 %>
+    <% tick = compact ? 4 : 5 %>
+    <line class="diagram-transmit" x1="<%= bracket_x %>" y1="<%= msl_y + 2 %>" x2="<%= bracket_x %>" y2="<%= wgs84_y - 2 %>"/>
+    <line class="diagram-transmit" x1="<%= bracket_x - tick %>" y1="<%= msl_y + 2 %>" x2="<%= bracket_x + tick %>" y2="<%= msl_y + 2 %>"/>
+    <line class="diagram-transmit" x1="<%= bracket_x - tick %>" y1="<%= wgs84_y - 2 %>" x2="<%= bracket_x + tick %>" y2="<%= wgs84_y - 2 %>"/>
+
+    <% if compact %>
+      <text class="diagram-note diagram-note--end diagram-note--strong" x="140" y="<%= pressure_y - 5 %>"><%= t "altitude_references.pressure_datum_short" %></text>
+      <text class="diagram-note diagram-note--end diagram-note--strong" x="140" y="<%= msl_y - 5 %>"><%= t "altitude_references.msl_datum_short" %></text>
+      <text class="diagram-note diagram-note--end diagram-note--strong" x="140" y="<%= wgs84_y + 14 %>"><%= t "altitude_references.wgs84_datum_short" %></text>
+      <text class="diagram-note diagram-note--start diagram-note--transmit" x="94" y="<%= (msl_y + wgs84_y) / 2 + 4 %>"><%= t "altitude_references.geoid_offset" %></text>
+
+      <rect class="diagram-added" x="156" y="14" width="118" height="50" rx="6"/>
+      <text class="diagram-label diagram-label--transmit" x="215" y="35"><%= t "altitude_references.hae_card_short" %></text>
+      <text class="diagram-note" x="215" y="52"><%= t "altitude_references.hae_priority_short" %></text>
+
+      <rect class="diagram-window" x="156" y="76" width="118" height="50" rx="6"/>
+      <text class="diagram-label" x="215" y="97"><%= t "altitude_references.baro_card_short" %></text>
+      <text class="diagram-note" x="215" y="114"><%= t "altitude_references.baro_fallback_short" %></text>
+    <% else %>
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="72" y="88"><%= t "altitude_references.pressure_arrow" %></text>
+      <text class="diagram-note diagram-note--start" x="72" y="103"><%= t "altitude_references.pressure_sources" %></text>
+      <text class="diagram-note diagram-note--end diagram-note--strong" x="242" y="<%= pressure_y - 6 %>"><%= t "altitude_references.pressure_datum" %></text>
+      <text class="diagram-note diagram-note--end" x="242" y="<%= pressure_y + 14 %>"><%= t "altitude_references.pressure_note" %></text>
+
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="48" y="167"><%= t "altitude_references.msl_arrow" %></text>
+      <text class="diagram-note diagram-note--start" x="48" y="182"><%= t "altitude_references.msl_sources" %></text>
+      <text class="diagram-note diagram-note--end diagram-note--strong" x="242" y="<%= msl_y - 6 %>"><%= t "altitude_references.msl_datum" %></text>
+
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="24" y="216"><%= t "altitude_references.hae_arrow" %></text>
+      <text class="diagram-note diagram-note--start" x="24" y="231"><%= t "altitude_references.hae_sources" %></text>
+      <text class="diagram-note diagram-note--start diagram-note--transmit" x="186" y="216"><%= t "altitude_references.geoid_offset" %></text>
+      <text class="diagram-note diagram-note--start diagram-note--transmit" x="186" y="231"><%= t "altitude_references.geoid_label" %></text>
+      <text class="diagram-note diagram-note--end diagram-note--strong" x="242" y="<%= wgs84_y + 16 %>"><%= t "altitude_references.wgs84_datum" %></text>
+
+      <text class="diagram-label" x="388" y="18"><%= t "altitude_references.right_heading" %></text>
+
+      <rect class="diagram-added" x="264" y="44" width="248" height="96" rx="6"/>
+      <text class="diagram-label diagram-label--transmit" x="388" y="61"><%= t "altitude_references.hae_card_title" %></text>
+      <text class="diagram-note" x="388" y="79"><%= t "altitude_references.hae_source_1" %></text>
+      <text class="diagram-note" x="388" y="94"><%= t "altitude_references.hae_source_2" %></text>
+      <line class="diagram-transmit" x1="388" y1="101" x2="388" y2="115" marker-end="url(#alt-ref-transmit)"/>
+      <text class="diagram-note diagram-note--strong" x="388" y="129"><%= t "altitude_references.hae_target" %></text>
+
+      <rect class="diagram-window" x="264" y="152" width="248" height="90" rx="6"/>
+      <text class="diagram-label" x="388" y="171"><%= t "altitude_references.baro_card_title" %></text>
+      <text class="diagram-note" x="388" y="193"><%= t "altitude_references.baro_source" %></text>
+      <line class="diagram-receive" x1="388" y1="199" x2="388" y2="214" marker-end="url(#alt-ref-receive)"/>
+      <text class="diagram-note diagram-note--strong" x="388" y="229"><%= t "altitude_references.baro_target" %></text>
+
+      <line class="diagram-row-rule" x1="276" y1="256" x2="500" y2="256"/>
+      <text class="diagram-note diagram-note--transmit" x="388" y="272"><%= t "altitude_references.never_mix" %></text>
+    <% end %>
+  </svg>
+</figure>

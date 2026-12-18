@@ -4,15 +4,14 @@ class Content::SearchTest < ActiveSupport::TestCase
   test "a question finds its page by its rarer words, with the paragraph that answers" do
     result = Content::Search.new("How do I see the traffic in SkyDemon?", locale: :en).results.first
 
-    assert_equal "/phone", result.page.url_path
+    assert_equal "/blog/connecting-nav-apps", result.page.url_path
     assert_match(/SkyDemon/, result.excerpt)
     assert_operator result.excerpt.size, :<=, Content::Search::EXCERPT
   end
 
   test "of the paragraphs that match as well, the excerpt is the shortest, so a long table does not cut the word off" do
-    result = Content::Search.new("SkyDemon Bluetooth", locale: :en).results.first
+    result = Content::Search.new("SkyDemon Bluetooth", locale: :en).results.find { it.page.url_path == "/navigation-apps" }
 
-    assert_equal "/navigation-apps", result.page.url_path
     assert_match(/SkyDemon/, result.excerpt)
   end
 

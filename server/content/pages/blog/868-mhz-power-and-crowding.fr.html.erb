@@ -1,0 +1,95 @@
+---
+title: "868 MHz encombré, 25 mW trop faible ?"
+nav_title: 868 MHz et 25 mW
+slug: blog/868-mhz-puissance-et-encombrement
+description: "Clés de voiture, limite à 25 mW et bande 500 mW : pourquoi le 868 MHz fonctionne en vol pour l'ADS-L et comment skyBlip respecte EN 300 220."
+published_on: "2026-12-09"
+parent: blog
+updated_on: "2026-12-09"
+card_diagram: srd860_bands
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 9 décembre 2026</p>
+  <h1>868&nbsp;MHz encombré, 25&nbsp;mW trop faible&nbsp;?</h1>
+  <p class="lede">Sur Pilot und Flugzeug, deux objections reviennent dès qu&rsquo;on parle d&rsquo;ADS-L sur 868&nbsp;MHz. La première&nbsp;: 25&nbsp;mW semblent peu, alors pourquoi l&rsquo;EASA n&rsquo;a-t-elle pas choisi la sous-bande à 500&nbsp;mW&nbsp;? La seconde&nbsp;: le 868&nbsp;MHz est une bande sans licence où émettent clés de voiture, télécommandes de portail et capteurs LoRa. Ces deux remarques sont légitimes au sol. En vol, la physique radio et le règlement européen racontent une autre histoire.</p>
+</section>
+
+<section>
+  <h2 class="kicker">25&nbsp;mW en vol, pas au ras du sol</h2>
+  <h3>En vue directe air-air, 25&nbsp;mW portent déjà sur plusieurs kilomètres.</h3>
+  <p>En Europe, la sous-bande M (868,0 à 868,6&nbsp;MHz), régie par la recommandation CEPT ERC/REC 70-03 et la norme ETSI EN 300 220-2, limite la puissance rayonnée à <strong>25&nbsp;mW p.a.r.</strong> (14&nbsp;dBm). Sur skyBlip Go, la puce SX1262 est réglée à 14&nbsp;dBm en sortie, ce qui donne environ 12,95&nbsp;dBm p.a.r. (environ 19,7&nbsp;mW) une fois comptés le câble et l&rsquo;antenne de 1,6&nbsp;dBi, juste sous la limite légale.</p>
+  <p>Au sol, entre bâtiments, arbres et relief, 25&nbsp;mW semblent modestes. En vol, entre deux aéronefs en vue directe sans obstacle, le bilan de liaison est tout autre. FLARM utilise exactement cette même bande et ce même ordre de puissance depuis plus de vingt ans sur des dizaines de milliers de planeurs, avec des portées usuelles de plusieurs kilomètres, largement au-delà de l&rsquo;anneau d&rsquo;avis de 3&nbsp;km du Go.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Clés de voiture et capteurs au sol</h2>
+  <div class="feature">
+    <div>
+      <h3>La distance, l&rsquo;atténuation au sol et le cycle d&rsquo;utilisation de 1&nbsp;% protègent l&rsquo;air.</h3>
+      <p>Oui, des millions d&rsquo;objets du quotidien partagent la bande 868&nbsp;MHz sans licence. En vol, trois facteurs limitent fortement leur gêne&nbsp;:</p>
+      <ul>
+        <li><strong>Ces émetteurs sont faibles et enfouis au sol.</strong> Une clé de voiture, une sonde météo ou une télécommande de garage émet souvent à quelques milliwatts, à l&rsquo;intérieur d&rsquo;un bâtiment, d&rsquo;une poche ou derrière des murs, avec une antenne minuscule. À 500 ou 1&nbsp;000&nbsp;m sol, leur signal arrive très affaibli par rapport à un aéronef en vue directe à 2&nbsp;km.</li>
+        <li><strong>Le cycle d&rsquo;utilisation plafonne chaque appareil à 1&nbsp;%.</strong> La bande M n&rsquo;autorise à émettre que pendant 36&nbsp;secondes par heure au maximum. Un skyBlip Go émet des trames de 4,64&nbsp;ms (comptées 5&nbsp;ms), soit environ 0,6&nbsp;% du temps en vol et 0,15&nbsp;% au sol. Un compteur glissant sur 60&nbsp;minutes dans le firmware empêche de dépasser 1&nbsp;%.</li>
+        <li><strong>L&rsquo;instant d&rsquo;émission change à chaque seconde.</strong> Le Go recalcule à chaque seconde la milliseconde de départ de sa trame, et alterne entre 868,2 (<span class="mono">M0</span>) et 868,4&nbsp;MHz (<span class="mono">M1</span>). Si une collision radio survient à une seconde donnée, la trame suivante part à un autre moment et sur l&rsquo;autre canal.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Le journal radio du Go affichant BAND -110 dBm, PPS LOCK et l'alternance des émissions et réceptions sur les canaux M0 et M1" %>
+      <figcaption>Alternance M0/M1 et bruit de fond de la bande sur le journal radio.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Pourquoi pas 500&nbsp;mW en air-air</h2>
+  <h3>La bande O à 500&nbsp;mW existe bien dans l&rsquo;ADS-L, mais elle sert aux liaisons sol-air et ne partage pas les canaux de FLARM.</h3>
+  <p>L&rsquo;ERC/REC 70-03 comporte bien une sous-bande plus puissante juste à côté&nbsp;: la bande O, de 869,4 à 869,65&nbsp;MHz, autorisée jusqu&rsquo;à <strong>500&nbsp;mW p.a.r.</strong> avec un cycle d&rsquo;utilisation de 10&nbsp;%. L&rsquo;EASA ne l&rsquo;a pas oubliée&nbsp;: la norme ADS-L 4 SRD-860 l&rsquo;utilise sur 869,525&nbsp;MHz, notamment pour les stations sol (liaison montante de trafic et d&rsquo;informations de vol) et certains émetteurs dédiés.</p>
+  <%= render "shared/srd860_bands" %>
+  <p>Pourquoi garder les émissions air-air du Go sur la bande M à 25&nbsp;mW plutôt que sur la bande O à 500&nbsp;mW&nbsp;? Pour deux raisons concrètes. D&rsquo;abord, les canaux 868,2 et 868,4&nbsp;MHz sont ceux sur lesquels volent déjà les planeurs FLARM&nbsp;: rester en bande M permet au Go d&rsquo;écouter FLARM et ADS-L en même temps, et prépare l&rsquo;interopérabilité air-air visée par l&rsquo;<%= link_to_page "blog/adsl-interoperability", label: "Issue 3 de l'ADS-L" %>. Ensuite, dans un ciel chargé, multiplier par vingt la puissance d&rsquo;émission de tous les aéronefs augmenterait le rayon dans lequel ils se brouillent mutuellement.</p>
+  <div class="feature feature--reverse">
+    <div>
+      <p>Quant à l&rsquo;accès poli au canal (<em>Listen Before Talk</em>, LBT), il ne bloque pas la veille anti-abordage quand il est bien dimensionné&nbsp;: avant chaque émission de 5&nbsp;ms, le Go écoute le canal pendant 200&nbsp;&mu;s (au-dessus du minimum de 160&nbsp;&mu;s d&rsquo;EN 300 220-1). Si le niveau dépasse le seuil de canal occupé (&minus;78&nbsp;dBm à la puce), il décale simplement son envoi de 15 à 250&nbsp;ms à l&rsquo;intérieur de la même fenêtre, au lieu d&rsquo;écraser un voisin. La page d&rsquo;autotest vérifie ce contrôle d&rsquo;écoute (<span class="mono">CCA OK</span>) dès la mise en marche.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "La page d'autotest du Go affichant RADIO SX1262 CCA OK PASS, GNSS L76K 2 HZ PASS et BARO BME280 76 PASS" %>
+      <figcaption>L&rsquo;autotest vérifie le contrôle d&rsquo;écoute avant émission (CCA).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Et pourquoi pas l&rsquo;UAT sur 978&nbsp;MHz</h2>
+  <h3>Libre aux États-Unis, bloqué dans plusieurs pays européens.</h3>
+  <p>Dans la même discussion sur Pilot und Flugzeug, un pilote a rappelé la raison pragmatique&nbsp;: la bande 978&nbsp;MHz de l&rsquo;UAT américain reste bloquée par des usages militaires et de radionavigation dans plusieurs grands pays européens, ce qui limite les essais à quelques initiatives locales. La bande SRD 868&nbsp;MHz, elle, est ouverte dans toute l&rsquo;Europe sans licence de station individuelle. Et le découpage de la seconde ADS-L réserve déjà la plage de 200 à 450&nbsp;ms à l&rsquo;écoute des stations sol sur 869,525&nbsp;MHz&nbsp;: une seule radio 868&nbsp;MHz suffit donc pour recevoir à la fois le trafic direct et les futurs relais sol-air.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 27 novembre au 5 décembre 2026.
+      <span class="support">Les questions sur la puissance de 25&nbsp;mW, la bande 500&nbsp;mW, le LBT, l&rsquo;encombrement du 868&nbsp;MHz et le blocage du 978&nbsp;MHz.</span>
+    </li>
+    <li>
+      <strong>CEPT / ETSI</strong> &middot; ERC/REC 70-03 (annexe&nbsp;1) et EN 300 220-1 / EN 300 220-2.
+      <span class="support">Les limites de la bande M (868,0 à 868,6&nbsp;MHz, 25&nbsp;mW p.a.r., 1&nbsp;%), de la bande O (869,4 à 869,65&nbsp;MHz, 500&nbsp;mW p.a.r., 10&nbsp;%) et les paramètres LBT/CCA.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue&nbsp;2, annexes C et D.
+      <span class="support">Les bandes M et O, les créneaux de 200 à 450&nbsp;ms et de 450 à 1000&nbsp;ms, et l&rsquo;accès au canal.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/en300220.md">Tests EN 300 220</a>, <%= link_to_page "radio", label: "guide radio" %> et <%= link_to_page "ads-l/conformity", label: "projet de déclaration de conformité" %>.
+      <span class="support">En anglais pour les tests et le projet de déclaration. Le budget 12,95&nbsp;dBm p.a.r., le seuil CCA de &minus;78&nbsp;dBm et le suivi glissant du cycle de 1&nbsp;%.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

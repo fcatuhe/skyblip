@@ -1,0 +1,52 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<% left = compact ? 62 : 166 %>
+<% scale = compact ? 3.52 : 5.72 %>
+<% x = ->(hours) { (left + hours * scale).round(1) } %>
+<% label_x = compact ? 54 : 158 %>
+<% value_x = compact ? 244 : 460 %>
+<% bar_height = compact ? 18 : 22 %>
+<% top = compact ? 6 : 10 %>
+<% axis_y = compact ? 118 : 178 %>
+<% divider_y = compact ? 85 : 127 %>
+<% ticks = compact ? [ 0, 25, 50 ] : [ 0, 10, 20, 30, 40, 50 ] %>
+<% rows = [
+  { key: :go_plus, hours: 50, bar_class: "diagram-added", label_class: "diagram-label diagram-label--end diagram-label--transmit", y: compact ? 10 : 14 },
+  { key: :bravo, hours: 31.9, bar_class: "diagram-window", label_class: "diagram-label diagram-label--end", y: compact ? 35 : 52 },
+  { key: :go, hours: 19, bar_class: "diagram-window", label_class: "diagram-label diagram-label--end", y: compact ? 60 : 90 },
+  { key: :stratux, hours: 7, bar_class: "diagram-ground", label_class: "diagram-note diagram-note--end diagram-note--strong", y: compact ? 92 : 139 }
+] %>
+<figure id="battery-budget" class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "520 228" %>" role="img" aria-labelledby="bat-budget-title bat-budget-description">
+    <title id="bat-budget-title"><%= t "battery_budget.title" %></title>
+    <desc id="bat-budget-description"><%= t "battery_budget.description" %></desc>
+
+    <% ticks.drop(1).each do |hours| %>
+      <line class="diagram-row-rule" x1="<%= x.(hours) %>" y1="<%= top %>" x2="<%= x.(hours) %>" y2="<%= axis_y %>"/>
+    <% end %>
+
+    <line class="diagram-row-rule diagram-change--held" x1="10" y1="<%= divider_y %>" x2="<%= compact ? 270 : 510 %>" y2="<%= divider_y %>"/>
+
+    <% rows.each do |row| %>
+      <%= tag.rect class: row[:bar_class], x: x.(0), y: row[:y], width: (row[:hours] * scale).round(1), height: bar_height, rx: compact ? 2 : 3 %>
+      <% if compact %>
+        <text class="<%= row[:label_class] %>" x="<%= label_x %>" y="<%= row[:y] + 13 %>"><%= t "battery_budget.#{row[:key]}_short" %></text>
+        <text class="diagram-note diagram-note--start diagram-note--strong" x="<%= value_x %>" y="<%= row[:y] + 13 %>"><%= t "battery_budget.#{row[:key]}_short_time" %></text>
+      <% else %>
+        <text class="<%= row[:label_class] %>" x="<%= label_x %>" y="<%= row[:y] + 9 %>"><%= t "battery_budget.#{row[:key]}" %></text>
+        <text class="diagram-note diagram-note--end" x="<%= label_x %>" y="<%= row[:y] + 23 %>"><%= t "battery_budget.#{row[:key]}_spec" %></text>
+        <text class="diagram-note diagram-note--start diagram-note--strong" x="<%= value_x %>" y="<%= row[:y] + 15 %>"><%= t "battery_budget.#{row[:key]}_time" %></text>
+      <% end %>
+    <% end %>
+
+    <line class="diagram-axis" x1="<%= x.(0) %>" y1="<%= top %>" x2="<%= x.(0) %>" y2="<%= axis_y %>"/>
+    <line class="diagram-axis" x1="<%= x.(0) %>" y1="<%= axis_y %>" x2="<%= x.(50) %>" y2="<%= axis_y %>"/>
+    <% ticks.each do |hours| %>
+      <line class="diagram-axis" x1="<%= x.(hours) %>" y1="<%= axis_y %>" x2="<%= x.(hours) %>" y2="<%= axis_y + (compact ? 4 : 5) %>"/>
+      <text class="diagram-note" x="<%= x.(hours) %>" y="<%= axis_y + (compact ? 17 : 18) %>"><%= hours == 50 ? t("battery_budget.axis_max") : hours %></text>
+    <% end %>
+
+    <% unless compact %>
+      <text class="diagram-note" x="260" y="218"><%= t "battery_budget.summary" %></text>
+    <% end %>
+  </svg>
+</figure>

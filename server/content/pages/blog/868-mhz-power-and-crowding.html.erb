@@ -1,0 +1,94 @@
+---
+title: "868 MHz crowded, 25 mW too weak?"
+nav_title: 868 MHz and 25 mW
+description: "Car keys, the 25 mW limit and the 500 mW band: why 868 MHz works in flight for ADS-L and how skyBlip complies with EN 300 220."
+published_on: "2026-12-09"
+parent: blog
+updated_on: "2026-12-09"
+card_diagram: srd860_bands
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 9 December 2026</p>
+  <h1>868&nbsp;MHz crowded, 25&nbsp;mW too weak?</h1>
+  <p class="lede">On Pilot und Flugzeug, two objections come up whenever ADS-L on 868&nbsp;MHz is discussed. First: 25&nbsp;mW sounds low, so why did EASA not pick the 500&nbsp;mW sub-band? Second: 868&nbsp;MHz is a licence-exempt band shared by car keys, gate remotes and LoRa sensors. Both points make sense on the ground. In the air, radio physics and European rules tell a different story.</p>
+</section>
+
+<section>
+  <h2 class="kicker">25&nbsp;mW in the air, not at ground level</h2>
+  <h3>In clear air-to-air line of sight, 25&nbsp;mW already carries several kilometres.</h3>
+  <p>In Europe, sub-band M (868.0 to 868.6&nbsp;MHz), governed by CEPT ERC/REC 70-03 and ETSI EN 300 220-2, caps radiated power at <strong>25&nbsp;mW ERP</strong> (14&nbsp;dBm). On skyBlip Go, the SX1262 chip is set to 14&nbsp;dBm output, which gives about 12.95&nbsp;dBm ERP (about 19.7&nbsp;mW) once cable losses and the 1.6&nbsp;dBi antenna are counted, just below the legal limit.</p>
+  <p>On the ground, between buildings, trees and terrain, 25&nbsp;mW seems modest. In flight, between two aircraft in clear line of sight with nothing in the way, the link budget is completely different. FLARM has used this exact band and power level for over twenty years on tens of thousands of gliders, with typical ranges of several kilometres, well beyond the Go&rsquo;s 3&nbsp;km advisory ring.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Car keys and ground sensors</h2>
+  <div class="feature">
+    <div>
+      <h3>Distance, ground attenuation and the 1% duty cycle protect the air.</h3>
+      <p>Millions of everyday devices share the licence-exempt 868&nbsp;MHz band. In flight, three factors sharply limit how much they can interfere:</p>
+      <ul>
+        <li><strong>Those transmitters are weak and buried on the ground.</strong> A car key, weather sensor or garage remote often transmits a few milliwatts from inside a building, a pocket or behind walls, through a tiny antenna. At 500 or 1,000&nbsp;m above ground, its signal arrives heavily attenuated compared with an aircraft in clear line of sight 2&nbsp;km away.</li>
+        <li><strong>The duty cycle caps every device at 1%.</strong> Band M allows a device to transmit for at most 36&nbsp;seconds per hour. A skyBlip Go sends 4.64&nbsp;ms frames (counted as 5&nbsp;ms), which comes to about 0.6% of the time in flight and 0.15% on the ground. A rolling 60-minute counter in the firmware prevents it from ever exceeding 1%.</li>
+        <li><strong>The transmit instant moves every second.</strong> Each second, the Go picks a fresh starting millisecond for its frame and alternates between 868.2 (<span class="mono">M0</span>) and 868.4&nbsp;MHz (<span class="mono">M1</span>). If a radio collision happens in one second, the next frame goes out at a different time and on the other channel.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "The Go radio log showing BAND -110 dBm, PPS LOCK and alternating transmissions and receptions on channels M0 and M1" %>
+      <figcaption>M0/M1 alternation and band noise floor on the radio log.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Why not 500&nbsp;mW air-to-air</h2>
+  <h3>The 500&nbsp;mW Band O does exist in ADS-L, but it serves ground-to-air uplinks and does not share FLARM&rsquo;s channels.</h3>
+  <p>ERC/REC 70-03 does include a higher-power sub-band right next door: Band O, from 869.4 to 869.65&nbsp;MHz, allowed up to <strong>500&nbsp;mW ERP</strong> with a 10% duty cycle. EASA did not overlook it. The ADS-L 4 SRD-860 standard uses it on 869.525&nbsp;MHz, in particular for ground stations (uplinking traffic and flight information) and certain dedicated transmitters.</p>
+  <%= render "shared/srd860_bands" %>
+  <p>Why keep the Go&rsquo;s air-to-air transmissions on Band M at 25&nbsp;mW rather than Band O at 500&nbsp;mW? For two practical reasons. First, 868.2 and 868.4&nbsp;MHz are the channels where FLARM gliders already fly. Staying in Band M lets the Go listen to FLARM and ADS-L together, and prepares for the air-to-air interoperability targeted by <%= link_to_page "blog/adsl-interoperability", label: "ADS-L Issue 3" %>. Second, in a busy sky, multiplying every aircraft&rsquo;s transmit power by twenty would expand the radius over which they jam one another.</p>
+  <div class="feature feature--reverse">
+    <div>
+      <p>As for polite channel access (<em>Listen Before Talk</em>, LBT), it does not block collision avoidance when sized properly. Before each 5&nbsp;ms transmission, the Go listens on the channel for 200&nbsp;&mu;s (above the 160&nbsp;&mu;s minimum of EN 300 220-1). If the level exceeds the busy-channel threshold (&minus;78&nbsp;dBm at the chip), it shifts its transmission by 15 to 250&nbsp;ms within the same window instead of stepping on a neighbour. The self-test page checks this clear-channel assessment (<span class="mono">CCA OK</span>) at power-on.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "The Go self-test page showing RADIO SX1262 CCA OK PASS, GNSS L76K 2 HZ PASS and BARO BME280 76 PASS" %>
+      <figcaption>The self-test verifies Listen Before Talk (CCA).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">And why not UAT on 978&nbsp;MHz</h2>
+  <h3>Open in the United States, blocked in several European countries.</h3>
+  <p>In the same Pilot und Flugzeug thread, a pilot recalled the practical obstacle: the 978&nbsp;MHz band used by US UAT remains occupied by military and radionavigation services in several major European countries, limiting trials to a few local initiatives. The 868&nbsp;MHz SRD band, by contrast, is open across Europe without an individual station licence. The ADS-L second already reserves the 200 to 450&nbsp;ms window for listening to ground stations on 869.525&nbsp;MHz, so a single 868&nbsp;MHz radio receives both direct traffic and future ground-to-air relays.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 27 November to 5 December 2026.
+      <span class="support">The questions on 25&nbsp;mW power, the 500&nbsp;mW band, LBT, 868&nbsp;MHz crowding and the 978&nbsp;MHz block.</span>
+    </li>
+    <li>
+      <strong>CEPT / ETSI</strong> &middot; ERC/REC 70-03 (Annex&nbsp;1) and EN 300 220-1 / EN 300 220-2.
+      <span class="support">Limits for Band M (868.0 to 868.6&nbsp;MHz, 25&nbsp;mW ERP, 1%), Band O (869.4 to 869.65&nbsp;MHz, 500&nbsp;mW ERP, 10%) and LBT/CCA parameters.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue&nbsp;2, Annexes C and D.
+      <span class="support">Bands M and O, the 200 to 450&nbsp;ms and 450 to 1000&nbsp;ms slots, and channel access.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/en300220.md">EN 300 220 tests</a>, <%= link_to_page "radio", label: "radio guide" %> and <%= link_to_page "ads-l/conformity", label: "draft declaration of conformity" %>.
+      <span class="support">The 12.95&nbsp;dBm ERP budget, the &minus;78&nbsp;dBm CCA threshold and the rolling 1% duty-cycle counter.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

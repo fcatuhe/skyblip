@@ -1,0 +1,108 @@
+---
+title: "Altitudini GPS, 1013 hPa e ADS-B su skyBlip"
+nav_title: Altitudini e barometro
+slug: blog/altitudini-gps-barometro
+description: "GPS, geoide, 1013,25 hPa e scarto ADS-B: come skyBlip confronta le quote senza mescolare i riferimenti, e perché ogni dispositivo ha un barometro."
+published_on: "2026-12-11"
+parent: blog
+updated_on: "2026-12-11"
+card_diagram: altitude_references
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 11 dicembre 2026</p>
+  <h1>Altitudini GPS, barometro e compensazione ADS-B</h1>
+  <p class="lede">Sul Forum ULM ELA LSA, Pegaze ha segnalato un errore classico dell&rsquo;anticollisione: mescolare un&rsquo;altitudine GPS e un&rsquo;altitudine di pressione regolata su 1013,25&nbsp;hPa può creare uno scarto verticale falso di centinaia di piedi, e ha chiesto cosa prevede ADS-L e cosa fa skyBlip. Il problema non si ferma al QNH. Tra il livello medio del mare, l&rsquo;ellissoide WGS84 usato da ADS-L e i messaggi di scarto dell&rsquo;ADS-B, convivono tre riferimenti nello stesso cielo. Ecco come skyBlip li allinea senza mai mescolarli, e perché sia il Go sia il Bravo montano un barometro.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Tre quote nello stesso cielo</h2>
+  <h3>Lo stesso aereo non ha lo stesso valore secondo il riferimento scelto.</h3>
+  <p>In volo convivono tre definizioni che possono differire tra loro di oltre 200&nbsp;m:</p>
+  <ul>
+    <li><strong>L&rsquo;altitudine di pressione (1013,25&nbsp;hPa).</strong> È quella misurata da un barometro riferito all&rsquo;atmosfera standard (ISA), indipendentemente dal QNH locale. Tutti i transponder Mode&nbsp;S e quasi tutti i messaggi di posizione ADS-B (tipi da 9 a 18) trasmettono questo riferimento. Quando il QNH del giorno è 1030&nbsp;hPa, l&rsquo;altitudine di pressione scende circa 470&nbsp;ft (145&nbsp;m) sotto la quota reale.</li>
+    <li><strong>L&rsquo;altitudine sul livello medio del mare (MSL).</strong> È la quota letta su una carta, sull&rsquo;altimetro regolato sul QNH locale o nel campo principale della frase GPS <span class="mono">$GPGGA</span>. Segue il geoide, una superficie definita dal campo gravitazionale terrestre.</li>
+    <li><strong>L&rsquo;altezza sull&rsquo;ellissoide WGS84 (HAE).</strong> È l&rsquo;altezza geometrica grezza calcolata da un ricevitore GNSS rispetto a una sfera schiacciata matematica. ADS-L (Issue&nbsp;2), FLARM e l&rsquo;altezza geometrica dell&rsquo;ADS-B usano questo riferimento proprio per evitare che due ricevitori applichino modelli di geoide diversi.</li>
+  </ul>
+  <p>In Italia e nell&rsquo;Europa occidentale, il geoide si trova circa 45-50&nbsp;m sopra l&rsquo;ellissoide WGS84. Un aereo che vola a 1.000&nbsp;m MSL vola quindi a circa 1.046&nbsp;m HAE. Confrontare direttamente una quota MSL con un&rsquo;altezza HAE introduce subito un errore di 150&nbsp;ft. Confrontare una quota GNSS con un&rsquo;altitudine di pressione a 1013,25&nbsp;hPa in caso di alta o bassa pressione può spostare il bersaglio di 500-1.000&nbsp;ft, più del margine verticale di avviso di 300&nbsp;m del Go.</p>
+</section>
+
+<section>
+  <h2 class="kicker">La compensazione del geoide</h2>
+  <div class="feature">
+    <div>
+      <h3>Il Go ricostruisce la propria altezza ellissoidica dalla separazione misurata dal GPS.</h3>
+      <p>Sia il ricevitore GNSS del Go (Quectel L76K) sia quello del Bravo (Airoha AG3335) inviano due campi distinti in ogni frase <span class="mono">$GPGGA</span>: l&rsquo;altitudine MSL e la separazione del geoide nel punto corrente. skyBlip conserva entrambi separatamente. Per ottenere la propria altezza ellissoidica, somma la separazione all&rsquo;altitudine MSL: <span class="mono">HAE = MSL + separazione del geoide</span>.</p>
+      <p>È questa altezza HAE che il Go trasmette ogni secondo nelle trame ADS-L, secondo lo standard EASA. Ed è questa stessa altezza HAE che confronta con gli altri aeromobili ADS-L e FLARM. Nella schermata dei <%= link_to_page "instruments", label: "sei quadranti" %>, l&rsquo;altimetro <span class="mono">ALT FT</span> continua a mostrare la quota MSL, più familiare al pilota, mentre il quadrante <span class="mono">FL</span> sopra l&rsquo;orizzonte mostra il livello di volo barometrico fornito dal barometro.</p>
+      <p>Se un ricevitore GNSS omette il campo della separazione del geoide, skyBlip applica un valore di ripiego di 46&nbsp;m, rappresentativo dell&rsquo;Europa occidentale, senza però dichiarare verificata quell&rsquo;altezza: rimuove l&rsquo;indice di precisione verticale dalle trasmissioni ADS-L finché la separazione del geoide non viene misurata. E se il ricevitore calcola solo un punto 2D senza quota, l&rsquo;altezza propria viene marcata come non valida.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "sixpack.png", alt: "La pagina sei quadranti del Go: FL 037 50 in altitudine di pressione sopra l'orizzonte e ALT FT 3751 in quota GPS MSL a destra" %>
+      <figcaption>FL barometrico al centro, quota GPS MSL a destra.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Il caso più complesso dell&rsquo;ADS-B</h2>
+  <h3>Bravo ricostruisce l&rsquo;altezza geometrica dal messaggio di velocità, quando l&rsquo;aereo la trasmette.</h3>
+  <p>In ADS-B su 1090&nbsp;MHz (DO-260B), la situazione è più articolata rispetto ad ADS-L. Si presentano tre casi, in base a ciò che trasmette il transponder dell&rsquo;altro aeromobile:</p>
+  <ul>
+    <li><strong>Altezza GNSS diretta (tipi da 20 a 22).</strong> Alcuni aeromobili trasmettono direttamente la propria altezza ellissoidica HAE nel messaggio di posizione. È raro nell&rsquo;aviazione generale e commerciale, ma quando accade skyBlip la legge direttamente.</li>
+    <li><strong>Altitudine di pressione corretta con il delta GNSS-baro (tipi 9-18 + tipo 19).</strong> Quasi tutti gli aerei ADS-B inviano la propria altitudine di pressione (1013,25&nbsp;hPa, a passi di 25&nbsp;ft o 100&nbsp;ft) nel messaggio di posizione (tipi da 9 a 18). In parallelo, il messaggio di velocità in volo (tipo&nbsp;19, sottotipi da 1 a 4) trasporta un campo prezioso: lo scarto con segno tra altezza GNSS (HAE) e altitudine di pressione, a passi di 25&nbsp;ft fino a &plusmn;3.125&nbsp;ft. Quando Bravo riceve entrambi i messaggi entro 10&nbsp;secondi e lo scarto non è saturo, li somma: <span class="mono">altezza GNSS = altitudine di pressione + scarto GNSS-baro</span>. Questa compensazione riporta il bersaglio nello stesso riferimento HAE del Go, annullando sia l&rsquo;effetto del QNH sia eventuali differenze di taratura fra i due barometri.</li>
+    <li><strong>Sola altitudine di pressione (ADS-B senza delta, o Mode&nbsp;S).</strong> Alcuni transponder ADS-B non trasmettono questo scarto, oppure il messaggio di velocità non arriva da più di 10&nbsp;secondi. I transponder Mode&nbsp;S senza ADS-B, invece, trasmettono sempre e solo la propria altitudine di pressione.</li>
+  </ul>
+  <%= render "shared/altitude_references" %>
+  <p>Nel calcolo dello scarto verticale (<span class="mono">relative_north_east_up</span>), skyBlip segue quindi un ordine rigoroso: confronta due altezze GNSS (HAE con HAE) quando le conosce entrambe, altrimenti passa a due altitudini di pressione (1013,25&nbsp;hPa con 1013,25&nbsp;hPa). Non sottrae mai una quota GPS da una quota barometrica. Se nessuna delle due coppie è disponibile, lo scarto verticale resta sconosciuto: lo schermo non mostra alcun valore e il Go tratta il bersaglio con prudenza nel suo <%= link_to_page "traffic", label: "anello degli avvisi di 3 km" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Perché un barometro in ogni dispositivo</h2>
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Senza barometro locale, è impossibile collocare in quota un aereo con sola altitudine di pressione.</h3>
+      <p>Il Go e il Go+ integrano un barometro Bosch BME280. Il Bravo (MeshTracker&nbsp;X1) integra un barometro SPA06. Ogni dispositivo converte la pressione misurata in altitudine di pressione riferita a 1013,25&nbsp;hPa, secondo l&rsquo;atmosfera standard ISA. La pagina di stato del Go mostra infatti le due righe affiancate: <span class="mono">GNSS</span> come altezza ellissoidica e <span class="mono">STD</span> come altitudine di pressione, insieme alla pressione statica letta dal barometro.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "status.png", alt: "La pagina di stato del Go con BARO 883.050 HPA, GNSS 3911 FT (1192.0 M) e STD 3757 FT (1145.03 M)" %>
+      <figcaption>Nella pagina di stato, GNSS (HAE) e STD (1013,25&nbsp;hPa) restano separati.</figcaption>
+    </figure>
+  </div>
+  <p>Inserire un barometro in entrambi i dispositivi risponde a tre esigenze precise:</p>
+  <ul>
+    <li><strong>Bravo può volare da solo.</strong> Puoi collegare un Bravo da solo alla tua app di navigazione per ricevere ADS-B e Mode&nbsp;S, senza Go. In quel caso è lo SPA06 del Bravo a fornire la tua altitudine di pressione per collocare i bersagli ADS-B senza delta GNSS e i transponder Mode&nbsp;S, oltre a inviare la frase <span class="mono">$PGRMZ</span> al tablet.</li>
+    <li><strong>Il Go ha bisogno del proprio barometro in un Tango e per ADS-L.</strong> In un <%= link_to_page "skyblip-tango", label: "Tango" %>, il Go raccoglie il traffico e condivide il proprio stato con Bravo. Il BME280 del Go garantisce il confronto barometrico con i bersagli a sola pressione, alimenta il quadrante <span class="mono">FL</span>, offre un variometro più reattivo del solo GPS (con ripiego sul GPS se il sensore tace) e compila <span class="mono">$PGRMZ</span> e <span class="mono">$LK8EX1</span> per l&rsquo;app di navigazione.</li>
+    <li><strong>Un Go senza barometro non parte.</strong> Durante l&rsquo;autotest, il firmware richiede un barometro funzionante sul Go. Se le misure barometriche smettono di arrivare, la tua altitudine di pressione scade invece di restare bloccata su un vecchio valore.</li>
+  </ul>
+  <p>In sintesi: ADS-L e FLARM lavorano in altezza ellissoidica GNSS, ADS-B viene riportato in altezza ellissoidica appena il messaggio di velocità fornisce lo scarto GNSS-baro, e il barometro di ciascun dispositivo subentra appena un transponder ADS-B o Mode&nbsp;S parla solo in 1013,25&nbsp;hPa. Su skyBlip non devi mai impostare alcun QNH, e due riferimenti incompatibili non vengono mai sottratti l&rsquo;uno dall&rsquo;altro.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Fonti</h2>
+  <ul class="sources">
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?p=166695#p166695">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a>, messaggio di Pegaze, 10 dicembre 2026.
+      <span class="support">La domanda sulla commistione fra quota GPS e altitudine di pressione a 1013&nbsp;hPa a cui risponde questo articolo.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue&nbsp;2.
+      <span class="support">La quota trasmessa in ADS-L come altezza GNSS sull&rsquo;ellissoide WGS84.</span>
+    </li>
+    <li>
+      <strong>RTCA / EUROCAE</strong> &middot; DO-260B / ED-102A, sezioni 2.2.3.2.3, 2.2.3.2.6 e 2.2.8.1.7.
+      <span class="support">L&rsquo;altitudine di pressione nei messaggi di posizione tipi 9-18, l&rsquo;altezza GNSS nei tipi 20-22 e lo scarto geometrico-barometrico nei messaggi di velocità tipo 19.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "navigation-apps/developers", label: "What skyBlip sends to navigation apps" %> e il codice sorgente (<a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/core/flight/extrapolate.cpp">extrapolate.cpp</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/protocols/adsb/assembly.cpp">assembly.cpp</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/core/gnss/nmea.cpp">nmea.cpp</a>).
+      <span class="support">In inglese. L&rsquo;ordine di confronto HAE poi pressione, la finestra di 10&nbsp;s sullo scarto ADS-B, il ripiego geoide di 46&nbsp;m e i barometri BME280 e SPA06.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

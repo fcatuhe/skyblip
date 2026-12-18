@@ -1,0 +1,92 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<figure id="srd860-bands" class="diagram <%= compact ? "diagram--compact" : "diagram--wide" %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "520 260" %>" role="img" aria-labelledby="srd860-title srd860-description">
+    <title id="srd860-title"><%= t "srd860_bands.title" %></title>
+    <desc id="srd860-description"><%= t "srd860_bands.description" %></desc>
+    <defs>
+      <marker id="srd860-link" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+        <path class="diagram-head--link" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+    </defs>
+
+    <% if compact %>
+      <rect class="diagram-added" x="8" y="6" width="132" height="58"/>
+      <text class="diagram-label diagram-label--transmit" x="74" y="23"><%= t "srd860_bands.compact_band_m" %></text>
+      <text class="diagram-note" x="74" y="39"><%= t "srd860_bands.compact_band_m_limits" %></text>
+      <rect class="diagram-burst" x="50" y="48" width="4" height="16"/>
+      <rect class="diagram-burst" x="94" y="48" width="4" height="16"/>
+
+      <rect class="diagram-track" x="144" y="24" width="14" height="40"/>
+
+      <rect class="diagram-window" x="162" y="6" width="110" height="58"/>
+      <text class="diagram-label" x="217" y="23"><%= t "srd860_bands.compact_band_o" %></text>
+      <text class="diagram-note" x="217" y="39"><%= t "srd860_bands.compact_band_o_limits" %></text>
+      <line class="diagram-receive" x1="217" y1="48" x2="217" y2="64"/>
+
+      <line class="diagram-axis" x1="8" y1="64" x2="272" y2="64"/>
+      <text class="diagram-note" x="74" y="78"><%= t "srd860_bands.compact_band_m_freqs" %></text>
+      <text class="diagram-note" x="217" y="78"><%= t "srd860_bands.compact_band_o_freq" %></text>
+
+      <line class="diagram-row-rule" x1="8" y1="90" x2="272" y2="90"/>
+
+      <rect class="diagram-window" x="20" y="106" width="12" height="16"/>
+      <text class="diagram-note diagram-note--start" x="38" y="118"><%= t "srd860_bands.compact_lbt" %></text>
+      <line class="diagram-link" x1="119" y1="114" x2="151" y2="114" marker-end="url(#srd860-link)"/>
+      <rect class="diagram-burst" x="157" y="106" width="44" height="16"/>
+      <text class="diagram-note diagram-note--start diagram-note--transmit" x="207" y="118"><%= t "srd860_bands.compact_tx" %></text>
+    <% else %>
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="8" y="14"><%= t "srd860_bands.subbands_heading" %></text>
+      <text class="diagram-note diagram-note--end" x="512" y="14"><%= t "srd860_bands.unit_mhz" %></text>
+
+      <rect class="diagram-added" x="8" y="22" width="224" height="84"/>
+      <text class="diagram-label diagram-label--transmit" x="120" y="38"><%= t "srd860_bands.band_m_heading" %></text>
+      <text class="diagram-note" x="120" y="54"><%= t "srd860_bands.band_m_protocols" %></text>
+      <text class="diagram-note" x="120" y="69"><%= t "srd860_bands.band_m_go" %></text>
+      <rect class="diagram-burst" x="80" y="78" width="6" height="28"/>
+      <rect class="diagram-burst" x="154" y="78" width="6" height="28"/>
+
+      <rect class="diagram-track" x="236" y="50" width="86" height="56"/>
+      <text class="diagram-note" x="279" y="82"><%= t "srd860_bands.other_srd" %></text>
+
+      <rect class="diagram-window" x="326" y="22" width="186" height="84"/>
+      <text class="diagram-label" x="419" y="38"><%= t "srd860_bands.band_o_heading" %></text>
+      <text class="diagram-note" x="419" y="54"><%= t "srd860_bands.band_o_stations" %></text>
+      <text class="diagram-note" x="419" y="69"><%= t "srd860_bands.band_o_go" %></text>
+      <line class="diagram-receive" x1="419" y1="78" x2="419" y2="106"/>
+
+      <line class="diagram-axis" x1="8" y1="106" x2="512" y2="106"/>
+      <% [ 8, 83, 157, 232, 326, 419, 512 ].each do |tick_x| %>
+        <line class="diagram-axis" x1="<%= tick_x %>" y1="106" x2="<%= tick_x %>" y2="111"/>
+      <% end %>
+      <text class="diagram-note diagram-note--start" x="8" y="123"><%= t "srd860_bands.freq_868_0" %></text>
+      <text class="diagram-note diagram-note--transmit" x="83" y="123"><%= t "srd860_bands.freq_868_2" %></text>
+      <text class="diagram-note diagram-note--transmit" x="157" y="123"><%= t "srd860_bands.freq_868_4" %></text>
+      <text class="diagram-note" x="232" y="123"><%= t "srd860_bands.freq_868_6" %></text>
+      <text class="diagram-note" x="326" y="123"><%= t "srd860_bands.freq_869_4" %></text>
+      <text class="diagram-label" x="419" y="123"><%= t "srd860_bands.freq_869_525" %></text>
+      <text class="diagram-note diagram-note--end" x="512" y="123"><%= t "srd860_bands.freq_869_65" %></text>
+
+      <line class="diagram-row-rule" x1="8" y1="136" x2="512" y2="136"/>
+
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="8" y="154"><%= t "srd860_bands.lbt_heading" %></text>
+
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="8" y="196"><%= t "srd860_bands.channel_clear" %></text>
+      <text class="diagram-note" x="173" y="177"><%= t "srd860_bands.listen_duration" %></text>
+      <rect class="diagram-window" x="166" y="183" width="14" height="18"/>
+      <rect class="diagram-burst" x="182" y="183" width="56" height="18"/>
+      <text class="diagram-note diagram-note--start diagram-note--transmit" x="246" y="196"><%= t "srd860_bands.tx_duration" %></text>
+
+      <text class="diagram-note diagram-note--start diagram-note--missed" x="8" y="242"><%= t "srd860_bands.channel_busy" %></text>
+      <text class="diagram-note" x="173" y="221"><%= t "srd860_bands.listen_duration" %></text>
+      <rect class="diagram-window" x="166" y="229" width="14" height="18"/>
+      <circle class="diagram-dot--missed" cx="193" cy="238" r="7"/>
+      <path class="diagram-dot-cross" d="M189,234 L197,242 M197,234 L189,242"/>
+      <line class="diagram-link" x1="206" y1="238" x2="378" y2="238" marker-end="url(#srd860-link)"/>
+      <text class="diagram-note" x="292" y="227"><%= t "srd860_bands.backoff" %></text>
+      <text class="diagram-note" x="389" y="221"><%= t "srd860_bands.listen_duration" %></text>
+      <rect class="diagram-window" x="382" y="229" width="14" height="18"/>
+      <rect class="diagram-burst" x="398" y="229" width="56" height="18"/>
+      <text class="diagram-note diagram-note--start diagram-note--transmit" x="462" y="242"><%= t "srd860_bands.tx_duration" %></text>
+    <% end %>
+  </svg>
+</figure>
