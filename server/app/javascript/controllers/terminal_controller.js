@@ -1,26 +1,23 @@
-import { Controller } from "@hotwired/stimulus"
 import { tap } from "#skyblip/ble"
-import { joinFleet } from "#skyblip/fleet"
 import { lineOf } from "#skyblip/terminal"
+import { DeviceController } from "controllers/briefing/device"
 
 const KEPT_LINES = 2000
 const ARROWS = { in: "<", out: ">" }
 
-export default class extends Controller {
+export default class extends DeviceController {
   static targets = ["panel", "tape", "pause"]
-  static values = { slug: String, opened: String, closed: String, failed: String, resume: String }
+  static values = { opened: String, closed: String, failed: String, resume: String }
 
   connect() {
     this.paused = false
     this.clear()
-    this.session = joinFleet(() => this.#listen())
-    this.fleet = this.session.fleet
-    this.#listen()
+    super.connect()
   }
 
   disconnect() {
     this.untap?.()
-    this.session.leave()
+    super.disconnect()
   }
 
   pause() {
@@ -35,8 +32,8 @@ export default class extends Controller {
     this.#pauseLabel()
   }
 
-  #listen() {
-    const device = this.fleet.unit(this.slugValue)?.handle ?? null
+  render() {
+    const device = this.unit?.handle ?? null
     if (device === this.device) return
     this.untap?.()
     this.device = device

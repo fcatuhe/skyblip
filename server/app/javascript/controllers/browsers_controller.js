@@ -1,28 +1,12 @@
-import { Controller } from "@hotwired/stimulus"
-import { joinFleet } from "#skyblip/fleet"
+import { DeviceController } from "controllers/briefing/device"
 import { browserRow } from "controllers/briefing/browsers"
 import { inSection } from "controllers/briefing/notices"
 import { sayNotice } from "controllers/briefing/words"
 
 const BROWSER_NOTICES = ["browsers_notices", "notices"]
 
-export default class extends Controller {
+export default class extends DeviceController {
   static targets = ["section", "untrusted", "list", "message", "forgetOthers"]
-  static values = { slug: String }
-
-  connect() {
-    this.session = joinFleet(() => this.#render())
-    this.fleet = this.session.fleet
-    this.#render()
-  }
-
-  disconnect() {
-    this.session.leave()
-  }
-
-  get unit() {
-    return this.fleet.unit(this.slugValue)
-  }
 
   forget({ params: { id } }) {
     this.unit.updater.forgetBrowsers([id])
@@ -33,7 +17,7 @@ export default class extends Controller {
     this.unit.updater.forgetBrowsers(others.map(browser => browser.id))
   }
 
-  #render() {
+  render() {
     const unit = this.unit
     const state = unit?.state ?? null
     const linked = unit?.linked ?? false

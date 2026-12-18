@@ -1,6 +1,5 @@
-import { Controller } from "@hotwired/stimulus"
-import { joinFleet } from "#skyblip/fleet"
-import { betasIn, byCable, fitting, offerNewest, pick, picked, planFor, shelfIn, take, taken, trackOfImage } from "controllers/briefing/shelf"
+import { DeviceController } from "controllers/briefing/device"
+import { byCable, fitting, offerNewest, pick, picked, planFor, shelfIn, take, taken, trackOfImage } from "controllers/briefing/shelf"
 import { changesSince } from "controllers/briefing/changelog"
 import { imageName, productWord, runningName, trackOf } from "controllers/briefing/facts"
 import { installCause, reportShown } from "#skyblip/install_report"
@@ -17,50 +16,29 @@ const UNSAID = new Set(["needs_full", "low_power"])
 
 const busy = state => WORKING.has(state.phase) || state.image?.state === "probation" || state.image?.imu === "writing"
 
-export default class extends Controller {
+export default class extends DeviceController {
   static targets = ["channel", "channelValue", "cable", "cableRelease", "panel", "status", "progress", "bar", "progressText", "message", "report", "changes", "changeList", "install", "back", "other", "file", "release", "recovery", "recover"]
-  static values = { slug: String }
   static outlets = ["glass"]
 
   connect() {
-    this.session = joinFleet(() => this.#render())
-    this.fleet = this.session.fleet
     this.framed = () => {
       this.shelfLanded = true
-      this.#render()
+      this.render()
     }
     this.element.addEventListener("turbo:frame-load", this.framed)
     this.element.addEventListener("turbo:fetch-request-error", this.framed)
-    this.#render()
+    super.connect()
   }
 
   disconnect() {
     clearTimeout(this.recheck)
     this.element.removeEventListener("turbo:frame-load", this.framed)
     this.element.removeEventListener("turbo:fetch-request-error", this.framed)
-    this.session.leave()
-  }
-
-  glassOutletConnected(glass) {
-    this.glass = glass
-  }
-
-  glassOutletDisconnected() {
-    this.glass = null
-  }
-
-  get unit() {
-    return this.fleet.unit(this.slugValue)
+    super.disconnect()
   }
 
   get shelf() {
     return shelfIn(this.element)
-  }
-
-  get betas() {
-    const known = betasIn(this.shelf)
-    if (known) this.fleet.knowBetas(known)
-    return this.fleet.betas
   }
 
   async take() {
@@ -69,7 +47,7 @@ export default class extends Controller {
     this.cablePicked = byCable(this.shelf, this.unit).includes(option)
     if (!option?.value || this.cablePicked) {
       this.unit.updater.clearImage()
-      return this.#render()
+      return this.render()
     }
     await this.#taking(pick(this.unit, option))
   }
@@ -94,13 +72,13 @@ export default class extends Controller {
   }
 
   async #taking(work) {
-    this.#render()
+    this.render()
     const { ok } = await work
     this.shelfFailed = !ok
-    this.#render()
+    this.render()
   }
 
-  #render() {
+  render() {
     const unit = this.unit
     const state = unit?.state
     const shown = Boolean(state) && (unit.linked || WORKING.has(state.phase) || Boolean(state.attempt && state.phase !== "offline"))
@@ -109,7 +87,7 @@ export default class extends Controller {
     if (!shown) return this.glass?.hide()
     const idle = state.phase === "ready" && state.status?.flight !== "airborne"
     const asks = idle && !state.refusedOnDevice
-    if (unit.linked) offerNewest(unit, this.shelf, this.betas)?.then(() => this.#render())
+    if (unit.linked) offerNewest(unit, this.shelf, this.betas)?.then(() => this.render())
     this.#upgradeToFull(unit, state)
     this.#offer(unit, state, idle)
     this.#changes(unit, state)

@@ -1,8 +1,7 @@
-import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
-import { joinFleet } from "#skyblip/fleet"
 import { aircraftAsked } from "#skyblip/aircraft"
 import { readSetting, showSetting } from "#skyblip/settings"
+import { DeviceController } from "controllers/briefing/device"
 import { shownIn } from "controllers/briefing/fields"
 import { inSection, prompting } from "controllers/briefing/notices"
 import { alarmOn } from "controllers/briefing/alarm"
@@ -10,26 +9,11 @@ import { say, sayCount, sayNotice } from "controllers/briefing/words"
 
 const SET_NOTICES = ["set_notices", "notices"]
 
-export default class extends Controller {
+export default class extends DeviceController {
   static targets = ["form", "fields", "default", "setOnGo", "save", "reset", "message"]
-  static values = { slug: String }
-
-  connect() {
-    this.session = joinFleet(() => this.#render())
-    this.fleet = this.session.fleet
-    this.#render()
-  }
-
-  disconnect() {
-    this.session.leave()
-  }
-
-  get unit() {
-    return this.fleet.unit(this.slugValue)
-  }
 
   edit() {
-    this.#render()
+    this.render()
   }
 
   save(event) {
@@ -46,14 +30,14 @@ export default class extends Controller {
     for (const [key, value] of Object.entries(defaults)) {
       if (elements[key] && !elements[key].disabled) showSetting(elements[key], value)
     }
-    this.#render()
+    this.render()
   }
 
   #activated() {
     return new URLSearchParams(location.search).has("activated")
   }
 
-  #render() {
+  render() {
     const state = this.unit?.state ?? null
     const settings = state?.settings
     const linked = this.unit?.linked ?? false

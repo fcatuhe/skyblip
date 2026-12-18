@@ -1,6 +1,5 @@
-import { Controller } from "@hotwired/stimulus"
-import { joinFleet } from "#skyblip/fleet"
 import { PARTNER, PairingFailed, pairTango, sides, tagText, tangoView } from "#skyblip/tango"
+import { DeviceController } from "controllers/briefing/device"
 import { shortName } from "controllers/briefing/facts"
 import { heldForLanding, inNotes, prompting, refusedHere } from "controllers/briefing/notices"
 import { say, sayNotice } from "controllers/briefing/words"
@@ -8,23 +7,9 @@ import { say, sayNotice } from "controllers/briefing/words"
 const PRODUCT_WORDS = { go: "Go", bravo: "Bravo" }
 const PAIR_NOTICES = ["pair_notices", "notices"]
 
-export default class extends Controller {
+export default class extends DeviceController {
   static targets = ["title", "text", "pressBravo", "pair", "connect", "setup", "connectNew", "message"]
-  static values = { slug: String, setup: String }
-
-  connect() {
-    this.session = joinFleet(() => this.#render())
-    this.fleet = this.session.fleet
-    this.#render()
-  }
-
-  disconnect() {
-    this.session.leave()
-  }
-
-  get unit() {
-    return this.fleet.unit(this.slugValue)
-  }
+  static values = { setup: String }
 
   async pair() {
     if (this.pairing && !this.pairing.failure && this.pairing.step !== "paired") return
@@ -32,14 +17,14 @@ export default class extends Controller {
     const partner = view?.partner?.linked ? view.partner : this.pairing?.partner
     if (!partner?.linked) return
     this.pairing = { step: "arming", partner }
-    this.#render()
+    this.render()
     try {
       await pairTango({ fleet: this.fleet, ...sides(this.unit, partner), onStep: step => this.#step(step) })
     } catch (error) {
       if (!(error instanceof PairingFailed)) throw error
       this.pairing = { ...this.pairing, failure: { key: error.key, detail: error.detail, self: error.side === this.unit.product } }
     }
-    this.#render()
+    this.render()
   }
 
   async connectPartner() {
@@ -50,7 +35,7 @@ export default class extends Controller {
     } catch (error) {
       this.failure = { key: "failed", detail: error.message }
     }
-    this.#render()
+    this.render()
   }
 
   async connectNew() {
@@ -60,16 +45,16 @@ export default class extends Controller {
     } catch (error) {
       this.failure = { key: "failed", detail: error.message }
     }
-    this.#render()
+    this.render()
   }
 
   #step(step) {
     if (this.pairing.step === step) return
     this.pairing = { ...this.pairing, step }
-    this.#render()
+    this.render()
   }
 
-  #render() {
+  render() {
     const unit = this.unit
     const view = unit ? tangoView(unit, this.fleet.units) : null
     const pairing = this.pairing

@@ -1,5 +1,4 @@
-import { Controller } from "@hotwired/stimulus"
-import { joinFleet } from "#skyblip/fleet"
+import { DeviceController } from "controllers/briefing/device"
 import {
   AIRCRAFT_FIELDS, addChange, aircraftAsked, aircraftLabel, aircraftName, deleteChange, editChange, fleetOf, flarmOffer, full, heardAircraft, transponderOffer, useChange,
 } from "#skyblip/aircraft"
@@ -11,24 +10,13 @@ import { say, sayCount, sayNotice } from "controllers/briefing/words"
 
 const SET_NOTICES = ["set_notices", "notices"]
 
-export default class extends Controller {
+export default class extends DeviceController {
   static targets = ["heard", "heardText", "heardChanges", "heardRows", "heardAction", "flarmHeard", "flarmHeardText", "flarmHeardAction",
                     "list", "row", "editor", "editorTitle", "fields", "save", "delete", "deleteNote", "add", "count", "single", "message"]
-  static values = { slug: String }
 
   connect() {
     this.editor = this.editorTarget
-    this.session = joinFleet(() => this.#render())
-    this.fleet = this.session.fleet
-    this.#render()
-  }
-
-  disconnect() {
-    this.session.leave()
-  }
-
-  get unit() {
-    return this.fleet.unit(this.slugValue)
+    super.connect()
   }
 
   use({ params: { index } }) {
@@ -53,7 +41,7 @@ export default class extends Controller {
   }
 
   change() {
-    this.#render()
+    this.render()
   }
 
   save(event) {
@@ -97,7 +85,7 @@ export default class extends Controller {
     }
     for (const [key, value] of Object.entries(aircraft)) showSetting(elements[key], value)
     this.drawnList = null
-    this.#render()
+    this.render()
     this.editor.querySelector(".field:not([hidden]) [name]")?.focus()
   }
 
@@ -105,7 +93,7 @@ export default class extends Controller {
     this.editing = null
     this.opened = null
     this.drawnList = null
-    this.#render()
+    this.render()
   }
 
   #blank() {
@@ -123,7 +111,7 @@ export default class extends Controller {
     return Object.fromEntries(Object.entries(values).filter(([key, value]) => value !== this.opened[key]))
   }
 
-  #render() {
+  render() {
     const unit = this.unit
     const state = unit?.state ?? null
     const fleet = unit?.linked ? fleetOf(state) : null

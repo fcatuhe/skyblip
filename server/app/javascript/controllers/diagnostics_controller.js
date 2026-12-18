@@ -1,29 +1,21 @@
-import { Controller } from "@hotwired/stimulus"
-import { joinFleet } from "#skyblip/fleet"
 import { sharedJournal } from "#skyblip/journal"
 import { CaptureCard } from "controllers/briefing/capture_card"
+import { DeviceController } from "controllers/briefing/device"
 import { say } from "controllers/briefing/words"
 
-export default class extends Controller {
+export default class extends DeviceController {
   static targets = ["capture", "captureState", "captureFields", "captureProfile", "captureArm", "captureStop", "captureMessage",
                     "captureSendSection", "captureSend", "captureProgress", "captureProgressBar", "captureProgressText", "captureSendMessage",
                     "report", "reportMessage"]
-  static values = { slug: String }
 
   connect() {
     this.captureCard = new CaptureCard(this)
-    this.session = joinFleet(() => this.render())
-    this.fleet = this.session.fleet
-    this.render()
+    super.connect()
   }
 
   disconnect() {
     this.captureCard.disconnect()
-    this.session.leave()
-  }
-
-  get unit() {
-    return this.fleet.unit(this.slugValue)
+    super.disconnect()
   }
 
   get token() {
