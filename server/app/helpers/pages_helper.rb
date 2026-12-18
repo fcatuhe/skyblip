@@ -15,6 +15,14 @@ module PagesHelper
     link_to label, page_url_for(page, only_path: true, anchor:), { lang: }.merge(html_options)
   end
 
+  def device_tab_link(slug)
+    page = find_page(slug)
+    short = page.nav_label.delete_prefix("skyBlip ")
+    label = safe_join([ tag.span("skyBlip ", class: "visually-hidden"), short ])
+
+    link_to_page slug, label:, "aria-current": ("page" if on_page?(slug))
+  end
+
   def legal_notice(field) = Rails.application.credentials.dig(:legal, field)
 
   def on_page?(slug)
