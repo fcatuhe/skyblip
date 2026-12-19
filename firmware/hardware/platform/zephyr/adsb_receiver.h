@@ -161,28 +161,11 @@ class AdsbReceiver : public ports::AdsbReceiver {
 
     void publish() {
         k_sched_lock();
+        copy_radio_statistics(statistics_, radio_, probe_, drains_, empty_wakes_);
         statistics_.missed_edges = missed_edges_;
-        statistics_.part_resets = radio_.part_resets();
-        statistics_.framing_resyncs = radio_.framing_resyncs();
-        statistics_.drains = drains_;
         statistics_.drain_busy_us = drain_busy_us_;
         statistics_.irq_wakes = edge_wakes_;
-        statistics_.empty_wakes = empty_wakes_;
         statistics_.poll_us = poll_us_;
-        statistics_.busy_wait_us = radio_.busy_wait_us();
-        statistics_.transactions = radio_.transactions();
-        statistics_.overflow_drops = radio_.overflow_drops();
-        statistics_.resync_drops = radio_.resync_drops();
-        statistics_.in_flight = radio_.in_flight();
-        statistics_.split_counts = radio_.split_counts();
-        statistics_.stranded_resyncs = radio_.stranded_resyncs();
-        statistics_.short_resyncs = radio_.short_resyncs();
-        statistics_.probe = probe_;
-        statistics_.rearms = radio_.rearms();
-        statistics_.resets = radio_.resets();
-        statistics_.command_errors = radio_.command_errors();
-        statistics_.device_errors = radio_.device_errors();
-        statistics_.dropped = radio_.fifo_drops();
         k_sched_unlock();
     }
 

@@ -32,12 +32,7 @@ Rails.application.configure do
   config.hotwire.spark.html_paths += %w[ content ]
   config.watchable_dirs["content"] = %w[ erb ]
 
-  config.hosts = [
-    "skyblip.localhost",
-    "localhost",
-    "127.0.0.1",
-    /.*\.ts\.net/
-  ]
+  config.hosts = [ "skyblip.localhost" ]
 
   routes.default_url_options = { host: config.hosts.first, port: ENV.fetch("PORT", 8119) }
 

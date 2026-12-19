@@ -52,25 +52,9 @@ class AdsbReceiver : public ports::AdsbReceiver {
     ports::AdsbReceiverStatistics statistics() const override {
         ports::AdsbReceiverStatistics statistics = statistics_;
         statistics.roll(clock_.microseconds());
-        statistics.rearms = radio_.rearms();
-        statistics.resets = radio_.resets();
-        statistics.command_errors = radio_.command_errors();
-        statistics.device_errors = radio_.device_errors();
-        statistics.dropped = radio_.fifo_drops() + out_.dropped();
-        statistics.part_resets = radio_.part_resets();
-        statistics.drains = drains_;
-        statistics.empty_wakes = empty_wakes_;
-        statistics.busy_wait_us = radio_.busy_wait_us();
-        statistics.transactions = radio_.transactions();
-        statistics.framing_resyncs = radio_.framing_resyncs();
-        statistics.overflow_drops = radio_.overflow_drops();
-        statistics.resync_drops = radio_.resync_drops();
+        copy_radio_statistics(statistics, radio_, probe_, drains_, empty_wakes_);
         statistics.queue_drops = out_.dropped();
-        statistics.in_flight = radio_.in_flight();
-        statistics.split_counts = radio_.split_counts();
-        statistics.stranded_resyncs = radio_.stranded_resyncs();
-        statistics.short_resyncs = radio_.short_resyncs();
-        statistics.probe = probe_;
+        statistics.dropped += statistics.queue_drops;
         return statistics;
     }
 

@@ -28,10 +28,6 @@ Level level_for(const AlarmAssessment& assessment) {
     return in_window ? Level::Advisory : Level::None;
 }
 
-uint32_t heard_ms(const model::AircraftObservation& target, uint32_t now_ms) {
-    return static_cast<int32_t>(target.at_ms - now_ms) > 0 ? now_ms : target.at_ms;
-}
-
 }
 
 int32_t closing_mm_s(const model::Ownship& own, const model::AircraftObservation& target,
@@ -91,6 +87,10 @@ AlarmTracker::Decision AlarmTracker::update(const model::Ownship& own,
     Decision decision{};
     decision.assessment = assess(own, target, now_ms);
     if (!decision.assessment.valid) return decision;
+    if (lease_expired(target, now_ms)) {
+        decision.assessment.level = Level::None;
+        return decision;
+    }
 
     const bool grounded =
         flight::on_ground(target.flight_state) || flight::on_ground(own.flight_state);
@@ -102,7 +102,7 @@ AlarmTracker::Decision AlarmTracker::update(const model::Ownship& own,
     const uint32_t key = target.received.at_s * 1000u + target.received.into_ms;
     if (key != slot->reception_key) {
         slot->reception_key = key;
-        slot->seen_ms = heard_ms(target, now_ms);
+        slot->seen_ms = target.at_ms;
     }
     slot->forget_ms = forget_ms(target);
 
@@ -147,7 +147,8 @@ AlarmTracker::Slot* AlarmTracker::slot_for(const model::AircraftObservation& tar
             continue;
         }
         if (candidate.notified_level != Level::None) continue;
-        if (oldest == nullptr || now_ms - candidate.seen_ms > now_ms - oldest->seen_ms)
+        if (oldest == nullptr || static_cast<int32_t>(now_ms - candidate.seen_ms) >
+                                     static_cast<int32_t>(now_ms - oldest->seen_ms))
             oldest = &candidate;
     }
     Slot* slot = free_slot != nullptr ? free_slot : oldest;
@@ -156,7 +157,7 @@ AlarmTracker::Slot* AlarmTracker::slot_for(const model::AircraftObservation& tar
     slot->used = true;
     slot->address = target.address;
     slot->address_mapping_table = target.address_mapping_table;
-    slot->seen_ms = heard_ms(target, now_ms);
+    slot->seen_ms = target.at_ms;
     return slot;
 }
 
@@ -188,14 +189,18 @@ bool AlarmTracker::dismissed() const {
 
 void AlarmTracker::forget_stale(uint32_t now_ms) {
     for (Slot& slot : slots_) {
-        if (slot.used && now_ms - slot.seen_ms > slot.forget_ms) slot = Slot{};
+        if (slot.used &&
+            static_cast<int32_t>(now_ms - slot.seen_ms) > static_cast<int32_t>(slot.forget_ms))
+            slot = Slot{};
     }
 }
 
 Level AlarmTracker::announced_level(uint32_t now_ms) const {
     Level level = Level::None;
     for (const Slot& slot : slots_) {
-        if (!slot.used || slot.dismissed || now_ms - slot.seen_ms > kAlertMaxAgeMs) continue;
+        if (!slot.used || slot.dismissed ||
+            static_cast<int32_t>(now_ms - slot.seen_ms) > static_cast<int32_t>(kAlertMaxAgeMs))
+            continue;
         level = std::max(slot.notified_level, level);
     }
     return level;

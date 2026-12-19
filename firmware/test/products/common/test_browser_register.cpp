@@ -15,11 +15,6 @@ constexpr uint16_t kChromePayloadBytes = 495;
 const crypto::Ed25519::Seed kBrowserSeed{0x42, 51};
 const identity::Nonce kBrowserNonce{6, 6, 6, 6};
 
-std::string refusal(const char* word) {
-    return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"") +
-           word + "\"}";
-}
-
 struct Bench {
     Rig rig{platform::host::Platform::kFullyFitted, std::nullopt};
     ActivationVectors vectors;
@@ -91,16 +86,18 @@ TEST_CASE("browser register: a trusted browser's register answers the registrati
 TEST_CASE("browser register: trust skips the press, never the nonce or the server's signature") {
     Bench bench;
     bench.prove(true);
-    CHECK(bench.register_with(bench.vectors.text("register_signature")) == refusal("no_session"));
+    CHECK(bench.register_with(bench.vectors.text("register_signature")) ==
+          config_refusal("no_session"));
     bench.challenge();
     std::string forged = bench.vectors.text("register_signature");
     forged[0] = forged[0] == '0' ? '1' : '0';
-    CHECK(bench.register_with(forged) == refusal("bad_signature"));
+    CHECK(bench.register_with(forged) == config_refusal("bad_signature"));
     CHECK(bench.config().pending() == common::Pending::None);
 
     bench.rig.platform.link().declare_payload_bytes(100);
     bench.challenge();
-    CHECK(bench.register_with(bench.vectors.text("register_signature")) == refusal("small_mtu"));
+    CHECK(bench.register_with(bench.vectors.text("register_signature")) ==
+          config_refusal("small_mtu"));
 }
 
 TEST_CASE("browser register: the press that allows an untrusted browser's register trusts it" *

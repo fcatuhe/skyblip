@@ -45,7 +45,7 @@ class McpTest < ActionDispatch::IntegrationTest
     assert_equal Content::Page.read_in(:fr).size, pages.size
     about = pages.find { it["url"] == "https://skyblip.eu/fr/a-propos" }
     assert_equal [ "fr", "https://skyblip.eu/fr/a-propos.md" ], about.values_at("language", "markdown_url")
-    assert_equal "en", pages.find { it["url"] == "https://skyblip.eu/ads-l/nmea" }["language"]
+    assert_equal "en", pages.find { it["url"] == "https://skyblip.eu/easa/ads-l/nmea" }["language"]
   end
 
   test "search_pages finds the page on a question, and get_page reads it whole" do

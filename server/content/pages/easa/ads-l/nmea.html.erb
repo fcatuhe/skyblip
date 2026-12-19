@@ -3,12 +3,12 @@ title: "ADS-L NMEA proposal for Bluetooth displays"
 nav_title: ADS-L NMEA
 description: "One proposed NMEA family carries ADS-L traffic, identity and capabilities to a display. The fields, examples and request to the ADS-L governing body."
 published_on: "2026-09-28"
-parent: ads-l
+parent: easa/ads-l
 updated_on: "2026-12-08"
 ---
 
 <section>
-  <p class="kicker"><%= link_to_page "ads-l", label_type: :nav, class: "cta" %></p>
+  <p class="kicker"><%= link_to_page "easa/ads-l", label_type: :nav, class: "cta" %></p>
   <h1>A display should receive the fields ADS-L carries.</h1>
   <p class="lede">We propose one NMEA 0183 sentence family for the link from ADS-L equipment to a pilot&rsquo;s navigation display. It carries the Traffic and Status fields without translating them into FLARM&rsquo;s fields. It also replaces the position, alarm, barometer and battery sentences the display needs today.</p>
   <p>The full proposal is <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-nmea-proposal.md"><code>docs/adsl-nmea-proposal.md</code></a>. It defines the fields, units, rates and widths, with their source clauses. The names below use the proposed NMEA code <code>DSL</code>. The family is not implemented yet.</p>
@@ -59,7 +59,7 @@ updated_on: "2026-12-08"
       </tbody>
     </table>
   </div>
-  <p>Issue 2 has no callsign field. EASA told us orally on 2 October 2026 that Issue 3 will carry one. There is no written source for that statement. The <%= link_to_page "ads-l/callsign", label: "callsign page" %> records the question and skyBlip&rsquo;s interim transmission.</p>
+  <p>Issue 2 has no callsign field. EASA told us orally on 2 October 2026 that Issue 3 will carry one. There is no written source for that statement. The <%= link_to_page "easa/ads-l/callsign", label: "callsign page" %> records the question and skyBlip&rsquo;s interim transmission.</p>
 </section>
 
 <section>

@@ -83,8 +83,11 @@ Rails.application.routes.draw do
   get "features", to: redirect("/go")
   get "fr/fonctionnalites", to: redirect("/fr/go")
   get "simple-comme-bonjour", to: redirect("/fr/et-voila")
-  get "ads-l-registry", to: redirect("/ads-l/registry")
-  get "ads-l-registry/nmea", to: redirect("/ads-l/nmea")
+  get "ads-l-registry", to: redirect("/easa/ads-l/registry")
+  get "ads-l-registry/nmea", to: redirect("/easa/ads-l/nmea")
+  %w[registry callsign conformity nmea questions].each do |page|
+    get "ads-l/#{page}", to: redirect("/easa/ads-l/#{page}")
+  end
   get "compare/apps", to: redirect("/navigation-apps")
   get "fr/comparatif/applications", to: redirect("/fr/applications-de-navigation")
   get "de/vergleich/apps", to: redirect("/de/navigations-apps")

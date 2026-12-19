@@ -42,6 +42,29 @@ inline uint8_t hand_over(const uint8_t* batch, const parts::Lr2021Event& event, 
     return sound;
 }
 
+inline void copy_radio_statistics(ports::AdsbReceiverStatistics& statistics,
+                                  const parts::Lr2021& radio, const ports::ReceiverProbe& probe,
+                                  uint32_t drains, uint32_t empty_wakes) {
+    statistics.rearms = radio.rearms();
+    statistics.resets = radio.resets();
+    statistics.command_errors = radio.command_errors();
+    statistics.device_errors = radio.device_errors();
+    statistics.dropped = radio.fifo_drops();
+    statistics.part_resets = radio.part_resets();
+    statistics.drains = drains;
+    statistics.empty_wakes = empty_wakes;
+    statistics.busy_wait_us = radio.busy_wait_us();
+    statistics.transactions = radio.transactions();
+    statistics.framing_resyncs = radio.framing_resyncs();
+    statistics.overflow_drops = radio.overflow_drops();
+    statistics.resync_drops = radio.resync_drops();
+    statistics.in_flight = radio.in_flight();
+    statistics.split_counts = radio.split_counts();
+    statistics.stranded_resyncs = radio.stranded_resyncs();
+    statistics.short_resyncs = radio.short_resyncs();
+    statistics.probe = probe;
+}
+
 }
 
 #endif

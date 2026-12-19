@@ -75,35 +75,8 @@ class MeshtrackerX1 {
     uint32_t barometer_faults() const { return barometer_faults_; }
 
     ports::Roles roles() {
-        return ports::Roles{
-            platform_.clock(),
-            null_.rf,
-            ports::has(capabilities_, ports::Capability::Link)
-                ? static_cast<ports::Link&>(platform_.link())
-                : null_.link,
-            null_.display,
-            ports::has(capabilities_, ports::Capability::Storage)
-                ? static_cast<ports::KeyValueStore&>(platform_.key_value())
-                : null_.key_value,
-            ports::has(capabilities_, ports::Capability::Storage)
-                ? static_cast<ports::FlashRegion&>(platform_.log_flash())
-                : null_.log_flash,
-            platform_.annunciator(),
-            ports::has(capabilities_, ports::Capability::Dfu)
-                ? static_cast<ports::Dfu&>(platform_.dfu())
-                : null_.dfu,
-            ports::has(capabilities_, ports::Capability::DieTemperature)
-                ? static_cast<ports::DieTemperature&>(platform_.die_temperature())
-                : null_.die_temperature,
-            ports::has(capabilities_, ports::Capability::Indicator)
-                ? static_cast<ports::Indicator&>(platform_.indicator())
-                : null_.indicator,
-            ports::has(capabilities_, ports::Capability::Gnss) ? static_cast<ports::Gnss&>(gnss_)
-                                                               : null_.gnss,
-            platform_.identity(),
-            platform_.random(),
-            capabilities_,
-        };
+        return producer_.roles(capabilities_, null_, null_.rf, null_.display,
+                               platform_.annunciator(), gnss_);
     }
 
     void poll(bus::State& state, uint32_t now_ms) {

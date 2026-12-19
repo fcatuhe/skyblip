@@ -50,13 +50,22 @@ class RenamedPagesTest < ActionDispatch::IntegrationTest
     assert_redirected_to "http://www.example.com/briefing/console"
   end
 
-  test "the ADS-L pages' old addresses lead to their place under /ads-l" do
+  test "the EASA ADS-L pages' old addresses lead to their place under /easa/ads-l" do
     get "/ads-l-registry"
     assert_response :moved_permanently
-    assert_redirected_to "/ads-l/registry"
+    assert_redirected_to "/easa/ads-l/registry"
 
     get "/ads-l-registry/nmea"
-    assert_redirected_to "/ads-l/nmea"
+    assert_response :moved_permanently
+    assert_redirected_to "/easa/ads-l/nmea"
+
+    %w[registry callsign conformity nmea questions].each do |slug|
+      get "/ads-l/#{slug}"
+      assert_response :moved_permanently, slug
+      assert_redirected_to "/easa/ads-l/#{slug}", slug
+      follow_redirect!
+      assert_response :success, slug
+    end
   end
 
   test "the navigation apps page's old addresses under the comparison lead to its own, in every language" do

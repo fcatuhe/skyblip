@@ -1,21 +1,11 @@
 #include <cstring>
 #include <string>
 
-#include "core/comms/identity_link.h"
-#include "core/identity/unit.h"
 #include "doctest/doctest.h"
-#include "hardware/platform/host/identity.h"
-#include "hardware/platform/host/link.h"
-#include "hardware/platform/host/platform.h"
-#include "hardware/platform/host/random.h"
-#include "hardware/platform/host/watchdog.h"
-#include "products/common/services/config_service.h"
-#include "products/skyblip_go/settings_store.h"
-#include "test/support/config_frame.h"
+#include "test/support/identity_desk.h"
 #include "test/support/trust_browser.h"
 
 using namespace skyblip;
-using platform::host::Identity;
 
 namespace {
 
@@ -34,37 +24,10 @@ std::string id_of(const crypto::Ed25519::Seed& seed) {
     return hex_text(ConstByteSpan(key.data(), comms::BrowserId{}.size()));
 }
 
-struct Desk {
-    platform::host::Link link;
-    platform::host::Watchdog watchdog;
-    platform::host::Dfu dfu{watchdog};
-    go::Settings settings = go::defaults();
-    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder, kNothingAboard};
-    common::ConfigService config{link, store, &dfu};
-    Identity port{std::nullopt};
-    platform::host::Random random;
-    identity::Unit unit{port, random};
-    comms::IdentityLink identity{unit};
+struct Desk : IdentityDesk {
     identity::Nonce nonce{5, 4, 3, 2, 1};
-    uint32_t connection{kFirstConnection};
 
-    Desk() {
-        link.declare_payload_bytes(495);
-        link.raise_link(1);
-        dfu.running_version_valid = true;
-        dfu.running_image_version = ports::ImageVersion{0, 3, 0, 1234};
-        unit.load();
-        config.set_identity(&identity);
-        config.set_flight_state(flight::FlightState::Ground);
-    }
-
-    std::string say(const std::string& json) {
-        const size_t before = link.sent.size();
-        events::RxFrame frame = config_frame(json.c_str());
-        frame.connection = connection;
-        config.on_rx(frame);
-        return link.sent.size() == before ? std::string() : link_text(link.last().bytes);
-    }
+    Desk() { config.set_flight_state(flight::FlightState::Ground); }
 
     std::string challenge() {
         random.queue(nonce);

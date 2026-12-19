@@ -4,6 +4,8 @@ class Capture < CapturesRecord
   DEVICE = /\A(?:go|bravo)-\h{1,8}\z/
   BROWSER = /\A[0-9A-HJKMNP-TV-Z]{8}\z/
   MAX_BYTES = 4.megabytes
+  DAILY_MAX_COUNT = 50
+  DAILY_MAX_BYTES = 100.megabytes
 
   enum :profile, %w[full power_run flight_run mode_s screen].index_by(&:itself), suffix: true, validate: true
 
@@ -18,12 +20,35 @@ class Capture < CapturesRecord
   after_create_commit :announce
 
   scope :expired, -> { where(kept_until: ...Time.current) }
+  scope :today, -> { where(created_at: Time.current.all_day) }
   scope :newest_first, -> { order(created_at: :desc) }
   scope :without_body, -> { select(column_names - [ "body" ]) }
 
   def self.prune = expired.in_batches.delete_all
 
+  def self.daily_cap_reached?(incoming_bytes = 0)
+    today.count >= DAILY_MAX_COUNT || today.sum(:bytes) + incoming_bytes > DAILY_MAX_BYTES
+  end
+
   def filename = "#{device}-#{session}.ndjson.gz"
+
+  def store(scores: nil, observations: nil)
+    if valid?
+      self.class.transaction do
+        if self.class.daily_cap_reached?(bytes)
+          :daily_cap
+        else
+          save!(validate: false)
+          :created
+        end
+      end
+    elsif (kept = sent_before)&.answer(scores:, observations:)
+      kept
+    end
+  rescue ActiveRecord::RecordNotUnique
+    kept = self.class.find_by(device:, browser:, digest:, profile:)
+    kept if kept&.answer(scores:, observations:)
+  end
 
   def sent_before
     if errors.attribute_names == [ :digest ] && errors.of_kind?(:digest, :taken)
