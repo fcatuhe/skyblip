@@ -84,7 +84,7 @@ class AnalyticsTrackingTest < ActionDispatch::IntegrationTest
     assert_equal [ "pages#show" ], Ahoy::Event.pluck(:name)
   end
 
-  test "a stranger gets 120 analytics posts a minute on each endpoint, then a 429 that says when to come back" do
+  test "a stranger gets 120 event posts a minute, then a 429 that says when to come back, while visits stay open" do
     tokens = { "Ahoy-Visit" => SecureRandom.uuid, "Ahoy-Visitor" => SecureRandom.uuid }
     headers = tokens.merge("User-Agent" => SAFARI, "Content-Type" => "application/json")
     view = { events: [ { name: "$view", properties: { page: "/features" } } ] }.to_json
@@ -100,6 +100,41 @@ class AnalyticsTrackingTest < ActionDispatch::IntegrationTest
 
     post "/hoy/visits", params: { visit_token: tokens["Ahoy-Visit"], visitor_token: tokens["Ahoy-Visitor"] }.to_json, headers: headers
     assert_response :success
+  end
+
+  test "a stranger gets 20 visit posts a minute per /56 IPv6 network, while events and another network stay open" do
+    headers = { "User-Agent" => SAFARI, "Content-Type" => "application/json" }
+    visit_body = -> { { visit_token: SecureRandom.uuid, visitor_token: SecureRandom.uuid }.to_json }
+
+    20.times do |i|
+      post "/hoy/visits", params: visit_body.call, headers: headers.merge("REMOTE_ADDR" => "2001:db8:1:#{i + 1}::1")
+      assert_response :success
+    end
+
+    post "/hoy/visits", params: visit_body.call, headers: headers.merge("REMOTE_ADDR" => "2001:db8:1:ff::9")
+    assert_response :too_many_requests
+    assert_equal "60", response.headers["Retry-After"]
+
+    post "/hoy/events", params: { events: [ { name: "$view", properties: { page: "/features" } } ] }.to_json,
+                        headers: headers.merge("REMOTE_ADDR" => "2001:db8:1:ff::9",
+                                               "Ahoy-Visit" => SecureRandom.uuid, "Ahoy-Visitor" => SecureRandom.uuid)
+    assert_response :success
+
+    post "/hoy/visits", params: visit_body.call, headers: headers.merge("REMOTE_ADDR" => "2001:db8:1:100::1")
+    assert_response :success
+  end
+
+  test "IPv4 and IPv4-mapped IPv6 addresses share one analytics rate-limit budget" do
+    headers = { "User-Agent" => SAFARI, "Content-Type" => "application/json" }
+    visit_body = -> { { visit_token: SecureRandom.uuid, visitor_token: SecureRandom.uuid }.to_json }
+
+    20.times do
+      post "/hoy/visits", params: visit_body.call, headers: headers.merge("REMOTE_ADDR" => "203.0.113.8")
+      assert_response :success
+    end
+
+    post "/hoy/visits", params: visit_body.call, headers: headers.merge("REMOTE_ADDR" => "::ffff:203.0.113.8")
+    assert_response :too_many_requests
   end
 
   test "a firmware download sets no cookie" do
