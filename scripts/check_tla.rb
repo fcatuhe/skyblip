@@ -30,6 +30,7 @@ EXPECTED = {
   "firmware/test/tla/AdslScheduleTenSeconds.cfg" => [ "AdslSchedule.tla", :breaks, "Alternates" ],
   "firmware/test/tla/AdslScheduleUnnamed.cfg" => [ "AdslSchedule.tla", :holds, 44402 ],
   "firmware/test/tla/AdslSoftVersioning.cfg" => [ "AdslSoftVersioning.tla", :holds, 650043 ],
+  "firmware/test/tla/AdslSoftVersioningNoAgeRevision.cfg" => [ "AdslSoftVersioning.tla", :breaks, "ReadableByEveryCloseClient" ],
   "firmware/test/tla/AdslSoftVersioningNoHold.cfg" => [ "AdslSoftVersioning.tla", :breaks, "ReadableByEveryCloseClient" ],
   "firmware/test/tla/AdslSoftVersioningNoReread.cfg" => [ "AdslSoftVersioning.tla", :breaks, "ReadableByEveryCloseClient" ],
   "firmware/test/tla/AdslSoftVersioningStatusForgottenFirst.cfg" => [ "AdslSoftVersioning.tla", :holds, 687168 ],

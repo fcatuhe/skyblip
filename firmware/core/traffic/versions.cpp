@@ -134,14 +134,20 @@ uint8_t VersionTable::readable_version(const model::Ownship& own, uint32_t now_m
 }
 
 void VersionTable::age_out(uint32_t now_s) {
+    bool changed = false;
     for (Client& client : clients_) {
         if (!client.used) continue;
-        if (client.placed && age_s(client.traffic_s, now_s) > forget_s(client.observation()))
+        if (client.placed && age_s(client.traffic_s, now_s) > forget_s(client.observation())) {
             client.placed = false;
-        if (client.declared && age_s(client.declared_s, now_s) > kStatusForgetS)
+            changed = true;
+        }
+        if (client.declared && age_s(client.declared_s, now_s) > kStatusForgetS) {
             client.declared = false;
+            changed = true;
+        }
         if (!client.placed && !client.declared) client = Client{};
     }
+    if (changed) revision_++;
 }
 
 int VersionTable::count() const {
