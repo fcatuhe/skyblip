@@ -7,26 +7,26 @@ updated_on: "2026-12-19"
 
 <header class="page-hero">
   <h1>Choose the right hardware for you</h1>
-  <p class="page-hero-subtitle">Buy the hardware from the seller of your choice. The skyBlip software and its updates are free, with no subscription.</p>
-  <p>To <%= link_to_page "install", label: "install skyBlip" %>, you&rsquo;ll need a computer with Chrome or Edge and a USB-C data cable. Then connect over Bluetooth from that computer or an Android phone with Chrome.</p>
+  <p class="page-hero-subtitle">Buy a compatible device from the seller of your choice, then install skyBlip for free from your browser.</p>
+  <p>You need a computer (Chrome or Edge) and a USB&#8209;C data cable to <%= link_to_page "install", label: "install skyBlip" %>.</p>
 </header>
 
 <section id="choose" class="band band--tint">
-  <h2 class="section-title">Go, Go+, Bravo or Tango?</h2>
-  <p>Go transmits your position in ADS-L and shows ADS-L and FLARM traffic. Bravo receives ADS-B traffic. Paired with a Go, it also gives Go the altitude of aircraft with Mode&nbsp;S alone. <%= link_to_page "compare", label: "Compare skyBlip with other systems, portable and installed" %>.</p>
+  <h2 class="section-title">Go, Go+, Bravo <span class="highlight">or Tango?</span></h2>
+  <p>Start with a Go: it transmits in ADS&#8209;L and shows ADS&#8209;L and FLARM. Bravo receives ADS&#8209;B and Mode&nbsp;S only and transmits nothing. <%= link_to_page "compare", label: "Compare with other systems" %>.</p>
   <div class="table-scroll">
     <table class="compare">
       <thead>
-        <tr><th scope="col">If you want to</th><th scope="col">Choose</th><th scope="col">Hardware to order</th></tr>
+        <tr><th scope="col">If you want to</th><th scope="col">Choose</th><th scope="col">Hardware to order</th><th scope="col">From</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">See ADS-L and FLARM traffic on a pocket radar and transmit your position in ADS-L.</th><td><%= link_to_page "features", label: "skyBlip Go" %></td><td>LilyGO T-Echo</td></tr>
-        <tr><th scope="row">Keep the same radar and add sound and vibration to the on-screen alert.</th><td><%= link_to_page "features", label: "skyBlip Go+" %></td><td>LilyGO T-Echo Plus</td></tr>
-        <tr><th scope="row">See ADS-B traffic in a <%= link_to_page "navigation-apps", label: "compatible navigation app" %>.</th><td><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %></td><td>MeshTracker X1</td></tr>
-        <tr><th scope="row">Add ADS-B traffic to the radar on Go or Go+.</th><td><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></td><td>A T-Echo or T-Echo Plus and a MeshTracker X1, bought separately</td></tr>
+        <tr><th scope="row">See ADS-L and FLARM traffic on a pocket radar and transmit your position in ADS-L.</th><td><%= link_to_page "features", label: "skyBlip Go" %></td><td>LilyGO T-Echo</td><td><a href="#where">€68</a></td></tr>
+        <tr><th scope="row">Keep the same radar and add sound and vibration to the on-screen alert.</th><td><%= link_to_page "features", label: "skyBlip Go+" %></td><td>LilyGO T-Echo Plus</td><td><a href="#where">€96</a></td></tr>
+        <tr><th scope="row">See ADS-B traffic in a <%= link_to_page "navigation-apps", label: "compatible navigation app" %>.</th><td><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %></td><td>MeshTracker X1</td><td><a href="#where">€52</a></td></tr>
+        <tr><th scope="row">Add ADS-B traffic to the radar on Go or Go+.</th><td><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></td><td>A T-Echo or T-Echo Plus and a MeshTracker X1, bought separately</td><td><a href="#where">€120</a></td></tr>
       </tbody>
       <tfoot>
-        <tr><td colspan="3">Go shows gliders equipped with FLARM, but it doesn&rsquo;t transmit FLARM or replace your FLARM.</td></tr>
+        <tr><td colspan="4">Bravo transmits nothing: to be seen, you need a Go. Go shows gliders equipped with FLARM, but it does not transmit FLARM or replace your FLARM.</td></tr>
       </tfoot>
     </table>
   </div>
@@ -38,33 +38,8 @@ updated_on: "2026-12-19"
   </div>
 </section>
 
-<section id="compare" class="band">
-  <h2 class="section-title">Go or Go+?</h2>
-  <div class="table-scroll">
-    <table class="compare">
-      <thead>
-        <tr><td></td><th scope="col">skyBlip Go</th><th scope="col">skyBlip Go+</th></tr>
-      </thead>
-      <tbody>
-        <tr><th scope="row">Hardware</th><td>LilyGO T-Echo</td><td>LilyGO T-Echo Plus</td></tr>
-        <tr><th scope="row">Guide price</th><td><a href="#where">From €68</a></td><td><a href="#where">From €96</a></td></tr>
-        <tr><th scope="row">ADS-L transmit and receive, FLARM receive</th><td>Yes</td><td>Yes</td></tr>
-        <tr><th scope="row">Traffic radar and list</th><td>Yes</td><td>Yes</td></tr>
-        <tr><th scope="row">Traffic over Bluetooth with Go on its own</th><td>Three connections</td><td>Three connections</td></tr>
-        <tr><th scope="row">Alert</th><td>On screen</td><td>On screen, with sound and vibration</td></tr>
-        <tr><th scope="row">Inertial sensor</th><td>No</td><td>Bosch BHI260AP</td></tr>
-        <tr><th scope="row">G-meter</th><td>No</td><td>Yes</td></tr>
-        <tr><th scope="row">Battery</th><td>850 mAh</td><td>2400 mAh</td></tr>
-        <tr><th scope="row">Barometer to select when ordering</th><td>BME280</td><td>BME280</td></tr>
-        <tr><th scope="row">E-paper screen</th><td>1.54 in</td><td>1.54 in</td></tr>
-        <tr><th scope="row">Software</th><td>skyBlip, free</td><td>skyBlip, free</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section id="where" class="band band--tint country-offers">
-  <h2 class="section-title">Where to buy</h2>
+<section id="where" class="band country-offers">
+  <h2 class="section-title">Where <span class="highlight">to buy</span></h2>
   <p>Prices include delivery. Pick your country.</p>
   <fieldset class="country-tabs">
     <legend class="visually-hidden">Country</legend>
@@ -173,9 +148,34 @@ updated_on: "2026-12-19"
   <p>These are affiliate links. The skyBlip project earns a commission if you buy through them, at no extra cost to you. As an Amazon Associate, skyBlip earns from qualifying purchases.</p>
 </section>
 
-<section id="install" class="band">
-  <h2 class="section-title">Already have the hardware?</h2>
-  <p>Use a computer with Chrome or Edge and a USB-C data cable. Briefing installs the skyBlip software on your device. Then connect over Bluetooth from that computer or an Android phone with Chrome. You don&rsquo;t need to open the device or solder anything.</p>
+<section id="install" class="band band--tint">
+  <h2 class="section-title">Already have <span class="highlight">the hardware?</span></h2>
+  <p>Plug it in over USB&#8209;C to a computer with Chrome or Edge, then open Briefing. Connect over Bluetooth afterwards from that computer or an Android phone with Chrome. Nothing to open or solder.</p>
   <p id="install-bravo" class="signature"><%= link_to_page "install", label: "See how to install skyBlip", class: "button button--primary" %></p>
   <p id="type" class="signature"><%= link_to_page "go-first-steps", label: "Choose your aircraft type", anchor: "type" %> · <%= link_to_page "mount", label: "Mount it in the cockpit" %></p>
+</section>
+
+<section id="compare" class="band">
+  <h2 class="section-title">Compare <span class="highlight">in detail</span></h2>
+  <div class="table-scroll">
+    <table class="compare">
+      <thead>
+        <tr><td></td><th scope="col">skyBlip Go</th><th scope="col">skyBlip Go+</th><th scope="col">skyBlip Bravo</th><th scope="col">skyBlip Tango</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Hardware</th><td>LilyGO T-Echo</td><td>LilyGO T-Echo Plus</td><td>MeshTracker X1</td><td>Go or Go+ and Bravo</td></tr>
+        <tr><th scope="row">Guide price</th><td><a href="#where">From €68</a></td><td><a href="#where">From €96</a></td><td><a href="#where">From €52</a></td><td><a href="#where">From €120</a></td></tr>
+        <tr><th scope="row">ADS&#8209;L transmit</th><td>Yes</td><td>Yes</td><td>No</td><td>Yes (via Go)</td></tr>
+        <tr><th scope="row">ADS&#8209;L and FLARM receive</th><td>Yes</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+        <tr><th scope="row">ADS&#8209;B and Mode&nbsp;S receive</th><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+        <tr><th scope="row">Radar screen</th><td>1.54&Prime; e-paper</td><td>1.54&Prime; e-paper</td><td>No (in your app)</td><td>Go&rsquo;s screen</td></tr>
+        <tr><th scope="row">Alert</th><td>Screen</td><td>Screen, sound and vibration</td><td>Sound and vibration</td><td>Screen, sound and vibration</td></tr>
+        <tr><th scope="row">Traffic over Bluetooth</th><td>3 connections</td><td>3 connections</td><td>Yes</td><td>2 free connections</td></tr>
+        <tr><th scope="row">G&#8209;meter and inertial sensor</th><td>No</td><td>Yes (Bosch BHI260AP)</td><td>No</td><td>With Go+</td></tr>
+        <tr><th scope="row">Battery</th><td>850&nbsp;mAh</td><td>2400&nbsp;mAh</td><td>Built-in</td><td>Two batteries</td></tr>
+        <tr><th scope="row">Barometer when ordering</th><td>BME280</td><td>BME280</td><td>Not required</td><td>BME280 on Go</td></tr>
+        <tr><th scope="row">Software</th><td>skyBlip, free</td><td>skyBlip, free</td><td>skyBlip, free</td><td>skyBlip, free</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>

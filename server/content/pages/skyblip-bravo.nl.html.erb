@@ -9,14 +9,14 @@ product:
   currency: EUR
   image: pages/skyblip-bravo/seeed-x1.avif
 description: "Bravo stuurt ADS-B-posities en Mode S-hoogten via Bluetooth naar een compatibele navigatie-app of naar een gekoppelde Go."
-updated_on: "2026-12-07"
+updated_on: "2026-12-19"
 ---
 
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
   <h1>Bekijk ADS-B-verkeer in je navigatie-app</h1>
-  <p class="page-hero-subtitle">skyBlip Bravo detecteert Mode S- en ADS-B-transponders. Hij stuurt ADS-B-verkeer via Bluetooth naar een compatibele navigatie-app zoals SDVFR, SkyDemon of EasyVFR. De MeshTracker X1 heeft geen scherm. Tijdens de vlucht piept en trilt het apparaat zodra verkeer een waarschuwing geeft.</p>
+  <p class="page-hero-subtitle">Ontvangt ADS&#8209;B en Mode&nbsp;S en stuurt ze via Bluetooth naar je app of een Go. Zonder scherm, piept en trilt bij een waarschuwing.</p>
   <figure class="hero-figure">
     <%= pages_image_tag "seeed-x1.avif", alt: "De Seeed SenseCAP MeshTracker X1, een zwart apparaat op kaartformaat met een groene knop." %>
     <figcaption class="pair-caption">Foto: Seeed Studio.</figcaption>
@@ -24,19 +24,19 @@ updated_on: "2026-12-07"
 </header>
 
 <section id="status" class="band band--tint">
-  <h2 class="section-title">Zie vliegtuigen waarmee je nu al het luchtruim deelt</h2>
+  <h2 class="section-title">Zie vliegtuigen waarmee je <span class="highlight">nu al het luchtruim deelt</span></h2>
   <p>Bravo ziet nieuwere vliegtuigen met ADS-B en oudere toestellen die zijn uitgerust met een glascockpit gekoppeld aan een ADS-B-zender of met een nieuwe ADS-B-transponder. Bij een vliegveld of luchthaven zie je ook verkeersvliegtuigen, zakenjets en helikopters die ADS-B uitzenden.</p>
   <p>Bravo detecteert ook Mode S-transponders zonder ADS-B. Die sturen wel hoogte uit, maar geen positie. Een gekoppelde Go toont die hoogte in de hoek van zijn radar. Los stuurt Bravo de hoogte van één zo'n toestel via Bluetooth naar een compatibele navigatie-app. Bravo ontvangt deze signalen aan boord op 1090 MHz, zonder grondstation. Hij ontvangt geen ADS-L of FLARM en zendt je positie niet uit.</p>
   <p>Bravo is een niet-gecertificeerd hulpmiddel bij het visueel uitkijken.</p>
 </section>
 
 <section id="with-go" class="band">
-  <h2 class="section-title">Voeg dit verkeer toe aan de radar van de Go</h2>
+  <h2 class="section-title">Voeg dit verkeer toe <span class="highlight">aan de radar van de Go</span></h2>
   <p>Heb je al een Go? Koppel hem aan Bravo om er een Tango van te maken. De Go toont ADS-B naast ADS-L en FLARM op zijn radar, plus de hoogte van luchtvaartuigen met alleen Mode&nbsp;S. Hij blijft je positie uitzenden in ADS-L.</p>
 </section>
 
 <section id="questions" class="band band--tint">
-  <h2 class="section-title">Wat piloten vragen over Bravo</h2>
+  <h2 class="section-title">Wat piloten vragen <span class="highlight">over Bravo</span></h2>
   <div class="faq">
     <details>
       <summary>Zendt Bravo mijn positie uit?</summary>
@@ -74,7 +74,7 @@ updated_on: "2026-12-07"
 </section>
 
 <section id="buy" class="band">
-  <h2 class="section-title">Op zoek naar een MeshTracker X1?</h2>
+  <h2 class="section-title">Op zoek naar <span class="highlight">een MeshTracker X1?</span></h2>
   <p>Koop de hardware en installeer daarna de skyBlip Bravo-software. De software die standaard op de X1 staat ontvangt geen ADS-B.</p>
   <p id="install" class="signature"><%= link_to_page "buy", label: "Bekijk waar je de MeshTracker X1 koopt", class: "button button--primary", anchor: "where" %> · <%= link_to_page "install", label: "Installeer skyBlip Bravo" %> · <%= link_to_page "compare", label: "Vergelijk met andere systemen" %></p>
 </section>

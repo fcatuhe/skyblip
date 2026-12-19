@@ -4,14 +4,14 @@ nav_title: skyBlip Tango
 slug: tango
 share_image: tango
 description: "Pair a Go and a Bravo to see ADS-L, FLARM and ADS-B traffic on one radar. Go keeps transmitting your position in ADS-L."
-updated_on: "2026-12-08"
+updated_on: "2026-12-19"
 ---
 
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
   <h1>Add ADS-B traffic to your Go&rsquo;s radar</h1>
-  <p class="page-hero-subtitle">A Go and a Bravo make a Tango. Go transmits your position in ADS-L and shows ADS-L and FLARM traffic. Bravo detects Mode S and ADS-B transponders and sends ADS-B traffic to Go over Bluetooth. Go shows ADS-B traffic alongside ADS-L and FLARM traffic on the same radar. For aircraft with Mode&nbsp;S alone, Go shows their altitude and sends one aircraft&rsquo;s altitude to a compatible navigation app.</p>
+  <p class="page-hero-subtitle">A Go and a Bravo paired over Bluetooth. Go shows ADS&#8209;L, FLARM and ADS&#8209;B on its radar and transmits in ADS&#8209;L.</p>
   <figure class="pair">
     <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, a white LilyGO T-Echo with an antenna and traffic radar on its screen." %>
     <span class="pair-plus" aria-hidden="true">+</span>
@@ -21,7 +21,7 @@ updated_on: "2026-12-08"
 </header>
 
 <section id="traffic" class="band band--tint">
-  <h2 class="section-title">Three types of traffic on one radar</h2>
+  <h2 class="section-title">Three types of traffic <span class="highlight">on one radar</span></h2>
   <p>On the same screen, see the glider fitted with FLARM, the microlight transmitting ADS-L and the aeroplane transmitting ADS-B. It could be a newer aeroplane or an older one upgraded with a glass cockpit connected to an ADS-B transmitter or with a new ADS-B transponder. Near an airfield you also see airliners and business jets transmitting ADS-B.</p>
   <%= render "shared/who_sees_you" %>
   <p>Most light aircraft carry a Mode&nbsp;S transponder without ADS-B. It sends altitude, not position. Go shows up to two of these aircraft within 2,000&nbsp;ft of your altitude in the radar&rsquo;s top-right corner. About once a second, Go sends the altitude of the one nearest your altitude to a <%= link_to_page "navigation-apps", label: "compatible navigation app" %> over Bluetooth. The app gets no direction or measured distance. Go always reports 4&nbsp;NM (7.4&nbsp;km), but the aircraft can be much closer. These aircraft trigger no alarm. <span class="mono">MODE S</span> in <span class="mono">SETUP</span> hides them on Go&rsquo;s screen only.</p>
@@ -30,14 +30,14 @@ updated_on: "2026-12-08"
 </section>
 
 <section id="alarm" class="band">
-  <h2 class="section-title">The screen shows you where to look</h2>
+  <h2 class="section-title">The screen shows you <span class="highlight">where to look</span></h2>
   <p>When an alert triggers, part of Go&rsquo;s screen flashes in the direction of the traffic. If Go loses its link to Bravo, it shows <strong>BRAVO / NO LINK</strong> at the top right of the screen. Go still shows ADS-L and FLARM traffic. Bravo still receives ADS-B traffic and alerts on its own. To silence an alert, use the device reporting it.</p>
   <p>If Go loses its own GPS position while Bravo has one, the radar and the Nearby list keep showing traffic around Bravo&rsquo;s position, and the radar shows <strong>NO FIX / BRAVO GPS</strong>. Go raises no alert and transmits nothing until its own position returns.</p>
   <p>Tango is an uncertified aid to visual lookout. Keep looking outside, even when the screen is empty.</p>
 </section>
 
 <section id="versions" class="band band--tint">
-  <h2 class="section-title">Tango or Tango+?</h2>
+  <h2 class="section-title">Tango <span class="highlight">or Tango+?</span></h2>
   <ul>
     <li><strong>Tango</strong>, with a Go and a Bravo: Go shows the alert. With sound on, Bravo sounds and vibrates.</li>
     <li><strong>Tango+</strong>, with a Go+ and a Bravo: Go+ shows the alert. With sound on, both devices sound and vibrate for the same alert.</li>
@@ -46,7 +46,7 @@ updated_on: "2026-12-08"
 </section>
 
 <section id="questions" class="band">
-  <h2 class="section-title">What pilots ask about Tango</h2>
+  <h2 class="section-title">What pilots ask <span class="highlight">about Tango</span></h2>
   <div class="faq">
     <details>
       <summary>So one box for ADS-B, and one for ADS-L and FLARM?</summary>
@@ -72,7 +72,7 @@ updated_on: "2026-12-08"
 </section>
 
 <section id="buy" class="band band--tint">
-  <h2 class="section-title">Put together a Tango with two devices</h2>
+  <h2 class="section-title">Put together a Tango <span class="highlight">with two devices</span></h2>
   <p>You buy the devices separately. If you already have a Go or Go+, get a MeshTracker X1 for Bravo. If you have both, Briefing helps you pair them on the ground.</p>
   <p class="signature"><%= link_to_page "buy", label: "See where to buy the hardware", class: "button button--primary", anchor: "where" %> · <%= link_to_page "install", label: "Install or pair your devices" %> · <%= link_to_page "compare", label: "Compare with other systems" %></p>
 </section>

@@ -1,56 +1,44 @@
 ---
-title: "Il traffico nelle vicinanze, in tasca"
-description: "Trasmetti la tua posizione in ADS-L e vedi il traffico ADS-L e FLARM con skyBlip Go. A partire da 68 €, senza abbonamento."
-updated_on: "2026-12-07"
+title: "skyBlip: traffico ADS-L e FLARM, da 68 €"
+description: "Software gratuito e open source per vedere il traffico ADS-L, FLARM e ADS-B e trasmettere la tua posizione in ADS-L. Da 68 €, senza abbonamento."
+updated_on: "2026-12-19"
 ---
 
 <% content_for :stylesheets, area_stylesheet_link_tags("simulator") %>
 
 <header class="page-hero page-hero--home">
   <div>
-    <h1>Il traffico nelle vicinanze, in tasca.</h1>
-    <p class="page-hero-subtitle">skyBlip Go trasmette la tua posizione in ADS&#8209;L e mostra il traffico ADS&#8209;L e FLARM. skyBlip Bravo rileva i transponder Mode S e ADS&#8209;B. Insieme formano skyBlip Tango.</p>
+    <h1>Vedi il traffico intorno a te e fatti vedere, da 68&nbsp;€.</h1>
+    <p class="page-hero-subtitle">Software gratuito e open source per dispositivi in commercio. Il Go trasmette in ADS&#8209;L e mostra ADS&#8209;L e FLARM, senza abbonamento né rete mobile.</p>
+    <p class="signature"><%= link_to_page "buy", label: "Vedi i dispositivi e i prezzi", class: "button button--primary" %> · <%= link_to_page "skyblip-go", label: "Prova il radar" %></p>
   </div>
   <figure class="hero-figure">
     <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "", fetchpriority: "high" %>
   </figure>
 </header>
 
-<section id="who" class="band band--tint">
-  <h2 class="section-title">Pensato per <span class="highlight">il tuo modo di volare</span></h2>
+<section id="devices" class="band band--tint">
+  <h2 class="section-title">Quale dispositivo <span class="highlight">scegliere?</span></h2>
+  <p class="section-intro">Inizia con un Go. Aggiungi un Bravo per vedere l&rsquo;ADS&#8209;B.</p>
   <div class="resource-cards">
     <article>
-      <h3>Un aeroclub e la sua flotta</h3>
-      <p>Quindici aerei, nessuno equipaggiato, e un dispositivo installato costa centinaia di euro per aereo, prima ancora del tecnico. Qualche Go nella bacheca delle chiavi copre tutti gli aerei in volo. Ognuno dura tutta la giornata con una carica.</p>
-      <p><%= link_to_page "blog/club-fleet", label: "Come li condivide un aeroclub" %></p>
+      <h3><%= link_to_page "features", label: "skyBlip Go" %></h3>
+      <p><strong>Per farti vedere e per vedere.</strong> Trasmette la tua posizione in ADS&#8209;L. Mostra il traffico ADS&#8209;L e FLARM sullo schermo e nella tua app di navigazione.</p>
+      <p>Da 68&nbsp;€. Il Go+, da 96&nbsp;€, aggiunge suono, vibrazione e una batteria più capiente.</p>
     </article>
     <article>
-      <h3>Un pilota che vola sugli aerei degli altri</h3>
-      <p>Quello dell&rsquo;aeroclub il sabato, quello di un amico la domenica, uno a noleggio in vacanza, e nessuno equipaggiato allo stesso modo. Un Tango nella borsa di volo mostra ADS-L, FLARM e ADS-B sullo stesso radar, in ogni cabina.</p>
-      <p><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></p>
+      <h3><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %></h3>
+      <p><strong>Per vedere il traffico ADS&#8209;B.</strong> Riceve ADS&#8209;B e Mode&nbsp;S per la tua app o un Go. Senza schermo e senza trasmissione: da solo, nessuno ti vede.</p>
+      <p>Da 52&nbsp;€.</p>
     </article>
     <article>
-      <h3>Una cabina piccola senza spazio libero</h3>
-      <p>Un ultraleggero, una replica d&rsquo;epoca o un autocostruito, con il pannello strumenti pieno e nessuna presa. Il Go sta in una mano, funziona a batteria e resta leggibile in pieno sole.</p>
-      <p><%= link_to_page "mount", label: "Fissalo in cabina" %></p>
-    </article>
-    <article>
-      <h3>Un campo di volo condiviso con gli alianti</h3>
-      <p>Alianti e trainatori hanno il FLARM. Il Go li mostra sul radar e indica la direzione di quello che si avvicina, senza un FLARM a bordo.</p>
-      <p><%= link_to_page "features", label: "skyBlip Go" %></p>
-    </article>
-    <article>
-      <h3>Un aereo con il transponder</h3>
-      <p>Il controllo del traffico aereo vede il tuo transponder, ma un ultraleggero che ha solo ADS-L o FLARM non lo vede. Il Go aggiunge l&rsquo;ADS-L con l&rsquo;indirizzo del tuo aereo, e ti mostra anche il traffico FLARM.</p>
-      <p><%= link_to_page "blog/who-sees-ads-l", label: "Chi vede cosa" %></p>
-    </article>
-    <article>
-      <h3>Chi usa SafeSky lontano dalla rete</h3>
-      <p>SafeSky non vede più nulla dove finisce la copertura mobile, cioè proprio dove vola l&rsquo;aviazione leggera. Il Go funziona da aeromobile ad aeromobile senza rete, accanto all&rsquo;app che usi già.</p>
-      <p><%= link_to_page "blog/network-or-radio", label: "Rete o radio" %></p>
+      <h3><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></h3>
+      <p><strong>Per vedere tutto su un solo radar.</strong> Un Go e un Bravo abbinati via Bluetooth. Il Go mostra ADS&#8209;L, FLARM e ADS&#8209;B e trasmette la tua posizione in ADS&#8209;L.</p>
+      <p>Entrambi i dispositivi, da 120&nbsp;€.</p>
     </article>
   </div>
-  <p class="signature"><%= link_to_page "compare", label: "Confronta con i dispositivi installati e con gli altri" %></p>
+  <p>Un solo dispositivo non può fare tutto: 868&nbsp;MHz (ADS&#8209;L, FLARM) e 1090&nbsp;MHz (ADS&#8209;B) richiedono due radio. Il Go riceve il FLARM ma non trasmette in FLARM.</p>
+  <p class="signature"><%= link_to_page "buy", label: "Confronta i dispositivi e dove acquistarli", class: "button button--primary" %></p>
 </section>
 
 <section id="where-to-look" class="band">
@@ -106,78 +94,109 @@ updated_on: "2026-12-07"
 </section>
 
 <section id="simulator" class="band band--tint try-radar">
-  <h2 class="section-title">Prova il radar</h2>
-  <p class="section-intro">Individua un aeromobile. La forma del simbolo indica se è sopra di te, alla tua quota o sotto. Segui la linea della sua traiettoria.</p>
+  <h2 class="section-title">Prova <span class="highlight">il radar</span></h2>
+  <p class="section-intro">La forma indica la quota relativa, la linea mostra la posizione fra un minuto.</p>
   <%= render "shared/simulator_loader", loading: :lazy %>
   <p class="try-radar-bravo">Seleziona «Con Bravo (skyBlip Tango)» per riavviare il simulatore e vedere gli aeromobili dotati di ADS-B più lontani.</p>
   <p class="try-radar-more"><%= link_to_page "skyblip-go", label: "Apri il simulatore completo", class: "button button--primary" %></p>
 </section>
 
-<section id="devices" class="band">
-  <h2 class="section-title">Quale dispositivo fa per te?</h2>
-  <figure class="pair">
-    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, un dispositivo bianco con antenna e il radar del traffico sullo schermo e-paper." %>
-    <span class="pair-plus" aria-hidden="true">+</span>
-    <%= content_image_tag "pages/skyblip-bravo/seeed-x1.avif", alt: "skyBlip Bravo, un Seeed SenseCAP MeshTracker X1 nero grande circa come una tessera.", class: "photo-x1" %>
-  </figure>
-  <ul>
-    <li><%= link_to_page "features", label: "skyBlip Go" %> trasmette la tua posizione in ADS-L e mostra il traffico ADS-L e FLARM. Il Go mostra gli alianti dotati di FLARM, ma non trasmette in FLARM e non sostituisce il tuo FLARM.</li>
-    <li><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> rileva i transponder Mode S e ADS-B e invia il traffico ADS-B alla tua app di navigazione. Non trasmette la tua posizione.</li>
-    <li><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %> abbina un Go a un Bravo. Vedi tutti e tre i tipi di traffico sul radar del Go, che continua a trasmettere la tua posizione in ADS-L.</li>
-  </ul>
+<section id="journey" class="band">
+  <h2 class="section-title">Dalla scatola <span class="highlight">al tuo primo volo</span></h2>
+  <p class="section-intro">Aereo leggero, ultraleggero, aliante o parapendio: tre passaggi, nulla da saldare.</p>
+  <div class="journey">
+    <ol class="journey-steps">
+      <li>
+        <h3><%= link_to_page "buy", label: "Acquista il dispositivo" %></h3>
+        <p>Un dispositivo in commercio compatibile, dal rivenditore che preferisci. Paghi solo il dispositivo.</p>
+      </li>
+      <li>
+        <h3><%= link_to_page "install", label: "Installa skyBlip" %></h3>
+        <p>Collegalo a un computer con un cavo USB-C e apri Briefing in Chrome o Edge.</p>
+      </li>
+      <li>
+        <h3><%= link_to_page "navigation-apps", label: "Connetti la tua app" %></h3>
+        <p>Connettiti da SDVFR Next, SkyDemon o EasyVFR. Nessun abbinamento nelle impostazioni del telefono.</p>
+      </li>
+    </ol>
+    <p class="journey-end"><strong>Ora puoi volare.</strong> La <%= link_to_page "guides", label: "guida ai primi passi" %> ti mostra l&rsquo;essenziale. Non hai ancora un dispositivo? <%= link_to_page "skyblip-go", label: "Prova il radar nel simulatore" %>.</p>
+  </div>
+</section>
+
+<section id="who" class="band band--tint">
+  <h2 class="section-title">Pensato per <span class="highlight">il tuo modo di volare</span></h2>
+  <div class="resource-cards">
+    <article>
+      <h3>Un aeroclub e la sua flotta</h3>
+      <p>Quindici aerei, nessuno equipaggiato, e un dispositivo installato costa centinaia di euro per aereo, prima ancora del tecnico. Qualche Go nella bacheca delle chiavi copre tutti gli aerei in volo. Ognuno dura tutta la giornata con una carica.</p>
+      <p><%= link_to_page "blog/club-fleet", label: "Come li condivide un aeroclub" %></p>
+    </article>
+    <article>
+      <h3>Un pilota che vola sugli aerei degli altri</h3>
+      <p>Quello dell&rsquo;aeroclub il sabato, quello di un amico la domenica, uno a noleggio in vacanza, e nessuno equipaggiato allo stesso modo. Un Tango nella borsa di volo mostra ADS-L, FLARM e ADS-B sullo stesso radar, in ogni cabina.</p>
+      <p><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></p>
+    </article>
+    <article>
+      <h3>Una cabina piccola senza spazio libero</h3>
+      <p>Un ultraleggero, una replica d&rsquo;epoca o un autocostruito, con il pannello strumenti pieno e nessuna presa. Il Go sta in una mano, funziona a batteria e resta leggibile in pieno sole.</p>
+      <p><%= link_to_page "mount", label: "Fissalo in cabina" %></p>
+    </article>
+    <article>
+      <h3>Un campo di volo condiviso con gli alianti</h3>
+      <p>Alianti e trainatori hanno il FLARM. Il Go li mostra sul radar e indica la direzione di quello che si avvicina, senza un FLARM a bordo.</p>
+      <p><%= link_to_page "features", label: "skyBlip Go" %></p>
+    </article>
+    <article>
+      <h3>Un aereo con il transponder</h3>
+      <p>Il controllo del traffico aereo vede il tuo transponder, ma un ultraleggero che ha solo ADS-L o FLARM non lo vede. Il Go aggiunge l&rsquo;ADS-L con l&rsquo;indirizzo del tuo aereo, e ti mostra anche il traffico FLARM.</p>
+      <p><%= link_to_page "blog/who-sees-ads-l", label: "Chi vede cosa" %></p>
+    </article>
+    <article>
+      <h3>Chi usa SafeSky lontano dalla rete</h3>
+      <p>SafeSky non vede più nulla dove finisce la copertura mobile, cioè proprio dove vola l&rsquo;aviazione leggera. Il Go funziona da aeromobile ad aeromobile senza rete, accanto all&rsquo;app che usi già.</p>
+      <p><%= link_to_page "blog/network-or-radio", label: "Rete o radio" %></p>
+    </article>
+  </div>
+  <p class="signature"><%= link_to_page "compare", label: "Confronta con i dispositivi installati e con gli altri" %></p>
 </section>
 
 <section id="value" class="band band--blip">
-  <h2 class="section-title">Dispositivi in commercio, da 68&nbsp;€</h2>
-  <p>Acquista un LilyGO T-Echo per il Go o un MeshTracker X1 per Bravo. Paghi il dispositivo. Il software e gli aggiornamenti sono gratuiti, senza abbonamento. Il codice è open source. Chiunque può leggerlo e verificarlo.</p>
+  <h2 class="section-title">Paghi il dispositivo. <span class="highlight">Il software è gratuito.</span></h2>
+  <p>Il software e gli aggiornamenti sono gratuiti, senza abbonamento né account. Il codice è open source, con licenza MIT. Chiunque può leggerlo e verificarlo.</p>
   <div class="quote">
     <blockquote>
       «La sicurezza non è una funzione a pagamento. Le nostre funzioni di sicurezza per il volo da diporto e gli sport aerei restano open source e gratuite.»
     </blockquote>
   </div>
-  <p class="signature"><%= link_to_page "buy", label: "Vedi i dispositivi e i prezzi", class: "button button--primary" %> · <%= link_to_page "about", label: "Leggi il nostro impegno", anchor: "pledge" %></p>
-</section>
-
-<section id="journey" class="band band--tint">
-  <h2 class="section-title">Dalla prima prova al primo volo</h2>
-  <p class="section-intro">Che tu voli su un aereo leggero, un ultraleggero, un aliante o un parapendio, ti guidiamo a ogni passo.</p>
-  <div class="journey">
-    <ol class="journey-steps">
-      <li>
-        <h3><%= link_to_page "skyblip-go", label: "Provalo" %></h3>
-        <p>Prova il radar nel simulatore.</p>
-      </li>
-      <li>
-        <h3><%= link_to_page "buy", label: "Acquista il dispositivo" %></h3>
-        <p>Il dispositivo è in commercio. Il software è gratuito.</p>
-      </li>
-      <li>
-        <h3><%= link_to_page "install", label: "Installa il software" %></h3>
-        <p>Dal browser, con Briefing.</p>
-      </li>
-    </ol>
-    <p class="journey-end"><strong>Ora puoi volare.</strong> La <%= link_to_page "guides", label: "guida ai primi passi" %> ti spiega cosa ti serve sapere.</p>
-  </div>
+  <p class="signature"><%= link_to_page "about", label: "Leggi il nostro impegno", anchor: "pledge" %></p>
 </section>
 
 <section id="questions" class="band">
-  <h2 class="section-title">Le domande dei piloti prima di acquistare</h2>
+  <h2 class="section-title">Le tue domande <span class="highlight">prima di equipaggiarti</span></h2>
   <div class="faq">
     <details>
-      <summary>Chi può vedermi?</summary>
-      <p>I piloti con apparati in grado di ricevere il tuo segnale ADS-L vedono la posizione che trasmette il tuo Go. Il Go riceve il FLARM ma non trasmette in FLARM. Bravo non trasmette la tua posizione. Il radar del controllo del traffico aereo non mostra l&rsquo;ADS-L: mantieni il transponder richiesto dal tuo spazio aereo.</p>
+      <summary>Servono sia un Go sia un Bravo?</summary>
+      <p>No. Un Go da solo trasmette la tua posizione e mostra il traffico ADS-L e FLARM. Bravo aggiunge soltanto il traffico ADS-B. Non trasmette nulla: con un Bravo da solo, nessuno ti vede.</p>
     </details>
     <details>
-      <summary>Perché ADS-L e non ADS-B?</summary>
+      <summary>Chi mi vede?</summary>
+      <p>Tutti i ricevitori ADS-L a portata: un altro Go, gli altri dispositivi ADS-L, i FLARM con ADS-L attivo, come il PowerFLARM Flex, e le stazioni a terra OGN, che ti inoltrano ad app come SafeSky. Il Go riceve il FLARM ma non trasmette in FLARM. Il radar del controllo del traffico aereo non mostra l&rsquo;ADS-L: mantieni il transponder richiesto dal tuo spazio aereo. <%= link_to_page "blog/who-sees-ads-l", label: "Chi vede l'ADS-L" %>.</p>
+    </details>
+    <details>
+      <summary>Perché l&rsquo;ADS-L e non l&rsquo;ADS-B?</summary>
       <p>L&rsquo;ADS-L trasmette a 25&nbsp;mW, quindi un dispositivo tascabile dura tutta la giornata a batteria, e non richiede alcuna certificazione. L&rsquo;ADS-B richiede un transponder certificato da 70&nbsp;W o più, e nell&rsquo;UE l&rsquo;ADS-B portatile non può trasmettere. Con Bravo vedi comunque gli aerei ADS-B. <%= link_to_page "blog/why-ads-l", label: "Perché l'ADS-L" %>.</p>
+    </details>
+    <details>
+      <summary>Quali app mostrano il traffico?</summary>
+      <p>SDVFR Next, SkyDemon, EasyVFR e le altre app che leggono il traffico FLARM via Bluetooth. Connettiti dall&rsquo;app, senza abbinamento nelle impostazioni del telefono. Niente Wi-Fi né GDL&nbsp;90. <%= link_to_page "navigation-apps", label: "App di navigazione compatibili" %>.</p>
+    </details>
+    <details>
+      <summary>Quanto dura la batteria?</summary>
+      <p>Sul nostro banco, al parcheggio, un Go è durato 18&nbsp;ore e un Go+ 49&nbsp;ore con una carica. Il Go funziona anche collegato al suo cavo USB-C per tutto il volo. <%= link_to_page "power", label: "Alimentazione e batteria" %>.</p>
     </details>
     <details>
       <summary>Uso già SafeSky. Perché aggiungere un Go?</summary>
       <p>SafeSky ha bisogno della copertura mobile. Il Go funziona da aeromobile ad aeromobile anche senza, e ti rende visibile a tutti i ricevitori ADS-L intorno a te. I due funzionano fianco a fianco. <%= link_to_page "blog/network-or-radio", label: "Rete o radio" %>.</p>
-    </details>
-    <details>
-      <summary>Posso vedere gli aeromobili dotati di transponder?</summary>
-      <p>Sì. Con ADS-B, Bravo invia la loro posizione alla tua app di navigazione o a un Go abbinato. Il solo Mode S fornisce la quota, non la posizione. Un Go abbinato mostra questa quota nell&rsquo;angolo del radar. Bravo da solo o un Go abbinato invia via Bluetooth la quota di uno di questi aeromobili a un&rsquo;app di navigazione compatibile. Il solo Mode S non fa scattare alcun avviso.</p>
     </details>
     <details>
       <summary>Serve un abbonamento?</summary>
@@ -185,22 +204,18 @@ updated_on: "2026-12-07"
     </details>
     <details>
       <summary>È certificato?</summary>
-      <p>No. skyBlip è un ausilio non certificato alla sorveglianza visiva. Continua a guardare fuori. Un aeromobile non compare se il dispositivo non riceve un segnale compatibile. Mantieni gli apparati richiesti per il tuo volo.</p>
-    </details>
-    <details>
-      <summary>Serve un telefono?</summary>
-      <p>Il Go ha uno schermo proprio. Se usi Bravo da solo, usa un&rsquo;app compatibile su un telefono o un tablet per vedere il traffico. In un Tango, lo mostra il Go.</p>
+      <p>No. skyBlip è un ausilio non certificato alla sorveglianza visiva. Continua a guardare fuori. Un aeromobile non compare se il dispositivo non riceve un segnale compatibile. Mantieni anche gli apparati richiesti per il tuo volo.</p>
     </details>
     <details>
       <summary>Posso tornare al software originale?</summary>
-      <p>Sì. skyBlip lascia intatto il programma di installazione del software. Puoi scaricare da Internet il software originale del T-Echo e dell&rsquo;X1 per reinstallarlo.</p>
+      <p>Sì. skyBlip lascia intatto il programma che serve a installare il software. Il software originale di ciascun dispositivo si scarica dal sito del rispettivo produttore per reinstallarlo.</p>
     </details>
   </div>
   <p class="signature">Altre risposte nelle pagine <%= link_to_page "features", label: "skyBlip Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", anchor: "questions" %> e <%= link_to_page "skyblip-tango", label: "skyBlip Tango", anchor: "questions" %>.</p>
 </section>
 
 <section id="resources" class="band band--tint">
-  <h2 class="section-title">Per saperne di più</h2>
+  <h2 class="section-title">Per saperne <span class="highlight">di più</span></h2>
   <div class="resource-cards">
     <article>
       <h3><%= link_to_page "guides", label: "Guide" %></h3>
