@@ -55,6 +55,10 @@ card_diagram: battery_budget
   <p>Flera trikepiloter och piloter i smala tandemflygplan har frågat om Bravo en dag skulle kunna sända och ta emot ADS-L utan skärm, eller med yttre antenn. MeshTracker&nbsp;X1 kommer aldrig att köra ADS-L och ADS-B samtidigt, av enradioskälet ovan. Att använda den enbart för ADS-L skulle också kräva mätning av dess RF-kedja och inbyggda antenn för att verifiera EASA-efterlevnad. Tills dess är en Go knappt större än en Bravo och kan placeras var som helst med antennen uppåt om du tittar på trafiken i surfplattan. En panelmonterad lösning med yttre antenn ingår i färdplanen för <%= link_to_page "roadmap", label: "skyBlip Panel" %>.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -79,8 +83,4 @@ card_diagram: battery_budget
       <span class="support">De fullständiga bänkmätningarna av batteritid.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

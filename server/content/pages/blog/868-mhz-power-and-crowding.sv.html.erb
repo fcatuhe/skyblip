@@ -64,6 +64,10 @@ card_diagram: srd860_bands
   <p>I samma tråd på Pilot und Flugzeug påminde en pilot om det praktiska hindret: 978&nbsp;MHz-bandet som amerikansk UAT använder är fortfarande upptaget av militära system och radionavigering i flera stora europeiska länder, vilket begränsar försöken till några lokala initiativ. SRD-bandet på 868&nbsp;MHz är däremot öppet i hela Europa utan individuellt stationstillstånd. ADS-L-sekunden reserverar redan fönstret 200 till 450&nbsp;ms för att lyssna på markstationer på 869,525&nbsp;MHz, så en enda 868&nbsp;MHz-radio tar emot både direkt trafik och framtida mark-till-luft-reläer.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -88,8 +92,4 @@ card_diagram: srd860_bands
       <span class="support">Effektbudgeten på 12,95&nbsp;dBm ERP, CCA-tröskeln på &minus;78&nbsp;dBm och den rullande räknaren för 1&nbsp;% sändtidscykel.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

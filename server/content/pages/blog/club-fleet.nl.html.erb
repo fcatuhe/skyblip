@@ -52,10 +52,10 @@ card_screen: pages/skyblip-go/menu-aircraft.png
   <p>De Go is een niet-gecertificeerd hulpmiddel bij het uitkijken. Hij vervangt geen transponder waar die verplicht is en hij zendt geen FLARM uit. Onze <%= link_to_page "compare", label: "vergelijking" %> zet hem naast ingebouwde apparaten, en de <%= link_to_page "buy", label: "koopgids" %> noemt verkopers in vijf landen.</p>
 </section>
 
-<section>
-  <%= render "shared/pager", page: @page %>
+<section class="band band--tint">
+  <%= render "shared/cta" %>
 </section>
 
-<section class="band">
-  <%= render "shared/cta" %>
+<section>
+  <%= render "shared/pager", page: @page %>
 </section>

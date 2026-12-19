@@ -54,6 +54,10 @@ card_diagram: battery_budget
   <p>Several weight-shift microlight and narrow tandem pilots have asked whether Bravo could one day transmit and receive ADS-L without a screen, or with an external antenna. The MeshTracker&nbsp;X1 will never run ADS-L and ADS-B at the same time, for the single-radio reason above. Using it for ADS-L alone would also require measuring its RF path and internal antenna to verify EASA compliance. Until then, a Go is barely larger than a Bravo and can sit anywhere antenna-up if you view traffic on your tablet. A panel-mounted integration with an external antenna is part of the <%= link_to_page "roadmap", label: "skyBlip Panel" %> roadmap.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -78,8 +82,4 @@ card_diagram: battery_budget
       <span class="support">The full bench battery-life measurements.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

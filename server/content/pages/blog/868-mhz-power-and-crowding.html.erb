@@ -63,6 +63,10 @@ card_diagram: srd860_bands
   <p>In the same Pilot und Flugzeug thread, a pilot recalled the practical obstacle: the 978&nbsp;MHz band used by US UAT remains occupied by military and radionavigation services in several major European countries, limiting trials to a few local initiatives. The 868&nbsp;MHz SRD band, by contrast, is open across Europe without an individual station licence. The ADS-L second already reserves the 200 to 450&nbsp;ms window for listening to ground stations on 869.525&nbsp;MHz, so a single 868&nbsp;MHz radio receives both direct traffic and future ground-to-air relays.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -87,8 +91,4 @@ card_diagram: srd860_bands
       <span class="support">The 12.95&nbsp;dBm ERP budget, the &minus;78&nbsp;dBm CCA threshold and the rolling 1% duty-cycle counter.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

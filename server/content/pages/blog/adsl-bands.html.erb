@@ -115,6 +115,10 @@ card_diagram: cycle
   <p>The specification already lets a sender choose the frequency, as long as it alternates, so this needs no change to ADS-L. Every ADS-L position then lands where one-radio receivers are listening, as the second chart shows. It suits FLARM devices too. They could send ADS-L in the windows they already use, and where the radio allows it, hear ADS-L on the frequency they are already listening to, without giving up any FLARM reception.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -147,8 +151,4 @@ card_diagram: cycle
       <span class="support">The Go declares partial M-band reception and uses the traffic uplink, not weather. Its exact listening and sending times.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

@@ -64,6 +64,10 @@ card_diagram: who_sees_you
   <p>Ospitare una stazione aiuta tutti quelli che condividono lo spazio aereo intorno al campo: piloti degli aeroclub, visitatori, alianti, ultraleggeri, volo libero e piloti di droni. Il nostro <%= link_to_page "about", label: "impegno scritto", anchor: "pledge" %> mantiene gratuiti la trasmissione della posizione, la ricezione del traffico e gli avvisi per il volo da diporto e gli sport aerei, anche attraverso i ripetitori a terra. Se il tuo campo di volo o il tuo club di aeromodellismo vuole ospitare una delle prime stazioni, scrivici a <a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a>.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -108,8 +112,4 @@ card_diagram: who_sees_you
       <span class="support">Cosa ritrasmetterà skyPost, cosa resta gratuito, il Go come client del collegamento in salita del traffico ma non del meteo, e l&rsquo;ordine delle fonti di traffico.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

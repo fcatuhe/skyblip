@@ -55,6 +55,10 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
   <p>Jeśli Twój samolot ma transponder, <%= link_to_page "blog/own-aircraft", label: "ustaw w Go adres ICAO samolotu" %>, czyli identyfikujący go sześciocyfrowy kod szesnastkowy. Ten sam adres wpisz w Stratuxie w polu <strong>Ownship Mode S/OGN Codes</strong>, aby rozpoznał Go jako Twój własny samolot, a nie pobliski ruch. Filtr sprawdza adres niezależnie od tego, które radio go odebrało. <%= link_to_page "compare", anchor: "together", label: "Inne sposoby łączenia urządzeń ruchu" %>.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -87,8 +91,4 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
       <span class="support">Konstrukcja &bdquo;Stratux lite&rdquo; oraz test naziemny pilota, który zdecydował się zostawić oba urządzenia.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

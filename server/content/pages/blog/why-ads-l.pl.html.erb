@@ -51,6 +51,10 @@ card_photo: pages/buy/skyblip-go-plus.avif
   <p>Resztę luki mogą zamknąć stacje naziemne. ADS-L przewiduje uplink z ziemi, który może przekazywać ruch ADS-B i pogodę do odbiorników ADS-L. Dziś nadaje go jeszcze niewiele stacji, a we Francji prawie żadna. Nasze <%= link_to_page "roadmap", label: "stacje skyPost" %> mają rozszerzyć ten zasięg.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -77,8 +81,4 @@ card_photo: pages/buy/skyblip-go-plus.avif
       <span class="support">20&nbsp;W 1090ES, nadawanie dozwolone wyłącznie w Wielkiej Brytanii, Australii i Nowej Zelandii.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

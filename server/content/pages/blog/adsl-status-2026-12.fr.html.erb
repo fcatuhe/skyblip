@@ -110,6 +110,10 @@ card_screen: pages/skyblip-go/menu-callsign.png
   <p>Chaque appareil qui vole rend l&rsquo;espace aérien plus sûr pour tous, utilisateurs existants comme nouveaux.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -154,8 +158,4 @@ card_screen: pages/skyblip-go/menu-callsign.png
       <span class="support">Les questions des pilotes sur l&rsquo;ADS-L, l&rsquo;ADS-B et l&rsquo;UAT, le Canada et l&rsquo;UAT, les stations suisses, et un delta ADS-L sur la carte en direct de SafeSky.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

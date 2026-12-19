@@ -116,6 +116,10 @@ card_diagram: cycle
   <p>La spécification laisse déjà l&rsquo;émetteur choisir la fréquence, tant qu&rsquo;il alterne. Cela ne demande donc aucune modification de l&rsquo;ADS-L. Chaque position ADS-L arrive alors là où écoutent les récepteurs à une seule radio, comme le montre le second schéma. Cela convient aussi aux appareils FLARM. Ils pourraient émettre en ADS-L dans les plages qu&rsquo;ils utilisent déjà et, si la radio le permet, recevoir l&rsquo;ADS-L sur la fréquence qu&rsquo;ils écoutent déjà, sans rien perdre de la réception FLARM.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -148,8 +152,4 @@ card_diagram: cycle
       <span class="support">Le Go déclare une réception partielle en bande M et utilise le trafic de la liaison montante, pas la météo. Ses instants exacts d&rsquo;écoute et d&rsquo;émission.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

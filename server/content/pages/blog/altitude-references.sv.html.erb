@@ -77,6 +77,10 @@ card_diagram: altitude_references
   <p>Kort sagt: ADS-L och FLARM arbetar i geometrisk GNSS-ellipsoidhöjd, ADS-B räknas om till ellipsoidhöjd så snart dess hastighetsmeddelande ger GNSS-baro-skillnaden, och respektive enhets barometer tar över så snart en ADS-B- eller Mode&nbsp;S-transponder bara talar 1013,25&nbsp;hPa. Du behöver aldrig ställa in QNH på skyBlip, och två oförenliga referenser subtraheras aldrig från varandra.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -101,8 +105,4 @@ card_diagram: altitude_references
       <span class="support">Jämförelseordningen HAE före tryckhöjd, 10&nbsp;s-fönstret för ADS-B-skillnaden, reservvärdet på 46&nbsp;m för geoiden samt barometrarna BME280 och SPA06.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

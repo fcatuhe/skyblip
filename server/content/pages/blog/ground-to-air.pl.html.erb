@@ -64,6 +64,10 @@ card_diagram: who_sees_you
   <p>Postawienie stacji pomaga wszystkim dzielącym przestrzeń wokół lotniska: pilotom klubowym, gościom, szybownikom, pilotom ULM, paralotniarzom i operatorom dronów. Nasze <%= link_to_page "about", label: "pisemne zobowiązanie", anchor: "pledge" %> utrzymuje nadawanie pozycji, odbiór ruchu i ostrzeżenia bezpłatnie dla lotnictwa rekreacyjnego i sportów lotniczych, również przez przekaźniki naziemne. Jeśli Twoje lotnisko lub klub modelarski chce gościć jedną z pierwszych stacji, napisz na <a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a>.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -108,8 +112,4 @@ card_diagram: who_sees_you
       <span class="support">Co przekaże skyPost, co pozostaje bezpłatne, Go jako odbiorca uplinku ruchu bez pogody oraz kolejność źródeł ruchu.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

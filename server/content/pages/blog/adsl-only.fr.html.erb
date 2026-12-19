@@ -51,6 +51,10 @@ card_diagram: second
   <p>Bravo détecte aussi les transpondeurs Mode S qui n&rsquo;émettent pas en ADS-B. Leurs signaux ne contiennent aucune position. Un Go associé affiche leur altitude dans le coin de son radar, sans alarme. Une application de navigation compatible reçoit l&rsquo;altitude d&rsquo;un seul de ces aéronefs à la fois, sans sa position.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -75,8 +79,4 @@ card_diagram: second
       <span class="support">Les plages d&rsquo;écoute et les créneaux d&rsquo;émission du Go.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

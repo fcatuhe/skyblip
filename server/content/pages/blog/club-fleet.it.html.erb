@@ -52,10 +52,10 @@ card_screen: pages/skyblip-go/menu-aircraft.png
   <p>Il Go è un ausilio non certificato alla sorveglianza visiva. Non sostituisce un transponder dove è obbligatorio e non trasmette in FLARM. Il nostro <%= link_to_page "compare", label: "confronto" %> lo mette accanto agli apparati installati e la <%= link_to_page "buy", label: "guida all'acquisto" %> elenca i rivenditori in cinque paesi.</p>
 </section>
 
-<section>
-  <%= render "shared/pager", page: @page %>
+<section class="band band--tint">
+  <%= render "shared/cta" %>
 </section>
 
-<section class="band">
-  <%= render "shared/cta" %>
+<section>
+  <%= render "shared/pager", page: @page %>
 </section>

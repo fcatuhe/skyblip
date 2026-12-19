@@ -78,16 +78,28 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
     assert_equal "text/markdown", response.media_type
   end
 
-  test "a blog post offers the next post on the right, before its sources" do
+  test "a blog post offers its call to action before the next post and its sources" do
     get "/fr/blog/flotte-de-club"
 
     assert_select ".pager-place", text: "Blog · 5 sur 21"
     assert_select ".pager-link--previous[href='/fr/blog/reseau-ou-radio']", text: /Précédent/
     assert_select ".pager-link--next[href='/fr/blog/poche-ou-installe']", text: /Suivant/
+    assert_equal %w[div nav], css_select(".cta-pair, nav.pager").map(&:name)
 
     get "/blog/who-sees-ads-l"
 
-    assert_equal %w[nav ul], css_select("nav.pager, ul.sources").map(&:name)
+    assert_equal %w[div nav ul], css_select(".cta-pair, nav.pager, ul.sources").map(&:name)
+  end
+
+  test "every blog index links to devices and the simulator from its hero" do
+    Content::Page.all.select { it.base_slug == "blog" }.each do |blog|
+      get blog.url_path
+
+      buy_path = Content::Page.find_by(base_slug: "buy", locale: blog.locale).url_path
+      try_path = Content::Page.find_by(base_slug: "skyblip-go", locale: blog.locale).url_path
+      assert_select ".page-hero .signature a.button--primary[href=?]", buy_path, 1, blog.url_path
+      assert_select ".page-hero .signature a[href=?]", try_path, 1, blog.url_path
+    end
   end
 
   test "every card on the blog shows a screen, a photo or a diagram from its page, in every language" do

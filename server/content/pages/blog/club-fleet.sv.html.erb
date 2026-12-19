@@ -52,10 +52,10 @@ card_screen: pages/skyblip-go/menu-aircraft.png
   <p>Go är ett ocertifierat hjälpmedel för utkik. Den ersätter inte en transponder där en sådan krävs och den sänder inte FLARM. Vår <%= link_to_page "compare", label: "jämförelse" %> ställer den bredvid fast monterade enheter, och <%= link_to_page "buy", label: "köpguiden" %> listar återförsäljare i fem länder.</p>
 </section>
 
-<section>
-  <%= render "shared/pager", page: @page %>
+<section class="band band--tint">
+  <%= render "shared/cta" %>
 </section>
 
-<section class="band">
-  <%= render "shared/cta" %>
+<section>
+  <%= render "shared/pager", page: @page %>
 </section>

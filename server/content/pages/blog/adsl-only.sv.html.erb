@@ -51,6 +51,10 @@ card_diagram: second
   <p>Bravo upptäcker också Mode&nbsp;S-transpondrar som inte sänder ADS-B. De signalerna saknar position. En parkopplad Go visar deras höjd i hörnet av sin radar, utan larm. En kompatibel navigationsapp får höjden från ett av dessa luftfartyg åt gången, utan dess position.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -75,8 +79,4 @@ card_diagram: second
       <span class="support">Gos lyssningsfönster och sändningsschema.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

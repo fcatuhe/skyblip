@@ -39,6 +39,10 @@ card_photo: pages/guides/briefing-setup.avif
   <p>Een Go ontvangt ADS-L en FLARM. Voor ADS-B koppelt hij met een tweede zakapparaat, <%= link_to_page "skyblip-bravo", label: "Bravo" %>, in plaats van uit te groeien tot een groter kastje.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -51,8 +55,4 @@ card_photo: pages/guides/briefing-setup.avif
       <span class="support">De firmware, de conformiteitstests en de stroommetingen op de werkbank.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

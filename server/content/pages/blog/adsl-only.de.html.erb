@@ -51,6 +51,10 @@ card_diagram: second
   <p>Bravo erkennt auch Mode-S-Transponder, die kein ADS-B senden. Ihre Signale enthalten keine Position. Ein gekoppelter Go zeigt ihre Höhe in der Ecke seines Radars an, ohne Warnung. Eine kompatible Navigations-App erhält jeweils die Höhe eines dieser Luftfahrzeuge, aber keine Position.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -75,8 +79,4 @@ card_diagram: second
       <span class="support">Die Empfangsfenster und die Sendezeiten des Go.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

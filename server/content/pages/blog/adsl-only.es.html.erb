@@ -51,6 +51,10 @@ card_diagram: second
   <p>El Bravo también detecta transpondedores de modo S que no transmiten ADS-B. Esas señales no llevan posición. Un Go emparejado muestra su altitud en la esquina de su radar, sin alerta. Una aplicación de navegación compatible recibe la altitud de una de estas aeronaves cada vez, pero no su posición.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -75,8 +79,4 @@ card_diagram: second
       <span class="support">Las ventanas de escucha del Go y cuándo transmite.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

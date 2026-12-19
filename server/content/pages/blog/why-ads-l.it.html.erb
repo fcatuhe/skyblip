@@ -51,6 +51,10 @@ card_photo: pages/buy/skyblip-go-plus.avif
   <p>Le stazioni a terra possono colmare il resto. ADS-L prevede un collegamento da terra verso gli aeromobili, che può ritrasmettere ai ricevitori ADS-L il traffico ADS-B e il meteo. Poche stazioni lo trasmettono ancora, e la Francia non ne ha quasi nessuna. Le nostre <%= link_to_page "roadmap", label: "stazioni skyPost" %> sono previste per estendere questa copertura.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -77,8 +81,4 @@ card_photo: pages/buy/skyblip-go-plus.avif
       <span class="support">20&nbsp;W in 1090ES, trasmissione consentita solo nel Regno Unito, in Australia e in Nuova Zelanda.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

@@ -64,6 +64,10 @@ card_diagram: srd860_bands
   <p>W tym samym wątku na Pilot und Flugzeug jeden z pilotów przypomniał praktyczną przeszkodę: pasmo 978&nbsp;MHz używane przez amerykańskie UAT pozostaje zajęte przez służby wojskowe i radionawigacyjne w kilku dużych krajach europejskich, co ogranicza próby do pojedynczych lokalnych inicjatyw. Natomiast pasmo SRD 868&nbsp;MHz jest otwarte w całej Europie bez indywidualnego pozwolenia radiowego. Sekunda ADS-L już rezerwuje okno od 200 do 450&nbsp;ms na nasłuch stacji naziemnych na 869,525&nbsp;MHz, więc jedno radio 868&nbsp;MHz odbiera zarówno bezpośredni ruch, jak i przyszłe przekaźniki ziemia-powietrze.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -88,8 +92,4 @@ card_diagram: srd860_bands
       <span class="support">Bilans mocy 12,95&nbsp;dBm ERP, próg CCA &minus;78&nbsp;dBm i przesuwny licznik współczynnika wypełnienia 1%.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

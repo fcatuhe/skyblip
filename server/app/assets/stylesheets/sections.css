@@ -57,7 +57,9 @@
     margin: 0 auto var(--space-s);
   }
 
-  .page-hero-subtitle + .pair { margin-block-start: var(--space-xl); }
+  .page-hero-subtitle + .pair,
+  .page-hero .signature + .pair { margin-block-start: var(--space-xl); }
+  .page-hero .signature { margin-block: var(--space-xl) 0; }
   .page-hero + .band--snug { padding-block-start: var(--space-2xs); }
 
   .page-hero--compact { padding-block: var(--space-l) var(--space-s); }
@@ -141,6 +143,8 @@
     text-align: center;
     margin-block: var(--space-3xl) 0;
   }
+
+  .band > .cta-pair { margin-block: 0; }
 
   .cta-pair > p { color: var(--ink-soft); margin-block: 0 var(--space-m); }
 

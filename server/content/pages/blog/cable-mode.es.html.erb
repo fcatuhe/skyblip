@@ -57,6 +57,10 @@ card_screen: pages/skyblip-go/cable-off.png
   <p>Conectado a la toma USB que ya tiene la aeronave, el Go sigue siendo portátil. No aportamos las declaraciones exigidas por la <%= link_to_page "blog/pocket-or-installed", label: "CS-SC057a" %>. Por ahora no se puede instalar de forma fija según ese cambio estándar de CS-STAN.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -77,8 +81,4 @@ card_screen: pages/skyblip-go/cable-off.png
       <span class="support">Los mandos y las indicaciones del Go al encenderse, mientras funciona y al apagarse.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

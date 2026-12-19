@@ -8,11 +8,11 @@ class OutboundClicksTest < ApplicationSystemTestCase
     visit "/buy"
 
     within "#where" do
-      click_link "£50", href: "https://link.amazon/B01TUjcCX"
-      middle_click find_link("£71", href: "https://link.amazon/B0g84Docp")
+      click_link "€68", href: "https://link.amazon/B0bD44XPr"
+      middle_click find_link("€100", href: "https://link.amazon/B0cBLPptv")
     end
 
-    assert_clicked [ [ "https://link.amazon/B01TUjcCX", "go", "£50 Amazon" ], [ "https://link.amazon/B0g84Docp", "go-plus", "£71 Amazon" ] ]
+    assert_clicked [ [ "https://link.amazon/B0bD44XPr", "go", "€68 Amazon" ], [ "https://link.amazon/B0cBLPptv", "go-plus", "€100 Amazon" ] ]
   end
 
   test "a click on the product name of an offer row opens its store" do
@@ -23,7 +23,7 @@ class OutboundClicksTest < ApplicationSystemTestCase
     x, y = name.evaluate_script("[this.getBoundingClientRect().x + 10, this.getBoundingClientRect().y + 10]")
     page.driver.browser.mouse.click(x:, y:)
 
-    assert_clicked [ [ "https://link.amazon/B0g84Docp", "go-plus", "£71 Amazon" ] ]
+    assert_clicked [ [ "https://link.amazon/B0cBLPptv", "go-plus", "€100 Amazon" ] ]
   end
 
   private

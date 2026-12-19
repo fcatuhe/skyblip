@@ -55,6 +55,10 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
   <p>Om ditt flygplan har en transponder, <%= link_to_page "blog/own-aircraft", label: "ställ in Go på flygplanets ICAO-adress" %>, den sexställiga hexkod som identifierar det. Mata in samma adress under <strong>Ownship Mode S/OGN Codes</strong> i Stratux så att den känner igen Go som ditt eget flygplan i stället för närliggande trafik. Filtret kontrollerar adressen oavsett vilken radio som tog emot den. <%= link_to_page "compare", anchor: "together", label: "Andra sätt att kombinera trafikenheter" %>.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -87,8 +91,4 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
       <span class="support">Bygget &rdquo;Stratux lite&rdquo; och marktestet av en pilot som valde att behålla båda enheterna.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

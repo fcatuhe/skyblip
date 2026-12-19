@@ -40,6 +40,10 @@ card_diagram: radio_or_network
   <p>If you use SafeSky&rsquo;s AERO Tracker, you already transmit ADS-L. Go also transmits your position in ADS-L, for a fraction of the price. Our <%= link_to_page "compare", label: "comparison" %> sets the two side by side.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -56,8 +60,4 @@ card_diagram: radio_or_network
       <span class="support">Traffic from more than 30 sources, and the plans for the AERO Tracker&rsquo;s mobile data.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

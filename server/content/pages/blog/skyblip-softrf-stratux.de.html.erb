@@ -39,6 +39,10 @@ card_photo: pages/guides/briefing-setup.de.avif
   <p>Ein Go empfängt ADS-L und FLARM. Für ADS-B koppelt er sich mit einem zweiten Taschengerät, <%= link_to_page "skyblip-bravo", label: "Bravo" %>, statt zu einem größeren Gerät zu werden.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -51,8 +55,4 @@ card_photo: pages/guides/briefing-setup.de.avif
       <span class="support">Die Firmware, ihre Konformitätstests und die Akkumessungen auf dem Prüfstand.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

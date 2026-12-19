@@ -68,6 +68,10 @@ card_diagram: app_links
   <p>Para mantener una cabina sencilla y clara, conviene dar a la aplicación de navegación un único flujo de radio directo (por ejemplo tu Go o tu Tango por BLE). Si llevas varios emisores a bordo, configura la misma dirección OACI en todos para que los receptores capaces de fusionar varias fuentes muestren una sola aeronave.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -92,8 +96,4 @@ card_diagram: app_links
       <span class="support">Las dificultades de los flujos dobles radio + red en una misma aplicación y el enfoque GDL&nbsp;90.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>
