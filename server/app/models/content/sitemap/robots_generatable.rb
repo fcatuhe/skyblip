@@ -12,6 +12,6 @@ module Content::Sitemap::RobotsGeneratable
 
     def robots_content
       "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n\n" \
-        "Sitemap: #{sitemap_url(compressed: true)}\nSitemap: #{sitemap_url}\n"
+        "Sitemap: #{sitemap_url}\n"
     end
 end
