@@ -1,7 +1,9 @@
 class Briefing::Devices::CapturesController < Briefing::ApplicationController
   skip_after_action :track_action
-  rate_limit to: 10, within: 1.hour, by: -> { Unit.network_of(request.remote_ip) || request.remote_ip },
+  rate_limit to: 10, within: 1.hour, name: :hourly, by: -> { Unit.network_of(request.remote_ip) || request.remote_ip },
     with: -> { head :too_many_requests, retry_after: 1.hour.to_i }
+  rate_limit to: 15, within: 1.day, name: :daily, by: -> { Unit.network_of(request.remote_ip) || request.remote_ip },
+    with: -> { head :too_many_requests, retry_after: 1.day.to_i }
 
   def create
     capture = Capture.new(profile:, scores:, observations:, body:, device: params[:device_slug],
