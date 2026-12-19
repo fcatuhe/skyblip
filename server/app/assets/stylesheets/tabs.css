@@ -45,6 +45,7 @@
   .country-tabs {
     display: flex;
     flex-wrap: wrap;
+    flex-wrap: balance;
     justify-content: center;
     gap: var(--space-xs) var(--space-inline-xs);
     margin: var(--space-l) 0 0;
