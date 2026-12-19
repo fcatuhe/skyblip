@@ -2,9 +2,13 @@
 #define SKYBLIP_TEST_SUPPORT_LOG_EVENT_READ_H
 
 #include <cstdint>
+#include <vector>
 
 #include "core/flight/log_record.h"
+#include "core/store/sector.h"
 #include "core/util/result.h"
+#include "doctest/doctest.h"
+#include "hardware/platform/host/flash_region.h"
 #include "protocols/common/little_endian.h"
 
 namespace skyblip::flight {
@@ -74,6 +78,37 @@ inline Status decode_log_event(const uint8_t* raw, uint32_t base_utc_s, LogEvent
     else
         decode_target(raw, out.target);
     return Status::Ok;
+}
+
+template <class Visit>
+void for_each_flight_slot(platform::host::FlashRegion& flash, Visit visit) {
+    std::vector<uint8_t> raw(flash.sector_bytes());
+    for (uint32_t sector = 0; sector < flash.sector_count(); sector++) {
+        REQUIRE(is_ok(flash.read(sector * flash.sector_bytes(), raw.data(), flash.sector_bytes())));
+        store::SectorHeader header{};
+        if (store::decode_sector_header(raw.data(), header) != Status::Ok) continue;
+        if (header.owner != store::SectorOwner::Flights) continue;
+        for (uint32_t slot = 0; log_record_offset(slot) + kLogRecordBytes <= raw.size(); slot++)
+            visit(raw.data() + log_record_offset(slot), header.session_id);
+    }
+}
+
+inline std::vector<LogRecord> flight_records(platform::host::FlashRegion& flash) {
+    std::vector<LogRecord> out;
+    for_each_flight_slot(flash, [&](const uint8_t* slot, uint32_t session_id) {
+        LogRecord record{};
+        if (decode_log_record(slot, session_id, record) == Status::Ok) out.push_back(record);
+    });
+    return out;
+}
+
+inline std::vector<LogEvent> flight_events(platform::host::FlashRegion& flash) {
+    std::vector<LogEvent> out;
+    for_each_flight_slot(flash, [&](const uint8_t* slot, uint32_t session_id) {
+        LogEvent event{};
+        if (decode_log_event(slot, session_id, event) == Status::Ok) out.push_back(event);
+    });
+    return out;
 }
 
 }
