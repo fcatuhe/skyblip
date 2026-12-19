@@ -245,11 +245,12 @@ bool read_own_transponder(const cbor::Reader& reader, PeerHealth& health) {
 
 bool read_bravo_status(const cbor::Reader& reader, PeerHealth& health) {
     uint32_t percent = 0, level = 0, rate = 0;
-    bool charging_sent = false, charged_sent = false, levelled = false, rated = false,
-         percented = false;
+    bool charging_sent = false, charged_sent = false, power_off_sent = false, levelled = false,
+         rated = false, percented = false;
     if (!take(reader.read_unsigned(link::health_key::kBatteryPercent), percent, percented) ||
         !take(reader.read_boolean(link::health_key::kCharging), health.charging, charging_sent) ||
         !take(reader.read_boolean(link::health_key::kCharged), health.charged, charged_sent) ||
+        !take(reader.read_boolean(link::health_key::kPowerOff), health.power_off, power_off_sent) ||
         !take(reader.read_unsigned(link::health_key::kPowerLevel), level, levelled) ||
         !take(reader.read_unsigned(link::health_key::kFrameRateHz), rate, rated))
         return false;
@@ -309,6 +310,7 @@ int write_peer_claim(const PeerClaim& claim, uint8_t* out, int capacity) {
     writer.add_code(link::peer_claim_key::kAnnouncing, claim.call.announcing);
     writer.add_unsigned(link::peer_claim_key::kAnnouncement, claim.call.announcement);
     writer.add_code(link::peer_claim_key::kUndismissed, claim.call.undismissed);
+    if (claim.power_off) writer.add_boolean(link::peer_claim_key::kPowerOff, true);
     return writer.finish();
 }
 
@@ -328,6 +330,10 @@ Result<PeerClaim> read_peer_claim(ConstByteSpan frame) {
     if (status == Status::Ok) status = read_claim_instant(reader, claim);
     if (status == Status::Ok) status = read_claim_position(reader, claim);
     if (status == Status::Ok) status = read_claim_pressure_and_icao(reader, claim);
+    bool power_off_sent = false;
+    if (status == Status::Ok &&
+        !take(reader.read_boolean(link::peer_claim_key::kPowerOff), claim.power_off, power_off_sent))
+        status = Status::Invalid;
     if (status != Status::Ok) return status;
     return claim;
 }
@@ -368,6 +374,7 @@ int write_health(const PeerHealth& health, uint8_t* out, int capacity) {
         writer.add_code(link::health_key::kUtcSource, *health.utc_source);
     if (health.position) write_bravo_position(writer, *health.position);
     if (health.charged) writer.add_boolean(link::health_key::kCharged, true);
+    if (health.power_off) writer.add_boolean(link::health_key::kPowerOff, true);
     return writer.finish();
 }
 

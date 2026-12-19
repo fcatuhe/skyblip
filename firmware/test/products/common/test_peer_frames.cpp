@@ -56,12 +56,12 @@ const std::map<std::string, std::string> kPeerFramesAtTheirWidest = {
      "ff083a7fffffff093a7fffffff0a3a7fffffff0b3a7fffffff0c19ffff0d1901ff0e3a7fffffff0f397fff10"
      "02113a7fffffff1202133a7fffffff1411150716031768414243443132333418181affffffff"},
     {"health",
-     "b81c00181b0102021affffffff03f504f5051affffffff06f50b020cf50d1a00ffffff0e6841424344313233340f"
+     "b81d00181b0102021affffffff03f504f5051affffffff06f50b020cf50d1a00ffffff0e6841424344313233340f"
      "11106d392e39392e39392b393939393911186412f51304141affffffff151affffffff16031718ff18180118193a"
-     "35a4e8ff181a3a6b49d1ff181b19ffff181c397fff181d19ffff181e1901ff181ff5"},
+     "35a4e8ff181a3a6b49d1ff181b19ffff181c397fff181d19ffff181e1901ff181ff51820f5"},
     {"peer_claim",
-     "b100181c011affffffff021affffffff031903e7043a35a4e8ff053a6b49d1ff061affffffff073a7fffffff"
-     "081affffffff093a7fffffff0a1affffffff0b1a00ffffff12f513031401151affffffff1601"},
+     "b200181c011affffffff021affffffff031903e7043a35a4e8ff053a6b49d1ff061affffffff073a7fffffff"
+     "081affffffff093a7fffffff0a1affffffff0b1a00ffffff12f513031401151affffffff160117f5"},
 };
 
 const std::map<std::string, int64_t> kWidestAGoReads = {
@@ -180,7 +180,7 @@ TEST_CASE("link registry: a Go reads whole the widest observation inside its ran
     }
 }
 
-TEST_CASE("link registry: a pairing needs 126 bytes, the observation at its widest") {
+TEST_CASE("link registry: a pairing needs 129 bytes, the health at its widest") {
     size_t widest = 0;
     std::string widest_command;
     for (const names::Frame& frame : names::kFrames) {
@@ -192,7 +192,7 @@ TEST_CASE("link registry: a pairing needs 126 bytes, the observation at its wide
         widest = bytes;
         widest_command = frame.command;
     }
-    CHECK(widest == 126);
+    CHECK(widest == 129);
     CHECK(widest == comms::kPeerPayloadFloorBytes);
-    CHECK(widest_command == "observation");
+    CHECK(widest_command == "health");
 }

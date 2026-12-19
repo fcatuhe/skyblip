@@ -89,6 +89,11 @@ class Shell {
         if (product_.power_.cutoff()) shutdown_.request(power::ShutdownReason::LowBattery, now_ms);
         watch_cable(now_ms);
         take_confirmed(now_ms);
+        const bool peer_off_allowed =
+            product_.state_.flight.confirmed_state != flight::FlightState::Airborne &&
+            !product_.config_link_.config().updating();
+        if (product_.take_peer_power_off() && peer_off_allowed)
+            shutdown_.request(power::ShutdownReason::PeerPowerOff, now_ms);
         return true;
     }
 
@@ -100,6 +105,7 @@ class Shell {
         drive_shutdown(now_ms);
         if (shutdown_.going_down()) {
             product_.config_link_.config().resume_replies(now_ms);
+            product_.drive_peer_power_off(now_ms);
             product_.settle_glass(now_ms);
             await_radio_park(now_ms, ready_but_for_radio());
         }
@@ -225,6 +231,9 @@ class Shell {
         if (phase != power::ShutdownPhase::Parking) return;
         if (power::ends_switched_off(shutdown_.reason(), recovery_powers_off()))
             product_.platform_.system_power().set_underway(power::Underway::SwitchingOff);
+        if (power::asks_peer_to_power_off(shutdown_.reason()) &&
+            product_.state_.flight.confirmed_state != flight::FlightState::Airborne)
+            product_.request_peer_power_off();
         product_.roles_.dfu.publish_upload_allowed(false);
         product_.park_radio();
         if (power::ends_switched_off(shutdown_.reason(), recovery_powers_off()))

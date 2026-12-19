@@ -171,12 +171,24 @@ TEST_CASE("shutdown: low battery and the link take the same road as the button")
 TEST_CASE(
     "shutdown: every road that leaves the unit off is signed, an install and a reboot are not") {
     using power::ShutdownReason;
-    for (const ShutdownReason reason : {ShutdownReason::LongPress, ShutdownReason::Stow,
-                                        ShutdownReason::LowBattery, ShutdownReason::LinkRequest})
+    for (const ShutdownReason reason :
+         {ShutdownReason::LongPress, ShutdownReason::Stow, ShutdownReason::LowBattery,
+          ShutdownReason::LinkRequest, ShutdownReason::PeerPowerOff})
         CHECK(power::ends_switched_off(reason, false));
     CHECK_FALSE(power::ends_switched_off(ShutdownReason::Install, true));
     CHECK(power::ends_switched_off(ShutdownReason::Recovery, true));
     CHECK_FALSE(power::ends_switched_off(ShutdownReason::Recovery, false));
+}
+
+TEST_CASE("shutdown: only a physical button hold asks a paired peer to power off") {
+    using power::ShutdownReason;
+    for (const ShutdownReason reason : {ShutdownReason::LongPress, ShutdownReason::Stow})
+        CHECK(power::asks_peer_to_power_off(reason));
+    for (const ShutdownReason reason :
+         {ShutdownReason::None, ShutdownReason::LowBattery, ShutdownReason::LinkRequest,
+          ShutdownReason::Install, ShutdownReason::Recovery, ShutdownReason::CableGone,
+          ShutdownReason::PeerPowerOff})
+        CHECK_FALSE(power::asks_peer_to_power_off(reason));
 }
 
 TEST_CASE("shutdown: nothing cancels a shutdown once it has started") {

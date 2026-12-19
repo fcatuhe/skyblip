@@ -100,7 +100,7 @@ TEST_CASE("bravo page: each refusal says why") {
 
     snapshot.view.refusal = BravoRefusal::NarrowLink;
     canvas = drawn(snapshot);
-    CHECK(centred_reads(canvas, "THAN 126 BYTES", kMenuScale));
+    CHECK(centred_reads(canvas, "THAN 129 BYTES", kMenuScale));
 
     snapshot.view.refusal = BravoRefusal::NoAnswer;
     canvas = drawn(snapshot);

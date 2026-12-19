@@ -2685,6 +2685,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "charged",
           "number": 31,
           "type": "boolean"
+        },
+        {
+          "name": "power_off",
+          "number": 32,
+          "type": "boolean"
         }
       ]
     },
@@ -2788,6 +2793,11 @@ export const LINK_REGISTRY = Object.freeze({
           "type": "enum",
           "enum": "alarm_level",
           "required": true
+        },
+        {
+          "name": "power_off",
+          "number": 23,
+          "type": "boolean"
         }
       ]
     },
