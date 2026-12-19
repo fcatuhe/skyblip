@@ -1,0 +1,11 @@
+{
+  "worktree": {
+    "setup": "cd server && mise trust && mise install && bin/setup --skip-server"
+  },
+  "scripts": {
+    "dev": {
+      "type": "service",
+      "command": "cd server && PORT=$PASEO_PORT bin/dev"
+    }
+  }
+}

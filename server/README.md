@@ -7,7 +7,7 @@
 ```sh
 mise trust && mise install   # Ruby, and fnox
 bin/setup                    # gems, the databases, then bin/dev
-bin/dev                      # http://skyblip.localhost:8119
+bin/dev                      # http://skyblip.localhost:8119 (PORT overrides, refuses localhost)
 bin/ci                       # the gate before handoff, the checks CI runs as separate jobs
 bin/rails test:system        # Cuprite, on the Chrome or Chromium it finds, BROWSER_PATH otherwise
 bin/screenshots              # retake the device screens off the firmware next door
@@ -21,7 +21,7 @@ Tests that reach GitHub replay a cassette from `test/vcr_cassettes/github/`, sys
 
 The credentials keys live in Bitwarden, in the secure note `skyblip-repository`, which [fnox](https://fnox.jdx.dev) reads through the `bw` CLI as `fnox.toml` maps it. It is named after the repository rather than `skyblip` alone because `bw` finds an item by searching names, usernames and URLs, and a login for the site would match too.
 
-- `config/master.key` decrypts the development credentials, `config/credentials.yml.enc`, and stays on disk. The dotfiles bootstrap writes it from the note's `RAILS_DEVELOPMENT_KEY`, mode 600. A worktree has none, so `bin/setup --skip-server`, run once inside one made by `git wt`, links it from the main checkout.
+- `config/master.key` decrypts the development credentials, `config/credentials.yml.enc`, and stays on disk. The dotfiles bootstrap writes it from the note's `RAILS_DEVELOPMENT_KEY`, mode 600. A worktree has none, so [`paseo.json`](../paseo.json) runs `bin/setup --skip-server` in each new Paseo worktree to link it from the main checkout (run it by hand outside Paseo).
 - The production key never touches the disk. It is the note's `RAILS_PRODUCTION_KEY`, which `mise.toml` grants to two tasks only, as `RAILS_MASTER_KEY`, the name Rails and Kamal read: `mise run kamal ...` and `mise run credentials:production`. Rails reads `RAILS_MASTER_KEY` before any key file, whatever the environment, so it must never reach a development command, and nothing else sees it: not the shell, `mise env`, the shims, or an agent. The tasks' output shows it as `[redacted]`, except the credentials editor, which needs the terminal.
 
 The production credentials are `config/credentials/production.yml.enc`. Edit them with `mise run credentials:production`: Rails finds the key in the environment and writes no key file. The GitHub `server_production` environment holds the same key as `RAILS_MASTER_KEY`.
