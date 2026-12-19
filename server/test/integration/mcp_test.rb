@@ -45,16 +45,16 @@ class McpTest < ActionDispatch::IntegrationTest
     assert_equal Content::Page.read_in(:fr).size, pages.size
     about = pages.find { it["url"] == "https://skyblip.eu/fr/a-propos" }
     assert_equal [ "fr", "https://skyblip.eu/fr/a-propos.md" ], about.values_at("language", "markdown_url")
-    assert_equal "en", pages.find { it["url"] == "https://skyblip.eu/ads-l/nmea" }["language"]
+    assert_equal "en", pages.find { it["url"] == "https://skyblip.eu/easa/ads-l/nmea" }["language"]
   end
 
   test "search_pages finds the page on a question, and get_page reads it whole" do
     found = JSON.parse(call_tool("search_pages", { query: "SkyDemon Bluetooth" })).first
-    assert_equal "https://skyblip.eu/blog/connecting-nav-apps", found["url"]
+    assert_equal "https://skyblip.eu/navigation-apps", found["url"]
     assert_match(/SkyDemon/, found["excerpt"])
 
     page = call_tool("get_page", { url: found["url"] })
-    assert page.start_with?("Source: https://skyblip.eu/blog/connecting-nav-apps\n\n")
+    assert page.start_with?("Source: https://skyblip.eu/navigation-apps\n\n")
     assert_includes page, "\n# "
   end
 

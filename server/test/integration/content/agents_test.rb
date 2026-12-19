@@ -58,6 +58,7 @@ class Content::AgentsTest < ActionDispatch::IntegrationTest
     get "/llms.txt"
 
     assert_response :success
+    assert_equal "noindex", response.headers["X-Robots-Tag"]
     assert response.body.start_with?("# skyBlip\n")
     links = response.body.scan(%r{\(https://skyblip\.eu(/[^)]*\.md)\)}).flatten
     assert_operator links.size, :>=, 30
@@ -72,8 +73,10 @@ class Content::AgentsTest < ActionDispatch::IntegrationTest
     get "/fr/llms.txt"
 
     assert_response :success
+    assert_equal "noindex", response.headers["X-Robots-Tag"]
     assert_includes response.body, "(https://skyblip.eu/fr/a-propos.md)"
-    assert_includes response.body, "(https://skyblip.eu/ads-l/nmea.md)"
+    assert_includes response.body, "(https://skyblip.eu/easa/ads-l/nmea.md)"
+    assert_includes response.body, "(https://skyblip.eu/fr/ads-l.md)"
     assert_includes response.body, "(https://skyblip.eu/fr/applications-de-navigation.md)"
     assert_includes response.body, "(https://skyblip.eu/fr/llms-full.txt)"
     assert_includes response.body, "https://skyblip.eu/mcp,"
@@ -86,8 +89,9 @@ class Content::AgentsTest < ActionDispatch::IntegrationTest
   test "each language's llms-full.txt holds its own pages" do
     get "/fr/llms-full.txt"
 
+    assert_equal "noindex", response.headers["X-Robots-Tag"]
     assert_includes response.body, "Source: https://skyblip.eu/fr/a-propos\n"
-    assert_includes response.body, "Source: https://skyblip.eu/ads-l/nmea\n"
+    assert_includes response.body, "Source: https://skyblip.eu/easa/ads-l/nmea\n"
     assert_not_includes response.body, "Source: https://skyblip.eu/about\n"
   end
 
@@ -110,8 +114,9 @@ class Content::AgentsTest < ActionDispatch::IntegrationTest
     get "/llms-full.txt"
 
     assert_response :success
+    assert_equal "noindex", response.headers["X-Robots-Tag"]
     assert_includes response.body, "Source: https://skyblip.eu/radar\n\n[Guides](https://skyblip.eu/guides.md)\n\n# Read the radar, alarm and Nearby list."
-    assert_includes response.body, "Source: https://skyblip.eu/ads-l/nmea\n"
+    assert_includes response.body, "Source: https://skyblip.eu/easa/ads-l/nmea\n"
     assert_not_includes response.body, "Source: https://skyblip.eu/legal-notice"
     assert_not_includes response.body, "Source: https://skyblip.eu/fr"
   end

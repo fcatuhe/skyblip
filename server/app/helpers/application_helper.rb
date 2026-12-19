@@ -33,11 +33,13 @@ module ApplicationHelper
 
   def theme_color = Rails.configuration.x.theme_color
 
-  def robots_content
-    if Rails.env.production? && !content_for?(:noindex)
-      "index, follow"
-    else
+  def robots_content(production: Rails.env.production?)
+    if !production || content_for?(:noindex)
       "noindex, nofollow"
+    elsif @page&.noindex?
+      "noindex, follow"
+    else
+      "index, follow"
     end
   end
 end

@@ -1,1043 +1,2565 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://skyblip.eu/</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/"/>
   </url>
   <url>
     <loc>https://skyblip.eu/about</loc>
     <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/about"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/a-propos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ueber-skyblip"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/il-progetto"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/acerca-de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/about"/>
   </url>
   <url>
     <loc>https://skyblip.eu/ads-l</loc>
-    <lastmod>2026-12-05</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/ads-l/callsign</loc>
-    <lastmod>2026-11-14</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/ads-l/conformity</loc>
-    <lastmod>2026-11-22</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/ads-l/nmea</loc>
-    <lastmod>2026-12-08</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/ads-l/questions</loc>
-    <lastmod>2026-12-06</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/ads-l/registry</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog</loc>
     <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/868-mhz-power-and-crowding</loc>
     <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/868-mhz-power-and-crowding"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/868-mhz-puissance-et-encombrement"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/868-mhz-leistung-und-belegung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/868-mhz-potenza-e-affollamento"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/868-mhz-potencia-y-congestion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/868-mhz-power-and-crowding"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/adsb-sil-and-layers</loc>
     <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsb-sil-and-layers"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/ads-b-sil-et-deux-couches"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-b-sil-und-zwei-schichten"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ads-b-sil-e-due-livelli"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/ads-b-sil-y-dos-capas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsb-sil-and-layers"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/adsl-bands</loc>
     <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-bands"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/ads-l-en-clair"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-einfach-erklaert"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ads-l-in-parole-semplici"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/ads-l-sencillo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-bands"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/adsl-interoperability</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-interoperability"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/interoperabilite-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-interoperabilitaet"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/interoperabilita-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/interoperabilidad-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-interoperability"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/adsl-only</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-only"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/flarm-et-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/flarm-und-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/flarm-e-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/solo-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-only"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/adsl-status-2026-12</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/etat-de-l-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-stand-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/stato-di-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/estado-de-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/altitude-references</loc>
     <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/altitude-references"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/altitudes-gps-barometre"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/hoehen-gps-barometer"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/altitudini-gps-barometro"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/altitudes-gps-barometro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/altitude-references"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/cable-mode</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/cable-mode"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/mode-cable"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kabelmodus"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modalita-cavo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modo-cable"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/cable-mode"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/club-fleet</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/club-fleet"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/flotte-de-club"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/vereinsflotte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/flotta-del-club"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/flota-del-club"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/club-fleet"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/connecting-nav-apps</loc>
     <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/connecting-nav-apps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/connecter-application-navigation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/navigationsapp-verbinden"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/collegare-app-navigazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/conectar-app-navegacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/connecting-nav-apps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/gps-to-tablet</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/gps-to-tablet"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/gps-sur-votre-tablette"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/gps-auf-dem-tablet"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/gps-sul-tablet"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/gps-en-tu-tableta"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/gps-to-tablet"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/ground-to-air</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/ground-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/ground-to-air"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/mit-license</loc>
     <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mit-license"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/licence-mit-et-revue-du-code"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/mit-und-codepruefung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/licenza-mit"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/licencia-mit"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mit-license"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/mode-s-without-gps</loc>
     <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mode-s-without-gps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/mode-s-sans-gps"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/mode-s-ohne-gps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/mode-s-senza-gps"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/mode-s-sin-gps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mode-s-without-gps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/network-or-radio</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/network-or-radio"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/reseau-ou-radio"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/netz-oder-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/rete-o-radio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/red-o-radio"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/network-or-radio"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/own-aircraft</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/own-aircraft"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/votre-propre-avion"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/eigenes-flugzeug"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/il-tuo-aereo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/tu-propia-aeronave"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/own-aircraft"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/pocket-or-installed</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/pocket-or-installed"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/poche-ou-installe"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/tasche-oder-einbau"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/tascabile-o-installato"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/bolsillo-o-instalado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/pocket-or-installed"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/sdr-or-radio</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/sdr-or-radio"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/sdr-or-radio"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/skyblip-softrf-stratux</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/two-boxes-and-ble</loc>
     <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/two-boxes-and-ble"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/deux-boitiers-et-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/zwei-geraete-und-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/due-dispositivi-e-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dos-cajas-y-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/two-boxes-and-ble"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/who-sees-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/who-sees-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/qui-voit-l-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/wer-sieht-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/chi-vede-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/quien-ve-el-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/who-sees-ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/why-ads-l</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/why-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pourquoi-l-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/warum-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/perche-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/por-que-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/why-ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/bravo</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/bravo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/bravo"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bravo"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/bravo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/bravo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/bravo"/>
   </url>
   <url>
     <loc>https://skyblip.eu/bravo-first-steps</loc>
     <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/bravo-first-steps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/bravo-premiers-pas"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bravo-erste-schritte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/primi-passi-bravo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/primeros-pasos-bravo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/bravo-first-steps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/buy</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/buy"/>
   </url>
   <url>
     <loc>https://skyblip.eu/compare</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/confronto"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comparativa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/compare"/>
   </url>
   <url>
     <loc>https://skyblip.eu/controls</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/controls"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/commandes"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bedienung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/comandi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/mandos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/controls"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/ads-l</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/anleitungen</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/guias"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/guides"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/ausprobieren</loc>
     <lastmod>2026-11-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/try"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/essayer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ausprobieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/prova"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/probar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/try"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/bedienung</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/controls"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/commandes"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bedienung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/comandi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/mandos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/controls"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog</loc>
     <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/868-mhz-leistung-und-belegung</loc>
     <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/868-mhz-power-and-crowding"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/868-mhz-puissance-et-encombrement"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/868-mhz-leistung-und-belegung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/868-mhz-potenza-e-affollamento"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/868-mhz-potencia-y-congestion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/868-mhz-power-and-crowding"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/ads-b-sil-und-zwei-schichten</loc>
     <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsb-sil-and-layers"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/ads-b-sil-et-deux-couches"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-b-sil-und-zwei-schichten"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ads-b-sil-e-due-livelli"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/ads-b-sil-y-dos-capas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsb-sil-and-layers"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/ads-l-einfach-erklaert</loc>
     <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-bands"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/ads-l-en-clair"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-einfach-erklaert"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ads-l-in-parole-semplici"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/ads-l-sencillo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-bands"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/ads-l-interoperabilitaet</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-interoperability"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/interoperabilite-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-interoperabilitaet"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/interoperabilita-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/interoperabilidad-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-interoperability"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/ads-l-stand-2026-12</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/etat-de-l-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-stand-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/stato-di-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/estado-de-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/boden-luft</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/ground-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/ground-to-air"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/eigenes-flugzeug</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/own-aircraft"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/votre-propre-avion"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/eigenes-flugzeug"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/il-tuo-aereo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/tu-propia-aeronave"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/own-aircraft"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/flarm-und-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-only"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/flarm-et-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/flarm-und-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/flarm-e-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/solo-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-only"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/gps-auf-dem-tablet</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/gps-to-tablet"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/gps-sur-votre-tablette"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/gps-auf-dem-tablet"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/gps-sul-tablet"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/gps-en-tu-tableta"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/gps-to-tablet"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/hoehen-gps-barometer</loc>
     <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/altitude-references"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/altitudes-gps-barometre"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/hoehen-gps-barometer"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/altitudini-gps-barometro"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/altitudes-gps-barometro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/altitude-references"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/kabelmodus</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/cable-mode"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/mode-cable"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kabelmodus"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modalita-cavo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modo-cable"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/cable-mode"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/mit-und-codepruefung</loc>
     <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mit-license"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/licence-mit-et-revue-du-code"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/mit-und-codepruefung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/licenza-mit"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/licencia-mit"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mit-license"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/mode-s-ohne-gps</loc>
     <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mode-s-without-gps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/mode-s-sans-gps"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/mode-s-ohne-gps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/mode-s-senza-gps"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/mode-s-sin-gps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mode-s-without-gps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/navigationsapp-verbinden</loc>
     <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/connecting-nav-apps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/connecter-application-navigation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/navigationsapp-verbinden"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/collegare-app-navigazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/conectar-app-navegacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/connecting-nav-apps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/netz-oder-funk</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/network-or-radio"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/reseau-ou-radio"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/netz-oder-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/rete-o-radio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/red-o-radio"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/network-or-radio"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/skyblip-softrf-stratux</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/tasche-oder-einbau</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/pocket-or-installed"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/poche-ou-installe"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/tasche-oder-einbau"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/tascabile-o-installato"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/bolsillo-o-instalado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/pocket-or-installed"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/vereinsflotte</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/club-fleet"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/flotte-de-club"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/vereinsflotte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/flotta-del-club"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/flota-del-club"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/club-fleet"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/warum-ads-l</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/why-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pourquoi-l-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/warum-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/perche-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/por-que-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/why-ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/wer-sieht-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/who-sees-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/qui-voit-l-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/wer-sieht-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/chi-vede-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/quien-ve-el-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/who-sees-ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/zwei-geraete-und-bluetooth</loc>
     <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/two-boxes-and-ble"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/deux-boitiers-et-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/zwei-geraete-und-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/due-dispositivi-e-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dos-cajas-y-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/two-boxes-and-ble"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/bravo</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/bravo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/bravo"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bravo"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/bravo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/bravo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/bravo"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/bravo-erste-schritte</loc>
     <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/bravo-first-steps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/bravo-premiers-pas"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bravo-erste-schritte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/primi-passi-bravo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/primeros-pasos-bravo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/bravo-first-steps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/cockpit-halterung</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/mount"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/fixation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/cockpit-halterung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/montaggio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/montaje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/mount"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/displayansichten</loc>
     <lastmod>2026-12-06</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/de/et-voila</loc>
-    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/displays"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/ecrans"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/displayansichten"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/schermate"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/pantallas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/displays"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/flugverkehr</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/traffic"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/trafic"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/flugverkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/traffico"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/trafico"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/traffic"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/funk</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/radio"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/radio"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/radio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/radio"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/radio"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/geplante-projekte</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/roadmap"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/a-venir"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/geplante-projekte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/prossimi-progetti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/proximos-proyectos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/roadmap"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/go</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/go"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/go"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/go"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/go"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/go"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/go"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/go-erste-schritte</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/go-first-steps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/go-premiers-pas"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/go-erste-schritte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/primi-passi-go"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/primeros-pasos-go"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/go-first-steps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/gps</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/gps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/gps"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/gps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/gps"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/gps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/gps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/impressum</loc>
     <lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/legal-notice"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/impressum"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/note-legali"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/aviso-legal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/legal-notice"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/installieren</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/installa"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/instalar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/install"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/instrumente</loc>
     <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/instruments"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/instruments"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/instrumente"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/strumenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/instrumentos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/instruments"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/kaufen</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/buy"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/navigations-apps</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/navigation-apps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/applications-de-navigation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/navigations-apps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/app-di-navigazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/aplicaciones-de-navegacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/navigation-apps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/radar</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/radar"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/radar"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/radar"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/radar"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/radar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/radar"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/sehen-und-ausweichen</loc>
     <lastmod>2026-11-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/see-and-avoid"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/voir-et-eviter"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/sehen-und-ausweichen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/vedere-ed-evitare"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/ver-y-evitar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/see-and-avoid"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/sendezeit</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/timing"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/emission"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/sendezeit"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/trasmissioni"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/temporizacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/timing"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/smartphone</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/phone"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/telephone"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/smartphone"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/telefono"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/movil"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/phone"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/strom-und-akku</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/power"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/alimentation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/strom-und-akku"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/alimentazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/alimentacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/power"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/tango</loc>
     <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/tango"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/ueber-skyblip</loc>
     <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/about"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/a-propos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ueber-skyblip"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/il-progetto"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/acerca-de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/about"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/vergleich</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/confronto"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comparativa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/compare"/>
   </url>
   <url>
     <loc>https://skyblip.eu/displays</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/displays"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/ecrans"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/displayansichten"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/schermate"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/pantallas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/displays"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/easa/ads-l</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/easa/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/easa/ads-l"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/easa/ads-l/callsign</loc>
+    <lastmod>2026-11-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/easa/ads-l/callsign"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/easa/ads-l/callsign"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/easa/ads-l/conformity</loc>
+    <lastmod>2026-11-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/easa/ads-l/conformity"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/easa/ads-l/conformity"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/easa/ads-l/nmea</loc>
+    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/easa/ads-l/nmea"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/easa/ads-l/nmea"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/easa/ads-l/questions</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/easa/ads-l/questions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/easa/ads-l/questions"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/easa/ads-l/registry</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/easa/ads-l/registry"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/easa/ads-l/registry"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/acerca-de</loc>
     <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/about"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/a-propos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ueber-skyblip"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/il-progetto"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/acerca-de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/about"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/ads-l</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/alimentacion</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/power"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/alimentation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/strom-und-akku"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/alimentazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/alimentacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/power"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/aplicaciones-de-navegacion</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/navigation-apps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/applications-de-navigation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/navigations-apps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/app-di-navigazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/aplicaciones-de-navegacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/navigation-apps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/aviso-legal</loc>
     <lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/legal-notice"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/impressum"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/note-legali"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/aviso-legal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/legal-notice"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog</loc>
     <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/868-mhz-potencia-y-congestion</loc>
     <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/868-mhz-power-and-crowding"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/868-mhz-puissance-et-encombrement"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/868-mhz-leistung-und-belegung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/868-mhz-potenza-e-affollamento"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/868-mhz-potencia-y-congestion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/868-mhz-power-and-crowding"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/ads-b-sil-y-dos-capas</loc>
     <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsb-sil-and-layers"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/ads-b-sil-et-deux-couches"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-b-sil-und-zwei-schichten"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ads-b-sil-e-due-livelli"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/ads-b-sil-y-dos-capas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsb-sil-and-layers"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/ads-l-sencillo</loc>
     <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-bands"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/ads-l-en-clair"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-einfach-erklaert"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ads-l-in-parole-semplici"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/ads-l-sencillo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-bands"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/altitudes-gps-barometro</loc>
     <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/altitude-references"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/altitudes-gps-barometre"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/hoehen-gps-barometer"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/altitudini-gps-barometro"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/altitudes-gps-barometro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/altitude-references"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/bolsillo-o-instalado</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/pocket-or-installed"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/poche-ou-installe"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/tasche-oder-einbau"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/tascabile-o-installato"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/bolsillo-o-instalado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/pocket-or-installed"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/conectar-app-navegacion</loc>
     <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/connecting-nav-apps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/connecter-application-navigation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/navigationsapp-verbinden"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/collegare-app-navigazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/conectar-app-navegacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/connecting-nav-apps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/dos-cajas-y-bluetooth</loc>
     <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/two-boxes-and-ble"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/deux-boitiers-et-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/zwei-geraete-und-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/due-dispositivi-e-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dos-cajas-y-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/two-boxes-and-ble"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/estado-de-ads-l-2026-12</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/etat-de-l-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-stand-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/stato-di-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/estado-de-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/flota-del-club</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/club-fleet"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/flotte-de-club"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/vereinsflotte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/flotta-del-club"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/flota-del-club"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/club-fleet"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/gps-en-tu-tableta</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/gps-to-tablet"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/gps-sur-votre-tablette"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/gps-auf-dem-tablet"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/gps-sul-tablet"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/gps-en-tu-tableta"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/gps-to-tablet"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/interoperabilidad-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-interoperability"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/interoperabilite-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-interoperabilitaet"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/interoperabilita-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/interoperabilidad-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-interoperability"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/licencia-mit</loc>
     <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mit-license"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/licence-mit-et-revue-du-code"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/mit-und-codepruefung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/licenza-mit"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/licencia-mit"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mit-license"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/mode-s-sin-gps</loc>
     <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mode-s-without-gps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/mode-s-sans-gps"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/mode-s-ohne-gps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/mode-s-senza-gps"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/mode-s-sin-gps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mode-s-without-gps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/modo-cable</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/cable-mode"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/mode-cable"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kabelmodus"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modalita-cavo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modo-cable"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/cable-mode"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/por-que-ads-l</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/why-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pourquoi-l-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/warum-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/perche-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/por-que-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/why-ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/quien-ve-el-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/who-sees-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/qui-voit-l-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/wer-sieht-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/chi-vede-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/quien-ve-el-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/who-sees-ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/red-o-radio</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/network-or-radio"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/reseau-ou-radio"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/netz-oder-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/rete-o-radio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/red-o-radio"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/network-or-radio"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/skyblip-softrf-stratux</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/solo-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-only"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/flarm-et-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/flarm-und-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/flarm-e-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/solo-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-only"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/tierra-aire</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/ground-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/ground-to-air"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/tu-propia-aeronave</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/own-aircraft"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/votre-propre-avion"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/eigenes-flugzeug"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/il-tuo-aereo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/tu-propia-aeronave"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/own-aircraft"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/bravo</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/bravo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/bravo"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bravo"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/bravo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/bravo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/bravo"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/comparativa</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/confronto"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comparativa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/compare"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/comprar</loc>
-    <lastmod>2026-12-08</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/es/et-voila</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/buy"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/go</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/go"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/go"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/go"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/go"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/go"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/go"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/gps</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/gps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/gps"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/gps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/gps"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/gps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/gps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/guias</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/guias"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/guides"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/instalar</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/installa"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/instalar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/install"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/instrumentos</loc>
     <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/instruments"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/instruments"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/instrumente"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/strumenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/instrumentos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/instruments"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/mandos</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/controls"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/commandes"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bedienung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/comandi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/mandos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/controls"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/montaje</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/mount"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/fixation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/cockpit-halterung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/montaggio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/montaje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/mount"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/movil</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/phone"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/telephone"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/smartphone"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/telefono"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/movil"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/phone"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/pantallas</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/displays"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/ecrans"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/displayansichten"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/schermate"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/pantallas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/displays"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/primeros-pasos-bravo</loc>
     <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/bravo-first-steps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/bravo-premiers-pas"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bravo-erste-schritte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/primi-passi-bravo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/primeros-pasos-bravo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/bravo-first-steps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/primeros-pasos-go</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/go-first-steps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/go-premiers-pas"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/go-erste-schritte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/primi-passi-go"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/primeros-pasos-go"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/go-first-steps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/probar</loc>
     <lastmod>2026-11-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/try"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/essayer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ausprobieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/prova"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/probar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/try"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/proximos-proyectos</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/roadmap"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/a-venir"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/geplante-projekte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/prossimi-progetti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/proximos-proyectos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/roadmap"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/radar</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/radar"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/radar"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/radar"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/radar"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/radar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/radar"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/radio</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/radio"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/radio"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/radio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/radio"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/radio"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/tango</loc>
     <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/tango"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/temporizacion</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/timing"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/emission"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/sendezeit"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/trasmissioni"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/temporizacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/timing"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/trafico</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/traffic"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/trafic"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/flugverkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/traffico"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/trafico"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/traffic"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/ver-y-evitar</loc>
     <lastmod>2026-11-13</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/et-voila</loc>
-    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/see-and-avoid"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/voir-et-eviter"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/sehen-und-ausweichen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/vedere-ed-evitare"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/ver-y-evitar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/see-and-avoid"/>
   </url>
   <url>
     <loc>https://skyblip.eu/ffa</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/ffa"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/ffa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/ffa"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/a-propos</loc>
     <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/about"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/a-propos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ueber-skyblip"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/il-progetto"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/acerca-de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/about"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/a-venir</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/roadmap"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/a-venir"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/geplante-projekte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/prossimi-progetti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/proximos-proyectos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/roadmap"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/ads-l</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/alimentation</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/power"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/alimentation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/strom-und-akku"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/alimentazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/alimentacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/power"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/applications-de-navigation</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/navigation-apps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/applications-de-navigation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/navigations-apps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/app-di-navigazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/aplicaciones-de-navegacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/navigation-apps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog</loc>
     <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/868-mhz-puissance-et-encombrement</loc>
     <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/868-mhz-power-and-crowding"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/868-mhz-puissance-et-encombrement"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/868-mhz-leistung-und-belegung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/868-mhz-potenza-e-affollamento"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/868-mhz-potencia-y-congestion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/868-mhz-power-and-crowding"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/ads-b-sil-et-deux-couches</loc>
     <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsb-sil-and-layers"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/ads-b-sil-et-deux-couches"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-b-sil-und-zwei-schichten"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ads-b-sil-e-due-livelli"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/ads-b-sil-y-dos-capas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsb-sil-and-layers"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/ads-l-en-clair</loc>
     <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-bands"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/ads-l-en-clair"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-einfach-erklaert"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ads-l-in-parole-semplici"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/ads-l-sencillo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-bands"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/altitudes-gps-barometre</loc>
     <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/altitude-references"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/altitudes-gps-barometre"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/hoehen-gps-barometer"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/altitudini-gps-barometro"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/altitudes-gps-barometro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/altitude-references"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/connecter-application-navigation</loc>
     <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/connecting-nav-apps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/connecter-application-navigation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/navigationsapp-verbinden"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/collegare-app-navigazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/conectar-app-navegacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/connecting-nav-apps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/deux-boitiers-et-bluetooth</loc>
     <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/two-boxes-and-ble"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/deux-boitiers-et-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/zwei-geraete-und-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/due-dispositivi-e-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dos-cajas-y-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/two-boxes-and-ble"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/etat-de-l-ads-l-2026-12</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/etat-de-l-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-stand-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/stato-di-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/estado-de-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/flarm-et-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-only"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/flarm-et-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/flarm-und-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/flarm-e-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/solo-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-only"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/flotte-de-club</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/club-fleet"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/flotte-de-club"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/vereinsflotte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/flotta-del-club"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/flota-del-club"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/club-fleet"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/gps-sur-votre-tablette</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/gps-to-tablet"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/gps-sur-votre-tablette"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/gps-auf-dem-tablet"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/gps-sul-tablet"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/gps-en-tu-tableta"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/gps-to-tablet"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/interoperabilite-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-interoperability"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/interoperabilite-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-interoperabilitaet"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/interoperabilita-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/interoperabilidad-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-interoperability"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/licence-mit-et-revue-du-code</loc>
     <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mit-license"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/licence-mit-et-revue-du-code"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/mit-und-codepruefung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/licenza-mit"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/licencia-mit"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mit-license"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/mode-cable</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/cable-mode"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/mode-cable"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kabelmodus"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modalita-cavo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modo-cable"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/cable-mode"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/mode-s-sans-gps</loc>
     <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mode-s-without-gps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/mode-s-sans-gps"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/mode-s-ohne-gps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/mode-s-senza-gps"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/mode-s-sin-gps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mode-s-without-gps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/poche-ou-installe</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/pocket-or-installed"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/poche-ou-installe"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/tasche-oder-einbau"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/tascabile-o-installato"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/bolsillo-o-instalado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/pocket-or-installed"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/pourquoi-l-ads-l</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/why-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pourquoi-l-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/warum-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/perche-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/por-que-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/why-ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/qui-voit-l-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/who-sees-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/qui-voit-l-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/wer-sieht-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/chi-vede-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/quien-ve-el-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/who-sees-ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/reseau-ou-radio</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/network-or-radio"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/reseau-ou-radio"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/netz-oder-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/rete-o-radio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/red-o-radio"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/network-or-radio"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/skyblip-softrf-stratux</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/sol-air</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/ground-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/ground-to-air"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/votre-propre-avion</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/own-aircraft"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/votre-propre-avion"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/eigenes-flugzeug"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/il-tuo-aereo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/tu-propia-aeronave"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/own-aircraft"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/bravo</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/bravo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/bravo"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bravo"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/bravo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/bravo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/bravo"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/bravo-premiers-pas</loc>
     <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/bravo-first-steps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/bravo-premiers-pas"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bravo-erste-schritte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/primi-passi-bravo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/primeros-pasos-bravo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/bravo-first-steps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/commandes</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/controls"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/commandes"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bedienung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/comandi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/mandos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/controls"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/comparatif</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/confronto"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comparativa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/compare"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/ecrans</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/displays"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/ecrans"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/displayansichten"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/schermate"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/pantallas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/displays"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/emission</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/timing"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/emission"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/sendezeit"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/trasmissioni"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/temporizacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/timing"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/essayer</loc>
     <lastmod>2026-11-18</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/fr/et-voila</loc>
-    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/try"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/essayer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ausprobieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/prova"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/probar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/try"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/ffa</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/ffa"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/ffa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/ffa"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/fixation</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/mount"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/fixation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/cockpit-halterung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/montaggio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/montaje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/mount"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/go</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/go"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/go"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/go"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/go"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/go"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/go"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/go-premiers-pas</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/go-first-steps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/go-premiers-pas"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/go-erste-schritte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/primi-passi-go"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/primeros-pasos-go"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/go-first-steps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/gps</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/gps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/gps"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/gps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/gps"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/gps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/gps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/guides</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/guias"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/guides"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/installer</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/installa"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/instalar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/install"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/instruments</loc>
     <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/instruments"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/instruments"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/instrumente"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/strumenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/instrumentos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/instruments"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/mentions-legales</loc>
     <lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/legal-notice"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/impressum"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/note-legali"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/aviso-legal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/legal-notice"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/radar</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/radar"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/radar"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/radar"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/radar"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/radar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/radar"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/radio</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/radio"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/radio"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/radio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/radio"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/radio"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/s-equiper</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/buy"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/tango</loc>
     <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/tango"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/telephone</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/phone"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/telephone"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/smartphone"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/telefono"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/movil"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/phone"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/trafic</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/traffic"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/trafic"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/flugverkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/traffico"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/trafico"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/traffic"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/voir-et-eviter</loc>
     <lastmod>2026-11-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/see-and-avoid"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/voir-et-eviter"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/sehen-und-ausweichen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/vedere-ed-evitare"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/ver-y-evitar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/see-and-avoid"/>
   </url>
   <url>
     <loc>https://skyblip.eu/go</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/go"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/go"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/go"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/go"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/go"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/go"/>
   </url>
   <url>
     <loc>https://skyblip.eu/go-first-steps</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/go-first-steps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/go-premiers-pas"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/go-erste-schritte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/primi-passi-go"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/primeros-pasos-go"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/go-first-steps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/gps</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/gps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/gps"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/gps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/gps"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/gps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/gps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/guides</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/guias"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/guides"/>
   </url>
   <url>
     <loc>https://skyblip.eu/install</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/installa"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/instalar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/install"/>
   </url>
   <url>
     <loc>https://skyblip.eu/instruments</loc>
     <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/instruments"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/instruments"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/instrumente"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/strumenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/instrumentos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/instruments"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/acquista</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/buy"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/s-equiper"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/kaufen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/acquista"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comprar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/buy"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/ads-l</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/alimentazione</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/power"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/alimentation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/strom-und-akku"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/alimentazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/alimentacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/power"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/app-di-navigazione</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/navigation-apps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/applications-de-navigation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/navigations-apps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/app-di-navigazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/aplicaciones-de-navegacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/navigation-apps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog</loc>
     <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/868-mhz-potenza-e-affollamento</loc>
     <lastmod>2026-12-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/868-mhz-power-and-crowding"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/868-mhz-puissance-et-encombrement"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/868-mhz-leistung-und-belegung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/868-mhz-potenza-e-affollamento"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/868-mhz-potencia-y-congestion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/868-mhz-power-and-crowding"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/ads-b-sil-e-due-livelli</loc>
     <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsb-sil-and-layers"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/ads-b-sil-et-deux-couches"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-b-sil-und-zwei-schichten"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ads-b-sil-e-due-livelli"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/ads-b-sil-y-dos-capas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsb-sil-and-layers"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/ads-l-in-parole-semplici</loc>
     <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-bands"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/ads-l-en-clair"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-einfach-erklaert"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ads-l-in-parole-semplici"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/ads-l-sencillo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-bands"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/altitudini-gps-barometro</loc>
     <lastmod>2026-12-11</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/altitude-references"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/altitudes-gps-barometre"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/hoehen-gps-barometer"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/altitudini-gps-barometro"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/altitudes-gps-barometro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/altitude-references"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/chi-vede-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/who-sees-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/qui-voit-l-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/wer-sieht-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/chi-vede-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/quien-ve-el-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/who-sees-ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/collegare-app-navigazione</loc>
     <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/connecting-nav-apps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/connecter-application-navigation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/navigationsapp-verbinden"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/collegare-app-navigazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/conectar-app-navegacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/connecting-nav-apps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/due-dispositivi-e-bluetooth</loc>
     <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/two-boxes-and-ble"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/deux-boitiers-et-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/zwei-geraete-und-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/due-dispositivi-e-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dos-cajas-y-bluetooth"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/two-boxes-and-ble"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/flarm-e-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-only"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/flarm-et-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/flarm-und-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/flarm-e-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/solo-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-only"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/flotta-del-club</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/club-fleet"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/flotte-de-club"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/vereinsflotte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/flotta-del-club"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/flota-del-club"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/club-fleet"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/gps-sul-tablet</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/gps-to-tablet"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/gps-sur-votre-tablette"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/gps-auf-dem-tablet"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/gps-sul-tablet"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/gps-en-tu-tableta"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/gps-to-tablet"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/il-tuo-aereo</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/own-aircraft"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/votre-propre-avion"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/eigenes-flugzeug"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/il-tuo-aereo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/tu-propia-aeronave"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/own-aircraft"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/interoperabilita-ads-l</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-interoperability"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/interoperabilite-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-interoperabilitaet"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/interoperabilita-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/interoperabilidad-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-interoperability"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/licenza-mit</loc>
     <lastmod>2026-11-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mit-license"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/licence-mit-et-revue-du-code"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/mit-und-codepruefung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/licenza-mit"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/licencia-mit"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mit-license"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/modalita-cavo</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/cable-mode"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/mode-cable"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kabelmodus"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modalita-cavo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modo-cable"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/cable-mode"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/mode-s-senza-gps</loc>
     <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mode-s-without-gps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/mode-s-sans-gps"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/mode-s-ohne-gps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/mode-s-senza-gps"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/mode-s-sin-gps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mode-s-without-gps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/perche-ads-l</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/why-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pourquoi-l-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/warum-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/perche-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/por-que-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/why-ads-l"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/rete-o-radio</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/network-or-radio"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/reseau-ou-radio"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/netz-oder-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/rete-o-radio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/red-o-radio"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/network-or-radio"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/skyblip-softrf-stratux</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/skyblip-softrf-stratux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/stato-di-ads-l-2026-12</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/etat-de-l-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ads-l-stand-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/stato-di-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/estado-de-ads-l-2026-12"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/tascabile-o-installato</loc>
     <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/pocket-or-installed"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/poche-ou-installe"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/tasche-oder-einbau"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/tascabile-o-installato"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/bolsillo-o-instalado"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/pocket-or-installed"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/terra-aria</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/ground-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/ground-to-air"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/bravo</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/bravo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/bravo"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bravo"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/bravo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/bravo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/bravo"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/comandi</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/controls"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/commandes"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bedienung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/comandi"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/mandos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/controls"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/confronto</loc>
     <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
-    <loc>https://skyblip.eu/it/et-voila</loc>
-    <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/compare"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/comparatif"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/vergleich"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/confronto"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/comparativa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/compare"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/go</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/go"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/go"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/go"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/go"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/go"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/go"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/gps</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/gps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/gps"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/gps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/gps"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/gps"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/gps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/guide</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/guides"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/guides"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/anleitungen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/guide"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/guias"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/guides"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/il-progetto</loc>
     <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/about"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/a-propos"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ueber-skyblip"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/il-progetto"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/acerca-de"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/about"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/installa</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/install"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/installer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/installieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/installa"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/instalar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/install"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/montaggio</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/mount"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/fixation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/cockpit-halterung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/montaggio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/montaje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/mount"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/note-legali</loc>
     <lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/legal-notice"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/impressum"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/note-legali"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/aviso-legal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/legal-notice"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/primi-passi-bravo</loc>
     <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/bravo-first-steps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/bravo-premiers-pas"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/bravo-erste-schritte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/primi-passi-bravo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/primeros-pasos-bravo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/bravo-first-steps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/primi-passi-go</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/go-first-steps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/go-premiers-pas"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/go-erste-schritte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/primi-passi-go"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/primeros-pasos-go"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/go-first-steps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/prossimi-progetti</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/roadmap"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/a-venir"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/geplante-projekte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/prossimi-progetti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/proximos-proyectos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/roadmap"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/prova</loc>
     <lastmod>2026-11-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/try"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/essayer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ausprobieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/prova"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/probar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/try"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/radar</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/radar"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/radar"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/radar"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/radar"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/radar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/radar"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/radio</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/radio"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/radio"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/radio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/radio"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/radio"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/schermate</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/displays"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/ecrans"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/displayansichten"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/schermate"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/pantallas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/displays"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/strumenti</loc>
     <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/instruments"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/instruments"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/instrumente"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/strumenti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/instrumentos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/instruments"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/tango</loc>
     <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/tango"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/telefono</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/phone"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/telephone"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/smartphone"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/telefono"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/movil"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/phone"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/traffico</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/traffic"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/trafic"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/flugverkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/traffico"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/trafico"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/traffic"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/trasmissioni</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/timing"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/emission"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/sendezeit"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/trasmissioni"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/temporizacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/timing"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/vedere-ed-evitare</loc>
     <lastmod>2026-11-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/see-and-avoid"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/voir-et-eviter"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/sehen-und-ausweichen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/vedere-ed-evitare"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/ver-y-evitar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/see-and-avoid"/>
   </url>
   <url>
     <loc>https://skyblip.eu/legal-notice</loc>
     <lastmod>2026-11-09</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/legal-notice"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/impressum"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/note-legali"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/aviso-legal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/legal-notice"/>
   </url>
   <url>
     <loc>https://skyblip.eu/mount</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/mount"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/fixation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/cockpit-halterung"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/montaggio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/montaje"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/mount"/>
   </url>
   <url>
     <loc>https://skyblip.eu/navigation-apps</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/navigation-apps"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/applications-de-navigation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/navigations-apps"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/app-di-navigazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/aplicaciones-de-navegacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/navigation-apps"/>
   </url>
   <url>
     <loc>https://skyblip.eu/navigation-apps/developers</loc>
     <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/navigation-apps/developers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/navigation-apps/developers"/>
   </url>
   <url>
     <loc>https://skyblip.eu/phone</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/phone"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/telephone"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/smartphone"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/telefono"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/movil"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/phone"/>
   </url>
   <url>
     <loc>https://skyblip.eu/power</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/power"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/alimentation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/strom-und-akku"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/alimentazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/alimentacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/power"/>
   </url>
   <url>
     <loc>https://skyblip.eu/radar</loc>
     <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/radar"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/radar"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/radar"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/radar"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/radar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/radar"/>
   </url>
   <url>
     <loc>https://skyblip.eu/radio</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/radio"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/radio"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/radio"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/radio"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/radio"/>
   </url>
   <url>
     <loc>https://skyblip.eu/roadmap</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/roadmap"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/a-venir"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/geplante-projekte"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/prossimi-progetti"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/proximos-proyectos"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/roadmap"/>
   </url>
   <url>
     <loc>https://skyblip.eu/see-and-avoid</loc>
     <lastmod>2026-11-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/see-and-avoid"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/voir-et-eviter"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/sehen-und-ausweichen"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/vedere-ed-evitare"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/ver-y-evitar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/see-and-avoid"/>
   </url>
   <url>
     <loc>https://skyblip.eu/tango</loc>
     <lastmod>2026-12-08</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/tango"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/tango"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/tango"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/tango"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/tango"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/tango"/>
   </url>
   <url>
     <loc>https://skyblip.eu/timing</loc>
     <lastmod>2026-11-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/timing"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/emission"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/sendezeit"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/trasmissioni"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/temporizacion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/timing"/>
   </url>
   <url>
     <loc>https://skyblip.eu/traffic</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/traffic"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/trafic"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/flugverkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/traffico"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/trafico"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/traffic"/>
   </url>
   <url>
     <loc>https://skyblip.eu/try</loc>
     <lastmod>2026-11-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/try"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/essayer"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/ausprobieren"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/prova"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/probar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/try"/>
   </url>
 </urlset>

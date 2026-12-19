@@ -19,7 +19,7 @@ class Content::PageTest < ActiveSupport::TestCase
     assert_equal "/index.md", Content::Page.find("index", locale: :en).markdown_path
     assert_equal "/fr/index.md", Content::Page.find("index", locale: :fr).markdown_path
     assert_equal "/fr/a-propos.md", Content::Page.find("a-propos", locale: :fr).markdown_path
-    assert_equal "/ads-l/nmea.md", Content::Page.find("ads-l/nmea", locale: :en).markdown_path
+    assert_equal "/easa/ads-l/nmea.md", Content::Page.find("easa/ads-l/nmea", locale: :en).markdown_path
   end
 
   test "a page is found at its address or at its Markdown's, with or without a trailing slash" do
@@ -35,14 +35,14 @@ class Content::PageTest < ActiveSupport::TestCase
 
     assert_equal Content::Page.read_in(:en).map(&:base_slug).sort, french.map(&:base_slug).sort
     assert_equal :fr, french.find { it.base_slug == "about" }.locale
-    assert_equal :en, french.find { it.base_slug == "ads-l/nmea" }.locale
+    assert_equal :en, french.find { it.base_slug == "easa/ads-l/nmea" }.locale
   end
 
   test "nested pages retain their URL and source path" do
-    page = Content::Page.find("ads-l/nmea", locale: :en)
+    page = Content::Page.find("easa/ads-l/nmea", locale: :en)
 
-    assert_equal "/ads-l/nmea", page.url_path
-    assert_equal Rails.root.join("content/pages/ads-l/nmea.html.erb"), page.path.expand_path
+    assert_equal "/easa/ads-l/nmea", page.url_path
+    assert_equal Rails.root.join("content/pages/easa/ads-l/nmea.html.erb"), page.path.expand_path
     assert_nil Content::Page.find_by(base_slug: page.base_slug, locale: :fr)
   end
 
@@ -85,7 +85,12 @@ class Content::PageTest < ActiveSupport::TestCase
   end
 
   test "the first page of a section has nothing before it, and the last nothing after it" do
-    assert_nil Content::Page.find("ads-l/registry", locale: :en).previous_page
+    assert_nil Content::Page.find("easa/ads-l/registry", locale: :en).previous_page
     assert_nil Content::Page.find("traffic", locale: :en).next_page
+  end
+
+  test "campaign landing pages marked noindex report noindex" do
+    assert Content::Page.find("et-voila", locale: :en).noindex?
+    assert_not Content::Page.find("ads-l", locale: :en).noindex?
   end
 end

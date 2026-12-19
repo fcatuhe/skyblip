@@ -3,16 +3,30 @@ require "tmpdir"
 require "zlib"
 
 class Content::SitemapTest < ActiveSupport::TestCase
-  test "the sitemap lists the content collection with translated and nested URLs" do
+  test "the sitemap lists indexable content with translated, nested, and hreflang URLs" do
     sitemap = Content::Sitemap.new
     document = Nokogiri::XML(sitemap.to_xml)
     urls = document.xpath("//xmlns:loc").map(&:text)
+    indexable = Content::Page.all.reject(&:noindex?)
 
-    assert_equal Content::Page.all.map { |page| Content.canonical_url(page.url_path) }.sort, urls
+    assert_equal indexable.map { |page| Content.canonical_url(page.url_path) }.sort, urls
     assert_includes urls, "https://skyblip.eu/fr/a-propos"
-    assert_includes urls, "https://skyblip.eu/ads-l/nmea"
+    assert_includes urls, "https://skyblip.eu/easa/ads-l/nmea"
+    assert_includes urls, "https://skyblip.eu/fr/ads-l"
+    assert urls.none? { |url| url.include?("/et-voila") }
     assert urls.none? { |url| url.include?("/briefing") }
     assert_empty document.xpath("//xmlns:changefreq | //xmlns:priority")
+
+    ads_l_entry = document.xpath("//xmlns:url").find { |url| url.at_xpath("xmlns:loc").text == "https://skyblip.eu/ads-l" }
+    alternates = ads_l_entry.xpath("xhtml:link", "xhtml" => "http://www.w3.org/1999/xhtml").to_h { |link| [ link["hreflang"], link["href"] ] }
+    assert_equal({
+      "en" => "https://skyblip.eu/ads-l",
+      "fr" => "https://skyblip.eu/fr/ads-l",
+      "de" => "https://skyblip.eu/de/ads-l",
+      "it" => "https://skyblip.eu/it/ads-l",
+      "es" => "https://skyblip.eu/es/ads-l",
+      "x-default" => "https://skyblip.eu/ads-l"
+    }, alternates)
   end
 
   test "each entry carries the date its page says it last changed" do
@@ -21,7 +35,7 @@ class Content::SitemapTest < ActiveSupport::TestCase
     entry = document.xpath("//xmlns:url").find { |url| url.at_xpath("xmlns:loc").text == "https://skyblip.eu/fr/radar" }
 
     assert_equal page.updated_on.iso8601, entry.at_xpath("xmlns:lastmod").text
-    assert_equal Content::Page.all.size, document.xpath("//xmlns:lastmod").size
+    assert_equal Content::Page.all.reject(&:noindex?).size, document.xpath("//xmlns:lastmod").size
   end
 
   test "entry URLs use translated slugs" do
@@ -60,11 +74,13 @@ class Content::SitemapTest < ActiveSupport::TestCase
       sitemap = Content::Sitemap.new(build_dir: directory, generate_robots: true)
 
       assert_not sitemap.current?
-      assert_equal Content::Page.all.size, sitemap.generate
+      assert_equal Content::Page.all.reject(&:noindex?).size, sitemap.generate
       assert sitemap.current?
       assert_equal sitemap.to_xml, Zlib::GzipReader.open(File.join(directory, "sitemap.xml.gz"), &:read)
-      assert_includes File.read(File.join(directory, "robots.txt")), "Sitemap: https://skyblip.eu/sitemap.xml\n"
-      assert_includes File.read(File.join(directory, "robots.txt")), "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n"
+      robots = File.read(File.join(directory, "robots.txt"))
+      assert_includes robots, "Sitemap: https://skyblip.eu/sitemap.xml\n"
+      assert_not_includes robots, "sitemap.xml.gz"
+      assert_includes robots, "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n"
 
       File.write(File.join(directory, "sitemap.xml"), "outdated")
 

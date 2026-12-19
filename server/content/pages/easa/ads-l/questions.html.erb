@@ -3,12 +3,12 @@ title: "Open questions on ADS-L"
 nav_title: ADS-L questions
 description: "skyBlip's open questions to EASA on ADS-L Issue 2, numbered SB-Q1 to SB-Q11, each with the source clauses, current firmware behaviour and answer status."
 published_on: "2026-11-14"
-parent: ads-l
+parent: easa/ads-l
 updated_on: "2026-12-06"
 ---
 
 <section>
-  <p class="kicker"><%= link_to_page "ads-l", label_type: :nav, class: "cta" %></p>
+  <p class="kicker"><%= link_to_page "easa/ads-l", label_type: :nav, class: "cta" %></p>
   <h1>Our open questions on ADS-L Issue 2.</h1>
   <p class="lede">We ask EASA how to apply ADS-L 4 SRD-860 where we see more than one way to read it. Open any question, from SB-Q1 to SB-Q11, to see the clause, what Go&rsquo;s firmware does and what we ask. Each question shows whether we have sent it and whether EASA has answered. Until EASA answers, Go follows the readings described below.</p>
   <p>skyBlip is open-source electronic conspicuity equipment for general aviation. skyBlip Go transmits and receives ADS-L. skyBlip Bravo receives ADS-B on 1090&nbsp;MHz and transmits nothing. Paired with a Go, on the ground, Bravo can name the transponder it takes for the aircraft&rsquo;s own.</p>
@@ -172,7 +172,7 @@ updated_on: "2026-12-06"
       <p>Reserved: The unused time is reserved for future extensions and shall not be used for any ADS-L transmissions.</p>
     </blockquote>
     <p>Clause <strong>ADS-L.4.SRD860.F.2.1, &ldquo;Payload Type Identifier&rdquo;</strong>, lists payload type 66 as &ldquo;OGN Diagnostics&rdquo; and says its &ldquo;Payload definition is outside the scope of this document.&rdquo;</p>
-    <p>Go sends OGN&rsquo;s payload type 66 registration record in an ADS-L frame to carry its callsign. It sends the record between 0 and 200&nbsp;ms into the second after its slot. The <%= link_to_page "ads-l/callsign", label: "callsign page" %> explains the record. In our conversation on 2 October 2026, EASA said Issue 3 will carry a callsign. Go handles the callsign outside its ADS-L stack, so we can change how it sends the callsign without changing the ADS-L version.</p>
+    <p>Go sends OGN&rsquo;s payload type 66 registration record in an ADS-L frame to carry its callsign. It sends the record between 0 and 200&nbsp;ms into the second after its slot. The <%= link_to_page "easa/ads-l/callsign", label: "callsign page" %> explains the record. In our conversation on 2 October 2026, EASA said Issue 3 will carry a callsign. Go handles the callsign outside its ADS-L stack, so we can change how it sends the callsign without changing the ADS-L version.</p>
     <ol>
       <li><p><strong>Is a payload the specification does not define an ADS-L transmission in the sense of C.5?</strong> We read C.5 as excluding this payload from the rule. Should Go send payload type 66 in the direct slot instead?</p></li>
       <li><p><strong>Could EASA share a preview of how Issue 3 carries the callsign?</strong> We would use the preview to prepare the encoding. Once Issue 3 is published, we would stop sending payload type 66, so the first question would no longer apply.</p></li>

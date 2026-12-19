@@ -38,11 +38,14 @@ class Content::Sitemap
   def to_xml
     xml = Builder::XmlMarkup.new(indent: 2)
     xml.instruct! :xml, version: "1.0", encoding: "UTF-8"
-    xml.urlset(xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9") do
+    xml.urlset(xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9", "xmlns:xhtml": "http://www.w3.org/1999/xhtml") do
       sitemap_entries.each do |entry|
         xml.url do
           xml.loc entry.canonical_url
           xml.lastmod entry.last_modified
+          entry.alternates.each do |hreflang, href|
+            xml.tag!("xhtml:link", rel: "alternate", hreflang:, href:)
+          end
         end
       end
     end
@@ -50,8 +53,11 @@ class Content::Sitemap
 
   private
     def sitemap_entries
-      Content::Page.all
-        .map { |page| Content::Sitemap::Entry.new(page, base_url:) }
+      pages = Content::Page.all.reject(&:noindex?)
+      by_slug = pages.group_by(&:base_slug)
+
+      pages
+        .map { |page| Content::Sitemap::Entry.new(page, alternates: by_slug.fetch(page.base_slug), base_url:) }
         .sort_by(&:canonical_url)
     end
 

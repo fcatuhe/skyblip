@@ -7,14 +7,14 @@
 ## <%== t "nav.devices" %>
 
 <%= render partial: "page", collection: @pages.values_at("index", "features", "skyblip-bravo", "skyblip-tango", "compare", "navigation-apps", "buy", "install", "skyblip-go") %>
-<% %w[guides ads-l blog].each do |section| %>
+<% %w[guides easa/ads-l blog].each do |section| %>
 ## <%== @pages[section].nav_label %>
 
 <%= render partial: "page", collection: [ @pages[section], *@pages.values.select { it.parent&.base_slug == section } ] %>
 <% end %>
 ## <%== t "footer.project" %>
 
-<%= render partial: "page", collection: @pages.values_at("about", "roadmap", "see-and-avoid") %>- [<%== t "llms.source_code" %>](<%= Rails.configuration.x.repository_url %>): <%== t "llms.source_code_description" %>
+<%= render partial: "page", collection: @pages.values_at("about", "roadmap", "see-and-avoid", "ads-l") %>- [<%== t "llms.source_code" %>](<%= Rails.configuration.x.repository_url %>): <%== t "llms.source_code_description" %>
 
 ## <%== t "llms.other_languages" %>
 
