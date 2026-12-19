@@ -10,11 +10,6 @@ namespace {
 constexpr const char* kArmed =
     "{\"command\":\"acknowledgement\",\"acknowledge\":true,\"reason\":\"capture\"}";
 
-std::string refusal(const char* reason) {
-    return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"") +
-           reason + "\"}";
-}
-
 std::string capture(const char* profile) {
     return std::string("{\"command\":\"capture\",\"profile\":\"") + profile + "\"}";
 }

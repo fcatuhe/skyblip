@@ -17,11 +17,6 @@ constexpr uint16_t kPhone = 2;
 constexpr const char* kPairBravo = "{\"command\":\"pair\",\"tag\":16170}";
 constexpr const char* kPairGo = "{\"command\":\"pair\",\"tag\":7259}";
 
-std::string acknowledgement(bool accepted, const char* reason) {
-    return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":") +
-           (accepted ? "true" : "false") + ",\"reason\":\"" + reason + "\"}";
-}
-
 struct Page {
     platform::host::Link& link;
     platform::host::Random& random;

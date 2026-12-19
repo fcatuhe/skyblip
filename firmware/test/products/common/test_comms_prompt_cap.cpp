@@ -25,11 +25,6 @@ constexpr const char* kPromptCommands[] = {"{\"command\":\"set\",\"aircraft_type
                                            "{\"command\":\"power_off\"}",
                                            "{\"command\":\"gnss_cold_start\"}"};
 
-std::string refusal(const char* word) {
-    return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"") +
-           word + "\"}";
-}
-
 struct Desk {
     platform::host::Link link;
     go::Settings settings = go::defaults();

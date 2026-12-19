@@ -15,11 +15,6 @@ constexpr uint16_t kChromePayloadBytes = 495;
 const crypto::Ed25519::Seed kBrowserSeed{0x42, 51};
 const identity::Nonce kBrowserNonce{6, 6, 6, 6};
 
-std::string refusal(const char* word) {
-    return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"") +
-           word + "\"}";
-}
-
 struct Bench {
     Rig rig{platform::host::Platform::kFullyFitted, std::nullopt};
     ActivationVectors vectors;

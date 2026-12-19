@@ -22,11 +22,6 @@ const crypto::Ed25519::Seed kBrowserSeed{0x42, 31};
 const identity::Nonce kNonce{8, 6, 7, 5};
 constexpr uint16_t kBravoTag = 0x3F2A;
 
-std::string acknowledgement(bool accepted, const char* reason) {
-    return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":") +
-           (accepted ? "true" : "false") + ",\"reason\":\"" + reason + "\"}";
-}
-
 struct Desk {
     platform::host::Link link;
     platform::host::Watchdog watchdog;

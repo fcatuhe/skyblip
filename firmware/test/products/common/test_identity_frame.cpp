@@ -52,11 +52,6 @@ struct Desk {
     }
 };
 
-std::string refusal(const char* word) {
-    return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"") +
-           word + "\"}";
-}
-
 constexpr ports::Capabilities without(ports::Capability part) {
     return static_cast<ports::Capabilities>(
         static_cast<uint32_t>(platform::host::Platform::kFullyFitted) &

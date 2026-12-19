@@ -62,11 +62,6 @@ struct Desk {
     std::string attest_with_vectors() { return attest(vectors.text("server_nonce")); }
 };
 
-std::string refusal(const char* word) {
-    return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"") +
-           word + "\"}";
-}
-
 crypto::Ed25519::Signature signature_in(const std::string& frame) {
     crypto::Ed25519::Signature signature{};
     const size_t at = frame.find("\"signature\":\"") + 13;
