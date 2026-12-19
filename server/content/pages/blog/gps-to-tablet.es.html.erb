@@ -36,7 +36,7 @@ card_screen: pages/skyblip-go/satellites.png
   <h2 class="kicker">Elegir la fuente de GPS</h2>
   <h3>Deberías poder seguir usando el GPS de la tableta.</h3>
   <p>El mensaje de tráfico FLARM, <code>$PFLAA</code>, sitúa cada aeronave respecto al Go. Indica cuánto se desplaza hacia el norte y hacia el este y a qué altura está por encima o por debajo. Para colocar esa aeronave en el punto correcto del mapa, la aplicación necesita la posición del Go como referencia.</p>
-  <p>El 13 de noviembre de 2026 presentamos nuestra <%= link_to_page "ads-l/nmea", label: "propuesta ADS-L NMEA" %> a EASA y al organismo responsable de ADS-L. Con ese formato, cada mensaje de tráfico lleva la latitud, la longitud y la altitud de la otra aeronave. Una aplicación podría mostrar ese tráfico y usar el GPS de la tableta para situar tu aeronave. El Go seguiría enviando su propia posición a las tabletas sin GPS.</p>
+  <p>El 13 de noviembre de 2026 presentamos nuestra <%= link_to_page "easa/ads-l/nmea", label: "propuesta ADS-L NMEA" %> a EASA y al organismo responsable de ADS-L. Con ese formato, cada mensaje de tráfico lleva la latitud, la longitud y la altitud de la otra aeronave. Una aplicación podría mostrar ese tráfico y usar el GPS de la tableta para situar tu aeronave. El Go seguiría enviando su propia posición a las tabletas sin GPS.</p>
   <p>El firmware 0.8.1 envía antes la posición del Go. No permite elegir la fuente de GPS. El organismo responsable tendría que adoptar el formato. SkyDemon y otras aplicaciones tendrían que leerlo y dejarte elegir la fuente de GPS por separado. Seguimos este trabajo en la <a href="https://github.com/fcatuhe/skyblip/issues/529">tarea #529 de GitHub</a>.</p>
 </section>
 

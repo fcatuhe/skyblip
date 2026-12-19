@@ -19,7 +19,7 @@ class Content::MetaTest < ActionDispatch::IntegrationTest
     get "/radar"
     assert_select "meta[property='og:image'][content*='/share/radar-']"
 
-    get "/ads-l/nmea"
+    get "/easa/ads-l/nmea"
     assert_select "meta[property='og:image'][content*='/share/go-']"
     assert_select "meta[property='og:locale:alternate']", 0
   end
@@ -79,5 +79,15 @@ class Content::MetaTest < ActionDispatch::IntegrationTest
 
     assert_equal "Briefing · skyBlip", css_select("head > title").text
     assert_select "script[type='application/ld+json']", 0
+  end
+
+  test "the multilingual ADS-L guide carries hreflang alternates and FAQ structured data" do
+    get "/de/ads-l"
+
+    assert_response :success
+    assert_select "link[rel=alternate][hreflang=en][href='https://skyblip.eu/ads-l']"
+    assert_select "link[rel=alternate][hreflang=fr][href='https://skyblip.eu/fr/ads-l']"
+    assert_select "link[rel=alternate][hreflang=x-default][href='https://skyblip.eu/ads-l']"
+    assert_includes structured_data_types, "FAQPage"
   end
 end

@@ -35,7 +35,7 @@ card_screen: pages/skyblip-go/satellites.png
   <h2 class="kicker">Choosing a GPS source</h2>
   <h3>You should be able to keep the tablet&rsquo;s GPS.</h3>
   <p>The FLARM traffic message, <code>$PFLAA</code>, reports how far north, east and above or below the Go another aircraft is. The app needs the Go&rsquo;s position to put that aircraft in the right place on the map.</p>
-  <p>On 13 November 2026, we submitted our <%= link_to_page "ads-l/nmea", label: "ADS-L NMEA proposal" %> to EASA and the ADS-L governing body. Under the proposal, each traffic report carries the other aircraft&rsquo;s latitude, longitude and altitude. An app could then show that traffic while using the tablet&rsquo;s GPS for your aircraft. The Go would still send its own position for tablets without GPS.</p>
+  <p>On 13 November 2026, we submitted our <%= link_to_page "easa/ads-l/nmea", label: "ADS-L NMEA proposal" %> to EASA and the ADS-L governing body. Under the proposal, each traffic report carries the other aircraft&rsquo;s latitude, longitude and altitude. An app could then show that traffic while using the tablet&rsquo;s GPS for your aircraft. The Go would still send its own position for tablets without GPS.</p>
   <p>Firmware 0.8.1 sends the Go&rsquo;s position sooner. It does not give you a choice of GPS source. The governing body would need to adopt the format. SkyDemon and other apps would need to read it and let pilots choose their GPS source separately. We track that work in <a href="https://github.com/fcatuhe/skyblip/issues/529">issue #529</a>.</p>
 </section>
 

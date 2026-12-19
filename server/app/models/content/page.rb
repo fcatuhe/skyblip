@@ -104,6 +104,8 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
 
   def article? = published_on.present?
 
+  def noindex? = frontmatter[:noindex] == true
+
   def parent
     frontmatter[:parent]&.then { self.class.find_by(base_slug: it, locale:) }
   end
@@ -144,7 +146,7 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
     def listed_order
       case frontmatter[:parent]
       when "guides" then %w[mount go-first-steps bravo-first-steps radar instruments displays controls power phone radio timing gps traffic]
-      when "ads-l" then %w[ads-l/registry ads-l/callsign ads-l/conformity ads-l/nmea ads-l/questions]
+      when "easa/ads-l" then %w[easa/ads-l/registry easa/ads-l/callsign easa/ads-l/conformity easa/ads-l/nmea easa/ads-l/questions]
       when "compare" then %w[navigation-apps]
       end
     end

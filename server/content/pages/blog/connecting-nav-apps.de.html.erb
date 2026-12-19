@@ -58,7 +58,7 @@ card_diagram: app_links
   <h2 class="kicker">Warum wir $PDSL vorgeschlagen haben</h2>
   <h3>Die Übersetzung von ADS-L in FLARM-Sätze verliert unterwegs Daten.</h3>
   <p>Wie wir dem Entwickler von SDVFR Next auf Pilotes Privés erklärt haben, funktioniert das FLARM-Format <span class="mono">$PFLAA</span> heute überall, wurde aber für FLARM entworfen: Es überträgt <em>relative</em> Positionen in Metern (was die App zwingt, ihr eigenes GPS aufzugeben), presst die ADS-L-Adresstabellen in nur zwei Codes, verliert die Feinheit der 18 Luftfahrzeugkategorien, streicht die sechs Qualitätsindikatoren und zwingt Mode-S-Ziele in eine künstliche Entfernung von 4&nbsp;NM.</p>
-  <p>Deshalb haben wir der EASA und den App-Herstellern den <%= link_to_page "ads-l/nmea", label: "NMEA-Vorschlag $PDSL" %> (auf Englisch) vorgelegt. Er transportiert die absolute Position, den ausdrücklichen Höhenbezug (GNSS oder Druckhöhe), die Kategorie, das Rufzeichen und die Qualitätsindikatoren, jedoch nur, wenn eine App sie anfordert. NMEA FLARM bleibt der Standard, damit keine bestehende App ausfällt.</p>
+  <p>Deshalb haben wir der EASA und den App-Herstellern den <%= link_to_page "easa/ads-l/nmea", label: "NMEA-Vorschlag $PDSL" %> (auf Englisch) vorgelegt. Er transportiert die absolute Position, den ausdrücklichen Höhenbezug (GNSS oder Druckhöhe), die Kategorie, das Rufzeichen und die Qualitätsindikatoren, jedoch nur, wenn eine App sie anfordert. NMEA FLARM bleibt der Standard, damit keine bestehende App ausfällt.</p>
 </section>
 
 <section>
@@ -76,7 +76,7 @@ card_diagram: app_links
   <h2 class="kicker">Quellen</h2>
   <ul class="sources">
     <li>
-      <strong>skyBlip</strong> &middot; <%= link_to_page "navigation-apps", label: "Kompatible Navigations-Apps" %>, <%= link_to_page "navigation-apps/developers", label: "What skyBlip sends to navigation apps" %> und <%= link_to_page "ads-l/nmea", label: "ADS-L NMEA proposal ($PDSL)" %>.
+      <strong>skyBlip</strong> &middot; <%= link_to_page "navigation-apps", label: "Kompatible Navigations-Apps" %>, <%= link_to_page "navigation-apps/developers", label: "What skyBlip sends to navigation apps" %> und <%= link_to_page "easa/ads-l/nmea", label: "ADS-L NMEA proposal ($PDSL)" %>.
       <span class="support">Die GATT-Dienste, die seit Version 0.8.4 gesendeten NMEA-Sätze und der Vorschlag $PDSL.</span>
     </li>
     <li>

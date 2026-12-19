@@ -57,7 +57,7 @@ card_diagram: app_links
   <h2 class="kicker">Why we proposed $PDSL</h2>
   <h3>Translating ADS-L into FLARM sentences loses data along the way.</h3>
   <p>As we explained to the author of SDVFR Next on Pilotes Privés, FLARM&rsquo;s <span class="mono">$PFLAA</span> format works everywhere today, but it was designed for FLARM: it sends <em>relative</em> positions in metres (forcing the app to give up its own GPS), collapses ADS-L address tables into just two codes, loses the detail of the 18 aircraft categories, drops all six quality indicators and forces Mode&nbsp;S targets into a fake 4&nbsp;NM distance.</p>
-  <p>That is why we submitted the <%= link_to_page "ads-l/nmea", label: "$PDSL NMEA proposal" %> to EASA and app developers. It carries absolute position, an explicit altitude reference (GNSS or pressure), category, callsign and quality indicators, only when an app explicitly requests it. FLARM NMEA stays the default so no existing app breaks.</p>
+  <p>That is why we submitted the <%= link_to_page "easa/ads-l/nmea", label: "$PDSL NMEA proposal" %> to EASA and app developers. It carries absolute position, an explicit altitude reference (GNSS or pressure), category, callsign and quality indicators, only when an app explicitly requests it. FLARM NMEA stays the default so no existing app breaks.</p>
 </section>
 
 <section>
@@ -75,7 +75,7 @@ card_diagram: app_links
   <h2 class="kicker">Sources</h2>
   <ul class="sources">
     <li>
-      <strong>skyBlip</strong> &middot; <%= link_to_page "navigation-apps", label: "Navigation apps that show skyBlip traffic" %>, <%= link_to_page "navigation-apps/developers", label: "What skyBlip sends to navigation apps" %> and <%= link_to_page "ads-l/nmea", label: "ADS-L NMEA proposal ($PDSL)" %>.
+      <strong>skyBlip</strong> &middot; <%= link_to_page "navigation-apps", label: "Navigation apps that show skyBlip traffic" %>, <%= link_to_page "navigation-apps/developers", label: "What skyBlip sends to navigation apps" %> and <%= link_to_page "easa/ads-l/nmea", label: "ADS-L NMEA proposal ($PDSL)" %>.
       <span class="support">The GATT services, exact sentences sent since v0.8.4 and the $PDSL proposal.</span>
     </li>
     <li>

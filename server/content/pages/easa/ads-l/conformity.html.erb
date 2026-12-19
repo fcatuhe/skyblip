@@ -3,12 +3,12 @@ title: "ADS-L declaration of conformity"
 nav_title: ADS-L conformity
 description: "skyBlip's ADS-L 4 SRD-860 declaration of conformity for the Go, with the CE, installation and user documents the standard asks for."
 published_on: "2026-11-12"
-parent: ads-l
+parent: easa/ads-l
 updated_on: "2026-11-22"
 ---
 
 <section>
-  <p class="kicker"><%= link_to_page "ads-l", label_type: :nav, class: "cta" %></p>
+  <p class="kicker"><%= link_to_page "easa/ads-l", label_type: :nav, class: "cta" %></p>
   <h1>The declaration skyBlip Go needs, and the documents that go with it.</h1>
   <p class="lede">
     ADS-L has no ETSO and no MOPS. Under <strong>ADS-L.4.SRD860.A.4</strong>
@@ -26,7 +26,7 @@ updated_on: "2026-11-22"
     now transmits the configured ICAO address under F.2.3. Our reading that
     this overrides the manufacturer&rsquo;s address on every payload remains
     subject to confirmation by EASA, as recorded on the
-    <%= link_to_page "ads-l/questions", label: "open questions page", anchor: "sb-q6" %>.
+    <%= link_to_page "easa/ads-l/questions", label: "open questions page", anchor: "sb-q6" %>.
   </p>
 </section>
 
@@ -127,7 +127,7 @@ updated_on: "2026-11-22"
     activation: skyblip.eu assigns the serial against the unit&rsquo;s chip id
     and signs it, and a unit that holds no serial neither transmits nor
     receives. The application, the log of the exchange and the reasons behind
-    it are on <%= link_to_page "ads-l/registry", label: "the ADS-L registry page" %>.
+    it are on <%= link_to_page "easa/ads-l/registry", label: "the ADS-L registry page" %>.
     When the pilot enters the aircraft&rsquo;s ICAO address, Go transmits
     under AMT entry 5 with that address on every payload it sends: Traffic,
     Status and the payload 66 callsign record. Clearing the setting restores
@@ -180,7 +180,7 @@ updated_on: "2026-11-22"
     </table>
   </div>
   <p>The aircraft&rsquo;s transponder is known once a paired Bravo, on the ground, hears the transponder at the configured ICAO address. A transponder heard at a 24-bit address is Mode S. Once Bravo hears it identify in an extended squitter, it also sends ADS-B 1090. An ICAO address alone proves nothing, since aircraft without a transponder can have one, and Bravo&rsquo;s reception alone can be a neighbour&rsquo;s on the apron. When the pilot accepted Bravo&rsquo;s suggestion as the address, the match rests on that acceptance. Go keeps what it confirmed for as long as the configured address stays the same and the unit runs, so the Status still declares it in flight. Two limits follow from that. A transponder switched off or failed in flight stays declared until the address changes or the unit restarts, since Bravo names it on the ground only. A transponder that sends ADS-B positions but no identification is not counted as ADS-B out.</p>
-  <p class="note">The callsign record is scheduled in slot 1&rsquo;s tail in seconds c+4 and c+14, from 1000 to 1190&nbsp;ms after each second starts, on 868.4&nbsp;MHz. Those seconds follow the scheduled ground positions by 4 and 5&nbsp;s respectively. The tail falls in the next UTC second&rsquo;s reserved interval under C.5. skyBlip treats the record as its own payload, but it travels in the same ADS-L frame, with the same sync word, scrambling and CRC-24. Transmitting there is a deliberate deviation from C.5. The <%= link_to_page "ads-l/callsign", label: "callsign page" %> explains the record and its planned replacement by Issue 3.</p>
+  <p class="note">The callsign record is scheduled in slot 1&rsquo;s tail in seconds c+4 and c+14, from 1000 to 1190&nbsp;ms after each second starts, on 868.4&nbsp;MHz. Those seconds follow the scheduled ground positions by 4 and 5&nbsp;s respectively. The tail falls in the next UTC second&rsquo;s reserved interval under C.5. skyBlip treats the record as its own payload, but it travels in the same ADS-L frame, with the same sync word, scrambling and CRC-24. Transmitting there is a deliberate deviation from C.5. The <%= link_to_page "easa/ads-l/callsign", label: "callsign page" %> explains the record and its planned replacement by Issue 3.</p>
 
   <h3>What the manufacturer additionally declares</h3>
   <div class="table-scroll">
@@ -207,7 +207,7 @@ updated_on: "2026-11-22"
         <tr>
           <th>Traffic and Status payloads, Subpart G</th>
           <td>yes</td>
-          <td>Traffic is scheduled at 1&nbsp;Hz airborne and 0.1&nbsp;Hz on average on the ground, with ground positions 9 then 11&nbsp;s apart. This is skyBlip&rsquo;s reading of G.1.16 with C.2.5&rsquo;s channel alternation. Each position is a solution the receiver measured on .000 or .500 of the second, named to the quarter second under G.1.1, and leaves within 500&nbsp;ms of that measurement under G.1.16, assuming the L76K delivers each solution within 250&nbsp;ms, which no bench has measured yet (see the skipped cases below). The receiver solves twice a second for this, and a position on 868.2&nbsp;MHz that would carry an older fix waits for the half-second solution. The reading is one of our <%= link_to_page "ads-l/questions", label: "open questions to EASA", anchor: "sb-q2" %>. Status, payload type 3, is scheduled twice per 20&nbsp;s cycle, 9 then 11&nbsp;s apart. Each channel carries one Status every 20&nbsp;s, meeting G.2.11&rsquo;s minimum. Under B.5, Traffic uses Issue 1 encoding beside a close neighbour that reads only Issue 1. A position with unknown altitude, ground speed or vertical rate is held rather than sent with a false Issue 1 value.</td>
+          <td>Traffic is scheduled at 1&nbsp;Hz airborne and 0.1&nbsp;Hz on average on the ground, with ground positions 9 then 11&nbsp;s apart. This is skyBlip&rsquo;s reading of G.1.16 with C.2.5&rsquo;s channel alternation. Each position is a solution the receiver measured on .000 or .500 of the second, named to the quarter second under G.1.1, and leaves within 500&nbsp;ms of that measurement under G.1.16, assuming the L76K delivers each solution within 250&nbsp;ms, which no bench has measured yet (see the skipped cases below). The receiver solves twice a second for this, and a position on 868.2&nbsp;MHz that would carry an older fix waits for the half-second solution. The reading is one of our <%= link_to_page "easa/ads-l/questions", label: "open questions to EASA", anchor: "sb-q2" %>. Status, payload type 3, is scheduled twice per 20&nbsp;s cycle, 9 then 11&nbsp;s apart. Each channel carries one Status every 20&nbsp;s, meeting G.2.11&rsquo;s minimum. Under B.5, Traffic uses Issue 1 encoding beside a close neighbour that reads only Issue 1. A position with unknown altitude, ground speed or vertical rate is held rather than sent with a false Issue 1 value.</td>
         </tr>
       </tbody>
     </table>
