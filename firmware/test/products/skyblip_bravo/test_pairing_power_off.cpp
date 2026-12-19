@@ -198,7 +198,9 @@ TEST_CASE("bravo power: low battery, install and cable-gone never switch off the
 }
 
 TEST_CASE("bravo power: in flight a long press switches off only that unit, and landing stays on") {
-    SUBCASE("airborne Go refuses Bravo's long press even when Bravo has no fix, and stays on after landing") {
+    SUBCASE(
+        "airborne Go refuses Bravo's long press even when Bravo has no fix, and stays on after "
+        "landing") {
         PairedProducts pair;
         pair.pair_and_store();
         push_go_speed(pair, kFlyingSpeedMmS, 3);

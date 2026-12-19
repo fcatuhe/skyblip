@@ -331,8 +331,8 @@ Result<PeerClaim> read_peer_claim(ConstByteSpan frame) {
     if (status == Status::Ok) status = read_claim_position(reader, claim);
     if (status == Status::Ok) status = read_claim_pressure_and_icao(reader, claim);
     bool power_off_sent = false;
-    if (status == Status::Ok &&
-        !take(reader.read_boolean(link::peer_claim_key::kPowerOff), claim.power_off, power_off_sent))
+    if (status == Status::Ok && !take(reader.read_boolean(link::peer_claim_key::kPowerOff),
+                                      claim.power_off, power_off_sent))
         status = Status::Invalid;
     if (status != Status::Ok) return status;
     return claim;
