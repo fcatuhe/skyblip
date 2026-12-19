@@ -293,4 +293,25 @@ class CaptureTest < ActiveSupport::TestCase
     payload = Event.find_by!(name: "capture.received").payload
     assert_equal [ "finished", "lilygo" ], payload.values_at("screen_outcome", "screen_reached")
   end
+
+  test "the daily cap stops new captures past the count or byte ceiling, and resets the next day" do
+    capture = Capture.create!(device: "go-00012a", profile: "full", body: capture_body(profile: "full"))
+    assert_not Capture.daily_cap_reached?(100)
+
+    capture.update_column :bytes, Capture::DAILY_MAX_BYTES - 10
+    assert_not Capture.daily_cap_reached?(10)
+    assert Capture.daily_cap_reached?(11)
+
+    capture.update_column :created_at, 1.day.ago
+    assert_not Capture.daily_cap_reached?(100)
+
+    now = Time.current
+    rows = Capture::DAILY_MAX_COUNT.times.map do |i|
+      { device: "go-00012a", profile: "power_run", session: 1785628800 + i, records: 2, bytes: 100,
+        body: capture_body, kept_until: 1.year.from_now, created_at: now, updated_at: now }
+    end
+    Capture.insert_all!(rows)
+
+    assert Capture.daily_cap_reached?(1)
+  end
 end
