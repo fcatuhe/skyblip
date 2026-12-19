@@ -1,18 +1,10 @@
 #include <optional>
 #include <string>
 
-#include "core/comms/identity_link.h"
 #include "core/dfu/update.h"
-#include "core/identity/unit.h"
 #include "doctest/doctest.h"
-#include "hardware/platform/host/identity.h"
-#include "hardware/platform/host/link.h"
-#include "hardware/platform/host/platform.h"
-#include "hardware/platform/host/watchdog.h"
-#include "products/common/services/config_service.h"
-#include "products/skyblip_go/settings_store.h"
 #include "test/support/bravo_rig.h"
-#include "test/support/config_frame.h"
+#include "test/support/identity_desk.h"
 #include "test/support/product_rig.h"
 
 using namespace skyblip;
@@ -20,36 +12,12 @@ using platform::host::Identity;
 
 namespace {
 
-constexpr uint16_t kChromePayloadBytes = 495;
+constexpr uint16_t kChromePayloadBytes = IdentityDesk::kChromePayloadBytes;
 const ports::ImageVersion kRunning{0, 3, 0, 1234};
 const char* const kAsk = "{\"command\":\"identity\"}";
 
-struct Desk {
-    platform::host::Link link;
-    platform::host::Watchdog watchdog;
-    platform::host::Dfu dfu{watchdog};
-    go::Settings settings = go::defaults();
-    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder, kNothingAboard};
-    common::ConfigService config{link, store, &dfu};
-    Identity port{std::nullopt};
-    platform::host::Random random;
-    identity::Unit unit{port, random};
-    comms::IdentityLink identity{unit};
-
-    Desk() {
-        link.declare_payload_bytes(kChromePayloadBytes);
-        link.raise_link(1);
-        dfu.running_version_valid = true;
-        dfu.running_image_version = kRunning;
-        dfu.release = true;
-        unit.load();
-        config.set_identity(&identity);
-    }
-
-    std::string ask() {
-        config.on_rx(config_frame(kAsk));
-        return link_text(link.last().bytes);
-    }
+struct Desk : IdentityDesk {
+    std::string ask() { return say(kAsk); }
 };
 
 constexpr ports::Capabilities without(ports::Capability part) {

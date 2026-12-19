@@ -1,58 +1,26 @@
 #include <optional>
 #include <string>
 
-#include "core/comms/identity_link.h"
 #include "core/dfu/update.h"
-#include "core/identity/unit.h"
 #include "core/identity/variant.h"
 #include "doctest/doctest.h"
-#include "hardware/platform/host/identity.h"
-#include "hardware/platform/host/link.h"
-#include "hardware/platform/host/platform.h"
-#include "hardware/platform/host/random.h"
-#include "hardware/platform/host/watchdog.h"
-#include "products/common/services/config_service.h"
-#include "products/skyblip_go/settings_store.h"
 #include "simulator/world/hex.h"
 #include "test/support/activation_vectors.h"
-#include "test/support/config_frame.h"
+#include "test/support/identity_desk.h"
 
 using namespace skyblip;
 using platform::host::Identity;
 
 namespace {
 
-constexpr uint16_t kChromePayloadBytes = 495;
 constexpr uint8_t kGo = static_cast<uint8_t>(dfu::Product::Go);
 constexpr uint8_t kPlus = static_cast<uint8_t>(identity::Variant::Plus);
 
-struct Desk {
-    platform::host::Link link;
-    platform::host::Watchdog watchdog;
-    platform::host::Dfu dfu{watchdog};
-    go::Settings settings = go::defaults();
-    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder, kNothingAboard};
-    common::ConfigService config{link, store, &dfu};
-    Identity port;
-    platform::host::Random random;
-    identity::Unit unit{port, random};
-    comms::IdentityLink identity{unit};
+struct Desk : IdentityDesk {
     ActivationVectors vectors;
 
-    explicit Desk(std::optional<uint16_t> serial = std::nullopt) : port(serial) {
-        link.declare_payload_bytes(kChromePayloadBytes);
-        link.raise_link(1);
-        dfu.running_version_valid = true;
-        dfu.running_image_version = ports::ImageVersion{0, 3, 0, 1234};
-        dfu.release = true;
-        unit.load();
-        config.set_identity(&identity);
+    explicit Desk(std::optional<uint16_t> serial = std::nullopt) : IdentityDesk(serial) {
         config.set_variant(identity::Variant::Plus);
-    }
-
-    std::string say(const std::string& json) {
-        config.on_rx(config_frame(json.c_str()));
-        return link.sent.empty() ? std::string() : link_text(link.last().bytes);
     }
 
     std::string attest(const std::string& server_nonce) {
