@@ -1,0 +1,138 @@
+---
+title: "skyBlip och din egen transponder, FLARM eller ADS-L"
+nav_title: Ditt eget flygplan
+slug: blog/eget-flygplan
+description: "En enhet i din egen cockpit är den närmaste trafiken som finns. Hur en Tango döljer din transponder, vad en FLARM ombord gör och hur rote skiljer sig."
+published_on: "2026-11-25"
+parent: blog
+updated_on: "2026-11-25"
+card_screen: pages/skyblip-go/aircraft-proposal.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 november 2026</p>
+  <h1>När Go hör sitt eget flygplan</h1>
+  <p class="lede">Ett tryck på marken talar om för en Tango vilken transponder som är din, så att den inte dyker upp som trafik. Flytta till ett annat klubbflygplan så erbjuder Go att spara det i stället. Inga profiler behövs. På Pilot und Flugzeug frågade Frank om detta också kan dölja en FLARM som sitter i flygplanet. Det gör det redan om FLARM skickar flygplanets ICAO-adress. En FLARM med eget ID kräver ett annat svar.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Varför det spelar roll</h2>
+  <h3>Ditt eget flygplan kan komma tillbaka som trafik.</h3>
+  <p>Go är vår bärbara ADS-L-enhet med skärm. Den sänder ADS-L och tar emot ADS-L och FLARM. Para ihop den med Bravo, vår rena ADS-B-mottagare på 1090&nbsp;MHz, så bildar paret en Tango.</p>
+  <p>Go varnar för luftfartyg inom 3&nbsp;km i sidled och 300&nbsp;m i höjdled. Bravo hör din transponder i samma cockpit, starkare än alla andra. En OGN- eller skyPost-markstation kan också återutsända din position tillbaka till dig. Om Go inte vet vilken adress som är din kan ditt eget flygplan dyka upp på radarn och utlösa ett larm i luften.</p>
+</section>
+
+<section>
+  <h2 class="kicker">På marken</h2>
+  <div class="feature">
+    <div>
+      <h3>Bravo hittar din transponder. Du bekräftar den.</h3>
+      <p>Ställ transpondern på <span class="mono">ALT</span>. I <span class="mono">STBY</span> sänder den ingenting. På marken identifierar Bravo en transponder vars signal stadigt är mycket starkare än alla andra. Den hämtar adressen och, från ADS-B-identifieringen, registreringen och luftfartygstypen. Med Mode&nbsp;S utan ADS-B Out hämtar den enbart adressen.</p>
+      <p>Tryck på knappen på radarsidan för att öppna inställningar, välj <span class="mono">AIRCRAFT</span> och tryck sedan på <span class="mono">EDIT</span> på det aktiva flygplanet, som är markerat med en stjärna. Det övre fältet visar vad Bravo hör. Raderna under visar Gos sparade inställningar. Kontrollera registreringen, som visas i tredubbel höjd, och tryck sedan på knappen märkt <span class="mono">ADD</span> för att spara typ, anropssignal och adress ihop som ett nytt flygplan och använda det.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-proposal.png", alt: "Raderna för D-EABC: ett svart block som visar LIGHT, D-EFLY i tredubbel höjd och ADS-B 3C4A21, ovanför raderna TYPE LIGHT, CALLSIGN D-EABC och ADS-B 3C6586, med knapparna ADD och NEXT" %>
+      <figcaption>Bravo hör D-EFLY. Go har fortfarande kvar D-EABC.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Vad ett enda tryck ändrar</h2>
+  <h3>Den sparade adressen är inte längre trafik.</h3>
+  <ul>
+    <li><strong>Go döljer den adressen överallt.</strong> Den syns inte på radarn, utlöser inget larm och kommer inte med i listan över närliggande trafik. Det täcker rapporter från Bravo, markstationer samt varje FLARM- eller ADS-L-enhet som skickar samma ICAO-adress.</li>
+    <li><strong>Go använder den adressen för sina egna ADS-L-sändningar.</strong> Det följer ADS-L 4 SRD-860 F.2.3. En mottagare som hör både din ADS-B och din ADS-L kan då visa ett flygplan i stället för två.</li>
+    <li><strong>Bravo sparar också adressen.</strong> Den fortsätter filtrera bort din transponder även om länken till Go bryts.</li>
+    <li><strong>Go förhindrar motstridiga inställningar.</strong> Medan Bravo identifierar din transponder nekar Go en annan adress som skrivs in på raden <span class="mono">ADS-B</span>, precis som F.2.3 kräver. Att rensa adressen kräver ett andra tryck på en skärm med texten <span class="mono">YOUR TRANSPONDER SHOWS AS TRAFFIC</span>.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Flytta Go till ett annat flygplan</h2>
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Nästa flygplan får ett nytt förslag, inte en profil.</h3>
+      <p>När Bravo identifierar en transponder som skiljer sig från den sparade adressen visas en notis över den sida som råkar vara öppen, en gång per uppstart. Här flög Go senast i D-EABC och sitter nu i D-EFLY.</p>
+      <p>Tryck på <span class="mono">ADD</span> för att spara D-EFLY som ett nytt flygplan och flyga med det. Om Go redan har D-EFLY sparad erbjuder notisen i stället <span class="mono">USE</span>. Peka på pekplattan för att stänga notisen utan att ändra något. Den stängs också utan att spara efter 30&nbsp;sekunder, eller när Bravo slutar identifiera transpondern, inklusive vid start.</p>
+      <p>Utan Bravo matar du in flygplanets ICAO-adress på raden <span class="mono">ADS-B</span>. Det är den sexställiga hexadecimala 24-bitarsadress som tilldelats av registreringslandet.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-notice.png", alt: "Notisen BRAVO HEARS: LIGHT, D-EFLY i tredubbel höjd och ADS-B 3C4A21, en nedräkning som visar CANCELS IN 25 S, samt knapparna ADD och CLOSE" %>
+      <figcaption>Bekräfta D-EFLY med ett tryck.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">I luften</h2>
+  <div class="feature">
+    <div>
+      <h3>Bravo identifierar din transponder bara på marken.</h3>
+      <p>I luften kan en rotekollega 10&nbsp;m bort vara lika stark som din egen transponder. Att förväxla den adressen med din skulle dölja rotekollegan. Menyn visar därför <span class="mono">IN FLIGHT</span> och <span class="mono">BRAVO FINDS IT ON THE GROUND</span>, utan <span class="mono">SET</span>.</p>
+      <p>Kontrollera och spara adressen på marken innan du flyger i ett annat flygplan.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-in-flight.png", alt: "Raderna för det aktiva flygplanet i luften: blocket visar IN FLIGHT, BRAVO FINDS IT ON THE GROUND, ovanför raderna TYPE, CALLSIGN och ADS-B, med enbart knappen NEXT" %>
+      <figcaption>I luften erbjuder menyn ingen adress att spara.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Roteflygning</h2>
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Flygplan som flyger i rote med dig känns igen på sin rörelse.</h3>
+      <p>Roteflygning är ett separat filter som bara används i luften. Ett luftfartyg inom 1&nbsp;000&nbsp;m i sidled och 100&nbsp;m i höjdled blir rotemedlem när dess position relativt dig håller sig inom 60&nbsp;m i sidled och 30&nbsp;m i höjdled under 6&nbsp;sekunder. Ett luftfartyg som lyfter tillsammans med dig startar tyst som anslutande medlem.</p>
+      <p>Medlemmar utlöser inga utrop. I stället för deras enskilda symboler ritar radarn en kvadrat runt din symbol och räknar medlemmarna i varje kvadrant. Antalet <span class="mono">TRAFFIC</span> räknar bort dem. Sidan för närliggande trafik listar dem fortfarande.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "formation.png", alt: "Radarn med tre luftfartyg runt ringen och, i mitten, en kvadrat runt eget flygplans symbol med siffran 1 i sin nedre högra kvadrant. TRAFFIC visar 3" %>
+      <figcaption>Kvadraten räknar en rotekollega 60&nbsp;m vid höger vinge.</figcaption>
+    </figure>
+  </div>
+  <p>Skillnaden är viktig:</p>
+  <ul>
+    <li><strong>Ditt eget flygplan känns igen på sin sparade adress.</strong> Go utesluter det ur trafiken så länge adressen är sparad.</li>
+    <li><strong>Rotemedlemskap beräknas på nytt under flygning.</strong> Medlemmarna förblir synliga genom kvadraten och listan över närliggande trafik.</li>
+    <li><strong>En medlem som närmar sig med 3&nbsp;m/s eller mer under två på varandra följande rapporter bedöms för larm igen.</strong> Den sparade adressen för ditt eget flygplan förblir utesluten.</li>
+    <li><strong>Rotefiltret kräver det andra luftfartygets höjd.</strong> Det avslutas när du landar.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">FLARM och ADS-L ombord i dag</h2>
+  <h3>Flygplanets ICAO-adress täcks redan.</h3>
+  <p>Filtret kontrollerar adressen, inte vilken radio som tog emot den. En FLARM som sänder flygplanets ICAO-adress döljs så snart Go sparar den adressen. Samma sak gäller en ADS-L-enhet som sänder den. En Tango kan alltså dölja både transpondern och en FLARM som är inställd med samma ICAO-adress. En Go utan Bravo kan också dölja FLARM så snart du matar in adressen.</p>
+  <p>En FLARM som sänder sitt eget FLARM-ID saknar adressfilter i dag. På marken håller den tyst eftersom Go inte ger några trafiklarm där. Lyfter ni ihop ansluter den som rotemedlem. Men slår du på Go i luften kan den varna för den FLARM-enheten tills dess relativa position har hållit sig stabil i 6&nbsp;sekunder. Rotedetektering är inte samma sak som att spara en adress att utesluta.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad som kommer härnäst</h2>
+  <h3>Erbjuda samma markbekräftelse för FLARM och ADS-L.</h3>
+  <p>Franks förslag är bra: låt Go föreslå en FLARM- eller ADS-L-enhet ombord, precis som Bravo redan föreslår transpondern, och låt piloten bekräfta den. Vi har inte byggt det än och har inget datum att meddela. Tack, Frank, för att du tog upp det.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot;
+      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, ED Decision 2022/024/R, Issue 2, F.2.3.
+      <span class="support">ICAO-adressen som ett flygplan med transponder sänder, och de motstridiga inställningar en enhet måste avvisa.</span>
+    </li>
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, november 2026.
+      <span class="support">Franks fråga som detta inlägg besvarar.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

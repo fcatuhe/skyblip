@@ -1,0 +1,86 @@
+---
+title: "Waarom skyBlip Go en Bravo splitst, zonder wifi"
+nav_title: Twee kastjes en BLE
+slug: blog/twee-kastjes-en-ble
+description: "Waarom één radio niet tegelijk op 868 MHz en 1090 MHz kan luisteren en waarom Bluetooth Low Energy 19 tot 50 uur accuduur oplevert."
+published_on: "2026-12-17"
+parent: blog
+updated_on: "2026-12-17"
+card_diagram: battery_budget
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 17 december 2026</p>
+  <h1>Waarom Go en Bravo twee kastjes zijn, zonder wifi</h1>
+  <p class="lede">Op Forum ULM ELA LSA, ULforum.de en Pilot und Flugzeug komen regelmatig twee vragen terug: waarom heb je twee kastjes nodig (een Go en een Bravo) voor zowel ADS-L als ADS-B, en waarom laat skyBlip wifi en GDL&nbsp;90 weg? Beide antwoorden komen voort uit dezelfde ontwerpkeuzes: zuinige massamarkthardware gebruiken en nooit een radioband of accuduur opgeven.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Eén radio kan niet alles horen</h2>
+  <h3>868&nbsp;MHz en 1090&nbsp;MHz liggen te ver uit elkaar en vullen elk de hele seconde.</h3>
+  <p>De Go gebruikt een Semtech SX1262-radiochip op de 868&nbsp;MHz-band. Die verdeelt elke volle seconde al over vier gps-gesynchroniseerde vensters: 868,2&nbsp;MHz en 868,4&nbsp;MHz voor lucht-lucht ADS-L en FLARM, plus 869,525&nbsp;MHz van 210 tot 440&nbsp;ms voor toekomstige grondstations. Onze <%= link_to_page "radio", label: "radiogids" %> beschrijft die timing in detail.</p>
+  <p>ADS-B en Mode&nbsp;S werken op 1090&nbsp;MHz, 222&nbsp;MHz hoger, met pulsmodulatie op 1&nbsp;Mbit/s die niets gemeen heeft met de 100&nbsp;kbit/s FSK op 868&nbsp;MHz. Een toegewijde chip kan niet tegelijk naar beide werelden luisteren. Hetzelfde geldt voor UAT op 978&nbsp;MHz, zoals een vlieger vroeg op Pilot und Flugzeug: zelfs als de LR2021-chip van Bravo op 978&nbsp;MHz zou kunnen afstemmen, zou hij ondertussen 1090&nbsp;MHz missen. Continue ontvangst op twee banden vraagt om twee onafhankelijke radio&rsquo;s.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Twee standaardkastjes in plaats van een eigen printplaat</h2>
+  <h3>Twee in grote aantallen geproduceerde bordjes koppelen houdt de prijs laag en benut elk sterk punt.</h3>
+  <p>Om elk apparaat rond de 68&nbsp;&euro; te houden, bouwt skyBlip op hardware die al in grote aantallen wordt gemaakt voor Meshtastic- en MeshCore-netwerken: de LilyGO T-Echo (en T-Echo Plus) voor de Go, en de Seeed SenseCAP MeshTracker&nbsp;X1 voor de Bravo. Voor zover wij weten combineert vandaag geen enkel betaalbaar standaardbordje een goede 868&nbsp;MHz-radio, een 1090&nbsp;MHz-radio, gps, barometer en een zuinig scherm.</p>
+  <%= render "shared/tango" %>
+  <p>De verdeling over twee kastjes volgt de fysica van de twee signalen:</p>
+  <ul>
+    <li><strong>De Go doet het veeleisende werk op 868&nbsp;MHz.</strong> Bij ADS-L en FLARM is het zendvermogen beperkt tot 25&nbsp;mW. De externe antenne en iets grotere behuizing van de T-Echo geven betere gps- en 868&nbsp;MHz-ontvangst en bieden een in zonlicht leesbaar e-paperscherm om zonder tablet te vliegen.</li>
+    <li><strong>Bravo richt zich op 1090&nbsp;MHz.</strong> Gecertificeerde transponders zenden met enorm vermogen (70 tot 500&nbsp;W). Zelfs met de interne antenne van de MeshTracker&nbsp;X1 op het dashboard (of op een vensterbank, waar een vlieger op Pilot und Flugzeug 7&nbsp;NM mat op een licht vliegtuig) pikt Bravo ADS-B-verkeer op tientallen kilometers afstand op.</li>
+  </ul>
+  <p>Gekoppeld via Bluetooth vormen beide apparaten een <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>. Ze passen in je jaszak, draaien op hun eigen accu of in <%= link_to_page "blog/cable-mode", label: "kabelmodus op de hoofdschakelaar" %> en voegen ADS-L, FLARM, ADS-B en Mode&nbsp;S samen op één scherm en in één stroom naar je navigatie-app.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Waarom Bluetooth Low Energy in plaats van wifi</h2>
+  <h3>Wifi weglaten kost GDL&nbsp;90, maar verveelvoudigt de accuduur met een orde van grootte.</h3>
+  <p>Beide bordjes gebruiken de Nordic nRF52840-microcontroller, die Bluetooth Low Energy (BLE) heeft en geen wifiradio. Dat is geen vergissing: een wifiverbinding trekt veel meer stroom dan BLE en dwingt de tablet vaak op een wifinetwerk zonder internettoegang.</p>
+  <p>Werkbankmetingen, bevestigd door vliegers, laten zien wat dat lage verbruik oplevert:</p>
+  <ul>
+    <li><strong>skyBlip Go</strong> (accu van 850&nbsp;mAh): 19&nbsp;uur op de grond via BLE gekoppeld aan een Bravo, wat neerkomt op circa 18&nbsp;u 50&nbsp;min in de lucht met één uitzending per seconde.</li>
+    <li><strong>skyBlip Go+</strong> (accu van 2.400&nbsp;mAh): 49&nbsp;u 59&nbsp;min op de werkbank. Een vlieger op ULforum.de mat net eveneens bijna 50&nbsp;uur op zijn vensterbank met actieve gps-fix en scherm aan.</li>
+    <li><strong>skyBlip Bravo</strong> (accu van 1.100&nbsp;mAh): 31&nbsp;u 52&nbsp;min gekoppeld aan een Go+ terwijl hij ADS-B-verkeer ontving.</li>
+  </ul>
+  <%= render "shared/battery_budget" %>
+  <p>Samen verbruiken een Go en een Bravo ongeveer 0,3&nbsp;W. Ter vergelijking: onze <%= link_to_page "blog/sdr-or-radio", label: "vergelijking tussen SDR's en toegewijde chips" %> zet een tweekanaals Stratux op circa 4,6&nbsp;W, ruwweg vijftien keer zoveel. De afweging is helder: zonder wifi stuurt skyBlip geen GDL&nbsp;90. Hij stuurt verkeer in FLARM NMEA via BLE, wat de meeste Europese apps lezen, al leest ForeFlight het niet.</p>
+</section>
+
+<section>
+  <h2 class="kicker">En een kastje zonder scherm voor ADS-L?</h2>
+  <h3>Een optie voor later, maar niet door 1090&nbsp;MHz in hetzelfde kastje te vervangen.</h3>
+  <p>Verschillende trike- en smalle tandemvliegers vroegen of Bravo ooit ADS-L kan uitzenden en ontvangen zonder scherm, of met een externe antenne. De MeshTracker&nbsp;X1 zal nooit tegelijk ADS-L en ADS-B draaien, om de bovenstaande reden van één enkele radio. Hem alleen voor ADS-L gebruiken zou bovendien vereisen dat we zijn RF-pad en interne antenne doormeten om EASA-conformiteit aan te tonen. Tot die tijd is een Go nauwelijks groter dan een Bravo en kan hij overal met de antenne omhoog liggen als je verkeer op je tablet bekijkt. Een inbouwversie voor het paneel met externe antenne maakt deel uit van de <%= link_to_page "roadmap", label: "skyBlip Panel" %>-roadmap.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a>, december 2026.
+      <span class="support">Vragen over de rollen van Go en Bravo en het idee van één kastje zonder scherm.</span>
+    </li>
+    <li>
+      <strong>ULforum.de</strong> &middot; <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/11270_ads-l-auf-hardware-ab-68-eur-open-source-feedback-willkommen/seite-2.html#post_176106">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 16 december 2026.
+      <span class="support">De onafhankelijke accutest van bijna 50 uur op een Go+ en de vraag over GDL&nbsp;90.</span>
+    </li>
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, december 2026.
+      <span class="support">Berichten over ADS-B-ontvangst van Bravo (7&nbsp;NM op een vensterbank) en over 978&nbsp;MHz UAT.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-11-26-power-run-E68BD9.md">Go-werkbanktest</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-10-15-power-run-0B1B2C.md">Go+-werkbanktest</a> en <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-12-02-power-run-D582.md">Bravo-werkbanktest</a>.
+      <span class="support">De volledige accuduurmetingen op de werkbank.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,115 @@
+---
+title: "Handleidingen en eerste stappen voor skyBlip Go en Bravo"
+nav_title: Handleidingen
+slug: handleidingen
+description: "Installeer skyBlip op je Go of Bravo. Leer de knoppen en leds kennen en controleer de instellingen voor je eerste vlucht."
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<header class="page-hero">
+  <h1>Vind de juiste handleiding voor je Go of Bravo</h1>
+  <p class="page-hero-subtitle">Heb je je apparaat net ontvangen? <%= link_to_page "install", label: "Installeer skyBlip" %>. Zodra Briefing aangeeft dat je Go of Bravo klaar is, open je de handleiding voor de eerste stappen.</p>
+</header>
+
+<section id="install" class="band">
+  <h2 class="section-title">Software installeren en het apparaat bevestigen</h2>
+  <div class="guide-cards">
+    <article>
+      <%= content_image_tag "pages/guides/briefing-setup.avif", alt: "De installatiepagina van Briefing: drie stappen, Installeren, Verbinden en Je luchtvaartuig, en één knop Installeren", class: "guide-screenshot" %>
+      <h3><%= link_to_page "install", label_type: :nav %></h3>
+      <p>Installeer skyBlip vanuit je browser op je Go of Bravo. Bij elke start controleert Go zijn radio, gps en barometer. Zonder die drie start hij niet op.</p>
+    </article>
+    <article>
+      <%= content_image_tag "pages/mount/go-plus-clamp.avif", alt: "skyBlip Go+ op een witte LilyGO T-Echo Plus naast de klem met oranje hendel waarmee hij op het dashboard vastzit", class: "guide-photo" %>
+      <h3><%= link_to_page "mount", label_type: :nav %></h3>
+      <p>Klik een Go of Go+ op een kogelgewricht dat op het dashboard klemt en zet zijn antenne rechtop. Bekijk de onderdelen die we hebben getest en zie hoe je Bravo aan zijn koord hangt.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <h2 class="section-title">Aan de slag met je apparaat</h2>
+  <div class="guide-cards">
+    <article>
+      <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go met zijn antenne en verkeersradar op het e-paperscherm", class: "guide-photo" %>
+      <h3><%= link_to_page "go-first-steps", label_type: :nav %></h3>
+      <p>Zet Go aan, lees zijn radar en stel het luchtvaartuig in waarmee je vliegt.</p>
+    </article>
+    <article>
+      <%= content_image_tag "pages/skyblip-bravo/seeed-x1.avif", alt: "skyBlip Bravo op een Seeed SenseCAP MeshTracker X1, een zwarte behuizing met één ronde knop", class: "guide-photo photo-x1" %>
+      <h3><%= link_to_page "bravo-first-steps", label_type: :nav %></h3>
+      <p>Vind de knop en de led. Zie verkeer in je navigatie-app of op de gekoppelde Go.</p>
+    </article>
+  </div>
+  <p class="signature">Heb je een Tango, open dan beide handleidingen. Go toont het verkeer en Bravo vult aan wat Go ontvangt.</p>
+</section>
+
+<section class="band">
+  <h2 class="section-title">In de vlucht</h2>
+  <div class="guide-cards">
+    <article>
+      <%= screen_image_tag "far-all.png", alt: "Het radarscherm in PLOT ALL, met verkeer binnen de cirkel en op de band eromheen" %>
+      <h3><%= link_to_page "radar" %></h3>
+      <p>De radar houdt jouw vliegrichting bovenin en toont het voorspelde pad van elk luchtvaartuig voor de komende minuut. Een alarm geeft aan waar je moet kijken en een lijst toont nabije toestellen.</p>
+    </article>
+    <article>
+      <%= screen_image_tag "sixpack.png", alt: "Het scherm met zes klokken" %>
+      <h3><%= link_to_page "instruments" %></h3>
+      <p>Zes klokken tonen gps- en barometerwaarden, als extraatje. Het vliegniveau van de barometer staat boven de middelste klok. Op de Go+ legt een g-meter de piekbelastingen van de vlucht vast.</p>
+    </article>
+    <article>
+      <%= screen_image_tag "astern-all.png", alt: "Het radarscherm in PLOT ALL met een groep luchtvaartuigen achter je" %>
+      <h3><%= link_to_page "displays" %></h3>
+      <p>Bekijk elk scherm, elk menu en elk verzoek op het scherm, met de radar in beide weergavemodi.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <h2 class="section-title">Op de grond</h2>
+  <div class="guide-cards">
+    <article>
+      <%= screen_image_tag "menu-radar.png", alt: "Het instellingenmenu" %>
+      <h3><%= link_to_page "controls" %></h3>
+      <p>Met twee bedieningselementen, een aanraakvlak en een knop, pas je instellingen in het radarmenu aan, wissel je tussen je toestellen, voer je op het apparaat een roepnaam in en open je diagnoseschermen.</p>
+    </article>
+    <article>
+      <%= screen_image_tag "off-flat-battery.png", alt: "Het scherm van een apparaat dat is uitgeschakeld omdat de batterij leeg is" %>
+      <h3><%= link_to_page "power" %></h3>
+      <p>Herken het scherm van Go wanneer hij uit staat en zijn waarschuwingen als de batterij leegloopt. Lees ook waar hij op het platform op wacht.</p>
+    </article>
+    <article>
+      <%= screen_image_tag "confirm.png", alt: "Het toestemmingsverzoek op het scherm" %>
+      <h3><%= link_to_page "phone", label_type: :nav %></h3>
+      <p>Zie verkeer in je navigatie-app. Gebruik Briefing om instellingen te wijzigen of skyBlip bij te werken.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band">
+  <h2 class="section-title">Hoe het werkt</h2>
+  <div class="guide-cards">
+    <article>
+      <%= render "shared/second", compact: true %>
+      <h3><%= link_to_page "radio" %></h3>
+      <p>Eén enkele radio gebruikt vier tijdsloten per seconde. Binnen één tijdslot ontvangt hij signalen van twee systemen.</p>
+    </article>
+    <article>
+      <%= render "shared/cycle", compact: true %>
+      <h3><%= link_to_page "timing" %></h3>
+      <p>Het serienummer bepaalt welke seconden in een cyclus van 20&nbsp;s worden gebruikt. Het kanaal hangt af van een even of oneven seconde. Elke seconde kiest een nieuwe loting de milliseconde.</p>
+    </article>
+    <article>
+      <%= render "shared/flight_state", compact: true %>
+      <h3><%= link_to_page "gps" %></h3>
+      <p>De positiefix moet stabiliseren en voor 450&nbsp;ms binnenkomen. Een puls markeert het begin van elke seconde. Go bepaalt alleen aan de hand van de grondsnelheid of hij vliegt.</p>
+    </article>
+    <article>
+      <%= render "shared/advisory_ring", compact: true %>
+      <h3><%= link_to_page "traffic" %></h3>
+      <p>Go geeft verkeerswaarschuwingen binnen één ring van 3&nbsp;km en 300&nbsp;m. Op de grond geeft hij geen waarschuwingen en een doel verdwijnt na zes gemiste meldingen. De handleiding behandelt ook formatievliegen.</p>
+    </article>
+  </div>
+  <p class="signature">Nog vragen? Vind onze antwoorden aan piloten op forums en onze vergelijking met andere systemen op de <%= link_to_page "blog", label_type: :nav %>.</p>
+</section>

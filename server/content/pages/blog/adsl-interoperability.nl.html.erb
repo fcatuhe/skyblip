@@ -1,0 +1,115 @@
+---
+title: "Iedereen hoort iedereen: ADS-L richting Issue 3"
+nav_title: Richting Issue 3
+slug: blog/adsl-interoperabiliteit
+description: "Wat interoperabiliteit in de cockpit verandert, wat ADS-L Issue 3 naar verwachting brengt en het openbare werk daarachter dat je kunt toetsen."
+published_on: "2026-12-07"
+parent: blog
+updated_on: "2026-12-07"
+card_screen: pages/skyblip-go/nearby.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 7 december 2026</p>
+  <h1>Iedereen hoort iedereen</h1>
+  <p class="lede">In de cockpit betekent interoperabiliteit één ding: jij ziet het luchtvaartuig bij jou in de buurt en het ziet jou, wat jullie allebei ook aan boord hebben. Vandaag geldt dat maar deels. Issue&nbsp;3 van ADS-L moet dat dichterbij brengen, zowel voor vliegers met FLARM, OGN, FANET, PilotAware of een telefoon-app als voor wie al met ADS-L vliegt. Dit zou er voor jou veranderen, samen met het werk erachter dat je zelf kunt controleren.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vandaag</h2>
+  <h3>Twee luchtvaartuigen zien elkaar alleen als hun apparaten het eens zijn.</h3>
+  <p>Elk systeem groeide op binnen zijn eigen familie. FLARM hoort FLARM, FANET hoort FANET en PilotAware hoort PilotAware. De ADS-B van een transponder bereikt alleen ontvangers die op 1090&nbsp;MHz luisteren. Een studie van de Britse CAA, in mei 2026 samengevat door EASA en EUROCONTROL, concludeerde dat bij deze mix &ldquo;de gemiddelde kans om te detecteren en gedetecteerd te worden ongeveer, maar waarschijnlijk minder dan 50% was&rdquo;. Onze <%= link_to_page "blog/adsl-bands", label: "gids over wie wie hoort" %> laat zien waar de gaten op de ADS-L-banden zitten.</p>
+  <p>De Zwitserse FOCA vat het doel van haar FASST-CH-programma in één zin samen: &ldquo;elk apparaat waarschuwt de vlieger voor al het omringende verkeer.&rdquo; Zij verwacht dat te bereiken door &ldquo;over te stappen op een minimale set open standaarden via software-updates op bestaande apparatuur of met nieuwe apparatuur&rdquo;: ADS-B op 1090&nbsp;MHz en ADS-L op 868&nbsp;MHz. Vliegers houden de apparaten waarmee ze al vliegen.</p>
+</section>
+
+<section>
+  <h2 class="kicker">In de cockpit</h2>
+  <h3>Wat interoperabiliteit voor jou zou veranderen.</h3>
+  <ul>
+    <li><strong>Het zweefvliegtuig dat jij ziet, kan jou ook zien.</strong> Een Go toont vandaag al FLARM-zweefvliegtuigen, maar de meeste FLARM-apparaten met één radio horen ADS-L weinig of niet. FLARM schrijft dat Issue&nbsp;3 zich richt op lucht-lucht-interoperabiliteit: &ldquo;hoe luchtvaartuigen elkaar detecteren en botsingen voorkomen&rdquo;.</li>
+    <li><strong>Eén luchtvaartuig, één doel.</strong> Een vliegtuig met een Mode&nbsp;S-transponder dat ook ADS-L uitzendt, hoort dat onder hetzelfde ICAO-adres te doen, zodat een ontvanger die beide hoort één luchtvaartuig toont en geen twee. Issue&nbsp;2 vraagt daarom. EASA en EUROCONTROL vragen om een unieke identificatie per luchtvaartuig &ldquo;over alle kanalen&rdquo;.</li>
+    <li><strong>Een naam bij het doel.</strong> Op de frequentie hoor je &ldquo;F-JABC, downwind&rdquo;. Een scherm dat dezelfde roepnaam bij het doel toont, laat meteen zien waar je moet kijken. Issue&nbsp;2 heeft daar nog geen veld voor. Issue&nbsp;3 krijgt dat naar verwachting wel.</li>
+    <li><strong>Een apparaat dat meldt wat het hoort.</strong> Sinds Issue&nbsp;2 zendt een ADS-L-apparaat zijn eigen mogelijkheden uit in een Statusbericht. Issue&nbsp;3 voegt daar naar verwachting een label aan toe, zodat je vóór aankoop weet wat een apparaat zendt en ontvangt.</li>
+    <li><strong>Verkeer op de kaart die je al gebruikt.</strong> EASA verwacht ADS-L-verkeer op bewegende kaarten. Vandaag bereikt het die apps in het formaat van FLARM, waarbij onderweg velden verloren gaan.</li>
+    <li><strong>Grondstations waar directe radio tekortschiet.</strong> Een station kan ADS-B, ADS-L, Mode&nbsp;S, FLARM en FANET ontvangen, dat alles weer als één ADS-L-uplink omhoogsturen en delen met OGN, PilotAware, SafeSky en andere netwerken. EASA en EUROCONTROL constateren de &ldquo;sterke voorkeur&rdquo; van de gemeenschap voor directe lucht-luchtverbindingen, met grondstations als aanvulling in lokale gebieden of tijdens de overstap naar de gedeelde standaard. Ons <%= link_to_page "blog/ground-to-air", label: "artikel over grond-lucht" %> legt uit wat een station toevoegt en waar de grenzen liggen.</li>
+  </ul>
+  <%= render "shared/radio_or_network" %>
+</section>
+
+<section>
+  <h2 class="kicker">Issue&nbsp;3</h2>
+  <h3>Eerste concept verwacht begin 2027, nog niet openbaar.</h3>
+  <p>EASA publiceerde Issue&nbsp;2 op 1 december 2025. FLARM schrijft dat Issue&nbsp;3 &ldquo;momenteel in ontwikkeling is&rdquo;. Een openbaar concept of een datum van EASA hebben we niet gevonden. Ons <%= link_to_page "blog/adsl-status-2026-12", label: "overzicht van december" %> somt de verwachte wijzigingen op met hun bron. Een eerste concept bereikt naar verwachting begin 2027 de fabrikanten, gevolgd door enkele maanden evaluatie. Verscheidene van die wijzigingen zijn niet achterwaarts compatibel met Issue&nbsp;2, dus elk apparaat, inclusief de Go, zal nieuwe firmware nodig hebben.</p>
+  <p>Voor een vlieger wegen twee verwachte wijzigingen het zwaarst. Een gedeeld tijdschema zou apparaten met één radio, van welke fabrikant ook, elkaar in de lucht laten horen. Een syncwoord op de M-band dat dichter bij dat van FLARM ligt, zou ook oudere FLARM-radio&rsquo;s ADS-L laten ontvangen. Samen vormen ze het doel van Issue&nbsp;3 in het lucht-luchtschema hierboven.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Het werk erachter</h2>
+  <h3>Vijf stukken werk die je zelf kunt controleren.</h3>
+  <p>Een gedeelde standaard werkt alleen als elke fabrikant hem op dezelfde manier leest. Dit zijn de onderdelen van het werk van skyBlip die daarop betrekking hebben. Elk onderdeel is openbaar.</p>
+  <ul>
+    <li><strong>Een adres dat geen andere fabrikant gebruikt.</strong> Op 5 oktober 2026 wees het ADS-L-register skyBlip AMT-invoer 58, fabrikantenpagina 49 en voorvoegsel 0 toe. Elke Go krijgt bij activering een eigen serienummer onder dat voorvoegsel, zodat zijn adres nooit bij een apparaat van een andere fabrikant hoort. Vult de vlieger het ICAO-adres van het luchtvaartuig in, dan zendt de Go in plaats daarvan onder dat adres uit. Zie de <%= link_to_page "easa/ads-l/registry", label: "registerpagina" %>.</li>
+    <li><strong>Vragen waar Issue&nbsp;2 op twee manieren te lezen is.</strong> We stuurden EASA op 25 november 2026 elf vragen en publiceren ze allemaal met hun status. Sommige bepalen of apparaten van verschillende fabrikanten elkaar begrijpen. SB-Q1 vraagt welke byte van het adres het fabrikantenvoorvoegsel bevat: als twee fabrikanten dat anders lezen, kunnen twee luchtvaartuigen een adres delen. SB-Q4 en SB-Q5 gaan over de timing en kanaalwisseling waarop ontvangers met één radio steunen. SB-Q10 vraagt welke buren meetellen wanneer een apparaat kiest welke versie het uitzendt. Ons <%= link_to_page "blog/adsl-bands", label: "timingvoorstel" %> vraagt elk ADS-L-apparaat op het ritme van FLARM te zenden. Zie de <%= link_to_page "easa/ads-l/questions", label: "vragenpagina" %>.</li>
+    <li><strong>Een test voor elke clausule.</strong> Het <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-conformance.md">testrapport</a> voor implementatie 0.8.1 loopt alle 80 clausulekoppen van Issue&nbsp;2 langs: 210 gevallen slagen en 20 worden overgeslagen, elk met reden. De ADS-L-component bouwt en slaagt zelfstandig voor zijn tests, onder de MIT-licentie, zodat een andere fabrikant hem met tests en al kan overnemen. De <%= link_to_page "easa/ads-l/conformity", label: "concept-conformiteitsverklaring" %> is niet ondertekend. Ze vermeldt wat nog niet gemeten is, zoals het uitgangsvermogen van een exemplaar.</li>
+    <li><strong>Een koppeling naar je scherm.</strong> Op 13 november 2026 dienden we bij EASA en het ADS-L-bestuursorgaan een voorstel in voor een familie NMEA-zinnen. Die zou ADS-L-verkeer met eigen velden naar navigatie-apps brengen, inclusief de roepnaam, in plaats van het te vertalen naar FLARM. Een scherm dat er niet om vraagt, behoudt de huidige uitvoer. Nog geen enkel apparaat zendt het uit. Zie het <%= link_to_page "easa/ads-l/nmea", label: "NMEA-voorstel" %>.</li>
+    <li><strong>De vraag rond de roepnaam.</strong> We vroegen het register op 20 september 2026 waar een roepnaam thuishoort. Tijdens een overleg met FLARM en EASA op 2 oktober vertelde EASA ons mondeling dat Issue&nbsp;3 er een krijgt. Daar is geen schriftelijke bron voor. Tot die tijd zendt de Go zijn roepnaam uit in een recordformaat dat de OGN-Tracker al gebruikt, direct na het tijdslot waarin ADS-L zendt. Dat is een bewuste afwijking van Issue&nbsp;2, en de Go laat die vallen zodra het veld van Issue&nbsp;3 er is. Zie de <%= link_to_page "easa/ads-l/callsign", label: "roepnaampagina" %>.</li>
+  </ul>
+  <p>Zodra Issue&nbsp;3 verschijnt, lezen we die op dezelfde manier: een test voor elke clausule, een openbaar rapport en een conceptverklaring die de leemtes noemt. Tot dan wordt de Go er alvast op uitgelijnd.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wat je kunt doen</h2>
+  <h3>Help elke vlieger elke andere vlieger te horen.</h3>
+  <ul>
+    <li><strong>Vliegers:</strong> vraag bij een apparaat altijd naar beide kanten. Wat zendt het uit, wat ontvangt het en op welke band?</li>
+    <li><strong>Apparaatbouwers:</strong> neem de ADS-L-component en zijn tests over, of leg jouw lezing van Issue&nbsp;2 naast onze vragen. Meld in een <a href="https://github.com/fcatuhe/skyblip/issues">GitHub-issue</a> waar je een clausule anders leest.</li>
+    <li><strong>Makers van navigatie-apps:</strong> lees het NMEA-voorstel en laat ons weten wat jouw scherm nog mist.</li>
+    <li><strong>Beheerders van grondstations:</strong> de FOCA somt op wat een station moet ontvangen en verzenden, van FANET tot ADS-B.</li>
+  </ul>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA en EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case</a>, mei 2026.
+      <span class="support">De bevinding van de Britse CAA over de kans om te detecteren en gedetecteerd te worden (bijlage C), de voorkeur voor directe lucht-luchtverbindingen en een unieke identificatie per luchtvaartuig over alle kanalen (sectie 9).</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/newsroom-and-events/news/be-seen-and-be-aware-publication-new-technical-specification-ads-l-4">Publication of ADS-L 4 SRD860 Issue&nbsp;2</a>, 1 december 2025, en <a href="https://www.easa.europa.eu/en/the-agency/faqs/automatic-dependent-surveillance-light-ads-l">ADS-L FAQ</a>, geraadpleegd op 7 december 2026.
+      <span class="support">Apparaten die hun eigen mogelijkheden uitzenden, grond-lucht-heruitzending en ADS-L-verkeer verwacht op bewegende kaarten.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue&nbsp;2.
+      <span class="support">F.2.2 over het fabrikantenvoorvoegsel, F.2.3 over het ICAO-adres, C.5 over de tijdslots, G.1 en G.2 zonder roepnaamveld.</span>
+    </li>
+    <li>
+      <strong>FLARM</strong> &middot; <a href="https://www.flarm.com/en/general-aviation/electronic-conspicuity-and-ads-l/">ADS-L and FASST-CH</a>, geraadpleegd op 7 december 2026.
+      <span class="support">Issue&nbsp;3 in ontwikkeling en de focus ervan, en beperkte ADS-L-ontvangst op apparaten met één radio.</span>
+    </li>
+    <li>
+      <strong>Zwitserse FOCA</strong> &middot; <a href="https://www.bazl.admin.ch/en/fasst-faq-en">FASST-CH FAQ</a>, <a href="https://www.bazl.admin.ch/en/technology-recommendation">technology recommendation</a> en <a href="https://www.bazl.admin.ch/en/fasst-ground-stations-en">ground stations</a>, geraadpleegd op 7 december 2026.
+      <span class="support">Het doel dat elk apparaat waarschuwt voor al het omringende verkeer, open standaarden bereikt via software-updates en grondstations die elk systeem ontvangen en het verkeer delen met OGN, PilotAware, SafeSky en anderen.</span>
+    </li>
+    <li>
+      <strong>Open Glider Network</strong> &middot; <a href="https://wiki.glidernet.org/ads-l">ADS-L</a>, geraadpleegd op 7 december 2026.
+      <span class="support">Interoperabiliteit als gedeeld positiebericht, en OGN-ontvangers die ADS-L en OGN decoderen naar dezelfde verkeersmeldingen.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "easa/ads-l/registry", label: "Register" %>, <%= link_to_page "easa/ads-l/questions", label: "vragen aan EASA" %>, <%= link_to_page "easa/ads-l/conformity", label: "conceptverklaring" %>, <%= link_to_page "easa/ads-l/nmea", label: "NMEA-voorstel" %>, <%= link_to_page "easa/ads-l/callsign", label: "roepnaam" %> en <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-conformance.md">ADS-L-testrapport</a>.
+      <span class="support">Het adresbereik, de open vragen, de clausulegewijze tests en hun leemtes, de schermkoppeling en het voorlopige roepnaamrecord.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/adsl-status-2026-12", label: "Waar ADS-L staat in december 2026" %>.
+      <span class="support">De verwachte wijzigingen in Issue&nbsp;3 en hun planning, met bronvermelding.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

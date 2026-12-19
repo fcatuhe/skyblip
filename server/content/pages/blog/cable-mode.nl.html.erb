@@ -1,0 +1,84 @@
+---
+title: "Schakel je skyBlip Go in met de hoofdschakelaar"
+nav_title: Kabelmodus
+slug: blog/kabelmodus
+description: "Kabelmodus zit in firmware 0.8.1. De Go start via USB achter de hoofdschakelaar en schakelt vijf minuten na uitschakelen op de grond vanzelf uit."
+published_on: "2026-11-25"
+parent: blog
+updated_on: "2026-11-25"
+card_screen: pages/skyblip-go/cable-off.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 november 2026</p>
+  <h1>Hoofdschakelaar aan, Go aan.</h1>
+  <p class="lede">Laat een skyBlip Go in het vliegtuig liggen, met de accu erin en de kabel aangesloten op een USB-poort achter de hoofdschakelaar. In kabelmodus start de Go met de hoofdschakelaar en schakelt hij zichzelf vijf minuten nadat je die op de grond uitzet weer uit. Stel hem één keer in. Wie daarna vliegt, hoeft geen extra schakelaar aan te raken. Firmware 0.8.1 voegt kabelmodus toe. De update staat klaar in Briefing.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Het verzoek van Pilot und Flugzeug</h2>
+  <h3>Laat de ADS-L-zender in het vliegtuig.</h3>
+  <p>Sebastian G. wilde een kleine, goedkope ADS-L-zender die in elk vliegtuig aangesloten kon blijven, wie er ook vloog. Norbert Rading vroeg of hij de accu uit de T-Echo kon halen, de hardware die de Go gebruikt. <a href="https://www.pilotundflugzeug.de/forum/avionik/2026,11,25,00,5814566">François zette beide opties uiteen</a>. Wij kozen ervoor de accu erin te laten.</p>
+  <p><a href="https://www.pilotundflugzeug.de/forum/avionik/2026,11,25,09,0254359">Markus S. vroeg om de hoofdschakelaar het werk te laten doen</a>, zonder extra punt op de checklist. Hij stelde ongeveer drie minuten voor vóór uitschakelen, om ruimte te laten voor meerdere startpogingen van de motor. Wij kozen voor vijf.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Eén keer instellen</h2>
+  <h3>Gebruik een USB-poort die meeschakelt met de hoofdschakelaar.</h3>
+  <ol>
+    <li><strong>Update naar 0.8.1.</strong> Verbind de Go via Bluetooth in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> met Chrome of Edge. Bevestig de update op de Go. Begin je met een nieuw apparaat, volg dan de <%= link_to_page "install", label: "installatiegids" %>. Een update vanaf 0.8.0 behoudt je instellingen en start in <span class="mono">BUTTON</span>.</li>
+    <li><strong>Stel vliegtuigtype en roepnaam in.</strong> Gebruik Briefing of het <%= link_to_page "go-first-steps", label: "menu op de Go", anchor: "type" %>. Zendt het vliegtuig Mode&nbsp;S of ADS-B uit, vul dan eenmalig het ICAO-adres van de transponder in via Briefing. ADS-L hoort hetzelfde adres te gebruiken zodat ontvangers weten dat beide signalen bij één luchtvaartuig horen. Geef elk zo&rsquo;n vliegtuig zijn eigen Go.</li>
+    <li><strong>Plaats de Go met de antenne omhoog.</strong> Geef hem vrij zicht op de hemel. De <%= link_to_page "mount", label: "montagegids" %> laat zien waar hij kan zitten. Laat de accu erin en sluit de USB-C-kabel aan. Blijft de poort onder spanning staan wanneer de hoofdschakelaar uit is, dan blijft de Go aan.</li>
+    <li><strong>Zet <span class="mono">POWER</span> op <span class="mono">CABLE</span> op de Go.</strong> Druk vanaf de radar op de zijknop om <span class="mono">SETTINGS</span> te openen. Tik met het bovenste vlak naar <span class="mono">SETUP</span>, de onderste regel, en druk op de knop. Tik omlaag naar <span class="mono">POWER</span>, de onderste regel daar. Druk één keer op de knop om <span class="mono">BUTTON</span> te veranderen in <span class="mono">CABLE</span>. De Go slaat die instelling op. Je kunt het ook instellen in Briefing, onder Setup.</li>
+  </ol>
+  <figure class="shot">
+    <%= screen_image_tag "menu-setup.png", alt: "SETUP met de onderste regel geselecteerd: POWER staat op BUTTON" %>
+    <figcaption>Druk één keer op deze regel om <span class="mono">CABLE</span> te kiezen.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="kicker">Op een vliegdag</h2>
+  <h3>De vlieger kijkt niet meer naar de Go om.</h3>
+  <p>Zet de hoofdschakelaar aan zoals altijd. De Go start met één groene puls van 400&nbsp;ms. Op een Go+ voel je die ook. <a href="https://www.pilotundflugzeug.de/forum/avionik/2026,11,23,13,5147585">Markus S. vroeg ook om een bedrijfslampje</a>. Bij normaal gebruik knippert de LED elke drie seconden. Blauw betekent dat de Go draait maar nog geen positie heeft. Groen betekent dat hij draait en een positie heeft om uit te zenden.</p>
+  <p>Met USB-voeding aan haalt een elektronische schakelaar de accu uit het voedingscircuit van de Go. De Go draait op USB terwijl de laadchip de accu vol houdt. De accu neemt het over als de USB-spanning tijdens het starten inzakt. Zonder accu zou zo&rsquo;n spanningsdip de Go opnieuw opstarten. De accu verwijderen kan bovendien de CE-conformiteit van het apparaat laten vervallen.</p>
+  <p>De vertraging van vijf minuten vangt langere onderbrekingen op, zoals de hoofdschakelaar uitzetten om de startmotor te laten afkoelen. Rotax schrijft bij de 912 twee minuten afkoelen voor na tien seconden starten. Lycoming schrijft vijf minuten tussen startpogingen voor bij de IO-320. We hebben het opstarten via de kabel getest op een Go+ op de werkbank. De spanningsdip op de 5&nbsp;V-lijn tijdens het starten hebben we nog niet gemeten.</p>
+  <p>Valt de USB-voeding in de lucht weg, dan blijft de Go op zijn accu draaien. Kabelmodus start het aftellen naar uitschakeling pas wanneer het vliegtuig aan de grond staat. Zet na het parkeren de hoofdschakelaar uit zoals altijd. De radarring toont <span class="mono">OFF IN</span> boven <span class="mono">5 MIN</span> en telt af. Komt de voeding eerder terug, dan verdwijnt het aftellen en blijft de Go aan. Anders geeft hij drie korte rode pulsen en schakelt hij uit. Je hoeft er niet op te wachten.</p>
+  <figure class="shot">
+    <%= screen_image_tag "cable-off.png", alt: "De radarring toont OFF IN boven 4 MIN nadat de USB-voeding op de grond is weggevallen" %>
+    <figcaption>Tijdens het aftellen draait de Go op zijn accu.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="kicker">Handmatige bediening en grenzen</h2>
+  <h3>De Go blijft draagbaar.</h3>
+  <p>Om hem zonder USB-voeding te starten, druk je op <span class="mono">RESET</span>, de bovenste knop aan de linkerkant. De hoofdknop wekt hem in kabelmodus niet. Houd die knop twee seconden ingedrukt om de Go uit te schakelen, ook als de kabel aangesloten is. Hij blijft uit tot de USB-voeding opnieuw inschakelt of tot je op <span class="mono">RESET</span> drukt.</p>
+  <p>Een Go die in de bestaande USB-poort van het vliegtuig zit, blijft een draagbaar apparaat. Wij leveren niet de verklaringen die <%= link_to_page "blog/pocket-or-installed", label: "CS-SC057a" %> vereist, dus een Go kan vandaag niet onder die CS-STAN-standaardwijziging worden ingebouwd.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, november 2026.
+      <span class="support">De verzoeken om USB-voeding, automatisch opstarten en een bedrijfslampje.</span>
+    </li>
+    <li>
+      <strong>skyBlip-firmware</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/pull/522">Cable mode</a> en <a href="https://github.com/fcatuhe/skyblip/issues/488">USB power and the battery</a>.
+      <span class="support">De reden voor de vertraging van vijf minuten, de werkbanktests en hoe USB- en accuvoeding worden omgeschakeld.</span>
+    </li>
+    <li>
+      <strong>skyBlip-gidsen</strong> &middot; <%= link_to_page "power", label: "Voeding en opladen", anchor: "cable-mode" %> en <%= link_to_page "go-first-steps", label: "Wat het lampje betekent", anchor: "light" %>.
+      <span class="support">De voedingsbediening en wat de Go toont bij opstarten, gebruik en uitschakelen.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

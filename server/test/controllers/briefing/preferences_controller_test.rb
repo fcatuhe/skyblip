@@ -12,7 +12,7 @@ class Briefing::PreferencesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "before any choice the app speaks the browser's language, and a choice wins over it" do
-    get briefing_root_path, headers: { "Accept-Language" => "nl-NL,fr-FR;q=0.8,en;q=0.5" }
+    get briefing_root_path, headers: { "Accept-Language" => "pt-PT,fr-FR;q=0.8,en;q=0.5" }
     assert_select "html[lang=fr]"
 
     cookies[:locale] = "en"

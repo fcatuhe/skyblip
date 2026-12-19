@@ -1,0 +1,111 @@
+---
+title: "Pierwsze kroki ze skyBlip Go: przyciski, diody i lot"
+nav_title: "Go: pierwsze kroki"
+slug: go-pierwsze-kroki
+description: "Włącz Go, sprawdź pozycję GPS i naucz się czytać radar. Wybierz typ statku powietrznego i ustaw swój znak wywoławczy."
+parent: guides
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Włącz Go i poznaj jego obsługę.</h1>
+  <p class="lede">Naciśnij przycisk, aby włączyć skyBlip Go. Przytrzymaj go przez dwie sekundy, aby go wyłączyć. Pole dotykowe przełącza ekrany i wycisza alarmy.</p>
+</section>
+
+<section>
+  <h2 class="kicker">W dłoni</h2>
+
+  <div class="feature">
+    <div>
+      <h3 id="controls">Znajdź pole dotykowe, <span class="highlight">a potem przycisk</span>.</h3>
+      <p>Pole dotykowe znajduje się na górnej krawędzi. Po lewej stronie przycisk jest dolnym z dwóch elementów sterujących. Nad nim jest RESET. Port USB-C znajduje się po prawej stronie. Obok ekranu umieszczono dwie diody: diodę skyBlip świecącą na czerwono, zielono lub niebiesko oraz czerwoną diodę ładowarki.</p>
+      <p>Ekran e-papierowy utrzymuje obraz bez zasilania. Logo oznacza, że Go jest wyłączony.</p>
+    </div>
+    <%= render "shared/device", device: :go, id: "go-parts", label: "skyBlip Go z zaznaczonym polem dotykowym, przyciskiem, przyciskiem RESET, diodami i portem USB-C", marks: { pad: t("devices.pad"), button: t("devices.button"), reset: t("devices.reset"), lights: t("devices.lights"), usb: t("devices.usb") } %>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Czynność</th><th>Działanie</th></tr></thead>
+      <tbody>
+        <tr><th>Krótkie dotknięcie pola</th><td>Otwiera następny ekran. Przy prośbie o potwierdzenie odrzuca ją: to ekranowy przycisk CANCEL.</td></tr>
+        <tr><th>Przytrzymanie pola, 1&nbsp;s</th><td>Wycisza aktywny alarm. Gdy nie ma alarmu, wraca do radaru.</td></tr>
+        <tr><th>Naciśnięcie przycisku</th><td>Przy ustawieniu <span class="mono">POWER BUTTON</span> (domyślnym) włącza wyłączony Go na ekranie radaru. Na ekranie otwiera menu. W menu zmienia wybraną wartość. Przy prośbie o potwierdzenie akceptuje ją.</td></tr>
+        <tr><th>Przytrzymanie przycisku, 2&nbsp;s</th><td>Wyłącza urządzenie. Logo pozostaje na ekranie.</td></tr>
+        <tr><th>To samo przytrzymanie z palcem na polu</th><td>Wyłącza z pustym ekranem do przechowywania. Obraz pozostawiony na całą zimę zostawia cień.</td></tr>
+        <tr><th>Przytrzymanie przycisku i podłączenie ładowarki</th><td>Przy <span class="mono">POWER BUTTON</span> (domyślnym) uruchamia urządzenie i ładuje akumulator. Samo podłączenie tylko ładuje wyłączone urządzenie.</td></tr>
+        <tr><th><span class="mono">POWER CABLE</span></th><td>Zasilanie statku powietrznego włącza Go. Na ziemi Go wyłącza się po pięciu minutach bez zasilania USB. Aby uruchomić go bez zasilania pokładowego, naciśnij <span class="mono">RESET</span> zamiast przycisku. Zobacz, <%= link_to_page "power", label: "jak działa tryb kablowy", anchor: "cable-mode" %>.</td></tr>
+        <tr><th>Naciśnięcie RESET</th><td>Uruchamia Go ponownie.</td></tr>
+        <tr><th>Dwukrotne naciśnięcie RESET w pół sekundy</th><td>Otwiera dysk USB TECHOBOOT do instalacji skyBlip. Briefing prosi o to tylko wtedy, gdy nie może sam uruchomić Go ponownie.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="light">Odczytaj kolor <span class="highlight">i rytm</span>.</h3>
+      <p>Dioda skyBlip miga, aby oszczędzać akumulator. Pozycja jest znana, gdy odbiornik satelitarny ustali, gdzie się znajdujesz.</p>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Dioda</th><th>Znaczenie</th></tr></thead>
+      <tbody>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Zielony, co 3&nbsp;s</th><td>Działa, pozycja ustalona.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Niebieski, co 3&nbsp;s</th><td>Działa, brak jeszcze pozycji.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Dwa mignięcia co 3&nbsp;s</th><td>Trwa nagrywanie diagnostyczne uruchomione z Briefing. Kolor nadal wskazuje stan pozycji.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Czerwony, szybkie migotanie</th><td>Aktywny alarm ruchowy.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Czerwony, co 3&nbsp;s</th><td>Niski poziom akumulatora.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Czerwony, co 600&nbsp;ms</th><td>Krytyczny poziom akumulatora. Wyląduj i naładuj.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Trzy czerwone mignięcia co 3&nbsp;s</th><td>W trybie kablowym na ziemi zanikło zasilanie USB. Go wyłączy się w ciągu pięciu minut, jeśli zasilanie nie wróci.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Jeden zielony impuls, 400&nbsp;ms</th><td>Urządzenie właśnie się włączyło. W skyBlip Go+ poczujesz też wibrację.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Trzy krótkie czerwone impulsy</th><td>Wyłączanie. W Go+ poczujesz je także jako wibracje.</td></tr>
+        <tr><th>Zgaszona</th><td>Wyłączony.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Osobna czerwona dioda ładowarki świeci w trakcie ładowania i gaśnie po pełnym naładowaniu akumulatora. Miga, jeśli brakuje akumulatora lub jest uszkodzony.</p>
+</section>
+
+<section id="type" class="band band--tint">
+  <h2 class="section-title">Wybierz typ statku powietrznego</h2>
+  <p>Wybierz typ statku powietrznego i znak wywoławczy podczas instalacji lub ustaw je później. W <%= link_to "Briefing", briefing_root_path %> otwórz stronę swojego Go i edytuj maszynę w sekcji statków powietrznych. Na Go naciśnij przycisk z ekranu radaru, dotknij pola do <code>AIRCRAFT</code> i naciśnij ponownie, a następnie wybierz <code>EDIT</code> na statku oznaczonym gwiazdką. <code>TYPE</code> ustawia typ statku powietrznego. <code>CALLSIGN</code> ustawia <%= link_to_page "controls", label: "Twój znak wywoławczy", anchor: "callsign" %>.</p>
+  <p>Znak wywoławczy widzą inni piloci obok Twojego symbolu, więc użyj nazwy słyszanej na radiu: znaków rejestracyjnych dla większości samolotów, radiowego znaku F-J... zamiast numeru identyfikacyjnego dla francuskiego ultralekkiego albo numeru zawodniczego dla szybowca, który z nim lata. Dla paralotni lub lotni wybierz krótką nazwę albo zostaw pole puste. Zmiana skrzydła nie wymaga nowego wpisu.</p>
+  <p>Jeśli latasz wieloma statkami powietrznymi, dodaj każdy z nich. Go zapamiętuje do 8 i <%= link_to_page "controls", label: "przełącza się między nimi kilkoma kliknięciami", anchor: "aircraft" %>.</p>
+  <div class="table-scroll">
+    <table class="compare">
+      <thead><tr><th scope="col">Nazwa w Briefing</th><th scope="col">Nazwa na Go</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Lekki samolot</th><td><code>LIGHT</code></td></tr>
+        <tr><th scope="row">Ciężki samolot</th><td><code>HEAVY</code></td></tr>
+        <tr><th scope="row">Lekki śmigłowiec</th><td><code>LIGHT HELI</code></td></tr>
+        <tr><th scope="row">Ciężki śmigłowiec</th><td><code>HEAVY HELI</code></td></tr>
+        <tr><th scope="row">Szybowiec</th><td><code>GLIDER</code></td></tr>
+        <tr><th scope="row">Balon</th><td><code>BALLOON</code></td></tr>
+        <tr><th scope="row">Ultralekki</th><td><code>MICROLIGHT</code></td></tr>
+        <tr><th scope="row">Paralotnia</th><td><code>PARAGLIDER</code></td></tr>
+        <tr><th scope="row">Skoczek spadochronowy</th><td><code>SKYDIVER</code></td></tr>
+        <tr><th scope="row">VTOL</th><td><code>VTOL</code></td></tr>
+        <tr><th scope="row">Wiatrakowiec</th><td><code>GYROCOPTER</code></td></tr>
+        <tr><th scope="row">Lotnia</th><td><code>HANG GLIDER</code></td></tr>
+        <tr><th scope="row">Motoparalotnia</th><td><code>PARAMOTOR</code></td></tr>
+        <tr><th scope="row">Nieznany</th><td><code>UNKNOWN</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <h2 class="section-title">Przed lotem</h2>
+  <p>Włącz Go na otwartej przestrzeni i poczekaj, aż dioda skyBlip zacznie migać na zielono. Oznacza to, że Go zna swoją pozycję. <%= link_to_page "radar", label: "Naucz się czytać radar" %>, a następnie <%= link_to_page "phone", label: "połącz swoją aplikację nawigacyjną" %>, jeśli z niej korzystasz. Przeczytaj <%= link_to_page "power", label: "poradnik zasilania" %>, aby poznać zasady ładowania i przechowywania.</p>
+</section>
+
+<section class="band band--tint">
+  <h2 class="section-title">Po locie</h2>
+  <p>Przytrzymaj przycisk przez dwie sekundy, aby wyłączyć Go, a następnie naładuj go przez USB-C. Logo pozostaje na ekranie. Jeśli odkładasz Go na wiele tygodni lub na całą zimę, połóż palec na polu dotykowym i przytrzymaj przycisk przez dwie sekundy: Go wyłączy się z czystym ekranem. Obraz pozostawiony tak długo zostawia trwały cień. Zobacz <%= link_to_page "power", label: "poradnik ładowania i przechowywania" %>.</p>
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,84 @@
+---
+title: "Włączaj skyBlip Go razem z wyłącznikiem głównym"
+nav_title: Tryb kablowy
+slug: blog/tryb-kablowy
+description: "Tryb kablowy jest w wersji 0.8.1. Go uruchamia się z zasilania USB po włączeniu Master i wyłącza 5 minut po odcięciu zasilania na ziemi."
+published_on: "2026-11-25"
+parent: blog
+updated_on: "2026-11-25"
+card_screen: pages/skyblip-go/cable-off.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 listopada 2026</p>
+  <h1>Master włączony, Go włączony.</h1>
+  <p class="lede">Zostaw skyBlip Go w samolocie z włożoną baterią i kablem podłączonym do gniazda USB zasilanego przez wyłącznik główny (Master). W trybie kablowym Go uruchamia się razem z Masterem i samo wyłącza pięć minut po wyłączeniu Mastera na ziemi. Ustaw to raz. Kolejny pilot nie musi dotykać żadnego dodatkowego przycisku. Oprogramowanie 0.8.1 dodaje tryb kablowy. Aktualizacja jest dostępna w Briefing.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Prośba z Pilot und Flugzeug</h2>
+  <h3>Zostaw nadajnik ADS-L na stałe w samolocie.</h3>
+  <p>Sebastian G. chciał małego, niedrogiego nadajnika ADS-L, który mógłby pozostać podłączony w każdym samolocie, niezależnie od tego, kto nim leci. Norbert Rading zapytał, czy może wyjąć baterię z T-Echo, czyli sprzętu, na którym działa Go. <a href="https://www.pilotundflugzeug.de/forum/avionik/2026,11,25,00,5814566">François opisał oba warianty</a>. Postanowiliśmy zostawić baterię w środku.</p>
+  <p><a href="https://www.pilotundflugzeug.de/forum/avionik/2026,11,25,09,0254359">Markus S. poprosił, żeby całą robotę robił wyłącznik główny</a>, bez dodatkowego punktu na liście kontrolnej. Zasugerował około trzech minut przed wyłączeniem, aby wystarczyło na kilka prób rozruchu silnika. Wybraliśmy pięć.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Ustaw raz</h2>
+  <h3>Użyj gniazda USB odcinanego przez wyłącznik główny.</h3>
+  <ol>
+    <li><strong>Zaktualizuj do wersji 0.8.1.</strong> Połącz Go przez Bluetooth w <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> z przeglądarki Chrome lub Edge. Potwierdź aktualizację na Go. Jeśli zaczynasz od nowego urządzenia, postępuj zgodnie z <%= link_to_page "install", label: "przewodnikiem instalacji" %>. Aktualizacja z 0.8.0 zachowuje Twoje ustawienia i uruchamia się w trybie <span class="mono">BUTTON</span>.</li>
+    <li><strong>Ustaw typ statku powietrznego i znak wywoławczy.</strong> Skorzystaj z Briefing albo z <%= link_to_page "go-first-steps", label: "menu w Go", anchor: "type" %>. Jeśli samolot nadaje Mode&nbsp;S lub ADS-B, wpisz raz w Briefing adres ICAO jego transpondera. ADS-L powinno używać tego samego adresu, aby odbiorniki wiedziały, że oba sygnały pochodzą z jednego samolotu. Każdemu takiemu samolotowi przydziel własne Go.</li>
+    <li><strong>Zamontuj Go anteną do góry.</strong> Zapewnij mu czysty widok na niebo. <%= link_to_page "mount", label: "Przewodnik montażu" %> pokazuje, gdzie można je umieścić. Zostaw baterię w środku i podłącz przewód USB-C. Jeśli gniazdo pozostaje pod napięciem po wyłączeniu Mastera, Go pozostanie włączone.</li>
+    <li><strong>Ustaw <span class="mono">POWER</span> na <span class="mono">CABLE</span> w Go.</strong> Z ekranu radaru naciśnij boczny przycisk, aby otworzyć <span class="mono">SETTINGS</span>. Dotknij górnego pola dotykowego, by przejść do <span class="mono">SETUP</span> (ostatni wiersz), i naciśnij przycisk. Przejdź w dół do <span class="mono">POWER</span>, ostatniego wiersza. Naciśnij przycisk raz, aby zmienić <span class="mono">BUTTON</span> na <span class="mono">CABLE</span>. Go zapisuje to ustawienie. Możesz też ustawić je w Briefing w zakładce Setup.</li>
+  </ol>
+  <figure class="shot">
+    <%= screen_image_tag "menu-setup.png", alt: "Menu SETUP z zaznaczonym ostatnim wierszem: POWER ustawione na BUTTON" %>
+    <figcaption>Naciśnij raz na tym wierszu, aby wybrać <span class="mono">CABLE</span>.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="kicker">W dniu lotu</h2>
+  <h3>Pilot w ogóle nie dotyka Go.</h3>
+  <p>Włącz wyłącznik główny jak zwykle. Go uruchamia się jednym zielonym błyskiem trwającym 400&nbsp;ms. W Go+ poczujesz to również wibracją. <a href="https://www.pilotundflugzeug.de/forum/avionik/2026,11,23,13,5147585">Markus S. poprosił też o kontrolkę pracy</a>. Podczas normalnej pracy dioda mruga co trzy sekundy. Niebieski oznacza, że Go działa, ale nie ma jeszcze pozycji. Zielony oznacza, że działa i ma pozycję do nadawania.</p>
+  <p>Przy włączonym zasilaniu USB przełącznik elektroniczny odłącza baterię z obwodu zasilającego Go. Go pracuje z USB, a układ ładowania utrzymuje baterię naładowaną. Bateria przejmuje zasilanie, jeśli napięcie USB przysiądzie przy kręceniu rozrusznikiem. Bez niej taki spadek zrestartowałby Go. Wyjęcie baterii mogłoby też unieważnić zgodność CE urządzenia.</p>
+  <p>Pięciominutowe opóźnienie pokrywa dłuższe przerwy, takie jak wyłączenie Mastera, by rozrusznik ostygł. Rotax wymaga dwóch minut chłodzenia po dziesięciu sekundach kręcenia w silniku 912. Lycoming zaleca pięć minut między próbami w IO-320. Sprawdziliśmy start z kabla na Go+ na stole pomiarowym. Nie mierzyliśmy jeszcze spadku napięcia na szynie 5&nbsp;V podczas rozruchu.</p>
+  <p>Jeśli zasilanie USB zniknie w locie, Go działa dalej na baterii. Tryb kablowy nie uruchamia odliczania do wyłączenia, dopóki statek powietrzny nie znajdzie się na ziemi. Po zaparkowaniu wyłącz Master jak zwykle. Pierścień radaru wyświetli <span class="mono">OFF IN</span> nad <span class="mono">5 MIN</span> i zacznie odliczać. Jeśli zasilanie wróci wcześniej, odliczanie znika i Go działa dalej. W przeciwnym razie daje trzy krótkie czerwone błyski i się wyłącza. Nie musisz na to czekać.</p>
+  <figure class="shot">
+    <%= screen_image_tag "cable-off.png", alt: "Pierścień radaru pokazuje OFF IN nad 4 MIN po zaniku zasilania USB na ziemi" %>
+    <figcaption>Podczas odliczania Go pracuje na baterii.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="kicker">Sterowanie ręczne i ograniczenia</h2>
+  <h3>Go pozostaje urządzeniem przenośnym.</h3>
+  <p>Aby uruchomić je bez zasilania USB, naciśnij <span class="mono">RESET</span>, górny przycisk po lewej stronie. Główny przycisk nie wybudza go w trybie kablowym. Przytrzymaj ten przycisk przez dwie sekundy, aby wyłączyć Go, nawet przy podłączonym kablu. Pozostanie wyłączone do następnego pojawienia się zasilania USB albo naciśnięcia <span class="mono">RESET</span>.</p>
+  <p>Go podłączone do istniejącego gniazda USB w samolocie pozostaje urządzeniem przenośnym. Nie dostarczamy deklaracji wymaganych przez <%= link_to_page "blog/pocket-or-installed", label: "CS-SC057a" %>, więc Go nie może dziś zostać zabudowane na stałe w ramach tej zmiany standardowej CS-STAN.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, listopad 2026.
+      <span class="support">Prośby o zasilanie z USB, automatyczne uruchamianie i kontrolkę pracy.</span>
+    </li>
+    <li>
+      <strong>Oprogramowanie skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/pull/522">Cable mode</a> oraz <a href="https://github.com/fcatuhe/skyblip/issues/488">USB power and the battery</a>.
+      <span class="support">Uzasadnienie pięciominutowego opóźnienia, testy na stole i sposób przełączania zasilania USB i bateryjnego.</span>
+    </li>
+    <li>
+      <strong>Przewodniki skyBlip</strong> &middot; <%= link_to_page "power", label: "Zasilanie i ładowanie", anchor: "cable-mode" %> oraz <%= link_to_page "go-first-steps", label: "Co oznacza dioda", anchor: "light" %>.
+      <span class="support">Sterowanie zasilaniem i wskazania Go przy starcie, w pracy i przy wyłączaniu.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

@@ -68,7 +68,7 @@ updated_on: "2026-12-19"
   <p>Prices include delivery. Pick your country.</p>
   <fieldset class="country-tabs">
     <legend class="visually-hidden">Country</legend>
-    <%= country_tabs gb: "United Kingdom", fr: "France", de: "Germany", it: "Italy", es: "Spain" %>
+    <%= country_tabs gb: "United Kingdom", fr: "France", de: "Germany", it: "Italy", es: "Spain", se: "Sweden", nl: "Netherlands", pl: "Poland" %>
   </fieldset>
   <div class="table-scroll">
     <table class="compare offers">
@@ -76,7 +76,7 @@ updated_on: "2026-12-19"
         <tr><td></td><th scope="col">Recommended</th></tr>
       </thead>
       <tbody data-country="gb">
-        <tr data-section="go"><th scope="row">Go <span>T-Echo 868 MHz with BME280</span></th><td><%= offer_link "£52", "https://link.amazon/B02Dnj0kb" %><span class="offer-details">T-Echo Meshtastic on Amazon, free delivery on your first order.</span></td></tr>
+        <tr data-section="go"><th scope="row">Go <span>T-Echo 868 MHz with BME280</span></th><td><%= offer_link "£50", "https://link.amazon/B01TUjcCX" %><span class="offer-details">T-Echo SoftRF on Amazon, free delivery on your first order.</span></td></tr>
         <tr data-section="go-plus"><th scope="row">Go+ <span>T-Echo Plus 868 MHz with BME280</span></th><td><%= offer_link "£71", "https://link.amazon/B0g84Docp" %><span class="offer-details">T-Echo Plus white on Amazon, free delivery on your first order.</span></td></tr>
       </tbody>
       <tbody data-country="fr">
@@ -93,7 +93,19 @@ updated_on: "2026-12-19"
       </tbody>
       <tbody data-country="es">
         <tr data-section="go"><th scope="row">Go <span>T-Echo 868 MHz with BME280</span></th><td><%= offer_link "€68", "https://link.amazon/B00bnKSXW" %><span class="offer-details">T-Echo Meshtastic on Amazon, free delivery.</span></td></tr>
-        <tr><th scope="row">Go+ <span>T-Echo Plus 868 MHz with BME280</span></th><td><span class="offer-details">Amazon did not ship the T-Echo Plus to Spain on 18 November 2026. Order it from China below.</span></td></tr>
+        <tr data-section="go-plus"><th scope="row">Go+ <span>T-Echo Plus 868 MHz with BME280</span></th><td><%= offer_link "€98.50", "https://link.amazon/B00TMvcn5" %><span class="offer-details">T-Echo Plus white on Amazon, €85 + €13.50 shipping.</span></td></tr>
+      </tbody>
+      <tbody data-country="se">
+        <tr data-section="go"><th scope="row">Go <span>T-Echo 868 MHz with BME280</span></th><td><%= offer_link "738 kr", "https://link.amazon/B0aajvk4z" %><span class="offer-details">T-Echo Meshtastic on Amazon, free delivery on your first order.</span></td></tr>
+        <tr data-section="go-plus"><th scope="row">Go+ <span>T-Echo Plus 868 MHz with BME280</span></th><td><%= offer_link "1,016 kr", "https://link.amazon/B01wLLlwa" %><span class="offer-details">T-Echo Plus black on Amazon, free delivery on your first order.</span></td></tr>
+      </tbody>
+      <tbody data-country="nl">
+        <tr data-section="go"><th scope="row">Go <span>T-Echo 868 MHz with BME280</span></th><td><%= offer_link "€68", "https://link.amazon/B0bD44XPr" %><span class="offer-details">T-Echo Meshtastic on Amazon.de, free delivery.</span></td></tr>
+        <tr data-section="go-plus"><th scope="row">Go+ <span>T-Echo Plus 868 MHz with BME280</span></th><td><%= offer_link "€100", "https://link.amazon/B0cBLPptv" %><span class="offer-details">T-Echo Plus white on Amazon.de, €85 + €15 shipping.</span></td></tr>
+      </tbody>
+      <tbody data-country="pl">
+        <tr data-section="go"><th scope="row">Go <span>T-Echo 868 MHz with BME280</span></th><td><%= offer_link "288 zł", "https://link.amazon/B00xiU8tH" %><span class="offer-details">T-Echo Meshtastic on Amazon, free delivery.</span></td></tr>
+        <tr data-section="go-plus"><th scope="row">Go+ <span>T-Echo Plus 868 MHz with BME280</span></th><td><%= offer_link "437 zł", "https://link.amazon/B0cntcYco" %><span class="offer-details">T-Echo Plus white on Amazon, 378 zł + 59 zł shipping.</span></td></tr>
       </tbody>
       <tbody>
         <tr data-section="bravo"><th scope="row">Bravo <span>MeshTracker X1</span></th><td><%= offer_link "€52.15", "https://www.seeedstudio.com/sensecap-meshtracker-x1-meshtastic-gps-tracker-p-6935.html?sensecap_affiliate=eJCcqI3&referring_service=link" %><%= seeed_promo_code %><span class="offer-details">MeshTracker X1 on Seeed Studio, shipped from China, €45.99, minus €4.60 with the code, + €9.49 shipping to France + €1.27 PayPal fee.</span></td></tr>
@@ -104,24 +116,41 @@ updated_on: "2026-12-19"
   <div class="table-scroll">
     <table class="compare offers offers--other">
       <tbody data-country="gb">
-        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "£50", "https://link.amazon/B01oG7F8P" %></td><td class="offer-details">T-Echo SoftRF on Amazon, free delivery on your first order.</td></tr>
-        <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "£71", "https://link.amazon/B035DPkcv" %></td><td class="offer-details">T-Echo Plus black on Amazon, free delivery on your first order.</td></tr>
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "£50", "https://link.amazon/B0ie0QR9D" %></td><td class="offer-details">T-Echo on Amazon, free delivery.</td></tr>
+        <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "£71", "https://link.amazon/B060yi281" %></td><td class="offer-details">T-Echo Plus black on Amazon, free delivery on your first order.</td></tr>
       </tbody>
       <tbody data-country="fr">
-        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "€90", "https://link.amazon/B04TPbtA9" %></td><td class="offer-details">T-Echo SoftRF on Amazon, €76 + €14 shipping.</td></tr>
-        <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "€99", "https://link.amazon/B06htezto" %></td><td class="offer-details">T-Echo Plus black on Amazon, €85 + €14 shipping.</td></tr>
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "€72", "https://link.amazon/B036udMCK" %></td><td class="offer-details">T-Echo on Amazon, €58 + €14 shipping.</td></tr>
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "€90", "https://link.amazon/B0a08rNzp" %></td><td class="offer-details">T-Echo SoftRF on Amazon, €76 + €14 shipping.</td></tr>
+        <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "€99", "https://link.amazon/B0edCZxTo" %></td><td class="offer-details">T-Echo Plus black on Amazon, €85 + €14 shipping.</td></tr>
       </tbody>
       <tbody data-country="de">
-        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "€73", "https://link.amazon/B08HH7jyI" %></td><td class="offer-details">T-Echo on Amazon, €58 + €15 shipping.</td></tr>
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "€71", "https://link.amazon/B03TMK6z3" %></td><td class="offer-details">T-Echo SoftRF on Amazon, €56 + €15 shipping.</td></tr>
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "€73", "https://link.amazon/B0bCNBXry" %></td><td class="offer-details">T-Echo on Amazon, €58 + €15 shipping.</td></tr>
         <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "€100", "https://link.amazon/B08OddOjf" %></td><td class="offer-details">T-Echo Plus black on Amazon, €85 + €15 shipping.</td></tr>
       </tbody>
       <tbody data-country="it">
-        <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "€99", "https://link.amazon/B0amSsfjd" %></td><td class="offer-details">T-Echo Plus black on Amazon, €85 + €14 shipping.</td></tr>
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "€72", "https://link.amazon/B05j3ZVpm" %></td><td class="offer-details">T-Echo on Amazon, €58 + €14 shipping.</td></tr>
+        <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "€99", "https://link.amazon/B09km7rcT" %></td><td class="offer-details">T-Echo Plus black on Amazon, €85 + €14 shipping.</td></tr>
       </tbody>
       <tbody data-country="es">
-        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "€75", "https://link.amazon/B06qd0Xpk" %></td><td class="offer-details">T-Echo SoftRF on Amazon, not shipped to Spain on 18 November 2026.</td></tr>
-        <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "€85", "https://link.amazon/B0anpBItH" %></td><td class="offer-details">T-Echo Plus white on Amazon, not shipped to Spain on 18 November 2026.</td></tr>
-        <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "€85", "https://link.amazon/B0afXfuul" %></td><td class="offer-details">T-Echo Plus black on Amazon, not shipped to Spain on 18 November 2026.</td></tr>
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "€71.50", "https://link.amazon/B044R5NNB" %></td><td class="offer-details">T-Echo on Amazon, €58 + €13.50 shipping.</td></tr>
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "€75", "https://link.amazon/B05tOWFTP" %></td><td class="offer-details">T-Echo SoftRF on Amazon.</td></tr>
+        <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "€98.50", "https://link.amazon/B06K4fVjF" %></td><td class="offer-details">T-Echo Plus black on Amazon, €85 + €13.50 shipping.</td></tr>
+      </tbody>
+      <tbody data-country="se">
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "801 kr", "https://link.amazon/B03Juhr3N" %></td><td class="offer-details">T-Echo on Amazon, 649 kr + 152 kr shipping.</td></tr>
+        <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "1,081 kr", "https://link.amazon/B06IjJ9xB" %></td><td class="offer-details">T-Echo Plus white on Amazon, 929 kr + 152 kr shipping.</td></tr>
+      </tbody>
+      <tbody data-country="nl">
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "€71", "https://link.amazon/B03TMK6z3" %></td><td class="offer-details">T-Echo SoftRF on Amazon.de, €56 + €15 shipping.</td></tr>
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "€73", "https://link.amazon/B0bCNBXry" %></td><td class="offer-details">T-Echo on Amazon.de, €58 + €15 shipping.</td></tr>
+        <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "€100", "https://link.amazon/B08OddOjf" %></td><td class="offer-details">T-Echo Plus black on Amazon.de, €85 + €15 shipping.</td></tr>
+      </tbody>
+      <tbody data-country="pl">
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "319 zł", "https://link.amazon/B0dMsBOXU" %></td><td class="offer-details">T-Echo on Amazon, 260 zł + 59 zł shipping.</td></tr>
+        <tr data-section="go"><td class="offer-device">Go</td><td><%= offer_link "325 zł", "https://link.amazon/B0iVo0xSI" %></td><td class="offer-details">T-Echo SoftRF on Amazon, 266 zł + 59 zł shipping.</td></tr>
+        <tr data-section="go-plus"><td class="offer-device">Go+</td><td><%= offer_link "437 zł", "https://link.amazon/B0iwjoveH" %></td><td class="offer-details">T-Echo Plus black on Amazon, 378 zł + 59 zł shipping.</td></tr>
       </tbody>
       <tbody>
         <tr data-section="bravo"><td class="offer-device">Bravo</td><td><%= offer_link "€57.99", "https://www.seeedstudio.com/sensecap-meshtracker-x1-meshtastic-gps-tracker-p-6935.html?sensecap_affiliate=eJCcqI3&referring_service=link" %><%= seeed_promo_code %></td><td class="offer-details">MeshTracker X1 on backorder from Seeed&rsquo;s German warehouse, €45.99, minus €4.60 with the code, + €6.91 shipping to France + €8.28 VAT + €1.41 PayPal fee.</td></tr>
@@ -140,7 +169,7 @@ updated_on: "2026-12-19"
       </tbody>
     </table>
   </div>
-  <p>Prices are indicative. Amazon prices were recorded on 18 November 2026, with delivery to Paris, Berlin, Rome, Madrid and London. LilyGO prices are from 8 October 2026 and the MeshTracker X1 prices in euros from 5 December 2026 and in dollars from 9 November 2026. Shipping depends on the address.</p>
+  <p>Prices are indicative. Amazon prices were recorded on 19 December 2026, with delivery to London, Paris, Berlin, Rome, Madrid, Stockholm and Warsaw. LilyGO prices are from 8 October 2026 and the MeshTracker X1 prices in euros from 5 December 2026 and in dollars from 9 November 2026. Shipping depends on the address.</p>
   <p>These are affiliate links. The skyBlip project earns a commission if you buy through them, at no extra cost to you. As an Amazon Associate, skyBlip earns from qualifying purchases.</p>
 </section>
 

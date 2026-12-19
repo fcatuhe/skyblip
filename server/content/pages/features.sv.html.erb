@@ -1,0 +1,196 @@
+---
+title: "skyBlip Go, fickradar för ADS-L och FLARM"
+nav_title: skyBlip Go
+slug: go
+product:
+  name: skyBlip Go
+  low_price: "68"
+  currency: EUR
+  image: pages/index/skyblip-go-techo.avif
+description: "Se ADS-L- och FLARM-trafik på Gos radar. Sänd din position med ADS-L. En trafikvarning visar var du ska titta."
+updated_on: "2026-12-07"
+---
+
+<%= render "shared/device_tabs" %>
+
+<header class="page-hero">
+  <h1>En fickradar för att se och synas</h1>
+  <p class="page-hero-subtitle">skyBlip Go sänder din position med ADS-L och visar ADS-L- och FLARM-trafik.</p>
+  <figure class="hero-figure">
+    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, en vit enhet med antenn och trafikradar på skärmen." %>
+  </figure>
+</header>
+
+<section id="traffic" class="band band--tint">
+  <h2 class="section-title">Läs av trafiken med ett ögonkast</h2>
+  <div class="feature">
+    <div>
+      <h3 id="radar">Din färdriktning uppåt, trafiken runt omkring dig</h3>
+      <p>En symbol uppe till höger säger åt dig att titta snett framåt höger. Spetsen visar om luftfartyget är över eller under dig. En romb betyder att det ligger ungefär på din höjd. Linjen visar var det kommer att vara om en minut om det fortsätter på samma färdväg. Välj en radarcirkel på 1, 2, 4 eller 8 nautiska mil (NM).</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Läs av radarn", anchor: "heading-up" %> <small>(Från guiden "Radar och trafik")</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radar.png", alt: "Tre luftfartyg på radarn: ett ovanför, ett under och ett som stiger på din höjd. Varje har en linje till sin position om en minut. Din färdväg är streckad." %>
+    </figure>
+  </div>
+  <div class="blip-legend">
+    <div>
+      <%= screen_image_tag "blips/above-steady.png", alt: "" %>
+      <p>Ovanför dig</p>
+    </div>
+    <div>
+      <%= screen_image_tag "blips/level-steady.png", alt: "" %>
+      <p>På din höjd</p>
+    </div>
+    <div>
+      <%= screen_image_tag "blips/below-steady.png", alt: "" %>
+      <p>Under dig</p>
+    </div>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="every-aircraft">Trafiken förblir synlig bortom cirkeln</h3>
+      <p>I PLOT ALL, som är standardinställningen, klipper inte cirkelns kant bort trafiken. Go placerar mottagen trafik bortom cirkeln i ett band längs utsidan, i den riktning den kommer från. Se varifrån den kommer utan att byta skala. Om du vill ha positionerna skalenligt ritade väljer du PLOT TO SCALE.</p>
+      <p class="feature-guide"><%= link_to_page "displays", label: "Jämför de två radarlägena", anchor: "both-ways" %> <small>(Från guiden "Skärmar")</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "far-all.png", alt: "PLOT ALL visar två luftfartyg inne i cirkeln och andra i det yttre bandet: ett rakt fram, tre uppe till höger och ett till vänster." %>
+    </figure>
+  </div>
+  <div class="feature">
+    <div>
+      <h3 id="alarm">En varning visar var du ska titta</h3>
+      <p>När trafik utlöser en varning växlar Go tillbaka till radarn. En fjärdedel av skärmen blinkar i trafikens riktning. Titta åt det hållet. Go säger inte åt dig att stiga eller sjunka.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Läs av en varning", anchor: "alarm" %> <small>(Från guiden "Radar och trafik")</small></p>
+    </div>
+    <figure class="shot">
+      <%= render "shared/alarm_screen" %>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="nearby">Nearby: vem är där och hur långt bort?</h3>
+      <p>Listan visar varningar först, sedan luftfartyg nära din höjd. Varje rad visar källa, anropssignal om den tagits emot, horisontellt avstånd och höjdskillnad om den är känd.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Läs av listan Nearby", anchor: "nearby" %> <small>(Från guiden "Radar och trafik")</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "nearby.png", alt: "Skärmen Nearby listar fem luftfartyg, närmast din höjd först, med källa, anropssignal, avstånd och relativ höjd." %>
+    </figure>
+  </div>
+</section>
+
+<section id="broadcast" class="band">
+  <h2 class="section-title">Din position, varje sekund i luften</h2>
+  <div class="feature">
+    <div>
+      <p>I luften sänder Go din position med ADS-L varje sekund. Den skickar även din anropssignal i ett separat meddelande om du har ställt in en. Piloter vars utrustning tar emot de meddelandena kan se och identifiera dig på sin skärm.</p>
+      <p class="feature-guide"><%= link_to_page "radio", label: "Vad som händer under varje sekund", anchor: "second" %> <small>(Från guiden "Radio")</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Radiologgen visar en rad per sänt eller mottaget meddelande, med tid, kanal, adress och signalnivå." %>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="callsign">Spara dina luftfartyg på Go, byt med några knapptryck</h3>
+      <p id="asked">Go sparar upp till 8 luftfartyg, vart och ett med typ, anropssignal, ADS-B-adress och FLARM-ID. Välj det du flyger i Gos meny, eller lägg till och redigera dem via Bluetooth i <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Byt luftfartyg", anchor: "aircraft" %> <small>(Från guiden "Reglage")</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "Luftfartygslistan visar D-EFLY, F-JXYZ och D-KABC. En stjärna markerar F-JXYZ, luftfartyget i bruk. Knappen visar USE på D-EFLY." %>
+    </figure>
+  </div>
+</section>
+
+<section id="apps" class="band band--tint">
+  <h2 class="section-title">Samma trafik i dina appar</h2>
+  <p>Välj din Go i SDVFR Next, SkyDemon, EasyVFR eller en annan <%= link_to_page "navigation-apps", label: "kompatibel app" %>. Go skickar trafik via Bluetooth till tre enheter samtidigt. Din surfplatta, din telefon och din passagerares telefon kan alla ta emot samma trafik.</p>
+  <p class="feature-guide"><%= link_to_page "phone", label: "Anslut din app", anchor: "by-name" %> <small>(Från guiden "Telefon")</small></p>
+  <%= render "shared/to_your_app" %>
+</section>
+
+<section id="instruments" class="band">
+  <h2 class="section-title">Sex mätare på Go, en g-mätare på Go+</h2>
+  <div class="feature">
+    <div>
+      <h3 id="six-pack">Värden från GPS och barometer</h3>
+      <p>De sex mätarna visar markhastighet, horisont, höjd, sväng, färdväg och vertikalhastighet. Se värdena som en vägledning. De ersätter inte dina flyginstrument.</p>
+      <p class="feature-guide"><%= link_to_page "instruments", label: "Läs av de sex mätarna", anchor: "six-pack" %> <small>(Från guiden "Instrument")</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "sixpack.png", alt: "Skärmen med de sex instrumenten visar markhastighet, horisont, höjdmätare, sladdkula, färdväg och vertikalhastighet." %>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="g-meter">Go+ har en g-mätare som sparar högsta och lägsta värden</h3>
+      <p>G-mätaren visar belastningarna som mäts av Go+:s accelerometer. Läs av aktuell belastning och se ytterligheterna som uppnåtts under flygningen. Go+ lägger dessutom till ljud och vibration till varningen på skärmen.</p>
+      <p class="feature-guide"><%= link_to_page "instruments", label: "Läs av g-mätaren", anchor: "g-meter" %> <small>(Från guiden "Instrument")</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "gmeter.png", alt: "G-mätaren markerar normal- och sidobelastningar, ramar in ytterligheterna från flygningen och visar längsgående belastning i en remsa." %>
+    </figure>
+  </div>
+</section>
+
+<section id="questions" class="band band--tint">
+  <h2 class="section-title">Vad piloter frågar om Go</h2>
+  <div class="faq">
+    <details>
+      <summary>Sänder Go FLARM?</summary>
+      <p>Nej. Go tar emot FLARM, så segelflygplan och bogserflygplan visas på dess radar, men den sänder bara ADS-L. Att sända FLARM kräver licens från FLARM. FLARM säljer ADS-L-sändning till sina PowerFLARM-enheter och inkluderar den i PowerFLARM Flex, så en FLARM-pilot som slår på det ser dig.</p>
+    </details>
+    <details>
+      <summary>Vem ser min Go? Ser flygledningen den?</summary>
+      <p>Varje ADS-L-mottagare inom räckhåll ser dig: en annan Go, andra ADS-L-enheter, vissa FLARM-enheter och OGN-markstationer, som skickar dig vidare till appar som SafeSky. Flygtrafikledningens radar gör det inte, och inte heller en ADS-B In-transponder som GTX&nbsp;345. Ha med den transponder som ditt luftrum kräver. <%= link_to_page "blog/who-sees-ads-l", label: "Vem ser ADS-L, mottagare för mottagare" %>.</p>
+    </details>
+    <details>
+      <summary>Hur länge räcker batteriet?</summary>
+      <p>På vår arbetsbänk, stillastående, körde en Go 18&nbsp;timmar och en Go+ 49&nbsp;timmar på en laddning. Vi har ännu inte mätt en fullständig urladdning i luften, där Go sänder varje sekund i stället för var tionde. Vi publicerar siffrorna så snart vi har dem.</p>
+    </details>
+    <details>
+      <summary>Kan jag lämna den inkopplad under flygningen?</summary>
+      <p>Ja. Go fungerar med USB-C-kabeln inkopplad. Den slås inte på när strömmen kommer: tryck på knappen. På så sätt råkar en laddare i flygväskan aldrig få den att börja sända.</p>
+    </details>
+    <details>
+      <summary>Kan jag montera den fast i mitt flygplan?</summary>
+      <p>Inte enligt CS-STAN i dag. Att montera en enhet i ett EASA-typcertifierat luftfartyg enligt standardändringen CS-SC057a kräver försäkringar från tillverkaren som vi ännu inte tillhandahåller, samt en flygteknikers underskrift. En Go på bländskyddet kräver inget av detta. <%= link_to_page "roadmap", label: "skyBlip Panel", anchor: "on-board" %> är den fast monterade version vi utformar. <%= link_to_page "blog/pocket-or-installed", label: "Fickformat eller fast monterat: vad CS-STAN kräver" %>.</p>
+    </details>
+    <details>
+      <summary>Hur vet jag att den fungerar?</summary>
+      <p>Dess lysdiod blinkar grönt var tredje sekund så snart den har position, blått medan den fortfarande söker position och flimrar rött vid ett trafiklarm. Radiologgsidan listar varje meddelande den sänder och tar emot. <%= link_to_page "go-first-steps", label: "Läs av lysdioden", anchor: "light" %>.</p>
+    </details>
+    <details>
+      <summary>Kan jag placera antennen skild från enheten?</summary>
+      <p>Inte i dag. Antennen sitter på enheten, så placera hela Go där antennen pekar uppåt och ser himlen, på bländskyddet eller någon annanstans i cockpit. Den behöver inte sitta framför dig om du läser av trafiken i din app.</p>
+    </details>
+    <details>
+      <summary>Kan jag höra varningarna?</summary>
+      <p>Go+ piper och vibrerar, men dess summer är svår att höra i en bullrig cockpit. Din navigeringsapp tar emot Gos varningar via Bluetooth och kan läsa upp dem i ditt headset. Go ansluter inte direkt till Bluetooth-headsets.</p>
+    </details>
+    <details>
+      <summary>Skickar den GDL&nbsp;90?</summary>
+      <p>Nej. T-Echo har Bluetooth men inget Wi-Fi, som drar betydligt mer ström, och GDL&nbsp;90 går över Wi-Fi. Go skickar NMEA via Bluetooth, vilket SDVFR Next, SkyDemon och EasyVFR läser. <%= link_to_page "navigation-apps", label: "Kompatibla navigeringsappar" %>.</p>
+    </details>
+    <details>
+      <summary>Ger Go min surfplatta sin GPS-position?</summary>
+      <p>Ja. Go skickar sin GPS-position tillsammans med trafiken via Bluetooth en gång per sekund. Din navigeringsapp kan använda den positionen även på en surfplatta utan GPS. <%= link_to_page "blog/gps-to-tablet", label: "Hur Go ger din surfplatta en GPS-position" %>.</p>
+    </details>
+    <details>
+      <summary>Vad händer om FLARM ändrar sitt protokoll?</summary>
+      <p>Go kan sluta visa FLARM-trafik tills vi uppdaterar dess firmware, som du installerar från webbläsaren i Briefing. ADS-L, standarden som EASA publicerar, skulle inte ändras, så andra skulle fortfarande se dig.</p>
+    </details>
+    <details>
+      <summary>Är skyBlip en förgrening av SoftRF?</summary>
+      <p>Nej. Vi lärde oss mycket av SoftRF och OGN Tracker och skrev sedan vår firmware från grunden. <%= link_to_page "blog/skyblip-softrf-stratux", label: "skyBlip, SoftRF och Stratux" %>.</p>
+    </details>
+  </div>
+</section>
+
+<section id="try" class="band">
+  <h2 class="section-title">Prova radarn och välj sedan din hårdvara</h2>
+  <p>Go och Go+ har samma radar. Para ihop någon av dem med en Bravo för att även se luftfartyg som sänder sin position med ADS-B.</p>
+  <p>Go är ett ocertifierat hjälpmedel för visuell utkik. Den ersätter inte en transponder som krävs för din flygning.</p>
+  <p><%= link_to_page "controls", label: "Gos reglage", anchor: "two-contacts", id: "controls" %> · <%= link_to_page "power", label: "Ström och batteri", id: "power" %></p>
+  <p class="signature"><%= link_to_page "skyblip-go", label: "Prova radarn", class: "button button--primary" %> · <%= link_to_page "buy", label: "Jämför Go och Go+", anchor: "compare" %> · <%= link_to_page "compare", label: "Jämför med andra system" %></p>
+</section>

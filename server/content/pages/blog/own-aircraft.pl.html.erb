@@ -1,0 +1,138 @@
+---
+title: "skyBlip i własny transponder, FLARM lub ADS-L na pokładzie"
+nav_title: Własny samolot
+slug: blog/wlasny-samolot
+description: "Urządzenie w Twojej kabinie to najbliższy ruch. Jak Tango ukrywa Twój transponder, co robi FLARM na pokładzie i czym różni się szyk."
+published_on: "2026-11-25"
+parent: blog
+updated_on: "2026-11-25"
+card_screen: pages/skyblip-go/aircraft-proposal.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 listopada 2026</p>
+  <h1>Gdy Go słyszy własny samolot</h1>
+  <p class="lede">Jedno naciśnięcie na ziemi mówi zestawowi Tango, który transponder jest Twój, dzięki czemu nie pojawia się on jako ruch. Przesiądź się do innego samolotu klubowego, a Go zaproponuje zapisanie tamtego. Nie potrzeba żadnych profili. Na Pilot und Flugzeug Frank zapytał, czy potrafi to również ukryć FLARM zabudowany w samolocie. Już to robi, jeśli FLARM wysyła adres ICAO samolotu. FLARM używający własnego ID wymaga innego rozwiązania.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Dlaczego to ważne</h2>
+  <h3>Twój własny samolot może wracać jako ruch.</h3>
+  <p>Go to nasze kieszonkowe urządzenie ADS-L z ekranem. Nadaje ADS-L oraz odbiera ADS-L i FLARM. Sparuj je z Bravo, naszym odbiornikiem ADS-B na 1090&nbsp;MHz (tylko odbiór), a powstanie zestaw Tango.</p>
+  <p>Go ostrzega o statkach powietrznych w promieniu 3&nbsp;km w poziomie i 300&nbsp;m w pionie. Bravo słyszy Twój transponder w tej samej kabinie głośniej niż jakikolwiek inny. Stacja naziemna OGN lub skyPost potrafi też odesłać Twoją własną pozycję z powrotem. Jeśli Go nie zna Twojego adresu, Twój własny samolot może pojawić się na radarze i wyzwolić alarm w locie.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Na ziemi</h2>
+  <div class="feature">
+    <div>
+      <h3>Bravo znajduje Twój transponder. Ty go potwierdzasz.</h3>
+      <p>Ustaw transponder na <span class="mono">ALT</span>. W trybie <span class="mono">STBY</span> nic nie wysyła. Na ziemi Bravo rozpoznaje transponder, którego sygnał utrzymuje się znacznie silniejszy od wszystkich pozostałych. Podaje adres, a z identyfikacji ADS-B także znaki rejestracyjne i typ statku powietrznego. Przy Mode&nbsp;S bez ADS-B Out podaje sam adres.</p>
+      <p>Naciśnij przycisk na ekranie radaru, aby otworzyć ustawienia, wybierz <span class="mono">AIRCRAFT</span>, a następnie naciśnij <span class="mono">EDIT</span> na bieżącym samolocie oznaczonym gwiazdką. Górny blok pokazuje, co słyszy Bravo. Wiersze poniżej pokazują zapisane ustawienia Go. Sprawdź rejestrację wypisaną potrójną wysokością, a potem naciśnij przycisk <span class="mono">ADD</span>, żeby zapisać typ, znak wywoławczy i adres razem jako nowy samolot i od razu go używać.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-proposal.png", alt: "Wiersze D-EABC: czarny blok z napisem LIGHT, D-EFLY w potrójnej wysokości i ADS-B 3C4A21 nad wierszami TYPE LIGHT, CALLSIGN D-EABC i ADS-B 3C6586 z klawiszami ADD i NEXT" %>
+      <figcaption>Bravo słyszy D-EFLY. Go nadal ma zapisane D-EABC.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Co zmienia jedno naciśnięcie</h2>
+  <h3>Zapisany adres przestaje być ruchem.</h3>
+  <ul>
+    <li><strong>Go ukrywa ten adres wszędzie.</strong> Nie pojawia się na radarze, nie wyzwala alarmu i nie trafia na listę pobliskich. Obejmuje to raporty z Bravo, stacji naziemnych oraz każdego FLARM lub ADS-L nadającego ten sam adres ICAO.</li>
+    <li><strong>Go używa tego adresu do własnych transmisji ADS-L.</strong> Wynika to z ADS-L 4 SRD-860 F.2.3. Odbiornik słyszący zarówno Twoje ADS-B, jak i ADS-L może pokazać jeden statek powietrzny zamiast dwóch.</li>
+    <li><strong>Bravo również zapisuje ten adres.</strong> Nadal filtruje Twój transponder nawet po utracie połączenia z Go.</li>
+    <li><strong>Go zapobiega sprzecznym ustawieniom.</strong> Gdy Bravo rozpoznaje Twój transponder, Go odrzuca wpisanie innego adresu w wierszu <span class="mono">ADS-B</span>, zgodnie z F.2.3. Wyczyszczenie adresu wymaga drugiego naciśnięcia na ekranie z komunikatem <span class="mono">YOUR TRANSPONDER SHOWS AS TRAFFIC</span>.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Przeniesienie Go do innego samolotu</h2>
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Kolejny samolot dostaje nową propozycję, a nie profil.</h3>
+      <p>Gdy Bravo wykryje transponder różny od zapisanego adresu, na dowolnym otwartym ekranie pojawia się powiadomienie, raz na włączenie urządzenia. Tutaj Go ostatnio leciało w D-EABC, a teraz znajduje się w D-EFLY.</p>
+      <p>Naciśnij <span class="mono">ADD</span>, aby zapisać D-EFLY jako nowy samolot i lecieć z nim. Jeśli Go już zna D-EFLY, powiadomienie proponuje zamiast tego <span class="mono">USE</span>. Dotknij pola dotykowego, aby zamknąć powiadomienie bez zmian. Zamyka się ono bez zapisywania także po 30&nbsp;sekundach lub gdy Bravo przestanie rozpoznawać transponder, również przy starcie.</p>
+      <p>Bez Bravo wpisz adres ICAO samolotu w wierszu <span class="mono">ADS-B</span>. To jego sześciocyfrowy, szesnastkowy, 24-bitowy adres nadany przez państwo rejestracji.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-notice.png", alt: "Powiadomienie BRAVO HEARS: LIGHT, D-EFLY w potrójnej wysokości i ADS-B 3C4A21, odliczanie CANCELS IN 25 S oraz klawisze ADD i CLOSE" %>
+      <figcaption>Potwierdź D-EFLY jednym naciśnięciem.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">W locie</h2>
+  <div class="feature">
+    <div>
+      <h3>Bravo rozpoznaje Twój transponder wyłącznie na ziemi.</h3>
+      <p>W powietrzu skrzydłowy lecący 10&nbsp;m dalej może brzmieć tak samo głośno jak Twój własny transponder. Pomylenie jego adresu z Twoim ukryłoby skrzydłowego. Menu wyświetla więc <span class="mono">IN FLIGHT</span> oraz <span class="mono">BRAVO FINDS IT ON THE GROUND</span>, bez przycisku <span class="mono">SET</span>.</p>
+      <p>Sprawdź i zapisz adres na ziemi przed lotem innym samolotem.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-in-flight.png", alt: "Wiersze bieżącego samolotu w locie: blok z napisem IN FLIGHT, BRAVO FINDS IT ON THE GROUND nad wierszami TYPE, CALLSIGN i ADS-B, z jedynym klawiszem NEXT" %>
+      <figcaption>W locie menu nie proponuje zapisywania żadnego adresu.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Lot w szyku</h2>
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Statki powietrzne lecące z Tobą rozpoznawane są po ruchu.</h3>
+      <p>Szyk to osobny filtr działający wyłącznie w locie. Statek powietrzny w promieniu 1000&nbsp;m w poziomie i 100&nbsp;m w pionie staje się członkiem szyku, gdy jego pozycja względem Ciebie pozostaje w granicach 60&nbsp;m w poziomie i 30&nbsp;m w pionie przez 6&nbsp;sekund. Samolot startujący razem z Tobą dołącza po cichu jako członek szyku.</p>
+      <p>Członkowie szyku nie wywołują komunikatów ostrzegawczych. Zamiast ich pojedynczych symboli radar rysuje kwadrat wokół Twojego symbolu i zlicza członków w każdej ćwiartce. Licznik <span class="mono">TRAFFIC</span> ich pomija. Ekran pobliskich nadal ich wypisuje.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "formation.png", alt: "Radar z trzema samolotami wokół pierścienia i w środku kwadrat wokół własnego symbolu z cyfrą 1 w prawej dolnej ćwiartce. TRAFFIC pokazuje 3" %>
+      <figcaption>Kwadrat zlicza skrzydłowego 60&nbsp;m przy prawym skrzydle.</figcaption>
+    </figure>
+  </div>
+  <p>Ta różnica ma znaczenie:</p>
+  <ul>
+    <li><strong>Twój własny samolot jest rozpoznawany po zapisanym adresie.</strong> Go wyklucza go z ruchu tak długo, jak długo ten adres jest zapisany.</li>
+    <li><strong>Przynależność do szyku wyliczana jest na nowo w locie.</strong> Członkowie pozostają widoczni przez kwadrat i na liście pobliskich.</li>
+    <li><strong>Członek szyku zbliżający się z prędkością co najmniej 3&nbsp;m/s w dwóch kolejnych raportach znów podlega ocenie alarmowej.</strong> Zapisany adres własnego samolotu pozostaje wykluczony.</li>
+    <li><strong>Szyk wymaga wysokości drugiego statku powietrznego.</strong> Kończy się po wylądowaniu.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">FLARM i ADS-L na pokładzie dzisiaj</h2>
+  <h3>Adres ICAO samolotu jest już obsłużony.</h3>
+  <p>Filtr sprawdza adres, a nie to, które radio go odebrało. FLARM nadający adres ICAO samolotu zostaje ukryty, gdy tylko Go zapisze ten adres. Tak samo urządzenie ADS-L nadające ten adres. Tango potrafi więc ukryć jednocześnie transponder i FLARM skonfigurowany z tym samym adresem ICAO. Go bez Bravo też ukryje FLARM, gdy wpiszesz adres.</p>
+  <p>FLARM wysyłający własne FLARM ID nie ma dziś osobnego filtra adresu. Na ziemi pozostaje cichy, ponieważ Go nie daje tam ostrzeżeń o ruchu. Przy wspólnym starcie dołącza jako członek szyku. Jeśli jednak włączysz Go dopiero w powietrzu, może ono zaalarmować na temat tego FLARM, dopóki jego względna pozycja nie pozostanie stabilna przez 6&nbsp;sekund. Wykrywanie szyku to nie to samo, co zapisanie adresu do wykluczenia.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Co dalej</h2>
+  <h3>Zaproponować takie samo potwierdzenie na ziemi dla FLARM i ADS-L.</h3>
+  <p>Pomysł Franka jest dobry: pozwolić Go proponować obecny na pokładzie FLARM lub ADS-L tak samo, jak Bravo proponuje dziś transponder, i dać pilotowi możliwość potwierdzenia. Nie zbudowaliśmy tego jeszcze i nie mamy daty do ogłoszenia. Dziękujemy za podniesienie tej sprawy, Frank.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot;
+      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, ED Decision 2022/024/R, Issue 2, F.2.3.
+      <span class="support">Adres ICAO nadawany przez statek powietrzny z transponderem oraz niespójne ustawienia, których urządzenie musi odmówić.</span>
+    </li>
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, listopad 2026.
+      <span class="support">Pytanie Franka, na które odpowiada ten wpis.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

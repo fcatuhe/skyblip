@@ -1,0 +1,58 @@
+---
+title: "SoftRF, Stratux och skyBlip: FLARM och ADS-L"
+nav_title: SoftRF och Stratux
+slug: blog/skyblip-softrf-stratux
+description: "skyBlip är ingen variant av SoftRF och gör mindre än Stratux. Målen: installation i webbläsaren, en hel dag på batteri och testad ADS-L-efterlevnad."
+published_on: "2026-11-08"
+parent: blog
+updated_on: "2026-12-19"
+card_photo: pages/guides/briefing-setup.avif
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 8 november 2026</p>
+  <h1>skyBlip, SoftRF och Stratux: varför börja om?</h1>
+  <p class="lede">Piloter som känner till de öppna projekten frågar oss två saker först. Är det här en modifierad version av SoftRF? Och vad gör den som en Stratux med en T-Beam inte gör? Båda projekten har funnits längre och erbjuder många funktioner. Här är vad vi har dem att tacka för, och vad vi ville göra annorlunda.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad vi har dem att tacka för</h2>
+  <h3>Tio år av öppet källkodsarbete, sedan en omstart.</h3>
+  <p>skyBlip är inte en modifierad version av ett annat projekt. Vi lärde oss mycket av SoftRF, av OGN Tracker och av öppna radiobibliotek. Deras författare arbetade med de här frågorna långt före oss. Sedan skrev vi firmwaren från grunden, närmare hårdvaran, för att vinna fart och batteritid.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad vi siktade på</h2>
+  <h3>Tre mål som de andra projekten inte satte upp.</h3>
+  <ul>
+    <li><strong>Klar utan verkstad.</strong> Inte varje pilot har tid eller vana att bygga ihop en Stratux, och delarna kostar mer. Du kan köpa hårdvaran till en Go färdigmonterad från LilyGO eller på Amazon, och <%= link_to_page "install", label: "Briefing installerar skyBlip från en webbläsare" %>, utan lödning, utan kommandorad och utan konto.</li>
+    <li><strong>En dag på batteri.</strong> Ingen kabel och inget eluttag att planera i cockpit. I bänktest gick en parkerad Go i 19&nbsp;timmar på en laddning som del av en Tango, kopplad till en Bravo via Bluetooth med GPS-uppdatering två gånger i sekunden. En parkerad Go+ gick i 49&nbsp;timmar på en laddning. Därför valde vi en strömsnål processor och en e-pappersskärm som går att läsa i starkt solljus.</li>
+    <li><strong>Efterlevnad som du kan kontrollera.</strong> skyBlip har haft sitt eget tillverkaradressintervall i ADS-L-registret sedan oktober 2026. Varje punkt i specifikationen som firmwaren implementerar har sitt eget överensstämmelsetest. Varje utgåva klarar dessa tester. Dokumentationen genereras från samma tester. Vi förbereder <%= link_to_page "easa/ads-l/conformity", label: "försäkran om överensstämmelse" %>.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Vad den inte gör</h2>
+  <h3>En Stratux tar emot fler system. En Go tar emot färre, men ryms i fickan.</h3>
+  <p>En Stratux tar emot ADS-B, UAT, OGN med mera och skickar allt till din surfplatta via Wi-Fi i GDL&nbsp;90. Har du en som passar dig, behåll den.</p>
+  <p>Vi valde ett kort med Bluetooth men utan Wi-Fi, eftersom Wi-Fi drar mycket mer ström. GDL&nbsp;90 skickas över Wi-Fi, så Go kan inte sända det. I stället skickar den NMEA-data över Bluetooth till upp till tre enheter samtidigt. SDVFR Next, SkyDemon och EasyVFR läser detta format. <%= link_to_page "navigation-apps", label: "Kompatibla navigationsappar" %>.</p>
+  <p>En Go tar emot ADS-L och FLARM. För ADS-B paras den ihop med en andra fickenhet, <%= link_to_page "skyblip-bravo", label: "Bravo" %>, i stället för att växa till en större låda.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip">källkod</a>, under MIT-licensen.
+      <span class="support">Firmwaren, dess överensstämmelsetester och bänkmätningarna av strömförbrukning.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,58 @@
+---
+title: "SoftRF vs Stratux vs skyBlip: FLARM & ADS-L"
+nav_title: SoftRF en Stratux
+slug: blog/skyblip-softrf-stratux
+description: "skyBlip is geen aangepaste SoftRF en doet minder dan een Stratux. De doelen: installeren via de browser, een dag op accu en ADS-L-conformiteit."
+published_on: "2026-11-08"
+parent: blog
+updated_on: "2026-12-19"
+card_photo: pages/guides/briefing-setup.avif
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 8 november 2026</p>
+  <h1>skyBlip, SoftRF en Stratux: waarom opnieuw beginnen?</h1>
+  <p class="lede">Vliegers die de open-sourceprojecten kennen, vragen ons als eerste twee dingen. Is dit een aangepaste versie van SoftRF? En wat kan het dat een Stratux met een T-Beam niet kan? Beide projecten bestaan langer en bieden veel functies. Dit is wat we aan hen te danken hebben en wat we anders wilden aanpakken.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wat we aan hen te danken hebben</h2>
+  <h3>Tien jaar open-sourcewerk, daarna een schone start.</h3>
+  <p>skyBlip is geen aangepaste versie van een ander project. We hebben veel geleerd van SoftRF, van de OGN Tracker en van open-source radiobibliotheken. Hun auteurs werkten al lang voor ons aan deze onderwerpen. Daarna hebben we de firmware vanaf nul geschreven, dichter op de hardware, om snelheid en accuduur te winnen.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Waar we op mikten</h2>
+  <h3>Drie doelen die de andere projecten zichzelf niet stelden.</h3>
+  <ul>
+    <li><strong>Klaar zonder werkplaats.</strong> Niet elke vlieger heeft tijd of zin om een Stratux in elkaar te zetten, en de onderdelen kosten meer. Je koopt de hardware voor een Go kant-en-klaar bij LilyGO of op Amazon, en <%= link_to_page "install", label: "Briefing installeert skyBlip vanuit een browser" %>, zonder solderen, zonder opdrachtregel en zonder account.</li>
+    <li><strong>Een dag op accu.</strong> Geen kabel en geen voedingsaansluiting te regelen in de cockpit. Op de werkbank draaide een stilstaande Go 19&nbsp;uur op één lading als onderdeel van een Tango, via Bluetooth gekoppeld aan een Bravo met twee gps-metingen per seconde. Een stilstaande Go+ draaide 49&nbsp;uur op één lading. Daarom kozen we een zuinige processor en een e-paperscherm dat in volle zon leesbaar blijft.</li>
+    <li><strong>Conformiteit die je kunt toetsen.</strong> skyBlip heeft sinds oktober 2026 zijn eigen fabrikantenadresbereik in het ADS-L-register. Elke clausule van de specificatie die de firmware implementeert, heeft een eigen conformiteitstest. Elke release doorstaat die tests. De documentatie wordt uit diezelfde tests gegenereerd. We bereiden de <%= link_to_page "easa/ads-l/conformity", label: "conformiteitsverklaring" %> voor.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Wat het niet doet</h2>
+  <h3>Een Stratux ontvangt meer systemen. Een Go ontvangt er minder, maar past in je jaszak.</h3>
+  <p>Een Stratux ontvangt ADS-B, UAT, OGN en meer, en stuurt alles via wifi in GDL&nbsp;90 naar je tablet. Heb je er een en bevalt hij je, houd hem dan vooral.</p>
+  <p>Wij kozen een bordje met Bluetooth maar zonder wifi, omdat wifi veel meer stroom trekt. GDL&nbsp;90 loopt over wifi, dus de Go kan dat niet verzenden. In plaats daarvan stuurt hij NMEA-gegevens via Bluetooth naar drie apparaten tegelijk. SDVFR Next, SkyDemon en EasyVFR lezen dat formaat. <%= link_to_page "navigation-apps", label: "Compatibele navigatie-apps" %>.</p>
+  <p>Een Go ontvangt ADS-L en FLARM. Voor ADS-B koppelt hij met een tweede zakapparaat, <%= link_to_page "skyblip-bravo", label: "Bravo" %>, in plaats van uit te groeien tot een groter kastje.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip">broncode</a>, onder de MIT-licentie.
+      <span class="support">De firmware, de conformiteitstests en de stroommetingen op de werkbank.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

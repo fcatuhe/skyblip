@@ -1,0 +1,82 @@
+---
+title: "Czemu Go słyszy FLARM, ale nadaje tylko ADS-L"
+nav_title: FLARM i ADS-L
+slug: blog/tylko-adsl
+description: "skyBlip Go odbiera FLARM, ale nadaje tylko ADS-L. Co to oznacza dla szybowników, jak Go dzieli radio i czemu Bravo ma własne."
+published_on: "2026-11-27"
+parent: blog
+updated_on: "2026-12-07"
+card_diagram: second
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 27 listopada 2026</p>
+  <h1>Dlaczego Go słyszy FLARM, ale nadaje tylko ADS-L?</h1>
+  <p class="lede">skyBlip Go potrafi pokazać pobliski szybowiec na podstawie jego sygnału FLARM. Jeśli FLARM w szybowcu nie odbiera ADS-L, nie pokaże Go w drugą stronę. Zdecydowaliśmy się wysyłać naszą pozycję wyłącznie w ADS-L, czyli publicznym protokole radiowym. Dla szybowników zostawia to dziś pewną lukę.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Pytanie z SoftRF_community</h2>
+  <h3>To, że widzisz szybowiec, nie znaczy, że jego FLARM widzi Ciebie.</h3>
+  <p><a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">Moshe Braner zwrócił uwagę</a>, że większość szybowców lata z FLARM. Dla pilota, który liczy na to, że te urządzenia go wykryją, sprzęt nigdy nienadający FLARM trudno uznać za pełne rozwiązanie. PowerFLARM odbierający ADS-B na 1090&nbsp;MHz i tak nie złapie Go na tej częstotliwości.</p>
+  <p>Nadawanie FLARM wymaga licencji od firmy FLARM. Odbieramy go, ale nigdy go nie nadajemy. FLARM przyznaje, że większość urządzeń z jednym radiem odbiera ADS-L słabo albo wcale. Przełączają się między kanałami, a FLARM daje pierwszeństwo własnym sygnałom. FLARM sprzedaje licencję na <em>nadawanie</em> ADS-L na urządzeniach PowerFLARM i wbudowuje nadawanie w nowym PowerFLARM Flex. Mamy nadzieję, że piloci włączą odbiór ADS-L tam, gdzie ich urządzenia na to pozwalają, a FLARM uczyni go ustawieniem domyślnym. Nasz <%= link_to_page "blog/who-sees-ads-l", label: "przewodnik, kto widzi ADS-L" %> omawia pozostałe odbiorniki.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Dlaczego nadajemy ADS-L</h2>
+  <h3>Chcemy, żeby każde urządzenie mówiło tym samym publicznym protokołem.</h3>
+  <p>François zbudował skyBlip w pierwszej kolejności dla lekkich samolotów silnikowych, jakimi sam lata. <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">W odpowiedzi dla Moshe</a> wyjaśnił, dlaczego wybraliśmy jeden sposób nadawania. Agencja Unii Europejskiej ds. Bezpieczeństwa Lotniczego (EASA) zebrała producentów wokół ADS-L i opublikowała specyfikację ADS-L 4 SRD-860 Issue 2. EASA wymienia ADS-L jako środek zapewniający widzialność elektroniczną statku powietrznego w U-space na mocy SERA.6005(c).</p>
+  <p>Publiczny musi być tylko sam protokół. Producenci mogą dzielić jeden format radiowy i nadal konkurować jakością swoich produktów. Każde urządzenie nadające ADS-L zamiast zamkniętego protokołu daje każdemu odbiornikowi ADS-L kolejny sygnał, który potrafi odczytać.</p>
+  <p>Od października 2026 skyBlip posiada własny zakres adresów producenta w rejestrze ADS-L. Każdy punkt specyfikacji zaimplementowany w oprogramowaniu układowym ma własny test zgodności. Przygotowujemy <%= link_to_page "easa/ads-l/conformity", label: "deklarację zgodności" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Jedno radio w Go</h2>
+  <h3>Dodatkowe protokoły musiałyby dzielić tę samą sekundę.</h3>
+  <p>Rozgałęzienie SoftRF autorstwa Moshe dzieli jedno radio między nawet cztery protokoły: ADS-L, FLARM, FANET (używany przez paralotniarzy) oraz PilotAware (PAW). W wersji kończonej przez niego na SenseCAP MeshTracker X1 odbiór ADS-B zastępuje PilotAware. Jego harmonogram uwzględnia szczeliny czasowe FLARM oraz to, jak rzadko nadaje FANET.</p>
+  <p>Jedno radio może słuchać tylko jednego kanału naraz. Dodanie kolejnego protokołu zabiera czas z nasłuchu lub nadawania pozostałych. My budujemy całą sekundę wokół odbioru ADS-L i FLARM oraz nadawania ADS-L. Go nie odbiera FANET, PilotAware ani własnego formatu trackerów OGN.</p>
+  <p>Go korzysta z trzech <%= link_to_page "timing", label: "okien nasłuchu", anchor: "second" %>. Licząc od początku każdej sekundy UTC:</p>
+  <ul>
+    <li><strong>210 do 440&nbsp;ms:</strong> Go słucha 869,525&nbsp;MHz w poszukiwaniu uplinku ADS-L, czyli komunikatów wysyłanych przez stacje naziemne.</li>
+    <li><strong>450 do 820&nbsp;ms:</strong> Go słucha 868,2&nbsp;MHz w poszukiwaniu ADS-L i FLARM ze statków powietrznych.</li>
+    <li><strong>830 do 1200&nbsp;ms:</strong> Go słucha tego samego ruchu na 868,4&nbsp;MHz. Zostaje na tym kanale przez 200&nbsp;ms kolejnej sekundy, aby usłyszeć urządzenia generacji FLARM, które nadal tam nadają.</li>
+  </ul>
+  <p>W locie Go planuje jedną pozycję na sekundę: na 868,2&nbsp;MHz w sekundach parzystych i na 868,4&nbsp;MHz w nieparzystych. Co około 10&nbsp;s planuje też wysłanie znaku wywoławczego i komunikatu Status. Status informuje inne odbiorniki, co Go potrafi odebrać. <%= link_to_page "radio", label: "Przewodnik po radiu" %> pokazuje, co przenosi każde okno.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Osobne radio dla ADS-B</h2>
+  <h3>Bravo słucha na 1090&nbsp;MHz, nie zabierając czasu Go.</h3>
+  <p><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> działa na SenseCAP MeshTracker X1 i używa własnego układu radiowego LR2021 do odbioru ADS-B. Bravo potrafi wysyłać ruch ADS-B prosto do aplikacji nawigacyjnej. Połącz je z Go, a otrzymasz <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %> z ruchem ADS-L, FLARM i ADS-B na jednym radarze. Go zachowuje dokładnie ten sam harmonogram nadawania i nasłuchu.</p>
+  <p>Bravo wykrywa również transpondery Mode&nbsp;S, które nie wysyłają ADS-B. Takie sygnały nie zawierają pozycji. Sparowany Go pokazuje ich wysokość w rogu radaru, bez alarmu. Zgodna aplikacja nawigacyjna otrzymuje wysokość jednego takiego statku powietrznego naraz, bez jego pozycji.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue 2</a>.
+      <span class="support">Publiczna specyfikacja radiowa i jej rola w U-space.</span>
+    </li>
+    <li>
+      <strong>FLARM</strong> &middot; <a href="https://www.flarm.com/en/general-aviation/electronic-conspicuity-and-ads-l/">ADS-L and FASST-CH</a>, odczyt 2 listopada 2026.
+      <span class="support">Odbiór na urządzeniach z jednym radiem oraz nadawanie ADS-L na urządzeniach PowerFLARM.</span>
+    </li>
+    <li>
+      <strong>SoftRF_community</strong> &middot; <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">skyBlip: an open ADS-L platform with room for soaring</a>.
+      <span class="support">Pytanie Moshe Branera i odpowiedź François.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "timing", label: "Przewodnik po harmonogramie" %>.
+      <span class="support">Okna nasłuchu i harmonogram nadawania Go.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

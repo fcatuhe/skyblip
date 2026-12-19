@@ -1,0 +1,31 @@
+---
+title: "Plany dla skyBlip Panel i skyPost"
+nav_title: Planowane projekty
+slug: planowane-projekty
+description: "skyBlip Panel pokaże ruch lotniczy na ekranie w kokpicie. Stacje skyPost przekażą ruch, Remote ID i pogodę wokół lotniska."
+updated_on: "2026-12-06"
+---
+
+<header class="page-hero">
+  <h1>Dwa projekty do kokpitu i na ziemię</h1>
+  <p class="page-hero-subtitle">Projektujemy skyBlip Panel i dopracowujemy stacje skyPost z pierwszymi użytkownikami. Oba rozwiązania nie są jeszcze w sprzedaży.</p>
+</header>
+
+<section id="on-board" class="band band--tint">
+  <h2 class="section-title">W kokpicie: ruch lotniczy na ekranie pokładowym</h2>
+  <p>skyBlip Panel będzie montowany za tablicą przyrządów. Zasili go instalacja pokładowa, a urządzenie nie będzie miało własnego ekranu. Będzie nadawać Twoją pozycję i odbierać ruch w standardzie ADS-L, europejskim standardzie radiowej wymiany pozycji. Ruch pojawi się na wyświetlaczu pokładowym, takim jak Garmin G3X czy Dynon SkyView. Panel prześle dane o ruchu przez kabel szeregowy, Bluetooth lub Wi-Fi.</p>
+  <p>Panel wykorzysta płytkę LilyGO T-Beam Supreme oraz adapter RS-232 MAX3232.</p>
+  <figure class="shot shot--photo">
+    <%= pages_image_tag "skyblip-panel-board.avif", alt: "Płytka skyBlip Panel w obudowie, razem z anteną." %>
+  </figure>
+</section>
+
+<section id="on-the-ground" class="band">
+  <h2 class="section-title">Na ziemi: przekazywanie ruchu i pogody wokół lotniska</h2>
+  <p>Dopracowujemy stacje skyPost z ich pierwszymi użytkownikami. Stacja skyPost będzie odbierać ADS-B oraz sygnały Remote ID nadawane przez drony i modele latające. Doda ruch z sieci Open Glider Network (OGN) oraz pogodę lotniskową: nastawę wysokościomierza (QNH), najnowszą depeszę (METAR) i prognozę (TAF). Następnie przekaże te dane przez ADS-L do znajdujących się w zasięgu urządzeń skyBlip Go.</p>
+  <h3 id="helio">skyPost Helio</h3>
+  <p>Helio będzie montowana na maszcie w wodoszczelnej obudowie. Będzie zasilana energią słoneczną i odbierała ADS-B, ADS-L oraz FLARM, system wymiany pozycji szeroko stosowany w szybownictwie. Wykorzysta płytkę LilyGO T-Beam Supreme, odbiornik Ebyte E80-900MBL oraz zestaw LilyGO T-Solar.</p>
+  <h3 id="bridge">skyPost Bridge</h3>
+  <p>Bridge będzie współpracować z istniejącymi stacjami OGN, PiAware lub adsb.lol. Przekaże w ADS-L ruch, który te stacje już odbierają, bez ingerencji w ich strumienie danych. Wykorzysta płytkę LilyGO T-Beam Supreme.</p>
+  <p><%= link_to_page "buy", label: "Zobacz sprzęt dostępny już dziś" %> · <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", id: "bravo" %> · <%= link_to_page "skyblip-tango", label: "skyBlip Tango", id: "tango" %></p>
+</section>

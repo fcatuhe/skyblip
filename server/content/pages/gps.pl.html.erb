@@ -1,0 +1,130 @@
+---
+title: "Pozycja GPS i stan lotu w skyBlip Go"
+nav_title: GPS
+slug: gps
+description: "Jak skyBlip Go weryfikuje pozycję GPS, czeka na jej stabilizację, synchronizuje czas przez PPS i określa stan lotu z samej prędkości względem ziemi."
+parent: guides
+share_image: radar
+updated_on: "2026-11-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Go weryfikuje pozycję GPS i rozpoznaje stan lotu wyłącznie z prędkości względem ziemi.</h1>
+  <p class="lede">Aby nadawać Twoją pozycję w ADS-L, skyBlip Go potrzebuje własnej pozycji GPS i czasu. Sprawdza dane z odbiornika GPS i przed rozpoczęciem nadawania czeka na ich stabilizację. Na podstawie prędkości względem ziemi ocenia, czy statek powietrzny jest w powietrzu, czy na ziemi. Ten stan lotu decyduje o częstotliwości nadawania i dozwolonych aktualizacjach.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Pozycja GPS</h2>
+
+  <h3 id="fix">Go sprawdza dane, zanim uzna pozycję GPS za ważną.</h3>
+  <p class="lede">Odbiornik GPS wysyła rozwiązanie dwa razy na sekundę, niezależnie od tego, czy widzi niebo. Go akceptuje to rozwiązanie jako pozycję dopiero po własnej weryfikacji. Oba zdania niosące pozycję i datę muszą być obecne i świeże. Data nie może być zastępczym rokiem 1980, jaki część odbiorników wysyła przed jej ustaleniem. Pozycja musi mieścić się w realnym zasięgu względem poprzedniej. Sam odbiornik musi oznaczać rozwiązanie jako ważne, a Go dokłada własne kontrole.</p>
+  <p class="lede">Go używa odbiornika Quectel L76K, a Bravo układu Airoha AG3335. Oba przesyłają dane w komunikatach formatu NMEA, zwanych zdaniami NMEA. Go i Bravo korzystają z tego samego parsera do ich odczytu.</p>
+
+  <h3 id="waiting">Trzy komunikaty prowadzą Cię podczas oczekiwania.</h3>
+  <p class="lede">Samo <span class="mono">NO FIX</span> nie mówi, czy antena jest pod dachem hangaru, czy odbiornik nie wysyła danych, czy pozycja pojawi się za dwadzieścia sekund. Go analizuje już odebrane zdania i pokazuje komunikat podpowiadający, czy przenieść urządzenie, poczekać, czy oddać je do sprawdzenia:</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Komunikat</th><th>Co odbiera Go</th><th>Co zrobić</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>GPS OFF</th><td>brak świeżych zdań z odbiornika</td><td>oddaj urządzenie do sprawdzenia. Czystsze niebo nie sprawi, że odbiornik zacznie wysyłać dane</td></tr>
+        <tr><th>MOVE OUT</th><td>rozwiązania docierają bez użytecznej daty</td><td>przenieś urządzenie tak, aby antena miała otwarty widok na niebo</td></tr>
+        <tr><th>FINDS FIX</th><td>zdekodowano użyteczną datę</td><td>zostaw urządzenie na miejscu. Odbiornik odczytał depeszę nawigacyjną satelity, ale geometria widocznych satelitów nie wystarcza jeszcze do wyznaczenia pozycji GPS</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede"><span class="mono">FINDS FIX</span> oznacza, że warto poczekać. Odbiornik zdekodował datę z depeszy nawigacyjnej satelitów, więc wyszedł poza brak użytecznego sygnału. Ekran statusu pokazuje też czas spędzony na bieżącym etapie, do 9:59. Okrąg radaru i lista pobliskich pokazują wyłącznie komunikat, aby nie przerysowywać części ekranu co sekundę bez pozycji GPS.</p>
+
+  <figure class="shot">
+    <%= screen_image_tag "no-fix.png", alt: "Ekran radaru bez pozycji: pusty okrąg pokazuje NO FIX, a pod nim postęp odbiornika w ustalaniu pozycji" %>
+    <figcaption>Brak jeszcze pozycji, ale odbiornik zdekodował już datę</figcaption>
+  </figure>
+
+  <h3 id="settle">Go czeka na stabilizację pozycji GPS przed rozpoczęciem nadawania.</h3>
+  <p class="lede">Odbiornik startujący na zimno potrafi przez kilka sekund dawać pozycje, których współrzędne, wysokość, a szczególnie prędkość względem ziemi pływają. Prędkość względem ziemi uruchamia także stan lotu. Zbyt wczesne nadawanie mogłoby wysyłać tor, którym samolot nigdy nie leciał, z częstotliwością lotną podczas postoju.</p>
+  <p class="lede">Zamiast sztywnego opóźnienia Go sprawdza, czy kolejne pozycje się stabilizują. Co sekundę przewiduje następną pozycję na podstawie poprzedniej, zakładając stałą prędkość i szybkość zakrętu, i porównuje ją z nowym odczytem. Nadawanie rusza po trzech kolejnych prognozach z błędem poniżej 12&nbsp;m. Dwanaście metrów w ciągu sekundy odpowiada 12&nbsp;m/s, czyli progowi startu, więc limit błędu jest bezpośrednio powiązany z decyzją o locie, którą chroni. Rozwiązanie 2D nigdy nie liczy się do tego testu, ponieważ nie podaje zmierzonej wysokości. Jeśli odbiornik się nie ustabilizuje, nadawanie rusza po 20&nbsp;s od pierwszej pozycji lub po 5&nbsp;s po krótkiej utracie sygnału. Oczekiwanie ma górny limit, bo wstrzymanie wszelkiego nadawania byłoby gorsze.</p>
+
+  <h3 id="deadline">Pozycja musi dotrzeć przed 450&nbsp;ms od początku sekundy.</h3>
+  <p class="lede">Go nie może użyć rozwiązania dla bieżącej sekundy, dopóki odbiornik nie wyśle zamykającego je zdania. Pierwsze możliwe nadanie wypada 450&nbsp;ms po początku tej sekundy. Odbiornik zaczyna wysyłać dane około 70&nbsp;ms po jej początku. Przy domyślnej prędkości 9600&nbsp;bodów 320 bajtów pozycji zajmuje 333&nbsp;ms, zostawiając jedynie 47&nbsp;ms zapasu. Egzemplarz testowy korzystający z 22 satelitów kończył wysyłanie o 780&nbsp;ms, przez co każde wcześniejsze nadanie było odrzucane.</p>
+  <p class="lede">Dlatego Go przełącza odbiornik na 115200&nbsp;bodów, najwyższą udokumentowaną prędkość dla jego polecenia konfiguracyjnego. Ta sama pozycja dociera wtedy w 28&nbsp;ms. Polecenie nie daje potwierdzenia, więc Go sprawdza, czy na nowej prędkości docierają poprawne zdania. Jeśli nie, wraca do starej prędkości.</p>
+  <p class="lede">Ekran satelitów pokazuje słupek sygnału każdego satelity. Zdania z tymi poziomami również opóźniają pozycję, więc Go prosi o nie tylko wtedy, gdy ten ekran jest otwarty, w jednym zestawie co pięć sekund. Liczby satelitów nadal aktualizują się co sekundę.</p>
+  <p class="lede">Odbiornik wylicza pozycję dwa razy na sekundę: o pełnej sekundzie i w połowie sekundy. ADS-L oznacza każdą pozycję z dokładnością do ćwierci sekundy, z tolerancją 10&nbsp;ms od chwili pomiaru, i nie wysyła pozycji zmierzonej ponad 500&nbsp;ms wcześniej. Rozwiązanie z pełnej sekundy służy więc nadawaniom tylko do 490&nbsp;ms, zostawiając 10&nbsp;ms na samą paczkę, a rozwiązanie z połowy sekundy obsługuje resztę szczeliny. Odbiornik ignoruje żądanie czterech rozwiązań na sekundę, a przy pięciu na sekundę tylko pełna sekunda wypada na ćwiartce. Nasze <%= link_to_page "easa/ads-l/questions", label: "pytania otwarte do EASA", anchor: "sb-q2" %> dotyczą właśnie tego, czy przepis należy rozumieć w ten sposób.</p>
+
+  <figure class="shot">
+    <%= screen_image_tag "satellites.png", alt: "Ekran satelitów: po jednym słupku na satelitę z podziałem na konstelacje i przerywaną linią na 40 dB-Hz" %>
+    <figcaption>Poziomy sygnałów są pobierane tylko wtedy, gdy ten ekran jest otwarty</figcaption>
+  </figure>
+
+  <h3 id="pps">PPS wyznacza początek sekundy.</h3>
+  <p class="lede">Odbiornik GPS dostarcza impuls raz na sekundę, czyli PPS. Każdy impuls wyznacza początek sekundy UTC i jest punktem odniesienia dla każdego <%= link_to_page "timing", label: "okna radiowego" %>. Jeśli impulsy zanikną, Go przestaje nadawać 1,2&nbsp;s po ostatnim impulsie, już w pierwszej sekundzie bez niego. Okna radiowe biegną dalej od ostatniego impulsu przez 60&nbsp;s wyłącznie do odbioru. Jeśli impuls nie wróci, każdy ekran pokazuje <span class="mono">NO TX</span> nad <span class="mono">PPS</span> po 11,2&nbsp;s od ostatniego impulsu, czyli 10&nbsp;s po wstrzymaniu nadawania (<%= link_to_page "radar", label: "Kiedy Go nie nadaje", anchor: "no-tx" %>). Brak pojedynczego impulsu wstrzymuje nadawanie na tę jedną sekundę bez komunikatu NO TX nad PPS. Nadawanie wznawia się po powrocie impulsów, jeśli spełnione są pozostałe warunki.</p>
+  <p class="lede">Nie zweryfikowaliśmy jeszcze, czy L76K nadal generuje impulsy po utracie pozycji. Dokumentacja opisuje impuls, ale nie precyzuje, czy utrata pozycji go zatrzymuje. Układ obsługuje oba zachowania, a Go go pod tym kątem nie konfiguruje. Wymaga to testu na stole warsztatowym.</p>
+  <p class="lede">Gdy odbiornik GPS przestaje odpowiadać, Go i Bravo dalej zliczają sekundy UTC własnym zegarem od ostatniej podanej sekundy, z impulsami lub bez. Odbierany ruch zachowuje swoje znaczniki czasu, a Bravo nadal przesyła ADS-B do Go. Po 33 minutach ten zegar może rozjechać się o pół sekundy, więc urządzenie odrzuca czas UTC do chwili otrzymania nowego z odbiornika.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Stan lotu</h2>
+
+  <h3 id="flight">O stanie lotu decyduje wyłącznie prędkość względem ziemi.</h3>
+  <p class="lede">Go ocenia, czy statek powietrzny jest w powietrzu, na podstawie prędkości względem ziemi podawanej z każdą pozycją. Nie używa do tej decyzji wysokości, prędkości pionowej ani barometru. Osobne progi zapobiegają ciągłemu przełączaniu przy niewielkich zmianach prędkości:</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Stan</th><th>Warunek</th><th>Powód progu</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Start</th><td>12&nbsp;m/s lub więcej (23&nbsp;kt)</td><td>holownik wracający szybko na start osiąga 10&nbsp;m/s. Szybowiec odrywa się na holu przy około 20&nbsp;m/s</td></tr>
+        <tr><th>Lądowanie</th><td>poniżej 8&nbsp;m/s przez 10&nbsp;s</td><td>dłuższe kołowanie pozwala Go rozpoznać lądowanie przed zatrzymaniem</td></tr>
+        <tr><th>Lądowanie</th><td>poniżej 1&nbsp;m/s</td><td>zatrzymanie. Próg to około trzykrotność typowego szumu prędkości nieruchomego odbiornika</td></tr>
+        <tr><th>TAXI na ekranie</th><td>1,5&nbsp;m/s lub więcej, na ziemi</td><td>tempo szybkiego marszu. Ekran wraca do GROUND poniżej 1&nbsp;m/s</td></tr>
+        <tr><th>Pomiędzy</th><td>zachowaj poprzedni stan</td><td>histereza zapobiega wielokrotnemu przełączaniu w pobliżu progu</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/flight_state" %>
+
+  <p class="lede">Przedział między 12 a 1&nbsp;m/s ma znaczenie przy wietrze. Szybowiec krążący przy wietrze 15&nbsp;m/s potrafi w każdym zakręcie zmieniać prędkość od 5&nbsp;m/s pod wiatr do 40&nbsp;m/s z wiatrem. Pojedynczy próg między tymi wartościami raz po raz ogłaszałby lądowania i starty. Wymóg 10&nbsp;s poniżej 8&nbsp;m/s zapobiega temu w opisanym przykładzie: przy wietrze 20&nbsp;m/s szybowiec krążący z prędkością 22&nbsp;m/s spędza poniżej progu lądowania około 3&nbsp;s z 25-sekundowego zakrętu.</p>
+  <p class="lede">Wcześniejsza reguła uznawała lot także powyżej 2000&nbsp;m. Przez to urządzenie zaparkowane w Courchevel, na wysokości 2008&nbsp;m, pozostawało stale w locie. Prędkość względem ziemi omija tę pułapkę wysokości, ale jakość pozycji nadal ma znaczenie. Waga dowodów na lot jest obniżana przy słabej pozycji, a skok prędkości większy niż czterokrotny między kolejnymi pomiarami jest ignorowany. Waga dowodów na pobyt na ziemi nigdy nie jest obniżana, aby redukcja prędkości nie wywołała fałszywego lądowania. Go wybiera stan lotu przy pierwszej pozycji po włączeniu. Jeśli prędkość leży między progami, wybiera stan naziemny, co pasuje do częstego włączania podczas holowania na start.</p>
+
+  <h3 id="changes">Co zmienia stan lotu.</h3>
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th></th><th>Na ziemi</th><th>W locie</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Nadawanie pozycji</th><td>na zmianę co 9 i 11&nbsp;s</td><td>co sekundę</td></tr>
+        <tr><th>Alarm ruchowy</th><td>brak ostrzeżeń</td><td>ruch jest oceniany pod kątem ostrzeżeń, zobacz <%= link_to_page "traffic", label: "ruch", anchor: "ground" %></td></tr>
+        <tr><th>Aktualizacje, ustawienia z telefonu, pobieranie logu lotu</th><td>dozwolone</td><td>nowe aktualizacje i pobieranie logu są odrzucane. Odrzucane są też ustawienia wymagające naciśnięcia przycisku. Ustawienia z zaufanej przeglądarki pozostają dozwolone</td></tr>
+        <tr><th>Log lotu</th><td>poprzednia minuta kołowania trzymana w pamięci</td><td>zapisywany co sekundę, wraz z tą poprzednią minutą</td></tr>
+        <tr><th>Licznik czasu lotu</th><td>zatrzymuje wskazanie</td><td>odmierza czas w powietrzu</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede">Fałszywy start blokuje aktualizacje na ziemi i zużywa akumulator w tempie nadawania w locie. Przeoczony start sprawia, że lecący statek nadaje w tempie naziemnym. Gdy Go rozpozna już lot, utrata sygnału GPS nie odblokowuje aktualizacji: urządzenie musi najpierw potwierdzić powrót na ziemię. Zanik odbioru za grzbietem górskim nie pozwoli więc na rozpoczęcie aktualizacji w powietrzu. Jeśli urządzenie od włączenia nie złapało jeszcze pozycji, jego stan pozostaje nieznany i aktualizacje są dozwolone, co umożliwia testy w pomieszczeniu.</p>
+  <p class="lede">Licznik czasu lotu sumuje czas w powietrzu od włączenia, a nie od ostatniego startu. Zatrzymuje się po lądowaniu i wznawia przy kolejnym starcie. Konwojer nie zeruje więc naliczonego czasu, a fałszywe lądowanie powoduje utratę jedynie sekund spędzonych w stanie naziemnym.</p>
+
+  <h3 id="no-roll">Niska prędkość względem ziemi może ukryć lot.</h3>
+  <p class="lede">Paralotnia lecąca z prędkością około 10&nbsp;m/s względem powietrza ma tylko 5&nbsp;m/s względem ziemi pod wiatr 5&nbsp;m/s i może przez cały lot nie przekroczyć progu startu. Ten sam problem dotyczy lotni na żaglu oraz balonów. Dla tych typów statków powietrznych Go nadaje nieokreślony stan ADS-L zamiast stanu naziemnego. W ADS-L ten stan jest nadawany z pełną częstotliwością, dzięki czemu takie statki nigdy nie są nadawane jako zaparkowane. Detektor prędkości względem ziemi nie przełącza się mimo to w stan lotu. Log lotu ma dla nich osobną regułę: otwiera się po ruszeniu i zamyka po dwóch minutach bezruchu.</p>
+  <p class="lede">Dawniej do wykrywania takich lotów służyło wznoszenie barometryczne. Usunięto je, ponieważ podmuchy, zmiany ciśnienia i skoki przy chwilowej utracie barometru wywoływały fałszywe starty w kolejce przed hangarem. Prędkość względem ziemi eliminuje fałszywe wykrycia, ale może pominąć lot przy niskiej prędkości podróżnej. Nieokreślony stan nadawania i osobna reguła zapisu logu rozwiązują te ograniczenia bez traktowania zmian ciśnienia jako dowodu lotu.</p>
+
+  <ul class="points">
+    <li>Go sprawdza każdą pozycję dodatkowo poza flagą ważności odbiornika</li>
+    <li>GPS OFF, MOVE OUT i FINDS FIX podpowiadają, czy sprawdzić sprzęt, przejść na otwartą przestrzeń, czy poczekać</li>
+    <li>Nadawanie rusza po trzech prognozach o błędzie poniżej 12&nbsp;m względem odebranej pozycji, najpóźniej 20&nbsp;s po pierwszej pozycji</li>
+    <li>Prędkość 115200&nbsp;bodów dostarcza pozycję przed pierwszą możliwą chwilą nadania</li>
+    <li>Go ogłasza start przy 12&nbsp;m/s, a lądowanie poniżej 1&nbsp;m/s lub po 10&nbsp;s poniżej 8&nbsp;m/s</li>
+    <li>Utrata pozycji GPS w locie nigdy nie jest traktowana jako lądowanie</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,88 @@
+---
+title: "Kieszonkowy ADS-L czy zabudowa wg CS-STAN?"
+nav_title: Kieszonkowy czy zabudowany
+slug: blog/kieszonkowy-czy-zabudowany
+description: "O baterii można zapomnieć. Zabudowa wymaga mechanika. Czego wymaga CS-SC057a dla ADS-L i co dziś potrafi Go."
+published_on: "2026-11-24"
+parent: blog
+updated_on: "2026-11-26"
+card_photo: pages/mount/go-plus-clamp.avif
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 24 listopada 2026</p>
+  <h1>Urządzenie kieszonkowe czy zabudowany nadajnik?</h1>
+  <p class="lede">Na forum Pilot und Flugzeug główny zarzut wobec skyBlip nie dotyczył radia. Dotyczył baterii. Urządzenie, które piloci raz włączają, a raz zapominają włączyć, nigdy nie sprawi, że każdy statek powietrzny będzie widoczny. Czemu nie tani nadajnik ADS-L zabudowany na stałe w ramach CS-STAN, który działa zawsze razem z samolotem? Zarzut jest trafny. Każde rozwiązanie ma swoje mocne strony.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Argumenty za kieszenią</h2>
+  <h3>Jedno urządzenie idzie za pilotem z samolotu do samolotu.</h3>
+  <p>Inny pilot w tym samym wątku bronił zasilania bateryjnego. Urządzenie niezależne od instalacji elektrycznej samolotu nie może jej zakłócać. Część tanich odbiorników podłączanych do instalacji pokładowej robiła to w przeszłości. Szybowce, lotnie, paralotnie i balony nie mają praktycznie pokładowego zasilania. Pilot, który w sobotę lata samolotem klubowym, a w niedzielę maszyną znajomego, może używać tego samego urządzenia do nadawania swojej pozycji.</p>
+  <p>Bateria jest też powodem wyboru naszego sprzętu. Ekran e-papier nie pobiera energii, by utrzymać obraz, a na stole pomiarowym zaparkowane Go pracowało 19&nbsp;godzin na jednym ładowaniu jako część zestawu Tango, połączone przez Bluetooth z Bravo i z GPS odświeżanym dwa razy na sekundę. Zaparkowane Go+ pracowało 49&nbsp;godzin na jednym ładowaniu. Ładowane raz w tygodniu jest gotowe na każdy lot.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Argumenty za zabudową</h2>
+  <h3>Zabudowane urządzenie włącza się z wyłącznikiem głównym i nigdy nie zostaje w domu.</h3>
+  <p>Urządzenie zabudowane korzysta z anten zewnętrznych umieszczonych dla najlepszego odbioru. Może wysyłać ruch na ekran tablicy przyrządów i nie wymaga uwagi pilota. W samolocie latającym w rękach wielu pilotów to najpewniejszy sposób, by nadawał w każdym locie.</p>
+  <p>W statku powietrznym z certyfikatem typu EASA drogą do zabudowy bez zatwierdzania projektu zmiany jest CS-STAN, zbiór zmian standardowych EASA. Pozycja dla ADS-L to <strong>CS-SC057a, Installation of an electronic conspicuity function</strong>. Opisuje ona dokładnie nasz przypadek: urządzenie nadające poza pasmem lotniczym, na częstotliwości innej niż FLARM, oraz odbierające FLARM.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Czego wymaga CS-SC057a</h2>
+  <h3>Deklaracji producenta, mechanika do montażu i uzupełnienia instrukcji użytkowania w locie.</h3>
+  <ul>
+    <li><strong>Jakie statki powietrzne.</strong> Samoloty inne niż skomplikowane, małe wiropłaty i statki powietrzne ELA2, do lotów VFR i VFR noc. Ultralekkie i większość konstrukcji amatorskich nie podlega certyfikacji typu EASA i stosuje przepisy krajowe.</li>
+    <li><strong>Co deklaruje producent.</strong> W jaki sposób nadajnik spełnia przepisy telekomunikacyjne, jak potraktowano ewentualną baterię litową, wielkość anteny wewnętrznej, sposób wyświetlania ruchu oraz że urządzenie polega wyłącznie na własnych elementach. Z taką deklaracją nadajnik w paśmie 868&nbsp;MHz i odbiornik GNSS bez ETSO montuje się bez EASA Form&nbsp;1.</li>
+    <li><strong>Co robi instalator.</strong> Podłącza urządzenie do szyny nieistotnej z bezpiecznikiem, zapisuje bilans elektryczny na EASA Form&nbsp;123, utrzymuje masę do 300&nbsp;g, odsuwa nadajnik od przyrządów pilotażowych oraz wykonuje próby na ziemi lub w locie, w tym na zakłócenia.</li>
+    <li><strong>Czego urządzeniu nie wolno.</strong> Podawać komend manewrowych unikania kolizji ani zasilać autopilota. Instrukcja użytkowania w locie otrzymuje uzupełnienie z zastrzeżeniem &bdquo;wyłącznie do świadomości ruchu w locie&rdquo;.</li>
+    <li><strong>Kto podpisuje.</strong> Licencjonowany mechanik lub organizacja obsługowa. Przepis stanowi, że zmiana &bdquo;nie nadaje się do poświadczenia obsługi przez pilota-właściciela&rdquo;.</li>
+  </ul>
+  <p>Tekst dodaje dwie ważne uwagi. Jak każda zmiana standardowa, CS-SC057a nie dotyczy urządzeń przenośnych. Go leżące na osłonie tablicy przyrządów nie podlega więc tym wymogom. Montaż urządzenia w ramach tej zmiany standardowej &bdquo;nie zapewnia automatycznie zgodności&rdquo; z SERA.6005(c) dla U-space.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Co istnieje na rynku</h2>
+  <h3>Zabudowane urządzenia kosztują od kilkuset do kilku tysięcy euro przed pracą mechanika.</h3>
+  <p>Funke publikuje instrukcję zabudowy CS-STAN dla monitora ruchu TM350, który nadaje FLARM, odbiera Mode&nbsp;S, ADS-B i FLARM oraz przyjmuje opcjonalną płytkę ADS-L. Avionix sprzedaje wersję swojego AERO Trackera bez baterii, która startuje po pojawieniu się zasilania na gnieździe USB-C samolotu. FLARM sprzedaje nadawanie ADS-L jako licencję do swoich zabudowanych urządzeń PowerFLARM. Nasze <%= link_to_page "compare", label: "porównanie" %> zestawia je wraz z cenami.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Co możesz zrobić z Go dzisiaj</h2>
+  <h3>Zostaw je na kablu albo trzymaj jedno w każdym samolocie.</h3>
+  <ul>
+    <li><strong>Zasilaj z instalacji samolotu.</strong> Od oprogramowania 0.8.1 Go zostawione podłączone do gniazda USB sterowanego wyłącznikiem głównym, z włożoną baterią, może podążać za wyłącznikiem głównym w <%= link_to_page "blog/cable-mode", label: "trybie kablowym" %>. Włącza się po pojawieniu się zasilania USB i wyłącza pięć minut po jego zaniku na ziemi.</li>
+    <li><strong>Trzymaj jedno na stałe w samolocie.</strong> Za 68&nbsp;&euro; Go może mieszkać w kieszeni drzwi samolotu lub przy jego kluczykach, więc zabiera je każdy, kto nim leci.</li>
+    <li><strong>Sprawdź jednym rzutem oka.</strong> Dioda mruga na zielono co trzy sekundy, gdy urządzenie ma pozycję. Bez niej nie ma pozycji do nadawania.</li>
+  </ul>
+  <p>Nie dostarczamy jeszcze deklaracji wymaganych przez CS-SC057a. Go nie może więc dziś zostać zabudowane na stałe w ramach tej zmiany standardowej. <%= link_to_page "roadmap", label: "skyBlip Panel", anchor: "on-board" %> to projektowana przez nas wersja do zabudowy: bez ekranu, z zasilaniem pokładowym i ruchem na ekranie tablicy przyrządów.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot;
+      <a href="https://www.easa.europa.eu/sites/default/files/dfu/cs-stan_issue_4.pdf">CS-STAN Issue 4</a>, ED Decision 2022/009/R, CS-SC057a.
+      <span class="support">Zakres stosowania, deklaracje producenta, zadania instalatora, ograniczenia i poświadczenie obsługi.</span>
+    </li>
+    <li>
+      <strong>f.u.n.k.e. AVIONICS</strong> &middot;
+      <a href="https://www.funkeavionics.de/wp-content/uploads/2025/11/03.314.010.12e_TM350_Approval-CS-STAN_Rev1.00_250725.pdf">TM350 CS-STAN approval procedures</a>, wersja 1.00.
+      <span class="support">Zabudowany monitor ruchu instalowany zgodnie z CS-SC057a lub CS-SC062a.</span>
+    </li>
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, listopad 2026.
+      <span class="support">Dyskusja, na którą odpowiada ten wpis.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

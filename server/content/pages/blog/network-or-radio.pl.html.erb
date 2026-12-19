@@ -1,0 +1,64 @@
+---
+title: "SafeSky i ADS-L: sieć czy radio?"
+nav_title: Sieć czy radio
+slug: blog/siec-czy-radio
+description: "SafeSky korzysta z sieci komórkowej, a ADS-L z bezpośredniego radia. Gdzie każde działa, gdzie traci ruch i czemu latamy z oboma."
+published_on: "2026-11-13"
+parent: blog
+updated_on: "2026-12-06"
+card_diagram: radio_or_network
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 13 listopada 2026</p>
+  <h1>SafeSky i ADS-L: sieć czy radio?</h1>
+  <p class="lede">Jedni piloci widzą w SafeSky szybowce koło swojego lotniska. Inni tracą ruch tam, gdzie lotnictwo rekreacyjne lata najczęściej, z dala od miast. Jedni i drudzy mają rację: ich doświadczenie zależy w części od zasięgu komórkowego. ADS-L idzie inną drogą, wykorzystując bezpośrednią łączność radiową między statkami powietrznymi.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Dwie drogi</h2>
+  <h3>SafeSky idzie przez sieć. ADS-L idzie ze statku powietrznego na statek powietrzny.</h3>
+  <p>SafeSky to aplikacja. Twój telefon wysyła Twoją pozycję przez sieć komórkową na serwery SafeSky. Łączą ją one z ruchem z ponad trzydziestu źródeł, w tym ze stacji naziemnych OGN, odbiorników ADS-B i od innych użytkowników SafeSky. Następnie odsyłają scalony ruch z powrotem na każdy telefon. Sama aplikacja jest bezpłatna. Wyświetlanie jej ruchu w aplikacji nawigacyjnej lub odbieranie ruchu z urządzenia radiowego takiego jak odbiornik FLARM wymaga SafeSky Premium za 39,99&nbsp;&euro; rocznie.</p>
+  <p>ADS-L wymienia pozycje drogą radiową. Urządzenie w Twoim statku powietrznym rozgłasza pozycję co sekundę na 868&nbsp;MHz, a każdy odbiornik w promieniu kilku kilometrów odbiera ją bezpośrednio.</p>
+  <%= render "shared/radio_or_network" %>
+</section>
+
+<section>
+  <h2 class="kicker">Gdzie każde z nich ślepnie</h2>
+  <h3>Sieć zawodzi bez zasięgu komórkowego. Radio zawodzi, gdy nikt nie nadaje.</h3>
+  <ul>
+    <li><strong>Zasięg komórkowy.</strong> W powietrzu telefon może stracić sieć, a wtedy jego pozycja dociera na serwer z opóźnieniem albo wcale. Lekkie samoloty i szybowce spędzają większość czasu nad terenami wiejskimi, gdzie zasięg jest najsłabszy. ADS-L nie zależy od sieci.</li>
+    <li><strong>Kto bierze udział.</strong> Gdy sieć na to pozwala, SafeSky pokazuje każdego użytkownika aplikacji i każdy statek powietrzny odebrany przez stację naziemną, na dowolnej odległości. Odbiornik ADS-L pokazuje tylko statki powietrzne w zasięgu nadające zgodny sygnał, ale odbiera je bezpośrednio.</li>
+    <li><strong>Kto widzi Ciebie.</strong> Wojskowy odrzutowiec lecący nisko nie ma SafeSky ani ADS-L. Żaden z tych systemów nie czyni Cię widocznym dla statku powietrznego, który odczytuje wyłącznie transpondery.</li>
+  </ul>
+  <p>Instruktorzy zwracają uwagę na rzecz, z którą się zgadzamy: każdy ekran w kabinie przyciąga wzrok do środka. System ostrzegania o ruchu jest po to, by wskazać Ci, gdzie patrzeć, a potem pozwolić Ci patrzeć na zewnątrz. Dlatego alert Go podświetla ćwiartkę ekranu od strony ruchu i nic więcej.</p>
+</section>
+
+<section>
+  <h2 class="kicker">W praktyce</h2>
+  <h3>Używaj obu. Wzajemnie się uzupełniają.</h3>
+  <p>Go w kabinie czyni Cię widocznym dla każdego odbiornika ADS-L w okolicy, z zasięgiem komórkowym czy bez niego. Stacje OGN, które odbiorą Twój sygnał, mogą przekazać Twoją pozycję do sieci. Wtedy widzą Cię również użytkownicy SafeSky. Twój telefon nadal uruchamia SafeSky dla ruchu znanego wyłącznie z sieci.</p>
+  <p>Jeśli używasz AERO Trackera od SafeSky, już nadajesz ADS-L. Go również nadaje Twoją pozycję w ADS-L, za ułamek ceny. Nasze <%= link_to_page "compare", label: "porównanie" %> zestawia oba urządzenia obok siebie.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>SafeSky</strong> &middot; strona <a href="https://www.safesky.app/application">App</a>, odczyt 13 listopada 2026.
+      <span class="support">Możliwości darmowej aplikacji oraz funkcje wymagające Premium: aplikacje nawigacyjne i urządzenia radiowe.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; strona <a href="https://www.safesky.app/device">Electronic device</a>, odczyt 13 listopada 2026.
+      <span class="support">Ruch z ponad 30 źródeł i plany transmisji danych dla AERO Trackera.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

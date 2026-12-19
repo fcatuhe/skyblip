@@ -1,0 +1,78 @@
+---
+title: "Pozycja GPS z Go na Twoim tablecie"
+nav_title: GPS na tablecie
+slug: blog/gps-na-tablet
+description: "Go wysyła pozycję GPS i ruch przez Bluetooth raz na sekundę, nawet na tablet bez GPS. Oprogramowanie 0.8.1 wysyła pozycję szybciej."
+published_on: "2026-11-25"
+parent: blog
+updated_on: "2026-11-25"
+card_screen: pages/skyblip-go/satellites.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 listopada 2026</p>
+  <h1>Pozycja GPS z Go na Twoim tablecie</h1>
+  <p class="lede">skyBlip Go wysyła swoją pozycję GPS przez Bluetooth raz na sekundę razem z danymi o ruchu. Dzięki temu iPad bez GPS zyskuje pozycję do nawigacji. Oprogramowanie 0.8.1 jest już w Briefing. Zaczyna wysyłać pozycję około jednej dziesiątej sekundy po pomiarze w odbiorniku, zanim dojdzie jakiekolwiek opóźnienie łącza Bluetooth.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Pozycja i ruch przez Bluetooth</h2>
+  <h3>Aplikacja dostaje oba dane z Go.</h3>
+  <p>Markus lata ze SkyDemon na iPadzie bez GPS. Na Pilot und Flugzeug zapytał, czy Go może dostarczać zarówno jego pozycję, jak i ruch. Zamówił LilyGO T-Echo Plus, żeby przetestować je w swoim samolocie silnikowym w kolejnym sezonie. iPad wyłącznie z Wi-Fi nie ma odbiornika GPS. Wersja komórkowa ma go, ale aplikacja pobiera pozycję i ruch z jednego źródła. Gdy lecisz z Go jako tym źródłem, aplikacja rysuje Twój samolot w pozycji Go, nawet jeśli iPad ma własny GPS.</p>
+  <p>Go wysyła zestaw komunikatów w formacie FLARM NMEA. Każda paczka zaczyna się od ostrzeżeń i statusu. Następnie idą pozycja GPS, wysokość ciśnieniowa na 1013,25&nbsp;hPa, prędkość wznoszenia lub opadania, poziom baterii i do dziesięciu raportów o ruchu. Go wysyła pozycję tylko wtedy, gdy odbiornik ma ważny fix i ważny czas. Gdy tylko odbiornik zgłosi utratę fixa, kolejne aktualizacje pomijają pozycję.</p>
+  <p>Dla ADS-L odbiornik wyznacza dwie pozycje na sekundę, których Go używa do rozgłaszania swojego położenia innym statkom powietrznym. Tablet i rejestrator lotu dostają fix wyznaczony na początku każdej sekundy. Go wysyła go tak, jak został zmierzony, z oryginalnym znacznikiem czasu. Bravo, nasz odbiornik ADS-B, także przekazuje podłączonej bezpośrednio aplikacji jedną pozycję na sekundę z własnego odbiornika GPS.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Jak stara jest ta pozycja?</h2>
+  <h3>Oprogramowanie 0.8.1 wysyła ją bez czekania na osobny zegar.</h3>
+  <p>W wersji 0.8.0 i starszych Go uruchamiało jednosekundowy cykl wysyłania w chwili połączenia aplikacji. Odbiornik zwykle dostarczał fix pełnej sekundy około 0,1&nbsp;s po pomiarze. Jeśli fix minął się z wysyłką, potrafił czekać niemal całą kolejną sekundę. Transmisja radiowa mogła opóźnić wysyłkę jeszcze bardziej. Szacujemy, że pozycja miała średnio około 0,6&nbsp;s w chwili rozpoczęcia wysyłki przez Go, a w najgorszym razie do około 1,2&nbsp;s.</p>
+  <p>Od wersji 0.8.1 Go zaczyna wysyłkę od razu po nadejściu fixa pełnej sekundy, zwykle około 0,1&nbsp;s po pomiarze. Radio nadal ma pierwszeństwo. Jedynie znak wywoławczy, nadawany przez Go raz na dziesięć sekund, może jeszcze czekać w chwili nadejścia fixa. Jeśli tak jest, wysyłka Bluetooth może zaczekać dodatkowo do 0,1&nbsp;s. Te szacunki wynikają z kodu i czasów odbiornika. Nie mierzyliśmy opóźnienia w locie ani na stole z tabletem. Sam Bluetooth dokłada własne opóźnienie.</p>
+  <p>Przy prędkości podróżnej 100&nbsp;kt pokonujesz około 30&nbsp;m w 0,6&nbsp;s oraz około 5 do 10&nbsp;m w 0,1 do 0,2&nbsp;s. Tyle przelatujesz, zanim Go zacznie wysyłkę. Różnicy na mapie nie mierzyliśmy.</p>
+  <p>W normalnej pracy Go nadal wysyła jedną aktualizację na sekundę. Częstsze wysyłanie powtarzałoby raporty ruchu. Zmiana nie dodaje komunikatów Bluetooth, nie przesuwa okna odświeżania ekranu ani nie zmienia momentu zapisu do pamięci Go.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wybór źródła GPS</h2>
+  <h3>Powinieneś móc zachować GPS z tabletu.</h3>
+  <p>Komunikat ruchu FLARM, <code>$PFLAA</code>, podaje, jak daleko na północ, wschód oraz powyżej lub poniżej Go znajduje się drugi statek powietrzny. Aplikacja potrzebuje pozycji Go, żeby umieścić ten statek we właściwym miejscu na mapie.</p>
+  <p>13 listopada 2026 złożyliśmy naszą <%= link_to_page "easa/ads-l/nmea", label: "propozycję NMEA dla ADS-L" %> w EASA i w organie zarządzającym ADS-L. W tej propozycji każdy raport ruchu niesie szerokość, długość i wysokość drugiego statku powietrznego. Aplikacja mogłaby wtedy pokazywać taki ruch, korzystając z GPS tabletu dla własnego samolotu. Go wciąż wysyłałoby własną pozycję dla tabletów bez GPS.</p>
+  <p>Wersja 0.8.1 wysyła pozycję Go szybciej. Nie daje wyboru źródła GPS. Najpierw organ zarządzający musiałby przyjąć ten format. SkyDemon i inne aplikacje musiałyby go obsługiwać i pozwalać pilotom wybrać źródło GPS oddzielnie. Śledzimy te prace w <a href="https://github.com/fcatuhe/skyblip/issues/529">zgłoszeniu #529</a>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Przed lotem</h2>
+  <h3>Zapewnij Go czysty widok na niebo.</h3>
+  <p>iPad może stać tam, gdzie dobrze go widzisz, nawet jeśli uchwyt na tablicy daje mu słaby widok na niebo. Umieść Go tam, gdzie jego antena widzi niebo. <%= link_to_page "gps", label: "Przewodnik po GPS" %> wyjaśnia komunikaty <span class="mono">NO FIX</span>, <span class="mono">MOVE OUT</span> i <span class="mono">FINDS FIX</span>.</p>
+  <p>Nie lataliśmy jeszcze z Go i SkyDemon na iPadzie bez GPS. Jeśli to wypróbujesz, sprawdź na ziemi, czy aplikacja pokazuje Twoją pozycję. Daj nam znać, jak się sprawdza. Dziękujemy za pytanie, Markusie.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, listopad 2026.
+      <span class="support">Pytanie Markusa o korzystanie z iPada bez GPS.</span>
+    </li>
+    <li>
+      <strong>Forum SkyDemon</strong> &middot; Tim D., <a href="http://forums.skydemon.aero/FindPost37247.aspx">1 lipca 2024</a> oraz <a href="http://forums.skydemon.aero/Topic37837.aspx">20 lutego 2025</a>.
+      <span class="support">Zasada wyboru źródła pozycji i ruchu w aplikacji.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "features", label: "skyBlip Go" %>, <%= link_to_page "phone", label: "przewodnik Bluetooth" %>, <%= link_to_page "gps", label: "przewodnik GPS" %> oraz <%= link_to_page "timing", label: "przewodnik po harmonogramie radia" %>.
+      <span class="support">Co wysyła Go, kiedy przychodzi fix GPS i kiedy nadaje radio.</span>
+    </li>
+    <li>
+      <strong>Oprogramowanie skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/pull/528">Send the GPS position as soon as it arrives</a>.
+      <span class="support">Zmiana harmonogramu w wersji 0.8.1 i sposób oszacowania opóźnienia.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

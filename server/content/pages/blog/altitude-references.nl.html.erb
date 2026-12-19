@@ -1,0 +1,108 @@
+---
+title: "GPS, 1013 hPa en ADS-B-hoogtes op skyBlip"
+nav_title: Hoogtes en barometer
+slug: blog/hoogtereferenties
+description: "GPS, geoïde, 1013,25 hPa en ADS-B-verschil: hoe skyBlip hoogtes vergelijkt zonder referenties te mengen en waarom elk kastje een barometer heeft."
+published_on: "2026-12-11"
+parent: blog
+updated_on: "2026-12-11"
+card_diagram: altitude_references
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 11 december 2026</p>
+  <h1>GPS-hoogtes, barometer en ADS-B-compensatie</h1>
+  <p class="lede">Op Forum ULM ELA LSA wees Pegaze op een klassieke valkuil bij botsingsvermijding: een gps-hoogte mengen met een drukhoogte op 1013,25&nbsp;hPa kan een verticale fout van honderden voeten veroorzaken. Hij vroeg wat ADS-L voorschrijft en wat skyBlip doet. Het probleem gaat verder dan QNH. Tussen zeeniveau, de WGS84-ellipsoïde van ADS-L en de verschilberichten van ADS-B delen drie hoogtereferenties hetzelfde luchtruim. Zo lijnt skyBlip ze uit zonder ze ooit te mengen, en daarom hebben zowel Go als Bravo een barometer.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Drie hoogtes in dezelfde lucht</h2>
+  <h3>Hetzelfde luchtvaartuig heeft drie verschillende getallen, afhankelijk van de gekozen referentie.</h3>
+  <p>In de lucht bestaan drie definities naast elkaar die meer dan 200&nbsp;m uit elkaar kunnen lopen:</p>
+  <ul>
+    <li><strong>Drukhoogte (1013,25&nbsp;hPa).</strong> Dit is wat een barometer meet ten opzichte van de Internationale Standaardatmosfeer (ISA), onafhankelijk van de lokale QNH. Alle Mode&nbsp;S-transponders en veruit de meeste ADS-B-positieberichten (types&nbsp;9 tot&nbsp;18) zenden deze referentie uit. Bij een lokale QNH van 1030&nbsp;hPa ligt de drukhoogte ongeveer 470&nbsp;ft (145&nbsp;m) onder de werkelijke hoogte.</li>
+    <li><strong>Hoogte boven gemiddeld zeeniveau (MSL).</strong> Dit is de hoogte op een kaart, op je hoogtemeter afgesteld op lokale QNH of in het hoofdveld van een gps-<span class="mono">$GPGGA</span>-zin. Ze volgt de geoïde, een oppervlak gevormd door het zwaartekrachtveld van de aarde.</li>
+    <li><strong>Hoogte boven de WGS84-ellipsoïde (HAE).</strong> Dit is de ruwe geometrische hoogte die een GNSS-ontvanger berekent boven een gladde wiskundige bolvorm. ADS-L (Issue&nbsp;2), FLARM en geometrische ADS-B-hoogte gebruiken juist deze referentie zodat twee ontvangers nooit van mening verschillen door verschillende geoïdemodellen.</li>
+  </ul>
+  <p>In Frankrijk en West-Europa ligt de geoïde ongeveer 45 tot 50&nbsp;m boven de WGS84-ellipsoïde. Een luchtvaartuig op 1.000&nbsp;m MSL zit dus op circa 1.046&nbsp;m HAE. Een MSL-hoogte rechtstreeks vergelijken met een HAE-hoogte introduceert meteen een fout van 150&nbsp;ft. Een GNSS-hoogte vergelijken met een drukhoogte op 1013,25&nbsp;hPa bij hoge of lage druk kan een doel 500 tot 1.000&nbsp;ft verschuiven, meer dan de verticale waarschuwingsmarge van 300&nbsp;m van de Go.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Geoïdecompensatie</h2>
+  <div class="feature">
+    <div>
+      <h3>De Go reconstrueert zijn ellipsoïdehoogte uit de geoïdescheiding die de gps meldt.</h3>
+      <p>Zowel de GNSS-ontvanger van de Go (Quectel L76K) als die van de Bravo (Airoha AG3335) geeft in elke <span class="mono">$GPGGA</span>-zin twee aparte velden af: de MSL-hoogte en de geoïdescheiding op de huidige positie. skyBlip bewaart beide waarden afzonderlijk. Voor zijn eigen ellipsoïdehoogte telt hij die scheiding bij de MSL-hoogte op: <span class="mono">HAE = MSL + geoïdescheiding</span>.</p>
+      <p>Die HAE-hoogte zendt de Go elke seconde uit in zijn ADS-L-frames, zoals EASA vereist. Het is ook de HAE-hoogte die hij vergelijkt met andere ADS-L- en FLARM-luchtvaartuigen. Op de <%= link_to_page "instruments", label: "six-packpagina" %> toont de hoogtemeter <span class="mono">ALT FT</span> nog steeds de MSL-hoogte, wat vertrouwder oogt voor de vlieger, terwijl de <span class="mono">FL</span>-aanduiding boven de horizon het barometrische vliegniveau uit de barometer weergeeft.</p>
+      <p>Laat een GNSS-ontvanger het veld voor geoïdescheiding weg, dan past skyBlip een terugvalwaarde van 46&nbsp;m toe die representatief is voor West-Europa, maar beweert niet dat die hoogte geverifieerd is: hij wist de verticale nauwkeurigheidsindicator in zijn ADS-L-uitzendingen tot een gemeten geoïdescheiding binnenkomt. Heeft de ontvanger alleen een 2D-fix zonder hoogte, dan wordt de eigen hoogte als ongeldig gemarkeerd.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "sixpack.png", alt: "De six-packpagina van de Go: drukhoogte FL 037 50 boven de horizon en GPS MSL-hoogte ALT FT 3751 rechts" %>
+      <figcaption>Barometrische FL in het midden, GPS MSL-hoogte rechts.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Het lastigere geval van ADS-B</h2>
+  <h3>Bravo reconstrueert de geometrische hoogte uit het snelheidsbericht zodra het luchtvaartuig dat meestuurt.</h3>
+  <p>Bij ADS-B op 1090&nbsp;MHz (DO-260B) ligt het genuanceerder dan bij ADS-L. Er zijn drie gevallen, afhankelijk van wat de transponder van het andere luchtvaartuig uitzendt:</p>
+  <ul>
+    <li><strong>Directe GNSS-hoogte (types&nbsp;20 tot&nbsp;22).</strong> Sommige luchtvaartuigen zenden hun HAE-ellipsoïdehoogte rechtstreeks uit in het positiebericht. Dat komt zelden voor in de algemene en commerciële luchtvaart, maar als het gebeurt leest skyBlip die direct uit.</li>
+    <li><strong>Drukhoogte gecorrigeerd met het GNSS-baro-verschil (types&nbsp;9 tot&nbsp;18 + type&nbsp;19).</strong> Vrijwel alle ADS-B-luchtvaartuigen sturen hun drukhoogte (1013,25&nbsp;hPa, in stappen van 25&nbsp;ft of 100&nbsp;ft) in het positiebericht (types&nbsp;9 tot&nbsp;18). Daarnaast bevat hun luchtsnelheidsbericht (type&nbsp;19, subtypes&nbsp;1 tot&nbsp;4) een waardevol veld: het verschil met teken tussen hun GNSS-hoogte (HAE) en hun drukhoogte, in stappen van 25&nbsp;ft tot &plusmn;3.125&nbsp;ft. Ontvangt Bravo beide berichten binnen 10&nbsp;seconden van elkaar en is het verschil niet verzadigd, dan telt hij ze op: <span class="mono">GNSS-hoogte = drukhoogte + GNSS-baro-verschil</span>. Die compensatie brengt het doel in dezelfde HAE-referentie als de Go en haalt zowel lokale QNH als eventuele kalibratieverschillen tussen beide barometers weg.</li>
+    <li><strong>Alleen drukhoogte (ADS-B zonder verschil, of Mode&nbsp;S).</strong> Sommige ADS-B-transponders zenden dit verschil niet uit, of er is al meer dan 10&nbsp;seconden geen snelheidsbericht binnengekomen. Mode&nbsp;S-transponders zonder ADS-B zenden altijd alleen drukhoogte uit.</li>
+  </ul>
+  <%= render "shared/altitude_references" %>
+  <p>Bij de berekening van de verticale scheiding (<span class="mono">relative_north_east_up</span>) volgt skyBlip daarom een strikte volgorde: vergelijk twee GNSS-hoogtes (HAE tegen HAE) wanneer beide bekend zijn, en val anders terug op twee drukhoogtes (1013,25&nbsp;hPa tegen 1013,25&nbsp;hPa). Hij trekt nooit een gps-hoogte af van een barometrische hoogte. Is geen van beide paren beschikbaar, dan blijft de verticale scheiding onbekend: het scherm toont geen getal en de Go behandelt het doel voorzichtig binnen zijn <%= link_to_page "traffic", label: "waarschuwingsring van 3 km" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Waarom elk kastje een barometer heeft</h2>
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Zonder lokale barometer kun je een luchtvaartuig met alleen drukhoogte niet in hoogte plaatsen.</h3>
+      <p>De Go en Go+ bevatten een Bosch BME280-barometer. Bravo (MeshTracker&nbsp;X1) bevat een SPA06-barometer. Elk kastje rekent de gemeten statische druk om naar drukhoogte ten opzichte van 1013,25&nbsp;hPa volgens de ISA-standaardatmosfeer. De statuspagina van de Go toont beide regels onder elkaar: <span class="mono">GNSS</span> als ellipsoïdehoogte en <span class="mono">STD</span> als drukhoogte, samen met de ruwe statische druk uit de barometer.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "status.png", alt: "De statuspagina van de Go met BARO 883.050 HPA, GNSS 3911 FT (1192.0 M) en STD 3757 FT (1145.03 M)" %>
+      <figcaption>Op de statuspagina blijven GNSS (HAE) en STD (1013,25&nbsp;hPa) gescheiden.</figcaption>
+    </figure>
+  </div>
+  <p>Een barometer in beide apparaten dient drie concrete doelen:</p>
+  <ul>
+    <li><strong>Bravo kan zelfstandig vliegen.</strong> Een vlieger kan een losse Bravo aan een navigatie-app koppelen om ADS-B en Mode&nbsp;S te ontvangen zonder Go. In die opstelling levert de SPA06 van de Bravo de eigen drukhoogte om ADS-B-doelen met alleen drukhoogte en Mode&nbsp;S-transponders te plaatsen, en om de <span class="mono">$PGRMZ</span>-zin naar de tablet te sturen.</li>
+    <li><strong>De Go heeft zijn eigen barometer nodig in een Tango en voor ADS-L.</strong> In een <%= link_to_page "skyblip-tango", label: "Tango" %> voegt de Go het verkeer samen en deelt hij de eigen status met Bravo. De BME280 van de Go verzorgt barometrische vergelijkingen met doelen die alleen drukhoogte sturen, stuurt de <span class="mono">FL</span>-aanduiding aan, geeft een snellere variometer dan gps alleen (met gps als terugval als de sensor stilvalt) en voedt <span class="mono">$PGRMZ</span> en <span class="mono">$LK8EX1</span> naar de navigatie-app.</li>
+    <li><strong>Een Go zonder barometer weigert te vliegen.</strong> Bij de zelftest vereist de firmware een werkende barometer op de Go. Stoppen de drukmetingen, dan verloopt de eigen drukhoogte in plaats van vast te blijven staan op een oude waarde.</li>
+  </ul>
+  <p>Kortom: ADS-L en FLARM werken in GNSS-ellipsoïdehoogte, ADS-B wordt omgerekend naar ellipsoïdehoogte zodra het snelheidsbericht het GNSS-baro-verschil levert, en de barometer van elk apparaat neemt het over zodra een ADS-B- of Mode&nbsp;S-transponder alleen 1013,25&nbsp;hPa spreekt. Je hoeft nooit QNH in te stellen op skyBlip, en twee onverenigbare referenties worden nooit van elkaar afgetrokken.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?p=166695#p166695">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a>, bericht van Pegaze, 10 december 2026.
+      <span class="support">De vraag over het mengen van gps-hoogte en 1013&nbsp;hPa drukhoogte die dit artikel beantwoordt.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue&nbsp;2.
+      <span class="support">ADS-L-hoogte gedefinieerd als GNSS-hoogte boven de WGS84-ellipsoïde.</span>
+    </li>
+    <li>
+      <strong>RTCA / EUROCAE</strong> &middot; DO-260B / ED-102A, secties 2.2.3.2.3, 2.2.3.2.6 en 2.2.8.1.7.
+      <span class="support">Drukhoogte in positieberichten type&nbsp;9 tot&nbsp;18, GNSS-hoogte in types&nbsp;20 tot&nbsp;22 en het geometrisch-barometrische verschil in snelheidsberichten type&nbsp;19.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "navigation-apps/developers", label: "Wat skyBlip naar navigatie-apps stuurt" %> en de broncode (<a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/core/flight/extrapolate.cpp">extrapolate.cpp</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/protocols/adsb/assembly.cpp">assembly.cpp</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/core/gnss/nmea.cpp">nmea.cpp</a>).
+      <span class="support">De vergelijkingsvolgorde HAE-dan-drukhoogte, het venster van 10&nbsp;s op het ADS-B-verschil, de terugvalwaarde van 46&nbsp;m voor de geoïde en de barometers BME280 en SPA06.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

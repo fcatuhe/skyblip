@@ -1,0 +1,78 @@
+---
+title: "skyBlip Tango, trzy rodzaje ruchu na jednym radarze"
+nav_title: skyBlip Tango
+slug: tango
+share_image: tango
+description: "Sparuj Go i Bravo, aby widzieć ruch ADS-L, FLARM i ADS-B na jednym radarze. Go nadal nadaje Twoją pozycję w ADS-L."
+updated_on: "2026-12-08"
+---
+
+<%= render "shared/device_tabs" %>
+
+<header class="page-hero">
+  <h1>Dodaj ruch ADS-B do radaru swojego Go</h1>
+  <p class="page-hero-subtitle">Go i Bravo tworzą zestaw Tango. Go nadaje Twoją pozycję w ADS-L i pokazuje ruch ADS-L oraz FLARM. Bravo wykrywa transpondery Mode S i ADS-B, przesyłając ruch ADS-B do Go przez Bluetooth. Go wyświetla ruch ADS-B obok ADS-L i FLARM na tym samym radarze. Dla statków powietrznych z samym Mode&nbsp;S pokazuje ich wysokość i przesyła wysokość jednego z nich do kompatybilnej aplikacji nawigacyjnej.</p>
+  <figure class="pair">
+    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, biały LilyGO T-Echo z anteną i radarem ruchu na ekranie." %>
+    <span class="pair-plus" aria-hidden="true">+</span>
+    <%= content_image_tag "pages/skyblip-bravo/seeed-x1.avif", alt: "skyBlip Bravo, czarny Seeed SenseCAP MeshTracker X1 wielkości karty.", class: "photo-x1" %>
+  </figure>
+  <p class="pair-caption">Pokazane w skali. Zdjęcie X1: Seeed Studio.</p>
+</header>
+
+<section id="traffic" class="band band--tint">
+  <h2 class="section-title">Trzy rodzaje ruchu na jednym radarze</h2>
+  <p>Na tym samym ekranie widzisz szybowiec z FLARM, mikrolot nadający ADS-L oraz samolot nadający ADS-B. Może to być nowszy samolot albo starsza maszyna zmodernizowana o szklany kokpit podłączony do nadajnika ADS-B lub nowy transponder ADS-B. W pobliżu lotniska widzisz też samoloty pasażerskie i odrzutowce biznesowe nadające ADS-B.</p>
+  <%= render "shared/who_sees_you" %>
+  <p>Większość lekkich statków powietrznych ma transponder Mode&nbsp;S bez ADS-B. Nadaje on wysokość, ale nie pozycję. Go pokazuje do dwóch takich maszyn w zakresie 2000&nbsp;ft od Twojej wysokości w prawym górnym rogu radaru. Mniej więcej raz na sekundę Go przesyła przez Bluetooth wysokość tej najbliższej Twojej wysokości do <%= link_to_page "navigation-apps", label: "kompatybilnej aplikacji nawigacyjnej" %>. Aplikacja nie dostaje kierunku ani zmierzonej odległości. Go zawsze raportuje 4&nbsp;NM (7,4&nbsp;km), ale statek powietrzny może być znacznie bliżej. Te obiekty nie wywołują alarmu. Opcja <span class="mono">MODE S</span> w menu <span class="mono">SETUP</span> ukrywa je wyłącznie na ekranie Go.</p>
+  <%= render "shared/tango" %>
+  <p>Go nadal nadaje Twoją pozycję wyłącznie w ADS-L. Podłącz aplikację nawigacyjną do Go, aby widzieć połączony ruch. Bravo zajmuje jedno połączenie Bluetooth na Go, zostawiając dwa dla Twoich urządzeń.</p>
+</section>
+
+<section id="alarm" class="band">
+  <h2 class="section-title">Ekran pokazuje, gdzie patrzeć</h2>
+  <p>Gdy uruchomi się alert, fragment ekranu Go zaczyna migać w kierunku ruchu. Jeśli Go straci połączenie z Bravo, w prawym górnym rogu ekranu pojawia się <strong>BRAVO / NO LINK</strong>. Go nadal pokazuje ruch ADS-L i FLARM. Bravo nadal odbiera ruch ADS-B i alarmuje samodzielnie. Aby wyciszyć alert, użyj urządzenia, które go zgłasza.</p>
+  <p>Jeśli Go straci własną pozycję GPS, gdy Bravo ją ma, radar i lista Nearby nadal pokazują ruch wokół pozycji Bravo, a na radarze pojawia się <strong>NO FIX / BRAVO GPS</strong>. Go nie uruchamia alertów i nic nie nadaje do czasu odzyskania własnej pozycji.</p>
+  <p>Tango jest niecertyfikowanym wsparciem dla obserwacji wzrokowej. Nie przestawaj patrzeć na zewnątrz, nawet gdy ekran jest pusty.</p>
+</section>
+
+<section id="versions" class="band band--tint">
+  <h2 class="section-title">Tango czy Tango+?</h2>
+  <ul>
+    <li><strong>Tango</strong>, czyli Go i Bravo: Go wyświetla alert. Przy włączonym dźwięku Bravo wydaje sygnał dźwiękowy i wibruje.</li>
+    <li><strong>Tango+</strong>, czyli Go+ i Bravo: Go+ wyświetla alert. Przy włączonym dźwięku oba urządzenia wydają dźwięk i wibrują przy tym samym alercie.</li>
+  </ul>
+  <p>Gdy urządzenia są połączone, ustawienie ALARM na Go steruje oboma. Naciśnij przycisk Bravo lub przytrzymaj panel dotykowy Go przez sekundę, aby wyciszyć alert na obu urządzeniach.</p>
+</section>
+
+<section id="questions" class="band">
+  <h2 class="section-title">O co piloci pytają w sprawie Tango</h2>
+  <div class="faq">
+    <details>
+      <summary>Czyli jedno urządzenie do ADS-B, a drugie do ADS-L i FLARM?</summary>
+      <p>Tak. Bravo odbiera ADS-B, Go nadaje ADS-L oraz odbiera ADS-L i FLARM, a wszystkie trzy pokazuje na jednym radarze. Każde urządzenie działa na własnej baterii i komunikuje się przez Bluetooth.</p>
+    </details>
+    <details>
+      <summary>Jakie pasma obsługuje Tango?</summary>
+      <p>1090&nbsp;MHz dla ADS-B i Mode&nbsp;S przez Bravo. 868&nbsp;MHz dla ADS-L (odbiór i nadawanie) oraz FLARM (odbiór) przez Go. Go nasłuchuje także transmisji ADS-L ze stacji naziemnych na 869,525&nbsp;MHz. Żadne z urządzeń nie odbiera UAT na 978&nbsp;MHz, który nie jest dopuszczony w Europie. <%= link_to_page "blog/who-sees-ads-l", label: "Wszystkie pasma i kto z nich korzysta" %>.</p>
+    </details>
+    <details>
+      <summary>Czy samolot z GTX&nbsp;345 mnie zobaczy?</summary>
+      <p>Nie. Ty widzisz jego, ponieważ jego sygnał ADS-B dociera do Bravo. On nie widzi Ciebie, ponieważ nasłuchuje tylko na 1090&nbsp;MHz, a Go nadaje w ADS-L. Takie jest ograniczenie radia niewymagającego certyfikacji. <%= link_to_page "blog/why-ads-l", label: "Dlaczego ADS-L, skoro istnieje ADS-B" %>.</p>
+    </details>
+    <details>
+      <summary>Czy mogę przenosić Tango z jednego samolotu do drugiego?</summary>
+      <p>Tak, oba urządzenia mieszczą się w torbie lotniczej. Bravo nie potrzebuje tam własnego sygnału z satelitów: dopóki Go ma czas GPS, Bravo pobiera czas z Go i nadal przesyła ruch ADS-B. Jeśli samolot ma transponder, przed lotem trzeba ustawić jego adres ICAO, aby Twój sygnał ADS-L i jego ADS-B wskazywały ten sam statek powietrzny. Go przechowuje do 8 statków powietrznych z ich adresami. Na ziemi, z transponderem ustawionym na ALT, Go rozpoznaje statek powietrzny słyszany przez Bravo i proponuje jego wybór lub dodanie przy pierwszym użyciu. <%= link_to_page "controls", label: "Przełączanie statku powietrznego w Go", anchor: "aircraft" %>.</p>
+    </details>
+    <details>
+      <summary>Czy nadal potrzebuję telefonu?</summary>
+      <p>Nie. Go pokazuje cały ruch na własnym ekranie i uruchamia alert. Podłącz aplikację nawigacyjną do Go, jeśli chcesz widzieć ruch również na mapie.</p>
+    </details>
+  </div>
+</section>
+
+<section id="buy" class="band band--tint">
+  <h2 class="section-title">Zbuduj Tango z dwóch urządzeń</h2>
+  <p>Urządzenia kupujesz osobno. Jeśli masz już Go lub Go+, dokup MeshTracker X1 dla Bravo. Gdy masz oba, Briefing pomoże Ci je sparować na ziemi.</p>
+  <p class="signature"><%= link_to_page "buy", label: "Zobacz, gdzie kupić sprzęt", class: "button button--primary", anchor: "where" %> · <%= link_to_page "install", label: "Zainstaluj lub sparuj urządzenia" %> · <%= link_to_page "compare", label: "Porównaj z innymi systemami" %></p>
+</section>

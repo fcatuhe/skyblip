@@ -1,0 +1,33 @@
+---
+title: "Prova skyBlip-radarn i din webbläsare"
+nav_title: Prova
+slug: prova
+share_image: radar
+description: "Prova skyBlip-radarn i simulatorn. Hitta ett luftfartyg, följ dess färdväg och jämför Go ensam med Tango och ADS-B-trafik."
+updated_on: "2026-11-18"
+---
+
+<% content_for :stylesheets, area_stylesheet_link_tags("simulator") %>
+
+<header class="page-hero page-hero--compact">
+  <h1>Ta över spakarna i simulatorn</h1>
+  <p class="page-hero-subtitle">Börja med Go ensam. Hitta ett luftfartyg på radarn. Ligger det uppe till höger tittar du snett framåt till höger.</p>
+</header>
+
+<section id="simulator">
+  <%= render "shared/simulator_loader" %>
+</section>
+
+<section id="exercise" class="band band--tint">
+  <h2 class="section-title">Läs en symbol och följ dess linje</h2>
+  <p>Spetsen visar om luftfartyget ligger över eller under dig. Flyger det på ungefär din höjd ser du en romb. Linjen visar var luftfartyget bör befinna sig om en minut om det fortsätter samma färdväg. När en sektor blinkar tittar du efter trafik i den riktningen.</p>
+  <p><%= link_to_page "radar", label: "Se radarsymbolerna", anchor: "shapes" %></p>
+</section>
+
+<section id="compare" class="band">
+  <h2 class="section-title">Jämför Go ensam med Tango</h2>
+  <p>Med Go ensam ser du närliggande ADS-L- och FLARM-trafik.</p>
+  <p>Kryssa i &quot;Med Bravo (skyBlip Tango)&quot;. Simulatorn startar om med en Go parkopplad med en Bravo. Trafiken nära dig är fortfarande ADS-L och FLARM. Bravo lägger till luftfartyg som sänder sina positioner i ADS-B. I det här scenariot börjar de mellan 8 och 30&nbsp;km bort.</p>
+  <p>Titta på bandet runt radarcirkeln. Det visar riktningen till trafik utanför cirkeln.</p>
+  <p class="signature"><%= link_to_page "buy", label: "Välj min enhet", class: "button button--primary" %></p>
+</section>

@@ -1,0 +1,130 @@
+---
+title: "skyBlip Go: GPS-position och flygläge"
+nav_title: GPS
+slug: gps
+description: "Hur skyBlip Go kontrollerar GPS-positionen, väntar på stabila värden, håller tiden med PPS och avgör flygläget enbart med markhastighet."
+parent: guides
+share_image: radar
+updated_on: "2026-11-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Go kontrollerar sin GPS-position och använder enbart markhastigheten för att avgöra flygläge.</h1>
+  <p class="lede">För att sända din position över ADS-L behöver skyBlip Go sin egen GPS-position och klockslag. Den granskar GPS-mottagarens utdata och väntar på att de stabiliseras innan den sänder. Den använder markhastigheten för att avgöra om luftfartyget är i luften eller på marken. Flygläget bestämmer sändningstakten och vilka uppdateringar som tillåts.</p>
+</section>
+
+<section>
+  <h2 class="kicker">GPS-positionen</h2>
+
+  <h3 id="fix">Go kontrollerar data innan en GPS-position godkänns.</h3>
+  <p class="lede">GPS-mottagaren skickar en lösning två gånger per sekund, oavsett om den ser himlen eller inte. Go godkänner den lösningen som en positionsfix först efter egna kontroller. Båda meddelandena som bär position och datum måste finnas och vara färska. Datumet får inte vara 1980-platshållaren som vissa mottagare skickar innan de vet rätt datum. Positionen måste ligga inom rimligt avstånd från den föregående. Mottagaren måste också ange sin lösning som giltig, och Go lägger till egna kontroller.</p>
+  <p class="lede">En Go använder mottagaren Quectel L76K. En Bravo använder en Airoha AG3335. Båda skickar sina data i meddelanden i NMEA-format, så kallade NMEA-satser. Go och Bravo använder samma tolk för att läsa dem.</p>
+
+  <h3 id="waiting">Tre meddelanden vägleder dig medan du väntar.</h3>
+  <p class="lede"><span class="mono">NO FIX</span> ensamt kan inte säga om antennen ligger under ett hangartak, om mottagaren inte skickar några data eller om en position är tjugo sekunder bort. Go granskar de satser som redan tagits emot. Den visar ett meddelande som talar om ifall du ska flytta enheten, vänta eller låta kontrollera den:</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Meddelande</th><th>Vad Go tar emot</th><th>Vad du ska göra</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>GPS OFF</th><td>ingen färsk sats från mottagaren</td><td>låt kontrollera enheten. Friare sikt mot himlen får inte data att börja komma från mottagaren</td></tr>
+        <tr><th>MOVE OUT</th><td>lösningar kommer in utan användbart datum</td><td>flytta enheten så att antennen får fri sikt mot himlen</td></tr>
+        <tr><th>FINDS FIX</th><td>ett användbart datum har avkodats</td><td>låt enheten ligga kvar. Mottagaren har läst en satellits navigeringsmeddelande, men geometrin hos de mottagna satelliterna räcker ännu inte för att beräkna en GPS-position</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede"><span class="mono">FINDS FIX</span> visar att väntan lönar sig. Mottagaren har avkodat datumet från satelliternas navigeringsmeddelande, så den har kommit förbi läget utan användbar signal. Statussidan visar även tiden i nuvarande steg, upp till 9:59. Radarcirkeln och listan Nearby visar bara meddelandet. Det undviker att rita om en del av skärmen varje sekund medan enheten saknar GPS-position.</p>
+
+  <figure class="shot">
+    <%= screen_image_tag "no-fix.png", alt: "Radarsidan utan position: den tomma cirkeln visar NO FIX och under den mottagarens framsteg mot en positionsbestämning" %>
+    <figcaption>Ingen position ännu, men mottagaren har avkodat ett datum</figcaption>
+  </figure>
+
+  <h3 id="settle">Go väntar på att GPS-positionen stabiliseras före sändning.</h3>
+  <p class="lede">En mottagare vid kallstart kan ge positioner där läge, höjd och särskilt markhastighet vandrar i flera sekunder. Markhastigheten utlöser också luftläget. Att sända för tidigt skulle kunna skicka ut en färdväg luftfartyget aldrig flög, med luftlägets sändningstakt medan det står parkerat.</p>
+  <p class="lede">Go kontrollerar om positionerna stabiliseras i stället för att lägga in en fast väntetid. Varje sekund förutsäger den nästa position från föregående fix. Den antar att fart och svänghastighet är konstanta och jämför sedan förutsägelsen med den nya fixen. Den börjar sända efter tre förutsägelser i rad som avviker med mindre än 12&nbsp;m. Tolv meter på en sekund motsvarar 12&nbsp;m/s, starttröskeln, så felgränsen är knuten till det flygbeslut den skyddar. En 2D-lösning räknas aldrig in i den här kontrollen eftersom den inte ger någon uppmätt höjd. Om mottagaren inte stabiliseras börjar sändningen efter 20&nbsp;s från första fixen, eller 5&nbsp;s efter ett kort avbrott. Väntan har ett tak eftersom det vore värre att hålla inne alla sändningar.</p>
+
+  <h3 id="deadline">Fixen måste komma in före 450&nbsp;ms från sekundstarten.</h3>
+  <p class="lede">Go kan inte använda en lösning för aktuell sekund förrän mottagaren har skickat sin avslutande sats. Den första möjliga sändningen sker 450&nbsp;ms efter sekundstarten. Mottagaren börjar sända omkring 70&nbsp;ms in i sekunden. Vid startfarten 9600&nbsp;baud tar en fix på 320 byte 333&nbsp;ms att ta emot, vilket bara lämnar 47&nbsp;ms marginal. En bänkenhet med 22 satelliter avslutade sin fix vid 780&nbsp;ms. Varje sändning som planerats före det nekades.</p>
+  <p class="lede">Go ställer därför om mottagaren till 115200&nbsp;baud, den högsta hastighet som dokumenteras för dess konfigurationskommando. Samma fix tar då 28&nbsp;ms att ta emot. Kommandot har ingen bekräftelse, så Go kontrollerar att en korrekt sats tas emot i den nya hastigheten. Om ingen kommer in återgår den till den gamla hastigheten.</p>
+  <p class="lede">Satellitsidan visar en signalstapel för varje satellit. Satserna med dessa nivåer fördröjer också fixen, så Go begär dem bara medan den sidan är öppen, med en omgång var femte sekund. Antalen på sidan uppdateras ändå varje sekund.</p>
+  <p class="lede">Mottagaren räknar två gånger per sekund, vid hel och halv sekund. ADS-L tidsstämplar varje position per kvartssekund, inom 10&nbsp;ms från ögonblicket då mottagaren mätte den, och sänder ingen position som mätts mer än 500&nbsp;ms tidigare. En lösning på hel sekund duger därför för sändningar bara fram till 490&nbsp;ms, med 10&nbsp;ms kvar för själva radioskuren, och halvsekundslösningen täcker resten av tidsluckan. Mottagaren ignorerar en begäran om fyra lösningar per sekund. Vid fem per sekund hamnar bara helsekunden på en kvartssekund. Våra <%= link_to_page "easa/ads-l/questions", label: "öppna frågor till EASA", anchor: "sb-q2" %> frågar om det är detta regeln avser.</p>
+
+  <figure class="shot">
+    <%= screen_image_tag "satellites.png", alt: "Satellitsidan: en stapel per satellit grupperad efter konstellation, mot en prickad linje vid 40 dB-Hz" %>
+    <figcaption>Signalnivåer begärs bara medan den här sidan är öppen</figcaption>
+  </figure>
+
+  <h3 id="pps">PPS markerar sekundens start.</h3>
+  <p class="lede">GPS-mottagaren ger en puls per sekund, PPS. Varje puls markerar starten på en UTC-sekund och är referensen för varje <%= link_to_page "timing", label: "radiotidslucka" %>. Om pulserna upphör slutar Go sända 1,2&nbsp;s efter den sista pulsen, under den första sekunden utan puls. Radiotidsluckorna fortsätter löpa från den sista pulsen i 60&nbsp;s, enbart för mottagning. Om ingen puls återvänder visar varje sida <span class="mono">NO TX</span> ovanför <span class="mono">PPS</span> 11,2&nbsp;s efter den sista pulsen, alltså 10&nbsp;s efter att sändningen stoppade (<%= link_to_page "radar", label: "När Go inte sänder", anchor: "no-tx" %>). Om en enstaka puls saknas pausar sändningen under den sekunden utan att visa NO TX ovanför PPS. Sändningen återupptas när pulserna kommer tillbaka, förutsatt att övriga krav uppfylls.</p>
+  <p class="lede">Huruvida L76K fortsätter ge pulser utan fix är ännu inte verifierat. Dess dokumentation beskriver pulsen men anger inte om förlorad fix stoppar den. Chipet stöder båda beteendena och Go konfigurerar inte detta. Ett bänktest behövs för att fastställa vad som händer vid förlorad fix.</p>
+  <p class="lede">Om GPS-mottagaren slutar svara fortsätter Go och Bravo räkna UTC-sekunden på sin egen klocka från den sista sekund mottagaren gav, med eller utan pulser. Mottagen trafik behåller sin tid och Bravo fortsätter skicka sin ADS-B till Go. Efter 33 minuter kan den räkningen ligga en halv sekund fel, så enheten släpper sin UTC-tid tills mottagaren ger en ny.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Flygläget</h2>
+
+  <h3 id="flight">Enbart markhastigheten avgör flygläget.</h3>
+  <p class="lede">Go avgör om luftfartyget är i luften utifrån markhastigheten som rapporteras med varje fix. Den använder ingen höjd, stighastighet eller barometer för det beslutet. Skilda trösklar hindrar en liten fartändring från att växla läge fram och tillbaka:</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Läge</th><th>Villkor</th><th>Skäl till tröskeln</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Start</th><td>12&nbsp;m/s eller mer (23&nbsp;kt)</td><td>ett bogserflygplan som skyndar tillbaka till starten kör 10&nbsp;m/s. Ett segelflygplan lyfter i flygbogsering vid ca 20&nbsp;m/s</td></tr>
+        <tr><th>Landning</th><td>under 8&nbsp;m/s i 10&nbsp;s</td><td>ihållande taxningshastighet gör att Go känner igen en landning innan luftfartyget stannat</td></tr>
+        <tr><th>Landning</th><td>under 1&nbsp;m/s</td><td>stillastående. Tröskeln är ungefär tre gånger mottagarens vanliga hastighetsbrus i vila</td></tr>
+        <tr><th>TAXI på skärmen</th><td>1,5&nbsp;m/s eller mer, på marken</td><td>ungefär rask promenadtakt. Skärmen återgår till GROUND under 1&nbsp;m/s</td></tr>
+        <tr><th>Däremellan</th><td>behåll föregående läge</td><td>glappet förhindrar upprepade växlingar nära en tröskel</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/flight_state" %>
+
+  <p class="lede">Glappet mellan 12 och 1&nbsp;m/s spelar roll i vind. Ett cirklande segelflygplan i 15&nbsp;m/s vind kan gå från 5&nbsp;m/s i motvind till 40&nbsp;m/s i medvind i varje varv. En enda tröskel mellan de hastigheterna skulle upprepade gånger utlysa landningar och starter. Kravet på 10&nbsp;s under 8&nbsp;m/s undviker det i exempelsvängen: i 20&nbsp;m/s vind tillbringar ett segelflygplan som cirklar i 22&nbsp;m/s bara omkring 3&nbsp;s av ett 25&nbsp;s-varv under landningströskeln.</p>
+  <p class="lede">En tidigare regel förklarade också flygning över 2000&nbsp;m. Det lämnade en enhet parkerad i Courchevel, på 2008&nbsp;m, permanent i flygläge. Markhastigheten undviker den höjdfällan, men fixens kvalitet spelar fortfarande roll. Belägg för flygning tonas ner när fixen är svag, och ett fartsteg på mer än det fyrdubbla mellan två på varandra följande fixar ignoreras. Belägg för markläge tonas aldrig ner, eftersom en sänkt fart inte får hitta på en landning. Go väljer flygläge så snart den får sin första fix efter påslagning. Ligger farten mellan trösklarna väljer den markläge. Det stämmer med det vanliga fallet då man slår på enheten under bogsering ut till starten.</p>
+
+  <h3 id="changes">Vad läget ändrar.</h3>
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th></th><th>På marken</th><th>I luften</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Positioner i etern</th><td>var 9:e sedan var 11:e&nbsp;s</td><td>varje sekund</td></tr>
+        <tr><th>Trafiklarm</th><td>inga varningar</td><td>trafik bedöms för varningar, se <%= link_to_page "traffic", label: "trafik", anchor: "ground" %></td></tr>
+        <tr><th>Uppdateringar, inställningar från telefon, hämtning av flyglogg</th><td>tillåtet</td><td>nya uppdateringar och logghämtning nekas. Inställningar som kräver knapptryck nekas också. Inställningar från en betrodd webbläsare förblir tillåtna</td></tr>
+        <tr><th>Flyglogg</th><td>föregående minut av taxning hålls i minnet</td><td>spelas in varje sekund, inklusive den föregående minuten</td></tr>
+        <tr><th>Flygtidsmätare</th><td>behåller sitt värde</td><td>räknar tid i luften</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede">En falsk start blockerar uppdateringar på marken och förbrukar batteriet i luftlägets sändningstakt. En missad start gör att ett luftfartyg sänder i marktakt medan det flyger. När Go väl har förklarat flygning tillåter inte förlorad GPS-fix några uppdateringar. Go måste först bekräfta att luftfartyget är tillbaka på marken. Förlorad mottagning bakom en bergsrygg kan därför inte släppa igenom en uppdatering i luften. Om enheten inte har fått någon fix sedan den slogs på är läget okänt och uppdateringar tillåts. Det möjliggör bänktester inomhus.</p>
+  <p class="lede">Flygtidsmätaren räknar tiden i luften sedan enheten slogs på, inte sedan den senaste starten. Den pausar vid landning och fortsätter vid nästa start. En studs och gå nollställer därför inte den samlade tiden, och en falsk landning förlorar bara sekunderna i markläge.</p>
+
+  <h3 id="no-roll">Låg markhastighet kan dölja en flygning.</h3>
+  <p class="lede">En skärmflygare som flyger i omkring 10&nbsp;m/s genom luften har bara 5&nbsp;m/s i markhastighet mot en 5&nbsp;m/s vind. Den kan ligga under starttröskeln under hela flygningen. Hängglidare som hängflyger längs en ås och ballonger kan ge samma problem. För dessa luftfartygstyper sänder Go ADS-L:s odefinierade läge i stället för markläge. I ADS-L sänds det läget i full takt. Dessa luftfartyg sänds därför aldrig ut som parkerade. Markhastighetsdetektorn växlar inte till flygläge av det skälet. Flygloggen följer också en egen regel: den öppnas när luftfartyget rör sig och stängs efter två minuters stillastående.</p>
+  <p class="lede">Barometrisk stigning användes tidigare för att upptäcka sådana flygningar. Den togs bort eftersom vindbyar, tryckförändringar och spikar när barometern föll bort orsakade falska starter i hangarkön. Markhastigheten undviker de falska utslagen, men kan missa flygning i låg markhastighet. Det odefinierade sändningsläget och den separata loggregeln hanterar dessa gränser utan att behandla barometrisk stigning som bevis på flygning.</p>
+
+  <ul class="points">
+    <li>Go kontrollerar varje fix utöver mottagarens giltighetsflagga</li>
+    <li>GPS OFF, MOVE OUT och FINDS FIX visar om du ska undersöka, flytta enheten eller vänta</li>
+    <li>Sändningen startar efter tre förutsägelser vars fel mot mottagen fix håller sig under 12&nbsp;m, med ett tak på 20&nbsp;s efter första fixen</li>
+    <li>115200&nbsp;baud levererar fixen före första möjliga sändning</li>
+    <li>Go förklarar start vid 12&nbsp;m/s och landning under 1&nbsp;m/s eller efter 10&nbsp;s under 8&nbsp;m/s</li>
+    <li>Förlorad fix i luften räknas aldrig som en landning</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

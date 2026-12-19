@@ -1,0 +1,64 @@
+---
+title: "GPS-instrument och g-mätaren i Go+"
+nav_title: Instrument
+slug: instrument
+description: "Sex runda instrument visar GPS- och barometerdata. Go+ har även en g-mätare som sparar flygningens toppvärden. Inte certifierade flyginstrument."
+parent: guides
+share_image: radar
+updated_on: "2026-11-29"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Läs av de sex instrumenten och g-mätaren i Go+</h1>
+  <p class="lede">
+    Sex runda instrument visar GPS- och barometerdata på ett lekfullt sätt. Go+ lägger till en g-mätare.
+  </p>
+</section>
+
+<section>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="six-pack">Sex instrument och <span class="highlight">en flygnivå</span>.</h3>
+      <p>
+        Markfart, horisont, höjdmätare, svängindikator, färdväg och stigfart: ett lekfullt
+        sätt att visa GPS- och barometerdata. Ovanför horisonten visar FL tryckhöjd vid standardinställning,
+        även utan GPS. Streck betyder att barometern inte ger något värde. ALT FT visar GPS-höjd över havsnivån.
+        TRK TRUE visar GPS-färdväg i förhållande till sann nord, inte kompasskurs. Batterinivån finns på första raden på sidan NEARBY och på radarn när batteriet är lågt.
+      </p>
+      <p>
+        Det här är inga flyginstrument. Horisonten visar den lutningsvinkel som en
+        koordinerad sväng skulle kräva vid den farten. Ingenting i enheten
+        mäter lutningsvinkel. Ingenting här är certifierat. Det här är inte
+        en artificiell horisont för flygning i moln.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "sixpack.png", alt: "Sidan med sex instrument: markfart, horisont med FL ovanför (037 i stora siffror, 50 i små siffror), GPS-höjdmätare, svängindikator med kula, sann färdväg över mark och stigfart" %>
+      <figcaption>Sex instrument</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="g-meter">Belastningar <span class="highlight">uppmätta under flygningen</span>.</h3>
+      <p>
+        Den fjärde sidan visar g-mätaren i Go+: accelerometerdata utan tolkning. Markeringen visar den aktuella belastningen på vingen. Ramen runt den visar den högsta och lägsta belastningen under flygningen samt de största sidobelastningarna åt vänster och höger.
+      </p>
+      <p>
+        Toppvärdena gäller den aktuella flygningen. De nollställs när flygtimern
+        startar. Belastning framåt och bakåt visas på en egen skala, eftersom inbromsning och en hård
+        landning inte är en vingbelastning.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "gmeter.png", alt: "Sidan med g-mätaren: en markering visar vertikal och lateral belastning i ett diagram med en ram runt som visar flygningens toppvärden, en skala för belastning framåt och bakåt bredvid samt tre rader siffror i tiondelar av ett g" %>
+      <figcaption>G-mätare</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

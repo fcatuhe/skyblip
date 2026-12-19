@@ -1,0 +1,98 @@
+---
+title: "Pierwsze kroki ze skyBlip Bravo: przycisk, dioda i lot"
+nav_title: "Bravo: pierwsze kroki"
+slug: bravo-pierwsze-kroki
+description: "Włącz Bravo, odczytaj wskazania diody i obserwuj ruch ADS-B w aplikacji nawigacyjnej lub na radarze Go."
+parent: guides
+share_image: bravo
+updated_on: "2026-12-08"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Bravo: jeden przycisk i jedna dioda.</h1>
+  <p class="lede">skyBlip Bravo ostrzega o zbliżającym się ruchu ADS-B i przesyła go do Twojej aplikacji nawigacyjnej. W zakresie sygnałów ruchu lotniczego Bravo wyłącznie odbiera: nie nadaje Twojej pozycji.</p>
+</section>
+
+<section>
+  <h2 class="kicker">W dłoni</h2>
+
+  <div class="feature">
+    <div>
+      <h3 id="controls">Naciśnij, aby odpowiedzieć, <span class="highlight">przytrzymaj, aby wyłączyć</span>.</h3>
+      <p>Bravo to Seeed SenseCAP MeshTracker X1 z oprogramowaniem skyBlip. Okrągły przycisk znajduje się na górnej ściance, a port USB-C na krótszej krawędzi. Urządzenie nie ma ekranu. O wszystkim informują dioda LED nad przyciskiem, brzęczyk i silnik wibracyjny.</p>
+    </div>
+    <%= render "shared/device", device: :bravo, id: "bravo-parts", label: "skyBlip Bravo na Seeed SenseCAP MeshTracker X1 z zaznaczonym przyciskiem, diodą LED tuż nad nim oraz portem USB-C", marks: { button: t("devices.button"), led: t("devices.led"), usb: t("devices.usb") }, caption: "X1 z oprogramowaniem skyBlip Bravo. Zdjęcie: Seeed Studio." %>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Czynność</th><th>Działanie</th></tr></thead>
+      <tbody>
+        <tr><th>Naciśnięcie na wyłączonym urządzeniu</th><td>Włącza urządzenie jednym wyczuwalnym zielonym impulsem.</td></tr>
+        <tr><th>Naciśnięcie podczas szybkiego czerwonego migotania</th><td>Wycisza alarm, w tym także na sparowanym Go, dopóki połączenie jest aktywne.</td></tr>
+        <tr><th>Naciśnięcie podczas szybkiego zielonego migania</th><td>Zatwierdza zmianę ustawień lub aktualizację zleconą przez telefon albo Briefing. Bez naciśnięcia żądanie wygasa po 30 sekundach.</td></tr>
+        <tr><th>Naciśnięcie podczas szybkiego niebieskiego migania</th><td>Paruje Bravo z urządzeniem Go, które o to prosi.</td></tr>
+        <tr><th>Przytrzymanie przez 2&nbsp;s</th><td>Wyłącza urządzenie trzema wyczuwalnymi czerwonymi impulsami.</td></tr>
+        <tr><th>Przytrzymanie, podłączenie USB-C i dalsze trzymanie</th><td>Po około 3 sekundach dioda nad przyciskiem zaczyna świecić na biało. X1 pojawia się jako dysk USB o nazwie X1 do ręcznej instalacji skyBlip. Briefing prosi o to tylko wtedy, gdy nie może sam uruchomić Bravo ponownie.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Naciśnięcie rozpoczęte przed pojawieniem się żądania niczego nie zatwierdza. Przytrzymanie nigdy nie odpowiada na żądanie. Przeglądarka, która zainstalowała Bravo, może zmieniać jego ustawienia, aktualizować go i parować bez naciskania przycisku. Inne przeglądarki wymagają naciśnięcia przycisku przy zmianie ustawień lub aktualizacji i nie mogą parować urządzenia.</p>
+
+  <div class="feature">
+    <div>
+      <h3 id="light">Kolor oznacza stan, <span class="highlight">rytm podaje szczegóły</span>.</h3>
+      <p>Niebieski oznacza brak pozycji satelitarnej. Zielony oznacza, że Bravo zna swoje położenie.</p>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Dioda</th><th>Znaczenie</th></tr></thead>
+      <tbody>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Jeden zielony impuls z wibracją</th><td>Urządzenie właśnie się włączyło.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Niebieski, co 3&nbsp;s</th><td>Brak pozycji.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Zielony, co 3&nbsp;s</th><td>Pozycja ustalona.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Dowolny kolor, co 1,5&nbsp;s</th><td>Połączony telefon lub Briefing.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Czerwony, szybkie migotanie</th><td>Alarm ruchowy.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Zielony, szybkie miganie</th><td>Żądanie czeka na naciśnięcie przycisku.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Niebieski, szybkie miganie</th><td>Urządzenie Go prosi o sparowanie.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Dwa mignięcia co 3&nbsp;s</th><td>Uzbrojone nagrywanie diagnostyczne. Kolor nadal wskazuje stan pozycji.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Czerwony, co 3&nbsp;s</th><td>Niski poziom akumulatora.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Czerwony, co 600&nbsp;ms</th><td>Krytyczny poziom akumulatora. Jeśli akumulator jest pełny, takie miganie oznacza, że odbiornik ruchu lub odbiornik satelitarny nie odpowiada. Bravo odmawia wtedy uruchomienia.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Trzy czerwone mignięcia co 3&nbsp;s</th><td>W trybie kablowym na ziemi zanikło zasilanie USB. Bravo wyłączy się w ciągu pięciu minut, jeśli zasilanie nie wróci.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Trzy czerwone impulsy z wibracją</th><td>Wyłączanie, a potem dioda gaśnie.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Czerwony, światło ciągłe</th><td>Wyłączony, ładowanie przez USB. Gaśnie po naładowaniu akumulatora lub odłączeniu kabla.</td></tr>
+        <tr><th>Zgaszona</th><td>Wyłączony.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--white" aria-hidden="true"></span> Białe światło ciągłe</th><td>X1 pojawia się jako dysk USB do instalacji skyBlip.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="cable-mode">Włączaj i wyłączaj Bravo <span class="highlight">wyłącznikiem głównym</span>.</h3>
+      <p>Zostaw Bravo podłączone do gniazda USB w statku powietrznym. Na stronie Bravo w <%= link_to "Briefing", briefing_root_path %> wybierz tryb kablowy w ustawieniach zasilania podczas konfiguracji i zapisz. Po włączeniu wyłącznika głównego Bravo uruchamia się z jednym wyczuwalnym zielonym impulsem. Akumulator ładuje się, gdy dostępne jest zasilanie USB.</p>
+      <p>Jeśli zasilanie USB zaniknie na ziemi, Bravo przechodzi na akumulator, a dioda miga trzy razy na czerwono co 3&nbsp;s. Po pięciu minutach Bravo wyłącza się trzema wyczuwalnymi czerwonymi impulsami. Jeśli zasilanie wróci wcześniej, dioda wraca do zwykłego rytmu. Utrata zasilania USB w locie nie wyłącza Bravo: odliczanie rusza dopiero po lądowaniu.</p>
+      <p>Przycisk nadal włącza i wyłącza Bravo. Jeśli wyłączysz go przyciskiem przy obecnym zasilaniu USB, Bravo pozostanie wyłączone i będzie się ładować. Włączy się ponownie przy następnym podaniu zasilania USB.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <h2 class="section-title">Przed lotem</h2>
+  <p>Włącz Bravo na otwartej przestrzeni. Gdy dioda miga na zielono, Bravo zna swoją pozycję. Jeśli używasz samego Bravo, połącz swoją <%= link_to_page "navigation-apps", label: "kompatybilną aplikację nawigacyjną" %> przez Bluetooth. W zestawie Tango sprawdź na radarze Go, czy Bravo jest połączone. Ruch ADS-B pojawi się wtedy na Go. Wyświetlane są pozycje nadawane radiowo przez wyposażone statki powietrzne.</p>
+  <p>Jeśli Twój własny transponder pojawia się jako inny statek powietrzny, <%= link_to_page "install", label: "sprawdź jego adres na ziemi", anchor: "si-quelque-chose-bloque" %>.</p>
+</section>
+
+<section class="band">
+  <h2 class="section-title">Po locie</h2>
+  <p>Przytrzymaj przycisk przez dwie sekundy, aby wyłączyć Bravo. Aby go zaktualizować, włącz go ponownie, otwórz jego stronę w <%= link_to "Briefing", briefing_root_path %>, a następnie przejdź do oprogramowania układowego w sekcji urządzenia i postępuj zgodnie z instrukcjami na ekranie.</p>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

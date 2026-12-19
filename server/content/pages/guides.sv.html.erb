@@ -1,0 +1,115 @@
+---
+title: "Guider och kom igång för skyBlip Go och Bravo"
+nav_title: Guider
+slug: guider
+description: "Installera skyBlip på din Go eller Bravo. Hitta reglagen, tolka lysdioderna och kontrollera inställningarna inför din första flygning."
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<header class="page-hero">
+  <h1>Hitta rätt guide för din Go eller Bravo</h1>
+  <p class="page-hero-subtitle">Har du fått hem din enhet? <%= link_to_page "install", label: "Installera skyBlip" %>. När Briefing säger att din Go eller Bravo är klar öppnar du kom igång-guiden för din enhet.</p>
+</header>
+
+<section id="install" class="band">
+  <h2 class="section-title">Installera programvaran och montera enheten</h2>
+  <div class="guide-cards">
+    <article>
+      <%= content_image_tag "pages/guides/briefing-setup.avif", alt: "Inställningssidan i Briefing: tre steg, Installera, Anslut och Ditt luftfartyg, samt en Installera-knapp", class: "guide-screenshot" %>
+      <h3><%= link_to_page "install", label_type: :nav %></h3>
+      <p>Installera skyBlip på din Go eller Bravo direkt i webbläsaren. Vid varje start kontrollerar Go sin radio, GPS och barometer. Den kör inte utan dem.</p>
+    </article>
+    <article>
+      <%= content_image_tag "pages/mount/go-plus-clamp.avif", alt: "skyBlip Go+ på en vit LilyGO T-Echo Plus bredvid klämman med orange handtag som fäster den på bländskyddet", class: "guide-photo" %>
+      <h3><%= link_to_page "mount", label_type: :nav %></h3>
+      <p>Klicka fast en Go eller Go+ på en kulled klämd på bländskyddet och rikta antennen. Se delarna vi har testat och hur du hänger upp Bravo i dess bärrem.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <h2 class="section-title">Börja med din enhet</h2>
+  <div class="guide-cards">
+    <article>
+      <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go med antenn och trafikradar på e-pappersskärmen", class: "guide-photo" %>
+      <h3><%= link_to_page "go-first-steps", label_type: :nav %></h3>
+      <p>Slå på Go, läs av radarn och ställ in luftfartyget du flyger.</p>
+    </article>
+    <article>
+      <%= content_image_tag "pages/skyblip-bravo/seeed-x1.avif", alt: "skyBlip Bravo på en Seeed SenseCAP MeshTracker X1, ett svart hölje med en rund knapp", class: "guide-photo photo-x1" %>
+      <h3><%= link_to_page "bravo-first-steps", label_type: :nav %></h3>
+      <p>Hitta knappen och lysdioden. Se trafik i din navigeringsapp eller på en ihopparad Go.</p>
+    </article>
+  </div>
+  <p class="signature">Med en Tango öppnar du båda guiderna. Go visar trafiken och Bravo fyller på det som Go tar emot.</p>
+</section>
+
+<section class="band">
+  <h2 class="section-title">I luften</h2>
+  <div class="guide-cards">
+    <article>
+      <%= screen_image_tag "far-all.png", alt: "Radarsidan i PLOT ALL med trafik inne i cirkeln och på bandet runt omkring" %>
+      <h3><%= link_to_page "radar" %></h3>
+      <p>Radarn håller din färdriktning uppåt och visar varje luftfartygs beräknade väg under nästa minut. Ett larm visar var du ska titta och en lista visar luftfartyg i närheten.</p>
+    </article>
+    <article>
+      <%= screen_image_tag "sixpack.png", alt: "Sidan med de sex instrumenten" %>
+      <h3><%= link_to_page "instruments" %></h3>
+      <p>Sex mätare visar GPS- och barometervärden för skoj skull. Barometerns flygnivå visas ovanför mittmätaren. På Go+ sparar en g-mätare flygningens toppbelastningar.</p>
+    </article>
+    <article>
+      <%= screen_image_tag "astern-all.png", alt: "Radarsidan i PLOT ALL med en grupp luftfartyg bakom dig" %>
+      <h3><%= link_to_page "displays" %></h3>
+      <p>Se varje sida, varje meny och varje förfrågan på skärmen, med radarn i båda visningslägena.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <h2 class="section-title">På marken</h2>
+  <div class="guide-cards">
+    <article>
+      <%= screen_image_tag "menu-radar.png", alt: "Inställningsmenyn" %>
+      <h3><%= link_to_page "controls" %></h3>
+      <p>Två reglage, en pekyta och en knapp, låter dig ändra inställningar i radarmenyn, växla mellan dina luftfartyg, ange en anropssignal på enheten och öppna diagnostiksidor.</p>
+    </article>
+    <article>
+      <%= screen_image_tag "off-flat-battery.png", alt: "Skärmen på en enhet som har stängt av sig på grund av tomt batteri" %>
+      <h3><%= link_to_page "power" %></h3>
+      <p>Känn igen Gos skärm när den är avstängd och dess varningar när batteriet sjunker. Ta också reda på vad den väntar på ute på plattan.</p>
+    </article>
+    <article>
+      <%= screen_image_tag "confirm.png", alt: "Godkännandefrågan på skärmen" %>
+      <h3><%= link_to_page "phone", label_type: :nav %></h3>
+      <p>Se trafik i din navigeringsapp. Använd Briefing för att ändra inställningar eller uppdatera skyBlip.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band">
+  <h2 class="section-title">Så fungerar det</h2>
+  <div class="guide-cards">
+    <article>
+      <%= render "shared/second", compact: true %>
+      <h3><%= link_to_page "radio" %></h3>
+      <p>En enda radio använder fyra tidsluckor per sekund. Inom en lucka tar den emot signaler från två system.</p>
+    </article>
+    <article>
+      <%= render "shared/cycle", compact: true %>
+      <h3><%= link_to_page "timing" %></h3>
+      <p>Serienumret avgör vilka sekunder som används i en 20&nbsp;s-cykel. Kanalen beror på om sekunden är jämn eller udda. En ny lottning väljer millisekunden varje sekund.</p>
+    </article>
+    <article>
+      <%= render "shared/flight_state", compact: true %>
+      <h3><%= link_to_page "gps" %></h3>
+      <p>Positionsbestämningen måste stabiliseras och komma in före 450&nbsp;ms. En puls markerar starten på varje sekund. Go avgör om du flyger enbart utifrån markhastigheten.</p>
+    </article>
+    <article>
+      <%= render "shared/advisory_ring", compact: true %>
+      <h3><%= link_to_page "traffic" %></h3>
+      <p>Go ger trafikvarningar inom en enda zon på 3&nbsp;km och 300&nbsp;m. Den ger inga varningar på marken och tar bort ett mål efter sex uteblivna rapporter. Guiden tar även upp formationsflygning.</p>
+    </article>
+  </div>
+  <p class="signature">Har du fortfarande frågor? Läs våra svar till piloter på forum och vår jämförelse med andra system i <%= link_to_page "blog", label_type: :nav %>.</p>
+</section>

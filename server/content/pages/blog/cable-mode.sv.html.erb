@@ -1,0 +1,84 @@
+---
+title: "Starta skyBlip Go med flygplanets huvudbrytare"
+nav_title: Kabelläge
+slug: blog/kabellage
+description: "Kabelläget finns i firmware 0.8.1. Go startar med huvudbrytarens USB-ström och stängs av fem minuter efter att strömmen bryts på marken."
+published_on: "2026-11-25"
+parent: blog
+updated_on: "2026-11-25"
+card_screen: pages/skyblip-go/cable-off.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 november 2026</p>
+  <h1>Huvudbrytare på, Go på.</h1>
+  <p class="lede">Lämna en skyBlip Go i flygplanet, med batteriet kvar i och kabeln inkopplad i ett USB-uttag som styrs av huvudbrytaren. I kabelläge startar Go med huvudbrytaren och stänger av sig själv fem minuter efter att du slår av huvudbrytaren på marken. Ställ in en gång. Nästa pilot har ingen extra strömbrytare att röra. Firmware 0.8.1 lägger till kabelläge. Uppdateringen finns i Briefing.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Önskemålet från Pilot und Flugzeug</h2>
+  <h3>Lämna ADS-L-sändaren i flygplanet.</h3>
+  <p>Sebastian G. ville ha en liten, billig ADS-L-sändare som kunde sitta inkopplad i varje flygplan, oavsett vem som flög. Norbert Rading frågade om han kunde ta ur batteriet ur T-Echo, hårdvaran som Go använder. <a href="https://www.pilotundflugzeug.de/forum/avionik/2026,11,25,00,5814566">François skissade båda alternativen</a>. Vi valde att låta batteriet sitta kvar.</p>
+  <p><a href="https://www.pilotundflugzeug.de/forum/avionik/2026,11,25,09,0254359">Markus S. bad om att huvudbrytaren skulle göra jobbet</a>, utan någon extra punkt på checklistan. Han föreslog omkring tre minuter före avstängning för att klara flera startförsök med motorn. Vi valde fem.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Ställ in en gång</h2>
+  <h3>Använd ett USB-uttag som stängs av med huvudbrytaren.</h3>
+  <ol>
+    <li><strong>Uppdatera till 0.8.1.</strong> Anslut Go via Bluetooth i <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> med Chrome eller Edge. Bekräfta uppdateringen på Go. Börjar du med en ny enhet följer du <%= link_to_page "install", label: "installationsguiden" %>. En uppdatering från 0.8.0 behåller dina inställningar och startar i <span class="mono">BUTTON</span>.</li>
+    <li><strong>Ställ in luftfartygstyp och anropssignal.</strong> Använd Briefing eller <%= link_to_page "go-first-steps", label: "menyn på Go", anchor: "type" %>. Om flygplanet sänder Mode&nbsp;S eller ADS-B ställer du in transponderns ICAO-adress en gång i Briefing. ADS-L bör använda samma adress så att mottagare vet att båda signalerna kommer från samma flygplan. Ge varje sådant flygplan sin egen Go.</li>
+    <li><strong>Montera Go med antennen uppåt.</strong> Ge den fri sikt mot himlen. <%= link_to_page "mount", label: "Monteringsguiden" %> visar var den kan placeras. Låt batteriet sitta kvar och koppla in USB-C-kabeln. Om uttaget förblir strömsatt när huvudbrytaren är av förblir Go på.</li>
+    <li><strong>Ställ in <span class="mono">POWER</span> på <span class="mono">CABLE</span> på Go.</strong> Från radarn trycker du på sidoknappen för att öppna <span class="mono">SETTINGS</span>. Peka på toppfältet ned till <span class="mono">SETUP</span>, sista raden, och tryck på knappen. Peka ned till <span class="mono">POWER</span>, den sista raden. Tryck en gång på knappen för att ändra <span class="mono">BUTTON</span> till <span class="mono">CABLE</span>. Go sparar inställningen. Du kan även ställa in den i Briefing, under Setup.</li>
+  </ol>
+  <figure class="shot">
+    <%= screen_image_tag "menu-setup.png", alt: "SETUP med sista raden markerad: POWER visar BUTTON" %>
+    <figcaption>Tryck en gång på den här raden för att välja <span class="mono">CABLE</span>.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="kicker">På en flygdag</h2>
+  <h3>Piloten behöver inte röra Go.</h3>
+  <p>Slå på huvudbrytaren som vanligt. Go startar med en grön ljuspuls på 400&nbsp;ms. På en Go+ känner du den också. <a href="https://www.pilotundflugzeug.de/forum/avionik/2026,11,23,13,5147585">Markus S. bad också om en driftlampa</a>. Vid normal drift blinkar lampan var tredje sekund. Blått betyder att Go är igång men ännu saknar position. Grönt betyder att den är igång och har en position att sända.</p>
+  <p>När USB-strömmen är på kopplar en elektronisk brytare bort batteriet från kretsen som driver Go. Go går på USB medan laddkretsen håller batteriet laddat. Batteriet tar över om USB-spänningen sjunker vid motorstart. Utan det skulle en spänningsdipp starta om Go. Att ta ur batteriet kan dessutom upphäva enhetens CE-överensstämmelse.</p>
+  <p>Fördröjningen på fem minuter är till för längre avbrott, som att slå av huvudbrytaren för att låta startmotorn svalna. Rotax anger två minuters svalning efter tio sekunders körning av startmotorn på 912. Lycoming anger fem minuter mellan försöken på IO-320. Vi har kontrollerat kabelstart på en Go+ i labbet. Vi har ännu inte mätt spänningsfallet på 5&nbsp;V-matningen under motorstart.</p>
+  <p>Om USB-strömmen försvinner i luften fortsätter Go på sitt batteri. Kabelläget startar inte nedräkningen för avstängning förrän flygplanet är på marken. Efter parkering slår du av huvudbrytaren som vanligt. Radarringen visar <span class="mono">OFF IN</span> över <span class="mono">5 MIN</span> och räknar ned. Kommer strömmen tillbaka innan dess avbryts nedräkningen och Go fortsätter gå. Annars ger den tre korta röda pulser och stänger av sig. Du behöver inte vänta.</p>
+  <figure class="shot">
+    <%= screen_image_tag "cable-off.png", alt: "Radarringen visar OFF IN ovanför 4 MIN efter att USB-strömmen försvann på marken" %>
+    <figcaption>Go går på sitt batteri under nedräkningen.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="kicker">Manuell styrning och begränsningar</h2>
+  <h3>Go förblir bärbar.</h3>
+  <p>För att starta den utan USB-ström trycker du på <span class="mono">RESET</span>, den övre knappen på vänster sida. Huvudknappen väcker den inte i kabelläge. Håll den knappen intryckt i två sekunder för att stänga av Go, även med kabeln ansluten. Den förblir avstängd tills USB-strömmen slås på igen eller du trycker på <span class="mono">RESET</span>.</p>
+  <p>En Go inkopplad i flygplanets befintliga USB-uttag förblir en bärbar enhet. Vi lämnar inte de försäkringar som krävs enligt <%= link_to_page "blog/pocket-or-installed", label: "CS-SC057a" %>, så en Go kan i dag inte monteras fast enligt den standardändringen i CS-STAN.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, november 2026.
+      <span class="support">Önskemålen om USB-drift, automatisk start och driftlampa.</span>
+    </li>
+    <li>
+      <strong>skyBlip-firmware</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/pull/522">Cable mode</a> och <a href="https://github.com/fcatuhe/skyblip/issues/488">USB power and the battery</a>.
+      <span class="support">Skälet till fem minuters fördröjning, bänktesterna och hur USB- och batteriström växlas.</span>
+    </li>
+    <li>
+      <strong>skyBlip-guider</strong> &middot; <%= link_to_page "power", label: "Ström och laddning", anchor: "cable-mode" %> och <%= link_to_page "go-first-steps", label: "Vad lampan betyder", anchor: "light" %>.
+      <span class="support">Strömreglagen och vad Go visar vid start, under drift och vid avstängning.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

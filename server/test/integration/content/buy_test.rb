@@ -5,7 +5,7 @@ class Content::BuyTest < ActionDispatch::IntegrationTest
   include GeolitePlaceHelper
 
   test "the buy page opens on the language's country and gives every country a recommended and an alternative offer" do
-    { en: "gb", fr: "fr", de: "de", it: "it", es: "es" }.each do |locale, country|
+    { en: "gb", fr: "fr", de: "de", it: "it", es: "es", sv: "se", nl: "nl", pl: "pl" }.each do |locale, country|
       get Content::Page.find_by(base_slug: "buy", locale:).url_path
 
       assert_select "#where .country-tabs input[checked][value=?]", country
@@ -24,10 +24,15 @@ class Content::BuyTest < ActionDispatch::IntegrationTest
       get "/fr/s-equiper", headers: { "REMOTE_ADDR" => "203.0.113.8" }
       assert_select "#where .country-tabs input[checked][value=de]"
     end
+
+    with_geolite_place("NL") do
+      get "/buy", headers: { "REMOTE_ADDR" => "203.0.113.8" }
+      assert_select "#where .country-tabs input[checked][value=nl]"
+    end
   end
 
   test "the buy page opens on the language's country for a visitor from a country with no tab or from an unknown address" do
-    with_geolite_place("NL") do
+    with_geolite_place("CH") do
       get "/buy", headers: { "REMOTE_ADDR" => "203.0.113.8" }
       assert_select "#where .country-tabs input[checked][value=gb]"
 
@@ -41,7 +46,7 @@ class Content::BuyTest < ActionDispatch::IntegrationTest
       markdown = Content::Page.find_by(base_slug: "buy", locale: :en).to_markdown
 
       assert_includes markdown, "Where to buy"
-      assert_includes markdown, "£52"
+      assert_includes markdown, "£50"
     end
   end
 

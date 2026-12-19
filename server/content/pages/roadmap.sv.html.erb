@@ -1,0 +1,31 @@
+---
+title: "Planer för skyBlip Panel och skyPost"
+nav_title: Planerade projekt
+slug: planerade-projekt
+description: "skyBlip Panel ska visa trafik på en skärm i cockpit. skyPost-stationer ska vidarebefordra trafik, Remote ID och väder kring ett flygfält."
+updated_on: "2026-12-06"
+---
+
+<header class="page-hero">
+  <h1>Två projekt för cockpit och marken</h1>
+  <p class="page-hero-subtitle">Vi utvecklar skyBlip Panel och finslipar skyPost-stationerna tillsammans med de första användarna. Inget av dem går att köpa ännu.</p>
+</header>
+
+<section id="on-board" class="band band--tint">
+  <h2 class="section-title">I cockpit: visa trafik på flygplanets skärm</h2>
+  <p>skyBlip Panel ska monteras bakom instrumentpanelen. Den drivs av flygplanets elsystem och har ingen egen skärm. Den sänder din position och tar emot trafik i ADS-L, den europeiska standarden för att dela position via radio. Trafiken visas på en skärm i cockpit, till exempel en Garmin G3X eller Dynon SkyView. Panel skickar trafiken via seriekabel, Bluetooth eller Wi-Fi.</p>
+  <p>Panel bygger på ett LilyGO T-Beam Supreme-kort och en MAX3232 RS-232-adapter.</p>
+  <figure class="shot shot--photo">
+    <%= pages_image_tag "skyblip-panel-board.avif", alt: "Kretskortet till skyBlip Panel i sitt hölje med antenn." %>
+  </figure>
+</section>
+
+<section id="on-the-ground" class="band">
+  <h2 class="section-title">På marken: vidarebefordra trafik och väder kring ett flygfält</h2>
+  <p>Vi finslipar skyPost-stationerna tillsammans med de första användarna. En skyPost-station tar emot ADS-B samt den Remote ID som drönare och modellflygplan sänder. Den lägger till trafik från Open Glider Network (OGN) och flygfältets väder: höjdmätarinställning (QNH), senaste väderobservation (METAR) och prognos (TAF). Den skickar vidare allt detta via ADS-L till skyBlip Go-enheter inom räckvidd.</p>
+  <h3 id="helio">skyPost Helio</h3>
+  <p>Helio monteras på en mast i ett vädertåligt hölje. Den drivs med solenergi och tar emot ADS-B, ADS-L och FLARM, ett system för positionsdelning som används brett inom segelflyg. Den bygger på ett LilyGO T-Beam Supreme-kort, en Ebyte E80-900MBL-mottagare och ett LilyGO T-Solar-kit.</p>
+  <h3 id="bridge">skyPost Bridge</h3>
+  <p>Bridge arbetar sida vid sida med befintliga OGN-, PiAware- eller adsb.lol-stationer. Den vidarebefordrar den trafik de redan tar emot i ADS-L utan att ändra deras dataflöden. Den bygger på ett LilyGO T-Beam Supreme-kort.</p>
+  <p><%= link_to_page "buy", label: "Se hårdvaran du kan använda idag" %> · <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", id: "bravo" %> · <%= link_to_page "skyblip-tango", label: "skyBlip Tango", id: "tango" %></p>
+</section>

@@ -1,0 +1,49 @@
+---
+title: "skyBlip in twee klikken"
+nav_title: Twee klikken
+description: "Eén klik om het apparaat te kopen, één klik om skyBlip te installeren. Niets te solderen, geen abonnement."
+updated_on: "2026-12-19"
+share_image: et-voila
+noindex: true
+---
+
+<header class="page-hero page-hero--compact">
+  <h1>skyBlip in twee klikken</h1>
+</header>
+
+<section id="clicks" class="band">
+  <ol class="clicks">
+    <li class="click country-offers">
+      <h2>Koop het apparaat</h2>
+      <div class="click-art"><%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "Het apparaat: een witte LilyGO T-Echo met zijn antenne en kleine scherm." %></div>
+      <p>Een LilyGO T-Echo. Met skyBlip<br>wordt dit een skyBlip Go.</p>
+      <p class="click-action">
+        <%= link_to "Koop op Amazon, £ 50", "https://link.amazon/B01TUjcCX", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "gb" } %>
+        <%= link_to "Koop op Amazon, € 68", "https://link.amazon/B00EaKI0W", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "fr" } %>
+        <%= link_to "Koop op Amazon, € 68", "https://link.amazon/B0bD44XPr", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "de" } %>
+        <%= link_to "Koop op Amazon, € 68", "https://link.amazon/B04VNC2lv", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "it" } %>
+        <%= link_to "Koop op Amazon, € 68", "https://link.amazon/B00bnKSXW", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "es" } %>
+        <%= link_to "Koop op Amazon, 738 kr", "https://link.amazon/B0aajvk4z", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "se" } %>
+        <%= link_to "Koop op Amazon.de, € 68", "https://link.amazon/B0bD44XPr", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "nl" } %>
+        <%= link_to "Koop op Amazon, 288 zł", "https://link.amazon/B00xiU8tH", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "pl" } %>
+      </p>
+      <div class="click-foot">
+        <fieldset class="country-tabs country-tabs--flags">
+          <legend>Bezorgd in</legend>
+          <%= country_flag_tabs nl: "Nederland", de: "Duitsland", gb: "Verenigd Koninkrijk", fr: "Frankrijk", it: "Italië", es: "Spanje", se: "Zweden", pl: "Polen" %>
+        </fieldset>
+        <p class="click-note">Het juiste model: 868&nbsp;MHz, BME280-barometer. Affiliatelink, zonder extra kosten voor jou.</p>
+      </div>
+    </li>
+    <li class="click">
+      <h2>Installeer skyBlip</h2>
+      <div class="click-art"><%= render "shared/click_icon", icon: :plug, label: "Een computer verbonden met het apparaat via een USB-C-kabel." %></div>
+      <p>Sluit hem met USB-C aan op een computer.<br>Open deze pagina in Chrome of Edge.</p>
+      <p class="click-action"><%= link_to "Installeer skyBlip", briefing_setup_path(locale: I18n.locale), class: "button button--primary" %></p>
+      <div class="click-foot">
+        <p class="click-note">Briefing helpt je verder. Gratis, zonder account.</p>
+      </div>
+    </li>
+  </ol>
+  <p class="clicks-punchline"><%= render "shared/et_voila" %></p>
+</section>

@@ -1,0 +1,49 @@
+---
+title: "skyBlip w dwóch kliknięciach"
+nav_title: Dwa kliknięcia
+description: "Jedno kliknięcie, by kupić urządzenie, drugie, by zainstalować skyBlip. Bez lutowania i bez abonamentu."
+updated_on: "2026-12-19"
+share_image: et-voila
+noindex: true
+---
+
+<header class="page-hero page-hero--compact">
+  <h1>skyBlip w dwóch kliknięciach</h1>
+</header>
+
+<section id="clicks" class="band">
+  <ol class="clicks">
+    <li class="click country-offers">
+      <h2>Kup urządzenie</h2>
+      <div class="click-art"><%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "Urządzenie: biały LilyGO T-Echo z anteną i małym ekranem." %></div>
+      <p>LilyGO T-Echo. Ze skyBlip<br>staje się skyBlip Go.</p>
+      <p class="click-action">
+        <%= link_to "Kup na Amazon, 288\u00a0zł", "https://link.amazon/B00xiU8tH", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "pl" } %>
+        <%= link_to "Kup na Amazon, 50\u00a0£", "https://link.amazon/B01TUjcCX", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "gb" } %>
+        <%= link_to "Kup na Amazon, 68\u00a0€", "https://link.amazon/B00EaKI0W", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "fr" } %>
+        <%= link_to "Kup na Amazon, 68\u00a0€", "https://link.amazon/B0bD44XPr", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "de" } %>
+        <%= link_to "Kup na Amazon, 68\u00a0€", "https://link.amazon/B04VNC2lv", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "it" } %>
+        <%= link_to "Kup na Amazon, 68\u00a0€", "https://link.amazon/B00bnKSXW", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "es" } %>
+        <%= link_to "Kup na Amazon, 738\u00a0kr", "https://link.amazon/B0aajvk4z", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "se" } %>
+        <%= link_to "Kup na Amazon.de, 68\u00a0€", "https://link.amazon/B0bD44XPr", class: "button button--primary", target: "_blank", rel: "sponsored", data: { country: "nl" } %>
+      </p>
+      <div class="click-foot">
+        <fieldset class="country-tabs country-tabs--flags">
+          <legend>Dostawa do</legend>
+          <%= country_flag_tabs pl: "Polska", gb: "Wielka Brytania", fr: "Francja", de: "Niemcy", it: "Włochy", es: "Hiszpania", se: "Szwecja", nl: "Holandia" %>
+        </fieldset>
+        <p class="click-note">Właściwy model: 868&nbsp;MHz, barometr BME280. Link partnerski, bez dodatkowych kosztów dla Ciebie.</p>
+      </div>
+    </li>
+    <li class="click">
+      <h2>Zainstaluj skyBlip</h2>
+      <div class="click-art"><%= render "shared/click_icon", icon: :plug, label: "Komputer połączony z urządzeniem kablem USB-C." %></div>
+      <p>Podłącz urządzenie do komputera przez USB-C.<br>Otwórz tę stronę w Chrome lub Edge.</p>
+      <p class="click-action"><%= link_to "Zainstaluj skyBlip", briefing_setup_path(locale: I18n.locale), class: "button button--primary" %></p>
+      <div class="click-foot">
+        <p class="click-note">Dalej poprowadzi Cię Briefing. Za darmo, bez zakładania konta.</p>
+      </div>
+    </li>
+  </ol>
+  <p class="clicks-punchline"><%= render "shared/et_voila" %></p>
+</section>

@@ -1,0 +1,167 @@
+---
+title: "Go: accu, laden via USB-C en aan/uit-standen"
+nav_title: Voeding en accu
+slug: voeding-en-accu
+description: "Laad skyBlip Go via USB-C. Begrijp accu-meldingen, BATTERY EMPTY, uitschakelen en waarom het e-paperscherm zijn beeld houdt zonder stroom."
+parent: guides
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>De Go inschakelen, opladen en uitschakelen</h1>
+  <p class="lede">
+    Herken de GPS- en accumeldingen en weet wanneer het apparaat uit staat.
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker">Op het platform en in de tas</h2>
+
+  <div class="feature">
+    <div>
+      <h3 id="waiting">Wacht op <span class="highlight">de eerste GPS-positie</span>.</h3>
+      <p>
+        Druk op de knop om het apparaat in te schakelen en de radar te openen. Zolang het geen positie heeft, geeft de ring dat aan. De melding onder de ring toont de status van de GPS-ontvanger: <span class="mono">GPS OFF</span> wanneer hij stil is, <span class="mono">MOVE OUT</span> wanneer hij positieberekeningen stuurt maar nog geen datum heeft, en <span class="mono">FINDS FIX</span> zodra hij een datum van een satelliet leest.
+      </p>
+      <p>
+        Zo weet je of je moet wachten of het apparaat naar buiten moet brengen. Het apparaat meldt zijn eerste positie. Daarna toont de radar het verkeer om je heen.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "no-fix.png", alt: "De radarpagina zonder positie: de lege ring toont NO FIX en daaronder de voortgang van de ontvanger" %>
+      <figcaption>Wachten op de eerste GPS-positie</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="off">Het logo op het scherm <span class="highlight">betekent uit</span>.</h3>
+      <p>
+        Houd de knop twee seconden ingedrukt om uit te schakelen. De radio stopt, het scherm krijgt drie seconden om het logo te tekenen en de stroom gaat eraf zodra je loslaat. E-paper behoudt zijn beeld helemaal zonder stroom, dus het logo blijft op het scherm staan terwijl het apparaat uit is.
+      </p>
+      <p>
+        Houd de knop op dezelfde manier ingedrukt met een vinger op het aanraakvlak om het scherm in plaats daarvan leeg te laten. Een beeld dat een hele winter op e-paper blijft staan, laat een blijvende schaduw achter. Laat het scherm leeg wanneer je het apparaat opbergt.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "off.png", alt: "Het scherm van een uitgeschakeld apparaat: het skyBlip-logo blijft zonder stroom zichtbaar op het e-paperscherm" %>
+      <figcaption>Uit</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="flat-battery">Als de accu leeg is, <span class="highlight">zegt het scherm dat</span>.</h3>
+      <p>
+        Bij 3,2&nbsp;V schakelt het apparaat zichzelf uit. De laatste melding geeft aan dat de accu leeg is. Je hebt nergens op gedrukt, dus het scherm is de enige verklaring voor het uitschakelen. Zonder die melding zou het lijken alsof het apparaat vastliep of kapot was. De knop reageert op datzelfde moment niet meer, omdat indrukken de accu meteen terug naar dezelfde uitschakelspanning zou brengen.
+      </p>
+      <p>
+        Met <span class="mono">POWER BUTTON</span> (de standaardinstelling) sluit je de kabel aan om het apparaat weer te gebruiken. De kabel alleen verandert niets op het scherm: het rode lampje van de lader laat zien dat de accu laadt. Een druk op de knop met aangesloten kabel start het apparaat, ongeacht wat de accu aangeeft, en wist de melding. Als de accu op een plank is leeggelopen, heeft het apparaat geen melding achtergelaten. In dat geval toont een druk op de knop dezelfde melding van een lege accu. Met <span class="mono">POWER CABLE</span> start en laadt de Go na uitschakelen door een lege accu zodra je USB-voeding aansluit (zie <%= link_to_page "power", label: "kabelmodus", anchor: "cable-mode" %>).
+      </p>
+      <p>
+        Bij de volgende start meldt de zelftest het uitschakelen door een lege accu met <span class="mono">WAS EMPTY</span> naast de spanning. Een telefoon die tijdens die start verbindt krijgt dezelfde informatie, zodat een apparaat dat uitviel niet terugkomt alsof er niets is gebeurd.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "off-flat-battery.png", alt: "Het scherm van een apparaat dat zichzelf uitschakelde met een lege accu: het skyBlip-logo met BATTERY EMPTY eronder" %>
+      <figcaption>Accu leeg</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="cable-mode">Schakel de Go aan en uit <span class="highlight">met de hoofdschakelaar</span>.</h3>
+      <p>Laat je Go of Go+ aangesloten op de USB-aansluiting van het vliegtuig, met de accu erin. Druk vanuit de radar op de knop om <span class="mono">SETTINGS</span> te openen. Tik op het aanraakvlak tot je bij <span class="mono">SETUP</span> bent, de onderste regel, en druk op de knop. Tik omlaag naar <%= link_to_page "controls", label: "de onderste regel", anchor: "two-contacts" %>, <span class="mono">POWER</span>. Druk op die regel eenmaal op de knop om <span class="mono">BUTTON</span>, de standaard, te veranderen in <span class="mono">CABLE</span>. Je kunt ook Kabel kiezen onder Voeding, in het deel Instellen van Instellingen, op de pagina van de Go in <%= link_to "Briefing", briefing_root_path %>.</p>
+      <p>Zodra de hoofdschakelaar aangaat, start een uitgeschakelde Go met één groene lichtpuls. Op de Go+ voel je die ook. De accu laadt op zolang er USB-voeding is.</p>
+      <p>Valt aan de grond de USB-voeding weg, dan draait de Go door op zijn accu. De radarring vervangt de gebruikelijke status- of accumelding door <span class="mono">OFF IN</span> boven de resterende minuten, van <span class="mono">5 MIN</span> tot <span class="mono">1 MIN</span>. Ondertussen knippert het lampje elke 3&nbsp;s driemaal rood. Na vijf minuten schakelt hij uit met drie korte rode pulsen. Komt de voeding eerder terug, dan verdwijnt de aftelling en blijft de Go aan. Verlies van USB-voeding tijdens de vlucht schakelt de Go niet uit. Hij draait door op zijn accu en wacht tot na de landing om af te tellen.</p>
+      <p>De accu vangt het starten van de motor op. De wachttijd van vijf minuten overbrugt de pauze met uitgeschakelde hoofdschakelaar terwijl de startmotor afkoelt na een mislukte start. Rotax schrijft voor de 912 twee minuten voor na tien seconden starten. Lycoming geeft voor de IO-320 vijf minuten tussen pogingen.</p>
+      <p>Druk op <span class="mono">RESET</span>, de bovenste knop aan de linkerkant, om de Go zonder USB-voeding te starten. De fabrieksopstartsoftware opent de updatemodus als de knop bij het opstarten wordt ingedrukt, dus de knop kan de Go in deze stand niet wekken. Houd de knop twee seconden ingedrukt om uit te schakelen. De Go blijft uit tot de USB-voeding weer aangaat of je op <span class="mono">RESET</span> drukt.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "cable-off.png", alt: "De radarpagina op de grond nadat de boordspanning uitging: OFF IN boven 4 MIN in de ring" %>
+      <figcaption>Aftellen na verlies van USB-voeding aan de grond</figcaption>
+    </figure>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Vanuit uit met <span class="mono">POWER BUTTON</span> (standaard)</th><th>Wat er gebeurt</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Knop indrukken</th><td>start, tenzij de accu onder 3,4&nbsp;V is zonder aangesloten lader. In dat geval toont het scherm <span class="mono">BATTERY EMPTY</span></td></tr>
+        <tr><th>Indrukken na uitschakelen door lege accu</th><td>doet niets. Het scherm zegt al dat de accu leeg is. Sluit de kabel aan om het apparaat op te laden zodat je het weer kunt gebruiken</td></tr>
+        <tr><th>Lader aansluiten</th><td>laadt op en blijft uit. Een kabel aansluiten in een vliegtas laat het apparaat niet uitzenden</td></tr>
+        <tr><th>Lader aansluiten op een apparaat met lege accu</th><td>laadt op en blijft uit. <span class="mono">BATTERY EMPTY</span> blijft op het scherm staan tot de volgende druk op de knop</td></tr>
+        <tr><th>Knop ingedrukt houden en lader aansluiten</th><td>start en laadt op</td></tr>
+        <tr><th>Op <span class="mono">RESET</span> drukken</th><td>herstart. Druk tweemaal binnen een halve seconde om de USB-bootloader te starten, waarmee je firmware via USB installeert</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Vanuit uit met <span class="mono">POWER CABLE</span></th><th>Wat er gebeurt</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Boordspanning inschakelen</th><td>start en laadt op</td></tr>
+        <tr><th>USB-voeding aansluiten na uitschakelen door lege accu</th><td>start en laadt op</td></tr>
+        <tr><th>Knop indrukken</th><td>blijft uit</td></tr>
+        <tr><th>Op <span class="mono">RESET</span> drukken</th><td>start, ook zonder USB-voeding</td></tr>
+        <tr><th>Knop ingedrukt houden terwijl USB-voeding aangaat</th><td>opent de updatemodus en wacht daar. Laat de knop los en druk op <span class="mono">RESET</span> om normaal te starten</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Technische aantekeningen</h2>
+
+  <h3 id="cell">Waarom de accu een hele dag meegaat.</h3>
+  <p class="lede">
+    Uitschakelen verloopt in vaste stappen. Voordat de stroom wordt verbroken, zet het apparaat zijn externe flashgeheugen in slaapstand. Na het verbreken van de stroom kan het geheugen dat commando niet meer ontvangen. Het zou dan de hele nacht zijn volledige ruststroom trekken terwijl het apparaat uitgeschakeld in een tas lijkt te liggen.
+  </p>
+  <p class="lede">
+    De radio en sensoren zorgen voor de rest van het verbruik. In de lucht zendt het apparaat eenmaal per seconde uit. Aan de grond zendt het eens per tien seconden uit. Zijn adres bepaalt welke van de tien seconden het gebruikt, zodat luchtvaartuigen op hetzelfde vliegveld hun uitzendingen spreiden.
+  </p>
+
+  <ul class="points">
+    <li>Radio in slaapstand vóór zijn resetlijn</li>
+    <li>Uitschakelen volgt deze volgorde: flashgeheugen, ontvanger, voedingen, pinnen</li>
+    <li>Het apparaat zendt met 1&nbsp;Hz in de lucht en 0,1&nbsp;Hz aan de grond</li>
+    <li>De gyroscoop van de sensorhub wordt nooit uitgelezen: hij verbruikt een milliampère</li>
+    <li>Opladen wordt geweigerd buiten 5 tot 60&nbsp;&deg;C</li>
+    <li>De LED knippert en brandt nooit continu</li>
+  </ul>
+
+  <h3 id="gauge">De accumeter aflezen.</h3>
+  <p class="lede">
+    Met de kabel aangesloten meet het apparaat de USB-voeding, niet de accu. Het toont daarom geen percentage. Het percentage wordt alleen berekend op accuvoeding.
+  </p>
+  <p class="lede">
+    Het loopt nooit terug omhoog en een uitzending van 14&nbsp;dBm die de spanning kort verlaagt, laat het niet verspringen. Een piloot verliest het vertrouwen in een meter die springt telkens wanneer de radio zendt.
+  </p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Drempel</th><th>Wat er gebeurt</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>3,60&nbsp;V</th><td>de accu is laag, ongeveer 12%: de LED knippert rood, de radar toont BAT met het percentage en bij uitschakelen blijft CHARGE THE BATTERY op het scherm staan</td></tr>
+        <tr><th>3,50&nbsp;V</th><td>de accu is kritiek, ongeveer 5%: de LED knippert elke 600&nbsp;ms. Vanaf hier slaat het apparaat niets meer permanent op behalve de vluchtregistratie, als bewijs van de vlucht die afloopt</td></tr>
+        <tr><th>3,40&nbsp;V</th><td>het apparaat weigert te starten op zo'n lege accu. De knop blijft uitgeschakeld zodat druk in een tas geen herhaalde startpogingen kan uitlokken</td></tr>
+        <tr><th>3,20&nbsp;V</th><td>de accu is leeg: het apparaat schakelt zichzelf uit en laat BATTERY EMPTY op het scherm staan. Elke drempel vereist drie opeenvolgende metingen om erin te gaan en drie om eruit te gaan. Een korte spanningsdip tijdens het zenden kan geen omslag veroorzaken en een accu rond een drempel blijft niet heen en weer schakelen</td></tr>
+        <tr><th>1,80&nbsp;V</th><td>hieronder komt de meting van een zwevende spanningsdeler, niet van een lege accu. Het apparaat doet er niets mee</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

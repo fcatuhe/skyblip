@@ -1,0 +1,74 @@
+---
+title: "Varför skyBlip använder MIT och granskar AI-kod"
+nav_title: MIT och kodgranskning
+slug: blog/mit-licens
+description: "Vad skyBlip lärde av SoftRF, varför MIT-licensen tillåter återanvändning i stängda produkter och hur vi granskar kod skriven med AI-agenter."
+published_on: "2026-11-27"
+parent: blog
+updated_on: "2026-11-27"
+card_screen: pages/skyblip-go/self-test.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 27 november 2026</p>
+  <h1>Varför skyBlip använder MIT och hur vi granskar kod skriven med AI</h1>
+  <p class="lede">Du får använda skyBlips kod i en produkt du säljer utan att öppna din egen källkod. Vi valde MIT-licensen för att fler piloter ska använda elektronisk synbarhet, som låter luftfartyg göra sig synliga för varandra. Testerna och granskningarna av vår kod är offentliga, inklusive det arbete som gjorts med AI-agenter.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad vi lärde av SoftRF</h2>
+  <h3>Vi lärde oss av GPL-projekt och skrev vår egen kod.</h3>
+  <p><a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">R. van Twisk från GA/TAS Conspicuity</a> välkomnade ännu ett sätt att göra luftfartyg synliga. Han frågade också varför vår README tackar projekt licensierade under GNU General Public License (GPL) när skyBlip använder MIT. Hans oro var att ett kombinerat verk som innehåller GPL-kod inte får skeppas enbart under MIT. Skulle GPL vara rimligare för ett projekt skrivet med AI?</p>
+  <p>Vi skrev firmwaren från grunden på operativsystemet Zephyr och bootloadern MCUboot i stället för Arduino-kärnan och Adafruits bootloader. Vi ville ha <%= link_to_page "blog/skyblip-softrf-stratux", label: "högre fart och längre batteritid" %>. Vår README tackar Paweł Jałocha för referensimplementationen av ADS-L-radioprotokollet och nrf52-ogn-tracker, Linar Yusupov för SoftRF, Moshe Braner för hans SoftRF-gren och John McNelly på Pants for Birds för <a href="https://github.com/PantsForBirds/adsbee">ADSBee</a>, en öppen ADS-B-mottagare.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad som skeppas</h2>
+  <h3>Meddelandet listar det som kommer från andra projekt.</h3>
+  <p><a href="https://github.com/fcatuhe/skyblip/blob/main/NOTICE.md"><code>NOTICE.md</code></a> listar tredjepartsarbete i kodförrådet, i den byggda firmwaren och i webbläsarsimulatorn, tillsammans med deras licenser. Där vår kod följer ett annat projekts kod nära listar vi den under &rdquo;Followed in our own code.&rdquo; Det gäller bland annat RadioLibs startordning för LR2021-radion och SensorLibs inställning för DRV2605, båda under MIT.</p>
+  <p>Den enda GPL-koden i en firmwareavbildning är GCC-kompilatorns körtidsbibliotek, <code>libstdc++</code> och <code>libgcc</code>. GCC Runtime Library Exception låter avbildningen skeppas under våra valda villkor. Varje utgåva skeppar <code>NOTICE.md</code> bredvid sina firmwareavbildningar. En <a href="https://github.com/fcatuhe/skyblip/blob/main/README.md#license">pull request bidrar med kod under MIT</a>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Varför vi valde MIT</h2>
+  <h3>Använd den del du behöver i en öppen eller stängd produkt.</h3>
+  <p>Elektronisk synbarhet har ännu inte nått de flesta piloter. Om någon använder vår kod för att nå fler av dem kan fler luftfartyg ses. Det kan göra flygningen säkrare, oavsett om produkten säljs eller delas. ADS-L-stacken, koden som implementerar protokollet, bygger och klarar sina överensstämmelsetester på egen hand. De testerna följer med varje kopia av stacken. François erbjöd SoftRF drivrutinen för LR2021-radion och ADS-B-avkodaren för MeshTracker X1.</p>
+  <p>Licensen ger inte rätt att använda namnet skyBlip eller dess märken, som är varumärken tillhörande François Catuhe. En gren får ange att den är kompatibel med eller härledd från skyBlip, men får inte använda namnet på sin egen produkt. Om du skeppar en kopia, ansök om <a href="https://github.com/fcatuhe/skyblip/blob/main/README.md#before-you-ship-a-copy">ditt eget ADS-L-adressintervall</a>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Hur vi kontrollerar koden</h2>
+  <h3>Läs testet bakom varje påstående och se vem som granskar en ändring.</h3>
+  <p>François arbetar som director of solutions engineering. En del av hans jobb är att hjälpa ingenjörer behålla sitt hantverk när AI-agenter förändrar arbetssättet. Han kallar inte längre detta &rdquo;vibe coding&rdquo; eftersom begreppet utelämnar det arbetet. I skyBlip använder vi agenter för att höja kodens kvalitet först. Hastigheten kommer efter det.</p>
+  <p>Firmwaren har 3&nbsp;477 testfall som körs på en dator i stället för på enheten. Varje testnamn uttrycker ett påstående. Körningen genererar <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior.md"><code>docs/behavior.md</code></a> med en länk till varje test. Våra automatiska kontroller flaggar avvikelser från den incheckade rapporten.</p>
+  <p><a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-conformance.md">ADS-L-rapporten för version 0.8.1</a> går igenom alla 80 punktrubriker i ADS-L 4 SRD-860 Issue 2 och listar testfallen mot dem. Av dessa passerar 210 och 20 hoppas över. Rapporten ger skälen: 8 gäller löptext, 2 gäller dokumentation, 8 är valfria och 2 är ouppmätta. Vi genererar rapporten direkt ur körningen. Du kan också läsa kontrollerna för <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsb-conformance.md">ADS-B (DO-260B)</a> och <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/en300220.md">radiostandarden EN 300 220</a>.</p>
+  <p>Greptile <a href="https://github.com/fcatuhe/skyblip/pull/603">kontrollerar pull requests efter buggar</a>. Vi använder deras provperiod på varje pull request. Underhållaren granskar och slår ihop varje pull request. En daglig säkerhetsgenomgång kollar larm, kör skannrar och använder deepsec för att granska ändringar. Den lägger till en djupare kontroll varje dag, som att testa hur firmwarens tolkar hanterar oväntade indata eller köra en fullständig deepsec-granskning.</p>
+  <p>François testar på sina egna enheter, i labbet och i luften. Du kan läsa <a href="https://github.com/fcatuhe/skyblip/tree/main/docs/bench">bänkmätningarna av strömförbrukning</a>.</p>
+  <p>Om du tycker skyBlip verkar intressant, <a href="https://github.com/fcatuhe/skyblip">ge projektet en stjärna på GitHub</a>.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip">källkod</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/README.md">README</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/NOTICE.md"><code>NOTICE.md</code></a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior.md">beteendeindex</a> och <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-conformance.md">ADS-L-överensstämmelserapport</a>.
+      <span class="support">Erkännanden, licensiering och testresultat.</span>
+    </li>
+    <li>
+      <strong>SoftRF_community</strong> &middot; <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">skyBlip: an open ADS-L platform with room for soaring</a>.
+      <span class="support">R. van Twisks frågor och François svar.</span>
+    </li>
+    <li>
+      <strong>SoftRF</strong> &middot; <a href="https://github.com/lyusupov/SoftRF">Linar Yusupovs projekt</a> och <a href="https://github.com/moshe-braner/SoftRF">Moshe Braners gren</a>.
+      <span class="support">Två av de projekt som README tackar.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

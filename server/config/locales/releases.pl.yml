@@ -1,0 +1,20 @@
+pl:
+  firmwares:
+    label: Opublikowany obraz
+    prompt: Wybierz obraz
+    full: z firmware czujnika ruchu
+    loading: Ładowanie opublikowanego firmware.
+    unavailable: Lista opublikowanego firmware jest niedostępna. Wybierz plik z dysku.
+    empty: Nie opublikowano jeszcze żadnego firmware. Wybierz plik z dysku.
+  simulator_builds:
+    loading: Ładowanie symulatora z GitHuba.
+    unavailable: Nie udało się załadować symulatora z GitHuba. Przeładuj stronę, aby spróbować ponownie.
+    empty: Nie opublikowano jeszcze żadnej kompilacji symulatora.
+    controls:
+      wake: Przytrzymaj dolny przycisk, aby ponownie włączyć urządzenie.
+      traffic: Dodaj ruch na niebie
+      keys: "Najedź myszą na symulator lub wybierz Go klawiszem Tab, aby latać strzałkami. Naciśnij strzałkę w dół, aby się wznosić."
+      glass: Symulowany ekran e-paper urządzenia skyBlip Go
+      key: "Przycisk urządzenia: naciśnij, aby otworzyć menu bieżącej strony, przytrzymaj dwie sekundy, aby wyłączyć, przytrzymaj ponownie, aby włączyć"
+      pad: "Panel dotykowy: stuknij, aby zmienić stronę, przytrzymaj jedną sekundę, aby wrócić do radaru"
+      reset: "RESET: uruchom ponownie urządzenie"

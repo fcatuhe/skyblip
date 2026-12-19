@@ -1,0 +1,61 @@
+---
+title: "ADS-L dla klubu w cenie jednego zestawu"
+nav_title: Flota klubowa
+slug: blog/flota-aeroklubu
+description: "Piętnaście samolotów bez systemu antykolizyjnego? Podziel kilka skyBlip Go, ustaw je przed lotem, a wybrane maszyny wyposaż na stałe."
+published_on: "2026-11-21"
+parent: blog
+updated_on: "2026-11-26"
+card_screen: pages/skyblip-go/menu-aircraft.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 21 listopada 2026</p>
+  <h1>Wyposaż flotę aeroklubu w cenie jednego zabudowanego zestawu.</h1>
+  <p class="lede">&bdquo;W moim klubie jest 15 samolotów i żaden nie jest wyposażony.&rdquo; Taki komentarz napisał pilot ultralekki pod naszym pierwszym wpisem i jest to najczęstsza odpowiedź, jaką dostajemy. Zabudowanie systemu antykolizyjnego w każdym statku powietrznym kosztuje klub zbyt dużo. Jest inna droga: kilka kieszonkowych urządzeń, które lecą z każdym pilotem.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Rachunek</h2>
+  <h3>Jeden zabudowany system albo cała półka Go.</h3>
+  <p>Zabudowany system ostrzegania o ruchu kosztuje od kilkuset do ponad 1500&nbsp;&euro;, zanim jeszcze mechanik go zamontuje i poświadczy obsługę. Pomnóż to przez piętnaście. Sprzęt na Go kosztuje od 68&nbsp;&euro;. Cena jednego zabudowanego urządzenia wystarcza więc na Go dla każdego samolotu lecącego w tłoczną sobotę, z zapasem na półce.</p>
+  <p>Czas pracy na baterii sprawia, że współdzielenie naprawdę działa. Na stole pomiarowym zaparkowane Go pracowało 19&nbsp;godzin na jednym ładowaniu jako część zestawu Tango, połączone przez Bluetooth z Bravo i z GPS odświeżanym dwa razy na sekundę. Zaparkowane Go+ pracowało 49&nbsp;godzin na jednym ładowaniu. Klub może ładować je raz w tygodniu, a nie po każdym locie.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Jak klub je współdzieli</h2>
+  <h3>Go wychodzi z kluczykami.</h3>
+  <ol>
+    <li><strong>Trzymaj je razem z kluczykami</strong>, na półce przy ładowarce USB. Ponumeruj każdy egzemplarz.</li>
+    <li><strong>Włącz urządzenie</strong> przed kołowaniem i poczekaj, aż dioda zamruga na zielono: ma pozycję.</li>
+    <li><strong>Sprawdź typ statku powietrznego</strong> w menu Go: lekki samolot albo ultralekki. Wpisz znaki rejestracyjne samolotu, którym lecisz, jako znak wywoławczy. Inni piloci zobaczą wtedy, kim jesteś.</li>
+    <li><strong>Zamontuj je anteną do góry</strong>, na osłonie tablicy przyrządów lub w dowolnym miejscu z widokiem na niebo. <%= link_to_page "mount", label: "Przewodnik montażu" %> wskazuje uchwyt pasujący do większości kabin.</li>
+    <li><strong>Przynieś je z powrotem i podłącz.</strong> Na ładowarce pozostaje wyłączone.</li>
+  </ol>
+</section>
+
+<section>
+  <h2 class="kicker">Samoloty z transponderem</h2>
+  <h3>Tym maszynom daj własne Go.</h3>
+  <p>Statek powietrzny nadający Mode&nbsp;S lub ADS-B powinien wysyłać ADS-L pod tym samym adresem ICAO, aby odbiorniki wiedziały, że oba sygnały pochodzą z jednej maszyny. Wymaga tego specyfikacja ADS-L. Ten adres należy do samolotu, a nie do pilota, więc Go przenoszone między maszynami wymagałoby zmiany adresu przed każdym lotem.</p>
+  <p>Najprostsza zasada: jedno Go na każdy samolot z transponderem, z adresem wpisanym raz w <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>, oraz wspólne Go dla maszyn bez transpondera. Bravo sparowane z Go potrafi odczytać adres z transpondera na ziemi, więc nikt nie musi go wpisywać. Po przeniesieniu do innego samolotu Tango proponuje nowy adres, a jedno naciśnięcie go zapisuje: <%= link_to_page "blog/own-aircraft", label: "jak to wygląda na Go" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Dla najczęściej latających maszyn klubu</h2>
+  <h3>Dodaj ruch ADS-B tam, gdzie ma znaczenie.</h3>
+  <p>W pobliżu ruchliwego lotniska lub pod ścieżką podejścia samo Go nie pokaże samolotów nadających wyłącznie ADS-B. Bravo obok Go tworzy <%= link_to_page "skyblip-tango", label: "Tango" %> i umieszcza je na tym samym radarze. Klub może trzymać jeden lub dwa zestawy Tango na przeloty i szkolenie w pobliżu przestrzeni kontrolowanej.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Przed zakupem</h2>
+  <p>Go to niecertyfikowana pomoc w obserwacji przestrzeni. Nie zastępuje transpondera tam, gdzie jest wymagany, i nie nadaje FLARM. Nasze <%= link_to_page "compare", label: "porównanie" %> zestawia je z urządzeniami zabudowanymi, a <%= link_to_page "buy", label: "przewodnik zakupowy" %> podaje sprzedawców w pięciu krajach.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

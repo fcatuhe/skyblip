@@ -1,0 +1,677 @@
+pl:
+  briefing:
+    title: Briefing
+    app:
+      title: Briefing
+      description: Aktywuj, konfiguruj i aktualizuj swojego skyBlip przez Bluetooth.
+    menu:
+      open: Menu
+      set_up: Skonfiguruj urządzenie
+      activate: Aktywuj nowego Go
+      tools: Narzędzia deweloperskie
+      preferences: Ustawienia
+      install: Zainstaluj aplikację
+      site: skyblip.eu
+    preferences:
+      title: Ustawienia
+      language: Język
+      support_code: Kod wsparcia
+      support_code_hint: "Gdy prosisz o pomoc, podaj ten kod. Pozwala nam odczytać, co działo się między tą przeglądarką a Twoimi urządzeniami: połączenia, odmowy, instalacje i błędy. Nie zawiera nic z tego, co wpisywałeś."
+    devices:
+      attention: Wymaga uwagi
+      paired: Sparowano z tym Go
+      no_bluetooth_title:
+        phone: Otwórz na Androidzie lub komputerze
+        computer: Otwórz w Chrome lub Edge
+      no_bluetooth_tools: Symulator i edytor symbolu własnego działają tutaj.
+      title: Twoje urządzenia
+      first_title: Twój skyBlip
+      first_hint: "Nowe urządzenie? Skonfiguruj je przez USB. Masz już zainstalowany skyBlip? Włącz je i połącz."
+      connect_new: Połącz urządzenie
+      set_up: Skonfiguruj urządzenie
+      no_bluetooth: "Ta przeglądarka nie może łączyć się z urządzeniami Bluetooth. Chrome i Edge obsługują Bluetooth na Androidzie, Windowsie, macOS i Linuksie."
+      copy_link: Skopiuj link
+      copied: Skopiowano
+    bluetooth_check:
+      title: Włącz Bluetooth w tej przeglądarce
+      hint: "Briefing łączy się z Twoimi urządzeniami przez Bluetooth, aby je podpinać, konfigurować i aktualizować. Każdy wiersz zmieni się na Gotowe, gdy zadziała."
+      ok: Gotowe
+      missing: Do zrobienia
+      unknown: Sprawdzane po włączeniu Web Bluetooth
+      optional: Opcjonalne
+      flag: Włącz Web Bluetooth
+      flag_how: "Chrome na Linuksie domyślnie wyłącza tę funkcję. Wklej ten adres do paska adresu, ustaw Web Bluetooth na Enabled, a potem kliknij Relaunch."
+      adapter: Włącz Bluetooth
+      adapter_how: "Włącz Bluetooth w ustawieniach komputera. Komputer bez Bluetooth wymaga adaptera Bluetooth USB. Możesz też otworzyć Briefing na telefonie z Androidem."
+      adapter_linux: "Na Linuksie uruchom również usługę Bluetooth:"
+      remember: Automatyczne ponowne łączenie urządzeń
+      remember_how: "Wklej ten adres do paska adresu, ustaw wartość na Enabled, a potem kliknij Relaunch. Briefing będzie wtedy sam ponownie łączyć znane urządzenia bez pokazywania listy."
+    copy_code:
+      copy: Kopiuj
+      copied: Skopiowano
+    unit:
+      menu: Rozłącz lub zapomnij
+      connect: Połącz
+      reconnect: Połącz ponownie
+      disconnect: Rozłącz
+      forget: Zapomnij to urządzenie
+      forget_detail: Ta przeglądarka o nim zapomni. Urządzenie zachowa swoje ustawienia.
+      keep: Zachowaj
+      last_read: Ostatni odczyt
+      settings: Ustawienia
+      firmware: Firmware
+      update: Aktualizuj
+      device: "Urządzenie"
+    settings:
+      setup: "Konfiguracja"
+      plot: "Wyświetlanie"
+      plot_hint: "Wszystkie utrzymuje każdy statek powietrzny na ekranie: cele spoza zasięgu pojawiają się na obwodzie kręgu, na swoim namiarze. W skali pomija statki powietrzne poza krawędziami ekranu."
+      plot_names:
+        all: "Wszystkie"
+        to_scale: "W skali"
+      mode_s: "Mode S"
+      mode_s_hint: "Pokazuje wysokości Mode S na radarze Go i na stronie NEARBY. Zgodna aplikacja nawigacyjna nadal odbiera ruch Mode S, nawet gdy ta opcja jest wyłączona."
+      aircraft: Statek powietrzny
+      units: Jednostki
+      unit_names:
+        nautical: "NM, kt"
+        metric: "km, km/h"
+      panel_drive: "Ekran"
+      panel_drive_hint: "Wybierz Stałe zasilanie, jeśli obraz blaknie lub miga po każdym odświeżeniu."
+      panel_drive_names:
+        standard: "Standardowy"
+        held: "Stałe zasilanie"
+      power_switch: "Zasilanie"
+      power_switch_hint: "W trybie Kabel urządzenie włącza się po podaniu zasilania USB i wyłącza pięć minut po jego zaniku, chyba że jest w locie."
+      power_switch_names:
+        button: "Przycisk"
+        cable: "Kabel, z wyłącznikiem głównym"
+      alarm: Alarm
+      alarm_names:
+        "off": "Wyłączony"
+        visual: Tylko wizualny
+        soft: Cichy dźwięk + wizualny
+        loud: Głośny dźwięk + wizualny
+      set_on_go: Wiersz ALARM w Twoim Go ustawia go dla obu urządzeń.
+      bravo_alarm_names:
+        soft: Bravo cichy + wizualny
+        loud: Bravo głośny + wizualny
+      save: Zastosuj
+      reset: Przywróć domyślne
+      heard_setting: Ustawienie
+      heard_now: Teraz
+      heard_from: Z Bravo
+    aircraft:
+      in_use: "Aktywny"
+      use: "Użyj"
+      use_named: "Użyj %{name}"
+      edit: "Edytuj"
+      editing: "Edycja %{name}"
+      save: "Zastosuj"
+      cancel: "Anuluj"
+      delete: "Usuń"
+      delete_in_use: "Usunięcie %{name} aktywuje %{next}."
+      add: "Dodaj statek powietrzny"
+      add_heard: "Dodaj i użyj"
+      use_flarm: "Użyj tego ID"
+      new: "Nowy statek powietrzny"
+      no_address: "Brak adresu ADS-B"
+      now_using: "Go używa teraz: %{name}."
+      changed_on_device: "Lista statków powietrznych zmieniła się na Go. Sprawdź ją i spróbuj ponownie."
+      full: "Go przechowuje maksymalnie %{count} statków powietrznych. Usuń jeden, aby dodać kolejny."
+      full_heard: "Go przechowuje już 8 statków powietrznych. Usuń jeden, aby dodać ten."
+      set_by_go: "Sparowany Go ustawia tu adres statku powietrznego, którego używa."
+      update_for_list: "Aktualizacja firmware pozwala Go przechowywać kilka statków powietrznych i przełączać się między nimi."
+      stored:
+        one: "1 zapisany"
+        other: "Zapisane: %{count}"
+    diagnostics:
+      title: "Diagnostyka"
+      row: "Zapis, raport, terminal"
+    capture:
+      title: Zapis diagnostyczny
+      profile: Profil
+      profile_names:
+        full: Pełny
+        power_run: Test zasilania
+        flight_run: Zapis lotu
+        mode_s: Mode S
+        screen: "Test ekranu"
+      hint: "Pełny rejestruje wszystkie typy danych. Test zasilania rejestruje pobór mocy i współczynnik wypełnienia. Zapis lotu rejestruje te same dane przy włączonym liczniku lotu. Urządzenie poprosi o naciśnięcie przycisku przed startem i nagrywa samodzielnie, dopóki go nie zatrzymasz."
+      hint_mode_s: "Mode S rejestruje poziom każdej ramki 1090 MHz wraz z odległością statku powietrznego, gdy ADS-B określa jego pozycję, i działa przez cały lot: uzbrój go na ziemi przed startem."
+      arm: Uzbrój
+      stop: Zatrzymaj zapis
+      idle: Nic się nie nagrywa.
+      running: "Trwa zapis %{profile} od %{elapsed}, rozpoczęty %{since}. Liczba rekordów z ostatniego odczytu: %{records}. Urządzenie zachowuje ostatnie %{keeps}."
+      price: "Pełny zapis mieści %{full}, a test zasilania lub zapis lotu %{run}."
+      price_mode_s: "Zapis Mode S mieści około %{mode_s}."
+      erases:
+        one: "Rozpoczęcie usunie 1 zapisany lot."
+        other: "Rozpoczęcie usunie zapisane loty (%{count})."
+      months:
+        one: 1 miesiąc
+        other: "%{count} mies."
+      send: Pobierz i wyślij
+      send_hint: "Zatrzymaj zapis, a potem wyślij go stąd do skyBlip. Zawiera Twoje pozycje i odebrane statki powietrzne. Pełny zapis lub zapis Mode S przechowujemy przez %{full}, a test zasilania lub zapis lotu przez %{run}, po czym go usuwamy."
+      fetching: "Odczytywanie zapisu: %{at} z %{total} rekordów."
+      uploading: Wysyłanie zapisu.
+      sent: "Wysłano. Podaj swój kod wsparcia %{code}, gdy będziesz do nas pisać."
+      kept: "Test ekranu jest zapisany w skyBlip, ale część pytań pozostała bez odpowiedzi. Uzupełnij wyróżnione pytania i wyślij odpowiedzi."
+      empty: Urządzenie nie zawiera żadnego zapisu.
+      not_sent: "Nie udało się wysłać zapisu: %{detail}. Spróbuj ponownie później."
+      not_read: "Nie udało się odczytać zapisu z urządzenia (%{detail}). Spróbuj ponownie."
+      screen_running: "Trwa test ekranu, rozpoczęty %{since}. Nie poruszaj urządzeniem."
+    screen_test:
+      title: "Test ekranu"
+      row: "Sposoby sterowania czernią"
+      back: "Powrót do diagnostyki"
+      hint: "Test ekranu sprawdza, jak ekran utrzymuje czerń. Najpierw urządzenie odczytuje ustawienia ekranu. Ekran miga na czarno-biało przez około 20 sekund. To normalne. Następnie urządzenie wyświetla czarny blok na kilka sposobów, po 20 odświeżeń każdy. Dla każdego sposobu obserwuj ekran od pierwszego odświeżenia. Gdy pojawi się 20 i PRESS, odpowiedz tutaj na pytania dla tego sposobu, a potem naciśnij przycisk na urządzeniu, aby przejść do kolejnego. Gdy urządzenie zakończy test, ta strona wyśle go do skyBlip wraz z Twoimi odpowiedziami, więc nic nie zginie po zamknięciu strony. Test nie rejestruje pozycji ani ruchu lotniczego."
+      start: "Rozpocznij test ekranu"
+      stop: "Zatrzymaj test ekranu"
+      stop_capture: "Zatrzymaj zapis"
+      next:
+        start: "Rozpocznij test, a potem naciśnij przycisk na urządzeniu, aby na niego zezwolić."
+        confirm_start: "Naciśnij przycisk na urządzeniu, aby rozpocząć test."
+        confirm_stop: "Naciśnij przycisk na urządzeniu, aby zatrzymać test."
+        wait: "Urządzenie odczytuje ustawienia ekranu. Ekran miga na czarno-biało przez około 20 sekund. To normalne. Nie poruszaj urządzeniem."
+        other: "Na urządzeniu trwa zapis. Zatrzymaj go, a potem rozpocznij test ekranu."
+        watch: "Teraz na ekranie: %{way}. Obserwuj go od pierwszego odświeżenia. Gdy ekran pokaże 20 i PRESS, odpowiedz poniżej."
+        press: "Gdy ekran pokaże PRESS, naciśnij przycisk na urządzeniu, aby przejść do kolejnego sposobu: %{following}."
+        press_end: "Gdy ekran pokaże PRESS, naciśnij przycisk na urządzeniu, aby zakończyć test. Potem wyślij wyniki poniżej."
+        answer:
+          one: "Test ekranu zakończony. Zostało 1 pytanie do odpowiedzi, potem wyślij wyniki."
+          other: "Test ekranu zakończony. Liczba pozostałych pytań: %{count}. Odpowiedz na nie, a potem wyślij wyniki."
+        send: "Test ekranu zakończony. Wyślij wyniki."
+        sent: "Test ekranu został wysłany."
+        stopped_answer:
+          one: "Test ekranu zatrzymany na etapie: %{way}. Zostało 1 pytanie do odpowiedzi, potem wyślij wyniki."
+          other: "Test ekranu zatrzymany na etapie: %{way}. Liczba pozostałych pytań: %{count}. Odpowiedz na nie, a potem wyślij wyniki."
+        stopped_send: "Test ekranu zatrzymany na etapie: %{way}. Wyślij wyniki."
+        stopped_before: "Test ekranu zatrzymany przed pierwszym sposobem. Wyślij wyniki."
+      ways:
+        reink: "Każde odświeżenie ponownie barwi każdy piksel."
+        reink5: "Co 5. odświeżenie ponownie barwi każdy piksel."
+        lilygo_fast: "Szybsza tabela LilyGO, zasilanie wyłączane po każdym odświeżeniu."
+        rested: "Utrzymuje zasilanie między odświeżeniami, wyłącza je na 5 sekund co 5. odświeżenie, a potem ponownie barwi."
+      under_way:
+        watch: "Odpowiedz, gdy ekran pokaże 20 i PRESS."
+      questions:
+        first: "Przy pierwszych odświeżeniach blok był"
+        trend: "W trakcie 20 odświeżeń blok"
+        score: "Przy 20. odświeżeniu blok był"
+        numbers: "Cyfry"
+        white: "Biel wokół bloku"
+        reference: "Mały, nigdy nieodświeżany kwadrat w porównaniu z blokiem"
+        note: "Co jeszcze było widać? (opcjonalnie)"
+      answers:
+        first:
+          black: "Czarny"
+          grey: "Równomiernie szary"
+          gradient: "Szary gradient (ciemniejszy z jednej strony)"
+          faint: "Blady"
+        trend:
+          darker: "Stał się ciemniejszy"
+          same: "Pozostał taki sam"
+          lighter: "Stał się jaśniejszy"
+        score:
+          black: "Czarny"
+          grey: "Szary"
+          gone: "Zniknął"
+        numbers:
+          same: "Tak czarne jak blok"
+          greyer: "Bardziej szare"
+          missing: "Brak"
+        white:
+          clean: "Czysta biel"
+          grey: "Szara"
+          patterned: "Wzór (szachownica, kropki)"
+        reference:
+          same: "Tak samo czarny"
+          lighter: "Jaśniejszy"
+          darker: "Ciemniejszy"
+      send: "Wyślij test ekranu"
+      send_hint: "Odpowiedz na pytania dla każdego sposobu, a potem wyślij odpowiedzi. Nie zawiera pozycji ani ruchu. Przechowujemy go przez %{run}, po czym usuwamy."
+    report:
+      title: Wyślij raport
+      hint: "Wysyła liczniki urządzenia do skyBlip, bez pozycji i bez adresu. Użyj, gdy urządzenie działa nieprawidłowo."
+      send: Wyślij raport
+      sent: "Wysłano. Podaj swój kod wsparcia %{code}, gdy będziesz do nas pisać."
+      not_sent: "Raport czeka w tej przeglądarce i zostanie wysłany po odzyskaniu połączenia z internetem. Twój kod wsparcia to %{code}."
+    browsers:
+      title: Zaufane przeglądarki
+      hint: "Te przeglądarki mogą zmieniać ustawienia urządzenia i uruchamiać aktualizacje bez naciskania przycisku na urządzeniu. Przeglądarka trafia na listę, gdy naciśnięciem zezwolisz na jej pierwszą zmianę lub aktualizację."
+      untrusted: "Tej przeglądarki nie ma jeszcze na liście. Trafi na nią, gdy naciśnięciem zezwolisz na jej pierwszą zmianę lub aktualizację."
+      this_browser: ta przeglądarka
+      unnamed: Przeglądarka bez nazwy
+      forget: Zapomnij
+      forget_named: "Zapomnij %{name}"
+      forget_others: Zapomnij pozostałe przeglądarki
+    firmware:
+      title: Firmware
+      back: "Powrót do %{name}"
+      install: Zainstaluj
+      other: Inny obraz
+      file: Lub plik zakończony na .signed.bin
+      release: Informacje o wydaniu i plik .uf2
+      changes: Co zmieniło się od Twojej wersji
+      recovery: Firmware nie chce się zainstalować?
+      recovery_hints:
+        go: "Bez Bluetooth: podłącz urządzenie do komputera i naciśnij RESET dwa razy w ciągu pół sekundy. Pojawi się dysk USB o nazwie TECHOBOOT: przeciągnij na niego plik .uf2 wydania."
+        bravo: "Bez Bluetooth: odłącz urządzenie, przytrzymaj jego przycisk, podłącz je do komputera i puść, gdy dioda LED nad przyciskiem zaświeci się na biało. Pojawi się dysk USB o nazwie X1: przeciągnij na niego plik .uf2 wydania."
+      recover: Uruchom ponownie jako dysk USB
+      report_received_html: "skyBlip otrzymał szczegóły tego błędu. Jeśli do nas napiszesz, opisz, co się działo, i podaj swój kod wsparcia %{code}."
+    channel:
+      title: "Kanał firmware"
+      back: "Powrót do firmware"
+      row: "Kanał"
+      choice: "Kanał"
+      names:
+        release: "Release"
+        beta: "Beta"
+        development: "Development"
+      hints:
+        release: "Przetestowane wersje, do latania."
+        beta: "Kolejne wydanie z wyprzedzeniem. Daj nam znać, jeśli coś wygląda źle."
+        development: "Każda zmiana z gałęzi main, nieprzetestowana. Do testowania skyBlip."
+      runs: "Działa wersja %{version}"
+      bootloaders:
+        production: "Bootloader produkcyjny"
+        development: "Bootloader deweloperski"
+      says:
+        current: "Aktualna wersja w kanale %{channel}."
+        update: "Strona Firmware oferuje wersję %{offer}."
+        hop: "Dwie instalacje: najpierw %{offer}, potem %{target}. Strona Firmware oferuje je po kolei."
+        cable: "Wersje deweloperskie wymagają bootloadera deweloperskiego, który wgrywa się raz kablem USB. Instalacja przez USB poprowadzi Cię krok po kroku i wgra też najnowszą wersję deweloperską. Potem aktualizacje i zmiana kanału znów działają przez Bluetooth."
+        wait: "To urządzenie ma wersję nowszą niż %{target}, a jego bootloader produkcyjny odrzuca starsze firmware. Przejdzie na kanał %{channel} wraz z kolejnym wydaniem. Aby przełączyć teraz, instalacja przez USB poprowadzi Cię krok po kroku."
+        none: "W tym kanale nie opublikowano jeszcze żadnej wersji."
+      by_cable: "%{name} · najpierw instalacja przez USB"
+      kept: "Ta przeglądarka zapamiętuje wybór, dopóki urządzenie nie uruchomi firmware, które go zapisuje."
+      to_firmware: "Przejdź do Firmware"
+      to_cable: "Zainstaluj przez kabel USB"
+      to_cable_release: "Zainstaluj Release przez kabel USB"
+      production_html: "To urządzenie ma bootloader deweloperski, który przyjmuje każdy kanał przez Bluetooth. Aby wrócić do bootloadera produkcyjnego, %{link}. Instalacja przez USB poprowadzi Cię krok po kroku."
+      production_link: "zainstaluj Release przez kabel USB"
+    terminal:
+      title: Terminal
+      row: Każda ramka Bluetooth
+      hint: "Każda ramka Bluetooth pojawia się w momencie wymiany między tą przeglądarką a urządzeniem. > oznacza wysłaną przez przeglądarkę. < oznacza odebraną z urządzenia."
+      endpoints: Punkty końcowe
+      pause: Wstrzymaj
+      resume: "Wznów (nowe: %{count})"
+      clear: Wyczyść
+      tape: Ramki Bluetooth
+      opened: łącze otwarte
+      closed: łącze zamknięte
+      failed: błąd
+    activation:
+      title: Aktywuj nowego Go
+      hint: Jego ekran pokazuje NOT ACTIVATED oraz kod taki jak 3F2A. Wybierz ten kod z listy.
+      find: Znajdź nowego Go
+      activate: Aktywuj
+      kept_summary: Co przechowuje skyblip.eu
+      kept: skyblip.eu przechowuje fabryczny identyfikator urządzenia, klucz publiczny, numer seryjny oraz wersję firmware. Go nadaje w ADS-L, więc aktywacja przydziela mu adres z puli skyBlip w rejestrze ADS-L. Konto nie jest wymagane.
+    setup:
+      title: Skonfiguruj urządzenie
+      steps:
+        install: Instalacja
+        connect: Połączenie
+        aircraft: Twój statek powietrzny
+      start: "Podłącz swojego Go lub Bravo do tego komputera kablem USB. Briefing zainstaluje na nim skyBlip, a potem się z nim połączy."
+      phone_ahead: "Bluetooth jest wyłączony lub niedostępny na tym komputerze. Mimo to zainstaluj z niego oprogramowanie. Ostatni krok pokaże kod, który przeniesie konfigurację na Twój telefon."
+      linux:
+        title: Na Linuksie, zanim zaczniesz
+        bluetooth_first: "Najpierw włącz Web Bluetooth zgodnie z instrukcjami na tej stronie. Chrome uruchomi się ponownie, aby zastosować zmianę, a ostatni krok połączy się przez Bluetooth."
+        dialout: "Pozwól swojemu użytkownikowi otwierać port USB urządzenia, potem wyloguj się i zaloguj ponownie:"
+        dialout_note: "Już zrobione na tym komputerze? Pomiń ten krok. Na Arch Linuksie grupa nazywa się uucp."
+        snap: "Używasz Chromium ze sklepu Snap? Pozwól mu widzieć dyski USB:"
+        drive: "Nie widać go w oknie? Otwórz dysk raz w menedżerze plików, aby Linux go zamontował, a potem wybierz go w panelu bocznym."
+      install: Zainstaluj
+      connect_running: Połącz przez Bluetooth
+      no_device: "Nie masz jeszcze Go ani Bravo?"
+      see_hardware: Zobacz sprzęt i ceny
+      downgraded_bootloader_html: "Zaktualizuj go ponownie w innej karcie za pomocą %{flasher} Vlada Belayeva. Podłącz X1, wybierz <strong>Upgrade</strong> (Bootloader 2.6.0, SoftDevice 7.3.0) i odznacz <strong>Install SoftRF afterwards</strong>."
+      downgraded_bootloader_back: "Potem wróć tutaj i ponownie wybierz dysk X1, aby kontynuować instalację skyBlip."
+      drive: "Urządzenie %{name} uruchomiło się ponownie jako dysk USB o nazwie %{drive}. Wybierz ten dysk w następnym oknie i pozwól Briefing zapisać na nim plik."
+      drive_softrf: "Twoje urządzenie działa na SoftRF, więc Briefing nie może uruchomić jego instalatora. Wykonaj najpierw kroki dla swojego modelu, a potem wybierz dysk USB o nazwie %{drive}:"
+      drive_ready: "Urządzenie %{name} jest widoczne jako dysk USB o nazwie %{drive}. Wybierz ten dysk w następnym oknie i pozwól Briefing zapisać na nim plik."
+      drive_gesture: "Uruchom ręcznie instalator urządzenia %{name}, a potem wybierz dysk USB o nazwie %{drive} w następnym oknie:"
+      or: " lub "
+      by_hand:
+        go: "Go: naciśnij RESET dwa razy szybko. To górny przycisk po lewej stronie."
+        bravo: "Bravo: odłącz je, przytrzymaj przycisk, podłącz ponownie i puść, gdy dioda LED nad przyciskiem zaświeci się na biało."
+      choose_drive: Wybierz dysk
+      choose_drive_again: "Wybierz dysk ponownie"
+      version: "Wersja"
+      downloading: "Pobieranie skyBlip dla %{name}."
+      writing: "Instalowanie skyBlip %{version} na %{name}."
+      keep_plugged: Nie odłączaj kabla. To zajmie kilka sekund.
+      verify_written: "Krok USB zakończony. Połącz się z %{name} przez Bluetooth, aby zweryfikować firmware."
+      verify_trusted: "Krok USB zakończony. Połącz się z %{name}, aby zweryfikować firmware. Jeśli wpis zaufania został zapisany, nie będzie trzeba naciskać przycisku przy aktywacji."
+      connect_after_flag: "Możesz też włączyć Web Bluetooth zgodnie z instrukcjami na tej stronie. Po ponownym uruchomieniu Chrome otwórz Twoje urządzenia i połącz je stamtąd."
+      connect_after_adapter: "Możesz też włączyć Bluetooth zgodnie z instrukcjami na tej stronie, a przycisk %{action} pojawi się tutaj."
+      verify_no_bluetooth: "Ten komputer nie może połączyć się z %{name} przez Bluetooth. Zweryfikuj firmware i dokończ konfigurację na telefonie."
+      resumed: "skyBlip jest zainstalowany na %{name}. Połącz się z nim z tego telefonu, aby dokończyć konfigurację."
+      resumed_no_bluetooth: "skyBlip jest zainstalowany na %{name}, ale ta przeglądarka nie obsługuje połączeń Bluetooth. Otwórz tę stronę w Chrome na telefonie z Androidem lub na komputerze z Bluetooth."
+      another: "Zainstaluj kolejne urządzenie"
+      install_again: "Zainstaluj ponownie"
+      handoff:
+        use_phone: "Kontynuuj na telefonie z Androidem"
+        activation: "Briefing rozłączył tę przeglądarkę. Zeskanuj ten kod telefonem z Androidem, otwórz link w Chrome i połącz się ze swoim Go."
+        code: "Kod otwierający tę konfigurację na telefonie"
+        scan: "Zeskanuj ten kod aparatem telefonu z Androidem i otwórz link w Chrome. Briefing otworzy się na tym kroku: wybierz %{name} na liście."
+        type: "Brak aparatu? Otwórz skyblip.eu/setup w Chrome na telefonie."
+      phone:
+        installed: "skyBlip zainstalowany z komputera? Włącz urządzenie, a potem połącz je z tego telefonu, aby dokończyć konfigurację."
+        connect: "Połącz"
+        list: "Na liście nowy Go ma nazwę activate, cztery znaki, a następnie skyBlip. Bravo ma nazwę skyBlip Bravo i cztery znaki."
+        new_title: "Nowe urządzenie?"
+        new: "skyBlip instaluje się z komputera kablem USB, w Chrome lub Edge. Otwórz skyblip.eu/setup na komputerze. Bez Bluetooth pokaże kod, który przeniesie Cię z powrotem na ten telefon."
+      connect: Połącz
+      verify: "Połącz, aby zweryfikować"
+      choose_in_list: "Wybierz %{name} na liście."
+      activating: "Aktywowanie %{name}."
+      confirm_activation: Naciśnij przycisk na Go, aby go aktywować.
+      the_device: urządzenie
+      unsupported_phone: "Ta przeglądarka nie może łączyć się z urządzeniami przez Bluetooth. Zainstaluj z komputera w Chrome lub Edge, a potem połącz się z tego komputera albo z Chrome na telefonie z Androidem."
+      unsupported_other: Instalacja przez USB wymaga Chrome lub Edge na komputerze.
+      by_hand_link: Zainstaluj ręcznie zamiast tego
+      guide_go: Pierwszy raz z Go? Przeczytaj pierwsze kroki.
+      guide_bravo: Pierwszy raz z Bravo? Przeczytaj pierwsze kroki.
+      try_again: Spróbuj ponownie
+      save: Zastosuj
+      later: Później
+      done: Gotowe
+      set_now: Ustaw teraz
+      aircraft_go: "Nazwij swój statek powietrzny. Inni piloci widzą jego znak wywoławczy i typ. Oba możesz później zmienić na Go lub w Briefing."
+      aircraft_tango: "Nic nie trzeba wpisywać. W statku powietrznym przełącz transponder na ALT: Go zaproponuje jego adres, znak wywoławczy i typ z tego, co usłyszy Bravo, a jedno naciśnięcie na Go je zatwierdzi."
+      aircraft_bravo: "W statku powietrznym przełącz transponder na ALT i otwórz Briefing: zaproponuje adres usłyszany przez Bravo, dzięki czemu Bravo wykluczy Twój własny transponder z ruchu. Bez transpondera nie trzeba nic ustawiać."
+      transponder_go: Masz transponder? Wpisz jego adres, jeśli go znasz
+      transponder_known: Znasz już jego adres? Wpisz go teraz
+      done_go: "Urządzenie %{name} jest gotowe. Jego ustawienia znajdziesz na jego stronie."
+      done_tango: "Twój Tango jest gotowy: %{name} pokazuje ruch ADS-B odbierany przez %{partner}."
+      done_bravo: "Urządzenie %{name} jest gotowe."
+      open: "Otwórz %{name}"
+      images_unavailable: Nie udało się załadować obrazów skyBlip. Sprawdź połączenie i przeładuj stronę.
+    setup_notices:
+      port_closed: "Nic nie ma na liście? Włącz urządzenie i spróbuj innego kabla: wiele kabli USB-C służy tylko do ładowania. Urządzenie, na którym działa już skyBlip, nie pokazuje portu USB: połącz je przez Bluetooth."
+      port_failed: "Nie udało się otworzyć portu USB:"
+      port_busy: "Inny program korzysta z urządzenia. Zamknij go i ponownie kliknij Zainstaluj."
+      port_busy_linux: "Inny program korzysta z urządzenia albo Linux nie pozwala tej przeglądarce go otworzyć. Zamknij programy, które go używają. Jeśli żaden go nie używa, uruchom w terminalu sudo usermod -aG dialout $USER (na Arch Linuksie grupa to uucp), wyloguj się i zaloguj ponownie, a potem znów kliknij Zainstaluj."
+      other_board: "Ta płytka nie obsługuje skyBlip. skyBlip działa na LilyGO T-Echo lub T-Echo Plus oraz na Seeed MeshTracker X1."
+      not_drive: "To nie ten dysk. Wybierz dysk o nazwie TECHOBOOT lub X1."
+      downgraded_bootloader: "skyBlip nie może uruchomić się na tym bootloaderze, który został obniżony do starszej wersji w celu instalacji SoftRF."
+      other_softdevice: "skyBlip nie uruchamia się na tym bootloaderze, ponieważ nie jest fabryczny. Przywróć fabryczny bootloader zgodnie z instrukcją producenta, a potem wybierz dysk ponownie. Dysk zgłasza SoftDevice"
+      drive_closed: "Nie wybrano dysku. Jeśli go brakuje, wykonaj poniższe instrukcje, aby ponownie przełączyć urządzenie w tryb instalacji USB."
+      drive_denied: "Briefing potrzebuje uprawnienia do zapisu na dysku. Wybierz go ponownie i kliknij Zezwól lub Zapisz zmiany."
+      drive_failed: "Nie udało się otworzyć dysku:"
+      download_failed: "Nie udało się pobrać obrazu skyBlip. Sprawdź połączenie i wybierz dysk ponownie."
+      no_image: Dla tego urządzenia nie opublikowano jeszcze żadnego obrazu skyBlip.
+      image_not_uf2: Opublikowany plik nie jest obrazem UF2. Daj nam znać.
+      image_wrong_product: Opublikowany obraz jest przeznaczony dla innego produktu. Daj nam znać.
+      image_no_image: Opublikowany plik nie zawiera obrazu skyBlip. Daj nam znać.
+      image_no_room: "W obrazie zabrakło miejsca na klucz tej przeglądarki, więc urządzenie będzie prosić o naciśnięcie przycisku."
+      write_failed: "Dysk odrzucił plik. Odłącz urządzenie, podłącz je ponownie i spróbuj jeszcze raz:"
+      not_verified: "Briefing nie zdołał potwierdzić nowego firmware. Sprawdź, czy wybrane zostało właściwe urządzenie, i spróbuj ponownie."
+      not_listed: "Brak na liście? Poczekaj kilka sekund i połącz ponownie. Jeśli nadal go brakuje, nowe firmware nie uruchomiło się. Zainstaluj je ponownie przez USB."
+      failed: "Coś poszło nie tak:"
+      save_dropped: "Połączenie zostało przerwane, zanim urządzenie zapisało zmianę. Nic się nie zmieniło. Ustaw statek powietrzny później na stronie urządzenia."
+    tango:
+      title_go: Bravo
+      title_bravo: Go
+      offer_go: "Urządzenie %{partner} jest połączone. Sparuj je z tym Go, a Go pokaże odbierany przez nie ruch ADS-B."
+      offer_bravo: "Urządzenie %{partner} jest połączone. Sparuj je z tym Bravo, a Go pokaże ruch ADS-B odbierany przez tego Bravo."
+      leaves_bravo: Rozłączy się z Go, z którym było sparowane.
+      leaves_go: Rozłączy się z Bravo, z którym było sparowane.
+      pair: "Sparuj z %{partner}"
+      replace: "Sparowano z %{current}. Sparować zamiast tego z %{partner}?"
+      pair_instead: "Sparuj zamiast tego z %{partner}"
+      paired: "Sparowano z %{partner}."
+      away: "Urządzenie %{partner} może sparować się z tym %{kind}. Włącz je, a potem połącz."
+      connect: "Połącz %{partner}"
+      none_go: Masz Bravo? Po sparowaniu z tym Go dodaje odbierany ruch ADS-B do ekranu Go.
+      none_bravo: Masz Go? Po sparowaniu z tym Bravo wyświetla ruch ADS-B odbierany przez tego Bravo.
+      set_up: "Skonfiguruj %{other}"
+      connect_running: "Połącz %{other} ze skyBlip"
+      not_paired: Nie sparowano.
+      try_again: Spróbuj ponownie
+      steps:
+        arming: "Przygotowywanie %{bravo}."
+        pairing: "Parowanie %{go} z %{bravo}. Trzymaj oba blisko siebie."
+        press_bravo: "Naciśnij przycisk na %{bravo}, gdy dioda LED nad przyciskiem zamiga na niebiesko."
+        confirm_go: "Naciśnij przycisk na %{go}, aby potwierdzić."
+        paired: "Sparowano. %{go} pokazuje ruch ADS-B odbierany przez %{bravo}."
+    pair_notices:
+      not_found: Go nie znalazł Bravo. Zostaw Bravo włączony w odległości kilku metrów i spróbuj ponownie.
+      phones_connected: Do Go są podłączone trzy telefony. Rozłącz jeden i spróbuj ponownie.
+      narrow_link: "Łącze między Go a Bravo ma zbyt mały rozmiar pakietu. Uruchom oba urządzenia ponownie i spróbuj jeszcze raz."
+      no_answer: Nikt nie nacisnął przycisku na Bravo w ciągu trzydziestu sekund. Spróbuj ponownie.
+      bravo_lost: Go stracił połączenie z Bravo podczas parowania. Trzymaj je blisko siebie i spróbuj ponownie.
+      unlinked_go: Ta przeglądarka straciła połączenie z Go podczas parowania. Zbliż go, połącz ponownie i spróbuj jeszcze raz.
+      unlinked_bravo: Ta przeglądarka straciła połączenie z Bravo podczas parowania. Zbliż go, połącz ponownie i spróbuj jeszcze raz.
+      unknown_protocol: Bravo ma wersję firmware, z którą ten Go nie może się sparować. Zaktualizuj oba urządzenia i spróbuj ponownie.
+      in_flight: Parowanie wykonuj na ziemi.
+      timeout: "Go nie zgłosił wyniku parowania. Sprawdź jego ekran i spróbuj ponownie."
+      expired: Nikt nie nacisnął przycisku w ciągu trzydziestu sekund. Spróbuj ponownie.
+      cancelled: Odrzucono na Go. Połącz ponownie i spróbuj jeszcze raz.
+      refused_on_device: Odrzucono na Go. Połącz ponownie i spróbuj jeszcze raz.
+      prompt_pending: Go już zadaje pytanie. Odpowiedz na nie lub poczekaj trzydzieści sekund.
+      unknown_command: "To firmware jest zbyt stare, aby parować z Briefing. Zaktualizuj oba urządzenia lub sparuj je z menu BRAVO w Go."
+      refused: "Urządzenie odmówiło:"
+    glass:
+      lamp: Dioda LED nad przyciskiem szybko miga na zielono.
+      remembers: "Wyrażenie zgody dodaje również tę przeglądarkę do listy zaufanych. Kolejne zmiany i aktualizacje nie będą wymagać naciskania przycisku. Możesz zapomnieć przeglądarkę z tej strony."
+    figures:
+      go_reset: "skyBlip Go widziany od przodu, ze strzałką po lewej stronie wskazującą RESET, górny z dwóch bocznych przycisków."
+      reset_twice: RESET, dwa razy
+      bravo_hold: skyBlip Bravo z okrągłym przyciskiem oznaczonym przytrzymaj, zaznaczoną diodą LED tuż nad nim oraz portem USB-C oznaczonym podłącz.
+      hold: Przytrzymaj
+      plug: Podłącz
+      white: Puść, gdy dioda LED nad przyciskiem zaświeci się na biało.
+      bravo_press: skyBlip Bravo z okrągłym przyciskiem oznaczonym naciśnij oraz zaznaczoną diodą LED tuż nad nim.
+      blue: Dioda LED nad przyciskiem szybko miga na niebiesko.
+    tools:
+      back: Powrót do Twoich urządzeń
+      title: Narzędzia deweloperskie
+      console: Konsola Bluetooth
+      console_hint: Odczytuj każdą ramkę wysyłaną przez urządzenie i wysyłaj dowolne polecenia.
+      comparison: Porównanie ruchu
+      comparison_hint: SoftRF przez USB obok skyBlip przez Bluetooth na mapie OACI.
+      simulator: Symulator
+      simulator_hint: Firmware w Twojej przeglądarce z edytowalnym niebem.
+      ownship: Edytor symbolu własnego
+      ownship_hint: Statek powietrzny na środku radaru, po jednym na każdy typ.
+    words:
+      done_setting_up: Gotowe
+      forget_question: "Zapomnieć %{name}?"
+      sending_short: "Wysyłanie, %{percent}%"
+      activate_now: Aktywuj
+      glass_refuse: Bez naciśnięcia urządzenie odmówi po trzydziestu sekundach.
+      locked: Zablokowane w locie
+      reconnect_needed: Odrzucono na urządzeniu. Nic się nie zmieniło. Połącz ponownie, zanim urządzenie zapyta jeszcze raz.
+      reset_count: "Przywróć domyślne (%{count})"
+      back_to_settings: Powrót do ustawień
+      activate_unit: "Aktywuj %{name}"
+      reconnect: "Połącz ponownie"
+      firmware: "Firmware"
+      activated: "Aktywowano: %{name}. Radio jest włączone. Dodaj znak wywoławczy i typ statku powietrznego."
+      connected: Połączono
+      protocols: "Protokoły radiowe: %{protocols}"
+      not_connected: Niepołączono
+      connecting: Łączenie
+      restarting: Ponowne uruchamianie
+      not_activated: Nieaktywowane
+      seen: "widziane %{date}"
+      not_met: Jeszcze niewidziane w tej przeglądarce
+      battery: "%{percent}%"
+      charging: "%{percent}%, ładowanie"
+      on_charge: Ładowanie
+      charged: Naładowano
+      flight:
+        ground: Na ziemi
+        airborne: W locie
+        unknown: Brak sygnału GPS
+      track:
+        development: development
+        beta: "beta"
+      running: "%{version}, %{track}"
+      firmware_current: aktualne
+      firmware_out: "Dostępna wersja %{version}"
+      update_banner: "Dostępna jest wersja %{version}. Na Twoim urządzeniu działa %{running}."
+      motion_sensor_needs: czujnik ruchu wymaga swojego firmware
+      motion_sensor_banner: "Czujnik ruchu nie ma firmware, więc kulka chyłomierza jest wyłączona. Na Twoim urządzeniu działa %{running}."
+      save_count:
+        one: Zastosuj 1 zmianę
+        other: "Zastosuj zmiany (%{count})"
+      default: "Domyślnie: %{value}"
+      heard: "Bravo słyszy: %{aircraft}."
+      heard_same: "Bravo słyszy: %{aircraft}, zgodnie z ustawieniem."
+      aircraft: "Statek powietrzny"
+      use_heard:
+        one: Użyj tej wartości
+        other: Użyj tych wartości
+      flarm_heard: "Twój Go słyszy FLARM %{id} na pokładzie."
+      flarm_heard_same: "Twój Go słyszy FLARM %{id} na pokładzie, zgodnie z ustawieniem."
+      "on": "włączone"
+      "off": "wyłączone"
+      none: brak
+      in_flight_lock: Zmiany będą ponownie dostępne po lądowaniu.
+      in_flight_lock_trusted: Ta przeglądarka nadal może zmieniać ustawienia urządzenia. Pozostałe operacje będą dostępne po lądowaniu.
+      glass_press: "Naciśnij przycisk na %{product}."
+      glass_waiting: Oczekiwanie na odpowiedź urządzenia.
+      install_version: "Zainstaluj %{version}"
+      install_full: "Zainstaluj %{version}, z firmware czujnika ruchu"
+      newest: "Na Twoim urządzeniu działa najnowsza wersja: %{version}."
+      motion_sensor_without_firmware: "Czujnik ruchu nie ma firmware, więc kulka chyłomierza jest wyłączona. Zainstaluj ponownie %{version} z firmware czujnika ruchu."
+      no_image: Dla tego urządzenia nie ma jeszcze opublikowanego obrazu. Wybierz plik poniżej.
+      no_product: To urządzenie nie podało nazwy produktu, więc nie ma proponowanego obrazu. Wybierz plik poniżej lub zaktualizuj przez USB.
+      sending: "Wysyłanie %{version}"
+      sent: "%{percent}%, %{sent} z %{total} kB"
+      left: "pozostało ok. %{minutes} min"
+      estimating: szacowanie pozostałego czasu
+      keep_close: "Zostaw ten ekran otwarty i trzymaj %{product} blisko."
+      stops: "Jedno naciśnięcie przycisku na %{product} przerywa przesyłanie."
+      stops_with_pad: "Stuknięcie panelu dotykowego %{product} przerywa przesyłanie."
+      installing: Urządzenie instaluje firmware i uruchamia się ponownie. Zajmuje to około trzydziestu sekund.
+      reconnecting: Połączy się ponownie samodzielnie.
+      probation: "Uruchamianie %{version}. Urządzenie sprawdza radio, GPS i ekran."
+      done: "Działa wersja %{version}."
+      asking_server: Łączenie ze skyblip.eu
+      registering: Pobieranie numeru seryjnego
+    notices:
+      no_bluetooth: Ta przeglądarka nie obsługuje Web Bluetooth. Użyj Chrome lub Edge na Androidzie albo komputerze.
+      not_skyblip: To urządzenie nie udostępnia usługi aktualizacji skyBlip. To nie jest skyBlip.
+      link_lost: Połączenie zostało zerwane. Zbliż urządzenie i połącz ponownie.
+      upload_lost: Połączenie zostało zerwane podczas przesyłania. Zbliż urządzenie i połącz ponownie. Przesyłanie zostanie wznowione od miejsca przerwania.
+      unreachable: Urządzenie nie odpowiedziało. Sprawdź, czy jest włączone i znajduje się w pobliżu, a potem połącz ponownie.
+      not_back: Urządzenie nie wróciło po ponownym uruchomieniu. Połącz je ponownie.
+      timeout: Urządzenie przestało odpowiadać. Połącz ponownie i spróbuj jeszcze raz.
+      no_params: Urządzenie nie zgłosiło, ile danych może odebrać naraz. Połącz ponownie.
+      claimed: Inna aplikacja kontroluje ustawienia tego urządzenia. Zamknij ją i połącz ponownie.
+      small_mtu: Ten telefon lub przeglądarka używa najmniejszego pakietu Bluetooth. Jest zbyt mały na odpowiedź. Połącz ponownie. Jeśli problem wróci, zaktualizuj przeglądarkę albo użyj innego telefonu lub komputera.
+      in_flight: Urządzenie jest w locie. Zainstaluj po lądowaniu.
+      low_power: Bateria jest zbyt słaba do instalacji. Najpierw ją naładuj.
+      expired: Nikt nie nacisnął przycisku w ciągu trzydziestu sekund. Spróbuj ponownie.
+      cancelled: Odrzucono na urządzeniu. Połącz ponownie, zanim urządzenie zapyta jeszcze raz.
+      refused_on_device: Odrzucono na urządzeniu. Połącz ponownie, zanim urządzenie zapyta jeszcze raz.
+      prompt_pending: Urządzenie już zadaje pytanie. Odpowiedz na nie lub poczekaj trzydzieści sekund.
+      nothing_staged: Urządzenie nie zdołało odczytać obrazu z powrotem. Zainstaluj ponownie.
+      not_approved: Obraz, który dotarł, nie jest zatwierdzoną wersją. Zainstaluj ponownie.
+      window_closed: "Okno przesyłania zamknęło się. Zainstaluj ponownie. Przesyłanie zostanie wznowione od miejsca przerwania."
+      older: Ten obraz jest starszy niż firmware na urządzeniu. Urządzenia z wersją produkcyjną nie mogą instalować starszych wersji.
+      wrong_key: Ten obraz jest podpisany dla innego typu urządzenia (deweloperskiego lub produkcyjnego). Wybierz obraz podpisany dla tego typu urządzenia.
+      wrong_product: Ten obraz jest przeznaczony dla innego produktu skyBlip. Wybierz obraz, którego nazwa pliku zaczyna się od nazwy tego produktu.
+      unmarked_image: Ten obraz nie określa produktu. Wybierz nowszy albo skopiuj jego plik .uf2 na dysk USB.
+      too_large: Ten obraz jest zbyt duży dla urządzenia.
+      not_image: To nie jest podpisany obraz firmware. Wybierz plik zakończony na .signed.bin.
+      flash: Urządzenie nie mogło zapisać obrazu. Spróbuj ponownie, a potem użyj dysku USB.
+      unknown_command: To firmware jest na to zbyt stare. Zaktualizuj je przez USB.
+      no_file: Nie wybrano obrazu. Najpierw wybierz obraz.
+      needs_full: To urządzenie wymaga obrazu z firmware czujnika ruchu, zakończonego na .full.signed.bin.
+      shelf_failed: Nie udało się pobrać obrazu. Sprawdź połączenie i wybierz go ponownie.
+      smp: "Urządzenie odrzuciło obraz:"
+      failed: "Coś poszło nie tak:"
+      refused: "Urządzenie odmówiło:"
+      probation: Nowe firmware wykonuje testy kontrolne. Zajmuje to kilka sekund.
+      reverted: "Nowe firmware nie przeszło testów kontrolnych. Urządzenie wróciło do poprzedniej wersji. Spróbuj ponownie. Jeśli stanie się to dwukrotnie, podaj nam numer wersji:"
+      image_refused: "Obraz nie przeszedł weryfikacji. Urządzenie nie rozpoczęło aktualizacji i zachowało poprzednie firmware. Pobierz obraz ponownie:"
+      install_report:
+        slot_damaged: Nowe firmware dotarło uszkodzone do pamięci urządzenia. Urządzenie zachowało poprzednie firmware. Zainstaluj ponownie.
+        slot_unreadable: Urządzenie nie mogło odczytać nowego firmware z pamięci. Zachowało poprzednie firmware. Zainstaluj ponownie.
+        slot_undigested: Nowe firmware nie ma sumy kontrolnej. Urządzenie zachowało poprzednie firmware. Pobierz obraz ponownie.
+        swap_not_marked: Urządzenie nie mogło oznaczyć nowego firmware do instalacji. Uruchomiło poprzednie firmware.
+        bootloader_refused: Bootloader urządzenia odrzucił nowe firmware bez jego uruchomienia. Urządzenie zachowało poprzednie firmware.
+        probation_failed: Nowe firmware uruchomiło się, ale zatrzymało przed ukończeniem testów kontrolnych. Urządzenie wróciło do poprzedniej wersji.
+        no_record: "Urządzenie uruchomiło się na wersji %{running} zamiast %{attempted}. Nie zachowało żadnego zapisu z instalacji."
+      settings_prior: Ustawienia pochodzą sprzed aktualizacji. Sprawdź je.
+      settings_defaults: Urządzenie utraciło ustawienia i działa na domyślnych. Sprawdź znak wywoławczy i typ statku powietrznego.
+      went_dark_flat: Urządzenie wyłączyło się ostatnio z powodu rozładowanej baterii. Naładuj ją przed instalacją.
+      imu_writing: Urządzenie zapisuje firmware czujnika ruchu. Zajmuje to do minuty. Nie wyłączaj go.
+      not_activated: Jeszcze nieaktywowane. Nie nadaje ani nie odbiera.
+      recovering: "Urządzenie działa teraz jako dysk USB o nazwie TECHOBOOT. Jeśli ekran pokazuje PUSH THE BUTTON TO START IT, naciśnij przycisk raz. Skopiuj na niego plik .uf2 albo naciśnij RESET, aby wrócić do skyBlip. W tym czasie nic nie jest nadawane."
+      recovering_bravo: "Urządzenie działa teraz jako dysk USB o nazwie X1, a dioda LED nad przyciskiem świeci na biało. Skopiuj na niego plik .uf2. W tym czasie nic nie jest nadawane."
+    set_notices:
+      aircraft_changed: "Lista statków powietrznych na Go zmieniła się od chwili jej odczytania przez tę stronę. Nic się nie zmieniło. Sprawdź listę i spróbuj ponownie."
+      aircraft_full: "Go przechowuje już 8 statków powietrznych. Nic się nie zmieniło. Najpierw usuń jeden."
+      aircraft_taken: "Inny zapisany statek powietrzny ma już ten adres ADS-B. Nic się nie zmieniło."
+      saved: Zastosowano na urządzeniu.
+      in_flight: Urządzenie jest w locie. Nic się nie zmieniło. Zastosuj po lądowaniu.
+      low_power: Bateria jest zbyt słaba, aby zapisać ustawienia. Najpierw ją naładuj.
+      expired: Nikt nie nacisnął przycisku w ciągu trzydziestu sekund. Nic się nie zmieniło.
+      timeout: Urządzenie nie potwierdziło, czy zastosowało zmiany. Sprawdź odczytane ustawienia, zanim zastosujesz je ponownie.
+      cancelled: Odrzucono na urządzeniu. Nic się nie zmieniło.
+      refused_on_device: Odrzucono na urządzeniu. Nic się nie zmieniło.
+      prompt_pending: Urządzenie już zadaje pytanie. Odpowiedz na nie lub poczekaj trzydzieści sekund.
+      unknown_command: To firmware jest zbyt stare, aby zmieniać ustawienia. Najpierw je zaktualizuj.
+      out_of_range: Urządzenie odrzuciło wartość, której nie może zapisać. FFFFFF nie jest adresem ICAO żadnego statku powietrznego. Nic się nie zmieniło.
+      not_own_transponder: Twój Bravo słyszy inny transponder jako własny transponder tego statku powietrznego. Sprawdź adres lub użyj tego, który słyszy Bravo. Nic się nie zmieniło.
+      not_own_flarm: Twój Go słyszy inny FLARM na pokładzie. Sprawdź ID lub użyj tego, które słyszy Go. Nic się nie zmieniło.
+      set_on_go: Ten Bravo jest sparowany z Go, a wiersz ALARM w Go ustawia alarm dla obu urządzeń. Nic się nie zmieniło.
+    capture_notices:
+      capture_armed: Uzbrojono. Dioda LED miga dwa razy co 3 s do zatrzymania zapisu. Zapis trwa dalej w locie.
+      capture_stopped: Zatrzymano. Dioda LED wróciła do pojedynczego mignięcia.
+      capturing: Zapis już trwa. Najpierw go zatrzymaj.
+      not_capturing: Żaden zapis nie trwa. Nie ma czego zatrzymać.
+      no_storage: To urządzenie nie ma pamięci na zapis. Podaj nam jego wersję firmware.
+      in_flight: Urządzenie jest w locie. Nic się nie zmieniło. Spróbuj ponownie po lądowaniu.
+      expired: Nikt nie nacisnął przycisku w ciągu trzydziestu sekund. Nic się nie zmieniło.
+      cancelled: Odrzucono na urządzeniu. Nic się nie zmieniło.
+      refused_on_device: Odrzucono na urządzeniu. Nic się nie zmieniło.
+      prompt_pending: Urządzenie już zadaje pytanie. Odpowiedz na nie lub poczekaj trzydzieści sekund.
+      screen_test_armed: "Test ekranu trwa. Nie poruszaj urządzeniem. Przy 20. odświeżeniu każdego sposobu ekran zatrzymuje blok, dopóki nie naciśniesz przycisku."
+      alarm: "Na urządzeniu aktywny jest alarm. Zamknij go, a potem ponownie rozpocznij test ekranu."
+      out_of_range: To firmware nie obsługuje tego zapisu. Zaktualizuj je i spróbuj ponownie.
+    browsers_notices:
+      invalid: Urządzenie nie mogło rozpoznać, którą przeglądarkę zapomnieć. Przeładuj stronę i spróbuj ponownie.
+      unknown_browser: Urządzenie nie ufa już tej przeglądarce.
+      untrusted: Urządzenie nie ufa już tej przeglądarce. Połącz ponownie.
+    activation_notices:
+      activated: "Aktywowano: %{name}. Radio jest włączone. Dodaj znak wywoławczy i typ statku powietrznego."
+      no_bluetooth: Ta przeglądarka nie obsługuje Web Bluetooth. Użyj Chrome lub Edge na Androidzie albo komputerze.
+      not_skyblip: To urządzenie nie udostępnia usługi ustawień skyBlip. To nie jest skyBlip.
+      link_lost: Połączenie zostało zerwane. Zbliż urządzenie i połącz ponownie. Aktywuj jeszcze raz.
+      failed: "Coś poszło nie tak:"
+      refused: "Urządzenie odmówiło:"
+      keyless: Urządzenie nie mogło odczytać ani utworzyć własnego klucza. Uruchom je ponownie i aktywuj jeszcze raz.
+      no_session: Urządzenie nie ma już liczby użytej do rozpoczęcia tej aktywacji. Aktywuj ponownie.
+      bad_signature: Urządzenie nie rozpoznało podpisu ze skyblip.eu. Aktywuj ponownie. Jeśli stanie się to dwukrotnie, podaj nam jego wersję firmware.
+      small_mtu: "Łącze Bluetooth nie może przesłać danych potrzebnych do aktywacji. Połącz ponownie raz. Jeśli problem wróci, kontynuuj na telefonie z Androidem lub spróbuj na innym komputerze."
+      in_flight: To urządzenie jest już aktywowane. Jest w locie. Aktywuj je ponownie po lądowaniu.
+      low_power: Bateria jest zbyt słaba, aby zapisać numer seryjny. Naładuj ją, a potem aktywuj.
+      flash: Urządzenie nie mogło zapisać numeru seryjnego. Aktywuj ponownie. Jeśli problem wróci, daj nam znać.
+      expired: Nikt nie nacisnął przycisku w ciągu trzydziestu sekund. Aktywuj ponownie.
+      cancelled: Odrzucono na Go. Połącz ponownie i aktywuj jeszcze raz.
+      refused_on_device: Odrzucono na Go. Połącz ponownie i aktywuj jeszcze raz.
+      prompt_pending: Urządzenie już zadaje pytanie. Odpowiedz na nie lub poczekaj trzydzieści sekund.
+      claimed: Inna aplikacja kontroluje ustawienia tego urządzenia. Zamknij ją i połącz ponownie.
+      server_unknown_server_key: To firmware ufa kluczowi, którego skyblip.eu nie posiada. Zainstaluj najpierw wydanie Release.
+      server_expired: Minęło ponad pięć minut. Aktywuj ponownie.
+      server_bad_signature: skyblip.eu nie zdołał zweryfikować podpisu urządzenia. Aktywuj ponownie. Jeśli stanie się to dwukrotnie, podaj nam jego wersję firmware.
+      server_other_key: "skyblip.eu zna to urządzenie pod innym kluczem. Numer seryjny nie został przydzielony. Napisz do nas z tym kodem:"
+      server_revoked_key: "skyblip.eu unieważnił klucz tego urządzenia. Napisz do nas z tym kodem:"
+      server_daily_cap: skyblip.eu osiągnął dzienny limit aktywacji nowych urządzeń. Spróbuj ponownie jutro.
+      server_network_cap: Twoje połączenie osiągnęło dzienny limit aktywacji nowych urządzeń. Spróbuj ponownie jutro lub napisz do nas w sprawie floty.
+      server_no_serial: Wszystkie numery seryjne zostały przydzielone. Napisz do nas.
+      server_rate_limited: Zbyt wiele żądań z Twojego połączenia. Poczekaj minutę, a potem aktywuj ponownie.
+      server_invalid: skyblip.eu nie mógł odczytać żądania. Przeładuj stronę i aktywuj ponownie.
+      server_unreachable: skyblip.eu nie odpowiedział. Sprawdź połączenie z internetem, a potem aktywuj ponownie.
+      server_failed: "skyblip.eu nie zdołał odpowiedzieć:"

@@ -1,0 +1,51 @@
+---
+title: "Varför vi bygger skyBlip"
+nav_title: Om skyBlip
+slug: om-skyblip
+description: "skyBlips säkerhetsfunktioner förblir gratis för fritidspiloter. Vem som helst kan läsa koden som tar emot trafik och sänder din position."
+updated_on: "2026-12-05"
+---
+
+<header class="page-hero">
+  <h1>Hjälpa fler piloter att se trafik och synas</h1>
+  <p class="page-hero-subtitle">Att upptäcka ett annat luftfartyg med blotta ögat är inte alltid lätt. Gos radar visar var du ska titta. Go sänder även din position med ADS-L. Piloter med utrustning som kan ta emot den kan upptäcka dig lättare.</p>
+  <p><%= link_to_page "see-and-avoid", label: "Förstå gränserna för att se och undvika" %></p>
+</header>
+
+<section id="pledge" class="band band--tint">
+  <h2 class="section-title">Hålla säkerhetsfunktioner inom räckhåll</h2>
+  <p>skyBlips programvara körs på standardhårdvara. För fritidsflyg och luftsport förblir positionssändning, trafikmottagning och varningar gratis, utan abonnemang. Det löftet omfattar även framtida markreläer. Koden är öppen. Vem som helst kan läsa den, granska den och hjälpa till att förbättra den.</p>
+</section>
+
+<section id="maker" class="band">
+  <h2 class="section-title">Möt piloten som bygger skyBlip</h2>
+  <p>François Catuhe, privatpilot i Bordeaux, bygger skyBlip. Han byggde det först för de lätta motorflygplan han själv flyger.</p>
+</section>
+
+<section id="thanks" class="band band--tint">
+  <h2 class="section-title">Tack till personerna som gjorde det möjligt</h2>
+  <p class="section-intro">skyBlip bygger på ett decennium av öppen källkod från fritidsflyg- och luftsportgemenskapen. Tack till skaparna av de projekt vi lärt oss av.</p>
+  <div class="resource-cards">
+    <article>
+      <h3>Paweł Jałocha</h3>
+      <p>Paweł var med och skrev mottagarprogramvaran för <%= link_to "Open Glider Network", "https://www.glidernet.org" %> (OGN), som följer segelflygplan och andra luftfartyg från marken. Han skrev också spårningsprogramvaran <%= link_to "nrf52-ogn-tracker", "https://github.com/pjalocha/nrf52-ogn-tracker" %> och referenskoden för ADS&#8209;L.</p>
+    </article>
+    <article>
+      <h3>Linar Yusupov</h3>
+      <p>Som pionjär inom hemmabyggda trafikvarnare startade Linar <%= link_to "SoftRF", "https://github.com/lyusupov/SoftRF" %> 2015. På enheter från armbandsmodeller till panelenheter sänder SoftRF din position och visar luftfartyg i närheten med protokoll som FLARM, FANET och ADS&#8209;L.</p>
+    </article>
+    <article>
+      <h3>Moshe Braner</h3>
+      <p>Moshe lade till kollisionsprognos för cirklande luftfartyg i sin <%= link_to "anpassning av SoftRF", "https://github.com/moshe-braner/SoftRF" %>. När segelflygplan cirklar i samma termikblåsa uppskattar programvaran vinden för att räkna ut om de riskerar att komma för nära varandra.</p>
+    </article>
+    <article>
+      <h3>Perry Casson</h3>
+      <p>Med <%= link_to "cb-tfc", "https://github.com/perryc/cb-tfc" %> förvandlade Perry vandringsspåraren MeshTracker X1 till en fickenhet för att se trafik och synas. Dess enda radio växlar mellan att utbyta positioner via FANET och att lyssna efter positioner som luftfartyg sänder via ADS&#8209;B.</p>
+    </article>
+    <article>
+      <h3>John McNelly</h3>
+      <p>John byggde <%= link_to "ADSBee", "https://github.com/PantsForBirds/adsbee" %>, en familj av mottagare med öppen källkod som avkodar ADS&#8209;B-signaler på två frekvenser utan separat dator. ADSBee 1421 tar emot signaler på 1090&nbsp;MHz med samma radiochip som MeshTracker X1.</p>
+    </article>
+  </div>
+  <p class="signature"><%= link_to "Läs skyBlips källkod", "https://github.com/fcatuhe/skyblip" %> · <%= link_to_page "roadmap", label: "Se vad som kommer härnäst" %></p>
+</section>

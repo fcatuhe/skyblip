@@ -1,0 +1,217 @@
+---
+title: "Go: statki powietrzne, ustawienia i obsługa"
+nav_title: Obsługa
+slug: obsluga
+description: "Obsługa pola dotykowego i przycisku skyBlip Go. Zmieniaj statek powietrzny, wpisuj znak wywoławczy, zmieniaj ustawienia radaru i otwieraj diagnostykę."
+parent: guides
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Obsługa pola dotykowego i przycisku Go</h1>
+  <p class="lede">
+    Przełączaj ekrany polem dotykowym. Otwieraj menu przyciskiem. Korzystaj z ekranów diagnostycznych na stole warsztatowym.
+  </p>
+</section>
+
+<section>
+  <div class="feature">
+    <div>
+      <h3 id="two-contacts">Pole dotykowe przesuwa, <span class="highlight">przycisk działa</span>.</h3>
+      <p>
+        Pojemnościowe pole dotykowe na górnej krawędzi przełącza cztery główne ekrany bez zmiany ustawień. Przycisk z boku otwiera menu bieżącego ekranu, a każde kolejne naciśnięcie zmienia wartość w wybranym wierszu.
+      </p>
+      <p>
+        Dwa ekrany mają menu. Menu radaru, <span class="mono">SETTINGS</span>, zaczyna się od <span class="mono">LIGHT</span>.
+        <span class="mono">AIRCRAFT</span>, drugi wiersz, pokazuje wybrany statek powietrzny i otwiera <a href="#aircraft">listę Twoich statków powietrznych</a>.
+        Dalej znajdują się <span class="mono">RANGE</span> i <span class="mono">ALARM</span>, które zmieniasz w locie. <span class="mono">SETUP</span> otwiera ustawienia wprowadzane jednorazowo. Każde naciśnięcie wprowadza zmianę od razu, z wyjątkiem czyszczenia adresu ADS-B lub FLARM ID oraz usuwania statku powietrznego, które wymagają potwierdzenia na drugim ekranie.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-radar.png", alt: "Menu ustawień: podświetlenie, statek powietrzny S-BLIP, zasięg, alarm i konfiguracja, z opisem przycisku CHANGE i pola dotykowego NEXT u dołu" %>
+      <figcaption>Menu radaru</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p><span class="mono">SETUP</span> zawiera <span class="mono">UNITS</span>, <span class="mono">PLOT</span>, <span class="mono">BRAVO</span> do parowania, <span class="mono">MODE S</span> oraz <span class="mono">POWER</span>, które wybiera sposób włączania i wyłączania Go. Zobacz, <%= link_to_page "power", label: "jak działa tryb kablowy", anchor: "cable-mode" %>. Dotknij pola po wierszu <span class="mono">POWER</span>, aby wrócić do <span class="mono">SETTINGS</span>.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "Menu SETUP z wybranym ostatnim wierszem: jednostki, tryb wykresu, Bravo, Mode S oraz POWER ustawione na BUTTON, z opisem BACK dla pola dotykowego" %>
+      <figcaption>Menu konfiguracji</figcaption>
+    </figure>
+  </div>
+
+  <ul class="points">
+    <li>Dotknij krótko pola dotykowego, aby przejść do następnego ekranu</li>
+    <li>Przytrzymaj palec na polu przez sekundę, aby wyciszyć aktywny alarm lub wrócić do radaru, gdy brak alarmu</li>
+    <li>Naciśnij przycisk, aby otworzyć menu, jeśli ekran je posiada</li>
+    <li>Naciśnij ponownie, aby zmienić wartość w wybranym wierszu</li>
+    <li>W <span class="mono">SETTINGS</span> dotknij pola po ostatnim wierszu, aby wrócić do ekranu. W podmenu wrócisz w ten sposób do <span class="mono">SETTINGS</span></li>
+    <li>Pozostaw urządzenie bez dotykania przez minutę, aby automatycznie wróciło do ekranu</li>
+  </ul>
+
+  <div class="feature">
+    <div>
+      <h3 id="aircraft">Zapisz kilka statków powietrznych, <span class="highlight">wybieraj ten, którym lecisz</span>.</h3>
+      <p>
+        Go przechowuje do 8 statków powietrznych, każdy z własnym typem, znakiem wywoławczym, adresem ADS-B i FLARM ID. Jeden z nich jest aktywny: Go nadaje jego znak wywoławczy i adres oraz ukrywa na radarze własny transponder i FLARM. Sparowane Bravo przyjmuje ten sam adres. Otwórz <span class="mono">AIRCRAFT</span>, aby zobaczyć listę. Gwiazdka oznacza aktywny statek powietrzny. Lista zachowuje kolejność dodawania, więc każda maszyna pozostaje w tym samym wierszu.
+      </p>
+      <p>
+        Aby przełączyć, naciśnij przycisk na ekranie radaru, dotknij raz pola, aby przejść do <span class="mono">AIRCRAFT</span>, i naciśnij ponownie. Lista otwiera się na pierwszym wierszu. Dotknij pola aż do wybranej maszyny i naciśnij <span class="mono">USE</span>. To trzy naciśnięcia i jedno dotknięcie plus po jednym dotknięciu na każdy wiersz poniżej pierwszego. Go wraca do radaru z nowo wybranym statkiem powietrznym, bez zmian w pozostałych ustawieniach.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "Lista statków powietrznych: zaznaczony D-EFLY z opisem przycisku USE, F-JXYZ oznaczony gwiazdką jako aktywny, D-KABC oraz NEW AIRCRAFT" %>
+      <figcaption>Trzy statki powietrzne, aktywny F-JXYZ</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>
+        Na aktywnym statku powietrznym przycisk nosi opis <span class="mono">EDIT</span>. Otwiera jego wiersze: <span class="mono">BRAVO</span>, <span class="mono">TYPE</span>, <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span>, <span class="mono">FLARM</span>, <span class="mono">FLARM ID</span> i <span class="mono">DELETE</span>. Go pozwala edytować tylko aktywny statek powietrzny. Aby zmienić inny, najpierw go wybierz. Dotknij pola po ostatnim wierszu, aby wrócić do <span class="mono">SETTINGS</span>.
+      </p>
+      <p>
+        <span class="mono">BRAVO</span> i <span class="mono">FLARM</span> pokazują, co Bravo i Go słyszą na pokładzie: nazwę albo komunikat wyjaśniający brak odbioru, na przykład <span class="mono">UNPAIRED</span>, <span class="mono">IN FLIGHT</span> lub <span class="mono">NOT HEARD</span>. Przejdź do wybranego wiersza, aby zobaczyć szczegóły. Przycisk proponuje to samo działanie co opisany niżej komunikat: <span class="mono">USE</span>, <span class="mono">SET</span>, <span class="mono">ADD</span> lub <span class="mono">REPLACE</span>. <span class="mono">SET</span> uzupełnia wyłącznie puste pole i nigdy nie zmienia istniejącej nazwy statku powietrznego. Aby poprawić adres, wpisz go ręcznie. Bez sparowanego Bravo przycisk na wierszu <span class="mono">BRAVO</span> otwiera stronę Bravo.
+      </p>
+      <p>
+        <span class="mono">NEW AIRCRAFT</span>, ostatni wiersz listy, otwiera puste pola. Statek powietrzny zostaje zapisany i ustawiony jako aktywny w chwili zapisania pierwszego wiersza. Jeśli wyjdziesz wcześniej, nic nie zostanie zapisane. Wiersz znika po zapisaniu 8 statków powietrznych. <span class="mono">DELETE</span> pojawia się, gdy zapisano więcej niż jeden statek powietrzny, i prosi o potwierdzenie. Po usunięciu aktywny staje się poprzednio używany statek powietrzny.
+      </p>
+      <p>
+        Statek powietrzny nazywany jest według znaku wywoławczego, a w razie jego braku według adresu ADS-B, FLARM ID lub jako <span class="mono">NEW</span>. Na ziemi radar wyświetla tę nazwę pod napisem <span class="mono">GROUND</span> lub <span class="mono">TAXI</span>, dzięki czemu sprawdzisz ją przed startem.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "Wiersze D-EFLY: BRAVO UNPAIRED, zaznaczone TYPE LIGHT, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 i DELETE" %>
+      <figcaption>Aktywny statek powietrzny otwarty przez EDIT</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "Radar na ziemi: napis GROUND w okręgu, a pod nim D-EFLY" %>
+      <figcaption>Nazwa aktywnego statku powietrznego na ziemi</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "Komunikat BRAVO HEARS: LIGHT, D-EFLY powiększone trzykrotnie i ADS-B 3C4A21, odliczanie CANCELS IN 9 S oraz opisy USE i CLOSE" %>
+      <figcaption>Bravo słyszy zapisany statek powietrzny</figcaption>
+    </figure>
+  </div>
+
+  <p>
+    Gdy na ziemi masz sparowane Bravo, a transponder pracuje w trybie <span class="mono">ALT</span>, Go proponuje statek powietrzny słyszany przez Bravo. Jeśli jest już na liście, komunikat proponuje <span class="mono">USE</span>. Jeśli aktywny statek powietrzny nie ma jeszcze adresu ADS-B ani innego znaku wywoławczego, <span class="mono">SET</span> uzupełnia te pola. W przeciwnym razie <span class="mono">ADD</span> zapisuje nowy statek powietrzny i ustawia go jako aktywny. Przy 8 zapisanych maszynach <span class="mono">REPLACE</span> zastępuje najdawniej używaną, wskazaną na ekranie. Komunikat nigdy nie zmienia adresu statku powietrznego, który już ustawiłeś. Gdy transponder nie jest słyszany, pokładowy FLARM działa tak samo na podstawie FLARM ID pod nagłówkiem <span class="mono">GO HEARS</span>. Komunikat pojawia się raz po każdym włączeniu Go. Dotknij pola, aby go zamknąć.
+  </p>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="callsign">Twój znak wywoławczy <span class="highlight">wpisany dwoma elementami</span>.</h3>
+      <p>
+        Znak wywoławczy to identyfikator nadawany przez Go. Inni piloci widzą go obok Twojego symbolu, więc wpisz nazwę, którą słyszą na radiu.
+        Dla większości samolotów są to znaki rejestracyjne, np. D-EFLY. Francuski ultralekki używa radiowego znaku wywoławczego F-J z trzema literami zamiast numeru identyfikacyjnego. Szybowiec latający z numerem zawodniczym może użyć tego numeru.
+        Dla paralotni lub lotni wybierz krótką nazwę albo zostaw pole puste. Jeśli zmieniasz tylko skrzydło, zostaw ten sam wpis statku powietrznego, ponieważ Twoja tożsamość w powietrzu pozostaje taka sama.
+      </p>
+      <p>
+        <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span> i <span class="mono">FLARM ID</span> otwierają pole wprowadzania zamiast zmieniać wartość. W środku elementy zamieniają się rolami:
+        pole dotykowe zmienia znak nad kreską, a przycisk przechodzi do kolejnego znaku. Cykl przebiega od spacji przez myślnik, <span class="mono">A</span> do
+        <span class="mono">Z</span>, <span class="mono">0</span> do
+        <span class="mono">9</span> i z powrotem do spacji. Jeśli ominiesz literę, dotykaj dalej, aby do niej wrócić tym samym gestem. Oba adresy przyjmują sześć cyfr szesnastkowych: <span class="mono">0</span> do <span class="mono">9</span> oraz <span class="mono">A</span> do <span class="mono">F</span>. Go odrzuca adres ADS-B przypisany już do innego zapisanego statku powietrznego i podaje jego nazwę.
+      </p>
+      <p>
+        Naciśnij przycisk na ostatnim znaku, aby zapisać znak wywoławczy. Końcowe spacje są usuwane. Aby wyczyścić znak wywoławczy, ustaw spację jako pierwszy znak i naciśnij przycisk. Opis przycisku zmienia się na <span class="mono">ERASE</span>, gdy pierwszy znak jest pusty. Jeśli wyjdziesz przed zakończeniem lub zostawisz pole na minutę, nic się nie zapisze.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign.png", alt: "Pole znaku wywoławczego: S-BLIP w potrójnym rozmiarze, kreska pod trzecim znakiem oraz opisy NEXT dla przycisku i CHANGE dla pola dotykowego" %>
+      <figcaption>Pole znaku wywoławczego</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign-blank.png", alt: "Pole znaku wywoławczego ze spacją jako pierwszym znakiem, kreską pod nią i opisem przycisku zmienionym na ERASE" %>
+      <figcaption>Pierwszy znak wyczyszczony</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign-none.png", alt: "Wiersze statku powietrznego po naciśnięciu, z zaznaczonym wierszem CALLSIGN pokazującym NONE i nazwą maszyny zmienioną na NEW" %>
+      <figcaption>Znak wywoławczy wyczyszczony</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="diagnostics">Cztery ekrany w cyklu, <span class="highlight">diagnostyka otwierana z nazwy</span>.</h3>
+      <p>
+        Dotykaj pola, aby przełączać radar, listę, przyrządy i przeciążeniomierz. Pozostałe ekrany pozostają poza tym cyklem, dzięki czemu w locie nie trafisz przypadkiem na wykres satelitów. Na urządzeniu bez czujnika bezwładnościowego przełączanie pomija przeciążeniomierz zamiast pokazywać
+        <span class="mono">NO SENSOR</span> za każdym czwartym razem.
+      </p>
+      <p>
+        Ekrany diagnostyczne otwierasz z nazwy w menu listy pobliskich statków. Po ich zamknięciu wracasz na poprzedni ekran. Poniższe widoki służą do testów na stole warsztatowym, na płycie postojowej oraz do zgłoszeń błędów. Nie da się na nie przejść zwykłym cyklem pola dotykowego. Dziennik Bravo pokazuje oprogramowanie na sparowanym skyBlip Bravo, stan jego akumulatora oraz odbierane komunikaty. Aby nagrać lot do zgłoszenia błędu lub testu rozładowania, otwórz stronę urządzenia w aplikacji Briefing i rozpocznij nagrywanie. Ekran urządzenia pokaże, co zostanie nadpisane. Naciśnij przycisk, aby potwierdzić i rozpocząć zapis.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-nearby.png", alt: "Menu listy pobliskich: status, satelity, dziennik radia, dziennik Bravo i autotest, pięć ekranów otwieranych z nazwy" %>
+      <figcaption>Menu listy</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "status.png", alt: "Ekran statusu: stan pozycji i satelity, współrzędne, kąt drogi, liczba statków, stan nadawania, zestaw czujników, ciśnienie, dwie wysokości, prędkość, prędkość pionowa oraz akumulator w woltach i procentach" %>
+      <figcaption>Status</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "satellites.png", alt: "Ekran satelitów: po jednym słupku na satelitę z podziałem na konstelacje i przerywaną linią odniesienia na 40 dB-Hz" %>
+      <figcaption>Satelity</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Dziennik radia: pod stanem pozycji status sygnału PPS i poziom szumu tła, poniżej po jednym wierszu na odebraną lub wysłaną paczkę radiową, od najnowszych, z czasem, kierunkiem, kanałem, zawartością, adresem i poziomem sygnału" %>
+      <figcaption>Dziennik radia</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "Ekran autotestu: RADIO SX1262 CCA OK oznacza nasłuch przed nadawaniem, GNSS L76K 2 HZ oznacza dwa obliczenia pozycji na sekundę, a każdy układ na płytce ma wynik testu" %>
+      <figcaption>Autotest</figcaption>
+    </figure>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Czynność</th><th>Na ekranie</th><th>W menu</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>Krótkie dotknięcie pola</th>
+          <td>przechodzi do następnego ekranu lub odrzuca prośbę o potwierdzenie na ekranie</td>
+          <td>przechodzi do następnego wiersza. Po ostatnim wierszu wraca z <span class="mono">SETTINGS</span> do ekranu lub z podmenu do <span class="mono">SETTINGS</span></td>
+        </tr>
+        <tr>
+          <th>Przytrzymanie pola, 1&nbsp;s</th>
+          <td>wycisza aktywny alarm lub wraca do radaru, gdy alarm nie jest aktywny</td>
+          <td>wraca do radaru</td>
+        </tr>
+        <tr>
+          <th>Jedno naciśnięcie przycisku</th>
+          <td>otwiera menu bieżącego ekranu lub zatwierdza prośbę o potwierdzenie</td>
+          <td>zmienia wartość wybranego wiersza, a każde kolejne naciśnięcie przełącza ją dalej</td>
+        </tr>
+        <tr>
+          <th>Przytrzymanie przycisku, 2&nbsp;s</th>
+          <td colspan="2">wyłącza urządzenie</td>
+        </tr>
+        <tr>
+          <th>To samo przytrzymanie z palcem na polu</th>
+          <td colspan="2">wyłącza urządzenie i pozostawia pusty ekran do przechowywania</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,95 @@
+---
+title: "868 MHz vol en 25 mW te zwak?"
+nav_title: 868 MHz en 25 mW
+slug: blog/868-mhz-vermogen-en-drukte
+description: "Autosleutels, de limiet van 25 mW en de 500 mW-band: waarom 868 MHz werkt voor ADS-L in de lucht en hoe skyBlip aan EN 300 220 voldoet."
+published_on: "2026-12-09"
+parent: blog
+updated_on: "2026-12-09"
+card_diagram: srd860_bands
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 9 december 2026</p>
+  <h1>868&nbsp;MHz vol en 25&nbsp;mW te zwak?</h1>
+  <p class="lede">Op Pilot und Flugzeug duiken telkens twee bezwaren op zodra ADS-L op 868&nbsp;MHz ter sprake komt. Ten eerste: 25&nbsp;mW klinkt weinig, dus waarom koos EASA niet voor de 500&nbsp;mW-subband? Ten tweede: 868&nbsp;MHz is een vergunningsvrije band die wordt gedeeld door autosleutels, poortzenders en LoRa-sensoren. Beide punten klinken logisch op de grond. In de lucht vertellen radiofysica en Europese regels een ander verhaal.</p>
+</section>
+
+<section>
+  <h2 class="kicker">25&nbsp;mW in de lucht, niet op grondniveau</h2>
+  <h3>Bij vrij zicht van luchtvaartuig naar luchtvaartuig draagt 25&nbsp;mW al meerdere kilometers ver.</h3>
+  <p>In Europa begrenst subband M (868,0 tot 868,6&nbsp;MHz), geregeld door CEPT ERC/REC 70-03 en ETSI EN 300 220-2, het uitgestraalde vermogen tot <strong>25&nbsp;mW ERP</strong> (14&nbsp;dBm). Op skyBlip Go staat de SX1262-chip op 14&nbsp;dBm uitgangsvermogen, wat na kabelverliezen en de antenne van 1,6&nbsp;dBi uitkomt op circa 12,95&nbsp;dBm ERP (ongeveer 19,7&nbsp;mW), net onder de wettelijke grens.</p>
+  <p>Op de grond, tussen gebouwen, bomen en terrein, oogt 25&nbsp;mW bescheiden. In de lucht, tussen twee luchtvaartuigen in vrij zicht zonder obstakels ertussen, is het linkbudget totaal anders. FLARM gebruikt al meer dan twintig jaar precies deze band en dit vermogensniveau op tienduizenden zweefvliegtuigen, met een gebruikelijk bereik van meerdere kilometers, ruim voorbij de waarschuwingsring van 3&nbsp;km van de Go.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Autosleutels en grondsensoren</h2>
+  <div class="feature">
+    <div>
+      <h3>Afstand, demping door de grond en de 1% duty cycle beschermen de lucht.</h3>
+      <p>Miljoenen alledaagse apparaten delen de vergunningsvrije 868&nbsp;MHz-band. In de lucht beperken drie factoren sterk hoeveel storing ze kunnen veroorzaken:</p>
+      <ul>
+        <li><strong>Die zenders zijn zwak en zitten laag op de grond.</strong> Een autosleutel, weersensor of garagedeuropener zendt vaak maar enkele milliwatts uit vanuit een gebouw, een broekzak of achter muren, via een piepkleine antenne. Op 500 of 1.000&nbsp;m boven de grond komt dat signaal zwaar gedempt aan vergeleken met een luchtvaartuig in vrij zicht op 2&nbsp;km afstand.</li>
+        <li><strong>De duty cycle beperkt elk apparaat tot 1%.</strong> Band M staat een apparaat toe om hoogstens 36&nbsp;seconden per uur te zenden. Een skyBlip Go verstuurt frames van 4,64&nbsp;ms (geteld als 5&nbsp;ms), wat neerkomt op ongeveer 0,6% van de tijd in de lucht en 0,15% op de grond. Een voortschrijdende teller over 60 minuten in de firmware voorkomt dat de grens van 1% ooit wordt overschreden.</li>
+        <li><strong>Het zendmoment verschuift elke seconde.</strong> Elke seconde kiest de Go een nieuwe startmilliseconde voor zijn frame en wisselt tussen 868,2 (<span class="mono">M0</span>) en 868,4&nbsp;MHz (<span class="mono">M1</span>). Als er in één seconde een radiobotsing optreedt, gaat het volgende frame op een ander tijdstip en op het andere kanaal de lucht in.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Het radiolog van de Go met BAND -110 dBm, PPS LOCK en afwisselende uitzendingen en ontvangsten op de kanalen M0 en M1" %>
+      <figcaption>Afwisseling tussen M0 en M1 en de ruisvloer van de band in het radiolog.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Waarom geen 500&nbsp;mW lucht-lucht</h2>
+  <h3>De 500&nbsp;mW-band O bestaat wel in ADS-L, maar dient voor grond-lucht-uplinks en deelt de FLARM-kanalen niet.</h3>
+  <p>ERC/REC 70-03 bevat inderdaad een subband met hoger vermogen vlak ernaast: band O, van 869,4 tot 869,65&nbsp;MHz, toegestaan tot <strong>500&nbsp;mW ERP</strong> met een duty cycle van 10%. EASA heeft die niet over het hoofd gezien. De norm ADS-L 4 SRD-860 gebruikt hem op 869,525&nbsp;MHz, met name voor grondstations (die verkeer en vluchtinformatie doorsturen) en bepaalde specifieke zenders.</p>
+  <%= render "shared/srd860_bands" %>
+  <p>Waarom blijven de lucht-luchtuitzendingen van de Go op band M met 25&nbsp;mW in plaats van band O met 500&nbsp;mW? Om twee praktische redenen. Ten eerste zijn 868,2 en 868,4&nbsp;MHz de kanalen waarop FLARM-zweefvliegtuigen al vliegen. Door op band M te blijven kan de Go tegelijk naar FLARM en ADS-L luisteren, en blijft hij voorbereid op de lucht-lucht-interoperabiliteit waar <%= link_to_page "blog/adsl-interoperability", label: "ADS-L Issue 3" %> op mikt. Ten tweede zou het twintig keer vergroten van het zendvermogen van elk luchtvaartuig in een druk luchtruim ook de straal vergroten waarin ze elkaar wegdrukken.</p>
+  <div class="feature feature--reverse">
+    <div>
+      <p>Wat beleefde kanaaltoegang betreft (<em>Listen Before Talk</em>, LBT): goed gedimensioneerd belemmert dat de botsingsvermijding niet. Vóór elke uitzending van 5&nbsp;ms luistert de Go 200&nbsp;&mu;s op het kanaal (boven het minimum van 160&nbsp;&mu;s uit EN 300 220-1). Als het niveau boven de bezetdrempel uitkomt (&minus;78&nbsp;dBm op de chip), verschuift hij zijn uitzending met 15 tot 250&nbsp;ms binnen hetzelfde venster in plaats van over een buurman heen te zenden. De zelftestpagina controleert deze vrijkanaaldetectie (<span class="mono">CCA OK</span>) bij het inschakelen.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "De zelftestpagina van de Go met RADIO SX1262 CCA OK PASS, GNSS L76K 2 HZ PASS en BARO BME280 76 PASS" %>
+      <figcaption>De zelftest controleert Listen Before Talk (CCA).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">En waarom geen UAT op 978&nbsp;MHz</h2>
+  <h3>Open in de Verenigde Staten, geblokkeerd in meerdere Europese landen.</h3>
+  <p>In dezelfde discussie op Pilot und Flugzeug wees een vlieger op het praktische obstakel: de 978&nbsp;MHz-band die het Amerikaanse UAT gebruikt, blijft in verschillende grote Europese landen bezet door militaire en radionavigatiediensten, waardoor proeven beperkt blijven tot enkele lokale initiatieven. De 868&nbsp;MHz SRD-band is daarentegen in heel Europa vrij toegankelijk zonder individuele zendvergunning. De ADS-L-seconde reserveert bovendien al het venster van 200 tot 450&nbsp;ms om op 869,525&nbsp;MHz naar grondstations te luisteren, zodat één enkele 868&nbsp;MHz-radio zowel direct verkeer als toekomstige grond-luchtrelais ontvangt.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 27 november tot 5 december 2026.
+      <span class="support">De vragen over 25&nbsp;mW vermogen, de 500&nbsp;mW-band, LBT, drukte op 868&nbsp;MHz en de blokkade op 978&nbsp;MHz.</span>
+    </li>
+    <li>
+      <strong>CEPT / ETSI</strong> &middot; ERC/REC 70-03 (Annex&nbsp;1) en EN 300 220-1 / EN 300 220-2.
+      <span class="support">Limieten voor band M (868,0 tot 868,6&nbsp;MHz, 25&nbsp;mW ERP, 1%), band O (869,4 tot 869,65&nbsp;MHz, 500&nbsp;mW ERP, 10%) en LBT/CCA-parameters.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue&nbsp;2, bijlagen C en D.
+      <span class="support">Banden M en O, de tijdslots van 200 tot 450&nbsp;ms en van 450 tot 1000&nbsp;ms, en kanaaltoegang.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/en300220.md">EN 300 220-tests</a>, <%= link_to_page "radio", label: "radiogids" %> en <%= link_to_page "easa/ads-l/conformity", label: "concept-conformiteitsverklaring" %>.
+      <span class="support">Het budget van 12,95&nbsp;dBm ERP, de CCA-drempel van &minus;78&nbsp;dBm en de voortschrijdende 1% duty-cycle-teller.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

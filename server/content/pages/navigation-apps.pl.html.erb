@@ -1,0 +1,111 @@
+---
+title: "SkyDemon, SDVFR, EasyVFR i XCSoar ze skyBlip"
+nav_title: Aplikacje nawigacyjne
+slug: aplikacje-nawigacyjne
+description: "SDVFR Next, SkyDemon, EasyVFR, XCSoar, LK8000, ForeFlight: które aplikacje nawigacyjne pokazują ruch ze skyBlip Go lub Bravo przez Bluetooth."
+parent: compare
+updated_on: "2026-12-19"
+card_diagram: sdvfr_next_tablet
+---
+
+<header class="page-hero">
+  <p class="kicker"><%= link_to_page "compare", label_type: :nav, class: "cta" %></p>
+  <h1>Które aplikacje nawigacyjne pokazują ruch ze skyBlip</h1>
+  <p class="page-hero-subtitle">Go lub Bravo przesyła dane o ruchu przez Bluetooth do aplikacji, z którą już latasz. Tabela pokazuje, które aplikacje wyświetlają poszczególne rodzaje ruchu według naszych testów lub zgłoszeń pilotów. Chcemy objąć wszystkie aplikacje nawigacyjne, więc napisz do nas, jeśli Twojej brakuje albo nie została jeszcze przetestowana.</p>
+</header>
+
+<section id="table" class="band band--tint">
+  <h2 class="section-title">Wszystkie aplikacje w skrócie</h2>
+  <div class="table-scroll">
+    <table class="compare systems-table">
+      <thead>
+        <tr><th scope="col">Aplikacja</th><th scope="col">ADS-L z Go</th><th scope="col">FLARM z Go</th><th scope="col">ADS-B z Bravo lub Tango</th><th scope="col">Mode S z Bravo lub Tango</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">SDVFR Next</th><td>Zgłoszone jako działające <small>Przez pilotów</small></td><td>Zgłoszone jako działające <small>Przez pilotów</small></td><td>Jeszcze nietestowane</td><td>Jeszcze nietestowane</td></tr>
+        <tr><th scope="row">SkyDemon</th><td>Zgłoszone jako działające <small>Przez pilota, grudzień 2026</small></td><td>Zgłoszone jako działające <small>Przez pilota, grudzień 2026</small></td><td>Zgłoszone jako działające <small>Przez pilota, grudzień 2026</small></td><td>Powinno działać</td></tr>
+        <tr><th scope="row">EasyVFR&nbsp;4</th><td>Jeszcze nietestowane</td><td>Jeszcze nietestowane</td><td>Zgłoszone jako działające <small>Przez pilota, grudzień 2026</small></td><td>Jeszcze nietestowane</td></tr>
+        <tr><th scope="row">VFRnav</th><td>Zgłoszone jako działające <small>Przez pilota, listopad 2026</small></td><td>Zgłoszone jako działające <small>Przez pilota, listopad 2026</small></td><td>Jeszcze nietestowane</td><td>Jeszcze nietestowane</td></tr>
+        <tr><th scope="row">XCSoar</th><td>Działa <small>Przetestowane przez nas</small></td><td>Działa <small>Przetestowane przez nas</small></td><td>Jeszcze nietestowane</td><td>Jeszcze nietestowane</td></tr>
+        <tr><th scope="row">LK8000</th><td>Działa <small>Przetestowane przez nas</small></td><td>Działa <small>Przetestowane przez nas</small></td><td>Jeszcze nietestowane</td><td>Jeszcze nietestowane</td></tr>
+        <tr><th scope="row">XCTrack</th><td>Powinno działać</td><td>Powinno działać</td><td>Powinno działać</td><td>Jeszcze nietestowane</td></tr>
+        <tr><th scope="row">Enroute Flight Navigation</th><td>Powinno działać</td><td>Powinno działać</td><td>Powinno działać</td><td>Jeszcze nietestowane</td></tr>
+        <tr><th scope="row">SeeYou Navigator</th><td>Powinno działać</td><td>Powinno działać</td><td>Powinno działać</td><td>Jeszcze nietestowane</td></tr>
+        <tr><th scope="row">ForeFlight</th><td>Nie łączy się</td><td>Nie łączy się</td><td>Nie łączy się</td><td>Nie łączy się</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td colspan="5">Go wysyła ruch ADS-L i FLARM w tym samym formacie, więc aplikacja wyświetlająca jeden z nich pokaże również drugi. Go i Bravo wysyłają statki powietrzne Mode S bez pozycji. &bdquo;Zgłoszone jako działające&rdquo; oznacza, że pilot potwierdził widoczność ruchu, a my nie sprawdziliśmy tego jeszcze osobiście. &bdquo;Powinno działać&rdquo; oznacza, że aplikacja odbiera ruch FLARM przez Bluetooth z innych urządzeń, lecz nikt jeszcze nie próbował jej ze skyBlip. Stan na 9 grudnia 2026 r.</td></tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section id="why" class="band">
+  <h2 class="section-title">Czego aplikacja potrzebuje do wyświetlania ruchu</h2>
+  <p>Go i Bravo mają Bluetooth, a nie mają Wi-Fi, ponieważ Wi-Fi pobiera znacznie więcej prądu. Wysyłają ruch tak samo jak urządzenia FLARM, w postaci strumienia danych FLARM NMEA. Udostępniają go przez oba szeregowe profile Bluetooth, których szukają aplikacje: profil używany przez urządzenia FLARM oraz Nordic UART.</p>
+  <p>Aplikacja pokazuje ruch ze skyBlip, jeśli potrafi odbierać ruch FLARM przez Bluetooth. Aplikacja przyjmująca dane o ruchu wyłącznie przez Wi-Fi, jako GDL&nbsp;90 albo FLARM NMEA po sieci, nie połączy się z Go ani z Bravo. <%= link_to_page "blog/skyblip-softrf-stratux", label: "Dlaczego Go nie ma Wi-Fi" %>.</p>
+  <p>Go i Bravo wysyłają także raz na sekundę własną pozycję GPS, więc może z niej korzystać aplikacja na tablecie bez GPS. Go obsługuje trzy aplikacje jednocześnie. <%= link_to_page "phone", label: "Podłącz swoją aplikację" %>.</p>
+  <p>Go w zestawie Tango oraz samodzielne Bravo wysyłają również najbliższy Twojej wysokości statek powietrzny z Mode S bez pozycji ADS-B, w taki sam sposób jak urządzenie FLARM wysyła cel bez namiaru. Aplikacja dowiaduje się, że statek powietrzny jest w pobliżu, ale nie zna jego kierunku. Każda aplikacja rysuje go po swojemu, a część wyświetla go dopiero po włączeniu odpowiedniej opcji.</p>
+</section>
+
+<section id="apps" class="band band--tint">
+  <h2 class="section-title">Aplikacja po aplikacji</h2>
+  <div class="systems">
+    <article id="sdvfr-next" class="system">
+      <h3>SDVFR Next</h3>
+      <p>Piloci zgłaszają, że SDVFR Next pokazuje ruch z Go. Nie testowaliśmy jej jeszcze osobiście.</p>
+    </article>
+
+    <article id="skydemon" class="system">
+      <h3>SkyDemon</h3>
+      <p>W sekcji Connectivity dodaj urządzenie Bluetooth, wybierz Go lub Bravo i zaznacz &bdquo;NMEA (FLARM or GPS)&rdquo;. FLARM podaje te same kroki dla PowerFLARM. W grudniu 2026 roku pilot potwierdził, że SkyDemon wyświetla ruch ADS-L, FLARM i ADS-B ze skyBlip. Nie testowaliśmy jej jeszcze osobiście. SkyDemon wyświetla statki powietrzne Mode S bez pozycji, gdy odbiera format FLARM, tak samo jak w przypadku PowerFLARM.</p>
+    </article>
+
+    <article id="easyvfr" class="system">
+      <h3>EasyVFR&nbsp;4</h3>
+      <p>W grudniu 2026 roku pilot widział ruch ADS-B ze swojego Bravo w EasyVFR przez Bluetooth. Nie testowaliśmy jej jeszcze z Go.</p>
+    </article>
+
+    <article id="vfrnav" class="system">
+      <h3>VFRnav</h3>
+      <p>W listopadzie 2026 roku pilot widział na ziemi ruch ze swojego Go w VFRnav przez Bluetooth. SoftRF również wymienia VFRnav dla swojego oprogramowania T-Echo. Nie testowaliśmy jej jeszcze osobiście.</p>
+    </article>
+
+    <article id="xcsoar" class="system">
+      <h3>XCSoar i LK8000</h3>
+      <p>Oba komputery szybowcowe odczytują strumień danych FLARM oraz poziom baterii Go. W XCSoar wybierz Go jako czujnik Bluetooth ze sterownikiem FLARM.</p>
+    </article>
+
+    <article id="should-work" class="system">
+      <h3>SeeYou Navigator, Enroute Flight Navigation i XCTrack</h3>
+      <p>Każda z nich odbiera ruch FLARM przez Bluetooth z innych urządzeń. FLARM wymienia SeeYou Navigator i Enroute dla PowerFLARM, a SoftRF podaje Enroute i XCTrack dla swojego oprogramowania T-Echo. Daj nam znać, jeśli wypróbujesz którąś z nich ze skyBlip.</p>
+    </article>
+
+    <article id="foreflight" class="system">
+      <h3>ForeFlight</h3>
+      <p>ForeFlight wyświetla ruch FLARM z urządzeń Sentry Plus, SkyEcho&nbsp;2 oraz urządzeń wysyłających GDL&nbsp;90 lub FLARM NMEA, na przykład PowerFLARM przez moduł Wi-Fi. Strona pomocy technicznej nie wymienia połączenia Bluetooth dla ruchu FLARM, a przewodnik FLARM łączy go wyłącznie przez Wi-Fi. Nie może połączyć się z Go ani z Bravo. Przewodnik FLARM podaje również wyłącznie połączenie Wi-Fi dla Air Navigation Pro, Airmate i Helios Horizon.</p>
+    </article>
+  </div>
+</section>
+
+<section id="report" class="band">
+  <h2 class="section-title">Latasz z inną aplikacją?</h2>
+  <p>Chcemy, aby ta tabela obejmowała wszystkie aplikacje nawigacyjne używane przez pilotów. Napisz na <%= mail_to Rails.configuration.x.contact_email %>, podając nazwę i wersję aplikacji, model telefonu lub tabletu, swoje urządzenie skyBlip oraz rodzaj widocznego ruchu: ADS-L, FLARM, ADS-B lub Mode S. Każdy wynik dopisujemy do tabeli.</p>
+  <p>Tworzysz aplikację nawigacyjną? Przeczytaj <%= link_to_page "navigation-apps/developers", label: "stronę dla programistów" %> (po angielsku). Opisuje ona usługi Bluetooth, zdania NMEA oraz ich pola.</p>
+</section>
+
+<section id="sources" class="band band--tint">
+  <h2 class="section-title">Skąd pochodzą te informacje</h2>
+  <ul>
+    <li>FLARM: <a href="https://www.flarm.com/wp-content/uploads/2026/03/FTD-115-FLARM-Hub-EFB-Guide-v1.02.pdf">przewodnik EFB</a> dla PowerFLARM Flex i Fusion, FTD-115 wersja 1.02.</li>
+    <li>ForeFlight: <a href="https://support.foreflight.com/hc/en-us/articles/360049494814-Does-ForeFlight-support-FLARM">Does ForeFlight support FLARM?</a>, aktualizacja z 4 listopada 2024 r.</li>
+    <li>SkyDemon: <a href="https://www.skydemon.aero/start/connectivity">Connectivity</a>.</li>
+    <li>SoftRF: strona <a href="https://github.com/lyusupov/SoftRF/wiki/Badge-Edition">Badge Edition</a> dla T-Echo.</li>
+  </ul>
+  <p>skyBlip Go i Bravo są niecertyfikowanym wsparciem dla obserwacji wzrokowej. Aplikacja pokazuje wyłącznie ruch odebrany przez Twoje urządzenie.</p>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

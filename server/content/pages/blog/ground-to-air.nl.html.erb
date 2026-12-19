@@ -1,0 +1,115 @@
+---
+title: "Grond-lucht en een station op je vliegveld"
+nav_title: Grond-lucht
+slug: blog/grond-lucht
+description: "SafeSky, OGN en netwerk-apps tonen verkeer via de grond. Hun grenzen, waarom ze toch helpen en wat een grondstation op je vliegveld toevoegt."
+published_on: "2026-12-06"
+parent: blog
+updated_on: "2026-12-06"
+card_diagram: who_sees_you
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 6 december 2026</p>
+  <h1>Grond-luchtverkeer en een station op je vliegveld</h1>
+  <p class="lede">Veel vliegers zien verkeer voor het eerst op hun telefoon, met SafeSky of een OGN-kaart. Dat verkeer loopt via de grond: ontvangers en telefoons sturen posities naar servers, en die servers sturen ze terug naar elke telefoon. Het kost niets en helpt de veiligheid, met grenzen die goed zijn om te kennen. Een grondstation op een vliegveld kan verkeer ook per radio doorsturen naar de luchtvaartuigen eromheen, zonder telefoon in de cockpit.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Hoe het werkt</h2>
+  <h3>Ontvangers op de grond, servers en je telefoon.</h3>
+  <p>Het Open Glider Network (OGN) is een gemeenschapsproject. Leden beheren ontvangers op vliegvelden, bij zweefvliegclubs, op bergtoppen en thuis. Elke ontvanger hoort FLARM, OGN-trackers, ADS-L en andere signalen in de buurt en stuurt de posities naar de servers van OGN. Iedereen mag dat verkeer gebruiken als hij zich aan de gegevensregels van OGN houdt, dus veel kaarten en apps tonen het.</p>
+  <p>SafeSky is een telefoon-app. Je telefoon stuurt je positie via het mobiele netwerk en de servers van SafeSky combineren die met meer dan dertig bronnen, waaronder OGN. In ruil daarvoor deelt SafeSky de posities van zijn app-gebruikers met OGN. De app toont vervolgens het samengevoegde verkeer op elke telefoon. Ons artikel over <%= link_to_page "blog/network-or-radio", label: "netwerk of radio" %> vergelijkt het uitgebreid met ADS-L.</p>
+  <p>Sommige grondstations zenden verkeer ook weer per radio omhoog. ADS-L definieert daarvoor een uplink in een eigen tijdslot elke seconde, en de ATOM-stations van PilotAware sturen al ADS-L door. In de figuur toont het grond-luchtpaneel beide paden: via een telefoon of via een station.</p>
+  <%= render "shared/radio_or_network" %>
+</section>
+
+<section>
+  <h2 class="kicker">De grenzen</h2>
+  <h3>Enkele seconden vertraagd, en alleen waar het netwerk reikt.</h3>
+  <ul>
+    <li><strong>Een vertraging van 2 tot 10 seconden.</strong> Elke positie doorloopt de hele keten: een ontvanger of telefoon, het internet, de servers en weer terug. De gids van SafeSky noemt 2 tot 3 seconden voor verkeer uit ontvangernetwerken zoals ADS-B of FLARM. Twee vliegtuigen die elkaar recht tegemoet vliegen met elk 100&nbsp;kt naderen elkaar met ongeveer 100&nbsp;m per seconde. Een positie van 2 seconden oud wijkt ongeveer 200&nbsp;m af, een van 10 seconden oud ongeveer 1&nbsp;km.</li>
+    <li><strong>Mobiele dekking op lage hoogte en in dalen.</strong> Zendmasten bedienen mensen op de grond. Laag boven het platteland of in een dal kan een telefoon het netwerk verliezen. SafeSky schrijft dat het circa 80&nbsp;% verzendsucces haalt tot 5.000&nbsp;ft boven de grond, afhankelijk van de dekking, en minder in bergachtig of afgelegen gebied. Zonder netwerk bereikt jouw positie anderen niet meer en hun verkeer jou niet meer. Een vlieger op een Frans forum vat het samen: SafeSky is geweldig zolang je bereik hebt.</li>
+    <li><strong>Een telefoon en een dataverbinding.</strong> De telefoon moet opgeladen zijn, op een plek met ontvangst zitten en de app draaien, met mobiele data. Dat is een extra scherm en een extra handeling voor elke vlucht.</li>
+    <li><strong>Een grens van 10 seconden op doorgestuurd ADS-L-verkeer.</strong> ADS-L staat een station alleen toe een positie door te sturen als die minder dan 10 seconden oud is. Ouder verkeer valt weg in plaats van te laat te verschijnen. Vertraagt de keten, dan verdwijnt een vliegtuig uit het relais in plaats van te verschijnen waar het eerder was.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Waarom het toch helpt</h2>
+  <h3>Een vertraagde positie wijst je nog steeds waar je moet kijken.</h3>
+  <p>Elektronische zichtbaarheid zegt welk deel van de lucht je moet afzoeken. Een stip die een paar honderd meter ernaast zit, geeft nog altijd de richting en hoogte om te kijken, en het toestel dat hij toont had anders achter een vleugel of deurstijl verborgen kunnen blijven. Op hetzelfde forum schreef Guillaume dat hij op minstens drie van vijf wintervluchten dicht langs convergerend verkeer vloog dat hij dankzij SafeSky herkende. Een andere vlieger week uit voor een paramotor die SafeSky op zijn route toonde, en zag hem pas nadat hij was weggedraaid.</p>
+  <p>Grond-lucht brengt ook systemen samen die elkaar per radio niet kunnen horen. Een zweefvliegtuig met FLARM, een schermvlieger met FANET, een vliegtuig met ADS-B en een vlieger met een app verschijnen allemaal op dezelfde telefoon zodra een ontvanger ze hoort. SafeSky en OGN wisselen al verkeer uit, en wij vliegen zelf met zowel radio als netwerk. Onze <%= link_to_page "see-and-avoid", label: "gids voor zien en ontwijken" %> legt uit waarom elke extra aanwijzing telt.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Een eerste stap zonder kosten</h2>
+  <h3>Begin met de telefoon en voeg daarna lucht-lucht toe.</h3>
+  <p>Het gratis abonnement van SafeSky deelt je positie, toont verkeer en geeft visuele en geluidswaarschuwingen. Ook de kaarten van OGN zijn gratis. Grond-lucht is een goede manier om met de telefoon die je toch al bij je hebt kennis te maken met elektronische zichtbaarheid: je leert een stip lezen, even kijken en dan naar buiten speuren.</p>
+  <p>Vul dat daarna aan met lucht-lucht. Een radioapparaat in de cockpit maakt je zichtbaar voor elke compatibele ontvanger in de buurt, zonder mobiel netwerk en zonder abonnement, met minder dan een halve seconde vertraging. De Go zendt en ontvangt ADS-L en ontvangt FLARM. Een OGN-ontvanger die hem hoort, geeft je positie ook door aan de apps. Laat de telefoon aanstaan voor het verkeer dat alleen het netwerk kent. Onze <%= link_to_page "compare", label: "vergelijking" %> zet de radioapparaten naast elkaar.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Een station op je vliegveld</h2>
+  <h3>skyPost stuurt verkeer per radio door rond het vliegveld.</h3>
+  <p>We verfijnen onze <%= link_to_page "roadmap", label: "skyPost-stations" %> samen met de eerste gebruikers. Een skyPost-station ontvangt ADS-B en Remote ID, voegt verkeer van OGN en het weer van het vliegveld toe, QNH, METAR en TAF, en stuurt dat alles via ADS-L door naar de Go&rsquo;s binnen bereik. Helio komt op een mast te staan op zonne-energie. Bridge werkt naast een OGN-, PiAware- of adsb.lol-station dat al op een vliegveld staat en stuurt het ontvangen verkeer door.</p>
+  <ul>
+    <li><strong>Geen telefoon in de cockpit.</strong> Het station houdt de internetverbinding op de grond. Vliegers rond het vliegveld ontvangen het doorgestuurde verkeer per radio, met dezelfde grens van 10 seconden.</li>
+    <li><strong>ADS-B-verkeer zonder Bravo.</strong> Een losse Go hoort ADS-L en FLARM. Met een station in de buurt toont hij ook het ADS-B-verkeer dat het station ontvangt en OGN-verkeer buiten zijn eigen bereik. De Go toont zelf geen weer, maar latere firmware kan het doorsturen naar je navigatie-app.</li>
+    <li><strong>Ook SafeSky-gebruikers.</strong> SafeSky deelt de posities van zijn app-gebruikers met OGN, zodat een station ze kan doorsturen naar de Go&rsquo;s rond het vliegveld. Vliegers die in de OGN-database hebben gekozen om verborgen te blijven, blijven verborgen.</li>
+    <li><strong>Drones en modelvliegtuigen met Remote ID.</strong> Sinds 1 januari 2024 zenden drones met label C1, C2 of C3 hun positie uit via Remote ID. ADS-L laat een station Remote ID-verkeer doorsturen, en skyPost gaat dat doen, zodat ze zichtbaar worden rond modelvliegvelden. Modelvliegtuigen zonder Remote ID blijven onzichtbaar.</li>
+    <li><strong>Directe ontvangst eerst.</strong> Hoort een Go een luchtvaartuig rechtstreeks, dan gebruikt hij dat, en valt hij pas terug op het relais wanneer zijn directe gegevens verouderen. De <%= link_to_page "traffic", label: "verkeersgids" %> geeft de volgorde.</li>
+  </ul>
+  <%= render "shared/who_sees_you" %>
+  <p>Een station plaatsen helpt iedereen die het luchtruim rond het veld deelt: clubvliegers, bezoekers, zweefvliegers, ULM&rsquo;s, vrijvliegers en dronevliegers. Onze <%= link_to_page "about", label: "schriftelijke belofte", anchor: "pledge" %> houdt positie-uitzendingen, verkeersontvangst en waarschuwingen gratis voor recreatief vliegen en luchtsport, ook via grondrelais. Wil jouw vliegveld of modelvliegclub een van de eerste stations plaatsen, schrijf ons dan op <a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a>.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook, geraadpleegd op 6 december 2026.
+      <span class="support">Meer dan 30 partnernetwerken waaronder OGN, 2 tot 3 seconden vertraging voor ADS-B- en FLARM-netwerken, circa 80&nbsp;% verzendsucces tot 5.000&nbsp;ft boven de grond en minder dekking in bergachtige of afgelegen gebieden.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; Pagina&rsquo;s <a href="https://www.safesky.app/application">App</a> en <a href="https://www.safesky.app/ground-station">Ground station</a>, geraadpleegd op 6 december 2026.
+      <span class="support">Wat het gratis abonnement omvat, en grondstations die ook Remote ID van drones ontvangen.</span>
+    </li>
+    <li>
+      <strong>Open Glider Network</strong> &middot; <a href="https://www.glidernet.org/">glidernet.org</a>, <a href="https://www.glidernet.org/ogn-data-usage/">OGN data usage rules</a> en <a href="https://wiki.glidernet.org/ads-l">ADS-L</a> op de OGN-wiki, geraadpleegd op 6 december 2026.
+      <span class="support">Een gemeenschapsproject, ontvangers op vliegvelden, zweefvliegclubs, bergtoppen en thuis, vrije gegevens onder de ODbL-licentie en ADS-L gedecodeerd naar positiemeldingen.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue 2</a>, C.5, G.1.16 en G.3.
+      <span class="support">Het uplink-tijdslot, posities verzonden binnen 500&nbsp;ms na de fix, doorgestuurd verkeer beperkt tot 10 seconden ouderdom en Remote ID als bron die een station mag doorsturen.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/general-publications/drone-open-category-applicable-requirements-fly-1st-january">Drone open category, requirements from 1 January 2024</a> en <a href="https://www.easa.europa.eu/en/the-agency/faqs/model-aircraft">Model aircraft FAQ</a>.
+      <span class="support">Remote ID op drones met label C1, C2 en C3, en registratie als enige eis voor modelvliegclubs.</span>
+    </li>
+    <li>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue 2 and the future of European electronic conspicuity</a>, 18 april 2026.
+      <span class="support">De ATOM-grondstations die ADS-L doorsturen.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://forum.safesky.app/t/safesky-to-ogn-not-working/1521">Safesky to OGN not working?</a>, antwoord van het SafeSky-team op het forum, 28 maart 2024, en <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/privacy-handling">Privacy handling</a>, geraadpleegd op 6 december 2026.
+      <span class="support">De posities van SafeSky-appgebruikers gedeeld met OGN, en de OGN-database als manier om verborgen te blijven.</span>
+    </li>
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, december 2025 tot september 2026.
+      <span class="support">Convergerend verkeer gezien op SafeSky, een ontweken paramotor en de afhankelijkheid van SafeSky van mobiele dekking.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "roadmap", label: "Roadmap" %>, <%= link_to_page "about", label: "belofte", anchor: "pledge" %>, <%= link_to_page "easa/ads-l/conformity", label: "conformiteitsverklaring" %> en <%= link_to_page "traffic", label: "verkeersgids" %>.
+      <span class="support">Wat skyPost gaat doorsturen, wat gratis blijft, de Go als ontvanger van verkeersuplinks maar niet van weer, en de volgorde van verkeersbronnen.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,87 @@
+---
+title: "Hoe skyBlip Go kiest waarvoor hij waarschuwt"
+nav_title: Verkeer
+slug: verkeer
+description: "Hoe skyBlip Go verkeer kiest voor een melding: één ring van 3 km en 300 m, grondregels, bewaartijd van posities en luchtvaartuigen in formatie."
+parent: guides
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>De Go gebruikt één meldingsring zonder luchtvaartuigen te melden die met je meevliegen.</h1>
+  <p class="lede">skyBlip Go gebruikt de ontvangen posities van luchtvaartuigen om te beslissen wanneer hij je waarschuwt. Hij bewaart elke positie maar beperkte tijd. Als meerdere bronnen hetzelfde luchtvaartuig melden, kiest hij welke bron hij gebruikt. Hij kijkt ook of luchtvaartuigen met je meevliegen. <%= link_to_page "radar", label: "De radargids" %> laat zien wat er op het scherm verschijnt. Deze pagina legt die keuzes uit.</p>
+</section>
+
+<section>
+  <h3 id="ring">Eén waarschuwingsniveau, bepaald door afstand.</h3>
+  <p class="lede">Een luchtvaartuig binnen 3&nbsp;km horizontaal en 300&nbsp;m boven of onder je voldoet aan de afstandsvoorwaarden voor een verkeersmelding. Buiten die grenzen kan het op de radar verschijnen zonder melding. Er is geen hoger waarschuwingsniveau.</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Grens</th><th>Waarde</th><th>Waar het vandaan komt</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Horizontaal</th><td>3000&nbsp;m</td><td>gekozen voor de Go. Als twee luchtvaartuigen recht op elkaar af vliegen met 240&nbsp;kt, geeft deze afstand 24&nbsp;s. Dat valt binnen het tijdsvenster voor verkeersmeldingen op lage hoogte van TCAS&nbsp;II. De afstand is tweemaal de meldingsafstand van FLARM</td></tr>
+        <tr><th>Verticaal</th><td>300&nbsp;m</td><td>dezelfde verticale grens als de verkeersmelding van FLARM</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/advisory_ring" %>
+
+  <p class="lede">Een verkeersmelding laat zien waar je moet kijken, nooit dat je moet klimmen of dalen. TCAS kan ook een uitwijkadvies geven: een instructie afgestemd met het andere luchtvaartuig. De Go heeft geen verbinding voor die afstemming en geeft dus alleen verkeersmeldingen.</p>
+  <p class="lede">Eerder voorspelde de Go conflicten. Daarvoor moest een beschermd volume rond elk luchtvaartuig worden gekozen en hoe ver vooruit zijn baan werd voorspeld. Het betekende ook rekening houden met onzekerheid die toenam naarmate verder vooruit werd gekeken. Die keuzes bepaalden of je hoorde over een luchtvaartuig op een kilometer afstand. De ring gebruikt nu de gemelde positie. Samen cirkelende luchtvaartuigen, waaronder zweefvliegtuigen, waren een reden om voorspelling te gebruiken. Zij worden behandeld door de <a href="#formation">formatieregels</a> hieronder.</p>
+  <p class="lede">Als een luchtvaartuig geen hoogte meestuurt, neemt de Go niet aan dat het op jouw hoogte vliegt. De hoogte is onbekend. Binnen 3&nbsp;km kan het toch een melding geven omdat het op jouw hoogte kan zitten. De schermen tonen geen hoogteverschil wanneer dat verschil onbekend is.</p>
+
+  <h3 id="ground">Geen meldingen aan de grond.</h3>
+  <p class="lede">Een luchtvaartuig dat meldt aan de grond te staan blijft op de radar en in de lijst, met zijn naam als die bekend is. Het geeft nooit een melding. Anders zou een ring van 3&nbsp;km rond een vliegveld ook toestellen op het platform meenemen. Dezelfde regel geldt voor je eigen luchtvaartuig: zolang jouw Go vindt dat het aan de grond staat, geeft hij geen verkeersmeldingen. Op het wachtpunt meldt de Go dus niet elk toestel in een druk circuit. Ook FLARM schakelt waarschuwingen uit zolang het eigen luchtvaartuig taxiet of stilstaat op de grond.</p>
+  <p class="lede">Zodra je loskomt, worden alle kwalificerende vliegende luchtvaartuigen binnen de ring samen een melding. De Go geeft één waarschuwing voor allemaal, niet één per luchtvaartuig. De formatieregels hieronder kunnen meldingen onderdrukken voor luchtvaartuigen die samen met je opstijgen. <%= link_to_page "gps", label: "De GPS-gids", anchor: "flight" %> legt uit hoe de Go bepaalt dat hij vliegt.</p>
+
+  <h3 id="held">Zes gemiste meldingen en een doel verdwijnt.</h3>
+  <p class="lede">Elke luchtvaartuigpositie die de Go bewaart is een doel. Hij verwijdert dat doel nadat zes verwachte meldingen zijn uitgebleven, op basis van het meldingsinterval voor die vliegstatus. In de lucht is het interval een seconde, dus het doel verdwijnt na 6&nbsp;s. Aan de grond is het interval 10&nbsp;s, dus het verdwijnt na 60&nbsp;s.</p>
+  <p class="lede">De radar houdt een doel op zijn laatst gemelde positie. Hoe ver het kan zijn verplaatst tegen de tijd dat het verdwijnt hangt af van zijn snelheid: 6&nbsp;s bij 60&nbsp;m/s is 360&nbsp;m. Aan de grond is 60&nbsp;s bij 5 tot 8&nbsp;m/s 300 tot 480&nbsp;m. Dezelfde zes gemiste meldingen laten in beide gevallen ongeveer dezelfde verplaatsing toe. Bij 1&nbsp;Hz, of één melding per seconde, onderscheidt die bewaartijd een korte ontvangstonderbreking van een verloren verbinding. Zelfs als de helft van de uitzendingen wegvalt, is de kans op zes gemiste meldingen op rij ongeveer 1,5&nbsp;%.</p>
+  <p class="lede">Voor waarschuwingen gebruikt de Go alleen posities die minder dan 5&nbsp;s geleden zijn ontvangen. Bij een naderingssnelheid van 100&nbsp;m/s betekent zoveel tijd al 500&nbsp;m onzekerheid. Zowel de bewaartijd als de leeftijdsgrens voor waarschuwingen starten bij de radio-ontvangst, niet wanneer een doorgestuurde melding de Go bereikt. Een melding doorgestuurd door een gekoppelde Bravo behoudt dus zijn leeftijd.</p>
+
+  <h3 id="sources">Dezelfde regels gelden voor elke bron.</h3>
+  <p class="lede">Een Go ontvangt ADS-L- en FLARM-radiomeldingen rechtstreeks. Hij ontvangt ADS-B-meldingen via een gekoppelde <%= link_to_page "skyblip-bravo", label: "Bravo" %>-ontvanger en kan verkeer ontvangen dat door een grondstation wordt doorgestuurd. Elke bron levert een van dezelfde mogelijke vliegstatussen: in de lucht, aan de grond of onbekend. De Go past ongeacht de bron dezelfde regels toe. Een onbekende status wordt behandeld als in de lucht.</p>
+  <p class="lede">Wanneer meerdere bronnen hetzelfde luchtvaartuig melden, geeft de Go de voorkeur aan directe ADS-L- of FLARM-ontvangst, daarna aan ADS-B en daarna aan doorgifte via een grondstation. Hij gebruikt een bron met lagere prioriteit pas als de gegevens van de voorkeursbron te oud zijn geworden. ADS-B staat onder directe ontvangst omdat het losse velden in aparte berichten stuurt, elk met een eigen leeftijd. ADS-L en FLARM sturen ze samen in één uitzending.</p>
+  <p class="lede">De Go voegt meldingen alleen samen als ze hetzelfde adres en dezelfde adrestabel hebben. Die tabel identificeert het adressysteem. Een luchtvaartuig met zowel een Go als een transponder verschijnt daarom alleen als één doel als de Go het ICAO-adres van de transponder uitzendt. Door het luchtvaartuigadres in te stellen zendt de Go dat adres uit. De Go gokt niet dat verschillende identiteiten bij hetzelfde luchtvaartuig horen.</p>
+  <p class="lede">De Go filtert zijn eigen radio-identiteit weg, plus het ICAO-adres en de FLARM-ID van het geselecteerde luchtvaartuig. Dat voorkomt dat een grondstation dat zijn eigen positie terugstuurt, of een Bravo die zijn eigen transponder hoort, een doel aanmaakt. Dat adres instellen, of wisselen naar een ander luchtvaartuig, verwijdert elk doel met die identiteit bij de volgende verwerkingsronde van de radar.</p>
+  <p class="lede">De Go past geen willekeurige afstandsgrens toe op ADS-B. Hij controleert wel de decodering en de aannemelijkheid van posities. Een positie verder dan 1115&nbsp;km verwerpt hij als decodeerfout. Die grens komt overeen met de radiohorizon tussen twee luchtvaartuigen op FL600. De Go kan 48 doelen bijhouden. Als alle plekken vol zijn, verwijdert hij eerst grondverkeer en daarna de verste luchtvaartuigen. Hij verwijdert nooit een doel dat een alarm geeft om ruimte te maken. Hij stuurt verkeersgegevens om beurten uit de tabel naar de tablet, tot 10 luchtvaartuigen per seconde.</p>
+
+  <h3 id="dismiss">Lang aanraken stopt al afgegeven waarschuwingen.</h3>
+  <p class="lede">Raak het aanraakvlak een seconde aan om de waarschuwing te stoppen voor verkeer dat je in zicht hebt. Daarmee bevestig je de waarschuwing. Geluid, zwarte sector en LED stoppen voor elk luchtvaartuig dat al was gemeld. Luchtvaartuigen die de Go nog niet had gemeld blijven onaangeroerd. Het meldingssymbool van elk toestel blijft zwart gevuld. Bevestigen verandert de waarschuwingssignalen, niet de beoordeling van het luchtvaartuig door de Go.</p>
+  <p class="lede">Een luchtvaartuig dat de meldingsring 2&nbsp;s verlaat en terugkeert wordt opnieuw gemeld. Zolang een van beide luchtvaartuigen aan de grond is, is een minuut buiten de ring nodig vóór een nieuwe melding. Een doorstart op het vliegveld geeft dus niet op elk circuit dezelfde melding. Een bevestiging heeft geen eindtijd waardoor hij opnieuw zou piepen voor verkeer dat je nog steeds volgt. Een melding wordt eenmaal aangekondigd en herhaalt zich niet zolang hij actief blijft.</p>
+
+  <h3 id="formation">Luchtvaartuigen herkend in formatie blijven zichtbaar, maar worden niet gemeld.</h3>
+  <p class="lede">Een formatie, een sleepvliegtuig met zweefvliegtuig, vrienden op dezelfde opdracht of zweefvliegtuigen in dezelfde thermiekbel kunnen een stabiele positie ten opzichte van elkaar houden. De Go kent hun bedoeling niet. Hij zoekt naar die stabiliteit bij luchtvaartuigen binnen 1000&nbsp;m horizontaal en 100&nbsp;m verticaal. Een luchtvaartuig kan worden herkend als meevliegend als het zijn positie ten opzichte van jou 6&nbsp;s lang ook in bochten binnen 60&nbsp;m horizontaal vasthoudt. Ook het hoogteverschil met jou moet stabiel blijven. Samen cirkelende luchtvaartuigen kunnen aan dezelfde voorwaarden voldoen als een formatie.</p>
+  <p class="lede">Het referentiepunt is de eerste positie van het luchtvaartuig ten opzichte van jou, niet je eigen positie. Een toestel dat eerst 40&nbsp;m naast de ene vleugel zat en naar 40&nbsp;m naast de andere vliegt, is 80&nbsp;m verschoven. Het heeft zijn plek niet vastgehouden.</p>
+  <p class="lede">Aansluiten bij de formatie geeft geen melding. Een vierkant sluit zich om je eigen symbool, met in elk kwart een getal voor de luchtvaartuigen die in die richting met je meevliegen. Die toestellen hebben geen losse radarsymbolen meer, maar blijven wel allemaal in de lijst NEARBY staan. Drie regels bepalen de stilte:</p>
+  <ul class="points">
+    <li>Als een luchtvaartuig op twee opeenvolgende meldingen met 3&nbsp;m/s of meer nadert, verliest het de formatiestilte. De Go beoordeelt het dan weer als gewoon verkeer</li>
+    <li>Een luchtvaartuig dat de formatie verlaat blijft stil terwijl het wegvliegt, omdat uitbreken voor het alarm op naderen kan lijken</li>
+    <li>Formatieherkenning werkt alleen zolang beide luchtvaartuigen vliegen. Landen wist de herkenning</li>
+  </ul>
+  <p class="lede">Als de Go een luchtvaartuig voor het eerst binnen formatiebereik ontvangt tijdens de 6&nbsp;s nadat een van beide luchtvaartuigen loskomt, behandelt hij het als mogelijk formatielid en geeft hij geen melding. Zo kunnen twee vliegtuigen, of een sleepvliegtuig en zweefvliegtuig, samen opstijgen zonder melding terwijl ze formatie vormen. De Go bevestigt het lid nadat het 6&nbsp;s positie houdt. Eén enkele melding buiten die plek is genoeg om het weer als gewoon verkeer te behandelen. Ook bevestigde nadering beëindigt de stilte.</p>
+  <p class="lede">Langzame nadering blijft een grens van dit ontwerp. Een formatielid dat met minder dan 3&nbsp;m/s op je af beweegt blijft stil. Een gat van 30&nbsp;m dichten duurt dan meer dan 10&nbsp;s. Het luchtvaartuig heeft minstens 6&nbsp;s positie gehouden, maar dat vertelt de Go niet of de piloten elkaar hebben gezien. De regel voorkomt een doorlopend alarm tijdens een formatievlucht. Hij waarschuwt niet voor elk geleidelijk verlies van separatie.</p>
+
+  <h3 id="names">De Go bewaart roepnamen langer dan posities.</h3>
+  <p class="lede">Een positie verdwijnt na zes gemiste meldingen. Een roepnaam komt hoogstens eens per 10&nbsp;s binnen en verandert tijdens de vlucht niet. De Go bewaart roepnamen daarom apart gedurende 10&nbsp;minuten. Een doel dat verdwijnt en terugkeert kan meteen bij terugkeer zijn roepnaam weer tonen. Alleen ADS-L-roepnaamrecords leveren deze informatie. FLARM zendt geen roepnaam uit, dus een doel dat alleen via FLARM wordt ontvangen staat onder zijn hexadecimale adres.</p>
+
+  <ul class="points">
+    <li>De Go gebruikt één meldingsring: 3&nbsp;km horizontaal en 300&nbsp;m verticaal</li>
+    <li>Hij geeft geen meldingen voor grondverkeer of zolang je eigen luchtvaartuig aan de grond is</li>
+    <li>Hij verwijdert een doel na zes gemiste verwachte meldingen</li>
+    <li>Hij geeft directe ontvangst voorrang boven ADS-B, en ADS-B boven doorgifte via een grondstation</li>
+    <li>Lang aanraken stopt waarschuwingen voor al gemelde luchtvaartuigen, niet voor toestellen die later aankomen</li>
+    <li>Hij houdt formatieleden stil, maar bevestigde nadering beëindigt die stilte</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,118 @@
+---
+title: "Trafik i SDVFR, SkyDemon och EasyVFR"
+nav_title: Telefon
+slug: telefon
+description: "Se trafik från skyBlip Go i SDVFR Next, SkyDemon eller EasyVFR via Bluetooth. Tre anslutningar samtidigt, utan parkoppling."
+parent: guides
+share_image: radar
+updated_on: "2026-12-07"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Se trafik på telefonen</h1>
+  <p class="lede">
+    Anslut din navigeringsapp via Bluetooth för att se trafik och granska appens förfrågningar. Bekräfta ändringar på Gos skärm.
+  </p>
+</section>
+
+<section>
+  <h3 id="by-name">Go visas med namn och <span class="highlight">tre anslutningar</span> tar emot trafiken samtidigt.</h3>
+  <p class="lede">
+    <span class="mono">skyBlip Go+ 00012A</span>: produkten följd av den
+    24-bitarsadress den fick när den <%= link_to "aktiverades", briefing_activation_path %>.
+    Ingen parkoppling och ingen kod behövs. Go skickar trafik som en FLARM NMEA-dataström. Den stöder båda seriella Bluetooth-anslutningstyperna som navigeringsprogram letar efter, så appen du redan flyger med hittar den. <%= link_to_page "navigation-apps", label: "Vilka appar som visar trafiken" %>.
+  </p>
+  <p class="lede">Go skickar också sin GPS-position över samma Bluetooth-länk en gång i sekunden. Innan den har GPS-fix skickar den enbart UTC-tiden så snart mottagaren känner den, markerad som utan position. Din navigeringsapp kan använda den på en iPad utan GPS när du flyger med Go som källa. <%= link_to_page "blog/gps-to-tablet", label: "Hur Go levererar position och trafik till din surfplatta" %>.</p>
+  <p class="lede">
+    Surfplattan på ratten, telefonen i fickan och passagerarens
+    iPad ser alla samma trafik. Bara en app åt gången kan ändra
+    inställningar: den första appen som sparar inställningar behåller den rätten tills den
+    kopplar ifrån. Den andra appen får besked om vilken app som har den.
+  </p>
+  <%= render "shared/to_your_app" %>
+
+  <ul class="points">
+    <li>Anslut utan parkoppling, kod eller konto</li>
+    <li>Använd tre anslutningar samtidigt</li>
+    <li>Anslut via Nordic UART eller FLARM-liknande profiler</li>
+    <li>Använd SDVFR Next, SkyDemon, EasyVFR och <%= link_to_page "navigation-apps", label: "andra kompatibla appar" %></li>
+    <li>Enheten sparar dina senaste flygningar</li>
+    <li>Hämta dem över samma länk på marken</li>
+  </ul>
+
+  <h3 id="asked">Ett knapptryck tillåter, <span class="highlight">en tryckning på pekplattan avvisar</span>.</h3>
+  <p class="lede">
+    En app kan begära en uppdatering av enhetens programvara, kallad firmware, en omstart till USB-installationsprogrammet, kallat bootloadern, en inställningsändring, radering av dina flygningar eller en avstängning. Enheten visar förfrågan på sin egen skärm och väntar i trettio sekunder. Tryck på knappen märkt <span class="mono">ACCEPT</span> för att tillåta den. Tryck på pekplattan märkt <span class="mono">CANCEL</span> för att avvisa den. Meddelandet <span class="mono">CANCELS IN 30 S</span> räknar ner återstående tid. Svarar du inte inom den tiden avvisas förfrågan.
+  </p>
+
+  <figure class="shot">
+    <%= screen_image_tag "confirm.png", alt: "Bekräftelsefrågan för inställningar skickade från telefonen: SETTINGS under den stora symbolen, ändringen som görs, CANCELS IN med återstående sekunder, knappen märkt ACCEPT och pekplattan märkt CANCEL" %>
+    <figcaption>Skärmen frågar innan inställningar sparas</figcaption>
+  </figure>
+
+  <p class="lede">
+    Din anropssignal är en av dessa inställningar. Appen skickar den. Skärmen frågar
+    om tillåtelse. När den godkänts visas den på statussidan och sänds ut
+    en gång var tionde sekund. Den kan visas på skärmarna hos luftfartyg i närheten om deras enheter kan läsa meddelandet. Du kan också skriva in den direkt på
+    enheten, i <%= link_to_page "controls", label: "fältet för anropssignal", anchor: "callsign" %>,
+    eller ställa in den i en webbläsare i <%= link_to "Briefing", briefing_root_path %> under Luftfartyg,
+    där varje luftfartyg som Go sparar har sin typ, anropssignal, ADS-B-adress och FLARM-ID.
+  </p>
+  <p class="lede">
+    Ett knapptryck räknas bara när frågan redan syns på skärmen och du har släppt
+    knappen: en serie knapptryck för att ändra en inställning kan alltså inte samtidigt
+    godkänna en förfrågan.
+  </p>
+
+  <h3 id="firmware">Installera en uppdatering <span class="highlight">från en webbläsare</span>.</h3>
+  <p class="lede">
+    <%= link_to "Briefing", briefing_root_path %> skickar en signerad
+    firmwarefil över samma Bluetooth-länk, från Chrome eller Edge. Öppna Firmware under Enhet på enhetens sida:
+    där visas installerad version och om en uppdatering finns. Skärmen frågar om tillåtelse
+    en gång och anger versionen innan enheten tar emot filen och installerar den. Den nya
+    firmwaren måste sedan starta sin radio, ta emot data från sin mottagare och uppdatera sin
+    skärm innan den behålls. Klarar den inte det återgår enheten till
+    föregående firmware och de inställningar du hade när uppdateringen startade.
+  </p>
+  <p class="lede">
+    Om enheten inte kan läsa dina inställningar säger den ifrån. Den använder då
+    sina standardvärden. Raden <span class="mono">STORAGE</span> i självtestet
+    visar <span class="mono">NVS+NOR DEFAULTS</span>. Telefonen får besked:
+    kontrollera anropssignal och luftfartygstyp innan du flyger.
+  </p>
+  <p class="lede">
+    Om firmwaren inte går att installera alls öppnar du återställningsläget från samma sida. Tryck på enhetens knapp för att bekräfta. Enheten stänger av sig med skärmen nedan. Tryck på knappen igen för att starta USB-bootloadern. Anslut enheten med en USB-kabel. Den visas som en enhet med namnet <span class="mono">TECHOBOOT</span>. Kopiera en <span class="mono">.uf2</span>-fil till den enheten för att installera ny firmware. Tryck på <span class="mono">RESET</span> för att återgå till skyBlip. Ingenting sänds under återställningen. Två tryck på <span class="mono">RESET</span> öppnar samma USB-enhet utan telefon.
+  </p>
+
+  <figure class="shot">
+    <%= screen_image_tag "recovery.png", alt: "Återställningssidan: RECOVERY under den stora symbolen, USB-enhetens namn TECHOBOOT, COPY A .UF2 FILE TO IT, TO GO BACK, PUSH RESET och knappen märkt START" %>
+    <figcaption>Enheten är redo för USB-återställning</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="kicker">Tekniska anteckningar</h2>
+
+  <h3 id="no-pairing">Varför ingen parkoppling används.</h3>
+  <p class="lede">
+    Bluetooth-parkoppling krypterar de datafält som kallas GATT-karakteristiker. Det
+    orsakar ett känt fel i Web Bluetooth på Windows och skulle slå ut
+    <%= link_to "webbläsarsidan som installerar firmware", briefing_root_path %>.
+    Säkerheten bygger därför på att kontrollera firmwarefilen, inte på att kryptera länken.
+  </p>
+
+  <ul class="points">
+    <li>Bootloadern kontrollerar firmwarens signatur mot vår nyckel</li>
+    <li>Den avvisar firmware som är äldre än den installerade versionen</li>
+    <li>En Bluetooth-anslutning utan parkoppling räcker inte för att godkänna en firmwareinstallation</li>
+    <li>Alla övriga förfrågningar kan bara köras på marken</li>
+    <li>Enheten avvisar dem om du inte bekräftar på dess skärm</li>
+    <li>Din närvaro vid enheten ersätter en parkopplingskod</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

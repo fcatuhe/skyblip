@@ -1,0 +1,65 @@
+---
+title: "ADS-L- en FLARM-radio op 868 MHz"
+nav_title: Radio
+slug: radio
+description: "Hoe skyBlip Go ADS-L uitzendt en ADS-L en FLARM ontvangt op 868 MHz. GPS regelt elk luistervenster, ook voor toekomstige grondstations."
+parent: guides
+share_image: radar
+updated_on: "2026-11-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Apparaten binnen bereik delen dezelfde seconde.</h1>
+  <p class="lede">
+    De Go heeft één radio en één antenne, dus verdeelt hij elke seconde in tijdslots op dezelfde manier als elk ander apparaat binnen bereik.
+  </p>
+</section>
+
+<section>
+  <h3 id="second">Elk tijdslot heeft zijn eigen kanaal.</h3>
+  <p class="lede">
+    Elk tijdslot gebruikt een kanaal, oftewel een frequentie. GPS markeert het begin van elke seconde tot op de microseconde nauwkeurig. Elke skyBlip Go, elke skyPost en elk apparaat van de FLARM-generatie binnen bereik volgt dezelfde indeling van de seconde.
+  </p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Tijd sinds begin van de seconde</th><th>Kanaal</th><th>Wat er op het kanaal gebeurt</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>0 tot 200&nbsp;ms</th><td>868,400&nbsp;MHz</td><td>het einde van het tijdslot dat op 830&nbsp;ms in de vorige seconde begon. Verkeer van de FLARM-generatie zendt hier nog uit, dus het apparaat blijft luisteren. Het zendt hier ook elke 10&nbsp;s zijn roepnaam uit</td></tr>
+        <tr><th>210 tot 440&nbsp;ms</th><td>869,525&nbsp;MHz</td><td>de skyPost-uplink, berichten verstuurd door het grondstation: het ADS-B-verkeer dat het ontvangt en de weergegevens die het heeft, met 200&nbsp;kbit/s. Op dit kanaal luistert de Go alleen en zendt hij nooit uit</td></tr>
+        <tr><th>450 tot 820&nbsp;ms</th><td>868,200&nbsp;MHz</td><td>direct verkeer op het onderste kanaal, ADS-L en FLARM-generatie samen</td></tr>
+        <tr><th>830 tot 1200&nbsp;ms</th><td>868,400&nbsp;MHz</td><td>hetzelfde op het bovenste kanaal, doorlopend tot 200&nbsp;ms in de volgende seconde</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/second" %>
+
+  <p class="lede">
+    Luisteren op beide 868-kanalen is belangrijk. ADS-L wisselt bij elke volgende uitzending van kanaal. Een apparaat van de FLARM-generatie zendt in de eerste helft van de seconde uit op het onderste kanaal en in de tweede helft op het bovenste. Een ontvanger die op één kanaal blijft, hoort maar de helft van de toestellen om zich heen en weet nooit welke helft.
+  </p>
+  <p class="lede">
+    Op die twee kanalen ontvangt de Go ADS-L en het FLARM-formaat in hetzelfde tijdslot. Beide systemen zetten een 32-bits signaalpatroon, een syncwoord, vóór hun pakketten. De eerste achttien signaalelementen, chips genoemd, zijn bij beide patronen gelijk. De radio herkent dat gedeelde stuk. De software bepaalt daarna het systeem aan de hand van de chips die volgen. Elke overgang van het ene tijdslot naar het volgende duurt 10&nbsp;ms: 2&nbsp;ms nog luisteren op het oude kanaal voor een late uitzending, 5&nbsp;ms om opnieuw af te stemmen en 3&nbsp;ms luisteren op het nieuwe kanaal voordat het verkeer daar begint. Diezelfde 5&nbsp;ms volstaat voor de overgang tussen de twee banden, die niet alleen van frequentie maar ook van modulatie verschillen: 100&nbsp;kbit/s Manchester FSK onderin, 200&nbsp;kbit/s GMSK bovenin.
+  </p>
+  <p class="lede">
+    De Go zendt een kleiner deel van de seconde dan hij luistert. Zijn posities en Statusberichten gaan uit tussen 450 en 1000&nbsp;ms na het begin van de seconde. Statusberichten geven aan wat de Go kan ontvangen. Posities gebruiken 868,2&nbsp;MHz in een even UTC-seconde en 868,4&nbsp;MHz in een oneven seconde. In de lucht staan ze elke seconde gepland, aan de grond om en om na 9 en 11&nbsp;s. Status gaat tweemaal per cyclus van 20&nbsp;s uit, op het andere kanaal dan de positie in diezelfde seconde. De roepnaam is de uitzondering: eens per 10&nbsp;s gaat die tussen 1000 en 1190&nbsp;ms uit op 868,4&nbsp;MHz, in het staartje dat in de volgende seconde valt. De Go verzendt ADS-L-pakketten. Dat formaat heeft nog geen veld voor een roepnaam. Daarom stuurt de Go zijn roepnaam in een apart bericht volgens het recordformaat van OGN-Tracker. Hij ontvangt het FLARM-formaat maar zendt het nooit uit. Het grondstation zendt op 869,525&nbsp;MHz. Dit apparaat luistert daar alleen en zendt nooit op die frequentie. De geplande zendtijd binnen elk venster wordt berekend uit het apparaatadres en de lopende seconde, en elke seconde opnieuw berekend om herhaalde overlap te voorkomen. Vóór elke uitzending luistert hij naar het kanaal en als het bezet is, wacht hij en luistert opnieuw binnen hetzelfde venster.
+    <%= link_to_page "timing", label: "Wanneer de Go zendt" %> legt uit hoe elk apparaat de seconde en starttijd van elke uitzending kiest.
+  </p>
+
+  <ul class="points">
+    <li>GPS lijnt vier tijdslots per seconde tot op de microseconde uit</li>
+    <li>Het apparaat gebruikt 868,200 en 868,400&nbsp;MHz elk 375&nbsp;ms lang</li>
+    <li>Hij luistert 235&nbsp;ms naar het grondstation op 869,525&nbsp;MHz</li>
+    <li>Hij decodeert ADS-L en het FLARM-formaat binnen hetzelfde tijdslot</li>
+    <li>Elke uitzending duurt ongeveer 5&nbsp;ms. Een bezet kanaal kan haar vertragen</li>
+    <li>De Go mag 1&nbsp;% van elk uur zenden. Hij gebruikt ongeveer 0,6&nbsp;% in de lucht of 0,15&nbsp;% aan de grond. De firmware dwingt deze limiet af</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

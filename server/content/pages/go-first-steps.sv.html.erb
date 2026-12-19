@@ -1,0 +1,111 @@
+---
+title: "Kom igång med skyBlip Go: knappar, dioder och flygning"
+nav_title: "Go: kom igång"
+slug: kom-igang-med-go
+description: "Slå på Go, kontrollera att den har position och lär dig läsa radarn. Välj luftfartygstyp och ställ in din anropssignal."
+parent: guides
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Slå på Go och hitta reglagen.</h1>
+  <p class="lede">Tryck på knappen för att slå på skyBlip Go. Håll den inne i två sekunder för att stänga av. Pekytan bläddrar mellan sidor och tystar larm.</p>
+</section>
+
+<section>
+  <h2 class="kicker">I handen</h2>
+
+  <div class="feature">
+    <div>
+      <h3 id="controls">Hitta pekytan, <span class="highlight">och sedan knappen</span>.</h3>
+      <p>Pekytan är beröringskänslig och sitter på ovankanten. På vänster sida är knappen det undre av de två reglagen. RESET sitter ovanför den. USB-C-porten sitter på höger sida. Två lysdioder sitter bredvid skärmen: skyBlips röda, gröna eller blå lysdiod samt laddarens röda lysdiod.</p>
+      <p>E-pappersskärmen behåller sin bild utan ström. Logotypen betyder att Go är avstängd.</p>
+    </div>
+    <%= render "shared/device", device: :go, id: "go-parts", label: "skyBlip Go med pekytan, knappen, RESET, lysdioderna och USB-C-porten markerade", marks: { pad: t("devices.pad"), button: t("devices.button"), reset: t("devices.reset"), lights: t("devices.lights"), usb: t("devices.usb") } %>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Handgrepp</th><th>Vad det gör</th></tr></thead>
+      <tbody>
+        <tr><th>Tryck lätt på pekytan</th><td>Öppnar nästa sida. Vid en förfrågan nekar den: skärmens CANCEL-val.</td></tr>
+        <tr><th>Håll fingret på pekytan, 1&nbsp;s</th><td>Tystar ett aktivt larm. Utan larm återgår den till radarn.</td></tr>
+        <tr><th>Tryck på knappen</th><td>Med <span class="mono">POWER BUTTON</span> (standard) slås Go på vid radarsidan om den är avstängd. På en sida öppnas dess meny. I en meny ändras det valda värdet. Vid en förfrågan godkänns den.</td></tr>
+        <tr><th>Håll knappen intryckt, 2&nbsp;s</th><td>Stänger av. Logotypen stannar kvar på skärmen.</td></tr>
+        <tr><th>Samma hållning, med fingret på pekytan</th><td>Stänger av med tom skärm, för förvaring. En bild som lämnas hela vintern ger en skugga.</td></tr>
+        <tr><th>Håll knappen intryckt och koppla in laddaren</th><td>Med <span class="mono">POWER BUTTON</span> (standard) startar enheten och laddar. Att bara koppla in den laddar och lämnar den avstängd.</td></tr>
+        <tr><th><span class="mono">POWER CABLE</span></th><td>Luftfartygets ström slår på Go. På marken stänger Go av sig efter fem minuter utan USB-ström. Tryck på <span class="mono">RESET</span>, inte knappen, för att starta utan flygplansström. Se <%= link_to_page "power", label: "hur kabelläget fungerar", anchor: "cable-mode" %>.</td></tr>
+        <tr><th>Tryck på RESET</th><td>Startar om Go.</td></tr>
+        <tr><th>Tryck på RESET två gånger inom en halv sekund</th><td>Öppnar TECHOBOOT, en USB-enhet för installation av skyBlip. Briefing ber bara om detta om den inte kan starta om Go själv.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="light">Läs av färgen <span class="highlight">och rytmen</span>.</h3>
+      <p>skyBlips lysdiod blinkar för att spara batteri. Din position är känd när satellitmottagaren vet var du är.</p>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Lysdiod</th><th>Betydelse</th></tr></thead>
+      <tbody>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Grön, var 3:e&nbsp;s</th><td>Igång, med position.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Blå, var 3:e&nbsp;s</th><td>Igång, ingen position ännu.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Två korta blink var 3:e&nbsp;s</th><td>En diagnostikinspelning startad från Briefing pågår. Färgen visar fortfarande positionsstatus.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Röd, snabbt flimmer</th><td>Ett trafiklarm är aktivt.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Röd, var 3:e&nbsp;s</th><td>Låg batterinivå.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Röd, var 600&nbsp;ms</th><td>Kritiskt låg batterinivå. Landa och ladda.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Tre röda blink var 3:e&nbsp;s</th><td>I kabelläge försvann USB-strömmen på marken. Go stänger av sig inom fem minuter om inte strömmen kommer tillbaka.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> En grön puls, 400&nbsp;ms</th><td>Precis påslagen. På skyBlip Go+ känner du den också.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Tre korta röda pulser</th><td>Stänger av. På Go+ känner du även dessa.</td></tr>
+        <tr><th>Släckt</th><td>Avstängd.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Laddarens separata röda lysdiod lyser med fast sken under laddning och slocknar när batteriet är fullt. Den blinkar om batteriet saknas eller är felaktigt.</p>
+</section>
+
+<section id="type" class="band band--tint">
+  <h2 class="section-title">Välj din luftfartygstyp</h2>
+  <p>Välj luftfartygstyp och anropssignal under installationen, eller ställ in dem senare. I <%= link_to "Briefing", briefing_root_path %> öppnar du sidan för din Go och redigerar luftfartyget under Luftfartyg. På Go trycker du på knappen från radarn, trycker på pekytan till <code>AIRCRAFT</code> och trycker igen, och trycker sedan <code>EDIT</code> på luftfartyget markerat med en stjärna. <code>TYPE</code> ställer in luftfartygstypen. <code>CALLSIGN</code> ställer in <%= link_to_page "controls", label: "din anropssignal", anchor: "callsign" %>.</p>
+  <p>Anropssignalen är vad andra piloter ser bredvid din symbol, så använd det namn de hör på radion: registreringen för de flesta luftfartyg, radioanropssignalen F-J... snarare än identifieringsnumret för ett franskt ultralätt flygplan, och tävlingsnumret för ett segelflygplan som flygs med sådant. För skärmflygare eller hängglidare väljer du ett kort namn eller inget alls. En ny skärm kräver ingen ny post.</p>
+  <p>Om du flyger fler än ett luftfartyg lägger du till varje. Go sparar upp till 8 och <%= link_to_page "controls", label: "växlar mellan dem med några knapptryck", anchor: "aircraft" %>.</p>
+  <div class="table-scroll">
+    <table class="compare">
+      <thead><tr><th scope="col">Namn i Briefing</th><th scope="col">Namn på Go</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Lätt flygplan</th><td><code>LIGHT</code></td></tr>
+        <tr><th scope="row">Tungt luftfartyg</th><td><code>HEAVY</code></td></tr>
+        <tr><th scope="row">Lätt helikopter</th><td><code>LIGHT HELI</code></td></tr>
+        <tr><th scope="row">Tung helikopter</th><td><code>HEAVY HELI</code></td></tr>
+        <tr><th scope="row">Segelflygplan</th><td><code>GLIDER</code></td></tr>
+        <tr><th scope="row">Ballong</th><td><code>BALLOON</code></td></tr>
+        <tr><th scope="row">Ultralätt</th><td><code>MICROLIGHT</code></td></tr>
+        <tr><th scope="row">Skärmflygare</th><td><code>PARAGLIDER</code></td></tr>
+        <tr><th scope="row">Fallskärmshoppare</th><td><code>SKYDIVER</code></td></tr>
+        <tr><th scope="row">VTOL</th><td><code>VTOL</code></td></tr>
+        <tr><th scope="row">Autogiro</th><td><code>GYROCOPTER</code></td></tr>
+        <tr><th scope="row">Hängglidare</th><td><code>HANG GLIDER</code></td></tr>
+        <tr><th scope="row">Paramotor</th><td><code>PARAMOTOR</code></td></tr>
+        <tr><th scope="row">Okänd</th><td><code>UNKNOWN</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <h2 class="section-title">Innan du ger dig av</h2>
+  <p>Slå på Go utomhus och vänta tills skyBlips lysdiod blinkar grönt. Då vet Go sin position. <%= link_to_page "radar", label: "Lär dig läsa radarn" %> och <%= link_to_page "phone", label: "anslut din navigeringsapp" %> om du använder en. Läs <%= link_to_page "power", label: "strömguiden" %> för laddning och förvaring.</p>
+</section>
+
+<section class="band band--tint">
+  <h2 class="section-title">Efter flygningen</h2>
+  <p>Håll knappen intryckt i två sekunder för att stänga av Go, och ladda sedan via USB-C. Logotypen stannar kvar på skärmen. Om du ska förvara Go i flera veckor eller över vintern lägger du i stället ett finger på pekytan och håller knappen intryckt i två sekunder: då stänger Go av sig med tom skärm. En bild som lämnas så länge lämnar en bestående skugga. Se <%= link_to_page "power", label: "guiden för laddning och förvaring" %>.</p>
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

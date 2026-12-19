@@ -1,0 +1,33 @@
+---
+title: "Wypróbuj radar skyBlip w przeglądarce"
+nav_title: Wypróbuj
+slug: wyprobuj
+share_image: radar
+description: "Wypróbuj radar skyBlip w symulatorze. Wyszukaj statek powietrzny, prześledź jego tor lotu i porównaj Go z zestawem Tango i ruchem ADS-B."
+updated_on: "2026-11-18"
+---
+
+<% content_for :stylesheets, area_stylesheet_link_tags("simulator") %>
+
+<header class="page-hero page-hero--compact">
+  <h1>Przejmij stery w symulatorze</h1>
+  <p class="page-hero-subtitle">Zacznij od samego Go. Odszukaj statek powietrzny na radarze. Jeśli jest w prawym górnym rogu, spójrz przed siebie i w prawo.</p>
+</header>
+
+<section id="simulator">
+  <%= render "shared/simulator_loader" %>
+</section>
+
+<section id="exercise" class="band band--tint">
+  <h2 class="section-title">Odczytaj symbol i prześledź jego linię</h2>
+  <p>Grot pokazuje, czy statek powietrzny leci nad Tobą, czy pod Tobą. Jeśli jest w przybliżeniu na Twojej wysokości, zobaczysz romb. Linia wskazuje, gdzie znajdzie się za minutę, jeśli utrzyma obecny kierunek lotu. Gdy sektor zacznie migać, wypatruj ruchu w tamtym kierunku.</p>
+  <p><%= link_to_page "radar", label: "Zobacz symbole radaru", anchor: "shapes" %></p>
+</section>
+
+<section id="compare" class="band">
+  <h2 class="section-title">Porównaj samo Go z zestawem Tango</h2>
+  <p>Z samym Go widzisz pobliski ruch ADS-L i FLARM.</p>
+  <p>Zaznacz &bdquo;Z Bravo (skyBlip Tango)&rdquo;. Symulator uruchomi się ponownie z Go sparowanym z Bravo. Pobliski ruch to nadal ADS-L i FLARM. Bravo dodaje statki powietrzne nadające swoją pozycję w ADS-B. W tym scenariuszu pojawiają się one w odległości od 8 do 30&nbsp;km.</p>
+  <p>Spójrz na obwódkę wokół okręgu radaru. Pokazuje ona kierunek ruchu znajdującego się poza okręgiem.</p>
+  <p class="signature"><%= link_to_page "buy", label: "Wybierz urządzenie", class: "button button--primary" %></p>
+</section>

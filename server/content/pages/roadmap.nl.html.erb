@@ -1,0 +1,31 @@
+---
+title: "Wat gepland is voor skyBlip Panel en skyPost"
+nav_title: Geplande projecten
+slug: geplande-projecten
+description: "skyBlip Panel toont straks verkeer op een cockpitdisplay. skyPost-stations sturen verkeer, Remote ID en weer rond een vliegveld door."
+updated_on: "2026-12-06"
+---
+
+<header class="page-hero">
+  <h1>Twee projecten voor de cockpit en de grond</h1>
+  <p class="page-hero-subtitle">We ontwerpen skyBlip Panel en verfijnen de skyPost-stations samen met hun eerste gebruikers. Ze zijn nog niet te koop.</p>
+</header>
+
+<section id="on-board" class="band band--tint">
+  <h2 class="section-title">In de cockpit: verkeer tonen op het boordscherm</h2>
+  <p>skyBlip Panel wordt achter het instrumentenpaneel gemonteerd. Het draait op boordspanning en heeft geen eigen scherm. Het zendt je positie uit en ontvangt verkeer in ADS-L, de Europese standaard voor het delen van posities via radio. Verkeer verschijnt op een cockpitdisplay zoals een Garmin G3X of Dynon SkyView. Panel stuurt verkeer door via een seriële kabel, Bluetooth of wifi.</p>
+  <p>Panel gebruikt een LilyGO T-Beam Supreme-printplaat en een MAX3232 RS-232-adapter.</p>
+  <figure class="shot shot--photo">
+    <%= pages_image_tag "skyblip-panel-board.avif", alt: "De printplaat van skyBlip Panel in zijn behuizing, met antenne." %>
+  </figure>
+</section>
+
+<section id="on-the-ground" class="band">
+  <h2 class="section-title">Op de grond: verkeer en weer rond een vliegveld doorgeven</h2>
+  <p>We verfijnen de skyPost-stations samen met hun eerste gebruikers. Een skyPost-station ontvangt ADS-B en de Remote ID die drones en modelvliegtuigen uitzenden. Het voegt verkeer van het Open Glider Network (OGN) en het vliegveldweer toe: de hoogtemeterinstelling (QNH), de laatste weerwaarneming (METAR) en de verwachting (TAF). Het zendt dit alles via ADS-L door naar skyBlip Go-apparaten binnen bereik.</p>
+  <h3 id="helio">skyPost Helio</h3>
+  <p>Helio wordt in een weerbestendige behuizing aan een mast gemonteerd. Het draait op zonne-energie en ontvangt ADS-B, ADS-L en FLARM, een systeem voor het delen van posities dat veel wordt gebruikt in de zweefvliegerij. Het gebruikt een LilyGO T-Beam Supreme-printplaat, een Ebyte E80-900MBL-ontvanger en een LilyGO T-Solar-set.</p>
+  <h3 id="bridge">skyPost Bridge</h3>
+  <p>Bridge werkt naast bestaande OGN-, PiAware- of adsb.lol-stations. Het stuurt het verkeer dat ze al ontvangen door in ADS-L, zonder hun gegevensstromen te veranderen. Het gebruikt een LilyGO T-Beam Supreme-printplaat.</p>
+  <p><%= link_to_page "buy", label: "Bekijk de hardware die je vandaag kunt gebruiken" %> · <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", id: "bravo" %> · <%= link_to_page "skyblip-tango", label: "skyBlip Tango", id: "tango" %></p>
+</section>

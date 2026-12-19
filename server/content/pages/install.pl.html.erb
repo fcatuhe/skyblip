@@ -1,0 +1,64 @@
+---
+title: "Zainstaluj skyBlip przez przeglądarkę"
+nav_title: Instalacja
+slug: instalacja
+description: "Zainstaluj skyBlip na Go lub Bravo. Potrzebujesz komputera z Chrome lub Edge i kabla USB-C. Połączysz się przez Bluetooth z komputera lub Androida."
+updated_on: "2026-11-25"
+---
+
+<header class="page-hero">
+  <h1>Zainstaluj skyBlip przez przeglądarkę</h1>
+  <p class="page-hero-subtitle">Komputer, Chrome lub Edge, kabel USB-C. Bluetooth w komputerze albo telefon z Androidem.</p>
+</header>
+
+<section id="steps" class="band band--tint">
+  <h2 class="section-title">Cztery kroki</h2>
+  <div class="install-steps">
+    <ol class="steps-grid steps-grid--sequence">
+      <li>
+        <h3>Podłącz</h3>
+        <p>Urządzenie kablem USB-C do komputera.</p>
+      </li>
+      <li>
+        <h3>Zainstaluj</h3>
+        <p>Kliknij Zainstaluj w Briefing.</p>
+      </li>
+      <li>
+        <h3>Połącz</h3>
+        <p>Przez Bluetooth z komputera lub z telefonu z Androidem i Chrome.</p>
+      </li>
+      <li>
+        <h3>Leć</h3>
+        <p><%= link_to_page "guides", label: "Poradnik pierwszych kroków" %> pokaże Ci wszystko, co najważniejsze.</p>
+      </li>
+    </ol>
+    <p class="install-start"><%= link_to "Zainstaluj w Briefing", briefing_setup_path(locale: I18n.locale), class: "button button--primary" %></p>
+  </div>
+</section>
+
+<section id="connected" class="band">
+  <h2 class="section-title">Warto wiedzieć</h2>
+  <p>Nowy Go aktywujesz w Briefing, bez zakładania konta. Bravo nie wymaga aktywacji.</p>
+  <p>Twój komputer nie ma Bluetooth? Zainstaluj oprogramowanie przez USB, a następnie zeskanuj kod telefonem z Androidem i otwórz link w Chrome, aby dokończyć konfigurację. Na telefonie nowy Go poprosi o jednokrotne naciśnięcie przycisku w celu aktywacji.</p>
+  <p>W przypadku zestawu Tango zainstaluj oba urządzenia, a potem sparuj je w <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
+  <p>Masz już skyBlip? <%= link_to "Połącz je w Briefing", briefing_root_path(locale: I18n.locale) %>, aby zmienić ustawienia lub zaktualizować oprogramowanie.</p>
+</section>
+
+<section id="si-quelque-chose-bloque" class="band band--tint">
+  <div class="troubleshooting">
+    <h2>Jeśli coś nie działa</h2>
+    <h3 id="not-found">Urządzenie nie pojawia się na liście</h3>
+    <p>Włącz je i wypróbuj kabel USB-C przesyłający dane. Do instalacji krok po kroku przez USB użyj Chrome lub Edge na komputerze. Jeśli nie możesz ich użyć, skopiuj oprogramowanie ręcznie.</p>
+    <h3 id="no-bluetooth">Komputer nie ma Bluetooth</h3>
+    <p>Najpierw zainstaluj przez USB. Potem zeskanuj kod aparatem telefonu z Androidem i otwórz link w Chrome. Bez aparatu otwórz skyblip.eu/setup w Chrome na tym telefonie i wybierz opcję połączenia. Możesz też podłączyć do komputera adapter Bluetooth na USB i połączyć się z niego. iPhone nie potrafi połączyć się z urządzeniem w Briefing.</p>
+    <h3 id="manual">Zainstaluj oprogramowanie ręcznie</h3>
+    <p>Pobierz plik <code>.uf2</code> dla swojego urządzenia ze <%= link_to "strony wydań skyBlip", "#{Rails.configuration.x.repository_url}/releases/latest" %>.</p>
+    <ul>
+      <li><strong>Go lub Go+:</strong> Podłącz urządzenie i szybko naciśnij dwukrotnie RESET. Znajduje się u góry po lewej stronie. Skopiuj plik Go na dysk <strong>TECHOBOOT</strong>. W przypadku nowego Go <%= link_to "aktywuj go przez Bluetooth", briefing_activation_path(locale: I18n.locale) %> w Chrome lub Edge na komputerze albo Androidzie i potwierdź żądanie na ekranie Go.</li>
+      <li><strong>Bravo:</strong> Odłącz urządzenie. Przytrzymaj jego przycisk podczas ponownego podłączania i puść, gdy dioda zaświeci na biało. Skopiuj plik skyBlip Bravo na dysk <strong>X1</strong>.</li>
+    </ul>
+    <h3 id="transponder">Własny transponder pojawia się jako inny ruch</h3>
+    <p>Na ziemi przestaw transponder w tryb ALT. Bravo potrafi zasugerować jego adres dla Mode S lub ADS-B. Sprawdź w Briefing przy samym Bravo albo na ekranie Go w zestawie Tango. Przed zaakceptowaniem upewnij się, że to Twój statek powietrzny. Jeśli znasz już adres, wpisz go w polu adresu ADS-B. Jeśli nie masz transpondera, zostaw pole puste.</p>
+    <p>Nadal masz problem? Napisz do nas na <%= mail_to Rails.configuration.x.contact_email %> lub na <%= link_to "GitHub", "#{Rails.configuration.x.repository_url}/issues" %>.</p>
+  </div>
+</section>

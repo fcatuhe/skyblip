@@ -1,0 +1,138 @@
+---
+title: "skyBlip en je eigen transponder, FLARM of ADS-L"
+nav_title: Je eigen vliegtuig
+slug: blog/eigen-vliegtuig
+description: "Een apparaat in je eigen cockpit is het dichtstbijzijnde verkeer. Hoe een Tango je transponder verbergt, wat een FLARM doet en hoe formatie verschilt."
+published_on: "2026-11-25"
+parent: blog
+updated_on: "2026-11-25"
+card_screen: pages/skyblip-go/aircraft-proposal.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 november 2026</p>
+  <h1>Wanneer de Go zijn eigen luchtvaartuig hoort</h1>
+  <p class="lede">Eén druk op de grond vertelt een Tango welke transponder van jou is, zodat hij niet als verkeer verschijnt. Stap je over in een ander clubtoestel, dan biedt de Go aan om dat toestel op te slaan. Geen profielen nodig. Op Pilot und Flugzeug vroeg Frank of dit ook een ingebouwde FLARM kan verbergen. Dat gebeurt al als die FLARM het ICAO-adres van het vliegtuig uitzendt. Een FLARM met zijn eigen ID vraagt een ander antwoord.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Waarom het telt</h2>
+  <h3>Je eigen toestel kan als verkeer terugkomen.</h3>
+  <p>De Go is ons zakformaat ADS-L-apparaat met scherm. Hij zendt ADS-L uit en ontvangt ADS-L en FLARM. Koppel hem met Bravo, onze 1090&nbsp;MHz ADS-B-ontvanger zonder zender, en samen vormen ze een Tango.</p>
+  <p>De Go waarschuwt voor luchtvaartuigen binnen 3&nbsp;km horizontaal en 300&nbsp;m verticaal. Bravo hoort jouw transponder in dezelfde cockpit luider dan elke andere. Ook een OGN- of skyPost-grondstation kan je eigen positie weer naar je terugsturen. Weet de Go niet welk adres van jou is, dan kan je eigen vliegtuig op de radar verschijnen en in de lucht een alarm afgeven.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Op de grond</h2>
+  <div class="feature">
+    <div>
+      <h3>Bravo vindt je transponder. Jij bevestigt het.</h3>
+      <p>Zet de transponder op <span class="mono">ALT</span>. Op <span class="mono">STBY</span> zendt hij niets uit. Op de grond herkent Bravo een transponder waarvan het signaal blijvend veel sterker is dan alle andere. Hij levert het adres en, uit de ADS-B-identificatie, de registratie en het vliegtuigtype. Bij Mode&nbsp;S zonder ADS-B Out levert hij alleen het adres.</p>
+      <p>Druk op de radarpagina op de knop om de instellingen te openen, kies <span class="mono">AIRCRAFT</span> en druk op <span class="mono">EDIT</span> bij het actieve toestel, gemarkeerd met een ster. Het bovenste blok toont wat Bravo hoort. De regels eronder tonen de opgeslagen instellingen van de Go. Controleer de registratie, op drievoudige hoogte weergegeven, en druk op <span class="mono">ADD</span> om type, roepnaam en adres samen als nieuw vliegtuig op te slaan en te gebruiken.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-proposal.png", alt: "De regels van D-EABC: een zwart blok met LIGHT, D-EFLY op drievoudige hoogte en ADS-B 3C4A21, boven de regels TYPE LIGHT, CALLSIGN D-EABC en ADS-B 3C6586, met de knoppen ADD en NEXT" %>
+      <figcaption>Bravo hoort D-EFLY. De Go staat nog op D-EABC.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Wat één druk verandert</h2>
+  <h3>Het opgeslagen adres is geen verkeer meer.</h3>
+  <ul>
+    <li><strong>De Go verbergt dat adres overal.</strong> Het verschijnt niet op de radar, geeft geen alarm en komt niet in de lijst nabij verkeer. Dat geldt voor meldingen van Bravo, grondstations en elke FLARM- of ADS-L-eenheid die hetzelfde ICAO-adres uitzendt.</li>
+    <li><strong>De Go gebruikt dat adres voor zijn eigen ADS-L-uitzendingen.</strong> Dit volgt ADS-L 4 SRD-860 F.2.3. Een ontvanger die zowel je ADS-B als je ADS-L hoort, toont zo één luchtvaartuig in plaats van twee.</li>
+    <li><strong>Bravo slaat het adres ook op.</strong> Hij blijft je transponder wegfilteren als de verbinding met de Go wegvalt.</li>
+    <li><strong>De Go voorkomt tegenstrijdige instellingen.</strong> Zolang Bravo je transponder herkent, weigert de Go een ander adres dat je op de regel <span class="mono">ADS-B</span> invult, zoals F.2.3 eist. Het adres wissen vereist een tweede druk op een scherm met <span class="mono">YOUR TRANSPONDER SHOWS AS TRAFFIC</span>.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">De Go meenemen naar een ander toestel</h2>
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Het volgende toestel krijgt een nieuw voorstel, geen profiel.</h3>
+      <p>Herkent Bravo een andere transponder dan het opgeslagen adres, dan verschijnt één keer per inschakeling een melding over welke pagina ook openstaat. Hier vloog de Go het laatst in D-EABC en zit hij nu in D-EFLY.</p>
+      <p>Druk op <span class="mono">ADD</span> om D-EFLY als nieuw toestel op te slaan en ermee te vliegen. Kent de Go D-EFLY al, dan biedt de melding in plaats daarvan <span class="mono">USE</span> aan. Tik op het vlak om de melding te sluiten zonder iets te wijzigen. Ze sluit ook vanzelf zonder op te slaan na 30&nbsp;seconden, of zodra Bravo de transponder niet meer herkent, onder meer bij de start.</p>
+      <p>Zonder Bravo vul je het ICAO-adres van het toestel in op de regel <span class="mono">ADS-B</span>. Dat is het zescijferige hexadecimale 24-bits adres dat door het registratieland is toegekend.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-notice.png", alt: "De melding BRAVO HEARS: LIGHT, D-EFLY op drievoudige hoogte en ADS-B 3C4A21, een aftelteller CANCELS IN 25 S en de knoppen ADD en CLOSE" %>
+      <figcaption>Bevestig D-EFLY met één druk.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">In de lucht</h2>
+  <div class="feature">
+    <div>
+      <h3>Bravo herkent je transponder alleen op de grond.</h3>
+      <p>In de lucht kan een formatiegenoot op 10&nbsp;m net zo hard binnenkomen als je eigen transponder. Dat adres aanzien voor het jouwe zou je wingman verbergen. Het menu toont daarom <span class="mono">IN FLIGHT</span> en <span class="mono">BRAVO FINDS IT ON THE GROUND</span>, zonder <span class="mono">SET</span>.</p>
+      <p>Controleer en sla het adres dus op de grond op voordat je in een ander toestel vertrekt.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-in-flight.png", alt: "De regels van het actieve toestel in de lucht: het blok toont IN FLIGHT, BRAVO FINDS IT ON THE GROUND, boven de regels TYPE, CALLSIGN en ADS-B, met alleen de knop NEXT" %>
+      <figcaption>In de lucht biedt het menu geen adres aan om op te slaan.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Formatievliegen</h2>
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Toestellen die met je meevliegen worden aan hun beweging herkend.</h3>
+      <p>Formatie is een apart filter, dat alleen in de lucht werkt. Een luchtvaartuig binnen 1.000&nbsp;m horizontaal en 100&nbsp;m verticaal wordt formatielid wanneer zijn positie ten opzichte van jou 6&nbsp;seconden lang binnen 60&nbsp;m horizontaal en 30&nbsp;m verticaal blijft. Een toestel dat samen met jou opstijgt, begint stil als aansluitend lid.</p>
+      <p>Leden veroorzaken geen meldingen. In plaats van hun losse symbolen tekent de radar een vierkant rond dat van jou en telt de leden per kwadrant. De teller <span class="mono">TRAFFIC</span> laat ze buiten beschouwing. De pagina nabij verkeer vermeldt ze nog wel.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "formation.png", alt: "De radar met drie toestellen rond de ring en in het midden een vierkant rond het eigen symbool met het cijfer 1 rechtsonder. TRAFFIC toont 3" %>
+      <figcaption>Het vierkant telt een wingman op 60&nbsp;m rechts van de vleugel.</figcaption>
+    </figure>
+  </div>
+  <p>Het onderscheid is belangrijk:</p>
+  <ul>
+    <li><strong>Je eigen vliegtuig wordt herkend aan zijn opgeslagen adres.</strong> De Go sluit het uit van verkeer zolang dat adres is opgeslagen.</li>
+    <li><strong>Formatielidmaatschap wordt in de lucht steeds opnieuw bepaald.</strong> Leden blijven zichtbaar via het vierkant en de lijst nabij verkeer.</li>
+    <li><strong>Een lid dat in twee opeenvolgende meldingen met 3&nbsp;m/s of meer nadert, wordt opnieuw op alarmen beoordeeld.</strong> Het opgeslagen adres van je eigen vliegtuig blijft uitgesloten.</li>
+    <li><strong>Formatie vereist de hoogte van het andere toestel.</strong> Ze eindigt wanneer je landt.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">FLARM en ADS-L aan boord, vandaag</h2>
+  <h3>Het ICAO-adres van het toestel is al gedekt.</h3>
+  <p>Het filter kijkt naar het adres, niet naar welke radio het ontving. Een FLARM die het ICAO-adres van het vliegtuig uitzendt, verdwijnt zodra de Go dat adres opslaat. Dat geldt ook voor een ADS-L-eenheid die het uitzendt. Een Tango kan dus zowel de transponder als een FLARM met hetzelfde ICAO-adres verbergen. Een Go zonder Bravo verbergt de FLARM ook zodra je het adres invoert.</p>
+  <p>Een FLARM die zijn eigen FLARM-ID uitzendt, heeft vandaag geen adresfilter. Op de grond blijft hij stil omdat de Go daar geen verkeerswaarschuwingen geeft. Stijgen jullie samen op, dan sluit hij aan als formatielid. Maar schakel je de Go in de lucht in, dan kan hij voor die FLARM waarschuwen tot de onderlinge positie 6&nbsp;seconden stabiel blijft. Formatiedetectie is niet hetzelfde als een adres opslaan om uit te sluiten.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wat hierna komt</h2>
+  <h3>Dezelfde bevestiging op de grond aanbieden voor FLARM en ADS-L.</h3>
+  <p>Franks suggestie is goed: laat de Go een FLARM- of ADS-L-apparaat aan boord voorstellen, net zoals Bravo nu de transponder voorstelt, en laat de vlieger het bevestigen. We hebben dat nog niet gebouwd en hebben nog geen datum om aan te kondigen. Bedankt voor het aankaarten, Frank.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot;
+      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, ED Decision 2022/024/R, Issue 2, F.2.3.
+      <span class="support">Het ICAO-adres dat een luchtvaartuig met transponder uitzendt en de tegenstrijdige instellingen die een apparaat moet weigeren.</span>
+    </li>
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, november 2026.
+      <span class="support">De vraag van Frank die dit artikel beantwoordt.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

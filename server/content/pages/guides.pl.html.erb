@@ -1,0 +1,115 @@
+---
+title: "Poradniki i pierwsze kroki dla skyBlip Go i Bravo"
+nav_title: Poradniki
+slug: poradniki
+description: "Zainstaluj skyBlip na Go lub Bravo. Poznaj obsługę, znaczenie diod i sprawdź ustawienia przed pierwszym lotem."
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<header class="page-hero">
+  <h1>Znajdź właściwy poradnik dla swojego Go lub Bravo</h1>
+  <p class="page-hero-subtitle">Masz już urządzenie? <%= link_to_page "install", label: "Zainstaluj skyBlip" %>. Jeśli Briefing potwierdza, że Twój Go lub Bravo jest gotowy, otwórz poradnik pierwszych kroków.</p>
+</header>
+
+<section id="install" class="band">
+  <h2 class="section-title">Zainstaluj oprogramowanie i zamontuj urządzenie</h2>
+  <div class="guide-cards">
+    <article>
+      <%= content_image_tag "pages/guides/briefing-setup.avif", alt: "Strona konfiguracji Briefing: trzy kroki, Zainstaluj, Połącz i Twój statek powietrzny oraz jeden przycisk Zainstaluj", class: "guide-screenshot" %>
+      <h3><%= link_to_page "install", label_type: :nav %></h3>
+      <p>Zainstaluj skyBlip na swoim Go lub Bravo prosto z przeglądarki. Przy każdym uruchomieniu Go sprawdza radio, GPS i barometr. Bez nich nie startuje.</p>
+    </article>
+    <article>
+      <%= content_image_tag "pages/mount/go-plus-clamp.avif", alt: "skyBlip Go+ na białym LilyGO T-Echo Plus obok klamry z pomarańczowym uchwytem mocującej go na osłonie tablicy przyrządów", class: "guide-photo" %>
+      <h3><%= link_to_page "mount", label_type: :nav %></h3>
+      <p>Zatrzaśnij Go lub Go+ na przegubie kulowym przypiętym do osłony tablicy i ustaw antenę. Sprawdź przetestowane uchwyty i zobacz, jak zawiesić Bravo na smyczy.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <h2 class="section-title">Zacznij od swojego urządzenia</h2>
+  <div class="guide-cards">
+    <article>
+      <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go z anteną i radarem ruchu na ekranie e-papierowym", class: "guide-photo" %>
+      <h3><%= link_to_page "go-first-steps", label_type: :nav %></h3>
+      <p>Włącz Go, poznaj jego radar i skonfiguruj statek powietrzny, którym latasz.</p>
+    </article>
+    <article>
+      <%= content_image_tag "pages/skyblip-bravo/seeed-x1.avif", alt: "skyBlip Bravo na Seeed SenseCAP MeshTracker X1, czarna obudowa z jednym okrągłym przyciskiem", class: "guide-photo photo-x1" %>
+      <h3><%= link_to_page "bravo-first-steps", label_type: :nav %></h3>
+      <p>Poznaj przycisk i diodę. Obserwuj ruch w aplikacji nawigacyjnej lub na sparowanym Go.</p>
+    </article>
+  </div>
+  <p class="signature">W przypadku Tango otwórz oba poradniki. Go wyświetla ruch, a Bravo poszerza to, co Go odbiera.</p>
+</section>
+
+<section class="band">
+  <h2 class="section-title">W locie</h2>
+  <div class="guide-cards">
+    <article>
+      <%= screen_image_tag "far-all.png", alt: "Ekran radaru w trybie PLOT ALL, ruch w okręgu i na pasie wokół niego" %>
+      <h3><%= link_to_page "radar" %></h3>
+      <p>Radar utrzymuje Twój kierunek lotu u góry i pokazuje przewidywaną trasę każdego statku na następną minutę. Alarm wskazuje, dokąd spojrzeć, a lista pokazuje pobliskie statki.</p>
+    </article>
+    <article>
+      <%= screen_image_tag "sixpack.png", alt: "Ekran sześciu przyrządów" %>
+      <h3><%= link_to_page "instruments" %></h3>
+      <p>Sześć wskaźników pokazuje dane z GPS i barometru jako dodatek. Poziom lotu z barometru znajduje się nad środkowym przyrządem. W Go+ przeciążeniomierz zapisuje maksymalne przeciążenia lotu.</p>
+    </article>
+    <article>
+      <%= screen_image_tag "astern-all.png", alt: "Ekran radaru w trybie PLOT ALL z grupą statków powietrznych za Tobą" %>
+      <h3><%= link_to_page "displays" %></h3>
+      <p>Zobacz każdy ekran, każde menu i każdy komunikat na urządzeniu wraz z porównaniem obu trybów radaru.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <h2 class="section-title">Na ziemi</h2>
+  <div class="guide-cards">
+    <article>
+      <%= screen_image_tag "menu-radar.png", alt: "Menu ustawień" %>
+      <h3><%= link_to_page "controls" %></h3>
+      <p>Dwa elementy sterujące, pole dotykowe i przycisk, pozwalają zmieniać ustawienia w menu radaru, przełączać statki powietrzne, wpisywać znak wywoławczy i otwierać ekrany diagnostyczne.</p>
+    </article>
+    <article>
+      <%= screen_image_tag "off-flat-battery.png", alt: "Ekran urządzenia wyłączonego z powodu pustego akumulatora" %>
+      <h3><%= link_to_page "power" %></h3>
+      <p>Rozpoznaj ekran wyłączonego Go oraz ostrzeżenia o wyczerpywaniu akumulatora. Sprawdź też, na co Go czeka na płycie postojowej.</p>
+    </article>
+    <article>
+      <%= screen_image_tag "confirm.png", alt: "Ekran prośby o autoryzację" %>
+      <h3><%= link_to_page "phone", label_type: :nav %></h3>
+      <p>Oglądaj ruch w swojej aplikacji nawigacyjnej. Używaj Briefing do zmiany ustawień i aktualizacji skyBlip.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band">
+  <h2 class="section-title">Jak to działa</h2>
+  <div class="guide-cards">
+    <article>
+      <%= render "shared/second", compact: true %>
+      <h3><%= link_to_page "radio" %></h3>
+      <p>Jeden układ radiowy dzieli każdą sekundę na cztery szczeliny czasowe. W jednej szczelinie odbiera sygnały z dwóch systemów.</p>
+    </article>
+    <article>
+      <%= render "shared/cycle", compact: true %>
+      <h3><%= link_to_page "timing" %></h3>
+      <p>Numer seryjny wyznacza, które sekundy są używane w 20-sekundowym cyklu. Kanał zależy od parzystości sekundy, a losowanie co sekundę wybiera milisekundę.</p>
+    </article>
+    <article>
+      <%= render "shared/flight_state", compact: true %>
+      <h3><%= link_to_page "gps" %></h3>
+      <p>Pozycja musi się ustabilizować i dotrzeć przed 450&nbsp;ms. Impuls wyznacza początek każdej sekundy. Go rozpoznaje stan lotu wyłącznie z prędkości względem ziemi.</p>
+    </article>
+    <article>
+      <%= render "shared/advisory_ring", compact: true %>
+      <h3><%= link_to_page "traffic" %></h3>
+      <p>Go wydaje ostrzeżenia ruchowe w strefie 3&nbsp;km i 300&nbsp;m. Na ziemi nie alarmuje i usuwa cel po sześciu brakujących raportach. Poradnik omawia również lot w szyku.</p>
+    </article>
+  </div>
+  <p class="signature">Masz jeszcze pytania? Zobacz nasze odpowiedzi na pytania pilotów z forów i porównanie z innymi systemami na stronie <%= link_to_page "blog", label_type: :nav %>.</p>
+</section>

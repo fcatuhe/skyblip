@@ -1,0 +1,275 @@
+---
+title: "Go: schermen en weergavemodi van de radar"
+nav_title: Schermen
+slug: schermen
+description: "Bekijk alle schermen van skyBlip Go, van verkeer tot diagnose. Vergelijk PLOT ALL en PLOT TO SCALE met dezelfde verkeerssituaties."
+parent: guides
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>De schermen, precies zoals het apparaat ze tekent.</h1>
+  <p class="lede">
+    Elke afbeelding geeft pixel voor pixel de 200&times;200 pixels weer die de
+    <%= link_to_page "skyblip-go", label: "simulator", anchor: "simulator" %>
+    tekent voor de getoonde situatie. Wanneer een scherm op het apparaat verandert, maken we een nieuwe opname.
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="both-ways">De radar, op twee manieren</h2>
+  <p class="lede">
+    <span class="mono">PLOT</span> in het menu <span class="mono">SETUP</span> biedt twee weergavemodi voor de radar. <span class="mono">ALL</span> is de eerste optie en de standaard op een nieuw apparaat. In deze modus wordt de ring kleiner. Elk luchtvaartuig erbuiten verschijnt op de buitenrand, in de juiste peiling. <span class="mono">TO SCALE</span> toont luchtvaartuigen op de schaal van de ring. Toestellen buiten de randen van het scherm worden niet getekend. Deze drie situaties zijn telkens in beide modi vastgelegd met dezelfde firmware.
+  </p>
+
+  <div class="plot" data-controller="plot" data-plot-view-value="both">
+    <p class="plot-choices" data-plot-target="choices" hidden>
+      <button type="button" class="plot-choice" data-plot-target="choice" data-action="plot#show" data-plot-view-param="all">PLOT ALL</button>
+      <button type="button" class="plot-choice" data-plot-target="choice" data-action="plot#show" data-plot-view-param="to-scale">PLOT TO SCALE</button>
+      <button type="button" class="plot-choice" data-plot-target="choice" data-action="plot#show" data-plot-view-param="both">Naast elkaar</button>
+    </p>
+
+    <div class="plot-situation">
+      <h3 id="quiet-sky">Al het verkeer bevindt zich binnen de ring.</h3>
+      <p>
+        Drie luchtvaartuigen binnen vier mijl. Met <span class="mono">ALL</span>
+        staan ze in de kleinere ring en verandert er verder niets. Op schaal is de
+        ring groter.
+      </p>
+      <div class="shots">
+        <figure class="shot plot-all">
+          <%= screen_image_tag "radar.png", alt: "Het radarscherm met PLOT ALL: dezelfde drie luchtvaartuigen in een kleinere ring en niets op de buitenrand" %>
+          <figcaption>PLOT ALL</figcaption>
+        </figure>
+        <figure class="shot plot-to-scale">
+          <%= screen_image_tag "radar-to-scale.png", alt: "Het radarscherm op schaal: drie luchtvaartuigen binnen de ring van vier mijl, elk met een lijn naar zijn positie over één minuut" %>
+          <figcaption>PLOT TO SCALE</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="plot-situation">
+      <h3 id="past-the-ring">Verkeer buiten de ring.</h3>
+      <p>
+        Eén luchtvaartuig nadert op vijf mijl recht vooruit. Een groep van drie vliegt acht mijl schuin vooruit rechts en nog een toestel elf mijl links. Met
+        <span class="mono">ALL</span> verschijnen ze op de buitenrand. De groep deelt één symbool met het cijfer 3. De koerslijn van het naderende vliegtuig komt de ring al binnen en eindigt op zijn voorspelde positie over één minuut. Van deze toestellen verschijnt op schaal alleen het vliegtuig recht vooruit op het scherm.
+      </p>
+      <div class="shots">
+        <figure class="shot plot-all">
+          <%= screen_image_tag "far-all.png", alt: "Het radarscherm met PLOT ALL: op de buitenrand een vliegtuig recht vooruit waarvan de koerslijn de ring binnengaat, één symbool met 3 rechtsboven en één toestel links" %>
+          <figcaption>PLOT ALL</figcaption>
+        </figure>
+        <figure class="shot plot-to-scale">
+          <%= screen_image_tag "far-to-scale.png", alt: "Het radarscherm op schaal: het toestel in de ring en nog één helemaal boven aan het scherm. De groep en het toestel links worden niet getekend" %>
+          <figcaption>PLOT TO SCALE</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="plot-situation">
+      <h3 id="astern">Verkeer achter je.</h3>
+      <p>
+        Drie luchtvaartuigen op zes tot acht mijl achter je en één binnen de ring. Met
+        <span class="mono">ALL</span> delen de drie één symbool met het cijfer 3, naast
+        het bereiklabel geplaatst in plaats van eronder verborgen. Op schaal vallen de drie
+        buiten het scherm.
+      </p>
+      <div class="shots">
+        <figure class="shot plot-all">
+          <%= screen_image_tag "astern-all.png", alt: "Het radarscherm met PLOT ALL: hetzelfde toestel in de ring, en onderaan naast het bereiklabel één symbool met 3 voor het verkeer achter je" %>
+          <figcaption>PLOT ALL</figcaption>
+        </figure>
+        <figure class="shot plot-to-scale">
+          <%= screen_image_tag "astern-to-scale.png", alt: "Het radarscherm op schaal: één toestel in de ring linksachter, verder niets" %>
+          <figcaption>PLOT TO SCALE</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <p><%= link_to_page "radar", label: "Lees de symbolen op de buitenrand", anchor: "every-aircraft", class: "cta cta--next" %></p>
+</section>
+
+<section>
+  <h2 class="kicker" id="in-flight">In de vlucht</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "radar.png", alt: "Het radarscherm: drie luchtvaartuigen als ruiten, één boven je, één onder je en één op jouw hoogte en klimmend, elk met een lijn naar zijn positie over één minuut. Je eigen koerslijn is gestippeld met een punt op elk van de komende twee minuten. Ook de ring van vier mijl, de vliegtijd en het aantal ontvangen toestellen staan erop" %>
+      <figcaption>Radar</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= render "shared/alarm_screen" %>
+      <figcaption>Verkeerswaarschuwing</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "nearby.png", alt: "Het scherm Dichtbij: een regel voor de Go met 92% batterij, 9 satellieten en 5 ontvangen toestellen, gevolgd door vijf toestellen met die op jouw hoogte eerst, elk met een letter voor de bron, roepnaam of adres in kleine letters, horizontale afstand en hoogte ten opzichte van jou" %>
+      <figcaption>Dichtbij</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "sixpack.png", alt: "Het scherm met zes instrumenten: grondsnelheid, horizon met FL erboven (037 in grote cijfers, 50 in kleine cijfers), gps-hoogtemeter, bochtaanwijzer met kogel, ware grondkoers en verticale snelheid" %>
+      <figcaption>De zes instrumenten</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "gmeter.png", alt: "Het g-meterscherm: een stip voor verticale en zijdelingse belasting op een grafiek, omgeven door een kader met de piekbelastingen van deze vlucht, met ernaast een balk voor langsbelasting en drie rijen cijfers in tienden van een g" %>
+      <figcaption>G-meter</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "radar", label: "Radar en verkeer", anchor: "heading-up", class: "cta cta--next" %>
+    &nbsp;&middot;&nbsp;
+    <%= link_to_page "instruments", label: "Instrumenten", anchor: "six-pack", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="settings">Instellingen</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "menu-radar.png", alt: "Het instellingenmenu: light, toestel S-BLIP, bereik, alarm en setup, met onderaan de knoptoets CHANGE en de aanraaktoets NEXT" %>
+      <figcaption>Het radarmenu</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "SETUP met de laatste regel geselecteerd: units, plot, Bravo, Mode S en POWER op BUTTON, met de aanraaktoets BACK" %>
+      <figcaption>Het setupmenu</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "De toestellijst: D-EFLY geselecteerd met knoptoets USE, F-JXYZ gemarkeerd met een ster als actief toestel, D-KABC en NEW AIRCRAFT" %>
+      <figcaption>De toestellijst</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "De regels van D-EFLY: BRAVO UNPAIRED, TYPE LIGHT geselecteerd, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 en DELETE" %>
+      <figcaption>Het actieve toestel</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign.png", alt: "Het roepnaamveld: S-BLIP op driedubbele hoogte, een streepje onder het derde teken, met de toetsen NEXT voor de knop en CHANGE voor het aanraakvlak" %>
+      <figcaption>Het roepnaamveld</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign-blank.png", alt: "Het roepnaamveld met een spatie als eerste teken, het streepje eronder en de knoptoets die nu ERASE toont" %>
+      <figcaption>Een spatie als eerste teken</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign-none.png", alt: "De regels van het toestel na de druk, met CALLSIGN geselecteerd op NONE en het toestel nu genoemd NEW" %>
+      <figcaption>Geen roepnaam, één druk later</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "controls", label: "Bediening en menu's", anchor: "two-contacts", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="diagnostics">Diagnose</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "menu-nearby.png", alt: "Het menu van Dichtbij: status, satellieten, radiolog, Bravo-log en zelftest, de vijf op naam te openen schermen" %>
+      <figcaption>Het menu van de lijst Dichtbij</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "status.png", alt: "Het statusscherm: satellietpositiestatus en satellieten, positie, grondkoers, aantal verkeersdoelen, zendstatus, de sensorhub, luchtdruk, de twee hoogtes, snelheid, verticale snelheid en de batterij in volt en procent" %>
+      <figcaption>Status</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "satellites.png", alt: "Het satellietenscherm: één balk per satelliet gegroepeerd per constellatie, met een stippellijn op 40 dB-Hz" %>
+      <figcaption>Satellieten</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Het radiolog: onder de satellietpositiestatus de status van het PPS-tijdsignaal en het achtergrondruisniveau, één regel per ontvangen of verzonden radiobericht, nieuwste eerst, met tijd, richting, kanaal, inhoud, adres en signaalsterkte" %>
+      <figcaption>Radiolog</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "Het zelftestscherm: RADIO SX1262 CCA OK toont dat de radio luistert voor het zenden, GNSS L76K 2 HZ toont dat de gps-ontvanger twee posities per seconde berekent, en elk onderdeel op de print heeft zijn testresultaat" %>
+      <figcaption>Zelftest</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "controls", label: "De op naam geopende schermen", anchor: "diagnostics", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="on-the-ground">Geen positie, bijna lege batterij of uitgeschakeld</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "no-fix.png", alt: "Het radarscherm zonder positie: de lege ring toont NO FIX en daaronder de voortgang van de ontvanger richting een positiefix" %>
+      <figcaption>Wachten op een positie</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "De radar op de grond: GROUND in de ring met D-EFLY, het actieve toestel, eronder" %>
+      <figcaption>Op de grond, het actieve toestel</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "low-battery.png", alt: "Het radarscherm in de vlucht met bijna lege batterij: BAT en het percentage in de ring, op de plek van het statuswoord" %>
+      <figcaption>Batterij bijna leeg</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "low-battery-taxi.png", alt: "Het radarscherm tijdens het taxiën met bijna lege batterij: BAT en het percentage in de ring en TAXI eronder" %>
+      <figcaption>Batterij bijna leeg, taxiënd</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "cable-off.png", alt: "Het radarscherm op de grond nadat de boordspanning uitviel: OFF IN boven 4 MIN in de ring" %>
+      <figcaption>Wachten op uitschakelen na wegvallen USB-voeding</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "off.png", alt: "Het scherm van een uitgeschakeld apparaat: het woordmerk skyBlip blijft zonder stroom op het e-paperscherm staan" %>
+      <figcaption>Uit</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "off-flat-battery.png", alt: "Het scherm van een apparaat dat zichzelf uitschakelde bij een lege batterij: het woordmerk skyBlip met BATTERY EMPTY eronder" %>
+      <figcaption>Batterij leeg</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "power", label: "Voeding en batterij", anchor: "waiting", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="asked">Bevestiging en herstel</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "confirm.png", alt: "Het toestemmingsverzoek voor instellingen vanaf een telefoon: SETTINGS onder het grote merk, de wijziging, CANCELS IN met resterende seconden, knoptoets ACCEPT en aanraaktoets CANCEL" %>
+      <figcaption>Hij vraagt toestemming voor wijzigingen</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "De melding BRAVO HEARS: LIGHT, D-EFLY op driedubbele hoogte en ADS-B 3C4A21, een afteller CANCELS IN 9 S en de toetsen USE en CLOSE" %>
+      <figcaption>Bravo hoort een opgeslagen toestel</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "recovery.png", alt: "Het herstelscherm: RECOVERY onder het grote merk, USB-schijfnaam TECHOBOOT, COPY A .UF2 FILE TO IT, TO GO BACK, PUSH RESET en knoptoets START" %>
+      <figcaption>USB-herstel</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "phone", label: "Telefoon en firmware", anchor: "asked", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker">Technische notities</h2>
+
+  <h3 id="screen">Hoe het scherm werkt.</h3>
+  <p class="lede">
+    Het scherm is een 1,54&Prime; e-paperpaneel van 200&times;200 pixels. Het houdt zijn laatste
+    beeld vast zonder stroom en verbruikt daarbij niets. Daarom geeft
+    het woordmerk aan dat het apparaat uit staat, en moet het scherm bij opslag
+    blanco zijn.
+  </p>
+  <p class="lede">
+    In de vlucht gebruikt elk beeld een gedeeltelijke verversing. Een volledige verversing laat het scherm anderhalve seconde zwart en wit knipperen. Dat gebeurt tweemaal per sessie: bij het inschakelen en bij het uitschakelen. Een schermwissel gebruikt één enkele zwarte veeg. Het alarm knippert één keer per seconde om binnen de limiet van het paneel te blijven, niet omdat we dat tempo kozen. Snellere verversingen kunnen wel, maar een groot zwart vlak herhaaldelijk op dat tempo laten knipperen laat een blijvende afdruk op het scherm achter.
+  </p>
+
+  <ul class="points">
+    <li>Elk beeld gebruikt een gedeeltelijke verversing</li>
+    <li>Het scherm ververst volledig tweemaal per sessie</li>
+    <li>Een schermwissel is één zwarte veeg van een derde seconde</li>
+    <li>Een beeld dat identiek is aan het vorige wordt nooit verstuurd</li>
+    <li>Boven 50&nbsp;&deg;C, de limiet van de fabrikant, wordt het scherm met rust gelaten</li>
+    <li>Bij uitschakeling blijft het scherm wit achter, nooit halverwege een beeld</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

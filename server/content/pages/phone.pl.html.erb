@@ -1,0 +1,94 @@
+---
+title: "Ruch w SDVFR, SkyDemon i EasyVFR"
+nav_title: Telefon
+slug: telefon
+description: "Odbieraj ruch ze skyBlip Go w SDVFR Next, SkyDemon lub EasyVFR przez Bluetooth. Trzy połączenia jednocześnie, bez parowania."
+parent: guides
+share_image: radar
+updated_on: "2026-12-07"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Zobacz ruch na swoim telefonie</h1>
+  <p class="lede">
+    Podłącz aplikację nawigacyjną przez Bluetooth, aby widzieć ruch i zatwierdzać jej żądania. Zmiany potwierdzasz na ekranie Go.
+  </p>
+</section>
+
+<section>
+  <h3 id="by-name">Go zgłasza się po nazwie, a jego ruch odbierają jednocześnie <span class="highlight">trzy połączenia</span>.</h3>
+  <p class="lede">
+    <span class="mono">skyBlip Go+ 00012A</span>: nazwa produktu, a po niej 24-bitowy adres przydzielony przy <%= link_to "aktywacji", briefing_activation_path %>. Nie trzeba parowania ani kodu PIN. Go wysyła dane o ruchu jako strumień NMEA w formacie FLARM. Obsługuje oba typy szeregowych połączeń Bluetooth, których szukają aplikacje nawigacyjne, więc aplikacja, z którą już latasz, bez trudu je znajdzie. <%= link_to_page "navigation-apps", label: "Które aplikacje pokazują ruch" %>.
+  </p>
+  <p class="lede">Przez to samo łącze Bluetooth Go wysyła też raz na sekundę swoją pozycję GPS. Zanim ustali pozycję, wysyła sam czas UTC, gdy tylko odbiornik go pozna, z oznaczeniem braku pozycji. Aplikacja nawigacyjna może z tego korzystać na iPadzie bez GPS, gdy używasz Go jako źródła danych. <%= link_to_page "blog/gps-to-tablet", label: "Jak Go dostarcza pozycję i ruch do tabletu" %>.</p>
+  <p class="lede">
+    Tablet na wolancie, telefon w kieszeni i iPad pasażera widzą dokładnie ten sam ruch. Ustawienia może zmieniać jednocześnie tylko jedna aplikacja: pierwsza, która zapisze ustawienia, zachowuje to prawo do czasu rozłączenia. Druga otrzymuje informację, która aplikacja je przejęła.
+  </p>
+  <%= render "shared/to_your_app" %>
+
+  <ul class="points">
+    <li>Połączenie bez parowania, kodu i konta</li>
+    <li>Do trzech połączeń jednocześnie</li>
+    <li>Obsługa profili Nordic UART i zgodnych z FLARM</li>
+    <li>Współpraca z SDVFR Next, SkyDemon, EasyVFR oraz <%= link_to_page "navigation-apps", label: "innymi kompatybilnymi aplikacjami" %></li>
+    <li>Urządzenie zapisuje Twoje ostatnie loty</li>
+    <li>Pobierasz je na ziemi przez to samo połączenie</li>
+  </ul>
+
+  <h3 id="asked">Naciśnięcie zezwala, <span class="highlight">dotknięcie odmawia</span>.</h3>
+  <p class="lede">
+    Aplikacja może poprosić o aktualizację oprogramowania układowego (firmware), uruchomienie instalatora USB (bootloadera), zmianę ustawień, usunięcie lotów albo wyłączenie urządzenia. Urządzenie wyświetla żądanie na własnym ekranie i czeka trzydzieści sekund. Naciśnij przycisk oznaczony <span class="mono">ACCEPT</span>, aby zezwolić. Dotknij panelu oznaczonego <span class="mono">CANCEL</span>, aby odmówić. Komunikat <span class="mono">CANCELS IN 30 S</span> odlicza pozostały czas. Jeśli nie zareagujesz w tym czasie, żądanie zostanie odrzucone.
+  </p>
+
+  <figure class="shot">
+    <%= screen_image_tag "confirm.png", alt: "Ekran potwierdzenia ustawień wysłanych z telefonu: SETTINGS pod dużym symbolem, opis wprowadzanej zmiany, CANCELS IN z odliczaniem sekund, przycisk ACCEPT i pole dotykowe CANCEL" %>
+    <figcaption>Ekran prosi o zgodę przed zapisaniem ustawień</figcaption>
+  </figure>
+
+  <p class="lede">
+    Jednym z takich ustawień jest Twój znak wywoławczy. Aplikacja go wysyła, a ekran prosi o zgodę. Po zatwierdzeniu pojawia się on na ekranie statusu i jest nadawany raz na dziesięć sekund. Może wyświetlić się na ekranach pobliskich statków powietrznych, jeśli ich urządzenia odczytują ten komunikat. Możesz też wpisać go bezpośrednio na urządzeniu w <%= link_to_page "controls", label: "polu znaku wywoławczego", anchor: "callsign" %> albo ustawić z przeglądarki w <%= link_to "Briefing", briefing_root_path %>, w sekcji Aircraft, gdzie każdy zapisany w Go statek powietrzny ma swój typ, znak wywoławczy, adres ADS-B i identyfikator FLARM.
+  </p>
+  <p class="lede">
+    Naciśnięcie liczy się dopiero wtedy, gdy pytanie jest już na ekranie i puścisz wcześniej wciśnięty przycisk: seria naciśnięć używana do zmiany ustawienia nie może przypadkiem zatwierdzić żądania.
+  </p>
+
+  <h3 id="firmware">Zainstaluj aktualizację <span class="highlight">z przeglądarki</span>.</h3>
+  <p class="lede">
+    <%= link_to "Briefing", briefing_root_path %> wysyła podpisany plik oprogramowania układowego przez to samo łącze Bluetooth z przeglądarki Chrome lub Edge. Na stronie urządzenia otwórz Firmware w sekcji Device: zobaczysz zainstalowaną wersję i informację o dostępnej aktualizacji. Ekran prosi raz o zgodę i podaje numer wersji, zanim urządzenie przyjmie plik i go zainstaluje. Nowe oprogramowanie musi następnie uruchomić radio, odebrać dane z odbiornika i odświeżyć ekran, zanim zostanie zachowane na stałe. Jeśli to się nie uda, urządzenie wraca do poprzedniej wersji oraz ustawień sprzed aktualizacji.
+  </p>
+  <p class="lede">
+    Jeśli urządzenie nie może odczytać Twoich ustawień, informuje o tym i przechodzi na wartości domyślne. Wiersz <span class="mono">STORAGE</span> w autoteście wyświetla <span class="mono">NVS+NOR DEFAULTS</span>. Telefon dostaje powiadomienie: sprawdź przed lotem znak wywoławczy i typ statku powietrznego.
+  </p>
+  <p class="lede">
+    Jeśli aktualizacja w ogóle nie chce się zainstalować, otwórz na tej samej stronie tryb odzyskiwania. Naciśnij przycisk urządzenia, aby potwierdzić. Urządzenie wyłączy się, pozostawiając ekran widoczny poniżej. Naciśnij przycisk ponownie, aby uruchomić bootloader USB. Podłącz urządzenie kablem USB. Pojawi się jako dysk o nazwie <span class="mono">TECHOBOOT</span>. Skopiuj na ten dysk plik <span class="mono">.uf2</span>, aby zainstalować nowe oprogramowanie. Naciśnij <span class="mono">RESET</span>, aby wrócić do skyBlip. W trybie odzyskiwania urządzenie nic nie nadaje. Dwukrotne naciśnięcie <span class="mono">RESET</span> otwiera ten sam dysk bez telefonu.
+  </p>
+
+  <figure class="shot">
+    <%= screen_image_tag "recovery.png", alt: "Ekran odzyskiwania: RECOVERY pod dużym symbolem, nazwa dysku USB TECHOBOOT, napis COPY A .UF2 FILE TO IT, TO GO BACK, PUSH RESET oraz przycisk START" %>
+    <figcaption>Urządzenie jest gotowe do odzyskiwania przez USB</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2 class="kicker">Uwagi techniczne</h2>
+
+  <h3 id="no-pairing">Dlaczego nie ma parowania.</h3>
+  <p class="lede">
+    Parowanie Bluetooth szyfruje pola danych zwane charakterystykami GATT. W systemie Windows wywołuje to znany błąd Web Bluetooth i uniemożliwiłoby działanie <%= link_to "strony w przeglądarce do instalacji oprogramowania", briefing_root_path %>. Bezpieczeństwo opiera się więc na weryfikacji pliku oprogramowania, a nie na szyfrowaniu samego połączenia.
+  </p>
+
+  <ul class="points">
+    <li>Bootloader sprawdza podpis oprogramowania naszym kluczem</li>
+    <li>Odrzuca oprogramowanie starsze od zainstalowanej wersji</li>
+    <li>Samo połączenie Bluetooth bez parowania nie wystarcza do instalacji oprogramowania</li>
+    <li>Wszystkie pozostałe żądania działają wyłącznie na ziemi</li>
+    <li>Urządzenie je odrzuca, dopóki nie potwierdzisz ich na ekranie</li>
+    <li>Twoja obecność przy urządzeniu zastępuje kod parowania</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

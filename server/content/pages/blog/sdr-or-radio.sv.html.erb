@@ -1,0 +1,94 @@
+---
+title: "SDR eller dedikerad radio?"
+nav_title: SDR eller dedikerad radio
+slug: blog/sdr-eller-radio
+description: "Varför Stratux lyssnar med mjukvarustyrda radioapparater, varför skyBlip använder dedikerade kretsar och när det lönar sig att flyga med båda."
+published_on: "2026-12-07"
+parent: blog
+updated_on: "2026-12-07"
+card_photo: pages/skyblip-bravo/seeed-x1.avif
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 7 december 2026</p>
+  <h1>SDR eller dedikerad radio?</h1>
+  <p class="lede">En Stratux kopplad till ett bra USB-uttag i cockpit kan lyssna på fler sorters trafik än en skyBlip Go. Tar man bort uttaget blir strömförbrukningen en del av valet. En tvåbands-Stratux kan gå i flera timmar på en powerbank. En Go+ gick i nästan 50&nbsp;timmar på sitt eget batteri i labbet. Skillnaden börjar med hur respektive radio lyssnar.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Hur de lyssnar</h2>
+  <h3>En Stratux lyssnar över ett helt band. En dedikerad krets lyssnar på en kanal åt gången.</h3>
+  <p>En SDR, eller mjukvarustyrd radio, omvandlar en skiva av radiobandet till en ström av råa sampel. En RTL-SDR USB-dongel kan sampla omkring 2,5&nbsp;MHz åt gången. I en Stratux läser en liten dator, en Raspberry Pi, den strömmen över USB och letar upp och avkodar meddelandena i mjukvara. En dongel kan höra båda FLARM-kanalerna och plocka upp OGN, PilotAware, FANET och ADS-L samtidigt. En mjukvaruuppdatering kan lägga till ännu ett protokoll inom samma band. De råa samplen låter dig dessutom se aktiviteten över hela bandet när du testar en sändare.</p>
+  <p>Den skivan är inte bred nog för att täcka både 868&nbsp;MHz och 1090&nbsp;MHz för ADS-B. Det skiljer 222&nbsp;MHz mellan dem, så en Stratux som använder SDR för båda behöver en dongel för varje band. Med rätt radio kan den också ta emot UAT, ADS-B-länken på 978&nbsp;MHz. Den skickar trafik över Wi-Fi i GDL&nbsp;90, ett format de flesta navigationsappar läser.</p>
+  <p>En dedikerad krets gör filtreringen och omvandlar signalen till paket innan de lämnas över till processorn. Go använder en Semtech SX1262 på 868&nbsp;MHz för att ta emot FLARM och ADS-L och sända ADS-L. <%= link_to_page "skyblip-bravo", label: "Bravo" %> använder en Semtech LR2021 för att ta emot ADS-B på 1090&nbsp;MHz. Smal filtrering hjälper också när starka närliggande signaler annars skulle överstyra en bredbandig mottagare. En RTL-SDR har ingen sändare. En Stratux behöver en annan radio, som ett T-Beam-kort, för att sända.</p>
+</section>
+
+<section>
+  <h2 class="kicker">På flygplansström</h2>
+  <h3>Räkna med omkring 5&nbsp;W för en tvåbands-Stratux.</h3>
+  <p>Raspberry Pi anger 400&nbsp;mA vid 5&nbsp;V som typiskt för en aktiv Pi&nbsp;3 Model&nbsp;B utan tillbehör. RTL-SDR Blog anger omkring 260&nbsp;mA för en standarddongel. Lägg två till Pi:n så hamnar uppskattningen på 920&nbsp;mA, eller 4,6&nbsp;W, före GPS, fläkt och Wi-Fi-trafik. Det här är offentliga siffror, inte våra mätningar. Stratux rekommenderar en USB-matning på minst 2&nbsp;A, inklusive cockpitladdare. Det är vad uttaget ska kunna leverera, inte vad mottagaren drar hela tiden.</p>
+  <p>Stratux arbetade med den här avvägningen för flera år sedan. I sin jämförelse från 2017 sparade projektet omkring 0,8&nbsp;W i ett tvåbandsbygge genom att använda sina strömsnåla V2-donglar i stället för vanliga, till priset av 0,41&nbsp;dB i känslighet på 1090&nbsp;MHz. På ett bra cockpit-uttag spelar förbrukningen liten roll. På en powerbank på 10&nbsp;000&nbsp;mAh som lagrar omkring 37&nbsp;Wh räcker en 5&nbsp;W-mottagare omkring sju timmar före omvandlingsförluster.</p>
+</section>
+
+<section>
+  <h2 class="kicker">På batteri</h2>
+  <h3>En Go får plats i fickan och går utan kabel.</h3>
+  <p>Det spelar roll på en paramotor eller trike med lite plats för elektronik, i ett segelflygplan utan lämpligt uttag, eller när du tar med samma enhet från ett klubbflygplan till nästa. Go har egen skärm. Den skickar trafik i NMEA-format över Bluetooth i stället för GDL&nbsp;90 över Wi-Fi eftersom vi valde bort den strömkrävande Wi-Fi-radion. Stratux startguide anger omkring två minuter för uppstart. En pilot som provade Go på marken rapporterade att den startade snabbt.</p>
+  <ul>
+    <li><strong>Go.</strong> En LilyGO T-Echo med ett batteri på 850&nbsp;mAh gick i 19&nbsp;timmar till avstängning, ansluten till en Bravo via Bluetooth. Paret kallas Tango.</li>
+    <li><strong>Go+.</strong> En T-Echo Plus med ett batteri på 2&nbsp;400&nbsp;mAh gick i 49&nbsp;h 59&nbsp;min.</li>
+    <li><strong>Bravo.</strong> En Seeed MeshTracker X1 med ett batteri på 1&nbsp;100&nbsp;mAh gick i 31&nbsp;h 52&nbsp;min ansluten till en Go+.</li>
+  </ul>
+  <p>Det här var markkörningar. En Go sänder sin position ungefär var tionde sekund på marken och varje sekund i luften. Med hänsyn till de extra sändningarna räknar bänkrapporten med 18&nbsp;h 50&nbsp;min för Go i den Tangon. Det är ingen flygmätning. Utifrån batteriernas angivna kapacitet och tiderna ovan drar Go och Bravo tillsammans uppskattningsvis 0,3&nbsp;W vid nominella 3,7&nbsp;V. Uppskattningen på 4,6&nbsp;W för Stratux är ungefär femton gånger högre. De två uppsättningarna tar inte emot samma trafik.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad byggare redan gör</h2>
+  <h3>En Stratux kan också använda dedikerade radioapparater.</h3>
+  <p>Stratux tar emot dedikerade trackrar över USB, bland annat en T-Beam med OGN-Tracker-firmware, GXAirCom och SoftRF-enheter. En paramotortrike-pilot på ULforum.de ville ha färre USB-enheter och lägre uttag från sin powerbank. Han byggde en &rdquo;Stratux lite&rdquo; på en Raspberry Pi Zero&nbsp;2&nbsp;W med en T-Beam-S3 för 868&nbsp;MHz och en Ebyte E80 för ADS-B i stället för SDR-donglar. Vi lärde oss också av SoftRF och OGN Tracker innan vi <%= link_to_page "blog/skyblip-softrf-stratux", label: "skrev vår egen firmware" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Flyga med båda</h2>
+  <h3>Behåll Stratux för mottagning och lägg till Go för ADS-L.</h3>
+  <p>Efter att ha provat en Go skrev en annan pilot på ULforum.de att den inte skulle ersätta hans Stratux som mottagare, men att han skulle behålla den som en extra sändare. Hans utrustning täckte redan Mode&nbsp;S och ADS-B Out, plus OGN och FLARM via Stratux. Go lägger till ADS-L. På sitt eget batteri fortsätter den sända och kan fortfarande varna på sin egen skärm om Stratux eller surfplattan tappar strömmen.</p>
+  <p>Om ditt flygplan har en transponder, <%= link_to_page "blog/own-aircraft", label: "ställ in Go på flygplanets ICAO-adress" %>, den sexställiga hexkod som identifierar det. Mata in samma adress under <strong>Ownship Mode S/OGN Codes</strong> i Stratux så att den känner igen Go som ditt eget flygplan i stället för närliggande trafik. Filtret kontrollerar adressen oavsett vilken radio som tog emot den. <%= link_to_page "compare", anchor: "together", label: "Andra sätt att kombinera trafikenheter" %>.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>RTL-SDR Blog</strong> &middot; <a href="https://www.rtl-sdr.com/wp-content/uploads/2024/12/RTLSDR_V4_Datasheet_V_1_0.pdf">V4 datablad</a> och <a href="https://www.rtl-sdr.com/low-power-rtl-sdr-stratux-dongles-now-available-store/">strömsnåla Stratux-donglar</a>.
+      <span class="support">Stabil bandbredd, ingångsfiltrering och donglarnas strömförbrukning.</span>
+    </li>
+    <li>
+      <strong>Raspberry Pi</strong> &middot; <a href="https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc">Dokumentation om strömförsörjning</a>.
+      <span class="support">Typisk aktiv strömförbrukning för korten utan tillbehör.</span>
+    </li>
+    <li>
+      <strong>Stratux</strong> &middot; <a href="https://stratux.com/learn/getting-started/">Getting started</a> och <a href="https://stratux.com/blog/new-low-power-v2-sdrs-and-comparisons/">New Low Power v2 SDRs and comparisons</a>, mars 2017.
+      <span class="support">Rekommendationen för USB-matning, uppstartstid och den uppmätta avvägningen mellan effekt och känslighet.</span>
+    </li>
+    <li>
+      <strong>Stratux</strong> &middot; <a href="https://github.com/stratux/stratux/blob/master/docs/hardware/sdr-and-bands.md">SDR band assignment</a>, <a href="https://github.com/stratux/stratux/blob/master/docs/hardware/ogn-ais-receivers.md">868&nbsp;MHz-mottagning och externa trackrar</a>, samt kontrollen av eget luftfartyg i <a href="https://github.com/stratux/stratux/blob/db61af4c1f5a0545f37b10d5d349ecfb3eb95657/main/traffic.go#L213">traffic.go</a>.
+      <span class="support">Vad respektive radio tar emot, vilka trackrar som ansluts via USB och hur Stratux känner igen sitt eget luftfartyg.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-11-26-power-run-E68BD9.md">Go-bänkkörning</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-10-15-power-run-0B1B2C.md">Go+-bänkkörning</a> och <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-12-02-power-run-D582.md">Bravo-bänkkörning</a>.
+      <span class="support">De tre drifttiderna och Gos beräknade drifttid under flygning.</span>
+    </li>
+    <li>
+      <strong>ULforum.de</strong> &middot; Stratux Europe Edition: <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/8050_stratux-europe-edition/seite-167.html#post_175455">9 juli 2026</a> och <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/8050_stratux-europe-edition/seite-168.html#post_175987">13 november 2026</a>. <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/11270_ads-l-auf-hardware-ab-68-eur-open-source-feedback-willkommen#post_176072">ADS-L auf Hardware ab 68 &euro;</a>, 29 november 2026.
+      <span class="support">Bygget &rdquo;Stratux lite&rdquo; och marktestet av en pilot som valde att behålla båda enheterna.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

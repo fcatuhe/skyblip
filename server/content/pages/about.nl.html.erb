@@ -1,0 +1,51 @@
+---
+title: "Waarom we skyBlip bouwen"
+nav_title: Over skyBlip
+slug: over-skyblip
+description: "De veiligheidsfuncties van skyBlip blijven gratis voor recreatieve piloten. Iedereen kan de code lezen die verkeer ontvangt en je positie uitzendt."
+updated_on: "2026-12-05"
+---
+
+<header class="page-hero">
+  <h1>Meer piloten helpen om verkeer te zien en gezien te worden</h1>
+  <p class="page-hero-subtitle">Een ander luchtvaartuig met het blote oog spotten is niet altijd makkelijk. De radar van Go laat zien waar je moet kijken. Go zendt ook je positie uit via ADS-L. Piloten met apparatuur die dit ontvangt, kunnen je makkelijker opmerken.</p>
+  <p><%= link_to_page "see-and-avoid", label: "Begrijp de grenzen van kijken en ontwijken" %></p>
+</header>
+
+<section id="pledge" class="band band--tint">
+  <h2 class="section-title">Veiligheidsfuncties binnen handbereik houden</h2>
+  <p>De software van skyBlip draait op standaard verkrijgbare hardware. Voor recreatief vliegen en luchtsport blijven het uitzenden van je positie, verkeersontvangst en waarschuwingen gratis, zonder abonnement. Die belofte geldt ook voor toekomstige grondstations. De code is open. Iedereen kan hem lezen, controleren en helpen verbeteren.</p>
+</section>
+
+<section id="maker" class="band">
+  <h2 class="section-title">Maak kennis met de piloot achter skyBlip</h2>
+  <p>François Catuhe, privépiloot in Bordeaux, bouwt skyBlip. Hij maakte het in eerste instantie voor de lichte motorvliegtuigen waarmee hij zelf vliegt.</p>
+</section>
+
+<section id="thanks" class="band band--tint">
+  <h2 class="section-title">Dank aan de mensen die dit mogelijk maakten</h2>
+  <p class="section-intro">skyBlip bouwt voort op tien jaar open-sourcewerk uit de wereld van het recreatief vliegen en de luchtsport. Dank aan de makers van de projecten waarvan we hebben geleerd.</p>
+  <div class="resource-cards">
+    <article>
+      <h3>Paweł Jałocha</h3>
+      <p>Paweł schreef mee aan de ontvangersoftware voor het <%= link_to "Open Glider Network", "https://www.glidernet.org" %> (OGN), dat zweefvliegtuigen en andere luchtvaartuigen vanaf de grond volgt. Hij schreef ook de trackersoftware <%= link_to "nrf52-ogn-tracker", "https://github.com/pjalocha/nrf52-ogn-tracker" %> en de ADS&#8209;L-referentiecode.</p>
+    </article>
+    <article>
+      <h3>Linar Yusupov</h3>
+      <p>Als pionier van zelfbouw-verkeersmelders startte Linar in 2015 met <%= link_to "SoftRF", "https://github.com/lyusupov/SoftRF" %>. Op apparaten van polsbandjes tot paneelinbouw zendt SoftRF je positie uit en toont het nabije luchtvaartuigen via protocollen zoals FLARM, FANET en ADS&#8209;L.</p>
+    </article>
+    <article>
+      <h3>Moshe Braner</h3>
+      <p>Moshe voegde botsingsvoorspelling voor cirkelende luchtvaartuigen toe aan zijn <%= link_to "bewerking van SoftRF", "https://github.com/moshe-braner/SoftRF" %>. Wanneer zweefvliegtuigen in dezelfde thermiekbel cirkelen, schat de software de wind in om te berekenen of ze te dicht bij elkaar komen.</p>
+    </article>
+    <article>
+      <h3>Perry Casson</h3>
+      <p>Met <%= link_to "cb-tfc", "https://github.com/perryc/cb-tfc" %> veranderde Perry de MeshTracker X1-wandeltracker in een apparaat op zakformaat om verkeer te zien en gezien te worden. De enkele radio wisselt af tussen het uitwisselen van posities via FANET en het meeluisteren naar posities die luchtvaartuigen via ADS&#8209;B uitzenden.</p>
+    </article>
+    <article>
+      <h3>John McNelly</h3>
+      <p>John bouwde <%= link_to "ADSBee", "https://github.com/PantsForBirds/adsbee" %>, een reeks open-sourceontvangers die ADS&#8209;B-signalen op twee frequenties decoderen zonder aparte computer. De ADSBee 1421 ontvangt signalen op 1090&nbsp;MHz met dezelfde radiochip als de MeshTracker X1.</p>
+    </article>
+  </div>
+  <p class="signature"><%= link_to "Lees de code van skyBlip", "https://github.com/fcatuhe/skyblip" %> · <%= link_to_page "roadmap", label: "Bekijk wat er op de planning staat" %></p>
+</section>

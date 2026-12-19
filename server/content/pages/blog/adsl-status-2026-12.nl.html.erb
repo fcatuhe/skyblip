@@ -1,0 +1,161 @@
+---
+title: "Waar ADS-L staat in december 2026"
+nav_title: ADS-L in december 2026
+slug: blog/adsl-status-2026-12
+description: "Toezichthouders en ruim dertig fabrikanten steunen ADS-L. Waarom Issue 3 tijd kost en wat FLARM, PilotAware, SafeSky, FANET en open apparaten al doen."
+published_on: "2026-12-05"
+parent: blog
+updated_on: "2026-12-06"
+card_screen: pages/skyblip-go/menu-callsign.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 5 december 2026</p>
+  <h1>Waar ADS-L staat in december 2026</h1>
+  <p class="lede">EASA, nationale toezichthouders en vrijwel elke fabrikant van verkeerssystemen werken aan ADS-L. Het gaat langzaam omdat het moet aansluiten op de systemen waar vliegers al voor hebben betaald: FLARM, PilotAware, FANET, SafeSky en transponders. Elk van die fabrikanten voegt ADS-L toe aan waar hun gebruikers al mee vliegen, en Issue&nbsp;3, de volgende versie van de standaard, wordt om hen heen geschreven.</p>
+</section>
+
+<section>
+  <h2 class="kicker">De vraag van de maand</h2>
+  <h3>Is ADS-L op sterven na dood?</h3>
+  <p>Sinds we voor het eerst over skyBlip schreven, vragen vliegers op Franse en Duitse fora ons of ADS-L aan het verdwijnen is. Sommigen hebben gehoord dat EASA het opzij heeft gezet en dat Europa terugkeert naar ADS-B en de 978&nbsp;MHz UAT-band opent, zoals in de Verenigde Staten. Dat zou een wereldstandaard, gecertificeerde apparatuur en weer en verkeer vanaf de grond opleveren.</p>
+  <p>Een deel daarvan is echt. In november 2025 startten de Zwitserse Aero-Club en de Zwitserse luchtvaartautoriteit (FOCA) een UAT-proefstation op de Falkenfluh. Het zendt METAR, TAF, weerradar en verkeer uit op 978&nbsp;MHz, en er staan nog vijf stations gepland. Op <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">Forum ULM ELA LSA</a> schreef een lid van de Canadese CIFIB-groep dat Canada voor de kleine luchtvaart de UAT-richting kiest. Vliegers op <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">Pilot und Flugzeug</a> vroegen ons of een Go die Zwitserse stations kan ontvangen.</p>
+</section>
+
+<section>
+  <h2 class="kicker">UAT en ADS-L</h2>
+  <h3>Een station dat weer uitzendt, maakt luchtvaartuigen nog niet zichtbaar voor elkaar.</h3>
+  <p>De UAT-stations in Zwitserland sturen informatie van de grond naar luchtvaartuigen. Met ADS-L zendt elk luchtvaartuig zijn eigen positie rechtstreeks naar de andere, zonder grondstation ertussen. Ze doen allebei iets anders, en Zwitserland gebruikt ze naast elkaar. Dezelfde FOCA die de UAT-proef steunt, plant een verplichting voor elektronische zichtbaarheid in 2028, en in haar FAQ staat: &ldquo;Vanaf 2028 is al het verkeer uitgerust met hetzij ADS-L, hetzij ADS-B / Mode&nbsp;S.&rdquo; Voor lichte luchtvaartuigen noemt ze ADS-L &ldquo;een betaalbaar alternatief om aan de komende verplichting te voldoen&rdquo;. Het Zwitserse UAT-project noemt ADS-L bovendien als een van de verkeersbronnen die het de cockpit in wil brengen.</p>
+  <p>UAT vraagt ook een eigen radio. Een apparaat dat ADS-B op 1090&nbsp;MHz zendt of ontvangt, kan niet tegelijk op 978&nbsp;MHz luisteren, en sommige radio&rsquo;s kunnen daar helemaal niet op afstemmen. ADS-L reserveert al tijd in elke seconde voor een gronduplink. Van 200 tot 450&nbsp;ms kan een apparaat met één radio verkeer en vluchtinformatie van een station ontvangen, en de rest van de seconde rechtstreeks naar luchtvaartuigen luisteren. Dat houdt apparaten betaalbaar, en betaalbare apparaten verspreiden zich sneller.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Waarom het tijd kost</h2>
+  <h3>Vliegers die al voor veiligheid hebben betaald, mogen daar niets van verliezen.</h3>
+  <p>Elk systeem dat vandaag vliegt, groeide op zijn eigen band met eigen regels. FLARM zendt op 868,2 en 868,4&nbsp;MHz volgens zijn eigen klok. PilotAware praat op 869,525&nbsp;MHz. Schermvliegers gebruiken FANET. SafeSky loopt via het mobiele netwerk. Transponders en ADS-B gebruiken 1090&nbsp;MHz. Elk systeem heeft gebruikers die jaren geleden hun apparaten kochten en flink betaalden voor veiligheid. Een nieuwe standaard mag hen er niet op achteruit laten gaan.</p>
+  <ul>
+    <li><strong>De meeste apparaten hebben één radio.</strong> ADS-L gebruikt in totaal 3 frequenties, 3 modulaties en 4 kanalen. Alles tegelijk horen vraagt iets dat in de buurt komt van een software-defined radio. Een apparaat met één radio moet kiezen waar het luistert, en elke seconde op het ene kanaal is verloren voor de andere.</li>
+    <li><strong>De oudste radio&rsquo;s horen geen twee formaten tegelijk.</strong> Nieuwere chips kunnen tegelijk op FLARM en ADS-L luisteren. Sommige van de meest verspreide apparaten in gebruik kunnen dat niet, en hun fabrikanten geven niet op wat hun gebruikers vandaag horen.</li>
+    <li><strong>Elke fabrikant deelt zijn seconde anders in.</strong> Twee apparaten op dezelfde band kunnen elkaar alsnog missen als ze op verschillende momenten zenden en luisteren. Onze <%= link_to_page "blog/adsl-bands", label: "gids over wie wie hoort" %> laat zien hoe dat werkt.</li>
+    <li><strong>Issue&nbsp;3 is niet achterwaarts compatibel met Issue&nbsp;2.</strong> Elke fabrikant zal daarom nieuwe firmware moeten uitbrengen, en de overstap van de ene versie naar de volgende wordt nog uitgewerkt.</li>
+  </ul>
+  <p>De Zwitserse FOCA zegt het helder. Totdat gebruikers met ADS-L&nbsp;In &ldquo;een grote meerderheid vormen, wordt aangeraden bestaande oplossingen (zoals FLARM) te behouden en ze te upgraden naar ADS-L.&rdquo; Niemand hoeft een werkend apparaat weg te gooien. Daarom kost het tijd.</p>
+</section>
+
+<section>
+  <h2 class="kicker">De standaard</h2>
+  <h3>Issue&nbsp;3 draait om luchtvaartuigen die elkaar horen, ongeacht het merk.</h3>
+  <p>EASA publiceerde ADS-L Issue&nbsp;2 op 1 december 2025. FLARM vat het samen: &ldquo;Issue&nbsp;3 is momenteel in ontwikkeling. De focus ligt op lucht-lucht-interoperabiliteit.&rdquo; Urban M&auml;der somde het lopende werk op 1 december 2026 op in <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">SoftRF_community</a>:</p>
+  <ul>
+    <li><strong>Een nieuw verkeersbericht.</strong> Statische gegevens verhuizen naar een langzaam bericht, dat ook de roepnaam zal bevatten. Daardoor ontstaat in het snelle positiebericht ruimte voor de draaisnelheid, wat helpt voorspellen waar een draaiend zweefvliegtuig of schermvlieger heen gaat.</li>
+    <li><strong>Weerbaarheid.</strong> Nieuwe functies voor wanneer gps wordt gestoord of zwak is.</li>
+    <li><strong>Eén tijdschema voor elk kanaal.</strong> Een vast round-robinschema zodat apparaten met één radio, van elke fabrikant, elkaar in de lucht kunnen horen. De timing en de uplink worden volledig herzien.</li>
+    <li><strong>Een gedeeld syncwoord op de M-band.</strong> ADS-L zou zijn berichten net als FLARM laten beginnen, of daar dichtbij, zodat ook oudere radio&rsquo;s ADS-L kunnen ontvangen.</li>
+    <li><strong>Een label.</strong> Een markering die kopers duidelijk vertelt wat een apparaat verzendt en ontvangt. &ldquo;Ontvangt ADS-L&rdquo; kan vandaag heel weinig betekenen, en het label moet daaraan een einde maken.</li>
+  </ul>
+  <p>Hij verwacht dat een eerste concept begin 2027 de fabrikanten bereikt, gevolgd door enkele maanden evaluatie, afhankelijk van de reacties.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Toezichthouders</h2>
+  <h3>EASA en Zwitserland bouwen op ADS-L.</h3>
+  <p>EASA aanvaardt ADS-L als middel voor elektronische zichtbaarheid in U-space onder SERA.6005(c). Op AERO Friedrichshafen in april 2025 lanceerde ze een &iexcl;Conspicuity Declaration, ondertekend door 11 luchtvaartautoriteiten en andere instanties, samen met de ADS-L Coalition van fabrikanten. Zwitserland gaat het verst. De FOCA plant een verplichting voor elektronische zichtbaarheid in 2028, met ADS-L als betaalbare manier om eraan te voldoen, en biedt financiële steun voor cockpitapparatuur aan eigenaren die uiterlijk 30 november 2027 een aanvraag indienen.</p>
+  <p>Op <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">SoftRF_community</a> noemde Urban M&auml;der, die deelneemt aan de werkgroepen, wie het meeste werk aan de volgende versie verzet: Eurocontrol, de Zwitserse FOCA, EASA, FLARM, het Open Glider Network en Zephyr Avionics. Hij ziet &ldquo;flinke vaart bij toezichthouders&rdquo; achter ADS-L en werkt er al vier jaar aan.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Fabrikanten</h2>
+  <h3>Elke fabrikant voegt ADS-L toe aan waar zijn gebruikers al mee vliegen.</h3>
+  <p>De ADS-L Coalition telt inmiddels meer dan dertig leden. Zij &ldquo;verbinden zich ertoe ADS-L te integreren in hun huidige of toekomstige producten&rdquo; en bestrijken elk deel van de lichte luchtvaart:</p>
+  <ul>
+    <li><strong>Zweefvliegtuigen:</strong> FLARM, Naviter, Air Avionics en het Open Glider Network.</li>
+    <li><strong>Lichte vliegtuigen en ULM&rsquo;s:</strong> PilotAware, SafeSky, AVIONIX, f.u.n.k.e. AVIONICS en Stratux for Europe.</li>
+    <li><strong>Schermvliegers en deltavliegers:</strong> Skytraxx, XC Tracer, Flymaster en Syride.</li>
+    <li><strong>Drones:</strong> Dronetag, Droniq en de Joint European Drone Associations.</li>
+    <li><strong>Vliegers:</strong> IAOPA Europe en Europe Air Sports.</li>
+  </ul>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr><th>Systeem</th><th>Wie ermee vliegt</th><th>Wat het doet met ADS-L</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>FLARM</th><td>meeste zweefvliegtuigen</td><td>Zendt ADS-L met een licentie, ingebouwd op PowerFLARM Flex. Hoort het weinig of niet op apparaten met één radio, naar eigen zeggen van FLARM.</td></tr>
+        <tr><th>PilotAware</th><td>veel Britse lichte vliegtuigen</td><td>Zendt en ontvangt ADS-L op de O-band sinds de update van april 2026 voor de FX en Rosetta, zonder nieuwe hardware. Zijn ATOM-grondstations sturen ADS-L door.</td></tr>
+        <tr><th>SafeSky met de AERO Tracker</th><td>lichte vliegtuigen en ULM&rsquo;s</td><td>De tracker verzendt en ontvangt ADS-L sinds de Issue&nbsp;2-update van december 2025. Een vlieger op Forum ULM ELA LSA zag een delta op de livekaart van SafeSky met de melding dat hij ADS-L uitzond.</td></tr>
+        <tr><th>FANET-apparaten</th><td>schermvliegers en deltavliegers</td><td>Skytraxx verkoopt de Skytraxx&nbsp;5 met ADS-L. Skytraxx, XC Tracer en Flymaster zijn lid van de coalitie.</td></tr>
+        <tr><th>Stratux en SoftRF</th><td>vliegers die zelf bouwen</td><td>Verzenden en ontvangen ADS-L. Moshe Braners SoftRF verwerkt ADS-L, FLARM, FANET en PilotAware op één radio.</td></tr>
+        <tr><th>Transponder en ADS-B</th><td>motorvliegtuigen</td><td>Kunnen niet snel naar ADS-L worden geüpgraded, zegt EASA. Ontvangers die ADS-B en ADS-L samen tonen overbruggen het gat, en Zwitserland raadt ADS-B&nbsp;Out samen met ADS-L aan.</td></tr>
+        <tr><th>skyBlip Go</th><td>lichte vliegtuigen en ULM&rsquo;s</td><td>Zendt ADS-L, ontvangt FLARM en een deel van ADS-L.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">skyBlip</h2>
+  <h3>Waar wij staan.</h3>
+  <p>skyBlip heeft sinds oktober 2026 zijn eigen fabrikantenbereik in het ADS-L-register. Totdat Issue&nbsp;3 een roepnaam toevoegt, stuurt een Go de jouwe in een apart bericht.</p>
+  <p>Waar Issue&nbsp;2 op meer dan één manier te lezen is, vragen we het EASA. We stuurden 11 vragen op 25 november 2026 en publiceren ze elk met hun status op onze <%= link_to_page "easa/ads-l/questions", label: "vragenpagina" %>. Geen enkele is al beantwoord. We bereiden onze <%= link_to_page "easa/ads-l/conformity", label: "conformiteitsverklaring" %> voor. Het FASST-CH-programma van de FOCA nam contact met ons op om skyBlip op te nemen in zijn benchmark en apparatuurlijst.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wat het voor jou betekent</h2>
+  <h3>Houd waar je mee vliegt en zet ADS-L aan waar het kan.</h3>
+  <ul>
+    <li><strong>Als je al een verkeerssysteem hebt,</strong> houd het. Vraag de fabrikant of het ADS-L kan uitzenden en schakel het in.</li>
+    <li><strong>Als je nog niets hebt,</strong> maakt een ADS-L-apparaat je zichtbaar voor elk systeem dat ADS-L ontvangt, en dat worden er elk jaar meer.</li>
+    <li><strong>Zodra Issue&nbsp;3 uitkomt,</strong> heeft elk apparaat nieuwe firmware nodig. Een Go werkt bij via Bluetooth vanuit <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>, en we publiceren de wijzigingen hier.</li>
+  </ul>
+  <p>Elk apparaat dat meevliegt maakt het luchtruim veiliger voor iedereen, bestaande én nieuwe gebruikers.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>SoftRF_community</strong> &middot; <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">skyBlip: an open ADS-L platform with room for soaring</a>, vanaf 25 november 2026.
+      <span class="support">Urban M&auml;der over wie Issue&nbsp;3 opstelt, wat het verandert en wanneer, en over het ontvangen van ADS-L. Moshe Braner over de vier protocollen van SoftRF.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/domains/general-aviation/!conspicuity">Preventing mid-air collisions: ADS-L and &iexcl;Conspicuity</a> en <a href="https://www.easa.europa.eu/en/the-agency/faqs/automatic-dependent-surveillance-light-ads-l">ADS-L FAQ</a>, geraadpleegd op 5 december 2026.
+      <span class="support">De leden van de ADS-L Coalition, ADS-L in U-space onder SERA.6005(c) en transponders die niet naar ADS-L te upgraden zijn.</span>
+    </li>
+    <li>
+      <strong>ATC Network</strong> &middot; <a href="https://www.atc-network.com/atc-news/easa-european-aviation-safety-agency-germany/easa-launches-new-initiatives-to-prevent-mid-air-collisions-in-general-aviation">EASA launches new initiatives to prevent mid-air collisions in General Aviation</a>, 10 april 2025.
+      <span class="support">De &iexcl;Conspicuity Declaration en de ADS-L Coalition, gelanceerd op AERO Friedrichshafen.</span>
+    </li>
+    <li>
+      <strong>Zwitserse FOCA</strong> &middot; <a href="https://www.bazl.admin.ch/en/fasst-faq-en">FASST-CH FAQ</a> en <a href="https://www.bazl.admin.ch/en/fasst-light-aircraft">recommendation for light aircraft</a>, geraadpleegd op 5 december 2026.
+      <span class="support">De geplande verplichting voor 2028, ADS-L als betaalbare manier om te voldoen, bestaande systemen behouden tijdens het upgraden en financiële steun bij aanvragen tot 30 november 2027.</span>
+    </li>
+    <li>
+      <strong>Aero-Club der Schweiz</strong> &middot; <a href="https://aeroclub.ch/erste-schweizer-ads-b-bodenstation-im-testbetrieb/">Erste Schweizer ADS-B-Bodenstation im Testbetrieb</a>, 4 november 2025.
+      <span class="support">Het UAT-proefstation op de Falkenfluh en wat het uitzendt.</span>
+    </li>
+    <li>
+      <strong>FLARM</strong> &middot; <a href="https://www.flarm.com/en/general-aviation/electronic-conspicuity-and-ads-l/">ADS-L and FASST-CH</a>, geraadpleegd op 5 december 2026.
+      <span class="support">ADS-L-uitzending met licentie, beperkte ontvangst op apparaten met één radio en de focus van Issue&nbsp;3.</span>
+    </li>
+    <li>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue 2 and the future of European electronic conspicuity</a>, 18 april 2026.
+      <span class="support">ADS-L op de O-band voor de FX en Rosetta, de ATOM-stations en de publicatie van Issue&nbsp;2.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://www.safesky.app/post/aero-tracker-now-fully-compatible-with-ads-l-issue-2">Aero-Tracker now fully compatible with ADS-L Issue 2</a>, 2 december 2025.
+      <span class="support">De AERO Tracker verzendt en ontvangt ADS-L.</span>
+    </li>
+    <li>
+      <strong>Fora</strong> &middot; skyBlip op <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27805">Pilotes Priv&eacute;s</a>, <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">Forum ULM ELA LSA</a> en <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">Pilot und Flugzeug</a>, en <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>.
+      <span class="support">Vragen van vliegers over ADS-L, ADS-B en UAT, Canada en UAT, de Zwitserse stations en een ADS-L-delta op de livekaart van SafeSky.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,207 @@
+---
+title: "FLARM, ADS-L, Stratux, SafeSky: porównanie"
+nav_title: Porównanie
+slug: porownanie
+description: "PowerFLARM, AERO Tracker, Stratux, SoftRF, SafeSky, TM350 i skyBlip: co każde nadaje i odbiera, gdzie widać ruch, konfiguracja i ceny."
+updated_on: "2026-12-07"
+card_photo: pages/index/skyblip-go-techo.avif
+---
+
+<header class="page-hero">
+  <h1>Widzialność elektroniczna dla lekkich statków powietrznych: porównanie urządzeń</h1>
+  <p class="page-hero-subtitle">FLARM, ADS-L, ADS-B, sieć komórkowa: co każdy system nadaje i odbiera, gdzie widzisz ruch, jak wygląda uruchomienie i ile to kosztuje. Tworzymy skyBlip, więc czytaj to porównanie z tą świadomością i napisz do nas, jeśli jakaś liczba jest nieścisła. <%= link_to_page "navigation-apps", label: "Które aplikacje nawigacyjne pokazują ruch ze skyBlip" %>.</p>
+</header>
+
+<section id="table" class="band band--tint">
+  <h2 class="section-title">Wszystkie systemy w skrócie</h2>
+  <div class="table-scroll">
+    <table class="compare systems-table">
+      <thead>
+        <tr><th scope="col">System</th><th scope="col">Czyni Cię widocznym w</th><th scope="col">Pokazuje Ci</th><th scope="col">Gdzie widzisz ruch</th><th scope="col">Konfiguracja</th><th scope="col">Cena</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row"><a href="#skyblip">skyBlip Go</a></th><td>ADS-L</td><td>ADS-L, FLARM</td><td>Własny ekran e-papierowy lub aplikacja nawigacyjna przez Bluetooth</td><td>Kieszonkowy, gotowy do użycia <small>Instalacja z przeglądarki</small></td><td>Od 68&nbsp;&euro; <small>Bez abonamentu</small></td></tr>
+        <tr><th scope="row"><a href="#skyblip">skyBlip Tango</a></th><td>ADS-L</td><td>ADS-L, FLARM, ADS-B <small>Wysokość Mode S na Go i w kompatybilnych aplikacjach, bez pozycji</small></td><td>Ekran Go lub Twoja aplikacja przez Bluetooth</td><td>Dwa kieszonkowe urządzenia, gotowe do użycia</td><td>Go plus 52,15&nbsp;&euro; za X1 <small>Bez abonamentu</small></td></tr>
+        <tr><th scope="row"><a href="#aero-tracker">Avionix ADS-L Tracker</a></th><td>ADS-L, OGN</td><td>ADS-L, ADS-B, UAT <small>FLARM z licencją za 90&nbsp;&euro;</small></td><td>Twoja aplikacja przez Wi-Fi lub Bluetooth</td><td>Przenośny, gotowy do użycia <small>Akumulator ok. 10&nbsp;h</small></td><td>480&nbsp;&euro; netto</td></tr>
+        <tr><th scope="row"><a href="#aero-tracker">Avionix AERO Tracker</a></th><td>ADS-L, OGN, FANET <small>Oraz SafeSky przez LTE</small></td><td>ADS-L, OGN, FANET, ADS-B, Mode S bez pozycji <small>FLARM z licencją za 90&nbsp;&euro;, ruch sieciowy przez LTE</small></td><td>Twoja aplikacja</td><td>Przenośny, gotowy do użycia <small>Akumulator ok. 10&nbsp;h lub wersja z zasilaniem pokładowym</small></td><td>770&nbsp;&euro; netto <small>Plan LTE od 79,99&nbsp;&euro; rocznie</small></td></tr>
+        <tr><th scope="row"><a href="#powerflarm">PowerFLARM Flex</a></th><td>FLARM, ADS-L</td><td>FLARM, ADS-B, Mode S i C</td><td>Diody LED i mały ekran lub aplikacja przez Wi-Fi albo Bluetooth</td><td>Przenośny, gotowy do użycia <small>Ogniwo 18650 osobno, ok. 10&nbsp;h</small></td><td>Od 1&nbsp;642&nbsp;&euro;</td></tr>
+        <tr><th scope="row"><a href="#powerflarm">PowerFLARM Core lub Fusion</a></th><td>FLARM <small>ADS-L z licencją za 375&nbsp;&euro;</small></td><td>FLARM, ADS-B, Mode S i C</td><td>Wyświetlacz tablicowy lub EFIS</td><td>Montaż przez mechanika</td><td>Urządzenie plus 375&nbsp;&euro; za ADS-L</td></tr>
+        <tr><th scope="row"><a href="#tm350">f.u.n.k.e. TM350</a></th><td>FLARM <small>ADS-B z transponderem TRT800, ADS-L z opcjonalną płytką</small></td><td>FLARM, ADS-B, Mode S, Mode A/C <small>Pozycje FLARM z kluczem licencyjnym</small></td><td>Wyświetlacz, EFIS lub aplikacja przez Wi-Fi</td><td>Zabudowa zgodnie z CS-STAN, 11 do 30&nbsp;V</td><td>1&nbsp;599&nbsp;&euro; lub 1&nbsp;850&nbsp;&euro; z kluczem FLARM</td></tr>
+        <tr><th scope="row"><a href="#stratux">Stratux</a></th><td>Samodzielnie nic <small>ADS-L, OGN, FANET i PilotAware z dołożoną płytką T-Beam</small></td><td>ADS-B, a na 868&nbsp;MHz FLARM, OGN, ADS-L, FANET, PilotAware <small>Z drugim odbiornikiem radiowym</small></td><td>Twoja aplikacja przez Wi-Fi</td><td>Do złożenia i skonfigurowania <small>Lub kupowany złożony. Powerbank 5&nbsp;V</small></td><td>439 do 559&nbsp;&euro; złożony <small>Taniej w częściach</small></td></tr>
+        <tr><th scope="row"><a href="#softrf">SoftRF</a></th><td>Jeden wybrany protokół <small>W tym ADS-L, OGN, FANET lub sygnał zgodny z FLARM</small></td><td>Wybrany protokół</td><td>Ekran urządzenia, jeśli go ma, lub aplikacja przez Bluetooth</td><td>Do samodzielnego wgrania i konfiguracji</td><td>Cena urządzenia, od 68&nbsp;&euro; za T-Echo</td></tr>
+        <tr><th scope="row"><a href="#safesky">Aplikacja SafeSky</a></th><td>Sieć komórkowa <small>Tylko tam, gdzie telefon ma zasięg</small></td><td>Ruch z ponad 30 źródeł przez sieć <small>Ruch znika bez zasięgu komórkowego</small></td><td>Aplikacja <small>Twoja aplikacja nawigacyjna w wersji Premium</small></td><td>Aplikacja do pobrania</td><td>Darmowa <small>Premium 39,99&nbsp;&euro; rocznie</small></td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td colspan="6">Ceny spisane ze stron producentów lub dystrybutorów między 24 listopada a 5 grudnia 2026 roku, z podatkiem VAT, o ile nie zaznaczono inaczej. Koszt zabudowy nie jest wliczony.</td></tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section id="systems" class="band">
+  <h2 class="section-title">Każdy system i czego nas nauczył</h2>
+  <p class="systems-intro">Każdy z tych systemów robi coś dobrze. Każdy pokazał nam też, czego pilotom nadal brakowało, aby widzieć i być widocznym bez spędzania nad tym całego weekendu. Dlatego stworzyliśmy skyBlip.</p>
+
+  <div class="systems">
+    <article id="powerflarm" class="system">
+      <h3>PowerFLARM Flex, Core i Fusion</h3>
+      <p>FLARM od ponad dwudziestu lat jest systemem ostrzegania przed kolizją dla szybowców. Flex jest przenośny. Core i Fusion montuje się na stałe.</p>
+      <dl>
+        <dt>Nadaje</dt><dd>FLARM. ADS-L jest zawarty w cenie modelu Flex, a dla Core i Fusion sprzedawany jako licencja za 375&nbsp;&euro;.</dd>
+        <dt>Odbiera</dt><dd>FLARM, ADS-B, Mode S i Mode C.</dd>
+        <dt>Wyświetlanie</dt><dd>Flex ma kierunkowe diody LED i ekran 1,47 cala. Wysyła też ruch w GDL&nbsp;90 przez Wi-Fi lub Bluetooth. Core i Fusion nie mają ekranu: łączą się z wyświetlaczem FLARM, komputerem lotniczym lub EFIS-em.</dd>
+        <dt>Cena</dt><dd>Od 1&nbsp;642&nbsp;&euro; za Flex.</dd>
+      </dl>
+      <p class="system-lesson"><strong>Co skłoniło nas do stworzenia skyBlip.</strong> PowerFLARM świetnie spełnia swoje zadanie, ale w cenie powyżej 1&nbsp;600&nbsp;&euro; pozostaje głównie w szybowcach i u części prywatnych właścicieli. Protokół FLARM należy do prywatnej firmy, a jego nadawanie wymaga jej licencji. ADS-L to standard opublikowany przez EASA, który może wdrożyć każdy producent. Dziś nadaje go również FLARM, bez dopłaty w modelu Flex. Go odbiera FLARM, aby pokazywać szybowce, i nadaje ADS-L za mniej niż jedną dwudziestą ceny Flexa.</p>
+    </article>
+
+    <article id="aero-tracker" class="system">
+      <h3>Avionix AERO Tracker i ADS-L Tracker</h3>
+      <p>Avionix produkuje te dwa przenośne urządzenia. SafeSky sprzedaje AERO Tracker wraz ze swoim planem LTE.</p>
+      <dl>
+        <dt>Nadaje</dt><dd>ADS-L i OGN, a w AERO Tracker dodatkowo FANET. Z planem LTE AERO Tracker udostępnia Twoją pozycję również w SafeSky.</dd>
+        <dt>Odbiera</dt><dd>ADS-L i ADS-B w obu modelach. ADS-L Tracker odbiera też UAT. AERO Tracker odbiera również OGN, FANET i Mode S bez pozycji. FLARM wymaga licencji za 90&nbsp;&euro;.</dd>
+        <dt>Wyświetlanie</dt><dd>Brak ekranu dla ruchu. Przesyła dane do Twojej aplikacji nawigacyjnej.</dd>
+        <dt>Cena</dt><dd>480&nbsp;&euro; netto za ADS-L Tracker, 770&nbsp;&euro; netto za AERO Tracker, plus 79,99&nbsp;&euro; rocznie za LTE.</dd>
+      </dl>
+      <p class="system-lesson"><strong>Co skłoniło nas do stworzenia skyBlip.</strong> To rozwiązanie jest najbliższe temu, czego chcieliśmy: kieszonkowe, gotowe do użycia urządzenie nadające ADS-L. Jednak przy tej cenie aeroklub nie wyposaży całej floty, a pilot wynajmujący samoloty nie kupi go na próbę. Go nadaje ten sam ADS-L już od 68&nbsp;&euro;, bez licencji i abonamentu, i wyświetla ruch na własnym ekranie.</p>
+    </article>
+
+    <article id="stratux" class="system">
+      <h3>Stratux</h3>
+      <p>Stratux to otwarte oprogramowanie zamieniające Raspberry Pi w odbiornik ruchu. Jego europejska edycja dodaje odbiór na 868&nbsp;MHz.</p>
+      <dl>
+        <dt>Nadaje</dt><dd>Samodzielnie nic. Z dołożoną płytką T-Beam z oprogramowaniem OGN-Tracker nadaje ADS-L, OGN, FANET i PilotAware. Nie nadaje ADS-B.</dd>
+        <dt>Odbiera</dt><dd>ADS-B z pierwszym odbiornikiem radiowym USB. Z drugim, na 868&nbsp;MHz: FLARM, OGN, ADS-L, FANET i PilotAware. UAT ma zastosowanie tylko w Stanach Zjednoczonych.</dd>
+        <dt>Wyświetlanie</dt><dd>Brak ekranu. Tworzy sieć Wi-Fi i przesyła ruch do SkyDemon, ForeFlight i innych aplikacji w formacie GDL&nbsp;90 lub FLARM NMEA. Wyjście Bluetooth jest nadal eksperymentalne.</dd>
+        <dt>Konfiguracja</dt><dd>Raspberry Pi 3B lub 4B, dwa odbiorniki radiowe, GPS, anteny, wentylator i obudowa. Wgrywasz system na kartę microSD, a potem konfigurujesz go przez panel w przeglądarce. Zasilanie 5&nbsp;V z powerbanku lub gniazda w kokpicie.</dd>
+        <dt>Cena</dt><dd>439 do 559&nbsp;&euro; za złożony egzemplarz w Drossair w zależności od opcji, taniej z osobnych części.</dd>
+      </dl>
+      <p>Jego ostatnie stabilne wydanie europejskie, 1.6r1-eu032, pochodzi z września 2024 roku. Wersja 2.0 znajduje się w fazie testów wstępnych.</p>
+      <p class="system-lesson"><strong>Co skłoniło nas do stworzenia skyBlip.</strong> Stratux odbiera więcej systemów niż Go. Jeśli go masz i Ci odpowiada, zostań przy nim. Trzeba jednak zamówić części, złożyć je, nagrać kartę i skonfigurować system. Do nadawania potrzebna jest druga płytka i inne oprogramowanie. Wielu pilotów nie ma na to czasu ani ochoty. Go kupujesz złożone, mieści się w kieszeni i działa cały dzień na akumulatorze. <%= link_to_page "blog/skyblip-softrf-stratux", label: "skyBlip, SoftRF i Stratux" %>.</p>
+    </article>
+
+    <article id="softrf" class="system">
+      <h3>SoftRF</h3>
+      <p>SoftRF to otwarte oprogramowanie działające na wielu urządzeniach LoRa, w tym na używanym przez Go LilyGO T-Echo oraz T-Beam. Od lat rozwija je Linar Yusupov.</p>
+      <dl>
+        <dt>Nadaje i odbiera</dt><dd>Jeden protokół wybrany w ustawieniach: sygnał zgodny z FLARM, OGN, PilotAware, FANET lub ADS-L. Samo SoftRF zaznacza, że wdraża jedynie minimum każdego protokołu.</dd>
+        <dt>Wyświetlanie</dt><dd>Ekran urządzenia, jeśli go ma, jak w T-Echo, oraz Twoja aplikacja przez Bluetooth.</dd>
+        <dt>Konfiguracja</dt><dd>Pobierz właściwy plik dla swojego urządzenia, przełącz je w tryb aktualizacji, skopiuj oprogramowanie, a następnie skonfiguruj za pomocą aplikacji lub narzędzia online. Oryginalna aplikacja na Androida nie pozwala wybrać ADS-L.</dd>
+        <dt>Cena</dt><dd>Oprogramowanie jest darmowe. T-Echo kosztuje od 68&nbsp;&euro;.</dd>
+      </dl>
+      <p class="system-lesson"><strong>Co skłoniło nas do stworzenia skyBlip.</strong> Wiele nauczyliśmy się od SoftRF. Jednak pilot kupujący T-Echo nadal musi znaleźć właściwy plik, zrozumieć tryb aktualizacji i skonfigurować urządzenie zewnętrznym narzędziem. Chcieliśmy, aby wszystko działo się w przeglądarce, bez znajomości Arduino czy wgrywania firmware. Chcieliśmy też nadawać i odbierać bez ograniczania się do jednego protokołu oraz testować każdy punkt specyfikacji ADS-L przy każdym wydaniu.</p>
+    </article>
+
+    <article id="safesky" class="system">
+      <h3>SafeSky</h3>
+      <p>SafeSky to aplikacja na telefon. Jej serwery zbierają ruch z ponad trzydziestu źródeł: od własnych użytkowników, stacji naziemnych OGN, odbiorników ADS-B i innych.</p>
+      <dl>
+        <dt>Nadaje</dt><dd>Twoją pozycję przez sieć komórkową. Bez komunikacji bezpośredniej między statkami powietrznymi.</dd>
+        <dt>Odbiera</dt><dd>Cały ruch znany jej źródłom, nawet z daleka, dopóki telefon ma zasięg.</dd>
+        <dt>Wyświetlanie</dt><dd>W aplikacji. Przekazywanie ruchu do aplikacji nawigacyjnej wymaga wersji Premium.</dd>
+        <dt>Cena</dt><dd>Darmowa. Premium kosztuje 39,99&nbsp;&euro; rocznie.</dd>
+      </dl>
+      <p class="system-lesson"><strong>Co skłoniło nas do stworzenia skyBlip.</strong> Lekkie statki powietrzne latają nad terenami pozamiejskimi, gdzie zasięg komórkowy jest najsłabszy. Bez sieci ruch znika z ekranu, a Twoja pozycja przestaje docierać do innych. Chcieliśmy bezpośredniej łączności radiowej między statkami powietrznymi, działającej wszędzie i bez abonamentu. Oba rozwiązania się uzupełniają: stacje OGN słyszące Twoje Go przekazują pozycję do SafeSky. <%= link_to_page "blog/network-or-radio", label: "Sieć czy radio" %>.</p>
+    </article>
+
+    <article id="tm350" class="system">
+      <h3>f.u.n.k.e. TM350</h3>
+      <p>TM350 to zabudowany na stałe monitor ruchu o masie 250&nbsp;g, zasilany z instalacji pokładowej.</p>
+      <dl>
+        <dt>Nadaje</dt><dd>FLARM. ADS-B z transponderem TRT800, ADS-L z opcjonalną płytką.</dd>
+        <dt>Odbiera</dt><dd>ADS-B, Mode S, Mode A/C i FLARM. Bez klucza licencyjnego odczytuje tylko siłę sygnału FLARM, bez pozycji.</dd>
+        <dt>Wyświetlanie</dt><dd>Brak ekranu. Przesyła ruch do wyświetlacza, EFIS-a lub aplikacji jako GDL&nbsp;90 albo FLARM NMEA.</dd>
+        <dt>Konfiguracja</dt><dd>Zabudowa przez mechanika na podstawie zmiany standardowej CS-STAN, z suplementem do instrukcji użytkowania w locie.</dd>
+        <dt>Cena</dt><dd>1&nbsp;599&nbsp;&euro; lub 1&nbsp;850&nbsp;&euro; z kluczem FLARM, plus koszt zabudowy.</dd>
+      </dl>
+      <p class="system-lesson"><strong>Co skłoniło nas do stworzenia skyBlip.</strong> Urządzenie zabudowane nadaje w każdym locie, bez pamiętania o jego włączaniu. Wymaga jednak mechanika, dokumentacji i własnego samolotu. Wielu pilotów lata maszynami aeroklubowymi lub wynajmowanymi, w których niczego nie mogą zamontować. Go przechodzi z kokpitu do kokpitu w torbie pilota. <%= link_to_page "roadmap", label: "skyBlip Panel", anchor: "on-board" %> to zabudowane urządzenie, które projektujemy.</p>
+    </article>
+
+    <article id="skyblip" class="system system--ours">
+      <h3>skyBlip Go i Tango</h3>
+      <p>Co wyciągnęliśmy z tego wszystkiego: bez składania, bez elektroniki, bez wiedzy o Arduino czy firmware. Kupujesz gotowe urządzenie jednym kliknięciem. Instalujesz skyBlip jednym kliknięciem z Chrome lub Edge. Możesz lecieć.</p>
+      <dl>
+        <dt>Nadaje</dt><dd>ADS-L, co sekundę. Nigdy FLARM, który wymagałby licencji firmy FLARM.</dd>
+        <dt>Odbiera</dt><dd>ADS-L i FLARM. <%= link_to_page "skyblip-tango", label: "Tango" %> dodaje drugie kieszonkowe urządzenie, Bravo, które odbiera ADS-B i wysokości Mode S dla Go oraz kompatybilnych aplikacji nawigacyjnych.</dd>
+        <dt>Wyświetlanie</dt><dd>Ekran e-papierowy czytelny w pełnym słońcu oraz Twoja aplikacja nawigacyjna przez Bluetooth: SDVFR Next, SkyDemon, EasyVFR i <%= link_to_page "navigation-apps", label: "inne kompatybilne aplikacje" %>.</dd>
+        <dt>Konfiguracja</dt><dd>LilyGO T-Echo kupujesz już złożone. <%= link_to_page "install", label: "Briefing" %> instaluje i konfiguruje skyBlip z przeglądarki przez kabel USB-C, bez konta.</dd>
+        <dt>Cena</dt><dd>Od 68&nbsp;&euro; za <%= link_to_page "features", label: "skyBlip Go" %>, bez abonamentu. Aktualizacje są darmowe.</dd>
+      </dl>
+      <p class="system-lesson"><strong>Czego nie robi.</strong> Nie jest certyfikowany i nie zastępuje transpondera. Kontrola ruchu lotniczego i transpondery ADS-B In go nie widzą. Widzą go wyłącznie odbiorniki ADS-L, w tym część urządzeń FLARM. <%= link_to_page "blog/who-sees-ads-l", label: "Kto widzi ADS-L" %>.</p>
+    </article>
+  </div>
+</section>
+
+<section id="pocket" class="band band--tint">
+  <h2 class="section-title">Kiedy sprawdza się urządzenie kieszonkowe</h2>
+  <ul>
+    <li><strong>Latasz więcej niż jednym statkiem powietrznym.</strong> Aeroklubowym, wynajętym, kolegi. W każdym pozostajesz widoczny. Noś <%= link_to_page "skyblip-tango", label: "Tango" %> w torbie pilota, aby mieć ten sam radar w każdym kokpicie.</li>
+    <li><strong>Aeroklub wyposaża flotę.</strong> Za cenę jednego urządzenia zabudowanego kupisz Go dla każdej maszyny będącej w powietrzu w ruchliwy dzień. <%= link_to_page "blog/club-fleet", label: "Jak aeroklub dzieli urządzenia" %>.</li>
+    <li><strong>W kokpicie nie ma miejsca ani zasilania.</strong> Ultralekki, zabytkowy samolot lub konstrukcja amatorska z pełną tablicą. Go mieści się w dłoni i działa cały dzień na akumulatorze.</li>
+    <li><strong>Nie chcesz papierkowej roboty.</strong> Urządzenie przenośne nie wymaga zmiany standardowej ani mechanika. Po prostu je włączasz.</li>
+  </ul>
+  <p>W zamian ktoś musi naładować urządzenie i włączyć je przed lotem.</p>
+</section>
+
+<section id="installed" class="band">
+  <h2 class="section-title">Kiedy sprawdza się urządzenie zabudowane</h2>
+  <ul>
+    <li><strong>Jeden samolot, wielu pilotów.</strong> Uruchamia się z wyłącznikiem głównym, więc nadaje w każdym locie.</li>
+    <li><strong>Chcesz widzieć ruch na tablicy przyrządów.</strong> Zabudowane urządzenie może zasilać EFIS przez łącze szeregowe.</li>
+    <li><strong>Chcesz anteny zewnętrzne.</strong> Umieszczone poza kabiną odbierają w każdym kierunku.</li>
+  </ul>
+  <p>W certyfikowanym statku powietrznym EASA mechanik może zamontować urządzenie na mocy zmiany standardowej CS-STAN CS-SC057a bez zatwierdzania projektu. Masa urządzenia jest ograniczona do 300&nbsp;g. Wymagane są suplement do instrukcji użytkowania w locie oraz poświadczenie obsługi (CRS). Pilot-właściciel nie może podpisać tego poświadczenia. <%= link_to_page "blog/pocket-or-installed", label: "Czego wymaga CS-SC057a" %>.</p>
+</section>
+
+<section id="together" class="band band--tint">
+  <h2 class="section-title">Połącz je</h2>
+  <ul>
+    <li><strong>Transponder i Go.</strong> Kontrola ruchu lotniczego widzi transponder, a pobliskie lekkie statki powietrzne odbierające ADS-L widzą Go. Ustaw w Go adres ICAO swojego statku powietrznego, aby oba sygnały oznaczały jedną maszynę.</li>
+    <li><strong>FLARM i Go.</strong> Jeśli Twój FLARM nie ma ADS-L, Go go uzupełnia. Go nie nadaje FLARM.</li>
+    <li><strong>Stratux i Go.</strong> Stratux odbiera, a Go nadaje ADS-L i zachowuje własny ekran, gdy tablet zgaśnie.</li>
+    <li><strong>SafeSky i Go.</strong> Sieć dostarcza ruch z daleka, a radio ruch w pobliżu, nawet bez zasięgu. <%= link_to_page "blog/network-or-radio", label: "Sieć czy radio" %>.</li>
+  </ul>
+</section>
+
+<section id="questions" class="band">
+  <h2 class="section-title">O co pytają piloci</h2>
+  <div class="faq">
+    <details>
+      <summary>Czy Stratux robi to samo co skyBlip?</summary>
+      <p>Częściowo. Stratux odbiera więcej systemów, w tym ADS-B, ale samodzielnie nic nie nadaje i nie ma ekranu. Trzeba go złożyć lub kupić złożony, skonfigurować i dołożyć T-Beam do nadawania. Go nadaje ADS-L, odbiera ADS-L i FLARM, ma własny ekran i instaluje się z przeglądarki. Tango dodaje ADS-B.</p>
+    </details>
+    <details>
+      <summary>Jaka jest różnica między FLARM a ADS-L?</summary>
+      <p>Oba wymieniają pozycje statków powietrznych drogą radiową na 868&nbsp;MHz. FLARM to protokół własnościowy: nadawanie wymaga licencji od firmy FLARM. ADS-L to standard opublikowany przez EASA, który może wdrożyć każdy producent. PowerFLARM Flex nadaje oba.</p>
+    </details>
+    <details>
+      <summary>Czy FLARM widzi urządzenie ADS-L?</summary>
+      <p>Nie zawsze. FLARM informuje, że większość urządzeń jednoradiowych odbiera ADS-L słabo lub wcale, ponieważ przełączają się między obydwoma systemami z priorytetem dla FLARM. <%= link_to_page "blog/who-sees-ads-l", label: "Kto widzi ADS-L, odbiornik po odbiorniku" %>.</p>
+    </details>
+    <details>
+      <summary>Czy potrzebuję abonamentu?</summary>
+      <p>Nie do łączności radiowej. Go, PowerFLARM, Stratux czy ADS-L Tracker działają bez abonamentu. SafeSky Premium i plan LTE dla AERO Tracker to roczne subskrypcje.</p>
+    </details>
+    <details>
+      <summary>Czy kontrola ruchu lotniczego widzi te urządzenia?</summary>
+      <p>Nie. Radar kontroli ruchu lotniczego odczytuje transpondery. FLARM, ADS-L i SafeSky nie czynią Cię dla niego widocznym. Używaj transpondera wymaganego w Twojej przestrzeni powietrznej.</p>
+    </details>
+  </div>
+</section>
+
+<section id="sources" class="band band--tint">
+  <h2 class="section-title">Skąd pochodzą dane</h2>
+  <ul>
+    <li>Avionix: <a href="https://www.avionix-shop.eu/product/17946648/ads-l-tracker">ADS-L Tracker</a>, <a href="https://www.avionix-shop.eu/product/14989526/aero-tracker">AERO Tracker</a> i <a href="https://www.avionix-shop.eu/product/19585183/flarm-license-for-aero-or-ads-l-tracker">licencja FLARM</a> w sklepie Avionix. <a href="https://www.safesky.app/application">Plany aplikacji</a> i <a href="https://www.safesky.app/device">plany urządzenia</a> SafeSky.</li>
+    <li>FLARM: <a href="https://www.flarm.com/en/general-aviation/powerflarm-flex/">PowerFLARM Flex</a>, <a href="https://shop.flarm.com/shop/ads-l-out/">licencja ADS-L Out</a> oraz cena Flexa u niemieckiego dystrybutora.</li>
+    <li>f.u.n.k.e. AVIONICS: <a href="https://www.funkeavionics.de/en/produkt/tm350/">TM350</a>, jego <a href="https://www.funkeavionics.de/wp-content/uploads/2025/11/03.314.010.12e_TM350_Approval-CS-STAN_Rev1.00_250725.pdf">przewodnik CS-STAN</a> oraz cena u niemieckiego dystrybutora.</li>
+    <li>Stratux: <a href="https://github.com/stratux/stratux">repozytorium</a>, <a href="https://github.com/stratux/stratux/releases">wydania</a>, <a href="https://github.com/stratux/stratux/wiki/Supported-Hardware">obsługiwany sprzęt</a>, <a href="https://github.com/stratux/stratux/wiki/TTGO-T-Beam-Firmware-for-Stratux">oprogramowanie T-Beam</a> oraz ceny w <a href="https://dross.net/aviation/shop/">sklepie Drossair</a>.</li>
+    <li>SoftRF: <a href="https://github.com/lyusupov/SoftRF">repozytorium</a> oraz strona <a href="https://github.com/lyusupov/SoftRF/wiki/Badge-Edition">Badge Edition</a> dla T-Echo.</li>
+  </ul>
+  <p>skyBlip Go i Tango to niecertyfikowane pomoce w obserwacji wzrokowej. Nie zastępują transpondera tam, gdzie jest wymagany.</p>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

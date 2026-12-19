@@ -1,0 +1,61 @@
+---
+title: "ADS-L i klubben till priset av en fast enhet"
+nav_title: Klubbflotta
+slug: blog/klubbflotta
+description: "Femton flygplan utan trafikutrustning? Dela några skyBlip Go, ställ in före varje flygning och utrusta vissa flygplan permanent."
+published_on: "2026-11-21"
+parent: blog
+updated_on: "2026-11-26"
+card_screen: pages/skyblip-go/menu-aircraft.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 21 november 2026</p>
+  <h1>Utrusta en klubbflotta till priset av en fast enhet.</h1>
+  <p class="lede">&rdquo;I min klubb har vi 15 flygplan och inte ett enda är utrustat.&rdquo; Det skrev en UL-pilot under vårt första inlägg, och det är det vanligaste svaret vi får. Att montera trafikutrustning i varje flygplan kostar för mycket för en klubb. Här är ett annat sätt: några fickenheter som följer med dit piloterna flyger.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Räkneexemplet</h2>
+  <h3>En fast monterad enhet, eller en hylla med Go.</h3>
+  <p>En fast monterad trafikenhet kostar från flera hundra till över 1&nbsp;500&nbsp;&euro;, innan en flygtekniker monterar och skriver ut den. Multiplicera med femton. Hårdvaran för en Go kostar från 68&nbsp;&euro;. För priset av en enda fast enhet får man alltså en Go till varje flygplan som är i luften samtidigt en solig lördag, plus några i reserv.</p>
+  <p>Batteritiden gör delningen enkel. I bänktest gick en parkerad Go i 19&nbsp;timmar på en laddning som del av en Tango, ansluten till en Bravo via Bluetooth med GPS-uppdatering två gånger i sekunden. En parkerad Go+ gick i 49&nbsp;timmar på en laddning. En klubb kan ladda dem en gång i veckan, inte efter varje flygning.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Hur en klubb delar dem</h2>
+  <h3>Go följer med nycklarna.</h3>
+  <ol>
+    <li><strong>Förvara dem med nycklarna</strong> på en hylla med en USB-laddare. Numrera varje enhet.</li>
+    <li><strong>Slå på den</strong> före taxning och vänta på att lampan blinkar grönt: då har den position.</li>
+    <li><strong>Kontrollera luftfartygstypen</strong> i Gos meny: lätt flygplan eller ultralätt. Mata in registreringen för det flygplan du flyger som anropssignal. Då ser andra piloter vem du är.</li>
+    <li><strong>Montera den med antennen uppåt</strong>, på instrumentbrädans ovansida eller där den ser himlen. <%= link_to_page "mount", label: "Monteringsguiden" %> listar en klämma som passar i de flesta cockpitar.</li>
+    <li><strong>Ta med den tillbaka och koppla in laddaren.</strong> Den förblir avstängd på laddning.</li>
+  </ol>
+</section>
+
+<section>
+  <h2 class="kicker">Flygplan med transponder</h2>
+  <h3>Ge de flygplanen sin egen Go.</h3>
+  <p>Ett flygplan som sänder Mode&nbsp;S eller ADS-B bör sända ADS-L under samma ICAO-adress, så att mottagare vet att båda signalerna kommer från samma flygplan. ADS-L-specifikationen ber om det. Den adressen hör till flygplanet, inte till piloten, så en Go som delas mellan flygplan skulle behöva en ny adress före varje flygning.</p>
+  <p>Den enklaste regeln: en Go per flygplan med transponder, med adressen inställd en gång i <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>, och delade Go för flygplanen utan transponder. En Bravo parkopplad med Go kan läsa adressen från transpondern på marken, så ingen behöver knappa in den. Flyttas den till ett annat flygplan föreslår en Tango den nya adressen, och ett tryck sparar den: <%= link_to_page "blog/own-aircraft", label: "så ser det ut på Go" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">För klubbens mest flugna flygplan</h2>
+  <h3>Lägg till ADS-B-trafik där det gör skillnad.</h3>
+  <p>Nära en trafikerad flygplats eller under en inflygning visar en Go på egen hand inte luftfartyg som bara sänder ADS-B. En Bravo bredvid Go bildar en <%= link_to_page "skyblip-tango", label: "Tango" %> och visar dem på samma radar. En klubb kan ha en eller två Tango för sträckflygningar och skolflygning nära kontrollerat luftrum.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Innan du köper</h2>
+  <p>Go är ett ocertifierat hjälpmedel för utkik. Den ersätter inte en transponder där en sådan krävs och den sänder inte FLARM. Vår <%= link_to_page "compare", label: "jämförelse" %> ställer den bredvid fast monterade enheter, och <%= link_to_page "buy", label: "köpguiden" %> listar återförsäljare i fem länder.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

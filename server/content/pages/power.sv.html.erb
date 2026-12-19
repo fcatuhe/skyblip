@@ -1,0 +1,191 @@
+---
+title: "Go: batteri, USB-C-laddning och strömlägen"
+nav_title: Ström och batteri
+slug: strom-och-batteri
+description: "Ladda skyBlip Go via USB-C. Förstå batterivarningar, BATTERY EMPTY, avstängning och varför e-pappersskärmen behåller bilden utan ström."
+parent: guides
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Slå på, ladda och stäng av Go</h1>
+  <p class="lede">
+    Känn igen meddelandena om GPS och batteri, och se när enheten är avstängd.
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker">På plattan och i väskan</h2>
+
+  <div class="feature">
+    <div>
+      <h3 id="waiting">Vänta på <span class="highlight">den första GPS-positionen</span>.</h3>
+      <p>
+        Tryck på knappen för att slå på enheten och öppna radarn. Tills den har en
+        position visar ringen det. Meddelandet under ringen visar
+        GPS-mottagarens status: <span class="mono">GPS OFF</span> när den är
+        tyst, <span class="mono">MOVE OUT</span> när den skickar
+        positionslösningar utan datum ännu, och <span class="mono">FINDS FIX</span>
+        så snart den läser ett datum från en satellit.
+      </p>
+      <p>
+        Det visar om du ska vänta eller ta ut enheten under fri himmel.
+        Enheten meddelar när den fått sin första position. Radarn visar sedan trafiken runt dig.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "no-fix.png", alt: "Radarsidan utan position: den tomma ringen visar NO FIX och under den visas mottagarens förlopp" %>
+      <figcaption>Väntar på den första GPS-positionen</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="off">Logotypen på skärmen <span class="highlight">betyder avstängd</span>.</h3>
+      <p>
+        Håll knappen intryckt i två sekunder för att stänga av. Radion stannar, skärmen
+        får tre sekunder på sig att rita logotypen och strömmen bryts när du
+        släpper. E-papper behåller sin bild helt utan ström, så logotypen ligger
+        kvar på skärmen medan enheten är avstängd.
+      </p>
+      <p>
+        Gör samma långtryck med ett finger på pekplattan om du vill lämna skärmen
+        helt vit i stället. En bild som ligger kvar på e-papper över en vinter kan lämna en bestående skugga.
+        Lämna skärmen tom när du lägger undan enheten
+        för förvaring.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "off.png", alt: "Skärmen på en avstängd enhet: skyBlip-logotypen ligger kvar på e-pappersskärmen utan ström" %>
+      <figcaption>Avstängd</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="flat-battery">När batteriet tar slut <span class="highlight">talar skärmen om det</span>.</h3>
+      <p>
+        Vid 3,2&nbsp;V stänger enheten av sig själv. Det sista meddelandet säger att batteriet är tomt. Du tryckte inte på något, så skärmen är den enda förklaringen till avstängningen. Utan det meddelandet hade det kunnat se ut som om enheten kraschat eller gått sönder. Knappen slutar svara i samma ögonblick, eftersom ett tryck skulle dra ner batteriet till samma brytspänning igen.
+      </p>
+      <p>
+        Med <span class="mono">POWER BUTTON</span> (standard) kopplar du in kabeln för att använda enheten igen. Själva kabeln
+        ändrar ingenting på skärmen: laddarens röda lampa visar att
+        batteriet laddas. Ett knapptryck med kabeln inkopplad startar enheten,
+        oavsett batterinivå, och rensar meddelandet. Om batteriet laddat ur på en hylla har enheten inte lämnat något meddelande.
+        I det fallet visar ett knapptryck samma meddelande om tomt batteri.
+        Med <span class="mono">POWER CABLE</span> startar och laddas Go när USB-ström ansluts efter en avstängning på tomt batteri (se <%= link_to_page "power", label: "kabelläget", anchor: "cable-mode" %>).
+      </p>
+      <p>
+        Vid nästa start rapporterar självtestet avstängningen på tomt batteri med
+        <span class="mono">WAS EMPTY</span> bredvid spänningen. En telefon som ansluter vid den starten får samma uppgift, så en enhet som slocknat kommer inte tillbaka som om inget hänt.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "off-flat-battery.png", alt: "Skärmen på en enhet som stängt av sig på tomt batteri: skyBlip-logotypen med orden BATTERY EMPTY under" %>
+      <figcaption>Urladdat batteri</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="cable-mode">Slå på och av Go <span class="highlight">med huvudströmbrytaren</span>.</h3>
+      <p>Låt din Go eller Go+ sitta inkopplad i flygplanets USB-uttag, med batteriet i. Från radarn trycker du på knappen för att öppna <span class="mono">SETTINGS</span>. Tryck på pekplattan ner till <span class="mono">SETUP</span>, sista raden, och tryck på knappen. Stega ner till <%= link_to_page "controls", label: "dess sista rad", anchor: "two-contacts" %>, <span class="mono">POWER</span>. Tryck på knappen en gång på den raden för att ändra <span class="mono">BUTTON</span>, standardläget, till <span class="mono">CABLE</span>. Du kan också välja Kabel under Ström i delen Inställningar på Gos sida i <%= link_to "Briefing", briefing_root_path %>.</p>
+      <p>När huvudströmbrytaren slås på startar en avstängd Go med en grön puls. På Go+ känner du den också. Batteriet laddas så länge USB-strömmen är på.</p>
+      <p>Om USB-strömmen bryts på marken fortsätter Go på sitt batteri. Radarringen ersätter sitt vanliga status- eller batterimeddelande med <span class="mono">OFF IN</span> ovanför återstående minuter, från <span class="mono">5 MIN</span> till <span class="mono">1 MIN</span>. Samtidigt blinkar lampan rött tre gånger var 3:e sekund. Efter fem minuter stänger den av sig med tre korta röda pulser. Kommer strömmen tillbaka innan dess rensas nedräkningen och Go fortsätter gå. Om USB-strömmen bryts i luften stänger Go inte av sig. Den går på batteriet och väntar tills du landat innan nedräkningen börjar.</p>
+      <p>Batteriet håller Go igång under motorstarten. Väntetiden på fem minuter täcker tiden med huvudströmbrytaren av medan startmotorn svalnar efter ett misslyckat startförsök. Rotax anger två minuter för 912 efter tio sekunders startförsök. Lycoming anger fem minuter mellan försöken för IO-320.</p>
+      <p>Tryck på <span class="mono">RESET</span>, den övre knappen på vänster sida, för att starta Go utan USB-ström. Fabriksstartprogrammet öppnar uppdateringsläget om knappen hålls inne vid start, så knappen kan inte väcka Go i det här läget. Håll knappen intryckt i två sekunder för att stänga av. Go förblir avstängd tills USB-strömmen slås på igen eller du trycker på <span class="mono">RESET</span>.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "cable-off.png", alt: "Radarsidan på marken efter att flygplanets ström brutits: OFF IN ovanför 4 MIN i ringen" %>
+      <figcaption>Nedräkning efter att USB-strömmen brutits på marken</figcaption>
+    </figure>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Från avstängt läge med <span class="mono">POWER BUTTON</span> (standard)</th><th>Vad som händer</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Tryck på knappen</th><td>startar, om inte batteriet ligger under 3,4&nbsp;V utan ansluten laddare. I så fall visar skärmen <span class="mono">BATTERY EMPTY</span></td></tr>
+        <tr><th>Tryck efter avstängning på tomt batteri</th><td>gör ingenting. Skärmen visar redan att batteriet är tomt. Anslut kabeln för att ladda enheten så att du kan använda den igen</td></tr>
+        <tr><th>Anslut laddaren</th><td>laddar och förblir avstängd. Att koppla in en kabel i flygväskan får den inte att börja sända</td></tr>
+        <tr><th>Anslut laddaren till en enhet med tomt batteri</th><td>laddar och förblir avstängd. <span class="mono">BATTERY EMPTY</span> står kvar på skärmen till nästa knapptryck</td></tr>
+        <tr><th>Håll knappen intryckt och anslut laddaren</th><td>startar och laddar</td></tr>
+        <tr><th>Tryck på <span class="mono">RESET</span></th><td>startar om. Tryck två gånger inom en halv sekund för att starta USB-bootloadern, så att du kan installera firmware via USB</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Från avstängt läge med <span class="mono">POWER CABLE</span></th><th>Vad som händer</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Slå på flygplanets ström</th><td>startar och laddar</td></tr>
+        <tr><th>Anslut USB-ström efter avstängning på tomt batteri</th><td>startar och laddar</td></tr>
+        <tr><th>Tryck på knappen</th><td>förblir avstängd</td></tr>
+        <tr><th>Tryck på <span class="mono">RESET</span></th><td>startar, även utan USB-ström</td></tr>
+        <tr><th>Håll knappen intryckt när USB-ström slås på</th><td>öppnar uppdateringsläget och väntar där. Släpp knappen och tryck på <span class="mono">RESET</span> för att starta normalt</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Tekniska anteckningar</h2>
+
+  <h3 id="cell">Varför batteriet räcker hela dagen.</h3>
+  <p class="lede">
+    Avstängningen följer flera steg i en bestämd ordning. Innan strömmen bryts försätter enheten sitt externa flashminne i viloläge. Efter strömavbrottet skulle minnet inte längre kunna ta emot det kommandot. Det skulle då dra full viloström hela natten medan enheten ligger i en väska och ser avstängd ut.
+  </p>
+  <p class="lede">
+    Radion och sensorerna står för resten av strömförbrukningen. I luften sänder enheten en gång i
+    sekunden. På marken sänder den en gång var tionde sekund. Dess adress avgör vilken av de tio
+    sekunderna den använder, så luftfartyg på samma flygfält sprider ut sina sändningar.
+  </p>
+
+  <ul class="points">
+    <li>Radion försätts i viloläge innan dess reset-ledning läggs låg</li>
+    <li>Avstängningen följer ordningen: flashminne, mottagare, matningsspänningar, stift</li>
+    <li>Enheten sänder med 1&nbsp;Hz i luften och 0,1&nbsp;Hz på marken</li>
+    <li>Sensorhubbens gyroskop läses aldrig av: det drar en milliampere</li>
+    <li>Laddning nekas utanför 5 till 60&nbsp;&deg;C</li>
+    <li>Lampan blinkar och lyser aldrig med fast sken</li>
+  </ul>
+
+  <h3 id="gauge">Läs av batterimätaren.</h3>
+  <p class="lede">
+    Med kabeln inkopplad mäter enheten USB-matningen, inte batteriet.
+    Den visar därför ingen procent. Procentsiffran
+    beräknas bara vid batteridrift.
+  </p>
+  <p class="lede">
+    Den räknar aldrig uppåt, och en sändning på 14&nbsp;dBm som tillfälligt sänker spänningen får den inte
+    att hoppa. En pilot tappar förtroendet för en mätare som hoppar
+    varje gång radion sänder.
+  </p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Gränsvärde</th><th>Vad det gör</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>3,60&nbsp;V</th><td>batteriet är lågt, ungefär 12&nbsp;%: lampan blinkar rött, radarn visar BAT och procentsiffran, och avstängning lämnar CHARGE THE BATTERY på skärmen</td></tr>
+        <tr><th>3,50&nbsp;V</th><td>batteriet är kritiskt lågt, ungefär 5&nbsp;%: lampan blinkar var 600:e&nbsp;ms. Härifrån sparar enheten inget i permanent minne utom flygloggen, som dokumenterar flygningen som håller på att avslutas</td></tr>
+        <tr><th>3,40&nbsp;V</th><td>enheten vägrar starta på ett så urladdat batteri. Knappen förblir inaktiverad så att tryck i en väska inte kan utlösa upprepade startförsök</td></tr>
+        <tr><th>3,20&nbsp;V</th><td>batteriet är tomt: enheten stänger av sig själv och lämnar BATTERY EMPTY på skärmen. Varje gränsvärde kräver tre mätningar i rad för att aktiveras och tre för att lämnas. Ett kort spänningsfall under sändning kan inte utlösa en växling, och ett batteri nära ett gränsvärde kan inte pendla fram och tillbaka</td></tr>
+        <tr><th>1,80&nbsp;V</th><td>under detta värde kommer mätningen från en flytande spänningsdelare, inte ett tomt batteri. Enheten agerar inte på det</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

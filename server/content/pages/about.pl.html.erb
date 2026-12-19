@@ -1,0 +1,51 @@
+---
+title: "Dlaczego tworzymy skyBlip"
+nav_title: O skyBlip
+slug: o-skyblip
+description: "Funkcje bezpieczeństwa skyBlip pozostają darmowe dla pilotów rekreacyjnych. Każdy może przeczytać kod, który odbiera ruch i nadaje Twoją pozycję."
+updated_on: "2026-12-05"
+---
+
+<header class="page-hero">
+  <h1>Pomóż większej liczbie pilotów widzieć ruch i być widocznymi</h1>
+  <p class="page-hero-subtitle">Wypatrzenie innego statku powietrznego gołym okiem nie zawsze jest łatwe. Radar w Go pokazuje, w którą stronę spojrzeć. Go nadaje też Twoją pozycję w ADS-L, dzięki czemu piloci z urządzeniami odbierającymi ten standard mogą Cię łatwiej dostrzec.</p>
+  <p><%= link_to_page "see-and-avoid", label: "Poznaj ograniczenia zasady widzieć i unikać" %></p>
+</header>
+
+<section id="pledge" class="band band--tint">
+  <h2 class="section-title">Funkcje bezpieczeństwa w zasięgu każdego</h2>
+  <p>Oprogramowanie skyBlip działa na ogólnodostępnym sprzęcie. W lotnictwie rekreacyjnym i sportach lotniczych nadawanie pozycji, odbiór ruchu i ostrzeżenia pozostają darmowe, bez abonamentu. To zobowiązanie obejmuje również przyszłe stacje przekaźnikowe na ziemi. Kod jest otwarty. Każdy może go przeczytać, sprawdzić i pomóc go ulepszać.</p>
+</section>
+
+<section id="maker" class="band">
+  <h2 class="section-title">Poznaj pilota, który tworzy skyBlip</h2>
+  <p>skyBlip tworzy François Catuhe, pilot turystyczny z Bordeaux. Zbudował go najpierw dla lekkich samolotów silnikowych, którymi sam lata.</p>
+</section>
+
+<section id="thanks" class="band band--tint">
+  <h2 class="section-title">Podziękowania dla osób, dzięki którym to powstało</h2>
+  <p class="section-intro">skyBlip opiera się na dekadzie otwartej pracy społeczności lotnictwa rekreacyjnego i sportów lotniczych. Dziękujemy autorom projektów, z których czerpaliśmy wiedzę.</p>
+  <div class="resource-cards">
+    <article>
+      <h3>Paweł Jałocha</h3>
+      <p>Paweł współtworzył oprogramowanie odbiorników dla <%= link_to "Open Glider Network", "https://www.glidernet.org" %> (OGN), które śledzi szybowce i inne statki powietrzne z ziemi. Napisał także oprogramowanie trackera <%= link_to "nrf52-ogn-tracker", "https://github.com/pjalocha/nrf52-ogn-tracker" %> oraz kod referencyjny ADS&#8209;L.</p>
+    </article>
+    <article>
+      <h3>Linar Yusupov</h3>
+      <p>Pionier amatorskich urządzeń zwiększających świadomość ruchu, który w 2015 roku uruchomił <%= link_to "SoftRF", "https://github.com/lyusupov/SoftRF" %>. Na sprzęcie od opasek na nadgarstek po urządzenia tablicowe SoftRF nadaje Twoją pozycję i pokazuje pobliskie statki powietrzne z użyciem protokołów takich jak FLARM, FANET i ADS&#8209;L.</p>
+    </article>
+    <article>
+      <h3>Moshe Braner</h3>
+      <p>Moshe dodał przewidywanie kolizji dla krążących statków powietrznych w swojej <%= link_to "odmianie SoftRF", "https://github.com/moshe-braner/SoftRF" %>. Gdy szybowce krążą w tym samym kominie termicznym, oprogramowanie szacuje wiatr, aby ocenić, czy mogą się nadmiernie zbliżyć.</p>
+    </article>
+    <article>
+      <h3>Perry Casson</h3>
+      <p>W projekcie <%= link_to "cb-tfc", "https://github.com/perryc/cb-tfc" %> Perry zamienił turystyczny lokalizator MeshTracker X1 w kieszonkowe urządzenie do obserwacji ruchu i nadawania własnej pozycji. Jego pojedynczy moduł radiowy naprzemiennie wymienia pozycje przez FANET i nasłuchuje pozycji nadawanych przez samoloty w ADS&#8209;B.</p>
+    </article>
+    <article>
+      <h3>John McNelly</h3>
+      <p>John zbudował <%= link_to "ADSBee", "https://github.com/PantsForBirds/adsbee" %>, rodzinę otwartych odbiorników dekodujących sygnały ADS&#8209;B na dwóch częstotliwościach bez osobnego komputera. ADSBee 1421 odbiera sygnały na 1090&nbsp;MHz za pomocą tego samego układu radiowego co MeshTracker X1.</p>
+    </article>
+  </div>
+  <p class="signature"><%= link_to "Przeczytaj kod skyBlip", "https://github.com/fcatuhe/skyblip" %> · <%= link_to_page "roadmap", label: "Zobacz plan rozwoju" %></p>
+</section>

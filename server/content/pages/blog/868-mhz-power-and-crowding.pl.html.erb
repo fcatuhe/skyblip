@@ -1,0 +1,95 @@
+---
+title: "868 MHz zatłoczone, a 25 mW za słabe?"
+nav_title: 868 MHz i 25 mW
+slug: blog/868-mhz-moc-i-tlok
+description: "Kluczyki do aut, limit 25 mW i pasmo 500 mW: dlaczego 868 MHz działa w locie dla ADS-L i jak skyBlip spełnia normę EN 300 220."
+published_on: "2026-12-09"
+parent: blog
+updated_on: "2026-12-09"
+card_diagram: srd860_bands
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 9 grudnia 2026</p>
+  <h1>868&nbsp;MHz zatłoczone, a 25&nbsp;mW za słabe?</h1>
+  <p class="lede">Na forum Pilot und Flugzeug za każdym razem, gdy wraca temat ADS-L na 868&nbsp;MHz, pojawiają się dwa zarzuty. Po pierwsze: 25&nbsp;mW brzmi skromnie, więc dlaczego EASA nie wybrała podpasmo 500&nbsp;mW? Po drugie: 868&nbsp;MHz to pasmo bez zezwolenia współdzielone przez kluczyki samochodowe, piloty do bram i czujniki LoRa. Oba argumenty mają sens na ziemi. W powietrzu fizyka fal radiowych i europejskie przepisy pokazują inny obraz.</p>
+</section>
+
+<section>
+  <h2 class="kicker">25&nbsp;mW w powietrzu, a nie przy ziemi</h2>
+  <h3>Przy czystej widoczności radiowej powietrze-powietrze 25&nbsp;mW wystarcza na kilka kilometrów.</h3>
+  <p>W Europie podpasmo M (868,0 do 868,6&nbsp;MHz), regulowane przez CEPT ERC/REC 70-03 i ETSI EN 300 220-2, ogranicza moc promieniowaną do <strong>25&nbsp;mW ERP</strong> (14&nbsp;dBm). W skyBlip Go układ SX1262 pracuje z mocą wyjściową 14&nbsp;dBm, co po uwzględnieniu strat w przewodzie i zysku anteny 1,6&nbsp;dBi daje około 12,95&nbsp;dBm ERP (około 19,7&nbsp;mW), tuż poniżej dopuszczalnego limitu.</p>
+  <p>Na ziemi, między budynkami, drzewami i wzniesieniami, 25&nbsp;mW wydaje się niewielką mocą. W locie, między dwoma statkami powietrznymi bez przeszkód na drodze fali, bilans łącza wygląda zupełnie inaczej. FLARM korzysta dokładnie z tego pasma i poziomu mocy od ponad dwudziestu lat w dziesiątkach tysięcy szybowców, uzyskując typowe zasięgi kilku kilometrów, znacznie dalej niż pierścień ostrzegawczy Go o promieniu 3&nbsp;km.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Kluczyki do aut i czujniki naziemne</h2>
+  <div class="feature">
+    <div>
+      <h3>Odległość, tłumienie przy ziemi i współczynnik wypełnienia 1% chronią eter w powietrzu.</h3>
+      <p>Miliony codziennych urządzeń dzielą nielicencjonowane pasmo 868&nbsp;MHz. W locie trzy czynniki mocno ograniczają ich zdolność do zakłócania:</p>
+      <ul>
+        <li><strong>Te nadajniki są słabe i ukryte na ziemi.</strong> Kluczyk samochodowy, czujnik pogody czy pilot do garażu często nadaje z mocą kilku miliwatów z wnętrza budynku, kieszeni albo zza ścian, przez maleńką antenę. Na wysokości 500 lub 1000&nbsp;m nad ziemią taki sygnał dociera mocno stłumiony w porównaniu ze statkiem powietrznym w czystej widoczności radiowej w odległości 2&nbsp;km.</li>
+        <li><strong>Współczynnik wypełnienia ogranicza każde urządzenie do 1%.</strong> Pasmo M pozwala urządzeniu nadawać najwyżej 36&nbsp;sekund na godzinę. skyBlip Go wysyła ramki trwające 4,64&nbsp;ms (liczone jako 5&nbsp;ms), co daje około 0,6% czasu w locie i 0,15% na ziemi. Przesuwny licznik 60-minutowy w oprogramowaniu układowym pilnuje, by nigdy nie przekroczyć 1%.</li>
+        <li><strong>Chwila nadawania przesuwa się co sekundę.</strong> W każdej sekundzie Go wybiera nową milisekundę startu swojej ramki i przełącza się naprzemiennie między 868,2 (<span class="mono">M0</span>) a 868,4&nbsp;MHz (<span class="mono">M1</span>). Jeśli w jednej sekundzie dojdzie do kolizji radiowej, kolejna ramka wychodzi w innym momencie i na drugim kanale.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Dziennik radiowy Go pokazujący BAND -110 dBm, PPS LOCK oraz naprzemienne nadawanie i odbiór na kanałach M0 i M1" %>
+      <figcaption>Naprzemienne M0/M1 i poziom szumu pasma w dzienniku radiowym.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Dlaczego nie 500&nbsp;mW powietrze-powietrze</h2>
+  <h3>Pasmo O o mocy 500&nbsp;mW istnieje w ADS-L, ale służy do transmisji ziemia-powietrze i nie pokrywa się z kanałami FLARM.</h3>
+  <p>ERC/REC 70-03 przewiduje tuż obok podpasmo o większej mocy: pasmo O, od 869,4 do 869,65&nbsp;MHz, dopuszczone do <strong>500&nbsp;mW ERP</strong> przy współczynniku wypełnienia 10%. EASA go nie pominęła. Norma ADS-L 4 SRD-860 wykorzystuje je na 869,525&nbsp;MHz, w szczególności dla stacji naziemnych (wysyłających dane o ruchu i informacje lotnicze) oraz wybranych dedykowanych nadajników.</p>
+  <%= render "shared/srd860_bands" %>
+  <p>Dlaczego utrzymać transmisję powietrze-powietrze w Go na paśmie M przy 25&nbsp;mW zamiast na paśmie O przy 500&nbsp;mW? Z dwóch praktycznych powodów. Po pierwsze, 868,2 i 868,4&nbsp;MHz to kanały, na których już latają szybowce z FLARM. Pozostanie w paśmie M pozwala Go słuchać FLARM i ADS-L jednocześnie oraz przygotowuje grunt pod interoperacyjność powietrze-powietrze, do której dąży <%= link_to_page "blog/adsl-interoperability", label: "ADS-L Issue 3" %>. Po drugie, na zatłoczonym niebie dwudziestokrotne zwiększenie mocy nadawania każdego statku powietrznego rozszerzyłoby promień, na jakim urządzenia wzajemnie się zagłuszają.</p>
+  <div class="feature feature--reverse">
+    <div>
+      <p>Jeśli chodzi o uprzejmy dostęp do kanału (<em>Listen Before Talk</em>, LBT), przy właściwym doborze parametrów nie utrudnia on unikania kolizji. Przed każdą 5-milisekundową transmisją Go nasłuchuje kanału przez 200&nbsp;&mu;s (powyżej minimum 160&nbsp;&mu;s z EN 300 220-1). Gdy poziom przekracza próg zajętości kanału (&minus;78&nbsp;dBm na układzie), przesuwa nadawanie o 15 do 250&nbsp;ms w obrębie tego samego okna, zamiast zagłuszać sąsiada. Ekran autotestu sprawdza ocenę wolnego kanału (<span class="mono">CCA OK</span>) przy włączeniu.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "Ekran autotestu Go pokazujący RADIO SX1262 CCA OK PASS, GNSS L76K 2 HZ PASS oraz BARO BME280 76 PASS" %>
+      <figcaption>Autotest weryfikuje działanie Listen Before Talk (CCA).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">A dlaczego nie UAT na 978&nbsp;MHz</h2>
+  <h3>Otwarte w Stanach Zjednoczonych, zablokowane w kilku krajach Europy.</h3>
+  <p>W tym samym wątku na Pilot und Flugzeug jeden z pilotów przypomniał praktyczną przeszkodę: pasmo 978&nbsp;MHz używane przez amerykańskie UAT pozostaje zajęte przez służby wojskowe i radionawigacyjne w kilku dużych krajach europejskich, co ogranicza próby do pojedynczych lokalnych inicjatyw. Natomiast pasmo SRD 868&nbsp;MHz jest otwarte w całej Europie bez indywidualnego pozwolenia radiowego. Sekunda ADS-L już rezerwuje okno od 200 do 450&nbsp;ms na nasłuch stacji naziemnych na 869,525&nbsp;MHz, więc jedno radio 868&nbsp;MHz odbiera zarówno bezpośredni ruch, jak i przyszłe przekaźniki ziemia-powietrze.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 27 listopada do 5 grudnia 2026.
+      <span class="support">Pytania o moc 25&nbsp;mW, pasmo 500&nbsp;mW, LBT, zatłoczenie pasma 868&nbsp;MHz i blokadę 978&nbsp;MHz.</span>
+    </li>
+    <li>
+      <strong>CEPT / ETSI</strong> &middot; ERC/REC 70-03 (Załącznik&nbsp;1) oraz EN 300 220-1 / EN 300 220-2.
+      <span class="support">Limity dla pasma M (868,0 do 868,6&nbsp;MHz, 25&nbsp;mW ERP, 1%), pasma O (869,4 do 869,65&nbsp;MHz, 500&nbsp;mW ERP, 10%) i parametry LBT/CCA.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue&nbsp;2, załączniki C i D.
+      <span class="support">Pasma M i O, szczeliny czasowe 200 do 450&nbsp;ms oraz 450 do 1000&nbsp;ms i dostęp do kanału.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/en300220.md">Testy EN 300 220</a>, <%= link_to_page "radio", label: "przewodnik po radiu" %> oraz <%= link_to_page "easa/ads-l/conformity", label: "projekt deklaracji zgodności" %>.
+      <span class="support">Bilans mocy 12,95&nbsp;dBm ERP, próg CCA &minus;78&nbsp;dBm i przesuwny licznik współczynnika wypełnienia 1%.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

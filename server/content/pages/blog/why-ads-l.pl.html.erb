@@ -1,0 +1,84 @@
+---
+title: "Dlaczego ADS-L, gdy są już ADS-B i UAT?"
+nav_title: Dlaczego ADS-L
+slug: blog/dlaczego-ads-l
+description: "Nadawanie ADS-B wymaga certyfikowanego transpondera. UAT nie działa w Europie. ADS-L działa z baterii. Czemu skyBlip wybrało ADS-L."
+published_on: "2026-10-26"
+parent: blog
+updated_on: "2026-11-26"
+card_photo: pages/buy/skyblip-go-plus.avif
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 26 października 2026</p>
+  <h1>Dlaczego ADS-L zamiast ADS-B lub UAT?</h1>
+  <p class="lede">Piloci często nas o to pytają: dlaczego stawiać na ADS-L zamiast na ADS-B, światowy standard z certyfikowanym sprzętem, albo na UAT używane w Stanach Zjednoczonych dla lekkich samolotów? Odpowiedź sprowadza się do energii, formalności i ceny. ADS-B zachowuje swoje miejsce. Ruch z obu systemów może pojawiać się na tym samym ekranie w kabinie.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Energia</h2>
+  <h3>Bateria udźwignie ADS-L. Nie udźwignie ADS-B.</h3>
+  <p>ADS-B na 1090&nbsp;MHz pochodzi z transpondera nadającego z mocą od 70 do 500&nbsp;W. Przenośny SkyEcho&nbsp;2 nadaje z mocą 20&nbsp;W. UAT na 978&nbsp;MHz w swojej najsłabszej klasie zaczyna się od 7&nbsp;W. ADS-L nadaje w głównym paśmie z mocą najwyżej 25&nbsp;mW, czyli tysiąc razy słabiej niż najsłabszy z nich.</p>
+  <p>Ta różnica decyduje, kto może wziąć udział. Szybowiec, paralotnia, ultralekki z małym akumulatorem czy dron nie zasili 20-watowego nadajnika przez cały lot. Kieszonkowe urządzenie o mocy 25&nbsp;mW działa cały dzień na ogniwie wielkości baterii telefonu. Na stole pomiarowym nasze zaparkowane Go pracowało 19&nbsp;godzin na jednym ładowaniu jako część zestawu Tango, połączone przez Bluetooth z Bravo i z GPS odświeżanym dwa razy na sekundę. Zaparkowane Go+ pracowało 49&nbsp;godzin na jednym ładowaniu.</p>
+  <p>Niska moc ma swoją cenę: ADS-L sięga kilku kilometrów, podczas gdy ADS-B sięga dziesiątek mil morskich. Do dostrzeżenia statku powietrznego, który może się z Tobą zderzyć, liczą się właśnie te kilka kilometrów. Go ostrzega w promieniu 3&nbsp;km.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Formalności</h2>
+  <h3>ADS-L nie wymaga certyfikacji. ADS-B i UAT wymagają.</h3>
+  <p>ADS-L używa pasma krótkiego zasięgu 868&nbsp;MHz, współdzielonego i zwolnionego z pozwolenia w całej UE, tego samego co FLARM. Producent deklaruje, że urządzenie spełnia specyfikację EASA, i nikt nie musi zatwierdzać pudełka ani jego właściciela.</p>
+  <p>ADS-B nadaje w chronionym paśmie lotniczym. W Europie przenośny nadajnik ADS-B w ogóle nie może nadawać: SkyEcho&nbsp;2 nadaje wyłącznie w Wielkiej Brytanii, Australii i Nowej Zelandii, a gdzie indziej działa tylko jako odbiornik. Zabudowany nadajnik wymaga certyfikowanego transpondera, certyfikowanego źródła pozycji, żeby przydał się kontroli ruchu lotniczego, oraz mechanika, który poświadczy obsługę.</p>
+  <p>UAT nie jest otwarte w Europie. Mówi to wprost zbiór zmian standardowych EASA: &bdquo;Częstotliwość 978&nbsp;MHz dla nadajników UAT, choć używana [&hellip;] w USA, nie jest obecnie ustandaryzowana w UE [&hellip;] UAT wolno używać tylko w niektórych państwach członkowskich UE&rdquo;. Z pasma nadal korzystają wojskowe stacje TACAN i DME, a jego uwolnienie to kwestia lat.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Cena</h2>
+  <h3>Widzialność jest warta tyle, ilu pilotów z niej korzysta.</h3>
+  <p>System, który widzi i pokazuje innych, działa tylko wtedy, gdy inni też nadają. Szybownictwo osiągnęło ten próg z FLARM, bo ma je niemal każdy szybowiec. Lotnictwo ogólne i ultralekkie nigdy nie doszło do tego z żadnym systemem, bo urządzenia kosztowały setki albo tysiące euro lub wymagały całego popołudnia na konfigurację.</p>
+  <p>ADS-L działa na sprzęcie produkowanym dla hobbystycznej sieci Meshtastic, sprzedawanym w dziesiątkach tysięcy sztuk. Dlatego Go kosztuje od 68&nbsp;&euro;. Żaden nadajnik ADS-B nie zbliży się do tej ceny.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Gdzie każdy system pasuje</h2>
+  <h3>ADS-B dla latających wśród samolotów liniowych, ADS-L dla latających nisko.</h3>
+  <p>Spodziewamy się, że role ułożą się następująco:</p>
+  <ul>
+    <li><strong>ADS-B</strong> dla lotnictwa komercyjnego i cięższego oraz każdego statku powietrznego latającego w przestrzeni kontrolowanej, gdzie odczytują je kontrola ruchu lotniczego i TCAS.</li>
+    <li><strong>ADS-L</strong> dla lotnictwa ogólnego, sportów lotniczych i dronów, w przestrzeni niekontrolowanej na małej wysokości oraz w U-space, gdzie SERA.6005(c) już wymienia je jako środek widzialności elektronicznej.</li>
+    <li><strong>Oba systemy</strong> dla pilotów latających w obu światach i gotowych zabudować ADS-B Out i In.</li>
+  </ul>
+  <p>Oba systemy nie są bezpośrednio zgodne drogą radiową. Garmin GTX&nbsp;345 nie odbiera sygnału Go, a samo Go nie odbiera sygnału GTX&nbsp;345. Oba rodzaje ruchu łączy odbiornik. skyBlip Bravo słucha na 1090&nbsp;MHz i w parze z Go pokazuje ruch ADS-B, ADS-L i FLARM na jednym radarze. Taka para to <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>. Z nim statki powietrzne z ADS-B pojawiają się z dziesiątek mil morskich, czasem niemal ze stu, bo ich nadajniki są tak silne.</p>
+  <p>Resztę luki mogą zamknąć stacje naziemne. ADS-L przewiduje uplink z ziemi, który może przekazywać ruch ADS-B i pogodę do odbiorników ADS-L. Dziś nadaje go jeszcze niewiele stacji, a we Francji prawie żadna. Nasze <%= link_to_page "roadmap", label: "stacje skyPost" %> mają rozszerzyć ten zasięg.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot;
+      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue 2, załącznik o osiągach.
+      <span class="support">Moc nadawania w paśmie M od 12 do 14&nbsp;dBm ERP, czyli 16 do 25&nbsp;mW.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot;
+      <a href="https://www.easa.europa.eu/sites/default/files/dfu/cs-stan_issue_4.pdf">CS-STAN Issue 4</a>, CS-SC057a.
+      <span class="support">UAT nieustandaryzowane w UE i pasma SRD bez pozwolenia.</span>
+    </li>
+    <li>
+      <strong>ICAO</strong> &middot; Załącznik 10, Tom IV, klasy transponderów, oraz Tom III, rozdział 12, klasy nadajników UAT.
+      <span class="support">70 do 500&nbsp;W dla transponderów, od 7&nbsp;W dla UAT.</span>
+    </li>
+    <li>
+      <strong>uAvionix</strong> &middot; Strona produktu SkyEcho&nbsp;2 u europejskiego dystrybutora, odczyt 26 października 2026.
+      <span class="support">20&nbsp;W 1090ES, nadawanie dozwolone wyłącznie w Wielkiej Brytanii, Australii i Nowej Zelandii.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

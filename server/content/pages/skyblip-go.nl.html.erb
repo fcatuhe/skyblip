@@ -1,0 +1,33 @@
+---
+title: "Probeer de skyBlip-radar in je browser"
+nav_title: Proberen
+slug: proberen
+share_image: radar
+description: "Probeer de skyBlip-radar in de simulator. Zoek een luchtvaartuig, volg zijn koers en vergelijk een losse Go met Tango en ADS-B-verkeer."
+updated_on: "2026-11-18"
+---
+
+<% content_for :stylesheets, area_stylesheet_link_tags("simulator") %>
+
+<header class="page-hero page-hero--compact">
+  <h1>Neem de besturing over in de simulator</h1>
+  <p class="page-hero-subtitle">Begin met een losse Go. Zoek een luchtvaartuig op de radar. Staat het rechtsboven, kijk dan voor je naar rechts.</p>
+</header>
+
+<section id="simulator">
+  <%= render "shared/simulator_loader" %>
+</section>
+
+<section id="exercise" class="band band--tint">
+  <h2 class="section-title">Lees een symbool en volg zijn lijn</h2>
+  <p>De punt laat zien of het luchtvaartuig boven of onder je vliegt. Vliegt het ongeveer op jouw hoogte, dan zie je een ruit. De lijn toont waar het luchtvaartuig over een minuut moet zijn als het dezelfde koers blijft vliegen. Zodra een sector knippert, kijk je in die richting naar verkeer.</p>
+  <p><%= link_to_page "radar", label: "Bekijk de radarsymbolen", anchor: "shapes" %></p>
+</section>
+
+<section id="compare" class="band">
+  <h2 class="section-title">Vergelijk een losse Go met Tango</h2>
+  <p>Met een losse Go zie je nabij ADS-L- en FLARM-verkeer.</p>
+  <p>Vink &quot;Met Bravo (skyBlip Tango)&quot; aan. De simulator start opnieuw met een Go gekoppeld aan een Bravo. Nabij verkeer is nog steeds ADS-L en FLARM. Bravo voegt luchtvaartuigen toe die hun positie uitzenden in ADS-B. In dit scenario beginnen ze op 8 tot 30 km afstand.</p>
+  <p>Kijk naar de rand om de radarcirkel. Die toont de richting van verkeer buiten de cirkel.</p>
+  <p class="signature"><%= link_to_page "buy", label: "Kies mijn apparaat", class: "button button--primary" %></p>
+</section>

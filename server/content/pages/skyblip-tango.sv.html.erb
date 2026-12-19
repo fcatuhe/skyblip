@@ -1,0 +1,78 @@
+---
+title: "skyBlip Tango: tre sorters trafik på en radar"
+nav_title: skyBlip Tango
+slug: tango
+share_image: tango
+description: "Parkoppla Go och Bravo för att se ADS-L-, FLARM- och ADS-B-trafik på samma radar. Go fortsätter sända din position i ADS-L."
+updated_on: "2026-12-08"
+---
+
+<%= render "shared/device_tabs" %>
+
+<header class="page-hero">
+  <h1>Lägg till ADS-B-trafik på din Gos radar</h1>
+  <p class="page-hero-subtitle">En Go och en Bravo bildar en Tango. Go sänder din position i ADS-L och visar ADS-L- och FLARM-trafik. Bravo upptäcker Mode S- och ADS-B-transpondrar och skickar ADS-B-trafik till Go via Bluetooth. Go visar ADS-B-trafik bredvid ADS-L- och FLARM-trafik på samma radar. För luftfartyg med enbart Mode&nbsp;S visar Go deras höjd och skickar höjden för ett luftfartyg till en kompatibel navigeringsapp.</p>
+  <figure class="pair">
+    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, en vit LilyGO T-Echo med antenn och trafikradarn på skärmen." %>
+    <span class="pair-plus" aria-hidden="true">+</span>
+    <%= content_image_tag "pages/skyblip-bravo/seeed-x1.avif", alt: "skyBlip Bravo, en svart Seeed SenseCAP MeshTracker X1 i ungefär kortformat.", class: "photo-x1" %>
+  </figure>
+  <p class="pair-caption">Visas skalenligt. Foto på X1: Seeed Studio.</p>
+</header>
+
+<section id="traffic" class="band band--tint">
+  <h2 class="section-title">Tre sorters trafik på en radar</h2>
+  <p>På samma skärm ser du segelflygplanet med FLARM, det ultralätta flygplanet som sänder ADS-L och flygplanet som sänder ADS-B. Det kan vara ett nyare flygplan eller ett äldre uppgraderat med glascockpit kopplad till en ADS-B-sändare eller en ny ADS-B-transponder. Nära ett flygfält ser du också trafikflygplan och affärsjet som sänder ADS-B.</p>
+  <%= render "shared/who_sees_you" %>
+  <p>De flesta lätta flygplan har en Mode&nbsp;S-transponder utan ADS-B. Den sänder höjd, inte position. Go visar upp till två sådana luftfartyg inom 2&nbsp;000&nbsp;ft från din höjd i radarns övre högra hörn. Ungefär en gång i sekunden skickar Go höjden för det luftfartyg som är närmast din höjd till en <%= link_to_page "navigation-apps", label: "kompatibel navigeringsapp" %> via Bluetooth. Appen får varken riktning eller uppmätt avstånd. Go rapporterar alltid 4&nbsp;NM (7,4&nbsp;km), men luftfartyget kan vara mycket närmare. Dessa luftfartyg utlöser ingen varning. <span class="mono">MODE S</span> i <span class="mono">SETUP</span> döljer dem bara på Gos skärm.</p>
+  <%= render "shared/tango" %>
+  <p>Go fortsätter sända din position enbart i ADS-L. Anslut din navigeringsapp till Go för att se den samlade trafiken. Bravo använder en Bluetooth-anslutning på Go. Det lämnar två kvar för dina enheter.</p>
+</section>
+
+<section id="alarm" class="band">
+  <h2 class="section-title">Skärmen visar vart du ska titta</h2>
+  <p>När en varning utlöses blinkar en del av Gos skärm i riktning mot trafiken. Om Go tappar kontakten med Bravo visar den <strong>BRAVO / NO LINK</strong> uppe till höger på skärmen. Go fortsätter visa ADS-L- och FLARM-trafik. Bravo fortsätter ta emot ADS-B-trafik och varnar på egen hand. Tysta en varning på den enhet som rapporterar den.</p>
+  <p>Om Go tappar sin egen GPS-position medan Bravo har en fortsätter radarn och NEARBY-listan att visa trafik runt Bravos position, och radarn visar <strong>NO FIX / BRAVO GPS</strong>. Go ger ingen varning och sänder ingenting förrän dess egen position är tillbaka.</p>
+  <p>Tango är ett ocertifierat hjälpmedel för visuell utkik. Fortsätt titta ut, även när skärmen är tom.</p>
+</section>
+
+<section id="versions" class="band band--tint">
+  <h2 class="section-title">Tango eller Tango+?</h2>
+  <ul>
+    <li><strong>Tango</strong>, med en Go och en Bravo: Go visar varningen. Med ljudet på piper och vibrerar Bravo.</li>
+    <li><strong>Tango+</strong>, med en Go+ och en Bravo: Go+ visar varningen. Med ljudet på piper och vibrerar båda enheterna för samma varning.</li>
+  </ul>
+  <p>Medan enheterna är sammankopplade styr inställningen ALARM på Go båda två. Tryck på Bravos knapp eller håll på Gos pekplatta i en sekund för att tysta varningen på båda enheterna.</p>
+</section>
+
+<section id="questions" class="band">
+  <h2 class="section-title">Vad piloter frågar om Tango</h2>
+  <div class="faq">
+    <details>
+      <summary>Alltså en dosa för ADS-B och en för ADS-L och FLARM?</summary>
+      <p>Ja. Bravo tar emot ADS-B, Go sänder ADS-L och tar emot ADS-L och FLARM, och Go visar alla tre på samma radar. Varje enhet går på sitt eget batteri och de pratar via Bluetooth.</p>
+    </details>
+    <details>
+      <summary>Vilka frekvensband täcker en Tango?</summary>
+      <p>1090&nbsp;MHz ADS-B och Mode&nbsp;S med Bravo. 868&nbsp;MHz ADS-L, både mottagning och sändning, och FLARM-mottagning med Go. Go lyssnar också efter ADS-L-upplänkar från markstationer på 869,525&nbsp;MHz. Ingen av enheterna tar emot UAT på 978&nbsp;MHz, som inte är öppet i Europa. <%= link_to_page "blog/who-sees-ads-l", label: "Varje frekvensband och vem som använder det" %>.</p>
+    </details>
+    <details>
+      <summary>Ser ett flygplan med GTX&nbsp;345 mig?</summary>
+      <p>Nej. Du ser det eftersom dess ADS-B når Bravo. Det ser inte dig, eftersom det bara lyssnar på 1090&nbsp;MHz och Go sänder ADS-L. Det är begränsningen hos en radio som inte kräver certifiering. <%= link_to_page "blog/why-ads-l", label: "Varför ADS-L när ADS-B finns" %>.</p>
+    </details>
+    <details>
+      <summary>Kan jag flytta en Tango från ett flygplan till ett annat?</summary>
+      <p>Ja, båda enheterna ryms i en flygväska. Bravo behöver inga egna satelliter där: så länge Go har GPS-tid hämtar Bravo tiden från Go och fortsätter skicka ADS-B-trafik dit. Om flygplanet har en transponder måste dess ICAO-adress ställas in innan du flyger, så att din ADS-L och dess ADS-B anger samma luftfartyg. Go sparar upp till 8 luftfartyg med sina adresser. På marken, med transpondern på ALT, känner Go igen luftfartyget som Bravo hör och erbjuder att välja det eller lägga till det första gången. <%= link_to_page "controls", label: "Byt luftfartyg på Go", anchor: "aircraft" %>.</p>
+    </details>
+    <details>
+      <summary>Behöver jag fortfarande en telefon?</summary>
+      <p>Nej. Go visar all trafik på sin egen skärm och ger varningen. Anslut din navigeringsapp till Go om du vill ha trafiken på kartan också.</p>
+    </details>
+  </div>
+</section>
+
+<section id="buy" class="band band--tint">
+  <h2 class="section-title">Sätt ihop en Tango med två enheter</h2>
+  <p>Du köper enheterna var för sig. Har du redan en Go eller Go+ skaffar du en MeshTracker X1 för Bravo. Har du båda hjälper Briefing dig att parkoppla dem på marken.</p>
+  <p class="signature"><%= link_to_page "buy", label: "Se var du köper hårdvaran", class: "button button--primary", anchor: "where" %> · <%= link_to_page "install", label: "Installera eller parkoppla dina enheter" %> · <%= link_to_page "compare", label: "Jämför med andra system" %></p>
+</section>

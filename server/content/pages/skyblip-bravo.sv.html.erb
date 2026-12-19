@@ -1,0 +1,80 @@
+---
+title: "skyBlip Bravo: ADS-B-trafik i din navigeringsapp"
+nav_title: skyBlip Bravo
+slug: bravo
+share_image: bravo
+product:
+  name: skyBlip Bravo
+  low_price: "52.15"
+  currency: EUR
+  image: pages/skyblip-bravo/seeed-x1.avif
+description: "Bravo skickar ADS-B-positioner och Mode S-höjder via Bluetooth till en kompatibel navigeringsapp eller till en parkopplad Go."
+updated_on: "2026-12-07"
+---
+
+<%= render "shared/device_tabs" %>
+
+<header class="page-hero">
+  <h1>Se ADS-B-trafik i din navigeringsapp</h1>
+  <p class="page-hero-subtitle">skyBlip Bravo upptäcker Mode S- och ADS-B-transpondrar. Den skickar ADS-B-trafik via Bluetooth till en kompatibel navigeringsapp som SDVFR, SkyDemon eller EasyVFR. MeshTracker X1 har ingen skärm. I luften piper och vibrerar enheten när trafik utlöser en varning.</p>
+  <figure class="hero-figure">
+    <%= pages_image_tag "seeed-x1.avif", alt: "Seeed SenseCAP MeshTracker X1, en svart enhet i kortformat med grön knapp." %>
+    <figcaption class="pair-caption">Foto: Seeed Studio.</figcaption>
+  </figure>
+</header>
+
+<section id="status" class="band band--tint">
+  <h2 class="section-title">Se luftfartyg du redan flyger bredvid</h2>
+  <p>Bravo ser nyare flygplan utrustade med ADS-B och äldre flygplan som uppgraderats med glascockpit kopplad till en ADS-B-sändare eller med en ny ADS-B-transponder. Nära ett flygfält eller en flygplats ser du också trafikflygplan, affärsjet och helikoptrar som sänder ADS-B.</p>
+  <p>Bravo upptäcker också Mode S-transpondrar utan ADS-B. De sänder höjd, inte position. En parkopplad Go visar den höjden i hörnet på sin radar. På egen hand skickar Bravo höjden för ett sådant luftfartyg till en kompatibel navigeringsapp via Bluetooth. Bravo tar emot dessa signaler ombord på 1090 MHz, utan markstation. Den tar inte emot ADS-L eller FLARM och sänder inte din position.</p>
+  <p>Bravo är ett ocertifierat hjälpmedel för visuell utkik.</p>
+</section>
+
+<section id="with-go" class="band">
+  <h2 class="section-title">Lägg till trafiken på Gos radar</h2>
+  <p>Har du redan en Go? Parkoppla den med Bravo så får du en Tango. Go visar då ADS-B bredvid ADS-L och FLARM på sin radar, samt höjden på luftfartyg med enbart Mode&nbsp;S. Den fortsätter sända din position i ADS-L.</p>
+</section>
+
+<section id="questions" class="band band--tint">
+  <h2 class="section-title">Vad piloter frågar om Bravo</h2>
+  <div class="faq">
+    <details>
+      <summary>Sänder Bravo min position?</summary>
+      <p>Nej. Bravo lyssnar bara på 1090&nbsp;MHz. För att synas i ADS-L lägger du till en Go. För att synas för flygtrafikledningen behöver du en transponder. <%= link_to_page "blog/who-sees-ads-l", label: "Vem som tar emot din position och vilken trafik du ser" %>.</p>
+    </details>
+    <details>
+      <summary>Hur långt bort ser den ADS-B-luftfartyg?</summary>
+      <p>Tiotals nautiska mil, ibland nära hundra. ADS-B-transpondrar sänder med tiotals eller hundratals watt, så signalen når långt.</p>
+    </details>
+    <details>
+      <summary>Hur är det med luftfartyg som har Mode S men inte ADS-B?</summary>
+      <p>Ett Mode S-svar innehåller höjd, inte position. Bravo på egen hand eller en parkopplad Go rapporterar ett luftfartyg åt gången till en kompatibel navigeringsapp: det närmast din höjd inom 2&nbsp;000&nbsp;ft. Ange ditt luftfartygs ADS-B-adress först så att din egen transponder hålls utanför. Rapporten använder FLARM:s format och anger det andra luftfartygets höjd i förhållande till dig, utan riktning. Det rapporterade avståndet är alltid 4&nbsp;NM (7,4&nbsp;km). Bravo mäter inte avståndet, och luftfartyget kan vara mycket närmare. En parkopplad Go visar upp till två i radarns övre högra hörn och listar dem först i NEARBY med bokstaven S. De utlöser ingen varning. <span class="mono">MODE S</span> i <span class="mono">SETUP</span> döljer dem bara på Gos skärm.</p>
+    </details>
+    <details>
+      <summary>Kan en enda dosa utan skärm klara ADS-L och FLARM också?</summary>
+      <p>Inte idag. X1 har en radio, som Bravo håller på 1090&nbsp;MHz. Vi skulle kunna skriva en version som sänder ADS-L och tar emot ADS-L och FLARM på X1, men den skulle inte kunna ta emot ADS-B samtidigt. En Go med skärm är knappt större än X1: montera den med antennen uppåt och använd skärmen enbart för inställningar.</p>
+    </details>
+    <details>
+      <summary>Tar den emot UAT på 978&nbsp;MHz?</summary>
+      <p>Nej. UAT är ADS-B för lätt flyg i USA och är inte öppet i Europa. Bravo tar emot 1090&nbsp;MHz ADS-B som används över hela världen. <%= link_to_page "blog/why-ads-l", label: "Varför ADS-L i stället för ADS-B" %>.</p>
+    </details>
+    <details>
+      <summary>Vilka appar visar dess trafik?</summary>
+      <p>Navigeringsappar som läser trafik via Bluetooth, som SDVFR Next, SkyDemon och EasyVFR. Parkopplad med en Go visas trafiken på Gos radar i stället, och Go skickar den vidare till dina appar. <%= link_to_page "navigation-apps", label: "Kompatibla navigeringsappar" %>.</p>
+    </details>
+    <details>
+      <summary>Ger Bravo min surfplatta GPS-position också?</summary>
+      <p>Ja. När din navigeringsapp ansluter direkt till Bravo får den en GPS-position från Bravos egen mottagare en gång i sekunden, tillsammans med trafiken. <%= link_to_page "blog/gps-to-tablet", label: "Hur en surfplatta får position och trafik via Bluetooth" %>.</p>
+    </details>
+    <details>
+      <summary>Min egen transponder dyker upp som trafik. Vad gör jag?</summary>
+      <p>Skriv in ditt luftfartygs ICAO-adress i Briefing, eller låt Bravo föreslå den som den hör på marken med transpondern på ALT. Bravo döljer sedan ditt eget luftfartyg. <%= link_to_page "install", label: "Ange din transponders adress", anchor: "transponder" %>.</p>
+    </details>
+  </div>
+</section>
+
+<section id="buy" class="band">
+  <h2 class="section-title">Letar du efter en MeshTracker X1?</h2>
+  <p>Köp hårdvaran och installera sedan programvaran skyBlip Bravo. Programvaran som följer med X1 tar inte emot ADS-B.</p>
+  <p id="install" class="signature"><%= link_to_page "buy", label: "Se var du köper MeshTracker X1", class: "button button--primary", anchor: "where" %> · <%= link_to_page "install", label: "Installera skyBlip Bravo" %> · <%= link_to_page "compare", label: "Jämför med andra system" %></p>
+</section>

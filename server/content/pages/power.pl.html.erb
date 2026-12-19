@@ -1,0 +1,167 @@
+---
+title: "Bateria Go, ładowanie USB-C i zasilanie"
+nav_title: Zasilanie
+slug: zasilanie
+description: "Ładowanie skyBlip Go przez USB-C. Alerty baterii, BATTERY EMPTY, wyłączanie i dlaczego ekran e-paper utrzymuje obraz bez prądu."
+parent: guides
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Włączanie, ładowanie i wyłączanie Go</h1>
+  <p class="lede">
+    Rozpoznaj komunikaty GPS i baterii oraz sprawdź, kiedy urządzenie jest wyłączone.
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker">Na płycie postojowej i w torbie</h2>
+
+  <div class="feature">
+    <div>
+      <h3 id="waiting">Poczekaj na <span class="highlight">pierwszą pozycję GPS</span>.</h3>
+      <p>
+        Naciśnij przycisk, aby włączyć urządzenie i otworzyć radar. Dopóki nie ustali pozycji, okrąg radaru o tym informuje. Komunikat pod okręgiem pokazuje stan odbiornika GPS: <span class="mono">GPS OFF</span>, gdy odbiornik milczy, <span class="mono">MOVE OUT</span>, gdy wysyła rozwiązania pozycji jeszcze bez daty, oraz <span class="mono">FINDS FIX</span>, gdy odczyta już datę z satelity.
+      </p>
+      <p>
+        Dzięki temu od razu wiesz, czy poczekać, czy wynieść urządzenie na otwartą przestrzeń. Urządzenie sygnalizuje ustalenie pierwszej pozycji, a radar zaczyna pokazywać ruch wokół Ciebie.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "no-fix.png", alt: "Ekran radaru bez ustalonej pozycji: pusty okrąg z napisem NO FIX oraz komunikatem postępu odbiornika poniżej" %>
+      <figcaption>Oczekiwanie na pierwszą pozycję GPS</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="off">Logo na ekranie <span class="highlight">oznacza wyłączenie</span>.</h3>
+      <p>
+        Przytrzymaj przycisk przez dwie sekundy, aby wyłączyć urządzenie. Radio zatrzymuje się, ekran ma trzy sekundy na wyświetlenie logo, a zasilanie zostaje odcięte po puszczeniu przycisku. Ekran e-paper utrzymuje obraz bez żadnego zasilania, więc logo pozostaje widoczne, gdy urządzenie jest wyłączone.
+      </p>
+      <p>
+        Wykonaj to samo przytrzymanie z palcem położonym na polu dotykowym, aby zamiast logo pozostawić czysty ekran. Obraz zostawiony na ekranie e-paper przez całą zimę może utrwalić cień. Pozostaw ekran czysty, gdy odkładasz urządzenie na dłuższe przechowywanie.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "off.png", alt: "Ekran wyłączonego urządzenia: logo skyBlip utrzymywane na ekranie e-paper bez zasilania" %>
+      <figcaption>Wyłączone</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="flat-battery">Gdy bateria się rozładuje, <span class="highlight">ekran o tym informuje</span>.</h3>
+      <p>
+        Przy 3,2&nbsp;V urządzenie samo się wyłącza, zostawiając komunikat o rozładowanej baterii. Niczego nie naciskałeś, więc ekran jest jedynym wyjaśnieniem wyłączenia. Bez tego komunikatu mogłoby się wydawać, że urządzenie zawiesiło się lub uległo awarii. W tym samym momencie przycisk przestaje reagować, ponieważ jego naciśnięcie natychmiast sprowadziłoby baterię z powrotem do progu odcięcia.
+      </p>
+      <p>
+        W domyślnym trybie <span class="mono">POWER BUTTON</span> podłącz kabel, aby ponownie użyć urządzenia. Sam kabel niczego nie zmienia na ekranie: czerwona dioda ładowarki informuje, że bateria się ładuje. Naciśnięcie przycisku z podłączonym kablem uruchamia urządzenie niezależnie od stanu baterii i usuwa komunikat. Jeśli bateria rozładowała się podczas leżenia na półce, urządzenie nie zostawiło komunikatu. W takim przypadku naciśnięcie przycisku wyświetli ten sam ekran rozładowanej baterii. W trybie <span class="mono">POWER CABLE</span> podłączenie zasilania USB po rozładowaniu baterii automatycznie uruchamia i ładuje Go (zobacz <%= link_to_page "power", label: "tryb kablowy", anchor: "cable-mode" %>).
+      </p>
+      <p>
+        Przy kolejnym uruchomieniu autotest zgłasza wcześniejsze wyłączenie z powodu rozładowania komunikatem <span class="mono">WAS EMPTY</span> obok napięcia. Telefon łączący się podczas tego rozruchu otrzymuje tę samą informację, dzięki czemu urządzenie, które zgasło, nie wraca do pracy tak, jakby nic się nie stało.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "off-flat-battery.png", alt: "Ekran urządzenia wyłączonego z powodu pustej baterii: logo skyBlip i napis BATTERY EMPTY poniżej" %>
+      <figcaption>Rozładowana bateria</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="cable-mode">Włączaj i wyłączaj Go <span class="highlight">wyłącznikiem głównym</span>.</h3>
+      <p>Zostaw Go lub Go+ podłączone do gniazda USB samolotu, z baterią w środku. Z ekranu radaru naciśnij przycisk, aby otworzyć <span class="mono">SETTINGS</span>. Dotknij pola dotykowego, aż dojdziesz do ostatniego wiersza <span class="mono">SETUP</span>, i naciśnij przycisk. Przejdź dotykiem w dół do <%= link_to_page "controls", label: "jego ostatniego wiersza", anchor: "two-contacts" %>, <span class="mono">POWER</span>. Naciśnij raz przycisk na tym wierszu, aby zmienić domyślne <span class="mono">BUTTON</span> na <span class="mono">CABLE</span>. Możesz też wybrać Cable w sekcji Power w części Setup ustawień na stronie swojego Go w <%= link_to "Briefing", briefing_root_path %>.</p>
+      <p>Po włączeniu wyłącznika głównego wyłączone Go uruchamia się z jednym zielonym błyskiem. Na Go+ poczujesz też wibrację. Bateria ładuje się przez cały czas obecności zasilania USB.</p>
+      <p>Jeśli na ziemi zaniknie zasilanie USB, Go przechodzi na baterię. Okrąg radaru zastępuje zwykły status lub poziom baterii napisem <span class="mono">OFF IN</span> nad pozostałymi minutami, od <span class="mono">5 MIN</span> do <span class="mono">1 MIN</span>. W tym czasie dioda mruga na czerwono trzy razy co 3&nbsp;s. Po pięciu minutach urządzenie wyłącza się trzema krótkimi czerwonymi błyskami. Jeśli zasilanie wróci wcześniej, odliczanie znika i Go działa dalej. Utrata zasilania USB w locie nie wyłącza Go. Urządzenie pracuje na baterii i czeka z odliczaniem do lądowania.</p>
+      <p>Bateria podtrzymuje Go podczas kręcenia rozrusznikiem. Pięciominutowe opóźnienie pokrywa czas wyłączenia wyłącznika głównego na ostygnięcie rozrusznika po nieudanym rozruchu. Rotax dla 912 przewiduje dwie minuty po dziesięciu sekundach kręcenia, a Lycoming dla IO-320 pięć minut między próbami.</p>
+      <p>Naciśnij <span class="mono">RESET</span>, górny przycisk po lewej stronie, aby uruchomić Go bez zasilania USB. Fabryczne oprogramowanie rozruchowe otwiera tryb aktualizacji, jeśli przycisk główny jest wciśnięty przy starcie, więc przycisk główny nie może wybudzać Go w tym trybie. Przytrzymaj przycisk przez dwie sekundy, aby wyłączyć urządzenie. Go pozostanie wyłączone do ponownego pojawienia się zasilania USB albo naciśnięcia <span class="mono">RESET</span>.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "cable-off.png", alt: "Ekran radaru na ziemi po zaniku zasilania samolotu: napis OFF IN nad 4 MIN w okręgu" %>
+      <figcaption>Odliczanie po zaniku zasilania USB na ziemi</figcaption>
+    </figure>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Ze stanu wyłączenia przy <span class="mono">POWER BUTTON</span> (domyślne)</th><th>Co się dzieje</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Naciśnij przycisk</th><td>uruchamia się, chyba że bateria ma poniżej 3,4&nbsp;V bez podłączonej ładowarki. Wtedy ekran wyświetla <span class="mono">BATTERY EMPTY</span></td></tr>
+        <tr><th>Naciśnij po wyłączeniu z powodu pustej baterii</th><td>nic się nie dzieje. Ekran już informuje o rozładowaniu baterii. Podłącz kabel, aby naładować urządzenie i móc go ponownie użyć</td></tr>
+        <tr><th>Podłącz ładowarkę</th><td>ładuje się i pozostaje wyłączone. Podłączenie kabla w torbie lotniczej nie uruchamia nadawania</td></tr>
+        <tr><th>Podłącz ładowarkę do rozładowanego urządzenia</th><td>ładuje się i pozostaje wyłączone. Napis <span class="mono">BATTERY EMPTY</span> pozostaje na ekranie do następnego naciśnięcia</td></tr>
+        <tr><th>Przytrzymaj przycisk i podłącz ładowarkę</th><td>uruchamia się i ładuje</td></tr>
+        <tr><th>Naciśnij <span class="mono">RESET</span></th><td>uruchamia się ponownie. Dwukrotne naciśnięcie w ciągu pół sekundy otwiera bootloader USB do instalacji oprogramowania przez USB</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Ze stanu wyłączenia przy <span class="mono">POWER CABLE</span></th><th>Co się dzieje</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Włącz zasilanie pokładowe</th><td>uruchamia się i ładuje</td></tr>
+        <tr><th>Podłącz zasilanie USB po wyłączeniu z pustą baterią</th><td>uruchamia się i ładuje</td></tr>
+        <tr><th>Naciśnij przycisk</th><td>pozostaje wyłączone</td></tr>
+        <tr><th>Naciśnij <span class="mono">RESET</span></th><td>uruchamia się, nawet bez zasilania USB</td></tr>
+        <tr><th>Przytrzymaj przycisk podczas pojawienia się zasilania USB</th><td>otwiera tryb aktualizacji i czeka. Puść przycisk i naciśnij <span class="mono">RESET</span>, aby uruchomić normalnie</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Uwagi techniczne</h2>
+
+  <h3 id="cell">Dlaczego bateria wystarcza na cały dzień.</h3>
+  <p class="lede">
+    Wyłączanie przebiega w kilku krokach o ustalonej kolejności. Przed odcięciem zasilania urządzenie usypia zewnętrzną pamięć flash. Po odcięciu zasilania pamięć nie mogłaby już odebrać tej komendy i pobierałaby pełny prąd spoczynkowy przez całą noc, mimo że urządzenie w torbie wyglądałoby na wyłączone.
+  </p>
+  <p class="lede">
+    Pozostałą część zużycia energii stanowią radio i czujniki. W locie urządzenie nadaje raz na sekundę, a na ziemi raz na dziesięć sekund. Jego adres wyznacza, z której z dziesięciu sekund korzysta, dzięki czemu statki powietrzne na tym samym lotnisku rozkładają swoje transmisje w czasie.
+  </p>
+
+  <ul class="points">
+    <li>Radio jest usypiane przed linią resetu</li>
+    <li>Wyłączanie zachowuje kolejność: pamięć flash, odbiornik, zasilanie, piny</li>
+    <li>Urządzenie nadaje z częstotliwością 1&nbsp;Hz w locie i 0,1&nbsp;Hz na ziemi</li>
+    <li>Żyroskop modułu czujników nigdy nie jest odczytywany, bo pobiera miliamper</li>
+    <li>Ładowanie jest blokowane poza zakresem od 5 do 60&nbsp;&deg;C</li>
+    <li>Dioda wyłącznie mruga i nigdy nie świeci światłem ciągłym</li>
+  </ul>
+
+  <h3 id="gauge">Odczyt wskaźnika baterii.</h3>
+  <p class="lede">
+    Z podłączonym kablem urządzenie mierzy zasilanie USB, a nie baterię. Dlatego nie pokazuje wartości procentowej. Procent naładowania wyliczany jest wyłącznie podczas pracy na baterii.
+  </p>
+  <p class="lede">
+    Wskazanie nigdy nie cofa się w górę, a transmisja z mocą 14&nbsp;dBm, która na chwilę obniża napięcie, nie porusza go. Pilot przestaje ufać wskaźnikowi, który skacze przy każdej transmisji radia.
+  </p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Próg</th><th>Co oznacza</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>3,60&nbsp;V</th><td>niski poziom baterii, około 12%: dioda mruga na czerwono, radar pokazuje BAT z wartością procentową, a wyłączenie zostawia na ekranie komunikat CHARGE THE BATTERY</td></tr>
+        <tr><th>3,50&nbsp;V</th><td>krytyczny poziom baterii, około 5%: dioda mruga co 600&nbsp;ms. Od tego momentu urządzenie nie zapisuje niczego do pamięci trwałej poza zapisem lotu, który dokumentuje kończący się lot</td></tr>
+        <tr><th>3,40&nbsp;V</th><td>urządzenie odmawia uruchomienia przy tak rozładowanej baterii. Przycisk pozostaje zablokowany, aby przypadkowy nacisk w torbie nie wywoływał kolejnych prób rozruchu</td></tr>
+        <tr><th>3,20&nbsp;V</th><td>bateria jest pusta: urządzenie samo się wyłącza i zostawia na ekranie komunikat BATTERY EMPTY. Wejście w każdy próg i wyjście z niego wymaga trzech kolejnych odczytów. Krótki spadek napięcia podczas transmisji nie wywołuje zmiany, a bateria bliska progu nie przełącza się w kółko między stanami</td></tr>
+        <tr><th>1,80&nbsp;V</th><td>poniżej tej wartości odczyt pochodzi z niepodłączonego dzielnika napięcia, a nie z pustej baterii. Urządzenie na niego nie reaguje</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

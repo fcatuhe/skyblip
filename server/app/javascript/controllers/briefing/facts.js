@@ -5,7 +5,7 @@ import { say } from "controllers/briefing/words"
 
 const DATE = { day: "numeric", month: "short", year: "numeric" }
 const CLOCK = { hour: "2-digit", minute: "2-digit" }
-const DATE_LOCALES = { en: "en-GB", fr: "fr-FR", de: "de-DE", it: "it-IT", es: "es-ES" }
+const DATE_LOCALES = { en: "en-GB", fr: "fr-FR", de: "de-DE", it: "it-IT", es: "es-ES", sv: "sv-SE", nl: "nl-NL", pl: "pl-PL" }
 
 export function shortName(unit) {
   return unit.name.replace(/^skyBlip /, "").replace(/^activate (\w+) skyBlip$/, "Go $1")
