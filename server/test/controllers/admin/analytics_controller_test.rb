@@ -94,7 +94,7 @@ class Admin::AnalyticsControllerTest < ActionDispatch::IntegrationTest
 
     get admin_analytics_path
 
-    assert_select ".analytics-outbound tbody tr", 1 do
+    assert_select ".admin-grid > .admin-card:nth-child(5).analytics-outbound tbody tr", 1 do
       assert_select "th a", text: "link.amazon/B00EaKI0W"
       assert_select "th .note", text: "go · €68"
       assert_select "td", text: "50.0%"
