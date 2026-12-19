@@ -4,14 +4,14 @@ nav_title: skyBlip Tango
 slug: tango
 share_image: tango
 description: "Koppel een Go en een Bravo om ADS-L-, FLARM- en ADS-B-verkeer op één radar te zien. De Go blijft je positie uitzenden in ADS-L."
-updated_on: "2026-12-08"
+updated_on: "2026-12-19"
 ---
 
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
   <h1>Voeg ADS-B-verkeer toe aan de radar van je Go</h1>
-  <p class="page-hero-subtitle">Een Go en een Bravo vormen samen een Tango. De Go zendt je positie uit in ADS-L en toont ADS-L- en FLARM-verkeer. Bravo detecteert Mode S- en ADS-B-transponders en stuurt ADS-B-verkeer via Bluetooth naar de Go. De Go toont ADS-B-verkeer naast ADS-L- en FLARM-verkeer op dezelfde radar. Voor luchtvaartuigen met alleen Mode&nbsp;S toont de Go hun hoogte en stuurt hij de hoogte van één toestel naar een compatibele navigatie-app.</p>
+  <p class="page-hero-subtitle">Een Go en een Bravo gekoppeld via Bluetooth. De Go toont ADS&#8209;L, FLARM en ADS&#8209;B op zijn radar en zendt uit in ADS&#8209;L.</p>
   <figure class="pair">
     <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, een witte LilyGO T-Echo met antenne en verkeersradar op zijn scherm." %>
     <span class="pair-plus" aria-hidden="true">+</span>
@@ -21,7 +21,7 @@ updated_on: "2026-12-08"
 </header>
 
 <section id="traffic" class="band band--tint">
-  <h2 class="section-title">Drie soorten verkeer op één radar</h2>
+  <h2 class="section-title">Drie soorten verkeer <span class="highlight">op één radar</span></h2>
   <p>Op hetzelfde scherm zie je het zweefvliegtuig met FLARM, het ultralichte toestel dat ADS-L uitzendt en het vliegtuig dat ADS-B uitzendt. Dat kan een nieuwer vliegtuig zijn of een ouder toestel dat is uitgerust met een glascockpit gekoppeld aan een ADS-B-zender of met een nieuwe ADS-B-transponder. Bij een vliegveld zie je ook verkeersvliegtuigen en zakenjets die ADS-B uitzenden.</p>
   <%= render "shared/who_sees_you" %>
   <p>De meeste lichte vliegtuigen hebben een Mode&nbsp;S-transponder zonder ADS-B. Die zendt hoogte uit, geen positie. De Go toont maximaal twee van deze toestellen binnen 2.000&nbsp;ft van jouw hoogte in de rechterbovenhoek van de radar. Ongeveer eenmaal per seconde stuurt de Go de hoogte van het toestel dat het dichtst bij jouw hoogte vliegt via Bluetooth naar een <%= link_to_page "navigation-apps", label: "compatibele navigatie-app" %>. De app krijgt geen richting en geen gemeten afstand. De Go meldt altijd 4&nbsp;NM (7,4&nbsp;km), maar het toestel kan veel dichterbij zijn. Deze vliegtuigen geven geen alarm. <span class="mono">MODE S</span> in <span class="mono">SETUP</span> verbergt ze alleen op het scherm van de Go.</p>
@@ -30,14 +30,14 @@ updated_on: "2026-12-08"
 </section>
 
 <section id="alarm" class="band">
-  <h2 class="section-title">Het scherm laat zien waar je moet kijken</h2>
+  <h2 class="section-title">Het scherm laat zien <span class="highlight">waar je moet kijken</span></h2>
   <p>Wanneer een waarschuwing afgaat, knippert een deel van het scherm van de Go in de richting van het verkeer. Verliest de Go de verbinding met Bravo, dan toont hij rechtsboven op het scherm <strong>BRAVO / NO LINK</strong>. De Go blijft ADS-L- en FLARM-verkeer tonen. Bravo blijft ADS-B-verkeer ontvangen en waarschuwt zelfstandig. Om een waarschuwing stil te zetten, gebruik je het apparaat dat hem geeft.</p>
   <p>Verliest de Go zijn eigen GPS-positie terwijl Bravo er wel een heeft, dan blijven de radar en de lijst NEARBY verkeer rond de positie van Bravo tonen, en staat er op de radar <strong>NO FIX / BRAVO GPS</strong>. De Go geeft geen waarschuwingen en zendt niets uit tot zijn eigen positie terug is.</p>
   <p>Tango is een niet-gecertificeerd hulpmiddel bij het visueel uitkijken. Blijf naar buiten kijken, ook als het scherm leeg is.</p>
 </section>
 
 <section id="versions" class="band band--tint">
-  <h2 class="section-title">Tango of Tango+?</h2>
+  <h2 class="section-title">Tango <span class="highlight">of Tango+?</span></h2>
   <ul>
     <li><strong>Tango</strong>, met een Go en een Bravo: de Go toont de waarschuwing. Met geluid aan piept en trilt Bravo.</li>
     <li><strong>Tango+</strong>, met een Go+ en een Bravo: de Go+ toont de waarschuwing. Met geluid aan piepen en trillen beide apparaten bij dezelfde waarschuwing.</li>
@@ -46,7 +46,7 @@ updated_on: "2026-12-08"
 </section>
 
 <section id="questions" class="band">
-  <h2 class="section-title">Wat piloten vragen over Tango</h2>
+  <h2 class="section-title">Wat piloten vragen <span class="highlight">over Tango</span></h2>
   <div class="faq">
     <details>
       <summary>Dus één kastje voor ADS-B en één voor ADS-L en FLARM?</summary>
@@ -72,7 +72,7 @@ updated_on: "2026-12-08"
 </section>
 
 <section id="buy" class="band band--tint">
-  <h2 class="section-title">Stel een Tango samen met twee apparaten</h2>
+  <h2 class="section-title">Stel een Tango samen <span class="highlight">met twee apparaten</span></h2>
   <p>Je koopt de apparaten los. Heb je al een Go of Go+, koop dan een MeshTracker X1 voor Bravo. Heb je ze allebei, dan helpt Briefing je om ze aan de grond te koppelen.</p>
   <p class="signature"><%= link_to_page "buy", label: "Bekijk waar je de hardware koopt", class: "button button--primary", anchor: "where" %> · <%= link_to_page "install", label: "Installeer of koppel je apparaten" %> · <%= link_to_page "compare", label: "Vergelijk met andere systemen" %></p>
 </section>

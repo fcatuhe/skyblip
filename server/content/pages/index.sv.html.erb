@@ -1,56 +1,44 @@
 ---
-title: "Trafik i närheten, i fickformat"
-description: "Sänd din position med ADS-L och se ADS-L- och FLARM-trafik med skyBlip Go. Från 68 €, utan abonnemang."
-updated_on: "2026-12-07"
+title: "skyBlip: ADS-L- och FLARM-trafik, från 68 €"
+description: "Gratis programvara med öppen källkod för att se ADS-L-, FLARM- och ADS-B-trafik och sända din position i ADS-L. Från 68 €, utan abonnemang."
+updated_on: "2026-12-19"
 ---
 
 <% content_for :stylesheets, area_stylesheet_link_tags("simulator") %>
 
 <header class="page-hero page-hero--home">
   <div>
-    <h1>Trafik i närheten, i fickformat.</h1>
-    <p class="page-hero-subtitle">skyBlip Go sänder din position med ADS&#8209;L och visar ADS&#8209;L- och FLARM-trafik. skyBlip Bravo känner av Mode S- och ADS&#8209;B-transpondrar. Tillsammans utgör de skyBlip Tango.</p>
+    <h1>Se trafiken omkring dig och syns, från 68&nbsp;€.</h1>
+    <p class="page-hero-subtitle">Gratis programvara med öppen källkod för standardhårdvara. Go sänder i ADS&#8209;L och visar ADS&#8209;L och FLARM, utan abonnemang eller mobilnät.</p>
+    <p class="signature"><%= link_to_page "buy", label: "Se enheter och priser", class: "button button--primary" %> · <%= link_to_page "skyblip-go", label: "Prova radarn" %></p>
   </div>
   <figure class="hero-figure">
     <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "", fetchpriority: "high" %>
   </figure>
 </header>
 
-<section id="who" class="band band--tint">
-  <h2 class="section-title">Gjord för hur <span class="highlight">du flyger</span></h2>
+<section id="devices" class="band band--tint">
+  <h2 class="section-title">Vilken enhet ska du <span class="highlight">välja?</span></h2>
+  <p class="section-intro">Börja med en Go. Lägg till en Bravo för att se ADS&#8209;B.</p>
   <div class="resource-cards">
     <article>
-      <h3>En klubb med en flotta</h3>
-      <p>Femton flygplan, inget utrustat, och en fast monterad enhet kostar hundratals euro styck innan flygteknikern ens börjat. Några Go på nyckelhyllan täcker varje flygplan i luften. Varje enhet räcker hela dagen på en laddning.</p>
-      <p><%= link_to_page "blog/club-fleet", label: "Hur en klubb delar på dem" %></p>
+      <h3><%= link_to_page "features", label: "skyBlip Go" %></h3>
+      <p><strong>För att synas och se.</strong> Sänder din position i ADS&#8209;L. Visar ADS&#8209;L- och FLARM-trafik på sin skärm och i din navigeringsapp.</p>
+      <p>Från 68&nbsp;€. Go+, från 96&nbsp;€, lägger till ljud, vibration och ett större batteri.</p>
     </article>
     <article>
-      <h3>En pilot som flyger andras flygplan</h3>
-      <p>Klubbens på lördagen, en väns på söndagen, ett hyrt på semestern, och inget är utrustat likadant. En Tango i flygväskan visar ADS-L, FLARM och ADS-B på samma radar i varje cockpit.</p>
-      <p><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></p>
+      <h3><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %></h3>
+      <p><strong>För att se ADS&#8209;B-trafik.</strong> Tar emot ADS&#8209;B och Mode&nbsp;S för din app eller en Go. Utan skärm och utan sändning: ensam ser ingen dig.</p>
+      <p>Från 52&nbsp;€.</p>
     </article>
     <article>
-      <h3>En liten cockpit utan ledig plats</h3>
-      <p>Ett ultralätt flygplan, en veteranreplika eller ett hemmabygge med full panel och utan eluttag. Go får plats i handen, går på batteri och är lättläst i direkt solljus.</p>
-      <p><%= link_to_page "mount", label: "Montera den i cockpit" %></p>
-    </article>
-    <article>
-      <h3>Ett fält som delas med segelflyg</h3>
-      <p>Segelflygplan och bogserflygplan har FLARM. Go visar dem på sin radar och ger riktningen till den som närmar sig, utan att du har egen FLARM.</p>
-      <p><%= link_to_page "features", label: "skyBlip Go" %></p>
-    </article>
-    <article>
-      <h3>Ett flygplan med transponder</h3>
-      <p>Flygledningen ser din transponder, men ett ultralätt flygplan med enbart ADS-L eller FLARM gör det inte. Go lägger till ADS-L under ditt flygplans egen adress och visar även FLARM-trafiken.</p>
-      <p><%= link_to_page "blog/who-sees-ads-l", label: "Vem ser vad" %></p>
-    </article>
-    <article>
-      <h3>En SafeSky-användare långt från mobilnätet</h3>
-      <p>SafeSky blir blind där mobiltäckningen tar slut, vilket är precis där lätta flygplan flyger. Go fungerar direkt mellan luftfartyg utan nät, bredvid appen du redan använder.</p>
-      <p><%= link_to_page "blog/network-or-radio", label: "Nätverk eller radio" %></p>
+      <h3><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></h3>
+      <p><strong>För att se allt på en radar.</strong> En Go och en Bravo parkopplade via Bluetooth. Go visar ADS&#8209;L, FLARM och ADS&#8209;B och sänder din position i ADS&#8209;L.</p>
+      <p>Båda enheterna, från 120&nbsp;€.</p>
     </article>
   </div>
-  <p class="signature"><%= link_to_page "compare", label: "Jämför med fast monterade och andra enheter" %></p>
+  <p>En enda enhet kan inte göra allt: 868&nbsp;MHz (ADS&#8209;L, FLARM) och 1090&nbsp;MHz (ADS&#8209;B) kräver två radioenheter. Go tar emot FLARM men sänder inte i FLARM.</p>
+  <p class="signature"><%= link_to_page "buy", label: "Jämför enheterna och se var du köper dem", class: "button button--primary" %></p>
 </section>
 
 <section id="where-to-look" class="band">
@@ -111,78 +99,109 @@ updated_on: "2026-12-07"
 </section>
 
 <section id="simulator" class="band band--tint try-radar">
-  <h2 class="section-title">Prova radarn</h2>
-  <p class="section-intro">Hitta ett luftfartyg. Formen visar om det är över, i höjd med eller under dig. Följ dess kurslinje.</p>
+  <h2 class="section-title">Prova <span class="highlight">radarn</span></h2>
+  <p class="section-intro">Formen anger relativ höjd, linjen visar positionen om en minut.</p>
   <%= render "shared/simulator_loader", loading: :lazy %>
   <p class="try-radar-bravo">Kryssa i "Med Bravo (skyBlip Tango)" för att starta om simulatorn och se luftfartyg med ADS-B längre bort.</p>
   <p class="try-radar-more"><%= link_to_page "skyblip-go", label: "Öppna hela simulatorn", class: "button button--primary" %></p>
 </section>
 
-<section id="devices" class="band">
-  <h2 class="section-title">Vilken enhet passar dig?</h2>
-  <figure class="pair">
-    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, en vit enhet med antenn och trafikradar på e-pappersskärmen." %>
-    <span class="pair-plus" aria-hidden="true">+</span>
-    <%= content_image_tag "pages/skyblip-bravo/seeed-x1.avif", alt: "skyBlip Bravo, en svart Seeed SenseCAP MeshTracker X1 i ungefärlig kortstorlek.", class: "photo-x1" %>
-  </figure>
-  <ul>
-    <li><%= link_to_page "features", label: "skyBlip Go" %> sänder din position med ADS-L och visar ADS-L- och FLARM-trafik. Go visar segelflygplan med FLARM, men sänder inte FLARM och ersätter inte din FLARM.</li>
-    <li><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> känner av Mode S- och ADS-B-transpondrar och skickar ADS-B-trafik till din navigeringsapp. Den sänder inte din position.</li>
-    <li><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %> parar ihop en Go med en Bravo. Se alla tre trafiktyper på Gos radar medan Go fortsätter sända din position med ADS-L.</li>
-  </ul>
+<section id="journey" class="band">
+  <h2 class="section-title">Från kartong till <span class="highlight">din första flygning</span></h2>
+  <p class="section-intro">Lätt flygplan, ultralätt, segelflygplan eller skärmflyg: tre steg, inget att löda.</p>
+  <div class="journey">
+    <ol class="journey-steps">
+      <li>
+        <h3><%= link_to_page "buy", label: "Köp enheten" %></h3>
+        <p>En kompatibel standardenhet från valfri butik. Du betalar bara för hårdvaran.</p>
+      </li>
+      <li>
+        <h3><%= link_to_page "install", label: "Installera skyBlip" %></h3>
+        <p>Koppla den till en dator med en USB-C-kabel och öppna Briefing i Chrome eller Edge.</p>
+      </li>
+      <li>
+        <h3><%= link_to_page "navigation-apps", label: "Anslut din app" %></h3>
+        <p>Anslut inifrån SDVFR Next, SkyDemon eller EasyVFR. Ingen parkoppling i telefonens inställningar.</p>
+      </li>
+    </ol>
+    <p class="journey-end"><strong>Du är redo att flyga.</strong> <%= link_to_page "guides", label: "Kom igång-guiden" %> visar det viktigaste. Ingen enhet än? <%= link_to_page "skyblip-go", label: "Prova radarn i simulatorn" %>.</p>
+  </div>
+</section>
+
+<section id="who" class="band band--tint">
+  <h2 class="section-title">Gjord för hur <span class="highlight">du flyger</span></h2>
+  <div class="resource-cards">
+    <article>
+      <h3>En klubb med en flotta</h3>
+      <p>Femton flygplan, inget utrustat, och en fast monterad enhet kostar hundratals euro styck innan flygteknikern ens börjat. Några Go på nyckelhyllan täcker varje flygplan i luften. Varje enhet räcker hela dagen på en laddning.</p>
+      <p><%= link_to_page "blog/club-fleet", label: "Hur en klubb delar på dem" %></p>
+    </article>
+    <article>
+      <h3>En pilot som flyger andras flygplan</h3>
+      <p>Klubbens på lördagen, en väns på söndagen, ett hyrt på semestern, och inget är utrustat likadant. En Tango i flygväskan visar ADS-L, FLARM och ADS-B på samma radar i varje cockpit.</p>
+      <p><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></p>
+    </article>
+    <article>
+      <h3>En liten cockpit utan ledig plats</h3>
+      <p>Ett ultralätt flygplan, en veteranreplika eller ett hemmabygge med full panel och utan eluttag. Go får plats i handen, går på batteri och är lättläst i direkt solljus.</p>
+      <p><%= link_to_page "mount", label: "Montera den i cockpit" %></p>
+    </article>
+    <article>
+      <h3>Ett fält som delas med segelflyg</h3>
+      <p>Segelflygplan och bogserflygplan har FLARM. Go visar dem på sin radar och ger riktningen till den som närmar sig, utan att du har egen FLARM.</p>
+      <p><%= link_to_page "features", label: "skyBlip Go" %></p>
+    </article>
+    <article>
+      <h3>Ett flygplan med transponder</h3>
+      <p>Flygledningen ser din transponder, men ett ultralätt flygplan med enbart ADS-L eller FLARM gör det inte. Go lägger till ADS-L under ditt flygplans egen adress och visar även FLARM-trafiken.</p>
+      <p><%= link_to_page "blog/who-sees-ads-l", label: "Vem ser vad" %></p>
+    </article>
+    <article>
+      <h3>En SafeSky-användare långt från mobilnätet</h3>
+      <p>SafeSky blir blind där mobiltäckningen tar slut, vilket är precis där lätta flygplan flyger. Go fungerar direkt mellan luftfartyg utan nät, bredvid appen du redan använder.</p>
+      <p><%= link_to_page "blog/network-or-radio", label: "Nätverk eller radio" %></p>
+    </article>
+  </div>
+  <p class="signature"><%= link_to_page "compare", label: "Jämför med fast monterade och andra enheter" %></p>
 </section>
 
 <section id="value" class="band band--blip">
-  <h2 class="section-title">Standardhårdvara från 68&nbsp;€</h2>
-  <p>Köp en LilyGO T-Echo för Go eller en MeshTracker X1 för Bravo. Du betalar för hårdvaran. Programvaran och uppdateringarna är gratis, utan abonnemang. Koden är öppen källkod. Vem som helst kan läsa och granska den.</p>
+  <h2 class="section-title">Du betalar för hårdvaran. <span class="highlight">Programvaran är gratis.</span></h2>
+  <p>Programvaran och dess uppdateringar är gratis, utan abonnemang eller konto. Koden är öppen källkod under MIT-licens. Vem som helst kan läsa och granska den.</p>
   <div class="quote">
     <blockquote>
       "Säkerhet är ingen premiumfunktion. Våra säkerhetsfunktioner för fritidsflyg och luftsport förblir öppen källkod och gratis."
     </blockquote>
   </div>
-  <p class="signature"><%= link_to_page "buy", label: "Se hårdvara och priser", class: "button button--primary" %> · <%= link_to_page "about", label: "Läs vårt löfte", anchor: "pledge" %></p>
-</section>
-
-<section id="journey" class="band band--tint">
-  <h2 class="section-title">Från första testet till första flygningen</h2>
-  <p class="section-intro">Oavsett om du flyger lätt flygplan, ultralätt, segelflygplan eller skärmflyg guidar vi dig i varje steg.</p>
-  <div class="journey">
-    <ol class="journey-steps">
-      <li>
-        <h3><%= link_to_page "skyblip-go", label: "Prova radarn" %></h3>
-        <p>Testa radarn i simulatorn.</p>
-      </li>
-      <li>
-        <h3><%= link_to_page "buy", label: "Skaffa en enhet" %></h3>
-        <p>Standardhårdvara från butik. Programvaran är gratis.</p>
-      </li>
-      <li>
-        <h3><%= link_to_page "install", label: "Installera den" %></h3>
-        <p>Från webbläsaren, med Briefing.</p>
-      </li>
-    </ol>
-    <p class="journey-end"><strong>Du är redo att flyga.</strong> <%= link_to_page "guides", label: "Kom igång-guiden" %> visar det viktigaste.</p>
-  </div>
+  <p class="signature"><%= link_to_page "about", label: "Läs vårt löfte", anchor: "pledge" %></p>
 </section>
 
 <section id="questions" class="band">
-  <h2 class="section-title">Vad piloter frågar före köp</h2>
+  <h2 class="section-title">Dina frågor <span class="highlight">innan du köper</span></h2>
   <div class="faq">
     <details>
-      <summary>Vem kan se mig?</summary>
-      <p>Piloter med utrustning som kan ta emot din ADS-L-signal kan se positionen din Go sänder. Go tar emot FLARM men sänder inte FLARM. Bravo sänder inte din position. Flygtrafikledningens radar visar inte ADS-L: ha med den transponder som luftrummet kräver.</p>
+      <summary>Behöver jag både Go och Bravo?</summary>
+      <p>Nej. En Go ensam sänder din position och visar ADS-L- och FLARM-trafik. Bravo lägger bara till ADS-B-trafik. Den sänder ingenting: med en Bravo ensam ser ingen dig.</p>
+    </details>
+    <details>
+      <summary>Vem ser mig?</summary>
+      <p>Alla ADS-L-mottagare inom räckvidd: en annan Go, andra ADS-L-enheter, FLARM-enheter med ADS-L aktiverat som PowerFLARM Flex, samt OGN-markstationer som vidarebefordrar din position till appar som SafeSky. Go tar emot FLARM men sänder inte i FLARM. Flygtrafikledningens radar visar inte ADS-L: behåll den transponder som luftrummet kräver. <%= link_to_page "blog/who-sees-ads-l", label: "Vem ser ADS-L" %>.</p>
     </details>
     <details>
       <summary>Varför ADS-L och inte ADS-B?</summary>
       <p>ADS-L sänder med 25&nbsp;mW, så en fickenhet räcker en hel dag på batteri och kräver ingen certifiering. ADS-B kräver en certifierad transponder på 70&nbsp;W eller mer, och bärbar ADS-B får inte sända i EU. Bravo låter dig ändå se luftfartyg med ADS-B. <%= link_to_page "blog/why-ads-l", label: "Varför ADS-L" %>.</p>
     </details>
     <details>
-      <summary>Jag använder redan SafeSky. Varför lägga till en Go?</summary>
-      <p>SafeSky kräver mobiltäckning. Go fungerar direkt mellan luftfartyg utan täckning och gör dig synlig för alla ADS-L-mottagare omkring dig. De två fungerar sida vid sida. <%= link_to_page "blog/network-or-radio", label: "Nätverk eller radio" %>.</p>
+      <summary>Vilka appar visar trafiken?</summary>
+      <p>SDVFR Next, SkyDemon, EasyVFR och andra appar som läser FLARM-trafik via Bluetooth. Anslut inifrån appen, utan parkoppling i telefonens inställningar. Inget Wi-Fi och inget GDL&nbsp;90. <%= link_to_page "navigation-apps", label: "Kompatibla navigeringsappar" %>.</p>
     </details>
     <details>
-      <summary>Kan jag se luftfartyg med transponder?</summary>
-      <p>Ja. Med ADS-B skickar Bravo deras positioner till din navigeringsapp eller en ihopparad Go. Enbart Mode S ger höjd, inte position. En ihopparad Go visar den höjden i hörnet på sin radar. Bravo ensam eller en ihopparad Go skickar ett sådant luftfartygs höjd till en kompatibel navigeringsapp via Bluetooth. Enbart Mode S utlöser inget larm.</p>
+      <summary>Hur länge räcker batteriet?</summary>
+      <p>I vårt bänktest, stillastående, räckte en Go i 18&nbsp;timmar och en Go+ i 49&nbsp;timmar på en laddning. Go fungerar också inkopplad via sin USB-C-kabel under hela flygningen. <%= link_to_page "power", label: "Strömförsörjning och batteri" %>.</p>
+    </details>
+    <details>
+      <summary>Jag använder redan SafeSky. Varför lägga till en Go?</summary>
+      <p>SafeSky kräver mobiltäckning. Go fungerar direkt mellan luftfartyg utan täckning och gör dig synlig för alla ADS-L-mottagare omkring dig. De två fungerar sida vid sida. <%= link_to_page "blog/network-or-radio", label: "Nätverk eller radio" %>.</p>
     </details>
     <details>
       <summary>Behöver jag ett abonnemang?</summary>
@@ -193,19 +212,15 @@ updated_on: "2026-12-07"
       <p>Nej. skyBlip är ett ocertifierat hjälpmedel för visuell utkik. Fortsätt titta ut. Luftfartyg visas bara om din enhet tar emot en kompatibel signal. Behåll den utrustning som krävs för din flygning.</p>
     </details>
     <details>
-      <summary>Behöver jag en telefon?</summary>
-      <p>Go har en egen skärm. Med Bravo ensam använder du en kompatibel app på en telefon eller surfplatta för att se trafiken. I en Tango visar Go den.</p>
-    </details>
-    <details>
       <summary>Kan jag återgå till originalprogramvaran?</summary>
-      <p>Ja. skyBlip lämnar programmet som installerar mjukvaran orört. Du kan ladda ner originalprogramvaran för T-Echo och X1 från webben och installera om den.</p>
+      <p>Ja. skyBlip lämnar programmet som installerar mjukvaran orört. Originalprogramvaran för varje enhet kan laddas ner från tillverkarens webbplats och installeras om.</p>
     </details>
   </div>
   <p class="signature">Fler svar på sidorna om <%= link_to_page "features", label: "skyBlip Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", anchor: "questions" %> och <%= link_to_page "skyblip-tango", label: "skyBlip Tango", anchor: "questions" %>.</p>
 </section>
 
 <section id="resources" class="band band--tint">
-  <h2 class="section-title">Läs mer</h2>
+  <h2 class="section-title">Läs <span class="highlight">mer</span></h2>
   <div class="resource-cards">
     <article>
       <h3><%= link_to_page "guides", label: "Guider" %></h3>

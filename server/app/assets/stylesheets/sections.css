@@ -113,6 +113,7 @@
 
     .page-hero--home :is(h1, .page-hero-subtitle) { margin-inline: 0; }
     .page-hero--home .hero-figure { margin: 0; }
+    .page-hero--home .signature { text-align: start; margin-block-start: var(--space-xl); }
   }
 
   @media (max-width: 40rem) {

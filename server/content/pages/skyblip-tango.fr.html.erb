@@ -4,14 +4,14 @@ nav_title: skyBlip Tango
 slug: tango
 share_image: tango
 description: "Associez un Go et un Bravo pour afficher le trafic ADS-L, FLARM et ADS-B sur le même radar. Le Go continue d'émettre votre position en ADS-L."
-updated_on: "2026-12-08"
+updated_on: "2026-12-19"
 ---
 
 <%= render "shared/device_tabs" %>
 
 <header class="page-hero">
   <h1>Ajoutez le trafic ADS&#8209;B au radar de votre Go</h1>
-  <p class="page-hero-subtitle">Un Go et un Bravo forment un Tango. Le Go émet votre position en ADS-L et affiche le trafic ADS-L et FLARM. Bravo détecte les transpondeurs Mode S et ADS-B, et envoie le trafic ADS-B au Go en Bluetooth. Le radar du Go affiche le trafic ADS-B avec le trafic ADS-L et FLARM. Pour les avions en Mode&nbsp;S seul, le Go affiche leur altitude et transmet celle d&rsquo;un seul avion à une application de navigation compatible.</p>
+  <p class="page-hero-subtitle">Un Go et un Bravo associés en Bluetooth. Le Go affiche ADS&#8209;L, FLARM et ADS&#8209;B sur son radar et émet en ADS&#8209;L.</p>
   <figure class="pair">
     <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go : un LilyGO T-Echo blanc avec son antenne, le radar de trafic à l'écran." %>
     <span class="pair-plus" aria-hidden="true">+</span>
@@ -21,7 +21,7 @@ updated_on: "2026-12-08"
 </header>
 
 <section id="traffic" class="band band--tint">
-  <h2 class="section-title">Trois types de trafic sur le même radar</h2>
+  <h2 class="section-title">Trois types de trafic <span class="highlight">sur le même radar</span></h2>
   <p>Sur le même écran, vous voyez le planeur équipé FLARM, l&rsquo;ULM qui émet en ADS-L et l&rsquo;avion qui émet en ADS-B. Ce peut être un avion récent ou un avion plus ancien dont le propriétaire a fait installer un glass cockpit relié à un émetteur ADS-B ou un nouveau transpondeur ADS-B. À proximité d&rsquo;un terrain, vous voyez aussi les avions de ligne et les jets d&rsquo;affaires qui émettent en ADS-B.</p>
   <%= render "shared/who_sees_you" %>
   <p>La plupart des avions légers ont un transpondeur Mode&nbsp;S sans ADS-B. Il envoie l&rsquo;altitude, pas la position. Le Go affiche jusqu&rsquo;à deux de ces avions dans le coin supérieur droit du radar si leur altitude est à 2&nbsp;000&nbsp;ft ou moins de la vôtre. Environ une fois par seconde, il transmet l&rsquo;altitude du plus proche en hauteur à une <%= link_to_page "navigation-apps", label: "application de navigation compatible" %> en Bluetooth. L&rsquo;application ne reçoit ni direction ni distance mesurée. Le Go indique toujours 4&nbsp;NM (7,4&nbsp;km), même si l&rsquo;avion est bien plus proche. Ces avions ne déclenchent aucune alarme. Le réglage <span class="mono">MODE S</span> du menu <span class="mono">SETUP</span> les masque uniquement sur l&rsquo;écran du Go.</p>
@@ -30,14 +30,14 @@ updated_on: "2026-12-08"
 </section>
 
 <section id="alarm" class="band">
-  <h2 class="section-title">L&rsquo;écran vous indique où regarder</h2>
+  <h2 class="section-title">L&rsquo;écran vous indique <span class="highlight">où regarder</span></h2>
   <p>Quand une alerte se déclenche, une partie de l&rsquo;écran du Go clignote du côté du trafic. Si le Go perd la liaison avec Bravo, il affiche <strong>BRAVO / NO LINK</strong> en haut à droite de l&rsquo;écran. Le Go garde le trafic ADS-L et FLARM. Bravo continue de recevoir et de signaler le trafic ADS-B de son côté. Pour couper une alerte, agissez alors sur le boîtier qui la signale.</p>
   <p>Si le Go perd sa propre position GPS alors que Bravo en a une, le radar et la liste Nearby continuent d&rsquo;afficher le trafic autour de la position de Bravo, et le radar affiche <strong>NO FIX / BRAVO GPS</strong>. Le Go ne donne aucune alerte et n&rsquo;émet rien tant que sa propre position n&rsquo;est pas revenue.</p>
   <p>Le Tango est une aide non certifiée à la veille visuelle. Continuez de regarder dehors, même si l&rsquo;écran est vide.</p>
 </section>
 
 <section id="versions" class="band band--tint">
-  <h2 class="section-title">Tango ou Tango+ ?</h2>
+  <h2 class="section-title">Tango <span class="highlight">ou Tango+&nbsp;?</span></h2>
   <ul>
     <li><strong>Tango</strong>, avec un Go et un Bravo : le Go affiche l&rsquo;alerte. Avec le son activé, Bravo sonne et vibre.</li>
     <li><strong>Tango+</strong>, avec un Go+ et un Bravo : le Go+ affiche l&rsquo;alerte. Avec le son activé, les deux boîtiers sonnent et vibrent pour la même alerte.</li>
@@ -46,7 +46,7 @@ updated_on: "2026-12-08"
 </section>
 
 <section id="questions" class="band">
-  <h2 class="section-title">Les questions des pilotes sur Tango</h2>
+  <h2 class="section-title">Les questions des pilotes <span class="highlight">sur Tango</span></h2>
   <div class="faq">
     <details>
       <summary>Donc un boîtier pour l&rsquo;ADS-B, et un pour l&rsquo;ADS-L et le FLARM ?</summary>
@@ -72,7 +72,7 @@ updated_on: "2026-12-08"
 </section>
 
 <section id="buy" class="band band--tint">
-  <h2 class="section-title">Formez un Tango avec deux boîtiers</h2>
+  <h2 class="section-title">Formez un Tango <span class="highlight">avec deux boîtiers</span></h2>
   <p>Vous achetez les boîtiers séparément. Si vous avez déjà un Go ou un Go+, il vous faut un MeshTracker X1 pour Bravo. Si vous avez déjà les deux, le Briefing vous aide à les associer au sol.</p>
   <p class="signature"><%= link_to_page "buy", label: "Voir où acheter les boîtiers", class: "button button--primary", anchor: "where" %> · <%= link_to_page "install", label: "Installer ou associer les appareils" %> · <%= link_to_page "compare", label: "Comparer avec d'autres systèmes" %></p>
 </section>

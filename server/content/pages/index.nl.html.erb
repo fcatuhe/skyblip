@@ -1,56 +1,44 @@
 ---
-title: "Vliegverkeer om je heen, op zakformaat"
-description: "Zend je positie uit via ADS-L en zie ADS-L- en FLARM-verkeer met skyBlip Go. Vanaf € 68, zonder abonnement."
-updated_on: "2026-12-07"
+title: "skyBlip: ADS-L- en FLARM-verkeer, vanaf € 68"
+description: "Gratis open-sourcesoftware om ADS-L-, FLARM- en ADS-B-verkeer te zien en je positie in ADS-L uit te zenden. Vanaf € 68, zonder abonnement."
+updated_on: "2026-12-19"
 ---
 
 <% content_for :stylesheets, area_stylesheet_link_tags("simulator") %>
 
 <header class="page-hero page-hero--home">
   <div>
-    <h1>Vliegverkeer om je heen, op zakformaat.</h1>
-    <p class="page-hero-subtitle">skyBlip Go zendt je positie uit via ADS&#8209;L en toont ADS&#8209;L- en FLARM-verkeer. skyBlip Bravo herkent Mode-S- en ADS&#8209;B-transponders. Samen vormen ze skyBlip Tango.</p>
+    <h1>Zie verkeer om je heen en word gezien, vanaf €&nbsp;68.</h1>
+    <p class="page-hero-subtitle">Gratis open-sourcesoftware voor standaard verkrijgbare apparaten. De Go zendt uit in ADS&#8209;L en toont ADS&#8209;L en FLARM, zonder abonnement of mobiel netwerk.</p>
+    <p class="signature"><%= link_to_page "buy", label: "Bekijk apparaten en prijzen", class: "button button--primary" %> · <%= link_to_page "skyblip-go", label: "Probeer de radar" %></p>
   </div>
   <figure class="hero-figure">
     <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "", fetchpriority: "high" %>
   </figure>
 </header>
 
-<section id="who" class="band band--tint">
-  <h2 class="section-title">Gemaakt voor de manier waarop <span class="highlight">jij vliegt</span></h2>
+<section id="devices" class="band band--tint">
+  <h2 class="section-title">Welk apparaat <span class="highlight">kiezen?</span></h2>
+  <p class="section-intro">Begin met een Go. Voeg een Bravo toe om ADS&#8209;B te zien.</p>
   <div class="resource-cards">
     <article>
-      <h3>Een club met een vloot</h3>
-      <p>Vijftien toestellen, geen enkel uitgerust, en een ingebouwd systeem kost honderden euro&rsquo;s per stuk nog voordat de technicus begint. Een paar Go&rsquo;s bij de sleutels dekken elk toestel in de lucht. Elke Go houdt het een hele dag vol op één lading.</p>
-      <p><%= link_to_page "blog/club-fleet", label: "Hoe een club ze deelt" %></p>
+      <h3><%= link_to_page "features", label: "skyBlip Go" %></h3>
+      <p><strong>Om gezien te worden en te zien.</strong> Zendt je positie uit in ADS&#8209;L. Toont ADS&#8209;L- en FLARM-verkeer op zijn scherm en in je navigatie-app.</p>
+      <p>Vanaf €&nbsp;68. De Go+, vanaf €&nbsp;96, voegt geluid, trilling en een grotere batterij toe.</p>
     </article>
     <article>
-      <h3>Een piloot die in verschillende toestellen vliegt</h3>
-      <p>Zaterdag met de club, zondag met een vriend, op vakantie een huurtoestel, en allemaal anders uitgerust. Een Tango in je vliegertas toont ADS-L, FLARM en ADS-B op dezelfde radar in elke cockpit.</p>
-      <p><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></p>
+      <h3><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %></h3>
+      <p><strong>Om ADS&#8209;B-verkeer te zien.</strong> Ontvangt ADS&#8209;B en Mode&nbsp;S voor je app of een Go. Zonder scherm en zonder zender: los ziet niemand je.</p>
+      <p>Vanaf €&nbsp;52.</p>
     </article>
     <article>
-      <h3>Een kleine cockpit zonder ruimte over</h3>
-      <p>Een MLA, een klassieke replica of een zelfbouwtoestel met een vol paneel en zonder voedingsaansluiting. Go past in je hand, werkt op batterij en blijft leesbaar in felle zon.</p>
-      <p><%= link_to_page "mount", label: "Bevestig hem in de cockpit" %></p>
-    </article>
-    <article>
-      <h3>Een veld gedeeld met zweefvliegtuigen</h3>
-      <p>Zweefvliegtuigen en sleepkisten vliegen met FLARM. Go toont ze op zijn radar en wijst de richting van het toestel dat nadert, zonder dat je zelf een FLARM hebt.</p>
-      <p><%= link_to_page "features", label: "skyBlip Go" %></p>
-    </article>
-    <article>
-      <h3>Een vliegtuig met transponder</h3>
-      <p>De luchtverkeersleiding ziet je transponder, maar een MLA met alleen ADS-L of FLARM ziet die niet. Go voegt ADS-L toe onder het eigen adres van je toestel en toont je ook het FLARM-verkeer.</p>
-      <p><%= link_to_page "blog/who-sees-ads-l", label: "Wie ziet wat" %></p>
-    </article>
-    <article>
-      <h3>Een SafeSky-gebruiker buiten bereik</h3>
-      <p>SafeSky wordt blind zodra het mobiele netwerk wegvalt, precies waar lichte vliegtuigen vliegen. Go werkt rechtstreeks van toestel naar toestel zonder netwerk, naast de app die je al gebruikt.</p>
-      <p><%= link_to_page "blog/network-or-radio", label: "Netwerk of radio" %></p>
+      <h3><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></h3>
+      <p><strong>Om alles op één radar te zien.</strong> Een Go en een Bravo gekoppeld via Bluetooth. De Go toont ADS&#8209;L, FLARM en ADS&#8209;B en zendt je positie uit in ADS&#8209;L.</p>
+      <p>Beide apparaten, vanaf €&nbsp;120.</p>
     </article>
   </div>
-  <p class="signature"><%= link_to_page "compare", label: "Vergelijk met ingebouwde en andere systemen" %></p>
+  <p>Eén apparaat kan niet alles tegelijk: 868&nbsp;MHz (ADS&#8209;L, FLARM) en 1090&nbsp;MHz (ADS&#8209;B) vragen twee radio&rsquo;s. De Go ontvangt FLARM maar zendt geen FLARM uit.</p>
+  <p class="signature"><%= link_to_page "buy", label: "Vergelijk de apparaten en zie waar je ze koopt", class: "button button--primary" %></p>
 </section>
 
 <section id="where-to-look" class="band">
@@ -111,78 +99,109 @@ updated_on: "2026-12-07"
 </section>
 
 <section id="simulator" class="band band--tint try-radar">
-  <h2 class="section-title">Probeer de radar</h2>
-  <p class="section-intro">Zoek een luchtvaartuig. De vorm laat zien of het boven, op jouw hoogte of onder je zit. Volg zijn koerslijn.</p>
+  <h2 class="section-title">Probeer <span class="highlight">de radar</span></h2>
+  <p class="section-intro">De vorm geeft de relatieve hoogte aan, de lijn toont de positie over een minuut.</p>
   <%= render "shared/simulator_loader", loading: :lazy %>
   <p class="try-radar-bravo">Vink &quot;Met Bravo (skyBlip Tango)&quot; aan om de simulator opnieuw te starten en verder weg toestellen met ADS-B te zien.</p>
   <p class="try-radar-more"><%= link_to_page "skyblip-go", label: "Open de volledige simulator", class: "button button--primary" %></p>
 </section>
 
-<section id="devices" class="band">
-  <h2 class="section-title">Welk apparaat past bij jou?</h2>
-  <figure class="pair">
-    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, een wit apparaat met een antenne en verkeersradar op zijn e-paperscherm." %>
-    <span class="pair-plus" aria-hidden="true">+</span>
-    <%= content_image_tag "pages/skyblip-bravo/seeed-x1.avif", alt: "skyBlip Bravo, een zwarte Seeed SenseCAP MeshTracker X1 ter grootte van een pasje.", class: "photo-x1" %>
-  </figure>
-  <ul>
-    <li><%= link_to_page "features", label: "skyBlip Go" %> zendt je positie uit via ADS-L en toont ADS-L- en FLARM-verkeer. Go toont zweefvliegtuigen met FLARM, maar zendt geen FLARM uit en vervangt je FLARM niet.</li>
-    <li><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> herkent Mode-S- en ADS-B-transponders en stuurt ADS-B-verkeer naar je navigatie-app. Hij zendt je eigen positie niet uit.</li>
-    <li><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %> koppelt een Go met een Bravo. Zie alle drie de soorten verkeer op de radar van Go terwijl Go je positie blijft uitzenden via ADS-L.</li>
-  </ul>
+<section id="journey" class="band">
+  <h2 class="section-title">Uit de doos tot <span class="highlight">je eerste vlucht</span></h2>
+  <p class="section-intro">Licht vliegtuig, MLA, zweefvliegtuig of parapente: drie stappen, niets te solderen.</p>
+  <div class="journey">
+    <ol class="journey-steps">
+      <li>
+        <h3><%= link_to_page "buy", label: "Koop het apparaat" %></h3>
+        <p>Een compatibel standaardapparaat bij een winkel naar keuze. Je betaalt alleen voor de hardware.</p>
+      </li>
+      <li>
+        <h3><%= link_to_page "install", label: "Installeer skyBlip" %></h3>
+        <p>Sluit hem met een USB-C-kabel aan op een computer en open Briefing in Chrome of Edge.</p>
+      </li>
+      <li>
+        <h3><%= link_to_page "navigation-apps", label: "Verbind je app" %></h3>
+        <p>Verbind vanuit SDVFR Next, SkyDemon of EasyVFR. Geen koppeling in de telefooninstellingen.</p>
+      </li>
+    </ol>
+    <p class="journey-end"><strong>Je bent klaar om te vliegen.</strong> De <%= link_to_page "guides", label: "handleiding eerste stappen" %> laat je het belangrijkste zien. Nog geen apparaat? <%= link_to_page "skyblip-go", label: "Probeer de radar in de simulator" %>.</p>
+  </div>
+</section>
+
+<section id="who" class="band band--tint">
+  <h2 class="section-title">Gemaakt voor de manier waarop <span class="highlight">jij vliegt</span></h2>
+  <div class="resource-cards">
+    <article>
+      <h3>Een club met een vloot</h3>
+      <p>Vijftien toestellen, geen enkel uitgerust, en een ingebouwd systeem kost honderden euro&rsquo;s per stuk nog voordat de technicus begint. Een paar Go&rsquo;s bij de sleutels dekken elk toestel in de lucht. Elke Go houdt het een hele dag vol op één lading.</p>
+      <p><%= link_to_page "blog/club-fleet", label: "Hoe een club ze deelt" %></p>
+    </article>
+    <article>
+      <h3>Een piloot die in verschillende toestellen vliegt</h3>
+      <p>Zaterdag met de club, zondag met een vriend, op vakantie een huurtoestel, en allemaal anders uitgerust. Een Tango in je vliegertas toont ADS-L, FLARM en ADS-B op dezelfde radar in elke cockpit.</p>
+      <p><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></p>
+    </article>
+    <article>
+      <h3>Een kleine cockpit zonder ruimte over</h3>
+      <p>Een MLA, een klassieke replica of een zelfbouwtoestel met een vol paneel en zonder voedingsaansluiting. Go past in je hand, werkt op batterij en blijft leesbaar in felle zon.</p>
+      <p><%= link_to_page "mount", label: "Bevestig hem in de cockpit" %></p>
+    </article>
+    <article>
+      <h3>Een veld gedeeld met zweefvliegtuigen</h3>
+      <p>Zweefvliegtuigen en sleepkisten vliegen met FLARM. Go toont ze op zijn radar en wijst de richting van het toestel dat nadert, zonder dat je zelf een FLARM hebt.</p>
+      <p><%= link_to_page "features", label: "skyBlip Go" %></p>
+    </article>
+    <article>
+      <h3>Een vliegtuig met transponder</h3>
+      <p>De luchtverkeersleiding ziet je transponder, maar een MLA met alleen ADS-L of FLARM ziet die niet. Go voegt ADS-L toe onder het eigen adres van je toestel en toont je ook het FLARM-verkeer.</p>
+      <p><%= link_to_page "blog/who-sees-ads-l", label: "Wie ziet wat" %></p>
+    </article>
+    <article>
+      <h3>Een SafeSky-gebruiker buiten bereik</h3>
+      <p>SafeSky wordt blind zodra het mobiele netwerk wegvalt, precies waar lichte vliegtuigen vliegen. Go werkt rechtstreeks van toestel naar toestel zonder netwerk, naast de app die je al gebruikt.</p>
+      <p><%= link_to_page "blog/network-or-radio", label: "Netwerk of radio" %></p>
+    </article>
+  </div>
+  <p class="signature"><%= link_to_page "compare", label: "Vergelijk met ingebouwde en andere systemen" %></p>
 </section>
 
 <section id="value" class="band band--blip">
-  <h2 class="section-title">Standaard hardware, vanaf € 68</h2>
-  <p>Koop een LilyGO T-Echo voor Go of een MeshTracker X1 voor Bravo. Je betaalt alleen voor de hardware. De software en updates zijn gratis, zonder abonnement. De code is open source. Iedereen kan hem lezen en controleren.</p>
+  <h2 class="section-title">Je betaalt de hardware. <span class="highlight">De software is gratis.</span></h2>
+  <p>De software en updates zijn gratis, zonder abonnement of account. De code is open source, onder de MIT-licentie. Iedereen kan hem lezen en controleren.</p>
   <div class="quote">
     <blockquote>
       &quot;Veiligheid is geen betaalde extra. Onze veiligheidsfuncties voor recreatief vliegen en luchtsport blijven open source en gratis.&quot;
     </blockquote>
   </div>
-  <p class="signature"><%= link_to_page "buy", label: "Bekijk hardware en prijzen", class: "button button--primary" %> · <%= link_to_page "about", label: "Lees onze belofte", anchor: "pledge" %></p>
-</section>
-
-<section id="journey" class="band band--tint">
-  <h2 class="section-title">Van de eerste test tot je eerste vlucht</h2>
-  <p class="section-intro">Of je nu vliegt in een licht vliegtuig, MLA, zweefvliegtuig of parapente, we begeleiden je bij elke stap.</p>
-  <div class="journey">
-    <ol class="journey-steps">
-      <li>
-        <h3><%= link_to_page "skyblip-go", label: "Probeer het" %></h3>
-        <p>Probeer de radar in de simulator.</p>
-      </li>
-      <li>
-        <h3><%= link_to_page "buy", label: "Koop het apparaat" %></h3>
-        <p>Standaard verkrijgbare hardware. De software is gratis.</p>
-      </li>
-      <li>
-        <h3><%= link_to_page "install", label: "Installeer het" %></h3>
-        <p>Vanuit je browser, met Briefing.</p>
-      </li>
-    </ol>
-    <p class="journey-end"><strong>Je bent klaar om te vliegen.</strong> De <%= link_to_page "guides", label: "handleiding eerste stappen" %> laat je het belangrijkste zien.</p>
-  </div>
+  <p class="signature"><%= link_to_page "about", label: "Lees onze belofte", anchor: "pledge" %></p>
 </section>
 
 <section id="questions" class="band">
-  <h2 class="section-title">Wat piloten vragen voordat ze kopen</h2>
+  <h2 class="section-title">Je vragen <span class="highlight">voordat je koopt</span></h2>
   <div class="faq">
     <details>
-      <summary>Wie kan mij zien?</summary>
-      <p>Piloten met apparatuur die je ADS-L-signaal ontvangt, zien de positie die je Go uitzendt. Go ontvangt FLARM, maar zendt het niet uit. Bravo zendt je positie niet uit. De radar van de luchtverkeersleiding toont geen ADS-L: gebruik de transponder die voor jouw luchtruim verplicht is.</p>
+      <summary>Heb ik zowel een Go als een Bravo nodig?</summary>
+      <p>Nee. Een Go alleen zendt je positie uit en toont ADS-L- en FLARM-verkeer. Bravo voegt alleen ADS-B-verkeer toe. Hij zendt niets uit: met alleen een Bravo ziet niemand je.</p>
+    </details>
+    <details>
+      <summary>Wie ziet mij?</summary>
+      <p>Alle ADS-L-ontvangers binnen bereik: een andere Go, andere ADS-L-apparaten, FLARM-apparaten waarop ADS-L is ingeschakeld zoals de PowerFLARM Flex, en OGN-grondstations die je doorgeven aan apps zoals SafeSky. De Go ontvangt FLARM, maar zendt geen FLARM uit. De radar van de luchtverkeersleiding toont geen ADS-L: gebruik de transponder die voor jouw luchtruim verplicht is. <%= link_to_page "blog/who-sees-ads-l", label: "Wie ziet ADS-L" %>.</p>
     </details>
     <details>
       <summary>Waarom ADS-L en niet ADS-B?</summary>
       <p>ADS-L zendt met 25&nbsp;mW, waardoor een zakapparaat een hele dag op batterij draait en geen certificering nodig heeft. ADS-B vraagt om een gecertificeerde transponder van 70&nbsp;W of meer, en draagbare ADS-B mag in de EU niet uitzenden. Met Bravo kun je ADS-B-toestellen wel zien. <%= link_to_page "blog/why-ads-l", label: "Waarom ADS-L" %>.</p>
     </details>
     <details>
-      <summary>Ik gebruik al SafeSky. Waarom een Go toevoegen?</summary>
-      <p>SafeSky heeft mobiel bereik nodig. Go werkt zonder netwerk rechtstreeks van toestel naar toestel en maakt je zichtbaar voor elke ADS-L-ontvanger om je heen. De twee werken prima naast elkaar. <%= link_to_page "blog/network-or-radio", label: "Netwerk of radio" %>.</p>
+      <summary>Welke apps tonen het verkeer?</summary>
+      <p>SDVFR Next, SkyDemon, EasyVFR en andere apps die FLARM-verkeer via Bluetooth lezen. Verbind vanuit de app, zonder koppeling in de telefooninstellingen. Geen wifi en geen GDL&nbsp;90. <%= link_to_page "navigation-apps", label: "Compatibele navigatie-apps" %>.</p>
     </details>
     <details>
-      <summary>Kan ik vliegtuigen met een transponder zien?</summary>
-      <p>Ja. Bij ADS-B stuurt Bravo hun posities naar je navigatie-app of een gekoppelde Go. Alleen Mode S geeft wel hoogte, geen positie. Een gekoppelde Go toont die hoogte in de hoek van zijn radar. Een losse Bravo of een gekoppelde Go stuurt de hoogte van zo&rsquo;n toestel via Bluetooth naar een compatibele navigatie-app. Alleen Mode S geeft geen alarm.</p>
+      <summary>Hoe lang gaat de batterij mee?</summary>
+      <p>Op onze testbank, stilstaand, ging een Go 18&nbsp;uur mee en een Go+ 49&nbsp;uur op één lading. De Go werkt ook aangesloten op zijn USB-C-kabel tijdens de hele vlucht. <%= link_to_page "power", label: "Voeding en batterij" %>.</p>
+    </details>
+    <details>
+      <summary>Ik gebruik al SafeSky. Waarom een Go toevoegen?</summary>
+      <p>SafeSky heeft mobiel bereik nodig. Go werkt zonder netwerk rechtstreeks van toestel naar toestel en maakt je zichtbaar voor elke ADS-L-ontvanger om je heen. De twee werken prima naast elkaar. <%= link_to_page "blog/network-or-radio", label: "Netwerk of radio" %>.</p>
     </details>
     <details>
       <summary>Heb ik een abonnement nodig?</summary>
@@ -193,19 +212,15 @@ updated_on: "2026-12-07"
       <p>Nee. skyBlip is een niet-gecertificeerd hulpmiddel bij het naar buiten kijken. Blijf altijd goed uitkijken. Een vliegtuig verschijnt alleen als je apparaat een compatibel signaal ontvangt. Houd de uitrusting aan boord die voor je vlucht verplicht is.</p>
     </details>
     <details>
-      <summary>Heb ik een telefoon nodig?</summary>
-      <p>Go heeft zijn eigen scherm. Gebruik je Bravo los, dan heb je een compatibele app op een telefoon of tablet nodig om verkeer te zien. In een Tango toont Go het.</p>
-    </details>
-    <details>
       <summary>Kan ik terug naar de oorspronkelijke software?</summary>
-      <p>Ja. skyBlip laat het programma dat software installeert ongemoeid. Je kunt de originele software van de T-Echo en de X1 van internet downloaden en weer installeren.</p>
+      <p>Ja. skyBlip laat het programma dat software installeert ongemoeid. De oorspronkelijke software van elk apparaat is te downloaden op de website van de fabrikant om deze opnieuw te installeren.</p>
     </details>
   </div>
   <p class="signature">Meer antwoorden op de pagina&rsquo;s van <%= link_to_page "features", label: "skyBlip Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", anchor: "questions" %> en <%= link_to_page "skyblip-tango", label: "skyBlip Tango", anchor: "questions" %>.</p>
 </section>
 
 <section id="resources" class="band band--tint">
-  <h2 class="section-title">Verder lezen</h2>
+  <h2 class="section-title">Verder <span class="highlight">lezen</span></h2>
   <div class="resource-cards">
     <article>
       <h3><%= link_to_page "guides", label: "Handleidingen" %></h3>
