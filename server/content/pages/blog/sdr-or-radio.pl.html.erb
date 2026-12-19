@@ -1,0 +1,94 @@
+---
+title: "SDR czy dedykowane radio?"
+nav_title: SDR czy dedykowane radio
+slug: blog/sdr-czy-radio
+description: "Dlaczego Stratux słucha radiem programowalnym, czemu skyBlip używa dedykowanych układów i kiedy ma sens latanie z oboma."
+published_on: "2026-12-07"
+parent: blog
+updated_on: "2026-12-07"
+card_photo: pages/skyblip-bravo/seeed-x1.avif
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 7 grudnia 2026</p>
+  <h1>SDR czy dedykowane radio?</h1>
+  <p class="lede">Stratux podłączony do dobrego gniazda USB w kabinie potrafi odbierać więcej rodzajów ruchu niż skyBlip Go. Zabierz jednak gniazdo, a zasilanie staje się częścią wyboru. Dwupasmowy Stratux może działać kilka godzin na powerbanku. Go+ na stole pomiarowym pracowało blisko 50&nbsp;godzin na własnej baterii. Różnica zaczyna się od tego, w jaki sposób każde z tych radii słucha eteru.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Jak słuchają</h2>
+  <h3>Stratux słucha wycinka pasma. Dedykowany układ słucha jednego kanału naraz.</h3>
+  <p>SDR, czyli radio definiowane programowo, zamienia wycinek pasma radiowego w strumień surowych próbek. Klucz USB RTL-SDR potrafi próbkować około 2,5&nbsp;MHz naraz. W Stratuxie mały komputer Raspberry Pi odczytuje ten strumień po USB, a następnie wyszukuje i dekoduje komunikaty programowo. Jeden klucz odbiera jednocześnie oba kanały FLARM oraz łapie OGN, PilotAware, FANET i ADS-L. Aktualizacja oprogramowania może dodać kolejny protokół w tym samym paśmie. Surowe próbki pozwalają też podglądać aktywność w paśmie podczas testowania nadajnika.</p>
+  <p>Ten wycinek nie jest dość szeroki, by pokryć jednocześnie 868&nbsp;MHz i 1090&nbsp;MHz dla ADS-B. Dzieli je 222&nbsp;MHz, więc Stratux z odbiornikami SDR dla obu pasm potrzebuje osobnego klucza na każde z nich. Z odpowiednim radiem może też odbierać UAT, łącze ADS-B na 978&nbsp;MHz. Wysyła ruch przez Wi-Fi w formacie GDL&nbsp;90, który odczytuje większość aplikacji nawigacyjnych.</p>
+  <p>Dedykowany układ radiowy wykonuje filtrowanie i zamienia sygnał w pakiety, zanim przekaże je procesorowi. Go używa układu Semtech SX1262 na 868&nbsp;MHz do odbioru FLARM i ADS-L oraz nadawania ADS-L. <%= link_to_page "skyblip-bravo", label: "Bravo" %> używa układu Semtech LR2021 do odbioru ADS-B na 1090&nbsp;MHz. Wąskie filtrowanie pomaga również tam, gdzie silne pobliskie sygnały przesterowałyby odbiornik szerokopasmowy. RTL-SDR nie ma nadajnika. Stratux potrzebuje do nadawania osobnego radia, na przykład płytki T-Beam.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Na zasilaniu pokładowym</h2>
+  <h3>Zaplanuj około 5&nbsp;W dla dwupasmowego Stratuxa.</h3>
+  <p>Raspberry Pi podaje 400&nbsp;mA przy 5&nbsp;V jako typowy pobór aktywnego Pi&nbsp;3 Model&nbsp;B bez akcesoriów. RTL-SDR Blog szacuje typowy klucz na około 260&nbsp;mA. Dodaj dwa klucze do Pi, a szacunek sięga 920&nbsp;mA, czyli 4,6&nbsp;W, jeszcze przed GPS, wentylatorem i ruchem Wi-Fi. To dane publiczne, nie nasze pomiary. Stratux zaleca źródło USB o wydajności co najmniej 2&nbsp;A, wliczając ładowarkę pokładową. Tyle powinno móc dostarczyć gniazdo, nie tyle odbiornik pobiera stale.</p>
+  <p>Stratux zajął się tym kompromisem już lata temu. W porównaniu z 2017 roku projekt zaoszczędził około 0,8&nbsp;W w dwupasmowym zestawie, używając energooszczędnych kluczy V2 zamiast standardowych, kosztem 0,41&nbsp;dB czułości na 1090&nbsp;MHz. Przy dobrym gnieździe w kabinie ten pobór ma niewielkie znaczenie. Na powerbanku 10&nbsp;000&nbsp;mAh mieszczącym około 37&nbsp;Wh odbiornik o mocy 5&nbsp;W popracuje około siedmiu godzin przed stratami przetwarzania.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Na baterii</h2>
+  <h3>Go mieści się w kieszeni i działa bez kabla.</h3>
+  <p>Ma to znaczenie na motoparalotni albo trajce z małą ilością miejsca na elektronikę, w szybowcu bez odpowiedniego gniazda albo wtedy, gdy przenosisz to samo urządzenie z jednego samolotu klubowego do drugiego. Go ma własny ekran. Wysyła ruch w formacie NMEA przez Bluetooth zamiast GDL&nbsp;90 przez Wi-Fi, bo świadomie zrezygnowaliśmy z bardziej prądożernego radia Wi-Fi. Instrukcja startowa Stratuxa podaje około dwóch minut na uruchomienie. Pilot testujący Go na ziemi zauważył, że startuje szybko.</p>
+  <ul>
+    <li><strong>Go.</strong> LilyGO T-Echo z ogniwem 850&nbsp;mAh pracowało 19&nbsp;godzin do odcięcia przy połączeniu z Bravo przez Bluetooth. Taka para nosi nazwę Tango.</li>
+    <li><strong>Go+.</strong> T-Echo Plus z ogniwem 2400&nbsp;mAh pracowało 49&nbsp;h 59&nbsp;min.</li>
+    <li><strong>Bravo.</strong> Seeed MeshTracker X1 z ogniwem 1100&nbsp;mAh pracowało 31&nbsp;h 52&nbsp;min w połączeniu z Go+.</li>
+  </ul>
+  <p>Były to próby naziemne. Go wysyła pozycję co około dziesięć sekund na ziemi i co sekundę w locie. Po uwzględnieniu częstszych transmisji notatka z pomiarów przewiduje 18&nbsp;h 50&nbsp;min dla Go w takim Tango. Nie jest to pomiar z lotu. Biorąc pod uwagę znamionowe pojemności ogniw i powyższe czasy, Go i Bravo razem pobierają szacunkowo 0,3&nbsp;W przy nominalnych 3,7&nbsp;V. Szacunek 4,6&nbsp;W dla Stratuxa jest mniej więcej piętnaście razy większy. Oba zestawy nie odbierają jednak tego samego zakresu ruchu.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Co już robią konstruktorzy</h2>
+  <h3>Stratux również potrafi korzystać z dedykowanych układów radiowych.</h3>
+  <p>Stratux przyjmuje po USB dedykowane trackery, w tym T-Beam z oprogramowaniem OGN-Tracker, GXAirCom i urządzenia SoftRF. Pilot motoparalotniowej trajki na ULforum.de chciał mniej urządzeń USB i mniejszego poboru z powerbanku. Zbudował &bdquo;Stratux lite&rdquo; na Raspberry Pi Zero&nbsp;2&nbsp;W z T-Beam-S3 dla 868&nbsp;MHz i Ebyte E80 dla ADS-B zamiast kluczy SDR. My też uczyliśmy się z SoftRF i OGN Trackera, zanim <%= link_to_page "blog/skyblip-softrf-stratux", label: "napisaliśmy własne oprogramowanie" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Latanie z oboma</h2>
+  <h3>Zostaw Stratux do odbioru i dodaj Go do nadawania ADS-L.</h3>
+  <p>Po wypróbowaniu Go inny pilot na ULforum.de napisał, że nie zastąpi ono jego Stratuxa jako odbiornika, ale zostawi je jako dodatkowy nadajnik. Jego zestaw obejmował już Mode&nbsp;S i ADS-B Out, a także OGN i FLARM przez Stratux. Go dokłada ADS-L. Na własnej baterii nadal nadaje i może ostrzegać na własnym ekranie, jeśli Stratux albo tablet stracą zasilanie.</p>
+  <p>Jeśli Twój samolot ma transponder, <%= link_to_page "blog/own-aircraft", label: "ustaw w Go adres ICAO samolotu" %>, czyli identyfikujący go sześciocyfrowy kod szesnastkowy. Ten sam adres wpisz w Stratuxie w polu <strong>Ownship Mode S/OGN Codes</strong>, aby rozpoznał Go jako Twój własny samolot, a nie pobliski ruch. Filtr sprawdza adres niezależnie od tego, które radio go odebrało. <%= link_to_page "compare", anchor: "together", label: "Inne sposoby łączenia urządzeń ruchu" %>.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>RTL-SDR Blog</strong> &middot; <a href="https://www.rtl-sdr.com/wp-content/uploads/2024/12/RTLSDR_V4_Datasheet_V_1_0.pdf">Karta katalogowa V4</a> oraz <a href="https://www.rtl-sdr.com/low-power-rtl-sdr-stratux-dongles-now-available-store/">energooszczędne klucze Stratux</a>.
+      <span class="support">Stabilna szerokość pasma, filtrowanie wejściowe i pobór prądu klucza.</span>
+    </li>
+    <li>
+      <strong>Raspberry Pi</strong> &middot; <a href="https://github.com/raspberrypi/documentation/blob/master/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc">Dokumentacja zasilania</a>.
+      <span class="support">Typowy aktywny pobór prądu dla płytek bez akcesoriów.</span>
+    </li>
+    <li>
+      <strong>Stratux</strong> &middot; <a href="https://stratux.com/learn/getting-started/">Getting started</a> oraz <a href="https://stratux.com/blog/new-low-power-v2-sdrs-and-comparisons/">New Low Power v2 SDRs and comparisons</a>, marzec 2017.
+      <span class="support">Zalecenie zasilacza USB, czas uruchamiania oraz zmierzony kompromis mocy i czułości.</span>
+    </li>
+    <li>
+      <strong>Stratux</strong> &middot; <a href="https://github.com/stratux/stratux/blob/master/docs/hardware/sdr-and-bands.md">Przydział pasm SDR</a>, <a href="https://github.com/stratux/stratux/blob/master/docs/hardware/ogn-ais-receivers.md">odbiór 868&nbsp;MHz i zewnętrzne trackery</a> oraz rozpoznawanie własnego samolotu w <a href="https://github.com/stratux/stratux/blob/db61af4c1f5a0545f37b10d5d349ecfb3eb95657/main/traffic.go#L213">traffic.go</a>.
+      <span class="support">Co odbiera każde radio, które trackery łączą się po USB i jak Stratux rozpoznaje własny statek powietrzny.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-11-26-power-run-E68BD9.md">Test zasilania Go</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-10-15-power-run-0B1B2C.md">test zasilania Go+</a> oraz <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-12-02-power-run-D582.md">test zasilania Bravo</a>.
+      <span class="support">Wszystkie trzy czasy pracy i prognozowany czas pracy Go w locie.</span>
+    </li>
+    <li>
+      <strong>ULforum.de</strong> &middot; Stratux Europe Edition: <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/8050_stratux-europe-edition/seite-167.html#post_175455">9 lipca 2026</a> oraz <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/8050_stratux-europe-edition/seite-168.html#post_175987">13 listopada 2026</a>. <a href="https://www.ulforum.de/ultraleicht/forum/2_technik-und-flugzeuge/11270_ads-l-auf-hardware-ab-68-eur-open-source-feedback-willkommen#post_176072">ADS-L auf Hardware ab 68 &euro;</a>, 29 listopada 2026.
+      <span class="support">Konstrukcja &bdquo;Stratux lite&rdquo; oraz test naziemny pilota, który zdecydował się zostawić oba urządzenia.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

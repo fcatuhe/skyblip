@@ -1,0 +1,64 @@
+---
+title: "Installera skyBlip från webbläsaren"
+nav_title: Installera
+slug: installera
+description: "Installera skyBlip på Go eller Bravo med dator, Chrome eller Edge och en USB-C-kabel. Anslut via Bluetooth från datorn eller en Android-telefon."
+updated_on: "2026-11-25"
+---
+
+<header class="page-hero">
+  <h1>Installera skyBlip från webbläsaren</h1>
+  <p class="page-hero-subtitle">Dator, Chrome eller Edge, USB-C-kabel. Bluetooth på datorn eller en Android-telefon.</p>
+</header>
+
+<section id="steps" class="band band--tint">
+  <h2 class="section-title">Fyra steg</h2>
+  <div class="install-steps">
+    <ol class="steps-grid steps-grid--sequence">
+      <li>
+        <h3>Koppla in</h3>
+        <p>Anslut enheten via USB-C till datorn.</p>
+      </li>
+      <li>
+        <h3>Installera</h3>
+        <p>Klicka på Installera i Briefing.</p>
+      </li>
+      <li>
+        <h3>Anslut</h3>
+        <p>Via Bluetooth från datorn eller från en Android-telefon med Chrome.</p>
+      </li>
+      <li>
+        <h3>Flyg</h3>
+        <p><%= link_to_page "guides", label: "Kom igång-guiden" %> visar det viktigaste.</p>
+      </li>
+    </ol>
+    <p class="install-start"><%= link_to "Installera i Briefing", briefing_setup_path(locale: I18n.locale), class: "button button--primary" %></p>
+  </div>
+</section>
+
+<section id="connected" class="band">
+  <h2 class="section-title">Bra att veta</h2>
+  <p>En ny Go aktiveras i Briefing, utan konto. Bravo behöver ingen aktivering.</p>
+  <p>Saknar datorn Bluetooth? Installera via USB, skanna sedan koden med en Android-telefon och öppna länken i Chrome för att slutföra inställningen. På telefonen ber en ny Go dig trycka på knappen en gång för att aktivera den.</p>
+  <p>För en Tango installerar du båda enheterna och parar sedan ihop dem i <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
+  <p>Kör du redan skyBlip? <%= link_to "Anslut enheten i Briefing", briefing_root_path(locale: I18n.locale) %> för inställningar och uppdateringar.</p>
+</section>
+
+<section id="si-quelque-chose-bloque" class="band band--tint">
+  <div class="troubleshooting">
+    <h2>Om något krånglar</h2>
+    <h3 id="not-found">Enheten dyker inte upp</h3>
+    <p>Slå på den och prova en USB-C-kabel som stöder dataöverföring. Använd Chrome eller Edge på en dator för guidad USB-installation. Om du inte kan använda det kan du kopiera programvaran för hand.</p>
+    <h3 id="no-bluetooth">Datorn saknar Bluetooth</h3>
+    <p>Installera via USB först. Skanna sedan koden med kameran på en Android-telefon och öppna länken i Chrome. Utan kamera öppnar du skyblip.eu/setup i Chrome på telefonen och trycker på "Anslut den". Du kan också sätta in en USB-Bluetooth-adapter i datorn och ansluta därifrån. En iPhone kan inte ansluta till enheten i Briefing.</p>
+    <h3 id="manual">Installera programvaran för hand</h3>
+    <p>Ladda ner <code>.uf2</code>-filen för din enhet från <%= link_to "skyBlips nedladdningssida", "#{Rails.configuration.x.repository_url}/releases/latest" %>.</p>
+    <ul>
+      <li><strong>Go eller Go+:</strong> Koppla in enheten och tryck snabbt på RESET två gånger. Knappen sitter högt upp på vänster sida. Kopiera Go-filen till enheten <strong>TECHOBOOT</strong>. För en ny Go <%= link_to "aktiverar du den via Bluetooth", briefing_activation_path(locale: I18n.locale) %> i Chrome eller Edge på en dator eller Android. Följ anvisningen på Gos skärm.</li>
+      <li><strong>Bravo:</strong> Dra ur kabeln. Håll knappen intryckt medan du kopplar in den igen. Släpp när lysdioden lyser vitt. Kopiera filen för skyBlip Bravo till enheten <strong>X1</strong>.</li>
+    </ul>
+    <h3 id="transponder">Din egen transponder syns som trafik</h3>
+    <p>Ställ transpondern på ALT på marken. Bravo kan föreslå dess adress för Mode S eller ADS-B. Titta i Briefing om du använder Bravo ensam, eller på Gos skärm om du använder Tango. Kontrollera att det är ditt eget luftfartyg innan du godkänner. Om du redan kan adressen skriver du in den under "ADS-B-adress". Har du ingen transponder lämnar du fältet tomt.</p>
+    <p>Fortfarande fast? Skriv till oss på <%= mail_to Rails.configuration.x.contact_email %> eller på <%= link_to "GitHub", "#{Rails.configuration.x.repository_url}/issues" %>.</p>
+  </div>
+</section>

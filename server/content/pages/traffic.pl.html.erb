@@ -1,0 +1,87 @@
+---
+title: "Jak skyBlip Go wybiera ruch do ostrzeżeń"
+nav_title: Ruch lotniczy
+slug: ruch-lotniczy
+description: "Jak skyBlip Go wybiera ruch do ostrzeżeń: granice 3 km i 300 m, zasady na ziemi, czas utrzymania pozycji i lot w szyku."
+parent: guides
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Go korzysta z jednego kręgu ostrzegania i nie zgłasza statków powietrznych lecących z Tobą.</h1>
+  <p class="lede">skyBlip Go na podstawie odbieranych pozycji decyduje, kiedy Cię ostrzec. Każdą pozycję przechowuje przez ograniczony czas. Gdy kilka źródeł zgłasza ten sam statek powietrzny, wybiera właściwe źródło. Rozpoznaje także statki powietrzne lecące w szyku z Tobą. <%= link_to_page "radar", label: "Przewodnik po radarze" %> pokazuje, co widać na ekranie. Ta strona wyjaśnia, jak podejmowane są te decyzje.</p>
+</section>
+
+<section>
+  <h3 id="ring">Jeden poziom ostrzeżenia, określony przez odległość.</h3>
+  <p class="lede">Statek powietrzny w odległości do 3&nbsp;km w poziomie oraz 300&nbsp;m nad lub pod Tobą spełnia warunki odległości dla ostrzeżenia o ruchu. Poza tymi granicami może być widoczny na radarze bez ostrzeżenia. Nie ma wyższego poziomu alarmu.</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Granica</th><th>Wartość</th><th>Skąd się bierze</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Pozioma</th><td>3000&nbsp;m</td><td>dobrana dla Go. Jeśli dwa statki powietrzne zbliżają się czołowo z prędkością 240&nbsp;kt, ta odległość daje 24&nbsp;s. Mieści się to w przedziale czasu ostrzeżeń o ruchu na małych wysokościach stosowanym przez TCAS&nbsp;II i stanowi dwukrotność dystansu ostrzegania FLARM</td></tr>
+        <tr><th>Pionowa</th><td>300&nbsp;m</td><td>taka sama granica pionowa jak w ostrzeżeniu o ruchu FLARM</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/advisory_ring" %>
+
+  <p class="lede">Ostrzeżenie o ruchu podpowiada, gdzie patrzeć, ale nigdy nie nakazuje wznoszenia ani zniżania. TCAS potrafi wydać także zalecenie unikania kolizji (RA), czyli polecenie skoordynowane z drugim statkiem powietrznym. Go nie ma łącza do takiej koordynacji, więc wydaje wyłącznie ostrzeżenia o ruchu.</p>
+  <p class="lede">Wcześniej Go przewidywało konflikty. Wymagało to przyjęcia chronionej objętości wokół każdego statku powietrznego i decyzji, jak daleko w przyszłość prognozować jego tor. Trzeba było również uwzględniać niepewność rosnącą wraz z horyzontem prognozy, a te założenia decydowały o tym, czy dowiesz się o maszynie odległej o kilometr. Obecnie krąg opiera się na zgłoszonej pozycji. Statki powietrzne krążące razem, w tym szybowce, były jednym z powodów stosowania prognozy. Teraz obsługują je opisane niżej zasady <a href="#formation">lotu w szyku</a>.</p>
+  <p class="lede">Jeśli statek powietrzny nie wysyła wysokości, Go nie zakłada, że leci na Twoim poziomie. Jego wysokość jest nieznana. W promieniu 3&nbsp;km nadal może wywołać ostrzeżenie, ponieważ może znajdować się na Twojej wysokości. Gdy różnica wysokości jest nieznana, ekrany jej nie wyświetlają.</p>
+
+  <h3 id="ground">Brak ostrzeżeń na ziemi.</h3>
+  <p class="lede">Statek powietrzny zgłaszający się jako znajdujący na ziemi pozostaje na radarze i na liście, wraz ze znakiem wywoławczym, jeśli jest dostępny, ale nigdy nie wywołuje ostrzeżenia. W przeciwnym razie krąg 3&nbsp;km wokół lotniska obejmowałby maszyny stojące na płycie. Ta sama zasada dotyczy Twojego statku powietrznego: dopóki Go uznaje, że jesteś na ziemi, nie wydaje ostrzeżeń o ruchu. Na punkcie oczekiwania nie zgłasza więc każdego samolotu w ruchliwym kręgu nadlotniskowym. FLARM również wyłącza ostrzeżenia podczas kołowania i postoju na ziemi.</p>
+  <p class="lede">W chwili oderwania się od ziemi wszystkie kwalifikujące się statki powietrzne w powietrzu wewnątrz kręgu stają się ostrzeżeniami jednocześnie. Go odtwarza dla nich jeden alert, a nie osobny dla każdego. Opisane niżej zasady lotu w szyku mogą zapobiec ostrzeżeniom dla maszyn startujących razem z Tobą. <%= link_to_page "gps", label: "Przewodnik po GPS", anchor: "flight" %> wyjaśnia, jak Go rozpoznaje, że leci.</p>
+
+  <h3 id="held">Sześć brakujących raportów i cel znika.</h3>
+  <p class="lede">Każda przechowywana przez Go pozycja statku powietrznego to cel. Urządzenie usuwa cel po braku sześciu oczekiwanych raportów, licząc według interwału właściwego dla jego stanu lotu. W powietrzu interwał wynosi sekundę, więc cel znika po 6&nbsp;s. Na ziemi interwał wynosi 10&nbsp;s, więc cel znika po 60&nbsp;s.</p>
+  <p class="lede">Radar utrzymuje cel w jego ostatniej zgłoszonej pozycji. Możliwe przemieszczenie do czasu jego zniknięcia zależy od prędkości: 6&nbsp;s przy 60&nbsp;m/s daje 360&nbsp;m, a na ziemi 60&nbsp;s przy 5 do 8&nbsp;m/s daje 300 do 480&nbsp;m. Te same sześć brakujących raportów dopuszcza więc zbliżone przemieszczenie w obu przypadkach. Przy 1&nbsp;Hz, czyli jednym raporcie na sekundę, taki czas utrzymania odróżnia krótką lukę odbioru od utraty łącza. Nawet przy utracie połowy transmisji szansa pominięcia sześciu raportów z rzędu wynosi około 1,5&nbsp;%.</p>
+  <p class="lede">Do alertów Go używa wyłącznie pozycji odebranych mniej niż 5&nbsp;s temu. Przy prędkości zbliżania 100&nbsp;m/s tyle czasu oznacza już 500&nbsp;m niepewności. Zarówno czas utrzymania, jak i limit wieku dla alertów liczą się od momentu odbioru radiowego, a nie od dotarcia przekazanego raportu do Go. Raport przekazany przez sparowane Bravo zachowuje więc swój rzeczywisty wiek.</p>
+
+  <h3 id="sources">Te same zasady dla każdego źródła.</h3>
+  <p class="lede">Go odbiera bezpośrednio raporty radiowe ADS-L i FLARM. Raporty ADS-B odbiera przez sparowany odbiornik <%= link_to_page "skyblip-bravo", label: "Bravo" %>, a ponadto może odbierać ruch przekazywany przez stację naziemną. Każde źródło podaje jeden z tych samych stanów lotu: w powietrzu, na ziemi albo nieznany. Go stosuje te same zasady niezależnie od źródła, traktując stan nieznany jak lot w powietrzu.</p>
+  <p class="lede">Gdy kilka źródeł zgłasza ten sam statek powietrzny, Go wybiera bezpośredni odbiór ADS-L lub FLARM, następnie ADS-B, a na końcu przekaz ze stacji naziemnej. Z źródła o niższym priorytecie korzysta dopiero wtedy, gdy dane z preferowanego źródła staną się zbyt stare. ADS-B ma niższy priorytet niż odbiór bezpośredni, ponieważ przesyła poszczególne pola w osobnych komunikatach o różnym wieku, podczas gdy ADS-L i FLARM niosą je razem w jednej ramce.</p>
+  <p class="lede">Go łączy raporty tylko wtedy, gdy mają ten sam adres i tę samą tabelę adresów, określającą system adresacji. Statek powietrzny z Go i transponderem pojawia się więc raz tylko wtedy, gdy Go nadaje adres ICAO transpondera. Ustawienie adresu statku powietrznego sprawia, że Go nadaje ten właśnie adres. Go nie zgaduje, że różne identyfikatory należą do tej samej maszyny.</p>
+  <p class="lede">Go odfiltrowuje własny identyfikator radiowy oraz adres ICAO i identyfikator FLARM używanego statku powietrznego. Zapobiega to tworzeniu fałszywego celu przez stację naziemną odsyłającą własną pozycję albo przez Bravo odbierające własny transponder. Ustawienie tego adresu lub przełączenie na inny statek powietrzny usuwa z radaru każdy cel o tym identyfikatorze w kolejnym cyklu przetwarzania.</p>
+  <p class="lede">Go nie narzuca sztucznego limitu zasięgu dla ADS-B, ale sprawdza poprawność dekodowania i wiarygodność pozycji. Odrzuca pozycje dalsze niż 1115&nbsp;km jako błąd dekodowania. Granica ta odpowiada horyzontowi radiowemu między dwoma statkami powietrznymi na FL600. Go może przechowywać 48 celów. Gdy wszystkie miejsca są zajęte, najpierw usuwa maszyny na ziemi, a potem najdalsze. Nigdy nie usuwa celu wywołującego alarm, aby zwolnić miejsce. Do tabletu wysyła dane o ruchu kolejno z całej tabeli, do 10 statków powietrznych na sekundę.</p>
+
+  <h3 id="dismiss">Długie dotknięcie wycisza już uruchomione alerty.</h3>
+  <p class="lede">Dotknij panelu przez sekundę, aby wyciszyć alert dla ruchu, który masz już w zasięgu wzroku. Potwierdza to przyjęcie ostrzeżenia. Dźwięk, czarny sektor i dioda ustają dla wszystkich już zgłoszonych statków powietrznych, ale nie wpływa to na maszyny jeszcze niezgłoszone. Symbol ostrzegawczy każdego z tych statków pozostaje wypełniony. Potwierdzenie zmienia jedynie sygnalizację alertu, a nie ocenę sytuacji przez Go.</p>
+  <p class="lede">Statek powietrzny, który opuści krąg ostrzegania na 2&nbsp;s i wróci, zostanie zgłoszony ponownie. Gdy którykolwiek ze statków powietrznych jest na ziemi, przed kolejnym ostrzeżeniem wymagana jest minuta poza kręgiem. Konwojer nie wywołuje więc tego samego ostrzeżenia na każdym kręgu. Potwierdzenie nie ma licznika wygaśnięcia, który przypominałby o ruchu nadal obserwowanym przez pilota. Ostrzeżenie rozbrzmiewa raz i nie powtarza się, dopóki pozostaje aktywne.</p>
+
+  <h3 id="formation">Statki powietrzne rozpoznane w szyku pozostają widoczne, ale są wyciszone.</h3>
+  <p class="lede">Szyk, holówka z szybowcem, znajomi lecący po tej samej trasie albo szybowce krążące w jednym kominie mogą utrzymywać stałą pozycję względem siebie. Go nie zna ich zamiarów, ale szuka takiej stabilności wśród statków powietrznych w promieniu 1000&nbsp;m w poziomie i 100&nbsp;m w pionie. Statek powietrzny może zostać uznany za lecący z Tobą, jeśli przez 6&nbsp;s, także w zakrętach, utrzymuje swoją pozycję względem Ciebie z dokładnością do 60&nbsp;m w poziomie oraz stabilną różnicę wysokości. Statki powietrzne krążące wspólnie mogą spełniać te same warunki co szyk.</p>
+  <p class="lede">Punktem odniesienia jest pierwsza pozycja drugiego statku powietrznego względem Ciebie, a nie Twoja własna pozycja. Maszyna zauważona 40&nbsp;m od jednego skrzydła, która przesunie się na 40&nbsp;m od drugiego skrzydła, pokonała 80&nbsp;m i nie utrzymała swojego miejsca.</p>
+  <p class="lede">Dołączenie do szyku nie wywołuje żadnego sygnału. Wokół Twojego symbolu zamyka się kwadrat z liczbą w każdej ćwiartce odpowiadającą statkom powietrznym lecącym z Tobą w tym kierunku. Nie mają już osobnych symboli na radarze, ale każdy nadal widnieje na liście Nearby. Wyciszeniem rządzą trzy zasady:</p>
+  <ul class="points">
+    <li>Jeśli statek powietrzny zbliża się z prędkością 3&nbsp;m/s lub większą w dwóch kolejnych raportach, traci wyciszenie szyku, a Go ocenia go jak zwykły ruch</li>
+    <li>Statek powietrzny opuszczający szyk pozostaje cichy podczas oddalania się, ponieważ rozbicie szyku może wyglądać dla alarmu jak zbliżanie</li>
+    <li>Rozpoznawanie szyku działa wyłącznie wtedy, gdy oba statki powietrzne są w powietrzu. Lądowanie je kasuje</li>
+  </ul>
+  <p class="lede">Jeśli Go po raz pierwszy odbierze statek powietrzny w zasięgu szyku w ciągu 6&nbsp;s po starcie któregokolwiek z nich, traktuje go jako potencjalnego członka szyku i nie wydaje ostrzeżenia. Pozwala to parze samolotów albo holówce i szybowcowi wystartować razem bez alarmu podczas zajmowania pozycji. Go potwierdza przynależność do szyku po 6&nbsp;s utrzymania pozycji. Pojedynczy raport spoza tego obszaru wystarcza, aby Go potraktowało go jak zwykły ruch. Wyciszenie kończy także potwierdzone zbliżanie.</p>
+  <p class="lede">Powolne schodzenie się pozostaje ograniczeniem tego rozwiązania. Członek szyku zbliżający się do Ciebie wolniej niż 3&nbsp;m/s pozostaje wyciszony. Pokonanie 30&nbsp;m zajmuje wtedy ponad 10&nbsp;s. Statek powietrzny utrzymywał wcześniej pozycję przez co najmniej 6&nbsp;s, ale to nie daje Go pewności, czy piloci się widzą. Zasada eliminuje ciągłe alarmy podczas lotu w szyku, ale nie ostrzega przed każdą stopniową utratą separacji.</p>
+
+  <h3 id="names">Go przechowuje znaki wywoławcze dłużej niż pozycje.</h3>
+  <p class="lede">Pozycja jest usuwana po sześciu brakujących raportach. Znak wywoławczy dociera najwyżej co 10&nbsp;s i nie zmienia się w locie. Dlatego Go przechowuje znaki wywoławcze osobno przez 10&nbsp;minut. Cel, który zniknął i wrócił, może od razu znów wyświetlać swój znak wywoławczy. Tę informację dostarczają wyłącznie rekordy znaku wywoławczego ADS-L. FLARM nie nadaje znaku wywoławczego, więc cel odbierany wyłącznie przez FLARM widnieje pod swoim szesnastkowym adresem.</p>
+
+  <ul class="points">
+    <li>Go korzysta z jednego kręgu ostrzegania: 3&nbsp;km w poziomie i 300&nbsp;m w pionie</li>
+    <li>Nie ostrzega przed statkami powietrznymi na ziemi ani wtedy, gdy sam jesteś na ziemi</li>
+    <li>Usuwa cel po braku sześciu oczekiwanych raportów</li>
+    <li>Przedkłada odbiór bezpośredni nad ADS-B, a ADS-B nad przekaz ze stacji naziemnej</li>
+    <li>Długie dotknięcie wycisza alerty dla już zgłoszonych maszyn, ale nie dla tych, które nadlecą później</li>
+    <li>Wycisza członków szyku, lecz potwierdzone zbliżanie przerywa to wyciszenie</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

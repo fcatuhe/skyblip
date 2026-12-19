@@ -1,0 +1,111 @@
+---
+title: "Eerste stappen met skyBlip Go: knoppen, leds en vlucht"
+nav_title: "Go: eerste stappen"
+slug: go-eerste-stappen
+description: "Zet Go aan, controleer of hij een positie heeft en leer zijn radar lezen. Kies je luchtvaartuigtype en stel je roepnaam in."
+parent: guides
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Zet Go aan en leer zijn knoppen kennen.</h1>
+  <p class="lede">Druk op de knop om skyBlip Go in te schakelen. Houd hem twee seconden ingedrukt om uit te schakelen. Met het aanraakvlak blader je door de schermen en zet je alarmen stil.</p>
+</section>
+
+<section>
+  <h2 class="kicker">In je hand</h2>
+
+  <div class="feature">
+    <div>
+      <h3 id="controls">Zoek eerst het aanraakvlak, <span class="highlight">dan de knop</span>.</h3>
+      <p>Het aanraakvlak zit boven op de rand. Aan de linkerkant is de knop de onderste van de twee bedieningselementen. Daarboven zit RESET. De USB-C-poort zit aan de rechterkant. Naast het scherm zitten twee leds: de rode, groene of blauwe led van skyBlip en de rode laadled.</p>
+      <p>Het e-paperscherm behoudt zijn beeld zonder stroom. Het logo betekent dat Go uit staat.</p>
+    </div>
+    <%= render "shared/device", device: :go, id: "go-parts", label: "skyBlip Go met het aanraakvlak, de knop, RESET, de leds en de USB-C-poort gemarkeerd", marks: { pad: t("devices.pad"), button: t("devices.button"), reset: t("devices.reset"), lights: t("devices.lights"), usb: t("devices.usb") } %>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Handeling</th><th>Wat het doet</th></tr></thead>
+      <tbody>
+        <tr><th>Tik op het aanraakvlak</th><td>Opent het volgende scherm. Bij een verzoek weigert dit: de toets CANCEL op het scherm.</td></tr>
+        <tr><th>Raak het aanraakvlak 1&nbsp;s aan</th><td>Zet een actief alarm stil. Zonder alarm keert dit terug naar de radar.</td></tr>
+        <tr><th>Druk op de knop</th><td>Met <span class="mono">POWER BUTTON</span> (de standaardinstelling) schakelt Go in op het radarscherm als hij uit staat. Op een scherm opent dit het menu. In een menu wijzigt dit de geselecteerde waarde. Bij een verzoek accepteert dit het verzoek.</td></tr>
+        <tr><th>Houd de knop 2&nbsp;s ingedrukt</th><td>Schakelt uit. Het logo blijft op het scherm staan.</td></tr>
+        <tr><th>Dezelfde 2&nbsp;s, met vinger op het aanraakvlak</th><td>Schakelt uit met een blanco scherm, voor opslag. Een beeld dat de hele winter blijft staan laat een schaduw achter.</td></tr>
+        <tr><th>Houd de knop ingedrukt en sluit de lader aan</th><td>Met <span class="mono">POWER BUTTON</span> (de standaardinstelling) start hij op en laadt hij op. Alleen aansluiten laadt op en laat hem uit staan.</td></tr>
+        <tr><th><span class="mono">POWER CABLE</span></th><td>De boordspanning schakelt Go in. Op de grond schakelt Go uit na vijf minuten zonder USB-voeding. Druk op <span class="mono">RESET</span>, niet op de knop, om hem zonder boordspanning te starten. Bekijk <%= link_to_page "power", label: "hoe kabelmodus werkt", anchor: "cable-mode" %>.</td></tr>
+        <tr><th>Druk op RESET</th><td>Herstart Go.</td></tr>
+        <tr><th>Druk binnen een halve seconde tweemaal op RESET</th><td>Opent TECHOBOOT, een USB-schijf om skyBlip te installeren. Briefing vraagt hier alleen om als het Go niet zelf kan herstarten.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="light">Lees de kleur <span class="highlight">en het ritme</span>.</h3>
+      <p>De led van skyBlip knippert om de batterij te sparen. Je positie is bekend zodra de satellietontvanger weet waar je bent.</p>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Led</th><th>Betekenis</th></tr></thead>
+      <tbody>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Groen, elke 3&nbsp;s</th><td>Actief, met positie.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Blauw, elke 3&nbsp;s</th><td>Actief, nog geen positie.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Twee knippers elke 3&nbsp;s</th><td>Een vanuit Briefing gestarte diagnose-opname loopt. De kleur toont nog steeds de positiestatus.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rood, snel knipperend</th><td>Er is een verkeersalarm actief.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rood, elke 3&nbsp;s</th><td>Batterij bijna leeg.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rood, elke 600&nbsp;ms</th><td>Batterij kritiek laag. Land en laad op.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Drie rode knippers elke 3&nbsp;s</th><td>In kabelmodus viel de USB-voeding op de grond weg. Go schakelt binnen vijf minuten uit, tenzij de voeding terugkeert.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Eén groene puls, 400&nbsp;ms</th><td>Net ingeschakeld. Op skyBlip Go+ voel je dit ook.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Drie korte rode pulsen</th><td>Schakelt uit. Op de Go+ voel je deze ook.</td></tr>
+        <tr><th>Uit</th><td>Uitgeschakeld.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>De aparte rode laadled brandt tijdens het opladen en gaat uit zodra de batterij vol is. Hij knippert als de batterij ontbreekt of defect is.</p>
+</section>
+
+<section id="type" class="band band--tint">
+  <h2 class="section-title">Kies je luchtvaartuigtype</h2>
+  <p>Kies een luchtvaartuigtype en roepnaam tijdens de installatie, of stel ze later in. Open in <%= link_to "Briefing", briefing_root_path %> de pagina van je Go en bewerk het toestel onder Luchtvaartuig. Op Go druk je vanaf de radar op de knop, tik je door naar <code>AIRCRAFT</code> en druk je opnieuw, en druk je daarna op <code>EDIT</code> bij het toestel met een ster. Met <code>TYPE</code> stel je het luchtvaartuigtype in. Met <code>CALLSIGN</code> stel je <%= link_to_page "controls", label: "je roepnaam", anchor: "callsign" %> in.</p>
+  <p>De roepnaam is wat andere piloten naast je symbool zien. Gebruik dus de naam die ze op de radio horen: de registratie voor de meeste vliegtuigen, de radioroepnaam F-J... in plaats van het identificatienummer bij een Franse ULM, of het wedstrijdnummer bij een zweefvliegtuig dat daarmee vliegt. Kies voor een parapente of deltavlieger een korte naam, of laat het veld leeg. Een nieuwe vleugel vraagt geen nieuwe invoer.</p>
+  <p>Vlieg je in meerdere luchtvaartuigen, voeg ze dan allemaal toe. Go bewaart er tot 8 en <%= link_to_page "controls", label: "wisselt ertussen met een paar drukken", anchor: "aircraft" %>.</p>
+  <div class="table-scroll">
+    <table class="compare">
+      <thead><tr><th scope="col">Naam in Briefing</th><th scope="col">Naam op Go</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Licht vliegtuig</th><td><code>LIGHT</code></td></tr>
+        <tr><th scope="row">Zwaar vliegtuig</th><td><code>HEAVY</code></td></tr>
+        <tr><th scope="row">Lichte helikopter</th><td><code>LIGHT HELI</code></td></tr>
+        <tr><th scope="row">Zware helikopter</th><td><code>HEAVY HELI</code></td></tr>
+        <tr><th scope="row">Zweefvliegtuig</th><td><code>GLIDER</code></td></tr>
+        <tr><th scope="row">Ballon</th><td><code>BALLOON</code></td></tr>
+        <tr><th scope="row">MLA</th><td><code>MICROLIGHT</code></td></tr>
+        <tr><th scope="row">Parapente</th><td><code>PARAGLIDER</code></td></tr>
+        <tr><th scope="row">Parachutist</th><td><code>SKYDIVER</code></td></tr>
+        <tr><th scope="row">VTOL</th><td><code>VTOL</code></td></tr>
+        <tr><th scope="row">Autogiro</th><td><code>GYROCOPTER</code></td></tr>
+        <tr><th scope="row">Deltavlieger</th><td><code>HANG GLIDER</code></td></tr>
+        <tr><th scope="row">Paramotor</th><td><code>PARAMOTOR</code></td></tr>
+        <tr><th scope="row">Onbekend</th><td><code>UNKNOWN</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <h2 class="section-title">Voordat je vertrekt</h2>
+  <p>Zet Go buiten aan en wacht tot de skyBlip-led groen knippert. Dat betekent dat Go zijn positie kent. <%= link_to_page "radar", label: "Leer de radar lezen" %> en <%= link_to_page "phone", label: "verbind je navigatie-app" %> als je die gebruikt. Lees de <%= link_to_page "power", label: "handleiding voor voeding en batterij" %> voor laden en opslag.</p>
+</section>
+
+<section class="band band--tint">
+  <h2 class="section-title">Na de vlucht</h2>
+  <p>Houd de knop twee seconden ingedrukt om Go uit te schakelen en laad hem op via USB-C. Het logo blijft op het scherm staan. Berg je Go voor weken of een hele winter op, leg dan een vinger op het aanraakvlak terwijl je de knop twee seconden ingedrukt houdt: Go schakelt dan uit met een blanco scherm. Een beeld dat zo lang blijft staan laat een blijvende schaduw achter. Zie <%= link_to_page "power", label: "de handleiding voor opladen en opslag" %>.</p>
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

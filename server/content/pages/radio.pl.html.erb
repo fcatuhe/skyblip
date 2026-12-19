@@ -1,0 +1,65 @@
+---
+title: "Radio ADS-L i FLARM na 868 MHz"
+nav_title: Radio
+slug: radio
+description: "Jak skyBlip Go nadaje ADS-L oraz odbiera ADS-L i FLARM na 868 MHz. GPS synchronizuje każde okno nasłuchu, w tym przyszłe stacje naziemne."
+parent: guides
+share_image: radar
+updated_on: "2026-11-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Urządzenia w zasięgu dzielą tę samą sekundę.</h1>
+  <p class="lede">
+    Go ma jeden moduł radiowy i jedną antenę, więc dzieli każdą sekundę na szczeliny czasowe w taki sam sposób jak każde inne urządzenie w zasięgu.
+  </p>
+</section>
+
+<section>
+  <h3 id="second">Każda szczelina czasowa ma swój kanał.</h3>
+  <p class="lede">
+    Każda szczelina czasowa korzysta z jednego kanału, czyli określonej częstotliwości. GPS wyznacza początek każdej sekundy z dokładnością do mikrosekundy. Każdy skyBlip Go, każda stacja skyPost i każde urządzenie w formacie generacji FLARM w zasięgu stosuje ten sam podział sekundy.
+  </p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Czas od początku sekundy</th><th>Kanał</th><th>Co dzieje się na kanale</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>0 do 200&nbsp;ms</th><td>868,400&nbsp;MHz</td><td>końcówka szczeliny czasowej, która rozpoczęła się w 830&nbsp;ms poprzedniej sekundy. Ruch formatu generacji FLARM nadal tu nadaje, więc urządzenie kontynuuje nasłuch. Co 10&nbsp;s wysyła tu także swój znak wywoławczy</td></tr>
+        <tr><th>210 do 440&nbsp;ms</th><td>869,525&nbsp;MHz</td><td>kanał uplink skyPost, czyli komunikaty ze stacji naziemnej: odbierany przez nią ruch ADS-B i posiadane dane pogodowe z prędkością 200&nbsp;kbit/s. Na tym kanale Go tylko nasłuchuje i nigdy nie nadaje</td></tr>
+        <tr><th>450 do 820&nbsp;ms</th><td>868,200&nbsp;MHz</td><td>bezpośredni ruch na dolnym kanale, ADS-L i format generacji FLARM razem</td></tr>
+        <tr><th>830 do 1200&nbsp;ms</th><td>868,400&nbsp;MHz</td><td>to samo na górnym kanale, z przedłużeniem o 200&nbsp;ms w następną sekundę</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/second" %>
+
+  <p class="lede">
+    Nasłuch na obu kanałach 868&nbsp;MHz ma kluczowe znaczenie. ADS-L przełącza kanały przy każdej kolejnej transmisji. Urządzenie w formacie generacji FLARM nadaje na dolnym kanale w pierwszej połowie sekundy, a na górnym w drugiej. Odbiornik pozostający na jednym kanale słyszałby tylko połowę sąsiadów i nie wiedziałby, którą połowę.
+  </p>
+  <p class="lede">
+    Na tych dwóch kanałach Go odbiera ADS-L i format generacji FLARM w tej samej szczelinie czasowej. Oba systemy poprzedzają swoje ramki 32-bitowym wzorcem sygnału, zwanym słowem synchronizującym. Oba wzorce mają wspólne pierwsze osiemnaście elementów sygnału, zwanych chipami. Radio wykrywa tę wspólną część, a oprogramowanie rozpoznaje system po kolejnych chipach. Każde przejście z jednej szczeliny do następnej trwa 10&nbsp;ms: 2&nbsp;ms dalszego nasłuchu na starym kanale na wypadek spóźnionego pakietu, 5&nbsp;ms na przestrojenie i 3&nbsp;ms nasłuchu na nowym kanale przed początkiem ruchu. Te same 5&nbsp;ms przestrojenia wystarczają na przełączenie między dwoma pasmami, które różnią się modulacją, a nie tylko częstotliwością: 100&nbsp;kbit/s Manchester FSK niżej oraz 200&nbsp;kbit/s GMSK wyżej.
+  </p>
+  <p class="lede">
+    Go nadaje przez znacznie krótszą część sekundy, niż nasłuchuje. Jego pozycje i komunikaty Status są wysyłane między 450 a 1000&nbsp;ms od początku sekundy. Komunikaty Status informują, jakie sygnały Go potrafi odbierać. Pozycje korzystają z 868,2&nbsp;MHz w parzystej sekundzie UTC i z 868,4&nbsp;MHz w nieparzystej. W locie są planowane co sekundę, a na ziemi naprzemiennie co 9 i 11&nbsp;s. Komunikat Status wychodzi dwa razy w 20-sekundowym cyklu, na przeciwnym kanale niż pozycja z tej samej sekundy. Wyjątkiem jest znak wywoławczy: co 10&nbsp;s jest wysyłany między 1000 a 1190&nbsp;ms na 868,4&nbsp;MHz, w końcówce przypadającej już na następną sekundę. Go wysyła ramki ADS-L, ale ten format nie ma jeszcze pola na znak wywoławczy. Dlatego Go nadaje znak wywoławczy w osobnym komunikacie w formacie rekordu OGN-Tracker. Format generacji FLARM jedynie odbiera i nigdy go nie nadaje. Stacja naziemna nadaje na 869,525&nbsp;MHz, gdzie urządzenie wyłącznie nasłuchuje i nigdy nie transmituje. Planowany czas nadawania w obrębie każdego okna jest wyliczany z adresu urządzenia i bieżącej sekundy, a następnie przeliczany co sekundę, aby ograniczyć powtarzające się kolizje. Przed każdą transmisją sprawdza kanał, a jeśli jest zajęty, czeka i nasłuchuje ponownie w tym samym oknie.
+    <%= link_to_page "timing", label: "Kiedy Go nadaje" %> wyjaśnia, jak każde urządzenie wybiera sekundę i moment rozpoczęcia każdej transmisji.
+  </p>
+
+  <ul class="points">
+    <li>GPS wyrównuje cztery szczeliny czasowe na sekundę z dokładnością do mikrosekundy</li>
+    <li>Urządzenie korzysta z 868,200 i 868,400&nbsp;MHz po 375&nbsp;ms na każdy kanał</li>
+    <li>Nasłuchuje stacji naziemnej na 869,525&nbsp;MHz przez 235&nbsp;ms</li>
+    <li>Dekoduje ADS-L i format generacji FLARM w tej samej szczelinie czasowej</li>
+    <li>Każda transmisja trwa około 5&nbsp;ms. Zajęty kanał może ją opóźnić</li>
+    <li>Go może nadawać przez najwyżej 1&nbsp;% każdej godziny. W locie wykorzystuje około 0,6&nbsp;%, a na ziemi około 0,15&nbsp;%. Oprogramowanie układowe pilnuje tego limitu</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

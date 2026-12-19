@@ -5,7 +5,7 @@ class Content::EtVoilaTest < ActionDispatch::IntegrationTest
   include GeolitePlaceHelper
 
   test "the two clicks page opens on the language's country, gives every country tab one buy button, and has one install button" do
-    { en: "gb", fr: "fr", de: "de", it: "it", es: "es" }.each do |locale, country|
+    { en: "gb", fr: "fr", de: "de", it: "it", es: "es", sv: "se", nl: "nl", pl: "pl" }.each do |locale, country|
       get Content::Page.find_by(base_slug: "et-voila", locale:).url_path
 
       assert_select ".click .country-tabs input[checked][value=?]", country

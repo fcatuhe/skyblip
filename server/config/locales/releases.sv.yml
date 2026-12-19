@@ -1,0 +1,20 @@
+sv:
+  firmwares:
+    label: Publicerad avbildning
+    prompt: Välj en avbildning
+    full: med rörelsesensorns firmware
+    loading: Laddar publicerad firmware.
+    unavailable: Listan över publicerad firmware är inte tillgänglig. Välj en fil i stället.
+    empty: Ingen firmware har publicerats ännu. Välj en fil i stället.
+  simulator_builds:
+    loading: Laddar simulatorn från GitHub.
+    unavailable: Simulatorn kunde inte laddas från GitHub. Ladda om sidan för att försöka igen.
+    empty: Ingen simulatorversion har publicerats ännu.
+    controls:
+      wake: Håll in den nedre knappen för att slå på den igen.
+      traffic: Lägg till trafik på himlen
+      keys: "Peka på simulatorn med musen, eller välj Go med Tab, för att flyga med piltangenterna. Tryck på Ned för att stiga."
+      glass: Den simulerade e-pappersskärmen på en skyBlip Go
+      key: "Enhetens knapp: tryck för att öppna menyn för sidan du är på, håll in två sekunder för att stänga av, håll in igen för att slå på"
+      pad: "Pekplattan: tryck lätt för att byta sida, håll in en sekund för att återgå till radarn"
+      reset: "RESET: starta om enheten"

@@ -1,0 +1,155 @@
+---
+title: "ADS-L prosto: kto kogo słyszy"
+nav_title: ADS-L w skrócie
+slug: blog/pasma-adsl
+description: "Dlaczego Go widzi szybowiec z FLARM, który go nie widzi, czemu PilotAware nadaje w innym paśmie i jedna prośba, by wszyscy się słyszeli."
+published_on: "2026-11-30"
+parent: blog
+updated_on: "2026-11-30"
+card_diagram: cycle
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 30 listopada 2026</p>
+  <h1>ADS-L w prostych słowach</h1>
+  <p class="lede">Twój Go potrafi pokazać szybowiec z FLARM, nawet gdy ten szybowiec nie widzi Ciebie. Dwa wykresy wyjaśniają dlaczego: pierwszy pokazuje, kto co nadaje i słyszy, a drugi jak radio przełącza częstotliwości. Na koniec przedstawiamy jedną prośbę, dzięki której wszyscy mogliby się słyszeć.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Co robi ADS-L</h2>
+  <h3>Każdy statek powietrzny raz na sekundę melduje, gdzie jest.</h3>
+  <p>Urządzenie ADS-L odczytuje swoją pozycję z GPS i wysyła ją drogą radiową, zazwyczaj raz na sekundę w locie. Każde pobliskie urządzenie, które ją odbierze, może wyświetlić ten statek powietrzny na swoim ekranie. Dane o ruchu trafiają bezpośrednio ze statku powietrznego na statek powietrzny, bez internetu. EASA publikuje format, więc każdy może zbudować urządzenie, które go używa.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Gdzie nadaje</h2>
+  <h3>Dwa pasma, trzy częstotliwości.</h3>
+  <ul>
+    <li><strong>Pasmo M</strong> ma dwie częstotliwości, 868,2 i 868,4&nbsp;MHz. Nadaje tam już FLARM, a także ADS-L.</li>
+    <li><strong>Pasmo O</strong> ma jedną częstotliwość, 869,525&nbsp;MHz, używaną z dwiema prędkościami transmisji. PilotAware wysyła tam ADS-L z małą prędkością. Stacje naziemne wysyłają tam uplink z dużą prędkością, z ruchem, który same odbierają.</li>
+  </ul>
+  <p>Większość urządzeń ma jedno radio, które naraz słucha jednej częstotliwości i z jedną prędkością. Aby odebrać komunikat, musi też rozumieć jego format, FLARM albo ADS-L.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Kto co nadaje i słyszy</h2>
+  <h3>Widzisz statek powietrzny, gdy wysyła coś, co Twoje urządzenie słyszy, w tym samym paśmie.</h3>
+  <%= render "shared/who_hears", id: "who-hears",
+        title: "Kto co nadaje i słyszy",
+        description: "FLARM nadaje FLARM w paśmie M i słyszy tam FLARM, a ADS-L słabo albo wcale, zależnie od modelu. FLARM z ADS-L dodatkowo nadaje ADS-L. skyBlip Go nadaje ADS-L w paśmie M, słyszy tam FLARM i część ADS-L oraz odbiera szybki uplink w paśmie O. PilotAware FX nadaje i słyszy wolne ADS-L w paśmie O. Stacja uplinku ADS-L słyszy oba pasma i wysyła szybki uplink w paśmie O.",
+        m_band: "Pasmo M", m_frequency: "868,2 i 868,4 MHz",
+        o_band: "Pasmo O", o_frequency: "869,525 MHz",
+        sends: "nadaje", hears: "słyszy",
+        hears_part: "słyszy część", hears_little: "słabo lub wcale, wg modelu",
+        rows: [
+          { name: "FLARM", note: "większość szybowców",
+            m: { sends: %w[FLARM], hears: %w[FLARM], hears_little: %w[ADS-L] } },
+          { name: "FLARM + ADS-L", note: "licencja lub wbudowane",
+            m: { sends: %w[FLARM ADS-L], hears: %w[FLARM], hears_little: %w[ADS-L] } },
+          { name: "skyBlip Go", note: "lekkie samoloty",
+            m: { sends: %w[ADS-L], hears: %w[FLARM], hears_part: %w[ADS-L] },
+            o: { hears: [ "szybki uplink" ] } },
+          { name: "PilotAware FX", note: "popularne w UK",
+            o: { sends: [ "wolne ADS-L" ], hears: [ "wolne ADS-L" ] } },
+          { name: "Stacja uplink", note: "tam, gdzie działa",
+            m: { hears: %w[FLARM ADS-L] },
+            o: { sends: [ "szybki uplink" ], hears: [ "wolne ADS-L" ] } }
+        ] %>
+  <ul>
+    <li><strong>Go i szybowiec z FLARM słyszą się nierówno.</strong> Go słyszy FLARM. Większość urządzeń FLARM słyszy ADS-L słabo albo wcale, więc szybowiec może nie widzieć Go.</li>
+    <li><strong>PilotAware i pasmo M się nie spotykają.</strong> Oba mogą mówić o ADS-L, ale PilotAware nadaje w paśmie O, a FLARM i Go w paśmie M.</li>
+    <li><strong>Stacja uplink może wypełnić lukę.</strong> Tam, gdzie istnieje, słyszy oba pasma i odsyła ruch w górę z dużą prędkością, którą Go odbiera.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Dwie częstotliwości, jedno radio</h2>
+  <h3>W paśmie M komunikaty przełączają się między 868,2 a 868,4&nbsp;MHz.</h3>
+  <p>FLARM wysyła każdą pozycję dwa razy w tej samej sekundzie: najpierw na 868,2&nbsp;MHz, a potem ponownie na 868,4&nbsp;MHz. Urządzenie FLARM z jednym radiem podąża tym samym rytmem, więc zawsze usłyszy jedną z dwóch kopii.</p>
+  <p>ADS-L wysyła każdą pozycję raz i zmienia częstotliwość z komunikatu na komunikat. Specyfikacja nie określa, w którym momencie sekundy. Jeśli ADS-L nadaje według zegara FLARM, każda pozycja trafia tam, gdzie nasłuchuje odbiornik z jednym radiem. Jeśli nadaje w dowolnej chwili, około połowy trafia na drugą częstotliwość i przepada. Dlatego Go słyszy dziś tylko część ADS-L wokół siebie. Mamy nadzieję, że Issue&nbsp;3 ADS-L zgra wszystkich producentów na harmonogram odpowiadający zegarowi FLARM w paśmie M.</p>
+  <%= render "shared/alternation", id: "m-band-alternation",
+        title: "Dwie sekundy w paśmie M",
+        description: "Przez dwie sekundy odbiornik z jednym radiem słucha 868,2 MHz w pierwszej połowie każdej sekundy i 868,4 MHz w drugiej połowie, tak jak FLARM. FLARM wysyła każdą pozycję na obu częstotliwościach, więc zawsze jest słyszany. ADS-L według zegara FLARM nadaje na 868,2 MHz wcześnie w sekundzie parzystej i na 868,4 MHz późno w nieparzystej, więc obie są odbierane. ADS-L w dowolnym czasie nadaje na 868,4 MHz wcześnie w sekundzie nieparzystej, gdy odbiornik jest na 868,2 MHz, więc ta pozycja zostaje pominięta.",
+        even_second: "sekunda parzysta", odd_second: "sekunda nieparzysta",
+        on_clock: "ADS-L wg zegara FLARM", any_time: "ADS-L w dowolnej chwili",
+        flarm_position: "pozycja FLARM", adsl_position: "pozycja ADS-L",
+        listens: "gdzie słucha odbiornik 1-radiowy", missed: "pominięte",
+        missed_meaning: "pominięte: zła częstotliwość" %>
+  <p><%= link_to_page "timing", label: "Przewodnik po harmonogramie" %> podaje dokładne czasy.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Pozycje i inne komunikaty</h2>
+  <h3>Pozycje przychodzą co sekundę. Inne komunikaty rzadziej.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr><th>Komunikat</th><th>Co przekazuje</th><th>Jak często</th><th>Gdzie</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Pozycja</th><td>gdzie jestem, jak wysoko, dokąd lecę, jak szybko</td><td>co sekundę w locie, co 10&nbsp;s na ziemi</td><td>pasmo M, zmiana częstotliwości. PilotAware: pasmo O, wolno</td></tr>
+        <tr><th>Status</th><td>co moje urządzenie potrafi odebrać</td><td>co najmniej co 20&nbsp;s. Go wysyła go co około 10&nbsp;s</td><td>pasmo M, zmiana częstotliwości</td></tr>
+        <tr><th>Znak wywoławczy</th><td>kim jestem. Go wysyła go w osobnym komunikacie, bo ADS-L nie ma jeszcze takiego pola</td><td>co około 10&nbsp;s</td><td>868,4&nbsp;MHz</td></tr>
+        <tr><th>Uplink</th><td>ruch, a z części stacji także pogoda ze stacji naziemnej. Go wykorzystuje ruch</td><td>we własnej szczelinie co sekundę, gdzie działa stacja</td><td>pasmo O, szybko</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Dlaczego Go słyszy FLARM</h2>
+  <h3>W paśmie M ADS-L używa ustawień radiowych FLARM.</h3>
+  <p>ADS-L w paśmie M korzysta z częstotliwości, prędkości i modulacji FLARM. Oba formaty zaczynają się od zbliżonych wzorców, więc <%= link_to_page "skyblip-go", label: "skyBlip Go" %> czeka na ten wspólny początek i rozpoznaje oba formaty bez przestrajania. Wiele starszych układów radiowych FLARM odrzuca komunikaty ADS-L, zanim zobaczy je oprogramowanie.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Europa kontynentalna i Wielka Brytania</h2>
+  <h3>Piloci spotykają się w różnych pasmach.</h3>
+  <p>W Europie kontynentalnej większość szybowców ma FLARM w paśmie M. Urządzenia ADS-L takie jak Go też tam nadają, więc pasmo M jest miejscem, gdzie piloci mogą się spotkać.</p>
+  <p>W Wielkiej Brytanii wiele lekkich samolotów używa PilotAware w paśmie O, podczas gdy szybowce latają z FLARM w paśmie M. Statki powietrzne w różnych pasmach widzą się wyłącznie przez stację naziemną albo dzięki urządzeniu nasłuchującemu obu pasm.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Nasza propozycja dla Europy kontynentalnej</h2>
+  <h3>Jedna prośba: nadawajcie ADS-L według zegara FLARM.</h3>
+  <p>Każde urządzenie ADS-L powinno wysyłać pozycję na 868,2&nbsp;MHz między 450 a 820&nbsp;ms od początku sekundy albo na 868,4&nbsp;MHz między 830 a 1000&nbsp;ms, przełączając częstotliwość między kolejnymi pozycjami. Odbiornik z jednym radiem słucha wtedy 868,2&nbsp;MHz od 450 do 820&nbsp;ms oraz 868,4&nbsp;MHz od 830 do 1200&nbsp;ms, bo druga kopia z FLARM dociera aż do 1200&nbsp;ms.</p>
+  <p>Specyfikacja już pozwala nadajnikowi wybrać częstotliwość, o ile przełącza ją naprzemiennie, więc nie wymaga to żadnej zmiany w ADS-L. Każda pozycja ADS-L trafia wtedy tam, gdzie nasłuchują odbiorniki z jednym radiem, jak pokazuje drugi wykres. Pasuje to również urządzeniom FLARM. Mogą one nadawać ADS-L w oknach, z których już korzystają, a tam gdzie pozwala na to radio, odbierać ADS-L na częstotliwości, której i tak słuchają, bez rezygnowania z odbioru FLARM.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue 2</a>, C.1 do C.5, G.1.16 i G.2.
+      <span class="support">Pasmo M oraz wolny i szybki kanał pasma O, zasada naprzemienności, częstość pozycji i cztery poziomy odbioru.</span>
+    </li>
+    <li>
+      <strong>FLARM</strong> &middot; <a href="https://www.flarm.com/en/general-aviation/electronic-conspicuity-and-ads-l/">ADS-L and FASST-CH</a>, odczyt 30 listopada 2026.
+      <span class="support">Nadawanie ADS-L na licencji lub wbudowane oraz odbiór ADS-L &bdquo;zazwyczaj niemożliwy lub tylko w ograniczonym zakresie&rdquo; na urządzeniach jednoradiowych.</span>
+    </li>
+    <li>
+      <strong>XC Tracer</strong> &middot; <a href="https://www.xctracer.com/en/post/ads-l-an-analysis">ADS-L: an analysis</a>, odczyt 30 listopada 2026.
+      <span class="support">ADS-L &bdquo;odrzucane na poziomie radia przez wiele istniejących odbiorników FLARM&rdquo; oraz około połowy gubione przez samą częstotliwość.</span>
+    </li>
+    <li>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/fx">PilotAware FX</a> oraz <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue 2 and the future of European electronic conspicuity</a>, 18 kwietnia 2026.
+      <span class="support">FX na 869,525&nbsp;MHz, odbiór i nadawanie ADS-L w paśmie O.</span>
+    </li>
+    <li>
+      <strong>Open Glider Network</strong> &middot; <a href="https://github.com/lyusupov/SoftRF/blob/master/software/firmware/source/libraries/OGN/freqplan.h">freqplan.h</a> w SoftRF oraz wpis Moshe Branera na <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">SoftRF_community</a>.
+      <span class="support">Europejski plan FLARM: 868,2&nbsp;MHz, a potem 868,4&nbsp;MHz z tą samą pozycją w obu szczelinach.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "easa/ads-l/conformity", label: "Deklaracja zgodności" %> oraz <%= link_to_page "timing", label: "przewodnik po harmonogramie" %>.
+      <span class="support">Go deklaruje częściowy odbiór pasma M i wykorzystuje uplink ruchu bez pogody. Dokładne czasy nasłuchu i nadawania.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

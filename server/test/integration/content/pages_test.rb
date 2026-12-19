@@ -30,7 +30,7 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
   test "the language switcher lists the browser's languages first, in its order, then the others by name" do
     get "/about", headers: { "Accept-Language" => "it-IT,es;q=0.5,fr;q=0.9,xx;q=0.8" }
 
-    assert_equal %w[it fr es de en], css_select(".locale-switcher li").map { it["lang"] }
+    assert_equal %w[it fr es de en nl pl sv], css_select(".locale-switcher li").map { it["lang"] }
   end
 
   test "the footer offers the contact email first, then the repository on GitHub" do

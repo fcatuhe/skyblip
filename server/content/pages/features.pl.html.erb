@@ -1,0 +1,196 @@
+---
+title: "skyBlip Go: kieszonkowy radar ADS-L i FLARM"
+nav_title: skyBlip Go
+slug: go
+product:
+  name: skyBlip Go
+  low_price: "68"
+  currency: EUR
+  image: pages/index/skyblip-go-techo.avif
+description: "Obserwuj ruch ADS-L i FLARM na radarze Go. Nadawaj swoją pozycję w ADS-L. Ostrzeżenie o ruchu pokazuje, w którą stronę spojrzeć."
+updated_on: "2026-12-07"
+---
+
+<%= render "shared/device_tabs" %>
+
+<header class="page-hero">
+  <h1>Kieszonkowy radar, aby widzieć i być widocznym</h1>
+  <p class="page-hero-subtitle">skyBlip Go nadaje Twoją pozycję w ADS-L oraz pokazuje ruch ADS-L i FLARM.</p>
+  <figure class="hero-figure">
+    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, białe urządzenie z anteną i radarem ruchu na ekranie." %>
+  </figure>
+</header>
+
+<section id="traffic" class="band band--tint">
+  <h2 class="section-title">Odczytaj ruch jednym spojrzeniem</h2>
+  <div class="feature">
+    <div>
+      <h3 id="radar">Twój kierunek lotu u góry, ruch wokół Ciebie</h3>
+      <p>Symbol w prawym górnym rogu podpowiada, by spojrzeć przed siebie i w prawo. Grot wskazuje, czy statek powietrzny jest powyżej, czy poniżej Ciebie. Romb oznacza, że leci mniej więcej na Twojej wysokości. Linia pokazuje, gdzie znajdzie się za minutę przy niezmienionym kącie drogi. Wybierz promień okręgu radaru: 1, 2, 4 lub 8 mil morskich (NM).</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Jak czytać radar", anchor: "heading-up" %> <small>(Z poradnika &bdquo;Radar i ruch&rdquo;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radar.png", alt: "Trzy statki powietrzne na radarze: jeden powyżej, jeden poniżej i jeden wznoszący się na Twojej wysokości. Każdy ma linię do pozycji za minutę. Twój tor lotu jest przerywany." %>
+    </figure>
+  </div>
+  <div class="blip-legend">
+    <div>
+      <%= screen_image_tag "blips/above-steady.png", alt: "" %>
+      <p>Powyżej Ciebie</p>
+    </div>
+    <div>
+      <%= screen_image_tag "blips/level-steady.png", alt: "" %>
+      <p>Na Twojej wysokości</p>
+    </div>
+    <div>
+      <%= screen_image_tag "blips/below-steady.png", alt: "" %>
+      <p>Poniżej Ciebie</p>
+    </div>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="every-aircraft">Ruch pozostaje widoczny poza okręgiem</h3>
+      <p>W domyślnym trybie PLOT ALL krawędź okręgu nie ucina ruchu. Go umieszcza statki odebrane poza okręgiem na zewnętrznym pasie, na kierunku, z którego nadlatują. Widzisz, skąd się zbliżają, bez zmiany skali. Jeśli wolisz pozycje rysowane w skali, wybierz PLOT TO SCALE.</p>
+      <p class="feature-guide"><%= link_to_page "displays", label: "Porównaj oba tryby radaru", anchor: "both-ways" %> <small>(Z poradnika &bdquo;Wszystkie ekrany&rdquo;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "far-all.png", alt: "PLOT ALL pokazuje dwa statki powietrzne w okręgu i kolejne na zewnętrznym pasie: jeden z przodu, trzy w prawym górnym rogu i jeden po lewej." %>
+    </figure>
+  </div>
+  <div class="feature">
+    <div>
+      <h3 id="alarm">Ostrzeżenie wskazuje, dokąd spojrzeć</h3>
+      <p>Gdy ruch uruchomi ostrzeżenie, Go wraca na ekran radaru. Ćwiartka ekranu miga od strony zagrożenia. Spojrzyj w tamtym kierunku. Go nie wydaje poleceń wznoszenia ani zniżania.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Jak odczytać ostrzeżenie", anchor: "alarm" %> <small>(Z poradnika &bdquo;Radar i ruch&rdquo;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= render "shared/alarm_screen" %>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="nearby">W pobliżu: kto tam leci i jak daleko?</h3>
+      <p>Lista umieszcza najpierw ostrzeżenia, a potem statki najbliżej Twojej wysokości. Każdy wiersz pokazuje źródło, znak wywoławczy jeśli został odebrany, odległość poziomą oraz różnicę wysokości, jeśli jest znana.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Jak czytać listę W pobliżu", anchor: "nearby" %> <small>(Z poradnika &bdquo;Radar i ruch&rdquo;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "nearby.png", alt: "Ekran W pobliżu wymienia pięć statków powietrznych, zaczynając od najbliższych Twojej wysokości, z ich źródłem, znakiem wywoławczym, odległością i wysokością względną." %>
+    </figure>
+  </div>
+</section>
+
+<section id="broadcast" class="band">
+  <h2 class="section-title">Twoja pozycja co sekundę w locie</h2>
+  <div class="feature">
+    <div>
+      <p>W locie Go nadaje Twoją pozycję w ADS-L co sekundę. Wysyła też Twój znak wywoławczy w osobnym komunikacie, jeśli go ustawiłeś. Piloci ze sprzętem odbierającym te komunikaty mogą Cię zobaczyć i zidentyfikować na swoim ekranie.</p>
+      <p class="feature-guide"><%= link_to_page "radio", label: "Na co idzie każda sekunda", anchor: "second" %> <small>(Z poradnika &bdquo;Sekunda radiowa&rdquo;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Dziennik radia pokazuje jeden wiersz na każdą wysłaną lub odebraną wiadomość, z czasem, kanałem, adresem i poziomem sygnału." %>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="callsign">Zapisz swoje statki w Go, przełączaj kilkoma kliknięciami</h3>
+      <p id="asked">Go przechowuje do 8 statków powietrznych, każdy z własnym typem, znakiem wywoławczym, adresem ADS-B i FLARM ID. Wybieraj aktualny w menu Go albo dodawaj i edytuj je przez Bluetooth w <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Przełączanie statku powietrznego", anchor: "aircraft" %> <small>(Z poradnika &bdquo;Obsługa i menu&rdquo;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "Lista statków powietrznych pokazuje D-EFLY, F-JXYZ i D-KABC. Gwiazdka oznacza aktywny F-JXYZ. Przycisk dla D-EFLY ma opis USE." %>
+    </figure>
+  </div>
+</section>
+
+<section id="apps" class="band band--tint">
+  <h2 class="section-title">Ten sam ruch w Twoich aplikacjach</h2>
+  <p>Wybierz swojego Go w SDVFR Next, SkyDemon, EasyVFR lub innej <%= link_to_page "navigation-apps", label: "kompatybilnej aplikacji" %>. Go przesyła ruch przez Bluetooth do trzech urządzeń naraz. Twój tablet, telefon i telefon pasażera mogą odbierać ten sam ruch jednocześnie.</p>
+  <p class="feature-guide"><%= link_to_page "phone", label: "Podłącz swoją aplikację", anchor: "by-name" %> <small>(Z poradnika &bdquo;Telefon i oprogramowanie&rdquo;)</small></p>
+  <%= render "shared/to_your_app" %>
+</section>
+
+<section id="instruments" class="band">
+  <h2 class="section-title">Sześć wskaźników w Go, przeciążeniomierz w Go+</h2>
+  <div class="feature">
+    <div>
+      <h3 id="six-pack">Wskazania z GPS i barometru</h3>
+      <p>Sześć wskaźników pokazuje prędkość względem ziemi, horyzont, wysokość, zakręt, kąt drogi i prędkość pionową. Traktuj te wskazania orientacyjnie. Nie zastępują przyrządów pokładowych.</p>
+      <p class="feature-guide"><%= link_to_page "instruments", label: "Jak odczytywać sześć wskaźników", anchor: "six-pack" %> <small>(Z poradnika &bdquo;Przyrządy&rdquo;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "sixpack.png", alt: "Ekran sześciu przyrządów pokazuje prędkość względem ziemi, horyzont, wysokościomierz, kulkę chyłomierza, kąt drogi i prędkość pionową." %>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="g-meter">Przeciążeniomierz Go+ zapamiętuje wartości skrajne</h3>
+      <p>Przeciążeniomierz pokazuje przeciążenia mierzone przez akcelerometr Go+. Odczytuj bieżące obciążenie i sprawdzaj maksima osiągnięte podczas lotu. Go+ dodaje też dźwięk i wibracje do ostrzeżenia na ekranie.</p>
+      <p class="feature-guide"><%= link_to_page "instruments", label: "Jak czytać przeciążeniomierz", anchor: "g-meter" %> <small>(Z poradnika &bdquo;Przyrządy&rdquo;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "gmeter.png", alt: "Przeciążeniomierz zaznacza przeciążenia pionowe i boczne, obrysowuje wartości skrajne z lotu i pokazuje przeciążenia wzdłużne na pasku." %>
+    </figure>
+  </div>
+</section>
+
+<section id="questions" class="band band--tint">
+  <h2 class="section-title">O co piloci pytają w sprawie Go</h2>
+  <div class="faq">
+    <details>
+      <summary>Czy Go nadaje FLARM?</summary>
+      <p>Nie. Go odbiera FLARM, więc szybowce i holowniki są widoczne na jego radarze, ale nadaje wyłącznie ADS-L. Nadawanie FLARM wymaga licencji firmy FLARM. FLARM sprzedaje nadawanie ADS-L dla urządzeń PowerFLARM i dołącza je do PowerFLARM Flex, więc pilot z FLARM, który je włączy, będzie Cię widział.</p>
+    </details>
+    <details>
+      <summary>Kto widzi mojego Go? Czy widzi go kontrola ruchu lotniczego?</summary>
+      <p>Widzi Cię każdy odbiornik ADS-L w zasięgu: inny Go, pozostałe urządzenia ADS-L, część urządzeń FLARM oraz stacje naziemne OGN, które przekazują pozycję do aplikacji takich jak SafeSky. Radar kontroli ruchu lotniczego go nie widzi, podobnie jak transpondery ADS-B In, np. GTX&nbsp;345. Używaj transpondera wymaganego w Twojej przestrzeni powietrznej. <%= link_to_page "blog/who-sees-ads-l", label: "Kto widzi ADS-L, odbiornik po odbiorniku" %>.</p>
+    </details>
+    <details>
+      <summary>Jak długo działa akumulator?</summary>
+      <p>W testach na stole, w bezruchu, Go pracował 18&nbsp;godzin, a Go+ 49&nbsp;godzin na jednym ładowaniu. Nie zmierzyliśmy jeszcze pełnego rozładowania w locie, gdy Go nadaje co sekundę zamiast co dziesięć. Opublikujemy wyniki, gdy tylko je uzyskamy.</p>
+    </details>
+    <details>
+      <summary>Czy mogę zostawić go podłączonego podczas lotu?</summary>
+      <p>Tak. Go działa z podłączonym kablem USB-C. Nie włącza się sam po podaniu zasilania: naciśnij przycisk. Dzięki temu ładowarka w torbie pilota nigdy nie uruchomi przypadkowego nadawania.</p>
+    </details>
+    <details>
+      <summary>Czy mogę go zamontować na stałe w samolocie?</summary>
+      <p>Dziś jeszcze nie na podstawie CS-STAN. Zabudowa w certyfikowanym statku powietrznym EASA na mocy zmiany standardowej CS-SC057a wymaga deklaracji producenta, których jeszcze nie wystawiamy, oraz podpisu mechanika. Go postawione na osłonie tablicy przyrządów niczego takiego nie wymaga. <%= link_to_page "roadmap", label: "skyBlip Panel", anchor: "on-board" %> to projektowana przez nas wersja do zabudowy. <%= link_to_page "blog/pocket-or-installed", label: "Kieszonkowe czy zabudowane: czego wymaga CS-STAN" %>.</p>
+    </details>
+    <details>
+      <summary>Skąd wiem, że działa?</summary>
+      <p>Dioda mruga na zielono co trzy sekundy, gdy ma pozycję, na niebiesko podczas jej szukania i szybko migocze na czerwono przy alarmie ruchowym. Ekran dziennika radia wypisuje każdą wysłaną i odebraną wiadomość. <%= link_to_page "go-first-steps", label: "Jak odczytać diodę", anchor: "light" %>.</p>
+    </details>
+    <details>
+      <summary>Czy mogę odsunąć antenę od urządzenia?</summary>
+      <p>Obecnie nie. Antena jest zamocowana na urządzeniu, więc umieść całe Go w miejscu, gdzie antena jest skierowana do góry i widzi niebo, na osłonie tablicy lub w dowolnym miejscu kokpitu. Nie musi stać przed Tobą, jeśli ruch obserwujesz w aplikacji.</p>
+    </details>
+    <details>
+      <summary>Czy usłyszę ostrzeżenia?</summary>
+      <p>Go+ wydaje sygnał dźwiękowy i wibruje, ale w głośnym kokpicie jego brzęczyk trudno usłyszeć. Twoja aplikacja nawigacyjna odbiera ostrzeżenia z Go przez Bluetooth i może odtwarzać je w słuchawkach. Go nie łączy się bezpośrednio ze słuchawkami Bluetooth.</p>
+    </details>
+    <details>
+      <summary>Czy wysyła GDL&nbsp;90?</summary>
+      <p>Nie. T-Echo ma Bluetooth, ale nie ma Wi-Fi, które pobiera znacznie więcej prądu, a GDL&nbsp;90 wymaga Wi-Fi. Go wysyła NMEA przez Bluetooth, które odczytują SDVFR Next, SkyDemon i EasyVFR. <%= link_to_page "navigation-apps", label: "Kompatybilne aplikacje nawigacyjne" %>.</p>
+    </details>
+    <details>
+      <summary>Czy Go przekazuje tabletowi pozycję GPS?</summary>
+      <p>Tak. Go wysyła swoją pozycję GPS razem z ruchem przez Bluetooth raz na sekundę. Twoja aplikacja nawigacyjna może użyć tej pozycji nawet na tablecie bez własnego GPS. <%= link_to_page "blog/gps-to-tablet", label: "Jak Go przekazuje tabletowi pozycję GPS" %>.</p>
+    </details>
+    <details>
+      <summary>Co się stanie, jeśli FLARM zmieni swój protokół?</summary>
+      <p>Go może przestać pokazywać ruch FLARM do czasu aktualizacji oprogramowania, którą zainstalujesz z przeglądarki w Briefing. ADS-L, standard publikowany przez EASA, pozostanie bez zmian, więc inni nadal będą Cię widzieć.</p>
+    </details>
+    <details>
+      <summary>Czy skyBlip jest odgałęzieniem SoftRF?</summary>
+      <p>Nie. Wiele nauczyliśmy się z SoftRF i OGN Tracker, a następnie napisaliśmy oprogramowanie od podstaw. <%= link_to_page "blog/skyblip-softrf-stratux", label: "skyBlip, SoftRF i Stratux" %>.</p>
+    </details>
+  </div>
+</section>
+
+<section id="try" class="band">
+  <h2 class="section-title">Wypróbuj radar, a potem wybierz sprzęt</h2>
+  <p>Go i Go+ mają ten sam radar. Sparuj dowolny z nich z Bravo, aby widzieć także statki powietrzne nadające swoją pozycję w ADS-B.</p>
+  <p>Go to niecertyfikowana pomoc w obserwacji wzrokowej. Nie zastępuje transpondera wymaganego w Twoim locie.</p>
+  <p><%= link_to_page "controls", label: "Obsługa Go", anchor: "two-contacts", id: "controls" %> · <%= link_to_page "power", label: "Zasilanie i akumulator", id: "power" %></p>
+  <p class="signature"><%= link_to_page "skyblip-go", label: "Wypróbuj radar", class: "button button--primary" %> · <%= link_to_page "buy", label: "Porównaj Go i Go+", anchor: "compare" %> · <%= link_to_page "compare", label: "Porównaj z innymi systemami" %></p>
+</section>

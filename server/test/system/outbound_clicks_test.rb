@@ -8,11 +8,11 @@ class OutboundClicksTest < ApplicationSystemTestCase
     visit "/buy"
 
     within "#where" do
-      click_link "£52"
+      click_link "£50", href: "https://link.amazon/B01TUjcCX"
       middle_click find_link("£71", href: "https://link.amazon/B0g84Docp")
     end
 
-    assert_clicked [ [ "https://link.amazon/B02Dnj0kb", "go", "£52 Amazon" ], [ "https://link.amazon/B0g84Docp", "go-plus", "£71 Amazon" ] ]
+    assert_clicked [ [ "https://link.amazon/B01TUjcCX", "go", "£50 Amazon" ], [ "https://link.amazon/B0g84Docp", "go-plus", "£71 Amazon" ] ]
   end
 
   test "a click on the product name of an offer row opens its store" do

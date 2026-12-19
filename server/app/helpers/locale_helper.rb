@@ -1,5 +1,5 @@
 module LocaleHelper
-  FLAGS = { en: "gb" }.freeze
+  FLAGS = { en: "gb", sv: "se" }.freeze
 
   def crawler? = DeviceDetector.new(request.user_agent).bot?
 

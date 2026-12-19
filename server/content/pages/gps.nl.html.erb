@@ -1,0 +1,130 @@
+---
+title: "skyBlip Go: gps-fix en vluchtstatus"
+nav_title: GPS
+slug: gps
+description: "Hoe skyBlip Go zijn gps-fix controleert, wacht op stabiele waarden, tijd bijhoudt met PPS en de vluchtstatus bepaalt aan de grondsnelheid."
+parent: guides
+share_image: radar
+updated_on: "2026-11-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Go controleert zijn gps-fix en bepaalt de vluchtstatus alleen op basis van de grondsnelheid.</h1>
+  <p class="lede">Om je positie via ADS-L uit te zenden heeft skyBlip Go zijn eigen gps-positie en de juiste tijd nodig. Hij controleert de gegevens van de gps-ontvanger en wacht op stabiele waarden voordat hij zendt. Aan de grondsnelheid bepaalt hij of je luchtvaartuig in de lucht of op de grond is. Die vluchtstatus bepaalt de zendfrequentie en welke updates zijn toegestaan.</p>
+</section>
+
+<section>
+  <h2 class="kicker">De gps-fix</h2>
+
+  <h3 id="fix">Go controleert de gegevens voordat hij een gps-fix accepteert.</h3>
+  <p class="lede">De gps-ontvanger stuurt tweemaal per seconde een oplossing, ongeacht of hij de hemel ziet. Go accepteert die oplossing pas als fix na eigen controles. Beide berichten met positie en datum moeten aanwezig en actueel zijn. De datum mag niet de standaardwaarde uit 1980 zijn die sommige ontvangers sturen voordat ze de echte datum kennen. De positie moet binnen een aannemelijke afstand van de vorige liggen. De ontvanger moet zijn oplossing ook als geldig markeren, en Go voegt daar zijn eigen controles aan toe.</p>
+  <p class="lede">Go gebruikt een Quectel L76K-ontvanger. Bravo gebruikt een Airoha AG3335. Beide sturen hun gegevens in berichten in NMEA-formaat, NMEA-zinnen genoemd. Go en Bravo gebruiken dezelfde parser om ze te lezen.</p>
+
+  <h3 id="waiting">Drie meldingen wijzen je de weg terwijl je wacht.</h3>
+  <p class="lede"><span class="mono">NO FIX</span> alleen vertelt niet of de antenne onder een hangardak zit, of de ontvanger geen gegevens stuurt of dat een fix nog twintig seconden duurt. Go bekijkt de al ontvangen zinnen. Hij toont een melding die aangeeft of je het apparaat moet verplaatsen, moet wachten of moet laten nakijken:</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Melding</th><th>Wat Go ontvangt</th><th>Wat te doen</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>GPS OFF</th><td>geen recente zin van de ontvanger</td><td>laat het apparaat nakijken. Vrij zicht op de hemel zorgt er niet voor dat de ontvanger gegevens gaat sturen</td></tr>
+        <tr><th>MOVE OUT</th><td>oplossingen komen binnen zonder bruikbare datum</td><td>verplaats het apparaat zodat de antenne vrij zicht op de hemel heeft</td></tr>
+        <tr><th>FINDS FIX</th><td>een bruikbare datum is gedecodeerd</td><td>laat het apparaat liggen. De ontvanger heeft een navigatiebericht van een satelliet gelezen, maar de onderlinge verdeling van de ontvangen satellieten is nog niet goed genoeg voor een gps-fix</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede"><span class="mono">FINDS FIX</span> geeft aan dat wachten zin heeft. De ontvanger heeft de datum uit het navigatiebericht van de satellieten gehaald en is dus verder dan het ontvangen van geen bruikbaar signaal. Het statusscherm toont ook de tijd in de huidige fase, tot 9:59. De radarring en de lijst Dichtbij tonen alleen de melding. Zo hoeft het scherm niet elke seconde deels ververst te worden zolang er geen gps-fix is.</p>
+
+  <figure class="shot">
+    <%= screen_image_tag "no-fix.png", alt: "Het radarscherm zonder positie: de lege ring toont NO FIX en daaronder de voortgang van de ontvanger richting een positiefix" %>
+    <figcaption>Nog geen fix, maar de ontvanger heeft al een datum gedecodeerd</figcaption>
+  </figure>
+
+  <h3 id="settle">Go wacht tot de gps-fix stabiel is voordat hij uitzendt.</h3>
+  <p class="lede">Een koud gestarte ontvanger kan fixes leveren waarvan positie, hoogte en vooral grondsnelheid enkele seconden lang schommelen. Grondsnelheid schakelt ook de vluchtstatus in. Te vroeg uitzenden kan een grondkoers uitzenden die het vliegtuig nooit heeft gevlogen, op vluchttempo terwijl het nog geparkeerd staat.</p>
+  <p class="lede">Go controleert of de fixes zich stabiliseren in plaats van een vaste wachttijd aan te houden. Elke seconde voorspelt hij de volgende positie vanuit de vorige fix. Hij gaat ervan uit dat snelheid en draaisnelheid gelijk blijven en vergelijkt zijn voorspelling met de nieuwe fix. Hij begint met uitzenden na drie opeenvolgende voorspellingen met een afwijking onder 12&nbsp;m. Twaalf meter in één seconde komt overeen met 12&nbsp;m/s, de startdrempel, dus de foutgrens sluit direct aan op de vluchtbeslissing die zij beschermt. Een 2D-oplossing telt nooit mee omdat die geen gemeten hoogte bevat. Stabiliseert de ontvanger niet, dan start het uitzenden na 20&nbsp;s vanaf de eerste fix, of na 5&nbsp;s na een kort verlies van fix. De wachttijd heeft een maximum, omdat helemaal niet uitzenden erger zou zijn.</p>
+
+  <h3 id="deadline">De fix moet binnen 450&nbsp;ms na het begin van de seconde binnen zijn.</h3>
+  <p class="lede">Go kan een oplossing voor de lopende seconde pas gebruiken zodra de ontvanger zijn afsluitende zin heeft verstuurd. De eerste mogelijke uitzending ligt op 450&nbsp;ms na het begin van die seconde. De ontvanger begint rond 70&nbsp;ms met zenden. Op zijn opstartsnelheid van 9600&nbsp;baud duren de 320 bytes van een fix 333&nbsp;ms, wat slechts 47&nbsp;ms marge overlaat. Een testapparaat met 22 satellieten rondde zijn fix pas af op 780&nbsp;ms. Elke eerder geplande uitzending werd geweigerd.</p>
+  <p class="lede">Go schakelt de ontvanger daarom over naar 115200&nbsp;baud, de hoogste gedocumenteerde snelheid voor zijn configuratiecommando. Dezelfde fix komt dan in 28&nbsp;ms binnen. Het commando geeft geen bevestiging, dus controleert Go of er op de nieuwe snelheid een geldige zin binnenkomt. Blijft die uit, dan schakelt hij terug naar de oude snelheid.</p>
+  <p class="lede">Het satellietenscherm toont voor elke satelliet een signaalbalk. De zinnen met die signaalsterktes vertragen ook de fix, dus vraagt Go ze alleen op zolang dat scherm open staat, één reeks per vijf seconden. De aantallen op het scherm worden nog steeds elke seconde bijgewerkt.</p>
+  <p class="lede">De ontvanger berekent tweemaal per seconde een oplossing, op de hele en op de halve seconde. ADS-L voorziet elke positie van een tijdstempel op kwartsecondes, binnen 10&nbsp;ms van het meetmoment van de ontvanger, en verzendt geen positie die meer dan 500&nbsp;ms eerder is gemeten. Een oplossing op de hele seconde bedient dus uitzendingen tot 490&nbsp;ms, met 10&nbsp;ms voor de uitzending zelf, en de oplossing op de halve seconde bedient de rest van het tijdslot. De ontvanger negeert een verzoek om vier oplossingen per seconde. Bij vijf per seconde valt alleen de hele seconde op een kwart. Onze <%= link_to_page "easa/ads-l/questions", label: "open vragen aan EASA", anchor: "sb-q2" %> vragen of de regel dit zo bedoelt.</p>
+
+  <figure class="shot">
+    <%= screen_image_tag "satellites.png", alt: "Het satellietenscherm: één balk per satelliet gegroepeerd per constellatie, met een stippellijn op 40 dB-Hz" %>
+    <figcaption>Signaalsterktes worden alleen opgevraagd zolang dit scherm open staat</figcaption>
+  </figure>
+
+  <h3 id="pps">PPS markeert het begin van de seconde.</h3>
+  <p class="lede">De gps-ontvanger levert een puls per seconde, oftewel PPS. Elke puls markeert het begin van een UTC-seconde en is het referentiepunt voor elk <%= link_to_page "timing", label: "radiovenster" %>. Stoppen de pulsen, dan stopt Go 1,2&nbsp;s na de laatste puls met uitzenden, in de eerste seconde zonder puls. De radiovensters lopen vanaf de laatste puls nog 60&nbsp;s door, alleen voor ontvangst. Keert er geen puls terug, dan toont elk scherm 11,2&nbsp;s na de laatste puls, 10&nbsp;s nadat het uitzenden stopte, <span class="mono">NO TX</span> boven <span class="mono">PPS</span> (<%= link_to_page "radar", label: "Wanneer Go niet uitzendt", anchor: "no-tx" %>). Ontbreekt er één enkele puls, dan pauzeert het uitzenden die seconde zonder NO TX boven PPS te tonen. Zodra de pulsen terugkeren wordt het uitzenden hervat, als ook aan de overige eisen is voldaan.</p>
+  <p class="lede">Of de L76K pulsen blijft geven zonder fix is nog niet geverifieerd. De documentatie beschrijft de puls, maar zegt niet of verlies van fix hem stopt. De chip ondersteunt beide gedragingen en Go configureert dit niet. Een werkbanktest is nodig om vast te stellen wat er bij verlies van fix gebeurt.</p>
+  <p class="lede">Stopt de gps-ontvanger met praten, dan tellen Go en Bravo de UTC-seconde door op hun eigen klok vanaf de laatst ontvangen seconde, met of zonder pulsen. Ontvangen verkeer behoudt zijn tijdstempel en Bravo blijft zijn ADS-B naar Go sturen. Na 33 minuten kan die telling een halve seconde afwijken, dus laat het apparaat zijn UTC-tijd vervallen totdat de ontvanger weer een nieuwe geeft.</p>
+</section>
+
+<section>
+  <h2 class="kicker">De vluchtstatus</h2>
+
+  <h3 id="flight">Alleen de grondsnelheid bepaalt de vluchtstatus.</h3>
+  <p class="lede">Go bepaalt of het luchtvaartuig in de lucht is aan de hand van de grondsnelheid bij elke fix. Hij gebruikt daarvoor geen hoogte, stijg- of daalsnelheid of barometer. Gescheiden drempelwaarden voorkomen dat een kleine snelheidsverandering hem heen en weer laat schakelen:</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Status</th><th>Voorwaarde</th><th>Reden voor de drempel</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Start</th><td>12&nbsp;m/s of meer (23&nbsp;kt)</td><td>een sleepkist die snel terugtaxiet naar de startplaats haalt 10&nbsp;m/s. Een zweefvliegtuig komt in sleep los rond 20&nbsp;m/s</td></tr>
+        <tr><th>Landing</th><td>onder 8&nbsp;m/s gedurende 10&nbsp;s</td><td>een aanhoudende taxisnelheid laat Go een landing herkennen nog voordat het vliegtuig stilstaat</td></tr>
+        <tr><th>Landing</th><td>onder 1&nbsp;m/s</td><td>stilstand. De drempel ligt rond drie keer de gebruikelijke snelheidsruis van een stilstaande ontvanger</td></tr>
+        <tr><th>TAXI op het scherm</th><td>1,5&nbsp;m/s of meer, op de grond</td><td>ongeveer stevig doorwandelen. Onder 1&nbsp;m/s keert het scherm terug naar GROUND</td></tr>
+        <tr><th>Daartussen</th><td>vorige status behouden</td><td>de marge voorkomt herhaald schakelen rond een drempel</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/flight_state" %>
+
+  <p class="lede">De marge tussen 12 en 1&nbsp;m/s telt bij wind. Een cirkelend zweefvliegtuig in 15&nbsp;m/s wind kan in elke bocht gaan van 5&nbsp;m/s tegen de wind in naar 40&nbsp;m/s met de wind mee. Eén enkele drempel ertussen zou steeds landingen en starts melden. Door 10&nbsp;s onder 8&nbsp;m/s te eisen blijft dat uit in dit voorbeeld: bij 20&nbsp;m/s wind blijft een zweefvliegtuig dat met 22&nbsp;m/s cirkelt in een bocht van 25&nbsp;s slechts ongeveer 3&nbsp;s onder de landingsdrempel.</p>
+  <p class="lede">Een eerdere regel verklaarde ook boven 2000&nbsp;m dat het toestel vloog. Daardoor bleef een op Courchevel geparkeerd apparaat, op 2008&nbsp;m, permanent in de lucht. Grondsnelheid voorkomt die hoogtevalkuil, maar de kwaliteit van de fix blijft van belang. Bewijs voor vliegen wordt verzwakt bij een zwakke fix, en een snelheidssprong van meer dan viermaal tussen opeenvolgende fixes wordt genegeerd. Bewijs voor op de grond zijn wordt nooit verzwakt, want een lagere snelheid mag nooit ten onrechte een landing opleveren. Go kiest een vluchtstatus zodra hij na het inschakelen zijn eerste fix krijgt. Ligt de snelheid tussen de drempels, dan kiest hij de grondstatus. Dat past bij het gangbare geval van inschakelen terwijl je naar de startplaats wordt gesleept.</p>
+
+  <h3 id="changes">Wat de status verandert.</h3>
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th></th><th>Op de grond</th><th>In de lucht</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Posities in de ether</th><td>om de 9 en dan 11&nbsp;s</td><td>elke seconde</td></tr>
+        <tr><th>Verkeersalarm</th><td>geen waarschuwingen</td><td>verkeer wordt beoordeeld op waarschuwingen, zie <%= link_to_page "traffic", label: "verkeerswaarschuwingen", anchor: "ground" %></td></tr>
+        <tr><th>Updates, instellingen via telefoon, vluchtlog ophalen</th><td>toegestaan</td><td>nieuwe updates en het ophalen van logs worden geweigerd. Instellingen die een druk op de knop vragen worden ook geweigerd. Instellingen vanuit een vertrouwde browser blijven toegestaan</td></tr>
+        <tr><th>Vluchtlog</th><td>de voorafgaande minuut taxiën blijft in het geheugen</td><td>elke seconde vastgelegd, inclusief die voorafgaande minuut</td></tr>
+        <tr><th>Vluchttimer</th><td>houdt zijn stand vast</td><td>telt vliegtijd op</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede">Een onterechte start blokkeert updates op de grond en belast de batterij met het zendtempo van de vlucht. Een gemiste start laat een vliegtuig tijdens het vliegen op grondtempo uitzenden. Zodra Go heeft vastgesteld dat het vliegtuig vliegt, maakt verlies van de gps-fix updates niet opnieuw mogelijk. Go moet eerst bevestigen dat het toestel weer op de grond staat. Verlies van ontvangst achter een bergkam kan dus nooit een update in de vlucht starten. Heeft het apparaat sinds het inschakelen nog geen fix gehad, dan blijft de status onbekend en zijn updates toegestaan. Dat maakt werkbanktests binnen mogelijk.</p>
+  <p class="lede">De vluchttimer telt de vliegtijd sinds het inschakelen, niet sinds de laatste start. Hij pauzeert bij een landing en loopt weer door bij de volgende start. Een touch-and-go zet de opgebouwde tijd dus niet op nul, en een onterechte landing kost alleen de seconden in de grondstatus.</p>
+
+  <h3 id="no-roll">Lage grondsnelheid kan een vlucht verbergen.</h3>
+  <p class="lede">Een parapente die rond 10&nbsp;m/s door de lucht vliegt heeft tegen een bries van 5&nbsp;m/s in slechts 5&nbsp;m/s grondsnelheid. Zo kan hij de hele vlucht onder de startdrempel blijven. Deltavliegers aan een helling en ballonnen kennen hetzelfde probleem. Voor die luchtvaartuigtypes zendt Go de ongedefinieerde ADS-L-status uit in plaats van op de grond. In ADS-L wordt die status op vol tempo uitgezonden. Deze luchtvaartuigen worden dus nooit als geparkeerd uitgezonden. De grondsnelheidsdetector schakelt daardoor niet over op de vluchtstatus. Het vluchtlog volgt ook een aparte regel: het opent zodra het toestel beweegt en sluit na twee minuten stilstand.</p>
+  <p class="lede">Barometrisch klimmen werd ooit gebruikt om deze vluchten te herkennen. Dat is verwijderd omdat windvlagen, drukveranderingen en pieken bij uitval van de barometer valse starts veroorzaakten in de rij voor de hangar. Grondsnelheid voorkomt die valse meldingen, maar kan vliegen met lage grondsnelheid missen. De ongedefinieerde zendstatus en de aparte logregel vangen die grenzen op zonder barometrisch klimmen als bewijs voor vliegen te gebruiken.</p>
+
+  <ul class="points">
+    <li>Go controleert elke fix boven op de geldigheidsvlag van de ontvanger</li>
+    <li>GPS OFF, MOVE OUT en FINDS FIX geven aan of je moet onderzoeken, verplaatsen of wachten</li>
+    <li>Uitzenden start na drie voorspellingen waarvan de afwijking ten opzichte van de ontvangen fix onder 12&nbsp;m blijft, met een maximum van 20&nbsp;s na de eerste fix</li>
+    <li>115200&nbsp;baud brengt de fix binnen voor de eerste mogelijke uitzending</li>
+    <li>Go meldt een start bij 12&nbsp;m/s en een landing onder 1&nbsp;m/s of na 10&nbsp;s onder 8&nbsp;m/s</li>
+    <li>Verlies van een fix in de vlucht telt nooit als een landing</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,78 @@
+---
+title: "Gos GPS-position på din surfplatta"
+nav_title: GPS på surfplattan
+slug: blog/gps-till-surfplatta
+description: "Go skickar sin GPS-position och trafik via Bluetooth en gång i sekunden, även till en surfplatta utan GPS. Firmware 0.8.1 skickar positionen snabbare."
+published_on: "2026-11-25"
+parent: blog
+updated_on: "2026-11-25"
+card_screen: pages/skyblip-go/satellites.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 november 2026</p>
+  <h1>Gos GPS-position på din surfplatta</h1>
+  <p class="lede">skyBlip Go skickar sin GPS-position via Bluetooth en gång i sekunden, tillsammans med trafik. Det ger en iPad utan GPS en position att navigera efter. Firmware 0.8.1 finns i Briefing. Den börjar skicka positionen ungefär en tiondels sekund efter att mottagaren mätt den, före eventuell fördröjning på Bluetooth-länken.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Position och trafik över Bluetooth</h2>
+  <h3>Appen får båda delarna från Go.</h3>
+  <p>Markus flyger med SkyDemon på en iPad utan GPS. På Pilot und Flugzeug frågade han om Go kunde leverera hans position lika väl som trafik. Han hade beställt en LilyGO T-Echo Plus för att testa i sitt motorflygplan nästa säsong. En iPad med enbart Wi-Fi har ingen GPS-mottagare. En iPad med mobilnät har en, men appen hämtar position och trafik från en och samma källa. När du flyger med Go som den källan ritar appen ditt flygplan på Gos position även om iPaden har egen GPS.</p>
+  <p>Go skickar en uppsättning meddelanden i ett format som heter FLARM NMEA. Varje uppdatering inleds med larm och status. Därefter kommer GPS-position, tryckhöjd vid 1013,25&nbsp;hPa, stig- eller sjunkhastighet, batterinivå och upp till tio trafikrapporter. Go skickar bara en position när mottagaren har en giltig fix och giltig tid. Så fort mottagaren rapporterar att fixen förlorats utelämnas positionen i nya uppdateringar.</p>
+  <p>Mottagaren mäter två positioner per sekund för ADS-L, som Go använder för att sända ut sin position till andra luftfartyg. Surfplattan och flygloggen får fixen som mäts vid starten av varje sekund. Go skickar den som den mättes, med dess ursprungliga tidsstämpel. Bravo, vår ADS-B-mottagare, ger också en app som är direkt ansluten till den en position per sekund från sin egen GPS-mottagare.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Hur gammal är positionen?</h2>
+  <h3>Firmware 0.8.1 skickar utan att vänta på en separat timer.</h3>
+  <p>I firmware 0.8.0 och tidigare startade Go en sändningscykel på en sekund när appen anslöt. Mottagaren levererade normalt sin helsekundsfix omkring 0,1&nbsp;s efter mätningen. Om fixen precis hade missat en sändning kunde den få vänta nästan en hel sekund till. En radiosändning kunde fördröja sändningen ytterligare. Vi uppskattar att positionen var omkring 0,6&nbsp;s gammal i snitt när Go började skicka, och upp till omkring 1,2&nbsp;s gammal i värsta fall.</p>
+  <p>Med firmware 0.8.1 börjar Go skicka så fort helsekundsfixen kommer in, normalt omkring 0,1&nbsp;s efter mätningen. Radion har fortfarande företräde. Bara anropssignalen, som Go sänder en gång var tionde sekund, kan fortfarande ligga på kö när fixen anländer. Om den gör det kan Bluetooth-sändningen vänta upp till ytterligare 0,1&nbsp;s. De här uppskattningarna kommer från koden och mottagarens tidhållning. Vi har inte mätt fördröjningen i luften eller på labbänk med en surfplatta. Bluetooth lägger till en egen fördröjning.</p>
+  <p>Vid en markfart på 100&nbsp;knop rör du dig omkring 30&nbsp;m på 0,6&nbsp;s och omkring 5 till 10&nbsp;m på 0,1 till 0,2&nbsp;s. Så långt hinner du färdas innan Go börjar skicka. Vi har inte mätt skillnaden på kartan.</p>
+  <p>Go skickar fortfarande en uppdatering per sekund i normal drift. Att skicka oftare skulle upprepa trafikrapporter. Uppdateringen lägger inte till Bluetooth-meddelanden, flyttar inte skärmens omritningsfönster och ändrar inte när Go skriver till lagringen.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Välja GPS-källa</h2>
+  <h3>Du bör kunna behålla surfplattans GPS.</h3>
+  <p>FLARMs trafikmeddelande, <code>$PFLAA</code>, rapporterar hur långt norrut, österut och över eller under Go ett annat luftfartyg befinner sig. Appen behöver Gos position för att placera det luftfartyget på rätt ställe på kartan.</p>
+  <p>Den 13 november 2026 lämnade vi in vårt <%= link_to_page "easa/ads-l/nmea", label: "ADS-L NMEA-förslag" %> till EASA och ADS-L:s styrgrupp. Enligt förslaget bär varje trafikrapport det andra luftfartygets latitud, longitud och höjd. En app skulle då kunna visa den trafiken samtidigt som den använder surfplattans GPS för ditt eget flygplan. Go skulle fortfarande skicka sin egen position för surfplattor utan GPS.</p>
+  <p>Firmware 0.8.1 skickar Gos position snabbare. Den ger dig inte möjlighet att välja GPS-källa. Styrgruppen behöver anta formatet. SkyDemon och andra appar behöver läsa det och låta piloter välja GPS-källa separat. Vi följer det arbetet i <a href="https://github.com/fcatuhe/skyblip/issues/529">ärende #529</a>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Innan du flyger</h2>
+  <h3>Ge Go fri sikt mot himlen.</h3>
+  <p>iPaden kan sitta där du ser den bra, även om panelfästet ger den dålig sikt mot himlen. Placera Go där dess antenn ser himlen. <%= link_to_page "gps", label: "GPS-guiden" %> förklarar <span class="mono">NO FIX</span>, <span class="mono">MOVE OUT</span> och <span class="mono">FINDS FIX</span>.</p>
+  <p>Vi har ännu inte flugit med en Go och SkyDemon på en iPad utan GPS. Om du provar det, kontrollera på marken att appen visar din position. Berätta gärna hur det fungerar för dig. Tack, Markus, för frågan.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, november 2026.
+      <span class="support">Markus fråga om att använda en iPad utan GPS.</span>
+    </li>
+    <li>
+      <strong>SkyDemon forum</strong> &middot; Tim D., <a href="http://forums.skydemon.aero/FindPost37247.aspx">1 juli 2024</a> och <a href="http://forums.skydemon.aero/Topic37837.aspx">20 februari 2025</a>.
+      <span class="support">Appens regel för val av källa till position och trafik.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "features", label: "skyBlip Go" %>, <%= link_to_page "phone", label: "Bluetooth-guiden" %>, <%= link_to_page "gps", label: "GPS-guiden" %> och <%= link_to_page "timing", label: "guiden för radiotider" %>.
+      <span class="support">Vad Go skickar, när GPS-fixen anländer och när radion sänder.</span>
+    </li>
+    <li>
+      <strong>skyBlip-firmware</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/pull/528">Send the GPS position as soon as it arrives</a>.
+      <span class="support">Tidsändringen för firmware 0.8.1 och hur fördröjningen uppskattades.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

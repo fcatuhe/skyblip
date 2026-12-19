@@ -5,13 +5,13 @@ class BuyTest < ApplicationSystemTestCase
     visit "/buy"
 
     within "#where" do
-      assert_link "£52"
+      assert_link "£50"
       assert_no_link "€75"
 
       find("label", text: "Spain").click
 
       assert_link "€75"
-      assert_no_link "£52"
+      assert_no_link "£50"
       assert_link "€52.15"
       assert_link "€57.99"
       assert_link "$55.95"

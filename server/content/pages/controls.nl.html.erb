@@ -1,0 +1,231 @@
+---
+title: "Go: toestellen, instellingen en bediening"
+nav_title: Bediening
+slug: bediening
+description: "Bedien skyBlip Go met aanraakvlak en knop. Wissel van toestel, voer een roepnaam in, stel de radar in en open diagnoseschermen zonder telefoon."
+parent: guides
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Bedien het aanraakvlak en de knop van Go</h1>
+  <p class="lede">
+    Blader door de schermen met het aanraakvlak. Open menu&rsquo;s met de knop. Gebruik de diagnoseschermen op de werkbank.
+  </p>
+</section>
+
+<section>
+  <div class="feature">
+    <div>
+      <h3 id="two-contacts">Het aanraakvlak verplaatst, <span class="highlight">de knop handelt</span>.</h3>
+      <p>
+        Het capacitieve aanraakvlak op de bovenrand bladert door de vier schermen,
+        zonder instellingen te wijzigen. De knop aan de zijkant opent het menu van het huidige scherm,
+        en elke volgende druk verandert de waarde op de geselecteerde regel.
+      </p>
+      <p>
+        Twee schermen hebben een menu. Het radarmenu, <span class="mono">SETTINGS</span>, begint met <span class="mono">LIGHT</span>.
+        <span class="mono">AIRCRAFT</span>, de tweede regel, toont het actieve toestel en opent <a href="#aircraft">je toestellijst</a>.
+        Daarna volgen <span class="mono">RANGE</span> en <span class="mono">ALARM</span>, die je tijdens de vlucht aanpast. <span class="mono">SETUP</span> opent wat je eenmalig instelt. Elke druk past de wijziging direct toe,
+        behalve het wissen van een ADS-B-adres of FLARM-ID en het verwijderen van een toestel, waarbij je op een tweede scherm moet bevestigen.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-radar.png", alt: "Het instellingenmenu: light, toestel S-BLIP, bereik, alarm en setup, met onderaan de knoptoets CHANGE en de aanraaktoets NEXT" %>
+      <figcaption>Het radarmenu</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p><span class="mono">SETUP</span> bevat <span class="mono">UNITS</span>, <span class="mono">PLOT</span>, <span class="mono">BRAVO</span> voor het koppelen, <span class="mono">MODE S</span> en <span class="mono">POWER</span>, waarmee je kiest wat Go aan- en uitzet. Zie <%= link_to_page "power", label: "hoe kabelmodus werkt", anchor: "cable-mode" %>. Tik na <span class="mono">POWER</span> op het aanraakvlak om terug te keren naar <span class="mono">SETTINGS</span>.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "SETUP met de laatste regel geselecteerd: units, plot, Bravo, Mode S en POWER op BUTTON, met de aanraaktoets BACK" %>
+      <figcaption>Het setupmenu</figcaption>
+    </figure>
+  </div>
+
+  <ul class="points">
+    <li>Tik op het aanraakvlak om naar het volgende scherm te gaan</li>
+    <li>Raak het aanraakvlak één seconde aan om een actief alarm stil te zetten, of keer terug naar de radar als er geen alarm is</li>
+    <li>Druk op de knop om het menu te openen, als het scherm er een heeft</li>
+    <li>Druk nogmaals om de waarde op de geselecteerde regel te wijzigen</li>
+    <li>Tik in <span class="mono">SETTINGS</span> na de laatste regel op het aanraakvlak om terug te keren naar het scherm. In een menu dat daaruit is geopend, keer je terug naar <span class="mono">SETTINGS</span></li>
+    <li>Raak de bediening een minuut lang niet aan om automatisch terug te keren naar het scherm</li>
+  </ul>
+
+  <div class="feature">
+    <div>
+      <h3 id="aircraft">Bewaar meerdere toestellen, <span class="highlight">kies waarmee je vliegt</span>.</h3>
+      <p>
+        Go bewaart tot 8 luchtvaartuigen, elk met type, roepnaam, ADS-B-adres en FLARM-ID. Eén daarvan is actief: Go zendt zijn roepnaam en adres uit en verbergt zijn eigen transponder en FLARM op de radar. Een gekoppelde Bravo neemt hetzelfde adres over. Open <span class="mono">AIRCRAFT</span> om de lijst te zien. Een ster markeert het actieve toestel. De lijst behoudt de volgorde waarin je ze hebt toegevoegd, zodat elk toestel op zijn vaste regel blijft staan.
+      </p>
+      <p>
+        Om te wisselen druk je op de radar op de knop, tik je één keer op het aanraakvlak tot <span class="mono">AIRCRAFT</span> en druk je opnieuw. De lijst opent op de eerste regel. Tik omlaag naar het toestel en druk op <span class="mono">USE</span>. Dat zijn drie drukken en één tik, plus één tik voor elke regel onder de eerste. Go keert terug naar de radar met het nieuwe toestel actief, en verder verandert er niets.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "De toestellijst: D-EFLY geselecteerd met knoptoets USE, F-JXYZ gemarkeerd met een ster als actief toestel, D-KABC en NEW AIRCRAFT" %>
+      <figcaption>Drie toestellen, F-JXYZ actief</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>
+        Bij het actieve toestel toont de knop <span class="mono">EDIT</span>. Daarmee open je de regels van dat toestel: <span class="mono">BRAVO</span>, <span class="mono">TYPE</span>, <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span>, <span class="mono">FLARM</span>, <span class="mono">FLARM ID</span> en <span class="mono">DELETE</span>. Go bewerkt alleen het toestel waarin je vliegt. Om een ander te wijzigen, activeer je het eerst. Tik na de laatste regel op het aanraakvlak om terug te keren naar <span class="mono">SETTINGS</span>.
+      </p>
+      <p>
+        <span class="mono">BRAVO</span> en <span class="mono">FLARM</span> tonen wat Bravo en Go aan boord horen: een naam, of een melding waarom er niets wordt gehoord, zoals <span class="mono">UNPAIRED</span>, <span class="mono">IN FLIGHT</span> of <span class="mono">NOT HEARD</span>. Tik naar een van beide voor details. De knop biedt dezelfde actie als de melding hieronder: <span class="mono">USE</span>, <span class="mono">SET</span>, <span class="mono">ADD</span> of <span class="mono">REPLACE</span>. <span class="mono">SET</span> vult alleen een leeg veld in en hernoemt nooit een toestel. Om een adres te corrigeren, typ je het in. Zonder gekoppelde Bravo opent de knop op <span class="mono">BRAVO</span> de Bravo-pagina.
+      </p>
+      <p>
+        <span class="mono">NEW AIRCRAFT</span>, de laatste regel van de lijst, opent lege regels. Het toestel wordt opgeslagen en geactiveerd zodra je de eerste regel bewaart. Verlaat je het scherm eerder, dan wordt niets opgeslagen. De regel verdwijnt zodra er 8 toestellen zijn opgeslagen. <span class="mono">DELETE</span> verschijnt wanneer je meer dan één toestel hebt en vraagt om bevestiging. Het toestel waarin je eerder vloog wordt dan weer actief.
+      </p>
+      <p>
+        Een toestel krijgt als naam zijn roepnaam, of anders zijn ADS-B-adres, zijn FLARM-ID of <span class="mono">NEW</span>. Op de grond toont de radar die naam onder <span class="mono">GROUND</span> of <span class="mono">TAXI</span>, zodat je hem voor de start kunt controleren.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "De regels van D-EFLY: BRAVO UNPAIRED, TYPE LIGHT geselecteerd, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 en DELETE" %>
+      <figcaption>Het actieve toestel, geopend met EDIT</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "De radar op de grond: GROUND in de ring met D-EFLY eronder" %>
+      <figcaption>Het actieve toestel, op de grond benoemd</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "De melding BRAVO HEARS: LIGHT, D-EFLY op driedubbele hoogte en ADS-B 3C4A21, een afteller CANCELS IN 9 S en de toetsen USE en CLOSE" %>
+      <figcaption>Bravo hoort een opgeslagen toestel</figcaption>
+    </figure>
+  </div>
+
+  <p>
+    Met een gekoppelde Bravo op de grond en de transponder op <span class="mono">ALT</span> biedt Go het toestel aan dat Bravo hoort. Is dat een opgeslagen toestel, dan biedt de melding <span class="mono">USE</span>. Heeft het actieve toestel nog geen ADS-B-adres en geen andere roepnaam, dan vult <span class="mono">SET</span> die in. Anders slaat <span class="mono">ADD</span> een nieuw toestel op en activeert het. Bij 8 opgeslagen toestellen vervangt <span class="mono">REPLACE</span> het toestel dat het langst niet gebruikt is, zoals vermeld op de melding. Een melding verandert nooit het adres van een toestel dat je al hebt ingesteld. Wordt er geen transponder gehoord, dan doet een FLARM aan boord hetzelfde via zijn FLARM-ID, onder <span class="mono">GO HEARS</span>. Een melding verschijnt één keer telkens wanneer Go wordt ingeschakeld. Tik op het aanraakvlak om hem te sluiten.
+  </p>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="callsign">Je roepnaam, <span class="highlight">ingevoerd met twee bedieningselementen</span>.</h3>
+      <p>
+        De roepnaam is wat Go uitzendt. Andere piloten zien die naast je symbool, dus gebruik de naam die ze op de radio horen.
+        Voor de meeste luchtvaartuigen is dat de registratie, zoals D-EFLY. Een Franse ULM gebruikt zijn radioroepnaam, F-J gevolgd door drie letters,
+        in plaats van het identificatienummer. Een zweefvliegtuig dat met een wedstrijdnummer vliegt kan dat nummer gebruiken.
+        Kies voor een parapente of deltavlieger een korte naam, of laat hem leeg. Wanneer alleen de vleugel verandert, houd je hetzelfde toestel aan,
+        omdat je identiteit in de lucht gelijk blijft.
+      </p>
+      <p>
+        <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span> en <span class="mono">FLARM ID</span> openen een invoerveld
+        in plaats van direct een waarde te wijzigen. Daarin wisselen de bedieningselementen van rol:
+        het aanraakvlak wijzigt het teken boven het streepje, en de knop gaat naar het
+        volgende teken. De reeks loopt van een spatie naar een koppelteken, <span class="mono">A</span> tot
+        <span class="mono">Z</span>, <span class="mono">0</span> tot
+        <span class="mono">9</span> en weer terug naar de spatie. Ben je een letter voorbij,
+        tik dan gewoon door om er opnieuw te komen. De twee adressen gebruiken zes
+        hexadecimale cijfers, <span class="mono">0</span> tot <span class="mono">9</span>
+        en <span class="mono">A</span> tot <span class="mono">F</span>. Go weigert een
+        ADS-B-adres dat al bij een ander opgeslagen toestel hoort en noemt dat toestel.
+      </p>
+      <p>
+        Druk op het laatste teken op de knop om de roepnaam op te slaan. Spaties
+        aan het einde worden verwijderd. Om een roepnaam te wissen zet je het eerste
+        teken op een spatie en druk je op de knop. Het knoplabel
+        toont <span class="mono">ERASE</span> zodra het eerste teken een spatie is. Verlaat je het veld voortijdig of raak je een minuut niets aan, dan wordt er niets opgeslagen.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign.png", alt: "Het roepnaamveld: S-BLIP op driedubbele hoogte, een streepje onder het derde teken, met de toetsen NEXT voor de knop en CHANGE voor het aanraakvlak" %>
+      <figcaption>Het roepnaamveld</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign-blank.png", alt: "Het roepnaamveld met een spatie als eerste teken, het streepje eronder en de knoptoets die nu ERASE toont" %>
+      <figcaption>Het eerste teken leeggemaakt</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign-none.png", alt: "De regels van het toestel na de druk, met CALLSIGN geselecteerd op NONE en het toestel nu genoemd NEW" %>
+      <figcaption>De roepnaam is gewist</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="diagnostics">Vier schermen om doorheen te bladeren, <span class="highlight">diagnose op naam te openen</span>.</h3>
+      <p>
+        Tik op het aanraakvlak om door de radar, de lijst, de instrumenten en de g-meter te bladeren. Andere schermen blijven buiten deze reeks, zodat je tijdens het bladeren in de vlucht niet op de satellietbalken terechtkomt. Op een apparaat zonder traagheidssensor slaat tikken de g-meter over in plaats van elke vierde keer
+        <span class="mono">NO SENSOR</span> te tonen.
+      </p>
+      <p>
+        Open de diagnoseschermen op naam vanuit het menu van de lijst. Wanneer je ze sluit, keer je terug naar het scherm waarop je was. De schermen hieronder zijn voor controles op de werkbank, op het platform en voor foutmeldingen. Je bereikt ze niet door met het aanraakvlak te bladeren. Het Bravo-log toont de softwareversie op een gekoppelde skyBlip Bravo, de batterijstatus en wat zijn ontvanger binnenkrijgt. Om een vlucht op te nemen voor een foutrapport of ontlaadtest, open je de apparaatpagina in Briefing en start je de opname. Het scherm toont wat er wordt gewist. Druk op de knop om te bevestigen en de opname te starten.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-nearby.png", alt: "Het menu van Dichtbij: status, satellieten, radiolog, Bravo-log en zelftest, de vijf op naam te openen schermen" %>
+      <figcaption>Het menu van de lijst</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "status.png", alt: "Het statusscherm: positiefix en satellieten, positie, grondkoers, aantal verkeersdoelen, zendstatus, de sensorhub, luchtdruk, de twee hoogtes, snelheid, verticale snelheid en de batterij in volt en procent" %>
+      <figcaption>Status</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "satellites.png", alt: "Het satellietenscherm: één balk per satelliet gegroepeerd per constellatie, met een stippellijn op 40 dB-Hz" %>
+      <figcaption>Satellieten</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Het radiolog: onder de positiefix de status van het PPS-signaal en het achtergrondruisniveau, één regel per ontvangen of verzonden radiobericht, nieuwste eerst, met tijd, richting, kanaal, inhoud, adres en signaalsterkte" %>
+      <figcaption>Radiolog</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "Het zelftestscherm: RADIO SX1262 CCA OK toont dat de radio luistert voor het zenden, GNSS L76K 2 HZ toont dat de gps-ontvanger twee posities per seconde berekent, en elk onderdeel op de print heeft zijn testresultaat" %>
+      <figcaption>Zelftest</figcaption>
+    </figure>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Handeling</th><th>Op een scherm</th><th>In een menu</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>Tik op het aanraakvlak</th>
+          <td>gaat naar het volgende scherm, of weigert een bevestigingsverzoek op het scherm</td>
+          <td>gaat naar de volgende regel. Na de laatste regel keer je vanuit <span class="mono">SETTINGS</span> terug naar het scherm, of terug naar <span class="mono">SETTINGS</span> vanuit een daaruit geopend menu</td>
+        </tr>
+        <tr>
+          <th>Raak het aanraakvlak 1&nbsp;s aan</th>
+          <td>zet een actief alarm stil, of keert terug naar de radar als er geen alarm is</td>
+          <td>keert terug naar de radar</td>
+        </tr>
+        <tr>
+          <th>Eén druk op de knop</th>
+          <td>opent het menu van dit scherm, of accepteert een bevestigingsverzoek op het scherm</td>
+          <td>past de geselecteerde regel aan, waarbij elke volgende druk de waarde opnieuw wijzigt</td>
+        </tr>
+        <tr>
+          <th>Houd de knop 2&nbsp;s ingedrukt</th>
+          <td colspan="2">schakelt het apparaat uit</td>
+        </tr>
+        <tr>
+          <th>Dezelfde 2&nbsp;s, vinger op het aanraakvlak</th>
+          <td colspan="2">schakelt het apparaat uit met een blanco scherm, voor opslag</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

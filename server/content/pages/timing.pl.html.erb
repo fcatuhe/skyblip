@@ -1,0 +1,160 @@
+---
+title: "Kiedy skyBlip Go nadaje, sekunda po sekundzie"
+nav_title: Czas nadawania
+slug: czas-nadawania
+description: "Kiedy skyBlip Go nadaje: okna w każdej sekundzie, cykl 20 s z numeru seryjnego, nowe losowanie czasu co sekundę, nasłuch kanału i ponowienia."
+parent: guides
+share_image: radar
+updated_on: "2026-11-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Każda transmisja ma swoją sekundę, kanał i milisekundę.</h1>
+  <p class="lede">skyBlip Go wybiera moment nadawania w trzech krokach. Jego numer seryjny wyznacza sekundy nadawania. Parzystość sekundy określa kanał. Następnie obliczenie powtarzane co sekundę wyznacza moment startu w obrębie okna tego kanału.</p>
+</section>
+
+<section>
+  <h3 id="second">Trzy okna do nasłuchu trzech kanałów.</h3>
+  <p class="lede">GPS wyznacza początek każdej sekundy UTC. Go ma jeden moduł radiowy, więc nasłuchuje kanałów po kolei w trzech osobnych oknach. <%= link_to_page "radio", label: "Przewodnik po radiu", anchor: "second" %> wyjaśnia, co odbiera w każdym z nich. Tutaj skupiamy się na tym, kiedy nadaje. Wszystkie poniższe czasy są liczone od początku sekundy.</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Okno</th><th>Kanał</th><th>Okno nasłuchu</th><th>Dozwolone czasy rozpoczęcia transmisji Go</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Uplink</th><td>869,525&nbsp;MHz</td><td>210 do 440&nbsp;ms</td><td>nigdy: tu nadaje stacja naziemna, a Go wyłącznie nasłuchuje</td></tr>
+        <tr><th>Okno 1</th><td>868,2&nbsp;MHz, kanał A</td><td>450 do 820&nbsp;ms</td><td>pozycje i Status od 450 do 810&nbsp;ms</td></tr>
+        <tr><th>Okno 2</th><td>868,4&nbsp;MHz, kanał B</td><td>830 do 1200&nbsp;ms</td><td>pozycje i Status od 830 do 990&nbsp;ms, znak wywoławczy od 1000 do 1190&nbsp;ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/second" %>
+
+  <p class="lede">Okno 2 rozciąga się 200&nbsp;ms w głąb następnej sekundy, aby odbierać urządzenia formatu generacji FLARM, które nadal wtedy nadają. Bezpośrednia szczelina ADS-L, zarezerwowana dla transmisji między statkami powietrznymi, kończy się w 1000&nbsp;ms. Pozycje muszą zakończyć się przed tą granicą. Ramka zajmuje 4,64&nbsp;ms w eterze. Najpóźniejszy dozwolony start zostawia margines na zarezerwowany czas emisji oraz 5&nbsp;ms zapasu przed zamknięciem okna. Pomiary laboratoryjne wykazały w najgorszym przypadku 5,5&nbsp;ms od wydania polecenia nadawania do końca transmisji, co mieści się w tym zapasie.</p>
+  <p class="lede">Każda zmiana między oknami trwa 10&nbsp;ms: 2&nbsp;ms dalszego nasłuchu na starym kanale na wypadek spóźnionej ramki, 5&nbsp;ms na przestrojenie i 3&nbsp;ms nasłuchu na nowym kanale przed otwarciem jego okna. Te 3&nbsp;ms dają też czas na sprawdzenie kanału przed transmisją zaplanowaną na sam początek okna.</p>
+
+  <h3 id="channel">Kanał zmienia się wraz z parzystością sekundy.</h3>
+  <p class="lede">Na ziemi i w locie Go nadaje pozycje na kanale A w parzystych sekundach UTC i na kanale B w nieparzystych. Komunikat Status informuje, co Go potrafi odbierać, i korzysta z kanału przeciwnego niż ten używany przez pozycję w tej samej sekundzie. Znak wywoławczy zawsze idzie na kanale B, pod koniec okna 2.</p>
+  <p class="lede">ADS-L wymaga, aby kolejne pozycje zmieniały kanał, podobnie jak kolejne komunikaty Status. Zasada parzystości sprawia, że kanał pozycji można przewidzieć z samego czasu. Odbiornik nasłuchujący wyłącznie na jednym kanale nadal odbierze co drugą zaplanowaną pozycję. Podczas startu lub lądowania dwie kolejne pozycje mogą trafić na ten sam kanał, ale najwyżej raz, w chwili przejścia między ziemią a lotem. Zdarza się to prawie przy co drugiej zmianie: w 45&nbsp;% faz startu i lądowania objętych testami.</p>
+
+  <h3 id="cycle">Numer seryjny wyznacza początek cyklu 20&nbsp;s.</h3>
+  <p class="lede">Każde Go działa w cyklu 20&nbsp;s. Jego początek, oznaczony tu jako c, przypada na parzystą sekundę: dwukrotność ostatniej cyfry dziesiętnej numeru seryjnego, czyli <span class="mono">c = 2 &times; (serial mod 10)</span>. Numer ten przydziela skyblip.eu podczas <%= link_to "aktywacji", briefing_activation_path %>. Dla przykładowego egzemplarza <span class="mono">skyBlip Go 00012A</span> szesnastkowy numer seryjny odpowiada dziesiętnej liczbie 298. Ostatnią cyfrą jest 8, więc jego cykl zaczyna się w 16. sekundzie.</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Ostatnia cyfra numeru seryjnego</th><th>Cykl zaczyna się w sekundach</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>0</th><td>:00, :20 i :40</td></tr>
+        <tr><th>1</th><td>:02, :22 i :42</td></tr>
+        <tr><th>2</th><td>:04, :24 i :44</td></tr>
+        <tr><th>3</th><td>:06, :26 i :46</td></tr>
+        <tr><th>4</th><td>:08, :28 i :48</td></tr>
+        <tr><th>5</th><td>:10, :30 i :50</td></tr>
+        <tr><th>6</th><td>:12, :32 i :52</td></tr>
+        <tr><th>7</th><td>:14, :34 i :54</td></tr>
+        <tr><th>8</th><td>:16, :36 i :56</td></tr>
+        <tr><th>9</th><td>:18, :38 i :58</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede">skyblip.eu przydziela numery seryjne po kolei od 1, równomiernie rozkładając kolejne egzemplarze na dziesięć początków cyklu. Każde urządzenie planuje swoje transmisje z tymi samymi przesunięciami względem własnego początku:</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Sekunda</th><th>Na ziemi</th><th>W locie</th><th>Kanał</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>c</th><td>pozycja</td><td>pozycja</td><td>A</td></tr>
+        <tr><th>c + 2</th><td>Status</td><td>pozycja i Status</td><td>Status na B, pozycja na A</td></tr>
+        <tr><th>c + 4</th><td>znak wywoławczy</td><td>pozycja i znak wywoławczy</td><td>pozycja na A, znak wywoławczy na B ze startem w pierwszych 190&nbsp;ms sekundy c + 5</td></tr>
+        <tr><th>c + 9</th><td>pozycja</td><td>pozycja</td><td>B</td></tr>
+        <tr><th>c + 11</th><td>Status</td><td>pozycja i Status</td><td>Status na A, pozycja na B</td></tr>
+        <tr><th>c + 14</th><td>znak wywoławczy</td><td>pozycja i znak wywoławczy</td><td>pozycja na A, znak wywoławczy na B ze startem w pierwszych 190&nbsp;ms sekundy c + 15</td></tr>
+        <tr><th>każda inna</th><td>brak zaplanowanej transmisji</td><td>pozycja</td><td>A w sekundzie parzystej, B w nieparzystej</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/cycle" %>
+
+  <p class="lede">Na ziemi <span class="mono">skyBlip Go 00012A</span> planuje pozycje w sekundach :05, :16, :25, :36, :45 i :56 każdej minuty. Jego komunikaty Status przypadają na :07, :18, :27, :38, :47 i :58. Znak wywoławczy jest planowany na początek sekund :01, :11, :21, :31, :41 i :51. W locie urządzenie planuje pozycję w każdej sekundzie. Sekundy przeznaczone dla komunikatów Status i znaku wywoławczego nie zmieniają się przy starcie ani przy lądowaniu.</p>
+  <p class="lede">Te przesunięcia dobrano przez pełne przeszukanie kombinacji tak, aby spełnić cztery zasady:</p>
+  <ul class="points">
+    <li>Pozycje na ziemi dzielą naprzemiennie 9 i 11&nbsp;s. Odstęp 10&nbsp;s umieszczałby kolejne pozycje na tym samym kanale. Średnia nadal wynosi jedną pozycję co 10&nbsp;s, co odpowiada interpretacji naziemnej kadencji ADS-L w skyBlip</li>
+    <li>Pozycje i komunikaty Status zmieniają kanał przy każdej transmisji. Na każdym kanale Status pojawia się co 20&nbsp;s. Znak wywoławczy jest nadawany co 10&nbsp;s</li>
+    <li>Znak wywoławczy jest planowany w parzystej sekundzie, gdy pozycja zajmuje kanał A i zostawia wolny kanał B</li>
+    <li>Harmonogram utrzymuje transmisje tego samego urządzenia na tej samej częstotliwości w odstępie co najmniej 100&nbsp;ms, z najwyżej jedną transmisją w każdym oknie</li>
+  </ul>
+  <p class="lede">Harmonogram równomiernie rozkłada także pozycje naziemne i komunikaty Status. Wśród dziesięciu początków cyklu okno każdego kanału w każdej sekundzie niesie jedną zaplanowaną transmisję jednego lub drugiego typu z urządzenia na ziemi. Status na kanale A przypada zawsze w sekundzie nieparzystej, a Status na kanale B zawsze w parzystej. Zostawia to parzyste okna A i nieparzyste okna B dla pozycji naziemnych. Pozycje zmieniające te okna muszą być oddalone o nieparzystą liczbę sekund. Właśnie dlatego odstępy na ziemi wynoszą 9 i 11&nbsp;s zamiast równych 10&nbsp;s. Pozycje co 10&nbsp;s na naprzemiennych kanałach umieściłyby po dwie transmisje naziemne w jednej czwartej okien i zero w kolejnej czwartej. Na zatłoczonym lotnisku te zagęszczone okna miałyby więcej kolizji.</p>
+  <p class="lede">Harmonogram zawsze używa własnego adresu urządzenia, nawet jeśli komunikaty niosą adres ICAO statku powietrznego. Ustawienie lub usunięcie tego adresu w locie nie zmienia ani momentu, ani kanału transmisji.</p>
+
+  <h3 id="instant">Milisekunda jest wyliczana na nowo co sekundę.</h3>
+  <p class="lede">Wewnątrz swojego okna Go wylicza czas rozpoczęcia emisji pozycji z własnego adresu i sekundy UTC. To obliczenie, zwane funkcją skrótu (hash), rozprasza momenty startu po dostępnych milisekundach. Komunikaty Status i znak wywoławczy korzystają z kolejnych rund tego samego obliczenia, dających osobne wyniki. Urządzenia nadające w tej samej sekundzie nie muszą więc trafiać w tę samą chwilę, a jeśli ich ramki się nałożą, wyniki zmienią się w następnej sekundzie.</p>
+  <p class="lede">Dla ramki trwającej 5&nbsp;ms rozłożonej w szczelinie bezpośredniej o szerokości 550&nbsp;ms starty w obrębie 5&nbsp;ms od siebie dają przybliżone ryzyko kolizji 1,8&nbsp;% na jednego sąsiada w zasięgu. Ponowne losowanie zmniejsza ryzyko wielokrotnych kolizji tej samej pary. Przy stałej milisekundzie przypisanej na stałe do urządzenia dwa pechowe statki powietrzne mogłyby nakładać się co sekundę przez cały lot.</p>
+  <p class="lede">Pozycja wymaga także rozwiązania GPS zmierzonego mniej niż 500&nbsp;ms przed wysłaniem. Odbiornik wylicza pozycję na pełnej i połówkowej sekundzie, więc transmisja wylosowana między 490&nbsp;ms a nadejściem rozwiązania połówkowego (około 590&nbsp;ms) nie ma jeszcze świeżej pozycji, którą mogłaby nadać. Czeka na to rozwiązanie. Jeśli wylosowana chwila już minęła, Go losuje nową w pozostałej części okna na podstawie adresu i sekundy, aby urządzenia z takim samym odbiornikiem nie nadawały wszystkie w momencie nadejścia rozwiązania. Dotyczy to wyłącznie kanału 868,2&nbsp;MHz, ponieważ 868,4&nbsp;MHz otwiera się w 830&nbsp;ms. Około jednej czwartej pozycji na 868,2&nbsp;MHz przesuwa się do przedziału od 590 do 810&nbsp;ms, przez co szacowane ryzyko kolizji na tym kanale rośnie z około 2,8&nbsp;% do około 3,9&nbsp;% na sąsiada. Pozycja przepada dopiero wtedy, gdy rozwiązanie połówkowe nadejdzie po 810&nbsp;ms, czyli po ostatniej dozwolonej chwili okna. Nasze <%= link_to_page "easa/ads-l/questions", label: "otwarte pytania do EASA", anchor: "sb-q2" %> sprawdzają, czy ADS-L rzeczywiście ma taki skutek wymuszać.</p>
+
+  <figure class="shot">
+    <%= screen_image_tag "radio-log.png", alt: "Dziennik radiowy: pod statusem pozycji satelitarnej, stanem sygnału synchronizacji PPS i poziomem szumu tła po jednym wierszu na każdą odebraną lub wysłaną ramkę radiową, od najnowszej, z czasem co do milisekundy" %>
+    <figcaption>Dziennik radiowy zapisuje każdą ramkę z dokładnością do milisekundy</figcaption>
+  </figure>
+
+  <h3 id="listen">Go nasłuchuje kanału przed nadaniem.</h3>
+  <p class="lede">ADS-L wymaga procedury nasłuchu przed nadawaniem (listen-before-talk), zgodnie z zasadami kulturalnego dostępu do widma w normie ETSI EN 300 220-1. Przed zaplanowanym momentem Go mierzy moc odbieraną na kanale przez 200&nbsp;&micro;s, uśredniając dziewięć odczytów jako moc. Pomiar kończy się nie wcześniej niż 2&nbsp;ms przed nadaniem. Jeśli moc jest poniżej progu, Go nadaje. Jeśli osiąga lub przekracza próg, czeka i nasłuchuje ponownie. Czas oczekiwania jest losowany od 15 do 250&nbsp;ms w krokach co 5&nbsp;ms, z których każdy odpowiada jednej zarezerwowanej ramce. Zakres opóźnienia od 15 do 250&nbsp;ms pochodzi ze specyfikacji ADS-L 4 SRD-860 C.2. Go bierze pod uwagę tylko takie opóźnienia, które nadal mieszczą się w oknie. Jeśli nie zmieści się nawet 15&nbsp;ms, transmisja przepada. Opóźnienie liczy się od zaplanowanej chwili emisji, a o losowaniu decydują adres i ta chwila.</p>
+  <p class="lede">Próg wynika z reguły normy dla kanału 200&nbsp;kHz po uwzględnieniu zysku anteny. Na układzie radiowym kanał uznawany jest za zajęty od &minus;78&nbsp;dBm. Zysk anteny i tłumienie toru użyte w tym wyliczeniu pochodzą z dokumentacji i przyjętego zapasu, a nie z pomiarów konkretnego egzemplarza.</p>
+  <p class="lede">Opóźniona transmisja pozostaje w swoim oknie i na swoim kanale. Dla pozycji Go ponownie przygotowuje komunikat na nowy czas startu, korzystając z najświeższej pozycji GPS. Jeśli kanał pozostaje zajęty do zamknięcia okna, transmisja przepada. Na ziemi po upływie 3&nbsp;s od pierwszego stwierdzenia zajętości Go może wymusić transmisję bez nasłuchu, na co pozwala ADS-L, po czym milczy przez 2&nbsp;s po zakończeniu ramki. Nigdy nie wymusza transmisji w locie, gdzie taka cisza kosztowałaby dwie pozycje.</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Parametr EN 300 220-1</th><th>Deklarowany</th><th>Dopuszczony przez normę</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Minimalny czas pomiaru kanału</th><td>200&nbsp;&micro;s</td><td>co najmniej 160&nbsp;&micro;s</td></tr>
+        <tr><th>Maksymalna przerwa między pomiarem a nadaniem</th><td>2&nbsp;ms</td><td>najwyżej 5&nbsp;ms</td></tr>
+        <tr><th>Metoda losowania opóźnienia</th><td>funkcja skrótu (hash) z adresu i zaplanowanej chwili transmisji</td><td></td></tr>
+        <tr><th>Krok opóźnienia</th><td>5&nbsp;ms, jeden zarezerwowany czas ramki</td><td>co najmniej czas pomiaru</td></tr>
+        <tr><th>Minimalne i maksymalne opóźnienie</th><td>15 i 250&nbsp;ms</td><td></td></tr>
+        <tr><th>Maksymalny czas trwania transmisji</th><td>5&nbsp;ms</td><td>najwyżej 1&nbsp;s</td></tr>
+        <tr><th>Minimalna cisza na tej samej częstotliwości</th><td>100&nbsp;ms</td><td>co najmniej 100&nbsp;ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede">Nasłuch nie zapobiega każdej kolizji. Wykrywa jedynie ramkę już obecną w eterze i mierzy kanał przy antenie Go, a nie przy odbiorniku. Inny statek powietrzny może odebrać dwie nakładające się ramki, nawet gdy żaden z nadajników nie słyszy drugiego. Pomiar faworyzuje też bliższe, silniejsze sygnały względem dalszych. Dlatego konstrukcja czasowa opiera się na ponownym losowaniu co sekundę i limicie 1&nbsp;% czasu nadawania, a nie na samym nasłuchu.</p>
+
+  <h3 id="retry">Go może ponowić pominiętą transmisję 2&nbsp;s później.</h3>
+  <p class="lede">Transmisja może nie dojść do skutku w swojej sekundzie, jeśli pozycja GPS jest zbyt stara, kanał pozostaje zajęty albo wyczerpał się godzinowy budżet czasu nadawania. Kolejna próba jest możliwa 2&nbsp;s później. Sekunda zachowuje wtedy tę samą parzystość, co utrzymuje transmisję na tym samym kanale. Jeśli okno tego kanału ma już zaplanowaną inną transmisję tego urządzenia, ponowienie czeka na następną wolną sekundę tej samej parzystości. Dostaje szanse co 2&nbsp;s aż do powodzenia albo do terminu kolejnego komunikatu tego samego typu; wtedy Go rezygnuje ze starego i zlicza pominięcie. Na ziemi pozycja pominięta w sekundzie c może zostać ponowiona w c + 2, c + 4, c + 6 i c + 8. W locie pozycji nie ponawia się, ponieważ nowa pozycja 2&nbsp;s później i tak korzysta z tego samego kanału.</p>
+
+  <h3 id="callsign">Znak wywoławczy idzie pod koniec okna 2.</h3>
+  <p class="lede">ADS-L wydanie 2 nie ma pola na znak wywoławczy. Go wysyła swój znak wywoławczy w formacie rekordu OGN-Tracker, ze startem między 1000 a 1190&nbsp;ms na 868,4&nbsp;MHz. To końcówka okna 2, poza bezpośrednią szczeliną zarezerwowaną dla komunikatów ADS-L, gdzie dziś ADS-L nic nie nadaje. <%= link_to_page "easa/ads-l/callsign", label: "Kwestia znaku wywoławczego" %> wyjaśnia ten wybór oraz to, co zmieni się po wprowadzeniu dedykowanego pola w wydaniu 3.</p>
+  <p class="lede">OGN-Tracker ignoruje znak wywoławczy, jeśli nie zna żadnego celu o tym adresie. Pozycja musi więc dotrzeć przed znakiem wywoławczym. W normalnym harmonogramie w locie ta pozycja ma najwyżej sekundę. Na ziemi znak wywoławczy wychodzi 4 lub 5&nbsp;s po pozycji, na długo zanim odbiornik zapomni naziemny cel między jego raportami.</p>
+
+  <h3 id="budget">Go ogranicza nadawanie do 1&nbsp;% każdej godziny.</h3>
+  <p class="lede">Go deklaruje limit 1&nbsp;% każdej godziny w eterze dla pasma 868&nbsp;MHz. Prowadzi sześćdziesiąt jednominutowych liczników i sprawdza budżet przed każdą transmisją. Pozycja co sekundę plus Status i znak wywoławczy co 10&nbsp;s zużywają 6&nbsp;ms na sekundę: 0,6&nbsp;% czasu w locie lub 0,15&nbsp;% na ziemi. Normalny harmonogram nie może wyczerpać tego budżetu. Gdyby jednak usterka go wyczerpała, Go blokuje nadawanie zamiast nadal zajmować pasmo.</p>
+
+  <h3 id="clock">GPS nastawia zegar, a zegar steruje radiem.</h3>
+  <p class="lede">Odbiornik GPS wysyła impuls raz na sekundę, zwany PPS, który wyznacza odniesienie dla okien radiowych. Aby nadawać, Go potrzebuje aktywowanego adresu oraz radia, które odpowiada i nasłuchuje przed transmisją. Odbiornik GPS musi obliczać pozycję w każdej pełnej i połówkowej sekundzie oraz przesyłać dane z prędkością 115200 bodów. Go potrzebuje także <%= link_to_page "gps", label: "ustabilizowanej pozycji", anchor: "settle" %>, ważnego czasu UTC i impulsu dla bieżącej sekundy. Dwie pozycje GPS na sekundę utrzymują każdą nadaną pozycję poniżej limitu wieku 500&nbsp;ms wymaganego przez ADS-L. Jeśli któryś warunek przestanie być spełniony, Go wstrzymuje nadawanie. W razie braku impulsu nadawanie ustaje po 1,2&nbsp;s od ostatniego impulsu. Okna radiowe działają dalej przez 60&nbsp;s od tego impulsu, wyłącznie w trybie odbioru. Po 10&nbsp;s niespełniania warunku każda strona pokazuje <span class="mono">NO TX</span> i przyczynę (<%= link_to_page "radar", label: "Gdy Go nie nadaje", anchor: "no-tx" %>).</p>
+  <p class="lede">Odbiornik GPS przekazuje sekundę UTC w zdaniu danych nadchodzącym setki milisekund po impulsie. Czekając na to zdanie, Go nadal dysponuje raportem z poprzedniej sekundy. Użycie go do oznaczenia czasu odebranej ramki mogłoby przypisać ramkę do niewłaściwej sekundy. Dwa egzemplarze Go ujawniły ten problem na stanowisku testowym: ramka miała czas 42:52.954 po stronie nadawcy i 42:53.956 po stronie odbiorcy. Odebrane ramki są teraz datowane według sekundy UTC otwartej przez ostatni impuls.</p>
+  <p class="lede">Pętla serwisowa oprogramowania układowego wykonuje się co 10&nbsp;ms, czyli zbyt wolno, aby samodzielnie otwierać każde okno radiowe punktualnie. Wczesne pomiary wykazywały otwieranie okna 2 z medianą opóźnienia od 3 do 6&nbsp;ms i najgorszym opóźnieniem sięgającym 120&nbsp;ms. Obecnie oprogramowanie przekazuje radiu kolejne okno w chwili rozpoczęcia bieżącego, z bezwzględnym czasem wyliczonym od impulsu. Radio przełącza się więc bez czekania na kolejny obieg pętli.</p>
+
+  <ul class="points">
+    <li>Ostatnia cyfra numeru seryjnego wyznacza początek cyklu 20&nbsp;s</li>
+    <li>Parzysta sekunda kieruje pozycję na 868,2&nbsp;MHz, a nieparzysta na 868,4&nbsp;MHz</li>
+    <li>Na ziemi Go planuje dwie pozycje, dwa komunikaty Status i dwa znaki wywoławcze co 20&nbsp;s</li>
+    <li>W locie planuje pozycję co sekundę bez przesuwania harmonogramu Status i znaku wywoławczego</li>
+    <li>Co sekundę na nowo wylicza milisekundę w obrębie okna</li>
+    <li>Sprawdza kanał przed zwykłymi transmisjami i daje pominiętym ramkom kolejną szansę 2&nbsp;s później, z wyjątkiem pozycji w locie</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

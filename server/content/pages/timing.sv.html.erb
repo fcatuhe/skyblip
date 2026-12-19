@@ -1,0 +1,160 @@
+---
+title: "När skyBlip Go sänder, sekund för sekund"
+nav_title: Sändningstid
+slug: sandningstid
+description: "När skyBlip Go sänder: tidsfönster varje sekund, en 20 s-cykel efter serienummer, ny sändningstid varje sekund, kanallyssning och nya försök."
+parent: guides
+share_image: radar
+updated_on: "2026-11-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Varje sändning har sin sekund, sin kanal och sin millisekund.</h1>
+  <p class="lede">skyBlip Go väljer sändningstidpunkt i tre steg. Serienumret bestämmer vilka sekunder som används. Om sekunden är jämn eller udda avgör kanalen. En beräkning som görs om varje sekund bestämmer sedan starttiden inom den kanalens fönster.</p>
+</section>
+
+<section>
+  <h3 id="second">Tre fönster för att lyssna på tre kanaler.</h3>
+  <p class="lede">GPS markerar starten av varje UTC-sekund. Go har en radio, så den lyssnar på kanalerna i tur och ordning under tre separata fönster. <%= link_to_page "radio", label: "Radioguiden", anchor: "second" %> förklarar vad den tar emot i varje fönster. Här handlar det om när den sänder. Alla tider nedan mäts från sekundens början.</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Fönster</th><th>Kanal</th><th>Lyssningsfönster</th><th>Tillåtna starttider för Gos sändningar</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Upplänk</th><td>869,525&nbsp;MHz</td><td>210 till 440&nbsp;ms</td><td>aldrig: markstationen sänder här och Go lyssnar bara</td></tr>
+        <tr><th>Fönster 1</th><td>868,2&nbsp;MHz, kanal A</td><td>450 till 820&nbsp;ms</td><td>positioner och Status från 450 till 810&nbsp;ms</td></tr>
+        <tr><th>Fönster 2</th><td>868,4&nbsp;MHz, kanal B</td><td>830 till 1200&nbsp;ms</td><td>positioner och Status från 830 till 990&nbsp;ms, anropssignal från 1000 till 1190&nbsp;ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/second" %>
+
+  <p class="lede">Fönster 2 sträcker sig 200&nbsp;ms in i nästa sekund för att ta emot FLARM-enheter som fortfarande sänder där. ADS-L:s direkta tidsfönster, reserverat för sändningar mellan luftfartyg, slutar vid 1000&nbsp;ms. Positioner måste vara klara före dess. En sändning ligger i etern i 4,64&nbsp;ms. Den senaste tillåtna starten lämnar utrymme för den bokade sändningstiden och 5&nbsp;ms marginal innan fönstret stänger. Bänkmätningar gav som värst 5,5&nbsp;ms från sändningskommandot till slutet av skuren, inom den marginalen.</p>
+  <p class="lede">Varje byte mellan fönster tar 10&nbsp;ms: 2&nbsp;ms fortsatt lyssning på den gamla kanalen för en sen skur, 5&nbsp;ms för frekvensbyte och sedan 3&nbsp;ms lyssning på den nya kanalen innan dess fönster öppnar. De 3&nbsp;ms ger också utrymme för att kontrollera kanalen före en sändning som lagts i fönstrets allra första ögonblick.</p>
+
+  <h3 id="channel">Kanalen växlar med jämna och udda sekunder.</h3>
+  <p class="lede">På marken och i luften sänder Go positioner på kanal A under jämna UTC-sekunder och på kanal B under udda. Ett Status-meddelande anger vad Go kan ta emot. Det använder den motsatta kanalen mot den en position skulle använda under samma sekund. Anropssignalen använder alltid kanal B, i slutet av fönster 2.</p>
+  <p class="lede">ADS-L kräver att två positioner i rad byter kanal, och samma sak för två Status-meddelanden i rad. Regeln med jämna och udda sekunder gör positionskanalen förutsägbar utifrån tiden ensam. En mottagare som bara lyssnar på en kanal kan ändå ta emot varannan schemalagd position. Vid start eller landning kan två positioner i rad hamna på samma kanal, men bara en gång vid övergången mellan mark och flygning. Det inträffar vid nästan varannan övergång: 45&nbsp;% av de start- och landningsfaser som ingår i testerna.</p>
+
+  <h3 id="cycle">Serienumret bestämmer starten på 20&nbsp;s-cykeln.</h3>
+  <p class="lede">Varje Go följer en cykel på 20&nbsp;s. Dess startpunkt, här kallad c, är en jämn sekund: dubbla sista decimalsiffran i serienumret, alltså <span class="mono">c = 2 &times; (serial mod 10)</span>. skyblip.eu tilldelar det numret vid <%= link_to "aktiveringen", briefing_activation_path %>. För exempelenheten <span class="mono">skyBlip Go 00012A</span> motsvarar det hexadecimala serienumret 298 decimalt. Den sista siffran är 8, så cykeln börjar vid sekund 16.</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Sista siffran i serienumret</th><th>Cykeln börjar vid</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>0</th><td>:00, :20 och :40</td></tr>
+        <tr><th>1</th><td>:02, :22 och :42</td></tr>
+        <tr><th>2</th><td>:04, :24 och :44</td></tr>
+        <tr><th>3</th><td>:06, :26 och :46</td></tr>
+        <tr><th>4</th><td>:08, :28 och :48</td></tr>
+        <tr><th>5</th><td>:10, :30 och :50</td></tr>
+        <tr><th>6</th><td>:12, :32 och :52</td></tr>
+        <tr><th>7</th><td>:14, :34 och :54</td></tr>
+        <tr><th>8</th><td>:16, :36 och :56</td></tr>
+        <tr><th>9</th><td>:18, :38 och :58</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede">skyblip.eu tilldelar serienummer i följd från 1 och sprider därmed på varandra följande enheter jämnt över de tio cykelstarterna. Varje enhet lägger sina sändningar på samma avstånd från sin egen startpunkt:</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Sekund</th><th>På marken</th><th>I luften</th><th>Kanal</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>c</th><td>position</td><td>position</td><td>A</td></tr>
+        <tr><th>c + 2</th><td>Status</td><td>position och Status</td><td>Status på B, position på A</td></tr>
+        <tr><th>c + 4</th><td>anropssignal</td><td>position och anropssignal</td><td>position på A, anropssignal på B med start under de första 190&nbsp;ms av c + 5</td></tr>
+        <tr><th>c + 9</th><td>position</td><td>position</td><td>B</td></tr>
+        <tr><th>c + 11</th><td>Status</td><td>position och Status</td><td>Status på A, position på B</td></tr>
+        <tr><th>c + 14</th><td>anropssignal</td><td>position och anropssignal</td><td>position på A, anropssignal på B med start under de första 190&nbsp;ms av c + 15</td></tr>
+        <tr><th>övriga</th><td>inget planerat</td><td>position</td><td>A under jämn sekund, B under udda</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/cycle" %>
+
+  <p class="lede">På marken lägger <span class="mono">skyBlip Go 00012A</span> sina positioner vid :05, :16, :25, :36, :45 och :56 varje minut. Dess Status-meddelanden ligger vid :07, :18, :27, :38, :47 och :58. Dess anropssignal ligger i början av :01, :11, :21, :31, :41 och :51. I luften lägger den en position varje sekund. Sekunderna för Status och anropssignal ändras inte vid start eller landning.</p>
+  <p class="lede">En fullständig genomsökning valde dessa förskjutningar för att uppfylla fyra regler:</p>
+  <ul class="points">
+    <li>Markpositioner sänds med 9 och sedan 11&nbsp;s mellanrum. Ett intervall på 10&nbsp;s skulle lägga två positioner i rad på samma kanal. Genomsnittet förblir en per 10&nbsp;s, skyBlips tolkning av ADS-L:s markintervall</li>
+    <li>Positioner och Status-meddelanden växlar var för sig mellan kanalerna. Varje kanal bär ett Status-meddelande var 20:e&nbsp;s. Anropssignalen sänds var 10:e&nbsp;s</li>
+    <li>Anropssignalen ligger i en jämn sekund, då positionen använder A och lämnar B ledig</li>
+    <li>Schemat håller sändningar från samma enhet på samma frekvens minst 100&nbsp;ms isär, med högst en per fönster</li>
+  </ul>
+  <p class="lede">Schemat fördelar också markpositioner och Status-meddelanden jämnt. Sett över de tio cykelstarterna innehåller varje kanals fönster under varje sekund en planerad sändning av endera slaget från en enhet på marken. Ett Status på A hamnar alltid i en udda sekund. Ett Status på B hamnar alltid i en jämn sekund. Det lämnar jämna A-fönster och udda B-fönster för markpositioner. Positioner som växlar mellan dessa fönster måste ligga ett udda antal sekunder isär. Därför ligger markpositioner 9 och sedan 11&nbsp;s isär i stället för exakt 10&nbsp;s. Positioner var 10:e&nbsp;s på växlande kanaler skulle lägga två marksändningar i en fjärdedel av fönstren och ingen alls i en annan fjärdedel. På ett trafikerat flygfält skulle de trånga fönstren få fler krockar.</p>
+  <p class="lede">Schemat använder alltid enhetens egen adress, även när meddelandena bär ett luftfartygs ICAO-adress. Att ange eller ta bort den adressen i luften ändrar varken tidpunkt eller kanal för en sändning.</p>
+
+  <h3 id="instant">Millisekunden dras på nytt varje sekund.</h3>
+  <p class="lede">Inom sitt fönster beräknar Go starttiden för en position utifrån sin adress och UTC-sekunden. Den här beräkningen, en hashfunktion, sprider starttiderna över de tillgängliga millisekunderna. Status- och anropssignalmeddelanden använder ytterligare varv av samma beräkning med eget resultat. Enheter som ligger på samma sekund behöver därför inte sända i samma ögonblick. Om deras skurar överlappar blir resultatet ett annat nästa sekund.</p>
+  <p class="lede">För en 5&nbsp;ms-skur utspridd över det 550&nbsp;ms långa direkta tidsfönstret ger starttider inom 5&nbsp;ms från varandra en grov krockrisk på 1,8&nbsp;% per granne inom räckvidd. Ny dragning varje sekund minskar risken för att samma par krockar om och om igen. Med en fast millisekund per enhet skulle två otursamma luftfartyg kunna överlappa varje sekund under hela flygningen.</p>
+  <p class="lede">En position kräver också en GPS-lösning som är yngre än 500&nbsp;ms när den sänds. Mottagaren räknar på hel- och halvsekund, så en position dragen mellan 490&nbsp;ms och ankomsten av halvsekundslösningen omkring 590&nbsp;ms saknar en tillåten lösning. Den väntar på den lösningen. Har dess dragna tidpunkt hunnit passera drar Go en ny över resten av fönstret utifrån adress och sekund, så att enheter med samma mottagare inte sänder samtidigt i samma ögonblick som lösningen anländer. Bara 868,2&nbsp;MHz påverkas, eftersom 868,4&nbsp;MHz öppnar vid 830&nbsp;ms. Ungefär en fjärdedel av positionerna på 868,2&nbsp;MHz flyttar in i 590 till 810&nbsp;ms, och den beräknade krockrisken på den kanalen ökar från ungefär 2,8&nbsp;% till ungefär 3,9&nbsp;% per granne. En position går förlorad bara om halvsekundslösningen anländer efter 810&nbsp;ms, fönstrets sista starttid. Våra <%= link_to_page "easa/ads-l/questions", label: "öppna frågor till EASA", anchor: "sb-q2" %> frågar om ADS-L är tänkt att kräva detta.</p>
+
+  <figure class="shot">
+    <%= screen_image_tag "radio-log.png", alt: "Radiologgen: under status för satellitpositionering, PPS-tidspuls och bakgrundsbrus visas en rad per mottagen eller sänd radioskur, nyast först, med tid på millisekunden när" %>
+    <figcaption>Radiologgen listar varje sändning med tid på millisekunden när</figcaption>
+  </figure>
+
+  <h3 id="listen">Go lyssnar på kanalen innan den sänder.</h3>
+  <p class="lede">ADS-L kräver lyssning före sändning, listen-before-talk. Det följer reglerna för hänsynsfull spektrumanvändning i ETSI EN 300 220-1. Före den planerade tidpunkten mäter Go mottagen effekt på kanalen i 200&nbsp;&micro;s. Den bildar medelvärdet av nio mätningar som effekt. Mätningen avslutas högst 2&nbsp;ms före sändning. Ligger effekten under tröskelvärdet sänder den. Vid eller över tröskelvärdet väntar den och lyssnar sedan igen. Väntetiden väljs slumpmässigt mellan 15 och 250&nbsp;ms i steg om 5&nbsp;ms. Varje steg motsvarar en bokad sändningslängd. Intervallet 15 till 250&nbsp;ms kommer från ADS-L 4 SRD-860 C.2. Go överväger bara väntetider som fortfarande ger en tillåten start inom fönstret. Om ingen väntetid på minst 15&nbsp;ms får plats ställs sändningen in. Väntetiden räknas från sändningens planerade tidpunkt. Adressen och den tidpunkten styr dragningen.</p>
+  <p class="lede">Tröskelvärdet kommer från standardens regel för en 200&nbsp;kHz-kanal, justerad för antennförstärkning. Vid radiokretsen räknas kanalen som upptagen från &minus;78&nbsp;dBm. Antennförstärkningen och förlusten i ledningen kommer från databladet och en marginal, inte från mätningar på en enhet.</p>
+  <p class="lede">En uppskjuten sändning stannar i sitt fönster och på sin kanal. För en position skapar Go meddelandet på nytt för den nya starttiden med den senaste GPS-lösningen. Förblir kanalen upptagen tills fönstret stänger går sändningen förlorad. På marken får Go, när 3&nbsp;s passerat sedan första upptagen-bedömningen, tvinga fram en sändning utan att lyssna, vilket ADS-L tillåter. Den håller sedan tyst i 2&nbsp;s efter avslutad skur. Den tvingar aldrig fram en sändning i luften, där tystnaden skulle kosta två positioner.</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Parameter i EN 300 220-1</th><th>Deklarerat</th><th>Standarden tillåter</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Minsta kanalmätning</th><td>200&nbsp;&micro;s</td><td>minst 160&nbsp;&micro;s</td></tr>
+        <tr><th>Största glapp mellan mätning och sändning</th><td>2&nbsp;ms</td><td>högst 5&nbsp;ms</td></tr>
+        <tr><th>Metod för att slumpa uppskov</th><td>en hash av adressen och sändningens planerade tidpunkt</td><td></td></tr>
+        <tr><th>Steglängd vid uppskov</th><td>5&nbsp;ms, en bokad sändningslängd</td><td>minst mätningens längd</td></tr>
+        <tr><th>Minsta och största uppskov</th><td>15 och 250&nbsp;ms</td><td></td></tr>
+        <tr><th>Längsta sändningstid</th><td>5&nbsp;ms</td><td>högst 1&nbsp;s</td></tr>
+        <tr><th>Minsta tystnad på samma frekvens</th><td>100&nbsp;ms</td><td>minst 100&nbsp;ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede">Att lyssna kan inte förhindra varje kollision. Det kan bara upptäcka en skur som redan pågår, och mäter kanalen vid Gos antenn, inte hos mottagaren. Ett annat luftfartyg kan höra två överlappande skurar även när sändarna inte hör varandra. Kontrollen gynnar också starkare signaler på nära håll framför avlägsna. Tidskonstruktionen bygger därför på en ny dragning varje sekund och gränsen på 1&nbsp;% sändningstid, snarare än enbart lyssning.</p>
+
+  <h3 id="retry">Go kan prova en missad sändning igen 2&nbsp;s senare.</h3>
+  <p class="lede">En sändning kan missa sin planerade sekund om GPS-lösningen är för gammal, kanalen förblir upptagen eller den tillåtna sändningstiden för timmen är slut. Ett nytt försök är möjligt 2&nbsp;s senare. Sekunden är då fortfarande jämn eller fortfarande udda, vilket håller sändningen på samma kanal. Om den kanalens fönster redan innehåller en av enhetens egna sändningar väntar försöket på nästa lediga sekund med samma paritet. Den får nya chanser varannan sekund tills den lyckas eller nästa meddelande av samma typ står på tur. Då ger Go upp det gamla och räknar missen. På marken kan en position som missats vid c provas igen vid c + 2, c + 4, c + 6 och c + 8. I luften görs inga nya försök för positioner: den nya positionen 2&nbsp;s senare använder ändå samma kanal.</p>
+
+  <h3 id="callsign">Anropssignalen går ut i slutet av fönster 2.</h3>
+  <p class="lede">ADS-L Issue 2 saknar fält för anropssignal. Go sänder sin anropssignal i OGN-Trackers format med start mellan 1000 och 1190&nbsp;ms på 868,4&nbsp;MHz. Det är slutet av fönster 2, utanför det direkta tidsfönster som är reserverat för ADS-L-meddelanden och där ADS-L idag inte sänder något. <%= link_to_page "easa/ads-l/callsign", label: "Frågan om anropssignal" %> förklarar det valet och vad som ändras när Issue 3 definierar ett fält.</p>
+  <p class="lede">OGN-Tracker ignorerar en anropssignal om den inte känner till något mål med den adressen. Positionen måste därför komma före anropssignalen. Med det normala schemat i luften är den positionen högst en sekund gammal. På marken sänds anropssignalen 4 eller 5&nbsp;s efter en position, i god tid innan en mottagare glömmer ett markmål mellan dess rapporter.</p>
+
+  <h3 id="budget">Go begränsar sändningen till 1&nbsp;% av varje timme.</h3>
+  <p class="lede">Go deklarerar en gräns på 1&nbsp;% sändningstid per timme i 868&nbsp;MHz-bandet. Den för sextio enminutersräknare och kontrollerar budgeten före varje skur. En position varje sekund plus ett Status och en anropssignal var 10:e&nbsp;s använder 6&nbsp;ms per sekund: 0,6&nbsp;% av tiden i luften eller 0,15&nbsp;% på marken. Det normala schemat kan inte tömma budgeten. Om ett fel ändå tömmer den blockerar Go sändning i stället för att fortsätta ta upp bandet.</p>
+
+  <h3 id="clock">GPS sätter klockan, och klockan styr radion.</h3>
+  <p class="lede">GPS-mottagaren skickar en puls per sekund, kallad PPS. Den utgör referensen för radiofönstren. För att sända behöver Go en aktiverad adress och en radio som svarar och lyssnar före sändning. GPS-mottagaren måste beräkna en position på varje hel- och halvsekund och skicka sina data i 115200 baud. Go behöver också en <%= link_to_page "gps", label: "stabiliserad GPS-fix", anchor: "settle" %>, giltig UTC-tid och en puls för den aktuella sekunden. Två GPS-positioner i sekunden håller varje sänd position under ADS-L:s åldersgräns på 500&nbsp;ms. Om ett krav brister slutar Go sända. Saknas en puls stoppas sändningen 1,2&nbsp;s efter den senaste pulsen. Radiofönstren fortsätter i 60&nbsp;s från den senaste pulsen, enbart för mottagning. Efter 10&nbsp;s utan att ett krav uppfylls visar varje sida <span class="mono">NO TX</span> och orsaken (<%= link_to_page "radar", label: "När Go inte sänder", anchor: "no-tx" %>).</p>
+  <p class="lede">GPS-mottagaren rapporterar UTC-sekunden i en datamening som anländer hundratals millisekunder efter pulsen. Medan Go väntar på den meningen har den fortfarande rapporten för föregående sekund. Att använda den för att tidsstämpla en mottagen skur skulle kunna ge fel sekund. Två Go-enheter blottlade felet på arbetsbänken: en skur stod som 42:52.954 hos sändaren och 42:53.956 hos mottagaren. Mottagna skurar dateras nu utifrån den UTC-sekund som öppnades av den senaste pulsen.</p>
+  <p class="lede">Programvarans serviceloop körs var 10:e&nbsp;ms, för långsamt för att själv öppna varje radiofönster i tid. Tidiga bänkmätningar visade att fönster 2 öppnade 3 till 6&nbsp;ms sent i median och upp till 120&nbsp;ms sent i värsta fall. Programvaran ger nu radion dess nästa fönster så snart det pågående börjar, med en absolut tidsgräns beräknad från pulsen. Radion kan då växla utan att vänta på ännu ett varv i loopen.</p>
+
+  <ul class="points">
+    <li>Serienumrets sista siffra bestämmer starten på 20&nbsp;s-cykeln</li>
+    <li>En jämn sekund lägger positionen på 868,2&nbsp;MHz, en udda på 868,4&nbsp;MHz</li>
+    <li>På marken schemalägger Go två positioner, två Status-meddelanden och två anropssignaler var 20:e&nbsp;s</li>
+    <li>I luften läggs en position till varje sekund utan att flytta schemat för Status eller anropssignal</li>
+    <li>Startmillisekunden i fönstret dras på nytt varje sekund</li>
+    <li>Den kontrollerar kanalen före normala sändningar och ger missade skurar en ny chans 2&nbsp;s senare, utom för positioner i luften</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

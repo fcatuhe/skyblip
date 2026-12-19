@@ -1,0 +1,74 @@
+---
+title: "Waarom skyBlip MIT kiest en hoe we AI-code toetsen"
+nav_title: MIT en codebeoordeling
+slug: blog/mit-licentie
+description: "Wat skyBlip leerde van SoftRF, waarom de MIT-licentie gesloten hergebruik toelaat en hoe we code controleren die met AI-agents is geschreven."
+published_on: "2026-11-27"
+parent: blog
+updated_on: "2026-11-27"
+card_screen: pages/skyblip-go/self-test.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 27 november 2026</p>
+  <h1>Waarom skyBlip MIT gebruikt en hoe we met AI geschreven code controleren</h1>
+  <p class="lede">Je mag de code van skyBlip gebruiken in een product dat je verkoopt, zonder je eigen broncode openbaar te maken. We kozen voor de MIT-licentie om meer vliegers te helpen elektronische zichtbaarheid te gebruiken, waarmee luchtvaartuigen zich voor elkaar zichtbaar maken. De tests en beoordelingen voor onze code zijn openbaar, ook voor werk dat met AI-agents is gedaan.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wat we leerden van SoftRF</h2>
+  <h3>We leerden van GPL-projecten en schreven onze eigen code.</h3>
+  <p><a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">R. van Twisk van GA/TAS Conspicuity</a> verwelkomde nog een manier om luchtvaartuigen zichtbaar te maken. Hij vroeg ook waarom onze README projecten bedankt onder de GNU General Public License (GPL) terwijl skyBlip MIT gebruikt. Zijn zorg was dat een samengesteld werk met GPL-code niet alleen onder MIT mag worden verspreid. Zou de GPL logischer zijn voor een project dat met AI is geschreven?</p>
+  <p>We hebben de firmware vanaf nul geschreven op het Zephyr-besturingssysteem en de MCUboot-bootloader in plaats van de Arduino-core en de Adafruit-bootloader. We wilden <%= link_to_page "blog/skyblip-softrf-stratux", label: "meer snelheid en een langere accuduur" %>. De README bedankt Paweł Jałocha voor de referentie-implementatie van het ADS-L-radioprotocol en de nrf52-ogn-tracker, Linar Yusupov voor SoftRF, Moshe Braner voor zijn SoftRF-fork en John McNelly van Pants for Birds voor <a href="https://github.com/PantsForBirds/adsbee">ADSBee</a>, een open-source ADS-B-ontvanger.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wat er meekomt</h2>
+  <h3>Het overzicht vermeldt wat uit andere projecten komt.</h3>
+  <p><a href="https://github.com/fcatuhe/skyblip/blob/main/NOTICE.md"><code>NOTICE.md</code></a> vermeldt werk van derden in de repository, in de gebouwde firmware en in de browsersimulator, met de bijbehorende licenties. Waar onze code de opzet van een ander project nauw volgt, vermelden we dat onder &ldquo;Followed in our own code.&rdquo; Daaronder vallen de opstartvolgorde van de LR2021-radio uit RadioLib en de instelling van de DRV2605 uit SensorLib, beide onder MIT.</p>
+  <p>De enige GPL-code in een firmware-image zijn de runtimebibliotheken van de GCC-compiler, <code>libstdc++</code> en <code>libgcc</code>. De GCC Runtime Library Exception laat toe dat de image onder onze gekozen voorwaarden wordt verspreid. Elke release levert <code>NOTICE.md</code> mee naast de firmware-images. Een <a href="https://github.com/fcatuhe/skyblip/blob/main/README.md#license">pull request draagt code bij onder MIT</a>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Waarom we voor MIT kozen</h2>
+  <h3>Gebruik het deel dat je nodig hebt in een open of gesloten product.</h3>
+  <p>Elektronische zichtbaarheid bereikt de meeste vliegers nog niet. Als iemand onze code gebruikt om er meer te bereiken, worden er meer luchtvaartuigen gezien. Dat kan vliegen veiliger maken, of het product nu wordt verkocht of gedeeld. De ADS-L-stack, de code die het protocol implementeert, bouwt en slaagt zelfstandig voor zijn conformiteitstests. Die tests gaan met elke kopie van de stack mee. François bood SoftRF de LR2021-radiodriver en de ADS-B-decoder voor de MeshTracker X1 aan.</p>
+  <p>De licentie geeft niet het recht om de naam of merken van skyBlip te gebruiken, die handelsmerken zijn van François Catuhe. Een fork mag zeggen dat hij compatibel is met of afgeleid is van skyBlip, maar mag de naam niet voor een eigen product gebruiken. Verspreid je een kopie, vraag dan <a href="https://github.com/fcatuhe/skyblip/blob/main/README.md#before-you-ship-a-copy">je eigen ADS-L-adresbereik</a> aan.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Hoe we de code controleren</h2>
+  <h3>Lees de test achter elke bewering en zie wie een wijziging beoordeelt.</h3>
+  <p>François werkt als director of solutions engineering. Een deel van zijn werk is engineers helpen hun vakmanschap te behouden nu AI-agents veranderen hoe ze werken. Hij noemt dit geen &ldquo;vibe coding&rdquo; meer omdat die term dat werk weglaat. Bij skyBlip zetten we agents eerst in om de kwaliteit van de code te verhogen. Snelheid komt daarna.</p>
+  <p>De firmware telt 3477 testgevallen die op een computer draaien in plaats van op het apparaat. Elke testnaam doet een concrete bewering. De testrun genereert <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior.md"><code>docs/behavior.md</code></a> met een link naar elke test. Onze geautomatiseerde controles melden elk verschil met het ingecheckte rapport.</p>
+  <p>Het <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-conformance.md">ADS-L-rapport voor release 0.8.1</a> loopt alle 80 clausulekoppen van ADS-L 4 SRD-860 Issue 2 langs en somt de testgevallen ertegenover op. Van die gevallen slagen er 210 en worden er 20 overgeslagen. Het rapport geeft de redenen: 8 gaan over proza, 2 over papierwerk, 8 zijn optioneel en 2 zijn ongemeten. We genereren het rapport rechtstreeks uit de testrun. Je kunt ook de controles voor <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsb-conformance.md">ADS-B (DO-260B)</a> en de <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/en300220.md">EN 300 220-radionorm</a> lezen.</p>
+  <p>Greptile <a href="https://github.com/fcatuhe/skyblip/pull/603">controleert pull requests op fouten</a>. We gebruiken de proefversie op elk pull request. De beheerder beoordeelt en merget elk pull request. Een dagelijkse beveiligingsreview controleert meldingen, draait scanners en gebruikt deepsec om wijzigingen na te lopen. Elke dag komt er één diepere controle bij, zoals testen hoe firmwareparsers omgaan met onverwachte invoer of een volledige deepsec-review uitvoeren.</p>
+  <p>François test op zijn eigen apparaten, op de werkbank en in de lucht. Je kunt de <a href="https://github.com/fcatuhe/skyblip/tree/main/docs/bench">stroommetingen op de werkbank</a> teruglezen.</p>
+  <p>Vind je skyBlip interessant, <a href="https://github.com/fcatuhe/skyblip">geef het dan een ster op GitHub</a>.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip">broncode</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/README.md">README</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/NOTICE.md"><code>NOTICE.md</code></a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior.md">gedragsindex</a> en <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-conformance.md">ADS-L-conformiteitsrapport</a>.
+      <span class="support">Vermeldingen, licenties en testresultaten.</span>
+    </li>
+    <li>
+      <strong>SoftRF_community</strong> &middot; <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">skyBlip: an open ADS-L platform with room for soaring</a>.
+      <span class="support">De vragen van R. van Twisk en het antwoord van François.</span>
+    </li>
+    <li>
+      <strong>SoftRF</strong> &middot; <a href="https://github.com/lyusupov/SoftRF">het project van Linar Yusupov</a> en <a href="https://github.com/moshe-braner/SoftRF">de fork van Moshe Braner</a>.
+      <span class="support">Twee van de projecten die de README bedankt.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

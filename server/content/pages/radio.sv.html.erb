@@ -1,0 +1,86 @@
+---
+title: "ADS-L- och FLARM-radio på 868 MHz"
+nav_title: Radio
+slug: radio
+description: "Så sänder skyBlip Go ADS-L och tar emot ADS-L och FLARM på 868 MHz. GPS styr tidsfönstren för lyssning, även för kommande markstationer."
+parent: guides
+share_image: radar
+updated_on: "2026-11-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Enheter inom räckvidd delar samma sekund.</h1>
+  <p class="lede">
+    Go har en radio och en antenn. Därför delar den in varje sekund i tidsfönster på samma sätt som varje annan enhet inom räckvidd.
+  </p>
+</section>
+
+<section>
+  <h3 id="second">Varje tidsfönster har sin kanal.</h3>
+  <p class="lede">
+    Varje tidsfönster använder en kanal, alltså en frekvens. GPS markerar början av varje sekund på mikrosekunden när. Varje skyBlip Go, varje skyPost och varje FLARM-enhet inom räckvidd följer samma indelning av sekunden.
+  </p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Tid från sekundens början</th><th>Kanal</th><th>Vad som finns på kanalen</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>0 till 200&nbsp;ms</th><td>868,400&nbsp;MHz</td><td>slutet av det tidsfönster som började vid 830&nbsp;ms i föregående sekund. FLARM-trafik sänder fortfarande här, så enheten fortsätter lyssna. Den sänder även sin anropssignal här var 10:e&nbsp;s</td></tr>
+        <tr><th>210 till 440&nbsp;ms</th><td>869,525&nbsp;MHz</td><td>upplänken från skyPost, alltså meddelanden som markstationen sänder: den ADS-B-trafik den tar emot och väderdata den har, i 200&nbsp;kbit/s. På den här kanalen lyssnar Go bara och sänder aldrig</td></tr>
+        <tr><th>450 till 820&nbsp;ms</th><td>868,200&nbsp;MHz</td><td>direkttrafik på den undre kanalen, ADS-L och FLARM tillsammans</td></tr>
+        <tr><th>830 till 1200&nbsp;ms</th><td>868,400&nbsp;MHz</td><td>samma sak på den övre kanalen, som fortsätter 200&nbsp;ms in i nästa sekund</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/second" %>
+
+  <p class="lede">
+    Att lyssna på båda 868-kanalerna är avgörande. ADS-L växlar kanal
+    mellan varje sändning. En FLARM-enhet sänder
+    på den undre kanalen under första halvan av sekunden och på den övre under den
+    andra halvan. En mottagare som stannade på en kanal skulle höra hälften av sina
+    grannar utan att veta vilken hälft.
+  </p>
+  <p class="lede">
+    På de två kanalerna tar Go emot både ADS-L och FLARM-formatet i samma tidsfönster. Båda systemen lägger ett 32-bitars signalmönster, ett synkord, före sina ramar. De två mönstren delar de första arton signalelementen, så kallade chips. Radion känner igen den gemensamma delen. Programvaran avgör sedan vilket system det är utifrån de chips som följer. Varje byte från ett tidsfönster till nästa tar
+    10&nbsp;ms: 2&nbsp;ms fortsatt lyssning på den gamla kanalen för en sen skur,
+    5&nbsp;ms för frekvensbyte och 3&nbsp;ms lyssning på den nya kanalen innan
+    dess trafik börjar. Samma 5&nbsp;ms frekvensbyte täcker växlingen mellan
+    de två banden, som skiljer sig i både modulering och frekvens:
+    100&nbsp;kbit/s Manchester FSK nedtill och 200&nbsp;kbit/s GMSK upptill.
+  </p>
+  <p class="lede">
+    Go sänder under en mindre del av sekunden än den lyssnar. Dess positioner och Status-meddelanden går ut mellan 450 och 1000&nbsp;ms efter sekundens början. Status-meddelanden anger vad Go kan ta emot. Positioner använder 868,2&nbsp;MHz under jämna UTC-sekunder och
+    868,4&nbsp;MHz under udda. De schemaläggs varje sekund i luften,
+    och med 9 respektive 11&nbsp;s mellanrum på marken. Status sänds två gånger per 20&nbsp;s-cykel,
+    på den motsatta kanalen mot den sekundens position. Anropssignalen
+    är undantaget: var 10:e&nbsp;s går den ut mellan 1000 och 1190&nbsp;ms
+    på 868,4&nbsp;MHz, i slutet av fönstret som faller in i nästa sekund.
+    Go sänder ADS-L-ramar. Det formatet har ännu inget fält för anropssignal. Därför sänder Go sin anropssignal i ett separat meddelande med OGN-Trackers format. Den tar emot FLARM-formatet men sänder det aldrig.
+    Markstationen sänder på 869,525&nbsp;MHz. Go lyssnar bara
+    där och sänder aldrig på den frekvensen. Den planerade sändningstiden
+    inom varje fönster beräknas från enhetens adress och den aktuella
+    sekunden, och räknas om varje sekund för att minska risken för upprepade krockar.
+    Före varje sändning lyssnar den på kanalen och väntar, om kanalen är upptagen,
+    innan den lyssnar igen inom samma fönster.
+    <%= link_to_page "timing", label: "När Go sänder" %> förklarar hur varje enhet väljer sekund och starttid för varje sändning.
+  </p>
+
+  <ul class="points">
+    <li>GPS synkroniserar fyra tidsfönster per sekund på mikrosekunden när</li>
+    <li>Enheten använder 868,200 och 868,400&nbsp;MHz i 375&nbsp;ms vardera</li>
+    <li>Den lyssnar efter markstationen på 869,525&nbsp;MHz i 235&nbsp;ms</li>
+    <li>Den avkodar ADS-L och FLARM-formatet i samma tidsfönster</li>
+    <li>Varje sändning varar omkring 5&nbsp;ms. En upptagen kanal kan fördröja den</li>
+    <li>Go får sända under 1&nbsp;% av varje timme. Den använder ungefär 0,6&nbsp;% i luften eller 0,15&nbsp;% på marken. Programvaran ser till att gränsen hålls</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

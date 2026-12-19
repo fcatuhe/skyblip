@@ -1,0 +1,99 @@
+---
+title: "ADS-L: wie ziet jou en welk verkeer zie je?"
+nav_title: Wie ziet ADS-L
+slug: blog/wie-ziet-ads-l
+description: "Luchtverkeersleiding, FLARM, een GTX 345, OGN-stations: wie ontvangt de ADS-L van een Go, en welk verkeer ontvangen een Go en Bravo per band?"
+published_on: "2026-11-02"
+parent: blog
+updated_on: "2026-12-07"
+card_screen: pages/skyblip-go/radio-log.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 2 november 2026</p>
+  <h1>ADS-L: wie ziet jou en welk verkeer zie je?</h1>
+  <p class="lede">Telkens wanneer we skyBlip aan vliegers tonen, komen drie vragen terug. Ziet de luchtverkeersleiding ADS-L op haar radar? Ziet mijn GTX&nbsp;345 een Go? Welke banden ontvangt skyBlip? Hier zijn de antwoorden, band voor band en ontvanger voor ontvanger.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Band voor band</h2>
+  <h3>Vier frequenties, vier families apparatuur.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr><th>Frequentie</th><th>Wie gebruikt haar</th><th>skyBlip</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>1090&nbsp;MHz</th><td>ADS-B-, Mode&nbsp;S- en Mode&nbsp;A/C-transponders, wereldwijd</td><td>Bravo ontvangt ADS-B en de hoogte van Mode&nbsp;S-transponders. Hij zendt niets uit.</td></tr>
+        <tr><th>978&nbsp;MHz</th><td>UAT, het ADS-B voor lichte vliegtuigen in de Verenigde Staten</td><td>Niet ontvangen. UAT is in Europa niet opengesteld.</td></tr>
+        <tr><th>868,2 en 868,4&nbsp;MHz</th><td>ADS-L, FLARM en OGN-trackers, in de gedeelde kortebereikband</td><td>De Go zendt ADS-L uit en ontvangt ADS-L en FLARM.</td></tr>
+        <tr><th>869,525&nbsp;MHz</th><td>ADS-L-uplink van grondstations, en PilotAware</td><td>De Go luistert naar de ADS-L-uplink. Hij ontvangt geen PilotAware.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>De Go ontvangt ook geen FANET, het schermvliegprotocol, en niet het eigen formaat van OGN-trackers. De Go zendt alleen ADS-L uit en Bravo zendt niets uit.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wie ziet een Go</h2>
+  <h3>ADS-L-ontvangers zien je. Luchtverkeersleiding en transponders niet.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr><th>Ontvanger</th><th>Ziet een Go?</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Een andere Go, of elk ADS-L-apparaat</th><td>Ja, rechtstreeks van luchtvaartuig naar luchtvaartuig, zonder netwerk.</td></tr>
+        <tr><th>Een FLARM-apparaat</th><td>Sommige. FLARM schrijft dat de meeste apparaten met één radio ADS-L slecht of helemaal niet ontvangen, omdat ze wisselen tussen FLARM en ADS-L. FLARM geeft voorrang aan FLARM.</td></tr>
+        <tr><th>Een OGN-grondstation</th><td>Ja, binnen bereik. Apps die OGN-gegevens gebruiken, zoals SafeSky of de OGN-kaarten, kunnen je dan tonen.</td></tr>
+        <tr><th>Een U-space-dienstverlener</th><td>Ja. Daarvoor is ADS-L geschreven: de specificatie maakt luchtvaartuigen &ldquo;elektronisch zichtbaar voor U-space-dienstverleners&rdquo;.</td></tr>
+        <tr><th>Radar van de luchtverkeersleiding</th><td>Nee. Radar leest transponders. Gebruik de transponder die jouw luchtruim vereist.</td></tr>
+        <tr><th>Een ADS-B In-transponder zoals een GTX&nbsp;345, of TCAS</th><td>Nee. Die luisteren uitsluitend op 1090&nbsp;MHz.</td></tr>
+        <tr><th>De SafeSky-app op zichzelf</th><td>Alleen via het netwerk, wanneer een grondstation je heeft gehoord.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>ADS-L maakt je niet zichtbaar voor een verkeersleider. Het laat nabije vliegers met een geschikte ontvanger en U-space-dienstverleners je positie ontvangen. Daarom hopen we ook dat FLARM-gebruikers ADS-L inschakelen: FLARM verkoopt ADS-L-uitzending als licentie voor PowerFLARM-apparaten en bouwt het standaard in op de nieuwe PowerFLARM Flex.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wat een Go ziet</h2>
+  <h3>ADS-L en FLARM rechtstreeks, ADS-B met een Bravo.</h3>
+  <ul>
+    <li><strong>ADS-L</strong> van elk apparaat dat het uitzendt.</li>
+    <li><strong>FLARM</strong>, zodat zweefvliegtuigen en sleepvliegtuigen op de radar verschijnen. De Go leest FLARM maar zendt het nooit uit, omdat FLARM uitzenden een licentie van FLARM vereist.</li>
+    <li><strong>ADS-B</strong> via een gekoppelde <%= link_to_page "skyblip-bravo", label: "Bravo" %>. Verkeersvliegtuigen, zakenjets, helikopters en lichte vliegtuigen met een ADS-B-transponder verschijnen al op tientallen zeemijlen.</li>
+    <li><strong>Mode&nbsp;S zonder ADS-B</strong>: Bravo detecteert deze transponders, maar ze zenden geen positie. De Go toont hun hoogte rechtsboven op de radar en bovenaan in Nearby, zonder alarm. Een compatibele navigatie-app krijgt de hoogte van één van deze toestellen tegelijk, zonder positie.</li>
+    <li><strong>Verkeer doorgestuurd vanaf de grond</strong>, waar een station de ADS-L-uplink uitzendt.</li>
+  </ul>
+  <p>Deze ontvangstsystemen kunnen geen luchtvaartuig tonen dat niets uitzendt. Dat is het grootste gat in elk systeem, en de reden waarom we de prijs om te zenden zo laag mogelijk houden.</p>
+  <%= render "shared/who_sees_you" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot;
+      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue 2, inleiding en Subpart C.
+      <span class="support">Het doel van ADS-L en de kanalen op de M-band en O-band.</span>
+    </li>
+    <li>
+      <strong>FLARM</strong> &middot;
+      <a href="https://www.flarm.com/en/general-aviation/electronic-conspicuity-and-ads-l/">ADS-L and FASST-CH</a>, geraadpleegd op 2 november 2026.
+      <span class="support">&ldquo;Ontvangst van ADS-L is meestal niet of slechts beperkt mogelijk&rdquo; op apparaten met één radio, en de apparaten beschikbaar met ADS-L.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "radio", label: "De radioseconde" %>.
+      <span class="support">Hoe de Go één radio deelt tussen ADS-L, FLARM en de gronduplink.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

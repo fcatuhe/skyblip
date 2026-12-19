@@ -1,0 +1,98 @@
+---
+title: "Eerste stappen met skyBlip Bravo: knop, led en vlucht"
+nav_title: "Bravo: eerste stappen"
+slug: bravo-eerste-stappen
+description: "Zet Bravo aan, lees de led af en zie ADS-B-verkeer in je navigatie-app of op de radar van Go."
+parent: guides
+share_image: bravo
+updated_on: "2026-12-08"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Bravo: één knop en een led.</h1>
+  <p class="lede">skyBlip Bravo waarschuwt je voor naderend ADS-B-verkeer. Het stuurt dat verkeer door naar je navigatie-app. Voor vliegverkeer ontvangt Bravo alleen: het zendt je eigen positie niet uit.</p>
+</section>
+
+<section>
+  <h2 class="kicker">In je hand</h2>
+
+  <div class="feature">
+    <div>
+      <h3 id="controls">Druk om te antwoorden, <span class="highlight">houd ingedrukt om uit te schakelen</span>.</h3>
+      <p>Bravo is een Seeed SenseCAP MeshTracker X1 met skyBlip-software. De ronde knop zit aan de bovenkant. De USB-C-poort zit op een korte zijkant. Er is geen scherm. De led boven de knop, een zoemer en een trilmotor laten weten wat er gebeurt.</p>
+    </div>
+    <%= render "shared/device", device: :bravo, id: "bravo-parts", label: "skyBlip Bravo op een Seeed SenseCAP MeshTracker X1, met de knop, de led net boven de knop en de USB-C-poort gemarkeerd", marks: { button: t("devices.button"), led: t("devices.led"), usb: t("devices.usb") }, caption: "De X1 met skyBlip Bravo. Foto Seeed Studio." %>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Handeling</th><th>Wat het doet</th></tr></thead>
+      <tbody>
+        <tr><th>Drukken vanuit uitgeschakelde stand</th><td>Schakelt in, met één groene puls die je voelt.</td></tr>
+        <tr><th>Drukken tijdens snel rood knipperen</th><td>Zet het alarm stil, ook op de gekoppelde Go zolang de verbinding actief blijft.</td></tr>
+        <tr><th>Drukken tijdens snel groen knipperen</th><td>Geeft toestemming voor de instellingswijziging of update die een telefoon of Briefing aanvraagt. Zonder druk verloopt het verzoek na 30 seconden.</td></tr>
+        <tr><th>Drukken tijdens snel blauw knipperen</th><td>Koppelt Bravo met de Go die daarom vraagt.</td></tr>
+        <tr><th>2&nbsp;s ingedrukt houden</th><td>Schakelt uit, met drie rode pulsen die je voelt.</td></tr>
+        <tr><th>Ingedrukt houden, USB-C aansluiten, vasthouden</th><td>Na ongeveer 3 seconden brandt de led boven de knop wit. De X1 verschijnt als USB-schijf met de naam X1 om skyBlip handmatig te installeren. Briefing vraagt dit alleen als het Bravo niet zelf kan herstarten.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Een druk die begint voordat een verzoek binnenkomt, beantwoordt niets. Ingedrukt houden beantwoordt nooit een verzoek. De browser die Bravo heeft geïnstalleerd, wijzigt instellingen, werkt bij en koppelt zonder dat je op de knop hoeft te drukken. Andere browsers vragen om een druk op de knop voor instellingen of updates, en kunnen niet koppelen.</p>
+
+  <div class="feature">
+    <div>
+      <h3 id="light">De kleur geeft de status, <span class="highlight">het ritme geeft het detail</span>.</h3>
+      <p>Blauw betekent dat er nog geen satellietpositie is. Groen betekent dat Bravo weet waar hij is.</p>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Led</th><th>Betekenis</th></tr></thead>
+      <tbody>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Eén groene puls, voelbaar</th><td>Net ingeschakeld.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Blauw, elke 3&nbsp;s</th><td>Nog geen positie.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Groen, elke 3&nbsp;s</th><td>Positie gevonden.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Beide kleuren, elke 1,5&nbsp;s</th><td>Een telefoon of Briefing is verbonden.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rood, snel knipperend</th><td>Verkeersalarm.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Groen, snel knipperend</th><td>Een verzoek wacht op jouw druk op de knop.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Blauw, snel knipperend</th><td>Een Go vraagt om te koppelen.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Twee knippers elke 3&nbsp;s</th><td>Een diagnose-opname staat op scherp. De kleur geeft nog steeds de positiestatus aan.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rood, elke 3&nbsp;s</th><td>Batterij bijna leeg.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rood, elke 600&nbsp;ms</th><td>Batterij kritiek laag. Als de batterij vol is, betekent dit knipperen dat een verkeersontvanger of de satellietontvanger niet reageert. Bravo start dan niet op.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Drie rode knippers elke 3&nbsp;s</th><td>In kabelmodus viel de USB-voeding op de grond weg. Bravo schakelt binnen vijf minuten uit, tenzij de voeding terugkeert.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Drie rode pulsen, voelbaar</th><td>Schakelt uit en dooft daarna.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Rood, continu</th><td>Uitgeschakeld en aan het opladen via USB. Dooft zodra de batterij vol is of de kabel los is.</td></tr>
+        <tr><th>Uit</th><td>Uitgeschakeld.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--white" aria-hidden="true"></span> Continu wit</th><td>De X1 verschijnt als USB-schijf om skyBlip te installeren.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="cable-mode">Schakel Bravo aan en uit <span class="highlight">met de hoofdschakelaar</span>.</h3>
+      <p>Laat Bravo aangesloten op de USB-aansluiting van het vliegtuig. Kies op de pagina van Bravo in <%= link_to "Briefing", briefing_root_path %> voor Kabel onder Voeding bij Instellingen, en sla op. Zodra de hoofdschakelaar aangaat, start Bravo met één groene puls die je voelt. De batterij laadt op zolang er USB-voeding is.</p>
+      <p>Valt de USB-voeding op de grond weg, dan draait Bravo door op zijn batterij en knippert de led drie keer rood elke 3&nbsp;s. Na vijf minuten schakelt Bravo uit met drie rode pulsen die je voelt. Keert de voeding eerder terug, dan hervat de led het gewone ritme. Als de USB-voeding in de vlucht wegvalt, schakelt Bravo niet uit. Hij wacht tot na de landing voordat het aftellen begint.</p>
+      <p>Met de knop zet je Bravo nog steeds aan en uit. Zet je Bravo uit met de knop terwijl er USB-voeding is, dan blijft hij uit en laadt hij op. Hij start pas weer wanneer de USB-voeding opnieuw inschakelt.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <h2 class="section-title">Voordat je vertrekt</h2>
+  <p>Zet Bravo buiten aan. Zodra de led groen knippert, weet Bravo zijn positie. Gebruik je Bravo los, verbind dan je <%= link_to_page "navigation-apps", label: "compatibele navigatie-app" %> via Bluetooth. Gebruik je Tango, controleer dan op de radar van Go of Bravo verbonden is. ADS-B-verkeer verschijnt dan op Go. Het toont de posities die uitgeruste luchtvaartuigen per radio uitzenden.</p>
+  <p>Verschijnt je eigen transponder als een ander vliegtuig, <%= link_to_page "install", label: "controleer dan op de grond zijn adres", anchor: "si-quelque-chose-bloque" %>.</p>
+</section>
+
+<section class="band">
+  <h2 class="section-title">Na de vlucht</h2>
+  <p>Houd de knop twee seconden ingedrukt om Bravo uit te schakelen. Om hem bij te werken, schakel je hem weer in, open je zijn pagina in <%= link_to "Briefing", briefing_root_path %> en kies je Firmware onder Apparaat. Volg de aanwijzingen op het scherm.</p>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

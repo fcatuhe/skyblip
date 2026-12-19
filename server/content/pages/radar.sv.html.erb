@@ -1,0 +1,210 @@
+---
+title: "Trafikradar och varningar för ADS-L och FLARM"
+nav_title: Radar
+slug: radar
+description: "Läs av radar, symboler och NEARBY-listan på skyBlip Go. Varningar gäller inom 3 km och 300 m. PLOT ALL visar även avlägsen trafik."
+parent: guides
+share_image: radar
+updated_on: "2026-12-07"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Läs av radarn, varningen och NEARBY-listan.</h1>
+  <p class="lede">
+    Radarn är den sida du låter skyBlip Go stå på. Här ser du hur du läser symbolerna, NEARBY-listan och varningen.
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad du ser i luften</h2>
+
+  <div class="feature">
+    <div>
+      <h3 id="heading-up">Du är i mitten, <span class="highlight">färdväg uppåt</span>.</h3>
+      <p>
+        Du är i mitten, med färdvägen uppåt. Bilden roterar så att din färdväg alltid pekar uppåt. Ett luftfartyg som visas uppe till höger ligger snett framåt till höger om nosen, utan någon huvudräkning. Övre delen av skärmen hålls fri för att visa trafik framför dig. Bara <span class="mono">NO TX</span> och orsaken till att sändningen stoppats kan visas där, i övre vänstra hörnet.
+      </p>
+      <p>
+        Varje symbols form visar luftfartygets höjd i förhållande till dig. En spets uppåt betyder över dig. En spets nedåt betyder under. En romb betyder på din höjd. Ett litet vinklat streck visar om luftfartyget stiger eller sjunker. Linjen från varje symbol slutar vid dess beräknade position om en minut.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radar.png", alt: "Radarsidan: tre luftfartyg ritade som symboler, ett över, ett under och ett på samma höjd som stiger, vart och ett med en linje som visar var det är om en minut, ditt eget luftfartygs streckade färdväg med en punkt för var och en av de två kommande minuterna, ringen på fyra nautiska mil, flygtiden och antalet hörda luftfartyg" %>
+      <figcaption>Radar</figcaption>
+    </figure>
+  </div>
+
+  <ul class="points">
+    <li>Färdväg uppåt, aldrig nord uppåt</li>
+    <li>Ring på 1, 2, 4 eller 8&nbsp;NM</li>
+    <li>Formen anger över, samma höjd eller under</li>
+    <li>En minuts färdväg framför varje luftfartyg</li>
+    <li>Antalet luftfartyg som hörs totalt</li>
+    <li>Flygtid för loggboken</li>
+  </ul>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="every-aircraft">Varje hört luftfartyg, <span class="highlight">oavsett avstånd</span>.</h3>
+      <p>
+        I skalenligt läge syns inte längre luftfartyg bortom skärmens kant. Med ringen på 4&nbsp;NM försvinner ett luftfartyg bortom ungefär sex nautiska mil. Sätter du
+        <span class="mono">PLOT</span> till <span class="mono">ALL</span> visas varje hört luftfartyg med position. Det är det första valet i <span class="mono">SETUP</span> och standard på en ny enhet. Ringen krymper för att ge plats åt ett band runt omkring. Ett luftfartyg bortom ringen visas på det bandet, i sin riktning, med samma form som inne i ringen.
+      </p>
+      <p>
+        Symbolen på bandet visar luftfartygets riktning, inte dess avstånd. Dess färdvägslinje förblir skalenlig. Den beräknas från luftfartygets verkliga position, men bara delen inne i ringen ritas ut. Ett luftfartyg som närmar sig snabbt från sex nautiska mil syns därför på bandet med en linje som redan sträcker sig in i ringen. Linjen slutar vid dess beräknade position om en minut.
+      </p>
+      <p>
+        Luftfartyg som ligger tätt ihop på bandet delar en symbol med en siffra bredvid. Symbolen för ett luftfartyg som utlöser varning har företräde. I övrigt visas symbolen för det luftfartyg som ligger närmast din höjd. Siffran täcker aldrig ett annat luftfartyg. En symbol bakom dig flyttas åt sidan så att skalmärkningen inte döljer den.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "far-all.png", alt: "Radarsidan med PLOT ALL: en mindre ring med två luftfartyg inuti, och på bandet runt omkring ett luftfartyg framför vars färdväg går in i ringen, en markering med siffran 3 för en grupp uppe till höger samt ett luftfartyg långt till vänster" %>
+      <figcaption>PLOT ALL</figcaption>
+    </figure>
+  </div>
+
+  <ul class="points">
+    <li>ALL, standard: varje luftfartyg med position</li>
+    <li>TO SCALE: bilden ritad i ringens skala</li>
+    <li>På bandet: riktning, form och varning</li>
+    <li>En minuts färdväg där den når in i ringen</li>
+    <li>Luftfartyg som samlas på bandet delar symbol och antal</li>
+    <li>Hörnet visar antalet hörda luftfartyg totalt</li>
+  </ul>
+
+  <p class="lede">
+    <%= link_to_page "displays", label: "Jämförelsen mellan båda lägena", anchor: "both-ways" %>
+    visar samma trafik i båda lägena, ett knapptryck ifrån varandra.
+  </p>
+
+  <h3 id="mode-s">Enbart Mode&nbsp;S, <span class="highlight">i hörnet</span>.</h3>
+  <p class="lede">En parkopplad Bravo hör också transpondrar som inte sänder någon position utan bara höjd: Mode&nbsp;S utan ADS-B. Go kan inte placera dem på radarn, så den visar upp till två av dem i övre högra hörnet bredvid ett inramat <span class="mono">S</span>, vart och ett med samma form som på radarn: över, på din höjd eller under dig. Bara luftfartyg inom 610&nbsp;m (2&nbsp;000&nbsp;ft) från din höjd visas, det närmast i höjd först, med ett antal som <span class="mono">+2</span> under för de övriga. Ett mål lämnar hörnet 30&nbsp;s efter att Bravo senast hörde det, eller så snart dess ADS-B placerar det på radarn.</p>
+  <p class="lede">Go skickar det luftfartyg som är närmast din höjd till en kompatibel navigeringsapp via Bluetooth, utan position. Dessa luftfartyg utlöser aldrig någon varning. De visas först när du ställt in ditt eget luftfartygs ADS-B-adress, så att din egen transponder hålls dold. <span class="mono">MODE S</span> i <span class="mono">SETUP</span> döljer dem bara på Gos skärm.</p>
+
+  <div class="feature">
+    <div>
+      <h3 id="alarm">En varning som visar <span class="highlight">vart du ska titta</span>.</h3>
+      <p>
+        När ett luftfartyg är inom 3&nbsp;km horisontellt och 300&nbsp;m vertikalt fylls dess symbol i svart. En fjärdedel av skärmen centrerad kring dess riktning blinkar svart en gång i sekunden. Du behöver inte läsa något: blinkningen fångar blicken i ögonvrån och visar åt vilket håll du ska titta. Vilken sida du än står på växlar Go tillbaka till radarn.
+      </p>
+      <p>
+        Den svarta sektorn fångar blicken. Symbolen ger dig den exakta riktningen. För ett luftfartyg 38&deg; från nosen centreras sektorn kring 38&deg;. Du tittar åt det hållet, i stället för bara &rdquo;framåt höger&rdquo; över en fjärdedel av himlen.
+      </p>
+      <p>
+        Det finns ingen högre varningsnivå, och det kommer aldrig att finnas någon. Att stiga eller
+        sjunka måste samordnas med det andra luftfartyget. Den här
+        enheten har ingen länk för det. Den visar dig vart du ska titta utan att tala om hur du ska manövrera.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= render "shared/alarm_screen" %>
+      <figcaption>Trafikvarning</figcaption>
+    </figure>
+  </div>
+
+  <ul class="points">
+    <li>3&nbsp;km runt dig, 300&nbsp;m över och under</li>
+    <li>En fjärdedel av skärmen, centrerad kring trafiken</li>
+    <li>En blinkning i sekunden</li>
+    <li>Summer, vibration och lysdiod varnar dig också</li>
+    <li>En tryckning på pekplattan tystar varningen</li>
+    <li>En uppmärksamhetsvarning, aldrig en manöverorder</li>
+  </ul>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>Längre bort än 3&nbsp;km utlöser ett luftfartyg ingen varning, inte ens på din höjd. Symbolen förblir ofylld och linjen visar om det närmar sig.</p>
+    </div>
+    <figure class="shot">
+      <%= content_image_tag "pages/ffa/radar-crossing.png", alt: "Radarsidan utan varning: ett luftfartyg klockan 11 på din höjd flyger sydväst och passerar med god marginal. Ett annat klockan 4 ligger under dig och stiger" %>
+      <figcaption>Ingen varning</figcaption>
+    </figure>
+  </div>
+
+  <h3 id="shapes">Sex former för relativ höjd, <span class="highlight">läsbara utan att pluggas in</span>.</h3>
+  <p class="lede">
+    En spets uppåt betyder trafik över dig. En spets nedåt betyder under. En romb betyder
+    trafik inom 60&nbsp;m från din höjd. En symbol i full storlek betyder att luftfartyget ligger inom höjdområdet på 300&nbsp;m
+    som varningen använder. En mindre symbol betyder att det ligger längre bort i höjdled. Det
+    ligger kvar i bilden utan att någonsin utlösa varningen. Det vinklade strecket visas från
+    2,5&nbsp;m/s stig- eller sjunkhastighet och pekar i den riktning trafiken rör sig.
+  </p>
+  <p class="lede">
+    Ringen betyder att ett luftfartyg inte sänder någon höjd. Den pekar varken uppåt eller nedåt, eftersom
+    dess höjd i förhållande till dig är okänd. Inom 3&nbsp;km fylls den
+    som vilken annan varning som helst, eftersom den kan ligga på din höjd.
+  </p>
+  <p class="lede">
+    Svart fyllning är reserverad för varningssymboler. Så länge ingen symbol är fylld rapporterar skärmen inte någon brådskande situation.
+  </p>
+
+  <%= render "shared/blips",
+        plain: "Normal",
+        alarm: "Varning",
+        climbing: "stiger",
+        steady: "planflykt",
+        sinking: "sjunker",
+        above: "Spets uppåt",
+        above_when: "över dig, upp till 300 m",
+        level: "Romb",
+        level_when: "inom 60 m från din höjd",
+        below: "Spets nedåt",
+        below_when: "under dig, ner till 300 m",
+        far_above: "Spets uppåt, mindre",
+        far_above_when: "över dig, mer än 300 m",
+        far_below: "Spets nedåt, mindre",
+        far_below_when: "under dig, mer än 300 m",
+        unknown: "Ring",
+        unknown_when: "ingen höjd sänds",
+        out_of_window: "utanför varningens höjdfönster" %>
+
+  <div class="feature">
+    <div>
+      <h3 id="nearby">NEARBY-listan, <span class="highlight">de på din höjd först</span>.</h3>
+      <p>
+        Radarn visar vart du ska titta. NEARBY-listan identifierar luftfartyg med känd position, ett per rad. Varje rad visar luftfartygets anropssignal, eller dess radioadress om det inte sänder någon anropssignal. Den visar också det horisontella avståndet mellan er och luftfartygets höjd i förhållande till dig. Två streck ersätter höjdskillnaden om luftfartyget inte sänder någon höjd. Radioadressen visas med mindre stil för att skilja den från en anropssignal.
+      </p>
+      <p>
+        Ovanför listan visar en rad status för Go och en annan för en parkopplad Bravo. Varje rad anger batteristatus, antalet satelliter som används för att beräkna positionen och antalet mottagna luftfartyg. När en enhet saknar position eller inte fungerar ersätter ett meddelande antalet satelliter och luftfartyg: <span class="mono">GPS OFF</span>,
+        <span class="mono">MOVE OUT</span>, <span class="mono">FINDS FIX</span>,
+        <span class="mono">NO LINK</span> eller <span class="mono">RX DOWN</span>. En Bravo som skickar vidare ADS-B behåller sina antal även utan egen position, eftersom dess trafik placeras utifrån Gos position. Radarns övre högra hörn visar samma ord som raden för Bravo.
+      </p>
+      <p>
+        Luftfartyg som utlöser varning kommer först, följt av dem inom 300&nbsp;m
+        (ungefär 1&nbsp;000&nbsp;ft) från din höjd och sedan resten. Inom varje grupp sorteras luftfartygen efter horisontellt avstånd, närmast först. Ett trafikflygplan rakt ovanför dig har kort horisontellt avstånd men hamnar efter ett segelflygplan på din höjd.
+      </p>
+      <p>
+        Bokstaven i början av raden visar varifrån uppgiften kommer.
+        <span class="mono">L</span> för ett ADS-L-meddelande mottaget direkt,
+        <span class="mono">F</span> för FLARM-kompatibel trafik,
+        <span class="mono">U</span> för ett luftfartyg vidarebefordrat av en markstation,
+        <span class="mono">B</span> för ADS-B mottaget av en parkopplad Bravo, <span class="mono">S</span> för en Mode&nbsp;S-transponder hörd av en parkopplad Bravo, utan position. Upp till två <span class="mono">S</span>-rader ligger högst upp i listan, med två streck i stället för avståndet, ovanför en streckad linje.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "nearby.png", alt: "NEARBY-sidan: en rad för Go med 92 % batteri, 9 satelliter och 5 mottagna luftfartyg, följt av fem luftfartyg med dem på din höjd först, vart och ett med en bokstav för källan, anropssignal eller radioadress i mindre stil, horisontellt avstånd och relativ höjd" %>
+      <figcaption>NEARBY</figcaption>
+    </figure>
+  </div>
+  <div class="feature">
+    <div>
+      <h3 id="no-tx">När Go slutar sända <span class="highlight">fortsätter den varna dig</span>.</h3>
+      <p>
+        När Go slutar sända din position fortsätter den ta emot trafik och varna dig. Den fortsätter också mata din navigeringsapp och spela in din flygning. Efter 10&nbsp;s utan att ett sändningskrav uppfylls visar varje sida <span class="mono">NO TX</span> ovanför ett orsaksord, vitt på svart i övre vänstra hörnet. <span class="mono">RADIO</span> betyder att radion inte svarar eller inte lyssnar före sändning. <span class="mono">GNSS</span> betyder att GPS-mottagaren inte beräknar positioner två gånger i sekunden, på hel- och halvsekund. <span class="mono">PPS</span> betyder att ingen puls kommit från GPS-mottagaren för den aktuella sekunden. <span class="mono">HELD</span> betyder att alla andra krav är uppfyllda, men Go har hållit inne positionerna i mer än 5&nbsp;s eftersom ingen kunnat sändas enligt ADS-L:s regler. Den fortsätter försöka och sänder nästa så snart det går. Om flera krav faller visar Go det första i den ordningen. En saknad position eller UTC-tid visar aldrig markeringen, eftersom radarn redan visar <span class="mono">NO FIX</span> och mottagarens förlopp. På sidan med sex instrument visas bara <span class="mono">NO TX</span>, och Bravo-hörnet bara <span class="mono">BRAVO</span>, så att fart och höjd under dem förblir läsbara.
+      </p>
+      <p>
+        Sändningen stoppas så snart ett krav inte uppfylls och återupptas av sig själv när alla krav gäller igen. Vid <span class="mono">HELD</span> fortsätter Go i stället försöka, och statusmeddelandet går ändå ut. Markeringen ligger kvar tills alla krav varit uppfyllda i 10&nbsp;s. Den kan därför synas kort efter att sändningen återupptagits. Den visas inte över menyer eller frågor. I luften vibrerar Go en gång när markeringen dyker upp, eller vid start om den redan visas. Innan Go fått sin första GPS-position visar radarn mottagarens förlopp i stället. Radiofel kontrolleras redan från start. Självtestet markerar den del som hindrar sändning med <span class="mono">NO TX</span>. Trafikraden på statussidan visar <span class="mono">TX OFF</span> och orsaken utan att vänta i 10&nbsp;s. <%= link_to "Briefing", briefing_root_path %> visar samma orsak som hörnmarkeringen när enheten är ansluten.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "no-tx.png", alt: "Radarsidan med NO TX ovanför PPS i övre vänstra hörnet, vitt på svart, 15 sekunder efter GPS-mottagarens senaste puls. Trafiken syns fortfarande." %>
+      <figcaption>15&nbsp;s efter den senaste GPS-pulsen: tar emot, sänder inte</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

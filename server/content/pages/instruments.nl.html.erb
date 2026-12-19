@@ -1,0 +1,46 @@
+---
+title: "GPS-instrumenten en de G-meter van de Go+"
+nav_title: Instrumenten
+slug: instrumenten
+description: "Zes wijzers tonen GPS- en barometerwaarden. De Go+ heeft een G-meter die pieken van de vlucht bewaart. Dit zijn geen gecertificeerde vlieginstrumenten."
+parent: guides
+share_image: radar
+updated_on: "2026-11-29"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Lees de zes instrumenten en de G-meter van de Go+</h1>
+  <p class="lede">Zes wijzers tonen GPS- en barometerwaarden, gewoon voor de lol. De Go+ voegt een G-meter toe.</p>
+</section>
+
+<section>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="six-pack">Zes wijzers en <span class="highlight">een vliegniveau</span>.</h3>
+      <p>Grondsnelheid, kunstmatige horizon, hoogtemeter, bochtaanwijzer, grondkoers en stijg- en daalsnelheid: een speelse manier om de GPS- en barometerwaarden te tonen. Boven de horizon toont FL de drukhoogte bij de standaardinstelling, ook zonder GPS. Streepjes betekenen dat er geen barometerwaarde is. ALT FT toont de GPS-hoogte boven gemiddeld zeeniveau. TRK TRUE toont de GPS-grondkoers ten opzichte van het ware noorden, niet de voorliggende koers. Het accuniveau staat op de eerste regel van de pagina NEARBY en bij een lage lading ook op de radar.</p>
+      <p>Dit zijn geen vlieginstrumenten. De horizon toont de dwarshelling die nodig zou zijn voor een gecoördineerde bocht bij die snelheid. Niets in het apparaat meet de dwarshelling. Niets hiervan is gecertificeerd. Dit is geen kunstmatige horizon voor het vliegen in wolken.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "sixpack.png", alt: "De pagina met zes instrumenten: grondsnelheid, horizon met FL erboven (037 in grote cijfers, 50 in kleine cijfers), GPS-hoogtemeter, bochtaanwijzer met kogel, ware grondkoers en stijg- en daalsnelheid" %>
+      <figcaption>Zes instrumenten</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="g-meter">Belastingen <span class="highlight">gemeten tijdens de vlucht</span>.</h3>
+      <p>De vierde pagina toont de G-meter van de Go+: metingen van de versnellingsmeter zonder interpretatie. De markering toont de huidige belasting op de vleugel. Het kader eromheen toont de hoogste en laagste belastingen tijdens de vlucht en de grootste zijdelingse belastingen naar links en rechts.</p>
+      <p>De piekwaarden gelden voor deze vlucht. Ze worden op nul gezet zodra de vluchttimer start. Voorwaartse en achterwaartse belastingen hebben een eigen balk, omdat remmen en een harde landing geen vleugelbelasting zijn.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "gmeter.png", alt: "De G-meterpagina: een markering toont de verticale en zijdelingse belasting in een grafiek, met een kader eromheen voor de pieken van deze vlucht, een balk voor voor- en achterwaartse belasting ernaast en drie rijen met cijfers in tienden van een g" %>
+      <figcaption>G-meter</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

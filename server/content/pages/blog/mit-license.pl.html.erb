@@ -1,0 +1,74 @@
+---
+title: "Czemu skyBlip ma licencję MIT i jak sprawdzamy kod AI"
+nav_title: MIT i przegląd kodu
+slug: blog/licencja-mit
+description: "Czego skyBlip nauczyło się z SoftRF, dlaczego licencja MIT pozwala na użycie w komercyjnych produktach i jak sprawdzamy kod pisany z AI."
+published_on: "2026-11-27"
+parent: blog
+updated_on: "2026-11-27"
+card_screen: pages/skyblip-go/self-test.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 27 listopada 2026</p>
+  <h1>Dlaczego skyBlip używa licencji MIT i jak sprawdzamy kod pisany z AI</h1>
+  <p class="lede">Możesz użyć kodu skyBlip w sprzedawanym przez siebie produkcie bez otwierania własnych źródeł. Wybraliśmy licencję MIT, aby więcej pilotów korzystało z widzialności elektronicznej, która sprawia, że statki powietrzne widzą się nawzajem. Testy i przeglądy naszego kodu są jawne, łącznie z pracą wykonaną przy pomocy agentów AI.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Czego nauczyliśmy się z SoftRF</h2>
+  <h3>Uczyliśmy się z projektów na GPL i napisaliśmy własny kod.</h3>
+  <p><a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">R. van Twisk z GA/TAS Conspicuity</a> z zadowoleniem przyjął kolejny sposób na zwiększenie widzialności statków powietrznych. Zapytał też, dlaczego nasze README dziękuje projektom na licencji GNU General Public License (GPL), skoro skyBlip używa MIT. Obawiał się, że dzieło łączone zawierające kod GPL nie może być wydawane wyłącznie na MIT. Czy GPL nie miałoby większego sensu w projekcie pisanym z AI?</p>
+  <p>Napisaliśmy oprogramowanie układowe od zera na systemie operacyjnym Zephyr i bootloaderze MCUboot zamiast rdzenia Arduino i bootloadera Adafruit. Chcieliśmy <%= link_to_page "blog/skyblip-softrf-stratux", label: "większej szybkości i dłuższego czasu pracy na baterii" %>. README dziękuje Pawłowi Jałosze za referencyjną implementację protokołu radiowego ADS-L oraz nrf52-ogn-tracker, Linarowi Yusupovowi za SoftRF, Moshe Branerowi za jego rozgałęzienie SoftRF oraz Johnowi McNelly&rsquo;emu z Pants for Birds za <a href="https://github.com/PantsForBirds/adsbee">ADSBee</a>, otwarty odbiornik ADS-B.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Co wchodzi do wydania</h2>
+  <h3>Plik NOTICE wymienia wszystko, co pochodzi z innych projektów.</h3>
+  <p><a href="https://github.com/fcatuhe/skyblip/blob/main/NOTICE.md"><code>NOTICE.md</code></a> wymienia kod osób trzecich w repozytorium, w zbudowanym oprogramowaniu układowym i w symulatorze w przeglądarce, wraz z jego licencjami. Tam, gdzie nasz kod wiernie podąża za logiką innego projektu, umieszczamy go w sekcji &bdquo;Followed in our own code&rdquo;. Obejmuje to kolejność uruchamiania radia LR2021 z RadioLib oraz konfigurację DRV2605 z SensorLib, oba na licencji MIT.</p>
+  <p>Jedynym kodem GPL w obrazie oprogramowania układowego są biblioteki uruchomieniowe kompilatora GCC: <code>libstdc++</code> i <code>libgcc</code>. Wyjątek GCC Runtime Library Exception pozwala wydać obraz na wybranych przez nas warunkach. Każde wydanie zawiera plik <code>NOTICE.md</code> obok obrazów oprogramowania. Każdy <a href="https://github.com/fcatuhe/skyblip/blob/main/README.md#license">pull request przekazuje kod na licencji MIT</a>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Dlaczego wybraliśmy MIT</h2>
+  <h3>Użyj potrzebnej części w otwartym albo zamkniętym produkcie.</h3>
+  <p>Widzialność elektroniczna wciąż nie dotarła do większości pilotów. Jeśli ktoś wykorzysta nasz kod, by dotrzeć do większej ich liczby, więcej statków powietrznych stanie się widocznych. To może uczynić latanie bezpieczniejszym, niezależnie od tego, czy produkt jest sprzedawany, czy udostępniany za darmo. Stos ADS-L, czyli kod implementujący protokół, kompiluje się i przechodzi testy zgodności samodzielnie. Te testy idą razem z każdą kopią stosu. François zaproponował SoftRF sterownik radia LR2021 oraz dekoder ADS-B dla MeshTracker X1.</p>
+  <p>Licencja nie przyznaje prawa do używania nazwy ani znaków skyBlip, które są znakami towarowymi François Catuhe. Fork może informować, że jest zgodny ze skyBlip lub z niego wywiedziony, ale nie może używać tej nazwy dla własnego produktu. Jeśli wypuszczasz własną wersję, wystąp o <a href="https://github.com/fcatuhe/skyblip/blob/main/README.md#before-you-ship-a-copy">własny zakres adresów ADS-L</a>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Jak sprawdzamy kod</h2>
+  <h3>Przeczytaj test stojący za każdym stwierdzeniem i zobacz, kto przegląda zmiany.</h3>
+  <p>François pracuje jako dyrektor ds. inżynierii rozwiązań. Częścią jego pracy jest pomaganie inżynierom w utrzymaniu rzemiosła, gdy agenci AI zmieniają sposób ich pracy. Nie nazywa tego już &bdquo;vibe codingiem&rdquo;, bo to określenie pomija właśnie tę rzemieślniczą pracę. W skyBlip używamy agentów w pierwszej kolejności do podnoszenia jakości kodu. Szybkość przychodzi potem.</p>
+  <p>Oprogramowanie układowe ma 3477 przypadków testowych uruchamianych na komputerze zamiast na urządzeniu. Nazwa każdego testu wyraża konkretne twierdzenie. Uruchomienie testów generuje plik <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior.md"><code>docs/behavior.md</code></a> z linkiem do każdego testu. Nasze automatyczne kontrole wychwytują rozbieżności względem zatwierdzonego raportu.</p>
+  <p><a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-conformance.md">Raport ADS-L dla wydania 0.8.1</a> przechodzi przez wszystkie 80 nagłówków punktów w ADS-L 4 SRD-860 Issue 2 i wypisuje przypadki testowe dla każdego z nich. Z tych przypadków 210 przechodzi, a 20 pominięto. Raport podaje przyczyny: 8 dotyczy tekstu opisowego, 2 dokumentacji, 8 jest opcjonalnych, a 2 nie zostały jeszcze zmierzone. Raport generujemy wprost z uruchomienia testów. Możesz też przeczytać raporty dla <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsb-conformance.md">ADS-B (DO-260B)</a> i <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/en300220.md">normy radiowej EN 300 220</a>.</p>
+  <p>Greptile <a href="https://github.com/fcatuhe/skyblip/pull/603">sprawdza pull requesty pod kątem błędów</a>. Korzystamy z jego wersji próbnej przy każdym pull requeście. Opiekun projektu przegląda i scala każdy pull request. Codzienny przegląd bezpieczeństwa sprawdza alerty, uruchamia skanery i używa narzędzia deepsec do analizy zmian. Każdego dnia dodaje jedną głębszą kontrolę, taką jak sprawdzanie odporności parserów oprogramowania na nieoczekiwane dane lub pełny audyt deepsec.</p>
+  <p>François testuje kod na własnych urządzeniach, na stole pomiarowym i w locie. Możesz przeczytać <a href="https://github.com/fcatuhe/skyblip/tree/main/docs/bench">raporty z testów zasilania na stole</a>.</p>
+  <p>Jeśli skyBlip wydaje Ci się ciekawe, <a href="https://github.com/fcatuhe/skyblip">zostaw gwiazdkę na GitHubie</a>.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip">kod źródłowy</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/README.md">README</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/NOTICE.md"><code>NOTICE.md</code></a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior.md">indeks zachowań</a> oraz <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/adsl-conformance.md">raport zgodności ADS-L</a>.
+      <span class="support">Podziękowania, licencjonowanie i wyniki testów.</span>
+    </li>
+    <li>
+      <strong>SoftRF_community</strong> &middot; <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">skyBlip: an open ADS-L platform with room for soaring</a>.
+      <span class="support">Pytania R. van Twiska i odpowiedź François.</span>
+    </li>
+    <li>
+      <strong>SoftRF</strong> &middot; <a href="https://github.com/lyusupov/SoftRF">projekt Linara Yusupova</a> i <a href="https://github.com/moshe-braner/SoftRF">fork Moshe Branera</a>.
+      <span class="support">Dwa z projektów wymienionych w podziękowaniach README.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,160 @@
+---
+title: "Wanneer skyBlip Go zendt, seconde voor seconde"
+nav_title: Zendtijd
+slug: zendtijd
+description: "Wanneer skyBlip Go zendt: vensters per seconde, een 20 s-cyclus per serienummer, nieuwe starttijd elke seconde, luisteren voor zenden en herhalen."
+parent: guides
+share_image: radar
+updated_on: "2026-11-25"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Elke uitzending heeft zijn seconde, zijn kanaal en zijn milliseconde.</h1>
+  <p class="lede">skyBlip Go kiest in drie stappen wanneer hij zendt. Zijn serienummer bepaalt de zendseconden. Of de seconde even of oneven is bepaalt het kanaal. Een berekening die elke seconde opnieuw wordt gedaan bepaalt vervolgens de starttijd binnen het venster van dat kanaal.</p>
+</section>
+
+<section>
+  <h3 id="second">Drie vensters om op drie kanalen te luisteren.</h3>
+  <p class="lede">GPS markeert het begin van elke UTC-seconde. De Go heeft één radio en luistert dus om de beurt op de kanalen, in drie afzonderlijke vensters. <%= link_to_page "radio", label: "De radiogids", anchor: "second" %> legt uit wat hij in elk venster ontvangt. Hier gaat het erom wanneer hij zendt. Alle tijden hieronder zijn gemeten vanaf het begin van de seconde.</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Venster</th><th>Kanaal</th><th>Luistervenster</th><th>Toegestane starttijden voor uitzendingen van de Go</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Uplink</th><td>869,525&nbsp;MHz</td><td>210 tot 440&nbsp;ms</td><td>nooit: het grondstation zendt hier en de Go luistert alleen</td></tr>
+        <tr><th>Venster 1</th><td>868,2&nbsp;MHz, kanaal A</td><td>450 tot 820&nbsp;ms</td><td>posities en Status van 450 tot 810&nbsp;ms</td></tr>
+        <tr><th>Venster 2</th><td>868,4&nbsp;MHz, kanaal B</td><td>830 tot 1200&nbsp;ms</td><td>posities en Status van 830 tot 990&nbsp;ms, roepnaam van 1000 tot 1190&nbsp;ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/second" %>
+
+  <p class="lede">Venster 2 loopt 200&nbsp;ms door in de volgende seconde om apparaten van de FLARM-generatie te ontvangen die daar nog uitzenden. Het directe tijdslot van ADS-L, gereserveerd voor uitzendingen tussen luchtvaartuigen, eindigt op 1000&nbsp;ms. Posities moeten tegen die tijd klaar zijn. Een uitzending duurt 4,64&nbsp;ms in de lucht. De laatst toegestane starttijd laat ruimte voor die geboekte zendtijd plus 5&nbsp;ms marge voordat het venster sluit. Metingen op de werkbank gaven een slechtste geval van 5,5&nbsp;ms van zendopdracht tot einde van de uitzending, ruim binnen die marge.</p>
+  <p class="lede">Elke overgang tussen vensters duurt 10&nbsp;ms: 2&nbsp;ms nog luisteren op het oude kanaal voor een late uitzending, 5&nbsp;ms om opnieuw af te stemmen en daarna 3&nbsp;ms luisteren op het nieuwe kanaal voordat het venster opent. Die 3&nbsp;ms bieden ook ruimte om het kanaal te controleren vóór een uitzending die direct aan het begin van het venster is gepland.</p>
+
+  <h3 id="channel">Het kanaal wisselt tussen even en oneven seconden.</h3>
+  <p class="lede">Zowel aan de grond als in de lucht zendt de Go posities uit op kanaal A in even UTC-seconden en op kanaal B in oneven seconden. Een Statusbericht meldt wat de Go kan ontvangen. Het gebruikt het tegenovergestelde kanaal van het kanaal dat een positie in die seconde zou gebruiken. De roepnaam gebruikt altijd kanaal B, aan het eind van venster 2.</p>
+  <p class="lede">ADS-L vereist dat opeenvolgende posities van kanaal wisselen, en opeenvolgende Statusberichten ook. Door de even-of-onevenregel is het positiekanaal al uit de tijd alleen te voorspellen. Een ontvanger die op maar één kanaal luistert kan nog steeds om de andere geplande positie ontvangen. Bij de start of landing kunnen twee opeenvolgende posities hetzelfde kanaal gebruiken, maar slechts eenmaal bij de overgang tussen grond en vlucht. Dat gebeurt bij bijna één op de twee overgangen: 45&nbsp;% van de start- en landingsfasen in de tests.</p>
+
+  <h3 id="cycle">Het serienummer bepaalt het begin van de cyclus van 20&nbsp;s.</h3>
+  <p class="lede">Elke Go volgt een cyclus van 20&nbsp;s. Het begin ervan, hier c genoemd, is een even seconde: tweemaal het laatste decimale cijfer van het serienummer, oftewel <span class="mono">c = 2 &times; (serial mod 10)</span>. skyblip.eu kent dat nummer toe bij <%= link_to "activering", briefing_activation_path %>. Voor het voorbeeldapparaat <span class="mono">skyBlip Go 00012A</span> is het hexadecimale serienummer 298 in decimaal. Het laatste cijfer is 8, dus zijn cyclus begint bij seconde 16.</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Laatste cijfer van het serienummer</th><th>De cyclus begint op</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>0</th><td>:00, :20 en :40</td></tr>
+        <tr><th>1</th><td>:02, :22 en :42</td></tr>
+        <tr><th>2</th><td>:04, :24 en :44</td></tr>
+        <tr><th>3</th><td>:06, :26 en :46</td></tr>
+        <tr><th>4</th><td>:08, :28 en :48</td></tr>
+        <tr><th>5</th><td>:10, :30 en :50</td></tr>
+        <tr><th>6</th><td>:12, :32 en :52</td></tr>
+        <tr><th>7</th><td>:14, :34 en :54</td></tr>
+        <tr><th>8</th><td>:16, :36 en :56</td></tr>
+        <tr><th>9</th><td>:18, :38 en :58</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede">skyblip.eu kent serienummers op volgorde vanaf 1 toe en spreidt opeenvolgende apparaten zo gelijkmatig over de tien cyclustarts. Elk apparaat plant zijn uitzendingen op dezelfde verschuivingen vanaf zijn eigen start:</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Seconde</th><th>Aan de grond</th><th>In de lucht</th><th>Kanaal</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>c</th><td>positie</td><td>positie</td><td>A</td></tr>
+        <tr><th>c + 2</th><td>Status</td><td>positie en Status</td><td>Status op B, positie op A</td></tr>
+        <tr><th>c + 4</th><td>roepnaam</td><td>positie en roepnaam</td><td>positie op A, roepnaam op B met start in de eerste 190&nbsp;ms van c + 5</td></tr>
+        <tr><th>c + 9</th><td>positie</td><td>positie</td><td>B</td></tr>
+        <tr><th>c + 11</th><td>Status</td><td>positie en Status</td><td>Status op A, positie op B</td></tr>
+        <tr><th>c + 14</th><td>roepnaam</td><td>positie en roepnaam</td><td>positie op A, roepnaam op B met start in de eerste 190&nbsp;ms van c + 15</td></tr>
+        <tr><th>elke andere</th><td>niets gepland</td><td>positie</td><td>A in een even seconde, B in een oneven seconde</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/cycle" %>
+
+  <p class="lede">Aan de grond plant <span class="mono">skyBlip Go 00012A</span> elke minuut posities op :05, :16, :25, :36, :45 en :56. Zijn Statusberichten staan gepland op :07, :18, :27, :38, :47 en :58. Zijn roepnaam staat gepland aan het begin van :01, :11, :21, :31, :41 en :51. In de lucht plant hij elke seconde een positie. De seconden voor Statusberichten en roepnaam veranderen niet bij start of landing.</p>
+  <p class="lede">Een volledige zoektocht koos deze verschuivingen om aan vier regels te voldoen:</p>
+  <ul class="points">
+    <li>Grondposities liggen om en om 9 en 11&nbsp;s uit elkaar. Een tussenpoos van 10&nbsp;s zou opeenvolgende posities op hetzelfde kanaal zetten. Het gemiddelde blijft één per 10&nbsp;s, de uitleg van skyBlip van de ADS-L-grondfrequentie</li>
+    <li>Posities en Statusberichten wisselen elk van kanaal. Elk kanaal draagt elke 20&nbsp;s een Statusbericht. De roepnaam gaat elke 10&nbsp;s uit</li>
+    <li>De roepnaam staat gepland in een even seconde, wanneer de positie A gebruikt en B vrij laat</li>
+    <li>Het schema houdt uitzendingen van hetzelfde apparaat op dezelfde frequentie minstens 100&nbsp;ms uit elkaar, met hooguit één per venster</li>
+  </ul>
+  <p class="lede">Het schema spreidt ook grondposities en Statusberichten gelijkmatig. Over de tien cyclustarts draagt het venster van elk kanaal in elke seconde één geplande uitzending van een van beide typen van een apparaat aan de grond. Een Statusbericht op A valt altijd in een oneven seconde. Een Statusbericht op B valt altijd in een even seconde. Zo blijven de A-vensters in even seconden en de B-vensters in oneven seconden over voor grondposities. Posities die tussen die vensters afwisselen moeten een oneven aantal seconden uit elkaar liggen. Daarom blijven grondposities 9 en daarna 11&nbsp;s uit elkaar in plaats van precies 10&nbsp;s. Posities om de 10&nbsp;s op wisselende kanalen zouden twee gronduitzendingen in een kwart van de vensters plaatsen en geen enkele in een ander kwart. Op een druk vliegveld zouden die vollere vensters meer botsingen geven.</p>
+  <p class="lede">Het schema gebruikt altijd het eigen adres van het apparaat, ook als zijn berichten het ICAO-adres van een luchtvaartuig dragen. Dat adres tijdens de vlucht instellen of wissen verandert noch de timing noch het kanaal van een uitzending.</p>
+
+  <h3 id="instant">De milliseconde wordt elke seconde opnieuw geloot.</h3>
+  <p class="lede">Binnen zijn venster berekent de Go de starttijd van een positie uit zijn adres en de UTC-seconde. Deze berekening, een hash, spreidt starttijden over de beschikbare milliseconden. Status- en roepnaamberichten gebruiken verdere rondes van dezelfde berekening, elk met een eigen uitkomst. Apparaten die in dezelfde seconde staan gepland hoeven dus niet op hetzelfde moment te zenden. Overlappen hun uitzendingen toch, dan veranderen de uitkomsten in de volgende seconde.</p>
+  <p class="lede">Voor een uitzending van 5&nbsp;ms verspreid over het directe slot van 550&nbsp;ms geven starttijden binnen 5&nbsp;ms van elkaar een ruwe botsingskans van 1,8&nbsp;% per buur binnen bereik. Elke seconde opnieuw loten verkleint de kans dat hetzelfde tweetal herhaaldelijk botst. Met een vast tijdstip per apparaat zouden twee ongelukkige luchtvaartuigen de hele vlucht lang elke seconde kunnen overlappen.</p>
+  <p class="lede">Een positie heeft ook een GPS-fix nodig die minder dan 500&nbsp;ms vóór verzending is gemeten. De ontvanger berekent op de hele en op de halve seconde, dus een positie geloot tussen 490&nbsp;ms en de aankomst van de halve-seconde-oplossing rond 590&nbsp;ms heeft geen bruikbare fix. Hij wacht op die oplossing. Is zijn gelote tijdstip dan al voorbij, dan loot de Go een nieuw tijdstip in de rest van het venster, op basis van het adres en de seconde, zodat apparaten met dezelfde ontvanger niet allemaal tegelijk zenden zodra de oplossing binnenkomt. Alleen 868,2&nbsp;MHz heeft hiermee te maken, omdat 868,4&nbsp;MHz op 830&nbsp;ms opent. Ongeveer een kwart van de posities op 868,2&nbsp;MHz schuift naar 590 tot 810&nbsp;ms, en de geschatte botsingskans op dat kanaal stijgt van ongeveer 2,8&nbsp;% naar ongeveer 3,9&nbsp;% per buur. Een positie gaat alleen verloren als de halve-seconde-oplossing pas na 810&nbsp;ms binnenkomt, het laatste moment van het venster. Onze <%= link_to_page "easa/ads-l/questions", label: "open vragen aan EASA", anchor: "sb-q2" %> vragen of ADS-L dit zo bedoeld heeft.</p>
+
+  <figure class="shot">
+    <%= screen_image_tag "radio-log.png", alt: "Het radiologboek: onder de status van de satellietpositie, het PPS-tijdsignaal en het achtergrondruisniveau staat één regel per ontvangen of verzonden radio-uitzending, nieuwste eerst, met tijd tot op de milliseconde" %>
+    <figcaption>Het radiologboek toont elke uitzending met tijd tot op de milliseconde</figcaption>
+  </figure>
+
+  <h3 id="listen">De Go luistert naar het kanaal voordat hij zendt.</h3>
+  <p class="lede">ADS-L vereist listen-before-talk. Dat volgt de regels voor beleefde spectrumtoegang van ETSI EN 300 220-1. Vóór het geplande moment meet de Go 200&nbsp;&micro;s lang het ontvangen vermogen op het kanaal. Hij middelt negen metingen als vermogen. De meting eindigt uiterlijk 2&nbsp;ms vóór de uitzending. Ligt het vermogen onder de drempel, dan zendt hij. Op of boven de drempel wacht hij en luistert daarna opnieuw. De wachttijd wordt willekeurig gekozen tussen 15 en 250&nbsp;ms in stappen van 5&nbsp;ms. Elke stap is één geboekte uitzendduur. Het bereik van 15 tot 250&nbsp;ms komt uit ADS-L 4 SRD-860 C.2. De Go kiest alleen wachttijden waarmee nog een toegestane start binnen het venster past. Past er geen wachttijd van minstens 15&nbsp;ms meer, dan wordt de uitzending overgeslagen. De wachttijd telt vanaf het geplande moment van de uitzending. Het adres en dat moment bepalen de loting.</p>
+  <p class="lede">De drempel komt uit de normregel voor een kanaal van 200&nbsp;kHz, gecorrigeerd voor antenneversterking. Op de radiochip telt het kanaal als bezet vanaf &minus;78&nbsp;dBm. De antenneversterking en het kabelverlies in deze berekening komen uit de datasheet en een marge, niet uit metingen op een exemplaar.</p>
+  <p class="lede">Een uitgestelde uitzending blijft in zijn venster en op zijn kanaal. Voor een positie stelt de Go het bericht opnieuw samen voor de nieuwe starttijd, met de nieuwste GPS-fix. Blijft het kanaal bezet tot het venster sluit, dan vervalt de uitzending. Aan de grond mag de Go, zodra er 3&nbsp;s zijn verstreken sinds de eerste bezetmelding, een uitzending forceren zonder te luisteren, zoals ADS-L toestaat. Daarna blijft hij 2&nbsp;s stil nadat de uitzending is afgelopen. In de lucht forceert hij nooit een uitzending, omdat die stilte twee posities zou kosten.</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Parameter uit EN 300 220-1</th><th>Opgegeven</th><th>De norm staat toe</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Minimale kanaalmeting</th><td>200&nbsp;&micro;s</td><td>minstens 160&nbsp;&micro;s</td></tr>
+        <tr><th>Maximale pauze tussen meting en uitzending</th><td>2&nbsp;ms</td><td>hoogstens 5&nbsp;ms</td></tr>
+        <tr><th>Methode voor willekeurige wachttijd</th><td>een hash van het adres en het geplande tijdstip van de uitzending</td><td></td></tr>
+        <tr><th>Stapgrootte van het uitstel</th><td>5&nbsp;ms, één geboekte uitzendduur</td><td>minstens de meetduur</td></tr>
+        <tr><th>Minimaal en maximaal uitstel</th><td>15 en 250&nbsp;ms</td><td></td></tr>
+        <tr><th>Maximale uitzendduur</th><td>5&nbsp;ms</td><td>hoogstens 1&nbsp;s</td></tr>
+        <tr><th>Minimale stilte op dezelfde frequentie</th><td>100&nbsp;ms</td><td>minstens 100&nbsp;ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede">Luisteren voorkomt niet elke botsing. Het kan alleen een uitzending opmerken die al in de lucht is, en het meet het kanaal bij de antenne van de Go, niet bij de ontvanger. Een ander luchtvaartuig kan twee overlappende uitzendingen horen terwijl geen van beide zenders de ander hoort. De controle ziet nabije, sterkere signalen bovendien eerder dan verre. Het tijdschema steunt daarom op een nieuwe loting elke seconde en de zendduurlimiet van 1&nbsp;%, niet alleen op luisteren.</p>
+
+  <h3 id="retry">De Go kan een gemiste uitzending 2&nbsp;s later opnieuw proberen.</h3>
+  <p class="lede">Een uitzending kan zijn geplande seconde missen doordat de GPS-fix te oud is, het kanaal bezet blijft of de toegestane zendtijd voor dat uur op is. Een nieuwe poging is 2&nbsp;s later mogelijk. De seconde is dan nog steeds even of nog steeds oneven, waardoor de uitzending op hetzelfde kanaal blijft. Bevat het venster van dat kanaal al een andere uitzending van het apparaat, dan wacht de herpoging op de volgende vrije seconde met dezelfde pariteit. Hij krijgt elke 2&nbsp;s een kans tot het lukt of het volgende bericht van hetzelfde type aan de beurt is. Op dat moment geeft de Go het oude bericht op en telt hij de misser. Aan de grond kan een bij c gemiste positie opnieuw worden geprobeerd bij c + 2, c + 4, c + 6 en c + 8. In de lucht worden posities niet herhaald: de nieuwe positie 2&nbsp;s later gebruikt toch al hetzelfde kanaal.</p>
+
+  <h3 id="callsign">De roepnaam gaat aan het eind van venster 2.</h3>
+  <p class="lede">ADS-L Issue 2 heeft geen veld voor de roepnaam. De Go stuurt zijn roepnaam in het recordformaat van OGN-Tracker, met een start tussen 1000 en 1190&nbsp;ms op 868,4&nbsp;MHz. Dat is het einde van venster 2, buiten het directe slot dat gereserveerd is voor ADS-L-berichten en waar ADS-L vandaag niets uitzendt. <%= link_to_page "easa/ads-l/callsign", label: "De roepnaamkwestie" %> legt die keuze uit en wat er verandert zodra Issue 3 wel een veld definieert.</p>
+  <p class="lede">OGN-Tracker negeert een roepnaam als hij geen doel met dat adres kent. De positie moet daarom vóór de roepnaam aankomen. Met het normale schema in de lucht is die positie hooguit een seconde oud. Aan de grond wordt de roepnaam 4 of 5&nbsp;s na een positie verzonden, ruim voordat een ontvanger een gronddoel tussen zijn meldingen vergeet.</p>
+
+  <h3 id="budget">De Go beperkt zenden tot 1&nbsp;% van elk uur.</h3>
+  <p class="lede">De Go hanteert een limiet van 1&nbsp;% van elk uur zendtijd voor zijn gebruik van de 868&nbsp;MHz-band. Hij houdt zestig minuuttellers bij en controleert het budget vóór elke uitzending. Een positie per seconde plus een Status en een roepnaam per 10&nbsp;s verbruikt 6&nbsp;ms per seconde: 0,6&nbsp;% van de tijd in de lucht, of 0,15&nbsp;% aan de grond. Het normale schema kan het budget niet opmaken. Gebeurt dat toch door een fout, dan blokkeert de Go het zenden in plaats van de band bezet te houden.</p>
+
+  <h3 id="clock">GPS zet de klok, en de klok geeft de radio vrij.</h3>
+  <p class="lede">De GPS-ontvanger stuurt een puls per seconde, PPS genoemd. Die vormt het referentiepunt voor de radiovensters. Om te zenden heeft de Go een geactiveerd adres nodig en een radio die antwoordt en luistert vóór het zenden. De GPS-ontvanger moet op elke hele en halve seconde een positie berekenen en zijn gegevens op 115200 baud versturen. De Go heeft ook een <%= link_to_page "gps", label: "stabiele fix", anchor: "settle" %>, een geldige UTC-tijd en een puls voor de lopende seconde nodig. Die twee GPS-posities per seconde houden elke verzonden positie onder de leeftijdsgrens van 500&nbsp;ms van ADS-L. Ontbreekt een voorwaarde, dan stopt de Go met zenden. Ontbreekt een puls, dan stopt het zenden 1,2&nbsp;s na de laatste puls. De radiovensters lopen vanaf die laatste puls nog 60&nbsp;s door, alleen voor ontvangst. Na 10&nbsp;s zonder aan een voorwaarde te voldoen toont elke pagina <span class="mono">NO TX</span> en de reden (<%= link_to_page "radar", label: "Wanneer de Go niet zendt", anchor: "no-tx" %>).</p>
+  <p class="lede">De GPS-ontvanger meldt de UTC-seconde in een gegevenszin die honderden milliseconden na de puls aankomt. Terwijl de Go op die zin wacht, heeft hij nog het bericht van de vorige seconde. Dat gebruiken als tijdstempel voor een ontvangen uitzending kon die uitzending aan de verkeerde seconde toewijzen. Twee Go-apparaten legden het probleem bloot op de werkbank: een uitzending stond op 42:52.954 bij de zender en op 42:53.956 bij de ontvanger. Ontvangen uitzendingen krijgen nu de UTC-seconde die door de laatste puls is geopend.</p>
+  <p class="lede">De servicelus van de firmware draait elke 10&nbsp;ms, te traag om elk radiovenster zelf op tijd te openen. Vroege metingen op de werkbank lieten zien dat venster 2 mediaan 3 tot 6&nbsp;ms te laat opende, en in het slechtste geval tot 120&nbsp;ms te laat. De firmware geeft de radio nu zijn volgende venster zodra het huidige start, met een absolute deadline berekend vanuit de puls. De radio kan dan omschakelen zonder te wachten op een volgende ronde van de lus.</p>
+
+  <ul class="points">
+    <li>Het laatste cijfer van het serienummer bepaalt het begin van de cyclus van 20&nbsp;s</li>
+    <li>Een even seconde zet de positie op 868,2&nbsp;MHz, een oneven seconde op 868,4&nbsp;MHz</li>
+    <li>Aan de grond plant de Go elke 20&nbsp;s twee posities, twee Statusberichten en twee roepnamen</li>
+    <li>In de lucht plant hij elke seconde een positie zonder het schema van Status of roepnaam te verschuiven</li>
+    <li>Hij loot het moment binnen het venster elke seconde opnieuw</li>
+    <li>Hij controleert het kanaal vóór normale uitzendingen en geeft gemiste uitzendingen 2&nbsp;s later nog een kans, behalve voor posities in de lucht</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

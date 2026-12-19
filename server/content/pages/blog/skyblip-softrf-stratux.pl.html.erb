@@ -1,0 +1,58 @@
+---
+title: "SoftRF, Stratux i skyBlip: FLARM i ADS-L"
+nav_title: SoftRF i Stratux
+slug: blog/skyblip-softrf-stratux
+description: "skyBlip nie jest przeróbką SoftRF i robi mniej niż Stratux. Jego cele: instalacja z przeglądarki, dzień na baterii i zgodność z ADS-L."
+published_on: "2026-11-08"
+parent: blog
+updated_on: "2026-12-19"
+card_photo: pages/guides/briefing-setup.avif
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 8 listopada 2026</p>
+  <h1>skyBlip, SoftRF i Stratux: dlaczego zaczynać od nowa?</h1>
+  <p class="lede">Piloci znający projekty open-source zadają nam na początku dwa pytania. Czy to zmodyfikowana wersja SoftRF? I co robi takiego, czego nie potrafi Stratux z płytką T-Beam? Oba projekty istnieją dłużej i oferują wiele funkcji. Oto co im zawdzięczamy i co postanowiliśmy zrobić inaczej.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Co im zawdzięczamy</h2>
+  <h3>Dziesięć lat pracy open-source, a potem czysty start.</h3>
+  <p>skyBlip nie jest przeróbką innego projektu. Wiele nauczyliśmy się z SoftRF, z OGN Trackera i z otwartych bibliotek radiowych. Ich autorzy pracowali nad tymi tematami na długo przed nami. Następnie napisaliśmy oprogramowanie układowe od zera, bliżej sprzętu, aby zyskać szybkość i czas pracy na baterii.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Do czego dążyliśmy</h2>
+  <h3>Trzy cele, których inne projekty sobie nie stawiały.</h3>
+  <ul>
+    <li><strong>Gotowe bez warsztatu.</strong> Nie każdy pilot ma czas ani umiejętności do składania Stratuxa, a jego części kosztują więcej. Sprzęt pod Go kupisz w całości złożony od LilyGO lub na Amazonie, a <%= link_to_page "install", label: "Briefing instaluje skyBlip z przeglądarki" %>, bez lutowania, bez linii poleceń i bez zakładania konta.</li>
+    <li><strong>Cały dzień na baterii.</strong> Bez kabla i bez planowania gniazda zasilania w kabinie. Na stole pomiarowym zaparkowane Go pracowało 19&nbsp;godzin na jednym ładowaniu jako część zestawu Tango, połączone przez Bluetooth z Bravo i z GPS odświeżanym dwa razy na sekundę. Zaparkowane Go+ pracowało 49&nbsp;godzin na jednym ładowaniu. Dlatego wybraliśmy energooszczędny procesor i ekran e-papier, który pozostaje czytelny w pełnym słońcu.</li>
+    <li><strong>Zgodność, którą możesz sprawdzić.</strong> Od października 2026 skyBlip posiada własny zakres adresów producenta w rejestrze ADS-L. Każdy punkt specyfikacji zaimplementowany w oprogramowaniu ma własny test zgodności. Każde wydanie przechodzi te testy. Dokumentacja generuje się z tych samych testów. Przygotowujemy <%= link_to_page "easa/ads-l/conformity", label: "deklarację zgodności" %>.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Czego nie robi</h2>
+  <h3>Stratux odbiera więcej systemów. Go odbiera mniej, ale mieści się w kieszeni.</h3>
+  <p>Stratux odbiera ADS-B, UAT, OGN i więcej, a wszystko wysyła na tablet przez Wi-Fi w formacie GDL&nbsp;90. Jeśli go masz i Ci odpowiada, zostań przy nim.</p>
+  <p>Wybraliśmy płytkę z Bluetooth bez Wi-Fi, bo Wi-Fi pobiera znacznie więcej prądu. GDL&nbsp;90 wymaga Wi-Fi, więc Go nie może go wysyłać. Zamiast tego wysyła dane NMEA przez Bluetooth, do trzech urządzeń naraz. Ten format obsługują SDVFR Next, SkyDemon i EasyVFR. <%= link_to_page "navigation-apps", label: "Zgodne aplikacje nawigacyjne" %>.</p>
+  <p>Go odbiera ADS-L i FLARM. Dla ADS-B łączy się z drugim kieszonkowym urządzeniem, <%= link_to_page "skyblip-bravo", label: "Bravo" %>, zamiast rosnąć w większe pudełko.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip">kod źródłowy</a> na licencji MIT.
+      <span class="support">Oprogramowanie układowe, jego testy zgodności oraz testy zasilania na stole pomiarowym.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

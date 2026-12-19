@@ -1,0 +1,99 @@
+---
+title: "ADS-L: kto Cię widzi i jaki ruch widzisz?"
+nav_title: Kto widzi ADS-L
+slug: blog/kto-widzi-ads-l
+description: "Kontrola lotów, FLARM, GTX 345, stacje OGN: kto odbiera ADS-L z Go oraz jaki ruch odbierają Go i Bravo, pasmo po paśmie."
+published_on: "2026-11-02"
+parent: blog
+updated_on: "2026-12-07"
+card_screen: pages/skyblip-go/radio-log.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 2 listopada 2026</p>
+  <h1>ADS-L: kto Cię widzi i jaki ruch widzisz?</h1>
+  <p class="lede">Za każdym razem, gdy pokazujemy skyBlip pilotom, wracają trzy pytania. Czy kontrola ruchu lotniczego widzi ADS-L na swoim radarze? Czy mój GTX&nbsp;345 zobaczy Go? Jakie pasma odbiera skyBlip? Oto odpowiedzi, pasmo po paśmie i odbiornik po odbiorniku.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Pasmo po paśmie</h2>
+  <h3>Cztery częstotliwości, cztery rodziny sprzętu.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr><th>Częstotliwość</th><th>Kto jej używa</th><th>skyBlip</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>1090&nbsp;MHz</th><td>Transpondery ADS-B, Mode&nbsp;S i Mode&nbsp;A/C na całym świecie</td><td>Bravo odbiera ADS-B oraz wysokość transponderów Mode&nbsp;S. Nic nie nadaje.</td></tr>
+        <tr><th>978&nbsp;MHz</th><td>UAT, czyli ADS-B lekkich samolotów w Stanach Zjednoczonych</td><td>Nie odbiera. UAT nie jest otwarte w Europie.</td></tr>
+        <tr><th>868,2 i 868,4&nbsp;MHz</th><td>ADS-L, FLARM i trackery OGN we wspólnym paśmie krótkiego zasięgu</td><td>Go nadaje ADS-L oraz odbiera ADS-L i FLARM.</td></tr>
+        <tr><th>869,525&nbsp;MHz</th><td>Uplink ADS-L ze stacji naziemnych oraz PilotAware</td><td>Go nasłuchuje uplinku ADS-L. Nie odbiera PilotAware.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Go nie odbiera też FANET, czyli protokołu paralotniowego, ani własnego formatu trackerów OGN. Go nadaje wyłącznie ADS-L, a Bravo nie nadaje nic.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Kto widzi Go</h2>
+  <h3>Widzą Cię odbiorniki ADS-L. Kontrola lotów i transpondery nie.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr><th>Odbiornik</th><th>Czy widzi Go?</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Inne Go albo dowolne urządzenie ADS-L</th><td>Tak, bezpośrednio powietrze-powietrze, bez sieci.</td></tr>
+        <tr><th>Urządzenie FLARM</th><td>Niektóre. FLARM pisze, że większość urządzeń z jednym radiem odbiera ADS-L słabo albo wcale, bo przełączają się między FLARM a ADS-L. FLARM daje pierwszeństwo FLARM.</td></tr>
+        <tr><th>Stacja naziemna OGN</th><td>Tak, w zasięgu. Aplikacje korzystające z danych OGN, takie jak SafeSky lub mapy OGN, mogą Cię wtedy pokazać.</td></tr>
+        <tr><th>Dostawca usług U-space</th><td>Tak. Właśnie po to powstało ADS-L: specyfikacja czyni statki powietrzne &bdquo;elektronicznie widocznymi dla dostawców usług U-space&rdquo;.</td></tr>
+        <tr><th>Radar kontroli ruchu lotniczego</th><td>Nie. Radar czyta transpondery. Korzystaj z transpondera wymaganego w Twojej przestrzeni.</td></tr>
+        <tr><th>Transponder z ADS-B In, jak GTX&nbsp;345, albo TCAS</th><td>Nie. Słuchają wyłącznie na 1090&nbsp;MHz.</td></tr>
+        <tr><th>Sama aplikacja SafeSky</th><td>Tylko przez sieć, gdy usłyszy Cię stacja naziemna.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>ADS-L nie czyni Cię widocznym dla kontrolera. Pozwala pobliskim pilotom z odpowiednim odbiornikiem oraz dostawcom usług U-space odbierać Twoją pozycję. Dlatego też liczymy na to, że użytkownicy FLARM włączą ADS-L: FLARM sprzedaje nadawanie ADS-L jako licencję dla swoich urządzeń PowerFLARM i uwzględnia je w nowym PowerFLARM Flex.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Co widzi Go</h2>
+  <h3>ADS-L i FLARM bezpośrednio, a ADS-B z Bravo.</h3>
+  <ul>
+    <li><strong>ADS-L</strong> z każdego urządzenia, które je nadaje.</li>
+    <li><strong>FLARM</strong>, więc szybowce i holówki pojawiają się na radarze. Go odczytuje FLARM, ale nigdy go nie nadaje, ponieważ nadawanie FLARM wymaga licencji od FLARM.</li>
+    <li><strong>ADS-B</strong> przez sparowane <%= link_to_page "skyblip-bravo", label: "Bravo" %>. Samoloty liniowe, odrzutowce biznesowe, śmigłowce i lekkie samoloty z transponderem ADS-B pojawiają się z dziesiątek mil morskich.</li>
+    <li><strong>Mode&nbsp;S bez ADS-B</strong>: Bravo wykrywa te transpondery, ale nie wysyłają one pozycji. Go pokazuje ich wysokość w prawym górnym rogu radaru i u góry listy Nearby, bez alarmu. Zgodna aplikacja nawigacyjna dostaje wysokość jednego takiego statku powietrznego naraz, bez jego pozycji.</li>
+    <li><strong>Ruch przekazywany z ziemi</strong>, tam gdzie stacja nadaje uplink ADS-L.</li>
+  </ul>
+  <p>Te systemy odbiorcze nie potrafią pokazać statku powietrznego, który nic nie nadaje. To największa luka każdego systemu i powód, dla którego trzymamy cenę nadawania tak nisko, jak to możliwe.</p>
+  <%= render "shared/who_sees_you" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot;
+      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue 2, wprowadzenie i podczęść C.
+      <span class="support">Cel ADS-L oraz jego kanały w paśmie M i paśmie O.</span>
+    </li>
+    <li>
+      <strong>FLARM</strong> &middot;
+      <a href="https://www.flarm.com/en/general-aviation/electronic-conspicuity-and-ads-l/">ADS-L and FASST-CH</a>, odczyt 2 listopada 2026.
+      <span class="support">&bdquo;Odbiór ADS-L jest zazwyczaj niemożliwy lub możliwy tylko w ograniczonym zakresie&rdquo; na urządzeniach jednoradiowych oraz urządzenia dostępne z ADS-L.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "radio", label: "Sekunda radiowa" %>.
+      <span class="support">Jak Go dzieli jedno radio między ADS-L, FLARM i uplink naziemny.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,115 @@
+---
+title: "Mark till luft och en station på ditt flygfält"
+nav_title: Mark till luft
+slug: blog/mark-till-luft
+description: "SafeSky, OGN och nätverksappar visar trafik via marken. Deras gränser, varför de ändå hjälper och vad en station på ditt flygfält tillför."
+published_on: "2026-12-06"
+parent: blog
+updated_on: "2026-12-06"
+card_diagram: who_sees_you
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 6 december 2026</p>
+  <h1>Trafik från mark till luft och en station på ditt flygfält</h1>
+  <p class="lede">Många piloter ser trafik för första gången på en telefon, med SafeSky eller en OGN-karta. Den trafiken går via marken: mottagare och telefoner skickar positioner till servrar, och servrarna skickar dem tillbaka till varje telefon. Det kostar inget och hjälper säkerheten, med begränsningar värda att känna till. En markstation på ett flygfält kan dessutom återutsända trafik via radio till luftfartygen runt omkring, utan telefon i cockpit.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Hur det fungerar</h2>
+  <h3>Mottagare på marken, servrar och din telefon.</h3>
+  <p>Open Glider Network (OGN) är ett ideellt nätverk. Dess medlemmar driver mottagare på flygfält, hos segelflygklubbar, på bergstoppar och hemma. Varje mottagare hör FLARM, OGN-trackrar, ADS-L och andra signaler i närheten och skickar positionerna till OGN:s servrar. Vem som helst får använda den trafiken om de följer OGN:s dataregler, så många kartor och appar visar den.</p>
+  <p>SafeSky är en mobilapp. Din telefon skickar din position över mobilnätet, och SafeSkys servrar kombinerar den med mer än trettio källor, bland annat OGN. I gengäld delar SafeSky sina appanvändares positioner med OGN. Appen visar sedan den samlade trafiken på varje telefon. Vårt inlägg om <%= link_to_page "blog/network-or-radio", label: "nätverk eller radio" %> jämför det med ADS-L i detalj.</p>
+  <p>Vissa markstationer skickar också upp trafik via radio igen. ADS-L definierar en upplänk för det, i sin egen tidslucka varje sekund, och PilotAwares ATOM-stationer återutsänder redan ADS-L. I figuren visar panelen för mark till luft båda vägarna, via en telefon eller via en station.</p>
+  <%= render "shared/radio_or_network" %>
+</section>
+
+<section>
+  <h2 class="kicker">Begränsningarna</h2>
+  <h3>Några sekunder försenad, och bara där nätet når.</h3>
+  <ul>
+    <li><strong>En fördröjning på 2 till 10 sekunder.</strong> Varje position går igenom hela kedjan: en mottagare eller en telefon, internet, servrarna och tillbaka. SafeSkys guide anger 2 till 3 sekunder för trafik från mottagarnät som ADS-B eller FLARM. Två luftfartyg som möts nos mot nos i 100&nbsp;knop vardera närmar sig varandra med omkring 100&nbsp;m varje sekund. En 2 sekunder gammal position ligger omkring 200&nbsp;m fel, och en 10 sekunder gammal ungefär 1&nbsp;km.</li>
+    <li><strong>Mobiltäckning på låg höjd och i dalar.</strong> Mobilmaster är riktade mot människor på marken. Lågt över landsbygden eller i en dal kan telefonen tappa nätet. SafeSky skriver att de når omkring 80&nbsp;% sändningsframgång upp till 5&nbsp;000&nbsp;fot över marken beroende på täckning, och mindre i bergiga eller glesbefolkade områden. Utan nät når inte din position fram till andra, och deras trafik når inte dig. En pilot på ett franskt forum sammanfattar det: SafeSky är toppen så länge man har täckning.</li>
+    <li><strong>En telefon och en datalänk.</strong> Telefonen måste vara laddad, monterad där den får mottagning och köra appen med mobildata. Det blir ännu en skärm och ännu en sak att ställa in före varje flygning.</li>
+    <li><strong>En gräns på 10 sekunder för återutsänd ADS-L-trafik.</strong> ADS-L tillåter en station att återutsända en position bara om den är yngre än 10 sekunder. Äldre trafik kastas i stället för att visas sent. När kedjan sackar efter försvinner ett luftfartyg ur reläet i stället för att visas där det var.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Varför det ändå hjälper</h2>
+  <h3>En sen position talar ändå om vart du ska titta.</h3>
+  <p>Elektronisk synbarhet talar om vilken del av himlen du ska avsöka. En markör några hundra meter fel ger ändå riktningen och höjden att titta mot, och luftfartyget den visar hade annars kunnat förbli dolt bakom en vinge eller dörrstolpe. På samma forum skrev Guillaume att han på minst tre av fem vinterflygningar passerade nära konvergerande trafik som han upptäckte tack vare SafeSky. En annan pilot svängde undan från en paramotor som SafeSky visade i hans färdväg och såg den först när han hade svängt.</p>
+  <p>Mark till luft för också samman system som inte kan höra varandra via radio. Ett segelflygplan med FLARM, en skärmflygare med FANET, ett flygplan med ADS-B och en pilot med en app kan alla synas på samma telefon, så snart en mottagare hört dem. SafeSky och OGN utbyter redan trafik, och vi flyger med både radio och nätverk. Vår <%= link_to_page "see-and-avoid", label: "guide om se och undvik" %> förklarar varför varje extra ledtråd räknas.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Ett första steg utan kostnad</h2>
+  <h3>Börja med telefonen, lägg sedan till luft till luft.</h3>
+  <p>Gratisplanen i SafeSky delar din position, visar trafik och ger visuella och akustiska varningar. OGN:s kartor är också gratis. Mark till luft är ett bra sätt att upptäcka elektronisk synbarhet med den telefon du redan har med dig: du lär dig läsa en markör, kasta en blick på den och sedan titta ut.</p>
+  <p>Komplettera sedan med luft till luft. En radioenhet i cockpit gör dig synlig för varje kompatibel mottagare i närheten, utan mobilnät och utan abonnemang, och med mindre än en halv sekunds fördröjning. Go sänder och tar emot ADS-L samt tar emot FLARM. En OGN-mottagare som hör den skickar också vidare din position till apparna. Låt telefonen fortsätta gå för trafiken som bara nätverket känner till. Vår <%= link_to_page "compare", label: "jämförelse" %> ställer radioenheterna bredvid varandra.</p>
+</section>
+
+<section>
+  <h2 class="kicker">En station på ditt flygfält</h2>
+  <h3>skyPost kommer att återutsända trafik via radio runt flygfältet.</h3>
+  <p>Vi finslipar våra <%= link_to_page "roadmap", label: "skyPost-stationer" %> tillsammans med de första användarna. En skyPost-station tar emot ADS-B och Remote ID, lägger till trafik från OGN samt flygfältets väder, QNH, METAR och TAF, och återutsänder allt över ADS-L till de Go-enheter som är inom räckhåll. Helio står på en mast och drivs med solenergi. Bridge arbetar bredvid en OGN-, PiAware- eller adsb.lol-station som ett flygfält redan har och återutsänder trafiken den tar emot.</p>
+  <ul>
+    <li><strong>Ingen telefon i cockpit.</strong> Stationen behåller internetkopplingen på marken. Piloter runt flygfältet tar emot den återutsända trafiken via radio, med samma 10-sekundersgräns.</li>
+    <li><strong>ADS-B-trafik utan Bravo.</strong> En Go på egen hand hör ADS-L och FLARM. Med en station i närheten visar den också den ADS-B-trafik stationen tar emot, samt OGN-trafik bortom sin egen räckvidd. Go visar inte vädret, men en senare firmware kan skicka vidare det till din navigationsapp.</li>
+    <li><strong>SafeSky-användare också.</strong> SafeSky delar sina appanvändares positioner med OGN, så en station kan återutsända dem till Go-enheter runt flygfältet. Piloter som bett OGN:s databas dölja dem förblir dolda.</li>
+    <li><strong>Drönare och modellflygplan med Remote ID.</strong> Sedan 1 januari 2024 sänder drönare märkta C1, C2 eller C3 sin position med Remote ID. ADS-L låter en station återutsända Remote ID-trafik, och skyPost kommer att göra det så att de blir synliga nära modellflygfält. Modellflygplan utan Remote ID förblir osynliga.</li>
+    <li><strong>Direkt mottagning först.</strong> När en Go hör ett luftfartyg direkt använder den den signalen, och faller tillbaka på reläet först när direktdata blir gammal. <%= link_to_page "traffic", label: "Trafikguiden" %> visar ordningen.</li>
+  </ul>
+  <%= render "shared/who_sees_you" %>
+  <p>Att driva en station hjälper alla som delar luftrummet runt fältet: klubbpiloter, besökare, segelflyg, ultralätt, skärmflyg och drönarpiloter. Vårt <%= link_to_page "about", label: "skriftliga löfte", anchor: "pledge" %> håller positionssändningar, trafikmottagning och varningar gratis för fritidsflyg och flygsport, även via markreläer. Om ert flygfält eller er modellflygklubb vill vara värd för en av de första stationerna, skriv till oss på <a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a>.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook, läst 6 december 2026.
+      <span class="support">Mer än 30 partnernätverk inklusive OGN, 2 till 3 sekunders fördröjning för ADS-B- och FLARM-nätverk, omkring 80&nbsp;% sändningsframgång upp till 5&nbsp;000&nbsp;fot över marken och sämre täckning i bergiga eller avlägsna områden.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; Sidorna <a href="https://www.safesky.app/application">App</a> och <a href="https://www.safesky.app/ground-station">Ground station</a>, lästa 6 december 2026.
+      <span class="support">Vad gratisplanen innehåller och markstationer som även tar emot drönares Remote ID.</span>
+    </li>
+    <li>
+      <strong>Open Glider Network</strong> &middot; <a href="https://www.glidernet.org/">glidernet.org</a>, <a href="https://www.glidernet.org/ogn-data-usage/">OGN data usage rules</a> och <a href="https://wiki.glidernet.org/ads-l">ADS-L</a> på OGN-wikin, lästa 6 december 2026.
+      <span class="support">Ett ideellt nätverk, mottagare på flygfält, segelflygklubbar, bergstoppar och i hem, fria data under ODbL-licens och ADS-L avkodat till positionsrapporter.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue 2</a>, C.5, G.1.16 och G.3.
+      <span class="support">Upplänksluckan, positioner utsända inom 500&nbsp;ms från fixen, återutsänd trafik begränsad till 10 sekunders ålder och Remote ID bland de källor en station får återutsända.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/general-publications/drone-open-category-applicable-requirements-fly-1st-january">Drone open category, requirements from 1 January 2024</a> och <a href="https://www.easa.europa.eu/en/the-agency/faqs/model-aircraft">Model aircraft FAQ</a>.
+      <span class="support">Remote ID på drönare märkta C1, C2 och C3, och registrering som enda krav för modellflygklubbar.</span>
+    </li>
+    <li>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue 2 and the future of European electronic conspicuity</a>, 18 april 2026.
+      <span class="support">ATOM-markstationerna som återutsänder ADS-L.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://forum.safesky.app/t/safesky-to-ogn-not-working/1521">Safesky to OGN not working?</a>, SafeSky-teamets svar i sitt forum, 28 mars 2024, samt <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/privacy-handling">Privacy handling</a>, läst 6 december 2026.
+      <span class="support">SafeSky-appanvändarnas positioner som delas med OGN, och OGN:s databas som sättet att förbli dold.</span>
+    </li>
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, december 2025 till september 2026.
+      <span class="support">Konvergerande trafik sedd på SafeSky, en undviken paramotor och SafeSkys beroende av mobiltäckning.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "roadmap", label: "Färdplan" %>, <%= link_to_page "about", label: "löfte", anchor: "pledge" %>, <%= link_to_page "easa/ads-l/conformity", label: "försäkran om överensstämmelse" %> och <%= link_to_page "traffic", label: "trafikguiden" %>.
+      <span class="support">Vad skyPost kommer att återutsända, vad som förblir gratis, Go som klient för trafikupplänk men inte väder, samt prioritetsordningen mellan trafikkällor.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

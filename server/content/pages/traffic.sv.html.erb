@@ -1,0 +1,87 @@
+---
+title: "Så väljer skyBlip Go vilken trafik som varnas"
+nav_title: Trafik
+slug: trafik
+description: "Så väljer skyBlip Go trafikvarningar: gränser på 3 km och 300 m, markregler, lagringstid för positioner och formationsflygning."
+parent: guides
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Go använder en enda varningszon och varnar inte för luftfartyg som flyger med dig.</h1>
+  <p class="lede">skyBlip Go utgår från de positioner den tar emot för att avgöra när den ska varna dig. Den sparar varje position under begränsad tid. När flera källor rapporterar samma luftfartyg väljer den vilken källa som används. Den känner också igen luftfartyg som flyger ihop med dig. <%= link_to_page "radar", label: "Radarguiden" %> visar vad som syns på skärmen. Den här sidan förklarar besluten bakom.</p>
+</section>
+
+<section>
+  <h3 id="ring">En varningsnivå, bestämd av avståndet.</h3>
+  <p class="lede">Ett luftfartyg inom 3&nbsp;km horisontellt och 300&nbsp;m över eller under dig uppfyller avståndskraven för en trafikvarning. Utanför de gränserna kan det visas på radarn utan varning. Det finns ingen högre varningsnivå.</p>
+
+  <div class="table-scroll">
+    <table class="modules">
+      <thead>
+        <tr><th>Gräns</th><th>Värde</th><th>Varifrån den kommer</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Horisontellt</th><td>3000&nbsp;m</td><td>valt för Go. Om två luftfartyg möts rakt framifrån med 240&nbsp;kt i sammanlagd fart ger det här avståndet 24&nbsp;s. Det ligger inom det tidsintervall för trafikvarningar på låg höjd som TCAS&nbsp;II använder. Avståndet är dubbelt så stort som FLARM:s varningsavstånd</td></tr>
+        <tr><th>Vertikalt</th><td>300&nbsp;m</td><td>samma vertikala gräns som för FLARM:s trafikvarning</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <%= render "shared/advisory_ring" %>
+
+  <p class="lede">En trafikvarning visar vart du ska titta, aldrig att du ska stiga eller sjunka. TCAS kan även ge en undanmanöverorder, samordnad med det andra luftfartyget. Go har ingen länk för sådan samordning och ger därför bara trafikvarningar.</p>
+  <p class="lede">Tidigare förutsåg Go konflikter. Det krävde att man valde en skyddsvolym runt varje luftfartyg och bestämde hur långt framåt banan skulle förutsägas. Det innebar också att hantera en osäkerhet som växte ju längre framåt beräkningen sträckte sig. De valen avgjorde om du fick varning om ett luftfartyg en kilometer bort. Varningszonen använder nu den rapporterade positionen. Luftfartyg som kurvar tillsammans, däribland segelflygplan, var ett skäl till att använda förutsägelse. De hanteras i stället av reglerna för <a href="#formation">formation</a> nedan.</p>
+  <p class="lede">Om ett luftfartyg inte sänder någon höjd antar Go inte att det ligger på din höjd. Dess höjd är okänd. Inom 3&nbsp;km kan det ändå utlösa en varning eftersom det kan ligga på din höjd. Skärmarna visar ingen höjdskillnad när den är okänd.</p>
+
+  <h3 id="ground">Inga varningar på marken.</h3>
+  <p class="lede">Ett luftfartyg som rapporterar sig på marken finns kvar på radarn och i listan, med sitt namn om det finns. Det utlöser aldrig någon varning. Annars skulle en ring på 3&nbsp;km runt ett flygfält ta med flygplan på uppställningsplatsen. Samma regel gäller ditt eget luftfartyg: så länge Go bedömer att du är på marken ger den inga trafikvarningar. Vid väntplatsen varnar Go därför inte för varje luftfartyg i ett livligt trafikvarv. FLARM stänger också av sina varningar medan det egna luftfartyget taxar eller står stilla på marken.</p>
+  <p class="lede">Vid lättning blir luftburna luftfartyg innanför ringen varningar samtidigt. Go spelar upp en gemensam varning för dem, inte en per luftfartyg. Formationsreglerna nedan kan förhindra varningar för luftfartyg som lättar tillsammans med dig. <%= link_to_page "gps", label: "GPS-guiden", anchor: "flight" %> förklarar hur Go avgör att den flyger.</p>
+
+  <h3 id="held">Sex uteblivna rapporter, så tas målet bort.</h3>
+  <p class="lede">Varje luftfartygsposition som Go sparar är ett mål. Den tar bort målet efter sex uteblivna förväntade rapporter, räknat på rapportintervallet för dess flygtillstånd. I luften är intervallet en sekund, så målet försvinner efter 6&nbsp;s. På marken är intervallet 10&nbsp;s, så det försvinner efter 60&nbsp;s.</p>
+  <p class="lede">Radarn håller kvar ett mål på dess senast rapporterade position. Hur långt det hinner flytta sig innan det försvinner beror på farten: 6&nbsp;s i 60&nbsp;m/s är 360&nbsp;m. På marken är 60&nbsp;s i 5 till 8&nbsp;m/s mellan 300 och 480&nbsp;m. Samma sex uteblivna rapporter ger ungefär samma osäkerhet i båda fallen. Med 1&nbsp;Hz, en rapport per sekund, skiljer den här lagringstiden ett kort mottagningsavbrott från en bruten förbindelse. Även om hälften av sändningarna tappas är sannolikheten att missa sex i rad ungefär 1,5&nbsp;%.</p>
+  <p class="lede">För varningar använder Go bara positioner mottagna för mindre än 5&nbsp;s sedan. Vid 100&nbsp;m/s närmandehastighet motsvarar den tiden redan 500&nbsp;m i osäkerhet. Både lagringstiden och åldersgränsen för varningar börjar vid radiomottagningen, inte när en vidarebefordrad rapport når Go. En rapport som skickas vidare av en parkopplad Bravo behåller därför sin verkliga ålder.</p>
+
+  <h3 id="sources">Samma regler gäller för varje källa.</h3>
+  <p class="lede">En Go tar emot ADS-L- och FLARM-radiorapporter direkt. Den tar emot ADS-B-rapporter via en parkopplad <%= link_to_page "skyblip-bravo", label: "Bravo" %>-mottagare och kan ta emot trafik vidarebefordrad av en markstation. Varje källa lämnar ett av samma möjliga flygtillstånd: i luften, på marken eller okänt. Go tillämpar samma regler oavsett källa. Ett okänt tillstånd behandlas som i luften.</p>
+  <p class="lede">När flera källor rapporterar samma luftfartyg föredrar Go direkt ADS-L- eller FLARM-mottagning, sedan ADS-B och därefter en markstationsrelä. Den använder en källa med lägre prioritet först när data från den föredragna källan blivit för gamla. ADS-B rankas lägre än direkt mottagning eftersom den skickar enskilda fält i separata meddelanden med olika ålder. ADS-L och FLARM bär dem samlade i samma skur.</p>
+  <p class="lede">Go slår bara samman rapporter om de har samma adress och samma adresstabell. Tabellen identifierar adressystemet. Ett luftfartyg med både Go och transponder visas därför bara en gång om Go sänder transponderns ICAO-adress. Genom att ange luftfartygets adress får du Go att sända den adressen. Go gissar inte att olika identiteter tillhör samma luftfartyg.</p>
+  <p class="lede">Go filtrerar bort sin egen radioidentitet samt ICAO-adressen och FLARM-ID:t för det valda luftfartyget. Det förhindrar att en markstation som skickar tillbaka din egen position, eller en Bravo som hör din egen transponder, skapar ett falskt mål. När du anger adressen eller byter till ett annat luftfartyg tas eventuella mål med den identiteten bort från radarn vid nästa beräkning.</p>
+  <p class="lede">Go lägger ingen egen avståndsgräns på ADS-B. Den kontrollerar ändå avkodning och rimlighet i positionen. Den förkastar en position bortom 1115&nbsp;km som ett avkodningsfel. Den gränsen motsvarar radiohorisonten mellan två luftfartyg på FL600. Go kan hålla 48 mål. När alla platser är fulla tar den först bort luftfartyg på marken och därefter det som ligger längst bort. Den tar aldrig bort ett mål som utlöser en varning för att göra plats. Den skickar trafikdata till surfplattan i tur och ordning genom tabellen, upp till 10 luftfartyg i sekunden.</p>
+
+  <h3 id="dismiss">En lång tryckning tystar redan utlösta varningar.</h3>
+  <p class="lede">Tryck på pekplattan i en sekund för att tysta varningen för trafik som du har i sikte. Det kvitterar varningen. Tonen, den svarta sektorn och lampan upphör för varje luftfartyg som redan varnats om. Luftfartyg som Go ännu inte varnat om påverkas inte. Varje varnat luftfartygs symbol förblir ifylld. Kvitteringen ändrar varningssignalerna, inte Gos bedömning av luftfartyget.</p>
+  <p class="lede">Ett luftfartyg som lämnar varningszonen i 2&nbsp;s och kommer tillbaka utlöser en ny varning. Medan något av luftfartygen är på marken krävs en minut utanför ringen innan nästa varning. En studs och gå utlöser därför inte samma varning på varje varv. Kvitteringen har ingen tidsgräns som får den att ljuda igen för trafik som du fortfarande håller uppsikt över. En varning ges en gång och upprepas inte så länge den är aktiv.</p>
+
+  <h3 id="formation">Luftfartyg i formation visas fortfarande men ger ingen varning.</h3>
+  <p class="lede">En formation, bogserflygplan och segelflygplan, kamrater på samma sträcka eller segelflygplan i samma termikblåsa kan alla hålla ett stabilt läge i förhållande till varandra. Go kan inte veta deras avsikt. Den letar efter den stabiliteten bland luftfartyg inom 1000&nbsp;m horisontellt och 100&nbsp;m vertikalt. Ett luftfartyg kan kännas igen som medflygande om det håller sin position i förhållande till dig genom svängar i 6&nbsp;s, inom 60&nbsp;m horisontellt. Dess höjdskillnad mot dig måste också förbli stabil. Luftfartyg som kurvar tillsammans kan uppfylla samma villkor som en formation.</p>
+  <p class="lede">Referensen är luftfartygets första position i förhållande till dig, inte din egen position. Ett luftfartyg som först ses 40&nbsp;m utanför ena vingspetsen och flyttar sig till 40&nbsp;m utanför den andra har rört sig 80&nbsp;m. Det har inte hållit sin plats.</p>
+  <p class="lede">Att ansluta till formationen ger ingen varning. En kvadrat sluter sig runt din egen symbol med en siffra i varje fjärdedel för antalet medflygande luftfartyg i den riktningen. Dessa luftfartyg har inte längre separata radarsymboler, men alla står kvar i NEARBY-listan. Tre regler styr tystnaden:</p>
+  <ul class="points">
+    <li>Om ett luftfartyg närmar sig med 3&nbsp;m/s eller mer under två på varandra följande rapporter upphör formationstystnaden. Go bedömer det då som övrig trafik</li>
+    <li>Ett luftfartyg som lämnar formationen förblir tyst medan det avlägsnar sig, eftersom en utbrytning annars kan likna ett närmande för larmet</li>
+    <li>Formationsigenkänning gäller bara när båda luftfartygen är i luften. Landning återställer den</li>
+  </ul>
+  <p class="lede">Om Go först tar emot ett luftfartyg inom formationsavstånd under de 6&nbsp;s som följer på att något av luftfartygen lättar behandlas det som en möjlig formationsmedlem utan varning. Det låter ett par flygplan, eller bogserflygplan och segelflygplan, starta tillsammans utan varning medan de intar formation. Go bekräftar medlemmen när den hållit sin position i 6&nbsp;s. En enda rapport utanför den platsen räcker för att Go ska behandla det som vanlig trafik. Bekräftat närmande avslutar också tystnaden.</p>
+  <p class="lede">Långsamt närmande är en begränsning i den här konstruktionen. En formationsmedlem som närmar sig med mindre än 3&nbsp;m/s förblir tyst. Att stänga ett avstånd på 30&nbsp;m tar då mer än 10&nbsp;s. Luftfartyget har då hållit position i minst 6&nbsp;s, men det säger inte Go om piloterna har sett varandra. Regeln undviker ständiga larm under formationsflygning. Den varnar inte för varje gradvis minskning av separationen.</p>
+
+  <h3 id="names">Go sparar anropssignaler längre än positioner.</h3>
+  <p class="lede">En position tas bort efter sex uteblivna rapporter. En anropssignal kommer som oftast var 10:e&nbsp;s och ändras inte under flygningen. Go sparar därför anropssignaler separat i 10&nbsp;minuter. Ett mål som försvinner och återkommer kan få sin anropssignal visad direkt när det kommer tillbaka. Bara ADS-L-anropssignalposter ger den här uppgiften. FLARM sänder ingen anropssignal, så ett mål som enbart tas emot via FLARM visas med sin hexadecimala adress.</p>
+
+  <ul class="points">
+    <li>Go använder en enda varningszon: 3&nbsp;km horisontellt och 300&nbsp;m vertikalt</li>
+    <li>Den ger inga varningar för luftfartyg på marken eller medan ditt eget luftfartyg är på marken</li>
+    <li>Den tar bort ett mål efter sex uteblivna förväntade rapporter</li>
+    <li>Den föredrar direkt mottagning framför ADS-B och ADS-B framför en markstationsrelä</li>
+    <li>En lång tryckning tystar varningar för luftfartyg som redan varnats om, inte för luftfartyg som kommer senare</li>
+    <li>Den håller formationsmedlemmar tysta, men bekräftat närmande avslutar tystnaden</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

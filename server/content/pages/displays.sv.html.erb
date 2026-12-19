@@ -1,0 +1,275 @@
+---
+title: "Gos skärmbilder och radarns visningslägen"
+nav_title: Skärmar
+slug: skarmbilder
+description: "Se alla skärmbilder på skyBlip Go, från trafik till diagnostik. Jämför PLOT ALL och PLOT TO SCALE med samma trafiksituationer."
+parent: guides
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Skärmarna, precis som enheten ritar dem.</h1>
+  <p class="lede">
+    Varje bild återger, pixel för pixel, de 200&times;200 pixlar som ritas av
+    <%= link_to_page "skyblip-go", label: "simulatorn", anchor: "simulator" %>,
+    inställd för den situation som visas. När en skärm ändras på enheten tar vi en ny bild.
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="both-ways">Radarn, på båda sätten</h2>
+  <p class="lede">
+    <span class="mono">PLOT</span>, i menyn <span class="mono">SETUP</span>, ger två visningslägen för radarn. <span class="mono">ALL</span> är det första valet och standard på en ny enhet. I det läget krymper cirkeln. Varje luftfartyg utanför den visas på det omgivande bandet i sin bäring. <span class="mono">TO SCALE</span> visar luftfartyg i cirkelns skala. Luftfartyg utanför skärmens kanter visas inte. De här tre situationerna fångades var och en i båda lägena med samma firmware.
+  </p>
+
+  <div class="plot" data-controller="plot" data-plot-view-value="both">
+    <p class="plot-choices" data-plot-target="choices" hidden>
+      <button type="button" class="plot-choice" data-plot-target="choice" data-action="plot#show" data-plot-view-param="all">PLOT ALL</button>
+      <button type="button" class="plot-choice" data-plot-target="choice" data-action="plot#show" data-plot-view-param="to-scale">PLOT TO SCALE</button>
+      <button type="button" class="plot-choice" data-plot-target="choice" data-action="plot#show" data-plot-view-param="both">Sida vid sida</button>
+    </p>
+
+    <div class="plot-situation">
+      <h3 id="quiet-sky">All trafik är inne i cirkeln.</h3>
+      <p>
+        Tre luftfartyg inom fyra nautiska mil. Med <span class="mono">ALL</span>
+        ligger de i den mindre cirkeln och inget annat ändras. Skalenligt är
+        cirkeln större.
+      </p>
+      <div class="shots">
+        <figure class="shot plot-all">
+          <%= screen_image_tag "radar.png", alt: "Radarsidan med PLOT ALL: samma tre luftfartyg inne i en mindre cirkel och inget på bandet runt omkring" %>
+          <figcaption>PLOT ALL</figcaption>
+        </figure>
+        <figure class="shot plot-to-scale">
+          <%= screen_image_tag "radar-to-scale.png", alt: "Radarsidan skalenligt: tre luftfartyg inom cirkeln på fyra nautiska mil, vart och ett med en linje som visar var det är om en minut" %>
+          <figcaption>PLOT TO SCALE</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="plot-situation">
+      <h3 id="past-the-ring">Trafik bortom cirkeln.</h3>
+      <p>
+        Ett luftfartyg närmar sig fem nautiska mil rakt fram. En grupp om tre ligger åtta nautiska mil snett framåt höger och ytterligare ett elva nautiska mil åt vänster. Med
+        <span class="mono">ALL</span> visas de på bandet. Gruppen delar på en symbol märkt 3. Det annalkande luftfartygets kurslinje går redan in i cirkeln och slutar vid dess beräknade position om en minut. Av dessa luftfartyg är det bara det rakt fram som syns på skärmen i det skalenliga läget.
+      </p>
+      <div class="shots">
+        <figure class="shot plot-all">
+          <%= screen_image_tag "far-all.png", alt: "Radarsidan med PLOT ALL: på bandet ett luftfartyg rakt fram vars kurslinje går in i cirkeln, en symbol märkt 3 uppe till höger och ett luftfartyg till vänster" %>
+          <figcaption>PLOT ALL</figcaption>
+        </figure>
+        <figure class="shot plot-to-scale">
+          <%= screen_image_tag "far-to-scale.png", alt: "Radarsidan skalenligt: luftfartygen i cirkeln och ett till allra överst på skärmen. Gruppen och luftfartyget till vänster ritas inte" %>
+          <figcaption>PLOT TO SCALE</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="plot-situation">
+      <h3 id="astern">Trafik bakom dig.</h3>
+      <p>
+        Tre luftfartyg sex till åtta nautiska mil bakom och ett inne i cirkeln. Med
+        <span class="mono">ALL</span> delar de tre på en symbol märkt 3, placerad bredvid
+        räckviddsmarkeringen i stället för dold under den. Skalenligt ligger de tre utanför
+        skärmen.
+      </p>
+      <div class="shots">
+        <figure class="shot plot-all">
+          <%= screen_image_tag "astern-all.png", alt: "Radarsidan med PLOT ALL: samma luftfartyg i cirkeln, och bredvid räckviddsmarkeringen längst ner en symbol märkt 3 för luftfartygen bakom dig" %>
+          <figcaption>PLOT ALL</figcaption>
+        </figure>
+        <figure class="shot plot-to-scale">
+          <%= screen_image_tag "astern-to-scale.png", alt: "Radarsidan skalenligt: ett luftfartyg i cirkeln bakom och till vänster, inget annat" %>
+          <figcaption>PLOT TO SCALE</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <p><%= link_to_page "radar", label: "Läs symbolerna på bandet", anchor: "every-aircraft", class: "cta cta--next" %></p>
+</section>
+
+<section>
+  <h2 class="kicker" id="in-flight">I luften</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "radar.png", alt: "Radarsidan: tre luftfartyg ritade som romber, ett ovanför dig, ett under och ett i din höjd som stiger, vart och ett med en linje som visar var det är om en minut. Din egen beräknade färdväg är streckad med en punkt för var och en av de kommande två minuterna. Cirkeln på fyra nautiska mil, flygtid och antal luftfartyg vars rapporter tagits emot visas också" %>
+      <figcaption>Radar</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= render "shared/alarm_screen" %>
+      <figcaption>Trafikvarning</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "nearby.png", alt: "Sidan Nearby: en rad för Go med batteri på 92 %, 9 satelliter och 5 mottagna luftfartyg, sedan fem luftfartyg med de på din höjd först, vart och ett med en bokstav som anger källan, anropssignalen eller adressen i liten stil, horisontellt avstånd och relativ höjd" %>
+      <figcaption>Nearby</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "sixpack.png", alt: "Sidan med de sex instrumenten: markhastighet, horisont med FL ovanför (037 i stora siffror, 50 i små siffror), GPS-höjdmätare, svängindikator med kula, sann färdväg över marken och vertikalhastighet" %>
+      <figcaption>De sex instrumenten</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "gmeter.png", alt: "G-mätarsidan: en markör som visar normal- och sidobelastning i ett diagram, omgiven av en ram som markerar flygningens toppbelastningar, med en remsa för längsgående belastning bredvid och tre rader siffror i tiondels g" %>
+      <figcaption>G-mätare</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "radar", label: "Radar och trafik", anchor: "heading-up", class: "cta cta--next" %>
+    &nbsp;&middot;&nbsp;
+    <%= link_to_page "instruments", label: "Instrument", anchor: "six-pack", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="settings">Inställningar</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "menu-radar.png", alt: "Inställningsmenyn: light, aircraft S-BLIP, range, alarm och setup, med knappens etikett CHANGE och pekytans etikett NEXT längst ner" %>
+      <figcaption>Radarmenyn</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "SETUP med sista raden markerad: units, plot, Bravo, Mode S och POWER med värdet BUTTON, samt pekytans etikett BACK" %>
+      <figcaption>Inställningsmenyn SETUP</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "Luftfartygslistan: D-EFLY markerat med knappens etikett USE, F-JXYZ markerat med stjärna som luftfartyget i bruk, D-KABC och NEW AIRCRAFT" %>
+      <figcaption>Luftfartygslistan</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "Raderna för D-EFLY: BRAVO UNPAIRED, TYPE LIGHT markerad, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 och DELETE" %>
+      <figcaption>Luftfartyget i bruk</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign.png", alt: "Anropssignalfältet: S-BLIP i tredubbel storlek, ett streck under tredje tecknet samt etiketterna NEXT för knappen och CHANGE för pekytan" %>
+      <figcaption>Anropssignalfältet</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign-blank.png", alt: "Anropssignalfältet med ett mellanslag som första tecken, strecket under det och knappens etikett som nu visar ERASE" %>
+      <figcaption>Mellanslag som första tecken</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign-none.png", alt: "Luftfartygets rader efter knapptrycket, med raden CALLSIGN markerad och visande NONE, och luftfartyget nu kallat NEW" %>
+      <figcaption>Ingen anropssignal, ett tryck senare</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "controls", label: "Reglage och menyer", anchor: "two-contacts", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="diagnostics">Diagnostik</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "menu-nearby.png", alt: "Menyn för Nearby: status, satellites, radio log, Bravo log och self test, de fem sidorna som öppnas vid namn" %>
+      <figcaption>Menyn för listan Nearby</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "status.png", alt: "Statussidan: satellitpositionering och satelliter, position, färdväg över marken, antal luftfartyg, sändningsstatus, sensorhubb, lufttryck, de två höjderna, hastighet, vertikalhastighet samt batteri i volt och procent" %>
+      <figcaption>Status</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "satellites.png", alt: "Satellitsidan: en stapel per satellit grupperad efter konstellation, mot en prickad linje vid 40 dB-Hz" %>
+      <figcaption>Satelliter</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Radiologgen: under satellitpositioneringen, PPS-tidssignalens status och bakgrundsbrusnivån, en rad per mottagen eller sänd radioskur, nyast först, med tid, riktning, kanal, innehåll, adress och signalnivå" %>
+      <figcaption>Radiologg</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "Självtestsidan: RADIO SX1262 CCA OK visar att radion lyssnar före sändning, GNSS L76K 2 HZ visar att GPS-mottagaren beräknar två positioner per sekund, och varje komponent på kortet har sitt testresultat" %>
+      <figcaption>Självtest</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "controls", label: "Sidorna som öppnas vid namn", anchor: "diagnostics", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="on-the-ground">Ingen position, lågt batteri eller avstängd</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "no-fix.png", alt: "Radarsidan utan position: den tomma cirkeln visar NO FIX och under den mottagarens framsteg mot en positionsbestämning" %>
+      <figcaption>Väntar på position</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "Radarn på marken: GROUND i cirkeln med D-EFLY, luftfartyget i bruk, under" %>
+      <figcaption>På marken, luftfartyget i bruk</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "low-battery.png", alt: "Radarsidan i luften med lågt batteri: BAT och procentsatsen i cirkeln i stället för statusordet" %>
+      <figcaption>Lågt batteri</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "low-battery-taxi.png", alt: "Radarsidan under taxning med lågt batteri: BAT och procentsatsen i cirkeln samt TAXI under" %>
+      <figcaption>Lågt batteri, taxning</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "cable-off.png", alt: "Radarsidan på marken efter att flygplansströmmen slagits av: OFF IN ovanför 4 MIN i cirkeln" %>
+      <figcaption>Väntar på avstängning efter att USB-strömmen försvunnit</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "off.png", alt: "Skärmen på en avstängd enhet: ordmärket skyBlip ligger kvar på e-pappersskärmen utan ström" %>
+      <figcaption>Avstängd</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "off-flat-battery.png", alt: "Skärmen på en enhet som stängt av sig på grund av tomt batteri: ordmärket skyBlip med texten BATTERY EMPTY under" %>
+      <figcaption>Slut på batteri</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "power", label: "Ström och batteri", anchor: "waiting", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="asked">Bekräftelse och återställning</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "confirm.png", alt: "Godkännandefrågan för inställningar som skickats från telefonen: SETTINGS under den stora symbolen, ändringen som görs, CANCELS IN med återstående sekunder, knappens etikett ACCEPT och pekytans etikett CANCEL" %>
+      <figcaption>Den frågar innan inställningar ändras</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "Aviseringen BRAVO HEARS: LIGHT, D-EFLY i tredubbel storlek och ADS-B 3C4A21, en nedräkning som visar CANCELS IN 9 S samt valen USE och CLOSE" %>
+      <figcaption>Bravo hör ett sparat luftfartyg</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "recovery.png", alt: "Återställningssidan: RECOVERY under den stora symbolen, USB-enhetens namn TECHOBOOT, COPY A .UF2 FILE TO IT, TO GO BACK, PUSH RESET och knappens etikett START" %>
+      <figcaption>USB-återställning</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "phone", label: "Telefon och firmware", anchor: "asked", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker">Tekniska anteckningar</h2>
+
+  <h3 id="screen">Så fungerar skärmen.</h3>
+  <p class="lede">
+    Skärmen är en 1,54&Prime; e-papperspanel på 200&times;200 pixlar. Den behåller sin senaste
+    bild utan ström och drar ingen ström för att visa den. Det är därför
+    ordmärket visar att enheten är avstängd och varför skärmen bör vara tom vid
+    förvaring.
+  </p>
+  <p class="lede">
+    I luften använder varje bild en delvis uppdatering. En fullständig uppdatering blinkar skärmen svart och vit i en och en halv sekund. Det sker två gånger per pass: vid påslagning och avstängning. Ett sidbyte använder en enda svart svepning. Larmet blinkar en gång per sekund för att hålla sig inom panelens gräns, inte för att vi valt just den takten. Snabbare uppdateringar är möjliga, men att upprepat blinka en stor svart yta i den takten lämnar ett bestående märke på skärmen.
+  </p>
+
+  <ul class="points">
+    <li>Varje bild använder en delvis uppdatering</li>
+    <li>Skärmen gör en fullständig uppdatering två gånger per pass</li>
+    <li>Ett sidbyte är en svart svepning på en tredjedels sekund</li>
+    <li>En bild som är identisk med den föregående skickas aldrig</li>
+    <li>Skärmen lämnas orörd över 50&nbsp;&deg;C, tillverkarens gräns</li>
+    <li>Skärmen parkeras vit vid avstängning, aldrig mitt i en bild</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,80 @@
+---
+title: "skyBlip Bravo, ruch ADS-B w aplikacji nawigacyjnej"
+nav_title: skyBlip Bravo
+slug: bravo
+share_image: bravo
+product:
+  name: skyBlip Bravo
+  low_price: "52.15"
+  currency: EUR
+  image: pages/skyblip-bravo/seeed-x1.avif
+description: "Bravo wysyła pozycje ADS-B i wysokości Mode S przez Bluetooth do kompatybilnej aplikacji nawigacyjnej lub do sparowanego Go."
+updated_on: "2026-12-07"
+---
+
+<%= render "shared/device_tabs" %>
+
+<header class="page-hero">
+  <h1>Ruch ADS-B w Twojej aplikacji nawigacyjnej</h1>
+  <p class="page-hero-subtitle">skyBlip Bravo wykrywa transpondery Mode S i ADS-B. Wysyła ruch ADS-B przez Bluetooth do kompatybilnej aplikacji nawigacyjnej, takiej jak SDVFR, SkyDemon czy EasyVFR. MeshTracker X1 nie ma ekranu. W locie urządzenie wydaje dźwięk i wibruje, gdy ruch wywoła alert.</p>
+  <figure class="hero-figure">
+    <%= pages_image_tag "seeed-x1.avif", alt: "Seeed SenseCAP MeshTracker X1, czarne urządzenie wielkości karty z zielonym przyciskiem." %>
+    <figcaption class="pair-caption">Zdjęcie: Seeed Studio.</figcaption>
+  </figure>
+</header>
+
+<section id="status" class="band band--tint">
+  <h2 class="section-title">Zobacz statki powietrzne, obok których już latasz</h2>
+  <p>Bravo widzi nowsze samoloty wyposażone w ADS-B oraz starsze maszyny zmodernizowane o szklany kokpit podłączony do nadajnika ADS-B albo o nowy transponder ADS-B. W pobliżu lotniska lub portu lotniczego zobaczysz także samoloty pasażerskie, odrzutowce biznesowe i śmigłowce nadające ADS-B.</p>
+  <p>Bravo wykrywa również transpondery Mode S bez ADS-B. Nadają one wysokość, ale nie pozycję. Sparowane Go pokazuje tę wysokość w narożniku swojego radaru. Działając samodzielnie, Bravo wysyła wysokość jednego takiego statku powietrznego przez Bluetooth do kompatybilnej aplikacji nawigacyjnej. Bravo odbiera te sygnały na pokładzie na częstotliwości 1090&nbsp;MHz, bez stacji naziemnej. Nie odbiera ADS-L ani FLARM i nie nadaje Twojej pozycji.</p>
+  <p>Bravo jest niecertyfikowanym wsparciem dla obserwacji wzrokowej.</p>
+</section>
+
+<section id="with-go" class="band">
+  <h2 class="section-title">Dodaj ten ruch do radaru Go</h2>
+  <p>Masz już Go? Sparuj je z Bravo, aby stworzyć zestaw Tango. Go pokazuje wtedy ADS-B obok ADS-L i FLARM na swoim radarze oraz wysokość statków powietrznych z samym Mode&nbsp;S. Nadal nadaje Twoją pozycję w ADS-L.</p>
+</section>
+
+<section id="questions" class="band band--tint">
+  <h2 class="section-title">O co piloci pytają w sprawie Bravo</h2>
+  <div class="faq">
+    <details>
+      <summary>Czy Bravo nadaje moją pozycję?</summary>
+      <p>Nie. Bravo wyłącznie nasłuchuje na 1090&nbsp;MHz. Aby być widocznym w ADS-L, dodaj Go. Aby widziała Cię kontrola ruchu lotniczego, potrzebujesz transpondera. <%= link_to_page "blog/who-sees-ads-l", label: "Kto odbiera Twoją pozycję i jaki ruch widzisz" %>.</p>
+    </details>
+    <details>
+      <summary>Z jakiej odległości widzi statki powietrzne z ADS-B?</summary>
+      <p>Z dziesiątek mil morskich, czasem prawie ze stu. Transpondery ADS-B nadają z mocą dziesiątek lub setek watów, więc ich sygnał niesie daleko.</p>
+    </details>
+    <details>
+      <summary>Co ze statkami powietrznymi z Mode S bez ADS-B?</summary>
+      <p>Odpowiedź Mode S niesie wysokość, ale nie pozycję. Samodzielne Bravo lub sparowane Go przekazuje do kompatybilnej aplikacji nawigacyjnej jeden statek powietrzny naraz: ten najbliższy Twojej wysokości w zakresie 2000&nbsp;ft. Najpierw ustaw adres ADS-B własnego statku powietrznego, aby odfiltrować swój transponder. Raport korzysta z formatu FLARM i podaje wysokość drugiego statku powietrznego względem Ciebie, bez kierunku. Zgłaszana odległość to zawsze 4&nbsp;NM (7,4&nbsp;km). Bravo jej nie mierzy, a statek powietrzny może być znacznie bliżej. Sparowane Go pokazuje maksymalnie dwa takie obiekty w prawym górnym rogu radaru i wymienia je na początku listy Nearby z literą S. Nie wywołują one alarmu. Opcja <span class="mono">MODE S</span> w menu <span class="mono">SETUP</span> ukrywa je wyłącznie na ekranie Go.</p>
+    </details>
+    <details>
+      <summary>Czy jedno urządzenie bez ekranu może obsługiwać też ADS-L i FLARM?</summary>
+      <p>Dziś nie. X1 ma jeden moduł radiowy, który Bravo utrzymuje na częstotliwości 1090&nbsp;MHz. Moglibyśmy przygotować wersję na X1, która nadaje ADS-L oraz odbiera ADS-L i FLARM, ale nie mogłaby jednocześnie odbierać ADS-B. Go z ekranem jest zaledwie nieznacznie większe od X1: zamontuj je z anteną skierowaną w górę, a ekranu używaj wyłącznie do ustawień.</p>
+    </details>
+    <details>
+      <summary>Czy odbiera UAT na 978&nbsp;MHz?</summary>
+      <p>Nie. UAT to system ADS-B dla lekkich statków powietrznych w Stanach Zjednoczonych i nie jest dopuszczony w Europie. Bravo odbiera sygnały ADS-B na 1090&nbsp;MHz stosowane na całym świecie. <%= link_to_page "blog/why-ads-l", label: "Dlaczego ADS-L, a nie ADS-B" %>.</p>
+    </details>
+    <details>
+      <summary>Które aplikacje pokazują ten ruch?</summary>
+      <p>Aplikacje nawigacyjne odbierające ruch przez Bluetooth, takie jak SDVFR Next, SkyDemon i EasyVFR. Po sparowaniu z Go ruch pojawia się na radarze Go, a Go przekazuje go dalej do Twoich aplikacji. <%= link_to_page "navigation-apps", label: "Kompatybilne aplikacje nawigacyjne" %>.</p>
+    </details>
+    <details>
+      <summary>Czy Bravo przekazuje też tabletowi pozycję GPS?</summary>
+      <p>Tak. Gdy aplikacja nawigacyjna łączy się bezpośrednio z Bravo, raz na sekundę otrzymuje pozycję GPS z własnego odbiornika Bravo razem z danymi o ruchu. <%= link_to_page "blog/gps-to-tablet", label: "Jak tablet odbiera pozycję i ruch przez Bluetooth" %>.</p>
+    </details>
+    <details>
+      <summary>Mój własny transponder pojawia się jako ruch. Co zrobić?</summary>
+      <p>Wpisz adres ICAO swojego statku powietrznego w Briefing albo pozwól Bravo podpowiedzieć adres wykryty na ziemi z transponderem ustawionym na ALT. Bravo ukryje wtedy Twój własny statek powietrzny. <%= link_to_page "install", label: "Ustaw adres swojego transpondera", anchor: "transponder" %>.</p>
+    </details>
+  </div>
+</section>
+
+<section id="buy" class="band">
+  <h2 class="section-title">Szukasz MeshTracker X1?</h2>
+  <p>Kup sprzęt, a następnie zainstaluj oprogramowanie skyBlip Bravo. Fabryczne oprogramowanie X1 nie odbiera ADS-B.</p>
+  <p id="install" class="signature"><%= link_to_page "buy", label: "Zobacz, gdzie kupić MeshTracker X1", class: "button button--primary", anchor: "where" %> · <%= link_to_page "install", label: "Zainstaluj skyBlip Bravo" %> · <%= link_to_page "compare", label: "Porównaj z innymi systemami" %></p>
+</section>

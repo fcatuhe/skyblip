@@ -1,0 +1,95 @@
+---
+title: "Är 868 MHz trångt och 25 mW för svagt?"
+nav_title: 868 MHz och 25 mW
+slug: blog/868-mhz-effekt-och-trangsel
+description: "Bilnycklar, 25 mW-gränsen och 500 mW-bandet: varför 868 MHz fungerar i luften för ADS-L och hur skyBlip följer EN 300 220."
+published_on: "2026-12-09"
+parent: blog
+updated_on: "2026-12-09"
+card_diagram: srd860_bands
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 9 december 2026</p>
+  <h1>Är 868&nbsp;MHz trångt och 25&nbsp;mW för svagt?</h1>
+  <p class="lede">På Pilot und Flugzeug dyker två invändningar upp så fort ADS-L på 868&nbsp;MHz diskuteras. För det första låter 25&nbsp;mW lågt, så varför valde inte EASA underbandet med 500&nbsp;mW? För det andra är 868&nbsp;MHz ett licensfritt band som delas med bilnycklar, grindfjärrkontroller och LoRa-sensorer. Båda invändningarna är rimliga på marken. I luften ger radiofysiken och de europeiska reglerna en annan bild.</p>
+</section>
+
+<section>
+  <h2 class="kicker">25&nbsp;mW i luften, inte i marknivå</h2>
+  <h3>Vid fri sikt mellan två luftfartyg räcker 25&nbsp;mW redan flera kilometer.</h3>
+  <p>I Europa begränsar underband M (868,0 till 868,6&nbsp;MHz), som styrs av CEPT ERC/REC 70-03 och ETSI EN 300 220-2, den utstrålade effekten till <strong>25&nbsp;mW ERP</strong> (14&nbsp;dBm). På skyBlip Go är SX1262-kretsen inställd på 14&nbsp;dBm uteffekt, vilket ger omkring 12,95&nbsp;dBm ERP (cirka 19,7&nbsp;mW) när kabelförluster och antennen på 1,6&nbsp;dBi räknas in, strax under laggränsen.</p>
+  <p>På marken, mellan byggnader, träd och terräng, kan 25&nbsp;mW verka blygsamt. Under flygning, mellan två luftfartyg med fri sikt och inget i vägen, ser länkbudgeten helt annorlunda ut. FLARM har använt exakt det här bandet och den här effektnivån i över tjugo år på tiotusentals segelflygplan, med normal räckvidd på flera kilometer, långt bortom Gos varningsring på 3&nbsp;km.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Bilnycklar och marksensorer</h2>
+  <div class="feature">
+    <div>
+      <h3>Avstånd, markdämpning och 1&nbsp;% sändtidscykel skyddar luftrummet.</h3>
+      <p>Miljontals vardagsprylar delar det licensfria 868&nbsp;MHz-bandet. Under flygning begränsar tre faktorer kraftigt hur mycket de kan störa:</p>
+      <ul>
+        <li><strong>De sändarna är svaga och inbyggda på marken.</strong> En bilnyckel, vädersensor eller garagefjärrkontroll sänder ofta bara några milliwatt inifrån en byggnad, en ficka eller bakom väggar, genom en pytteliten antenn. På 500 eller 1&nbsp;000&nbsp;m höjd kommer signalen fram kraftigt dämpad jämfört med ett luftfartyg med fri sikt 2&nbsp;km bort.</li>
+        <li><strong>Sändtidscykeln begränsar varje enhet till 1&nbsp;%.</strong> Band M låter en enhet sända högst 36&nbsp;sekunder per timme. En skyBlip Go skickar ramar på 4,64&nbsp;ms (räknade som 5&nbsp;ms), vilket blir ungefär 0,6&nbsp;% av tiden i luften och 0,15&nbsp;% på marken. En rullande 60-minutersräknare i firmware ser till att den aldrig överskrider 1&nbsp;%.</li>
+        <li><strong>Sändningsögonblicket flyttas varje sekund.</strong> Varje sekund väljer Go en ny startmillisekund för sin ram och växlar mellan 868,2 (<span class="mono">M0</span>) och 868,4&nbsp;MHz (<span class="mono">M1</span>). Om en radiokollision sker en sekund går nästa ram ut vid en annan tidpunkt och på den andra kanalen.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Gos radiologg som visar BAND -110 dBm, PPS LOCK samt växlande sändningar och mottagningar på kanalerna M0 och M1" %>
+      <figcaption>Växling mellan M0/M1 och bandets brusgolv i radiologgen.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Varför inte 500&nbsp;mW luft till luft</h2>
+  <h3>Band O på 500&nbsp;mW finns i ADS-L, men används för upplänk från marken och delar inte kanaler med FLARM.</h3>
+  <p>ERC/REC 70-03 innehåller ett underband med högre effekt alldeles intill: Band O, från 869,4 till 869,65&nbsp;MHz, tillåtet upp till <strong>500&nbsp;mW ERP</strong> med 10&nbsp;% sändtidscykel. EASA missade det inte. Standarden ADS-L 4 SRD-860 använder det på 869,525&nbsp;MHz, särskilt för markstationer (upplänk av trafik och flyginformation) och vissa dedikerade sändare.</p>
+  <%= render "shared/srd860_bands" %>
+  <p>Varför behålla Gos luft-till-luft-sändningar på Band M med 25&nbsp;mW i stället för Band O med 500&nbsp;mW? Av två praktiska skäl. För det första är 868,2 och 868,4&nbsp;MHz de kanaler där FLARM-segelflygplan redan flyger. Att stanna i Band M låter Go lyssna på FLARM och ADS-L samtidigt, och förbereder för den samverkan luft till luft som <%= link_to_page "blog/adsl-interoperability", label: "ADS-L Issue 3" %> siktar på. För det andra skulle en tjugodubbling av varje luftfartygs sändningseffekt i ett trafikerat luftrum vidga radien inom vilken de stör ut varandra.</p>
+  <div class="feature feature--reverse">
+    <div>
+      <p>Vad gäller hänsynsfull kanalåtkomst (<em>Listen Before Talk</em>, LBT) hindrar den inte kollisionsvarning när den dimensioneras rätt. Före varje 5&nbsp;ms-sändning lyssnar Go på kanalen i 200&nbsp;&mu;s (över miniminivån 160&nbsp;&mu;s i EN 300 220-1). Om nivån överskrider tröskeln för upptagen kanal (&minus;78&nbsp;dBm vid kretsen) skjuter den fram sändningen 15 till 250&nbsp;ms inom samma fönster i stället för att sända ovanpå en granne. Självtestsidan kontrollerar denna ledig-kanal-kontroll (<span class="mono">CCA OK</span>) vid uppstart.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "Gos självtestsida som visar RADIO SX1262 CCA OK PASS, GNSS L76K 2 HZ PASS och BARO BME280 76 PASS" %>
+      <figcaption>Självtestet verifierar Listen Before Talk (CCA).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Och varför inte UAT på 978&nbsp;MHz</h2>
+  <h3>Öppet i USA, blockerat i flera europeiska länder.</h3>
+  <p>I samma tråd på Pilot und Flugzeug påminde en pilot om det praktiska hindret: 978&nbsp;MHz-bandet som amerikansk UAT använder är fortfarande upptaget av militära system och radionavigering i flera stora europeiska länder, vilket begränsar försöken till några lokala initiativ. SRD-bandet på 868&nbsp;MHz är däremot öppet i hela Europa utan individuellt stationstillstånd. ADS-L-sekunden reserverar redan fönstret 200 till 450&nbsp;ms för att lyssna på markstationer på 869,525&nbsp;MHz, så en enda 868&nbsp;MHz-radio tar emot både direkt trafik och framtida mark-till-luft-reläer.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68&nbsp;&euro;</a>, 27 november till 5 december 2026.
+      <span class="support">Frågorna om 25&nbsp;mW effekt, 500&nbsp;mW-bandet, LBT, trängsel på 868&nbsp;MHz och blockeringen av 978&nbsp;MHz.</span>
+    </li>
+    <li>
+      <strong>CEPT / ETSI</strong> &middot; ERC/REC 70-03 (Annex&nbsp;1) och EN 300 220-1 / EN 300 220-2.
+      <span class="support">Gränser för Band M (868,0 till 868,6&nbsp;MHz, 25&nbsp;mW ERP, 1&nbsp;%), Band O (869,4 till 869,65&nbsp;MHz, 500&nbsp;mW ERP, 10&nbsp;%) samt parametrar för LBT/CCA.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue&nbsp;2, bilagorna C och D.
+      <span class="support">Band M och O, tidsluckorna 200 till 450&nbsp;ms och 450 till 1000&nbsp;ms samt kanalåtkomst.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/en300220.md">EN 300 220-tester</a>, <%= link_to_page "radio", label: "radioguiden" %> och <%= link_to_page "easa/ads-l/conformity", label: "utkast till försäkran om överensstämmelse" %>.
+      <span class="support">Effektbudgeten på 12,95&nbsp;dBm ERP, CCA-tröskeln på &minus;78&nbsp;dBm och den rullande räknaren för 1&nbsp;% sändtidscykel.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,677 @@
+nl:
+  briefing:
+    title: Briefing
+    app:
+      title: Briefing
+      description: Activeer, stel in en update je skyBlip via Bluetooth.
+    menu:
+      open: Menu
+      set_up: Apparaat instellen
+      activate: Een nieuwe Go activeren
+      tools: Ontwikkelaarshulpmiddelen
+      preferences: Instellingen
+      install: App installeren
+      site: skyblip.eu
+    preferences:
+      title: Instellingen
+      language: Taal
+      support_code: Supportcode
+      support_code_hint: "Geef deze code door als je om hulp vraagt. Daarmee kunnen we lezen wat er tussen deze browser en je apparaten gebeurde: verbindingen, weigeringen, installaties en fouten. De code bevat niets van wat je hebt ingetypt."
+    devices:
+      attention: Vereist aandacht
+      paired: Gekoppeld met deze Go
+      no_bluetooth_title:
+        phone: Open dit op Android of een computer
+        computer: Open dit in Chrome of Edge
+      no_bluetooth_tools: De simulator en de eigen-toestelsymbooleditor werken hier.
+      title: Jouw apparaten
+      first_title: Jouw skyBlip
+      first_hint: "Nieuw apparaat? Stel het in via USB. Draait het al op skyBlip? Zet het aan en maak verbinding."
+      connect_new: Apparaat verbinden
+      set_up: Apparaat instellen
+      no_bluetooth: "Deze browser kan geen verbinding maken met Bluetooth-apparaten. Chrome en Edge ondersteunen Bluetooth op Android, Windows, macOS en Linux."
+      copy_link: Link kopiëren
+      copied: Gekopieerd
+    bluetooth_check:
+      title: Schakel Bluetooth in deze browser in
+      hint: "Briefing bereikt je apparaten via Bluetooth om ze te verbinden, in te stellen en te updaten. Elke regel toont Klaar zodra die werkt."
+      ok: Klaar
+      missing: Nog te doen
+      unknown: Wordt gecontroleerd zodra Web Bluetooth aan staat
+      optional: Optioneel
+      flag: Web Bluetooth inschakelen
+      flag_how: "Chrome laat dit op Linux uit staan. Kopieer dit adres naar de adresbalk, zet Web Bluetooth op Enabled en klik op Relaunch."
+      adapter: Bluetooth inschakelen
+      adapter_how: "Schakel Bluetooth in via de instellingen van de computer. Een computer zonder Bluetooth heeft een USB-Bluetooth-adapter nodig. Of open Briefing op een Android-telefoon."
+      adapter_linux: "Start op Linux ook de Bluetooth-service:"
+      remember: Apparaten automatisch opnieuw verbinden
+      remember_how: "Kopieer dit adres naar de adresbalk, zet het op Enabled en klik op Relaunch. Briefing verbindt bekende apparaten dan opnieuw zonder de lijst te tonen."
+    copy_code:
+      copy: Kopiëren
+      copied: Gekopieerd
+    unit:
+      menu: Loskoppelen of vergeten
+      connect: Verbinden
+      reconnect: Opnieuw verbinden
+      disconnect: Loskoppelen
+      forget: Dit apparaat vergeten
+      forget_detail: Deze browser vergeet het apparaat. Het apparaat behoudt zijn instellingen.
+      keep: Bewaren
+      last_read: Laatst uitgelezen
+      settings: Instellingen
+      firmware: Firmware
+      update: Updaten
+      device: "Apparaat"
+    settings:
+      setup: "Instellen"
+      plot: "Weergave"
+      plot_hint: "Alle houdt elk luchtvaartuig op het scherm: een toestel buiten het bereik staat op de rand om de ring, in zijn peiling. Op schaal laat luchtvaartuigen buiten de schermranden weg."
+      plot_names:
+        all: "Alle"
+        to_scale: "Op schaal"
+      mode_s: "Mode S"
+      mode_s_hint: "Toont Mode S-hoogtes op de radar en de NEARBY-pagina van de Go. Een compatibele navigatie-app blijft Mode S-verkeer ontvangen wanneer dit uit staat."
+      aircraft: Luchtvaartuig
+      units: Eenheden
+      unit_names:
+        nautical: "NM, kt"
+        metric: "km, km/h"
+      panel_drive: "Scherm"
+      panel_drive_hint: "Kies Constant gevoed als het beeld na elke verversing vervaagt of knippert."
+      panel_drive_names:
+        standard: "Standaard"
+        held: "Constant gevoed"
+      power_switch: "Voeding"
+      power_switch_hint: "Met Kabel start het apparaat wanneer de USB-voeding aangaat en schakelt het vijf minuten na het wegvallen uit, behalve tijdens de vlucht."
+      power_switch_names:
+        button: "Knop"
+        cable: "Kabel, met de hoofdschakelaar"
+      alarm: Alarm
+      alarm_names:
+        "off": "Uit"
+        visual: Alleen visueel
+        soft: Zacht geluid + visueel
+        loud: Luid geluid + visueel
+      set_on_go: De regel ALARM op je Go stelt dit voor beide apparaten in.
+      bravo_alarm_names:
+        soft: Bravo zacht + visueel
+        loud: Bravo luid + visueel
+      save: Toepassen
+      reset: Terug naar standaardwaarden
+      heard_setting: Instelling
+      heard_now: Nu
+      heard_from: Van Bravo
+    aircraft:
+      in_use: "In gebruik"
+      use: "Gebruiken"
+      use_named: "%{name} gebruiken"
+      edit: "Bewerken"
+      editing: "%{name} bewerken"
+      save: "Toepassen"
+      cancel: "Annuleren"
+      delete: "Verwijderen"
+      delete_in_use: "Als je %{name} verwijdert, wordt %{next} actief."
+      add: "Luchtvaartuig toevoegen"
+      add_heard: "Toevoegen en gebruiken"
+      use_flarm: "Deze ID gebruiken"
+      new: "Nieuw luchtvaartuig"
+      no_address: "Geen ADS-B-adres"
+      now_using: "De Go gebruikt nu %{name}."
+      changed_on_device: "De lijst met luchtvaartuigen is op de Go gewijzigd. Controleer de lijst en probeer het opnieuw."
+      full: "De Go bewaart maximaal %{count} luchtvaartuigen. Verwijder er een om een nieuw toe te voegen."
+      full_heard: "De Go bewaart al 8 luchtvaartuigen. Verwijder er een om deze toe te voegen."
+      set_by_go: "Je gekoppelde Go stelt dit in op het adres van het luchtvaartuig dat hij gebruikt."
+      update_for_list: "Met een firmware-update kan de Go meerdere luchtvaartuigen bewaren en ertussen wisselen."
+      stored:
+        one: "1 opgeslagen"
+        other: "%{count} opgeslagen"
+    diagnostics:
+      title: "Diagnostiek"
+      row: "Opname, rapport, terminal"
+    capture:
+      title: Diagnostische opname
+      profile: Profiel
+      profile_names:
+        full: Volledig
+        power_run: Energieprofiel
+        flight_run: Vluchtprofiel
+        mode_s: Mode S
+        screen: "Schermtest"
+      hint: "Volledig legt alle typen gegevens vast. Energieprofiel legt stroomverbruik en zendduur vast. Vluchtprofiel legt dezelfde gegevens vast met lopende vluchttimer. Het apparaat vraagt om een druk op de knop voor het start en neemt zelfstandig op tot je stopt."
+      hint_mode_s: "Mode S legt het signaalniveau van elk 1090 MHz-frame vast met de afstand van het uitzendende luchtvaartuig wanneer ADS-B de positie geeft, en loopt de hele vlucht door: zet het op scherp aan de grond voor je opstijgt."
+      arm: Op scherp zetten
+      stop: Opname stoppen
+      idle: Er wordt niets opgenomen.
+      running: "Opname van type %{profile} loopt al %{elapsed}, gestart %{since}. %{records} records bij laatste uitlezing. Het apparaat bewaart de laatste %{keeps} ervan."
+      price: "Een volledige opname bewaart %{full}, een energie- of vluchtprofiel %{run}."
+      price_mode_s: "Een Mode S-opname bewaart ongeveer %{mode_s}."
+      erases:
+        one: "Starten wist 1 opgeslagen vlucht."
+        other: "Starten wist %{count} opgeslagen vluchten."
+      months:
+        one: 1 maand
+        other: "%{count} maanden"
+      send: Ophalen en verzenden
+      send_hint: "Stop de opname en verstuur haar vanaf hier naar skyBlip. Ze bevat jouw posities en de gehoorde luchtvaartuigen. We bewaren een volledige of Mode S-opname %{full} en een energie- of vluchtprofiel %{run}, en verwijderen haar daarna."
+      fetching: "Opname uitlezen: %{at} van %{total} records."
+      uploading: Opname wordt verzonden.
+      sent: "Verzonden. Vermeld je supportcode %{code} wanneer je ons schrijft."
+      kept: "De schermtest is opgeslagen bij skyBlip, maar enkele vragen zijn nog niet beantwoord. Vul de gemarkeerde vragen in en verstuur je antwoorden."
+      empty: Het apparaat bevat geen opname.
+      not_sent: "De opname kon niet worden verzonden: %{detail}. Probeer het later opnieuw."
+      not_read: "De opname kon niet van het apparaat worden uitgelezen (%{detail}). Probeer het opnieuw."
+      screen_running: "De schermtest loopt, gestart %{since}. Houd het apparaat stil."
+    screen_test:
+      title: "Schermtest"
+      row: "Manieren om zwart aan te sturen"
+      back: "Terug naar diagnostiek"
+      hint: "De schermtest controleert hoe het scherm zwart vasthoudt. Eerst leest het apparaat de scherminstellingen uit. Het scherm knippert ongeveer 20 seconden zwart-wit. Dat hoort zo. Daarna stuurt het apparaat op verschillende manieren een zwart blok aan, telkens 20 verversingen. Bekijk bij elke manier het scherm vanaf de eerste verversing. Zodra het scherm 20 en PRESS toont, beantwoord je hier de vragen voor die manier en druk je op de knop van het apparaat voor de volgende manier. Zodra het apparaat de test beëindigt, stuurt deze pagina de test met jouw antwoorden naar skyBlip, zodat niets verloren gaat als de pagina sluit. Er worden geen positie en geen verkeer opgenomen."
+      start: "Schermtest starten"
+      stop: "Schermtest stoppen"
+      stop_capture: "Opname stoppen"
+      next:
+        start: "Start de test en druk daarna op de knop van het apparaat om toestemming te geven."
+        confirm_start: "Druk op de knop van het apparaat om de test te starten."
+        confirm_stop: "Druk op de knop van het apparaat om de test te stoppen."
+        wait: "Het apparaat leest de scherminstellingen uit. Het scherm knippert ongeveer 20 seconden zwart-wit. Dat hoort zo. Houd het apparaat stil."
+        other: "Er loopt een opname op het apparaat. Stop die en start daarna de schermtest."
+        watch: "Nu op het scherm: %{way}. Kijk vanaf de eerste verversing. Zodra het scherm 20 en PRESS toont, beantwoord je de vragen hieronder."
+        press: "Zodra het scherm PRESS toont, druk je op de knop van het apparaat voor de volgende manier: %{following}."
+        press_end: "Zodra het scherm PRESS toont, druk je op de knop van het apparaat om de test te beëindigen. Verstuur hem daarna hieronder."
+        answer:
+          one: "De schermtest is klaar. Nog 1 vraag te beantwoorden, daarna kun je verzenden."
+          other: "De schermtest is klaar. Nog %{count} vragen te beantwoorden, daarna kun je verzenden."
+        send: "De schermtest is klaar. Verstuur hem."
+        sent: "De schermtest is verzonden."
+        stopped_answer:
+          one: "De schermtest stopte bij %{way}. Nog 1 vraag te beantwoorden, daarna kun je verzenden."
+          other: "De schermtest stopte bij %{way}. Nog %{count} vragen te beantwoorden, daarna kun je verzenden."
+        stopped_send: "De schermtest stopte bij %{way}. Verstuur hem."
+        stopped_before: "De schermtest stopte voor de eerste manier. Verstuur hem."
+      ways:
+        reink: "Elke verversing kleurt elke pixel opnieuw in."
+        reink5: "Elke 5e verversing kleurt elke pixel opnieuw in."
+        lilygo_fast: "Snellere LilyGO-tabel, voedingslijnen uit na elke verversing."
+        rested: "Houdt voedingslijnen aan tussen verversingen, laat ze elke 5e verversing 5 seconden rusten en kleurt dan opnieuw in."
+      under_way:
+        watch: "Beantwoord zodra het scherm 20 en PRESS toont."
+      questions:
+        first: "Bij de eerste verversingen was het blok"
+        trend: "Over de 20 verversingen werd het blok"
+        score: "Bij 20 was het blok"
+        numbers: "De cijfers"
+        white: "Het wit rond het blok"
+        reference: "Het kleine vierkantje, nooit ververst, vergeleken met het blok"
+        note: "Wat zag je nog meer? (optioneel)"
+      answers:
+        first:
+          black: "Zwart"
+          grey: "Egaal grijs"
+          gradient: "Grijsverloop (donkerder aan één kant)"
+          faint: "Vaag"
+        trend:
+          darker: "Donkerder"
+          same: "Gelijk gebleven"
+          lighter: "Lichter"
+        score:
+          black: "Zwart"
+          grey: "Grijs"
+          gone: "Verdwenen"
+        numbers:
+          same: "Net zo zwart als het blok"
+          greyer: "Grijzer"
+          missing: "Ontbrekend"
+        white:
+          clean: "Helder wit"
+          grey: "Grijs"
+          patterned: "Met patroon (schaakbord, puntjes)"
+        reference:
+          same: "Net zo zwart"
+          lighter: "Lichter"
+          darker: "Donkerder"
+      send: "Schermtest verzenden"
+      send_hint: "Beantwoord de vragen voor elke manier en verstuur je antwoorden. De test bevat geen positie en geen verkeer. We bewaren haar %{run} en verwijderen haar daarna."
+    report:
+      title: Rapport verzenden
+      hint: "Stuurt de tellers van het apparaat naar skyBlip, zonder positie en zonder adres. Gebruik dit wanneer het apparaat zich vreemd gedraagt."
+      send: Rapport verzenden
+      sent: "Verzonden. Vermeld je supportcode %{code} wanneer je ons schrijft."
+      not_sent: "Het rapport wacht in deze browser en vertrekt zodra er verbinding is. Je supportcode is %{code}."
+    browsers:
+      title: Vertrouwde browsers
+      hint: "Deze browsers kunnen de instellingen van het apparaat wijzigen en updates starten zonder knopdruk op het apparaat. Een browser komt in de lijst zodra je op de knop drukt om zijn eerste wijziging of update toe te staan."
+      untrusted: "Deze browser staat nog niet in de lijst. Hij komt erin zodra je op de knop drukt om zijn eerste wijziging of update toe te staan."
+      this_browser: deze browser
+      unnamed: Een browser zonder naam
+      forget: Vergeten
+      forget_named: "%{name} vergeten"
+      forget_others: De andere browsers vergeten
+    firmware:
+      title: Firmware
+      back: "Terug naar %{name}"
+      install: Installeren
+      other: Een andere image
+      file: Of een bestand dat eindigt op .signed.bin
+      release: Release-opmerkingen en de .uf2
+      changes: Wat er is veranderd sinds jouw versie
+      recovery: Lukt het installeren van firmware niet?
+      recovery_hints:
+        go: "Zonder Bluetooth: sluit het apparaat aan op een computer en druk binnen een halve seconde tweemaal op RESET. Het verschijnt als een USB-schijf met de naam TECHOBOOT: sleep het .uf2-bestand van een release daarop."
+        bravo: "Zonder Bluetooth: koppel het apparaat los, houd de knop ingedrukt, sluit het aan op een computer en laat los zodra de LED boven de knop wit wordt. Het verschijnt als een USB-schijf met de naam X1: sleep het .uf2-bestand van een release daarop."
+      recover: Opnieuw opstarten als USB-schijf
+      report_received_html: "skyBlip heeft de details van deze fout ontvangen. Als je ons schrijft, vertel ons wat je deed en geef je supportcode %{code} door."
+    channel:
+      title: "Firmwarekanaal"
+      back: "Terug naar firmware"
+      row: "Kanaal"
+      choice: "Kanaal"
+      names:
+        release: "Release"
+        beta: "Beta"
+        development: "Development"
+      hints:
+        release: "Geteste versies, om mee te vliegen."
+        beta: "De volgende release, vroeg beschikbaar. Vertel ons wat er niet klopt."
+        development: "Elke wijziging op main, ongetest. Om skyBlip te testen."
+      runs: "Draait %{version}"
+      bootloaders:
+        production: "Productie-bootloader"
+        development: "Ontwikkel-bootloader"
+      says:
+        current: "Up-to-date op %{channel}."
+        update: "De pagina Firmware biedt %{offer} aan."
+        hop: "Twee installaties: eerst %{offer}, daarna %{target}. De pagina Firmware biedt ze na elkaar aan."
+        cable: "Development-builds vereisen de ontwikkel-bootloader, die eenmalig via een USB-kabel wordt geïnstalleerd. De USB-installatie leidt je stap voor stap en zet meteen de nieuwste development-build erop. Daarna verlopen updates en kanaalwissels weer via Bluetooth."
+        wait: "Dit apparaat draait een nieuwere build dan %{target} en zijn productie-bootloader weigert oudere firmware. Hij stapt over op %{channel} bij de volgende release. Om nu over te stappen leidt de USB-installatie je stap voor stap."
+        none: "Er is nog geen build voor dit kanaal gepubliceerd."
+      by_cable: "%{name} · eerst via USB installeren"
+      kept: "Deze browser onthoudt de keuze tot het apparaat firmware draait die dit opslaat."
+      to_firmware: "Naar Firmware"
+      to_cable: "Installeren via USB-kabel"
+      to_cable_release: "Release installeren via USB-kabel"
+      production_html: "Dit apparaat heeft de ontwikkel-bootloader, die elk kanaal via Bluetooth accepteert. Om terug te keren naar de productie-bootloader, %{link}. De USB-installatie leidt je stap voor stap."
+      production_link: "installeer Release via USB-kabel"
+    terminal:
+      title: Terminal
+      row: Elk Bluetooth-frame
+      hint: "Elk Bluetooth-frame verschijnt zodra deze browser het met het apparaat uitwisselt. > betekent verzonden door deze browser. < betekent ontvangen van het apparaat."
+      endpoints: Eindpunten
+      pause: Pauzeren
+      resume: "Hervatten (%{count} nieuw)"
+      clear: Wissen
+      tape: Bluetooth-frames
+      opened: verbinding open
+      closed: verbinding gesloten
+      failed: mislukt
+    activation:
+      title: Een nieuwe Go activeren
+      hint: Op het scherm staat NOT ACTIVATED en een code zoals 3F2A. Kies die code in de lijst.
+      find: Nieuwe Go zoeken
+      activate: Activeren
+      kept_summary: Wat skyblip.eu bewaart
+      kept: skyblip.eu bewaart de fabrieks-ID, publieke sleutel, het serienummer en de firmware van het apparaat. De Go zendt uit in ADS-L, dus activatie wijst hem een adres toe uit de reeks van skyBlip in het ADS-L-register. Geen account nodig.
+    setup:
+      title: Apparaat instellen
+      steps:
+        install: Installeren
+        connect: Verbinden
+        aircraft: Jouw luchtvaartuig
+      start: "Sluit je Go of Bravo met een USB-kabel aan op deze computer. Briefing installeert skyBlip erop en maakt daarna verbinding."
+      phone_ahead: "Bluetooth staat uit of ontbreekt op deze computer. Installeer toch vanaf hier. De laatste stap toont een code waarmee je verdergaat op je telefoon."
+      linux:
+        title: Op Linux, voordat je begint
+        bluetooth_first: "Schakel eerst Web Bluetooth in met de stappen op deze pagina. Chrome start opnieuw op om dit toe te passen en de laatste stap verbindt via Bluetooth."
+        dialout: "Geef je gebruiker toegang tot de USB-poort van het apparaat en log daarna uit en weer in:"
+        dialout_note: "Al gedaan op deze computer? Sla dit over. Op Arch Linux heet de groep uucp."
+        snap: "Gebruik je Chromium uit de Snap Store? Geef toegang tot USB-schijven:"
+        drive: "Niet te zien in het venster? Open de schijf eenmaal in je bestandsbeheer zodat Linux haar aankoppelt en kies haar daarna in het zijpaneel."
+      install: Installeren
+      connect_running: Verbinden via Bluetooth
+      no_device: "Nog geen Go of Bravo?"
+      see_hardware: Bekijk de hardware en prijzen
+      downgraded_bootloader_html: "Upgrade hem terug in een ander tabblad met de %{flasher} van Vlad Belayev. Sluit de X1 aan, kies <strong>Upgrade</strong> (Bootloader 2.6.0, SoftDevice 7.3.0) en vink <strong>Install SoftRF afterwards</strong> uit."
+      downgraded_bootloader_back: "Kom daarna hier terug en kies opnieuw de schijf X1 om de skyBlip-installatie voort te zetten."
+      drive: "%{name} is opnieuw opgestart als USB-schijf met de naam %{drive}. Kies die schijf in het volgende venster en geef Briefing toestemming om erop op te slaan."
+      drive_softrf: "Op je apparaat draait SoftRF, waardoor Briefing het installatieprogramma niet kan starten. Volg eerst de stappen voor jouw model en kies daarna de USB-schijf met de naam %{drive}:"
+      drive_ready: "%{name} toont een USB-schijf met de naam %{drive}. Kies die schijf in het volgende venster en geef Briefing toestemming om erop op te slaan."
+      drive_gesture: "Start het installatieprogramma van %{name} handmatig en kies daarna de USB-schijf met de naam %{drive} in het volgende venster:"
+      or: " of "
+      by_hand:
+        go: "Go: druk tweemaal snel op RESET. Dat is de bovenste knop aan de linkerkant."
+        bravo: "Bravo: koppel los, houd de knop ingedrukt, sluit weer aan en laat los zodra de LED boven de knop wit wordt."
+      choose_drive: Schijf kiezen
+      choose_drive_again: "Schijf opnieuw kiezen"
+      version: "Versie"
+      downloading: "skyBlip wordt gedownload voor %{name}."
+      writing: "skyBlip %{version} wordt geïnstalleerd op %{name}."
+      keep_plugged: Laat aangesloten. Dit duurt enkele seconden.
+      verify_written: "De USB-stap is klaar. Verbind met %{name} via Bluetooth om de firmware te controleren."
+      verify_trusted: "De USB-stap is klaar. Verbind met %{name} om de firmware te controleren. Als het vertrouwensbewijs is opgeslagen, hoef je de knop niet in te drukken om te activeren."
+      connect_after_flag: "Of schakel Web Bluetooth in met de stappen op deze pagina. Zodra Chrome opnieuw is opgestart, open je Jouw apparaten en verbind je vanaf daar."
+      connect_after_adapter: "Of schakel Bluetooth in met de stappen op deze pagina, dan verschijnt %{action} hier."
+      verify_no_bluetooth: "Deze computer kan %{name} niet via Bluetooth bereiken. Controleer de firmware en rond de installatie af op je telefoon."
+      resumed: "skyBlip is geïnstalleerd op %{name}. Verbind vanaf deze telefoon om de installatie af te ronden."
+      resumed_no_bluetooth: "skyBlip is geïnstalleerd op %{name}, maar deze browser kan niet via Bluetooth verbinden. Open deze pagina in Chrome op een Android-telefoon, of op een computer met Bluetooth."
+      another: "Nog een apparaat installeren"
+      install_again: "Opnieuw installeren"
+      handoff:
+        use_phone: "Doorgaan op een Android-telefoon"
+        activation: "Briefing heeft deze browser losgekoppeld. Scan deze code met een Android-telefoon, open de link in Chrome en verbind met je Go."
+        code: "Code die deze installatie op je telefoon opent"
+        scan: "Scan deze code met de camera van een Android-telefoon en open de link in Chrome. Briefing opent op deze stap: kies %{name} in de lijst."
+        type: "Geen camera? Open skyblip.eu/setup in Chrome op de telefoon."
+      phone:
+        installed: "skyBlip vanaf een computer geïnstalleerd? Zet het apparaat aan en verbind het vanaf deze telefoon om de installatie af te ronden."
+        connect: "Verbinden"
+        list: "In de lijst heet een nieuwe Go activate, vier tekens en dan skyBlip. Een Bravo heet skyBlip Bravo gevolgd door vier tekens."
+        new_title: "Nieuw apparaat?"
+        new: "skyBlip wordt geïnstalleerd vanaf een computer met een USB-kabel, in Chrome of Edge. Open skyblip.eu/setup op de computer. Zonder Bluetooth toont die een code waarmee je terugkomt op deze telefoon."
+      connect: Verbinden
+      verify: "Verbinden om te controleren"
+      choose_in_list: "Kies %{name} in de lijst."
+      activating: "%{name} wordt geactiveerd."
+      confirm_activation: Druk op de knop van de Go om hem te activeren.
+      the_device: het apparaat
+      unsupported_phone: "Deze browser kan geen Bluetooth-verbinding maken met je apparaten. Installeer vanaf een computer in Chrome of Edge en verbind daarna vanaf die computer of vanuit Chrome op een Android-telefoon."
+      unsupported_other: Installeren via USB vereist Chrome of Edge op een computer.
+      by_hand_link: In plaats daarvan handmatig installeren
+      guide_go: Nieuw met de Go? Lees de eerste stappen.
+      guide_bravo: Nieuw met de Bravo? Lees de eerste stappen.
+      try_again: Opnieuw proberen
+      save: Toepassen
+      later: Later
+      done: Klaar
+      set_now: Nu instellen
+      aircraft_go: "Geef je luchtvaartuig een naam. Andere piloten zien de roepnaam en het type. Je kunt beide later aanpassen, op de Go of in Briefing."
+      aircraft_tango: "Niets om in te typen. Zet in het luchtvaartuig de transponder op ALT: de Go stelt het adres, de roepnaam en het type voor op basis van wat Bravo hoort, en met één druk op de Go neem je ze over."
+      aircraft_bravo: "Zet in het luchtvaartuig de transponder op ALT en open Briefing: het stelt het adres voor dat Bravo hoort, zodat Bravo je eigen transponder uit het verkeer filtert. Zonder transponder hoef je niets in te stellen."
+      transponder_go: Heb je een transponder? Vul het adres in als je het kent
+      transponder_known: Ken je het adres al? Vul het nu in
+      done_go: "%{name} is klaar. De instellingen blijven op zijn pagina staan."
+      done_tango: "Je Tango is klaar: %{name} toont het ADS-B-verkeer dat %{partner} hoort."
+      done_bravo: "%{name} is klaar."
+      open: "%{name} openen"
+      images_unavailable: De skyBlip-images konden niet worden geladen. Controleer de verbinding en herlaad de pagina.
+    setup_notices:
+      port_closed: "Niets in de lijst? Zet het apparaat aan en probeer een andere kabel: veel USB-C-kabels laden alleen op. Een apparaat waarop skyBlip al draait toont geen USB-poort: verbind via Bluetooth."
+      port_failed: "De USB-poort kon niet worden geopend:"
+      port_busy: "Een ander programma gebruikt het apparaat. Sluit dat en klik opnieuw op Installeren."
+      port_busy_linux: "Een ander programma gebruikt het apparaat, of Linux staat deze browser niet toe de poort te openen. Sluit programma's die het gebruiken. Is dat niet het geval, voer dan sudo usermod -aG dialout $USER uit in een terminal (op Arch Linux is de groep uucp), log uit en weer in en klik opnieuw op Installeren."
+      other_board: "Dit bord draait geen skyBlip. skyBlip werkt op een LilyGO T-Echo of T-Echo Plus, en op een Seeed MeshTracker X1."
+      not_drive: "Dat is niet de juiste schijf. Kies de schijf met de naam TECHOBOOT of X1."
+      downgraded_bootloader: "skyBlip kan niet starten op deze bootloader, die is gedowngraded om SoftRF te installeren."
+      other_softdevice: "skyBlip start niet op deze bootloader, omdat het niet de fabrieksbootloader is. Zet de fabrieksbootloader terug volgens de handleiding van de fabrikant en kies de schijf opnieuw. De schijf meldt SoftDevice"
+      drive_closed: "Er is geen schijf geselecteerd. Ontbreekt de schijf, volg dan de instructies hieronder om je apparaat opnieuw in de USB-installatiemodus te zetten."
+      drive_denied: "Briefing heeft toestemming nodig om op de schijf op te slaan. Kies haar opnieuw en klik op Toestaan of Wijzigingen opslaan."
+      drive_failed: "De schijf kon niet worden geopend:"
+      download_failed: "De skyBlip-image is niet gedownload. Controleer de verbinding en kies de schijf opnieuw."
+      no_image: Er is nog geen skyBlip-image gepubliceerd voor dit apparaat.
+      image_not_uf2: Het gepubliceerde bestand is geen UF2-image. Laat het ons weten.
+      image_wrong_product: De gepubliceerde image is voor het andere product. Laat het ons weten.
+      image_no_image: Het gepubliceerde bestand bevat geen skyBlip-image. Laat het ons weten.
+      image_no_room: "De image laat geen ruimte voor de sleutel van deze browser, dus het apparaat zal om knopdrukken vragen."
+      write_failed: "De schijf weigerde het bestand. Koppel het apparaat los, sluit het weer aan en probeer het opnieuw:"
+      not_verified: "Briefing kon de nieuwe firmware niet bevestigen. Controleer of je het juiste apparaat hebt gekozen en probeer het opnieuw."
+      not_listed: "Niet in de lijst? Wacht enkele seconden en verbind opnieuw. Ontbreekt het nog steeds, dan is de nieuwe firmware niet gestart. Installeer opnieuw via USB."
+      failed: "Er is iets misgegaan:"
+      save_dropped: "De verbinding viel weg voordat het apparaat dit toepaste. Er is niets gewijzigd. Stel het luchtvaartuig later in op de pagina van het apparaat."
+    tango:
+      title_go: Bravo
+      title_bravo: Go
+      offer_go: "%{partner} is verbonden. Koppel hem met deze Go en de Go toont het ADS-B-verkeer dat hij hoort."
+      offer_bravo: "%{partner} is verbonden. Koppel hem met deze Bravo en de Go toont het ADS-B-verkeer dat deze Bravo hoort."
+      leaves_bravo: Hij laat de Go los waarmee hij was gekoppeld.
+      leaves_go: Hij laat de Bravo los waarmee hij was gekoppeld.
+      pair: "Koppelen met %{partner}"
+      replace: "Gekoppeld met %{current}. In plaats daarvan koppelen met %{partner}?"
+      pair_instead: "In plaats daarvan koppelen met %{partner}"
+      paired: "Gekoppeld met %{partner}."
+      away: "%{partner} kan met deze %{kind} worden gekoppeld. Zet hem aan en verbind hem."
+      connect: "%{partner} verbinden"
+      none_go: Heb je een Bravo? Gekoppeld met deze Go voegt hij het ADS-B-verkeer dat hij hoort toe aan het scherm van de Go.
+      none_bravo: Heb je een Go? Gekoppeld met deze Bravo toont hij het ADS-B-verkeer dat deze Bravo hoort.
+      set_up: "Een %{other} instellen"
+      connect_running: "Een %{other} met skyBlip verbinden"
+      not_paired: Niet gekoppeld.
+      try_again: Opnieuw proberen
+      steps:
+        arming: "%{bravo} wordt klaargezet."
+        pairing: "%{go} wordt gekoppeld met %{bravo}. Houd beide dicht bij elkaar."
+        press_bravo: "Druk op de knop van %{bravo} wanneer de LED boven de knop blauw knippert."
+        confirm_go: "Druk op de knop van %{go} om te bevestigen."
+        paired: "Gekoppeld. %{go} toont het ADS-B-verkeer dat %{bravo} hoort."
+    pair_notices:
+      not_found: De Go heeft de Bravo niet gevonden. Houd de Bravo aan en binnen enkele meters en probeer het opnieuw.
+      phones_connected: Er zijn drie telefoons verbonden met de Go. Koppel er een los en probeer het opnieuw.
+      narrow_link: "De verbinding tussen de Go en de Bravo is te smal. Herstart beide en probeer het opnieuw."
+      no_answer: Niemand drukte binnen dertig seconden op de knop van de Bravo. Probeer het opnieuw.
+      bravo_lost: De Go verloor de Bravo tijdens het koppelen. Houd ze dicht bij elkaar en probeer het opnieuw.
+      unlinked_go: Deze browser verloor de Go tijdens het koppelen. Breng hem dichterbij, verbind opnieuw en probeer het nog eens.
+      unlinked_bravo: Deze browser verloor de Bravo tijdens het koppelen. Breng hem dichterbij, verbind opnieuw en probeer het nog eens.
+      unknown_protocol: De Bravo draait firmware waarmee deze Go niet kan koppelen. Update beide en probeer het opnieuw.
+      in_flight: Koppel aan de grond.
+      timeout: "De Go meldde niet hoe het koppelen afliep. Kijk op zijn scherm en probeer het opnieuw."
+      expired: Niemand drukte binnen dertig seconden. Probeer het opnieuw.
+      cancelled: Geweigerd op de Go. Verbind opnieuw en probeer het nog eens.
+      refused_on_device: Geweigerd op de Go. Verbind opnieuw en probeer het nog eens.
+      prompt_pending: De Go stelt al een vraag. Beantwoord die of wacht dertig seconden.
+      unknown_command: "Deze firmware is te oud om vanuit Briefing te koppelen. Update beide apparaten of koppel via het BRAVO-menu van de Go."
+      refused: "Het apparaat weigerde:"
+    glass:
+      lamp: De LED boven de knop knippert snel groen.
+      remembers: "Toestaan voegt deze browser ook toe aan de vertrouwde lijst. Toekomstige wijzigingen en updates vereisen dan geen knopdruk meer. Je kunt de browser op deze pagina weer vergeten."
+    figures:
+      go_reset: "Een skyBlip Go van voren gezien, met links een pijl naar RESET, de bovenste van de twee zijknoppen."
+      reset_twice: RESET, tweemaal
+      bravo_hold: Een skyBlip Bravo, met zijn ronde knop gemarkeerd met ingedrukt houden, de LED erboven gemarkeerd en de USB-C-poort gemarkeerd met aansluiten.
+      hold: Ingedrukt houden
+      plug: Aansluiten
+      white: Laat los zodra de LED boven de knop wit wordt.
+      bravo_press: Een skyBlip Bravo, met zijn ronde knop gemarkeerd met indrukken en de LED erboven gemarkeerd.
+      blue: De LED boven de knop knippert snel blauw.
+    tools:
+      back: Terug naar jouw apparaten
+      title: Ontwikkelaarshulpmiddelen
+      console: Bluetooth-console
+      console_hint: Lees elk frame dat het apparaat verstuurt en stuur elke opdracht.
+      comparison: Verkeersvergelijking
+      comparison_hint: Een SoftRF via USB naast een skyBlip via Bluetooth, op de OACI-kaart.
+      simulator: Simulator
+      simulator_hint: De firmware in je browser, met een bewerkbare lucht.
+      ownship: Eigen-toestelsymbooleditor
+      ownship_hint: Het luchtvaartuig in het midden van de radar, één per type.
+    words:
+      done_setting_up: Klaar
+      forget_question: "%{name} vergeten?"
+      sending_short: "Verzenden, %{percent} %"
+      activate_now: Activeren
+      glass_refuse: Zonder knopdruk weigert het apparaat na dertig seconden.
+      locked: Vergrendeld tijdens de vlucht
+      reconnect_needed: Geweigerd op het apparaat. Er is niets gewijzigd. Verbind opnieuw voordat het apparaat weer een vraag kan stellen.
+      reset_count: "Terug naar standaardwaarden (%{count})"
+      back_to_settings: Terug naar instellingen
+      activate_unit: "%{name} activeren"
+      reconnect: "Opnieuw verbinden"
+      firmware: "Firmware"
+      activated: "Geactiveerd: %{name}. De radio staat aan. Voeg je roepnaam en type luchtvaartuig toe."
+      connected: Verbonden
+      protocols: "Radioprotocollen: %{protocols}"
+      not_connected: Niet verbonden
+      connecting: Verbinden
+      restarting: Opnieuw opstarten
+      not_activated: Niet geactiveerd
+      seen: "gezien %{date}"
+      not_met: Nog niet gezien in deze browser
+      battery: "%{percent} %"
+      charging: "%{percent} %, wordt opgeladen"
+      on_charge: Wordt opgeladen
+      charged: Opgeladen
+      flight:
+        ground: Aan de grond
+        airborne: In de lucht
+        unknown: Nog geen GPS-fix
+      track:
+        development: development
+        beta: "beta"
+      running: "%{version}, %{track}"
+      firmware_current: up-to-date
+      firmware_out: "%{version} is uit"
+      update_banner: "%{version} is uit. Op je apparaat draait %{running}."
+      motion_sensor_needs: de bewegingssensor heeft zijn firmware nodig
+      motion_sensor_banner: "De bewegingssensor heeft geen firmware, dus de slipbal staat uit. Op je apparaat draait %{running}."
+      save_count:
+        one: 1 wijziging toepassen
+        other: "%{count} wijzigingen toepassen"
+      default: "Standaard: %{value}"
+      heard: "Bravo hoort %{aircraft}."
+      heard_same: "Bravo hoort %{aircraft}, zoals ingesteld."
+      aircraft: "Luchtvaartuig"
+      use_heard:
+        one: Deze waarde gebruiken
+        other: Deze waarden gebruiken
+      flarm_heard: "Je Go hoort FLARM %{id} aan boord."
+      flarm_heard_same: "Je Go hoort FLARM %{id} aan boord, zoals ingesteld."
+      "on": "aan"
+      "off": "uit"
+      none: geen
+      in_flight_lock: Wijzigingen zijn na de landing weer beschikbaar.
+      in_flight_lock_trusted: Deze browser kan nog steeds de instellingen van het apparaat wijzigen. Andere acties zijn na de landing weer beschikbaar.
+      glass_press: "Druk op de knop van de %{product}."
+      glass_waiting: Wachten op antwoord.
+      install_version: "%{version} installeren"
+      install_full: "%{version} installeren, met de firmware voor de bewegingssensor"
+      newest: "Op je apparaat draait de nieuwste image, %{version}."
+      motion_sensor_without_firmware: "De bewegingssensor heeft geen firmware, dus de slipbal staat uit. Installeer %{version} opnieuw, met de firmware voor de bewegingssensor."
+      no_image: Er is nog geen gepubliceerde image voor dit apparaat. Kies hieronder een bestand.
+      no_product: Dit apparaat meldde niet welk product het is, dus er wordt geen gepubliceerde image aangeboden. Kies hieronder een bestand of update via USB.
+      sending: "%{version} wordt verzonden"
+      sent: "%{percent} %, %{sent} van %{total} kB"
+      left: "ongeveer %{minutes} min resterend"
+      estimating: resterende tijd berekenen
+      keep_close: "Houd dit scherm open en de %{product} dichtbij."
+      stops: "Eén druk op de %{product} stopt het uploaden."
+      stops_with_pad: "Een tik op het aanraakvlak van de %{product} stopt het uploaden."
+      installing: Het apparaat installeert de firmware en start opnieuw op. Dit duurt ongeveer dertig seconden.
+      reconnecting: Het verbindt vanzelf opnieuw.
+      probation: "%{version} start op. Het controleert radio, GPS en scherm."
+      done: "Draait %{version}."
+      asking_server: skyblip.eu raadplegen
+      registering: Serienummer ophalen
+    notices:
+      no_bluetooth: Deze browser ondersteunt geen Web Bluetooth. Gebruik Chrome of Edge op Android of een computer.
+      not_skyblip: Dit apparaat heeft geen skyBlip-updateservice. Het is geen skyBlip.
+      link_lost: De verbinding viel weg. Breng het apparaat dichterbij en verbind opnieuw.
+      upload_lost: De verbinding viel weg tijdens het uploaden. Breng het apparaat dichterbij en verbind opnieuw. Het uploaden gaat verder waar het stopte.
+      unreachable: Het apparaat antwoordde niet. Controleer of het aan staat en dichtbij is en verbind opnieuw.
+      not_back: Het apparaat kwam niet terug na het opnieuw opstarten. Verbind het opnieuw.
+      timeout: Het apparaat stopte met antwoorden. Verbind opnieuw en probeer het nog eens.
+      no_params: Het apparaat meldde niet hoeveel gegevens het tegelijk kan ontvangen. Verbind opnieuw.
+      claimed: Een andere app beheert de instellingen van dit apparaat. Sluit die app en verbind opnieuw.
+      small_mtu: Deze telefoon of browser gebruikt het kleinste Bluetooth-pakket. Dat is te klein voor het antwoord. Verbind opnieuw. Gebeurt het opnieuw, update dan de browser of gebruik een andere telefoon of een computer.
+      in_flight: Het apparaat is in de lucht. Installeer zodra het is geland.
+      low_power: De accu is te leeg om te installeren. Laad hem eerst op.
+      expired: Niemand drukte binnen dertig seconden. Probeer het opnieuw.
+      cancelled: Geweigerd op het apparaat. Verbind opnieuw voordat het apparaat weer een vraag kan stellen.
+      refused_on_device: Geweigerd op het apparaat. Verbind opnieuw voordat het apparaat weer een vraag kan stellen.
+      prompt_pending: Het apparaat stelt al een vraag. Beantwoord die of wacht dertig seconden.
+      nothing_staged: Het apparaat kon de image niet teruglezen. Installeer opnieuw.
+      not_approved: De ontvangen image is niet de versie waarvoor je toestemming gaf. Installeer opnieuw.
+      window_closed: "Het uploadvenster is gesloten. Installeer opnieuw. Het uploaden gaat verder waar het stopte."
+      older: Deze image is ouder dan de firmware op het apparaat. Apparaten met release-firmware kunnen geen oudere versies installeren.
+      wrong_key: Deze image is ondertekend voor een ander apparaattype (development of release). Kies een image ondertekend voor dit apparaattype.
+      wrong_product: Deze image is voor een ander skyBlip-product. Kies een image waarvan de bestandsnaam begint met de productnaam van dit apparaat.
+      unmarked_image: Deze image noemt geen product. Kies een nieuwere of sleep de .uf2 op de USB-schijf.
+      too_large: Deze image is te groot voor het apparaat.
+      not_image: Dit is geen ondertekende firmware-image. Kies het bestand dat eindigt op .signed.bin.
+      flash: Het apparaat kon de image niet wegschrijven. Probeer het opnieuw en probeer anders de USB-schijf.
+      unknown_command: Deze firmware is daar te oud voor. Update via USB.
+      no_file: Geen image geselecteerd. Kies eerst een image.
+      needs_full: Dit apparaat heeft de image met de firmware voor de bewegingssensor nodig, eindigend op .full.signed.bin.
+      shelf_failed: De image is niet gedownload. Controleer de verbinding en kies haar opnieuw.
+      smp: "Het apparaat weigerde de image:"
+      failed: "Er is iets misgegaan:"
+      refused: "Het apparaat weigerde:"
+      probation: De nieuwe firmware voert zijn controles uit. Dit duurt enkele seconden.
+      reverted: "De nieuwe firmware doorstond de controles niet. Het apparaat keerde terug naar de vorige firmware. Probeer het opnieuw. Gebeurt het tweemaal, vertel ons dan welke versie:"
+      image_refused: "De image doorstond de verificatie niet. Het apparaat startte de update niet en behield zijn vorige firmware. Download de image opnieuw:"
+      install_report:
+        slot_damaged: De nieuwe firmware kwam beschadigd aan in het geheugen van het apparaat. Het apparaat behield zijn vorige firmware. Installeer opnieuw.
+        slot_unreadable: Het apparaat kon de nieuwe firmware niet uit het geheugen teruglezen. Het behield zijn vorige firmware. Installeer opnieuw.
+        slot_undigested: De nieuwe firmware heeft geen controlesom. Het apparaat behield zijn vorige firmware. Download de image opnieuw.
+        swap_not_marked: Het apparaat kon de nieuwe firmware niet markeren voor installatie. Het startte zijn vorige firmware.
+        bootloader_refused: De bootloader van het apparaat weigerde de nieuwe firmware zonder die te starten. Het apparaat behield zijn vorige firmware.
+        probation_failed: De nieuwe firmware startte maar stopte voordat de controles klaar waren. Het apparaat keerde terug naar zijn vorige firmware.
+        no_record: "Het apparaat startte opnieuw op met %{running} in plaats van %{attempted}. Het heeft geen verslag van de installatie bewaard."
+      settings_prior: De instellingen zijn die van voor de update. Controleer ze.
+      settings_defaults: Het apparaat verloor zijn instellingen en draait op standaardwaarden. Controleer de roepnaam en het type luchtvaartuig.
+      went_dark_flat: Het apparaat schakelde de laatste keer uit omdat de accu leeg was. Laad het op voordat je installeert.
+      imu_writing: Het apparaat schrijft de firmware voor de bewegingssensor. Dit duurt tot een minuut. Laat het aan staan.
+      not_activated: Nog niet geactiveerd. Het zendt niet uit en ontvangt niets.
+      recovering: "Het apparaat is nu een USB-schijf met de naam TECHOBOOT. Staat op het scherm PUSH THE BUTTON TO START IT, druk dan eenmaal op de knop. Sleep het .uf2-bestand erop, of druk op RESET om terug te gaan naar skyBlip. Ondertussen wordt niets uitgezonden."
+      recovering_bravo: "Het apparaat is nu een USB-schijf met de naam X1 en de LED boven de knop is wit. Sleep het .uf2-bestand erop. Ondertussen wordt niets uitgezonden."
+    set_notices:
+      aircraft_changed: "De lijst met luchtvaartuigen op de Go is gewijzigd sinds deze pagina haar uitlas. Er is niets gewijzigd. Controleer de lijst en probeer het opnieuw."
+      aircraft_full: "De Go bewaart al 8 luchtvaartuigen. Er is niets gewijzigd. Verwijder er eerst een."
+      aircraft_taken: "Een ander opgeslagen luchtvaartuig heeft dit ADS-B-adres al. Er is niets gewijzigd."
+      saved: Toegepast op het apparaat.
+      in_flight: Het apparaat is in de lucht. Er is niets gewijzigd. Pas toe zodra het is geland.
+      low_power: De accu is te leeg om instellingen op te slaan. Laad hem eerst op.
+      expired: Niemand drukte binnen dertig seconden. Er is niets gewijzigd.
+      timeout: Het apparaat meldde niet of het de wijzigingen heeft toegepast. Controleer de teruggelezen instellingen voordat je opnieuw toepast.
+      cancelled: Geweigerd op het apparaat. Er is niets gewijzigd.
+      refused_on_device: Geweigerd op het apparaat. Er is niets gewijzigd.
+      prompt_pending: Het apparaat stelt al een vraag. Beantwoord die of wacht dertig seconden.
+      unknown_command: Deze firmware is te oud om instellingen te wijzigen. Update eerst.
+      out_of_range: Het apparaat weigerde een waarde die het niet kan opslaan. FFFFFF is van geen enkel luchtvaartuig een ICAO-adres. Er is niets gewijzigd.
+      not_own_transponder: Je Bravo hoort een andere transponder als die van dit luchtvaartuig. Controleer het adres of gebruik het adres dat Bravo hoort. Er is niets gewijzigd.
+      not_own_flarm: Je Go hoort een andere FLARM aan boord. Controleer de ID of gebruik de ID die de Go hoort. Er is niets gewijzigd.
+      set_on_go: Deze Bravo is gekoppeld met een Go en de regel ALARM op de Go stelt het alarm voor beide in. Er is niets gewijzigd.
+    capture_notices:
+      capture_armed: Op scherp gezet. De LED knippert tweemaal elke 3 s tot de opname stopt. De opname loopt tijdens de vlucht door.
+      capture_stopped: Gestopt. De LED knippert weer eenmaal.
+      capturing: Er loopt al een opname. Stop die eerst.
+      not_capturing: Er loopt geen opname. Er is niets om te stoppen.
+      no_storage: Dit apparaat heeft geen geheugen voor een opname. Geef ons zijn firmwareversie door.
+      in_flight: Het apparaat is in de lucht. Er is niets gewijzigd. Probeer het opnieuw zodra het is geland.
+      expired: Niemand drukte binnen dertig seconden. Er is niets gewijzigd.
+      cancelled: Geweigerd op het apparaat. Er is niets gewijzigd.
+      refused_on_device: Geweigerd op het apparaat. Er is niets gewijzigd.
+      prompt_pending: Het apparaat stelt al een vraag. Beantwoord die of wacht dertig seconden.
+      screen_test_armed: "De schermtest loopt. Houd het apparaat stil. Bij de 20e verversing van elke manier houdt het scherm het blok vast tot je op de knop drukt."
+      alarm: "Er staat een alarm open op het apparaat. Bevestig het en start de schermtest opnieuw."
+      out_of_range: Deze firmware kan die opname niet uitvoeren. Update de firmware en probeer het opnieuw.
+    browsers_notices:
+      invalid: Het apparaat kon niet bepalen welke browser het moest vergeten. Herlaad de pagina en probeer het opnieuw.
+      unknown_browser: Het apparaat vertrouwt die browser al niet meer.
+      untrusted: Het apparaat vertrouwt deze browser niet meer. Verbind opnieuw.
+    activation_notices:
+      activated: "Geactiveerd: %{name}. De radio staat aan. Voeg je roepnaam en type luchtvaartuig toe."
+      no_bluetooth: Deze browser ondersteunt geen Web Bluetooth. Gebruik Chrome of Edge op Android of een computer.
+      not_skyblip: Dat apparaat heeft geen skyBlip-instellingenservice. Het is geen skyBlip.
+      link_lost: De verbinding viel weg. Breng het apparaat dichterbij en verbind opnieuw. Activeer opnieuw.
+      failed: "Er is iets misgegaan:"
+      refused: "Het apparaat weigerde:"
+      keyless: Het apparaat kon zijn eigen sleutel niet lezen of aanmaken. Start het opnieuw op en activeer nog eens.
+      no_session: Het apparaat heeft het nummer niet meer waarmee deze activatie begon. Activeer opnieuw.
+      bad_signature: Het apparaat herkende niet wat skyblip.eu ondertekende. Activeer opnieuw. Gebeurt het tweemaal, vertel ons dan welke firmware erop draait.
+      small_mtu: "De Bluetooth-verbinding kan de gegevens voor activatie niet dragen. Verbind eenmaal opnieuw. Gebeurt het weer, ga dan verder op een Android-telefoon of probeer een andere computer."
+      in_flight: Dit apparaat is al geactiveerd. Het is in de lucht. Activeer het opnieuw zodra het is geland.
+      low_power: De accu is te leeg om het serienummer op te slaan. Laad hem op en activeer daarna.
+      flash: Het apparaat kon zijn serienummer niet opslaan. Activeer opnieuw. Gebeurt het weer, laat het ons weten.
+      expired: Niemand drukte binnen dertig seconden. Activeer opnieuw.
+      cancelled: Geweigerd op de Go. Verbind opnieuw en activeer nog eens.
+      refused_on_device: Geweigerd op de Go. Verbind opnieuw en activeer nog eens.
+      prompt_pending: Het apparaat stelt al een vraag. Beantwoord die of wacht dertig seconden.
+      claimed: Een andere app beheert de instellingen van dit apparaat. Sluit die app en verbind opnieuw.
+      server_unknown_server_key: Deze firmware vertrouwt een sleutel die skyblip.eu niet heeft. Installeer eerst een release.
+      server_expired: Er zijn meer dan vijf minuten verstreken. Activeer opnieuw.
+      server_bad_signature: skyblip.eu kon niet verifiëren wat het apparaat ondertekende. Activeer opnieuw. Gebeurt het tweemaal, vertel ons dan welke firmware erop draait.
+      server_other_key: "skyblip.eu kent dit apparaat onder een andere sleutel. Het gaf geen serienummer uit. Schrijf ons met deze code:"
+      server_revoked_key: "skyblip.eu heeft de sleutel van dit apparaat ingetrokken. Schrijf ons met deze code:"
+      server_daily_cap: skyblip.eu heeft zijn daglimiet voor nieuwe apparaatactivaties bereikt. Probeer het morgen opnieuw.
+      server_network_cap: Jouw verbinding heeft de daglimiet voor nieuwe apparaatactivaties bereikt. Probeer het morgen opnieuw of schrijf ons voor een vloot.
+      server_no_serial: Alle serienummers zijn toegewezen. Schrijf ons.
+      server_rate_limited: Te veel verzoeken vanaf jouw verbinding. Wacht een minuut en activeer opnieuw.
+      server_invalid: skyblip.eu kon het verzoek niet lezen. Herlaad de pagina en activeer opnieuw.
+      server_unreachable: skyblip.eu antwoordde niet. Controleer de internetverbinding en activeer opnieuw.
+      server_failed: "skyblip.eu gaf geen geldig antwoord:"

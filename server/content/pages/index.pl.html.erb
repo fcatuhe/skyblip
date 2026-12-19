@@ -1,0 +1,218 @@
+---
+title: "Ruch lotniczy wokół Ciebie, w kieszeni"
+description: "Nadawaj swoją pozycję w ADS-L i obserwuj ruch ADS-L oraz FLARM na skyBlip Go. Od 288 zł, bez abonamentu."
+updated_on: "2026-12-07"
+---
+
+<% content_for :stylesheets, area_stylesheet_link_tags("simulator") %>
+
+<header class="page-hero page-hero--home">
+  <div>
+    <h1>Ruch lotniczy wokół Ciebie, w kieszeni.</h1>
+    <p class="page-hero-subtitle">skyBlip Go nadaje Twoją pozycję w ADS&#8209;L oraz pokazuje ruch ADS&#8209;L i FLARM. skyBlip Bravo wykrywa transpondery Mode S i ADS&#8209;B. Razem tworzą skyBlip Tango.</p>
+  </div>
+  <figure class="hero-figure">
+    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "", fetchpriority: "high" %>
+  </figure>
+</header>
+
+<section id="who" class="band band--tint">
+  <h2 class="section-title">Stworzony pod to, <span class="highlight">jak latasz</span></h2>
+  <div class="resource-cards">
+    <article>
+      <h3>Aeroklub z flotą maszyn</h3>
+      <p>Piętnaście maszyn, żadna niewyposażona, a sprzęt zabudowany kosztuje setki euro na samolot jeszcze przed usługą mechanika. Kilka Go na półce z kluczami pokrywa wszystkie maszyny w powietrzu. Każde działa cały dzień na jednym ładowaniu.</p>
+      <p><%= link_to_page "blog/club-fleet", label: "Jak aeroklub dzieli urządzenia" %></p>
+    </article>
+    <article>
+      <h3>Pilot latający cudzymi samolotami</h3>
+      <p>W sobotę aeroklubowy, w niedzielę znajomego, na urlopie wynajęty, każdy z innym wyposażeniem. Tango w torbie pilota pokazuje ADS-L, FLARM i ADS-B na tym samym radarze w każdym kokpicie.</p>
+      <p><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></p>
+    </article>
+    <article>
+      <h3>Ciasny kokpit bez wolnego miejsca</h3>
+      <p>Samolot ultralekki, replika zabytkowa lub konstrukcja amatorska z pełną tablicą i bez gniazda zasilania. Go mieści się w dłoni, działa na akumulatorze i pozostaje czytelny w pełnym słońcu.</p>
+      <p><%= link_to_page "mount", label: "Zamontuj urządzenie w kokpicie" %></p>
+    </article>
+    <article>
+      <h3>Lotnisko dzielone z szybowcami</h3>
+      <p>Szybowce i holowniki mają FLARM. Go pokazuje je na radarze i wskazuje kierunek zbliżającej się maszyny, bez konieczności posiadania własnego FLARM.</p>
+      <p><%= link_to_page "features", label: "skyBlip Go" %></p>
+    </article>
+    <article>
+      <h3>Samolot z transponderem</h3>
+      <p>Kontrola ruchu lotniczego widzi Twój transponder, ale ultralekki tylko z ADS-L lub FLARM już nie. Go dodaje ADS-L pod własnym adresem Twojego samolotu i pokazuje także ruch FLARM.</p>
+      <p><%= link_to_page "blog/who-sees-ads-l", label: "Kto kogo widzi" %></p>
+    </article>
+    <article>
+      <h3>Użytkownik SafeSky poza zasięgiem sieci</h3>
+      <p>SafeSky traci obraz tam, gdzie kończy się zasięg komórkowy, czyli tam, gdzie lata lekkie lotnictwo. Go działa bezpośrednio powietrze-powietrze bez sieci, obok aplikacji, której już używasz.</p>
+      <p><%= link_to_page "blog/network-or-radio", label: "Sieć czy radio" %></p>
+    </article>
+  </div>
+  <p class="signature"><%= link_to_page "compare", label: "Porównaj ze sprzętem zabudowanym i innymi urządzeniami" %></p>
+</section>
+
+<section id="where-to-look" class="band">
+  <h2 class="section-title">Widzieć i być widocznym, <span class="highlight">ze skyBlip Go</span></h2>
+
+  <div class="feature">
+    <div>
+      <h3>Radar, który <span class="highlight">odczytasz jednym spojrzeniem</span>.</h3>
+      <p>
+        Jesteś w środku, z kierunkiem lotu u góry. Kształt każdego symbolu pokazuje, czy statek powietrzny leci wyżej, na Twojej wysokości, czy niżej. Linia wskazuje, gdzie znajdzie się za minutę.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radar.png", alt: "Ekran radaru: trzy statki powietrzne, jeden powyżej, jeden poniżej, jeden na Twojej wysokości we wznoszeniu, każdy z linią pozycji za minutę" %>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Alarm, który <span class="highlight">wskazuje kierunek</span>.</h3>
+      <p>
+        W promieniu 3&nbsp;km i 300&nbsp;m ćwiartka ekranu miga po stronie zbliżającego się ruchu.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= render "shared/alarm_screen" %>
+    </figure>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3>Twoja pozycja <span class="highlight">nadawana co sekundę</span>.</h3>
+      <p>
+        W locie Go nadaje Twoją pozycję w ADS-L co sekundę. Widzą Cię statki powietrzne z ADS-L. Twój znak wywoławczy leci w osobnym komunikacie i pojawia się na sprzęcie, który go odczytuje.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "nearby.png", alt: "Ekran W pobliżu: pięć statków powietrznych, zaczynając od tych na Twojej wysokości, ze źródłem ADS-L lub FLARM, znakiem wywoławczym, odległością i wysokością względem Ciebie" %>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3>Ruch <span class="highlight">w Twojej aplikacji</span>.</h3>
+      <p>
+        Przez Bluetooth ruch pojawia się w SDVFR Next, SkyDemon, EasyVFR oraz <%= link_to_page "navigation-apps", label: "innych kompatybilnych aplikacjach" %>.
+      </p>
+    </div>
+    <%= render "shared/sdvfr_next_tablet", alt: "SDVFR Next: mapa z ruchem odebranym ze skyBlip Go, każdy statek powietrzny podpisany znakiem wywoławczym" %>
+  </div>
+
+  <p class="signature"><%= link_to_page "features", label: "Zobacz wszystkie funkcje" %></p>
+</section>
+
+<section id="simulator" class="band band--tint try-radar">
+  <h2 class="section-title">Wypróbuj radar</h2>
+  <p class="section-intro">Znajdź statek powietrzny. Jego kształt pokazuje, czy jest powyżej, na Twojej wysokości, czy poniżej. Śledź jego linię lotu.</p>
+  <%= render "shared/simulator_loader", loading: :lazy %>
+  <p class="try-radar-bravo">Zaznacz &bdquo;Z Bravo (skyBlip Tango)&rdquo;, aby uruchomić ponownie symulator i zobaczyć także dalsze statki z ADS-B.</p>
+  <p class="try-radar-more"><%= link_to_page "skyblip-go", label: "Otwórz pełny symulator", class: "button button--primary" %></p>
+</section>
+
+<section id="devices" class="band">
+  <h2 class="section-title">Które urządzenie jest dla Ciebie?</h2>
+  <figure class="pair">
+    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, białe urządzenie z anteną i radarem ruchu na ekranie e-papierowym." %>
+    <span class="pair-plus" aria-hidden="true">+</span>
+    <%= content_image_tag "pages/skyblip-bravo/seeed-x1.avif", alt: "skyBlip Bravo, czarny Seeed SenseCAP MeshTracker X1 wielkości karty.", class: "photo-x1" %>
+  </figure>
+  <ul>
+    <li><%= link_to_page "features", label: "skyBlip Go" %> nadaje Twoją pozycję w ADS-L oraz pokazuje ruch ADS-L i FLARM. Go pokazuje szybowce z FLARM, ale nie nadaje FLARM i nie zastępuje urządzenia FLARM.</li>
+    <li><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> wykrywa transpondery Mode S i ADS-B oraz wysyła ruch ADS-B do Twojej aplikacji nawigacyjnej. Nie nadaje Twojej pozycji.</li>
+    <li><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %> łączy Go z Bravo. Oglądaj wszystkie trzy rodzaje ruchu na radarze Go, podczas gdy Go nadal nadaje Twoją pozycję w ADS-L.</li>
+  </ul>
+</section>
+
+<section id="value" class="band band--blip">
+  <h2 class="section-title">Gotowy sprzęt ze sklepu, od 288 zł</h2>
+  <p>Kup LilyGO T-Echo dla Go lub MeshTracker X1 dla Bravo. Płacisz wyłącznie za sprzęt. Oprogramowanie i aktualizacje są darmowe, bez abonamentu. Kod jest otwarty, więc każdy może go przeczytać i sprawdzić.</p>
+  <div class="quote">
+    <blockquote>
+      &bdquo;Bezpieczeństwo to nie funkcja premium. Nasze funkcje bezpieczeństwa dla lotnictwa rekreacyjnego i sportów lotniczych pozostają otwarte i darmowe.&rdquo;
+    </blockquote>
+  </div>
+  <p class="signature"><%= link_to_page "buy", label: "Zobacz sprzęt i ceny", class: "button button--primary" %> · <%= link_to_page "about", label: "Przeczytaj nasze zobowiązanie", anchor: "pledge" %></p>
+</section>
+
+<section id="journey" class="band band--tint">
+  <h2 class="section-title">Od pierwszej próby do pierwszego lotu</h2>
+  <p class="section-intro">Niezależnie od tego, czy latasz lekkim samolotem, ultralekkim, szybowcem czy paralotnią, poprowadzimy Cię krok po kroku.</p>
+  <div class="journey">
+    <ol class="journey-steps">
+      <li>
+        <h3><%= link_to_page "skyblip-go", label: "Wypróbuj radar" %></h3>
+        <p>Przetestuj radar w symulatorze.</p>
+      </li>
+      <li>
+        <h3><%= link_to_page "buy", label: "Kup sprzęt" %></h3>
+        <p>Ogólnodostępne urządzenie. Oprogramowanie jest darmowe.</p>
+      </li>
+      <li>
+        <h3><%= link_to_page "install", label: "Zainstaluj skyBlip" %></h3>
+        <p>Z przeglądarki, za pomocą Briefing.</p>
+      </li>
+    </ol>
+    <p class="journey-end"><strong>Możesz lecieć.</strong> <%= link_to_page "guides", label: "Poradnik pierwszych kroków" %> przedstawia wszystko, co najważniejsze.</p>
+  </div>
+</section>
+
+<section id="questions" class="band">
+  <h2 class="section-title">O co pytają piloci przed zakupem</h2>
+  <div class="faq">
+    <details>
+      <summary>Kto może mnie zobaczyć?</summary>
+      <p>Piloci ze sprzętem odbierającym sygnał ADS-L widzą pozycję nadawaną przez Twoje Go. Go odbiera FLARM, ale go nie nadaje. Bravo nie nadaje Twojej pozycji. Radar kontroli ruchu lotniczego nie pokazuje ADS-L: miej na pokładzie transponder wymagany w Twojej przestrzeni.</p>
+    </details>
+    <details>
+      <summary>Dlaczego ADS-L, a nie ADS-B?</summary>
+      <p>ADS-L nadaje z mocą 25&nbsp;mW, więc kieszonkowe urządzenie pracuje cały dzień na akumulatorze i nie wymaga certyfikacji. ADS-B wymaga certyfikowanego transpondera o mocy co najmniej 70&nbsp;W, a przenośne nadajniki ADS-B nie mogą nadawać w UE. Bravo pozwala mimo to widzieć samoloty z ADS-B. <%= link_to_page "blog/why-ads-l", label: "Dlaczego ADS-L" %>.</p>
+    </details>
+    <details>
+      <summary>Używam już SafeSky. Po co dodawać Go?</summary>
+      <p>SafeSky wymaga zasięgu komórkowego. Go działa bezpośrednio powietrze-powietrze bez sieci i czyni Cię widocznym dla każdego odbiornika ADS-L w pobliżu. Oba rozwiązania działają obok siebie. <%= link_to_page "blog/network-or-radio", label: "Sieć czy radio" %>.</p>
+    </details>
+    <details>
+      <summary>Czy zobaczę samoloty z transponderami?</summary>
+      <p>Tak. Przy ADS-B Bravo wysyła ich pozycje do Twojej aplikacji nawigacyjnej lub sparowanego Go. Sam Mode S daje wysokość, bez pozycji. Sparowane Go wyświetla tę wysokość w rogu radaru. Samo Bravo lub sparowane Go wysyła wysokość jednego takiego statku do kompatybilnej aplikacji nawigacyjnej przez Bluetooth. Sam Mode S nie wywołuje alarmu.</p>
+    </details>
+    <details>
+      <summary>Czy potrzebuję abonamentu?</summary>
+      <p>Nie. Kupujesz sprzęt. Nadawanie pozycji, odbiór ruchu, ostrzeżenia i aktualizacje nie wymagają abonamentu.</p>
+    </details>
+    <details>
+      <summary>Czy urządzenie jest certyfikowane?</summary>
+      <p>Nie. skyBlip jest niecertyfikowaną pomocą w obserwacji wzrokowej. Zawsze patrz na zewnątrz. Statki powietrzne pojawią się tylko wtedy, gdy urządzenie odbierze kompatybilny sygnał. Zachowaj wyposażenie wymagane dla swojego lotu.</p>
+    </details>
+    <details>
+      <summary>Czy potrzebuję telefonu?</summary>
+      <p>Go ma własny ekran. Przy samym Bravo potrzebujesz kompatybilnej aplikacji na telefonie lub tablecie, aby zobaczyć ruch. W zestawie Tango ruch pokazuje Go.</p>
+    </details>
+    <details>
+      <summary>Czy mogę wrócić do oryginalnego oprogramowania?</summary>
+      <p>Tak. skyBlip nie usuwa programu rozruchowego służącego do wgrywania oprogramowania. Możesz pobrać z sieci oryginalne oprogramowanie dla T-Echo lub X1 i zainstalować je ponownie.</p>
+    </details>
+  </div>
+  <p class="signature">Więcej odpowiedzi na stronach <%= link_to_page "features", label: "skyBlip Go", anchor: "questions" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo", anchor: "questions" %> oraz <%= link_to_page "skyblip-tango", label: "skyBlip Tango", anchor: "questions" %>.</p>
+</section>
+
+<section id="resources" class="band band--tint">
+  <h2 class="section-title">Dowiedz się więcej</h2>
+  <div class="resource-cards">
+    <article>
+      <h3><%= link_to_page "guides", label: "Poradniki" %></h3>
+      <p>Zainstaluj urządzenie, naucz się czytać radar i diodę, zamontuj je w kokpicie i zobacz, jak radio dzieli każdą sekundę.</p>
+    </article>
+    <article>
+      <h3><%= link_to_page "blog", label: "Blog" %></h3>
+      <p>Dłuższe odpowiedzi na pytania pilotów z forów: ADS-L czy ADS-B, sieć czy radio, kieszonkowe czy zabudowane.</p>
+    </article>
+    <article>
+      <h3><%= link_to_page "compare", label: "Porównanie" %></h3>
+      <p>skyBlip obok AERO Tracker, PowerFLARM, Funke TM350 i SafeSky: co każdy nadaje, odbiera i ile kosztuje.</p>
+    </article>
+  </div>
+</section>

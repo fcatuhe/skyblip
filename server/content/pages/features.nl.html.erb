@@ -1,0 +1,196 @@
+---
+title: "skyBlip Go: zakradar voor ADS-L en FLARM"
+nav_title: skyBlip Go
+slug: go
+product:
+  name: skyBlip Go
+  low_price: "68"
+  currency: EUR
+  image: pages/index/skyblip-go-techo.avif
+description: "Zie ADS-L- en FLARM-verkeer op de radar van Go. Zend je positie uit via ADS-L. Een verkeerswaarschuwing laat zien waar je moet kijken."
+updated_on: "2026-12-07"
+---
+
+<%= render "shared/device_tabs" %>
+
+<header class="page-hero">
+  <h1>Een zakradar om te zien en gezien te worden</h1>
+  <p class="page-hero-subtitle">skyBlip Go zendt je positie uit via ADS-L en toont ADS-L- en FLARM-verkeer.</p>
+  <figure class="hero-figure">
+    <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "skyBlip Go, een wit apparaat met zijn antenne en de verkeersradar op het scherm." %>
+  </figure>
+</header>
+
+<section id="traffic" class="band band--tint">
+  <h2 class="section-title">Lees het verkeer in één oogopslag</h2>
+  <div class="feature">
+    <div>
+      <h3 id="radar">Je koers bovenin, het verkeer om je heen</h3>
+      <p>Een symbool rechtsboven geeft aan dat je schuin voor je naar rechts moet kijken. De punt laat zien of het luchtvaartuig boven of onder je vliegt. Een ruit betekent dat het ongeveer op jouw hoogte zit. De lijn toont waar het over een minuut is als het dezelfde koers blijft vliegen. Kies een radarcirkel van 1, 2, 4 of 8 nautische mijl (NM).</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Lees de radar", anchor: "heading-up" %> <small>(Uit de handleiding &quot;Radar en verkeer&quot;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radar.png", alt: "Drie luchtvaartuigen op de radar: één erboven, één eronder en één klimmend op jouw hoogte. Elk heeft een lijn naar zijn positie over één minuut. Jouw koers is gestippeld." %>
+    </figure>
+  </div>
+  <div class="blip-legend">
+    <div>
+      <%= screen_image_tag "blips/above-steady.png", alt: "" %>
+      <p>Boven je</p>
+    </div>
+    <div>
+      <%= screen_image_tag "blips/level-steady.png", alt: "" %>
+      <p>Op jouw hoogte</p>
+    </div>
+    <div>
+      <%= screen_image_tag "blips/below-steady.png", alt: "" %>
+      <p>Onder je</p>
+    </div>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="every-aircraft">Verkeer blijft zichtbaar buiten de cirkel</h3>
+      <p>In PLOT ALL, de standaardinstelling, snijdt de rand van de cirkel geen verkeer af. Go plaatst verkeer buiten de cirkel in een buitenrand, in de richting waaruit het komt. Zo zie je uit welke hoek het nadert zonder de schaal aan te passen. Wil je posities op schaal getekend zien, kies dan PLOT TO SCALE.</p>
+      <p class="feature-guide"><%= link_to_page "displays", label: "Vergelijk de twee radarmodi", anchor: "both-ways" %> <small>(Uit de handleiding &quot;Alle schermen&quot;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "far-all.png", alt: "PLOT ALL toont twee luchtvaartuigen binnen de cirkel en andere in de buitenrand: één vooruit, drie rechtsboven en één links." %>
+    </figure>
+  </div>
+  <div class="feature">
+    <div>
+      <h3 id="alarm">Een waarschuwing laat zien waar je moet kijken</h3>
+      <p>Zodra verkeer een waarschuwing activeert, keert Go terug naar de radar. Een kwart van het scherm knippert in de richting van het verkeer. Kijk die kant op. Go geeft geen advies om te klimmen of te dalen.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Lees een waarschuwing", anchor: "alarm" %> <small>(Uit de handleiding &quot;Radar en verkeer&quot;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= render "shared/alarm_screen" %>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="nearby">Dichtbij: wie vliegt daar en hoe ver weg?</h3>
+      <p>De lijst zet waarschuwingen bovenaan, gevolgd door luchtvaartuigen rond jouw hoogte. Elke regel toont de bron, de roepnaam als die ontvangen is, de horizontale afstand en het hoogteverschil als dat bekend is.</p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Lees de lijst Dichtbij", anchor: "nearby" %> <small>(Uit de handleiding &quot;Radar en verkeer&quot;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "nearby.png", alt: "Het scherm Dichtbij toont vijf luchtvaartuigen, het dichtst bij jouw hoogte eerst, met bron, roepnaam, afstand en relatieve hoogte." %>
+    </figure>
+  </div>
+</section>
+
+<section id="broadcast" class="band">
+  <h2 class="section-title">Je positie, elke seconde tijdens de vlucht</h2>
+  <div class="feature">
+    <div>
+      <p>In de vlucht zendt Go elke seconde je positie uit via ADS-L. Hij stuurt ook je roepnaam in een apart bericht als je er een hebt ingesteld. Piloten met apparatuur die deze berichten ontvangt, kunnen je op hun scherm zien en herkennen.</p>
+      <p class="feature-guide"><%= link_to_page "radio", label: "Waar de seconde naartoe gaat", anchor: "second" %> <small>(Uit de handleiding &quot;De radioseconde&quot;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Het radiolog toont één regel per verzonden of ontvangen bericht, met tijdstip, kanaal, adres en signaalsterkte." %>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="callsign">Bewaar je toestellen op Go, wissel met een paar drukken</h3>
+      <p id="asked">Go bewaart tot 8 luchtvaartuigen, elk met type, roepnaam, ADS-B-adres en FLARM-ID. Kies in het menu van Go het toestel waarin je vliegt, of voeg toestellen toe en bewerk ze via Bluetooth in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Wissel van luchtvaartuig", anchor: "aircraft" %> <small>(Uit de handleiding &quot;Bediening en menu&rsquo;s&quot;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "De toestellijst toont D-EFLY, F-JXYZ en D-KABC. Een ster markeert F-JXYZ als actief toestel. De knop bij D-EFLY toont USE." %>
+    </figure>
+  </div>
+</section>
+
+<section id="apps" class="band band--tint">
+  <h2 class="section-title">Hetzelfde verkeer in je apps</h2>
+  <p>Kies je Go in SDVFR Next, SkyDemon, EasyVFR of een andere <%= link_to_page "navigation-apps", label: "compatibele app" %>. Go stuurt verkeer via Bluetooth naar drie apparaten tegelijk. Je tablet, je telefoon en de telefoon van je passagier ontvangen allemaal hetzelfde verkeer.</p>
+  <p class="feature-guide"><%= link_to_page "phone", label: "Verbind je app", anchor: "by-name" %> <small>(Uit de handleiding &quot;Telefoon en firmware&quot;)</small></p>
+  <%= render "shared/to_your_app" %>
+</section>
+
+<section id="instruments" class="band">
+  <h2 class="section-title">Zes klokken op Go, een g-meter op Go+</h2>
+  <div class="feature">
+    <div>
+      <h3 id="six-pack">Waarden uit gps en barometer</h3>
+      <p>De zes klokken tonen grondsnelheid, horizon, hoogte, bocht, grondkoers en verticale snelheid. Gebruik deze waarden alleen als indicatie. Ze vervangen je vlieginstrumenten niet.</p>
+      <p class="feature-guide"><%= link_to_page "instruments", label: "Lees de zes klokken", anchor: "six-pack" %> <small>(Uit de handleiding &quot;Instrumenten&quot;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "sixpack.png", alt: "Het scherm met zes klokken toont grondsnelheid, horizon, hoogtemeter, slipbal, grondkoers en verticale snelheid." %>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="g-meter">De g-meter van Go+ bewaart de hoogste en laagste waarden</h3>
+      <p>De g-meter toont de krachten die de versnellingsmeter van Go+ meet. Lees de actuele belasting af en bekijk de uitersten die je tijdens de vlucht hebt gehaald. Go+ voegt ook geluid en trilling toe aan de schermwaarschuwing.</p>
+      <p class="feature-guide"><%= link_to_page "instruments", label: "Lees de g-meter", anchor: "g-meter" %> <small>(Uit de handleiding &quot;Instrumenten&quot;)</small></p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "gmeter.png", alt: "De g-meter markeert verticale en zijdelingse belasting, kadert de uitersten van de vlucht in en toont langsbelasting op een balk." %>
+    </figure>
+  </div>
+</section>
+
+<section id="questions" class="band band--tint">
+  <h2 class="section-title">Wat piloten vragen over Go</h2>
+  <div class="faq">
+    <details>
+      <summary>Zendt Go FLARM uit?</summary>
+      <p>Nee. Go ontvangt FLARM, zodat zweefvliegtuigen en sleepkisten op zijn radar verschijnen, maar zendt alleen ADS-L uit. Voor het uitzenden van FLARM is een licentie van FLARM nodig. FLARM verkoopt ADS-L-uitzending voor zijn PowerFLARM-apparaten en levert het standaard op de PowerFLARM Flex, dus een FLARM-piloot die dat inschakelt ziet je.</p>
+    </details>
+    <details>
+      <summary>Wie ziet mijn Go? Ziet de luchtverkeersleiding mij?</summary>
+      <p>Elke ADS-L-ontvanger binnen bereik ziet je: een andere Go, andere ADS-L-apparaten, sommige FLARM-apparaten en OGN-grondstations die je doorgeven aan apps zoals SafeSky. De radar van de luchtverkeersleiding ziet je niet, en een ADS-B In-transponder zoals een GTX&nbsp;345 ook niet. Gebruik altijd de transponder die voor jouw luchtruim verplicht is. <%= link_to_page "blog/who-sees-ads-l", label: "Wie ziet ADS-L, ontvanger voor ontvanger" %>.</p>
+    </details>
+    <details>
+      <summary>Hoe lang gaat de batterij mee?</summary>
+      <p>Op onze werkbank, stilstaand, draaide een Go 18&nbsp;uur en een Go+ 49&nbsp;uur op één lading. We hebben nog geen volledige ontlading in de vlucht gemeten, waarbij Go elke seconde uitzendt in plaats van elke tien seconden. We publiceren de cijfers zodra we ze hebben.</p>
+    </details>
+    <details>
+      <summary>Mag ik hem tijdens de vlucht aangesloten laten?</summary>
+      <p>Ja. Go werkt gewoon met de USB-C-kabel aangesloten. Hij schakelt niet vanzelf in zodra er spanning op komt: je drukt zelf op de knop. Zo begint hij nooit per ongeluk uit te zenden aan een lader in je vliegertas.</p>
+    </details>
+    <details>
+      <summary>Kan ik hem vast in mijn vliegtuig inbouwen?</summary>
+      <p>Onder CS-STAN vandaag nog niet. Een apparaat vast inbouwen in een EASA-typegecertificeerd luchtvaartuig onder standaardwijziging CS-SC057a vraagt verklaringen van de fabrikant die we nog niet leveren, plus de handtekening van een technicus. Een Go op het dashboard heeft dat allemaal niet nodig. <%= link_to_page "roadmap", label: "skyBlip Panel", anchor: "on-board" %> is de inbouwversie waaraan we werken. <%= link_to_page "blog/pocket-or-installed", label: "Zakformaat of ingebouwd: wat CS-STAN vraagt" %>.</p>
+    </details>
+    <details>
+      <summary>Hoe weet ik dat hij werkt?</summary>
+      <p>De led knippert elke drie seconden groen zodra hij een positie heeft, blauw terwijl hij nog zoekt, en knippert snel rood bij een verkeersalarm. Het radiolog toont elk bericht dat hij verzendt en ontvangt. <%= link_to_page "go-first-steps", label: "Lees de led af", anchor: "light" %>.</p>
+    </details>
+    <details>
+      <summary>Kan ik de antenne los van het apparaat plaatsen?</summary>
+      <p>Nu nog niet. De antenne zit direct op het apparaat, dus plaats de hele Go op een plek waar de antenne rechtop staat en vrij zicht op de hemel heeft, op het dashboard of elders in de cockpit. Hij hoeft niet recht voor je te zitten als je het verkeer in je app afleest.</p>
+    </details>
+    <details>
+      <summary>Kan ik de waarschuwingen horen?</summary>
+      <p>Go+ piept en trilt, maar de zoemer is in een luidruchtige cockpit moeilijk te horen. Je navigatie-app ontvangt de waarschuwingen van Go via Bluetooth en kan ze in je headset aankondigen. Go maakt geen rechtstreekse verbinding met Bluetooth-headsets.</p>
+    </details>
+    <details>
+      <summary>Stuurt hij GDL&nbsp;90 uit?</summary>
+      <p>Nee. De T-Echo heeft Bluetooth maar geen wifi, dat veel meer stroom verbruikt, en GDL&nbsp;90 werkt via wifi. Go stuurt NMEA over Bluetooth, wat SDVFR Next, SkyDemon en EasyVFR lezen. <%= link_to_page "navigation-apps", label: "Compatibele navigatie-apps" %>.</p>
+    </details>
+    <details>
+      <summary>Geeft Go mijn tablet zijn gps-positie?</summary>
+      <p>Ja. Go stuurt zijn gps-positie elke seconde samen met het verkeer via Bluetooth. Je navigatie-app kan die positie gebruiken, ook op een tablet zonder eigen gps. <%= link_to_page "blog/gps-to-tablet", label: "Hoe Go je tablet een gps-positie geeft" %>.</p>
+    </details>
+    <details>
+      <summary>Wat gebeurt er als FLARM zijn protocol wijzigt?</summary>
+      <p>Dan toont Go mogelijk geen FLARM-verkeer meer totdat we een firmware-update uitbrengen, die je vanuit je browser in Briefing installeert. ADS-L, de standaard die EASA publiceert, verandert niet, dus anderen blijven je gewoon zien.</p>
+    </details>
+    <details>
+      <summary>Is skyBlip een afsplitsing van SoftRF?</summary>
+      <p>Nee. We hebben veel geleerd van SoftRF en de OGN Tracker, maar hebben de firmware vanaf nul zelf geschreven. <%= link_to_page "blog/skyblip-softrf-stratux", label: "skyBlip, SoftRF en Stratux" %>.</p>
+    </details>
+  </div>
+</section>
+
+<section id="try" class="band">
+  <h2 class="section-title">Probeer de radar en kies daarna je hardware</h2>
+  <p>Go en Go+ delen dezelfde radar. Koppel een van beide met een Bravo om ook luchtvaartuigen te zien die hun positie via ADS-B uitzenden.</p>
+  <p>Go is een niet-gecertificeerd hulpmiddel bij het naar buiten kijken. Hij vervangt nooit een transponder die voor je vlucht verplicht is.</p>
+  <p><%= link_to_page "controls", label: "Bediening van Go", anchor: "two-contacts", id: "controls" %> · <%= link_to_page "power", label: "Voeding en batterij", id: "power" %></p>
+  <p class="signature"><%= link_to_page "skyblip-go", label: "Probeer de radar", class: "button button--primary" %> · <%= link_to_page "buy", label: "Vergelijk Go en Go+", anchor: "compare" %> · <%= link_to_page "compare", label: "Vergelijk met andere systemen" %></p>
+</section>

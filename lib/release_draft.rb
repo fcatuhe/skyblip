@@ -7,7 +7,10 @@ class ReleaseDraft
     "Nouveautés" => "Pour les pilotes, en français : une ligne « - » par changement qu'ils remarqueront. Supprimez les pull requests ci-dessous qu'ils ne remarqueront pas, et traduisez le reste pour eux.",
     "Neuigkeiten" => "Für Piloten, auf Deutsch: eine Zeile „- “ pro Änderung, die sie bemerken. Löschen Sie die Pull Requests unten, die sie nicht bemerken, und übersetzen Sie den Rest für sie.",
     "Novità" => "Per i piloti, in italiano: una riga « - » per ogni modifica che noteranno. Eliminate le pull request qui sotto che non noteranno e traducete il resto per loro.",
-    "Novedades" => "Para los pilotos, en español: una línea «- » por cada cambio que notarán. Borre las pull requests de abajo que no notarán y traduzca el resto para ellos."
+    "Novedades" => "Para los pilotos, en español: una línea «- » por cada cambio que notarán. Borre las pull requests de abajo que no notarán y traduzca el resto para ellos.",
+    "Nyheter" => "För piloter, på svenska: en rad \"- \" per ändring de märker. Ta bort de pull requests nedan som de inte märker och översätt resten för dem.",
+    "Nieuws" => "Voor piloten, in het Nederlands: één regel \"- \" per wijziging die ze merken. Verwijder de pull requests hieronder die ze niet merken en vertaal de rest voor hen.",
+    "Nowości" => "Dla pilotów, po polsku: jedna linia \"- \" na każdą zauważalną zmianę. Usuń poniższe pull requesty, których nie zauważą, a resztę dla nich przetłumacz."
   }.freeze
 
   BETA = /-beta\.\d+\z/

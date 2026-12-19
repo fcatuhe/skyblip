@@ -1,0 +1,94 @@
+---
+title: "Mode S zonder gps: wat skyBlip Bravo toont"
+nav_title: Mode S zonder gps
+slug: blog/mode-s-zonder-gps
+description: "Een Mode S-transponder zendt zijn hoogte, niet zijn positie. Waarom skyBlip geen afstand gokt en hoe Bravo spookdoelen wegfiltert."
+published_on: "2026-12-13"
+parent: blog
+updated_on: "2026-12-13"
+card_diagram: mode_s_band
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 13 december 2026</p>
+  <h1>Mode&nbsp;S zonder gps: wat een ontvanger je wel en niet kan vertellen</h1>
+  <p class="lede">De meeste lichte vliegtuigen in Europa vliegen met een Mode&nbsp;S-transponder zonder ADS-B Out. Sinds versie 0.8.3 detecteert skyBlip Bravo ze en toont de Go de dichtstbijzijnde in hoogte. Op Forum ULM ELA LSA en Pilot und Flugzeug vragen vliegers wat die weergave waard is: waarom is er geen richting of gemeten afstand, en hoe voorkom je spookdoelen? Dit zit er werkelijk in een Mode&nbsp;S-signaal, samen met de waarborgen in de firmware.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wat een Mode&nbsp;S-frame bevat</h2>
+  <h3>Een ICAO-adres en een drukhoogte, nooit gps-coördinaten.</h3>
+  <p>Een Mode&nbsp;S-transponder zonder ADS-B kent de positie van het vliegtuig niet. Hij zendt spontaan zijn 24-bits ICAO-adres uit in een korte acquisitiesquitter (DF11) en beantwoordt ondervragingen van secundaire radar met zijn drukhoogte (1013,25&nbsp;hPa, in stappen van 25&nbsp;ft of 100&nbsp;ft, in DF4 en DF20). Niets in die frames vertelt of het toestel voor je, achter je, op 1&nbsp;NM of op 12&nbsp;NM vliegt.</p>
+  <p>De enige bruikbare informatie voor verkeersbewustzijn is daarom het hoogteverschil ten opzichte van je eigen drukhoogte, gemeten door de barometer van de Go of de Bravo, zoals uitgelegd in ons <%= link_to_page "blog/altitude-references", label: "artikel over hoogtes en barometers" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Waarom skyBlip geen afstand gokt</h2>
+  <h3>De ontvangen signaalsterkte verschilt per toestel te sterk voor een betrouwbaar getal.</h3>
+  <p>Sommige draagbare ontvangers proberen ontvangen radiovermogen (RSSI) om te rekenen naar een geschatte afstand. Wij kozen ervoor geen gegokte afstand te tonen. Een Mode&nbsp;S-transponder in de kleine luchtvaart zendt rond de 70 tot 250&nbsp;W, die van een verkeersvliegtuig tot 500&nbsp;W. De antenne zit onder de buik van het toestel, vaak afgeschermd door de romp, motor of een vleugel in een bocht, en de ontvangst hangt ook af van waar de ontvanger in jouw cockpit ligt.</p>
+  <p>Een sterk signaal kan afkomstig zijn van een krachtig verkeersvliegtuig op 15&nbsp;NM afstand, terwijl een zwak signaal in de schaduw van een motorkap van een licht vliegtuig op 1&nbsp;NM kan komen. Op basis daarvan &ldquo;4&nbsp;NM&rdquo; of &ldquo;1&nbsp;NM&rdquo; melden geeft het risico op schijnzekerheid. In diagnosestand logt Bravo de ontvangen signaalsterkte naast bekende ADS-B-afstanden zodat we dat verband in de praktijk kunnen onderzoeken, maar in de lucht doet de Go nooit alsof hij de afstand van een Mode&nbsp;S-doel kent.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vier filters tegen spookvliegtuigen</h2>
+  <h3>Zonder strenge regels zou 1090&nbsp;MHz fantoomdoelen verzinnen of je eigen toestel tonen.</h3>
+  <p>Passief Mode&nbsp;S decoderen kent bekende valkuilen. Bravo past vier filters toe voordat een doel naar de Go of een navigatie-app gaat:</p>
+  <ul>
+    <li><strong>Adres eerst ongecodeerd geverifieerd vóór elk hoogteantwoord.</strong> In DF4- en DF20-antwoorden is het ICAO-adres met XOR in de 24-bits CRC-controlesom verwerkt. Eén enkele bitfout in een ruisend signaal lijkt dan op een willekeurig nieuw ICAO-adres. Bravo laat een transponder pas toe nadat hij het adres ongecodeerd heeft gehoord in een geverifieerde squitter (DF11 met interrogatorcode nul, of een geldige DF17). Antwoorden van onbekende adressen worden weggegooid.</li>
+    <li><strong>Een wachttijd van 5 seconden.</strong> Een ADS-B-vliegtuig beantwoordt radar ook in Mode&nbsp;S. Bravo wacht na het toelaten van een transponder 5&nbsp;seconden voordat hij hem als alleen Mode&nbsp;S meldt, zodat zijn ADS-B-frames tijd krijgen om hem op de radar te zetten. Zodra een toestel een positie heeft (via ADS-B, ADS-L of FLARM onder hetzelfde ICAO-adres), verdwijnt het uit de Mode&nbsp;S-lijst.</li>
+    <li><strong>Het adres van je eigen toestel is verplicht.</strong> Zolang het ICAO-adres van je eigen vliegtuig niet is ingesteld, exporteert Bravo helemaal geen Mode&nbsp;S-doelen. Zonder die beveiliging zou je eigen transponder voortdurend op precies jouw hoogte verschijnen. Zie <%= link_to_page "blog/own-aircraft", label: "hoe je je eigen vliegtuig verbergt" %>.</li>
+    <li><strong>Een band van &plusmn;2.000&nbsp;ft en een vervaltijd van 30 seconden.</strong> De Go volgt tot 16 Mode&nbsp;S-transponders gedurende 30&nbsp;seconden na hun laatste hoogteantwoord en behoudt alleen de toestellen binnen 610&nbsp;m (2.000&nbsp;ft) van jouw drukhoogte, gesorteerd van verticaal dichtstbij naar verst weg.</li>
+  </ul>
+  <%= render "shared/mode_s_band" %>
+</section>
+
+<section>
+  <h2 class="kicker">Op het scherm en in je app</h2>
+  <div class="feature">
+    <div>
+      <h3>Discreet op de radar, stil en met één instelling uit te zetten.</h3>
+      <p>Op de radar van de Go verschijnen de twee Mode&nbsp;S-transponders die het dichtst bij jouw hoogte zitten rechtsboven naast een omkaderde <span class="mono">S</span>, met een symbool voor erboven, gelijk of eronder, gevolgd door <span class="mono">+N</span> als er meer binnen de band van &plusmn;2.000&nbsp;ft vliegen. Met de instelling <span class="mono">MODE S</span> in het menu <span class="mono">SETUP</span> kun je ze op het scherm van de Go verbergen.</p>
+      <p>Een richtingloos Mode&nbsp;S-doel geeft nooit een geluids- of trilalarm op Go of Bravo: zonder afstand zou een toestel dat 200&nbsp;ft hoger maar 10&nbsp;NM weg vliegt onophoudelijk in de cockpit piepen. De indicator in de hoek herinnert je er juist aan dat een ongepositioneerd toestel in jouw hoogteband vliegt en spoort aan tot een extra blik naar buiten.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radar-mode-s.png", alt: "De radarpagina van de Go in een Tango: rechtsboven de omkaderde S gevolgd door een driehoek omhoog, een driehoek omlaag en +1, naast twee gepositioneerde toestellen binnen de ring" %>
+      <figcaption>Rechtsboven op de radar: de twee dichtstbijzijnde Mode&nbsp;S-doelen in hoogte, plus nog één.</figcaption>
+    </figure>
+  </div>
+  <div class="feature feature--reverse">
+    <div>
+      <p>In de lijst <span class="mono">NEARBY</span> staan die transponders bovenaan boven een stippellijn, met het label <span class="mono">S</span>, hun hex-adres (of roepnaam indien bekend), twee streepjes in plaats van een afstand en het hoogteverschil in honderden voeten.</p>
+      <p>Naar <%= link_to_page "navigation-apps", label: "navigatie-apps" %> via Bluetooth stuurt de Go (in een <%= link_to_page "skyblip-tango", label: "Tango" %>) of een losse Bravo elke seconde alleen de ene dichtstbijzijnde Mode&nbsp;S-transponder in hoogte door, in het richtingloze FLARM-doelformaat (<span class="mono">$PFLAA</span> met bron&nbsp;6 en alarmniveau&nbsp;0). Volgens de PowerFLARM-conventie staat in het afstandsveld altijd 7.408&nbsp;m (4&nbsp;NM) en blijft het oostveld leeg: dat getal is een plaatshouder in het protocol, nooit een gemeten afstand. Het toestel kan veel dichterbij of veel verder weg zijn.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "nearby-mode-s.png", alt: "De NEARBY-pagina van de Tango: accu's van Go (93%) en Bravo (77%) bovenaan, daarna drie richtingloze Mode S-transponders (3C4B12 op +04, 3A0001 op -06, +1 MORE) boven een ADS-L-toestel en een ADS-B-toestel" %>
+      <figcaption>Op de pagina NEARBY blijven Mode&nbsp;S-doelen gescheiden van gepositioneerd verkeer.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %> en <%= link_to_page "navigation-apps/developers", label: "Wat skyBlip naar navigatie-apps stuurt" %>.
+      <span class="support">Weergave op de Go, de limiet van 610&nbsp;m en het richtingloze NMEA-doelformaat.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; Broncode (<a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/products/skyblip_bravo/transponders.cpp">transponders.cpp</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/firmware/core/traffic/bearingless.cpp">bearingless.cpp</a>) en <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/behavior/bravo.md">gedragsspecificatie van Bravo</a>.
+      <span class="support">Toelating op geverifieerd adres, de wachttijd van 5&nbsp;s, de vereiste voor het eigen adres en de bewaartijd van 30&nbsp;s.</span>
+    </li>
+    <li>
+      <strong>Forum ULM ELA LSA</strong> &middot; <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14657">skyBlip&nbsp;: l&rsquo;ADS-L sur du matériel à 68&nbsp;&euro;</a> en <a href="https://www.forum-ulm-ela-lsa.net/viewtopic.php?t=14379">Avis sur SafeSky</a>, december 2026.
+      <span class="support">Ervaringen van vliegers met het tonen van richtingloze Mode&nbsp;S-transponders.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

@@ -1,0 +1,78 @@
+---
+title: "De gps-positie van de Go op je tablet"
+nav_title: GPS op je tablet
+slug: blog/gps-naar-tablet
+description: "De Go stuurt zijn gps-positie en verkeer elke seconde via Bluetooth, zelfs naar een tablet zonder gps. Firmware 0.8.1 verstuurt de positie sneller."
+published_on: "2026-11-25"
+parent: blog
+updated_on: "2026-11-25"
+card_screen: pages/skyblip-go/satellites.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 november 2026</p>
+  <h1>De gps-positie van de Go op je tablet</h1>
+  <p class="lede">De skyBlip Go stuurt zijn gps-positie één keer per seconde via Bluetooth door, samen met het verkeer. Daarmee krijgt een iPad zonder gps toch een positie om op te navigeren. Firmware 0.8.1 staat klaar in Briefing. Die begint de positie ongeveer een tiende seconde na de meting uit te sturen, nog voor eventuele vertraging op de Bluetooth-verbinding.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Positie en verkeer via Bluetooth</h2>
+  <h3>De app haalt beide bij de Go.</h3>
+  <p>Markus vliegt met SkyDemon op een iPad zonder gps. Op Pilot und Flugzeug vroeg hij of de Go behalve verkeer ook zijn positie kon leveren. Hij had een LilyGO T-Echo Plus besteld om volgend seizoen in zijn motorvliegtuig te proberen. Een wifi-iPad heeft geen gps-ontvanger. Een iPad met mobiel netwerk heeft er wel een, maar de app betrekt positie en verkeer uit één bron. Vlieg je met de Go als die bron, dan tekent de app je vliegtuig op de positie van de Go, zelfs als de iPad een eigen gps heeft.</p>
+  <p>De Go verstuurt een reeks berichten in een formaat dat FLARM NMEA heet. Elke update begint met waarschuwingen en status. Daarna volgen de gps-positie, drukhoogte op 1013,25&nbsp;hPa, stijg- of daalsnelheid, accuniveau en tot tien verkeersmeldingen. De Go verstuurt alleen een positie als de ontvanger een geldige fix en een geldige tijd heeft. Zodra de ontvanger meldt dat de fix weg is, laten nieuwe updates de positie weg.</p>
+  <p>De ontvanger meet twee posities per seconde voor ADS-L, waarmee de Go zijn positie uitzendt naar andere luchtvaartuigen. De tablet en het vluchtlog krijgen de fix van het begin van elke seconde. De Go verstuurt die precies zoals gemeten, met zijn oorspronkelijke tijdstip. Ook Bravo, onze ADS-B-ontvanger, geeft een rechtstreeks gekoppelde app één positie per seconde uit zijn eigen gps-ontvanger.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Hoe oud is de positie?</h2>
+  <h3>Firmware 0.8.1 verzendt zonder op een aparte timer te wachten.</h3>
+  <p>In firmware 0.8.0 en eerder startte de Go een zendcyclus van één seconde zodra de app verbond. De ontvanger leverde zijn heel-seconde-fix normaal ongeveer 0,1&nbsp;s na meting af. Had de fix net een uitzending gemist, dan kon hij bijna een hele seconde wachten. Een radio-uitzending kon het versturen nog verder vertragen. We schatten dat de positie gemiddeld circa 0,6&nbsp;s oud was wanneer de Go begon te versturen, en in het slechtste geval tot ongeveer 1,2&nbsp;s.</p>
+  <p>Met firmware 0.8.1 begint de Go te verzenden zodra de heel-seconde-fix binnenkomt, normaal ongeveer 0,1&nbsp;s na meting. De radio houdt voorrang. Alleen de roepnaam, die de Go elke tien seconden uitzendt, kan nog in de wacht staan wanneer de fix arriveert. Is dat zo, dan kan de Bluetooth-verzending nog tot 0,1&nbsp;s extra wachten. Deze schattingen komen uit de code en de timing van de ontvanger. We hebben de vertraging niet in de lucht of op de werkbank met een tablet gemeten. Bluetooth voegt zelf ook vertraging toe.</p>
+  <p>Bij een grondsnelheid van 100&nbsp;kt leg je in 0,6&nbsp;s ongeveer 30&nbsp;m af, en in 0,1 tot 0,2&nbsp;s ongeveer 5 tot 10&nbsp;m. Dat is de afstand die je aflegt voor de Go begint te versturen. Het verschil op de kaart hebben we niet gemeten.</p>
+  <p>De Go stuurt bij normaal gebruik nog steeds één update per seconde. Vaker sturen zou verkeersmeldingen herhalen. De update voegt geen Bluetooth-berichten toe, verschuift het schermvernieuwingsvenster niet en verandert niet wanneer de Go naar opslag schrijft.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Een gps-bron kiezen</h2>
+  <h3>Je zou de gps van je tablet moeten kunnen houden.</h3>
+  <p>Het FLARM-verkeersbericht <code>$PFLAA</code> meldt hoeveel meter ten noorden, ten oosten en boven of onder de Go een ander luchtvaartuig vliegt. De app heeft de positie van de Go nodig om dat toestel op de juiste plek op de kaart te zetten.</p>
+  <p>Op 13 november 2026 dienden we ons <%= link_to_page "easa/ads-l/nmea", label: "ADS-L NMEA-voorstel" %> in bij EASA en het ADS-L-bestuursorgaan. In dat voorstel bevat elke verkeersmelding de eigen breedtegraad, lengtegraad en hoogte van het andere luchtvaartuig. Een app kan dat verkeer dan tonen terwijl ze de gps van de tablet gebruikt voor je eigen vliegtuig. De Go blijft zijn eigen positie meesturen voor tablets zonder gps.</p>
+  <p>Firmware 0.8.1 stuurt de positie van de Go sneller door. Het geeft je nog geen keuze uit gps-bronnen. Het bestuursorgaan moet het formaat eerst aannemen, en SkyDemon en andere apps moeten het lezen en vliegers hun gps-bron los laten kiezen. Dat werk volgen we in <a href="https://github.com/fcatuhe/skyblip/issues/529">issue #529</a>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Voor je gaat vliegen</h2>
+  <h3>Geef de Go vrij zicht op de hemel.</h3>
+  <p>De iPad mag zitten waar je hem goed kunt lezen, ook als de houder op het paneel hem weinig zicht op de hemel geeft. Zet de Go op een plek waar zijn antenne de hemel ziet. De <%= link_to_page "gps", label: "gps-gids" %> legt <span class="mono">NO FIX</span>, <span class="mono">MOVE OUT</span> en <span class="mono">FINDS FIX</span> uit.</p>
+  <p>We hebben zelf nog niet gevlogen met een Go en SkyDemon op een iPad zonder gps. Probeer je het uit, controleer dan op de grond of de app je positie toont. Laat ons weten hoe het werkt. Bedankt voor de vraag, Markus.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, november 2026.
+      <span class="support">De vraag van Markus over het gebruik van een iPad zonder gps.</span>
+    </li>
+    <li>
+      <strong>SkyDemon-forum</strong> &middot; Tim D., <a href="http://forums.skydemon.aero/FindPost37247.aspx">1 juli 2024</a> en <a href="http://forums.skydemon.aero/Topic37837.aspx">20 februari 2025</a>.
+      <span class="support">De regel van de app voor het kiezen van een bron voor positie en verkeer.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "features", label: "skyBlip Go" %>, <%= link_to_page "phone", label: "Bluetooth-gids" %>, <%= link_to_page "gps", label: "gps-gids" %> en <%= link_to_page "timing", label: "radiotiminggids" %>.
+      <span class="support">Wat de Go verstuurt, wanneer de gps-fix binnenkomt en wanneer de radio zendt.</span>
+    </li>
+    <li>
+      <strong>skyBlip-firmware</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/pull/528">Send the GPS position as soon as it arrives</a>.
+      <span class="support">De timingwijziging voor firmware 0.8.1 en hoe de vertraging werd geschat.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

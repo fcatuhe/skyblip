@@ -1,0 +1,64 @@
+---
+title: "SafeSky en ADS-L: netwerk of radio?"
+nav_title: Netwerk of radio
+slug: blog/netwerk-of-radio
+description: "SafeSky gebruikt het mobiele netwerk. ADS-L gebruikt directe radio. Waar elk werkt, waar het verkeer verliest en waarom we met beide vliegen."
+published_on: "2026-11-13"
+parent: blog
+updated_on: "2026-12-06"
+card_diagram: radio_or_network
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 13 november 2026</p>
+  <h1>SafeSky en ADS-L: netwerk of radio?</h1>
+  <p class="lede">Sommige vliegers zien zweefvliegtuigen rond hun vliegveld met SafeSky. Anderen verliezen het verkeer precies waar recreatieve vliegtuigen vaak vliegen, ver van steden. Beide hebben gelijk: hun ervaring hangt deels af van mobiele dekking. ADS-L neemt een andere route, met directe radio tussen luchtvaartuigen.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Twee wegen</h2>
+  <h3>SafeSky gaat via het netwerk. ADS-L gaat van luchtvaartuig naar luchtvaartuig.</h3>
+  <p>SafeSky is een app. Je telefoon stuurt je positie via het mobiele netwerk naar de servers van SafeSky. Die combineren hem met verkeer uit meer dan dertig bronnen, waaronder OGN-grondstations, ADS-B-ontvangers en andere SafeSky-gebruikers. Vervolgens sturen ze het samengevoegde verkeer terug naar elke telefoon. De app op zich is gratis. Dat verkeer in je navigatie-app tonen of verkeer ontvangen van een radioapparaat zoals een FLARM-ontvanger vereist SafeSky Premium, voor 39,99&nbsp;&euro; per jaar.</p>
+  <p>ADS-L deelt posities via radio. Een apparaat in je luchtvaartuig zendt elke seconde je positie uit op 868&nbsp;MHz, en elke ontvanger binnen enkele kilometers hoort die rechtstreeks.</p>
+  <%= render "shared/radio_or_network" %>
+</section>
+
+<section>
+  <h2 class="kicker">Waar elk blind wordt</h2>
+  <h3>Het netwerk valt weg zonder mobiel bereik. De radio valt weg wanneer niemand zendt.</h3>
+  <ul>
+    <li><strong>Mobiele dekking.</strong> In de lucht kan een telefoon het netwerk verliezen, waardoor zijn positie te laat of helemaal niet bij de server aankomt. Lichte vliegtuigen en zweefvliegtuigen vliegen juist veel boven het platteland, waar het bereik het dunst is. ADS-L trekt zich daar niets van aan.</li>
+    <li><strong>Wie meedoet.</strong> Als het netwerk het toelaat, toont SafeSky elke app-gebruiker en elk luchtvaartuig dat een grondstation ontvangt, op elke afstand. Een ADS-L-ontvanger toont alleen luchtvaartuigen binnen bereik die een compatibel signaal uitzenden, maar ontvangt ze rechtstreeks.</li>
+    <li><strong>Wie jou ziet.</strong> Een laagvliegend militair gevechtsvliegtuig draait geen SafeSky en heeft ook geen ADS-L aan boord. Geen van beide maakt je zichtbaar voor een toestel dat alleen transponders leest.</li>
+  </ul>
+  <p>Instructeurs maken een punt waar we het mee eens zijn: elk scherm in de cockpit trekt de ogen naar binnen. Een verkeerssysteem is er om je te wijzen waar je moet kijken, en je dan te laten kijken. Daarom licht de waarschuwing van de Go het kwart van het scherm op dat naar het verkeer wijst, en niets meer.</p>
+</section>
+
+<section>
+  <h2 class="kicker">In de praktijk</h2>
+  <h3>Gebruik ze allebei. Ze vangen elkaar op.</h3>
+  <p>Een Go in de cockpit maakt je zichtbaar voor elke ADS-L-ontvanger om je heen, met of zonder mobiel bereik. OGN-stations die je signaal ontvangen, kunnen je positie doorgeven aan het netwerk. SafeSky-gebruikers zien je dan ook. Je telefoon blijft SafeSky draaien voor het verkeer dat alleen het netwerk kent.</p>
+  <p>Gebruik je de AERO Tracker van SafeSky, dan zend je al ADS-L uit. De Go zendt je positie ook uit in ADS-L, voor een fractie van de prijs. Onze <%= link_to_page "compare", label: "vergelijking" %> zet beide naast elkaar.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>SafeSky</strong> &middot; Pagina <a href="https://www.safesky.app/application">App</a>, geraadpleegd op 13 november 2026.
+      <span class="support">Wat de gratis app doet en waarvoor Premium nodig is: navigatie-apps en radioapparaten.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; Pagina <a href="https://www.safesky.app/device">Electronic device</a>, geraadpleegd op 13 november 2026.
+      <span class="support">Verkeer uit meer dan 30 bronnen en de abonnementen voor mobiele data van de AERO Tracker.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

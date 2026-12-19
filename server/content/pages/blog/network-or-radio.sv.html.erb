@@ -1,0 +1,64 @@
+---
+title: "SafeSky och ADS-L: nätverk eller radio?"
+nav_title: Nätverk eller radio
+slug: blog/natverk-eller-radio
+description: "SafeSky använder mobilnätet. ADS-L använder direkt radio. Var vartdera fungerar, var det tappar trafik och varför vi flyger med båda."
+published_on: "2026-11-13"
+parent: blog
+updated_on: "2026-12-06"
+card_diagram: radio_or_network
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 13 november 2026</p>
+  <h1>SafeSky och ADS-L: nätverk eller radio?</h1>
+  <p class="lede">Vissa piloter ser segelflygplan nära sitt flygfält med SafeSky. Andra tappar trafik där fritidsflyg ofta flyger, långt från städer. Båda har rätt: upplevelsen beror delvis på mobiltäckningen. ADS-L går en annan väg, med direkt radio mellan luftfartyg.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Två vägar</h2>
+  <h3>SafeSky går genom nätverket. ADS-L går från luftfartyg till luftfartyg.</h3>
+  <p>SafeSky är en app. Din telefon skickar din position över mobilnätet till SafeSkys servrar. De slår ihop den med trafik från mer än trettio källor, däribland OGN-markstationer, ADS-B-mottagare och andra SafeSky-användare. Sedan skickar de tillbaka den samlade trafiken till varje telefon. Appen i sig är gratis. Att visa trafiken i din navigationsapp, eller ta emot trafik från en radioenhet som en FLARM-mottagare, kräver SafeSky Premium för 39,99&nbsp;&euro; om året.</p>
+  <p>ADS-L delar positioner via radio. En enhet i ditt luftfartyg sänder ut din position varje sekund på 868&nbsp;MHz, och varje mottagare inom några kilometer hör den direkt.</p>
+  <%= render "shared/radio_or_network" %>
+</section>
+
+<section>
+  <h2 class="kicker">Var vartdera blir blint</h2>
+  <h3>Nätverket fallerar utan mobiltäckning. Radion fallerar när ingen sänder.</h3>
+  <ul>
+    <li><strong>Mobiltäckning.</strong> I luften kan telefonen tappa nätet, och positionen når då servern sent eller inte alls. Lätta flygplan och segelflygplan tillbringar sin tid över landsbygden, där täckningen är glesast. ADS-L bryr sig inte om det.</li>
+    <li><strong>Vilka som deltar.</strong> När nätet tillåter visar SafeSky varje appanvändare och varje luftfartyg som hörts av en markstation, på vilket avstånd som helst. En ADS-L-mottagare visar bara luftfartyg inom räckhåll som sänder en kompatibel signal, men tar emot dem direkt.</li>
+    <li><strong>Vem som ser dig.</strong> Ett stridsflygplan på låg höjd kör inte SafeSky, och bär inte ADS-L heller. Inget av systemen gör dig synlig för ett flygplan som bara läser transpondrar.</li>
+  </ul>
+  <p>Flyglärare för fram en poäng vi håller med om: varje skärm i cockpit drar blicken inåt. Ett trafiksystem är till för att tala om vart du ska titta och sedan låta dig titta. Det är därför Gos varning bara tänder den fjärdedel av skärmen som vetter mot trafiken, och inget mer.</p>
+</section>
+
+<section>
+  <h2 class="kicker">I praktiken</h2>
+  <h3>Använd båda. De täcker upp för varandra.</h3>
+  <p>En Go i cockpit gör dig synlig för varje ADS-L-mottagare runt omkring, med eller utan mobiltäckning. OGN-stationer som tar emot din signal kan skicka vidare din position till nätverket. Då kan SafeSky-användare se dig. Din telefon fortsätter köra SafeSky för den trafik som bara nätverket känner till.</p>
+  <p>Om du använder SafeSkys AERO Tracker sänder du redan ADS-L. Go sänder också din position i ADS-L, till en bråkdel av priset. Vår <%= link_to_page "compare", label: "jämförelse" %> ställer de två bredvid varandra.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>SafeSky</strong> &middot; Sidan <a href="https://www.safesky.app/application">App</a>, läst 13 november 2026.
+      <span class="support">Vad gratisappen gör, och vad som kräver Premium: navigationsappar och radioenheter.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; Sidan <a href="https://www.safesky.app/device">Electronic device</a>, läst 13 november 2026.
+      <span class="support">Trafik från mer än 30 källor och planerna för AERO Trackers mobildata.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

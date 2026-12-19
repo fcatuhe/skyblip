@@ -1,0 +1,270 @@
+---
+title: "Ekrany Go i tryby wyświetlania radaru"
+nav_title: Ekrany
+slug: ekrany
+description: "Zobacz wszystkie ekrany skyBlip Go, od radaru po diagnostykę. Porównaj tryby PLOT ALL i PLOT TO SCALE na tych samych sytuacjach ruchowych."
+parent: guides
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Ekrany dokładnie tak, jak rysuje je urządzenie.</h1>
+  <p class="lede">
+    Każdy obraz odwzorowuje piksel po pikselu matrycę 200&times;200 pikseli generowaną przez
+    <%= link_to_page "skyblip-go", label: "symulator", anchor: "simulator" %>
+    dla przedstawionej sytuacji. Gdy ekran na urządzeniu się zmienia, robimy nowe zrzuty.
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="both-ways">Radar na dwa sposoby</h2>
+  <p class="lede">
+    Opcja <span class="mono">PLOT</span> w menu <span class="mono">SETUP</span> oferuje dwa tryby wyświetlania radaru. <span class="mono">ALL</span> to pierwsza opcja i domyślne ustawienie na nowym urządzeniu. W tym trybie okrąg jest mniejszy, a każdy statek powietrzny poza nim pojawia się na otaczającym pasie na swoim namiarze. <span class="mono">TO SCALE</span> rysuje statki powietrzne w skali okręgu. Maszyny poza krawędzią ekranu nie są pokazywane. Te trzy sytuacje uchwycono w obu trybach z tym samym oprogramowaniem.
+  </p>
+
+  <div class="plot" data-controller="plot" data-plot-view-value="both">
+    <p class="plot-choices" data-plot-target="choices" hidden>
+      <button type="button" class="plot-choice" data-plot-target="choice" data-action="plot#show" data-plot-view-param="all">PLOT ALL</button>
+      <button type="button" class="plot-choice" data-plot-target="choice" data-action="plot#show" data-plot-view-param="to-scale">PLOT TO SCALE</button>
+      <button type="button" class="plot-choice" data-plot-target="choice" data-action="plot#show" data-plot-view-param="both">Obok siebie</button>
+    </p>
+
+    <div class="plot-situation">
+      <h3 id="quiet-sky">Cały ruch jest wewnątrz okręgu.</h3>
+      <p>
+        Trzy statki powietrzne w promieniu czterech mil. W trybie <span class="mono">ALL</span>
+        znajdują się w mniejszym okręgu i nic poza tym się nie zmienia. W skali okrąg jest większy.
+      </p>
+      <div class="shots">
+        <figure class="shot plot-all">
+          <%= screen_image_tag "radar.png", alt: "Ekran radaru w trybie PLOT ALL: te same trzy statki powietrzne wewnątrz mniejszego okręgu, bez obiektów na zewnętrznym pasie" %>
+          <figcaption>PLOT ALL</figcaption>
+        </figure>
+        <figure class="shot plot-to-scale">
+          <%= screen_image_tag "radar-to-scale.png", alt: "Ekran radaru w skali: trzy statki powietrzne wewnątrz okręgu czterech mil, każdy z linią pokazującą pozycję za minutę" %>
+          <figcaption>PLOT TO SCALE</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="plot-situation">
+      <h3 id="past-the-ring">Ruch poza okręgiem.</h3>
+      <p>
+        Jeden statek powietrzny zbliża się z odległości pięciu mil z przodu. Grupa trzech leci osiem mil z przodu po prawej, a kolejny statek znajduje się jedenaście mil po lewej. W trybie
+        <span class="mono">ALL</span> pojawiają się na zewnętrznym pasie. Grupa dzieli jeden symbol z cyfrą 3. Linia lotu zbliżającej się maszyny już wchodzi w okrąg i kończy się w przewidywanej pozycji za minutę. Z tych statków tylko ten z przodu mieści się na ekranie w trybie w skali.
+      </p>
+      <div class="shots">
+        <figure class="shot plot-all">
+          <%= screen_image_tag "far-all.png", alt: "Ekran radaru w PLOT ALL: na pasie zewnętrznym statek z przodu z linią wchodzącą w okrąg, symbol z cyfrą 3 u góry po prawej i jeden statek po lewej" %>
+          <figcaption>PLOT ALL</figcaption>
+        </figure>
+        <figure class="shot plot-to-scale">
+          <%= screen_image_tag "far-to-scale.png", alt: "Ekran radaru w skali: statek w okręgu i jeszcze jeden przy samej górnej krawędzi. Grupa i statek po lewej nie są rysowane" %>
+          <figcaption>PLOT TO SCALE</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="plot-situation">
+      <h3 id="astern">Ruch za Tobą.</h3>
+      <p>
+        Trzy statki powietrzne sześć do ośmiu mil z tyłu i jeden wewnątrz okręgu. W trybie
+        <span class="mono">ALL</span> trzy maszyny mają wspólny symbol z cyfrą 3 umieszczony obok
+        etykiety zasięgu, zamiast się pod nią chować. W skali te trzy maszyny są poza ekranem.
+      </p>
+      <div class="shots">
+        <figure class="shot plot-all">
+          <%= screen_image_tag "astern-all.png", alt: "Ekran radaru w PLOT ALL: ten sam statek w okręgu oraz obok etykiety zasięgu u dołu jeden symbol z cyfrą 3 dla maszyn z tyłu" %>
+          <figcaption>PLOT ALL</figcaption>
+        </figure>
+        <figure class="shot plot-to-scale">
+          <%= screen_image_tag "astern-to-scale.png", alt: "Ekran radaru w skali: jeden statek w okręgu z tyłu po lewej, nic więcej" %>
+          <figcaption>PLOT TO SCALE</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+
+  <p><%= link_to_page "radar", label: "Jak odczytywać symbole na pasie zewnętrznym", anchor: "every-aircraft", class: "cta cta--next" %></p>
+</section>
+
+<section>
+  <h2 class="kicker" id="in-flight">W locie</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "radar.png", alt: "Ekran radaru: trzy statki powietrzne jako romby, jeden powyżej, jeden poniżej i jeden na Twojej wysokości we wznoszeniu, każdy z linią pozycji za minutę. Twoja przewidywana linia lotu jest przerywana z kropkami na kolejne dwie minuty. Widać też okrąg czterech mil, czas lotu i liczbę odebranych statków" %>
+      <figcaption>Radar</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= render "shared/alarm_screen" %>
+      <figcaption>Ostrzeżenie o ruchu</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "nearby.png", alt: "Ekran W pobliżu: wiersz dla Go z akumulatorem 92%, 9 satelitami i 5 odebranymi statkami, a poniżej pięć statków, zaczynając od tych na Twojej wysokości, z literą źródła, znakiem wywoławczym lub małym adresem, odległością poziomą i wysokością względną" %>
+      <figcaption>W pobliżu</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "sixpack.png", alt: "Ekran sześciu przyrządów: prędkość względem ziemi, horyzont z poziomem lotu FL u góry (037 dużymi cyframi, 50 małymi), wysokościomierz GPS, zakrętomierz z kulką, kąt drogi rzeczywisty i prędkość pionowa" %>
+      <figcaption>Sześć przyrządów</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "gmeter.png", alt: "Ekran przeciążeniomierza: znacznik przeciążeń pionowych i bocznych na wykresie, ramka ze skrajnymi wartościami z lotu, pasek przeciążeń wzdłużnych obok i trzy wiersze liczb w dziesiątych g" %>
+      <figcaption>Przeciążeniomierz</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "radar", label: "Radar i ruch", anchor: "heading-up", class: "cta cta--next" %>
+    &nbsp;&middot;&nbsp;
+    <%= link_to_page "instruments", label: "Przyrządy", anchor: "six-pack", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="settings">Ustawienia</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "menu-radar.png", alt: "Menu ustawień: podświetlenie, statek powietrzny S-BLIP, zasięg, alarm i konfiguracja, z opisami CHANGE i NEXT u dołu" %>
+      <figcaption>Menu radaru</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "SETUP z zaznaczonym ostatnim wierszem: jednostki, tryb wykresu, Bravo, Mode S i POWER ustawione na BUTTON, z opisem BACK" %>
+      <figcaption>Menu konfiguracji</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "Lista statków powietrznych: zaznaczony D-EFLY z opisem USE, F-JXYZ z gwiazdką jako aktywny, D-KABC i NEW AIRCRAFT" %>
+      <figcaption>Lista statków powietrznych</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "Wiersze D-EFLY: BRAVO UNPAIRED, zaznaczone TYPE LIGHT, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 i DELETE" %>
+      <figcaption>Aktywny statek powietrzny</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign.png", alt: "Pole znaku wywoławczego: S-BLIP w potrójnym rozmiarze, kreska pod trzecim znakiem oraz opisy NEXT i CHANGE" %>
+      <figcaption>Pole znaku wywoławczego</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign-blank.png", alt: "Pole znaku wywoławczego ze spacją jako pierwszym znakiem, kreską pod nią i opisem przycisku ERASE" %>
+      <figcaption>Spacja jako pierwszy znak</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign-none.png", alt: "Wiersze statku powietrznego po naciśnięciu, z zaznaczonym CALLSIGN pokazującym NONE i nazwą zmienioną na NEW" %>
+      <figcaption>Brak znaku po jednym naciśnięciu</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "controls", label: "Obsługa i menu", anchor: "two-contacts", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="diagnostics">Diagnostyka</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "menu-nearby.png", alt: "Menu listy pobliskich: status, satelity, dziennik radia, dziennik Bravo i autotest, pięć ekranów otwieranych z nazwy" %>
+      <figcaption>Menu listy pobliskich</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "status.png", alt: "Ekran statusu: stan pozycji satelitarnej i satelity, współrzędne, kąt drogi, liczba statków, stan nadawania, zestaw czujników, ciśnienie, dwie wysokości, prędkość, prędkość pionowa oraz akumulator w woltach i procentach" %>
+      <figcaption>Status</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "satellites.png", alt: "Ekran satelitów: po jednym słupku na satelitę z podziałem na konstelacje i przerywaną linią na 40 dB-Hz" %>
+      <figcaption>Satelity</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Dziennik radia: pod stanem pozycji status sygnału PPS i poziom szumu tła, po jednym wierszu na odebraną lub wysłaną paczkę radiową, od najnowszych, z czasem, kierunkiem, kanałem, treścią, adresem i poziomem sygnału" %>
+      <figcaption>Dziennik radia</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "Ekran autotestu: RADIO SX1262 CCA OK oznacza nasłuch przed nadawaniem, GNSS L76K 2 HZ oznacza dwa obliczenia pozycji na sekundę, a każdy układ ma swój wynik testu" %>
+      <figcaption>Autotest</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "controls", label: "Ekrany otwierane z nazwy", anchor: "diagnostics", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="on-the-ground">Brak pozycji, słaby akumulator lub wyłączony</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "no-fix.png", alt: "Ekran radaru bez pozycji: pusty okrąg z napisem NO FIX, a pod nim postęp odbiornika w ustalaniu pozycji" %>
+      <figcaption>Oczekiwanie na pozycję</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "Radar na ziemi: napis GROUND w okręgu, a pod nim D-EFLY, aktywny statek powietrzny" %>
+      <figcaption>Na ziemi, aktywny statek powietrzny</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "low-battery.png", alt: "Ekran radaru w locie przy niskim poziomie akumulatora: BAT i procenty w okręgu zamiast słowa statusu" %>
+      <figcaption>Słaby akumulator</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "low-battery-taxi.png", alt: "Ekran radaru podczas kołowania przy słabym akumulatorze: BAT i procenty w okręgu, a pod spodem TAXI" %>
+      <figcaption>Słaby akumulator podczas kołowania</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "cable-off.png", alt: "Ekran radaru na ziemi po zaniku zasilania pokładowego: OFF IN nad 4 MIN w okręgu" %>
+      <figcaption>Odliczanie do wyłączenia po zaniku zasilania USB</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "off.png", alt: "Ekran wyłączonego urządzenia: znak słowny skyBlip pozostaje na ekranie e-papierowym bez poboru prądu" %>
+      <figcaption>Wyłączony</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "off-flat-battery.png", alt: "Ekran urządzenia wyłączonego z powodu pustego akumulatora: znak słowny skyBlip z napisem BATTERY EMPTY poniżej" %>
+      <figcaption>Rozładowany akumulator</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "power", label: "Zasilanie i akumulator", anchor: "waiting", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker" id="asked">Potwierdzanie i tryb odzyskiwania</h2>
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "confirm.png", alt: "Ekran autoryzacji ustawień wysłanych z telefonu: SETTINGS pod dużym symbolem, wprowadzana zmiana, CANCELS IN z pozostałymi sekundami, opis przycisku ACCEPT i pola dotykowego CANCEL" %>
+      <figcaption>Pyta przed zmianą ustawień</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "Komunikat BRAVO HEARS: LIGHT, D-EFLY w potrójnym rozmiarze i ADS-B 3C4A21, odliczanie CANCELS IN 9 S oraz opisy USE i CLOSE" %>
+      <figcaption>Bravo słyszy zapisany statek powietrzny</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "recovery.png", alt: "Ekran odzyskiwania: RECOVERY pod dużym symbolem, nazwa dysku USB TECHOBOOT, instrukcja COPY A .UF2 FILE TO IT, TO GO BACK, PUSH RESET oraz opis przycisku START" %>
+      <figcaption>Odzyskiwanie przez USB</figcaption>
+    </figure>
+  </div>
+  <p>
+    <%= link_to_page "phone", label: "Telefon i oprogramowanie", anchor: "asked", class: "cta cta--next" %>
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker">Uwagi techniczne</h2>
+
+  <h3 id="screen">Jak działa ekran.</h3>
+  <p class="lede">
+    Ekran to panel e-papierowy o przekątnej 1,54&Prime; i rozdzielczości 200&times;200 pikseli. Po wyłączeniu zachowuje ostatni obraz i nie pobiera przy tym energii. Dlatego znak słowny oznacza, że urządzenie jest wyłączone, a przed dłuższym przechowywaniem warto pozostawić ekran czysty.
+  </p>
+  <p class="lede">
+    W locie każda klatka korzysta z odświeżania częściowego. Pełne odświeżenie mruga ekranem na czarno i biało przez półtorej sekundy i następuje tylko dwa razy w trakcie sesji: przy włączaniu i wyłączaniu. Zmiana ekranu używa jednego czarnego przetarcia. Alarm miga raz na sekundę, aby zmieścić się w ograniczeniach samego panelu, a nie z dowolnego wyboru. Szybsze odświeżanie jest technicznie możliwe, lecz wielokrotne miganie dużej czarnej powierzchni w tym tempie zostawia trwały ślad na matrycy.
+  </p>
+
+  <ul class="points">
+    <li>Każdy obraz korzysta z odświeżania częściowego</li>
+    <li>Ekran odświeża się w pełni dwa razy w sesji</li>
+    <li>Zmiana ekranu to jedno czarne przetarcie trwające jedną trzecią sekundy</li>
+    <li>Obraz identyczny z poprzednim nigdy nie jest wysyłany ponownie</li>
+    <li>Ekran nie jest odświeżany powyżej 50&nbsp;&deg;C, czyli limitu producenta</li>
+    <li>Przy wyłączeniu ekran jest czysto zamykany na biało, nigdy w połowie rysowania</li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

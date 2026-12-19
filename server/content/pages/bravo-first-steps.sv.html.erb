@@ -1,0 +1,98 @@
+---
+title: "Kom igång med skyBlip Bravo: knapp, diod och flygning"
+nav_title: "Bravo: kom igång"
+slug: kom-igang-med-bravo
+description: "Slå på Bravo, läs av lysdioden och se ADS-B-trafik i din navigeringsapp eller på Gos radar."
+parent: guides
+share_image: bravo
+updated_on: "2026-12-08"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Bravo, en knapp och en lysdiod.</h1>
+  <p class="lede">skyBlip Bravo varnar för annalkande ADS-B-trafik. Den skickar trafiken vidare till din navigeringsapp. När det gäller flygtrafik tar Bravo bara emot: den sänder inte din position.</p>
+</section>
+
+<section>
+  <h2 class="kicker">I handen</h2>
+
+  <div class="feature">
+    <div>
+      <h3 id="controls">Tryck för att svara, <span class="highlight">håll inne för att stänga av</span>.</h3>
+      <p>Bravo är en Seeed SenseCAP MeshTracker X1 som kör skyBlip. Den runda knappen sitter på ovansidan. USB-C-porten sitter på en kortsida. Det finns ingen skärm. Lysdioden ovanför knappen, en summer och en vibrationsmotor visar vad som händer.</p>
+    </div>
+    <%= render "shared/device", device: :bravo, id: "bravo-parts", label: "skyBlip Bravo på en Seeed SenseCAP MeshTracker X1 med knappen, lysdioden strax ovanför knappen och USB-C-porten markerade", marks: { button: t("devices.button"), led: t("devices.led"), usb: t("devices.usb") }, caption: "X1 som kör skyBlip Bravo. Foto: Seeed Studio." %>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Handgrepp</th><th>Vad det gör</th></tr></thead>
+      <tbody>
+        <tr><th>Tryck när enheten är avstängd</th><td>Slår på enheten med en grön puls som känns.</td></tr>
+        <tr><th>Tryck under ett snabbt rött flimmer</th><td>Tystar larmet, även på en ihopparad Go så länge länken är aktiv.</td></tr>
+        <tr><th>Tryck under ett snabbt grönt blink</th><td>Godkänner den inställningsändring eller uppdatering som begärts av en telefon eller Briefing. Utan tryck löper begäran ut efter 30 sekunder.</td></tr>
+        <tr><th>Tryck under ett snabbt blått blink</th><td>Parar ihop Bravo med den Go som begär det.</td></tr>
+        <tr><th>Håll inne i 2&nbsp;s</th><td>Stänger av med tre röda pulser som känns.</td></tr>
+        <tr><th>Håll inne, koppla in USB-C och fortsätt hålla</th><td>Efter omkring 3 sekunder lyser lysdioden ovanför knappen vitt. X1 dyker upp som en USB-enhet med namnet X1 för manuell installation av skyBlip. Briefing ber bara om detta om den inte kan starta om Bravo själv.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Ett tryck som påbörjas innan en begäran kommer in besvarar ingenting. En lång tryckning besvarar aldrig en begäran. Webbläsaren som installerade Bravo kan ändra inställningar, uppdatera den och para ihop den utan knapptryck. Andra webbläsare kräver ett knapptryck för att ändra inställningar eller uppdatera, och kan inte para ihop den.</p>
+
+  <div class="feature">
+    <div>
+      <h3 id="light">Färgen visar läget, <span class="highlight">rytmen ger detaljerna</span>.</h3>
+      <p>Blått betyder ingen satellitposition ännu. Grönt betyder att Bravo vet var den är.</p>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Lysdiod</th><th>Betydelse</th></tr></thead>
+      <tbody>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> En grön puls som känns</th><td>Precis påslagen.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Blå, var 3:e&nbsp;s</th><td>Ingen position ännu.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Grön, var 3:e&nbsp;s</th><td>Position hittad.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Endera färgen, var 1,5&nbsp;s</th><td>En telefon eller Briefing är ansluten.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Röd, snabbt flimmer</th><td>Trafiklarm.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span> Grön, snabbt blink</th><td>En begäran väntar på ditt knapptryck.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Blå, snabbt blink</th><td>En Go vill para ihop sig.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--green" aria-hidden="true"></span><span class="lamp lamp--dot lamp--blue" aria-hidden="true"></span> Två korta blink var 3:e&nbsp;s</th><td>En diagnostikinspelning är förberedd. Färgen visar fortfarande positionsstatus.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Röd, var 3:e&nbsp;s</th><td>Låg batterinivå.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Röd, var 600&nbsp;ms</th><td>Kritiskt låg batterinivå. Om batteriet är fullt betyder det här blinket att en trafikmottagare eller satellitmottagaren inte svarar. Bravo vägrar då att starta.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Tre röda blink var 3:e&nbsp;s</th><td>I kabelläge försvann USB-strömmen på marken. Bravo stänger av sig inom fem minuter om inte strömmen kommer tillbaka.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Tre röda pulser som känns</th><td>Stänger av och slocknar sedan.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--red" aria-hidden="true"></span> Röd, fast sken</th><td>Avstängd och laddar via USB-ström. Slocknar när batteriet är fullt eller kabeln dras ur.</td></tr>
+        <tr><th>Släckt</th><td>Avstängd.</td></tr>
+        <tr><th><span class="lamp lamp--dot lamp--white" aria-hidden="true"></span> Fast vitt sken</th><td>X1 visas som en USB-enhet för installation av skyBlip.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="cable-mode">Slå på och stäng av Bravo <span class="highlight">med huvudströmbrytaren</span>.</h3>
+      <p>Låt Bravo sitta inkopplad i luftfartygets USB-uttag. På Bravos sida i <%= link_to "Briefing", briefing_root_path %> väljer du Kabel under Ström i Inställningar och sparar. När huvudströmbrytaren slås på startar Bravo med en grön puls som känns. Batteriet laddar medan USB-strömmen är på.</p>
+      <p>Om USB-strömmen försvinner på marken fortsätter Bravo på sitt batteri och lysdioden blinkar rött tre gånger var 3:e&nbsp;s. Efter fem minuter stänger Bravo av sig med tre röda pulser som känns. Om strömmen kommer tillbaka före dess återgår lysdioden till sin vanliga rytm. Att förlora USB-strömmen i luften stänger inte av Bravo. Den väntar tills landningen innan nedräkningen startar.</p>
+      <p>Knappen slår fortfarande på och stänger av Bravo. Om du stänger av med knappen medan USB-strömmen är på förblir Bravo avstängd och laddar. Den startar igen nästa gång USB-strömmen slås på.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <h2 class="section-title">Innan du ger dig av</h2>
+  <p>Slå på Bravo utomhus. När lysdioden blinkar grönt vet Bravo sin position. Med Bravo ensam ansluter du din <%= link_to_page "navigation-apps", label: "kompatibla navigeringsapp" %> via Bluetooth. Med Tango kontrollerar du på Gos radar att Bravo är ansluten. ADS-B-trafik dyker då upp på Go. Den visar positionerna som utrustade luftfartyg sänder via radio.</p>
+  <p>Om din egen transponder dyker upp som ett annat luftfartyg, <%= link_to_page "install", label: "kontrollera dess adress på marken", anchor: "si-quelque-chose-bloque" %>.</p>
+</section>
+
+<section class="band">
+  <h2 class="section-title">Efter flygningen</h2>
+  <p>Håll knappen intryckt i två sekunder för att stänga av Bravo. För att uppdatera den slår du på den igen, öppnar dess sida i <%= link_to "Briefing", briefing_root_path %> och väljer sedan Firmware under Enhet. Följ anvisningarna på skärmen.</p>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

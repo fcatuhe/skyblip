@@ -1,0 +1,93 @@
+---
+title: "SIL=0 mot SIL=3: vad en transponder ser"
+nav_title: SIL=0 och SIL=3
+slug: blog/adsb-sil-och-lager
+description: "Vad SIL=0 och SIL=3 betyder, varför en 1090ES-transponder varken ser FLARM eller ADS-L och hur Europas två trafikskikt kompletterar varandra."
+published_on: "2026-12-18"
+parent: blog
+updated_on: "2026-12-18"
+card_diagram: two_layers
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 18 december 2026</p>
+  <h1>SIL=0, SIL=3 och vad en ADS-B-transponder inte ser</h1>
+  <p class="lede">I en livlig tråd på Pilotes Privés om ADS-B Out ställde en pilot frågan som många tvekar att ställa: &rdquo;Vad är en SIL?&rdquo; Andra undrar om de ska lägga 5&nbsp;000 till 10&nbsp;000&nbsp;&euro; på en certifierad 1090ES-transponder, eller vänta på UAT av amerikanskt snitt. Förstår man det lilla SIL-fältet klarnar hela den arkitektur som växer fram i Europa: två skilda skikt med olika roller.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad SIL betyder</h2>
+  <h3>Source Integrity Level mäter tilliten till GPS-källan, inte dess genomsnittliga noggrannhet.</h3>
+  <p>I ADS-B på 1090&nbsp;MHz sänder varje luftfartyg ut sin GPS-position tillsammans med kvalitetsindikatorer. Den avgörande är <strong>SIL</strong> (<em>Source Integrity Level</em>), kodad från 0 till&nbsp;3. Den anger sannolikheten att positionskällan driver utanför sin säkerhetsradie utan att varna piloten eller systemet.</p>
+  <ul>
+    <li><strong>SIL=3</strong> betyder att den sannolikheten är lägre än 10<sup>&minus;7</sup> per flygtimme. I praktiken kräver det en certifierad SBAS/WAAS-GNSS-mottagare enligt ETSO-C145c eller C146c, kopplad till transpondern enligt regler för certifierad installation. Det är vad Europa kräver för ADS-B Out-kravet på luftfartyg över 5&nbsp;700&nbsp;kg eller snabbare än 250&nbsp;knop.</li>
+    <li><strong>SIL=0</strong> betyder att GPS-källan är ocertifierad och saknar påvisad integritetsgaranti. Det gäller en konsument-GPS kopplad till en UL-transponder, en bärbar 1090&nbsp;MHz-sändare som SkyEcho eller en ocertifierad sändare.</li>
+  </ul>
+  <p>Anekdoten som togs upp i forumet är inget skämt: ocertifierade SIL=0-enheter kan sända från fältfordon, segelflygvinschar eller experimentella fyrar. Certifierade skärmar och flygtrafikledningens övervakning filtrerar därför bort sådana mål. Ett lätt flygplan som sänder ADS-B med SIL=0 syns på bärbara mottagare och på Flightradar24, men förblir osynligt för certifierad radar- och ADS-B-övervakning och för mycket av den certifierade avioniken.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad en transponder för 10&nbsp;000&nbsp;&euro; ger</h2>
+  <h3>Även med certifierad ADS-B In och Out saknas all ocertifierad VFR-trafik på skärmen.</h3>
+  <p>För ägaren av ett certifierat flygplan som byter ut en åldrande Mode&nbsp;C- eller Mode&nbsp;S-transponder är ett steg till en 1090ES-enhet (som en GTX&nbsp;335 för ADS-B Out, eller en GTX&nbsp;345 för ADS-B In och Out) meningsfullt i kontrollerat luftrum och under IFR. En certifierad GPS kopplad till en ES-transponder gör flygplanet synligt med SIL=3 för trafikflygplan, för flygledare där ADS-B-övervakning finns och för andra flygplan med en 1090&nbsp;MHz-mottagare.</p>
+  <p>Det den fakturan inte löser är kollisionsvarning i VFR på låg höjd:</p>
+  <ul>
+    <li>En certifierad 1090ES-transponder lyssnar varken på 868&nbsp;MHz eller på mobilnät. Den ser inga FLARM-segelflygplan, inga FANET- eller OGN-skärmflygare, inga ADS-L-ultralätta och inga U-space-drönare.</li>
+    <li>En GTX&nbsp;335 ger ADS-B Out, inte ADS-B In: den visar ingen trafik i cockpit utan en extra mottagare.</li>
+    <li>Även en GTX&nbsp;345 med 1090&nbsp;MHz ADS-B In tar bara emot 1090ES-mål (samt, beroende på installationen, trafik som förfrågas av ett separat trafiksystem) och tar i Europa varken emot FIS-B-väder eller TIS-B-trafikreläer som i USA.</li>
+  </ul>
+  <p>IFR-piloter påpekar själva denna begränsning i tråden: även i ett flygplan med en certifierad instrumentpanel för 10&nbsp;000&nbsp;&euro; behövs en andra låda för att se segelflygplan, skärmflygare och ultralätta kring ett okontrollerat flygfält eller i bergen.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Två skikt i Europa</h2>
+  <h3>1090ES för IFR och kontrollerat luftrum, ADS-L på 868&nbsp;MHz för VFR och U-space.</h3>
+  <p>Många europeiska piloter tittar över Atlanten och önskar sig 978&nbsp;MHz UAT med gratis TIS-B- och FIS-B-tjänster. I Europa är 978&nbsp;MHz-bandet blockerat av annan luftfarts- och militär användning i flera stora länder, och inget europeiskt nät av UAT-markstationer är finansierat. Vårt <%= link_to_page "blog/why-ads-l", label: "inlägg om varför ADS-L valdes" %> går igenom den skillnaden i detalj.</p>
+  <p>EASA behandlar därför uttryckligen luftrummet som två kompletterande skikt. I FAQ&nbsp;141884 slår myndigheten fast att ADS-L inte ger någon kreditering för IFR-flygning utöver lägesuppfattning. Omvänt är ADS-L på 868&nbsp;MHz utformat för att vara tillgängligt utan dyr certifiering för allt som flyger i okontrollerat luftrum och U-space: lätta flygplan, ultralätta, segelflygplan, skärmflygare, ballonger och drönare.</p>
+  <%= render "shared/two_layers" %>
+  <p>I det landskapet konkurrerar inte de två skikten med varandra. Ett flygplan som flyger i kontrollerat luftrum eller IFR behåller sin Mode&nbsp;S-transponder (och, om man vill, certifierad 1090ES ADS-B Out). För VFR- och U-space-skiktet lägger en fristående enhet som skyBlip Go till ADS-L-sändning och ADS-L/FLARM-mottagning för 68&nbsp;&euro; i hårdvara, utan att röra panelen eller underhållsprogrammet. Parkopplad med en Bravo till en <%= link_to_page "skyblip-tango", label: "Tango" %> samlar den också 1090&nbsp;MHz-mål (både certifierade och ocertifierade) och höjder från Mode&nbsp;S-transpondrar på samma skärm.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Och ICAO-adressen då</h2>
+  <div class="feature">
+    <div>
+      <h3>Ett flygplan, en adress i båda skikten.</h3>
+      <p>Om ditt flygplan redan har en Mode&nbsp;S- eller ADS-B Out-transponder matar du in dess sexställiga hexadecimala ICAO-adress i skyBlip Go (eller låter Bravo upptäcka den på marken). Go sänder då ADS-L under samma ICAO-adress, som ADS-L-standarden kräver, och döljer din egen transponder. Varje mottagare som lyssnar på båda skikten, i luften eller på en markstation, slår då samman de två signalerna till ett enda luftfartyg. Läs vårt inlägg <%= link_to_page "blog/own-aircraft", label: "När Go hör sitt eget flygplan" %>.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-proposal.png", alt: "Gos skärm på marken som föreslår flygplanets ICAO-adress 3C4A21 som Bravo har hört, för att spara den med ett tryck" %>
+      <figcaption>På marken snappar Bravo upp din transponders ICAO-adress.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>Pilotes Privés</strong> &middot; <a href="https://www.pilotes-prives.fr/viewtopic.php?t=27796">ADSB out obligatoire&nbsp;!</a>, december 2026.
+      <span class="support">Diskussioner om SIL=0 och SIL=3, kostnaden för GTX&nbsp;335/345-installationer och begränsningarna med 1090ES ADS-B i VFR.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/faq/70547">FAQ 70547</a> (certifierade GNSS-källor enligt ETSO-C145c/C146c och CS-ACNS) och <a href="https://www.easa.europa.eu/en/faq/141884">FAQ 141884</a> (ramverket för ADS-L utan IFR-kreditering).
+      <span class="support">Den regulatoriska uppdelningen mellan certifierad 1090ES ADS-B-övervakning och elektronisk synbarhet med ADS-L.</span>
+    </li>
+    <li>
+      <strong>EASA och EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case</a>, maj 2026.
+      <span class="support">Samexistens mellan befintliga system och enhetlig identifiering av luftfartyg över flera kanaler.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/why-ads-l", label: "Varför ADS-L när ADS-B och UAT redan finns?" %> och <%= link_to_page "blog/who-sees-ads-l", label: "ADS-L: vem ser dig och vilken trafik kan du se?" %>.
+      <span class="support">Genomgång band för band och relativ kostnad för certifiering.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

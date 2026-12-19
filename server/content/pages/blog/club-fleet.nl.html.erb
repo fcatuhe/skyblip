@@ -1,0 +1,61 @@
+---
+title: "ADS-L voor een club: één prijs, hele vloot"
+nav_title: Clubvloot
+slug: blog/clubvloot
+description: "Vijftien vliegtuigen zonder verkeersapparatuur? Deel een paar skyBlip Go's, stel ze voor elke vlucht in en rust sommige toestellen vast uit."
+published_on: "2026-11-21"
+parent: blog
+updated_on: "2026-11-26"
+card_screen: pages/skyblip-go/menu-aircraft.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 21 november 2026</p>
+  <h1>Rust een clubvloot uit voor de prijs van één ingebouwd apparaat.</h1>
+  <p class="lede">&ldquo;In mijn club staan 15 vliegtuigen en niet één is uitgerust.&rdquo; Een ULM-vlieger schreef dat onder ons eerste bericht, en het is de meest voorkomende reactie die we krijgen. Elk toestel van ingebouwde verkeersapparatuur voorzien kost te veel voor een club. Er is een andere weg: een paar zakapparaten die meegaan zodra een vlieger vertrekt.</p>
+</section>
+
+<section>
+  <h2 class="kicker">De rekensom</h2>
+  <h3>Eén ingebouwd apparaat, of een plank vol Go&rsquo;s.</h3>
+  <p>Een ingebouwd verkeersapparaat kost enkele honderden tot ruim 1.500&nbsp;&euro;, nog voordat een technicus het inbouwt en vrijgeeft. Vermenigvuldig dat met vijftien. De hardware voor een Go kost vanaf 68&nbsp;&euro;. Voor de prijs van één ingebouwd apparaat koop je dus een Go voor elk vliegtuig dat op een drukke zaterdag tegelijk in de lucht is, plus een paar reserve.</p>
+  <p>De accuduur maakt delen werkbaar. Op de werkbank draaide een stilstaande Go 19&nbsp;uur op één lading als onderdeel van een Tango, via Bluetooth gekoppeld aan een Bravo met twee gps-metingen per seconde. Een stilstaande Go+ draaide 49&nbsp;uur op één lading. Een club hoeft ze maar één keer per week op te laden, niet na elke vlucht.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Hoe een club ze deelt</h2>
+  <h3>De Go gaat mee met de sleutels.</h3>
+  <ol>
+    <li><strong>Bewaar ze bij de sleutels</strong>, op een plank met een USB-lader. Nummer elk exemplaar.</li>
+    <li><strong>Zet hem aan</strong> voor het taxiën en wacht tot het lampje groen knippert: hij heeft een positie.</li>
+    <li><strong>Controleer het vliegtuigtype</strong> in het menu van de Go: licht vliegtuig of ULM. Vul de registratie van het toestel waarin je vliegt in als roepnaam. Andere vliegers zien dan wie je bent.</li>
+    <li><strong>Plaats hem met de antenne omhoog</strong>, op de glareschermrand of waar hij vrij zicht op de hemel heeft. De <%= link_to_page "mount", label: "montagegids" %> noemt een klem die in de meeste cockpits past.</li>
+    <li><strong>Breng hem terug en leg hem aan de lader.</strong> Op de lader blijft hij uitgeschakeld.</li>
+  </ol>
+</section>
+
+<section>
+  <h2 class="kicker">Vliegtuigen met een transponder</h2>
+  <h3>Geef die toestellen hun eigen Go.</h3>
+  <p>Een vliegtuig dat Mode&nbsp;S of ADS-B uitzendt, hoort ADS-L onder hetzelfde ICAO-adres uit te zenden, zodat ontvangers weten dat beide signalen bij één luchtvaartuig horen. De ADS-L-specificatie vraagt daarom. Dat adres hoort bij het vliegtuig, niet bij de vlieger, dus een Go die tussen toestellen wisselt zou voor elke vlucht een nieuw adres moeten krijgen.</p>
+  <p>De eenvoudigste regel: één Go per vliegtuig met transponder, met het adres eenmalig ingesteld in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>, en gedeelde Go&rsquo;s voor de toestellen zonder transponder. Een Bravo gekoppeld aan de Go kan het adres op de grond uit de transponder lezen, zodat niemand het hoeft in te typen. Verhuis je een Tango naar een ander toestel, dan stelt hij het nieuwe adres voor en slaat één druk op de knop het op: <%= link_to_page "blog/own-aircraft", label: "hoe dat er op de Go uitziet" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Voor de meest gevlogen clubtoestellen</h2>
+  <h3>Voeg ADS-B-verkeer toe waar het telt.</h3>
+  <p>In de buurt van een druk vliegveld of onder een naderingsroute toont een losse Go geen toestellen die alleen ADS-B uitzenden. Een Bravo naast de Go vormt een <%= link_to_page "skyblip-tango", label: "Tango" %> en zet ze op dezelfde radar. Een club kan één of twee Tango&rsquo;s achter de hand houden voor overlandvluchten en lesvluchten nabij gecontroleerd luchtruim.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Voordat je koopt</h2>
+  <p>De Go is een niet-gecertificeerd hulpmiddel bij het uitkijken. Hij vervangt geen transponder waar die verplicht is en hij zendt geen FLARM uit. Onze <%= link_to_page "compare", label: "vergelijking" %> zet hem naast ingebouwde apparaten, en de <%= link_to_page "buy", label: "koopgids" %> noemt verkopers in vijf landen.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

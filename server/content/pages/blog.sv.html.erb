@@ -1,0 +1,45 @@
+---
+title: "skyBlip-bloggen: ADS-L, trafik och lätt flyg"
+nav_title: Blogg
+slug: blog
+description: "ADS-L eller ADS-B, mobilnät eller radio, fickformat eller fast monterat, klubbflotta: källbelagda svar på piloters frågor från forum."
+updated_on: "2026-12-18"
+---
+
+<header class="page-hero">
+  <h1>Längre svar på piloters frågor</h1>
+  <p class="page-hero-subtitle">Piloter ställer ofta samma frågor till oss på flygfältet och i forum: ADS-L eller ADS-B, mobilnät eller radio, fickformat eller fast monterat. Här svarar vi utförligt på frågorna som kräver mer än ett snabbt svar, med våra källor.</p>
+</header>
+
+<section id="forums" class="band band--tint">
+  <h2 class="section-title">Vad piloter frågar oss</h2>
+  <%= render "shared/post_cards", slugs: %w[blog/adsb-sil-and-layers blog/two-boxes-and-ble blog/connecting-nav-apps blog/mode-s-without-gps blog/altitude-references blog/868-mhz-power-and-crowding blog/sdr-or-radio blog/adsl-interoperability blog/ground-to-air blog/adsl-status-2026-12 blog/adsl-bands blog/adsl-only blog/mit-license blog/cable-mode blog/pocket-or-installed blog/club-fleet blog/network-or-radio blog/own-aircraft blog/gps-to-tablet blog/skyblip-softrf-stratux blog/who-sees-ads-l blog/why-ads-l] %>
+</section>
+
+<section id="compare" class="band">
+  <h2 class="section-title">Jämför innan du väljer</h2>
+  <%= render "shared/post_cards", slugs: %w[compare navigation-apps] %>
+</section>
+
+<section id="long-reads" class="band band--tint">
+  <h2 class="section-title">Se och undvika, samt vårt arbete med ADS-L</h2>
+  <%= render "shared/post_cards", slugs: %w[see-and-avoid ads-l] %>
+</section>
+
+<section id="project" class="band">
+  <h2 class="section-title">Varför vi bygger skyBlip</h2>
+  <div class="resource-cards">
+    <article>
+      <h3><%= link_to_page "about", label: "Hålla säkerhetsfunktioner inom räckhåll", anchor: "pledge" %></h3>
+      <p>skyBlips säkerhetsfunktioner förblir gratis för fritidspiloter. Vem som helst kan läsa koden som tar emot trafik och sänder din position.</p>
+    </article>
+    <article>
+      <h3><%= link_to_page "roadmap", label_type: :nav %></h3>
+      <p>skyBlip Panel är tänkt att visa trafik på skärmar i cockpit. skyPost-stationer är tänkta att reläa den kring ett flygfält.</p>
+    </article>
+  </div>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>

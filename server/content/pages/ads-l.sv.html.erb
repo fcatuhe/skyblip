@@ -1,0 +1,99 @@
+---
+title: "Vad är ADS-L? FLARM, ADS-B och enheter"
+nav_title: ADS-L
+slug: ads-l
+description: "EASA:s öppna ADS-L-standard för lätt flyg: hur 868 MHz fungerar, vem som ser dig, jämförelse med FLARM och ADS-B samt kompatibla enheter."
+updated_on: "2026-12-19"
+card_screen: pages/skyblip-go/status.png
+---
+
+<header class="page-hero">
+  <p class="kicker">ADS-L</p>
+  <h1>Vad är ADS-L?</h1>
+  <p class="page-hero-subtitle">ADS-L är EASA:s öppna standard för elektronisk synlighet inom allmänflyg, ultralätt flyg, segelflyg och fri flygning. Med den kan batteridrivna fickenheter utbyta positioner direkt över radio, utan certifiering och utan abonnemang.</p>
+</header>
+
+<section id="how-it-works" class="band">
+  <h2 class="section-title">Hur ADS-L fungerar i luften</h2>
+  <p>ADS-L (Automatic Dependent Surveillance &ndash; Light) sänder din GPS-position, höjd, färdväg och hastighet varje sekund på det licensfria 868&nbsp;MHz SRD-860-bandet med upp till 25&nbsp;mW. Eftersom sändareffekten är låg räcker batteriet i en fickenhet en hel flygdag och ingen flygcertifiering eller fast monterad antenn behövs.</p>
+  <p>EASA publicerade ADS-L 4 SRD-860 Issue&nbsp;2 i december 2025 och erkänner ADS-L enligt AMC1 SERA.6005(c) som ett godkänt sätt att vara elektroniskt synlig i U-space. Issue&nbsp;3 väntas 2027 för att förbättra samverkan mellan frekvensband och lägga till ett standardfält för anropssignal.</p>
+</section>
+
+<section id="visibility" class="band band--tint">
+  <h2 class="section-title">Vem som ser dig och vilken trafik du ser</h2>
+  <p>Varje ADS-L-mottagare inom räckhåll tar emot din position direkt luft till luft: andra ADS-L-enheter, kompatibla FLARM-enheter och markstationer i Open Glider Network, som skickar trafiken vidare till appar som SafeSky. Flygtrafikledningens radar och 1090&nbsp;MHz ADS-B In-transpondrar tar inte emot ADS-L, så ADS-L ersätter aldrig en transponder som krävs i luftrummet.</p>
+  <%= render "shared/who_sees_you" %>
+  <p><%= link_to_page "blog/who-sees-ads-l", label: "Vem ser ADS-L, mottagare för mottagare" %> &middot; <%= link_to_page "blog/adsl-bands", label: "ADS-L enkelt förklarat: vem hör vem" %></p>
+</section>
+
+<section id="compare" class="band">
+  <h2 class="section-title">ADS-L, FLARM och ADS-B i jämförelse</h2>
+  <ul>
+    <li><strong>ADS-L (868&nbsp;MHz, öppen EASA-specifikation):</strong> licensfri, strömsnål, bärbar eller fast monterad, byggd för att koppla samman segelflygplan, ultralätta flygplan, lätta flygplan och skärmflyg utan proprietär licens.</li>
+    <li><strong>FLARM (868&nbsp;MHz, proprietär):</strong> vanligt inom segelflyg. En skyBlip Go tar emot FLARM-trafik direkt på 868&nbsp;MHz och sänder ADS-L.</li>
+    <li><strong>ADS-B (1090&nbsp;MHz, certifierad):</strong> används av trafikflyg och luftfartyg med ADS-B-transponder. Bärbara ADS-B-sändare är inte tillåtna i Europa, så en skyBlip Bravo lyssnar på 1090&nbsp;MHz och paras ihop med Go till en <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>.</li>
+  </ul>
+  <p><%= link_to_page "blog/why-ads-l", label: "Varför ADS-L när ADS-B och UAT redan finns" %> &middot; <%= link_to_page "compare", label: "Jämför FLARM, ADS-L, Stratux och SafeSky" %></p>
+</section>
+
+<section id="devices" class="band band--tint">
+  <h2 class="section-title">Enheter och navigeringsappar</h2>
+  <p>Över trettio tillverkare och projekt med öppen källkod stöder eller inför ADS-L, däribland skyBlip, SafeSky AERO Tracker, FLARM (via ADS-L Out/In-uppdateringar), PilotAware, SoftRF och FANET-spårare. <%= link_to_page "features", label: "skyBlip Go" %> kör ADS-L-programvara med öppen källkod på standardhårdvara från 68&nbsp;&euro;, visar trafiken på sin egen skärm och skickar den via Bluetooth till <%= link_to_page "navigation-apps", label: "SkyDemon, SDVFR Next, EasyVFR och XCSoar" %>.</p>
+  <p class="signature"><%= link_to_page "buy", label: "Se var du köper skyBlip-hårdvara", class: "button button--primary" %> &middot; <%= link_to_page "skyblip-go", label: "Prova radarn i webbläsaren" %></p>
+</section>
+
+<section id="read-further" class="band">
+  <h2 class="section-title">Läs mer om ADS-L</h2>
+  <div class="resource-cards">
+    <article>
+      <h3><%= link_to_page "blog/adsl-status-2026-12" %></h3>
+      <p>Var myndigheter, tillverkare, FLARM, SafeSky, PilotAware och Issue&nbsp;3 står i dag.</p>
+    </article>
+    <article>
+      <h3><%= link_to_page "blog/adsl-interoperability" %></h3>
+      <p>Vad Issue&nbsp;3 väntas förändra så att alla lätta luftfartyg hör varandra.</p>
+    </article>
+    <article>
+      <h3><%= link_to_page "blog/pocket-or-installed" %></h3>
+      <p>Batteridriven ADS-L i fickformat jämfört med fast monterade enheter enligt CS-STAN.</p>
+    </article>
+    <article>
+      <h3><%= link_to_page "blog/adsl-only" %></h3>
+      <p>Varför Go tar emot FLARM-trafik direkt men bara sänder ADS-L.</p>
+    </article>
+    <article>
+      <h3><%= link_to_page "blog/ground-to-air" %></h3>
+      <p>Hur OGN och markstationer på flygfält reläar ADS-L-trafik mellan luften och appar.</p>
+    </article>
+    <article>
+      <h3><%= link_to_page "easa/ads-l", label: "skyBlips EASA-underlag och överensstämmelsearbete" %></h3>
+      <p>Vår adressallokering i ADS-L-registret, öppna frågor till EASA om Issue&nbsp;2, utkast till försäkran om överensstämmelse och NMEA-förslag (på engelska).</p>
+    </article>
+  </div>
+</section>
+
+<section id="questions" class="band band--tint">
+  <h2 class="section-title">Vanliga frågor om ADS-L</h2>
+  <div class="faq">
+    <details>
+      <summary>Ersätter ADS-L en Mode&nbsp;S- eller ADS-B-transponder?</summary>
+      <p>Nej. Flygtrafikledningens radar och certifierade 1090&nbsp;MHz-transpondrar tar inte emot ADS-L. Ha alltid med och använd den transponder som luftrummet kräver. ADS-L tillför direkt synlighet luft till luft mellan lätta flygplan, ultralätta flygplan och segelflygplan.</p>
+    </details>
+    <details>
+      <summary>Kan segelflygplan med FLARM se en ADS-L-sändare?</summary>
+      <p>Vissa FLARM-enheter tar emot ADS-L, särskilt nyare enheter med dubbel radio eller enheter som uppdaterats för ADS-L, medan många äldre FLARM-enheter med enkel radio prioriterar FLARM och tar emot ADS-L dåligt eller inte alls. En skyBlip Go tar emot FLARM-segelflygplan direkt på 868&nbsp;MHz. <%= link_to_page "blog/adsl-only", label: "Varför Go hör FLARM och sänder ADS-L" %>.</p>
+    </details>
+    <details>
+      <summary>Behöver ADS-L mobilnät eller abonnemang?</summary>
+      <p>Nej. ADS-L fungerar direkt luft till luft över 868&nbsp;MHz-radio utan SIM-kort, utan mobiltäckning och utan abonnemang. OGN-markstationer kan även ta emot din ADS-L-signal och mata nätverksappar som SafeSky.</p>
+    </details>
+    <details>
+      <summary>Är ADS-L godkänt för U-space i Europa?</summary>
+      <p>Ja. EASA:s AMC1 SERA.6005(c) anger ADS-L som ett godkänt protokoll för elektronisk synlighet för bemannade luftfartyg som flyger i U-space.</p>
+    </details>
+  </div>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

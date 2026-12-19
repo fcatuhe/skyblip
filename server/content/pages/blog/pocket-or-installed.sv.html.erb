@@ -1,0 +1,88 @@
+---
+title: "ADS-L i fickan eller fast enligt CS-STAN?"
+nav_title: Ficka eller fast
+slug: blog/ficka-eller-fast
+description: "En batterienhet kan glömmas. En fast enhet kräver tekniker. Vad CS-SC057a kräver för ADS-L och vad en Go klarar i dag."
+published_on: "2026-11-24"
+parent: blog
+updated_on: "2026-11-26"
+card_photo: pages/mount/go-plus-clamp.avif
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 24 november 2026</p>
+  <h1>Fickenhet eller fast monterad sändare?</h1>
+  <p class="lede">På Pilot und Flugzeug gällde den främsta invändningen mot skyBlip inte radion. Den gällde batteriet. En enhet som piloter ibland slår på och ibland glömmer kommer aldrig att göra alla luftfartyg synliga. Varför inte en billig ADS-L-sändare, fast monterad enligt CS-STAN, som alltid går när flygplanet gör det? Invändningen är befogad. Båda alternativen har sina fördelar.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Argumenten för fickenheten</h2>
+  <h3>En enda enhet följer piloten från flygplan till flygplan.</h3>
+  <p>En annan pilot i samma tråd argumenterade för batteridrift. En enhet som är oberoende av flygplanets elsystem kan inte störa det. Vissa billiga mottagare kopplade till flygplanets elsystem har gjort det tidigare. Segelflygplan, hängglidare, skärmflygare och ballonger har inget elsystem att tala om. En pilot som flyger ett klubbflygplan på lördagen och en väns på söndagen kan använda samma enhet för att sända sin position.</p>
+  <p>Batteriet är också skälet till att vi valde hårdvaran. E-pappersskärmen drar inget för att hålla kvar sin bild, och i bänktest gick en parkerad Go i 19&nbsp;timmar på en laddning som del av en Tango, kopplad till en Bravo via Bluetooth med GPS-uppdatering två gånger i sekunden. En parkerad Go+ gick i 49&nbsp;timmar på en laddning. Laddad en gång i veckan är den redo för varje flygning.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Argumenten för fast installation</h2>
+  <h3>En fast enhet startar med huvudbrytaren och glöms aldrig hemma.</h3>
+  <p>En fast monterad enhet använder yttre antenner placerade för bästa mottagning. Den kan skicka trafik till instrumentskärmen och kräver ingen uppmärksamhet från piloten. För ett flygplan som flygs av många piloter är det det säkraste sättet att se till att det sänder under varje flygning.</p>
+  <p>I ett EASA-typcertifierat flygplan är vägen att montera en utan konstruktionsgodkännande CS-STAN, EASA:s samling av standardändringar. Punkten för ADS-L är <strong>CS-SC057a, Installation of an electronic conspicuity function</strong>. Den beskriver vårt fall: en enhet som sänder utanför luftfartsbandet, på en annan frekvens än FLARM, och tar emot FLARM.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad CS-SC057a kräver</h2>
+  <h3>En försäkran från tillverkaren, en tekniker som monterar och ett tillägg i flyghandboken.</h3>
+  <ul>
+    <li><strong>Vilka flygplan.</strong> Icke-komplexa flygplan, små helikoptrar och ELA2-luftfartyg, för VFR och mörker-VFR. Ultralätta och de flesta hembyggen ligger utanför EASA:s typcertifiering och följer i stället nationella regler.</li>
+    <li><strong>Vad tillverkaren försäkrar.</strong> Hur sändaren uppfyller telekomregler, hur eventuellt litiumbatteri har hanterats, storleken på en intern antenn, ett sätt att visa trafiken samt att enheten enbart förlitar sig på sina egna delar. Med det får en sändare på 868&nbsp;MHz-bandet och en GNSS-mottagare utan ETSO monteras utan EASA Form&nbsp;1.</li>
+    <li><strong>Vad installatören gör.</strong> Koppla den till icke-väsentlig samlingsskena med egen säkring, dokumentera elbelastningen på EASA Form&nbsp;123, hålla vikten vid högst 300&nbsp;g, hålla sändaren borta från flyginstrumenten samt testa på marken eller i luften, inklusive störningar.</li>
+    <li><strong>Vad enheten inte får göra.</strong> Ge råd om hur trafik ska undvikas eller mata autopiloten. Flyghandboken får ett tillägg som anger &rdquo;endast för trafikuppfattning i luften&rdquo;.</li>
+    <li><strong>Vem som skriver under.</strong> En behörig flygtekniker eller en underhållsorganisation. Regeln säger att ändringen &rdquo;inte är lämplig för frigivning till trafik av pilotägaren&rdquo;.</li>
+  </ul>
+  <p>Texten gör två ytterligare påpekanden. Som alla standardändringar gäller CS-SC057a inte bärbara enheter. En Go på instrumentbrädans ovansida omfattas alltså inte av dessa krav. Att montera en enhet enligt denna standardändring &rdquo;garanterar inte automatiskt efterlevnad&rdquo; av SERA.6005(c) för U-space.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad som finns</h2>
+  <h3>Fast monterade enheter kostar hundratals till tusentals euro före teknikern.</h3>
+  <p>Funke publicerar en CS-STAN-installationsguide för sin trafikmonitor TM350, som sänder FLARM, tar emot Mode&nbsp;S, ADS-B och FLARM och tar ett valfritt ADS-L-kort. Avionix säljer en batterilös version av sin AERO Tracker som startar när flygplanet strömsätter USB-C-uttaget. FLARM säljer ADS-L-sändning som licens till sina fast monterade PowerFLARM-enheter. Vår <%= link_to_page "compare", label: "jämförelse" %> listar dem med priser.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad du kan göra med en Go i dag</h2>
+  <h3>Lämna den på kabeln, eller ha en per flygplan.</h3>
+  <ul>
+    <li><strong>Kör den på flygplansström.</strong> Från firmware 0.8.1 kan en Go som lämnas inkopplad i ett huvudbrytarstyrt USB-uttag, med batteriet kvar i, följa huvudbrytaren i <%= link_to_page "blog/cable-mode", label: "kabelläge" %>. Den startar när USB-strömmen kommer på och stänger av sig efter fem minuter utan USB-ström på marken.</li>
+    <li><strong>Ha en kvar i flygplanet.</strong> För 68&nbsp;&euro; kan en Go bo i flygplanets dörrficka eller vid nycklarna, så att den som flyger alltid har den med.</li>
+    <li><strong>Kontrollera den med ett ögonkast.</strong> Lampan blinkar grönt var tredje sekund så fort den har position. Utan position har den ingen position att sända.</li>
+  </ul>
+  <p>Vi lämnar ännu inte de försäkringar som krävs enligt CS-SC057a. En Go kan därför inte monteras fast enligt denna standardändring i dag. <%= link_to_page "roadmap", label: "skyBlip Panel", anchor: "on-board" %> är den fast monterade version vi utformar: ingen skärm, flygplansström, trafik på instrumentskärmen.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot;
+      <a href="https://www.easa.europa.eu/sites/default/files/dfu/cs-stan_issue_4.pdf">CS-STAN Issue 4</a>, ED Decision 2022/009/R, CS-SC057a.
+      <span class="support">Tillämplighet, tillverkarens försäkringar, installatörens uppgifter, begränsningarna och frigivningen till trafik.</span>
+    </li>
+    <li>
+      <strong>f.u.n.k.e. AVIONICS</strong> &middot;
+      <a href="https://www.funkeavionics.de/wp-content/uploads/2025/11/03.314.010.12e_TM350_Approval-CS-STAN_Rev1.00_250725.pdf">TM350 CS-STAN approval procedures</a>, revision 1.00.
+      <span class="support">En fast trafikmonitor monterad enligt CS-SC057a eller CS-SC062a.</span>
+    </li>
+    <li>
+      <strong>Pilot und Flugzeug</strong> &middot; <a href="https://www.pilotundflugzeug.de/forum/2026,11,21,22,3910338">ADS-L auf Hardware ab 68 &euro;</a>, november 2026.
+      <span class="support">Meningsutbytet som detta inlägg besvarar.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

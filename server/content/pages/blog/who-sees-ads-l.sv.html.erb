@@ -1,0 +1,99 @@
+---
+title: "ADS-L: vem ser dig och vilken trafik ser du?"
+nav_title: Vem ser ADS-L
+slug: blog/vem-ser-ads-l
+description: "Flygtrafikledning, FLARM, en GTX 345, OGN-stationer: vem tar emot ADS-L som Go sänder och vilken trafik tar Go och Bravo emot, band för band."
+published_on: "2026-11-02"
+parent: blog
+updated_on: "2026-12-07"
+card_screen: pages/skyblip-go/radio-log.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 2 november 2026</p>
+  <h1>ADS-L: vem ser dig och vilken trafik kan du se?</h1>
+  <p class="lede">Tre frågor återkommer varje gång vi visar skyBlip för piloter. Ser flygtrafikledningen ADS-L på sin radar? Kommer min GTX&nbsp;345 att se en Go? Vilka band tar skyBlip emot? Här är svaren, band för band och mottagare för mottagare.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Band för band</h2>
+  <h3>Fyra frekvenser, fyra familjer av utrustning.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr><th>Frekvens</th><th>Vem använder den</th><th>skyBlip</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>1090&nbsp;MHz</th><td>ADS-B, Mode&nbsp;S och Mode&nbsp;A/C-transpondrar, världen över</td><td>Bravo tar emot ADS-B och höjden från Mode&nbsp;S-transpondrar. Den sänder ingenting.</td></tr>
+        <tr><th>978&nbsp;MHz</th><td>UAT, lättflygets ADS-B i USA</td><td>Tas inte emot. UAT är inte öppet i Europa.</td></tr>
+        <tr><th>868,2 och 868,4&nbsp;MHz</th><td>ADS-L, FLARM och OGN-trackrar, i det delade kortdistansbandet</td><td>Go sänder ADS-L och tar emot ADS-L och FLARM.</td></tr>
+        <tr><th>869,525&nbsp;MHz</th><td>ADS-L-upplänk från markstationer, samt PilotAware</td><td>Go lyssnar efter ADS-L-upplänken. Den tar inte emot PilotAware.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Go tar heller inte emot FANET, skärmflygets protokoll, eller OGN-trackrarnas eget format. Go sänder enbart ADS-L, och Bravo sänder ingenting.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vem ser en Go</h2>
+  <h3>ADS-L-mottagare ser dig. Flygtrafikledningen och transpondrar gör det inte.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr><th>Mottagare</th><th>Ser den en Go?</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>En annan Go, eller valfri ADS-L-enhet</th><td>Ja, luftfartyg till luftfartyg, utan nätverk.</td></tr>
+        <tr><th>En FLARM-enhet</th><td>Vissa. FLARM skriver att de flesta enheter med en enda radio tar emot ADS-L dåligt eller inte alls, eftersom de växlar mellan FLARM och ADS-L. FLARM sätter FLARM först.</td></tr>
+        <tr><th>En OGN-markstation</th><td>Ja, inom räckhåll. Appar som använder OGN-data, som SafeSky eller OGN-kartorna, kan då visa dig.</td></tr>
+        <tr><th>En U-space-tjänsteleverantör</th><td>Ja. Det är vad ADS-L skrevs för: specifikationen gör luftfartyg &rdquo;elektroniskt synbara för U-space-tjänsteleverantörer&rdquo;.</td></tr>
+        <tr><th>Flygtrafikledningens radar</th><td>Nej. Radarn läser transpondrar. Bär den transponder som ditt luftrum kräver.</td></tr>
+        <tr><th>En transponder med ADS-B In, som GTX&nbsp;345, eller TCAS</th><td>Nej. De lyssnar enbart på 1090&nbsp;MHz.</td></tr>
+        <tr><th>SafeSky-appen på egen hand</th><td>Bara via nätverket, när en markstation har hört dig.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>ADS-L gör dig inte synlig för en flygledare. Den låter närliggande piloter med en lämplig mottagare och U-space-tjänsteleverantörer ta emot din position. Det är också därför vi hoppas att FLARM-användare slår på ADS-L: FLARM säljer ADS-L-sändning som licens för sina PowerFLARM-enheter och inkluderar den på nya PowerFLARM Flex.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vad en Go ser</h2>
+  <h3>ADS-L och FLARM direkt, ADS-B med en Bravo.</h3>
+  <ul>
+    <li><strong>ADS-L</strong> från varje enhet som sänder det.</li>
+    <li><strong>FLARM</strong>, så segelflygplan och bogserflygplan syns på radarn. Go läser FLARM men sänder det aldrig, eftersom FLARM-sändning kräver licens från FLARM.</li>
+    <li><strong>ADS-B</strong> genom en parkopplad <%= link_to_page "skyblip-bravo", label: "Bravo" %>. Trafikflygplan, affärsjet, helikoptrar och de lätta flygplan som har en ADS-B-transponder syns på tiotals nautiska mils håll.</li>
+    <li><strong>Mode&nbsp;S utan ADS-B</strong>: Bravo upptäcker de här transpondrarna, men de sänder ingen position. Go visar deras höjd i radarns övre högra hörn och överst i Nearby, utan larm. En kompatibel navigationsapp får höjden från ett av dessa luftfartyg åt gången, utan dess position.</li>
+    <li><strong>Trafik återutsänd från marken</strong>, där en station sänder ADS-L-upplänken.</li>
+  </ul>
+  <p>Dessa mottagarsystem kan inte visa ett luftfartyg som inte sänder någonting. Det är det största glappet i varje system, och skälet till att vi håller priset för att sända så lågt som möjligt.</p>
+  <%= render "shared/who_sees_you" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot;
+      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue 2, inledning och Subpart C.
+      <span class="support">Syftet med ADS-L samt dess M-bands- och O-bandskanaler.</span>
+    </li>
+    <li>
+      <strong>FLARM</strong> &middot;
+      <a href="https://www.flarm.com/en/general-aviation/electronic-conspicuity-and-ads-l/">ADS-L and FASST-CH</a>, läst 2 november 2026.
+      <span class="support">&rdquo;Mottagning av ADS-L är oftast inte möjlig eller bara i begränsad omfattning&rdquo; på enradioenheter, och vilka enheter som finns med ADS-L.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "radio", label: "Radiosekunden" %>.
+      <span class="support">Hur Go delar en radio mellan ADS-L, FLARM och markupplänken.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

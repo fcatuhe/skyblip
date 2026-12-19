@@ -43,7 +43,7 @@ module Skyblip
     config.x.retention = 25.months
     config.x.revision = ENV["KAMAL_VERSION"]
 
-    config.i18n.available_locales = %i[ en fr de it es ]
+    config.i18n.available_locales = %i[ en fr de it es sv nl pl ]
     config.i18n.default_locale = :en
 
     config.action_dispatch.rescue_responses["Decant::FileNotFound"] = :not_found

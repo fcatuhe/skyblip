@@ -1,0 +1,194 @@
+---
+title: "ADS-L- en FLARM-verkeersradar en meldingen"
+nav_title: Radar
+slug: radar
+description: "Lees de radar, symbolen en de lijst NEARBY op skyBlip Go. Begrijp meldingen binnen 3 km en 300 m en hoe PLOT ALL ver verkeer toont."
+parent: guides
+share_image: radar
+updated_on: "2026-12-07"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Lees de radar, het alarm en de lijst NEARBY.</h1>
+  <p class="lede">
+    De radar is de pagina waarop je een skyBlip Go laat staan. Hier lees je hoe je de symbolen, de lijst NEARBY en het alarm afleest.
+  </p>
+</section>
+
+<section>
+  <h2 class="kicker">Wat je tijdens de vlucht ziet</h2>
+
+  <div class="feature">
+    <div>
+      <h3 id="heading-up">Jij bent het midden, <span class="highlight">koers boven</span>.</h3>
+      <p>
+        Jij bent het midden, met je grondkoers naar boven. Het beeld draait mee zodat jouw koers altijd boven blijft. Een luchtvaartuig rechtsboven zit voor en rechts van de neus, zonder omrekenen. De bovenkant van het scherm blijft vrij voor verkeer voor je. Alleen <span class="mono">NO TX</span> en de reden waarom het zenden gestopt is kunnen daar verschijnen, in de linkerbovenhoek.
+      </p>
+      <p>
+        De vorm van elk symbool toont de hoogte van het luchtvaartuig ten opzichte van jou. Een punt omhoog betekent boven je. Een punt omlaag betekent onder je. Een ruit betekent op jouw hoogte. Een klein schuin streepje geeft aan of het luchtvaartuig klimt of daalt. De lijn vanaf elk symbool eindigt bij de verwachte positie over een minuut.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "radar.png", alt: "De radarpagina: drie luchtvaartuigen getekend als ruiten, een erboven, een eronder en een op gelijke hoogte en klimmend, elk met een lijn naar zijn positie over een minuut, je eigen verwachte koerslijn gestippeld met een stip voor elk van de komende twee minuten, de ring van vier zeemijl, de vliegtijd en het aantal gehoorde luchtvaartuigen" %>
+      <figcaption>Radar</figcaption>
+    </figure>
+  </div>
+
+  <ul class="points">
+    <li>Grondkoers boven, nooit noorden boven</li>
+    <li>Ring van 1, 2, 4 of 8&nbsp;NM</li>
+    <li>De vorm toont erboven, op gelijke hoogte of eronder</li>
+    <li>Een minuut koerslijn voor elk luchtvaartuig</li>
+    <li>Het aantal gehoorde luchtvaartuigen</li>
+    <li>Vliegtijd, voor het logboek</li>
+  </ul>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="every-aircraft">Elk gehoord luchtvaartuig, <span class="highlight">ongeacht de afstand</span>.</h3>
+      <p>
+        In de modus op schaal zijn luchtvaartuigen buiten de schermrand niet meer zichtbaar. Met de ring van 4&nbsp;NM verdwijnt een toestel verder dan ongeveer zes mijl. Met <span class="mono">PLOT</span> op <span class="mono">ALL</span> zie je elk gehoord luchtvaartuig met een positie. Dat is de eerste optie in <span class="mono">SETUP</span> en de standaardinstelling op een nieuw apparaat. De ring wordt kleiner zodat er een rand omheen vrijkomt. Een luchtvaartuig buiten de ring verschijnt op die rand, in zijn richting, met dezelfde vorm als binnen de ring.
+      </p>
+      <p>
+        Het symbool op de rand toont de richting van het luchtvaartuig, niet de afstand. De koerslijn blijft wel op schaal. Die wordt berekend vanaf de echte positie van het luchtvaartuig, maar alleen het deel binnen de ring wordt getekend. Een snel naderend toestel op zes mijl verschijnt dus op de rand met een lijn die al de ring binnenkomt. Die lijn eindigt op de verwachte positie over een minuut.
+      </p>
+      <p>
+        Luchtvaartuigen die op de rand dicht bij elkaar liggen, delen één symbool met een getal ernaast. Het symbool van een luchtvaartuig dat een alarm geeft heeft voorrang. Anders toont het symbool het toestel dat het dichtst bij jouw hoogte vliegt. Het getal bedekt nooit een ander luchtvaartuig. Een symbool achter je schuift opzij zodat de afstandsmarkering het niet verbergt.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "far-all.png", alt: "De radarpagina met PLOT ALL: een kleinere ring met twee luchtvaartuigen erin, en op de rand eromheen een luchtvaartuig vooruit met een koerslijn die de ring binnenkomt, een symbool met het getal 3 voor een groep rechtsboven en een luchtvaartuig ver links" %>
+      <figcaption>PLOT ALL</figcaption>
+    </figure>
+  </div>
+
+  <ul class="points">
+    <li>ALL, de standaard: elk luchtvaartuig met een positie</li>
+    <li>TO SCALE: het beeld getekend op de schaal van de ring</li>
+    <li>Op de rand: richting, vorm en alarm</li>
+    <li>Een minuut koerslijn, waar die de ring binnenkomt</li>
+    <li>Gegroepeerde toestellen op de rand delen een symbool en een getal</li>
+    <li>De hoek toont het aantal van alle gehoorde luchtvaartuigen</li>
+  </ul>
+
+  <p class="lede">
+    <%= link_to_page "displays", label: "De vergelijking van beide modi", anchor: "both-ways" %>
+    toont hetzelfde verkeer in beide weergaven, één druk op de knop uit elkaar.
+  </p>
+
+  <h3 id="mode-s">Alleen Mode&nbsp;S, <span class="highlight">in de hoek</span>.</h3>
+  <p class="lede">Een gekoppelde Bravo hoort ook transponders die geen positie uitzenden, alleen hun hoogte: Mode&nbsp;S zonder ADS-B. De Go kan ze niet op de radar plaatsen, dus toont hij er maximaal twee in de rechterbovenhoek, naast een omkaderde <span class="mono">S</span>, elk met de vorm die ze op de radar zouden hebben: boven, gelijk met of onder jou. Alleen luchtvaartuigen binnen 610&nbsp;m (2.000&nbsp;ft) van jouw hoogte verschijnen, het dichtst bij jouw hoogte eerst, met een getal zoals <span class="mono">+2</span> eronder voor de overige. Een toestel verdwijnt uit de hoek 30&nbsp;s nadat Bravo het voor het laatst hoorde, of zodra zijn ADS-B het op de radar plaatst.</p>
+  <p class="lede">De Go stuurt het luchtvaartuig dat het dichtst bij jouw hoogte zit via Bluetooth naar een compatibele navigatie-app, zonder positie. Deze luchtvaartuigen veroorzaken nooit een alarm. Ze verschijnen pas nadat je het ADS-B-adres van je eigen luchtvaartuig hebt ingesteld, zodat je eigen transponder verborgen blijft. <span class="mono">MODE S</span> in <span class="mono">SETUP</span> verbergt ze alleen op het scherm van de Go.</p>
+
+  <div class="feature">
+    <div>
+      <h3 id="alarm">Eén alarm dat laat zien <span class="highlight">waar je moet kijken</span>.</h3>
+      <p>
+        Wanneer een luchtvaartuig binnen 3&nbsp;km horizontaal en 300&nbsp;m verticaal komt, kleurt zijn symbool zwart. Een kwart van het scherm, gecentreerd op zijn richting, wordt eenmaal per seconde zwart. Je hoeft niets te lezen: het knipperen valt op in je ooghoek en wijst waar je moet kijken. Op welke pagina je ook bent, de Go keert terug naar de radar.
+      </p>
+      <p>
+        De zwarte sector trekt je aandacht. Het symbool geeft de precieze richting. Bij een luchtvaartuig 38° naast de neus is de sector gecentreerd op 38°. Je kijkt in die richting, in plaats van alleen &ldquo;rechtsvoor&rdquo; over een kwart van de lucht af te speuren.
+      </p>
+      <p>
+        Er is geen hoger alarmniveau en dat komt er ook nooit. Klimmen of dalen moet worden afgestemd met het andere luchtvaartuig. Dit apparaat heeft daar geen verbinding voor. Het laat je zien waar je moet kijken zonder voor te schrijven hoe je moet manoeuvreren.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= render "shared/alarm_screen" %>
+      <figcaption>Verkeersmelding</figcaption>
+    </figure>
+  </div>
+
+  <ul class="points">
+    <li>3&nbsp;km om je heen, 300&nbsp;m erboven en eronder</li>
+    <li>Een kwart van het scherm, gecentreerd op het verkeer</li>
+    <li>Eén flits per seconde</li>
+    <li>Zoemer, trilling en LED waarschuwen ook</li>
+    <li>Eén tik op het aanraakvlak zet het geluid uit</li>
+    <li>Een waarschuwing, nooit een instructie</li>
+  </ul>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>Verder dan 3&nbsp;km geeft een luchtvaartuig geen alarm, ook niet op jouw hoogte. Zijn symbool blijft open en zijn lijn laat zien of het nadert.</p>
+    </div>
+    <figure class="shot">
+      <%= content_image_tag "pages/ffa/radar-crossing.png", alt: "De radarpagina zonder alarm: een vliegtuig op 11 uur, op jouw hoogte, vliegt naar het zuidwesten en passeert ruim vrij. Een ander op 4 uur vliegt onder je en klimt" %>
+      <figcaption>Geen alarm</figcaption>
+    </figure>
+  </div>
+
+  <h3 id="shapes">Zes vormen voor relatieve hoogte, <span class="highlight">leesbaar zonder te leren</span>.</h3>
+  <p class="lede">
+    Een punt omhoog betekent verkeer boven je. Een punt omlaag betekent onder je. Een ruit betekent verkeer binnen 60&nbsp;m van jouw hoogte. Een symbool op volle grootte betekent dat het luchtvaartuig binnen de 300&nbsp;m hoogteband van het alarm zit. Een kleiner symbool betekent dat het verticaal verder weg is. Het blijft in beeld zonder ooit een alarm te geven. Het schuine streepje verschijnt vanaf 2,5&nbsp;m/s klimmen of dalen en wijst in de richting waarin het verkeer beweegt.
+  </p>
+  <p class="lede">
+    De ring betekent dat een luchtvaartuig geen hoogte meestuurt. Hij wijst niet omhoog en niet omlaag, omdat de relatieve hoogte onbekend is. Binnen 3&nbsp;km kleurt hij zwart zoals elk alarm, omdat het toestel op jouw hoogte kan zitten.
+  </p>
+  <p class="lede">
+    Zwart gevuld is gereserveerd voor alarmsymbolen. Zolang geen enkel symbool gevuld is, meldt het scherm geen urgente situatie.
+  </p>
+
+  <%= render "shared/blips",
+        plain: "Normaal",
+        alarm: "Alarm",
+        climbing: "klimmend",
+        steady: "gelijkblijvend",
+        sinking: "dalend",
+        above: "Punt omhoog",
+        above_when: "boven je, tot 300 m",
+        level: "Ruit",
+        level_when: "binnen 60 m van jouw hoogte",
+        below: "Punt omlaag",
+        below_when: "onder je, tot 300 m",
+        far_above: "Punt omhoog, klein",
+        far_above_when: "boven je, verder dan 300 m",
+        far_below: "Punt omlaag, klein",
+        far_below_when: "onder je, verder dan 300 m",
+        unknown: "Ring",
+        unknown_when: "geen hoogte verstuurd",
+        out_of_window: "buiten de hoogteband van het alarm" %>
+
+  <div class="feature">
+    <div>
+      <h3 id="nearby">De lijst NEARBY, <span class="highlight">toestellen op jouw hoogte eerst</span>.</h3>
+      <p>
+        De radar laat zien waar je moet kijken. De lijst NEARBY identificeert luchtvaartuigen met bekende positie, één per regel. Elke regel toont de roepnaam van het luchtvaartuig, of zijn radioadres als het geen roepnaam uitzendt. Ook zie je de horizontale afstand en de hoogte ten opzichte van jou. Twee streepjes vervangen het hoogteverschil als het luchtvaartuig geen hoogte meestuurt. Het radioadres staat in kleine letters om het te onderscheiden van een roepnaam.
+      </p>
+      <p>
+        Boven de lijst toont één regel de status van de Go en een andere die van een gekoppelde Bravo. Elke regel geeft het accuniveau, het aantal satellieten dat voor de positie wordt gebruikt en het aantal ontvangen luchtvaartuigen. Wanneer een apparaat geen positie heeft of niet werkt, vervangt een melding de aantallen satellieten en verkeer: <span class="mono">GPS OFF</span>, <span class="mono">MOVE OUT</span>, <span class="mono">FINDS FIX</span>, <span class="mono">NO LINK</span> of <span class="mono">RX DOWN</span>. Een Bravo die ADS-B doorgeeft houdt zijn aantallen ook zonder eigen positie, omdat zijn verkeer op de positie van de Go wordt geplaatst. De rechterbovenhoek van de radar toont hetzelfde woord als de Bravo-regel.
+      </p>
+      <p>
+        Luchtvaartuigen met een alarm staan bovenaan, gevolgd door toestellen binnen 300&nbsp;m (ongeveer 1.000&nbsp;ft) van jouw hoogte, en daarna de rest. Binnen elke groep staan luchtvaartuigen op horizontale afstand, dichtstbijzijnde eerst. Een verkeersvliegtuig recht boven je heeft een kleine horizontale afstand, maar staat onder een zweefvliegtuig op jouw hoogte.
+      </p>
+      <p>
+        De letter aan het begin van de regel geeft aan waar de informatie vandaan komt. <span class="mono">L</span> voor een direct ontvangen ADS-L-bericht, <span class="mono">F</span> voor FLARM-compatibel verkeer, <span class="mono">U</span> voor een luchtvaartuig doorgestuurd door een grondstation, <span class="mono">B</span> voor ADS-B ontvangen door een gekoppelde Bravo, <span class="mono">S</span> voor een Mode&nbsp;S-transponder gehoord door een gekoppelde Bravo, zonder positie. Maximaal twee <span class="mono">S</span>-regels staan bovenaan de lijst, met twee streepjes op de plek van de afstand, boven een stippellijn.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "nearby.png", alt: "De pagina NEARBY: een regel voor de Go met 92% accu, 9 satellieten en 5 ontvangen luchtvaartuigen, daarna vijf luchtvaartuigen met de toestellen op jouw hoogte eerst, elk met een letter voor de bron, de roepnaam of het radioadres in kleine letters, de horizontale afstand en de relatieve hoogte" %>
+      <figcaption>NEARBY</figcaption>
+    </figure>
+  </div>
+  <div class="feature">
+    <div>
+      <h3 id="no-tx">Als de Go stopt met zenden, <span class="highlight">blijft hij waarschuwen</span>.</h3>
+      <p>
+        Wanneer de Go stopt met het uitzenden van jouw positie, blijft hij verkeer ontvangen en je waarschuwen. Hij blijft ook je navigatie-app voeden en je vlucht vastleggen. Na 10&nbsp;s zonder dat aan een zendvoorwaarde is voldaan, toont elke pagina <span class="mono">NO TX</span> boven een redenwoord, wit op zwart in de linkerbovenhoek. <span class="mono">RADIO</span> betekent dat de radio niet reageert of niet luistert voor het zenden. <span class="mono">GNSS</span> betekent dat de GPS-ontvanger niet tweemaal per seconde een positie berekent, op de hele en halve seconde. <span class="mono">PPS</span> betekent dat de puls van de GPS-ontvanger voor de lopende seconde ontbreekt. <span class="mono">HELD</span> betekent dat aan alle andere voorwaarden is voldaan, maar de Go de verschuldigde posities langer dan 5&nbsp;s heeft vastgehouden omdat er geen enkele kon worden verzonden zoals ADS-L vereist. Hij blijft het proberen en verzendt de volgende zodra het lukt. Als meerdere voorwaarden ontbreken, toont de Go de eerste in die volgorde. Een ontbrekende positie of UTC-tijd toont nooit dit label, omdat de radar dan al <span class="mono">NO FIX</span> en de voortgang van de ontvanger toont. Op de pagina met zes instrumenten blijft het label beperkt tot alleen <span class="mono">NO TX</span>, en de Bravo-hoek tot <span class="mono">BRAVO</span>, zodat snelheid en hoogte eronder leesbaar blijven.
+      </p>
+      <p>
+        Het zenden stopt zodra een voorwaarde ontbreekt en hervat vanzelf wanneer weer aan alle voorwaarden is voldaan. Bij <span class="mono">HELD</span> blijft de Go het juist proberen en gaat het statusbericht nog wel uit. Het label blijft staan tot er 10&nbsp;s lang aan alle voorwaarden is voldaan. Het kan dus nog even zichtbaar blijven nadat het zenden is hervat. Het verschijnt niet over menu's of bevestigingsvragen heen. In de lucht trilt de Go eenmaal wanneer het label verschijnt, of bij de start als het er al staat. Voordat de Go zijn eerste GPS-positie heeft, toont de radar in plaats daarvan de voortgang van de ontvanger. Radiofouten worden vanaf het opstarten gecontroleerd. De zelftestpagina markeert het onderdeel dat zenden blokkeert met <span class="mono">NO TX</span>. De verkeersregel op de statuspagina toont <span class="mono">TX OFF</span> en de reden zonder 10&nbsp;s te wachten. <%= link_to "Briefing", briefing_root_path %> toont zolang je verbonden bent dezelfde reden als het hoeklabel.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "no-tx.png", alt: "De radarpagina met NO TX boven PPS in de linkerbovenhoek, wit op zwart, 15 seconden na de laatste puls van de GPS-ontvanger. Het verkeer blijft zichtbaar." %>
+      <figcaption>15&nbsp;s na de laatste GPS-puls: wel ontvangen, niet zenden</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

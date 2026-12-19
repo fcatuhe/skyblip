@@ -1,0 +1,84 @@
+---
+title: "Waarom ADS-L als ADS-B en UAT al bestaan?"
+nav_title: Waarom ADS-L
+slug: blog/waarom-ads-l
+description: "ADS-B uitzenden vereist een gecertificeerde transponder. UAT is in Europa niet open. ADS-L draait op accu. Waarom skyBlip het kiest en waar ADS-B past."
+published_on: "2026-10-26"
+parent: blog
+updated_on: "2026-11-26"
+card_photo: pages/buy/skyblip-go-plus.avif
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 26 oktober 2026</p>
+  <h1>Waarom ADS-L in plaats van ADS-B of UAT?</h1>
+  <p class="lede">Vliegers vragen het ons vaak: waarom bouwen op ADS-L in plaats van ADS-B, een wereldstandaard met gecertificeerde apparatuur, of UAT, dat de Verenigde Staten gebruiken voor lichte vliegtuigen? Het antwoord draait om vermogen, papierwerk en prijs. ADS-B behoudt zijn plek. Beide soorten verkeer kunnen op hetzelfde scherm in de cockpit verschijnen.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vermogen</h2>
+  <h3>Een accu kan ADS-L dragen. ADS-B niet.</h3>
+  <p>ADS-B op 1090&nbsp;MHz komt uit een transponder die zendt met 70 tot 500&nbsp;W. De draagbare SkyEcho&nbsp;2 zendt met 20&nbsp;W. UAT op 978&nbsp;MHz begint in de laagste klasse bij 7&nbsp;W. ADS-L zendt in zijn hoofdband met hoogstens 25&nbsp;mW, duizend keer minder dan de zwakste daarvan.</p>
+  <p>Dat verschil bepaalt wie kan meedoen. Een zweefvliegtuig, een schermvlieger, een ULM met kleine accu of een drone kan een 20&nbsp;W-zender geen hele vlucht lang voeden. Een zakapparaat met 25&nbsp;mW draait een hele dag op een accu ter grootte van een telefoonbatterij. Op de werkbank draaide onze stilstaande Go 19&nbsp;uur op één lading als onderdeel van een Tango, via Bluetooth gekoppeld aan een Bravo met twee gps-metingen per seconde. Een stilstaande Go+ draaide 49&nbsp;uur op één lading.</p>
+  <p>Het lage vermogen heeft een prijs: ADS-L reikt enkele kilometers, waar ADS-B tientallen zeemijlen reikt. Om de luchtvaartuigen te zien die met jou in botsing kunnen komen, zijn die paar kilometer het bereik dat telt. De Go waarschuwt binnen 3&nbsp;km.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Papierwerk</h2>
+  <h3>ADS-L vereist geen certificering. ADS-B en UAT wel.</h3>
+  <p>ADS-L gebruikt de 868&nbsp;MHz-kortebereikband, gedeeld en vergunningsvrij in de hele EU, dezelfde band als FLARM. De fabrikant verklaart dat zijn apparaat aan de EASA-specificatie voldoet, en niemand hoeft het kastje of de eigenaar goed te keuren.</p>
+  <p>ADS-B zendt in een beschermde luchtvaartband. In Europa mag een draagbare ADS-B-zender helemaal niet uitzenden: de SkyEcho&nbsp;2 zendt alleen in het Verenigd Koninkrijk, Australië en Nieuw-Zeeland en werkt elders uitsluitend als ontvanger. Een ingebouwde zender vereist een gecertificeerde transponder, een gecertificeerde positiebron om nuttig te zijn voor de luchtverkeersleiding en een technicus die hem vrijgeeft.</p>
+  <p>UAT is in Europa niet opengesteld. Het handboek standaardwijzigingen van EASA zegt het zelf: &ldquo;Hoewel de frequentie van 978&nbsp;MHz voor UAT-zenders [&hellip;] in de VS wordt gebruikt, is zij momenteel niet gestandaardiseerd in de EU [&hellip;] UAT mag slechts in enkele EU-lidstaten worden gebruikt.&rdquo; Militaire TACAN- en DME-stations gebruiken de band nog, en haar vrijmaken is een kwestie van jaren.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Prijs</h2>
+  <h3>Zichtbaarheid is maar zoveel waard als het aantal vliegers dat haar meeneemt.</h3>
+  <p>Een systeem dat anderen ziet en toont werkt alleen als die anderen uitzenden. De zweefvliegerij bereikte dat punt met FLARM omdat bijna elk zweefvliegtuig er een heeft. De kleine motorluchtvaart en ULM&rsquo;s bereikten dat met geen enkel systeem, omdat de apparaten honderden of duizenden euro&rsquo;s kostten of een middag instellen vergden.</p>
+  <p>ADS-L draait op hardware voor het hobbynetwerk Meshtastic, die bij tienduizenden wordt verkocht. Daarom kost een Go vanaf 68&nbsp;&euro;. Geen enkele ADS-B-zender komt bij die prijs in de buurt.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Waar elk systeem past</h2>
+  <h3>ADS-B voor wie tussen verkeersvliegtuigen vliegt, ADS-L voor wie laag vliegt.</h3>
+  <p>Wij verwachten dat de systemen zo worden gebruikt:</p>
+  <ul>
+    <li><strong>ADS-B</strong> voor commerciële en zwaardere luchtvaart, en voor elk luchtvaartuig dat in gecontroleerd luchtruim vliegt, waar luchtverkeersleiding en TCAS het lezen.</li>
+    <li><strong>ADS-L</strong> voor lichte luchtvaart, luchtsport en drones, in ongecontroleerd luchtruim op lage hoogte en in U-space, waar SERA.6005(c) het al noemt als middel voor elektronische zichtbaarheid.</li>
+    <li><strong>Beide</strong> voor vliegers die in beide werelden vliegen en bereid zijn ADS-B Out en In in te bouwen.</li>
+  </ul>
+  <p>De twee systemen zijn per radio niet rechtstreeks compatibel. Een Garmin GTX&nbsp;345 ontvangt het signaal van een Go niet, en een losse Go ontvangt het signaal van een GTX&nbsp;345 niet. De ontvanger brengt beide soorten verkeer samen. skyBlip Bravo luistert op 1090&nbsp;MHz en toont, gekoppeld aan een Go, ADS-B-, ADS-L- en FLARM-verkeer op één radar. Dat paar is <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>. Daarmee verschijnen ADS-B-luchtvaartuigen al op tientallen zeemijlen afstand, soms bijna honderd, omdat hun zenders zo sterk zijn.</p>
+  <p>Grondstations kunnen de rest van het gat dichten. ADS-L omvat een uplink vanaf de grond die ADS-B-verkeer en weer kan doorsturen naar ADS-L-ontvangers. Weinig stations zenden die al uit, en Frankrijk heeft er bijna geen. Onze <%= link_to_page "roadmap", label: "skyPost-stations" %> zijn bedoeld om die dekking uit te breiden.</p>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot;
+      <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860</a>, Issue 2, bijlage over prestaties.
+      <span class="support">Zendvermogen op de M-band van 12 tot 14&nbsp;dBm ERP, oftewel 16 tot 25&nbsp;mW.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot;
+      <a href="https://www.easa.europa.eu/sites/default/files/dfu/cs-stan_issue_4.pdf">CS-STAN Issue 4</a>, CS-SC057a.
+      <span class="support">UAT niet gestandaardiseerd in de EU, en SRD-banden vergunningsvrij.</span>
+    </li>
+    <li>
+      <strong>ICAO</strong> &middot; Bijlage 10, deel IV, transponderklassen, en deel III, hoofdstuk 12, klassen van UAT-zenders.
+      <span class="support">70 tot 500&nbsp;W voor transponders, vanaf 7&nbsp;W voor UAT.</span>
+    </li>
+    <li>
+      <strong>uAvionix</strong> &middot; Productpagina van de SkyEcho&nbsp;2 bij een Europese dealer, geraadpleegd op 26 oktober 2026.
+      <span class="support">20&nbsp;W 1090ES, uitzenden alleen toegestaan in het VK, Australië en Nieuw-Zeeland.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="band">
+  <%= render "shared/cta" %>
+</section>

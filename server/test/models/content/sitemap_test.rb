@@ -25,6 +25,9 @@ class Content::SitemapTest < ActiveSupport::TestCase
       "de" => "https://skyblip.eu/de/ads-l",
       "it" => "https://skyblip.eu/it/ads-l",
       "es" => "https://skyblip.eu/es/ads-l",
+      "sv" => "https://skyblip.eu/sv/ads-l",
+      "nl" => "https://skyblip.eu/nl/ads-l",
+      "pl" => "https://skyblip.eu/pl/ads-l",
       "x-default" => "https://skyblip.eu/ads-l"
     }, alternates)
   end

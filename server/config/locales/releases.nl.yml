@@ -1,0 +1,20 @@
+nl:
+  firmwares:
+    label: Gepubliceerde image
+    prompt: Kies een image
+    full: met firmware voor de bewegingssensor
+    loading: Gepubliceerde firmware wordt geladen.
+    unavailable: De lijst met gepubliceerde firmware is niet beschikbaar. Kies in plaats daarvan een bestand.
+    empty: Er is nog geen firmware gepubliceerd. Kies in plaats daarvan een bestand.
+  simulator_builds:
+    loading: Simulator wordt geladen vanaf GitHub.
+    unavailable: De simulator kon niet vanaf GitHub worden geladen. Herlaad om het opnieuw te proberen.
+    empty: Er is nog geen simulatorbuild gepubliceerd.
+    controls:
+      wake: Houd de onderste knop ingedrukt om hem weer in te schakelen.
+      traffic: Verkeer aan de lucht toevoegen
+      keys: "Wijs met de muis naar de simulator, of selecteer de Go met Tab, om met de pijltjestoetsen te vliegen. Druk op Omlaag om te klimmen."
+      glass: Het gesimuleerde e-paperscherm van een skyBlip Go
+      key: "De knop van het apparaat: druk om het menu van de huidige pagina te openen, houd twee seconden ingedrukt om uit te schakelen, houd opnieuw ingedrukt om in te schakelen"
+      pad: "Het capacitieve aanraakvlak: tik om van pagina te wisselen, houd één seconde vast om terug te keren naar de radar"
+      reset: "RESET: het apparaat opnieuw opstarten"

@@ -1,0 +1,56 @@
+---
+title: "Przyrządy GPS i przeciążeniomierz Go+"
+nav_title: Przyrządy
+slug: przyrzady
+description: "Wskazania GPS i barometru na sześciu zegarach. Go+ dodaje przeciążeniomierz z zapisem maksimów lotu. To nie są certyfikowane przyrządy."
+parent: guides
+share_image: radar
+updated_on: "2026-11-29"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Odczytaj sześć zegarów i przeciążeniomierz Go+</h1>
+  <p class="lede">
+    Sześć zegarów prezentuje wskazania GPS i barometru dla zabawy. Go+ dodaje przeciążeniomierz.
+  </p>
+</section>
+
+<section>
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="six-pack">Sześć zegarów i <span class="highlight">poziom lotu</span>.</h3>
+      <p>
+        Prędkość względem ziemi, horyzont, wysokościomierz, zakrętomierz, kąt drogi i wariometr to lekki sposób na pokazanie odczytów GPS i barometru. Nad horyzontem FL wskazuje wysokość barometryczną przy ciśnieniu standardowym, nawet bez GPS. Kreski oznaczają brak odczytu z barometru. ALT FT pokazuje wysokość GPS nad poziomem morza. TRK TRUE podaje kąt drogi GPS względem północy rzeczywistej, a nie kurs. Poziom baterii znajduje się w pierwszym wierszu strony pobliskiego ruchu oraz na radarze, gdy jest niski.
+      </p>
+      <p>
+        To nie są przyrządy pilotażowe. Horyzont pokazuje kąt przechylenia potrzebny do skoordynowanego zakrętu przy danej prędkości. Żaden czujnik w urządzeniu nie mierzy rzeczywistego przechylenia. Nic tutaj nie jest certyfikowane. To nie jest sztuczny horyzont do lotów w chmurach.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "sixpack.png", alt: "Ekran sześciu zegarów: prędkość względem ziemi, horyzont z poziomem lotu FL powyżej (037 dużymi cyframi, 50 małymi), wysokościomierz GPS, zakrętomierz z kulką, rzeczywisty kąt drogi oraz wariometr" %>
+      <figcaption>Sześć zegarów</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature">
+    <div>
+      <h3 id="g-meter">Przeciążenia <span class="highlight">zmierzone podczas lotu</span>.</h3>
+      <p>
+        Czwarta strona pokazuje przeciążeniomierz w Go+: surowe odczyty akcelerometru bez interpretacji. Znacznik wskazuje bieżące obciążenie skrzydła. Ramka wokół niego zaznacza najwyższe i najniższe przeciążenie w tym locie oraz największe przeciążenia boczne w lewo i w prawo.
+      </p>
+      <p>
+        Wartości szczytowe dotyczą bieżącego lotu i zerują się po uruchomieniu stopera lotu. Przeciążenia wzdłużne do przodu i do tyłu mają własny pasek, ponieważ hamowanie i twarde lądowanie nie stanowią obciążenia skrzydła.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "gmeter.png", alt: "Ekran przeciążeniomierza: znacznik wskazujący przeciążenie pionowe i boczne na wykresie, ramka ze szczytowymi wartościami tego lotu, boczny pasek przeciążeń wzdłużnych oraz trzy wiersze wartości w dziesiątych częściach g" %>
+      <figcaption>Przeciążeniomierz</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>

@@ -45,6 +45,7 @@
   .country-tabs {
     display: flex;
     flex-wrap: wrap;
+    flex-wrap: balance;
     justify-content: center;
     gap: var(--space-xs) var(--space-inline-xs);
     margin: var(--space-l) 0 0;
@@ -90,7 +91,10 @@
   .country-offers:has([value="fr"]:checked) [data-country]:not([data-country="fr"]),
   .country-offers:has([value="de"]:checked) [data-country]:not([data-country="de"]),
   .country-offers:has([value="it"]:checked) [data-country]:not([data-country="it"]),
-  .country-offers:has([value="es"]:checked) [data-country]:not([data-country="es"]) {
+  .country-offers:has([value="es"]:checked) [data-country]:not([data-country="es"]),
+  .country-offers:has([value="se"]:checked) [data-country]:not([data-country="se"]),
+  .country-offers:has([value="nl"]:checked) [data-country]:not([data-country="nl"]),
+  .country-offers:has([value="pl"]:checked) [data-country]:not([data-country="pl"]) {
     display: none;
   }
 }

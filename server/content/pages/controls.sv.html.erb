@@ -1,0 +1,231 @@
+---
+title: "Go: luftfartyg, inställningar och reglage"
+nav_title: Reglage
+slug: reglage
+description: "Använd pekytan och knappen på skyBlip Go. Byt luftfartyg, ange anropssignal, ändra radarinställningar och öppna diagnostiksidor utan telefon."
+parent: guides
+share_image: radar
+updated_on: "2026-12-06"
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "guides", label_type: :nav, class: "cta" %></p>
+  <h1>Använd Gos pekyta och knapp</h1>
+  <p class="lede">
+    Bläddra mellan sidor med pekytan. Öppna menyer med knappen. Använd diagnostiksidorna på arbetsbänken.
+  </p>
+</section>
+
+<section>
+  <div class="feature">
+    <div>
+      <h3 id="two-contacts">Pekytan flyttar, <span class="highlight">knappen utför</span>.</h3>
+      <p>
+        Den kapacitiva pekytan på ovankanten bläddrar genom de fyra sidorna
+        utan att ändra inställningar. Knappen på sidan öppnar den aktuella sidans meny,
+        och varje ytterligare tryck ändrar värdet på den markerade raden.
+      </p>
+      <p>
+        Två sidor har en meny. Radarmenyn, <span class="mono">SETTINGS</span>, börjar med <span class="mono">LIGHT</span>.
+        <span class="mono">AIRCRAFT</span>, den andra raden, visar det luftfartyg som används och öppnar <a href="#aircraft">din luftfartygslista</a>.
+        Därefter följer <span class="mono">RANGE</span> och <span class="mono">ALARM</span>, som du ändrar under flygning. <span class="mono">SETUP</span> öppnar det du ställer in en gång. Varje tryck verkställer ändringen direkt,
+        utom att rensa en ADS-B-adress eller ett FLARM-ID och att ta bort ett luftfartyg, som ber dig bekräfta på en andra skärm.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-radar.png", alt: "Inställningsmenyn: light, aircraft S-BLIP, range, alarm och setup, med knappens etikett CHANGE och pekytans etikett NEXT längst ner" %>
+      <figcaption>Radarmenyn</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p><span class="mono">SETUP</span> innehåller <span class="mono">UNITS</span>, <span class="mono">PLOT</span>, <span class="mono">BRAVO</span> för ihopparning, <span class="mono">MODE S</span> och <span class="mono">POWER</span>, som väljer vad som slår på och stänger av Go. Se <%= link_to_page "power", label: "hur kabelläget fungerar", anchor: "cable-mode" %>. Tryck lätt på pekytan efter <span class="mono">POWER</span> för att återgå till <span class="mono">SETTINGS</span>.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-setup.png", alt: "SETUP med sista raden markerad: units, plot, Bravo, Mode S och POWER med värdet BUTTON, samt pekytans etikett BACK" %>
+      <figcaption>Inställningsmenyn SETUP</figcaption>
+    </figure>
+  </div>
+
+  <ul class="points">
+    <li>Tryck lätt på pekytan för att gå till nästa sida</li>
+    <li>Håll fingret på pekytan i en sekund för att tysta ett aktivt larm, eller återgå till radarn om inget larm är aktivt</li>
+    <li>Tryck på knappen för att öppna menyn, om sidan har en</li>
+    <li>Tryck igen för att ändra värdet på den markerade raden</li>
+    <li>I <span class="mono">SETTINGS</span> trycker du lätt på pekytan efter sista raden för att återgå till sidan. I en meny som öppnats därifrån återgår du till <span class="mono">SETTINGS</span></li>
+    <li>Lämna reglagen orörda i en minut så återgår enheten automatiskt till sidan</li>
+  </ul>
+
+  <div class="feature">
+    <div>
+      <h3 id="aircraft">Spara flera luftfartyg, <span class="highlight">välj det du flyger</span>.</h3>
+      <p>
+        Go sparar upp till 8 luftfartyg, vart och ett med sin typ, anropssignal, ADS-B-adress och FLARM-ID. Ett av dem används: Go sänder dess anropssignal och adress och döljer dess egen transponder och FLARM på radarn. En ihopparad Bravo tar över samma adress. Öppna <span class="mono">AIRCRAFT</span> för att se listan. En stjärna markerar luftfartyget som används. Listan behåller den ordning du lade till dem i, så varje luftfartyg stannar på sin rad.
+      </p>
+      <p>
+        För att byta trycker du på knappen på radarn, trycker en gång på pekytan för att nå <span class="mono">AIRCRAFT</span> och trycker på knappen igen. Listan öppnas på första raden. Tryck dig ner till luftfartyget och tryck på <span class="mono">USE</span>. Det är tre knapptryck och ett tryck på pekytan, plus ett tryck för varje rad under den första. Go återgår till radarn med det nya luftfartyget i bruk, och inget annat ändras.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-aircraft.png", alt: "Luftfartygslistan: D-EFLY markerat med knappens etikett USE, F-JXYZ markerat med stjärna som aktivt luftfartyg, D-KABC och NEW AIRCRAFT" %>
+      <figcaption>Tre luftfartyg, F-JXYZ i bruk</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <p>
+        På luftfartyget i bruk visar knappen <span class="mono">EDIT</span>. Den öppnar det luftfartygets rader: <span class="mono">BRAVO</span>, <span class="mono">TYPE</span>, <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span>, <span class="mono">FLARM</span>, <span class="mono">FLARM ID</span> och <span class="mono">DELETE</span>. Go redigerar bara det luftfartyg du flyger. För att ändra ett annat väljer du det först. Tryck lätt på pekytan efter sista raden för att återgå till <span class="mono">SETTINGS</span>.
+      </p>
+      <p>
+        <span class="mono">BRAVO</span> och <span class="mono">FLARM</span> visar vad Bravo och Go hör ombord: ett namn, eller ett ord som anger varför inget hörs, som <span class="mono">UNPAIRED</span>, <span class="mono">IN FLIGHT</span> eller <span class="mono">NOT HEARD</span>. Tryck dig ner till en av dem för att se detaljerna. Dess knapp erbjuder samma val som aviseringen nedan: <span class="mono">USE</span>, <span class="mono">SET</span>, <span class="mono">ADD</span> eller <span class="mono">REPLACE</span>. <span class="mono">SET</span> fyller bara i ett tomt fält och byter aldrig namn på ett luftfartyg. För att rätta en adress skriver du in den. Utan ihopparad Bravo öppnar knappen på <span class="mono">BRAVO</span> Bravo-sidan.
+      </p>
+      <p>
+        <span class="mono">NEW AIRCRAFT</span>, den sista raden i listan, öppnar tomma rader. Luftfartyget sparas och tas i bruk när du sparar dess första rad. Lämnar du skärmen dessförinnan sparas ingenting. Raden försvinner när 8 luftfartyg är sparade. <span class="mono">DELETE</span> visas när du har fler än ett luftfartyg sparat och ber dig bekräfta. Det luftfartyg du flög tidigare tas då i bruk igen.
+      </p>
+      <p>
+        Ett luftfartyg namnges efter sin anropssignal, eller annars sin ADS-B-adress, sitt FLARM-ID eller <span class="mono">NEW</span>. På marken visar radarn det namnet under <span class="mono">GROUND</span> eller <span class="mono">TAXI</span>, så att du kan kontrollera det före start.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-editor.png", alt: "Raderna för D-EFLY: BRAVO UNPAIRED, TYPE LIGHT markerad, CALLSIGN D-EFLY, ADS-B 3C4A21, FLARM NOT HEARD, FLARM ID DD4A21 och DELETE" %>
+      <figcaption>Luftfartyget i bruk, öppnat med EDIT</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "radar-ground.png", alt: "Radarn på marken: GROUND i cirkeln med D-EFLY under" %>
+      <figcaption>Luftfartyget i bruk, visat på marken</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "aircraft-use.png", alt: "Aviseringen BRAVO HEARS: LIGHT, D-EFLY i tredubbel storlek och ADS-B 3C4A21, nedräkning med CANCELS IN 9 S samt valen USE och CLOSE" %>
+      <figcaption>Bravo hör ett sparat luftfartyg</figcaption>
+    </figure>
+  </div>
+
+  <p>
+    Med en ihopparad Bravo på marken och transpondern på <span class="mono">ALT</span> föreslår Go det luftfartyg Bravo hör. Om det är ett sparat luftfartyg erbjuder aviseringen <span class="mono">USE</span>. Om luftfartyget i bruk ännu inte har någon ADS-B-adress och ingen annan anropssignal fyller <span class="mono">SET</span> i dem. Annars sparar <span class="mono">ADD</span> ett nytt luftfartyg och tar det i bruk. När 8 är sparade ersätter <span class="mono">REPLACE</span> det luftfartyg som användes längst tillbaka i tiden, vars namn visas i aviseringen. En avisering ändrar aldrig adressen på ett luftfartyg du redan ställt in. Om ingen transponder hörs gör en FLARM ombord samma sak med sitt FLARM-ID, under <span class="mono">GO HEARS</span>. En avisering visas en gång varje gång Go slås på. Tryck lätt på pekytan för att stänga den.
+  </p>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="callsign">Din anropssignal, <span class="highlight">inmatad med två reglage</span>.</h3>
+      <p>
+        Anropssignalen är vad Go sänder ut. Andra piloter ser den bredvid din symbol, så använd det namn de hör på radion.
+        För de flesta luftfartyg är det registreringen, som D-EFLY. Ett franskt ultralätt flygplan använder sin radioanropssignal, F-J följt av tre bokstäver,
+        snarare än sitt identifieringsnummer. Ett segelflygplan som flygs med tävlingsnummer kan använda det numret.
+        För en skärmflygare eller hängglidare väljer du ett kort namn, eller inget alls. När bara skärmen byts ut behåller du samma luftfartygspost,
+        eftersom din identitet i luften förblir densamma.
+      </p>
+      <p>
+        <span class="mono">CALLSIGN</span>, <span class="mono">ADS-B</span> och <span class="mono">FLARM ID</span> öppnar ett inmatningsfält
+        i stället för att ändra ett värde. Inuti det byter reglagen roll:
+        pekytan ändrar tecknet ovanför strecket och knappen flyttar till
+        nästa tecken. Ordningen löper från mellanslag till bindestreck, <span class="mono">A</span> till
+        <span class="mono">Z</span>, <span class="mono">0</span> till
+        <span class="mono">9</span> och tillbaka till mellanslag. Om du passerar en bokstav
+        fortsätter du trycka tills den kommer tillbaka med samma rörelse. De två adresserna tar sex
+        hexadecimala siffror, <span class="mono">0</span> till <span class="mono">9</span>
+        och sedan <span class="mono">A</span> till <span class="mono">F</span>. Go nekar en
+        ADS-B-adress som ett annat sparat luftfartyg redan har och anger det luftfartygets namn.
+      </p>
+      <p>
+        Tryck på knappen på det sista tecknet för att spara anropssignalen. Eventuella mellanslag
+        i slutet tas bort. För att rensa en anropssignal ändrar du det första
+        tecknet till ett mellanslag och trycker på knappen. Knappens etikett
+        visar <span class="mono">ERASE</span> när det första tecknet är ett mellanslag. Om du lämnar fältet innan du är klar eller lämnar det orört i en minut sparas ingenting.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign.png", alt: "Anropssignalfältet: S-BLIP i tredubbel storlek, ett streck under tredje tecknet samt etiketterna NEXT för knappen och CHANGE för pekytan" %>
+      <figcaption>Anropssignalfältet</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign-blank.png", alt: "Anropssignalfältet med ett mellanslag som första tecken, strecket under det och knappens etikett som nu visar ERASE" %>
+      <figcaption>Första tecknet satt till mellanslag</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "menu-callsign-none.png", alt: "Luftfartygets rader efter knapptrycket, med raden CALLSIGN markerad och visande NONE, och luftfartyget nu kallat NEW" %>
+      <figcaption>Anropssignalen är rensad</figcaption>
+    </figure>
+  </div>
+
+  <div class="feature feature--reverse">
+    <div>
+      <h3 id="diagnostics">Fyra sidor att bläddra mellan, <span class="highlight">diagnostik öppnas vid namn</span>.</h3>
+      <p>
+        Tryck lätt på pekytan för att bläddra mellan radarn, listan, instrumenten och g-mätaren. Andra sidor hålls utanför den här slingan, så du hamnar inte på satellitstaplarna när du byter sida i luften. På en enhet utan tröghetssensor hoppar bläddringen över g-mätarsidan i stället för att visa
+        <span class="mono">NO SENSOR</span> var fjärde gång.
+      </p>
+      <p>
+        Öppna diagnostiksidorna vid namn från listans meny. När du stänger dem återgår du till sidan du var på. Skärmarna nedan är för kontroller på arbetsbänken, på plattan och för felrapporter. Du når dem inte genom att bläddra med pekytan. Bravo-loggen visar programvaran som körs på en ihopparad skyBlip Bravo, dess batteristatus och vad dess mottagare tar emot. För att spela in en flygning för en felrapport eller ett urladdningstest öppnar du enhetssidan i Briefing och startar inspelningen. Enhetens skärm visar vad som kommer att raderas. Tryck på knappen för att bekräfta och starta inspelningen.
+      </p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "menu-nearby.png", alt: "Menyn för Nearby: status, satellites, radio log, Bravo log och self test, de fem sidorna som öppnas vid namn" %>
+      <figcaption>Listans meny</figcaption>
+    </figure>
+  </div>
+
+  <div class="shots">
+    <figure class="shot">
+      <%= screen_image_tag "status.png", alt: "Statussidan: positionsfix och satelliter, position, färdväg, antal luftfartyg, sändningsstatus, sensorhubb, lufttryck, de två höjderna, hastighet, vertikalhastighet samt batteri i volt och procent" %>
+      <figcaption>Status</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "satellites.png", alt: "Satellitsidan: en stapel per satellit grupperad efter konstellation, med en prickad referenslinje vid 40 dB-Hz" %>
+      <figcaption>Satelliter</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "radio-log.png", alt: "Radiologgen: under positionsfixen, PPS-signalens status och bakgrundsbrusnivån, en rad per mottagen eller sänd kort radiosändning, nyast först, med tid, riktning, kanal, innehåll, adress och signalnivå" %>
+      <figcaption>Radiologg</figcaption>
+    </figure>
+    <figure class="shot">
+      <%= screen_image_tag "self-test.png", alt: "Självtestsidan: RADIO SX1262 CCA OK visar att radion lyssnar före sändning, GNSS L76K 2 HZ visar att GPS-mottagaren beräknar två positioner per sekund, och varje komponent på kortet har sitt testresultat" %>
+      <figcaption>Självtest</figcaption>
+    </figure>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Handgrepp</th><th>På en sida</th><th>I en meny</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>Tryck lätt på pekytan</th>
+          <td>går till nästa sida, eller nekar en bekräftelsefråga på skärmen</td>
+          <td>flyttar till nästa rad. Efter sista raden återgår du till sidan från <span class="mono">SETTINGS</span>, eller till <span class="mono">SETTINGS</span> från en meny som öppnats därifrån</td>
+        </tr>
+        <tr>
+          <th>Håll fingret på pekytan, 1&nbsp;s</th>
+          <td>tystar ett aktivt larm, eller återgår till radarn om inget larm är aktivt</td>
+          <td>återgår till radarn</td>
+        </tr>
+        <tr>
+          <th>Ett tryck på knappen</th>
+          <td>öppnar sidans meny, eller godkänner en bekräftelsefråga på skärmen</td>
+          <td>utför valet på markerad rad, och varje ytterligare tryck ändrar värdet igen</td>
+        </tr>
+        <tr>
+          <th>Håll knappen intryckt, 2&nbsp;s</th>
+          <td colspan="2">stänger av enheten</td>
+        </tr>
+        <tr>
+          <th>Samma hållning, med fingret på pekytan</th>
+          <td colspan="2">stänger av enheten och lämnar skärmen tom, för förvaring</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band">
+  <%= render "shared/pager", page: @page %>
+  <%= render "shared/cta" %>
+</section>
