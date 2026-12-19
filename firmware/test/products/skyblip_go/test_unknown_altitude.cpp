@@ -73,22 +73,7 @@ bool blip_anywhere(const ui::Canvas& glass, ui::Vertical vertical) {
 }
 
 std::vector<flight::LogEvent> flight_events(Rig& rig) {
-    std::vector<flight::LogEvent> out;
-    platform::host::FlashRegion& flash = rig.platform.log_flash();
-    std::vector<uint8_t> raw(flash.sector_bytes());
-    for (uint32_t sector = 0; sector < flash.sector_count(); sector++) {
-        REQUIRE(is_ok(flash.read(sector * flash.sector_bytes(), raw.data(), flash.sector_bytes())));
-        store::SectorHeader header{};
-        if (store::decode_sector_header(raw.data(), header) != Status::Ok) continue;
-        if (header.owner != store::SectorOwner::Flights) continue;
-        for (uint32_t slot = 0; slot < flight::kLogSlotsPerSector; slot++) {
-            flight::LogEvent event{};
-            if (flight::decode_log_event(raw.data() + flight::log_record_offset(slot),
-                                         header.session_id, event) == Status::Ok)
-                out.push_back(event);
-        }
-    }
-    return out;
+    return flight::flight_events(rig.platform.log_flash());
 }
 
 struct Written {

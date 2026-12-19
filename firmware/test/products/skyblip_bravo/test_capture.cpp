@@ -10,11 +10,6 @@ namespace {
 constexpr const char* kArmed =
     "{\"command\":\"acknowledgement\",\"acknowledge\":true,\"reason\":\"capture\"}";
 
-std::string refusal(const char* reason) {
-    return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"") +
-           reason + "\"}";
-}
-
 std::string capture(const char* profile) {
     return std::string("{\"command\":\"capture\",\"profile\":\"") + profile + "\"}";
 }
@@ -76,7 +71,7 @@ TEST_CASE("bravo capture: an unanswered prompt expires, and nothing is armed") {
     rig.seconds_with_fix(2);
     rig.send(capture("full").c_str());
     rig.run_for(common::kPromptCeilingMs + 1000);
-    CHECK(rig.last_on(events::Endpoint::Config) == refusal("expired"));
+    CHECK(rig.last_on(events::Endpoint::Config) == config_refusal("expired"));
     CHECK_FALSE(rig.product.capture().capturing());
 }
 
@@ -94,7 +89,7 @@ TEST_CASE("bravo capture: in flight it is refused before it stands, and a take-o
 
     rig.send(capture("full").c_str());
     rig.run_for(200);
-    CHECK(rig.last_on(events::Endpoint::Config) == refusal("in_flight"));
+    CHECK(rig.last_on(events::Endpoint::Config) == config_refusal("in_flight"));
     CHECK(rig.product.button().prompt() == common::Pending::None);
     CHECK_FALSE(rig.product.capture().capturing());
 }
@@ -105,14 +100,14 @@ TEST_CASE("bravo capture: an arm while one runs and a stop while none runs are r
     rig.seconds_with_fix(2);
     rig.send(capture("stop").c_str());
     rig.run_for(200);
-    CHECK(rig.last_on(events::Endpoint::Config) == refusal("not_capturing"));
+    CHECK(rig.last_on(events::Endpoint::Config) == config_refusal("not_capturing"));
     CHECK(rig.product.button().prompt() == common::Pending::None);
 
     allow(rig, "power_run");
     REQUIRE(rig.product.capture().capturing());
     rig.send(capture("full").c_str());
     rig.run_for(200);
-    CHECK(rig.last_on(events::Endpoint::Config) == refusal("capturing"));
+    CHECK(rig.last_on(events::Endpoint::Config) == config_refusal("capturing"));
     CHECK(rig.product.button().prompt() == common::Pending::None);
     CHECK(rig.product.diagnostics().profile() == diagnostics::Profile::PowerRun);
 }
@@ -144,10 +139,10 @@ TEST_CASE("bravo capture: a frame with no profile, or one past mode_s, stages no
     rig.seconds_with_fix(2);
     rig.send("{\"command\":\"capture\"}");
     rig.run_for(200);
-    CHECK(rig.last_on(events::Endpoint::Config) == refusal("invalid"));
+    CHECK(rig.last_on(events::Endpoint::Config) == config_refusal("invalid"));
     rig.send("{\"command\":\"capture\",\"profile\":5}");
     rig.run_for(200);
-    CHECK(rig.last_on(events::Endpoint::Config) == refusal("out_of_range"));
+    CHECK(rig.last_on(events::Endpoint::Config) == config_refusal("out_of_range"));
     CHECK(rig.product.button().prompt() == common::Pending::None);
 }
 
@@ -158,6 +153,6 @@ TEST_CASE("bravo capture: a unit with no flash refuses it no_storage") {
     rig.seconds_with_fix(2);
     rig.send(capture("full").c_str());
     rig.run_for(200);
-    CHECK(rig.last_on(events::Endpoint::Config) == refusal("no_storage"));
+    CHECK(rig.last_on(events::Endpoint::Config) == config_refusal("no_storage"));
     CHECK(rig.product.button().prompt() == common::Pending::None);
 }

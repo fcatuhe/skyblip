@@ -1,18 +1,10 @@
 #include <optional>
 #include <string>
 
-#include "core/comms/identity_link.h"
 #include "core/dfu/update.h"
-#include "core/identity/unit.h"
 #include "doctest/doctest.h"
-#include "hardware/platform/host/identity.h"
-#include "hardware/platform/host/link.h"
-#include "hardware/platform/host/platform.h"
-#include "hardware/platform/host/watchdog.h"
-#include "products/common/services/config_service.h"
-#include "products/skyblip_go/settings_store.h"
 #include "test/support/bravo_rig.h"
-#include "test/support/config_frame.h"
+#include "test/support/identity_desk.h"
 #include "test/support/product_rig.h"
 
 using namespace skyblip;
@@ -20,42 +12,13 @@ using platform::host::Identity;
 
 namespace {
 
-constexpr uint16_t kChromePayloadBytes = 495;
+constexpr uint16_t kChromePayloadBytes = IdentityDesk::kChromePayloadBytes;
 const ports::ImageVersion kRunning{0, 3, 0, 1234};
 const char* const kAsk = "{\"command\":\"identity\"}";
 
-struct Desk {
-    platform::host::Link link;
-    platform::host::Watchdog watchdog;
-    platform::host::Dfu dfu{watchdog};
-    go::Settings settings = go::defaults();
-    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder, kNothingAboard};
-    common::ConfigService config{link, store, &dfu};
-    Identity port{std::nullopt};
-    platform::host::Random random;
-    identity::Unit unit{port, random};
-    comms::IdentityLink identity{unit};
-
-    Desk() {
-        link.declare_payload_bytes(kChromePayloadBytes);
-        link.raise_link(1);
-        dfu.running_version_valid = true;
-        dfu.running_image_version = kRunning;
-        dfu.release = true;
-        unit.load();
-        config.set_identity(&identity);
-    }
-
-    std::string ask() {
-        config.on_rx(config_frame(kAsk));
-        return link_text(link.last().bytes);
-    }
+struct Desk : IdentityDesk {
+    std::string ask() { return say(kAsk); }
 };
-
-std::string refusal(const char* word) {
-    return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"") +
-           word + "\"}";
-}
 
 constexpr ports::Capabilities without(ports::Capability part) {
     return static_cast<ports::Capabilities>(
@@ -108,7 +71,7 @@ TEST_CASE("identity: answered in flight, since it changes nothing on the unit") 
 TEST_CASE("identity: a unit that cannot read its running version refuses no_version") {
     Desk desk;
     desk.dfu.running_version_valid = false;
-    CHECK(desk.ask() == refusal("no_version"));
+    CHECK(desk.ask() == config_refusal("no_version"));
 }
 
 TEST_CASE(
@@ -121,7 +84,7 @@ TEST_CASE(
     Desk narrow;
     narrow.dfu.running_image_version = dfu::kWidestVersion;
     narrow.link.declare_payload_bytes(comms::IdentityLink::kIdentityFrameBytes - 1);
-    CHECK(narrow.ask() == refusal("small_mtu"));
+    CHECK(narrow.ask() == config_refusal("small_mtu"));
 }
 
 TEST_CASE("identity: a product that hands the config service no identity answers unknown_command") {
@@ -134,7 +97,7 @@ TEST_CASE("identity: a product that hands the config service no identity answers
     link.declare_payload_bytes(kChromePayloadBytes);
     link.raise_link(1);
     config.on_rx(config_frame(kAsk));
-    CHECK(link_text(link.last().bytes) == refusal("unknown_command"));
+    CHECK(link_text(link.last().bytes) == config_refusal("unknown_command"));
 }
 
 TEST_CASE("identity: a Go is plus with inclinometer, buzzer and haptic fitted, standard without") {

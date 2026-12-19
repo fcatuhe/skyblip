@@ -1,58 +1,27 @@
 #include <optional>
 #include <string>
 
-#include "core/comms/identity_link.h"
 #include "core/dfu/update.h"
-#include "core/identity/unit.h"
 #include "core/identity/variant.h"
 #include "doctest/doctest.h"
-#include "hardware/platform/host/identity.h"
-#include "hardware/platform/host/link.h"
-#include "hardware/platform/host/platform.h"
-#include "hardware/platform/host/random.h"
-#include "hardware/platform/host/watchdog.h"
-#include "products/common/services/config_service.h"
-#include "products/skyblip_go/settings_store.h"
 #include "simulator/world/hex.h"
 #include "test/support/activation_vectors.h"
-#include "test/support/config_frame.h"
+#include "test/support/identity_desk.h"
 
 using namespace skyblip;
 using platform::host::Identity;
 
 namespace {
 
-constexpr uint16_t kChromePayloadBytes = 495;
+constexpr uint16_t kChromePayloadBytes = IdentityDesk::kChromePayloadBytes;
 constexpr uint8_t kGo = static_cast<uint8_t>(dfu::Product::Go);
 constexpr uint8_t kPlus = static_cast<uint8_t>(identity::Variant::Plus);
 
-struct Desk {
-    platform::host::Link link;
-    platform::host::Watchdog watchdog;
-    platform::host::Dfu dfu{watchdog};
-    go::Settings settings = go::defaults();
-    go::SettingsStore store{settings, kTestActivation, kNoOwnTransponder, kNothingAboard};
-    common::ConfigService config{link, store, &dfu};
-    Identity port;
-    platform::host::Random random;
-    identity::Unit unit{port, random};
-    comms::IdentityLink identity{unit};
+struct Desk : IdentityDesk {
     ActivationVectors vectors;
 
-    explicit Desk(std::optional<uint16_t> serial = std::nullopt) : port(serial) {
-        link.declare_payload_bytes(kChromePayloadBytes);
-        link.raise_link(1);
-        dfu.running_version_valid = true;
-        dfu.running_image_version = ports::ImageVersion{0, 3, 0, 1234};
-        dfu.release = true;
-        unit.load();
-        config.set_identity(&identity);
+    explicit Desk(std::optional<uint16_t> serial = std::nullopt) : IdentityDesk(serial) {
         config.set_variant(identity::Variant::Plus);
-    }
-
-    std::string say(const std::string& json) {
-        config.on_rx(config_frame(json.c_str()));
-        return link.sent.empty() ? std::string() : link_text(link.last().bytes);
     }
 
     std::string attest(const std::string& server_nonce) {
@@ -61,11 +30,6 @@ struct Desk {
 
     std::string attest_with_vectors() { return attest(vectors.text("server_nonce")); }
 };
-
-std::string refusal(const char* word) {
-    return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":false,\"reason\":\"") +
-           word + "\"}";
-}
 
 crypto::Ed25519::Signature signature_in(const std::string& frame) {
     crypto::Ed25519::Signature signature{};
@@ -136,7 +100,7 @@ TEST_CASE("attestation: the signature covers the variant the unit found at this 
 TEST_CASE("attestation: an activated unit refuses in flight, and one with no fix answers") {
     Desk flying(Identity::kSerial);
     flying.config.set_flight_state(flight::FlightState::Airborne);
-    CHECK(flying.attest_with_vectors() == refusal("in_flight"));
+    CHECK(flying.attest_with_vectors() == config_refusal("in_flight"));
 
     Desk indoors(Identity::kSerial);
     REQUIRE(indoors.config.flight_state() == flight::FlightState::Unknown);
@@ -148,24 +112,24 @@ TEST_CASE("attestation: a unit with no key, or no version to report, signs nothi
         Desk desk(Identity::kSerial);
         desk.port.key_provisioned = false;
         desk.unit.load();
-        CHECK(desk.attest_with_vectors() == refusal("keyless"));
+        CHECK(desk.attest_with_vectors() == config_refusal("keyless"));
     }
     SUBCASE("no running version") {
         Desk desk(Identity::kSerial);
         desk.dfu.running_version_valid = false;
-        CHECK(desk.attest_with_vectors() == refusal("keyless"));
+        CHECK(desk.attest_with_vectors() == config_refusal("keyless"));
     }
 }
 
 TEST_CASE("attestation: an attest without a server nonce is invalid") {
     Desk desk(Identity::kSerial);
-    CHECK(desk.say("{\"command\":\"attest\"}") == refusal("invalid"));
+    CHECK(desk.say("{\"command\":\"attest\"}") == config_refusal("invalid"));
 }
 
 TEST_CASE("attestation: a link that cannot carry the frame is answered small_mtu, not a drop") {
     Desk desk(Identity::kSerial);
     desk.link.declare_payload_bytes(comms::IdentityLink::kAttestationFrameBytes - 1);
-    CHECK(desk.attest_with_vectors() == refusal("small_mtu"));
+    CHECK(desk.attest_with_vectors() == config_refusal("small_mtu"));
     CHECK(desk.config.link_drops() == 0);
 }
 
@@ -191,5 +155,5 @@ TEST_CASE(
     link.raise_link(1);
     config.on_rx(config_frame(
         "{\"command\":\"attest\",\"server_nonce\":\"00000000000000000000000000000000\"}"));
-    CHECK(link_text(link.last().bytes) == refusal("unknown_command"));
+    CHECK(link_text(link.last().bytes) == config_refusal("unknown_command"));
 }
