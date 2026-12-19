@@ -77,13 +77,13 @@ TEST_CASE("pair from a browser: each unit named, both pin, and the Go says paire
     pairing.prove(pairing.bravo, true);
     pairing.bravo.say(kPairGo);
     pairing.pair.run_for(300);
-    CHECK(pairing.bravo.heard(acknowledgement(true, "pair")));
+    CHECK(pairing.bravo.heard(config_acknowledgement(true, "pair")));
     CHECK(pairing.pair.peer().accepting() == 0x1C5B);
 
     pairing.prove(pairing.go, true);
     pairing.go.say(kPairBravo);
     pairing.pair.run_for(300);
-    CHECK(pairing.go.heard(acknowledgement(true, "pair")));
+    CHECK(pairing.go.heard(config_acknowledgement(true, "pair")));
     CHECK(pairing.pair.go.product.screen().page() == go::Page::Bravo);
     pairing.pair.run_for(5000);
 
@@ -92,7 +92,7 @@ TEST_CASE("pair from a browser: each unit named, both pin, and the Go says paire
     CHECK(pairing.pair.peer().paired());
     CHECK(bravo::address_of(pairing.pair.bravo.product.settings().peer) ==
           PairedLink::kCentralAddress);
-    CHECK(pairing.go.heard().back() == acknowledgement(true, "paired"));
+    CHECK(pairing.go.heard().back() == config_acknowledgement(true, "paired"));
     CHECK_FALSE(pairing.pair.peer().accepting());
 
     pairing.go.say("{\"command\":\"get\"}");
@@ -102,7 +102,7 @@ TEST_CASE("pair from a browser: each unit named, both pin, and the Go says paire
     CHECK(pairing.bravo.heard().back().find("\"paired_tag\":7259") != std::string::npos);
     pairing.go.say(kPairBravo);
     pairing.pair.run_for(300);
-    CHECK(pairing.go.heard().back() == acknowledgement(true, "paired"));
+    CHECK(pairing.go.heard().back() == config_acknowledgement(true, "paired"));
 }
 
 TEST_CASE("pair from a browser: the BRAVO page shows the search, then the wait for the button") {
@@ -124,13 +124,13 @@ TEST_CASE("pair from a browser: the BRAVO page shows the search, then the wait f
     pairing.pair.press_bravo();
     pairing.pair.run_for(3000);
     CHECK(pairing.pair.go_pinned());
-    CHECK(pairing.go.heard().back() == acknowledgement(true, "paired"));
+    CHECK(pairing.go.heard().back() == config_acknowledgement(true, "paired"));
 }
 
 TEST_CASE("pair from a browser: the press that allows an untrusted browser's pair trusts it") {
     Pairing pairing;
     pairing.prove(pairing.go, false);
-    CHECK(pairing.go.heard().back() == acknowledgement(false, "untrusted"));
+    CHECK(pairing.go.heard().back() == config_acknowledgement(false, "untrusted"));
     pairing.go.say(kPairBravo);
     pairing.pair.run_for(3000);
     common::ConfigService& config = pairing.go.config;
@@ -139,12 +139,12 @@ TEST_CASE("pair from a browser: the press that allows an untrusted browser's pai
 
     pairing.pair.go.press();
     pairing.pair.run_for(2000);
-    CHECK(pairing.go.heard(acknowledgement(true, "pair")));
+    CHECK(pairing.go.heard(config_acknowledgement(true, "pair")));
     CHECK(config.trusted_browsers().count() == 1);
     pairing.pair.press_bravo();
     pairing.pair.run_for(3000);
     CHECK(pairing.pair.go_pinned());
-    CHECK(pairing.go.heard().back() == acknowledgement(true, "paired"));
+    CHECK(pairing.go.heard().back() == config_acknowledgement(true, "paired"));
 }
 
 TEST_CASE("pair from a browser: no Bravo with the tag in the connect ceiling is not_found") {
@@ -152,7 +152,7 @@ TEST_CASE("pair from a browser: no Bravo with the tag in the connect ceiling is 
     pairing.prove(pairing.go, true);
     pairing.go.say("{\"command\":\"pair\",\"tag\":4660}");
     pairing.pair.run_for(go::BravoService::kConnectCeilingMs + 500);
-    CHECK(pairing.go.heard().back() == acknowledgement(false, "not_found"));
+    CHECK(pairing.go.heard().back() == config_acknowledgement(false, "not_found"));
     CHECK(pairing.pair.service().step() == go::BravoStep::Refused);
     CHECK(pairing.pair.service().refusal() == go::BravoRefusal::NotFound);
     CHECK_FALSE(pairing.pair.go_pinned());
@@ -163,7 +163,7 @@ TEST_CASE("pair from a browser: a Bravo nobody presses in the answer ceiling is 
     pairing.prove(pairing.go, true);
     pairing.go.say(kPairBravo);
     pairing.pair.run_for(go::BravoService::kAnswerCeilingMs + 3000);
-    CHECK(pairing.go.heard().back() == acknowledgement(false, "no_answer"));
+    CHECK(pairing.go.heard().back() == config_acknowledgement(false, "no_answer"));
 }
 
 TEST_CASE("pair from a browser: the pad leaves the search, and the browser hears cancelled") {
@@ -174,7 +174,7 @@ TEST_CASE("pair from a browser: the pad leaves the search, and the browser hears
     pairing.pair.run_for(1000);
     pairing.pair.go.tap();
     pairing.pair.run_for(300);
-    CHECK(pairing.go.heard().back() == acknowledgement(false, "cancelled"));
+    CHECK(pairing.go.heard().back() == config_acknowledgement(false, "cancelled"));
     CHECK_FALSE(pairing.pair.service().seeking());
 }
 
@@ -190,7 +190,7 @@ TEST_CASE("pair from a browser: a Go paired with another Bravo says farewell to 
                          go::BravoService::kConnectCeilingMs + 1000);
     CHECK_FALSE(pairing.pair.go_pinned());
     CHECK_FALSE(pairing.pair.peer().paired());
-    CHECK(pairing.go.heard().back() == acknowledgement(false, "not_found"));
+    CHECK(pairing.go.heard().back() == config_acknowledgement(false, "not_found"));
 }
 
 TEST_CASE("pair from a browser: Bravo answers only the Go it was named, and only for a minute") {
@@ -212,6 +212,6 @@ TEST_CASE("pair from a browser: an untrusted browser cannot arm Bravo's press") 
     pairing.prove(pairing.bravo, false);
     pairing.bravo.say(kPairGo);
     pairing.pair.run_for(300);
-    CHECK(pairing.bravo.heard().back() == acknowledgement(false, "untrusted"));
+    CHECK(pairing.bravo.heard().back() == config_acknowledgement(false, "untrusted"));
     CHECK_FALSE(pairing.pair.peer().accepting());
 }

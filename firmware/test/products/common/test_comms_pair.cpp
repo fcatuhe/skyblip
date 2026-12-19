@@ -28,7 +28,8 @@ struct Desk : IdentityDesk {
         config.trusted_browsers().store(key, "Chrome on Android");
         random.queue(kNonce);
         say("{\"command\":\"browser_challenge\"}");
-        REQUIRE(say(trust_browser(kBrowserSeed, kNonce)) == acknowledgement(true, "trusted"));
+        REQUIRE(say(trust_browser(kBrowserSeed, kNonce)) ==
+                config_acknowledgement(true, "trusted"));
     }
 };
 
@@ -37,7 +38,7 @@ struct Desk : IdentityDesk {
 TEST_CASE("pair: a trusted browser starts the Go's pairing at once, and hands it the tag once") {
     Desk desk(common::PairingSide::Go);
     desk.trust();
-    CHECK(desk.pair(kBravoTag) == acknowledgement(true, "pair"));
+    CHECK(desk.pair(kBravoTag) == config_acknowledgement(true, "pair"));
     CHECK(desk.config.pending() == common::Pending::None);
     CHECK(desk.config.take_pair_request() == kBravoTag);
     CHECK_FALSE(desk.config.take_pair_request());
@@ -48,7 +49,8 @@ TEST_CASE("pair: an untrusted browser's pair asks on the Go's glass, and the pre
     Desk desk(common::PairingSide::Go);
     desk.random.queue(kNonce);
     desk.say("{\"command\":\"browser_challenge\"}");
-    REQUIRE(desk.say(trust_browser(kBrowserSeed, kNonce)) == acknowledgement(false, "untrusted"));
+    REQUIRE(desk.say(trust_browser(kBrowserSeed, kNonce)) ==
+            config_acknowledgement(false, "untrusted"));
 
     CHECK(desk.pair(kBravoTag) ==
           "{\"command\":\"acknowledgement\",\"acknowledge\":false,\"pending\":true,"
@@ -60,7 +62,7 @@ TEST_CASE("pair: an untrusted browser's pair asks on the Go's glass, and the pre
     CHECK_FALSE(desk.config.take_pair_request());
 
     desk.config.confirm();
-    CHECK(link_text(desk.link.last().bytes) == acknowledgement(true, "pair"));
+    CHECK(link_text(desk.link.last().bytes) == config_acknowledgement(true, "pair"));
     CHECK(desk.config.take_pair_request() == kBravoTag);
     CHECK(desk.config.trusted_browsers().count() == 1);
     CHECK(desk.config.browsers_dirty());
@@ -71,35 +73,35 @@ TEST_CASE("pair: a press refused, a take-off or thirty seconds start no pairing"
     desk.pair(kBravoTag);
     desk.config.cancel();
     CHECK_FALSE(desk.config.take_pair_request());
-    CHECK(desk.pair(kBravoTag) == acknowledgement(false, "refused_on_device"));
+    CHECK(desk.pair(kBravoTag) == config_acknowledgement(false, "refused_on_device"));
 
     Desk flying(common::PairingSide::Go);
     flying.pair(kBravoTag);
     flying.config.set_flight_state(flight::FlightState::Airborne);
-    CHECK(link_text(flying.link.last_to(1)) == acknowledgement(false, "in_flight"));
+    CHECK(link_text(flying.link.last_to(1)) == config_acknowledgement(false, "in_flight"));
     CHECK(flying.config.pending() == common::Pending::None);
 
     Desk waiting(common::PairingSide::Go);
     waiting.pair(kBravoTag);
     waiting.config.tick(common::kPromptCeilingMs);
-    CHECK(link_text(waiting.link.last().bytes) == acknowledgement(false, "expired"));
+    CHECK(link_text(waiting.link.last().bytes) == config_acknowledgement(false, "expired"));
     CHECK_FALSE(waiting.config.take_pair_request());
 }
 
 TEST_CASE("pair: refused in flight, invalid without a tag, out_of_range past 16 bits") {
     Desk desk(common::PairingSide::Go);
     desk.trust();
-    CHECK(desk.say("{\"command\":\"pair\"}") == acknowledgement(false, "invalid"));
-    CHECK(desk.pair(65536) == acknowledgement(false, "out_of_range"));
+    CHECK(desk.say("{\"command\":\"pair\"}") == config_acknowledgement(false, "invalid"));
+    CHECK(desk.pair(65536) == config_acknowledgement(false, "out_of_range"));
     desk.config.set_flight_state(flight::FlightState::Airborne);
-    CHECK(desk.pair(kBravoTag) == acknowledgement(false, "in_flight"));
+    CHECK(desk.pair(kBravoTag) == config_acknowledgement(false, "in_flight"));
     CHECK_FALSE(desk.config.take_pair_request());
 }
 
 TEST_CASE("pair: a unit already paired with that tag answers paired, and its config names it") {
     Desk desk(common::PairingSide::Go);
     desk.config.set_paired_tag(kBravoTag);
-    CHECK(desk.pair(kBravoTag) == acknowledgement(true, "paired"));
+    CHECK(desk.pair(kBravoTag) == config_acknowledgement(true, "paired"));
     CHECK(desk.config.pending() == common::Pending::None);
     CHECK(desk.say("{\"command\":\"get\"}").find("\"paired_tag\":16170,") != std::string::npos);
 
@@ -114,18 +116,18 @@ TEST_CASE("pair: a unit already paired with that tag answers paired, and its con
 
 TEST_CASE("pair: Bravo pairs only for a trusted browser, and never asks on a glass it lacks") {
     Desk desk(common::PairingSide::Bravo);
-    CHECK(desk.pair(0x1C5B) == acknowledgement(false, "untrusted"));
+    CHECK(desk.pair(0x1C5B) == config_acknowledgement(false, "untrusted"));
     CHECK(desk.config.pending() == common::Pending::None);
     desk.trust();
-    CHECK(desk.pair(0x1C5B) == acknowledgement(true, "pair"));
+    CHECK(desk.pair(0x1C5B) == config_acknowledgement(true, "pair"));
     CHECK(desk.config.take_pair_request() == 0x1C5B);
     desk.config.set_flight_state(flight::FlightState::Airborne);
-    CHECK(desk.pair(0x1C5B) == acknowledgement(false, "in_flight"));
+    CHECK(desk.pair(0x1C5B) == config_acknowledgement(false, "in_flight"));
 }
 
 TEST_CASE("pair: a unit that pairs with nothing answers unknown_command") {
     Desk desk(common::PairingSide::None);
-    CHECK(desk.pair(kBravoTag) == acknowledgement(false, "unknown_command"));
+    CHECK(desk.pair(kBravoTag) == config_acknowledgement(false, "unknown_command"));
 }
 
 TEST_CASE("pair: the Go's verdict reaches the session that asked, and nobody once it dropped") {
@@ -136,7 +138,7 @@ TEST_CASE("pair: the Go's verdict reaches the session that asked, and nobody onc
     desk.config.pairing_ended(link::Reason::Paired);
     REQUIRE(desk.link.sent.size() == before + 1);
     CHECK(desk.link.last().session == 1);
-    CHECK(link_text(desk.link.last().bytes) == acknowledgement(true, "paired"));
+    CHECK(link_text(desk.link.last().bytes) == config_acknowledgement(true, "paired"));
     desk.config.pairing_ended(link::Reason::NotFound);
     CHECK(desk.link.sent.size() == before + 1);
 
@@ -154,8 +156,8 @@ TEST_CASE("pair: a newer pair on the Go tells the browser of the one it replaced
     desk.trust();
     desk.pair(kBravoTag);
     const size_t before = desk.link.sent.size();
-    CHECK(desk.pair(0x01B7) == acknowledgement(true, "pair"));
+    CHECK(desk.pair(0x01B7) == config_acknowledgement(true, "pair"));
     REQUIRE(desk.link.sent.size() == before + 2);
-    CHECK(link_text(desk.link.sent[before].bytes) == acknowledgement(false, "cancelled"));
+    CHECK(link_text(desk.link.sent[before].bytes) == config_acknowledgement(false, "cancelled"));
     CHECK(desk.config.take_pair_request() == 0x01B7);
 }

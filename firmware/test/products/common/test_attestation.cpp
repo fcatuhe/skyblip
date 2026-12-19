@@ -13,6 +13,7 @@ using platform::host::Identity;
 
 namespace {
 
+constexpr uint16_t kChromePayloadBytes = IdentityDesk::kChromePayloadBytes;
 constexpr uint8_t kGo = static_cast<uint8_t>(dfu::Product::Go);
 constexpr uint8_t kPlus = static_cast<uint8_t>(identity::Variant::Plus);
 
@@ -99,7 +100,7 @@ TEST_CASE("attestation: the signature covers the variant the unit found at this 
 TEST_CASE("attestation: an activated unit refuses in flight, and one with no fix answers") {
     Desk flying(Identity::kSerial);
     flying.config.set_flight_state(flight::FlightState::Airborne);
-    CHECK(flying.attest_with_vectors() == refusal("in_flight"));
+    CHECK(flying.attest_with_vectors() == config_refusal("in_flight"));
 
     Desk indoors(Identity::kSerial);
     REQUIRE(indoors.config.flight_state() == flight::FlightState::Unknown);
@@ -111,24 +112,24 @@ TEST_CASE("attestation: a unit with no key, or no version to report, signs nothi
         Desk desk(Identity::kSerial);
         desk.port.key_provisioned = false;
         desk.unit.load();
-        CHECK(desk.attest_with_vectors() == refusal("keyless"));
+        CHECK(desk.attest_with_vectors() == config_refusal("keyless"));
     }
     SUBCASE("no running version") {
         Desk desk(Identity::kSerial);
         desk.dfu.running_version_valid = false;
-        CHECK(desk.attest_with_vectors() == refusal("keyless"));
+        CHECK(desk.attest_with_vectors() == config_refusal("keyless"));
     }
 }
 
 TEST_CASE("attestation: an attest without a server nonce is invalid") {
     Desk desk(Identity::kSerial);
-    CHECK(desk.say("{\"command\":\"attest\"}") == refusal("invalid"));
+    CHECK(desk.say("{\"command\":\"attest\"}") == config_refusal("invalid"));
 }
 
 TEST_CASE("attestation: a link that cannot carry the frame is answered small_mtu, not a drop") {
     Desk desk(Identity::kSerial);
     desk.link.declare_payload_bytes(comms::IdentityLink::kAttestationFrameBytes - 1);
-    CHECK(desk.attest_with_vectors() == refusal("small_mtu"));
+    CHECK(desk.attest_with_vectors() == config_refusal("small_mtu"));
     CHECK(desk.config.link_drops() == 0);
 }
 
@@ -154,5 +155,5 @@ TEST_CASE(
     link.raise_link(1);
     config.on_rx(config_frame(
         "{\"command\":\"attest\",\"server_nonce\":\"00000000000000000000000000000000\"}"));
-    CHECK(link_text(link.last().bytes) == refusal("unknown_command"));
+    CHECK(link_text(link.last().bytes) == config_refusal("unknown_command"));
 }

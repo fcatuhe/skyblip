@@ -100,9 +100,9 @@ TEST_CASE("firmware channel: a set that mixes the channel with a setting is refu
     GoBench bench;
 
     CHECK(bench.send("{\"command\":\"set\",\"units\":\"metric\",\"firmware_channel\":\"beta\"}") ==
-          refusal("invalid"));
+          config_refusal("invalid"));
     CHECK(bench.send("{\"command\":\"set\",\"panel_drive\":\"held\","
-                     "\"firmware_channel_at\":1767225600}") == refusal("invalid"));
+                     "\"firmware_channel_at\":1767225600}") == config_refusal("invalid"));
 
     CHECK(bench.config.pending() == common::Pending::None);
     CHECK(bench.settings.units == go::Units::Nautical);
@@ -115,8 +115,9 @@ TEST_CASE(
     GoBench bench;
 
     CHECK(bench.send("{\"command\":\"set\",\"firmware_channel_at\":1767225600}") ==
-          refusal("invalid"));
-    CHECK(bench.send("{\"command\":\"set\",\"firmware_channel\":4}") == refusal("out_of_range"));
+          config_refusal("invalid"));
+    CHECK(bench.send("{\"command\":\"set\",\"firmware_channel\":4}") ==
+          config_refusal("out_of_range"));
 
     CHECK(bench.config.firmware_channel() == dfu::ChannelChoice{});
     CHECK_FALSE(bench.config.settings_dirty());

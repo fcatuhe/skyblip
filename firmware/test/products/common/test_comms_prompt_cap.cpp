@@ -75,13 +75,13 @@ TEST_CASE("comms prompt cap: a no-op set every 20 s keeps no prompt past 30 s fr
         REQUIRE(desk.config.pending() == Pending::Set);
 
         desk.config.tick(21000);
-        CHECK(desk.say("{\"command\":\"set\"}") == refusal("prompt_pending"));
+        CHECK(desk.say("{\"command\":\"set\"}") == config_refusal("prompt_pending"));
         desk.config.tick(1000 + kPromptCeilingMs - 1);
         REQUIRE(desk.config.pending() == Pending::Set);
 
         desk.config.tick(1000 + kPromptCeilingMs);
         CHECK(desk.config.pending() == Pending::None);
-        CHECK(desk.last() == refusal("expired"));
+        CHECK(desk.last() == config_refusal("expired"));
     }
 }
 
@@ -105,9 +105,9 @@ TEST_CASE("comms prompt cap: a prompt command while a prompt stands leaves that 
     desk.config.tick(11000);
     for (const char* command : kPromptCommands) {
         CAPTURE(command);
-        CHECK(desk.say(command) == refusal("prompt_pending"));
+        CHECK(desk.say(command) == config_refusal("prompt_pending"));
     }
-    CHECK(desk.erase() == refusal("prompt_pending"));
+    CHECK(desk.erase() == config_refusal("prompt_pending"));
     CHECK(desk.config.pending() == Pending::Set);
     CHECK(desk.config.prompt_detail() == detail);
 
@@ -123,11 +123,11 @@ TEST_CASE("comms prompt cap: a prompt that stands still expires 30 s after it wa
     desk.say("{\"command\":\"recovery\"}");
     REQUIRE(desk.config.pending() == Pending::Recovery);
     desk.config.tick(29000);
-    CHECK(desk.say("{\"command\":\"recovery\"}") == refusal("prompt_pending"));
+    CHECK(desk.say("{\"command\":\"recovery\"}") == config_refusal("prompt_pending"));
 
     desk.config.tick(1000 + kPromptCeilingMs);
     CHECK(desk.config.pending() == Pending::None);
-    CHECK(desk.last() == refusal("expired"));
+    CHECK(desk.last() == config_refusal("expired"));
     desk.config.confirm();
     CHECK_FALSE(taken(desk.config));
 }
@@ -136,15 +136,15 @@ TEST_CASE("comms prompt cap: after a refusal, that link raises no prompt until i
     Desk desk;
     desk.say(kSetType);
     desk.config.cancel();
-    REQUIRE(desk.last() == refusal("cancelled"));
+    REQUIRE(desk.last() == config_refusal("cancelled"));
 
     desk.config.tick(1000 + 10u * kPromptCeilingMs);
     for (const char* command : kPromptCommands) {
         CAPTURE(command);
-        CHECK(desk.say(command) == refusal("refused_on_device"));
+        CHECK(desk.say(command) == config_refusal("refused_on_device"));
         CHECK(desk.config.pending() == Pending::None);
     }
-    CHECK(desk.erase() == refusal("refused_on_device"));
+    CHECK(desk.erase() == config_refusal("refused_on_device"));
     CHECK(desk.say("{\"command\":\"get\"}").find("\"command\":\"config\"") != std::string::npos);
     CHECK(int(desk.settings.flown().aircraft_type) == 1);
 
@@ -158,7 +158,7 @@ TEST_CASE("comms prompt cap: an expiry, a take-off and a dropped link start no r
         Desk desk;
         desk.say(kSetType);
         desk.config.tick(1000 + kPromptCeilingMs);
-        REQUIRE(desk.last() == refusal("expired"));
+        REQUIRE(desk.last() == config_refusal("expired"));
         CHECK(desk.say(kSetType).find("\"pending\":true") != std::string::npos);
     }
     SUBCASE("take-off") {
@@ -209,7 +209,7 @@ TEST_CASE("comms prompt cap: the update page's settings, install and retry run o
 
     rig.send("{\"command\":\"recovery\"}");
     rig.run_for(kPromptCeilingMs + 1000);
-    REQUIRE(rig.last_on(events::Endpoint::Config) == refusal("expired"));
+    REQUIRE(rig.last_on(events::Endpoint::Config) == config_refusal("expired"));
 
     rig.send("{\"command\":\"dfu\",\"version\":\"0.2.0+15\"}");
     rig.run_for(3000);
@@ -231,11 +231,11 @@ TEST_CASE("comms prompt cap: on the glass, a tap refuses and a new connection as
     REQUIRE(rig.product.screen().prompt() == Pending::Set);
     rig.tap();
     rig.run_for(1000);
-    REQUIRE(rig.last_on(events::Endpoint::Config) == refusal("cancelled"));
+    REQUIRE(rig.last_on(events::Endpoint::Config) == config_refusal("cancelled"));
 
     rig.send(kSetType);
     rig.run_for(3000);
-    CHECK(rig.last_on(events::Endpoint::Config) == refusal("refused_on_device"));
+    CHECK(rig.last_on(events::Endpoint::Config) == config_refusal("refused_on_device"));
     CHECK(rig.product.screen().prompt() == Pending::None);
 
     rig.drop_link();

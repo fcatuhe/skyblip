@@ -44,12 +44,14 @@ inline std::string link_text(const std::string& frame) {
     return simulator::link_text::text_from_frame(frame);
 }
 
-inline std::string acknowledgement(bool accepted, const char* reason) {
+inline std::string config_acknowledgement(bool accepted, const char* reason) {
     return std::string("{\"command\":\"acknowledgement\",\"acknowledge\":") +
            (accepted ? "true" : "false") + ",\"reason\":\"" + reason + "\"}";
 }
 
-inline std::string refusal(const char* reason) { return acknowledgement(false, reason); }
+inline std::string config_refusal(const char* reason) {
+    return config_acknowledgement(false, reason);
+}
 
 }
 

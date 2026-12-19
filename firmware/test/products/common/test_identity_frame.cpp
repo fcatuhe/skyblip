@@ -71,7 +71,7 @@ TEST_CASE("identity: answered in flight, since it changes nothing on the unit") 
 TEST_CASE("identity: a unit that cannot read its running version refuses no_version") {
     Desk desk;
     desk.dfu.running_version_valid = false;
-    CHECK(desk.ask() == refusal("no_version"));
+    CHECK(desk.ask() == config_refusal("no_version"));
 }
 
 TEST_CASE(
@@ -84,7 +84,7 @@ TEST_CASE(
     Desk narrow;
     narrow.dfu.running_image_version = dfu::kWidestVersion;
     narrow.link.declare_payload_bytes(comms::IdentityLink::kIdentityFrameBytes - 1);
-    CHECK(narrow.ask() == refusal("small_mtu"));
+    CHECK(narrow.ask() == config_refusal("small_mtu"));
 }
 
 TEST_CASE("identity: a product that hands the config service no identity answers unknown_command") {
@@ -97,7 +97,7 @@ TEST_CASE("identity: a product that hands the config service no identity answers
     link.declare_payload_bytes(kChromePayloadBytes);
     link.raise_link(1);
     config.on_rx(config_frame(kAsk));
-    CHECK(link_text(link.last().bytes) == refusal("unknown_command"));
+    CHECK(link_text(link.last().bytes) == config_refusal("unknown_command"));
 }
 
 TEST_CASE("identity: a Go is plus with inclinometer, buzzer and haptic fitted, standard without") {
