@@ -1,6 +1,3 @@
-#!/usr/bin/env sh
-
-PORT="${PORT:-8119}" # BLIP
-
-echo "Local: http://skyblip.localhost:$PORT/"
-PORT=$PORT exec ./bin/rails server "$@"
+#!/usr/bin/env ruby
+ENV["PORT"] ||= "8119"
+exec "./bin/rails", "server", *ARGV
