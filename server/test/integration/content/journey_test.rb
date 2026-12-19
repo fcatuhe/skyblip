@@ -36,6 +36,10 @@ class Content::JourneyTest < ActionDispatch::IntegrationTest
         assert_select ".site-header > .site-nav + .device-tabs"
         assert_select ".site-nav > .site-nav-links a[aria-current]", count: 1
         assert_select ".site-nav > .site-nav-links a[aria-current][href=?]", paths.first
+        buy_href = "#{prefix.empty? ? '/buy' : '/fr/s-equiper'}#where"
+        try_href = prefix.empty? ? "/try" : "/fr/essayer"
+        assert_select ".page-hero .signature a.button--primary[href=?]", buy_href, count: 1
+        assert_select ".page-hero .signature a[href=?]", try_href, count: 1
       end
     end
   end
