@@ -54,6 +54,10 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
   <p>If your aircraft has a transponder, <%= link_to_page "blog/own-aircraft", label: "set the Go to the aircraft&rsquo;s ICAO address".html_safe %>, the six-digit hex code that identifies it. Enter the same address under <strong>Ownship Mode S/OGN Codes</strong> in Stratux so it can recognise the Go as your own aircraft rather than nearby traffic. The filter checks the address regardless of which radio received it. <%= link_to_page "compare", anchor: "together", label: "Other ways to combine traffic devices" %>.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -86,8 +90,4 @@ card_photo: pages/skyblip-bravo/seeed-x1.avif
       <span class="support">The &ldquo;Stratux lite&rdquo; build and the ground test by a pilot who chose to keep both devices.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

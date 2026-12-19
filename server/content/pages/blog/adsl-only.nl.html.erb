@@ -51,6 +51,10 @@ card_diagram: second
   <p>Bravo detecteert ook Mode&nbsp;S-transponders die geen ADS-B uitzenden. Die signalen bevatten geen positie. Een gekoppelde Go toont hun hoogte in de hoek van zijn radar, zonder alarm. Een compatibele navigatie-app krijgt de hoogte van één van deze luchtvaartuigen tegelijk, zonder positie.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -75,8 +79,4 @@ card_diagram: second
       <span class="support">De luistervensters en het zendschema van de Go.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

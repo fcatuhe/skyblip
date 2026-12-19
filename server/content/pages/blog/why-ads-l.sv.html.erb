@@ -51,6 +51,10 @@ card_photo: pages/buy/skyblip-go-plus.avif
   <p>Markstationer kan sluta resten av glappet. ADS-L inkluderar en upplänk från marken som kan återutsända ADS-B-trafik, och väder, till ADS-L-mottagare. Få stationer sänder den ännu, och Frankrike har nästan inga. Våra <%= link_to_page "roadmap", label: "skyPost-stationer" %> är tänkta att bygga ut den täckningen.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -77,8 +81,4 @@ card_photo: pages/buy/skyblip-go-plus.avif
       <span class="support">20&nbsp;W 1090ES, sändning endast tillåten i Storbritannien, Australien och Nya Zeeland.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

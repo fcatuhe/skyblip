@@ -68,6 +68,10 @@ card_diagram: app_links
   <p>Om de cockpit eenvoudig en overzichtelijk te houden, geef je je navigatie-app één directe radiofeed (bijvoorbeeld je Go of Tango via BLE). Neem je meer dan één zender mee aan boord, vul dan in elke zender hetzelfde ICAO-adres in zodat ontvangers die meerdere bronnen samenvoegen één luchtvaartuig tonen.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -92,8 +96,4 @@ card_diagram: app_links
       <span class="support">Conflicten door dubbele radio- en netwerkfeeds in één app en de GDL&nbsp;90-brugaanpak.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

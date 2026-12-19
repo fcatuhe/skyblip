@@ -76,6 +76,10 @@ card_diagram: altitude_references
   <p>In short: ADS-L and FLARM work in GNSS ellipsoidal height, ADS-B is converted to ellipsoidal height whenever its velocity message provides the GNSS-baro delta, and each unit&rsquo;s barometer takes over whenever an ADS-B or Mode&nbsp;S transponder only speaks 1013.25&nbsp;hPa. You never have to set QNH on skyBlip, and two incompatible references are never subtracted from each other.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -100,8 +104,4 @@ card_diagram: altitude_references
       <span class="support">The HAE-then-pressure comparison order, the 10&nbsp;s window on the ADS-B delta, the 46&nbsp;m geoid fallback and the BME280 and SPA06 barometers.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

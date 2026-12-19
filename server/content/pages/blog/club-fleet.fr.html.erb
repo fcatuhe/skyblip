@@ -52,10 +52,10 @@ card_screen: pages/skyblip-go/menu-aircraft.png
   <p>Le Go est une aide à la veille visuelle, non certifiée. Il ne remplace pas un transpondeur là où il est obligatoire, et il n&rsquo;émet pas en FLARM. Notre <%= link_to_page "compare", label: "comparatif" %> le compare aux boîtiers installés, et le <%= link_to_page "buy", label: "guide d'achat" %> indique des vendeurs dans cinq pays.</p>
 </section>
 
-<section>
-  <%= render "shared/pager", page: @page %>
+<section class="band band--tint">
+  <%= render "shared/cta" %>
 </section>
 
-<section class="band">
-  <%= render "shared/cta" %>
+<section>
+  <%= render "shared/pager", page: @page %>
 </section>

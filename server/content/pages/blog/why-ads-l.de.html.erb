@@ -51,6 +51,10 @@ card_photo: pages/buy/skyblip-go-plus.avif
   <p>Bodenstationen können den Rest der Lücke schließen. ADS-L sieht einen Uplink vom Boden vor, der ADS-B-Verkehr und Wetter an ADS-L-Empfänger weiterleiten kann. Bisher senden ihn nur wenige Stationen, und Frankreich hat fast keine. Unsere <%= link_to_page "roadmap", label: "skyPost-Stationen" %> sollen diese Abdeckung erweitern.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -77,8 +81,4 @@ card_photo: pages/buy/skyblip-go-plus.avif
       <span class="support">20&nbsp;W 1090ES, Senden nur im Vereinigten Königreich, in Australien und in Neuseeland erlaubt.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

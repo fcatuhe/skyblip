@@ -64,6 +64,10 @@ card_diagram: srd860_bands
   <p>Dans la même discussion sur Pilot und Flugzeug, un pilote a rappelé la raison pragmatique&nbsp;: la bande 978&nbsp;MHz de l&rsquo;UAT américain reste bloquée par des usages militaires et de radionavigation dans plusieurs grands pays européens, ce qui limite les essais à quelques initiatives locales. La bande SRD 868&nbsp;MHz, elle, est ouverte dans toute l&rsquo;Europe sans licence de station individuelle. Et le découpage de la seconde ADS-L réserve déjà la plage de 200 à 450&nbsp;ms à l&rsquo;écoute des stations sol sur 869,525&nbsp;MHz&nbsp;: une seule radio 868&nbsp;MHz suffit donc pour recevoir à la fois le trafic direct et les futurs relais sol-air.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -88,8 +92,4 @@ card_diagram: srd860_bands
       <span class="support">En anglais pour les tests et le projet de déclaration. Le budget 12,95&nbsp;dBm p.a.r., le seuil CCA de &minus;78&nbsp;dBm et le suivi glissant du cycle de 1&nbsp;%.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

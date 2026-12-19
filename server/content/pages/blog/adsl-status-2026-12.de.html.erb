@@ -110,6 +110,10 @@ card_screen: pages/skyblip-go/menu-callsign.png
   <p>Jedes Gerät, das mitfliegt, macht den Luftraum für alle sicherer, für bestehende Nutzer wie für neue.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -154,8 +158,4 @@ card_screen: pages/skyblip-go/menu-callsign.png
       <span class="support">Fragen von Piloten zu ADS-L, ADS-B und UAT, Kanada und UAT, die Schweizer Stationen, und ein ADS-L-Drachen auf der Live-Karte von SafeSky.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

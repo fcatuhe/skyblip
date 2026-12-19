@@ -77,6 +77,10 @@ card_diagram: altitude_references
   <p>In sintesi: ADS-L e FLARM lavorano in altezza ellissoidica GNSS, ADS-B viene riportato in altezza ellissoidica appena il messaggio di velocità fornisce lo scarto GNSS-baro, e il barometro di ciascun dispositivo subentra appena un transponder ADS-B o Mode&nbsp;S parla solo in 1013,25&nbsp;hPa. Su skyBlip non devi mai impostare alcun QNH, e due riferimenti incompatibili non vengono mai sottratti l&rsquo;uno dall&rsquo;altro.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -101,8 +105,4 @@ card_diagram: altitude_references
       <span class="support">In inglese. L&rsquo;ordine di confronto HAE poi pressione, la finestra di 10&nbsp;s sullo scarto ADS-B, il ripiego geoide di 46&nbsp;m e i barometri BME280 e SPA06.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

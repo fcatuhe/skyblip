@@ -50,6 +50,10 @@ card_photo: pages/buy/skyblip-go-plus.avif
   <p>Ground stations can close the rest of the gap. ADS-L includes an uplink from the ground, which can relay ADS-B traffic, and weather, to ADS-L receivers. Few stations transmit it yet, and France has almost none. Our <%= link_to_page "roadmap", label: "skyPost stations" %> are intended to extend that coverage.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -76,8 +80,4 @@ card_photo: pages/buy/skyblip-go-plus.avif
       <span class="support">20&nbsp;W 1090ES, transmit allowed in the UK, Australia and New Zealand only.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

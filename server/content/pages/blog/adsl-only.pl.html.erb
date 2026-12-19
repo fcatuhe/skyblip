@@ -51,6 +51,10 @@ card_diagram: second
   <p>Bravo wykrywa również transpondery Mode&nbsp;S, które nie wysyłają ADS-B. Takie sygnały nie zawierają pozycji. Sparowany Go pokazuje ich wysokość w rogu radaru, bez alarmu. Zgodna aplikacja nawigacyjna otrzymuje wysokość jednego takiego statku powietrznego naraz, bez jego pozycji.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -75,8 +79,4 @@ card_diagram: second
       <span class="support">Okna nasłuchu i harmonogram nadawania Go.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

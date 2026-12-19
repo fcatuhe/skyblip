@@ -116,6 +116,10 @@ card_diagram: cycle
   <p>La specifica lascia già al trasmettitore la scelta della frequenza, purché alterni, quindi non serve alcuna modifica ad ADS-L. Ogni posizione ADS-L arriva allora dove i ricevitori con una sola radio stanno ascoltando, come mostra il secondo grafico. Va bene anche per i dispositivi FLARM. Potrebbero trasmettere ADS-L negli intervalli che già usano e, dove la radio lo consente, ricevere ADS-L sulla frequenza che stanno già ascoltando, senza rinunciare a nessuna ricezione FLARM.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -148,8 +152,4 @@ card_diagram: cycle
       <span class="support">Il Go dichiara una ricezione parziale in banda M e usa l&rsquo;uplink del traffico, non il meteo. I suoi orari esatti di ascolto e di trasmissione.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

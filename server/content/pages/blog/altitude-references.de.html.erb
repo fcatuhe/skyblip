@@ -77,6 +77,10 @@ card_diagram: altitude_references
   <p>Kurz gesagt: ADS-L und FLARM arbeiten mit ellipsoidischer GNSS-Höhe, ADS-B wird auf ellipsoidische Höhe umgerechnet, sobald die Geschwindigkeitsmeldung das GNSS-Baro-Delta enthält, und das Barometer in jedem Gerät übernimmt, sobald ein ADS-B- oder Mode-S-Transponder nur in 1013,25&nbsp;hPa sendet. Auf skyBlip müssen Sie nie ein QNH einstellen, und zwei unvereinbare Höhenbezüge werden niemals voneinander abgezogen.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -101,8 +105,4 @@ card_diagram: altitude_references
       <span class="support">Auf Englisch. Die Vergleichsreihenfolge HAE vor Druckhöhe, das 10-s-Fenster für das ADS-B-Delta, der 46-m-Geoid-Ersatzwert sowie die Barometer BME280 und SPA06.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

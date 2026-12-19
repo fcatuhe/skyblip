@@ -68,6 +68,10 @@ card_diagram: app_links
   <p>Pour garder un cockpit simple et lisible, mieux vaut confier à l&rsquo;application de navigation un seul flux radio direct (par exemple votre Go ou votre Tango en BLE). Si vous utilisez plusieurs émetteurs à bord, renseignez la même adresse OACI partout afin que les récepteurs capables de fusionner plusieurs sources n&rsquo;affichent qu&rsquo;un seul avion.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -92,8 +96,4 @@ card_diagram: app_links
       <span class="support">Les difficultés des doubles flux radio + réseau dans une même application et l&rsquo;approche GDL&nbsp;90.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

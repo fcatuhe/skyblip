@@ -51,6 +51,10 @@ card_diagram: second
   <p>Bravo rileva anche i transponder Mode S che non trasmettono ADS-B. Quei segnali non contengono una posizione. Un Go abbinato ne mostra la quota nell&rsquo;angolo del suo radar, senza avviso. Un&rsquo;app di navigazione compatibile riceve la quota di uno di questi aeromobili alla volta, ma non la sua posizione.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -75,8 +79,4 @@ card_diagram: second
       <span class="support">Le finestre di ascolto del Go e la programmazione delle trasmissioni.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

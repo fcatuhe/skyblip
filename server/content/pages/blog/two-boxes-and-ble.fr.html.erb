@@ -55,6 +55,10 @@ card_diagram: battery_budget
   <p>Plusieurs pilotes en pendulaire ou en biplace tandem étroit ont demandé si le Bravo pouvait un jour émettre et recevoir en ADS-L sans écran, voire avec une antenne déportée. Le MeshTracker&nbsp;X1 ne pourra jamais faire simultanément l&rsquo;ADS-L et l&rsquo;ADS-B, pour la raison de radio unique exposée plus haut. L&rsquo;utiliser uniquement en ADS-L demanderait par ailleurs de mesurer sa chaîne radio et son antenne interne pour vérifier la conformité EASA. En attendant, un Go reste à peine plus grand que le Bravo et peut être placé n&rsquo;importe où antenne vers le haut si vous consultez le trafic sur votre tablette. Une intégration au tableau de bord avec antenne extérieure fait partie des pistes de <%= link_to_page "roadmap", label: "skyBlip Panel" %>.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -79,8 +83,4 @@ card_diagram: battery_budget
       <span class="support">En anglais. Les mesures d&rsquo;autonomie complètes au banc.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

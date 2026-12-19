@@ -63,6 +63,10 @@ card_diagram: who_sees_you
   <p>Hosting a station helps everyone who shares the airspace around the field: club pilots, visitors, gliders, microlights, free flight and drone pilots. Our <%= link_to_page "about", label: "written pledge", anchor: "pledge" %> keeps position transmissions, traffic reception and alerts free for recreational flying and air sports, including through ground relays. If your airfield or model club would like to host one of the first stations, write to us at <a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a>.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -107,8 +111,4 @@ card_diagram: who_sees_you
       <span class="support">What skyPost will relay, what stays free, the Go as a traffic uplink client but not a weather one, and the order of traffic sources.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

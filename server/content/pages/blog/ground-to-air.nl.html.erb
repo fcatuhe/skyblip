@@ -64,6 +64,10 @@ card_diagram: who_sees_you
   <p>Een station plaatsen helpt iedereen die het luchtruim rond het veld deelt: clubvliegers, bezoekers, zweefvliegers, ULM&rsquo;s, vrijvliegers en dronevliegers. Onze <%= link_to_page "about", label: "schriftelijke belofte", anchor: "pledge" %> houdt positie-uitzendingen, verkeersontvangst en waarschuwingen gratis voor recreatief vliegen en luchtsport, ook via grondrelais. Wil jouw vliegveld of modelvliegclub een van de eerste stations plaatsen, schrijf ons dan op <a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a>.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -108,8 +112,4 @@ card_diagram: who_sees_you
       <span class="support">Wat skyPost gaat doorsturen, wat gratis blijft, de Go als ontvanger van verkeersuplinks maar niet van weer, en de volgorde van verkeersbronnen.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

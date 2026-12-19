@@ -116,6 +116,10 @@ card_diagram: cycle
   <p>Die Spezifikation lässt den Sender schon heute die Frequenz wählen, solange er wechselt. ADS-L muss dafür also nicht geändert werden. Jede ADS-L-Position landet dann dort, wo Empfänger mit einem Funkmodul hören, wie die zweite Grafik zeigt. Das passt auch zu FLARM-Geräten. Sie könnten ADS-L in den Zeitfenstern senden, die sie schon nutzen, und, wo das Funkmodul es erlaubt, ADS-L auf der Frequenz hören, auf der sie ohnehin gerade hören, ohne auf FLARM-Empfang zu verzichten.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -148,8 +152,4 @@ card_diagram: cycle
       <span class="support">Der Go erklärt teilweisen Empfang im M-Band und nutzt den Verkehrs-Uplink, kein Wetter. Seine genauen Empfangs- und Sendezeiten.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

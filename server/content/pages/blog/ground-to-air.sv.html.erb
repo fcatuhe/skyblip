@@ -64,6 +64,10 @@ card_diagram: who_sees_you
   <p>Att driva en station hjälper alla som delar luftrummet runt fältet: klubbpiloter, besökare, segelflyg, ultralätt, skärmflyg och drönarpiloter. Vårt <%= link_to_page "about", label: "skriftliga löfte", anchor: "pledge" %> håller positionssändningar, trafikmottagning och varningar gratis för fritidsflyg och flygsport, även via markreläer. Om ert flygfält eller er modellflygklubb vill vara värd för en av de första stationerna, skriv till oss på <a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a>.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -108,8 +112,4 @@ card_diagram: who_sees_you
       <span class="support">Vad skyPost kommer att återutsända, vad som förblir gratis, Go som klient för trafikupplänk men inte väder, samt prioritetsordningen mellan trafikkällor.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

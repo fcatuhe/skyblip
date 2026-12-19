@@ -57,6 +57,10 @@ card_screen: pages/skyblip-go/cable-off.png
   <p>Ein Go an der vorhandenen USB-Buchse bleibt ein tragbares Gerät. Wir liefern die nach <%= link_to_page "blog/pocket-or-installed", label: "CS-SC057a" %> geforderten Erklärungen nicht. Ein Festeinbau nach dieser CS-STAN-Standardänderung ist derzeit also nicht möglich.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -77,8 +81,4 @@ card_screen: pages/skyblip-go/cable-off.png
       <span class="support">Die Bedienelemente und die Anzeigen beim Start, im Betrieb und beim Abschalten.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

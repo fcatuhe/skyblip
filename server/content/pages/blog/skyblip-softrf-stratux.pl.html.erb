@@ -39,6 +39,10 @@ card_photo: pages/guides/briefing-setup.avif
   <p>Go odbiera ADS-L i FLARM. Dla ADS-B łączy się z drugim kieszonkowym urządzeniem, <%= link_to_page "skyblip-bravo", label: "Bravo" %>, zamiast rosnąć w większe pudełko.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -51,8 +55,4 @@ card_photo: pages/guides/briefing-setup.avif
       <span class="support">Oprogramowanie układowe, jego testy zgodności oraz testy zasilania na stole pomiarowym.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

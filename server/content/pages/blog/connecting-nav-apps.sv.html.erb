@@ -68,6 +68,10 @@ card_diagram: app_links
   <p>För att hålla cockpit enkel och lättläst ger du din navigationsapp ett direkt radioflöde (till exempel din Go eller Tango över BLE). Om du har fler än en sändare ombord matar du in samma ICAO-adress i varje enhet så att mottagare som slår ihop flera källor visar ett enda luftfartyg.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -92,8 +96,4 @@ card_diagram: app_links
       <span class="support">Konflikter från dubbla radio- och nätverksflöden i samma app, samt GDL&nbsp;90-bryggans arbetssätt.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

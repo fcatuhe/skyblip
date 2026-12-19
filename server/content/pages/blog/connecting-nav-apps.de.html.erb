@@ -68,6 +68,10 @@ card_diagram: app_links
   <p>Für ein übersichtliches Cockpit überlassen Sie der Navigations-App am besten einen einzigen direkten Funk-Datenstrom (etwa Ihren Go oder Tango per BLE). Wenn Sie mehrere Sender an Bord betreiben, tragen Sie überall dieselbe ICAO-Adresse ein, damit Empfänger mit Mehrfachquellen-Fusion nur ein einziges Flugzeug anzeigen.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -92,8 +96,4 @@ card_diagram: app_links
       <span class="support">Die Probleme doppelter Datenströme aus Funk und Netz in einer App sowie der GDL-90-Ansatz.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

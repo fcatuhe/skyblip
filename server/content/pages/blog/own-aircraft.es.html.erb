@@ -113,6 +113,10 @@ card_screen: pages/skyblip-go/aircraft-proposal.png
   <p>La sugerencia de Frank es buena: ofrecer para un equipo FLARM o ADS-L a bordo una propuesta que puedas aceptar con una pulsación, como hace Bravo con el transpondedor. Todavía no lo hemos implementado y no hay una fecha prevista. Gracias, Frank, por plantearlo.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -130,8 +134,4 @@ card_screen: pages/skyblip-go/aircraft-proposal.png
       <span class="support">La pregunta de Frank a la que responde este artículo.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

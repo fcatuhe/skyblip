@@ -67,6 +67,10 @@ card_diagram: app_links
   <p>To keep the cockpit simple and readable, give your navigation app one direct radio feed (for instance your Go or Tango over BLE). If you carry more than one transmitter on board, enter the same ICAO address in every one so receivers that merge multiple sources show one aircraft.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -91,8 +95,4 @@ card_diagram: app_links
       <span class="support">Conflicts from dual radio and network feeds in one app, and the GDL&nbsp;90 bridge approach.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

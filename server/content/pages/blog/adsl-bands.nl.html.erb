@@ -116,6 +116,10 @@ card_diagram: cycle
   <p>De specificatie laat een zender nu al vrij de frequentie te kiezen zolang hij afwisselt, dus hiervoor hoeft ADS-L niet eens te worden aangepast. Elke ADS-L-positie valt dan precies waar ontvangers met één radio luisteren, zoals het tweede schema toont. Het past ook bij FLARM-apparaten. Die kunnen ADS-L verzenden in de vensters die ze al gebruiken en, waar de radio het toelaat, ADS-L ontvangen op de frequentie waarop ze toch al luisteren, zonder enige FLARM-ontvangst op te geven.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -148,8 +152,4 @@ card_diagram: cycle
       <span class="support">De Go verklaart gedeeltelijke M-bandontvangst en gebruikt de verkeersuplink, niet het weer. Zijn exacte luister- en zendtijden.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

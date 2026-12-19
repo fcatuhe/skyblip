@@ -68,6 +68,10 @@ card_diagram: app_links
   <p>Per mantenere la cabina semplice e leggibile, conviene affidare all&rsquo;app di navigazione un solo flusso radio diretto (per esempio il tuo Go o il tuo Tango via BLE). Se usi più trasmettitori a bordo, imposta ovunque lo stesso indirizzo ICAO, così i ricevitori capaci di fondere più sorgenti mostrano un solo aeromobile.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -92,8 +96,4 @@ card_diagram: app_links
       <span class="support">Le difficoltà dei doppi flussi radio + rete nella stessa app e l&rsquo;approccio GDL&nbsp;90.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

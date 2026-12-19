@@ -47,6 +47,10 @@ card_screen: pages/skyblip-go/satellites.png
   <p>Nie lataliśmy jeszcze z Go i SkyDemon na iPadzie bez GPS. Jeśli to wypróbujesz, sprawdź na ziemi, czy aplikacja pokazuje Twoją pozycję. Daj nam znać, jak się sprawdza. Dziękujemy za pytanie, Markusie.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -71,8 +75,4 @@ card_screen: pages/skyblip-go/satellites.png
       <span class="support">Zmiana harmonogramu w wersji 0.8.1 i sposób oszacowania opóźnienia.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

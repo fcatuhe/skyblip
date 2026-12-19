@@ -47,6 +47,10 @@ card_screen: pages/skyblip-go/satellites.png
   <p>Aún no hemos volado con un Go y SkyDemon en un iPad sin GPS. Si lo pruebas, comprueba en tierra que la aplicación muestra tu posición. Cuéntanos cómo te funciona. Gracias por la pregunta, Markus.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -71,8 +75,4 @@ card_screen: pages/skyblip-go/satellites.png
       <span class="support">El cambio del firmware 0.8.1 y cómo se ha calculado el retraso.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

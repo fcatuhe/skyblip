@@ -116,6 +116,10 @@ card_diagram: cycle
   <p>Specyfikacja już pozwala nadajnikowi wybrać częstotliwość, o ile przełącza ją naprzemiennie, więc nie wymaga to żadnej zmiany w ADS-L. Każda pozycja ADS-L trafia wtedy tam, gdzie nasłuchują odbiorniki z jednym radiem, jak pokazuje drugi wykres. Pasuje to również urządzeniom FLARM. Mogą one nadawać ADS-L w oknach, z których już korzystają, a tam gdzie pozwala na to radio, odbierać ADS-L na częstotliwości, której i tak słuchają, bez rezygnowania z odbioru FLARM.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -148,8 +152,4 @@ card_diagram: cycle
       <span class="support">Go deklaruje częściowy odbiór pasma M i wykorzystuje uplink ruchu bez pogody. Dokładne czasy nasłuchu i nadawania.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

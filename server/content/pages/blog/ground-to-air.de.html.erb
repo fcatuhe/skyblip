@@ -64,6 +64,10 @@ card_diagram: who_sees_you
   <p>Eine Station hilft allen, die sich den Luftraum rund um den Platz teilen: Vereinspiloten, Gästen, Segelfliegern, Ultraleichtpiloten, Gleitschirm- und Drachenfliegern und Drohnenpiloten. Unsere <%= link_to_page "about", label: "schriftliche Zusage", anchor: "pledge" %> hält das Senden der Position, den Empfang von Verkehr und die Warnungen für Freizeitflieger und Luftsportler kostenlos, auch über Bodenstationen. Wenn Ihr Flugplatz oder Ihr Modellflugverein eine der ersten Stationen aufstellen möchte, schreiben Sie uns an <a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a>.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -108,8 +112,4 @@ card_diagram: who_sees_you
       <span class="support">Was skyPost weiterleiten wird, was kostenlos bleibt, der Go als Empfänger des Verkehrs-Uplinks, aber nicht des Wetters, und die Reihenfolge der Verkehrsquellen.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

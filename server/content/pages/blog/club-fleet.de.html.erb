@@ -52,10 +52,10 @@ card_screen: pages/skyblip-go/menu-aircraft.png
   <p>Go ist eine nicht zugelassene Hilfe für die Luftraumbeobachtung. Er ersetzt keinen Transponder, wo einer vorgeschrieben ist, und er sendet kein FLARM. Unser <%= link_to_page "compare", label: "Vergleich" %> stellt ihn neben Einbaugeräte, und die <%= link_to_page "buy", label: "Kaufberatung" %> nennt Händler in fünf Ländern.</p>
 </section>
 
-<section>
-  <%= render "shared/pager", page: @page %>
+<section class="band band--tint">
+  <%= render "shared/cta" %>
 </section>
 
-<section class="band">
-  <%= render "shared/cta" %>
+<section>
+  <%= render "shared/pager", page: @page %>
 </section>

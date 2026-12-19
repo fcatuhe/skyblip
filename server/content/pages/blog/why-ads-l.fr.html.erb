@@ -51,6 +51,10 @@ card_photo: pages/buy/skyblip-go-plus.avif
   <p>Les stations sol peuvent combler le reste. L&rsquo;ADS-L prévoit une liaison montante depuis le sol, qui peut relayer le trafic ADS-B, et la météo, vers les récepteurs ADS-L. Peu de stations l&rsquo;émettent encore, et la France n&rsquo;en compte presque aucune. Nos <%= link_to_page "roadmap", label: "stations skyPost" %> doivent étendre cette couverture.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -77,8 +81,4 @@ card_photo: pages/buy/skyblip-go-plus.avif
       <span class="support">20&nbsp;W en 1090ES, émission autorisée uniquement au Royaume-Uni, en Australie et en Nouvelle-Zélande.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

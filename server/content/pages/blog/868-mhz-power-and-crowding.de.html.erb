@@ -64,6 +64,10 @@ card_diagram: srd860_bands
   <p>In derselben Diskussion bei Pilot und Flugzeug erinnerte ein Pilot an den pragmatischen Grund: Das 978-MHz-Band des US-amerikanischen UAT ist in mehreren großen europäischen Ländern durch militärische Nutzung und Funknavigation belegt, was Versuche auf einzelne lokale Projekte beschränkt. Das SRD-Band bei 868&nbsp;MHz hingegen ist europaweit ohne individuelle Frequenzzuteilung nutzbar. Und die Zeiteinteilung der ADS-L-Sekunde reserviert das Fenster von 200 bis 450&nbsp;ms bereits für den Empfang von Bodenstationen auf 869,525&nbsp;MHz: Ein einziges 868-MHz-Funkmodul reicht also aus, um direkten Verkehr und künftige Boden-Luft-Relais zu empfangen.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -88,8 +92,4 @@ card_diagram: srd860_bands
       <span class="support">Tests und Entwurf der Konformitätserklärung auf Englisch. Die Leistungsbilanz von 12,95&nbsp;dBm ERP, die CCA-Schwelle von &minus;78&nbsp;dBm und der gleitende 1-%-Zähler.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

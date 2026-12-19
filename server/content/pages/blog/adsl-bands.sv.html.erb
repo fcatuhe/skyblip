@@ -116,6 +116,10 @@ card_diagram: cycle
   <p>Specifikationen låter redan sändaren välja frekvens så länge den växlar, så detta kräver ingen ändring av ADS-L. Varje ADS-L-position landar då där enradiomottagare lyssnar, som det andra diagrammet visar. Det passar FLARM-enheter också. De kan sända ADS-L i de fönster de redan använder och, där radion tillåter det, höra ADS-L på den frekvens de redan lyssnar på, utan att ge upp någon FLARM-mottagning.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -148,8 +152,4 @@ card_diagram: cycle
       <span class="support">Go deklarerar delvis mottagning på M-bandet och använder trafikupplänken, inte väder. Dess exakta lyssnings- och sändningstider.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

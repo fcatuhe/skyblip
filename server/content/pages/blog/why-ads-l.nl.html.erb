@@ -51,6 +51,10 @@ card_photo: pages/buy/skyblip-go-plus.avif
   <p>Grondstations kunnen de rest van het gat dichten. ADS-L omvat een uplink vanaf de grond die ADS-B-verkeer en weer kan doorsturen naar ADS-L-ontvangers. Weinig stations zenden die al uit, en Frankrijk heeft er bijna geen. Onze <%= link_to_page "roadmap", label: "skyPost-stations" %> zijn bedoeld om die dekking uit te breiden.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -77,8 +81,4 @@ card_photo: pages/buy/skyblip-go-plus.avif
       <span class="support">20&nbsp;W 1090ES, uitzenden alleen toegestaan in het VK, Australië en Nieuw-Zeeland.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

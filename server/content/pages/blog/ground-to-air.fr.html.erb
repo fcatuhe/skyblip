@@ -64,6 +64,10 @@ card_diagram: who_sees_you
   <p>Accueillir une station rend service à tous les usagers du ciel autour du terrain&nbsp;: pilotes des aéroclubs, visiteurs, planeurs, ULM, vol libre et télépilotes. Notre <%= link_to_page "about", label: "engagement écrit", anchor: "pledge" %> garde gratuites l&rsquo;émission de position, la réception du trafic et les alertes pour l&rsquo;aviation de loisir et les sports aériens, relais au sol compris. Si votre terrain ou votre club d&rsquo;aéromodélisme souhaite accueillir l&rsquo;une des premières stations, écrivez-nous à <a href="mailto:contact@skyblip.eu">contact@skyblip.eu</a>.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -108,8 +112,4 @@ card_diagram: who_sees_you
       <span class="support">Ce que relaiera skyPost, ce qui reste gratuit, le Go client de la liaison montante de trafic mais pas de la météo, et l&rsquo;ordre des sources de trafic.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

@@ -57,6 +57,10 @@ card_screen: pages/skyblip-go/cable-off.png
   <p>Go podłączone do istniejącego gniazda USB w samolocie pozostaje urządzeniem przenośnym. Nie dostarczamy deklaracji wymaganych przez <%= link_to_page "blog/pocket-or-installed", label: "CS-SC057a" %>, więc Go nie może dziś zostać zabudowane na stałe w ramach tej zmiany standardowej CS-STAN.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -77,8 +81,4 @@ card_screen: pages/skyblip-go/cable-off.png
       <span class="support">Sterowanie zasilaniem i wskazania Go przy starcie, w pracy i przy wyłączaniu.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

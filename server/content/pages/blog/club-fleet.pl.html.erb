@@ -52,10 +52,10 @@ card_screen: pages/skyblip-go/menu-aircraft.png
   <p>Go to niecertyfikowana pomoc w obserwacji przestrzeni. Nie zastępuje transpondera tam, gdzie jest wymagany, i nie nadaje FLARM. Nasze <%= link_to_page "compare", label: "porównanie" %> zestawia je z urządzeniami zabudowanymi, a <%= link_to_page "buy", label: "przewodnik zakupowy" %> podaje sprzedawców w pięciu krajach.</p>
 </section>
 
-<section>
-  <%= render "shared/pager", page: @page %>
+<section class="band band--tint">
+  <%= render "shared/cta" %>
 </section>
 
-<section class="band">
-  <%= render "shared/cta" %>
+<section>
+  <%= render "shared/pager", page: @page %>
 </section>

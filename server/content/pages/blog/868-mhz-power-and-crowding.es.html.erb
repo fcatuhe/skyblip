@@ -64,6 +64,10 @@ card_diagram: srd860_bands
   <p>En el mismo hilo de Pilot und Flugzeug, un piloto recordó la razón práctica: la banda de 978&nbsp;MHz del UAT estadounidense sigue bloqueada por usos militares y de radionavegación en varios grandes países europeos, lo que limita las pruebas a unas pocas iniciativas locales. La banda SRD de 868&nbsp;MHz, en cambio, está abierta en toda Europa sin licencia individual de estación. Además, el reparto del segundo en ADS-L reserva ya el tramo de 200 a 450&nbsp;ms para escuchar las estaciones terrestres en 869,525&nbsp;MHz: una sola radio de 868&nbsp;MHz basta para recibir tanto el tráfico directo como los futuros relés tierra-aire.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -88,8 +92,4 @@ card_diagram: srd860_bands
       <span class="support">En inglés para las pruebas y el borrador de declaración. El balance de 12,95&nbsp;dBm p.r.a., el umbral CCA de &minus;78&nbsp;dBm y el seguimiento deslizante del ciclo del 1&nbsp;%.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>

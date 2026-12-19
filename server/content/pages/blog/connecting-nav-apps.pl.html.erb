@@ -68,6 +68,10 @@ card_diagram: app_links
   <p>Aby kokpit pozostał prosty i czytelny, podaj aplikacji nawigacyjnej jedno bezpośrednie źródło radiowe (na przykład Go lub Tango przez BLE). Jeśli masz na pokładzie więcej niż jeden nadajnik, wpisz w każdym ten sam adres ICAO, aby odbiorniki łączące wiele źródeł pokazywały jeden statek powietrzny.</p>
 </section>
 
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
 <section>
   <%= render "shared/pager", page: @page %>
 </section>
@@ -92,8 +96,4 @@ card_diagram: app_links
       <span class="support">Konflikty przy jednoczesnym źródle radiowym i sieciowym w jednej aplikacji oraz podejście mostka GDL&nbsp;90.</span>
     </li>
   </ul>
-</section>
-
-<section class="band">
-  <%= render "shared/cta" %>
 </section>
