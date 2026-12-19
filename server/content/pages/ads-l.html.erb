@@ -1,16 +1,35 @@
 ---
-title: "skyBlip and ADS-L"
+title: "EASA ADS-L and electronic conspicuity"
 nav_title: ADS-L
-description: "skyBlip's ADS-L address assignment, callsign question, draft declaration, display-link proposal and open questions to EASA on Issue 2."
-updated_on: "2026-12-05"
+description: "What EASA ADS-L is, who sees it, and skyBlip's ADS-L registry entry, draft declaration of conformity, NMEA proposal and Issue 2 questions."
+updated_on: "2026-12-19"
 card_screen: pages/skyblip-go/status.png
 ---
 
 <section>
   <p class="kicker">ADS-L</p>
-  <h1>skyBlip&rsquo;s work on ADS-L.</h1>
-  <p class="lede">skyBlip is open-source electronic conspicuity equipment for general aviation, made by François&nbsp;Catuhe&nbsp;EI.</p>
-  <p>Go transmits and receives ADS-L. Bravo receives ADS-B on 1090&nbsp;MHz and transmits nothing. These pages record our exchanges with EASA and the ADS-L registry, our open questions on Issue 2, the declaration we are preparing, and a proposal for equipment and display developers.</p>
+  <h1>EASA ADS-L and skyBlip&rsquo;s work on the standard.</h1>
+  <p class="lede">ADS-L (Automatic Dependent Surveillance - Light) is EASA&rsquo;s open standard for electronic conspicuity in light aviation. skyBlip is open-source ADS-L equipment made by François&nbsp;Catuhe&nbsp;EI.</p>
+  <p>skyBlip Go transmits and receives ADS-L on 868&nbsp;MHz and receives FLARM. Bravo receives ADS-B and Mode&nbsp;S on 1090&nbsp;MHz. Start with the pilot guides below, or read our technical exchanges with EASA and the ADS-L registry.</p>
+  <ul>
+    <li>
+      <h3><%= link_to_page "blog/why-ads-l" %></h3>
+      <p>Why ADS-L exists alongside ADS-B and UAT, and why battery-powered portable devices can transmit it in Europe.</p>
+    </li>
+    <li>
+      <h3><%= link_to_page "blog/who-sees-ads-l" %></h3>
+      <p>Which receivers, FLARM units, transponders and OGN stations hear an ADS-L signal today, band by band.</p>
+    </li>
+    <li>
+      <h3><%= link_to_page "blog/adsl-status-2026-12" %></h3>
+      <p>Where EASA ADS-L stands across regulators and makers, what FLARM, SafeSky, FANET and PilotAware support, and what Issue 3 changes.</p>
+    </li>
+    <li>
+      <h3><%= link_to_page "compare" %></h3>
+      <p>Side-by-side comparison of skyBlip Go and Tango against PowerFLARM Flex, Avionix AERO Tracker, Stratux, SoftRF, SafeSky and TM350.</p>
+    </li>
+  </ul>
+  <h2>Technical filings and open questions</h2>
   <ul>
     <li>
       <h3><%= link_to_page "ads-l/registry" %></h3>
