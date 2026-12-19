@@ -27,7 +27,7 @@ updated_on: "2026-12-07"
     <div>
       <h3 id="radar">Twój kierunek lotu u góry, ruch wokół Ciebie</h3>
       <p>Symbol w prawym górnym rogu podpowiada, by spojrzeć przed siebie i w prawo. Grot wskazuje, czy statek powietrzny jest powyżej, czy poniżej Ciebie. Romb oznacza, że leci mniej więcej na Twojej wysokości. Linia pokazuje, gdzie znajdzie się za minutę przy niezmienionym kącie drogi. Wybierz promień okręgu radaru: 1, 2, 4 lub 8 mil morskich (NM).</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Jak czytać radar", anchor: "heading-up" %> <small>(Z poradnika „Radar i ruch”)</small></p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Jak czytać radar", anchor: "heading-up" %> <small>(Z poradnika &bdquo;Radar i ruch&rdquo;)</small></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "radar.png", alt: "Trzy statki powietrzne na radarze: jeden powyżej, jeden poniżej i jeden wznoszący się na Twojej wysokości. Każdy ma linię do pozycji za minutę. Twój tor lotu jest przerywany." %>
@@ -51,7 +51,7 @@ updated_on: "2026-12-07"
     <div>
       <h3 id="every-aircraft">Ruch pozostaje widoczny poza okręgiem</h3>
       <p>W domyślnym trybie PLOT ALL krawędź okręgu nie ucina ruchu. Go umieszcza statki odebrane poza okręgiem na zewnętrznym pasie, na kierunku, z którego nadlatują. Widzisz, skąd się zbliżają, bez zmiany skali. Jeśli wolisz pozycje rysowane w skali, wybierz PLOT TO SCALE.</p>
-      <p class="feature-guide"><%= link_to_page "displays", label: "Porównaj oba tryby radaru", anchor: "both-ways" %> <small>(Z poradnika „Wszystkie ekrany”)</small></p>
+      <p class="feature-guide"><%= link_to_page "displays", label: "Porównaj oba tryby radaru", anchor: "both-ways" %> <small>(Z poradnika &bdquo;Wszystkie ekrany&rdquo;)</small></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "far-all.png", alt: "PLOT ALL pokazuje dwa statki powietrzne w okręgu i kolejne na zewnętrznym pasie: jeden z przodu, trzy w prawym górnym rogu i jeden po lewej." %>
@@ -61,7 +61,7 @@ updated_on: "2026-12-07"
     <div>
       <h3 id="alarm">Ostrzeżenie wskazuje, dokąd spojrzeć</h3>
       <p>Gdy ruch uruchomi ostrzeżenie, Go wraca na ekran radaru. Ćwiartka ekranu miga od strony zagrożenia. Spojrzyj w tamtym kierunku. Go nie wydaje poleceń wznoszenia ani zniżania.</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Jak odczytać ostrzeżenie", anchor: "alarm" %> <small>(Z poradnika „Radar i ruch”)</small></p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Jak odczytać ostrzeżenie", anchor: "alarm" %> <small>(Z poradnika &bdquo;Radar i ruch&rdquo;)</small></p>
     </div>
     <figure class="shot">
       <%= render "shared/alarm_screen" %>
@@ -71,7 +71,7 @@ updated_on: "2026-12-07"
     <div>
       <h3 id="nearby">W pobliżu: kto tam leci i jak daleko?</h3>
       <p>Lista umieszcza najpierw ostrzeżenia, a potem statki najbliżej Twojej wysokości. Każdy wiersz pokazuje źródło, znak wywoławczy jeśli został odebrany, odległość poziomą oraz różnicę wysokości, jeśli jest znana.</p>
-      <p class="feature-guide"><%= link_to_page "radar", label: "Jak czytać listę W pobliżu", anchor: "nearby" %> <small>(Z poradnika „Radar i ruch”)</small></p>
+      <p class="feature-guide"><%= link_to_page "radar", label: "Jak czytać listę W pobliżu", anchor: "nearby" %> <small>(Z poradnika &bdquo;Radar i ruch&rdquo;)</small></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "nearby.png", alt: "Ekran W pobliżu wymienia pięć statków powietrznych, zaczynając od najbliższych Twojej wysokości, z ich źródłem, znakiem wywoławczym, odległością i wysokością względną." %>
@@ -84,7 +84,7 @@ updated_on: "2026-12-07"
   <div class="feature">
     <div>
       <p>W locie Go nadaje Twoją pozycję w ADS-L co sekundę. Wysyła też Twój znak wywoławczy w osobnym komunikacie, jeśli go ustawiłeś. Piloci ze sprzętem odbierającym te komunikaty mogą Cię zobaczyć i zidentyfikować na swoim ekranie.</p>
-      <p class="feature-guide"><%= link_to_page "radio", label: "Na co idzie każda sekunda", anchor: "second" %> <small>(Z poradnika „Sekunda radiowa”)</small></p>
+      <p class="feature-guide"><%= link_to_page "radio", label: "Na co idzie każda sekunda", anchor: "second" %> <small>(Z poradnika &bdquo;Sekunda radiowa&rdquo;)</small></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "radio-log.png", alt: "Dziennik radia pokazuje jeden wiersz na każdą wysłaną lub odebraną wiadomość, z czasem, kanałem, adresem i poziomem sygnału." %>
@@ -94,7 +94,7 @@ updated_on: "2026-12-07"
     <div>
       <h3 id="callsign">Zapisz swoje statki w Go, przełączaj kilkoma kliknięciami</h3>
       <p id="asked">Go przechowuje do 8 statków powietrznych, każdy z własnym typem, znakiem wywoławczym, adresem ADS-B i FLARM ID. Wybieraj aktualny w menu Go albo dodawaj i edytuj je przez Bluetooth w <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-      <p class="feature-guide"><%= link_to_page "controls", label: "Przełączanie statku powietrznego", anchor: "aircraft" %> <small>(Z poradnika „Obsługa i menu”)</small></p>
+      <p class="feature-guide"><%= link_to_page "controls", label: "Przełączanie statku powietrznego", anchor: "aircraft" %> <small>(Z poradnika &bdquo;Obsługa i menu&rdquo;)</small></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "menu-aircraft.png", alt: "Lista statków powietrznych pokazuje D-EFLY, F-JXYZ i D-KABC. Gwiazdka oznacza aktywny F-JXYZ. Przycisk dla D-EFLY ma opis USE." %>
@@ -105,7 +105,7 @@ updated_on: "2026-12-07"
 <section id="apps" class="band band--tint">
   <h2 class="section-title">Ten sam ruch w Twoich aplikacjach</h2>
   <p>Wybierz swojego Go w SDVFR Next, SkyDemon, EasyVFR lub innej <%= link_to_page "navigation-apps", label: "kompatybilnej aplikacji" %>. Go przesyła ruch przez Bluetooth do trzech urządzeń naraz. Twój tablet, telefon i telefon pasażera mogą odbierać ten sam ruch jednocześnie.</p>
-  <p class="feature-guide"><%= link_to_page "phone", label: "Podłącz swoją aplikację", anchor: "by-name" %> <small>(Z poradnika „Telefon i oprogramowanie”)</small></p>
+  <p class="feature-guide"><%= link_to_page "phone", label: "Podłącz swoją aplikację", anchor: "by-name" %> <small>(Z poradnika &bdquo;Telefon i oprogramowanie&rdquo;)</small></p>
   <%= render "shared/to_your_app" %>
 </section>
 
@@ -115,7 +115,7 @@ updated_on: "2026-12-07"
     <div>
       <h3 id="six-pack">Wskazania z GPS i barometru</h3>
       <p>Sześć wskaźników pokazuje prędkość względem ziemi, horyzont, wysokość, zakręt, kąt drogi i prędkość pionową. Traktuj te wskazania orientacyjnie. Nie zastępują przyrządów pokładowych.</p>
-      <p class="feature-guide"><%= link_to_page "instruments", label: "Jak odczytywać sześć wskaźników", anchor: "six-pack" %> <small>(Z poradnika „Przyrządy”)</small></p>
+      <p class="feature-guide"><%= link_to_page "instruments", label: "Jak odczytywać sześć wskaźników", anchor: "six-pack" %> <small>(Z poradnika &bdquo;Przyrządy&rdquo;)</small></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "sixpack.png", alt: "Ekran sześciu przyrządów pokazuje prędkość względem ziemi, horyzont, wysokościomierz, kulkę chyłomierza, kąt drogi i prędkość pionową." %>
@@ -125,7 +125,7 @@ updated_on: "2026-12-07"
     <div>
       <h3 id="g-meter">Przeciążeniomierz Go+ zapamiętuje wartości skrajne</h3>
       <p>Przeciążeniomierz pokazuje przeciążenia mierzone przez akcelerometr Go+. Odczytuj bieżące obciążenie i sprawdzaj maksima osiągnięte podczas lotu. Go+ dodaje też dźwięk i wibracje do ostrzeżenia na ekranie.</p>
-      <p class="feature-guide"><%= link_to_page "instruments", label: "Jak czytać przeciążeniomierz", anchor: "g-meter" %> <small>(Z poradnika „Przyrządy”)</small></p>
+      <p class="feature-guide"><%= link_to_page "instruments", label: "Jak czytać przeciążeniomierz", anchor: "g-meter" %> <small>(Z poradnika &bdquo;Przyrządy&rdquo;)</small></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "gmeter.png", alt: "Przeciążeniomierz zaznacza przeciążenia pionowe i boczne, obrysowuje wartości skrajne z lotu i pokazuje przeciążenia wzdłużne na pasku." %>

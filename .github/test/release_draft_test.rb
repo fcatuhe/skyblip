@@ -23,6 +23,9 @@ class ReleaseDraftTest < Minitest::Test
   GERMAN_GUIDE = "<!-- Für Piloten, auf Deutsch: eine Zeile „- “ pro Änderung, die sie bemerken. Löschen Sie die Pull Requests unten, die sie nicht bemerken, und übersetzen Sie den Rest für sie. -->".freeze
   ITALIAN_GUIDE = "<!-- Per i piloti, in italiano: una riga « - » per ogni modifica che noteranno. Eliminate le pull request qui sotto che non noteranno e traducete il resto per loro. -->".freeze
   SPANISH_GUIDE = "<!-- Para los pilotos, en español: una línea «- » por cada cambio que notarán. Borre las pull requests de abajo que no notarán y traduzca el resto para ellos. -->".freeze
+  SWEDISH_GUIDE = "<!-- För piloter, på svenska: en rad \"- \" per ändring de märker. Ta bort de pull requests nedan som de inte märker och översätt resten för dem. -->".freeze
+  DUTCH_GUIDE = "<!-- Voor piloten, in het Nederlands: één regel \"- \" per wijziging die ze merken. Verwijder de pull requests hieronder die ze niet merken en vertaal de rest voor hen. -->".freeze
+  POLISH_GUIDE = "<!-- Dla pilotów, po polsku: jedna linia \"- \" na każdą zauważalną zmianę. Usuń poniższe pull requesty, których nie zauważą, a resztę dla nich przetłumacz. -->".freeze
 
   FAKE_GH = <<~'RUBY'.freeze
     #!#{RbConfig.ruby} --disable-gems
@@ -50,7 +53,8 @@ class ReleaseDraftTest < Minitest::Test
                        "--title", "skyBlip 0.9.0+4200", "--notes",
                        "## What's new\n\n#{ENGLISH_GUIDE}\n\n#{changes}\n\n## Nouveautés\n\n#{FRENCH_GUIDE}\n\n#{changes}\n\n" \
                        "## Neuigkeiten\n\n#{GERMAN_GUIDE}\n\n#{changes}\n\n## Novità\n\n#{ITALIAN_GUIDE}\n\n#{changes}\n\n" \
-                       "## Novedades\n\n#{SPANISH_GUIDE}\n\n#{changes}",
+                       "## Novedades\n\n#{SPANISH_GUIDE}\n\n#{changes}\n\n## Nyheter\n\n#{SWEDISH_GUIDE}\n\n#{changes}\n\n" \
+                       "## Nieuws\n\n#{DUTCH_GUIDE}\n\n#{changes}\n\n## Nowości\n\n#{POLISH_GUIDE}\n\n#{changes}",
                        "--generate-notes", "--notes-start-tag", "v0.8.0" ] ], run.creates
     end
   end
@@ -63,7 +67,8 @@ class ReleaseDraftTest < Minitest::Test
       assert_equal [ "api", "repos/fcatuhe/skyblip/releases/generate-notes", "-f", "tag_name=v0.9.0", "--jq", ".body" ], run.generated.first
       create = run.creates.first
       assert_equal "## What's new\n\n#{ENGLISH_GUIDE}\n\n## Nouveautés\n\n#{FRENCH_GUIDE}\n\n## Neuigkeiten\n\n#{GERMAN_GUIDE}\n\n" \
-                   "## Novità\n\n#{ITALIAN_GUIDE}\n\n## Novedades\n\n#{SPANISH_GUIDE}", create[create.index("--notes") + 1]
+                   "## Novità\n\n#{ITALIAN_GUIDE}\n\n## Novedades\n\n#{SPANISH_GUIDE}\n\n## Nyheter\n\n#{SWEDISH_GUIDE}\n\n" \
+                   "## Nieuws\n\n#{DUTCH_GUIDE}\n\n## Nowości\n\n#{POLISH_GUIDE}", create[create.index("--notes") + 1]
       assert_equal "--generate-notes", create.last
     end
   end
