@@ -114,8 +114,9 @@
     vertical-align: bottom;
   }
 
+  .analytics-outbound { container-type: inline-size; }
   .analytics-outbound th .note { display: block; font-weight: 400; }
-  .analytics-outbound .admin-truncate { max-inline-size: min(16rem, 35vw); }
+  .analytics-outbound .admin-truncate { max-inline-size: max(8rem, calc(100cqi - 18.5rem)); }
 
   .analytics-visitor--user { color: var(--sky-deep); font-weight: 700; }
 
