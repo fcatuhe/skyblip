@@ -4,8 +4,8 @@ require_relative "../../test_helpers/geolite_place_helper"
 class Content::BuyTest < ActionDispatch::IntegrationTest
   include GeolitePlaceHelper
 
-  test "the buy page opens on the language's country and gives every country a recommended and an alternative offer" do
-    { en: "gb", fr: "fr", de: "de", it: "it", es: "es", sv: "se", nl: "nl", pl: "pl" }.each do |locale, country|
+  test "the buy page opens on the default country for each language and gives every country a recommended and an alternative offer" do
+    { en: "de", fr: "fr", de: "de", it: "it", es: "es", sv: "se", nl: "nl", pl: "pl" }.each do |locale, country|
       get Content::Page.find_by(base_slug: "buy", locale:).url_path
 
       assert_select "#where .country-tabs input[checked][value=?]", country
@@ -31,13 +31,24 @@ class Content::BuyTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the buy page opens on the language's country for a visitor from a country with no tab or from an unknown address" do
+  test "the buy page opens on the default country for a visitor from an unlisted country or an unknown address, and maps nearby countries and browser regions" do
     with_geolite_place("CH") do
-      get "/buy", headers: { "REMOTE_ADDR" => "203.0.113.8" }
-      assert_select "#where .country-tabs input[checked][value=gb]"
+      get "/buy", headers: { "REMOTE_ADDR" => "203.0.113.8", "Accept-Language" => "en-GB" }
+      assert_select "#where .country-tabs input[checked][value=de]"
 
       get "/buy", headers: { "REMOTE_ADDR" => "10.0.0.8" }
+      assert_select "#where .country-tabs input[checked][value=de]"
+
+      get "/buy", headers: { "REMOTE_ADDR" => "10.0.0.8", "Accept-Language" => "en-GB,en;q=0.9" }
       assert_select "#where .country-tabs input[checked][value=gb]"
+
+      get "/buy", headers: { "REMOTE_ADDR" => "10.0.0.8", "Accept-Language" => "en-US,en;q=0.9,nl-NL;q=0.8" }
+      assert_select "#where .country-tabs input[checked][value=nl]"
+    end
+
+    with_geolite_place("PT") do
+      get "/buy", headers: { "REMOTE_ADDR" => "203.0.113.8" }
+      assert_select "#where .country-tabs input[checked][value=es]"
     end
   end
 

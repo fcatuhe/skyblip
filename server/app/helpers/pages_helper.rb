@@ -6,6 +6,16 @@ module PagesHelper
     "www.lilygo.cc" => "LilyGO",
     "s.click.aliexpress.com" => "AliExpress"
   }.freeze
+  NEARBY_STORE_COUNTRIES = {
+    "ad" => "es",
+    "at" => "de",
+    "li" => "de",
+    "lu" => "fr",
+    "mc" => "fr",
+    "pt" => "es",
+    "sm" => "it",
+    "va" => "it"
+  }.freeze
 
   def link_to_page(slug, label: nil, label_type: :title, anchor: nil, **html_options)
     page = find_page(slug)
@@ -82,8 +92,33 @@ module PagesHelper
       end
     end
 
+    def browser_countries
+      ranges = request.accept_language.to_s.split(",").map { it.strip.split(";q=") }
+      ranges = ranges.reject { |tag, quality| tag.blank? || quality&.to_f&.zero? }
+      ranges
+        .sort_by.with_index { |(_, quality), index| [ -(quality || 1).to_f, index ] }
+        .filter_map { |tag, _| tag.downcase.split("-").drop(1).find { it.match?(/\A[a-z]{2}\z/) } }
+        .uniq
+    end
+
+    def store_country_for(country, available)
+      return unless country
+
+      country.presence_in(available) || NEARBY_STORE_COUNTRIES[country]&.presence_in(available)
+    end
+
+    def preferred_country(available)
+      country = visitor_country
+      if country
+        store_country_for(country, available)
+      else
+        browser_countries.lazy.filter_map { store_country_for(it, available) }.first
+      end
+    end
+
     def country_tab_labels(names, titled: false)
-      checked = visitor_country.presence_in(names.keys.map(&:to_s)) || names.keys.first.to_s
+      available = names.keys.map(&:to_s)
+      checked = preferred_country(available) || available.first
 
       safe_join names.map { |code, name|
         tag.label(title: (name if titled)) do
