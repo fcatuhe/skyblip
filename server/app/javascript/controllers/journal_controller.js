@@ -3,10 +3,14 @@ import { browserFactsOf, sharedJournal } from "#skyblip/journal"
 
 const CONTROLS = "a[href], button, summary, input[type=submit], [role=button], [role=tab]"
 const ORIGIN = new RegExp(`${location.origin.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "g")
+const FOREIGN_FRAME = /(?:^|[@(\s])[a-z][a-z0-9+.-]*:\/\/\S+?:\d+:\d+\)?$/i
+const STIMULUS_FILE = /\/stimulus(?:\.min)?(?:-[0-9a-f]+)?\.js\b/i
+const RESTRICTED_NODE = 'Permission denied to access property "nodeType"'
 const FRAMES = 5
 
 let listening = false
 let opened = false
+let leaving = false
 let visit = "load"
 let visitedAt = null
 let told = new Set()
@@ -48,18 +52,49 @@ function listen(journal) {
     visit = detail.action === "restore" ? "restore" : "visit"
     visitedAt = performance.now()
   })
+  addEventListener("pagehide", () => (leaving = true))
+  addEventListener("pageshow", () => (leaving = false))
   addEventListener("error", event => {
     if (!injected(event)) failed(journal, "error", event.error, event)
   })
-  document.addEventListener("turbo:fetch-request-error", ({ detail }) => handledByTurbo.add(detail.error))
+  document.addEventListener("turbo:before-fetch-request", ({ detail }) => {
+    const signal = detail.fetchOptions?.signal
+    signal?.addEventListener("abort", () => ignoreTurbo(signal.reason), { once: true })
+  })
+  document.addEventListener("turbo:before-fetch-response", ({ detail: { fetchResponse } }) => {
+    if (!fetchResponse.isHTML) return
+    const read = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(fetchResponse), "responseHTML")?.get
+    if (!read) return
+    Object.defineProperty(fetchResponse, "responseHTML", {
+      configurable: true,
+      get() {
+        return read.call(this).catch(error => {
+          if (error?.name === "AbortError" || error instanceof TypeError) ignoreTurbo(error)
+          throw error
+        })
+      },
+    })
+  })
+  document.addEventListener("turbo:fetch-request-error", ({ detail }) => ignoreTurbo(detail.error))
   addEventListener("unhandledrejection", event => {
-    if (!handledByTurbo.has(event.reason)) failed(journal, "rejection", event.reason)
+    if (!ignoredRejection(event.reason)) failed(journal, "rejection", event.reason)
   })
   addEventListener("stimulus:failed", ({ detail }) => failed(journal, "stimulus", detail.error, { controller: detail.identifier }))
   addEventListener("online", () => journal.flush())
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") journal.flush()
   })
+}
+
+function ignoreTurbo(error) {
+  if (error && typeof error === "object") handledByTurbo.add(error)
+}
+
+function ignoredRejection(reason) {
+  if (handledByTurbo.has(reason)) return true
+  const frames = framesOf(reason)
+  if (foreignFrames(frames)) return true
+  return leaving && reason instanceof TypeError && !frames?.length
 }
 
 function failed(journal, kind, error, { filename, lineno, colno, message, controller } = {}) {
@@ -74,9 +109,26 @@ function failed(journal, kind, error, { filename, lineno, colno, message, contro
   journal.flush()
 }
 
-function injected({ message, filename, lineno }) {
+function injected({ message, filename, lineno, error }) {
   const inPage = filename?.split("#")[0] === location.href.split("#")[0] && lineno <= 1
-  return inPage || (message === "Script error." && !filename)
+  if (inPage || (message === "Script error." && !filename) || otherOrigin(filename)) return true
+  const frames = framesOf(error)
+  if (foreignFrames(frames)) return true
+  const text = error?.message ?? message
+  return text === RESTRICTED_NODE && STIMULUS_FILE.test(filename?.replace(ORIGIN, "") || frames?.[0] || "")
+}
+
+function otherOrigin(url) {
+  if (!url) return false
+  try {
+    return new URL(url, location.href).origin !== location.origin
+  } catch {
+    return true
+  }
+}
+
+function foreignFrames(frames) {
+  return Boolean(frames?.length) && frames.every(frame => FOREIGN_FRAME.test(frame))
 }
 
 function framesOf(error) {

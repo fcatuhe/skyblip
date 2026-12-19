@@ -8,6 +8,16 @@ class JournalTest < ApplicationSystemTestCase
       dispatchEvent(new ErrorEvent("error", { message: "Can't find variable: __firefox__", filename: location.href, lineno: 1, colno: 12,
                                               error: new ReferenceError("Can't find variable: __firefox__") }))
       dispatchEvent(new ErrorEvent("error", { message: "Script error.", lineno: 0, colno: 0 }))
+      const iab = new Error("Error invoking postMessage: Java object is gone")
+      iab.stack = "Error: Error invoking postMessage: Java object is gone\\n    at sendDataToNative (iabjs://navigation_performance_logger_android:1:11722)"
+      dispatchEvent(new ErrorEvent("error", { message: iab.message, filename: "iabjs://navigation_performance_logger_android", lineno: 1, colno: 11722, error: iab }))
+      dispatchEvent(new ErrorEvent("error", { message: iab.message, lineno: 1, colno: 11722, error: iab }))
+      const ext = new Error("extension failed")
+      ext.stack = "Error: extension failed\\n    at run (chrome-extension://abcdef/content.js:4:9)"
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: ext }))
+      const restricted = new Error('Permission denied to access property "nodeType"')
+      restricted.stack = "elementFromNode@/assets/stimulus.min-4b1e420e.js:4:7250\\nprocessAddedNodes@/assets/stimulus.min-4b1e420e.js:4:6936"
+      dispatchEvent(new ErrorEvent("error", { message: `Error: ${restricted.message}`, filename: `${location.origin}/assets/stimulus.min-4b1e420e.js`, lineno: 4, colno: 7250, error: restricted }))
       dispatchEvent(new ErrorEvent("error", { message: "the gauge broke", filename: `${location.origin}/assets/application.js`, lineno: 3, colno: 7,
                                               error: new TypeError("the gauge broke") }))
     JS
@@ -42,5 +52,93 @@ class JournalTest < ApplicationSystemTestCase
     assert_equal "the gauge broke", journaled("browser.failed").payload["message"]
     assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED)
     assert_equal [ "the gauge broke" ], Event.where(name: "browser.failed").map { it.payload["message"] }
+  end
+
+  test "a Turbo response aborted or dropped while reading its HTML body is left out, and the site's own rejection is told" do
+    visit "/"
+
+    seen = page.evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1]
+      const originalFetch = window.fetch
+      const rejections = []
+      const record = ({ reason }) => {
+        if (reason?.name === "AbortError" || reason?.message === "Failed to fetch") rejections.push(`${reason.name}:${reason.message}`)
+        if (rejections.length === 2) {
+          removeEventListener("unhandledrejection", record)
+          done(rejections)
+        }
+      }
+      addEventListener("unhandledrejection", record)
+
+      const htmlResponse = (url, body) => {
+        const response = new Response(body, { status: 200, headers: { "Content-Type": "text/html" } })
+        Object.defineProperty(response, "url", { value: new URL(url, location.href).href })
+        return response
+      }
+
+      window.fetch = (url, options) => {
+        if (String(url).endsWith("/fr")) {
+          const response = htmlResponse(url, "")
+          response.clone = () => ({
+            text: () => new Promise((_, reject) => options.signal.addEventListener("abort", () => reject(options.signal.reason), { once: true }))
+          })
+          return Promise.resolve(response)
+        }
+        if (String(url).endsWith("/de")) {
+          window.fetch = originalFetch
+          const body = new ReadableStream({
+            start(controller) {
+              setTimeout(() => controller.error(new TypeError("Failed to fetch")), 10)
+            }
+          })
+          return Promise.resolve(htmlResponse(url, body))
+        }
+        return originalFetch(url, options)
+      }
+      const frame1 = document.createElement("turbo-frame")
+      frame1.id = "cancelled"
+      frame1.src = "/fr"
+      document.addEventListener("turbo:before-fetch-response", () => {
+        setTimeout(() => {
+          frame1.remove()
+          const frame2 = document.createElement("turbo-frame")
+          frame2.id = "mid-body-drop"
+          frame2.src = "/de"
+          document.body.append(frame2)
+        }, 10)
+      }, { once: true })
+      document.body.append(frame1)
+    JS
+    page.execute_script(<<~JS)
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: new TypeError("the gauge broke") }))
+    JS
+
+    assert_equal [ "AbortError:signal is aborted without reason", "TypeError:Failed to fetch" ], seen
+
+    assert_equal "the gauge broke", journaled("browser.failed").payload["message"]
+    assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED)
+    assert_equal [ "the gauge broke" ], Event.where(name: "browser.failed").map { it.payload["message"] }
+  end
+
+  test "a frameless network rejection while leaving the page is left out, while framed or post-pageshow rejections are told" do
+    visit "/"
+
+    page.execute_script(<<~JS)
+      dispatchEvent(new PageTransitionEvent("pagehide"))
+      const cutOff = new TypeError("Failed to fetch")
+      cutOff.stack = "TypeError: Failed to fetch"
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: cutOff }))
+      const bugOnLeave = new TypeError("leave bug")
+      bugOnLeave.stack = `TypeError: leave bug\\n    at leave (${location.origin}/assets/application.js:9:2)`
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: bugOnLeave }))
+      dispatchEvent(new PageTransitionEvent("pageshow"))
+      const own = new TypeError("the gauge broke")
+      own.stack = "TypeError: the gauge broke"
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: own }))
+    JS
+
+    assert_equal "leave bug", journaled("browser.failed").payload["message"]
+    assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED)
+    assert_equal [ "leave bug", "the gauge broke" ], Event.where(name: "browser.failed").order(:id).map { it.payload["message"] }
   end
 end
