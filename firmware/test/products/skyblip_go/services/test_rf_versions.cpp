@@ -117,3 +117,33 @@ TEST_CASE("rf: a client filed while a position is carried brings the next pass a
     armings.tick_in(0, 430);
     CHECK(armings.radio.due_in_ms(now_ms + 10) > 0);
 }
+
+TEST_CASE("rf: a lapsed Status that lowers the readable version brings the next pass at once") {
+    Armings armings;
+    ready(armings);
+    const model::Ownship& own = armings.state.own;
+    model::AircraftObservation client = target_at(own, 300, 0, 0, 30, 90, own.fix_at_ms);
+    client.adsl_version = adsl::Packet::kProtocolVersionIssue1;
+    client.source = model::Source::AdslDirect;
+    client.received.at_s = kUtcS;
+    armings.versions.hear_traffic(client, kUtcS);
+    armings.versions.hear_status(client.address_mapping_table, client.address,
+                                 adsl::Packet::kProtocolVersionIssue2,
+                                 kUtcS - traffic::kStatusForgetS);
+    REQUIRE(armings.radio.setup() == Status::Ok);
+    armings.tick_in(0, 420);
+    REQUIRE(armings.rf.with_tx == 1);
+    const ports::RfPlan armed = *last_with_burst(armings);
+    REQUIRE(int(packet_in(armed).protocol_version()) == adsl::Packet::kProtocolVersionIssue2);
+    const uint32_t now_ms = static_cast<uint32_t>(armings.clock.microseconds() / 1000);
+    REQUIRE(armings.radio.due_in_ms(now_ms) > 0);
+
+    armings.versions.age_out(kUtcS + 1);
+    CHECK(armings.radio.due_in_ms(now_ms) == 0);
+    armings.tick_in(0, 430);
+    CHECK(armings.rf.withdrawn == 1);
+    CHECK(armings.rf.withdrawn_at_us == armed.tx_at_us);
+    REQUIRE(armings.rf.with_tx == 2);
+    CHECK(int(packet_in(*last_with_burst(armings)).protocol_version()) ==
+          adsl::Packet::kProtocolVersionIssue1);
+}

@@ -64,7 +64,9 @@ Tick ==
         /\ declared' = [c \in Clients |-> Older(declared[c], StatusForget)]
         /\ close' = near
         /\ content' = own
-        /\ unread' = (unread \/ placed' # placed \/ declared' # declared \/ close' # close)
+        /\ unread' =
+               (unread \/ ("age_revises" \in Rules /\ (placed' # placed \/ declared' # declared)) \/
+                close' # close)
         /\ UNCHANGED <<maxV, tv, dv, burst, bv, fine>>
 
 Arm ==

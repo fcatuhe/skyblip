@@ -104,3 +104,22 @@ TEST_CASE("versions: a client heard only by its Status is close to nobody") {
     CHECK(versions.count() == 1);
     CHECK(versions.readable_version(own, kHeardMs) == adsl::Packet::kMaxProtocolVersion);
 }
+
+TEST_CASE("versions: aging out a position or Status advances the revision only when it changes") {
+    const model::Ownship own = flying(30, 90, 0, kHeardMs);
+    VersionTable versions;
+    versions.hear_traffic(client(own, 0x111, 300, 0), kHeardS);
+    versions.hear_status(adsl::kAddressTableFlarm, 0x111, 1, kHeardS);
+
+    const uint32_t before_nothing = versions.revision();
+    versions.age_out(kHeardS + 1);
+    CHECK(versions.revision() == before_nothing);
+
+    const uint32_t before_traffic = versions.revision();
+    versions.age_out(kHeardS + 13);
+    CHECK(versions.revision() != before_traffic);
+
+    const uint32_t before_status = versions.revision();
+    versions.age_out(kHeardS + kStatusForgetS + 1);
+    CHECK(versions.revision() != before_status);
+}
