@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       run_tlc:
-        description: 'Run weekly TLC 1.7.4 differential check across every TLA+ config'
+        description: 'Run weekly TLC 1.8.0 differential check across every TLA+ config'
         required: false
         type: boolean
         default: false
@@ -203,21 +203,21 @@ jobs:
     runs-on: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@v7
-      - name: cache everystate 0.4.12
+      - name: cache everystate 0.4.13
         uses: actions/cache@v6
         with:
           path: ~/.cache/tla
-          key: everystate-v0.4.12-linux-arm64-22fe5fc3f268cad566b8e7db0ea26ede2ec1441a578e02d78202edf5c5ec299c
-      - name: everystate 0.4.12, held to its digest
+          key: everystate-v0.4.13-linux-arm64-0c12fd08786a532ca16215be7df95e64c725e2e80e70ba5b5cf65b6954847b4a
+      - name: everystate 0.4.13, held to its digest
         run: |
           mkdir -p ~/.cache/tla
           if [ ! -x ~/.cache/tla/everystate ]; then
-            curl -fsSL -o ~/.cache/tla/everystate.tar.gz https://github.com/mattzcarey/everystate/releases/download/v0.4.12/everystate-linux-arm64.tar.gz
-            echo "9315d21e45ee131f6e49b9ab95efa9aa099189cbc63d3957d6e98463b548c1a2  $HOME/.cache/tla/everystate.tar.gz" | sha256sum -c -
+            curl -fsSL -o ~/.cache/tla/everystate.tar.gz https://github.com/mattzcarey/everystate/releases/download/v0.4.13/everystate-linux-arm64.tar.gz
+            echo "932de13ec3686c40b46abca388408d61f9de7dba7a893144565ea3f658e16231  $HOME/.cache/tla/everystate.tar.gz" | sha256sum -c -
             tar -xzf ~/.cache/tla/everystate.tar.gz -C ~/.cache/tla
             rm -f ~/.cache/tla/everystate.tar.gz
           fi
-          echo "22fe5fc3f268cad566b8e7db0ea26ede2ec1441a578e02d78202edf5c5ec299c  $HOME/.cache/tla/everystate" | sha256sum -c -
+          echo "0c12fd08786a532ca16215be7df95e64c725e2e80e70ba5b5cf65b6954847b4a  $HOME/.cache/tla/everystate" | sha256sum -c -
       - name: sweep 200 random seeds (50,000 C++ Aboard steps)
         run: |
           ruby -e '
@@ -249,26 +249,26 @@ jobs:
     runs-on: ubuntu-26.04-arm
     steps:
       - uses: actions/checkout@v7
-      - name: cache ESBMC 8.8
+      - name: cache ESBMC 8.9
         uses: actions/cache@v6
         with:
           path: ~/.cache/esbmc
-          key: esbmc-v8.8-linux-armv8-2e04a4c3afa2421bf532e21009b4814d85b298988fcf3f38f118f63836b99c3e
-      - name: ESBMC 8.8, held to its digest
+          key: esbmc-v8.9-linux-armv8-283c1b18052b7771de9361d01cc3855e46a4797681cf1e3e830e85dd6ae20c9f
+      - name: ESBMC 8.9, held to its digest
         run: |
           mkdir -p ~/.cache/esbmc
           if [ ! -x ~/.cache/esbmc/release/bin/esbmc ]; then
-            curl -fsSL -o ~/.cache/esbmc/esbmc.zip https://github.com/esbmc/esbmc/releases/download/v8.8/esbmc-linux-armv8.zip
-            echo "2e04a4c3afa2421bf532e21009b4814d85b298988fcf3f38f118f63836b99c3e  $HOME/.cache/esbmc/esbmc.zip" | sha256sum -c -
+            curl -fsSL -o ~/.cache/esbmc/esbmc.zip https://github.com/esbmc/esbmc/releases/download/v8.9/esbmc-linux-armv8.zip
+            echo "283c1b18052b7771de9361d01cc3855e46a4797681cf1e3e830e85dd6ae20c9f  $HOME/.cache/esbmc/esbmc.zip" | sha256sum -c -
             unzip -qo ~/.cache/esbmc/esbmc.zip -d ~/.cache/esbmc
             rm -f ~/.cache/esbmc/esbmc.zip
           fi
-          echo "aa0c53a0a8f1b3ea81af6390701b34f196843b98eaa6684c6f06a64c413f3995  $HOME/.cache/esbmc/release/bin/esbmc" | sha256sum -c -
+          echo "79b7fccd857c4bc0ad64cf8c23f33e38e980389ac88d7e88b06b2e2288d8c594  $HOME/.cache/esbmc/release/bin/esbmc" | sha256sum -c -
       - name: verify pure arithmetic harnesses and must-fail canaries
         run: ruby scripts/check_esbmc.rb ~/.cache/esbmc/release/bin/esbmc
 
   tlc-differential:
-    name: weekly TLC 1.7.4 differential check (every TLA+ config)
+    name: weekly TLC 1.8.0 differential check (every TLA+ config)
     if: github.event.schedule == '0 4 * * 0' || inputs.run_tlc == true
     runs-on: ubuntu-26.04-arm
     steps:
@@ -277,17 +277,17 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: cache TLC 1.7.4
+      - name: cache TLC 1.8.0
         uses: actions/cache@v6
         with:
           path: ~/.cache/tla-tlc
-          key: tla2tools-v1.7.4-936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
-      - name: TLC 1.7.4, held to its digest
+          key: tla2tools-v1.8.0-b6cd3c359d6b9f5ee8af6699fb8e0e87606cbbff644954fbe79fd8f4b68da6f7
+      - name: TLC 1.8.0, held to its digest
         run: |
           mkdir -p ~/.cache/tla-tlc
           if [ ! -f ~/.cache/tla-tlc/tla2tools.jar ]; then
-            curl -fsSL -o ~/.cache/tla-tlc/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+            curl -fsSL -o ~/.cache/tla-tlc/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
           fi
-          echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $HOME/.cache/tla-tlc/tla2tools.jar" | sha256sum -c -
+          echo "b6cd3c359d6b9f5ee8af6699fb8e0e87606cbbff644954fbe79fd8f4b68da6f7  $HOME/.cache/tla-tlc/tla2tools.jar" | sha256sum -c -
       - name: cross-check every TLA+ config against golden state counts and violated properties
         run: ruby scripts/check_tla.rb ~/.cache/tla-tlc/tla2tools.jar firmware/test/tla server/test/tla
