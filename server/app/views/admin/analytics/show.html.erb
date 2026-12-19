@@ -20,13 +20,12 @@
   <% end %>
 </section>
 
-<%= render "admin/analytics/outbound", links: @overview.outbound_links, visitors: metrics[:visitors], filter_params: @filter_params %>
-
 <% breakdowns = @overview.breakdowns %>
 <div class="admin-grid">
   <% { pages: %i[path entry exit], sources: %i[referrer channel], environment: %i[browser os device], location: %i[country region city] }.each do |group, keys| %>
     <%= render "admin/analytics/breakdown", title: t("analytics.overview.breakdowns.#{group}"), keys:, breakdowns:, filter_params: @filter_params %>
   <% end %>
+  <%= render "admin/analytics/outbound", links: @overview.outbound_links, visitors: metrics[:visitors], filter_params: @filter_params %>
 </div>
 
 <%= render "admin/analytics/legend" %>

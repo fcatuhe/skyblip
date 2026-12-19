@@ -344,4 +344,12 @@ class Analytics::OverviewTest < ActiveSupport::TestCase
 
     assert chrome_row.key?(:duration)
   end
+
+  test "outbound links stop at the breakdown limit" do
+    12.times { |i| click @visit_one, "https://example.com/#{i}", after: (i + 1).seconds }
+
+    overview = Analytics::Overview.new(filter_params: { start_on: @start_on, end_on: @end_on })
+
+    assert_equal Analytics::Overview::BREAKDOWN_LIMIT, overview.outbound_links.size
+  end
 end
