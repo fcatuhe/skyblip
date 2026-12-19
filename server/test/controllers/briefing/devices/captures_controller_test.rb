@@ -117,6 +117,47 @@ class Briefing::Devices::CapturesControllerTest < ActionDispatch::IntegrationTes
     assert_equal 0, Capture.count
   end
 
+  test "uploads from the same IPv6 /56 network share the ten-an-hour limit, while another network stays open" do
+    10.times do |i|
+      post briefing_device_captures_path(device_slug: "go-00012a"),
+        params: { capture: { profile: "power_run", body: gzipped(capture_body(session: 1785628800 + i)) } },
+        headers: { "REMOTE_ADDR" => "2001:db8:1:#{i + 1}::1" }
+      assert_response :created
+    end
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "power_run", body: gzipped(capture_body(session: 1785628900)) } },
+      headers: { "REMOTE_ADDR" => "2001:db8:1:ff::9" }
+    assert_response :too_many_requests
+    assert_equal "3600", response.headers["Retry-After"]
+    assert_equal 10, Capture.count
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "power_run", body: gzipped(capture_body(session: 1785628901)) } },
+      headers: { "REMOTE_ADDR" => "2001:db8:1:100::1" }
+    assert_response :created
+    assert_equal 11, Capture.count
+  end
+
+  test "once the daily storage cap is reached, new uploads get 429 while answers to an existing screen test still land" do
+    existing = Capture.create!(device: "go-00012a", browser: "01AZ018Z", profile: "screen", body: capture_body(profile: "screen"))
+    filler = Capture.create!(device: "go-00012b", profile: "full", body: capture_body(profile: "full"))
+    filler.update_column :bytes, Capture::DAILY_MAX_BYTES
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "power_run", body: gzipped(capture_body) } },
+      headers: { "REMOTE_ADDR" => "203.0.113.10" }
+    assert_response :too_many_requests
+    assert response.headers["Retry-After"].to_i.positive?
+    assert_equal 2, Capture.count
+
+    post briefing_device_captures_path(device_slug: "go-00012a"),
+      params: { capture: { profile: "screen", scores: { stock: "black" }, body: gzipped(capture_body(profile: "screen")) } },
+      headers: { "X-Briefing-Browser" => "01AZ018Z", "REMOTE_ADDR" => "203.0.113.11" }
+    assert_response :ok
+    assert_equal({ "stock" => "black" }, existing.reload.scores)
+  end
+
   private
     def gzipped(bytes) = Rack::Test::UploadedFile.new(StringIO.new(bytes), "application/gzip", original_filename: "capture.ndjson.gz")
 end
