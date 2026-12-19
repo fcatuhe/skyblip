@@ -114,37 +114,11 @@ class TEchoPlus {
     }
 
     ports::Roles roles() {
-        return ports::Roles{
-            platform_.clock(),
-            probed_rf_,
-            ports::has(capabilities_, ports::Capability::Link)
-                ? static_cast<ports::Link&>(platform_.link())
-                : null_.link,
-            ports::has(capabilities_, ports::Capability::Display)
-                ? static_cast<ports::Display&>(display_)
-                : null_.display,
-            ports::has(capabilities_, ports::Capability::Storage)
-                ? static_cast<ports::KeyValueStore&>(platform_.key_value())
-                : null_.key_value,
-            ports::has(capabilities_, ports::Capability::Storage)
-                ? static_cast<ports::FlashRegion&>(platform_.log_flash())
-                : null_.log_flash,
-            probed_annunciator_,
-            ports::has(capabilities_, ports::Capability::Dfu)
-                ? static_cast<ports::Dfu&>(platform_.dfu())
-                : null_.dfu,
-            ports::has(capabilities_, ports::Capability::DieTemperature)
-                ? static_cast<ports::DieTemperature&>(platform_.die_temperature())
-                : null_.die_temperature,
-            ports::has(capabilities_, ports::Capability::Indicator)
-                ? static_cast<ports::Indicator&>(platform_.indicator())
-                : null_.indicator,
-            ports::has(capabilities_, ports::Capability::Gnss) ? static_cast<ports::Gnss&>(gnss_)
-                                                               : null_.gnss,
-            platform_.identity(),
-            platform_.random(),
-            capabilities_,
-        };
+        return producer_.roles(capabilities_, null_, probed_rf_,
+                               ports::has(capabilities_, ports::Capability::Display)
+                                   ? static_cast<ports::Display&>(display_)
+                                   : null_.display,
+                               probed_annunciator_, gnss_);
     }
 
     ports::Central& central() {

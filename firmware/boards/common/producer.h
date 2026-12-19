@@ -11,6 +11,8 @@
 #include "core/power/battery.h"
 #include "core/timing/slot.h"
 #include "ports/capabilities.h"
+#include "ports/null.h"
+#include "ports/roles.h"
 #include "runtime/service.h"
 #include "runtime/tasks.h"
 
@@ -68,6 +70,39 @@ class Producer {
         state.clock.pps_locked = platform_.pps().locked();
         timing::take_edge(state.clock, platform_.pps().last_edge_us(), now_us);
         state.rf.timing_statistics.record_edge(state.clock.pps_edge_us, state.clock.pps_locked);
+    }
+
+    ports::Roles roles(ports::Capabilities capabilities, ports::NullRoles& null, ports::Rf& rf,
+                       ports::Display& display, ports::Annunciator& annunciator,
+                       ports::Gnss& gnss) {
+        return ports::Roles{
+            platform_.clock(),
+            rf,
+            ports::has(capabilities, ports::Capability::Link)
+                ? static_cast<ports::Link&>(platform_.link())
+                : null.link,
+            display,
+            ports::has(capabilities, ports::Capability::Storage)
+                ? static_cast<ports::KeyValueStore&>(platform_.key_value())
+                : null.key_value,
+            ports::has(capabilities, ports::Capability::Storage)
+                ? static_cast<ports::FlashRegion&>(platform_.log_flash())
+                : null.log_flash,
+            annunciator,
+            ports::has(capabilities, ports::Capability::Dfu)
+                ? static_cast<ports::Dfu&>(platform_.dfu())
+                : null.dfu,
+            ports::has(capabilities, ports::Capability::DieTemperature)
+                ? static_cast<ports::DieTemperature&>(platform_.die_temperature())
+                : null.die_temperature,
+            ports::has(capabilities, ports::Capability::Indicator)
+                ? static_cast<ports::Indicator&>(platform_.indicator())
+                : null.indicator,
+            ports::has(capabilities, ports::Capability::Gnss) ? gnss : null.gnss,
+            platform_.identity(),
+            platform_.random(),
+            capabilities,
+        };
     }
 
    private:
