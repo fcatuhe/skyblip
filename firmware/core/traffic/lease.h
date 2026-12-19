@@ -33,6 +33,11 @@ inline uint32_t forget_ms(const model::AircraftObservation& observation) {
     return forget_s(observation) * kMillisecondsPerSecond;
 }
 
+inline bool lease_expired(const model::AircraftObservation& observation, uint32_t now_ms) {
+    return static_cast<int32_t>(now_ms - observation.at_ms) >
+           static_cast<int32_t>(forget_ms(observation));
+}
+
 inline uint32_t direct_preferred_max_age_s(const model::AircraftObservation& observation) {
     const uint32_t alert_s = kAlertMaxAgeMs / kMillisecondsPerSecond;
     const uint32_t period_s = report_period_s(observation);

@@ -172,6 +172,47 @@ TEST_CASE("formation: the alarm forgets a member the traffic table aged out") {
     CHECK(flight.rig.alarm_service.formation_members() == 0);
 }
 
+TEST_CASE("formation: a silent member ages out with the traffic table while the loop ticks") {
+    Flight flight;
+    uint32_t now_ms = flight.hold_station(1000);
+    REQUIRE(flight.rig.alarm_service.formation_members() == 1);
+
+    const uint32_t last_heard_ms = now_ms - 1000;
+    const uint32_t until_ms = last_heard_ms + (traffic::kAirborneTargetForgetS + 2) * 1000;
+    for (; now_ms <= until_ms; now_ms += 100) {
+        flight.rig.state.own.fix_at_ms = now_ms;
+        flight.rig.state.traffic.age_out(now_ms / 1000);
+        flight.rig.alarm_service.tick(now_ms);
+        CHECK(flight.rig.state.alarm_undismissed == traffic::Level::None);
+    }
+    REQUIRE(flight.target() == nullptr);
+    CHECK(flight.rig.alarm_service.formation_members() == 0);
+
+    flight.hear(0, 400, 0, 40, 270, now_ms);
+    CHECK(flight.rig.state.alarm_level == traffic::Level::Advisory);
+    CHECK(flight.rig.state.alarm_undismissed == traffic::Level::Advisory);
+    CHECK(flight.rig.alarm_service.formation_members() == 0);
+}
+
+TEST_CASE("formation: a dismissed advisory stays quiet across the second its lease expires") {
+    Flight flight;
+    flight.hear(0, 400, 0, 40, 270, 1000);
+    REQUIRE(flight.rig.state.alarm_undismissed == traffic::Level::Advisory);
+
+    flight.rig.alarm_service.dismiss();
+    flight.rig.alarm_service.tick(1100);
+    REQUIRE(flight.rig.state.alarm_undismissed == traffic::Level::None);
+
+    const uint32_t until_ms = 1000 + (traffic::kAirborneTargetForgetS + 2) * 1000;
+    for (uint32_t now_ms = 1200; now_ms <= until_ms; now_ms += 100) {
+        flight.rig.state.own.fix_at_ms = now_ms;
+        flight.rig.state.traffic.age_out(now_ms / 1000);
+        flight.rig.alarm_service.tick(now_ms);
+        CHECK(flight.rig.state.alarm_undismissed == traffic::Level::None);
+    }
+    CHECK(flight.target() == nullptr);
+}
+
 TEST_CASE("formation: a pair lifting off together is never announced, and joins" *
           doctest::test_suite("main")) {
     Flight flight;

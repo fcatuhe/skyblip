@@ -61,7 +61,8 @@ void Tracker::anchor(Slot& slot, const Report& station, uint32_t now_ms) {
 Report Tracker::observe(const model::Ownship& own_fix, const model::AircraftObservation& reported,
                         const flight::Liftoff& target_liftoff, uint32_t now_ms) {
     Report out{};
-    if (flight::on_ground(own_fix.flight_state) || flight::on_ground(reported.flight_state)) {
+    if (flight::on_ground(own_fix.flight_state) || flight::on_ground(reported.flight_state) ||
+        traffic::lease_expired(reported, now_ms)) {
         drop(reported.address_mapping_table, reported.address);
         return out;
     }
@@ -87,13 +88,13 @@ Report Tracker::observe(const model::Ownship& own_fix, const model::AircraftObse
 
     Slot* slot = slot_for(target, now_ms);
     if (slot == nullptr) return out;
-    slot->seen_ms = now_ms;
 
     const uint32_t key = reception_key(reported);
     if (slot->anchored && key == slot->reception_key) {
         out.state = slot->state;
         return out;
     }
+    slot->seen_ms = reported.at_ms;
     slot->reception_key = key;
 
     if (!slot->anchored) {
@@ -155,9 +156,10 @@ int Tracker::members() const {
 }
 
 void Tracker::forget_stale(uint32_t now_ms) {
-    constexpr uint32_t lease_ms = traffic::kAirborneTargetForgetS * kMillisecondsPerSecond;
+    constexpr int32_t lease_ms =
+        static_cast<int32_t>(traffic::kAirborneTargetForgetS * kMillisecondsPerSecond);
     for (Slot& slot : slots_)
-        if (slot.used && now_ms - slot.seen_ms > lease_ms) slot = Slot{};
+        if (slot.used && static_cast<int32_t>(now_ms - slot.seen_ms) > lease_ms) slot = Slot{};
 }
 
 void Tracker::drop(uint8_t address_mapping_table, uint32_t address) {
@@ -177,7 +179,8 @@ Tracker::Slot* Tracker::slot_for(const model::AircraftObservation& target, uint3
             continue;
         }
         if (candidate.state == State::Together) continue;
-        if (oldest == nullptr || now_ms - candidate.seen_ms > now_ms - oldest->seen_ms)
+        if (oldest == nullptr || static_cast<int32_t>(now_ms - candidate.seen_ms) >
+                                     static_cast<int32_t>(now_ms - oldest->seen_ms))
             oldest = &candidate;
     }
     Slot* slot = free_slot != nullptr ? free_slot : oldest;
@@ -186,7 +189,7 @@ Tracker::Slot* Tracker::slot_for(const model::AircraftObservation& target, uint3
     slot->used = true;
     slot->address = target.address;
     slot->address_mapping_table = target.address_mapping_table;
-    slot->seen_ms = now_ms;
+    slot->seen_ms = target.at_ms;
     return slot;
 }
 
