@@ -1,0 +1,117 @@
+---
+title: "Ocertifierad ADS-L: håll fönstret öppet"
+nav_title: Ocertifierad ADS-L
+slug: blog/ocertifierad-elektronisk-synlighet
+description: "En certifierad bärbar transponder kostar minst 3 000 €. Varför ocertifierad ADS-L är en chans från EASA och hur vi håller det fönstret öppet."
+published_on: "2026-12-21"
+parent: blog
+updated_on: "2026-12-21"
+card_screen: pages/skyblip-go/status.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 21 december 2026</p>
+  <h1>Varför en ocertifierad enhet för elektronisk synlighet är en sällsynt chans, och hur vi håller fönstret öppet</h1>
+  <p class="lede">I en fransk flyggrupp på Facebook diskuterade piloter om bärbar elektronisk synlighet någonsin kan bli billig. En luftballongspilot gav ett konkret motexempel. En bärbar Mode&nbsp;S-transponder med ADS-B Out, som ballongflygare tar med för kontrollerat luftrum, kostar minst 3&nbsp;000&nbsp;&euro; och måste enligt lag tillbaka till testbänken för sin EASA Form&nbsp;1. Bärbart i sig gör inte avionik billig. Det är certifieringen som styr priset. Att EASA främjar elektronisk synlighet med ADS-L utan certifieringskrav är en stor tjänst mot lättflyget som piloter och tillverkare måste försvara.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Varför certifierad avionik förblir dyr även som bärbar</h2>
+  <h3>Certifiering betalar spårbarhet och fortsatt luftvärdighet, inte skruvarna i panelen.</h3>
+  <p>En bärbar ballongstation från tillverkare som <a href="https://balloon-avionics.com/">Balloon Avionics</a> placerar en certifierad Mode&nbsp;S-transponder i ett bärbart hölje, men själva enheten omfattas ändå av reglerna för certifierad avionik. Kompletta bärbara paket kostar flera tusen euro och kräver återkommande tester i bänk eller på plattan. EASA Safety Information Bulletin 2011-15 rekommenderar transponderkontroll var 24:e månad, och en komponent som lämnar en godkänd avionikverkstad följs av en EASA Form&nbsp;1.</p>
+  <p>Fast installerad certifierad ADS-B Out blir ännu dyrare. Att koppla en 1090ES-transponder till en certifierad ETSO-C145c- eller C146c-GNSS-mottagare för SIL=3-övervakning kostar ofta 5&nbsp;000 till 10&nbsp;000&nbsp;&euro;, plus behörig tekniker för installation och underhåll. Den nivån hör hemma i IFR och kontrollerat luftrum, där flygtrafikledning och TCAS förlitar sig på signalen för separation. Den stänger däremot ute ultralätt, segelflyg, skärmflyg, ballonger och klubbflottor som flyger VFR på låg höjd.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Tjänsten EASA har gjort lättflyget</h2>
+  <h3>Ingen ETSO, ingen Form&nbsp;1, ingen bänkrecertifiering: standarden bygger på tillverkarens försäkran.</h3>
+  <p>Under SERA.6005(c) och AMC1 SERA.6005(c) godtar EASA ADS-L på det licensfria 868&nbsp;MHz-SRD-bandet som ett sätt att vara elektroniskt synlig i U-space och okontrollerat luftrum. Punkt <strong>ADS-L.4.SRD860.A.4</strong> i ADS-L 4 SRD-860 Issue&nbsp;2 slår fast regeln rakt ut: det finns ingen ETSO eller MOPS för ADS-L när specifikationen skrivs, utan tillverkare verifierar och försäkrar själva att deras produkter uppfyller specifikationen.</p>
+  <p>Det enda beslutet tar bort ETSO-konstruktionsgodkännande, EASA Form&nbsp;1-intyg och återkommande bänkkontroller. Även vid fast installation i ett EASA-typcertifierat flygplan enligt <%= link_to_page "blog/pocket-or-installed", label: "CS-STAN (CS-SC057a)" %> kräver en 868&nbsp;MHz ADS-L-sändare och en ocertifierad GNSS-mottagare varken ETSO eller Form&nbsp;1, bara tillverkarens försäkran och en teknikers signatur. Som fickenhet på glareskärmen behövs ingen flygplansmodifiering alls.</p>
+  <p>Den regelgränsen gör att regelrätt ADS-L-hårdvara kan börja på 68&nbsp;&euro; i stället för 3&nbsp;000&nbsp;&euro;. Elektronisk synlighet gör verklig nytta först när nästan alla luftfartyg omkring dig bär den. Schweiziskt segelflyg visade detta med FLARM: omkring 2010 flög cirka 95&nbsp;% av de schweiziska segelflygplanen frivilligt med systemet, och myndigheten drog slutsatsen att inget krav behövdes. Lätt motorflyg, ultralätt, ballonger och friflyg når den tätheten bara om utrustningen förblir billig och enkel. EASA gör det möjligt genom att hålla isär <%= link_to_page "blog/adsb-sil-and-layers", label: "två skikt" %> (FAQ&nbsp;141884): certifierad 1090ES för IFR och kontrollerat luftrum, och ocertifierad ADS-L för VFR-trafikmedvetenhet och U-space.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Varför fönstret kan stängas</h2>
+  <h3>Ocertifierad betyder inte oreglerad, och punkt A.4 säger uttryckligen &rdquo;när specifikationen skrivs&rdquo;.</h3>
+  <p>Myndigheter skärper en självdeklarationsmodell till formell certifiering när den lätta modellen förlorar förtroende. Fyra misstag skulle driva Europa dit:</p>
+  <ul>
+    <li><strong>Radiomissbruk på 868&nbsp;MHz.</strong> Enheter som överskrider <%= link_to_page "blog/868-mhz-power-and-crowding", label: "gränsen på 25&nbsp;mW ERP i band M" %>, struntar i 1&nbsp;% sändningstid, hoppar över <em>Listen Before Talk</em> eller sänder utanför sina tidsluckor stör FLARM-segelflygplan och närliggande ADS-L-mottagare. Störningar ger telekomingripanden och hårdare utrustningskrav.</li>
+    <li><strong>Opålitlig data och falska identiteter.</strong> Påhittade eller duplicerade ICAO-adresser, gamla positioner, felaktiga paket eller enheter som fortsätter sända i bilar och hangarer förstör tilliten till signalen. Det är redan skälet till att certifierad avionik och flygtrafikledning filtrerar bort ADS-B-mål med SIL=0. Om luft-till-luft-mottagare eller U-space-leverantörer inte kan lita på ADS-L ökar trycket på certifierade krav.</li>
+    <li><strong>Fel användning i cockpit.</strong> Piloter som låter en trafikskärm ersätta utkik, eller flyger in i transponderpliktigt luftrum utan transponder, skapar incidenter som kritiker skyller på ocertifierade enheter.</li>
+    <li><strong>Svag frivillig spridning.</strong> Om de flesta piloter avvaktar ett europeiskt UAT-nät eller ett framtida krav fortsätter kollisioner ske medan U-space växer runt osynlig bemannad trafik. När frivilligheten faller tar myndigheter till krav, som ofta för med sig formella kvalificeringsregler. Schweiziska FOCA planerar redan ett krav för 2028, men behåller tills vidare ADS-L som ett kostnadseffektivt sätt att uppfylla det.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Vad piloter och klubbar kan göra</h2>
+  <div class="feature">
+    <div>
+      <h3>Håll den frivilliga modellen trovärdig genom vardagsdisciplin.</h3>
+      <ul>
+        <li><strong>Utrusta frivilligt nu.</strong> Hög frivillig anslutning är det starkaste beviset på att lättflyget löser synlighet utan certifierade krav, precis som segelflyget i Schweiz visade.</li>
+        <li><strong>Ställ in adressen rätt.</strong> Har flygplanet en Mode&nbsp;S-transponder, ange dess riktiga sexställiga hexadecimala ICAO-adress så att dubbelbandsmottagare slår ihop båda signalerna till <%= link_to_page "blog/own-aircraft", label: "ett enda luftfartyg" %>. Hitta aldrig på en ICAO-adress och stäng av enheten när du inte flyger.</li>
+        <li><strong>Håll firmware uppdaterad och kontrollera GPS-lås.</strong> <%= link_to_page "blog/adsl-interoperability", label: "ADS-L Issue 3" %> tas fram till 2027 för bättre luft-till-luft-samverkan mellan system. Uppdatera enheten när nya versioner kommer och kontrollera giltig GPS-position före start.</li>
+        <li><strong>Använd den för riktad utkik, inte separation.</strong> Flygprov visar att riktad visuell sökning är ungefär åtta gånger mer effektiv än oriktad avsökning. Fortsätt hålla utkik och bär alltid den transponder ditt luftrum kräver.</li>
+        <li><strong>Stöd pilotorganisationerna.</strong> Förbund som IAOPA Europe, Europe Air Sports och nationella organisationer sitter i arbetsgrupperna med EASA, Eurocontrol och nationella myndigheter. De försvarar proportionerliga ocertifierade regler och principerna om <em>Just Culture</em> i &iexcl;Conspicuity-deklarationen, som säger att frivillig synlighet inte får bli ett sanktionsverktyg mot piloter.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "status.png", alt: "Gos statusskärm som visar ID 005AFE, anropssignal S-BLIP, 3D GNSS-position med 9 satelliter, aktiv sändning TX ON och 93 % batteri" %>
+      <figcaption>Före start: giltigt ID, 3D GNSS-position och aktiv sändning.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Vad tillverkare och öppna projekt är skyldiga standarden</h2>
+  <h3>Utan ETSO ligger ansvaret för noggrannhet hos dem som bygger hårdvara och firmware.</h3>
+  <ul>
+    <li><strong>Testa varje punkt och visa resultatet.</strong> Kontrollera effektgränser, 1&nbsp;% sändningstid, <em>Listen Before Talk</em>, tidshantering och kodning mot ADS-L 4 SRD-860 och EN 300 220. Hos skyBlip testar automatiska sviter alla 80 punktrubriker i Issue&nbsp;2, och vårt <%= link_to_page "easa/ads-l/conformity", label: "utkast till försäkran om överensstämmelse" %> redovisar öppet varje punkt som inte mätts eller hoppats över.</li>
+    <li><strong>Använd ett tilldelat adressintervall.</strong> Ansök om ett tillverkarintervall i ADS-L-registret i stället för godtyckliga ID:n och avvisa ogiltiga ICAO-adresser.</li>
+    <li><strong>Leverera de fyra dokument punkt A.5 kräver.</strong> Tillhandahåll ADS-L-försäkran om överensstämmelse, CE- och radiodirektivdokument (RED) för hårdvaran, en installationsguide om antennplacering samt en användarmanual.</li>
+    <li><strong>Arbeta inom standarden.</strong> Rapportera oklarheter till EASA, delta i granskningen av Issue&nbsp;3 och bygg för samverkan mellan FLARM, PilotAware, FANET, SafeSky och öppen hårdvara.</li>
+  </ul>
+  <p>EASA öppnade en smal dörr när lättflyget fick bygga elektronisk synlighet utan ETSO och Form&nbsp;1. Varje välanpassad enhet i luften bekräftar det valet, och varje pilot som flyger med en hjälper till att hålla dörren öppen.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025).
+      <span class="support">Punkterna A.4 (ingen ETSO eller MOPS, tillverkarens försäkran), A.5 (krävd dokumentation) och underavsnitt F (adresser).</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/sites/default/files/dfu/cs-stan_issue_4.pdf">CS-STAN Issue&nbsp;4</a> (CS-SC057a), <a href="https://www.easa.europa.eu/en/faq/70547">FAQ 70547</a>, <a href="https://www.easa.europa.eu/en/faq/141884">FAQ 141884</a> och <a href="https://www.easa.europa.eu/en/domains/general-aviation/!conspicuity">ADS-L och &iexcl;Conspicuity</a>.
+      <span class="support">Undantag från ETSO och Form&nbsp;1 under CS-STAN, certifierad GNSS för SIL=3, ingen IFR-kredit för ADS-L samt &iexcl;Conspicuity-deklarationen.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; Safety Information Bulletin SIB 2011-15.
+      <span class="support">Rekommenderad funktionskontroll var 24:e månad för Mode&nbsp;S-transpondrar.</span>
+    </li>
+    <li>
+      <strong>Schweiziska FOCA</strong> &middot; Uttalande från 2010 som stängde säkerhetsrekommendation 362 samt <a href="https://www.bazl.admin.ch/en/fasst-faq-en">FASST-CH FAQ</a>.
+      <span class="support">Cirka 95&nbsp;% frivillig segelflygutrustning utan krav 2010, och planerat krav 2028 där ADS-L accepteras.</span>
+    </li>
+    <li>
+      <strong>ATSB</strong> &middot; <a href="https://skybrary.aero/sites/default/files/bookshelf/259.pdf"><em>Limitations of the See-and-Avoid Principle</em></a>, 1991.
+      <span class="support">Ungefär åtta gånger högre effektivitet för riktad visuell sökning i flygprov vid MIT Lincoln Laboratory.</span>
+    </li>
+    <li>
+      <strong>Balloon Avionics</strong> &middot; <a href="https://balloon-avionics.com/">balloon-avionics.com</a>.
+      <span class="support">Bärbara Mode&nbsp;S- och ADS-B-stationer byggda kring certifierade Form&nbsp;1-transpondrar för luftballonger.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 mot SIL=3" %>, <%= link_to_page "blog/pocket-or-installed", label: "Fickenhet eller fast monterad" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz och 25 mW" %> och <%= link_to_page "easa/ads-l/conformity", label: "ADS-L-försäkran om överensstämmelse" %>.
+      <span class="support">Europas två trafikskikt, CS-SC057a, gränserna i band M och vår testsvit punkt för punkt.</span>
+    </li>
+  </ul>
+</section>
