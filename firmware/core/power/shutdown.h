@@ -15,7 +15,8 @@ enum class ShutdownReason : uint8_t {
     LinkRequest,
     Install,
     Recovery,
-    CableGone
+    CableGone,
+    PeerPowerOff
 };
 enum class ShutdownPhase : uint8_t { Running, Parking, AwaitRelease, Off };
 
@@ -28,9 +29,25 @@ constexpr bool ends_switched_off(ShutdownReason reason, bool recovery_powers_off
         case ShutdownReason::Stow:
         case ShutdownReason::LowBattery:
         case ShutdownReason::LinkRequest:
-        case ShutdownReason::CableGone: return true;
+        case ShutdownReason::CableGone:
+        case ShutdownReason::PeerPowerOff: return true;
     }
     return true;
+}
+
+constexpr bool asks_peer_to_power_off(ShutdownReason reason) {
+    switch (reason) {
+        case ShutdownReason::LongPress:
+        case ShutdownReason::Stow: return true;
+        case ShutdownReason::None:
+        case ShutdownReason::LowBattery:
+        case ShutdownReason::LinkRequest:
+        case ShutdownReason::Install:
+        case ShutdownReason::Recovery:
+        case ShutdownReason::CableGone:
+        case ShutdownReason::PeerPowerOff: return false;
+    }
+    return false;
 }
 
 enum class PowerDownStep : uint8_t {

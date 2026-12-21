@@ -78,6 +78,9 @@ class BravoService : public runtime::Service {
     uint32_t health_heard_ms() const { return health_heard_ms_; }
     bool take_forgotten_notice();
     bool take_asking_notice();
+    bool take_peer_power_off_request();
+    void request_power_off();
+    void drive_power_off(uint32_t now_ms);
     bool asking_again() const { return asking_again_; }
 
    private:
@@ -101,7 +104,7 @@ class BravoService : public runtime::Service {
     void refuse_protocol();
     void release_unless_paired();
     void connect(const events::BluetoothAddress& address, uint32_t window_us, uint32_t period_us);
-    bool claim(uint32_t now_ms);
+    bool claim(uint32_t now_ms, bool power_off = false);
     bool call_changed() const;
     std::optional<comms::OwnTransponderHeard> own_transponder_on_ground() const;
     bus::AircraftTransponder aircraft_transponder() const;
@@ -158,6 +161,8 @@ class BravoService : public runtime::Service {
     bool seek_due_{false};
     bool link_answer_owed_{false};
     bool link_pairing_noticed_{false};
+    bool peer_power_off_requested_{false};
+    bool power_off_owed_{false};
 };
 
 }

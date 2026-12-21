@@ -46,6 +46,9 @@ class PeerService : public runtime::Service {
     uint32_t due_in_ms(uint32_t now_ms) const override;
 
     bool answer(uint32_t now_ms);
+    bool take_peer_power_off_request();
+    void request_power_off();
+    void drive_power_off(uint32_t now_ms);
     std::optional<uint16_t> accepting() const {
         return acceptance_ ? std::optional<uint16_t>(acceptance_->tag) : std::nullopt;
     }
@@ -91,6 +94,8 @@ class PeerService : public runtime::Service {
     void keep_pin();
     void adopt_aircraft_address(uint32_t aircraft_address);
     void describe_self(comms::PeerHealth& health, uint32_t now_ms) const;
+    comms::PeerHealth build_health(const GateChoice& choice, std::optional<comms::UtcSource> source,
+                                   uint32_t now_ms) const;
     static std::optional<comms::BravoPosition> position_of(const model::Ownship& own,
                                                            uint32_t now_ms);
     void send_health(const GateChoice& choice, std::optional<comms::UtcSource> source,
@@ -129,6 +134,8 @@ class PeerService : public runtime::Service {
     uint32_t dropped_{0};
     bool health_owed_{true};
     bool observed_{false};
+    bool peer_power_off_requested_{false};
+    bool power_off_owed_{false};
 };
 
 }

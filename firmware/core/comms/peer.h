@@ -17,9 +17,9 @@
 
 namespace skyblip::comms {
 
-constexpr uint16_t kPeerPayloadFloorBytes = 126;
+constexpr uint16_t kPeerPayloadFloorBytes = 129;
 
-constexpr int kPeerClaimWidestBytes = 82;
+constexpr int kPeerClaimWidestBytes = 84;
 
 constexpr uint32_t kPeerProtocolVersion = 2;
 
@@ -47,6 +47,7 @@ struct PeerClaim {
     uint8_t alarm{0};
     annunciation::Call call{};
     bool paired{false};
+    bool power_off{false};
 };
 
 int write_peer_claim(const PeerClaim& claim, uint8_t* out, int capacity);
@@ -109,6 +110,7 @@ struct PeerHealth {
     std::optional<uint8_t> satellites{};
     std::optional<UtcSource> utc_source{};
     std::optional<BravoPosition> position{};
+    bool power_off{false};
 };
 
 int write_health(const PeerHealth& health, uint8_t* out, int capacity);

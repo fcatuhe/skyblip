@@ -532,6 +532,7 @@ enum : uint32_t {
     kSpeedQ = 29,
     kTrackC9 = 30,
     kCharged = 31,
+    kPowerOff = 32,
 };
 }
 
@@ -553,6 +554,7 @@ enum : uint32_t {
     kAnnouncing = 20,
     kAnnouncement = 21,
     kUndismissed = 22,
+    kPowerOff = 23,
 };
 }
 
@@ -764,7 +766,7 @@ constexpr uint64_t host_keys(Command command) {
         case Command::Ownship:
             return 0x1F;
         case Command::PeerClaim:
-            return 0x7C0FFF;
+            return 0xFC0FFF;
         case Command::TrustBrowser:
             return 0xF;
     }

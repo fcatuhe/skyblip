@@ -194,6 +194,28 @@ bool BravoService::take_asking_notice() {
     return asking;
 }
 
+bool BravoService::take_peer_power_off_request() {
+    const bool requested = peer_power_off_requested_;
+    peer_power_off_requested_ = false;
+    return requested;
+}
+
+void BravoService::request_power_off() {
+    if (!paired(settings_) || leaving_ || step_ != BravoStep::Idle || !up_) return;
+    power_off_owed_ = true;
+}
+
+void BravoService::drive_power_off(uint32_t now_ms) {
+    if (!power_off_owed_) return;
+    events::CentralEvent event{};
+    while (central_events_.pop(event)) take_event(event, now_ms);
+    if (!paired(settings_) || leaving_ || step_ != BravoStep::Idle || !up_) {
+        power_off_owed_ = false;
+        return;
+    }
+    if (claim(now_ms, true)) power_off_owed_ = false;
+}
+
 void BravoService::take_event(const events::CentralEvent& event, uint32_t now_ms) {
     switch (event.type) {
         case events::CentralEventType::Found: hear(event, now_ms); return;
@@ -281,6 +303,7 @@ void BravoService::take_health(ConstByteSpan bytes, uint32_t now_ms) {
         ask_again(now_ms);
         return;
     }
+    const bool was_paired = step_ == BravoStep::Idle && paired(settings_);
     if (step_ == BravoStep::Waiting) {
         asking_again_ = false;
         settings_.bravo = pairing_with_;
@@ -295,6 +318,7 @@ void BravoService::take_health(ConstByteSpan bytes, uint32_t now_ms) {
     aircraft_address_warning_.paired(health.value().aircraft_address_set);
     if (health.value().dismissed_announcement)
         alarm_.dismiss_announcement(*health.value().dismissed_announcement);
+    if (was_paired && health.value().power_off) peer_power_off_requested_ = true;
     health_ = health.value();
     if (health_.utc_valid) utc_heard_ = true;
     health_heard_ = true;
@@ -426,7 +450,7 @@ void BravoService::connect(const events::BluetoothAddress& address, uint32_t win
     connecting_ = central_.connect(address, ports::ScanDuty{window_us, period_us}) == Status::Ok;
 }
 
-bool BravoService::claim(uint32_t now_ms) {
+bool BravoService::claim(uint32_t now_ms, bool power_off) {
     claimed_ms_ = now_ms;
     const model::Ownship& own = context_.state.own;
     const diagnostics::Instant at = context_.instant(now_ms);
@@ -450,6 +474,7 @@ bool BravoService::claim(uint32_t now_ms) {
     claim.alarm = static_cast<uint8_t>(settings_.alarm);
     claim.call = context_.state.alarm_call;
     claim.paired = paired(settings_);
+    claim.power_off = power_off;
     uint8_t frame[comms::kPeerClaimWidestBytes];
     const int bytes = comms::write_peer_claim(claim, frame, sizeof(frame));
     if (bytes == 0 ||

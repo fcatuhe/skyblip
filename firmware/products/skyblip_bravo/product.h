@@ -170,6 +170,9 @@ class Product {
     void settle_glass(uint32_t) {}
     bool glass_parking() const { return false; }
     void park_glass() {}
+    bool take_peer_power_off() { return peer_.take_peer_power_off_request(); }
+    void request_peer_power_off() { peer_.request_power_off(); }
+    void drive_peer_power_off(uint32_t now_ms) { peer_.drive_power_off(now_ms); }
 
     bus::Bus bus_{};
     bus::AdsbQueue adsb_frames_{};
