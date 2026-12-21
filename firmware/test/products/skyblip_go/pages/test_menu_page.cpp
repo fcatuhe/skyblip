@@ -72,23 +72,23 @@ TEST_CASE("product: presses on the light row step the front light brightness wit
     rig.now_ms = 100;
     REQUIRE(rig.product.screen().backlight() == ports::Backlight::Off);
     REQUIRE_FALSE(rig.platform.chips().epd.backlight);
-    REQUIRE(rig.platform.chips().epd.backlight_percent == 0);
+    REQUIRE(rig.platform.chips().epd.backlight_permille == 0);
 
     open_menu(rig);
     const struct {
         ports::Backlight level;
-        uint8_t percent;
+        uint16_t permille;
     } steps[] = {
-        {ports::Backlight::Low, parts::Ssd1681::kBacklightLowPercent},
-        {ports::Backlight::Medium, parts::Ssd1681::kBacklightMediumPercent},
-        {ports::Backlight::High, parts::Ssd1681::kBacklightHighPercent},
+        {ports::Backlight::Low, parts::Ssd1681::kBacklightLowPermille},
+        {ports::Backlight::Medium, parts::Ssd1681::kBacklightMediumPermille},
+        {ports::Backlight::High, parts::Ssd1681::kBacklightHighPermille},
         {ports::Backlight::Off, 0},
     };
     for (const auto& step : steps) {
         change(rig);
         CHECK(rig.product.screen().backlight() == step.level);
-        CHECK(rig.platform.chips().epd.backlight == (step.percent > 0));
-        CHECK(rig.platform.chips().epd.backlight_percent == step.percent);
+        CHECK(rig.platform.chips().epd.backlight == (step.permille > 0));
+        CHECK(rig.platform.chips().epd.backlight_permille == step.permille);
         CHECK(rig.product.screen().mode() == go::Mode::Menu);
         CHECK(rig.product.screen().menu_focus() == go::MenuRow::Light);
         const go::Glass expected = expected_page(rig);

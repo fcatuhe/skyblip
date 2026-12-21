@@ -133,7 +133,7 @@ export default class extends Controller {
   toggleBacklight() {
     if (!this.sim) return
     const duty = this.sim.backlightOn()
-    const next = duty === 0 ? 1 : duty < 20 ? 2 : duty < 100 ? 3 : 0
+    const next = duty === 0 ? 1 : duty < 6 ? 2 : duty < 20 ? 3 : 0
     this.sim.backlight(next)
   }
 
@@ -313,7 +313,7 @@ export default class extends Controller {
     if (this.element.dataset.product !== "bravo") this.lampTarget.dataset.lamp = sim.lamp()
     this.chargeTarget.classList.toggle("sb-led--lit", Boolean(sim.batteryCharging()))
     this.pageHintTarget.textContent = [`page: ${labels.PAGES[sim.page()]}`,
-                                       `backlight ${backlight > 0 ? `${backlight}%` : "off"}`,
+                                       `backlight ${backlight > 0 ? `${(backlight / 10).toFixed(1)}%` : "off"}`,
                                        `power ${sim.powered() ? "on" : "off"}`, labels.SHUTDOWN[sim.shutdownPhase()]].join("  ·  ")
   }
 

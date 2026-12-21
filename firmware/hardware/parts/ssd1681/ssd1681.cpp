@@ -160,7 +160,7 @@ void Ssd1681::abort_refresh() {
 
 void Ssd1681::set_backlight(ports::Backlight level) {
     if (backlight_ == nullptr) return;
-    backlight_->set_duty(backlight_duty_percent(level));
+    backlight_->set_duty_permille(backlight_duty_permille(level));
 }
 
 void Ssd1681::initialise_panel() {

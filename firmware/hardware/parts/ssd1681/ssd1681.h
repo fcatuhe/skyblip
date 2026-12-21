@@ -111,12 +111,12 @@ class Ssd1681 : public ports::Display {
     void power_off() override;
     void power_on() override { begin(); }
     void set_backlight(ports::Backlight level) override;
-    static constexpr uint8_t backlight_duty_percent(ports::Backlight level) {
+    static constexpr uint16_t backlight_duty_permille(ports::Backlight level) {
         switch (level) {
             case ports::Backlight::Off: return 0;
-            case ports::Backlight::Low: return kBacklightLowPercent;
-            case ports::Backlight::Medium: return kBacklightMediumPercent;
-            case ports::Backlight::High: return kBacklightHighPercent;
+            case ports::Backlight::Low: return kBacklightLowPermille;
+            case ports::Backlight::Medium: return kBacklightMediumPermille;
+            case ports::Backlight::High: return kBacklightHighPermille;
         }
         return 0;
     }
@@ -142,9 +142,9 @@ class Ssd1681 : public ports::Display {
     static constexpr uint32_t kReadyAfterPartialMs = 300;
     static constexpr uint32_t kReadyAfterFullMs = 1500;
     static constexpr uint32_t kBusyTimeoutMs = 10000;
-    static constexpr uint8_t kBacklightLowPercent = 2;
-    static constexpr uint8_t kBacklightMediumPercent = 20;
-    static constexpr uint8_t kBacklightHighPercent = 100;
+    static constexpr uint16_t kBacklightLowPermille = 2;
+    static constexpr uint16_t kBacklightMediumPermille = 6;
+    static constexpr uint16_t kBacklightHighPermille = 20;
     // TODO: fc 13nov26 a guess until the bench run of #311 measures how fast static ink greys
     static constexpr int kReinkPeriodPartials = 60;
 

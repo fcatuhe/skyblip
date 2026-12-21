@@ -47,7 +47,7 @@ class Delay {
 class Pwm {
    public:
     virtual ~Pwm() = default;
-    virtual void set_duty(uint8_t percent) = 0;
+    virtual void set_duty_permille(uint16_t permille) = 0;
 };
 
 class Spi {

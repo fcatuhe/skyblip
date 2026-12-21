@@ -190,7 +190,7 @@ TEST_CASE("product: the front light goes out after the park frame, not before it
     rig.run(2000, 8000);
     CHECK_FALSE(rig.platform.chips().epd.powered);
     CHECK_FALSE(rig.platform.chips().epd.backlight);
-    CHECK(rig.platform.chips().epd.backlight_percent == 0);
+    CHECK(rig.platform.chips().epd.backlight_permille == 0);
 }
 
 TEST_CASE("product: a flat cell takes the front light down with the panel") {
@@ -208,7 +208,7 @@ TEST_CASE("product: a flat cell takes the front light down with the panel") {
     CHECK(reads_in(rig.platform.chips().epd.framebuffer(), "BATTERY EMPTY", 10, 130, 190, 199, 2));
     CHECK_FALSE(rig.platform.chips().epd.powered);
     CHECK_FALSE(rig.platform.chips().epd.backlight);
-    CHECK(rig.platform.chips().epd.backlight_percent == 0);
+    CHECK(rig.platform.chips().epd.backlight_permille == 0);
     CHECK(rig.product.screen().backlight() == ports::Backlight::Off);
 }
 
@@ -238,7 +238,7 @@ TEST_CASE("product: the backlight starts off") {
     rig.run(0, 1000);
     CHECK(rig.product.screen().backlight() == ports::Backlight::Off);
     CHECK_FALSE(rig.platform.chips().epd.backlight);
-    CHECK(rig.platform.chips().epd.backlight_percent == 0);
+    CHECK(rig.platform.chips().epd.backlight_permille == 0);
 }
 
 TEST_CASE("product: the unit setting reaches the pages that print one") {

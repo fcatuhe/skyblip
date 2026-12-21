@@ -246,24 +246,24 @@ TEST_CASE("ssd1681: a canvas that is not this glass never reaches the panel") {
     CHECK(chip.present_count == presents);
 }
 
-TEST_CASE("ssd1681: the front light steps across its PWM duties from off to full") {
+TEST_CASE("ssd1681: the front light steps across its PWM duties from off to high") {
     models::Ssd1681 chip;
     parts::Ssd1681 driver(chip, chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin,
                           &chip);
 
     driver.set_backlight(ports::Backlight::Low);
     CHECK(chip.backlight);
-    CHECK(chip.backlight_percent == parts::Ssd1681::kBacklightLowPercent);
+    CHECK(chip.backlight_permille == parts::Ssd1681::kBacklightLowPermille);
 
     driver.set_backlight(ports::Backlight::Medium);
     CHECK(chip.backlight);
-    CHECK(chip.backlight_percent == parts::Ssd1681::kBacklightMediumPercent);
+    CHECK(chip.backlight_permille == parts::Ssd1681::kBacklightMediumPermille);
 
     driver.set_backlight(ports::Backlight::High);
     CHECK(chip.backlight);
-    CHECK(chip.backlight_percent == parts::Ssd1681::kBacklightHighPercent);
+    CHECK(chip.backlight_permille == parts::Ssd1681::kBacklightHighPermille);
 
     driver.set_backlight(ports::Backlight::Off);
     CHECK_FALSE(chip.backlight);
-    CHECK(chip.backlight_percent == 0);
+    CHECK(chip.backlight_permille == 0);
 }
