@@ -202,13 +202,14 @@ test('a link whose MTU was never exchanged reads the unit, and is told small_mtu
   assert.deepEqual(server.requests, []);
 });
 
-test('a link lost while the glass asks is said as such', async () => {
+test('a link lost while the glass asks is said as such, with the last activation command', async () => {
   const { unit, activator, until } = await connected();
   activator.activate();
   await until(confirming);
   unit.drop();
   const lost = await until(state => state.phase === 'offline');
   assert.equal(lost.notice.key, 'link_lost');
+  assert.equal(lost.notice.lastCommand, 'register');
 });
 
 test('another app holding the unit is named', async () => {

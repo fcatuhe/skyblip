@@ -562,7 +562,7 @@ nl:
       not_skyblip: Dit apparaat heeft geen skyBlip-updateservice. Het is geen skyBlip.
       link_lost: De verbinding viel weg. Breng het apparaat dichterbij en verbind opnieuw.
       upload_lost: De verbinding viel weg tijdens het uploaden. Breng het apparaat dichterbij en verbind opnieuw. Het uploaden gaat verder waar het stopte.
-      unreachable: Het apparaat antwoordde niet. Controleer of het aan staat en dichtbij is en verbind opnieuw.
+      unreachable: Het apparaat antwoordde niet. Controleer of het aan staat, dichtbij is en niet ergens anders verbonden of gekoppeld is in de Bluetooth-instellingen, en verbind opnieuw.
       not_back: Het apparaat kwam niet terug na het opnieuw opstarten. Verbind het opnieuw.
       timeout: Het apparaat stopte met antwoorden. Verbind opnieuw en probeer het nog eens.
       no_params: Het apparaat meldde niet hoeveel gegevens het tegelijk kan ontvangen. Verbind opnieuw.

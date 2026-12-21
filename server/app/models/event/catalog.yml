@@ -22,17 +22,23 @@ browser.failed:
   keys: [kind, error, message, file, line, column, controller, frames]
   says: A script error, an unhandled rejection or an error Stimulus caught in a controller, on any page of the site, with its class, message, file, line and first frames, once per page view and kind of failure. Errors from scripts a browser or an extension injects into the page (including other-origin schemes and Firefox's restricted DOM nodes in Stimulus) are left out, and so are Turbo requests cancelled or dropped by the network while fetching or reading their response, and network fetches cut off as the page leaves.
   answers: Which scripts break in which browsers, the browser half of the errors an error tracker would hold.
+bluetooth.chooser_picked:
+  group: Bluetooth
+  from: browser
+  keys: [filter, lasted_ms, known]
+  says: The pilot picked a device in the browser's Bluetooth chooser, with the `filter` (`new`, `activation`, `installed` or `named`), how long the chooser stayed open and whether the device's name matched a skyBlip.
+  answers: Whether a pilot saw their device in the chooser before a connection failed or before they left the page, and how long they waited for it to appear.
 bluetooth.chooser_closed:
   group: Bluetooth
   from: browser
-  keys: [filter, error, detail]
-  says: The browser's device chooser closed with no device picked, `filter` `new` for Connect a device, `activation` for a unit to activate and `named` for a device the app already knows, with the browser's message, which tells a pilot who cancelled from a Bluetooth adapter that is off.
+  keys: [filter, error, detail, lasted_ms]
+  says: The browser's device chooser closed with no device picked, `filter` `new` for Connect a device, `activation` for a unit to activate and `named` for a device the app already knows, with the browser's message, which tells a pilot who cancelled from a Bluetooth adapter that is off, and how long the chooser stayed open.
   answers: How often a pilot opens the chooser and does not find the device, the first sign of a unit asleep, out of range, held by another phone, or of Bluetooth turned off.
 bluetooth.chooser_failed:
   group: Bluetooth
   from: browser
-  keys: [filter, error, detail]
-  says: The browser refused to open the device chooser, with the error's name and message, such as a permission policy or a missing user gesture.
+  keys: [filter, error, detail, lasted_ms]
+  says: The browser refused to open the device chooser, with the error's name and message, such as a permission policy or a missing user gesture, and how long the attempt lasted.
   answers: Which browsers cannot even ask for a device, and why.
 device.connected:
   group: Devices
@@ -73,9 +79,9 @@ device.channel_chosen:
 device.noticed:
   group: Devices
   from: browser
-  keys: [key, during, detail, phase, task]
-  says: The app showed the pilot a notice about a device, the refusal of the device or the server, a Bluetooth error, or a result, by the key `config/locales/briefing.*.yml` words it with, the task it came during, and for a failure the browser's message as `detail`.
-  answers: What the pilot read on the screen, every refusal and failure the app words, and how often each one happens, the list to work down to keep pilots from being stranded.
+  keys: [key, during, detail, stage, connect_ms, phase, task]
+  says: The app showed the pilot a notice about a device, the refusal of the device or the server, a Bluetooth error, or a result, by the key `config/locales/briefing.*.yml` words it with, the task it came during, and for a failure the browser's message as `detail`, with the connection `stage` (`gatt`, `config`, `log`, `smp` or `trust`) and `connect_ms` when a connection failed.
+  answers: What the pilot read on the screen, every refusal and failure the app words, which Bluetooth step failed and how long it took, the list to work down to keep pilots from being stranded.
 device.task_started:
   group: Devices
   from: browser
@@ -126,9 +132,15 @@ activation.stepped:
 activation.noticed:
   group: Activation
   from: browser
-  keys: [key, detail, phase, last_command]
-  says: The activation page showed a notice with the step it came at, and for `small_mtu` which command activation last sent.
+  keys: [key, detail, phase, last_command, stage]
+  says: The activation page showed a notice with the step it came at, the last activation command sent as `last_command` when a link failed, dropped or hit `small_mtu`, and the Bluetooth `stage` when opening the link failed.
   answers: Why activations fail, from the pilot's side, beside `activation.refused` from the server's.
+activation.retried:
+  group: Activation
+  from: browser
+  keys: [reason, automatic, last_command]
+  says: Activation retried after a failure, whether setup relinked on its own (`automatic`) or the pilot clicked to retry or reconnect, with the failure `reason` and the last activation command sent.
+  answers: How often setup recovers automatically from a transient Bluetooth drop versus needing the pilot to retry, and which command triggered it.
 installer.stepped:
   group: Installer
   from: browser

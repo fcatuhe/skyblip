@@ -562,7 +562,7 @@ fr:
       no_bluetooth: "Ce navigateur n\u2019est pas compatible avec Web Bluetooth. Utilisez Chrome ou Edge sur Android ou sur un ordinateur."
       link_lost: "La connexion a été coupée. Rapprochez l\u2019appareil et reconnectez-le."
       upload_lost: "La connexion a été coupée pendant l\u2019envoi. Rapprochez l\u2019appareil et reconnectez-le. L\u2019envoi reprend où il s\u2019était arrêté."
-      unreachable: "L\u2019appareil n\u2019a pas répondu. Vérifiez qu\u2019il est allumé et à proximité, puis reconnectez-le."
+      unreachable: "L\u2019appareil n\u2019a pas répondu. Vérifiez qu\u2019il est allumé, à proximité, et qu\u2019il n\u2019est pas connecté ailleurs ni appairé dans les réglages Bluetooth, puis reconnectez-le."
       not_back: "L\u2019appareil n\u2019est pas revenu après son redémarrage. Reconnectez-le."
       timeout: "L\u2019appareil ne répond plus. Reconnectez-le et réessayez."
       no_params: "L\u2019appareil n\u2019a pas indiqué la quantité de données acceptée par envoi. Reconnectez-le."

@@ -21,6 +21,8 @@ const SETUP_NOTICES = ["setup_notices", "notices"]
 const ACTIVATING = { asking: "words.asking_server", registering: "words.registering", unlocking: "words.registering" }
 const PRODUCT_WORDS = { go: "Go", bravo: "Bravo" }
 const RECONNECT = new Set(["cancelled", "refused_on_device", "claimed"])
+const AUTO_RETRY = new Set(["link_lost", "failed"])
+const RETRY_DELAY_MS = globalThis.__skyblipTestTimings?.retryDelayMs ?? 400
 const FIELDS = { go: ["aircraft_type", "callsign", "aircraft_address"], tango: ["aircraft_type", "callsign", "aircraft_address"], bravo: ["aircraft_address"] }
 
 export default class extends Controller {
@@ -48,6 +50,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.left = true
     this.session.leave()
   }
 
@@ -76,16 +79,17 @@ export default class extends Controller {
 
   async connectInstalled() {
     this.failure = null
+    this.autoRetried = false
     const waiting = this.#awaiting()
     const { product, tag } = waiting
     this.connectTarget.disabled = true
     try {
       const unit = await this.fleet.connectNew(installedNames(product, tag))
       if (!unit) this.#notListed()
-      else if (!unit.linked) this.failure = this.#unreached(unit)
+      else if (!unit.linked) this.#connectFailed(this.#unreached(unit), unit.slug)
       else if (this.#verified(unit, waiting)) this.#onboard(unit)
     } catch (error) {
-      this.failure = { key: "failed", detail: error.message }
+      this.#connectFailed({ key: "failed", detail: error.message })
     } finally {
       this.connectTarget.disabled = false
     }
@@ -94,19 +98,25 @@ export default class extends Controller {
 
   async connectRunning() {
     this.failure = null
+    this.autoRetried = false
     try {
       const unit = await this.fleet.connectNew()
-      if (unit && !unit.linked) this.failure = this.#unreached(unit)
+      if (unit && !unit.linked) this.#connectFailed(this.#unreached(unit), unit.slug)
       else if (unit?.needsActivation || unit?.slug.startsWith("activate-")) return this.#onboard(unit)
       else if (unit?.remembered) return Turbo.visit(this.#path(unit.slug))
     } catch (error) {
-      this.failure = { key: "failed", detail: error.message }
+      this.#connectFailed({ key: "failed", detail: error.message })
     }
     this.#render()
   }
 
   #unreached(unit) {
     return unit.state?.notice ?? { key: "unreachable" }
+  }
+
+  #connectFailed(failure, device = null) {
+    this.failure = failure
+    sharedJournal().record("installer.noticed", { key: failure.key, detail: failure.detail ?? failure.diagnostic ?? null, phase: "connect" }, { device })
   }
 
   #notListed() {
@@ -117,11 +127,10 @@ export default class extends Controller {
   async retry() {
     this.activationHandoffTarget.hidden = true
     const unit = this.unit
-    if (this.onboarding.failure?.key === "small_mtu") {
-      this.mtuRetry = unit
-      await unit.reconnect()
-      if (!unit.linked) return this.#render()
-    }
+    const failure = this.onboarding?.failure
+    this.#recordRetry(unit, failure, false)
+    if (failure?.key === "small_mtu") this.mtuRetry = unit
+    if ((!unit.linked || failure?.key === "small_mtu") && !(await this.#relink(unit))) return
     this.onboarding = null
     this.#onboard(unit)
   }
@@ -134,14 +143,33 @@ export default class extends Controller {
   }
 
   async reconnect() {
+    this.activationHandoffTarget.hidden = true
     const unit = this.unit
+    this.#recordRetry(unit, this.onboarding?.failure, false)
+    if (!(await this.#relink(unit))) return
+    this.onboarding = null
+    this.#onboard(unit)
+  }
+
+  async #relink(unit) {
     this.#stage({ stage: "activating", failure: null })
     try {
-      await unit.reconnect()
+      if (unit.handle) await unit.reconnect()
+      if (!unit.linked && !unit.handle) await this.fleet.connect(unit.slug)
     } catch (error) {
-      return this.#stage({ stage: "activating", failure: { key: "failed", detail: error.message } })
+      this.#stage({ stage: "activating", failure: { key: "failed", detail: error.message } })
+      return false
     }
-    this.retry()
+    if (unit.linked) return true
+    this.#stage({ stage: "activating", failure: this.#unreached(unit) })
+    return false
+  }
+
+  #recordRetry(unit, failure, automatic) {
+    if (!failure?.key) return
+    sharedJournal().record("activation.retried", {
+      reason: failure.key, automatic, last_command: failure.lastCommand ?? null,
+    }, { device: unit?.slug })
   }
 
   edited() {
@@ -175,7 +203,22 @@ export default class extends Controller {
     if (this.onboarding) return
     this.unit = unit
     this.#stage({ stage: unit.product === "go" ? "activating" : "connected", failure: null })
-    if (unit.product === "go" && !(await this.#activated(unit))) return
+    if (unit.product === "go") {
+      const result = await this.#activated(unit)
+      if (!result.ok) {
+        if (this.#shouldAutoRetry(unit, result)) {
+          this.autoRetried = true
+          this.#recordRetry(unit, result.notice, true)
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS))
+          if (this.left) return
+          if (!(await this.#relink(unit))) return
+          this.onboarding = null
+          return this.#onboard(unit)
+        }
+        this.#stage({ stage: "activating", failure: result.notice })
+        return
+      }
+    }
     const partner = this.partnerValue ? this.fleet.unit(this.partnerValue) : null
     if (partner?.linked && partner.product === PARTNER[unit.product]) {
       this.#stage({ stage: "pairing", step: "arming", failure: null })
@@ -190,22 +233,27 @@ export default class extends Controller {
     this.#stage({ stage: "aircraft" })
   }
 
+  #shouldAutoRetry(unit, { notice, confirmed }) {
+    return !confirmed && !this.autoRetried && Boolean(unit.handle) && AUTO_RETRY.has(notice?.key)
+  }
+
   #activated(unit) {
     return new Promise(resolve => {
       const activator = this.#activator(unit)
       const earlier = activator.state.notice
       let asked = false
+      let confirmed = false
       const stop = this.fleet.listen(() => check())
       const check = () => {
         const state = activator.state
+        if (state.phase === "confirming") confirmed = true
         if (state.address) {
           stop()
-          return resolve(true)
+          return resolve({ ok: true })
         }
         if (state.notice && state.notice !== earlier && state.notice.key !== "activated") {
           stop()
-          this.#stage({ stage: "activating", failure: state.notice })
-          return resolve(false)
+          return resolve({ ok: false, notice: state.notice, confirmed })
         }
         if (state.phase === "offline") activator.connect()
         if (state.phase === "ready" && state.read && !asked) {

@@ -55,6 +55,12 @@ export default class extends Controller {
     this.failure = null
     this.handoffTarget.hidden = true
     const unit = this.candidate
+    const notice = this.#activator.state.notice ?? unit.state?.notice
+    if (notice?.key) {
+      sharedJournal().record("activation.retried", {
+        reason: notice.key, automatic: false, last_command: notice.lastCommand ?? null,
+      }, { device: unit.slug })
+    }
     if (this.#activator.state.notice?.key === "small_mtu" || unit.state?.notice?.key === "small_mtu") this.mtuRetry = unit
     await unit.reconnect()
   }
@@ -86,7 +92,7 @@ export default class extends Controller {
     this.busy = busy
     if (activator && activator.state.phase === "offline") activator.connect()
     const state = activator?.state
-    this.factsTarget.textContent = unit ? [...factsOf(unit), say("words.not_activated")].join(" · ") : ""
+    this.factsTarget.textContent = unit && linked ? [...factsOf(unit), say("words.not_activated")].join(" · ") : ""
     this.nameTarget.textContent = unit && linked ? say("words.activate_unit", { name: shortName(unit) }) : this.nameTarget.dataset.title
     const usingPhone = !this.handoffTarget.hidden
     this.hintTarget.hidden = linked || usingPhone

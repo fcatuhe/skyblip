@@ -293,3 +293,48 @@ test('the last tap to let go stops the endpoints only taps wanted, and a client 
   reader.release();
   fake.drop();
 });
+
+test('a connect whose service discovery fails tags the stage and closes the half-open GATT link', async () => {
+  const fake = new FakeSkyblip();
+  const device = fake.device();
+  const gattConnect = device.gatt.connect;
+  device.gatt.connect = async () => {
+    await gattConnect();
+    return {
+      getPrimaryService: async () => {
+        throw Object.assign(new Error('GATT Server is disconnected.'), { name: 'NetworkError' });
+      },
+    };
+  };
+  await assert.rejects(
+    connect({ device, onReply: () => {}, onClose: () => {} }),
+    error => error.name === 'NetworkError' && error.stage === 'config',
+  );
+  assert.equal(fake.connected, false);
+});
+
+test('opening a second endpoint while writes are in flight serializes through the link queue', async () => {
+  const fake = new FakeSkyblip();
+  const device = fake.device();
+  const first = await connect({ device, onReply: () => {}, onClose: () => {} });
+  const write = first.sendConfig({ command: 'status' });
+  const second = await connect({ device, onReply: () => {}, onSmp: () => {}, onClose: () => {} });
+  await write;
+  assert.equal(fake.overlaps, 0);
+  second.release();
+  first.release();
+});
+
+test('a second client opening log while a tap holds the queue connects without deadlocking', async () => {
+  const fake = new FakeSkyblip();
+  const device = fake.device();
+  const first = await connect({ device, onReply: () => {}, onClose: () => {} });
+  const untap = tap(device, () => {});
+  const second = await connect({ device, onReply: () => {}, onLog: () => {}, onClose: () => {} });
+  await second.sendConfig({ command: 'status' });
+  assert.equal(second.hasLog, true);
+  assert.equal(fake.overlaps, 0);
+  untap();
+  second.release();
+  first.release();
+});

@@ -194,7 +194,7 @@ test('a device that answers after the tap is over says it did not answer, and th
   await fleet.connect('go-00012a');
   assert.equal(radio.asked.length, 1);
   assert.equal(unit.linked, false);
-  assert.deepEqual(unit.state.notice, { key: 'unreachable' });
+  assert.deepEqual(unit.state.notice, { key: 'unreachable', diagnostic: 'Connection Error: Connection attempt failed.', stage: 'gatt' });
 
   navigator.userActivation = { isActive: true };
   handle.gatt.connect = connect;
@@ -218,7 +218,7 @@ test('a device that refuses for another reason keeps its handle and shows why', 
   await fleet.connect('go-00012a');
   assert.equal(radio.asked.length, 1);
   assert.equal(unit.handle, handle);
-  assert.deepEqual(unit.state.notice, { key: 'failed', detail: 'Connection attempt failed.' });
+  assert.deepEqual(unit.state.notice, { key: 'failed', detail: 'Connection attempt failed.', stage: 'gatt' });
 });
 
 test('a device whose services the browser cannot read says it did not answer, not that it is no skyBlip', async () => {
@@ -240,7 +240,11 @@ test('a device whose services the browser cannot read says it did not answer, no
 
   await fleet.connect('go-00012a');
   assert.equal(unit.linked, false);
-  assert.deepEqual(unit.state.notice, { key: 'unreachable' });
+  assert.deepEqual(unit.state.notice, {
+    key: 'unreachable',
+    diagnostic: 'GATT Server is disconnected. Cannot retrieve services. (Re)connect first with `device.gatt.connect`.',
+    stage: 'config',
+  });
 });
 
 test('a chooser closed without a pick leaves nothing new behind', async () => {
@@ -359,4 +363,22 @@ test('a browser that cannot store the betas still learns them once, and renders 
 
   assert.equal(renders, 1);
   assert.deepEqual(fleet.betas, ['0.8.3+3246']);
+});
+
+test('attaching a new Bluetooth handle drops any cached activator bound to the old handle', async () => {
+  const first = new FakeSkyblip({ name: 'activate 3F2A skyBlip', address: null });
+  const second = new FakeSkyblip({ name: 'activate 3F2A skyBlip', address: null });
+  const radio = airwaves(first);
+  const fleet = new Fleet({ storage: storage() });
+  const unit = await fleet.connectNew({ activation: true });
+  const a1 = unit.activator(({ device }) => ({ device, id: 'first' }));
+  unit.disconnect();
+  await settled(fleet, () => !unit.linked);
+  const replacement = second.device();
+  unit.attach(replacement);
+  const a2 = unit.activator(({ device }) => ({ device, id: 'second' }));
+  assert.notEqual(a1, a2);
+  assert.equal(a2.device, replacement);
+  assert.notEqual(a1.device, a2.device);
+  assert.equal(radio.asked.length, 1);
 });

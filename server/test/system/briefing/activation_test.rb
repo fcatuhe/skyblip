@@ -97,4 +97,31 @@ class Briefing::ActivationTest < ApplicationSystemTestCase
       assert_button "Find the new Go"
     end
   end
+
+  test "a new Go that does not answer leaves no ghost row in the rail and records why it failed" do
+    in_range a_new_go(answers: false)
+    on_the_shelf do
+      visit "/briefing/activate"
+      click_button "Find the new Go"
+      assert_selector ".unit-message", text: "The device did not answer. Check it is switched on, close by, and not connected elsewhere or paired in Bluetooth settings, then connect again."
+      assert_no_text "Connection Error"
+      assert_no_selector ".fleet-unit", text: "Go 3F2A"
+      assert_equal "", find(".unit-facts", visible: :all).text
+      assert_equal({ "filter" => "activation", "known" => true }, journaled("bluetooth.chooser_picked").payload.slice("filter", "known"))
+      noticed = journaled("device.noticed").payload
+      assert_equal({ "key" => "unreachable", "stage" => "gatt", "detail" => "Connection Error: Connection attempt failed." }, noticed.slice("key", "stage", "detail"))
+      assert_kind_of Integer, noticed["connect_ms"]
+    end
+  end
+
+  test "a new Go that does not answer Connect a device from home stays on home and says so" do
+    in_range a_new_go(answers: false)
+    on_the_shelf do
+      visit "/briefing"
+      click_button "Connect a device"
+      assert_current_path "/briefing"
+      assert_selector ".fleet-notice", text: "The device did not answer. Check it is switched on, close by, and not connected elsewhere or paired in Bluetooth settings, then connect again."
+      assert_no_selector ".fleet-unit", text: "Go 3F2A"
+    end
+  end
 end

@@ -333,7 +333,7 @@ class Briefing::FirmwareTest < ApplicationSystemTestCase
       click_link "Firmware"
       page.execute_script("Object.assign(#{unit("00012A")}, { answers: false }).drop()")
       within(".unit") { click_button "Connect" }
-      assert_selector ".unit-notes", text: "The device did not answer. Check it is switched on and close by, then connect again."
+      assert_selector ".unit-notes", text: "The device did not answer. Check it is switched on, close by, and not connected elsewhere or paired in Bluetooth settings, then connect again."
       assert_no_selector ".fleet-notice"
     end
   end

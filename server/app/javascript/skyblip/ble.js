@@ -158,9 +158,23 @@ function linkOf(device) {
   return link;
 }
 
+function stageError(stage, error) {
+  if (error && typeof error === 'object' && !('stage' in error)) {
+    try {
+      error.stage = stage;
+    } catch {}
+  }
+  return error;
+}
+
 async function openLink(device, forget) {
-  const server = await device.gatt.connect();
-  const link = { device, closed: false, server, clients: new Set(), exclusive: gattQueue(), tapped: null, stream: null, config: null, log: null, smp: null };
+  let server;
+  try {
+    server = await device.gatt.connect();
+  } catch (error) {
+    throw stageError('gatt', error);
+  }
+  const link = { device, closed: false, server, clients: new Set(), exclusive: gattQueue(), tapped: null, stream: null, config: null, log: null, smp: null, forget };
   device.addEventListener('gattserverdisconnected', () => {
     if (!forget()) return;
     for (const client of link.clients) client.onClose?.(device.name);
@@ -180,13 +194,14 @@ const HEARD = {
   smp: bytes => ({ bytes }),
 };
 
-function open(link, endpoint, opener) {
-  link[endpoint] ??= opener(link.server, (...args) => {
+function open(link, endpoint, opener, { queued = true } = {}) {
+  const run = () => opener(link.server, (...args) => {
     overheard(link, { endpoint, direction: 'in', ...HEARD[endpoint](...args) });
     for (const client of link.clients) client[CALLBACKS[endpoint]]?.(...args);
-  }).catch(error => {
+  });
+  link[endpoint] ??= (queued ? link.exclusive(run) : run()).catch(error => {
     link[endpoint] = null;
-    throw error;
+    throw stageError(endpoint, error);
   });
   return link[endpoint];
 }
@@ -207,8 +222,9 @@ const TAPPED = { stream: openStream, log: openLog };
 function openTapped(link) {
   link.tapped ??= link.exclusive(async () => {
     for (const [endpoint, opener] of Object.entries(TAPPED)) {
+      if (link[endpoint]) continue;
       try {
-        await open(link, endpoint, opener);
+        await open(link, endpoint, opener, { queued: false });
       } catch (error) {
         overheard(link, { event: 'failed', endpoint, error });
       }
@@ -252,18 +268,24 @@ export async function connect({ device = null, onLine, onReply, onLog, onSmp, on
   link.clients.add(client);
 
   let stream, config, log, smp;
+  const abandon = () => {
+    link.clients.delete(client);
+    if (link.clients.size > 0) return;
+    if (device.gatt.connected) device.gatt.disconnect();
+    else link.forget();
+  };
   try {
     stream = onLine ? await open(link, 'stream', openStream) : null;
     config = await open(link, 'config', openConfig);
     log = onLog ? await open(link, 'log', openLog) : null;
     smp = onSmp ? await open(link, 'smp', openSmp) : null;
   } catch (error) {
-    link.clients.delete(client);
+    abandon();
     throw error;
   }
   if (!stream && !config) {
-    link.clients.delete(client);
-    throw new Error('No serial or config service on this device.');
+    abandon();
+    throw stageError('config', new Error('No serial or config service on this device.'));
   }
   if (taps.has(device)) openTapped(link);
   const { exclusive } = link;
