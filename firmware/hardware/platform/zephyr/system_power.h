@@ -3,6 +3,7 @@
 #if defined(__ZEPHYR__)
 
 #include <hal/nrf_gpio.h>
+#include <hal/nrf_pwm.h>
 #include <hal/nrf_spim.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/spi.h>
@@ -123,6 +124,7 @@ class SystemPower : public PowerDown {
     }
 
     void release_panel_lines() {
+        disable_pwm(DT_REG_ADDR(DT_PWMS_CTLR(DT_ALIAS(backlight))));
         release(epd_sck_);
         release(epd_mosi_);
         release(epd_dc_);
@@ -130,6 +132,12 @@ class SystemPower : public PowerDown {
         release(epd_busy_);
         release(epd_backlight_);
         release(epd_cs_);
+    }
+
+    static void disable_pwm(uintptr_t address) {
+        NRF_PWM_Type* pwm = reinterpret_cast<NRF_PWM_Type*>(address);
+        nrf_pwm_task_trigger(pwm, NRF_PWM_TASK_STOP);
+        nrf_pwm_disable(pwm);
     }
 
     static void release_sensor_bus() {

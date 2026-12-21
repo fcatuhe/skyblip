@@ -30,6 +30,7 @@
 #include "hardware/platform/zephyr/link.h"
 #include "hardware/platform/zephyr/loop_wake.h"
 #include "hardware/platform/zephyr/pps.h"
+#include "hardware/platform/zephyr/pwm.h"
 #include "hardware/platform/zephyr/random.h"
 #include "hardware/platform/zephyr/rf.h"
 #include "hardware/platform/zephyr/system_power.h"
@@ -76,6 +77,7 @@ class TEchoPlus {
         (void)log_flash_.begin();
         (void)imu_flash_.begin();
         annunciator_.begin();
+        backlight_.set_duty(0);
         indicator_.begin();
         (void)identity_.begin();
         (void)link_.begin();
@@ -101,6 +103,7 @@ class TEchoPlus {
     io::UartRate& uart_rate(io::BusId) { return gnss_uart_; }
     io::Gpio& gpio() { return gpio_; }
     io::Delay& delay() { return delay_; }
+    io::Pwm& backlight() { return backlight_; }
     io::I2c& i2c(io::BusId) { return sensor_i2c_; }
 
     zephyr::Clock& clock() { return clock_; }
@@ -184,6 +187,7 @@ class TEchoPlus {
     const struct device* battery_device_{DEVICE_DT_GET(DT_NODELABEL(vbatt))};
     const struct device* sensor_i2c_device_{DEVICE_DT_GET(DT_ALIAS(sensor_i2c))};
     struct pwm_dt_spec buzzer_ = PWM_DT_SPEC_GET(DT_ALIAS(buzzer));
+    struct pwm_dt_spec backlight_pwm_ = PWM_DT_SPEC_GET(DT_ALIAS(backlight));
     struct gpio_dt_spec haptic_enable_ = GPIO_DT_SPEC_GET(DT_ALIAS(haptic_enable), gpios);
     struct gpio_dt_spec button_ = GPIO_DT_SPEC_GET(DT_ALIAS(button), gpios);
     struct gpio_dt_spec pad_ = GPIO_DT_SPEC_GET(DT_ALIAS(pad), gpios);
@@ -198,6 +202,7 @@ class TEchoPlus {
     zephyr::Clock clock_{};
     Gpio gpio_{gpio0_, gpio1_};
     Delay delay_{};
+    Pwm backlight_{backlight_pwm_};
     Spi radio_spi_{radio_spi_device_, kSpiConfig, radio_cs_};
     Spi epd_spi_{epd_spi_device_, kSpiConfig, epd_cs_};
     PanelDataLine panel_data_line_{};

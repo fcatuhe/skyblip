@@ -60,6 +60,8 @@ constexpr bool fills_the_platform_contract() {
                   "platform: gpio() -> io::Gpio&");
     static_assert(std::is_convertible_v<decltype(std::declval<Self>().delay()), io::Delay&>,
                   "platform: delay() -> io::Delay&, the windows a datasheet asks a part to hold");
+    static_assert(std::is_convertible_v<decltype(std::declval<Self>().backlight()), io::Pwm&>,
+                  "platform: backlight() -> io::Pwm&, the panel's front light");
     static_assert(
         std::is_void_v<decltype(std::declval<Self>().wire(std::declval<const io::PinMap&>()))>,
         "platform: wire(const io::PinMap&), the board's map of the lines a part drives");

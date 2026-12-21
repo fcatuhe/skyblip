@@ -66,29 +66,34 @@ TEST_CASE("product: a press opens the menu of the page a pilot is standing on" *
     CHECK(rig.product.screen().menu_focus() == go::MenuRow::Status);
 }
 
-TEST_CASE("product: a press on the light row switches the front light and gives the page back") {
+TEST_CASE("product: presses on the light row step the front light brightness without writing") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
-    REQUIRE_FALSE(rig.product.screen().backlight());
+    REQUIRE(rig.product.screen().backlight() == ports::Backlight::Off);
     REQUIRE_FALSE(rig.platform.chips().epd.backlight);
+    REQUIRE(rig.platform.chips().epd.backlight_percent == 0);
 
     open_menu(rig);
-    change(rig);
-    CHECK(rig.product.screen().backlight());
-    CHECK(rig.platform.chips().epd.backlight);
-    CHECK(rig.product.screen().mode() == go::Mode::Page);
-    CHECK(rig.product.screen().page() == go::Page::Radar);
-
-    open_menu(rig);
-    rig.run_for(4000);
-    const go::Glass lit = expected_page(rig);
-    CHECK(std::memcmp(rig.product.screen().framebuffer().data(), lit.data(), go::Glass::kBytes) ==
-          0);
-    change(rig);
-    CHECK_FALSE(rig.product.screen().backlight());
-    CHECK_FALSE(rig.platform.chips().epd.backlight);
-    CHECK(rig.product.screen().mode() == go::Mode::Page);
+    const struct {
+        ports::Backlight level;
+        uint8_t percent;
+    } steps[] = {
+        {ports::Backlight::Low, parts::Ssd1681::kBacklightLowPercent},
+        {ports::Backlight::Medium, parts::Ssd1681::kBacklightMediumPercent},
+        {ports::Backlight::High, parts::Ssd1681::kBacklightHighPercent},
+        {ports::Backlight::Off, 0},
+    };
+    for (const auto& step : steps) {
+        change(rig);
+        CHECK(rig.product.screen().backlight() == step.level);
+        CHECK(rig.platform.chips().epd.backlight == (step.percent > 0));
+        CHECK(rig.platform.chips().epd.backlight_percent == step.percent);
+        CHECK(rig.product.screen().mode() == go::Mode::Menu);
+        CHECK(rig.product.screen().menu_focus() == go::MenuRow::Light);
+        const go::Glass expected = expected_page(rig);
+        CHECK(glass_shows(rig, expected));
+    }
 
     run_past_the_write_settle(rig);
     go::Settings stored{};

@@ -15,7 +15,6 @@ enum class PinFunction : uint8_t {
     EpdDc,
     EpdReset,
     EpdBusy,
-    EpdBacklight,
     HapticEnable,
     GnssReset,
 };
@@ -43,6 +42,12 @@ class Delay {
    public:
     virtual ~Delay() = default;
     virtual void wait_at_least_us(uint32_t hold_us) = 0;
+};
+
+class Pwm {
+   public:
+    virtual ~Pwm() = default;
+    virtual void set_duty(uint8_t percent) = 0;
 };
 
 class Spi {

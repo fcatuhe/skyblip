@@ -78,8 +78,12 @@ KEEPALIVE void simulator_hold_button(int down) {
     on_unit([&](auto& unit) { unit.world().hold_button(down != 0); });
 }
 KEEPALIVE void simulator_hold_pad(int down) { go_unit().world().hold_pad(down != 0); }
-KEEPALIVE void simulator_set_backlight(int on) {
-    go_unit().product().screen().set_backlight(on != 0);
+KEEPALIVE void simulator_set_backlight(int level) {
+    const ports::Backlight bounded = level <= 0 ? ports::Backlight::Off
+                                     : level >= static_cast<int>(ports::Backlight::High)
+                                         ? ports::Backlight::High
+                                         : static_cast<ports::Backlight>(level);
+    go_unit().product().screen().set_backlight(bounded);
 }
 KEEPALIVE void simulator_set_panel_power(int on) {
     go_unit().product().screen().set_power(on != 0);
@@ -201,7 +205,7 @@ KEEPALIVE int simulator_panel_refresh_is_full() {
 }
 KEEPALIVE int simulator_present_count() { return go_unit().present_count(); }
 
-KEEPALIVE int simulator_backlight_on() { return go_unit().backlight() ? 1 : 0; }
+KEEPALIVE int simulator_backlight_on() { return go_unit().backlight_percent(); }
 KEEPALIVE int simulator_panel_powered() { return go_unit().panel_powered() ? 1 : 0; }
 KEEPALIVE int simulator_page() { return static_cast<int>(go_unit().product().screen().page()); }
 KEEPALIVE int simulator_menu_open() {
