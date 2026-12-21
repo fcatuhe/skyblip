@@ -12,10 +12,10 @@ class Pwm : public io::Pwm {
    public:
     explicit Pwm(const struct pwm_dt_spec& spec) : spec_(spec) {}
 
-    void set_duty(uint8_t percent) override {
+    void set_duty_permille(uint16_t permille) override {
         if (!pwm_is_ready_dt(&spec_)) return;
-        const uint8_t clamped = percent > 100 ? 100 : percent;
-        const uint32_t pulse = static_cast<uint32_t>((uint64_t{spec_.period} * clamped) / 100);
+        const uint16_t clamped = permille > 1000 ? 1000 : permille;
+        const uint32_t pulse = static_cast<uint32_t>((uint64_t{spec_.period} * clamped) / 1000);
         pwm_set_pulse_dt(&spec_, pulse);
     }
 
