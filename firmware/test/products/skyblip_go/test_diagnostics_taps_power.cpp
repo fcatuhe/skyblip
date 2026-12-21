@@ -187,7 +187,7 @@ TEST_CASE(
     rig.now_ms = 100;
     taxi(rig, 3);
     rig.raise_link();
-    rig.product.screen().set_backlight(true);
+    rig.product.screen().set_backlight(ports::Backlight::High);
     arm(rig);
     taxi(rig, 12);
     const bus::DutyState published = rig.state().duty;

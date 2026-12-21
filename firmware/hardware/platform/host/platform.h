@@ -264,6 +264,7 @@ class Platform {
     void retune_gnss_port(bool on) { gnss_rate_.retunes = on; }
     io::Gpio& gpio() { return gpio_; }
     io::Delay& delay() { return delay_; }
+    io::Pwm& backlight() { return chips_.epd; }
     io::I2c& i2c(io::BusId) { return i2c_; }
 
     host::Clock& clock() { return clock_; }

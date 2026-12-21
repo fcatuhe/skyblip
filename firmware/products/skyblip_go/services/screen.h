@@ -69,7 +69,7 @@ class ScreenService : public runtime::Service {
     void next_page();
     Page next_fitted_page(Page from) const;
     bool sensor_fitted(Page page) const;
-    void set_backlight(bool on);
+    void set_backlight(ports::Backlight level);
     void set_power(bool on);
     void settle_park(uint32_t now_ms);
     void sleep_panel(uint32_t now_ms);
@@ -94,7 +94,7 @@ class ScreenService : public runtime::Service {
     const MenuEditor& editor() const { return editor_; }
     MenuRow menu_focus() const { return editor_.focus(settings_); }
     int range_step() const { return settings_.range_step; }
-    bool backlight() const { return backlight_; }
+    ports::Backlight backlight() const { return backlight_; }
     bool powered() const { return powered_; }
     bool parking() const { return park_ != ParkStep::None; }
     power::CellOnGlass cell_on_glass() const { return cell_on_glass_; }
@@ -302,7 +302,7 @@ class ScreenService : public runtime::Service {
     ports::RecoveryPath recovery_path_{ports::RecoveryPath::Rebooted};
     power::CellOnGlass cell_on_glass_{power::CellOnGlass::None};
     power::OnTime lit_{};
-    bool backlight_{false};
+    ports::Backlight backlight_{ports::Backlight::Off};
     bool powered_{true};
 };
 

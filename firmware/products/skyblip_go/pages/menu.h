@@ -60,7 +60,7 @@ constexpr bool hex_field(MenuRow row) {
 struct MenuValues {
     go::Settings settings{};
     Aircraft aircraft{};
-    bool light{false};
+    ports::Backlight light{ports::Backlight::Off};
     Detected detected{};
     std::optional<uint32_t> own_transponder{};
     bool sounds{true};

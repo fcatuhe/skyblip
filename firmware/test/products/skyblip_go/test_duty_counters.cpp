@@ -105,13 +105,13 @@ TEST_CASE("duty: the backlight counter runs while the backlight is lit and stops
     rig.run_for(2000, kPassMs);
     CHECK(rig.state().duty.backlight_ms == 0);
 
-    rig.product.screen().set_backlight(true);
+    rig.product.screen().set_backlight(ports::Backlight::Low);
     rig.run_for(3000, kPassMs);
     const uint32_t lit_ms = rig.state().duty.backlight_ms;
     CHECK(lit_ms >= 3000 - kPassMs);
     CHECK(lit_ms <= 3000 + kPassMs);
 
-    rig.product.screen().set_backlight(false);
+    rig.product.screen().set_backlight(ports::Backlight::Off);
     rig.run(rig.now_ms, rig.now_ms + 2000, kPassMs);
     CHECK(rig.state().duty.backlight_ms <= lit_ms + kPassMs);
 }

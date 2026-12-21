@@ -72,7 +72,7 @@ struct CrcCheck {
 class Ssd1681 : public ports::Display {
    public:
     Ssd1681(io::Spi& spi, io::HalfDuplexSpi& read_back, io::Gpio& gpio, io::Delay& delay,
-            int dc_pin, int reset_pin, int busy_pin, int backlight_pin = -1,
+            int dc_pin, int reset_pin, int busy_pin, io::Pwm* backlight = nullptr,
             GlassRotation rotation = GlassRotation::Degrees0)
         : spi_(spi),
           read_back_(read_back),
@@ -81,7 +81,7 @@ class Ssd1681 : public ports::Display {
           dc_pin_(dc_pin),
           reset_pin_(reset_pin),
           busy_pin_(busy_pin),
-          backlight_pin_(backlight_pin),
+          backlight_(backlight),
           rotation_(rotation) {}
 
     void begin();
@@ -110,7 +110,16 @@ class Ssd1681 : public ports::Display {
     bool rest(uint32_t now_ms) override;
     void power_off() override;
     void power_on() override { begin(); }
-    void set_backlight(bool on) override;
+    void set_backlight(ports::Backlight level) override;
+    static constexpr uint8_t backlight_duty_percent(ports::Backlight level) {
+        switch (level) {
+            case ports::Backlight::Off: return 0;
+            case ports::Backlight::Low: return kBacklightLowPercent;
+            case ports::Backlight::Medium: return kBacklightMediumPercent;
+            case ports::Backlight::High: return kBacklightHighPercent;
+        }
+        return 0;
+    }
     void set_drive(ports::PanelDrive drive) override { drive_ = drive; }
 
     bool read_register(PanelRegister which, uint8_t* out);
@@ -133,6 +142,9 @@ class Ssd1681 : public ports::Display {
     static constexpr uint32_t kReadyAfterPartialMs = 300;
     static constexpr uint32_t kReadyAfterFullMs = 1500;
     static constexpr uint32_t kBusyTimeoutMs = 10000;
+    static constexpr uint8_t kBacklightLowPercent = 2;
+    static constexpr uint8_t kBacklightMediumPercent = 20;
+    static constexpr uint8_t kBacklightHighPercent = 100;
     // TODO: fc 13nov26 a guess until the bench run of #311 measures how fast static ink greys
     static constexpr int kReinkPeriodPartials = 60;
 
@@ -164,7 +176,8 @@ class Ssd1681 : public ports::Display {
     io::HalfDuplexSpi& read_back_;
     io::Gpio& gpio_;
     io::Delay& delay_;
-    int dc_pin_, reset_pin_, busy_pin_, backlight_pin_;
+    int dc_pin_, reset_pin_, busy_pin_;
+    io::Pwm* backlight_;
     GlassRotation rotation_;
     uint8_t shadow_[kGlassBytes]{};
     bool glass_known_{false};

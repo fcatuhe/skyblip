@@ -82,7 +82,7 @@ export default class extends Controller {
       if (session.signal.aborted) return
       this.sim = sim
       this.labels = labels
-      this.switches = { backlight: false, power: true, fix: true, externalPower: false }
+      this.switches = { power: true, fix: true, externalPower: false }
       this.scenarios = new Map()
       this.startedAt = performance.now()
       for (const axis in AXES) this.#apply(axis)
@@ -131,7 +131,10 @@ export default class extends Controller {
   }
 
   toggleBacklight() {
-    this.sim?.backlight(this.#flip("backlight"))
+    if (!this.sim) return
+    const duty = this.sim.backlightOn()
+    const next = duty === 0 ? 1 : duty < 20 ? 2 : duty < 100 ? 3 : 0
+    this.sim.backlight(next)
   }
 
   togglePower() {
@@ -300,7 +303,8 @@ export default class extends Controller {
     const refresh = sim.refreshing() ? (sim.refreshIsFull() ? 2 : 1) : 0
     const glass = this.glassTarget.classList
     glass.toggle("off", !sim.powered())
-    glass.toggle("bl", Boolean(sim.backlightOn()))
+    const backlight = sim.backlightOn()
+    glass.toggle("bl", backlight > 0)
     glass.toggle("refreshing", refresh > 0)
     glass.toggle("full", refresh === 2)
     this.refreshStateTarget.textContent = labels.REFRESH[refresh]
@@ -308,7 +312,8 @@ export default class extends Controller {
     this.refreshCountTarget.textContent = `  ·  ${sim.presents()} refreshes`
     if (this.element.dataset.product !== "bravo") this.lampTarget.dataset.lamp = sim.lamp()
     this.chargeTarget.classList.toggle("sb-led--lit", Boolean(sim.batteryCharging()))
-    this.pageHintTarget.textContent = [`page: ${labels.PAGES[sim.page()]}`, `backlight ${sim.backlightOn() ? "on" : "off"}`,
+    this.pageHintTarget.textContent = [`page: ${labels.PAGES[sim.page()]}`,
+                                       `backlight ${backlight > 0 ? `${backlight}%` : "off"}`,
                                        `power ${sim.powered() ? "on" : "off"}`, labels.SHUTDOWN[sim.shutdownPhase()]].join("  ·  ")
   }
 

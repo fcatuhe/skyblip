@@ -180,7 +180,7 @@ TEST_CASE("product: the front light goes out after the park frame, not before it
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.run(0, 1000);
-    rig.product.screen().set_backlight(true);
+    rig.product.screen().set_backlight(ports::Backlight::High);
 
     rig.product.screen().set_power(false);
     rig.run(1000, 2000);
@@ -190,6 +190,7 @@ TEST_CASE("product: the front light goes out after the park frame, not before it
     rig.run(2000, 8000);
     CHECK_FALSE(rig.platform.chips().epd.powered);
     CHECK_FALSE(rig.platform.chips().epd.backlight);
+    CHECK(rig.platform.chips().epd.backlight_percent == 0);
 }
 
 TEST_CASE("product: a flat cell takes the front light down with the panel") {
@@ -207,7 +208,8 @@ TEST_CASE("product: a flat cell takes the front light down with the panel") {
     CHECK(reads_in(rig.platform.chips().epd.framebuffer(), "BATTERY EMPTY", 10, 130, 190, 199, 2));
     CHECK_FALSE(rig.platform.chips().epd.powered);
     CHECK_FALSE(rig.platform.chips().epd.backlight);
-    CHECK_FALSE(rig.product.screen().backlight());
+    CHECK(rig.platform.chips().epd.backlight_percent == 0);
+    CHECK(rig.product.screen().backlight() == ports::Backlight::Off);
 }
 
 TEST_CASE("product: a park with no frame to push still puts the front light out") {
@@ -234,8 +236,9 @@ TEST_CASE("product: the backlight starts off") {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
     rig.run(0, 1000);
-    CHECK_FALSE(rig.product.screen().backlight());
+    CHECK(rig.product.screen().backlight() == ports::Backlight::Off);
     CHECK_FALSE(rig.platform.chips().epd.backlight);
+    CHECK(rig.platform.chips().epd.backlight_percent == 0);
 }
 
 TEST_CASE("product: the unit setting reaches the pages that print one") {

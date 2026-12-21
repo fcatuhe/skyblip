@@ -51,7 +51,7 @@ void ScreenService::sleep_panel(uint32_t now_ms) {
     park_ = ParkStep::None;
     context_.roles.display.power_off();
     accrue_backlight(now_ms);
-    set_backlight(false);
+    set_backlight(ports::Backlight::Off);
 }
 
 void ScreenService::draw_park_frame(ParkFrame frame) {

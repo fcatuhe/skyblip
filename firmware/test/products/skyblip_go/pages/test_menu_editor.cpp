@@ -51,27 +51,34 @@ TEST_CASE("menu editor: the pad moves down a row, the button changes the row it 
     CHECK(bench.values.settings.alarm == go::Alarm::Visual);
 }
 
-TEST_CASE("menu editor: the light is the first row, and a press on it switches it and leaves") {
+TEST_CASE("menu editor: the light is the first row, and presses step its brightness in place") {
     Bench bench;
     REQUIRE(bench.focus() == MenuRow::Light);
-    REQUIRE_FALSE(bench.values.light);
+    REQUIRE(bench.values.light == ports::Backlight::Off);
     const go::Settings before = bench.values.settings;
 
-    CHECK(bench.change() == MenuAction::Light);
-    CHECK(bench.values.light);
-    CHECK_FALSE(bench.editor.active());
-    CHECK(before.flown().aircraft_type == bench.values.settings.flown().aircraft_type);
-    CHECK(before.alarm == bench.values.settings.alarm);
+    const struct {
+        ports::Backlight level;
+        const char* label;
+    } steps[] = {
+        {ports::Backlight::Low, "LOW"},
+        {ports::Backlight::Medium, "MEDIUM"},
+        {ports::Backlight::High, "HIGH"},
+        {ports::Backlight::Off, "OFF"},
+    };
 
     char value[kMenuValueBytes];
-    menu_row_value(value, MenuRow::Light, bench.values);
-    CHECK(std::string(value) == "ON");
+    for (const auto& step : steps) {
+        CHECK(bench.change() == MenuAction::Light);
+        CHECK(bench.values.light == step.level);
+        CHECK(bench.editor.active());
+        CHECK(bench.focus() == MenuRow::Light);
+        menu_row_value(value, MenuRow::Light, bench.values);
+        CHECK(std::string(value) == step.label);
+    }
 
-    bench.editor.enter(Page::Radar, bench.now_ms);
-    CHECK(bench.change() == MenuAction::Light);
-    CHECK_FALSE(bench.values.light);
-    menu_row_value(value, MenuRow::Light, bench.values);
-    CHECK(std::string(value) == "OFF");
+    CHECK(before.flown().aircraft_type == bench.values.settings.flown().aircraft_type);
+    CHECK(before.alarm == bench.values.settings.alarm);
 }
 
 TEST_CASE("menu editor: the callsign is rolled a character at a time and stored at the end" *

@@ -158,10 +158,9 @@ void Ssd1681::abort_refresh() {
     glass_known_ = false;
 }
 
-void Ssd1681::set_backlight(bool on) {
-    if (backlight_pin_ < 0) return;
-    gpio_.mode_output(backlight_pin_);
-    gpio_.set(backlight_pin_, on);
+void Ssd1681::set_backlight(ports::Backlight level) {
+    if (backlight_ == nullptr) return;
+    backlight_->set_duty(backlight_duty_percent(level));
 }
 
 void Ssd1681::initialise_panel() {

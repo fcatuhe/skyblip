@@ -86,7 +86,7 @@ void ScreenService::record_screen(uint32_t now_ms) {
     value.mode = static_cast<uint8_t>(mode_);
     value.prompt = static_cast<uint8_t>(prompt_);
     value.alarm = context_.state.alarm_undismissed;
-    value.backlight = backlight_;
+    value.backlight = backlight_ != ports::Backlight::Off;
     value.powered = powered_;
     value.holding = thermal() == Thermal::Hold;
     value.render_us = render_us_;
@@ -264,7 +264,7 @@ void ScreenService::step_editor(uint32_t now_ms) {
         case MenuAction::Leave: leave_menu(); break;
         case MenuAction::Light:
             set_backlight(next.light);
-            leave_menu();
+            dirty_ = true;
             break;
         case MenuAction::Use:
             settings_ = next.settings;
@@ -472,13 +472,13 @@ void ScreenService::count_refresh(ports::Refresh mode) {
 }
 
 void ScreenService::accrue_backlight(uint32_t now_ms) {
-    lit_.observe(backlight_, now_ms);
+    lit_.observe(backlight_ != ports::Backlight::Off, now_ms);
     context_.state.duty.backlight_ms = lit_.on_ms();
 }
 
-void ScreenService::set_backlight(bool on) {
-    backlight_ = on;
-    context_.roles.display.set_backlight(on);
+void ScreenService::set_backlight(ports::Backlight level) {
+    backlight_ = level;
+    context_.roles.display.set_backlight(level);
 }
 
 void ScreenService::set_power(bool on) {

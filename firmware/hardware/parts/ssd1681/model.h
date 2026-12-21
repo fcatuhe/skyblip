@@ -15,9 +15,13 @@
 
 namespace skyblip::models {
 
-class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, public io::Delay {
+class Ssd1681 : public io::Spi,
+                public io::HalfDuplexSpi,
+                public io::Gpio,
+                public io::Delay,
+                public io::Pwm {
    public:
-    int dc_pin{0}, reset_pin{1}, busy_pin{2}, backlight_pin{3};
+    int dc_pin{0}, reset_pin{1}, busy_pin{2};
 
     static constexpr uint32_t kPartialBusyMs = 500;
     static constexpr uint32_t kFullBusyMs = 2600;
@@ -40,7 +44,6 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
             if (level && !dc_high_ && selected_ && !released_) data_line_contentions++;
             dc_high_ = level;
         }
-        if (pin == backlight_pin) backlight = level;
         if (pin == reset_pin) {
             if (!level && reset_level_) reset_low_since_us_ = elapsed_us;
             if (level && !reset_level_) release_reset();
@@ -54,6 +57,10 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
     void mode_output(int) override {}
     void mode_input(int, bool) override {}
     void wait_at_least_us(uint32_t hold_us) override { elapsed_us += hold_us; }
+    void set_duty(uint8_t percent) override {
+        backlight_percent = percent > 100 ? 100 : percent;
+        backlight = backlight_percent > 0;
+    }
 
     void select(bool on) override { selected_ = on; }
     bool transfer(const uint8_t* tx, uint8_t* rx, size_t bytes) override {
@@ -186,6 +193,7 @@ class Ssd1681 : public io::Spi, public io::HalfDuplexSpi, public io::Gpio, publi
     uint8_t border{0};
     int scanned_gates{kGates};
     std::array<int, kGates> gate_drives{};
+    uint8_t backlight_percent{0};
     bool backlight{false};
     bool last_full{true};
 

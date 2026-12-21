@@ -36,6 +36,16 @@ const char* alarm_name(const go::Settings& settings, bool sounds) {
     return alarm == go::Alarm::Soft ? "SOFT" : "LOUD";
 }
 
+const char* backlight_name(ports::Backlight level) {
+    switch (level) {
+        case ports::Backlight::Off: return "OFF";
+        case ports::Backlight::Low: return "LOW";
+        case ports::Backlight::Medium: return "MEDIUM";
+        case ports::Backlight::High: return "HIGH";
+    }
+    return "OFF";
+}
+
 }
 
 void menu_row_text(ui::Canvas& canvas, int line, const char* label, const char* value,
@@ -309,7 +319,7 @@ int menu_row_value(char* out, MenuRow row, const MenuValues& values) {
             written =
                 format_string(out, values.settings.plot == RadarPlot::All ? "ALL" : "TO SCALE");
             break;
-        case MenuRow::Light: written = format_string(out, values.light ? "ON" : "OFF"); break;
+        case MenuRow::Light: written = format_string(out, backlight_name(values.light)); break;
         case MenuRow::ModeS:
             written = format_string(out, values.settings.mode_s ? "ON" : "OFF");
             break;

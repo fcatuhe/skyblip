@@ -29,7 +29,8 @@ struct Drive {
     parts::Ssd1681 driver;
 
     explicit Drive(parts::GlassRotation rotation)
-        : driver(chip, chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin, -1, rotation) {
+        : driver(chip, chip, chip, chip, chip.dc_pin, chip.reset_pin, chip.busy_pin, nullptr,
+                 rotation) {
         driver.begin();
         driver.present(frame(0), ports::Refresh::Full, 0);
         driver.prepare_drive(parts::BenchDrive::Stock, kCorner, 2000);
