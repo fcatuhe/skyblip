@@ -81,7 +81,7 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
   test "a blog post offers its call to action before the next post and its sources" do
     get "/fr/blog/flotte-de-club"
 
-    assert_select ".pager-place", text: "Blog · 5 sur 21"
+    assert_select ".pager-place", text: "Blog · 5 sur 22"
     assert_select ".pager-link--previous[href='/fr/blog/reseau-ou-radio']", text: /Précédent/
     assert_select ".pager-link--next[href='/fr/blog/poche-ou-installe']", text: /Suivant/
     assert_equal %w[div nav], css_select(".cta-pair, nav.pager").map(&:name)

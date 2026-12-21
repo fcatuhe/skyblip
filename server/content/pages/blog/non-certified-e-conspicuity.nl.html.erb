@@ -1,0 +1,117 @@
+---
+title: "Niet-gecertificeerde ADS-L: kans behouden"
+nav_title: Niet-gecertificeerde ADS-L
+slug: blog/niet-gecertificeerde-elektronische-zichtbaarheid
+description: "Een gecertificeerde draagbare transponder kost minstens 3.000 €. Waarom niet-gecertificeerde ADS-L een kans van EASA is en hoe we die openhouden."
+published_on: "2026-12-21"
+parent: blog
+updated_on: "2026-12-21"
+card_screen: pages/skyblip-go/status.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 21 december 2026</p>
+  <h1>Waarom een niet-gecertificeerd apparaat voor elektronische zichtbaarheid een kans is, en hoe we dat venster openhouden</h1>
+  <p class="lede">In een Franse luchtvaartgroep op Facebook discussieerden vliegers over de vraag of draagbare elektronische zichtbaarheid ooit betaalbaar kan zijn. Een heteluchtballonvaarder gaf een concreet tegenvoorbeeld. Een draagbare Mode&nbsp;S-transponder met ADS-B Out, zoals ballonvaarders meenemen voor gecontroleerd luchtruim, kost minstens 3.000&nbsp;&euro; en moet wettelijk terug naar de testbank voor zijn EASA Form&nbsp;1. Draagbaar alleen maakt avionica niet goedkoop. Certificering bepaalt de prijs. Dat EASA elektronische zichtbaarheid via ADS-L bevordert zonder de lasten van gecertificeerde apparatuur op te leggen, is een zeldzame kans voor de lichte luchtvaart die vliegers en fabrikanten moeten bewaken.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Waarom gecertificeerde avionica ook draagbaar duur blijft</h2>
+  <h3>Certificering betaalt traceerbaarheid en blijvende luchtwaardigheid, niet de schroeven in het paneel.</h3>
+  <p>Een draagbaar ballonstation van fabrikanten zoals <a href="https://balloon-avionics.com/">Balloon Avionics</a> plaatst een gecertificeerde Mode&nbsp;S-transponder in een draagbare behuizing, maar het apparaat zelf valt nog steeds onder de certificeringsregels. Complete draagbare sets kosten enkele duizenden euro&rsquo;s en vereisen periodieke bank- of platformtests. EASA Safety Information Bulletin 2011-15 beveelt elke 24&nbsp;maanden een transpondercontrole aan, en een onderdeel dat een erkende avionicawerkplaats verlaat krijgt een EASA Form&nbsp;1 mee.</p>
+  <p>Vast ingebouwde gecertificeerde ADS-B Out is nog duurder. Een 1090ES-transponder koppelen aan een gecertificeerde ETSO-C145c- of C146c-GNSS-ontvanger voor SIL=3-surveillance kost doorgaans 5.000 tot 10.000&nbsp;&euro;, plus een bevoegd technicus voor inbouw en onderhoud. Die strengheid hoort bij IFR en gecontroleerd luchtruim, waar luchtverkeersleiding en TCAS op het signaal vertrouwen voor separatie. Voor ULM&rsquo;s, zweefvliegtuigen, schermvliegers, ballonnen en clubvloten in laag VFR-verkeer is dat financieel onbereikbaar.</p>
+</section>
+
+<section>
+  <h2 class="kicker">De ruimte die EASA de lichte luchtvaart biedt</h2>
+  <h3>Geen ETSO, geen Form&nbsp;1, geen testbank: de norm steunt op een verklaring van de fabrikant.</h3>
+  <p>Onder SERA.6005(c) en AMC1 SERA.6005(c) erkent EASA ADS-L in de vergunningvrije 868&nbsp;MHz-SRD-band als middel voor elektronische zichtbaarheid in U-space en ongecontroleerd luchtruim. Clausule <strong>ADS-L.4.SRD860.A.4</strong> van ADS-L 4 SRD-860 Issue&nbsp;2 zegt het zonder omwegen: op het moment van schrijven bestaan er geen ETSO of MOPS voor ADS-L, en fabrikanten toetsen en verklaren zelf dat hun producten aan de specificatie voldoen.</p>
+  <p>Die ene keuze schrapt ETSO-ontwerpgoedkeuring, EASA Form&nbsp;1-vrijgavecertificaten en periodieke bankkeuringen. Zelfs bij vaste inbouw in een EASA-typegecertificeerd vliegtuig onder <%= link_to_page "blog/pocket-or-installed", label: "CS-STAN (CS-SC057a)" %> hebben een 868&nbsp;MHz-ADS-L-zender en een niet-gecertificeerde GNSS-ontvanger geen ETSO en geen Form&nbsp;1 nodig, alleen een fabrikantenverklaring en de aftekening van een technicus. Als zakapparaat op het glareshield is helemaal geen wijziging aan het vliegtuig nodig.</p>
+  <p>Die regelgevende grens maakt het mogelijk dat conforme ADS-L-hardware begint bij 68&nbsp;&euro; in plaats van 3.000&nbsp;&euro;. Elektronische zichtbaarheid werkt alleen als bijna elk luchtvaartuig om je heen ermee vliegt. Het Zwitserse zweefvliegen bewees dat met FLARM: rond 2010 vloog ongeveer 95&nbsp;% van de Zwitserse zweefvliegtuigen er vrijwillig mee, waarop de Zwitserse autoriteit besloot dat een verplichting overbodig was. Lichte motorvliegtuigen, ULM&rsquo;s, ballonnen en vrije vlucht bereiken die dichtheid alleen als apparatuur betaalbaar en eenvoudig blijft. EASA maakt dat mogelijk door <%= link_to_page "blog/adsb-sil-and-layers", label: "twee lagen" %> te scheiden (FAQ&nbsp;141884): gecertificeerde 1090ES voor IFR en gecontroleerd luchtruim, en niet-gecertificeerde ADS-L voor VFR-verkeersbewustzijn en U-space.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Waarom het venster dicht kan gaan</h2>
+  <h3>Niet-gecertificeerd betekent niet zonder regels, en clausule A.4 spreekt nadrukkelijk over &ldquo;op het moment van schrijven&rdquo;.</h3>
+  <p>Toezichthouders scherpen een verklaringsregime aan tot formele certificering zodra het lichte model zijn geloofwaardigheid verliest. Vier fouten zouden Europa die kant op duwen:</p>
+  <ul>
+    <li><strong>Spectrummisbruik op 868&nbsp;MHz.</strong> Apparaten die de <%= link_to_page "blog/868-mhz-power-and-crowding", label: "limiet van 25&nbsp;mW ERP op band M" %> overschrijden, de duty cycle van 1&nbsp;% negeren, <em>Listen Before Talk</em> overslaan of buiten hun tijdslot zenden, storen FLARM-zweefvliegtuigen en nabije ADS-L-ontvangers. Storing leidt tot telecomhandhaving en strengere keuringen.</li>
+    <li><strong>Onbetrouwbare gegevens en valse identiteiten.</strong> Verzonnen of dubbele ICAO-adressen, verouderde posities, ongeldige pakketten of apparaten die in auto&rsquo;s en hangars blijven uitzenden ondermijnen het vertrouwen in het signaal. Om precies die reden filteren gecertificeerde avionica en luchtverkeersleiding SIL=0 ADS-B-doelen al weg. Als lucht-luchtontvangers of U-space-aanbieders ADS-L-data niet kunnen vertrouwen, groeit de druk om gecertificeerde apparatuur te verplichten.</li>
+    <li><strong>Verkeerd gebruik in de cockpit.</strong> Vliegers die een verkeersscherm gebruiken in plaats van naar buiten te kijken, of zonder transponder een transponderverplicht gebied binnenvliegen, veroorzaken incidenten die critici op niet-gecertificeerde apparaten afschuiven.</li>
+    <li><strong>Uitblijvende vrijwillige invoering.</strong> Als de meeste vliegers afwachten op een Europees UAT-netwerk of een toekomstige verplichting, blijven botsingen plaatsvinden en groeit U-space rond onzichtbaar bemand verkeer. Wanneer vrijwilligheid faalt, grijpen toezichthouders naar verplichtingen die vaak formele kwalificatie-eisen meebrengen. De Zwitserse FOCA plant al een verplichting voor 2028, waarbij ADS-L vooralsnog wel een betaalbare manier blijft om eraan te voldoen.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Wat vliegers en clubs kunnen doen</h2>
+  <div class="feature">
+    <div>
+      <h3>Houd het vrijwillige model geloofwaardig met dagelijkse discipline.</h3>
+      <ul>
+        <li><strong>Rust nu vrijwillig uit.</strong> Hoge vrijwillige deelname is het sterkste bewijs dat de lichte luchtvaart zichtbaarheid zonder gecertificeerde verplichtingen kan oplossen, zoals het Zwitserse zweefvliegen liet zien.</li>
+        <li><strong>Stel je adres nauwkeurig in.</strong> Heeft je vliegtuig een Mode&nbsp;S-transponder, voer dan het echte zescijferige hexadecimale ICAO-adres in zodat dual-bandontvangers beide signalen samenvoegen tot <%= link_to_page "blog/own-aircraft", label: "één luchtvaartuig" %>. Verzin nooit een ICAO-adres en schakel het apparaat uit als je niet vliegt.</li>
+        <li><strong>Houd firmware actueel en controleer de gps-fix.</strong> <%= link_to_page "blog/adsl-interoperability", label: "ADS-L Issue 3" %> wordt voor 2027 uitgewerkt om de lucht-luchtinteroperabiliteit tussen systemen te verbeteren. Installeer updates wanneer nieuwe versies verschijnen en controleer vóór de start een geldige gps-fix.</li>
+        <li><strong>Gebruik het voor gericht uitkijken, niet voor separatie.</strong> Vliegproeven tonen aan dat gericht visueel zoeken ongeveer acht keer effectiever is dan ongericht scannen. Blijf naar buiten kijken en voer altijd de transponder mee die het luchtruim vereist.</li>
+        <li><strong>Steun vliegersverenigingen.</strong> Organisaties zoals IAOPA Europe, Europe Air Sports en nationale bonden zitten aan tafel bij EASA, Eurocontrol en nationale autoriteiten. Zij verdedigen evenredige regels zonder certificering en de Just-Culture-afspraken van de &iexcl;Conspicuity-verklaring, dat vrijwillige zichtbaarheid geen handhavingsmiddel tegen vliegers mag worden.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "status.png", alt: "Het statusscherm van de Go met ID 005AFE, roepnaam S-BLIP, 3D GNSS-fix met 9 satellieten, actieve zender TX ON en batterij op 93%" %>
+      <figcaption>Vóór de start: geldig ID, 3D GNSS-fix en actieve uitzending.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Wat fabrikanten en opensourceprojecten aan de norm verplicht zijn</h2>
+  <h3>Zonder ETSO rust de discipline op de bouwers van hardware en firmware.</h3>
+  <ul>
+    <li><strong>Test elke clausule en publiceer het bewijs.</strong> Controleer zendvermogen, 1&nbsp;%-duty-cycle, <em>Listen Before Talk</em>, timing en codering tegen ADS-L 4 SRD-860 en EN 300 220. Bij skyBlip controleren geautomatiseerde tests alle 80 clausulekoppen van Issue&nbsp;2, en onze <%= link_to_page "easa/ads-l/conformity", label: "concept-conformiteitsverklaring" %> vermeldt elk ongemeten of overgeslagen punt openlijk.</li>
+    <li><strong>Gebruik een toegewezen adresbereik.</strong> Vraag een fabrikantenbereik aan bij het ADS-L-register in plaats van willekeurige ID&rsquo;s te kiezen, en weiger ongeldige ICAO-invoer.</li>
+    <li><strong>Lever de vier documenten die clausule A.5 vraagt.</strong> Lever de ADS-L-conformiteitsverklaring, de CE- en Radio Equipment Directive-documentatie (RED) van de hardware, een installatiehandleiding voor antenneplaatsing en een gebruikershandleiding.</li>
+    <li><strong>Werk mee aan de standaard.</strong> Meld onduidelijkheden bij EASA, neem deel aan de review van Issue&nbsp;3 en bouw aan interoperabiliteit met FLARM, PilotAware, FANET, SafeSky en open hardware.</li>
+  </ul>
+  <p>EASA heeft een smalle deur geopend door de lichte luchtvaart elektronische zichtbaarheid te geven zonder ETSO of Form&nbsp;1. Elk netjes werkend apparaat in de lucht bevestigt die keuze, en elke vlieger die ermee vliegt helpt de deur open te houden.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025).
+      <span class="support">Clausules A.4 (geen ETSO of MOPS, conformiteitsverklaring van de fabrikant), A.5 (vereiste documentatie) en subpart F (adressen).</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/sites/default/files/dfu/cs-stan_issue_4.pdf">CS-STAN Issue&nbsp;4</a> (CS-SC057a), <a href="https://www.easa.europa.eu/en/faq/70547">FAQ 70547</a>, <a href="https://www.easa.europa.eu/en/faq/141884">FAQ 141884</a> en <a href="https://www.easa.europa.eu/en/domains/general-aviation/!conspicuity">ADS-L en &iexcl;Conspicuity</a>.
+      <span class="support">Vrijstelling van ETSO en Form&nbsp;1 onder CS-STAN, gecertificeerde GNSS voor SIL=3, geen IFR-krediet voor ADS-L en de &iexcl;Conspicuity-verklaring.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; Safety Information Bulletin SIB 2011-15.
+      <span class="support">Aanbevolen operationele controle elke 24&nbsp;maanden voor Mode&nbsp;S-transponders.</span>
+    </li>
+    <li>
+      <strong>Zwitserse FOCA</strong> &middot; Verklaring uit 2010 bij het sluiten van veiligheidsaanbeveling 362 en <a href="https://www.bazl.admin.ch/en/fasst-faq-en">FASST-CH FAQ</a>.
+      <span class="support">Ongeveer 95&nbsp;% vrijwillige uitrusting bij zweefvliegtuigen zonder verplichting in 2010, en de geplande verplichting voor 2028 die ADS-L accepteert.</span>
+    </li>
+    <li>
+      <strong>ATSB</strong> &middot; <a href="https://skybrary.aero/sites/default/files/bookshelf/259.pdf"><em>Limitations of the See-and-Avoid Principle</em></a>, 1991.
+      <span class="support">Ongeveer acht keer hogere effectiviteit van gericht visueel zoeken in vliegproeven van MIT Lincoln Laboratory.</span>
+    </li>
+    <li>
+      <strong>Balloon Avionics</strong> &middot; <a href="https://balloon-avionics.com/">balloon-avionics.com</a>.
+      <span class="support">Draagbare Mode&nbsp;S- en ADS-B-stations gebouwd rond gecertificeerde Form&nbsp;1-transponders voor heteluchtballonnen.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 of SIL=3" %>, <%= link_to_page "blog/pocket-or-installed", label: "Zakformaat of ingebouwd" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz en 25 mW" %> en <%= link_to_page "easa/ads-l/conformity", label: "ADS-L-conformiteitsverklaring" %>.
+      <span class="support">Europa&rsquo;s twee verkeerslagen, CS-SC057a, limieten op band M en onze clausule-voor-clausule-conformiteitssuite.</span>
+    </li>
+  </ul>
+</section>

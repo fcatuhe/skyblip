@@ -1,0 +1,117 @@
+---
+title: "ADS-L no certificado: mantener abierta la puerta"
+nav_title: ADS-L no certificado
+slug: blog/visibilidad-electronica-no-certificada
+description: "Un transpondedor portátil certificado cuesta desde 3000 €. Por qué el ADS-L no certificado es una ventaja de EASA y cómo mantener abierta esa ventana."
+published_on: "2026-12-21"
+parent: blog
+updated_on: "2026-12-21"
+card_screen: pages/skyblip-go/status.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 21 de diciembre de 2026</p>
+  <h1>Por qué un equipo de visibilidad electrónica no certificado es una oportunidad, y cómo mantener abierta esa ventana</h1>
+  <p class="lede">En un grupo francés de pilotos en Facebook se debatió si la visibilidad electrónica portátil puede llegar a ser barata. Un piloto de globo aerostático dio un contraejemplo concreto. Un transpondedor portátil Modo&nbsp;S con salida ADS-B, como los que llevan los globos para entrar en espacio controlado, cuesta al menos 3000&nbsp;&euro; y debe pasar legalmente por el banco para obtener su EASA Form&nbsp;1. Que sea portátil no basta para abaratar la aviónica. Lo que marca el precio es la certificación. Al impulsar el ADS-L sin imponer las cargas del material certificado, EASA hace un gran favor a la aviación ligera que pilotos y fabricantes deben proteger.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Por qué la aviónica certificada sigue siendo cara incluso en formato portátil</h2>
+  <h3>La certificación financia la trazabilidad y el mantenimiento de la aeronavegabilidad, no los tornillos del panel.</h3>
+  <p>Una estación portátil para globos, como las de <a href="https://balloon-avionics.com/">Balloon Avionics</a>, aloja un transpondedor Modo&nbsp;S certificado en una carcasa transportable, pero el equipo sigue sometido a las reglas de la aviónica certificada. Los conjuntos completos superan los 3000&nbsp;&euro; y exigen pruebas periódicas en banco o en rampa. El boletín EASA SIB 2011-15 recomienda revisar el transpondedor cada 24&nbsp;meses, y todo equipo liberado por un taller autorizado viaja con un EASA Form&nbsp;1.</p>
+  <p>En aviónica instalada la factura sube todavía más. Conectar un transpondedor 1090ES a un receptor GNSS certificado ETSO-C145c o C146c para vigilancia SIL=3 cuesta entre 5000 y 10&nbsp;000&nbsp;&euro;, más un técnico con licencia para instalarlo y mantenerlo. Ese rigor corresponde al vuelo IFR y al espacio controlado, donde el control aéreo y el TCAS dependen de la señal para separar el tráfico. En cambio, deja fuera por precio a ultraligeros, planeadores, parapentes, globos y flotas de aeroclub que vuelan VFR a baja cota.</p>
+</section>
+
+<section>
+  <h2 class="kicker">El favor que EASA hace a la aviación ligera</h2>
+  <h3>Sin ETSO, sin Form&nbsp;1 y sin paso por banco: la norma se basa en la declaración del fabricante.</h3>
+  <p>Al amparo de SERA.6005(c) y AMC1 SERA.6005(c), EASA reconoce ADS-L en la banda libre de 868&nbsp;MHz como medio de visibilidad electrónica en U-space y en espacio aéreo no controlado. La cláusula <strong>ADS-L.4.SRD860.A.4</strong> de la especificación ADS-L 4 SRD-860 Issue&nbsp;2 establece la regla sin rodeos: no existe ETSO ni MOPS para ADS-L en el momento de redactar la especificación, y los fabricantes verifican y declaran la conformidad de sus productos.</p>
+  <p>Esta sola decisión elimina la aprobación de diseño ETSO, el certificado EASA Form&nbsp;1 y las verificaciones periódicas en banco de aviónica. Incluso en una instalación fija dentro de una aeronave con certificado de tipo EASA bajo <%= link_to_page "blog/pocket-or-installed", label: "CS-STAN (CS-SC057a)" %>, un emisor ADS-L en 868&nbsp;MHz y un receptor GNSS sin ETSO se instalan sin Form&nbsp;1, solo con una declaración del fabricante y la firma de un técnico. Como equipo de bolsillo sobre el salpicadero, no exige ninguna modificación en la aeronave.</p>
+  <p>Esa frontera normativa explica por qué un equipo ADS-L conforme parte de 68&nbsp;&euro; en lugar de 3000&nbsp;&euro;. La visibilidad electrónica solo funciona cuando casi todas las aeronaves del entorno la llevan. El vuelo a vela suizo lo demostró con FLARM: hacia 2010 alrededor del 95&nbsp;% de los planeadores suizos iban equipados de forma voluntaria, y la autoridad suiza concluyó que no hacía falta imponer una obligación. La aviación ligera motorizada, los ultraligeros, los globos y el vuelo libre solo alcanzarán esa densidad si el equipo sigue siendo asequible y sencillo. EASA lo hace posible al separar <%= link_to_page "blog/adsb-sil-and-layers", label: "dos capas" %> (FAQ&nbsp;141884): 1090ES certificado para IFR y espacio controlado, y ADS-L no certificado para conciencia de tráfico VFR y U-space.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Por qué la ventana puede cerrarse</h2>
+  <h3>No certificado no significa sin reglas, y la cláusula A.4 puntualiza «en el momento de redactar».</h3>
+  <p>Los reguladores endurecen un régimen declarativo hacia la certificación formal cuando el modelo ligero deja de generar confianza. Cuatro fallos empujarían a Europa en esa dirección:</p>
+  <ul>
+    <li><strong>Abusos radio en 868&nbsp;MHz.</strong> Equipos que superen el <%= link_to_page "blog/868-mhz-power-and-crowding", label: "límite de 25&nbsp;mW ERP en la banda M" %>, ignoren el ciclo de trabajo del 1&nbsp;%, omitan la escucha previa (<em>Listen Before Talk</em>) o transmitan fuera de sus ranuras de tiempo interfieren con planeadores FLARM y receptores ADS-L cercanos. Las interferencias provocan controles de espectro y requisitos más estrictos.</li>
+    <li><strong>Datos poco fiables e identidades falsas.</strong> Direcciones OACI inventadas o duplicadas, posiciones caducadas, paquetes defectuosos o equipos encendidos en coches o hangares destruyen la confianza en la señal. Por ese motivo la aviónica certificada y el control aéreo ya filtran los objetivos ADS-B con SIL=0. Si los receptores aire-aire o los proveedores U-space no pueden fiarse de ADS-L, crecerá la presión para exigir equipos certificados.</li>
+    <li><strong>Mal uso en cabina.</strong> Pilotos que sustituyan la vigilancia exterior por una pantalla de tráfico o entren en espacio de transpondedor obligatorio sin transpondedor provocarán incidentes que los críticos achacarán a los equipos no certificados.</li>
+    <li><strong>Adopción voluntaria insuficiente.</strong> Si la mayoría espera sin equiparse a una hipotética red UAT o a una norma futura, las colisiones siguen ocurriendo y U-space crece en torno a tráfico tripulado invisible. Cuando fracasa la vía voluntaria, el regulador impone obligaciones que suelen traer exigencias formales de cualificación. La FOCA suiza ya prevé una obligación en 2028, aunque por ahora mantiene ADS-L como vía económica para cumplirla.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Qué pueden hacer pilotos y clubes</h2>
+  <div class="feature">
+    <div>
+      <h3>Mantener creíble el modelo voluntario con disciplina diaria.</h3>
+      <ul>
+        <li><strong>Equiparse de forma voluntaria ahora.</strong> Una adopción voluntaria alta es la mejor prueba de que la aviación ligera puede resolver su visibilidad sin obligaciones certificadas, como demostró el vuelo a vela suizo.</li>
+        <li><strong>Configurar bien la dirección.</strong> Si tu aeronave lleva transpondedor Modo&nbsp;S, introduce su dirección OACI real de seis caracteres hexadecimales para que los receptores bibanda fusionen ambas señales en <%= link_to_page "blog/own-aircraft", label: "una sola aeronave" %>. Nunca inventes una dirección OACI y apaga el equipo cuando no vueles.</li>
+        <li><strong>Mantener el firmware al día y comprobar el GPS.</strong> <%= link_to_page "blog/adsl-interoperability", label: "ADS-L Issue 3" %> está en borrador para 2027 con el fin de mejorar la interoperabilidad aire-aire entre sistemas. Actualiza tu equipo cuando salgan nuevas versiones y comprueba la fijación GPS antes de despegar.</li>
+        <li><strong>Usarlo para dirigir la búsqueda visual, no para separar tráfico.</strong> Los ensayos en vuelo muestran que una búsqueda visual guiada es unas ocho veces más eficaz que un barrido sin referencia. Sigue mirando fuera y lleva el transpondedor que exija tu espacio aéreo.</li>
+        <li><strong>Respaldar a las asociaciones de pilotos.</strong> Entidades como IAOPA Europe, Europe Air Sports y las federaciones nacionales participan en los grupos de trabajo con EASA, Eurocontrol y las autoridades nacionales. Defienden normas proporcionadas sin certificación y los principios de cultura justa de la Declaración &iexcl;Conspicuity, que establecen que la visibilidad voluntaria no debe convertirse en una herramienta sancionadora contra los pilotos.</li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "status.png", alt: "La pantalla de estado del Go mostrando el ID 005AFE, indicativo S-BLIP, posición GNSS 3D con 9 satélites, transmisión activa TX ON y batería al 93 %" %>
+      <figcaption>Antes del despegue: ID válido, GNSS 3D y transmisión activa.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Lo que fabricantes y proyectos abiertos deben al estándar</h2>
+  <h3>Sin ETSO, el rigor recae sobre quienes diseñan los equipos y el firmware.</h3>
+  <ul>
+    <li><strong>Probar cada cláusula y publicar las pruebas.</strong> Verifica límites de potencia, ciclo de trabajo del 1&nbsp;%, <em>Listen Before Talk</em>, temporización y codificación frente a ADS-L 4 SRD-860 y EN 300 220. En skyBlip, las pruebas automáticas cubren los 80 epígrafes de cláusulas de Issue&nbsp;2 y nuestro <%= link_to_page "easa/ads-l/conformity", label: "borrador de declaración de conformidad" %> detalla abiertamente cada punto no medido o excluido.</li>
+    <li><strong>Usar un rango de direcciones asignado.</strong> Solicita un rango de fabricante al registro ADS-L en lugar de elegir identificadores arbitrarios, y rechaza direcciones OACI inválidas.</li>
+    <li><strong>Entregar los cuatro documentos exigidos por la cláusula A.5.</strong> Aporta la declaración de conformidad ADS-L, la documentación CE y de la directiva de equipos radioeléctricos (RED) del hardware, una guía de instalación sobre la colocación de la antena y un manual de usuario.</li>
+    <li><strong>Trabajar dentro del estándar.</strong> Comunica las ambigüedades a EASA, participa en la revisión de Issue&nbsp;3 y diseña para la interoperabilidad entre FLARM, PilotAware, FANET, SafeSky y hardware abierto.</li>
+  </ul>
+  <p>EASA abrió una puerta poco frecuente al permitir que la aviación ligera gane visibilidad electrónica sin ETSO ni Form&nbsp;1. Cada equipo bien diseñado en el aire respalda esa decisión, y cada piloto que vuela con uno ayuda a mantener la puerta abierta.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Fuentes</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 de diciembre de 2025).
+      <span class="support">Cláusulas A.4 (ausencia de ETSO y MOPS, declaración de conformidad del fabricante), A.5 (documentación requerida) y subparte F (direcciones).</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/sites/default/files/dfu/cs-stan_issue_4.pdf">CS-STAN Issue&nbsp;4</a> (CS-SC057a), <a href="https://www.easa.europa.eu/en/faq/70547">FAQ 70547</a>, <a href="https://www.easa.europa.eu/en/faq/141884">FAQ 141884</a> y <a href="https://www.easa.europa.eu/en/domains/general-aviation/!conspicuity">ADS-L y &iexcl;Conspicuity</a>.
+      <span class="support">Exención de ETSO y Form&nbsp;1 bajo CS-STAN, GNSS certificado para SIL=3, sin crédito IFR para ADS-L y Declaración &iexcl;Conspicuity.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; Safety Information Bulletin SIB 2011-15.
+      <span class="support">Recomendación de comprobación operativa cada 24&nbsp;meses para transpondedores Modo&nbsp;S.</span>
+    </li>
+    <li>
+      <strong>FOCA suiza</strong> &middot; Posición de 2010 cerrando la recomendación de seguridad 362 y <a href="https://www.bazl.admin.ch/en/fasst-faq-en">FAQ FASST-CH</a>.
+      <span class="support">Alrededor del 95&nbsp;% de planeadores equipados voluntariamente sin obligación en 2010 y la obligación prevista para 2028 que acepta ADS-L.</span>
+    </li>
+    <li>
+      <strong>ATSB</strong> &middot; <a href="https://skybrary.aero/sites/default/files/bookshelf/259.pdf"><em>Limitations of the See-and-Avoid Principle</em></a>, 1991.
+      <span class="support">Eficacia de la búsqueda visual dirigida (~8&times; medida en ensayos en vuelo del MIT Lincoln Laboratory).</span>
+    </li>
+    <li>
+      <strong>Balloon Avionics</strong> &middot; <a href="https://balloon-avionics.com/">balloon-avionics.com</a>.
+      <span class="support">Estaciones portátiles Modo&nbsp;S y ADS-B basadas en transpondedores certificados con Form&nbsp;1 para globos aerostáticos.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 o SIL=3" %>, <%= link_to_page "blog/pocket-or-installed", label: "De bolsillo o instalado" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz y 25 mW" %> y <%= link_to_page "easa/ads-l/conformity", label: "declaración de conformidad ADS-L" %>.
+      <span class="support">Las dos capas de tráfico en Europa, CS-SC057a, límites de la banda M y nuestra suite de conformidad cláusula por cláusula.</span>
+    </li>
+  </ul>
+</section>
