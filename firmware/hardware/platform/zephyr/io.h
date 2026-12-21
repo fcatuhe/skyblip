@@ -6,7 +6,6 @@
 #include <zephyr/device.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/i2c.h>
-#include <zephyr/drivers/pwm.h>
 #include <zephyr/drivers/spi.h>
 #include <zephyr/drivers/uart.h>
 #include <zephyr/kernel.h>
@@ -51,21 +50,6 @@ class Delay : public io::Delay {
         (1000000u + CONFIG_SYS_CLOCK_TICKS_PER_SEC - 1) / CONFIG_SYS_CLOCK_TICKS_PER_SEC;
 
     static bool may_sleep_through(uint32_t hold_us) { return hold_us >= kTickUs && k_can_yield(); }
-};
-
-class Pwm : public io::Pwm {
-   public:
-    explicit Pwm(const struct pwm_dt_spec& spec) : spec_(spec) {}
-
-    void set_duty(uint8_t percent) override {
-        if (!pwm_is_ready_dt(&spec_)) return;
-        const uint8_t clamped = percent > 100 ? 100 : percent;
-        const uint32_t pulse = static_cast<uint32_t>((uint64_t{spec_.period} * clamped) / 100);
-        pwm_set_pulse_dt(&spec_, pulse);
-    }
-
-   private:
-    struct pwm_dt_spec spec_;
 };
 
 class Spi : public io::Spi {

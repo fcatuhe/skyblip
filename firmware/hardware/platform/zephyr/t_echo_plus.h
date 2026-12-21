@@ -30,6 +30,7 @@
 #include "hardware/platform/zephyr/link.h"
 #include "hardware/platform/zephyr/loop_wake.h"
 #include "hardware/platform/zephyr/pps.h"
+#include "hardware/platform/zephyr/pwm.h"
 #include "hardware/platform/zephyr/random.h"
 #include "hardware/platform/zephyr/rf.h"
 #include "hardware/platform/zephyr/system_power.h"
