@@ -222,6 +222,7 @@ const TAPPED = { stream: openStream, log: openLog };
 function openTapped(link) {
   link.tapped ??= link.exclusive(async () => {
     for (const [endpoint, opener] of Object.entries(TAPPED)) {
+      if (link[endpoint]) continue;
       try {
         await open(link, endpoint, opener, { queued: false });
       } catch (error) {

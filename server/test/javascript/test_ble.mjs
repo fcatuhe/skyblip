@@ -324,3 +324,17 @@ test('opening a second endpoint while writes are in flight serializes through th
   second.release();
   first.release();
 });
+
+test('a second client opening log while a tap holds the queue connects without deadlocking', async () => {
+  const fake = new FakeSkyblip();
+  const device = fake.device();
+  const first = await connect({ device, onReply: () => {}, onClose: () => {} });
+  const untap = tap(device, () => {});
+  const second = await connect({ device, onReply: () => {}, onLog: () => {}, onClose: () => {} });
+  await second.sendConfig({ command: 'status' });
+  assert.equal(second.hasLog, true);
+  assert.equal(fake.overlaps, 0);
+  untap();
+  second.release();
+  first.release();
+});
