@@ -523,14 +523,14 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  test "a Go whose link drops while its glass asks offers Try again, and activates on it" do
+  test "a Go whose link drops while its glass asks offers Try again, relinks, activates, renames and saves aircraft" do
     in_chrome_on "Android", mobile: true
     in_range a_new_go
     with_installers do
       visit "/briefing/setup?installed=go&tag=3f2a"
       click_button "Connect"
       assert_text "Press the Go's button to activate it."
-      page.execute_script("#{unit("3F2A skyBlip")}.drop()")
+      page.execute_script("#{unit("3F2A skyBlip")}.drop(0x13)")
       assert_text "The connection dropped. Bring the device closer and reconnect. Activate again."
       screen "69-setup-link-lost"
 
@@ -539,6 +539,38 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       page.execute_script("#{unit("3F2A skyBlip")}.press()")
       assert_text "Name your aircraft."
       assert_equal 3, Unit.find_by!(device_id: vectors["device_id"]).serial
+
+      fill_in "Callsign", with: "F-CABC"
+      click_button "Apply"
+      assert_text "Go 000003 is ready. Its settings stay on its page."
+      assert_link "Open Go 000003", href: "/briefing/devices/go-000003"
+      assert_equal "F-CABC", page.evaluate_script("#{unit("Go 000003")}.stored.callsign")
+      assert_equal({ "reason" => "link_lost", "automatic" => false, "last_command" => "register" }, journaled("activation.retried").payload)
+      assert_equal({ "reason" => "central_closed", "code" => 19 }, journaled("device.drop_reported").payload)
+      assert_equal true, journaled("installer.finished").payload["saved"]
+    end
+  end
+
+  test "a USB-installed Go whose link drops before the glass asks relinks on its own, keeps trust, renames and saves aircraft" do
+    in_range
+    plugged_in a_meshtastic_go(unit: a_new_go(dropOn: "register"))
+    with_installers do
+      visit "/briefing/setup"
+      click_button "Install"
+      click_button "Choose the drive"
+      click_button "Connect to verify"
+      assert_text "Name your aircraft.", wait: 6
+      assert_no_selector ".glass-prompt:not([hidden])"
+      assert_equal 3, Unit.find_by!(device_id: vectors["device_id"]).serial
+
+      fill_in "Callsign", with: "F-AUTO"
+      click_button "Apply"
+      assert_text "Go 000003 is ready. Its settings stay on its page."
+      assert_link "Open Go 000003", href: "/briefing/devices/go-000003"
+      assert_equal "F-AUTO", page.evaluate_script("#{unit("Go 000003")}.stored.callsign")
+      assert_equal({ "reason" => "link_lost", "automatic" => true, "last_command" => "register" }, journaled("activation.retried").payload)
+      assert_equal({ "reason" => "timeout", "code" => 8 }, journaled("device.drop_reported").payload)
+      assert_equal true, journaled("installer.finished").payload["saved"]
     end
   end
 
@@ -623,8 +655,11 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     with_installers do
       visit "/briefing/setup?installed=go&tag=3f2a&build=0.1.0%2B1000"
       click_button "Connect to verify"
-      assert_selector ".unit-message", text: "The device did not answer. Check it is switched on and close by, then connect again."
+      assert_selector ".unit-message", text: "The device did not answer. Check it is switched on, close by, and not connected elsewhere or paired in Bluetooth settings, then connect again."
       assert_no_text "Briefing could not confirm the new firmware."
+      assert_no_text "Connection Error"
+      assert_equal({ "key" => "unreachable", "phase" => "connect" }, journaled("installer.noticed").payload.slice("key", "phase"))
+      assert_equal({ "key" => "unreachable", "stage" => "gatt" }, journaled("device.noticed").payload.slice("key", "stage"))
     end
   end
 
@@ -634,7 +669,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     with_installers do
       visit "/briefing/setup"
       click_button "Connect it"
-      assert_selector ".unit-message", text: "The device did not answer. Check it is switched on and close by, then connect again."
+      assert_selector ".unit-message", text: "The device did not answer. Check it is switched on, close by, and not connected elsewhere or paired in Bluetooth settings, then connect again."
     end
   end
 

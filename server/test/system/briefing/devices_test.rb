@@ -582,7 +582,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
     on_the_shelf do
       visit "/briefing"
       click_button "Connect a device"
-      assert_selector ".fleet-notice", text: "The device did not answer. Check it is switched on and close by, then connect again."
+      assert_selector ".fleet-notice", text: "The device did not answer. Check it is switched on, close by, and not connected elsewhere or paired in Bluetooth settings, then connect again."
       assert_current_path "/briefing"
     end
   end
@@ -600,7 +600,7 @@ class Briefing::DevicesTest < ApplicationSystemTestCase
       visit "/briefing"
       page.execute_script("fakeFleet.unit('Go 00012A').answers = false")
       find(".fleet-unit", text: "Go 00012A").click_button("Connect")
-      assert_selector ".fleet-notice", text: "The device did not answer. Check it is switched on and close by, then connect again."
+      assert_selector ".fleet-notice", text: "The device did not answer. Check it is switched on, close by, and not connected elsewhere or paired in Bluetooth settings, then connect again."
       assert_no_text "Something failed"
       screen "12b-home-unreachable"
 

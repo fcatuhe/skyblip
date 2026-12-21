@@ -70,7 +70,10 @@ export class Activator {
     try {
       device = await connect({ device: this.#bluetoothDevice, onReply: reply => this.#receive(reply), onClose: () => this.#closed() });
     } catch (error) {
-      return this.#set({ phase: 'offline', notice: error.name === 'NotFoundError' ? null : { key: 'failed', detail: error.message } });
+      return this.#set({
+        phase: 'offline',
+        notice: error.name === 'NotFoundError' ? null : { key: 'failed', detail: error.message, ...(error.stage && { stage: error.stage }) },
+      });
     }
     if (!device.hasConfig) {
       this.#leaving = true;
@@ -100,7 +103,7 @@ export class Activator {
       await device.sendConfig(command);
       return true;
     } catch (error) {
-      if (this.#device === device) this.#set({ phase: 'ready', notice: { key: 'failed', detail: error.message } });
+      if (this.#device === device) this.#set({ phase: 'ready', notice: { key: 'failed', detail: error.message, lastCommand: this.#lastCommand } });
       return false;
     }
   }
@@ -159,7 +162,7 @@ export class Activator {
   }
 
   #closed() {
-    const notice = BUSY.has(this.#state.phase) && !this.#leaving ? { key: 'link_lost' } : this.#state.notice;
+    const notice = BUSY.has(this.#state.phase) && !this.#leaving ? { key: 'link_lost', lastCommand: this.#lastCommand } : this.#state.notice;
     this.#device = null;
     this.#serverNonce = null;
     this.#set({ phase: 'offline', device: null, address: null, read: false, notice });

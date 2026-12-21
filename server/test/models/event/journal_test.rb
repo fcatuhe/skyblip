@@ -53,6 +53,19 @@ class Event::JournalTest < ActiveSupport::TestCase
     assert_equal({ "task" => "capture", "profile" => "power_run" }, Event.sole.payload)
   end
 
+  test "chooser picks, connect failure stages and activation retries keep their diagnostic fields" do
+    Event::Journal.new(browser: BROWSER, entries: [
+      entry("bluetooth.chooser_picked", device: "activate-4c9d", properties: { filter: "activation", lasted_ms: 1200, known: true }),
+      entry("device.noticed", device: "activate-4c9d", properties: { key: "unreachable", stage: "gatt", connect_ms: 30100, detail: "Connection attempt failed.", phase: "offline" }),
+      entry("activation.retried", device: "activate-4c9d", properties: { reason: "link_lost", automatic: true, last_command: "register" })
+    ]).record
+
+    picked, noticed, retried = Event.order(:id)
+    assert_equal({ "filter" => "activation", "lasted_ms" => 1200, "known" => true }, picked.payload)
+    assert_equal({ "key" => "unreachable", "stage" => "gatt", "connect_ms" => 30100, "detail" => "Connection attempt failed.", "phase" => "offline" }, noticed.payload)
+    assert_equal({ "reason" => "link_lost", "automatic" => true, "last_command" => "register" }, retried.payload)
+  end
+
   test "an entry that arrives twice is kept once" do
     journal = Event::Journal.new(browser: BROWSER, entries: [ entry("device.connected") ])
 

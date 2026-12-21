@@ -102,6 +102,8 @@
         pairDelayMs: 20,
         answers: true,
         servicesRead: true,
+        dropOn: null,
+        dropReason: 0,
         refuses: {},
         wentDarkFlat: false,
         logRefusal: null,
@@ -169,8 +171,9 @@
       if (this.image !== 'confirmed') this.sendUpdate();
     }
 
-    drop() {
+    drop(reason = 0) {
       if (!this.connected) return;
+      if (reason) this.dropReason = reason;
       this.connected = false;
       this.pending = null;
       this.refused = false;
@@ -291,6 +294,10 @@
       if (!this.connected) return;
       const [{ decodeFrame }] = await modules();
       const { command, ...fields } = decodeFrame(raw);
+      if (this.dropOn === command) {
+        this.dropOn = null;
+        return this.drop(0x08);
+      }
       if (this.refuses[command]) return this.acknowledge(false, this.refuses[command]);
       if (command === 'status') return this.status();
       if (command === 'identity') return this.sendIdentity();
@@ -374,7 +381,7 @@
 
     async dump() {
       const armed = this.dumpedCapturing();
-      await this.reply({ command: 'diagnostics', group: 'system', part: 0, more: true, uptime_s: 120, reset: 'power_on' });
+      await this.reply({ command: 'diagnostics', group: 'system', part: 0, more: true, uptime_s: 120, reset: 'power_on', ...(this.dropReason ? { link_drop_reason: this.dropReason } : {}) });
       return this.reply({
         command: 'diagnostics', group: 'capture', part: 1, more: false, armed,
         ...(armed ? { profile: this.capture } : {}), session: armed ? 60 : 0, records: armed ? 960 : 0,

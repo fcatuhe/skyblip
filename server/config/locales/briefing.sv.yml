@@ -562,7 +562,7 @@ sv:
       not_skyblip: Den här enheten har ingen skyBlip-uppdateringstjänst. Det är inte en skyBlip.
       link_lost: Anslutningen bröts. Flytta enheten närmare och återanslut.
       upload_lost: Anslutningen bröts under överföringen. Flytta enheten närmare och återanslut. Överföringen fortsätter där den avbröts.
-      unreachable: Enheten svarade inte. Kontrollera att den är påslagen och i närheten och anslut igen.
+      unreachable: Enheten svarade inte. Kontrollera att den är påslagen, i närheten och inte ansluten någon annanstans eller parkopplad i Bluetooth-inställningarna, och anslut igen.
       not_back: Enheten kom inte tillbaka efter omstarten. Anslut den igen.
       timeout: Enheten slutade svara. Återanslut och försök igen.
       no_params: Enheten rapporterade inte hur mycket data den kan ta emot åt gången. Återanslut.

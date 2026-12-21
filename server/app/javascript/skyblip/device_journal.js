@@ -8,7 +8,8 @@ const IMU_STATES = new Set(['none', 'missing', 'corrupt', 'unreadable', 'writing
 const DROP_REASONS = { 0x08: 'timeout', 0x13: 'central_closed', 0x14: 'central_low_resources', 0x15: 'central_powered_off', 0x16: 'unit_closed', 0x22: 'll_timeout', 0x3d: 'mic_failure', 0x3e: 'not_established' };
 
 const linked = state => LINKED_PHASES.has(state?.phase);
-const sameNotice = (a, b) => a?.key === b?.key && a?.during === b?.during && a?.detail === b?.detail;
+const sameNotice = (a, b) =>
+  a?.key === b?.key && a?.during === b?.during && a?.detail === b?.detail && a?.diagnostic === b?.diagnostic && a?.stage === b?.stage;
 const taskOf = task => (task === 'dfu' ? 'install' : task);
 
 export class DeviceWitness {
@@ -30,10 +31,11 @@ export class DeviceWitness {
   witness(state, { attempted = null, record = null, betas = [] } = {}) {
     const before = this.#before;
     this.#before = state;
+    const { entries: linkEntries, failedConnectMs } = this.#link(before, state);
     return [
-      ...this.#link(before, state),
+      ...linkEntries,
       ...this.#tasks(before, state),
-      ...this.#notice(before, state),
+      ...this.#notice(before, state, failedConnectMs),
       ...this.#landing(before, state),
       ...this.#learned(state, attempted, record, betas),
       ...this.#pairing(state),
@@ -53,14 +55,22 @@ export class DeviceWitness {
       this.#read = false;
       this.#dropRead = false;
       this.#pairingRead = undefined;
-      return [['device.connected', { connect_ms: returned ? null : connectMs, returned }]];
+      return { entries: [['device.connected', { connect_ms: returned ? null : connectMs, returned }]], failedConnectMs: null };
+    }
+    if (before?.phase === 'connecting' && !linked(state) && state.phase !== 'connecting') {
+      const failedConnectMs = this.#connectingSince === null ? null : Math.round(now - this.#connectingSince);
+      this.#connectingSince = null;
+      return { entries: [], failedConnectMs };
     }
     if (linked(before) && !linked(state)) {
       const linkedMs = this.#linkedSince === null ? null : Math.round(now - this.#linkedSince);
       this.#linkedSince = null;
-      return [['device.disconnected', { phase: before.phase, expected: EXPECTED_DROP.has(state.phase) || state.left === true, linked_ms: linkedMs }]];
+      return {
+        entries: [['device.disconnected', { phase: before.phase, expected: EXPECTED_DROP.has(state.phase) || state.left === true, linked_ms: linkedMs }]],
+        failedConnectMs: null,
+      };
     }
-    return [];
+    return { entries: [], failedConnectMs: null };
   }
 
   #tasks(before, state) {
@@ -94,10 +104,15 @@ export class DeviceWitness {
     }];
   }
 
-  #notice(before, state) {
+  #notice(before, state, failedConnectMs = null) {
     if (!state.notice || sameNotice(state.notice, before?.notice)) return [];
-    const { key, during, detail } = state.notice;
-    return [['device.noticed', { key, during, detail, phase: state.phase, task: taskOf(before?.task ?? state.task) }]];
+    const { key, during, detail, diagnostic, stage } = state.notice;
+    return [['device.noticed', {
+      key, during, detail: detail ?? diagnostic,
+      ...(stage && { stage }),
+      ...(failedConnectMs !== null && { connect_ms: failedConnectMs }),
+      phase: state.phase, task: taskOf(before?.task ?? state.task),
+    }]];
   }
 
   #landing(before, state) {
@@ -191,8 +206,12 @@ export class ActivationWitness {
       this.#since = now;
     }
     if (state.notice && !sameNotice(state.notice, before?.notice)) {
-      const { key, detail, lastCommand } = state.notice;
-      entries.push(['activation.noticed', { key, detail, phase: state.phase, ...(lastCommand && { last_command: lastCommand }) }]);
+      const { key, detail, lastCommand, stage } = state.notice;
+      entries.push(['activation.noticed', {
+        key, detail, phase: state.phase,
+        ...(lastCommand && { last_command: lastCommand }),
+        ...(stage && { stage }),
+      }]);
     }
     return entries;
   }

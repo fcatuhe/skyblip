@@ -179,12 +179,44 @@ test('a Go paired in the app is told as a pairing task, then read again with the
   assert.deepEqual(journal.named('device.task_ended').map(({ task, outcome, confirmed }) => ({ task, outcome, confirmed })), [{ task: 'pair', outcome: 'paired', confirmed: true }]);
 });
 
-test('a chooser closed with no pick is told, with the browser\'s words for why', async () => {
+test('a chooser closed with no pick is told, with the browser\'s words for why and how long it stayed open', async () => {
   airwaves();
   const journal = recorder();
   const fleet = new Fleet({ journal });
   assert.equal(await fleet.connectNew(), null);
-  assert.deepEqual(journal.entries, [{ name: 'bluetooth.chooser_closed', device: null, filter: 'new', error: 'NotFoundError', detail: 'User cancelled the requestDevice() chooser.' }]);
+  const [closed] = journal.entries;
+  assert.equal(journal.entries.length, 1);
+  assert.deepEqual(
+    { name: closed.name, device: closed.device, filter: closed.filter, error: closed.error, detail: closed.detail },
+    { name: 'bluetooth.chooser_closed', device: null, filter: 'new', error: 'NotFoundError', detail: 'User cancelled the requestDevice() chooser.' },
+  );
+  assert.equal(typeof closed.lasted_ms, 'number');
+});
+
+test('a chooser pick and a failed connect record the pick, stage, connect duration and browser error', async () => {
+  const fake = new FakeSkyblip({ name: 'activate 4C9D skyBlip', address: null });
+  const radio = airwaves(fake);
+  const device = await radio.requestDevice({ filters: [{ name: 'activate 4C9D skyBlip' }] });
+  device.gatt.connect = async () => {
+    throw Object.assign(new Error('Connection Error: Connection attempt failed.'), { name: 'NetworkError' });
+  };
+  radio.requestDevice = async () => device;
+  const journal = recorder();
+  const fleet = new Fleet({ journal });
+  const unit = await fleet.connectNew({ activation: true });
+  assert.equal(unit.linked, false);
+
+  const [picked] = journal.named('bluetooth.chooser_picked');
+  assert.equal(picked.device, 'activate-4c9d');
+  assert.equal(picked.filter, 'activation');
+  assert.equal(picked.known, true);
+  assert.equal(typeof picked.lasted_ms, 'number');
+
+  const [noticed] = journal.named('device.noticed');
+  assert.equal(noticed.key, 'unreachable');
+  assert.equal(noticed.stage, 'gatt');
+  assert.equal(noticed.detail, 'Connection Error: Connection attempt failed.');
+  assert.equal(typeof noticed.connect_ms, 'number');
 });
 
 test('an install is told from the question to the unit back on the new version', async () => {

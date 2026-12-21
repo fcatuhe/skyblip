@@ -156,6 +156,7 @@ export class Unit {
 
   attach(device) {
     if (this.handle === device) return;
+    this.#activator = null;
     this.#updater = this.#fleet.updaterFor(this, device);
   }
 
@@ -312,11 +313,19 @@ export class Fleet {
   }
 
   async #choose(options, filter, slug = null) {
+    const started = performance.now();
     try {
-      return await requestDevice(options);
+      const device = await requestDevice(options);
+      const matched = slugOf(device.name);
+      this.#journal?.record('bluetooth.chooser_picked', {
+        filter, lasted_ms: Math.round(performance.now() - started), known: matched !== null,
+      }, { device: matched ?? slug });
+      return device;
     } catch (error) {
       const closed = error.name === 'NotFoundError';
-      this.#journal?.record(closed ? 'bluetooth.chooser_closed' : 'bluetooth.chooser_failed', { filter, error: error.name, detail: error.message }, { device: slug });
+      this.#journal?.record(closed ? 'bluetooth.chooser_closed' : 'bluetooth.chooser_failed', {
+        filter, error: error.name, detail: error.message, lasted_ms: Math.round(performance.now() - started),
+      }, { device: slug });
       if (closed) return null;
       throw error;
     }

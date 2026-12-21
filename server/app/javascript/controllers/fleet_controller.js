@@ -51,8 +51,8 @@ export default class extends Controller {
   }
 
   #open(unit) {
-    if (unit.slug.startsWith("activate-") || unit.needsActivation) return Turbo.visit(this.activationValue)
     if (["not_skyblip", "unreachable"].includes(unit.state?.notice?.key)) return this.#say(sayNotice(unit.state.notice, "notices"))
+    if (unit.slug.startsWith("activate-") || unit.needsActivation) return Turbo.visit(this.activationValue)
     if (unit.remembered) Turbo.visit(this.#path(unit))
   }
 
@@ -66,7 +66,7 @@ export default class extends Controller {
   #render() {
     const readiness = bluetoothReadiness()
     const bluetooth = readiness.ready
-    const units = this.fleet.units.filter(unit => unit.remembered || unit.slug.startsWith("activate-"))
+    const units = this.fleet.units.filter(unit => unit.remembered || (unit.slug.startsWith("activate-") && unit.linked))
     const known = this.fleet.remembered.length > 0
     stayAwake(units.some(unit => unit.state?.phase === "uploading"))
     const rows = tangoGroups(units).map(({ unit, partners }) => this.#row(unit, bluetooth, partners))

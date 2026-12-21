@@ -270,9 +270,9 @@ export class Updater {
     } catch (error) {
       if (error.name === 'NetworkError' && !this.#device) {
         this.#bluetoothDevice = null;
-        return this.#set({ phase: 'offline', notice: { key: 'unreachable' } });
+        return this.#set({ phase: 'offline', notice: { key: 'unreachable', diagnostic: error.message, stage: error.stage ?? 'gatt' } });
       }
-      return this.#set({ phase: 'offline', notice: error.name === 'NotFoundError' ? null : noticeOf(error) });
+      return this.#set({ phase: 'offline', notice: error.name === 'NotFoundError' ? null : { ...noticeOf(error), ...(error.stage && { stage: error.stage }) } });
     }
   }
 
@@ -301,7 +301,12 @@ export class Updater {
     }
     this.#device = device;
     this.#log = device.hasLog ? new LogReader(fields => device.sendLog(fields)) : null;
-    await this.#trust.prove();
+    try {
+      await this.#trust.prove();
+    } catch (error) {
+      if (error && typeof error === 'object' && !('stage' in error)) error.stage = 'trust';
+      throw error;
+    }
     this.#set({ phase: 'ready', device: device.name });
     await this.#learn();
   }

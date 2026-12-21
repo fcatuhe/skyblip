@@ -562,7 +562,7 @@ pl:
       not_skyblip: To urządzenie nie udostępnia usługi aktualizacji skyBlip. To nie jest skyBlip.
       link_lost: Połączenie zostało zerwane. Zbliż urządzenie i połącz ponownie.
       upload_lost: Połączenie zostało zerwane podczas przesyłania. Zbliż urządzenie i połącz ponownie. Przesyłanie zostanie wznowione od miejsca przerwania.
-      unreachable: Urządzenie nie odpowiedziało. Sprawdź, czy jest włączone i znajduje się w pobliżu, a potem połącz ponownie.
+      unreachable: Urządzenie nie odpowiedziało. Sprawdź, czy jest włączone, w pobliżu i nie jest połączone gdzie indziej ani sparowane w ustawieniach Bluetooth, a potem połącz ponownie.
       not_back: Urządzenie nie wróciło po ponownym uruchomieniu. Połącz je ponownie.
       timeout: Urządzenie przestało odpowiadać. Połącz ponownie i spróbuj jeszcze raz.
       no_params: Urządzenie nie zgłosiło, ile danych może odebrać naraz. Połącz ponownie.
