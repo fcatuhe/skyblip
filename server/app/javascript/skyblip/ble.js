@@ -16,6 +16,7 @@ export const UUID = {
 
 export const GATT_WRITE_BYTES = 20;
 export const CONNECT_TIMEOUT_MS = globalThis.__skyblipTestTimings?.connectTimeoutMs ?? 15_000;
+export const ANDROID_RECONNECT_COOLDOWN_MS = globalThis.__skyblipTestTimings?.androidReconnectCooldownMs ?? 4_500;
 
 const encoder = new TextEncoder();
 
@@ -160,15 +161,38 @@ export async function permittedDevices() {
 const links = new Map();
 const taps = new Map();
 const reconnected = new WeakSet();
+const disconnectedAt = new Map();
 
-function linkOf(device, timeoutMs) {
+function deviceKey(device) {
+  return device.id ?? device;
+}
+
+function markDisconnected(device) {
+  disconnectedAt.set(deviceKey(device), Date.now());
+}
+
+function disconnectGatt(device) {
+  if (!device.gatt.connected) return;
+  markDisconnected(device);
+  device.gatt.disconnect();
+}
+
+async function waitForAndroidCooldown(device, cooldownMs) {
+  if (!isAndroid() || cooldownMs <= 0) return;
+  const at = disconnectedAt.get(deviceKey(device));
+  if (at === undefined) return;
+  const wait = cooldownMs - (Date.now() - at);
+  if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+}
+
+function linkOf(device, timeoutMs, reconnectCooldownMs) {
   let link = links.get(device);
   if (!link) {
     link = openLink(device, () => {
       if (links.get(device) !== link) return false;
       links.delete(device);
       return true;
-    }, timeoutMs);
+    }, timeoutMs, reconnectCooldownMs);
     links.set(device, link);
     link.catch(() => links.delete(device));
   }
@@ -202,7 +226,8 @@ function timed(stage, ms, work) {
   return Promise.race([attempt, deadline]).finally(() => clearTimeout(timer));
 }
 
-async function openLink(device, forget, timeoutMs) {
+async function openLink(device, forget, timeoutMs, reconnectCooldownMs) {
+  await waitForAndroidCooldown(device, reconnectCooldownMs);
   let connecting;
   let server;
   try {
@@ -210,7 +235,7 @@ async function openLink(device, forget, timeoutMs) {
     server = await timed('gatt', timeoutMs, () => connecting);
   } catch (error) {
     connecting?.then(() => {
-      if (!links.has(device) && device.gatt.connected) device.gatt.disconnect();
+      if (!links.has(device)) disconnectGatt(device);
     }, settled);
     throw error;
   }
@@ -220,6 +245,7 @@ async function openLink(device, forget, timeoutMs) {
     reset: !isAndroid() && reconnected.has(device), notified: false,
   };
   device.addEventListener('gattserverdisconnected', () => {
+    markDisconnected(device);
     if (link.notified) reconnected.add(device);
     if (!forget()) return;
     for (const client of link.clients) client.onClose?.(device.name);
@@ -309,9 +335,9 @@ export function tap(device, listener) {
   };
 }
 
-export async function connect({ device = null, onLine, onReply, onLog, onSmp, onClose, timeoutMs = CONNECT_TIMEOUT_MS }) {
+export async function connect({ device = null, onLine, onReply, onLog, onSmp, onClose, timeoutMs = CONNECT_TIMEOUT_MS, reconnectCooldownMs = ANDROID_RECONNECT_COOLDOWN_MS }) {
   device ??= await requestDevice();
-  const link = await linkOf(device, timeoutMs);
+  const link = await linkOf(device, timeoutMs, reconnectCooldownMs);
   const client = { onLine, onReply, onLog, onSmp, onClose };
   link.clients.add(client);
 
@@ -319,7 +345,7 @@ export async function connect({ device = null, onLine, onReply, onLog, onSmp, on
   const abandon = () => {
     link.clients.delete(client);
     if (link.clients.size > 0) return;
-    if (device.gatt.connected) device.gatt.disconnect();
+    disconnectGatt(device);
     link.forget();
   };
   try {
@@ -393,11 +419,11 @@ export async function connect({ device = null, onLine, onReply, onLog, onSmp, on
 
     release() {
       link.clients.delete(client);
-      if (link.clients.size === 0 && device.gatt.connected) device.gatt.disconnect();
+      if (link.clients.size === 0) disconnectGatt(device);
     },
 
     disconnect() {
-      if (device.gatt.connected) device.gatt.disconnect();
+      disconnectGatt(device);
     },
   };
 }
