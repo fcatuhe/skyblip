@@ -2,7 +2,6 @@
 
 #include "hardware/platform/zephyr/link.h"
 
-#include <zephyr/bluetooth/att.h>
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/gatt.h>
@@ -33,6 +32,7 @@ using skyblip::events::MtuRequest;
 namespace {
 
 constexpr uint16_t kNotifyHeaderBytes = 3;
+constexpr uint16_t kDefaultAttMtu = ports::kMinimumLinkPayloadBytes + kNotifyHeaderBytes;
 constexpr int64_t kMtuRequestDelayMs = 600;
 
 struct bt_conn* g_connections[CONFIG_BT_MAX_CONN] = {};
@@ -118,8 +118,7 @@ void request_mtu_work(struct k_work* work) {
         connection = bt_conn_ref(g_connections[slot->index]);
     k_spin_unlock(&g_lock, key);
     if (connection == nullptr) return;
-    if (bt_gatt_get_mtu(connection) <= BT_ATT_DEFAULT_LE_MTU)
-        request_mtu(connection, &slot->exchange);
+    if (bt_gatt_get_mtu(connection) <= kDefaultAttMtu) request_mtu(connection, &slot->exchange);
     bt_conn_unref(connection);
 }
 
@@ -142,7 +141,7 @@ void connected(struct bt_conn* connection, uint8_t error) {
         (void)bt_conn_disconnect(connection, BT_HCI_ERR_REMOTE_LOW_RESOURCES);
         return;
     }
-    if (bt_gatt_get_mtu(connection) <= BT_ATT_DEFAULT_LE_MTU)
+    if (bt_gatt_get_mtu(connection) <= kDefaultAttMtu)
         k_work_reschedule(&g_mtu[index].work, K_MSEC(kMtuRequestDelayMs));
     resume_advertising();
 }
@@ -175,7 +174,7 @@ void mtu_updated(struct bt_conn* connection, uint16_t tx, uint16_t) {
     g_sessions.payload_changed(session_of(connection), payload_from_mtu(tx));
     forward_events();
     k_spin_unlock(&g_lock, key);
-    if (tx > BT_ATT_DEFAULT_LE_MTU) (void)k_work_cancel_delayable(&g_mtu[index].work);
+    if (tx > kDefaultAttMtu) (void)k_work_cancel_delayable(&g_mtu[index].work);
     g_loop_wake.wake();
 }
 struct bt_gatt_cb gatt_callbacks = {.att_mtu_updated = mtu_updated};
