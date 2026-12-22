@@ -80,7 +80,7 @@ device.noticed:
   group: Devices
   from: browser
   keys: [key, during, detail, stage, connect_ms, phase, task]
-  says: The app showed the pilot a notice about a device, the refusal of the device or the server, a Bluetooth error, or a result, by the key `config/locales/briefing.*.yml` words it with, the task it came during, and for a failure the browser's message as `detail`, with the connection `stage` (`gatt`, `config`, `log`, `smp` or `trust`) and `connect_ms` when a connection failed.
+  says: The app showed the pilot a notice about a device, the refusal of the device or the server, a Bluetooth error, or a result, by the key `config/locales/briefing.*.yml` words it with, the task it came during, and for a failure the browser's message as `detail`, with the connection `stage` (`gatt`, `config_service`, `config_char`, `config_stop`, `config_notify`, `log_*`, `smp_*`, `stream_*` or `trust`) and `connect_ms` when a connection failed.
   answers: What the pilot read on the screen, every refusal and failure the app words, which Bluetooth step failed and how long it took, the list to work down to keep pilots from being stranded.
 device.task_started:
   group: Devices
