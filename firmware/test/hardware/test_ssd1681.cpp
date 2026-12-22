@@ -252,18 +252,14 @@ TEST_CASE("ssd1681: the front light steps across its PWM duties from off to high
                           &chip);
 
     driver.set_backlight(ports::Backlight::Low);
-    CHECK(chip.backlight);
     CHECK(chip.backlight_permille == parts::Ssd1681::kBacklightLowPermille);
 
     driver.set_backlight(ports::Backlight::Medium);
-    CHECK(chip.backlight);
     CHECK(chip.backlight_permille == parts::Ssd1681::kBacklightMediumPermille);
 
     driver.set_backlight(ports::Backlight::High);
-    CHECK(chip.backlight);
     CHECK(chip.backlight_permille == parts::Ssd1681::kBacklightHighPermille);
 
     driver.set_backlight(ports::Backlight::Off);
-    CHECK_FALSE(chip.backlight);
     CHECK(chip.backlight_permille == 0);
 }

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "ports/display.h"
 #include "products/skyblip_go/aircraft_list.h"
 #include "products/skyblip_go/glass.h"
 #include "products/skyblip_go/pages/aircraft.h"

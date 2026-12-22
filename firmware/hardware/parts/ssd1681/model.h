@@ -59,7 +59,6 @@ class Ssd1681 : public io::Spi,
     void wait_at_least_us(uint32_t hold_us) override { elapsed_us += hold_us; }
     void set_duty_permille(uint16_t permille) override {
         backlight_permille = permille > 1000 ? 1000 : permille;
-        backlight = backlight_permille > 0;
     }
 
     void select(bool on) override { selected_ = on; }
@@ -194,7 +193,6 @@ class Ssd1681 : public io::Spi,
     int scanned_gates{kGates};
     std::array<int, kGates> gate_drives{};
     uint16_t backlight_permille{0};
-    bool backlight{false};
     bool last_full{true};
 
    private:
