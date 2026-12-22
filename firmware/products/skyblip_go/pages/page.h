@@ -6,6 +6,7 @@
 #include "core/settings/address.h"
 #include "core/units/units.h"
 #include "core/util/format.h"
+#include "ports/display.h"
 #include "products/skyblip_go/settings.h"
 #include "protocols/common/geometry.h"
 
@@ -70,6 +71,16 @@ constexpr int32_t climb_figure_fpm(int32_t climb_fpm) {
 
 constexpr RadarPlot next_radar_plot(RadarPlot plot) {
     return plot == RadarPlot::All ? RadarPlot::ToScale : RadarPlot::All;
+}
+
+constexpr ports::Backlight next_backlight(ports::Backlight level) {
+    switch (level) {
+        case ports::Backlight::Off: return ports::Backlight::Low;
+        case ports::Backlight::Low: return ports::Backlight::Medium;
+        case ports::Backlight::Medium: return ports::Backlight::High;
+        case ports::Backlight::High: return ports::Backlight::Off;
+    }
+    return ports::Backlight::Off;
 }
 
 constexpr Alarm next_alarm(Alarm alarm, bool sounds) {

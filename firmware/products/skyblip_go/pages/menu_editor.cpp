@@ -325,9 +325,7 @@ MenuAction MenuEditor::act(const MenuValues& current, MenuValues& next) {
         return MenuAction::Open;
     }
     switch (row) {
-        case MenuRow::Light:
-            next.light = ports::next_backlight(current.light);
-            return MenuAction::Light;
+        case MenuRow::Light: next.light = next_backlight(current.light); return MenuAction::Light;
         case MenuRow::Aircraft: open(Submenu::AircraftList, 0); return MenuAction::Moved;
         case MenuRow::Setup: open(Submenu::Setup, 0); return MenuAction::Moved;
         case MenuRow::ListedAircraft: return open_listed(current, next);

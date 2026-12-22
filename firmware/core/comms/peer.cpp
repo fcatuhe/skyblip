@@ -46,6 +46,12 @@ bool take(Result<T> read, T& out, bool& present) {
     return present || read.status() == Status::NotFound;
 }
 
+template <class T>
+bool take(Result<T> read, T& out) {
+    bool present = false;
+    return take(read, out, present);
+}
+
 bool take_age(const cbor::Reader& reader, uint32_t key, bool present, int32_t& out) {
     bool aged = false;
     if (!take(reader.read_integer(key), out, aged)) return false;
@@ -113,12 +119,11 @@ bool read_velocity(const cbor::Reader& reader, model::AircraftObservation& out) 
 
 bool read_identity(const cbor::Reader& reader, model::AircraftObservation& out) {
     uint32_t flight_state = 0, category = 0, version = 0, gva = 0;
-    bool stated = false, categorised = false;
+    bool stated = false;
     if (!take(reader.read_unsigned(link::observation_key::kFlightState), flight_state, stated) ||
         !take_age(reader, link::observation_key::kFlightStateAgeMs, stated,
                   out.flight_state_age_ms) ||
-        !take(reader.read_unsigned(link::observation_key::kAircraftCategory), category,
-              categorised) ||
+        !take(reader.read_unsigned(link::observation_key::kAircraftCategory), category) ||
         !take(reader.read_unsigned(link::observation_key::kAdsbVersion), version,
               out.adsb_version_valid) ||
         !take(reader.read_unsigned(link::observation_key::kGva), gva, out.gva_valid))
@@ -190,13 +195,12 @@ Status read_claim_instant(const cbor::Reader& reader, PeerClaim& claim) {
 }
 
 Status read_claim_pressure_and_icao(const cbor::Reader& reader, PeerClaim& claim) {
-    bool age = false, icao = false;
+    bool age = false;
     if (!take(reader.read_integer(link::peer_claim_key::kPressureAltitudeMm),
               claim.pressure_altitude_mm, claim.pressure_altitude_valid) ||
         !take(reader.read_unsigned(link::peer_claim_key::kPressureAltitudeAgeMs),
               claim.pressure_altitude_age_ms, age) ||
-        !take(reader.read_unsigned(link::peer_claim_key::kAircraftAddress), claim.aircraft_address,
-              icao))
+        !take(reader.read_unsigned(link::peer_claim_key::kAircraftAddress), claim.aircraft_address))
         return Status::Invalid;
     if (claim.pressure_altitude_valid != age) return Status::Invalid;
     return claim.aircraft_address > settings::kAddressMask ? Status::OutOfRange : Status::Ok;
@@ -245,13 +249,12 @@ bool read_own_transponder(const cbor::Reader& reader, PeerHealth& health) {
 
 bool read_bravo_status(const cbor::Reader& reader, PeerHealth& health) {
     uint32_t percent = 0, level = 0, rate = 0;
-    bool charging_sent = false, charged_sent = false, power_off_sent = false, levelled = false,
-         rated = false, percented = false;
+    bool rated = false, percented = false;
     if (!take(reader.read_unsigned(link::health_key::kBatteryPercent), percent, percented) ||
-        !take(reader.read_boolean(link::health_key::kCharging), health.charging, charging_sent) ||
-        !take(reader.read_boolean(link::health_key::kCharged), health.charged, charged_sent) ||
-        !take(reader.read_boolean(link::health_key::kPowerOff), health.power_off, power_off_sent) ||
-        !take(reader.read_unsigned(link::health_key::kPowerLevel), level, levelled) ||
+        !take(reader.read_boolean(link::health_key::kCharging), health.charging) ||
+        !take(reader.read_boolean(link::health_key::kCharged), health.charged) ||
+        !take(reader.read_boolean(link::health_key::kPowerOff), health.power_off) ||
+        !take(reader.read_unsigned(link::health_key::kPowerLevel), level) ||
         !take(reader.read_unsigned(link::health_key::kFrameRateHz), rate, rated))
         return false;
     if (percent > 100 || level > static_cast<uint32_t>(power::PowerLevel::Low)) return false;
@@ -330,9 +333,8 @@ Result<PeerClaim> read_peer_claim(ConstByteSpan frame) {
     if (status == Status::Ok) status = read_claim_instant(reader, claim);
     if (status == Status::Ok) status = read_claim_position(reader, claim);
     if (status == Status::Ok) status = read_claim_pressure_and_icao(reader, claim);
-    bool power_off_sent = false;
-    if (status == Status::Ok && !take(reader.read_boolean(link::peer_claim_key::kPowerOff),
-                                      claim.power_off, power_off_sent))
+    if (status == Status::Ok &&
+        !take(reader.read_boolean(link::peer_claim_key::kPowerOff), claim.power_off))
         status = Status::Invalid;
     if (status != Status::Ok) return status;
     return claim;

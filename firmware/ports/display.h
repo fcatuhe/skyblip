@@ -15,16 +15,6 @@ enum class PanelDrive : uint8_t { Standard = 0, Held = 1 };
 
 enum class Backlight : uint8_t { Off = 0, Low = 1, Medium = 2, High = 3 };
 
-constexpr Backlight next_backlight(Backlight level) {
-    switch (level) {
-        case Backlight::Off: return Backlight::Low;
-        case Backlight::Low: return Backlight::Medium;
-        case Backlight::Medium: return Backlight::High;
-        case Backlight::High: return Backlight::Off;
-    }
-    return Backlight::Off;
-}
-
 class Display {
    public:
     virtual ~Display() = default;

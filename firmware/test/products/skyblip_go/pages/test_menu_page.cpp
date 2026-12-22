@@ -71,7 +71,6 @@ TEST_CASE("product: presses on the light row step the front light brightness wit
     REQUIRE(rig.setup() == Status::Ok);
     rig.now_ms = 100;
     REQUIRE(rig.product.screen().backlight() == ports::Backlight::Off);
-    REQUIRE_FALSE(rig.platform.chips().epd.backlight);
     REQUIRE(rig.platform.chips().epd.backlight_permille == 0);
 
     open_menu(rig);
@@ -87,7 +86,6 @@ TEST_CASE("product: presses on the light row step the front light brightness wit
     for (const auto& step : steps) {
         change(rig);
         CHECK(rig.product.screen().backlight() == step.level);
-        CHECK(rig.platform.chips().epd.backlight == (step.permille > 0));
         CHECK(rig.platform.chips().epd.backlight_permille == step.permille);
         CHECK(rig.product.screen().mode() == go::Mode::Menu);
         CHECK(rig.product.screen().menu_focus() == go::MenuRow::Light);

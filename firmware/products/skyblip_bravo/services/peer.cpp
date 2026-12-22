@@ -72,35 +72,29 @@ bool PeerService::answer(uint32_t now_ms) {
     return true;
 }
 
-bool PeerService::take_peer_power_off_request() {
+bool PeerService::take_power_off_request() {
     const bool requested = peer_power_off_requested_;
     peer_power_off_requested_ = false;
     return requested;
 }
 
-void PeerService::request_power_off() {
-    forget_gone();
-    if (!pinned_go_connected()) return;
-    power_off_owed_ = true;
-}
-
 void PeerService::drive_power_off(uint32_t now_ms) {
     if (!power_off_owed_) return;
     forget_gone();
+    if (!pinned_go_connected()) {
+        power_off_owed_ = false;
+        return;
+    }
     const GateChoice choice = gate_.choose(context_.state.own, now_ms);
     const std::optional<comms::UtcSource> source = context_.state.utc_source(now_ms);
     comms::PeerHealth health = build_health(choice, source, now_ms);
+    health.paired = true;
+    health.power_off = true;
+    health.dismissed_announcement = dismissed_told_;
     bool blocked = false;
     for (const Go& go : gos_) {
         if (!go.used || !pairing_.pinned_to(go.address)) continue;
-        health.paired = true;
-        health.power_off = true;
-        health.dismissed_announcement = dismissed_told_;
-        uint8_t frame[comms::kPeerPayloadFloorBytes];
-        const int bytes = comms::write_health(health, frame, sizeof(frame));
-        const Status sent = context_.roles.link.send_to(
-            go.peer, events::Endpoint::Peer, ConstByteSpan(frame, static_cast<size_t>(bytes)));
-        if (sent == Status::WouldBlock) blocked = true;
+        if (send_health_to(go, health) == Status::WouldBlock) blocked = true;
     }
     power_off_owed_ = blocked;
 }
@@ -296,6 +290,13 @@ comms::PeerHealth PeerService::build_health(const GateChoice& choice,
     return health;
 }
 
+Status PeerService::send_health_to(const Go& go, const comms::PeerHealth& health) {
+    uint8_t frame[comms::kPeerPayloadFloorBytes];
+    const int bytes = comms::write_health(health, frame, sizeof(frame));
+    return context_.roles.link.send_to(go.peer, events::Endpoint::Peer,
+                                       ConstByteSpan(frame, static_cast<size_t>(bytes)));
+}
+
 void PeerService::send_health(const GateChoice& choice, std::optional<comms::UtcSource> source,
                               uint32_t now_ms) {
     if (!health_owed_ && now_ms - health_sent_ms_ < kHealthPeriodMs) return;
@@ -307,11 +308,7 @@ void PeerService::send_health(const GateChoice& choice, std::optional<comms::Utc
         health.paired = pairing_.holds(go.address);
         health.dismissed_announcement =
             pairing_.pinned_to(go.address) ? dismissed_told_ : std::nullopt;
-        uint8_t frame[comms::kPeerPayloadFloorBytes];
-        const int bytes = comms::write_health(health, frame, sizeof(frame));
-        const Status sent = context_.roles.link.send_to(
-            go.peer, events::Endpoint::Peer, ConstByteSpan(frame, static_cast<size_t>(bytes)));
-        if (sent == Status::WouldBlock) blocked = true;
+        if (send_health_to(go, health) == Status::WouldBlock) blocked = true;
     }
     health_owed_ = blocked;
     health_sent_ms_ = now_ms;

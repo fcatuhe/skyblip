@@ -31,7 +31,7 @@ class Simulator : public UnitSimulator<Simulator, platform::host::Platform,
 
     const parts::Ssd1681Glass& panel() { return platform_.chips().epd.framebuffer(); }
     bool panel_powered() { return product_.screen().powered(); }
-    bool backlight() { return platform_.chips().epd.backlight; }
+    bool backlight() { return platform_.chips().epd.backlight_permille > 0; }
     uint16_t backlight_permille() { return platform_.chips().epd.backlight_permille; }
     int present_count() { return platform_.chips().epd.present_count; }
     bool panel_refreshing() { return panel_driver().refreshing(); }

@@ -35,7 +35,7 @@ export async function load(options = {}) {
     button: call('simulator_press_button', null, noArgs),
     holdButton: call('simulator_hold_button', null, oneNumber),
     holdPad: call('simulator_hold_pad', null, oneNumber),
-    backlight: call('simulator_set_backlight', null, oneNumber),
+    stepBacklight: call('simulator_step_backlight', null, noArgs),
     power: call('simulator_set_panel_power', null, oneNumber),
 
     setRange: call('simulator_set_range', null, oneNumber),
@@ -75,7 +75,7 @@ export async function load(options = {}) {
     refreshing: call('simulator_panel_refreshing', 'number', noArgs),
     refreshIsFull: call('simulator_panel_refresh_is_full', 'number', noArgs),
     presents: call('simulator_present_count', 'number', noArgs),
-    backlightOn: call('simulator_backlight_on', 'number', noArgs),
+    backlightPermille: call('simulator_backlight_permille', 'number', noArgs),
     powered: call('simulator_panel_powered', 'number', noArgs),
     page: call('simulator_page', 'number', noArgs),
     menuOpen: call('simulator_menu_open', 'number', noArgs),

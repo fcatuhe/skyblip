@@ -299,18 +299,30 @@ TEST_CASE("bravo power: a blocked BLE write during parking retries until the pee
     SUBCASE("Go to Bravo") {
         PairedProducts pair;
         pair.pair_and_store();
-        pair.go.platform.central().writes_to_block = 2;
+        pair.go.platform.central().writes_to_block = 100;
 
         hold_go_button(pair);
+        REQUIRE(pair.go.product.shutdown().phase() == power::ShutdownPhase::Parking);
+        pair.run_for(500);
+        REQUIRE(pair.go.product.shutdown().phase() == power::ShutdownPhase::Parking);
+        CHECK_FALSE(pair.bravo.product.shutdown().going_down());
+
+        pair.go.platform.central().writes_to_block = 0;
         pair.run_for(500);
         CHECK(pair.bravo.product.shutdown().reason() == power::ShutdownReason::PeerPowerOff);
     }
     SUBCASE("Bravo to Go") {
         PairedProducts pair;
         pair.pair_and_store();
-        pair.bravo.platform.link().force_status(Status::WouldBlock, true);
+        pair.bravo.platform.link().force_status(Status::WouldBlock, false);
 
         hold_bravo_button(pair);
+        REQUIRE(pair.bravo.product.shutdown().phase() == power::ShutdownPhase::Parking);
+        pair.run_for(500);
+        REQUIRE(pair.bravo.product.shutdown().phase() == power::ShutdownPhase::Parking);
+        CHECK_FALSE(pair.go.product.shutdown().going_down());
+
+        pair.bravo.platform.link().force_status(Status::Ok);
         pair.run_for(500);
         CHECK(pair.go.product.shutdown().reason() == power::ShutdownReason::PeerPowerOff);
     }

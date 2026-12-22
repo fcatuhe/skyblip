@@ -184,12 +184,11 @@ TEST_CASE("product: the front light goes out after the park frame, not before it
 
     rig.product.screen().set_power(false);
     rig.run(1000, 2000);
-    CHECK(rig.platform.chips().epd.backlight);
+    CHECK(rig.platform.chips().epd.backlight_permille > 0);
     CHECK(rig.platform.chips().epd.powered);
 
     rig.run(2000, 8000);
     CHECK_FALSE(rig.platform.chips().epd.powered);
-    CHECK_FALSE(rig.platform.chips().epd.backlight);
     CHECK(rig.platform.chips().epd.backlight_permille == 0);
 }
 
@@ -199,7 +198,7 @@ TEST_CASE("product: a flat cell takes the front light down with the panel") {
     rig.now_ms = 100;
     open_menu(rig);
     change(rig);
-    REQUIRE(rig.platform.chips().epd.backlight);
+    REQUIRE(rig.platform.chips().epd.backlight_permille > 0);
 
     rig.platform.battery().divider_mv = 3100;
     rig.run(rig.now_ms, rig.now_ms + 20000);
@@ -207,7 +206,6 @@ TEST_CASE("product: a flat cell takes the front light down with the panel") {
     CHECK(rig.product.ready_to_power_off());
     CHECK(reads_in(rig.platform.chips().epd.framebuffer(), "BATTERY EMPTY", 10, 130, 190, 199, 2));
     CHECK_FALSE(rig.platform.chips().epd.powered);
-    CHECK_FALSE(rig.platform.chips().epd.backlight);
     CHECK(rig.platform.chips().epd.backlight_permille == 0);
     CHECK(rig.product.screen().backlight() == ports::Backlight::Off);
 }
@@ -218,7 +216,7 @@ TEST_CASE("product: a park with no frame to push still puts the front light out"
     rig.now_ms = 100;
     open_menu(rig);
     change(rig);
-    REQUIRE(rig.platform.chips().epd.backlight);
+    REQUIRE(rig.platform.chips().epd.backlight_permille > 0);
 
     rig.platform.system_power().supply_warning = true;
     rig.platform.battery().divider_mv = 3100;
@@ -229,7 +227,7 @@ TEST_CASE("product: a park with no frame to push still puts the front light out"
     CHECK_FALSE(
         reads_in(rig.platform.chips().epd.framebuffer(), "BATTERY EMPTY", 0, 0, 200, 199, 2));
     CHECK_FALSE(rig.platform.chips().epd.powered);
-    CHECK_FALSE(rig.platform.chips().epd.backlight);
+    CHECK(rig.platform.chips().epd.backlight_permille == 0);
 }
 
 TEST_CASE("product: the backlight starts off") {
@@ -237,7 +235,6 @@ TEST_CASE("product: the backlight starts off") {
     REQUIRE(rig.setup() == Status::Ok);
     rig.run(0, 1000);
     CHECK(rig.product.screen().backlight() == ports::Backlight::Off);
-    CHECK_FALSE(rig.platform.chips().epd.backlight);
     CHECK(rig.platform.chips().epd.backlight_permille == 0);
 }
 

@@ -131,10 +131,7 @@ export default class extends Controller {
   }
 
   toggleBacklight() {
-    if (!this.sim) return
-    const duty = this.sim.backlightOn()
-    const next = duty === 0 ? 1 : duty < 6 ? 2 : duty < 20 ? 3 : 0
-    this.sim.backlight(next)
+    this.sim?.stepBacklight()
   }
 
   togglePower() {
@@ -303,7 +300,7 @@ export default class extends Controller {
     const refresh = sim.refreshing() ? (sim.refreshIsFull() ? 2 : 1) : 0
     const glass = this.glassTarget.classList
     glass.toggle("off", !sim.powered())
-    const backlight = sim.backlightOn()
+    const backlight = sim.backlightPermille()
     glass.toggle("bl", backlight > 0)
     glass.toggle("refreshing", refresh > 0)
     glass.toggle("full", refresh === 2)
