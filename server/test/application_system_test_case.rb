@@ -1,8 +1,38 @@
 require "test_helper"
 require "capybara/cuprite"
+require "puma/log_writer"
 
 require_relative "test_helpers/briefing_test_helper"
 require_relative "test_helpers/admin_system_test_helper"
+
+module PumaErrorBacktrace
+  BACKTRACE_LINES = 30
+
+  def unknown_error(error, req = nil, text = "Unknown error")
+    super
+    if (lines = error.backtrace&.first(BACKTRACE_LINES))
+      @error_logger.ioerr.write("#{lines.join("\n")}\n")
+      @error_logger.ioerr.flush
+    end
+  rescue IOError, SystemCallError
+    nil
+  end
+end
+
+Puma::LogWriter.prepend(PumaErrorBacktrace)
+
+Signal.trap("USR1") do
+  output = +""
+  output << "=== SIGUSR1 PID=#{Process.pid} ===\n"
+  Thread.list.each do |thread|
+    output << "--- #{thread.inspect} (#{thread.status}) ---\n"
+    output << "#{(thread.backtrace || []).first(30).join("\n")}\n"
+  end
+  $stderr.write(output)
+  $stderr.flush
+rescue IOError, SystemCallError
+  nil
+end
 
 module WarmHttpCacheCupriteReset
   CLEAR_STORAGE_TYPES = "cookies,local_storage,indexeddb,service_workers,cache_storage"
@@ -33,7 +63,11 @@ module WarmHttpCacheCupriteReset
       fresh = context.create_target
       context.instance_variable_set(:@default_target, fresh)
       old_targets.each do |target|
-        target_browser.command("Target.closeTarget", targetId: target.id) unless target.id == fresh.id
+        next if target.id == fresh.id
+
+        context.close_target(target.id)
+      rescue Ferrum::NoSuchTargetError
+        nil
       end
     end
 end
