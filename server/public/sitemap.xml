@@ -41,7 +41,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/blog</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -309,6 +309,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/blog/supported-devices</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/supported-devices"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/appareils-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kompatible-geraete"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/dispositivi-compatibili"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dispositivos-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/kompatibla-enheter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/compatibele-apparaten"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/zgodne-urzadzenia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/supported-devices"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/blog/two-boxes-and-ble</loc>
     <lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/two-boxes-and-ble"/>
@@ -479,7 +492,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -632,6 +645,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/kabelmodus"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryb-kablowy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/cable-mode"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/kompatible-geraete</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/supported-devices"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/appareils-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kompatible-geraete"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/dispositivi-compatibili"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dispositivos-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/kompatibla-enheter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/compatibele-apparaten"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/zgodne-urzadzenia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/supported-devices"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/mit-und-codepruefung</loc>
@@ -1204,7 +1230,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -1292,6 +1318,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/navigatie-apps-koppelen"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/laczenie-aplikacji-nawigacyjnych"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/connecting-nav-apps"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/dispositivos-compatibles</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/supported-devices"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/appareils-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kompatible-geraete"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/dispositivi-compatibili"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dispositivos-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/kompatibla-enheter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/compatibele-apparaten"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/zgodne-urzadzenia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/supported-devices"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/dos-cajas-y-bluetooth</loc>
@@ -1874,7 +1913,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -1936,6 +1975,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/hoogtereferenties"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/odniesienia-wysokosci"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/altitude-references"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/appareils-compatibles</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/supported-devices"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/appareils-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kompatible-geraete"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/dispositivi-compatibili"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dispositivos-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/kompatibla-enheter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/compatibele-apparaten"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/zgodne-urzadzenia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/supported-devices"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/connecter-application-navigation</loc>
@@ -2609,7 +2661,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -2697,6 +2749,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/navigatie-apps-koppelen"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/laczenie-aplikacji-nawigacyjnych"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/connecting-nav-apps"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/dispositivi-compatibili</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/supported-devices"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/appareils-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kompatible-geraete"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/dispositivi-compatibili"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dispositivos-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/kompatibla-enheter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/compatibele-apparaten"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/zgodne-urzadzenia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/supported-devices"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/due-dispositivi-e-bluetooth</loc>
@@ -3291,7 +3356,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/nl/blog</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -3392,6 +3457,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/clubvloot"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/flota-aeroklubu"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/club-fleet"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/nl/blog/compatibele-apparaten</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/supported-devices"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/appareils-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kompatible-geraete"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/dispositivi-compatibili"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dispositivos-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/kompatibla-enheter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/compatibele-apparaten"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/zgodne-urzadzenia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/supported-devices"/>
   </url>
   <url>
     <loc>https://skyblip.eu/nl/blog/eigen-vliegtuig</loc>
@@ -3976,7 +4054,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/pl/blog</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -4268,6 +4346,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/eigen-vliegtuig"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/wlasny-samolot"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/own-aircraft"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/blog/zgodne-urzadzenia</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/supported-devices"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/appareils-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kompatible-geraete"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/dispositivi-compatibili"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dispositivos-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/kompatibla-enheter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/compatibele-apparaten"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/zgodne-urzadzenia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/supported-devices"/>
   </url>
   <url>
     <loc>https://skyblip.eu/pl/blog/ziemia-powietrze</loc>
@@ -4700,7 +4791,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/sv/blog</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -4879,6 +4970,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/clubvloot"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/flota-aeroklubu"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/club-fleet"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/blog/kompatibla-enheter</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/supported-devices"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/appareils-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/kompatible-geraete"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/dispositivi-compatibili"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/dispositivos-compatibles"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/kompatibla-enheter"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/compatibele-apparaten"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/zgodne-urzadzenia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/supported-devices"/>
   </url>
   <url>
     <loc>https://skyblip.eu/sv/blog/mark-till-luft</loc>
