@@ -308,7 +308,7 @@ test('a connect whose service discovery fails tags the stage and closes the half
   };
   await assert.rejects(
     connect({ device, onReply: () => {}, onClose: () => {} }),
-    error => error.name === 'NetworkError' && error.stage === 'config_service',
+    error => error.name === 'NetworkError' && error.stage === 'config',
   );
   assert.equal(fake.connected, false);
 });
@@ -361,7 +361,7 @@ test('a stalled startNotifications times out with the exact stage, disconnects t
 
   await assert.rejects(
     connect({ device, onReply: () => {}, onClose: () => {}, timeoutMs: 20 }),
-    error => error.name === 'TimeoutError' && error.stage === 'config_notify',
+    error => error.name === 'TimeoutError' && error.stage === 'config',
   );
   assert.equal(fake.connected, false);
 
@@ -385,6 +385,30 @@ test('a stalled gatt.connect times out and disconnects if it resolves late', asy
   await finish();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(fake.connected, false);
+});
+
+test('a timed-out endpoint opener on a shared link does not add an orphan listener when it settles late', async () => {
+  const fake = new FakeSkyblip();
+  const device = fake.device();
+  const first = await connect({ device, onReply: () => {}, onClose: () => {} });
+  const realStart = fake.log.startNotifications.bind(fake.log);
+  let release;
+  fake.log.startNotifications = () => new Promise(resolve => (release = () => realStart().then(resolve)));
+
+  await assert.rejects(
+    connect({ device, onReply: () => {}, onLog: () => {}, onClose: () => {}, timeoutMs: 20 }),
+    error => error.name === 'TimeoutError' && error.stage === 'log',
+  );
+  await release();
+  await new Promise(resolve => setImmediate(resolve));
+
+  fake.log.startNotifications = realStart;
+  const frames = [];
+  const second = await connect({ device, onReply: () => {}, onLog: frame => frames.push(frame), onClose: () => {} });
+  fake.log.notify(encodeFrame({ command: 'log', sessions: 0 }));
+  assert.equal(frames.length, 1);
+  second.release();
+  first.release();
 });
 
 test('opening a second endpoint while writes are in flight serializes through the link queue', async () => {

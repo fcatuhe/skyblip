@@ -71,13 +71,17 @@ export function reassembleLines(onLine) {
   return event => feed(bytesOf(event));
 }
 
-async function startNotifications(chr, { stage, reset, timeoutMs }) {
-  if (reset) await timed(`${stage}_stop`, timeoutMs, () => chr.stopNotifications());
-  await timed(`${stage}_notify`, timeoutMs, () => chr.startNotifications());
+async function startNotifications(chr, reset, signal) {
+  if (reset) {
+    await chr.stopNotifications();
+    if (signal?.aborted) return false;
+  }
+  await chr.startNotifications();
+  return !signal?.aborted;
 }
 
-async function subscribe(chr, listener, options) {
-  await startNotifications(chr, options);
+async function subscribe(chr, listener, reset, signal) {
+  if (!(await startNotifications(chr, reset, signal))) return null;
   chr.addEventListener('characteristicvaluechanged', listener);
   return async () => {
     chr.removeEventListener('characteristicvaluechanged', listener);
@@ -85,25 +89,30 @@ async function subscribe(chr, listener, options) {
   };
 }
 
-async function openStream(server, onLine, { reset, timeoutMs }) {
-  const nus = await timed('stream_service', timeoutMs, () => serviceOrNull(server, UUID.nus));
+async function openStream(server, onLine, reset, signal) {
+  const nus = await serviceOrNull(server, UUID.nus);
+  if (signal?.aborted) return null;
   if (nus) {
-    const tx = await timed('stream_char', timeoutMs, () => nus.getCharacteristic(UUID.nusTx));
-    const stop = await subscribe(tx, reassembleLines(onLine), { stage: 'stream', reset, timeoutMs });
-    const rx = await timed('stream_char', timeoutMs, () => nus.getCharacteristic(UUID.nusRx));
-    return { write: rx, transport: 'Nordic UART', stop };
+    const tx = await nus.getCharacteristic(UUID.nusTx);
+    if (signal?.aborted) return null;
+    const rx = await nus.getCharacteristic(UUID.nusRx);
+    if (signal?.aborted) return null;
+    const stop = await subscribe(tx, reassembleLines(onLine), reset, signal);
+    return stop ? { write: rx, transport: 'Nordic UART', stop } : null;
   }
-  const hm10 = await timed('stream_service', timeoutMs, () => serviceOrNull(server, UUID.hm10));
-  if (!hm10) return null;
-  const chr = await timed('stream_char', timeoutMs, () => hm10.getCharacteristic(UUID.hm10Chr));
-  const stop = await subscribe(chr, reassembleLines(onLine), { stage: 'stream', reset, timeoutMs });
-  return { write: chr, transport: 'HM-10', stop };
+  const hm10 = await serviceOrNull(server, UUID.hm10);
+  if (!hm10 || signal?.aborted) return null;
+  const chr = await hm10.getCharacteristic(UUID.hm10Chr);
+  if (signal?.aborted) return null;
+  const stop = await subscribe(chr, reassembleLines(onLine), reset, signal);
+  return stop ? { write: chr, transport: 'HM-10', stop } : null;
 }
 
-async function openFrames(server, uuid, onFrame, { stage, reset, timeoutMs }) {
-  const svc = await timed(`${stage}_service`, timeoutMs, () => serviceOrNull(server, UUID.skyblip));
-  if (!svc) return null;
-  const chr = await timed(`${stage}_char`, timeoutMs, () => svc.getCharacteristic(uuid));
+async function openFrames(server, uuid, onFrame, reset, signal) {
+  const svc = await serviceOrNull(server, UUID.skyblip);
+  if (!svc || signal?.aborted) return null;
+  const chr = await svc.getCharacteristic(uuid);
+  if (signal?.aborted) return null;
   const stop = await subscribe(chr, event => {
     const bytes = bytesOf(event);
     let frame;
@@ -113,18 +122,18 @@ async function openFrames(server, uuid, onFrame, { stage, reset, timeoutMs }) {
       return onFrame(null, bytes, error);
     }
     onFrame(frame, bytes);
-  }, { stage, reset, timeoutMs });
-  return { chr, stop };
+  }, reset, signal);
+  return stop ? { chr, stop } : null;
 }
 
-const openConfig = (server, onReply, options) => openFrames(server, UUID.config, onReply, { stage: 'config', ...options });
-const openLog = (server, onLog, options) => openFrames(server, UUID.log, onLog, { stage: 'log', ...options });
+const openConfig = (server, onReply, reset, signal) => openFrames(server, UUID.config, onReply, reset, signal);
+const openLog = (server, onLog, reset, signal) => openFrames(server, UUID.log, onLog, reset, signal);
 
-async function openSmp(server, onSmp, { reset, timeoutMs }) {
-  const svc = await timed('smp_service', timeoutMs, () => serviceOrNull(server, UUID.smp));
-  if (!svc) return null;
-  const chr = await timed('smp_char', timeoutMs, () => svc.getCharacteristic(UUID.smpChr));
-  await startNotifications(chr, { stage: 'smp', reset, timeoutMs });
+async function openSmp(server, onSmp, reset, signal) {
+  const svc = await serviceOrNull(server, UUID.smp);
+  if (!svc || signal?.aborted) return null;
+  const chr = await svc.getCharacteristic(UUID.smpChr);
+  if (signal?.aborted || !(await startNotifications(chr, reset, signal))) return null;
   chr.addEventListener('characteristicvaluechanged', event => onSmp(bytesOf(event)));
   return chr;
 }
@@ -177,19 +186,20 @@ function stageError(stage, error) {
 
 function timed(stage, ms, work) {
   let timer;
+  const controller = new AbortController();
   const deadline = new Promise((_, reject) => {
     timer = setTimeout(() => {
+      controller.abort();
       const error = new Error(`Bluetooth timed out during ${stage}.`);
       error.name = 'TimeoutError';
       reject(stageError(stage, error));
     }, ms);
   });
-  return Promise.race([
-    Promise.resolve().then(work).catch(error => {
-      throw stageError(stage, error);
-    }),
-    deadline,
-  ]).finally(() => clearTimeout(timer));
+  const attempt = Promise.resolve().then(() => work(controller.signal)).catch(error => {
+    throw stageError(stage, error);
+  });
+  attempt.catch(settled);
+  return Promise.race([attempt, deadline]).finally(() => clearTimeout(timer));
 }
 
 async function openLink(device, forget, timeoutMs) {
@@ -230,10 +240,10 @@ const HEARD = {
 };
 
 function open(link, endpoint, opener, { queued = true, timeoutMs = CONNECT_TIMEOUT_MS } = {}) {
-  const run = () => opener(link.server, (...args) => {
+  const run = () => timed(endpoint, timeoutMs, signal => opener(link.server, (...args) => {
     overheard(link, { endpoint, direction: 'in', ...HEARD[endpoint](...args) });
     for (const client of link.clients) client[CALLBACKS[endpoint]]?.(...args);
-  }, { reset: link.reset, timeoutMs });
+  }, link.reset, signal));
   link[endpoint] ??= (queued ? link.exclusive(run) : run()).then(opened => {
     if (opened) link.notified = true;
     return opened;
