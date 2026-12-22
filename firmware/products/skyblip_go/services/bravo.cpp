@@ -194,15 +194,10 @@ bool BravoService::take_asking_notice() {
     return asking;
 }
 
-bool BravoService::take_peer_power_off_request() {
+bool BravoService::take_power_off_request() {
     const bool requested = peer_power_off_requested_;
     peer_power_off_requested_ = false;
     return requested;
-}
-
-void BravoService::request_power_off() {
-    if (!paired(settings_) || leaving_ || step_ != BravoStep::Idle || !up_) return;
-    power_off_owed_ = true;
 }
 
 void BravoService::drive_power_off(uint32_t now_ms) {

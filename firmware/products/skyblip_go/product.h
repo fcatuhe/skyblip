@@ -259,7 +259,7 @@ class Product {
 
     void settle_glass(uint32_t now_ms) { screen_.settle_park(now_ms); }
     bool glass_parking() const { return screen_.parking(); }
-    bool take_peer_power_off() { return bravo_.take_peer_power_off_request(); }
+    bool take_peer_power_off() { return bravo_.take_power_off_request(); }
     void request_peer_power_off() { bravo_.request_power_off(); }
     void drive_peer_power_off(uint32_t now_ms) { bravo_.drive_power_off(now_ms); }
 

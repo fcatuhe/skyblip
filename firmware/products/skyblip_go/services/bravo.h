@@ -78,8 +78,8 @@ class BravoService : public runtime::Service {
     uint32_t health_heard_ms() const { return health_heard_ms_; }
     bool take_forgotten_notice();
     bool take_asking_notice();
-    bool take_peer_power_off_request();
-    void request_power_off();
+    bool take_power_off_request();
+    void request_power_off() { power_off_owed_ = true; }
     void drive_power_off(uint32_t now_ms);
     bool asking_again() const { return asking_again_; }
 

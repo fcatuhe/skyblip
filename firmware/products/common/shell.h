@@ -89,11 +89,8 @@ class Shell {
         if (product_.power_.cutoff()) shutdown_.request(power::ShutdownReason::LowBattery, now_ms);
         watch_cable(now_ms);
         take_confirmed(now_ms);
-        const bool peer_off_allowed =
-            product_.state_.flight.confirmed_state != flight::FlightState::Airborne &&
-            !product_.config_link_.config().updating();
-        if (product_.take_peer_power_off() && peer_off_allowed)
-            shutdown_.request(power::ShutdownReason::PeerPowerOff, now_ms);
+        const bool peer_off = product_.take_peer_power_off();
+        if (peer_off && !kept_on()) shutdown_.request(power::ShutdownReason::PeerPowerOff, now_ms);
         return true;
     }
 
@@ -185,10 +182,7 @@ class Shell {
             cable_.drop_hold();
             return;
         }
-        const bool kept_on =
-            product_.state_.flight.confirmed_state == flight::FlightState::Airborne ||
-            product_.config_link_.config().updating();
-        if (cable_.gone(now_ms, product_.state_.power.battery.external_power, kept_on))
+        if (cable_.gone(now_ms, product_.state_.power.battery.external_power, kept_on()))
             shutdown_.request(power::ShutdownReason::CableGone, now_ms);
         off_in_ms = cable_.off_in_ms(now_ms);
     }
@@ -231,8 +225,7 @@ class Shell {
         if (phase != power::ShutdownPhase::Parking) return;
         if (power::ends_switched_off(shutdown_.reason(), recovery_powers_off()))
             product_.platform_.system_power().set_underway(power::Underway::SwitchingOff);
-        if (power::asks_peer_to_power_off(shutdown_.reason()) &&
-            product_.state_.flight.confirmed_state != flight::FlightState::Airborne)
+        if (power::asks_peer_to_power_off(shutdown_.reason()) && !airborne())
             product_.request_peer_power_off();
         product_.roles_.dfu.publish_upload_allowed(false);
         product_.park_radio();
@@ -257,6 +250,10 @@ class Shell {
         if (!product_.alarm_.signing()) park_outputs(now_ms);
     }
 
+    bool airborne() const {
+        return product_.state_.flight.confirmed_state == flight::FlightState::Airborne;
+    }
+    bool kept_on() const { return airborne() || product_.config_link_.config().updating(); }
     bool installing() const { return shutdown_.reason() == power::ShutdownReason::Install; }
     bool recovering() const { return shutdown_.reason() == power::ShutdownReason::Recovery; }
 

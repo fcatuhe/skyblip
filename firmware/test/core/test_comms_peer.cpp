@@ -565,31 +565,33 @@ TEST_CASE("peer frames: a health frame with a charge past 100 or an unknown leve
 }
 
 TEST_CASE("peer frames: power_off round-trips on both peer_claim and health, and defaults false") {
-    comms::PeerClaim claim{};
-    claim.boot_epoch = 7;
-    claim.paired = true;
-    claim.power_off = true;
-    uint8_t claim_bytes[comms::kPeerClaimWidestBytes];
-    const int claim_len = comms::write_peer_claim(claim, claim_bytes, sizeof(claim_bytes));
-    REQUIRE(claim_len > 0);
-    const Result<comms::PeerClaim> claim_read =
-        comms::read_peer_claim(ConstByteSpan(claim_bytes, static_cast<size_t>(claim_len)));
-    REQUIRE(claim_read.ok());
-    CHECK(claim_read.value().power_off);
+    for (const bool power_off : {false, true}) {
+        comms::PeerClaim claim{};
+        claim.boot_epoch = 7;
+        claim.paired = true;
+        claim.power_off = power_off;
+        uint8_t claim_bytes[comms::kPeerClaimWidestBytes];
+        const int claim_len = comms::write_peer_claim(claim, claim_bytes, sizeof(claim_bytes));
+        REQUIRE(claim_len > 0);
+        const Result<comms::PeerClaim> claim_read =
+            comms::read_peer_claim(ConstByteSpan(claim_bytes, static_cast<size_t>(claim_len)));
+        REQUIRE(claim_read.ok());
+        CHECK(claim_read.value().power_off == power_off);
 
-    comms::PeerHealth health{};
-    health.boot_epoch = 9;
-    health.listening = true;
-    health.utc_valid = true;
-    health.paired = true;
-    health.power_off = true;
-    uint8_t health_bytes[comms::kPeerPayloadFloorBytes];
-    const int health_len = comms::write_health(health, health_bytes, sizeof(health_bytes));
-    REQUIRE(health_len > 0);
-    const Result<comms::PeerHealth> health_read =
-        comms::read_health(ConstByteSpan(health_bytes, static_cast<size_t>(health_len)));
-    REQUIRE(health_read.ok());
-    CHECK(health_read.value().power_off);
+        comms::PeerHealth health{};
+        health.boot_epoch = 9;
+        health.listening = true;
+        health.utc_valid = true;
+        health.paired = true;
+        health.power_off = power_off;
+        uint8_t health_bytes[comms::kPeerPayloadFloorBytes];
+        const int health_len = comms::write_health(health, health_bytes, sizeof(health_bytes));
+        REQUIRE(health_len > 0);
+        const Result<comms::PeerHealth> health_read =
+            comms::read_health(ConstByteSpan(health_bytes, static_cast<size_t>(health_len)));
+        REQUIRE(health_read.ok());
+        CHECK(health_read.value().power_off == power_off);
+    }
 
     uint8_t bad_claim[64];
     cbor::Writer bad_writer(bad_claim, sizeof(bad_claim));
@@ -605,4 +607,20 @@ TEST_CASE("peer frames: power_off round-trips on both peer_claim and health, and
     REQUIRE(bad_len > 0);
     CHECK(comms::read_peer_claim(ConstByteSpan(bad_claim, static_cast<size_t>(bad_len))).status() ==
           Status::Invalid);
+
+    uint8_t bad_health[64];
+    cbor::Writer bad_health_writer(bad_health, sizeof(bad_health));
+    bad_health_writer.add_code(link::kCommandKey, link::Command::Health);
+    bad_health_writer.add_unsigned(link::health_key::kProtocolVersion, comms::kPeerProtocolVersion);
+    bad_health_writer.add_unsigned(link::health_key::kBootEpoch, 9);
+    bad_health_writer.add_boolean(link::health_key::kListening, true);
+    bad_health_writer.add_boolean(link::health_key::kUtcValid, true);
+    bad_health_writer.add_boolean(link::health_key::kAircraftAddressSet, false);
+    bad_health_writer.add_code(link::health_key::kExportReference, comms::ExportReference::Own);
+    bad_health_writer.add_boolean(link::health_key::kPaired, true);
+    bad_health_writer.add_unsigned(link::health_key::kPowerOff, 1);
+    const int bad_health_len = bad_health_writer.finish();
+    REQUIRE(bad_health_len > 0);
+    CHECK(comms::read_health(ConstByteSpan(bad_health, static_cast<size_t>(bad_health_len)))
+              .status() == Status::Invalid);
 }
