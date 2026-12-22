@@ -344,10 +344,54 @@ test('a fresh connect starts notifications without stopping them first, and a re
 
     globalThis.navigator = { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) Chrome/159.0.0.0 Mobile' };
     calls.length = 0;
-    const third = await connect({ device, onReply: () => {}, onClose: () => {} });
+    const third = await connect({ device, onReply: () => {}, onClose: () => {}, reconnectCooldownMs: 0 });
     assert.deepEqual(calls, ['start']);
     fake.drop();
     third.release();
+  } finally {
+    globalThis.navigator = original;
+  }
+});
+
+test('reconnecting on Android waits out the ACL idle cooldown, even across a fresh handle with the same id', async () => {
+  const original = globalThis.navigator;
+  try {
+    globalThis.navigator = { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) Chrome/159.0.0.0 Mobile' };
+    const firstFake = new FakeSkyblip();
+    const firstDevice = Object.assign(firstFake.device(), { id: 'android-cooldown-unit' });
+    const first = await connect({ device: firstDevice, onReply: () => {}, onClose: () => {}, reconnectCooldownMs: 40 });
+    const disconnectedAt = Date.now();
+    first.disconnect();
+
+    const secondFake = new FakeSkyblip();
+    const secondDevice = Object.assign(secondFake.device(), { id: 'android-cooldown-unit' });
+    let connectedAt = 0;
+    const realConnect = secondDevice.gatt.connect;
+    secondDevice.gatt.connect = async () => {
+      connectedAt = Date.now();
+      return realConnect();
+    };
+    const second = await connect({ device: secondDevice, onReply: () => {}, onClose: () => {}, reconnectCooldownMs: 40 });
+    assert.ok(connectedAt - disconnectedAt >= 30, `expected cooldown wait, got ${connectedAt - disconnectedAt} ms`);
+    second.disconnect();
+  } finally {
+    globalThis.navigator = original;
+  }
+});
+
+test('reconnecting off Android does not wait for the Android ACL cooldown', async () => {
+  const original = globalThis.navigator;
+  try {
+    globalThis.navigator = { userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/159.0.0.0' };
+    const fake = new FakeSkyblip();
+    const device = Object.assign(fake.device(), { id: 'linux-no-cooldown-unit' });
+    const first = await connect({ device, onReply: () => {}, onClose: () => {}, reconnectCooldownMs: 500 });
+    const disconnectedAt = Date.now();
+    first.disconnect();
+
+    const second = await connect({ device, onReply: () => {}, onClose: () => {}, reconnectCooldownMs: 500 });
+    assert.ok(Date.now() - disconnectedAt < 250);
+    second.disconnect();
   } finally {
     globalThis.navigator = original;
   }

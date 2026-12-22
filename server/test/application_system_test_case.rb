@@ -100,7 +100,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     bootDelayMs: 0,
     identifyWithinMs: 100,
     readEveryMs: 40,
-    recheckMs: 100
+    recheckMs: 100,
+    androidReconnectCooldownMs: 0
   }.freeze
 
   PAGE_PRELUDE = <<~JS.freeze
