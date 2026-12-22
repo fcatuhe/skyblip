@@ -2,6 +2,7 @@
 
 #include "hardware/platform/zephyr/link.h"
 
+#include <zephyr/bluetooth/att.h>
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/gatt.h>
@@ -32,10 +33,19 @@ using skyblip::events::MtuRequest;
 namespace {
 
 constexpr uint16_t kNotifyHeaderBytes = 3;
+constexpr int64_t kMtuRequestDelayMs = 600;
 
 struct bt_conn* g_connections[CONFIG_BT_MAX_CONN] = {};
 static_assert(CONFIG_BT_MAX_CONN == static_cast<int>(comms::LinkSessions::kMaxSessions),
               "the controller admits more phones than core will serve, or fewer than it reserves");
+
+struct MtuSlot {
+    struct k_work_delayable work;
+    struct bt_gatt_exchange_params exchange;
+    size_t index;
+    int64_t earliest_ms;
+};
+MtuSlot g_mtu[CONFIG_BT_MAX_CONN] = {};
 
 atomic_t g_in_flight[CONFIG_BT_MAX_CONN];
 
@@ -81,24 +91,36 @@ void forward_events() {
 
 void note_mtu_request(struct bt_conn* connection, MtuRequest outcome, uint8_t error) {
     k_spinlock_key_t key = k_spin_lock(&g_lock);
-    g_sessions.mtu_requested(session_of(connection), outcome, error);
+    if (g_connections[bt_conn_index(connection)] == connection)
+        g_sessions.mtu_requested(session_of(connection), outcome, error);
     k_spin_unlock(&g_lock, key);
 }
 
 void mtu_exchanged(struct bt_conn* connection, uint8_t error, struct bt_gatt_exchange_params*) {
-    if (g_connections[bt_conn_index(connection)] != connection) return;
     note_mtu_request(connection, error == 0 ? MtuRequest::Exchanged : MtuRequest::Refused, error);
 }
 
-struct bt_gatt_exchange_params g_mtu_exchange = {.func = mtu_exchanged};
-
-void request_mtu(struct bt_conn* connection) {
+void request_mtu(struct bt_conn* connection, struct bt_gatt_exchange_params* params) {
     note_mtu_request(connection, MtuRequest::Pending, 0);
-    const int error = bt_gatt_exchange_mtu(connection, &g_mtu_exchange);
+    const int error = bt_gatt_exchange_mtu(connection, params);
     if (error == -EALREADY)
         note_mtu_request(connection, MtuRequest::AlreadyExchanged, 0);
     else if (error != 0)
         note_mtu_request(connection, MtuRequest::Unsent, static_cast<uint8_t>(-error));
+}
+
+void request_mtu_work(struct k_work* work) {
+    MtuSlot* slot = CONTAINER_OF(k_work_delayable_from_work(work), MtuSlot, work);
+    if (k_work_delayable_remaining_get(&slot->work) != 0) return;
+    k_spinlock_key_t key = k_spin_lock(&g_lock);
+    struct bt_conn* connection = nullptr;
+    if (g_connections[slot->index] != nullptr && k_uptime_get() >= slot->earliest_ms)
+        connection = bt_conn_ref(g_connections[slot->index]);
+    k_spin_unlock(&g_lock, key);
+    if (connection == nullptr) return;
+    if (bt_gatt_get_mtu(connection) <= BT_ATT_DEFAULT_LE_MTU)
+        request_mtu(connection, &slot->exchange);
+    bt_conn_unref(connection);
 }
 
 void connected(struct bt_conn* connection, uint8_t error) {
@@ -109,7 +131,10 @@ void connected(struct bt_conn* connection, uint8_t error) {
     const bool admitted =
         g_sessions.connected(session_of(connection), payload_from_mtu(bt_gatt_get_mtu(connection)),
                              address_of(bt_conn_get_dst(connection)));
-    if (admitted) g_connections[index] = bt_conn_ref(connection);
+    if (admitted) {
+        g_connections[index] = bt_conn_ref(connection);
+        g_mtu[index].earliest_ms = k_uptime_get() + kMtuRequestDelayMs / 2;
+    }
     forward_events();
     k_spin_unlock(&g_lock, key);
     g_loop_wake.wake();
@@ -117,17 +142,22 @@ void connected(struct bt_conn* connection, uint8_t error) {
         (void)bt_conn_disconnect(connection, BT_HCI_ERR_REMOTE_LOW_RESOURCES);
         return;
     }
-    request_mtu(connection);
+    if (bt_gatt_get_mtu(connection) <= BT_ATT_DEFAULT_LE_MTU)
+        k_work_reschedule(&g_mtu[index].work, K_MSEC(kMtuRequestDelayMs));
     resume_advertising();
 }
 void disconnected(struct bt_conn* connection, uint8_t reason) {
     const uint8_t index = bt_conn_index(connection);
-    if (g_connections[index] != connection) return;
     k_spinlock_key_t key = k_spin_lock(&g_lock);
+    if (g_connections[index] != connection) {
+        k_spin_unlock(&g_lock, key);
+        return;
+    }
     g_connections[index] = nullptr;
     g_sessions.disconnected(session_of(connection), reason);
     forward_events();
     k_spin_unlock(&g_lock, key);
+    (void)k_work_cancel_delayable(&g_mtu[index].work);
     g_loop_wake.wake();
     bt_conn_unref(connection);
 }
@@ -136,11 +166,16 @@ BT_CONN_CB_DEFINE(connection_callbacks) = {
     .connected = connected, .disconnected = disconnected, .recycled = recycled};
 
 void mtu_updated(struct bt_conn* connection, uint16_t tx, uint16_t) {
-    if (g_connections[bt_conn_index(connection)] != connection) return;
+    const uint8_t index = bt_conn_index(connection);
     k_spinlock_key_t key = k_spin_lock(&g_lock);
+    if (g_connections[index] != connection) {
+        k_spin_unlock(&g_lock, key);
+        return;
+    }
     g_sessions.payload_changed(session_of(connection), payload_from_mtu(tx));
     forward_events();
     k_spin_unlock(&g_lock, key);
+    if (tx > BT_ATT_DEFAULT_LE_MTU) (void)k_work_cancel_delayable(&g_mtu[index].work);
     g_loop_wake.wake();
 }
 struct bt_gatt_cb gatt_callbacks = {.att_mtu_updated = mtu_updated};
@@ -148,6 +183,11 @@ struct bt_gatt_cb gatt_callbacks = {.att_mtu_updated = mtu_updated};
 }
 
 Status Link::begin() {
+    for (size_t i = 0; i < ARRAY_SIZE(g_mtu); i++) {
+        g_mtu[i].index = i;
+        g_mtu[i].exchange.func = mtu_exchanged;
+        k_work_init_delayable(&g_mtu[i].work, request_mtu_work);
+    }
     if (bt_enable(nullptr) != 0) return Status::Down;
     bt_gatt_cb_register(&gatt_callbacks);
     return Status::Ok;
