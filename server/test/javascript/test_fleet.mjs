@@ -250,11 +250,11 @@ test('a device whose services the browser cannot read says it did not answer, no
   assert.deepEqual(unit.state.notice, {
     key: 'unreachable',
     diagnostic: 'GATT Server is disconnected. Cannot retrieve services. (Re)connect first with `device.gatt.connect`.',
-    stage: 'config_service',
+    stage: 'config',
   });
 });
 
-test('a device whose notification setup times out says it did not answer with the exact stage and clears its handle', async () => {
+test('a device whose endpoint setup times out says it did not answer with the stage and clears its handle', async () => {
   const fake = new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 });
   airwaves(fake);
   const fleet = new Fleet({ storage: storage() });
@@ -263,7 +263,7 @@ test('a device whose notification setup times out says it did not answer with th
   await settled(fleet, () => !unit.linked);
   fake.config.startNotifications = () => new Promise(() => {
     navigator.userActivation = { isActive: false };
-    throw Object.assign(new Error('Bluetooth timed out during config_notify.'), { name: 'TimeoutError' });
+    throw Object.assign(new Error('Bluetooth timed out during config.'), { name: 'TimeoutError' });
   });
 
   await fleet.connect('go-00012a');
@@ -271,8 +271,8 @@ test('a device whose notification setup times out says it did not answer with th
   assert.equal(unit.handle, null);
   assert.deepEqual(unit.state.notice, {
     key: 'unreachable',
-    diagnostic: 'Bluetooth timed out during config_notify.',
-    stage: 'config_notify',
+    diagnostic: 'Bluetooth timed out during config.',
+    stage: 'config',
   });
 });
 

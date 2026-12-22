@@ -308,7 +308,7 @@ test('a connect whose service discovery fails tags the stage and closes the half
   };
   await assert.rejects(
     connect({ device, onReply: () => {}, onClose: () => {} }),
-    error => error.name === 'NetworkError' && error.stage === 'config_service',
+    error => error.name === 'NetworkError' && error.stage === 'config',
   );
   assert.equal(fake.connected, false);
 });
@@ -361,7 +361,7 @@ test('a stalled startNotifications times out with the exact stage, disconnects t
 
   await assert.rejects(
     connect({ device, onReply: () => {}, onClose: () => {}, timeoutMs: 20 }),
-    error => error.name === 'TimeoutError' && error.stage === 'config_notify',
+    error => error.name === 'TimeoutError' && error.stage === 'config',
   );
   assert.equal(fake.connected, false);
 

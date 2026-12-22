@@ -71,13 +71,13 @@ export function reassembleLines(onLine) {
   return event => feed(bytesOf(event));
 }
 
-async function startNotifications(chr, { stage, reset, timeoutMs }) {
-  if (reset) await timed(`${stage}_stop`, timeoutMs, () => chr.stopNotifications());
-  await timed(`${stage}_notify`, timeoutMs, () => chr.startNotifications());
+async function startNotifications(chr, reset) {
+  if (reset) await chr.stopNotifications();
+  await chr.startNotifications();
 }
 
-async function subscribe(chr, listener, options) {
-  await startNotifications(chr, options);
+async function subscribe(chr, listener, reset) {
+  await startNotifications(chr, reset);
   chr.addEventListener('characteristicvaluechanged', listener);
   return async () => {
     chr.removeEventListener('characteristicvaluechanged', listener);
@@ -85,25 +85,23 @@ async function subscribe(chr, listener, options) {
   };
 }
 
-async function openStream(server, onLine, { reset, timeoutMs }) {
-  const nus = await timed('stream_service', timeoutMs, () => serviceOrNull(server, UUID.nus));
+async function openStream(server, onLine, reset) {
+  const nus = await serviceOrNull(server, UUID.nus);
   if (nus) {
-    const tx = await timed('stream_char', timeoutMs, () => nus.getCharacteristic(UUID.nusTx));
-    const stop = await subscribe(tx, reassembleLines(onLine), { stage: 'stream', reset, timeoutMs });
-    const rx = await timed('stream_char', timeoutMs, () => nus.getCharacteristic(UUID.nusRx));
-    return { write: rx, transport: 'Nordic UART', stop };
+    const stop = await subscribe(await nus.getCharacteristic(UUID.nusTx), reassembleLines(onLine), reset);
+    return { write: await nus.getCharacteristic(UUID.nusRx), transport: 'Nordic UART', stop };
   }
-  const hm10 = await timed('stream_service', timeoutMs, () => serviceOrNull(server, UUID.hm10));
+  const hm10 = await serviceOrNull(server, UUID.hm10);
   if (!hm10) return null;
-  const chr = await timed('stream_char', timeoutMs, () => hm10.getCharacteristic(UUID.hm10Chr));
-  const stop = await subscribe(chr, reassembleLines(onLine), { stage: 'stream', reset, timeoutMs });
+  const chr = await hm10.getCharacteristic(UUID.hm10Chr);
+  const stop = await subscribe(chr, reassembleLines(onLine), reset);
   return { write: chr, transport: 'HM-10', stop };
 }
 
-async function openFrames(server, uuid, onFrame, { stage, reset, timeoutMs }) {
-  const svc = await timed(`${stage}_service`, timeoutMs, () => serviceOrNull(server, UUID.skyblip));
+async function openFrames(server, uuid, onFrame, reset) {
+  const svc = await serviceOrNull(server, UUID.skyblip);
   if (!svc) return null;
-  const chr = await timed(`${stage}_char`, timeoutMs, () => svc.getCharacteristic(uuid));
+  const chr = await svc.getCharacteristic(uuid);
   const stop = await subscribe(chr, event => {
     const bytes = bytesOf(event);
     let frame;
@@ -113,18 +111,18 @@ async function openFrames(server, uuid, onFrame, { stage, reset, timeoutMs }) {
       return onFrame(null, bytes, error);
     }
     onFrame(frame, bytes);
-  }, { stage, reset, timeoutMs });
+  }, reset);
   return { chr, stop };
 }
 
-const openConfig = (server, onReply, options) => openFrames(server, UUID.config, onReply, { stage: 'config', ...options });
-const openLog = (server, onLog, options) => openFrames(server, UUID.log, onLog, { stage: 'log', ...options });
+const openConfig = (server, onReply, reset) => openFrames(server, UUID.config, onReply, reset);
+const openLog = (server, onLog, reset) => openFrames(server, UUID.log, onLog, reset);
 
-async function openSmp(server, onSmp, { reset, timeoutMs }) {
-  const svc = await timed('smp_service', timeoutMs, () => serviceOrNull(server, UUID.smp));
+async function openSmp(server, onSmp, reset) {
+  const svc = await serviceOrNull(server, UUID.smp);
   if (!svc) return null;
-  const chr = await timed('smp_char', timeoutMs, () => svc.getCharacteristic(UUID.smpChr));
-  await startNotifications(chr, { stage: 'smp', reset, timeoutMs });
+  const chr = await svc.getCharacteristic(UUID.smpChr);
+  await startNotifications(chr, reset);
   chr.addEventListener('characteristicvaluechanged', event => onSmp(bytesOf(event)));
   return chr;
 }
@@ -230,10 +228,10 @@ const HEARD = {
 };
 
 function open(link, endpoint, opener, { queued = true, timeoutMs = CONNECT_TIMEOUT_MS } = {}) {
-  const run = () => opener(link.server, (...args) => {
+  const run = () => timed(endpoint, timeoutMs, () => opener(link.server, (...args) => {
     overheard(link, { endpoint, direction: 'in', ...HEARD[endpoint](...args) });
     for (const client of link.clients) client[CALLBACKS[endpoint]]?.(...args);
-  }, { reset: link.reset, timeoutMs });
+  }, link.reset));
   link[endpoint] ??= (queued ? link.exclusive(run) : run()).then(opened => {
     if (opened) link.notified = true;
     return opened;
