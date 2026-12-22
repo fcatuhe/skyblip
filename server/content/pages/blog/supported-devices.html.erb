@@ -1,0 +1,122 @@
+---
+title: "Apple, Android, PC: what works with skyBlip?"
+nav_title: Supported devices
+description: "iPhone, iPad, Mac, Android, Windows and Linux: what works with skyBlip in flight in the cockpit and on the ground in Briefing."
+published_on: "2026-12-22"
+parent: blog
+updated_on: "2026-12-22"
+card_screen: pages/skyblip-go/confirm.png
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 22 December 2026</p>
+  <h1>Which devices work with skyBlip, in flight and on the ground</h1>
+  <p class="lede">A pilot asked us on Facebook: &ldquo;Does it not work on Apple?&rdquo; In flight, an iPhone or iPad receives traffic over Bluetooth in compatible navigation apps just fine. On the ground, no iOS browser can connect to a device in Briefing, whereas a Mac with Chrome or Edge handles everything.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Overview</h2>
+  <h3>Receiving traffic in flight or configuring the device on the ground: two separate uses.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Device</th>
+          <th scope="col">In flight (cockpit)</th>
+          <th scope="col">Initial USB install</th>
+          <th scope="col">Activation, settings and updates</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Standalone device (Go, Go+ or Tango)</th>
+          <td>Yes. Radar, Nearby list, alerts and 8&nbsp;aircraft on screen (Bravo alone has no screen).</td>
+          <td>No. Requires a computer over USB&#8209;C.</td>
+          <td>Partial. Day-to-day settings work in the Go menus. Activation and updates use Briefing or a USB drive.</td>
+        </tr>
+        <tr>
+          <th scope="row">iPhone and iPad (iOS / iPadOS)</th>
+          <td>Yes, over Bluetooth in compatible apps (SDVFR Next, SkyDemon, EasyVFR&nbsp;4, etc.), including GPS on a Wi&#8209;Fi iPad.</td>
+          <td>No. Requires a computer over USB&#8209;C.</td>
+          <td>No. All iOS browsers use Safari&rsquo;s engine, which lacks Web Bluetooth.</td>
+        </tr>
+        <tr>
+          <th scope="row">Android phone or tablet</th>
+          <td>Yes, over Bluetooth in compatible apps (SDVFR Next, SkyDemon, EasyVFR&nbsp;4, VFRnav, etc.), including GPS.</td>
+          <td>No. Requires a computer over USB&#8209;C.</td>
+          <td>Yes, over Bluetooth in Chrome or Edge (not Firefox).</td>
+        </tr>
+        <tr>
+          <th scope="row">Mac (macOS)</th>
+          <td>Not suited to the cockpit.</td>
+          <td>Yes, in Chrome or Edge, or manual <span class="mono">.uf2</span> copy in Finder.</td>
+          <td>Yes, over Bluetooth in Chrome or Edge (not Safari or Firefox).</td>
+        </tr>
+        <tr>
+          <th scope="row">Windows PC</th>
+          <td>Not suited to the cockpit.</td>
+          <td>Yes, in Chrome or Edge, or manual <span class="mono">.uf2</span> copy in Explorer.</td>
+          <td>Yes, over Bluetooth in Chrome or Edge (not Firefox). Without Bluetooth, QR code handoff to Android.</td>
+        </tr>
+        <tr>
+          <th scope="row">Linux PC</th>
+          <td>Not suited to the cockpit.</td>
+          <td>Yes, in Chrome, Chromium or Edge (<span class="mono">dialout</span>/<span class="mono">uucp</span>, Snap USB access), or manual <span class="mono">.uf2</span> copy.</td>
+          <td>Yes, over Bluetooth in Chrome, Chromium or Edge after enabling Web Bluetooth in <span class="mono">chrome://flags</span> (not Firefox).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The radar simulator and aircraft editor in <%= link_to "Briefing", briefing_root_path %> work in any browser, including Safari, iPhone and iPad.</p>
+</section>
+
+<section>
+  <h2 class="kicker">In the cockpit</h2>
+  <h3>Used on its own, or linked over Bluetooth to your iPhone, iPad or Android tablet.</h3>
+  <p>A <%= link_to_page "features", label: "skyBlip Go" %> or <%= link_to_page "skyblip-tango", label: "Tango" %> works without a phone or tablet thanks to its e-paper screen. Used alone, <%= link_to_page "skyblip-bravo", label: "Bravo" %> has no screen and alerts by sound and vibration. With an iPhone, iPad or Android device, native navigation apps connect directly over Bluetooth Low Energy (BLE) with no system pairing or PIN: look for the device inside your navigation app, not in the phone&rsquo;s Bluetooth settings. A Go accepts up to three simultaneous connections (two in a Tango) and sends its GPS position every second, so a <%= link_to_page "blog/gps-to-tablet", label: "Wi-Fi-only iPad without GPS" %> receives both position and traffic.</p>
+  <p>In flight, compatibility depends on the app, not the tablet brand. Go and Bravo have BLE and no Wi&#8209;Fi. Apps that read FLARM NMEA over BLE work (SDVFR Next, SkyDemon, EasyVFR&nbsp;4, VFRnav, XCSoar, LK8000, plus SeeYou Navigator, Enroute and XCTrack which read that format from other devices), whereas Wi&#8209;Fi-only apps (ForeFlight, Air Navigation Pro, Airmate, Helios Horizon) cannot connect. See the <%= link_to_page "navigation-apps", label: "compatible navigation apps table" %>. Go and Bravo also do not connect directly to a Bluetooth headset (your navigation app plays audio alerts) or wire into a panel EFIS (planned for <%= link_to_page "roadmap", label: "skyBlip Panel" %>).</p>
+</section>
+
+<section>
+  <h2 class="kicker">On the ground, in Briefing</h2>
+  <div class="feature">
+    <div>
+      <h3>Briefing runs in a browser, which is why iOS blocks it.</h3>
+      <p>To avoid a dedicated app per platform and user accounts, <%= link_to "Briefing", briefing_root_path %> uses <strong>Web Bluetooth</strong> (activation, settings, Tango pairing, firmware updates, diagnostics) and <strong>Web Serial</strong> with USB drive access (guided USB&#8209;C install). On iPhone and iPad, Apple requires all browsers (Safari, Chrome, Edge, Firefox) to use Safari&rsquo;s WebKit engine, which supports neither interface.</p>
+      <p>On Mac, Windows and Linux, Chrome or Edge handles everything. Briefing shows the required Linux commands automatically and offers a QR code handoff to Chrome on Android if a desktop PC has no Bluetooth. On Android, Chrome or Edge handles all Bluetooth tasks after USB installation. Any Mac or PC can also copy a <span class="mono">.uf2</span> file manually onto the <span class="mono">TECHOBOOT</span> (Go) or <span class="mono">X1</span> (Bravo) drive: see <%= link_to_page "install", label: "Install skyBlip" %>.</p>
+    </div>
+    <figure class="shot">
+      <%= screen_image_tag "confirm.png", alt: "Confirmation screen on the Go: SETTINGS, CALLSIGN S-BLIP, CANCELS IN 26 S, and the ACCEPT and CANCEL prompts" %>
+      <figcaption>In Briefing, the first change or update is confirmed with a button press on the device.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">If you only use Apple devices</h2>
+  <h3>With a Mac, everything works. Without one, a Go stays standalone day to day.</h3>
+  <p><strong>With a Mac and an iPhone or iPad</strong>: use Chrome or Edge on the Mac to install, activate and update the device, then fly with your iPhone or iPad in SDVFR Next, SkyDemon or EasyVFR&nbsp;4.</p>
+  <p><strong>With an iPhone or iPad only</strong>: you will occasionally need a computer (or an Android phone after the USB step) for initial installation, activating a new Go and firmware updates. Day to day, a Go needs no Briefing: switching among 8&nbsp;aircraft, callsign, ADS&#8209;B address, FLARM ID, range, alarm, cable mode and Bravo pairing all work <%= link_to_page "controls", label: "directly in its menus" %>. Only a Bravo used without a Go requires Briefing to enter your transponder address or enable cable mode.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "install", label: "Install skyBlip" %>, <%= link_to_page "phone", label: "Show traffic on your phone" %>, <%= link_to_page "controls", label: "Go controls" %> and <%= link_to_page "navigation-apps", label: "Navigation apps" %>.
+      <span class="support">Briefing requirements, pairing-free BLE, on-device Go menus and per-app compatibility.</span>
+    </li>
+    <li>
+      <strong>FLARM</strong> &middot; <a href="https://www.flarm.com/wp-content/uploads/2026/03/FTD-115-FLARM-Hub-EFB-Guide-v1.02.pdf">EFB Guide FTD-115 v1.02</a>, 19 March 2026.
+      <span class="support">Apps reading FLARM NMEA over Bluetooth LE on iOS and Android, and apps limited to Wi&#8209;Fi.</span>
+    </li>
+  </ul>
+</section>
