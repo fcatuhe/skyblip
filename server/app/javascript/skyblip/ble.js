@@ -15,8 +15,13 @@ export const UUID = {
 };
 
 export const GATT_WRITE_BYTES = 20;
+export const CONNECT_TIMEOUT_MS = globalThis.__skyblipTestTimings?.connectTimeoutMs ?? 15_000;
 
 const encoder = new TextEncoder();
+
+function isAndroid() {
+  return globalThis.navigator?.userAgentData?.platform === 'Android' || /Android/i.test(globalThis.navigator?.userAgent ?? '');
+}
 
 export function nmeaSentence(text) {
   const line = text.trim();
@@ -66,13 +71,13 @@ export function reassembleLines(onLine) {
   return event => feed(bytesOf(event));
 }
 
-async function startNotifications(chr) {
-  await chr.stopNotifications();
-  await chr.startNotifications();
+async function startNotifications(chr, { stage, reset, timeoutMs }) {
+  if (reset) await timed(`${stage}_stop`, timeoutMs, () => chr.stopNotifications());
+  await timed(`${stage}_notify`, timeoutMs, () => chr.startNotifications());
 }
 
-async function subscribe(chr, listener) {
-  await startNotifications(chr);
+async function subscribe(chr, listener, options) {
+  await startNotifications(chr, options);
   chr.addEventListener('characteristicvaluechanged', listener);
   return async () => {
     chr.removeEventListener('characteristicvaluechanged', listener);
@@ -80,23 +85,25 @@ async function subscribe(chr, listener) {
   };
 }
 
-async function openStream(server, onLine) {
-  const nus = await serviceOrNull(server, UUID.nus);
+async function openStream(server, onLine, { reset, timeoutMs }) {
+  const nus = await timed('stream_service', timeoutMs, () => serviceOrNull(server, UUID.nus));
   if (nus) {
-    const stop = await subscribe(await nus.getCharacteristic(UUID.nusTx), reassembleLines(onLine));
-    return { write: await nus.getCharacteristic(UUID.nusRx), transport: 'Nordic UART', stop };
+    const tx = await timed('stream_char', timeoutMs, () => nus.getCharacteristic(UUID.nusTx));
+    const stop = await subscribe(tx, reassembleLines(onLine), { stage: 'stream', reset, timeoutMs });
+    const rx = await timed('stream_char', timeoutMs, () => nus.getCharacteristic(UUID.nusRx));
+    return { write: rx, transport: 'Nordic UART', stop };
   }
-  const hm10 = await serviceOrNull(server, UUID.hm10);
+  const hm10 = await timed('stream_service', timeoutMs, () => serviceOrNull(server, UUID.hm10));
   if (!hm10) return null;
-  const chr = await hm10.getCharacteristic(UUID.hm10Chr);
-  const stop = await subscribe(chr, reassembleLines(onLine));
+  const chr = await timed('stream_char', timeoutMs, () => hm10.getCharacteristic(UUID.hm10Chr));
+  const stop = await subscribe(chr, reassembleLines(onLine), { stage: 'stream', reset, timeoutMs });
   return { write: chr, transport: 'HM-10', stop };
 }
 
-async function openFrames(server, uuid, onFrame) {
-  const svc = await serviceOrNull(server, UUID.skyblip);
+async function openFrames(server, uuid, onFrame, { stage, reset, timeoutMs }) {
+  const svc = await timed(`${stage}_service`, timeoutMs, () => serviceOrNull(server, UUID.skyblip));
   if (!svc) return null;
-  const chr = await svc.getCharacteristic(uuid);
+  const chr = await timed(`${stage}_char`, timeoutMs, () => svc.getCharacteristic(uuid));
   const stop = await subscribe(chr, event => {
     const bytes = bytesOf(event);
     let frame;
@@ -106,18 +113,18 @@ async function openFrames(server, uuid, onFrame) {
       return onFrame(null, bytes, error);
     }
     onFrame(frame, bytes);
-  });
+  }, { stage, reset, timeoutMs });
   return { chr, stop };
 }
 
-const openConfig = (server, onReply) => openFrames(server, UUID.config, onReply);
-const openLog = (server, onLog) => openFrames(server, UUID.log, onLog);
+const openConfig = (server, onReply, options) => openFrames(server, UUID.config, onReply, { stage: 'config', ...options });
+const openLog = (server, onLog, options) => openFrames(server, UUID.log, onLog, { stage: 'log', ...options });
 
-async function openSmp(server, onSmp) {
-  const svc = await serviceOrNull(server, UUID.smp);
+async function openSmp(server, onSmp, { reset, timeoutMs }) {
+  const svc = await timed('smp_service', timeoutMs, () => serviceOrNull(server, UUID.smp));
   if (!svc) return null;
-  const chr = await svc.getCharacteristic(UUID.smpChr);
-  await startNotifications(chr);
+  const chr = await timed('smp_char', timeoutMs, () => svc.getCharacteristic(UUID.smpChr));
+  await startNotifications(chr, { stage: 'smp', reset, timeoutMs });
   chr.addEventListener('characteristicvaluechanged', event => onSmp(bytesOf(event)));
   return chr;
 }
@@ -143,15 +150,16 @@ export async function permittedDevices() {
 
 const links = new Map();
 const taps = new Map();
+const reconnected = new WeakSet();
 
-function linkOf(device) {
+function linkOf(device, timeoutMs) {
   let link = links.get(device);
   if (!link) {
     link = openLink(device, () => {
       if (links.get(device) !== link) return false;
       links.delete(device);
       return true;
-    });
+    }, timeoutMs);
     links.set(device, link);
     link.catch(() => links.delete(device));
   }
@@ -167,15 +175,42 @@ function stageError(stage, error) {
   return error;
 }
 
-async function openLink(device, forget) {
+function timed(stage, ms, work) {
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const error = new Error(`Bluetooth timed out during ${stage}.`);
+      error.name = 'TimeoutError';
+      reject(stageError(stage, error));
+    }, ms);
+  });
+  return Promise.race([
+    Promise.resolve().then(work).catch(error => {
+      throw stageError(stage, error);
+    }),
+    deadline,
+  ]).finally(() => clearTimeout(timer));
+}
+
+async function openLink(device, forget, timeoutMs) {
+  let connecting;
   let server;
   try {
-    server = await device.gatt.connect();
+    connecting = Promise.resolve().then(() => device.gatt.connect());
+    server = await timed('gatt', timeoutMs, () => connecting);
   } catch (error) {
-    throw stageError('gatt', error);
+    connecting?.then(() => {
+      if (!links.has(device) && device.gatt.connected) device.gatt.disconnect();
+    }, settled);
+    throw error;
   }
-  const link = { device, closed: false, server, clients: new Set(), exclusive: gattQueue(), tapped: null, stream: null, config: null, log: null, smp: null, forget };
+  const link = {
+    device, closed: false, server, clients: new Set(), exclusive: gattQueue(),
+    tapped: null, stream: null, config: null, log: null, smp: null, forget,
+    reset: !isAndroid() && reconnected.has(device), notified: false,
+  };
   device.addEventListener('gattserverdisconnected', () => {
+    if (link.notified) reconnected.add(device);
     if (!forget()) return;
     for (const client of link.clients) client.onClose?.(device.name);
     link.clients.clear();
@@ -194,12 +229,15 @@ const HEARD = {
   smp: bytes => ({ bytes }),
 };
 
-function open(link, endpoint, opener, { queued = true } = {}) {
+function open(link, endpoint, opener, { queued = true, timeoutMs = CONNECT_TIMEOUT_MS } = {}) {
   const run = () => opener(link.server, (...args) => {
     overheard(link, { endpoint, direction: 'in', ...HEARD[endpoint](...args) });
     for (const client of link.clients) client[CALLBACKS[endpoint]]?.(...args);
-  });
-  link[endpoint] ??= (queued ? link.exclusive(run) : run()).catch(error => {
+  }, { reset: link.reset, timeoutMs });
+  link[endpoint] ??= (queued ? link.exclusive(run) : run()).then(opened => {
+    if (opened) link.notified = true;
+    return opened;
+  }, error => {
     link[endpoint] = null;
     throw stageError(endpoint, error);
   });
@@ -261,9 +299,9 @@ export function tap(device, listener) {
   };
 }
 
-export async function connect({ device = null, onLine, onReply, onLog, onSmp, onClose }) {
+export async function connect({ device = null, onLine, onReply, onLog, onSmp, onClose, timeoutMs = CONNECT_TIMEOUT_MS }) {
   device ??= await requestDevice();
-  const link = await linkOf(device);
+  const link = await linkOf(device, timeoutMs);
   const client = { onLine, onReply, onLog, onSmp, onClose };
   link.clients.add(client);
 
@@ -272,13 +310,13 @@ export async function connect({ device = null, onLine, onReply, onLog, onSmp, on
     link.clients.delete(client);
     if (link.clients.size > 0) return;
     if (device.gatt.connected) device.gatt.disconnect();
-    else link.forget();
+    link.forget();
   };
   try {
-    stream = onLine ? await open(link, 'stream', openStream) : null;
-    config = await open(link, 'config', openConfig);
-    log = onLog ? await open(link, 'log', openLog) : null;
-    smp = onSmp ? await open(link, 'smp', openSmp) : null;
+    stream = onLine ? await open(link, 'stream', openStream, { timeoutMs }) : null;
+    config = await open(link, 'config', openConfig, { timeoutMs });
+    log = onLog ? await open(link, 'log', openLog, { timeoutMs }) : null;
+    smp = onSmp ? await open(link, 'smp', openSmp, { timeoutMs }) : null;
   } catch (error) {
     abandon();
     throw error;

@@ -268,8 +268,8 @@ export class Updater {
     try {
       await this.#open();
     } catch (error) {
-      if (error.name === 'NetworkError' && !this.#device) {
-        this.#bluetoothDevice = null;
+      if (!this.#device && error.name !== 'NotFoundError') this.#bluetoothDevice = null;
+      if ((error.name === 'NetworkError' || error.name === 'TimeoutError') && !this.#device) {
         return this.#set({ phase: 'offline', notice: { key: 'unreachable', diagnostic: error.message, stage: error.stage ?? 'gatt' } });
       }
       return this.#set({ phase: 'offline', notice: error.name === 'NotFoundError' ? null : { ...noticeOf(error), ...(error.stage && { stage: error.stage }) } });

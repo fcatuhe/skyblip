@@ -308,8 +308,82 @@ test('a connect whose service discovery fails tags the stage and closes the half
   };
   await assert.rejects(
     connect({ device, onReply: () => {}, onClose: () => {} }),
-    error => error.name === 'NetworkError' && error.stage === 'config',
+    error => error.name === 'NetworkError' && error.stage === 'config_service',
   );
+  assert.equal(fake.connected, false);
+});
+
+test('a fresh connect starts notifications without stopping them first, and a reconnect stops them except on Android', async () => {
+  const fake = new FakeSkyblip();
+  const device = fake.device();
+  const calls = [];
+  const start = fake.config.startNotifications.bind(fake.config);
+  const stop = fake.config.stopNotifications.bind(fake.config);
+  fake.config.startNotifications = async () => {
+    calls.push('start');
+    return start();
+  };
+  fake.config.stopNotifications = async () => {
+    calls.push('stop');
+    return stop();
+  };
+
+  const original = globalThis.navigator;
+  try {
+    globalThis.navigator = { userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/159.0.0.0' };
+    const first = await connect({ device, onReply: () => {}, onClose: () => {} });
+    assert.deepEqual(calls, ['start']);
+    fake.drop();
+    first.release();
+
+    calls.length = 0;
+    const second = await connect({ device, onReply: () => {}, onClose: () => {} });
+    assert.deepEqual(calls, ['stop', 'start']);
+    fake.drop();
+    second.release();
+
+    globalThis.navigator = { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) Chrome/159.0.0.0 Mobile' };
+    calls.length = 0;
+    const third = await connect({ device, onReply: () => {}, onClose: () => {} });
+    assert.deepEqual(calls, ['start']);
+    fake.drop();
+    third.release();
+  } finally {
+    globalThis.navigator = original;
+  }
+});
+
+test('a stalled startNotifications times out with the exact stage, disconnects the half-open link, and lets the next connect succeed', async () => {
+  const fake = new FakeSkyblip();
+  const device = fake.device();
+  const realStart = fake.config.startNotifications.bind(fake.config);
+  fake.config.startNotifications = () => new Promise(() => {});
+
+  await assert.rejects(
+    connect({ device, onReply: () => {}, onClose: () => {}, timeoutMs: 20 }),
+    error => error.name === 'TimeoutError' && error.stage === 'config_notify',
+  );
+  assert.equal(fake.connected, false);
+
+  fake.config.startNotifications = realStart;
+  const link = await connect({ device, onReply: () => {}, onClose: () => {}, timeoutMs: 50 });
+  assert.equal(fake.connected, true);
+  link.disconnect();
+});
+
+test('a stalled gatt.connect times out and disconnects if it resolves late', async () => {
+  const fake = new FakeSkyblip();
+  const device = fake.device();
+  const realConnect = device.gatt.connect;
+  let finish;
+  device.gatt.connect = () => new Promise(resolve => (finish = () => realConnect().then(resolve)));
+
+  await assert.rejects(
+    connect({ device, onReply: () => {}, onClose: () => {}, timeoutMs: 20 }),
+    error => error.name === 'TimeoutError' && error.stage === 'gatt',
+  );
+  await finish();
+  await new Promise(resolve => setImmediate(resolve));
   assert.equal(fake.connected, false);
 });
 

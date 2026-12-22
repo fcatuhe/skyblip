@@ -204,21 +204,28 @@ test('a device that answers after the tap is over says it did not answer, and th
   unit.disconnect();
 });
 
-test('a device that refuses for another reason keeps its handle and shows why', async () => {
+test('a device that refuses for another reason shows why without reopening the chooser, and drops its handle for the next tap', async () => {
   const radio = airwaves(new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 }));
   const fleet = new Fleet({ storage: storage() });
   const unit = await fleet.connectNew();
   unit.disconnect();
   await settled(fleet, () => !unit.linked);
   const handle = unit.handle;
+  const realConnect = handle.gatt.connect;
   handle.gatt.connect = async () => {
     throw Object.assign(new Error('Connection attempt failed.'), { name: 'NotSupportedError' });
   };
 
   await fleet.connect('go-00012a');
   assert.equal(radio.asked.length, 1);
-  assert.equal(unit.handle, handle);
+  assert.equal(unit.handle, null);
   assert.deepEqual(unit.state.notice, { key: 'failed', detail: 'Connection attempt failed.', stage: 'gatt' });
+
+  handle.gatt.connect = realConnect;
+  await fleet.connect('go-00012a');
+  assert.equal(radio.asked.length, 2);
+  assert.equal(unit.linked, true);
+  unit.disconnect();
 });
 
 test('a device whose services the browser cannot read says it did not answer, not that it is no skyBlip', async () => {
@@ -243,7 +250,29 @@ test('a device whose services the browser cannot read says it did not answer, no
   assert.deepEqual(unit.state.notice, {
     key: 'unreachable',
     diagnostic: 'GATT Server is disconnected. Cannot retrieve services. (Re)connect first with `device.gatt.connect`.',
-    stage: 'config',
+    stage: 'config_service',
+  });
+});
+
+test('a device whose notification setup times out says it did not answer with the exact stage and clears its handle', async () => {
+  const fake = new FakeSkyblip({ name: 'skyBlip Go 00012A', bufSize: 300 });
+  airwaves(fake);
+  const fleet = new Fleet({ storage: storage() });
+  const unit = await fleet.connectNew();
+  unit.disconnect();
+  await settled(fleet, () => !unit.linked);
+  fake.config.startNotifications = () => new Promise(() => {
+    navigator.userActivation = { isActive: false };
+    throw Object.assign(new Error('Bluetooth timed out during config_notify.'), { name: 'TimeoutError' });
+  });
+
+  await fleet.connect('go-00012a');
+  assert.equal(unit.linked, false);
+  assert.equal(unit.handle, null);
+  assert.deepEqual(unit.state.notice, {
+    key: 'unreachable',
+    diagnostic: 'Bluetooth timed out during config_notify.',
+    stage: 'config_notify',
   });
 });
 
