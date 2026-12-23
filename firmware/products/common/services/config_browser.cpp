@@ -26,17 +26,11 @@ void ConfigService::browser_challenge() {
         return;
     }
     browsers_.open(channel_.claim().peer(), nonce);
-    uint8_t frame[comms::BrowserLink::kChallengeFrameBytes];
-    cbor::Writer writer(frame, sizeof(frame));
-    writer.add_code(link::kCommandKey, link::Command::BrowserChallenge);
-    writer.add_bytes(link::browser_challenge_key::kNonce,
-                     ConstByteSpan(nonce.data(), nonce.size()));
-    const int bytes = writer.finish();
-    if (bytes == 0) {
-        diagnostics_.link_drops++;
-        return;
-    }
-    (void)reply(frame, bytes);
+    reply_cbor<comms::BrowserLink::kChallengeFrameBytes>(
+        link::Command::BrowserChallenge, [&nonce](cbor::Writer& writer) {
+            writer.add_bytes(link::browser_challenge_key::kNonce,
+                             ConstByteSpan(nonce.data(), nonce.size()));
+        });
 }
 
 void ConfigService::trust_browser(const cbor::Reader& frame) {
@@ -82,23 +76,17 @@ void ConfigService::send_browser(const cbor::Reader& frame) {
         return;
     }
     const comms::TrustedBrowsers& trusted = browsers_.trusted();
-    uint8_t reply_frame[comms::BrowserLink::kEntryFrameBytes];
-    cbor::Writer writer(reply_frame, sizeof(reply_frame));
-    writer.add_code(link::kCommandKey, link::Command::Browser);
-    writer.add_unsigned(link::browser_key::kIndex, index.value());
-    writer.add_unsigned(link::browser_key::kCount, static_cast<uint32_t>(trusted.count()));
-    if (index.value() < static_cast<uint32_t>(trusted.count())) {
-        const comms::TrustedBrowser& entry = trusted.at(static_cast<int>(index.value()));
-        const comms::BrowserId id = entry.id();
-        writer.add_bytes(link::browser_key::kId, ConstByteSpan(id.data(), id.size()));
-        writer.add_text(link::browser_key::kLabel, entry.label);
-    }
-    const int bytes = writer.finish();
-    if (bytes == 0) {
-        diagnostics_.link_drops++;
-        return;
-    }
-    (void)reply(reply_frame, bytes);
+    reply_cbor<comms::BrowserLink::kEntryFrameBytes>(
+        link::Command::Browser, [&](cbor::Writer& writer) {
+            writer.add_unsigned(link::browser_key::kIndex, index.value());
+            writer.add_unsigned(link::browser_key::kCount, static_cast<uint32_t>(trusted.count()));
+            if (index.value() < static_cast<uint32_t>(trusted.count())) {
+                const comms::TrustedBrowser& entry = trusted.at(static_cast<int>(index.value()));
+                const comms::BrowserId id = entry.id();
+                writer.add_bytes(link::browser_key::kId, ConstByteSpan(id.data(), id.size()));
+                writer.add_text(link::browser_key::kLabel, entry.label);
+            }
+        });
 }
 
 void ConfigService::forget_browser(const cbor::Reader& frame) {

@@ -40,19 +40,13 @@ void ConfigService::challenge() {
         refuse(link::Reason::Keyless);
         return;
     }
-    uint8_t frame[comms::IdentityLink::kChallengeFrameBytes];
-    cbor::Writer writer(frame, sizeof(frame));
-    writer.add_code(link::kCommandKey, link::Command::Challenge);
-    add_bytes<link::challenge_bytes::kNonce>(writer, link::challenge_key::kNonce,
-                                             identity_->unit_nonce());
-    add_bytes<link::challenge_bytes::kServerKeyId>(writer, link::challenge_key::kServerKeyId,
-                                                   identity_->unit().server_key_id());
-    const int bytes = writer.finish();
-    if (bytes == 0) {
-        diagnostics_.link_drops++;
-        return;
-    }
-    (void)reply(frame, bytes);
+    reply_cbor<comms::IdentityLink::kChallengeFrameBytes>(
+        link::Command::Challenge, [this](cbor::Writer& writer) {
+            add_bytes<link::challenge_bytes::kNonce>(writer, link::challenge_key::kNonce,
+                                                     identity_->unit_nonce());
+            add_bytes<link::challenge_bytes::kServerKeyId>(
+                writer, link::challenge_key::kServerKeyId, identity_->unit().server_key_id());
+        });
 }
 
 void ConfigService::register_unit(const cbor::Reader& frame) {
@@ -112,28 +106,23 @@ void ConfigService::send_registration() {
         refuse(link::Reason::Keyless);
         return;
     }
-    uint8_t frame[comms::IdentityLink::kRegistrationFrameBytes];
-    cbor::Writer writer(frame, sizeof(frame));
-    writer.add_code(link::kCommandKey, link::Command::Registration);
-    add_bytes<link::registration_bytes::kDeviceId>(writer, link::registration_key::kDeviceId,
-                                                   unit.device_id());
-    add_bytes<link::registration_bytes::kPublicKey>(writer, link::registration_key::kPublicKey,
-                                                    unit.public_key());
-    writer.add_text(link::registration_key::kVersion, version);
-    add_bytes<link::registration_bytes::kServerKeyId>(writer, link::registration_key::kServerKeyId,
-                                                      unit.server_key_id());
-    writer.add_boolean(link::registration_key::kRelease, release);
-    add_bytes<link::registration_bytes::kSignature>(writer, link::registration_key::kSignature,
-                                                    *signature);
-    writer.add_code(link::registration_key::kProduct, product_);
-    writer.add_code(link::registration_key::kVariant, variant_);
-    writer.add_unsigned(link::registration_key::kBluetoothTag, unit.activation().bluetooth_tag);
-    const int bytes = writer.finish();
-    if (bytes == 0) {
-        diagnostics_.link_drops++;
-        return;
-    }
-    (void)reply(frame, bytes);
+    reply_cbor<comms::IdentityLink::kRegistrationFrameBytes>(
+        link::Command::Registration, [&](cbor::Writer& writer) {
+            add_bytes<link::registration_bytes::kDeviceId>(
+                writer, link::registration_key::kDeviceId, unit.device_id());
+            add_bytes<link::registration_bytes::kPublicKey>(
+                writer, link::registration_key::kPublicKey, unit.public_key());
+            writer.add_text(link::registration_key::kVersion, version);
+            add_bytes<link::registration_bytes::kServerKeyId>(
+                writer, link::registration_key::kServerKeyId, unit.server_key_id());
+            writer.add_boolean(link::registration_key::kRelease, release);
+            add_bytes<link::registration_bytes::kSignature>(
+                writer, link::registration_key::kSignature, *signature);
+            writer.add_code(link::registration_key::kProduct, product_);
+            writer.add_code(link::registration_key::kVariant, variant_);
+            writer.add_unsigned(link::registration_key::kBluetoothTag,
+                                unit.activation().bluetooth_tag);
+        });
 }
 
 void ConfigService::attest(const cbor::Reader& frame) {
@@ -165,23 +154,17 @@ void ConfigService::attest(const cbor::Reader& frame) {
         refuse(link::Reason::Keyless);
         return;
     }
-    uint8_t reply_frame[comms::IdentityLink::kAttestationFrameBytes];
-    cbor::Writer writer(reply_frame, sizeof(reply_frame));
-    writer.add_code(link::kCommandKey, link::Command::Attestation);
-    writer.add_code(link::attestation_key::kProduct, product_);
-    writer.add_code(link::attestation_key::kVariant, variant_);
-    writer.add_text(link::attestation_key::kVersion, version);
-    writer.add_boolean(link::attestation_key::kRelease, release);
-    add_bytes<link::attestation_bytes::kDeviceId>(writer, link::attestation_key::kDeviceId,
-                                                  unit.device_id());
-    add_bytes<link::attestation_bytes::kSignature>(writer, link::attestation_key::kSignature,
-                                                   *signature);
-    const int bytes = writer.finish();
-    if (bytes == 0) {
-        diagnostics_.link_drops++;
-        return;
-    }
-    (void)reply(reply_frame, bytes);
+    reply_cbor<comms::IdentityLink::kAttestationFrameBytes>(
+        link::Command::Attestation, [&](cbor::Writer& writer) {
+            writer.add_code(link::attestation_key::kProduct, product_);
+            writer.add_code(link::attestation_key::kVariant, variant_);
+            writer.add_text(link::attestation_key::kVersion, version);
+            writer.add_boolean(link::attestation_key::kRelease, release);
+            add_bytes<link::attestation_bytes::kDeviceId>(writer, link::attestation_key::kDeviceId,
+                                                          unit.device_id());
+            add_bytes<link::attestation_bytes::kSignature>(
+                writer, link::attestation_key::kSignature, *signature);
+        });
 }
 
 void ConfigService::unlock(const cbor::Reader& frame) {

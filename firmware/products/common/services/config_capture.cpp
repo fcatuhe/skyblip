@@ -1,5 +1,3 @@
-#include <algorithm>
-
 #include "products/common/services/config_service.h"
 
 namespace skyblip::common {
@@ -39,12 +37,6 @@ void ConfigService::request_capture(const cbor::Reader& frame) {
         (void)format_capture_detail(prompt_detail_, staged_capture_,
                                     diagnostics_.capture_evicts_flights);
     }
-}
-
-bool ConfigService::receives_adsb() const {
-    return std::ranges::any_of(radio_protocols_, [](comms::RadioProtocol protocol) {
-        return protocol == comms::RadioProtocol::Adsb;
-    });
 }
 
 }

@@ -80,16 +80,9 @@ void ConfigService::send_status() {
 }
 
 void ConfigService::send_defaults() {
-    uint8_t frame[comms::kSmallestSupportedPayloadBytes];
-    cbor::Writer writer(frame, sizeof(frame));
-    writer.add_code(link::kCommandKey, link::Command::Defaults);
-    store_.write_default_fields(writer);
-    const int bytes = writer.finish();
-    if (bytes == 0) {
-        diagnostics_.link_drops++;
-        return;
-    }
-    (void)reply(frame, bytes);
+    reply_cbor<comms::kSmallestSupportedPayloadBytes>(
+        link::Command::Defaults,
+        [this](cbor::Writer& writer) { store_.write_default_fields(writer); });
 }
 
 void ConfigService::push_status() {
@@ -125,18 +118,16 @@ void ConfigService::send_flash() {
         acknowledge(false, link::Reason::NoStatistics);
         return;
     }
-    uint8_t frame[kFlashFrameBytes];
-    cbor::Writer writer(frame, sizeof(frame));
-    writer.add_code(link::kCommandKey, link::Command::Flash);
-    writer.add_boolean(link::flash_key::kWritable, settings_writable());
-    writer.add_unsigned(link::flash_key::kRequests, durable_writes_->requests());
-    writer.add_unsigned(link::flash_key::kWrites, durable_writes_->writes());
-    writer.add_unsigned(link::flash_key::kForced, durable_writes_->forced());
-    writer.add_unsigned(link::flash_key::kWorstWaitMs, durable_writes_->worst_wait_ms());
-    writer.add_boolean(link::flash_key::kPending, durable_writes_->pending());
-    writer.add_unsigned(link::flash_key::kBudgetMs, timing::DurableWriteWindow::kWorstWriteMs);
-    writer.add_unsigned(link::flash_key::kBoundMs, timing::DurableWriteWindow::kDeferCeilingMs);
-    (void)reply(frame, writer.finish());
+    reply_cbor<kFlashFrameBytes>(link::Command::Flash, [this](cbor::Writer& writer) {
+        writer.add_boolean(link::flash_key::kWritable, settings_writable());
+        writer.add_unsigned(link::flash_key::kRequests, durable_writes_->requests());
+        writer.add_unsigned(link::flash_key::kWrites, durable_writes_->writes());
+        writer.add_unsigned(link::flash_key::kForced, durable_writes_->forced());
+        writer.add_unsigned(link::flash_key::kWorstWaitMs, durable_writes_->worst_wait_ms());
+        writer.add_boolean(link::flash_key::kPending, durable_writes_->pending());
+        writer.add_unsigned(link::flash_key::kBudgetMs, timing::DurableWriteWindow::kWorstWriteMs);
+        writer.add_unsigned(link::flash_key::kBoundMs, timing::DurableWriteWindow::kDeferCeilingMs);
+    });
 }
 
 void ConfigService::send_radio() {
@@ -146,45 +137,39 @@ void ConfigService::send_radio() {
 
 void ConfigService::send_update() {
     uint8_t frame[comms::kSmallestSupportedPayloadBytes];
-    const int bytes = format_update(frame, static_cast<int>(sizeof(frame)));
-    if (bytes == 0) {
-        diagnostics_.link_drops++;
-        return;
-    }
-    (void)reply(frame, bytes);
+    (void)reply(frame, format_update(frame, static_cast<int>(sizeof(frame))));
 }
 
 void ConfigService::send_install_report() {
-    uint8_t frame[comms::kSmallestSupportedPayloadBytes];
-    cbor::Writer writer(frame, sizeof(frame));
-    writer.add_code(link::kCommandKey, link::Command::InstallReport);
-    if (install_report_ != nullptr) {
-        const dfu::InstallReport& report = *install_report_;
-        writer.add_code(link::install_report_key::kCheck, report.request.check);
-        writer.add_code(link::install_report_key::kSwap, report.request.swap);
-        writer.add_integer(link::install_report_key::kRequestError, report.request.error);
-        writer.add_unsigned(link::install_report_key::kBoots, report.boots);
-        writer.add_unsigned(link::install_report_key::kProbationBoots, report.probation_boots);
-        writer.add_code(link::install_report_key::kProof, report.proof);
-        writer.add_code(link::install_report_key::kReset, report.reset);
-    }
-    if (landing_) {
-        writer.add_code(link::install_report_key::kLandedCheck, landing_->check);
-        if (landing_->staged_key)
-            writer.add_bytes(link::install_report_key::kStagedKey,
-                             ConstByteSpan(landing_->staged_key->data(),
-                                           link::install_report_bytes::kStagedKey));
-    }
-    (void)reply(frame, writer.finish());
+    reply_cbor<comms::kSmallestSupportedPayloadBytes>(
+        link::Command::InstallReport, [this](cbor::Writer& writer) {
+            if (install_report_ != nullptr) {
+                const dfu::InstallReport& report = *install_report_;
+                writer.add_code(link::install_report_key::kCheck, report.request.check);
+                writer.add_code(link::install_report_key::kSwap, report.request.swap);
+                writer.add_integer(link::install_report_key::kRequestError, report.request.error);
+                writer.add_unsigned(link::install_report_key::kBoots, report.boots);
+                writer.add_unsigned(link::install_report_key::kProbationBoots,
+                                    report.probation_boots);
+                writer.add_code(link::install_report_key::kProof, report.proof);
+                writer.add_code(link::install_report_key::kReset, report.reset);
+            }
+            if (landing_) {
+                writer.add_code(link::install_report_key::kLandedCheck, landing_->check);
+                if (landing_->staged_key)
+                    writer.add_bytes(link::install_report_key::kStagedKey,
+                                     ConstByteSpan(landing_->staged_key->data(),
+                                                   link::install_report_bytes::kStagedKey));
+            }
+        });
 }
 
 void ConfigService::send_protocols() {
-    uint8_t frame[comms::kSmallestSupportedPayloadBytes];
-    cbor::Writer writer(frame, sizeof(frame));
-    writer.add_code(link::kCommandKey, link::Command::Protocols);
-    for (const StackVersion& stack : kStackVersions)
-        if (carries(stack.protocol)) writer.add_text(stack.key, stack.version);
-    (void)reply(frame, writer.finish());
+    reply_cbor<comms::kSmallestSupportedPayloadBytes>(
+        link::Command::Protocols, [this](cbor::Writer& writer) {
+            for (const StackVersion& stack : kStackVersions)
+                if (carries(stack.protocol)) writer.add_text(stack.key, stack.version);
+        });
 }
 
 void ConfigService::send_identity() {
@@ -194,22 +179,18 @@ void ConfigService::send_identity() {
         return;
     }
     const identity::Unit& unit = identity_->unit();
-    uint8_t frame[comms::IdentityLink::kIdentityFrameBytes];
-    cbor::Writer writer(frame, sizeof(frame));
-    writer.add_code(link::kCommandKey, link::Command::Identity);
-    writer.add_code(link::identity_key::kProduct, product_);
-    writer.add_code(link::identity_key::kVariant, variant_);
-    writer.add_text(link::identity_key::kVersion, version);
-    writer.add_boolean(link::identity_key::kRelease, dfu_ != nullptr && dfu_->release_build());
-    writer.add_bytes(link::identity_key::kDeviceId,
-                     ConstByteSpan(unit.device_id().data(), link::identity_bytes::kDeviceId));
-    writer.add_unsigned(link::identity_key::kBluetoothTag, unit.activation().bluetooth_tag);
-    const int bytes = writer.finish();
-    if (bytes == 0) {
-        diagnostics_.link_drops++;
-        return;
-    }
-    (void)reply(frame, bytes);
+    reply_cbor<comms::IdentityLink::kIdentityFrameBytes>(
+        link::Command::Identity, [&](cbor::Writer& writer) {
+            writer.add_code(link::identity_key::kProduct, product_);
+            writer.add_code(link::identity_key::kVariant, variant_);
+            writer.add_text(link::identity_key::kVersion, version);
+            writer.add_boolean(link::identity_key::kRelease,
+                               dfu_ != nullptr && dfu_->release_build());
+            writer.add_bytes(
+                link::identity_key::kDeviceId,
+                ConstByteSpan(unit.device_id().data(), link::identity_bytes::kDeviceId));
+            writer.add_unsigned(link::identity_key::kBluetoothTag, unit.activation().bluetooth_tag);
+        });
 }
 
 bool ConfigService::carries(comms::RadioProtocol protocol) const {
@@ -219,12 +200,7 @@ bool ConfigService::carries(comms::RadioProtocol protocol) const {
 
 void ConfigService::push_update(const events::Peer& peer) {
     uint8_t frame[comms::kSmallestSupportedPayloadBytes];
-    const int bytes = format_update(frame, static_cast<int>(sizeof(frame)));
-    if (bytes == 0) {
-        diagnostics_.link_drops++;
-        return;
-    }
-    (void)channel_.deliver(peer, frame, bytes);
+    (void)channel_.deliver(peer, frame, format_update(frame, static_cast<int>(sizeof(frame))));
 }
 
 int ConfigService::format_update(uint8_t* out, int capacity) {
