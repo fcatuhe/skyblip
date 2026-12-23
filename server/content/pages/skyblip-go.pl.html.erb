@@ -4,7 +4,7 @@ nav_title: Wypróbuj
 slug: wyprobuj
 share_image: radar
 description: "Wypróbuj radar skyBlip w symulatorze. Wyszukaj statek powietrzny, prześledź jego tor lotu i porównaj Go z zestawem Tango i ruchem ADS-B."
-updated_on: "2026-11-18"
+updated_on: "2026-12-23"
 ---
 
 <% content_for :stylesheets, area_stylesheet_link_tags("simulator") %>
@@ -29,5 +29,6 @@ updated_on: "2026-11-18"
   <p>Z samym Go widzisz pobliski ruch ADS-L i FLARM.</p>
   <p>Zaznacz &bdquo;Z Bravo (skyBlip Tango)&rdquo;. Symulator uruchomi się ponownie z Go sparowanym z Bravo. Pobliski ruch to nadal ADS-L i FLARM. Bravo dodaje statki powietrzne nadające swoją pozycję w ADS-B. W tym scenariuszu pojawiają się one w odległości od 8 do 30&nbsp;km.</p>
   <p>Spójrz na obwódkę wokół okręgu radaru. Pokazuje ona kierunek ruchu znajdującego się poza okręgiem.</p>
+  <p><%= link_to_page "ads-l", label: "Czym jest ADS-L?" %> &middot; <%= link_to_page "navigation-apps", label: "Zgodne aplikacje nawigacyjne" %> &middot; <%= link_to_page "compare", label: "Porównanie FLARM, ADS-L, Stratux i SafeSky" %></p>
   <p class="signature"><%= link_to_page "buy", label: "Wybierz urządzenie", class: "button button--primary" %></p>
 </section>

@@ -8,7 +8,7 @@ product:
   currency: EUR
   image: pages/index/skyblip-go-techo.avif
 description: "Se ADS-L- och FLARM-trafik på Gos radar. Sänd din position med ADS-L. En trafikvarning visar var du ska titta."
-updated_on: "2026-12-07"
+updated_on: "2026-12-23"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -85,7 +85,7 @@ updated_on: "2026-12-07"
   <div class="feature">
     <div>
       <p>I luften sänder Go din position med ADS-L varje sekund. Den skickar även din anropssignal i ett separat meddelande om du har ställt in en. Piloter vars utrustning tar emot de meddelandena kan se och identifiera dig på sin skärm.</p>
-      <p class="feature-guide"><%= link_to_page "radio", label: "Vad som händer under varje sekund", anchor: "second" %> <small>(Från guiden "Radio")</small></p>
+      <p class="feature-guide"><%= link_to_page "radio", label: "Vad som händer under varje sekund", anchor: "second" %> <small>(Från guiden "Radio")</small> &middot; <%= link_to_page "ads-l", label: "Vad är ADS-L?" %></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "radio-log.png", alt: "Radiologgen visar en rad per sänt eller mottaget meddelande, med tid, kanal, adress och signalnivå." %>

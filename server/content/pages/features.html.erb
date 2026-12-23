@@ -8,7 +8,7 @@ product:
   currency: EUR
   image: pages/index/skyblip-go-techo.avif
 description: "See ADS-L and FLARM traffic on Go's radar. Transmit your position in ADS-L. A traffic alert shows you where to look."
-updated_on: "2026-12-07"
+updated_on: "2026-12-23"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -85,7 +85,7 @@ updated_on: "2026-12-07"
   <div class="feature">
     <div>
       <p>In flight, Go transmits your position in ADS-L every second. It also sends your callsign in a separate message if you&rsquo;ve set one. Pilots whose equipment receives those messages can see and identify you on their screen.</p>
-      <p class="feature-guide"><%= link_to_page "radio", label: "Where the second goes", anchor: "second" %> <small>(From the guide &quot;The radio second&quot;)</small></p>
+      <p class="feature-guide"><%= link_to_page "radio", label: "Where the second goes", anchor: "second" %> <small>(From the guide &quot;The radio second&quot;)</small> &middot; <%= link_to_page "ads-l", label: "What is ADS-L?" %></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "radio-log.png", alt: "The radio log shows one line per message sent or received, with its time, channel, address and signal level." %>
