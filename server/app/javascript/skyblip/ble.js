@@ -1,4 +1,5 @@
 import { decodeFrame, encodeFrame } from '#skyblip/link';
+import { chunks as sliceChunks, overheard as notifyTaps, serialQueue, settled, stageError, timed as timedWork, written as trackWrite } from '#skyblip/link_shared';
 import { nmeaChecksum, nmeaLines } from '#skyblip/nmea';
 
 export const UUID = {
@@ -47,20 +48,9 @@ export function hasWebBluetooth() {
   return Boolean(globalThis.navigator && navigator.bluetooth);
 }
 
-export function* chunks(bytes, size = GATT_WRITE_BYTES) {
-  for (let at = 0; at < bytes.length; at += size) yield bytes.slice(at, at + size);
+export function chunks(bytes, size = GATT_WRITE_BYTES) {
+  return sliceChunks(bytes, size);
 }
-
-function gattQueue() {
-  let tail = Promise.resolve();
-  return operation => {
-    const run = tail.then(operation);
-    tail = run.then(settled, settled);
-    return run;
-  };
-}
-
-function settled() {}
 
 function bytesOf(event) {
   const view = event.target.value;
@@ -199,31 +189,8 @@ function linkOf(device, timeoutMs, reconnectCooldownMs) {
   return link;
 }
 
-function stageError(stage, error) {
-  if (error && typeof error === 'object' && !('stage' in error)) {
-    try {
-      error.stage = stage;
-    } catch {}
-  }
-  return error;
-}
-
 function timed(stage, ms, work) {
-  let timer;
-  const controller = new AbortController();
-  const deadline = new Promise((_, reject) => {
-    timer = setTimeout(() => {
-      controller.abort();
-      const error = new Error(`Bluetooth timed out during ${stage}.`);
-      error.name = 'TimeoutError';
-      reject(stageError(stage, error));
-    }, ms);
-  });
-  const attempt = Promise.resolve().then(() => work(controller.signal)).catch(error => {
-    throw stageError(stage, error);
-  });
-  attempt.catch(settled);
-  return Promise.race([attempt, deadline]).finally(() => clearTimeout(timer));
+  return timedWork(stage, ms, work, 'Bluetooth');
 }
 
 async function openLink(device, forget, timeoutMs, reconnectCooldownMs) {
@@ -240,7 +207,7 @@ async function openLink(device, forget, timeoutMs, reconnectCooldownMs) {
     throw error;
   }
   const link = {
-    device, closed: false, server, clients: new Set(), exclusive: gattQueue(),
+    device, closed: false, server, clients: new Set(), exclusive: serialQueue(),
     tapped: null, stream: null, config: null, log: null, smp: null, forget,
     reset: !isAndroid() && reconnected.has(device), notified: false,
   };
@@ -281,14 +248,7 @@ function open(link, endpoint, opener, { queued = true, timeoutMs = CONNECT_TIMEO
 }
 
 function overheard(link, entry) {
-  if (link.closed) return;
-  for (const listener of taps.get(link.device) ?? []) {
-    try {
-      listener(entry);
-    } catch (error) {
-      console.error('A tap failed on a frame, and the link carried on:', error);
-    }
-  }
+  notifyTaps(taps, link.device, link, entry);
 }
 
 const TAPPED = { stream: openStream, log: openLog };
@@ -363,15 +323,9 @@ export async function connect({ device = null, onLine, onReply, onLog, onSmp, on
   }
   if (taps.has(device)) openTapped(link);
   const { exclusive } = link;
-  const sent = (endpoint, bytes) => overheard(link, { endpoint, direction: 'out', bytes });
-  const written = async (endpoint, write) => {
-    try {
-      return await write();
-    } catch (error) {
-      overheard(link, { event: 'failed', endpoint, error });
-      throw error;
-    }
-  };
+  const notify = entry => overheard(link, entry);
+  const sent = (endpoint, bytes) => notify({ endpoint, direction: 'out', bytes });
+  const written = (endpoint, write) => trackWrite(notify, endpoint, write);
 
   return {
     device,

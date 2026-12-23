@@ -351,9 +351,6 @@ pl:
       verify_written: "Krok USB zakończony. Połącz się z %{name} przez Bluetooth, aby zweryfikować firmware."
       verify_written_usb: "Krok USB zakończony. Połącz się z %{name} przez USB, aby zweryfikować firmware."
       verify_trusted: "Krok USB zakończony. Połącz się z %{name}, aby zweryfikować firmware. Jeśli wpis zaufania został zapisany, nie będzie trzeba naciskać przycisku przy aktywacji."
-      connect_after_flag: "Możesz też włączyć Web Bluetooth zgodnie z instrukcjami na tej stronie. Po ponownym uruchomieniu Chrome otwórz Twoje urządzenia i połącz je stamtąd."
-      connect_after_adapter: "Możesz też włączyć Bluetooth zgodnie z instrukcjami na tej stronie, a przycisk %{action} pojawi się tutaj."
-      verify_no_bluetooth: "Ten komputer nie może połączyć się z %{name} przez Bluetooth. Zweryfikuj firmware i dokończ konfigurację na telefonie."
       resumed: "skyBlip jest zainstalowany na %{name}. Połącz się z nim z tego telefonu, aby dokończyć konfigurację."
       resumed_usb: "skyBlip jest zainstalowany na %{name}. Połącz się przez USB, aby dokończyć konfigurację."
       resumed_no_bluetooth: "skyBlip jest zainstalowany na %{name}, ale ta przeglądarka nie obsługuje połączeń Bluetooth. Otwórz tę stronę w Chrome na telefonie z Androidem lub na komputerze z Bluetooth."
@@ -573,6 +570,8 @@ pl:
       link_lost: Połączenie zostało zerwane. Zbliż urządzenie i połącz ponownie.
       upload_lost: Połączenie zostało zerwane podczas przesyłania. Zbliż urządzenie i połącz ponownie. Przesyłanie zostanie wznowione od miejsca przerwania.
       unreachable: Urządzenie nie odpowiedziało. Sprawdź, czy jest włączone, w pobliżu i nie jest połączone gdzie indziej ani sparowane w ustawieniach Bluetooth, a potem połącz ponownie.
+      usb_unreachable: Nie udało się otworzyć portu USB. Sprawdź, czy kabel jest podłączony i żaden inny program nie korzysta z urządzenia, a potem połącz ponownie.
+      usb_unreachable_linux: "Nie udało się otworzyć portu USB. Zamknij programy korzystające z urządzenia. Jeśli żaden go nie używa, uruchom w terminalu sudo usermod -aG dialout $USER (na Arch Linuksie grupa to uucp), wyloguj się i zaloguj ponownie, a potem połącz ponownie."
       not_back: Urządzenie nie wróciło po ponownym uruchomieniu. Połącz je ponownie.
       timeout: Urządzenie przestało odpowiadać. Połącz ponownie i spróbuj jeszcze raz.
       no_params: Urządzenie nie zgłosiło, ile danych może odebrać naraz. Połącz ponownie.

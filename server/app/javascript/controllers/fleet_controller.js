@@ -25,29 +25,17 @@ export default class extends Controller {
     this.session.leave()
   }
 
-  async connectNew() {
+  async connectNew({ params: { via } = {} } = {}) {
     this.#say(null)
-    this.connectNewTarget.disabled = true
+    const button = via === "usb" ? this.connectNewUsbTarget : this.connectNewTarget
+    button.disabled = true
     try {
-      const unit = await this.fleet.connectNew()
+      const unit = via === "usb" ? await this.fleet.connectNewUsb() : await this.fleet.connectNew()
       if (unit) this.#open(unit)
     } catch (error) {
       this.#say(sayNotice({ key: "failed", detail: error.message }, "notices"))
     } finally {
-      this.connectNewTarget.disabled = false
-    }
-  }
-
-  async connectNewUsb() {
-    this.#say(null)
-    this.connectNewUsbTarget.disabled = true
-    try {
-      const unit = await this.fleet.connectNewUsb()
-      if (unit) this.#open(unit)
-    } catch (error) {
-      this.#say(sayNotice({ key: "failed", detail: error.message }, "notices"))
-    } finally {
-      this.connectNewUsbTarget.disabled = false
+      button.disabled = false
     }
   }
 
@@ -64,7 +52,7 @@ export default class extends Controller {
   }
 
   #open(unit) {
-    if (["not_skyblip", "unreachable"].includes(unit.state?.notice?.key)) return this.#say(sayNotice(unit.state.notice, "notices"))
+    if (["not_skyblip", "unreachable", "usb_unreachable", "usb_unreachable_linux", "claimed"].includes(unit.state?.notice?.key)) return this.#say(sayNotice(unit.state.notice, "notices"))
     if (unit.slug.startsWith("activate-") || unit.needsActivation) return Turbo.visit(this.activationValue)
     if (unit.remembered) Turbo.visit(this.#path(unit))
   }
@@ -95,7 +83,7 @@ export default class extends Controller {
     this.connectNewUsbTarget.classList.toggle("button-app--quiet", this.variantValue === "home")
     this.connectNewTarget.hidden = !bluetooth || settingUp
     this.connectNewTarget.classList.toggle("button-app--quiet", this.variantValue === "home")
-    this.setUpTarget.hidden = !(canLink || browserSupport() === "usb") || settingUp || this.variantValue !== "home"
+    this.setUpTarget.hidden = !canLink || settingUp || this.variantValue !== "home"
     this.setUpTarget.classList.toggle("button-app--quiet", known)
     if (this.variantValue === "home") {
       this.unsupportedTarget.hidden = canLink || readiness.fixable

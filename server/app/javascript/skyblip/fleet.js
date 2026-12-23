@@ -15,7 +15,11 @@ const PRODUCT_NAME = /^skyBlip (Go\+?|Bravo) ([0-9A-F]+)$/;
 const ACTIVATION_NAME = /^activate ([0-9A-F]+) skyBlip$/;
 const SLUG = /^(go|bravo|activate)-([0-9a-f]+)$/;
 const USB_IDENTITY_TIMEOUT_MS = 5_000;
-const ACTIVE_WORK_PHASES = new Set(['asking', 'confirming', 'uploading', 'installing']);
+const PROTECTED_PHASES = new Set(['asking', 'confirming', 'uploading', 'installing', 'rebooting', 'recovering']);
+const CHOOSER_EVENTS = {
+  bluetooth: { picked: 'bluetooth.chooser_picked', closed: 'bluetooth.chooser_closed', failed: 'bluetooth.chooser_failed' },
+  usb: { picked: 'usb.chooser_picked', closed: 'usb.chooser_closed', failed: 'usb.chooser_failed' },
+};
 
 export function slugFromState(state) {
   const product = productOf(state);
@@ -144,8 +148,12 @@ export class Unit {
     return this.state?.settings ? this.state.pairedTag ?? null : this.record.pairedTag ?? null;
   }
 
+  get provisional() {
+    return this.slug.startsWith('usb-');
+  }
+
   get remembered() {
-    return !this.slug.startsWith('activate-') && !this.slug.startsWith('usb-') && slugOf(this.name) !== null;
+    return !this.slug.startsWith('activate-') && !this.provisional && slugOf(this.name) !== null;
   }
 
   get linked() {
@@ -177,10 +185,6 @@ export class Unit {
     return this.#activator;
   }
 
-  ownsUpdater(updater) {
-    return this.#updater === updater;
-  }
-
   attach(device) {
     if (this.handle === device) return;
     const previous = this.#updater;
@@ -200,8 +204,9 @@ export class Unit {
     const previous = this.#updater;
     this.#activator = null;
     this.#updater = other.#updater;
+    other.#updater = null;
     this.witness = other.witness;
-    if (previous && previous !== other.#updater) this.#fleet.releaseUpdater(previous);
+    if (previous && previous !== this.#updater) this.#fleet.releaseUpdater(previous);
   }
 
   connect() {
@@ -244,10 +249,11 @@ export class Fleet {
   #betas;
   #usbSeq = 0;
   #watchingSerial = false;
-  #updaterOwners = new WeakMap();
   #merged = new WeakMap();
   #pendingEntries = new WeakMap();
   #automaticUsb = new WeakSet();
+  #deferredUsbPorts = new Set();
+  #relearning = new WeakMap();
 
   constructor({ storage = null, returnEveryMs = RETURN_EVERY_MS, journal = journalOrNull(), attestations = null } = {}) {
     this.#storage = storage;
@@ -317,7 +323,8 @@ export class Fleet {
 
   async connectNew({ activation = false, names = [], namePrefixes = [] } = {}) {
     const options = activation ? { namePrefixes: ['activate'] } : { names, namePrefixes };
-    const device = await this.#choose(options, activation ? 'activation' : names.length > 0 || namePrefixes.length > 0 ? 'installed' : 'new');
+    const filter = activation ? 'activation' : names.length > 0 || namePrefixes.length > 0 ? 'installed' : 'new';
+    const device = await this.#choose('bluetooth', filter, null, options);
     if (!device) return null;
     const unit = this.#unitFor(device);
     if (!unit.linked) await unit.connect();
@@ -325,14 +332,16 @@ export class Fleet {
   }
 
   async connectNewUsb({ port = null, filter = 'new', automatic = false } = {}) {
-    const handle = port ? usbHandleFor(port) : await this.#chooseUsb(filter);
+    const handle = port ? usbHandleFor(port) : await this.#choose('usb', filter);
     if (!handle) return null;
     const unit = this.#usbUnitFor(handle);
-    if (automatic && unit.slug.startsWith('usb-')) this.#automaticUsb.add(unit);
+    if (automatic && unit.provisional) this.#automaticUsb.add(unit);
     else this.#automaticUsb.delete(unit);
     if (!unit.linked) await unit.connect();
-    const resolved = this.#resolve(unit);
-    if (resolved.linked && resolved.slug.startsWith('usb-')) await this.#waitForIdentity(resolved);
+    let resolved = this.#resolve(unit);
+    if (resolved.linked && resolved.provisional) await this.#waitForIdentity(resolved);
+    resolved = this.#resolve(resolved);
+    await this.#relearning.get(resolved);
     return this.#resolve(resolved);
   }
 
@@ -346,7 +355,7 @@ export class Fleet {
     }
     if ((unit.handle && !skipDisconnectedUsb) || !tapStillActive()) return unit;
     if (!bluetoothReadiness().ready && hasUsbLink()) return this.#connectUsb(unit);
-    const device = await this.#choose({ names: namesOf(slug) }, 'named', slug);
+    const device = await this.#choose('bluetooth', 'named', slug, { names: namesOf(slug) });
     if (!device) return unit;
     unit.attach(device);
     await unit.connect();
@@ -367,7 +376,7 @@ export class Fleet {
       if (connected && !connected.linked) lastFailure = connected;
     }
     if (tapStillActive()) {
-      const handle = await this.#chooseUsb('named', unit.slug);
+      const handle = await this.#choose('usb', 'named', unit.slug);
       if (handle) return (await this.connectNewUsb({ port: handle })) ?? unit;
     }
     return lastFailure ?? unit;
@@ -380,15 +389,16 @@ export class Fleet {
 
   async #restore() {
     this.#watchSerial();
-    const tasks = [];
-    const devices = await permittedDevices();
-    const known = devices.filter(device => this.unit(slugOf(device.name))?.handle === null);
-    for (const device of known) this.unit(slugOf(device.name)).attach(device);
-    tasks.push(...known.map(device => this.unit(slugOf(device.name)).connect()));
     const usbHandles = await permittedUsbHandles();
     const freshUsb = usbHandles.filter(handle => !this.units.some(unit => unit.handle === handle && (unit.linked || unit.busy)));
-    tasks.push(...freshUsb.map(handle => this.connectNewUsb({ port: handle, automatic: true })));
-    await Promise.allSettled(tasks);
+    await Promise.allSettled(freshUsb.map(handle => this.connectNewUsb({ port: handle, automatic: true })));
+    const devices = await permittedDevices();
+    const known = devices.filter(device => {
+      const unit = this.unit(slugOf(device.name));
+      return unit && unit.handle === null && !unit.linked && !unit.busy;
+    });
+    for (const device of known) this.unit(slugOf(device.name)).attach(device);
+    await Promise.allSettled(known.map(device => this.unit(slugOf(device.name)).connect()));
   }
 
   #watchSerial() {
@@ -399,13 +409,38 @@ export class Fleet {
     serial.addEventListener('connect', event => {
       const port = event.port ?? (event.target !== serial ? event.target : null);
       if (!port || !isSkyblipPort(port)) return;
-      if (this.units.some(unit => unit.state?.phase === 'rebooting' && isUsbHandle(unit.handle))) return;
-      if (this.units.some(unit => ACTIVE_WORK_PHASES.has(unit.state?.phase))) return;
-      const handle = usbHandleFor(port);
-      const existing = this.units.find(unit => unit.handle === handle);
-      if (existing && (existing.linked || existing.busy)) return;
-      this.connectNewUsb({ port: handle, automatic: true }).catch(error => console.warn('A plugged-in skyBlip could not connect:', error.message));
+      if (this.#anyProtected()) {
+        this.#deferredUsbPorts.add(port);
+        return;
+      }
+      this.#connectPluggedPort(port);
     });
+  }
+
+  #connectPluggedPort(port) {
+    if (!port || port.connected === false || !isSkyblipPort(port)) return;
+    const handle = usbHandleFor(port);
+    const existing = this.units.find(unit => unit.handle === handle);
+    if (existing && (existing.linked || existing.busy)) return;
+    this.connectNewUsb({ port: handle, automatic: true }).catch(error => console.warn('A plugged-in skyBlip could not connect:', error.message));
+  }
+
+  #isProtected(unit) {
+    const state = unit.state;
+    if (!state) return false;
+    if (PROTECTED_PHASES.has(state.phase)) return true;
+    return unit.linked && Boolean(state.attempt?.restarted) && (!state.running || !state.image || state.settling);
+  }
+
+  #anyProtected() {
+    return this.units.some(unit => this.#isProtected(unit));
+  }
+
+  #drainDeferredUsb() {
+    if (this.#deferredUsbPorts.size === 0 || this.#anyProtected()) return;
+    const ports = [...this.#deferredUsbPorts];
+    this.#deferredUsbPorts.clear();
+    for (const port of ports) this.#connectPluggedPort(port);
   }
 
   forget(slug) {
@@ -420,56 +455,43 @@ export class Fleet {
   }
 
   updaterFor(unit, device) {
-    const ref = { unit };
     const updater = new Updater({
       device,
       returnEveryMs: this.#returnEveryMs,
       attestations: this.#attestations,
       onChange: state => {
-        if (ref.unit && ref.unit.ownsUpdater(updater)) this.#heard(ref.unit, state);
+        const owner = this.#ownerOf(updater);
+        if (owner) this.#heard(owner, state);
       },
     });
-    this.#updaterOwners.set(updater, ref);
     return updater;
   }
 
   releaseUpdater(updater) {
-    if (!updater) return;
-    const ref = this.#updaterOwners.get(updater);
-    if (ref) ref.unit = null;
-    updater.disconnect();
+    updater?.disconnect();
   }
 
-  async #chooseUsb(filter, slug = null) {
-    const started = performance.now();
-    try {
-      const handle = await requestUsbHandle();
-      this.#journal?.record('usb.chooser_picked', {
-        filter, lasted_ms: Math.round(performance.now() - started), known: isSkyblipPort(handle.port),
-      }, { device: slug });
-      return handle;
-    } catch (error) {
-      const closed = error.name === 'NotFoundError';
-      this.#journal?.record(closed ? 'usb.chooser_closed' : 'usb.chooser_failed', {
-        filter, error: error.name, detail: error.message, lasted_ms: Math.round(performance.now() - started),
-      }, { device: slug });
-      if (closed) return null;
-      throw error;
+  #ownerOf(updater) {
+    for (const unit of this.#units.values()) {
+      if (unit.state === updater.state) return unit;
     }
+    return null;
   }
 
-  async #choose(options, filter, slug = null) {
+  async #choose(via, filter, slug = null, options = undefined) {
+    const events = CHOOSER_EVENTS[via];
     const started = performance.now();
     try {
-      const device = await requestDevice(options);
-      const matched = slugOf(device.name);
-      this.#journal?.record('bluetooth.chooser_picked', {
-        filter, lasted_ms: Math.round(performance.now() - started), known: matched !== null,
+      const picked = via === 'usb' ? await requestUsbHandle() : await requestDevice(options);
+      const matched = via === 'usb' ? null : slugOf(picked.name);
+      const known = via === 'usb' ? isSkyblipPort(picked.port) : matched !== null;
+      this.#journal?.record(events.picked, {
+        filter, lasted_ms: Math.round(performance.now() - started), known,
       }, { device: matched ?? slug });
-      return device;
+      return picked;
     } catch (error) {
       const closed = error.name === 'NotFoundError';
-      this.#journal?.record(closed ? 'bluetooth.chooser_closed' : 'bluetooth.chooser_failed', {
+      this.#journal?.record(closed ? events.closed : events.failed, {
         filter, error: error.name, detail: error.message, lasted_ms: Math.round(performance.now() - started),
       }, { device: slug });
       if (closed) return null;
@@ -494,7 +516,7 @@ export class Fleet {
     return new Promise(resolve => {
       const done = () => {
         const current = this.#resolve(unit);
-        return !current.slug.startsWith('usb-') || !current.linked;
+        return !current.provisional || !current.linked || current.state?.notice?.key === 'claimed';
       };
       if (done()) return resolve();
       const timer = setTimeout(() => {
@@ -508,6 +530,23 @@ export class Fleet {
         resolve();
       });
     });
+  }
+
+  #matchByIdentity(unit, identity) {
+    if (!identity || identity.bluetoothTag === undefined || identity.bluetoothTag === null) return null;
+    return this.units.find(other =>
+      other !== unit && !other.provisional && (other.linked || other.busy || PROTECTED_PHASES.has(other.state?.phase)) &&
+      other.product === identity.product && other.tag === identity.bluetoothTag
+    ) ?? null;
+  }
+
+  #scheduleRelearn(unit) {
+    const work = unit.updater.relearn({ ifNeeded: true })
+      .catch(error => console.warn('The USB link could not refresh after takeover:', error.message))
+      .finally(() => {
+        if (this.#relearning.get(unit) === work) this.#relearning.delete(unit);
+      });
+    this.#relearning.set(unit, work);
   }
 
   #unitFor(device) {
@@ -524,9 +563,22 @@ export class Fleet {
   }
 
   #heard(unit, state) {
-    if (unit.slug.startsWith('usb-')) {
+    if (unit.provisional) {
       const canonical = slugFromState(state);
-      if (canonical) unit = this.#reconcile(unit, canonical);
+      const matched = (canonical && this.#units.get(canonical)) || this.#matchByIdentity(unit, state.identity);
+      if (matched && matched !== unit) {
+        const taken = this.#reconcile(unit, matched.slug, matched);
+        if (!taken) {
+          this.changed();
+          return;
+        }
+        unit = taken;
+      } else if (canonical) {
+        unit = this.#reconcile(unit, canonical);
+      } else if (state.notice?.key === 'claimed' && (state.identity || state.identityRefused || state.phase === 'ready')) {
+        unit.disconnect();
+        return;
+      }
     } else if (isUsbHandle(unit.handle)) {
       const canonical = slugFromState(state);
       const activating = unit.slug.startsWith('activate-') && Boolean(state.address) && canonical === `go-${state.address.toLowerCase()}`;
@@ -535,14 +587,10 @@ export class Fleet {
         this.changed();
         return;
       }
-      if (canonical) {
-        unit.handle.slug = canonical;
-        if (state.identity?.deviceId) unit.handle.deviceId = state.identity.deviceId;
-      }
     }
     if (unit.slug.startsWith('activate-') && state.address) this.#rename(unit, `go-${state.address.toLowerCase()}`);
     this.#record(unit, unit.witness.witness(state, { attempted: state.attempt?.version ?? null, record: unit.record, betas: this.betas }));
-    if (unit.slug.startsWith('usb-') && state.phase === 'offline' && !unit.linked) {
+    if (unit.provisional && state.phase === 'offline' && !unit.linked) {
       this.#flushPending(unit, null);
       this.#units.delete(unit.slug);
     }
@@ -558,40 +606,32 @@ export class Fleet {
       this.#settle(unit, state);
     }
     this.changed();
+    this.#drainDeferredUsb();
   }
 
-  #reconcile(unit, canonicalSlug) {
-    const existing = this.#units.get(canonicalSlug);
+  #reconcile(unit, canonicalSlug, existing = this.#units.get(canonicalSlug)) {
     if (existing && existing !== unit) {
-      if (this.#automaticUsb.has(unit) && ACTIVE_WORK_PHASES.has(existing.state?.phase)) {
+      if (this.#automaticUsb.has(unit) && this.#isProtected(existing)) {
         this.#automaticUsb.delete(unit);
         this.#units.delete(unit.slug);
         this.#pendingEntries.delete(unit);
         this.#merged.set(unit, existing);
         unit.detach();
-        return existing;
+        return null;
       }
+      const hadLink = existing.linked || existing.busy;
       this.#automaticUsb.delete(unit);
       this.#units.delete(unit.slug);
       existing.takeOver(unit);
-      const owner = this.#updaterOwners.get(existing.updater);
-      if (owner) owner.unit = existing;
-      if (isUsbHandle(existing.handle)) {
-        existing.handle.slug = canonicalSlug;
-        if (existing.state?.identity?.deviceId) existing.handle.deviceId = existing.state.identity.deviceId;
-      }
       this.#merged.set(unit, existing);
-      this.#flushPending(unit, canonicalSlug);
+      this.#flushPending(unit, existing.slug);
+      if (hadLink || !existing.state?.settings || existing.state?.notice?.key === 'claimed') {
+        this.#scheduleRelearn(existing);
+      }
       return existing;
     }
-    this.#units.delete(unit.slug);
-    unit.slug = canonicalSlug;
-    unit.record = { ...(existing?.record ?? {}), slug: canonicalSlug, name: displayNameOf(canonicalSlug, unit.state) };
-    if (isUsbHandle(unit.handle)) {
-      unit.handle.slug = canonicalSlug;
-      if (unit.state?.identity?.deviceId) unit.handle.deviceId = unit.state.identity.deviceId;
-    }
-    this.#units.set(canonicalSlug, unit);
+    this.#automaticUsb.delete(unit);
+    this.#rename(unit, canonicalSlug);
     this.#flushPending(unit, canonicalSlug);
     return unit;
   }
@@ -606,7 +646,7 @@ export class Fleet {
 
   #record(unit, entries) {
     if (entries.length === 0) return;
-    if (unit.slug.startsWith('usb-')) {
+    if (unit.provisional) {
       const held = this.#pendingEntries.get(unit) ?? [];
       held.push(...entries);
       this.#pendingEntries.set(unit, held);

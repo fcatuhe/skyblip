@@ -49,6 +49,7 @@ test('shared invalid vectors report an error and resync cleanly on the next vali
 });
 
 test('encodeWireFrame rejects invalid channels and out-of-range payloads with RangeError', () => {
+  assert.throws(() => encodeWireFrame(0x01, new Uint8Array([1])), RangeError);
   assert.throws(() => encodeWireFrame(0x03, new Uint8Array([1])), RangeError);
   assert.throws(() => encodeWireFrame(0x05, new Uint8Array([1])), RangeError);
   assert.throws(() => encodeWireFrame(-1, new Uint8Array([1])), RangeError);
@@ -61,7 +62,6 @@ test('encodeWireFrame rejects invalid channels and out-of-range payloads with Ra
 test('decodeWireFrames handles arbitrary chunk boundaries, empty delimiters, and isolated payload copies', () => {
   const inputs = [
     { channel: CHANNEL.config, payload: new Uint8Array([0x00, 0x00, 0x00]) },
-    { channel: CHANNEL.nmea, payload: new TextEncoder().encode('$GPRMC,123519,A*00\r\n') },
     { channel: CHANNEL.log, payload: new Uint8Array(254).fill(0xff) },
     { channel: CHANNEL.smp, payload: new Uint8Array(MAX_PAYLOAD_BYTES).map((_, i) => i & 0xff) },
   ];

@@ -351,9 +351,6 @@ de:
       verify_written: "Der USB-Schritt ist abgeschlossen. Verbinden Sie %{name} per Bluetooth, um die Firmware zu prüfen."
       verify_written_usb: "Der USB-Schritt ist abgeschlossen. Verbinden Sie %{name} per USB, um die Firmware zu prüfen."
       verify_trusted: "Der USB-Schritt ist abgeschlossen. Verbinden Sie %{name}, um die Firmware zu prüfen. Wenn das Gerät diesem Browser vertraut, ist zur Aktivierung kein Tastendruck nötig."
-      connect_after_flag: "Oder schalten Sie Web Bluetooth mit den Schritten auf dieser Seite ein. Öffnen Sie nach dem Neustart von Chrome Ihre Geräte und verbinden Sie es dort."
-      connect_after_adapter: "Oder schalten Sie Bluetooth mit den Schritten auf dieser Seite ein, dann erscheint hier %{action}."
-      verify_no_bluetooth: "Dieser Computer kann %{name} nicht per Bluetooth erreichen. Prüfen Sie die Firmware und schließen Sie die Einrichtung auf Ihrem Smartphone ab."
       resumed: "skyBlip ist auf %{name} installiert. Verbinden Sie das Gerät mit diesem Smartphone, um die Einrichtung abzuschließen."
       resumed_usb: "skyBlip ist auf %{name} installiert. Verbinden Sie das Gerät per USB, um die Einrichtung abzuschließen."
       resumed_no_bluetooth: "skyBlip ist auf %{name} installiert, aber dieser Browser kann sich nicht per Bluetooth verbinden. Öffnen Sie diese Seite in Chrome auf einem Android-Smartphone oder auf einem Computer mit Bluetooth."
@@ -573,6 +570,8 @@ de:
       link_lost: Die Verbindung ist abgebrochen. Bringen Sie das Gerät näher heran und verbinden Sie es erneut.
       upload_lost: Die Verbindung ist während der Übertragung abgebrochen. Bringen Sie das Gerät näher heran und verbinden Sie es erneut. Die Übertragung wird an derselben Stelle fortgesetzt.
       unreachable: Das Gerät hat nicht geantwortet. Prüfen Sie, ob es eingeschaltet, in der Nähe und nicht anderswo verbunden oder in den Bluetooth-Einstellungen gekoppelt ist, und verbinden Sie es dann erneut.
+      usb_unreachable: Der USB-Anschluss konnte nicht geöffnet werden. Prüfen Sie, ob das Kabel angeschlossen ist und kein anderes Programm das Gerät nutzt, und verbinden Sie es dann erneut.
+      usb_unreachable_linux: "Der USB-Anschluss konnte nicht geöffnet werden. Schließen Sie jedes Programm, das das Gerät nutzt. Nutzt es keines, führen Sie sudo usermod -aG dialout $USER in einem Terminal aus (unter Arch Linux heißt die Gruppe uucp), melden Sie sich ab und wieder an und verbinden Sie es dann erneut."
       not_back: Das Gerät hat sich nach dem Neustart nicht wieder verbunden. Verbinden Sie es erneut.
       timeout: Das Gerät antwortet nicht mehr. Stellen Sie die Verbindung wieder her und versuchen Sie es erneut.
       no_params: Das Gerät hat nicht gemeldet, wie viele Daten es auf einmal empfangen kann. Verbinden Sie es erneut.

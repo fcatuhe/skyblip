@@ -668,7 +668,6 @@ test('an Updater over USB connects without Web Bluetooth, skips ATT echo probing
   const { updater, until } = session({ device: handle, returnEveryMs: 5 });
   await updater.connect();
   await until(state => state.phase === 'ready' && state.running && state.settings);
-  assert.equal(updater.transport, 'usb');
   assert.equal(updater.state.transport, 'usb');
   assert.equal(updater.state.running, '0.1.0+12');
 
@@ -690,5 +689,44 @@ test('an Updater over USB connects without Web Bluetooth, skips ATT echo probing
   assert.equal(back.transport, 'usb');
   assert.equal(handle.port, returningPort);
   updater.disconnect();
+});
+
+test('a USB port that fails to open reports usb_unreachable off Linux and usb_unreachable_linux on desktop Linux', async () => {
+  const failingPort = () => {
+    const port = new EventTarget();
+    port.connected = true;
+    port.getInfo = () => ({ usbVendorId: 0x1209, usbProductId: 0x5afe });
+    port.open = async () => {
+      throw Object.assign(new Error('Failed to open serial port.'), { name: 'NetworkError' });
+    };
+    return port;
+  };
+  const previousTimings = globalThis.__skyblipTestTimings;
+  globalThis.__skyblipTestTimings = { usbOpenRetryMs: 0, usbOpenIntervalMs: 5 };
+  try {
+    const winPort = failingPort();
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { serial: { getPorts: async () => [winPort] }, userAgentData: { platform: 'Windows', mobile: false } },
+      configurable: true,
+      writable: true,
+    });
+    const win = session({ device: usbHandleFor(winPort) });
+    await win.updater.connect();
+    assert.equal(win.updater.state.phase, 'offline');
+    assert.equal(win.updater.state.notice.key, 'usb_unreachable');
+
+    const linuxPort = failingPort();
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { serial: { getPorts: async () => [linuxPort] }, userAgentData: { platform: 'Linux', mobile: false } },
+      configurable: true,
+      writable: true,
+    });
+    const linux = session({ device: usbHandleFor(linuxPort) });
+    await linux.updater.connect();
+    assert.equal(linux.updater.state.phase, 'offline');
+    assert.equal(linux.updater.state.notice.key, 'usb_unreachable_linux');
+  } finally {
+    globalThis.__skyblipTestTimings = previousTimings;
+  }
 });
 

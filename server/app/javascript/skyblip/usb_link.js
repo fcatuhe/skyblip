@@ -1,15 +1,23 @@
 import { decodeFrame, encodeFrame } from '#skyblip/link';
-import { nmeaLines } from '#skyblip/nmea';
+import { chunks, overheard as notifyTaps, serialQueue, settled, stageError, timed as timedWork, written as trackWrite } from '#skyblip/link_shared';
+import { hasWebSerial } from '#skyblip/readiness';
 import { CHANNEL, MAX_PAYLOAD_BYTES, decodeWireFrames, encodeWireFrame } from '#skyblip/wire_frame';
+
+export { hasWebSerial };
 
 export const SKYBLIP_USB_VENDOR = 0x1209;
 export const SKYBLIP_USB_PRODUCT = 0x5afe;
 export const SKYBLIP_USB_FILTER = { usbVendorId: SKYBLIP_USB_VENDOR, usbProductId: SKYBLIP_USB_PRODUCT };
 export const USB_BAUD_RATE = 115200;
+export const USB_BUFFER_SIZE = 4096;
 
 const DEFAULT_CONNECT_TIMEOUT_MS = 15_000;
 const DEFAULT_OPEN_RETRY_MS = 3_000;
 const DEFAULT_OPEN_INTERVAL_MS = 250;
+const DECODED_CHANNELS = {
+  [CHANNEL.config]: { endpoint: 'config', callback: 'onReply' },
+  [CHANNEL.log]: { endpoint: 'log', callback: 'onLog' },
+};
 
 const handles = new WeakMap();
 const links = new Map();
@@ -26,8 +34,6 @@ export function isSkyblipPort(port) {
 export class UsbDeviceHandle {
   kind = 'usb';
   name = 'skyBlip USB';
-  slug = null;
-  deviceId = null;
 
   constructor(port) {
     this.port = port;
@@ -62,10 +68,6 @@ export function isUsbHandle(device) {
   return Boolean(device && device.kind === 'usb');
 }
 
-export function hasWebSerial(scope = globalThis) {
-  return Boolean(scope?.navigator?.serial);
-}
-
 export async function requestUsbHandle() {
   if (!hasWebSerial()) throw new Error('This browser has no Web Serial: use Chrome or Edge.');
   const port = await navigator.serial.requestPort({ filters: [SKYBLIP_USB_FILTER] });
@@ -78,44 +80,8 @@ export async function permittedUsbHandles() {
   return ports.filter(isSkyblipPort).map(usbHandleFor);
 }
 
-function serialQueue() {
-  let tail = Promise.resolve();
-  return operation => {
-    const run = tail.then(operation);
-    tail = run.then(settled, settled);
-    return run;
-  };
-}
-
-function settled() {}
-
-function* chunks(bytes, size = MAX_PAYLOAD_BYTES) {
-  for (let at = 0; at < bytes.length; at += size) yield bytes.subarray(at, at + size);
-}
-
-function stageError(stage, error) {
-  if (error && typeof error === 'object' && !('stage' in error)) {
-    try {
-      error.stage = stage;
-    } catch {}
-  }
-  return error;
-}
-
 function timed(stage, ms, work) {
-  let timer;
-  const deadline = new Promise((_, reject) => {
-    timer = setTimeout(() => {
-      const error = new Error(`USB timed out during ${stage}.`);
-      error.name = 'TimeoutError';
-      reject(stageError(stage, error));
-    }, ms);
-  });
-  const attempt = Promise.resolve().then(work).catch(error => {
-    throw stageError(stage, error);
-  });
-  attempt.catch(settled);
-  return Promise.race([attempt, deadline]).finally(() => clearTimeout(timer));
+  return timedWork(stage, ms, work, 'USB');
 }
 
 function delay(ms) {
@@ -164,13 +130,15 @@ async function openPort(handle, { timeoutMs, openRetryMs, openIntervalMs }) {
       }
     }
     const pendingClose = closingPorts.get(port);
-    if (pendingClose) await pendingClose.catch(settled);
+    if (pendingClose) {
+      await timed('serial', Math.max(1, deadline - Date.now()), () => pendingClose.catch(settled));
+    }
     let opening;
     let opened = false;
     openPorts.add(port);
     try {
       const remaining = Math.max(1, deadline - Date.now());
-      opening = Promise.resolve().then(() => port.open({ baudRate: USB_BAUD_RATE }));
+      opening = Promise.resolve().then(() => port.open({ baudRate: USB_BAUD_RATE, bufferSize: USB_BUFFER_SIZE }));
       await timed('serial', remaining, () => opening);
       opened = true;
       return port;
@@ -194,50 +162,27 @@ async function openPort(handle, { timeoutMs, openRetryMs, openIntervalMs }) {
 }
 
 function overheard(link, entry) {
-  if (link.closed) return;
-  for (const listener of taps.get(link.handle) ?? []) {
-    try {
-      listener(entry);
-    } catch (error) {
-      console.error('A tap failed on a frame, and the link carried on:', error);
-    }
-  }
+  notifyTaps(taps, link.handle, link, entry);
 }
 
 function dispatchFrame(link, { channel, payload }) {
-  if (channel === CHANNEL.config) {
+  const decoded = DECODED_CHANNELS[channel];
+  if (decoded) {
     let frame;
     try {
       frame = decodeFrame(payload);
     } catch (error) {
-      overheard(link, { endpoint: 'config', direction: 'in', frame: null, bytes: payload, error });
-      for (const client of link.clients) client.onReply?.(null, payload, error);
+      overheard(link, { endpoint: decoded.endpoint, direction: 'in', frame: null, bytes: payload, error });
+      for (const client of link.clients) client[decoded.callback]?.(null, payload, error);
       return;
     }
-    overheard(link, { endpoint: 'config', direction: 'in', frame, bytes: payload });
-    for (const client of link.clients) client.onReply?.(frame, payload);
-    return;
-  }
-  if (channel === CHANNEL.log) {
-    let frame;
-    try {
-      frame = decodeFrame(payload);
-    } catch (error) {
-      overheard(link, { endpoint: 'log', direction: 'in', frame: null, bytes: payload, error });
-      for (const client of link.clients) client.onLog?.(null, payload, error);
-      return;
-    }
-    overheard(link, { endpoint: 'log', direction: 'in', frame, bytes: payload });
-    for (const client of link.clients) client.onLog?.(frame, payload);
+    overheard(link, { endpoint: decoded.endpoint, direction: 'in', frame, bytes: payload });
+    for (const client of link.clients) client[decoded.callback]?.(frame, payload);
     return;
   }
   if (channel === CHANNEL.smp) {
     overheard(link, { endpoint: 'smp', direction: 'in', bytes: payload });
     for (const client of link.clients) client.onSmp?.(payload);
-    return;
-  }
-  if (channel === CHANNEL.nmea) {
-    link.feedNmea(payload);
   }
 }
 
@@ -321,12 +266,13 @@ async function openLink(handle, forget, options) {
       error.name = 'NetworkError';
       throw stageError('serial', error);
     }
+    await writer.write(Uint8Array.of(0));
   } catch (error) {
     try { reader?.releaseLock?.(); } catch {}
     try { writer?.releaseLock?.(); } catch {}
     try { await port.close?.(); } catch {}
     openPorts.delete(port);
-    throw error;
+    throw stageError('serial', error);
   }
   const link = {
     handle,
@@ -339,12 +285,7 @@ async function openLink(handle, forget, options) {
     exclusive: serialQueue(),
     forget,
     onDisconnect: null,
-    feedNmea: null,
   };
-  link.feedNmea = nmeaLines(line => {
-    overheard(link, { endpoint: 'stream', direction: 'in', line });
-    for (const client of link.clients) client.onLine?.(line);
-  });
   link.onDisconnect = () => {
     disconnectedPorts.add(port);
     closeLink(link);
@@ -403,18 +344,19 @@ export async function connectUsb({
   link.clients.add(client);
 
   const { exclusive } = link;
-  const sent = (endpoint, bytes) => overheard(link, { endpoint, direction: 'out', bytes });
-  const written = async (endpoint, write) => {
-    try {
-      return await write();
-    } catch (error) {
-      overheard(link, { event: 'failed', endpoint, error });
-      throw error;
-    }
-  };
+  const notify = entry => overheard(link, entry);
+  const sent = (endpoint, bytes) => notify({ endpoint, direction: 'out', bytes });
+  const written = (endpoint, write) => trackWrite(notify, endpoint, write);
   const writeWire = (channel, payload) => {
     if (link.closed) throw new Error('USB link is closed.');
     return link.writer.write(encodeWireFrame(channel, payload));
+  };
+  const sendEncoded = (endpoint, channel, fields) => {
+    const bytes = encodeFrame(fields);
+    return exclusive(() => {
+      sent(endpoint, bytes);
+      return written(endpoint, () => writeWire(channel, bytes));
+    });
   };
 
   return {
@@ -432,20 +374,12 @@ export async function connectUsb({
       throw new Error('This device has no serial endpoint.');
     },
 
-    async sendConfig(fields) {
-      const bytes = encodeFrame(fields);
-      await exclusive(() => {
-        sent('config', bytes);
-        return written('config', () => writeWire(CHANNEL.config, bytes));
-      });
+    sendConfig(fields) {
+      return sendEncoded('config', CHANNEL.config, fields);
     },
 
-    async sendLog(fields) {
-      const bytes = encodeFrame(fields);
-      await exclusive(() => {
-        sent('log', bytes);
-        return written('log', () => writeWire(CHANNEL.log, bytes));
-      });
+    sendLog(fields) {
+      return sendEncoded('log', CHANNEL.log, fields);
     },
 
     async sendSmp(packet, writeBytes = MAX_PAYLOAD_BYTES) {

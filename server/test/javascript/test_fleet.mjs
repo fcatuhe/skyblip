@@ -521,10 +521,9 @@ test('Fleet.connect with via usb probes all free permitted ports, and BLE connec
   const shelf = storage();
   shelf.setItem('skyblip.devices.v1', JSON.stringify([{ slug: 'go-00012a', name: 'skyBlip Go 00012A' }]));
   const bravo = new FakeSkyblip({ name: 'skyBlip Bravo 5C1D', product: 'bravo', address: null, bluetoothTag: 0x5c1d, bufSize: 2475 });
-  const goUsb = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 2475 });
-  const goBle = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 2475 });
+  const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 2475 });
   const bravoPort = bravo.usbPort();
-  const goPort = goUsb.usbPort();
+  const goPort = go.usbPort();
   const serial = Object.assign(new EventTarget(), {
     ports: [bravoPort, goPort],
     getPorts: async () => [...serial.ports],
@@ -532,7 +531,7 @@ test('Fleet.connect with via usb probes all free permitted ports, and BLE connec
       throw Object.assign(new Error('Cancelled'), { name: 'NotFoundError' });
     },
   });
-  const radio = airwaves(goBle);
+  const radio = airwaves(go);
   Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio, serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
 
   const fleet = new Fleet({ storage: shelf });
@@ -584,13 +583,12 @@ test('concurrent connectNewUsb calls coalesce while the first call is still open
   u1.disconnect();
 });
 
-test('takeOver during USB reconcile detaches an active or rebooting BLE updater without spurious disconnects', async () => {
+test('takeOver during USB reconcile identifies and takes over from a local BLE link holding the claim, releases BLE, and loads full settings over USB', async () => {
   const entries = [];
   const journal = { record: (name, properties, { device } = {}) => entries.push({ name, device, ...properties }) };
-  const goBle = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 2475 });
-  const goUsb = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 2475 });
-  const radio = airwaves(goBle);
-  const goPort = goUsb.usbPort();
+  const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, stored: { aircraft_type: 3, callsign: 'F-TAKE' }, bufSize: 2475 });
+  const radio = airwaves(go);
+  const goPort = go.usbPort();
   const serial = Object.assign(new EventTarget(), {
     ports: [goPort],
     getPorts: async () => [...serial.ports],
@@ -600,15 +598,21 @@ test('takeOver during USB reconcile detaches an active or rebooting BLE updater 
 
   const fleet = new Fleet({ storage: storage(), journal, returnEveryMs: 5 });
   const bleUnit = await fleet.connectNew();
-  await settled(fleet, () => bleUnit.state?.running);
+  await settled(fleet, () => bleUnit.state?.running && bleUnit.state?.settings);
+  assert.equal(go.claim, 'ble');
   const oldUpdater = bleUnit.updater;
 
   const usbUnit = await fleet.connectNewUsb({ port: goPort });
-  await settled(fleet, () => usbUnit.state?.running && usbUnit.transport === 'usb');
+  await settled(fleet, () => usbUnit.state?.running && usbUnit.state?.settings && usbUnit.transport === 'usb');
   assert.equal(usbUnit, bleUnit);
   assert.notEqual(usbUnit.updater, oldUpdater);
+  assert.equal(go.ble.connected, false);
+  assert.equal(go.usb.connected, true);
+  assert.equal(go.claim, 'usb');
   assert.equal(usbUnit.linked, true);
   assert.equal(usbUnit.transport, 'usb');
+  assert.equal(usbUnit.state.notice, null);
+  assert.equal(usbUnit.state.settings.callsign, 'F-TAKE');
 
   await new Promise(resolve => setTimeout(resolve, 20));
   const usbDisconnects = entries.filter(e => e.name === 'device.disconnected' && e.transport === 'usb');
@@ -617,11 +621,33 @@ test('takeOver during USB reconcile detaches an active or rebooting BLE updater 
   usbUnit.disconnect();
 });
 
-test('takeOver stops a rebooting BLE updater so its retry timer never fires after USB takes over', async () => {
-  const goBle = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 300 });
-  const goUsb = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 2475 });
-  const radio = airwaves(goBle);
-  const bleDevice = radio.deviceOf(goBle);
+test('when an external app holds the claim, connectNewUsb surfaces claimed immediately and closes the port', async () => {
+  const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, claimedBy: 2, bufSize: 2475 });
+  const goPort = go.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [goPort],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => goPort,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { serial }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: storage() });
+  const started = Date.now();
+  const unit = await fleet.connectNewUsb({ port: goPort });
+  const elapsed = Date.now() - started;
+
+  assert.ok(elapsed < 1000, `expected fast claimed return, took ${elapsed} ms`);
+  assert.equal(unit.linked, false);
+  assert.equal(unit.state.notice?.key, 'claimed');
+  assert.equal(go.usb.connected, false);
+  assert.ok(goPort.closedCount >= 1);
+  assert.deepEqual(fleet.units, []);
+});
+
+test('takeOver stops a rebooting BLE updater so its retry timer never fires after manual USB takeover', async () => {
+  const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 2475 });
+  const radio = airwaves(go);
+  const bleDevice = radio.deviceOf(go);
   let bleReconnects = 0;
   const realConnect = bleDevice.gatt.connect.bind(bleDevice.gatt);
   bleDevice.gatt.connect = async () => {
@@ -629,7 +655,7 @@ test('takeOver stops a rebooting BLE updater so its retry timer never fires afte
     if (bleReconnects > 1) throw Object.assign(new Error('Still rebooting'), { name: 'NetworkError' });
     return realConnect();
   };
-  const goPort = goUsb.usbPort();
+  const goPort = go.usbPort();
   const serial = Object.assign(new EventTarget(), {
     ports: [goPort],
     getPorts: async () => [...serial.ports],
@@ -643,7 +669,7 @@ test('takeOver stops a rebooting BLE updater so its retry timer never fires afte
   await bleUnit.updater.choose(signedImage({ major: 0, minor: 2, revision: 0, build: 15 }, 6000), 'skyblip-go-0.2.0+15.signed.bin');
   bleUnit.updater.install();
   await settled(fleet, () => bleUnit.state.phase === 'confirming');
-  goBle.press();
+  go.press();
   await settled(fleet, () => bleUnit.state.phase === 'rebooting');
   const rebootingUpdater = bleUnit.updater;
 
@@ -661,10 +687,9 @@ test('takeOver stops a rebooting BLE updater so its retry timer never fires afte
 });
 
 test('a Go plugged into USB during a Bluetooth upload keeps its upload going', async () => {
-  const goBle = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 300 });
-  const goUsb = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 2475 });
-  const radio = airwaves(goBle);
-  const goPort = goUsb.usbPort();
+  const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 300 });
+  const radio = airwaves(go);
+  const goPort = go.usbPort();
   const serial = Object.assign(new EventTarget(), {
     ports: [],
     getPorts: async () => [...serial.ports],
@@ -681,7 +706,7 @@ test('a Go plugged into USB during a Bluetooth upload keeps its upload going', a
   await bleUnit.updater.choose(signedImage({ major: 0, minor: 2, revision: 0, build: 15 }, 60000), 'skyblip-go-0.2.0+15.signed.bin');
   bleUnit.updater.install();
   await settled(fleet, () => bleUnit.state.phase === 'confirming');
-  goBle.press();
+  go.press();
   await settled(fleet, () => bleUnit.state.phase === 'uploading');
 
   serial.ports.push(goPort);
@@ -699,5 +724,86 @@ test('a Go plugged into USB during a Bluetooth upload keeps its upload going', a
   assert.equal(bleUnit.transport, 'ble');
   assert.equal(bleUnit.state.phase, 'uploading');
 
+  goPort.unplug();
   bleUnit.disconnect();
+});
+
+test('a Bluetooth unit rebooting after an install is not stolen by a USB connect event, keeps its install witness, and connects USB once settled', async () => {
+  const entries = [];
+  const journal = { record: (name, properties, { device } = {}) => entries.push({ name, device, ...properties }) };
+  const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 300 });
+  const radio = airwaves(go);
+  const bleDevice = radio.deviceOf(go);
+  let allowReturn = false;
+  const realConnect = bleDevice.gatt.connect.bind(bleDevice.gatt);
+  bleDevice.gatt.connect = async () => {
+    if (allowReturn || !go.finished) return realConnect();
+    throw Object.assign(new Error('Still rebooting'), { name: 'NetworkError' });
+  };
+  const goPort = go.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => goPort,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio, serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: storage(), journal, returnEveryMs: 10 });
+  await fleet.restore();
+  const bleUnit = await fleet.connectNew();
+  await settled(fleet, () => bleUnit.state?.running);
+  const installingUpdater = bleUnit.updater;
+
+  await bleUnit.updater.choose(signedImage({ major: 0, minor: 2, revision: 0, build: 15 }, 6000), 'skyblip-go-0.2.0+15.signed.bin');
+  bleUnit.updater.install();
+  await settled(fleet, () => bleUnit.state.phase === 'confirming');
+  go.press();
+  await settled(fleet, () => bleUnit.state.phase === 'rebooting');
+
+  serial.ports.push(goPort);
+  serial.dispatchEvent(Object.assign(new Event('connect'), { port: goPort }));
+  await new Promise(resolve => setTimeout(resolve, 25));
+  assert.equal(bleUnit.updater, installingUpdater);
+  assert.equal(bleUnit.state.phase, 'rebooting');
+  assert.deepEqual(bleUnit.state.attempt, { version: '0.2.0+15', restarted: true });
+  assert.equal(go.usb.connected, false);
+
+  go.running = '0.2.0.15';
+  allowReturn = true;
+  await settled(fleet, () => bleUnit.transport === 'usb' && bleUnit.linked && bleUnit.state?.settings);
+
+  const installed = entries.find(e => e.name === 'device.installed');
+  assert.ok(installed, 'expected device.installed witness before USB takeover');
+  assert.equal(installed.to, '0.2.0+15');
+  assert.equal(bleUnit.transport, 'usb');
+  assert.equal(go.ble.connected, false);
+  assert.equal(go.usb.connected, true);
+
+  bleUnit.disconnect();
+});
+
+test('Fleet.restore connects permitted USB ports before BLE so USB claims first on page load', async () => {
+  const shelf = storage();
+  shelf.setItem('skyblip.devices.v1', JSON.stringify([{ slug: 'go-00012a', name: 'skyBlip Go 00012A' }]));
+  const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 2475 });
+  const radio = airwaves(go);
+  radio.getDevices = async () => [radio.deviceOf(go)];
+  const goPort = go.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [goPort],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => goPort,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio, serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: shelf });
+  await fleet.restore();
+  const unit = fleet.unit('go-00012a');
+  assert.equal(unit.linked, true);
+  assert.equal(unit.transport, 'usb');
+  assert.equal(go.ble.connected, false);
+  assert.equal(go.usb.connected, true);
+  assert.equal(go.claim, 'usb');
+
+  unit.disconnect();
 });

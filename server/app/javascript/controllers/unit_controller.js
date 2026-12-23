@@ -30,20 +30,10 @@ export default class extends DeviceController {
     super.disconnect()
   }
 
-  async link() {
+  async link({ params: { via } = {} } = {}) {
     this.failure = null
     try {
-      await this.fleet.connect(this.slugValue)
-    } catch (error) {
-      this.failure = { key: "failed", detail: error.message }
-    }
-    this.render()
-  }
-
-  async linkUsb() {
-    this.failure = null
-    try {
-      const connected = await this.fleet.connect(this.slugValue, { via: "usb" })
+      const connected = await this.fleet.connect(this.slugValue, via ? { via } : {})
       if (connected && connected !== this.unit && !connected.linked && connected.state?.notice) this.failure = connected.state.notice
     } catch (error) {
       this.failure = { key: "failed", detail: error.message }
@@ -63,7 +53,7 @@ export default class extends DeviceController {
       unit.disconnect()
       await dropped
     }
-    return via === "usb" ? this.linkUsb() : this.link()
+    return this.link({ params: via ? { via } : {} })
   }
 
   unlink() {

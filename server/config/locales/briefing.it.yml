@@ -351,9 +351,6 @@ it:
       verify_written: "Il passaggio USB è terminato. Collega %{name} via Bluetooth per verificare il firmware."
       verify_written_usb: "Il passaggio USB è terminato. Collega %{name} via USB per verificare il firmware."
       verify_trusted: "Il passaggio USB è terminato. Collega %{name} per verificare il firmware. Se il dispositivo riconosce questo browser, non dovrai premere il pulsante per attivarlo."
-      connect_after_flag: "Oppure attiva Web Bluetooth con i passaggi di questa pagina. Dopo il riavvio di Chrome, apri I tuoi dispositivi e collegalo da lì."
-      connect_after_adapter: "Oppure accendi il Bluetooth con i passaggi di questa pagina, e qui compare %{action}."
-      verify_no_bluetooth: "Questo computer non può collegarsi a %{name} via Bluetooth. Verifica il firmware e completa la configurazione sul telefono."
       resumed: "skyBlip è installato su %{name}. Collegalo da questo telefono per completare la configurazione."
       resumed_usb: "skyBlip è installato su %{name}. Collegalo via USB per completare la configurazione."
       resumed_no_bluetooth: "skyBlip è installato su %{name}, ma questo browser non può collegarsi via Bluetooth. Apri questa pagina in Chrome su un telefono Android, o su un computer con Bluetooth."
@@ -573,6 +570,8 @@ it:
       link_lost: Il collegamento si è interrotto. Avvicina il dispositivo e ricollega.
       upload_lost: Il collegamento si è interrotto durante il trasferimento. Avvicina il dispositivo e ricollega. Il trasferimento riprende da dove si era fermato.
       unreachable: Il dispositivo non ha risposto. Controlla che sia acceso, vicino e non connesso altrove né associato nelle impostazioni Bluetooth, poi ricollega.
+      usb_unreachable: Non è stato possibile aprire la porta USB. Controlla che il cavo sia collegato e che nessun altro programma stia usando il dispositivo, poi ricollega.
+      usb_unreachable_linux: "Non è stato possibile aprire la porta USB. Chiudi ogni programma che sta usando il dispositivo. Se nessuno lo usa, esegui sudo usermod -aG dialout $USER in un terminale (su Arch Linux il gruppo è uucp), esci e rientra nella sessione, poi ricollega."
       not_back: Il dispositivo non si è ricollegato dopo il riavvio. Collegalo di nuovo.
       timeout: Il dispositivo non risponde più. Ricollega e riprova.
       no_params: Il dispositivo non ha comunicato quanti dati può ricevere alla volta. Ricollega.

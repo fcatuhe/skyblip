@@ -9,6 +9,7 @@ import {
   SKYBLIP_USB_PRODUCT,
   SKYBLIP_USB_VENDOR,
   USB_BAUD_RATE,
+  USB_BUFFER_SIZE,
   connectUsb,
   hasWebSerial,
   isSkyblipPort,
@@ -27,6 +28,7 @@ function fakeSerialPort({ vendorId = SKYBLIP_USB_VENDOR, productId = SKYBLIP_USB
   let open = false;
   let writing = false;
   const received = [];
+  const rawWrites = [];
   const signals = [];
 
   port.connected = true;
@@ -34,6 +36,7 @@ function fakeSerialPort({ vendorId = SKYBLIP_USB_VENDOR, productId = SKYBLIP_USB
   port.closedCount = 0;
   port.forgotten = false;
   port.received = received;
+  port.rawWrites = rawWrites;
   port.signals = signals;
   port.openedWith = null;
   port.getInfo = () => ({ usbVendorId: vendorId, usbProductId: productId });
@@ -82,6 +85,7 @@ function fakeSerialPort({ vendorId = SKYBLIP_USB_VENDOR, productId = SKYBLIP_USB
       async write(chunk) {
         if (writing) port.overlaps++;
         writing = true;
+        rawWrites.push(Uint8Array.from(chunk));
         await new Promise(resolve => setImmediate(resolve));
         writing = false;
         feed(chunk);
@@ -162,8 +166,9 @@ test('connectUsb opens at 115200 with DTR, multiplexes config/log/smp frames, an
     onSmp: bytes => smps.push(bytes),
   });
 
-  assert.deepEqual(port.openedWith, { baudRate: USB_BAUD_RATE });
+  assert.deepEqual(port.openedWith, { baudRate: USB_BAUD_RATE, bufferSize: USB_BUFFER_SIZE });
   assert.deepEqual(port.signals, [{ dataTerminalReady: true }]);
+  assert.deepEqual(port.rawWrites[0], Uint8Array.of(0));
   assert.equal(client.transport, 'USB');
   assert.equal(client.kind, 'usb');
   assert.equal(client.hasConfig, true);
@@ -391,5 +396,26 @@ test('concurrent connectUsb rejects cleanly if the link closes before resolving'
     error => error.name === 'NetworkError' && error.stage === 'serial',
   );
   untap();
+  await tick();
+});
+
+test('openPort times out if a previous port.close() hangs instead of waiting forever', async () => {
+  const port = fakeSerialPort();
+  let releaseClose;
+  const realClose = port.close.bind(port);
+  port.close = () => new Promise(resolve => {
+    releaseClose = () => realClose().then(resolve);
+  });
+  installSerial({ ports: [port] });
+  const handle = usbHandleFor(port);
+
+  const client = await connectUsb({ device: handle });
+  client.disconnect();
+
+  await assert.rejects(
+    () => connectUsb({ device: handle, timeoutMs: 20, openRetryMs: 0, openIntervalMs: 5 }),
+    error => error.name === 'TimeoutError' && error.stage === 'serial',
+  );
+  releaseClose();
   await tick();
 });

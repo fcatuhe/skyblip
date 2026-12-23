@@ -8,7 +8,7 @@ class BriefingWordsTest < ActiveSupport::TestCase
   NEVER_ASKED = %w[no_command no_version invalid].freeze
   UPDATE_NOTICES = %w[
     claimed window_closed older wrong_key wrong_product unmarked_image too_large not_image flash smp failed refused
-    timeout link_lost upload_lost not_back not_skyblip no_bluetooth no_file no_params shelf_failed needs_full recovering
+    timeout link_lost upload_lost unreachable usb_unreachable usb_unreachable_linux not_back not_skyblip no_bluetooth no_file no_params shelf_failed needs_full recovering
     probation reverted image_refused settings_prior settings_defaults went_dark_flat imu_writing not_activated
   ].freeze
   CAPTURE_NOTICES = %w[capture_armed capture_stopped screen_test_armed expired cancelled prompt_pending refused_on_device].freeze

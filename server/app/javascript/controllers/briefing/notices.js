@@ -1,6 +1,6 @@
 import { say } from "controllers/briefing/words"
 
-export const LINK_NOTICES = new Set(["link_lost", "upload_lost", "unreachable", "not_back", "timeout", "claimed", "small_mtu", "no_bluetooth", "not_skyblip", "failed", "no_params"])
+export const LINK_NOTICES = new Set(["link_lost", "upload_lost", "unreachable", "usb_unreachable", "usb_unreachable_linux", "not_back", "timeout", "claimed", "small_mtu", "no_bluetooth", "not_skyblip", "failed", "no_params"])
 export const REFUSALS = new Set(["cancelled", "refused_on_device"])
 
 export const PROMPTS = { set: "SETTINGS", capture: "CAPTURE", pair: "PAIR BRAVO" }

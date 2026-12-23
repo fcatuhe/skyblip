@@ -351,9 +351,6 @@ sv:
       verify_written: "USB-steget är klart. Anslut till %{name} via Bluetooth för att verifiera firmwaren."
       verify_written_usb: "USB-steget är klart. Anslut till %{name} via USB för att verifiera firmwaren."
       verify_trusted: "USB-steget är klart. Anslut till %{name} för att verifiera firmwaren. Om förtroendeposten gick igenom behöver du inte trycka på knappen för att aktivera."
-      connect_after_flag: "Eller slå på Web Bluetooth med stegen på den här sidan. När Chrome har startat om öppnar du Dina enheter och ansluter därifrån."
-      connect_after_adapter: "Eller slå på Bluetooth med stegen på den här sidan, så visas %{action} här."
-      verify_no_bluetooth: "Den här datorn kan inte nå %{name} via Bluetooth. Verifiera firmwaren och slutför konfigureringen på din telefon."
       resumed: "skyBlip är installerat på %{name}. Anslut den från den här telefonen för att slutföra konfigureringen."
       resumed_usb: "skyBlip är installerat på %{name}. Anslut den via USB för att slutföra konfigureringen."
       resumed_no_bluetooth: "skyBlip är installerat på %{name}, men den här webbläsaren kan inte ansluta via Bluetooth. Öppna den här sidan i Chrome på en Android-telefon, eller på en dator med Bluetooth."
@@ -573,6 +570,8 @@ sv:
       link_lost: Anslutningen bröts. Flytta enheten närmare och återanslut.
       upload_lost: Anslutningen bröts under överföringen. Flytta enheten närmare och återanslut. Överföringen fortsätter där den avbröts.
       unreachable: Enheten svarade inte. Kontrollera att den är påslagen, i närheten och inte ansluten någon annanstans eller parkopplad i Bluetooth-inställningarna, och anslut igen.
+      usb_unreachable: USB-porten kunde inte öppnas. Kontrollera att kabeln är ansluten och att inget annat program använder enheten, och anslut igen.
+      usb_unreachable_linux: "USB-porten kunde inte öppnas. Stäng eventuella program som använder enheten. Om inget gör det, kör sudo usermod -aG dialout $USER i en terminal (gruppen heter uucp på Arch Linux), logga ut och in igen och anslut igen."
       not_back: Enheten kom inte tillbaka efter omstarten. Anslut den igen.
       timeout: Enheten slutade svara. Återanslut och försök igen.
       no_params: Enheten rapporterade inte hur mycket data den kan ta emot åt gången. Återanslut.

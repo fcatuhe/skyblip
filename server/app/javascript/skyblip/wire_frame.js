@@ -1,6 +1,6 @@
 import { crc32 } from '#skyblip/uf2';
 
-export const CHANNEL = { config: 0x00, nmea: 0x01, log: 0x02, smp: 0x04 };
+export const CHANNEL = { config: 0x00, log: 0x02, smp: 0x04 };
 export const MAX_PAYLOAD_BYTES = 495;
 
 const OVERHEAD_BYTES = 5;

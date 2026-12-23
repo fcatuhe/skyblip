@@ -35,21 +35,12 @@ export default class extends Controller {
     this.glass = null
   }
 
-  async find() {
+  async find({ params: { via } = {} } = {}) {
     this.failure = null
     try {
-      const unit = await this.fleet.connectNew({ activation: true })
-      if (unit) this.candidate = unit
-    } catch (error) {
-      this.failure = { key: "failed", detail: error.message }
-    }
-    this.#render()
-  }
-
-  async findUsb() {
-    this.failure = null
-    try {
-      const unit = await this.fleet.connectNewUsb({ filter: "activation" })
+      const unit = via === "usb"
+        ? await this.fleet.connectNewUsb({ filter: "activation" })
+        : await this.fleet.connectNew({ activation: true })
       if (unit) this.candidate = unit
     } catch (error) {
       this.failure = { key: "failed", detail: error.message }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { DRIVE_FILE, Installer, USB_VENDORS } from '#skyblip/installer';
+import { DRIVE_FILE, Installer, USB_FILTERS } from '#skyblip/installer';
 import { LAYOUTS, RECORD_BYTES, parseUf2, readSpan, recordPage, trustRecord } from '#skyblip/uf2';
 import { FakeNode } from './fake_meshtastic.mjs';
 import { releaseUf2 } from './fake_uf2.mjs';
@@ -95,7 +95,7 @@ function written(drive) {
 test('a T-Echo running Meshtastic is named, restarted into its drive, and given skyBlip with this browser trusted', async () => {
   const { unit, node, drive, port, asked } = installer({ node: new FakeNode({ nodeNum: 0x9a3f2a, hwModel: 7 }) });
   await unit.restart();
-  assert.deepEqual(asked, [{ filters: USB_VENDORS.map(usbVendorId => ({ usbVendorId })) }]);
+  assert.deepEqual(asked, [{ filters: USB_FILTERS }]);
   assert.deepEqual(port.opened, { baudRate: 115200 });
   assert.equal(node.restarted, true);
   assert.equal(port.closed, true);

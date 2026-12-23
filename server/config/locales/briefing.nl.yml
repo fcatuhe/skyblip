@@ -351,9 +351,6 @@ nl:
       verify_written: "De USB-stap is klaar. Verbind met %{name} via Bluetooth om de firmware te controleren."
       verify_written_usb: "De USB-stap is klaar. Verbind met %{name} via USB om de firmware te controleren."
       verify_trusted: "De USB-stap is klaar. Verbind met %{name} om de firmware te controleren. Als het vertrouwensbewijs is opgeslagen, hoef je de knop niet in te drukken om te activeren."
-      connect_after_flag: "Of schakel Web Bluetooth in met de stappen op deze pagina. Zodra Chrome opnieuw is opgestart, open je Jouw apparaten en verbind je vanaf daar."
-      connect_after_adapter: "Of schakel Bluetooth in met de stappen op deze pagina, dan verschijnt %{action} hier."
-      verify_no_bluetooth: "Deze computer kan %{name} niet via Bluetooth bereiken. Controleer de firmware en rond de installatie af op je telefoon."
       resumed: "skyBlip is geïnstalleerd op %{name}. Verbind vanaf deze telefoon om de installatie af te ronden."
       resumed_usb: "skyBlip is geïnstalleerd op %{name}. Verbind via USB om de installatie af te ronden."
       resumed_no_bluetooth: "skyBlip is geïnstalleerd op %{name}, maar deze browser kan niet via Bluetooth verbinden. Open deze pagina in Chrome op een Android-telefoon, of op een computer met Bluetooth."
@@ -573,6 +570,8 @@ nl:
       link_lost: De verbinding viel weg. Breng het apparaat dichterbij en verbind opnieuw.
       upload_lost: De verbinding viel weg tijdens het uploaden. Breng het apparaat dichterbij en verbind opnieuw. Het uploaden gaat verder waar het stopte.
       unreachable: Het apparaat antwoordde niet. Controleer of het aan staat, dichtbij is en niet ergens anders verbonden of gekoppeld is in de Bluetooth-instellingen, en verbind opnieuw.
+      usb_unreachable: De USB-poort kon niet worden geopend. Controleer of de kabel is aangesloten en geen ander programma het apparaat gebruikt, en verbind opnieuw.
+      usb_unreachable_linux: "De USB-poort kon niet worden geopend. Sluit programma's die het apparaat gebruiken. Is dat niet het geval, voer dan sudo usermod -aG dialout $USER uit in een terminal (op Arch Linux is de groep uucp), log uit en weer in en verbind opnieuw."
       not_back: Het apparaat kwam niet terug na het opnieuw opstarten. Verbind het opnieuw.
       timeout: Het apparaat stopte met antwoorden. Verbind opnieuw en probeer het nog eens.
       no_params: Het apparaat meldde niet hoeveel gegevens het tegelijk kan ontvangen. Verbind opnieuw.

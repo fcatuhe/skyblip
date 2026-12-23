@@ -2,7 +2,9 @@ import { versionText } from '#skyblip/image';
 import { IDENTIFY_WITHIN_MS, MeshtasticLink } from '#skyblip/meshtastic';
 import { BLOCK_BYTES, LAYOUTS, Uf2Error, boardOf, encodeUf2, imageOf, parseUf2, trustRecord, withTrustRecord } from '#skyblip/uf2';
 
-export const USB_VENDORS = [0x239a, 0x2886, 0x1209];
+import { SKYBLIP_USB_FILTER } from '#skyblip/usb_link';
+
+export const USB_FILTERS = [{ usbVendorId: 0x239a }, { usbVendorId: 0x2886 }, SKYBLIP_USB_FILTER];
 export const BAUD_RATE = 115200;
 export const DRIVE_FILE = 'SKYBLIP.UF2';
 const INFO_FILE = 'INFO_UF2.TXT';
@@ -62,7 +64,7 @@ export class Installer {
     this.#set({ phase: 'choosing_port', port: null, notice: null });
     let port;
     try {
-      port = await this.#serial.requestPort({ filters: USB_VENDORS.map(usbVendorId => ({ usbVendorId })) });
+      port = await this.#serial.requestPort({ filters: USB_FILTERS });
     } catch (error) {
       if (error.name === 'NotFoundError') return this.#set({ phase: 'idle', notice: { key: 'port_closed' } });
       return this.#set({ phase: 'idle', notice: { key: 'port_failed', detail: error.message } });
