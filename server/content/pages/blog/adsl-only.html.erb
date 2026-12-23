@@ -4,7 +4,7 @@ nav_title: FLARM and ADS-L
 description: "skyBlip Go receives FLARM but sends only ADS-L. What that means for glider pilots, how Go shares its radio, and why Bravo has its own."
 published_on: "2026-11-27"
 parent: blog
-updated_on: "2026-12-07"
+updated_on: "2026-12-23"
 card_diagram: second
 ---
 
@@ -27,6 +27,7 @@ card_diagram: second
   <p>François built skyBlip first for light powered aircraft, which is what he flies. <a href="https://groups.google.com/g/softrf_community/c/-YdkcBhyub8">In his answer to Moshe</a>, he explained why we chose one way to transmit. The European Union Aviation Safety Agency (EASA) brought manufacturers together around ADS-L and published the specification, ADS-L 4 SRD-860 Issue 2. EASA lists ADS-L as a way to make aircraft electronically conspicuous in U-space under SERA.6005(c).</p>
   <p>Only the protocol needs to be public. Manufacturers can share a radio format and still compete on the products they build. Each device that sends ADS-L instead of a closed protocol gives every ADS-L receiver another signal it can read.</p>
   <p>skyBlip has held its own manufacturer address range in the ADS-L registry since October 2026. Every clause of the specification that the firmware implements has its own conformance test. We are preparing the <%= link_to_page "easa/ads-l/conformity", label: "declaration of conformity" %>.</p>
+  <p>For a full overview of the open EASA standard, compatible devices and navigation apps, read our <%= link_to_page "ads-l", label: "ADS-L guide" %>.</p>
 </section>
 
 <section>

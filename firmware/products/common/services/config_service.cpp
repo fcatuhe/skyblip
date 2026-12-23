@@ -330,19 +330,13 @@ bool ConfigService::answers(link::Command command) const {
 }
 
 void ConfigService::send_config() {
-    uint8_t frame[comms::kSmallestSupportedPayloadBytes];
-    cbor::Writer writer(frame, sizeof(frame));
-    writer.add_code(link::kCommandKey, link::Command::Config);
-    store_.write_fields(writer, paired_tag_);
-    write_channel(writer);
-    store_.write_later_fields(writer);
-    told_revision_ = store_.aircraft_revision();
-    const int bytes = writer.finish();
-    if (bytes == 0) {
-        diagnostics_.link_drops++;
-        return;
-    }
-    (void)reply(frame, bytes);
+    reply_cbor<comms::kSmallestSupportedPayloadBytes>(
+        link::Command::Config, [this](cbor::Writer& writer) {
+            store_.write_fields(writer, paired_tag_);
+            write_channel(writer);
+            store_.write_later_fields(writer);
+            told_revision_ = store_.aircraft_revision();
+        });
 }
 
 void ConfigService::send_aircraft(const cbor::Reader& frame) {
@@ -351,16 +345,10 @@ void ConfigService::send_aircraft(const cbor::Reader& frame) {
         refuse(link::Reason::Invalid);
         return;
     }
-    uint8_t reply_frame[comms::kSmallestSupportedPayloadBytes];
-    cbor::Writer writer(reply_frame, sizeof(reply_frame));
-    writer.add_code(link::kCommandKey, link::Command::Aircraft);
-    store_.write_aircraft_fields(writer, index.value());
-    const int bytes = writer.finish();
-    if (bytes == 0) {
-        diagnostics_.link_drops++;
-        return;
-    }
-    (void)reply(reply_frame, bytes);
+    reply_cbor<comms::kSmallestSupportedPayloadBytes>(
+        link::Command::Aircraft, [this, index](cbor::Writer& writer) {
+            store_.write_aircraft_fields(writer, index.value());
+        });
 }
 
 void ConfigService::stage_settings(const events::RxFrame& frame) {
@@ -389,7 +377,7 @@ void ConfigService::stage_settings(const events::RxFrame& frame) {
         return;
     }
     if (!store_.asks_pilot(reader)) {
-        apply_unasked_settings(reader);
+        apply_settings(reader, false);
         return;
     }
     pending_set_bytes_ = frame.bytes;
@@ -398,23 +386,13 @@ void ConfigService::stage_settings(const events::RxFrame& frame) {
     std::memcpy(prompt_detail_, detail, sizeof(detail));
 }
 
-void ConfigService::apply_settings(const cbor::Reader& frame) {
+void ConfigService::apply_settings(const cbor::Reader& frame, bool remember) {
     const Status applied = store_.apply(frame);
     if (applied != Status::Ok) {
         acknowledge(false, settings_refusal(applied));
         return;
     }
-    remember_browser();
-    settings_dirty_ = true;
-    acknowledge(true);
-}
-
-void ConfigService::apply_unasked_settings(const cbor::Reader& frame) {
-    const Status applied = store_.apply(frame);
-    if (applied != Status::Ok) {
-        acknowledge(false, settings_refusal(applied));
-        return;
-    }
+    if (remember) remember_browser();
     settings_dirty_ = true;
     acknowledge(true);
 }

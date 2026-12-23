@@ -15,6 +15,15 @@ class JournalTest < ApplicationSystemTestCase
       const ext = new Error("extension failed")
       ext.stack = "Error: extension failed\\n    at run (chrome-extension://abcdef/content.js:4:9)"
       dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: ext }))
+      const anonRejection = new TypeError("Failed to fetch")
+      anonRejection.stack = "TypeError: Failed to fetch\\n    at j_ (<anonymous>:96:181106)\\n    at <anonymous>:96:182624"
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: anonRejection }))
+      const anonError = new Error("injected error")
+      anonError.stack = "Error: injected error\\n    at <anonymous>:1:12"
+      dispatchEvent(new ErrorEvent("error", { message: anonError.message, filename: "<anonymous>", lineno: 1, colno: 12, error: anonError }))
+      const mixed = new TypeError("mixed site error")
+      mixed.stack = `TypeError: mixed site error\\n    at <anonymous>:1:5\\n    at load (${location.origin}/assets/application.js:8:3)`
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: mixed }))
       const restricted = new Error('Permission denied to access property "nodeType"')
       restricted.stack = "elementFromNode@/assets/stimulus.min-4b1e420e.js:4:7250\\nprocessAddedNodes@/assets/stimulus.min-4b1e420e.js:4:6936"
       dispatchEvent(new ErrorEvent("error", { message: `Error: ${restricted.message}`, filename: `${location.origin}/assets/stimulus.min-4b1e420e.js`, lineno: 4, colno: 7250, error: restricted }))
@@ -22,9 +31,9 @@ class JournalTest < ApplicationSystemTestCase
                                               error: new TypeError("the gauge broke") }))
     JS
 
-    assert_equal "the gauge broke", journaled("browser.failed").payload["message"]
+    assert_equal "mixed site error", journaled("browser.failed").payload["message"]
     assert_equal true, page.evaluate_async_script(JOURNAL_FLUSHED)
-    assert_equal [ "the gauge broke" ], Event.where(name: "browser.failed").map { it.payload["message"] }
+    assert_equal [ "mixed site error", "the gauge broke" ], Event.where(name: "browser.failed").order(:id).map { it.payload["message"] }
   end
 
   test "a Turbo request the network dropped is left out, and the site's own rejection is told" do
@@ -44,7 +53,9 @@ class JournalTest < ApplicationSystemTestCase
       document.body.append(frame)
     JS
     page.execute_script(<<~JS)
-      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: new TypeError("the gauge broke") }))
+      const own = new TypeError("the gauge broke")
+      own.stack = `TypeError: the gauge broke\\n    at read (${location.origin}/assets/application.js:3:7)`
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: own }))
     JS
 
     assert_equal "Failed to fetch", dropped
@@ -110,7 +121,9 @@ class JournalTest < ApplicationSystemTestCase
       document.body.append(frame1)
     JS
     page.execute_script(<<~JS)
-      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: new TypeError("the gauge broke") }))
+      const own = new TypeError("the gauge broke")
+      own.stack = `TypeError: the gauge broke\\n    at read (${location.origin}/assets/application.js:3:7)`
+      dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: own }))
     JS
 
     assert_equal [ "AbortError:signal is aborted without reason", "TypeError:Failed to fetch" ], seen

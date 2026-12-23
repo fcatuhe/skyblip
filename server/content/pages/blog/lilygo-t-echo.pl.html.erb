@@ -1,0 +1,138 @@
+---
+title: "LilyGO T-Echo w lotnictwie: ADS-L i FLARM ze skyBlip"
+nav_title: LilyGO T-Echo
+slug: blog/lilygo-t-echo-lotnictwo
+description: "Zamień LilyGO T-Echo 868 MHz z barometrem BME280 w odbiornik ADS-L i FLARM ze skyBlip Go: właściwy wariant, instalacja w przeglądarce i ograniczenia."
+published_on: "2026-12-23"
+parent: blog
+updated_on: "2026-12-23"
+card_photo: pages/index/skyblip-go-techo.avif
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 23 grudnia 2026</p>
+  <h1>Jak używać LilyGO T-Echo w lotnictwie ze skyBlip</h1>
+  <p class="lede">LilyGO T-Echo to gotowe kieszonkowe urządzenie LoRa 868&nbsp;MHz produkowane seryjnie dla sieci Meshtastic. Po wgraniu z przeglądarki darmowego, otwartego firmware&rsquo;u skyBlip staje się ono <%= link_to_page "features", label: "skyBlip Go" %>: czytelnym w pełnym słońcu urządzeniem, które nadaje Twoją pozycję w <%= link_to_page "ads-l", label: "ADS-L" %> oraz odbiera ruch ADS&#8209;L i FLARM, od 68&nbsp;&euro; bez abonamentu.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Co T-Echo daje w kabinie</h2>
+  <div class="feature">
+    <div>
+      <h3>Energooszczędne radio, GPS i ekran e-paper w jednej gotowej obudowie.</h3>
+      <p>W białej obudowie LilyGO T-Echo łączy mikrokontroler Nordic nRF52840 (Bluetooth Low Energy, bez Wi&#8209;Fi), radio Semtech SX1262 na pasmo 868&nbsp;MHz, odbiornik GNSS Quectel L76K, ekran e-paper 1,54&nbsp;cala oraz, we właściwym wariancie, barometr Bosch BME280. Ponieważ sprzęt powstaje w dużych seriach, pilot może <%= link_to_page "buy", label: "kupić gotowe urządzenie już od 68 &euro;".html_safe %> zamiast wydawać setki lub tysiące euro.</p>
+      <p>Po wgraniu skyBlip T-Echo nadaje w locie Twoją pozycję w ADS&#8209;L co sekundę (25&nbsp;mW w paśmie&nbsp;M 868&nbsp;MHz) i pokazuje ruch ADS&#8209;L oraz FLARM zarówno na własnym ekranie radaru, jak i przez Bluetooth w zgodnych aplikacjach nawigacyjnych.</p>
+    </div>
+    <figure class="shot shot--photo">
+      <%= content_image_tag "pages/index/skyblip-go-techo.avif", alt: "LilyGO T-Echo z oprogramowaniem skyBlip Go, anteną 868 MHz i radarem ruchu na ekranie e-paper" %>
+      <figcaption>LilyGO T-Echo z firmware&rsquo;em skyBlip Go na ekranie e-paper 1,54&nbsp;cala.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Który wariant zamówić</h2>
+  <h3>Dwa wymagania są obowiązkowe: pasmo 868&nbsp;MHz i barometr BME280.</h3>
+  <p>LilyGO sprzedaje kilka wersji T-Echo dla różnych regionów. Nie ma znaczenia, czy oferta wymienia fabrycznie wgrane Meshtastic czy SoftRF, ponieważ skyBlip zastępuje firmware, ale dwie cechy sprzętowe są niezbędne:</p>
+  <ul>
+    <li><strong>Pasmo radiowe 868&nbsp;MHz.</strong> Europejski ADS&#8209;L (SRD&#8209;860) i FLARM pracują na 868&nbsp;MHz. Nie zamawiaj wersji 433&nbsp;MHz ani 915&nbsp;MHz.</li>
+    <li><strong>Barometr Bosch BME280.</strong> Przy każdym uruchomieniu skyBlip sprawdza odpowiedź radia oraz czujnika BME280. T-Echo bez BME280 nie uruchomi się i nie da się aktywować. W locie barometr mierzy wysokość ciśnieniową (1013,25&nbsp;hPa) do <%= link_to_page "blog/altitude-references", label: "porównań barometrycznych" %> z celami Mode&nbsp;S i ADS&#8209;B bez wysokości GPS, zasila tarczę <span class="mono">FL</span> oraz wariometr i wysyła zdania NMEA <span class="mono">$PGRMZ</span> oraz <span class="mono">$LK8EX1</span> do aplikacji nawigacyjnej.</li>
+  </ul>
+  <p>LilyGO oferuje również większy <strong>T-Echo Plus</strong> (w skyBlip jako <strong>Go+</strong>, od 96&nbsp;&euro;). Oba mają ten sam radar i to samo radio, a różnią się czterema elementami sprzętowymi:</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Cecha</th>
+          <th scope="col">T-Echo (skyBlip Go)</th>
+          <th scope="col">T-Echo Plus (skyBlip Go+)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Cena orientacyjna</th>
+          <td>Od 68&nbsp;&euro; (<%= link_to_page "buy", label: "zobacz oferty", anchor: "where" %>)</td>
+          <td>Od 96&nbsp;&euro; (<%= link_to_page "buy", label: "zobacz oferty", anchor: "where" %>)</td>
+        </tr>
+        <tr>
+          <th scope="row">Akumulator</th>
+          <td>850&nbsp;mAh</td>
+          <td>2&nbsp;400&nbsp;mAh</td>
+        </tr>
+        <tr>
+          <th scope="row">Czas pracy na stanowisku (na ziemi)</th>
+          <td>19&nbsp;godzin (GPS 2&nbsp;Hz, w Tango połączonym z Bravo; ~18&nbsp;h&nbsp;50&nbsp;min prognozowane w locie)</td>
+          <td>49&nbsp;godzin 59&nbsp;minut (GPS 1&nbsp;Hz, bez połączenia Bluetooth; ~47&nbsp;h prognozowane przy 2&nbsp;Hz)</td>
+        </tr>
+        <tr>
+          <th scope="row">Alerty</th>
+          <td>Alarm na ekranie radaru</td>
+          <td>Ekran, sygnał dźwiękowy i wibracja</td>
+        </tr>
+        <tr>
+          <th scope="row">Czujnik inercyjny</th>
+          <td>Brak</td>
+          <td>Akcelerometr Bosch BHI260AP i ekran przeciążeń (g&#8209;meter)</td>
+        </tr>
+        <tr>
+          <th scope="row">Montaż w kabinie</th>
+          <td>Śruby M3 i dysk 1/4&Prime; (<%= link_to_page "mount", label: "poradnik montażu" %>)</td>
+          <td>Wbudowany gwint 1/4&Prime; z tyłu obudowy</td>
+        </tr>
+        <tr>
+          <th scope="row">Wymagana wersja</th>
+          <td>868&nbsp;MHz z barometrem BME280</td>
+          <td>868&nbsp;MHz z barometrem BME280</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Instalacja i konfiguracja</h2>
+  <h3>Wgrane w kilka minut z przeglądarki, bez lutowania i bez konta.</h3>
+  <p>Podłącz T-Echo do komputera z macOS, Windows lub Linuxem kablem USB&#8209;C do przesyłu danych i otwórz <%= link_to "Briefing", briefing_setup_path(locale: I18n.locale) %> w Chrome lub Edge. Briefing wgrywa firmware przez USB i prowadzi przez aktywację Bluetooth oraz konfigurację statku powietrznego, bez Arduino, bez wiersza poleceń i bez zakładania konta. Możesz też ręcznie skopiować plik <span class="mono">.uf2</span> na dysk <span class="mono">TECHOBOOT</span> po dwukrotnym szybkim wciśnięciu RESET: zobacz <%= link_to_page "install", label: "Instalacja skyBlip" %>.</p>
+  <p>Jeśli komputer nie ma Bluetooth, Briefing przekazuje aktywację kodem QR do Chrome na Androidzie. Na iPhonie i iPadzie silnik Safari blokuje Web Bluetooth w Briefing, ale codzienne ustawienia (8&nbsp;profili statków powietrznych, znak wywoławczy, adres ICAO ADS&#8209;B, ID FLARM, zasięg, alarm i tryb kablowy) działają <%= link_to_page "controls", label: "bezpośrednio w menu Go" %>: zobacz <%= link_to_page "blog/supported-devices", label: "zgodne urządzenia" %>.</p>
+  <p><strong>Porównanie z SoftRF na tej samej płytce.</strong> SoftRF to uznany otwarty firmware, który również działa na T-Echo. Obsługuje jednak tylko jeden protokół naraz (wybrany w ustawieniach) i wymaga ręcznego znalezienia właściwego pliku, uruchomienia trybu aktualizacji oraz konfiguracji osobną aplikacją lub narzędziem. skyBlip powstał od podstaw i nie jest forkiem SoftRF: instaluje się z przeglądarki, nadaje ADS&#8209;L przy jednoczesnym odbiorze ADS&#8209;L i FLARM, a testy automatyczne weryfikują każdy zaimplementowany punkt ADS&#8209;L Issue&nbsp;2. Więcej w artykule <%= link_to_page "blog/skyblip-softrf-stratux", label: "skyBlip, SoftRF i Stratux" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Użycie w kabinie i ograniczenia</h2>
+  <h3>Czytelny w pełnym słońcu, połączony przez Bluetooth z aplikacją i gotowy na rozbudowę o ADS&#8209;B.</h3>
+  <p>Umieść T-Echo tak, aby antena stała pionowo w górę z dobrym widokiem na niebo, z dala od metalu, włókna węglowego i ciała pilota. Nasz <%= link_to_page "mount", label: "poradnik montażu w kabinie" %> opisuje zacisk na osłonę tablicy przyrządów z szybkozłączką pasujący do Go i Go+. Dzięki refleksyjnemu ekranowi e-paper 1,54&nbsp;cala obraz pozostaje ostry w ostrym słońcu i nie zużywa prądu na jego podtrzymanie.</p>
+  <p>Przez Bluetooth Low Energy Go wysyła ruch w formacie NMEA FLARM wraz z pozycją GPS 1&nbsp;Hz do <strong>maksymalnie trzech aplikacji nawigacyjnych jednocześnie</strong> (dwóch wolnych połączeń w Tango). Wśród zgodnych aplikacji są <strong>SkyDemon, SDVFR Next, EasyVFR&nbsp;4, VFRnav, XCSoar i LK8000</strong> na iPhonie, iPadzie i Androidzie. Ponieważ T-Echo ma BLE bez Wi&#8209;Fi, nie wysyła GDL&nbsp;90 i nie łączy się bezpośrednio z aplikacjami korzystającymi wyłącznie z Wi&#8209;Fi, takimi jak ForeFlight: zobacz <%= link_to_page "navigation-apps", label: "zestawienie aplikacji nawigacyjnych" %>.</p>
+  <p>Przed lotem pamiętaj o ograniczeniach:</p>
+  <ul>
+    <li><strong>Niecertyfikowane wsparcie obserwacji wzrokowej.</strong> skyBlip Go pomaga szybciej dostrzec ruch, ale nigdy nie zastępuje obserwacji przestrzeni na zewnątrz.</li>
+    <li><strong>Nie zastępuje transpondera.</strong> Radar kontroli ruchu lotniczego i transpondery ADS&#8209;B In nie widzą ADS&#8209;L. Nadal korzystaj z transpondera Mode&nbsp;S wymaganego w danej przestrzeni.</li>
+    <li><strong>Tylko odbiór FLARM.</strong> Go wyświetla na radarze szybowce i holówki z FLARM, ale nadaje wyłącznie w ADS&#8209;L. Nadawanie FLARM wymaga licencji FLARM.</li>
+    <li><strong>Brak odbioru ADS&#8209;B 1090&nbsp;MHz samodzielnie.</strong> Aby dodać odbiór ADS&#8209;B 1090&nbsp;MHz i wysokości Mode&nbsp;S, połącz T-Echo przez Bluetooth ze <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %> (Seeed SenseCAP MeshTracker&nbsp;X1, od 52&nbsp;&euro;), tworząc zestaw <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %>. <%= link_to_page "compare", label: "Porównaj skyBlip z PowerFLARM, Stratux i innymi systemami" %>.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "buy", label: "Kup skyBlip" %>, <%= link_to_page "install", label: "Instalacja skyBlip" %>, <%= link_to_page "mount", label: "Montaż w kabinie" %>, <%= link_to_page "navigation-apps", label: "Aplikacje nawigacyjne" %> i <%= link_to_page "compare", label: "Porównanie systemów" %>.
+      <span class="support">Warianty sprzętowe, ceny orientacyjne, instalacja z przeglądarki, montaż na osłonie tablicy i zgodność aplikacji.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-11-26-power-run-E68BD9.md">Test baterii Go</a>, <a href="https://github.com/fcatuhe/skyblip/blob/main/docs/bench/2026-10-15-power-run-0B1B2C.md">test baterii Go+</a> oraz <%= link_to_page "easa/ads-l/conformity", label: "projekt deklaracji zgodności ADS-L" %>.
+      <span class="support">Czasy pracy na ziemi (19&nbsp;h dla Go w Tango, 49&nbsp;h&nbsp;59&nbsp;min dla Go+) oraz obowiązkowy test rozruchowy radia SX1262 i barometru BME280.</span>
+    </li>
+    <li>
+      <strong>SoftRF</strong> &middot; <a href="https://github.com/lyusupov/SoftRF/wiki/Badge-Edition">Wiki Badge Edition</a>.
+      <span class="support">Obsługa i jednoprotokołowa konfiguracja SoftRF na LilyGO T-Echo.</span>
+    </li>
+  </ul>
+</section>

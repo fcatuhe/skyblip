@@ -6,7 +6,7 @@ void CallsignTable::learn(uint8_t address_mapping_table, uint32_t address, const
                           uint32_t now_s) {
     if (callsign == nullptr || callsign[0] == 0) return;
     int index = find_slot(address_mapping_table, address);
-    if (index < 0) index = oldest_slot();
+    if (index < 0) index = oldest_slot(now_s);
     if (index < 0) return;
 
     Entry& entry = slots_[static_cast<size_t>(index)];
@@ -36,7 +36,7 @@ uint32_t CallsignTable::heard_s(uint8_t address_mapping_table, uint32_t address)
 void CallsignTable::age_out(uint32_t now_s, uint32_t forget_s) {
     for (Entry& entry : slots_) {
         if (!entry.used) continue;
-        if (now_s < entry.heard_s || now_s - entry.heard_s <= forget_s) continue;
+        if (age_s(entry.heard_s, now_s) <= forget_s) continue;
         entry = Entry{};
     }
 }
@@ -51,12 +51,17 @@ int CallsignTable::find_slot(uint8_t address_mapping_table, uint32_t address) co
     return -1;
 }
 
-int CallsignTable::oldest_slot() const {
+int CallsignTable::oldest_slot(uint32_t now_s) const {
     int victim = -1;
+    uint32_t victim_age = 0;
     for (int i = 0; i < kMaxCallsigns; i++) {
         const Entry& entry = slots_[static_cast<size_t>(i)];
         if (!entry.used) return i;
-        if (victim < 0 || entry.heard_s < slots_[static_cast<size_t>(victim)].heard_s) victim = i;
+        const uint32_t entry_age = age_s(entry.heard_s, now_s);
+        if (victim < 0 || entry_age > victim_age) {
+            victim = i;
+            victim_age = entry_age;
+        }
     }
     return victim;
 }
