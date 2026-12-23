@@ -163,7 +163,7 @@ class ConfigService {
         radio_protocols_ = protocols;
     }
 
-    bool receives_adsb() const;
+    bool receives_adsb() const { return carries(comms::RadioProtocol::Adsb); }
 
     void confirm();
     void cancel();
@@ -225,6 +225,14 @@ class ConfigService {
 
    private:
     Status reply(const uint8_t* frame, int bytes) { return channel_.reply(frame, bytes); }
+    template <int Bytes, class Fill>
+    void reply_cbor(link::Command command, Fill&& fill) {
+        uint8_t frame[Bytes];
+        cbor::Writer writer(frame, Bytes);
+        writer.add_code(link::kCommandKey, command);
+        fill(writer);
+        (void)reply(frame, writer.finish());
+    }
     void acknowledge(bool accepted, std::optional<link::Reason> reason = std::nullopt) {
         channel_.acknowledge(accepted, reason);
     }
@@ -280,8 +288,7 @@ class ConfigService {
     void install_received_image();
     void refuse_landing(link::Reason reason);
     void open_upload_window();
-    void apply_settings(const cbor::Reader& frame);
-    void apply_unasked_settings(const cbor::Reader& frame);
+    void apply_settings(const cbor::Reader& frame, bool remember = true);
     bool signed_by_trusted_key() const;
     bool in_flight() const { return flight_state_ == flight::FlightState::Airborne; }
     bool activated() const { return identity_ != nullptr && identity_->activated(); }

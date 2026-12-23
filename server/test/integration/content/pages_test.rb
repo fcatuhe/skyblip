@@ -151,4 +151,24 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
       assert_select ".hero-figure img[fetchpriority=high]", 1, page.url_path
     end
   end
+
+  test "top product pages and core ADS-L articles link to their localized ADS-L hub" do
+    %w[features skyblip-go blog/who-sees-ads-l blog/why-ads-l].each do |base_slug|
+      Content::Page.all.select { it.base_slug == base_slug }.each do |page|
+        get page.url_path
+
+        adsl_path = Content::Page.find_by(base_slug: "ads-l", locale: page.locale).url_path
+        assert_select "main a[href=?]", adsl_path, { minimum: 1 }, page.url_path
+      end
+    end
+
+    Content::Page.all.select { it.base_slug == "skyblip-go" }.each do |page|
+      get page.url_path
+
+      %w[compare navigation-apps].each do |target_slug|
+        target_path = Content::Page.find_by(base_slug: target_slug, locale: page.locale).url_path
+        assert_select "main a[href=?]", target_path, { minimum: 1 }, "#{page.url_path} -> #{target_path}"
+      end
+    end
+  end
 end

@@ -5,6 +5,12 @@ export function onDesktopLinux(navigator) {
   return /Linux/.test(agent) && !/Android|CrOS/.test(agent);
 }
 
+export function onAndroid(navigator = globalThis.navigator) {
+  const platform = navigator?.userAgentData?.platform;
+  if (platform) return platform === 'Android';
+  return /Android/.test(navigator?.userAgent ?? '');
+}
+
 export function onChromium(navigator) {
   return Boolean(navigator?.userAgentData?.brands?.some(({ brand }) => brand === 'Chromium'));
 }

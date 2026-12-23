@@ -8,7 +8,7 @@ product:
   currency: EUR
   image: pages/index/skyblip-go-techo.avif
 description: "Zie ADS-L- en FLARM-verkeer op de radar van Go. Zend je positie uit via ADS-L. Een verkeerswaarschuwing laat zien waar je moet kijken."
-updated_on: "2026-12-07"
+updated_on: "2026-12-23"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -85,7 +85,7 @@ updated_on: "2026-12-07"
   <div class="feature">
     <div>
       <p>In de vlucht zendt Go elke seconde je positie uit via ADS-L. Hij stuurt ook je roepnaam in een apart bericht als je er een hebt ingesteld. Piloten met apparatuur die deze berichten ontvangt, kunnen je op hun scherm zien en herkennen.</p>
-      <p class="feature-guide"><%= link_to_page "radio", label: "Waar de seconde naartoe gaat", anchor: "second" %> <small>(Uit de handleiding &quot;De radioseconde&quot;)</small></p>
+      <p class="feature-guide"><%= link_to_page "radio", label: "Waar de seconde naartoe gaat", anchor: "second" %> <small>(Uit de handleiding &quot;De radioseconde&quot;)</small> &middot; <%= link_to_page "ads-l", label: "Wat is ADS-L?" %></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "radio-log.png", alt: "Het radiolog toont één regel per verzonden of ontvangen bericht, met tijdstip, kanaal, adres en signaalsterkte." %>

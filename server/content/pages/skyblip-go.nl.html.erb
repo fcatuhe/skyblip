@@ -4,7 +4,7 @@ nav_title: Proberen
 slug: proberen
 share_image: radar
 description: "Probeer de skyBlip-radar in de simulator. Zoek een luchtvaartuig, volg zijn koers en vergelijk een losse Go met Tango en ADS-B-verkeer."
-updated_on: "2026-11-18"
+updated_on: "2026-12-23"
 ---
 
 <% content_for :stylesheets, area_stylesheet_link_tags("simulator") %>
@@ -29,5 +29,6 @@ updated_on: "2026-11-18"
   <p>Met een losse Go zie je nabij ADS-L- en FLARM-verkeer.</p>
   <p>Vink &quot;Met Bravo (skyBlip Tango)&quot; aan. De simulator start opnieuw met een Go gekoppeld aan een Bravo. Nabij verkeer is nog steeds ADS-L en FLARM. Bravo voegt luchtvaartuigen toe die hun positie uitzenden in ADS-B. In dit scenario beginnen ze op 8 tot 30 km afstand.</p>
   <p>Kijk naar de rand om de radarcirkel. Die toont de richting van verkeer buiten de cirkel.</p>
+  <p><%= link_to_page "ads-l", label: "Wat is ADS-L?" %> &middot; <%= link_to_page "navigation-apps", label: "Compatibele navigatie-apps" %> &middot; <%= link_to_page "compare", label: "FLARM, ADS-L, Stratux en SafeSky vergelijken" %></p>
   <p class="signature"><%= link_to_page "buy", label: "Kies mijn apparaat", class: "button button--primary" %></p>
 </section>

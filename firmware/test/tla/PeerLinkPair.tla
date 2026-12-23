@@ -7,7 +7,7 @@
 \* The whole world is one record s, so every action is s' = F(s).
 EXTENDS Naturals, Sequences, FiniteSets
 
-CONSTANTS MaxReq, MaxPilot, MaxLoss, MaxFind, MaxQueue, MaxGone, RaceUp, PinOne, SamePass, GuardPending
+CONSTANTS MaxReq, MaxPilot, MaxLoss, MaxFind, MaxQueue, MaxGone, RaceUp, PinOne, SamePass, CheckAddress, GuardPending
 
 Bravos == {"X", "Y"}
 None == "none"
@@ -19,7 +19,7 @@ NoEntry == [used |-> FALSE, asked |-> FALSE, claimed |-> FALSE, cid |-> 0]
 Init == s = [
   \* Go: BravoService
   pin |-> IF PinOne THEN "X" ELSE None, step |-> "Idle", refusal |-> "None", link |-> "Down",
-  connecting |-> FALSE, up |-> FALSE, leaving |-> FALSE, fwOwed |-> FALSE, fwTried |-> FALSE,
+  connecting |-> FALSE, up |-> FALSE, discarding |-> FALSE, leaving |-> FALSE, fwOwed |-> FALSE, fwTried |-> FALSE,
   asking |-> FALSE, pw |-> None, found |-> {}, wanted |-> None, seekDue |-> FALSE,
   owed |-> FALSE, owedFor |-> 0,
   \* Go: ConfigService pairing
@@ -55,7 +55,7 @@ PairingEnded(w, v) ==
                  !.misAttributed = @ \/ w.owedFor /= w.cpeer]
 
 \* ---------------------------------------------------------------- Go
-Linked(w) == w.up /\ (w.step = "Waiting" \/ (w.step = "Idle" /\ w.pin /= None))
+Linked(w) == w.up /\ ~w.discarding /\ (w.step = "Waiting" \/ (w.step = "Idle" /\ w.pin /= None))
 
 AnswerLink(w, v) ==
   IF ~w.owed THEN w
@@ -112,14 +112,15 @@ Hear(w, a) ==
 
 CameUp(w, a) ==
   LET w1 == [w EXCEPT !.connecting = FALSE, !.up = TRUE]
-      pairing == w.step = "Connecting"
-      reconnecting == w.step = "Idle" /\ w.pin /= None
-  IN IF ~pairing /\ ~reconnecting THEN Disconnect(w1)
-     ELSE LET w2 == IF pairing THEN [w1 EXCEPT !.step = "Waiting", !.waitAddr = a] ELSE w1
+      pairing == w.step = "Connecting" /\ (~CheckAddress \/ a = w.pw)
+      reconnecting == w.step = "Idle" /\ w.pin /= None /\ (~CheckAddress \/ a = w.pin)
+  IN IF ~pairing /\ ~reconnecting THEN Disconnect([w1 EXCEPT !.discarding = CheckAddress])
+     ELSE LET w2 == IF pairing THEN [w1 EXCEPT !.step = "Waiting", !.waitAddr = a, !.discarding = FALSE]
+                    ELSE [w1 EXCEPT !.discarding = FALSE]
           IN WriteClaim(w2, w2.pin /= None)
 
 WentDown(w) ==
-  LET w1 == [w EXCEPT !.connecting = FALSE, !.up = FALSE]
+  LET w1 == [w EXCEPT !.connecting = FALSE, !.up = FALSE, !.discarding = FALSE]
       w2 == IF w1.leaving THEN Leave(w1) ELSE w1
       w3 == IF w2.step = "Waiting" THEN Refuse(w2, "LinkLost") ELSE w2
   IN IF w3.link = "Up" THEN [w3 EXCEPT !.link = "Down"] ELSE w3
@@ -129,7 +130,7 @@ AskAgain(w) ==
                                 !.waitAddr = w.pin], FALSE)
 
 TakeHealth(w, h) ==
-  IF ~w.up THEN w
+  IF ~w.up \/ w.discarding THEN w
   ELSE IF w.leaving THEN (IF ~h.p THEN Leave(w) ELSE w)
   ELSE IF w.step = "Waiting" /\ ~h.p THEN w
   ELSE IF w.step = "Idle" /\ w.pin /= None /\ ~h.p THEN AskAgain(w)

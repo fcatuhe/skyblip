@@ -204,7 +204,7 @@ void BravoService::drive_power_off(uint32_t now_ms) {
     if (!power_off_owed_) return;
     events::CentralEvent event{};
     while (central_events_.pop(event)) take_event(event, now_ms);
-    if (!paired(settings_) || leaving_ || step_ != BravoStep::Idle || !up_) {
+    if (!paired(settings_) || leaving_ || step_ != BravoStep::Idle || !up_ || discarding_) {
         power_off_owed_ = false;
         return;
     }
@@ -214,7 +214,9 @@ void BravoService::drive_power_off(uint32_t now_ms) {
 void BravoService::take_event(const events::CentralEvent& event, uint32_t now_ms) {
     switch (event.type) {
         case events::CentralEventType::Found: hear(event, now_ms); return;
-        case events::CentralEventType::Up: came_up(event.payload_bytes, now_ms); return;
+        case events::CentralEventType::Up:
+            came_up(event.address, event.payload_bytes, now_ms);
+            return;
         case events::CentralEventType::Down: went_down(); return;
     }
 }
@@ -230,21 +232,26 @@ void BravoService::hear(const events::CentralEvent& event, uint32_t now_ms) {
     if (found_count_ < kBravoFoundRows) found_[found_count_++] = event.address;
 }
 
-void BravoService::came_up(uint16_t payload_bytes, uint32_t now_ms) {
+void BravoService::came_up(const events::BluetoothAddress& address, uint16_t payload_bytes,
+                           uint32_t now_ms) {
     connecting_ = false;
     up_ = true;
-    const bool pairing = step_ == BravoStep::Connecting;
-    const bool reconnecting = step_ == BravoStep::Idle && paired(settings_);
+    const bool pairing = step_ == BravoStep::Connecting && address == pairing_with_;
+    const bool reconnecting =
+        step_ == BravoStep::Idle && paired(settings_) && address == settings_.bravo;
     if (!pairing && !reconnecting) {
+        discarding_ = true;
         central_.disconnect();
         return;
     }
+    discarding_ = false;
     if (payload_bytes < comms::kPeerPayloadFloorBytes && pairing) {
         refuse(BravoRefusal::NarrowLink);
         return;
     }
     if (payload_bytes < comms::kPeerPayloadFloorBytes) {
         link_ = BravoLink::Narrow;
+        discarding_ = true;
         central_.disconnect();
         return;
     }
@@ -258,6 +265,7 @@ void BravoService::came_up(uint16_t payload_bytes, uint32_t now_ms) {
 void BravoService::went_down() {
     connecting_ = false;
     up_ = false;
+    discarding_ = false;
     if (leaving_) leave();
     aircraft_address_warning_.unpaired();
     if (step_ == BravoStep::Waiting) refuse(BravoRefusal::LinkLost);
@@ -282,7 +290,7 @@ void BravoService::take_frame(const events::RxFrame& frame, uint32_t now_ms) {
 }
 
 void BravoService::take_health(ConstByteSpan bytes, uint32_t now_ms) {
-    if (!up_) return;
+    if (!up_ || discarding_) return;
     const Result<comms::PeerHealth> health = comms::read_health(bytes);
     if (health.status() == Status::Unsupported) {
         refuse_protocol();

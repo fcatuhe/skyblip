@@ -95,3 +95,13 @@ TEST_CASE("dfu check: an image with no SHA-256 TLV is undigested") {
     SlotImage slot(image);
     CHECK(dfu::check_image(slot) == ports::StagedCheck::Undigested);
 }
+
+TEST_CASE("dfu check: an unhashed protected TLV area ahead of the digest is not matched") {
+    std::vector<uint8_t> image = signed_image();
+    image[10] = 0;
+    image[11] = 0;
+    const Sha256::Digest unhashed_protected = Sha256::of(image.data(), 0x14c);
+    std::memcpy(image.data() + 0x178 + 8, unhashed_protected.data(), unhashed_protected.size());
+    SlotImage slot(image);
+    CHECK(dfu::check_image(slot) == ports::StagedCheck::Undigested);
+}

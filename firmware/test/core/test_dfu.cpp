@@ -162,6 +162,7 @@ TEST_CASE("dfu: a version reads back from the text format_version writes, and no
                             "0.0.100+1", "0.0.0+100000", "-1.2.0+15", "0..0+1"}) {
         CHECK_FALSE(parse_version(bad, untouched));
     }
+    CHECK_FALSE(parse_version(nullptr, untouched));
     CHECK(untouched == ports::ImageVersion{9, 9, 9, 9});
 }
 
@@ -243,6 +244,27 @@ TEST_CASE("dfu: a header whose sizes run past 4 GiB is not read as an image") {
     header[10] = 0x00;
     REQUIRE(read_header(header.data(), header.size(), out));
     CHECK(out.unprotected_tlv_offset() == 0xffffffffu);
+}
+
+TEST_CASE("dfu: image_end refuses a TLV area shorter than its header or past 4 GiB") {
+    std::vector<uint8_t> header = header_of({0, 1, 0, 892});
+    ImageHeader out;
+    REQUIRE(read_header(header.data(), header.size(), out));
+
+    const uint8_t short_area[] = {0x07, 0x69, 0x03, 0x00};
+    CHECK_FALSE(image_end(out, short_area, sizeof(short_area)));
+    const uint8_t zero_area[] = {0x07, 0x69, 0x00, 0x00};
+    CHECK_FALSE(image_end(out, zero_area, sizeof(zero_area)));
+    const uint8_t empty_area[] = {0x07, 0x69, 0x04, 0x00};
+    CHECK(image_end(out, empty_area, sizeof(empty_area)) == out.unprotected_tlv_offset() + 4u);
+
+    header[12] = 0xff;
+    header[13] = 0xfd;
+    header[14] = 0xff;
+    header[15] = 0xff;
+    REQUIRE(read_header(header.data(), header.size(), out));
+    REQUIRE(out.unprotected_tlv_offset() == 0xffffffffu);
+    CHECK_FALSE(image_end(out, empty_area, sizeof(empty_area)));
 }
 
 TEST_CASE("dfu: the key hash is found among the TLVs, behind a protected area too") {

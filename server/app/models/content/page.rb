@@ -1,11 +1,13 @@
 Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.erb") do
-  include Localizable
-
   frontmatter :title
   frontmatter :description
   frontmatter :nav_title
 
   def self.all = @all ||= super
+
+  def self.find_by(base_slug:, locale: I18n.locale)
+    indexed(:by_base_slug) { |page, map| map[[ page.locale, page.base_slug ]] ||= page }[[ locale.to_sym, base_slug ]]
+  end
 
   def self.find(slug, locale: I18n.locale)
     locale = locale.to_sym
@@ -22,35 +24,24 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
   def self.at(path)
     path = path.to_s.delete_suffix("/").presence || "/"
 
-    by_path[path]
+    indexed(:by_path) do |page, map|
+      map[page.url_path] ||= page
+      map[page.markdown_path] ||= page
+    end[path]
   end
 
   def self.by_locale_and_param
-    entries = all
-    source, index = @by_locale_and_param_index
-    return index if source.equal?(entries)
-
-    index = entries.each_with_object({}) do |page, map|
-      map[[ page.locale, page.to_param ]] ||= page
-    end
-    @by_locale_and_param_index = [ entries, index ]
-    index
+    indexed(:by_locale_and_param) { |page, map| map[[ page.locale, page.to_param ]] ||= page }
   end
   private_class_method :by_locale_and_param
 
-  def self.by_path
+  def self.indexed(key)
     entries = all
-    source, index = @by_path_index
-    return index if source.equal?(entries)
-
-    index = entries.each_with_object({}) do |page, map|
-      map[page.url_path] ||= page
-      map[page.markdown_path] ||= page
-    end
-    @by_path_index = [ entries, index ]
-    index
+    @indexes = {} unless @indexes_source.equal?(entries)
+    @indexes_source = entries
+    @indexes[key] ||= entries.each_with_object({}) { |page, map| yield page, map }
   end
-  private_class_method :by_path
+  private_class_method :indexed
 
   def self.read_in(locale)
     locale = locale.to_sym
@@ -85,6 +76,21 @@ Content::Page = Decant.define(dir: Rails.root.join("content/pages"), ext: "html.
   end
 
   def slug = @slug ||= super
+
+  def locale
+    @locale ||= begin
+      suffix = slug[/\.([a-z]{2,3})\z/, 1]&.to_sym
+      I18n.available_locales.include?(suffix) ? suffix : I18n.default_locale
+    end
+  end
+
+  def locale_parameter
+    locale unless locale == I18n.default_locale
+  end
+
+  def base_slug
+    @base_slug ||= slug.delete_suffix(".#{locale}")
+  end
 
   def to_param
     @to_param ||= frontmatter&.dig(:slug)&.to_s.presence || base_slug

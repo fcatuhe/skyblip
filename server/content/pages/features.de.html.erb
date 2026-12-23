@@ -8,7 +8,7 @@ product:
   currency: EUR
   image: pages/index/skyblip-go-techo.avif
 description: "Sehen Sie ADS-L- und FLARM-Verkehr auf dem Radar des Go. Senden Sie Ihre Position per ADS-L. Eine Verkehrswarnung zeigt, wohin Sie schauen sollten."
-updated_on: "2026-12-07"
+updated_on: "2026-12-23"
 ---
 
 <%= render "shared/device_tabs" %>
@@ -85,7 +85,7 @@ updated_on: "2026-12-07"
   <div class="feature">
     <div>
       <p>Im Flug sendet Go Ihre Position jede Sekunde per ADS-L. Haben Sie ein Rufzeichen eingegeben, sendet Go es in einer eigenen Meldung. Wer die Meldungen empfängt, kann Sie auf dem Display sehen und identifizieren.</p>
-      <p class="feature-guide"><%= link_to_page "radio", label: "Die Aufteilung der Funksekunde ansehen", anchor: "second" %> <small>(Aus der Anleitung »Funk«)</small></p>
+      <p class="feature-guide"><%= link_to_page "radio", label: "Die Aufteilung der Funksekunde ansehen", anchor: "second" %> <small>(Aus der Anleitung »Funk«)</small> &middot; <%= link_to_page "ads-l", label: "Was ist ADS-L?" %></p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "radio-log.png", alt: "Das Funkprotokoll zeigt je eine Zeile pro gesendeter oder empfangener Meldung mit Zeit, Kanal, Adresse und Signalpegel." %>
