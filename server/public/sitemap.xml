@@ -41,7 +41,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -309,6 +309,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/blog/skydemon-traffic-receiver</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/recepteur-trafic-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skydemon-ads-b-empfaenger"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ricevitore-traffico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/receptor-trafico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/skydemon-trafikmottagare"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/skydemon-verkeersontvanger"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/odbiornik-ruchu-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/blog/supported-devices</loc>
     <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/supported-devices"/>
@@ -492,7 +505,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -736,6 +749,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/skyblip-softrf-stratux"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/skyblip-softrf-stratux"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/skydemon-ads-b-empfaenger</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/recepteur-trafic-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skydemon-ads-b-empfaenger"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ricevitore-traffico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/receptor-trafico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/skydemon-trafikmottagare"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/skydemon-verkeersontvanger"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/odbiornik-ruchu-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/tasche-oder-einbau</loc>
@@ -1230,7 +1256,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -1461,6 +1487,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/wie-ziet-ads-l"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/kto-widzi-ads-l"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/who-sees-ads-l"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/receptor-trafico-skydemon</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/recepteur-trafic-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skydemon-ads-b-empfaenger"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ricevitore-traffico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/receptor-trafico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/skydemon-trafikmottagare"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/skydemon-verkeersontvanger"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/odbiornik-ruchu-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/red-o-radio</loc>
@@ -1913,7 +1952,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -2157,6 +2196,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/wie-ziet-ads-l"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/kto-widzi-ads-l"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/who-sees-ads-l"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/recepteur-trafic-skydemon</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/recepteur-trafic-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skydemon-ads-b-empfaenger"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ricevitore-traffico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/receptor-trafico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/skydemon-trafikmottagare"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/skydemon-verkeersontvanger"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/odbiornik-ruchu-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/reseau-ou-radio</loc>
@@ -2661,7 +2713,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -2905,6 +2957,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/netwerk-of-radio"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/siec-czy-radio"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/network-or-radio"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/ricevitore-traffico-skydemon</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/recepteur-trafic-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skydemon-ads-b-empfaenger"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ricevitore-traffico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/receptor-trafico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/skydemon-trafikmottagare"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/skydemon-verkeersontvanger"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/odbiornik-ruchu-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/skyblip-softrf-stratux</loc>
@@ -3356,7 +3421,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/nl/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -3622,6 +3687,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/skyblip-softrf-stratux"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/skyblip-softrf-stratux"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/nl/blog/skydemon-verkeersontvanger</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/recepteur-trafic-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skydemon-ads-b-empfaenger"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ricevitore-traffico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/receptor-trafico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/skydemon-trafikmottagare"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/skydemon-verkeersontvanger"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/odbiornik-ruchu-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
   </url>
   <url>
     <loc>https://skyblip.eu/nl/blog/twee-kastjes-en-ble</loc>
@@ -4054,7 +4132,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/pl/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -4233,6 +4311,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/niet-gecertificeerde-elektronische-zichtbaarheid"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/niecertyfikowana-widocznosc-elektroniczna"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/non-certified-e-conspicuity"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/blog/odbiornik-ruchu-skydemon</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/recepteur-trafic-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skydemon-ads-b-empfaenger"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ricevitore-traffico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/receptor-trafico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/skydemon-trafikmottagare"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/skydemon-verkeersontvanger"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/odbiornik-ruchu-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
   </url>
   <url>
     <loc>https://skyblip.eu/pl/blog/odniesienia-wysokosci</loc>
@@ -4791,7 +4882,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/sv/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -5070,6 +5161,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/skyblip-softrf-stratux"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/skyblip-softrf-stratux"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skyblip-softrf-stratux"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/blog/skydemon-trafikmottagare</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/recepteur-trafic-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/skydemon-ads-b-empfaenger"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/ricevitore-traffico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/receptor-trafico-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/skydemon-trafikmottagare"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/skydemon-verkeersontvanger"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/odbiornik-ruchu-skydemon"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
   </url>
   <url>
     <loc>https://skyblip.eu/sv/blog/tva-enheter-och-ble</loc>

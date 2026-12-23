@@ -1,0 +1,125 @@
+---
+title: "Odbiornik ADS-B, ADS-L i FLARM dla SkyDemon"
+nav_title: Odbiornik dla SkyDemon
+slug: blog/odbiornik-ruchu-skydemon
+description: "Odbieraj ruch ADS-B, ADS-L, FLARM i Mode S w SkyDemon przez Bluetooth ze skyBlip Bravo, Go lub Tango. Konfiguracja, GPS i filtr transpondera."
+published_on: "2026-12-23"
+parent: blog
+updated_on: "2026-12-23"
+card_photo: pages/skyblip-bravo/seeed-x1.avif
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 23 grudnia 2026</p>
+  <h1>Kieszonkowy odbiornik Bluetooth ADS&#8209;B, ADS&#8209;L i FLARM dla SkyDemon</h1>
+  <p class="lede">Wielu pilotów szuka małego odbiornika ADS&#8209;B, który pokaże ruch w SkyDemon bez montażu w tablicy przyrządów i bez rozładowywania powerbanku przez Wi&#8209;Fi. skyBlip działa na energooszczędnym sprzęcie kieszonkowym, łączy się ze SkyDemon na iPhonie, iPadzie i Androidzie przez Bluetooth Low Energy oraz dodaje <%= link_to_page "ads-l", label: "ADS-L" %> i FLARM obok ADS&#8209;B na 1090&nbsp;MHz.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Który zestaw wybrać</h2>
+  <h3>Trzy sposoby dostarczania ruchu do SkyDemon, od samego odbiornika ADS-B po wszystkie pasma w jednym strumieniu.</h3>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Zestaw</th>
+          <th scope="col">Sprzęt i cena orientacyjna</th>
+          <th scope="col">Odbiera</th>
+          <th scope="col">Nadaje</th>
+          <th scope="col">Ekran</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %></th>
+          <td>Seeed SenseCAP MeshTracker&nbsp;X1, od 52,15&nbsp;&euro;</td>
+          <td>ADS&#8209;B 1090&nbsp;MHz i Mode&nbsp;S bez namiaru</td>
+          <td>Nic</td>
+          <td>Brak ekranu (alerty dźwiękowe i wibracyjne)</td>
+        </tr>
+        <tr>
+          <th scope="row"><%= link_to_page "features", label: "skyBlip Go" %></th>
+          <td>LilyGO T&#8209;Echo (868&nbsp;MHz, BME280), od 68&nbsp;&euro;</td>
+          <td>ADS&#8209;L i FLARM</td>
+          <td>ADS&#8209;L</td>
+          <td>Radar e&#8209;paper 1,54&Prime;</td>
+        </tr>
+        <tr>
+          <th scope="row"><%= link_to_page "skyblip-tango", label: "skyBlip Tango" %></th>
+          <td>Go (lub Go+) sparowany z Bravo, od 120&nbsp;&euro;</td>
+          <td>ADS&#8209;L, FLARM, ADS&#8209;B i Mode&nbsp;S</td>
+          <td>ADS&#8209;L (przez Go)</td>
+          <td>Radar Go, jeden strumień Bluetooth do SkyDemon</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Kup gotowy sprzęt u <%= link_to_page "buy", label: "sprzedawców wskazanych na stronie zakupu" %> i <%= link_to_page "install", label: "zainstaluj darmowe oprogramowanie skyBlip" %> przez USB&#8209;C w Chrome lub Edge. Wszystkie trzy konfiguracje są niecertyfikowaną pomocą w obserwacji wzrokowej.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Jak działa połączenie Bluetooth</h2>
+  <div class="feature">
+    <div>
+      <h3>Bluetooth Low Energy zamiast Wi-Fi, bez parowania w systemie.</h3>
+      <p>Go i Bravo nie mają radia Wi&#8209;Fi i nie wysyłają GDL&nbsp;90. Rezygnacja z Wi&#8209;Fi utrzymuje niski pobór mocy (około 0,3&nbsp;W łącznie dla Tango) i nie blokuje połączenia Wi&#8209;Fi w tablecie. Oba urządzenia wysyłają strumień FLARM NMEA przez Bluetooth Low Energy (BLE) w obu szeregowych profilach Bluetooth szukanych przez aplikacje, w tym w profilu HM&#8209;10 używanym przez SkyDemon i PowerFLARM.</p>
+      <p>Nie szukaj Go ani Bravo w ustawieniach Bluetooth iPhone&rsquo;a, iPada ani Androida: skyBlip korzysta z BLE bez parowania systemowego i bez kodu PIN. Połącz się bezpośrednio wewnątrz SkyDemon. Zobacz <%= link_to_page "phone", label: "Ruch na telefonie" %> oraz <%= link_to_page "blog/supported-devices", label: "jakie urządzenia działają w locie i na ziemi" %>.</p>
+    </div>
+    <figure class="shot shot--photo">
+      <%= content_image_tag "pages/skyblip-bravo/seeed-x1.avif", alt: "skyBlip Bravo na czarnym odbiorniku Seeed SenseCAP MeshTracker X1 wielkości karty" %>
+      <figcaption>skyBlip Bravo na MeshTracker X1. Zdjęcie: Seeed Studio.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Połączenie ze SkyDemon</h2>
+  <h3>Cztery kroki w Connectivity, od firmware&rsquo;u 0.8.4.</h3>
+  <ol>
+    <li>Zaktualizuj Go lub Bravo do firmware&rsquo;u <strong>0.8.4 lub nowszego</strong> w <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>. Wersja&nbsp;0.8.4 poprawiła dwa szczegóły NMEA wymagane przez SkyDemon: typ fiksa barometrycznego <span class="mono">2</span> w <span class="mono">$PGRMZ</span> oraz zdanie <span class="mono">$GPGSA</span> po <span class="mono">$GPGGA</span> (zobacz <%= link_to_page "blog/connecting-nav-apps", label: "BLE, NMEA i co poprawiła wersja v0.8.4" %>).</li>
+    <li>Włącz Bravo (dla samego ADS&#8209;B i Mode&nbsp;S) albo Go (dla ADS&#8209;L i FLARM lub połączonego strumienia Tango ze sparowanym Bravo).</li>
+    <li>Otwórz SkyDemon na iPhonie, iPadzie lub Androidzie, wejdź w <strong>Connectivity</strong> i dodaj urządzenie Bluetooth.</li>
+    <li>Wybierz Go lub Bravo z listy i wskaż <strong>&bdquo;NMEA (FLARM or GPS)&rdquo;</strong>, czyli tę samą opcję, którą FLARM podaje dla PowerFLARM.</li>
+  </ol>
+  <p>W grudniu&nbsp;2026 pilot potwierdził, że SkyDemon wyświetla ruch ADS&#8209;L, FLARM i ADS&#8209;B ze skyBlip. Sami jeszcze nie testowaliśmy SkyDemon; <%= link_to_page "navigation-apps", label: "zestawienie zgodnych aplikacji nawigacyjnych" %> zbiera zgłoszenia pilotów i nasze testy. Go obsługuje do trzech jednoczesnych połączeń Bluetooth (dwa wolne po sparowaniu z Bravo w Tango), więc drugi telefon lub tablet może łączyć się równolegle.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Mode S, filtr własnego statku i GPS</h2>
+  <h3>Transpondery bez pozycji, ukrywanie własnego samolotu i GPS dla iPada Wi-Fi.</h3>
+  <p><strong>Cele Mode&nbsp;S bez namiaru.</strong> Czytając FLARM NMEA, SkyDemon wyświetla także statki powietrzne z Mode&nbsp;S bez pozycji ADS&#8209;B, podobnie jak z PowerFLARM. Samodzielny Bravo lub Go w Tango wysyła jeden transponder Mode&nbsp;S najbliższy Twojej wysokości w paśmie &plusmn;2000&nbsp;ft (610&nbsp;m). Ponieważ Mode&nbsp;S nie podaje kierunku ani odległości, zdanie NMEA przekazuje stałą wartość zastępczą 4&nbsp;NM (7,4&nbsp;km); statek powietrzny może znajdować się znacznie bliżej lub dalej.</p>
+  <p><strong>Odfiltruj własny transponder.</strong> Przed lotem z transponderem wpisz 6&#8209;znakowy szesnastkowy adres ICAO swojego statku powietrznego w <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %> (albo pozwól Bravo podpowiedzieć adres usłyszany na ziemi przy transponderze w trybie ALT). Bravo nie eksportuje żadnych celów Mode&nbsp;S bez wpisanego adresu własnego, a jego ustawienie zapobiega wyświetlaniu własnego transpondera jako obcego ruchu.</p>
+  <p><strong>GPS dla tabletów bez GPS.</strong> Go i Bravo wysyłają także własną pozycję GPS raz na sekundę tym samym łączem Bluetooth, dzięki czemu iPad w wersji tylko Wi&#8209;Fi otrzymuje jednocześnie pozycję i ruch.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Używaj jednego źródła ruchu</h2>
+  <h3>Unikaj łączenia SafeSky i radiowego strumienia Bluetooth w tej samej aplikacji.</h3>
+  <p>Większość aplikacji nawigacyjnych jest przygotowana na jedno zewnętrzne źródło ruchu naraz. Próba jednoczesnego użycia aplikacji sieciowej takiej jak SafeSky i bezpośredniego strumienia radiowego Bluetooth w jednej aplikacji często prowadzi do duplikatów lub zerwanych połączeń. Podaj do SkyDemon jeden bezpośredni strumień radiowy (Bravo, Go lub Tango przez BLE). Jeśli masz na pokładzie więcej niż jeden nadajnik, wpisz w każdym ten sam 6&#8209;znakowy adres ICAO.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "navigation-apps", label: "Aplikacje nawigacyjne" %>, <%= link_to_page "skyblip-bravo", label: "skyBlip Bravo" %>, <%= link_to_page "skyblip-tango", label: "skyBlip Tango" %> oraz <%= link_to_page "blog/connecting-nav-apps", label: "Ruch w aplikacji: BLE, NMEA i GDL 90" %>.
+      <span class="support">Raport pilota o SkyDemon z grudnia 2026, poprawki NMEA w v0.8.4, profile BLE i filtrowanie Mode S.</span>
+    </li>
+    <li>
+      <strong>SkyDemon</strong> &middot; <a href="https://www.skydemon.aero/start/connectivity">Connectivity</a>.
+      <span class="support">Łączenie zewnętrznych odbiorników ruchu i GPS Bluetooth w formacie NMEA (FLARM lub GPS).</span>
+    </li>
+    <li>
+      <strong>FLARM</strong> &middot; <a href="https://www.flarm.com/wp-content/uploads/2026/03/FTD-115-FLARM-Hub-EFB-Guide-v1.02.pdf">EFB Guide FTD-115 v1.02</a>, 19 marca 2026.
+      <span class="support">Kroki konfiguracji Bluetooth LE w SkyDemon z opcją &bdquo;NMEA (FLARM or GPS)&rdquo; dla strumieni FLARM.</span>
+    </li>
+  </ul>
+</section>
