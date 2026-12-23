@@ -32,7 +32,7 @@ class CallsignTable {
     };
 
     int find_slot(uint8_t address_mapping_table, uint32_t address) const;
-    int oldest_slot() const;
+    int oldest_slot(uint32_t now_s) const;
 
     std::array<Entry, kMaxCallsigns> slots_{};
 };

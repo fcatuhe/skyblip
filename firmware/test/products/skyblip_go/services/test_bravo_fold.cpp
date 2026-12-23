@@ -175,6 +175,18 @@ TEST_CASE("bravo fold: a callsign keeps the second Bravo heard it, else the fram
     CHECK(names.find(adsl::kAddressTableIcao, kOtherTarget) != nullptr);
 }
 
+TEST_CASE(
+    "bravo fold: a callsign dated ahead of its observation is clamped to the observation's "
+    "second") {
+    const std::string future_named =
+        level_target(2, 0, 1500, ",\"callsign\":\"DLH4AB\",\"callsign_heard_s\":4294967295");
+    Flight flight({{edge_ms_of(2) + 300, future_named}});
+    flight.fly(3);
+    const traffic::CallsignTable& names = flight.state().callsigns;
+    REQUIRE(names.find(adsl::kAddressTableIcao, kTarget) != nullptr);
+    CHECK(names.heard_s(adsl::kAddressTableIcao, kTarget) == utc_of(2));
+}
+
 TEST_CASE("bravo fold: an armed capture records each folded ADS-B aircraft") {
     Flight flight({{edge_ms_of(3) + 300, level_target(3, 0, 1500)}});
     flight.go().product.diagnostics().arm();

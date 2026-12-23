@@ -75,3 +75,23 @@ TEST_CASE("callsigns: a name the width of the wire field is kept whole") {
     REQUIRE(names.find(58, 0x123456) != nullptr);
     CHECK(std::string(names.find(58, 0x123456)) == "ABCDEFGHIJKLMN");
 }
+
+TEST_CASE("callsigns: a name dated in the future is forgotten and evicted first") {
+    CallsignTable names;
+    names.learn(58, 0x123456, "FUTURE", 2000);
+    names.learn(58, 0x123457, "CLOSE", 1000 + kReceptionAheadCeilingS);
+    names.age_out(1000);
+    CHECK(names.find(58, 0x123456) == nullptr);
+    CHECK(names.find(58, 0x123457) != nullptr);
+
+    CallsignTable crowded;
+    for (int i = 0; i < CallsignTable::kMaxCallsigns - 1; i++)
+        crowded.learn(58, static_cast<uint32_t>(0x1000 + i), "REAL",
+                      static_cast<uint32_t>(100 + i));
+    crowded.learn(58, 0x9999, "FUTURE", UINT32_MAX);
+    crowded.learn(58, 0x2000, "NEW", 500);
+    CHECK(crowded.find(58, 0x9999) == nullptr);
+    CHECK(crowded.find(58, 0x1000) != nullptr);
+    REQUIRE(crowded.find(58, 0x2000) != nullptr);
+    CHECK(std::string(crowded.find(58, 0x2000)) == "NEW");
+}
