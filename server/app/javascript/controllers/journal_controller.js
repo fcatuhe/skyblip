@@ -4,6 +4,7 @@ import { browserFactsOf, sharedJournal } from "#skyblip/journal"
 const CONTROLS = "a[href], button, summary, input[type=submit], [role=button], [role=tab]"
 const ORIGIN = new RegExp(`${location.origin.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "g")
 const FOREIGN_FRAME = /(?:^|[@(\s])[a-z][a-z0-9+.-]*:\/\/\S+?:\d+:\d+\)?$/i
+const ANONYMOUS_FRAME = /(?:^|[@(\s])<anonymous>:\d+:\d+\)?$/i
 const STIMULUS_FILE = /\/stimulus(?:\.min)?(?:-[0-9a-f]+)?\.js\b/i
 const RESTRICTED_NODE = 'Permission denied to access property "nodeType"'
 const FRAMES = 5
@@ -93,7 +94,7 @@ function ignoreTurbo(error) {
 function ignoredRejection(reason) {
   if (handledByTurbo.has(reason)) return true
   const frames = framesOf(reason)
-  if (foreignFrames(frames)) return true
+  if (anonymousFrames(frames)) return true
   return leaving && reason instanceof TypeError && !frames?.length
 }
 
@@ -111,9 +112,9 @@ function failed(journal, kind, error, { filename, lineno, colno, message, contro
 
 function injected({ message, filename, lineno, error }) {
   const inPage = filename?.split("#")[0] === location.href.split("#")[0] && lineno <= 1
-  if (inPage || (message === "Script error." && !filename) || otherOrigin(filename)) return true
+  if (inPage || (message === "Script error." && !filename) || filename === "<anonymous>" || otherOrigin(filename)) return true
   const frames = framesOf(error)
-  if (foreignFrames(frames)) return true
+  if (foreignFrames(frames) || (!filename && anonymousFrames(frames))) return true
   const text = error?.message ?? message
   return text === RESTRICTED_NODE && STIMULUS_FILE.test(filename?.replace(ORIGIN, "") || frames?.[0] || "")
 }
@@ -129,6 +130,10 @@ function otherOrigin(url) {
 
 function foreignFrames(frames) {
   return Boolean(frames?.length) && frames.every(frame => FOREIGN_FRAME.test(frame))
+}
+
+function anonymousFrames(frames) {
+  return Boolean(frames?.length) && frames.every(frame => FOREIGN_FRAME.test(frame) || ANONYMOUS_FRAME.test(frame))
 }
 
 function framesOf(error) {
