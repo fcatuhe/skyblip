@@ -1,3 +1,4 @@
+import { bluetoothReadiness, hasUsbLink } from "#skyblip/fleet"
 import { PARTNER, PairingFailed, pairTango, sides, tagText, tangoView } from "#skyblip/tango"
 import { DeviceController } from "controllers/briefing/device"
 import { shortName } from "controllers/briefing/facts"
@@ -41,7 +42,8 @@ export default class extends DeviceController {
   async connectNew() {
     const product = PARTNER[this.unit.product]
     try {
-      await this.fleet.connectNew({ namePrefixes: [product === "bravo" ? "skyBlip Bravo" : "skyBlip Go"] })
+      if (!bluetoothReadiness().ready && hasUsbLink()) await this.fleet.connectNewUsb()
+      else await this.fleet.connectNew({ namePrefixes: [product === "bravo" ? "skyBlip Bravo" : "skyBlip Go"] })
     } catch (error) {
       this.failure = { key: "failed", detail: error.message }
     }

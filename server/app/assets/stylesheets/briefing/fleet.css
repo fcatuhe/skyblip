@@ -54,7 +54,10 @@
 
   .fleet-unit-news { grid-column: 2; font-size: var(--text-s); font-weight: 700; color: var(--blip-text); }
 
-  .fleet-connect-new { display: inline-flex; justify-content: center; align-items: center; gap: var(--space-inline-xs); }
+  .fleet-connect-new,
+  .fleet-connect-usb { display: inline-flex; justify-content: center; align-items: center; gap: var(--space-inline-xs); }
+  .fleet-connect-usb[hidden],
+  .fleet-connect-new[hidden] { display: none; }
   .fleet-connect-new-plus { display: none; }
 
   .fleet-dot {
@@ -188,6 +191,17 @@
     .fleet--rail .fleet-partners { flex-basis: auto; display: flex; margin: 0; padding: 0; border: 0; }
     .fleet--rail .fleet-partners .fleet-unit-link { margin-inline-start: -1px; border-radius: 0; }
     .fleet--rail .fleet-partners > .fleet-unit:last-child .fleet-unit-link { border-start-end-radius: 999px; border-end-end-radius: 999px; }
+    .fleet--rail .fleet-connect-usb {
+      min-block-size: var(--tap);
+      padding-inline: var(--space-inline-s);
+      border-radius: 999px;
+      background: var(--card-bg);
+      border-color: var(--card-border);
+      color: var(--ink);
+      font-size: var(--text-s);
+      white-space: nowrap;
+    }
+    .fleet--rail .fleet-connect-usb:hover:not(:disabled) { background: var(--card-bg); border-color: var(--ink); color: var(--ink); }
     .fleet--rail .fleet-connect-new {
       min-inline-size: var(--tap);
       padding: 0;
@@ -222,7 +236,9 @@
     .fleet--rail .fleet-unit-link[aria-current="page"] { background: var(--card-bg); box-shadow: inset 3px 0 0 var(--blip); }
     .fleet--rail .fleet-connect { min-block-size: 2rem; padding: var(--space-2xs) var(--space-inline-xs); font-size: var(--text-xs); background: transparent; color: var(--ink); border-color: var(--card-border); }
     .fleet--rail .fleet-actions { display: grid; justify-items: start; }
-    .fleet--rail .fleet-connect-new { padding-inline: var(--space-inline-s); background: transparent; color: var(--ink); border-color: var(--ink); }
-    .fleet--rail .fleet-connect-new:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+    .fleet--rail .fleet-connect-new,
+    .fleet--rail .fleet-connect-usb { padding-inline: var(--space-inline-s); background: transparent; color: var(--ink); border-color: var(--ink); }
+    .fleet--rail .fleet-connect-new:hover:not(:disabled),
+    .fleet--rail .fleet-connect-usb:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
   }
 }

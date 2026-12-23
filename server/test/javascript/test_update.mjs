@@ -6,6 +6,7 @@ import {
 } from './fake_skyblip.mjs';
 import { GATT_WRITE_BYTES } from '#skyblip/ble';
 import { Updater, productOf } from '#skyblip/update';
+import { usbHandleFor } from '#skyblip/usb_link';
 
 import {
   NEWER, IMAGE_BYTES, session, READS, asking, installing, settled, connected, chosen, unexchanged,
@@ -652,5 +653,42 @@ test('a browser with no Web Bluetooth says so before any picker', async () => {
   await updater.connect();
   assert.equal(updater.state.phase, 'offline');
   assert.equal(updater.state.notice.key, 'no_bluetooth');
+});
+
+test('an Updater over USB connects without Web Bluetooth, skips ATT echo probing, uploads full 2475 B SMP packets, and reconnects after reboot', async () => {
+  const fake = new FakeSkyblip({ running: '0.1.0.12', bufSize: 2475, echo: false });
+  const firstPort = fake.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [firstPort],
+    getPorts: async () => [...serial.ports],
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { serial }, configurable: true, writable: true });
+
+  const handle = usbHandleFor(firstPort);
+  const { updater, until } = session({ device: handle, returnEveryMs: 5 });
+  await updater.connect();
+  await until(state => state.phase === 'ready' && state.running && state.settings);
+  assert.equal(updater.transport, 'usb');
+  assert.equal(updater.state.transport, 'usb');
+  assert.equal(updater.state.running, '0.1.0+12');
+
+  await updater.choose(signedImage(NEWER, IMAGE_BYTES), 'skyblip-go-0.2.0+15.signed.bin');
+  updater.install();
+  await until(asking('dfu'));
+  fake.press();
+  await until(state => state.phase === 'rebooting');
+  assert.deepEqual(fake.slot, signedImage(NEWER, IMAGE_BYTES));
+  assert.ok(fake.longestPacket > 495);
+
+  firstPort.unplug();
+  fake.running = '0.2.0.15';
+  const returningPort = fake.usbPort();
+  serial.ports = [returningPort];
+
+  const back = await until(state => state.phase === 'ready' && state.running);
+  assert.equal(back.running, '0.2.0+15');
+  assert.equal(back.transport, 'usb');
+  assert.equal(handle.port, returningPort);
+  updater.disconnect();
 });
 

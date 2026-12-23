@@ -1,4 +1,4 @@
-import { tap } from "#skyblip/ble"
+import { tap } from "#skyblip/transport"
 import { lineOf } from "#skyblip/terminal"
 import { DeviceController } from "controllers/briefing/device"
 

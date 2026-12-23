@@ -3,6 +3,7 @@ import { UUID } from '#skyblip/ble';
 import { compareVersions, parseVersion, readImage, versionText } from '#skyblip/image';
 import { decodeFrame, encodeFrame, hex } from '#skyblip/link';
 import { signedMessage } from '#skyblip/trust';
+import { CHANNEL, MAX_PAYLOAD_BYTES, decodeWireFrames, encodeWireFrame } from '#skyblip/wire_frame';
 import { PRODUCTION_KEY } from './fake_image.mjs';
 import { FakeLogStore } from './fake_log.mjs';
 
@@ -221,6 +222,94 @@ export class FakeSkyblip {
         disconnect: () => fake.drop(),
       },
     };
+  }
+
+  usbPort({ vendorId = 0x1209, productId = 0x5afe } = {}) {
+    const fake = this;
+    this.mtu = MAX_PAYLOAD_BYTES + ATT_HEADER_BYTES;
+    const port = new EventTarget();
+    let controller = null;
+    let open = false;
+    let dropListener = null;
+
+    const enqueue = (channel, bytes) => {
+      if (!open || !controller) return;
+      try {
+        controller.enqueue(encodeWireFrame(channel, bytes));
+      } catch {}
+    };
+
+    const feed = decodeWireFrames(({ channel, payload }) => {
+      if (!fake.connected) return;
+      if (channel === CHANNEL.config) fake.onConfig(payload);
+      else if (channel === CHANNEL.log) fake.onLog(payload);
+      else if (channel === CHANNEL.smp) fake.onSmp(payload);
+    });
+
+    port.connected = true;
+    port.openedWith = null;
+    port.signals = [];
+    port.forgotten = false;
+    port.getInfo = () => ({ usbVendorId: vendorId, usbProductId: productId });
+    port.setSignals = async signals => {
+      port.signals.push(signals);
+    };
+    port.forget = async () => {
+      port.forgotten = true;
+    };
+    port.open = async options => {
+      if (!port.connected) throw Object.assign(new Error('Port is disconnected.'), { name: 'NetworkError' });
+      port.openedWith = options;
+      open = true;
+      fake.config = { notify: bytes => enqueue(CHANNEL.config, bytes), dropped() {} };
+      fake.log = { notify: bytes => enqueue(CHANNEL.log, bytes), dropped() {} };
+      fake.smp = { notify: bytes => enqueue(CHANNEL.smp, bytes), dropped() {} };
+      port.readable = new ReadableStream({
+        start(c) {
+          controller = c;
+        },
+        cancel() {
+          open = false;
+          controller = null;
+        },
+      });
+      port.writable = new WritableStream({
+        write(chunk) {
+          feed(chunk);
+        },
+      });
+      dropListener = () => {
+        if (!open) return;
+        open = false;
+        const c = controller;
+        controller = null;
+        try {
+          c?.close();
+        } catch {}
+      };
+      fake.listeners.push(dropListener);
+      fake.connected = true;
+      fake.linkUp();
+    };
+    port.close = async () => {
+      open = false;
+      const c = controller;
+      controller = null;
+      try {
+        c?.close();
+      } catch {}
+      if (dropListener) {
+        fake.listeners = fake.listeners.filter(each => each !== dropListener);
+        dropListener = null;
+      }
+      if (fake.connected) fake.drop();
+    };
+    port.unplug = () => {
+      port.connected = false;
+      port.dispatchEvent(new Event('disconnect'));
+      port.close();
+    };
+    return port;
   }
 
   async write(characteristic, bytes, { long = false } = {}) {

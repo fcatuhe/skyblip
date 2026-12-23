@@ -28,6 +28,7 @@ pl:
       first_title: Twój skyBlip
       first_hint: "Nowe urządzenie? Skonfiguruj je przez USB. Masz już zainstalowany skyBlip? Włącz je i połącz."
       connect_new: Połącz urządzenie
+      connect_usb: Połącz przez USB
       set_up: Skonfiguruj urządzenie
       no_bluetooth: "Ta przeglądarka nie może łączyć się z urządzeniami Bluetooth. Chrome i Edge obsługują Bluetooth na Androidzie, Windowsie, macOS i Linuksie."
       copy_link: Skopiuj link
@@ -52,6 +53,7 @@ pl:
     unit:
       menu: Rozłącz lub zapomnij
       connect: Połącz
+      connect_usb: Połącz przez USB
       reconnect: Połącz ponownie
       disconnect: Rozłącz
       forget: Zapomnij to urządzenie
@@ -307,6 +309,7 @@ pl:
       title: Aktywuj nowego Go
       hint: Jego ekran pokazuje NOT ACTIVATED oraz kod taki jak 3F2A. Wybierz ten kod z listy.
       find: Znajdź nowego Go
+      find_usb: Połącz przez USB
       activate: Aktywuj
       kept_summary: Co przechowuje skyblip.eu
       kept: skyblip.eu przechowuje fabryczny identyfikator urządzenia, klucz publiczny, numer seryjny oraz wersję firmware. Go nadaje w ADS-L, więc aktywacja przydziela mu adres z puli skyBlip w rejestrze ADS-L. Konto nie jest wymagane.
@@ -346,11 +349,13 @@ pl:
       writing: "Instalowanie skyBlip %{version} na %{name}."
       keep_plugged: Nie odłączaj kabla. To zajmie kilka sekund.
       verify_written: "Krok USB zakończony. Połącz się z %{name} przez Bluetooth, aby zweryfikować firmware."
+      verify_written_usb: "Krok USB zakończony. Połącz się z %{name} przez USB, aby zweryfikować firmware."
       verify_trusted: "Krok USB zakończony. Połącz się z %{name}, aby zweryfikować firmware. Jeśli wpis zaufania został zapisany, nie będzie trzeba naciskać przycisku przy aktywacji."
       connect_after_flag: "Możesz też włączyć Web Bluetooth zgodnie z instrukcjami na tej stronie. Po ponownym uruchomieniu Chrome otwórz Twoje urządzenia i połącz je stamtąd."
       connect_after_adapter: "Możesz też włączyć Bluetooth zgodnie z instrukcjami na tej stronie, a przycisk %{action} pojawi się tutaj."
       verify_no_bluetooth: "Ten komputer nie może połączyć się z %{name} przez Bluetooth. Zweryfikuj firmware i dokończ konfigurację na telefonie."
       resumed: "skyBlip jest zainstalowany na %{name}. Połącz się z nim z tego telefonu, aby dokończyć konfigurację."
+      resumed_usb: "skyBlip jest zainstalowany na %{name}. Połącz się przez USB, aby dokończyć konfigurację."
       resumed_no_bluetooth: "skyBlip jest zainstalowany na %{name}, ale ta przeglądarka nie obsługuje połączeń Bluetooth. Otwórz tę stronę w Chrome na telefonie z Androidem lub na komputerze z Bluetooth."
       another: "Zainstaluj kolejne urządzenie"
       install_again: "Zainstaluj ponownie"
@@ -367,8 +372,11 @@ pl:
         new_title: "Nowe urządzenie?"
         new: "skyBlip instaluje się z komputera kablem USB, w Chrome lub Edge. Otwórz skyblip.eu/setup na komputerze. Bez Bluetooth pokaże kod, który przeniesie Cię z powrotem na ten telefon."
       connect: Połącz
+      connect_usb: Połącz przez USB
+      connect_bluetooth: Połącz przez Bluetooth
       verify: "Połącz, aby zweryfikować"
       choose_in_list: "Wybierz %{name} na liście."
+      choose_usb_in_list: "Zostaw kabel podłączony i wybierz port skyBlip na liście."
       activating: "Aktywowanie %{name}."
       confirm_activation: Naciśnij przycisk na Go, aby go aktywować.
       the_device: urządzenie
@@ -495,6 +503,7 @@ pl:
       firmware: "Firmware"
       activated: "Aktywowano: %{name}. Radio jest włączone. Dodaj znak wywoławczy i typ statku powietrznego."
       connected: Połączono
+      usb: USB
       protocols: "Protokoły radiowe: %{protocols}"
       not_connected: Niepołączono
       connecting: Łączenie
@@ -549,6 +558,7 @@ pl:
       left: "pozostało ok. %{minutes} min"
       estimating: szacowanie pozostałego czasu
       keep_close: "Zostaw ten ekran otwarty i trzymaj %{product} blisko."
+      keep_plugged_in: "Zostaw ten ekran otwarty i kabel podłączony."
       stops: "Jedno naciśnięcie przycisku na %{product} przerywa przesyłanie."
       stops_with_pad: "Stuknięcie panelu dotykowego %{product} przerywa przesyłanie."
       installing: Urządzenie instaluje firmware i uruchamia się ponownie. Zajmuje to około trzydziestu sekund.

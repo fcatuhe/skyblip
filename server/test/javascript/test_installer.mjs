@@ -144,6 +144,17 @@ test('an X1 already in its bootloader goes straight to its drive as a Bravo, and
   assert.deepEqual(recorded.find(([name]) => name === 'installer.port_chosen'), ['installer.port_chosen', { usb_vendor: 0x2886, usb_product: 0x0057, firmware: 'bootloader' }]);
 });
 
+test('a unit already running skyBlip is handed over as running_skyblip without opening it as Meshtastic', async () => {
+  const port = new FakePort(new FakeNode(), { usbVendorId: 0x1209, usbProductId: 0x5afe });
+  const { unit, node, recorded } = installer({ port });
+  await unit.restart();
+  assert.equal(unit.state.phase, 'running_skyblip');
+  assert.equal(unit.state.port, port);
+  assert.equal(port.opened, null);
+  assert.equal(node.restarted, false);
+  assert.deepEqual(recorded.find(([name]) => name === 'installer.port_chosen'), ['installer.port_chosen', { usb_vendor: 0x1209, usb_product: 0x5afe, firmware: 'skyblip' }]);
+});
+
 test('a unit on SoftRF, which cannot restart into its drive, gets the gesture at once, with no product, since a T-Echo and an X1 show the same port', async () => {
   const port = new FakePort(new FakeNode(), { usbVendorId: 0x239a, usbProductId: 0x8029 });
   const { unit, recorded } = installer({ port });

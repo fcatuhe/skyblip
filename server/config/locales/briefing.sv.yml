@@ -28,6 +28,7 @@ sv:
       first_title: Din skyBlip
       first_hint: "Ny enhet? Konfigurera den via USB. Kör den redan skyBlip? Slå på den och anslut."
       connect_new: Anslut en enhet
+      connect_usb: Anslut via USB
       set_up: Konfigurera en enhet
       no_bluetooth: "Den här webbläsaren kan inte ansluta till Bluetooth-enheter. Chrome och Edge stöder Bluetooth på Android, Windows, macOS och Linux."
       copy_link: Kopiera länken
@@ -52,6 +53,7 @@ sv:
     unit:
       menu: Koppla från eller glöm
       connect: Anslut
+      connect_usb: Anslut via USB
       reconnect: Återanslut
       disconnect: Koppla från
       forget: Glöm den här enheten
@@ -307,6 +309,7 @@ sv:
       title: Aktivera en ny Go
       hint: Skärmen visar NOT ACTIVATED och en kod som 3F2A. Välj den koden i listan.
       find: Hitta den nya Go
+      find_usb: Anslut via USB
       activate: Aktivera
       kept_summary: Vad skyblip.eu sparar
       kept: skyblip.eu sparar enhetens fabriks-ID, publika nyckel, serienummer och firmware. Go sänder i ADS-L, så aktiveringen tilldelar den en adress ur skyBlips intervall i ADS-L-registret. Inget konto krävs.
@@ -346,11 +349,13 @@ sv:
       writing: "Installerar skyBlip %{version} på %{name}."
       keep_plugged: Låt den sitta kvar. Det här tar några sekunder.
       verify_written: "USB-steget är klart. Anslut till %{name} via Bluetooth för att verifiera firmwaren."
+      verify_written_usb: "USB-steget är klart. Anslut till %{name} via USB för att verifiera firmwaren."
       verify_trusted: "USB-steget är klart. Anslut till %{name} för att verifiera firmwaren. Om förtroendeposten gick igenom behöver du inte trycka på knappen för att aktivera."
       connect_after_flag: "Eller slå på Web Bluetooth med stegen på den här sidan. När Chrome har startat om öppnar du Dina enheter och ansluter därifrån."
       connect_after_adapter: "Eller slå på Bluetooth med stegen på den här sidan, så visas %{action} här."
       verify_no_bluetooth: "Den här datorn kan inte nå %{name} via Bluetooth. Verifiera firmwaren och slutför konfigureringen på din telefon."
       resumed: "skyBlip är installerat på %{name}. Anslut den från den här telefonen för att slutföra konfigureringen."
+      resumed_usb: "skyBlip är installerat på %{name}. Anslut den via USB för att slutföra konfigureringen."
       resumed_no_bluetooth: "skyBlip är installerat på %{name}, men den här webbläsaren kan inte ansluta via Bluetooth. Öppna den här sidan i Chrome på en Android-telefon, eller på en dator med Bluetooth."
       another: "Installera en annan enhet"
       install_again: "Installera igen"
@@ -367,8 +372,11 @@ sv:
         new_title: "Ny enhet?"
         new: "skyBlip installeras från en dator med USB-kabel, i Chrome eller Edge. Öppna skyblip.eu/setup på datorn. Om datorn saknar Bluetooth visar den en kod som tar dig tillbaka till den här telefonen."
       connect: Anslut
+      connect_usb: Anslut via USB
+      connect_bluetooth: Anslut via Bluetooth
       verify: "Anslut för att verifiera"
       choose_in_list: "Välj %{name} i listan."
+      choose_usb_in_list: "Låt kabeln sitta i och välj skyBlip-porten i listan."
       activating: "Aktiverar %{name}."
       confirm_activation: Tryck på Gos knapp för att aktivera den.
       the_device: enheten
@@ -495,6 +503,7 @@ sv:
       firmware: "Firmware"
       activated: "Aktiverad: %{name}. Dess radio är på. Lägg till din anropssignal och luftfartygstyp."
       connected: Ansluten
+      usb: USB
       protocols: "Radioprotokoll: %{protocols}"
       not_connected: Inte ansluten
       connecting: Ansluter
@@ -549,6 +558,7 @@ sv:
       left: "ungefär %{minutes} min kvar"
       estimating: beräknar återstående tid
       keep_close: "Håll den här skärmen öppen och %{product} nära."
+      keep_plugged_in: "Håll den här skärmen öppen och kabeln ansluten."
       stops: "Ett tryck på %{product} avbryter överföringen."
       stops_with_pad: "En tryckning på pekplattan på %{product} avbryter överföringen."
       installing: Enheten installerar firmwaren och startar om. Det här tar ungefär trettio sekunder.

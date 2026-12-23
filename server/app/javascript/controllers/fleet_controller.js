@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
-import { bluetoothReadiness, joinFleet } from "#skyblip/fleet"
+import { bluetoothReadiness, hasUsbLink, joinFleet } from "#skyblip/fleet"
 import { browserSupport, onAndroid } from "#skyblip/readiness"
 import { tangoGroups } from "#skyblip/tango"
 import { battery, newsOf, seen, shortName } from "controllers/briefing/facts"
@@ -10,7 +10,7 @@ import { say, sayNotice } from "controllers/briefing/words"
 let started = false
 
 export default class extends Controller {
-  static targets = ["list", "row", "unsupported", "first", "title", "connectNew", "setUp", "notice"]
+  static targets = ["list", "row", "unsupported", "first", "title", "connectNew", "connectNewUsb", "setUp", "notice"]
   static values = { variant: String, current: String, devices: String, activation: String }
 
   connect() {
@@ -35,6 +35,19 @@ export default class extends Controller {
       this.#say(sayNotice({ key: "failed", detail: error.message }, "notices"))
     } finally {
       this.connectNewTarget.disabled = false
+    }
+  }
+
+  async connectNewUsb() {
+    this.#say(null)
+    this.connectNewUsbTarget.disabled = true
+    try {
+      const unit = await this.fleet.connectNewUsb()
+      if (unit) this.#open(unit)
+    } catch (error) {
+      this.#say(sayNotice({ key: "failed", detail: error.message }, "notices"))
+    } finally {
+      this.connectNewUsbTarget.disabled = false
     }
   }
 
@@ -66,24 +79,28 @@ export default class extends Controller {
   #render() {
     const readiness = bluetoothReadiness()
     const bluetooth = readiness.ready
+    const usb = hasUsbLink()
+    const canLink = bluetooth || usb
     const units = this.fleet.units.filter(unit => unit.remembered || (unit.slug.startsWith("activate-") && unit.linked))
     const known = this.fleet.remembered.length > 0
     stayAwake(units.some(unit => unit.state?.phase === "uploading"))
-    const rows = tangoGroups(units).map(({ unit, partners }) => this.#row(unit, bluetooth, partners))
+    const rows = tangoGroups(units).map(({ unit, partners }) => this.#row(unit, canLink, partners))
     const drawn = rows.map(row => row.outerHTML).join("")
     if (drawn !== this.drawn) {
       this.drawn = drawn
       this.listTarget.replaceChildren(...rows)
     }
     const settingUp = ["activate", "setup"].includes(this.currentValue)
+    this.connectNewUsbTarget.hidden = !usb || settingUp
+    this.connectNewUsbTarget.classList.toggle("button-app--quiet", this.variantValue === "home")
     this.connectNewTarget.hidden = !bluetooth || settingUp
     this.connectNewTarget.classList.toggle("button-app--quiet", this.variantValue === "home")
-    this.setUpTarget.hidden = !(bluetooth || browserSupport() === "usb") || settingUp || this.variantValue !== "home"
+    this.setUpTarget.hidden = !(canLink || browserSupport() === "usb") || settingUp || this.variantValue !== "home"
     this.setUpTarget.classList.toggle("button-app--quiet", known)
     if (this.variantValue === "home") {
-      this.unsupportedTarget.hidden = bluetooth || readiness.fixable
+      this.unsupportedTarget.hidden = canLink || readiness.fixable
       this.unsupportedTarget.classList.toggle("is-phone", browserSupport() === "phone" && !onAndroid(navigator))
-      this.firstTarget.hidden = !bluetooth || units.length > 0
+      this.firstTarget.hidden = !canLink || units.length > 0
       this.titleTarget.hidden = units.length === 0
     }
   }
@@ -122,7 +139,7 @@ export default class extends Controller {
     const callsign = unit.record.settings?.callsign || null
     const progress = unit.state?.progress
     if (phase === "uploading" && progress) return say("words.sending_short", { percent: Math.floor(100 * progress.sent / progress.total) })
-    if (unit.linked) return [say("words.connected"), battery(unit.state.status)].filter(Boolean).join(" · ")
+    if (unit.linked) return [say("words.connected"), unit.transport === "usb" ? say("words.usb") : null, battery(unit.state.status)].filter(Boolean).join(" · ")
     if (phase === "connecting" || phase === "rebooting") return say(phase === "connecting" ? "words.connecting" : "words.restarting")
     const facts = this.variantValue === "home" ? [callsign, say("words.not_connected"), seen(unit.record)] : [callsign ?? say("words.not_connected")]
     return facts.filter(Boolean).join(" · ")

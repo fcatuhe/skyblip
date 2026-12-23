@@ -1,4 +1,4 @@
-import { GATT_WRITE_BYTES, addressOf, connect, hasWebBluetooth } from '#skyblip/ble';
+import { GATT_WRITE_BYTES, addressOf, hasWebBluetooth } from '#skyblip/ble';
 import { compareVersions, fullImageNeeded, parseVersion, readImage, sha256, versionText } from '#skyblip/image';
 import { FirmwareAttestation } from '#skyblip/attestation';
 import { installReportOf, landingOf } from '#skyblip/install_report';
@@ -10,6 +10,7 @@ import {
   GROUP, RC, SmpClient, SmpError, SmpTimeout, SmpWriteRejected,
   dataRoom, packetBudget, probeWriteBytes, runningVersion, upload,
 } from '#skyblip/smp';
+import { canConnect, connect, isUsbHandle } from '#skyblip/transport';
 import { BrowserTrust, storedBrowserKey } from '#skyblip/trust';
 
 export { hasWebBluetooth };
@@ -185,6 +186,7 @@ export class Updater {
   #windowVersion = null;
   #leaving = false;
   #choice = 0;
+  #connecting = null;
   #opening = null;
   #bluetoothDevice;
   #returnEveryMs;
@@ -200,6 +202,7 @@ export class Updater {
     phase: 'offline',
     task: null,
     device: null,
+    transport: null,
     image: null,
     identity: null,
     identityRefused: null,
@@ -254,25 +257,35 @@ export class Updater {
     return this.#bluetoothDevice;
   }
 
+  get transport() {
+    return this.#state.transport;
+  }
+
   get inFlight() {
     return this.#state.status?.flight === 'airborne';
   }
 
-  async connect() {
-    if (!hasWebBluetooth()) return this.#set({ notice: { key: 'no_bluetooth' } });
+  connect() {
+    if (!canConnect(this.#bluetoothDevice)) return this.#set({ notice: { key: 'no_bluetooth' } });
+    if (this.#connecting) return this.#connecting;
     if (this.#device || this.#state.phase === 'connecting') return;
-    if (this.#opening) return this.#opening;
+    this.#connecting = this.#connect().finally(() => (this.#connecting = null));
+    return this.#connecting;
+  }
+
+  async #connect() {
     this.#stopReturn();
     this.#leaving = false;
-    this.#set({ phase: 'connecting', notice: null, left: false });
+    const transport = isUsbHandle(this.#bluetoothDevice) ? 'usb' : 'ble';
+    this.#set({ phase: 'connecting', transport, notice: null, left: false });
     try {
       await this.#open();
     } catch (error) {
       if (!this.#device && error.name !== 'NotFoundError') this.#bluetoothDevice = null;
       if ((error.name === 'NetworkError' || error.name === 'TimeoutError') && !this.#device) {
-        return this.#set({ phase: 'offline', notice: { key: 'unreachable', diagnostic: error.message, stage: error.stage ?? 'gatt' } });
+        return this.#set({ phase: 'offline', transport: null, notice: { key: 'unreachable', diagnostic: error.message, stage: error.stage ?? (transport === 'usb' ? 'serial' : 'gatt') } });
       }
-      return this.#set({ phase: 'offline', notice: error.name === 'NotFoundError' ? null : { ...noticeOf(error), ...(error.stage && { stage: error.stage }) } });
+      return this.#set({ phase: 'offline', transport: null, notice: error.name === 'NotFoundError' ? null : { ...noticeOf(error), ...(error.stage && { stage: error.stage }) } });
     }
   }
 
@@ -307,7 +320,7 @@ export class Updater {
       if (error && typeof error === 'object' && !('stage' in error)) error.stage = 'trust';
       throw error;
     }
-    this.#set({ phase: 'ready', device: device.name });
+    this.#set({ phase: 'ready', device: device.name, transport: device.kind ?? 'ble' });
     await this.#learn();
   }
 
@@ -691,6 +704,11 @@ export class Updater {
 
   async #measureWrites() {
     if (this.#probed) return;
+    if (this.#device?.writeBytes) {
+      this.#writeBytes = this.#device.writeBytes;
+      this.#probed = true;
+      return;
+    }
     try {
       this.#writeBytes = await probeWriteBytes(this.#smp, this.#packetBytes);
     } catch (error) {
@@ -705,7 +723,7 @@ export class Updater {
       try {
         return await upload(this.#smp, this.#image, this.#sha, this.#uploadPacketBytes(), sent => this.#progressed(sent, total));
       } catch (error) {
-        const smaller = SMALLER_WRITES.find(size => size < this.#writeBytes);
+        const smaller = this.#state.transport === 'usb' ? null : SMALLER_WRITES.find(size => size < this.#writeBytes);
         if (!(error instanceof SmpWriteRejected) || !this.#device || !smaller) throw error;
         this.#writeBytes = smaller;
       }
@@ -719,6 +737,7 @@ export class Updater {
   }
 
   #uploadPacketBytes() {
+    if (this.#state.transport === 'usb') return this.#packetBytes;
     const oneWrite = this.#writeBytes > GATT_WRITE_BYTES && dataRoom(this.#image, this.#sha, 0, this.#writeBytes) > 0;
     return oneWrite ? Math.min(this.#packetBytes, this.#writeBytes) : this.#packetBytes;
   }
@@ -762,13 +781,13 @@ export class Updater {
     if (EXPECTED_DROP.has(phase) || awaitingVerdict) {
       const next = phase === 'recovering' ? 'recovering' : 'rebooting';
       const { attempt } = this.#state;
-      this.#set({ phase: next, task: null, attempt: attempt && next === 'rebooting' ? { ...attempt, restarted: true } : attempt, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, channel: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false, progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null, left: leaving });
+      this.#set({ phase: next, task: null, transport: null, attempt: attempt && next === 'rebooting' ? { ...attempt, restarted: true } : attempt, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, channel: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false, progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null, left: leaving });
       if (next === 'rebooting' && this.#returnEveryMs !== null && !leaving) this.#awaitReturn();
       return;
     }
     const notice = BUSY.has(phase) && !leaving ? { key: phase === 'uploading' ? 'upload_lost' : 'link_lost' } : this.#state.notice;
     this.#set({
-      phase: 'offline', task: null, device: null, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, channel: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false,
+      phase: 'offline', task: null, device: null, transport: null, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, channel: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false,
       progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null,
       notice, left: leaving,
     });

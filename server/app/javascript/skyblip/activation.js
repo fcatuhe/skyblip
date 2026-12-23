@@ -1,5 +1,6 @@
-import { addressOf, connect, hasWebBluetooth } from '#skyblip/ble';
+import { addressOf, hasWebBluetooth } from '#skyblip/ble';
 import { hex } from '#skyblip/link';
+import { canConnect, connect } from '#skyblip/transport';
 
 export { hasWebBluetooth };
 
@@ -63,7 +64,7 @@ export class Activator {
   }
 
   async connect() {
-    if (!hasWebBluetooth()) return this.#set({ notice: { key: 'no_bluetooth' } });
+    if (!canConnect(this.#bluetoothDevice)) return this.#set({ notice: { key: 'no_bluetooth' } });
     this.#leaving = false;
     this.#set({ phase: 'connecting', notice: null });
     let device;

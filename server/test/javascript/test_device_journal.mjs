@@ -306,3 +306,26 @@ test('a read names the beta by its build, the bootloader, and the channel the un
   const [read] = journal.named('device.read');
   assert.deepEqual([read.track, read.bootloader, read.channel, read.channel_from], ['beta', 'development', 'beta', 'unit']);
 });
+
+test('a USB connection records transport usb on connected and disconnected under the reconciled slug', async () => {
+  const fake = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 2475 });
+  const port = fake.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [port],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => port,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { serial }, configurable: true, writable: true });
+
+  const journal = recorder();
+  const fleet = new Fleet({ journal });
+  const unit = await fleet.connectNewUsb();
+  await settled(fleet, () => unit.state.running && journal.named('device.read').length);
+  unit.disconnect();
+  await settled(fleet, () => journal.named('device.disconnected').length);
+
+  assert.equal(journal.named('usb.chooser_picked').length, 1);
+  assert.equal(journal.named('device.connected')[0].device, 'go-00012a');
+  assert.equal(journal.named('device.connected')[0].transport, 'usb');
+  assert.equal(journal.named('device.disconnected')[0].transport, 'usb');
+});

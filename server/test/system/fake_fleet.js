@@ -121,6 +121,8 @@
       this.listeners = { nmea: [], config: [], log: [], smp: [] };
       this.closed = [];
       this.held = new Uint8Array(0);
+      this.usb = null;
+      this.onRebooted = null;
       this.device = this.#device();
     }
 
@@ -182,16 +184,27 @@
       this.proven = null;
       this.trusted = false;
       this.listeners = { nmea: [], config: [], log: [], smp: [] };
+      const usb = this.usb;
+      this.usb = null;
       const closed = this.closed.splice(0);
-      later(() => closed.forEach(listener => listener()));
+      later(() => {
+        usb?.close?.();
+        closed.forEach(listener => listener());
+      });
     }
 
     async reply(fields) {
       const [{ encodeFrame }] = await modules();
       const whole = encodeFrame(fields);
-      const frame = whole.length <= this.mtu - 3 ? whole : encodeFrame({ command: 'acknowledgement', acknowledge: false, reason: 'small_mtu' });
-      const value = new DataView(frame.buffer);
-      later(() => this.connected && this.listeners.config.forEach(listener => listener({ target: { value } })));
+      if (this.usb) {
+        const usb = this.usb;
+        later(() => this.connected && usb.send(0x00, whole));
+      }
+      if (this.listeners.config.length > 0) {
+        const frame = whole.length <= this.mtu - 3 ? whole : encodeFrame({ command: 'acknowledgement', acknowledge: false, reason: 'small_mtu' });
+        const value = new DataView(frame.buffer);
+        later(() => this.connected && this.listeners.config.forEach(listener => listener({ target: { value } })));
+      }
     }
 
     sentence(line) {
@@ -346,8 +359,15 @@
     async onLog(raw) {
       const [{ decodeFrame, encodeFrame }] = await modules();
       for (const reply of this.logReplies(decodeFrame(raw))) {
-        const value = new DataView(encodeFrame({ log: 'diagnostics', ...reply }).buffer);
-        later(() => this.connected && this.listeners.log.forEach(listener => listener({ target: { value } })));
+        const frame = encodeFrame({ log: 'diagnostics', ...reply });
+        if (this.usb) {
+          const usb = this.usb;
+          later(() => this.connected && usb.send(0x02, frame));
+        }
+        if (this.listeners.log.length > 0) {
+          const value = new DataView(frame.buffer);
+          later(() => this.connected && this.listeners.log.forEach(listener => listener({ target: { value } })));
+        }
       }
     }
 
@@ -653,10 +673,18 @@
         }
       }
       later(() => {
-        const fragment = this.mtu - 3;
-        for (let at = 0; at < packet.length && this.connected; at += fragment) {
-          const value = new DataView(packet.buffer, at, Math.min(fragment, packet.length - at));
-          this.listeners.smp.forEach(listener => listener({ target: { value } }));
+        if (this.usb) {
+          const usb = this.usb;
+          for (let at = 0; at < packet.length && this.connected; at += 495) {
+            usb.send(0x04, packet.subarray(at, Math.min(at + 495, packet.length)));
+          }
+        }
+        if (this.listeners.smp.length > 0) {
+          const fragment = this.mtu - 3;
+          for (let at = 0; at < packet.length && this.connected; at += fragment) {
+            const value = new DataView(packet.buffer, at, Math.min(fragment, packet.length - at));
+            this.listeners.smp.forEach(listener => listener({ target: { value } }));
+          }
         }
       }, delay);
     }
@@ -694,6 +722,7 @@
         if (this.failure) return Object.assign(this, this.failure);
         this.running = version;
         this.image = 'probation';
+        this.onRebooted?.();
         later(() => {
           this.image = 'confirmed';
           if (this.imu !== null && this.landed?.imu.full) this.imu = this.landed.imu.pin.slice(0, 16);

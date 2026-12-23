@@ -1,8 +1,9 @@
 require "application_system_test_case"
 
 class Briefing::BluetoothCheckTest < ApplicationSystemTestCase
-  test "Chrome on Linux lists the flag to turn on, offers no connection until it is on, and still sets a device up over USB" do
+  test "Chrome on Linux without Web Serial lists the flag to turn on and offers no connection until it is on" do
     in_chrome_on "Linux"
+    without_web_serial
     visit "/briefing"
     within ".bluetooth-check" do
       assert_selector "h2", text: "Switch on Bluetooth in this browser"
@@ -14,12 +15,23 @@ class Briefing::BluetoothCheckTest < ApplicationSystemTestCase
     end
     assert_no_selector ".fleet-unsupported"
     assert_no_button "Connect a device"
-    assert_link "Set up a device"
     screen "20-bluetooth-flag"
+  end
+
+  test "Chrome on Linux with Web Serial hides the Bluetooth checklist and offers USB directly" do
+    in_chrome_on "Linux"
+    without_web_bluetooth
+    visit "/briefing"
+    assert_no_selector ".bluetooth-check"
+    assert_no_selector ".fleet-unsupported"
+    assert_no_button "Connect a device"
+    assert_button "Connect over USB"
+    assert_link "Set up a device"
   end
 
   test "an adapter that comes back clears the list, and the device connects and installs" do
     in_chrome_on "Linux"
+    without_web_serial
     in_range a_go, adapter: false
     on_the_shelf do
       visit "/briefing"
@@ -49,6 +61,7 @@ class Briefing::BluetoothCheckTest < ApplicationSystemTestCase
 
   test "a device page holds its connect button while Windows has no adapter" do
     in_chrome_on "Windows"
+    without_web_serial
     in_range a_go, adapter: false
     on_the_shelf do
       visit "/briefing/devices/go-00012a"

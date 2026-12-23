@@ -204,7 +204,8 @@ export default class extends DeviceController {
     const minutes = this.#minutesLeft(progress)
     const left = minutes ? say("words.left", { minutes }) : say("words.estimating")
     const product = productWord(unit)
-    this.progressTextTarget.replaceChildren(...[`${sent} · ${left}`, say("words.keep_close", { product }), say(unit.product === "bravo" ? "words.stops" : "words.stops_with_pad", { product })]
+    const keepWord = unit.transport === "usb" ? "words.keep_plugged_in" : "words.keep_close"
+    this.progressTextTarget.replaceChildren(...[`${sent} · ${left}`, say(keepWord, { product }), say(unit.product === "bravo" ? "words.stops" : "words.stops_with_pad", { product })]
       .map(line => Object.assign(document.createElement("span"), { textContent: line })))
   }
 

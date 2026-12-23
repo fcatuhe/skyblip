@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { Activator, httpServer } from "#skyblip/activation"
-import { bluetoothReadiness, joinFleet } from "#skyblip/fleet"
+import { bluetoothReadiness, hasUsbLink, joinFleet } from "#skyblip/fleet"
 import { sharedJournal } from "#skyblip/journal"
 import { tagText } from "#skyblip/tango"
 import { factsOf, shortName } from "controllers/briefing/facts"
@@ -12,7 +12,7 @@ const BUSY = new Set(["asking", "confirming", "registering", "unlocking"])
 const RECONNECT = new Set(["cancelled", "refused_on_device", "claimed", "small_mtu", "link_lost"])
 
 export default class extends Controller {
-  static targets = ["name", "facts", "hint", "message", "find", "activate", "reconnect", "kept", "usePhone", "handoff", "handoffCode"]
+  static targets = ["name", "facts", "hint", "message", "find", "findUsb", "activate", "reconnect", "kept", "usePhone", "handoff", "handoffCode"]
   static values = { challenges: String, registrations: String, devices: String, handoff: String }
   static outlets = ["glass"]
 
@@ -39,6 +39,17 @@ export default class extends Controller {
     this.failure = null
     try {
       const unit = await this.fleet.connectNew({ activation: true })
+      if (unit) this.candidate = unit
+    } catch (error) {
+      this.failure = { key: "failed", detail: error.message }
+    }
+    this.#render()
+  }
+
+  async findUsb() {
+    this.failure = null
+    try {
+      const unit = await this.fleet.connectNewUsb({ filter: "activation" })
       if (unit) this.candidate = unit
     } catch (error) {
       this.failure = { key: "failed", detail: error.message }
@@ -83,6 +94,7 @@ export default class extends Controller {
   }
 
   #render() {
+    this.candidate ??= this.fleet.units.findLast(unit => (unit.slug.startsWith("activate-") || unit.needsActivation) && unit.linked) ?? null
     const unit = this.candidate
     if (unit?.state?.address) return this.#activated(unit)
     const linked = unit?.linked ?? false
@@ -95,8 +107,13 @@ export default class extends Controller {
     this.factsTarget.textContent = unit && linked ? [...factsOf(unit), say("words.not_activated")].join(" · ") : ""
     this.nameTarget.textContent = unit && linked ? say("words.activate_unit", { name: shortName(unit) }) : this.nameTarget.dataset.title
     const usingPhone = !this.handoffTarget.hidden
+    const bluetooth = bluetoothReadiness().ready
+    const usb = hasUsbLink()
     this.hintTarget.hidden = linked || usingPhone
-    this.findTarget.hidden = linked || usingPhone || !bluetoothReadiness().ready
+    this.findUsbTarget.hidden = linked || usingPhone || !usb
+    this.findUsbTarget.disabled = unit?.busy ?? false
+    this.findTarget.hidden = linked || usingPhone || !bluetooth
+    this.findTarget.classList.toggle("button-app--quiet", usb)
     this.findTarget.disabled = unit?.busy ?? false
     const ready = state?.phase === "ready" && state.read && !state.address
     const notice = state?.notice ?? this.failure ?? unit?.state?.notice
@@ -121,7 +138,8 @@ export default class extends Controller {
 
   #message(state, notice) {
     const readiness = bluetoothReadiness()
-    const text = !readiness.ready ? (readiness.fixable ? "" : say("activation_notices.no_bluetooth"))
+    const canReach = readiness.ready || hasUsbLink()
+    const text = !canReach ? (readiness.fixable ? "" : say("activation_notices.no_bluetooth"))
       : WORKING[state?.phase] ? say(WORKING[state.phase])
       : notice && notice.key !== "activated" ? sayNotice(notice, "activation_notices", "notices")
       : ""

@@ -28,6 +28,7 @@ nl:
       first_title: Jouw skyBlip
       first_hint: "Nieuw apparaat? Stel het in via USB. Draait het al op skyBlip? Zet het aan en maak verbinding."
       connect_new: Apparaat verbinden
+      connect_usb: Verbinden via USB
       set_up: Apparaat instellen
       no_bluetooth: "Deze browser kan geen verbinding maken met Bluetooth-apparaten. Chrome en Edge ondersteunen Bluetooth op Android, Windows, macOS en Linux."
       copy_link: Link kopiëren
@@ -52,6 +53,7 @@ nl:
     unit:
       menu: Loskoppelen of vergeten
       connect: Verbinden
+      connect_usb: Verbinden via USB
       reconnect: Opnieuw verbinden
       disconnect: Loskoppelen
       forget: Dit apparaat vergeten
@@ -307,6 +309,7 @@ nl:
       title: Een nieuwe Go activeren
       hint: Op het scherm staat NOT ACTIVATED en een code zoals 3F2A. Kies die code in de lijst.
       find: Nieuwe Go zoeken
+      find_usb: Verbinden via USB
       activate: Activeren
       kept_summary: Wat skyblip.eu bewaart
       kept: skyblip.eu bewaart de fabrieks-ID, publieke sleutel, het serienummer en de firmware van het apparaat. De Go zendt uit in ADS-L, dus activatie wijst hem een adres toe uit de reeks van skyBlip in het ADS-L-register. Geen account nodig.
@@ -346,11 +349,13 @@ nl:
       writing: "skyBlip %{version} wordt geïnstalleerd op %{name}."
       keep_plugged: Laat aangesloten. Dit duurt enkele seconden.
       verify_written: "De USB-stap is klaar. Verbind met %{name} via Bluetooth om de firmware te controleren."
+      verify_written_usb: "De USB-stap is klaar. Verbind met %{name} via USB om de firmware te controleren."
       verify_trusted: "De USB-stap is klaar. Verbind met %{name} om de firmware te controleren. Als het vertrouwensbewijs is opgeslagen, hoef je de knop niet in te drukken om te activeren."
       connect_after_flag: "Of schakel Web Bluetooth in met de stappen op deze pagina. Zodra Chrome opnieuw is opgestart, open je Jouw apparaten en verbind je vanaf daar."
       connect_after_adapter: "Of schakel Bluetooth in met de stappen op deze pagina, dan verschijnt %{action} hier."
       verify_no_bluetooth: "Deze computer kan %{name} niet via Bluetooth bereiken. Controleer de firmware en rond de installatie af op je telefoon."
       resumed: "skyBlip is geïnstalleerd op %{name}. Verbind vanaf deze telefoon om de installatie af te ronden."
+      resumed_usb: "skyBlip is geïnstalleerd op %{name}. Verbind via USB om de installatie af te ronden."
       resumed_no_bluetooth: "skyBlip is geïnstalleerd op %{name}, maar deze browser kan niet via Bluetooth verbinden. Open deze pagina in Chrome op een Android-telefoon, of op een computer met Bluetooth."
       another: "Nog een apparaat installeren"
       install_again: "Opnieuw installeren"
@@ -367,8 +372,11 @@ nl:
         new_title: "Nieuw apparaat?"
         new: "skyBlip wordt geïnstalleerd vanaf een computer met een USB-kabel, in Chrome of Edge. Open skyblip.eu/setup op de computer. Zonder Bluetooth toont die een code waarmee je terugkomt op deze telefoon."
       connect: Verbinden
+      connect_usb: Verbinden via USB
+      connect_bluetooth: Verbinden via Bluetooth
       verify: "Verbinden om te controleren"
       choose_in_list: "Kies %{name} in de lijst."
+      choose_usb_in_list: "Laat de kabel aangesloten en kies de skyBlip-poort in de lijst."
       activating: "%{name} wordt geactiveerd."
       confirm_activation: Druk op de knop van de Go om hem te activeren.
       the_device: het apparaat
@@ -495,6 +503,7 @@ nl:
       firmware: "Firmware"
       activated: "Geactiveerd: %{name}. De radio staat aan. Voeg je roepnaam en type luchtvaartuig toe."
       connected: Verbonden
+      usb: USB
       protocols: "Radioprotocollen: %{protocols}"
       not_connected: Niet verbonden
       connecting: Verbinden
@@ -549,6 +558,7 @@ nl:
       left: "ongeveer %{minutes} min resterend"
       estimating: resterende tijd berekenen
       keep_close: "Houd dit scherm open en de %{product} dichtbij."
+      keep_plugged_in: "Houd dit scherm open en de kabel aangesloten."
       stops: "Eén druk op de %{product} stopt het uploaden."
       stops_with_pad: "Een tik op het aanraakvlak van de %{product} stopt het uploaden."
       installing: Het apparaat installeert de firmware en start opnieuw op. Dit duurt ongeveer dertig seconden.

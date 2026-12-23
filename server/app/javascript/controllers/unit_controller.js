@@ -1,5 +1,5 @@
 import { Turbo } from "@hotwired/turbo-rails"
-import { bluetoothReadiness, nameOf } from "#skyblip/fleet"
+import { bluetoothReadiness, hasUsbLink, nameOf } from "#skyblip/fleet"
 import { listFrame } from "#skyblip/aircraft"
 import { settingsFrame } from "#skyblip/settings"
 import { DeviceController } from "controllers/briefing/device"
@@ -14,7 +14,7 @@ import { tagText } from "#skyblip/tango"
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting"])
 
 export default class extends DeviceController {
-  static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerAction", "offline", "lastRead", "connect", "reconnect",
+  static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerAction", "offline", "lastRead", "connect", "connectUsb", "reconnect",
                     "settings", "firmwareRow", "firmware", "diagnosticsRow", "browsersRow", "browsersCount", "terminalRow", "forgetDialog", "forgetQuestion"]
   static values = { home: String, activation: String, named: Boolean, prompts: Array }
   static outlets = ["glass"]
@@ -40,8 +40,20 @@ export default class extends DeviceController {
     this.render()
   }
 
+  async linkUsb() {
+    this.failure = null
+    try {
+      const connected = await this.fleet.connect(this.slugValue, { via: "usb" })
+      if (connected && connected !== this.unit && !connected.linked && connected.state?.notice) this.failure = connected.state.notice
+    } catch (error) {
+      this.failure = { key: "failed", detail: error.message }
+    }
+    this.render()
+  }
+
   async reconnect() {
     const unit = this.unit
+    const via = unit?.transport === "usb" ? "usb" : null
     if (unit.linked) {
       const dropped = new Promise(resolve => {
         const stop = this.fleet.listen(() => {
@@ -51,7 +63,7 @@ export default class extends DeviceController {
       unit.disconnect()
       await dropped
     }
-    return this.link()
+    return via === "usb" ? this.linkUsb() : this.link()
   }
 
   unlink() {
@@ -128,7 +140,15 @@ export default class extends DeviceController {
   #offline(unit, away) {
     this.offlineTarget.hidden = away
     const busy = unit?.busy ?? false
-    this.connectTarget.hidden = !bluetoothReadiness().ready
+    const bluetooth = bluetoothReadiness().ready
+    const usb = hasUsbLink()
+    if (this.hasConnectUsbTarget) {
+      this.connectUsbTarget.hidden = !usb
+      this.connectUsbTarget.disabled = busy
+      this.connectUsbTarget.textContent = busy ? say("words.connecting") : this.connectUsbTarget.dataset.label
+      this.connectUsbTarget.classList.toggle("button-app--quiet", bluetooth)
+    }
+    this.connectTarget.hidden = !bluetooth
     this.connectTarget.disabled = busy
     this.connectTarget.textContent = busy ? say("words.connecting") : this.connectTarget.dataset.label
     if (this.hasLastReadTarget) this.#lastRead(unit, away)

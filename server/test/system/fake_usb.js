@@ -5,6 +5,9 @@
   const named = (name, message) => Object.assign(new Error(message), { name });
   const MAGIC = encoder.encode('skyblip:trust:v1');
   const BOARDS = { go: 'nRF52840-TEcho-v1', bravo: 'nRF52840-MeshTracker-X1-v1' };
+  const SKYBLIP_VID = 0x1209;
+  const SKYBLIP_PID = 0x5afe;
+  const wireFrame = () => import('#skyblip/wire_frame');
 
   const varint = value => {
     const bytes = [];
@@ -31,6 +34,105 @@
       }
     }
     return null;
+  }
+
+  function portMatches(port, filters = []) {
+    if (!filters || filters.length === 0) return true;
+    const info = port.getInfo();
+    return filters.some(filter =>
+      (filter.usbVendorId === undefined || filter.usbVendorId === info.usbVendorId) &&
+      (filter.usbProductId === undefined || filter.usbProductId === info.usbProductId));
+  }
+
+  function skyblipPortFor(unit) {
+    const port = new EventTarget();
+    let controller = null;
+    let open = false;
+    let feed = null;
+
+    port.unit = unit;
+    port.connected = true;
+    port.signals = [];
+    port.getInfo = () => ({ usbVendorId: SKYBLIP_VID, usbProductId: SKYBLIP_PID });
+    port.setSignals = async signals => {
+      port.signals.push(signals);
+    };
+    port.forget = async () => {
+      fakeUsb.permitted = fakeUsb.permitted.filter(each => each !== port);
+    };
+    port.open = async () => {
+      if (!port.connected || unit.rebooting || !unit.answers) {
+        throw named('NetworkError', 'Failed to open serial port.');
+      }
+      const { CHANNEL, decodeWireFrames, encodeWireFrame } = await wireFrame();
+      open = true;
+      feed = decodeWireFrames(({ channel, payload }) => {
+        if (!unit.connected) return;
+        if (channel === CHANNEL.config) unit.onConfig(payload);
+        else if (channel === CHANNEL.log) unit.onLog(payload);
+        else if (channel === CHANNEL.smp) unit.onSmp(payload);
+      });
+      port.readable = new ReadableStream({
+        start(c) {
+          controller = c;
+        },
+        cancel() {
+          open = false;
+          controller = null;
+        },
+      });
+      port.writable = new WritableStream({
+        write(chunk) {
+          feed(chunk);
+        },
+      });
+      unit.usb = {
+        send: (channel, payload) => {
+          if (!open || !controller) return;
+          try {
+            controller.enqueue(encodeWireFrame(channel, payload));
+          } catch {}
+        },
+        close: () => {
+          open = false;
+          const c = controller;
+          controller = null;
+          try {
+            c?.close();
+          } catch {}
+        },
+      };
+      unit.connected = true;
+      later(() => unit.linkUp());
+    };
+    port.close = async () => {
+      open = false;
+      const c = controller;
+      controller = null;
+      try {
+        c?.close();
+      } catch {}
+      if (unit.connected) unit.drop();
+    };
+    port.unplug = () => {
+      port.connected = false;
+      port.dispatchEvent(new Event('disconnect'));
+      port.close();
+    };
+    unit.onRebooted = () => {
+      const wasPermitted = fakeUsb.permitted.includes(port);
+      port.connected = false;
+      port.dispatchEvent(new Event('disconnect'));
+      fakeUsb.skyblips = fakeUsb.skyblips.filter(each => each !== port);
+      fakeUsb.permitted = fakeUsb.permitted.filter(each => each !== port);
+      const next = skyblipPortFor(unit);
+      fakeUsb.skyblips.push(next);
+      if (wasPermitted) {
+        fakeUsb.permitted.push(next);
+        serial.dispatchEvent(Object.assign(new Event('connect'), { port: next }));
+      }
+    };
+    return port;
   }
 
   class Drive {
@@ -68,7 +170,7 @@
 
   class Device {
     constructor(options) {
-      Object.assign(this, { product: 'go', nodeNum: 0x9a3f2a, hwModel: 7, mode: 'meshtastic', unit: null, flashDelayMs: 0, refusesOpen: false }, options);
+      Object.assign(this, { product: 'go', nodeNum: 0x9a3f2a, hwModel: 7, mode: 'meshtastic', unit: null, flashDelayMs: 0, refusesOpen: false, usbPermitted: false }, options);
     }
 
     port() {
@@ -125,7 +227,15 @@
       fakeUsb.trusted = trusted;
       const [{ parseUf2, imageOf, LAYOUTS }, { versionText }] = await Promise.all([import('#skyblip/uf2'), import('#skyblip/image')]);
       fakeUsb.build = versionText(imageOf(parseUf2(bytes).blocks, LAYOUTS[this.product]).version);
-      later(() => fakeFleet.add({ ...this.unit, running: this.bootedBuild ?? fakeUsb.build, browsers: trusted ? [trusted] : [] }), this.flashDelayMs);
+      later(() => {
+        const unit = fakeFleet.add({ ...this.unit, running: this.bootedBuild ?? fakeUsb.build, browsers: trusted ? [trusted] : [] });
+        const port = skyblipPortFor(unit);
+        fakeUsb.skyblips.push(port);
+        if (this.usbPermitted) {
+          fakeUsb.permitted.push(port);
+          serial.dispatchEvent(Object.assign(new Event('connect'), { port }));
+        }
+      }, this.flashDelayMs);
     }
   }
 
@@ -136,26 +246,66 @@
     restarts: 0,
     flashed: [],
     trusted: null,
+    skyblips: [],
+    permitted: [],
+    pick: null,
     plug(options) {
       this.plugged?.served?.dispatchEvent(new Event('disconnect'));
       this.plugged = options ? new Device(options) : null;
       if (this.plugged?.mode === 'bootloader') this.drive = new Drive(this.plugged);
       return this.plugged;
     },
+    plugSkyblip(unitOptions, { permitted = false } = {}) {
+      const existing = typeof unitOptions === 'string' ? fakeFleet.unit(unitOptions) : null;
+      const unit = existing ?? fakeFleet.add(unitOptions);
+      const port = skyblipPortFor(unit);
+      this.skyblips.push(port);
+      if (permitted) {
+        this.permitted.push(port);
+        serial.dispatchEvent(Object.assign(new Event('connect'), { port }));
+      }
+      return port;
+    },
   };
 
-  window.fakeUsb = fakeUsb;
-  Object.defineProperty(navigator, 'serial', {
-    configurable: true,
-    value: {
-      requestPort: async ({ filters }) => {
-        fakeUsb.asked.push(filters);
-        const device = fakeUsb.plugged;
-        if (!device || device.mode === 'skyblip') throw named('NotFoundError', 'No port selected by the user.');
-        return device.port();
-      },
+  const serial = Object.assign(new EventTarget(), {
+    getPorts: async () => [...fakeUsb.permitted],
+    requestPort: async ({ filters } = {}) => {
+      fakeUsb.asked.push(filters);
+      const skyblipOnly = filters?.length === 1 && filters[0].usbVendorId === SKYBLIP_VID && filters[0].usbProductId === SKYBLIP_PID;
+      const pickSkyblip = () => {
+        if (fakeUsb.pick) {
+          const picked = fakeUsb.skyblips.find(port => port.unit.name === fakeUsb.pick || port.unit.name.endsWith(fakeUsb.pick));
+          fakeUsb.pick = null;
+          return picked ?? null;
+        }
+        const candidates = fakeUsb.skyblips.filter(port => port.connected && portMatches(port, filters));
+        return candidates.findLast(port => !port.unit.connected) ?? candidates.at(-1) ?? null;
+      };
+      if (skyblipOnly) {
+        const chosen = pickSkyblip();
+        if (chosen) {
+          if (!fakeUsb.permitted.includes(chosen)) fakeUsb.permitted.push(chosen);
+          return chosen;
+        }
+        throw named('NotFoundError', 'No port selected by the user.');
+      }
+      const device = fakeUsb.plugged;
+      if (device && device.mode !== 'skyblip') {
+        const port = device.port();
+        if (portMatches(port, filters)) return port;
+      }
+      const chosen = pickSkyblip();
+      if (chosen) {
+        if (!fakeUsb.permitted.includes(chosen)) fakeUsb.permitted.push(chosen);
+        return chosen;
+      }
+      throw named('NotFoundError', 'No port selected by the user.');
     },
   });
+
+  window.fakeUsb = fakeUsb;
+  Object.defineProperty(navigator, 'serial', { configurable: true, value: serial });
   window.showDirectoryPicker = async () => {
     if (fakeUsb.plugged?.closePicker) {
       fakeUsb.plugged.closePicker = false;

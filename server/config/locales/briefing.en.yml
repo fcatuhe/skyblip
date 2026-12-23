@@ -28,6 +28,7 @@ en:
       first_title: Your skyBlip
       first_hint: "New device? Set it up over USB. Already running skyBlip? Switch it on and connect it."
       connect_new: Connect a device
+      connect_usb: Connect over USB
       set_up: Set up a device
       no_bluetooth: "This browser cannot connect to Bluetooth devices. Chrome and Edge support Bluetooth on Android, Windows, macOS and Linux."
       copy_link: Copy the link
@@ -52,6 +53,7 @@ en:
     unit:
       menu: Disconnect or forget
       connect: Connect
+      connect_usb: Connect over USB
       reconnect: Reconnect
       disconnect: Disconnect
       forget: Forget this device
@@ -307,6 +309,7 @@ en:
       title: Activate a new Go
       hint: Its screen shows NOT ACTIVATED and a code like 3F2A. Choose that code in the list.
       find: Find the new Go
+      find_usb: Connect over USB
       activate: Activate
       kept_summary: What skyblip.eu keeps
       kept: skyblip.eu keeps the device's factory identifier, public key, serial number and firmware. The Go transmits in ADS-L, so activation assigns it an address from skyBlip's range in the ADS-L registry. No account needed.
@@ -346,11 +349,13 @@ en:
       writing: "Installing skyBlip %{version} on %{name}."
       keep_plugged: Keep it plugged in. This takes a few seconds.
       verify_written: "The USB step is done. Connect to %{name} over Bluetooth to verify the firmware."
+      verify_written_usb: "The USB step is done. Connect to %{name} over USB to verify the firmware."
       verify_trusted: "The USB step is done. Connect to %{name} to verify the firmware. If the trust record went through, you won't need to press its button to activate."
       connect_after_flag: "Or turn on Web Bluetooth with the steps on this page. Once Chrome has restarted, open Your devices and connect it from there."
       connect_after_adapter: "Or turn on Bluetooth with the steps on this page, and %{action} appears here."
       verify_no_bluetooth: "This computer cannot reach %{name} over Bluetooth. Verify the firmware and finish setup on your phone."
       resumed: "skyBlip is installed on %{name}. Connect it from this phone to finish the setup."
+      resumed_usb: "skyBlip is installed on %{name}. Connect it over USB to finish the setup."
       resumed_no_bluetooth: "skyBlip is installed on %{name}, but this browser cannot connect over Bluetooth. Open this page in Chrome on an Android phone, or on a computer with Bluetooth."
       another: "Install another device"
       install_again: "Install again"
@@ -367,8 +372,11 @@ en:
         new_title: "New device?"
         new: "skyBlip installs from a computer with a USB cable, in Chrome or Edge. Open skyblip.eu/setup on the computer. Without Bluetooth, it shows a code that brings you back to this phone."
       connect: Connect
+      connect_usb: Connect over USB
+      connect_bluetooth: Connect over Bluetooth
       verify: "Connect to verify"
       choose_in_list: "Choose %{name} in the list."
+      choose_usb_in_list: "Keep the cable plugged in and choose the skyBlip port in the list."
       activating: "Activating %{name}."
       confirm_activation: Press the Go's button to activate it.
       the_device: the device
@@ -495,6 +503,7 @@ en:
       firmware: "Firmware"
       activated: "Activated: %{name}. Its radio is on. Add your callsign and aircraft type."
       connected: Connected
+      usb: USB
       protocols: "Radio protocols: %{protocols}"
       not_connected: Not connected
       connecting: Connecting
@@ -549,6 +558,7 @@ en:
       left: "about %{minutes} min left"
       estimating: working out the time left
       keep_close: "Keep this screen open and the %{product} close."
+      keep_plugged_in: "Keep this screen open and the cable plugged in."
       stops: "One press on the %{product} stops the upload."
       stops_with_pad: "A tap on the %{product}'s pad stops the upload."
       installing: The device is installing the firmware and restarting. This takes about thirty seconds.

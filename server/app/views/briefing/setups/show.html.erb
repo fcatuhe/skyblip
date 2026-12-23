@@ -5,6 +5,7 @@
       setup_devices_value: "#{briefing_root_path}/devices",
       setup_setup_value: briefing_setup_path,
       setup_partner_value: @partner,
+      setup_channel_value: params[:channel].presence_in(%w[beta development]),
       setup_installed_value: @handoff&.product,
       setup_tag_value: @handoff&.tag,
       setup_build_value: @handoff&.build,
@@ -82,6 +83,7 @@
       </figcaption>
     </figure>
     <div class="app-actions">
+      <button type="button" class="button-app" data-setup-target="connectUsb" data-action="setup#connectInstalledUsb" hidden><%= t("briefing.setup.connect_usb") %></button>
       <button type="button" class="button-app" data-setup-target="connect" data-action="setup#connectInstalled"><%= t("briefing.setup.connect") %></button>
       <button type="button" class="button-app button-app--quiet" data-setup-target="another" data-action="setup#another" hidden><%= t("briefing.setup.another") %></button>
     </div>

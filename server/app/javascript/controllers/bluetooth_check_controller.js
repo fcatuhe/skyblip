@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { bluetoothReadiness } from "#skyblip/readiness"
+import { bluetoothReadiness, hasUsbLink } from "#skyblip/readiness"
 
 export default class extends Controller {
   static targets = ["item", "linux"]
@@ -17,7 +17,7 @@ export default class extends Controller {
 
   #render() {
     const { checks, fixable, linux } = this.readiness
-    this.element.hidden = !fixable
+    this.element.hidden = !fixable || hasUsbLink()
     for (const item of this.itemTargets) {
       const status = checks[item.dataset.check]
       item.hidden = status === null
