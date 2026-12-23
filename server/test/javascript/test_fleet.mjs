@@ -659,3 +659,45 @@ test('takeOver stops a rebooting BLE updater so its retry timer never fires afte
 
   usbUnit.disconnect();
 });
+
+test('a Go plugged into USB during a Bluetooth upload keeps its upload going', async () => {
+  const goBle = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 300 });
+  const goUsb = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 2475 });
+  const radio = airwaves(goBle);
+  const goPort = goUsb.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => goPort,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio, serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: storage() });
+  await fleet.restore();
+  const bleUnit = await fleet.connectNew();
+  await settled(fleet, () => bleUnit.state?.running);
+  const uploadingUpdater = bleUnit.updater;
+
+  await bleUnit.updater.choose(signedImage({ major: 0, minor: 2, revision: 0, build: 15 }, 60000), 'skyblip-go-0.2.0+15.signed.bin');
+  bleUnit.updater.install();
+  await settled(fleet, () => bleUnit.state.phase === 'confirming');
+  goBle.press();
+  await settled(fleet, () => bleUnit.state.phase === 'uploading');
+
+  serial.ports.push(goPort);
+  const connectEvent = new Event('connect');
+  connectEvent.port = goPort;
+  serial.dispatchEvent(connectEvent);
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(bleUnit.updater, uploadingUpdater);
+  assert.equal(bleUnit.transport, 'ble');
+  assert.equal(bleUnit.state.phase, 'uploading');
+
+  const autoResult = await fleet.connectNewUsb({ port: goPort, automatic: true });
+  assert.equal(autoResult, bleUnit);
+  assert.equal(bleUnit.updater, uploadingUpdater);
+  assert.equal(bleUnit.transport, 'ble');
+  assert.equal(bleUnit.state.phase, 'uploading');
+
+  bleUnit.disconnect();
+});

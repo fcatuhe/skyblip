@@ -15,6 +15,7 @@ const PRODUCT_NAME = /^skyBlip (Go\+?|Bravo) ([0-9A-F]+)$/;
 const ACTIVATION_NAME = /^activate ([0-9A-F]+) skyBlip$/;
 const SLUG = /^(go|bravo|activate)-([0-9a-f]+)$/;
 const USB_IDENTITY_TIMEOUT_MS = 5_000;
+const ACTIVE_WORK_PHASES = new Set(['asking', 'confirming', 'uploading', 'installing']);
 
 export function slugFromState(state) {
   const product = productOf(state);
@@ -246,6 +247,7 @@ export class Fleet {
   #updaterOwners = new WeakMap();
   #merged = new WeakMap();
   #pendingEntries = new WeakMap();
+  #automaticUsb = new WeakSet();
 
   constructor({ storage = null, returnEveryMs = RETURN_EVERY_MS, journal = journalOrNull(), attestations = null } = {}) {
     this.#storage = storage;
@@ -322,10 +324,12 @@ export class Fleet {
     return unit;
   }
 
-  async connectNewUsb({ port = null, filter = 'new' } = {}) {
+  async connectNewUsb({ port = null, filter = 'new', automatic = false } = {}) {
     const handle = port ? usbHandleFor(port) : await this.#chooseUsb(filter);
     if (!handle) return null;
     const unit = this.#usbUnitFor(handle);
+    if (automatic && unit.slug.startsWith('usb-')) this.#automaticUsb.add(unit);
+    else this.#automaticUsb.delete(unit);
     if (!unit.linked) await unit.connect();
     const resolved = this.#resolve(unit);
     if (resolved.linked && resolved.slug.startsWith('usb-')) await this.#waitForIdentity(resolved);
@@ -383,7 +387,7 @@ export class Fleet {
     tasks.push(...known.map(device => this.unit(slugOf(device.name)).connect()));
     const usbHandles = await permittedUsbHandles();
     const freshUsb = usbHandles.filter(handle => !this.units.some(unit => unit.handle === handle && (unit.linked || unit.busy)));
-    tasks.push(...freshUsb.map(handle => this.connectNewUsb({ port: handle })));
+    tasks.push(...freshUsb.map(handle => this.connectNewUsb({ port: handle, automatic: true })));
     await Promise.allSettled(tasks);
   }
 
@@ -396,10 +400,11 @@ export class Fleet {
       const port = event.port ?? (event.target !== serial ? event.target : null);
       if (!port || !isSkyblipPort(port)) return;
       if (this.units.some(unit => unit.state?.phase === 'rebooting' && isUsbHandle(unit.handle))) return;
+      if (this.units.some(unit => ACTIVE_WORK_PHASES.has(unit.state?.phase))) return;
       const handle = usbHandleFor(port);
       const existing = this.units.find(unit => unit.handle === handle);
       if (existing && (existing.linked || existing.busy)) return;
-      this.connectNewUsb({ port: handle }).catch(error => console.warn('A plugged-in skyBlip could not connect:', error.message));
+      this.connectNewUsb({ port: handle, automatic: true }).catch(error => console.warn('A plugged-in skyBlip could not connect:', error.message));
     });
   }
 
@@ -558,6 +563,15 @@ export class Fleet {
   #reconcile(unit, canonicalSlug) {
     const existing = this.#units.get(canonicalSlug);
     if (existing && existing !== unit) {
+      if (this.#automaticUsb.has(unit) && ACTIVE_WORK_PHASES.has(existing.state?.phase)) {
+        this.#automaticUsb.delete(unit);
+        this.#units.delete(unit.slug);
+        this.#pendingEntries.delete(unit);
+        this.#merged.set(unit, existing);
+        unit.detach();
+        return existing;
+      }
+      this.#automaticUsb.delete(unit);
       this.#units.delete(unit.slug);
       existing.takeOver(unit);
       const owner = this.#updaterOwners.get(existing.updater);
