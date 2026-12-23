@@ -215,3 +215,41 @@ TEST_CASE("pair from a browser: an untrusted browser cannot arm Bravo's press") 
     CHECK(pairing.bravo.heard().back() == config_acknowledgement(false, "untrusted"));
     CHECK_FALSE(pairing.pair.peer().accepting());
 }
+
+TEST_CASE(
+    "pair from a browser: cancelling the old pairing in the same pass as a new pair spares the "
+    "new request") {
+    Pairing pairing;
+    pairing.prove(pairing.go, true);
+
+    pairing.pair.air.set_in_range(false);
+    pairing.go.say("{\"command\":\"pair\",\"tag\":4660}");
+    pairing.pair.run_for(300);
+    REQUIRE(pairing.pair.go.product.screen().page() == go::Page::Bravo);
+    REQUIRE(pairing.pair.service().seeking() == 0x1234);
+
+    pairing.pair.go.product.bus().input.push(
+        events::ContactEvent{events::Contact::Pad, true, pairing.pair.now_ms});
+    pairing.pair.go.pass(pairing.pair.now_ms);
+    pairing.pair.now_ms += 50;
+
+    const size_t before_replace = pairing.go.heard().size();
+    pairing.pair.go.product.bus().input.push(
+        events::ContactEvent{events::Contact::Pad, false, pairing.pair.now_ms});
+    pairing.go.say(kPairBravo);
+    pairing.pair.go.pass(pairing.pair.now_ms);
+    pairing.pair.now_ms += 50;
+
+    const std::vector<std::string> after = pairing.go.heard();
+    REQUIRE(after.size() == before_replace + 2);
+    CHECK(after[before_replace] == config_acknowledgement(false, "cancelled"));
+    CHECK(after[before_replace + 1] == config_acknowledgement(true, "pair"));
+
+    pairing.pair.air.set_in_range(true);
+    pairing.pair.run_for(2000);
+    REQUIRE(pairing.pair.service().step() == go::BravoStep::Waiting);
+    pairing.pair.press_bravo();
+    pairing.pair.run_for(3000);
+    CHECK(pairing.pair.go_pinned());
+    CHECK(pairing.go.heard().back() == config_acknowledgement(true, "paired"));
+}
