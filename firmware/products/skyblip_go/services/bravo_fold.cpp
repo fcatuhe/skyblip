@@ -28,10 +28,13 @@ void BravoService::fold(const comms::PeerObservation& peer, uint32_t now_ms) {
         return;
     }
 
-    if (peer.callsign[0] != 0)
+    if (peer.callsign[0] != 0) {
+        const uint32_t heard_s = peer.callsign_dated && peer.callsign_heard_s <= peer.at.at_s
+                                     ? peer.callsign_heard_s
+                                     : peer.at.at_s;
         context_.state.callsigns.learn(observation.address_mapping_table, observation.address,
-                                       peer.callsign,
-                                       peer.callsign_dated ? peer.callsign_heard_s : peer.at.at_s);
+                                       peer.callsign, heard_s);
+    }
     folded_++;
     if (!observation.position_valid) {
         if (observation.pressure_altitude_valid)
