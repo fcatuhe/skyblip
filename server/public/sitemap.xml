@@ -209,6 +209,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/ground-to-air"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/blog/lilygo-t-echo</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/lilygo-t-echo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/lilygo-t-echo-aviation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/lilygo-t-echo-flarm-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/lilygo-t-echo-aviazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/lilygo-t-echo-aviacion"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/lilygo-t-echo-flyg"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/lilygo-t-echo-luchtvaart"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/lilygo-t-echo-lotnictwo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/lilygo-t-echo"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/blog/mit-license</loc>
     <lastmod>2026-11-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mit-license"/>
@@ -671,6 +684,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/compatibele-apparaten"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/zgodne-urzadzenia"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/supported-devices"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/lilygo-t-echo-flarm-ads-l</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/lilygo-t-echo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/lilygo-t-echo-aviation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/lilygo-t-echo-flarm-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/lilygo-t-echo-aviazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/lilygo-t-echo-aviacion"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/lilygo-t-echo-flyg"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/lilygo-t-echo-luchtvaart"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/lilygo-t-echo-lotnictwo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/lilygo-t-echo"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/mit-und-codepruefung</loc>
@@ -1437,6 +1463,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mit-license"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/es/blog/lilygo-t-echo-aviacion</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/lilygo-t-echo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/lilygo-t-echo-aviation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/lilygo-t-echo-flarm-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/lilygo-t-echo-aviazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/lilygo-t-echo-aviacion"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/lilygo-t-echo-flyg"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/lilygo-t-echo-luchtvaart"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/lilygo-t-echo-lotnictwo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/lilygo-t-echo"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/es/blog/mode-s-sin-gps</loc>
     <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mode-s-without-gps"/>
@@ -2131,6 +2170,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/mit-licentie"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/licencja-mit"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mit-license"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/lilygo-t-echo-aviation</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/lilygo-t-echo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/lilygo-t-echo-aviation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/lilygo-t-echo-flarm-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/lilygo-t-echo-aviazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/lilygo-t-echo-aviacion"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/lilygo-t-echo-flyg"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/lilygo-t-echo-luchtvaart"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/lilygo-t-echo-lotnictwo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/lilygo-t-echo"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/mode-cable</loc>
@@ -2907,6 +2959,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mit-license"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/it/blog/lilygo-t-echo-aviazione</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/lilygo-t-echo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/lilygo-t-echo-aviation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/lilygo-t-echo-flarm-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/lilygo-t-echo-aviazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/lilygo-t-echo-aviacion"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/lilygo-t-echo-flyg"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/lilygo-t-echo-luchtvaart"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/lilygo-t-echo-lotnictwo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/lilygo-t-echo"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/it/blog/modalita-cavo</loc>
     <lastmod>2026-11-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/cable-mode"/>
@@ -3602,6 +3667,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/cable-mode"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/nl/blog/lilygo-t-echo-luchtvaart</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/lilygo-t-echo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/lilygo-t-echo-aviation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/lilygo-t-echo-flarm-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/lilygo-t-echo-aviazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/lilygo-t-echo-aviacion"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/lilygo-t-echo-flyg"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/lilygo-t-echo-luchtvaart"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/lilygo-t-echo-lotnictwo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/lilygo-t-echo"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/nl/blog/mit-licentie</loc>
     <lastmod>2026-11-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/mit-license"/>
@@ -4285,6 +4363,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/mit-licentie"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/licencja-mit"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mit-license"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/blog/lilygo-t-echo-lotnictwo</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/lilygo-t-echo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/lilygo-t-echo-aviation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/lilygo-t-echo-flarm-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/lilygo-t-echo-aviazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/lilygo-t-echo-aviacion"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/lilygo-t-echo-flyg"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/lilygo-t-echo-luchtvaart"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/lilygo-t-echo-lotnictwo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/lilygo-t-echo"/>
   </url>
   <url>
     <loc>https://skyblip.eu/pl/blog/mode-s-bez-gps</loc>
@@ -5074,6 +5165,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/compatibele-apparaten"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/zgodne-urzadzenia"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/supported-devices"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/blog/lilygo-t-echo-flyg</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/lilygo-t-echo"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/lilygo-t-echo-aviation"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/lilygo-t-echo-flarm-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/lilygo-t-echo-aviazione"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/lilygo-t-echo-aviacion"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/lilygo-t-echo-flyg"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/lilygo-t-echo-luchtvaart"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/lilygo-t-echo-lotnictwo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/lilygo-t-echo"/>
   </url>
   <url>
     <loc>https://skyblip.eu/sv/blog/mark-till-luft</loc>
