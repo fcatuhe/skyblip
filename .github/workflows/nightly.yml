@@ -71,7 +71,7 @@ jobs:
         run: |
           make fuzzers ABI=${{ matrix.abi }} FUZZ=1 FUZZ_CXX="ccache clang++"
           failed=0
-          for target in nmea adsb air adsb_assembly; do
+          for target in nmea adsb air adsb_assembly dfu; do
             mkdir -p build/${{ matrix.tree }}/corpus/$target build/${{ matrix.tree }}/crashes build/${{ matrix.tree }}/min/$target
             dict_arg=""
             if [ -f "test/fuzz/$target.dict" ]; then dict_arg="-dict=test/fuzz/$target.dict"; fi

@@ -20,22 +20,26 @@ constexpr size_t kTlvReadBytes = 256;
 constexpr size_t kHashChunkBytes = 256;
 
 size_t past_protected_area(const uint8_t* tlvs, size_t bytes) {
-    if (bytes >= kTlvInfoBytes && wire::get_uint16(tlvs) == kProtectedTlvMagic)
-        return wire::get_uint16(tlvs + 2);
+    if (bytes >= kTlvInfoBytes && wire::get_uint16(tlvs) == kProtectedTlvMagic) {
+        const size_t area_bytes = wire::get_uint16(tlvs + 2);
+        return area_bytes >= kTlvInfoBytes ? area_bytes : bytes;
+    }
     return 0;
 }
 
 const uint8_t* find_entry(const uint8_t* tlvs, size_t bytes, size_t at, uint16_t magic,
                           uint16_t type, size_t value_bytes) {
-    if (tlvs == nullptr || at + kTlvInfoBytes > bytes || wire::get_uint16(tlvs + at) != magic)
+    if (tlvs == nullptr || bytes < kTlvInfoBytes || at > bytes - kTlvInfoBytes ||
+        wire::get_uint16(tlvs + at) != magic)
         return nullptr;
-    const size_t end = at + wire::get_uint16(tlvs + at + 2);
-    if (end > bytes) return nullptr;
+    const size_t area_bytes = wire::get_uint16(tlvs + at + 2);
+    if (area_bytes < kTlvInfoBytes || area_bytes > bytes - at) return nullptr;
+    const size_t end = at + area_bytes;
     for (at += kTlvInfoBytes; at + kTlvEntryBytes <= end;) {
         const uint16_t entry_type = wire::get_uint16(tlvs + at);
         const uint16_t entry_bytes = wire::get_uint16(tlvs + at + 2);
         at += kTlvEntryBytes;
-        if (at + entry_bytes > end) return nullptr;
+        if (entry_bytes > end - at) return nullptr;
         if (entry_type == type) return entry_bytes == value_bytes ? tlvs + at : nullptr;
         at += entry_bytes;
     }
@@ -62,7 +66,10 @@ std::optional<uint32_t> image_end(const ImageHeader& header, const uint8_t* tlv_
                                   size_t bytes) {
     if (tlv_info == nullptr || bytes < kTlvInfoBytes || wire::get_uint16(tlv_info) != kTlvMagic)
         return std::nullopt;
-    return header.unprotected_tlv_offset() + wire::get_uint16(tlv_info + 2);
+    const uint16_t tlv_bytes = wire::get_uint16(tlv_info + 2);
+    const uint64_t end = uint64_t{header.unprotected_tlv_offset()} + tlv_bytes;
+    if (tlv_bytes < kTlvInfoBytes || end > UINT32_MAX) return std::nullopt;
+    return static_cast<uint32_t>(end);
 }
 
 bool find_key_hash(const uint8_t* tlvs, size_t bytes, ports::SigningKeyHash& out) {
@@ -103,10 +110,13 @@ ports::StagedCheck check_image(ImageReader& image) {
         return ports::StagedCheck::Damaged;
 
     uint8_t tlvs[kTlvReadBytes];
-    const size_t tlv_bytes = std::min<size_t>(sizeof(tlvs), image.bytes() - header.tlv_offset());
-    if (!image.read(header.tlv_offset(), tlvs, tlv_bytes)) return ports::StagedCheck::Unreadable;
+    const size_t tlv_bytes = std::min<size_t>(sizeof(tlvs), image.bytes() - hashed);
+    if (!image.read(hashed, tlvs, tlv_bytes)) return ports::StagedCheck::Unreadable;
+    const uint8_t* digest_entry =
+        find_entry(tlvs, tlv_bytes, 0, kTlvMagic, kTlvImageDigest, Sha256::kDigestBytes);
+    if (digest_entry == nullptr) return ports::StagedCheck::Undigested;
     Sha256::Digest expected;
-    if (!find_image_digest(tlvs, tlv_bytes, expected)) return ports::StagedCheck::Undigested;
+    std::memcpy(expected.data(), digest_entry, expected.size());
 
     Sha256 digest;
     uint8_t chunk[kHashChunkBytes];
