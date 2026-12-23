@@ -98,7 +98,8 @@ void disconnect_session() {
     }
     g_decoder.reset();
     unsigned char discard = 0;
-    while (device_is_ready(g_cdc) && uart_poll_in(g_cdc, &discard) == 0) {}
+    while (device_is_ready(g_cdc) && uart_poll_in(g_cdc, &discard) == 0) {
+    }
     (void)smp_reassembly_drop(&g_usb_smp);
     smp_rx_clear(&g_usb_smp);
     {
@@ -132,8 +133,7 @@ void dispatch_frame(const comms::WireFrame& wire) {
         case comms::WireChannel::Config: deliver_bus_frame(events::Endpoint::Config, wire); return;
         case comms::WireChannel::Log: deliver_bus_frame(events::Endpoint::Log, wire); return;
         case comms::WireChannel::Smp: {
-            const int remaining =
-                smp_reassembly_collect(&g_usb_smp, wire.data.data(), wire.bytes);
+            const int remaining = smp_reassembly_collect(&g_usb_smp, wire.data.data(), wire.bytes);
             if (remaining == 0)
                 (void)smp_reassembly_complete(&g_usb_smp, false);
             else if (remaining < 0)
@@ -269,8 +269,7 @@ int usb_smp_tx_pkt(struct net_buf* nb) {
     const int64_t deadline = k_uptime_get() + kSmpTxTimeoutMs;
     size_t offset = 0;
     while (offset < nb->len) {
-        const size_t slice_bytes =
-            std::min<size_t>(nb->len - offset, comms::kWireMaxPayloadBytes);
+        const size_t slice_bytes = std::min<size_t>(nb->len - offset, comms::kWireMaxPayloadBytes);
         const ConstByteSpan slice(nb->data + offset, slice_bytes);
         for (;;) {
             if (!connected()) {
@@ -336,8 +335,7 @@ Status begin() {
         usbd_register_class(&skyblip_usbd, "cdc_acm_0", USBD_SPEED_FS, 1) != 0 ||
         usbd_device_set_code_triple(&skyblip_usbd, USBD_SPEED_FS, USB_BCC_MISCELLANEOUS, 0x02,
                                     0x01) != 0 ||
-        usbd_msg_register_cb(&skyblip_usbd, on_usbd_msg) != 0 ||
-        usbd_init(&skyblip_usbd) != 0) {
+        usbd_msg_register_cb(&skyblip_usbd, on_usbd_msg) != 0 || usbd_init(&skyblip_usbd) != 0) {
         k_mutex_unlock(&g_usb_mutex);
         return Status::Down;
     }
