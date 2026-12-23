@@ -5,7 +5,6 @@ require "zlib"
 class Content::Sitemap
   include ActiveModel::Model
   include ActiveModel::Attributes
-  include Content::Sitemap::RobotsGeneratable
 
   attribute :base_url, :string, default: -> { Rails.application.config.x.public_url }
   attribute :build_dir, :string, default: -> { Rails.public_path.to_s }
@@ -23,7 +22,7 @@ class Content::Sitemap
       gzip.mtime = 0
       gzip.write(to_xml)
     end
-    write_robots_file if generate_robots
+    robots_file_path.write(robots_content) if generate_robots
 
     sitemap_entries.size
   end
@@ -71,5 +70,14 @@ class Content::Sitemap
 
     def sitemap_url(compressed: false)
       Content.canonical_url("/#{sitemap_filename(compressed:)}", host: base_url)
+    end
+
+    def robots_file_path
+      Pathname.new(build_dir).join("robots.txt")
+    end
+
+    def robots_content
+      "User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n\n" \
+        "Sitemap: #{sitemap_url}\n"
     end
 end
