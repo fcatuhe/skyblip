@@ -50,11 +50,11 @@ class McpTest < ActionDispatch::IntegrationTest
 
   test "search_pages finds the page on a question, and get_page reads it whole" do
     found = JSON.parse(call_tool("search_pages", { query: "SkyDemon Bluetooth" })).first
-    assert_equal "https://skyblip.eu/navigation-apps", found["url"]
+    assert_equal "https://skyblip.eu/blog/skydemon-traffic-receiver", found["url"]
     assert_match(/SkyDemon/, found["excerpt"])
 
     page = call_tool("get_page", { url: found["url"] })
-    assert page.start_with?("Source: https://skyblip.eu/navigation-apps\n\n")
+    assert page.start_with?("Source: https://skyblip.eu/blog/skydemon-traffic-receiver\n\n")
     assert_includes page, "\n# "
   end
 
