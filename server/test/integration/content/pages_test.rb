@@ -153,7 +153,19 @@ class Content::PagesTest < ActionDispatch::IntegrationTest
   end
 
   test "top product pages and core ADS-L articles link to their localized ADS-L hub" do
-    %w[features skyblip-go blog/who-sees-ads-l blog/why-ads-l].each do |base_slug|
+    %w[
+      index
+      compare
+      features
+      skyblip-go
+      blog/who-sees-ads-l
+      blog/why-ads-l
+      blog/adsl-interoperability
+      blog/adsl-bands
+      blog/adsl-only
+      blog/adsl-status-2026-12
+      blog/ground-to-air
+    ].each do |base_slug|
       Content::Page.all.select { it.base_slug == base_slug }.each do |page|
         get page.url_path
 

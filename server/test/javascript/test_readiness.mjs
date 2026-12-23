@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { BluetoothReadiness, browserSupport, onDesktopLinux } from '#skyblip/readiness';
+import { BluetoothReadiness, browserSupport, onAndroid, onDesktopLinux } from '#skyblip/readiness';
 
 const CHROME = [{ brand: 'Chromium', version: '142' }, { brand: 'Google Chrome', version: '142' }];
 
@@ -75,6 +75,15 @@ test('only a desktop Linux counts as Linux', () => {
   assert.equal(onDesktopLinux({ userAgentData: { platform: 'Chrome OS' } }), false);
   assert.equal(onDesktopLinux({ userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8)' }), false);
   assert.equal(onDesktopLinux({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Firefox/140.0' }), true);
+});
+
+test('only Android counts as Android, whether through userAgentData or userAgent', () => {
+  assert.equal(onAndroid({ userAgentData: { platform: 'Android' } }), true);
+  assert.equal(onAndroid({ userAgentData: { platform: 'Linux' } }), false);
+  assert.equal(onAndroid({ userAgentData: { platform: '' }, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8)' }), true);
+  assert.equal(onAndroid({ userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/159.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/490.0.0.0;]' }), true);
+  assert.equal(onAndroid({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15' }), false);
+  assert.equal(onAndroid({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', maxTouchPoints: 5 }), false);
 });
 
 test('installing needs Web Serial and the folder chooser, which only Chrome and Edge on a computer have', () => {

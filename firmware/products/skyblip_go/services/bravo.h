@@ -93,7 +93,7 @@ class BravoService : public runtime::Service {
     bool times_bravo_traffic() const;
     comms::BravoState state_now() const;
     static bool dates_its_traffic(const comms::PeerHealth& health);
-    void came_up(uint16_t payload_bytes, uint32_t now_ms);
+    void came_up(const events::BluetoothAddress& address, uint16_t payload_bytes, uint32_t now_ms);
     void went_down();
     void hear(const events::CentralEvent& event, uint32_t now_ms);
     void pick(const events::BluetoothAddress& address, uint32_t now_ms);
@@ -114,7 +114,7 @@ class BravoService : public runtime::Service {
     void leave();
     bool counted_on() const { return utc_heard_ || rolled_; }
     bool linked() const {
-        return up_ &&
+        return up_ && !discarding_ &&
                (step_ == BravoStep::Waiting || (step_ == BravoStep::Idle && paired(settings_)));
     }
 
@@ -150,6 +150,7 @@ class BravoService : public runtime::Service {
     uint32_t farewell_ms_{0};
     bool connecting_{false};
     bool up_{false};
+    bool discarding_{false};
     bool leaving_{false};
     bool farewell_owed_{false};
     bool farewell_tried_{false};

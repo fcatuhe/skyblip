@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { bluetoothReadiness, joinFleet } from "#skyblip/fleet"
-import { browserSupport } from "#skyblip/readiness"
+import { browserSupport, onAndroid } from "#skyblip/readiness"
 import { tangoGroups } from "#skyblip/tango"
 import { battery, newsOf, seen, shortName } from "controllers/briefing/facts"
 import { stayAwake } from "controllers/briefing/wake"
@@ -82,7 +82,7 @@ export default class extends Controller {
     this.setUpTarget.classList.toggle("button-app--quiet", known)
     if (this.variantValue === "home") {
       this.unsupportedTarget.hidden = bluetooth || readiness.fixable
-      this.unsupportedTarget.classList.toggle("is-phone", browserSupport() === "phone")
+      this.unsupportedTarget.classList.toggle("is-phone", browserSupport() === "phone" && !onAndroid(navigator))
       this.firstTarget.hidden = !bluetooth || units.length > 0
       this.titleTarget.hidden = units.length === 0
     }
