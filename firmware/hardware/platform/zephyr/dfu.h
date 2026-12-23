@@ -157,6 +157,8 @@ class Dfu : public ports::Dfu {
             return opened_ && area_->fa_size > start_ ? area_->fa_size - start_ : 0;
         }
         bool read(uint32_t offset, uint8_t* out, size_t bytes) override {
+            const uint32_t available = this->bytes();
+            if (offset > available || bytes > available - offset) return false;
             return flash_area_read(area_, start_ + offset, out, bytes) == 0;
         }
 
@@ -220,9 +222,11 @@ class Dfu : public ports::Dfu {
         size_t read = 0;
         if (flash_area_read(area, start, header_bytes, sizeof(header_bytes)) == 0 &&
             dfu::read_header(header_bytes, sizeof(header_bytes), header)) {
-            const size_t at = start + header.tlv_offset();
-            const size_t bytes = at < area->fa_size ? MIN(sizeof(tlvs), area->fa_size - at) : 0;
-            if (bytes > 0 && flash_area_read(area, at, tlvs, bytes) == 0) read = bytes;
+            const uint64_t at = uint64_t{start} + header.tlv_offset();
+            const size_t bytes =
+                at < area->fa_size ? MIN(sizeof(tlvs), static_cast<size_t>(area->fa_size - at)) : 0;
+            if (bytes > 0 && flash_area_read(area, static_cast<size_t>(at), tlvs, bytes) == 0)
+                read = bytes;
         }
         flash_area_close(area);
         return read;
