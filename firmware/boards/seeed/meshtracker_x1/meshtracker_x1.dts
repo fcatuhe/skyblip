@@ -379,6 +379,14 @@
 	pinctrl-names = "default", "sleep";
 };
 
+zephyr_udc0: &usbd {
+	status = "okay";
+
+	cdc_acm_uart0: cdc_acm_uart0 {
+		compatible = "zephyr,cdc-acm-uart";
+	};
+};
+
 &gpregret1 {
 	uf2_boot_retention: retention@0 {
 		compatible = "zephyr,retention";
