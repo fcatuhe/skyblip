@@ -257,7 +257,7 @@ class ConfigService {
     void send_update();
     void send_install_report();
     void send_protocols();
-    void send_identity();
+    void send_identity(const events::Peer& peer);
     bool carries(comms::RadioProtocol protocol) const;
     void push_update(const events::Peer& peer);
     int format_update(uint8_t* out, int capacity);

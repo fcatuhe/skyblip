@@ -15,13 +15,6 @@
       "encoded": "0102a10605c41c948900"
     },
     {
-      "name": "nmea_sentence",
-      "channel": 1,
-      "inbound": false,
-      "payload": "2447504747412c3132333531392a30300d0a",
-      "encoded": "18012447504747412c3132333531392a30300d0a48227f9e00"
-    },
-    {
       "name": "log_with_zeros_and_ff",
       "channel": 2,
       "inbound": true,

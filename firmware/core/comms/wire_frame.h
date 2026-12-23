@@ -9,7 +9,7 @@
 
 namespace skyblip::comms {
 
-enum class WireChannel : uint8_t { Config = 0x00, Nmea = 0x01, Log = 0x02, Smp = 0x04 };
+enum class WireChannel : uint8_t { Config = 0x00, Log = 0x02, Smp = 0x04 };
 
 constexpr size_t kWireMaxPayloadBytes = 495;
 constexpr size_t kWireOverheadBytes = 5;
@@ -28,6 +28,7 @@ class WireFrameDecoder {
    public:
     void reset();
     bool feed(uint8_t byte, WireFrame& out);
+    void note_drop() { dropped_++; }
     uint32_t dropped() const { return dropped_; }
 
    private:

@@ -312,14 +312,13 @@ TEST_CASE("link sessions: a slot is kept for a named central already among the c
 
 TEST_CASE(
     "link sessions: a wired link connects on its dedicated session id and comes down cleanly") {
-    LinkSessions sessions;
-    CHECK_FALSE(sessions.connected_wired(1, 495));
-    CHECK_FALSE(sessions.connected_wired(LinkSessions::kMaxSessions, 495));
-    CHECK_FALSE(sessions.connected_wired(99, 495));
-    CHECK(sessions.refused() == 3);
-    CHECK_FALSE(sessions.up());
+    LinkSessions clash;
+    REQUIRE(clash.connected(LinkSessions::kUsbSessionId, 244));
+    CHECK_FALSE(clash.connected_wired(495));
+    CHECK(clash.refused() == 1);
 
-    REQUIRE(sessions.connected_wired(LinkSessions::kUsbSessionId, 495));
+    LinkSessions sessions;
+    REQUIRE(sessions.connected_wired(495));
     CHECK(sessions.up());
     CHECK(sessions.up(LinkSessions::kUsbSessionId));
     CHECK(sessions.count() == 1);
@@ -338,7 +337,7 @@ TEST_CASE(
     CHECK(event.connection == first);
     CHECK_FALSE(sessions.pop(event));
 
-    REQUIRE(sessions.connected_wired(LinkSessions::kUsbSessionId, 244));
+    REQUIRE(sessions.connected_wired(244));
     CHECK(sessions.connection(LinkSessions::kUsbSessionId) == first);
     CHECK(sessions.payload_bytes(LinkSessions::kUsbSessionId) == 244);
     REQUIRE(sessions.pop(event));
@@ -356,7 +355,7 @@ TEST_CASE(
     CHECK(event.session_id == LinkSessions::kUsbSessionId);
     CHECK(event.connection == first);
 
-    REQUIRE(sessions.connected_wired(LinkSessions::kUsbSessionId, 495));
+    REQUIRE(sessions.connected_wired(495));
     CHECK(sessions.connection(LinkSessions::kUsbSessionId) != first);
 }
 
@@ -368,7 +367,7 @@ TEST_CASE("link sessions: a wired link coexists with three full BLE connections"
     CHECK_FALSE(sessions.connected(99, 244));
     CHECK(sessions.refused() == 1);
 
-    REQUIRE(sessions.connected_wired(LinkSessions::kUsbSessionId, 495));
+    REQUIRE(sessions.connected_wired(495));
     CHECK(sessions.count() == static_cast<int>(LinkSessions::kMaxSessions) + 1);
     CHECK(sessions.phones() == static_cast<int>(LinkSessions::kMaxSessions) + 1);
     CHECK(sessions.up(LinkSessions::kUsbSessionId));
@@ -376,7 +375,7 @@ TEST_CASE("link sessions: a wired link coexists with three full BLE connections"
     CHECK(sessions.payload_bytes(LinkSessions::kUsbSessionId) == 495);
 
     LinkSessions usb_first;
-    REQUIRE(usb_first.connected_wired(LinkSessions::kUsbSessionId, 495));
+    REQUIRE(usb_first.connected_wired(495));
     CHECK(usb_first.admits());
     CHECK_FALSE(usb_first.connected(LinkSessions::kUsbSessionId, 244));
     for (uint16_t id = 1; id <= LinkSessions::kMaxSessions; id++)
@@ -395,7 +394,7 @@ TEST_CASE(
     "link sessions: a wired link never blocks Bravo peer reservation or wears a central address") {
     constexpr events::BluetoothAddress kGo{1, {0x5B, 0x1C, 0x44, 0x55, 0x66, 0xD7}};
     LinkSessions sessions;
-    REQUIRE(sessions.connected_wired(LinkSessions::kUsbSessionId, 495));
+    REQUIRE(sessions.connected_wired(495));
     REQUIRE(sessions.connected(1, 244));
     REQUIRE(sessions.connected(2, 244));
 
@@ -423,7 +422,7 @@ TEST_CASE(
 TEST_CASE(
     "link sessions: a wired payload below the floor is clamped and lifts when BLE disconnects") {
     LinkSessions sessions;
-    REQUIRE(sessions.connected_wired(LinkSessions::kUsbSessionId, 0));
+    REQUIRE(sessions.connected_wired(0));
     CHECK(sessions.payload_bytes() == ports::kMinimumLinkPayloadBytes);
     CHECK(sessions.payload_bytes(LinkSessions::kUsbSessionId) == ports::kMinimumLinkPayloadBytes);
 

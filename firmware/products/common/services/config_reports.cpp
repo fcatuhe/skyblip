@@ -172,25 +172,26 @@ void ConfigService::send_protocols() {
         });
 }
 
-void ConfigService::send_identity() {
+void ConfigService::send_identity(const events::Peer& peer) {
     char version[dfu::kVersionTextBytes] = {0};
     if (!running_version_text(version, sizeof(version))) {
-        refuse(link::Reason::NoVersion);
+        channel_.acknowledge_to(peer, false, link::Reason::NoVersion);
         return;
     }
     const identity::Unit& unit = identity_->unit();
-    reply_cbor<comms::IdentityLink::kIdentityFrameBytes>(
-        link::Command::Identity, [&](cbor::Writer& writer) {
-            writer.add_code(link::identity_key::kProduct, product_);
-            writer.add_code(link::identity_key::kVariant, variant_);
-            writer.add_text(link::identity_key::kVersion, version);
-            writer.add_boolean(link::identity_key::kRelease,
-                               dfu_ != nullptr && dfu_->release_build());
-            writer.add_bytes(
-                link::identity_key::kDeviceId,
-                ConstByteSpan(unit.device_id().data(), link::identity_bytes::kDeviceId));
-            writer.add_unsigned(link::identity_key::kBluetoothTag, unit.activation().bluetooth_tag);
-        });
+    uint8_t frame[comms::IdentityLink::kIdentityFrameBytes];
+    cbor::Writer writer(frame, sizeof(frame));
+    writer.add_code(link::kCommandKey, link::Command::Identity);
+    writer.add_code(link::identity_key::kProduct, product_);
+    writer.add_code(link::identity_key::kVariant, variant_);
+    writer.add_text(link::identity_key::kVersion, version);
+    writer.add_boolean(link::identity_key::kRelease, dfu_ != nullptr && dfu_->release_build());
+    writer.add_bytes(link::identity_key::kDeviceId,
+                     ConstByteSpan(unit.device_id().data(), link::identity_bytes::kDeviceId));
+    writer.add_unsigned(link::identity_key::kBluetoothTag, unit.activation().bluetooth_tag);
+    const int bytes = writer.finish();
+    if (channel_.deliver(peer, frame, bytes) == Status::OutOfRange && bytes > 0)
+        channel_.acknowledge_to(peer, false, link::Reason::SmallMtu);
 }
 
 bool ConfigService::carries(comms::RadioProtocol protocol) const {

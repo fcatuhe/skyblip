@@ -21,6 +21,7 @@
 
 namespace skyblip::platform::zephyr {
 
+using link_state::forward_events;
 using link_state::g_bus;
 using link_state::g_lock;
 using link_state::g_sessions;
@@ -30,7 +31,6 @@ using link_state::phone;
 using link_state::resume_advertising;
 using link_state::session_of;
 using skyblip::events::Endpoint;
-using skyblip::events::LinkEvent;
 using skyblip::events::MtuRequest;
 
 namespace {
@@ -86,11 +86,6 @@ struct bt_conn* connection_of(const skyblip::events::Peer& peer) {
 uint16_t payload_from_mtu(uint16_t mtu) {
     return mtu > kNotifyHeaderBytes ? static_cast<uint16_t>(mtu - kNotifyHeaderBytes)
                                     : static_cast<uint16_t>(0);
-}
-
-void forward_events() {
-    LinkEvent event{};
-    while (g_bus != nullptr && g_sessions.pop(event)) (void)g_bus->link_events.push(event);
 }
 
 void note_mtu_request(struct bt_conn* connection, MtuRequest outcome, uint8_t error) {

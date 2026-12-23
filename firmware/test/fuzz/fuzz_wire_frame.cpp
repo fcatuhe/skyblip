@@ -60,11 +60,11 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     const uint8_t mutate_mask = in.ConsumeIntegral<uint8_t>();
     const std::vector<uint8_t> payload = in.ConsumeRemainingBytes<uint8_t>();
 
-    static constexpr WireChannel kChannels[] = {WireChannel::Config, WireChannel::Nmea,
-                                                WireChannel::Log, WireChannel::Smp};
+    static constexpr WireChannel kChannels[] = {WireChannel::Config, WireChannel::Log,
+                                                WireChannel::Smp};
     const WireChannel channel = (raw_channel & 0x80) != 0
                                     ? static_cast<WireChannel>(raw_channel & 0x07)
-                                    : kChannels[raw_channel & 0x03];
+                                    : kChannels[raw_channel % 3];
 
     std::array<uint8_t, kWireMaxEncodedBytes> encoded{};
     const size_t written = encode_wire_frame(channel, ConstByteSpan(payload.data(), payload.size()),
@@ -84,14 +84,10 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
         }
     }
     if (!mutate) {
-        if (inbound_channel(channel)) {
-            if (!saw || stream.dropped() != 0 || decoded.channel != channel ||
-                decoded.bytes != payload.size() ||
-                std::memcmp(decoded.data.data(), payload.data(), payload.size()) != 0)
-                std::abort();
-        } else {
-            if (saw || stream.dropped() != 1) std::abort();
-        }
+        if (!saw || stream.dropped() != 0 || decoded.channel != channel ||
+            decoded.bytes != payload.size() ||
+            std::memcmp(decoded.data.data(), payload.data(), payload.size()) != 0)
+            std::abort();
     }
     return 0;
 }

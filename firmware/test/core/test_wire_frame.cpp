@@ -82,22 +82,17 @@ TEST_CASE("wire frame: shared golden vectors encode and decode identically") {
         size_t produced = 0;
         const bool ok =
             decode_all(decoder, ConstByteSpan(expected.data(), expected.size()), out, &produced);
-        if (inbound) {
-            REQUIRE(ok);
-            CHECK(produced == 1);
-            CHECK(decoder.dropped() == 0);
-            CHECK(out.channel == static_cast<WireChannel>(channel_raw));
-            REQUIRE(out.bytes == payload.size());
-            CHECK(std::memcmp(out.data.data(), payload.data(), payload.size()) == 0);
-            if (first_valid_encoded.empty()) {
-                first_valid_encoded = expected;
-                first_valid_channel = static_cast<WireChannel>(channel_raw);
-                first_valid_payload = payload;
-            }
-        } else {
-            CHECK_FALSE(ok);
-            CHECK(produced == 0);
-            CHECK(decoder.dropped() == 1);
+        REQUIRE(inbound);
+        REQUIRE(ok);
+        CHECK(produced == 1);
+        CHECK(decoder.dropped() == 0);
+        CHECK(out.channel == static_cast<WireChannel>(channel_raw));
+        REQUIRE(out.bytes == payload.size());
+        CHECK(std::memcmp(out.data.data(), payload.data(), payload.size()) == 0);
+        if (first_valid_encoded.empty()) {
+            first_valid_encoded = expected;
+            first_valid_channel = static_cast<WireChannel>(channel_raw);
+            first_valid_payload = payload;
         }
     }
 
@@ -139,6 +134,8 @@ TEST_CASE(
     CHECK(encode_wire_frame(WireChannel::Smp, ConstByteSpan(oversized.data(), oversized.size()),
                             ByteSpan(out.data(), out.size())) == 0);
 
+    CHECK(encode_wire_frame(static_cast<WireChannel>(0x01), ConstByteSpan(sample, sizeof(sample)),
+                            ByteSpan(out.data(), out.size())) == 0);
     CHECK(encode_wire_frame(static_cast<WireChannel>(0x03), ConstByteSpan(sample, sizeof(sample)),
                             ByteSpan(out.data(), out.size())) == 0);
     CHECK(encode_wire_frame(static_cast<WireChannel>(0x05), ConstByteSpan(sample, sizeof(sample)),

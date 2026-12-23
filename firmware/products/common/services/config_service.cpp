@@ -229,9 +229,22 @@ bool ConfigService::signed_by_trusted_key() const {
 
 void ConfigService::on_rx(const events::RxFrame& frame) {
     if (frame.endpoint != events::Endpoint::Config) return;
-    if (!channel_.admit(events::peer_of(frame))) return;
+    const events::Peer peer = events::peer_of(frame);
     const cbor::Reader reader(ConstByteSpan(frame.data.data(), frame.bytes));
     const Result<uint32_t> code = reader.read_unsigned(link::kCommandKey);
+    if (code.ok() && code.value() == static_cast<uint32_t>(link::Command::Identity)) {
+        if (!answers(link::Command::Identity)) {
+            channel_.acknowledge_to(peer, false, link::Reason::UnknownCommand);
+            return;
+        }
+        if (!reader.keys_within(link::host_keys(link::Command::Identity))) {
+            channel_.acknowledge_to(peer, false, link::Reason::Invalid);
+            return;
+        }
+        send_identity(peer);
+        return;
+    }
+    if (!channel_.admit(peer)) return;
     if (!code.ok()) {
         acknowledge(false, link::Reason::NoCommand);
         return;
@@ -274,7 +287,6 @@ void ConfigService::on_rx(const events::RxFrame& frame) {
         case link::Command::ForgetBrowser: forget_browser(reader); return;
         case link::Command::InstallReport: send_install_report(); return;
         case link::Command::Protocols: send_protocols(); return;
-        case link::Command::Identity: send_identity(); return;
         case link::Command::AircraftList: send_aircraft(reader); return;
         default: return;
     }

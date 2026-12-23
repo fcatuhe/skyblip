@@ -22,36 +22,21 @@ class LinkSessions {
             return false;
         }
         Slot* slot = find_ble(session_id);
-        const uint32_t connection = slot == nullptr ? 0 : slot->connection;
         if (slot == nullptr && admits(central)) slot = free_slot();
         if (slot == nullptr) {
             refused_++;
             return false;
         }
-        *slot = Slot{};
-        slot->used = true;
-        slot->session_id = session_id;
-        slot->connection = connection != 0 ? connection : next_connection();
-        slot->central = central;
-        slot->payload_bytes = floor_payload(payload_bytes);
-        slot->mtu_updates = slot->payload_bytes > ports::kMinimumLinkPayloadBytes ? 1 : 0;
-        raise(events::LinkEventType::Up, *slot);
+        open_slot(*slot, session_id, payload_bytes, central);
         return true;
     }
 
-    bool connected_wired(uint16_t session_id, uint16_t payload_bytes) {
-        if (session_id != kUsbSessionId || find_ble(session_id) != nullptr) {
+    bool connected_wired(uint16_t payload_bytes) {
+        if (find_ble(kUsbSessionId) != nullptr) {
             refused_++;
             return false;
         }
-        const uint32_t connection = wired_.used ? wired_.connection : 0;
-        wired_ = Slot{};
-        wired_.used = true;
-        wired_.session_id = session_id;
-        wired_.connection = connection != 0 ? connection : next_connection();
-        wired_.payload_bytes = floor_payload(payload_bytes);
-        wired_.mtu_updates = wired_.payload_bytes > ports::kMinimumLinkPayloadBytes ? 1 : 0;
-        raise(events::LinkEventType::Up, wired_);
+        open_slot(wired_, kUsbSessionId, payload_bytes, {});
         return true;
     }
 
@@ -228,6 +213,19 @@ class LinkSessions {
         for (Slot& slot : slots_)
             if (!slot.used) return &slot;
         return nullptr;
+    }
+
+    void open_slot(Slot& slot, uint16_t session_id, uint16_t payload_bytes,
+                   const events::BluetoothAddress& central) {
+        const uint32_t connection = slot.used ? slot.connection : next_connection();
+        slot = Slot{};
+        slot.used = true;
+        slot.session_id = session_id;
+        slot.connection = connection;
+        slot.central = central;
+        slot.payload_bytes = floor_payload(payload_bytes);
+        slot.mtu_updates = slot.payload_bytes > ports::kMinimumLinkPayloadBytes ? 1 : 0;
+        raise(events::LinkEventType::Up, slot);
     }
 
     void raise(events::LinkEventType type, const Slot& slot, uint8_t reason = 0) {

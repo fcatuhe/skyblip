@@ -11,13 +11,6 @@ namespace {
 
 bool valid_channel(uint8_t raw) {
     return raw == static_cast<uint8_t>(WireChannel::Config) ||
-           raw == static_cast<uint8_t>(WireChannel::Nmea) ||
-           raw == static_cast<uint8_t>(WireChannel::Log) ||
-           raw == static_cast<uint8_t>(WireChannel::Smp);
-}
-
-bool valid_inbound_channel(uint8_t raw) {
-    return raw == static_cast<uint8_t>(WireChannel::Config) ||
            raw == static_cast<uint8_t>(WireChannel::Log) ||
            raw == static_cast<uint8_t>(WireChannel::Smp);
 }
@@ -94,7 +87,7 @@ bool WireFrameDecoder::feed(uint8_t byte, WireFrame& out) {
         }
         const size_t body_bytes = static_cast<size_t>(raw_bytes) - 4;
         const uint32_t expected_crc = wire::get_uint32(raw_.data() + body_bytes);
-        if (crc32(raw_.data(), body_bytes) != expected_crc || !valid_inbound_channel(raw_[0])) {
+        if (crc32(raw_.data(), body_bytes) != expected_crc || !valid_channel(raw_[0])) {
             dropped_++;
             return false;
         }

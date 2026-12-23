@@ -1,6 +1,7 @@
 #include <optional>
 #include <string>
 
+#include "core/comms/link_sessions.h"
 #include "core/dfu/update.h"
 #include "doctest/doctest.h"
 #include "test/support/bravo_rig.h"
@@ -119,4 +120,28 @@ TEST_CASE("identity: a Bravo, keyless and never activated, names itself and its 
           "{\"command\":\"identity\",\"product\":\"bravo\",\"variant\":\"standard\",\"version\":"
           "\"0.3.0+1234\",\"release\":false,\"device_id\":\"8f3a1c2e9b7d4f60\",\"bluetooth_tag\":"
           "16170}");
+}
+
+TEST_CASE("identity: answered to an unclaimed peer without taking or disturbing the claim") {
+    Desk fresh;
+    CHECK(fresh.ask().rfind("{\"command\":\"identity\"", 0) == 0);
+    CHECK_FALSE(fresh.config.claim().held());
+
+    Desk claimed;
+    REQUIRE(claimed.say("{\"command\":\"status\"}").rfind("{\"command\":\"status\"", 0) == 0);
+    REQUIRE(claimed.config.claim().held());
+    REQUIRE(claimed.config.claim_holder() == 1);
+
+    claimed.link.raise_link(comms::LinkSessions::kUsbSessionId);
+    events::RxFrame usb =
+        link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId, kAsk);
+    usb.connection = claimed.link.connection(comms::LinkSessions::kUsbSessionId);
+    const size_t before = claimed.link.sent.size();
+    claimed.config.on_rx(usb);
+
+    REQUIRE(claimed.link.sent.size() == before + 1);
+    CHECK(claimed.link.last().session == comms::LinkSessions::kUsbSessionId);
+    CHECK(link_text(claimed.link.last().bytes).rfind("{\"command\":\"identity\"", 0) == 0);
+    CHECK(claimed.config.claim().held());
+    CHECK(claimed.config.claim_holder() == 1);
 }
