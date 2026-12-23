@@ -41,7 +41,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -287,6 +287,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/pocket-or-installed"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/blog/powerflarm-flex-or-adsl</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/powerflarm-flex-ou-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/powerflarm-flex-oder-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/powerflarm-flex-eller-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/powerflarm-flex-of-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/powerflarm-flex-czy-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/blog/sdr-or-radio</loc>
     <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/sdr-or-radio"/>
@@ -492,7 +505,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -723,6 +736,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/niet-gecertificeerde-elektronische-zichtbaarheid"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/niecertyfikowana-widocznosc-elektroniczna"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/non-certified-e-conspicuity"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/powerflarm-flex-oder-ads-l</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/powerflarm-flex-ou-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/powerflarm-flex-oder-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/powerflarm-flex-eller-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/powerflarm-flex-of-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/powerflarm-flex-czy-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/skyblip-softrf-stratux</loc>
@@ -1230,7 +1256,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -1448,6 +1474,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/waarom-ads-l"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/dlaczego-ads-l"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/why-ads-l"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/powerflarm-flex-o-ads-l</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/powerflarm-flex-ou-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/powerflarm-flex-oder-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/powerflarm-flex-eller-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/powerflarm-flex-of-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/powerflarm-flex-czy-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/quien-ve-el-ads-l</loc>
@@ -1913,7 +1952,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -2144,6 +2183,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/waarom-ads-l"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/dlaczego-ads-l"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/why-ads-l"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/powerflarm-flex-ou-ads-l</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/powerflarm-flex-ou-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/powerflarm-flex-oder-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/powerflarm-flex-eller-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/powerflarm-flex-of-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/powerflarm-flex-czy-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/qui-voit-l-ads-l</loc>
@@ -2661,7 +2713,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -2892,6 +2944,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/waarom-ads-l"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/dlaczego-ads-l"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/why-ads-l"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/powerflarm-flex-o-ads-l</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/powerflarm-flex-ou-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/powerflarm-flex-oder-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/powerflarm-flex-eller-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/powerflarm-flex-of-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/powerflarm-flex-czy-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/rete-o-radio</loc>
@@ -3356,7 +3421,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/nl/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -3600,6 +3665,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/niet-gecertificeerde-elektronische-zichtbaarheid"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/niecertyfikowana-widocznosc-elektroniczna"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/non-certified-e-conspicuity"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/nl/blog/powerflarm-flex-of-ads-l</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/powerflarm-flex-ou-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/powerflarm-flex-oder-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/powerflarm-flex-eller-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/powerflarm-flex-of-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/powerflarm-flex-czy-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
   </url>
   <url>
     <loc>https://skyblip.eu/nl/blog/sdr-of-radio</loc>
@@ -4054,7 +4132,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/pl/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -4259,6 +4337,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/adsl-banden"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/pasma-adsl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-bands"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/blog/powerflarm-flex-czy-ads-l</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/powerflarm-flex-ou-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/powerflarm-flex-oder-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/powerflarm-flex-eller-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/powerflarm-flex-of-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/powerflarm-flex-czy-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
   </url>
   <url>
     <loc>https://skyblip.eu/pl/blog/sdr-czy-radio</loc>
@@ -4791,7 +4882,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/sv/blog</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -5048,6 +5139,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/niet-gecertificeerde-elektronische-zichtbaarheid"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/niecertyfikowana-widocznosc-elektroniczna"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/non-certified-e-conspicuity"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/blog/powerflarm-flex-eller-ads-l</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/powerflarm-flex-ou-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/powerflarm-flex-oder-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/powerflarm-flex-o-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/powerflarm-flex-eller-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/powerflarm-flex-of-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/powerflarm-flex-czy-ads-l"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/powerflarm-flex-or-adsl"/>
   </url>
   <url>
     <loc>https://skyblip.eu/sv/blog/sdr-eller-radio</loc>
