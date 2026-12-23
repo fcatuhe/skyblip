@@ -211,3 +211,27 @@ TEST_CASE("dfu: a refusal holds until a new upload starts at offset 0") {
     const std::vector<bool> verdicts = upload(check, image(kGo), 64, kGo);
     CHECK(first_refused(verdicts) == verdicts.size());
 }
+
+TEST_CASE("dfu: a wrapped offset, null chunk or short protected area is refused") {
+    ProductCheck check;
+    const std::vector<uint8_t> go = image(kGo);
+    REQUIRE(check.begin(go.data(), 64, go.size(), kGo));
+    CHECK_FALSE(check.admits(SIZE_MAX - 16, go.data(), 32));
+    CHECK_FALSE(check.admits(64, nullptr, 16));
+
+    std::vector<uint8_t> short_protected = image(kGo);
+    short_protected[10] = 2;
+    short_protected[11] = 0;
+    ProductCheck narrow;
+    CHECK_FALSE(narrow.begin(short_protected.data(), 64, short_protected.size(), kGo));
+
+    std::vector<uint8_t> near_end = image(kGo);
+    const uint32_t body_bytes =
+        UINT32_MAX - static_cast<uint32_t>(kImageHeaderBytes + protected_area(kGo).size());
+    near_end[12] = static_cast<uint8_t>(body_bytes);
+    near_end[13] = static_cast<uint8_t>(body_bytes >> 8);
+    near_end[14] = static_cast<uint8_t>(body_bytes >> 16);
+    near_end[15] = static_cast<uint8_t>(body_bytes >> 24);
+    ProductCheck wrapped;
+    CHECK_FALSE(wrapped.begin(near_end.data(), 64, near_end.size(), kGo));
+}

@@ -433,3 +433,99 @@ TEST_CASE("bravo pairing: a paired Go on a board with no Bluetooth still comes u
     bare.run(0, 2000);
     CHECK(bare.platform.central().connects == 0);
 }
+
+TEST_CASE(
+    "bravo pairing: a racing Up from another Bravo is disconnected and never pins the target") {
+    constexpr events::BluetoothAddress kBravoX{1, {0x2A, 0x3F, 0x03, 0x04, 0x05, 0xC1}};
+    constexpr events::BluetoothAddress kBravoY{1, {0x34, 0x12, 0x03, 0x04, 0x05, 0xC2}};
+
+    SUBCASE("racing Up and paired health from a cancelled Bravo never pins the next target") {
+        Rig go;
+        REQUIRE(go.setup() == Status::Ok);
+        go.now_ms = 100;
+        go.product.bravo().begin_pairing(go.now_ms);
+        go.platform.central().hear(kBravoX, "skyBlip Bravo 3F2A");
+        go.platform.central().hear(kBravoY, "skyBlip Bravo 1234");
+        go.run_for(100);
+        REQUIRE(go.product.bravo().found_count() == 2);
+
+        go.product.bravo().pair(1, go.now_ms);
+        REQUIRE(go.product.bravo().step() == go::BravoStep::Connecting);
+        REQUIRE(go.product.bravo().pairing_with() == kBravoY);
+
+        events::CentralEvent stale_up{};
+        stale_up.type = events::CentralEventType::Up;
+        stale_up.address = kBravoX;
+        stale_up.payload_bytes = comms::kPeerPayloadFloorBytes;
+        REQUIRE(go.product.bus().central_events.push(stale_up));
+
+        const std::string health = health_frame(true);
+        events::RxFrame rx{};
+        rx.endpoint = events::Endpoint::Peer;
+        rx.bytes = static_cast<uint16_t>(health.size());
+        std::memcpy(rx.data.data(), health.data(), health.size());
+        REQUIRE(go.product.bus().peer_rx.push(rx));
+
+        go.pass(go.now_ms);
+        CHECK_FALSE(go::paired(go.settings()));
+        CHECK(go.product.bravo().step() == go::BravoStep::Connecting);
+        CHECK(go.platform.central().writes.empty());
+    }
+
+    SUBCASE("queued Up and Down from a cancelled Bravo do not abort the next target's pairing") {
+        Rig go;
+        REQUIRE(go.setup() == Status::Ok);
+        go.now_ms = 100;
+        go.product.bravo().begin_pairing(go.now_ms);
+        go.platform.central().hear(kBravoX, "skyBlip Bravo 3F2A");
+        go.platform.central().hear(kBravoY, "skyBlip Bravo 1234");
+        go.run_for(100);
+        REQUIRE(go.product.bravo().found_count() == 2);
+
+        go.product.bravo().pair(1, go.now_ms);
+        REQUIRE(go.product.bravo().step() == go::BravoStep::Connecting);
+        REQUIRE(go.product.bravo().pairing_with() == kBravoY);
+
+        events::CentralEvent stale_up{};
+        stale_up.type = events::CentralEventType::Up;
+        stale_up.address = kBravoX;
+        stale_up.payload_bytes = comms::kPeerPayloadFloorBytes;
+        events::CentralEvent stale_down{};
+        stale_down.type = events::CentralEventType::Down;
+        stale_down.address = kBravoX;
+        REQUIRE(go.product.bus().central_events.push(stale_up));
+        REQUIRE(go.product.bus().central_events.push(stale_down));
+
+        go.pass(go.now_ms);
+        CHECK(go.product.bravo().step() == go::BravoStep::Connecting);
+        CHECK(go.product.bravo().refusal() == go::BravoRefusal::None);
+    }
+
+    SUBCASE("paired Go reconnecting ignores a stale Up and unpaired health from another Bravo") {
+        Rig go;
+        REQUIRE(go.setup() == Status::Ok);
+        go.now_ms = 100;
+        go.settings().bravo = kBravoY;
+        go.run_for(100);
+        REQUIRE(go::paired(go.settings()));
+
+        events::CentralEvent stale_up{};
+        stale_up.type = events::CentralEventType::Up;
+        stale_up.address = kBravoX;
+        stale_up.payload_bytes = comms::kPeerPayloadFloorBytes;
+        REQUIRE(go.product.bus().central_events.push(stale_up));
+
+        const std::string health = health_frame(false);
+        events::RxFrame rx{};
+        rx.endpoint = events::Endpoint::Peer;
+        rx.bytes = static_cast<uint16_t>(health.size());
+        std::memcpy(rx.data.data(), health.data(), health.size());
+        REQUIRE(go.product.bus().peer_rx.push(rx));
+
+        go.pass(go.now_ms);
+        CHECK(go.settings().bravo == kBravoY);
+        CHECK(go.product.bravo().step() == go::BravoStep::Idle);
+        CHECK_FALSE(go.product.bravo().asking_again());
+        CHECK(go.platform.central().writes.empty());
+    }
+}

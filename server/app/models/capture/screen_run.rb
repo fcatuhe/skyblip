@@ -40,54 +40,48 @@ module Capture::ScreenRun
   private
     def read_screen_run
       @screen_body_too_large = false
-      @screen_ways_recorded = []
-      @screen_variants_count = nil
-      last_run = nil
       times = {}
-      variants = []
-
-      complete = each_body_line(max_bytes: MAX_SCREEN_BYTES, max_lines: MAX_SCREEN_LINES) do |line|
-        if line in { type: "screen_test" }
-          last_run = line
-        elsif line in { type: "panel_load", temperature_dc: Integer, lut_mode: 1 | 2, refresh_ms: Integer }
+      last_run, complete = scan_screen_body do |line|
+        if line in { type: "panel_load", temperature_dc: Integer, lut_mode: 1 | 2, refresh_ms: Integer }
           (times[temperature_label(line)] ||= {})["mode#{line[:lut_mode]}"] = line[:refresh_ms]
-        elsif line in { type: "panel_variant", variant: String => variant }
-          variants << variant if Capture::Scores::SCREEN_VARIANTS.include?(variant) && !variants.include?(variant)
         end
       end
-
       return unless complete
 
       if last_run
         self.screen_outcome, self.screen_reached = last_run.values_at(:outcome, :step)
-        @screen_variants_count = last_run[:variants] if last_run[:variants].is_a?(Integer)
       end
       self.refresh_times = times.presence
-      @screen_ways_recorded = variants
-    rescue Capture::Contents::InflatedTooLarge
-      @screen_body_too_large = true
     end
 
     def recorded_screen_ways
       return [ @screen_ways_recorded, @screen_variants_count ] unless @screen_ways_recorded.nil?
       return [ [], nil ] unless has_attribute?(:body) && body.present?
 
-      variants = []
+      scan_screen_body
+      [ @screen_ways_recorded, @screen_variants_count ]
+    end
+
+    def scan_screen_body
       last_run = nil
+      variants = []
       complete = each_body_line(max_bytes: MAX_SCREEN_BYTES, max_lines: MAX_SCREEN_LINES) do |line|
         if line in { type: "screen_test" }
           last_run = line
         elsif line in { type: "panel_variant", variant: String => variant }
           variants << variant if Capture::Scores::SCREEN_VARIANTS.include?(variant) && !variants.include?(variant)
+        elsif block_given?
+          yield line
         end
       end
       @screen_ways_recorded = complete ? variants : []
       @screen_variants_count = complete && last_run&.dig(:variants).is_a?(Integer) ? last_run[:variants] : nil
-      [ @screen_ways_recorded, @screen_variants_count ]
+      [ last_run, complete ]
     rescue Capture::Contents::InflatedTooLarge
+      @screen_body_too_large = true
       @screen_ways_recorded = []
       @screen_variants_count = nil
-      [ @screen_ways_recorded, @screen_variants_count ]
+      [ nil, false ]
     end
 
     def screen_body_within_bounds

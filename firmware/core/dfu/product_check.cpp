@@ -9,9 +9,10 @@ bool ProductCheck::begin(const uint8_t* chunk, size_t bytes, size_t upload_bytes
                          const std::optional<ImageClass>& running) {
     ProductCheck upload;
     ImageHeader header;
-    if (running && read_header(chunk, bytes, header) && header.protected_tlv_bytes > 0 &&
+    if (running && read_header(chunk, bytes, header) &&
+        header.protected_tlv_bytes >= kTlvInfoBytes &&
         header.protected_tlv_bytes <= kProtectedAreaBytes &&
-        size_t{header.unprotected_tlv_offset()} + kTlvInfoBytes <= upload_bytes) {
+        uint64_t{header.unprotected_tlv_offset()} + kTlvInfoBytes <= upload_bytes) {
         upload.expected_ = running;
         upload.header_ = header;
         upload.upload_bytes_ = upload_bytes;
@@ -26,11 +27,13 @@ bool ProductCheck::begin(const uint8_t* chunk, size_t bytes, size_t upload_bytes
 bool ProductCheck::admits(size_t offset, const uint8_t* chunk, size_t bytes) {
     if (!expected_ || refused_) return false;
     if (verified_) return true;
+    if ((bytes > 0 && chunk == nullptr) || bytes > SIZE_MAX - offset) return false;
     const size_t area_end = area_offset_ + area_bytes_;
+    const size_t chunk_end = offset + bytes;
     const size_t from = std::max(offset, area_offset_);
-    const size_t to = std::min(offset + bytes, area_end);
+    const size_t to = std::min(chunk_end, area_end);
     if (from < to) std::memcpy(area_ + (from - area_offset_), chunk + (from - offset), to - from);
-    if (offset + bytes < area_end) return true;
+    if (chunk_end < area_end) return true;
     verified_ = verify();
     refused_ = !verified_;
     return verified_;

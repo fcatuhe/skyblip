@@ -114,6 +114,7 @@ int format_version(const ports::ImageVersion& version, char* out, size_t capacit
 }
 
 bool parse_version(const char* text, ports::ImageVersion& out) {
+    if (text == nullptr) return false;
     uint32_t major = 0, minor = 0, revision = 0, build = 0;
     const char* at = parse_field(text, kWidestVersion.major, '.', major);
     if (at) at = parse_field(at, kWidestVersion.minor, '.', minor);

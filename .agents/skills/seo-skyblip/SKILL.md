@@ -1,15 +1,15 @@
 ---
 name: seo-skyblip
-description: Measure and improve skyblip.eu organic search visibility across en, fr, de, it and es using Google Search Console (gogcli), skyBlip analytics and Semrush, turn findings into small verified PRs, and check after 14 to 28 days that clicks, impressions or rankings moved. Use for the weekly SEO review or when asked to audit search rankings, queries, sitemaps or metadata.
+description: Measure and improve skyblip.eu organic search visibility across en, fr, de, it, es, nl, sv and pl using Google Search Console (gogcli), skyBlip analytics and Semrush, turn findings into small verified PRs, and check after 14 to 28 days that clicks, impressions or rankings moved. Use for the weekly SEO review or when asked to audit search rankings, queries, sitemaps or metadata.
 ---
 
 # SEO for skyBlip
 
-skyblip.eu publishes five locales (`en`, `fr`, `de`, `it`, `es`) from `server/content/pages/`. Every page must pass `PublishedPageAssertions` (`<title>` at most 60 characters including `skyBlip`, `<meta name="description">` at most 155 characters, valid `og:image`, canonical, hreflang and non-generic link text) and stay in sync with `server/public/sitemap.xml` and `server/public/sitemap.xml.gz`.
+skyblip.eu publishes eight locales (`en`, `fr`, `de`, `it`, `es`, `nl`, `sv`, `pl`) from `server/content/pages/`. Every page must pass `PublishedPageAssertions` (`<title>` at most 60 characters including `skyBlip`, `<meta name="description">` at most 155 characters, valid `og:image`, canonical, hreflang and non-generic link text) and stay in sync with `server/public/sitemap.xml` and `server/public/sitemap.xml.gz`.
 
 ## Read the numbers
 
-Read Google Search Console first. It covers all countries (France, Germany, Belgium, Switzerland, Italy, Spain, UK) with real queries, clicks, impressions, CTR and average position, and costs no Semrush quota.
+Read Google Search Console first. It covers all countries (France, Germany, Belgium, Switzerland, Italy, Spain, Netherlands, Sweden, Poland, UK) with real queries, clicks, impressions, CTR and average position, and costs no Semrush quota.
 
 ### 1. Google Search Console via `gogcli`
 
@@ -20,7 +20,7 @@ Always pass `-a fcatuhe@gmail.com --client personal --readonly --no-input --plai
 gog gsc query sc-domain:skyblip.eu -a fcatuhe@gmail.com --client personal --readonly --no-input --plain \
   --from FROM --to TO --dimensions QUERY,PAGE,COUNTRY --filter "query:notContains:blip" --max 200
 
-# Country totals (France, Germany, Belgium, Switzerland, Italy, Spain)
+# Country totals (France, Germany, Belgium, Switzerland, Italy, Spain, Netherlands, Sweden, Poland)
 gog gsc query sc-domain:skyblip.eu -a fcatuhe@gmail.com --client personal --readonly --no-input --plain \
   --from FROM --to TO --dimensions COUNTRY --max 50
 
@@ -51,7 +51,7 @@ When a Paseo browser host is connected and logged into Semrush, inspect the `sky
 
 1. **Indexing and crawl regressions.** Sitemap errors in `gog gsc sitemaps list`, unindexed priority pages in `gog gsc inspect`, or new Site Audit errors (broken internal links, duplicate titles, missing canonicals or hreflang). Ignore Semrush's `Invalid robots.txt format` warning on `Content-Signal` and Propshaft unminified JS/CSS notices.
 2. **Striking-distance non-brand queries (positions 4 to 20).** Queries in Search Console with impressions where a localized page ranks on page 1 or 2 (`ads-l`, `flarm`, `powerflarm`, `skydemon`, `sdvfr`, `easyvfr`, `xcsoar`, `ads-b`, `lilygo t-echo`). Improve the matching page's `<title>`, `<h1>`, description, or opening answer, or strengthen internal links from high-traffic pages (`/`, `/de`, `/fr`, `/go`).
-3. **Wrong-language ranking.** A French, German, Italian or Spanish query matching an English URL when a localized page exists or is missing. Fix internal links, hreflang, or translate the missing hub page.
+3. **Wrong-language ranking.** A French, German, Italian, Spanish, Dutch, Swedish or Polish query matching an English URL when a localized page exists or is missing. Fix internal links, hreflang, or translate the missing hub page.
 4. **High impressions with low CTR or high search bounce rate.** Pages ranking in the top 10 with low CTR in Search Console, or search entry pages left within seconds in `get_analytics`. Make the title and description match the pilot's intent without keyword stuffing.
 5. **Internal linking and structured data.** Pages with strong traffic (`/`, `/de`, `/fr`, `/go`, `/try`) that do not link clearly to high-intent non-brand pages (`/compare`, `/navigation-apps`, `/ads-l`, `/bravo`, `/buy`), or FAQ/Product schema opportunities.
 6. **Authority and backlink gaps (report only).** When a topic is blocked by low domain authority rather than on-page copy, list concrete outreach opportunities (navigation-app compatibility lists, aviation clubs, federations, forums) in the report for François.

@@ -65,4 +65,18 @@ class Briefing::BluetoothCheckTest < ApplicationSystemTestCase
       assert_selector ".unit-row", text: /is out|up to date/, wait: 15
     end
   end
+
+  test "an Android browser without Web Bluetooth is sent to Chrome or Edge, not to Android or a computer" do
+    page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: <<~JS)
+      Object.defineProperty(navigator, 'userAgentData', { value: undefined });
+      Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/490.0.0.0;]' });
+    JS
+    without_web_bluetooth
+    visit "/briefing"
+    screen "23-no-bluetooth-android"
+    assert_selector ".fleet-unsupported h1", text: "Open this in Chrome or Edge"
+    assert_no_text "Open this on Android or a computer"
+    assert_button "Copy the link"
+    assert_no_button "Connect a device"
+  end
 end
