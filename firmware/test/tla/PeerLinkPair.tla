@@ -7,7 +7,7 @@
 \* The whole world is one record s, so every action is s' = F(s).
 EXTENDS Naturals, Sequences, FiniteSets
 
-CONSTANTS MaxReq, MaxPilot, MaxLoss, MaxFind, MaxQueue, MaxGone, RaceUp, PinOne, SamePass
+CONSTANTS MaxReq, MaxPilot, MaxLoss, MaxFind, MaxQueue, MaxGone, RaceUp, PinOne, SamePass, GuardPending
 
 Bravos == {"X", "Y"}
 None == "none"
@@ -57,7 +57,10 @@ PairingEnded(w, v) ==
 \* ---------------------------------------------------------------- Go
 Linked(w) == w.up /\ (w.step = "Waiting" \/ (w.step = "Idle" /\ w.pin /= None))
 
-AnswerLink(w, v) == IF ~w.owed THEN w ELSE PairingEnded([w EXCEPT !.owed = FALSE], v)
+AnswerLink(w, v) ==
+  IF ~w.owed THEN w
+  ELSE IF GuardPending /\ w.creq /= None THEN [w EXCEPT !.owed = FALSE]
+  ELSE PairingEnded([w EXCEPT !.owed = FALSE], v)
 
 EndPairing(w) ==
   LET w1 == [w EXCEPT !.asking = FALSE]
