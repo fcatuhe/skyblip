@@ -23,7 +23,7 @@ void ConfigService::request_pairing(const cbor::Reader& frame) {
         refuse(link::Reason::OutOfRange);
         return;
     }
-    if (paired_tag_ == tag.value()) {
+    if (!pair_requested_ && paired_tag_ == tag.value()) {
         acknowledge(true, link::Reason::Paired);
         return;
     }
@@ -37,8 +37,9 @@ void ConfigService::request_pairing(const cbor::Reader& frame) {
 }
 
 void ConfigService::start_pairing(uint16_t tag) {
-    pair_requested_ = tag;
+    pair_requested_.reset();
     pairing_ended(link::Reason::Cancelled);
+    pair_requested_ = tag;
     if (pairing_side_ == PairingSide::Go) pairing_peer_ = channel_.claim().peer();
     acknowledge(true, link::Reason::Pair);
 }
@@ -50,7 +51,7 @@ std::optional<uint16_t> ConfigService::take_pair_request() {
 }
 
 void ConfigService::pairing_ended(link::Reason verdict) {
-    if (!pairing_peer_) return;
+    if (!pairing_peer_ || pair_requested_) return;
     const events::Peer peer = *pairing_peer_;
     pairing_peer_.reset();
     if (!channel_.live(peer)) return;

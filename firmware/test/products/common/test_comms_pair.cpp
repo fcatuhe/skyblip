@@ -134,6 +134,7 @@ TEST_CASE("pair: the Go's verdict reaches the session that asked, and nobody onc
     Desk desk(common::PairingSide::Go);
     desk.trust();
     desk.pair(kBravoTag);
+    REQUIRE(desk.config.take_pair_request() == kBravoTag);
     const size_t before = desk.link.sent.size();
     desk.config.pairing_ended(link::Reason::Paired);
     REQUIRE(desk.link.sent.size() == before + 1);
@@ -143,6 +144,7 @@ TEST_CASE("pair: the Go's verdict reaches the session that asked, and nobody onc
     CHECK(desk.link.sent.size() == before + 1);
 
     desk.pair(kBravoTag);
+    REQUIRE(desk.config.take_pair_request() == kBravoTag);
     desk.config.on_link_down(events::LinkDown{1, kFirstConnection});
     desk.link.drop_link(1);
     const size_t dropped = desk.link.sent.size();
@@ -160,4 +162,21 @@ TEST_CASE("pair: a newer pair on the Go tells the browser of the one it replaced
     REQUIRE(desk.link.sent.size() == before + 2);
     CHECK(link_text(desk.link.sent[before].bytes) == config_acknowledgement(false, "cancelled"));
     CHECK(desk.config.take_pair_request() == 0x01B7);
+}
+
+TEST_CASE("pair: a stale pairing_ended never cancels a newer untaken request") {
+    Desk desk(common::PairingSide::Go);
+    desk.trust();
+    desk.pair(kBravoTag);
+    REQUIRE(desk.config.take_pair_request() == kBravoTag);
+
+    CHECK(desk.pair(0x01B7) == config_acknowledgement(true, "pair"));
+    const size_t after_new = desk.link.sent.size();
+    desk.config.pairing_ended(link::Reason::Cancelled);
+    CHECK(desk.link.sent.size() == after_new);
+
+    REQUIRE(desk.config.take_pair_request() == 0x01B7);
+    desk.config.pairing_ended(link::Reason::Paired);
+    REQUIRE(desk.link.sent.size() == after_new + 1);
+    CHECK(link_text(desk.link.last().bytes) == config_acknowledgement(true, "paired"));
 }

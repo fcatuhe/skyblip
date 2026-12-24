@@ -100,11 +100,6 @@ class Comments
       end
     end
 
-    def found(path, source)
-      lang = language(path, source)
-      lang ? found_for(lang, source) : []
-    end
-
     def found_for(lang, source)
       case lang
       when :c_like then c_comments(source)

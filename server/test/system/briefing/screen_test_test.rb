@@ -379,6 +379,122 @@ class Briefing::ScreenTestTest < ApplicationSystemTestCase
     end
   end
 
+  test "Start stays disabled while looking back at an older capture, and starting afterwards discards nothing of the new run" do
+    in_range a_go(diagnostics: [ { session: 1_785_628_700, records: ALARM_AT_SPLIT, closed: true } ])
+    on_the_shelf do
+      connect_device
+      click_link "Diagnostics"
+      page.execute_script(<<~JS)
+        const go = #{unit("00012A")}
+        const realOnLog = go.onLog.bind(go)
+        window.heldLog = []
+        go.onLog = raw => {
+          if (window.holdLog) {
+            window.heldLog.push(() => realOnLog(raw))
+            return Promise.resolve()
+          }
+          return realOnLog(raw)
+        }
+        window.holdLog = true
+      JS
+      click_link "Screen test"
+      page.document.synchronize { page.evaluate_script("window.heldLog.length > 0") || raise(Capybara::ExpectationNotMet, "lookBack did not read the log") }
+
+      assert_button "Start the screen test", disabled: true
+      page.execute_script(<<~JS)
+        window.holdLog = false
+        window.heldLog.splice(0).forEach(run => run())
+      JS
+      assert_selector "[data-screen-test-target=state]", text: "The screen test stopped at 3/6 SPLIT."
+      assert_button "Start the screen test", disabled: false
+
+      click_button "Start the screen test"
+      page.execute_script("#{unit("00012A")}.press()")
+      assert_selector "[data-screen-test-target=state]", text: "The device is reading the screen's settings."
+      WAYS.each do |way|
+        shown(way)
+        answer(way, first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", white: "Clean white", reference: "As black")
+      end
+      page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
+
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is sent."
+      assert_equal 2, Capture.count
+      capture = Capture.order(:id).last
+      assert_equal [ 1_785_628_800, "finished", "rested" ], capture.values_at(:session, :screen_outcome, :screen_reached)
+      assert_equal WAYS.index_with("black"), capture.scores
+    end
+  end
+
+  test "Send waits while the automatic save is still uploading, so a slow save never overwrites the final answers" do
+    in_range a_go
+    on_the_shelf do
+      start_the_screen_test
+      WAYS.first(5).each do |way|
+        shown(way)
+        answer(way, first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", white: "Clean white", reference: "As black")
+      end
+      shown("rested")
+      page.execute_script(<<~JS)
+        const realFetch = window.fetch.bind(window)
+        window.heldCaptures = []
+        window.fetch = (input, init) => {
+          const url = typeof input === "string" ? input : input.url
+          if (url.includes("/captures") && window.holdCapture) {
+            return new Promise((resolve, reject) => window.heldCaptures.push(() => realFetch(input, init).then(resolve, reject)))
+          }
+          return realFetch(input, init)
+        }
+        window.holdCapture = true
+      JS
+      page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
+      page.document.synchronize { page.evaluate_script("window.heldCaptures.length > 0") || raise(Capybara::ExpectationNotMet, "auto-save did not start") }
+
+      answer("rested", first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", white: "Clean white", reference: "As black")
+      assert_button "Send the screen test", disabled: true
+
+      page.execute_script(<<~JS)
+        window.holdCapture = false
+        window.heldCaptures.splice(0).forEach(run => run())
+      JS
+      assert_button "Send the screen test", disabled: false
+      click_button "Send the screen test"
+
+      assert_selector ".unit-message.is-good", text: "Sent."
+      assert_equal WAYS.index_with("black"), Capture.sole.scores
+    end
+  end
+
+  test "a link drop during the post-test fetch still fetches and sends the screen test once reconnected" do
+    in_range a_go
+    on_the_shelf do
+      start_the_screen_test
+      WAYS.each do |way|
+        shown(way)
+        answer(way, first: "Black", trend: "Stayed the same", score: "Black", numbers: "As black as the block", white: "Clean white", reference: "As black")
+      end
+      page.execute_script(<<~JS)
+        const go = #{unit("00012A")}
+        const realOnLog = go.onLog.bind(go)
+        window.heldLog = []
+        go.onLog = raw => {
+          if (window.holdLog) return new Promise(resolve => window.heldLog.push(() => resolve(realOnLog(raw))))
+          return realOnLog(raw)
+        }
+        window.holdLog = true
+      JS
+      page.execute_script("#{unit("00012A")}.finishScreenTest(#{FINISHED.to_json})")
+      page.document.synchronize { page.evaluate_script("window.heldLog.length > 0") || raise(Capybara::ExpectationNotMet, "fetch did not start") }
+
+      page.execute_script("#{unit("00012A")}.drop()")
+      assert_button "Connect"
+      page.execute_script("window.holdLog = false")
+      click_button "Connect"
+
+      assert_selector "[data-screen-test-target=state]", text: "The screen test is sent."
+      assert_equal WAYS.index_with("black"), Capture.sole.scores
+    end
+  end
+
   private
     def start_the_screen_test
       open_the_screen_test

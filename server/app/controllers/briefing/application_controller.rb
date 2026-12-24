@@ -6,11 +6,11 @@ class Briefing::ApplicationController < ApplicationController
   private
     def requested_locale = embedding_locale || chosen_locale || browser_locale || I18n.default_locale
 
-    def embedding_locale = params[:locale].presence_in(Briefing::Preferences.locales)
+    def embedding_locale = params[:locale].presence_in(available_locales)
 
-    def chosen_locale = cookies[:locale].presence_in(Briefing::Preferences.locales)
+    def chosen_locale = cookies[:locale].presence_in(available_locales)
 
-    def browser_locale = browser_locales.find { it.in?(Briefing::Preferences.locales) }
+    def browser_locale = browser_locales.find { it.in?(available_locales) }
 
     def default_url_options = {}
 end

@@ -280,7 +280,8 @@
     }
   }
 
-  .resource-cards article {
+  .resource-cards article,
+  .guide-cards article {
     background: var(--card-bg);
     border-radius: var(--space-inline-xs);
     padding: var(--space-l) var(--space-inline-l);
@@ -289,13 +290,6 @@
 
   .resource-cards h3 { font-size: var(--text-l); }
   .resource-cards p { color: var(--card-ink); font-size: var(--text-s); margin-block: var(--space-xs) var(--space-s); }
-
-  .guide-cards article {
-    background: var(--card-bg);
-    border-radius: var(--space-inline-xs);
-    padding: var(--space-l) var(--space-inline-l);
-    box-shadow: 0 1px 3px color-mix(in oklch, var(--ink) 12%, transparent);
-  }
 
   .guide-cards:not(:where(.post-cards)) img {
     display: block;

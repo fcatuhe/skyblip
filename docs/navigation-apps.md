@@ -6,7 +6,7 @@ This file records what we know about each navigation app that could show skyBlip
 
 - Go and Bravo have Bluetooth LE and no Wi-Fi.
 - Both expose two serial GATT services: HM-10, service `FFE0` with characteristic `FFE1`, the one FLARM devices use, and Nordic UART `6E400001-B5A3-F393-E0A9-E50E24DCCA9E` (`firmware/hardware/platform/zephyr/link_gatt.cpp`). They advertise `FFE0` (`link_advertising.cpp`).
-- The stream is FLARM's data port format: `$GPRMC`, `$GPGGA`, `$GPGSA`, `$PFLAU`, `$PFLAA`, `$PGRMZ` with a barometer, and `$LK8EX1` (`docs/adsl-nmea-proposal.md`, "The stack today"). `$GPGSA` and the `,2` that ends `$PGRMZ` came in 0.8.4: 0.8.3 and earlier send no `$GPGSA` and end `$PGRMZ` with `,3` with a fix and `,1` without.
+- The stream is FLARM's data port format: `$GPRMC`, `$GPGGA`, `$GPGSA`, `$PFLAU`, `$PFLAA`, `$PGRMZ` with a barometer, and `$LK8EX1` (`docs/adsl-nmea-proposal.md`, "The current stack loses ADS-L fields"). `$GPGSA` and the `,2` that ends `$PGRMZ` came in 0.8.4: 0.8.3 and earlier send no `$GPGSA` and end `$PGRMZ` with `,3` with a fix and `,1` without.
 - An ADS-B target's `$PFLAA` ends with `,0,1,`: NoTrack 0 and Source 1, with RSSI empty or set. ADS-L, FLARM and uplink targets keep the 11 fields (#175, `firmware/core/protocol/nmea_out.cpp`).
 - `$PFLAA` positions are relative to our own fix, so with no fix no target is sent.
 - A Mode S transponder with no ADS-B position goes out as a FLARM non-directional `$PFLAA`: the nearest in height within 610 m, at a fixed 7408 m in RelativeNorth, RelativeEast empty, Source 6, AlarmLevel 0 (#719).
@@ -105,7 +105,7 @@ The [Badge Edition](https://github.com/lyusupov/SoftRF/wiki/Badge-Edition) page 
 
 ### XCSoar
 
-`src/Device/Driver/FLARM/StaticParser.cpp` reads NoTrack, Source and RSSI whenever they are present, with no version check, and reads a missing Source as FLARM (#175). The generic parser reads all six of our sentence types whatever driver the pilot selects (`docs/adsl-nmea-proposal.md`).
+`src/Device/Driver/FLARM/StaticParser.cpp` reads NoTrack, Source and RSSI whenever they are present, with no version check, and reads a missing Source as FLARM (#175). The generic parser reads all seven of our sentence types whatever driver the pilot selects (`docs/adsl-nmea-proposal.md`).
 
 ### Enroute Flight Navigation
 
