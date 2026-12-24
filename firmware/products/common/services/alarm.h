@@ -71,7 +71,7 @@ class AlarmService : public runtime::Service {
     void drive_buzzer(const annunciation::Command& command);
     void drive_motor(bool vibrating);
     void drive_lamp(uint32_t now_ms, bool running, indication::Signal signal);
-    void show(indication::Colour colour);
+    void show(indication::Colour colour, indication::Tier tier);
     void accrue_annunciator(uint32_t now_ms);
 
     static constexpr uint32_t kPassesPerShortestPhase = 8;
@@ -107,6 +107,7 @@ class AlarmService : public runtime::Service {
     indication::Policy indication_{};
     indication::SignPlayer sign_{};
     indication::Colour shown_{indication::Colour::None};
+    uint16_t duty_permille_{ports::Indicator::kFullPermille};
     bool motor_on_{false};
     bool sign_on_pending_{false};
     bool sign_off_pending_{false};

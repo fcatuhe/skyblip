@@ -177,6 +177,43 @@ struct Situation {
 
 constexpr traffic::Level kAlarmTakesLamp = traffic::Level::Advisory;
 
+enum class Tier : uint8_t {
+    Status,
+    Caution,
+    Warning,
+};
+
+constexpr uint16_t kStatusNightMultiplier = 1;
+constexpr uint16_t kCautionNightMultiplier = 5;
+constexpr uint16_t kWarningNightMultiplier = 25;
+
+static_assert(kStatusNightMultiplier < kCautionNightMultiplier &&
+                  kCautionNightMultiplier < kWarningNightMultiplier,
+              "warnings outshine cautions and cautions outshine steady status");
+
+constexpr Tier tier_for(Condition condition) {
+    switch (condition) {
+        case Condition::Alarm: return Tier::Warning;
+        case Condition::OffSoon:
+        case Condition::Critical:
+        case Condition::Low: return Tier::Caution;
+        default: return Tier::Status;
+    }
+}
+
+constexpr uint16_t lamp_duty_permille(uint16_t front_light_permille, Tier tier) {
+    if (front_light_permille == 0) return ports::Indicator::kFullPermille;
+    uint16_t multiplier = kStatusNightMultiplier;
+    switch (tier) {
+        case Tier::Status: multiplier = kStatusNightMultiplier; break;
+        case Tier::Caution: multiplier = kCautionNightMultiplier; break;
+        case Tier::Warning: multiplier = kWarningNightMultiplier; break;
+    }
+    const uint32_t scaled = static_cast<uint32_t>(front_light_permille) * multiplier;
+    return scaled > ports::Indicator::kFullPermille ? ports::Indicator::kFullPermille
+                                                    : static_cast<uint16_t>(scaled);
+}
+
 Condition condition_for(const Situation& situation);
 
 struct Command {

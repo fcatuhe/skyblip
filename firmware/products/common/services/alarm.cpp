@@ -82,7 +82,7 @@ void AlarmService::advance_sign(uint32_t now_ms) {
     }
     const indication::Signal signal = sign_.update(now_ms);
     drive_motor(signal.vibrating);
-    show(signal.lamp);
+    show(signal.lamp, signal.tier);
 }
 
 void AlarmService::accrue_annunciator(uint32_t now_ms) {
@@ -118,10 +118,18 @@ void AlarmService::drive_lamp(uint32_t now_ms, bool running, indication::Signal 
     situation.capturing = context_.state.capture.armed;
 
     const indication::Command command = indication_.update(situation, now_ms, context_.state.clock);
-    show(sign_.playing() ? signal.lamp : command.lamp);
+    const indication::Colour colour = sign_.playing() ? signal.lamp : command.lamp;
+    const indication::Tier tier =
+        sign_.playing() ? signal.tier : indication::tier_for(indication_.condition());
+    show(colour, tier);
 }
 
-void AlarmService::show(indication::Colour colour) {
+void AlarmService::show(indication::Colour colour, indication::Tier tier) {
+    const uint16_t duty = indication::lamp_duty_permille(context_.state.backlight_permille, tier);
+    if (duty != duty_permille_) {
+        duty_permille_ = duty;
+        context_.roles.indicator.set_duty_permille(duty);
+    }
     if (colour == shown_) return;
     shown_ = colour;
     context_.roles.indicator.show(colour);
