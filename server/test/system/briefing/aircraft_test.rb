@@ -168,6 +168,44 @@ class Briefing::AircraftTest < ApplicationSystemTestCase
     end
   end
 
+  test "a link drop while an edit awaits confirmation closes the stale editor if the Go changed before reconnecting" do
+    in_range a_club_go
+    on_the_shelf do
+      connect_device
+      within(".aircraft-row", text: "F-CABC") { click_button "Edit" }
+      fill_in "Callsign", with: "f-cabd"
+      within(".aircraft-editor") { click_button "Apply" }
+      assert_selector ".glass-press", text: "Press the Go's button."
+
+      page.execute_script("#{unit("00012A")}.drop()")
+      assert_button "Connect"
+      page.execute_script("Object.assign(#{unit("00012A")}, { aircraft: #{unit("00012A")}.aircraft.slice(0, 1), inUse: 0, revision: 2 })")
+      click_button "Connect"
+
+      assert_selector ".aircraft .unit-message", text: "The aircraft list changed on the Go. Check it, then try again."
+      assert_no_selector ".aircraft-editor"
+      assert_equal [ "D-EFLY In use" ], aircraft_names
+    end
+  end
+
+  test "a small_mtu refusal on an aircraft edit still lets a later switch on the Go close the stale editor" do
+    in_range a_club_go(refuses: { attest: "in_flight" })
+    on_the_shelf do
+      connect_device
+      within(".aircraft-row", text: "F-CABC") { click_button "Edit" }
+      fill_in "Callsign", with: "f-cabd"
+      page.execute_script("#{unit("00012A")}.refuses.set = 'small_mtu'")
+      within(".aircraft-editor") { click_button "Apply" }
+      assert_selector ".unit-notes", text: "smallest Bluetooth packet"
+      within(".aircraft-editor") { assert_button "Apply", disabled: false }
+
+      page.execute_script("#{unit("00012A")}.useOnGo(2)")
+      assert_selector ".aircraft .unit-message", text: "The aircraft list changed on the Go. Check it, then try again."
+      assert_no_selector ".aircraft-editor"
+      assert_selector ".aircraft-row.is-in-use", text: "ADS-B 3A4B5C"
+    end
+  end
+
   test "what Bravo hears switches to the stored aircraft that has its address, or adds it when none has" do
     in_range a_club_go(heard: { own_transponder: 0x3A4B5C, own_transponder_callsign: "", own_transponder_category: 3 })
     on_the_shelf do
