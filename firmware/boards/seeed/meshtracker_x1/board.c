@@ -1,21 +1,8 @@
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/gpio.h>
-#include <zephyr/dt-bindings/pinctrl/nrf-pinctrl.h>
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
-
-#define BOARD_GPIO_PIN(node_id) \
-	(DT_PROP(DT_GPIO_CTLR(node_id, gpios), port) * 32 + DT_GPIO_PIN(node_id, gpios))
-#define BOARD_PSEL_PIN(node_id, index) \
-	((DT_PROP_BY_IDX(node_id, psels, index) >> NRF_PIN_POS) & NRF_PIN_MSK)
-
-BUILD_ASSERT(BOARD_GPIO_PIN(DT_NODELABEL(led_green)) ==
-	     BOARD_PSEL_PIN(DT_CHILD(DT_NODELABEL(pwm1_default), group1), 0));
-BUILD_ASSERT(BOARD_GPIO_PIN(DT_NODELABEL(led_red)) ==
-	     BOARD_PSEL_PIN(DT_CHILD(DT_NODELABEL(pwm1_default), group1), 1));
-BUILD_ASSERT(BOARD_GPIO_PIN(DT_NODELABEL(led_blue)) ==
-	     BOARD_PSEL_PIN(DT_CHILD(DT_NODELABEL(pwm1_default), group1), 2));
 
 enum {
 	/* TODO: fc 11nov26 SoftRF waits 30 ms after raising these enables (nRF52.cpp:934-942), unverified until #169 */

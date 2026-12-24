@@ -2,6 +2,7 @@
 #define SKYBLIP_HARDWARE_PLATFORM_ZEPHYR_PWM_H
 #if defined(__ZEPHYR__)
 
+#include <hal/nrf_gpio.h>
 #include <hal/nrf_pwm.h>
 #include <zephyr/drivers/pwm.h>
 #include <zephyr/irq.h>
@@ -26,6 +27,9 @@ inline void set_pwm_permille(const struct pwm_dt_spec& spec, uint16_t permille) 
 
 inline void disable_pwm(uintptr_t address, unsigned int irq) {
     NRF_PWM_Type* pwm = reinterpret_cast<NRF_PWM_Type*>(address);
+    uint32_t pins[NRF_PWM_CHANNEL_COUNT] = {};
+    for (uint8_t channel = 0; channel < NRF_PWM_CHANNEL_COUNT; channel++)
+        pins[channel] = nrf_pwm_pin_get(pwm, channel);
     irq_disable(irq);
     nrf_pwm_int_disable(pwm, ~0u);
     if (nrf_pwm_enable_check(pwm)) {
@@ -37,6 +41,10 @@ inline void disable_pwm(uintptr_t address, unsigned int irq) {
             k_busy_wait(1);
     }
     nrf_pwm_disable(pwm);
+    for (uint32_t pin : pins)
+        if ((pin & PWM_PSEL_OUT_CONNECT_Msk) ==
+            (PWM_PSEL_OUT_CONNECT_Connected << PWM_PSEL_OUT_CONNECT_Pos))
+            nrf_gpio_cfg_default(pin);
 }
 
 class Pwm : public io::Pwm {

@@ -27,9 +27,6 @@
 		button = &button_gpio;
 		pad = &pad_gpio;
 		gnss-pps = &gnss_pps_gpio;
-		led-green = &led_green;
-		led-red = &led_red;
-		led-blue = &led_blue;
 		led-green-pwm = &led_green_pwm;
 		led-red-pwm = &led_red_pwm;
 		led-blue-pwm = &led_blue_pwm;
@@ -178,25 +175,6 @@
 		};
 		backlight_pwm: backlight_pwm {
 			pwms = <&pwm2 0 PWM_HZ(3200) PWM_POLARITY_NORMAL>;
-		};
-	};
-
-	leds {
-		compatible = "gpio-leds";
-
-		led_green: led_green {
-			gpios = <&gpio1 1 GPIO_ACTIVE_LOW>;
-			label = "status-green";
-		};
-
-		led_red: led_red {
-			gpios = <&gpio1 3 GPIO_ACTIVE_LOW>;
-			label = "status-red";
-		};
-
-		led_blue: led_blue {
-			gpios = <&gpio0 14 GPIO_ACTIVE_LOW>;
-			label = "status-blue";
 		};
 	};
 
