@@ -1,6 +1,6 @@
 ---
 name: write-adsl-status
-description: Write the monthly blog update on where ADS-L stands, in English then French, German, Spanish and Italian, from the forums Hangar follows, the ADS-L working group's news, regulators and makers. Use when asked for an ADS-L status update, an ADS-L news post, or what moved on ADS-L this month.
+description: Write the monthly blog update on where ADS-L stands, in English then French, German, Italian, Spanish, Swedish, Dutch and Polish, from the forums Hangar follows, the ADS-L working group's news, regulators and makers. Use when asked for an ADS-L status update, an ADS-L news post, or what moved on ADS-L this month.
 ---
 
 # Write the ADS-L status update
@@ -11,7 +11,7 @@ Each update is one blog post per month, named for the month, that says where the
 
 1. Read the month's forum threads with Hangar's MCP server: `list_topics`, then `search_posts` for `ADS-L`, `Issue 3`, `UAT` and the makers' names. The SoftRF_community group is where the people who draft ADS-L answer.
 2. Read again, with today's date, each page the previous update cites: EASA's ADS-L and FAQ pages, the Swiss FOCA's FASST-CH pages, and the makers' ADS-L pages (FLARM, PilotAware, SafeSky, Skytraxx, XC Tracer). Note what changed.
-3. Read `server/content/pages/ads-l/questions.html.erb` for which questions to EASA were sent and answered, and the releases since the last update.
+3. Read `server/content/pages/easa/ads-l/questions.html.erb` for which questions to EASA were sent and answered, and the releases since the last update.
 
 Keep only facts you can cite. A fact that moved since the last update goes in the update. A fact that did not move stays out, except in the table.
 
@@ -26,6 +26,9 @@ Name the file `blog/adsl-status-YYYY-MM.html.erb`, with `published_on` and the k
 | German | `blog/ads-l-stand-YYYY-MM` | Wo ADS-L im Dezember 2026 steht |
 | Spanish | `blog/estado-de-ads-l-YYYY-MM` | El estado de ADS-L en diciembre de 2026 |
 | Italian | `blog/stato-di-ads-l-YYYY-MM` | A che punto è ADS-L a dicembre 2026 |
+| Swedish | `blog/adsl-status-YYYY-MM` | Var ADS-L står i december 2026 |
+| Dutch | `blog/adsl-status-YYYY-MM` | Waar ADS-L staat in december 2026 |
+| Polish | `blog/stan-adsl-YYYY-MM` | Gdzie jest ADS-L w grudniu 2026 |
 
 Keep the sections in this order, with these kickers, so a reader can compare one month with the next:
 
@@ -44,6 +47,6 @@ Treat every system the same way, whether FLARM, PilotAware, FANET, SafeSky, tran
 ## Publish
 
 1. Write the English, show it to François, then translate it, following the register of the other posts in each language.
-2. In `server/content/pages/blog.html.erb` and its four translations, replace the previous update's slug with the new one at the head of the post cards. Older updates stay reachable from the "Since the last update" links.
+2. In `server/content/pages/blog.html.erb` and its seven translations, replace the previous update's slug with the new one at the head of the post cards. Older updates stay reachable from the "Since the last update" links.
 3. Run `bin/rails content:sitemap:generate`, fix the blog count in `test/integration/content/pages_test.rb` if it changed, then run `bin/ci`.
 4. Open a pull request with the `pull-request` skill, from a branch named `content-blog-adsl-status-YYYY-MM`.

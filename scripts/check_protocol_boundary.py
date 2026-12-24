@@ -18,20 +18,26 @@ STANDARD = {
 }
 
 
-def violations(protocols=PROTOCOLS):
-    found = []
-    for folder, _, names in sorted(os.walk(protocols)):
+def walk_sources(root):
+    base = os.path.dirname(root)
+    for folder, _, names in sorted(os.walk(root)):
         for name in sorted(names):
             path = os.path.join(folder, name)
-            relative = os.path.relpath(path, os.path.dirname(protocols)).replace(os.sep, "/")
             try:
                 with open(path, encoding="utf-8") as source:
-                    text = source.read()
+                    yield os.path.relpath(path, base).replace(os.sep, "/"), source.read()
             except UnicodeDecodeError:
                 continue
-            found += [f"{relative} includes <{header}>, which is not the C++ standard library"
-                      for header in ANGLE.findall(text) if header not in STANDARD]
-    return found
+
+
+def angle_violations(relative, text):
+    return [f"{relative} includes <{header}>, which is not the C++ standard library"
+            for header in ANGLE.findall(text) if header not in STANDARD]
+
+
+def violations(protocols=PROTOCOLS):
+    return [violation for relative, text in walk_sources(protocols)
+            for violation in angle_violations(relative, text)]
 
 
 def main():

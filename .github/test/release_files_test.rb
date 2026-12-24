@@ -1,11 +1,8 @@
 require "minitest/autorun"
-require "digest"
-require "fileutils"
-require "tmpdir"
-require_relative "../../lib/release_files"
+require_relative "support/release_test_helper"
 
 class ReleaseFilesTest < Minitest::Test
-  ROOT = File.expand_path("../..", __dir__)
+  include ReleaseTestHelper
 
   def test_a_release_names_each_products_images_after_it_and_adds_the_simulator_the_notices_and_the_checksums
     within do |images, simulator, source, release|
@@ -59,7 +56,7 @@ class ReleaseFilesTest < Minitest::Test
 
   def test_a_production_release_refuses_images_of_other_products_than_it_asks_for
     within do |images, _simulator, _source, _release|
-      image(images, "skyblip-tango", hub_image: false)
+      write_product_image(images, "skyblip-tango", hub_image: false)
       error = assert_raises(ArgumentError) { ReleaseFiles.new(images, products: %w[skyblip_go skyblip_bravo]) }
 
       assert_equal "The images are of skyblip-bravo, skyblip-go, skyblip-tango, where the products ask for skyblip-bravo, skyblip-go", error.message
@@ -117,31 +114,8 @@ class ReleaseFilesTest < Minitest::Test
     def within
       Dir.mktmpdir do |root|
         images, simulator, source = %w[images simulator source].map { |name| File.join(root, name).tap { |dir| FileUtils.mkdir_p(dir) } }
-        image(images, "skyblip-go", hub_image: true)
-        image(images, "skyblip-bravo", hub_image: false)
-        ReleaseFiles::SIMULATOR_FILES.each { |file| File.write(File.join(simulator, file), file) }
-        FileUtils.mkdir_p(File.join(source, "LICENSES"))
-        %w[LICENSE NOTICE.md LICENSES/Apache-2.0.txt].each { |file| File.write(File.join(source, file), file) }
-        %w[protocols/adsl/version.h protocols/adsb/version.h protocols/alptas/version.h products/skyblip_go/PROTOCOLS products/skyblip_bravo/PROTOCOLS].each do |file|
-          FileUtils.mkdir_p(File.join(source, "firmware", File.dirname(file)))
-          FileUtils.cp(File.join(ROOT, "firmware", file), File.join(source, "firmware", file))
-        end
+        seed_release_tree(images:, simulator:, source:, products: %w[skyblip-go skyblip-bravo])
         yield images, simulator, source, File.join(root, "release")
       end
-    end
-
-    def image(images, slug, hub_image:)
-      File.write(File.join(images, "#{slug}.uf2"), "#{slug} uf2\n")
-      File.write(File.join(images, "#{slug}.signed.bin"), "#{slug} base image\n")
-      File.write(File.join(images, "#{slug}.full.signed.bin"), "#{slug} full image\n") if hub_image
-      File.write(File.join(images, "#{slug}.signed.confirmed.bin"), "#{slug} confirmed image\n")
-      File.write(File.join(images, "#{slug}.version"), "#{slug} 0.1.0+1010 abc1234 development\n")
-    end
-
-    def assert_checksums(release)
-      listed = File.read(File.join(release, "SHA256SUMS")).lines.to_h { |line| line.chomp.split("  ", 2).reverse }
-
-      assert_equal Dir.children(release).sort - %w[SHA256SUMS], listed.keys
-      listed.each { |file, digest| assert_equal Digest::SHA256.file(File.join(release, file)).hexdigest, digest, file }
     end
 end
