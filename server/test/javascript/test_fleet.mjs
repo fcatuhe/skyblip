@@ -807,3 +807,71 @@ test('Fleet.restore connects permitted USB ports before BLE so USB claims first 
 
   unit.disconnect();
 });
+
+test('takeOver retries USB relearn when BLE gatt.disconnect() drops the claim asynchronously', async () => {
+  for (const delayMs of [20, 120]) {
+    const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, stored: { aircraft_type: 3, callsign: 'F-LAG' }, bufSize: 2475 });
+    const radio = airwaves(go);
+    const bleDevice = radio.deviceOf(go);
+    const immediateDisconnect = bleDevice.gatt.disconnect.bind(bleDevice.gatt);
+    bleDevice.gatt.disconnect = () => {
+      setTimeout(() => immediateDisconnect(), delayMs);
+    };
+    const goPort = go.usbPort();
+    const serial = Object.assign(new EventTarget(), {
+      ports: [goPort],
+      getPorts: async () => [...serial.ports],
+      requestPort: async () => goPort,
+    });
+    Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio, serial }, configurable: true, writable: true });
+
+    const fleet = new Fleet({ storage: storage(), returnEveryMs: 5 });
+    const bleUnit = await fleet.connectNew();
+    await settled(fleet, () => bleUnit.state?.running && bleUnit.state?.settings);
+    assert.equal(go.claim, 'ble');
+
+    const usbUnit = await fleet.connectNewUsb({ port: goPort });
+    assert.equal(usbUnit, bleUnit);
+    assert.equal(go.ble.connected, false);
+    assert.equal(go.usb.connected, true);
+    assert.equal(go.claim, 'usb');
+    assert.equal(usbUnit.state.notice, null);
+    assert.equal(usbUnit.state.settings.callsign, 'F-LAG');
+
+    usbUnit.disconnect();
+  }
+});
+
+test('takeOver retries USB relearn when the firmware holds the BLE claim briefly after gattserverdisconnected', async () => {
+  const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, stored: { aircraft_type: 3, callsign: 'F-HOLD' }, bufSize: 2475 });
+  const radio = airwaves(go);
+  const bleDevice = radio.deviceOf(go);
+  const immediateDisconnect = bleDevice.gatt.disconnect.bind(bleDevice.gatt);
+  bleDevice.gatt.disconnect = () => {
+    immediateDisconnect();
+    go.claim = 'ble';
+    setTimeout(() => {
+      if (go.claim === 'ble') go.claim = null;
+    }, 80);
+  };
+  const goPort = go.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [goPort],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => goPort,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio, serial }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: storage(), returnEveryMs: 5 });
+  const bleUnit = await fleet.connectNew();
+  await settled(fleet, () => bleUnit.state?.running && bleUnit.state?.settings);
+  assert.equal(go.claim, 'ble');
+
+  const usbUnit = await fleet.connectNewUsb({ port: goPort });
+  assert.equal(usbUnit, bleUnit);
+  assert.equal(go.claim, 'usb');
+  assert.equal(usbUnit.state.notice, null);
+  assert.equal(usbUnit.state.settings.callsign, 'F-HOLD');
+
+  usbUnit.disconnect();
+});

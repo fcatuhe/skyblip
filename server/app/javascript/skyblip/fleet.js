@@ -15,6 +15,8 @@ const PRODUCT_NAME = /^skyBlip (Go\+?|Bravo) ([0-9A-F]+)$/;
 const ACTIVATION_NAME = /^activate ([0-9A-F]+) skyBlip$/;
 const SLUG = /^(go|bravo|activate)-([0-9a-f]+)$/;
 const USB_IDENTITY_TIMEOUT_MS = 5_000;
+const TAKEOVER_RELEARN_RETRY_MS = 50;
+const TAKEOVER_RELEARN_TIMEOUT_MS = 2_000;
 const PROTECTED_PHASES = new Set(['asking', 'confirming', 'uploading', 'installing', 'rebooting', 'recovering']);
 const CHOOSER_EVENTS = {
   bluetooth: { picked: 'bluetooth.chooser_picked', closed: 'bluetooth.chooser_closed', failed: 'bluetooth.chooser_failed' },
@@ -77,6 +79,20 @@ export function nameOf(slug) {
 
 function tapStillActive() {
   return navigator.userActivation?.isActive ?? true;
+}
+
+function waitForDisconnectOrDelay(device, ms) {
+  return new Promise(resolve => {
+    const finish = () => {
+      clearTimeout(timer);
+      device?.removeEventListener?.('gattserverdisconnected', finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, ms);
+    if (device?.gatt?.connected && typeof device.addEventListener === 'function') {
+      device.addEventListener('gattserverdisconnected', finish, { once: true });
+    }
+  });
 }
 
 function newestOf({ upgrade, file, running }, track, before) {
@@ -540,13 +556,30 @@ export class Fleet {
     ) ?? null;
   }
 
-  #scheduleRelearn(unit) {
-    const work = unit.updater.relearn({ ifNeeded: true })
+  #scheduleRelearn(unit, { previousDevice = null, retryClaimed = false } = {}) {
+    const updater = unit.updater;
+    const work = this.#relearnAfterTakeover(unit, updater, { previousDevice, retryClaimed })
       .catch(error => console.warn('The USB link could not refresh after takeover:', error.message))
       .finally(() => {
         if (this.#relearning.get(unit) === work) this.#relearning.delete(unit);
       });
     this.#relearning.set(unit, work);
+  }
+
+  async #relearnAfterTakeover(unit, updater, { previousDevice, retryClaimed }) {
+    const deadline = performance.now() + TAKEOVER_RELEARN_TIMEOUT_MS;
+    if (previousDevice?.gatt?.connected) {
+      await waitForDisconnectOrDelay(previousDevice, Math.min(TAKEOVER_RELEARN_RETRY_MS, TAKEOVER_RELEARN_TIMEOUT_MS));
+    }
+    for (;;) {
+      if (!unit.linked || unit.updater !== updater) return;
+      await updater.relearn({ ifNeeded: true });
+      if (!retryClaimed || !unit.linked || unit.updater !== updater) return;
+      if (unit.state?.notice?.key !== 'claimed') return;
+      const remaining = deadline - performance.now();
+      if (remaining <= 0) return;
+      await waitForDisconnectOrDelay(previousDevice, Math.min(TAKEOVER_RELEARN_RETRY_MS, remaining));
+    }
   }
 
   #unitFor(device) {
@@ -620,13 +653,14 @@ export class Fleet {
         return null;
       }
       const hadLink = existing.linked || existing.busy;
+      const previousDevice = !isUsbHandle(existing.handle) ? existing.handle : null;
       this.#automaticUsb.delete(unit);
       this.#units.delete(unit.slug);
       existing.takeOver(unit);
       this.#merged.set(unit, existing);
       this.#flushPending(unit, existing.slug);
       if (hadLink || !existing.state?.settings || existing.state?.notice?.key === 'claimed') {
-        this.#scheduleRelearn(existing);
+        this.#scheduleRelearn(existing, { previousDevice, retryClaimed: hadLink });
       }
       return existing;
     }

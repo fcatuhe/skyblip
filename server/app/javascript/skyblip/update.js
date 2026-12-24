@@ -343,7 +343,7 @@ export class Updater {
       if (!this.#leaving) this.#fail(error);
       return;
     }
-    if (!this.#device) return;
+    if (!this.#device || this.#state.notice?.key === 'claimed') return;
     await this.#learn();
   }
 

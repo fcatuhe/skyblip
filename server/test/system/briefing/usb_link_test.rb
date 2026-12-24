@@ -119,6 +119,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       page.execute_script("#{unit("3F2A skyBlip")}.press()")
       assert_current_path "/briefing/devices/go-000003?activated=1"
       assert_selector ".unit-facts", text: "Connected · USB"
+      assert_selector ".unit-row", text: "0.1.0+1765 is out"
       assert_equal 3, Unit.find_by!(device_id: vectors["device_id"]).serial
     end
   end
