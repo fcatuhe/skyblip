@@ -91,6 +91,7 @@ function identityOf(reply) {
     release: reply.release,
     deviceId: hex(reply.device_id),
     bluetoothTag: reply.bluetooth_tag,
+    usbLink: reply.usb_link === true,
   };
 }
 

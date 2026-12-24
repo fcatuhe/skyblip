@@ -1,7 +1,7 @@
 import { Turbo } from "@hotwired/turbo-rails"
 import { bluetoothReadiness, hasUsbLink, nameOf } from "#skyblip/fleet"
 import { listFrame } from "#skyblip/aircraft"
-import { supportsUsbLink } from "#skyblip/image"
+import { releaseHasUsbLink } from "#skyblip/image"
 import { browserSupport } from "#skyblip/readiness"
 import { settingsFrame } from "#skyblip/settings"
 import { isUsbHandle } from "#skyblip/usb_link"
@@ -147,10 +147,12 @@ export default class extends DeviceController {
   }
 
   #usbKnownMissing(unit) {
-    const known = unit?.record?.running
-    if (!known) return false
     if (unit?.transport === "usb" || isUsbHandle(unit?.handle)) return false
-    return !supportsUsbLink(known)
+    if (typeof unit?.state?.identity?.usbLink === "boolean") return !unit.state.identity.usbLink
+    if (typeof unit?.record?.usbLink === "boolean") return !unit.record.usbLink
+    const known = unit?.record?.running
+    if (!known || unit?.record?.track === "development") return false
+    return !releaseHasUsbLink(known)
   }
 
   #offline(unit, away) {

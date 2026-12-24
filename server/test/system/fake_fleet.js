@@ -279,6 +279,7 @@
       return this.reply({
         command: 'identity', product: this.product, variant: this.variant, version: this.running, release: !this.downgrade,
         device_id: this.deviceId, bluetooth_tag: this.bluetoothTag,
+        ...((this.usbLink ?? Boolean(this.usb)) ? { usb_link: true } : {}),
       });
     }
 

@@ -998,3 +998,24 @@ test('Fleet.connect returns null when the browser chooser is closed', async () =
   const result = await fleet.connect('go-00012a');
   assert.equal(result, null);
 });
+
+test('Fleet records usbLink from identity rather than inferring it from build numbers', async () => {
+  const without = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, running: '0.8.5.3828', usbLink: false });
+  const radio = airwaves(without);
+  Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio }, configurable: true, writable: true });
+
+  const shelf = storage();
+  const fleet = new Fleet({ storage: shelf });
+  const unit = await fleet.connectNew();
+  await settled(fleet, () => unit.linked && unit.state?.identity);
+  assert.equal(unit.record.usbLink, false);
+  unit.disconnect();
+
+  const wired = new FakeSkyblip({ name: 'skyBlip Go 00012B', address: 0x00012b, running: '0.8.5.3828', usbLink: true });
+  const radio2 = airwaves(wired);
+  Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio2 }, configurable: true, writable: true });
+  const unit2 = await fleet.connectNew();
+  await settled(fleet, () => unit2.linked && unit2.state?.identity);
+  assert.equal(unit2.record.usbLink, true);
+  unit2.disconnect();
+});

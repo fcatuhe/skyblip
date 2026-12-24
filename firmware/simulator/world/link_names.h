@@ -916,6 +916,7 @@ inline constexpr Key kIdentityKeys[] = {
     {"release", 4, Type::Boolean, nullptr, 0, true},
     {"device_id", 5, Type::Bytes, nullptr, 8, true},
     {"bluetooth_tag", 6, Type::Unsigned, nullptr, 0, true},
+    {"usb_link", 7, Type::Boolean, nullptr, 0, false},
 };
 
 inline constexpr Key kPairKeys[] = {
@@ -979,7 +980,7 @@ inline constexpr Frame kFrames[] = {
     {"protocols", 36, events::Endpoint::Config, Sender::Both, kProtocolsKeys, 4},
     {"attest", 37, events::Endpoint::Config, Sender::Host, kAttestKeys, 2},
     {"attestation", 38, events::Endpoint::Config, Sender::Unit, kAttestationKeys, 7},
-    {"identity", 39, events::Endpoint::Config, Sender::Both, kIdentityKeys, 7},
+    {"identity", 39, events::Endpoint::Config, Sender::Both, kIdentityKeys, 8},
     {"pair", 40, events::Endpoint::Config, Sender::Host, kPairKeys, 2},
     {"aircraft_list", 41, events::Endpoint::Config, Sender::Host, kAircraftListKeys, 2},
     {"aircraft", 42, events::Endpoint::Config, Sender::Unit, kAircraftKeys, 8},

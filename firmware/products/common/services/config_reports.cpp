@@ -189,6 +189,7 @@ void ConfigService::send_identity(const events::Peer& peer) {
     writer.add_bytes(link::identity_key::kDeviceId,
                      ConstByteSpan(unit.device_id().data(), link::identity_bytes::kDeviceId));
     writer.add_unsigned(link::identity_key::kBluetoothTag, unit.activation().bluetooth_tag);
+    if (serves_usb_link_) writer.add_boolean(link::identity_key::kUsbLink, true);
     const int bytes = writer.finish();
     if (channel_.deliver(peer, frame, bytes) == Status::OutOfRange && bytes > 0)
         channel_.acknowledge_to(peer, false, link::Reason::SmallMtu);

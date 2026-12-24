@@ -11,6 +11,7 @@ const TLV_INFO_BYTES = 4;
 const TLV_KEYHASH = 0x01;
 const TLV_IMU_PIN = 0x00a0;
 const TLV_IMU_FULL = 0x00a1;
+const TLV_USB_LINK = 0x00a2;
 const TLV_IMAGE_CLASS = 0x0075;
 const CLASS_BYTES = 16;
 const PRODUCT_CLASSES = {
@@ -40,7 +41,7 @@ export function readImage(bytes) {
 }
 
 function unread() {
-  return { imu: { pin: null, full: null }, product: null };
+  return { imu: { pin: null, full: null }, product: null, usbLink: false };
 }
 
 function protectedOf(view) {
@@ -57,6 +58,7 @@ function protectedOf(view) {
     const bytes = () => new Uint8Array(view.buffer, view.byteOffset + value, length);
     if (type === TLV_IMU_PIN && length === PIN_BYTES) found.imu.pin = hex(bytes());
     if (type === TLV_IMU_FULL && length === 1) found.imu.full = view.getUint8(value) === 1;
+    if (type === TLV_USB_LINK && length === 1) found.usbLink = view.getUint8(value) === 1;
     if (type === TLV_IMAGE_CLASS && length === CLASS_BYTES) found.product = PRODUCT_CLASSES[hex(bytes())] ?? 'unknown';
     at = value + length;
   }
@@ -118,12 +120,12 @@ export function compareVersions(a, b) {
   return 0;
 }
 
-export const USB_LINK_SINCE = { major: 0, minor: 8, revision: 5, build: 3797 };
+export const USB_LINK_RELEASE = { major: 0, minor: 8, revision: 6, build: 0 };
 
-export function supportsUsbLink(text) {
+export function releaseHasUsbLink(text) {
   const version = parseVersion(text);
   if (!version) return false;
-  return compareVersions(version, USB_LINK_SINCE) >= 0;
+  return compareVersions({ ...version, build: 0 }, USB_LINK_RELEASE) >= 0;
 }
 
 export async function sha256(bytes) {

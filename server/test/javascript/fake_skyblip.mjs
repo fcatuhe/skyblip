@@ -128,6 +128,7 @@ export class FakeSkyblip {
     bluetoothTag = 0x5afe,
     release = !downgrade,
     identity = true,
+    usbLink = false,
     name = 'skyBlip Go 5B5AFE',
     logStore = new FakeLogStore(),
     installReport = {},
@@ -143,7 +144,7 @@ export class FakeSkyblip {
     channel = null,
   } = {}) {
     Object.assign(this, { running, image, from, to, settings, imu, flight, swapPowered, bufSize, mtu, claimedBy });
-    Object.assign(this, { stored: { ...stored }, key, downgrade, bootloaderKeys, panel, address, product, variant, deviceId, bluetoothTag, release, identity });
+    Object.assign(this, { stored: { ...stored }, key, downgrade, bootloaderKeys, panel, address, product, variant, deviceId, bluetoothTag, release, identity, usbLink });
     Object.assign(this, { echo, writeCeiling, oversize, verdictFirst, name, logStore, installReport, protocols, evictsFlights, pairedTag, pairVerdict });
     this.keepsNotifySessions = keepsNotifySessions;
     Object.assign(this, { aircraft: aircraft && aircraft.map(each => ({ ...each })), inUse, usedBefore, revision: 1, listChangesOnRead });
@@ -654,6 +655,7 @@ export class FakeSkyblip {
     this.reply({
       command: 'identity', product: this.product, variant: this.variant, version: versionText(parseVersion(this.running)), release: this.release,
       device_id: this.deviceId, bluetooth_tag: this.bluetoothTag,
+      ...(this.usbLink ? { usb_link: true } : {}),
     }, { transport });
   }
 

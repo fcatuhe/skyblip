@@ -45,7 +45,9 @@ module ReleaseTestHelper
       ReleaseFiles::SIMULATOR_FILES.each { |file| File.write(File.join(simulator, file), file) }
       FileUtils.mkdir_p(File.join(source, "LICENSES"))
       licenses.each { |file| File.write(File.join(source, file), file) }
-      %w[protocols/adsl/version.h protocols/adsb/version.h protocols/alptas/version.h products/skyblip_go/PROTOCOLS products/skyblip_bravo/PROTOCOLS].each do |file|
+      %w[protocols/adsl/version.h protocols/adsb/version.h protocols/alptas/version.h
+         products/common/prj.conf products/skyblip_go/PROTOCOLS products/skyblip_go/prj.conf
+         products/skyblip_bravo/PROTOCOLS products/skyblip_bravo/prj.conf].each do |file|
         FileUtils.mkdir_p(File.join(source, "firmware", File.dirname(file)))
         FileUtils.cp(File.join(ROOT, "firmware", file), File.join(source, "firmware", file))
       end

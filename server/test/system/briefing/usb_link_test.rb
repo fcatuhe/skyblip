@@ -168,9 +168,17 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       without_web_bluetooth
       visit "/briefing"
       page.execute_script(<<~JS)
-        localStorage.setItem('skyblip.devices.v1', JSON.stringify([{ slug: 'go-00012a', name: 'skyBlip Go 00012A', product: 'go', running: '0.8.5' }]));
+        localStorage.setItem('skyblip.devices.v1', JSON.stringify([
+          { slug: 'go-00012a', name: 'skyBlip Go 00012A', product: 'go', running: '0.8.5' },
+          { slug: 'go-00012b', name: 'skyBlip Go 00012B', product: 'go', running: '0.8.5+3828', track: 'development', usbLink: false }
+        ]));
       JS
       visit "/briefing/devices/go-00012a"
+      assert_text "This firmware predates USB connections."
+      assert_link "Update it over USB", href: "/briefing/setup"
+      within(".unit-offline") { assert_no_button "Connect" }
+
+      visit "/briefing/devices/go-00012b"
       assert_text "This firmware predates USB connections."
       assert_link "Update it over USB", href: "/briefing/setup"
       within(".unit-offline") { assert_no_button "Connect" }

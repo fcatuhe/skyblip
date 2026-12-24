@@ -437,7 +437,7 @@ test('a release bootloader refuses a development image before the window opens',
 test('a unit names its product, variant, firmware, chip and tag in its identity frame', async () => {
   const { updater } = await connected({ product: 'go', variant: 'plus', bluetoothTag: 0x3f2a });
   assert.deepEqual(updater.state.identity,
-    { product: 'go', variant: 'plus', version: '0.1.0+12', release: true, deviceId: '8f3a1c2e9b7d4f60', bluetoothTag: 0x3f2a });
+    { product: 'go', variant: 'plus', version: '0.1.0+12', release: true, deviceId: '8f3a1c2e9b7d4f60', bluetoothTag: 0x3f2a, usbLink: false });
   assert.equal(productOf(updater.state), 'go');
 });
 
@@ -750,14 +750,22 @@ test('unplugging a USB cable mid-upload reports usb_upload_lost instead of Bluet
   assert.equal(dropped.notice.key, 'usb_upload_lost');
 });
 
-test('supportsUsbLink is false through 0.8.5 and true from 0.8.5+3797 and 0.8.6 onward', async () => {
-  const { supportsUsbLink } = await import('#skyblip/image');
-  assert.equal(supportsUsbLink('0.8.5'), false);
-  assert.equal(supportsUsbLink('0.8.5+3795'), false);
-  assert.equal(supportsUsbLink('0.8.5+3796'), false);
-  assert.equal(supportsUsbLink('0.8.5+3797'), true);
-  assert.equal(supportsUsbLink('0.8.6'), true);
-  assert.equal(supportsUsbLink('0.8.6+1'), true);
-  assert.equal(supportsUsbLink(null), false);
+test('releaseHasUsbLink ignores build numbers and returns true only from 0.8.6 onward', async () => {
+  const { releaseHasUsbLink } = await import('#skyblip/image');
+  assert.equal(releaseHasUsbLink('0.8.5'), false);
+  assert.equal(releaseHasUsbLink('0.8.5+3828'), false);
+  assert.equal(releaseHasUsbLink('0.8.6'), true);
+  assert.equal(releaseHasUsbLink('0.8.6+1'), true);
+  assert.equal(releaseHasUsbLink(null), false);
+});
+
+test('identity usb_link flag is read from the frame rather than inferred from the build number', async () => {
+  const without = await connected({ running: '0.8.5.3828', usbLink: false });
+  const stateA = await without.until(state => state.phase === 'ready' && state.identity);
+  assert.equal(stateA.identity.usbLink, false);
+
+  const wired = await connected({ running: '0.8.5.3828', usbLink: true });
+  const stateB = await wired.until(state => state.phase === 'ready' && state.identity);
+  assert.equal(stateB.identity.usbLink, true);
 });
 

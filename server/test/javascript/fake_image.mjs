@@ -8,13 +8,14 @@ const KEY_HASH_BYTES = 32;
 const PROTECTED_TLV_INFO = 0x6908;
 const TLV_IMU_PIN = 0x00a0;
 const TLV_IMU_FULL = 0x00a1;
+const TLV_USB_LINK = 0x00a2;
 const TLV_IMAGE_CLASS = 0x0075;
 const DNS_NAMESPACE = '6ba7b8109dad11d180b400c04fd430c8';
 
-export function signedImage({ major, minor, revision, build }, size, { imu = null, key = PRODUCTION_KEY, product = 'go' } = {}) {
+export function signedImage({ major, minor, revision, build }, size, { imu = null, key = PRODUCTION_KEY, product = 'go', usbLink = false } = {}) {
   const bytes = new Uint8Array(size);
   for (let at = 0; at < size; at++) bytes[at] = (at * 31 + 7) & 0xff;
-  const protectedArea = imu || product ? protectedTlvs({ ...imu, product }) : new Uint8Array(0);
+  const protectedArea = imu || product || usbLink ? protectedTlvs({ ...imu, product, usbLink }) : new Uint8Array(0);
   const trailer = tlvArea(TLV_INFO, [[TLV_KEYHASH, new Uint8Array(KEY_HASH_BYTES).fill(key)]]);
   const view = new DataView(bytes.buffer);
   view.setUint32(0, 0x96f3b83d, true);
@@ -30,11 +31,12 @@ export function signedImage({ major, minor, revision, build }, size, { imu = nul
   return bytes;
 }
 
-function protectedTlvs({ pin, full, product }) {
+function protectedTlvs({ pin, full, product, usbLink }) {
   const entries = [];
   if (product) entries.push([TLV_IMAGE_CLASS, imageClass(product)]);
   if (pin !== undefined) entries.push([TLV_IMU_PIN, Uint8Array.from(pin.match(/../g), pair => parseInt(pair, 16))]);
   if (full !== undefined) entries.push([TLV_IMU_FULL, Uint8Array.of(full ? 1 : 0)]);
+  if (usbLink) entries.push([TLV_USB_LINK, Uint8Array.of(1)]);
   return tlvArea(PROTECTED_TLV_INFO, entries);
 }
 

@@ -44,7 +44,7 @@ export class Installer {
   #journal;
   #watching = null;
   #since = performance.now();
-  #state = { phase: 'idle', product: null, tag: null, board: null, drive: null, meshtastic: null, version: null, trusted: false, port: null, notice: null };
+  #state = { phase: 'idle', product: null, tag: null, board: null, drive: null, meshtastic: null, version: null, usbLink: false, trusted: false, port: null, notice: null };
 
   constructor({ onChange, serial, pickDrive, download, browserKey, identifyWithinMs = IDENTIFY_WITHIN_MS, journal = null }) {
     this.#onChange = onChange;
@@ -123,7 +123,7 @@ export class Installer {
     } catch (error) {
       return this.#set({ phase: 'drive', notice: { key: error instanceof Uf2Error ? `image_${error.key}` : 'download_failed', detail: error.message } });
     }
-    this.#set({ phase: 'writing', version: image.version, build: image.build, trusted: image.trusted });
+    this.#set({ phase: 'writing', version: image.version, build: image.build, usbLink: image.usbLink, trusted: image.trusted });
     await this.#write(drive, image.bytes);
   }
 
@@ -134,12 +134,13 @@ export class Installer {
     const image = imageOf(uf2.blocks, layout);
     if (image?.product !== product) throw new Uf2Error('wrong_product');
     const build = versionText(image.version);
+    const usbLink = Boolean(image.usbLink);
     const key = await this.#browserKey().catch(error => {
       console.warn('This browser has no key, so the unit will ask for its presses:', error.message);
       return null;
     });
-    if (!key) return { bytes, version, build, trusted: false };
-    return { bytes: encodeUf2(withTrustRecord(uf2, layout, trustRecord(key))), version, build, trusted: true };
+    if (!key) return { bytes, version, build, usbLink, trusted: false };
+    return { bytes: encodeUf2(withTrustRecord(uf2, layout, trustRecord(key))), version, build, usbLink, trusted: true };
   }
 
   async #write(drive, bytes) {

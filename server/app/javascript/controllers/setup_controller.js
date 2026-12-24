@@ -2,7 +2,6 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { Activator, httpServer } from "#skyblip/activation"
 import { bluetoothReadiness, hasUsbLink, installedNames, joinFleet } from "#skyblip/fleet"
-import { supportsUsbLink } from "#skyblip/image"
 import { DRIVE_NAMES, Installer } from "#skyblip/installer"
 import { sharedJournal } from "#skyblip/journal"
 import { browserSupport, onDesktopLinux } from "#skyblip/readiness"
@@ -380,10 +379,7 @@ export default class extends Controller {
   }
 
   #imageHasUsb(waiting) {
-    if (!waiting) return false
-    if (waiting.build) return supportsUsbLink(waiting.build)
-    if (typeof waiting.usbLink === "boolean") return waiting.usbLink
-    return true
+    return Boolean(waiting?.usbLink)
   }
 
   #elsewhere(support) {
@@ -551,8 +547,8 @@ export default class extends Controller {
       this.linkedBeforeWrite = new Set(this.fleet.units.filter(unit => unit.linked))
       const beforeSlugs = [...this.linkedBeforeWrite].map(unit => unit.slug)
       this.linkedBeforeSlugs = new Set(beforeSlugs)
-      const { product, tag, trusted, build } = state
-      this.#storage()?.setItem(INSTALLED_KEY, JSON.stringify({ product, tag, trusted, build, usbLink: supportsUsbLink(build), beforeSlugs }))
+      const { product, tag, trusted, build, usbLink } = state
+      this.#storage()?.setItem(INSTALLED_KEY, JSON.stringify({ product, tag, trusted, build, usbLink: Boolean(usbLink), beforeSlugs }))
     }
     this.#render()
   }
@@ -601,7 +597,7 @@ export default class extends Controller {
     this.retryTarget.hidden = !failure || RECONNECT.has(failure.key)
     this.reconnectTarget.hidden = !RECONNECT.has(failure?.key)
     const waiting = this.#awaiting()
-    const canSwitchUsb = Boolean(failure) && unit.transport !== "usb" && hasUsbLink() && (waiting ? this.#imageHasUsb(waiting) : supportsUsbLink(unit.state?.running ?? unit.state?.identity?.version))
+    const canSwitchUsb = Boolean(failure) && unit.transport !== "usb" && hasUsbLink() && (waiting ? this.#imageHasUsb(waiting) : Boolean(unit.state?.identity?.usbLink))
     this.useUsbTarget.hidden = !canSwitchUsb || !this.activationHandoffTarget.hidden
     this.usePhoneTarget.hidden = failure?.key !== "small_mtu" || this.mtuRetry !== unit || !this.activationHandoffTarget.hidden
     const shownFailure = failure?.key === "small_mtu" && canSwitchUsb ? { ...failure, key: "small_mtu_usb" } : failure

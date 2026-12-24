@@ -321,3 +321,15 @@ test('a restart that cuts the last write or close still leaves the build ready t
     assert.match(recorded.find(([name]) => name === 'installer.wrote')[1].detail, /state had changed/);
   }
 });
+
+test('written state reports usbLink from the UF2 protected TLV, not from the build number', async () => {
+  const without = installer({ release: releaseUf2('go', { version: { major: 0, minor: 8, revision: 5, build: 3828 }, usbLink: false }) });
+  await without.unit.restart();
+  await without.unit.install();
+  assert.equal(without.unit.state.usbLink, false);
+
+  const wired = installer({ release: releaseUf2('go', { version: { major: 0, minor: 8, revision: 5, build: 3828 }, usbLink: true }) });
+  await wired.unit.restart();
+  await wired.unit.install();
+  assert.equal(wired.unit.state.usbLink, true);
+});

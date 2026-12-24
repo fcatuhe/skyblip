@@ -105,6 +105,10 @@ function newestOf({ upgrade, file, running }, track, before) {
 function recordOf(slug, state, before = {}, betas = []) {
   const { running, settings, address } = state;
   const track = trackOf(state, betas) ?? before.track ?? null;
+  const usbLink = state.transport === 'usb' ? true
+    : state.identity ? Boolean(state.identity.usbLink)
+    : state.identityRefused ? false
+    : before.usbLink ?? null;
   return {
     slug,
     name: displayNameOf(slug, state, before.name),
@@ -112,6 +116,7 @@ function recordOf(slug, state, before = {}, betas = []) {
     tag: state.identity?.bluetoothTag ?? before.tag ?? null,
     address: address ?? before.address ?? null,
     running: running ?? before.running ?? null,
+    usbLink,
     ...newestOf(state, track, before),
     track,
     settings: settings ?? before.settings ?? null,

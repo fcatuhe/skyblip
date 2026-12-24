@@ -226,14 +226,17 @@
       const trusted = trustOf(bytes);
       fakeUsb.trusted = trusted;
       const [{ parseUf2, imageOf, LAYOUTS }, { versionText }] = await Promise.all([import('#skyblip/uf2'), import('#skyblip/image')]);
-      fakeUsb.build = versionText(imageOf(parseUf2(bytes).blocks, LAYOUTS[this.product]).version);
+      const image = imageOf(parseUf2(bytes).blocks, LAYOUTS[this.product]);
+      fakeUsb.build = versionText(image.version);
       later(() => {
-        const unit = fakeFleet.add({ ...this.unit, running: this.bootedBuild ?? fakeUsb.build, browsers: trusted ? [trusted] : [] });
-        const port = skyblipPortFor(unit);
-        fakeUsb.skyblips.push(port);
-        if (this.usbPermitted) {
-          fakeUsb.permitted.push(port);
-          serial.dispatchEvent(Object.assign(new Event('connect'), { port }));
+        const unit = fakeFleet.add({ ...this.unit, running: this.bootedBuild ?? fakeUsb.build, usbLink: Boolean(image.usbLink), browsers: trusted ? [trusted] : [] });
+        if (image.usbLink) {
+          const port = skyblipPortFor(unit);
+          fakeUsb.skyblips.push(port);
+          if (this.usbPermitted) {
+            fakeUsb.permitted.push(port);
+            serial.dispatchEvent(Object.assign(new Event('connect'), { port }));
+          }
         }
       }, this.flashDelayMs);
     }

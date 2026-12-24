@@ -211,10 +211,16 @@ class ReleaseTest < ActiveSupport::TestCase
     assert_equal [ [ "ui: draw traffic" ], [ "The alarm warbles." ] ], changelog.map { |_, changes| changes.map(&:text) }
   end
 
-  test "usb_link? is false through v0.8.5 and true from dev-3797 and v0.8.6 onward" do
+  test "usb_link? trusts the release notes for development builds and the release triple for tagged releases" do
+    bluetooth_only = "## skyBlip Go\n\n- `.signed.bin` installs over Bluetooth only."
+    bluetooth_or_usb = "## skyBlip Go\n\n- `.signed.bin` installs over Bluetooth or USB."
+
     assert_not release("v0.8.5").usb_link?
-    assert_not release("dev-3795", name: "skyBlip dev 0.8.5+3795", prerelease: true).usb_link?
-    assert release("dev-3797", name: "skyBlip dev 0.8.5+3797", prerelease: true).usb_link?
+    assert_not release("dev-3828-feat-dim-status-lamp", name: "skyBlip dev 0.8.5+3828", prerelease: true).usb_link?
+    assert_not release("dev-3825", name: "skyBlip dev 0.8.5+3825", prerelease: true, body: bluetooth_only).usb_link?
+    assert release("dev-3840-feat-usb-link", name: "skyBlip dev 0.8.5+3840", prerelease: true, body: bluetooth_or_usb).usb_link?
+    assert release("dev-3840-feat-usb-link", name: "skyBlip dev 0.8.5+3840", prerelease: true, body: bluetooth_or_usb).usb_link?("go")
+    assert_not release("dev-3840-feat-usb-link", name: "skyBlip dev 0.8.5+3840", prerelease: true, body: bluetooth_or_usb).usb_link?("bravo")
     assert release("v0.8.6").usb_link?
     assert release("v0.9.0-beta.1", prerelease: true).usb_link?
   end

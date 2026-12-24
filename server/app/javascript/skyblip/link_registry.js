@@ -3174,6 +3174,11 @@ export const LINK_REGISTRY = Object.freeze({
           "number": 6,
           "type": "unsigned",
           "required": true
+        },
+        {
+          "name": "usb_link",
+          "number": 7,
+          "type": "boolean"
         }
       ]
     },

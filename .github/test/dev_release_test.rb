@@ -11,7 +11,7 @@ class DevReleaseTest < Minitest::Test
 
     Radio protocols: ADS-L 0.8.1, ALP-TAS 0.8.3.
 
-    - `.signed.bin` installs over Bluetooth only on a unit whose bootloader trusts that key ([firmware/keys](https://github.com/fcatuhe/skyblip/tree/main/firmware/keys)), older builds included.
+    - `.signed.bin` installs over Bluetooth or USB on a unit whose bootloader trusts that key ([firmware/keys](https://github.com/fcatuhe/skyblip/tree/main/firmware/keys)), older builds included.
     - `.full.signed.bin` is the same image with the sensor hub's firmware, for a unit the update page asks it for.
     - `.uf2` installs on any unit by drag-and-drop, and moves it to the development key.
   NOTES
@@ -20,7 +20,7 @@ class DevReleaseTest < Minitest::Test
 
     Radio protocols: ADS-B 0.8.3.
 
-    - `.signed.bin` installs over Bluetooth only on a unit whose bootloader trusts that key ([firmware/keys](https://github.com/fcatuhe/skyblip/tree/main/firmware/keys)), older builds included.
+    - `.signed.bin` installs over Bluetooth or USB on a unit whose bootloader trusts that key ([firmware/keys](https://github.com/fcatuhe/skyblip/tree/main/firmware/keys)), older builds included.
     - `.uf2` installs on any unit by drag-and-drop, and moves it to the development key.
   NOTES
   GENERATED = <<~NOTES.chomp
@@ -124,6 +124,18 @@ class DevReleaseTest < Minitest::Test
       assert run.success, run.output
       assert_includes run.notes.first, "previous_tag_name=dev-1005"
       assert_empty run.deletes
+    end
+  end
+
+  def test_a_product_without_usb_link_notes_bluetooth_only
+    Dir.mktmpdir do |root|
+      run = publish(root, ref: "main", products: %w[skyblip-go], tags: []) do |_images, source|
+        File.write(File.join(source, "firmware/products/skyblip_go/prj.conf"), "CONFIG_USB_DEVICE_STACK_NEXT=n\n")
+      end
+
+      assert run.success, run.output
+      create = run.creates.first
+      assert_includes create[create.index("--notes") + 1], "installs over Bluetooth only"
     end
   end
 

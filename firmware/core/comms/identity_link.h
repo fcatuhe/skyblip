@@ -16,7 +16,7 @@ class IdentityLink {
     static constexpr int kRegistrationFrameBytes = 146;
     static constexpr int kChallengeFrameBytes = 27;
     static constexpr int kAttestationFrameBytes = 102;
-    static constexpr int kIdentityFrameBytes = 39;
+    static constexpr int kIdentityFrameBytes = 41;
 
     explicit IdentityLink(identity::Unit& unit) : unit_(unit) {}
 
