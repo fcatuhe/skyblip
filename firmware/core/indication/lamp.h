@@ -44,6 +44,12 @@ enum class Budget : uint8_t {
     Transient,
 };
 
+enum class Tier : uint8_t {
+    Status = 1,
+    Caution = 5,
+    Warning = 25,
+};
+
 constexpr uint16_t kSteadyDutyCeilingPermille = 20;
 constexpr uint16_t kTransientDutyCeilingPermille = 300;
 
@@ -51,24 +57,25 @@ struct Row {
     Condition condition;
     Indication indication;
     Budget budget;
+    Tier tier;
 };
 
 constexpr int kRowCount = static_cast<int>(Condition::Count);
 
 inline constexpr Row kTable[kRowCount] = {
-    {Condition::Off, {Colour::None, 0, 0}, Budget::Dark},
-    {Condition::Alarm, {Colour::Red, 50, 150}, Budget::Transient},
-    {Condition::Prompt, {Colour::Green, 60, 190}, Budget::Transient},
-    {Condition::Pairing, {Colour::Blue, 60, 190}, Budget::Transient},
-    {Condition::OffSoon, {Colour::Red, 30, 2610, 3, 150}, Budget::Transient},
-    {Condition::Critical, {Colour::Red, 60, 540}, Budget::Transient},
-    {Condition::Low, {Colour::Red, 30, 2970}, Budget::Steady},
-    {Condition::NoFixCapturing, {Colour::Blue, 30, 2790, 2, 150}, Budget::Steady},
-    {Condition::AliveCapturing, {Colour::Green, 30, 2790, 2, 150}, Budget::Steady},
-    {Condition::NoFixLinked, {Colour::Blue, 30, 1470}, Budget::Steady},
-    {Condition::AliveLinked, {Colour::Green, 30, 1470}, Budget::Steady},
-    {Condition::NoFix, {Colour::Blue, 30, 2970}, Budget::Steady},
-    {Condition::Alive, {Colour::Green, 30, 2970}, Budget::Steady},
+    {Condition::Off, {Colour::None, 0, 0}, Budget::Dark, Tier::Status},
+    {Condition::Alarm, {Colour::Red, 50, 150}, Budget::Transient, Tier::Warning},
+    {Condition::Prompt, {Colour::Green, 60, 190}, Budget::Transient, Tier::Status},
+    {Condition::Pairing, {Colour::Blue, 60, 190}, Budget::Transient, Tier::Status},
+    {Condition::OffSoon, {Colour::Red, 30, 2610, 3, 150}, Budget::Transient, Tier::Caution},
+    {Condition::Critical, {Colour::Red, 60, 540}, Budget::Transient, Tier::Caution},
+    {Condition::Low, {Colour::Red, 30, 2970}, Budget::Steady, Tier::Caution},
+    {Condition::NoFixCapturing, {Colour::Blue, 30, 2790, 2, 150}, Budget::Steady, Tier::Status},
+    {Condition::AliveCapturing, {Colour::Green, 30, 2790, 2, 150}, Budget::Steady, Tier::Status},
+    {Condition::NoFixLinked, {Colour::Blue, 30, 1470}, Budget::Steady, Tier::Status},
+    {Condition::AliveLinked, {Colour::Green, 30, 1470}, Budget::Steady, Tier::Status},
+    {Condition::NoFix, {Colour::Blue, 30, 2970}, Budget::Steady, Tier::Status},
+    {Condition::Alive, {Colour::Green, 30, 2970}, Budget::Steady, Tier::Status},
 };
 
 constexpr uint32_t cycle_ms(const Indication& indication) {
@@ -177,39 +184,16 @@ struct Situation {
 
 constexpr traffic::Level kAlarmTakesLamp = traffic::Level::Advisory;
 
-enum class Tier : uint8_t {
-    Status,
-    Caution,
-    Warning,
-};
-
-constexpr uint16_t kStatusNightMultiplier = 1;
-constexpr uint16_t kCautionNightMultiplier = 5;
-constexpr uint16_t kWarningNightMultiplier = 25;
-
-static_assert(kStatusNightMultiplier < kCautionNightMultiplier &&
-                  kCautionNightMultiplier < kWarningNightMultiplier,
-              "warnings outshine cautions and cautions outshine steady status");
-
 constexpr Tier tier_for(Condition condition) {
-    switch (condition) {
-        case Condition::Alarm: return Tier::Warning;
-        case Condition::OffSoon:
-        case Condition::Critical:
-        case Condition::Low: return Tier::Caution;
-        default: return Tier::Status;
-    }
+    for (int i = 0; i < kRowCount; i++)
+        if (kTable[i].condition == condition) return kTable[i].tier;
+    return kTable[0].tier;
 }
 
 constexpr uint16_t lamp_duty_permille(uint16_t front_light_permille, Tier tier) {
     if (front_light_permille == 0) return ports::Indicator::kFullPermille;
-    uint16_t multiplier = kStatusNightMultiplier;
-    switch (tier) {
-        case Tier::Status: multiplier = kStatusNightMultiplier; break;
-        case Tier::Caution: multiplier = kCautionNightMultiplier; break;
-        case Tier::Warning: multiplier = kWarningNightMultiplier; break;
-    }
-    const uint32_t scaled = static_cast<uint32_t>(front_light_permille) * multiplier;
+    const uint32_t scaled =
+        static_cast<uint32_t>(front_light_permille) * static_cast<uint16_t>(tier);
     return scaled > ports::Indicator::kFullPermille ? ports::Indicator::kFullPermille
                                                     : static_cast<uint16_t>(scaled);
 }

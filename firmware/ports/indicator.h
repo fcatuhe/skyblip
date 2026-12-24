@@ -13,8 +13,10 @@ class Indicator {
 
     virtual ~Indicator() = default;
 
-    virtual void show(indication::Colour colour) { (void)colour; }
-    virtual void set_duty_permille(uint16_t permille) { (void)permille; }
+    virtual void show(indication::Colour colour, uint16_t duty_permille = kFullPermille) {
+        (void)colour;
+        (void)duty_permille;
+    }
 
     virtual void park() {}
 };
