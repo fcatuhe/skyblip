@@ -68,8 +68,9 @@ class TEchoPlus : public BoardLines {
         (void)key_value_.begin();
         (void)log_flash_.begin();
         (void)imu_flash_.begin();
-        begin_outputs();
+        annunciator_.begin();
         backlight_.set_duty_permille(0);
+        indicator_.begin();
         (void)identity_.begin();
         (void)link_.begin();
         (void)bme280_.begin();

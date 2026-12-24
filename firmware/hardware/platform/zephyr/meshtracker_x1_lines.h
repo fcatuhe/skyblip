@@ -22,7 +22,8 @@ class MeshtrackerX1Lines : public BoardLines {
     Status begin() {
         if (begin_inputs() != Status::Ok) return Status::Down;
         storage_mounted_ = key_value_.begin() == Status::Ok;
-        begin_outputs();
+        annunciator_.begin();
+        indicator_.begin();
         return Status::Ok;
     }
 

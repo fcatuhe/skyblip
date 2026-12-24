@@ -42,11 +42,6 @@ class BoardLines {
    protected:
     bool gpios_ready() const { return device_is_ready(gpio0_) && device_is_ready(gpio1_); }
 
-    void begin_outputs() {
-        annunciator_.begin();
-        indicator_.begin();
-    }
-
     ports::Capabilities common_capabilities() const {
         ports::Capabilities found = ports::Capability::None;
         if (battery_.ready()) found |= ports::Capability::Battery;
