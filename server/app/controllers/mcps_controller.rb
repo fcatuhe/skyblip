@@ -4,12 +4,12 @@ class McpsController < ActionController::API
   NAME = "eu.skyblip/website"
   VERSION = "1.0.0"
   TITLE = "skyBlip"
-  DESCRIPTION = "Search and read skyblip.eu in five languages: skyBlip's ADS-L traffic devices, guides and blog."
+  DESCRIPTION = "Search and read skyblip.eu in eight languages: skyBlip's ADS-L traffic devices, guides and blog."
   TOOLS = [ Content::ListPagesTool, Content::SearchPagesTool, Content::GetPageTool ].freeze
   INSTRUCTIONS = "skyBlip is open-source electronic conspicuity for recreational flying and air sports: skyBlip Go transmits " \
                  "its pilot's position in ADS-L, receives ADS-L and FLARM traffic and shows where to look, skyBlip Bravo receives " \
                  "ADS-B, and Tango pairs the two. These tools read skyblip.eu, its website, in Markdown: the devices, how to " \
-                 "install and use them, ADS-L and the blog, in English, French, German, Italian and Spanish. " \
+                 "install and use them, ADS-L and the blog, in English, French, German, Italian, Spanish, Swedish, Dutch and Polish. " \
                  "Call search_pages to find the pages on a question, get_page to read one, and list_pages for every page in a language. " \
                  "Answer from the pages and link the page you answer from."
 
