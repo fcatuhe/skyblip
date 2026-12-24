@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import pathlib
 import subprocess
 
 from fetch_etsi import REFERENCE, download, verify
