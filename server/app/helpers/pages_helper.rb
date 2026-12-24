@@ -92,14 +92,7 @@ module PagesHelper
       end
     end
 
-    def browser_countries
-      ranges = request.accept_language.to_s.split(",").map { it.strip.split(";q=") }
-      ranges = ranges.reject { |tag, quality| tag.blank? || quality&.to_f&.zero? }
-      ranges
-        .sort_by.with_index { |(_, quality), index| [ -(quality || 1).to_f, index ] }
-        .filter_map { |tag, _| tag.downcase.split("-").drop(1).find { it.match?(/\A[a-z]{2}\z/) } }
-        .uniq
-    end
+    def browser_countries = accept_language_tags.filter_map { it.split("-").drop(1).find { |part| part.match?(/\A[a-z]{2}\z/) } }.uniq
 
     def store_country_for(country, available)
       return unless country
