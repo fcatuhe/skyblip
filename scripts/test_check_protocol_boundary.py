@@ -10,15 +10,15 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_protocol_boundary  # noqa: E402
 
 
-def tree(files):
+def tree(files, subdir="protocols"):
     root = tempfile.TemporaryDirectory()
-    protocols = os.path.join(root.name, "protocols")
+    target = os.path.join(root.name, subdir)
     for path, text in files.items():
-        full = os.path.join(protocols, path)
+        full = os.path.join(target, path)
         os.makedirs(os.path.dirname(full), exist_ok=True)
         with open(full, "w", encoding="utf-8") as out:
             out.write(text)
-    return root, protocols
+    return root, target
 
 
 class CheckProtocolBoundary(unittest.TestCase):

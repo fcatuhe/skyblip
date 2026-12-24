@@ -1,24 +1,16 @@
 #!/usr/bin/env python3
-import os
 import pathlib
 import sys
-import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import check_discipline_boundary  # noqa: E402
+from test_check_protocol_boundary import tree as make_tree  # noqa: E402
 
 
 def tree(files):
-    root = tempfile.TemporaryDirectory()
-    disciplines = os.path.join(root.name, "disciplines")
-    for path, text in files.items():
-        full = os.path.join(disciplines, path)
-        os.makedirs(os.path.dirname(full), exist_ok=True)
-        with open(full, "w", encoding="utf-8") as out:
-            out.write(text)
-    return root, disciplines
+    return make_tree(files, "disciplines")
 
 
 class CheckDisciplineBoundary(unittest.TestCase):
