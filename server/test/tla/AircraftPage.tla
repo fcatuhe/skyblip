@@ -182,7 +182,10 @@ Decline ==
 Acked ==
     /\ \E reason \in ack :
            /\ phase' = "ready"
-           /\ editor' = IF reason = "saved" THEN Closed ELSE [editor EXCEPT !.sent = FALSE]
+           /\ editor' = IF reason = "saved" THEN Closed
+                        ELSE IF ("drop" \in Rules \/ "narrow" \in Rules) /\ "opened" \in Rules /\ editor.open /\ Known /\ fleet.rev # editor.rev
+                        THEN Closed
+                        ELSE [editor EXCEPT !.sent = FALSE]
            /\ IF reason \in {"saved", "aircraft_changed"}
               THEN req' = "get" /\ reading' = Idle
               ELSE UNCHANGED <<req, reading>>
@@ -190,6 +193,31 @@ Acked ==
     /\ ack' = {}
     /\ last' = {}
     /\ UNCHANGED <<go, told, left, fleet, wire, staged, clicks>>
+
+Drop ==
+    /\ "drop" \in Rules
+    /\ phase = "asking"
+    /\ wire' = {} /\ ack' = {}
+    /\ phase' = "ready"
+    /\ fleet' = Unknown /\ reading' = Idle /\ req' = "get"
+    /\ editor' = IF "reset_sent" \in Rules /\ editor.open
+                 THEN [editor EXCEPT !.sent = FALSE]
+                 ELSE editor
+    /\ last' = {}
+    /\ UNCHANGED <<go, told, left, staged, clicks, refused>>
+
+Narrow ==
+    /\ "narrow" \in Rules
+    /\ phase = "asking" /\ wire # {}
+    /\ wire' = {} /\ ack' = {}
+    /\ phase' = "ready"
+    /\ editor' = IF "reset_sent" \in Rules /\ editor.open
+                 THEN IF "opened" \in Rules /\ Known /\ fleet.rev # editor.rev
+                      THEN Closed
+                      ELSE [editor EXCEPT !.sent = FALSE]
+                 ELSE editor
+    /\ last' = {}
+    /\ UNCHANGED <<go, told, left, fleet, reading, req, staged, clicks, refused>>
 
 Push ==
     /\ Keeps /\ "push" \in Rules
@@ -208,7 +236,7 @@ Next ==
     \/ GoUse \/ GoAdd \/ GoDelete \/ GoEdit
     \/ AnswerGet \/ AnswerItem \/ Push
     \/ Use \/ Add \/ Open \/ Save \/ Delete \/ Cancel
-    \/ Stage \/ Accept \/ Decline \/ Acked
+    \/ Stage \/ Accept \/ Decline \/ Acked \/ Drop \/ Narrow
 
 Spec ==
     /\ Init /\ [][Next]_vars
@@ -237,5 +265,11 @@ OldFirmwareShowsOne ==
 RefusalRereads == refused ~> Fresh
 
 Converges == <>[]Fresh
+
+EditorMatchesList ==
+    phase = "ready" /\ wire = {} /\ staged = {} /\ ack = {} /\ req = "none" /\ Fresh /\ editor.open =>
+        /\ ~editor.sent
+        /\ editor.rev = fleet.rev
+        /\ editor.i <= Len(fleet.list)
 
 =============================================================================
