@@ -134,3 +134,23 @@ test('a browser is told by its family, major version and system, never its whole
   assert.equal(browserFactsOf(edge).browser_name, 'Edge');
   assert.equal(browserFactsOf(edge).mobile, false);
 });
+
+test('in-app browsers and Android WebViews are named as themselves rather than Chrome or nothing', () => {
+  const facebookAndroid = { userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 8 Build/AP3A.241005.015; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/490.0.0.63.82;IABMV/1;]', language: 'fr-FR' };
+  assert.deepEqual(browserFactsOf(facebookAndroid), { browser_name: 'Facebook', browser_major: 490, os_name: 'Android', mobile: true, language: 'fr-FR' });
+
+  const facebookIos = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 [FBAN/FBIOS;FBAV/490.0.0.63.82;FBBV/666000000;FBDV/iPhone15,2;FBMD/iPhone;FBSN/iOS;FBSV/18.1;]', language: 'fr-FR' };
+  assert.deepEqual(browserFactsOf(facebookIos), { browser_name: 'Facebook', browser_major: 490, os_name: 'iOS', mobile: true, language: 'fr-FR' });
+
+  const facebookWithoutVersion = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 [FBAN/FBIOS;]' };
+  assert.deepEqual(browserFactsOf(facebookWithoutVersion), { browser_name: 'Facebook', browser_major: null, os_name: 'iOS', mobile: true, language: null });
+
+  const instagramAndroid = { userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36 Instagram 360.0.0.52.192 Android (35/15; 420dpi)' };
+  assert.deepEqual(browserFactsOf(instagramAndroid), { browser_name: 'Instagram', browser_major: 360, os_name: 'Android', mobile: true, language: null });
+
+  const googleIos = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) GSA/348.0.706187466 Mobile/15E148 Safari/604.1' };
+  assert.deepEqual(browserFactsOf(googleIos), { browser_name: 'Google App', browser_major: 348, os_name: 'iOS', mobile: true, language: null });
+
+  const webView = { userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 8 Build/AP3A.241005.015; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36' };
+  assert.deepEqual(browserFactsOf(webView), { browser_name: 'WebView', browser_major: 131, os_name: 'Android', mobile: true, language: null });
+});
