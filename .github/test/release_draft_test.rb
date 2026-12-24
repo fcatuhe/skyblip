@@ -1,13 +1,9 @@
 require "minitest/autorun"
-require "fileutils"
-require "json"
-require "open3"
-require "rbconfig"
-require "tmpdir"
+require_relative "support/release_test_helper"
 
 class ReleaseDraftTest < Minitest::Test
+  include ReleaseTestHelper
   parallelize_me!
-  ROOT = File.expand_path("../..", __dir__)
   GENERATED = <<~NOTES.chomp
     ## What's Changed
     * fix(adsl): keep the climb rate fresh by @fcatuhe in https://github.com/fcatuhe/skyblip/pull/1
@@ -26,20 +22,6 @@ class ReleaseDraftTest < Minitest::Test
   SWEDISH_GUIDE = "<!-- För piloter, på svenska: en rad \"- \" per ändring de märker. Ta bort de pull requests nedan som de inte märker och översätt resten för dem. -->".freeze
   DUTCH_GUIDE = "<!-- Voor piloten, in het Nederlands: één regel \"- \" per wijziging die ze merken. Verwijder de pull requests hieronder die ze niet merken en vertaal de rest voor hen. -->".freeze
   POLISH_GUIDE = "<!-- Dla pilotów, po polsku: jedna linia \"- \" na każdą zauważalną zmianę. Usuń poniższe pull requesty, których nie zauważą, a resztę dla nich przetłumacz. -->".freeze
-
-  FAKE_GH = <<~'RUBY'.freeze
-    #!#{RbConfig.ruby} --disable-gems
-    require "json"
-    state = ENV.fetch("FAKE_GH_STATE")
-    arguments = ARGV.map { |arg| File.file?(arg) ? File.basename(arg) : arg.dup.force_encoding(Encoding::UTF_8) }
-    File.open(File.join(state, "calls"), "a") { |log| log.puts JSON.generate(arguments) }
-    case ARGV.first(2)
-    in [ "release", "list" ] then puts File.read(File.join(state, "tags"))
-    in [ "api", "--paginate" ] then puts JSON.parse(ENV.fetch("FAKE_GH_FILES")).fetch(ARGV[2][%r{/pulls/(\d+)/files\z}, 1])
-    in [ "api", _ ] then puts ENV.fetch("FAKE_GH_GENERATED"), ""
-    in [ "release", "create" ] then nil
-    end
-  RUBY
 
   def test_the_draft_lists_every_firmware_pull_request_since_the_last_release_in_every_language
     Dir.mktmpdir do |root|
@@ -96,22 +78,13 @@ class ReleaseDraftTest < Minitest::Test
   end
 
   private
-    Run = Struct.new(:success, :output, :calls) do
-      def creates = calls.select { |call| call.first(2) == %w[release create] }
-      def generated = calls.select { |call| call.first(2) == [ "api", "repos/fcatuhe/skyblip/releases/generate-notes" ] }
-    end
-
     def draft(root, tags:, generated: GENERATED, tag: "v0.9.0", build: "0.9.0+4200")
       files, state = %w[release gh].map { |name| File.join(root, name).tap { |dir| FileUtils.mkdir_p(dir) } }
       %w[skyblip-go-0.9.0.signed.bin SHA256SUMS].each { |file| File.write(File.join(files, file), file) }
-      File.write(File.join(state, "tags"), tags.map { |tag| "#{tag}\n" }.join)
-      File.write(File.join(state, "calls"), "")
-      File.write(File.join(state, "gh"), FAKE_GH.sub('#{RbConfig.ruby}', RbConfig.ruby))
-      File.chmod(0o755, File.join(state, "gh"))
+      install_fake_gh(state, tags:)
 
       env = { "PATH" => "#{state}:#{ENV.fetch("PATH")}", "HOME" => ENV.fetch("HOME"), "FAKE_GH_STATE" => state, "GITHUB_REF_NAME" => tag,
               "GH_REPO" => "fcatuhe/skyblip", "RELEASE_BUILD" => build, "FAKE_GH_GENERATED" => generated, "FAKE_GH_FILES" => JSON.generate(PULL_REQUEST_FILES) }
-      output, status = Open3.capture2e(env, RbConfig.ruby, "--disable-gems", File.join(ROOT, "scripts/release_draft.rb"), files, unsetenv_others: true)
-      Run.new(status.success?, output, File.readlines(File.join(state, "calls")).map { |line| JSON.parse(line) })
+      run_release_script(state, "scripts/release_draft.rb", files, env:)
     end
 end
