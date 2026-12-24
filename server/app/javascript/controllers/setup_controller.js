@@ -597,7 +597,8 @@ export default class extends Controller {
     this.retryTarget.hidden = !failure || RECONNECT.has(failure.key)
     this.reconnectTarget.hidden = !RECONNECT.has(failure?.key)
     const waiting = this.#awaiting()
-    const canSwitchUsb = Boolean(failure) && unit.transport !== "usb" && hasUsbLink() && (waiting ? this.#imageHasUsb(waiting) : Boolean(unit.state?.identity?.usbLink))
+    const unitMayHaveUsb = unit.state?.identity ? Boolean(unit.state.identity.usbLink) : unit.state?.identityRefused !== "unknown_command"
+    const canSwitchUsb = Boolean(failure) && unit.transport !== "usb" && hasUsbLink() && (waiting ? this.#imageHasUsb(waiting) : unitMayHaveUsb)
     this.useUsbTarget.hidden = !canSwitchUsb || !this.activationHandoffTarget.hidden
     this.usePhoneTarget.hidden = failure?.key !== "small_mtu" || this.mtuRetry !== unit || !this.activationHandoffTarget.hidden
     const shownFailure = failure?.key === "small_mtu" && canSwitchUsb ? { ...failure, key: "small_mtu_usb" } : failure

@@ -1018,4 +1018,20 @@ test('Fleet records usbLink from identity rather than inferring it from build nu
   await settled(fleet, () => unit2.linked && unit2.state?.identity);
   assert.equal(unit2.record.usbLink, true);
   unit2.disconnect();
+
+  const narrow = new FakeSkyblip({ name: 'skyBlip Go 00012C', address: 0x00012c, running: '0.8.5.3828', usbLink: true, mtu: 23 });
+  const radio3 = airwaves(narrow);
+  Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio3 }, configurable: true, writable: true });
+  const unit3 = await fleet.connectNew();
+  await settled(fleet, () => unit3.state?.identityRefused === 'small_mtu');
+  assert.equal(unit3.record.usbLink, null);
+  unit3.disconnect();
+
+  const ancient = new FakeSkyblip({ name: 'skyBlip Go 00012D', address: 0x00012d, running: '0.1.0.12', identity: false });
+  const radio4 = airwaves(ancient);
+  Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio4 }, configurable: true, writable: true });
+  const unit4 = await fleet.connectNew();
+  await settled(fleet, () => unit4.state?.identityRefused === 'unknown_command');
+  assert.equal(unit4.record.usbLink, false);
+  unit4.disconnect();
 });

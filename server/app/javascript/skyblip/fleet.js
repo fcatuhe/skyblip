@@ -107,7 +107,7 @@ function recordOf(slug, state, before = {}, betas = []) {
   const track = trackOf(state, betas) ?? before.track ?? null;
   const usbLink = state.transport === 'usb' ? true
     : state.identity ? Boolean(state.identity.usbLink)
-    : state.identityRefused ? false
+    : state.identityRefused === 'unknown_command' ? false
     : before.usbLink ?? null;
   return {
     slug,
