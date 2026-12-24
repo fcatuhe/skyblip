@@ -113,7 +113,7 @@ class TEchoPlus {
     zephyr::FlashRegion& log_flash() { return log_flash_; }
     zephyr::FlashRegion& imu_flash() { return imu_flash_; }
     zephyr::Annunciator& annunciator() { return annunciator_; }
-    zephyr::Indicator& indicator() { return indicator_; }
+    zephyr::PwmIndicator& indicator() { return indicator_; }
     zephyr::Dfu& dfu() { return dfu_; }
     zephyr::Pps& pps() { return pps_; }
     zephyr::Identity& identity() { return identity_; }
@@ -193,6 +193,9 @@ class TEchoPlus {
     struct gpio_dt_spec pad_ = GPIO_DT_SPEC_GET(DT_ALIAS(pad), gpios);
     struct gpio_callback button_edges_{};
     struct gpio_callback pad_edges_{};
+    struct pwm_dt_spec led_green_pwm_ = PWM_DT_SPEC_GET(DT_ALIAS(led_green_pwm));
+    struct pwm_dt_spec led_red_pwm_ = PWM_DT_SPEC_GET(DT_ALIAS(led_red_pwm));
+    struct pwm_dt_spec led_blue_pwm_ = PWM_DT_SPEC_GET(DT_ALIAS(led_blue_pwm));
     struct gpio_dt_spec led_green_ = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led_green), gpios, {0});
     struct gpio_dt_spec led_red_ = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led_red), gpios, {0});
     struct gpio_dt_spec led_blue_ = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led_blue), gpios, {0});
@@ -211,7 +214,18 @@ class TEchoPlus {
     parts::Bme280 bme280_{sensor_i2c_};
     PinMotor motor_{haptic_enable_};
     Annunciator annunciator_{buzzer_, motor_};
-    Indicator indicator_{led_green_, led_red_, led_blue_};
+    static_assert(DT_REG_ADDR(DT_PWMS_CTLR(DT_ALIAS(led_green_pwm))) ==
+                      DT_REG_ADDR(DT_PWMS_CTLR(DT_ALIAS(led_red_pwm))) &&
+                  DT_REG_ADDR(DT_PWMS_CTLR(DT_ALIAS(led_green_pwm))) ==
+                      DT_REG_ADDR(DT_PWMS_CTLR(DT_ALIAS(led_blue_pwm))));
+    PwmIndicator indicator_{led_green_pwm_,
+                            led_red_pwm_,
+                            led_blue_pwm_,
+                            led_green_,
+                            led_red_,
+                            led_blue_,
+                            DT_REG_ADDR(DT_PWMS_CTLR(DT_ALIAS(led_green_pwm))),
+                            DT_IRQN(DT_PWMS_CTLR(DT_ALIAS(led_green_pwm)))};
     KeyValueStore key_value_{};
     FlashRegion log_flash_{PARTITION_ID(log_partition)};
     FlashRegion imu_flash_{PARTITION_ID(imu_image_partition)};

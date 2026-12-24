@@ -294,3 +294,31 @@ TEST_CASE("product: an urgent target takes the lamp off the wink" * doctest::tes
     run(6000, 8000);
     CHECK(lamp.shows() - shows >= 10);
 }
+
+TEST_CASE(
+    "product: the front light dims the status lamp to its own duty, and returns it to full when "
+    "off") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    CHECK(lamp_of(rig).duty_permille() == ports::Indicator::kFullPermille);
+
+    const struct {
+        ports::Backlight level;
+        uint16_t lamp_permille;
+    } steps[] = {
+        {ports::Backlight::Low, parts::Ssd1681::kBacklightLowPermille},
+        {ports::Backlight::Medium, parts::Ssd1681::kBacklightMediumPermille},
+        {ports::Backlight::High, parts::Ssd1681::kBacklightHighPermille},
+        {ports::Backlight::Off, ports::Indicator::kFullPermille},
+    };
+    for (const auto& step : steps) {
+        rig.product.screen().set_backlight(step.level);
+        CHECK(lamp_of(rig).duty_permille() == step.lamp_permille);
+    }
+
+    rig.product.screen().set_backlight(ports::Backlight::Low);
+    rig.product.shutdown().request(power::ShutdownReason::LongPress, rig.now_ms);
+    rig.run(rig.now_ms, rig.now_ms + power::kParkSettleMs + 2000, 10);
+    CHECK(lamp_of(rig).parked());
+    CHECK_FALSE(lamp_of(rig).lit());
+}
