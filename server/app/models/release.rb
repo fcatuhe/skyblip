@@ -17,6 +17,7 @@ class Release
   DOWNLOAD_HOSTS = %w[github.com release-assets.githubusercontent.com objects.githubusercontent.com].freeze
   MAX_BYTES = 32 * 1024 * 1024
   BUILD = /\d+\.\d+\.\d+\+\d+/
+  USB_LINK_SINCE = [ 0, 8, 5, 3797 ].freeze
   BETA_TAG = /\Av\d+\.\d+\.\d+-beta\.\d+\z/
   KEYS = { "development" => "212602F2", "production" => "88A4BEF5" }.freeze
   RELEASES_CACHE_KEY = "github/releases".freeze
@@ -206,6 +207,13 @@ class Release
 
   def version = development? ? build : tag.delete_prefix("v")
   def build = name[BUILD]
+
+  def usb_link?
+    match = /\A(\d+)\.(\d+)\.(\d+)(?:[.+](\d+))?/.match(version.to_s)
+    return false unless match
+    parts = [ match[1].to_i, match[2].to_i, match[3].to_i, match[4].to_i ]
+    (parts <=> USB_LINK_SINCE) >= 0
+  end
 
   def development? = tag.start_with?("dev-")
   def main_development? = /\Adev-\d+\z/.match?(tag)

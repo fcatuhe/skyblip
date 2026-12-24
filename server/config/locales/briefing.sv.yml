@@ -28,12 +28,14 @@ sv:
       first_title: Din skyBlip
       first_hint: "Ny enhet? Konfigurera den via USB. Kör den redan skyBlip? Slå på den och anslut."
       connect_new: Anslut en enhet
+      use_usb: "Anslut med USB-kabel"
       connect_usb: Anslut via USB
       set_up: Konfigurera en enhet
       no_bluetooth: "Den här webbläsaren kan inte ansluta till Bluetooth-enheter. Chrome och Edge stöder Bluetooth på Android, Windows, macOS och Linux."
       copy_link: Kopiera länken
       copied: Kopierad
     bluetooth_check:
+      collapsed_summary: "Vill du ansluta via Bluetooth i stället?"
       title: Slå på Bluetooth i den här webbläsaren
       hint: "Briefing når dina enheter via Bluetooth för att ansluta, konfigurera och uppdatera dem. Varje rad visar Klar när den fungerar."
       ok: Klar
@@ -54,6 +56,8 @@ sv:
       menu: Koppla från eller glöm
       connect: Anslut
       connect_usb: Anslut via USB
+      old_usb_firmware: "Den här mjukvaran saknar USB-anslutning. Uppdatera den via USB i konfigurationen eller slå på Bluetooth."
+      update_over_usb: "Uppdatera via USB"
       reconnect: Återanslut
       disconnect: Koppla från
       forget: Glöm den här enheten
@@ -351,6 +355,9 @@ sv:
       verify_written: "USB-steget är klart. Anslut till %{name} via Bluetooth för att verifiera firmwaren."
       verify_written_usb: "USB-steget är klart. Anslut till %{name} via USB för att verifiera firmwaren."
       verify_trusted: "USB-steget är klart. Anslut till %{name} för att verifiera firmwaren. Om förtroendeposten gick igenom behöver du inte trycka på knappen för att aktivera."
+      connect_after_flag: "Eller slå på Web Bluetooth med stegen på den här sidan. När Chrome har startat om öppnar du Dina enheter och ansluter därifrån."
+      connect_after_adapter: "Eller slå på Bluetooth med stegen på den här sidan, så visas %{action} här."
+      verify_no_bluetooth: "Den här datorn kan inte nå %{name} via Bluetooth. Verifiera firmwaren och slutför konfigureringen på din telefon."
       resumed: "skyBlip är installerat på %{name}. Anslut den från den här telefonen för att slutföra konfigureringen."
       resumed_usb: "skyBlip är installerat på %{name}. Anslut den via USB för att slutföra konfigureringen."
       resumed_no_bluetooth: "skyBlip är installerat på %{name}, men den här webbläsaren kan inte ansluta via Bluetooth. Öppna den här sidan i Chrome på en Android-telefon, eller på en dator med Bluetooth."
@@ -374,6 +381,7 @@ sv:
       verify: "Anslut för att verifiera"
       choose_in_list: "Välj %{name} i listan."
       choose_usb_in_list: "Låt kabeln sitta i och välj skyBlip-porten i listan."
+      usb_restarting: "Enheten startar om. Klicka på Anslut och välj den när den dyker upp."
       activating: "Aktiverar %{name}."
       confirm_activation: Tryck på Gos knapp för att aktivera den.
       the_device: enheten
@@ -398,7 +406,7 @@ sv:
       open: "Öppna %{name}"
       images_unavailable: skyBlip-avbildningarna laddades inte. Kontrollera anslutningen och ladda om sidan.
     setup_notices:
-      port_closed: "Inget i listan? Slå på enheten och prova en annan kabel: många USB-C-kablar kan bara ladda. En enhet som redan kör skyBlip visar ingen USB-port: anslut den via Bluetooth."
+      port_closed: "Inget i listan? Slå på enheten och prova en annan kabel: många USB-C-kablar laddar bara. En enhet med äldre skyBlip-mjukvara ansluter via Bluetooth."
       port_failed: "USB-porten kunde inte öppnas:"
       port_busy: "Ett annat program använder enheten. Stäng det och klicka sedan på Installera igen."
       port_busy_linux: "Ett annat program använder enheten, eller så låter Linux inte webbläsaren öppna den. Stäng eventuella program som använder den. Om inget gör det, kör sudo usermod -aG dialout $USER i en terminal (gruppen heter uucp på Arch Linux), logga ut och in igen och klicka sedan på Installera igen."
@@ -568,15 +576,22 @@ sv:
       no_bluetooth: Den här webbläsaren stöder inte Web Bluetooth. Använd Chrome eller Edge på Android eller en dator.
       not_skyblip: Den här enheten har ingen skyBlip-uppdateringstjänst. Det är inte en skyBlip.
       link_lost: Anslutningen bröts. Flytta enheten närmare och återanslut.
+      usb_link_lost: "USB-kabeln drogs ur. Sätt tillbaka den och anslut igen."
       upload_lost: Anslutningen bröts under överföringen. Flytta enheten närmare och återanslut. Överföringen fortsätter där den avbröts.
+      usb_upload_lost: "USB-kabeln drogs ur under överföringen. Sätt tillbaka den för att fortsätta."
       unreachable: Enheten svarade inte. Kontrollera att den är påslagen, i närheten och inte ansluten någon annanstans eller parkopplad i Bluetooth-inställningarna, och anslut igen.
       usb_unreachable: USB-porten kunde inte öppnas. Kontrollera att kabeln är ansluten och att inget annat program använder enheten, och anslut igen.
       usb_unreachable_linux: "USB-porten kunde inte öppnas. Stäng eventuella program som använder enheten. Om inget gör det, kör sudo usermod -aG dialout $USER i en terminal (gruppen heter uucp på Arch Linux), logga ut och in igen och anslut igen."
+      not_listed: "Saknas i listan? Kontrollera att enheten är på och nära, eller konfigurera den."
+      not_listed_usb: "Inget i listan? Kontrollera kabeln och att enheten kör nyare skyBlip-mjukvara."
+      not_listed_phone: "Saknas i listan? Kontrollera att enheten är på och nära. En ny enhet konfigureras från en dator."
+      wrong_device: "Anslöt %{picked} i stället för %{expected}. Anslut %{expected} igen."
       not_back: Enheten kom inte tillbaka efter omstarten. Anslut den igen.
       timeout: Enheten slutade svara. Återanslut och försök igen.
       no_params: Enheten rapporterade inte hur mycket data den kan ta emot åt gången. Återanslut.
       claimed: En annan app styr den här enhetens inställningar. Stäng den appen och återanslut sedan.
       small_mtu: Den här telefonen eller webbläsaren använder det minsta Bluetooth-paketet. Det är för litet för svaret. Återanslut. Om det händer igen, uppdatera webbläsaren eller använd en annan telefon eller en dator.
+      small_mtu_usb: "Den här webbläsaren använder minsta Bluetooth-paketet. Anslut med en USB-kabel eller prova en annan telefon eller dator."
       in_flight: Enheten är i luften. Installera när den har landat.
       low_power: Batterinivån är för låg för att installera. Ladda den först.
       expired: Ingen tryckte inom trettio sekunder. Försök igen.
@@ -658,12 +673,16 @@ sv:
       no_bluetooth: Den här webbläsaren stöder inte Web Bluetooth. Använd Chrome eller Edge på Android eller en dator.
       not_skyblip: Den enheten har ingen skyBlip-inställningstjänst. Det är inte en skyBlip.
       link_lost: Anslutningen bröts. Flytta enheten närmare och återanslut. Aktivera igen.
+      usb_link_lost: "USB-kabeln drogs ur. Sätt tillbaka den, anslut igen och aktivera på nytt."
+      not_a_go: "%{name} är en Bravo och behöver inte aktiveras."
+      already_activated: "%{name} är redan aktiverad."
       failed: "Något misslyckades:"
       refused: "Enheten avvisade:"
       keyless: Enheten kunde inte läsa eller skapa sin egen nyckel. Starta om den och aktivera igen.
       no_session: Enheten har inte längre numret som användes för att starta den här aktiveringen. Aktivera igen.
       bad_signature: Enheten kände inte igen det som skyblip.eu signerade. Aktivera igen. Om det händer två gånger, berätta vilken firmware den kör.
       small_mtu: "Bluetooth-länken kan inte bära de data som krävs för aktivering. Återanslut en gång. Om det händer igen, fortsätt på en Android-telefon eller prova en annan dator."
+      small_mtu_usb: "Bluetooth-länken räcker inte för aktivering. Anslut med en USB-kabel eller fortsätt på en Android-telefon."
       in_flight: Den här enheten är redan aktiverad. Den är i luften. Aktivera den igen när den har landat.
       low_power: Batterinivån är för låg för att spara serienumret. Ladda den och aktivera sedan.
       flash: Enheten kunde inte spara serienumret. Aktivera igen. Om det händer igen, hör av dig till oss.

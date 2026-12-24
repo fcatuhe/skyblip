@@ -875,3 +875,126 @@ test('takeOver retries USB relearn when the firmware holds the BLE claim briefly
 
   usbUnit.disconnect();
 });
+
+test('plugging in a permitted USB cable during an active activation defers takeover until activation finishes', async () => {
+  const { Activator } = await import('#skyblip/activation');
+  const go = new FakeSkyblip({ name: 'activate 3F2A skyBlip', address: null, bluetoothTag: 0x3f2a, bufSize: 2475 });
+  const radio = airwaves(go);
+  const goPort = go.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => goPort,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio, serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: storage() });
+  fleet.watchSerial();
+  const unit = await fleet.connectNew({ activation: true });
+  await settled(fleet, () => unit.linked && unit.state?.settings);
+
+  let releaseChallenge;
+  const server = {
+    challenge: () => new Promise(resolve => { releaseChallenge = resolve; }),
+    register: async () => ({ serial: 3, signature: '00'.repeat(64) }),
+  };
+  const answer = go.answer.bind(go);
+  go.answer = (frame, transport) => {
+    if (frame.command === 'challenge') return go.reply({ command: 'challenge', nonce: new Uint8Array(16), server_key_id: new Uint8Array(4) }, { transport });
+    return answer(frame, transport);
+  };
+  const activator = unit.activator(({ device, onChange }) => new Activator({ server, device, onChange }));
+  await activator.connect();
+  await settled(fleet, () => activator.state.phase === 'ready' && activator.state.read);
+  activator.activate();
+  await settled(fleet, () => unit.activating);
+
+  serial.ports.push(goPort);
+  serial.dispatchEvent(Object.assign(new Event('connect'), { port: goPort }));
+  await new Promise(resolve => setTimeout(resolve, 25));
+  assert.equal(go.ble.connected, true);
+  assert.equal(go.usb.connected, false);
+  assert.equal(unit.transport, 'ble');
+
+  releaseChallenge?.({ server_nonce: '00'.repeat(16), signature: '00'.repeat(64) });
+  unit.disconnect();
+});
+
+test('a unit left in recovering does not block later USB plug-ins', async () => {
+  const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, bufSize: 2475 });
+  const bravo = new FakeSkyblip({ name: 'skyBlip Bravo 4B21', product: 'bravo', address: null, bluetoothTag: 0x4b21, bufSize: 2475 });
+  const radio = airwaves(go);
+  const bravoPort = bravo.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => bravoPort,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio, serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: storage() });
+  fleet.watchSerial();
+  const goUnit = await fleet.connectNew();
+  await settled(fleet, () => goUnit.linked && goUnit.state?.running);
+
+  goUnit.updater.recover();
+  await settled(fleet, () => goUnit.state.phase === 'confirming');
+  go.press();
+  await settled(fleet, () => goUnit.state.phase === 'recovering');
+
+  serial.ports.push(bravoPort);
+  serial.dispatchEvent(Object.assign(new Event('connect'), { port: bravoPort }));
+  await settled(fleet, () => fleet.unit('bravo-4b21')?.linked);
+  const bravoUnit = fleet.unit('bravo-4b21');
+  assert.equal(bravoUnit.transport, 'usb');
+  assert.equal(bravo.usb.connected, true);
+
+  bravoUnit.disconnect();
+});
+
+test('unplugging USB after a Bluetooth-to-USB takeover returns to the earlier Bluetooth link', async () => {
+  const go = new FakeSkyblip({ name: 'skyBlip Go 00012A', address: 0x00012a, stored: { aircraft_type: 3, callsign: 'F-BACK' }, bufSize: 2475 });
+  const radio = airwaves(go);
+  const goPort = go.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [goPort],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => goPort,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { bluetooth: radio, serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: storage(), returnEveryMs: 5 });
+  const unit = await fleet.connectNew();
+  await settled(fleet, () => unit.linked && unit.state?.settings);
+  assert.equal(unit.transport, 'ble');
+
+  await fleet.connectNewUsb({ port: goPort });
+  assert.equal(unit.transport, 'usb');
+  assert.equal(go.ble.connected, false);
+  assert.equal(go.usb.connected, true);
+
+  goPort.unplug();
+  await settled(fleet, () => unit.linked && unit.transport === 'ble' && unit.state?.settings);
+  assert.equal(go.ble.connected, true);
+  assert.equal(go.usb.connected, false);
+  assert.equal(unit.state.settings.callsign, 'F-BACK');
+
+  unit.disconnect();
+});
+
+test('Fleet.connect returns null when the browser chooser is closed', async () => {
+  const shelf = storage();
+  shelf.setItem('skyblip.devices.v1', JSON.stringify([{ slug: 'go-00012a', name: 'skyBlip Go 00012A' }]));
+  Object.defineProperty(globalThis, 'navigator', {
+    value: {
+      bluetooth: { requestDevice: async () => { throw new DOMException('User cancelled', 'NotFoundError'); } },
+      userActivation: { isActive: true },
+    },
+    configurable: true,
+    writable: true,
+  });
+
+  const fleet = new Fleet({ storage: shelf });
+  const result = await fleet.connect('go-00012a');
+  assert.equal(result, null);
+});

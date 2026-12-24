@@ -44,12 +44,12 @@
     </template>
     <div class="fleet-actions<%= " app-actions" if variant == "home" %>">
       <%= link_to t("briefing.devices.set_up"), briefing_setup_path, class: "button-app fleet-set-up", data: { fleet_target: "setUp" }, hidden: true %>
-      <button type="button" class="button-app fleet-connect-usb" data-fleet-target="connectNewUsb" data-action="fleet#connectNew" data-fleet-via-param="usb" hidden>
-        <%= t("briefing.devices.connect_usb") %>
-      </button>
       <button type="button" class="button-app fleet-connect-new" data-fleet-target="connectNew" data-action="fleet#connectNew" aria-label="<%= t("briefing.devices.connect_new") %>">
         <span class="fleet-connect-new-plus" aria-hidden="true">+</span>
         <span class="fleet-connect-new-label"><%= t("briefing.devices.connect_new") %></span>
+      </button>
+      <button type="button" class="button-app button-app--text fleet-connect-usb" data-fleet-target="connectNewUsb" data-action="fleet#connectNew" data-fleet-via-param="usb" hidden>
+        <%= t("briefing.devices.use_usb") %>
       </button>
     </div>
   </div>

@@ -142,7 +142,7 @@
 
   @media (max-width: 59.99rem) {
     .fleet--home .fleet-actions { column-gap: var(--space-inline-s); }
-    .fleet--home .fleet-actions > .button-app { flex: 1 1 0; min-inline-size: max-content; padding-inline: var(--space-inline-xs); }
+    .fleet--home .fleet-actions > .button-app:not(.button-app--text) { flex: 1 1 0; min-inline-size: max-content; padding-inline: var(--space-inline-xs); }
 
     .fleet--rail .fleet-strip {
       display: flex;

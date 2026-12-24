@@ -211,6 +211,14 @@ class ReleaseTest < ActiveSupport::TestCase
     assert_equal [ [ "ui: draw traffic" ], [ "The alarm warbles." ] ], changelog.map { |_, changes| changes.map(&:text) }
   end
 
+  test "usb_link? is false through v0.8.5 and true from dev-3797 and v0.8.6 onward" do
+    assert_not release("v0.8.5").usb_link?
+    assert_not release("dev-3795", name: "skyBlip dev 0.8.5+3795", prerelease: true).usb_link?
+    assert release("dev-3797", name: "skyBlip dev 0.8.5+3797", prerelease: true).usb_link?
+    assert release("v0.8.6").usb_link?
+    assert release("v0.9.0-beta.1", prerelease: true).usb_link?
+  end
+
   private
     def release(tag, name: "skyBlip", prerelease: false, committed_at: "2026-10-17T00:00:00Z", published_at: committed_at, assets: [], body: nil)
       Release.new("tag_name" => tag, "name" => name, "prerelease" => prerelease, "created_at" => committed_at, "published_at" => published_at,

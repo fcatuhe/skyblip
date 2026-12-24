@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { Activator, httpServer } from "#skyblip/activation"
 import { bluetoothReadiness, hasUsbLink, installedNames, joinFleet } from "#skyblip/fleet"
+import { supportsUsbLink } from "#skyblip/image"
 import { DRIVE_NAMES, Installer } from "#skyblip/installer"
 import { sharedJournal } from "#skyblip/journal"
 import { browserSupport, onDesktopLinux } from "#skyblip/readiness"
@@ -21,14 +22,14 @@ const INSTALLED_KEY = "skyblip.setup.installed.v1"
 const SETUP_NOTICES = ["setup_notices", "notices"]
 const ACTIVATING = { asking: "words.asking_server", registering: "words.registering", unlocking: "words.registering" }
 const PRODUCT_WORDS = { go: "Go", bravo: "Bravo" }
-const RECONNECT = new Set(["cancelled", "refused_on_device", "claimed"])
+const RECONNECT = new Set(["cancelled", "refused_on_device", "claimed", "usb_link_lost"])
 const AUTO_RETRY = new Set(["link_lost", "failed"])
 const RETRY_DELAY_MS = globalThis.__skyblipTestTimings?.retryDelayMs ?? 400
 const FIELDS = { go: ["aircraft_type", "callsign", "aircraft_address"], tango: ["aircraft_type", "callsign", "aircraft_address"], bravo: ["aircraft_address"] }
 
 export default class extends Controller {
   static targets = ["steps", "panel", "install", "driveText", "byHand", "chooseDrive", "writingText", "connectText", "connect", "connectUsb", "connectHint",
-                    "finishText", "pressBravo", "retry", "reconnect", "aircraftText", "aircraftFields", "transponder", "transponderSummary", "save", "editNow", "later",
+                    "finishText", "pressBravo", "retry", "reconnect", "useUsb", "aircraftText", "aircraftFields", "transponder", "transponderSummary", "save", "editNow", "later",
                     "doneText", "open", "setUpPartner", "guides", "unsupportedText", "message", "messageText", "connectRunning", "noDevice", "downgradedBootloader", "installers",
                     "linux", "bluetoothFirst", "phoneAhead", "handoff", "handoffCode", "handoffText", "another", "copyLink", "byHandLink", "usePhone", "activationHandoff", "activationCode"]
   static values = { devices: String, setup: String, partner: String, channel: String, challenges: String, registrations: String, installed: String, tag: String, handoff: String, build: String }
@@ -37,6 +38,7 @@ export default class extends Controller {
   connect() {
     this.session = joinFleet(() => this.#render())
     this.fleet = this.session.fleet
+    this.fleet.watchSerial()
     this.installer = new Installer({
       onChange: state => this.#installerChanged(state),
       serial: navigator.serial,
@@ -46,6 +48,7 @@ export default class extends Controller {
       journal: sharedJournal(),
     })
     this.resumed = this.#handedOver() ?? this.#recalled()
+    this.linkedBeforeSlugs = new Set(this.resumed?.beforeSlugs ?? [])
     if (this.resumed) sharedJournal().record("installer.resumed", { product: this.resumed.product, from: this.resumed.from })
     this.#render()
   }
@@ -82,17 +85,27 @@ export default class extends Controller {
     this.failure = null
     this.autoRetried = false
     this.connectingInstalled = true
-    const waiting = this.#awaiting()
-    const button = via === "usb" ? this.connectUsbTarget : this.connectTarget
+    const waiting = this.#awaiting() ?? { product: this.unit?.product ?? null, tag: this.unit?.tag ?? null, build: null }
+    const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink() && this.#imageHasUsb(waiting))
+    const button = via === "usb" ? (this.onboarding ? this.useUsbTarget : this.connectUsbTarget) : this.connectTarget
     button.disabled = true
     try {
-      const unit = via === "usb"
+      const unit = useUsb
         ? await this.fleet.connectNewUsb({ filter: "installed" })
         : await this.fleet.connectNew(installedNames(waiting.product, waiting.tag))
-      if (!unit) this.#notListed()
-      else if (!unit.linked || unit.state?.notice?.key === "claimed") this.#connectFailed(this.#unreached(unit), unit.slug)
-      else if (this.#verified(unit, waiting)) this.#onboard(unit)
+      if (!unit) {
+        this.bleFailed = !useUsb
+        this.#notListed()
+      } else if (!unit.linked || unit.state?.notice?.key === "claimed") {
+        this.bleFailed = !useUsb
+        this.#connectFailed(this.#unreached(unit), unit.slug)
+      } else if (this.#verified(unit, waiting)) {
+        this.bleFailed = false
+        this.onboarding = null
+        this.#onboard(unit)
+      }
     } catch (error) {
+      this.bleFailed = !useUsb
       this.#connectFailed({ key: "failed", detail: error.message })
     } finally {
       this.connectingInstalled = false
@@ -356,9 +369,21 @@ export default class extends Controller {
 
   #start(state) {
     const { ready, checks } = bluetoothReadiness()
-    const usb = hasUsbLink()
+    const usb = hasUsbLink() && this.#selectedImagesHaveUsb()
     this.installTarget.disabled = (state.phase !== "idle" && state.phase !== "running_skyblip") || Boolean(this.connectingPicked)
     this.phoneAheadTarget.hidden = ready || usb || checks.flag === "missing"
+  }
+
+  #selectedImagesHaveUsb() {
+    const selected = [...this.installersTarget.querySelectorAll("[data-installer] select")].map(select => select.selectedOptions[0]).filter(Boolean)
+    return selected.length === 0 || selected.every(option => option.dataset.usbLink === "true")
+  }
+
+  #imageHasUsb(waiting) {
+    if (!waiting) return false
+    if (waiting.build) return supportsUsbLink(waiting.build)
+    if (typeof waiting.usbLink === "boolean") return waiting.usbLink
+    return true
   }
 
   #elsewhere(support) {
@@ -395,30 +420,39 @@ export default class extends Controller {
   #connectPanel(waiting) {
     const name = this.#name(waiting)
     const { ready, checks } = bluetoothReadiness()
-    const usb = hasUsbLink()
-    if (!ready && !usb) return this.#show("unsupported", { text: say("setup.resumed_no_bluetooth", { name }), copy: true })
+    const imageHasUsb = this.#imageHasUsb(waiting)
+    const usb = hasUsbLink() && imageHasUsb
+    if (!ready && !hasUsbLink()) return this.#show("unsupported", { text: say("setup.resumed_no_bluetooth", { name }), copy: true })
+    if (usb && this.#takeLinkedUsb(waiting)) return
     if (usb && !this.triedAutoUsb && !this.failure) this.#tryAutoUsb(waiting)
     const code = tagText(waiting.tag) ?? "…"
     const listed = waiting.product === "go" ? `activate ${code} skyBlip` : `skyBlip Bravo ${code}`
-    this.connectUsbTarget.hidden = !usb
-    this.connectUsbTarget.textContent = say("setup.connect_usb")
-    this.connectTarget.hidden = !ready
-    this.connectTarget.classList.toggle("button-app--quiet", usb)
-    this.connectTarget.textContent = usb ? say("setup.connect_bluetooth") : say(waiting.build ? "setup.verify" : "setup.connect")
+    const canConnect = ready || usb
+    const promoteUsb = Boolean(this.bleFailed || this.failure)
+    this.connectTarget.hidden = !canConnect
+    this.connectTarget.textContent = say(waiting.build ? "setup.verify" : "setup.connect")
+    this.connectUsbTarget.hidden = !(ready && usb)
+    this.connectUsbTarget.classList.toggle("button-app--text", !promoteUsb)
+    this.connectUsbTarget.classList.toggle("button-app--quiet", promoteUsb)
     const notListed = this.failure?.key === "not_listed"
     this.anotherTarget.hidden = browserSupport() !== "usb" || (waiting.from !== "tab" && this.failure?.key !== "not_verified" && !notListed)
     this.anotherTarget.textContent = say(notListed ? "setup.install_again" : "setup.another")
-    const showHandoff = !ready && Boolean(this.failure)
+    const showHandoff = !ready && (!usb || Boolean(this.failure))
     this.handoffTarget.hidden = !showHandoff
-    if (usb) {
+    if (showHandoff) {
+      this.handoffCodeTarget.src = this.#handoffCode(waiting)
+      this.handoffTextTarget.textContent = say("setup.handoff.scan", { name: listed })
+      this.#handOff(waiting, checks.flag === "missing" ? "flag" : checks.adapter === "missing" ? "adapter" : "browser")
+    }
+    if (!ready && usb) {
       const message = waiting.build ? (waiting.trusted ? "setup.verify_trusted" : "setup.verify_written_usb") : "setup.resumed_usb"
       this.connectTextTarget.textContent = say(message, { name })
-      this.connectHintTarget.textContent = say("setup.choose_usb_in_list")
-      if (showHandoff) {
-        this.handoffCodeTarget.src = this.#handoffCode(waiting)
-        this.handoffTextTarget.textContent = say("setup.handoff.scan", { name: listed })
-        this.#handOff(waiting, checks.flag === "missing" ? "flag" : checks.adapter === "missing" ? "adapter" : "browser")
-      }
+      this.connectHintTarget.textContent = say("setup.usb_restarting")
+    } else if (!ready && !usb) {
+      this.connectTextTarget.textContent = say("setup.verify_no_bluetooth", { name })
+      const action = say(waiting.build ? "setup.verify" : "setup.connect")
+      this.connectHintTarget.textContent = checks.flag === "missing" ? say("setup.connect_after_flag")
+        : checks.adapter === "missing" ? say("setup.connect_after_adapter", { action }) : ""
     } else {
       const message = waiting.build ? (waiting.trusted ? "setup.verify_trusted" : "setup.verify_written") : "setup.resumed"
       this.connectTextTarget.textContent = say(message, { name })
@@ -427,47 +461,62 @@ export default class extends Controller {
     this.#show("connect", { notice: this.failure })
   }
 
-  #matchesWaiting(unit, { product, tag }) {
+  #matchesInstalled(unit, { product, tag, build }) {
     if (product && unit.product !== product) return false
     if (tag !== null && tag !== undefined && unit.tag !== tag) return false
+    if (build) {
+      const { identity, image, running } = unit.state ?? {}
+      if ((running ?? identity?.version) !== build || image?.state !== "confirmed") return false
+    }
+    return true
+  }
+
+  #wasLinkedBefore(unit) {
+    return Boolean(this.linkedBeforeWrite?.has(unit) || this.linkedBeforeSlugs?.has(unit.slug))
+  }
+
+  #takeLinkedUsb(waiting) {
+    if (this.connectingInstalled || this.onboarding || this.left) return false
+    const linked = this.fleet.units.find(unit =>
+      unit.linked && unit.transport === "usb" && !unit.provisional && unit.state?.running &&
+      unit.slug !== this.partnerValue && !this.#wasLinkedBefore(unit) && this.#matchesInstalled(unit, waiting)
+    )
+    if (!linked) return false
+    this.failure = null
+    this.triedAutoUsb = true
+    if (this.#verified(linked, waiting)) this.#onboard(linked)
     return true
   }
 
   async #tryAutoUsb(waiting) {
     if (this.connectingInstalled || this.triedAutoUsb || this.onboarding || this.left) return
-    const linked = this.fleet.units.find(unit =>
-      unit.linked && unit.transport === "usb" && !unit.provisional && unit.state?.running &&
-      unit.slug !== this.partnerValue && !this.linkedBeforeWrite?.has(unit) && this.#matchesWaiting(unit, waiting)
-    )
-    if (linked) {
-      this.triedAutoUsb = true
-      if (this.#verified(linked, waiting)) this.#onboard(linked)
-      return this.#render()
-    }
     const handles = (await permittedUsbHandles()).filter(handle => !this.fleet.units.some(unit => unit.handle === handle && (unit.linked || unit.busy)))
     if (this.left || this.onboarding || this.triedAutoUsb || this.#awaiting() !== waiting) return
     if (handles.length === 0) return
     this.triedAutoUsb = true
-    this.connectUsbTarget.disabled = true
-    let lastFailure = null
+    this.connectTarget.disabled = true
+    let portBlocked = null
     try {
       for (const handle of handles) {
-        const unit = await this.fleet.connectNewUsb({ port: handle, filter: "installed" })
+        const unit = await this.fleet.connectNewUsb({ port: handle, filter: "installed", automatic: true })
         if (this.left || this.onboarding) return
         if (!unit) continue
-        if (!unit.linked || unit.state?.notice?.key === "claimed") {
-          lastFailure = { notice: this.#unreached(unit), slug: unit.slug }
+        if (!unit.linked) {
+          if (["usb_unreachable", "usb_unreachable_linux"].includes(unit.state?.notice?.key)) {
+            portBlocked = { notice: unit.state.notice, slug: unit.slug }
+          }
           continue
         }
-        if (unit.slug === this.partnerValue || this.linkedBeforeWrite?.has(unit) || !this.#matchesWaiting(unit, waiting)) continue
+        if (unit.state?.notice?.key === "claimed") continue
+        if (unit.slug === this.partnerValue || this.#wasLinkedBefore(unit) || !this.#matchesInstalled(unit, waiting)) continue
         if (this.#verified(unit, waiting)) return this.#onboard(unit)
         return
       }
-      if (lastFailure) this.#connectFailed(lastFailure.notice, lastFailure.slug)
+      if (portBlocked) this.#connectFailed(portBlocked.notice, portBlocked.slug)
     } catch (error) {
       if (!this.left) this.#connectFailed({ key: "failed", detail: error.message })
     } finally {
-      this.connectUsbTarget.disabled = false
+      this.connectTarget.disabled = false
       if (!this.left) this.#render()
     }
   }
@@ -498,9 +547,12 @@ export default class extends Controller {
     }
     if (state.phase === "written") {
       this.triedAutoUsb = false
+      this.bleFailed = false
       this.linkedBeforeWrite = new Set(this.fleet.units.filter(unit => unit.linked))
+      const beforeSlugs = [...this.linkedBeforeWrite].map(unit => unit.slug)
+      this.linkedBeforeSlugs = new Set(beforeSlugs)
       const { product, tag, trusted, build } = state
-      this.#storage()?.setItem(INSTALLED_KEY, JSON.stringify({ product, tag, trusted, build }))
+      this.#storage()?.setItem(INSTALLED_KEY, JSON.stringify({ product, tag, trusted, build, usbLink: supportsUsbLink(build), beforeSlugs }))
     }
     this.#render()
   }
@@ -536,6 +588,10 @@ export default class extends Controller {
     if (stage === "aircraft") return this.#aircraft()
     if (stage === "done") return this.#done()
     const unit = this.unit
+    if (stage === "activating" && failure && unit.linked && unit.transport === "usb" && failure.key === "usb_link_lost") {
+      this.onboarding = null
+      return this.#onboard(unit)
+    }
     const activator = unit.product === "go" ? this.#activator(unit) : null
     const confirming = activator?.state.phase === "confirming"
     this.finishTextTarget.textContent = stage === "pairing" ? this.#pairingText() : !activator ? "" : confirming ? say("setup.confirm_activation")
@@ -544,8 +600,12 @@ export default class extends Controller {
     this.pressBravoTarget.hidden = stage !== "pairing" || this.onboarding.step !== "press_bravo"
     this.retryTarget.hidden = !failure || RECONNECT.has(failure.key)
     this.reconnectTarget.hidden = !RECONNECT.has(failure?.key)
+    const waiting = this.#awaiting()
+    const canSwitchUsb = Boolean(failure) && unit.transport !== "usb" && hasUsbLink() && (waiting ? this.#imageHasUsb(waiting) : supportsUsbLink(unit.state?.running ?? unit.state?.identity?.version))
+    this.useUsbTarget.hidden = !canSwitchUsb || !this.activationHandoffTarget.hidden
     this.usePhoneTarget.hidden = failure?.key !== "small_mtu" || this.mtuRetry !== unit || !this.activationHandoffTarget.hidden
-    this.#show("finish", { notice: failure, scopes: ["activation_notices", "notices"] })
+    const shownFailure = failure?.key === "small_mtu" && canSwitchUsb ? { ...failure, key: "small_mtu_usb" } : failure
+    this.#show("finish", { notice: shownFailure, scopes: ["activation_notices", "notices"] })
   }
 
   #pairingText() {
@@ -595,7 +655,7 @@ export default class extends Controller {
   #saveNotice(target) {
     const notice = target?.state?.notice
     if (!this.saving || !notice || notice.key === "saved") return null
-    if (notice.key === "link_lost" && !target.linked) return { key: "save_dropped" }
+    if (["link_lost", "usb_link_lost"].includes(notice.key) && !target.linked) return { key: "save_dropped" }
     return notice.during === "set" ? notice : null
   }
 
@@ -643,7 +703,7 @@ export default class extends Controller {
   #linux() {
     const linux = onDesktopLinux(navigator)
     for (const each of this.linuxTargets) each.hidden = !linux
-    this.bluetoothFirstTarget.hidden = hasUsbLink() || bluetoothReadiness().checks.flag !== "missing"
+    this.bluetoothFirstTarget.hidden = (hasUsbLink() && this.#selectedImagesHaveUsb()) || bluetoothReadiness().checks.flag !== "missing"
   }
 
   #onThisSystem(notice) {

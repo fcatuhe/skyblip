@@ -20,8 +20,9 @@ export function sayCount(path, count) {
   return say(`${path}.${count === 1 ? "one" : "other"}`, { count })
 }
 
-export function sayNotice({ key, detail }, ...scopes) {
-  const text = scopes.map(scope => say(`${scope}.${key}`)).find(Boolean)
+export function sayNotice(notice, ...scopes) {
+  const { key, detail } = notice
+  const text = scopes.map(scope => say(`${scope}.${key}`, notice)).find(Boolean)
   if (text) return [text, detail].filter(Boolean).join(" ")
   return [say(`${scopes.at(-1)}.refused`), key, detail].filter(Boolean).join(" ")
 }

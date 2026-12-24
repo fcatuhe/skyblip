@@ -22,12 +22,11 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
       click_button "Choose the drive"
       assert_text "The USB step is done. Connect to Go 3F2A to verify the firmware."
-      assert_text "Keep the cable plugged in and choose the skyBlip port in the list."
-      assert_button "Connect over Bluetooth"
+      assert_text "Choose activate 3F2A skyBlip in the list."
       assert_selector ".setup-steps [aria-current=step]", text: "Connect"
       screen "13-go-installed-connect"
 
-      click_button "Connect over USB"
+      click_button "Connect to verify"
       assert_text "Name your aircraft. Other pilots see its callsign and type."
       assert_selector ".setup-steps [aria-current=step]", text: "Your aircraft"
       assert_no_selector ".glass-prompt:not([hidden])"
@@ -63,8 +62,8 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       screen "20-bravo-choose-drive"
 
       click_button "Choose the drive"
-      assert_text "Keep the cable plugged in and choose the skyBlip port in the list."
-      click_button "Connect over USB"
+      assert_text "Choose skyBlip Bravo 5C1D in the list."
+      click_button "Connect to verify"
       assert_text "In the aircraft, switch the transponder to ALT and open Briefing: it offers the address Bravo hears"
       assert_no_field "Callsign"
       screen "21-bravo-aircraft"
@@ -98,7 +97,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       click_button "Choose the drive again"
       assert_text "The USB step is done."
       screen "25-bravo-written"
-      click_button "Connect over USB"
+      click_button "Connect to verify"
       assert_text "Briefing could not confirm the new firmware."
       assert_no_button "Done"
       assert_equal 1, page.evaluate_script("fakeUsb.restarts")
@@ -106,7 +105,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       screen "26-bravo-not-verified"
 
       page.execute_script("#{unit("skyBlip Bravo 5C1D")}.running = fakeUsb.build")
-      click_button "Connect over USB"
+      click_button "Connect to verify"
       assert_text "In the aircraft, switch the transponder to ALT"
       click_button "Done"
       assert_text "Bravo 5C1D is ready."
@@ -126,9 +125,9 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       assert_no_button "Install again"
       assert_no_button "Install another device"
 
-      click_button "Connect over USB"
+      click_button "Connect to verify"
       assert_selector ".unit-message", text: "Not in the list? Wait a few seconds, then connect again. If it is still missing, its new firmware did not start. Install it again over USB."
-      assert_button "Connect over USB"
+      assert_button "Connect to verify"
       assert_equal({ "key" => "not_listed", "phase" => "connect" }, journaled("installer.noticed").payload.slice("key", "phase"))
       screen "27-go-not-listed"
 
@@ -136,7 +135,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       click_button "Install again"
       assert_text "Go 3F2A restarted as a USB drive named TECHOBOOT."
       click_button "Choose the drive"
-      click_button "Connect over USB"
+      click_button "Connect to verify"
       assert_text "Name your aircraft."
       assert_equal 2, page.evaluate_script("fakeUsb.flashed.length")
     end
@@ -183,24 +182,9 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       screen "27-bravo-choose-build"
 
       click_button "Choose the drive"
-      assert_text "The USB step is done. Connect to Bravo 5C1D to verify the firmware."
+      assert_text "Choose skyBlip Bravo 5C1D in the list."
       assert_equal "0.8.1+2763", page.evaluate_script("fakeUsb.build")
       assert_equal "0.8.1+2763", journaled("installer.wrote").payload["version"]
-    end
-  end
-
-  test "picking an already-running skyBlip on the channel page's cable install moves to the drive step instead of bouncing back to the device page" do
-    in_chrome_on "Linux"
-    in_range
-    without_web_bluetooth
-    plugged_in_skyblip a_go
-    with_installers "github/development_installers" do
-      visit "/briefing/setup?channel=development"
-      click_button "Install"
-      assert_current_path "/briefing/setup?channel=development"
-      assert_text "Start the installer of Go 3F2A by hand, then choose the USB drive named TECHOBOOT in the next window:"
-      assert_text "Go: press RESET twice, quickly."
-      assert_select "Version", selected: "skyBlip dev 0.8.1+2763"
     end
   end
 
@@ -278,8 +262,8 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
       page.execute_script("fakeUsb.plug(#{a_meshtastic_go(mode: "bootloader").to_json})")
       click_button "Choose the drive"
-      assert_button "Connect over USB"
-      click_button "Connect over Bluetooth"
+      assert_text "Choose activate … skyBlip in the list."
+      click_button "Connect to verify"
       assert_text "Name your aircraft."
       assert_equal [ [ { "namePrefix" => "activate" }, { "namePrefix" => "skyBlip Go" } ] ], page.evaluate_script("fakeFleet.asked")
     end
@@ -292,7 +276,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       visit "/briefing/setup"
       click_button "Install"
       click_button "Choose the drive"
-      click_button "Connect over Bluetooth"
+      click_button "Connect to verify"
       assert_text "Name your aircraft."
       assert_equal [ [ { "namePrefix" => "activate" }, { "namePrefix" => "skyBlip Go" } ] ], page.evaluate_script("fakeFleet.asked")
     end
@@ -329,7 +313,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
       page.execute_script("fakeUsb.plug(#{a_meshtastic_bravo(mode: "bootloader").to_json})")
       click_button "Choose the drive"
-      assert_text "The USB step is done. Connect to Bravo to verify the firmware."
+      assert_text "Choose skyBlip Bravo … in the list."
       assert_equal "drive", journaled("installer.port_lost").payload["phase"]
     end
   end
@@ -360,7 +344,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     with_installers do
       visit "/briefing/setup"
       click_button "Install"
-      assert_selector ".unit-message", text: "Nothing listed? Switch the device on and try another cable: many USB-C cables only charge. A unit already running skyBlip lists no USB port: connect it over Bluetooth."
+      assert_selector ".unit-message", text: "Nothing listed? Switch the device on and try another cable: many USB-C cables only charge. A unit already running older skyBlip firmware connects over Bluetooth."
       screen "51-port-closed"
 
       click_button "Connect it over Bluetooth"
@@ -404,32 +388,32 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       click_button "Install"
       assert_text "Not in the window? Open the drive once in your file manager so Linux mounts it"
       click_button "Choose the drive"
-      click_button "Connect over USB"
+      click_button "Connect to verify"
       assert_text "Name your aircraft."
     end
   end
 
-  test "Chrome on Linux without Web Bluetooth skips the Bluetooth checklist and finishes setup over USB" do
+  test "Chrome on Linux without Web Bluetooth is told to turn it on first, and where to connect after the restart" do
     in_chrome_on "Linux"
     in_range
     without_web_bluetooth
     plugged_in a_meshtastic_go
     with_installers do
       visit "/briefing/setup"
-      within(".setup-linux") { assert_no_text "Turn on Web Bluetooth" }
-      assert_no_selector ".bluetooth-check"
+      within(".setup-linux") { assert_text "Turn on Web Bluetooth with the steps on this page first. Chrome restarts to apply it" }
+      find(".bluetooth-check-summary").click
+      assert_selector ".bluetooth-check [data-check=flag]", text: "To do"
       screen "55-linux-start-without-web-bluetooth"
 
       click_button "Install"
       click_button "Choose the drive"
-      assert_no_selector ".setup-handoff"
-      assert_no_button "Connect over Bluetooth"
-      click_button "Connect over USB"
-      assert_text "Name your aircraft."
+      assert_text "This computer cannot reach Go 3F2A over Bluetooth. Verify the firmware and finish setup on your phone."
+      assert_text "Or turn on Web Bluetooth with the steps on this page. Once Chrome has restarted, open Your devices and connect it from there."
+      assert_no_button "Connect to verify"
     end
   end
 
-  test "Chrome on Linux without an adapter installs and connects over USB, and offers Bluetooth once an adapter appears" do
+  test "Chrome on Linux without an adapter installs, then connects as soon as the adapter is back" do
     in_chrome_on "Linux"
     in_range adapter: false
     plugged_in a_meshtastic_go
@@ -438,13 +422,13 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       within(".setup-linux") { assert_no_text "Turn on Web Bluetooth" }
       click_button "Install"
       click_button "Choose the drive"
-      assert_button "Connect over USB"
-      assert_no_button "Connect over Bluetooth"
+      assert_text "Or turn on Bluetooth with the steps on this page, and Connect to verify appears here."
+      assert_no_button "Connect to verify"
       screen "56-linux-installed-without-adapter"
 
       page.execute_script("fakeFleet.plugAdapter(true)")
-      assert_button "Connect over Bluetooth"
-      click_button "Connect over Bluetooth"
+      assert_text "Choose activate 3F2A skyBlip in the list."
+      click_button "Connect to verify"
       assert_text "Name your aircraft."
     end
   end
@@ -475,28 +459,28 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  test "a computer without Bluetooth installs over USB, falls back to a phone code if USB connect fails, and keeps the install when the pilot comes back" do
+  test "a computer without Bluetooth installs over USB, then hands the unit to a phone through a code, and keeps it there when the pilot comes back" do
     in_chrome_on "Windows"
     in_range adapter: false
-    plugged_in a_meshtastic_go(flashDelayMs: 60_000)
+    plugged_in a_meshtastic_go
     with_installers do
       visit "/briefing/setup"
-      assert_no_text "Bluetooth is off or missing on this computer."
+      assert_text "Bluetooth is off or missing on this computer. Install from it anyway. The last step shows a code that carries the setup to your phone."
       screen "60-no-bluetooth-start"
 
       click_button "Install"
       click_button "Choose the drive"
-      assert_no_selector ".setup-handoff"
-      click_button "Connect over USB"
+      assert_text "This computer cannot reach Go 3F2A over Bluetooth. Verify the firmware and finish setup on your phone."
       assert_text "Briefing opens on this step: choose activate 3F2A skyBlip in the list."
       assert_selector ".setup-handoff img[src^='/briefing/setup/handoff?installed=go&tag=3f2a&build='][alt='Code that opens this setup on your phone']"
-      assert_no_button "Connect over Bluetooth"
+      assert_text "Or turn on Bluetooth with the steps on this page, and Connect to verify appears here."
+      assert_no_button "Connect to verify"
       assert_equal({ "product" => "go", "cause" => "adapter" }, journaled("installer.handed_off").payload.slice("product", "cause"))
       screen "61-no-bluetooth-handoff"
 
       visit "/briefing/tools"
       visit "/briefing/setup"
-      assert_button "Connect over USB"
+      assert_selector ".setup-handoff img[src^='/briefing/setup/handoff?installed=go&tag=3f2a&build=']"
       assert_equal "tab", journaled("installer.resumed").payload["from"]
       click_button "Install another device"
       assert_text "Go 3F2A restarted as a USB drive named TECHOBOOT."
@@ -505,7 +489,6 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
   test "a Go that can report its build but cannot send the registration offers a phone after a reconnect" do
     in_range a_new_go(mtu: 100)
-    without_web_serial
     with_installers do
       visit "/briefing/setup?installed=go&tag=3f2a&build=0.1.0%2B1000"
       click_button "Connect to verify"
@@ -576,7 +559,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       visit "/briefing/setup"
       click_button "Install"
       click_button "Choose the drive"
-      click_button "Connect over Bluetooth"
+      click_button "Connect to verify"
       assert_text "Name your aircraft.", wait: 6
       assert_no_selector ".glass-prompt:not([hidden])"
       assert_equal 3, Unit.find_by!(device_id: vectors["device_id"]).serial
@@ -670,7 +653,6 @@ class Briefing::SetupTest < ApplicationSystemTestCase
 
   test "a Go that does not answer Connect to verify is said not to answer, not to run the wrong firmware" do
     in_range a_new_go(answers: false)
-    without_web_serial
     with_installers do
       visit "/briefing/setup?installed=go&tag=3f2a&build=0.1.0%2B1000"
       click_button "Connect to verify"
@@ -709,11 +691,25 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
+  test "picking an already-running skyBlip on the channel page's cable install moves to the drive step instead of bouncing back to the device page" do
+    in_chrome_on "Linux"
+    in_range
+    without_web_bluetooth
+    plugged_in_skyblip a_go
+    with_installers("github/development_installers") do
+      visit "/briefing/setup?channel=development"
+      click_button "Install"
+      assert_current_path "/briefing/setup?channel=development"
+      assert_text "Start the installer of Go"
+      assert_button "Choose the drive"
+    end
+  end
+
   private
     def install_and_connect
       visit "/briefing/setup" unless page.current_path == "/briefing/setup"
       click_button "Install"
       click_button "Choose the drive"
-      click_button "Connect over USB"
+      click_button "Connect to verify"
     end
 end

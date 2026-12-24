@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { bluetoothReadiness, hasUsbLink } from "#skyblip/readiness"
 
 export default class extends Controller {
-  static targets = ["item", "linux"]
+  static targets = ["details", "summary", "item", "linux"]
   static values = { ok: String, missing: String, unknown: String, optional: String }
 
   connect() {
@@ -17,7 +17,14 @@ export default class extends Controller {
 
   #render() {
     const { checks, fixable, linux } = this.readiness
-    this.element.hidden = !fixable || hasUsbLink()
+    const usb = hasUsbLink()
+    this.element.hidden = !fixable
+    this.element.classList.toggle("is-collapsed", fixable && usb)
+    if (this.hasSummaryTarget) this.summaryTarget.hidden = !usb
+    if (this.hasDetailsTarget && this.collapsed !== usb) {
+      this.collapsed = usb
+      this.detailsTarget.open = !usb
+    }
     for (const item of this.itemTargets) {
       const status = checks[item.dataset.check]
       item.hidden = status === null

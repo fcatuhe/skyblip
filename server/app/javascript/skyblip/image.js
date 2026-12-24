@@ -118,6 +118,14 @@ export function compareVersions(a, b) {
   return 0;
 }
 
+export const USB_LINK_SINCE = { major: 0, minor: 8, revision: 5, build: 3797 };
+
+export function supportsUsbLink(text) {
+  const version = parseVersion(text);
+  if (!version) return false;
+  return compareVersions(version, USB_LINK_SINCE) >= 0;
+}
+
 export async function sha256(bytes) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
 }

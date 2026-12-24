@@ -1,4 +1,5 @@
 import { bluetoothReadiness, hasUsbLink } from "#skyblip/fleet"
+import { browserSupport } from "#skyblip/readiness"
 import { PARTNER, PairingFailed, pairTango, sides, tagText, tangoView } from "#skyblip/tango"
 import { DeviceController } from "controllers/briefing/device"
 import { shortName } from "controllers/briefing/facts"
@@ -9,7 +10,7 @@ const PRODUCT_WORDS = { go: "Go", bravo: "Bravo" }
 const PAIR_NOTICES = ["pair_notices", "notices"]
 
 export default class extends DeviceController {
-  static targets = ["title", "text", "pressBravo", "pair", "connect", "setup", "connectNew", "message"]
+  static targets = ["title", "text", "pressBravo", "pair", "connect", "setup", "connectNew", "connectUsb", "message"]
   static values = { setup: String }
 
   async pair() {
@@ -28,26 +29,65 @@ export default class extends DeviceController {
     this.render()
   }
 
-  async connectPartner() {
+  async connectPartner({ params: { via } = {} } = {}) {
+    this.failure = null
     const view = tangoView(this.unit, this.fleet.units)
     if (!view?.partner) return
+    const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink())
     try {
-      await this.fleet.connect(view.partner.slug)
+      const connected = await this.fleet.connect(view.partner.slug, via ? { via } : {})
+      if (!connected) {
+        this.bleFailed = !useUsb
+        const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
+        this.failure = { key }
+      } else if (connected !== view.partner) {
+        this.failure = connected.linked
+          ? { key: "wrong_device", picked: shortName(connected), expected: shortName(view.partner) }
+          : (connected.state?.notice ?? { key: useUsb ? "usb_unreachable" : "unreachable" })
+      } else if (!connected.linked || connected.state?.notice?.key === "claimed") {
+        this.bleFailed = !useUsb
+        this.failure = connected.state?.notice ?? { key: useUsb ? "usb_unreachable" : "unreachable" }
+      } else {
+        this.bleFailed = false
+      }
     } catch (error) {
+      this.bleFailed = !useUsb
       this.failure = { key: "failed", detail: error.message }
     }
     this.render()
   }
 
-  async connectNew() {
+  async connectNew({ params: { via } = {} } = {}) {
+    this.failure = null
     const product = PARTNER[this.unit.product]
+    const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink())
     try {
-      if (!bluetoothReadiness().ready && hasUsbLink()) await this.fleet.connectNewUsb()
-      else await this.fleet.connectNew({ namePrefixes: [product === "bravo" ? "skyBlip Bravo" : "skyBlip Go"] })
+      const connected = useUsb
+        ? await this.fleet.connectNewUsb()
+        : await this.fleet.connectNew({ namePrefixes: [product === "bravo" ? "skyBlip Bravo" : "skyBlip Go"] })
+      if (!connected) {
+        this.bleFailed = !useUsb
+        const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
+        this.failure = { key }
+      } else if (!connected.linked || connected.state?.notice?.key === "claimed") {
+        this.bleFailed = !useUsb
+        this.failure = connected.state?.notice ?? { key: useUsb ? "usb_unreachable" : "unreachable" }
+      } else if (connected.product && connected.product !== product) {
+        this.failure = { key: "wrong_device", picked: shortName(connected), expected: PRODUCT_WORDS[product] }
+      } else {
+        this.bleFailed = false
+      }
     } catch (error) {
+      this.bleFailed = !useUsb
       this.failure = { key: "failed", detail: error.message }
     }
     this.render()
+  }
+
+  connectUsb() {
+    const view = tangoView(this.unit, this.fleet.units)
+    if (view?.kind === "connect") return this.connectPartner({ params: { via: "usb" } })
+    return this.connectNew({ params: { via: "usb" } })
   }
 
   #step(step) {
@@ -66,10 +106,13 @@ export default class extends DeviceController {
     const product = unit.product
     const other = PARTNER[product]
     this.titleTarget.textContent = say(`tango.title_${product}`)
-    for (const target of [this.pairTarget, this.connectTarget, this.setupTarget, this.connectNewTarget]) target.hidden = true
+    for (const target of [this.pairTarget, this.connectTarget, this.setupTarget, this.connectNewTarget, this.connectUsbTarget]) target.hidden = true
     this.pressBravoTarget.hidden = true
     if (pairing) this.#pairing(unit, pairing)
     else this.#offer(unit, view, other)
+    if (!pairing && (view?.kind === "connect" || view?.kind === "none") && this.bleFailed && bluetoothReadiness().ready && hasUsbLink()) {
+      this.connectUsbTarget.hidden = false
+    }
     const failure = pairing?.failure && !this.#saidInNotes(unit, pairing.failure) ? pairing.failure : null
     const notice = failure ? sayNotice(failure, ...PAIR_NOTICES) : this.failure ? sayNotice(this.failure, "notices") : ""
     this.messageTarget.hidden = !notice

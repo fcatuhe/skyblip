@@ -1,6 +1,7 @@
 import { addressOf, hasWebBluetooth } from '#skyblip/ble';
 import { hex } from '#skyblip/link';
 import { canConnect, connect } from '#skyblip/transport';
+import { isUsbHandle } from '#skyblip/usb_link';
 
 export { hasWebBluetooth };
 
@@ -163,7 +164,8 @@ export class Activator {
   }
 
   #closed() {
-    const notice = BUSY.has(this.#state.phase) && !this.#leaving ? { key: 'link_lost', lastCommand: this.#lastCommand } : this.#state.notice;
+    const lostKey = isUsbHandle(this.#bluetoothDevice) ? 'usb_link_lost' : 'link_lost';
+    const notice = BUSY.has(this.#state.phase) && !this.#leaving ? { key: lostKey, lastCommand: this.#lastCommand } : this.#state.notice;
     this.#device = null;
     this.#serverNonce = null;
     this.#set({ phase: 'offline', device: null, address: null, read: false, notice });

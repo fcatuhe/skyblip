@@ -3,13 +3,14 @@ import { Turbo } from "@hotwired/turbo-rails"
 import { Activator, httpServer } from "#skyblip/activation"
 import { bluetoothReadiness, hasUsbLink, joinFleet } from "#skyblip/fleet"
 import { sharedJournal } from "#skyblip/journal"
+import { browserSupport } from "#skyblip/readiness"
 import { tagText } from "#skyblip/tango"
 import { factsOf, shortName } from "controllers/briefing/facts"
 import { say, sayNotice } from "controllers/briefing/words"
 
 const WORKING = { asking: "words.asking_server", registering: "words.registering", unlocking: "words.registering" }
 const BUSY = new Set(["asking", "confirming", "registering", "unlocking"])
-const RECONNECT = new Set(["cancelled", "refused_on_device", "claimed", "small_mtu", "link_lost"])
+const RECONNECT = new Set(["cancelled", "refused_on_device", "claimed", "small_mtu", "link_lost", "usb_link_lost"])
 
 export default class extends Controller {
   static targets = ["name", "facts", "hint", "message", "find", "findUsb", "activate", "reconnect", "kept", "usePhone", "handoff", "handoffCode"]
@@ -37,12 +38,25 @@ export default class extends Controller {
 
   async find({ params: { via } = {} } = {}) {
     this.failure = null
+    const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink())
     try {
-      const unit = via === "usb"
+      const unit = useUsb
         ? await this.fleet.connectNewUsb({ filter: "activation" })
         : await this.fleet.connectNew({ activation: true })
-      if (unit) this.candidate = unit
+      if (!unit) {
+        this.bleFailed = !useUsb
+        const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
+        this.failure = { key }
+      } else if (unit.linked && unit.product === "bravo") {
+        this.failure = { key: "not_a_go", name: shortName(unit) }
+      } else if (unit.linked && unit.state?.address) {
+        this.failure = { key: "already_activated", name: shortName(unit) }
+      } else {
+        this.candidate = unit
+        this.bleFailed = !useUsb && !unit.linked
+      }
     } catch (error) {
+      this.bleFailed = !useUsb
       this.failure = { key: "failed", detail: error.message }
     }
     this.#render()
@@ -50,6 +64,7 @@ export default class extends Controller {
 
   activate() {
     this.failure = null
+    this.activatedByMe = this.candidate
     this.#activator.activate()
   }
 
@@ -85,13 +100,17 @@ export default class extends Controller {
   }
 
   #render() {
-    this.candidate ??= this.fleet.units.findLast(unit => (unit.slug.startsWith("activate-") || unit.needsActivation) && unit.linked) ?? null
+    const live = this.fleet.units.findLast(unit => (unit.slug.startsWith("activate-") || unit.needsActivation) && unit.linked) ?? null
+    if (live && (!this.candidate || !this.candidate.linked)) {
+      this.candidate = live
+      this.failure = null
+    }
     const unit = this.candidate
-    if (unit?.state?.address) return this.#activated(unit)
+    if (unit?.state?.address && this.activatedByMe === unit) return this.#activated(unit)
     const linked = unit?.linked ?? false
     const activator = linked ? this.#activator : null
     const busy = BUSY.has(activator?.state.phase)
-    if (this.busy && !busy && this.#dropped(activator)) this.failure = { key: "link_lost" }
+    if (this.busy && !busy && this.#dropped(activator)) this.failure = { key: unit?.transport === "usb" ? "usb_link_lost" : "link_lost" }
     this.busy = busy
     if (activator && activator.state.phase === "offline") activator.connect()
     const state = activator?.state
@@ -100,25 +119,29 @@ export default class extends Controller {
     const usingPhone = !this.handoffTarget.hidden
     const bluetooth = bluetoothReadiness().ready
     const usb = hasUsbLink()
-    this.hintTarget.hidden = linked || usingPhone
-    this.findUsbTarget.hidden = linked || usingPhone || !usb
-    this.findUsbTarget.disabled = unit?.busy ?? false
-    this.findTarget.hidden = linked || usingPhone || !bluetooth
-    this.findTarget.classList.toggle("button-app--quiet", usb)
-    this.findTarget.disabled = unit?.busy ?? false
     const ready = state?.phase === "ready" && state.read && !state.address
     const notice = state?.notice ?? this.failure ?? unit?.state?.notice
+    const smallMtu = notice?.key === "small_mtu"
+    const promoteUsb = Boolean(this.bleFailed || smallMtu || notice?.key === "unreachable")
+    this.hintTarget.hidden = linked || usingPhone
+    this.findTarget.hidden = linked || usingPhone || (!bluetooth && !usb)
+    this.findTarget.disabled = unit?.busy ?? false
+    this.findUsbTarget.hidden = usingPhone || !usb || (!bluetooth && !linked) || (linked && !smallMtu)
+    this.findUsbTarget.classList.toggle("button-app--text", !promoteUsb)
+    this.findUsbTarget.classList.toggle("button-app--quiet", promoteUsb)
+    this.findUsbTarget.disabled = unit?.busy ?? false
     this.activateTarget.hidden = !ready || RECONNECT.has(notice?.key)
     this.keptTarget.hidden = !ready
     this.reconnectTarget.hidden = !usingPhone && !(linked && RECONNECT.has(notice?.key))
-    this.usePhoneTarget.hidden = !(linked && notice?.key === "small_mtu" && this.mtuRetry === unit) || usingPhone
-    this.#message(state, notice)
+    this.usePhoneTarget.hidden = !(linked && smallMtu && this.mtuRetry === unit) || usingPhone
+    const shownNotice = smallMtu && usb ? { ...notice, key: "small_mtu_usb" } : notice
+    this.#message(state, shownNotice)
     this.#glass(unit, state)
   }
 
   #dropped(activator) {
     const key = activator?.state.notice?.key
-    return !key || key === "link_lost"
+    return !key || key === "link_lost" || key === "usb_link_lost"
   }
 
   #activated(unit) {

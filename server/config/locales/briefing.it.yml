@@ -28,12 +28,14 @@ it:
       first_title: Il tuo skyBlip
       first_hint: "Dispositivo nuovo? Configuralo via USB. Ha già skyBlip? Accendilo e collegalo."
       connect_new: Collega un dispositivo
+      use_usb: "Connetti con un cavo USB"
       connect_usb: Collega via USB
       set_up: Configura un dispositivo
       no_bluetooth: "Questo browser non può collegarsi a dispositivi Bluetooth. Chrome ed Edge supportano il Bluetooth su Android, Windows, macOS e Linux."
       copy_link: Copia il link
       copied: Copiato
     bluetooth_check:
+      collapsed_summary: "Vuoi connetterti invece via Bluetooth?"
       title: Attiva il Bluetooth in questo browser
       hint: "Briefing raggiunge i tuoi dispositivi via Bluetooth per collegarli, configurarli e aggiornarli. Ogni riga indica Fatto appena funziona."
       ok: Fatto
@@ -54,6 +56,8 @@ it:
       menu: Scollega o dimentica
       connect: Collega
       connect_usb: Collega via USB
+      old_usb_firmware: "Questo firmware è precedente alla connessione USB. Aggiornalo via USB nella configurazione oppure attiva il Bluetooth."
+      update_over_usb: "Aggiorna via USB"
       reconnect: Ricollega
       disconnect: Scollega
       forget: Dimentica questo dispositivo
@@ -351,6 +355,9 @@ it:
       verify_written: "Il passaggio USB è terminato. Collega %{name} via Bluetooth per verificare il firmware."
       verify_written_usb: "Il passaggio USB è terminato. Collega %{name} via USB per verificare il firmware."
       verify_trusted: "Il passaggio USB è terminato. Collega %{name} per verificare il firmware. Se il dispositivo riconosce questo browser, non dovrai premere il pulsante per attivarlo."
+      connect_after_flag: "Oppure attiva Web Bluetooth con i passaggi di questa pagina. Dopo il riavvio di Chrome, apri I tuoi dispositivi e collegalo da lì."
+      connect_after_adapter: "Oppure accendi il Bluetooth con i passaggi di questa pagina, e qui compare %{action}."
+      verify_no_bluetooth: "Questo computer non può collegarsi a %{name} via Bluetooth. Verifica il firmware e completa la configurazione sul telefono."
       resumed: "skyBlip è installato su %{name}. Collegalo da questo telefono per completare la configurazione."
       resumed_usb: "skyBlip è installato su %{name}. Collegalo via USB per completare la configurazione."
       resumed_no_bluetooth: "skyBlip è installato su %{name}, ma questo browser non può collegarsi via Bluetooth. Apri questa pagina in Chrome su un telefono Android, o su un computer con Bluetooth."
@@ -374,6 +381,7 @@ it:
       verify: "Collega per verificare"
       choose_in_list: "Scegli %{name} nell'elenco."
       choose_usb_in_list: "Tieni il cavo collegato e scegli la porta skyBlip nell'elenco."
+      usb_restarting: "Il dispositivo si sta riavviando. Fai clic su Connetti e sceglilo appena compare."
       activating: "Attivazione di %{name}."
       confirm_activation: Premi il pulsante del Go per attivarlo.
       the_device: il dispositivo
@@ -398,7 +406,7 @@ it:
       open: "Apri %{name}"
       images_unavailable: Le immagini skyBlip non sono state caricate. Controlla la connessione, poi ricarica la pagina.
     setup_notices:
-      port_closed: "Nessun dispositivo nell'elenco? Accendilo e prova un altro cavo: molti cavi USB-C servono solo a ricaricare. Un dispositivo che ha già skyBlip non mostra una porta USB: collegalo via Bluetooth."
+      port_closed: "Nulla in elenco? Accendi il dispositivo e prova un altro cavo: molti cavi USB-C ricaricano soltanto. Un dispositivo con firmware skyBlip precedente si connette via Bluetooth."
       port_failed: "Impossibile aprire la porta USB:"
       port_busy: "Un altro programma sta usando il dispositivo. Chiudilo, poi fai di nuovo clic su Installa."
       port_busy_linux: "Un altro programma sta usando il dispositivo, oppure Linux non lascia che questo browser lo apra. Chiudi ogni programma che lo usa. Se nessuno lo usa, esegui sudo usermod -aG dialout $USER in un terminale (su Arch Linux il gruppo è uucp), esci e rientra nella sessione, poi fai di nuovo clic su Installa."
@@ -568,15 +576,22 @@ it:
       no_bluetooth: Questo browser non supporta Web Bluetooth. Usa Chrome o Edge su Android o su un computer.
       not_skyblip: Questo dispositivo non ha il servizio di aggiornamento skyBlip. Non è uno skyBlip.
       link_lost: Il collegamento si è interrotto. Avvicina il dispositivo e ricollega.
+      usb_link_lost: "Il cavo USB si è scollegato. Ricollegalo e riconnetti."
       upload_lost: Il collegamento si è interrotto durante il trasferimento. Avvicina il dispositivo e ricollega. Il trasferimento riprende da dove si era fermato.
+      usb_upload_lost: "Il cavo USB si è scollegato durante il caricamento. Ricollegalo per riprendere."
       unreachable: Il dispositivo non ha risposto. Controlla che sia acceso, vicino e non connesso altrove né associato nelle impostazioni Bluetooth, poi ricollega.
       usb_unreachable: Non è stato possibile aprire la porta USB. Controlla che il cavo sia collegato e che nessun altro programma stia usando il dispositivo, poi ricollega.
       usb_unreachable_linux: "Non è stato possibile aprire la porta USB. Chiudi ogni programma che sta usando il dispositivo. Se nessuno lo usa, esegui sudo usermod -aG dialout $USER in un terminale (su Arch Linux il gruppo è uucp), esci e rientra nella sessione, poi ricollega."
+      not_listed: "Non è in elenco? Controlla che il dispositivo sia acceso e vicino, oppure configuralo."
+      not_listed_usb: "Nulla in elenco? Controlla il cavo e che il dispositivo abbia un firmware skyBlip recente."
+      not_listed_phone: "Non è in elenco? Controlla che il dispositivo sia acceso e vicino. Un nuovo dispositivo si configura da computer."
+      wrong_device: "Connesso %{picked} invece di %{expected}. Connetti di nuovo %{expected}."
       not_back: Il dispositivo non si è ricollegato dopo il riavvio. Collegalo di nuovo.
       timeout: Il dispositivo non risponde più. Ricollega e riprova.
       no_params: Il dispositivo non ha comunicato quanti dati può ricevere alla volta. Ricollega.
       claimed: Un'altra app controlla le impostazioni del dispositivo. Chiudila e ricollega.
       small_mtu: Questo telefono o browser usa il pacchetto Bluetooth più piccolo. È troppo piccolo per la risposta. Ricollega. Se succede di nuovo, aggiorna il browser o usa un altro telefono o un computer.
+      small_mtu_usb: "Questo browser usa il pacchetto Bluetooth più piccolo. Riconnetti con un cavo USB o prova un altro telefono o computer."
       in_flight: Il dispositivo è in volo. Installa dopo l'atterraggio.
       low_power: La batteria è troppo scarica per installare. Ricaricala prima.
       expired: Nessuno ha premuto entro trenta secondi. Riprova.
@@ -658,12 +673,16 @@ it:
       no_bluetooth: Questo browser non supporta Web Bluetooth. Usa Chrome o Edge su Android o su un computer.
       not_skyblip: Quel dispositivo non ha il servizio di impostazioni skyBlip. Non è uno skyBlip.
       link_lost: Il collegamento si è interrotto. Avvicina il dispositivo e ricollega. Attiva di nuovo.
+      usb_link_lost: "Il cavo USB si è scollegato. Ricollegalo, riconnetti e attiva di nuovo."
+      not_a_go: "%{name} è un Bravo e non richiede attivazione."
+      already_activated: "%{name} è già attivato."
       failed: "Qualcosa non ha funzionato:"
       refused: "Il dispositivo ha rifiutato:"
       keyless: Il dispositivo non è riuscito a leggere o creare la propria chiave. Riavvialo e attiva di nuovo.
       no_session: Il dispositivo non ha più il numero usato per avviare questa attivazione. Attiva di nuovo.
       bad_signature: Il dispositivo non ha riconosciuto ciò che skyblip.eu ha firmato. Attiva di nuovo. Se succede due volte, comunicaci il firmware che usa.
       small_mtu: "La connessione Bluetooth non può trasportare i dati necessari per l\u2019attivazione. Ricollega il dispositivo una volta. Se succede di nuovo, continua su un telefono Android o prova un altro computer."
+      small_mtu_usb: "Il collegamento Bluetooth non basta per l'attivazione. Connetti con un cavo USB o continua su un telefono Android."
       in_flight: Questo dispositivo è già attivato. È in volo. Attivalo di nuovo dopo l'atterraggio.
       low_power: La batteria è troppo scarica per memorizzare il numero di serie. Ricaricala e poi attiva.
       flash: Il dispositivo non è riuscito a memorizzare il numero di serie. Attiva di nuovo. Se succede ancora, segnalacelo.

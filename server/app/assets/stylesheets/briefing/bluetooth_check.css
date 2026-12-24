@@ -7,8 +7,13 @@
     color: var(--ink-soft);
   }
   .bluetooth-check[hidden],
+  .bluetooth-check-summary[hidden],
   .bluetooth-check-item[hidden],
   .bluetooth-check-linux[hidden] { display: none; }
+  .bluetooth-check.is-collapsed { padding-block: var(--space-2xs); border-inline-start-color: var(--card-border); }
+  .bluetooth-check-summary { cursor: pointer; font-size: var(--text-s); color: var(--ink-soft); }
+  .bluetooth-check-body { display: grid; gap: var(--space-s); }
+  .bluetooth-check.is-collapsed .bluetooth-check-body { margin-block-start: var(--space-s); }
 
   .bluetooth-check h2 { margin: 0; font-size: var(--text-m); color: var(--ink); }
   .bluetooth-check p { margin: 0; text-wrap: pretty; }

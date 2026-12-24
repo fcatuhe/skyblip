@@ -18,15 +18,20 @@ class Briefing::BluetoothCheckTest < ApplicationSystemTestCase
     screen "20-bluetooth-flag"
   end
 
-  test "Chrome on Linux with Web Serial hides the Bluetooth checklist and offers USB directly" do
+  test "Chrome on Linux with Web Serial collapses the Bluetooth checklist and offers Connect directly" do
     in_chrome_on "Linux"
     without_web_bluetooth
     visit "/briefing"
-    assert_no_selector ".bluetooth-check"
+    assert_selector ".bluetooth-check.is-collapsed details:not([open])"
+    assert_text "Want to connect over Bluetooth instead?"
     assert_no_selector ".fleet-unsupported"
-    assert_no_button "Connect a device"
-    assert_button "Connect over USB"
+    assert_button "Connect a device"
+    assert_no_button "Connect with a USB cable"
     assert_link "Set up a device"
+
+    find(".bluetooth-check-summary").click
+    assert_selector ".bluetooth-check details[open]"
+    assert_selector "[data-check=flag]", text: "Turn on Web Bluetooth To do"
   end
 
   test "an adapter that comes back clears the list, and the device connects and installs" do

@@ -28,12 +28,14 @@ en:
       first_title: Your skyBlip
       first_hint: "New device? Set it up over USB. Already running skyBlip? Switch it on and connect it."
       connect_new: Connect a device
+      use_usb: "Connect with a USB cable"
       connect_usb: Connect over USB
       set_up: Set up a device
       no_bluetooth: "This browser cannot connect to Bluetooth devices. Chrome and Edge support Bluetooth on Android, Windows, macOS and Linux."
       copy_link: Copy the link
       copied: Copied
     bluetooth_check:
+      collapsed_summary: "Want to connect over Bluetooth instead?"
       title: Switch on Bluetooth in this browser
       hint: "Briefing reaches your devices over Bluetooth, to connect, set up and update them. Each line says Done once it works."
       ok: Done
@@ -54,6 +56,8 @@ en:
       menu: Disconnect or forget
       connect: Connect
       connect_usb: Connect over USB
+      old_usb_firmware: "This firmware predates USB connections. Update it over USB in Setup, or turn on Bluetooth."
+      update_over_usb: "Update it over USB"
       reconnect: Reconnect
       disconnect: Disconnect
       forget: Forget this device
@@ -351,6 +355,9 @@ en:
       verify_written: "The USB step is done. Connect to %{name} over Bluetooth to verify the firmware."
       verify_written_usb: "The USB step is done. Connect to %{name} over USB to verify the firmware."
       verify_trusted: "The USB step is done. Connect to %{name} to verify the firmware. If the trust record went through, you won't need to press its button to activate."
+      connect_after_flag: "Or turn on Web Bluetooth with the steps on this page. Once Chrome has restarted, open Your devices and connect it from there."
+      connect_after_adapter: "Or turn on Bluetooth with the steps on this page, and %{action} appears here."
+      verify_no_bluetooth: "This computer cannot reach %{name} over Bluetooth. Verify the firmware and finish setup on your phone."
       resumed: "skyBlip is installed on %{name}. Connect it from this phone to finish the setup."
       resumed_usb: "skyBlip is installed on %{name}. Connect it over USB to finish the setup."
       resumed_no_bluetooth: "skyBlip is installed on %{name}, but this browser cannot connect over Bluetooth. Open this page in Chrome on an Android phone, or on a computer with Bluetooth."
@@ -374,6 +381,7 @@ en:
       verify: "Connect to verify"
       choose_in_list: "Choose %{name} in the list."
       choose_usb_in_list: "Keep the cable plugged in and choose the skyBlip port in the list."
+      usb_restarting: "The device is restarting. Click Connect, then choose it when it appears."
       activating: "Activating %{name}."
       confirm_activation: Press the Go's button to activate it.
       the_device: the device
@@ -398,7 +406,7 @@ en:
       open: "Open %{name}"
       images_unavailable: The skyBlip images did not load. Check the connection, then reload the page.
     setup_notices:
-      port_closed: "Nothing listed? Switch the device on and try another cable: many USB-C cables only charge. A unit already running skyBlip lists no USB port: connect it over Bluetooth."
+      port_closed: "Nothing listed? Switch the device on and try another cable: many USB-C cables only charge. A unit already running older skyBlip firmware connects over Bluetooth."
       port_failed: "The USB port could not be opened:"
       port_busy: "Another program is using the device. Close it, then click Install again."
       port_busy_linux: "Another program is using the device, or Linux does not let this browser open it. Close any program using it. If none is, run sudo usermod -aG dialout $USER in a terminal (the group is uucp on Arch Linux), log out and back in, then click Install again."
@@ -568,15 +576,22 @@ en:
       no_bluetooth: This browser does not support Web Bluetooth. Use Chrome or Edge on Android or a computer.
       not_skyblip: This device has no skyBlip update service. It is not a skyBlip.
       link_lost: The connection dropped. Bring the device closer and reconnect.
+      usb_link_lost: "The USB cable came out. Plug it back in and reconnect."
       upload_lost: The connection dropped during the upload. Bring the device closer and reconnect. The upload resumes where it stopped.
+      usb_upload_lost: "The USB cable came out during the upload. Plug it back in to resume."
       unreachable: The device did not answer. Check it is switched on, close by, and not connected elsewhere or paired in Bluetooth settings, then connect again.
       usb_unreachable: The USB port could not be opened. Check the cable is plugged in and no other program is using the device, then connect again.
       usb_unreachable_linux: "The USB port could not be opened. Close any program using the device. If none is, run sudo usermod -aG dialout $USER in a terminal (the group is uucp on Arch Linux), log out and back in, then connect again."
+      not_listed: "Not in the list? Check the device is on and close, or set it up."
+      not_listed_usb: "Nothing listed? Check the cable is plugged in and the device runs recent skyBlip firmware."
+      not_listed_phone: "Not in the list? Check the device is on and close. A new device needs setup from a computer."
+      wrong_device: "Connected %{picked} instead of %{expected}. Connect %{expected} again."
       not_back: The device did not come back after its restart. Connect it again.
       timeout: The device stopped answering. Reconnect and try again.
       no_params: The device did not report how much data it can receive at once. Reconnect.
       claimed: Another app controls this device's settings. Close that app then reconnect.
       small_mtu: This phone or browser is using the smallest Bluetooth packet. It is too small for the reply. Reconnect. If it happens again, update the browser or use another phone or a computer.
+      small_mtu_usb: "This browser is using the smallest Bluetooth packet. Reconnect over USB with a cable, or try another phone or computer."
       in_flight: The device is in flight. Install once it has landed.
       low_power: The battery is too low to install. Charge it first.
       expired: Nobody pressed within thirty seconds. Try again.
@@ -658,12 +673,16 @@ en:
       no_bluetooth: This browser does not support Web Bluetooth. Use Chrome or Edge on Android or a computer.
       not_skyblip: That device has no skyBlip settings service. It is not a skyBlip.
       link_lost: The connection dropped. Bring the device closer and reconnect. Activate again.
+      usb_link_lost: "The USB cable came out. Plug it back in, reconnect, then activate again."
+      not_a_go: "%{name} is a Bravo and does not need activation."
+      already_activated: "%{name} is already activated."
       failed: "Something failed:"
       refused: "The device refused:"
       keyless: The device could not read or create its own key. Restart it and activate again.
       no_session: The device no longer has the number used to start this activation. Activate again.
       bad_signature: The device did not recognise what skyblip.eu signed. Activate again. If it happens twice, tell us which firmware it runs.
       small_mtu: "The Bluetooth link cannot carry the data needed to activate. Reconnect once. If it happens again, continue on an Android phone or try another computer."
+      small_mtu_usb: "The Bluetooth link cannot carry the data needed to activate. Connect over USB with a cable, or continue on an Android phone."
       in_flight: This device is already activated. It is in flight. Activate it again once it has landed.
       low_power: The battery is too low to store the serial number. Charge it then activate.
       flash: The device could not store its serial number. Activate again. If it happens again, tell us.

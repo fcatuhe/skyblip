@@ -518,16 +518,16 @@ export class Updater {
       await this.#send({ command: 'identity' });
     }
     for (const command of ['update', 'install_report', 'protocols', 'status', 'get', 'defaults']) {
-      if (!this.#device) return this.#leaving ? undefined : this.#fail(new LinkLost());
+      if (!this.#device) return this.#leaving ? undefined : this.#fail(this.#linkLost());
       await this.#send({ command });
     }
-    if (!this.#device) return this.#leaving ? undefined : this.#fail(new LinkLost());
+    if (!this.#device) return this.#leaving ? undefined : this.#fail(this.#linkLost());
     try {
       this.#packetBytes = await packetBudget(this.#smp);
       this.#running = parseVersion(await runningVersion(this.#smp));
     } catch (error) {
       if (!this.#device && this.#leaving) return;
-      return this.#fail(error);
+      return this.#fail(error instanceof LinkLost ? this.#linkLost() : error);
     }
     if (!this.#device) return;
     this.#set({ running: this.#running && versionText(this.#running) });
@@ -547,12 +547,12 @@ export class Updater {
   async #send(command) {
     if (!this.#device) {
       if (this.#leaving) return;
-      return this.#set({ phase: 'offline', task: null, notice: this.#noticeDuring(this.#state.task, { key: 'link_lost' }) });
+      return this.#set({ phase: 'offline', task: null, notice: this.#noticeDuring(this.#state.task, { key: this.#lostKey() }) });
     }
     try {
       await this.#device.sendConfig(command);
     } catch (error) {
-      if (!this.#leaving) this.#fail(this.#device ? error : new LinkLost());
+      if (!this.#leaving) this.#fail(this.#device ? error : this.#linkLost());
     }
   }
 
@@ -781,7 +781,18 @@ export class Updater {
     return NOTED_TASKS.has(task) ? { ...notice, during: task } : notice;
   }
 
+  #lostKey(uploading = false) {
+    const usb = this.#state.transport === 'usb' || isUsbHandle(this.#bluetoothDevice);
+    if (usb) return uploading ? 'usb_upload_lost' : 'usb_link_lost';
+    return uploading ? 'upload_lost' : 'link_lost';
+  }
+
+  #linkLost() {
+    return new LinkLost();
+  }
+
   #noticeOf(error) {
+    if (error instanceof LinkLost) return { key: this.#lostKey() };
     const notice = noticeOf(error);
     return notice.key === 'wrong_product' && !this.#product ? { key: 'unmarked_image' } : notice;
   }
@@ -789,6 +800,7 @@ export class Updater {
   #closed() {
     const { phase, task } = this.#state;
     const leaving = this.#leaving;
+    const lostKey = this.#lostKey(phase === 'uploading');
     this.#device = null;
     this.#windowVersion = null;
     this.#running = null;
@@ -816,7 +828,7 @@ export class Updater {
       if (next === 'rebooting' && this.#returnEveryMs !== null && !leaving) this.#awaitReturn();
       return;
     }
-    const notice = BUSY.has(phase) && !leaving ? { key: phase === 'uploading' ? 'upload_lost' : 'link_lost' } : this.#state.notice;
+    const notice = BUSY.has(phase) && !leaving ? { key: lostKey } : this.#state.notice;
     this.#set({
       phase: 'offline', task: null, device: null, transport: null, identity: null, identityRefused: null, running: null, status: null, settings: null, aircraft: null, keepsSeveral: false, channel: null, goAlarm: null, sounds: null, address: null, pairedTag: null, defaults: null, refusedOnDevice: false,
       progress: null, installReport: null, landing: null, protocols: null, dump: null, capture: null, fetching: null,

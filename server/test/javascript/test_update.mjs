@@ -730,3 +730,34 @@ test('a USB port that fails to open reports usb_unreachable off Linux and usb_un
   }
 });
 
+test('unplugging a USB cable mid-upload reports usb_upload_lost instead of Bluetooth copy', async () => {
+  const device = new FakeSkyblip({ bufSize: 512 });
+  device.dropAfterPackets = 1;
+  const port = device.usbPort();
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { serial: { getPorts: async () => [port] } },
+    configurable: true,
+    writable: true,
+  });
+  const { updater, until } = session({ device: usbHandleFor(port), returnEveryMs: 5 });
+  await updater.connect();
+  await until(state => state.phase === 'ready' && state.running && state.settings);
+  await updater.choose(signedImage(NEWER, IMAGE_BYTES), 'skyblip-go-0.2.0+15.signed.bin');
+  updater.install();
+  await until(asking('dfu'));
+  device.press();
+  const dropped = await until(state => state.phase === 'offline' && state.notice);
+  assert.equal(dropped.notice.key, 'usb_upload_lost');
+});
+
+test('supportsUsbLink is false through 0.8.5 and true from 0.8.5+3797 and 0.8.6 onward', async () => {
+  const { supportsUsbLink } = await import('#skyblip/image');
+  assert.equal(supportsUsbLink('0.8.5'), false);
+  assert.equal(supportsUsbLink('0.8.5+3795'), false);
+  assert.equal(supportsUsbLink('0.8.5+3796'), false);
+  assert.equal(supportsUsbLink('0.8.5+3797'), true);
+  assert.equal(supportsUsbLink('0.8.6'), true);
+  assert.equal(supportsUsbLink('0.8.6+1'), true);
+  assert.equal(supportsUsbLink(null), false);
+});
+

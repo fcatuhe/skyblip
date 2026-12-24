@@ -17,7 +17,8 @@ const SLUG = /^(go|bravo|activate)-([0-9a-f]+)$/;
 const USB_IDENTITY_TIMEOUT_MS = 5_000;
 const TAKEOVER_RELEARN_RETRY_MS = 50;
 const TAKEOVER_RELEARN_TIMEOUT_MS = 2_000;
-const PROTECTED_PHASES = new Set(['asking', 'confirming', 'uploading', 'installing', 'rebooting', 'recovering']);
+const PROTECTED_PHASES = new Set(['asking', 'confirming', 'uploading', 'installing', 'rebooting']);
+const ACTIVATING_PHASES = new Set(['asking', 'confirming', 'registering', 'unlocking']);
 const CHOOSER_EVENTS = {
   bluetooth: { picked: 'bluetooth.chooser_picked', closed: 'bluetooth.chooser_closed', failed: 'bluetooth.chooser_failed' },
   usb: { picked: 'usb.chooser_picked', closed: 'usb.chooser_closed', failed: 'usb.chooser_failed' },
@@ -128,6 +129,7 @@ export class Unit {
   #fleet;
   #updater = null;
   #activator = null;
+  #fallbackBluetooth = null;
 
   constructor(fleet, slug, record = null) {
     this.#fleet = fleet;
@@ -193,6 +195,20 @@ export class Unit {
     return Boolean(state?.settings) && state.address === null && productOf(state) === 'go';
   }
 
+  get activating() {
+    return Boolean(this.#activator && ACTIVATING_PHASES.has(this.#activator.state?.phase));
+  }
+
+  get fallbackBluetooth() {
+    return this.#fallbackBluetooth;
+  }
+
+  takeFallbackBluetooth() {
+    const device = this.#fallbackBluetooth;
+    this.#fallbackBluetooth = null;
+    return device;
+  }
+
   activator(build) {
     if (!this.#activator) {
       const witness = new ActivationWitness();
@@ -205,6 +221,7 @@ export class Unit {
     if (this.handle === device) return;
     const previous = this.#updater;
     this.#activator = null;
+    if (!isUsbHandle(device)) this.#fallbackBluetooth = null;
     this.#updater = this.#fleet.updaterFor(this, device);
     if (previous) this.#fleet.releaseUpdater(previous);
   }
@@ -213,15 +230,20 @@ export class Unit {
     const previous = this.#updater;
     this.#activator = null;
     this.#updater = null;
+    this.#fallbackBluetooth = null;
     if (previous) this.#fleet.releaseUpdater(previous);
   }
 
   takeOver(other) {
     const previous = this.#updater;
+    const previousHandle = previous?.bluetoothDevice ?? null;
     this.#activator = null;
     this.#updater = other.#updater;
     other.#updater = null;
     this.witness = other.witness;
+    if (previousHandle && !isUsbHandle(previousHandle) && isUsbHandle(this.#updater?.bluetoothDevice)) {
+      this.#fallbackBluetooth = previousHandle;
+    }
     if (previous && previous !== this.#updater) this.#fleet.releaseUpdater(previous);
   }
 
@@ -335,6 +357,7 @@ export class Fleet {
   activationChanged(unit, witness, state) {
     this.#record(unit, witness.witness(state));
     this.changed();
+    this.#drainDeferredUsb();
   }
 
   async connectNew({ activation = false, names = [], namePrefixes = [] } = {}) {
@@ -364,15 +387,18 @@ export class Fleet {
   async connect(slug, { via = null } = {}) {
     const unit = this.unit(slug) ?? this.#add(new Unit(this, slug));
     if (via === 'usb') return this.#connectUsb(unit);
+    if (isUsbHandle(unit.handle) && !unit.linked && bluetoothReadiness().ready && unit.fallbackBluetooth) {
+      unit.attach(unit.takeFallbackBluetooth());
+    }
     const skipDisconnectedUsb = isUsbHandle(unit.handle) && !unit.linked && bluetoothReadiness().ready;
     if (unit.handle && !skipDisconnectedUsb) {
       await unit.connect();
       if (unit.linked || unit.state?.notice?.key !== 'unreachable' || !tapStillActive()) return unit;
     }
-    if ((unit.handle && !skipDisconnectedUsb) || !tapStillActive()) return unit;
+    if ((unit.handle && !skipDisconnectedUsb && unit.state?.notice?.key !== 'unreachable') || !tapStillActive()) return unit;
     if (!bluetoothReadiness().ready && hasUsbLink()) return this.#connectUsb(unit);
     const device = await this.#choose('bluetooth', 'named', slug, { names: namesOf(slug) });
-    if (!device) return unit;
+    if (!device) return null;
     unit.attach(device);
     await unit.connect();
     return unit;
@@ -387,15 +413,20 @@ export class Fleet {
     const free = handles.filter(handle => !this.units.some(other => other.handle === handle && (other.linked || other.busy)));
     let lastFailure = null;
     for (const candidate of free) {
-      const connected = await this.connectNewUsb({ port: candidate });
+      const connected = await this.connectNewUsb({ port: candidate, automatic: true });
       if (unit.linked) return unit;
       if (connected && !connected.linked) lastFailure = connected;
     }
     if (tapStillActive()) {
       const handle = await this.#choose('usb', 'named', unit.slug);
-      if (handle) return (await this.connectNewUsb({ port: handle })) ?? unit;
+      if (!handle) return lastFailure ?? null;
+      return (await this.connectNewUsb({ port: handle })) ?? unit;
     }
     return lastFailure ?? unit;
+  }
+
+  watchSerial() {
+    this.#watchSerial();
   }
 
   restore() {
@@ -442,6 +473,7 @@ export class Fleet {
   }
 
   #isProtected(unit) {
+    if (unit.activating) return true;
     const state = unit.state;
     if (!state) return false;
     if (PROTECTED_PHASES.has(state.phase)) return true;
@@ -626,6 +658,13 @@ export class Fleet {
     if (unit.provisional && state.phase === 'offline' && !unit.linked) {
       this.#flushPending(unit, null);
       this.#units.delete(unit.slug);
+    }
+    if (!unit.provisional && state.phase === 'offline' && !state.left && !['usb_upload_lost', 'usb_link_lost'].includes(state.notice?.key) && isUsbHandle(unit.handle) && unit.fallbackBluetooth && bluetoothReadiness().ready) {
+      const fallback = unit.takeFallbackBluetooth();
+      if (fallback) {
+        unit.attach(fallback);
+        unit.connect().catch(error => console.warn('Could not return to Bluetooth after USB unplug:', error.message));
+      }
     }
     if (unit.remembered && LINKED_PHASES.has(state.phase)) {
       const record = recordOf(unit.slug, state, unit.record, this.betas);
