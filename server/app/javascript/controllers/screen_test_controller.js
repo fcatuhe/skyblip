@@ -14,6 +14,8 @@ export default class extends DeviceController {
   static targets = ["panel", "state", "message", "start", "stop", "way", "reference", "underWay", "sendSection", "progress", "progressBar", "progressText", "sendMessage", "send"]
 
   connect() {
+    this.run = 0
+    this.look = 0
     this.started = false
     this.watched = false
     this.reached = null
@@ -26,7 +28,13 @@ export default class extends DeviceController {
     super.connect()
   }
 
+  disconnect() {
+    this.run++
+    super.disconnect()
+  }
+
   start() {
+    this.run++
     this.panelTarget.reset()
     this.started = true
     this.watched = false
@@ -51,11 +59,15 @@ export default class extends DeviceController {
 
   async send(event) {
     event.preventDefault()
+    const run = this.run
     const answers = answersIn(this.panelTarget, waysShown(null, true, this.reached, this.drives))
     this.sending = { key: "uploading" }
     this.render()
     const fetched = this.fetched ?? await this.#fetchScreenTest()
-    this.sending = fetched ? await this.#sendWith(fetched, answers) : { key: "empty" }
+    if (run !== this.run) return
+    const result = fetched ? await this.#sendWith(fetched, answers) : { key: "empty" }
+    if (run !== this.run) return
+    this.sending = result
     if (this.sending.good) this.#remember({ session: fetched.session.session, kept: true, answered: true })
     this.render()
   }
@@ -65,6 +77,8 @@ export default class extends DeviceController {
     const state = unit?.state
     if (!unit?.linked) {
       this.started = false
+      if (this.looking) this.look++
+      this.looking = false
       this.looked = false
     }
     this.panelTarget.hidden = !unit?.linked || !state?.capture || !state?.status
@@ -85,9 +99,13 @@ export default class extends DeviceController {
     const answers = answersIn(this.panelTarget, shown)
     const next = nextAction({ asking: this.#asking(state), ended, sent, step, starting, other, reached: this.reached, answers, reference: this.reference, drives: this.drives })
     const idle = state.phase === "ready" && state.status.flight !== "airborne" && !state.refusedOnDevice
-    if (idle && !step && !state.capture.armed && !this.looking && !this.looked && !this.kept?.saved && (ended || (!this.watched && !this.started))) this.#lookBack()
+    if (idle && !step && !state.capture.armed && !this.looking && !this.keeping && !this.looked && !this.kept?.saved && (ended || (!this.watched && !this.started))) {
+      this.#lookBack()
+      if (this.unit?.state !== state) return
+    }
+    const transferring = this.looking || this.keeping || this.sending?.key === "uploading"
     this.startTarget.hidden = busy || (ended && !sent && !this.kept?.saved)
-    this.startTarget.disabled = !idle
+    this.startTarget.disabled = !idle || transferring
     this.stopTarget.hidden = !busy
     this.stopTarget.textContent = say(other ? "screen_test.stop_capture" : "screen_test.stop")
     this.stopTarget.disabled = !idle
@@ -100,19 +118,23 @@ export default class extends DeviceController {
       firstMissing.scrollIntoView?.({ behavior: "smooth", block: "center" })
     }
     this.sendSectionTarget.hidden = !ended
-    this.sendTarget.disabled = !idle || !SENDABLE.has(next.key) || Boolean(state.fetching) || this.sending?.key === "uploading"
+    this.sendTarget.disabled = !idle || !SENDABLE.has(next.key) || Boolean(state.fetching) || transferring
     drawSending({ progress: this.progressTarget, bar: this.progressBarTarget, text: this.progressTextTarget, message: this.sendMessageTarget }, state, this.sending ?? this.kept)
   }
 
   async #lookBack() {
+    const run = this.run
+    const look = this.look
     this.looking = true
     const fetched = await this.#fetchScreenTest()
+    if (run !== this.run || look !== this.look) return
     this.looking = false
-    this.looked = true
     if (fetched) {
       if (!this.watched) this.#restore(fetched.lines)
-      await this.#keep(fetched)
+      await this.#keep(fetched, run)
+      if (run !== this.run) return
     }
+    this.looked = true
     this.render()
   }
 
@@ -129,7 +151,7 @@ export default class extends DeviceController {
     this.reference = false
   }
 
-  async #keep(fetched) {
+  async #keep(fetched, run) {
     const session = fetched.session.session
     const saved = this.#saved()
     const ours = saved?.session === session || saved?.session === null
@@ -142,7 +164,12 @@ export default class extends DeviceController {
     }
     const ways = waysShown(null, true, this.reached, this.drives)
     const answers = answersIn(this.panelTarget, ways)
-    this.kept = await this.#sendWith(fetched, answers, "kept")
+    this.keeping = true
+    this.render()
+    const kept = await this.#sendWith(fetched, answers, "kept")
+    if (run !== this.run) return
+    this.keeping = false
+    this.kept = kept
     if (!this.kept.saved) return
     const answered = answeredAll(answers, ways, this.reference)
     this.#remember({ session, kept: true, answered })
@@ -155,9 +182,11 @@ export default class extends DeviceController {
   }
 
   #forgetCapture() {
+    this.look++
     this.fetched = null
     this.kept = null
     this.looking = false
+    this.keeping = false
     this.looked = false
   }
 

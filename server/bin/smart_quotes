@@ -1,11 +1,40 @@
 #!/usr/bin/env ruby
-require_relative "../lib/linters/smart_quotes"
+REPLACEMENTS = {
+  "\u2018" => "'", "\u2019" => "'", "\u201C" => '"',
+  "\u201D" => '"', "\u2032" => "'", "\u2033" => '"'
+}.freeze
+PATTERN = Regexp.union(REPLACEMENTS.keys).freeze
+TR_FROM = REPLACEMENTS.keys.join.freeze
+TR_TO = REPLACEMENTS.values.join.freeze
+GLOB = "**/*.{css,erb,html,js,md,rb,yml}".freeze
+EXCLUDED = %r{\A(log|storage|tmp|vendor)/}.freeze
+
+paths = Dir.glob(GLOB).reject { it.match?(EXCLUDED) }
 
 case ARGV[0]
 when "find", nil
-  exit Linters::SmartQuotes.new.find
+  offenses = paths.flat_map do |path|
+    File.foreach(path, encoding: "UTF-8").with_index(1).flat_map do |line, number|
+      next [] unless line.match?(PATTERN)
+
+      line.enum_for(:scan, PATTERN).map { "#{path}:#{number}:#{Regexp.last_match.begin(0) + 1}: #{Regexp.last_match[0]}" }
+    end
+  end
+
+  if offenses.any?
+    puts offenses, "\n#{offenses.size} smart quote offense(s). Run: bin/smart_quotes replace"
+    exit 1
+  else
+    puts "#{paths.size} files inspected, no offenses detected"
+  end
 when "replace"
-  Linters::SmartQuotes.new.replace
+  paths.each do |path|
+    content = File.read(path, encoding: "UTF-8")
+    next unless content.match?(PATTERN)
+
+    File.write(path, content.tr(TR_FROM, TR_TO), encoding: "UTF-8")
+    puts "Fixed #{path}"
+  end
 else
   puts "Usage: bin/smart_quotes [find|replace]"
   exit 1

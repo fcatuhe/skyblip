@@ -18,14 +18,18 @@ export function supportCodeOf(browser) {
 }
 
 const BROWSERS = [
+  ['Facebook', /FBAV\/(\d+)/], ['Facebook', /FBAN\/|FB_IAB\//],
+  ['Instagram', /Instagram[ /](\d+)/], ['Google App', /GSA\/(\d+)/],
   ['Edge', /Edg(?:A|iOS)?\/(\d+)/], ['Opera', /OPR\/(\d+)/], ['Samsung Internet', /SamsungBrowser\/(\d+)/],
-  ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+).*Safari/],
+  ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['WebView', /;\s*wv\)(?:.*Chrome\/(\d+))?/],
+  ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+).*Safari/],
 ];
 const SYSTEMS = [['Android', /Android/], ['iOS', /iPhone|iPad|iPod/], ['ChromeOS', /CrOS/], ['macOS', /Mac OS X/], ['Windows', /Windows/], ['Linux', /Linux/]];
 
 export function browserFactsOf(agent) {
   const ua = agent?.userAgent ?? '';
-  const [name, major] = BROWSERS.map(([family, pattern]) => [family, ua.match(pattern)?.[1]]).find(([, version]) => version) ?? [null, null];
+  const matched = BROWSERS.map(([family, pattern]) => [family, ua.match(pattern)]).find(([, match]) => match);
+  const [name, major] = matched ? [matched[0], matched[1][1] ?? null] : [null, null];
   return {
     browser_name: name,
     browser_major: major === null ? null : Number(major),

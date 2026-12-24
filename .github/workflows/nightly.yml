@@ -219,29 +219,7 @@ jobs:
           fi
           echo "0c12fd08786a532ca16215be7df95e64c725e2e80e70ba5b5cf65b6954847b4a  $HOME/.cache/tla/everystate" | sha256sum -c -
       - name: sweep 200 random seeds (50,000 C++ Aboard steps)
-        run: |
-          ruby -e '
-            require "open3"
-            require "tmpdir"
-            ev = File.expand_path("~/.cache/tla/everystate")
-            Dir.mktmpdir do |td|
-              driver = File.join(td, "aboard_trace")
-              out, st = Open3.capture2e("c++", "-std=c++20", "-O2", "-Wall", "-Wextra", "-Werror",
-                "-fsanitize=address,undefined,float-cast-overflow", "-fno-sanitize-recover=all",
-                "-I", "firmware", "firmware/test/tla/conform/aboard_trace.cpp", "-o", driver)
-              abort out unless st.success?
-              (1..200).each do |seed|
-                trace = File.join(td, "s#{seed}.jsonl")
-                t_out, t_st = Open3.capture2e(driver, "random", seed.to_s, "250")
-                abort t_out unless t_st.success?
-                File.write(trace, t_out)
-                c_out, c_st = Open3.capture2e(ev, "conform", "-config", "conform/AboardConform.cfg",
-                  "-trace", trace, "Aboard.tla", chdir: "firmware/test/tla")
-                abort "FAIL seed #{seed}:\n#{c_out}" unless c_st.exitstatus == 0
-              end
-              warn "OK: 200 seeds (50,000 C++ transitions) conformed to Aboard.tla"
-            end
-          '
+        run: ruby scripts/check_tla_conform.rb --sweep 200 ~/.cache/tla/everystate
 
   esbmc:
     if: github.event.schedule != '0 4 * * 0'

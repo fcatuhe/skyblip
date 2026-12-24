@@ -67,7 +67,10 @@ export default class extends DeviceController {
 
   #send(change) {
     this.changedUnder = false
-    if (this.editing) this.editing.sent = true
+    if (this.editing) {
+      this.editing.sent = true
+      this.editing.inFlight = false
+    }
     this.unit.updater.changeAircraft(change)
   }
 
@@ -116,6 +119,10 @@ export default class extends DeviceController {
     const state = unit?.state ?? null
     const fleet = unit?.linked ? fleetOf(state) : null
     this.element.hidden = !fleet || prompting(state)
+    if (!fleet && this.editing) {
+      this.editing.sent = false
+      this.editing.inFlight = false
+    }
     this.#message(state, fleet)
     if (!fleet) return
     this.#follow(state, fleet)
@@ -139,9 +146,11 @@ export default class extends DeviceController {
   #follow(state, fleet) {
     const { editing } = this
     if (!editing) return
-    if (editing.sent && state.phase === "ready" && state.notice?.during === "set") {
+    if (editing.sent && state.phase !== "ready") editing.inFlight = true
+    if (editing.sent && state.phase === "ready" && (state.notice?.during === "set" || editing.inFlight)) {
       editing.sent = false
-      if (state.notice.key === "saved") return this.#close()
+      editing.inFlight = false
+      if (state.notice?.during === "set" && state.notice.key === "saved") return this.#close()
     }
     if (!editing.sent && fleet.revision !== editing.revision) {
       this.changedUnder = true

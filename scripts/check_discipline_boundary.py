@@ -4,11 +4,10 @@ import posixpath
 import re
 import sys
 
-from check_protocol_boundary import STANDARD
+from check_protocol_boundary import angle_violations, walk_sources
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DISCIPLINES = os.path.join(ROOT, "firmware", "disciplines")
-ANGLE = re.compile(r"^\s*#\s*include\s*<([^>]+)>", re.M)
 QUOTED = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.M)
 
 READABLE = ("core/model/", "core/flight/", "core/traffic/", "core/units/", "core/util/",
@@ -17,22 +16,12 @@ READABLE = ("core/model/", "core/flight/", "core/traffic/", "core/units/", "core
 
 def violations(disciplines=DISCIPLINES):
     found = []
-    for folder, _, names in sorted(os.walk(disciplines)):
-        own = os.path.relpath(folder, os.path.dirname(disciplines)).replace(os.sep, "/") + "/"
-        readable = READABLE + (own,)
-        for name in sorted(names):
-            path = os.path.join(folder, name)
-            relative = own + name
-            try:
-                with open(path, encoding="utf-8") as source:
-                    text = source.read()
-            except UnicodeDecodeError:
-                continue
-            found += [f"{relative} includes <{header}>, which is not the C++ standard library"
-                      for header in ANGLE.findall(text) if header not in STANDARD]
-            found += [f'{relative} includes "{header}", which a discipline may not read'
-                      for header in QUOTED.findall(text)
-                      if not posixpath.normpath(header).startswith(readable)]
+    for relative, text in walk_sources(disciplines):
+        readable = READABLE + (posixpath.dirname(relative) + "/",)
+        found += angle_violations(relative, text)
+        found += [f'{relative} includes "{header}", which a discipline may not read'
+                  for header in QUOTED.findall(text)
+                  if not posixpath.normpath(header).startswith(readable)]
     return found
 
 

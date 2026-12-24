@@ -302,7 +302,8 @@ jobs:
           path: ~/.cache/pip
           key: lint-pip-${{ runner.arch }}-${{ hashFiles('.github/lint/requirements.txt') }}
       - name: install clang-format and clang-tidy
-        run: pip install --disable-pip-version-check -r .github/lint/requirements.txt
+        run: |
+          pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r .github/lint/requirements.txt
       - name: restore clang-tidy cache
         uses: actions/cache/restore@v6
         with:

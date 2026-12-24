@@ -1,3 +1,5 @@
+import binascii
+
 import blip_diagnostics_layout as layout
 
 RECORD_BYTES = 24
@@ -9,32 +11,14 @@ class RecordError(Exception):
     """A slot that is no record: erased flash, a torn write, or an unknown type."""
 
 
-def uint8(at):
-    return lambda raw, flags: raw[at]
+def integer(size, signed=False):
+    return lambda at: lambda raw, flags: int.from_bytes(raw[at:at + size], "little", signed=signed)
 
 
-def int8(at):
-    return lambda raw, flags: int.from_bytes(raw[at:at + 1], "little", signed=True)
-
-
-def uint24(at):
-    return lambda raw, flags: int.from_bytes(raw[at:at + 3], "little")
-
-
-def uint16(at):
-    return lambda raw, flags: int.from_bytes(raw[at:at + 2], "little")
-
-
-def int16(at):
-    return lambda raw, flags: int.from_bytes(raw[at:at + 2], "little", signed=True)
-
-
-def uint32(at):
-    return lambda raw, flags: int.from_bytes(raw[at:at + 4], "little")
-
-
-def int32(at):
-    return lambda raw, flags: int.from_bytes(raw[at:at + 4], "little", signed=True)
+uint8, int8 = integer(1), integer(1, True)
+uint16, int16 = integer(2), integer(2, True)
+uint24 = integer(3)
+uint32, int32 = integer(4), integer(4, True)
 
 
 def enum8(at, names):
@@ -247,11 +231,7 @@ def decode_flight_event(raw, base_utc_s):
 
 
 def crc16_ccitt(data, crc=0):
-    for byte in data:
-        crc ^= byte << 8
-        for _ in range(8):
-            crc = ((crc << 1) ^ 0x1021) & 0xFFFF if crc & 0x8000 else (crc << 1) & 0xFFFF
-    return crc
+    return binascii.crc_hqx(data, crc)
 
 
 def decode_chunk(store, raw, base_utc_s, first_index):
