@@ -5,6 +5,7 @@
 
 #include "core/radio/log.h"
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pages/no_tx.h"
 #include "products/skyblip_go/pages/page.h"
 
 namespace skyblip::go {
@@ -28,6 +29,7 @@ struct RadioLogSnapshot {
     int8_t noise_dbm{0};
     int row_count{0};
     const radio::Log* log{nullptr};
+    CornerPatch marks[2]{};
 };
 
 void draw_radio_log(ui::Canvas& canvas, const RadioLogSnapshot& snapshot);

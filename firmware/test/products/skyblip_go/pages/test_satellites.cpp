@@ -51,7 +51,7 @@ TEST_CASE(
 
     CHECK(reads_in(canvas, "SATELLITES", 0, 0, 120, 12));
     CHECK(reads_in(canvas, "NAV 098MS", 130, 150, 200, 168));
-    CHECK(reads_in(canvas, "USED 3 OF 10", 60, 0, 200, 12));
+    CHECK(reads_in(canvas, "USED 3 OF 10", 60, 140, 200, 156));
     CHECK(reads_in(canvas, "GPS", 0, 130, 60, 145));
     CHECK(reads_in(canvas, "BDS", 0, 130, 120, 145));
     CHECK(reads_in(canvas, "HDOP 0.90", 0, 150, 130, 168));
@@ -72,7 +72,7 @@ TEST_CASE("satellites page: before the first GSV set the solution stands in for 
     draw_satellites(canvas, snapshot);
 
     CHECK(reads_in(canvas, "WAIT FOR THE LEVELS", 0, 176, 200, 196));
-    CHECK(reads_in(canvas, "USED 3", 60, 0, 200, 12));
+    CHECK(reads_in(canvas, "USED 3", 60, 140, 200, 156));
     CHECK(reads_in(canvas, "GPS 3", 0, 18, 120, 32));
     CHECK(ink_in(canvas, 4, 40, 196, 130) == 0);
 }
@@ -86,7 +86,7 @@ TEST_CASE(
     CHECK(reads_in(canvas, "NO SATELLITE HEARD", 0, 176, 200, 196));
     CHECK(reads_in(canvas, "MOVE OUT", 0, 140, 80, 158));
     CHECK(reads_in(canvas, "HDOP ---", 0, 150, 130, 168));
-    CHECK(ink_in(canvas, 130, 150, 200, 168) == 0);
+    CHECK(ink_in(canvas, 130, 156, 200, 168) == 0);
 }
 
 TEST_CASE(

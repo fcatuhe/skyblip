@@ -264,7 +264,7 @@ TEST_CASE("radar page: with nothing to fill the table the count dashes, and a fi
     CHECK(reads_in(radar(flying(0)), "0", 170, 170, 200, 200, 3));
 }
 
-TEST_CASE("radar page: the count says TRAFFIC, and TFC where the word would touch the ring") {
+TEST_CASE("radar page: the count says TRAFFIC for one digit, and TFC for two on both plots") {
     RadarSnapshot one_digit = flying(0);
     one_digit.heard_count = 4;
     CHECK(reads_in(radar(one_digit), "TRAFFIC", 120, 175, 190, 200));
@@ -276,7 +276,9 @@ TEST_CASE("radar page: the count says TRAFFIC, and TFC where the word would touc
     CHECK_FALSE(reads_in(to_scale, "TRAFFIC", 0, 0, 200, 200));
 
     two_digits.plot = RadarPlot::All;
-    CHECK(reads_in(radar(two_digits), "TRAFFIC", 100, 175, 190, 200));
+    const Glass all = radar(two_digits);
+    CHECK(reads_in(all, "TFC", 120, 175, 190, 200));
+    CHECK_FALSE(reads_in(all, "TRAFFIC", 0, 0, 200, 200));
 }
 
 TEST_CASE("radar page: the footer sits on one baseline, a margin clear of the glass edge") {

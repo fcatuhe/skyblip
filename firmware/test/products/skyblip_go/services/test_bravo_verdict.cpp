@@ -64,7 +64,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "bravo verdict: a Bravo with UTC and no position to place its ADS-B on says FINDS FIX, "
+    "bravo verdict: a Bravo with UTC and no position to place its ADS-B on says NO FIX, "
     "with no B and no tone") {
     Flight flight;
     flight.fly(3);
@@ -75,31 +75,33 @@ TEST_CASE(
         "\"charging\":false,\"power_level\":\"normal\",\"gnss_stage\":\"solving\"";
     flight.fly(2);
     CHECK_FALSE(go::marks_bravo_live(flight.glass()));
-    CHECK(go::corner_reads(flight.glass(), "BRAVO"));
-    CHECK(go::corner_reads(flight.glass(), "FINDS FIX"));
+    CHECK(go::corner_reads(flight.glass(), "B"));
+    CHECK(go::corner_reads(flight.glass(), "NO FIX"));
     CHECK(flight.tones.empty());
     CHECK(status_says(flight, "finds_fix"));
-    CHECK(row_reads(nearby(flight), "FINDS FIX"));
+    CHECK(row_reads(nearby(flight), "NO FIX"));
 }
 
-TEST_CASE("bravo verdict: a lost Bravo on a low cell says its cell over why it is lost") {
+TEST_CASE("bravo verdict: a lost Bravo on a low cell shows only why it is lost") {
     Flight flight;
     flight.tango.bravo.health.utc_valid = false;
     flight.tango.bravo.health.status_fields =
         "\"battery_percent\":9,\"charging\":false,\"power_level\":\"low\",\"gnss_stage\":\"blind\"";
     flight.fly(3);
     CHECK(flight.state().bravo == comms::BravoState::NoUtc);
-    CHECK(go::corner_reads(flight.glass(), "BRAVO", false));
-    CHECK(go::corner_reads(flight.glass(), "BAT 9%", false));
-    CHECK(go::corner_reads(flight.glass(), "MOVE OUT", false));
+    CHECK(go::corner_reads(flight.glass(), "B", true));
+    CHECK(go::corner_reads(flight.glass(), "NO UTC", false));
+    CHECK_FALSE(go::corner_reads(flight.glass(), "BAT 9%", false));
 }
 
-TEST_CASE("bravo verdict: a live Bravo on a low cell keeps its B, and status says cell_low") {
+TEST_CASE(
+    "bravo verdict: a live Bravo on a low cell keeps its B with a cell tab, and status says "
+    "cell_low") {
     Flight flight;
     flight.tango.bravo.health.status_fields =
         "\"battery_percent\":9,\"charging\":false,\"power_level\":\"low\"";
     flight.fly(3);
     CHECK(go::marks_bravo_live(flight.glass()));
-    CHECK(go::corner_reads(flight.glass(), "BAT 9%"));
+    CHECK(go::marks_bravo_low_cell(flight.glass()));
     CHECK(status_says(flight, "cell_low"));
 }

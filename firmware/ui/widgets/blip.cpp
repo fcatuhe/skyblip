@@ -74,7 +74,8 @@ int bottom_row(const Sprite& sprite, bool flip) {
     return top_row(sprite, flip) + sprite.height - 1;
 }
 
-void blit(Canvas& canvas, int x, int y, const Sprite& sprite, bool flip, bool fill) {
+void blit(Canvas& canvas, int x, int y, const Sprite& sprite, bool flip, bool fill,
+          bool ink = true) {
     for (int row = 0; row < sprite.height; row++) {
         const uint32_t bits = sprite.rows[flip ? sprite.height - 1 - row : row];
         if (bits == 0) continue;
@@ -84,7 +85,25 @@ void blit(Canvas& canvas, int x, int y, const Sprite& sprite, bool flip, bool fi
         while (last > first && !(bits & (1u << last))) last--;
         for (int column = first; column <= last; column++)
             if (fill || (bits & (1u << column)))
-                canvas.set_pixel(x + sprite.origin_dx + column, row_y, true);
+                canvas.set_pixel(x + sprite.origin_dx + column, row_y, ink);
+    }
+}
+
+void blit_halo(Canvas& canvas, int x, int y, const Sprite& sprite, bool flip, bool fill,
+               bool halo) {
+    for (int row = 0; row < sprite.height; row++) {
+        const uint32_t bits = sprite.rows[flip ? sprite.height - 1 - row : row];
+        if (bits == 0) continue;
+        const int row_y = y + top_row(sprite, flip) + row;
+        int first = 0, last = sprite.width - 1;
+        while (first < sprite.width && !(bits & (1u << first))) first++;
+        while (last > first && !(bits & (1u << last))) last--;
+        for (int column = first; column <= last; column++) {
+            if (!(fill || (bits & (1u << column)))) continue;
+            const int px = x + sprite.origin_dx + column;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++) canvas.set_pixel(px + dx, row_y + dy, halo);
+        }
     }
 }
 
@@ -97,6 +116,17 @@ void draw_blip(Canvas& canvas, int x, int y, Vertical vertical, Trend trend, boo
     blit(canvas, x, y, body_of(vertical), flip, alarm);
     if (trend == Trend::Steady) return;
     blit(canvas, x, y, caret_of(vertical), !caret_above(trend), false);
+}
+
+void draw_blip_knockout(Canvas& canvas, int x, int y, Vertical vertical, Trend trend, bool alarm,
+                        bool ink) {
+    const bool flip = points_down(vertical);
+    blit_halo(canvas, x, y, body_of(vertical), flip, alarm, !ink);
+    if (trend != Trend::Steady)
+        blit_halo(canvas, x, y, caret_of(vertical), !caret_above(trend), false, !ink);
+    blit(canvas, x, y, body_of(vertical), flip, alarm, ink);
+    if (trend != Trend::Steady)
+        blit(canvas, x, y, caret_of(vertical), !caret_above(trend), false, ink);
 }
 
 int blip_above(Vertical vertical, Trend trend) {

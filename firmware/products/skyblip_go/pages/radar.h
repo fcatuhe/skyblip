@@ -6,6 +6,7 @@
 
 #include "core/comms/peer.h"
 #include "core/gnss/acquisition.h"
+#include "core/timing/transmit_gate.h"
 #include "core/traffic/alarm.h"
 #include "core/traffic/bearingless.h"
 #include "core/units/units.h"
@@ -66,6 +67,7 @@ struct RadarSnapshot {
     const traffic::BearinglessRow* bearingless{nullptr};
     int bearingless_more{0};
     const char* aircraft{""};
+    timing::NoTx no_tx{timing::NoTx::None};
 };
 
 void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot);

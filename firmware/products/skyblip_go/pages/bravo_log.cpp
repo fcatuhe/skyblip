@@ -13,10 +13,10 @@ using ui::kCellWidth;
 constexpr int column_x(int cell) { return kLeft + cell * kCellWidth; }
 
 constexpr int kTitleY = 2;
-constexpr int kFirmwareY = 12;
-constexpr int kCountsY = 22;
-constexpr int kRuleY = 32;
-constexpr int kFirstRowY = 36;
+constexpr int kFirmwareY = 14;
+constexpr int kCountsY = 24;
+constexpr int kRuleY = 34;
+constexpr int kFirstRowY = 38;
 constexpr int kLineHeight = 10;
 
 constexpr int kClockX = column_x(0);
@@ -50,12 +50,34 @@ int format_stamp(char* out, const diagnostics::Instant& at) {
 
 void draw_title(ui::Canvas& canvas, const BravoLogSnapshot& snapshot) {
     char text[16];
-    int written = format_string(text, "BRAVO ");
-    written += format_hex(text + written, snapshot.tag, 4);
-    text[written] = 0;
-    canvas.draw_text(kLeft, kTitleY, text, true, 1);
+    if (snapshot.state == comms::BravoState::Unpaired) {
+        text[format_string(text, "BRAVO")] = 0;
+    } else {
+        int written = format_string(text, "BRAVO ");
+        written += format_hex(text + written, snapshot.tag, 4);
+        text[written] = 0;
+    }
     const char* state = state_word(snapshot.state, snapshot.link);
-    right_aligned(canvas, kRightEnd, kTitleY, state);
+    const int y = snapshot.no_tx_mark.width > 0 ? kTightMarkTop + kNoTxPad : kTitleY;
+    right_aligned(canvas, kRightEnd, y, state);
+    if (snapshot.no_tx_mark.width == 0) {
+        canvas.draw_text(kLeft, y, text, true, 1);
+        return;
+    }
+    const int left = snapshot.no_tx_mark.x + snapshot.no_tx_mark.width + 2;
+    const int state_left = kRightEnd - text_cells(state) * kCellWidth - 2;
+    const int avail = state_left - left;
+    if (text_width(text, 1) <= avail) {
+        canvas.draw_text(left + (avail - text_width(text, 1)) / 2, y, text, true, 1);
+        return;
+    }
+    if (snapshot.state != comms::BravoState::Unpaired) {
+        int written = format_string(text, "B ");
+        written += format_hex(text + written, snapshot.tag, 4);
+        text[written] = 0;
+        if (text_width(text, 1) <= avail)
+            canvas.draw_text(left + (avail - text_width(text, 1)) / 2, y, text, true, 1);
+    }
 }
 
 int format_cell(char* out, const comms::PeerHealth& health) {

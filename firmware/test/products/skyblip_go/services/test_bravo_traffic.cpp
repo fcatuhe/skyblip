@@ -171,7 +171,7 @@ TEST_CASE("bravo traffic: a lost health says NO LINK reversed, with one tone, un
 
     flight.fly(4);
     CHECK(flight.state().bravo == comms::BravoState::LinkDown);
-    CHECK(go::corner_reads(flight.glass(), "BRAVO", false));
+    CHECK(go::corner_reads(flight.glass(), "B", true));
     CHECK(go::corner_reads(flight.glass(), "NO LINK", false));
     CHECK_FALSE(go::marks_bravo_live(flight.glass()));
     CHECK(flight.tones == std::vector<uint16_t>{annunciation::kNoteC7Hz});
@@ -199,30 +199,31 @@ TEST_CASE("bravo traffic: a deaf receiver and a Bravo without UTC are lost, and 
     flight.tango.bravo.health.utc_valid = false;
     flight.fly(2);
     CHECK(flight.state().bravo == comms::BravoState::NoUtc);
-    CHECK(go::corner_reads(flight.glass(), "MOVE OUT", false));
+    CHECK(go::corner_reads(flight.glass(), "NO UTC", false));
     CHECK(flight.tones.size() == 1);
 
     flight.go().show(go::Page::SelfTest);
     flight.go().run(flight.tango.now_ms, flight.tango.now_ms + 1100);
     CHECK(reads_in(flight.glass(), "BRAVO 3F2A", 0, go::kSelfTestFirstRowY, go::kGlassWidth,
                    go::kGlassHeight));
-    CHECK(reads_in(flight.glass(), "MOVE OUT", 0, go::kSelfTestFirstRowY, go::kGlassWidth,
+    CHECK(reads_in(flight.glass(), "NO UTC", 0, go::kSelfTestFirstRowY, go::kGlassWidth,
                    go::kGlassHeight));
 }
 
-TEST_CASE("bravo traffic: a live Bravo whose health says its cell is low says so on the radar") {
+TEST_CASE("bravo traffic: a live Bravo whose health says its cell is low marks beside live B") {
     Flight flight;
     flight.fly(3);
     REQUIRE(flight.state().bravo == comms::BravoState::Live);
-    CHECK_FALSE(go::corner_reads(flight.glass(), "BAT"));
+    CHECK_FALSE(go::marks_bravo_low_cell(flight.glass()));
     flight.tango.bravo.health.status_fields =
         "\"battery_percent\":9,\"charging\":false,\"power_level\":\"low\"";
     flight.fly(2);
-    CHECK(go::corner_reads(flight.glass(), "BAT 9%"));
+    CHECK(go::marks_bravo_low_cell(flight.glass()));
+    CHECK_FALSE(go::corner_reads(flight.glass(), "BAT 9%"));
 
     flight.tango.bravo.health.status_fields = "\"charging\":true,\"power_level\":\"normal\"";
     flight.fly(2);
-    CHECK_FALSE(go::corner_reads(flight.glass(), "BAT 9%"));
+    CHECK_FALSE(go::marks_bravo_low_cell(flight.glass()));
     CHECK(go::marks_bravo_live(flight.glass()));
 }
 
@@ -234,7 +235,7 @@ TEST_CASE("bravo traffic: a Bravo that loses the UTC it had is lost, with one to
     flight.tango.bravo.health.utc_valid = false;
     flight.fly(2);
     CHECK(flight.state().bravo == comms::BravoState::NoUtc);
-    CHECK(go::corner_reads(flight.glass(), "MOVE OUT", false));
+    CHECK(go::corner_reads(flight.glass(), "NO UTC", false));
     CHECK(flight.tones == std::vector<uint16_t>{annunciation::kNoteC7Hz});
 }
 
@@ -249,7 +250,8 @@ TEST_CASE("bravo traffic: a Bravo that reboots after having UTC is lost until it
     flight.fly(5);
     REQUIRE(flight.tango.service().link() == go::BravoLink::Up);
     CHECK(flight.state().bravo == comms::BravoState::NoUtc);
-    CHECK(go::corner_reads(flight.glass(), "BRAVO", false));
+    CHECK(go::corner_reads(flight.glass(), "B", true));
+    CHECK(go::corner_reads(flight.glass(), "NO UTC", false));
     CHECK(flight.tones == std::vector<uint16_t>{annunciation::kNoteC7Hz});
 
     flight.tango.bravo.health.utc_valid = true;

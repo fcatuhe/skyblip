@@ -152,7 +152,16 @@ void row_label(ui::Canvas& canvas, int y, const char* label, bool valid) {
 
 void draw_gmeter(ui::Canvas& canvas, const GMeterSnapshot& snapshot) {
     canvas.clear(true);
-    canvas.draw_text(kLeft, kTitleY, "G METER", true, 2);
+    const int title_width = text_width("G METER", 2);
+    int title_x = kLeft;
+    if (snapshot.marks[0].width > 0 || snapshot.marks[1].width > 0) {
+        const int left =
+            snapshot.marks[0].width > 0 ? snapshot.marks[0].x + snapshot.marks[0].width + 2 : kLeft;
+        const int right =
+            snapshot.marks[1].width > 0 ? snapshot.marks[1].x - 2 : kGlassWidth - kLeft;
+        title_x = left + (right - left - title_width) / 2;
+    }
+    canvas.draw_text(title_x, kTitleY, "G METER", true, 2);
     canvas.horizontal_line(kLeft, kRuleY, kGlassWidth - 2 * kLeft, true);
 
     if (!snapshot.inclinometer_fitted) {

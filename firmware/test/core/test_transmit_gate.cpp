@@ -185,3 +185,27 @@ TEST_CASE("transmit gate: positions held name HELD, shown 10 s later, and the ga
     judge_between(gate, held, 30050, 30100);
     CHECK(gate.shown() == NoTx::Held);
 }
+
+TEST_CASE("transmit gate: held tracks Fix and Utc after first fix while shown keeps them out") {
+    TransmitGate gate;
+    judge_between(gate, all_met(), 0, 60000);
+    REQUIRE(gate.transmits());
+    CHECK(gate.held() == NoTx::None);
+
+    const Requirements no_fix = without(&Requirements::fix);
+    judge_between(gate, no_fix, 60050, 69950);
+    CHECK(gate.held() == NoTx::None);
+    gate.judge(no_fix, 70050);
+    CHECK(gate.shown() == NoTx::None);
+    CHECK(gate.held() == NoTx::Fix);
+
+    const Requirements no_utc = without(&Requirements::utc);
+    gate.judge(no_utc, 70100);
+    CHECK(gate.shown() == NoTx::None);
+    CHECK(gate.held() == NoTx::Utc);
+
+    const Requirements no_pps = without(&Requirements::pps);
+    gate.judge(no_pps, 70150);
+    CHECK(gate.shown() == NoTx::None);
+    CHECK(gate.held() == NoTx::Pps);
+}

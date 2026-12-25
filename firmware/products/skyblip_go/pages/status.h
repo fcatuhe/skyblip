@@ -8,6 +8,7 @@
 #include "core/settings/address.h"
 #include "core/timing/transmit_gate.h"
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pages/no_tx.h"
 
 namespace skyblip::go {
 
@@ -50,6 +51,7 @@ struct StatusSnapshot {
     power::ChargeCondition charge{power::ChargeCondition::Unknown};
     uint16_t battery_mv{0};
     uint8_t battery_percent{0};
+    CornerPatch marks[2]{};
 };
 
 void draw_status(ui::Canvas& canvas, const StatusSnapshot& snapshot);

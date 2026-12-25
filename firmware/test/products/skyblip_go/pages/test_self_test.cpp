@@ -347,11 +347,11 @@ TEST_CASE("self-test page: a paired Go lists its Bravo by tag under the bus, and
                           Row{skyblip::comms::BravoState::Live, "ON"},
                           Row{skyblip::comms::BravoState::CellLow, "ON"},
                           Row{skyblip::comms::BravoState::Untimed, "ON"},
-                          Row{skyblip::comms::BravoState::FindsFix, "FINDS FIX"},
+                          Row{skyblip::comms::BravoState::FindsFix, "NO FIX"},
                           Row{skyblip::comms::BravoState::LinkDown, "NO LINK"},
                           Row{skyblip::comms::BravoState::ReceiverDown, "RX DOWN"},
                           Row{skyblip::comms::BravoState::GpsOff, "GPS OFF"},
-                          Row{skyblip::comms::BravoState::NoUtc, "MOVE OUT"}}) {
+                          Row{skyblip::comms::BravoState::NoUtc, "NO UTC"}}) {
         CAPTURE(row.verdict);
         snapshot.bravo = row.state;
         Glass canvas;
@@ -361,7 +361,7 @@ TEST_CASE("self-test page: a paired Go lists its Bravo by tag under the bus, and
     }
 }
 
-TEST_CASE("self-test page: a Bravo whose link the Go refused reads UPDATE, not NO LINK") {
+TEST_CASE("self-test page: an unsupported Bravo link reads UPDATE and a narrow link NO LINK") {
     const SelfTestPart parts[] = {{"RADIO", PartState::Pass}, {"LINK", PartState::Pass, "BLE"}};
     const uint8_t found[] = {0x76};
     const char* const roles[] = {"BARO"};
@@ -371,12 +371,14 @@ TEST_CASE("self-test page: a Bravo whose link the Go refused reads UPDATE, not N
     snapshot.i2c_address_count = 1;
     snapshot.bravo_tag = 0x3F2A;
     snapshot.bravo = skyblip::comms::BravoState::LinkDown;
-    for (const BravoLink link : {BravoLink::Unsupported, BravoLink::Narrow}) {
-        snapshot.bravo_link = link;
-        Glass canvas;
-        draw_self_test(canvas, snapshot);
-        CHECK(row_reads(canvas, 3, "UPDATE"));
-    }
+    snapshot.bravo_link = BravoLink::Unsupported;
+    Glass unsupported;
+    draw_self_test(unsupported, snapshot);
+    CHECK(row_reads(unsupported, 3, "UPDATE"));
+    snapshot.bravo_link = BravoLink::Narrow;
+    Glass narrow;
+    draw_self_test(narrow, snapshot);
+    CHECK(row_reads(narrow, 3, "NO LINK"));
 }
 
 TEST_CASE(
@@ -403,11 +405,11 @@ TEST_CASE(
     Glass lost;
     draw_self_test(lost, snapshot);
     CHECK(reads_at(lost, kSelfTestLeftX, self_test_row_y(last), "BRAVO 3F2A"));
-    CHECK(row_reads(lost, last, "MOVE OUT"));
+    CHECK(row_reads(lost, last, "NO UTC"));
 
     snapshot.bravo = skyblip::comms::BravoState::WaitingUtc;
     Glass waiting;
     draw_self_test(waiting, snapshot);
     CHECK(reads_at(waiting, kSelfTestLeftX, self_test_row_y(last), "BRAVO 3F2A"));
-    CHECK(row_reads(waiting, last, "MOVE OUT"));
+    CHECK(row_reads(waiting, last, "NO UTC"));
 }

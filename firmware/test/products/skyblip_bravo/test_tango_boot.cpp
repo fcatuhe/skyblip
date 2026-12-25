@@ -43,7 +43,7 @@ TEST_CASE("tango boot: Bravo's first health without UTC reads waiting, with no t
     REQUIRE(booted.tango.service().link() == go::BravoLink::Up);
     CHECK(comms::waiting(booted.bravo()));
     CHECK(booted.tones_since_boot() == 0);
-    CHECK(go::corner_reads(booted.glass(), "BRAVO"));
+    CHECK(go::corner_reads(booted.glass(), "B"));
     CHECK(go::corner_reads(booted.glass(), "GPS OFF"));
 }
 
@@ -69,5 +69,5 @@ TEST_CASE("tango boot: a Bravo without UTC of its own is live once its Go has UT
     booted.tango.go.seconds(2, 5000, 900);
     CHECK(booted.bravo() == comms::BravoState::Live);
     CHECK(booted.tones_since_boot() == parked_tones);
-    CHECK_FALSE(go::corner_reads(booted.glass(), "MOVE OUT"));
+    CHECK_FALSE(go::corner_reads(booted.glass(), "NO UTC"));
 }

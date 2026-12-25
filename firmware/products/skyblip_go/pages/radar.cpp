@@ -3,7 +3,9 @@
 #include "core/units/units.h"
 #include "core/util/format.h"
 #include "products/skyblip_go/pages/bravo_corner.h"
+#include "products/skyblip_go/pages/bravo_word.h"
 #include "products/skyblip_go/pages/frame.h"
+#include "products/skyblip_go/pages/no_tx.h"
 #include "products/skyblip_go/pages/radar_bearingless.h"
 #include "products/skyblip_go/pages/radar_geometry.h"
 #include "products/skyblip_go/pages/radar_traffic.h"
@@ -208,6 +210,10 @@ RingWords ring_words(const RadarSnapshot& snapshot, char* cell_buffer) {
     return {state, stage};
 }
 
+bool bravo_live_relaying(const RadarSnapshot& snapshot) {
+    return comms::relaying(snapshot.bravo) && !bravo_link_refused(snapshot.bravo_link);
+}
+
 BravoCorner bravo_corner(const RadarSnapshot& snapshot) {
     return {snapshot.bravo, snapshot.bravo_battery_low, snapshot.bravo_battery_percent,
             snapshot.bravo_link};
@@ -224,28 +230,42 @@ void state_word(ui::Canvas& canvas, const char* word, int y, int scale) {
     canvas.draw_text(box.x + kLabelPad, box.y + kLabelPad, word, true, scale);
 }
 
-void bravo_live_mark(ui::Canvas& canvas, int right, int bottom) {
+constexpr int kLiveBravoWidth = 11;
+constexpr int kLiveBravoHeight = 13;
+constexpr int kLowCellTabWidth = 11;
+constexpr int kLowCellUnitWidth = 21;
+
+Bounds bravo_live_mark(ui::Canvas& canvas, int right, int bottom, bool low_cell) {
+    const int bx = right - kLiveBravoWidth;
+    const int by = bottom - kLiveBravoHeight;
+    if (low_cell) {
+        const int cx = bx - (kLowCellTabWidth - 1);
+        canvas.rectangle(cx, by, kLowCellTabWidth, kLiveBravoHeight, true, true);
+        canvas.rectangle(cx + 1, by + 3, 7, 7, false);
+        canvas.rectangle(cx + 8, by + 5, 1, 3, false, true);
+        canvas.rectangle(cx + 3, by + 5, 1, 3, false, true);
+    }
+    canvas.rectangle(bx, by, kLiveBravoWidth, kLiveBravoHeight, false, true);
     framed_letter(canvas, right, bottom, "B");
+    const int left = low_cell ? right - kLowCellUnitWidth : bx;
+    return {left - 1, by - 1, right, bottom};
 }
 
-void traffic_count(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
+Bounds traffic_count(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     char text[4];
-    if (snapshot.receiver_listening || comms::relaying(snapshot.bravo))
+    if (snapshot.receiver_listening || bravo_live_relaying(snapshot))
         text[format_unsigned(text, static_cast<uint32_t>(snapshot.heard_count))] = 0;
     else
         text[format_string(text, "-")] = 0;
     const int x = kGlassWidth - kMargin - text_width(text, kTrafficScale);
     const int y = kFooterBottom - kCharacterHeight * kTrafficScale;
     canvas.draw_text(x, y, text, true, kTrafficScale);
-    const bool shortened = snapshot.plot == RadarPlot::ToScale && text[1];
+    const bool shortened = text[1] != 0;
     const char* word = shortened ? "TFC" : "TRAFFIC";
     canvas.draw_text(x - kUnitGap - text_width(word, 1), kFooterY, word, true, 1);
-    if (comms::relaying(snapshot.bravo)) {
-        if (shortened)
-            bravo_live_mark(canvas, kGlassWidth - kMargin, y - kStackGap);
-        else
-            bravo_live_mark(canvas, x - kUnitGap, kFooterY - kStackGap);
-    }
+    if (!bravo_live_relaying(snapshot)) return {0, 0, -1, -1};
+    return bravo_live_mark(canvas, kGlassWidth - kMargin, y - kStackGap,
+                           snapshot.bravo_battery_low);
 }
 
 int banner_y_inside(const char* word, const Layout& layout) {
@@ -393,10 +413,16 @@ void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     flight_clock(canvas, snapshot);
     flight_word(canvas, snapshot);
     range_label(canvas, snapshot);
-    traffic_count(canvas, snapshot);
-    const int corner_right = draw_bearingless(canvas, snapshot);
-    const CornerPatch corner =
-        draw_bravo_corner(canvas, bravo_corner(snapshot), MarkLines::WordAndReason, corner_right);
+    const Bounds live_bravo = traffic_count(canvas, snapshot);
+    CornerPatch bravo_patch{};
+    if (bravo_live_relaying(snapshot)) {
+        draw_bearingless(canvas, snapshot);
+    } else {
+        bravo_patch = draw_bravo_corner(canvas, bravo_corner(snapshot), MarkLines::WordAndReason);
+    }
+    const CornerPatch no_tx_patch_box = draw_radar_no_tx(canvas, snapshot.no_tx);
+    const CornerOverlay corners{no_tx_patch_box, bravo_patch,
+                                bravo_badge_lost(snapshot.bravo, snapshot.bravo_link)};
 
     Box readings[4] = {range_box(snapshot), clock_box(snapshot)};
     int reading_count = 2;
@@ -418,8 +444,8 @@ void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     const int16_t track_angle16 =
         angle16_of_degrees(to_degrees(CentiDegrees(snapshot.track_cdeg)).value);
     if (snapshot.fix_valid) {
-        plot_leaders(canvas, snapshot, track_angle16);
-        plot_blips(canvas, snapshot, track_angle16);
+        plot_leaders(canvas, snapshot, track_angle16, corners);
+        plot_blips(canvas, snapshot, track_angle16, corners);
     }
 
     Wedge wedges[kMaxRadarTargets];
@@ -437,10 +463,21 @@ void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
 
     if (snapshot.fix_valid && snapshot.plot == RadarPlot::All) {
         const Box label = range_box(snapshot);
-        plot_rim(canvas, snapshot, track_angle16,
-                 {label.x, label.y, label.x + label.width - 1, label.y + label.height - 1});
+        Bounds keep_outs[4];
+        int keep_out_count = 0;
+        keep_outs[keep_out_count++] = {label.x, label.y, label.x + label.width - 1,
+                                       label.y + label.height - 1};
+        if (no_tx_patch_box.width > 0)
+            keep_outs[keep_out_count++] = {no_tx_patch_box.x, no_tx_patch_box.y,
+                                           no_tx_patch_box.x + no_tx_patch_box.width,
+                                           no_tx_patch_box.y + no_tx_patch_box.height};
+        if (bravo_patch.width > 0)
+            keep_outs[keep_out_count++] = {bravo_patch.x - 1, bravo_patch.y,
+                                           bravo_patch.x + bravo_patch.width - 1,
+                                           bravo_patch.y + bravo_patch.height};
+        if (live_bravo.right >= live_bravo.left) keep_outs[keep_out_count++] = live_bravo;
+        plot_rim(canvas, snapshot, track_angle16, keep_outs, keep_out_count);
     }
-    if (comms::lost(snapshot.bravo)) reverse_bravo_corner(canvas, corner);
 }
 
 }
