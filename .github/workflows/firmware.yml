@@ -503,6 +503,7 @@ jobs:
             LICENSES
             firmware/protocols/*/version.h
             firmware/products/*/PROTOCOLS
+            firmware/products/*/prj.conf
             lib/dev_release.rb
             lib/firmware_changes.rb
             lib/gh.rb
