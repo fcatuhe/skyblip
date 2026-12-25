@@ -101,7 +101,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
     end
   end
 
-  test "a desktop with no Bluetooth activates a new Go over USB on /briefing/activate" do
+  test "a desktop with no Bluetooth activates a new Go over USB on /briefing/activate with no press" do
     in_chrome_on "Windows"
     in_range
     without_web_bluetooth
@@ -117,8 +117,6 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       assert_selector ".unit-facts", text: "Connected · USB · 82 % · On the ground · 0.1.0+1000, development · Not activated"
 
       click_button "Activate"
-      assert_glass "ACTIVATE"
-      page.execute_script("#{unit("3F2A skyBlip")}.press()")
       assert_current_path "/briefing/devices/go-000003?activated=1"
       assert_selector ".unit-facts", text: "Connected · USB"
       assert_selector ".unit-row", text: "0.1.0+1765 is out"

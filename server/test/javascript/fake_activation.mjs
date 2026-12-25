@@ -132,10 +132,10 @@ export class FakeServer {
 
 export class FakeUnit extends FakeSkyblip {
   constructor({ seed = VECTORS.unit_seed, deviceId = VECTORS.device_id, trusted = VECTORS.server_public_key,
-    version = VECTORS.version, release = VECTORS.release, keyed = true, trustsBrowser = false, ...options } = {}) {
+    version = VECTORS.version, release = VECTORS.release, keyed = true, trustsBrowser = false, asksOverUsb = false, ...options } = {}) {
     super({ address: null, variant: VECTORS.variant, bluetoothTag: VECTORS.bluetooth_tag, ...options });
     this.unitKey = keyPair(seed);
-    Object.assign(this, { deviceId, trusted, version, release, keyed, trustsBrowser });
+    Object.assign(this, { deviceId, trusted, version, release, keyed, trustsBrowser, asksOverUsb });
     this.trustedId = hex(createHash('sha256').update(bytes(trusted)).digest().subarray(0, 4));
     this.nonce = null;
     this.serverNonce = null;
@@ -166,7 +166,7 @@ export class FakeUnit extends FakeSkyblip {
     if (this.mtu - ATT_HEADER_BYTES < REGISTRATION_FRAME_BYTES) return this.acknowledge(false, 'small_mtu');
     this.serverNonce = serverNonce;
     this.pending = 'register';
-    if (this.trustsBrowser) return this.press();
+    if (this.trustsBrowser || (this.defaultTransport() === 'usb' && !this.asksOverUsb)) return this.press();
     this.reply({ command: 'acknowledgement', acknowledge: false, pending: true, reason: 'confirm_register' });
   }
 
