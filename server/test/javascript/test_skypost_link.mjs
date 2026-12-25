@@ -9,7 +9,16 @@ import { readImage } from '#skyblip/image';
 import { decodeFrame, encodeFrame } from '#skyblip/link';
 import { LINK_REGISTRY } from '#skyblip/link_registry';
 import { reassemblePackets } from '#skyblip/smp';
-import { SKYPOST_SETTING_KEYS, SkypostLink, stationChanges, stationSettingsOf, stationSlugOf } from '#skyblip/skypost';
+import {
+  SKYPOST_SETTING_KEYS,
+  SkypostLink,
+  offeredReleaseOf,
+  sameOriginAssetPath,
+  stationChanges,
+  stationSettingsOf,
+  stationSlugOf,
+  verifyReleaseBytes,
+} from '#skyblip/skypost';
 import { CHANNEL, decodeWireFrames, encodeWireFrame } from '#skyblip/wire_frame';
 import { SKYBLIP_USB_PRODUCT, SKYBLIP_USB_VENDOR, usbHandleFor } from '#skyblip/usb_link';
 
@@ -571,4 +580,49 @@ test('SkypostLink blocks operations for wrong product or mismatched expectedSlug
   assert.equal(wrongSlug.link.state.canInstall, false);
   assert.equal(await wrongSlug.link.saveSettings({ station_name: 'NOPE' }), false);
   wrongSlug.link.disconnect();
+});
+
+test('offeredReleaseOf selects a newer release matching the station track, and sameOriginAssetPath + verifyReleaseBytes guard downloads', async () => {
+  const manifest = {
+    latest: {
+      production: { version: '0.9.0+4000', url: 'https://skyblip.eu/releases/v0.9.0/skypost-0.9.0.signed.bin' },
+      development: { version: '0.8.5+3952', url: 'https://skyblip.eu/releases/dev-3952/skypost-dev-3952.signed.bin' },
+    },
+  };
+  assert.equal(
+    offeredReleaseOf(manifest, { product: 'skypost', release: false, version: '0.8.5+3950' }, '0.8.5+3950')?.version,
+    '0.8.5+3952',
+  );
+  assert.equal(
+    offeredReleaseOf(manifest, { product: 'skypost', release: false, version: '0.8.5+3952' }, '0.8.5+3952'),
+    null,
+  );
+  assert.equal(
+    offeredReleaseOf(manifest, { product: 'skypost', release: true, version: '0.8.5+3950' }, '0.8.5+3950')?.version,
+    '0.9.0+4000',
+  );
+  assert.equal(
+    offeredReleaseOf(manifest, { product: 'go', release: false, version: '0.8.5+3950' }, '0.8.5+3950'),
+    null,
+  );
+
+  assert.equal(
+    sameOriginAssetPath('https://skyblip.eu/releases/dev-3952/skypost-dev-3952.signed.bin', 'https://skyblip.eu'),
+    '/releases/dev-3952/skypost-dev-3952.signed.bin',
+  );
+  assert.equal(
+    sameOriginAssetPath('https://evil.example/releases/dev-3952/skypost-dev-3952.signed.bin', 'https://skyblip.eu'),
+    null,
+  );
+  assert.equal(
+    sameOriginAssetPath('https://skyblip.eu/other/file.bin', 'https://skyblip.eu'),
+    null,
+  );
+
+  const bytes = Uint8Array.of(1, 2, 3, 4);
+  const expected = '9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a';
+  assert.equal(await verifyReleaseBytes(bytes, expected), true);
+  assert.equal(await verifyReleaseBytes(bytes, expected.toUpperCase()), true);
+  assert.equal(await verifyReleaseBytes(bytes, '0'.repeat(64)), false);
+  assert.equal(await verifyReleaseBytes(bytes, null), true);
 });

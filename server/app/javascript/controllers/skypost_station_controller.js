@@ -3,7 +3,13 @@ import { Turbo } from "@hotwired/turbo-rails"
 import { httpServer } from "#skyblip/activation"
 import { hasWebBluetooth, requestDevice } from "#skyblip/ble"
 import { hasUsbLink } from "#skyblip/readiness"
-import { SkypostLink, stationSlugOf } from "#skyblip/skypost"
+import {
+  SkypostLink,
+  offeredReleaseOf,
+  sameOriginAssetPath,
+  stationSlugOf,
+  verifyReleaseBytes,
+} from "#skyblip/skypost"
 import { requestUsbHandle } from "#skyblip/usb_link"
 import { say, sayNotice } from "controllers/briefing/words"
 
@@ -11,7 +17,7 @@ export default class extends Controller {
   static targets = [
     "connectBle", "connectUsb", "disconnect", "notice",
     "address", "activation", "linkState", "firmware",
-    "fieldset", "saveButton", "activateButton", "firmwareFile", "uploadButton",
+    "fieldset", "saveButton", "activateButton", "updateLatestButton", "firmwareFile", "uploadButton",
     "stationName", "wifiSsid", "wifiPassword", "openWifi", "relayMode", "feedSource"
   ]
   static values = {
@@ -19,11 +25,15 @@ export default class extends Controller {
     challenges: String,
     registrations: String,
     stationsBase: String,
+    manifest: String,
   }
 
   connect() {
     this.populated = false
     this.navigatedTo = null
+    this.manifest = null
+    this.manifestLoaded = false
+    this.downloadingFirmware = false
     this.link = new SkypostLink({
       expectedSlug: this.hasSlugValue ? this.slugValue : null,
       onChange: state => this.#render(state),
@@ -94,16 +104,49 @@ export default class extends Controller {
   }
 
   chooseFirmware() {
-    if (!this.hasFirmwareFileTarget || !this.link.state.canInstall) return
+    if (!this.hasFirmwareFileTarget || !this.link.state.canInstall || this.downloadingFirmware) return
     this.firmwareFileTarget.value = ""
     this.firmwareFileTarget.click()
   }
 
   async firmwareSelected() {
     const file = this.firmwareFileTarget.files?.[0]
-    if (!file || !this.link.state.canInstall) return
+    if (!file || !this.link.state.canInstall || this.downloadingFirmware) return
     this.localNotice = null
     const bytes = new Uint8Array(await file.arrayBuffer())
+    await this.link.installFirmware(bytes)
+  }
+
+  async installLatest() {
+    const state = this.link.state
+    const offered = offeredReleaseOf(this.manifest, state.identity, state.running)
+    if (!offered || !state.canInstall || this.downloadingFirmware) return
+    const path = sameOriginAssetPath(offered.url)
+    if (!path) {
+      this.localNotice = { key: "download_failed" }
+      this.#render(this.link.state)
+      return
+    }
+    this.localNotice = null
+    this.downloadingFirmware = true
+    this.#render(this.link.state)
+    let bytes
+    try {
+      const response = await fetch(path)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      bytes = new Uint8Array(await response.arrayBuffer())
+      if (!(await verifyReleaseBytes(bytes, offered.sha256))) throw new Error("SHA-256 mismatch")
+    } catch {
+      this.downloadingFirmware = false
+      this.localNotice = { key: "download_failed" }
+      this.#render(this.link.state)
+      return
+    }
+    this.downloadingFirmware = false
+    if (!this.link.state.canInstall) {
+      this.#render(this.link.state)
+      return
+    }
     await this.link.installFirmware(bytes)
   }
 
@@ -152,9 +195,23 @@ export default class extends Controller {
       this.activateButtonTarget.hidden = !linked || blocked || Boolean(state.address)
       this.activateButtonTarget.disabled = !state.canActivate
     }
+    if (linked && !blocked && state.hasSmp && this.hasManifestValue && !this.manifestLoaded) {
+      this.#loadManifest()
+    }
+    const offered = linked && !blocked && state.hasSmp
+      ? offeredReleaseOf(this.manifest, state.identity, state.running)
+      : null
+    if (this.hasUpdateLatestButtonTarget) {
+      this.updateLatestButtonTarget.hidden = !offered
+      this.updateLatestButtonTarget.disabled = !state.canInstall || this.downloadingFirmware
+      if (offered) {
+        this.updateLatestButtonTarget.textContent = say("skypost.station.update_to", { version: offered.version })
+      }
+    }
     if (this.hasUploadButtonTarget) {
       this.uploadButtonTarget.hidden = !linked || blocked || !state.hasSmp
-      this.uploadButtonTarget.disabled = !state.canInstall
+      this.uploadButtonTarget.disabled = !state.canInstall || this.downloadingFirmware
+      this.uploadButtonTarget.classList.toggle("button-app--quiet", Boolean(offered))
     }
 
     if (this.hasAddressTarget && state.address && !blocked) this.addressTarget.textContent = state.address
@@ -204,12 +261,29 @@ export default class extends Controller {
     this.linkStateTarget.textContent = parts.join(" · ")
   }
 
+  async #loadManifest() {
+    this.manifestLoaded = true
+    try {
+      const response = await fetch(this.manifestValue, { headers: { Accept: "application/json" } })
+      if (!response.ok) {
+        this.manifestLoaded = false
+        return
+      }
+      this.manifest = await response.json()
+      this.#render(this.link.state)
+    } catch {
+      this.manifestLoaded = false
+    }
+  }
+
   #renderNotice(state, liveSlug) {
     let text = ""
     if (state.wrongProduct) {
       text = say("skypost.station.wrong_product")
     } else if (state.wrongStation) {
       text = say("skypost.station.wrong_station", { connected: liveSlug, expected: this.slugValue })
+    } else if (this.downloadingFirmware) {
+      text = say("skypost.install.usb.loading")
     } else if (state.phase === "confirming") {
       text = say("skypost.station.confirm_on_station")
     } else if (state.phase === "uploading" && state.progress) {

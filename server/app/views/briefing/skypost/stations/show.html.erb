@@ -7,7 +7,8 @@
      data-skypost-station-slug-value="<%= @slug %>"
      data-skypost-station-challenges-value="<%= activation_challenges_path %>"
      data-skypost-station-registrations-value="<%= activation_registrations_path %>"
-     data-skypost-station-stations-base-value="<%= briefing_skypost_root_path %>/stations">
+     data-skypost-station-stations-base-value="<%= briefing_skypost_root_path %>/stations"
+     data-skypost-station-manifest-value="<%= briefing_skypost_manifest_path(format: :json) %>">
   <header class="unit-head">
     <h1 class="unit-name"><%= name %></h1>
     <p class="unit-facts"><%= t("briefing.skypost.station.site_fact", slug: @slug) %></p>
@@ -122,6 +123,7 @@
       </div>
     </dl>
     <div class="app-actions">
+      <button type="button" class="button-app" data-skypost-station-target="updateLatestButton" data-action="skypost-station#installLatest" hidden></button>
       <input type="file" accept=".bin" hidden data-skypost-station-target="firmwareFile" data-action="change->skypost-station#firmwareSelected">
       <button type="button" class="button-app" data-skypost-station-target="uploadButton" data-action="skypost-station#chooseFirmware" hidden><%= t("briefing.skypost.station.update_firmware") %></button>
     </div>
