@@ -205,10 +205,13 @@ void ConfigService::confirm() {
 }
 
 void ConfigService::cancel() {
-    if (pending_ != Pending::None) refused_on_device_ = true;
-    pending_ = Pending::None;
-    pending_set_bytes_ = 0;
-    upload_window_open_ = false;
+    if (pending_ != Pending::None) {
+        refused_on_device_ = true;
+        pending_ = Pending::None;
+        pending_set_bytes_ = 0;
+    } else {
+        upload_window_open_ = false;
+    }
     acknowledge(false, link::Reason::Cancelled);
 }
 

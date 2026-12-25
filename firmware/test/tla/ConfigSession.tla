@@ -10,7 +10,7 @@
 \* MCUmgr thread (upload finished) act between any two steps of the main loop's pass.
 EXTENDS Naturals, Sequences
 
-CONSTANTS MaxConnects, MaxQueue, MaxCommands, StaleHeld, SnapshotTrust, Cmds, LiveHeld
+CONSTANTS MaxConnects, MaxQueue, MaxCommands, StaleHeld, SnapshotTrust, Cmds, LiveHeld, CancelPromptKeepsWindow
 
 P == {"A", "B"}
 NoPeer == [p |-> "none", c |-> 0]
@@ -272,9 +272,11 @@ Screen ==
         /\ Reply
         /\ UNCHANGED <<armedTrust, refusedOnDevice, imageDropped>>
      \/ /\ Synced /\ pending.k /= "None" /\ armed
-        \* cancel()
+        \* cancel() of a standing prompt
         /\ refusedOnDevice' = TRUE /\ pending' = [pending EXCEPT !.k = "None"] /\ asked' = [pending EXCEPT !.k = "None"] /\ armed' = FALSE
-        /\ CloseWindow(TRUE)
+        /\ IF CancelPromptKeepsWindow
+             THEN UNCHANGED <<open, imageDropped>>
+             ELSE CloseWindow(FALSE)
         /\ Reply
         /\ UNCHANGED <<armedTrust, finished, trusted, trustUnseen>>
      \/ /\ Synced /\ (pending.k = "None" \/ ~armed)
