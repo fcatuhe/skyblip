@@ -506,6 +506,12 @@ TEST_CASE("radar page: cardinals leave the ring on taxi, in flight, and without 
     const Glass no_fix = radar(blind);
     CHECK_FALSE(reads_in(no_fix, "N", 0, 0, 100, 100, 2));
     CHECK_FALSE(reads_in(no_fix, "E", 100, 0, 200, 100, 2));
+
+    RadarSnapshot on_bravo = parked;
+    on_bravo.bravo_fix = true;
+    const Glass bravo_only = radar(on_bravo);
+    CHECK_FALSE(reads_in(bravo_only, "N", 0, 0, 100, 100, 2));
+    CHECK_FALSE(reads_in(bravo_only, "E", 100, 0, 200, 100, 2));
 }
 
 TEST_CASE("radar page: a cardinal drops out under corner marks or traffic") {

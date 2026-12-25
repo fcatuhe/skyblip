@@ -281,7 +281,8 @@ TrafficFooter traffic_count(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
 }
 
 bool stationary_on_ground(const RadarSnapshot& snapshot) {
-    return snapshot.fix_valid && !snapshot.flight_running && !snapshot.taxiing;
+    return snapshot.fix_valid && !snapshot.bravo_fix && !snapshot.flight_running &&
+           !snapshot.taxiing;
 }
 
 bool boxes_overlap(const Box& first, const Box& second) {
