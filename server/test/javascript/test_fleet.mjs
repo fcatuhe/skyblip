@@ -703,28 +703,38 @@ test('a Go plugged into USB during a Bluetooth upload keeps its upload going', a
   await settled(fleet, () => bleUnit.state?.running);
   const uploadingUpdater = bleUnit.updater;
 
-  await bleUnit.updater.choose(signedImage({ major: 0, minor: 2, revision: 0, build: 15 }, 60000), 'skyblip-go-0.2.0+15.signed.bin');
+  await bleUnit.updater.choose(signedImage({ major: 0, minor: 2, revision: 0, build: 15 }, 6000), 'skyblip-go-0.2.0+15.signed.bin');
   bleUnit.updater.install();
   await settled(fleet, () => bleUnit.state.phase === 'confirming');
+  const firstChunk = Promise.withResolvers();
+  const sendSmp = go.sendSmp.bind(go);
+  go.sendSmp = (request, answer, transport) => {
+    if (transport !== 'ble' || !go.upload) return sendSmp(request, answer, transport);
+    go.sendSmp = sendSmp;
+    firstChunk.resolve(() => sendSmp(request, answer, transport));
+  };
   go.press();
-  await settled(fleet, () => bleUnit.state.phase === 'uploading');
+  const acknowledge = await firstChunk.promise;
+  assert.equal(bleUnit.state.phase, 'uploading');
 
   serial.ports.push(goPort);
   const connectEvent = new Event('connect');
   connectEvent.port = goPort;
   serial.dispatchEvent(connectEvent);
-  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(goPort.openedWith, null);
   assert.equal(bleUnit.updater, uploadingUpdater);
   assert.equal(bleUnit.transport, 'ble');
-  assert.ok(['uploading', 'installing', 'rebooting'].includes(bleUnit.state.phase));
+  assert.equal(bleUnit.state.phase, 'uploading');
 
   const autoResult = await fleet.connectNewUsb({ port: goPort, automatic: true });
   assert.equal(autoResult, bleUnit);
   assert.equal(bleUnit.updater, uploadingUpdater);
   assert.equal(bleUnit.transport, 'ble');
-  assert.ok(['uploading', 'installing', 'rebooting'].includes(bleUnit.state.phase));
+  assert.equal(bleUnit.state.phase, 'uploading');
 
   goPort.unplug();
+  acknowledge();
+  await settled(fleet, () => bleUnit.state.phase === 'rebooting');
   bleUnit.disconnect();
 });
 
