@@ -1,5 +1,7 @@
 #include "hardware/parts/ag3335/ag3335.h"
 
+#include <cstring>
+
 namespace skyblip::parts {
 
 void Ag3335::request_restart(ports::Restart kind) { pending_restart_ = static_cast<uint8_t>(kind); }
@@ -149,9 +151,7 @@ void Ag3335::await(const char* sentence, uint32_t now_ms) {
 }
 
 void Ag3335::send(const char* sentence) {
-    size_t bytes = 0;
-    while (sentence[bytes]) bytes++;
-    uart_.write(reinterpret_cast<const uint8_t*>(sentence), bytes);
+    uart_.write(reinterpret_cast<const uint8_t*>(sentence), std::strlen(sentence));
 }
 
 // TODO: fc 11nov26 an ack names no arguments, so a late one can credit the next $PAIR062 until #169
