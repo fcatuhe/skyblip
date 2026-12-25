@@ -185,6 +185,7 @@ export default class extends Controller {
     }
     if (!linked) {
       this.populated = false
+      this.manifestLoaded = false
       this.#resetPasswordFields()
     }
     if (state.notice?.key === "saved") this.#resetPasswordFields()
@@ -265,15 +266,10 @@ export default class extends Controller {
     this.manifestLoaded = true
     try {
       const response = await fetch(this.manifestValue, { headers: { Accept: "application/json" } })
-      if (!response.ok) {
-        this.manifestLoaded = false
-        return
-      }
+      if (!response.ok) return
       this.manifest = await response.json()
       this.#render(this.link.state)
-    } catch {
-      this.manifestLoaded = false
-    }
+    } catch {}
   }
 
   #renderNotice(state, liveSlug) {
