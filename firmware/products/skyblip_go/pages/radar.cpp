@@ -251,21 +251,99 @@ Bounds bravo_live_mark(ui::Canvas& canvas, int right, int bottom, bool low_cell)
     return {left - 1, by - 1, right, bottom};
 }
 
-Bounds traffic_count(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
+struct TrafficFooter {
+    Box digit;
+    Box word;
+    Bounds live_bravo;
+};
+
+TrafficFooter traffic_count(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     char text[4];
     if (snapshot.receiver_listening || bravo_live_relaying(snapshot))
         text[format_unsigned(text, static_cast<uint32_t>(snapshot.heard_count))] = 0;
     else
         text[format_string(text, "-")] = 0;
-    const int x = kGlassWidth - kMargin - text_width(text, kTrafficScale);
+    const int digit_width = text_width(text, kTrafficScale);
+    const int x = kGlassWidth - kMargin - digit_width;
     const int y = kFooterBottom - kCharacterHeight * kTrafficScale;
     canvas.draw_text(x, y, text, true, kTrafficScale);
     const bool shortened = text[1] != 0;
     const char* word = shortened ? "TFC" : "TRAFFIC";
-    canvas.draw_text(x - kUnitGap - text_width(word, 1), kFooterY, word, true, 1);
-    if (!bravo_live_relaying(snapshot)) return {0, 0, -1, -1};
-    return bravo_live_mark(canvas, kGlassWidth - kMargin, y - kStackGap,
-                           snapshot.bravo_battery_low);
+    const int word_width = text_width(word, 1);
+    const int word_x = x - kUnitGap - word_width;
+    canvas.draw_text(word_x, kFooterY, word, true, 1);
+    const Box digit_box = padded(x, y, digit_width, kCharacterHeight * kTrafficScale);
+    const Box word_box = padded(word_x, kFooterY, word_width, kCharacterHeight);
+    if (!bravo_live_relaying(snapshot)) return {digit_box, word_box, {0, 0, -1, -1}};
+    return {
+        digit_box, word_box,
+        bravo_live_mark(canvas, kGlassWidth - kMargin, y - kStackGap, snapshot.bravo_battery_low)};
+}
+
+bool stationary_on_ground(const RadarSnapshot& snapshot) {
+    return snapshot.fix_valid && !snapshot.flight_running && !snapshot.taxiing;
+}
+
+bool boxes_overlap(const Box& first, const Box& second) {
+    return first.width > 0 && second.width > 0 && first.x < second.x + second.width &&
+           second.x < first.x + first.width && first.y < second.y + second.height &&
+           second.y < first.y + first.height;
+}
+
+Box box_of(const CornerPatch& patch) { return {patch.x, patch.y, patch.width, patch.height}; }
+
+Box box_of(const Bounds& bounds) {
+    if (bounds.right < bounds.left || bounds.bottom < bounds.top) return {};
+    return {bounds.left, bounds.top, bounds.right - bounds.left + 1,
+            bounds.bottom - bounds.top + 1};
+}
+
+constexpr int kCardinalScale = 2;
+constexpr int kCardinalPad = 4;
+constexpr int kCardinalWidth = kCharacterWidth * kCardinalScale;
+constexpr int kCardinalHeight = kCharacterHeight * kCardinalScale;
+
+Bounds bounds_of(const Box& box) {
+    return {box.x, box.y, box.x + box.width - 1, box.y + box.height - 1};
+}
+
+int draw_cardinals(ui::Canvas& canvas, const RadarSnapshot& snapshot, const Layout& layout,
+                   int16_t track_angle16, const CornerOverlay& corners, const Box* keep_outs,
+                   int keep_out_count, const Bounds* rim_keep_outs, int rim_keep_out_count,
+                   Box* drawn_boxes) {
+    if (!stationary_on_ground(snapshot)) return 0;
+    static constexpr struct {
+        char letter;
+        int8_t north;
+        int8_t east;
+    } kCardinals[4] = {{'N', 1, 0}, {'E', 0, 1}, {'S', -1, 0}, {'W', 0, -1}};
+    const int32_t half_radius = 2 * layout.outer_radius - kRingWidth;
+    int drawn = 0;
+    for (const auto& cardinal : kCardinals) {
+        const HeadingUp at =
+            heading_up(cardinal.north * half_radius, cardinal.east * half_radius, track_angle16);
+        const int x = (2 * kFar + at.right - kCardinalWidth + (at.right > 0 ? 1 : 0)) / 2;
+        const int y = (2 * kFar - at.ahead - kCardinalHeight + (at.ahead < 0 ? 1 : 0)) / 2;
+        if (x < 0 || y < 0 || x + kCardinalWidth > kGlassWidth ||
+            y + kCardinalHeight > kGlassHeight)
+            continue;
+        const Box box = padded(x, y, kCardinalWidth, kCardinalHeight, kCardinalPad);
+        bool blocked = false;
+        for (int i = 0; i < keep_out_count; i++) {
+            if (boxes_overlap(box, keep_outs[i])) {
+                blocked = true;
+                break;
+            }
+        }
+        if (blocked) continue;
+        if (traffic_overlaps(snapshot, track_angle16, corners, rim_keep_outs, rim_keep_out_count,
+                             bounds_of(box)))
+            continue;
+        canvas.rectangle(box.x, box.y, box.width, box.height, false, true);
+        canvas.draw_character(x, y, cardinal.letter, true, kCardinalScale);
+        drawn_boxes[drawn++] = box;
+    }
+    return drawn;
 }
 
 int banner_y_inside(const char* word, const Layout& layout) {
@@ -413,10 +491,12 @@ void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     flight_clock(canvas, snapshot);
     flight_word(canvas, snapshot);
     range_label(canvas, snapshot);
-    const Bounds live_bravo = traffic_count(canvas, snapshot);
+    const TrafficFooter traffic = traffic_count(canvas, snapshot);
+    const Bounds live_bravo = traffic.live_bravo;
     CornerPatch bravo_patch{};
+    CornerPatch bearingless_patch{};
     if (bravo_live_relaying(snapshot)) {
-        draw_bearingless(canvas, snapshot);
+        bearingless_patch = draw_bearingless(canvas, snapshot);
     } else {
         bravo_patch = draw_bravo_corner(canvas, bravo_corner(snapshot), MarkLines::WordAndReason);
     }
@@ -424,7 +504,9 @@ void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     const CornerOverlay corners{no_tx_patch_box, bravo_patch,
                                 bravo_badge_lost(snapshot.bravo, snapshot.bravo_link)};
 
-    Box readings[4] = {range_box(snapshot), clock_box(snapshot)};
+    const Box range = range_box(snapshot);
+    const Box clock = clock_box(snapshot);
+    Box readings[8] = {range, clock};
     int reading_count = 2;
     char cell_buffer[12];
     const RingWords ring = ring_words(snapshot, cell_buffer);
@@ -443,6 +525,36 @@ void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
 
     const int16_t track_angle16 =
         angle16_of_degrees(to_degrees(CentiDegrees(snapshot.track_cdeg)).value);
+    Bounds rim_keep_outs[4];
+    int rim_keep_out_count = 0;
+    rim_keep_outs[rim_keep_out_count++] = bounds_of(range);
+    if (no_tx_patch_box.width > 0)
+        rim_keep_outs[rim_keep_out_count++] = {no_tx_patch_box.x, no_tx_patch_box.y,
+                                               no_tx_patch_box.x + no_tx_patch_box.width,
+                                               no_tx_patch_box.y + no_tx_patch_box.height};
+    if (bravo_patch.width > 0)
+        rim_keep_outs[rim_keep_out_count++] = {bravo_patch.x - 1, bravo_patch.y,
+                                               bravo_patch.x + bravo_patch.width - 1,
+                                               bravo_patch.y + bravo_patch.height};
+    if (live_bravo.right >= live_bravo.left) rim_keep_outs[rim_keep_out_count++] = live_bravo;
+
+    const Box cardinal_keep_outs[] = {
+        range,
+        clock,
+        traffic.digit,
+        traffic.word,
+        box_of(live_bravo),
+        box_of(no_tx_patch_box),
+        box_of(bravo_patch),
+        box_of(bearingless_patch),
+        reading_count > 2 ? readings[2] : Box{},
+        reading_count > 3 ? readings[3] : Box{},
+    };
+    reading_count +=
+        draw_cardinals(canvas, snapshot, layout, track_angle16, corners, cardinal_keep_outs,
+                       static_cast<int>(sizeof(cardinal_keep_outs) / sizeof(cardinal_keep_outs[0])),
+                       rim_keep_outs, rim_keep_out_count, readings + reading_count);
+
     if (snapshot.fix_valid) {
         plot_leaders(canvas, snapshot, track_angle16, corners);
         plot_blips(canvas, snapshot, track_angle16, corners);
@@ -461,23 +573,8 @@ void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
         formation_counts(canvas, snapshot, track_angle16);
     }
 
-    if (snapshot.fix_valid && snapshot.plot == RadarPlot::All) {
-        const Box label = range_box(snapshot);
-        Bounds keep_outs[4];
-        int keep_out_count = 0;
-        keep_outs[keep_out_count++] = {label.x, label.y, label.x + label.width - 1,
-                                       label.y + label.height - 1};
-        if (no_tx_patch_box.width > 0)
-            keep_outs[keep_out_count++] = {no_tx_patch_box.x, no_tx_patch_box.y,
-                                           no_tx_patch_box.x + no_tx_patch_box.width,
-                                           no_tx_patch_box.y + no_tx_patch_box.height};
-        if (bravo_patch.width > 0)
-            keep_outs[keep_out_count++] = {bravo_patch.x - 1, bravo_patch.y,
-                                           bravo_patch.x + bravo_patch.width - 1,
-                                           bravo_patch.y + bravo_patch.height};
-        if (live_bravo.right >= live_bravo.left) keep_outs[keep_out_count++] = live_bravo;
-        plot_rim(canvas, snapshot, track_angle16, keep_outs, keep_out_count);
-    }
+    if (snapshot.fix_valid && snapshot.plot == RadarPlot::All)
+        plot_rim(canvas, snapshot, track_angle16, rim_keep_outs, rim_keep_out_count);
 }
 
 }
