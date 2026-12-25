@@ -27,7 +27,7 @@ struct Settings {
     uplink::RelayMode relay_mode{uplink::RelayMode::Normal};
     FeedSource feed_source{FeedSource::Ogn};
     char ogn_host[64]{"aprs.glidernet.org"};
-    uint16_t ogn_port{15580};
+    uint16_t ogn_port{14580};
     char adsbfi_host[64]{"opendata.adsb.fi"};
     uint16_t adsbfi_port{443};
     int16_t antenna_gain_centi_dbd{200};

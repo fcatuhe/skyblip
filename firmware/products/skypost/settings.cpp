@@ -17,7 +17,10 @@ constexpr int16_t kAntennaGainCeilingCentiDbd = 1500;
 constexpr int16_t kCableLossCeilingCentiDb = 1000;
 constexpr uint8_t kSlugHexDigits = 6;
 constexpr uint8_t kBlobMagic[4] = {'S', 'K', 'P', 'S'};
-constexpr uint8_t kBlobVersion = 1;
+constexpr uint8_t kLegacyTestOgnBlobVersion = 1;
+constexpr uint8_t kBlobVersion = 2;
+constexpr uint16_t kLegacyTestOgnPort = 15580;
+constexpr uint16_t kLiveOgnPort = 14580;
 constexpr size_t kBlobHeaderBytes = 16;
 static_assert(kBlobHeaderBytes + sizeof(Settings::wifi_ssid) + sizeof(Settings::wifi_passphrase) +
                       sizeof(Settings::station_name) + sizeof(Settings::ogn_host) +
@@ -174,8 +177,9 @@ size_t to_blob(const Settings& settings, uint8_t* out, size_t capacity) {
 
 bool from_blob(const uint8_t* data, size_t bytes, Settings& out) {
     if (data == nullptr || bytes != kSettingsBlobBytes) return false;
-    if (std::memcmp(data, kBlobMagic, sizeof(kBlobMagic)) != 0 || data[4] != kBlobVersion)
-        return false;
+    if (std::memcmp(data, kBlobMagic, sizeof(kBlobMagic)) != 0) return false;
+    const uint8_t version = data[4];
+    if (version != kBlobVersion && version != kLegacyTestOgnBlobVersion) return false;
     if (data[7] != 0) return false;
     Settings parsed{};
     parsed.relay_mode = static_cast<uplink::RelayMode>(data[5]);
@@ -191,6 +195,10 @@ bool from_blob(const uint8_t* data, size_t bytes, Settings& out) {
     read_text(cursor, parsed.ogn_host);
     read_text(cursor, parsed.adsbfi_host);
     if (!valid(parsed)) return false;
+    if (version == kLegacyTestOgnBlobVersion &&
+        std::strcmp(parsed.ogn_host, "aprs.glidernet.org") == 0 &&
+        parsed.ogn_port == kLegacyTestOgnPort)
+        parsed.ogn_port = kLiveOgnPort;
     out = parsed;
     return true;
 }

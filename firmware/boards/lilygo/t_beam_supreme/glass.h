@@ -17,9 +17,8 @@ struct PanelPixel {
     int row;
 };
 
-// TODO: fc 25dec26 the end of the panel that is up, until a board stands on its mast
 constexpr PanelPixel panel_pixel(int upright_x, int upright_y) {
-    return {upright_y, parts::Sh1106::kRows - 1 - upright_x};
+    return {parts::Sh1106::kColumns - 1 - upright_y, upright_x};
 }
 
 class Glass : public ports::Display {

@@ -113,7 +113,7 @@ A full packet of 10 aircraft lasts 9.4 ms on air (`adsl::kUplinkBurstUs`). Four 
 
 ## How an aircraft gets from a feed to a Go
 
-1. **The station reads OGN.** It keeps one read-only connection to `aprs.glidernet.org:14580` (`pass -1`), with the filter `r/<lat>/<lon>/<radius>` for its mode. It uses port 15580, the test network, until the first site. It resolves the name again on each reconnect and sends a keepalive every 10 minutes.
+1. **The station reads OGN.** It keeps one read-only connection to `aprs.glidernet.org:14580` (`pass -1`), with the filter `r/<lat>/<lon>/<radius>` for its mode. It resolves the name again on each reconnect and sends a keepalive every 10 minutes.
 2. **It parses each line:** address and address type, aircraft type, time, position, altitude, track, speed and climb.
 3. **It drops what it must not relay.** That is any aircraft on the not-tracked list, any aircraft above the mode's ceiling and any record older than 10 s.
 4. **It keeps the freshest record for each address.**

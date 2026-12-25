@@ -639,13 +639,30 @@ TEST_CASE("skypost feed: the OGN filter is a circle of 30 km, and 100 km in wide
     TBeamRig rig;
     rig.bring_up();
     CHECK(rig.ogn.host == "aprs.glidernet.org");
-    CHECK(rig.ogn.port == 15580);
+    CHECK(rig.ogn.port == 14580);
     CHECK(rig.ogn.filter == "r/48.5000/8.5000/30");
     CHECK(rig.adsbfi.connects == 0);
     rig.settings.relay_mode = uplink::RelayMode::Wide;
     REQUIRE(rig.product.apply(rig.settings));
     rig.seconds(1);
     CHECK(rig.ogn.filter == "r/48.5000/8.5000/100");
+}
+
+TEST_CASE(
+    "skypost settings: a v1 blob from the test OGN port moves to 14580, while v2 keeps 15580") {
+    skypost::Settings stored{};
+    stored.ogn_port = 15580;
+    uint8_t blob[skypost::kSettingsBlobBytes]{};
+    REQUIRE(skypost::to_blob(stored, blob, sizeof(blob)) == sizeof(blob));
+
+    skypost::Settings v2{};
+    REQUIRE(skypost::from_blob(blob, sizeof(blob), v2));
+    CHECK(v2.ogn_port == 15580);
+
+    blob[4] = 1;
+    skypost::Settings v1{};
+    REQUIRE(skypost::from_blob(blob, sizeof(blob), v1));
+    CHECK(v1.ogn_port == 14580);
 }
 
 TEST_CASE("skypost feed: adsb.fi is asked every 5 s, one request at a time" *
