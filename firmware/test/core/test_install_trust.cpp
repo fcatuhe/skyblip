@@ -8,6 +8,7 @@
 #include "doctest/doctest.h"
 #include "hardware/platform/host/platform.h"
 #include "hardware/platform/host/watchdog.h"
+#include "protocols/common/little_endian.h"
 #include "simulator/world/json.h"
 #include "test/support/hex_text.h"
 
@@ -51,38 +52,28 @@ class Vectors {
 };
 
 void reseal(std::vector<uint8_t>& record) {
-    const uint32_t crc = crc32(record.data(), 73);
-    for (int i = 0; i < 4; i++)
-        record[73 + static_cast<size_t>(i)] = static_cast<uint8_t>(crc >> (8 * i));
+    wire::put_uint32(record.data() + 73, crc32(record.data(), 73));
 }
 
 std::optional<comms::InstallTrustRecord> read(const std::vector<uint8_t>& record) {
     return comms::read_install_trust_record(ConstByteSpan(record.data(), record.size()));
 }
 
-void put_uint16(std::vector<uint8_t>& out, size_t at, uint16_t value) {
-    out[at] = static_cast<uint8_t>(value);
-    out[at + 1] = static_cast<uint8_t>(value >> 8);
-}
-
-void put_uint32(std::vector<uint8_t>& out, size_t at, uint32_t value) {
-    for (int i = 0; i < 4; i++)
-        out[at + static_cast<size_t>(i)] = static_cast<uint8_t>(value >> (8 * i));
-}
-
 std::vector<uint8_t> slot0(const Vectors& vectors, const std::vector<uint8_t>& record) {
     std::vector<uint8_t> slot(vectors.number("x1_slot0_bytes"), 0xFF);
-    put_uint32(slot, 0, 0x96f3b83d);
-    put_uint16(slot, 8, static_cast<uint16_t>(vectors.number("header_bytes")));
-    put_uint16(slot, 10, static_cast<uint16_t>(vectors.number("protected_tlv_bytes")));
-    put_uint32(slot, 12, vectors.number("image_bytes"));
+    wire::put_uint32(slot.data(), 0x96f3b83d);
+    wire::put_uint16(slot.data() + 8, static_cast<uint16_t>(vectors.number("header_bytes")));
+    wire::put_uint16(slot.data() + 10,
+                     static_cast<uint16_t>(vectors.number("protected_tlv_bytes")));
+    wire::put_uint32(slot.data() + 12, vectors.number("image_bytes"));
     const size_t protected_at = vectors.number("header_bytes") + vectors.number("image_bytes");
-    put_uint16(slot, protected_at, 0x6908);
-    put_uint16(slot, protected_at + 2,
-               static_cast<uint16_t>(vectors.number("protected_tlv_bytes")));
+    wire::put_uint16(slot.data() + protected_at, 0x6908);
+    wire::put_uint16(slot.data() + protected_at + 2,
+                     static_cast<uint16_t>(vectors.number("protected_tlv_bytes")));
     const size_t unprotected_at = protected_at + vectors.number("protected_tlv_bytes");
-    put_uint16(slot, unprotected_at, 0x6907);
-    put_uint16(slot, unprotected_at + 2, static_cast<uint16_t>(vectors.number("tlv_total")));
+    wire::put_uint16(slot.data() + unprotected_at, 0x6907);
+    wire::put_uint16(slot.data() + unprotected_at + 2,
+                     static_cast<uint16_t>(vectors.number("tlv_total")));
     std::memcpy(slot.data() + vectors.number("page_offset"), record.data(), record.size());
     return slot;
 }
