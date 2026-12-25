@@ -10,10 +10,11 @@ import { usbHandleFor } from '#skyblip/usb_link';
 
 const CHROME_MTU = 498;
 
-function session(server) {
+function session(server, device = null) {
   const watchers = [];
   const activator = new Activator({
     server,
+    device,
     onChange: state => {
       for (const watcher of watchers.splice(0)) {
         if (watcher.until(state)) watcher.resolve(state);
@@ -231,8 +232,8 @@ test('activating ends on the unlock, reading the address back and writing nothin
   assert.deepEqual(unit.commands, ['get', 'challenge', 'register', 'unlock', 'get']);
 });
 
-test('an Activator works over USB without Web Bluetooth', async () => {
-  const unit = new FakeUnit();
+async function connectedOverUsb(options = {}) {
+  const unit = new FakeUnit(options);
   const port = unit.usbPort();
   Object.defineProperty(globalThis, 'navigator', {
     value: { serial: { getPorts: async () => [port] } },
@@ -240,25 +241,29 @@ test('an Activator works over USB without Web Bluetooth', async () => {
     writable: true,
   });
   const server = new FakeServer();
-  const watchers = [];
-  const activator = new Activator({
-    server,
-    device: usbHandleFor(port),
-    onChange: state => {
-      for (const watcher of watchers.splice(0)) {
-        if (watcher.until(state)) watcher.resolve(state);
-        else watchers.push(watcher);
-      }
-    },
-  });
-  const until = predicate =>
-    new Promise(resolve => {
-      if (predicate(activator.state)) resolve(activator.state);
-      else watchers.push({ until: predicate, resolve });
-    });
-
+  const { activator, until } = session(server, usbHandleFor(port));
   await activator.connect();
   await until(state => state.read);
+  return { unit, server, activator, until };
+}
+
+test('over a USB cable a unit signs its registration with no press, without Web Bluetooth', async () => {
+  const { unit, server, activator, until } = await connectedOverUsb();
+  const phases = [];
+  const done = until(state => {
+    phases.push(state.phase);
+    return state.notice?.key === 'activated' && state.address;
+  });
+  activator.activate();
+  assert.equal((await done).address, '000001');
+  assert.ok(!phases.includes('confirming'));
+  assert.deepEqual(server.requests, ['challenge', 'register']);
+  assert.deepEqual(unit.commands, ['get', 'challenge', 'register', 'unlock', 'get']);
+  activator.disconnect();
+});
+
+test('a unit on older firmware still asks for the press over a USB cable, and the page waits for it', async () => {
+  const { unit, activator, until } = await connectedOverUsb({ asksOverUsb: true });
   activator.activate();
   await until(confirming);
   unit.press();

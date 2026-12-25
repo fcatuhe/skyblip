@@ -34,6 +34,7 @@ class ConfigChannel {
     bool live(const events::Peer& peer) const {
         return link_.connection(peer.session_id) == peer.connection;
     }
+    bool is_wired(const events::Peer& peer) const { return link_.is_wired(peer); }
     bool from_live_connection(const events::RxFrame& frame) const {
         return frame.connection != 0 && live(events::peer_of(frame));
     }

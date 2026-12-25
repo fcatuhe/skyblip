@@ -184,6 +184,79 @@ TEST_CASE("activation: the vectors' exchange activates the unit, byte for byte")
     CHECK(bench.rig.platform.identity().stored_unlock_code->serial == 298);
 }
 
+TEST_CASE(
+    "activation: over the USB cable an untrusted browser registers and unlocks with no press" *
+    doctest::test_suite("main")) {
+    Bench bench;
+    bench.rig.platform.dfu().release = bench.vectors.flag("release");
+    bench.boot();
+    bench.rig.platform.link().raise_wired_link();
+    bench.challenge_with_vectors_nonce();
+    const common::ConfigService& config = bench.rig.product.config_link().config();
+    const uint32_t staged = config.prompts_staged();
+
+    const std::string registration = bench.register_with_vectors();
+    CHECK(registration.rfind("{\"command\":\"registration\"", 0) == 0);
+    CHECK(registration.find(bench.vectors.text("registration_signature")) != std::string::npos);
+    CHECK(bench.pending() == common::Pending::None);
+    CHECK(config.prompts_staged() == staged);
+
+    CHECK(bench.unlock_with_vectors() ==
+          "{\"command\":\"acknowledgement\",\"acknowledge\":true,\"reason\":\"unlock\"}");
+    CHECK(bench.activation().serial == 298);
+}
+
+TEST_CASE("activation: with the cable in, a register over Bluetooth still waits for the press" *
+          doctest::test_suite("main")) {
+    Bench bench;
+    bench.boot();
+    bench.rig.platform.link().raise_wired_link();
+    bench.rig.raise_link(1);
+    bench.challenge_with_vectors_nonce();
+    const std::string asked = bench.register_with_vectors();
+    CHECK(asked.find("\"reason\":\"confirm_register\"") != std::string::npos);
+    CHECK(bench.pending() == common::Pending::Register);
+    CHECK(bench.accept().rfind("{\"command\":\"registration\"", 0) == 0);
+}
+
+TEST_CASE("activation: a cable skips the press, never the nonce or the server's signature") {
+    Bench bench;
+    bench.boot();
+    bench.rig.platform.link().raise_wired_link();
+    CHECK(bench.register_with_vectors() == refusal("no_session"));
+    bench.challenge_with_vectors_nonce();
+    std::string forged = bench.vectors.text("register_signature");
+    forged[0] = forged[0] == '0' ? '1' : '0';
+    CHECK(bench.say(register_command(bench.vectors.text("server_nonce"), forged)) ==
+          refusal("bad_signature"));
+    CHECK(bench.pending() == common::Pending::None);
+}
+
+TEST_CASE("activation: a Bluetooth link cannot pass for the cable") {
+    constexpr uint16_t kUsb = comms::LinkSessions::kUsbSessionId;
+    Bench bench;
+    bench.boot();
+    platform::host::Link& link = bench.rig.platform.link();
+    link.raise_link(kUsb);
+    CHECK_FALSE(link.up());
+    CHECK(link.refused() == 1);
+
+    link.raise_wired_link();
+    const events::Peer cable{kUsb, link.connection(kUsb)};
+    REQUIRE(link.is_wired(cable));
+    link.drop_link(kUsb);
+    CHECK_FALSE(link.is_wired(cable));
+    link.raise_link(kUsb);
+    CHECK_FALSE(link.up());
+
+    bench.rig.raise_link(1);
+    CHECK_FALSE(link.is_wired({1, link.connection(1)}));
+    CHECK_FALSE(link.is_wired({kUsb, link.connection(1)}));
+    bench.challenge_with_vectors_nonce();
+    bench.register_with_vectors();
+    CHECK(bench.pending() == common::Pending::Register);
+}
+
 TEST_CASE("activation: once unlocked the unit names itself, reports its address, arms its radio" *
           doctest::test_suite("main")) {
     Bench bench;

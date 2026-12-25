@@ -430,7 +430,7 @@ TEST_CASE("bravo peer: the pinned Go keeps a connection that a third phone canno
     link.raise_link(3);
     CHECK(link.links() == 2);
     CHECK(link.admits_phone());
-    link.raise_link(4);
+    link.raise_link(1);
     CHECK(link.links() == 2);
     CHECK(link.refused() == 1);
     REQUIRE(served.go.connect());

@@ -324,18 +324,18 @@ TEST_CASE(
     taxi(rig, 3);
     arm(rig);
     rig.platform.link().declare_payload_bytes(ports::kMinimumLinkPayloadBytes);
-    rig.raise_link(4);
+    rig.raise_link(3);
     rig.run_for(200);
-    rig.platform.link().exchange_mtu_by_unit(4, 244);
+    rig.platform.link().exchange_mtu_by_unit(3, 244);
     rig.run_for(200);
-    rig.drop_link(4);
+    rig.drop_link(3);
     rig.run_for(200);
     stop(rig);
     const std::vector<diagnostics::Record> records = captured(rig);
 
     diagnostics::Link down{};
     REQUIRE(link_action(records, diagnostics::LinkAction::Down, down));
-    CHECK(down.link_session == 4);
+    CHECK(down.link_session == 3);
     CHECK(down.payload_bytes == 244);
     CHECK(down.mtu_exchange_started_by == events::MtuExchangeStarter::Unit);
 }

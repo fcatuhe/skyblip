@@ -371,7 +371,7 @@ TEST_CASE("bravo pairing: the pin survives Bravo's reboot, with its connection k
     CHECK(rebooted.product.peer().paired());
     rebooted.raise_link(2);
     rebooted.raise_link(3);
-    rebooted.raise_link(4);
+    rebooted.raise_link(1);
     CHECK(rebooted.platform.link().links() == 2);
 
     tango.air.reboot_peripheral(rebooted.platform.link());
@@ -410,7 +410,7 @@ TEST_CASE("bravo pairing: a Go that unpairs tells Bravo, which drops its pin and
     CHECK_FALSE(stored_pin(tango.bravo.platform, stored));
     tango.bravo.raise_link(2);
     tango.bravo.raise_link(3);
-    tango.bravo.raise_link(4);
+    tango.bravo.raise_link(1);
     CHECK(tango.bravo.platform.link().links() == 3);
 }
 

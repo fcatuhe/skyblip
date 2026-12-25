@@ -41,7 +41,7 @@ Activate ==
 Answer ==
     /\ linked /\ activator \in Working
     /\ \/ activator = "asking" /\ activator' = "confirming" /\ UNCHANGED <<said, out>>
-       \/ activator = "confirming" /\ activator' = "registering" /\ UNCHANGED <<said, out>>
+       \/ activator \in {"asking", "confirming"} /\ activator' = "registering" /\ UNCHANGED <<said, out>>
        \/ \E k \in {"cancelled", "small_mtu", "server_daily_cap", "expired"} :
              activator' = "ready" /\ said' = k /\ out' = k
     /\ UNCHANGED <<linked, failure, unitNotice>>

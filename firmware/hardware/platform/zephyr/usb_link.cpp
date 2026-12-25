@@ -77,7 +77,7 @@ void connect_session() {
     {
         k_spinlock_key_t key = k_spin_lock(&link_state::g_lock);
         if (!link_state::g_sessions.up(comms::LinkSessions::kUsbSessionId)) {
-            (void)link_state::g_sessions.connected_wired(comms::kWireMaxPayloadBytes);
+            link_state::g_sessions.connected_wired(comms::kWireMaxPayloadBytes);
             atomic_set(&g_connected, 1);
             link_state::forward_events();
             opened = true;

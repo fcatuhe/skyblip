@@ -39,6 +39,12 @@ class Link : public ports::Link {
         live_.push_back(session_id);
         last_session_id_ = session_id;
     }
+    void raise_wired_link() {
+        sessions_.connected_wired(declared_payload_bytes_);
+        forward_events();
+        live_.push_back(comms::LinkSessions::kUsbSessionId);
+        last_session_id_ = comms::LinkSessions::kUsbSessionId;
+    }
     void drop_link() { drop_link(last_session_id_); }
     void drop_link(uint16_t session_id, uint8_t reason = 0) {
         sessions_.disconnected(session_id, reason);
@@ -117,6 +123,8 @@ class Link : public ports::Link {
     bool central_of(const events::Peer& peer, events::BluetoothAddress& out) const override {
         return sessions_.central(peer, out);
     }
+
+    bool is_wired(const events::Peer& peer) const override { return sessions_.is_wired(peer); }
 
     int phones() const override { return sessions_.phones(); }
     int centrals() const override { return sessions_.count(); }
