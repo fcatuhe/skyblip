@@ -1,4 +1,4 @@
-import { tap } from "#skyblip/transport"
+import { isUsbHandle, tap } from "#skyblip/transport"
 import { lineOf } from "#skyblip/terminal"
 import { DeviceController } from "controllers/briefing/device"
 
@@ -7,7 +7,7 @@ const ARROWS = { in: "<", out: ">" }
 
 export default class extends DeviceController {
   static targets = ["panel", "tape", "pause"]
-  static values = { opened: String, closed: String, failed: String, resume: String }
+  static values = { opened: String, closed: String, failed: String, resume: String, usbNote: String }
 
   connect() {
     this.paused = false
@@ -34,10 +34,18 @@ export default class extends DeviceController {
 
   render() {
     const device = this.unit?.handle ?? null
-    if (device === this.device) return
-    this.untap?.()
-    this.device = device
-    this.untap = device ? tap(device, entry => this.#print(lineOf(entry))) : null
+    const linked = Boolean(this.unit?.linked)
+    if (device !== this.device) {
+      this.untap?.()
+      this.device = device
+      this.usbNoted = false
+      this.untap = device ? tap(device, entry => this.#print(lineOf(entry))) : null
+    }
+    if (!linked) this.usbNoted = false
+    else if (device && isUsbHandle(device) && this.usbNoteValue && !this.usbNoted) {
+      this.usbNoted = true
+      this.#print({ event: "open", text: this.usbNoteValue })
+    }
     this.panelTarget.hidden = !device
   }
 

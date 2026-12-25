@@ -272,6 +272,11 @@ export class Updater {
     return this.#connecting;
   }
 
+  refuse(notice) {
+    this.#stopReturn();
+    this.#set({ phase: 'offline', transport: null, notice });
+  }
+
   async #connect() {
     this.#stopReturn();
     this.#leaving = false;
@@ -303,9 +308,9 @@ export class Updater {
       onClose: () => this.#closed(),
     });
     this.#bluetoothDevice = device.device;
-    if (this.#leaving && this.#state.phase !== 'connecting') {
-      device.release();
-      return this.#set({ phase: 'offline' });
+    if (this.#leaving) {
+      await device.release();
+      return this.#set({ phase: 'offline', transport: null, left: true });
     }
     if (!device.hasConfig || !device.hasSmp) {
       this.#leaving = true;
@@ -316,13 +321,14 @@ export class Updater {
     this.#log = device.hasLog ? new LogReader(fields => device.sendLog(fields)) : null;
     this.#identityPending = true;
     await this.#send({ command: 'identity' });
+    if (this.#leaving || !this.#device) return;
     try {
       await this.#trust.prove();
     } catch (error) {
       if (error && typeof error === 'object' && !('stage' in error)) error.stage = 'trust';
       throw error;
     }
-    if (!this.#device) return;
+    if (this.#leaving || !this.#device) return;
     this.#set({ phase: 'ready', device: device.name, transport: device.kind ?? 'ble' });
     await this.#learn();
   }
@@ -374,6 +380,7 @@ export class Updater {
     if (this.#device) return this.#device.disconnect();
     this.#stopReturn();
     if (this.#state.phase === 'rebooting') this.#set({ phase: 'offline' });
+    if (this.#connecting) return this.#connecting;
   }
 
   clearImage() {

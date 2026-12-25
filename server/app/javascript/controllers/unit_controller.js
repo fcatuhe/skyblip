@@ -38,7 +38,7 @@ export default class extends DeviceController {
     try {
       const connected = await this.fleet.connect(this.slugValue, via ? { via } : {})
       if (!connected) {
-        this.bleFailed = !useUsb
+        if (!useUsb) this.bleFailed = true
         const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
         this.failure = { key }
       } else if (connected !== this.unit) {
@@ -48,12 +48,12 @@ export default class extends DeviceController {
           this.failure = connected.state.notice
         }
       } else if (!connected.linked) {
-        this.bleFailed = !useUsb
+        if (!useUsb && !["other_tab_busy", "other_tab_usb"].includes(connected.state?.notice?.key)) this.bleFailed = true
       } else {
         this.bleFailed = false
       }
     } catch (error) {
-      this.bleFailed = !useUsb
+      if (!useUsb) this.bleFailed = true
       this.failure = { key: "failed", detail: error.message }
     }
     this.render()
@@ -161,18 +161,16 @@ export default class extends DeviceController {
     const oldUsb = unit?.usbKnownMissing ?? false
     const canUsb = usb && !oldUsb
     const smallMtu = unit?.state?.notice?.key === "small_mtu"
-    const promoteUsb = Boolean(this.bleFailed || smallMtu || unit?.state?.notice?.key === "unreachable")
+    const usbFallback = Boolean(this.bleFailed || smallMtu || ["unreachable", "link_lost"].includes(unit?.state?.notice?.key))
     if (this.hasOldUsbNoticeTarget) this.oldUsbNoticeTarget.hidden = bluetooth || !usb || !oldUsb
     if (this.hasUpdateOverUsbTarget) this.updateOverUsbTarget.hidden = bluetooth || !usb || !oldUsb
     this.connectTarget.hidden = !bluetooth && !canUsb
     this.connectTarget.disabled = busy
     this.connectTarget.textContent = busy ? say("words.connecting") : this.connectTarget.dataset.label
     if (this.hasConnectUsbTarget) {
-      this.connectUsbTarget.hidden = !(bluetooth && canUsb)
+      this.connectUsbTarget.hidden = !(bluetooth && canUsb && usbFallback)
       this.connectUsbTarget.disabled = busy
       this.connectUsbTarget.textContent = busy ? say("words.connecting") : this.connectUsbTarget.dataset.label
-      this.connectUsbTarget.classList.toggle("button-app--text", !promoteUsb)
-      this.connectUsbTarget.classList.toggle("button-app--quiet", promoteUsb)
     }
     if (this.hasLastReadTarget) this.#lastRead(unit, away)
   }

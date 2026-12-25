@@ -27,7 +27,7 @@ const RETRY_DELAY_MS = globalThis.__skyblipTestTimings?.retryDelayMs ?? 400
 const FIELDS = { go: ["aircraft_type", "callsign", "aircraft_address"], tango: ["aircraft_type", "callsign", "aircraft_address"], bravo: ["aircraft_address"] }
 
 export default class extends Controller {
-  static targets = ["steps", "panel", "install", "driveText", "byHand", "chooseDrive", "writingText", "connectText", "connectPrimary", "connect", "connectUsb", "connectSecondary", "connectHint",
+  static targets = ["steps", "panel", "install", "driveText", "byHand", "chooseDrive", "writingText", "connectText", "connectPrimary", "connect", "connectSecondary", "connectHint",
                     "choices", "androidCard", "usbCard", "usbCardConnect", "handoff", "handoffCode", "handoffText", "handoffNote",
                     "finishText", "pressBravo", "retry", "reconnect", "useUsb", "aircraftText", "aircraftFields", "transponder", "transponderSummary", "save", "editNow", "later",
                     "doneText", "open", "setUpPartner", "phoneCard", "phoneOffer", "phoneOfferText", "disconnectForPhone", "phoneHandoff", "doneCode", "doneHandoffText", "guides",
@@ -90,7 +90,7 @@ export default class extends Controller {
     this.autoRetried = false
     const waiting = this.#awaiting() ?? { product: this.unit?.product ?? null, tag: this.unit?.tag ?? null, build: null }
     const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink() && this.#imageHasUsb(waiting))
-    const button = currentTarget ?? (via === "usb" ? (this.onboarding ? this.useUsbTarget : this.connectUsbTarget) : this.connectTarget)
+    const button = currentTarget ?? (via === "usb" ? (this.onboarding ? this.useUsbTarget : this.usbCardConnectTarget) : this.connectTarget)
     button.disabled = true
     try {
       const unit = useUsb
@@ -174,7 +174,7 @@ export default class extends Controller {
       this.onboarding = { ...this.onboarding, failure }
     } else {
       this.failure = failure
-      this.connectFailed = true
+      if (!["other_tab_busy", "other_tab_usb"].includes(failure.key)) this.connectFailed = true
     }
     sharedJournal().record("installer.noticed", { key: failure.key, detail: failure.detail ?? failure.diagnostic ?? null, phase: "connect" }, { device })
   }
@@ -460,7 +460,6 @@ export default class extends Controller {
     this.connectPrimaryTarget.hidden = !ready
     this.connectTarget.hidden = !ready
     this.connectTarget.textContent = say(waiting.build ? "setup.verify" : "setup.connect")
-    this.connectUsbTarget.hidden = !(ready && usb && !this.connectFailed)
     this.choicesTarget.hidden = !showChoices
     this.androidCardTarget.hidden = !showChoices
     this.usbCardTarget.hidden = !(showChoices && usb)
@@ -696,10 +695,19 @@ export default class extends Controller {
     this.#show("done")
   }
 
-  #linux() {
+  #linux(state = this.installer.state) {
     const linux = onDesktopLinux(navigator)
+    const needBluetooth = !(hasUsbLink() && this.#selectedImagesHaveUsb()) && bluetoothReadiness().checks.flag === "missing"
     for (const each of this.linuxTargets) each.hidden = !linux
-    this.bluetoothFirstTarget.hidden = (hasUsbLink() && this.#selectedImagesHaveUsb()) || bluetoothReadiness().checks.flag !== "missing"
+    this.bluetoothFirstTarget.hidden = !needBluetooth
+    const panel = this.linuxTargets.find(el => el.tagName === "DETAILS")
+    const reason = needBluetooth ? "bluetooth" : state?.notice?.key === "port_busy" ? state.notice : null
+    if (panel && reason && this.linuxOpenedFor !== reason) {
+      this.linuxOpenedFor = reason
+      panel.open = true
+    } else if (!reason) {
+      this.linuxOpenedFor = null
+    }
   }
 
   #onThisSystem(notice) {

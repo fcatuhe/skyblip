@@ -388,11 +388,11 @@ export async function connectUsb({
 
     release() {
       link.clients.delete(client);
-      if (link.clients.size === 0) closeLink(link);
+      if (link.clients.size === 0) return closeLink(link);
     },
 
     disconnect() {
-      closeLink(link);
+      return closeLink(link);
     },
   };
 }

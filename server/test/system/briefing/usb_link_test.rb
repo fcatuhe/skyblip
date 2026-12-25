@@ -51,6 +51,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       click_link "Terminal"
       assert_current_path "/briefing/devices/go-000003/terminal"
       assert_button "Pause"
+      assert_selector ".terminal-line.is-event", text: "link open: USB (Config, Log, and update frames appear as commands run)"
       page.execute_script("#{unit("Go 000003")}.status()")
       assert_selector ".terminal-line.is-config.is-in", text: 'config < {"command":"status","flight":"ground"'
 
@@ -158,14 +159,23 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
     end
   end
 
-  test "on a desktop with Bluetooth and Web Serial, Bluetooth is prime with a quiet USB link, and pre-USB devices on USB-only offer Setup" do
+  test "on a desktop with Bluetooth and Web Serial, USB appears only after a Bluetooth failure, and pre-USB devices on USB-only offer Setup" do
     in_chrome_on "macOS"
-    in_range a_go
+    in_range
     plugged_in_skyblip a_go
     on_the_shelf do
       visit "/briefing"
       assert_button "Connect a device"
-      assert_selector "button.button-app--text", text: "Connect with a USB cable"
+      assert_no_button "Connect with a USB cable"
+
+      page.execute_script("fakeFleet.units = []")
+      click_button "Connect a device"
+      assert_selector "button.button-app--quiet", text: "Connect with a USB cable"
+
+      page.execute_script("fakeUsb.skyblips = []; fakeUsb.permitted = [];")
+      click_button "Connect with a USB cable"
+      assert_selector ".fleet-notice", text: "Nothing listed?"
+      assert_selector "button.button-app--quiet", text: "Connect with a USB cable"
 
       in_chrome_on "Linux"
       without_web_bluetooth
@@ -193,7 +203,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       visit "/briefing/devices/go-00012a"
       click_link "Update it over USB"
       assert_current_path "/briefing/setup"
-      assert_text "On Linux, before you start"
+      assert_text "On Linux? Port and drive permissions"
       page.execute_script("fakeUsb.plugged = null; fakeUsb.skyblips = []; fakeUsb.permitted = [];")
       click_button "Install"
       assert_button "Install it by hand instead"
@@ -256,7 +266,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       click_button "Install"
       click_button "Choose the drive"
       assert_button "Connect to verify"
-      assert_button "Connect with a USB cable"
+      assert_no_button "Connect with a USB cable"
       assert_no_selector ".setup-choices:not([hidden])"
 
       click_button "Connect to verify"
@@ -264,7 +274,6 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       assert_selector ".setup-choices:not([hidden])"
       within("[data-setup-target='androidCard']") { assert_text "Android phone" }
       within("[data-setup-target='usbCard']") { assert_button "Connect with a USB cable" }
-      assert_no_selector "[data-setup-target='connectUsb']:not([hidden])"
       assert_button "Install again"
 
       [ [ 412, 900 ], [ 900, 800 ] ].each do |width, height|

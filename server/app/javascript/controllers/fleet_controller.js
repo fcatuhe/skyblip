@@ -36,14 +36,14 @@ export default class extends Controller {
     try {
       const unit = useUsb ? await this.fleet.connectNewUsb() : await this.fleet.connectNew()
       if (!unit) {
-        this.bleFailed = !useUsb
+        if (!useUsb) this.bleFailed = true
         const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
         this.#say(sayNotice({ key }, "notices"))
       } else {
         this.#open(unit, useUsb ? "usb" : "ble")
       }
     } catch (error) {
-      this.bleFailed = !useUsb
+      if (!useUsb) this.bleFailed = true
       this.#say(sayNotice({ key: "failed", detail: error.message }, "notices"))
     } finally {
       button.disabled = false
@@ -58,17 +58,19 @@ export default class extends Controller {
     try {
       const unit = await this.fleet.connect(slug)
       if (!unit) {
-        this.bleFailed = !useUsb
+        if (!useUsb) this.bleFailed = true
         const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
         this.#say(sayNotice({ key }, "notices"))
-      } else if (this.variantValue === "home" && unit.linked) {
-        this.#open(unit, unit.transport ?? (useUsb ? "usb" : "ble"))
+      } else if (unit.linked) {
+        this.bleFailed = false
+        if (this.variantValue === "home") this.#open(unit, unit.transport ?? (useUsb ? "usb" : "ble"))
       } else if (!unit.linked && slug !== this.currentValue) {
-        this.bleFailed = !useUsb
-        this.#say(sayNotice(unit.state?.notice ?? { key: useUsb ? "usb_unreachable" : "unreachable" }, "notices"))
+        const notice = unit.state?.notice ?? { key: useUsb ? "usb_unreachable" : "unreachable" }
+        if (!useUsb && !["other_tab_busy", "other_tab_usb"].includes(notice.key)) this.bleFailed = true
+        this.#say(sayNotice(notice, "notices"))
       }
     } catch (error) {
-      this.bleFailed = !useUsb
+      if (!useUsb) this.bleFailed = true
       this.#say(sayNotice({ key: "failed", detail: error.message }, "notices"))
     }
     this.#render()
@@ -86,7 +88,7 @@ export default class extends Controller {
   #open(unit, via = "ble") {
     const notice = unit.state?.notice
     if (!unit.linked || notice?.key === "claimed") {
-      this.bleFailed = via === "ble"
+      if (via === "ble" && !["other_tab_busy", "other_tab_usb"].includes(notice?.key)) this.bleFailed = true
       return this.#say(sayNotice(notice ?? { key: via === "usb" ? "usb_unreachable" : "unreachable" }, "notices"))
     }
     this.bleFailed = false
@@ -120,12 +122,9 @@ export default class extends Controller {
     this.connectNewTarget.hidden = !canLink || settingUp
     this.connectNewTarget.disabled = !bluetooth && protectedWork
     this.connectNewTarget.classList.toggle("button-app--quiet", this.variantValue === "home")
-    const showUsbLink = bluetooth && usb && !settingUp
+    const showUsbLink = bluetooth && usb && !settingUp && Boolean(this.bleFailed)
     this.connectNewUsbTarget.hidden = !showUsbLink
     this.connectNewUsbTarget.disabled = protectedWork
-    const promoteUsb = Boolean(this.bleFailed)
-    this.connectNewUsbTarget.classList.toggle("button-app--text", !promoteUsb)
-    this.connectNewUsbTarget.classList.toggle("button-app--quiet", promoteUsb)
     this.setUpTarget.hidden = !canLink || settingUp || this.variantValue !== "home"
     this.setUpTarget.classList.toggle("button-app--quiet", known)
     if (this.variantValue === "home") {

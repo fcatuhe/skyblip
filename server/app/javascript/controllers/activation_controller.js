@@ -44,7 +44,7 @@ export default class extends Controller {
         ? await this.fleet.connectNewUsb({ filter: "activation" })
         : await this.fleet.connectNew({ activation: true })
       if (!unit) {
-        this.bleFailed = !useUsb
+        if (!useUsb) this.bleFailed = true
         const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
         this.failure = { key }
       } else if (unit.linked && unit.product === "bravo") {
@@ -53,10 +53,11 @@ export default class extends Controller {
         this.failure = { key: "already_activated", name: shortName(unit) }
       } else {
         this.candidate = unit
-        this.bleFailed = !useUsb && !unit.linked
+        if (unit.linked) this.bleFailed = false
+        else if (!useUsb && !["other_tab_busy", "other_tab_usb"].includes(unit.state?.notice?.key)) this.bleFailed = true
       }
     } catch (error) {
-      this.bleFailed = !useUsb
+      if (!useUsb) this.bleFailed = true
       this.failure = { key: "failed", detail: error.message }
     }
     this.#render()
@@ -122,13 +123,11 @@ export default class extends Controller {
     const ready = state?.phase === "ready" && state.read && !state.address
     const notice = state?.notice ?? this.failure ?? unit?.state?.notice
     const smallMtu = notice?.key === "small_mtu"
-    const promoteUsb = Boolean(this.bleFailed || smallMtu || notice?.key === "unreachable")
+    const usbFallback = Boolean(this.bleFailed || smallMtu || notice?.key === "unreachable" || notice?.key === "link_lost")
     this.hintTarget.hidden = linked || usingPhone
     this.findTarget.hidden = linked || usingPhone || (!bluetooth && !usb)
     this.findTarget.disabled = unit?.busy ?? false
-    this.findUsbTarget.hidden = usingPhone || !usb || (!bluetooth && !linked) || (linked && !smallMtu)
-    this.findUsbTarget.classList.toggle("button-app--text", !promoteUsb)
-    this.findUsbTarget.classList.toggle("button-app--quiet", promoteUsb)
+    this.findUsbTarget.hidden = usingPhone || !usb || !bluetooth || (!linked && !usbFallback) || (linked && !smallMtu)
     this.findUsbTarget.disabled = unit?.busy ?? false
     this.activateTarget.hidden = !ready || RECONNECT.has(notice?.key)
     this.keptTarget.hidden = !ready

@@ -42,7 +42,7 @@ UsbWay == HasUsb /\ (Fix("known") => ~TooOld)
 
 Buttons ==
     IF link # None \/ picking # None \/ page \notin Pages THEN {}
-    ELSE (IF UsbWay /\ (page = "tango" => ~HasBle \/ (Fix("ways") /\ tried)) THEN {"usb"} ELSE {})
+    ELSE (IF UsbWay /\ (~HasBle \/ (Fix("ways") /\ tried) \/ ~Fix("ble_first")) THEN {"usb"} ELSE {})
          \cup (IF HasBle THEN {"ble"} ELSE {})
 
 Links ==
@@ -213,6 +213,9 @@ NoNeedlessReinstall ==
 NoBrokenAction ==
     /\ "usb" \in Buttons => HasUsb /\ ~TooOld
     /\ "ble" \in Buttons => HasBle
+
+BluetoothFirst ==
+    HasBle /\ ~tried => "usb" \notin Buttons
 
 NoSilentFailure == Stuck => notice # Quiet
 

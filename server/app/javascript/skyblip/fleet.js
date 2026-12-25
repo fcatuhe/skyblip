@@ -5,6 +5,7 @@ import { ActivationWitness, DeviceWitness } from '#skyblip/device_journal';
 import { releaseHasUsbLink } from '#skyblip/image';
 import { journalOrNull, localStorageOrNull } from '#skyblip/journal';
 import { bluetoothReadiness, hasUsbLink } from '#skyblip/readiness';
+import { TabLease } from '#skyblip/tab_lease';
 import { LINKED_PHASES, RETURN_EVERY_MS, Updater, productOf } from '#skyblip/update';
 import { isSkyblipPort, isUsbHandle, permittedUsbHandles, requestUsbHandle, usbHandleFor } from '#skyblip/usb_link';
 
@@ -278,11 +279,11 @@ export class Unit {
       this.disconnect();
       finish();
     });
-    return this.connect();
+    return this.#fleet.connectUnit(this);
   }
 
   disconnect() {
-    this.#updater?.disconnect();
+    return this.#updater?.disconnect();
   }
 
   chooseChannel(channel, now = Date.now()) {
@@ -308,12 +309,20 @@ export class Fleet {
   #deferredUsbPorts = new Set();
   #relearning = new WeakMap();
   #autoUsb = true;
+  #tabs;
 
-  constructor({ storage = null, returnEveryMs = RETURN_EVERY_MS, journal = journalOrNull(), attestations = null } = {}) {
+  constructor({ storage = null, returnEveryMs = RETURN_EVERY_MS, journal = journalOrNull(), attestations = null, tabs = undefined } = {}) {
     this.#storage = storage;
     this.#returnEveryMs = returnEveryMs;
     this.#journal = journal;
     this.#attestations = attestations;
+    this.#tabs = tabs === undefined
+      ? (globalThis.navigator?.locks ? new TabLease({
+          isActive: () => this.holdsLink,
+          isBusy: () => this.#anyProtected(),
+          onRelease: () => this.disconnectAll(),
+        }) : null)
+      : tabs;
     for (const record of this.#recall()) this.#units.set(record.slug, new Unit(this, record.slug, record));
     this.#betas = this.#recallBetas();
   }
@@ -337,6 +346,48 @@ export class Fleet {
 
   get holdsLink() {
     return this.units.some(unit => unit.linked || unit.busy);
+  }
+
+  async disconnectAll() {
+    const live = this.units.filter(unit => unit.linked || unit.busy);
+    if (live.length === 0) return;
+    await Promise.allSettled(live.map(unit => Promise.resolve(unit.disconnect())));
+    this.#syncTabs();
+  }
+
+  #syncTabs() {
+    if (!this.#tabs) return;
+    const active = this.holdsLink;
+    const usb = this.units.some(unit => (unit.linked || unit.busy) && isUsbHandle(unit.handle));
+    this.#tabs.sync({ active, usb });
+  }
+
+  async #claimTab(unit, transport, { automatic = false } = {}) {
+    if (!this.#tabs) return true;
+    if (automatic) return !(await this.#tabs.otherTabActive());
+    const { status } = await this.#tabs.claimForConnect({ transport });
+    if (status === 'busy') {
+      unit.updater.refuse({ key: 'other_tab_busy' });
+      return false;
+    }
+    if (status === 'usb_held' && transport === 'usb') {
+      unit.updater.refuse({ key: 'other_tab_usb' });
+      return false;
+    }
+    return true;
+  }
+
+  async #connectUnit(unit, transport, { automatic = false, claimed = false } = {}) {
+    if (unit.linked) return;
+    if (!claimed && !(await this.#claimTab(unit, transport, { automatic }))) return;
+    await unit.connect();
+    if (transport === 'usb' && !unit.linked && ['usb_unreachable', 'usb_unreachable_linux'].includes(unit.state?.notice?.key) && await this.#tabs?.otherTabHoldsUsb()) {
+      unit.updater.refuse({ key: 'other_tab_usb' });
+    }
+  }
+
+  connectUnit(unit) {
+    return this.#connectUnit(unit, isUsbHandle(unit.handle) ? 'usb' : 'ble');
   }
 
   get betas() {
@@ -376,6 +427,7 @@ export class Fleet {
   }
 
   changed() {
+    this.#syncTabs();
     for (const listener of this.#listeners) listener(this);
   }
 
@@ -391,17 +443,17 @@ export class Fleet {
     const device = await this.#choose('bluetooth', filter, null, options);
     if (!device) return null;
     const unit = this.#unitFor(device);
-    if (!unit.linked) await unit.connect();
+    if (!unit.linked) await this.#connectUnit(unit, 'ble');
     return unit;
   }
 
-  async connectNewUsb({ port = null, filter = 'new', automatic = false } = {}) {
+  async connectNewUsb({ port = null, filter = 'new', automatic = false, claimed = false } = {}) {
     const handle = port ? usbHandleFor(port) : await this.#choose('usb', filter);
     if (!handle) return null;
     const unit = this.#usbUnitFor(handle);
     if (automatic && unit.provisional) this.#automaticUsb.add(unit);
     else this.#automaticUsb.delete(unit);
-    if (!unit.linked) await unit.connect();
+    if (!unit.linked) await this.#connectUnit(unit, 'usb', { automatic, claimed });
     let resolved = this.#resolve(unit);
     if (resolved.linked && resolved.provisional) await this.#waitForIdentity(resolved);
     resolved = this.#resolve(resolved);
@@ -416,29 +468,32 @@ export class Fleet {
       unit.attach(unit.takeFallbackBluetooth());
     }
     const skipDisconnectedUsb = isUsbHandle(unit.handle) && !unit.linked && bluetoothReadiness().ready;
-    if (unit.handle && !skipDisconnectedUsb) {
-      await unit.connect();
+    const skipDisconnectedBle = unit.handle && !isUsbHandle(unit.handle) && !unit.linked && !bluetoothReadiness().ready && hasUsbLink();
+    const skipHandle = skipDisconnectedUsb || skipDisconnectedBle;
+    if (unit.handle && !skipHandle) {
+      await this.#connectUnit(unit, isUsbHandle(unit.handle) ? 'usb' : 'ble');
       if (unit.linked || unit.state?.notice?.key !== 'unreachable' || !tapStillActive()) return unit;
     }
-    if ((unit.handle && !skipDisconnectedUsb && unit.state?.notice?.key !== 'unreachable') || !tapStillActive()) return unit;
     if (!bluetoothReadiness().ready && hasUsbLink()) return this.#connectUsb(unit);
+    if (!tapStillActive()) return unit;
     const device = await this.#choose('bluetooth', 'named', slug, { names: namesOf(slug) });
     if (!device) return null;
     unit.attach(device);
-    await unit.connect();
+    await this.#connectUnit(unit, 'ble');
     return unit;
   }
 
   async #connectUsb(unit) {
+    if (!(await this.#claimTab(unit, 'usb'))) return unit;
     if (isUsbHandle(unit.handle)) {
-      await unit.connect();
-      if (unit.linked) return unit;
+      await this.#connectUnit(unit, 'usb', { claimed: true });
+      if (unit.linked || ['other_tab_busy', 'other_tab_usb'].includes(unit.state?.notice?.key)) return unit;
     }
     const handles = await permittedUsbHandles();
     const free = handles.filter(handle => !this.units.some(other => other.handle === handle && (other.linked || other.busy)));
     let lastFailure = null;
     for (const candidate of free) {
-      const connected = await this.connectNewUsb({ port: candidate, automatic: true });
+      const connected = await this.connectNewUsb({ port: candidate, automatic: true, claimed: true });
       if (unit.linked) return unit;
       if (connected && !connected.linked) lastFailure = connected;
     }
@@ -461,6 +516,7 @@ export class Fleet {
 
   async #restore() {
     this.#watchSerial();
+    if (await this.#tabs?.otherTabActive()) return;
     if (this.#autoUsb) {
       const usbHandles = await permittedUsbHandles();
       const freshUsb = usbHandles.filter(handle => !this.units.some(unit => unit.handle === handle && (unit.linked || unit.busy)));
@@ -472,7 +528,7 @@ export class Fleet {
       return unit && unit.handle === null && !unit.linked && !unit.busy;
     });
     for (const device of known) this.unit(slugOf(device.name)).attach(device);
-    await Promise.allSettled(known.map(device => this.unit(slugOf(device.name)).connect()));
+    await Promise.allSettled(known.map(device => this.#connectUnit(this.unit(slugOf(device.name)), 'ble', { automatic: true })));
   }
 
   #watchSerial() {

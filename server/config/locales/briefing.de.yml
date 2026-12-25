@@ -306,6 +306,7 @@ de:
       clear: Leeren
       tape: Bluetooth-Frames
       opened: Verbindung offen
+      usb_note: "USB (Config-, Log- und Update-Frames erscheinen bei Befehlen)"
       closed: Verbindung geschlossen
       failed: fehlgeschlagen
     activation:
@@ -324,10 +325,11 @@ de:
       start: "Schließen Sie Go oder Bravo per USB an diesen Computer an. Briefing installiert skyBlip und verbindet sich dann mit dem Gerät."
       phone_ahead: "Bluetooth ist auf diesem Computer aus oder fehlt. Sie können von hier installieren und dann auf einem Android-Smartphone mit dem im letzten Schritt gezeigten Code abschließen."
       linux:
-        title: Unter Linux, bevor Sie beginnen
+        title: "Unter Linux? Port- und Laufwerksrechte"
         bluetooth_first: "Schalten Sie zuerst Web Bluetooth mit den Schritten auf dieser Seite ein. Chrome startet neu, um es zu übernehmen, und der letzte Schritt verbindet per Bluetooth."
-        dialout: "Erlauben Sie Ihrem Benutzer, den USB-Anschluss des Geräts zu öffnen, und melden Sie sich dann ab und wieder an:"
-        dialout_note: "Auf diesem Computer schon erledigt? Dann überspringen Sie es. Unter Arch Linux heißt die Gruppe uucp."
+        dialout: "Kann der Browser den USB-Anschluss nicht öffnen, fügen Sie Ihren Benutzer der seriellen Gruppe hinzu und melden Sie sich ab und wieder an:"
+        dialout_debian: "Debian, Ubuntu, Fedora:"
+        dialout_arch: "Arch Linux:"
         snap: "Nutzen Sie Chromium aus dem Snap Store? Erlauben Sie ihm, USB-Laufwerke zu sehen:"
         drive: "Nicht im Fenster? Öffnen Sie das Laufwerk einmal im Dateimanager, damit Linux es einbindet, und wählen Sie es dann in der Seitenleiste."
       install: Installieren
@@ -597,6 +599,8 @@ de:
       unreachable: Das Gerät hat nicht geantwortet. Prüfen Sie, ob es eingeschaltet, in der Nähe und nicht anderswo verbunden oder in den Bluetooth-Einstellungen gekoppelt ist, und verbinden Sie es dann erneut.
       usb_unreachable: Der USB-Anschluss konnte nicht geöffnet werden. Prüfen Sie, ob das Kabel angeschlossen ist und kein anderes Programm das Gerät nutzt, und verbinden Sie es dann erneut.
       usb_unreachable_linux: "Der USB-Anschluss konnte nicht geöffnet werden. Schließen Sie jedes Programm, das das Gerät nutzt. Nutzt es keines, führen Sie sudo usermod -aG dialout $USER in einem Terminal aus (unter Arch Linux heißt die Gruppe uucp), melden Sie sich ab und wieder an und verbinden Sie es dann erneut."
+      other_tab_busy: "Ein anderer Briefing-Tab arbeitet gerade mit einem Gerät. Wechseln Sie zu diesem Tab."
+      other_tab_usb: "Ein anderer Briefing-Tab ist per USB verbunden. Schließen oder trennen Sie diesen Tab und verbinden Sie erneut."
       not_listed: "Nicht in der Liste? Prüfe, ob das Gerät eingeschaltet und nahe ist, oder richte es ein."
       not_listed_usb: "Nichts in der Liste? Prüfe das Kabel und ob auf dem Gerät eine aktuelle skyBlip-Firmware läuft."
       not_listed_phone: "Nicht in der Liste? Prüfe, ob das Gerät eingeschaltet und nahe ist. Ein neues Gerät wird am Computer eingerichtet."

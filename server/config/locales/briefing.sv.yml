@@ -306,6 +306,7 @@ sv:
       clear: Rensa
       tape: Bluetooth-ramar
       opened: länk öppen
+      usb_note: "USB (Config-, Log- och uppdateringsramar visas när kommandon körs)"
       closed: länk stängd
       failed: misslyckades
     activation:
@@ -324,10 +325,11 @@ sv:
       start: "Anslut din Go eller Bravo till den här datorn med en USB-kabel. Briefing installerar skyBlip på den och ansluter sedan."
       phone_ahead: "Bluetooth är avstängt eller saknas på den här datorn. Du kan installera härifrån och sedan slutföra på en Android-telefon med koden som visas i sista steget."
       linux:
-        title: På Linux, innan du börjar
+        title: "På Linux? Port- och enhetsbehörigheter"
         bluetooth_first: "Slå först på Web Bluetooth med stegen på den här sidan. Chrome startar om för att tillämpa det, och sista steget ansluter via Bluetooth."
-        dialout: "Ge din användare rätt att öppna enhetens USB-port, och logga sedan ut och in igen:"
-        dialout_note: "Redan gjort på den här datorn? Hoppa över det. På Arch Linux heter gruppen uucp."
+        dialout: "Om webbläsaren inte kan öppna USB-porten lägger du till din användare i den seriella gruppen och loggar ut och in igen:"
+        dialout_debian: "Debian, Ubuntu, Fedora:"
+        dialout_arch: "Arch Linux:"
         snap: "Använder du Chromium från Snap Store? Låt den se USB-enheter:"
         drive: "Syns den inte i fönstret? Öppna enheten en gång i din filhanterare så att Linux monterar den, och välj den sedan i sidopanelen."
       install: Installera
@@ -597,6 +599,8 @@ sv:
       unreachable: Enheten svarade inte. Kontrollera att den är påslagen, i närheten och inte ansluten någon annanstans eller parkopplad i Bluetooth-inställningarna, och anslut igen.
       usb_unreachable: USB-porten kunde inte öppnas. Kontrollera att kabeln är ansluten och att inget annat program använder enheten, och anslut igen.
       usb_unreachable_linux: "USB-porten kunde inte öppnas. Stäng eventuella program som använder enheten. Om inget gör det, kör sudo usermod -aG dialout $USER i en terminal (gruppen heter uucp på Arch Linux), logga ut och in igen och anslut igen."
+      other_tab_busy: "En annan Briefing-flik arbetar med en enhet. Byt till den fliken."
+      other_tab_usb: "En annan Briefing-flik är ansluten via USB. Stäng eller koppla från den fliken och anslut igen."
       not_listed: "Saknas i listan? Kontrollera att enheten är på och nära, eller konfigurera den."
       not_listed_usb: "Inget i listan? Kontrollera kabeln och att enheten kör nyare skyBlip-mjukvara."
       not_listed_phone: "Saknas i listan? Kontrollera att enheten är på och nära. En ny enhet konfigureras från en dator."

@@ -306,6 +306,7 @@ nl:
       clear: Wissen
       tape: Bluetooth-frames
       opened: verbinding open
+      usb_note: "USB (Config-, Log- en updateframes verschijnen tijdens opdrachten)"
       closed: verbinding gesloten
       failed: mislukt
     activation:
@@ -324,10 +325,11 @@ nl:
       start: "Sluit je Go of Bravo met een USB-kabel aan op deze computer. Briefing installeert skyBlip erop en maakt daarna verbinding."
       phone_ahead: "Bluetooth staat uit of ontbreekt op deze computer. Je kunt vanaf hier installeren en daarna afronden op een Android-telefoon met de code bij de laatste stap."
       linux:
-        title: Op Linux, voordat je begint
+        title: "Op Linux? Poort- en schijfrechten"
         bluetooth_first: "Schakel eerst Web Bluetooth in met de stappen op deze pagina. Chrome start opnieuw op om dit toe te passen en de laatste stap verbindt via Bluetooth."
-        dialout: "Geef je gebruiker toegang tot de USB-poort van het apparaat en log daarna uit en weer in:"
-        dialout_note: "Al gedaan op deze computer? Sla dit over. Op Arch Linux heet de groep uucp."
+        dialout: "Kan de browser de USB-poort niet openen, voeg je gebruiker dan toe aan de seriële groep en log daarna uit en weer in:"
+        dialout_debian: "Debian, Ubuntu, Fedora:"
+        dialout_arch: "Arch Linux:"
         snap: "Gebruik je Chromium uit de Snap Store? Geef toegang tot USB-schijven:"
         drive: "Niet te zien in het venster? Open de schijf eenmaal in je bestandsbeheer zodat Linux haar aankoppelt en kies haar daarna in het zijpaneel."
       install: Installeren
@@ -597,6 +599,8 @@ nl:
       unreachable: Het apparaat antwoordde niet. Controleer of het aan staat, dichtbij is en niet ergens anders verbonden of gekoppeld is in de Bluetooth-instellingen, en verbind opnieuw.
       usb_unreachable: De USB-poort kon niet worden geopend. Controleer of de kabel is aangesloten en geen ander programma het apparaat gebruikt, en verbind opnieuw.
       usb_unreachable_linux: "De USB-poort kon niet worden geopend. Sluit programma's die het apparaat gebruiken. Is dat niet het geval, voer dan sudo usermod -aG dialout $USER uit in een terminal (op Arch Linux is de groep uucp), log uit en weer in en verbind opnieuw."
+      other_tab_busy: "Een ander Briefing-tabblad is bezig met een apparaat. Ga terug naar dat tabblad."
+      other_tab_usb: "Een ander Briefing-tabblad is verbonden via USB. Sluit of verbreek dat tabblad en verbind opnieuw."
       not_listed: "Niet in de lijst? Controleer of het apparaat aan en dichtbij is, of stel het in."
       not_listed_usb: "Niets in de lijst? Controleer de kabel en of het apparaat recente skyBlip-firmware draait."
       not_listed_phone: "Niet in de lijst? Controleer of het apparaat aan en dichtbij is. Een nieuw apparaat stel je in op een computer."

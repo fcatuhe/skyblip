@@ -39,7 +39,7 @@ Port == HasUsb /\ cable /\ Up /\ image = "new"
 FailedHere == notice # Quiet
 
 ConnectWays ==
-    (IF HasUsb /\ (Fix("image") => image = "new") THEN {"usb"} ELSE {})
+    (IF HasUsb /\ (Fix("image") => image = "new") /\ (~HasBle \/ FailedHere \/ ~Fix("ble_first")) THEN {"usb"} ELSE {})
     \cup (IF HasBle THEN {"ble"} ELSE {})
     \cup (IF HasUsb /\ ~HasBle /\ (FailedHere \/ (Fix("image") /\ image = "old") \/ (Fix("choice") /\ image = "new")) THEN {"phone"} ELSE {})
     \cup (IF HasUsb /\ notice.key \in {"not_listed", "not_verified"} THEN {"again"} ELSE {})
@@ -205,6 +205,8 @@ TypeOK ==
 NoDeadEnd == Ways # {} /\ FailedHere => Ways \cap Works # {}
 
 NoBrokenAction == ("usb" \in Ways => HasUsb /\ image = "new") /\ ("ble" \in Ways => HasBle)
+
+BluetoothFirst == stage = "connect" /\ HasBle /\ ~FailedHere => "usb" \notin ConnectWays
 
 NothingOpensUnasked == stage = "connect" /\ picking = None => link = None
 

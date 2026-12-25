@@ -306,6 +306,7 @@ it:
       clear: Cancella
       tape: Frame Bluetooth
       opened: collegamento aperto
+      usb_note: "USB (i frame Config, Log e di aggiornamento compaiono durante i comandi)"
       closed: collegamento chiuso
       failed: non riuscito
     activation:
@@ -324,10 +325,11 @@ it:
       start: "Collega il tuo Go o Bravo a questo computer con un cavo USB. Briefing ci installa skyBlip, poi si collega al dispositivo."
       phone_ahead: "Il Bluetooth è spento o assente su questo computer. Puoi installare da qui e poi completare su un telefono Android con il codice mostrato all'ultimo passaggio."
       linux:
-        title: Su Linux, prima di iniziare
+        title: "Su Linux? Permessi di porta e unità"
         bluetooth_first: "Attiva prima Web Bluetooth con i passaggi di questa pagina. Chrome si riavvia per applicarlo, e l'ultimo passaggio si collega via Bluetooth."
-        dialout: "Consenti al tuo utente di aprire la porta USB del dispositivo, poi esci e rientra nella sessione:"
-        dialout_note: "Già fatto su questo computer? Saltalo. Su Arch Linux il gruppo è uucp."
+        dialout: "Se il browser non riesce ad aprire la porta USB, aggiungi il tuo utente al gruppo seriale, poi esci e rientra nella sessione:"
+        dialout_debian: "Debian, Ubuntu, Fedora:"
+        dialout_arch: "Arch Linux:"
         snap: "Usi Chromium dallo Snap Store? Consentigli di vedere le unità USB:"
         drive: "Non compare nella finestra? Apri l'unità una volta nel gestore di file perché Linux la monti, poi sceglila nel pannello laterale."
       install: Installa
@@ -597,6 +599,8 @@ it:
       unreachable: Il dispositivo non ha risposto. Controlla che sia acceso, vicino e non connesso altrove né associato nelle impostazioni Bluetooth, poi ricollega.
       usb_unreachable: Non è stato possibile aprire la porta USB. Controlla che il cavo sia collegato e che nessun altro programma stia usando il dispositivo, poi ricollega.
       usb_unreachable_linux: "Non è stato possibile aprire la porta USB. Chiudi ogni programma che sta usando il dispositivo. Se nessuno lo usa, esegui sudo usermod -aG dialout $USER in un terminale (su Arch Linux il gruppo è uucp), esci e rientra nella sessione, poi ricollega."
+      other_tab_busy: "Un'altra scheda di Briefing sta usando un dispositivo. Passa a quella scheda."
+      other_tab_usb: "Un'altra scheda di Briefing è collegata via USB. Chiudi o disconnetti quella scheda, poi ricollega."
       not_listed: "Non è in elenco? Controlla che il dispositivo sia acceso e vicino, oppure configuralo."
       not_listed_usb: "Nulla in elenco? Controlla il cavo e che il dispositivo abbia un firmware skyBlip recente."
       not_listed_phone: "Non è in elenco? Controlla che il dispositivo sia acceso e vicino. Un nuovo dispositivo si configura da computer."

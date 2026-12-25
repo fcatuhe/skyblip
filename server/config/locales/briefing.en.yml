@@ -306,6 +306,7 @@ en:
       clear: Clear
       tape: Bluetooth frames
       opened: link open
+      usb_note: "USB (Config, Log, and update frames appear as commands run)"
       closed: link closed
       failed: failed
     activation:
@@ -324,10 +325,11 @@ en:
       start: "Plug your Go or Bravo into this computer with a USB cable. Briefing installs skyBlip on it, then connects to it."
       phone_ahead: "Bluetooth is off or missing on this computer. You can install from it, then finish on an Android phone with the code shown at the last step."
       linux:
-        title: On Linux, before you start
+        title: "On Linux? Port and drive permissions"
         bluetooth_first: "Turn on Web Bluetooth with the steps on this page first. Chrome restarts to apply it, and the last step connects over Bluetooth."
-        dialout: "Let your user open the device's USB port, then log out and back in:"
-        dialout_note: "Already done on this computer? Skip it. On Arch Linux, the group is uucp."
+        dialout: "If the browser cannot open the USB port, add your user to the serial group, then log out and back in:"
+        dialout_debian: "Debian, Ubuntu, Fedora:"
+        dialout_arch: "Arch Linux:"
         snap: "Using Chromium from the Snap Store? Let it see USB drives:"
         drive: "Not in the window? Open the drive once in your file manager so Linux mounts it, then choose it in the side panel."
       install: Install
@@ -597,6 +599,8 @@ en:
       unreachable: The device did not answer. Check it is switched on, close by, and not connected elsewhere or paired in Bluetooth settings, then connect again.
       usb_unreachable: The USB port could not be opened. Check the cable is plugged in and no other program is using the device, then connect again.
       usb_unreachable_linux: "The USB port could not be opened. Close any program using the device. If none is, run sudo usermod -aG dialout $USER in a terminal (the group is uucp on Arch Linux), log out and back in, then connect again."
+      other_tab_busy: "Another Briefing tab is busy with a device. Switch to that tab."
+      other_tab_usb: "Another Briefing tab is connected over USB. Close or disconnect that tab, then connect again."
       not_listed: "Not in the list? Check the device is on and close, or set it up."
       not_listed_usb: "Nothing listed? Check the cable is plugged in and the device runs recent skyBlip firmware."
       not_listed_phone: "Not in the list? Check the device is on and close. A new device needs setup from a computer."

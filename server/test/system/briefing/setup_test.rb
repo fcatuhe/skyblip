@@ -377,12 +377,13 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go
     with_installers do
       visit "/briefing/setup"
+      assert_selector "details.setup-linux:not([open])"
       within ".setup-linux" do
-        assert_selector "h2", text: "On Linux, before you start"
+        find("summary", text: "On Linux? Port and drive permissions").click
         assert_button text: /sudo usermod -aG dialout \$USER\s+Copy/
-        assert_text "On Arch Linux, the group is uucp."
+        assert_button text: /sudo usermod -aG uucp \$USER\s+Copy/
         assert_button text: /sudo snap connect chromium:removable-media\s+Copy/
-        assert_no_text "Do the Bluetooth steps on this page first."
+        assert_no_text "Turn on Web Bluetooth"
       end
       screen "54-linux-start"
 
@@ -440,8 +441,11 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(refusesOpen: true)
     with_installers do
       visit "/briefing/setup"
+      assert_selector "details.setup-linux:not([open])"
       click_button "Install"
       assert_selector ".unit-message", text: "or Linux does not let this browser open it. Close any program using it. If none is, run sudo usermod -aG dialout $USER in a terminal"
+      assert_selector "details.setup-linux[open]"
+      assert_button text: /sudo usermod -aG uucp \$USER\s+Copy/
       assert_button "Install"
       screen "53-port-linux"
     end

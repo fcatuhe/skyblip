@@ -306,6 +306,7 @@ pl:
       clear: Wyczyść
       tape: Ramki Bluetooth
       opened: łącze otwarte
+      usb_note: "USB (ramki Config, Log i aktualizacji pojawiają się podczas poleceń)"
       closed: łącze zamknięte
       failed: błąd
     activation:
@@ -324,10 +325,11 @@ pl:
       start: "Podłącz swojego Go lub Bravo do tego komputera kablem USB. Briefing zainstaluje na nim skyBlip, a potem się z nim połączy."
       phone_ahead: "Bluetooth jest wyłączony lub niedostępny na tym komputerze. Możesz zainstalować z niego oprogramowanie, a potem dokończyć na telefonie z Androidem za pomocą kodu pokazanego w ostatnim kroku."
       linux:
-        title: Na Linuksie, zanim zaczniesz
+        title: "Na Linuksie? Uprawnienia portu i dysku"
         bluetooth_first: "Najpierw włącz Web Bluetooth zgodnie z instrukcjami na tej stronie. Chrome uruchomi się ponownie, aby zastosować zmianę, a ostatni krok połączy się przez Bluetooth."
-        dialout: "Pozwól swojemu użytkownikowi otwierać port USB urządzenia, potem wyloguj się i zaloguj ponownie:"
-        dialout_note: "Już zrobione na tym komputerze? Pomiń ten krok. Na Arch Linuksie grupa nazywa się uucp."
+        dialout: "Jeśli przeglądarka nie może otworzyć portu USB, dodaj swojego użytkownika do grupy szeregowej, potem wyloguj się i zaloguj ponownie:"
+        dialout_debian: "Debian, Ubuntu, Fedora:"
+        dialout_arch: "Arch Linux:"
         snap: "Używasz Chromium ze sklepu Snap? Pozwól mu widzieć dyski USB:"
         drive: "Nie widać go w oknie? Otwórz dysk raz w menedżerze plików, aby Linux go zamontował, a potem wybierz go w panelu bocznym."
       install: Zainstaluj
@@ -597,6 +599,8 @@ pl:
       unreachable: Urządzenie nie odpowiedziało. Sprawdź, czy jest włączone, w pobliżu i nie jest połączone gdzie indziej ani sparowane w ustawieniach Bluetooth, a potem połącz ponownie.
       usb_unreachable: Nie udało się otworzyć portu USB. Sprawdź, czy kabel jest podłączony i żaden inny program nie korzysta z urządzenia, a potem połącz ponownie.
       usb_unreachable_linux: "Nie udało się otworzyć portu USB. Zamknij programy korzystające z urządzenia. Jeśli żaden go nie używa, uruchom w terminalu sudo usermod -aG dialout $USER (na Arch Linuksie grupa to uucp), wyloguj się i zaloguj ponownie, a potem połącz ponownie."
+      other_tab_busy: "Inna karta Briefing obsługuje teraz urządzenie. Przejdź do tamtej karty."
+      other_tab_usb: "Inna karta Briefing jest połączona przez USB. Zamknij ją lub rozłącz, a potem połącz ponownie."
       not_listed: "Brak na liście? Sprawdź, czy urządzenie jest włączone i blisko, albo skonfiguruj je."
       not_listed_usb: "Nic na liście? Sprawdź kabel i czy urządzenie ma aktualne oprogramowanie skyBlip."
       not_listed_phone: "Brak na liście? Sprawdź, czy urządzenie jest włączone i blisko. Nowe urządzenie wymaga konfiguracji na komputerze."
