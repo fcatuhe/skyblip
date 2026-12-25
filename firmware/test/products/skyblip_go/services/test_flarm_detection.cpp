@@ -71,11 +71,6 @@ void parked_on_the_radar(Rig& rig) {
     REQUIRE_FALSE(rig.product.screen().noticing());
 }
 
-bool glass_reads(Rig& rig, const char* text, int scale, bool ink = true) {
-    return reads_in(rig.product.screen().framebuffer(), text, 0, 0, go::kGlassWidth,
-                    go::kGlassHeight, scale, ink);
-}
-
 }
 
 TEST_CASE("flarm detection: the FLARM aboard is proposed once, and a press stores it" *
