@@ -125,6 +125,7 @@ struct SlotPlan {
 class Scheduler {
    public:
     static SlotPlan plan(int phase_ms, const ClockState& clock);
+    static SlotPlan ground_plan(int phase_ms, const ClockState& clock);
 
     static SlotState state_at(int phase_ms);
     static bool in_direct_slot(int phase_ms) {

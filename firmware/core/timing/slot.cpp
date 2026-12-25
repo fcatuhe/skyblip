@@ -140,4 +140,26 @@ SlotPlan Scheduler::plan(int phase_ms, const ClockState& clock) {
     return slot_plan;
 }
 
+SlotPlan Scheduler::ground_plan(int phase_ms, const ClockState& clock) {
+    constexpr Window kDwell = dwell_of(kUplinkWindowMs);
+    phase_ms = std::max(phase_ms, 0) % 1000;
+
+    SlotPlan slot_plan{};
+    slot_plan.state = SlotState::UplinkRxOBand;
+    slot_plan.band = Band::O;
+    if (phase_ms >= kDwell.start_ms && phase_ms < kDwell.end_ms) {
+        slot_plan.frequency_hz = adsl::kOBandHz;
+        slot_plan.start_ms = kGroundEmitStartMs;
+        slot_plan.end_ms = kGroundEmitEndMs;
+        slot_plan.tx_allowed = clock.utc_valid && clock.pps_locked;
+    } else {
+        slot_plan.frequency_hz = 0;
+        slot_plan.start_ms = kDwell.end_ms;
+        slot_plan.end_ms = kDwell.start_ms + 1000;
+        slot_plan.tx_allowed = false;
+    }
+    slot_plan.listen_only = !slot_plan.tx_allowed;
+    return slot_plan;
+}
+
 }
