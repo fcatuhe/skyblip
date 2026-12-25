@@ -212,7 +212,62 @@ class SimulatorTest < ApplicationSystemTestCase
     assert_equal initial_turn, turn.value
   end
 
+  test "a touch device shows the flight sliders and hides the keyboard legend" do
+    assert Release.local_simulator, "Run make -C firmware browser first"
+
+    emulate_touch_phone
+    visit "/try"
+    using_wait_time(8) { assert_selector ".simulator--running" }
+
+    assert_equal true, page.evaluate_script("matchMedia('(hover: none) and (pointer: coarse)').matches")
+    assert_equal "none", page.evaluate_script("getComputedStyle(document.querySelector('.simulator-legend')).display")
+
+    %w[speed altitude turn slip track climb].each do |axis|
+      metrics = page.evaluate_script(<<~JS)
+        (() => {
+          const input = document.querySelector("[data-axis='#{axis}']")
+          const style = getComputedStyle(input)
+          const rect = input.getBoundingClientRect()
+          return { opacity: style.opacity, pointerEvents: style.pointerEvents, height: rect.height, width: rect.width }
+        })()
+      JS
+      assert_equal "1", metrics["opacity"], "Expected #{axis} slider to be visible on touch"
+      assert_not_equal "none", metrics["pointerEvents"], "Expected #{axis} slider to accept touch"
+      assert_operator metrics["height"], :>=, 24, "Expected #{axis} slider to be tall enough to touch"
+      assert_operator metrics["width"], :>, 40, "Expected #{axis} slider to have usable width"
+    end
+
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 390
+
+    page.execute_script(<<~JS)
+      const turn = document.querySelector("[data-axis='turn']")
+      turn.value = "30"
+      turn.dispatchEvent(new Event("input", { bubbles: true }))
+      const climb = document.querySelector("[data-axis='climb']")
+      climb.value = "500"
+      climb.dispatchEvent(new Event("input", { bubbles: true }))
+    JS
+
+    assert_equal "+3.0 °/s", find("[data-simulator-target=turnReadout]").text
+    assert_equal "+500 fpm", find("[data-simulator-target=climbReadout]").text
+  ensure
+    clear_touch_emulation
+  end
+
   private
+    def emulate_touch_phone(width: 390, height: 844)
+      page.driver.browser.page.command(
+        "Emulation.setDeviceMetricsOverride",
+        width:, height:, deviceScaleFactor: 2, mobile: true
+      )
+      page.driver.browser.page.command("Emulation.setTouchEmulationEnabled", enabled: true)
+    end
+
+    def clear_touch_emulation
+      page.driver.browser.page.command("Emulation.clearDeviceMetricsOverride")
+      page.driver.browser.page.command("Emulation.setTouchEmulationEnabled", enabled: false)
+    end
+
     def wait_for_simulator_controller
       page.document.synchronize(8) do
         raise Capybara::ExpectationNotMet, "the simulator has not connected" unless page.evaluate_script(<<~JS)
