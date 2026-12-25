@@ -8,6 +8,7 @@
 
 #include "core/bus/bus.h"
 #include "core/comms/link_sessions.h"
+#include "core/comms/wire_frame.h"
 #include "core/events/link.h"
 #include "ports/link.h"
 
@@ -38,6 +39,15 @@ class Link : public ports::Link {
         if (!admitted) return;
         live_.push_back(session_id);
         last_session_id_ = session_id;
+    }
+    void raise_usb_link(uint16_t payload_bytes = comms::kWireMaxPayloadBytes) {
+        const bool admitted = sessions_.connected_wired(payload_bytes);
+        forward_events();
+        if (!admitted) return;
+        if (std::find(live_.begin(), live_.end(), comms::LinkSessions::kUsbSessionId) ==
+            live_.end())
+            live_.push_back(comms::LinkSessions::kUsbSessionId);
+        last_session_id_ = comms::LinkSessions::kUsbSessionId;
     }
     void drop_link() { drop_link(last_session_id_); }
     void drop_link(uint16_t session_id, uint8_t reason = 0) {

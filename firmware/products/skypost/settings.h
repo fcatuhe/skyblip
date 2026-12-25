@@ -15,6 +15,7 @@ constexpr bool reads_ogn(FeedSource source) { return source != FeedSource::AdsbF
 constexpr bool reads_adsbfi(FeedSource source) { return source != FeedSource::Ogn; }
 
 constexpr size_t kStationSlugBytes = sizeof("post-00xxxx");
+constexpr size_t kSettingsBlobBytes = 266;
 
 struct Settings {
     char wifi_ssid[33]{};
@@ -37,6 +38,9 @@ bool valid_wifi(const Settings& settings);
 bool valid_feeds(const Settings& settings);
 bool valid_antenna(const Settings& settings);
 bool valid(const Settings& settings);
+
+size_t to_blob(const Settings& settings, uint8_t* out, size_t capacity);
+bool from_blob(const uint8_t* data, size_t bytes, Settings& out);
 
 }
 

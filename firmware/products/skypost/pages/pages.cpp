@@ -424,7 +424,26 @@ Sheet update(const StationSnapshot& snapshot) {
     return sheet;
 }
 
+Sheet prompt_sheet(PromptKind kind, const char* detail) {
+    Sheet sheet;
+    sheet.banner("CONFIRM");
+    sheet.divide();
+    switch (kind) {
+        case PromptKind::Settings: sheet.row("Settings"); break;
+        case PromptKind::Register: sheet.row("Activate"); break;
+        case PromptKind::Update: sheet.row("Update"); break;
+        case PromptKind::None: break;
+    }
+    if (detail != nullptr && detail[0] != '\0') sheet.name(detail, 4);
+    sheet.divide();
+    sheet.row("Press: ok");
+    sheet.row("Hold: no");
+    return sheet;
+}
+
 Sheet compose(Page page, const StationSnapshot& snapshot) {
+    if (snapshot.prompt != PromptKind::None)
+        return prompt_sheet(snapshot.prompt, snapshot.prompt_detail);
     switch (page) {
         case Page::Home: return home(snapshot);
         case Page::Power: return power(snapshot);

@@ -98,7 +98,7 @@ void UpdateService::tick(uint32_t now_ms, const StationHealth& health, const Ins
         prove(now_ms, health);
         return;
     }
-    if (!health.wifi_connected || !running_known_) return;
+    if (local_upload_active_ || !health.wifi_connected || !running_known_) return;
 
     const bool may_install =
         terms.idle_ms >= kIdleBeforeInstallMs && terms.power_allows && health.proven();
@@ -243,20 +243,36 @@ void UpdateService::verify(uint32_t now_ms) {
     }
 }
 
-void UpdateService::request_install(uint32_t now_ms) {
-    const ports::SwapRequest request = dfu_.request_swap();
-    record_swap(request);
-    if (request.error != 0 || request.swap != ports::SwapType::Test) {
-        rest(UpdateStage::Failed, now_ms, kUpdateCheckPeriodMs);
-        return;
+void UpdateService::set_local_upload_active(bool active) {
+    local_upload_active_ = active;
+    if (!active) return;
+    if (state_.stage == UpdateStage::Waiting || state_.stage == UpdateStage::Downloading ||
+        state_.stage == UpdateStage::Verifying) {
+        filled_bytes_ = 0;
+        stored_bytes_ = 0;
+        hashed_bytes_ = 0;
+        hash_.reset();
+        state_.stage = UpdateStage::UpToDate;
     }
-    state_.stage = UpdateStage::Rebooting;
 }
 
-void UpdateService::record_swap(const ports::SwapRequest& request) {
+bool UpdateService::install_staged(const ports::ImageVersion& version) {
+    const ports::SwapRequest request = dfu_.request_swap();
+    record_swap(version, request);
+    if (request.error != 0 || request.swap != ports::SwapType::Test) return false;
+    state_.stage = UpdateStage::Rebooting;
+    return true;
+}
+
+void UpdateService::request_install(uint32_t now_ms) {
+    if (!install_staged(manifest_.version)) rest(UpdateStage::Failed, now_ms, kUpdateCheckPeriodMs);
+}
+
+void UpdateService::record_swap(const ports::ImageVersion& target,
+                                const ports::SwapRequest& request) {
     dfu::UpdateRecord record{};
     record.from = running_;
-    record.to = manifest_.version;
+    record.to = target;
     record.hashed = dfu_.running_hash(record.from_hash) && dfu_.staged_hash(record.to_hash);
     update_record_ = record;
     dfu::InstallReport report{};
@@ -277,9 +293,10 @@ void UpdateService::rest(UpdateStage stage, uint32_t now_ms, uint32_t rest_ms) {
 void UpdateService::publish(uint32_t now_ms) {
     state_.checked_s_ago.reset();
     if (checked_ms_) state_.checked_s_ago = (now_ms - *checked_ms_) / 1000;
-    const bool holds_image = state_.stage == UpdateStage::Downloading ||
-                             state_.stage == UpdateStage::Verifying ||
-                             state_.stage == UpdateStage::Rebooting;
+    const bool holds_image =
+        manifest_.image_bytes > 0 &&
+        (state_.stage == UpdateStage::Downloading || state_.stage == UpdateStage::Verifying ||
+         state_.stage == UpdateStage::Rebooting);
     state_.progress_percent =
         holds_image ? static_cast<uint8_t>(uint64_t{stored_bytes_} * 100 / manifest_.image_bytes)
                     : uint8_t{0};

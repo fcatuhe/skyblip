@@ -124,6 +124,13 @@ struct UpdateState {
     uint8_t progress_percent{0};
 };
 
+enum class PromptKind : uint8_t {
+    None = 0,
+    Settings = 1,
+    Register = 2,
+    Update = 3,
+};
+
 struct StationSnapshot {
     PowerState power{};
     GnssState gnss{};
@@ -132,6 +139,8 @@ struct StationSnapshot {
     RelayState relay{};
     StationState station{};
     UpdateState update{};
+    PromptKind prompt{PromptKind::None};
+    char prompt_detail[33]{};
 };
 
 RelayStatusReason relay_status(const StationSnapshot& snapshot);

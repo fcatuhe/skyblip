@@ -24,12 +24,14 @@ class ScreenService {
         : display_(display), canvas_(canvas) {}
 
     void begin(uint32_t now_ms);
+    void wake(uint32_t now_ms);
     void apply(const events::ContactEvent& event, uint32_t now_ms);
     void tick(uint32_t now_ms, const StationSnapshot& snapshot);
     void show_off(uint32_t now_ms, const StationSnapshot& snapshot);
 
     ScreenLight light() const { return light_; }
     pages::Page page() const { return page_; }
+    PromptKind drawn_prompt() const { return drawn_prompt_; }
 
    private:
     void turn(ScreenLight light);
@@ -39,6 +41,7 @@ class ScreenService {
     ui::Canvas& canvas_;
     ScreenLight light_{ScreenLight::Bright};
     pages::Page page_{pages::Page::Home};
+    PromptKind drawn_prompt_{PromptKind::None};
     uint32_t pressed_ms_{0};
     std::optional<uint32_t> drawn_ms_{};
     bool down_{false};

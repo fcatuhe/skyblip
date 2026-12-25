@@ -256,7 +256,10 @@ void ConfigService::on_rx(const events::RxFrame& frame) {
         acknowledge(false, link::Reason::UnknownCommand);
         return;
     }
-    if (!reader.keys_within(link::host_keys(command))) {
+    const uint64_t allowed_keys = command == link::Command::Set
+                                      ? link::host_keys(command) & ~kSkypostSetKeys
+                                      : link::host_keys(command);
+    if (!reader.keys_within(allowed_keys)) {
         acknowledge(false, link::Reason::Invalid);
         return;
     }

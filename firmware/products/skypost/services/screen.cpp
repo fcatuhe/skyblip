@@ -7,6 +7,12 @@ void ScreenService::begin(uint32_t now_ms) {
     turn(ScreenLight::Bright);
 }
 
+void ScreenService::wake(uint32_t now_ms) {
+    pressed_ms_ = now_ms;
+    drawn_ms_.reset();
+    if (light_ != ScreenLight::Bright) turn(ScreenLight::Bright);
+}
+
 void ScreenService::apply(const events::ContactEvent& event, uint32_t now_ms) {
     if (event.contact != events::Contact::Button) return;
     const bool pressed = event.down && !down_;
@@ -41,6 +47,7 @@ void ScreenService::show_off(uint32_t now_ms, const StationSnapshot& snapshot) {
 
 void ScreenService::draw(uint32_t now_ms, const StationSnapshot& snapshot) {
     drawn_ms_ = now_ms;
+    drawn_prompt_ = snapshot.prompt;
     pages::render(canvas_, page_, snapshot);
     if (display_ != nullptr) display_->present(canvas_, ports::Refresh::Partial, now_ms);
 }

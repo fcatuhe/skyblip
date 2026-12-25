@@ -49,6 +49,8 @@ class UpdateService {
     void begin(uint32_t now_ms, power::ResetReason reset_reason = power::ResetReason::Unknown,
                std::optional<ports::ImageVersion> rolled_back = std::nullopt);
     void tick(uint32_t now_ms, const StationHealth& health, const InstallTerms& terms);
+    void set_local_upload_active(bool active);
+    bool install_staged(const ports::ImageVersion& version);
 
     const UpdateState& state() const { return state_; }
     const ports::ImageVersion& running() const { return running_; }
@@ -78,7 +80,7 @@ class UpdateService {
     bool store_chunk();
     void verify(uint32_t now_ms);
     void request_install(uint32_t now_ms);
-    void record_swap(const ports::SwapRequest& request);
+    void record_swap(const ports::ImageVersion& target, const ports::SwapRequest& request);
     void rest(UpdateStage stage, uint32_t now_ms, uint32_t rest_ms);
     void publish(uint32_t now_ms);
     uint32_t staging_bytes() const { return staging_.sector_bytes() * staging_.sector_count(); }
@@ -110,6 +112,7 @@ class UpdateService {
     uint32_t stored_bytes_{0};
     uint32_t hashed_bytes_{0};
     Sha256 hash_{};
+    bool local_upload_active_{false};
 };
 
 }

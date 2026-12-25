@@ -132,14 +132,15 @@ struct SkypostRig {
     models::Sx1262 chip{};
     parts::Sx1262 radio{chip, chip, chip, chip.busy_pin, chip.reset_pin, chip.dio1_pin};
     skypost::StationBus bus{};
+    platform::host::Link link{};
     platform::host::Rf rf{radio, clock, bus.rf};
     models::Sh1106 oled{};
     parts::Sh1106 panel{oled};
     boards::t_beam_supreme::Glass glass{panel};
     skypost::Settings settings{};
     skypost::Product<BoardProfile> product{
-        skypost::StationPorts{clock, random, rf, power, wifi, ogn, &adsbfi, server, dfu, staging,
-                              key_value, &glass, identity},
+        skypost::StationPorts{clock, random, rf, link, power, wifi, ogn, &adsbfi, server, dfu,
+                              staging, key_value, &glass, identity},
         bus};
 
     uint32_t now_ms{kBootMs};
@@ -159,6 +160,7 @@ struct SkypostRig {
         dfu.running_slot = mcuboot_image(kSkypostImageClass);
         power.external_power = true;
         server.not_tracked = signed_not_tracked_list(utc_s(), {});
+        link.deliver_to(bus);
         (void)panel.begin();
     }
 

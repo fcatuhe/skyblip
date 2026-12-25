@@ -208,6 +208,63 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "aircraft_used_before",
           "number": 30,
           "type": "unsigned"
+        },
+        {
+          "name": "station_name",
+          "number": 31,
+          "type": "text"
+        },
+        {
+          "name": "wifi_ssid",
+          "number": 32,
+          "type": "text"
+        },
+        {
+          "name": "wifi_passphrase",
+          "number": 33,
+          "type": "text"
+        },
+        {
+          "name": "relay_mode",
+          "number": 34,
+          "type": "enum",
+          "enum": "relay_mode"
+        },
+        {
+          "name": "feed_source",
+          "number": 35,
+          "type": "enum",
+          "enum": "feed_source"
+        },
+        {
+          "name": "ogn_host",
+          "number": 36,
+          "type": "text"
+        },
+        {
+          "name": "ogn_port",
+          "number": 37,
+          "type": "unsigned"
+        },
+        {
+          "name": "adsbfi_host",
+          "number": 38,
+          "type": "text"
+        },
+        {
+          "name": "adsbfi_port",
+          "number": 39,
+          "type": "unsigned"
+        },
+        {
+          "name": "antenna_gain_centi_dbd",
+          "number": 40,
+          "type": "integer"
+        },
+        {
+          "name": "cable_loss_centi_db",
+          "number": 41,
+          "type": "integer"
         }
       ]
     },
@@ -368,6 +425,63 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "aircraft_used_before",
           "number": 30,
           "type": "unsigned"
+        },
+        {
+          "name": "station_name",
+          "number": 31,
+          "type": "text"
+        },
+        {
+          "name": "wifi_ssid",
+          "number": 32,
+          "type": "text"
+        },
+        {
+          "name": "wifi_passphrase",
+          "number": 33,
+          "type": "text"
+        },
+        {
+          "name": "relay_mode",
+          "number": 34,
+          "type": "enum",
+          "enum": "relay_mode"
+        },
+        {
+          "name": "feed_source",
+          "number": 35,
+          "type": "enum",
+          "enum": "feed_source"
+        },
+        {
+          "name": "ogn_host",
+          "number": 36,
+          "type": "text"
+        },
+        {
+          "name": "ogn_port",
+          "number": 37,
+          "type": "unsigned"
+        },
+        {
+          "name": "adsbfi_host",
+          "number": 38,
+          "type": "text"
+        },
+        {
+          "name": "adsbfi_port",
+          "number": 39,
+          "type": "unsigned"
+        },
+        {
+          "name": "antenna_gain_centi_dbd",
+          "number": 40,
+          "type": "integer"
+        },
+        {
+          "name": "cable_loss_centi_db",
+          "number": 41,
+          "type": "integer"
         }
       ],
       "keys_of": "config"
@@ -529,6 +643,63 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "aircraft_used_before",
           "number": 30,
           "type": "unsigned"
+        },
+        {
+          "name": "station_name",
+          "number": 31,
+          "type": "text"
+        },
+        {
+          "name": "wifi_ssid",
+          "number": 32,
+          "type": "text"
+        },
+        {
+          "name": "wifi_passphrase",
+          "number": 33,
+          "type": "text"
+        },
+        {
+          "name": "relay_mode",
+          "number": 34,
+          "type": "enum",
+          "enum": "relay_mode"
+        },
+        {
+          "name": "feed_source",
+          "number": 35,
+          "type": "enum",
+          "enum": "feed_source"
+        },
+        {
+          "name": "ogn_host",
+          "number": 36,
+          "type": "text"
+        },
+        {
+          "name": "ogn_port",
+          "number": 37,
+          "type": "unsigned"
+        },
+        {
+          "name": "adsbfi_host",
+          "number": 38,
+          "type": "text"
+        },
+        {
+          "name": "adsbfi_port",
+          "number": 39,
+          "type": "unsigned"
+        },
+        {
+          "name": "antenna_gain_centi_dbd",
+          "number": 40,
+          "type": "integer"
+        },
+        {
+          "name": "cable_loss_centi_db",
+          "number": 41,
+          "type": "integer"
         }
       ],
       "keys_of": "config"
@@ -4592,6 +4763,47 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "rested",
           "code": 10,
           "mirrors": "Rested"
+        }
+      ]
+    },
+    "relay_mode": {
+      "mirrors": {
+        "type": "uplink::RelayMode",
+        "header": "core/uplink/relay_table.h"
+      },
+      "values": [
+        {
+          "name": "normal",
+          "code": 0,
+          "mirrors": "Normal"
+        },
+        {
+          "name": "wide",
+          "code": 1,
+          "mirrors": "Wide"
+        }
+      ]
+    },
+    "feed_source": {
+      "mirrors": {
+        "type": "skypost::FeedSource",
+        "header": "products/skypost/settings.h"
+      },
+      "values": [
+        {
+          "name": "ogn",
+          "code": 0,
+          "mirrors": "Ogn"
+        },
+        {
+          "name": "adsbfi",
+          "code": 1,
+          "mirrors": "AdsbFi"
+        },
+        {
+          "name": "both",
+          "code": 2,
+          "mirrors": "Both"
         }
       ]
     },

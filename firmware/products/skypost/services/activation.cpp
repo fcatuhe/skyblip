@@ -6,34 +6,31 @@ namespace skyblip::skypost {
 
 void ActivationService::begin() {
     unit_.load();
-    link_.close();
-    session_opened_ = false;
+    close_session();
 }
 
 void ActivationService::tick(uint32_t now_ms) { link_.tick(now_ms); }
 
-Status ActivationService::challenge(uint32_t now_ms, ChallengeReply& out) {
+Status ActivationService::challenge(const events::Peer& peer, uint32_t now_ms,
+                                    ChallengeReply& out) {
     out = ChallengeReply{};
-    link_.close();
-    session_opened_ = false;
+    close_session();
     char version[dfu::kVersionTextBytes]{};
     if (!unit_.key_provisioned() || !running_version_text(version, sizeof(version)) ||
-        !link_.open(kUsbPeer, now_ms))
+        !link_.open(peer, now_ms))
         return Status::Down;
-    session_opened_ = true;
+    session_peer_ = peer;
     out.unit_nonce = link_.unit_nonce();
     out.server_key_id = unit_.server_key_id();
     return Status::Ok;
 }
 
-Status ActivationService::register_unit(uint32_t now_ms, const identity::Nonce& server_nonce,
-                                        const crypto::Ed25519::Signature& server_signature,
-                                        RegistrationReply& out) {
-    out = RegistrationReply{};
-    if (!session_opened_) return Status::Invalid;
-    if (!link_.live(kUsbPeer, now_ms)) {
-        link_.close();
-        session_opened_ = false;
+Status ActivationService::verify_register(const events::Peer& peer, uint32_t now_ms,
+                                          const identity::Nonce& server_nonce,
+                                          const crypto::Ed25519::Signature& server_signature) {
+    if (!session_peer_) return Status::Invalid;
+    if (!link_.live(peer, now_ms)) {
+        close_session();
         return Status::Timeout;
     }
     char version[dfu::kVersionTextBytes]{};
@@ -41,8 +38,20 @@ Status ActivationService::register_unit(uint32_t now_ms, const identity::Nonce& 
         return Status::Down;
     if (!unit_.registers(link_.unit_nonce(), server_nonce, server_signature))
         return Status::Mismatch;
-
     link_.hold_server_nonce(server_nonce);
+    return Status::Ok;
+}
+
+Status ActivationService::complete_register(const events::Peer& peer, uint32_t now_ms,
+                                            RegistrationReply& out) {
+    out = RegistrationReply{};
+    if (!session_peer_ || !link_.registering(peer, now_ms)) {
+        close_session();
+        return Status::Timeout;
+    }
+    char version[dfu::kVersionTextBytes]{};
+    if (!unit_.key_provisioned() || !running_version_text(version, sizeof(version)))
+        return Status::Down;
     const bool release = dfu_.release_build();
     const std::optional<crypto::Ed25519::Signature> signature = unit_.sign(
         identity::registration_message(
@@ -64,13 +73,22 @@ Status ActivationService::register_unit(uint32_t now_ms, const identity::Nonce& 
     return Status::Ok;
 }
 
-Status ActivationService::unlock(uint32_t now_ms, uint16_t serial,
+Status ActivationService::register_unit(const events::Peer& peer, uint32_t now_ms,
+                                        const identity::Nonce& server_nonce,
+                                        const crypto::Ed25519::Signature& server_signature,
+                                        RegistrationReply& out) {
+    out = RegistrationReply{};
+    const Status verified = verify_register(peer, now_ms, server_nonce, server_signature);
+    if (!is_ok(verified)) return verified;
+    return complete_register(peer, now_ms, out);
+}
+
+Status ActivationService::unlock(const events::Peer& peer, uint32_t now_ms, uint16_t serial,
                                  const crypto::Ed25519::Signature& server_signature) {
-    if (!session_opened_) return Status::Invalid;
-    const bool still_live = link_.live(kUsbPeer, now_ms);
+    if (!session_peer_) return Status::Invalid;
+    const bool still_live = link_.live(peer, now_ms);
     const identity::Nonce nonce = link_.unit_nonce();
-    link_.close();
-    session_opened_ = false;
+    close_session();
     if (!still_live) return Status::Timeout;
 
     identity::UnlockCode code{};
@@ -80,6 +98,16 @@ Status ActivationService::unlock(uint32_t now_ms, uint16_t serial,
     if (!unit_.unlocks(code)) return Status::Mismatch;
     if (unit_.activation().serial == serial) return Status::Ok;
     return unit_.store(code);
+}
+
+void ActivationService::forget(const events::Peer& peer) {
+    link_.forget(peer);
+    if (session_peer_ && *session_peer_ == peer) session_peer_.reset();
+}
+
+void ActivationService::close_session() {
+    link_.close();
+    session_peer_.reset();
 }
 
 Status ActivationService::attest(const identity::Nonce& server_nonce, AttestationReply& out) const {
@@ -114,6 +142,7 @@ Status ActivationService::identity(IdentityReply& out) const {
     out.release = dfu_.release_build();
     out.device_id = unit_.device_id();
     out.bluetooth_tag = unit_.activation().bluetooth_tag;
+    out.usb_link = true;
     return Status::Ok;
 }
 
@@ -181,9 +210,8 @@ int ActivationService::handle_register(const cbor::Reader& frame, uint32_t now_m
 int ActivationService::handle_unlock(const cbor::Reader& frame, uint32_t now_ms, bool may_write,
                                      ByteSpan reply) {
     const int capacity = static_cast<int>(reply.size());
-    if (!session_opened_ || !link_.live(kUsbPeer, now_ms)) {
-        link_.close();
-        session_opened_ = false;
+    if (!live(kDirectPeer, now_ms)) {
+        close_session();
         return comms::encode_acknowledgement(false, link::Reason::NoSession, reply.data(),
                                              capacity);
     }
@@ -192,8 +220,7 @@ int ActivationService::handle_unlock(const cbor::Reader& frame, uint32_t now_ms,
     uint16_t serial = 0;
     crypto::Ed25519::Signature signature{};
     if (!comms::decode_unlock(frame, serial, signature)) {
-        link_.close();
-        session_opened_ = false;
+        close_session();
         return comms::encode_acknowledgement(false, link::Reason::BadSignature, reply.data(),
                                              capacity);
     }

@@ -394,6 +394,19 @@ inline constexpr Value kScreenTestValues[] = {
 };
 inline constexpr Enumeration kScreenTest{kScreenTestValues, 10};
 
+inline constexpr Value kRelayModeValues[] = {
+    {"normal", 0},
+    {"wide", 1},
+};
+inline constexpr Enumeration kRelayMode{kRelayModeValues, 2};
+
+inline constexpr Value kFeedSourceValues[] = {
+    {"ogn", 0},
+    {"adsbfi", 1},
+    {"both", 2},
+};
+inline constexpr Enumeration kFeedSource{kFeedSourceValues, 3};
+
 inline constexpr Value kCommandValues[] = {
     {"acknowledgement", 0},
     {"get", 1},
@@ -483,6 +496,17 @@ inline constexpr Key kConfigKeys[] = {
     {"use_aircraft", 28, Type::Unsigned, nullptr, 0, false},
     {"delete_aircraft", 29, Type::Unsigned, nullptr, 0, false},
     {"aircraft_used_before", 30, Type::Unsigned, nullptr, 0, false},
+    {"station_name", 31, Type::Text, nullptr, 0, false},
+    {"wifi_ssid", 32, Type::Text, nullptr, 0, false},
+    {"wifi_passphrase", 33, Type::Text, nullptr, 0, false},
+    {"relay_mode", 34, Type::Enum, &kRelayMode, 0, false},
+    {"feed_source", 35, Type::Enum, &kFeedSource, 0, false},
+    {"ogn_host", 36, Type::Text, nullptr, 0, false},
+    {"ogn_port", 37, Type::Unsigned, nullptr, 0, false},
+    {"adsbfi_host", 38, Type::Text, nullptr, 0, false},
+    {"adsbfi_port", 39, Type::Unsigned, nullptr, 0, false},
+    {"antenna_gain_centi_dbd", 40, Type::Integer, nullptr, 0, false},
+    {"cable_loss_centi_db", 41, Type::Integer, nullptr, 0, false},
 };
 
 inline constexpr Key kStatusKeys[] = {
@@ -946,9 +970,9 @@ inline constexpr Key kAircraftKeys[] = {
 inline constexpr Frame kFrames[] = {
     {"acknowledgement", 0, events::Endpoint::Config, Sender::Unit, kAcknowledgementKeys, 5},
     {"get", 1, events::Endpoint::Config, Sender::Host, kGetKeys, 1},
-    {"config", 2, events::Endpoint::Config, Sender::Unit, kConfigKeys, 29},
-    {"defaults", 3, events::Endpoint::Config, Sender::Both, kConfigKeys, 29},
-    {"set", 4, events::Endpoint::Config, Sender::Host, kConfigKeys, 29},
+    {"config", 2, events::Endpoint::Config, Sender::Unit, kConfigKeys, 40},
+    {"defaults", 3, events::Endpoint::Config, Sender::Both, kConfigKeys, 40},
+    {"set", 4, events::Endpoint::Config, Sender::Host, kConfigKeys, 40},
     {"status", 5, events::Endpoint::Config, Sender::Both, kStatusKeys, 18},
     {"timing", 6, events::Endpoint::Config, Sender::Both, kTimingKeys, 16},
     {"flash", 7, events::Endpoint::Config, Sender::Both, kFlashKeys, 9},

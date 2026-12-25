@@ -413,6 +413,12 @@ period are four different things that all read as "a delay" in conversation:
 | `kSplitRailsSettleMs` | 100 | milliseconds | Settle |
 | `kHoldCeilingMs` | `10 * 60 * 1000` = 600000 (10 min) | milliseconds | Ceiling |
 
+## `firmware/products/skypost`
+
+| Constant | Value | Unit | Mechanism |
+|---|---|---|---|
+| `kRebootSettleMs` | 500 | milliseconds | Settle |
+
 ## `firmware/products/skypost/services`
 
 | Constant | Value | Unit | Mechanism |
@@ -429,6 +435,9 @@ period are four different things that all read as "a delay" in conversation:
 | `kListRetryPeriodMs` | 60000 (1 min) | milliseconds | Period |
 | `kUtcCarryMaxAgeUs` | `uint64_t{timing::kPpsHoldoverMs} * 1000` | microseconds | MaxAge |
 | `kFixStaleMs` | 5000 (5 s) | milliseconds | Stale |
+| `kPromptCeilingMs` | 30000 (30 s) | milliseconds | Ceiling |
+| `kUploadWindowMs` | 600000 (10 min) | milliseconds | Window |
+| `kAdvertiseRetryPeriodMs` | 2000 (2 s) | milliseconds | Period |
 | `kReadPeriodMs` | `power::kBatteryPeriodMs` = 1000 (1 s) | milliseconds | Period |
 | `kScreenDimSettleMs` | 120000 (2 min) | milliseconds | Settle |
 | `kScreenSleepSettleMs` | 600000 (10 min) | milliseconds | Settle |

@@ -37,12 +37,34 @@ class ActivationService {
     void begin();
     void tick(uint32_t now_ms);
 
-    Status challenge(uint32_t now_ms, ChallengeReply& out);
+    Status challenge(uint32_t now_ms, ChallengeReply& out) {
+        return challenge(kDirectPeer, now_ms, out);
+    }
+    Status challenge(const events::Peer& peer, uint32_t now_ms, ChallengeReply& out);
+    Status verify_register(const events::Peer& peer, uint32_t now_ms,
+                           const identity::Nonce& server_nonce,
+                           const crypto::Ed25519::Signature& server_signature);
+    Status complete_register(const events::Peer& peer, uint32_t now_ms, RegistrationReply& out);
     Status register_unit(uint32_t now_ms, const identity::Nonce& server_nonce,
+                         const crypto::Ed25519::Signature& server_signature,
+                         RegistrationReply& out) {
+        return register_unit(kDirectPeer, now_ms, server_nonce, server_signature, out);
+    }
+    Status register_unit(const events::Peer& peer, uint32_t now_ms,
+                         const identity::Nonce& server_nonce,
                          const crypto::Ed25519::Signature& server_signature,
                          RegistrationReply& out);
     Status unlock(uint32_t now_ms, uint16_t serial,
+                  const crypto::Ed25519::Signature& server_signature) {
+        return unlock(kDirectPeer, now_ms, serial, server_signature);
+    }
+    Status unlock(const events::Peer& peer, uint32_t now_ms, uint16_t serial,
                   const crypto::Ed25519::Signature& server_signature);
+    bool live(const events::Peer& peer, uint32_t now_ms) const {
+        return session_peer_ && *session_peer_ == peer && link_.live(peer, now_ms);
+    }
+    void forget(const events::Peer& peer);
+    void close_session();
     Status attest(const identity::Nonce& server_nonce, AttestationReply& out) const;
     Status identity(IdentityReply& out) const;
     int handle_frame(ConstByteSpan request, uint32_t now_ms, bool may_write, ByteSpan reply);
@@ -56,7 +78,7 @@ class ActivationService {
     const crypto::Ed25519::PublicKey& server_key() const { return port_.trusted_server_key(); }
 
    private:
-    static constexpr events::Peer kUsbPeer{0, 1};
+    static constexpr events::Peer kDirectPeer{0, 1};
 
     bool running_version_text(char* out, size_t capacity) const;
     int handle_challenge(uint32_t now_ms, ByteSpan reply);
@@ -70,7 +92,7 @@ class ActivationService {
     comms::IdentityLink link_;
     ports::Dfu& dfu_;
     identity::Variant variant_;
-    bool session_opened_{false};
+    std::optional<events::Peer> session_peer_{};
 };
 
 }

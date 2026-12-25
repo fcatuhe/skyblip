@@ -15,13 +15,16 @@
 #include "ports/flash_region.h"
 #include "ports/identity.h"
 #include "ports/kvstore.h"
+#include "ports/link.h"
 #include "ports/power_manager.h"
 #include "ports/random.h"
 #include "ports/rf.h"
 #include "ports/station_network.h"
+#include "products/common/prompt_answer.h"
 #include "products/skypost/services/activation.h"
 #include "products/skypost/services/feed.h"
 #include "products/skypost/services/gnss.h"
+#include "products/skypost/services/link.h"
 #include "products/skypost/services/power.h"
 #include "products/skypost/services/screen.h"
 #include "products/skypost/services/update.h"
@@ -32,10 +35,7 @@
 
 namespace skyblip::skypost {
 
-struct StationBus {
-    bus::Queue<gnss::GnssSolution, 2> gnss;
-    bus::Queue<events::BarometerSample, 2> barometer;
-    bus::Queue<events::ContactEvent, 8> input;
+struct StationBus : bus::Bus {
     bus::RfQueue rf;
 };
 
@@ -43,6 +43,7 @@ struct StationPorts {
     ports::Clock& clock;
     ports::Random& random;
     ports::Rf& rf;
+    ports::Link& link;
     ports::PowerManager& power_manager;
     ports::WifiLink& wifi;
     ports::FeedTransport& ogn;
@@ -68,8 +69,10 @@ constexpr BoardFigures figures_of() {
             {BoardProfile::kPack, BoardProfile::kPackMah, BoardProfile::kTypicalDrawMa}};
 }
 
-class Station {
+class Station : private StationControl {
    public:
+    static constexpr uint32_t kRebootSettleMs = 500;
+
     Station(const StationPorts& station_ports, StationBus& station_bus, const BoardFigures& figures,
             ui::Canvas& canvas);
 
@@ -96,13 +99,19 @@ class Station {
     Status identity(IdentityReply& out) const { return activation_.identity(out); }
     int handle_identity_frame(ConstByteSpan request, uint32_t now_ms, ByteSpan reply);
     const ActivationService& activation() const { return activation_; }
+    const LinkService& link() const { return link_; }
     const UpdateService& update() const { return update_; }
+    const Settings& settings() const { return settings_; }
 
     const StationSnapshot& snapshot() const { return snapshot_; }
     RelayStatusReason status() const { return relay_status(snapshot_); }
     const ScreenService& screen() const { return screen_; }
 
    private:
+    bool apply_settings(const Settings& settings) override { return apply(settings); }
+    void on_activated() override;
+    void load_settings();
+    void sync_prompt(uint32_t now_ms);
     void take_events(uint32_t now_ms, uint64_t now_us);
     void switch_off(uint32_t now_ms);
     void reboot(uint32_t now_ms);
@@ -120,9 +129,15 @@ class Station {
     FeedService feed_;
     UplinkService uplink_;
     UpdateService update_;
+    LinkService link_;
     ScreenService screen_;
 
     StationSnapshot snapshot_{};
+    common::PromptAnswer prompt_answer_{};
+    PromptKind prompt_{PromptKind::None};
+    uint32_t prompts_staged_{0};
+    bool prompt_shown_{false};
+    std::optional<uint32_t> reboot_requested_ms_{};
     power::ResetReason reset_reason_{power::ResetReason::Unknown};
     uint32_t begun_ms_{0};
     bool halted_{false};
@@ -165,7 +180,9 @@ class Product {
         return station_.handle_identity_frame(request, now_ms, reply);
     }
     const ActivationService& activation() const { return station_.activation(); }
+    const LinkService& link() const { return station_.link(); }
     const UpdateService& update() const { return station_.update(); }
+    const Settings& settings() const { return station_.settings(); }
     const StationSnapshot& snapshot() const { return station_.snapshot(); }
     RelayStatusReason status() const { return station_.status(); }
     const ScreenService& screen() const { return station_.screen(); }

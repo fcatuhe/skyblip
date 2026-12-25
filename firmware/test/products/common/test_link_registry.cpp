@@ -27,6 +27,7 @@
 #include "test/support/product_rig.h"
 #include "test/support/registry_frames.h"
 #include "test/support/rig_moves.h"
+#include "test/support/skypost_rig.h"
 
 using namespace skyblip;
 namespace names = simulator::link_names;
@@ -34,9 +35,14 @@ using platform::host::Identity;
 
 namespace {
 
-const std::set<std::string> kWrittenOnlyByTheHost = {"battery_offset_mv", "frequency_trim_e1_ppm",
-                                                     "edit_aircraft",     "add_aircraft",
-                                                     "use_aircraft",      "delete_aircraft"};
+const std::set<std::string> kWrittenOnlyByTheHost = {
+    "battery_offset_mv", "frequency_trim_e1_ppm", "edit_aircraft",  "add_aircraft",
+    "use_aircraft",      "delete_aircraft",       "wifi_passphrase"};
+
+const std::set<std::string> kSkypostConfigKeys = {
+    "station_name",       "wifi_ssid", "wifi_passphrase", "relay_mode",  "feed_source",
+    "ogn_host",           "ogn_port",  "adsbfi_host",     "adsbfi_port", "antenna_gain_centi_dbd",
+    "cable_loss_centi_db"};
 
 const std::set<std::string> kAircraftOperationKeys = {
     "aircraft_revision", "edit_aircraft", "add_aircraft", "use_aircraft", "delete_aircraft"};
@@ -326,6 +332,25 @@ void speak_bravo_charged(platform::host::Link& link) {
     config.set_battery_state(full, power::PowerLevel::Normal);
 }
 
+void speak_skypost_config(Witness& witness) {
+    TBeamRig rig;
+    std::strcpy(rig.settings.station_name, "LFBD-MAST");
+    rig.boot();
+    rig.link.raise_usb_link();
+    rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
+                                "{\"command\":\"get\"}"));
+    rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
+                                "{\"command\":\"defaults\"}"));
+    rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
+                                "{\"command\":\"status\"}"));
+    rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
+                                "{\"command\":\"update\"}"));
+    rig.link.push_rx(link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId,
+                                "{\"command\":\"identity\"}"));
+    rig.second();
+    witness.hold(rig.link);
+}
+
 }
 
 TEST_CASE("link registry: every frame the unit sends carries its keys, types and codes, no other") {
@@ -342,6 +367,7 @@ TEST_CASE("link registry: every frame the unit sends carries its keys, types and
     platform::host::Link charger;
     speak_bravo_charged(charger);
     witness.hold(charger);
+    speak_skypost_config(witness);
     CHECK(witness.unheard() == std::vector<std::string>{});
 }
 
@@ -493,7 +519,7 @@ std::vector<std::string> set_frames(const names::Frame& frame,
     for (int i = 0; i < frame.count; i++) {
         const names::Key& key = frame.keys[i];
         if (key.number == link::kCommandKey || kAircraftOperationKeys.count(key.name) > 0 ||
-            travels_alone(frame, key))
+            kSkypostConfigKeys.count(key.name) > 0 || travels_alone(frame, key))
             continue;
         const std::string name = std::string("set.") + key.name;
         REQUIRE_MESSAGE(values.count(name) == 1, "no sample for ", name);
