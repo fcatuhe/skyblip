@@ -190,8 +190,8 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       visit "/briefing/devices/go-00012a"
       click_link "Update it over USB"
       assert_current_path "/briefing/setup"
-      plugged_in nil
-      page.execute_script("fakeUsb.skyblips = []; fakeUsb.permitted = [];")
+      assert_text "On Linux, before you start"
+      page.execute_script("fakeUsb.plugged = null; fakeUsb.skyblips = []; fakeUsb.permitted = [];")
       click_button "Install"
       assert_button "Install it by hand instead"
       click_button "Install it by hand instead"
