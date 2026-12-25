@@ -43,23 +43,51 @@ install_west() {
 
 wants_espressif() { grep -qs -- '- hal_espressif$' "$workspace/firmware/west.yml"; }
 
+needs_espressif() {
+  wants_espressif || return 1
+  local p
+  for p in "${products[@]}"; do
+    if grep -qs '^skyblip_product_board(.*esp32' "$workspace/firmware/products/$p/CMakeLists.txt" 2>/dev/null; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+fetch_espressif_blobs() {
+  local module_yml=$workspace/modules/hal/espressif/zephyr/module.yml
+  local stamp=$workspace/.west/skyblip-espressif-blobs.sha256 hash="" attempt
+  if [ -f "$module_yml" ]; then
+    hash=$(sha256sum "$module_yml" | cut -d' ' -f1)
+    if [ "${SKYBLIP_UPDATE:-0}" != 1 ] && [ "$(cat "$stamp" 2>/dev/null)" = "$hash" ]; then return 0; fi
+  fi
+  for attempt in 1 2 3 4 5; do
+    if (cd "$workspace" && "$west" blobs fetch hal_espressif); then
+      if [ -n "$hash" ]; then echo "$hash" > "$stamp"; fi
+      return 0
+    fi
+    [ "$attempt" -lt 5 ] || return 1
+    echo "west blobs fetch failed (attempt $attempt/5), retrying..." >&2
+    sleep $((attempt * 3))
+  done
+}
+
 update_workspace() {
   [ -d "$workspace/.west" ] || "$west" init -l "$workspace/firmware"
   local stamp=$workspace/.west/skyblip-manifest.sha256 manifest
   manifest=$(sha256sum "$workspace/firmware/west.yml" | cut -d' ' -f1)
-  if [ "${SKYBLIP_UPDATE:-0}" != 1 ] && [ "$(cat "$stamp" 2>/dev/null)" = "$manifest" ]; then
-    return
+  if [ "${SKYBLIP_UPDATE:-0}" = 1 ] || [ "$(cat "$stamp" 2>/dev/null)" != "$manifest" ]; then
+    echo "== west update (long on a first run: it clones Zephyr and its modules)"
+    (cd "$workspace" && "$west" update --narrow --fetch-opt=--depth=1)
+    local requirements=(-r "$workspace/zephyr/scripts/requirements-base.txt"
+                        -r "$workspace/bootloader/mcuboot/scripts/requirements.txt")
+    if wants_espressif; then
+      requirements+=(-r "$workspace/modules/hal/espressif/zephyr/requirements.txt")
+    fi
+    "$python" -m pip install --quiet "${requirements[@]}"
+    echo "$manifest" > "$stamp"
   fi
-  echo "== west update (long on a first run: it clones Zephyr and its modules)"
-  (cd "$workspace" && "$west" update --narrow --fetch-opt=--depth=1)
-  local requirements=(-r "$workspace/zephyr/scripts/requirements-base.txt"
-                      -r "$workspace/bootloader/mcuboot/scripts/requirements.txt")
-  if wants_espressif; then
-    requirements+=(-r "$workspace/modules/hal/espressif/zephyr/requirements.txt")
-  fi
-  "$python" -m pip install --quiet "${requirements[@]}"
-  if wants_espressif; then (cd "$workspace" && "$west" blobs fetch hal_espressif); fi
-  echo "$manifest" > "$stamp"
+  if needs_espressif; then fetch_espressif_blobs; fi
 }
 
 install_sdk() {
@@ -67,7 +95,7 @@ install_sdk() {
   local toolchains=(arm-zephyr-eabi) missing=() archives=()
   version=$(cat "$workspace/zephyr/SDK_VERSION")
   sdk_dir=$sdk_base/zephyr-sdk-$version
-  if wants_espressif; then toolchains+=(xtensa-espressif_esp32s3_zephyr-elf); fi
+  if needs_espressif; then toolchains+=(xtensa-espressif_esp32s3_zephyr-elf); fi
   for toolchain in "${toolchains[@]}"; do
     [ -x "$sdk_dir/gnu/$toolchain/bin/$toolchain-gcc" ] || missing+=("$toolchain")
   done

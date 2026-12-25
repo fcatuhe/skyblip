@@ -85,8 +85,44 @@ class ZephyrSdkPinTest < Minitest::Test
     end
   end
 
+  def test_setup_zephyr_ci_only_fetches_espressif_blobs_and_toolchain_for_esp32_products_and_retries_blobs
+    host = "linux-#{`uname -m`.strip}"
+    version = "9.8.7"
+    minimal = "zephyr-sdk-#{version}_#{host}_minimal.tar.xz"
+    toolchain = "toolchain_gnu_#{host}_arm-zephyr-eabi.tar.xz"
+    xtensa = "toolchain_gnu_#{host}_xtensa-espressif_esp32s3_zephyr-elf.tar.xz"
+
+    in_stubbed_tree(version:, minimal:, toolchain:, xtensa:, espressif: true) do |env, root, _server_dir, curl_log|
+      west_log = File.join(root, "west.log")
+      fail_once = File.join(root, "fail-once")
+      File.write(fail_once, "")
+      write_executable(File.join(root, ".zephyr-venv/bin/west"), <<~SH)
+        #!/bin/sh
+        printf '%s\\n' "$*" >> "#{west_log}"
+        if [ "$1" = "blobs" ] && [ -f "#{fail_once}" ]; then
+          rm -f "#{fail_once}"
+          exit 1
+        fi
+        exit 0
+      SH
+
+      output, status = Open3.capture2e(env.merge("SKYBLIP_BLOB_RETRY_DELAY" => "0"),
+        File.join(ROOT, "scripts/setup_zephyr_ci.sh"), "build", "skyblip_go", chdir: root)
+      assert status.success?, output
+      refute File.exist?(west_log), "skyblip_go must not fetch hal_espressif blobs"
+      refute_includes File.read(curl_log), xtensa
+
+      output, status = Open3.capture2e(env.merge("SKYBLIP_BLOB_RETRY_DELAY" => "0"),
+        File.join(ROOT, "scripts/setup_zephyr_ci.sh"), "build", "skypost", chdir: root)
+      assert status.success?, output
+      assert_equal [ "blobs fetch hal_espressif", "blobs fetch hal_espressif" ], File.readlines(west_log, chomp: true)
+      assert_includes File.read(curl_log), xtensa
+      assert File.executable?(File.join(env["HOME"], ".cache/zephyr-sdk/zephyr-sdk-#{version}/gnu/xtensa-espressif_esp32s3_zephyr-elf/bin/xtensa-espressif_esp32s3_zephyr-elf-gcc"))
+    end
+  end
+
   private
-    def in_stubbed_tree(version:, minimal:, toolchain:, tamper: false, sdk_version_override: nil)
+    def in_stubbed_tree(version:, minimal:, toolchain:, xtensa: nil, espressif: false, tamper: false, sdk_version_override: nil)
       Dir.mktmpdir do |dir|
         root = File.join(dir, "repo")
         home = File.join(dir, "home")
@@ -105,9 +141,24 @@ class ZephyrSdkPinTest < Minitest::Test
         File.write(File.join(root, "zephyr/SDK_VERSION"), "#{sdk_version_override || version}\n")
         File.write(File.join(root, "zephyr/scripts/requirements-base.txt"), "")
         File.write(File.join(root, "bootloader/mcuboot/scripts/requirements.txt"), "")
-        req_hash, = Open3.capture2("sh", "-c", "sha256sum \"$1\" \"$2\" | sha256sum | cut -d' ' -f1", "sh",
+        req_files = [
           File.join(root, "zephyr/scripts/requirements-base.txt"),
-          File.join(root, "bootloader/mcuboot/scripts/requirements.txt"))
+          File.join(root, "bootloader/mcuboot/scripts/requirements.txt")
+        ]
+        if espressif
+          FileUtils.mkdir_p([
+            File.join(root, "modules/hal/espressif/zephyr"),
+            File.join(root, "firmware/products/skyblip_go"),
+            File.join(root, "firmware/products/skypost")
+          ])
+          File.write(File.join(root, "firmware/west.yml"), "        - hal_espressif\n")
+          File.write(File.join(root, "modules/hal/espressif/zephyr/requirements.txt"), "")
+          File.write(File.join(root, "modules/hal/espressif/zephyr/module.yml"), "blobs: []\n")
+          File.write(File.join(root, "firmware/products/skyblip_go/CMakeLists.txt"), "skyblip_product_board(t_echo_plus)\n")
+          File.write(File.join(root, "firmware/products/skypost/CMakeLists.txt"), "skyblip_product_board(t_beam_supreme/esp32s3/procpu)\n")
+          req_files << File.join(root, "modules/hal/espressif/zephyr/requirements.txt")
+        end
+        req_hash, = Open3.capture2("sh", "-c", 'sha256sum "$@" | sha256sum | cut -d" " -f1', "sh", *req_files)
         File.write(File.join(root, ".zephyr-venv/.skyblip-req-build.sha256"), req_hash)
 
         write_executable(File.join(root, ".zephyr-venv/bin/west"), "#!/bin/sh\nexit 0\n")
@@ -145,8 +196,15 @@ class ZephyrSdkPinTest < Minitest::Test
         pins = [
           "#{Digest::SHA256.file(minimal_path).hexdigest}  #{minimal}",
           "#{Digest::SHA256.file(toolchain_path).hexdigest}  #{toolchain}"
-        ].join("\n") + "\n"
-        File.write(File.join(root, "firmware/zephyr-sdk.sha256"), pins)
+        ]
+        if xtensa
+          FileUtils.mkdir_p(File.join(staging, "xtensa/xtensa-espressif_esp32s3_zephyr-elf/bin"))
+          write_executable(File.join(staging, "xtensa/xtensa-espressif_esp32s3_zephyr-elf/bin/xtensa-espressif_esp32s3_zephyr-elf-gcc"), "#!/bin/sh\nexit 0\n")
+          xtensa_path = File.join(server_dir, xtensa)
+          system("tar", "-cJf", xtensa_path, "-C", File.join(staging, "xtensa"), "xtensa-espressif_esp32s3_zephyr-elf", exception: true)
+          pins << "#{Digest::SHA256.file(xtensa_path).hexdigest}  #{xtensa}"
+        end
+        File.write(File.join(root, "firmware/zephyr-sdk.sha256"), pins.join("\n") + "\n")
 
         if tamper
           File.open(toolchain_path, "ab") { |f| f.write("X") }

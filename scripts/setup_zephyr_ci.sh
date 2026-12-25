@@ -2,9 +2,10 @@
 set -euo pipefail
 
 mode=${1:-build}
+product=${2:-}
 case "$mode" in
   build|twister) ;;
-  *) echo "usage: setup_zephyr_ci.sh [build|twister]" >&2; exit 1 ;;
+  *) echo "usage: setup_zephyr_ci.sh [build|twister] [product]" >&2; exit 1 ;;
 esac
 
 root=$(pwd)
@@ -24,6 +25,28 @@ if [ ! -d "$root/.west" ]; then
 fi
 
 wants_espressif() { grep -qs -- '- hal_espressif$' "$root/firmware/west.yml"; }
+needs_espressif() {
+  [ "$mode" = build ] && wants_espressif || return 1
+  if [ -z "$product" ]; then return 0; fi
+  grep -qs '^skyblip_product_board(.*esp32' "$root/firmware/products/$product/CMakeLists.txt" 2>/dev/null
+}
+
+fetch_espressif_blobs() {
+  local module_yml=$espressif/zephyr/module.yml stamp=$root/.west/skyblip-espressif-blobs.sha256 hash="" attempt
+  if [ -f "$module_yml" ]; then
+    hash=$(sha256sum "$module_yml" | cut -d' ' -f1)
+    if [ "$(cat "$stamp" 2>/dev/null || true)" = "$hash" ]; then return 0; fi
+  fi
+  for attempt in 1 2 3 4 5; do
+    if "$west" blobs fetch hal_espressif; then
+      if [ -n "$hash" ]; then echo "$hash" > "$stamp"; fi
+      return 0
+    fi
+    [ "$attempt" -lt 5 ] || return 1
+    echo "west blobs fetch failed (attempt $attempt/5), retrying..." >&2
+    sleep "${SKYBLIP_BLOB_RETRY_DELAY:-$((attempt * 3))}"
+  done
+}
 
 if [ ! -f "$root/zephyr/SDK_VERSION" ] || [ ! -f "$root/bootloader/mcuboot/scripts/requirements.txt" ] \
    || { wants_espressif && [ ! -d "$espressif" ]; }; then
@@ -43,12 +66,12 @@ if [ "$(cat "$req_stamp" 2>/dev/null || true)" != "$req_hash" ]; then
   echo "$req_hash" > "$req_stamp"
 fi
 
-if wants_espressif; then "$west" blobs fetch hal_espressif; fi
+if needs_espressif; then fetch_espressif_blobs; fi
 
 version=$(cat "$root/zephyr/SDK_VERSION")
 sdk_dir=$sdk_base/zephyr-sdk-$version
 toolchains=(arm-zephyr-eabi)
-if [ "$mode" = build ] && wants_espressif; then toolchains+=(xtensa-espressif_esp32s3_zephyr-elf); fi
+if needs_espressif; then toolchains+=(xtensa-espressif_esp32s3_zephyr-elf); fi
 missing=()
 for toolchain in "${toolchains[@]}"; do
   [ -x "$sdk_dir/gnu/$toolchain/bin/$toolchain-gcc" ] || missing+=("$toolchain")

@@ -359,7 +359,7 @@ jobs:
             zephyr
             modules
             bootloader
-          key: west-v2-${{ hashFiles('firmware/west.yml') }}
+          key: west-v2-${{ matrix.product == 'skypost' && 'esp32-' || '' }}${{ hashFiles('firmware/west.yml') }}
 
       - name: cache the Zephyr Python virtualenv
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -371,7 +371,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/zephyr-sdk
-          key: zephyr-sdk-${{ runner.arch }}-${{ hashFiles('firmware/west.yml', 'firmware/zephyr-sdk.sha256') }}
+          key: zephyr-sdk-${{ matrix.product == 'skypost' && 'esp32-' || '' }}${{ runner.arch }}-${{ hashFiles('firmware/west.yml', 'firmware/zephyr-sdk.sha256') }}
 
       - name: cache compiled objects
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -381,7 +381,7 @@ jobs:
           restore-keys: ccache-zephyr-${{ matrix.product }}-${{ runner.arch }}-
 
       - name: set up Zephyr
-        run: scripts/setup_zephyr_ci.sh build
+        run: scripts/setup_zephyr_ci.sh build ${{ matrix.product }}
 
       - name: provision the signing key
         working-directory: firmware
