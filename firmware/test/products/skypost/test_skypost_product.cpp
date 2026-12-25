@@ -1,0 +1,695 @@
+#include <algorithm>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include "boards/heltec/wifi_lora_32_v4/profile.h"
+#include "boards/lilygo/t_beam_supreme/profile.h"
+#include "core/settings/address.h"
+#include "doctest/doctest.h"
+#include "products/skypost/minute_count.h"
+#include "products/skypost/product.h"
+#include "products/skypost/services/gnss.h"
+#include "products/skypost/services/uplink.h"
+#include "products/skypost/settings.h"
+#include "products/skypost/state.h"
+#include "protocols/adsl/uplink.h"
+#include "test/support/skypost_rig.h"
+
+using namespace skyblip;
+using skypost::RelayStatusReason;
+using skypost::UpdateStage;
+
+namespace {
+
+using HeltecRig = SkypostRig<boards::wifi_lora_32_v4::BoardProfile>;
+
+constexpr uint32_t kDayS = 86400;
+constexpr ports::ImageVersion kNewer{0, 5, 0, 120};
+constexpr ports::ImageVersion kOlder{0, 3, 9, 90};
+constexpr uint32_t kQuarterHourMs = 900000;
+
+skypost::StationSnapshot relaying_snapshot() {
+    skypost::StationSnapshot snapshot{};
+    snapshot.gnss.pps_locked = true;
+    snapshot.station.activated = true;
+    snapshot.feed.wifi.status = ports::WifiStatus::Connected;
+    snapshot.feed.ogn_connected = true;
+    snapshot.list.fresh = true;
+    snapshot.relay.aircraft = 3;
+    return snapshot;
+}
+
+template <class SomeRig>
+void glider_seconds(SomeRig& rig, int count) {
+    for (int i = 0; i < count; i++) rig.glider_second();
+}
+
+template <class SomeRig>
+void relays_what_it_hears(SomeRig& rig) {
+    constexpr int kPllStepHz = 1;
+    rig.bring_up();
+    CHECK(rig.applied);
+    CHECK(rig.product.status() == RelayStatusReason::IdleNoAircraft);
+    CHECK(rig.on_air.empty());
+    glider_seconds(rig, 5);
+    CHECK(rig.product.status() == RelayStatusReason::Relaying);
+    REQUIRE_FALSE(rig.on_air.empty());
+    CHECK(rig.snapshot().relay.packets_sent == rig.on_air.size());
+    CHECK(rig.snapshot().relay.missed == 0);
+    CHECK(std::abs(static_cast<int>(rig.chip.frequency_hz) - static_cast<int>(adsl::kOBandHz)) <=
+          kPllStepHz);
+    CHECK(rig.product.may_feed_watchdog());
+}
+
+std::vector<adsl::Packet> decoded(const AirBurst& burst) {
+    const size_t header = adsl::kUplinkPreambleChips / 8 + sizeof(adsl::kUplinkSync);
+    adsl::Packet traffic[adsl::kUplinkMaxTargets];
+    adsl::UplinkStatistics statistics{};
+    REQUIRE(burst.chips.size() > header);
+    REQUIRE(adsl::Uplink{}.decode(burst.chips.data() + header, burst.chips.size() - header, traffic,
+                                  adsl::kUplinkMaxTargets, statistics) == wire::Status::Ok);
+    return {traffic, traffic + statistics.targets};
+}
+
+std::string numbered_glider(const TBeamRig& rig, int number) {
+    std::string line = rig.glider(1, 20000 * (number + 1));
+    char id[] = "DD0000";
+    id[4] = static_cast<char>('0' + number / 10);
+    id[5] = static_cast<char>('0' + number % 10);
+    line.replace(line.find("id06") + 4, 6, id);
+    return line;
+}
+
+}
+
+TEST_CASE("skypost status: the screen names the first reason in its order, and only that one" *
+          doctest::test_suite("main")) {
+    skypost::StationSnapshot snapshot = relaying_snapshot();
+    CHECK(relay_status(snapshot) == RelayStatusReason::Relaying);
+    snapshot.relay.aircraft = 0;
+    CHECK(relay_status(snapshot) == RelayStatusReason::IdleNoAircraft);
+    snapshot.list.fresh = false;
+    CHECK(relay_status(snapshot) == RelayStatusReason::TxOffListOld);
+    snapshot.feed.ogn_connected = false;
+    CHECK(relay_status(snapshot) == RelayStatusReason::NoFeedSource);
+    snapshot.feed.wifi.status = ports::WifiStatus::Connecting;
+    CHECK(relay_status(snapshot) == RelayStatusReason::NoFeedNoWifi);
+    snapshot.relay.airtime_left = false;
+    CHECK(relay_status(snapshot) == RelayStatusReason::TxOffAirtime);
+    snapshot.station.activated = false;
+    CHECK(relay_status(snapshot) == RelayStatusReason::TxOffNotActivated);
+    snapshot.gnss.pps_locked = false;
+    CHECK(relay_status(snapshot) == RelayStatusReason::TxOffNoPps);
+    snapshot.power.battery_flat = true;
+    CHECK(relay_status(snapshot) == RelayStatusReason::OffBatteryFlat);
+}
+
+TEST_CASE("skypost status: each reason reads as the plan words it") {
+    using skypost::FeedSource;
+    const struct {
+        RelayStatusReason reason;
+        const char* text;
+    } rows[] = {
+        {RelayStatusReason::OffBatteryFlat, "OFF battery flat"},
+        {RelayStatusReason::TxOffNoPps, "TX OFF no PPS"},
+        {RelayStatusReason::TxOffNotActivated, "TX OFF not activated"},
+        {RelayStatusReason::TxOffAirtime, "TX OFF airtime"},
+        {RelayStatusReason::NoFeedNoWifi, "NO FEED no Wi-Fi"},
+        {RelayStatusReason::NoFeedSource, "NO FEED OGN"},
+        {RelayStatusReason::TxOffListOld, "TX OFF list old"},
+        {RelayStatusReason::IdleNoAircraft, "IDLE no aircraft"},
+        {RelayStatusReason::Relaying, "RELAYING"},
+    };
+    for (const auto& row : rows) {
+        CAPTURE(row.text);
+        CHECK(std::strcmp(status_text(row.reason, FeedSource::Ogn), row.text) == 0);
+        const char* heading = status_heading(row.reason);
+        CHECK(std::strncmp(row.text, heading, std::strlen(heading)) == 0);
+    }
+    CHECK(std::strcmp(status_text(RelayStatusReason::NoFeedSource, FeedSource::Both),
+                      "NO FEED feed") == 0);
+}
+
+TEST_CASE("skypost: a station with a feed, a list and PPS relays on either board" *
+          doctest::test_suite("main")) {
+    TBeamRig t_beam;
+    relays_what_it_hears(t_beam);
+    HeltecRig heltec;
+    relays_what_it_hears(heltec);
+}
+
+TEST_CASE("skypost: the power each board is asked for follows its ceiling and its antenna") {
+    TBeamRig t_beam;
+    t_beam.bring_up();
+    CHECK(int(t_beam.snapshot().relay.conducted_dbm) == 22);
+    CHECK(t_beam.snapshot().relay.erp_centi_dbm == 2350);
+    HeltecRig heltec;
+    heltec.bring_up();
+    CHECK(int(heltec.snapshot().relay.conducted_dbm) == 25);
+    CHECK(heltec.snapshot().relay.erp_centi_dbm == 2650);
+}
+
+TEST_CASE("skypost uplink: every burst starts and ends inside 210 to 435 ms" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.bring_up();
+    for (int second = 0; second < 6; second++) {
+        for (int i = 0; i < 40; i++) rig.ogn.deliver(numbered_glider(rig, i));
+        rig.second();
+    }
+    REQUIRE(rig.on_air.size() >= 8);
+    for (const AirBurst& burst : rig.on_air) {
+        CAPTURE(burst.phase_ms);
+        CHECK(burst.phase_ms >= timing::kGroundEmitStartMs);
+        CHECK(burst.phase_ms * 1000 + static_cast<int>(adsl::kUplinkBurstUs) <=
+              timing::kGroundEmitEndMs * 1000);
+    }
+}
+
+TEST_CASE("skypost uplink: 40 aircraft go out in 4 packets a second, 10 to 50 ms apart" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.bring_up();
+    for (int i = 0; i < 40; i++) rig.ogn.deliver(numbered_glider(rig, i));
+    rig.run_ms(5);
+    rig.on_air.clear();
+    rig.second();
+    REQUIRE(rig.on_air.size() == skypost::UplinkService::kMaxPacketsPerSecond);
+    std::vector<uint32_t> addresses;
+    for (size_t i = 0; i < rig.on_air.size(); i++) {
+        for (const adsl::Packet& packet : decoded(rig.on_air[i]))
+            addresses.push_back(packet.address());
+        if (i == 0) continue;
+        const int gap_us = (rig.on_air[i].phase_ms - rig.on_air[i - 1].phase_ms) * 1000 -
+                           static_cast<int>(adsl::kUplinkBurstUs);
+        CHECK(gap_us >= 9000);
+        CHECK(gap_us <= 53000);
+    }
+    std::sort(addresses.begin(), addresses.end());
+    CHECK(addresses.size() == 40);
+    CHECK(std::unique(addresses.begin(), addresses.end()) == addresses.end());
+    CHECK(rig.snapshot().relay.packets_per_min == 4);
+}
+
+TEST_CASE("skypost uplink: a busy channel defers the packet and it still leaves in the window") {
+    TBeamRig rig;
+    rig.bring_up();
+    rig.chip.rssi_dbm = -50;
+    rig.ogn.deliver(rig.glider());
+    while (rig.snapshot().relay.deferrals == 0) rig.run_ms(5);
+    rig.chip.rssi_dbm = -110;
+    rig.run_ms(300);
+    CHECK(rig.snapshot().relay.deferrals >= 1);
+    REQUIRE(rig.on_air.size() == 1);
+    CHECK(rig.on_air[0].phase_ms * 1000 + static_cast<int>(adsl::kUplinkBurstUs) <=
+          timing::kGroundEmitEndMs * 1000);
+}
+
+TEST_CASE("skypost uplink: a channel that stays busy keeps the station silent") {
+    TBeamRig rig;
+    rig.bring_up();
+    rig.chip.rssi_dbm = -50;
+    glider_seconds(rig, 5);
+    CHECK(rig.on_air.empty());
+    CHECK(rig.snapshot().relay.deferrals > 0);
+    CHECK(rig.snapshot().relay.airtime_permille == 0);
+}
+
+TEST_CASE("skypost uplink: without PPS nothing is sent, and the screen says so" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.pps = false;
+    rig.bring_up();
+    glider_seconds(rig, 5);
+    CHECK(rig.on_air.empty());
+    CHECK(rig.product.status() == RelayStatusReason::TxOffNoPps);
+    rig.pps = true;
+    glider_seconds(rig, 5);
+    CHECK_FALSE(rig.on_air.empty());
+    rig.pps = false;
+    rig.on_air.clear();
+    glider_seconds(rig, 3);
+    CHECK(rig.on_air.empty());
+}
+
+TEST_CASE("skypost uplink: a station that is not activated never transmits" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.settings.activated = false;
+    rig.bring_up();
+    glider_seconds(rig, 5);
+    CHECK(rig.on_air.empty());
+    CHECK(rig.product.status() == RelayStatusReason::TxOffNotActivated);
+}
+
+TEST_CASE("skypost uplink: a radio that does not answer is retried until it does") {
+    TBeamRig rig;
+    rig.chip.busy_stuck = true;
+    rig.bring_up();
+    CHECK_FALSE(rig.snapshot().relay.radio_healthy);
+    rig.chip.busy_stuck = false;
+    rig.seconds(11);
+    CHECK(rig.snapshot().relay.radio_healthy);
+}
+
+TEST_CASE("skypost feed: the OGN filter is a circle of 30 km, and 100 km in wide mode" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.bring_up();
+    CHECK(rig.ogn.host == "aprs.glidernet.org");
+    CHECK(rig.ogn.port == 15580);
+    CHECK(rig.ogn.filter == "r/48.5000/8.5000/30");
+    CHECK(rig.adsbfi.connects == 0);
+    rig.settings.relay_mode = uplink::RelayMode::Wide;
+    REQUIRE(rig.product.apply(rig.settings));
+    rig.seconds(1);
+    CHECK(rig.ogn.filter == "r/48.5000/8.5000/100");
+}
+
+TEST_CASE("skypost feed: adsb.fi is asked every 5 s, one request at a time" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.settings.feed_source = skypost::FeedSource::AdsbFi;
+    rig.bring_up();
+    CHECK(rig.ogn.connects == 0);
+    CHECK(rig.adsbfi.connects == 1);
+    CHECK(rig.adsbfi.host == "opendata.adsb.fi");
+    CHECK(rig.adsbfi.filter == "/api/v2/lat/48.5000/lon/8.5000/dist/17");
+    CHECK(rig.product.status() == RelayStatusReason::NoFeedSource);
+    REQUIRE(rig.adsbfi.deliver("{\"now\":" + std::to_string(rig.utc_s()) + ",\"aircraft\":[]}"));
+    rig.seconds(1);
+    CHECK(rig.product.status() == RelayStatusReason::IdleNoAircraft);
+    rig.seconds(4);
+    CHECK(rig.adsbfi.connects == 2);
+    rig.seconds(20);
+    CHECK(rig.product.status() == RelayStatusReason::NoFeedSource);
+    CHECK(rig.snapshot().feed.last_error == ports::FeedError::TimedOut);
+}
+
+TEST_CASE("skypost feed: a keepalive leaves every 10 minutes and a silent server is left") {
+    TBeamRig rig;
+    rig.bring_up();
+    rig.rest(skypost::FeedService::kKeepalivePeriodMs - 5000);
+    CHECK(rig.ogn.keepalives == 0);
+    CHECK(rig.ogn.connects == 1);
+    rig.rest(10000);
+    CHECK(rig.ogn.keepalives == 1);
+    rig.link_answers = false;
+    rig.ogn.drop(ports::FeedError::ClosedByServer);
+    rig.rest(5000);
+    CHECK(rig.ogn.connects == 2);
+    CHECK(rig.snapshot().feed.last_error == ports::FeedError::ClosedByServer);
+    rig.rest(8000);
+    CHECK(rig.ogn.connects == 3);
+    CHECK(rig.snapshot().feed.last_error == ports::FeedError::TimedOut);
+    CHECK(rig.product.status() == RelayStatusReason::NoFeedSource);
+}
+
+TEST_CASE("skypost feed: a Wi-Fi network that goes away stops the feed, and it comes back") {
+    TBeamRig rig;
+    rig.bring_up();
+    rig.wifi.in_range = false;
+    rig.seconds(1);
+    CHECK(rig.product.status() == RelayStatusReason::NoFeedNoWifi);
+    rig.wifi.in_range = true;
+    rig.seconds(2);
+    CHECK(rig.product.status() == RelayStatusReason::IdleNoAircraft);
+    CHECK(rig.ogn.connects == 2);
+}
+
+TEST_CASE("skypost list: an owner who opted out is never on air, and the others are" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.server.not_tracked = signed_not_tracked_list(
+        rig.utc_s(), {(uint32_t{adsl::kAddressTableFlarm} << 24) | 0xDD0001});
+    rig.bring_up();
+    for (int i = 0; i < 6; i++) {
+        rig.ogn.deliver(numbered_glider(rig, 0));
+        rig.ogn.deliver(numbered_glider(rig, 1));
+        rig.second();
+    }
+    REQUIRE(rig.on_air.size() >= 2);
+    for (const AirBurst& burst : rig.on_air)
+        for (const adsl::Packet& packet : decoded(burst)) CHECK(packet.address() == 0xDD0000);
+}
+
+TEST_CASE("skypost list: without a list nothing is sent" * doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.server.reachable = false;
+    rig.bring_up();
+    glider_seconds(rig, 5);
+    CHECK(rig.on_air.empty());
+    CHECK(rig.product.status() == RelayStatusReason::TxOffListOld);
+    rig.server.reachable = true;
+    rig.rest(skypost::FeedService::kListRetryPeriodMs);
+    glider_seconds(rig, 3);
+    CHECK_FALSE(rig.on_air.empty());
+}
+
+TEST_CASE("skypost list: a list another key signed is refused") {
+    TBeamRig rig;
+    rig.server.not_tracked.back() ^= 1;
+    rig.bring_up();
+    glider_seconds(rig, 3);
+    CHECK_FALSE(rig.snapshot().list.loaded);
+    CHECK(rig.on_air.empty());
+}
+
+TEST_CASE("skypost list: a station whose list is 8 days old stops relaying" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.bring_up();
+    glider_seconds(rig, 3);
+    CHECK_FALSE(rig.on_air.empty());
+    rig.utc_shift_s += 6 * kDayS;
+    glider_seconds(rig, 4);
+    CHECK(rig.product.status() == RelayStatusReason::Relaying);
+    rig.utc_shift_s += 2 * kDayS;
+    glider_seconds(rig, 3);
+    rig.on_air.clear();
+    glider_seconds(rig, 3);
+    CHECK(rig.on_air.empty());
+    CHECK(rig.product.status() == RelayStatusReason::TxOffListOld);
+}
+
+TEST_CASE("skypost power: the cell charges only while its box is known to be 5 to 45 C" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.bring_up();
+    CHECK(rig.power.charging_enabled());
+    CHECK(rig.snapshot().power.charge == power::ChargeCondition::Ok);
+    const struct {
+        std::optional<int16_t> temperature_dc;
+        power::ChargeCondition condition;
+    } rows[] = {{40, power::ChargeCondition::TooCold},
+                {460, power::ChargeCondition::TooHot},
+                {250, power::ChargeCondition::Ok}};
+    for (const auto& row : rows) {
+        rig.box_temperature_dc = row.temperature_dc;
+        rig.seconds(3);
+        CHECK(rig.snapshot().power.charge == row.condition);
+        CHECK(rig.power.charging_enabled() == (row.condition == power::ChargeCondition::Ok));
+    }
+    rig.box_temperature_dc.reset();
+    rig.rest(power::kStationTempStaleCeilingMs - 5000);
+    CHECK(rig.power.charging_enabled());
+    rig.rest(8000);
+    CHECK_FALSE(rig.power.charging_enabled());
+    CHECK(rig.snapshot().power.charge == power::ChargeCondition::Unknown);
+    CHECK_FALSE(rig.snapshot().power.box_temperature_dc.has_value());
+}
+
+TEST_CASE("skypost power: with the mains out the station relays on its cell" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.power.external_power = false;
+    rig.power.soc_percent = 80;
+    rig.bring_up();
+    glider_seconds(rig, 3);
+    CHECK_FALSE(rig.on_air.empty());
+    CHECK_FALSE(rig.power.charging_enabled());
+    REQUIRE(rig.snapshot().power.hours_left.has_value());
+    CHECK(*rig.snapshot().power.hours_left == 17);
+}
+
+TEST_CASE("skypost power: a flat cell stops the radio, says so and powers off" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.power.external_power = false;
+    rig.bring_up();
+    rig.power.battery_mv = power::kFlatMv - 10;
+    glider_seconds(rig, 5);
+    CHECK(rig.power.powered_off());
+    CHECK(rig.rf.sleeps() == 1);
+    CHECK(rig.product.status() == RelayStatusReason::OffBatteryFlat);
+    rig.on_air.clear();
+    glider_seconds(rig, 3);
+    CHECK(rig.on_air.empty());
+}
+
+TEST_CASE("skypost power: returning mains clears a flat-cell latch after a failed power-off") {
+    TBeamRig rig;
+    rig.power.external_power = false;
+    rig.power.power_off_fails = true;
+    rig.bring_up();
+    rig.power.battery_mv = power::kFlatMv - 10;
+    glider_seconds(rig, 5);
+    CHECK(rig.snapshot().power.battery_flat);
+    CHECK_FALSE(rig.power.powered_off());
+
+    rig.power.external_power = true;
+    rig.power.battery_mv = 4000;
+    rig.seconds(5);
+    CHECK_FALSE(rig.snapshot().power.battery_flat);
+    CHECK(rig.snapshot().power.level == power::PowerLevel::Normal);
+
+    rig.power.external_power = false;
+    rig.seconds(5);
+    CHECK_FALSE(rig.snapshot().power.battery_flat);
+    CHECK(rig.snapshot().power.level == power::PowerLevel::Normal);
+}
+
+TEST_CASE("skypost power: a station does not start on a cell under 3.4 V without the mains") {
+    TBeamRig on_cell;
+    on_cell.power.external_power = false;
+    on_cell.power.battery_mv = power::kBootLockoutMv - 1;
+    on_cell.bring_up();
+    CHECK(on_cell.power.powered_off());
+    CHECK(on_cell.on_air.empty());
+    TBeamRig on_mains;
+    on_mains.power.battery_mv = power::kBootLockoutMv - 1;
+    on_mains.bring_up();
+    CHECK_FALSE(on_mains.power.powered_off());
+}
+
+TEST_CASE("skypost power: a charger that does not answer is reported and the station relays") {
+    TBeamRig rig;
+    rig.power.answers = false;
+    rig.bring_up();
+    glider_seconds(rig, 3);
+    CHECK_FALSE(rig.snapshot().power.read);
+    CHECK_FALSE(rig.on_air.empty());
+}
+
+TEST_CASE("skypost update: an update installs once nothing was relayed for 15 minutes" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.bring_up();
+    glider_seconds(rig, 3);
+    rig.offer(kNewer);
+    rig.rest(skypost::UpdateService::kUpdateCheckPeriodMs);
+    CHECK(rig.dfu.triggered == 1);
+    CHECK(
+        std::equal(rig.server.image.begin(), rig.server.image.end(), rig.staging.bytes().begin()));
+}
+
+TEST_CASE("skypost update: an offer waits while the station is relaying") {
+    TBeamRig rig;
+    rig.offer(kNewer);
+    rig.bring_up();
+    glider_seconds(rig, 5);
+    CHECK(rig.snapshot().update.stage == UpdateStage::Waiting);
+    rig.rest(kQuarterHourMs - 10000);
+    CHECK(rig.dfu.triggered == 0);
+    CHECK(rig.staging.writes == 0);
+    rig.rest(20000);
+    CHECK(rig.dfu.triggered == 1);
+    CHECK(rig.rf.sleeps() == 1);
+}
+
+TEST_CASE("skypost update: on the cell an update waits for half a charge" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.offer(kNewer);
+    rig.power.external_power = false;
+    rig.power.soc_percent = 49;
+    rig.bring_up();
+    rig.rest(kQuarterHourMs + 60000);
+    CHECK(rig.snapshot().update.stage == UpdateStage::Waiting);
+    CHECK(rig.dfu.triggered == 0);
+    rig.power.soc_percent = 50;
+    rig.rest(10000);
+    CHECK(rig.dfu.triggered == 1);
+}
+
+TEST_CASE("skypost update: a unit on the production key refuses an older image" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.settings.production_key = true;
+    rig.offer(kOlder);
+    rig.bring_up();
+    rig.rest(kQuarterHourMs + 60000);
+    CHECK(rig.snapshot().update.stage == UpdateStage::RefusedOlder);
+    CHECK(rig.staging.writes == 0);
+    CHECK(rig.dfu.triggered == 0);
+
+    TBeamRig development;
+    development.offer(kOlder);
+    development.bring_up();
+    development.rest(kQuarterHourMs + 60000);
+    CHECK(development.dfu.triggered == 1);
+}
+
+TEST_CASE("skypost update: an image whose hash differs is never booted" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.offer(kNewer);
+    rig.server.offered->image_sha256[0] ^= 1;
+    rig.bring_up();
+    rig.rest(kQuarterHourMs + 60000);
+    CHECK(rig.snapshot().update.stage == UpdateStage::Failed);
+    CHECK(rig.dfu.swap_requests == 0);
+    CHECK(rig.dfu.triggered == 0);
+}
+
+TEST_CASE("skypost update: an image larger than the slot is refused before it is fetched") {
+    TBeamRig rig;
+    rig.offer(kNewer, 16 * 4096 + 1);
+    rig.bring_up();
+    rig.rest(kQuarterHourMs + 60000);
+    CHECK(rig.snapshot().update.stage == UpdateStage::Failed);
+    CHECK(rig.staging.erases == 0);
+}
+
+TEST_CASE("skypost update: a rolled-back image or an unhealthy station never triggers an install" *
+          doctest::test_suite("main")) {
+    TBeamRig unhealthy;
+    unhealthy.offer(kNewer);
+    unhealthy.link_answers = false;
+    unhealthy.bring_up();
+    unhealthy.rest(kQuarterHourMs + 60000);
+    CHECK(unhealthy.dfu.triggered == 0);
+    CHECK(unhealthy.staging.writes == 0);
+
+    TBeamRig reverted;
+    reverted.dfu.staged_version_valid = true;
+    reverted.dfu.staged_image_version = kNewer;
+    reverted.offer(kNewer);
+    reverted.bring_up();
+    reverted.rest(kQuarterHourMs + 60000);
+    CHECK(reverted.dfu.triggered == 0);
+    CHECK(reverted.staging.writes == 0);
+
+    const ports::ImageVersion fixed{0, 5, 1, 121};
+    reverted.offer(fixed);
+    reverted.rest(skypost::UpdateService::kUpdateCheckPeriodMs + kQuarterHourMs);
+    CHECK(reverted.dfu.triggered == 1);
+}
+
+TEST_CASE("skypost update: a new image confirms on a quiet night, with no aircraft to relay" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.dfu.image_confirmed = false;
+    rig.offer(kNewer);
+    rig.bring_up();
+    CHECK(rig.dfu.confirms == 1);
+    CHECK(rig.snapshot().update.confirmed);
+    CHECK(rig.snapshot().relay.packets_sent == 0);
+    CHECK(rig.on_air.empty());
+    CHECK(rig.product.may_feed_watchdog());
+}
+
+TEST_CASE("skypost update: a new image that proves nothing in 10 minutes is rolled back" *
+          doctest::test_suite("main")) {
+    const struct {
+        const char* missing;
+        void (*fail)(TBeamRig&);
+    } rows[] = {{"Wi-Fi", [](TBeamRig& rig) { rig.wifi.in_range = false; }},
+                {"feed", [](TBeamRig& rig) { rig.link_answers = false; }},
+                {"PPS", [](TBeamRig& rig) { rig.pps = false; }},
+                {"radio", [](TBeamRig& rig) { rig.chip.busy_stuck = true; }}};
+    for (const auto& row : rows) {
+        CAPTURE(row.missing);
+        TBeamRig rig;
+        rig.dfu.image_confirmed = false;
+        rig.offer(kNewer);
+        row.fail(rig);
+        rig.bring_up();
+        rig.rest(skypost::UpdateService::kConfirmCeilingMs - 10000);
+        CHECK(rig.product.may_feed_watchdog());
+        CHECK(rig.staging.erases == 0);
+        rig.rest(10000);
+        CHECK(rig.dfu.confirms == 0);
+        CHECK_FALSE(rig.product.may_feed_watchdog());
+        CHECK(rig.snapshot().update.stage == UpdateStage::RollingBack);
+    }
+}
+
+TEST_CASE("skypost settings: the defaults are valid and a broken field is not") {
+    skypost::Settings settings;
+    CHECK(valid(settings));
+    std::strcpy(settings.wifi_passphrase, "short");
+    CHECK_FALSE(valid_wifi(settings));
+    settings = {};
+    std::memset(settings.wifi_ssid, 'x', sizeof(settings.wifi_ssid));
+    CHECK_FALSE(valid_wifi(settings));
+    settings = {};
+    settings.ogn_port = 0;
+    CHECK_FALSE(valid_feeds(settings));
+    settings = {};
+    std::strcpy(settings.adsbfi_host, "a b");
+    CHECK_FALSE(valid_feeds(settings));
+    settings = {};
+    settings.antenna_gain_centi_dbd = 1501;
+    CHECK_FALSE(valid_antenna(settings));
+    settings = {};
+    settings.cable_loss_centi_db = -1;
+    CHECK_FALSE(valid_antenna(settings));
+
+    TBeamRig rig;
+    rig.settings.ogn_host[0] = '\0';
+    rig.boot();
+    CHECK_FALSE(rig.applied);
+}
+
+TEST_CASE("skypost settings: refused Wi-Fi settings keep failing and leave the station untouched") {
+    TBeamRig rig;
+    rig.bring_up();
+    skypost::Settings broken = rig.settings;
+    broken.wifi_ssid[0] = '\0';
+    broken.wifi_passphrase[0] = '\0';
+    broken.relay_mode = uplink::RelayMode::Wide;
+    CHECK_FALSE(rig.product.apply(broken));
+    CHECK_FALSE(rig.product.apply(broken));
+    CHECK(std::strcmp(rig.snapshot().feed.wifi.ssid, kStationSsid) == 0);
+    CHECK(rig.snapshot().relay.mode == uplink::RelayMode::Normal);
+}
+
+TEST_CASE("skypost settings: a station is named post-00xxxx after its serial") {
+    skypost::Settings settings;
+    settings.station_serial = 0x5AFE;
+    char slug[skypost::kStationSlugBytes];
+    CHECK(settings.station_slug(slug, sizeof(slug)) == 11);
+    CHECK(std::strcmp(slug, "post-005afe") == 0);
+    CHECK(settings.station_slug(slug, sizeof(slug) - 1) == 0);
+    CHECK(slug[0] == '\0');
+}
+
+TEST_CASE("skypost minute count: a count leaves 60 s after it came") {
+    skypost::MinuteCount count;
+    count.add(500, 3);
+    count.add(30000);
+    CHECK(count.per_min(59999) == 4);
+    CHECK(count.per_min(60000) == 1);
+    CHECK(count.per_min(500000) == 0);
+}
+
+TEST_CASE("skypost gnss: one late solution does not move the station's second") {
+    skypost::GnssService gnss;
+    const auto edge = [&gnss](uint32_t edge_s, uint32_t utc_offset_s) {
+        gnss.take_pps({true, uint64_t{edge_s} * 1000000}, uint64_t{edge_s} * 1000000 + 100000);
+        gnss.apply(timed_fix({.utc_offset_s = utc_offset_s, .sentences = edge_s}),
+                   edge_s * 1000 + 100);
+    };
+    edge(10, 0);
+    edge(11, 0);
+    CHECK(gnss.utc_at(11000000)->utc_s == kBaseUtcS + 1);
+    edge(12, 2);
+    CHECK(gnss.utc_at(12500000)->utc_s == kBaseUtcS + 2);
+    CHECK(gnss.utc_at(12500000)->into_ms == 500);
+    edge(13, 7);
+    edge(14, 8);
+    CHECK(gnss.utc_at(14000000)->utc_s == kBaseUtcS + 8);
+}

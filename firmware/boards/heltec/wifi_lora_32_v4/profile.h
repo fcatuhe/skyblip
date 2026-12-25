@@ -1,0 +1,38 @@
+#ifndef SKYBLIP_BOARDS_WIFI_LORA_32_V4_PROFILE_H
+#define SKYBLIP_BOARDS_WIFI_LORA_32_V4_PROFILE_H
+
+#include <cstdint>
+
+#include "core/power/pack.h"
+#include "core/power/station_charge.h"
+
+namespace skyblip::boards::wifi_lora_32_v4 {
+
+// TODO: fc 25dec26 a generic NMC curve, until the kit's own cell runs to cutoff
+inline constexpr power::CurvePoint kDischargeCurve[] = {
+    {3200, 0},  {3300, 2},  {3400, 5},  {3450, 8},  {3500, 12}, {3550, 17},
+    {3600, 23}, {3650, 32}, {3700, 43}, {3750, 53}, {3800, 61}, {3850, 68},
+    {3900, 74}, {3950, 80}, {4000, 86}, {4050, 91}, {4100, 95}, {4200, 100},
+};
+
+inline constexpr power::Pack kPack{kDischargeCurve, power::kStationLadder};
+
+static_assert(power::fits(kPack),
+              "the cell reads empty to full and warns, in order, before the boot lockout");
+
+struct BoardProfile {
+    static constexpr const char* kName = "WiFi LoRa 32 V4.3";
+    static constexpr int8_t kRadioCeilingDbm = 28;
+    static constexpr bool kHasFem = true;
+    static constexpr bool kHasAxp2101 = false;
+    static constexpr int kDisplayWidth = 240;
+    static constexpr int kDisplayHeight = 320;
+    static constexpr uint16_t kPackMah = 3000;
+    // TODO: fc 25dec26 an estimate, until the kit's draw is measured
+    static constexpr uint16_t kTypicalDrawMa = 140;
+    static constexpr const power::Pack& kPack = wifi_lora_32_v4::kPack;
+};
+
+}
+
+#endif
