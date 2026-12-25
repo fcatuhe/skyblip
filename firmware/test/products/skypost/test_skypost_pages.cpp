@@ -352,7 +352,8 @@ TEST_CASE("skypost glass: the upright page fills the panel turned a quarter, pix
     glass.present(oled, ports::Refresh::Partial, 0);
     int wrong = 0;
     for (int y = 0; y < Oled::kHeight; y++)
-        for (int x = 0; x < Oled::kWidth; x++) wrong += chip.lit(y, 63 - x) != oled.get_pixel(x, y);
+        for (int x = 0; x < Oled::kWidth; x++)
+            wrong += chip.lit(127 - y, x) != oled.get_pixel(x, y);
     CHECK(wrong == 0);
     CHECK(chip.lit_pixels() == oled.count_black());
 }
@@ -364,7 +365,7 @@ TEST_CASE("skypost glass: the four corners of the page land on the four corners 
     boards::t_beam_supreme::Glass glass{panel};
     const struct {
         int x, y, column, row;
-    } corners[] = {{0, 0, 0, 63}, {63, 0, 0, 0}, {0, 127, 127, 63}, {63, 127, 127, 0}};
+    } corners[] = {{0, 0, 127, 0}, {63, 0, 127, 63}, {0, 127, 0, 0}, {63, 127, 0, 63}};
     for (const auto& corner : corners) {
         CAPTURE(corner.x);
         CAPTURE(corner.y);
