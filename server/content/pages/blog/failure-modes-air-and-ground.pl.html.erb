@@ -1,0 +1,503 @@
+---
+title: "Awarie ruchu: powietrze-powietrze i ziemia"
+nav_title: Tryby awarii
+slug: blog/tryby-awarii-powietrze-ziemia
+description: "Każde ogniwo między innym statkiem powietrznym a ekranem może zawieść po cichu. Jak zawodzą radio i sieć oraz jak wzajemnie się uzupełniają."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: failure_chain
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 grudnia 2026</p>
+  <h1>Awarie ruchu: powietrze-powietrze i ziemia-powietrze</h1>
+  <p class="lede">Elektroniczna widoczność to nie jedno pudełko. To łańcuch warstw od pomiaru pozycji innego statku powietrznego aż do Twoich oczu. Każde ogniwo tego łańcucha może zawieść, a większość awarii po drugiej stronie wygląda dokładnie tak samo jak puste niebo. Porównanie sposobów, w jakie zawodzą bezpośrednie radio powietrze-powietrze, przekaźniki radiowe i aplikacje komórkowe, pokazuje, dlaczego żadna architektura nie wystarcza sama.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Trzy ścieżki</h2>
+  <h3>Każda ścieżka na ekran to łańcuch warstw.</h3>
+  <p>W lotnictwie lekkim ruch trafia do kabiny trzema odmiennymi architekturami. Każda ustawia szeregowo inną liczbę ogniw między drugim statkiem powietrznym a Twoim ekranem:</p>
+  <ul>
+    <li><strong>Bezpośrednie radio powietrze-powietrze.</strong> Drugi statek powietrzny wyznacza pozycję i nadaje ją radiowo (ADS-L, FLARM, FANET, 1090ES ADS-B lub UAT). Twój odbiornik odbiera sygnał bezpośrednio w zasięgu optycznym i pokazuje go na ekranie. Między statkami nie ma żadnej infrastruktury naziemnej.</li>
+    <li><strong>Ziemia-powietrze przez przekaźnik radiowy.</strong> Drugi statek nadaje radiowo, odbiornik naziemny to słyszy i przesyła pozycję przez internet do serwerów centralnych, a stacja naziemna retransmituje zbiorczy ruch radiowo w górę (np. łącze w górę ADS-L, ATOM lub TIS-B).</li>
+    <li><strong>Ziemia-powietrze przez sieć komórkową.</strong> Telefon lub nadajnik komórkowy wysyła pozycję przez maszt 4G lub 5G, operatora i internet na serwery centralne. Serwery łączą dane z aplikacji i stacji naziemnych, po czym odsyłają ruch na Twój telefon przez internet, operatora i maszt.</li>
+  </ul>
+  <%= render "shared/failure_chain" %>
+  <p>Schemat rozdziela dwa typy awarii. Ciągła niebieska warstwa często potrafi Cię ostrzec, gdy zawiedzie: własny GNSS traci pozycję, bateria się wyczerpuje lub telefon traci zasięg. Przerywana pomarańczowa warstwa zwykle zawodzi bez żadnego ostrzeżenia dla Ciebie: sprzęt drugiego statku, stacja naziemna albo zdalny serwer. Kolor niebieski oznacza tylko typowy przypadek. Własne radio może zawieść po cichu przez zasłoniętą antenę, a zawieszony ekran wygląda na aktywny, dopóki nie zauważysz, że zegar stanął.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wspólne warstwy</h2>
+  <h3>GNSS, zasilanie, ekran i pilot należą do każdej ścieżki.</h3>
+  <p>Zanim porównamy radio z siecią komórkową, wszystkie architektury mają te same końce w obu kabinach. Awaria dowolnej warstwy wspólnej oślepia każdą ścieżkę ruchu, która od niej zależy.</p>
+  <p>Pozycja zaczyna się od GNSS. Pod metalowym dachem lub owiewką z włókna węglowego wewnętrzny odbiornik może tracić satelity lub długo łapać pozycję. W części Europy biuletyn bezpieczeństwa EASA SIB 2022-02R3 ostrzega przed dwoma zagrożeniami: zagłuszaniem (<em>jamming</em>), które odcina sygnały satelitarne i zwykle wywołuje ostrzeżenie o braku pozycji, oraz fałszowaniem (<em>spoofing</em>), które podaje zmyśloną, lecz wiarygodną pozycję bez wyraźnego alarmu. Odbiór wielu sieci satelitarnych naraz (wielokonstelacyjny GNSS: GPS, Galileo, GLONASS, BeiDou) oraz kontrola wiarygodności skoków zmniejszają podatność na zagłuszanie jednego pasma i fałszywe pozycje. Wysokość tworzy cichszy błąd: porównanie wysokości ciśnieniowej z wysokością GNSS przesuwa separację pionową o setki stóp, gdy QNH odbiega od 1013&nbsp;hPa, co wyjaśnia nasz artykuł o <%= link_to_page "blog/altitude-references", label: "odniesieniach wysokości" %>.</p>
+  <p>Konfiguracja i sprzęt w kabinie dokładają kolejne awarie. Błędny lub zduplikowany adres ICAO, flaga prywatności albo zły filtr własnego statku maluje ducha lub ukrywa prawdziwy ruch. Rozładowana bateria, luźny przewód USB albo zerwane połączenie Bluetooth lub Wi-Fi z tabletem odcina ekran. Na koniec odblaski słońca, wyciszony dźwięk, obciążenie pracą i traktowanie pustego ekranu jak dowodu pustego nieba są codziennymi błędami ludzkimi.</p>
+  <p>W poniższych tabelach cytowane liczby oznaczono <strong>[C]</strong> i powiązano ze Źródłami. Pozostałe poziomy częstości to ocena inżynierska, nie pomiary flotowe: <strong>codzienne</strong> (spodziewane w większości lotów), <strong>częste</strong> (zależy od miejsca, wysokości lub położenia), <strong>okazjonalne</strong> (przy szczycie obciążenia lub usterce) i <strong>rzadkie</strong> (strukturalne lub regionalne).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Warstwa i tryb awarii</th>
+          <th scope="col">Mechanizm</th>
+          <th scope="col">Częstość</th>
+          <th scope="col">Co widzisz</th>
+          <th scope="col">Zasięg skutku</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Wyposażenie lub wyłącznik</th>
+          <td>Inny statek nie ma urządzenia lub zostawił je wyłączone</td>
+          <td>Codzienne</td>
+          <td>Ciche</td>
+          <td>Jeden statek</td>
+        </tr>
+        <tr>
+          <th scope="row">Zasłonięte niebo lub zimny start GNSS</th>
+          <td>Metalowy dach, owiewka węglowa lub zimny start opóźnia albo przerywa fix</td>
+          <td>Okazjonalne</td>
+          <td>U Ciebie: ostrzeżenie. U nich: ciche</td>
+          <td>Jeden statek</td>
+        </tr>
+        <tr>
+          <th scope="row">Zagłuszony GPS / GNSS (jamming)</th>
+          <td>Zagłuszanie RF blokuje jedno lub więcej pasm satelitarnych <strong>[C]</strong></td>
+          <td>Okazjonalne; częste w strefach zagłuszania</td>
+          <td>U Ciebie: ostrzeżenie. U nich: ciche</td>
+          <td>Region</td>
+        </tr>
+        <tr>
+          <th scope="row">Fałszowanie GNSS (spoofing)</th>
+          <td>Podrobiony sygnał lub wielodrogowość daje wiarygodną złą pozycję <strong>[C]</strong></td>
+          <td>Rzadkie; wyższe w regionach wskazanych przez EASA</td>
+          <td>Ciche</td>
+          <td>Region</td>
+        </tr>
+        <tr>
+          <th scope="row">Rozbieżność odniesienia wysokości</th>
+          <td>Wysokość ciśnieniowa porównana bezpośrednio z wysokością GNSS</td>
+          <td>Okazjonalne</td>
+          <td>Ciche</td>
+          <td>Jedna para</td>
+        </tr>
+        <tr>
+          <th scope="row">Adres lub filtr własny</th>
+          <td>Zły adres ICAO, tryb ukryty lub zły filtr chowa ruch albo tworzy ducha</td>
+          <td>Okazjonalne</td>
+          <td>Duch widoczny; ukryty ruch cichy</td>
+          <td>Jeden statek</td>
+        </tr>
+        <tr>
+          <th scope="row">Zasilanie lub łącze w kabinie</th>
+          <td>Rozładowana bateria, luźny przewód, zerwany Bluetooth lub Wi-Fi do tabletu</td>
+          <td>Okazjonalne</td>
+          <td>U Ciebie: widoczne. U nich: ciche</td>
+          <td>Jeden statek</td>
+        </tr>
+        <tr>
+          <th scope="row">Ekran i uwaga pilota</th>
+          <td>Odblaski, zawieszona aplikacja, wyciszone audio, obciążenie, wiara w pusty ekran</td>
+          <td>Codzienne do okazjonalnych</td>
+          <td>Ciemny ekran widoczny; zawieszony lub nadmierna ufność ciche</td>
+          <td>Jeden statek</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Bezpośrednie radio powietrze-powietrze</h2>
+  <h3>Mało warstw i szybkie odświeżanie, lecz widoczność optyczna i wspólny język są konieczne.</h3>
+  <p>Bezpośrednie radio powietrze-powietrze skraca łańcuch do dwóch urządzeń i powietrza między nimi. Nic na ziemi nie potrzebuje zasilania, internetu ani serwerów. Pozycje docierają w ułamku sekundy: specyfikacja EASA ADS-L 4 SRD-860 Issue&nbsp;2 (klauzula G.1.16) wymaga, by nadawana pozycja miała mniej niż 500&nbsp;ms w chwili emisji, a odbiór i wyświetlenie dodają tylko krótki ułamek sekundy.</p>
+  <p>Ograniczenia radia są fizyczne i protokołowe. Fizycznie płatowce tłumią fale radiowe. Włókno węglowe, metalowe poszycie, silnik i załoga zasłaniają wybrane sektory, a anteny pionowe mają zera charakterystyki dokładnie nad i pod statkiem. Jeden z producentów awioniki podaje, że zasłonięta antena potrafi skrócić zasięg z 10&nbsp;km do 2&nbsp;km, podczas gdy ekran w kabinie wygląda zupełnie normalnie. Teren stawia twardą granicę: grań całkowicie blokuje sygnał bezpośredni, dopóki oba statki jej nie przekroczą. Na małej odległości kolizyjnej w otwartej przestrzeni prawie zawsze istnieje widoczność optyczna, ale za grzbietem ostrzeżenie przychodzi późno.</p>
+  <p>Wspólne widmo dokłada kolejne granice. W europejskim paśmie&nbsp;M 868&nbsp;MHz norma ETSI EN&nbsp;300&nbsp;220-2 ogranicza nadajniki do 25&nbsp;mW e.r.p. oraz wypełnienia &le;1&nbsp;% lub uprzejmego dostępu do widma (Listen Before Talk). W zatłoczonym kominie lub na zlocie pakiety zderzają się albo czekają na wolny kanał, co opisuje nasz tekst o <%= link_to_page "blog/868-mhz-power-and-crowding", label: "mocy i tłoku na 868 MHz" %>. Na 1090&nbsp;MHz gęsty ruch powoduje nakładanie depesz. Ponieważ emisje powtarzają się co sekundę, przypadkowa strata szybko się naprawia, ale siejąca ładowarka USB lub bliski nadajnik stale obniżają czułość odbiornika.</p>
+  <p>Najczęstszą luką w powietrzu nie jest zepsute radio, lecz brak zgodności. Różne pasma, protokoły i szyfrowanie nie słyszą się nawzajem: FLARM, ADS-L, FANET, 1090ES ADS-B i Mod&nbsp;S bez GPS tworzą osobne wyspy, dopóki odbiornik ich nie połączy. Nawet na 1090&nbsp;MHz certyfikowana awionika i kontrola ruchu odfiltrowują niecertyfikowane cele <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0" %>. Przestarzałe oprogramowanie zawodzi równie cicho.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Warstwa i tryb awarii</th>
+          <th scope="col">Mechanizm</th>
+          <th scope="col">Częstość</th>
+          <th scope="col">Co widzisz</th>
+          <th scope="col">Zasięg skutku</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Niezgodny system lub pasmo</th>
+          <td>Inna częstotliwość, protokół, szyfrowanie lub odfiltrowany SIL=0</td>
+          <td>Codzienne w ruchu mieszanym</td>
+          <td>Ciche i trwałe</td>
+          <td>Całe floty</td>
+        </tr>
+        <tr>
+          <th scope="row">Zasłonięcie anteny</th>
+          <td>Węgiel, metal, silnik lub ciało blokuje sektor; 10&nbsp;km spada do 2&nbsp;km <strong>[C]</strong></td>
+          <td>Częste</td>
+          <td>Ciche</td>
+          <td>Jeden statek, kierunkowo</td>
+        </tr>
+        <tr>
+          <th scope="row">Teren lub granica zasięgu</th>
+          <td>Grań blokuje widoczność optyczną lub odległość przekracza budżet łącza</td>
+          <td>Częste w górach; codzienne na dystansie</td>
+          <td>Ciche aż do późna</td>
+          <td>Jedna para</td>
+        </tr>
+        <tr>
+          <th scope="row">Kolizje i LBT</th>
+          <td>Pakiety nakładają się w tłoku lub LBT odkłada emisję; pasmo&nbsp;M 25&nbsp;mW, &le;1&nbsp;% lub LBT <strong>[C]</strong></td>
+          <td>Okazjonalne; wyższe w gęstych kominach</td>
+          <td>Ciche przez cykl, zwykle odzyskane w kolejnym</td>
+          <td>Lokalne, wspólne</td>
+        </tr>
+        <tr>
+          <th scope="row">Szum RF w kabinie lub okolicy</th>
+          <td>Bliski nadajnik, stroboskop lub przetwornica DC ogłusza odbiornik</td>
+          <td>Okazjonalne</td>
+          <td>Ciche</td>
+          <td>Jeden statek lub lokalnie</td>
+        </tr>
+        <tr>
+          <th scope="row">Stare oprogramowanie lub usterka radia</th>
+          <td>Rozjazd protokołu, pominięty kanał, błędne łączenie lub usterka TX/PA</td>
+          <td>Okazjonalne do rzadkich</td>
+          <td>Martwe urządzenie widoczne; częściowa strata lub usterka TX ciche</td>
+          <td>Jeden statek lub model</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Zobacz niżej, <a href="#skyblip-mitigations">jak skyBlip ogranicza te ryzyka powietrze-powietrze</a>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Ziemia-powietrze przez sieć komórkową</h2>
+  <h3>Szeroki zasięg ponad barierami systemów, na infrastrukturze zbudowanej dla ziemi.</h3>
+  <p>Aplikacja ruchu w sieci komórkowej usuwa największą słabość radia bezpośredniego: serwery łączą dziesiątki niezgodnych źródeł (ADS-B, FLARM ze stacji naziemnych, ADS-L, FANET i użytkowników aplikacji) oraz widzą za górami i poza zasięgiem radia. W zamian stawiają siedem lub więcej szeregowych warstw między dwoma statkami, w większości poza kontrolą lotnictwa.</p>
+  <p>Awarie zaczynają się w samym telefonie. Systemy mobilne ograniczają aplikacje w tle, by oszczędzać baterię. Raport EASA z czerwca 2024 o ryzyku kolizji w lotnictwie ogólnym (D-3.1, sekcja&nbsp;3.4) zauważa, że część telefonów całkowicie zakazuje transmisji danych w tle. Na podszybiu latem słońce, jasny ekran i ładowanie prowadzą do ograniczenia termicznego lub wyłączenia telefonu, uderzając w wielu pilotów tego samego gorącego popołudnia.</p>
+  <p>Najsłabszym ogniwem w locie jest odcinek komórkowy. Anteny masztów 4G i 5G są pochylone w dół, by obsługiwać ulice i budynki. Statek powietrzny korzysta z listków bocznych i odbić, widząc jednocześnie znacznie więcej stacji bazowych niż na ziemi. Wywołuje to zakłócenia współkanałowe i nieudane przełączenia (<em>handover</em>), bo komórki widoczne z góry często nie są wpisane jako sąsiednie. Badanie EASA D-3.1 stwierdza, że od 300&nbsp;m nad ziemią i powyżej 200&nbsp;km/h nie ma gwarancji stabilnego i niezawodnego połączenia komórkowego. Białe plamy nad wsią, dolinami, górami i wodą odcinają oba statki jednocześnie. Jedna z dużych aplikacji podaje około 80&nbsp;% skuteczności transmisji do 5&nbsp;000&nbsp;ft AGL zależnie od zasięgu, i mniej w górach oraz z dala od miast.</p>
+  <p>Za masztem stoją sieć operatora, roaming graniczny, internet i serwery centralne. Na chwiejnym łączu TCP wstrzymuje nowe dane za utraconymi pakietami, a ponowne uzgadnianie TLS zamraża obraz aż do przekroczenia czasu. Przede wszystkim serwery centralne tworzą globalny punkt awarii: słoneczne sobotnie popołudnia powodują jednoczesny skok obciążenia wszystkich flot rekreacyjnych, a awaria źródła partnerskiego po cichu usuwa całą kategorię statków dla wszystkich użytkowników. Zmiany cen, wygasły abonament czy zamknięcie dostawcy dotykają wszystkich zależnych kabin naraz.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Warstwa i tryb awarii</th>
+          <th scope="col">Mechanizm</th>
+          <th scope="col">Częstość</th>
+          <th scope="col">Co widzisz</th>
+          <th scope="col">Zasięg skutku</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Blokada tła w systemie telefonu</th>
+          <td>System ogranicza lub blokuje dane w tle <strong>[C]</strong></td>
+          <td>Częste, zależnie od telefonu</td>
+          <td>U nich: ciche. U Ciebie: widoczne po sprawdzeniu</td>
+          <td>Jeden statek</td>
+        </tr>
+        <tr>
+          <th scope="row">Przegrzanie telefonu</th>
+          <td>Słońce na desce, ładowanie i jasny ekran wyłączają telefon</td>
+          <td>Okazjonalne, sezonowe</td>
+          <td>Często ostrzeżenie</td>
+          <td>Skorelowane w upalne dni</td>
+        </tr>
+        <tr>
+          <th scope="row">Łącze komórkowe i przełączenia na wysokości</th>
+          <td>Pochylone anteny, listki boczne, zakłócenia wielu komórek, błędy handover; brak gwarantowanego łącza od 300&nbsp;m / 200&nbsp;km/h <strong>[C]</strong></td>
+          <td>Częste</td>
+          <td>U Ciebie: komunikat po opóźnieniu. U nich: ciche</td>
+          <td>Lokalne, wspólne dla bliskich statków</td>
+        </tr>
+        <tr>
+          <th scope="row">Brak zasięgu i roaming</th>
+          <td>Brak masztów w dolinach, górach i nad morzem; przełączenia na granicach</td>
+          <td>Częste regionalnie; okazjonalne na granicach</td>
+          <td>U Ciebie: widoczne. U nich: ciche</td>
+          <td>Lokalne, wspólne</td>
+        </tr>
+        <tr>
+          <th scope="row">Awaria operatora lub zator w sieci</th>
+          <td>Awaria sieci mobilnej, weekendowy tłok poza miastem, utrata pakietów, przestój TCP/TLS</td>
+          <td>Okazjonalne do rzadkich</td>
+          <td>Awaria widoczna; przestój TCP cichy, gdy stare cele zostają</td>
+          <td>Lokalne do krajowego</td>
+        </tr>
+        <tr>
+          <th scope="row">Przeciążenie serwera lub pad źródła</th>
+          <td>Szczyt ładnej pogody, awaria źródła partnerskiego lub błędna deduplikacja</td>
+          <td>Okazjonalne w szczycie</td>
+          <td>Zepsute źródło lub opóźnienie: ciche. Pełna awaria: widoczna</td>
+          <td>Wszyscy użytkownicy razem</td>
+        </tr>
+        <tr>
+          <th scope="row">Oba statki w sieci komórkowej</th>
+          <td>Ich wysyłka i Twój odbiór muszą zadziałać jednocześnie</td>
+          <td>Codzienne</td>
+          <td>Ich połowa: cicha</td>
+          <td>Jedna para, skorelowana</td>
+        </tr>
+        <tr>
+          <th scope="row">Ciągłość usługi</th>
+          <td>Zmiana opłat, wygasły pakiet, konserwacja lub wycofanie dostawcy</td>
+          <td>Rzadkie</td>
+          <td>Zwykle zapowiedziane</td>
+          <td>Wszyscy użytkownicy</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Ziemia-powietrze przez przekaźnik radiowy</h2>
+  <h3>Stacja naziemna usuwa telefon z kabiny, ale wprowadza lokalną infrastrukturę i limit wieku danych.</h3>
+  <p>Przekaźniki radiowe zostawiają łącze internetowe na ziemi. Maszt na lotnisku lub szczycie odbiera ruch radiowy (albo pobiera połączony ruch z sieci online) i wysyła go z powrotem w górę dedykowanym łączem, jak ADS-L na 869,525&nbsp;MHz lub TIS-B. Nasz artykuł o <%= link_to_page "blog/ground-to-air", label: "ruchu ziemia-powietrze i stacjach lotniskowych" %> opisuje ich działanie w aeroklubach.</p>
+  <p>Usunięcie sieci komórkowej z kabiny likwiduje przegrzewanie telefonu, blokady w tle i białe plamy mobilne, lecz wprowadza inne awarie. Zasięg zależy od gęstości odbiorników naziemnych i terenu: wytyczne EASA dla odbiorników naziemnych ADS-L podają co najmniej 10&nbsp;km dla optymalnej instalacji, a doliny i małe wysokości wypadają z widoczności. Społecznościowe stacje wyłączają się przez brak prądu, zużytą kartę SD, utrudniony dostęp na dach lub awarię internetu bez żadnego ostrzeżenia w kabinie.</p>
+  <p>Przekaźniki podlegają też ścisłym limitom czasu i pojemności. W ADS-L Issue&nbsp;2 (klauzula G.3) stacja nie może retransmitować pozycji starszych niż 10&nbsp;sekund: gdy łącze lub serwer zwalnia, ruch znika zamiast pojawiać się z niebezpiecznym opóźnieniem. Ponieważ łącze w górę dzieli okno 200-450&nbsp;ms na sekundę (do 10 celów w pakiecie), ruchliwe lotnisko musi faworyzować najbliższe statki i po cichu pomijać dalsze. Ponadto pojedynczy maszt to lokalny pojedynczy punkt awarii, a korzystają z niego wyłącznie odbiorniki dekodujące łącze w górę.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Warstwa i tryb awarii</th>
+          <th scope="col">Mechanizm</th>
+          <th scope="col">Częstość</th>
+          <th scope="col">Co widzisz</th>
+          <th scope="col">Zasięg skutku</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Brak odbiornika naziemnego w zasięgu</th>
+          <td>Cień terenowy lub luka pokrycia; &ge;10&nbsp;km oczekiwane dla optymalnej stacji <strong>[C]</strong></td>
+          <td>Częste poza obszarami pokrycia</td>
+          <td>Ciche</td>
+          <td>Lokalne</td>
+        </tr>
+        <tr>
+          <th scope="row">Wyłączona stacja lub jeden maszt</th>
+          <td>Awaria zasilania, internetu, sprzętu lub serwis jedynej lokalnej stacji</td>
+          <td>Okazjonalne</td>
+          <td>Ciche bez wskaźnika stacji w odbiorniku</td>
+          <td>Wszyscy wokół lotniska</td>
+        </tr>
+        <tr>
+          <th scope="row">Opóźnienie sieci i limit 10&nbsp;s</th>
+          <td>Wolny internet lub serwer przekraczają 10&nbsp;s ADS-L i pozycja jest odrzucana <strong>[C]</strong></td>
+          <td>Okazjonalne</td>
+          <td>Ciche: cel znika</td>
+          <td>Lokalne do wszystkich użytkowników</td>
+        </tr>
+        <tr>
+          <th scope="row">Nasycenie okna uplink</th>
+          <td>Okno 200-450&nbsp;ms na sekundę, 10 celów w pakiecie; duży ruch zmusza do pomijania dalszych <strong>[C]</strong></td>
+          <td>Dziś rzadkie; ryzyko w szczycie</td>
+          <td>Ciche dla pominiętych celów</td>
+          <td>Wszyscy w pobliżu stacji</td>
+        </tr>
+        <tr>
+          <th scope="row">Odbiór zasłonięty lub niezgodny</th>
+          <td>Mała wysokość, teren, zasłonięcie płatowcem lub odbiornik bez dekodowania uplinku</td>
+          <td>Częste nisko; codzienne w flocie mieszanej</td>
+          <td>Ciche</td>
+          <td>Jeden statek lub flota</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Opóźnienie, cisza i korelacja</h2>
+  <h3>Prawdziwym zagrożeniem rzadko jest czerwony alarm: jest nim cicha utrata, stara pozycja i wspólna awaria.</h3>
+  <p>Nie każda awaria wygasza ekran. Trzy przekrojowe cechy decydują, jak groźny jest dany tryb awarii w locie.</p>
+  <p><strong>Opóźnienie przekłada się wprost na błąd pozycji.</strong> Dwa lekkie statki na kursie czołowym po 100&nbsp;kt zbliżają się o około 103&nbsp;m na sekundę. Przy sprawnym radiu bezpośrednim pozycja wysłana do 500&nbsp;ms od pomiaru GNSS trafia na ekran wyraźnie poniżej sekundy. Natywne integracje komórkowe zwykle odświeżają co sekundę przy dobrym zasięgu, zewnętrzne sieci odbiorników naziemnych zajmują 2 do 3&nbsp;sekund, a opóźnione przekaźniki dochodzą do 10&nbsp;sekund, zanim ADS-L je odrzuci. Aplikacje komórkowe inaczej traktują ciszę: podręcznik SafeSky rysuje rosnący krąg niepewności i usuwa milczący cel po 45&nbsp;sekundach. Ekstrapolacja zmniejsza błąd w locie prostoliniowym, lecz zawodzi w zakrętach, kominach i kręgu.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Wiek pozycji</th>
+          <th scope="col">Zbliżenie (dwa statki po 100&nbsp;kt czołowo)</th>
+          <th scope="col">Typowy kontekst</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">0,5&nbsp;s</th>
+          <td>51&nbsp;m</td>
+          <td>Maks. wiek pozycji ADS-L przy nadawaniu (G.1.16) <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">2&nbsp;s</th>
+          <td>206&nbsp;m</td>
+          <td>Sprawny zewnętrzny strumień stacji naziemnych <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">3&nbsp;s</th>
+          <td>309&nbsp;m</td>
+          <td>Górna granica normalnego opóźnienia źródła zewnętrznego <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">10&nbsp;s</th>
+          <td>1&nbsp;029&nbsp;m</td>
+          <td>Maks. wiek na łączu ADS-L przed odrzuceniem (G.3) <strong>[C]</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Uczciwie wobec systemów ziemia-powietrze, wspólna publikacja EASA i EUROCONTROL z maja 2026 dotycząca elektronicznej widoczności powietrze-powietrze określa cel 5&nbsp;sekund wieku danych (95&nbsp;%) oraz 2,5&nbsp;sekundy nieskompensowanego opóźnienia (95&nbsp;%). Sprawna ścieżka naziemna 2-3&nbsp;s nadal realnie pomaga ukierunkować wzrok. Ten sam dokument wyraża jednak silną preferencję dla bezpośredniego łącza powietrze-powietrze bez zależności od ziemi, traktując stacje naziemne jako lokalne uzupełnienie.</p>
+  <p><strong>Wykrywalność jest asymetryczna.</strong> Często widzisz, gdy zawodzi Twoja połowa: ostrzeżenie GNSS, rozładowana bateria, przekreślona ikona sieci. Prawie nigdy nie widzisz, gdy zawodzi druga połowa: ich wyłącznik, zasłonięta antena, zablokowana aplikacja w tle, ich brak zasięgu, wyłączona stacja lub zerwane źródło partnerskie. Każda z tych awarii zostawia Twój ekran pusty.</p>
+  <p><strong>Korelacja potęguje ryzyko.</strong> Urwany przewód w kabinie oślepia jeden statek. Brak zasięgu komórkowego w dolinie oślepia jednocześnie wszystkie statki polegające tylko na sieci przy przelocie przez tę przełęcz. Przeciążenie serwera w pierwszą ciepłą wiosenną sobotę dotyka wszystkich podłączonych użytkowników dokładnie w godzinie największego tłoku.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Niezawodność szeregowa i równoległa</h2>
+  <h3>Ogniwa szeregowe mnożą ryzyko. Niezależne ścieżki równoległe wyraźnie je obniżają aż do wspólnego sufitu.</h3>
+  <p>Inżynieria niezawodności sprowadza to porównanie do dwóch prostych reguł. Gdy elementy stoją <strong>szeregowo</strong>, każdy musi zadziałać, więc ich dostępności się mnożą: <code>R = R1 &times; R2 &times; &hellip; &times; Rn</code>. Dodanie warstwy może tylko obniżyć wynik. Kiedy dwa statki polegają wyłącznie na sieci komórkowej, sygnał musi przejść oba odcinki komórkowe i serwery: <code>p &times; p &times; R<sub>serwery</sub></code>. Gdyby każde łącze działało niezależnie przez 80&nbsp;% czasu przy idealnych serwerach, oba statki widziałyby się tylko przez 64&nbsp;% czasu.</p>
+  <p>W prawdziwym locie ważny szczegół zmienia <code>p&sup2;</code>: dwa statki wystarczająco blisko kolizji dzielą ten sam teren i te same maszty. Ich łącza komórkowe są częściowo skorelowane, więc rzeczywista wartość leży między <code>p&sup2;</code> a <code>p</code>. Korelacja lekko pomaga nad miastem i uderza dotkliwie, gdy oba wlecą w tę samą dolinę bez zasięgu.</p>
+  <p>Gdy dwie <strong>niezależne</strong> ścieżki pracują <strong>równolegle</strong>, ruch ginie dopiero wtedy, gdy obie zawiodą jednocześnie: <code>R<sub>równoległe</sub> = 1 &minus; (1 &minus; R<sub>powietrze</sub>)(1 &minus; R<sub>ziemia</sub>)</code>. Przy tych samych liczbach poglądowych (80&nbsp;% dla radia bezpośredniego i 64&nbsp;% dla podwójnego łańcucha komórkowego) równoległe działanie podnosi dostarczalność do 92,8&nbsp;%, czyli około 93&nbsp;%.</p>
+  <%= render "shared/parallel_paths" %>
+  <p>Dwa ograniczenia strukturalne wyznaczają granice tej korzyści:</p>
+  <ul>
+    <li><strong>Wspólne warstwy wyznaczają sufit.</strong> Wszystko wspólne dla obu ścieżek stoi szeregowo poza blokiem równoległym: <code>R<sub>całość</sub> = R<sub>wspólne</sub> &times; [1 &minus; (1 &minus; R<sub>powietrze</sub>)(1 &minus; R<sub>ziemia</sub>)]</code>. Jeśli GNSS, zasilanie, ekran i uwaga osiągają łącznie 95&nbsp;%, podwójny transport na poziomie 93&nbsp;% kończy się na 88&nbsp;%.</li>
+    <li><strong>Tylko ortogonalne ścieżki są naprawdę niezależne.</strong> Przekaźnik radiowy nie jest niezależny od radia bezpośredniego, bo oba wymagają nadajnika drugiego statku. Jeśli ten nadajnik jest wyłączony, zepsuty lub niezgodny, nie zobaczy go ani radio bezpośrednie, ani przekaźnik. Bezpośrednie radio powietrze-powietrze w parze z siecią komórkową to bardziej niezależny zestaw, gdyż ich główne awarie są przeciwne: radio działa w białych plamach, dolinach i przy awariach serwerów, podczas gdy sieć omija podziały protokołów, zasłonięcia płatowcem i granie.</li>
+  </ul>
+  <p>Powtarzanie również ma swoje granice. Wysyłanie pakietu co sekundę szybko naprawia przypadkową kolizję radiową lub chwilową stratę pakietu w sieci. Nie pomaga jednak na górską grań, niezgodny protokół, brak zasięgu komórkowego ani zablokowaną aplikację w tle.</p>
+</section>
+
+<section id="skyblip-mitigations" class="band--tint">
+  <h2 class="kicker">W praktyce &middot; skyBlip</h2>
+  <h3>Jak skyBlip ogranicza te ryzyka i co pozostaje poza zasięgiem każdego urządzenia.</h3>
+  <p>Aby przełożyć analizę na praktykę, poniższa tabela wiąże każdą warstwę ryzyka z ogólną metodą mitygacji oraz z tym, co realizują skyBlip Go, Tango i skyPost w sprzęcie i oprogramowaniu, wraz z granicami, których żadne pojedyncze urządzenie nie usuwa.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Warstwa ryzyka</th>
+          <th scope="col">Ogólna mitygacja</th>
+          <th scope="col">Co robi skyBlip</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Zagłuszony GPS / GNSS</th>
+          <td>Odbierać wiele sieci satelitarnych (wielokonstelacyjnie, wielopasmowo), jasno ostrzegać o utracie fixa i dalej odbierać ruch</td>
+          <td>Go śledzi GPS, BeiDou, GLONASS i QZSS (L76K); Bravo dodaje Galileo oraz L1/L5 (AG3335). Jawne komunikaty <code>GPS OFF</code>, <code>MOVE OUT</code>, <code>FINDS FIX</code> i <code>NO TX / PPS</code>; wewnętrzny zegar podtrzymuje odbiór ruchu przez 33&nbsp;min (<%= link_to_page "gps", label: "przewodnik GPS" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Spoofing GNSS lub niestabilny zimny start</th>
+          <td>Odrzucać niewiarygodne skoki pozycji i ustabilizować fix przed nadawaniem</td>
+          <td>Go weryfikuje każdą depeszę, odrzuca pozycje poza wiarygodnym zasięgiem poprzedniej i czeka na trzy kolejne predykcje poniżej 12&nbsp;m przed rozpoczęciem emisji.</td>
+        </tr>
+        <tr>
+          <th scope="row">Rozbieżność odniesienia wysokości</th>
+          <td>Porównywać wysokość geometryczną z geometryczną, a ciśnieniową z ciśnieniową</td>
+          <td>Najpierw porównuje HAE z HAE (ADS-L, FLARM, ADS-B z deltą geometryczną), a w rezerwie 1013&nbsp;hPa z własnym barometrem. Nigdy nie miesza obu.</td>
+        </tr>
+        <tr>
+          <th scope="row">Zły adres lub własny duch</th>
+          <td>Wpisać prawdziwy adres ICAO i odfiltrować własne identyfikatory</td>
+          <td>Odfiltrowuje własne ID radiowe, adres ICAO statku (wykrywany na ziemi przez Bravo) oraz ID FLARM, aby własne lub retransmitowane emisje nigdy nie pojawiały się jako ruch.</td>
+        </tr>
+        <tr>
+          <th scope="row">Silosy protokołów i pasm</th>
+          <td>Odbiór wieloprotokołowy i dwupasmowy na wspólnych standardach</td>
+          <td>Go nadaje ADS-L oraz odbiera ADS-L i FLARM na 868,2 i 868,4&nbsp;MHz; w parze z Bravo (Tango) dodaje ADS-B 1090&nbsp;MHz (SIL=3 i SIL=0) oraz pasma wysokości Modu&nbsp;S.</td>
+        </tr>
+        <tr>
+          <th scope="row">Kolizje na 868&nbsp;MHz i czas nadawania</th>
+          <td>Losowe okna, Listen Before Talk, przełączanie kanałów i kontrola wypełnienia</td>
+          <td>Co sekundę losowy moment emisji, LBT 200&nbsp;&mu;s, naprzemienne kanały 868,2 / 868,4&nbsp;MHz i limitowany w firmware cykl ~0,6&nbsp;% w locie (<%= link_to_page "radio", label: "przewodnik radiowy" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Brak zasięgu, awarie serwerów i opóźnienie</th>
+          <td>Bezpośrednie radio powietrze-powietrze bez zależności od ziemi; przekaźnik tylko jako zapas</td>
+          <td>Bezpośrednie radio poniżej 1&nbsp;s bez sieci komórkowej, serwerów i abonamentu. Gdy stacja naziemna (jak skyPost na 869,525&nbsp;MHz) jest słyszalna, Go stawia odbiór bezpośredni przed ADS-B i przekaźnikiem (<%= link_to_page "traffic", label: "przewodnik ruchu" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Stare pozycje i milczące cele</th>
+          <td>Szybko usuwać utracone cele i alarmować tylko na świeżych danych</td>
+          <td>Usuwa cele w locie po 6 brakujących raportach (6&nbsp;s) i uruchamia alarmy wyłącznie dla pozycji odebranych mniej niż 5&nbsp;s temu.</td>
+        </tr>
+        <tr>
+          <th scope="row">Zasilanie, odblaski, łącza i rozproszenie</th>
+          <td>Oszczędny ekran czytelny w słońcu, stabilne łącze lokalne, oszczędny alarm</td>
+          <td>E-papier czytelny w pełnym słońcu (~0,3&nbsp;W na BLE dla Go + Bravo), BLE bez parowania dla dwóch aplikacji nawigacyjnych i alarm wskazujący tylko ćwiartkę, by wzrok wrócił na zewnątrz.</td>
+        </tr>
+        <tr>
+          <th scope="row">Czego żadne urządzenie nie rozwiąże samo</th>
+          <td>Łączyć ortogonalne ścieżki i utrzymywać obserwację wzrokową</td>
+          <td>Statki bez wyposażenia lub wyłączone, zasłonięte anteny, granie blokujące widoczność i ruch wyłącznie komórkowy poza zasięgiem przekaźników nadal wymagają obserwacji wzrokowej oraz równoległej aplikacji sieciowej tam, gdzie jest zasięg.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">W kabinie</h2>
+  <h3>Sprawdzaj warstwy pod własną kontrolą, łącz ortogonalne ścieżki i nigdy nie ufaj pustemu ekranowi.</h3>
+  <p>Żadna architektura nie usuwa ryzyka zderzenia samodzielnie, a żaden system elektroniczny nie zastępuje obserwacji wzrokowej. Patrzenie na ruch jak na łańcuch warstw przekłada się na proste nawyki:</p>
+  <ul>
+    <li><strong>Łącz bezpośrednie radio z warstwą sieciową.</strong> Bezpośrednie radio powietrze-powietrze daje lokalne aktualizacje poniżej sekundy bez zależności od ziemi. Aplikacja sieciowa lub przekaźnik lotniskowy dodaje szerszy obraz niezgodnych protokołów i terenu za przeszkodami. Nasz artykuł <%= link_to_page "blog/network-or-radio", label: "sieć czy radio" %> pokazuje, jak oba rozwiązania się uzupełniają.</li>
+    <li><strong>Sprawdź warstwy wspólne przed startem.</strong> Potwierdź fix GNSS 3D, stan baterii i przewodów, adres statku powietrznego, filtr własnego statku oraz ostrzeżenia dźwiękowe.</li>
+    <li><strong>Dbaj o ciche ogniwa fizyczne.</strong> Umieszczaj anteny radiowe z dala od węgla, metalu i zakłócających przetwornic, a od czasu do czasu sprawdzaj zasięg w logach odbioru naziemnego. Jeśli latasz z telefonem, trzymaj go w cieniu, pod zasilaniem i na pierwszym planie bez oszczędzania baterii dla aplikacji ruchu.</li>
+    <li><strong>Czytaj ciszę uczciwie.</strong> Szukaj wskaźnika połączenia lub wieku danych na każdym ekranie. Gdy ekran jest pusty, zakładaj, że nieuzbrojony statek, zasłonięta antena albo cicha awaria po drugiej stronie nadal mogą kryć się w martwym polu, i dalej obserwuj niebo.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (Decyzja ED 2022/024/R, 1 grudnia 2025), C.5, G.1.16, G.3 oraz wytyczne dla odbiorników naziemnych.
+      <span class="support">Maksymalnie 500&nbsp;ms wieku pozycji przy emisji, limit 10&nbsp;s dla pozycji retransmitowanych, okno uplink 200-450&nbsp;ms do 10 celów w pakiecie i &ge;10&nbsp;km oczekiwanego zasięgu optymalnej stacji naziemnej.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, sekcja&nbsp;3.4, czerwiec 2024.
+      <span class="support">Pochylone w dół anteny komórkowe, odbiór listkami bocznymi i ograniczenia przełączania w locie, brak gwarantowanego stabilnego połączenia od 300&nbsp;m AGL i powyżej 200&nbsp;km/h oraz blokowanie danych w tle przez część telefonów.</span>
+    </li>
+    <li>
+      <strong>EASA i EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, maj 2026.
+      <span class="support">Cel 5&nbsp;s wieku danych (95&nbsp;%) i 2,5&nbsp;s nieskompensowanego opóźnienia (95&nbsp;%), silna preferencja dla bezpośredniego łącza powietrze-powietrze bez zależności od ziemi oraz stacje naziemne jako lokalne uzupełnienie.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://ad.easa.europa.eu/blob/EASA_SIB_2022_02_R3.pdf/SIB_2022-02R3_1">Safety Information Bulletin SIB 2022-02R3</a>, lipiec 2024.
+      <span class="support">Zagłuszanie GNSS (zanik sygnału) i spoofing (fałszywa, lecz wiarygodna pozycja) w europejskich operacjach lotniczych.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, marzec 2025, tabela&nbsp;4.
+      <span class="support">Limity pasma&nbsp;M (868,0-868,6&nbsp;MHz): 25&nbsp;mW e.r.p. oraz wypełnienie &le;1&nbsp;% lub uprzejmy dostęp do widma.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Około 80&nbsp;% skuteczności transmisji do 5&nbsp;000&nbsp;ft AGL (mniej w górach i na odludziu), 2-3&nbsp;s opóźnienia dla sieci zewnętrznych, typowo 1&nbsp;s w integracjach natywnych i usuwanie milczącego celu po 45&nbsp;s z okręgiem niepewności.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Relacja producenta o zasłonięciu anteny zmniejszającym zasięg z 10&nbsp;km do 2&nbsp;km, gdy ekran w kabinie wygląda normalnie.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/ground-to-air", label: "Ziemia-powietrze" %>, <%= link_to_page "blog/network-or-radio", label: "Sieć czy radio" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz i tłok" %>, <%= link_to_page "blog/altitude-references", label: "Odniesienia wysokości" %> i <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 i SIL=3" %>.
+      <span class="support">Artykuły o przekaźnikach lotniskowych, zasadach 868&nbsp;MHz, odniesieniach wysokości i dwóch warstwach ruchu w Europie.</span>
+    </li>
+  </ul>
+</section>

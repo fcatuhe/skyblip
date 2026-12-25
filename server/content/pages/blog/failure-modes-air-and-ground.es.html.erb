@@ -1,0 +1,503 @@
+---
+title: "Fallos de tráfico: aire-aire vs. tierra-aire"
+nav_title: Modos de fallo
+slug: blog/modos-de-fallo-aire-aire-tierra-aire
+description: "Cada eslabón entre otra aeronave y tu pantalla puede fallar en silencio. Cómo fallan la radio y la red, y por qué se cubren mutuamente."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: failure_chain
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 de diciembre de 2026</p>
+  <h1>Fallos de tráfico: aire-aire vs. tierra-aire</h1>
+  <p class="lede">La visibilidad electrónica no es una sola caja. Es una cadena de capas que va desde la posición de otra aeronave hasta tus ojos. Cualquier eslabón puede fallar, y la mayoría de los fallos del lado de la otra aeronave se ven exactamente igual que un cielo vacío. Comparar cómo ceden la radio directa aire-aire, los relés de radio y las aplicaciones por red móvil explica por qué ninguna arquitectura basta por sí sola.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Tres caminos</h2>
+  <h3>Cada camino hasta tu pantalla es una cadena de capas.</h3>
+  <p>En la aviación ligera, el tráfico llega a la cabina por tres arquitecturas distintas. Cada una coloca un número diferente de eslabones en serie entre la otra aeronave y tu pantalla:</p>
+  <ul>
+    <li><strong>Radio directa aire-aire.</strong> La otra aeronave mide su posición y la emite por radio (ADS-L, FLARM, FANET, 1090ES ADS-B o UAT). Tu receptor capta esa señal directamente en línea de vista y la muestra. No hay infraestructura en tierra entre ambas aeronaves.</li>
+    <li><strong>Tierra-aire por relé de radio.</strong> La otra aeronave emite por radio, un receptor en tierra la capta y envía la posición por internet a servidores centrales, y una estación en tierra reemite el tráfico combinado por radio hacia el cielo (enlace ascendente ADS-L, ATOM o TIS-B).</li>
+    <li><strong>Tierra-aire por red móvil.</strong> Un teléfono o baliza celular envía la posición a través de una torre 4G o 5G, el operador móvil e internet hasta servidores centrales. Estos fusionan datos de aplicaciones y receptores en tierra, y devuelven el tráfico a tu teléfono por internet, un operador y una antena móvil.</li>
+  </ul>
+  <%= render "shared/failure_chain" %>
+  <p>El diagrama separa dos tipos de fallo. Una capa azul continua suele avisarte cuando falla: tu propio GNSS pierde cobertura, tu batería se agota o tu teléfono pierde la señal móvil. Una capa naranja discontinua suele fallar sin ningún aviso para ti: el equipo de la otra aeronave, una estación en tierra o un servidor remoto. El azul solo marca el caso habitual. Tu propia radio también puede fallar en silencio tras una antena apantallada, y una pantalla congelada parece activa hasta que notas que el reloj no avanza.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Lo que comparten</h2>
+  <h3>GNSS, energía, pantalla y piloto están en todos los caminos.</h3>
+  <p>Antes de comparar radio y red móvil, todas las arquitecturas comparten los mismos extremos dentro de ambas cabinas. Un fallo en cualquiera de estas capas comunes ciega todas las vías que dependen de ella.</p>
+  <p>Todo empieza con el GNSS. Bajo un techo metálico o una cúpula de carbono, un receptor interno puede perder satélites o tardar en fijar posición. En varias regiones de Europa, el boletín de seguridad EASA SIB 2022-02R3 advierte de dos amenazas distintas: la interferencia (<em>jamming</em>), que bloquea las señales de satélite y suele disparar una alerta de pérdida de posición, y la suplantación (<em>spoofing</em>), que entrega una posición falsa pero verosímil sin aviso claro. Recibir varias redes de satélites a la vez (GNSS multiconstelación: GPS, Galileo, GLONASS, BeiDou) y comprobar la coherencia de los saltos reduce la exposición al bloqueo de una banda y a posiciones falsificadas. La altitud introduce un desfase más discreto: comparar altitud barométrica con altura GNSS desplaza la separación vertical cientos de pies cuando el QNH se aleja de 1013&nbsp;hPa, como detalla nuestro artículo sobre <%= link_to_page "blog/altitude-references", label: "referencias de altitud" %>.</p>
+  <p>La configuración y el hardware de cabina añaden más fallos. Una dirección OACI errónea o duplicada, una opción de privacidad o un mal filtro propio pinta un fantasma o oculta tráfico real. Una batería descargada, un cable USB flojo o un corte de Bluetooth o Wi-Fi con la tableta deja la pantalla muda. Por último, los reflejos del sol, el audio silenciado, la carga de trabajo y tomar una pantalla vacía como prueba de cielo despejado son fallos humanos habituales.</p>
+  <p>En las tablas siguientes, las cifras citadas llevan la marca <strong>[C]</strong> y enlazan a Fuentes. Los demás niveles de frecuencia son criterio técnico y no mediciones de flota: <strong>habitual</strong> (esperable en la mayoría de vuelos), <strong>frecuente</strong> (depende del lugar, altura o actitud), <strong>ocasional</strong> (surge en picos de carga o avería) y <strong>raro</strong> (estructural o regional).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Capa y modo de fallo</th>
+          <th scope="col">Cómo falla</th>
+          <th scope="col">Frecuencia</th>
+          <th scope="col">Qué ves</th>
+          <th scope="col">Alcance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Equipo o interruptor</th>
+          <td>La otra aeronave no lleva equipo o lo dejó apagado</td>
+          <td>Habitual</td>
+          <td>Silencioso</td>
+          <td>Una aeronave</td>
+        </tr>
+        <tr>
+          <th scope="row">Cielo bloqueado o arranque GNSS</th>
+          <td>Techo metálico, cúpula de carbono o arranque en frío retrasa o corta la posición</td>
+          <td>Ocasional</td>
+          <td>Tuyo: aviso. Suyo: silencioso</td>
+          <td>Una aeronave</td>
+        </tr>
+        <tr>
+          <th scope="row">GPS / GNSS interferido (jamming)</th>
+          <td>Interferencia RF que bloquea una o varias bandas de satélite <strong>[C]</strong></td>
+          <td>Ocasional; frecuente en zonas interferidas</td>
+          <td>Tuyo: aviso. Suyo: silencioso</td>
+          <td>Región</td>
+        </tr>
+        <tr>
+          <th scope="row">Suplantación GNSS (spoofing)</th>
+          <td>Señal falsa o multitrayecto que genera una posición falsa verosímil <strong>[C]</strong></td>
+          <td>Raro; más alto en zonas listadas por EASA</td>
+          <td>Silencioso</td>
+          <td>Región</td>
+        </tr>
+        <tr>
+          <th scope="row">Desfase de referencia de altitud</th>
+          <td>Altitud de presión comparada directamente con altura GNSS</td>
+          <td>Ocasional</td>
+          <td>Silencioso</td>
+          <td>Un par</td>
+        </tr>
+        <tr>
+          <th scope="row">Dirección o filtro propio</th>
+          <td>Dirección OACI errónea, modo oculto o mal filtro oculta tráfico o crea un fantasma</td>
+          <td>Ocasional</td>
+          <td>Fantasma visible; tráfico oculto silencioso</td>
+          <td>Una aeronave</td>
+        </tr>
+        <tr>
+          <th scope="row">Energía o enlace en cabina</th>
+          <td>Batería agotada, cable suelto, corte de Bluetooth o Wi-Fi hacia la tableta</td>
+          <td>Ocasional</td>
+          <td>Tuyo: visible. Suyo: silencioso</td>
+          <td>Una aeronave</td>
+        </tr>
+        <tr>
+          <th scope="row">Pantalla y atención del piloto</th>
+          <td>Reflejos, app congelada, audio silenciado, carga de trabajo, confiar en pantalla vacía</td>
+          <td>Habitual a ocasional</td>
+          <td>Pantalla apagada visible; congelada o exceso de confianza silencioso</td>
+          <td>Una aeronave</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Radio directa aire-aire</h2>
+  <h3>Pocas capas y actualizaciones rápidas, pero la línea de vista y un idioma común son obligatorios.</h3>
+  <p>La radio directa aire-aire reduce la cadena a dos equipos y el aire entre ambos. Nada en tierra necesita electricidad, internet ni servidores. Las posiciones llegan en mucho menos de un segundo: la especificación EASA ADS-L 4 SRD-860 Issue&nbsp;2 (cláusula G.1.16) exige que la posición emitida tenga menos de 500&nbsp;ms al salir de la antena, y la recepción más la pantalla añaden solo una pequeña fracción de segundo.</p>
+  <p>Lo que falla en aire-aire es físico y de protocolo. En lo físico, las células absorben ondas de radio. Estructuras de carbono, fuselajes metálicos, motores y ocupantes bloquean sectores concretos, y las antenas verticales tienen nulos justo encima y debajo. Un fabricante de aviónica señala que una antena apantallada puede recortar el alcance de 10&nbsp;km a 2&nbsp;km mientras la pantalla parece completamente normal. El terreno impone un horizonte firme: una cresta bloquea la señal directa hasta que ambas aeronaves la superan. En aire abierto a distancia de colisión casi siempre hay línea de vista, pero tras una loma el aviso llega tarde.</p>
+  <p>El espectro compartido añade otros límites. En la banda&nbsp;M europea de 868&nbsp;MHz, ETSI EN&nbsp;300&nbsp;220-2 limita los transmisores a 25&nbsp;mW p.r.a. con ciclo de trabajo &le;1&nbsp;% o acceso cortés al espectro (escuchar antes de transmitir, LBT). En una térmica densa o una concentración, los paquetes colisionan o esperan canal libre, como explica nuestro artículo sobre <%= link_to_page "blog/868-mhz-power-and-crowding", label: "potencia y congestión en 868 MHz" %>. En 1090&nbsp;MHz, el tráfico denso produce solapamientos. Al repetirse cada segundo, la pérdida aleatoria se recupera rápido, pero un cargador USB ruidoso o un transmisor cercano desensibiliza el receptor de forma continua.</p>
+  <p>El fallo aire-aire más común no es una avería, sino la incompatibilidad. Bandas, protocolos y cifrados distintos no se escuchan: FLARM, ADS-L, FANET, 1090ES ADS-B y Modo&nbsp;S sin GPS forman islas separadas salvo que un receptor las una. Incluso en 1090&nbsp;MHz, la aviónica certificada y el control aéreo filtran los objetivos <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0" %> no certificados. Un firmware antiguo o caducado falla igual de silenciosamente.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Capa y modo de fallo</th>
+          <th scope="col">Cómo falla</th>
+          <th scope="col">Frecuencia</th>
+          <th scope="col">Qué ves</th>
+          <th scope="col">Alcance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Sistema o banda incompatible</th>
+          <td>Frecuencia, protocolo o cifrado diferente, o SIL=0 filtrado</td>
+          <td>Habitual en tráfico mixto</td>
+          <td>Silencioso y permanente</td>
+          <td>Flotas enteras</td>
+        </tr>
+        <tr>
+          <th scope="row">Apantallamiento de antena</th>
+          <td>Carbono, metal, motor o cuerpo bloquea un sector; 10&nbsp;km bajan a 2&nbsp;km <strong>[C]</strong></td>
+          <td>Frecuente</td>
+          <td>Silencioso</td>
+          <td>Una aeronave, por sector</td>
+        </tr>
+        <tr>
+          <th scope="row">Terreno o límite de alcance</th>
+          <td>Una cresta corta la vista directa o la distancia supera el presupuesto de enlace</td>
+          <td>Frecuente en montaña; habitual a distancia</td>
+          <td>Silencioso hasta tarde</td>
+          <td>Un par</td>
+        </tr>
+        <tr>
+          <th scope="row">Colisiones y LBT</th>
+          <td>Paquetes solapados en concentraciones o espera LBT; banda&nbsp;M 25&nbsp;mW, &le;1&nbsp;% o LBT <strong>[C]</strong></td>
+          <td>Ocasional; mayor en térmicas densas</td>
+          <td>Silencioso en un ciclo, recuperado en el siguiente</td>
+          <td>Local, compartido</td>
+        </tr>
+        <tr>
+          <th scope="row">Ruido RF local o de cabina</th>
+          <td>Transmisor cercano, estrobo o convertidor DC desensibiliza el receptor</td>
+          <td>Ocasional</td>
+          <td>Silencioso</td>
+          <td>Una aeronave o local</td>
+        </tr>
+        <tr>
+          <th scope="row">Firmware antiguo o avería radio</th>
+          <td>Deriva de protocolo, canal perdido, mala fusión o fallo de TX/PA</td>
+          <td>Ocasional a raro</td>
+          <td>Equipo muerto visible; pérdida parcial o fallo TX silencioso</td>
+          <td>Una aeronave o modelo</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Ver abajo <a href="#skyblip-mitigations">cómo mitiga skyBlip estos riesgos aire-aire</a>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Tierra-aire por red móvil</h2>
+  <h3>Gran alcance entre sistemas incompatibles, sobre una red construida para tierra.</h3>
+  <p>Una aplicación de tráfico por red móvil resuelve la mayor debilidad del aire-aire: los servidores unen decenas de fuentes incompatibles (ADS-B, FLARM vía receptores en tierra, ADS-L, FANET y usuarios de app) y ven más allá del relieve y del alcance de radio. A cambio, intercala siete o más capas en serie entre dos aeronaves, casi todas ajenas a la aviación.</p>
+  <p>Los fallos empiezan en el teléfono. Los sistemas móviles restringen las apps en segundo plano para ahorrar batería. El estudio de EASA de junio de 2024 sobre riesgo de colisión en aviación general (D-3.1, sección&nbsp;3.4) señala que algunos teléfonos prohíben del todo enviar datos en segundo plano. Sobre el salpicadero en verano, el sol, el brillo alto y la carga provocan recorte térmico o apagado, afectando a muchos pilotos la misma tarde calurosa.</p>
+  <p>El eslabón más débil en vuelo es el enlace celular. Las antenas 4G y 5G apuntan hacia abajo para cubrir calles y edificios. En vuelo el teléfono capta lóbulos secundarios y reflejos mientras ve muchas torres a la vez. Eso genera interferencia cocanal y fallos rápidos de traspaso (<em>handover</em>), porque las celdas visibles desde altura no siempre están configuradas como vecinas. El estudio EASA D-3.1 concluye que no hay conexión móvil estable y fiable garantizada a partir de 300&nbsp;m sobre el suelo y por encima de 200&nbsp;km/h. Las zonas sin cobertura en el campo, valles, montañas y mar cortan a ambas aeronaves a la vez. Una gran app de tráfico indica alrededor de un 80&nbsp;% de éxito de transmisión hasta 5.000&nbsp;ft sobre el suelo según cobertura, y menos en montaña o zonas remotas.</p>
+  <p>Tras la torre siguen la red del operador, la itinerancia fronteriza, internet y los servidores centrales. Con enlace inestable, TCP bloquea los datos nuevos tras paquetes perdidos y las reconexiones TLS congelan la pantalla hasta el tiempo de espera. Además, los servidores crean un punto global de fallo: los sábados soleados concentran picos simultáneos en toda la aviación recreativa, y una fuente externa caída elimina silenciosamente una categoría entera de aeronaves para todos los usuarios. Cambios de tarifa, suscripciones caducadas o el cierre de un proveedor afectan a todas las cabinas dependientes a la vez.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Capa y modo de fallo</th>
+          <th scope="col">Cómo falla</th>
+          <th scope="col">Frecuencia</th>
+          <th scope="col">Qué ves</th>
+          <th scope="col">Alcance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Segundo plano bloqueado por el OS</th>
+          <td>El teléfono limita o prohíbe los datos en segundo plano <strong>[C]</strong></td>
+          <td>Frecuente, varía según teléfono</td>
+          <td>Suyo: silencioso. Tuyo: visible si lo miras</td>
+          <td>Una aeronave</td>
+        </tr>
+        <tr>
+          <th scope="row">Sobrecalentamiento del teléfono</th>
+          <td>Sol en el tablero, carga y pantalla brillante provocan apagado térmico</td>
+          <td>Ocasional, estacional</td>
+          <td>A menudo un aviso</td>
+          <td>Correlacionado en días calurosos</td>
+        </tr>
+        <tr>
+          <th scope="row">Enlace celular y traspaso en altura</th>
+          <td>Antenas inclinadas, lóbulos secundarios, interferencia multicelda, traspasos fallidos; sin enlace asegurado desde 300&nbsp;m / 200&nbsp;km/h <strong>[C]</strong></td>
+          <td>Frecuente</td>
+          <td>Tuyo: aviso tras retraso. Suyo: silencioso</td>
+          <td>Local, compartido entre aeronaves cercanas</td>
+        </tr>
+        <tr>
+          <th scope="row">Zonas sin cobertura e itinerancia</th>
+          <td>Sin antenas en valles, montaña o mar; cambio de red en fronteras</td>
+          <td>Frecuente por región; ocasional en fronteras</td>
+          <td>Tuyo: visible. Suyo: silencioso</td>
+          <td>Local, compartido</td>
+        </tr>
+        <tr>
+          <th scope="row">Caída de operador o bloqueo internet</th>
+          <td>Fallo de red móvil, congestión rural en fin de semana, pérdida de paquetes, bloqueo TCP/TLS</td>
+          <td>Ocasional a raro</td>
+          <td>Caída visible; bloqueo TCP silencioso mientras quedan blancos viejos</td>
+          <td>Local a nacional</td>
+        </tr>
+        <tr>
+          <th scope="row">Sobrecarga de servidor o fuente caída</th>
+          <td>Pico de buen tiempo, caída de fuente externa o mala deduplicación</td>
+          <td>Ocasional en pico</td>
+          <td>Fuente rota o retraso: silencioso. Caída total: visible</td>
+          <td>Todos los usuarios a la vez</td>
+        </tr>
+        <tr>
+          <th scope="row">Ambas aeronaves en red móvil</th>
+          <td>Su subida y tu bajada deben funcionar juntas</td>
+          <td>Habitual</td>
+          <td>Su mitad: silenciosa</td>
+          <td>Un par, correlacionado</td>
+        </tr>
+        <tr>
+          <th scope="row">Continuidad del servicio</th>
+          <td>Cambio de precio, plan caducado, mantenimiento o cierre del proveedor</td>
+          <td>Raro</td>
+          <td>Suele anunciarse</td>
+          <td>Todos los usuarios</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Tierra-aire por relé de radio</h2>
+  <h3>Una estación en tierra saca el teléfono de la cabina, pero añade infraestructura local y límite de edad.</h3>
+  <p>Los relés de radio dejan internet en tierra. Un mástil en un aeródromo o cumbre recibe tráfico por radio (o recoge tráfico combinado de redes en línea) y lo reemite hacia el cielo por un enlace ascendente dedicado, como ADS-L en 869,525&nbsp;MHz o TIS-B. Nuestro artículo sobre <%= link_to_page "blog/ground-to-air", label: "tráfico tierra-aire y estaciones de aeródromo" %> explica su funcionamiento en aeroclubes.</p>
+  <p>Quitar la red móvil de cabina elimina sobrecalentamiento, bloqueos en segundo plano y zonas muertas celulares, pero introduce otros modos de fallo. La cobertura depende de la densidad de receptores en tierra y del relieve: la guía ADS-L de EASA cita un alcance esperado de al menos 10&nbsp;km en instalación óptima, y valles o bajas alturas quedan ocultos. Las estaciones voluntarias se caen por cortes eléctricos, tarjetas SD gastadas, retrasos de acceso al tejado o cortes de internet sin aviso en cabina.</p>
+  <p>Los relés también siguen reglas estrictas de edad y capacidad. Según ADS-L Issue&nbsp;2 (cláusula G.3), una estación no debe retransmitir ninguna posición con más de 10&nbsp;segundos: si la conexión o el servidor se retrasan, el tráfico desaparece en lugar de mostrarse desfasado. Como el enlace ascendente comparte una ranura de 200 a 450&nbsp;ms por segundo (hasta 10 objetivos por paquete), un aeródromo saturado debe priorizar los aviones cercanos y omitir en silencio los lejanos. Además, un único mástil es un punto único de fallo local, y solo lo aprovechan los receptores compatibles con ese enlace ascendente.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Capa y modo de fallo</th>
+          <th scope="col">Cómo falla</th>
+          <th scope="col">Frecuencia</th>
+          <th scope="col">Qué ves</th>
+          <th scope="col">Alcance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Sin receptor en tierra al alcance</th>
+          <td>Sombra de terreno o hueco de cobertura; &ge;10&nbsp;km esperados en montaje óptimo <strong>[C]</strong></td>
+          <td>Frecuente fuera de zonas cubiertas</td>
+          <td>Silencioso</td>
+          <td>Local</td>
+        </tr>
+        <tr>
+          <th scope="row">Estación caída o mástil único</th>
+          <td>Fallo eléctrico, de internet, de hardware o mantenimiento en la única estación local</td>
+          <td>Ocasional</td>
+          <td>Silencioso salvo indicador de estación en el receptor</td>
+          <td>Todos alrededor del campo</td>
+        </tr>
+        <tr>
+          <th scope="row">Retraso de red y límite de 10&nbsp;s</th>
+          <td>Internet lento o servidor cargado superan el límite ADS-L de 10&nbsp;s y se descarta la posición <strong>[C]</strong></td>
+          <td>Ocasional</td>
+          <td>Silencioso: el objetivo desaparece</td>
+          <td>Local a todos los usuarios</td>
+        </tr>
+        <tr>
+          <th scope="row">Saturación del enlace ascendente</th>
+          <td>Ranura de 200 a 450&nbsp;ms por segundo, 10 objetivos por paquete; mucho tráfico obliga a omitir lejanos <strong>[C]</strong></td>
+          <td>Raro hoy; riesgo en picos</td>
+          <td>Silencioso para objetivos omitidos</td>
+          <td>Todos cerca de la estación</td>
+        </tr>
+        <tr>
+          <th scope="row">Recepción oculta o incompatible</th>
+          <td>Baja altura, relieve, apantallamiento o receptor sin decodificación ascendente</td>
+          <td>Frecuente bajo; habitual en flota mixta</td>
+          <td>Silencioso</td>
+          <td>Una aeronave o flota</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Retraso, silencio y correlación</h2>
+  <h3>El peligro real rara vez es una alarma roja: es la pérdida silenciosa, el dato viejo y el fallo colectivo.</h3>
+  <p>No todo fallo apaga la pantalla. Tres propiedades transversales definen cuánto peligro encierra un fallo en vuelo.</p>
+  <p><strong>La latencia se convierte directamente en error de posición.</strong> Dos aeronaves ligeras de frente a 100&nbsp;kt cada una se acercan unos 103&nbsp;m por segundo. En radio directa sana, una posición emitida antes de 500&nbsp;ms llega a la pantalla con bastante menos de un segundo de edad total. Las integraciones móviles nativas suelen actualizar cada segundo con buena cobertura, las redes externas de receptores en tierra tardan de 2 a 3&nbsp;segundos, y un relé lento puede acercarse a 10&nbsp;segundos antes de que ADS-L lo descarte. Las apps móviles tratan el silencio de otra forma: el manual de SafeSky indica un círculo de incertidumbre creciente y elimina objetivos mudos tras 45&nbsp;segundos. La extrapolación reduce el error en línea recta, pero falla en virajes como térmicas o circuitos.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Edad de la posición</th>
+          <th scope="col">Acercamiento (dos aeronaves a 100&nbsp;kt de frente)</th>
+          <th scope="col">Contexto típico</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">0,5&nbsp;s</th>
+          <td>51&nbsp;m</td>
+          <td>Edad máxima ADS-L al emitir (G.1.16) <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">2&nbsp;s</th>
+          <td>206&nbsp;m</td>
+          <td>Fuente externa sana de receptores en tierra <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">3&nbsp;s</th>
+          <td>309&nbsp;m</td>
+          <td>Límite superior normal de una fuente externa <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">10&nbsp;s</th>
+          <td>1.029&nbsp;m</td>
+          <td>Edad máxima en enlace ascendente ADS-L antes del descarte (G.3) <strong>[C]</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>En justicia con el tierra-aire, el documento conjunto de EASA y EUROCONTROL de mayo de 2026 sobre visibilidad electrónica aire-aire fija un objetivo de 5&nbsp;segundos de edad de datos (95&nbsp;%) y 2,5&nbsp;segundos de latencia no compensada (95&nbsp;%). Una vía terrestre sana de 2 a 3&nbsp;segundos sí ayuda a orientar la mirada. Aun así, el mismo documento expresa una fuerte preferencia por enlaces directos aire-aire sin dependencia del suelo, y considera las estaciones en tierra un complemento local.</p>
+  <p><strong>La detectabilidad es asimétrica.</strong> A menudo notas cuando falla tu propia mitad: aviso GNSS, batería baja, icono sin red. Casi nunca notas cuando falla la otra mitad: su interruptor, su antena apantallada, su app suspendida, su zona sin cobertura, una estación parada o una fuente externa caída. Todos esos fallos dejan tu pantalla limpia.</p>
+  <p><strong>La correlación amplifica el riesgo.</strong> Un cable roto en una cabina ciega a una aeronave. Una zona sin cobertura móvil en un valle ciega a la vez a todas las aeronaves que dependen solo del móvil al cruzarlo. Una sobrecarga de servidor el primer sábado cálido de primavera afecta a todos los usuarios conectados justo cuando hay más tráfico.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Fiabilidad en serie y en paralelo</h2>
+  <h3>Los eslabones en serie multiplican el riesgo. Los caminos independientes en paralelo lo recortan hasta el techo común.</h3>
+  <p>La ingeniería de fiabilidad resume esta comparación en dos reglas simples. Cuando los componentes van en <strong>serie</strong>, todos deben funcionar y sus disponibilidades se multiplican: <code>R = R1 &times; R2 &times; &hellip; &times; Rn</code>. Añadir capas solo reduce el total. Cuando dos aeronaves dependen solo de la red móvil, la señal debe superar ambos tramos celulares y los servidores: <code>p &times; p &times; R<sub>servidores</sub></code>. Si cada enlace funcionara el 80&nbsp;% del tiempo de forma independiente con servidores perfectos, ambas aeronaves solo se verían el 64&nbsp;% del tiempo.</p>
+  <p>En vuelo real, un matiz corrige <code>p&sup2;</code>: dos aeronaves tan cercanas como para chocar comparten relieve y torres cercanas. Sus enlaces móviles están parcialmente correlacionados, así que el valor real queda entre <code>p&sup2;</code> y <code>p</code>. La correlación ayuda algo sobre una ciudad y perjudica gravemente cuando ambas entran en el mismo valle sin cobertura.</p>
+  <p>Cuando dos caminos <strong>independientes</strong> trabajan en <strong>paralelo</strong>, el tráfico solo se pierde si fallan ambos a la vez: <code>R<sub>paralelo</sub> = 1 &minus; (1 &minus; R<sub>aire</sub>)(1 &minus; R<sub>tierra</sub>)</code>. Con las mismas cifras ilustrativas (80&nbsp;% en radio directa y 64&nbsp;% en la doble cadena móvil), combinar ambos eleva la entrega al 92,8&nbsp;%, cerca del 93&nbsp;%.</p>
+  <%= render "shared/parallel_paths" %>
+  <p>Dos límites estructurales acotan esa ganancia en paralelo:</p>
+  <ul>
+    <li><strong>Las capas comunes fijan el techo.</strong> Todo lo compartido por ambos caminos queda en serie fuera del bloque paralelo: <code>R<sub>total</sub> = R<sub>común</sub> &times; [1 &minus; (1 &minus; R<sub>aire</sub>)(1 &minus; R<sub>tierra</sub>)]</code>. Si GNSS, energía, pantalla y atención suman un 95&nbsp;%, un transporte dual del 93&nbsp;% se queda en un 88&nbsp;%.</li>
+    <li><strong>Solo los caminos ortogonales son independientes de verdad.</strong> Un relé de radio no es independiente de la radio directa aire-aire, porque ambos necesitan el transmisor de la otra aeronave. Si está apagado, averiado o es incompatible, ni la radio directa ni el relé lo ven. Radio directa aire-aire junto con red móvil es la pareja más independiente porque sus fallos dominantes son opuestos: la radio resiste zonas sin cobertura, valles y caídas de servidores, mientras la red salva protocolos distintos, apantallamiento y crestas.</li>
+  </ul>
+  <p>La repetición también tiene límites. Emitir un paquete por segundo recupera rápido una colisión aleatoria de radio o un paquete móvil perdido. No hace nada contra una cresta, un protocolo incompatible, una zona sin cobertura o una aplicación detenida en segundo plano.</p>
+</section>
+
+<section id="skyblip-mitigations" class="band--tint">
+  <h2 class="kicker">En la práctica &middot; skyBlip</h2>
+  <h3>Cómo mitiga skyBlip estos riesgos, y qué sigue fuera del alcance de cualquier equipo.</h3>
+  <p>Para aterrizar el análisis, la tabla siguiente vincula cada capa de riesgo con su mitigación general y con lo que hacen skyBlip Go, Tango y skyPost en hardware y firmware, junto con los límites que ningún equipo aislado resuelve.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Capa de riesgo</th>
+          <th scope="col">Mitigación general</th>
+          <th scope="col">Qué hace skyBlip</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">GPS / GNSS interferido</th>
+          <td>Recibir varias redes de satélites (multiconstelación, multibanda), avisar al perder señal y mantener la recepción de tráfico</td>
+          <td>Go sigue GPS, BeiDou, GLONASS y QZSS (L76K); Bravo añade Galileo y L1/L5 (AG3335). Avisos claros <code>GPS OFF</code>, <code>MOVE OUT</code>, <code>FINDS FIX</code> y <code>NO TX / PPS</code>; el reloj interno mantiene la recepción de tráfico durante 33&nbsp;min (<%= link_to_page "gps", label: "guía GPS" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Spoofing GNSS o arranque inestable</th>
+          <td>Rechazar saltos inverosímiles y estabilizar la posición antes de emitir</td>
+          <td>Go valida cada trama, descarta posiciones fuera de alcance plausible y espera tres predicciones seguidas por debajo de 12&nbsp;m antes de transmitir.</td>
+        </tr>
+        <tr>
+          <th scope="row">Desfase de referencia de altitud</th>
+          <td>Comparar altura geométrica con geométrica y presión con presión</td>
+          <td>Compara primero HAE con HAE (ADS-L, FLARM, ADS-B con delta geométrico) y recurre a 1013&nbsp;hPa frente a su barómetro interno, sin mezclar nunca ambas referencias.</td>
+        </tr>
+        <tr>
+          <th scope="row">Dirección errónea o fantasma propio</th>
+          <td>Configurar la dirección OACI real y filtrar identidades propias</td>
+          <td>Filtra su ID de radio, la dirección OACI de la aeronave (detectada en tierra por Bravo) y el ID FLARM para que ninguna emisión propia o repetida aparezca como tráfico.</td>
+        </tr>
+        <tr>
+          <th scope="row">Silos de protocolos y bandas</th>
+          <td>Recepción multiprotocolo y doble banda sobre estándares comunes</td>
+          <td>Go emite ADS-L y recibe ADS-L y FLARM en 868,2 y 868,4&nbsp;MHz; unido a Bravo (Tango) suma ADS-B 1090&nbsp;MHz (SIL=3 y SIL=0) y bandas de altitud Modo&nbsp;S.</td>
+        </tr>
+        <tr>
+          <th scope="row">Colisiones en 868&nbsp;MHz y tiempo de emisión</th>
+          <td>Ranuras aleatorias, escucha previa (LBT), alternancia de canal y control de ciclo</td>
+          <td>Temporización aleatoria cada segundo, LBT de 200&nbsp;&mu;s, alternancia 868,2 / 868,4&nbsp;MHz y ciclo de trabajo limitado por firmware a ~0,6&nbsp;% en vuelo (<%= link_to_page "radio", label: "guía de radio" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Zonas sin cobertura, caídas de servidores y latencia</th>
+          <td>Radio directa aire-aire sin dependencia del suelo; relé local solo como respaldo</td>
+          <td>Radio directa bajo 1&nbsp;s sin red móvil, servidor ni suscripción. Si se escucha una estación en tierra (como skyPost en 869,525&nbsp;MHz), Go prioriza siempre recepción directa, luego ADS-B y por último el relé (<%= link_to_page "traffic", label: "guía de tráfico" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Posiciones antiguas y objetivos mudos</th>
+          <td>Retirar rápido los objetivos perdidos y alertar solo con datos frescos</td>
+          <td>Elimina objetivos en vuelo tras 6 informes perdidos (6&nbsp;s) y dispara alertas solo con posiciones recibidas hace menos de 5&nbsp;s.</td>
+        </tr>
+        <tr>
+          <th scope="row">Energía, reflejos, enlaces y distracción</th>
+          <td>Pantalla legible al sol de bajo consumo, enlace local fiable y alerta mínima</td>
+          <td>Tinta electrónica legible al sol (~0,3&nbsp;W en BLE para Go + Bravo), BLE sin emparejamiento hasta para dos apps de navegación y alerta por cuadrante que devuelve la vista afuera.</td>
+        </tr>
+        <tr>
+          <th scope="row">Lo que ningún equipo resuelve solo</th>
+          <td>Combinar caminos ortogonales y mantener la vigilancia visual</td>
+          <td>Aeronaves sin equipo o apagadas, antenas apantalladas, crestas que cortan la línea de vista y tráfico solo móvil fuera del alcance de relés siguen exigiendo mirar fuera y una app de red en paralelo donde haya cobertura.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">En cabina</h2>
+  <h3>Comprueba las capas que controlas, combina caminos ortogonales y nunca vueles confiando en una pantalla vacía.</h3>
+  <p>Ninguna arquitectura elimina por sí sola el riesgo de colisión, y ningún sistema electrónico sustituye mirar fuera. Pensar el tráfico como una cadena convierte ese principio en hábitos concretos:</p>
+  <ul>
+    <li><strong>Combina radio directa con capa de red.</strong> La radio directa aire-aire ofrece actualizaciones locales bajo el segundo sin depender de tierra. Una app de red o un relé de aeródromo añade visión sobre protocolos incompatibles y detrás del relieve. Nuestro artículo <%= link_to_page "blog/network-or-radio", label: "red o radio" %> muestra cómo se complementan.</li>
+    <li><strong>Verifica las capas comunes antes de despegar.</strong> Confirma posición GNSS 3D, baterías y cables, dirección de la aeronave, filtro propio y alertas sonoras.</li>
+    <li><strong>Cuida los eslabones físicos silenciosos.</strong> Coloca las antenas lejos de carbono, metal y cargadores ruidosos, y revisa de vez en cuando tu alcance en registros de recepción en tierra. Si vuelas con teléfono, mantenlo a la sombra, alimentado y en primer plano sin ahorro de batería en la app de tráfico.</li>
+    <li><strong>Lee el silencio con realismo.</strong> Busca el indicador de conexión o edad de datos en cada pantalla. Cuando la pantalla esté vacía, asume que una aeronave sin equipo, una antena apantallada o un fallo silencioso en origen puede seguir en tu ángulo muerto, y sigue mirando fuera.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Fuentes</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (Decisión ED 2022/024/R, 1 de diciembre de 2025), C.5, G.1.16, G.3 y guía de receptores en tierra.
+      <span class="support">Máximo 500&nbsp;ms de edad al emitir, límite de 10&nbsp;s para posiciones retransmitidas, ranura ascendente de 200 a 450&nbsp;ms con hasta 10 objetivos por paquete y &ge;10&nbsp;km esperados en receptor óptimo en tierra.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, sección&nbsp;3.4, junio de 2024.
+      <span class="support">Antenas celulares inclinadas hacia abajo, recepción por lóbulos secundarios y límites de traspaso en vuelo, sin conexión estable garantizada desde 300&nbsp;m AGL y sobre 200&nbsp;km/h, y teléfonos que bloquean datos en segundo plano.</span>
+    </li>
+    <li>
+      <strong>EASA y EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, mayo de 2026.
+      <span class="support">Objetivo de 5&nbsp;s de edad de datos (95&nbsp;%) y 2,5&nbsp;s de latencia no compensada (95&nbsp;%), fuerte preferencia por aire-aire directo sin dependencia de tierra y estaciones en tierra como complemento local.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://ad.easa.europa.eu/blob/EASA_SIB_2022_02_R3.pdf/SIB_2022-02R3_1">Safety Information Bulletin SIB 2022-02R3</a>, julio de 2024.
+      <span class="support">Interferencia GNSS (pérdida de señal) y suplantación (posición falsa verosímil) en operaciones aéreas europeas.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, marzo de 2025, tabla&nbsp;4.
+      <span class="support">Límites en banda&nbsp;M (868,0 a 868,6&nbsp;MHz): 25&nbsp;mW p.r.a. y ciclo de trabajo &le;1&nbsp;% o acceso cortés al espectro.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Alrededor del 80&nbsp;% de éxito de transmisión hasta 5.000&nbsp;ft AGL (menos en montaña o zonas remotas), 2 a 3&nbsp;s de retraso en redes externas, 1&nbsp;s típico en integraciones nativas y retirada de tráfico mudo tras 45&nbsp;s con círculo de incertidumbre.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Descripción del fabricante sobre el apantallamiento de antena reduciendo el alcance de 10&nbsp;km a 2&nbsp;km mientras la pantalla parece normal.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/ground-to-air", label: "Tierra-aire" %>, <%= link_to_page "blog/network-or-radio", label: "Red o radio" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz y congestión" %>, <%= link_to_page "blog/altitude-references", label: "Referencias de altitud" %> y <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 y SIL=3" %>.
+      <span class="support">Artículos de fondo sobre relés de aeródromo, normas de 868&nbsp;MHz, referencias de altitud y las dos capas de tráfico en Europa.</span>
+    </li>
+  </ul>
+</section>

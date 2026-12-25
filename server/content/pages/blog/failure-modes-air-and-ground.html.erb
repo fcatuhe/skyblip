@@ -1,0 +1,502 @@
+---
+title: "When traffic fails: air-to-air vs ground-to-air"
+nav_title: Air-to-air vs ground-to-air
+description: "Every link between another aircraft and your screen can fail, often silently. How air-to-air and ground-to-air paths break, and how they cover each other."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: failure_chain
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 December 2026</p>
+  <h1>When traffic fails: air-to-air vs ground-to-air</h1>
+  <p class="lede">Electronic conspicuity is not a single box. It is a chain of layers running from another aircraft&rsquo;s position fix to your eyes. Any link in that chain can fail, and most failures on the other aircraft&rsquo;s side look identical to an empty sky. Comparing how direct air-to-air radio, radio relays and mobile-network apps break shows why neither architecture is sufficient on its own.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Three paths</h2>
+  <h3>Each path to your screen is a chain of layers.</h3>
+  <p>In light aviation, traffic reaches a cockpit along three distinct architectures. Each one puts a different number of links in series between the other aircraft and your display:</p>
+  <ul>
+    <li><strong>Direct air-to-air radio.</strong> The other aircraft measures its position and broadcasts it by radio (ADS-L, FLARM, FANET, 1090ES ADS-B or UAT). Your receiver hears that signal directly over line of sight and passes it to your screen. No ground infrastructure sits between the two aircraft.</li>
+    <li><strong>Ground-to-air by radio relay.</strong> The other aircraft transmits by radio, a ground receiver hears it and forwards the position over the internet to aggregation servers, and a ground station broadcasts the combined traffic back up by radio (such as an ADS-L uplink, ATOM or TIS-B).</li>
+    <li><strong>Ground-to-air by mobile network.</strong> A phone or cellular tracker sends the aircraft&rsquo;s position through a 4G or 5G mast, the mobile operator and the internet to central servers. Those servers merge feeds from apps and ground receivers, then send traffic back down through the internet, an operator and a mast to your phone.</li>
+  </ul>
+  <%= render "shared/failure_chain" %>
+  <p>The diagram separates two kinds of failure. A solid blue layer can often warn you when it breaks: your own GNSS receiver loses lock, your battery runs low, or your phone loses mobile signal. A dashed orange layer usually fails with no warning to you: the other aircraft&rsquo;s equipment, a ground station or a remote server. Blue only marks the typical case. Your own radio can still fail quietly behind a shadowed antenna, and a frozen screen looks active until you notice the clock has stopped.</p>
+</section>
+
+<section>
+  <h2 class="kicker">What they share</h2>
+  <h3>GNSS, power, the screen and the pilot sit on every path.</h3>
+  <p>Before comparing radio and mobile links, both architectures depend on the same endpoints inside the two cockpits. A failure in any shared layer blinds every traffic path that relies on it.</p>
+  <p>Position starts with GNSS. Under a metal roof or carbon canopy, an internal receiver can lose satellites or start slowly. In parts of Europe, EASA Safety Information Bulletin 2022-02R3 warns of two distinct threats: jamming, which blocks satellite signals and usually triggers a loss-of-fix warning, and spoofing, which feeds a counterfeit but plausible position with no obvious alert. Receiving multiple satellite networks at once (multi-constellation GNSS: GPS, Galileo, GLONASS, BeiDou) and checking jump plausibility reduce exposure to single-band jamming and spoofed fixes. Altitude introduces a quieter mismatch: comparing barometric pressure altitude against GNSS height shifts vertical separation by hundreds of feet whenever local QNH departs from 1013&nbsp;hPa, as our post on <%= link_to_page "blog/altitude-references", label: "altitude references" %> details.</p>
+  <p>Configuration and cockpit hardware add further failure modes. A wrong or duplicated address, a stealth flag, or a bad own-ship filter either paints a false ghost or hides real traffic. A dead battery, a loose USB cable or a dropped Bluetooth or Wi-Fi link to a tablet cuts off the display. Finally, glare, muted audio, high cockpit workload and treating an empty screen as proof of clear airspace are routine human failure modes.</p>
+  <p>In the tables below, cited figures are marked <strong>[C]</strong> and linked under Sources. The remaining likelihood bands reflect engineering judgement rather than fleet-wide measurements: <strong>routine</strong> (expect it on most flights), <strong>frequent</strong> (depends on place, height or attitude), <strong>occasional</strong> (appears under peak load or a fault) and <strong>rare</strong> (structural or regional).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Layer and failure mode</th>
+          <th scope="col">How it fails</th>
+          <th scope="col">Likelihood</th>
+          <th scope="col">What you see</th>
+          <th scope="col">Blast radius</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Equipage or power switch</th>
+          <td>Other aircraft carries no device, or left it off</td>
+          <td>Routine</td>
+          <td>Silent</td>
+          <td>One aircraft</td>
+        </tr>
+        <tr>
+          <th scope="row">GNSS sky view or cold start</th>
+          <td>Metal roof, carbon canopy or slow startup delays or drops the fix</td>
+          <td>Occasional</td>
+          <td>Yours: warning. Theirs: silent</td>
+          <td>One aircraft</td>
+        </tr>
+        <tr>
+          <th scope="row">Jammed GPS / GNSS</th>
+          <td>RF jamming blocks one or more satellite bands <strong>[C]</strong></td>
+          <td>Occasional; frequent in jammed regions</td>
+          <td>Yours: warning. Theirs: silent</td>
+          <td>Region</td>
+        </tr>
+        <tr>
+          <th scope="row">GNSS spoofing</th>
+          <td>Counterfeit signal or multipath produces a plausible wrong position <strong>[C]</strong></td>
+          <td>Rare; higher in regions EASA lists</td>
+          <td>Silent</td>
+          <td>Region</td>
+        </tr>
+        <tr>
+          <th scope="row">Altitude reference mismatch</th>
+          <td>Pressure altitude compared directly against GNSS height</td>
+          <td>Occasional</td>
+          <td>Silent</td>
+          <td>One pair</td>
+        </tr>
+        <tr>
+          <th scope="row">Address or own-ship filter</th>
+          <td>Wrong ICAO address, privacy flag, or bad filter hides traffic or creates a ghost</td>
+          <td>Occasional</td>
+          <td>Ghost visible; hidden traffic silent</td>
+          <td>One aircraft</td>
+        </tr>
+        <tr>
+          <th scope="row">Power or cockpit link</th>
+          <td>Flat battery, loose lead, dropped Bluetooth or Wi-Fi to tablet</td>
+          <td>Occasional</td>
+          <td>Yours: visible. Theirs: silent</td>
+          <td>One aircraft</td>
+        </tr>
+        <tr>
+          <th scope="row">Display and pilot attention</th>
+          <td>Glare, frozen app, muted audio, workload, trusting a blank screen</td>
+          <td>Routine to occasional</td>
+          <td>Dark screen visible; frozen screen or over-trust silent</td>
+          <td>One aircraft</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Direct air-to-air radio</h2>
+  <h3>Few layers, fast updates, but line of sight and a common language are mandatory.</h3>
+  <p>Direct air-to-air radio strips the chain down to two devices and the air between them. Nothing on the ground needs power, an internet connection or a server. Position updates arrive in well under a second: EASA&rsquo;s ADS-L 4 SRD-860 Issue&nbsp;2 (clause G.1.16) requires a transmitted position to be less than 500&nbsp;ms old at the moment it leaves the antenna, and reception plus display add only a small fraction of a second.</p>
+  <p>What fails in air-to-air is physical and linguistic. On the physical side, airframes absorb radio waves. Carbon-fibre structures, metal fuselages, engine blocks and passengers block signals in specific directions, and vertical whip antennas have nulls directly above and below. One avionics maker notes that a shadowed antenna can cut range from 10&nbsp;km to 2&nbsp;km while the cockpit display looks entirely normal. Terrain imposes a hard horizon: a mountain ridge blocks direct radio completely until both aircraft crest it. At close collision range in open air, two aircraft that can collide almost always have line of sight, but behind a ridge or hill the warning comes late.</p>
+  <p>Shared spectrum adds a second set of limits. On the European 868&nbsp;MHz band&nbsp;M, ETSI EN&nbsp;300&nbsp;220-2 caps transmitters at 25&nbsp;mW e.r.p. with a 1&nbsp;% duty cycle or polite spectrum access (Listen Before Talk). In a dense thermal or busy fly-in, overlapping transmissions collide or wait for a clear channel, as detailed in our post on <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz power and crowding" %>. On 1090&nbsp;MHz, dense traffic causes garbling. Because broadcasts repeat every second, random packet loss recovers quickly, but local interference from a noisy USB charger or nearby transmitter can desensitise a receiver continuously.</p>
+  <p>The most common air-to-air failure is not a broken radio at all. It is incompatibility. Different bands, protocols and encryption schemes cannot hear each other: FLARM, ADS-L, FANET, 1090ES ADS-B and Mode&nbsp;S without GPS form separate islands unless a receiver explicitly bridges them. Even on 1090&nbsp;MHz, certified avionics and air traffic control filter out uncertified <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 targets" %>. Outdated firmware or expired protocol versions fail just as silently.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Layer and failure mode</th>
+          <th scope="col">How it fails</th>
+          <th scope="col">Likelihood</th>
+          <th scope="col">What you see</th>
+          <th scope="col">Blast radius</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Incompatible system or band</th>
+          <td>Different frequency, protocol, encryption, or SIL=0 filtered out</td>
+          <td>Routine in mixed traffic</td>
+          <td>Silent and permanent</td>
+          <td>Whole fleets</td>
+        </tr>
+        <tr>
+          <th scope="row">Antenna shadowing</th>
+          <td>Carbon, metal, engine or body blocks one sector; 10&nbsp;km can drop to 2&nbsp;km <strong>[C]</strong></td>
+          <td>Frequent</td>
+          <td>Silent</td>
+          <td>One aircraft, by direction</td>
+        </tr>
+        <tr>
+          <th scope="row">Terrain or range limit</th>
+          <td>Ridge blocks line of sight, or distance exceeds radio link budget</td>
+          <td>Frequent in mountains; routine far out</td>
+          <td>Silent until late</td>
+          <td>One pair</td>
+        </tr>
+        <tr>
+          <th scope="row">Channel collisions and LBT</th>
+          <td>Packets overlap in dense gaggles, or polite access defers TX; band&nbsp;M 25&nbsp;mW, &le;1&nbsp;% or LBT <strong>[C]</strong></td>
+          <td>Occasional; higher in busy thermals</td>
+          <td>Silent for one update; usually recovered on the next</td>
+          <td>Local, shared</td>
+        </tr>
+        <tr>
+          <th scope="row">Cockpit or local RF noise</th>
+          <td>Nearby transmitter, strobe or DC converter desensitises the receiver</td>
+          <td>Occasional</td>
+          <td>Silent</td>
+          <td>One aircraft or local</td>
+        </tr>
+        <tr>
+          <th scope="row">Outdated firmware or receiver fault</th>
+          <td>Protocol drift, missed channel, bad track merge or TX/PA hardware fault</td>
+          <td>Occasional to rare</td>
+          <td>Dead box visible; partial loss or TX fault silent</td>
+          <td>One aircraft or model</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">See <a href="#skyblip-mitigations">how skyBlip mitigates these air-to-air risks</a> below.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Ground-to-air by mobile network</h2>
+  <h3>Wide reach across incompatible systems, over infrastructure built for the ground.</h3>
+  <p>A mobile-network traffic app solves air-to-air&rsquo;s biggest weakness: servers merge dozens of incompatible feeds (ADS-B, FLARM via ground receivers, ADS-L, FANET and app users) and see past terrain and beyond radio range. In exchange, it inserts seven or more serial layers between two aircraft, most of them outside aviation&rsquo;s control.</p>
+  <p>Failure starts on the phone itself. Modern mobile operating systems restrict background apps to save battery. EASA&rsquo;s June 2024 General Aviation Collision Risk study (D-3.1, section&nbsp;3.4) notes that some phones prohibit background data transmission altogether. On a summer glareshield, sun, bright screens and charging push phones into thermal throttling or shutdown, hitting many pilots flying the same hot afternoon.</p>
+  <p>The weakest link in the air is the cellular radio leg. Mobile base-station antennas are tilted downward to serve streets and buildings. An aircraft flies through side lobes and ground reflections, while seeing far more towers at once than a handset on the ground. That causes co-channel interference and rapid handover failures because cells visible from altitude are often not configured as neighbours. EASA&rsquo;s D-3.1 study concludes that no stable and reliable cellular connection is assured from 300&nbsp;m above ground and above 200&nbsp;km/h. Rural dead zones, valleys, mountains and stretches over water drop both aircraft simultaneously. One major traffic app reports around 80&nbsp;% transmission success up to 5,000&nbsp;ft AGL depending on coverage, and less in mountainous or remote areas.</p>
+  <p>Behind the mast sit the operator&rsquo;s backhaul and core network, border roaming handoffs, the public internet and central servers. On a flaky cellular link, TCP connections stall behind lost packets and TLS handshakes retry, freezing positions on screen until a timeout triggers. Above all, central servers introduce a global failure point: sunny weekend afternoons create simultaneous load spikes across every recreational fleet, while a broken partner feed silently removes an entire category of aircraft for every user at once. Subscription lapses, API changes or a provider shutting down affect every dependent cockpit together.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Layer and failure mode</th>
+          <th scope="col">How it fails</th>
+          <th scope="col">Likelihood</th>
+          <th scope="col">What you see</th>
+          <th scope="col">Blast radius</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Phone OS backgrounding</th>
+          <td>OS throttles or blocks background data transfer <strong>[C]</strong></td>
+          <td>Frequent, varies by phone</td>
+          <td>Theirs: silent. Yours: visible if checked</td>
+          <td>One aircraft</td>
+        </tr>
+        <tr>
+          <th scope="row">Phone overheating</th>
+          <td>Sun on glareshield, charging and bright screen trigger thermal shutdown</td>
+          <td>Occasional, seasonal</td>
+          <td>Often a warning</td>
+          <td>Correlated on hot days</td>
+        </tr>
+        <tr>
+          <th scope="row">Altitude cellular link and handover</th>
+          <td>Downtilted masts, side lobes, multi-cell interference, unconfigured handovers; no assured link above 300&nbsp;m / 200&nbsp;km/h <strong>[C]</strong></td>
+          <td>Frequent</td>
+          <td>Yours: timeout after delay. Theirs: silent</td>
+          <td>Local, shared by nearby aircraft</td>
+        </tr>
+        <tr>
+          <th scope="row">Dead zones and roaming</th>
+          <td>No masts in valleys, mountains or over sea; border network switches</td>
+          <td>Frequent by region; occasional at borders</td>
+          <td>Yours: visible. Theirs: silent</td>
+          <td>Local, shared</td>
+        </tr>
+        <tr>
+          <th scope="row">Operator or internet stall</th>
+          <td>Carrier outage, rural weekend congestion, packet loss, TCP/TLS stall</td>
+          <td>Occasional to rare</td>
+          <td>Outage visible; TCP stall silent while old blips remain</td>
+          <td>Local to national</td>
+        </tr>
+        <tr>
+          <th scope="row">Server overload or broken feed</th>
+          <td>Fine-weather traffic spike, partner feed drops, or bad deduplication</td>
+          <td>Occasional at peak</td>
+          <td>Broken feed or slow lag: silent. Full outage: visible</td>
+          <td>Every user together</td>
+        </tr>
+        <tr>
+          <th scope="row">Both aircraft on mobile</th>
+          <td>Their uplink and your downlink must both succeed</td>
+          <td>Routine</td>
+          <td>Their half: silent</td>
+          <td>One pair, correlated</td>
+        </tr>
+        <tr>
+          <th scope="row">Service continuity</th>
+          <td>Pricing change, expired plan, maintenance window or vendor exit</td>
+          <td>Rare</td>
+          <td>Usually announced</td>
+          <td>Every user</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Ground-to-air by radio relay</h2>
+  <h3>A ground station removes the phone from the cockpit, but adds local infrastructure and an age ceiling.</h3>
+  <p>Ground-station relays keep the internet link on the ground. A mast at an airfield or summit receives radio traffic (or pulls merged traffic from online networks) and broadcasts it back up over a dedicated RF uplink, such as ADS-L on 869.525&nbsp;MHz or TIS-B. Our article on <%= link_to_page "blog/ground-to-air", label: "ground-to-air traffic and airfield stations" %> describes how those relays operate around clubs.</p>
+  <p>Removing the cellular leg eliminates phone overheating, OS backgrounding and mobile dead zones in the cockpit, but substitutes a different set of failure modes. Coverage depends on ground receiver density and terrain: EASA&rsquo;s ADS-L ground receiver guidance cites an expected range of at least 10&nbsp;km for an optimal installation, and valleys or low altitudes fall out of view. Volunteer stations go offline from power cuts, failed SD cards, roof access delays or dropped club internet links, with no warning in the cockpit.</p>
+  <p>Relays also face strict timing and capacity rules. Under ADS-L Issue&nbsp;2 (clause G.3), a station must not relay any position older than 10&nbsp;seconds: when backhaul or an upstream server lags, traffic vanishes from the uplink rather than arriving dangerously stale. Because the uplink shares a 200 to 450&nbsp;ms slot each second (up to 10 targets per packet), a crowded airfield requires prioritising the nearest aircraft, silently omitting distant ones. Finally, a single mast covering a field is a local single point of failure, and only aircraft carrying a compatible uplink receiver benefit from it.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Layer and failure mode</th>
+          <th scope="col">How it fails</th>
+          <th scope="col">Likelihood</th>
+          <th scope="col">What you see</th>
+          <th scope="col">Blast radius</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">No ground receiver in range</th>
+          <td>Terrain mask or coverage gap; &ge;10&nbsp;km expected for optimal setup <strong>[C]</strong></td>
+          <td>Frequent outside covered areas</td>
+          <td>Silent</td>
+          <td>Local</td>
+        </tr>
+        <tr>
+          <th scope="row">Station offline or single mast</th>
+          <td>Power, ISP, hardware failure or maintenance at the sole local station</td>
+          <td>Occasional</td>
+          <td>Silent unless receiver shows station status</td>
+          <td>Everyone around the field</td>
+        </tr>
+        <tr>
+          <th scope="row">Backhaul lag and 10&nbsp;s age cap</th>
+          <td>Slow internet or server makes positions exceed the 10&nbsp;s ADS-L limit, so they are dropped <strong>[C]</strong></td>
+          <td>Occasional</td>
+          <td>Silent: target disappears</td>
+          <td>Local to every user</td>
+        </tr>
+        <tr>
+          <th scope="row">Uplink slot saturation</th>
+          <td>200 to 450&nbsp;ms slot per second, 10 targets per packet; busy traffic requires dropping distant aircraft <strong>[C]</strong></td>
+          <td>Rare today; peak-load risk</td>
+          <td>Silent for omitted targets</td>
+          <td>Everyone near the station</td>
+        </tr>
+        <tr>
+          <th scope="row">Downlink masked or incompatible</th>
+          <td>Low altitude, terrain, airframe shadowing, or receiver lacks uplink decoding</td>
+          <td>Frequent low down; routine in mixed fleets</td>
+          <td>Silent</td>
+          <td>One aircraft or fleet</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Delay, silence and correlation</h2>
+  <h3>The real hazard is rarely a red alarm: it is silent loss, stale positions and correlated failure.</h3>
+  <p>Not every failure switches a screen off. Three cross-cutting properties determine how dangerous a failure mode is in flight.</p>
+  <p><strong>Latency turns directly into position error.</strong> Two light aircraft converging head-on at 100&nbsp;kt each close at about 103&nbsp;m every second. On a healthy direct radio link, a position sent within 500&nbsp;ms of the GNSS fix reaches your screen with well under a second of total age. Native mobile integrations typically update every second when cellular coverage holds, while external ground-receiver feeds take 2 to 3&nbsp;seconds, and delayed relays can approach 10&nbsp;seconds before ADS-L drops them. Mobile apps handle silence differently: SafeSky&rsquo;s playbook notes that it draws a growing uncertainty circle and removes a silent target after 45&nbsp;seconds. Extrapolation reduces error in straight cruise, but fails in turns such as thermals or airfield circuits.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Position age</th>
+          <th scope="col">Closing distance (two aircraft at 100&nbsp;kt head-on)</th>
+          <th scope="col">Typical context</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">0.5&nbsp;s</th>
+          <td>51&nbsp;m</td>
+          <td>ADS-L max fix age at transmission (G.1.16) <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">2&nbsp;s</th>
+          <td>206&nbsp;m</td>
+          <td>Healthy external ground-receiver feed <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">3&nbsp;s</th>
+          <td>309&nbsp;m</td>
+          <td>Upper end of normal external feed delay <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">10&nbsp;s</th>
+          <td>1,029&nbsp;m</td>
+          <td>ADS-L ground uplink maximum age before drop (G.3) <strong>[C]</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>In fairness to ground-to-air systems, the May 2026 EASA and EUROCONTROL Electronic Conspicuity Air-to-Air Use Case sets a target of 5&nbsp;seconds for data age (95&nbsp;%) and 2.5&nbsp;seconds for uncompensated latency (95&nbsp;%). A healthy 2 to 3&nbsp;second ground path still tells you which sector of the sky to scan. Even so, the same joint publication records a strong preference for direct air-to-air links without ground dependency, treating ground stations as a local complement.</p>
+  <p><strong>Detectability is asymmetric.</strong> You can often tell when your own half breaks: a GNSS warning, a dead battery, a disconnected cellular icon. You can almost never tell when the other half breaks: their power switch, their shadowed antenna, their backgrounded phone, their dead zone, a stalled ground station or a broken partner feed. Every one of those failures leaves your screen clear.</p>
+  <p><strong>Correlation magnifies risk.</strong> A broken wire in one cockpit blinds one aircraft. A cellular dead zone in a valley blinds every network-only aircraft flying through that pass at the same time. A server overload on the first warm Saturday of spring blinds every connected user at the exact hour when traffic density peaks.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Series and parallel reliability</h2>
+  <h3>Links in series multiply risk. Independent paths in parallel cut it sharply, up to the shared ceiling.</h3>
+  <p>Reliability engineering reduces this architecture comparison to two simple rules. When components sit in <strong>series</strong>, every link must work, so their availabilities multiply: <code>R = R1 &times; R2 &times; &hellip; &times; Rn</code>. Adding links can only lower the total. When two network-only aircraft rely on mobile links, the signal must clear both legs plus the servers: <code>p &times; p &times; R<sub>servers</sub></code>. If each link worked 80&nbsp;% of the time independently and servers never failed, two aircraft would see each other only 64&nbsp;% of the time.</p>
+  <p>Real flights add an important twist to <code>p&sup2;</code>: two aircraft close enough to collide share the same terrain and nearby masts. Their cellular links are partially correlated, so the true figure sits between <code>p&sup2;</code> and <code>p</code>. Correlation helps slightly when both aircraft are over a city, and hurts catastrophically when both fly into the same dead valley.</p>
+  <p>When two <strong>independent</strong> paths run in <strong>parallel</strong>, traffic is lost only when both fail at once: <code>R<sub>parallel</sub> = 1 &minus; (1 &minus; R<sub>air</sub>)(1 &minus; R<sub>ground</sub>)</code>. Taking the same illustrative numbers (80&nbsp;% on direct radio and 64&nbsp;% on the two-leg mobile chain), running both side by side raises delivery to 92.8&nbsp;%, or about 93&nbsp;%.</p>
+  <%= render "shared/parallel_paths" %>
+  <p>Two structural limits apply to that parallel gain:</p>
+  <ul>
+    <li><strong>Shared layers cap the ceiling.</strong> Every layer common to both paths sits outside the parallel block: <code>R<sub>total</sub> = R<sub>shared</sub> &times; [1 &minus; (1 &minus; R<sub>air</sub>)(1 &minus; R<sub>ground</sub>)]</code>. If GNSS, power, display and pilot attention reach 95&nbsp;% combined, a 93&nbsp;% dual-path transport still tops out at 88&nbsp;%.</li>
+    <li><strong>Only orthogonal paths are truly independent.</strong> A radio relay is not independent of direct air-to-air radio, because both depend on the other aircraft&rsquo;s radio transmitter. If that transmitter is off, broken or incompatible, neither direct radio nor a radio relay sees it. Direct air-to-air radio paired with a mobile-network path is the more independent combination, because their dominant failures are opposite: radio survives dead zones, valleys and server outages, while the network bridges protocol silos, airframe shadows and terrain ridges.</li>
+  </ul>
+  <p>Notice too what repetition fixes and what it cannot fix. Sending one packet per second recovers quickly from a random radio collision or transient cellular packet drop. Repetition does nothing against a mountain ridge, an incompatible protocol, a cellular dead zone or a backgrounded app.</p>
+</section>
+
+<section id="skyblip-mitigations" class="band--tint">
+  <h2 class="kicker">In practice &middot; skyBlip</h2>
+  <h3>How skyBlip mitigates these risks, and what remains outside any box.</h3>
+  <p>To make this analysis concrete, the table below maps each failure layer to its general mitigation and to what skyBlip Go, Tango and skyPost do in firmware and hardware, alongside the limits no standalone device can remove.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Risk layer</th>
+          <th scope="col">General mitigation</th>
+          <th scope="col">What skyBlip does</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Jammed GPS / GNSS</th>
+          <td>Receive multiple satellite networks (multi-constellation, multi-band), warn clearly on fix loss, keep receiving traffic</td>
+          <td>Go tracks GPS, BeiDou, GLONASS and QZSS (L76K); Bravo adds Galileo and L1/L5 (AG3335). Explicit <code>GPS OFF</code>, <code>MOVE OUT</code>, <code>FINDS FIX</code> and <code>NO TX / PPS</code> alerts; internal clock holdover keeps traffic reception running for 33&nbsp;min (<%= link_to_page "gps", label: "GPS guide" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">GNSS spoofing or wandering cold fix</th>
+          <td>Reject implausible position jumps and let fixes settle before broadcasting</td>
+          <td>Go validates each sentence, rejects fixes outside plausible reach of the previous position, and waits for three consecutive predictions within 12&nbsp;m before transmitting.</td>
+        </tr>
+        <tr>
+          <th scope="row">Altitude reference mismatch</th>
+          <td>Compare geometric height against geometric, pressure altitude against pressure</td>
+          <td>Compares HAE against HAE first (ADS-L, FLARM, ADS-B with geometric delta), then 1013&nbsp;hPa against its onboard barometer as fallback. Never mixes the two.</td>
+        </tr>
+        <tr>
+          <th scope="row">Wrong address or self-ghost</th>
+          <td>Configure the aircraft&rsquo;s real ICAO address and filter out own identities</td>
+          <td>Filters its own radio ID, aircraft ICAO address (detected on the ground by Bravo) and FLARM ID so own transmissions or relays never appear as traffic.</td>
+        </tr>
+        <tr>
+          <th scope="row">Protocol and band silos</th>
+          <td>Multi-protocol and dual-band reception on common standards</td>
+          <td>Go transmits ADS-L and receives ADS-L and FLARM on both 868.2 and 868.4&nbsp;MHz; paired with Bravo (Tango) it adds 1090&nbsp;MHz ADS-B (SIL=3 and SIL=0) and Mode&nbsp;S altitude bands.</td>
+        </tr>
+        <tr>
+          <th scope="row">868&nbsp;MHz collisions and duty cycle</th>
+          <td>Randomised slots, Listen Before Talk, dual-channel alternation and airtime budget</td>
+          <td>Per-second randomised timing, 200&nbsp;&mu;s LBT, alternating 868.2 / 868.4&nbsp;MHz channels and firmware-enforced ~0.6&nbsp;% airborne duty cycle (<%= link_to_page "radio", label: "radio guide" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Mobile dead zones, server outages and latency</th>
+          <td>Direct air-to-air radio without ground dependency; ground relay as backup only</td>
+          <td>Direct radio under 1&nbsp;s with no mobile network, server or subscription. When a ground station (such as skyPost on 869.525&nbsp;MHz) is heard, Go prefers direct reception first, then ADS-B, then the relay (<%= link_to_page "traffic", label: "traffic guide" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Stale positions and silent targets</th>
+          <td>Drop missed targets quickly and alert only on fresh data</td>
+          <td>Drops airborne targets after 6 missed reports (6&nbsp;s) and triggers alerts only on positions received less than 5&nbsp;s ago.</td>
+        </tr>
+        <tr>
+          <th scope="row">Power, glare, cockpit links and distraction</th>
+          <td>Low-power sunlight-readable screen, reliable local link, minimal alert</td>
+          <td>Sunlight-readable e-paper (~0.3&nbsp;W on BLE for Go + Bravo), pairing-free BLE for up to two navigation apps, and a quadrant-only alert that sends your eyes back outside.</td>
+        </tr>
+        <tr>
+          <th scope="row">What no box solves alone</th>
+          <td>Combine orthogonal paths and maintain visual lookout</td>
+          <td>Unequipped aircraft, units left off, shadowed antennas, mountain ridges blocking line of sight, and mobile-only traffic outside ground-station range still require lookout and a parallel network app where coverage exists.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">In the cockpit</h2>
+  <h3>Check the layers you control, combine orthogonal paths, and never fly on a blank screen.</h3>
+  <p>No architecture removes mid-air collision risk on its own, and no electronic system replaces looking outside. Treating traffic awareness as a chain of layers turns that fact into concrete habits:</p>
+  <ul>
+    <li><strong>Pair direct radio with a network layer.</strong> Direct air-to-air radio gives sub-second local updates with no ground dependency. A network app or airfield relay adds wider awareness across incompatible protocols and beyond terrain. Our post on <%= link_to_page "blog/network-or-radio", label: "network or radio" %> covers how the two complement each other in practice.</li>
+    <li><strong>Verify your shared layers before takeoff.</strong> Confirm a 3D GNSS fix, check battery levels and cables, verify your aircraft address and own-ship filter, and test audio alerts.</li>
+    <li><strong>Check the quiet physical links.</strong> Place radio antennas away from carbon, metal and noisy power converters, and run an occasional range check from ground reception logs. If you fly with a phone, keep it shaded, powered and in the foreground with battery optimisation disabled for the traffic app.</li>
+    <li><strong>Read the silence honestly.</strong> Look for a data-age or connection indicator on every display. Whenever a screen is empty, assume an unequipped aircraft, a shadowed antenna or a silent upstream failure may still be in your blind spot, and keep scanning the sky.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 December 2025), C.5, G.1.16, G.3 and ground receiver guidance.
+      <span class="support">Maximum 500&nbsp;ms fix age at transmission, 10&nbsp;s maximum age for relayed positions, 200 to 450&nbsp;ms uplink slot with up to 10 targets per packet, and &ge;10&nbsp;km expected range for an optimal ground receiver.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, section&nbsp;3.4, June 2024.
+      <span class="support">Downtilted cellular antennas, airborne side-lobe reception and handover limits, no assured stable connection from 300&nbsp;m AGL and above 200&nbsp;km/h, and phones prohibiting background app data transmission.</span>
+    </li>
+    <li>
+      <strong>EASA and EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, May 2026.
+      <span class="support">Target 5&nbsp;s data age (95&nbsp;%) and 2.5&nbsp;s uncompensated latency (95&nbsp;%), strong preference for direct air-to-air without ground dependency, and ground stations as a local complement.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://ad.easa.europa.eu/blob/EASA_SIB_2022_02_R3.pdf/SIB_2022-02R3_1">Safety Information Bulletin SIB 2022-02R3</a>, July 2024.
+      <span class="support">GNSS jamming (signal outage) and spoofing (counterfeit plausible position) affecting European flight operations.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, March 2025, Table&nbsp;4.
+      <span class="support">Band&nbsp;M (868.0 to 868.6&nbsp;MHz) limits: 25&nbsp;mW e.r.p. and &le;1&nbsp;% duty cycle or polite spectrum access.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Around 80&nbsp;% transmission success up to 5,000&nbsp;ft AGL (less in mountainous or remote areas), 2 to 3&nbsp;s delay for external networks, 1&nbsp;s typical native updates, and silent traffic removed after 45&nbsp;s with an uncertainty circle.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Vendor account of airframe antenna shadowing reducing range from 10&nbsp;km to 2&nbsp;km while the cockpit display looks normal.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/ground-to-air", label: "Ground-to-air" %>, <%= link_to_page "blog/network-or-radio", label: "Network or radio" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz power and crowding" %>, <%= link_to_page "blog/altitude-references", label: "Altitude references" %> and <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 and SIL=3" %>.
+      <span class="support">Background articles on airfield relays, 868&nbsp;MHz spectrum rules, altitude datums and Europe&rsquo;s two traffic layers.</span>
+    </li>
+  </ul>
+</section>

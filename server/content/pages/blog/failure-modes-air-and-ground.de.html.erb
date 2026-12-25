@@ -1,0 +1,503 @@
+---
+title: "Verkehrsausfälle: Luft-Luft vs. Boden-Luft"
+nav_title: Ausfallarten
+slug: blog/ausfallarten-luft-luft-boden-luft
+description: "Jedes Glied zwischen fremdem Luftfahrzeug und Bildschirm kann still ausfallen. Wie Funk- und Netzwege brechen und wie sie einander absichern."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: failure_chain
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25. Dezember 2026</p>
+  <h1>Verkehrsausfälle: Luft-Luft vs. Boden-Luft</h1>
+  <p class="lede">Elektronische Sichtbarkeit ist kein einzelnes Kästchen. Sie ist eine Kette aus Schichten von der Positionsmessung eines anderen Luftfahrzeugs bis zu Ihren Augen. Jedes Glied dieser Kette kann ausfallen, und die meisten Ausfälle auf der anderen Seite sehen genauso aus wie ein leerer Himmel. Der Vergleich zwischen direktem Luft-Luft-Funk, Funkrelais und Mobilfunk-Apps zeigt, warum keine Architektur allein ausreicht.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Drei Wege</h2>
+  <h3>Jeder Weg auf Ihren Bildschirm ist eine Kette aus Schichten.</h3>
+  <p>In der allgemeinen Luftfahrt gelangt Verkehr über drei unterschiedliche Architekturen ins Cockpit. Jede schaltet unterschiedlich viele Glieder in Reihe zwischen das andere Luftfahrzeug und Ihre Anzeige:</p>
+  <ul>
+    <li><strong>Direkter Luft-Luft-Funk.</strong> Das andere Luftfahrzeug bestimmt seine Position und sendet sie per Funk (ADS-L, FLARM, FANET, 1090ES ADS-B oder UAT). Ihr Empfänger hört das Signal direkt auf Sichtlinie und zeigt es an. Zwischen beiden Luftfahrzeugen liegt keine Bodeninfrastruktur.</li>
+    <li><strong>Boden-Luft über Funkrelais.</strong> Das andere Luftfahrzeug sendet per Funk, ein Bodenempfänger hört es und leitet die Position über das Internet an zentrale Server weiter, und eine Bodenstation sendet den gesammelten Verkehr per Funk wieder hoch (etwa über ADS-L-Uplink, ATOM oder TIS-B).</li>
+    <li><strong>Boden-Luft über das Mobilfunknetz.</strong> Ein Telefon oder Mobilfunk-Tracker sendet die Position über einen 4G- oder 5G-Mast, den Netzbetreiber und das Internet an zentrale Server. Diese führen Daten aus Apps und Bodenempfängern zusammen und senden den Verkehr über Internet, Betreiber und Mast an Ihr Telefon zurück.</li>
+  </ul>
+  <%= render "shared/failure_chain" %>
+  <p>Die Grafik trennt zwei Ausfallarten. Eine durchgezogene blaue Schicht kann Sie beim Ausfall oft warnen: Ihr eigener GNSS-Empfänger verliert den Fix, Ihr Akku wird leer oder Ihr Telefon verliert das Netz. Eine gestrichelte orange Schicht fällt fast immer ohne Warnung aus: das Gerät im anderen Luftfahrzeug, eine Bodenstation oder ein Server. Blau markiert nur den Normalfall. Auch Ihr eigener Funk kann hinter einer abgeschatteten Antenne still ausfallen, und eine eingefrorene App wirkt aktiv, bis man bemerkt, dass die Zeit stehen bleibt.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Gemeinsame Schichten</h2>
+  <h3>GNSS, Strom, Bildschirm und Pilot liegen auf jedem Weg.</h3>
+  <p>Noch vor dem Vergleich von Funk und Mobilfunk hängen alle Architekturen an denselben Endpunkten in beiden Cockpits. Fällt eine gemeinsame Schicht aus, erblindet jeder Verkehrsweg, der darauf beruht.</p>
+  <p>Am Anfang steht GNSS. Unter einem Metalldach oder einer Karbonhaube verliert ein interner Empfänger Satelliten oder braucht lange für den Fix. Für Teile Europas warnt das EASA Safety Information Bulletin 2022-02R3 vor zwei Bedrohungen: Störung (<em>Jamming</em>), die Satellitensignale blockiert und meist eine Warnung auslöst, und Täuschung (<em>Spoofing</em>), die eine gefälschte, aber plausible Position ohne klare Warnung liefert. Der gleichzeitige Empfang mehrerer Satellitennetze (Multi-Konstellation: GPS, Galileo, GLONASS, BeiDou) sowie Plausibilitätsprüfungen verringern die Anfälligkeit gegen Einzelband-Störungen und gefälschte Fixes. Bei der Höhe droht ein leiser Fehler: Wer barometrische Druckhöhe direkt mit GNSS-Höhe vergleicht, verschiebt den Höhenabstand um hunderte Fuß, sobald der QNH von 1013&nbsp;hPa abweicht, wie unser Beitrag über <%= link_to_page "blog/altitude-references", label: "Höhenbezüge" %> zeigt.</p>
+  <p>Konfiguration und Cockpit-Hardware fügen weitere Fehler hinzu. Eine falsche oder doppelte ICAO-Adresse, ein Verbergungs-Flag oder ein falscher Eigenfilter erzeugt entweder ein Geistziel oder blendet echten Verkehr aus. Ein leerer Akku, ein lockeres USB-Kabel oder eine abgerissene Bluetooth- oder WLAN-Verbindung zum Tablet trennt die Anzeige. Schließlich sind Sonnenreflexe, stumm geschalteter Ton, hohe Arbeitslast und das Vertrauen auf einen leeren Bildschirm alltägliche menschliche Ausfallarten.</p>
+  <p>In den folgenden Tabellen sind belegte Angaben mit <strong>[C]</strong> markiert und unter Quellen verlinkt. Die übrigen Häufigkeitsstufen sind technische Einschätzungen und keine Flottenmessungen: <strong>alltäglich</strong> (auf den meisten Flügen zu erwarten), <strong>häufig</strong> (abhängig von Ort, Höhe oder Fluglage), <strong>gelegentlich</strong> (bei Spitzenlast oder Defekt) und <strong>selten</strong> (strukturell oder regional).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Schicht und Ausfallart</th>
+          <th scope="col">Mechanismus</th>
+          <th scope="col">Häufigkeit</th>
+          <th scope="col">Was Sie sehen</th>
+          <th scope="col">Reichweite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Ausrüstung oder Schalter</th>
+          <td>Anderes Luftfahrzeug hat kein Gerät oder hat es ausgeschaltet</td>
+          <td>Alltäglich</td>
+          <td>Still</td>
+          <td>Ein Luftfahrzeug</td>
+        </tr>
+        <tr>
+          <th scope="row">Verdeckter Himmel oder Kaltstart</th>
+          <td>Metalldach, Karbonhaube oder Kaltstart verzögert oder trennt den GNSS-Fix</td>
+          <td>Gelegentlich</td>
+          <td>Bei Ihnen: Warnung. Dort: still</td>
+          <td>Ein Luftfahrzeug</td>
+        </tr>
+        <tr>
+          <th scope="row">Gestörtes GPS / GNSS (Jamming)</th>
+          <td>HF-Störung blockiert ein oder mehrere Satellitenbänder <strong>[C]</strong></td>
+          <td>Gelegentlich; häufig in gestörten Regionen</td>
+          <td>Bei Ihnen: Warnung. Dort: still</td>
+          <td>Region</td>
+        </tr>
+        <tr>
+          <th scope="row">GNSS-Täuschung (Spoofing)</th>
+          <td>Gefälschtes Signal oder Mehrwegeempfang liefert plausible falsche Position <strong>[C]</strong></td>
+          <td>Selten; häufiger in EASA-Risikoregionen</td>
+          <td>Still</td>
+          <td>Region</td>
+        </tr>
+        <tr>
+          <th scope="row">Höhenbezug verwechselt</th>
+          <td>Druckhöhe direkt mit GNSS-Höhe verglichen</td>
+          <td>Gelegentlich</td>
+          <td>Still</td>
+          <td>Ein Paar</td>
+        </tr>
+        <tr>
+          <th scope="row">Adresse oder Eigenfilter</th>
+          <td>Falsche ICAO-Adresse, Datenschutz-Flag oder Filter blendet Verkehr aus oder zeigt Geistziel</td>
+          <td>Gelegentlich</td>
+          <td>Geistziel sichtbar; ausgeblendeter Verkehr still</td>
+          <td>Ein Luftfahrzeug</td>
+        </tr>
+        <tr>
+          <th scope="row">Strom oder Cockpit-Link</th>
+          <td>Leerer Akku, loses Kabel, getrennte Bluetooth- oder WLAN-Verbindung</td>
+          <td>Gelegentlich</td>
+          <td>Bei Ihnen: sichtbar. Dort: still</td>
+          <td>Ein Luftfahrzeug</td>
+        </tr>
+        <tr>
+          <th scope="row">Anzeige und Aufmerksamkeit</th>
+          <td>Blendung, eingefrorene App, Ton aus, Arbeitslast, Vertrauen auf leeren Schirm</td>
+          <td>Alltäglich bis gelegentlich</td>
+          <td>Dunkler Schirm sichtbar; eingefroren oder blindes Vertrauen still</td>
+          <td>Ein Luftfahrzeug</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Direkter Luft-Luft-Funk</h2>
+  <h3>Wenige Schichten und schnelle Updates, aber Sichtlinie und gemeinsame Sprache sind Pflicht.</h3>
+  <p>Direkter Luft-Luft-Funk verkürzt die Kette auf zwei Geräte und die Luft dazwischen. Am Boden braucht nichts Strom, Internet oder Server. Positionsdaten treffen deutlich unter einer Sekunde ein: EASA ADS-L 4 SRD-860 Issue&nbsp;2 (Klausel G.1.16) begrenzt das Alter der Position beim Senden auf höchstens 500&nbsp;ms, und Empfang samt Anzeige fügen nur einen kleinen Sekundenbruchteil hinzu.</p>
+  <p>Die Schwächen von Luft-Luft sind physikalisch und sprachlich. Physisch schirmen Zellen Funkwellen ab. Karbonrümpfe, Metallhaut, Motorblöcke und Insassen dämpfen bestimmte Sektoren, und senkrechte Stabantennen haben Minima direkt über und unter dem Flugzeug. Ein Avionikhersteller beschreibt, wie eine abgeschattete Antenne die Reichweite von 10&nbsp;km auf 2&nbsp;km drückt, während die Anzeige im Cockpit völlig normal wirkt. Gelände zieht eine harte Grenze: Ein Bergkamm sperrt den Direktfunk vollständig, bis beide Luftfahrzeuge ihn überfliegen. Im freien Luftraum auf Kollisionsdistanz besteht fast immer Sichtlinie, aber hinter einem Grat kommt die Warnung spät.</p>
+  <p>Geteiltes Spektrum setzt weitere Grenzen. Im europäischen Band&nbsp;M bei 868&nbsp;MHz begrenzt ETSI EN&nbsp;300&nbsp;220-2 Sender auf 25&nbsp;mW e.r.p. sowie höchstens 1&nbsp;% Tastgrad oder höflichen Kanalzugriff (Listen Before Talk). In einem vollen Bart oder bei einem Flugtag kollidieren Pakete oder warten auf einen freien Kanal, wie unser Beitrag zu <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz, Leistung und Belegung" %> zeigt. Auf 1090&nbsp;MHz führt dichter Verkehr zu Überlagerungen. Da jede Sekunde neu gesendet wird, heilt zufälliger Paketverlust rasch, aber dauerhafte Störer wie ein billiger USB-Lader oder ein naher Sender drücken die Empfindlichkeit dauerhaft.</p>
+  <p>Die häufigste Luft-Luft-Lücke ist kein Defekt, sondern Inkompatibilität. Verschiedene Bänder, Protokolle und Verschlüsselungen hören einander nicht: FLARM, ADS-L, FANET, 1090ES ADS-B und Mode&nbsp;S ohne GPS bilden Inseln, solange kein Empfänger sie verbindet. Selbst auf 1090&nbsp;MHz filtern zertifizierte Avionik und Flugsicherung unzertifizierte <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0-Ziele" %> aus. Veraltete Firmware fällt ebenso lautlos aus.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Schicht und Ausfallart</th>
+          <th scope="col">Mechanismus</th>
+          <th scope="col">Häufigkeit</th>
+          <th scope="col">Was Sie sehen</th>
+          <th scope="col">Reichweite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Inkompatibles System oder Band</th>
+          <td>Andere Frequenz, Protokoll, Verschlüsselung oder SIL=0 gefiltert</td>
+          <td>Alltäglich im Mischverkehr</td>
+          <td>Still und dauerhaft</td>
+          <td>Ganze Flotten</td>
+        </tr>
+        <tr>
+          <th scope="row">Antennenabschattung</th>
+          <td>Karbon, Metall, Motor oder Körper blockiert einen Sektor; 10&nbsp;km fallen auf 2&nbsp;km <strong>[C]</strong></td>
+          <td>Häufig</td>
+          <td>Still</td>
+          <td>Ein Luftfahrzeug, richtungsabhängig</td>
+        </tr>
+        <tr>
+          <th scope="row">Gelände oder Reichweite</th>
+          <td>Bergkamm sperrt Sichtlinie oder Entfernung übersteigt Funkreichweite</td>
+          <td>Häufig im Gebirge; alltäglich auf Distanz</td>
+          <td>Still bis spät</td>
+          <td>Ein Paar</td>
+        </tr>
+        <tr>
+          <th scope="row">Kollisionen und LBT</th>
+          <td>Pakete überlappen im Pulk oder LBT verzögert; Band&nbsp;M 25&nbsp;mW, &le;1&nbsp;% oder LBT <strong>[C]</strong></td>
+          <td>Gelegentlich; höher in vollen Bärten</td>
+          <td>Still für einen Takt, meist beim nächsten behoben</td>
+          <td>Lokal, geteilt</td>
+        </tr>
+        <tr>
+          <th scope="row">HF-Störungen im Cockpit</th>
+          <td>Naher Sender, Strobe oder DC-Wandler betäubt den Empfänger</td>
+          <td>Gelegentlich</td>
+          <td>Still</td>
+          <td>Ein Luftfahrzeug oder lokal</td>
+        </tr>
+        <tr>
+          <th scope="row">Alte Firmware oder Funkdefekt</th>
+          <td>Protokolldrift, verpasster Kanal, fehlerhafte Fusion oder TX/PA-Defekt</td>
+          <td>Gelegentlich bis selten</td>
+          <td>Totes Gerät sichtbar; Teilverlust oder TX-Defekt still</td>
+          <td>Ein Luftfahrzeug oder Modell</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Siehe unten, <a href="#skyblip-mitigations">wie skyBlip diesen Luft-Luft-Risiken begegnet</a>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Boden-Luft über Mobilfunknetz</h2>
+  <h3>Große Reichweite über Systemgrenzen hinweg, auf Infrastruktur für den Boden.</h3>
+  <p>Eine Mobilfunk-Verkehrsapp löst die größte Schwäche des Direktfunks: Server vereinen dutzende inkompatible Quellen (ADS-B, FLARM über Bodenstationen, ADS-L, FANET und App-Nutzer) und blicken hinter Berge und über Funkreichweiten hinaus. Dafür liegen sieben oder mehr serielle Schichten zwischen zwei Luftfahrzeugen, die meisten außerhalb der Luftfahrt.</p>
+  <p>Probleme beginnen im Telefon. Moderne Betriebssysteme drosseln Hintergrund-Apps zum Stromsparen. Die EASA-Studie zum Kollisionsrisiko in der allgemeinen Luftfahrt vom Juni 2024 (D-3.1, Abschnitt&nbsp;3.4) vermerkt, dass manche Telefone Datenübertragung im Hintergrund ganz verbieten. Auf der Cockpit-Blende im Sommer führen Sonne, helles Display und Laden zu thermischer Drosselung oder Abschaltung, oft bei vielen Piloten am selben heißen Nachmittag.</p>
+  <p>Das schwächste Glied in der Luft ist die Mobilfunkstrecke. Antennen an 4G- und 5G-Masten sind nach unten geneigt, um Straßen und Häuser zu versorgen. In der Luft nutzt das Telefon Nebenkeulen und Reflexionen und sieht zugleich viel mehr Zellen als am Boden. Das führt zu Gleichkanalstörungen und abgebrochenen Zellwechseln (<em>Handover</em>), weil aus der Luft sichtbare Zellen oft nicht als Nachbarn konfiguriert sind. Die EASA-Studie D-3.1 hält fest, dass ab 300&nbsp;m über Grund und über 200&nbsp;km/h keine stabile und zuverlässige Mobilfunkverbindung zugesichert ist. Funklöcher über Land, in Tälern, im Gebirge und über Wasser treffen beide Luftfahrzeuge gleichzeitig. Eine große Verkehrsapp nennt rund 80&nbsp;% Übertragungserfolg bis 5.000&nbsp;ft über Grund je nach Netzabdeckung und weniger im Gebirge oder in abgelegenen Gebieten.</p>
+  <p>Hinter dem Mast folgen Betreibernetz, Grenz-Roaming, Internet und zentrale Server. Auf wackligem Mobilfunk blockiert TCP neue Daten hinter verlorenen Paketen und TLS-Neuverbindungen frieren Positionen bis zum Timeout ein. Zentrale Server schaffen zudem einen globalen Engpass: Schöne Samstagnachmittage erzeugen zeitgleiche Lastspitzen aller Freizeitflotten, während ein ausgefallener Partner-Feed lautlos eine ganze Flugzeugkategorie für alle Nutzer entfernt. Abo-Ablauf, API-Änderungen oder eine Einstellung des Dienstes treffen alle abhängigen Cockpits zusammen.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Schicht und Ausfallart</th>
+          <th scope="col">Mechanismus</th>
+          <th scope="col">Häufigkeit</th>
+          <th scope="col">Was Sie sehen</th>
+          <th scope="col">Reichweite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Hintergrund-Sperre im OS</th>
+          <td>Telefon drosselt oder sperrt Hintergrunddaten <strong>[C]</strong></td>
+          <td>Häufig, geräteabhängig</td>
+          <td>Dort: still. Bei Ihnen: sichtbar bei Prüfung</td>
+          <td>Ein Luftfahrzeug</td>
+        </tr>
+        <tr>
+          <th scope="row">Telefon überhitzt</th>
+          <td>Sonne auf der Blende, Laden und helles Display lösen Abschaltung aus</td>
+          <td>Gelegentlich, saisonal</td>
+          <td>Oft eine Warnung</td>
+          <td>Korreliert an heißen Tagen</td>
+        </tr>
+        <tr>
+          <th scope="row">Mobilfunk und Handover in Höhe</th>
+          <td>Abwärts geneigte Masten, Nebenkeulen, Zellstörungen, fehlende Nachbarn; ab 300&nbsp;m / 200&nbsp;km/h kein sicherer Link <strong>[C]</strong></td>
+          <td>Häufig</td>
+          <td>Bei Ihnen: Timeout nach Verzug. Dort: still</td>
+          <td>Lokal, gemeinsam für nahe Flugzeuge</td>
+        </tr>
+        <tr>
+          <th scope="row">Funklöcher und Roaming</th>
+          <td>Keine Masten in Tälern, Gebirge oder über See; Netzwechsel an Grenzen</td>
+          <td>Häufig nach Region; gelegentlich an Grenzen</td>
+          <td>Bei Ihnen: sichtbar. Dort: still</td>
+          <td>Lokal, geteilt</td>
+        </tr>
+        <tr>
+          <th scope="row">Betreiber- oder Internet-Stau</th>
+          <td>Netzausfall, Wochenendlast auf dem Land, Paketverlust, TCP/TLS-Stau</td>
+          <td>Gelegentlich bis selten</td>
+          <td>Ausfall sichtbar; TCP-Stau still solange alte Ziele bleiben</td>
+          <td>Lokal bis national</td>
+        </tr>
+        <tr>
+          <th scope="row">Serverlast oder Feed-Ausfall</th>
+          <td>Schönwetter-Spitze, ausgefallener Partner-Feed oder fehlerhafte Zusammenführung</td>
+          <td>Gelegentlich bei Spitzenlast</td>
+          <td>Defekter Feed oder Verzug: still. Vollausfall: sichtbar</td>
+          <td>Alle Nutzer zusammen</td>
+        </tr>
+        <tr>
+          <th scope="row">Beide Luftfahrzeuge im Mobilfunk</th>
+          <td>Deren Uplink und Ihr Downlink müssen beide gelingen</td>
+          <td>Alltäglich</td>
+          <td>Deren Hälfte: still</td>
+          <td>Ein Paar, korreliert</td>
+        </tr>
+        <tr>
+          <th scope="row">Dienstkontinuität</th>
+          <td>Preisänderung, abgelaufenes Abo, Wartung oder Anbieterende</td>
+          <td>Selten</td>
+          <td>Meist angekündigt</td>
+          <td>Alle Nutzer</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Boden-Luft über Funkrelais</h2>
+  <h3>Eine Bodenstation nimmt das Telefon aus dem Cockpit, bringt aber lokale Infrastruktur und ein Alterslimit.</h3>
+  <p>Funkrelais lassen die Internetverbindung am Boden. Ein Mast an einem Flugplatz oder auf einem Gipfel empfängt Funkverkehr (oder holt gesammelten Verkehr aus Online-Netzen) und sendet ihn auf einem eigenen Uplink zurück in die Luft, etwa ADS-L auf 869,525&nbsp;MHz oder TIS-B. Unser Artikel über <%= link_to_page "blog/ground-to-air", label: "Boden-Luft-Verkehr und Flugplatzstationen" %> beschreibt den Betrieb im Verein.</p>
+  <p>Ohne Mobilfunk im Cockpit entfallen Telefonüberhitzung, Hintergrund-Sperren und Mobilfunklöcher, doch treten neue Ausfallarten an ihre Stelle. Die Abdeckung hängt von der Dichte der Bodenempfänger und vom Gelände ab: Der ADS-L-Leitfaden der EASA nennt mindestens 10&nbsp;km Reichweite für einen optimalen Bodenempfänger, während Täler und geringe Höhen aus dem Schatten fallen. Ehrenamtliche Stationen fallen durch Stromausfall, verschlissene SD-Karten, verzögerten Dachzugang oder Internetausfall ohne Hinweis im Cockpit aus.</p>
+  <p>Relais unterliegen zudem engen Zeit- und Kapazitätsgrenzen. Nach ADS-L Issue&nbsp;2 (Klausel G.3) darf eine Station keine Position weiterleiten, die älter als 10&nbsp;Sekunden ist: Verzögern sich Leitung oder Server, verschwindet Verkehr statt veraltet anzukommen. Weil der Uplink pro Sekunde einen 200 bis 450&nbsp;ms langen Zeitschlitz teilt (bis zu 10 Ziele pro Paket), muss ein voller Platz nahe Luftfahrzeuge priorisieren und entfernte still weglassen. Schließlich bildet ein einzelner Mast am Platz einen lokalen Einzelausfallpunkt, und nur Empfänger mit Uplink-Dekodierung profitieren davon.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Schicht und Ausfallart</th>
+          <th scope="col">Mechanismus</th>
+          <th scope="col">Häufigkeit</th>
+          <th scope="col">Was Sie sehen</th>
+          <th scope="col">Reichweite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Kein Bodenempfänger in Reichweite</th>
+          <td>Geländeschatten oder Lücke; &ge;10&nbsp;km bei optimalem Aufbau erwartet <strong>[C]</strong></td>
+          <td>Häufig außerhalb abgedeckter Gebiete</td>
+          <td>Still</td>
+          <td>Lokal</td>
+        </tr>
+        <tr>
+          <th scope="row">Station aus oder einzelner Mast</th>
+          <td>Strom-, Internet-, Hardwarefehler oder Wartung an der einzigen lokalen Station</td>
+          <td>Gelegentlich</td>
+          <td>Still ohne Stationsanzeige im Empfänger</td>
+          <td>Alle rund um den Platz</td>
+        </tr>
+        <tr>
+          <th scope="row">Netzverzug und 10-s-Grenze</th>
+          <td>Langsame Leitung oder Server überschreiten das 10-s-Limit von ADS-L, Ziel wird verworfen <strong>[C]</strong></td>
+          <td>Gelegentlich</td>
+          <td>Still: Ziel verschwindet</td>
+          <td>Lokal bis alle Nutzer</td>
+        </tr>
+        <tr>
+          <th scope="row">Uplink-Schlitz voll</th>
+          <td>200 bis 450&nbsp;ms je Sekunde, 10 Ziele pro Paket; bei viel Verkehr fallen ferne Ziele weg <strong>[C]</strong></td>
+          <td>Heute selten; Risiko bei Spitzenlast</td>
+          <td>Still für ausgelassene Ziele</td>
+          <td>Alle nahe der Station</td>
+        </tr>
+        <tr>
+          <th scope="row">Downlink verdeckt oder inkompatibel</th>
+          <td>Geringe Höhe, Gelände, Abschattung oder Empfänger ohne Uplink-Dekodierung</td>
+          <td>Häufig tief; alltäglich im Mischbetrieb</td>
+          <td>Still</td>
+          <td>Ein Luftfahrzeug oder Flotte</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Verzögerung, Stille und Korrelation</h2>
+  <h3>Die eigentliche Gefahr ist selten eine rote Warnung, sondern Stille, Verzug und gleichzeitiger Ausfall.</h3>
+  <p>Nicht jeder Ausfall schaltet den Bildschirm ab. Drei Eigenschaften bestimmen, wie kritisch eine Ausfallart im Flug ist.</p>
+  <p><strong>Latenz wird unmittelbar zu Positionsfehler.</strong> Zwei Kleinflugzeuge im Gegenkurs bei je 100&nbsp;kt nähern sich mit rund 103&nbsp;m pro Sekunde. Über gesunden Direktfunk trifft eine innerhalb von 500&nbsp;ms gesendete Position deutlich unter einer Sekunde auf dem Bildschirm ein. Native Mobilfunk-Integrationen aktualisieren bei gutem Netz meist jede Sekunde, externe Bodenempfänger-Feeds brauchen 2 bis 3&nbsp;Sekunden, und verzögerte Relais erreichen bis zu 10&nbsp;Sekunden, bevor ADS-L sie verwirft. Mobilfunk-Apps handhaben Stille anders: Das SafeSky-Handbuch beschreibt einen wachsenden Unsicherheitskreis und entfernt stumme Ziele nach 45&nbsp;Sekunden. Hochrechnung verringert den Fehler im Geradeausflug, versagt aber im Kreisflug in der Thermik oder in der Platzrunde.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Positionsalter</th>
+          <th scope="col">Annäherung (zwei Flugzeuge, je 100&nbsp;kt Gegenkurs)</th>
+          <th scope="col">Typischer Zusammenhang</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">0,5&nbsp;s</th>
+          <td>51&nbsp;m</td>
+          <td>Max. ADS-L-Alter beim Senden (G.1.16) <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">2&nbsp;s</th>
+          <td>206&nbsp;m</td>
+          <td>Gesunder externer Bodenempfänger-Feed <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">3&nbsp;s</th>
+          <td>309&nbsp;m</td>
+          <td>Obergrenze normaler externer Feed-Verzögerung <strong>[C]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row">10&nbsp;s</th>
+          <td>1.029&nbsp;m</td>
+          <td>Max. Alter auf ADS-L-Boden-Uplink vor Verwerfung (G.3) <strong>[C]</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Fairerweise setzt das gemeinsame Papier von EASA und EUROCONTROL vom Mai 2026 für die elektronische Sichtbarkeit Luft-Luft ein Ziel von 5&nbsp;Sekunden Datenalter (95&nbsp;%) und 2,5&nbsp;Sekunden unkompensierter Latenz (95&nbsp;%). Ein gesunder 2-bis-3-Sekunden-Bodenweg hilft also wirklich beim Ausguck. Zugleich formuliert dasselbe Dokument eine klare Vorliebe für direkten Luft-Luft-Funk ohne Bodenabhängigkeit und sieht Bodenstationen als lokale Ergänzung.</p>
+  <p><strong>Erkennbarkeit ist asymmetrisch.</strong> Oft merken Sie, wenn Ihre eigene Hälfte ausfällt: GNSS-Warnung, leerer Akku, getrenntes Netzsymbol. Fast nie merken Sie, wenn die andere Hälfte ausfällt: deren Schalter, deren abgeschattete Antenne, deren blockierte Hintergrund-App, deren Funkloch, eine ausgefallene Station oder ein toter Partner-Feed. Jeder dieser Fehler hinterlässt einen sauberen, leeren Bildschirm.</p>
+  <p><strong>Korrelation verstärkt das Risiko.</strong> Ein loses Kabel im Cockpit betrifft ein Flugzeug. Ein Funkloch im Tal trifft alle rein mobilfunkbasierten Flugzeuge im selben Pass gleichzeitig. Eine Serverüberlast am ersten warmen Frühlingssamstag trifft alle verbundenen Nutzer genau dann, wenn der Luftraum am vollsten ist.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Reihen- und Parallelzuverlässigkeit</h2>
+  <h3>Glieder in Reihe multiplizieren das Risiko. Unabhängige Wege parallel senken es deutlich, bis zur gemeinsamen Obergrenze.</h3>
+  <p>Die Zuverlässigkeitstechnik fasst diesen Vergleich in zwei einfache Regeln. Stehen Komponenten in <strong>Reihe</strong>, muss jedes Glied funktionieren, sodass sich ihre Verfügbarkeiten multiplizieren: <code>R = R1 &times; R2 &times; &hellip; &times; Rn</code>. Jede zusätzliche Schicht kann das Gesamtergebnis nur senken. Verlassen sich zwei Luftfahrzeuge allein auf Mobilfunk, muss das Signal beide Mobilfunkstrecken und die Server passieren: <code>p &times; p &times; R<sub>Server</sub></code>. Funktionierte jede Strecke unabhängig zu 80&nbsp;% bei perfekten Servern, sähen sich beide Luftfahrzeuge nur zu 64&nbsp;%.</p>
+  <p>Im echten Flug ändert sich <code>p&sup2;</code>: Zwei Flugzeuge nahe genug für eine Kollision teilen Gelände und Masten. Ihre Mobilfunkstrecken sind teilweise korreliert, sodass der reale Wert zwischen <code>p&sup2;</code> und <code>p</code> liegt. Korrelation hilft leicht über Städten und schadet massiv, sobald beide in dasselbe Funkloch-Tal einfliegen.</p>
+  <p>Laufen zwei <strong>unabhängige</strong> Wege <strong>parallel</strong>, geht Verkehr nur verloren, wenn beide zugleich versagen: <code>R<sub>parallel</sub> = 1 &minus; (1 &minus; R<sub>Luft</sub>)(1 &minus; R<sub>Boden</sub>)</code>. Mit denselben Beispielzahlen (80&nbsp;% beim Direktfunk und 64&nbsp;% bei der doppelten Mobilfunkkette) steigt die Zustellung auf 92,8&nbsp;%, also rund 93&nbsp;%.</p>
+  <%= render "shared/parallel_paths" %>
+  <p>Zwei strukturelle Grenzen gelten für diesen Parallelgewinn:</p>
+  <ul>
+    <li><strong>Gemeinsame Schichten setzen die Obergrenze.</strong> Alles, was beide Wege nutzen, steht außerhalb des Parallelblocks in Reihe: <code>R<sub>gesamt</sub> = R<sub>gemeinsam</sub> &times; [1 &minus; (1 &minus; R<sub>Luft</sub>)(1 &minus; R<sub>Boden</sub>)]</code>. Erreichen GNSS, Strom, Anzeige und Aufmerksamkeit zusammen 95&nbsp;%, endet ein 93-%-Doppeltransport dennoch bei 88&nbsp;%.</li>
+    <li><strong>Nur orthogonale Wege sind wirklich unabhängig.</strong> Ein Funkrelais ist nicht unabhängig vom Direktfunk, weil beide den Funksender des anderen Luftfahrzeugs brauchen. Ist dieser Sender aus, defekt oder inkompatibel, sehen ihn weder Direktfunk noch Relais. Direkter Luft-Luft-Funk kombiniert mit dem Mobilfunknetz ist das unabhängigere Paar, weil ihre Hauptausfälle entgegengesetzt liegen: Funk übersteht Funklöcher, Täler und Serverausfälle, während das Netz Protokollgrenzen, Zellenabschattung und Bergkämme überbrückt.</li>
+  </ul>
+  <p>Auch Wiederholung hat klare Grenzen. Ein Paket pro Sekunde heilt rasch eine zufällige Funkkollision oder einen kurzen Paketverlust im Mobilfunk. Gegen einen Bergkamm, ein fremdes Protokoll, ein Funkloch oder eine gesperrte Hintergrund-App richtet Wiederholung nichts aus.</p>
+</section>
+
+<section id="skyblip-mitigations" class="band--tint">
+  <h2 class="kicker">In der Praxis &middot; skyBlip</h2>
+  <h3>Wie skyBlip diesen Risiken begegnet, und was kein einzelnes Gerät löst.</h3>
+  <p>Um die Analyse greifbar zu machen, ordnet die folgende Tabelle jeder Risikoschicht die allgemeine Gegenmaßnahme sowie die Umsetzung in skyBlip Go, Tango und skyPost zu, einschließlich der Grenzen, die kein einzelnes Gerät aufhebt.</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Risikoschicht</th>
+          <th scope="col">Allgemeine Gegenmaßnahme</th>
+          <th scope="col">Was skyBlip tut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Gestörtes GPS / GNSS</th>
+          <td>Mehrere Satellitennetze empfangen (Multi-Konstellation, Multiband), Fixverlust klar melden, Verkehr weiter empfangen</td>
+          <td>Der Go empfängt GPS, BeiDou, GLONASS und QZSS (L76K); der Bravo ergänzt Galileo und L1/L5 (AG3335). Klare Hinweise <code>GPS OFF</code>, <code>MOVE OUT</code>, <code>FINDS FIX</code> und <code>NO TX / PPS</code>; die interne Uhr hält den Verkehrsempfang 33&nbsp;Minuten weiter aktiv (<%= link_to_page "gps", label: "GPS-Leitfaden" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">GNSS-Spoofing oder unruhiger Kaltstart</th>
+          <td>Unplausible Positionssprünge verwerfen und Fix vor dem Senden beruhigen lassen</td>
+          <td>Der Go prüft jeden Satz, verwirft Sprünge außerhalb plausibler Reichweite und wartet vor dem Senden drei Vorhersagen in Folge innerhalb von 12&nbsp;m ab.</td>
+        </tr>
+        <tr>
+          <th scope="row">Höhenbezug verwechselt</th>
+          <td>Geometrische Höhe mit geometrischer, Druckhöhe mit Druckhöhe vergleichen</td>
+          <td>Vergleicht zuerst HAE gegen HAE (ADS-L, FLARM, ADS-B mit Delta), danach 1013&nbsp;hPa gegen das eigene Barometer als Rückfall. Mischt beide nie.</td>
+        </tr>
+        <tr>
+          <th scope="row">Falsche Adresse oder Geistziel</th>
+          <td>Echte ICAO-Adresse eintragen und eigene Kennungen herausfiltern</td>
+          <td>Filtert eigene Funk-ID, Flugzeug-ICAO-Adresse (am Boden vom Bravo erkannt) und FLARM-ID heraus, sodass eigene Aussendungen oder Relais kein Ziel erzeugen.</td>
+        </tr>
+        <tr>
+          <th scope="row">Protokoll- und Bandgrenzen</th>
+          <td>Multiprotokoll- und Zweiband-Empfang nach offenen Standards</td>
+          <td>Der Go sendet ADS-L und empfängt ADS-L sowie FLARM auf 868,2 und 868,4&nbsp;MHz; im Verbund mit Bravo (Tango) kommen 1090&nbsp;MHz ADS-B (SIL=3 und SIL=0) sowie Mode-S-Höhenbänder hinzu.</td>
+        </tr>
+        <tr>
+          <th scope="row">868-MHz-Kollisionen und Sendezeit</th>
+          <td>Zufällige Sendefenster, Listen Before Talk, Kanalwechsel und Sendezeitbudget</td>
+          <td>Sekündlich zufälliges Timing, 200&nbsp;&mu;s LBT, Wechsel zwischen 868,2 und 868,4&nbsp;MHz sowie firmwareseitig begrenzter Tastgrad von ~0,6&nbsp;% im Flug (<%= link_to_page "radio", label: "Funk-Leitfaden" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Funklöcher, Serverausfälle und Latenz</th>
+          <td>Direkter Luft-Luft-Funk ohne Bodenabhängigkeit; Bodenrelais nur als Ergänzung</td>
+          <td>Direktfunk unter 1&nbsp;s ohne Mobilfunk, Server oder Abo. Ist eine Bodenstation (etwa skyPost auf 869,525&nbsp;MHz) hörbar, bevorzugt der Go Direktempfang vor ADS-B und Relais (<%= link_to_page "traffic", label: "Verkehrs-Leitfaden" %>).</td>
+        </tr>
+        <tr>
+          <th scope="row">Veraltete Positionen und stumme Ziele</th>
+          <td>Ausgebliebene Ziele rasch entfernen und nur auf frische Daten warnen</td>
+          <td>Entfernt Ziele im Flug nach 6 ausgebliebenen Meldungen (6&nbsp;s) und warnt nur bei Positionen unter 5&nbsp;s Alter.</td>
+        </tr>
+        <tr>
+          <th scope="row">Strom, Blendung, Cockpit-Links und Ablenkung</th>
+          <td>Sparsames, sonnenlichttaugliches Display, stabile Nahverbindung, knappe Warnung</td>
+          <td>Sonnenlichttaugliches E-Paper (~0,3&nbsp;W über BLE für Go + Bravo), kopplungsfreies BLE für bis zu zwei Navi-Apps und eine Sektor-Warnung, die den Blick sofort wieder nach draußen schickt.</td>
+        </tr>
+        <tr>
+          <th scope="row">Was kein Gerät allein löst</th>
+          <td>Unabhängige Wege kombinieren und hinausschauen</td>
+          <td>Ungerüstete Flugzeuge, ausgeschaltete Geräte, abgeschattete Antennen, Bergkämme ohne Sichtlinie und reine Mobilfunk-Ziele außerhalb von Relais erfordern weiter Ausguck und bei Netzabdeckung eine parallele Netz-App.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Im Cockpit</h2>
+  <h3>Prüfen Sie Ihre eigenen Schichten, kombinieren Sie unabhängige Wege und vertrauen Sie keinem leeren Schirm.</h3>
+  <p>Keine Architektur beseitigt das Kollisionsrisiko allein, und kein Gerät ersetzt den Ausguck. Wer Verkehrserfassung als Kette denkt, leitet daraus klare Gewohnheiten ab:</p>
+  <ul>
+    <li><strong>Direktfunk mit Netzschicht verbinden.</strong> Direkter Luft-Luft-Funk liefert lokale Updates unter einer Sekunde ohne Bodenabhängigkeit. Eine Netz-App oder ein Flugplatzrelais ergänzt entfernte und inkompatible Flotten sowie verdecktes Gelände. Unser Beitrag <%= link_to_page "blog/network-or-radio", label: "Netz oder Funk" %> zeigt das Zusammenspiel in der Praxis.</li>
+    <li><strong>Gemeinsame Schichten vor dem Start prüfen.</strong> 3D-GNSS-Fix, Akkus und Kabel, Luftfahrzeugadresse, Eigenfilter und akustische Warnungen vor dem Abflug kontrollieren.</li>
+    <li><strong>Leise physische Glieder im Blick behalten.</strong> Funkantennen fern von Karbon, Metall und störenden Wandlern platzieren und die Reichweite gelegentlich anhand von Bodenempfangs-Logs prüfen. Ein Telefon im Cockpit gehört in den Schatten, ans Kabel und in den Vordergrund ohne Energiesparmodus für die Verkehrsapp.</li>
+    <li><strong>Stille ehrlich deuten.</strong> Auf jeder Anzeige auf Verbindungs- oder Altersanzeigen achten. Bleibt der Schirm leer, kann trotzdem ein ungerüstetes Flugzeug, eine abgeschattete Antenne oder ein stiller Ausfall auf der Gegenseite im toten Winkel fliegen: weiter hinausschauen.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Quellen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1. Dezember 2025), C.5, G.1.16, G.3 und Leitfaden für Bodenempfänger.
+      <span class="support">Höchstens 500&nbsp;ms Positionsalter beim Senden, 10&nbsp;s Altersgrenze für weitergeleitete Positionen, 200 bis 450&nbsp;ms Uplink-Schlitz mit bis zu 10 Zielen je Paket und &ge;10&nbsp;km erwartete Reichweite eines optimalen Bodenempfängers.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, Abschnitt&nbsp;3.4, Juni 2024.
+      <span class="support">Abwärts geneigte Mobilfunkantennen, Nebenkeulen-Empfang und Handover-Grenzen in der Luft, keine zugesicherte stabile Verbindung ab 300&nbsp;m über Grund und über 200&nbsp;km/h sowie Sperrung von Hintergrunddaten durch manche Telefone.</span>
+    </li>
+    <li>
+      <strong>EASA und EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, Mai 2026.
+      <span class="support">Zielwerte 5&nbsp;s Datenalter (95&nbsp;%) und 2,5&nbsp;s unkompensierte Latenz (95&nbsp;%), klare Vorliebe für direkten Luft-Luft-Funk ohne Bodenabhängigkeit und Bodenstationen als lokale Ergänzung.</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://ad.easa.europa.eu/blob/EASA_SIB_2022_02_R3.pdf/SIB_2022-02R3_1">Safety Information Bulletin SIB 2022-02R3</a>, Juli 2024.
+      <span class="support">GNSS-Störung (Signalausfall) und Spoofing (plausible falsche Position) im europäischen Flugbetrieb.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, März 2025, Tabelle&nbsp;4.
+      <span class="support">Grenzwerte im Band&nbsp;M (868,0 bis 868,6&nbsp;MHz): 25&nbsp;mW e.r.p. sowie &le;1&nbsp;% Tastgrad oder höflicher Kanalzugriff.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Rund 80&nbsp;% Übertragungserfolg bis 5.000&nbsp;ft über Grund (weniger im Gebirge und abgelegenen Regionen), 2 bis 3&nbsp;s Verzug bei externen Netzen, typischerweise 1&nbsp;s bei nativen Integrationen und Entfernen stummer Ziele nach 45&nbsp;s mit Unsicherheitskreis.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Herstellerangabe zu Antennenabschattung, die Reichweite von 10&nbsp;km auf 2&nbsp;km drückt, während die Anzeige normal erscheint.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/ground-to-air", label: "Boden-Luft" %>, <%= link_to_page "blog/network-or-radio", label: "Netz oder Funk" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz und Belegung" %>, <%= link_to_page "blog/altitude-references", label: "Höhenbezüge" %> und <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 und SIL=3" %>.
+      <span class="support">Hintergrundbeiträge zu Flugplatzrelais, 868-MHz-Regeln, Höhenbezügen und Europas zwei Verkehrsschichten.</span>
+    </li>
+  </ul>
+</section>
