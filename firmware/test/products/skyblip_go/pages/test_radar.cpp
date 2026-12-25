@@ -446,3 +446,100 @@ TEST_CASE("radar page: the banner stands on the same rows alone, over a small li
         CHECK(banner_top(radar(blind), "NO FIX") == alone);
     }
 }
+
+TEST_CASE("radar page: stationary on the ground marks N E S W on the ring, turning with the track" *
+          doctest::test_suite("main")) {
+    for (const RadarPlot plot : {RadarPlot::All, RadarPlot::ToScale}) {
+        RadarSnapshot parked = flying(42);
+        parked.flight_running = false;
+        parked.plot = plot;
+        const Glass angled = radar(parked);
+        CHECK(reads_in(angled, "N", 0, 0, 100, 100, 2));
+        CHECK(reads_in(angled, "E", 100, 0, 200, 100, 2));
+        CHECK(reads_in(angled, "S", 100, 100, 200, 190, 2));
+        CHECK(reads_in(angled, "W", 0, 100, 100, 190, 2));
+    }
+
+    RadarSnapshot north = flying(0);
+    north.flight_running = false;
+    north.plot = RadarPlot::All;
+    const Glass facing_north = radar(north);
+    CHECK(reads_in(facing_north, "N", 88, 12, 112, 36, 2));
+    CHECK(reads_in(facing_north, "E", 164, 88, 186, 112, 2));
+    CHECK(reads_in(facing_north, "W", 14, 88, 36, 112, 2));
+    CHECK_FALSE(reads_in(facing_north, "S", 80, 160, 120, 190, 2));
+    CHECK(reads_in(facing_north, "4", 80, 160, 120, 190, 2));
+    CHECK_FALSE(facing_north.get_pixel(91, 24));
+    CHECK_FALSE(facing_north.get_pixel(108, 24));
+
+    RadarSnapshot east = north;
+    east.track_cdeg = 9000;
+    const Glass facing_east = radar(east);
+    CHECK(reads_in(facing_east, "E", 88, 12, 112, 36, 2));
+    CHECK(reads_in(facing_east, "N", 14, 88, 36, 112, 2));
+    CHECK(reads_in(facing_east, "S", 164, 88, 186, 112, 2));
+    CHECK_FALSE(reads_in(facing_east, "W", 80, 160, 120, 190, 2));
+}
+
+TEST_CASE("radar page: cardinals leave the ring on taxi, in flight, and without a fix") {
+    RadarSnapshot parked = flying(42);
+    parked.flight_running = false;
+    parked.plot = RadarPlot::All;
+    CHECK(reads_in(radar(parked), "N", 0, 0, 100, 100, 2));
+
+    RadarSnapshot rolling = parked;
+    rolling.taxiing = true;
+    const Glass taxi = radar(rolling);
+    CHECK_FALSE(reads_in(taxi, "N", 0, 0, 100, 100, 2));
+    CHECK_FALSE(reads_in(taxi, "E", 100, 0, 200, 100, 2));
+    CHECK_FALSE(reads_in(taxi, "S", 100, 100, 200, 180, 2));
+    CHECK_FALSE(reads_in(taxi, "W", 0, 100, 100, 180, 2));
+
+    RadarSnapshot airborne = parked;
+    airborne.flight_running = true;
+    const Glass flight = radar(airborne);
+    CHECK_FALSE(reads_in(flight, "N", 0, 0, 100, 100, 2));
+    CHECK_FALSE(reads_in(flight, "E", 100, 0, 200, 100, 2));
+
+    RadarSnapshot blind = parked;
+    blind.fix_valid = false;
+    const Glass no_fix = radar(blind);
+    CHECK_FALSE(reads_in(no_fix, "N", 0, 0, 100, 100, 2));
+    CHECK_FALSE(reads_in(no_fix, "E", 100, 0, 200, 100, 2));
+
+    RadarSnapshot on_bravo = parked;
+    on_bravo.bravo_fix = true;
+    const Glass bravo_only = radar(on_bravo);
+    CHECK_FALSE(reads_in(bravo_only, "N", 0, 0, 100, 100, 2));
+    CHECK_FALSE(reads_in(bravo_only, "E", 100, 0, 200, 100, 2));
+}
+
+TEST_CASE("radar page: a cardinal drops out under corner marks or traffic") {
+    RadarSnapshot no_tx = flying(30);
+    no_tx.flight_running = false;
+    no_tx.plot = RadarPlot::ToScale;
+    no_tx.no_tx = skyblip::timing::NoTx::Pps;
+    const Glass cornered = radar(no_tx);
+    CHECK_FALSE(reads_in(cornered, "N", 0, 0, 100, 100, 2));
+    CHECK(reads_in(cornered, "E", 140, 0, 200, 100, 2));
+    CHECK(reads_in(cornered, "W", 0, 100, 80, 190, 2));
+
+    RadarTarget targets[2] = {
+        {0, 4 * kMetresPerNm, 0, Level::None},
+        {6 * kMetresPerNm, 0, 120, Level::None},
+    };
+    RadarSnapshot parked = flying(0);
+    parked.flight_running = false;
+    parked.plot = RadarPlot::All;
+    parked.target_count = 2;
+    parked.targets = targets;
+    const Glass overlapped = radar(parked);
+    CHECK_FALSE(reads_in(overlapped, "E", 160, 85, 190, 115, 2));
+    CHECK_FALSE(reads_in(overlapped, "N", 85, 10, 115, 40, 2));
+    CHECK(reads_in(overlapped, "W", 14, 88, 36, 112, 2));
+    CHECK_FALSE(overlapped.get_pixel(176, 100));
+    CHECK(overlapped.get_pixel(176 - 7, 100));
+    CHECK(overlapped.get_pixel(176 + 7, 100));
+    CHECK(overlapped.get_pixel(176, 100 - 7));
+    CHECK(overlapped.get_pixel(176, 100 + 7));
+}
