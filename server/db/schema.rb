@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_140802) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_145519) do
   create_table "activation_caps", force: :cascade do |t|
     t.integer "new_units_per_day", default: 50, null: false
     t.datetime "created_at", null: false
@@ -101,10 +101,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_140802) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "presentations", force: :cascade do |t|
+  create_table "presentation_translations", force: :cascade do |t|
+    t.integer "presentation_id", null: false
+    t.string "locale", null: false
     t.string "title", null: false
-    t.string "token", null: false
     t.text "body", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["presentation_id", "locale"], name: "index_presentation_translations_on_presentation_id_and_locale", unique: true
+    t.index ["presentation_id"], name: "index_presentation_translations_on_presentation_id"
+  end
+
+  create_table "presentations", force: :cascade do |t|
+    t.string "token", null: false
     t.text "css", default: "", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -192,6 +201,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_140802) do
   add_foreign_key "oauth_grants", "oauth_clients", column: "client_id"
   add_foreign_key "oauth_grants", "users"
   add_foreign_key "oauth_tokens", "oauth_grants", column: "grant_id", on_delete: :cascade
+  add_foreign_key "presentation_translations", "presentations", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "unit_firmwares", "units"
   add_foreign_key "unit_keys", "units"

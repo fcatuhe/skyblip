@@ -1,7 +1,7 @@
 class DeletePresentationTool < ApplicationTool
   tool_name "delete_presentation"
   title "Delete a presentation"
-  description "Delete a presentation by id so its share link stops working."
+  description "Delete a presentation and all of its language editions by id so its share links stop working."
   input_schema properties: {
     id: { type: "integer", description: "The presentation's id" }
   }, required: [ "id" ]
@@ -9,10 +9,11 @@ class DeletePresentationTool < ApplicationTool
 
   def self.call(server_context:, id:)
     if (actor = admin(server_context))
-      if (presentation = Presentation.find_by(id:))
+      if (presentation = Presentation.includes(:translations).find_by(id:))
+        title = presentation.title
         presentation.actor = actor
         presentation.destroy!
-        json(deleted: true, id: presentation.id, title: presentation.title)
+        json(deleted: true, id: presentation.id, title:)
       else
         refused "No presentation has id #{id}"
       end
