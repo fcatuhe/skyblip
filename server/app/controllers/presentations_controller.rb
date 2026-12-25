@@ -64,4 +64,6 @@ class PresentationsController < ApplicationController
       slug = params[:slug].presence
       presentation.ordered_translations.find { it.slug == slug } if slug
     end
+
+    def default_url_options = {}
 end

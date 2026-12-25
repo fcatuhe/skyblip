@@ -42,6 +42,10 @@ class PresentationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "html[lang=fr]"
     assert_select "title", text: "Partenariat SafeSky"
+    assert_select ".deck-viewport[data-presentation-path-value='/presentations/partenariat-safesky']"
+    assert_select ".deck-viewport[data-presentation-canonical-url-value=?]", "/presentations/partenariat-safesky?key=#{presentation.token}"
+    assert_select ".deck-locale-switcher a[href=?]", "/presentations/safesky-partnership?key=#{presentation.token}"
+    assert_not_includes response.body, "locale=fr"
 
     get presentation_path(slug: "safesky-partnership", key: presentation.token),
       headers: { "Accept-Language" => "fr-FR,fr;q=0.9" }
