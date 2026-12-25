@@ -97,17 +97,20 @@ export default class extends Controller {
     const units = this.fleet.units.filter(unit => unit.remembered || (unit.slug.startsWith("activate-") && unit.linked))
     const known = this.fleet.remembered.length > 0
     stayAwake(units.some(unit => unit.state?.phase === "uploading"))
-    const rows = tangoGroups(units).map(({ unit, partners }) => this.#row(unit, canLink, partners))
+    const rows = tangoGroups(units).map(({ unit, partners }) => this.#row(unit, bluetooth, usb, partners))
     const drawn = rows.map(row => row.outerHTML).join("")
     if (drawn !== this.drawn) {
       this.drawn = drawn
       this.listTarget.replaceChildren(...rows)
     }
     const settingUp = ["activate", "setup"].includes(this.currentValue)
+    const protectedWork = this.fleet.hasProtectedWork
     this.connectNewTarget.hidden = !canLink || settingUp
+    this.connectNewTarget.disabled = !bluetooth && protectedWork
     this.connectNewTarget.classList.toggle("button-app--quiet", this.variantValue === "home")
     const showUsbLink = bluetooth && usb && !settingUp
     this.connectNewUsbTarget.hidden = !showUsbLink
+    this.connectNewUsbTarget.disabled = protectedWork
     const promoteUsb = Boolean(this.bleFailed)
     this.connectNewUsbTarget.classList.toggle("button-app--text", !promoteUsb)
     this.connectNewUsbTarget.classList.toggle("button-app--quiet", promoteUsb)
@@ -121,7 +124,7 @@ export default class extends Controller {
     }
   }
 
-  #row(unit, bluetooth, partners = []) {
+  #row(unit, bluetooth, usb, partners = []) {
     const row = this.rowTarget.content.firstElementChild.cloneNode(true)
     const slot = name => row.querySelector(`[data-slot="${name}"]`)
     row.dataset.slug = unit.slug
@@ -137,13 +140,14 @@ export default class extends Controller {
     slot("news").hidden = !news
     slot("attention").hidden = !this.#news(unit)
     slot("news").textContent = news ? say("words.firmware_out", { version: news }) : ""
+    const canConnect = bluetooth || (usb && !unit.usbKnownMissing)
     const connect = slot("connect")
-    connect.hidden = !bluetooth || unit.linked || unit.slug.startsWith("activate-")
+    connect.hidden = !canConnect || unit.linked || unit.slug.startsWith("activate-")
     connect.disabled = unit.busy
     connect.setAttribute("aria-label", `${connect.textContent.trim()} ${unit.name}`)
     if (partners.length > 0) {
       row.classList.add("has-partners")
-      slot("partners").replaceChildren(...partners.map(partner => this.#row(partner, bluetooth)))
+      slot("partners").replaceChildren(...partners.map(partner => this.#row(partner, bluetooth, usb)))
     } else {
       slot("partners").remove()
     }

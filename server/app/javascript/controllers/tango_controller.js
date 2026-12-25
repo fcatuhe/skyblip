@@ -110,7 +110,8 @@ export default class extends DeviceController {
     this.pressBravoTarget.hidden = true
     if (pairing) this.#pairing(unit, pairing)
     else this.#offer(unit, view, other)
-    if (!pairing && (view?.kind === "connect" || view?.kind === "none") && this.bleFailed && bluetoothReadiness().ready && hasUsbLink()) {
+    const canUsbPartner = view?.kind !== "connect" || !view.partner.usbKnownMissing
+    if (!pairing && (view?.kind === "connect" || view?.kind === "none") && this.bleFailed && bluetoothReadiness().ready && hasUsbLink() && canUsbPartner) {
       this.connectUsbTarget.hidden = false
     }
     const failure = pairing?.failure && !this.#saidInNotes(unit, pairing.failure) ? pairing.failure : null
@@ -136,7 +137,8 @@ export default class extends DeviceController {
     }
     if (view.kind === "connect") {
       this.textTarget.textContent = say("tango.away", values)
-      return this.#button(this.connectTarget, say("tango.connect", values))
+      if (bluetoothReadiness().ready || (hasUsbLink() && !view.partner.usbKnownMissing)) this.#button(this.connectTarget, say("tango.connect", values))
+      return
     }
     this.textTarget.textContent = say(`tango.none_${unit.product}`)
     this.setupTarget.href = `${this.setupValue}?for=${unit.slug}`

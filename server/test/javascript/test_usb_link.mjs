@@ -138,7 +138,6 @@ test('USB handle wraps a SerialPort stably in a WeakMap and filters permitted po
   assert.equal(h1, h2);
   assert.equal(isUsbHandle(h1), true);
   assert.equal(h1.kind, 'usb');
-  assert.deepEqual(h1.usbInfo, { usbVendorId: SKYBLIP_USB_VENDOR, usbProductId: SKYBLIP_USB_PRODUCT });
 
   const permitted = await permittedUsbHandles();
   assert.deepEqual(permitted, [h1]);

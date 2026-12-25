@@ -39,10 +39,6 @@ export class UsbDeviceHandle {
     this.port = port;
   }
 
-  get usbInfo() {
-    return this.port?.getInfo?.() ?? {};
-  }
-
   rebind(port) {
     this.port = port;
     if (port) handles.set(port, this);

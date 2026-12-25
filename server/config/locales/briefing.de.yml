@@ -29,7 +29,6 @@ de:
       first_hint: "Neues Gerät? Richten Sie es per USB ein. Läuft darauf schon skyBlip? Schalten Sie es ein und verbinden Sie es."
       connect_new: Gerät verbinden
       use_usb: "Mit USB-Kabel verbinden"
-      connect_usb: Per USB verbinden
       set_up: Gerät einrichten
       no_bluetooth: "Dieser Browser kann keine Bluetooth-Geräte verbinden. Chrome und Edge unterstützen Bluetooth unter Android, Windows, macOS und Linux."
       copy_link: Link kopieren
@@ -55,7 +54,6 @@ de:
     unit:
       menu: Trennen oder entfernen
       connect: Verbinden
-      connect_usb: Per USB verbinden
       old_usb_firmware: "Diese Firmware unterstützt noch keine USB-Verbindung. Aktualisiere sie per USB im Setup oder schalte Bluetooth ein."
       update_over_usb: "Per USB aktualisieren"
       reconnect: Erneut verbinden
@@ -313,7 +311,6 @@ de:
       title: Neuen Go aktivieren
       hint: Das Display zeigt NOT ACTIVATED und einen Code wie 3F2A. Wählen Sie diesen Code in der Liste.
       find: Neuen Go suchen
-      find_usb: Per USB verbinden
       activate: Aktivieren
       kept_summary: Was skyblip.eu speichert
       kept: skyblip.eu speichert die Gerätekennung ab Werk, den öffentlichen Schlüssel, die Seriennummer und die Firmware. Weil Go per ADS-L sendet, weist die Aktivierung dem Gerät eine Adresse aus dem skyBlip-Adressbereich im ADS-L-Register zu. Ein Konto ist nicht nötig.
@@ -376,11 +373,8 @@ de:
         new_title: "Neues Gerät?"
         new: "skyBlip wird von einem Computer per USB-Kabel installiert, in Chrome oder Edge. Öffnen Sie skyblip.eu/setup auf dem Computer. Ohne Bluetooth zeigt er einen Code, der Sie zu diesem Smartphone zurückbringt."
       connect: Verbinden
-      connect_usb: Per USB verbinden
-      connect_bluetooth: Per Bluetooth verbinden
       verify: "Zur Prüfung verbinden"
       choose_in_list: "Wählen Sie %{name} aus der Liste."
-      choose_usb_in_list: "Lassen Sie das Kabel eingesteckt und wählen Sie den skyBlip-Anschluss aus der Liste."
       usb_restarting: "Das Gerät startet neu. Klicke auf Verbinden und wähle es aus, sobald es erscheint."
       activating: "%{name} wird aktiviert."
       confirm_activation: Drücken Sie die Taste am Go, um ihn zu aktivieren.

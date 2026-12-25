@@ -29,7 +29,6 @@ nl:
       first_hint: "Nieuw apparaat? Stel het in via USB. Draait het al op skyBlip? Zet het aan en maak verbinding."
       connect_new: Apparaat verbinden
       use_usb: "Verbinden met een USB-kabel"
-      connect_usb: Verbinden via USB
       set_up: Apparaat instellen
       no_bluetooth: "Deze browser kan geen verbinding maken met Bluetooth-apparaten. Chrome en Edge ondersteunen Bluetooth op Android, Windows, macOS en Linux."
       copy_link: Link kopiëren
@@ -55,7 +54,6 @@ nl:
     unit:
       menu: Loskoppelen of vergeten
       connect: Verbinden
-      connect_usb: Verbinden via USB
       old_usb_firmware: "Deze firmware ondersteunt nog geen USB-verbinding. Werk bij via USB in Instellen of schakel Bluetooth in."
       update_over_usb: "Bijwerken via USB"
       reconnect: Opnieuw verbinden
@@ -313,7 +311,6 @@ nl:
       title: Een nieuwe Go activeren
       hint: Op het scherm staat NOT ACTIVATED en een code zoals 3F2A. Kies die code in de lijst.
       find: Nieuwe Go zoeken
-      find_usb: Verbinden via USB
       activate: Activeren
       kept_summary: Wat skyblip.eu bewaart
       kept: skyblip.eu bewaart de fabrieks-ID, publieke sleutel, het serienummer en de firmware van het apparaat. De Go zendt uit in ADS-L, dus activatie wijst hem een adres toe uit de reeks van skyBlip in het ADS-L-register. Geen account nodig.
@@ -376,11 +373,8 @@ nl:
         new_title: "Nieuw apparaat?"
         new: "skyBlip wordt geïnstalleerd vanaf een computer met een USB-kabel, in Chrome of Edge. Open skyblip.eu/setup op de computer. Zonder Bluetooth toont die een code waarmee je terugkomt op deze telefoon."
       connect: Verbinden
-      connect_usb: Verbinden via USB
-      connect_bluetooth: Verbinden via Bluetooth
       verify: "Verbinden om te controleren"
       choose_in_list: "Kies %{name} in de lijst."
-      choose_usb_in_list: "Laat de kabel aangesloten en kies de skyBlip-poort in de lijst."
       usb_restarting: "Het apparaat start opnieuw op. Klik op Verbinden en kies het zodra het verschijnt."
       activating: "%{name} wordt geactiveerd."
       confirm_activation: Druk op de knop van de Go om hem te activeren.

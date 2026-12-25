@@ -29,7 +29,6 @@ en:
       first_hint: "New device? Set it up over USB. Already running skyBlip? Switch it on and connect it."
       connect_new: Connect a device
       use_usb: "Connect with a USB cable"
-      connect_usb: Connect over USB
       set_up: Set up a device
       no_bluetooth: "This browser cannot connect to Bluetooth devices. Chrome and Edge support Bluetooth on Android, Windows, macOS and Linux."
       copy_link: Copy the link
@@ -55,7 +54,6 @@ en:
     unit:
       menu: Disconnect or forget
       connect: Connect
-      connect_usb: Connect over USB
       old_usb_firmware: "This firmware predates USB connections. Update it over USB in Setup, or turn on Bluetooth."
       update_over_usb: "Update it over USB"
       reconnect: Reconnect
@@ -313,7 +311,6 @@ en:
       title: Activate a new Go
       hint: Its screen shows NOT ACTIVATED and a code like 3F2A. Choose that code in the list.
       find: Find the new Go
-      find_usb: Connect over USB
       activate: Activate
       kept_summary: What skyblip.eu keeps
       kept: skyblip.eu keeps the device's factory identifier, public key, serial number and firmware. The Go transmits in ADS-L, so activation assigns it an address from skyBlip's range in the ADS-L registry. No account needed.
@@ -376,11 +373,8 @@ en:
         new_title: "New device?"
         new: "skyBlip installs from a computer with a USB cable, in Chrome or Edge. Open skyblip.eu/setup on the computer. Without Bluetooth, it shows a code that brings you back to this phone."
       connect: Connect
-      connect_usb: Connect over USB
-      connect_bluetooth: Connect over Bluetooth
       verify: "Connect to verify"
       choose_in_list: "Choose %{name} in the list."
-      choose_usb_in_list: "Keep the cable plugged in and choose the skyBlip port in the list."
       usb_restarting: "The device is restarting. Click Connect, then choose it when it appears."
       activating: "Activating %{name}."
       confirm_activation: Press the Go's button to activate it.

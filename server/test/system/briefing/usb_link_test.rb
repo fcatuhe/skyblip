@@ -182,6 +182,21 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       assert_text "This firmware predates USB connections."
       assert_link "Update it over USB", href: "/briefing/setup"
       within(".unit-offline") { assert_no_button "Connect" }
+
+      visit "/briefing"
+      within(".fleet-unit[data-slug='go-00012a']") { assert_no_button "Connect" }
+      within(".fleet-unit[data-slug='go-00012b']") { assert_no_button "Connect" }
+
+      visit "/briefing/devices/go-00012a"
+      click_link "Update it over USB"
+      assert_current_path "/briefing/setup"
+      plugged_in nil
+      page.execute_script("fakeUsb.skyblips = []; fakeUsb.permitted = [];")
+      click_button "Install"
+      assert_button "Install it by hand instead"
+      click_button "Install it by hand instead"
+      assert_text "Go: press RESET twice, quickly."
+      assert_button "Choose the drive"
     end
   end
 

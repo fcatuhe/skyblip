@@ -29,7 +29,7 @@ const FIELDS = { go: ["aircraft_type", "callsign", "aircraft_address"], tango: [
 export default class extends Controller {
   static targets = ["steps", "panel", "install", "driveText", "byHand", "chooseDrive", "writingText", "connectText", "connect", "connectUsb", "connectHint",
                     "finishText", "pressBravo", "retry", "reconnect", "useUsb", "aircraftText", "aircraftFields", "transponder", "transponderSummary", "save", "editNow", "later",
-                    "doneText", "open", "setUpPartner", "guides", "unsupportedText", "message", "messageText", "connectRunning", "noDevice", "downgradedBootloader", "installers",
+                    "doneText", "open", "setUpPartner", "guides", "unsupportedText", "message", "messageText", "connectRunning", "enterDrive", "noDevice", "downgradedBootloader", "installers",
                     "linux", "bluetoothFirst", "phoneAhead", "handoff", "handoffCode", "handoffText", "another", "copyLink", "byHandLink", "usePhone", "activationHandoff", "activationCode"]
   static values = { devices: String, setup: String, partner: String, channel: String, challenges: String, registrations: String, installed: String, tag: String, handoff: String, build: String }
   static outlets = ["glass"]
@@ -75,6 +75,11 @@ export default class extends Controller {
     return this.installer.install()
   }
 
+  enterDrive() {
+    this.failure = null
+    this.installer.enterDrive({ drive: "gesture" })
+  }
+
   another() {
     this.#forget()
     return this.restart()
@@ -94,7 +99,7 @@ export default class extends Controller {
         : await this.fleet.connectNew(installedNames(waiting.product, waiting.tag))
       if (!unit) {
         this.bleFailed = !useUsb
-        this.#notListed()
+        this.#notListed(useUsb)
       } else if (!unit.linked || unit.state?.notice?.key === "claimed") {
         this.bleFailed = !useUsb
         this.#connectFailed(this.#unreached(unit), unit.slug)
@@ -170,13 +175,16 @@ export default class extends Controller {
   }
 
   #connectFailed(failure, device = null) {
-    this.failure = failure
+    if (this.onboarding) this.onboarding = { ...this.onboarding, failure }
+    else this.failure = failure
     sharedJournal().record("installer.noticed", { key: failure.key, detail: failure.detail ?? failure.diagnostic ?? null, phase: "connect" }, { device })
   }
 
-  #notListed() {
-    this.failure = { key: "not_listed" }
-    sharedJournal().record("installer.noticed", { key: this.failure.key, phase: "connect" })
+  #notListed(useUsb = false) {
+    const failure = { key: useUsb ? "not_listed_usb" : "not_listed" }
+    if (this.onboarding) this.onboarding = { ...this.onboarding, failure }
+    else this.failure = failure
+    sharedJournal().record("installer.noticed", { key: failure.key, phase: "connect" })
   }
 
   async retry() {
@@ -400,15 +408,12 @@ export default class extends Controller {
     this.chooseDriveTarget.textContent = say(state.notice?.key === "drive_closed" ? "setup.choose_drive_again" : "setup.choose_drive")
   }
 
-  #verified(unit, { product, build }) {
-    if (!build) return unit.linked
-    const { identity, image, running } = unit.state
-    if (unit.linked && identity?.product === product && (running ?? identity.version) === build && image?.state === "confirmed") {
-      sharedJournal().record("installer.verified", { product, build }, { device: unit.slug })
+  #verified(unit, waiting) {
+    if (unit.linked && this.#matchesInstalled(unit, waiting)) {
+      if (waiting.build) sharedJournal().record("installer.verified", { product: waiting.product, build: waiting.build }, { device: unit.slug })
       return true
     }
-    this.failure = { key: "not_verified" }
-    sharedJournal().record("installer.noticed", { key: this.failure.key, phase: "connect" }, { device: unit.slug })
+    this.#connectFailed({ key: "not_verified" }, unit.slug)
     unit.disconnect()
     return false
   }
@@ -724,12 +729,14 @@ export default class extends Controller {
     }
     this.stepsTarget.hidden = panel === "unsupported"
     const message = notice ? sayNotice(notice, ...scopes) : ""
-    const running = (panel === "unsupported" || notice?.key === "port_closed") && bluetoothReadiness().ready
+    const portClosed = notice?.key === "port_closed"
+    const running = (panel === "unsupported" || portClosed) && bluetoothReadiness().ready
     this.messageTarget.hidden = !message && !running
     this.messageTextTarget.hidden = !message
     this.messageTextTarget.textContent = message
     this.connectRunningTarget.hidden = !running
-    this.noDeviceTarget.hidden = notice?.key !== "port_closed"
+    this.enterDriveTarget.hidden = !portClosed
+    this.noDeviceTarget.hidden = !portClosed
     for (const each of this.downgradedBootloaderTargets) each.hidden = notice?.key !== "downgraded_bootloader"
   }
 

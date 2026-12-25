@@ -29,7 +29,6 @@ sv:
       first_hint: "Ny enhet? Konfigurera den via USB. Kör den redan skyBlip? Slå på den och anslut."
       connect_new: Anslut en enhet
       use_usb: "Anslut med USB-kabel"
-      connect_usb: Anslut via USB
       set_up: Konfigurera en enhet
       no_bluetooth: "Den här webbläsaren kan inte ansluta till Bluetooth-enheter. Chrome och Edge stöder Bluetooth på Android, Windows, macOS och Linux."
       copy_link: Kopiera länken
@@ -55,7 +54,6 @@ sv:
     unit:
       menu: Koppla från eller glöm
       connect: Anslut
-      connect_usb: Anslut via USB
       old_usb_firmware: "Den här mjukvaran saknar USB-anslutning. Uppdatera den via USB i konfigurationen eller slå på Bluetooth."
       update_over_usb: "Uppdatera via USB"
       reconnect: Återanslut
@@ -313,7 +311,6 @@ sv:
       title: Aktivera en ny Go
       hint: Skärmen visar NOT ACTIVATED och en kod som 3F2A. Välj den koden i listan.
       find: Hitta den nya Go
-      find_usb: Anslut via USB
       activate: Aktivera
       kept_summary: Vad skyblip.eu sparar
       kept: skyblip.eu sparar enhetens fabriks-ID, publika nyckel, serienummer och firmware. Go sänder i ADS-L, så aktiveringen tilldelar den en adress ur skyBlips intervall i ADS-L-registret. Inget konto krävs.
@@ -376,11 +373,8 @@ sv:
         new_title: "Ny enhet?"
         new: "skyBlip installeras från en dator med USB-kabel, i Chrome eller Edge. Öppna skyblip.eu/setup på datorn. Om datorn saknar Bluetooth visar den en kod som tar dig tillbaka till den här telefonen."
       connect: Anslut
-      connect_usb: Anslut via USB
-      connect_bluetooth: Anslut via Bluetooth
       verify: "Anslut för att verifiera"
       choose_in_list: "Välj %{name} i listan."
-      choose_usb_in_list: "Låt kabeln sitta i och välj skyBlip-porten i listan."
       usb_restarting: "Enheten startar om. Klicka på Anslut och välj den när den dyker upp."
       activating: "Aktiverar %{name}."
       confirm_activation: Tryck på Gos knapp för att aktivera den.

@@ -2,6 +2,7 @@ import { attestationServer } from '#skyblip/attestation';
 import { hasWebBluetooth, permittedDevices, requestDevice } from '#skyblip/ble';
 import { bootloaderOf, channelOf, settling, trackOf } from '#skyblip/channel';
 import { ActivationWitness, DeviceWitness } from '#skyblip/device_journal';
+import { releaseHasUsbLink } from '#skyblip/image';
 import { journalOrNull, localStorageOrNull } from '#skyblip/journal';
 import { bluetoothReadiness, hasUsbLink } from '#skyblip/readiness';
 import { LINKED_PHASES, RETURN_EVERY_MS, Updater, productOf } from '#skyblip/update';
@@ -195,6 +196,15 @@ export class Unit {
     return this.state?.transport ?? (isUsbHandle(this.handle) ? 'usb' : null);
   }
 
+  get usbKnownMissing() {
+    if (this.transport === 'usb' || isUsbHandle(this.handle)) return false;
+    if (typeof this.state?.identity?.usbLink === 'boolean') return !this.state.identity.usbLink;
+    if (typeof this.record?.usbLink === 'boolean') return !this.record.usbLink;
+    const known = this.record?.running;
+    if (!known || this.record?.track === 'development') return false;
+    return !releaseHasUsbLink(known);
+  }
+
   get needsActivation() {
     const state = this.state;
     return Boolean(state?.settings) && state.address === null && productOf(state) === 'go';
@@ -313,6 +323,10 @@ export class Fleet {
 
   get remembered() {
     return this.units.filter(unit => unit.remembered);
+  }
+
+  get hasProtectedWork() {
+    return this.#anyProtected();
   }
 
   get holdsLink() {
@@ -651,10 +665,11 @@ export class Fleet {
       }
     } else if (isUsbHandle(unit.handle)) {
       const canonical = slugFromState(state);
-      const activating = unit.slug.startsWith('activate-') && Boolean(state.address) && canonical === `go-${state.address.toLowerCase()}`;
+      const activating = unit.slug.startsWith('activate-') && Boolean(state.address);
       if (canonical && canonical !== unit.slug && !activating) {
         unit.detach();
         this.changed();
+        this.#drainDeferredUsb();
         return;
       }
     }

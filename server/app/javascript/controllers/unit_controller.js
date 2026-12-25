@@ -1,10 +1,8 @@
 import { Turbo } from "@hotwired/turbo-rails"
 import { bluetoothReadiness, hasUsbLink, nameOf } from "#skyblip/fleet"
 import { listFrame } from "#skyblip/aircraft"
-import { releaseHasUsbLink } from "#skyblip/image"
 import { browserSupport } from "#skyblip/readiness"
 import { settingsFrame } from "#skyblip/settings"
-import { isUsbHandle } from "#skyblip/usb_link"
 import { DeviceController } from "controllers/briefing/device"
 import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, shortName, trackOf } from "controllers/briefing/facts"
 import { lastRead } from "controllers/briefing/last_read"
@@ -146,21 +144,12 @@ export default class extends DeviceController {
     this.protocolsTarget.textContent = line ?? ""
   }
 
-  #usbKnownMissing(unit) {
-    if (unit?.transport === "usb" || isUsbHandle(unit?.handle)) return false
-    if (typeof unit?.state?.identity?.usbLink === "boolean") return !unit.state.identity.usbLink
-    if (typeof unit?.record?.usbLink === "boolean") return !unit.record.usbLink
-    const known = unit?.record?.running
-    if (!known || unit?.record?.track === "development") return false
-    return !releaseHasUsbLink(known)
-  }
-
   #offline(unit, away) {
     this.offlineTarget.hidden = away
     const busy = unit?.busy ?? false
     const bluetooth = bluetoothReadiness().ready
     const usb = hasUsbLink()
-    const oldUsb = this.#usbKnownMissing(unit)
+    const oldUsb = unit?.usbKnownMissing ?? false
     const canUsb = usb && !oldUsb
     const smallMtu = unit?.state?.notice?.key === "small_mtu"
     const promoteUsb = Boolean(this.bleFailed || smallMtu || unit?.state?.notice?.key === "unreachable")
@@ -201,7 +190,7 @@ export default class extends DeviceController {
     if (state?.refusedOnDevice) notes.push([say("words.reconnect_needed")])
     if (state?.image?.settings) notes.push([say(`notices.settings_${state.image.settings}`)])
     const notice = state?.notice
-    const canUsb = hasUsbLink() && !this.#usbKnownMissing(unit)
+    const canUsb = hasUsbLink() && !(unit?.usbKnownMissing ?? false)
     const shownNotice = notice?.key === "small_mtu" && canUsb ? { ...notice, key: "small_mtu_usb" } : notice
     if (inNotes(shownNotice) && !state.refusedOnDevice) notes.push([sayNotice(shownNotice, "notices"), unit.linked ? "reconnect" : null])
     if (this.failure) notes.push([sayNotice(this.failure, "notices")])

@@ -29,7 +29,6 @@ it:
       first_hint: "Dispositivo nuovo? Configuralo via USB. Ha già skyBlip? Accendilo e collegalo."
       connect_new: Collega un dispositivo
       use_usb: "Connetti con un cavo USB"
-      connect_usb: Collega via USB
       set_up: Configura un dispositivo
       no_bluetooth: "Questo browser non può collegarsi a dispositivi Bluetooth. Chrome ed Edge supportano il Bluetooth su Android, Windows, macOS e Linux."
       copy_link: Copia il link
@@ -55,7 +54,6 @@ it:
     unit:
       menu: Scollega o dimentica
       connect: Collega
-      connect_usb: Collega via USB
       old_usb_firmware: "Questo firmware è precedente alla connessione USB. Aggiornalo via USB nella configurazione oppure attiva il Bluetooth."
       update_over_usb: "Aggiorna via USB"
       reconnect: Ricollega
@@ -313,7 +311,6 @@ it:
       title: Attiva un nuovo Go
       hint: Lo schermo mostra NOT ACTIVATED e un codice come 3F2A. Scegli quel codice nell'elenco.
       find: Cerca il nuovo Go
-      find_usb: Collega via USB
       activate: Attiva
       kept_summary: Cosa conserva skyblip.eu
       kept: skyblip.eu conserva l'identificativo di fabbrica del dispositivo, la chiave pubblica, il numero di serie e il firmware. Il Go trasmette in ADS-L, quindi l'attivazione gli assegna un indirizzo nell'intervallo di skyBlip nel registro ADS-L. Non serve un account.
@@ -376,11 +373,8 @@ it:
         new_title: "Dispositivo nuovo?"
         new: "skyBlip si installa da un computer con un cavo USB, in Chrome o Edge. Apri skyblip.eu/setup sul computer. Senza Bluetooth, mostra un codice che ti riporta su questo telefono."
       connect: Collega
-      connect_usb: Collega via USB
-      connect_bluetooth: Collega via Bluetooth
       verify: "Collega per verificare"
       choose_in_list: "Scegli %{name} nell'elenco."
-      choose_usb_in_list: "Tieni il cavo collegato e scegli la porta skyBlip nell'elenco."
       usb_restarting: "Il dispositivo si sta riavviando. Fai clic su Connetti e sceglilo appena compare."
       activating: "Attivazione di %{name}."
       confirm_activation: Premi il pulsante del Go per attivarlo.
