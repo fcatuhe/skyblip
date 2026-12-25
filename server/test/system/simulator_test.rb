@@ -212,6 +212,58 @@ class SimulatorTest < ApplicationSystemTestCase
     assert_equal initial_turn, turn.value
   end
 
+  test "the briefing device simulator fits inside a phone screen without horizontal overflow" do
+    directory = Release.local_simulator
+    assert directory, "Run make -C firmware browser first"
+
+    with_memory_cache do
+      VCR.use_cassette("github/simulator", allow_playback_repeats: true) do
+        release = Release.simulator
+        (Release::SIMULATOR_RUNTIME + [ Release::SIMULATOR_SCENARIOS ]).each do |file|
+          Rails.cache.write("github/releases/#{release.tag}/#{file}", File.binread(File.join(directory, file)))
+        end
+
+        page.current_window.resize_to(390, 844)
+        visit "/briefing/simulator"
+        using_wait_time(8) { assert_selector "[data-dev-simulator-target=scenario]:not([disabled])" }
+
+        metrics = page.evaluate_script(<<~JS)
+          (() => {
+            const vw = document.documentElement.clientWidth
+            const boundsOf = selector => {
+              const el = document.querySelector(selector)
+              if (!el) return null
+              const rect = el.getBoundingClientRect()
+              return { left: Math.floor(rect.left), right: Math.ceil(rect.right) }
+            }
+            const panels = [...document.querySelectorAll(".dev-simulator .panel")].map(el => el.getBoundingClientRect())
+            return {
+              vw,
+              scrollWidth: document.documentElement.scrollWidth,
+              main: boundsOf("main.app-main"),
+              section: boundsOf("section.dev-simulator"),
+              device: boundsOf(".dev-simulator .device"),
+              case: boundsOf(".dev-simulator .sb-case"),
+              scenario: boundsOf("[data-dev-simulator-target=scenario]"),
+              panels: {
+                left: Math.min(...panels.map(rect => Math.floor(rect.left))),
+                right: Math.max(...panels.map(rect => Math.ceil(rect.right)))
+              }
+            }
+          })()
+        JS
+
+        assert_operator metrics["scrollWidth"], :<=, metrics["vw"], "Document overflowed phone width: #{metrics.inspect}"
+        %w[main section device case scenario panels].each do |key|
+          assert_operator metrics[key]["left"], :>=, 0, "#{key} overflowed left edge: #{metrics.inspect}"
+          assert_operator metrics[key]["right"], :<=, metrics["vw"], "#{key} overflowed right edge: #{metrics.inspect}"
+        end
+      end
+    end
+  ensure
+    page.current_window.resize_to(*ApplicationSystemTestCase::SCREEN_SIZE)
+  end
+
   private
     def wait_for_simulator_controller
       page.document.synchronize(8) do
