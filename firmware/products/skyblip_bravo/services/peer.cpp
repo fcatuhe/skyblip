@@ -132,6 +132,7 @@ void PeerService::take(const events::RxFrame& frame, uint32_t now_ms) {
     const bool changed = !same_pin(before, settings_.peer);
     if (changed) {
         gate_.unpair();
+        if (!settings_.peer.pinned) context_.state.backlight_permille = 0;
         config_.note_settings_changed();
     }
     switch (heard) {
@@ -191,6 +192,7 @@ void PeerService::adopt_aircraft_address(uint32_t aircraft_address) {
 void PeerService::follow(const events::BluetoothAddress& go, const comms::PeerClaim& claim,
                          uint32_t now_ms) {
     following_ = Following{go, claim.call, claim.boot_epoch, now_ms};
+    context_.state.backlight_permille = claim.backlight_permille;
     const Alarm alarm = static_cast<Alarm>(claim.alarm);
     if (settings_.go_alarm == alarm) return;
     settings_.go_alarm = alarm;

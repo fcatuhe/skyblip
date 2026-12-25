@@ -136,6 +136,7 @@ class BravoService : public runtime::Service {
     uint32_t claimed_ms_{0};
     annunciation::Call claimed_call_{};
     Alarm claimed_alarm_{Alarm::Off};
+    uint16_t claimed_backlight_permille_{0};
     uint32_t boot_epoch_{0};
     uint32_t health_heard_ms_{0};
     uint32_t started_ms_{0};

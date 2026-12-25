@@ -55,9 +55,10 @@ const PEER_FRAMES_AT_THEIR_WIDEST = [
       longitude_1e7: -1800000000, position_age_ms: WIDEST_UNSIGNED, altitude_hae_mm: WIDEST_INTEGER, altitude_hae_age_ms: WIDEST_UNSIGNED,
       pressure_altitude_mm: WIDEST_INTEGER, pressure_altitude_age_ms: WIDEST_UNSIGNED, aircraft_address: 0xffffff, paired: true,
       alarm: 'loud', announcing: 'advisory', announcement: WIDEST_UNSIGNED, undismissed: 'advisory', power_off: true,
+      backlight_permille: 1000,
     },
-    'b200181c011affffffff021affffffff031903e7043a35a4e8ff053a6b49d1ff061affffffff073a7fffffff' +
-      '081affffffff093a7fffffff0a1affffffff0b1a00ffffff12f513031401151affffffff160117f5',
+    'b300181c011affffffff021affffffff031903e7043a35a4e8ff053a6b49d1ff061affffffff073a7fffffff' +
+      '081affffffff093a7fffffff0a1affffffff0b1a00ffffff12f513031401151affffffff160117f518181903e8',
   ],
 ];
 
