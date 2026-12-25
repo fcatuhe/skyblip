@@ -20,9 +20,10 @@
       <%= presentation_style_tag @presentation.css %>
     <% end %>
     <%= importmap_tags %>
+    <%= javascript_import_module_tag "ahoy-module" unless Ahoy.api_only || @preview || @translation.nil? %>
   </head>
 
-  <body>
+  <body<%= ' data-controller="journal"'.html_safe if @translation && !@preview %>>
     <%= yield %>
   </body>
 </html>

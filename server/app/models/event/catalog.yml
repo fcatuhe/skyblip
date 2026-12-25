@@ -309,6 +309,10 @@ presentation_style.updated:
   group: Admins
   says: An admin, `by_id`, updated the shared presentation CSS.
   answers: When the shared presentation stylesheet changed, and by whom.
+presentation.access_refused:
+  group: Admins
+  says: A request under `/presentations` was refused for `missing_key` or `invalid_key`, with the `path` it asked for and never the key.
+  answers: Whether a recipient received a broken or truncated presentation link, or someone is probing presentation URLs.
 oauth_grant.approved:
   group: Agents
   says: An admin connected a coding agent to the MCP server, or connected it again, `renewed`.

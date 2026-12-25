@@ -30,7 +30,7 @@ class Admin::PresentationsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_select "code", text: /\/presentations\/board-update\?key=#{presentation.token}/
-    assert_select "iframe[src=?]", "/presentations/board-update?key=#{presentation.token}&preview=1"
+    assert_select "iframe[src=?]", "/presentations/board-update?key=#{presentation.token}&preview=en"
 
     patch admin_presentation_path(presentation), params: {
       presentation: { css: ".slide h1 { color: #236FEA; }" }

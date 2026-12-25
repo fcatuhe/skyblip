@@ -16,6 +16,7 @@ en:
     sections:
       public: "Public"
       briefing: "Briefing"
+      presentations: "Presentations"
       admin: "Admin"
     channels:
       direct: "Direct"

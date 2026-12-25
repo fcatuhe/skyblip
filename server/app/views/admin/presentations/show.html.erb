@@ -72,7 +72,7 @@
 <% end %>
 
 <div class="admin-presentation-preview">
-  <iframe src="<%= presentation_share_path(@translation, preview: true) %>" title="<%= @translation.title %>" allowfullscreen></iframe>
+  <iframe src="<%= presentation_share_path(@translation, preview: @translation.locale) %>" title="<%= @translation.title %>" allowfullscreen></iframe>
 </div>
 
 <p><%= link_to "All presentations", admin_presentations_path %></p>
