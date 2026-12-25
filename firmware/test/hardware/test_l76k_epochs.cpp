@@ -1,10 +1,10 @@
-#include <cstdio>
 #include <string>
 
 #include "doctest/doctest.h"
 #include "hardware/parts/l76k/l76k.h"
 #include "hardware/parts/l76k/model.h"
 #include "test/support/l76k_rig.h"
+#include "test/support/nmea_checksum.h"
 
 using namespace skyblip;
 
@@ -26,22 +26,16 @@ class ScriptedWire : public io::Uart {
     std::string queued_;
 };
 
-std::string checksummed(const std::string& body) {
-    uint8_t checksum = 0;
-    for (const char character : body) checksum ^= static_cast<uint8_t>(character);
-    char tail[6];
-    std::snprintf(tail, sizeof(tail), "*%02X\r\n", checksum);
-    return "$" + body + tail;
-}
-
 std::string gga(const char* stamp, int altitude_m) {
     return checksummed(std::string("GPGGA,") + stamp + ",4807.038,N,01131.000,E,1,08,0.9," +
-                       std::to_string(altitude_m) + ".0,M,47.0,M,,");
+                       std::to_string(altitude_m) + ".0,M,47.0,M,,") +
+           "\r\n";
 }
 
 std::string rmc(const char* stamp, const char* latitude = "4807.038") {
     return checksummed(std::string("GPRMC,") + stamp + ",A," + latitude +
-                       ",N,01131.000,E,022.4,084.4,230325,,,A");
+                       ",N,01131.000,E,022.4,084.4,230325,,,A") +
+           "\r\n";
 }
 
 constexpr int32_t kGeoidMm = 47000;

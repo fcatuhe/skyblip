@@ -11,6 +11,7 @@
 #include "test/support/log_transfer.h"
 #include "test/support/product_rig.h"
 #include "test/support/rig_moves.h"
+#include "test/support/small_pool_rig.h"
 #include "test/support/traffic_scene.h"
 
 using namespace skyblip;
@@ -29,17 +30,10 @@ struct Offload {
     bool decoded{true};
 };
 
-void label_sector(Rig& rig, uint32_t sector, store::SectorOwner owner, uint32_t sequence,
-                  uint32_t session) {
-    store::SectorHeader header{};
-    header.owner = owner;
-    header.sequence = sequence;
-    header.session_id = session;
-    header.record_bytes = static_cast<uint8_t>(flight::kLogRecordBytes);
-    uint8_t raw[store::kSectorHeaderBytes];
-    store::encode_sector_header(header, raw);
-    REQUIRE(is_ok(rig.platform.log_flash().write(sector * platform::host::FlashRegion::kSectorBytes,
-                                                 raw, sizeof(raw))));
+void label_flight_sector(Rig& rig, uint32_t sector, store::SectorOwner owner, uint32_t sequence,
+                         uint32_t session) {
+    label_sector(rig.platform.log_flash(), sector, owner, sequence, session,
+                 static_cast<uint8_t>(flight::kLogRecordBytes));
 }
 
 void write_records(Rig& rig, uint32_t sector, uint32_t session, uint32_t first_utc_s,
@@ -264,9 +258,9 @@ TEST_CASE("flight log: a reply wider than the asking link carries is answered sm
     Rig rig;
     const uint32_t session = kBaseUtcS - 7200;
     const uint32_t slots = flight::kLogSlotsPerSector;
-    label_sector(rig, 0, store::SectorOwner::Flights, 1, session);
+    label_flight_sector(rig, 0, store::SectorOwner::Flights, 1, session);
     write_records(rig, 0, session, session, slots, false);
-    label_sector(rig, 1, store::SectorOwner::Flights, 2, session);
+    label_flight_sector(rig, 1, store::SectorOwner::Flights, 2, session);
     write_records(rig, 1, session, session + slots * 4, slots, true);
     REQUIRE(rig.setup() == Status::Ok);
     taxi(rig, 20);
@@ -332,11 +326,11 @@ TEST_CASE("flight log: a session whose middle sector went to diagnostics still r
     const uint32_t tail = 5;
     const uint32_t last = platform::host::FlashRegion::kSectorCount - 1;
 
-    label_sector(rig, last - 1, store::SectorOwner::Flights, 1, session);
+    label_flight_sector(rig, last - 1, store::SectorOwner::Flights, 1, session);
     write_records(rig, last - 1, session, session, slots, false);
-    label_sector(rig, 0, store::SectorOwner::Flights, 3, session);
+    label_flight_sector(rig, 0, store::SectorOwner::Flights, 3, session);
     write_records(rig, 0, session, session + 2 * slots * 4, tail, true);
-    label_sector(rig, last, store::SectorOwner::Diagnostics, 4, 77);
+    label_flight_sector(rig, last, store::SectorOwner::Diagnostics, 4, 77);
     REQUIRE(rig.setup() == Status::Ok);
 
     taxi(rig, 20);

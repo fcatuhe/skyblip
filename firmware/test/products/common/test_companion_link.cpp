@@ -6,13 +6,11 @@
 #include "products/skyblip_go/pages/confirm.h"
 #include "test/support/confirm_glass.h"
 #include "test/support/product_rig.h"
+#include "test/support/rig_moves.h"
 
 using namespace skyblip;
 
 namespace {
-
-void taxi(Rig& rig, uint32_t seconds) { rig.seconds(seconds, 0, 300); }
-void fly(Rig& rig, uint32_t seconds) { rig.seconds(seconds, 25000, 900); }
 
 int config_frames(Rig& rig) { return rig.platform.link().count_on(events::Endpoint::Config); }
 

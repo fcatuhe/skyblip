@@ -11,6 +11,7 @@
 #include "products/skyblip_go/settings_store.h"
 #include "test/support/capture_rig.h"
 #include "test/support/config_frame.h"
+#include "test/support/diagnostics_taps.h"
 #include "test/support/log_transfer.h"
 #include "test/support/panel_records.h"
 #include "test/support/product_rig.h"
@@ -46,12 +47,6 @@ std::vector<diagnostics::Record> offload(Rig& rig, uint32_t session) {
         if (field(link_text(frame->bytes), "ends_session") == "true") break;
     }
     return found;
-}
-
-int count_of(const std::vector<diagnostics::Record>& records, diagnostics::Type type) {
-    int count = 0;
-    for (const diagnostics::Record& record : records) count += record.type == type ? 1 : 0;
-    return count;
 }
 
 std::vector<std::string> statuses(Rig& rig) {
