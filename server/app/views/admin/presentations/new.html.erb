@@ -2,6 +2,32 @@
   <h1>New presentation</h1>
 </header>
 
-<%= render "form", presentation: @presentation %>
+<%= form_with model: [ :admin, @presentation ], class: "admin-form admin-form--wide" do |form| %>
+  <% if @presentation.errors.any? %>
+    <ul class="admin-flash admin-flash--alert" role="alert">
+      <% @presentation.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form.fields_for :translations do |translation_form| %>
+    <%= translation_form.label :locale, "Language" %>
+    <%= translation_form.select :locale, I18n.available_locales.map { [ "#{t('language_name', locale: it)} (#{it})", it.to_s ] } %>
+
+    <%= translation_form.label :title %>
+    <%= translation_form.text_field :title, required: true, autocomplete: "off" %>
+
+    <%= translation_form.label :body, "Slides HTML" %>
+    <p class="admin-field-hint">Wrap each 1920x1080 slide in <code>&lt;section class="slide"&gt;...&lt;/section&gt;</code>. Pure HTML and inline SVG. Scripts are stripped. Slide numbers are shown in the viewer overlay.</p>
+    <%= translation_form.text_area :body, rows: 22, spellcheck: false %>
+  <% end %>
+
+  <%= form.label :css, "Presentation CSS (optional)" %>
+  <p class="admin-field-hint">Loaded after the <%= link_to "shared CSS", edit_admin_presentation_style_path %> for all languages of this presentation.</p>
+  <%= form.text_area :css, rows: 10, spellcheck: false %>
+
+  <%= form.submit class: "button button--primary button--small" %>
+<% end %>
 
 <p><%= link_to "All presentations", admin_presentations_path %></p>

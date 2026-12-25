@@ -1,13 +1,17 @@
 <div class="deck-viewport"
-     data-controller="presentation"
+     data-controller="presentation<%= ' locale' unless crawler? || @preview %>"
+     data-locale-current-value="<%= @translation.locale %>"
+     data-locale-default-value="<%= I18n.default_locale %>"
+     data-locale-available-value="<%= I18n.available_locales.to_json %>"
+     data-locale-alternates-value="<%= presentation_alternate_paths(@presentation).to_json %>"
      data-action="click->presentation#handleStageClick keydown@window->presentation#handleKeydown resize@window->presentation#fit fullscreenchange@document->presentation#syncFullscreen hashchange@window->presentation#syncHash touchstart->presentation#handleTouchStart touchend->presentation#handleTouchEnd">
   <div class="deck-stage" data-presentation-target="stage">
-    <% if @presentation.slides_count > 0 %>
-      <%= presentation_body_html @presentation %>
+    <% if @translation.slides_count > 0 %>
+      <%= presentation_body_html @translation %>
     <% else %>
       <section class="slide title">
         <p class="kicker">Presentation</p>
-        <h1 class="h-big"><%= @presentation.title %></h1>
+        <h1 class="h-big"><%= @translation.title %></h1>
         <p class="sub">No slides yet.</p>
       </section>
     <% end %>
@@ -53,5 +57,30 @@
         <path d="M7.5 3.5v4h-4M16.5 7.5h-4v-4M12.5 16.5v-4h4M3.5 12.5h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
     </button>
+
+    <% if @presentation.ordered_translations.many? %>
+      <span class="deck-divider" aria-hidden="true"></span>
+
+      <details class="deck-locale-switcher" aria-label="Language">
+        <summary>
+          <%= locale_flag(@translation.locale) %>
+          <span><%= @translation.locale.upcase %></span>
+        </summary>
+        <ul>
+          <% presentation_switcher_translations(@presentation).each do |translation| %>
+            <% label = safe_join([ locale_flag(translation.locale), t("language_name", locale: translation.locale) ]) %>
+            <li lang="<%= translation.locale %>">
+              <% if translation.locale == @translation.locale %>
+                <span aria-current="true"><%= label %></span>
+              <% else %>
+                <%= link_to label, presentation_share_path(translation, preview: @preview),
+                      hreflang: translation.locale,
+                      data: { presentation_target: "localeLink", action: "locale#choose", locale_locale_param: translation.locale } %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </details>
+    <% end %>
   </nav>
 </div>

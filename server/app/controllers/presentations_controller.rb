@@ -1,6 +1,5 @@
 class PresentationsController < ApplicationController
   allow_unauthenticated_access
-  skip_around_action :switch_locale
   skip_after_action :track_action
 
   layout "presentation"
@@ -20,10 +19,17 @@ class PresentationsController < ApplicationController
   end
 
   def show
-    @presentation = Presentation.find_by(token: params[:token]) if params[:token].present?
+    @presentation = Presentation.includes(:translations).find_by(token: params[:key]) if params[:key].present?
 
     if @presentation
-      @presentation_style = Presentation::Style.current
+      @translation = @presentation.translation_for(I18n.locale)
+      if @translation
+        @presentation_style = Presentation::Style.current
+        @preview = params[:preview].present?
+      else
+        fallback = fallback_translation(@presentation)
+        redirect_to presentation_path(slug: fallback.slug, locale: fallback.locale_parameter, key: @presentation.token)
+      end
     else
       render :forbidden, status: :forbidden
     end
@@ -38,5 +44,10 @@ class PresentationsController < ApplicationController
 
     def allow_inline_slide_styles
       request.content_security_policy_nonce_directives = %w[script-src]
+    end
+
+    def fallback_translation(presentation)
+      preferred = [ cookies[:locale], *browser_locales, I18n.default_locale.to_s ].compact.uniq
+      preferred.lazy.filter_map { presentation.translation_for(it) }.first || presentation.default_translation
     end
 end
