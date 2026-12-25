@@ -16,10 +16,17 @@ module BriefingTestHelper
       client_hints platform:, mobile:, brands: [ { brand: "Chromium", version: "142" }, { brand: "Google Chrome", version: "142" } ]
     end
 
-    def in_firefox = client_hints(nil)
+    def in_firefox
+      client_hints(nil)
+      without_web_serial
+    end
 
     def without_web_bluetooth
-      page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: "delete navigator.bluetooth")
+      page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: "delete Navigator.prototype.bluetooth; delete navigator.bluetooth;")
+    end
+
+    def without_web_serial
+      page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: "delete Navigator.prototype.serial; delete navigator.serial;")
     end
 
     def client_hints(hints)
@@ -29,6 +36,12 @@ module BriefingTestHelper
 
     def plugged_in(device)
       script = "#{FAKE_USB_JS}\nfakeUsb.plug(#{device.to_json});"
+      page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: script)
+    end
+
+    def plugged_in_skyblip(*units, permitted: false)
+      script = "#{FAKE_USB_JS}\n"
+      units.each { |unit| script << "fakeUsb.plugSkyblip(#{unit.to_json}, { permitted: #{permitted.to_json} });\n" }
       page.driver.browser.page.command("Page.addScriptToEvaluateOnNewDocument", source: script)
     end
 

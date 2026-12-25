@@ -24,6 +24,9 @@
 #include "hardware/platform/zephyr/dfu.h"
 #include "hardware/platform/zephyr/reset_causes.h"
 #include "hardware/platform/zephyr/supply_monitor.h"
+#if defined(CONFIG_USB_DEVICE_STACK_NEXT)
+#include "hardware/platform/zephyr/usb_link.h"
+#endif
 
 namespace skyblip::platform::zephyr {
 
@@ -73,19 +76,28 @@ class PowerDown : protected power::PowerDownSink {
     }
 
     static bool take_external_power_rose() {
-        const bool rose = nrf_power_event_check(NRF_POWER, NRF_POWER_EVENT_USBDETECTED);
+        const bool hardware = nrf_power_event_check(NRF_POWER, NRF_POWER_EVENT_USBDETECTED);
         nrf_power_event_clear(NRF_POWER, NRF_POWER_EVENT_USBDETECTED);
-        return rose;
+#if defined(CONFIG_USB_DEVICE_STACK_NEXT)
+        return usb_link::take_vbus_rose() || hardware;
+#else
+        return hardware;
+#endif
     }
 
     void system_off(power::Switch power_switch) {
         power_switch_ = power_switch;
         (void)write_boot_magic(Dfu::boot_magic_for_system_off(factory_dfu_button_, power_switch));
+        const bool vbus_before = nrf_power_usbregstatus_vbusdet_get(NRF_POWER);
+#if defined(CONFIG_USB_DEVICE_STACK_NEXT)
+        usb_link::shutdown();
+#endif
         power::power_down(*this);
         clear_stale_latches();
+        const bool vbus_now = nrf_power_usbregstatus_vbusdet_get(NRF_POWER);
+        const bool vbus_rose = take_external_power_rose() || (!vbus_before && vbus_now);
         if (const std::optional<power::Underway> underway = power::restart_on_system_off(
-                charges_while_off_, Dfu::recovery_armed(), power_switch,
-                nrf_power_usbregstatus_vbusdet_get(NRF_POWER), take_external_power_rose()))
+                charges_while_off_, Dfu::recovery_armed(), power_switch, vbus_now, vbus_rose))
             restart(*underway);
         sys_poweroff();
     }

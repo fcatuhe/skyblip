@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { DRIVE_FILE, Installer, USB_VENDORS } from '#skyblip/installer';
+import { DRIVE_FILE, Installer, USB_FILTERS } from '#skyblip/installer';
 import { LAYOUTS, RECORD_BYTES, parseUf2, readSpan, recordPage, trustRecord } from '#skyblip/uf2';
 import { FakeNode } from './fake_meshtastic.mjs';
 import { releaseUf2 } from './fake_uf2.mjs';
@@ -95,7 +95,7 @@ function written(drive) {
 test('a T-Echo running Meshtastic is named, restarted into its drive, and given skyBlip with this browser trusted', async () => {
   const { unit, node, drive, port, asked } = installer({ node: new FakeNode({ nodeNum: 0x9a3f2a, hwModel: 7 }) });
   await unit.restart();
-  assert.deepEqual(asked, [{ filters: USB_VENDORS.map(usbVendorId => ({ usbVendorId })) }]);
+  assert.deepEqual(asked, [{ filters: USB_FILTERS }]);
   assert.deepEqual(port.opened, { baudRate: 115200 });
   assert.equal(node.restarted, true);
   assert.equal(port.closed, true);
@@ -142,6 +142,17 @@ test('an X1 already in its bootloader goes straight to its drive as a Bravo, and
   assert.equal(port.opened, null);
   assert.equal(node.restarted, false);
   assert.deepEqual(recorded.find(([name]) => name === 'installer.port_chosen'), ['installer.port_chosen', { usb_vendor: 0x2886, usb_product: 0x0057, firmware: 'bootloader' }]);
+});
+
+test('a unit already running skyBlip is handed over as running_skyblip without opening it as Meshtastic', async () => {
+  const port = new FakePort(new FakeNode(), { usbVendorId: 0x1209, usbProductId: 0x5afe });
+  const { unit, node, recorded } = installer({ port });
+  await unit.restart();
+  assert.equal(unit.state.phase, 'running_skyblip');
+  assert.equal(unit.state.port, port);
+  assert.equal(port.opened, null);
+  assert.equal(node.restarted, false);
+  assert.deepEqual(recorded.find(([name]) => name === 'installer.port_chosen'), ['installer.port_chosen', { usb_vendor: 0x1209, usb_product: 0x5afe, firmware: 'skyblip' }]);
 });
 
 test('a unit on SoftRF, which cannot restart into its drive, gets the gesture at once, with no product, since a T-Echo and an X1 show the same port', async () => {
@@ -309,4 +320,16 @@ test('a restart that cuts the last write or close still leaves the build ready t
     assert.deepEqual({ phase: unit.state.phase, notice: unit.state.notice }, { phase: 'written', notice: null }, restartIn);
     assert.match(recorded.find(([name]) => name === 'installer.wrote')[1].detail, /state had changed/);
   }
+});
+
+test('written state reports usbLink from the UF2 protected TLV, not from the build number', async () => {
+  const without = installer({ release: releaseUf2('go', { version: { major: 0, minor: 8, revision: 5, build: 3828 }, usbLink: false }) });
+  await without.unit.restart();
+  await without.unit.install();
+  assert.equal(without.unit.state.usbLink, false);
+
+  const wired = installer({ release: releaseUf2('go', { version: { major: 0, minor: 8, revision: 5, build: 3828 }, usbLink: true }) });
+  await wired.unit.restart();
+  await wired.unit.install();
+  assert.equal(wired.unit.state.usbLink, true);
 });

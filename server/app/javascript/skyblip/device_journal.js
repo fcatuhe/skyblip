@@ -55,7 +55,7 @@ export class DeviceWitness {
       this.#read = false;
       this.#dropRead = false;
       this.#pairingRead = undefined;
-      return { entries: [['device.connected', { connect_ms: returned ? null : connectMs, returned }]], failedConnectMs: null };
+      return { entries: [['device.connected', { connect_ms: returned ? null : connectMs, returned, transport: state.transport ?? null }]], failedConnectMs: null };
     }
     if (before?.phase === 'connecting' && !linked(state) && state.phase !== 'connecting') {
       const failedConnectMs = this.#connectingSince === null ? null : Math.round(now - this.#connectingSince);
@@ -66,7 +66,7 @@ export class DeviceWitness {
       const linkedMs = this.#linkedSince === null ? null : Math.round(now - this.#linkedSince);
       this.#linkedSince = null;
       return {
-        entries: [['device.disconnected', { phase: before.phase, expected: EXPECTED_DROP.has(state.phase) || state.left === true, linked_ms: linkedMs }]],
+        entries: [['device.disconnected', { phase: before.phase, expected: EXPECTED_DROP.has(state.phase) || state.left === true, linked_ms: linkedMs, transport: before.transport ?? null }]],
         failedConnectMs: null,
       };
     }
@@ -107,9 +107,11 @@ export class DeviceWitness {
   #notice(before, state, failedConnectMs = null) {
     if (!state.notice || sameNotice(state.notice, before?.notice)) return [];
     const { key, during, detail, diagnostic, stage } = state.notice;
+    const transport = state.transport ?? before?.transport ?? null;
     return [['device.noticed', {
       key, during, detail: detail ?? diagnostic,
       ...(stage && { stage }),
+      ...(transport && { transport }),
       ...(failedConnectMs !== null && { connect_ms: failedConnectMs }),
       phase: state.phase, task: taskOf(before?.task ?? state.task),
     }]];

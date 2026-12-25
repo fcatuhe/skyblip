@@ -149,6 +149,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       click_button "Connect"
       assert_selector ".unit-message", text: "Not in the list? Wait a few seconds, then connect again. If it is still missing, its new firmware did not start. Install it again over USB."
       assert_no_button "Install again"
+      assert_no_selector ".setup-choices:not([hidden])"
       assert_button "Connect"
     end
   end
@@ -344,7 +345,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     with_installers do
       visit "/briefing/setup"
       click_button "Install"
-      assert_selector ".unit-message", text: "Nothing listed? Switch the device on and try another cable: many USB-C cables only charge. A unit already running skyBlip lists no USB port: connect it over Bluetooth."
+      assert_selector ".unit-message", text: "Nothing listed? Switch the device on and try another cable: many USB-C cables only charge. A unit already running older skyBlip firmware connects over Bluetooth."
       screen "51-port-closed"
 
       click_button "Connect it over Bluetooth"
@@ -376,12 +377,13 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go
     with_installers do
       visit "/briefing/setup"
+      assert_selector "details.setup-linux:not([open])"
       within ".setup-linux" do
-        assert_selector "h2", text: "On Linux, before you start"
+        find("summary", text: "On Linux? Port and drive permissions").click
         assert_button text: /sudo usermod -aG dialout \$USER\s+Copy/
-        assert_text "On Arch Linux, the group is uucp."
+        assert_button text: /sudo usermod -aG uucp \$USER\s+Copy/
         assert_button text: /sudo snap connect chromium:removable-media\s+Copy/
-        assert_no_text "Do the Bluetooth steps on this page first."
+        assert_no_text "Turn on Web Bluetooth"
       end
       screen "54-linux-start"
 
@@ -401,12 +403,13 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     with_installers do
       visit "/briefing/setup"
       within(".setup-linux") { assert_text "Turn on Web Bluetooth with the steps on this page first. Chrome restarts to apply it" }
+      find(".bluetooth-check-summary").click
       assert_selector ".bluetooth-check [data-check=flag]", text: "To do"
       screen "55-linux-start-without-web-bluetooth"
 
       click_button "Install"
       click_button "Choose the drive"
-      assert_text "This computer cannot reach Go 3F2A over Bluetooth. Verify the firmware and finish setup on your phone."
+      assert_text "This computer cannot connect to Go 3F2A. Finish the setup on an Android phone."
       assert_text "Or turn on Web Bluetooth with the steps on this page. Once Chrome has restarted, open Your devices and connect it from there."
       assert_no_button "Connect to verify"
     end
@@ -438,8 +441,11 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go(refusesOpen: true)
     with_installers do
       visit "/briefing/setup"
+      assert_selector "details.setup-linux:not([open])"
       click_button "Install"
       assert_selector ".unit-message", text: "or Linux does not let this browser open it. Close any program using it. If none is, run sudo usermod -aG dialout $USER in a terminal"
+      assert_selector "details.setup-linux[open]"
+      assert_button text: /sudo usermod -aG uucp \$USER\s+Copy/
       assert_button "Install"
       screen "53-port-linux"
     end
@@ -464,13 +470,13 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     plugged_in a_meshtastic_go
     with_installers do
       visit "/briefing/setup"
-      assert_text "Bluetooth is off or missing on this computer. Install from it anyway. The last step shows a code that carries the setup to your phone."
+      assert_text "Bluetooth is off or missing on this computer. You can install from it, then finish on an Android phone with the code shown at the last step."
       screen "60-no-bluetooth-start"
 
       click_button "Install"
       click_button "Choose the drive"
-      assert_text "This computer cannot reach Go 3F2A over Bluetooth. Verify the firmware and finish setup on your phone."
-      assert_text "Briefing opens on this step: choose activate 3F2A skyBlip in the list."
+      assert_text "This computer cannot connect to Go 3F2A. Finish the setup on an Android phone."
+      assert_text "Choose activate 3F2A skyBlip in the list. A new Go asks for one press on its button."
       assert_selector ".setup-handoff img[src^='/briefing/setup/handoff?installed=go&tag=3f2a&build='][alt='Code that opens this setup on your phone']"
       assert_text "Or turn on Bluetooth with the steps on this page, and Connect to verify appears here."
       assert_no_button "Connect to verify"
@@ -642,7 +648,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     without_web_bluetooth
     with_installers do
       visit "/briefing/setup?installed=go&tag=3f2a"
-      assert_text "skyBlip is installed on Go 3F2A, but this browser cannot connect over Bluetooth. Open this page in Chrome on an Android phone, or on a computer with Bluetooth."
+      assert_text "skyBlip is installed on Go 3F2A, but this browser cannot connect to it. Open this page in Chrome on an Android phone, or go back to the computer that installed it."
       assert_button "Copy the link"
       assert_no_link "Install it by hand instead"
       assert_no_selector ".setup-steps"
@@ -687,6 +693,20 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       assert_selector ".unit-message", text: "The connection dropped before the device applied it. Nothing changed. Set the aircraft later, on the device's page."
       click_button "Done"
       assert_text "Bravo 5C1D is ready."
+    end
+  end
+
+  test "picking an already-running skyBlip on the channel page's cable install moves to the drive step instead of bouncing back to the device page" do
+    in_chrome_on "Linux"
+    in_range
+    without_web_bluetooth
+    plugged_in_skyblip a_go
+    with_installers("github/development_installers") do
+      visit "/briefing/setup?channel=development"
+      click_button "Install"
+      assert_current_path "/briefing/setup?channel=development"
+      assert_text "Start the installer of Go"
+      assert_button "Choose the drive"
     end
   end
 

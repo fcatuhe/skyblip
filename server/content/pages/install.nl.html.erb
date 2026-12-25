@@ -2,13 +2,13 @@
 title: "skyBlip installeren vanuit je browser"
 nav_title: Installeren
 slug: installeren
-description: "Installeer skyBlip op Go of Bravo. Je hebt een computer met Chrome of Edge en een USB-C-kabel nodig. Verbind via Bluetooth met computer of Android."
-updated_on: "2026-11-25"
+description: "Installeer skyBlip op Go of Bravo met Chrome of Edge en een USB-C-kabel. Verbind via Bluetooth, USB-kabel of Android-telefoon."
+updated_on: "2026-12-25"
 ---
 
 <header class="page-hero">
   <h1>Installeer skyBlip vanuit je browser</h1>
-  <p class="page-hero-subtitle">Computer, Chrome of Edge, USB-C-kabel. Bluetooth op de computer of een Android-telefoon.</p>
+  <p class="page-hero-subtitle">Computer, Chrome of Edge, USB-C-kabel. Bluetooth is optioneel.</p>
 </header>
 
 <section id="steps" class="band band--tint">
@@ -25,7 +25,7 @@ updated_on: "2026-11-25"
       </li>
       <li>
         <h3>Verbinden</h3>
-        <p>Via Bluetooth, vanaf je computer of een Android-telefoon met Chrome.</p>
+        <p>Via Bluetooth, via de USB-kabel of vanaf een Android-telefoon. Briefing laat zien wat je computer kan.</p>
       </li>
       <li>
         <h3>Vliegen</h3>
@@ -39,9 +39,10 @@ updated_on: "2026-11-25"
 <section id="connected" class="band">
   <h2 class="section-title">Goed om te weten</h2>
   <p>Een nieuwe Go wordt in Briefing geactiveerd, zonder account. Bravo heeft geen activering nodig.</p>
-  <p>Geen Bluetooth op je computer? Installeer via USB, scan daarna de code met een Android-telefoon en open de link in Chrome om de configuratie af te maken. Op de telefoon vraagt een nieuwe Go je één keer op de knop te drukken om hem te activeren.</p>
-  <p>Voor een Tango installeer je beide apparaten en koppel je ze daarna in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-  <p>Draait je apparaat al op skyBlip? <%= link_to "Verbind hem in Briefing", briefing_root_path(locale: I18n.locale) %> voor instellingen en updates.</p>
+  <p>Heeft je computer Bluetooth, dan verbindt Briefing via Bluetooth. Zodra het apparaat klaar is, biedt Briefing ook een code aan (de computer verbreekt eerst de verbinding) zodat je het op het vliegveld in Chrome op een Android-telefoon kunt openen voor instellingen.</p>
+  <p>Geen Bluetooth op je computer? Met skyBlip 0.8.6 of nieuwer toont Briefing na de installatie twee keuzes: scan de code met een Android-telefoon en open de link in Chrome zodat je onderweg instellingen kunt wijzigen (een nieuwe Go vraagt één keer op de knop te drukken), of maak de installatie bij een iPhone of zonder Android-telefoon af op de computer via de USB-kabel.</p>
+  <p>Voor een Tango installeer je beide apparaten en koppel je ze daarna in <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>. Zonder Bluetooth op de computer sluit je beide apparaten tegelijk aan om ze te koppelen.</p>
+  <p>Draait je apparaat al op skyBlip? <%= link_to "Verbind hem in Briefing", briefing_root_path(locale: I18n.locale) %> voor instellingen en updates. Updates lopen via Bluetooth, of via de USB-kabel op een computer met skyBlip 0.8.6 of nieuwer (bij een oudere versie zonder Bluetooth installeer je opnieuw via <%= link_to "Installeren", briefing_setup_path(locale: I18n.locale) %>).</p>
 </section>
 
 <section id="si-quelque-chose-bloque" class="band band--tint">
@@ -50,11 +51,11 @@ updated_on: "2026-11-25"
     <h3 id="not-found">Het apparaat verschijnt niet</h3>
     <p>Zet het aan en probeer een USB-C-kabel die ook data doorgeeft. Gebruik Chrome of Edge op een computer voor begeleide USB-installatie. Lukt dat niet, kopieer de software dan handmatig.</p>
     <h3 id="no-bluetooth">Je computer heeft geen Bluetooth</h3>
-    <p>Installeer eerst via USB. Scan daarna de code met de camera van een Android-telefoon en open de link in Chrome. Zonder camera open je skyblip.eu/setup in Chrome op die telefoon en tik je op &quot;Verbinden&quot;. Je kunt ook een USB-Bluetoothadapter in de computer steken en vanaf daar verbinden. Een iPhone kan het apparaat niet met Briefing verbinden.</p>
+    <p>Installeer eerst via USB. Met skyBlip 0.8.6 of nieuwer toont Briefing daarna twee keuzes. Met een Android-telefoon scan je de code met de camera en open je de link in Chrome (zonder camera open je skyblip.eu/setup in Chrome op die telefoon en tik je op &quot;Verbinden&quot;). Met een iPhone of zonder Android-telefoon klik je op &quot;Verbinden met een USB-kabel&quot; om op de computer af te ronden (een iPhone kan het apparaat niet met Briefing verbinden). Je kunt ook een USB-Bluetoothadapter in de computer steken. Lukt de USB-verbinding niet, gebruik dan de Android-code of klik op &quot;Opnieuw installeren&quot;.</p>
     <h3 id="manual">De software handmatig installeren</h3>
     <p>Download het <code>.uf2</code>-bestand voor jouw apparaat van de <%= link_to "skyBlip-releasespagina", "#{Rails.configuration.x.repository_url}/releases/latest" %>.</p>
     <ul>
-      <li><strong>Go of Go+:</strong> Sluit het apparaat aan en druk tweemaal snel op RESET. Die knop zit bovenin aan de linkerkant. Kopieer het Go-bestand naar de schijf <strong>TECHOBOOT</strong>. Voor een nieuwe Go <%= link_to "activeer je hem via Bluetooth", briefing_activation_path(locale: I18n.locale) %> in Chrome of Edge op een computer of Android. Volg het verzoek op het scherm van Go.</li>
+      <li><strong>Go of Go+:</strong> Sluit het apparaat aan en druk tweemaal snel op RESET. Die knop zit bovenin aan de linkerkant. Kopieer het Go-bestand naar de schijf <strong>TECHOBOOT</strong>. Voor een nieuwe Go <%= link_to "activeer je hem in Briefing", briefing_activation_path(locale: I18n.locale) %> via Bluetooth (of via USB met skyBlip 0.8.6 of nieuwer) in Chrome of Edge op een computer, of via Bluetooth op Android. Volg het verzoek op het scherm van Go.</li>
       <li><strong>Bravo:</strong> Koppel het apparaat los. Houd de knop ingedrukt terwijl je hem weer aansluit. Laat los zodra de led wit brandt. Kopieer het bestand voor skyBlip Bravo naar de schijf <strong>X1</strong>.</li>
     </ul>
     <h3 id="transponder">Je eigen transponder verschijnt als verkeer</h3>

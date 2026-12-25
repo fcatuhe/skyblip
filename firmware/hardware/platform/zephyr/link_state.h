@@ -28,6 +28,11 @@ inline uint16_t session_of(struct bt_conn* connection) {
     return static_cast<uint16_t>(bt_conn_index(connection) + 1);
 }
 
+inline void forward_events() {
+    events::LinkEvent event{};
+    while (g_bus != nullptr && g_sessions.pop(event)) (void)g_bus->link_events.push(event);
+}
+
 constexpr int kMaxNotifyAttributes = 2;
 int notify_attributes(events::Endpoint endpoint, const struct bt_gatt_attr** out);
 

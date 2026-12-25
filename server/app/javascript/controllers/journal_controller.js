@@ -37,7 +37,7 @@ export default class extends Controller {
     if (!opened) {
       opened = true
       this.journal.record("browser.opened", {
-        bluetooth: "bluetooth" in navigator, standalone: matchMedia("(display-mode: standalone)").matches || navigator.standalone === true,
+        bluetooth: "bluetooth" in navigator, serial: "serial" in navigator, standalone: matchMedia("(display-mode: standalone)").matches || navigator.standalone === true,
         online: navigator.onLine, storage: storageWorks(), ...browserFactsOf(navigator),
       })
     }

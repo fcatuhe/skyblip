@@ -1,8 +1,8 @@
-const USB_BRIDGES = { 0x1a86: 'CH340', 0x0403: 'FTDI', 0x10c4: 'CP210x', 0x303a: 'ESP32', 0x239a: 'Adafruit' };
+import { hasWebSerial } from '#skyblip/readiness';
 
-export function hasWebSerial() {
-  return Boolean(globalThis.navigator && navigator.serial);
-}
+export { hasWebSerial };
+
+const USB_BRIDGES = { 0x1a86: 'CH340', 0x0403: 'FTDI', 0x10c4: 'CP210x', 0x303a: 'ESP32', 0x239a: 'Adafruit' };
 
 export async function openSerial({ baudRate, onBytes, onClose }) {
   if (!hasWebSerial()) throw new Error('This browser has no Web Serial: use Chrome or Edge on a computer.');

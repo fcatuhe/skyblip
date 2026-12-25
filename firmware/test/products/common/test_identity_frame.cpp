@@ -1,6 +1,7 @@
 #include <optional>
 #include <string>
 
+#include "core/comms/link_sessions.h"
 #include "core/dfu/update.h"
 #include "doctest/doctest.h"
 #include "test/support/bravo_rig.h"
@@ -77,14 +78,25 @@ TEST_CASE("identity: a unit that cannot read its running version refuses no_vers
 TEST_CASE(
     "identity: the frame at its widest is the size kept for it, and a narrower link is told") {
     Desk widest;
+    widest.config.serve_usb_link();
     widest.dfu.running_image_version = dfu::kWidestVersion;
     widest.ask();
     CHECK(widest.link.last().bytes.size() == size_t(comms::IdentityLink::kIdentityFrameBytes));
 
     Desk narrow;
+    narrow.config.serve_usb_link();
     narrow.dfu.running_image_version = dfu::kWidestVersion;
     narrow.link.declare_payload_bytes(comms::IdentityLink::kIdentityFrameBytes - 1);
     CHECK(narrow.ask() == config_refusal("small_mtu"));
+}
+
+TEST_CASE("identity: a unit that serves the USB link declares it, and one without omits it") {
+    Desk plain;
+    CHECK(plain.ask().find("\"usb_link\"") == std::string::npos);
+
+    Desk wired;
+    wired.config.serve_usb_link();
+    CHECK(wired.ask().find("\"usb_link\":true") != std::string::npos);
 }
 
 TEST_CASE("identity: a product that hands the config service no identity answers unknown_command") {
@@ -118,5 +130,29 @@ TEST_CASE("identity: a Bravo, keyless and never activated, names itself and its 
     CHECK(rig.last_on(events::Endpoint::Config) ==
           "{\"command\":\"identity\",\"product\":\"bravo\",\"variant\":\"standard\",\"version\":"
           "\"0.3.0+1234\",\"release\":false,\"device_id\":\"8f3a1c2e9b7d4f60\",\"bluetooth_tag\":"
-          "16170}");
+          "16170,\"usb_link\":true}");
+}
+
+TEST_CASE("identity: answered to an unclaimed peer without taking or disturbing the claim") {
+    Desk fresh;
+    CHECK(fresh.ask().rfind("{\"command\":\"identity\"", 0) == 0);
+    CHECK_FALSE(fresh.config.claim().held());
+
+    Desk claimed;
+    REQUIRE(claimed.say("{\"command\":\"status\"}").rfind("{\"command\":\"status\"", 0) == 0);
+    REQUIRE(claimed.config.claim().held());
+    REQUIRE(claimed.config.claim_holder() == 1);
+
+    claimed.link.raise_link(comms::LinkSessions::kUsbSessionId);
+    events::RxFrame usb =
+        link_frame(events::Endpoint::Config, comms::LinkSessions::kUsbSessionId, kAsk);
+    usb.connection = claimed.link.connection(comms::LinkSessions::kUsbSessionId);
+    const size_t before = claimed.link.sent.size();
+    claimed.config.on_rx(usb);
+
+    REQUIRE(claimed.link.sent.size() == before + 1);
+    CHECK(claimed.link.last().session == comms::LinkSessions::kUsbSessionId);
+    CHECK(link_text(claimed.link.last().bytes).rfind("{\"command\":\"identity\"", 0) == 0);
+    CHECK(claimed.config.claim().held());
+    CHECK(claimed.config.claim_holder() == 1);
 }

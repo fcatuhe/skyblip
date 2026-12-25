@@ -23,6 +23,11 @@ class Release::Notes
     end
   end
 
+  def usb_link?(product = nil)
+    headings = product ? [ "skyBlip #{product.capitalize}" ] : @items.keys.select { it.start_with?("skyBlip ") }
+    headings.any? { |heading| @items.fetch(heading, []).any? { it.include?("over Bluetooth or USB") } }
+  end
+
   private
     def items_by_heading(markdown)
       heading = nil

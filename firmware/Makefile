@@ -30,6 +30,7 @@ FUZZ_SECONDS_air ?= 60
 FUZZ_SECONDS_adsb ?= 30
 FUZZ_SECONDS_adsb_assembly ?= 30
 FUZZ_SECONDS_dfu ?= 30
+FUZZ_SECONDS_wire_frame ?= 30
 FUZZ_SECONDS_link ?= 90
 FUZZ_SECONDS_peer_bravo ?= 60
 FUZZ_SECONDS_peer_go ?= 60
@@ -80,7 +81,7 @@ WEB_STAMP := $(BUILD)/web/emsdk-version
 WEB_OBJ := $(patsubst %.cpp,$(WEB_BUILD)/%.o,$(WEB_SRC)) $(patsubst %.c,$(WEB_BUILD)/%.o,$(VENDOR_SRC))
 WEB_CXXFLAGS := -std=c++20 -O2 -Wall -Wextra -Wshadow -Werror -I. -Ivendor -fno-exceptions -fno-rtti -MMD -MP
 
-FUZZ_WIRE_NAMES := nmea adsb air adsb_assembly dfu
+FUZZ_WIRE_NAMES := nmea adsb air adsb_assembly dfu wire_frame
 
 .PHONY: test test-sanitize test-protocols fuzz fuzz-replay fuzz-quick fuzzers all clean browser watch tidy
 all: test

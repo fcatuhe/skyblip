@@ -109,6 +109,7 @@ Rails.application.routes.draw do
       resource :screen_test, only: :show, module: :devices, constraints: { device_slug: /go-[0-9a-f]+/ }
       resource :browsers, only: :show, module: :devices
       resource :terminal, only: :show, module: :devices
+      resource :handoff, only: :show, module: :devices, defaults: { format: :svg }
       resources :captures, only: :create, module: :devices
     end
     resource :activation, only: :show, path: "activate"

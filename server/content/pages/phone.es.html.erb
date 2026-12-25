@@ -5,7 +5,7 @@ nav_title: "Móvil"
 description: "Recibe tráfico ADS-L, FLARM y ADS-B por Bluetooth en SkyDemon, SDVFR Next o EasyVFR con skyBlip Go o Bravo, sin emparejar."
 parent: guides
 share_image: radar
-updated_on: "2026-12-19"
+updated_on: "2026-12-25"
 ---
 
 <section>
@@ -58,7 +58,7 @@ updated_on: "2026-12-19"
     Consulta <%= link_to_page "updates", label: "la guía de actualizaciones" %> para actualizar Go y Bravo en paralelo, gestionar navegadores de confianza, canales y recuperación por USB.
   </p>
   <p class="lede">
-    <%= link_to "Briefing", briefing_root_path %> envía un archivo de firmware firmado por la misma conexión Bluetooth, desde Chrome o Edge. En la página del dispositivo, abre Firmware, en Dispositivo: muestra la versión instalada y si hay una actualización. La pantalla pide permiso una vez e indica la versión antes de que el dispositivo acepte e instale el archivo. El nuevo firmware debe iniciar la radio, recibir datos del receptor y actualizar la pantalla antes de quedar instalado de forma definitiva. Si no lo consigue, el equipo vuelve al firmware anterior y a los ajustes que tenías al iniciar la actualización.
+    <%= link_to "Briefing", briefing_root_path %> envía un archivo de firmware firmado por la misma conexión Bluetooth, o por un cable USB desde un ordenador con skyBlip 0.8.6 o posterior, desde Chrome o Edge. En la página del dispositivo, abre Firmware, en Dispositivo: muestra la versión instalada y si hay una actualización. La pantalla pide permiso una vez e indica la versión antes de que el dispositivo acepte e instale el archivo. El nuevo firmware debe iniciar la radio, recibir datos del receptor y actualizar la pantalla antes de quedar instalado de forma definitiva. Si no lo consigue, el equipo vuelve al firmware anterior y a los ajustes que tenías al iniciar la actualización.
   </p>
   <p class="lede">
     Si el dispositivo no puede leer tus ajustes, te avisa y usa los valores predeterminados. En la comprobación de funcionamiento, la fila <span class="mono">STORAGE</span> muestra <span class="mono">NVS+NOR DEFAULTS</span>. El móvil te pide que compruebes el indicativo y el tipo de aeronave antes de volar.

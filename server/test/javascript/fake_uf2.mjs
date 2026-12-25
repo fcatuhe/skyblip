@@ -12,10 +12,10 @@ function blocksOf(address, bytes) {
   return blocks;
 }
 
-export function releaseUf2(product, { imageBytes = 200_000, version = { major: 0, minor: 1, revision: 0, build: 1858 }, imageProduct = product } = {}) {
+export function releaseUf2(product, { imageBytes = 200_000, version = { major: 0, minor: 1, revision: 0, build: 1858 }, imageProduct = product, usbLink = false } = {}) {
   const { slot0, slotBytes } = LAYOUTS[product];
   const mcuboot = new Uint8Array(0x8000).map((_, at) => (at * 13) & 0xff);
-  const image = signedImage(version, imageBytes, { product: imageProduct });
+  const image = signedImage(version, imageBytes, { product: imageProduct, usbLink });
   const trailer = new Uint8Array(PAGE_BYTES).fill(0xff);
   trailer.set(MCUBOOT_MAGIC, PAGE_BYTES - MCUBOOT_MAGIC.length);
   trailer[PAGE_BYTES - 24] = 0x01;

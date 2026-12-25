@@ -516,7 +516,8 @@
         {"name": "version", "number": 3, "type": "text", "required": true},
         {"name": "release", "number": 4, "type": "boolean", "required": true},
         {"name": "device_id", "number": 5, "type": "bytes", "bytes": 8, "required": true},
-        {"name": "bluetooth_tag", "number": 6, "type": "unsigned", "required": true}
+        {"name": "bluetooth_tag", "number": 6, "type": "unsigned", "required": true},
+        {"name": "usb_link", "number": 7, "type": "boolean"}
       ]
     },
     {

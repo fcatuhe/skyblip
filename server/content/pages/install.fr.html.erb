@@ -2,13 +2,13 @@
 title: "Installer skyBlip depuis votre navigateur"
 nav_title: Installer
 slug: installer
-description: "Installez skyBlip. Prévoyez un ordinateur, Chrome ou Edge et un câble USB-C. Connectez-vous en Bluetooth depuis cet ordinateur ou un téléphone Android."
-updated_on: "2026-11-25"
+description: "Installez skyBlip. Prévoyez un ordinateur, Chrome ou Edge et un câble USB-C. Connectez-vous en Bluetooth, par le câble USB ou depuis un téléphone Android."
+updated_on: "2026-12-25"
 ---
 
 <header class="page-hero">
   <h1>Installez skyBlip depuis votre navigateur</h1>
-  <p class="page-hero-subtitle">Ordinateur, Chrome ou Edge, câble USB-C. Bluetooth sur l&rsquo;ordinateur ou un téléphone Android.</p>
+  <p class="page-hero-subtitle">Ordinateur, Chrome ou Edge, câble USB-C. Le Bluetooth est facultatif.</p>
 </header>
 
 <section id="steps" class="band band--tint">
@@ -25,7 +25,7 @@ updated_on: "2026-11-25"
       </li>
       <li>
         <h3>Connectez</h3>
-        <p>En Bluetooth, depuis votre ordinateur ou un téléphone Android avec Chrome.</p>
+        <p>En Bluetooth, par le câble USB ou depuis un téléphone Android. Le Briefing affiche ce que votre ordinateur peut faire.</p>
       </li>
       <li>
         <h3>Volez</h3>
@@ -39,9 +39,10 @@ updated_on: "2026-11-25"
 <section id="connected" class="band">
   <h2 class="section-title">Bon à savoir</h2>
   <p>Un Go neuf s&rsquo;active dans le Briefing, sans compte. Bravo n&rsquo;a pas besoin d&rsquo;activation.</p>
-  <p>Votre ordinateur n&rsquo;a pas de Bluetooth&nbsp;? Installez par USB, puis scannez le code avec un téléphone Android et ouvrez le lien dans Chrome pour terminer la configuration. Sur le téléphone, un Go neuf vous demande d&rsquo;appuyer une fois sur son bouton pour l&rsquo;activer.</p>
-  <p>Pour un Tango, installez les deux appareils, puis associez-les dans le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>.</p>
-  <p>Déjà sous skyBlip ? <%= link_to "Connectez-le dans le Briefing", briefing_root_path(locale: I18n.locale) %> pour les réglages et les mises à jour.</p>
+  <p>Si votre ordinateur dispose du Bluetooth, le Briefing se connecte en Bluetooth. Une fois le boîtier prêt, il propose aussi un code (en déconnectant l&rsquo;ordinateur d&rsquo;abord) pour l&rsquo;ouvrir dans Chrome sur un téléphone Android et modifier les réglages sur le terrain.</p>
+  <p>Votre ordinateur n&rsquo;a pas de Bluetooth&nbsp;? Après l&rsquo;installation, avec skyBlip 0.8.6 ou plus récent, le Briefing propose deux choix&nbsp;: scanner le code avec un téléphone Android et ouvrir le lien dans Chrome pour régler le boîtier en déplacement (un Go neuf demande un appui sur son bouton), ou, avec un iPhone ou sans téléphone Android, terminer sur l&rsquo;ordinateur par le câble USB.</p>
+  <p>Pour un Tango, installez les deux appareils, puis associez-les dans le <%= link_to "Briefing", briefing_root_path(locale: I18n.locale) %>. Sans Bluetooth sur l&rsquo;ordinateur, branchez les deux boîtiers en même temps pour les associer.</p>
+  <p>Déjà sous skyBlip&nbsp;? <%= link_to "Connectez-le dans le Briefing", briefing_root_path(locale: I18n.locale) %> pour les réglages et les mises à jour. Les mises à jour s&rsquo;installent en Bluetooth, ou par le câble USB depuis un ordinateur avec skyBlip 0.8.6 ou plus récent (avec une version plus ancienne et sans Bluetooth, réinstallez depuis <%= link_to "l&rsquo;installation guidée".html_safe, briefing_setup_path(locale: I18n.locale) %>).</p>
 </section>
 
 <section id="si-quelque-chose-bloque" class="band band--tint">
@@ -50,11 +51,11 @@ updated_on: "2026-11-25"
     <h3 id="not-found">Le boîtier n&rsquo;apparaît pas</h3>
     <p>Allumez-le et essayez un câble USB-C qui transmet les données. Pour l&rsquo;installation guidée par USB, utilisez Chrome ou Edge sur un ordinateur. Si vous ne pouvez pas utiliser ce parcours, vous pouvez copier le logiciel à la main.</p>
     <h3 id="no-bluetooth">Votre ordinateur n&rsquo;a pas de Bluetooth</h3>
-    <p>Installez d&rsquo;abord par USB. Scannez ensuite le code avec l&rsquo;appareil photo d&rsquo;un téléphone Android et ouvrez le lien dans Chrome. Sans appareil photo, ouvrez skyblip.eu/setup dans Chrome sur ce téléphone et touchez «&nbsp;Le connecter&nbsp;». Vous pouvez aussi brancher un adaptateur Bluetooth USB sur l&rsquo;ordinateur et vous connecter depuis celui-ci. Un iPhone ne peut pas se connecter au boîtier dans le Briefing.</p>
+    <p>Installez d&rsquo;abord par USB. Avec skyBlip 0.8.6 ou plus récent, le Briefing affiche ensuite deux choix. Avec un téléphone Android, scannez le code avec l&rsquo;appareil photo et ouvrez le lien dans Chrome (sans appareil photo, ouvrez skyblip.eu/setup dans Chrome sur ce téléphone et touchez «&nbsp;Le connecter&nbsp;»). Avec un iPhone ou sans téléphone Android, cliquez sur «&nbsp;Connecter avec un câble USB&nbsp;» pour terminer sur l&rsquo;ordinateur (un iPhone ne peut pas se connecter au boîtier dans le Briefing). Vous pouvez aussi brancher un adaptateur Bluetooth USB sur l&rsquo;ordinateur. Si la connexion USB échoue, utilisez le code Android ou cliquez sur «&nbsp;Réinstaller&nbsp;».</p>
     <h3 id="manual">Installer le logiciel à la main</h3>
     <p>Téléchargez le fichier <code>.uf2</code> prévu pour votre appareil sur la <%= link_to "page des versions de skyBlip", "#{Rails.configuration.x.repository_url}/releases/latest" %>.</p>
     <ul>
-      <li><strong>Go ou Go+ :</strong> branchez le boîtier et appuyez deux fois rapidement sur le bouton RESET, en haut sur le côté gauche. Copiez le fichier du Go sur le lecteur <strong>TECHOBOOT</strong>. S&rsquo;il s&rsquo;agit d&rsquo;un Go neuf, <%= link_to "activez-le ensuite en Bluetooth", briefing_activation_path(locale: I18n.locale) %> dans Chrome ou Edge sur ordinateur ou Android. Suivez la demande affichée sur le Go.</li>
+      <li><strong>Go ou Go+&nbsp;:</strong> branchez le boîtier et appuyez deux fois rapidement sur le bouton RESET, en haut sur le côté gauche. Copiez le fichier du Go sur le lecteur <strong>TECHOBOOT</strong>. S&rsquo;il s&rsquo;agit d&rsquo;un Go neuf, <%= link_to "activez-le dans le Briefing", briefing_activation_path(locale: I18n.locale) %> en Bluetooth (ou par USB avec skyBlip 0.8.6 ou plus récent) dans Chrome ou Edge sur ordinateur, ou en Bluetooth sur Android. Suivez la demande affichée sur le Go.</li>
       <li><strong>Bravo :</strong> débranchez le boîtier. Maintenez son bouton enfoncé pendant que vous le rebranchez. Relâchez quand le voyant devient blanc. Copiez le fichier skyBlip Bravo sur le lecteur <strong>X1</strong>.</li>
     </ul>
     <h3 id="transponder">Votre propre transpondeur apparaît comme un trafic</h3>

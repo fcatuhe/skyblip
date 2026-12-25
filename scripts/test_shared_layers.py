@@ -10,13 +10,14 @@ PLATFORM = FIRMWARE / "hardware" / "platform" / "zephyr"
 PROTOCOLS = FIRMWARE / "protocols"
 
 
-def configure(activation, imu_image, central=False):
+def configure(activation, imu_image, central=False, usb=False):
     with tempfile.TemporaryDirectory() as build:
         subprocess.run(
             ["cmake", "-S", str(PROJECT), "-B", build,
              f"-DCONFIG_SKYBLIP_ACTIVATION={'ON' if activation else 'OFF'}",
              f"-DCONFIG_SKYBLIP_IMU_IMAGE={'ON' if imu_image else 'OFF'}",
              f"-DCONFIG_BT_CENTRAL={'ON' if central else 'OFF'}",
+             f"-DCONFIG_USB_DEVICE_STACK_NEXT={'ON' if usb else 'OFF'}",
              "-DCONFIG_SKYBLIP_IMU_IMAGE_LINKED=OFF"],
             check=True, capture_output=True, text=True)
         built = pathlib.Path(build)
@@ -36,10 +37,17 @@ class SharedLayers(unittest.TestCase):
         self.assertEqual(generated, set())
 
     def test_the_go_builds_its_unit_key_its_central_and_pins_its_hub_image(self):
-        platform, generated, _ = configure(activation=True, imu_image=True, central=True)
+        platform, generated, _ = configure(activation=True, imu_image=True, central=True, usb=True)
         self.assertEqual(platform, {"central.cpp", "identity.cpp", "imu_firmware.cpp", "link.cpp",
-                                    "link_advertising.cpp", "link_gatt.cpp", "mcumgr_hooks.cpp"})
+                                    "link_advertising.cpp", "link_gatt.cpp", "mcumgr_hooks.cpp",
+                                    "usb_link.cpp"})
         self.assertEqual(generated, {"skyblip_server_key.inc", "bhi260ap_fw_sha256.inc"})
+
+    def test_usb_link_is_built_only_when_the_usb_device_stack_is_enabled(self):
+        without_usb, _, _ = configure(activation=False, imu_image=False, usb=False)
+        with_usb, _, _ = configure(activation=False, imu_image=False, usb=True)
+        self.assertNotIn("usb_link.cpp", without_usb)
+        self.assertIn("usb_link.cpp", with_usb)
 
     def test_every_protocol_stack_goes_into_the_image_and_its_tests_do_not(self):
         _, _, protocols = configure(activation=False, imu_image=False)

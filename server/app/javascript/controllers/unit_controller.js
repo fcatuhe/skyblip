@@ -1,10 +1,11 @@
 import { Turbo } from "@hotwired/turbo-rails"
-import { bluetoothReadiness, nameOf } from "#skyblip/fleet"
+import { bluetoothReadiness, hasUsbLink, nameOf } from "#skyblip/fleet"
 import { listFrame } from "#skyblip/aircraft"
+import { browserSupport } from "#skyblip/readiness"
 import { connectPair, sharedPairUpdate } from "#skyblip/pair_update"
 import { settingsFrame } from "#skyblip/settings"
 import { DeviceController } from "controllers/briefing/device"
-import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, trackOf } from "controllers/briefing/facts"
+import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, shortName, trackOf } from "controllers/briefing/facts"
 import { lastRead } from "controllers/briefing/last_read"
 import { offerNewest, shelfIn } from "controllers/briefing/shelf"
 import { PROMPTS, inNotes } from "controllers/briefing/notices"
@@ -15,7 +16,7 @@ import { partnerSlugOf, tagText } from "#skyblip/tango"
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting"])
 
 export default class extends DeviceController {
-  static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerBoth", "bannerAction", "offline", "lastRead", "connect", "reconnect",
+  static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerBoth", "bannerAction", "offline", "lastRead", "connect", "connectUsb", "oldUsbNotice", "updateOverUsb", "reconnect",
                     "settings", "firmwareRow", "firmware", "diagnosticsRow", "browsersRow", "browsersCount", "terminalRow", "forgetDialog", "forgetQuestion"]
   static values = { home: String, activation: String, named: Boolean, prompts: Array }
   static outlets = ["glass"]
@@ -31,11 +32,28 @@ export default class extends DeviceController {
     super.disconnect()
   }
 
-  async link() {
+  async link({ params: { via } = {} } = {}) {
     this.failure = null
+    const useUsb = via === "usb" || (!bluetoothReadiness().ready && hasUsbLink())
     try {
-      await this.fleet.connect(this.slugValue)
+      const connected = await this.fleet.connect(this.slugValue, via ? { via } : {})
+      if (!connected) {
+        if (!useUsb) this.bleFailed = true
+        const key = useUsb ? "not_listed_usb" : (browserSupport() === "phone" ? "not_listed_phone" : "not_listed")
+        this.failure = { key }
+      } else if (connected !== this.unit) {
+        if (connected.linked) {
+          this.failure = { key: "wrong_device", picked: shortName(connected), expected: shortName(this.unit ?? { slug: this.slugValue, name: nameOf(this.slugValue), record: {} }) }
+        } else if (connected.state?.notice) {
+          this.failure = connected.state.notice
+        }
+      } else if (!connected.linked) {
+        if (!useUsb && !["other_tab_busy", "other_tab_usb"].includes(connected.state?.notice?.key)) this.bleFailed = true
+      } else {
+        this.bleFailed = false
+      }
     } catch (error) {
+      if (!useUsb) this.bleFailed = true
       this.failure = { key: "failed", detail: error.message }
     }
     this.render()
@@ -43,6 +61,7 @@ export default class extends DeviceController {
 
   async reconnect() {
     const unit = this.unit
+    const via = unit?.transport === "usb" ? "usb" : null
     if (unit.linked) {
       const dropped = new Promise(resolve => {
         const stop = this.fleet.listen(() => {
@@ -52,7 +71,7 @@ export default class extends DeviceController {
       unit.disconnect()
       await dropped
     }
-    return this.link()
+    return this.link({ params: via ? { via } : {} })
   }
 
   unlink() {
@@ -137,9 +156,22 @@ export default class extends DeviceController {
   #offline(unit, away) {
     this.offlineTarget.hidden = away
     const busy = unit?.busy ?? false
-    this.connectTarget.hidden = !bluetoothReadiness().ready
+    const bluetooth = bluetoothReadiness().ready
+    const usb = hasUsbLink()
+    const oldUsb = unit?.usbKnownMissing ?? false
+    const canUsb = usb && !oldUsb
+    const smallMtu = unit?.state?.notice?.key === "small_mtu"
+    const usbFallback = Boolean(this.bleFailed || smallMtu || ["unreachable", "link_lost"].includes(unit?.state?.notice?.key))
+    if (this.hasOldUsbNoticeTarget) this.oldUsbNoticeTarget.hidden = bluetooth || !usb || !oldUsb
+    if (this.hasUpdateOverUsbTarget) this.updateOverUsbTarget.hidden = bluetooth || !usb || !oldUsb
+    this.connectTarget.hidden = !bluetooth && !canUsb
     this.connectTarget.disabled = busy
     this.connectTarget.textContent = busy ? say("words.connecting") : this.connectTarget.dataset.label
+    if (this.hasConnectUsbTarget) {
+      this.connectUsbTarget.hidden = !(bluetooth && canUsb && usbFallback)
+      this.connectUsbTarget.disabled = busy
+      this.connectUsbTarget.textContent = busy ? say("words.connecting") : this.connectUsbTarget.dataset.label
+    }
     if (this.hasLastReadTarget) this.#lastRead(unit, away)
   }
 
@@ -165,7 +197,9 @@ export default class extends DeviceController {
     if (state?.refusedOnDevice) notes.push([say("words.reconnect_needed")])
     if (state?.image?.settings) notes.push([say(`notices.settings_${state.image.settings}`)])
     const notice = state?.notice
-    if (inNotes(notice) && !state.refusedOnDevice) notes.push([sayNotice(notice, "notices"), unit.linked ? "reconnect" : null])
+    const canUsb = hasUsbLink() && !(unit?.usbKnownMissing ?? false)
+    const shownNotice = notice?.key === "small_mtu" && canUsb ? { ...notice, key: "small_mtu_usb" } : notice
+    if (inNotes(shownNotice) && !state.refusedOnDevice) notes.push([sayNotice(shownNotice, "notices"), unit.linked ? "reconnect" : null])
     if (this.failure) notes.push([sayNotice(this.failure, "notices")])
     const shown = notes.filter(([text]) => text)
     const drawn = JSON.stringify(shown)

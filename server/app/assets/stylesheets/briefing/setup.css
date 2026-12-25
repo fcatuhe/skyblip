@@ -39,7 +39,9 @@
     background: var(--card-bg);
   }
   .setup-linux[hidden] { display: none; }
-  .setup-linux h2 { margin: 0; font-size: var(--text-base); }
+  .setup-linux summary { cursor: pointer; font-size: var(--text-s); font-weight: 600; color: var(--ink-soft); }
+  .setup-linux summary:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .setup-linux[open] summary { margin-block-end: var(--space-xs); color: var(--ink); }
   .setup-linux p { margin: 0; text-wrap: pretty; }
   .setup-linux-steps { display: grid; gap: var(--space-s); margin: 0; padding-inline-start: var(--space-inline-l); }
   .setup-linux-steps li { display: grid; gap: var(--space-2xs); justify-items: start; }
@@ -63,6 +65,30 @@
   .setup-handoff img { inline-size: 11rem; block-size: auto; border: 1px solid var(--card-border); border-radius: var(--space-xs); }
   .setup-handoff figcaption { display: grid; flex: 1 1 14rem; gap: var(--space-xs); }
   .setup-handoff p { margin: 0; text-wrap: pretty; }
+
+  .setup-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-m);
+  }
+  .setup-choices[hidden] { display: none; }
+  .setup-choice {
+    display: grid;
+    align-content: start;
+    gap: var(--space-s);
+    padding: var(--space-m) var(--space-inline-m);
+    border: 1px solid var(--card-border);
+    border-radius: var(--space-inline-xs);
+    background: var(--card-bg);
+  }
+  .setup-choice[hidden] { display: none; }
+  .setup-choice h2 { margin: 0; font-size: var(--text-base); }
+  .setup-choice p { margin: 0; text-wrap: pretty; }
+  .setup-choice .setup-handoff img { inline-size: 9.5rem; }
+  .setup-choice > div { display: grid; gap: var(--space-s); }
+  .setup-choice [hidden] { display: none; }
+  .setup-choice-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-inline-s); align-items: center; }
+  .setup-choice-actions[hidden] { display: none; }
 
   .setup-step .when-copied,
   .setup-step .is-copied .when-idle { display: none; }

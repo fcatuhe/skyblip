@@ -14,9 +14,14 @@
 #include "hardware/platform/zephyr/bluetooth_address.h"
 #include "hardware/platform/zephyr/link_state.h"
 #include "hardware/platform/zephyr/loop_wake.h"
+#if defined(CONFIG_USB_DEVICE_STACK_NEXT)
+#include "core/comms/wire_frame.h"
+#include "hardware/platform/zephyr/usb_link.h"
+#endif
 
 namespace skyblip::platform::zephyr {
 
+using link_state::forward_events;
 using link_state::g_bus;
 using link_state::g_lock;
 using link_state::g_sessions;
@@ -26,7 +31,6 @@ using link_state::phone;
 using link_state::resume_advertising;
 using link_state::session_of;
 using skyblip::events::Endpoint;
-using skyblip::events::LinkEvent;
 using skyblip::events::MtuRequest;
 
 namespace {
@@ -82,11 +86,6 @@ struct bt_conn* connection_of(const skyblip::events::Peer& peer) {
 uint16_t payload_from_mtu(uint16_t mtu) {
     return mtu > kNotifyHeaderBytes ? static_cast<uint16_t>(mtu - kNotifyHeaderBytes)
                                     : static_cast<uint16_t>(0);
-}
-
-void forward_events() {
-    LinkEvent event{};
-    while (g_bus != nullptr && g_sessions.pop(event)) (void)g_bus->link_events.push(event);
 }
 
 void note_mtu_request(struct bt_conn* connection, MtuRequest outcome, uint8_t error) {
@@ -179,6 +178,16 @@ void mtu_updated(struct bt_conn* connection, uint16_t tx, uint16_t) {
 }
 struct bt_gatt_cb gatt_callbacks = {.att_mtu_updated = mtu_updated};
 
+#if defined(CONFIG_USB_DEVICE_STACK_NEXT)
+bool usb_channel_for(Endpoint endpoint, comms::WireChannel& out) {
+    switch (endpoint) {
+        case Endpoint::Config: out = comms::WireChannel::Config; return true;
+        case Endpoint::Log: out = comms::WireChannel::Log; return true;
+        default: return false;
+    }
+}
+#endif
+
 }
 
 Status Link::begin() {
@@ -189,6 +198,9 @@ Status Link::begin() {
     }
     if (bt_enable(nullptr) != 0) return Status::Down;
     bt_gatt_cb_register(&gatt_callbacks);
+#if defined(CONFIG_USB_DEVICE_STACK_NEXT)
+    (void)usb_link::begin();
+#endif
     return Status::Ok;
 }
 
@@ -238,10 +250,19 @@ uint16_t Link::payload_bytes() const {
         bt_conn_unref(connection);
         if (smallest == 0 || payload < smallest) smallest = payload;
     }
+#if defined(CONFIG_USB_DEVICE_STACK_NEXT)
+    if (usb_link::connected() && (smallest == 0 || comms::kWireMaxPayloadBytes < smallest))
+        smallest = comms::kWireMaxPayloadBytes;
+#endif
     return smallest < ports::kMinimumLinkPayloadBytes ? ports::kMinimumLinkPayloadBytes : smallest;
 }
 
 uint16_t Link::payload_bytes_to(uint16_t session_id) const {
+#if defined(CONFIG_USB_DEVICE_STACK_NEXT)
+    if (session_id == comms::LinkSessions::kUsbSessionId)
+        return usb_link::connected() ? comms::kWireMaxPayloadBytes
+                                     : ports::kMinimumLinkPayloadBytes;
+#endif
     struct bt_conn* connection = connection_of(session_id);
     if (connection == nullptr) return ports::kMinimumLinkPayloadBytes;
     const uint16_t payload = payload_from_mtu(bt_gatt_get_mtu(connection));
@@ -295,11 +316,37 @@ Status Link::send(Endpoint endpoint, ConstByteSpan bytes) {
         else if (one != Status::Unsubscribed || result == Status::Down)
             result = one;
     }
+#if defined(CONFIG_USB_DEVICE_STACK_NEXT)
+    if (usb_link::connected()) {
+        comms::WireChannel channel{};
+        if (usb_channel_for(endpoint, channel)) {
+            const Status one = usb_link::send(channel, bytes);
+            if (one == Status::Ok)
+                delivered = true;
+            else if (one != Status::Unsubscribed || result == Status::Down)
+                result = one;
+        } else if (result == Status::Down) {
+            result = Status::Unsubscribed;
+        }
+    }
+#endif
     return delivered ? Status::Ok : result;
 }
 
 Status Link::send_to(const events::Peer& peer, Endpoint endpoint, ConstByteSpan bytes) {
     if (bytes.size() > payload_bytes_to(peer.session_id)) return Status::OutOfRange;
+#if defined(CONFIG_USB_DEVICE_STACK_NEXT)
+    if (peer.session_id == comms::LinkSessions::kUsbSessionId) {
+        comms::WireChannel channel{};
+        if (!usb_channel_for(endpoint, channel)) return Status::Invalid;
+        k_spinlock_key_t key = k_spin_lock(&g_lock);
+        const bool matches =
+            peer.connection != 0 && g_sessions.connection(peer.session_id) == peer.connection;
+        k_spin_unlock(&g_lock, key);
+        if (!matches) return Status::Down;
+        return usb_link::send(channel, bytes);
+    }
+#endif
     struct bt_conn* connection = connection_of(peer);
     if (connection == nullptr) return Status::Down;
     const Status sent = notify_one(connection, endpoint, bytes);
