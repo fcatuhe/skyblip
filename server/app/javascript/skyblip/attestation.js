@@ -2,7 +2,7 @@ import { ServerRefusal, postJson, relayed } from '#skyblip/activation';
 import { Replies } from '#skyblip/replies';
 
 const ANSWER_WITHIN_MS = 5_000;
-const REFUSALS = new Set(['in_flight', 'keyless', 'small_mtu', 'invalid', 'claimed']);
+const REFUSALS = new Set(['in_flight', 'keyless', 'small_mtu', 'invalid', 'claimed', 'unknown_command']);
 
 const answers = reply => reply.command === 'attestation' || (reply.command === 'acknowledgement' && REFUSALS.has(reply.reason));
 
