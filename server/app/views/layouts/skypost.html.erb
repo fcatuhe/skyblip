@@ -7,7 +7,7 @@
     <%= render "layouts/head" %>
   </head>
 
-  <body class="app">
+  <body class="app" data-briefing-words="<%= briefing_words.merge(skypost: t("briefing.skypost")).to_json %>">
     <header class="app-bar">
       <%= link_to briefing_skypost_root_path, class: "app-bar-brand" do %>
         <%= render "layouts/skypost_wordmark", css: "wordmark-app" %>

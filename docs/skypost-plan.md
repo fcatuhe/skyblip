@@ -27,7 +27,7 @@ The club member who sets the station up does it in four steps:
 - Sends up to 10 aircraft per packet, a few packets each second, in the uplink window from 210 to 435 ms after each UTC second, on 869.525 MHz.
 - Takes its timing from the L76K's pulse per second (PPS). Without a PPS lock it does not transmit.
 - Charges and guards its unprotected cell, keeps relaying from the cell when the mains fail, and powers off cleanly before the cell is flat.
-- Installs from Briefing over USB, and is activated there with its own serial in skyBlip's ADS-L address range.
+- Installs from Briefing over USB, and manages settings, activation and local firmware updates from Briefing over either USB or Bluetooth.
 - Updates itself over Wi-Fi to a signed image, and rolls back if the new image fails its checks.
 - Shows its state on its upright screen: power, GNSS, Wi-Fi, the feed, what it relays, its airtime and its update.
 
@@ -46,7 +46,6 @@ The owner switches modes in Briefing. The OLED shows `WIDE` while that mode is o
 
 - **Receiving on M-band:** hearing ADS-L and FLARM on 868.2 and 868.4 MHz at the station.
 - **Uploading to OGN.** That needs a TOCALL and a password from OGN. OGN also has to say how a skyBlip address in table 58 should appear on its network. Ask now, because the answer takes time.
-- **Bluetooth updates from Briefing.**
 - **skyPost Helio:** the weatherproof box for a mast, the solar panel, LilyGO's T-Solar kit, and the shunt that holds a cell on a panel at its charge target.
 - **Weather in the FIS-B uplink, and ADS-B on a second radio.**
 
@@ -171,9 +170,10 @@ A station gets its own section of Briefing, apart from everything a pilot uses. 
 
 ### The station page
 
-- **State.** It shows the same lines as the OLED, read over USB. When the station is not plugged in, it shows the last install or rollback the station reported to skyblip.eu.
-- **Settings.** The Wi-Fi network and password, the station name and the relay mode, with the wide mode marked as a test.
-- **Updates.** The version the station runs, the one on offer and the last install or rollback.
+- **State.** It connects over Bluetooth or USB (`ports/link.h`) to read live identity, battery and firmware state. When the station is offline, it shows the last attested firmware version on skyblip.eu.
+- **Settings.** The Wi-Fi network and password (write-only), the station name, relay mode (with wide marked as a test) and feed source. Over USB changes apply immediately. Over Bluetooth the station asks for a button press (`CONFIRM` on its screen) within 30 seconds before saving to flash.
+- **Activation.** Runs the Ed25519 challenge-response over USB (no button press) or Bluetooth (button press required) to assign its `post-00xxxx` serial and update its BLE name to `skyPost Deck 00xxxx`.
+- **Updates.** Uploads a signed `.bin` image over Bluetooth SMP or USB SMP alongside autonomous Wi-Fi OTA, pausing Wi-Fi downloads while a local upload window is open.
 - **List and feed.** The date of its not-tracked list and the state of its OGN feed.
 
 ### Installing a board
@@ -307,6 +307,5 @@ If milestone 0 fails on Wi-Fi or radio timing under Zephyr, the fallback is ESP-
 - Build skyPost Helio: the weatherproof box, and the T-Solar kit with the shunt that holds the cell at its target on the panel, and sleep at night.
 - Receive on M-band with the Go's shared dwell for ADS-L and FLARM, and relay what the station hears even when the internet is down.
 - Upload what the station hears to OGN, once OGN has given the TOCALL, the password and its answer on table 58. Guard against our own uploads coming back on the APRS stream.
-- Add Bluetooth updates through Briefing's existing updater.
 - Bring up the Heltec WiFi LoRa 32 V4.3 R2: its pin map, its TFT, its front-end chip (GC1109 or KCT8103L) and its optional L76K. Its PA gives about 3 dB more uplink than the T-Beam with the default antenna, and its LNA helps M-band receive.
 - Add the weather in the FIS-B uplink: QNH, METAR and TAF.

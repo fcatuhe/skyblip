@@ -531,7 +531,17 @@ de:
         activated: Aktiviert
         not_seen: Auf skyblip.eu noch nicht gesehen
         mast_status: Stationsverbindung
-        connect_over_usb: Station verbinden, um Live-Telemetrie zu lesen
+        connect_over_usb: Station per Bluetooth oder USB verbinden, um Live-Telemetrie zu lesen
+        connect_bluetooth: Per Bluetooth verbinden
+        connect_usb: Per USB verbinden
+        disconnect: Trennen
+        bluetooth: Bluetooth
+        connected_via: "Verbunden über %{transport}"
+        confirm_on_station: Taste an der Station drücken, um zu bestätigen.
+        wrong_product: Dieses Gerät ist keine skyPost-Station.
+        wrong_station: "Verbunden mit %{connected}, nicht %{expected}."
+        activate_button: Station aktivieren
+        update_firmware: Firmware aktualisieren (.bin)
         settings: Standorteinstellungen
         save: Auf Station anwenden
         maintenance: Firmware und Daten
@@ -549,6 +559,7 @@ de:
           station_name_hint: Benennt den Flugplatz oder Mast.
           wifi_ssid: WLAN-Netzwerk (SSID)
           wifi_password: WLAN-Passwort
+          open_wifi: Offenes Netzwerk (kein Passwort)
           relay_mode: Weiterleitungsmodus
           relay_mode_hint: "Normal deckt 30 km um die Station ab. Breit deckt 100 km ab und dient zum Testen."
           relay_modes:

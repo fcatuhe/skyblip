@@ -531,7 +531,17 @@ nl:
         activated: Geactiveerd
         not_seen: Nog niet gezien op skyblip.eu
         mast_status: Stationverbinding
-        connect_over_usb: Sluit het station aan om live telemetrie te lezen
+        connect_over_usb: Verbind het station via Bluetooth of USB om live telemetrie te lezen
+        connect_bluetooth: Verbinden via Bluetooth
+        connect_usb: Verbinden via USB
+        disconnect: Verbreken
+        bluetooth: Bluetooth
+        connected_via: "Verbonden via %{transport}"
+        confirm_on_station: Druk op de knop van het station om te bevestigen.
+        wrong_product: Dit apparaat is geen skyPost-station.
+        wrong_station: "Verbonden met %{connected}, niet met %{expected}."
+        activate_button: Station activeren
+        update_firmware: Firmware bijwerken (.bin)
         settings: Locatie-instellingen
         save: Toepassen op station
         maintenance: Firmware en gegevens
@@ -549,6 +559,7 @@ nl:
           station_name_hint: Benoemt het vliegveld of de mast.
           wifi_ssid: Wifi-netwerk (SSID)
           wifi_password: Wifi-wachtwoord
+          open_wifi: Open netwerk (geen wachtwoord)
           relay_mode: Doorgeefmodus
           relay_mode_hint: "Normaal bestrijkt 30 km rond het station. Breed bestrijkt 100 km en is voor testen."
           relay_modes:

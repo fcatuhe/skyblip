@@ -531,7 +531,17 @@ it:
         activated: Attivata
         not_seen: Non ancora vista su skyblip.eu
         mast_status: Collegamento stazione
-        connect_over_usb: Collega la stazione per leggere la telemetria in tempo reale
+        connect_over_usb: Collega la stazione via Bluetooth o USB per leggere la telemetria in tempo reale
+        connect_bluetooth: Connetti via Bluetooth
+        connect_usb: Connetti via USB
+        disconnect: Disconnetti
+        bluetooth: Bluetooth
+        connected_via: "Connessa via %{transport}"
+        confirm_on_station: Premi il pulsante sulla stazione per confermare.
+        wrong_product: Questo dispositivo non è una stazione skyPost.
+        wrong_station: "Connessa a %{connected}, non a %{expected}."
+        activate_button: Attiva stazione
+        update_firmware: Aggiorna firmware (.bin)
         settings: Impostazioni del sito
         save: Applica alla stazione
         maintenance: Firmware e dati
@@ -549,6 +559,7 @@ it:
           station_name_hint: Identifica il campo di volo o il palo.
           wifi_ssid: Rete Wi-Fi (SSID)
           wifi_password: Password Wi-Fi
+          open_wifi: Rete aperta (nessuna password)
           relay_mode: Modalità di ritrasmissione
           relay_mode_hint: "Normale copre 30 km attorno alla stazione. Ampia copre 100 km ed è per i test."
           relay_modes:

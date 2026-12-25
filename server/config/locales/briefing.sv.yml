@@ -531,7 +531,17 @@ sv:
         activated: Aktiverad
         not_seen: Ännu inte sedd på skyblip.eu
         mast_status: Stationslänk
-        connect_over_usb: Anslut stationen för att läsa direkttelemetri
+        connect_over_usb: Anslut stationen via Bluetooth eller USB för att läsa direkttelemetri
+        connect_bluetooth: Anslut via Bluetooth
+        connect_usb: Anslut via USB
+        disconnect: Koppla från
+        bluetooth: Bluetooth
+        connected_via: "Ansluten via %{transport}"
+        confirm_on_station: Tryck på knappen på stationen för att bekräfta.
+        wrong_product: Den här enheten är inte en skyPost-station.
+        wrong_station: "Ansluten till %{connected}, inte %{expected}."
+        activate_button: Aktivera station
+        update_firmware: Uppdatera firmware (.bin)
         settings: Platsinställningar
         save: Tillämpa på stationen
         maintenance: Firmware och data
@@ -549,6 +559,7 @@ sv:
           station_name_hint: Identifierar flygfältet eller masten.
           wifi_ssid: Wi-Fi-nätverk (SSID)
           wifi_password: Wi-Fi-lösenord
+          open_wifi: Öppet nätverk (inget lösenord)
           relay_mode: Reläläge
           relay_mode_hint: "Normal täcker 30 km runt stationen. Bred täcker 100 km och är avsedd för test."
           relay_modes:

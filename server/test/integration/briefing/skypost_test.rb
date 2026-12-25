@@ -43,6 +43,11 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
         assert_select "form.unit-settings[method=post]"
         assert_select "form.unit-settings fieldset[disabled]"
         assert_select "form.unit-settings button[type=submit]", 0
+        assert_select "[data-controller='skypost-station']"
+        assert_select "button[data-action='skypost-station#connectBle']", text: "Connect over Bluetooth"
+        assert_select "button[data-action='skypost-station#connectUsb']", text: "Connect over USB"
+        assert_select "button[data-action='skypost-station#activate']", text: "Activate station"
+        assert_select "button[data-action='skypost-station#chooseFirmware']", text: "Update firmware (.bin)"
         assert_select "input[name=station_name][maxlength='23']"
         assert_select "input[name=wifi_ssid]"
         assert_select "input[name=wifi_password][type=password]"

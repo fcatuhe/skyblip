@@ -3,114 +3,142 @@
 
 <%= link_to t("briefing.skypost.stations.back"), briefing_skypost_root_path, class: "unit-back" %>
 
-<header class="unit-head">
-  <h1 class="unit-name"><%= name %></h1>
-  <p class="unit-facts"><%= t("briefing.skypost.station.site_fact", slug: @slug) %></p>
-</header>
+<div data-controller="skypost-station"
+     data-skypost-station-slug-value="<%= @slug %>"
+     data-skypost-station-challenges-value="<%= activation_challenges_path %>"
+     data-skypost-station-registrations-value="<%= activation_registrations_path %>"
+     data-skypost-station-stations-base-value="<%= briefing_skypost_root_path %>/stations">
+  <header class="unit-head">
+    <h1 class="unit-name"><%= name %></h1>
+    <p class="unit-facts"><%= t("briefing.skypost.station.site_fact", slug: @slug) %></p>
+  </header>
 
-<section aria-labelledby="station-state-title">
-  <h2 class="unit-label" id="station-state-title"><%= t("briefing.skypost.station.state") %></h2>
-  <dl class="unit-last">
-    <div>
-      <dt><%= t("briefing.skypost.station.address") %></dt>
-      <dd><%= @slug.delete_prefix("post-").upcase %></dd>
-    </div>
-    <div>
-      <dt><%= t("briefing.skypost.station.activation") %></dt>
-      <dd><%= @unit&.activated? ? t("briefing.skypost.station.activated") : t("briefing.skypost.station.not_seen") %></dd>
-    </div>
-    <div>
-      <dt><%= t("briefing.skypost.station.mast_status") %></dt>
-      <dd><%= t("briefing.skypost.station.connect_over_usb") %></dd>
-    </div>
-  </dl>
-</section>
-
-<section class="unit-settings-section" aria-labelledby="station-settings-title">
-  <h2 class="unit-label" id="station-settings-title"><%= t("briefing.skypost.station.settings") %></h2>
-  <form class="unit-settings" data-station-slug="<%= @slug %>" method="post">
-    <fieldset class="unit-fields" disabled>
-      <legend class="visually-hidden"><%= t("briefing.skypost.station.settings") %></legend>
-      <div class="unit-section">
-        <div class="field">
-          <label for="station-name"><%= t("briefing.skypost.station.fields.station_name") %></label>
-          <input type="text" id="station-name" name="station_name" maxlength="23" autocomplete="off" spellcheck="false" placeholder="LFBD-MAST">
-          <p class="field-hint"><%= t("briefing.skypost.station.fields.station_name_hint") %></p>
-        </div>
-
-        <div class="field">
-          <label for="station-wifi-ssid"><%= t("briefing.skypost.station.fields.wifi_ssid") %></label>
-          <input type="text" id="station-wifi-ssid" name="wifi_ssid" maxlength="32" autocomplete="off" spellcheck="false">
-        </div>
-
-        <div class="field">
-          <label for="station-wifi-password"><%= t("briefing.skypost.station.fields.wifi_password") %></label>
-          <input type="password" id="station-wifi-password" name="wifi_password" maxlength="64" autocomplete="new-password">
-        </div>
-
-        <div class="field">
-          <label for="station-relay-mode"><%= t("briefing.skypost.station.fields.relay_mode") %></label>
-          <select id="station-relay-mode" name="relay_mode">
-            <option value="normal"><%= t("briefing.skypost.station.fields.relay_modes.normal") %></option>
-            <option value="wide"><%= t("briefing.skypost.station.fields.relay_modes.wide") %></option>
-          </select>
-          <p class="field-hint"><%= t("briefing.skypost.station.fields.relay_mode_hint") %></p>
-        </div>
-
-        <div class="field">
-          <label for="station-feed-source"><%= t("briefing.skypost.station.fields.feed_source") %></label>
-          <select id="station-feed-source" name="feed_source">
-            <option value="ogn"><%= t("briefing.skypost.station.fields.feed_sources.ogn") %></option>
-            <option value="adsbfi"><%= t("briefing.skypost.station.fields.feed_sources.adsbfi") %></option>
-            <option value="both"><%= t("briefing.skypost.station.fields.feed_sources.both") %></option>
-          </select>
-        </div>
-      </div>
-    </fieldset>
-    <div class="app-actions">
-      <button type="button" class="button-app" disabled><%= t("briefing.skypost.station.save") %></button>
-    </div>
-  </form>
-</section>
-
-<section class="unit-device" aria-labelledby="station-maintenance-title">
-  <h2 class="unit-label" id="station-maintenance-title"><%= t("briefing.skypost.station.maintenance") %></h2>
-  <dl class="unit-last">
-    <div>
-      <dt><%= t("briefing.skypost.station.firmware") %></dt>
-      <dd>
-        <% if @unit&.latest_firmware %>
-          <%= @unit.latest_firmware.version %>
-        <% else %>
-          <%= t("briefing.skypost.station.firmware_unknown") %>
-        <% end %>
-      </dd>
-    </div>
-    <div>
-      <dt><%= t("briefing.skypost.station.not_tracked") %></dt>
-      <dd>
-        <% if @not_tracked %>
-          <%= @not_tracked.generated_at.utc.strftime("%Y-%m-%d %H:%M UTC") %>
-          (<%= t("briefing.skypost.station.not_tracked_count", count: @not_tracked.count) %>)
-        <% else %>
-          <%= t("briefing.skypost.station.not_tracked_missing") %>
-        <% end %>
-      </dd>
-    </div>
-  </dl>
-  <div class="unit-rows">
-    <%= link_to briefing_skypost_manifest_path(format: :json), class: "unit-row" do %>
-      <span><%= t("briefing.skypost.station.ota_manifest") %></span>
-      <span class="unit-row-value"><%= t("briefing.skypost.stations.manifest_hint") %></span>
-    <% end %>
-    <%= link_to briefing_skypost_not_tracked_path, class: "unit-row" do %>
-      <span><%= t("briefing.skypost.station.not_tracked_download") %></span>
-      <span class="unit-row-value">SKPN v1</span>
-    <% end %>
+  <div class="app-actions">
+    <button type="button" class="button-app" data-skypost-station-target="connectBle" data-action="skypost-station#connectBle"><%= t("briefing.skypost.station.connect_bluetooth") %></button>
+    <button type="button" class="button-app" data-skypost-station-target="connectUsb" data-action="skypost-station#connectUsb"><%= t("briefing.skypost.station.connect_usb") %></button>
+    <button type="button" class="button-app" data-skypost-station-target="disconnect" data-action="skypost-station#unlink" hidden><%= t("briefing.skypost.station.disconnect") %></button>
   </div>
-</section>
 
-<section class="unit-device" aria-labelledby="station-ogn-credit">
-  <h2 class="unit-label" id="station-ogn-credit"><%= t("briefing.skypost.attribution.title") %></h2>
-  <p class="note"><%= t("briefing.skypost.attribution.ogn_html", ogn: link_to("Open Glider Network", "https://www.glidernet.org", target: "_blank", rel: "noopener"), odbl: link_to("ODbL", "https://opendatacommons.org/licenses/odbl/", target: "_blank", rel: "noopener")) %></p>
-</section>
+  <p class="unit-message" role="status" data-skypost-station-target="notice" hidden></p>
+
+  <section aria-labelledby="station-state-title">
+    <h2 class="unit-label" id="station-state-title"><%= t("briefing.skypost.station.state") %></h2>
+    <dl class="unit-last">
+      <div>
+        <dt><%= t("briefing.skypost.station.address") %></dt>
+        <dd data-skypost-station-target="address"><%= @slug.delete_prefix("post-").upcase %></dd>
+      </div>
+      <div>
+        <dt><%= t("briefing.skypost.station.activation") %></dt>
+        <dd data-skypost-station-target="activation"><%= @unit&.activated? ? t("briefing.skypost.station.activated") : t("briefing.skypost.station.not_seen") %></dd>
+      </div>
+      <div>
+        <dt><%= t("briefing.skypost.station.mast_status") %></dt>
+        <dd data-skypost-station-target="linkState"><%= t("briefing.skypost.station.connect_over_usb") %></dd>
+      </div>
+    </dl>
+    <div class="app-actions">
+      <button type="button" class="button-app" data-skypost-station-target="activateButton" data-action="skypost-station#activate" hidden><%= t("briefing.skypost.station.activate_button") %></button>
+    </div>
+  </section>
+
+  <section class="unit-settings-section" aria-labelledby="station-settings-title">
+    <h2 class="unit-label" id="station-settings-title"><%= t("briefing.skypost.station.settings") %></h2>
+    <form class="unit-settings" data-station-slug="<%= @slug %>" method="post" data-action="submit->skypost-station#save">
+      <fieldset class="unit-fields" disabled data-skypost-station-target="fieldset">
+        <legend class="visually-hidden"><%= t("briefing.skypost.station.settings") %></legend>
+        <div class="unit-section">
+          <div class="field">
+            <label for="station-name"><%= t("briefing.skypost.station.fields.station_name") %></label>
+            <input type="text" id="station-name" name="station_name" maxlength="23" autocomplete="off" spellcheck="false" placeholder="LFBD-MAST" data-skypost-station-target="stationName">
+            <p class="field-hint"><%= t("briefing.skypost.station.fields.station_name_hint") %></p>
+          </div>
+
+          <div class="field">
+            <label for="station-wifi-ssid"><%= t("briefing.skypost.station.fields.wifi_ssid") %></label>
+            <input type="text" id="station-wifi-ssid" name="wifi_ssid" maxlength="32" autocomplete="off" spellcheck="false" data-skypost-station-target="wifiSsid">
+          </div>
+
+          <div class="field">
+            <label for="station-wifi-password"><%= t("briefing.skypost.station.fields.wifi_password") %></label>
+            <input type="password" id="station-wifi-password" name="wifi_password" maxlength="64" autocomplete="new-password" data-skypost-station-target="wifiPassword">
+          </div>
+
+          <div class="field">
+            <label for="station-open-wifi">
+              <input type="checkbox" id="station-open-wifi" name="open_wifi" data-skypost-station-target="openWifi" data-action="change->skypost-station#toggleOpenWifi">
+              <%= t("briefing.skypost.station.fields.open_wifi") %>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="station-relay-mode"><%= t("briefing.skypost.station.fields.relay_mode") %></label>
+            <select id="station-relay-mode" name="relay_mode" data-skypost-station-target="relayMode">
+              <option value="normal"><%= t("briefing.skypost.station.fields.relay_modes.normal") %></option>
+              <option value="wide"><%= t("briefing.skypost.station.fields.relay_modes.wide") %></option>
+            </select>
+            <p class="field-hint"><%= t("briefing.skypost.station.fields.relay_mode_hint") %></p>
+          </div>
+
+          <div class="field">
+            <label for="station-feed-source"><%= t("briefing.skypost.station.fields.feed_source") %></label>
+            <select id="station-feed-source" name="feed_source" data-skypost-station-target="feedSource">
+              <option value="ogn"><%= t("briefing.skypost.station.fields.feed_sources.ogn") %></option>
+              <option value="adsbfi"><%= t("briefing.skypost.station.fields.feed_sources.adsbfi") %></option>
+              <option value="both"><%= t("briefing.skypost.station.fields.feed_sources.both") %></option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+      <div class="app-actions">
+        <button type="button" class="button-app" disabled data-skypost-station-target="saveButton" data-action="skypost-station#save"><%= t("briefing.skypost.station.save") %></button>
+      </div>
+    </form>
+  </section>
+
+  <section class="unit-device" aria-labelledby="station-maintenance-title">
+    <h2 class="unit-label" id="station-maintenance-title"><%= t("briefing.skypost.station.maintenance") %></h2>
+    <dl class="unit-last">
+      <div>
+        <dt><%= t("briefing.skypost.station.firmware") %></dt>
+        <dd data-skypost-station-target="firmware">
+          <% if @unit&.latest_firmware %>
+            <%= @unit.latest_firmware.version %>
+          <% else %>
+            <%= t("briefing.skypost.station.firmware_unknown") %>
+          <% end %>
+        </dd>
+      </div>
+      <div>
+        <dt><%= t("briefing.skypost.station.not_tracked") %></dt>
+        <dd>
+          <% if @not_tracked %>
+            <%= @not_tracked.generated_at.utc.strftime("%Y-%m-%d %H:%M UTC") %>
+            (<%= t("briefing.skypost.station.not_tracked_count", count: @not_tracked.count) %>)
+          <% else %>
+            <%= t("briefing.skypost.station.not_tracked_missing") %>
+          <% end %>
+        </dd>
+      </div>
+    </dl>
+    <div class="app-actions">
+      <input type="file" accept=".bin" hidden data-skypost-station-target="firmwareFile" data-action="change->skypost-station#firmwareSelected">
+      <button type="button" class="button-app" data-skypost-station-target="uploadButton" data-action="skypost-station#chooseFirmware" hidden><%= t("briefing.skypost.station.update_firmware") %></button>
+    </div>
+    <div class="unit-rows">
+      <%= link_to briefing_skypost_manifest_path(format: :json), class: "unit-row" do %>
+        <span><%= t("briefing.skypost.station.ota_manifest") %></span>
+        <span class="unit-row-value"><%= t("briefing.skypost.stations.manifest_hint") %></span>
+      <% end %>
+      <%= link_to briefing_skypost_not_tracked_path, class: "unit-row" do %>
+        <span><%= t("briefing.skypost.station.not_tracked_download") %></span>
+        <span class="unit-row-value">SKPN v1</span>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="unit-device" aria-labelledby="station-ogn-credit">
+    <h2 class="unit-label" id="station-ogn-credit"><%= t("briefing.skypost.attribution.title") %></h2>
+    <p class="note"><%= t("briefing.skypost.attribution.ogn_html", ogn: link_to("Open Glider Network", "https://www.glidernet.org", target: "_blank", rel: "noopener"), odbl: link_to("ODbL", "https://opendatacommons.org/licenses/odbl/", target: "_blank", rel: "noopener")) %></p>
+  </section>
+</div>

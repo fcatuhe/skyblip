@@ -133,6 +133,7 @@ const DEVICE_FILTERS = [
   { services: [UUID.nus] },
   { services: [UUID.hm10] },
   { namePrefix: 'skyBlip' },
+  { namePrefix: 'skyPost' },
   { namePrefix: 'SoftRF' },
 ];
 const OPTIONAL_SERVICES = [UUID.nus, UUID.hm10, UUID.skyblip, UUID.smp];
