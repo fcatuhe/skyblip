@@ -1,0 +1,127 @@
+---
+title: "Przekaźniki radiowe: gdzie zawodzi uplink"
+nav_title: Awarie przekaźnika
+slug: blog/awarie-przekaznika-radiowego
+description: "Cień terenowy, awaria jednego masztu, limit 10 s ADS-L i nasycenie okna uplink: gdzie zawodzą przekaźniki radiowe ziemia-powietrze."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: radio_relay_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 grudnia 2026</p>
+  <h1>Przekaźniki radiowe ziemia-powietrze: gdzie zawodzi uplink</h1>
+  <p class="lede">Przekaźnik radiowy usuwa telefon z kabiny: stacja na maszcie odbiera ruch radiowy, łączy go ze strumieniami z internetu i wysyła z powrotem w górę dedykowanym łączem jak ADS-L na 869,525&nbsp;MHz lub TIS-B. Rezygnacja z sieci komórkowej likwiduje przegrzewanie telefonu i białe plamy mobilne, lecz wnosi lokalne ograniczenia infrastruktury i sztywny limit wieku danych. Ta część rozwija ścieżkę przekaźnika z naszej <%= link_to_page "blog/failure-modes-air-and-ground", label: "syntezy powietrze-powietrze i ziemia-powietrze" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Wewnątrz bańki stacji naziemnej</h2>
+  <h3>Cień terenowy, jeden maszt, limit 10 sekund i wspólne okno uplink.</h3>
+  <p>Nasz artykuł o <%= link_to_page "blog/ground-to-air", label: "ruchu ziemia-powietrze i stacjach lotniskowych" %> wyjaśnia, jak stacje aeroklubowe dostarczają ADS-B, OGN i Remote ID do odbiornika 868&nbsp;MHz. Cztery ograniczenia strukturalne wyznaczają miejsca awarii:</p>
+  <%= render "shared/radio_relay_failures" %>
+  <ul>
+    <li><strong>Luki pokrycia i cienie terenowe.</strong> Wytyczne EASA dla odbiorników naziemnych ADS-L podają co najmniej 10&nbsp;km oczekiwanego zasięgu w optymalnej instalacji. Statki lecące nisko w dolinach lub za grzbietami znikają z pola widzenia zarówno przy odbiorze, jak i retransmisji.</li>
+    <li><strong>Jeden maszt i obsługa społeczna.</strong> Pojedyncza stacja na lotnisku to lokalny pojedynczy punkt awarii. Brak prądu, zużyta karta SD, utrudniony dostęp na dach czy awaria łącza wyłączają bańkę bez ostrzeżenia w kabinie, chyba że odbiornik pokazuje status stacji.</li>
+    <li><strong>Opóźnienie sieci i próg 10&nbsp;sekund ADS-L.</strong> Zgodnie z ADS-L 4 SRD-860 Issue&nbsp;2 (klauzula G.3), stacja nie może retransmitować pozycji starszych niż 10&nbsp;sekund. Gdy internet lub serwer zwalnia, opóźnione cele znikają z uplinku po cichu zamiast docierać nieaktualne.</li>
+    <li><strong>Pojemność okna i wspólny nadajnik.</strong> Uplink ADS-L dzieli okno 200-450&nbsp;ms na sekundę, do 10 celów w pakiecie. Wokół ruchliwego lotniska stacja musi faworyzować najbliższe statki i po cichu pomijać dalsze. Ponadto przekaźnik radiowy nie jest niezależny od <%= link_to_page "blog/failure-modes-air-to-air", label: "bezpośredniego radia powietrze-powietrze" %>, gdy oba zależą od nadajnika drugiego statku.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Tryby awarii według warstwy</h2>
+  <h3>Każda awaria przekaźnika naziemnego wygląda jak puste niebo bez wskaźnika stacji.</h3>
+  <p>Cytowane liczby oznaczono <strong>[C]</strong> z linkami w Źródłach. Częstości to ocena inżynierska: <strong>codzienne</strong> (większość lotów), <strong>częste</strong> (miejsce lub wysokość), <strong>okazjonalne</strong> (szczyt lub usterka) i <strong>rzadkie</strong> (strukturalne).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Warstwa i tryb awarii</th>
+          <th scope="col">Mechanizm</th>
+          <th scope="col">Częstość</th>
+          <th scope="col">Co widzisz</th>
+          <th scope="col">Zasięg skutku</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Brak odbiornika naziemnego w zasięgu</th>
+          <td>Cień terenowy lub luka pokrycia; &ge;10&nbsp;km oczekiwane dla optymalnej stacji <strong>[C]</strong></td>
+          <td>Częste poza obszarami pokrycia</td>
+          <td>Ciche</td>
+          <td>Lokalne</td>
+        </tr>
+        <tr>
+          <th scope="row">Wyłączona stacja lub jeden maszt</th>
+          <td>Awaria zasilania, internetu, sprzętu lub serwis jedynej lokalnej stacji</td>
+          <td>Okazjonalne</td>
+          <td>Ciche bez wskaźnika stacji w odbiorniku</td>
+          <td>Wszyscy wokół lotniska</td>
+        </tr>
+        <tr>
+          <th scope="row">Opóźnienie sieci i limit 10&nbsp;s</th>
+          <td>Wolny internet lub serwer przekraczają 10&nbsp;s ADS-L i pozycja jest odrzucana <strong>[C]</strong></td>
+          <td>Okazjonalne</td>
+          <td>Ciche: cel znika</td>
+          <td>Lokalne do wszystkich użytkowników</td>
+        </tr>
+        <tr>
+          <th scope="row">Nasycenie okna uplink</th>
+          <td>Okno 200-450&nbsp;ms na sekundę, 10 celów w pakiecie; duży ruch zmusza do pomijania dalszych <strong>[C]</strong></td>
+          <td>Dziś rzadkie; ryzyko w szczycie</td>
+          <td>Ciche dla pominiętych celów</td>
+          <td>Wszyscy w pobliżu stacji</td>
+        </tr>
+        <tr>
+          <th scope="row">Odbiór zasłonięty lub niezgodny</th>
+          <td>Mała wysokość, teren, zasłonięcie płatowcem lub odbiornik bez dekodowania uplinku</td>
+          <td>Częste nisko; codzienne w flocie mieszanej</td>
+          <td>Ciche</td>
+          <td>Jeden statek lub flota</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Zobacz, jak skyBlip stawia odbiór bezpośredni przed przekaźnikami w naszej <%= link_to_page "blog/failure-modes-air-and-ground", label: "syntezie powietrze-powietrze i ziemia-powietrze", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Mitygacja</h2>
+  <h3>Stawiać radio bezpośrednie na pierwszym miejscu, retransmitować lokalnie i nakładać zasięgi.</h3>
+  <ul>
+    <li><strong>Zawsze najpierw odbiór bezpośredni.</strong> Przekaźnik uzupełnia radio bezpośrednie, nigdy go nie zastępuje. W skyBlip Go bezpośredni odbiór ADS-L i FLARM zawsze wyprzedza ADS-B, a ADS-B wyprzedza przekaźnik taki jak skyPost na 869,525&nbsp;MHz (<%= link_to_page "traffic", label: "przewodnik ruchu" %>).</li>
+    <li><strong>Retransmitować lokalnie bez skoku przez serwer.</strong> Natychmiastowe nadawanie ADS-B i Remote ID odebranych na lotnisku omija opóźnienia internetu i mieści się daleko poniżej 10&nbsp;s.</li>
+    <li><strong>Faworyzować najbliższy ruch i monitorować stację.</strong> Sortowanie według odległości chroni krąg w szczycie, a monitoring i sąsiednie stacje usuwają ryzyko jednego masztu.</li>
+    <li><strong>Pamiętać o pozostałych lukach.</strong> Poza zasięgiem stacji łącz radio bezpośrednie z <%= link_to_page "blog/failure-modes-mobile-network", label: "warstwą sieci komórkowej" %> i zawsze obserwuj niebo na wypadek statków bez wyposażenia.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (Decyzja ED 2022/024/R, 1 grudnia 2025), C.5, G.3 oraz wytyczne dla odbiorników naziemnych.
+      <span class="support">Limit 10&nbsp;s dla pozycji retransmitowanych, okno uplink 200-450&nbsp;ms do 10 celów w pakiecie i &ge;10&nbsp;km oczekiwanego zasięgu optymalnej stacji.</span>
+    </li>
+    <li>
+      <strong>EASA i EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, maj 2026.
+      <span class="support">Preferencja dla bezpośredniego łącza powietrze-powietrze bez zależności od ziemi oraz stacje naziemne jako lokalne uzupełnienie.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Awarie ruchu: powietrze-powietrze i ziemia" %>, <%= link_to_page "blog/ground-to-air", label: "Ziemia-powietrze" %> i <%= link_to_page "traffic", label: "przewodnik ruchu" %>.
+      <span class="support">Główna synteza trybów awarii, przekaźniki lotniskowe i priorytet odbioru bezpośredniego.</span>
+    </li>
+  </ul>
+</section>

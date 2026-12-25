@@ -1,0 +1,146 @@
+---
+title: "Verkeer via mobiel netwerk: waarom 4G/5G faalt"
+nav_title: Mobiele storingen
+slug: blog/storingen-mobiel-netwerk-vlucht
+description: "Omlaag gerichte masten, zijlobben boven 300 m, dode zones, telefoonbeperkingen en weekendpieken: hoe mobiele verkeersapps in vlucht falen."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: mobile_network_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 december 2026</p>
+  <h1>Verkeer via mobiel netwerk: waarom 4G/5G in vlucht faalt</h1>
+  <p class="lede">Een mobiele verkeersapp vult het grootste gat van directe radio door tientallen incompatibele bronnen te combineren en achter terrein te kijken. In ruil loopt verkeer via een telefoon, twee mobiele takken, providers, internet en centrale servers. Deze pagina verdiept het mobiele pad van onze <%= link_to_page "blog/failure-modes-air-and-ground", label: "synthese lucht-lucht versus grond-lucht" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Een grondnetwerk vanuit de lucht gebruikt</h2>
+  <h3>Masten richten op straten, en servers vallen voor iedereen tegelijk uit.</h3>
+  <p>Mobiele netwerken zijn gebouwd voor gebruikers op de grond. Antennes op 4G- en 5G-masten richten omlaag op wegen en gebouwen, waardoor dalen, bergen en water in dode zones blijven. Op hoogte vliegt een toestel door zwakke zijlobben en reflecties en ziet tegelijk veel masten, wat gelijkkanaalstoring en mislukte celwissels (<em>handover</em>) veroorzaakt omdat vanuit de lucht zichtbare cellen vaak niet als buren zijn ingesteld. De EASA-studie van juni 2024 naar botsingsrisico in de algemene luchtvaart (D-3.1, sectie&nbsp;3.4) concludeert dat vanaf 300&nbsp;m boven de grond en boven 200&nbsp;km/u geen stabiele en betrouwbare mobiele verbinding is gewaarborgd.</p>
+  <%= render "shared/mobile_network_failures" %>
+  <ul>
+    <li><strong>De telefoon zelf.</strong> Mobiele besturingssystemen beperken achtergrond-apps om stroom te sparen. EASA D-3.1 meldt dat sommige telefoons achtergronddata helemaal verbieden. Op een zomers dashboard zorgen zon, fel scherm en laden voor oververhitting of uitschakeling bij veel piloten op dezelfde hete middag.</li>
+    <li><strong>Twee mobiele takken in serie.</strong> Gebruiken beide toestellen een app, dan moeten hun uplink en jouw downlink tegelijk slagen. Een grote verkeersapp noemt rond 80&nbsp;% geslaagde overdracht tot 5.000&nbsp;ft AGL afhankelijk van dekking, en minder in bergen of afgelegen gebied. Nabije toestellen delen terrein en masten, dus dode zones raken beide op dezelfde plek.</li>
+    <li><strong>Providers, TCP-stilstand en globale servers.</strong> Grensroaming, weekenddrukte op het platteland en zwakke verbindingen laten TCP vastlopen achter verloren pakketten terwijl TLS opnieuw probeert. Centrale servers vormen een wereldwijd enkel faalpunt: zonnige zaterdagmiddagen geven gelijktijdige pieken en een uitgevallen partnerfeed laat stil een hele categorie verdwijnen. Het SafeSky-handboek tekent een groeiende onzekerheidscirkel en verwijdert stille doelen na 45&nbsp;s.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Faalwijzen per laag</h2>
+  <h3>Je eigen telefoon waarschuwt na vertraging; de helft van het andere toestel faalt stil.</h3>
+  <p>Geciteerde cijfers dragen <strong>[C]</strong> met link onder Bronnen. Frequenties zijn technische inschattingen: <strong>alledaags</strong> (meeste vluchten), <strong>frequent</strong> (plek of hoogte), <strong>incidenteel</strong> (piek of storing) en <strong>zeldzaam</strong> (structureel).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Laag en faalwijze</th>
+          <th scope="col">Hoe het faalt</th>
+          <th scope="col">Frequentie</th>
+          <th scope="col">Wat je ziet</th>
+          <th scope="col">Reikwijdte</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Achtergrond geblokkeerd door OS</th>
+          <td>Telefoon knijpt of blokkeert achtergronddata <strong>[C]</strong></td>
+          <td>Frequent, verschilt per toestel</td>
+          <td>Hun kant: stil. Jouw kant: zichtbaar bij check</td>
+          <td>Eén toestel</td>
+        </tr>
+        <tr>
+          <th scope="row">Oververhitte telefoon</th>
+          <td>Zon op dashboard, laden en fel scherm veroorzaken uitschakeling</td>
+          <td>Incidenteel, seizoensgebonden</td>
+          <td>Vaak een waarschuwing</td>
+          <td>Gecorreleerd op hete dagen</td>
+        </tr>
+        <tr>
+          <th scope="row">Mobiele link en handover op hoogte</th>
+          <td>Omlaag gerichte masten, zijlobben, multicel-storing, mislukte handovers; geen gegarandeerde link vanaf 300&nbsp;m / 200&nbsp;km/u <strong>[C]</strong></td>
+          <td>Frequent</td>
+          <td>Jouw kant: melding na vertraging. Hun kant: stil</td>
+          <td>Lokaal, gedeeld door nabije toestellen</td>
+        </tr>
+        <tr>
+          <th scope="row">Dode zones en roaming</th>
+          <td>Geen masten in dalen, bergen of boven zee; netwerkwissel bij grenzen</td>
+          <td>Frequent per regio; incidenteel bij grenzen</td>
+          <td>Jouw kant: zichtbaar. Hun kant: stil</td>
+          <td>Lokaal, gedeeld</td>
+        </tr>
+        <tr>
+          <th scope="row">Providerstoring of internet-hapering</th>
+          <td>Netwerkstoring, weekenddrukte op het platteland, pakketverlies, TCP/TLS-stilstand</td>
+          <td>Incidenteel tot zeldzaam</td>
+          <td>Storing zichtbaar; TCP-stilstand stil zolang oude blips blijven</td>
+          <td>Lokaal tot landelijk</td>
+        </tr>
+        <tr>
+          <th scope="row">Serverpiek of kapotte feed</th>
+          <td>Mooiweerpiek, uitval van partnerfeed of foute ontdubbeling</td>
+          <td>Incidenteel bij piek</td>
+          <td>Kapotte feed of vertraging: stil. Volledige uitval: zichtbaar</td>
+          <td>Alle gebruikers samen</td>
+        </tr>
+        <tr>
+          <th scope="row">Beide toestellen op mobiel</th>
+          <td>Hun uplink en jouw downlink moeten beide slagen</td>
+          <td>Alledaags</td>
+          <td>Hun helft: stil</td>
+          <td>Eén paar, gecorreleerd</td>
+        </tr>
+        <tr>
+          <th scope="row">Dienstcontinuïteit</th>
+          <td>Prijswijziging, verlopen abonnement, onderhoud of stoppende aanbieder</td>
+          <td>Zeldzaam</td>
+          <td>Meestal aangekondigd</td>
+          <td>Alle gebruikers</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Zie hoe directe radio het mobiele netwerk aanvult in onze <%= link_to_page "blog/failure-modes-air-and-ground", label: "synthese lucht-lucht versus grond-lucht", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Maatregelen</h2>
+  <h3>Houd de telefoon koel, let op dataleeftijd en vlieg nooit alleen op mobiel.</h3>
+  <ul>
+    <li><strong>Bescherm de telefoon in de cockpit.</strong> Houd hem in de schaduw en gekoeld, netjes op voeding, op de voorgrond, zonder batterijbesparing voor de verkeersapp en met roaming aan voor grensvluchten.</li>
+    <li><strong>Lees vertraging eerlijk.</strong> Controleer verbindings- en leeftijdsindicatoren. 2 tot 10&nbsp;s vertraging betekent 200&nbsp;m tot 1&nbsp;km nadering frontaal op 100&nbsp;kt elk, en extrapolatie faalt in bochten.</li>
+    <li><strong>Combineer met directe lucht-luchtradio.</strong> Mobiel bereik en directe radio hebben tegengestelde storingen. Vliegen met <%= link_to_page "blog/failure-modes-air-to-air", label: "directe lucht-luchtradio" %> dekt dalen, bergen en serverstoringen, terwijl de netwerkapp draait voor incompatibele vloten en ver verkeer. Ons stuk <%= link_to_page "blog/network-or-radio", label: "netwerk of radio" %> toont hoe beide samenwerken.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, sectie&nbsp;3.4, juni 2024.
+      <span class="support">Omlaag gerichte mobiele antennes, ontvangst via zijlobben en handover-beperkingen in de lucht, geen gegarandeerde stabiele verbinding vanaf 300&nbsp;m AGL en boven 200&nbsp;km/u, en telefoons die achtergronddata blokkeren.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Rond 80&nbsp;% geslaagde overdracht tot 5.000&nbsp;ft AGL (minder in bergen en afgelegen gebied), 2 tot 3&nbsp;s vertraging voor externe netwerken en verwijderen van stil verkeer na 45&nbsp;s met onzekerheidscirkel.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Verkeersstoringen: lucht-lucht vs grond-lucht" %> en <%= link_to_page "blog/network-or-radio", label: "Netwerk of radio" %>.
+      <span class="support">Hoofdsynthese van faalwijzen en praktijkcombinatie van radio en mobiele apps.</span>
+    </li>
+  </ul>
+</section>

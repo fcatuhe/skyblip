@@ -1,0 +1,70 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<% masts = compact ? [ [ 36, 108 ], [ 244, 108 ] ] : [ [ 52, 236 ], [ 262, 236 ], [ 348, 236 ] ] %>
+<% mast_height = compact ? 28 : 42 %>
+<% beam = compact ? 40 : 58 %>
+<% aircraft = compact ? [ 140, 22 ] : [ 190, 112 ] %>
+<% limit_y = compact ? 46 : 142 %>
+<% bottom = compact ? 118 : 250 %>
+<% terrain = compact ? "0,108 H68 L98,72 L112,82 L140,112 L168,80 L182,70 L212,108 H280" : "0,236 H78 L112,190 L124,196 L156,240 L190,194 L200,188 L232,236 H400" %>
+<% valley = compact ? "M98,72 L112,82 L140,112 L168,80 L182,70 z" : "M112,190 L124,196 L156,240 L190,194 L200,188 z" %>
+<% lobe = ->(x, y, length, degrees, half) { "M#{x},#{y} C#{x + 0.35 * length},#{y - half} #{x + length},#{y - half} #{x + length},#{y} C#{x + length},#{y + half} #{x + 0.35 * length},#{y + half} #{x},#{y} z".then { |d| { d:, transform: "rotate(#{degrees.round(1)} #{x} #{y})" } } } %>
+<% own = ->(cx, cy) { tag.path(class: "diagram-own", d: "M#{cx},#{cy - 7} L#{cx + 5},#{cy + 6} L#{cx},#{cy + 3} L#{cx - 5},#{cy + 6} z") } %>
+<figure id="mobile-network-failures" class="diagram <%= "diagram--compact" if compact %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "400 274" %>" role="img" aria-labelledby="mobile-network-failures-title mobile-network-failures-description">
+    <title id="mobile-network-failures-title"><%= t "mobile_network_failures.title" %></title>
+    <desc id="mobile-network-failures-description"><%= t "mobile_network_failures.description" %></desc>
+
+    <% unless compact %>
+      <defs>
+        <marker id="mobile-network-failures-link" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+          <path class="diagram-head--receive" d="M0,1 L10,5 L0,9 z"/>
+        </marker>
+      </defs>
+
+      <rect class="diagram-window" x="4" y="4" width="116" height="24" rx="5"/>
+      <text class="diagram-note diagram-note--strong" x="62" y="20"><%= t "mobile_network_failures.backhaul" %></text>
+      <line class="diagram-receive" x1="120" y1="16" x2="136" y2="16" marker-end="url(#mobile-network-failures-link)"/>
+      <rect class="diagram-silent" x="138" y="4" width="88" height="24" rx="5"/>
+      <text class="diagram-note diagram-note--strong" x="182" y="20"><%= t "mobile_network_failures.servers" %></text>
+      <text class="diagram-note diagram-note--start diagram-note--missed" x="234" y="20"><%= t "mobile_network_failures.servers_effect" %></text>
+      <text class="diagram-note diagram-note--start" x="138" y="46"><%= t "mobile_network_failures.servers_cause" %></text>
+      <line class="diagram-row-rule" x1="4" y1="56" x2="396" y2="56"/>
+
+      <text class="diagram-note diagram-note--strong" x="200" y="74"><%= t "mobile_network_failures.no_assured_link" %></text>
+      <text class="diagram-note diagram-note--missed" x="200" y="91"><%= t "mobile_network_failures.side_lobes" %></text>
+    <% end %>
+
+    <% masts.each do |x, base| %>
+      <% top = base - mast_height %>
+      <% dx = aircraft[0] - x %>
+      <% dy = aircraft[1] - top %>
+      <%= tag.path class: "diagram-dimension", fill: "none", **lobe.(x, top, Math.hypot(dx, dy) - 10, Math.atan2(dy, dx) * 180 / Math::PI, compact ? 7 : 9) %>
+      <% [ 32, 148 ].each do |tilt| %>
+        <%= tag.path class: "diagram-ring", **lobe.(x, top, beam, tilt, compact ? 9 : 13) %>
+      <% end %>
+    <% end %>
+
+    <path class="diagram-silent" d="<%= valley %>"/>
+    <path class="diagram-ground" d="M<%= terrain %> V<%= bottom %> H0 z"/>
+    <path class="diagram-ground-line" fill="none" d="M<%= terrain %>"/>
+
+    <% masts.each do |x, base| %>
+      <% top = base - mast_height %>
+      <path class="diagram-change" fill="none" d="M<%= x - 6 %>,<%= base %> L<%= x %>,<%= top %> L<%= x + 6 %>,<%= base %> M<%= x - 4 %>,<%= base - mast_height / 3 %> H<%= x + 4 %>"/>
+      <circle class="diagram-own" cx="<%= x %>" cy="<%= top %>" r="3"/>
+    <% end %>
+
+    <line class="diagram-rule" x1="0" y1="<%= limit_y %>" x2="<%= compact ? 280 : 400 %>" y2="<%= limit_y %>"/>
+    <text class="diagram-note diagram-note--start diagram-note--strong" x="4" y="<%= limit_y - 6 %>">300 m</text>
+    <%= own.(*aircraft) %>
+
+    <% if compact %>
+      <text class="diagram-label" x="<%= masts[0][0] %>" y="133">4G/5G</text>
+      <text class="diagram-note diagram-note--missed" x="140" y="133"><%= t "mobile_network_failures.dead_zone_short" %></text>
+    <% else %>
+      <text class="diagram-label" x="52" y="266">4G/5G</text>
+      <text class="diagram-note diagram-note--missed" x="156" y="266"><%= t "mobile_network_failures.dead_zone" %></text>
+      <text class="diagram-label" x="305" y="266"><%= t "mobile_network_failures.main_beams" %></text>
+    <% end %>
+  </svg>
+</figure>

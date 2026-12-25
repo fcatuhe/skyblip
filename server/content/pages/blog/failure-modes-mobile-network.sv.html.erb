@@ -1,0 +1,146 @@
+---
+title: "Trafik via mobilnät: varför 4G/5G brister"
+nav_title: Felfall mobilnät
+slug: blog/felfall-mobilnat-i-luften
+description: "Nedåtlutade master, sidolober över 300 m, döda zoner, telefonbegränsningar och helgtoppar: hur mobilnätsappar fallerar i luften."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: mobile_network_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 december 2026</p>
+  <h1>Trafik via mobilnät: varför 4G/5G brister i luften</h1>
+  <p class="lede">En trafikapp över mobilnät fyller direktradions största lucka genom att slå ihop dussintals inkompatibla källor och se förbi terräng. I utbyte går trafiken genom en telefon, två mobillänkar, operatörer, internet och centrala servrar. Denna fördjupning täcker mobilnätsvägen i vår <%= link_to_page "blog/failure-modes-air-and-ground", label: "sammanfattning av luft mot mark" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Ett marknät använt från himlen</h2>
+  <h3>Master pekar ned mot gator, och servrar går ner för alla på en gång.</h3>
+  <p>Mobilnät byggs för telefoner på marken. Antenner i 4G- och 5G-master lutas nedåt för vägar och byggnader, vilket lämnar dalar, berg och vatten i döda zoner. På höjd flyger luftfartyget genom svaga sidolober och reflektioner samtidigt som det ser många master, vilket ger samkanalsstörning och misslyckade cellbyten (<em>handover</em>) eftersom celler synliga från höjd ofta inte är inställda som grannar. EASA:s studie från juni 2024 om kollisionsrisk i allmänflyg (D-3.1, avsnitt&nbsp;3.4) slår fast att ingen stabil och pålitlig mobilförbindelse är säkerställd från 300&nbsp;m över mark och över 200&nbsp;km/h.</p>
+  <%= render "shared/mobile_network_failures" %>
+  <ul>
+    <li><strong>Själva telefonen.</strong> Mobiloperativsystem stryper bakgrundsappar för att spara batteri. EASA D-3.1 noterar att vissa telefoner helt förbjuder bakgrundsdata. På panelen sommartid driver sol, stark skärm och laddning telefoner till överhettning eller avstängning hos många piloter samma varma eftermiddag.</li>
+    <li><strong>Två mobillänkar i rad.</strong> När båda luftfartygen använder mobilapp måste den andras upplänk och din nedlänk lyckas samtidigt. En stor trafikapp anger cirka 80&nbsp;% sändningsframgång upp till 5&nbsp;000&nbsp;ft AGL beroende på täckning, och mindre i berg eller glesbygd. Nära flygplan delar terräng och master, så döda zoner slår ut båda på samma plats.</li>
+    <li><strong>Operatörer, TCP-stopp och globala servrar.</strong> Gränsroaming, helgträngsel på landsbygden och svajiga länkar låser TCP bakom tappade paket medan TLS försöker igen. Centrala servrar skapar en global felpunkt: soliga lördagar ger samtidiga toppar och en bruten partnerkälla tar tyst bort en hel kategori för alla användare. SafeSky:s handbok ritar en växande osäkerhetscirkel och tar bort tysta mål efter 45&nbsp;s.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Felfall per lager</h2>
+  <h3>Din egen telefon kan varna efter dröjsmål; det andra luftfartygets halva fallerar tyst.</h3>
+  <p>Källbelagda siffror har <strong>[C]</strong> med länk under Källor. Sannolikheterna är ingenjörsbedömningar: <strong>vardagligt</strong> (flesta flygningar), <strong>frekvent</strong> (plats eller höjd), <strong>tillfälligt</strong> (topp eller fel) och <strong>sällsynt</strong> (strukturellt).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Lager och felfall</th>
+          <th scope="col">Hur det fallerar</th>
+          <th scope="col">Frekvens</th>
+          <th scope="col">Vad du ser</th>
+          <th scope="col">Räckvidd</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Bakgrundsstopp i mobil-OS</th>
+          <td>Telefonen stryper eller blockerar bakgrundsdata <strong>[C]</strong></td>
+          <td>Frekvent, varierar per telefon</td>
+          <td>Deras: tyst. Din: syns vid kontroll</td>
+          <td>Ett luftfartyg</td>
+        </tr>
+        <tr>
+          <th scope="row">Överhettad telefon</th>
+          <td>Sol på panelen, laddning och stark skärm utlöser avstängning</td>
+          <td>Tillfälligt, säsongsbetonat</td>
+          <td>Ofta en varning</td>
+          <td>Korrelerat varma dagar</td>
+        </tr>
+        <tr>
+          <th scope="row">Mobilförbindelse och handover på höjd</th>
+          <td>Nedåtlutade master, sidolober, flercellsstörning, misslyckad handover; ingen säker länk från 300&nbsp;m / 200&nbsp;km/h <strong>[C]</strong></td>
+          <td>Frekvent</td>
+          <td>Din: timeout efter dröjsmål. Deras: tyst</td>
+          <td>Lokalt, delat mellan nära flygplan</td>
+        </tr>
+        <tr>
+          <th scope="row">Döda zoner och roaming</th>
+          <td>Inga master i dalar, berg eller över hav; nätbyte vid gränser</td>
+          <td>Frekvent per region; tillfälligt vid gränser</td>
+          <td>Din: syns. Deras: tyst</td>
+          <td>Lokalt, delat</td>
+        </tr>
+        <tr>
+          <th scope="row">Operatörsfel eller internetstopp</th>
+          <td>Nätavbrott, helgträngsel på landsbygd, paketförlust, TCP/TLS-stopp</td>
+          <td>Tillfälligt till sällsynt</td>
+          <td>Avbrott syns; TCP-stopp tyst medan gamla mål ligger kvar</td>
+          <td>Lokalt till nationellt</td>
+        </tr>
+        <tr>
+          <th scope="row">Servertopp eller trasig datakälla</th>
+          <td>Vackert-väder-topp, avbruten partnerkälla eller fel sammanslagning</td>
+          <td>Tillfälligt vid topp</td>
+          <td>Trasig källa eller dröjsmål: tyst. Totalstopp: syns</td>
+          <td>Alla användare samtidigt</td>
+        </tr>
+        <tr>
+          <th scope="row">Båda luftfartygen på mobilnät</th>
+          <td>Deras upplänk och din nedlänk måste båda lyckas</td>
+          <td>Vardagligt</td>
+          <td>Deras halva: tyst</td>
+          <td>Ett par, korrelerat</td>
+        </tr>
+        <tr>
+          <th scope="row">Tjänstens kontinuitet</th>
+          <td>Prisändring, utgånget abonnemang, underhåll eller nedläggning</td>
+          <td>Sällsynt</td>
+          <td>Oftast meddelat</td>
+          <td>Alla användare</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Se hur direktradio kompletterar mobilnätet i vår <%= link_to_page "blog/failure-modes-air-and-ground", label: "sammanfattning av luft mot mark", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Motåtgärder</h2>
+  <h3>Skydda telefonen, håll koll på dataåldern och flyg aldrig på mobilnät ensamt.</h3>
+  <ul>
+    <li><strong>Skydda telefonen i cockpit.</strong> Håll den i skugga och ventilerad, stabilt strömförsörjd, i förgrunden, med batterisparläge avstängt för trafikappen och roaming på före gränsflygning.</li>
+    <li><strong>Läs fördröjning ärligt.</strong> Kontrollera anslutnings- och åldersindikatorer. 2 till 10&nbsp;s fördröjning innebär 200&nbsp;m till 1&nbsp;km närmande rakt fram i 100&nbsp;kt vardera, och extrapolering brister i sväng.</li>
+    <li><strong>Kombinera med direkt luft-till-luft-radio.</strong> Mobiltäckning och direktradio har motsatta felfall. Att flyga med <%= link_to_page "blog/failure-modes-air-to-air", label: "direkt luft-till-luft-radio" %> täcker dalar, berg och serveravbrott, medan nätappen visar inkompatibla flottor och fjärran trafik. Vår artikel <%= link_to_page "blog/network-or-radio", label: "nätverk eller radio" %> visar hur de fungerar ihop.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, avsnitt&nbsp;3.4, juni 2024.
+      <span class="support">Nedåtlutade mobilantenner, sidolobsmottagning och handover-begränsningar i luften, ingen säkerställd stabil förbindelse från 300&nbsp;m AGL och över 200&nbsp;km/h samt telefoner som förbjuder bakgrundsdata.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Cirka 80&nbsp;% sändningsframgång upp till 5&nbsp;000&nbsp;ft AGL (mindre i berg eller glesbygd), 2 till 3&nbsp;s fördröjning för externa nätverk och borttagning av tyst trafik efter 45&nbsp;s med osäkerhetscirkel.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "När trafiken faller bort: luft mot mark" %> och <%= link_to_page "blog/network-or-radio", label: "Nätverk eller radio" %>.
+      <span class="support">Huvudsammanfattning av felfall och praktisk kombination av radio och mobilappar.</span>
+    </li>
+  </ul>
+</section>

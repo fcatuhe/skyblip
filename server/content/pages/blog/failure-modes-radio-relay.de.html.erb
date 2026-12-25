@@ -1,0 +1,127 @@
+---
+title: "Boden-Funkrelais: wo Verkehrs-Uplinks ausfallen"
+nav_title: Funkrelais-Ausfälle
+slug: blog/ausfallarten-funkrelais
+description: "Geländeschatten, Einzelmast-Ausfall, die 10-Sekunden-Grenze von ADS-L und Uplink-Kapazität: wo Boden-Luft-Funkrelais versagen."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: radio_relay_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25. Dezember 2026</p>
+  <h1>Boden-Funkrelais: wo Verkehrs-Uplinks ausfallen</h1>
+  <p class="lede">Ein Boden-Funkrelais nimmt das Telefon aus dem Cockpit: Eine Station auf einem Mast empfängt Funkverkehr, kombiniert ihn mit Online-Feeds und sendet ihn auf einem eigenen Uplink wie ADS-L auf 869,525&nbsp;MHz oder TIS-B wieder hoch. Ohne Mobilfunk entfallen Telefonhitte und Funklöcher, doch treten lokale Infrastruktur-Grenzen und ein strenges Alterslimit an ihre Stelle. Dieser Beitrag vertieft den Relais-Teil unserer <%= link_to_page "blog/failure-modes-air-and-ground", label: "Synthese Luft-Luft gegen Boden-Luft" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">In der Blase einer Bodenstation</h2>
+  <h3>Geländeschatten, ein einzelner Mast, 10-Sekunden-Grenze und geteilter Uplink-Schlitz.</h3>
+  <p>Unser Beitrag über <%= link_to_page "blog/ground-to-air", label: "Boden-Luft-Verkehr und Flugplatzstationen" %> erklärt, wie Vereins- und Platzstationen ADS-B, OGN und Remote ID in einen 868-MHz-Empfänger bringen. Vier strukturelle Grenzen bestimmen, wo dieser Weg ausfällt:</p>
+  <%= render "shared/radio_relay_failures" %>
+  <ul>
+    <li><strong>Deckungslücken und Geländeschatten.</strong> Der ADS-L-Leitfaden der EASA nennt mindestens 10&nbsp;km erwartete Reichweite bei optimalem Aufbau. Tief fliegende Luftfahrzeuge in Tälern oder hinter Graten fallen beim Empfang wie beim Uplink aus dem Sichtfeld.</li>
+    <li><strong>Einzelmast-Risiko und ehrenamtlicher Betrieb.</strong> Eine einzige Station am Platz ist ein lokaler Einzelausfallpunkt. Stromausfall, verschlissene SD-Karten, verzögerter Dachzugang oder ausgefallenes Vereins-Internet schalten die Blase still ab, sofern der Bordempfänger keinen Stationsstatus anzeigt.</li>
+    <li><strong>Leitungsverzug und das 10-Sekunden-Limit.</strong> Nach ADS-L 4 SRD-860 Issue&nbsp;2 (Klausel G.3) darf keine Position älter als 10&nbsp;Sekunden weitergeleitet werden. Verzögern sich Internet oder Server, verschwinden verspätete Ziele still vom Uplink statt veraltet anzukommen.</li>
+    <li><strong>Uplink-Kapazität und gemeinsamer Sender.</strong> Der ADS-L-Uplink teilt pro Sekunde ein 200 bis 450&nbsp;ms langes Fenster für höchstens 10 Ziele je Paket. Bei dichtem Platzverkehr muss die Station nahe Flugzeuge vorziehen und ferne still weglassen. Zudem ist ein Funkrelais nicht unabhängig vom <%= link_to_page "blog/failure-modes-air-to-air", label: "direkten Luft-Luft-Funk" %>, wenn beide denselben Funksender des anderen Luftfahrzeugs brauchen.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Ausfallarten nach Schicht</h2>
+  <h3>Jeder Ausfall eines Bodenrelais sieht ohne Stationsanzeige wie ein leerer Himmel aus.</h3>
+  <p>Belegte Angaben tragen <strong>[C]</strong> mit Link unter Quellen. Häufigkeiten sind technische Einschätzungen: <strong>alltäglich</strong> (meiste Flüge), <strong>häufig</strong> (Ort oder Höhe), <strong>gelegentlich</strong> (Spitzenlast oder Defekt) und <strong>selten</strong> (strukturell).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Schicht und Ausfallart</th>
+          <th scope="col">Mechanismus</th>
+          <th scope="col">Häufigkeit</th>
+          <th scope="col">Was Sie sehen</th>
+          <th scope="col">Reichweite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Kein Bodenempfänger in Reichweite</th>
+          <td>Geländeschatten oder Lücke; &ge;10&nbsp;km bei optimalem Aufbau erwartet <strong>[C]</strong></td>
+          <td>Häufig außerhalb abgedeckter Gebiete</td>
+          <td>Still</td>
+          <td>Lokal</td>
+        </tr>
+        <tr>
+          <th scope="row">Station aus oder einzelner Mast</th>
+          <td>Strom-, Internet-, Hardwarefehler oder Wartung an der einzigen lokalen Station</td>
+          <td>Gelegentlich</td>
+          <td>Still ohne Stationsanzeige im Empfänger</td>
+          <td>Alle rund um den Platz</td>
+        </tr>
+        <tr>
+          <th scope="row">Netzverzug und 10-s-Grenze</th>
+          <td>Langsame Leitung oder Server überschreiten das 10-s-Limit von ADS-L, Ziel wird verworfen <strong>[C]</strong></td>
+          <td>Gelegentlich</td>
+          <td>Still: Ziel verschwindet</td>
+          <td>Lokal bis alle Nutzer</td>
+        </tr>
+        <tr>
+          <th scope="row">Uplink-Schlitz voll</th>
+          <td>200 bis 450&nbsp;ms je Sekunde, 10 Ziele pro Paket; bei viel Verkehr fallen ferne Ziele weg <strong>[C]</strong></td>
+          <td>Heute selten; Risiko bei Spitzenlast</td>
+          <td>Still für ausgelassene Ziele</td>
+          <td>Alle nahe der Station</td>
+        </tr>
+        <tr>
+          <th scope="row">Downlink verdeckt oder inkompatibel</th>
+          <td>Geringe Höhe, Gelände, Abschattung oder Empfänger ohne Uplink-Dekodierung</td>
+          <td>Häufig tief; alltäglich im Mischbetrieb</td>
+          <td>Still</td>
+          <td>Ein Luftfahrzeug oder Flotte</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Wie skyBlip Direktempfang vor Bodenrelais priorisiert, zeigt unsere <%= link_to_page "blog/failure-modes-air-and-ground", label: "Synthese Luft-Luft gegen Boden-Luft", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Gegenmaßnahmen</h2>
+  <h3>Direktfunk als Basis behalten, lokal weiterleiten und Abdeckung überlappen.</h3>
+  <ul>
+    <li><strong>Direktempfang immer zuerst.</strong> Ein Relais ergänzt Direktfunk, ersetzt ihn aber nie. Auf skyBlip Go hat direkter ADS-L- und FLARM-Empfang stets Vorrang vor ADS-B, und ADS-B vor einem Bodenrelais wie skyPost auf 869,525&nbsp;MHz (<%= link_to_page "traffic", label: "Verkehrs-Leitfaden" %>).</li>
+    <li><strong>Lokal ohne Server-Umweg weiterleiten.</strong> Direkt am Platz empfangenes ADS-B und Remote ID sofort wieder auszusenden vermeidet Internet-Latenz und bleibt deutlich unter der 10-s-Grenze.</li>
+    <li><strong>Nächsten Verkehr priorisieren und Station überwachen.</strong> Distanzsortierung schützt die Platzrunde bei Hochbetrieb, während Überwachung und überlappende Nachbarstationen Einzelmast-Ausfälle entschärfen.</li>
+    <li><strong>Restlücken kennen.</strong> Außerhalb von Relais ergänzt eine <%= link_to_page "blog/failure-modes-mobile-network", label: "Mobilfunk-Schicht" %> den Direktfunk, und gegen ungerüstete Luftfahrzeuge hilft allein der Ausguck.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Quellen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1. Dezember 2025), C.5, G.3 und Leitfaden für Bodenempfänger.
+      <span class="support">10&nbsp;s Altersgrenze für weitergeleitete Positionen, 200 bis 450&nbsp;ms Uplink-Schlitz mit bis zu 10 Zielen je Paket und &ge;10&nbsp;km erwartete Reichweite eines optimalen Empfängers.</span>
+    </li>
+    <li>
+      <strong>EASA und EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, Mai 2026.
+      <span class="support">Vorliebe für direkten Luft-Luft-Funk ohne Bodenabhängigkeit, mit Bodenstationen als lokaler Ergänzung.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Verkehrsausfälle: Luft-Luft vs. Boden-Luft" %>, <%= link_to_page "blog/ground-to-air", label: "Boden-Luft" %> und <%= link_to_page "traffic", label: "Verkehrs-Leitfaden" %>.
+      <span class="support">Hauptsynthese zu Ausfallarten, Flugplatzrelais und Vorrang für Direktempfang.</span>
+    </li>
+  </ul>
+</section>

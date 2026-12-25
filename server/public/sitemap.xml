@@ -196,6 +196,45 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/blog/failure-modes-air-to-air</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/blog/failure-modes-mobile-network</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/blog/failure-modes-radio-relay</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/blog/gps-to-tablet</loc>
     <lastmod>2026-11-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/gps-to-tablet"/>
@@ -634,6 +673,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/de/blog/ausfallarten-funkrelais</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/de/blog/ausfallarten-luft-luft-boden-luft</loc>
     <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
@@ -645,6 +697,32 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/faalwijzen-lucht-lucht-grond-lucht"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryby-awarii-powietrze-ziemia"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/boden-luft</loc>
@@ -1487,6 +1565,45 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/adsl-status-2026-12"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/stan-adsl-2026-12"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/fallos-radio-aire-aire</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/flota-del-club</loc>
@@ -2341,6 +2458,45 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/fr/blog/pannes-radio-air-air</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/fr/blog/poche-ou-installe</loc>
     <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/pocket-or-installed"/>
@@ -3074,6 +3230,45 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/gps-naar-tablet"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/gps-na-tablet"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/gps-to-tablet"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/guasti-radio-aria-aria</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/il-tuo-aereo</loc>
@@ -4014,6 +4209,45 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/nl/blog/storingen-lucht-luchtradio</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/nl/blog/twee-kastjes-en-ble</loc>
     <lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/two-boxes-and-ble"/>
@@ -4480,6 +4714,45 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/adsb-sil-en-lagen"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/adsb-sil-i-warstwy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsb-sil-and-layers"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
   </url>
   <url>
     <loc>https://skyblip.eu/pl/blog/dlaczego-ads-l</loc>
@@ -5386,6 +5659,45 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/faalwijzen-lucht-lucht-grond-lucht"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryby-awarii-powietrze-ziemia"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
   </url>
   <url>
     <loc>https://skyblip.eu/sv/blog/ficka-eller-fast</loc>

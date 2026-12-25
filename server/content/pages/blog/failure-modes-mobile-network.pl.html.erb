@@ -1,0 +1,146 @@
+---
+title: "Ruch przez sieć komórkową: czemu 4G/5G zawodzi"
+nav_title: Awarie sieci komórkowej
+slug: blog/awarie-sieci-komorkowej-w-locie
+description: "Pochylone maszty, listki boczne powyżej 300 m, białe plamy, telefon i szczyty serwerów: jak aplikacje komórkowe zawodzą w locie."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: mobile_network_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 grudnia 2026</p>
+  <h1>Ruch przez sieć komórkową: czemu 4G/5G zawodzi w locie</h1>
+  <p class="lede">Aplikacja ruchu w sieci komórkowej łata największą lukę bezpośredniego radia, łącząc dziesiątki niezgodnych źródeł i widząc za terenem. W zamian prowadzi ruch przez telefon, dwa odcinki komórkowe, operatorów, internet i serwery centralne. Ta część rozwija ścieżkę komórkową z naszej <%= link_to_page "blog/failure-modes-air-and-ground", label: "syntezy powietrze-powietrze i ziemia-powietrze" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Sieć naziemna używana z nieba</h2>
+  <h3>Maszty celują w ulice, a serwery zawodzą u wszystkich jednocześnie.</h3>
+  <p>Sieci komórkowe buduje się dla telefonów na ziemi. Anteny masztów 4G i 5G są pochylone w dół na drogi i budynki, zostawiając doliny, góry i morze bez zasięgu. Na wysokości statek powietrzny łapie słabe listki boczne i odbicia, widząc wiele masztów naraz, co powoduje zakłócenia współkanałowe i nieudane przełączenia (<em>handover</em>), bo komórki widoczne z góry często nie są wpisane jako sąsiednie. Badanie EASA z czerwca 2024 o ryzyku kolizji w lotnictwie ogólnym (D-3.1, sekcja&nbsp;3.4) stwierdza, że od 300&nbsp;m nad ziemią i powyżej 200&nbsp;km/h nie ma gwarancji stabilnego i niezawodnego połączenia.</p>
+  <%= render "shared/mobile_network_failures" %>
+  <ul>
+    <li><strong>Sam telefon.</strong> Systemy mobilne ograniczają aplikacje w tle dla oszczędzania baterii. EASA D-3.1 wskazuje, że część telefonów całkiem zakazuje transmisji danych w tle. Latem na podszybiu słońce, jasny ekran i ładowanie wywołują przegrzanie lub wyłączenie u wielu pilotów tego samego upalnego popołudnia.</li>
+    <li><strong>Dwa odcinki komórkowe szeregowo.</strong> Gdy oba statki korzystają z aplikacji mobilnej, ich wysyłka i Twój odbiór muszą zadziałać jednocześnie. Jedna z dużych aplikacji podaje około 80&nbsp;% skuteczności transmisji do 5&nbsp;000&nbsp;ft AGL zależnie od zasięgu, i mniej w górach oraz na odludziu. Bliskie statki dzielą teren i maszty, więc biała plama odcina oba w tym samym miejscu.</li>
+    <li><strong>Operatorzy, przestoje TCP i globalne serwery.</strong> Roaming na granicach, weekendowy tłok poza miastem i słabe łącza zatrzymują TCP za utraconymi pakietami podczas ponownych połączeń TLS. Centralne serwery to wspólny punkt awarii: słoneczne soboty wywołują skoki obciążenia, a awaria źródła partnerskiego cicho usuwa całą kategorię statków wszystkim użytkownikom naraz. Podręcznik SafeSky rysuje rosnący krąg niepewności i usuwa milczące cele po 45&nbsp;s.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Tryby awarii według warstwy</h2>
+  <h3>Twój telefon może ostrzec po opóźnieniu; połowa drugiego statku zawodzi po cichu.</h3>
+  <p>Cytowane liczby oznaczono <strong>[C]</strong> z linkami w Źródłach. Częstości to ocena inżynierska: <strong>codzienne</strong> (większość lotów), <strong>częste</strong> (miejsce lub wysokość), <strong>okazjonalne</strong> (szczyt lub usterka) i <strong>rzadkie</strong> (strukturalne).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Warstwa i tryb awarii</th>
+          <th scope="col">Mechanizm</th>
+          <th scope="col">Częstość</th>
+          <th scope="col">Co widzisz</th>
+          <th scope="col">Zasięg skutku</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Blokada tła w systemie telefonu</th>
+          <td>System ogranicza lub blokuje dane w tle <strong>[C]</strong></td>
+          <td>Częste, zależnie od telefonu</td>
+          <td>U nich: ciche. U Ciebie: widoczne po sprawdzeniu</td>
+          <td>Jeden statek</td>
+        </tr>
+        <tr>
+          <th scope="row">Przegrzanie telefonu</th>
+          <td>Słońce na desce, ładowanie i jasny ekran wyłączają telefon</td>
+          <td>Okazjonalne, sezonowe</td>
+          <td>Często ostrzeżenie</td>
+          <td>Skorelowane w upalne dni</td>
+        </tr>
+        <tr>
+          <th scope="row">Łącze komórkowe i przełączenia na wysokości</th>
+          <td>Pochylone anteny, listki boczne, zakłócenia wielu komórek, błędy handover; brak gwarantowanego łącza od 300&nbsp;m / 200&nbsp;km/h <strong>[C]</strong></td>
+          <td>Częste</td>
+          <td>U Ciebie: komunikat po opóźnieniu. U nich: ciche</td>
+          <td>Lokalne, wspólne dla bliskich statków</td>
+        </tr>
+        <tr>
+          <th scope="row">Brak zasięgu i roaming</th>
+          <td>Brak masztów w dolinach, górach i nad morzem; przełączenia na granicach</td>
+          <td>Częste regionalnie; okazjonalne na granicach</td>
+          <td>U Ciebie: widoczne. U nich: ciche</td>
+          <td>Lokalne, wspólne</td>
+        </tr>
+        <tr>
+          <th scope="row">Awaria operatora lub zator w sieci</th>
+          <td>Awaria sieci mobilnej, weekendowy tłok poza miastem, utrata pakietów, przestój TCP/TLS</td>
+          <td>Okazjonalne do rzadkich</td>
+          <td>Awaria widoczna; przestój TCP cichy, gdy stare cele zostają</td>
+          <td>Lokalne do krajowego</td>
+        </tr>
+        <tr>
+          <th scope="row">Przeciążenie serwera lub pad źródła</th>
+          <td>Szczyt ładnej pogody, awaria źródła partnerskiego lub błędna deduplikacja</td>
+          <td>Okazjonalne w szczycie</td>
+          <td>Zepsute źródło lub opóźnienie: ciche. Pełna awaria: widoczna</td>
+          <td>Wszyscy użytkownicy razem</td>
+        </tr>
+        <tr>
+          <th scope="row">Oba statki w sieci komórkowej</th>
+          <td>Ich wysyłka i Twój odbiór muszą zadziałać jednocześnie</td>
+          <td>Codzienne</td>
+          <td>Ich połowa: cicha</td>
+          <td>Jedna para, skorelowana</td>
+        </tr>
+        <tr>
+          <th scope="row">Ciągłość usługi</th>
+          <td>Zmiana opłat, wygasły pakiet, konserwacja lub wycofanie dostawcy</td>
+          <td>Rzadkie</td>
+          <td>Zwykle zapowiedziane</td>
+          <td>Wszyscy użytkownicy</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Zobacz, jak bezpośrednie radio uzupełnia sieć komórkową w naszej <%= link_to_page "blog/failure-modes-air-and-ground", label: "syntezie powietrze-powietrze i ziemia-powietrze", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Mitygacja</h2>
+  <h3>Dbaj o telefon, pilnuj wieku danych i nie polegaj wyłącznie na sieci komórkowej.</h3>
+  <ul>
+    <li><strong>Chroń telefon w kabinie.</strong> Trzymaj go w cieniu i z wentylacją, pod pewnym zasilaniem, na pierwszym planie, z wyłączonym oszczędzaniem baterii dla aplikacji ruchu i włączonym roamingiem przed lotem przygranicznym.</li>
+    <li><strong>Uczciwie oceniaj opóźnienie.</strong> Sprawdzaj wskaźniki połączenia i wieku danych. Opóźnienie 2 do 10&nbsp;s to 200&nbsp;m do 1&nbsp;km zbliżenia czołowego przy 100&nbsp;kt każdy, a ekstrapolacja zawodzi w zakrętach.</li>
+    <li><strong>Łącz z bezpośrednim radiem powietrze-powietrze.</strong> Sieć komórkowa i radio bezpośrednie mają przeciwne awarie. Lot z <%= link_to_page "blog/failure-modes-air-to-air", label: "bezpośrednim radiem powietrze-powietrze" %> zabezpiecza doliny, góry i awarie serwerów, a aplikacja sieciowa dokłada niezgodne floty i dalszy ruch. Nasz artykuł <%= link_to_page "blog/network-or-radio", label: "sieć czy radio" %> pokazuje to połączenie w praktyce.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, sekcja&nbsp;3.4, czerwiec 2024.
+      <span class="support">Pochylone w dół anteny komórkowe, odbiór listkami bocznymi i ograniczenia przełączania w locie, brak gwarantowanego stabilnego połączenia od 300&nbsp;m AGL i powyżej 200&nbsp;km/h oraz blokowanie danych w tle przez część telefonów.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Około 80&nbsp;% skuteczności transmisji do 5&nbsp;000&nbsp;ft AGL (mniej w górach i na odludziu), 2-3&nbsp;s opóźnienia dla sieci zewnętrznych i usuwanie milczącego celu po 45&nbsp;s z okręgiem niepewności.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Awarie ruchu: powietrze-powietrze i ziemia" %> i <%= link_to_page "blog/network-or-radio", label: "Sieć czy radio" %>.
+      <span class="support">Główna synteza trybów awarii oraz praktyczne łączenie radia z aplikacjami mobilnymi.</span>
+    </li>
+  </ul>
+</section>

@@ -1,0 +1,146 @@
+---
+title: "Trafic sur réseau mobile : pourquoi la 4G cède"
+nav_title: Pannes réseau mobile
+slug: blog/pannes-sol-air-reseau-mobile
+description: "Antennes inclinées vers le sol, lobes secondaires dès 300 m, zones blanches, téléphone et pics serveurs : comment le sol-air mobile faillit en vol."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: mobile_network_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 décembre 2026</p>
+  <h1>Trafic sur réseau mobile&nbsp;: pourquoi la 4G/5G cède en vol</h1>
+  <p class="lede">Une application de trafic sur réseau mobile comble la plus grande limite de la radio directe en fusionnant des dizaines de sources incompatibles et en voyant au-delà du relief. En échange, elle fait passer le trafic par un téléphone, deux liaisons cellulaires, des opérateurs, internet et des serveurs centraux. Cette fiche détaille la branche réseau mobile de notre <%= link_to_page "blog/failure-modes-air-and-ground", label: "synthèse air-air contre sol-air" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Un réseau conçu pour le sol</h2>
+  <h3>Les antennes visent les rues, et les serveurs peuvent céder pour tout le monde ensemble.</h3>
+  <p>Les réseaux mobiles sont dimensionnés pour les usagers au sol. Les antennes des mâts 4G et 5G sont inclinées vers le bas pour couvrir routes et bâtiments, laissant vallées, montagnes et zones maritimes en zone blanche. En altitude, un aéronef ne capte que des lobes secondaires faibles et des réflexions tout en voyant de nombreux mâts simultanément, ce qui génère des interférences co-canal et des bascules (<em>handovers</em>) ratées parce que les cellules vues d&rsquo;en haut ne sont pas déclarées voisines. L&rsquo;étude EASA de juin 2024 sur le risque de collision en aviation générale (D-3.1, section&nbsp;3.4) conclut qu&rsquo;aucune connexion mobile stable et fiable n&rsquo;est assurée à partir de 300&nbsp;m au-dessus du sol et au-delà de 200&nbsp;km/h.</p>
+  <%= render "shared/mobile_network_failures" %>
+  <ul>
+    <li><strong>Le téléphone lui-même.</strong> Les systèmes mobiles brident les applications en arrière-plan pour économiser la batterie. L&rsquo;étude EASA D-3.1 note que certains téléphones interdisent totalement l&rsquo;envoi de données en arrière-plan. Sur une casquette de tableau de bord l&rsquo;été, soleil, forte luminosité et charge provoquent bridage thermique ou extinction chez de nombreux pilotes le même après-midi chaud.</li>
+    <li><strong>Deux liaisons cellulaires en série.</strong> Quand deux aéronefs s&rsquo;appuient sur une application mobile, la liaison montante de l&rsquo;un et la liaison descendante de l&rsquo;autre doivent fonctionner ensemble. Une grande application de trafic cite environ 80&nbsp;% de transmissions réussies jusqu&rsquo;à 5&nbsp;000&nbsp;ft sol selon la couverture, et moins en montagne ou en zone isolée. Deux appareils proches partagent le même relief et les mêmes antennes, donc une zone blanche les coupe au même endroit.</li>
+    <li><strong>Opérateurs, blocages TCP et serveurs mondiaux.</strong> L&rsquo;itinérance aux frontières, la saturation rurale du week-end et les pertes de paquets figent les connexions TCP et les reconnexions TLS. Surtout, les serveurs centraux créent un point de défaillance collectif&nbsp;: les beaux samedis après-midi concentrent la charge, et la panne d&rsquo;un flux partenaire retire silencieusement toute une catégorie d&rsquo;aéronefs pour tous les utilisateurs. Le guide SafeSky indique qu&rsquo;un cercle d&rsquo;incertitude grandit puis que la cible muette est retirée après 45&nbsp;s.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Modes de défaillance par couche</h2>
+  <h3>Votre téléphone peut vous prévenir après un délai&nbsp;; la moitié de l&rsquo;autre aéronef cède en silence.</h3>
+  <p>Les chiffres sourcés portent la marque <strong>[C]</strong> avec lien dans les Sources. Les niveaux de fréquence relèvent du jugement d&rsquo;ingénierie&nbsp;: <strong>courant</strong> (plupart des vols), <strong>fréquent</strong> (lieu ou hauteur), <strong>occasionnel</strong> (pic ou panne) et <strong>rare</strong> (structurel).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Couche et mode de défaillance</th>
+          <th scope="col">Mécanisme</th>
+          <th scope="col">Fréquence</th>
+          <th scope="col">Ce que vous voyez</th>
+          <th scope="col">Portée</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Arrière-plan coupé par l&rsquo;OS</th>
+          <td>Le téléphone bride ou interdit l&rsquo;envoi de données en arrière-plan <strong>[C]</strong></td>
+          <td>Fréquent, variable selon l&rsquo;appareil</td>
+          <td>Chez l&rsquo;autre&nbsp;: silencieux. Chez vous&nbsp;: visible si vérifié</td>
+          <td>Un aéronef</td>
+        </tr>
+        <tr>
+          <th scope="row">Surchauffe du téléphone</th>
+          <td>Soleil sur la casquette, charge et forte luminosité déclenchent la mise en sécurité</td>
+          <td>Occasionnel, saisonnier</td>
+          <td>Souvent un avertissement</td>
+          <td>Corrélé par temps chaud</td>
+        </tr>
+        <tr>
+          <th scope="row">Liaison cellulaire et bascule en altitude</th>
+          <td>Antennes inclinées vers le bas, lobes secondaires, interférences multi-cellules, bascules ratées&nbsp;; pas de lien assuré dès 300&nbsp;m / 200&nbsp;km/h <strong>[C]</strong></td>
+          <td>Fréquent</td>
+          <td>Chez vous&nbsp;: délai puis alerte. Chez l&rsquo;autre&nbsp;: silencieux</td>
+          <td>Local, partagé entre aéronefs proches</td>
+        </tr>
+        <tr>
+          <th scope="row">Zones blanches et itinérance</th>
+          <td>Absence d&rsquo;antennes en vallée, en montagne ou en mer&nbsp;; changement d&rsquo;opérateur aux frontières</td>
+          <td>Fréquent selon la région&nbsp;; occasionnel aux frontières</td>
+          <td>Chez vous&nbsp;: visible. Chez l&rsquo;autre&nbsp;: silencieux</td>
+          <td>Local, partagé</td>
+        </tr>
+        <tr>
+          <th scope="row">Panne opérateur ou blocage internet</th>
+          <td>Panne de réseau mobile, congestion rurale le week-end, perte de paquets, blocage TCP/TLS</td>
+          <td>Occasionnel à rare</td>
+          <td>Panne visible&nbsp;; blocage TCP silencieux tant que les anciens plots restent</td>
+          <td>Local à national</td>
+        </tr>
+        <tr>
+          <th scope="row">Surcharge serveur ou flux rompu</th>
+          <td>Pic de beau temps, coupure d&rsquo;un flux partenaire ou erreur de déduplication</td>
+          <td>Occasionnel en pic</td>
+          <td>Flux rompu ou retard&nbsp;: silencieux. Panne totale&nbsp;: visible</td>
+          <td>Tous les utilisateurs ensemble</td>
+        </tr>
+        <tr>
+          <th scope="row">Deux aéronefs sur réseau mobile</th>
+          <td>Sa liaison montante et votre liaison descendante doivent fonctionner ensemble</td>
+          <td>Courant</td>
+          <td>Sa moitié&nbsp;: silencieuse</td>
+          <td>Une paire, corrélée</td>
+        </tr>
+        <tr>
+          <th scope="row">Continuité du service</th>
+          <td>Évolution tarifaire, forfait expiré, maintenance ou arrêt de l&rsquo;opérateur</td>
+          <td>Rare</td>
+          <td>En général annoncé</td>
+          <td>Tous les utilisateurs</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Voir comment la radio directe complète le réseau mobile dans notre <%= link_to_page "blog/failure-modes-air-and-ground", label: "synthèse air-air contre sol-air", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Parades</h2>
+  <h3>Soigner le téléphone, surveiller l&rsquo;âge des données et ne jamais compter sur la 4G seule.</h3>
+  <ul>
+    <li><strong>Protéger le téléphone dans le cockpit.</strong> Gardez-le à l&rsquo;ombre et ventilé, correctement alimenté, au premier plan, sans économiseur de batterie sur l&rsquo;application de trafic et avec l&rsquo;itinérance active avant un vol frontalier.</li>
+    <li><strong>Lire le retard avec lucidité.</strong> Vérifiez l&rsquo;état de connexion et l&rsquo;âge des données. Un retard de 2 à 10&nbsp;s représente 200&nbsp;m à 1&nbsp;km de rapprochement de face à 100&nbsp;kt chacun, et l&rsquo;extrapolation échoue en virage.</li>
+    <li><strong>Doubler par la radio directe air-air.</strong> Couverture mobile et radio directe ont des pannes opposées. Voler avec <%= link_to_page "blog/failure-modes-air-to-air", label: "la radio directe air-air" %> couvre vallées, montagnes et pannes serveurs, tout en gardant l&rsquo;application réseau pour les flottes incompatibles et le trafic lointain. Notre article <%= link_to_page "blog/network-or-radio", label: "réseau ou radio" %> détaille cet usage combiné.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, section&nbsp;3.4, juin 2024.
+      <span class="support">Antennes cellulaires inclinées vers le bas, lobes secondaires et limites de bascule en vol, aucune connexion stable assurée dès 300&nbsp;m sol et au-delà de 200&nbsp;km/h, et blocage des données en arrière-plan par certains téléphones.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Environ 80&nbsp;% de transmissions réussies jusqu&rsquo;à 5&nbsp;000&nbsp;ft sol (moins en montagne ou en zone isolée), délai de 2 à 3&nbsp;s pour les réseaux externes, et retrait du trafic muet après 45&nbsp;s avec cercle d&rsquo;incertitude.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Pannes de trafic : air-air contre sol-air" %> et <%= link_to_page "blog/network-or-radio", label: "Réseau ou radio" %>.
+      <span class="support">Synthèse principale des modes de défaillance et combinaison pratique de la radio et des applications mobiles.</span>
+    </li>
+  </ul>
+</section>

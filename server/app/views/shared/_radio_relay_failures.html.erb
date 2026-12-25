@@ -1,0 +1,85 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<% mast_x = compact ? 104 : 140 %>
+<% ground_y = compact ? 92 : 146 %>
+<% hill_y = ground_y - (compact ? 6 : 10) %>
+<% antenna_y = hill_y - (compact ? 24 : 36) %>
+<% reach = compact ? 96 : 132 %>
+<% dome_height = compact ? 86 : 138 %>
+<% edge = compact ? 280 : 400 %>
+<% ridge = compact ? [ 126, 150, 172 ] : [ 176, 208, 236 ] %>
+<% ridge_y = compact ? 58 : 94 %>
+<% shadow = compact ? "M150,58 L190,54 A96,86 0 0 1 200,92 H172 z" : "M208,94 L260.6,90 A132,138 0 0 1 272,146 H236 z" %>
+<% heard = compact ? [ 48, 48 ] : [ 62, 74 ] %>
+<% own_at = compact ? [ 146, 26 ] : [ 196, 40 ] %>
+<% unheard = compact ? [ 183, 78 ] : [ 248, 124 ] %>
+<% slope = "M0,#{ground_y} H#{mast_x - 30} Q#{mast_x - 14},#{hill_y} #{mast_x - 8},#{hill_y} H#{mast_x + 8} Q#{mast_x + 14},#{hill_y} #{ridge[0]},#{ground_y} L#{ridge[1]},#{ridge_y} L#{ridge[2]},#{ground_y} H#{edge}" %>
+<% own = ->(cx, cy) { tag.path(class: "diagram-own", d: "M#{cx},#{cy - 7} L#{cx + 5},#{cy + 6} L#{cx},#{cy + 3} L#{cx - 5},#{cy + 6} z") } %>
+<% diamond = ->(cx, cy, css) { tag.path(class: css, d: "M#{cx},#{cy - 6} L#{cx + 5},#{cy} L#{cx},#{cy + 6} L#{cx - 5},#{cy} z") } %>
+<% cross = ->(cx, cy) { tag.circle(class: "diagram-dot--missed", cx:, cy:, r: 7) + tag.path(class: "diagram-dot-cross", d: "M#{cx - 4},#{cy - 4} L#{cx + 4},#{cy + 4} M#{cx + 4},#{cy - 4} L#{cx - 4},#{cy + 4}") } %>
+<figure id="radio-relay-failures" class="diagram <%= "diagram--compact" if compact %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "400 336" %>" role="img" aria-labelledby="radio-relay-failures-title radio-relay-failures-description">
+    <title id="radio-relay-failures-title"><%= t "radio_relay_failures.title" %></title>
+    <desc id="radio-relay-failures-description"><%= t "radio_relay_failures.description" %></desc>
+    <defs>
+      <marker id="radio-relay-failures-link" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+        <path class="diagram-head--receive" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+    </defs>
+
+    <path class="diagram-ring" d="M<%= mast_x - reach %>,<%= ground_y %> A<%= reach %>,<%= dome_height %> 0 0 1 <%= mast_x + reach %>,<%= ground_y %> z"/>
+    <path class="diagram-silent" d="<%= shadow %>"/>
+    <path class="diagram-ground" d="<%= slope %> V<%= ground_y + (compact ? 6 : 8) %> H0 z"/>
+    <path class="diagram-ground-line" fill="none" d="<%= slope %>"/>
+
+    <path class="diagram-change" fill="none" d="M<%= mast_x - 6 %>,<%= hill_y %> L<%= mast_x %>,<%= antenna_y %> L<%= mast_x + 6 %>,<%= hill_y %> M<%= mast_x - 4 %>,<%= hill_y - 10 %> H<%= mast_x + 4 %>"/>
+    <circle class="diagram-own" cx="<%= mast_x %>" cy="<%= antenna_y %>" r="3"/>
+    <line class="diagram-receive" x1="<%= heard[0] + 9 %>" y1="<%= heard[1] + 3 %>" x2="<%= mast_x - 7 %>" y2="<%= antenna_y - 2 %>" marker-end="url(#radio-relay-failures-link)"/>
+    <line class="diagram-receive" x1="<%= mast_x + 4 %>" y1="<%= antenna_y - 5 %>" x2="<%= own_at[0] - 7 %>" y2="<%= own_at[1] + 9 %>" marker-end="url(#radio-relay-failures-link)"/>
+    <%= diamond.(*heard, "diagram-dot--flarm") %>
+    <%= own.(*own_at) %>
+    <%= diamond.(*unheard, "diagram-dot--missed") %>
+
+    <% if compact %>
+      <text class="diagram-label diagram-label--start" x="206" y="38">&ge; 10 km</text>
+
+      <rect class="diagram-window" x="4" y="110" width="150" height="20" rx="2"/>
+      <rect class="diagram-silent" x="154" y="110" width="60" height="20" rx="2"/>
+      <text class="diagram-note" x="79" y="124"><%= t "radio_relay_failures.age_short" %></text>
+      <%= cross.(184, 120) %>
+      <text class="diagram-note diagram-note--start diagram-note--missed" x="222" y="124">&gt; 10 s</text>
+    <% else %>
+      <text class="diagram-label diagram-label--start" x="270" y="62">&ge; 10 km</text>
+
+      <text class="diagram-note diagram-note--end diagram-note--missed" x="<%= mast_x - 18 %>" y="172"><%= t "radio_relay_failures.single_mast" %></text>
+      <text class="diagram-note diagram-note--missed" x="288" y="172"><%= t "radio_relay_failures.terrain" %></text>
+      <line class="diagram-receive" x1="<%= mast_x - 6 %>" y1="156" x2="<%= mast_x - 6 %>" y2="182" marker-end="url(#radio-relay-failures-link)"/>
+      <line class="diagram-receive" x1="<%= mast_x + 6 %>" y1="182" x2="<%= mast_x + 6 %>" y2="156" marker-end="url(#radio-relay-failures-link)"/>
+      <rect class="diagram-silent" x="4" y="184" width="392" height="24" rx="5"/>
+      <text class="diagram-note diagram-note--strong" x="200" y="200"><%= t "radio_relay_failures.servers" %></text>
+
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="4" y="230"><%= t "radio_relay_failures.age" %></text>
+      <text class="diagram-note diagram-note--end diagram-note--missed" x="396" y="230"><%= t "radio_relay_failures.too_old" %></text>
+      <rect class="diagram-window" x="4" y="237" width="250" height="20" rx="2"/>
+      <rect class="diagram-silent" x="254" y="237" width="142" height="20" rx="2"/>
+      <%= diamond.(79, 247, "diagram-dot--flarm") %>
+      <%= cross.(325, 247) %>
+      <text class="diagram-note diagram-note--start" x="4" y="271">0</text>
+      <text class="diagram-label" x="254" y="271">10 s</text>
+
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="4" y="292"><%= t "radio_relay_failures.uplink" %></text>
+      <text class="diagram-note diagram-note--end diagram-note--missed" x="396" y="292"><%= t "radio_relay_failures.omitted" %></text>
+      <rect class="diagram-track" x="4" y="299" width="392" height="20" rx="2"/>
+      <rect class="diagram-window" x="82" y="299" width="98" height="20" rx="2"/>
+      <% 10.times do |target| %>
+        <circle class="diagram-dot--flarm" cx="<%= 91 + 20 * (target % 5) %>" cy="<%= 305 + 8 * (target / 5) %>" r="2.5"/>
+      <% end %>
+      <% 4.times do |target| %>
+        <%= diamond.(300 + 24 * target, 309, "diagram-silent") %>
+      <% end %>
+      <text class="diagram-note diagram-note--start" x="4" y="333">0</text>
+      <text class="diagram-label" x="82" y="333">200</text>
+      <text class="diagram-label" x="180" y="333">450 ms</text>
+      <text class="diagram-note diagram-note--end" x="396" y="333">1 s</text>
+    <% end %>
+  </svg>
+</figure>

@@ -1,0 +1,127 @@
+---
+title: "Relais radio sol-air : où les stations cèdent"
+nav_title: Pannes relais radio
+slug: blog/pannes-relais-radio-sol-air
+description: "Ombres de relief, panne de mât unique, couperet ADS-L des 10 s et saturation du créneau montant : comment cèdent les relais radio sol-air."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: radio_relay_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 décembre 2026</p>
+  <h1>Relais radio sol-air&nbsp;: où les stations cèdent</h1>
+  <p class="lede">Un relais radio au sol sort le téléphone du cockpit&nbsp;: une station sur un mât capte le trafic radio, le fusionne avec des flux internet et le réémet vers le ciel sur une liaison montante dédiée comme l&rsquo;ADS-L sur 869,525&nbsp;MHz ou le TIS-B. Supprimer le lien cellulaire élimine la surchauffe et les zones blanches mobiles, mais introduit des limites d&rsquo;infrastructure locale et un couperet strict d&rsquo;âge des données. Cette fiche détaille la branche relais radio de notre <%= link_to_page "blog/failure-modes-air-and-ground", label: "synthèse air-air contre sol-air" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Dans la bulle d&rsquo;une station au sol</h2>
+  <h3>Ombres de relief, mât unique, couperet des 10 secondes et créneau montant partagé.</h3>
+  <p>Notre article sur <%= link_to_page "blog/ground-to-air", label: "le sol-air et les stations de terrain" %> explique comment les stations associatives et de terrain apportent ADS-B, OGN et Remote ID dans un récepteur 868&nbsp;MHz. Quatre limites structurelles définissent où ce chemin cède&nbsp;:</p>
+  <%= render "shared/radio_relay_failures" %>
+  <ul>
+    <li><strong>Trous de couverture et ombres de relief.</strong> Le guide ADS-L de l&rsquo;EASA cite une portée attendue d&rsquo;au moins 10&nbsp;km pour une installation au sol optimale. Les aéronefs bas en vallée ou derrière une crête sortent de vue aussi bien à la réception qu&rsquo;à la réémission.</li>
+    <li><strong>Fragilité du mât unique et maintenance bénévole.</strong> Une seule station couvrant un terrain constitue un point de défaillance unique local. Coupure de courant, carte SD usée, accès toiture retardé ou perte de connexion internet éteignent la bulle sans avertissement en cabine, sauf si le récepteur affiche l&rsquo;état de la station.</li>
+    <li><strong>Retard réseau et couperet ADS-L des 10&nbsp;secondes.</strong> Selon ADS-L 4 SRD-860 Issue&nbsp;2 (clause G.3), une station ne doit relayer aucune position vieille de plus de 10&nbsp;secondes. Quand la liaison du terrain ou un serveur amont ralentit, les cibles en retard disparaissent silencieusement du relais plutôt que d&rsquo;arriver dangereusement décalées.</li>
+    <li><strong>Capacité du créneau montant et émetteur partagé.</strong> La liaison montante ADS-L partage un créneau de 200 à 450&nbsp;ms par seconde, à raison de 10 cibles par paquet au plus. Autour d&rsquo;un terrain chargé, la station doit privilégier les appareils proches et omettre en silence les plus lointains. Enfin, un relais radio n&rsquo;est pas indépendant de la <%= link_to_page "blog/failure-modes-air-to-air", label: "radio directe air-air" %> quand tous deux dépendent de l&rsquo;émetteur de l&rsquo;autre aéronef.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Modes de défaillance par couche</h2>
+  <h3>Chaque panne sur un relais au sol ressemble à un ciel vide sauf indicateur de station.</h3>
+  <p>Les chiffres sourcés portent la marque <strong>[C]</strong> avec lien dans les Sources. Les niveaux de fréquence relèvent du jugement d&rsquo;ingénierie&nbsp;: <strong>courant</strong> (plupart des vols), <strong>fréquent</strong> (lieu ou hauteur), <strong>occasionnel</strong> (pic ou panne) et <strong>rare</strong> (structurel).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Couche et mode de défaillance</th>
+          <th scope="col">Mécanisme</th>
+          <th scope="col">Fréquence</th>
+          <th scope="col">Ce que vous voyez</th>
+          <th scope="col">Portée</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Aucun récepteur au sol à portée</th>
+          <td>Masque de relief ou zone non couverte&nbsp;; &ge;10&nbsp;km attendus en installation optimale <strong>[C]</strong></td>
+          <td>Fréquent hors zones couvertes</td>
+          <td>Silencieux</td>
+          <td>Local</td>
+        </tr>
+        <tr>
+          <th scope="row">Station arrêtée ou mât unique</th>
+          <td>Panne électrique, internet, matérielle ou maintenance sur la seule station locale</td>
+          <td>Occasionnel</td>
+          <td>Silencieux sauf indicateur de station sur le récepteur</td>
+          <td>Tout le tour de piste</td>
+        </tr>
+        <tr>
+          <th scope="row">Retard réseau et limite des 10&nbsp;s</th>
+          <td>Liaison lente ou serveur chargé faisant dépasser les 10&nbsp;s ADS-L, ce qui écarte la cible <strong>[C]</strong></td>
+          <td>Occasionnel</td>
+          <td>Silencieux&nbsp;: la cible disparaît</td>
+          <td>Local à tous les utilisateurs</td>
+        </tr>
+        <tr>
+          <th scope="row">Saturation du créneau montant</th>
+          <td>Créneau de 200 à 450&nbsp;ms par seconde, 10 cibles par paquet&nbsp;; trafic dense obligeant à écarter les plus lointains <strong>[C]</strong></td>
+          <td>Rare aujourd&rsquo;hui&nbsp;; risque en pic</td>
+          <td>Silencieux pour les cibles omises</td>
+          <td>Tous les pilotes près de la station</td>
+        </tr>
+        <tr>
+          <th scope="row">Réception masquée ou incompatible</th>
+          <td>Basse hauteur, relief, masquage cellule ou récepteur sans décodage montant</td>
+          <td>Fréquent bas&nbsp;; courant en flotte mixte</td>
+          <td>Silencieux</td>
+          <td>Un aéronef ou une flotte</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Voir comment skyBlip donne la priorité au direct devant les relais dans notre <%= link_to_page "blog/failure-modes-air-and-ground", label: "synthèse air-air contre sol-air", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Parades</h2>
+  <h3>Garder la radio directe en priorité, relayer en local et superposer les couvertures.</h3>
+  <ul>
+    <li><strong>Privilégier la réception directe.</strong> Un relais complète la radio directe sans jamais la remplacer. Sur skyBlip Go, la réception directe ADS-L et FLARM prime toujours sur l&rsquo;ADS-B, puis l&rsquo;ADS-B sur un relais au sol tel que skyPost sur 869,525&nbsp;MHz (<%= link_to_page "traffic", label: "guide du trafic" %>).</li>
+    <li><strong>Relayer en local sans détour par un serveur distant.</strong> Réémettre directement l&rsquo;ADS-B et le Remote ID captés sur le terrain évite la latence internet et reste loin du couperet des 10&nbsp;s.</li>
+    <li><strong>Prioriser les plus proches et surveiller la station.</strong> Classer les cibles par distance protège le tour de piste en pointe, tandis que la supervision et le recouvrement de stations voisines suppriment le risque du mât unique.</li>
+    <li><strong>Garder conscience de ce qui manque encore.</strong> Associez la radio directe à une <%= link_to_page "blog/failure-modes-mobile-network", label: "couche réseau mobile" %> hors portée de station, et gardez les yeux dehors pour les aéronefs non équipés.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (décision ED 2022/024/R, 1<sup>er</sup> décembre 2025), C.5, G.3 et guide des récepteurs au sol.
+      <span class="support">Limite de 10&nbsp;s pour les positions relayées, créneau montant de 200 à 450&nbsp;ms jusqu&rsquo;à 10 cibles par paquet et portée attendue &ge;10&nbsp;km pour un récepteur optimal.</span>
+    </li>
+    <li>
+      <strong>EASA et EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, mai 2026.
+      <span class="support">Préférence pour l&rsquo;air-air direct sans dépendance au sol, les stations au sol intervenant en complément local.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Pannes de trafic : air-air contre sol-air" %>, <%= link_to_page "blog/ground-to-air", label: "Sol-air" %> et <%= link_to_page "traffic", label: "guide du trafic" %>.
+      <span class="support">Synthèse principale des modes de défaillance, relais de terrain et priorité à la réception directe.</span>
+    </li>
+  </ul>
+</section>

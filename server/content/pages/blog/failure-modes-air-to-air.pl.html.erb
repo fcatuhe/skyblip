@@ -1,0 +1,138 @@
+---
+title: "Radio powietrze-powietrze: gdzie zawodzi"
+nav_title: Awarie powietrze-powietrze
+slug: blog/awarie-radia-powietrze-powietrze
+description: "Zasłonięcie anteny, teren, niezgodne protokoły i tłok na 868 MHz: każda warstwa, na której może zawieść bezpośrednie radio powietrze-powietrze."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: air_to_air_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 grudnia 2026</p>
+  <h1>Radio powietrze-powietrze: gdzie zawodzi bezpośredni ruch</h1>
+  <p class="lede">Bezpośrednie radio powietrze-powietrze skraca wykrywanie ruchu do dwóch urządzeń i powietrza między nimi, dostarczając pozycje poniżej sekundy bez sieci komórkowej i serwerów. Jego awarie są fizyczne i protokołowe: płatowce tłumią fale, granie zasłaniają widoczność, a niezgodne systemy mijają się po cichu. Ta część rozwija warstwę powietrzną naszej <%= link_to_page "blog/failure-modes-air-and-ground", label: "syntezy powietrze-powietrze i ziemia-powietrze" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Cztery sposoby utraty widoczności</h2>
+  <h3>Krótkie łańcuchy zawodzą na fizyce, widmie i granicach protokołów.</h3>
+  <p>EASA ADS-L 4 SRD-860 Issue&nbsp;2 (klauzula G.1.16) wymaga, by nadawana pozycja miała mniej niż 500&nbsp;ms w chwili emisji, a odbiór z wyświetleniem dodaje ułamek sekundy. Nic na ziemi nie wymaga zasilania ani internetu. Gdy radio bezpośrednie przeoczy statek powietrzny, niemal zawsze działa jeden z czterech mechanizmów:</p>
+  <%= render "shared/air_to_air_failures" %>
+  <ul>
+    <li><strong>Zasłonięcie anteny.</strong> Owiewki z włókna węglowego, metalowe kadłuby, silniki i załoga tłumią fale w wybranych sektorach, a anteny pionowe mają zera bezpośrednio nad i pod statkiem. Producent awioniki podaje, że zasłonięta antena potrafi skrócić zasięg z 10&nbsp;km do 2&nbsp;km, podczas gdy ekran w kabinie wygląda zupełnie normalnie.</li>
+    <li><strong>Teren i granica zasięgu.</strong> Radio bezpośrednie działa w widoczności optycznej. Grań całkowicie blokuje sygnał, dopóki oba statki jej nie przekroczą. W otwartej przestrzeni na dystansie kolizyjnym widoczność niemal zawsze istnieje, ale za grzbietem ostrzeżenie przychodzi późno.</li>
+    <li><strong>Osobne systemy i filtrowane cele.</strong> Najczęstsza luka powietrze-powietrze to nie awaria sprzętu: FLARM, ADS-L, FANET, 1090ES ADS-B i Mod&nbsp;S bez GPS nie słyszą się nawzajem bez odbiornika, który je łączy. Nawet na 1090&nbsp;MHz certyfikowana awionika i kontrola ruchu odfiltrowują niecertyfikowane cele <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0" %>. Stare oprogramowanie zawodzi równie cicho.</li>
+    <li><strong>Zajęty kanał i lokalny szum.</strong> W europejskim paśmie&nbsp;M 868&nbsp;MHz norma ETSI EN&nbsp;300&nbsp;220-2 ogranicza nadajniki do 25&nbsp;mW e.r.p. oraz wypełnienia &le;1&nbsp;% lub uprzejmego dostępu (Listen Before Talk). W gęstym kominie lub na zlocie pakiety zderzają się albo czekają na wolny kanał, co omawia tekst o <%= link_to_page "blog/868-mhz-power-and-crowding", label: "mocy i tłoku na 868 MHz" %>. Na 1090&nbsp;MHz gęsty ruch wywołuje nakładanie depesz. Powtarzanie co sekundę szybko leczy losową stratę, ale siejąca ładowarka USB lub bliski nadajnik stale ogłusza odbiornik.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Tryby awarii według warstwy</h2>
+  <h3>Prawie każda awaria powietrze-powietrze jest cicha na ekranie odbiorcy.</h3>
+  <p>Cytowane liczby oznaczono <strong>[C]</strong> z linkami w Źródłach. Częstości to ocena inżynierska: <strong>codzienne</strong> (większość lotów), <strong>częste</strong> (miejsce, wysokość lub położenie), <strong>okazjonalne</strong> (szczyt lub usterka) i <strong>rzadkie</strong> (strukturalne).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Warstwa i tryb awarii</th>
+          <th scope="col">Mechanizm</th>
+          <th scope="col">Częstość</th>
+          <th scope="col">Co widzisz</th>
+          <th scope="col">Zasięg skutku</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Niezgodny system lub pasmo</th>
+          <td>Inna częstotliwość, protokół, szyfrowanie lub odfiltrowany SIL=0</td>
+          <td>Codzienne w ruchu mieszanym</td>
+          <td>Ciche i trwałe</td>
+          <td>Całe floty</td>
+        </tr>
+        <tr>
+          <th scope="row">Zasłonięcie anteny</th>
+          <td>Węgiel, metal, silnik lub ciało blokuje sektor; 10&nbsp;km spada do 2&nbsp;km <strong>[C]</strong></td>
+          <td>Częste</td>
+          <td>Ciche</td>
+          <td>Jeden statek, kierunkowo</td>
+        </tr>
+        <tr>
+          <th scope="row">Teren lub granica zasięgu</th>
+          <td>Grań blokuje widoczność optyczną lub odległość przekracza budżet łącza</td>
+          <td>Częste w górach; codzienne na dystansie</td>
+          <td>Ciche aż do późna</td>
+          <td>Jedna para</td>
+        </tr>
+        <tr>
+          <th scope="row">Kolizje i LBT</th>
+          <td>Pakiety nakładają się w tłoku lub LBT odkłada emisję; pasmo&nbsp;M 25&nbsp;mW, &le;1&nbsp;% lub LBT <strong>[C]</strong></td>
+          <td>Okazjonalne; wyższe w gęstych kominach</td>
+          <td>Ciche przez cykl, zwykle odzyskane w kolejnym</td>
+          <td>Lokalne, wspólne</td>
+        </tr>
+        <tr>
+          <th scope="row">Szum RF w kabinie lub okolicy</th>
+          <td>Bliski nadajnik, stroboskop lub przetwornica DC ogłusza odbiornik</td>
+          <td>Okazjonalne</td>
+          <td>Ciche</td>
+          <td>Jeden statek lub lokalnie</td>
+        </tr>
+        <tr>
+          <th scope="row">Stare oprogramowanie lub usterka radia</th>
+          <td>Rozjazd protokołu, pominięty kanał, błędne łączenie lub usterka TX/PA</td>
+          <td>Okazjonalne do rzadkich</td>
+          <td>Martwe urządzenie widoczne; częściowa strata lub usterka TX ciche</td>
+          <td>Jeden statek lub model</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Pełną tabelę mitygacji znajdziesz w naszej <%= link_to_page "blog/failure-modes-air-and-ground", label: "syntezie powietrze-powietrze i ziemia-powietrze", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Mitygacja</h2>
+  <h3>Dobry montaż, odbiór wieloprotokołowy i równoległa ścieżka sieciowa.</h3>
+  <ul>
+    <li><strong>Łączyć silosy.</strong> Używaj odbiornika słuchającego więcej niż jednego standardu. skyBlip Go nadaje ADS-L oraz odbiera ADS-L i FLARM na 868,2 i 868,4&nbsp;MHz; w parze z Bravo (Tango) dodaje ADS-B 1090&nbsp;MHz (SIL=3 i SIL=0) oraz pasma wysokości Modu&nbsp;S.</li>
+    <li><strong>Szanować wspólny kanał.</strong> Losowe okna co sekundę, Listen Before Talk 200&nbsp;&mu;s, przełączanie kanałów i limitowany w firmware cykl (~0,6&nbsp;% w locie na Go) sprawiają, że kolizje są krótkie i rzadkie (<%= link_to_page "radio", label: "przewodnik radiowy" %>).</li>
+    <li><strong>Dbać o antenę i zasięg.</strong> Trzymaj anteny z dala od węgla, metalowych ram i zakłócających przetwornic, i sprawdzaj realny zasięg w logach stacji naziemnych.</li>
+    <li><strong>Pokrywać granie i silosy równolegle.</strong> Radio bezpośrednie nie przechodzi przez górę ani nie dekoduje obcych protokołów. Połączenie z <%= link_to_page "blog/failure-modes-mobile-network", label: "aplikacją w sieci komórkowej" %> lub <%= link_to_page "blog/failure-modes-radio-relay", label: "przekaźnikiem radiowym" %> zamyka te martwe pola bez utraty lokalnego ruchu poniżej sekundy.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Źródła</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (Decyzja ED 2022/024/R, 1 grudnia 2025), G.1.16.
+      <span class="support">Maksymalnie 500&nbsp;ms wieku pozycji przy emisji.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, marzec 2025, tabela&nbsp;4.
+      <span class="support">Limity pasma&nbsp;M (868,0-868,6&nbsp;MHz): 25&nbsp;mW e.r.p. oraz wypełnienie &le;1&nbsp;% lub uprzejmy dostęp do widma.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Relacja producenta o zasłonięciu anteny zmniejszającym zasięg z 10&nbsp;km do 2&nbsp;km, gdy ekran wygląda normalnie.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Awarie ruchu: powietrze-powietrze i ziemia" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz i tłok" %> i <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 i SIL=3" %>.
+      <span class="support">Główna synteza trybów awarii, zasady 868&nbsp;MHz i dwie warstwy ruchu w Europie.</span>
+    </li>
+  </ul>
+</section>
