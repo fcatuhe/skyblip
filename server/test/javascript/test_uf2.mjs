@@ -113,17 +113,22 @@ test('the image inside a UF2 names its product', () => {
 
 test('the drive says which board it is in INFO_UF2.TXT, and the factory SoftDevice fits its image', () => {
   const factory = path => readFileSync(new URL(`../../../firmware/boards/${path}/INFO_UF2.TXT`, import.meta.url), 'utf8');
-  const tEcho = { id: 'nRF52840-TEcho-v1', product: 'go', softdevice: 'S140 version 6.1.1', fits: true };
+  const tEcho = { id: 'nRF52840-TEcho-v1', product: 'go', softdevice: 'S140 version 6.1.1', fits: true, downgraded: false };
   assert.deepEqual(boardOf(factory('lilygo/t_echo_plus/factory')), tEcho);
   assert.deepEqual(boardOf(factory('lilygo/t_echo_plus/factory/t_echo')), tEcho);
-  assert.deepEqual(boardOf(factory('seeed/meshtracker_x1/factory')), { id: 'nRF52840-MeshTracker-X1-v1', product: 'bravo', softdevice: 'S140 7.3.0', fits: true });
-  assert.deepEqual(boardOf('Board-ID: nRF52840-MeshTracker-X1\n'), { id: 'nRF52840-MeshTracker-X1', product: 'bravo', softdevice: null, fits: true });
-  assert.deepEqual(boardOf('Board-ID: nRF52840-Feather\n'), { id: 'nRF52840-Feather', product: null, softdevice: null, fits: true });
-  assert.deepEqual(boardOf(null), { id: null, product: null, softdevice: null, fits: true });
+  assert.deepEqual(boardOf(factory('seeed/meshtracker_x1/factory')), { id: 'nRF52840-MeshTracker-X1-v1', product: 'bravo', softdevice: 'S140 7.3.0', fits: true, downgraded: false });
+  assert.deepEqual(boardOf('Board-ID: nRF52840-MeshTracker-X1\n'), { id: 'nRF52840-MeshTracker-X1', product: 'bravo', softdevice: null, fits: true, downgraded: false });
+  assert.deepEqual(boardOf('Board-ID: nRF52840-Feather\n'), { id: 'nRF52840-Feather', product: null, softdevice: null, fits: true, downgraded: false });
+  assert.deepEqual(boardOf(null), { id: null, product: null, softdevice: null, fits: true, downgraded: false });
 });
 
-test('a SoftDevice other than the one the image is linked above does not fit', () => {
-  assert.equal(boardOf('Board-ID: nRF52840-MeshTracker-X1-v1\nSoftDevice: S140 6.1.1\n').fits, false);
-  assert.equal(boardOf('Board-ID: nRF52840-TEcho-v1\nSoftDevice: S140 version 7.3.0\n').fits, false);
-  assert.equal(boardOf('Board-ID: nRF52840-MeshTracker-X1-v1\nSoftDevice: not found\n').fits, false);
+test('a SoftDevice other than the one the image is linked above does not fit, and only X1 6.1.1 is downgraded', () => {
+  const x1Downgraded = boardOf('Board-ID: nRF52840-MeshTracker-X1-v1\nSoftDevice: S140 6.1.1\n');
+  assert.deepEqual({ fits: x1Downgraded.fits, downgraded: x1Downgraded.downgraded }, { fits: false, downgraded: true });
+  const x1Other = boardOf('Board-ID: nRF52840-MeshTracker-X1-v1\nSoftDevice: S140 7.2.0\n');
+  assert.deepEqual({ fits: x1Other.fits, downgraded: x1Other.downgraded }, { fits: false, downgraded: false });
+  const x1Missing = boardOf('Board-ID: nRF52840-MeshTracker-X1-v1\nSoftDevice: not found\n');
+  assert.deepEqual({ fits: x1Missing.fits, downgraded: x1Missing.downgraded }, { fits: false, downgraded: false });
+  const tEchoOther = boardOf('Board-ID: nRF52840-TEcho-v1\nSoftDevice: S140 version 7.3.0\n');
+  assert.deepEqual({ fits: tEchoOther.fits, downgraded: tEchoOther.downgraded }, { fits: false, downgraded: false });
 });

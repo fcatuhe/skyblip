@@ -77,7 +77,7 @@ export default class extends Controller {
 
   enterDrive() {
     this.failure = null
-    this.installer.enterDrive({ drive: "gesture" })
+    this.installer.enterDrive({ drive: "by_hand" })
   }
 
   another() {
@@ -125,7 +125,7 @@ export default class extends Controller {
         const product = unit?.linked ? unit.product : null
         const tag = unit?.linked ? unit.tag : null
         unit?.disconnect()
-        this.installer.enterDrive({ product, drive: "gesture", tag })
+        this.installer.enterDrive({ product, drive: "by_hand", tag })
         return
       }
       if (this.#enterUnit(unit)) return
@@ -428,15 +428,21 @@ export default class extends Controller {
 
   #drive(state, name) {
     const drive = DRIVE_NAMES[state.product] ?? `${DRIVE_NAMES.go}${say("setup.or")}${DRIVE_NAMES.bravo}`
-    const words = state.drive === "restarted" ? "setup.drive" : state.drive === "ready" ? "setup.drive_ready" : state.product ? "setup.drive_gesture" : "setup.drive_softrf"
-    this.driveTextTarget.textContent = say(words, { name, drive })
-    this.byHandTarget.hidden = state.drive !== "gesture" && state.notice?.key !== "drive_closed"
+    this.driveTextTarget.textContent = say(this.#driveWords(state), { name, drive })
+    this.byHandTarget.hidden = !["unidentified", "by_hand"].includes(state.drive) && state.notice?.key !== "drive_closed"
     for (const item of this.byHandTarget.children) item.hidden = Boolean(state.product) && item.dataset.product !== state.product
     for (const field of this.installersTarget.querySelectorAll("[data-installer]")) {
       field.hidden = field.querySelector("select").options.length < 2 || (Boolean(state.product) && field.dataset.installer !== state.product)
     }
     this.chooseDriveTarget.disabled = state.phase !== "drive"
     this.chooseDriveTarget.textContent = say(state.notice?.key === "drive_closed" ? "setup.choose_drive_again" : "setup.choose_drive")
+  }
+
+  #driveWords(state) {
+    if (state.drive === "restarted") return "setup.drive"
+    if (state.drive === "ready") return "setup.drive_ready"
+    if (state.drive === "unidentified") return state.product ? "setup.drive_unidentified_known" : "setup.drive_unidentified"
+    return state.product ? "setup.drive_gesture" : "setup.drive_by_hand"
   }
 
   #verified(unit, waiting) {
@@ -732,12 +738,13 @@ export default class extends Controller {
     this.stepsTarget.hidden = panel === "unsupported"
     const message = notice ? sayNotice(notice, ...scopes) : ""
     const portClosed = notice?.key === "port_closed"
+    const portTrouble = portClosed || notice?.key === "port_busy" || notice?.key === "port_busy_linux"
     const running = (panel === "unsupported" || portClosed) && bluetoothReadiness().ready
     this.messageTarget.hidden = !message && !running
     this.messageTextTarget.hidden = !message
     this.messageTextTarget.textContent = message
     this.connectRunningTarget.hidden = !running
-    this.enterDriveTarget.hidden = !portClosed
+    this.enterDriveTarget.hidden = !portTrouble
     this.noDeviceTarget.hidden = !portClosed
     for (const each of this.downgradedBootloaderTargets) each.hidden = notice?.key !== "downgraded_bootloader"
   }
