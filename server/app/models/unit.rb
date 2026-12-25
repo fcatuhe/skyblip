@@ -13,7 +13,7 @@ class Unit < ApplicationRecord
   has_one :latest_firmware, -> { newest_first }, class_name: "Unit::Firmware"
 
   enum :product, %w[go bravo skypost].index_by(&:itself), validate: { allow_nil: true }
-  enum :variant, %w[standard plus].index_by(&:itself), validate: { allow_nil: true }
+  enum :variant, %w[standard plus deck].index_by(&:itself), validate: { allow_nil: true }
   enum :channel, TRACKS.index_by(&:itself), prefix: true, validate: { allow_nil: true }
   enum :channel_from, %w[unit browser track].index_by(&:itself), prefix: true, validate: { allow_nil: true }
 

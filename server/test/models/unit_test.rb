@@ -193,9 +193,10 @@ class UnitTest < ActiveSupport::TestCase
   end
 
   test "an activated skyPost station uses a post-00xxxx slug and resolves only under post-, never under go-" do
-    station = Unit.create!(device_id: "7777777777777777", product: "skypost", variant: "standard", serial: 0x012a, activated_at: Time.current)
+    station = Unit.create!(device_id: "7777777777777777", product: "skypost", variant: "deck", serial: 0x012a, activated_at: Time.current)
 
     assert station.skypost?
+    assert station.deck?
     assert_equal "00012A", station.address
     assert_equal "post-00012a", station.slug
     assert_equal [ station ], Unit.with_slug("post-00012a").to_a
@@ -203,7 +204,7 @@ class UnitTest < ActiveSupport::TestCase
     assert_empty Unit.with_slug("post-000001")
   end
 
-  test "activating a skyPost station via registration binds product byte 2 and gives it a post-00xxxx slug" do
+  test "activating a skyPost Deck station via registration binds product byte 2, variant byte 2, and gives it a post-00xxxx slug" do
     challenge = Activation::Challenge.issue(unit_nonce: vectors["unit_nonce"], server_key_id: Identity::ServerKey.current.id)
     public_key = unit_key.raw_public_key.unpack1("H*")
     fields = {
@@ -214,16 +215,29 @@ class UnitTest < ActiveSupport::TestCase
       release: true,
       version: vectors["version"],
       product: "skypost",
-      variant: "standard",
+      variant: "deck",
       bluetooth_tag: 0x0000
     }
     message = Identity::Message.registration(**fields, unit_nonce: challenge.unit_nonce)
     registration = Activation::Registration.new(**fields, signature: unit_key.sign(nil, message).unpack1("H*"))
 
+    recorded = []
+    subscriber = Object.new
+    subscriber.define_singleton_method(:emit) { |event| recorded << [ event[:name], event[:payload][:device] ] }
+    Rails.event.subscribe(subscriber)
+
     code = registration.unlock_code
 
     assert_equal 3, code[:serial]
     assert registration.unit.skypost?
+    assert registration.unit.deck?
     assert_equal "post-000003", registration.unit.slug
+    assert_equal [
+      [ "unit.enrolled", "post-000003" ],
+      [ "unit_key.bound", "post-000003" ],
+      [ "unit.firmware_attested", "post-000003" ]
+    ], recorded.select { |name, _| name.start_with?("unit") }
+  ensure
+    Rails.event.unsubscribe(subscriber) if subscriber
   end
 end

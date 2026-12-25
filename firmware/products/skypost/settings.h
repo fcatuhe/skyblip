@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 
 #include "core/uplink/relay_table.h"
 
@@ -27,13 +28,10 @@ struct Settings {
     uint16_t adsbfi_port{443};
     int16_t antenna_gain_centi_dbd{200};
     int16_t cable_loss_centi_db{50};
-    bool activated{false};
-    uint16_t station_serial{0};
     bool production_key{false};
-
-    bool may_transmit() const { return activated && station_serial != 0; }
-    size_t station_slug(char* out, size_t cap) const;
 };
+
+size_t station_slug(std::optional<uint16_t> serial, char* out, size_t cap);
 
 bool valid_wifi(const Settings& settings);
 bool valid_feeds(const Settings& settings);

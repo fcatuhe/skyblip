@@ -32,6 +32,10 @@ class PowerService {
     [[nodiscard]] bool switch_off();
 
     const PowerState& state() const { return state_; }
+    bool may_write_settings() const {
+        return !state_.battery_flat &&
+               power::may_write(state_.level, false, power::DurableWrite::Settings);
+    }
     bool may_update() const {
         return !state_.battery_flat && state_.read &&
                power::StationChargeGate::may_ota(state_.external_power, state_.percent_valid,

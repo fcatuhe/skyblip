@@ -840,14 +840,16 @@
       "mirrors": {"type": "dfu::Product", "header": "core/dfu/update.h"},
       "values": [
         {"name": "go", "code": 0, "mirrors": "Go"},
-        {"name": "bravo", "code": 1, "mirrors": "Bravo"}
+        {"name": "bravo", "code": 1, "mirrors": "Bravo"},
+        {"name": "skypost", "code": 2, "mirrors": "Skypost"}
       ]
     },
     "variant": {
       "mirrors": {"type": "identity::Variant", "header": "core/identity/variant.h"},
       "values": [
         {"name": "standard", "code": 0, "mirrors": "Standard"},
-        {"name": "plus", "code": 1, "mirrors": "Plus"}
+        {"name": "plus", "code": 1, "mirrors": "Plus"},
+        {"name": "deck", "code": 2, "mirrors": "Deck"}
       ]
     },
     "log": {

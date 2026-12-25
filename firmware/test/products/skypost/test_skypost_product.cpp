@@ -236,12 +236,155 @@ TEST_CASE("skypost uplink: without PPS nothing is sent, and the screen says so" 
 
 TEST_CASE("skypost uplink: a station that is not activated never transmits" *
           doctest::test_suite("main")) {
-    TBeamRig rig;
-    rig.settings.activated = false;
+    TBeamRig rig{std::nullopt};
     rig.bring_up();
     glider_seconds(rig, 5);
     CHECK(rig.on_air.empty());
     CHECK(rig.product.status() == RelayStatusReason::TxOffNotActivated);
+    CHECK(rig.snapshot().station.slug[0] == '\0');
+    CHECK(rig.snapshot().station.address == 0);
+}
+
+TEST_CASE(
+    "skypost activation: a station unlocks with a server-signed Ed25519 code and identifies as "
+    "skypost deck" *
+    doctest::test_suite("main")) {
+    TBeamRig rig{std::nullopt};
+    rig.dfu.release = true;
+    rig.bring_up();
+    CHECK_FALSE(rig.snapshot().station.activated);
+    CHECK(rig.product.activation().product() == dfu::Product::Skypost);
+    CHECK(rig.product.activation().variant() == identity::Variant::Deck);
+
+    skypost::ChallengeReply challenge{};
+    REQUIRE(rig.product.challenge(rig.now_ms, challenge) == Status::Ok);
+    CHECK(challenge.server_key_id ==
+          identity::server_key_id(platform::host::Identity::kTestServerKey));
+
+    const identity::Nonce server_nonce{0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80,
+                                       0x90, 0xa0, 0xb0, 0xc0, 0xd0, 0xe0, 0xf0, 0x01};
+    const crypto::Ed25519::Signature register_sig = crypto::Ed25519::sign(
+        platform::host::Identity::kTestServerSeed,
+        identity::register_message(challenge.unit_nonce, server_nonce).bytes());
+    skypost::RegistrationReply registration{};
+    REQUIRE(rig.product.register_unit(rig.now_ms, server_nonce, register_sig, registration) ==
+            Status::Ok);
+    CHECK(registration.product == dfu::Product::Skypost);
+    CHECK(registration.variant == identity::Variant::Deck);
+    CHECK(registration.release);
+    CHECK(std::strcmp(registration.version, "0.4.1+100") == 0);
+    const identity::Message expected_reg = identity::registration_message(
+        registration.device_id, registration.public_key, challenge.unit_nonce, server_nonce,
+        registration.server_key_id, registration.release,
+        static_cast<uint8_t>(dfu::Product::Skypost), static_cast<uint8_t>(identity::Variant::Deck),
+        registration.bluetooth_tag, registration.version);
+    CHECK(crypto::Ed25519::verify(registration.signature, registration.public_key,
+                                  expected_reg.bytes()));
+
+    const identity::UnlockCode code =
+        platform::host::Identity::unlock_code_for(0x0042, challenge.unit_nonce);
+    REQUIRE(rig.product.unlock(rig.now_ms, code.serial, code.signature) == Status::Ok);
+    CHECK(rig.snapshot().station.activated);
+    CHECK(rig.snapshot().station.address == 0x000042);
+    CHECK(std::strcmp(rig.snapshot().station.slug, "post-000042") == 0);
+    CHECK(rig.identity.writes == 1);
+
+    glider_seconds(rig, 3);
+    CHECK_FALSE(rig.on_air.empty());
+
+    skypost::AttestationReply attestation{};
+    REQUIRE(rig.product.attest(server_nonce, attestation) == Status::Ok);
+    CHECK(attestation.product == dfu::Product::Skypost);
+    CHECK(attestation.variant == identity::Variant::Deck);
+    const identity::Message expected_att = identity::attestation_message(
+        attestation.device_id, registration.public_key, server_nonce, attestation.release,
+        static_cast<uint8_t>(dfu::Product::Skypost), static_cast<uint8_t>(identity::Variant::Deck),
+        attestation.version);
+    CHECK(crypto::Ed25519::verify(attestation.signature, registration.public_key,
+                                  expected_att.bytes()));
+}
+
+TEST_CASE("skypost activation: forged codes, consumed nonces and expired challenges are refused" *
+          doctest::test_suite("main")) {
+    TBeamRig forged_boot{0x0042};
+    forged_boot.identity.stored_unlock_code->signature[0] ^= 1;
+    forged_boot.bring_up();
+    CHECK_FALSE(forged_boot.snapshot().station.activated);
+    glider_seconds(forged_boot, 3);
+    CHECK(forged_boot.on_air.empty());
+
+    TBeamRig rig{std::nullopt};
+    rig.bring_up();
+    skypost::ChallengeReply challenge{};
+    REQUIRE(rig.product.challenge(rig.now_ms, challenge) == Status::Ok);
+
+    const identity::Nonce server_nonce{1, 2, 3, 4};
+    crypto::Ed25519::Signature bad_sig{};
+    skypost::RegistrationReply registration{};
+    CHECK(rig.product.register_unit(rig.now_ms, server_nonce, bad_sig, registration) ==
+          Status::Mismatch);
+
+    const identity::UnlockCode valid_code =
+        platform::host::Identity::unlock_code_for(0x0042, challenge.unit_nonce);
+    identity::UnlockCode bad_code = valid_code;
+    bad_code.signature[0] ^= 1;
+    CHECK(rig.product.unlock(rig.now_ms, bad_code.serial, bad_code.signature) == Status::Mismatch);
+    CHECK(rig.product.unlock(rig.now_ms, valid_code.serial, valid_code.signature) ==
+          Status::Invalid);
+    CHECK_FALSE(rig.snapshot().station.activated);
+
+    REQUIRE(rig.product.challenge(rig.now_ms, challenge) == Status::Ok);
+    const uint32_t expired_ms = rig.now_ms + skypost::ActivationService::kNonceForgetMs;
+    const identity::UnlockCode late_code =
+        platform::host::Identity::unlock_code_for(0x0042, challenge.unit_nonce);
+    CHECK(rig.product.unlock(expired_ms, late_code.serial, late_code.signature) == Status::Timeout);
+    CHECK_FALSE(rig.snapshot().station.activated);
+}
+
+TEST_CASE("skypost activation: a critical cell refuses an unlock without spending the challenge" *
+          doctest::test_suite("main")) {
+    TBeamRig rig{std::nullopt};
+    rig.power.external_power = false;
+    rig.power.battery_mv = power::kStationLadder.critical_mv - 10;
+    rig.bring_up();
+    rig.seconds(10);
+    REQUIRE(rig.snapshot().power.level == power::PowerLevel::Critical);
+    REQUIRE_FALSE(rig.snapshot().power.battery_flat);
+
+    skypost::ChallengeReply challenge{};
+    REQUIRE(rig.product.challenge(rig.now_ms, challenge) == Status::Ok);
+    const identity::UnlockCode code =
+        platform::host::Identity::unlock_code_for(0x0042, challenge.unit_nonce);
+    CHECK(rig.product.unlock(rig.now_ms, code.serial, code.signature) == Status::Down);
+    CHECK(rig.identity.writes == 0);
+    CHECK_FALSE(rig.snapshot().station.activated);
+
+    rig.power.external_power = true;
+    rig.power.battery_mv = 4000;
+    rig.seconds(5);
+    REQUIRE(rig.product.unlock(rig.now_ms, code.serial, code.signature) == Status::Ok);
+    CHECK(rig.identity.writes == 1);
+    CHECK(rig.snapshot().station.activated);
+}
+
+TEST_CASE("skypost activation: an unlocked station stays activated and relays after a reboot" *
+          doctest::test_suite("main")) {
+    TBeamRig first{std::nullopt};
+    first.bring_up();
+    skypost::ChallengeReply challenge{};
+    REQUIRE(first.product.challenge(first.now_ms, challenge) == Status::Ok);
+    const identity::UnlockCode code =
+        platform::host::Identity::unlock_code_for(0x0042, challenge.unit_nonce);
+    REQUIRE(first.product.unlock(first.now_ms, code.serial, code.signature) == Status::Ok);
+    REQUIRE(first.identity.stored_unlock_code.has_value());
+
+    TBeamRig rebooted{std::nullopt};
+    rebooted.identity.stored_unlock_code = first.identity.stored_unlock_code;
+    rebooted.bring_up();
+    CHECK(rebooted.snapshot().station.activated);
+    CHECK(std::strcmp(rebooted.snapshot().station.slug, "post-000042") == 0);
+    glider_seconds(rebooted, 3);
+    CHECK_FALSE(rebooted.on_air.empty());
 }
 
 TEST_CASE("skypost uplink: a radio that does not answer is retried until it does") {
@@ -658,12 +801,14 @@ TEST_CASE("skypost settings: refused Wi-Fi settings keep failing and leave the s
 }
 
 TEST_CASE("skypost settings: a station is named post-00xxxx after its serial") {
-    skypost::Settings settings;
-    settings.station_serial = 0x5AFE;
     char slug[skypost::kStationSlugBytes];
-    CHECK(settings.station_slug(slug, sizeof(slug)) == 11);
+    CHECK(skypost::station_slug(uint16_t{0x5AFE}, slug, sizeof(slug)) == 11);
     CHECK(std::strcmp(slug, "post-005afe") == 0);
-    CHECK(settings.station_slug(slug, sizeof(slug) - 1) == 0);
+    CHECK(skypost::station_slug(std::nullopt, slug, sizeof(slug)) == 0);
+    CHECK(slug[0] == '\0');
+    CHECK(skypost::station_slug(uint16_t{0}, slug, sizeof(slug)) == 0);
+    CHECK(slug[0] == '\0');
+    CHECK(skypost::station_slug(uint16_t{0x5AFE}, slug, sizeof(slug) - 1) == 0);
     CHECK(slug[0] == '\0');
 }
 

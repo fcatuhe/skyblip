@@ -37,7 +37,7 @@ class Activation::Registration
 
     key = nil
     code = Unit.transaction do
-      key = Unit.register(device_id:, public_key:, version:, server_key_id:, release:, ip_address:)
+      key = Unit.register(device_id:, public_key:, version:, server_key_id:, release:, ip_address:, product:)
       @unit = key.unit
       if key.active?
         key.unit.attest_firmware(version:, release:, **named_unit)

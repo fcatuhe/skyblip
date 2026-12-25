@@ -34,13 +34,13 @@ bool valid_endpoint(const char (&host)[Capacity], uint16_t port) {
 
 }
 
-size_t Settings::station_slug(char* out, size_t cap) const {
-    if (cap < kStationSlugBytes) {
+size_t station_slug(std::optional<uint16_t> serial, char* out, size_t cap) {
+    if (!serial || *serial == 0 || cap < kStationSlugBytes) {
         if (cap > 0) out[0] = '\0';
         return 0;
     }
     int written = format_string(out, "post-");
-    written += format_hex(out + written, settings::address_of(station_serial), kSlugHexDigits);
+    written += format_hex(out + written, settings::address_of(*serial), kSlugHexDigits);
     out[written] = '\0';
     std::transform(out, out + written, out, [](char c) {
         return c >= 'A' && c <= 'F' ? static_cast<char>(c - 'A' + 'a') : c;

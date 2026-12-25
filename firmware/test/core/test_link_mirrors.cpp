@@ -305,6 +305,7 @@ constexpr bool on_the_wire(dfu::Product value) {
     switch (value) {
         case dfu::Product::Go:
         case dfu::Product::Bravo:
+        case dfu::Product::Skypost:
             return true;
     }
     return false;
@@ -314,6 +315,7 @@ constexpr bool on_the_wire(identity::Variant value) {
     switch (value) {
         case identity::Variant::Standard:
         case identity::Variant::Plus:
+        case identity::Variant::Deck:
             return true;
     }
     return false;
@@ -570,10 +572,12 @@ static_assert(on_the_wire(model::ClimbSource::Unknown), "climb_source");
 
 static_assert(code(dfu::Product::Go) == 0, "product go");
 static_assert(code(dfu::Product::Bravo) == 1, "product bravo");
+static_assert(code(dfu::Product::Skypost) == 2, "product skypost");
 static_assert(on_the_wire(dfu::Product::Go), "product");
 
 static_assert(code(identity::Variant::Standard) == 0, "variant standard");
 static_assert(code(identity::Variant::Plus) == 1, "variant plus");
+static_assert(code(identity::Variant::Deck) == 2, "variant deck");
 static_assert(on_the_wire(identity::Variant::Standard), "variant");
 
 static_assert(code(store::SectorOwner::Flights) == 1, "log flights");

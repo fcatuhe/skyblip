@@ -6,16 +6,19 @@
 
 #include "core/bus/bus.h"
 #include "core/crypto/ed25519.h"
+#include "core/identity/variant.h"
 #include "core/power/reset_reason.h"
 #include "core/uplink/relay_table.h"
 #include "ports/clock.h"
 #include "ports/dfu.h"
 #include "ports/display.h"
 #include "ports/flash_region.h"
+#include "ports/identity.h"
 #include "ports/power_manager.h"
 #include "ports/random.h"
 #include "ports/rf.h"
 #include "ports/station_network.h"
+#include "products/skypost/services/activation.h"
 #include "products/skypost/services/feed.h"
 #include "products/skypost/services/gnss.h"
 #include "products/skypost/services/power.h"
@@ -47,17 +50,19 @@ struct StationPorts {
     ports::Dfu& dfu;
     ports::FlashRegion& staging;
     ports::Display* display;
-    const crypto::Ed25519::PublicKey& server_key;
+    ports::Identity& identity;
 };
 
 struct BoardFigures {
     int8_t radio_ceiling_dbm;
+    identity::Variant variant;
     PackFigures pack;
 };
 
 template <class BoardProfile>
 constexpr BoardFigures figures_of() {
     return {BoardProfile::kRadioCeilingDbm,
+            BoardProfile::kVariant,
             {BoardProfile::kPack, BoardProfile::kPackMah, BoardProfile::kTypicalDrawMa}};
 }
 
@@ -72,6 +77,21 @@ class Station {
     void run_pass(uint32_t now_ms, const PpsReading& pps);
 
     bool may_feed_watchdog() const { return !update_.rollback_requested(); }
+
+    Status challenge(uint32_t now_ms, ChallengeReply& out) {
+        return activation_.challenge(now_ms, out);
+    }
+    Status register_unit(uint32_t now_ms, const identity::Nonce& server_nonce,
+                         const crypto::Ed25519::Signature& server_signature,
+                         RegistrationReply& out) {
+        return activation_.register_unit(now_ms, server_nonce, server_signature, out);
+    }
+    Status unlock(uint32_t now_ms, uint16_t serial,
+                  const crypto::Ed25519::Signature& server_signature);
+    Status attest(const identity::Nonce& server_nonce, AttestationReply& out) const {
+        return activation_.attest(server_nonce, out);
+    }
+    const ActivationService& activation() const { return activation_; }
 
     const StationSnapshot& snapshot() const { return snapshot_; }
     RelayStatusReason status() const { return relay_status(snapshot_); }
@@ -89,6 +109,7 @@ class Station {
     uplink::RelayTable table_{};
     Settings settings_{};
 
+    ActivationService activation_;
     GnssService gnss_{};
     PowerService power_;
     FeedService feed_;
@@ -119,6 +140,22 @@ class Product {
     void run_pass(uint32_t now_ms, const PpsReading& pps) { station_.run_pass(now_ms, pps); }
 
     bool may_feed_watchdog() const { return station_.may_feed_watchdog(); }
+    Status challenge(uint32_t now_ms, ChallengeReply& out) {
+        return station_.challenge(now_ms, out);
+    }
+    Status register_unit(uint32_t now_ms, const identity::Nonce& server_nonce,
+                         const crypto::Ed25519::Signature& server_signature,
+                         RegistrationReply& out) {
+        return station_.register_unit(now_ms, server_nonce, server_signature, out);
+    }
+    Status unlock(uint32_t now_ms, uint16_t serial,
+                  const crypto::Ed25519::Signature& server_signature) {
+        return station_.unlock(now_ms, serial, server_signature);
+    }
+    Status attest(const identity::Nonce& server_nonce, AttestationReply& out) const {
+        return station_.attest(server_nonce, out);
+    }
+    const ActivationService& activation() const { return station_.activation(); }
     const StationSnapshot& snapshot() const { return station_.snapshot(); }
     RelayStatusReason status() const { return station_.status(); }
     const ScreenService& screen() const { return station_.screen(); }

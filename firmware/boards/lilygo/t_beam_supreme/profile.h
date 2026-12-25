@@ -3,6 +3,7 @@
 
 #include <cstdint>
 
+#include "core/identity/variant.h"
 #include "core/power/pack.h"
 #include "core/power/station_charge.h"
 
@@ -44,6 +45,7 @@ static_assert(power::fits(kPack),
 
 struct BoardProfile {
     static constexpr const char* kName = "T-Beam Supreme";
+    static constexpr identity::Variant kVariant = identity::Variant::Deck;
     static constexpr int8_t kRadioCeilingDbm = 22;
     static constexpr bool kHasFem = false;
     static constexpr bool kHasAxp2101 = true;

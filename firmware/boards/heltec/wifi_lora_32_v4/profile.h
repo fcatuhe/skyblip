@@ -3,6 +3,7 @@
 
 #include <cstdint>
 
+#include "core/identity/variant.h"
 #include "core/power/pack.h"
 #include "core/power/station_charge.h"
 
@@ -22,6 +23,7 @@ static_assert(power::fits(kPack),
 
 struct BoardProfile {
     static constexpr const char* kName = "WiFi LoRa 32 V4.3";
+    static constexpr identity::Variant kVariant = identity::Variant::Deck;
     static constexpr int8_t kRadioCeilingDbm = 28;
     static constexpr bool kHasFem = true;
     static constexpr bool kHasAxp2101 = false;

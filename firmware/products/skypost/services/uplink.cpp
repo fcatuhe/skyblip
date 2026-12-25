@@ -28,13 +28,16 @@ uint64_t instant_us(uint64_t edge_us, int phase_ms) {
 }
 
 void UplinkService::configure(const Settings& settings) {
-    activated_ = settings.may_transmit();
-    station_address_ = settings::address_of(settings.station_serial);
     state_.mode = settings.relay_mode;
     state_.conducted_dbm = uplink::conducted_power_dbm(
         settings.antenna_gain_centi_dbd, settings.cable_loss_centi_db, radio_ceiling_dbm_);
     state_.erp_centi_dbm = int32_t{state_.conducted_dbm} * 100 + settings.antenna_gain_centi_dbd -
                            settings.cable_loss_centi_db;
+}
+
+void UplinkService::set_activation(settings::AirAddress address) {
+    activated_ = address.has_value();
+    station_address_ = address.value_or(0);
 }
 
 void UplinkService::begin(uint32_t now_ms) {

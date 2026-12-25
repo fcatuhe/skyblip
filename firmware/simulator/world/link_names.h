@@ -311,14 +311,16 @@ inline constexpr Enumeration kClimbSource{kClimbSourceValues, 3};
 inline constexpr Value kProductValues[] = {
     {"go", 0},
     {"bravo", 1},
+    {"skypost", 2},
 };
-inline constexpr Enumeration kProduct{kProductValues, 2};
+inline constexpr Enumeration kProduct{kProductValues, 3};
 
 inline constexpr Value kVariantValues[] = {
     {"standard", 0},
     {"plus", 1},
+    {"deck", 2},
 };
-inline constexpr Enumeration kVariant{kVariantValues, 2};
+inline constexpr Enumeration kVariant{kVariantValues, 3};
 
 inline constexpr Value kLogValues[] = {
     {"flights", 1},

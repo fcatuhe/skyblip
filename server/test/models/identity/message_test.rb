@@ -45,15 +45,30 @@ class Identity::MessageTest < ActiveSupport::TestCase
     assert_not server_verifies?(vectors["unlock_signature"], bytes(vectors["register_message"]))
   end
 
-  test "encodes skypost as product byte 2 in registration and attestation messages" do
+  test "encodes skypost as product byte 2 and deck as variant byte 2 in registration and attestation messages" do
     assert_equal 2, Identity::Message::PRODUCTS.fetch("skypost")
+    assert_equal 2, Identity::Message::VARIANTS.fetch("deck")
 
-    registration = Identity::Message.registration(**registration_fields, product: "skypost")
+    registration = Identity::Message.registration(**registration_fields, product: "skypost", variant: "deck")
     attestation = Identity::Message.attestation(device_id: vectors["device_id"], public_key: vectors["unit_public_key"],
-      server_nonce: vectors["server_nonce"], release: true, product: "skypost", variant: "standard", version: vectors["version"])
+      server_nonce: vectors["server_nonce"], release: true, product: "skypost", variant: "deck", version: vectors["version"])
 
     assert_equal 2, registration.getbyte(registration.bytesize - vectors["version"].bytesize - 4)
+    assert_equal 2, registration.getbyte(registration.bytesize - vectors["version"].bytesize - 3)
     assert_equal 2, attestation.getbyte(attestation.bytesize - vectors["version"].bytesize - 2)
+    assert_equal 2, attestation.getbyte(attestation.bytesize - vectors["version"].bytesize - 1)
+  end
+
+  test "activation.v1.schema.json lists every product and variant Identity::Message signs" do
+    schema = JSON.parse(Rails.root.join("../schemas/activation.v1.schema.json").read)
+    definitions = schema.fetch("definitions")
+
+    %w[http_registration_request http_statement_request].each do |name|
+      properties = definitions.dig(name, "properties")
+      assert_equal Identity::Message::PRODUCTS.keys, properties.dig("product", "enum"), name
+      assert_equal Identity::Message::VARIANTS.keys, properties.dig("variant", "enum"), name
+    end
+    assert_equal Identity::Message::VARIANTS.keys, definitions.dig("http_statement_response", "properties", "variant", "enum")
   end
 
   private

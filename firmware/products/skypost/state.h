@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <optional>
 
+#include "core/identity/variant.h"
 #include "core/power/charging.h"
 #include "core/power/cutoff.h"
 #include "core/power/reset_reason.h"
@@ -96,6 +97,7 @@ struct StationState {
     char name[sizeof(Settings::station_name)]{};
     uint32_t address{0};
     bool activated{false};
+    identity::Variant variant{identity::Variant::Deck};
     bool production_key{false};
     ports::ImageVersion version{};
     power::ResetReason reset_reason{power::ResetReason::Unknown};

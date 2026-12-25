@@ -1,7 +1,7 @@
 class Event::Journal
   BROWSER = /\A[0-9A-HJKMNP-TV-Z]{8}\z/
   UUID = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
-  DEVICE = /\A(?:go|bravo|activate)-\h{1,8}\z/
+  DEVICE = /\A(?:go|bravo|post|activate)-\h{1,8}\z/
   PATH = %r{\A(?:[a-z][a-z0-9+.-]*://[^/?#]*)?(/[^?#\s]*)}i
   ASSET_DIGEST = /-\h{8,}(?=\.js\z)/
   ENTRIES = 100

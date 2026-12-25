@@ -10,8 +10,10 @@ Station::Station(const StationPorts& station_ports, StationBus& station_bus,
                  const BoardFigures& figures, ui::Canvas& canvas)
     : ports_(station_ports),
       bus_(station_bus),
+      activation_(ports_.identity, ports_.random, ports_.dfu, figures.variant),
       power_(ports_.power_manager, figures.pack),
-      feed_({ports_.wifi, ports_.ogn, ports_.adsbfi, ports_.server}, ports_.server_key, table_),
+      feed_({ports_.wifi, ports_.ogn, ports_.adsbfi, ports_.server},
+            ports_.identity.trusted_server_key(), table_),
       uplink_(ports_.rf, ports_.random, table_, figures.radio_ceiling_dbm),
       update_(ports_.server, ports_.dfu, ports_.staging),
       screen_(ports_.display, canvas) {}
@@ -28,11 +30,24 @@ void Station::begin(uint32_t now_ms, power::ResetReason reset_reason,
                     std::optional<ports::ImageVersion> rolled_back) {
     begun_ms_ = now_ms;
     reset_reason_ = reset_reason;
+    activation_.begin();
+    uplink_.set_activation(activation_.address());
     (void)power_.begin(now_ms);
     update_.begin(now_ms, rolled_back);
     screen_.begin(now_ms);
     if (!power_.state().battery_flat) uplink_.begin(now_ms);
     describe_station();
+}
+
+Status Station::unlock(uint32_t now_ms, uint16_t serial,
+                       const crypto::Ed25519::Signature& server_signature) {
+    if (!power_.may_write_settings()) return Status::Down;
+    const Status status = activation_.unlock(now_ms, serial, server_signature);
+    if (is_ok(status)) {
+        uplink_.set_activation(activation_.address());
+        describe_station();
+    }
+    return status;
 }
 
 void Station::run_pass(uint32_t now_ms, const PpsReading& pps) {
@@ -41,6 +56,7 @@ void Station::run_pass(uint32_t now_ms, const PpsReading& pps) {
     gnss_.take_pps(pps, now_us);
     take_events(now_ms, now_us);
     gnss_.tick(now_ms);
+    activation_.tick(now_ms);
     power_.tick(now_ms);
     if (power_.state().battery_flat) {
         switch_off(now_ms);
@@ -93,10 +109,11 @@ void Station::reboot(uint32_t now_ms) {
 
 void Station::describe_station() {
     StationState& station = snapshot_.station;
-    (void)settings_.station_slug(station.slug, sizeof(station.slug));
+    (void)station_slug(activation_.serial(), station.slug, sizeof(station.slug));
     std::copy(std::begin(settings_.station_name), std::end(settings_.station_name), station.name);
-    station.address = settings::address_of(settings_.station_serial);
-    station.activated = settings_.may_transmit();
+    station.address = activation_.address().value_or(0);
+    station.activated = activation_.activated();
+    station.variant = activation_.variant();
     station.production_key = settings_.production_key;
     station.version = update_.running();
     station.reset_reason = reset_reason_;

@@ -148,6 +148,11 @@ TEST_CASE("skypost pages: the home page opens on the station's name and what it 
     reads_all(Page::Home, usual(),
               {"SKYPOST", "DECK 0012", "23 IN VIEW", "USB 100%", "3D 11 SAT", "PPS OK", "WIFI -61",
                "FEED OK", "180/MIN", "AIR 2.1%"});
+    StationSnapshot unactivated = usual();
+    unactivated.station.activated = false;
+    unactivated.station.address = 0;
+    reads_all(Page::Home, unactivated, {"SKYPOST", "DECK ----"});
+    reads_all(Page::Radio, unactivated, {"ID ------"});
     Oled oled;
     render(oled, Page::Home, usual());
     CHECK(reads(oled, "RELAYING", false));

@@ -26,7 +26,13 @@ module UnitsHelper
 
   def unit_model(unit)
     if (model = MODELS[unit.product])
-      unit.go? && unit.plus? ? "#{model}+" : model
+      if unit.go? && unit.plus?
+        "#{model}+"
+      elsif unit.skypost? && unit.deck?
+        "#{model} Deck"
+      else
+        model
+      end
     end
   end
 

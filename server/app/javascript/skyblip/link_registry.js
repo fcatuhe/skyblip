@@ -4274,6 +4274,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "bravo",
           "code": 1,
           "mirrors": "Bravo"
+        },
+        {
+          "name": "skypost",
+          "code": 2,
+          "mirrors": "Skypost"
         }
       ]
     },
@@ -4292,6 +4297,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "plus",
           "code": 1,
           "mirrors": "Plus"
+        },
+        {
+          "name": "deck",
+          "code": 2,
+          "mirrors": "Deck"
         }
       ]
     },

@@ -29,7 +29,7 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
       with_config(skypost_not_tracked_list: path) do
         list = Skypost::NotTrackedList.build(SAMPLE_CSV, generated_at: Time.utc(2026, 12, 25, 3, 15, 0))
         Skypost::NotTrackedList.store(list.binary)
-        station = Unit.create!(device_id: "9999999999999999", product: "skypost", variant: "standard", serial: 0x012a, activated_at: Time.current)
+        station = Unit.create!(device_id: "9999999999999999", product: "skypost", variant: "deck", serial: 0x012a, activated_at: Time.current)
         station.record_firmware(version: "0.9.0+4000", release: true, source: "attested")
 
         get briefing_skypost_station_path(slug: "post-00012a")
@@ -182,5 +182,7 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
     get "/llms.txt"
     assert_response :success
     assert_not_includes response.body, "/briefing/skypost"
+
+    assert_match Event::Journal::DEVICE, "post-00012a"
   end
 end

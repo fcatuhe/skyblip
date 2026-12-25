@@ -97,6 +97,7 @@ struct SkypostRig {
     platform::host::Random random{};
     platform::host::Watchdog watchdog{};
     platform::host::Dfu dfu{watchdog};
+    platform::host::Identity identity{kStationSerial};
     platform::host::FlashRegion staging{16};
     platform::host::PowerManager power{};
     platform::host::WifiLink wifi{};
@@ -113,7 +114,7 @@ struct SkypostRig {
     skypost::Settings settings{};
     skypost::Product<BoardProfile> product{
         skypost::StationPorts{clock, random, rf, power, wifi, ogn, &adsbfi, server, dfu, staging,
-                              &glass, platform::host::Identity::kTestServerKey},
+                              &glass, identity},
         bus};
 
     uint32_t now_ms{kBootMs};
@@ -124,9 +125,7 @@ struct SkypostRig {
     bool link_answers{true};
     std::vector<AirBurst> on_air{};
 
-    SkypostRig() {
-        settings.activated = true;
-        settings.station_serial = kStationSerial;
+    explicit SkypostRig(std::optional<uint16_t> serial = kStationSerial) : identity(serial) {
         std::strcpy(settings.wifi_ssid, kStationSsid);
         std::strcpy(settings.wifi_passphrase, kStationPassphrase);
         wifi.accepted_passphrase = kStationPassphrase;

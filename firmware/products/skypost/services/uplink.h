@@ -7,6 +7,7 @@
 #include <optional>
 
 #include "core/events/rf.h"
+#include "core/settings/address.h"
 #include "core/timing/channel.h"
 #include "core/timing/slot.h"
 #include "core/uplink/band_o.h"
@@ -30,6 +31,7 @@ class UplinkService {
         : rf_(rf), random_(random), table_(table), radio_ceiling_dbm_(radio_ceiling_dbm) {}
 
     void configure(const Settings& settings);
+    void set_activation(settings::AirAddress address);
     void begin(uint32_t now_ms);
     void apply(const events::RfEvent& event, uint32_t now_ms, uint64_t now_us);
     void tick(uint32_t now_ms, uint64_t now_us, const GnssService& gnss, bool list_fresh);

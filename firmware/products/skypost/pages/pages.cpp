@@ -273,7 +273,11 @@ const char* stage_text(UpdateStage stage) {
 Sheet home(const StationSnapshot& snapshot) {
     Sheet sheet;
     sheet.row("skyPost");
-    sheet.row("Deck ").hex(snapshot.station.address & settings::kSerialMask, 4);
+    if (snapshot.station.activated) {
+        sheet.row("Deck ").hex(snapshot.station.address & settings::kSerialMask, 4);
+    } else {
+        sheet.row("Deck ----");
+    }
     sheet.divide();
     add_status(sheet, snapshot);
     sheet.divide();
@@ -364,7 +368,11 @@ Sheet radio(const StationSnapshot& snapshot) {
     } else {
         sheet.row("Age --");
     }
-    sheet.row("ID ").hex(snapshot.station.address, 6);
+    if (snapshot.station.activated) {
+        sheet.row("ID ").hex(snapshot.station.address, 6);
+    } else {
+        sheet.row("ID ------");
+    }
     return sheet;
 }
 
