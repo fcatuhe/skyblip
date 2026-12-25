@@ -22,7 +22,7 @@ updated_on: "2026-11-25"
   <p class="lede">El Go usa un receptor Quectel L76K. Bravo usa un Airoha AG3335. Ambos envían sus datos en tramas con formato NMEA, también llamadas sentencias NMEA. El Go y Bravo usan el mismo analizador para leerlas.</p>
 
   <h3 id="waiting">Tres mensajes te orientan mientras esperas.</h3>
-  <p class="lede"><span class="mono">NO FIX</span> no te dice si la antena está bajo el techo de un hangar, si el receptor no envía datos o si la posición llegará dentro de veinte segundos. El Go examina las tramas recibidas. Muestra un mensaje para indicarte si debes mover el dispositivo, esperar o llevarlo a revisar en el banco de pruebas:</p>
+  <p class="lede">Saber solo que no hay posición no te dice si la antena está bajo el techo de un hangar, si el receptor no envía datos o si la posición llegará dentro de veinte segundos. El Go examina las tramas recibidas. Muestra un mensaje para indicarte si debes mover el dispositivo, esperar o llevarlo a revisar en el banco de pruebas:</p>
 
   <div class="table-scroll">
     <table class="modules">
@@ -31,16 +31,16 @@ updated_on: "2026-11-25"
       </thead>
       <tbody>
         <tr><th>GPS OFF</th><td>No hay tramas recientes del receptor</td><td>Lleva el dispositivo a revisar en el banco de pruebas. Una vista más despejada del cielo no hará que lleguen datos del receptor</td></tr>
-        <tr><th>MOVE OUT</th><td>Llegan soluciones sin una fecha utilizable</td><td>Mueve el dispositivo para que la antena tenga una vista despejada del cielo</td></tr>
-        <tr><th>FINDS FIX</th><td>El receptor ha decodificado una fecha utilizable</td><td>Deja el dispositivo donde está. El receptor ha leído el mensaje de navegación de un satélite, pero la geometría de los satélites recibidos aún no permite calcular una posición GPS</td></tr>
+        <tr><th>NO SIGNAL</th><td>Llegan soluciones sin una fecha utilizable</td><td>Mueve el dispositivo para que la antena tenga una vista despejada del cielo</td></tr>
+        <tr><th>NO FIX</th><td>El receptor ha decodificado una fecha utilizable</td><td>Deja el dispositivo donde está. El receptor ha leído el mensaje de navegación de un satélite, pero la geometría de los satélites recibidos aún no permite calcular una posición GPS</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p class="lede"><span class="mono">FINDS FIX</span> te indica que esperar puede ayudar. El receptor ha decodificado la fecha del mensaje de navegación de los satélites. Ha avanzado respecto a la ausencia de una señal utilizable. La pantalla de estado también indica el tiempo que lleva en la fase actual, hasta 9:59. El círculo del radar y la lista NEARBY solo muestran el mensaje. Así se evita redibujar parte de la pantalla cada segundo mientras el dispositivo no tiene una posición GPS.</p>
+  <p class="lede"><span class="mono">NO FIX</span> te indica que esperar puede ayudar. El receptor ha decodificado la fecha del mensaje de navegación de los satélites. Ha avanzado respecto a la ausencia de una señal utilizable. La pantalla de estado también indica el tiempo que lleva en la fase actual, hasta 9:59. El círculo del radar y la lista NEARBY solo muestran el mensaje. Así se evita redibujar parte de la pantalla cada segundo mientras el dispositivo no tiene una posición GPS.</p>
 
   <figure class="shot">
-    <%= screen_image_tag "no-fix.png", alt: "Pantalla del radar sin posición: el círculo vacío muestra NO FIX y, debajo, el estado del receptor" %>
+    <%= screen_image_tag "no-fix.png", alt: "Pantalla del radar sin posición: el círculo vacío muestra NO FIX" %>
     <figcaption>Aún no hay posición, pero el receptor ha decodificado una fecha</figcaption>
   </figure>
 
@@ -59,7 +59,7 @@ updated_on: "2026-11-25"
   </figure>
 
   <h3 id="pps">El PPS marca el inicio del segundo.</h3>
-  <p class="lede">El receptor GPS da un pulso por segundo, o PPS. Cada pulso marca el inicio de un segundo UTC y sirve de referencia para cada <%= link_to_page "timing", label: "ventana de radio" %>. Si cesan los pulsos, el Go deja de transmitir 1,2&nbsp;s después del último pulso, en el primer segundo sin pulso. Las ventanas de radio siguen funcionando a partir del último pulso durante 60&nbsp;s, solo para recibir. Si no vuelve ningún pulso, cada página muestra <span class="mono">NO TX</span> sobre <span class="mono">PPS</span> 11,2&nbsp;s después del último pulso, es decir, 10&nbsp;s después de detenerse la transmisión (<%= link_to_page "radar", label: "Cuando el Go no transmite", anchor: "no-tx" %>). Si falta un solo pulso, la transmisión se pausa durante ese segundo sin que aparezca NO TX sobre PPS. La transmisión se reanuda cuando vuelven los pulsos, siempre que se cumplan los demás requisitos.</p>
+  <p class="lede">El receptor GPS da un pulso por segundo, o PPS. Cada pulso marca el inicio de un segundo UTC y sirve de referencia para cada <%= link_to_page "timing", label: "ventana de radio" %>. Si cesan los pulsos, el Go deja de transmitir 1,2&nbsp;s después del último pulso, en el primer segundo sin pulso. Las ventanas de radio siguen funcionando a partir del último pulso durante 60&nbsp;s, solo para recibir. Si no vuelve ningún pulso, cada página muestra <span class="mono">NO TX</span> 11,2&nbsp;s después del último pulso, es decir, 10&nbsp;s después de detenerse la transmisión (<%= link_to_page "radar", label: "Cuando el Go no transmite", anchor: "no-tx" %>). Si falta un solo pulso, la transmisión se pausa durante ese segundo sin que aparezca NO TX. La transmisión se reanuda cuando vuelven los pulsos, siempre que se cumplan los demás requisitos.</p>
   <p class="lede">Aún no se ha comprobado si el L76K sigue dando pulsos sin posición. La documentación describe el pulso, pero no dice si se interrumpe al perder la posición. El chip admite ambos comportamientos y el Go no lo configura. Hace falta una prueba en banco para saber qué ocurre cuando se pierde la posición.</p>
   <p class="lede">Si el receptor GPS deja de hablar, Go y Bravo siguen contando el segundo UTC con su propio reloj desde el último segundo que dio el receptor, con pulsos o sin ellos. El tráfico recibido conserva su hora, y Bravo sigue enviando su ADS-B a Go. Tras 33 minutos esa cuenta puede desviarse medio segundo, así que el equipo abandona su hora UTC hasta que el receptor da una nueva.</p>
 </section>
@@ -115,7 +115,7 @@ updated_on: "2026-11-25"
 
   <ul class="points">
     <li>El Go comprueba cada posición además de exigir el indicador de validez del receptor</li>
-    <li>GPS OFF, MOVE OUT y FINDS FIX te indican si conviene investigar, mover el Go o esperar</li>
+    <li>GPS OFF, NO SIGNAL y NO FIX te indican si conviene investigar, mover el Go o esperar</li>
     <li>La transmisión empieza tras tres predicciones cuya diferencia respecto a la posición recibida es inferior a 12&nbsp;m, con una espera máxima de 20&nbsp;s desde la primera posición</li>
     <li>A 115200&nbsp;baud la posición llega antes de la primera transmisión posible</li>
     <li>El Go detecta el despegue a 12&nbsp;m/s y el aterrizaje a menos de 1&nbsp;m/s o tras 10&nbsp;s por debajo de 8&nbsp;m/s</li>

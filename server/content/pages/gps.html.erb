@@ -21,7 +21,7 @@ updated_on: "2026-11-25"
   <p class="lede">A Go uses a Quectel L76K receiver. A Bravo uses an Airoha AG3335. Both send their data in NMEA-format messages, called NMEA sentences. The Go and Bravo use the same parser to read them.</p>
 
   <h3 id="waiting">Three messages guide you while you wait.</h3>
-  <p class="lede"><span class="mono">NO FIX</span> alone cannot tell you whether the antenna is under a hangar roof, the receiver is sending no data or a fix is twenty seconds away. The Go examines the sentences already received. It shows a message that tells you whether to move the unit, wait or have it checked:</p>
+  <p class="lede">Knowing only that there is no fix cannot tell you whether the antenna is under a hangar roof, the receiver is sending no data or a fix is twenty seconds away. The Go examines the sentences already received. It shows a message that tells you whether to move the unit, wait or have it checked:</p>
 
   <div class="table-scroll">
     <table class="modules">
@@ -30,16 +30,16 @@ updated_on: "2026-11-25"
       </thead>
       <tbody>
         <tr><th>GPS OFF</th><td>no recent sentence from the receiver</td><td>have the unit checked. A clearer sky will not make data arrive from the receiver</td></tr>
-        <tr><th>MOVE OUT</th><td>solutions arrive without a usable date</td><td>move the unit so the antenna has a clear view of the sky</td></tr>
-        <tr><th>FINDS FIX</th><td>a usable date has been decoded</td><td>leave the unit where it is. The receiver has read a satellite&rsquo;s navigation message, but the geometry of the satellites being received is not yet sufficient to calculate a GPS fix</td></tr>
+        <tr><th>NO SIGNAL</th><td>solutions arrive without a usable date</td><td>move the unit so the antenna has a clear view of the sky</td></tr>
+        <tr><th>NO FIX</th><td>a usable date has been decoded</td><td>leave the unit where it is. The receiver has read a satellite&rsquo;s navigation message, but the geometry of the satellites being received is not yet sufficient to calculate a GPS fix</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p class="lede"><span class="mono">FINDS FIX</span> tells you that waiting can help. The receiver has decoded the date from the satellites&rsquo; navigation message, so it has progressed beyond receiving no usable signal. The status page also shows the time spent at the current stage, up to 9:59. The radar ring and the nearby list show only the message. This avoids redrawing part of the screen every second while the unit has no GPS fix.</p>
+  <p class="lede"><span class="mono">NO FIX</span> tells you that waiting can help. The receiver has decoded the date from the satellites&rsquo; navigation message, so it has progressed beyond receiving no usable signal. The status page also shows the time spent at the current stage, up to 9:59. The radar ring and the nearby list show only the message. This avoids redrawing part of the screen every second while the unit has no GPS fix.</p>
 
   <figure class="shot">
-    <%= screen_image_tag "no-fix.png", alt: "The radar page with no position: the empty ring shows NO FIX and, below it, the receiver's progress towards a position fix" %>
+    <%= screen_image_tag "no-fix.png", alt: "The radar page with no position: the empty ring shows NO FIX" %>
     <figcaption>No fix yet, but the receiver has decoded a date</figcaption>
   </figure>
 
@@ -59,7 +59,7 @@ updated_on: "2026-11-25"
   </figure>
 
   <h3 id="pps">PPS marks the start of the second.</h3>
-  <p class="lede">The GPS receiver provides a pulse per second, or PPS. Each pulse marks the start of a UTC second and is the reference for each <%= link_to_page "timing", label: "radio window" %>. If the pulses stop, Go stops transmitting 1.2&nbsp;s after the last pulse, in the first second without one. The radio windows keep running from the last pulse for 60&nbsp;s, for reception only. If no pulse returns, every page shows <span class="mono">NO TX</span> above <span class="mono">PPS</span> 11.2&nbsp;s after the last pulse, 10&nbsp;s after transmission stopped (<%= link_to_page "radar", label: "When Go does not transmit", anchor: "no-tx" %>). If a single pulse is missing, transmission pauses for that second without showing NO TX above PPS. Transmission resumes when the pulses return, provided the other requirements hold.</p>
+  <p class="lede">The GPS receiver provides a pulse per second, or PPS. Each pulse marks the start of a UTC second and is the reference for each <%= link_to_page "timing", label: "radio window" %>. If the pulses stop, Go stops transmitting 1.2&nbsp;s after the last pulse, in the first second without one. The radio windows keep running from the last pulse for 60&nbsp;s, for reception only. If no pulse returns, every page shows <span class="mono">NO TX</span> 11.2&nbsp;s after the last pulse, 10&nbsp;s after transmission stopped (<%= link_to_page "radar", label: "When Go does not transmit", anchor: "no-tx" %>). If a single pulse is missing, transmission pauses for that second without showing NO TX. Transmission resumes when the pulses return, provided the other requirements hold.</p>
   <p class="lede">Whether the L76K keeps producing pulses without a fix is still unverified. Its documentation describes the pulse but does not say whether losing a fix stops it. The chip supports either behaviour, and the Go does not configure it. A bench test is needed to establish what happens during a loss of fix.</p>
   <p class="lede">If the GPS receiver stops talking, Go and Bravo keep counting the UTC second on their own clock from the last second the receiver gave, with or without pulses. Received traffic keeps its time, and Bravo keeps sending its ADS-B to Go. After 33 minutes that count may be half a second off, so the unit drops its UTC time until the receiver gives a new one.</p>
 </section>
@@ -115,7 +115,7 @@ updated_on: "2026-11-25"
 
   <ul class="points">
     <li>The Go checks each fix on top of the receiver&rsquo;s validity flag</li>
-    <li>GPS OFF, MOVE OUT and FINDS FIX tell you whether to investigate, move or wait</li>
+    <li>GPS OFF, NO SIGNAL and NO FIX tell you whether to investigate, move or wait</li>
     <li>Transmission starts after three predictions whose error against the received fix stays below 12&nbsp;m, with a ceiling of 20&nbsp;s after the first fix</li>
     <li>115200&nbsp;baud brings the fix in before the first possible transmission</li>
     <li>The Go declares takeoff at 12&nbsp;m/s and landing under 1&nbsp;m/s or after 10&nbsp;s under 8&nbsp;m/s</li>

@@ -69,5 +69,5 @@ TEST_CASE("tango boot: a Bravo without UTC of its own is live once its Go has UT
     booted.tango.go.seconds(2, 5000, 900);
     CHECK(booted.bravo() == comms::BravoState::Live);
     CHECK(booted.tones_since_boot() == parked_tones);
-    CHECK_FALSE(go::corner_reads(booted.glass(), "NO UTC"));
+    CHECK_FALSE(go::corner_reads(booted.glass(), "NO SIGNAL"));
 }

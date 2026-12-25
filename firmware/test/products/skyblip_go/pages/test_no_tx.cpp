@@ -1,5 +1,3 @@
-#include <string>
-
 #include "doctest/doctest.h"
 #include "products/skyblip_go/pages/frame.h"
 #include "products/skyblip_go/pages/no_tx.h"
@@ -8,33 +6,21 @@
 using namespace skyblip;
 using namespace skyblip::go;
 
-TEST_CASE("no tx mark: NO TX over its reason, reversed in the top-left corner, above y=21") {
+TEST_CASE("no tx mark: plain NO TX, reversed in the top-left corner, above kOneLineMarkEndY") {
     for (const timing::NoTx reason :
-         {timing::NoTx::Radio, timing::NoTx::Gnss, timing::NoTx::Fix, timing::NoTx::Utc,
-          timing::NoTx::Pps, timing::NoTx::Address}) {
+         {timing::NoTx::Address, timing::NoTx::Radio, timing::NoTx::Gnss, timing::NoTx::Fix,
+          timing::NoTx::Utc, timing::NoTx::Pps, timing::NoTx::Held}) {
         Glass glass;
         glass.clear(true);
         draw_no_tx(glass, reason);
-        CHECK(reads_at(glass, kNoTxMargin, kNoTxTallTextY, kNoTxWord, 1, false));
-        CHECK(reads_at(glass, kNoTxMargin, kNoTxReasonY, timing::to_string(reason), 1, false));
-        CHECK(glass.get_pixel(kNoTxMargin - kNoTxPad, kNoTxTallTop));
-        CHECK_FALSE(glass.get_pixel(kNoTxMargin, 20));
+        CHECK(reads_at(glass, kNoTxMargin, kNoTxMargin, kNoTxWord, 1, false));
+        const int right = kNoTxMargin + text_width(kNoTxWord, 1);
+        CHECK(glass.get_pixel(kNoTxMargin - kNoTxPad, kNoTxMargin - kNoTxPad));
+        CHECK(glass.get_pixel(right + kNoTxPad - 1, kNoTxMargin));
+        CHECK_FALSE(glass.get_pixel(right + kNoTxPad, kNoTxMargin));
+        CHECK_FALSE(glass.get_pixel(kNoTxMargin, kOneLineMarkEndY));
         CHECK_FALSE(glass.get_pixel(kGlassWidth / 2, kNoTxMargin));
     }
-}
-
-TEST_CASE("no tx mark: the widest reason sits whole inside its reversed patch") {
-    Glass glass;
-    glass.clear(true);
-    draw_no_tx(glass, timing::NoTx::Address);
-    REQUIRE(std::string(timing::to_string(timing::NoTx::Address)).size() == 7);
-    const int right = kNoTxMargin + text_width("ADDRESS", 1);
-    CHECK(reads_at(glass, kNoTxMargin, kNoTxReasonY, "ADDRESS", 1, false));
-    CHECK(glass.get_pixel(right + kNoTxPad - 1, kNoTxReasonY));
-    CHECK_FALSE(glass.get_pixel(right + kNoTxPad, kNoTxReasonY));
-    for (const timing::NoTx reason : {timing::NoTx::Radio, timing::NoTx::Gnss, timing::NoTx::Fix,
-                                      timing::NoTx::Utc, timing::NoTx::Pps})
-        CHECK(std::string(timing::to_string(reason)).size() <= 7);
 }
 
 TEST_CASE("no tx mark: radar 2x NO TX fits inside 58x18 and leaves the to-scale ring untouched") {
@@ -46,8 +32,9 @@ TEST_CASE("no tx mark: radar 2x NO TX fits inside 58x18 and leaves the to-scale 
         draw_radar_no_tx(glass, reason);
         CHECK(reads_at(glass, kNoTxPad, 2, "NO", 2, false));
         CHECK(reads_at(glass, 34, 2, "TX", 2, false));
-        CHECK(reads_at(glass, kNoTxPad, kRadarNoTxHeight + 1, timing::to_string(reason), 1, false));
-        for (int y = 0; y < kRadarNoTxHeight + kRadarNoTxTierHeight; y++) {
+        for (int y = kRadarNoTxHeight; y < kRadarNoTxHeight + 12; y++)
+            for (int x = 0; x < kRadarNoTxWidth; x++) CHECK_FALSE(glass.get_pixel(x, y));
+        for (int y = 0; y < kRadarNoTxHeight; y++) {
             for (int x = 0; x < kRadarNoTxWidth; x++) {
                 if (!glass.get_pixel(x, y)) continue;
                 const int64_t half_x = 2 * x + 1 - kGlassWidth;

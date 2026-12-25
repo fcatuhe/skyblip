@@ -255,50 +255,6 @@ void line_clipped(ui::Canvas& canvas, int x0, int y0, int x1, int y1, int ring, 
     }
 }
 
-bool line_hits_box(int x0, int y0, int x1, int y1, int ring, bool clip_ring,
-                   const CornerOverlay& corners, const Bounds& box) {
-    const int delta_x = x1 > x0 ? x1 - x0 : x0 - x1, delta_y = y1 > y0 ? y1 - y0 : y0 - y1;
-    const int step_x = x0 < x1 ? 1 : -1, step_y = y0 < y1 ? 1 : -1;
-    int error = delta_x - delta_y;
-    for (;;) {
-        const bool within = !clip_ring || pixel_within(x0, y0, ring - kRingWidth);
-        if (within && !in_corner(corners, x0, y0) && x0 >= box.left && x0 <= box.right &&
-            y0 >= box.top && y0 <= box.bottom)
-            return true;
-        if (x0 == x1 && y0 == y1) return false;
-        const int doubled_error = 2 * error;
-        if (doubled_error > -delta_y) {
-            error -= delta_y;
-            x0 += step_x;
-        }
-        if (doubled_error < delta_x) {
-            error += delta_x;
-            y0 += step_y;
-        }
-    }
-}
-
-bool leader_hits_box(const RadarSnapshot& snapshot, const RadarTarget& target,
-                     int16_t track_angle16, const Plotted& plotted, const Leader& leader,
-                     const CornerOverlay& corners, const Bounds& box) {
-    if (!leader.valid) return false;
-    flight::Arc arc(
-        motion_of(target.speed_mm_s, target.track_cdeg, target.turn_cdps, target.turn_valid),
-        kLeaderStepS);
-    int from_x = glass_x_of(plotted.right), from_y = glass_y_of(plotted.ahead);
-    for (int step = 0; step < kStepsPerMinute; step++) {
-        const HeadingUp at = on_glass_at(arc.advance(), snapshot, track_angle16);
-        const int to_x = glass_x_of(plotted.right + at.right),
-                  to_y = glass_y_of(plotted.ahead + at.ahead);
-        if (line_hits_box(from_x, from_y, to_x, to_y, kAllRadius, snapshot.plot == RadarPlot::All,
-                          corners, box))
-            return true;
-        from_x = to_x;
-        from_y = to_y;
-    }
-    return false;
-}
-
 void draw_leader(ui::Canvas& canvas, const RadarSnapshot& snapshot, const RadarTarget& target,
                  int16_t track_angle16, const Plotted& plotted, const Leader& leader,
                  const CornerOverlay& corners) {
@@ -595,33 +551,6 @@ void plot_rim(ui::Canvas& canvas, const RadarSnapshot& snapshot, int16_t track_a
         if (drawn[i].count > 1)
             rim_count(canvas, drawn[i], drawn, shown, keep_outs, keep_out_count);
     for (int i = 0; i < shown; i++) plot_blip(canvas, drawn[i].plotted, drawn[i].level, empty);
-}
-
-bool traffic_overlaps(const RadarSnapshot& snapshot, int16_t track_angle16,
-                      const CornerOverlay& corners, const Bounds* keep_outs, int keep_out_count,
-                      const Bounds& box) {
-    if (!snapshot.fix_valid) return false;
-    const InView view = in_view(snapshot, track_angle16);
-    for (int i = 0; i < view.target_count; i++) {
-        if ((view.shown[i].in_ring || snapshot.plot == RadarPlot::ToScale) &&
-            overlap(box, mark_box(view.shown[i])))
-            return true;
-        if (leader_hits_box(snapshot, *view.targets[i], track_angle16, view.shown[i],
-                            leader_of(snapshot, *view.targets[i], track_angle16), corners, box))
-            return true;
-    }
-    if (snapshot.plot != RadarPlot::All) return false;
-    RimMark drawn[kMaxRadarTargets];
-    const int shown = collect_rim(snapshot, track_angle16, keep_outs, keep_out_count, drawn);
-    for (int i = 0; i < shown; i++) {
-        if (overlap(box, mark_box(drawn[i].plotted))) return true;
-        Bounds count_box{};
-        if (drawn[i].count > 1 &&
-            rim_count_box(drawn[i], drawn, shown, keep_outs, keep_out_count, count_box) &&
-            overlap(box, count_box))
-            return true;
-    }
-    return false;
 }
 
 }

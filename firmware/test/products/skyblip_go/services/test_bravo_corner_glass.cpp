@@ -171,8 +171,7 @@ TEST_CASE(
 }
 
 TEST_CASE("bravo corner glass: a Bravo not lost is framed, so it never reads as a title") {
-    for (const go::MarkLines lines :
-         {go::MarkLines::WordAndReason, go::MarkLines::OneLine, go::MarkLines::TightOneLine}) {
+    for (const go::MarkLines lines : {go::MarkLines::OneLine, go::MarkLines::TightOneLine}) {
         const go::BravoCorner corner{comms::BravoState::CellLow, true, 9};
         go::Glass canvas;
         canvas.clear(true);
@@ -191,7 +190,7 @@ TEST_CASE("bravo corner glass: both marks in one line leave every row from kOneL
     canvas.clear(true);
     go::draw_no_tx(canvas, timing::NoTx::Pps, go::MarkLines::OneLine);
     go::draw_bravo_corner(canvas, {comms::BravoState::LinkDown, true, 9}, go::MarkLines::OneLine);
-    CHECK(reads_at(canvas, go::kNoTxMargin, go::kNoTxMargin, "NO TX PPS", 1, false));
+    CHECK(reads_at(canvas, go::kNoTxMargin, go::kNoTxMargin, "NO TX", 1, false));
     CHECK(top_line_reads(canvas, "NO LINK", false));
     bool untouched = true;
     for (int y = go::kOneLineMarkEndY; y < go::kGlassHeight; y++)
@@ -199,9 +198,7 @@ TEST_CASE("bravo corner glass: both marks in one line leave every row from kOneL
     CHECK(untouched);
 }
 
-TEST_CASE(
-    "bravo corner glass: worst-case NO TX ADDRESS and [B] NO LINK cover zero pixels on every "
-    "titled page") {
+TEST_CASE("bravo corner glass: NO TX and [B] NO LINK cover zero pixels on every titled page") {
     const go::BravoCorner lost{comms::BravoState::LinkDown, true, 100};
     auto check_clear = [&](const go::Glass& page, const go::CornerPatch& left,
                            const go::CornerPatch& right) {
@@ -259,7 +256,7 @@ TEST_CASE(
         go::Glass page;
         go::draw_satellites(page, sat);
         check_clear(page, tight_left, tight_right);
-        CHECK(reads_in(page, "SATELLITES", 75, 0, 145, 13));
+        CHECK(reads_in(page, "SATELLITES", 35, 0, 145, 13));
     }
     {
         go::RadioLogSnapshot rl;

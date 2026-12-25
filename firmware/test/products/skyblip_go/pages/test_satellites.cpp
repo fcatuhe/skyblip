@@ -84,7 +84,7 @@ TEST_CASE(
     Glass canvas;
     draw_satellites(canvas, snapshot);
     CHECK(reads_in(canvas, "NO SATELLITE HEARD", 0, 176, 200, 196));
-    CHECK(reads_in(canvas, "MOVE OUT", 0, 140, 80, 158));
+    CHECK(reads_in(canvas, "NO SIGNAL", 0, 140, 80, 158));
     CHECK(reads_in(canvas, "HDOP ---", 0, 150, 130, 168));
     CHECK(ink_in(canvas, 130, 156, 200, 168) == 0);
 }

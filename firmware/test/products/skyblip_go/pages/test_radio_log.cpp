@@ -357,7 +357,7 @@ TEST_CASE("radio log page: the second line is the fix, the edge and the band") {
     Glass canvas;
     draw_radio_log(canvas, with(log));
     CHECK(reads_at(canvas, 4, 13, "3D 9SV"));
-    CHECK(reads_at(canvas, 4 + 9 * 6, 13, "PPS LOCK"));
+    CHECK(reads_at(canvas, 4 + 10 * 6, 13, "PPS LOCK"));
     CHECK(reads_at(canvas, 196 - 9 * 6, 13, "BAND -109"));
 }
 
@@ -369,7 +369,7 @@ TEST_CASE("radio log page: an edge that stopped arriving reads as holdover, with
 
     Glass canvas;
     draw_radio_log(canvas, snapshot);
-    CHECK(reads_at(canvas, 4 + 9 * 6, 13, "PPS HOLD 12"));
+    CHECK(reads_at(canvas, 4 + 10 * 6, 13, "PPS HOLD 12"));
 }
 
 TEST_CASE("radio log page: no edge at all is stated rather than left blank") {
@@ -379,18 +379,29 @@ TEST_CASE("radio log page: no edge at all is stated rather than left blank") {
 
     Glass canvas;
     draw_radio_log(canvas, snapshot);
-    CHECK(reads_at(canvas, 4 + 9 * 6, 13, "PPS NONE"));
+    CHECK(reads_at(canvas, 4 + 10 * 6, 13, "PPS NONE"));
 }
 
-TEST_CASE("radio log page: no fix is stated rather than left blank") {
+TEST_CASE("radio log page: without a fix the GNSS stage is stated rather than left blank") {
     radio::Log log;
     RadioLogSnapshot snapshot = with(log);
     snapshot.gnss.fix_valid = false;
     snapshot.gnss.satellites = 0;
 
-    Glass canvas;
-    draw_radio_log(canvas, snapshot);
-    CHECK(reads_at(canvas, 4, 13, "NO FIX"));
+    Glass solving;
+    draw_radio_log(solving, snapshot);
+    CHECK(reads_at(solving, 4, 13, "NO FIX"));
+
+    snapshot.gnss.stage = gnss::Stage::Blind;
+    Glass blind;
+    draw_radio_log(blind, snapshot);
+    CHECK(reads_at(blind, 4, 13, "NO SIGNAL"));
+    CHECK(reads_at(blind, 4 + 10 * 6, 13, "PPS LOCK"));
+
+    snapshot.gnss.stage = gnss::Stage::Silent;
+    Glass silent;
+    draw_radio_log(silent, snapshot);
+    CHECK(reads_at(silent, 4, 13, "GPS OFF"));
 }
 
 TEST_CASE("radio log page: the bursts the band's own noise framed are counted, not listed") {

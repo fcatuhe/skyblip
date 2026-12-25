@@ -31,12 +31,10 @@ constexpr int kBravoBadgeChrome = 16;
 int format_cell(char* out, std::optional<uint8_t> percent);
 const char* bravo_reason(const BravoCorner& corner, char* cell);
 
-CornerPatch bravo_corner_patch(const BravoCorner& corner,
-                               MarkLines marks = MarkLines::WordAndReason,
+CornerPatch bravo_corner_patch(const BravoCorner& corner, MarkLines marks = MarkLines::OneLine,
                                int right = kBravoBadgeRight);
 CornerPatch draw_bravo_corner(ui::Canvas& canvas, const BravoCorner& corner,
-                              MarkLines marks = MarkLines::WordAndReason,
-                              int right = kBravoBadgeRight);
+                              MarkLines marks = MarkLines::OneLine, int right = kBravoBadgeRight);
 
 }
 

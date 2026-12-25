@@ -7,8 +7,8 @@ namespace skyblip::gnss {
 const char* stage_name(Stage stage) {
     switch (stage) {
         case Stage::Silent: return "GPS OFF";
-        case Stage::Blind: return "MOVE OUT";
-        case Stage::Solving: return "FINDS FIX";
+        case Stage::Blind: return "NO SIGNAL";
+        case Stage::Solving: return "NO FIX";
         case Stage::Fixed: return "";
     }
     return "GPS OFF";

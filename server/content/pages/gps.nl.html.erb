@@ -22,7 +22,7 @@ updated_on: "2026-11-25"
   <p class="lede">Go gebruikt een Quectel L76K-ontvanger. Bravo gebruikt een Airoha AG3335. Beide sturen hun gegevens in berichten in NMEA-formaat, NMEA-zinnen genoemd. Go en Bravo gebruiken dezelfde parser om ze te lezen.</p>
 
   <h3 id="waiting">Drie meldingen wijzen je de weg terwijl je wacht.</h3>
-  <p class="lede"><span class="mono">NO FIX</span> alleen vertelt niet of de antenne onder een hangardak zit, of de ontvanger geen gegevens stuurt of dat een fix nog twintig seconden duurt. Go bekijkt de al ontvangen zinnen. Hij toont een melding die aangeeft of je het apparaat moet verplaatsen, moet wachten of moet laten nakijken:</p>
+  <p class="lede">Alleen weten dat er nog geen positie is vertelt niet of de antenne onder een hangardak zit, of de ontvanger geen gegevens stuurt of dat een fix nog twintig seconden duurt. Go bekijkt de al ontvangen zinnen. Hij toont een melding die aangeeft of je het apparaat moet verplaatsen, moet wachten of moet laten nakijken:</p>
 
   <div class="table-scroll">
     <table class="modules">
@@ -31,16 +31,16 @@ updated_on: "2026-11-25"
       </thead>
       <tbody>
         <tr><th>GPS OFF</th><td>geen recente zin van de ontvanger</td><td>laat het apparaat nakijken. Vrij zicht op de hemel zorgt er niet voor dat de ontvanger gegevens gaat sturen</td></tr>
-        <tr><th>MOVE OUT</th><td>oplossingen komen binnen zonder bruikbare datum</td><td>verplaats het apparaat zodat de antenne vrij zicht op de hemel heeft</td></tr>
-        <tr><th>FINDS FIX</th><td>een bruikbare datum is gedecodeerd</td><td>laat het apparaat liggen. De ontvanger heeft een navigatiebericht van een satelliet gelezen, maar de onderlinge verdeling van de ontvangen satellieten is nog niet goed genoeg voor een gps-fix</td></tr>
+        <tr><th>NO SIGNAL</th><td>oplossingen komen binnen zonder bruikbare datum</td><td>verplaats het apparaat zodat de antenne vrij zicht op de hemel heeft</td></tr>
+        <tr><th>NO FIX</th><td>een bruikbare datum is gedecodeerd</td><td>laat het apparaat liggen. De ontvanger heeft een navigatiebericht van een satelliet gelezen, maar de onderlinge verdeling van de ontvangen satellieten is nog niet goed genoeg voor een gps-fix</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p class="lede"><span class="mono">FINDS FIX</span> geeft aan dat wachten zin heeft. De ontvanger heeft de datum uit het navigatiebericht van de satellieten gehaald en is dus verder dan het ontvangen van geen bruikbaar signaal. Het statusscherm toont ook de tijd in de huidige fase, tot 9:59. De radarring en de lijst Dichtbij tonen alleen de melding. Zo hoeft het scherm niet elke seconde deels ververst te worden zolang er geen gps-fix is.</p>
+  <p class="lede"><span class="mono">NO FIX</span> geeft aan dat wachten zin heeft. De ontvanger heeft de datum uit het navigatiebericht van de satellieten gehaald en is dus verder dan het ontvangen van geen bruikbaar signaal. Het statusscherm toont ook de tijd in de huidige fase, tot 9:59. De radarring en de lijst Dichtbij tonen alleen de melding. Zo hoeft het scherm niet elke seconde deels ververst te worden zolang er geen gps-fix is.</p>
 
   <figure class="shot">
-    <%= screen_image_tag "no-fix.png", alt: "Het radarscherm zonder positie: de lege ring toont NO FIX en daaronder de voortgang van de ontvanger richting een positiefix" %>
+    <%= screen_image_tag "no-fix.png", alt: "Het radarscherm zonder positie: de lege ring toont NO FIX" %>
     <figcaption>Nog geen fix, maar de ontvanger heeft al een datum gedecodeerd</figcaption>
   </figure>
 
@@ -60,7 +60,7 @@ updated_on: "2026-11-25"
   </figure>
 
   <h3 id="pps">PPS markeert het begin van de seconde.</h3>
-  <p class="lede">De gps-ontvanger levert een puls per seconde, oftewel PPS. Elke puls markeert het begin van een UTC-seconde en is het referentiepunt voor elk <%= link_to_page "timing", label: "radiovenster" %>. Stoppen de pulsen, dan stopt Go 1,2&nbsp;s na de laatste puls met uitzenden, in de eerste seconde zonder puls. De radiovensters lopen vanaf de laatste puls nog 60&nbsp;s door, alleen voor ontvangst. Keert er geen puls terug, dan toont elk scherm 11,2&nbsp;s na de laatste puls, 10&nbsp;s nadat het uitzenden stopte, <span class="mono">NO TX</span> boven <span class="mono">PPS</span> (<%= link_to_page "radar", label: "Wanneer Go niet uitzendt", anchor: "no-tx" %>). Ontbreekt er één enkele puls, dan pauzeert het uitzenden die seconde zonder NO TX boven PPS te tonen. Zodra de pulsen terugkeren wordt het uitzenden hervat, als ook aan de overige eisen is voldaan.</p>
+  <p class="lede">De gps-ontvanger levert een puls per seconde, oftewel PPS. Elke puls markeert het begin van een UTC-seconde en is het referentiepunt voor elk <%= link_to_page "timing", label: "radiovenster" %>. Stoppen de pulsen, dan stopt Go 1,2&nbsp;s na de laatste puls met uitzenden, in de eerste seconde zonder puls. De radiovensters lopen vanaf de laatste puls nog 60&nbsp;s door, alleen voor ontvangst. Keert er geen puls terug, dan toont elk scherm 11,2&nbsp;s na de laatste puls, 10&nbsp;s nadat het uitzenden stopte, <span class="mono">NO TX</span> (<%= link_to_page "radar", label: "Wanneer Go niet uitzendt", anchor: "no-tx" %>). Ontbreekt er één enkele puls, dan pauzeert het uitzenden die seconde zonder NO TX te tonen. Zodra de pulsen terugkeren wordt het uitzenden hervat, als ook aan de overige eisen is voldaan.</p>
   <p class="lede">Of de L76K pulsen blijft geven zonder fix is nog niet geverifieerd. De documentatie beschrijft de puls, maar zegt niet of verlies van fix hem stopt. De chip ondersteunt beide gedragingen en Go configureert dit niet. Een werkbanktest is nodig om vast te stellen wat er bij verlies van fix gebeurt.</p>
   <p class="lede">Stopt de gps-ontvanger met praten, dan tellen Go en Bravo de UTC-seconde door op hun eigen klok vanaf de laatst ontvangen seconde, met of zonder pulsen. Ontvangen verkeer behoudt zijn tijdstempel en Bravo blijft zijn ADS-B naar Go sturen. Na 33 minuten kan die telling een halve seconde afwijken, dus laat het apparaat zijn UTC-tijd vervallen totdat de ontvanger weer een nieuwe geeft.</p>
 </section>
@@ -116,7 +116,7 @@ updated_on: "2026-11-25"
 
   <ul class="points">
     <li>Go controleert elke fix boven op de geldigheidsvlag van de ontvanger</li>
-    <li>GPS OFF, MOVE OUT en FINDS FIX geven aan of je moet onderzoeken, verplaatsen of wachten</li>
+    <li>GPS OFF, NO SIGNAL en NO FIX geven aan of je moet onderzoeken, verplaatsen of wachten</li>
     <li>Uitzenden start na drie voorspellingen waarvan de afwijking ten opzichte van de ontvangen fix onder 12&nbsp;m blijft, met een maximum van 20&nbsp;s na de eerste fix</li>
     <li>115200&nbsp;baud brengt de fix binnen voor de eerste mogelijke uitzending</li>
     <li>Go meldt een start bij 12&nbsp;m/s en een landing onder 1&nbsp;m/s of na 10&nbsp;s onder 8&nbsp;m/s</li>

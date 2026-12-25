@@ -231,7 +231,7 @@ TEST_CASE("status page: a receiver with no fix says how far it has got, and for 
     Glass searching;
     draw_status(searching, snapshot);
 
-    CHECK(reads_in(searching, "MOVE OUT 0:48", 0, 24, 140, 40));
+    CHECK(reads_in(searching, "NO SIGNAL 0:48", 0, 24, 140, 40));
     CHECK_FALSE(reads_in(searching, "SAT", 0, 24, 140, 40));
     CHECK_FALSE(reads_in(searching, "3D", 0, 24, 140, 40));
 
@@ -240,7 +240,7 @@ TEST_CASE("status page: a receiver with no fix says how far it has got, and for 
     timed.stage_s = 80;
     Glass reading;
     draw_status(reading, timed);
-    CHECK(reads_in(reading, "FINDS FIX 1:20", 0, 24, 140, 40));
+    CHECK(reads_in(reading, "NO FIX 1:20", 0, 24, 140, 40));
 
     StatusSnapshot silent = snapshot;
     silent.stage = skyblip::gnss::Stage::Silent;
@@ -249,11 +249,11 @@ TEST_CASE("status page: a receiver with no fix says how far it has got, and for 
     draw_status(quiet, silent);
     CHECK(reads_in(quiet, "GPS OFF 0:05", 0, 24, 140, 40));
 
-    StatusSnapshot stuck = timed;
+    StatusSnapshot stuck = snapshot;
     stuck.stage_s = 3600;
     Glass waited;
     draw_status(waited, stuck);
-    CHECK(reads_in(waited, "FINDS FIX 9:59", 0, 24, 140, 40));
+    CHECK(reads_in(waited, "NO SIGNAL 9:59", 0, 24, 140, 40));
     CHECK(reads_in(waited, "UTC", 0, 24, 140, 40));
 
     StatusSnapshot fixed = snapshot;
@@ -263,7 +263,7 @@ TEST_CASE("status page: a receiver with no fix says how far it has got, and for 
     draw_status(solved, fixed);
     CHECK(reads_in(solved, "3D", 0, 24, 140, 40));
     CHECK(reads_in(solved, "9 SAT", 0, 24, 140, 40));
-    CHECK_FALSE(reads_in(solved, "MOVE OUT", 0, 24, 140, 40));
+    CHECK_FALSE(reads_in(solved, "NO SIGNAL", 0, 24, 140, 40));
 }
 
 TEST_CASE("status page: a solution without height reads 2D") {

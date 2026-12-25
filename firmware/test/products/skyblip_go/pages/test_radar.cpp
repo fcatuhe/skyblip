@@ -301,6 +301,7 @@ TEST_CASE("radar page: the footer sits on one baseline, a margin clear of the gl
 TEST_CASE("radar page: anything but a flight is said in the ring, and a flight over the clock") {
     RadarSnapshot searching;
     searching.flight_running = true;
+    searching.stage = skyblip::gnss::Stage::Solving;
     const Glass no_fix = radar(searching);
     CHECK(reads_in(no_fix, "NO FIX", 40, 120, 160, 160, 2));
     CHECK_FALSE(reads_in(no_fix, "NO FIX", 0, 160, 60, 199));
@@ -348,8 +349,8 @@ TEST_CASE("radar page: a warned cell takes the ring, at the size the ring is rea
     blind.stage = skyblip::gnss::Stage::Blind;
     const Glass searching = radar(blind);
     CHECK(reads_in(searching, "BAT 4%", 40, 120, 160, 160, 2));
-    CHECK(reads_in(searching, "NO FIX", 40, 140, 160, 170));
-    CHECK_FALSE(reads_in(searching, "MOVE OUT", 0, 0, 200, 199));
+    CHECK(reads_in(searching, "NO SIGNAL", 40, 140, 160, 170));
+    CHECK_FALSE(reads_in(searching, "NO FIX", 0, 0, 200, 199));
 
     CHECK_FALSE(reads_in(radar(flying(47)), "BAT", 0, 0, 200, 199, 2));
 
@@ -357,31 +358,35 @@ TEST_CASE("radar page: a warned cell takes the ring, at the size the ring is rea
     cabled.battery_low = false;
     const Glass charging = radar(cabled);
     CHECK_FALSE(reads_in(charging, "BAT", 0, 0, 200, 199, 2));
-    CHECK(reads_in(charging, "NO FIX", 40, 120, 160, 160, 2));
-    CHECK(reads_in(charging, "MOVE OUT", 40, 140, 160, 170));
+    CHECK(reads_in(charging, "NO SIGNAL", 20, 120, 180, 160, 2));
+    CHECK_FALSE(reads_in(charging, "NO FIX", 0, 0, 200, 199));
 }
 
-TEST_CASE("radar page: under NO FIX stands how far the receiver has got" *
+TEST_CASE("radar page: without a fix the ring names the receiver's stage alone" *
           doctest::test_suite("main")) {
     RadarSnapshot searching;
     searching.stage = skyblip::gnss::Stage::Blind;
     const Glass looking = radar(searching);
-    CHECK(reads_in(looking, "NO FIX", 40, 120, 160, 160, 2));
-    CHECK(reads_in(looking, "MOVE OUT", 40, 140, 160, 170));
+    CHECK(reads_in(looking, "NO SIGNAL", 20, 120, 180, 160, 2));
+    CHECK_FALSE(reads_in(looking, "NO FIX", 0, 0, 200, 199));
 
     RadarSnapshot reading = searching;
     reading.stage = skyblip::gnss::Stage::Solving;
-    CHECK(reads_in(radar(reading), "FINDS FIX", 40, 140, 160, 170));
+    const Glass solving = radar(reading);
+    CHECK(reads_in(solving, "NO FIX", 40, 120, 160, 160, 2));
+    CHECK_FALSE(reads_in(solving, "NO FIX", 40, 140, 160, 170));
 
     RadarSnapshot quiet = searching;
     quiet.stage = skyblip::gnss::Stage::Silent;
-    CHECK(reads_in(radar(quiet), "GPS OFF", 40, 140, 160, 170));
+    const Glass off = radar(quiet);
+    CHECK(reads_in(off, "GPS OFF", 20, 120, 180, 160, 2));
+    CHECK_FALSE(reads_in(off, "NO FIX", 0, 0, 200, 199));
 
     RadarSnapshot fixed = flying(0);
     fixed.stage = skyblip::gnss::Stage::Fixed;
     const Glass plotted = radar(fixed);
     CHECK_FALSE(reads_in(plotted, "FIX", 0, 0, 200, 199));
-    CHECK_FALSE(reads_in(plotted, "MOVE OUT", 0, 0, 200, 199));
+    CHECK_FALSE(reads_in(plotted, "NO SIGNAL", 0, 0, 200, 199));
 }
 
 TEST_CASE("radar page: a blip on the state word is drawn over it, and the word still reads") {
@@ -443,103 +448,93 @@ TEST_CASE("radar page: the banner stands on the same rows alone, over a small li
         RadarSnapshot blind;
         blind.plot = plot;
         blind.stage = skyblip::gnss::Stage::Blind;
-        CHECK(banner_top(radar(blind), "NO FIX") == alone);
+        CHECK(banner_top(radar(blind), "NO SIGNAL") == alone);
     }
 }
 
-TEST_CASE("radar page: stationary on the ground marks N E S W on the ring, turning with the track" *
+TEST_CASE("radar page: stationary on the ground plots north up and marks N at the top of the ring" *
           doctest::test_suite("main")) {
+    RadarTarget due_north[1] = {{2 * kMetresPerNm, 0, 0, Level::None}};
     for (const RadarPlot plot : {RadarPlot::All, RadarPlot::ToScale}) {
-        RadarSnapshot parked = flying(42);
+        RadarSnapshot parked = flying(90);
         parked.flight_running = false;
         parked.plot = plot;
-        const Glass angled = radar(parked);
-        CHECK(reads_in(angled, "N", 0, 0, 100, 100, 2));
-        CHECK(reads_in(angled, "E", 100, 0, 200, 100, 2));
-        CHECK(reads_in(angled, "S", 100, 100, 200, 190, 2));
-        CHECK(reads_in(angled, "W", 0, 100, 100, 190, 2));
+        parked.target_count = 1;
+        parked.targets = due_north;
+        const Glass ground = radar(parked);
+        const int top_y = plot == RadarPlot::All ? 12 : 0;
+        CHECK(reads_in(ground, "N", 88, top_y, 112, top_y + 24, 2));
+        CHECK_FALSE(reads_in(ground, "E", 0, 0, 200, 200, 2));
+        CHECK_FALSE(reads_in(ground, "S", 0, 0, 200, 200, 2));
+        CHECK_FALSE(reads_in(ground, "W", 0, 0, 200, 200, 2));
+        CHECK(ink_in(ground, 92, 46, 108, 70) > 0);
+        CHECK(ink_in(ground, 46, 92, 70, 108) == 0);
     }
 
-    RadarSnapshot north = flying(0);
-    north.flight_running = false;
-    north.plot = RadarPlot::All;
-    const Glass facing_north = radar(north);
-    CHECK(reads_in(facing_north, "N", 88, 12, 112, 36, 2));
-    CHECK(reads_in(facing_north, "E", 164, 88, 186, 112, 2));
-    CHECK(reads_in(facing_north, "W", 14, 88, 36, 112, 2));
-    CHECK_FALSE(reads_in(facing_north, "S", 80, 160, 120, 190, 2));
-    CHECK(reads_in(facing_north, "4", 80, 160, 120, 190, 2));
-    CHECK_FALSE(facing_north.get_pixel(91, 24));
-    CHECK_FALSE(facing_north.get_pixel(108, 24));
-
-    RadarSnapshot east = north;
-    east.track_cdeg = 9000;
-    const Glass facing_east = radar(east);
-    CHECK(reads_in(facing_east, "E", 88, 12, 112, 36, 2));
-    CHECK(reads_in(facing_east, "N", 14, 88, 36, 112, 2));
-    CHECK(reads_in(facing_east, "S", 164, 88, 186, 112, 2));
-    CHECK_FALSE(reads_in(facing_east, "W", 80, 160, 120, 190, 2));
+    RadarSnapshot on_bravo = flying(90);
+    on_bravo.flight_running = false;
+    on_bravo.bravo_fix = true;
+    on_bravo.plot = RadarPlot::All;
+    on_bravo.target_count = 1;
+    on_bravo.targets = due_north;
+    const Glass bravo_only = radar(on_bravo);
+    CHECK(reads_in(bravo_only, "N", 88, 12, 112, 36, 2));
+    CHECK(ink_in(bravo_only, 92, 46, 108, 70) > 0);
 }
 
-TEST_CASE("radar page: cardinals leave the ring on taxi, in flight, and without a fix") {
-    RadarSnapshot parked = flying(42);
+TEST_CASE("radar page: moving drops N and rotates to the aircraft's track") {
+    RadarTarget due_north[1] = {{2 * kMetresPerNm, 0, 0, Level::None}};
+    RadarSnapshot parked = flying(90);
     parked.flight_running = false;
     parked.plot = RadarPlot::All;
-    CHECK(reads_in(radar(parked), "N", 0, 0, 100, 100, 2));
+    parked.target_count = 1;
+    parked.targets = due_north;
 
     RadarSnapshot rolling = parked;
     rolling.taxiing = true;
     const Glass taxi = radar(rolling);
-    CHECK_FALSE(reads_in(taxi, "N", 0, 0, 100, 100, 2));
-    CHECK_FALSE(reads_in(taxi, "E", 100, 0, 200, 100, 2));
-    CHECK_FALSE(reads_in(taxi, "S", 100, 100, 200, 180, 2));
-    CHECK_FALSE(reads_in(taxi, "W", 0, 100, 100, 180, 2));
+    CHECK_FALSE(reads_in(taxi, "N", 80, 0, 120, 40, 2));
+    CHECK(ink_in(taxi, 54, 92, 70, 108) > 0);
 
     RadarSnapshot airborne = parked;
     airborne.flight_running = true;
     const Glass flight = radar(airborne);
-    CHECK_FALSE(reads_in(flight, "N", 0, 0, 100, 100, 2));
-    CHECK_FALSE(reads_in(flight, "E", 100, 0, 200, 100, 2));
+    CHECK_FALSE(reads_in(flight, "N", 80, 0, 120, 40, 2));
+    CHECK(ink_in(flight, 54, 92, 70, 108) > 0);
 
     RadarSnapshot blind = parked;
     blind.fix_valid = false;
-    const Glass no_fix = radar(blind);
-    CHECK_FALSE(reads_in(no_fix, "N", 0, 0, 100, 100, 2));
-    CHECK_FALSE(reads_in(no_fix, "E", 100, 0, 200, 100, 2));
+    CHECK_FALSE(reads_in(radar(blind), "N", 80, 0, 120, 40, 2));
 
-    RadarSnapshot on_bravo = parked;
-    on_bravo.bravo_fix = true;
-    const Glass bravo_only = radar(on_bravo);
-    CHECK_FALSE(reads_in(bravo_only, "N", 0, 0, 100, 100, 2));
-    CHECK_FALSE(reads_in(bravo_only, "E", 100, 0, 200, 100, 2));
+    RadarSnapshot bravo_rolling = parked;
+    bravo_rolling.bravo_fix = true;
+    bravo_rolling.speed_mm_s = 4000;
+    const Glass bravo_taxi = radar(bravo_rolling);
+    CHECK_FALSE(reads_in(bravo_taxi, "N", 80, 0, 120, 40, 2));
+    CHECK(ink_in(bravo_taxi, 54, 92, 70, 108) > 0);
 }
 
-TEST_CASE("radar page: a cardinal drops out under corner marks or traffic") {
-    RadarSnapshot no_tx = flying(30);
-    no_tx.flight_running = false;
-    no_tx.plot = RadarPlot::ToScale;
-    no_tx.no_tx = skyblip::timing::NoTx::Pps;
-    const Glass cornered = radar(no_tx);
-    CHECK_FALSE(reads_in(cornered, "N", 0, 0, 100, 100, 2));
-    CHECK(reads_in(cornered, "E", 140, 0, 200, 100, 2));
-    CHECK(reads_in(cornered, "W", 0, 100, 80, 190, 2));
-
-    RadarTarget targets[2] = {
-        {0, 4 * kMetresPerNm, 0, Level::None},
-        {6 * kMetresPerNm, 0, 120, Level::None},
-    };
-    RadarSnapshot parked = flying(0);
+TEST_CASE("radar page: N stays on the ring when traffic is due north") {
+    RadarTarget rim[1] = {{6 * kMetresPerNm, 0, 120, Level::None}};
+    RadarSnapshot parked = flying(90);
     parked.flight_running = false;
     parked.plot = RadarPlot::All;
-    parked.target_count = 2;
-    parked.targets = targets;
-    const Glass overlapped = radar(parked);
-    CHECK_FALSE(reads_in(overlapped, "E", 160, 85, 190, 115, 2));
-    CHECK_FALSE(reads_in(overlapped, "N", 85, 10, 115, 40, 2));
-    CHECK(reads_in(overlapped, "W", 14, 88, 36, 112, 2));
-    CHECK_FALSE(overlapped.get_pixel(176, 100));
-    CHECK(overlapped.get_pixel(176 - 7, 100));
-    CHECK(overlapped.get_pixel(176 + 7, 100));
-    CHECK(overlapped.get_pixel(176, 100 - 7));
-    CHECK(overlapped.get_pixel(176, 100 + 7));
+    const Glass bare = radar(parked);
+
+    RadarSnapshot with_rim = parked;
+    with_rim.target_count = 1;
+    with_rim.targets = rim;
+    const Glass all = radar(with_rim);
+    CHECK(reads_in(all, "N", 88, 12, 112, 36, 2));
+
+    RadarTarget on_ring[1] = {{4 * kMetresPerNm, 0, 0, Level::None}};
+    RadarSnapshot direct = parked;
+    direct.target_count = 1;
+    direct.targets = on_ring;
+    const Glass overlapped = radar(direct);
+    for (int y = 18; y < 32; y++)
+        for (int x = 95; x < 105; x++)
+            if (bare.get_pixel(x, y)) CHECK(overlapped.get_pixel(x, y));
+    CHECK(overlapped.get_pixel(100 - 7, 24));
+    CHECK(overlapped.get_pixel(100 + 7, 24));
 }

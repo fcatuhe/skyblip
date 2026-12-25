@@ -60,9 +60,9 @@ void framed_letter(ui::Canvas& canvas, int right, int bottom, const char* letter
     canvas.draw_text(x + kLetterPad, y + kLetterPad, letter, true, 1);
 }
 
-CornerPatch draw_bearingless(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
+void draw_bearingless(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     const int count = std::min(snapshot.bearingless_count, kBearinglessShown);
-    if (count <= 0 || snapshot.bearingless == nullptr) return {};
+    if (count <= 0 || snapshot.bearingless == nullptr) return;
     const bool to_scale = snapshot.plot == RadarPlot::ToScale;
     const int x = bearingless_column_x();
     const int half = ui::blip_beside(ui::Vertical::Above);
@@ -78,13 +78,10 @@ CornerPatch draw_bearingless(ui::Canvas& canvas, const RadarSnapshot& snapshot) 
         clear(canvas, x - half, y - above, 2 * half, above + below + 1, to_scale);
         ui::draw_blip(canvas, x, y, vertical, ui::Trend::Steady, false);
     }
-    int bottom = y + ui::blip_below(vertical_at(snapshot, count - 1), ui::Trend::Steady) + 1;
-    int right = x + half + 1;
     if (snapshot.bearingless_more > 0) {
-        const int more_y = bottom - 1 + kBearinglessGapPx;
+        const int more_y = y + ui::blip_below(vertical_at(snapshot, count - 1), ui::Trend::Steady) +
+                           kBearinglessGapPx;
         more_count(canvas, x, more_y, snapshot.bearingless_more, to_scale);
-        bottom = more_y + kCharacterHeight;
-        right = std::max(right, kGlassWidth - 2);
     }
 
     const int letter_right = x - half - kBearinglessMarkGapPx;
@@ -94,9 +91,6 @@ CornerPatch draw_bearingless(ui::Canvas& canvas, const RadarSnapshot& snapshot) 
     const int letter_top = letter_bottom - kLetterHeight;
     clear(canvas, letter_left, letter_top, kLetterWidth, kLetterHeight, to_scale);
     framed_letter(canvas, letter_right, letter_bottom, "S");
-    const int top = std::min(kMargin, letter_top);
-    bottom = std::max(bottom, letter_bottom);
-    return {letter_left, top, right - letter_left, bottom - top};
 }
 
 }

@@ -79,10 +79,10 @@ TEST_CASE(
     };
     for (const Case each :
          {Case{BravoState::Waiting, "NO LINK", false},
-          Case{BravoState::WaitingUtc, "NO UTC", false},
+          Case{BravoState::WaitingUtc, "NO SIGNAL", false},
           Case{BravoState::WaitingGpsOff, "GPS OFF", false},
           Case{BravoState::FindsFix, "NO FIX", false}, Case{BravoState::LinkDown, "NO LINK", true},
-          Case{BravoState::NoUtc, "NO UTC", true}, Case{BravoState::GpsOff, "GPS OFF", true},
+          Case{BravoState::NoUtc, "NO SIGNAL", true}, Case{BravoState::GpsOff, "GPS OFF", true},
           Case{BravoState::ReceiverDown, "RX DOWN", true}}) {
         CAPTURE(each.why);
         CAPTURE(each.lost);
@@ -112,22 +112,22 @@ TEST_CASE("radar page: the ring speaks for the Go alone, whatever Bravo says") {
     blind.stage = skyblip::gnss::Stage::Blind;
     blind.bravo = BravoState::Waiting;
     const Glass searching = radar(blind);
-    CHECK(reads_in(searching, "NO FIX", 40, 120, 160, 160, 2));
-    CHECK(reads_in(searching, "MOVE OUT", 20, 140, 180, 175));
+    CHECK(reads_in(searching, "NO SIGNAL", 20, 120, 180, 160, 2));
+    CHECK_FALSE(reads_in(searching, "NO FIX", 0, 0, 200, 199));
     CHECK(corner_reads(searching, "NO LINK"));
 }
 
-TEST_CASE("radar page: a plot on Bravo's fix reads NO FIX over BRAVO GPS, never GROUND") {
+TEST_CASE("radar page: a plot on Bravo's fix reads Go's stage over BRAVO GPS, never GROUND") {
     RadarSnapshot parked = flying(0);
     parked.flight_running = false;
     parked.bravo_fix = true;
     parked.stage = skyblip::gnss::Stage::Silent;
     parked.bravo = BravoState::Live;
     const Glass on_bravo = radar(parked);
-    CHECK(reads_in(on_bravo, "NO FIX", 40, 120, 160, 160, 2));
+    CHECK(reads_in(on_bravo, "GPS OFF", 20, 120, 180, 160, 2));
     CHECK(reads_in(on_bravo, "BRAVO GPS", 20, 140, 180, 175));
     CHECK_FALSE(reads_in(on_bravo, "GROUND", 20, 110, 180, 165, 2));
-    CHECK_FALSE(reads_in(on_bravo, "GPS OFF", 20, 140, 180, 175));
+    CHECK_FALSE(reads_in(on_bravo, "NO FIX", 20, 110, 180, 175, 2));
 }
 
 TEST_CASE(

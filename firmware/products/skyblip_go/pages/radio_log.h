@@ -3,6 +3,7 @@
 
 #include <cstdint>
 
+#include "core/gnss/acquisition.h"
 #include "core/radio/log.h"
 #include "products/skyblip_go/glass.h"
 #include "products/skyblip_go/pages/no_tx.h"
@@ -16,6 +17,7 @@ enum class PpsState : uint8_t { None, Lock, Holdover };
 
 struct GnssReception {
     bool fix_valid{false};
+    gnss::Stage stage{gnss::Stage::Solving};
     uint8_t satellites{0};
     PpsState pps{PpsState::None};
     uint16_t pps_age_s{0};

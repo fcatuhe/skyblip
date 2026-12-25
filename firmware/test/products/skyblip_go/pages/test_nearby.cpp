@@ -127,7 +127,7 @@ TEST_CASE("nearby page: a callsign wider than the column is drawn as far as the 
     CHECK(reads_right_of(canvas, kNearbyDistanceEnd, row_y(0), "0.2", kNearbyScale));
 }
 
-TEST_CASE("nearby page: no fix means no range, and the page says so instead of listing") {
+TEST_CASE("nearby page: no fix means no range, and the page says Go's stage instead of listing") {
     traffic::RangeRow rows[1] = {row_at(4300, 120)};
     NearbySnapshot snapshot = listing(rows, 1, go::Units::Nautical);
     snapshot.fix_valid = false;
@@ -135,7 +135,7 @@ TEST_CASE("nearby page: no fix means no range, and the page says so instead of l
 
     Glass canvas;
     draw_nearby(canvas, snapshot);
-    CHECK(banner_reads(canvas, "NO FIX"));
+    CHECK(banner_reads(canvas, "NO SIGNAL"));
     CHECK(ink_in_row(canvas, 0) == 0);
 }
 
@@ -259,8 +259,8 @@ TEST_CASE(
         const char* word;
     };
     for (const Case each :
-         {Case{gnss::Stage::Silent, "GPS OFF"}, Case{gnss::Stage::Blind, "MOVE OUT"},
-          Case{gnss::Stage::Solving, "FINDS FIX"}}) {
+         {Case{gnss::Stage::Silent, "GPS OFF"}, Case{gnss::Stage::Blind, "NO SIGNAL"},
+          Case{gnss::Stage::Solving, "NO FIX"}}) {
         CAPTURE(each.word);
         NearbySnapshot snapshot = listing(nullptr, 0, go::Units::Nautical);
         snapshot.fix_valid = false;
@@ -277,12 +277,12 @@ TEST_CASE(
 TEST_CASE("nearby page: the widest word clears a full cell with air between them") {
     NearbySnapshot snapshot = listing(nullptr, 0, go::Units::Nautical);
     snapshot.fix_valid = false;
-    snapshot.go.stage = gnss::Stage::Solving;
+    snapshot.go.stage = gnss::Stage::Blind;
     snapshot.go.battery_percent = 100;
     Glass canvas;
     draw_nearby(canvas, snapshot);
     CHECK(figure_reads(canvas, kNearbyBatteryEnd, kNearbyUnitY, "100", "%"));
-    CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, kNearbyUnitY, "FINDS FIX",
+    CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, kNearbyUnitY, "NO SIGNAL",
                          kNearbyScale));
 }
 
@@ -319,7 +319,8 @@ TEST_CASE(
     for (const Case each :
          {Case{comms::BravoState::Waiting, "NO LINK"}, Case{comms::BravoState::LinkDown, "NO LINK"},
           Case{comms::BravoState::ReceiverDown, "RX DOWN"},
-          Case{comms::BravoState::NoUtc, "NO UTC"}, Case{comms::BravoState::WaitingUtc, "NO UTC"},
+          Case{comms::BravoState::NoUtc, "NO SIGNAL"},
+          Case{comms::BravoState::WaitingUtc, "NO SIGNAL"},
           Case{comms::BravoState::GpsOff, "GPS OFF"},
           Case{comms::BravoState::WaitingGpsOff, "GPS OFF"},
           Case{comms::BravoState::FindsFix, "NO FIX"}}) {
@@ -330,6 +331,29 @@ TEST_CASE(
         draw_nearby(canvas, snapshot);
         CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, kBravoY, each.word, kNearbyScale));
         CHECK_FALSE(reads_in(canvas, "TFC", 0, kBravoY, kGlassWidth, kBravoY + kNearbyLineHeight));
+    }
+}
+
+TEST_CASE("nearby page: Go and Bravo share the same words for every GNSS stage") {
+    struct Pair {
+        gnss::Stage stage;
+        comms::BravoState bravo;
+    };
+    for (const Pair each : {Pair{gnss::Stage::Silent, comms::BravoState::GpsOff},
+                            Pair{gnss::Stage::Silent, comms::BravoState::WaitingGpsOff},
+                            Pair{gnss::Stage::Blind, comms::BravoState::NoUtc},
+                            Pair{gnss::Stage::Blind, comms::BravoState::WaitingUtc},
+                            Pair{gnss::Stage::Solving, comms::BravoState::FindsFix}}) {
+        const char* word = gnss::stage_name(each.stage);
+        CAPTURE(word);
+        NearbySnapshot snapshot = paired(nullptr, 0);
+        snapshot.fix_valid = false;
+        snapshot.go.stage = each.stage;
+        snapshot.bravo.state = each.bravo;
+        Glass canvas;
+        draw_nearby(canvas, snapshot);
+        CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, kNearbyUnitY, word, kNearbyScale));
+        CHECK(reads_right_of(canvas, kNearbyRelativeAltitudeEnd, kBravoY, word, kNearbyScale));
     }
 }
 

@@ -42,7 +42,7 @@ TEST_CASE(
         "\"charging\":false,\"power_level\":\"normal\",\"gnss_stage\":\"silent\"";
     flight.fly(3);
     CHECK(go::corner_reads(flight.glass(), "GPS OFF", false));
-    CHECK_FALSE(go::corner_reads(flight.glass(), "MOVE OUT", false));
+    CHECK_FALSE(go::corner_reads(flight.glass(), "NO SIGNAL", false));
     CHECK(status_says(flight, "gps_off"));
     CHECK(row_reads(nearby(flight), "GPS OFF"));
 }
@@ -59,7 +59,7 @@ TEST_CASE(
     CHECK(go::marks_bravo_live(flight.glass()));
     CHECK_FALSE(go::corner_reads(flight.glass(), "BRAVO"));
     const ui::Canvas& glass = nearby(flight);
-    CHECK_FALSE(row_reads(glass, "FINDS FIX"));
+    CHECK_FALSE(row_reads(glass, "NO FIX"));
     CHECK(row_reads(glass, "TFC", 1));
 }
 
@@ -90,7 +90,7 @@ TEST_CASE("bravo verdict: a lost Bravo on a low cell shows only why it is lost")
     flight.fly(3);
     CHECK(flight.state().bravo == comms::BravoState::NoUtc);
     CHECK(go::corner_reads(flight.glass(), "B", true));
-    CHECK(go::corner_reads(flight.glass(), "NO UTC", false));
+    CHECK(go::corner_reads(flight.glass(), "NO SIGNAL", false));
     CHECK_FALSE(go::corner_reads(flight.glass(), "BAT 9%", false));
 }
 

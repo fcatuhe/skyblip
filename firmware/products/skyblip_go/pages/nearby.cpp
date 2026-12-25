@@ -70,7 +70,7 @@ void unit_row(ui::Canvas& canvas, int y, const char* label, std::optional<uint8_
 
 const char* stage_word(gnss::Stage stage) {
     const char* word = gnss::stage_name(stage);
-    return word[0] != 0 ? word : "NO FIX";
+    return word[0] != 0 ? word : gnss::stage_name(gnss::Stage::Solving);
 }
 
 const char* go_word(const NearbySnapshot& snapshot) {
@@ -199,7 +199,7 @@ void draw_nearby(ui::Canvas& canvas, const NearbySnapshot& snapshot) {
     draw_head(canvas, kNearbyHeadY + shift);
 
     if (!snapshot.fix_valid) {
-        banner(canvas, kNearbyBannerY + shift, "NO FIX");
+        banner(canvas, kNearbyBannerY + shift, stage_word(snapshot.go.stage));
         return;
     }
     const int top = kNearbyFirstRowY + shift;

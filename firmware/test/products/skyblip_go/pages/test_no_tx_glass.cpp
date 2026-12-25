@@ -15,15 +15,11 @@ using namespace skyblip;
 
 namespace {
 
-bool wears_no_tx(simulator::Simulator& simulator, const char* reason) {
+bool wears_no_tx(simulator::Simulator& simulator) {
     if (simulator.product().screen().page() == go::Page::Radar)
         return reads_at(simulator.panel(), go::kNoTxPad, 2, "NO", 2, false) &&
-               reads_at(simulator.panel(), 34, 2, "TX", 2, false) &&
-               reads_at(simulator.panel(), go::kNoTxPad, go::kRadarNoTxHeight + 1, reason, 1,
-                        false);
-    return reads_at(simulator.panel(), go::kNoTxMargin, go::kNoTxTallTextY, go::kNoTxWord, 1,
-                    false) &&
-           reads_at(simulator.panel(), go::kNoTxMargin, go::kNoTxReasonY, reason, 1, false);
+               reads_at(simulator.panel(), 34, 2, "TX", 2, false);
+    return reads_at(simulator.panel(), go::kNoTxMargin, go::kNoTxMargin, go::kNoTxWord, 1, false);
 }
 
 uint32_t tap(simulator::Simulator& simulator, uint32_t now_ms) {
@@ -67,31 +63,31 @@ bool row_reads(simulator::Simulator& simulator, ports::Capability capability, co
 
 }
 
-TEST_CASE("no tx glass: a PPS lost puts NO TX PPS on the radar, then takes it off") {
+TEST_CASE("no tx glass: a PPS lost puts NO TX on the radar, then takes it off") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
     simulator.world().set_fix(true);
     const uint32_t settled_ms = past_settling(simulator);
     run_on(simulator, settled_ms, 3000);
-    CHECK_FALSE(wears_no_tx(simulator, "PPS"));
+    CHECK_FALSE(wears_no_tx(simulator));
 
     simulator.world().set_pps_locked(false);
     const uint32_t lost_ms = settled_ms + 3005;
     const uint32_t hold_ms = timing::kPpsEdgeMaxAgeMs + timing::TransmitGate::kNoTxHoldMs;
     run_on(simulator, lost_ms, hold_ms - 1500);
     CHECK_FALSE(simulator.product().state().transmit.transmits());
-    CHECK_FALSE(wears_no_tx(simulator, "PPS"));
+    CHECK_FALSE(wears_no_tx(simulator));
     run_on(simulator, lost_ms + hold_ms - 1495, 4500);
     REQUIRE(simulator.product().screen().page() == go::Page::Radar);
-    CHECK(wears_no_tx(simulator, "PPS"));
+    CHECK(wears_no_tx(simulator));
 
     simulator.world().set_pps_locked(true);
     const uint32_t back_ms = lost_ms + hold_ms + 3005;
     run_on(simulator, back_ms, timing::TransmitGate::kNoTxHoldMs - 2000);
     CHECK(simulator.product().state().transmit.transmits());
-    CHECK(wears_no_tx(simulator, "PPS"));
+    CHECK(wears_no_tx(simulator));
     run_on(simulator, back_ms + timing::TransmitGate::kNoTxHoldMs - 1995, 3000);
-    CHECK_FALSE(wears_no_tx(simulator, "PPS"));
+    CHECK_FALSE(wears_no_tx(simulator));
 }
 
 TEST_CASE("no tx glass: a single missing edge stops the bursts for a second, and no mark shows") {
@@ -111,7 +107,7 @@ TEST_CASE("no tx glass: a single missing edge stops the bursts for a second, and
     run_on(simulator, lost_ms + timing::kPpsEdgeMaxAgeMs + 305, 15000);
     CHECK(simulator.product().state().transmit.transmits());
     CHECK(simulator.product().state().transmit.shown() == timing::NoTx::None);
-    CHECK_FALSE(wears_no_tx(simulator, "PPS"));
+    CHECK_FALSE(wears_no_tx(simulator));
     CHECK(simulator.platform().annunciator().motor_starts() == shakes);
 }
 
@@ -132,7 +128,7 @@ TEST_CASE("no tx glass: the self test says how the radio and the receiver work n
     CHECK(row_reads(simulator, ports::Capability::Gnss, "L76K NO PPS"));
     CHECK(row_reads(simulator, ports::Capability::Gnss, go::kSelfTestNoTxVerdict));
     CHECK(row_reads(simulator, ports::Capability::Rf, "PASS"));
-    CHECK(wears_no_tx(simulator, "PPS"));
+    CHECK(wears_no_tx(simulator));
 }
 
 TEST_CASE("no tx glass: in flight the Go shakes once as NO TX appears, not again while it stays") {
@@ -152,7 +148,7 @@ TEST_CASE("no tx glass: in flight the Go shakes once as NO TX appears, not again
     const uint32_t before = simulator.platform().annunciator().motor_starts();
     const uint32_t cuts = simulator.platform().annunciator().guard_cuts();
     run_on(simulator, shown_ms - 1995, 4000);
-    REQUIRE(wears_no_tx(simulator, "PPS"));
+    REQUIRE(wears_no_tx(simulator));
     CHECK(simulator.platform().annunciator().motor_starts() == before + 1);
     run_on(simulator, shown_ms + 2010, 30000);
     CHECK(simulator.platform().annunciator().motor_starts() == before + 1);
@@ -181,7 +177,7 @@ TEST_CASE("no tx glass: in flight NO TX shakes once while an announced target st
     run_on(simulator, lost_ms, shown_ms - lost_ms - 2000);
     const uint32_t before = simulator.platform().annunciator().motor_starts();
     run_on(simulator, shown_ms - 1995, 4000);
-    REQUIRE(wears_no_tx(simulator, "PPS"));
+    REQUIRE(wears_no_tx(simulator));
     REQUIRE(simulator.announcing_level() == traffic::Level::Advisory);
     CHECK(simulator.platform().annunciator().motor_starts() == before + 1);
 }
@@ -197,7 +193,7 @@ TEST_CASE("no tx glass: on the ground NO TX appears without a shake, which comes
     simulator.world().set_pps_locked(false);
     run_on(simulator, settled_ms,
            timing::kPpsEdgeMaxAgeMs + timing::TransmitGate::kNoTxHoldMs + 3000);
-    REQUIRE(wears_no_tx(simulator, "PPS"));
+    REQUIRE(wears_no_tx(simulator));
     CHECK(simulator.platform().annunciator().motor_starts() == before);
 
     simulator.world().set_speed_kt(120);
@@ -220,7 +216,7 @@ TEST_CASE("no tx glass: a radio that stops answering reads NO CCA and NO TX on t
     CHECK(row_reads(simulator, ports::Capability::Rf, "SX1262 NO CCA"));
     CHECK(row_reads(simulator, ports::Capability::Rf, go::kSelfTestNoTxVerdict));
     CHECK(row_reads(simulator, ports::Capability::Gnss, "PASS"));
-    CHECK(wears_no_tx(simulator, "RADIO"));
+    CHECK(wears_no_tx(simulator));
 }
 
 TEST_CASE("no tx glass: the status page names what the Go waits on beside TX OFF") {
@@ -256,8 +252,7 @@ TEST_CASE("no tx glass: nearby's Go row reads its figures, and keeps them once t
     CHECK(reads_in(simulator.panel(), "TFC", 0, go::kNearbyUnitY, go::kGlassWidth, row_bottom));
 }
 
-TEST_CASE(
-    "no tx glass: positions held past 5 s put NO TX HELD on the radar, and Status still goes") {
+TEST_CASE("no tx glass: positions held past 5 s put NO TX on the radar, and Status still goes") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
     hold_every_position(simulator);
@@ -267,7 +262,7 @@ TEST_CASE(
     CHECK(gate.transmits());
     CHECK(gate.unmet() == timing::NoTx::Held);
     REQUIRE(simulator.product().screen().page() == go::Page::Radar);
-    CHECK(wears_no_tx(simulator, "HELD"));
+    CHECK(wears_no_tx(simulator));
     CHECK(count_payloads(simulator.world().air(), adsl::Packet::kPayloadTypePosition) == 0);
     CHECK(count_payloads(simulator.world().air(), adsl::Packet::kPayloadTypeStatus) > 0);
 }
@@ -283,7 +278,7 @@ TEST_CASE("no tx glass: held positions read TX OFF HELD on status") {
     CHECK(reads_in(status.panel(), "TX OFF HELD", 100, 0, go::kGlassWidth, go::kGlassHeight));
 }
 
-TEST_CASE("no tx glass: a fix lost in flight shows NO TX FIX on G meter and six-pack") {
+TEST_CASE("no tx glass: a fix lost in flight shows plain NO TX on G meter, not on radar") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
     simulator.world().set_fix(true);
@@ -292,9 +287,21 @@ TEST_CASE("no tx glass: a fix lost in flight shows NO TX FIX on G meter and six-
     REQUIRE(simulator.product().screen().page() == go::Page::GMeter);
 
     simulator.world().set_fix(false);
-    run_on(simulator, now_ms, timing::TransmitGate::kNoTxHoldMs + 6000);
-    CHECK(wears_no_tx(simulator, "FIX"));
+    const uint32_t lost_ms = timing::TransmitGate::kNoTxHoldMs + 6000;
+    run_on(simulator, now_ms, lost_ms);
+    CHECK(wears_no_tx(simulator));
     CHECK(reads_in(simulator.panel(), "G METER", 30, 0, 170, 21, 2));
+
+    simulator.world().gnss().time_lost = true;
+    run_on(simulator, now_ms + lost_ms + 5, 3000);
+    CHECK(wears_no_tx(simulator));
+
+    now_ms = now_ms + lost_ms + 3010;
+    while (simulator.product().screen().page() != go::Page::Radar) now_ms = tap(simulator, now_ms);
+    REQUIRE(simulator.product().screen().page() == go::Page::Radar);
+    CHECK_FALSE(wears_no_tx(simulator));
+    CHECK(reads_in(simulator.panel(), "NO SIGNAL", 20, 120, 180, 160, 2));
+    CHECK_FALSE(reads_in(simulator.panel(), "NO FIX", 20, 110, 180, 175, 2));
 }
 
 TEST_CASE("no tx glass: NO TX stays on the G meter when a lost fix returns without PPS") {
@@ -309,13 +316,13 @@ TEST_CASE("no tx glass: NO TX stays on the G meter when a lost fix returns witho
     simulator.world().set_pps_locked(false);
     const uint32_t lost_dur_ms = timing::TransmitGate::kNoTxHoldMs + 6000;
     run_on(simulator, now_ms, lost_dur_ms);
-    REQUIRE(wears_no_tx(simulator, "FIX"));
+    REQUIRE(wears_no_tx(simulator));
 
     simulator.world().set_fix(true);
     run_on(simulator, now_ms + lost_dur_ms + 5, 3000);
     CHECK(simulator.product().state().transmit.unmet() == timing::NoTx::Pps);
     CHECK_FALSE(simulator.product().state().transmit.on_air());
-    CHECK(wears_no_tx(simulator, "PPS"));
+    CHECK(wears_no_tx(simulator));
 }
 
 TEST_CASE("no tx glass: nearby shows NO TX inside the GO row and keeps GO intact") {
@@ -330,5 +337,5 @@ TEST_CASE("no tx glass: nearby shows NO TX inside the GO row and keeps GO intact
     run_on(simulator, now_ms, timing::kPpsEdgeMaxAgeMs + timing::TransmitGate::kNoTxHoldMs + 3000);
     const int row_bottom = go::kNearbyUnitY + go::kNearbyLineHeight;
     CHECK(reads_at(simulator.panel(), go::kNearbyIdX, go::kNearbyUnitY, "GO", go::kNearbyScale));
-    CHECK(reads_in(simulator.panel(), "NO TX PPS", 80, 0, go::kGlassWidth, row_bottom, 1, false));
+    CHECK(reads_in(simulator.panel(), "NO TX", 80, 0, go::kGlassWidth, row_bottom, 1, false));
 }

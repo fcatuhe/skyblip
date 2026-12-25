@@ -111,7 +111,7 @@ TEST_CASE("scenario: the committed files replay with their expectations met") {
     }
 }
 
-TEST_CASE("scenario: a PPS lost shows NO TX PPS through its holdover until the edge comes back") {
+TEST_CASE("scenario: a PPS lost holds NO TX through its holdover until the edge comes back") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
     REQUIRE(simulator.load_file("scenarios/pps_loss.json"));

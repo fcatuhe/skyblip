@@ -4,6 +4,7 @@
 #include "core/model/aircraft.h"
 #include "doctest/doctest.h"
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pages/no_tx.h"
 #include "test/support/nearby_glass.h"
 #include "test/support/paired_flight.h"
 #include "test/support/radar_rig.h"
@@ -14,15 +15,38 @@ TEST_CASE("bravo position: a Go without a fix lists traffic around its Bravo's, 
     PairedFlight flight;
     flight.run_until(10000);
     flight.simulator.world().set_fix(false);
-    flight.run_until(16000);
+    flight.run_until(26000);
     REQUIRE_FALSE(flight.go().own.fix_valid);
     REQUIRE(flight.go().bravo == comms::BravoState::Live);
     CHECK(flight.reads("BRAVO GPS"));
+    CHECK_FALSE(reads_at(flight.glass(), go::kNoTxPad, 2, "NO", 2, false));
 
     flight.simulator.world().tap_pad();
-    flight.run_until(18000);
+    flight.run_until(28000);
     REQUIRE(flight.simulator.product().screen().page() == go::Page::Nearby);
     CHECK(go::nearby_lists(flight.glass(), 'B', "300002"));
+}
+
+TEST_CASE("bravo position: a Go taxiing on its Bravo's fix drops N and rotates to Bravo's track") {
+    {
+        PairedFlight taxi;
+        taxi.simulator.world().set_speed_kt(8);
+        taxi.run_until(10000);
+        taxi.simulator.world().set_fix(false);
+        taxi.run_until(16000);
+        REQUIRE(taxi.reads("BRAVO GPS"));
+        CHECK_FALSE(reads_in(taxi.glass(), "N", 80, 0, 120, 40, 2));
+    }
+
+    {
+        PairedFlight parked;
+        parked.simulator.world().set_speed_kt(0);
+        parked.run_until(10000);
+        parked.simulator.world().set_fix(false);
+        parked.run_until(16000);
+        REQUIRE(parked.reads("BRAVO GPS"));
+        CHECK(reads_in(parked.glass(), "N", 80, 0, 120, 40, 2));
+    }
 }
 
 TEST_CASE("bravo position: Bravo's fix raises no alarm and puts nothing on air") {
@@ -55,7 +79,12 @@ TEST_CASE("bravo position: a Go whose Bravo has no fix either reads its own stag
     flight.simulator.world().set_fix(false);
     flight.run_until(16000);
     CHECK_FALSE(flight.reads("BRAVO GPS"));
-    CHECK(flight.reads("FINDS FIX"));
+    CHECK(reads_in(flight.glass(), "NO FIX", 40, 120, 160, 160, 2));
+    CHECK_FALSE(reads_in(flight.glass(), "NO FIX", 40, 140, 160, 170));
+    flight.simulator.world().gnss().time_lost = true;
+    flight.run_until(18000);
+    CHECK(reads_in(flight.glass(), "NO SIGNAL", 20, 120, 180, 160, 2));
+    CHECK_FALSE(reads_in(flight.glass(), "NO FIX", 20, 100, 180, 180));
 }
 
 TEST_CASE("bravo position: a Go that never had UTC shows no B, and blames nothing on its Bravo") {

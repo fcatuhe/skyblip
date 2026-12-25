@@ -22,7 +22,7 @@ updated_on: "2026-11-25"
   <p class="lede">Le Go utilise un récepteur Quectel L76K, le Bravo un Airoha AG3335. Tous deux envoient leurs données dans des messages au format NMEA, appelés phrases NMEA. Le Go et le Bravo utilisent le même analyseur pour les lire.</p>
 
   <h3 id="waiting">Trois messages vous guident pendant l&rsquo;attente.</h3>
-  <p class="lede"><span class="mono">NO FIX</span> ne dit pas si l&rsquo;antenne est sous le toit d&rsquo;un hangar, si le récepteur n&rsquo;envoie aucune donnée ou si le point arrivera dans vingt secondes. Le Go examine les phrases déjà reçues. Il affiche un message pour vous dire s&rsquo;il faut déplacer le boîtier, attendre ou le faire contrôler&nbsp;:</p>
+  <p class="lede">Savoir simplement qu&rsquo;il n&rsquo;y a pas de point ne dit pas si l&rsquo;antenne est sous le toit d&rsquo;un hangar, si le récepteur n&rsquo;envoie aucune donnée ou si le point arrivera dans vingt secondes. Le Go examine les phrases déjà reçues. Il affiche un message pour vous dire s&rsquo;il faut déplacer le boîtier, attendre ou le faire contrôler&nbsp;:</p>
 
   <div class="table-scroll">
     <table class="modules">
@@ -31,16 +31,16 @@ updated_on: "2026-11-25"
       </thead>
       <tbody>
         <tr><th>GPS OFF</th><td>aucune phrase récente du récepteur</td><td>faites contrôler le boîtier. Un ciel plus dégagé ne fera pas arriver les données du récepteur</td></tr>
-        <tr><th>MOVE OUT</th><td>des solutions arrivent sans date exploitable</td><td>déplacez le boîtier pour que l&rsquo;antenne ait une vue dégagée sur le ciel</td></tr>
-        <tr><th>FINDS FIX</th><td>une date exploitable a été décodée</td><td>laissez le boîtier en place. Le récepteur a lu le message de navigation d&rsquo;un satellite, mais la géométrie des satellites captés ne permet pas encore de calculer un point GPS</td></tr>
+        <tr><th>NO SIGNAL</th><td>des solutions arrivent sans date exploitable</td><td>déplacez le boîtier pour que l&rsquo;antenne ait une vue dégagée sur le ciel</td></tr>
+        <tr><th>NO FIX</th><td>une date exploitable a été décodée</td><td>laissez le boîtier en place. Le récepteur a lu le message de navigation d&rsquo;un satellite, mais la géométrie des satellites captés ne permet pas encore de calculer un point GPS</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p class="lede"><span class="mono">FINDS FIX</span> indique que patienter peut servir. Le récepteur a décodé la date dans le message de navigation des satellites. Il a donc progressé depuis l&rsquo;absence de signal exploitable. La page d&rsquo;état indique aussi le temps passé à l&rsquo;étape en cours, jusqu&rsquo;à 9:59. L&rsquo;anneau du radar et la liste NEARBY affichent seulement le message. Cela évite de redessiner une partie de l&rsquo;écran chaque seconde tant que le boîtier n&rsquo;a pas de point GPS.</p>
+  <p class="lede"><span class="mono">NO FIX</span> indique que patienter peut servir. Le récepteur a décodé la date dans le message de navigation des satellites. Il a donc progressé depuis l&rsquo;absence de signal exploitable. La page d&rsquo;état indique aussi le temps passé à l&rsquo;étape en cours, jusqu&rsquo;à 9:59. L&rsquo;anneau du radar et la liste NEARBY affichent seulement le message. Cela évite de redessiner une partie de l&rsquo;écran chaque seconde tant que le boîtier n&rsquo;a pas de point GPS.</p>
 
   <figure class="shot">
-    <%= screen_image_tag "no-fix.png", alt: "La page radar sans position : l'anneau vide affiche NO FIX et, en dessous, l'avancée du récepteur vers un point" %>
+    <%= screen_image_tag "no-fix.png", alt: "La page radar sans position : l'anneau vide affiche NO FIX" %>
     <figcaption>Pas encore de point, mais le récepteur a décodé une date</figcaption>
   </figure>
 
@@ -60,7 +60,7 @@ updated_on: "2026-11-25"
   </figure>
 
   <h3 id="pps">Le PPS marque le début de la seconde.</h3>
-  <p class="lede">Le récepteur GPS fournit une impulsion par seconde, appelée PPS. Chaque impulsion marque le début d&rsquo;une seconde UTC et sert de référence à chaque <%= link_to_page "timing", label: "fenêtre radio" %>. Si les impulsions cessent, le Go cesse d&rsquo;émettre 1,2&nbsp;s après la dernière impulsion, dès la première seconde sans impulsion. Les fenêtres radio continuent de se dérouler à partir de la dernière impulsion pendant 60&nbsp;s, uniquement pour recevoir. Si aucune impulsion ne revient, chaque page affiche <span class="mono">NO TX</span> au-dessus de <span class="mono">PPS</span> 11,2&nbsp;s après la dernière impulsion, soit 10&nbsp;s après l&rsquo;arrêt de l&rsquo;émission (<%= link_to_page "radar", label: "Quand le Go n&rsquo;émet pas", anchor: "no-tx" %>). Si une seule impulsion manque, l&rsquo;émission est suspendue pour cette seconde, sans faire apparaître NO TX au-dessus de PPS. L&rsquo;émission reprend au retour des impulsions, si les autres conditions sont réunies.</p>
+  <p class="lede">Le récepteur GPS fournit une impulsion par seconde, appelée PPS. Chaque impulsion marque le début d&rsquo;une seconde UTC et sert de référence à chaque <%= link_to_page "timing", label: "fenêtre radio" %>. Si les impulsions cessent, le Go cesse d&rsquo;émettre 1,2&nbsp;s après la dernière impulsion, dès la première seconde sans impulsion. Les fenêtres radio continuent de se dérouler à partir de la dernière impulsion pendant 60&nbsp;s, uniquement pour recevoir. Si aucune impulsion ne revient, chaque page affiche <span class="mono">NO TX</span> 11,2&nbsp;s après la dernière impulsion, soit 10&nbsp;s après l&rsquo;arrêt de l&rsquo;émission (<%= link_to_page "radar", label: "Quand le Go n&rsquo;émet pas", anchor: "no-tx" %>). Si une seule impulsion manque, l&rsquo;émission est suspendue pour cette seconde, sans faire apparaître NO TX. L&rsquo;émission reprend au retour des impulsions, si les autres conditions sont réunies.</p>
   <p class="lede">On ne sait pas encore si le L76K continue de produire ces impulsions sans point GPS. Sa documentation décrit l&rsquo;impulsion, mais ne précise pas si la perte du point l&rsquo;arrête. La puce permet les deux comportements, et le Go ne choisit pas ce réglage. Un essai au banc doit établir ce qui se passe lors d&rsquo;une perte du point.</p>
   <p class="lede">Si le récepteur GPS se tait, Go et Bravo continuent de compter la seconde UTC sur leur propre horloge à partir de la dernière seconde donnée par le récepteur, avec ou sans impulsions. Le trafic reçu garde son heure, et Bravo continue d&rsquo;envoyer son ADS-B à Go. Après 33 minutes, ce compte peut s&rsquo;écarter d&rsquo;une demi-seconde, alors l&rsquo;appareil abandonne son heure UTC jusqu&rsquo;à ce que le récepteur en donne une nouvelle.</p>
 </section>
@@ -116,7 +116,7 @@ updated_on: "2026-11-25"
 
   <ul class="points">
     <li>Le Go contrôle chaque point en plus de l&rsquo;indicateur de validité du récepteur</li>
-    <li>GPS OFF, MOVE OUT et FINDS FIX disent s&rsquo;il faut examiner l&rsquo;appareil, le déplacer ou attendre</li>
+    <li>GPS OFF, NO SIGNAL et NO FIX disent s&rsquo;il faut examiner l&rsquo;appareil, le déplacer ou attendre</li>
     <li>L&rsquo;émission commence après trois prédictions dont l&rsquo;écart avec le point reçu reste inférieur à 12&nbsp;m, avec une attente plafonnée à 20&nbsp;s après le premier point</li>
     <li>115200&nbsp;bauds font arriver le point avant la première émission possible</li>
     <li>Le Go déclare le décollage à 12&nbsp;m/s et l&rsquo;atterrissage sous 1&nbsp;m/s ou après 10&nbsp;s sous 8&nbsp;m/s</li>

@@ -78,8 +78,8 @@ TEST_CASE("acquisition: a receiver that stops talking goes silent, whatever it l
 
 TEST_CASE("acquisition: every rung has a word the row fits, and the fix has none") {
     CHECK(std::string(stage_name(Stage::Silent)) == "GPS OFF");
-    CHECK(std::string(stage_name(Stage::Blind)) == "MOVE OUT");
-    CHECK(std::string(stage_name(Stage::Solving)) == "FINDS FIX");
+    CHECK(std::string(stage_name(Stage::Blind)) == "NO SIGNAL");
+    CHECK(std::string(stage_name(Stage::Solving)) == "NO FIX");
     CHECK(std::string(stage_name(Stage::Fixed)).empty());
     for (uint8_t i = 0; i <= static_cast<uint8_t>(Stage::Fixed); i++)
         CHECK(std::string(stage_name(static_cast<Stage>(i))).size() <= 9);
