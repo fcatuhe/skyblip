@@ -105,7 +105,7 @@ class FakeStation {
       [UUID.smp]: { getCharacteristic: async uuid => (uuid === UUID.smpChr ? smpChr : null) },
     };
     const device = {
-      name: this.activated ? 'skyPost Deck 00012A' : 'activate 3F2A skyBlip',
+      name: this.activated ? 'skyPost Deck 00012A' : 'activate 3F2A skyPost',
       addEventListener: (type, fn) => type === 'gattserverdisconnected' && closeListeners.push(fn),
       gatt: {
         connected: false,

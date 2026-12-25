@@ -35,7 +35,7 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
         get briefing_skypost_station_path(slug: "post-00012a")
 
         assert_response :success
-        assert_select "h1", text: "skyPost 00012A"
+        assert_select "h1", text: "skyPost Deck 00012A"
         assert_select "dd", text: "00012A"
         assert_select "dd", text: "Activated"
         assert_select "dd", text: "0.9.0+4000"

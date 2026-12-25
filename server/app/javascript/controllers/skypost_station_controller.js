@@ -226,13 +226,13 @@ export default class extends Controller {
     } else if (state.phase === "installing") {
       text = say("words.restarting")
     } else if (this.localNotice) {
-      text = sayNotice(this.localNotice, "notices")
+      text = sayNotice(this.localNotice, "skypost.station.notices", "notices")
     } else if (state.notice) {
       const scopes = state.notice.during === "activate"
-        ? ["activation_notices", "notices"]
+        ? ["skypost.station.notices", "activation_notices", "notices"]
         : state.notice.during === "set"
-          ? ["set_notices", "notices"]
-          : ["notices"]
+          ? ["skypost.station.notices", "set_notices", "notices"]
+          : ["skypost.station.notices", "notices"]
       text = sayNotice(state.notice, ...scopes)
     }
     this.noticeTarget.hidden = !text

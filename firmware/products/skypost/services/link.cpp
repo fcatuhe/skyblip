@@ -7,11 +7,28 @@
 #include "core/dfu/update.h"
 #include "core/flight/state.h"
 #include "core/identity/activation.h"
+#include "core/util/format.h"
 #include "core/util/span.h"
 
 namespace skyblip::skypost {
 
 namespace {
+
+static_assert(sizeof("activate 3F2A skyPost") - 1 <= identity::kBluetoothNameBytes,
+              "the unactivated skyPost name fits");
+
+int format_bluetooth_name(char* out, int capacity, const char* product,
+                          const identity::Activation& activation) {
+    if (activation.activated()) return identity::bluetooth_name(out, capacity, product, activation);
+    char name[identity::kBluetoothNameBytes + 1];
+    int written = format_string(name, "activate ");
+    written += format_hex(name + written, activation.bluetooth_tag, 4);
+    written += format_string(name + written, " skyPost");
+    if (written >= capacity) written = capacity - 1;
+    std::memcpy(out, name, static_cast<size_t>(written));
+    out[written] = '\0';
+    return written;
+}
 
 constexpr uint64_t kStationSetKeys =
     (uint64_t{1} << link::kCommandKey) | (uint64_t{1} << link::set_key::kStationName) |
@@ -103,8 +120,8 @@ void LinkService::advertise(uint32_t now_ms) {
     advertise_asked_ = true;
     advertise_asked_ms_ = now_ms;
     char name[identity::kBluetoothNameBytes + 1]{};
-    (void)identity::bluetooth_name(name, static_cast<int>(sizeof(name)), kProductName,
-                                   activation_.unit().activation());
+    (void)format_bluetooth_name(name, static_cast<int>(sizeof(name)), kProductName,
+                                activation_.unit().activation());
     advertised_ = link_.advertise_as(name) == Status::Ok;
 }
 

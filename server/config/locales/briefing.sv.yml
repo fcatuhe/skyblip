@@ -542,6 +542,12 @@ sv:
         wrong_station: "Ansluten till %{connected}, inte %{expected}."
         activate_button: Aktivera station
         update_firmware: Uppdatera firmware (.bin)
+        notices:
+          not_skypost: Den här enheten har ingen skyPost-länktjänst. Det är inte en skyPost-station.
+          activated: Stationen är aktiverad. Radion är redo när Wi-Fi, flöde och PPS är igång.
+          out_of_range: Stationen nekade ett värde utanför tillåtet intervall. Inget ändrades.
+          wrong_product: Den här avbildningen är inte byggd för skyPost. Välj en skyPost-firmwarefil.
+          not_listed_usb: Syns inget i listan? Kontrollera USB-kabeln och att stationen kör skyPost-firmware.
         settings: Platsinställningar
         save: Tillämpa på stationen
         maintenance: Firmware och data

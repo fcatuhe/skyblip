@@ -1,4 +1,4 @@
-<% name = skypost_station_name(@slug) %>
+<% name = skypost_station_name(@slug, variant: @unit&.variant) %>
 <% content_for :title, name %>
 
 <%= link_to t("briefing.skypost.stations.back"), briefing_skypost_root_path, class: "unit-back" %>

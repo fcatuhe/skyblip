@@ -172,7 +172,7 @@ A station gets its own section of Briefing, apart from everything a pilot uses. 
 
 - **State.** It connects over Bluetooth or USB (`ports/link.h`) to read live identity, battery and firmware state. When the station is offline, it shows the last attested firmware version on skyblip.eu.
 - **Settings.** The Wi-Fi network and password (write-only), the station name, relay mode (with wide marked as a test) and feed source. Over USB changes apply immediately. Over Bluetooth the station asks for a button press (`CONFIRM` on its screen) within 30 seconds before saving to flash.
-- **Activation.** Runs the Ed25519 challenge-response over USB (no button press) or Bluetooth (button press required) to assign its `post-00xxxx` serial and update its BLE name to `skyPost Deck 00xxxx`.
+- **Activation.** Runs the Ed25519 challenge-response over USB (no button press) or Bluetooth (`activate XXXX skyPost`, button press required) to assign its `post-00xxxx` serial and update its BLE name to `skyPost Deck 00xxxx`.
 - **Updates.** Uploads a signed `.bin` image over Bluetooth SMP or USB SMP alongside autonomous Wi-Fi OTA, pausing Wi-Fi downloads while a local upload window is open.
 - **List and feed.** The date of its not-tracked list and the state of its OGN feed.
 

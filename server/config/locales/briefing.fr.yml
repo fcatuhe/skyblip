@@ -542,6 +542,12 @@ fr:
         wrong_station: "Connectée à %{connected}, pas à %{expected}."
         activate_button: "Activer la station"
         update_firmware: "Mettre à jour le firmware (.bin)"
+        notices:
+          not_skypost: "Cet appareil n\u2019a pas de service de liaison skyPost. Ce n\u2019est pas une station skyPost."
+          activated: "Station activée. Sa radio sera prête dès que le Wi-Fi, le flux et le PPS seront actifs."
+          out_of_range: "La station a refusé une valeur hors limites. Rien n\u2019a été modifié."
+          wrong_product: "Cette image n\u2019est pas conçue pour skyPost. Choisir un fichier firmware skyPost."
+          not_listed_usb: "Rien dans la liste ? Vérifier le câble USB et que la station exécute un firmware skyPost."
         settings: "Réglages du site"
         save: "Appliquer à la station"
         maintenance: "Firmware et données"

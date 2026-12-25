@@ -157,7 +157,7 @@ export class SkypostLink {
     if (!conn.hasConfig) {
       this.#leaving = true;
       conn.disconnect();
-      return this.#set({ phase: 'offline', transport: null, notice: { key: 'not_skyblip' } });
+      return this.#set({ phase: 'offline', transport: null, notice: { key: 'not_skypost' } });
     }
     this.#conn = conn;
     this.#handle = conn.device;
@@ -196,7 +196,7 @@ export class SkypostLink {
   async installFirmware(bytes, name) {
     if (!this.#conn || this.#state.phase !== 'ready') return false;
     if (!this.#state.hasSmp) {
-      this.#set({ notice: { key: 'not_skyblip', during: 'dfu' } });
+      this.#set({ notice: { key: 'not_skypost', during: 'dfu' } });
       return false;
     }
     const parsed = readImage(bytes);

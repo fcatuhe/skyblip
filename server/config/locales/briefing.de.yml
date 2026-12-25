@@ -542,6 +542,12 @@ de:
         wrong_station: "Verbunden mit %{connected}, nicht %{expected}."
         activate_button: Station aktivieren
         update_firmware: Firmware aktualisieren (.bin)
+        notices:
+          not_skypost: Dieses Gerät hat keinen skyPost-Verbindungsdienst. Es ist keine skyPost-Station.
+          activated: Station aktiviert. Der Sender ist bereit, sobald WLAN, Feed und PPS laufen.
+          out_of_range: Die Station hat einen Wert außerhalb des zulässigen Bereichs abgelehnt. Nichts wurde geändert.
+          wrong_product: Dieses Abbild ist nicht für skyPost gebaut. Wähle eine skyPost-Firmware-Datei.
+          not_listed_usb: Nichts aufgeführt? Prüfe das USB-Kabel und dass auf der Station skyPost-Firmware läuft.
         settings: Standorteinstellungen
         save: Auf Station anwenden
         maintenance: Firmware und Daten

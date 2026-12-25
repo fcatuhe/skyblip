@@ -71,7 +71,7 @@ void hold_cancel(TBeamRig& rig) {
 TEST_CASE("skypost link: advertises unactivated and activated Bluetooth names") {
     TBeamRig unactivated(std::nullopt);
     unactivated.boot();
-    CHECK(unactivated.link.advertised == "activate 3F2A skyBlip");
+    CHECK(unactivated.link.advertised == "activate 3F2A skyPost");
 
     TBeamRig activated(kStationSerial);
     activated.boot();
@@ -236,7 +236,7 @@ TEST_CASE("skypost link: USB activates without a button press and updates BLE na
     TBeamRig rig(std::nullopt);
     rig.bring_up();
     REQUIRE_FALSE(rig.product.activation().activated());
-    CHECK(rig.link.advertised == "activate 3F2A skyBlip");
+    CHECK(rig.link.advertised == "activate 3F2A skyPost");
 
     rig.link.raise_usb_link();
     rig.run_ms(50);
