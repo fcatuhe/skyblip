@@ -1,0 +1,160 @@
+---
+title: "Ett radioprotokoll, en trafikdatabas"
+nav_title: Ett protokoll, en databas
+slug: blog/ett-protokoll-en-databas
+description: "I luften delar sex 868 MHz-protokoll upp trafiken. På marken samlar SafeSky över 30 källor. Ett gemensamt skikt under frigör varje applikation ovanpå."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: protocol_layers
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 december 2026</p>
+  <h1>Ett protokoll i luften, en databas på marken</h1>
+  <p class="lede">Elektronisk synlighet är delad i två världar: direkt luft-till-luftradio och mark-till-luftnätverk. Båda lider av samma arkitekturfel. Varje enhet eller tjänst klistrar ihop sin applikation med ett eget oförenligt skikt under. Genom att ena det nedre skiktet, ett öppet radioprotokoll i luften och en öppen trafikdatabas på marken, kan varje produkt behålla sin egen specifika applikation ovanpå.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Luft-till-luft idag</h2>
+  <h3>Sex system på 868&nbsp;MHz, sex vertikala silos.</h3>
+  <p>På 1090&nbsp;MHz delar certifierat flyg redan en öppen standard, ADS-B, som vi beskriver i vår artikel om <%= link_to_page "blog/adsb-sil-and-layers", label: "Europas två trafikskikt" %>. På 868&nbsp;MHz-bandet för segelflyg, lätt allmänflyg, ultralätt och skärmflyg hände motsatsen. Varje gemenskap byggde sin egen vertikala silo där cockpitapplikation och radioprotokoll sitter ihop:</p>
+  <ul>
+    <li><strong>FLARM</strong> dominerar segelflyget och är utbrett i lätt flyg. Dess radioprotokoll på 868,2 och 868,4&nbsp;MHz är proprietärt och krypterat, kopplat till kollisionsvarning och fast avionik.</li>
+    <li><strong>FANET</strong> används av skärmflygare, hängglidare och paramotorer (SkyTraxx, Syride, XC Tracer med flera). Det använder ett LoRa-mesh för positioner, väder och termik mellan piloter.</li>
+    <li><strong>OGN Tracker</strong> växte fram kring Open Glider Network som en lätt öppen tracker med protokollet OGNTP.</li>
+    <li><strong>PilotAware</strong> är vanligt i brittiskt allmänflyg. Dess luft-till-luftprotokoll P3I ligger på 869,525&nbsp;MHz (O-bandet), där PilotAware FX nu även sänder långsam ADS-L vid sidan av ATOM-markstationer.</li>
+    <li><strong>SoftRF</strong> är öppen källkod för DIY-kort. Den stöder Legacy (FLARM-kompatibel), OGNTP, P3I, FANET och ADS-L, men ett kort med en radio kör ett protokoll åt gången, så piloten måste fortfarande välja vem hen hör.</li>
+    <li><strong>skyBlip</strong> kombinerar en fickradar med e-pappersskärm (Go, Go+ och Tango) och Bluetooth till navigeringsappar med ADS-L-sändning och mottagning av ADS-L samt FLARM.</li>
+  </ul>
+  <p>Eftersom varje applikation bär sitt eget radiospråk under sig missar luftfartyg i samma luftrum ofta varandra. En studie från brittiska CAA, citerad av EASA och EUROCONTROL i maj 2026, visade att med denna blandning ligger den genomsnittliga chansen att både upptäcka och upptäckas under 50&nbsp;%.</p>
+  <%= render "shared/protocol_layers" %>
+</section>
+
+<section>
+  <h2 class="kicker">Luft-till-luft som mål</h2>
+  <h3>Ena radioprotokollet under, behåll varje applikation specifik ovanpå.</h3>
+  <p>Att gå mot ett enda öppet protokoll på 868&nbsp;MHz, <strong>ADS-L 4 SRD-860</strong> mot Issue&nbsp;3, gör inte alla lådor i cockpit likadana. När de två skikten skiljs åt behåller varje tillverkare det som ger värde:</p>
+  <ul>
+    <li><strong>FLARM</strong> behåller sina kollisionsalgoritmer, hinderdatabaser och certifierade eller fast monterade avionik.</li>
+    <li><strong>FANET</strong> behåller sina variometrar, termikhjälpmedel och ergonomi för fritt flyg.</li>
+    <li><strong>OGN Tracker</strong> behåller sin strömsnåla öppna tracker.</li>
+    <li><strong>PilotAware</strong> behåller sitt brittiska GA-ekosystem, väderlager och markreläer.</li>
+    <li><strong>SoftRF</strong> behåller sin modulära DIY-gemenskap.</li>
+    <li><strong>skyBlip</strong> behåller sin fickradar med e-papper, heldagsbatteri, webbläsarinställning i Briefing och parningsfri BLE till EFB-appar.</li>
+  </ul>
+  <p>Under dem ersätter en öppen luft-till-luftstandard murarna mellan silos. När Issue&nbsp;3 väntas samordna tider och synkronisering på M-bandet kan enradioenheter från alla tillverkare höra varandra direkt på under en halv sekund, utan mobilnät. Våra artiklar om <%= link_to_page "blog/adsl-interoperability", label: "ADS-L mot Issue 3" %> och <%= link_to_page "blog/adsl-bands", label: "vem som hör vem på 868 MHz" %> går igenom radiodetaljerna.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Mark-till-luft idag</h2>
+  <h3>På marken spelar databasen protokollets roll.</h3>
+  <p>Mark-till-lufttrafik går inte direkt mellan luftfartyg. Markmottagare, telefoner i luften och U-space-servrar skickar positioner över internet till databaser som sedan skickar dem vidare till cockpitappar, webbradar och upplänkar via radio. I den världen är den gemensamma grunden ingen radiovåg utan <strong>trafikdatabasen</strong>.</p>
+  <p>SafeSky visar dagens splittring tydligare än någon annan, just för att teamet gjort jobbet att sy ihop delarna. För att ge piloter en samlad bild av luftrummet listar SafeSkys Pilot Playbook och webbplats <strong>över 30 trafik­källor, protokoll och partnerintegrationer</strong> som matar servrarna:</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Grupp</th>
+          <th scope="col">Källor dokumenterade av SafeSky (30+)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Radio- och spårningsprotokoll</th>
+          <td>ADS-B, Mode&nbsp;S (MLAT), ADS-L och ADS-L for Mobile, FLARM, FANET, OGN Tracker, PilotAware, Microtrack, Flying Neurons, Asterix, Flymaster, InReach, Spot, Spider, Navigate, XC-Guide, SafeSky.</td>
+        </tr>
+        <tr>
+          <th scope="row">Markstationsnätverk</th>
+          <td>Open Glider Network (OGN), adsb.fi, Avionix Aero-Network (openAir multitrack) och lokala flygfältsmottagare.</td>
+        </tr>
+        <tr>
+          <th scope="row">SafeSky-appen och uppkopplad hårdvara</th>
+          <td>SafeSky App och SafeSky Pro (över 100&nbsp;000 piloter) samt &rdquo;flygande stationer&rdquo; via SkyEcho&nbsp;2, PowerFLARM Fusion, PilotAware, Levil BOM, Aero Tracker, SkyRecon, FlyData.io FRD, Helios Avionics och GDL90-enheter.</td>
+        </tr>
+        <tr>
+          <th scope="row">Navigeringsappar (EFB)</th>
+          <td>EasyVFR, Air Navigation Pro och SwissNavX.</td>
+        </tr>
+        <tr>
+          <th scope="row">Instrument och appar för skärmflyg</th>
+          <td>SkyTraxx, Syride, Flymaster, Air3, XCTrack, Gaggle, eVario, theFlightVario, WingIt, AirSports.no, CloudDash, Volandoo.</td>
+        </tr>
+        <tr>
+          <th scope="row">Drönare, U-space och räddningstjänst</th>
+          <td>SafeSky Inside och UAV API, Dronetag, DroneSense, Aviant, SkeyDrone, SAFIR-Ready, Naviation, HemsWX, CavokUAS, DroneMatrix, Romvesen, UAS Norway, Helicus, Medical Drones, AirDodge, Norwegian Police Air Support Unit samt HEMS-partner som ADAC Luftrettung, Rega, Air Glaciers, Sjöfartsverket och Sécurité Civile.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Den katalogen är en imponerande integrationsinsats och samtidigt det tydligaste tecknet på ett saknat gemensamt skikt. SafeSky måste underhålla dussintals bilaterala kopplingar, ta bort dubbletter, räkna om höjder till en gemensam referens och jämka olika integritetsregler. Samtidigt driver OGN en öppen gemenskapsdatabas under ODbL, adsb.fi delar ofiltrerade 1090&nbsp;MHz-flöden och SafeSky delar tillbaka sina appanvändares positioner till OGN, medan många källor för fritt flyg, EFB och drönare sitter fast i bilaterala avtal. Varje ny app eller markstation måste antingen förhandla fram samma 30+ kopplingar från grunden eller förlita sig på en enda privat aktör.</p>
+  <%= render "shared/database_layers" %>
+</section>
+
+<section>
+  <h2 class="kicker">Mark-till-luft som mål</h2>
+  <h3>En gemensam öppen databas under, specialiserade applikationer ovanpå.</h3>
+  <p>Tillämpar man samma skiktindelning på marken blir lapptäcket en gemensam öppen realtidsbas. Markstationer (OGN, adsb.fi, Avionix, PilotAware ATOM, FASST-CH-stationer, <%= link_to_page "blog/ground-to-air", label: "skyPost" %>), mobilappar via öppna standarder som EASAs ADS-L for Mobile och U-space-operatörer matar databasen en gång. Varje luftfartyg bär ett unikt ID (sin ICAO-adress när den finns), en höjdreferens och en enhetlig sekretessregel.</p>
+  <p>Ovanpå den öppna databasen förblir varje applikation självständig och fokuserar på sin styrka:</p>
+  <ul>
+    <li><strong>SafeSky</strong> fokuserar på sin mobilradar, SmartRadar-varningar, väder- och AIP-lager, GDL90-brygga och Pro/HEMS-tjänster.</li>
+    <li><strong>Navigeringsappar</strong> (SkyDemon, SDVFR Next, EasyVFR, Air Navigation Pro med flera) ritar livetraffik direkt på sina kartor utan egna insamlingssystem.</li>
+    <li><strong>Skärmflygappar och varios</strong> (XCTrack, Gaggle, Syride, Flymaster, SkyTraxx) fokuserar på variometer, termik, luftrum och tävling.</li>
+    <li><strong>Segelflyg- och webbradar</strong> (OGN-kartor, klubbskärmar, eftersökning och räddning) förblir lätta och öppna.</li>
+    <li><strong>Drönar- och U-space-plattformar</strong> utbyter positioner och färdplaner med bemannat flyg via ett enda standardgränssnitt.</li>
+    <li><strong>Mark-till-luft-upplänkar</strong> (PilotAware ATOM, schweiziska FOCA FASST-CH-stationer, skyPost) hämtar lokal trafik från den gemensamma databasen och sänder upp den via ADS-L-upplänken till cockpitar utan telefon.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Två världar, ett mönster</h2>
+  <h3>Håll säkerhetsgrunden öppen och delad, konkurrera på applikationen.</h3>
+  <p>Luft-till-luftradio och mark-till-luftnätverk löser olika problem. Direkt radio svarar på under en halv sekund och fungerar utan mobiltäckning. Marknätverk når över berg, kopplar in telefoner utan radiohårdvara och knyter samman drönare och räddningsflyg. Piloter vinner mest när båda samverkar.</p>
+  <p>I båda världarna kommer splittringen av att låsa in den gemensamma säkerhetsgrunden i enskilda produkter. Ena protokollet i luften med ADS-L och ena trafikdatabasen på marken som en öppen bas. Varje tillverkare och utvecklare behåller full frihet i applikationsskiktet och varje pilot får en mer komplett bild av himlen. Det är tanken bakom vårt <%= link_to_page "about", label: "skriftliga löfte", anchor: "pledge" %>.</p>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA och EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case</a>, maj 2026.
+      <span class="support">Upptäcktssannolikhet under 50&nbsp;% enligt brittiska CAA (bilaga&nbsp;C) och unik identifiering per luftfartyg över alla kanaler (avsnitt&nbsp;9).</span>
+    </li>
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> och <a href="https://www.easa.europa.eu/en/the-agency/faqs/automatic-dependent-surveillance-light-ads-l">ADS-L FAQ</a>, läst 25 december 2026.
+      <span class="support">Öppen SRD-860-specifikation för luft-till-luft, mark-till-luft-upplänk och nätverksvägen ADS-L for Mobile.</span>
+    </li>
+    <li>
+      <strong>FOCA / BAZL (Schweiz)</strong> &middot; <a href="https://www.bazl.admin.ch/en/technology-recommendation">FASST-CH teknikrekommendation</a> och <a href="https://www.bazl.admin.ch/en/fasst-ground-stations-en">markstationer</a>, läst 25 december 2026.
+      <span class="support">Övergång till öppna standarder (ADS-B och ADS-L) och markstationer som delar trafik med OGN, PilotAware, SafeSky och andra nätverk.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/what-will-you-see">What will you see?</a>, <a href="https://www.safesky.app/application">App</a>, <a href="https://www.safesky.app/3rdparty">Third-party integrations</a>, <a href="https://www.safesky.app/ground-station">Ground station</a> och <a href="https://www.safesky.app/drone">Drone integration</a>, läst 25 december 2026.
+      <span class="support">Förteckningen över 30+ trafikkällor, partnernätverk (OGN, adsb.fi, Avionix Aero-Network), skärmflyg- och EFB-integrationer, drönar-/HEMS-flöden, dubblettborttagning och höjdkalibrering.</span>
+    </li>
+    <li>
+      <strong>Open Glider Network</strong> &middot; <a href="https://www.glidernet.org/">glidernet.org</a> och <a href="https://www.glidernet.org/ogn-data-usage/">OGN-dataregler</a>, läst 25 december 2026.
+      <span class="support">Gemenskapsdrivet mottagarnätverk och öppen trafikdatamodell under ODbL.</span>
+    </li>
+    <li>
+      <strong>PilotAware</strong> &middot; <a href="https://www.pilotaware.com/fx">PilotAware FX</a> och <a href="https://www.pilotaware.com/post/ads-l-4-srd860-issue-2-and-the-future-of-european-electronic-conspicuity">ADS-L 4 SRD860 Issue&nbsp;2 and the future of European electronic conspicuity</a>, 18 april 2026.
+      <span class="support">P3I och långsam ADS-L på 869,525&nbsp;MHz samt upplänkar från ATOM-markstationer.</span>
+    </li>
+    <li>
+      <strong>SoftRF</strong> &middot; <a href="https://github.com/lyusupov/SoftRF">github.com/lyusupov/SoftRF</a>, läst 25 december 2026.
+      <span class="support">Öppen firmware för flera kort med valbara protokoll Legacy, OGNTP, P3I, FANET och ADS-L.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/adsl-interoperability", label: "Alla hör alla" %>, <%= link_to_page "blog/ground-to-air", label: "Mark-till-luft" %>, <%= link_to_page "blog/adsl-bands", label: "ADS-L enkelt förklarat" %> och <%= link_to_page "about", label: "löfte", anchor: "pledge" %>.
+      <span class="support">Målen för Issue&nbsp;3, 868&nbsp;MHz-bandplanen, skyPost-markstationer och öppet säkerhetslöfte.</span>
+    </li>
+  </ul>
+</section>

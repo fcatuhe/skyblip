@@ -1,0 +1,138 @@
+---
+title: "Radio air-air : où le trafic direct faillit"
+nav_title: Pannes air-air
+slug: blog/pannes-radio-air-air
+description: "Masquage d'antenne, relief, protocoles incompatibles et canaux 868 MHz chargés : toutes les couches où la radio directe air-air peut céder."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: air_to_air_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 décembre 2026</p>
+  <h1>Radio air-air&nbsp;: où le trafic direct faillit</h1>
+  <p class="lede">La radio directe air-air ramène la détection du trafic à deux boîtiers et à l&rsquo;air qui les sépare, avec des positions sous la seconde sans réseau mobile ni serveur. Ses pannes sont physiques et linguistiques&nbsp;: les cellules bloquent les ondes, les crêtes coupent la vue directe et les systèmes incompatibles se croisent en silence. Cette fiche détaille la couche air-air de notre <%= link_to_page "blog/failure-modes-air-and-ground", label: "synthèse air-air contre sol-air" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Quatre façons de devenir aveugle</h2>
+  <h3>Une chaîne courte cède sur la physique, le spectre et les frontières de protocoles.</h3>
+  <p>La spécification EASA ADS-L 4 SRD-860 Issue&nbsp;2 (clause G.1.16) impose qu&rsquo;une position émise ait moins de 500&nbsp;ms au départ de l&rsquo;antenne, la réception et l&rsquo;affichage n&rsquo;ajoutant qu&rsquo;une courte fraction de seconde. Rien au sol n&rsquo;a besoin de courant ni d&rsquo;internet. Quand la radio directe manque un aéronef, l&rsquo;un de ces quatre mécanismes est presque toujours en cause&nbsp;:</p>
+  <%= render "shared/air_to_air_failures" %>
+  <ul>
+    <li><strong>Masquage d&rsquo;antenne.</strong> Verrières en carbone, fuselages métalliques, moteurs et occupants absorbent les ondes dans certains secteurs, et une antenne verticale présente un creux juste au-dessus et au-dessous. Un fabricant d&rsquo;avionique rapporte qu&rsquo;une antenne masquée peut réduire la portée de 10&nbsp;km à 2&nbsp;km alors que l&rsquo;affichage paraît parfaitement normal.</li>
+    <li><strong>Relief et limite de portée.</strong> La radio directe travaille en portée optique. Une crête bloque totalement le signal jusqu&rsquo;au franchissement. En air libre à distance de collision, deux aéronefs qui se rapprochent sont presque toujours en vue directe, mais derrière un relief le préavis arrive tard.</li>
+    <li><strong>Systèmes séparés et cibles filtrées.</strong> La panne air-air la plus fréquente n&rsquo;est pas une panne matérielle&nbsp;: FLARM, ADS-L, FANET, ADS-B 1090ES et Mode&nbsp;S sans GPS ne s&rsquo;entendent pas tant qu&rsquo;un récepteur ne fait pas le pont. Même sur 1090&nbsp;MHz, l&rsquo;avionique certifiée et le contrôle aérien écartent les cibles <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0" %> non certifiées. Un micrologiciel ancien échoue tout aussi silencieusement.</li>
+    <li><strong>Canal chargé et bruit local.</strong> Sur la bande&nbsp;M européenne à 868&nbsp;MHz, la norme ETSI EN&nbsp;300&nbsp;220-2 limite les émetteurs à 25&nbsp;mW p.a.r. avec un rapport cyclique &le;1&nbsp;% ou un accès courtois au spectre (écoute avant émission, LBT). Dans une pompe chargée ou sur un rassemblement, des paquets se percutent ou attendent un canal libre, comme le détaille notre article sur <%= link_to_page "blog/868-mhz-power-and-crowding", label: "la puissance et l'encombrement sur 868 MHz" %>. Sur 1090&nbsp;MHz, la densité provoque du brouillage mutuel. La répétition chaque seconde répare vite une perte aléatoire, mais un chargeur USB parasité ou un émetteur voisin désensibilise durablement le récepteur.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Modes de défaillance par couche</h2>
+  <h3>Presque toute panne air-air reste silencieuse sur l&rsquo;écran qui reçoit.</h3>
+  <p>Les chiffres sourcés portent la marque <strong>[C]</strong> et renvoient aux Sources. Les niveaux de fréquence relèvent du jugement d&rsquo;ingénierie&nbsp;: <strong>courant</strong> (la plupart des vols), <strong>fréquent</strong> (lieu, hauteur ou assiette), <strong>occasionnel</strong> (pic de charge ou panne) et <strong>rare</strong> (structurel).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Couche et mode de défaillance</th>
+          <th scope="col">Mécanisme</th>
+          <th scope="col">Fréquence</th>
+          <th scope="col">Ce que vous voyez</th>
+          <th scope="col">Portée</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Système ou bande incompatible</th>
+          <td>Fréquence, protocole ou chiffrement différent, ou cible SIL=0 ignorée</td>
+          <td>Courant en trafic mixte</td>
+          <td>Silencieux et permanent</td>
+          <td>Flottes entières</td>
+        </tr>
+        <tr>
+          <th scope="row">Masquage d&rsquo;antenne</th>
+          <td>Carbone, métal, moteur ou corps bloque un secteur&nbsp;; 10&nbsp;km tombent à 2&nbsp;km <strong>[C]</strong></td>
+          <td>Fréquent</td>
+          <td>Silencieux</td>
+          <td>Un aéronef, selon le secteur</td>
+        </tr>
+        <tr>
+          <th scope="row">Relief ou hors portée</th>
+          <td>Une crête coupe la vue directe ou la distance dépasse le bilan de liaison</td>
+          <td>Fréquent en montagne&nbsp;; courant au loin</td>
+          <td>Silencieux jusqu&rsquo;au dernier moment</td>
+          <td>Une paire</td>
+        </tr>
+        <tr>
+          <th scope="row">Collisions et écoute avant émission</th>
+          <td>Paquets superposés en rassemblement ou report LBT&nbsp;; bande&nbsp;M 25&nbsp;mW, &le;1&nbsp;% ou LBT <strong>[C]</strong></td>
+          <td>Occasionnel&nbsp;; plus élevé en pompe chargée</td>
+          <td>Silencieux sur un cycle, souvent rattrapé au suivant</td>
+          <td>Local, partagé</td>
+        </tr>
+        <tr>
+          <th scope="row">Bruit RF cabine ou local</th>
+          <td>Émetteur proche, feu anticollision ou convertisseur DC désensibilise le récepteur</td>
+          <td>Occasionnel</td>
+          <td>Silencieux</td>
+          <td>Un aéronef ou local</td>
+        </tr>
+        <tr>
+          <th scope="row">Micrologiciel ancien ou panne radio</th>
+          <td>Dérive de protocole, canal manqué, mauvaise fusion ou panne matérielle TX/PA</td>
+          <td>Occasionnel à rare</td>
+          <td>Boîtier mort visible&nbsp;; perte partielle ou panne TX silencieuse</td>
+          <td>Un aéronef ou un modèle</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Voir le tableau complet des parades dans notre <%= link_to_page "blog/failure-modes-air-and-ground", label: "synthèse air-air contre sol-air", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Parades</h2>
+  <h3>Un bon montage, une réception multiprotocole et un chemin réseau en parallèle.</h3>
+  <ul>
+    <li><strong>Franchir les silos.</strong> Emportez un récepteur capable d&rsquo;écouter plusieurs standards. skyBlip Go émet en ADS-L et reçoit ADS-L et FLARM sur 868,2 et 868,4&nbsp;MHz&nbsp;; associé au Bravo (Tango), il ajoute l&rsquo;ADS-B 1090&nbsp;MHz (SIL=3 et SIL=0) et les bandes d&rsquo;altitude Mode&nbsp;S.</li>
+    <li><strong>Respecter le canal partagé.</strong> Tirage aléatoire chaque seconde, écoute LBT de 200&nbsp;&mu;s, alternance de canaux et rapport cyclique borné par le micrologiciel (~0,6&nbsp;% en vol sur Go) gardent les collisions brèves et rares (<%= link_to_page "radio", label: "guide radio" %>).</li>
+    <li><strong>Soigner l&rsquo;antenne et vérifier la portée.</strong> Éloignez les antennes du carbone, des cadres métalliques et des convertisseurs parasités, puis contrôlez de temps en temps la portée réelle dans les journaux de réception au sol.</li>
+    <li><strong>Couvrir relief et silos en parallèle.</strong> La radio directe ne traverse pas une montagne et ne décode pas un protocole fermé. L&rsquo;associer à une <%= link_to_page "blog/failure-modes-mobile-network", label: "application sur réseau mobile" %> ou à un <%= link_to_page "blog/failure-modes-radio-relay", label: "relais radio au sol" %> comble ces angles morts sans renoncer au trafic local sous la seconde.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (décision ED 2022/024/R, 1<sup>er</sup> décembre 2025), G.1.16.
+      <span class="support">Âge maximal de 500&nbsp;ms à l&rsquo;émission.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, mars 2025, tableau&nbsp;4.
+      <span class="support">Limites de la bande&nbsp;M (868,0 à 868,6&nbsp;MHz)&nbsp;: 25&nbsp;mW p.a.r. et rapport cyclique &le;1&nbsp;% ou accès courtois au spectre.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Témoignage fabricant sur le masquage d&rsquo;antenne réduisant la portée de 10&nbsp;km à 2&nbsp;km alors que l&rsquo;affichage paraît normal.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Pannes de trafic : air-air contre sol-air" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz et encombrement" %> et <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 et SIL=3" %>.
+      <span class="support">Synthèse principale des modes de défaillance, règles 868&nbsp;MHz et deux couches de trafic en Europe.</span>
+    </li>
+  </ul>
+</section>

@@ -1,0 +1,55 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<% left = compact ? 72 : 88 %>
+<% scale = compact ? 1.66 : 2.6 %>
+<% pitch = compact ? 40 : 56 %>
+<% bar_height = compact ? 14 : 18 %>
+<% first_bar_y = compact ? 20 : 54 %>
+<% branch = compact ? 5 : 7 %>
+<% link_height = compact ? 8 : 10 %>
+<% rows = [
+  { key: :one_link, percent: 80, paths: [ 1 ], bar_class: "diagram-window" },
+  { key: :two_links, percent: 64, paths: [ 2 ], bar_class: "diagram-window" },
+  { key: :both_paths, percent: 92.8, paths: [ 1, 2 ], bar_class: "diagram-combined" }
+] %>
+<figure id="parallel-paths" class="diagram <%= "diagram--compact" if compact %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "400 240" %>" role="img" aria-labelledby="parallel-paths-title parallel-paths-description">
+    <title id="parallel-paths-title"><%= t "parallel_paths.title" %></title>
+    <desc id="parallel-paths-description"><%= t "parallel_paths.description" %></desc>
+
+    <% unless compact %>
+      <text class="diagram-label" x="200" y="16"><%= t "parallel_paths.assumption" %></text>
+    <% end %>
+
+    <% rows.each_with_index do |row, index| %>
+      <% y = first_bar_y + pitch * index %>
+      <% middle = y + bar_height / 2 %>
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="4" y="<%= y - (compact ? 7 : 8) %>"><%= t "parallel_paths.#{row[:key]}#{"_short" if compact}" %></text>
+
+      <% if row[:paths].many? %>
+        <path class="diagram-change" fill="none" d="M14,<%= middle - branch %> H4 V<%= middle + branch %> H14 M50,<%= middle - branch %> H60 V<%= middle + branch %> H50"/>
+      <% end %>
+      <% row[:paths].each_with_index do |links, path_index| %>
+        <% path_y = row[:paths].many? ? middle - branch + 2 * branch * path_index : middle %>
+        <line class="diagram-change" x1="4" y1="<%= path_y %>" x2="60" y2="<%= path_y %>"/>
+        <% (links == 1 ? [ 24 ] : [ 12, 36 ]).each do |link_x| %>
+          <rect class="diagram-device" x="<%= link_x %>" y="<%= path_y - link_height / 2 %>" width="16" height="<%= link_height %>" rx="2"/>
+        <% end %>
+      <% end %>
+
+      <rect class="diagram-track" x="<%= left %>" y="<%= y %>" width="<%= (100 * scale).round %>" height="<%= bar_height %>" rx="<%= compact ? 2 : 3 %>"/>
+      <%= tag.rect class: row[:bar_class], x: left, y:, width: (row[:percent] * scale).round(1), height: bar_height, rx: compact ? 2 : 3 %>
+      <text class="diagram-note diagram-note--start diagram-note--strong" x="<%= (left + 100 * scale + 7).round %>" y="<%= middle + 4 %>"><%= t "parallel_paths.#{row[:key]}_value" %></text>
+    <% end %>
+
+    <% if compact %>
+      <text class="diagram-note" x="140" y="134"><%= t "parallel_paths.assumption_short" %></text>
+    <% else %>
+      <line class="diagram-axis" x1="<%= left %>" y1="194" x2="<%= left + 100 * scale %>" y2="194"/>
+      <% [ 0, 50, 100 ].each do |percent| %>
+        <line class="diagram-axis" x1="<%= left + percent * scale %>" y1="194" x2="<%= left + percent * scale %>" y2="199"/>
+        <text class="diagram-note" x="<%= left + percent * scale %>" y="212"><%= t "parallel_paths.axis_#{percent}" %></text>
+      <% end %>
+      <text class="diagram-note" x="200" y="233"><%= t "parallel_paths.caveat" %></text>
+    <% end %>
+  </svg>
+</figure>

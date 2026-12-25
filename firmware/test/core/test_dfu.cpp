@@ -7,6 +7,8 @@
 #include "core/dfu/smp_policy.h"
 #include "core/dfu/update.h"
 #include "doctest/doctest.h"
+#include "protocols/common/little_endian.h"
+#include "test/support/dfu_tlv.h"
 
 using namespace skyblip;
 using namespace skyblip::dfu;
@@ -169,36 +171,14 @@ TEST_CASE("dfu: a version reads back from the text format_version writes, and no
 namespace {
 std::vector<uint8_t> header_of(ports::ImageVersion version) {
     std::vector<uint8_t> header(kImageHeaderBytes, 0);
-    const uint8_t magic[] = {0x3d, 0xb8, 0xf3, 0x96};
-    std::memcpy(header.data(), magic, sizeof(magic));
-    header[8] = 0x00;
-    header[9] = 0x02;
-    header[12] = 0xd0;
-    header[13] = 0x6d;
-    header[14] = 0x07;
+    wire::put_uint32(header.data(), 0x96f3b83d);
+    wire::put_uint16(header.data() + 8, 0x0200);
+    wire::put_uint32(header.data() + 12, 0x076dd0);
     header[20] = version.major;
     header[21] = version.minor;
-    header[22] = static_cast<uint8_t>(version.revision);
-    header[23] = static_cast<uint8_t>(version.revision >> 8);
-    for (int i = 0; i < 4; i++) header[24 + i] = static_cast<uint8_t>(version.build >> (8 * i));
+    wire::put_uint16(header.data() + 22, version.revision);
+    wire::put_uint32(header.data() + 24, version.build);
     return header;
-}
-
-void put_tlv(std::vector<uint8_t>& out, uint16_t type, uint8_t fill, uint16_t value_bytes) {
-    out.push_back(static_cast<uint8_t>(type));
-    out.push_back(static_cast<uint8_t>(type >> 8));
-    out.push_back(static_cast<uint8_t>(value_bytes));
-    out.push_back(static_cast<uint8_t>(value_bytes >> 8));
-    out.insert(out.end(), value_bytes, fill);
-}
-
-std::vector<uint8_t> tlv_area(uint16_t magic, const std::vector<uint8_t>& entries) {
-    std::vector<uint8_t> area = {static_cast<uint8_t>(magic), static_cast<uint8_t>(magic >> 8)};
-    const size_t total = entries.size() + 4;
-    area.push_back(static_cast<uint8_t>(total));
-    area.push_back(static_cast<uint8_t>(total >> 8));
-    area.insert(area.end(), entries.begin(), entries.end());
-    return area;
 }
 
 std::vector<uint8_t> signed_tlvs(uint8_t key_byte) {

@@ -1,0 +1,147 @@
+---
+title: "Verkehrs-Apps im Flug: warum 4G/5G ausfällt"
+nav_title: Mobilfunk-Ausfälle
+slug: blog/ausfallarten-mobilfunk-verkehr
+description: "Abwärts geneigte Masten, Nebenkeulen ab 300 m, Funklöcher, Telefonlimits und Wochenend-Serverlast: wie Mobilfunk-Verkehrsapps im Flug ausfallen."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: mobile_network_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25. Dezember 2026</p>
+  <h1>Verkehrs-Apps im Flug: warum 4G/5G ausfällt</h1>
+  <p class="lede">Eine Mobilfunk-Verkehrsapp schließt die größte Lücke des Direktfunks, weil Server dutzende inkompatible Quellen zusammenführen und über Berge hinwegsehen. Dafür läuft der Verkehr über ein Telefon, zwei Mobilfunkstrecken, Netzbetreiber, Internet und zentrale Server. Dieser Beitrag vertieft den Mobilfunk-Teil unserer <%= link_to_page "blog/failure-modes-air-and-ground", label: "Synthese Luft-Luft gegen Boden-Luft" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Ein Bodennetz aus der Luft genutzt</h2>
+  <h3>Mobilfunkmasten zielen auf Straßen, und Server fallen für alle zugleich aus.</h3>
+  <p>Mobilfunknetze sind für Nutzer am Boden gebaut. Antennen an 4G- und 5G-Masten neigen sich nach unten zu Straßen und Gebäuden und lassen Täler, Gebirge und Wasserflächen in Funklöchern. In der Höhe fliegt das Luftfahrzeug durch schwache Nebenkeulen und Reflexionen, sieht aber viele Masten gleichzeitig, was Gleichkanalstörungen und abgebrochene Zellwechsel (<em>Handover</em>) auslöst, weil aus der Luft sichtbare Zellen oft nicht als Nachbarn eingetragen sind. Die EASA-Studie zum Kollisionsrisiko in der allgemeinen Luftfahrt vom Juni 2024 (D-3.1, Abschnitt&nbsp;3.4) stellt fest, dass ab 300&nbsp;m über Grund und über 200&nbsp;km/h keine stabile und zuverlässige Verbindung zugesichert ist.</p>
+  <%= render "shared/mobile_network_failures" %>
+  <ul>
+    <li><strong>Das Telefon selbst.</strong> Moderne Betriebssysteme drosseln Hintergrund-Apps zum Stromsparen. EASA D-3.1 vermerkt, dass manche Telefone Hintergrunddaten ganz verbieten. Auf der Cockpit-Blende im Sommer treiben Sonne, helles Display und Laden Telefone in thermische Abschaltung, oft bei vielen Piloten am selben heißen Nachmittag.</li>
+    <li><strong>Zwei Mobilfunkstrecken in Reihe.</strong> Nutzen beide Luftfahrzeuge eine Mobilfunk-App, müssen fremder Uplink und eigener Downlink zugleich klappen. Eine große Verkehrsapp nennt rund 80&nbsp;% Übertragungserfolg bis 5.000&nbsp;ft über Grund je nach Abdeckung und weniger im Gebirge oder in abgelegenen Regionen. Nahe Flugzeuge teilen Gelände und Masten, sodass Funklöcher beide am selben Ort treffen.</li>
+    <li><strong>Netzbetreiber, Roaming und TCP-Stau.</strong> Grenz-Roaming, Wochenendlast auf dem Land und schwache Verbindungen lassen TCP hinter verlorenen Paketen stecken und TLS-Neuverbindungen einfrieren, sodass Ziele stehenbleiben oder verschwinden.</li>
+    <li><strong>Zentrale Server und Datenbanken.</strong> Server und Datenbanken bilden einen globalen Einzelpunkt: Schöne Samstage erzeugen Lastspitzen für alle Flotten, und ein toter Partner-Feed lässt still eine ganze Kategorie verschwinden. Das SafeSky-Handbuch zeichnet einen wachsenden Unsicherheitskreis und entfernt stumme Ziele nach 45&nbsp;s.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Ausfallarten nach Schicht</h2>
+  <h3>Das eigene Telefon warnt nach Verzug; die andere Hälfte fällt still aus.</h3>
+  <p>Belegte Angaben tragen <strong>[C]</strong> mit Link unter Quellen. Häufigkeiten sind technische Einschätzungen: <strong>alltäglich</strong> (meiste Flüge), <strong>häufig</strong> (Ort oder Höhe), <strong>gelegentlich</strong> (Spitzenlast oder Defekt) und <strong>selten</strong> (strukturell).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Schicht und Ausfallart</th>
+          <th scope="col">Mechanismus</th>
+          <th scope="col">Häufigkeit</th>
+          <th scope="col">Was Sie sehen</th>
+          <th scope="col">Reichweite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Hintergrund-Sperre im OS</th>
+          <td>Telefon drosselt oder sperrt Hintergrunddaten <strong>[C]</strong></td>
+          <td>Häufig, geräteabhängig</td>
+          <td>Dort: still. Bei Ihnen: sichtbar bei Prüfung</td>
+          <td>Ein Luftfahrzeug</td>
+        </tr>
+        <tr>
+          <th scope="row">Telefon überhitzt</th>
+          <td>Sonne auf der Blende, Laden und helles Display lösen Abschaltung aus</td>
+          <td>Gelegentlich, saisonal</td>
+          <td>Oft eine Warnung</td>
+          <td>Korreliert an heißen Tagen</td>
+        </tr>
+        <tr>
+          <th scope="row">Mobilfunk und Handover in Höhe</th>
+          <td>Abwärts geneigte Masten, Nebenkeulen, Zellstörungen, fehlende Nachbarn; ab 300&nbsp;m / 200&nbsp;km/h kein sicherer Link <strong>[C]</strong></td>
+          <td>Häufig</td>
+          <td>Bei Ihnen: Timeout nach Verzug. Dort: still</td>
+          <td>Lokal, gemeinsam für nahe Flugzeuge</td>
+        </tr>
+        <tr>
+          <th scope="row">Funklöcher und Roaming</th>
+          <td>Keine Masten in Tälern, Gebirge oder über See; Netzwechsel an Grenzen</td>
+          <td>Häufig nach Region; gelegentlich an Grenzen</td>
+          <td>Bei Ihnen: sichtbar. Dort: still</td>
+          <td>Lokal, geteilt</td>
+        </tr>
+        <tr>
+          <th scope="row">Betreiber- oder Internet-Stau</th>
+          <td>Netzausfall, Wochenendlast auf dem Land, Paketverlust, TCP/TLS-Stau</td>
+          <td>Gelegentlich bis selten</td>
+          <td>Ausfall sichtbar; TCP-Stau still solange alte Ziele bleiben</td>
+          <td>Lokal bis national</td>
+        </tr>
+        <tr>
+          <th scope="row">Serverlast oder Feed-Ausfall</th>
+          <td>Schönwetter-Spitze, ausgefallener Partner-Feed oder fehlerhafte Zusammenführung</td>
+          <td>Gelegentlich bei Spitzenlast</td>
+          <td>Defekter Feed oder Verzug: still. Vollausfall: sichtbar</td>
+          <td>Alle Nutzer zusammen</td>
+        </tr>
+        <tr>
+          <th scope="row">Beide Luftfahrzeuge im Mobilfunk</th>
+          <td>Deren Uplink und Ihr Downlink müssen beide gelingen</td>
+          <td>Alltäglich</td>
+          <td>Deren Hälfte: still</td>
+          <td>Ein Paar, korreliert</td>
+        </tr>
+        <tr>
+          <th scope="row">Dienstkontinuität</th>
+          <td>Preisänderung, abgelaufenes Abo, Wartung oder Anbieterende</td>
+          <td>Selten</td>
+          <td>Meist angekündigt</td>
+          <td>Alle Nutzer</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Wie Direktfunk das Mobilfunknetz ergänzt, zeigt unsere <%= link_to_page "blog/failure-modes-air-and-ground", label: "Synthese Luft-Luft gegen Boden-Luft", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Gegenmaßnahmen</h2>
+  <h3>Telefon schützen, Datenalter prüfen und nie allein auf Mobilfunk fliegen.</h3>
+  <ul>
+    <li><strong>Telefon im Cockpit schützen.</strong> Schattig und belüftet montieren, sauber mit Strom versorgen, im Vordergrund halten, Energiesparmodus für die Verkehrsapp deaktivieren und vor Grenzflügen Roaming prüfen.</li>
+    <li><strong>Verzug realistisch einordnen.</strong> Verbindungs- und Altersanzeigen im Blick behalten. 2 bis 10&nbsp;s Verzug bedeuten 200&nbsp;m bis 1&nbsp;km Annäherung im Gegenkurs bei je 100&nbsp;kt, und Hochrechnung versagt im Kurvenflug.</li>
+    <li><strong>Mit direktem Luft-Luft-Funk kombinieren.</strong> Mobilfunk und Direktfunk haben gegensätzliche Ausfälle. Mit <%= link_to_page "blog/failure-modes-air-to-air", label: "direktem Luft-Luft-Funk" %> bleiben Täler, Berge und Serverausfälle abgedeckt, während die Netz-App inkompatible Flotten und weiten Verkehr zeigt. Unser Beitrag <%= link_to_page "blog/network-or-radio", label: "Netz oder Funk" %> beschreibt dieses Zusammenspiel.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Quellen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/downloads/140496/en">General Aviation Collision Risk &mdash; Case Studies D-3.1</a>, Abschnitt&nbsp;3.4, Juni 2024.
+      <span class="support">Abwärts geneigte Mobilfunkantennen, Nebenkeulen-Empfang und Handover-Grenzen in der Luft, keine zugesicherte stabile Verbindung ab 300&nbsp;m über Grund und über 200&nbsp;km/h sowie Sperrung von Hintergrunddaten durch manche Telefone.</span>
+    </li>
+    <li>
+      <strong>SafeSky</strong> &middot; <a href="https://docs.safesky.app/books/safesky-pilot-playbook/page/8-how-does-it-work">How does it work?</a>, Pilot Playbook.
+      <span class="support">Rund 80&nbsp;% Übertragungserfolg bis 5.000&nbsp;ft über Grund (weniger im Gebirge und abgelegenen Regionen), 2 bis 3&nbsp;s Verzug bei externen Netzen und Entfernen stummer Ziele nach 45&nbsp;s mit Unsicherheitskreis.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Verkehrsausfälle: Luft-Luft vs. Boden-Luft" %> und <%= link_to_page "blog/network-or-radio", label: "Netz oder Funk" %>.
+      <span class="support">Hauptsynthese zu Ausfallarten und praktisches Zusammenspiel von Funk und Mobilfunk-Apps.</span>
+    </li>
+  </ul>
+</section>

@@ -30,6 +30,11 @@ inline bool reads_in(const ui::Canvas& canvas, const char* text, int x0, int y0,
     return false;
 }
 
+inline bool reads_glass(const ui::Canvas& canvas, const char* text, int scale = 1,
+                        bool ink = true) {
+    return reads_in(canvas, text, 0, 0, go::kGlassWidth, go::kGlassHeight, scale, ink);
+}
+
 inline bool reads_at(const ui::Canvas& canvas, int x, int y, const char* text, int scale = 1,
                      bool ink = true) {
     go::Glass expected;

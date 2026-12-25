@@ -3,38 +3,10 @@
 #include "core/comms/peer.h"
 #include "core/model/aircraft.h"
 #include "doctest/doctest.h"
-#include "simulator/paired_simulator.h"
 #include "test/support/bravo_flight.h"
+#include "test/support/paired_flight.h"
 
 using namespace skyblip;
-
-namespace {
-
-struct PairedFlight {
-    simulator::PairedSimulator simulator;
-    uint32_t now_ms{0};
-
-    PairedFlight() {
-        REQUIRE(simulator.setup() == Status::Ok);
-        REQUIRE(simulator.load_file("scenarios/paired.json"));
-    }
-
-    void run_until(uint32_t until_ms) {
-        for (; now_ms <= until_ms; now_ms += simulator::PairedSimulator::kStepMs)
-            simulator.step(now_ms);
-    }
-
-    const bus::State& go() { return simulator.product().state(); }
-    const bus::State& bravo() { return simulator.bravo().state(); }
-    int relayed() { return go().traffic.count_of(model::Source::Adsb); }
-
-    void silence_bravo_gnss() {
-        simulator.bravo_platform().gnss().answers = false;
-        simulator.bravo_platform().gnss().solution_period_ms = UINT32_MAX;
-    }
-};
-
-}
 
 TEST_CASE("bravo clock: a Bravo whose GNSS goes quiet with its pulse kept still relays ADS-B") {
     PairedFlight flight;

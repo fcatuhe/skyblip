@@ -1,0 +1,138 @@
+---
+title: "Lucht-luchtradio: waar direct verkeer faalt"
+nav_title: Lucht-luchtstoringen
+slug: blog/storingen-lucht-luchtradio
+description: "Antenne-afscherming, terrein, aparte protocollen en drukke 868-MHz-kanalen: elke laag waar directe lucht-luchtradio kan uitvallen."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: air_to_air_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 december 2026</p>
+  <h1>Lucht-luchtradio: waar direct verkeer faalt</h1>
+  <p class="lede">Directe lucht-luchtradio brengt verkeersherkenning terug tot twee apparaten en de lucht ertussen, met posities onder een seconde zonder mobiel netwerk of server. De uitval is fysiek en taalkundig: rompen blokkeren golven, bergkammen breken zichtlijn en incompatibele systemen passeren elkaar stil. Deze pagina verdiept de lucht-luchtlaag uit onze <%= link_to_page "blog/failure-modes-air-and-ground", label: "synthese lucht-lucht versus grond-lucht" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vier manieren om blind te worden</h2>
+  <h3>Korte ketens falen op fysica, spectrum en protocolgrenzen.</h3>
+  <p>EASA ADS-L 4 SRD-860 Issue&nbsp;2 (clausule G.1.16) eist dat een uitgezonden positie bij vertrek hoogstens 500&nbsp;ms oud is, en ontvangst plus weergave voegen maar een fractie van een seconde toe. Op de grond is geen stroom of internet nodig. Mist directe radio een toestel, dan speelt bijna altijd een van vier oorzaken:</p>
+  <%= render "shared/air_to_air_failures" %>
+  <ul>
+    <li><strong>Antenne-afscherming.</strong> Koolstofkappen, metalen rompen, motorblokken en inzittenden dempen signalen in bepaalde richtingen, en verticale antennes hebben nulzones recht boven en onder. Een avionicafabrikant beschrijft hoe afscherming het bereik van 10&nbsp;km naar 2&nbsp;km drukt terwijl het scherm normaal oogt.</li>
+    <li><strong>Terrein en bereikgrens.</strong> Directe radio werkt op zichtlijn. Een bergkam blokkeert het signaal volledig tot beide toestellen erbovenuit komen. Op korte botsingsafstand in vrije lucht is er bijna altijd zichtlijn, maar achter een heuvel komt de melding laat.</li>
+    <li><strong>Gescheiden systemen en gefilterde doelen.</strong> De meest voorkomende lucht-luchtfout is geen defect: FLARM, ADS-L, FANET, 1090ES ADS-B en Mode&nbsp;S zonder GPS horen elkaar niet zonder ontvanger die ze verbindt. Zelfs op 1090&nbsp;MHz filteren gecertificeerde avionica en luchtverkeersleiding ongecertificeerde <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0-doelen" %> weg. Oude firmware faalt even stil.</li>
+    <li><strong>Druk kanaal en lokale ruis.</strong> In de Europese band&nbsp;M op 868&nbsp;MHz beperkt ETSI EN&nbsp;300&nbsp;220-2 zenders tot 25&nbsp;mW e.r.p. met &le;1&nbsp;% duty cycle of beleefde kanaaltoegang (Listen Before Talk). In drukke bellen of op vliegdagen botsen pakketten of wachten ze op vrije ruimte, zoals ons stuk over <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz-vermogen en drukte" %> toelicht. Op 1090&nbsp;MHz geeft drukte overlappingen. Elke seconde herhalen herstelt toevallig verlies snel, terwijl een storende USB-lader of nabije zender een ontvanger continu doof maakt.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Faalwijzen per laag</h2>
+  <h3>Bijna elke lucht-luchtstoring blijft stil op het ontvangende scherm.</h3>
+  <p>Geciteerde cijfers dragen <strong>[C]</strong> met link onder Bronnen. Frequenties zijn technische inschattingen: <strong>alledaags</strong> (meeste vluchten), <strong>frequent</strong> (plek, hoogte of stand), <strong>incidenteel</strong> (piekbelasting of defect) en <strong>zeldzaam</strong> (structureel).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Laag en faalwijze</th>
+          <th scope="col">Hoe het faalt</th>
+          <th scope="col">Frequentie</th>
+          <th scope="col">Wat je ziet</th>
+          <th scope="col">Reikwijdte</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Incompatibel systeem of band</th>
+          <td>Andere frequentie, protocol, versleuteling of SIL=0 uitgefilterd</td>
+          <td>Alledaags in gemengd verkeer</td>
+          <td>Stil en blijvend</td>
+          <td>Hele vloten</td>
+        </tr>
+        <tr>
+          <th scope="row">Antenne-afscherming</th>
+          <td>Koolstof, metaal, motor of lichaam blokkeert sector; 10&nbsp;km zakt naar 2&nbsp;km <strong>[C]</strong></td>
+          <td>Frequent</td>
+          <td>Stil</td>
+          <td>Eén toestel, per richting</td>
+        </tr>
+        <tr>
+          <th scope="row">Terrein of bereikgrens</th>
+          <td>Bergkam blokkeert zichtlijn of afstand overschrijdt linkbudget</td>
+          <td>Frequent in bergen; alledaags ver weg</td>
+          <td>Stil tot laat</td>
+          <td>Eén paar</td>
+        </tr>
+        <tr>
+          <th scope="row">Kanaalbotsingen en LBT</th>
+          <td>Pakketten overlappen in drukte of LBT stelt uit; band&nbsp;M 25&nbsp;mW, &le;1&nbsp;% of LBT <strong>[C]</strong></td>
+          <td>Incidenteel; hoger in drukke bellen</td>
+          <td>Stil voor één stap, meestal op de volgende hersteld</td>
+          <td>Lokaal, gedeeld</td>
+        </tr>
+        <tr>
+          <th scope="row">RF-ruis in cockpit of omgeving</th>
+          <td>Nabije zender, flitslicht of DC-omvormer verblindt de ontvanger</td>
+          <td>Incidenteel</td>
+          <td>Stil</td>
+          <td>Eén toestel of lokaal</td>
+        </tr>
+        <tr>
+          <th scope="row">Oude firmware of radiostoring</th>
+          <td>Protocoldrift, gemist kanaal, foute samenvoeging of TX/PA-defect</td>
+          <td>Incidenteel tot zeldzaam</td>
+          <td>Dood apparaat zichtbaar; deelverlies of TX-defect stil</td>
+          <td>Eén toestel of model</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Bekijk de volledige maatregeltabel in onze <%= link_to_page "blog/failure-modes-air-and-ground", label: "synthese lucht-lucht versus grond-lucht", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Maatregelen</h2>
+  <h3>Goede montage, multiprotocol-ontvangst en een parallel netwerkpad.</h3>
+  <ul>
+    <li><strong>Silo&rsquo;s overbruggen.</strong> Gebruik een ontvanger die meerdere standaarden hoort. skyBlip Go zendt ADS-L uit en ontvangt ADS-L en FLARM op 868,2 en 868,4&nbsp;MHz; samen met Bravo (Tango) komen daar 1090&nbsp;MHz ADS-B (SIL=3 en SIL=0) en Mode-S-hoogtebanden bij.</li>
+    <li><strong>Het gedeelde kanaal respecteren.</strong> Willekeurige tijdsloten per seconde, 200&nbsp;&mu;s Listen Before Talk, kanaalwisseling en een door firmware begrensde duty cycle (~0,6&nbsp;% in vlucht op Go) houden botsingen kort en zeldzaam (<%= link_to_page "radio", label: "radiogids" %>).</li>
+    <li><strong>Antenne en bereik controleren.</strong> Plaats antennes vrij van koolstof, metalen frames en storende omvormers, en check af en toe het echte bereik via grondontvangstlogs.</li>
+    <li><strong>Bergkammen en silo&rsquo;s parallel afdekken.</strong> Directe radio kijkt niet door bergen en decodeert geen gesloten protocollen. Combineren met een <%= link_to_page "blog/failure-modes-mobile-network", label: "mobiele netwerkapp" %> of een <%= link_to_page "blog/failure-modes-radio-relay", label: "radiorelais op de grond" %> dekt die blinde vlekken zonder lokaal verkeer onder een seconde op te geven.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Bronnen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), G.1.16.
+      <span class="support">Maximaal 500&nbsp;ms leeftijd bij verzending.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, maart 2025, tabel&nbsp;4.
+      <span class="support">Grenzen in band&nbsp;M (868,0 tot 868,6&nbsp;MHz): 25&nbsp;mW e.r.p. en &le;1&nbsp;% duty cycle of beleefde kanaaltoegang.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Fabrikantbeschrijving van rompafscherming die het bereik van 10&nbsp;km naar 2&nbsp;km verlaagt terwijl het scherm normaal oogt.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Verkeersstoringen: lucht-lucht vs grond-lucht" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz en drukte" %> en <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 en SIL=3" %>.
+      <span class="support">Hoofdsynthese van faalwijzen, 868-MHz-regels en Europa&rsquo;s twee verkeerslagen.</span>
+    </li>
+  </ul>
+</section>

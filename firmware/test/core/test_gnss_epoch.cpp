@@ -1,42 +1,27 @@
-#include <cstdio>
 #include <cstring>
 #include <string>
 
 #include "core/gnss/nmea.h"
 #include "doctest/doctest.h"
+#include "test/support/nmea_checksum.h"
 
 using namespace skyblip::gnss;
 
 namespace {
-std::string checksummed(const char* body) {
-    uint8_t checksum = 0;
-    for (const char* character = body; *character; character++)
-        checksum ^= static_cast<uint8_t>(*character);
-    char tail[4];
-    std::snprintf(tail, sizeof(tail), "*%02X", checksum);
-    return std::string("$") + body + tail;
-}
-
 bool parse(NmeaParser& parser, const std::string& line) {
     return parser.parse_line(line.c_str(), static_cast<int>(line.size()));
 }
 
 std::string rmc_on(const char* stamp, const char* date) {
-    return checksummed(
-        (std::string("GPRMC,") + stamp + ",A,4807.038,N,01131.000,E,022.4,084.4," + date + ",,,A")
-            .c_str());
+    return skyblip::checksummed(std::string("GPRMC,") + stamp +
+                                ",A,4807.038,N,01131.000,E,022.4,084.4," + date + ",,,A");
 }
 
-std::string rmc_at(const char* stamp) {
-    return checksummed(
-        (std::string("GPRMC,") + stamp + ",A,4807.038,N,01131.000,E,022.4,084.4,230325,,,A")
-            .c_str());
-}
+std::string rmc_at(const char* stamp) { return rmc_on(stamp, "230325"); }
 
 std::string gga_at(const char* stamp) {
-    return checksummed(
-        (std::string("GPGGA,") + stamp + ",4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,")
-            .c_str());
+    return skyblip::checksummed(std::string("GPGGA,") + stamp +
+                                ",4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,");
 }
 }
 
@@ -125,7 +110,7 @@ TEST_CASE("gnss: a GGA and an RMC that name no time are one pair with no solutio
 
 TEST_CASE("gnss: a torn GGA that names a time pairs with no RMC") {
     NmeaParser parser;
-    const std::string torn = checksummed("GPGGA,123520.000,4807.038,N,0113");
+    const std::string torn = skyblip::checksummed("GPGGA,123520.000,4807.038,N,0113");
     parser.parse_line(torn.c_str(), static_cast<int>(torn.size()));
     REQUIRE(parse(parser, rmc_at("123520.000")));
     CHECK_FALSE(parser.same_epoch());

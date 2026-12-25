@@ -9,6 +9,7 @@
 #include "products/common/prompt_answer.h"
 #include "products/skyblip_go/pages/menu.h"
 #include "products/skyblip_go/settings.h"
+#include "test/support/glass_text.h"
 #include "test/support/menu_route.h"
 #include "test/support/product_rig.h"
 #include "test/support/stored_settings.h"
@@ -84,6 +85,10 @@ inline void open_submenu(Rig& rig, go::Submenu submenu) {
 inline void focus_on(Rig& rig, go::MenuRow row) {
     open_submenu(rig, go::submenu_holding(row));
     walk_to(rig, row);
+}
+
+inline bool glass_reads(Rig& rig, const char* text, int scale, bool ink = true) {
+    return reads_glass(rig.product.screen().framebuffer(), text, scale, ink);
 }
 
 inline bool stored_settings(Rig& rig, go::Settings& out) {

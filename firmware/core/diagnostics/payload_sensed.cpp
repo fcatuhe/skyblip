@@ -183,10 +183,7 @@ Adsb adsb_of(const model::Ownship& own, const model::AircraftObservation& target
 
 Record record_of(const Adsb& value, const Instant& at) {
     Record record = framed(Type::Adsb, at);
-    const uint32_t address = value.address & kAdsbAddressMask;
-    record.payload[adsb_at::kAddress] = static_cast<uint8_t>(address);
-    record.payload[adsb_at::kAddress + 1] = static_cast<uint8_t>(address >> 8);
-    record.payload[adsb_at::kAddress + 2] = static_cast<uint8_t>(address >> 16);
+    wire::put_uint24(record.payload + adsb_at::kAddress, value.address & kAdsbAddressMask);
     record.payload[adsb_at::kAdsbVersion] = static_cast<uint8_t>(
         ((value.adsb_version & adsb_bits::kAdsbVersionMask) << adsb_bits::kAdsbVersionShift) |
         ((value.gva & adsb_bits::kGvaMask) << adsb_bits::kGvaShift));

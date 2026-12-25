@@ -1,0 +1,134 @@
+---
+title: "Radioreläer mark-till-luft: var uplänk brister"
+nav_title: Felfall radiorelä
+slug: blog/felfall-radiorela-mark-till-luft
+description: "Ensam mast, terrängskugga, Wi-Fi och databaser samt full upplänkslucka: hur mark-till-luft-radioreläer fallerar."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: radio_relay_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 december 2026</p>
+  <h1>Radioreläer mark-till-luft: var trafikupplänkar brister</h1>
+  <p class="lede">Ett radiorelä tar bort telefonen ur cockpit: en station på en mast tar emot radiotrafik, slår ihop den med nätflöden och sänder upp den igen via en särskild upplänk som ADS-L på 869,525&nbsp;MHz eller TIS-B. Utan mobillänk försvinner telefonvärme och mobila hål, men lokala infrastrukturgränser och ett strikt ålderstak tillkommer. Denna fördjupning täcker relävägen i vår <%= link_to_page "blog/failure-modes-air-and-ground", label: "sammanfattning av luft mot mark" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Inuti en markstations bubbla</h2>
+  <h3>Ensam mast, terrängskugga, Wi-Fi och databaser samt delad upplänkslucka.</h3>
+  <p>Vår artikel om <%= link_to_page "blog/ground-to-air", label: "mark-till-luft och flygfältsstationer" %> visar hur klubbstationer för in ADS-B, OGN och Remote ID i en 868-MHz-mottagare. En markstation tar emot lokal radiotrafik direkt och ansluter via Wi-Fi eller Ethernet till databaser, så de fyra felfallen skiljer sig från mobilnät:</p>
+  <%= render "shared/radio_relay_failures" %>
+  <ul>
+    <li><strong>Ensam mast och hårdvarufel.</strong> En enda station över ett flygfält är en lokal enkel felpunkt. Strömavbrott, slitet SD-kort, antennfel eller försenad takåtkomst släcker hela bubblan utan varning i cockpit om inte mottagaren visar stationsstatus.</li>
+    <li><strong>Täckningsluckor och terrängskugga.</strong> EASA:s vägledning för ADS-L-markmottagare anger minst 10&nbsp;km väntad räckvidd vid optimal installation. Lågt flygande luftfartyg i dalar eller bakom åsar försvinner ur sikt både vid mottagning och sändning.</li>
+    <li><strong>Wi-Fi-, internet- eller databasfel mot direkt RF-vidarebefordran.</strong> Eftersom stationen sänder vidare lokal ADS-B, FLARM och Remote ID direkt från egen antenn stoppar ett avbrott på klubbens Wi-Fi, internet eller en databas inte den lokala radiotrafiken. Bara nätflödena (fjärr-OGN, mobilappar, externa servrar) försvinner tyst, och enligt ADS-L 4 SRD-860 Issue&nbsp;2 (klausul G.3) kastas varje nätposition äldre än 10&nbsp;sekunder i stället för att sändas försenad.</li>
+    <li><strong>Upplänkskapacitet och delad sändare.</strong> ADS-L-upplänken delar en lucka på 200 till 450&nbsp;ms varje sekund, upp till 10 mål per paket. Runt ett livligt fält måste stationen prioritera närmaste trafik och tyst lämna ut avlägsna mål. Dessutom är ett radiorelä inte oberoende av <%= link_to_page "blog/failure-modes-air-to-air", label: "direkt luft-till-luft-radio" %> när båda kräver det andra luftfartygets radiosändare.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Felfall per lager</h2>
+  <h3>Varje fel på ett markrelä ser likadant ut som en tom himmel utan stationsindikator.</h3>
+  <p>Källbelagda siffror har <strong>[C]</strong> med länk under Källor. Sannolikheterna är ingenjörsbedömningar: <strong>vardagligt</strong> (flesta flygningar), <strong>frekvent</strong> (plats eller höjd), <strong>tillfälligt</strong> (topp eller fel) och <strong>sällsynt</strong> (strukturellt).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Lager och felfall</th>
+          <th scope="col">Hur det fallerar</th>
+          <th scope="col">Frekvens</th>
+          <th scope="col">Vad du ser</th>
+          <th scope="col">Räckvidd</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Ingen markmottagare inom räckhåll</th>
+          <td>Terrängskugga eller lucka; &ge;10&nbsp;km väntat för optimal installation <strong>[C]</strong></td>
+          <td>Frekvent utanför täckta områden</td>
+          <td>Tyst</td>
+          <td>Lokalt</td>
+        </tr>
+        <tr>
+          <th scope="row">Ström- eller hårdvarufel på masten</th>
+          <td>Strömavbrott, slitet SD-kort, antennfel eller underhåll på den enda lokala stationen</td>
+          <td>Tillfälligt</td>
+          <td>Tyst om inte mottagaren visar stationsstatus</td>
+          <td>Alla runt flygfältet (alla flöden)</td>
+        </tr>
+        <tr>
+          <th scope="row">Wi-Fi, internet eller databas nere</th>
+          <td>Klubbens Wi-Fi, internet eller extern databas faller; lokal direkt-RF fortsätter sändas</td>
+          <td>Tillfälligt</td>
+          <td>Tyst: nätflöden försvinner, lokal RF kvarstår</td>
+          <td>Nätflöden runt fältet (eller globalt vid DB-fel)</td>
+        </tr>
+        <tr>
+          <th scope="row">Nätfördröjning och 10-s-gräns</th>
+          <td>Långsamt internet eller server får positioner att överskrida 10&nbsp;s ADS-L och kastas <strong>[C]</strong></td>
+          <td>Tillfälligt</td>
+          <td>Tyst: målet försvinner</td>
+          <td>Lokalt till alla användare</td>
+        </tr>
+        <tr>
+          <th scope="row">Full upplänkslucka</th>
+          <td>200 till 450&nbsp;ms per sekund, 10 mål per paket; tät trafik tvingar bort fjärran mål <strong>[C]</strong></td>
+          <td>Sällsynt idag; topprisk</td>
+          <td>Tyst för utelämnade mål</td>
+          <td>Alla nära stationen</td>
+        </tr>
+        <tr>
+          <th scope="row">Skymd eller inkompatibel mottagning</th>
+          <td>Låg höjd, terräng, skrovskuggning eller mottagare utan upplänksavkodning</td>
+          <td>Frekvent lågt; vardagligt i blandad flotta</td>
+          <td>Tyst</td>
+          <td>Ett luftfartyg eller flotta</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Se hur skyBlip prioriterar direktmottagning före markreläer i vår <%= link_to_page "blog/failure-modes-air-and-ground", label: "sammanfattning av luft mot mark", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Motåtgärder</h2>
+  <h3>Håll direktradio primär, reläa lokalt utan omväg och överlappa täckningen.</h3>
+  <ul>
+    <li><strong>Föredra alltid direktmottagning först.</strong> Ett relä kompletterar direktradio men ersätter den aldrig. På skyBlip Go går direkt ADS-L och FLARM alltid före ADS-B, och ADS-B före ett markrelä som skyPost på 869,525&nbsp;MHz (<%= link_to_page "traffic", label: "trafikguide" %>).</li>
+    <li><strong>Reläa lokalt utan extra serverhopp.</strong> Att direkt skicka vidare ADS-B och Remote ID som hörs vid stationen undviker internetlatens och håller sig långt under 10&nbsp;s.</li>
+    <li><strong>Prioritera närmaste trafik och övervaka stationen.</strong> Avståndsprioritet skyddar trafikvarvet vid toppar, medan övervakning och överlappande grannstationer tar bort ensammast-risken.</li>
+    <li><strong>Minns vad reläet ändå missar.</strong> Kombinera direktradio med ett <%= link_to_page "blog/failure-modes-mobile-network", label: "mobilnätslager" %> utanför stationstäckning och håll utkik efter outrustade luftfartyg.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Källor</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 december 2025), C.5, G.3 och vägledning för markmottagare.
+      <span class="support">10&nbsp;s maxålder för reläade positioner, 200-450&nbsp;ms upplänkslucka med upp till 10 mål per paket och &ge;10&nbsp;km väntad räckvidd för optimal mottagare.</span>
+    </li>
+    <li>
+      <strong>EASA och EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, maj 2026.
+      <span class="support">Preferens för direkt luft-till-luft utan markberoende, med markstationer som lokalt komplement.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "När trafiken faller bort: luft mot mark" %>, <%= link_to_page "blog/ground-to-air", label: "Mark till luft" %> och <%= link_to_page "traffic", label: "trafikguide" %>.
+      <span class="support">Huvudsammanfattning av felfall, flygfältsreläer och prioritet för direktmottagning.</span>
+    </li>
+  </ul>
+</section>

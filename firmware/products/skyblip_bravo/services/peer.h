@@ -98,18 +98,20 @@ class PeerService : public runtime::Service {
                                    uint32_t now_ms) const;
     static std::optional<comms::BravoPosition> position_of(const model::Ownship& own,
                                                            uint32_t now_ms);
+    using Blocked = std::array<bool, ObservationPacer::kRecipients>;
+    static_assert(BearinglessPacer::kRecipients == ObservationPacer::kRecipients);
+
     Status send_health_to(const Go& go, const comms::PeerHealth& health);
     void send_health(const GateChoice& choice, std::optional<comms::UtcSource> source,
                      uint32_t now_ms);
-    void send_observations(const GateChoice& choice, bool utc_valid, uint32_t now_ms);
-    void serve(int slot, const traffic::Target& target,
-               std::array<bool, ObservationPacer::kRecipients>& blocked, uint32_t now_ms);
-    void send_bearingless(const GateChoice& choice, bool utc_valid, uint32_t now_ms);
-    void serve_bearingless(int slot, const Transponders::Transponder& transponder,
-                           std::array<bool, ObservationPacer::kRecipients>& blocked,
-                           uint32_t now_ms);
-    Status deliver(const ConstByteSpan& frame, int seat,
-                   std::array<bool, ObservationPacer::kRecipients>& blocked);
+    void send_observations(uint32_t now_ms);
+    void send_bearingless(uint32_t now_ms);
+    template <class Step>
+    void send_round_robin(int count, int& cursor, Step&& step);
+    template <class Owed, class Spend>
+    void serve_observation(const model::AircraftObservation& observation, uint32_t callsign_heard_s,
+                           Blocked& blocked, Owed&& owed, Spend&& spend);
+    Status deliver(const ConstByteSpan& frame, int seat, Blocked& blocked);
 
     Settings& settings_;
     common::ConfigService& config_;

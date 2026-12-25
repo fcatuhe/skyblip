@@ -41,7 +41,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/blog</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -183,6 +183,58 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/connecting-nav-apps"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/blog/failure-modes-air-and-ground</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/modes-de-defaillance-air-air-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modi-di-guasto-aria-aria-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modos-de-fallo-aire-aire-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/faalwijzen-lucht-lucht-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryby-awarii-powietrze-ziemia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/blog/failure-modes-air-to-air</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/blog/failure-modes-mobile-network</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/blog/failure-modes-radio-relay</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/blog/gps-to-tablet</loc>
     <lastmod>2026-11-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/gps-to-tablet"/>
@@ -272,6 +324,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/niet-gecertificeerde-elektronische-zichtbaarheid"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/niecertyfikowana-widocznosc-elektroniczna"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/non-certified-e-conspicuity"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/blog/one-protocol-one-database</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/one-protocol-one-database"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/un-protocole-une-base-de-donnees"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ein-protokoll-eine-datenbank"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/un-protocollo-un-database"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/un-protocolo-una-base-de-datos"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/ett-protokoll-en-databas"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/een-protocol-een-database"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/jeden-protokol-jedna-baza"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/one-protocol-one-database"/>
   </url>
   <url>
     <loc>https://skyblip.eu/blog/own-aircraft</loc>
@@ -531,7 +596,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -608,6 +673,58 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/de/blog/ausfallarten-funkrelais</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/ausfallarten-luft-luft-boden-luft</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/modes-de-defaillance-air-air-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modi-di-guasto-aria-aria-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modos-de-fallo-aire-aire-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/faalwijzen-lucht-lucht-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryby-awarii-powietrze-ziemia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/de/blog/boden-luft</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/ground-to-air"/>
@@ -632,6 +749,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/eigen-vliegtuig"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/wlasny-samolot"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/own-aircraft"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/de/blog/ein-protokoll-eine-datenbank</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/one-protocol-one-database"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/un-protocole-une-base-de-donnees"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ein-protokoll-eine-datenbank"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/un-protocollo-un-database"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/un-protocolo-una-base-de-datos"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/ett-protokoll-en-databas"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/een-protocol-een-database"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/jeden-protokol-jedna-baza"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/one-protocol-one-database"/>
   </url>
   <url>
     <loc>https://skyblip.eu/de/blog/flarm-und-ads-l</loc>
@@ -1308,7 +1438,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -1437,6 +1567,45 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-status-2026-12"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/es/blog/fallos-radio-aire-aire</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/es/blog/flota-del-club</loc>
     <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/club-fleet"/>
@@ -1526,6 +1695,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/kabelmodus"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryb-kablowy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/cable-mode"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/modos-de-fallo-aire-aire-tierra-aire</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/modes-de-defaillance-air-air-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modi-di-guasto-aria-aria-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modos-de-fallo-aire-aire-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/faalwijzen-lucht-lucht-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryby-awarii-powietrze-ziemia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/por-que-ads-l</loc>
@@ -1643,6 +1825,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/eigen-vliegtuig"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/wlasny-samolot"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/own-aircraft"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/es/blog/un-protocolo-una-base-de-datos</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/one-protocol-one-database"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/un-protocole-une-base-de-donnees"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ein-protokoll-eine-datenbank"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/un-protocollo-un-database"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/un-protocolo-una-base-de-datos"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/ett-protokoll-en-databas"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/een-protocol-een-database"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/jeden-protokol-jedna-baza"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/one-protocol-one-database"/>
   </url>
   <url>
     <loc>https://skyblip.eu/es/blog/visibilidad-electronica-no-certificada</loc>
@@ -2030,7 +2225,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -2250,6 +2445,58 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mode-s-without-gps"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/fr/blog/modes-de-defaillance-air-air-sol-air</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/modes-de-defaillance-air-air-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modi-di-guasto-aria-aria-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modos-de-fallo-aire-aire-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/faalwijzen-lucht-lucht-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryby-awarii-powietrze-ziemia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/pannes-radio-air-air</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/fr/blog/poche-ou-installe</loc>
     <lastmod>2026-11-26</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/pocket-or-installed"/>
@@ -2352,6 +2599,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/grond-lucht"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/ziemia-powietrze"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/ground-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/fr/blog/un-protocole-une-base-de-donnees</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/one-protocol-one-database"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/un-protocole-une-base-de-donnees"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ein-protokoll-eine-datenbank"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/un-protocollo-un-database"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/un-protocolo-una-base-de-datos"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/ett-protokoll-en-databas"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/een-protocol-een-database"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/jeden-protokol-jedna-baza"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/one-protocol-one-database"/>
   </url>
   <url>
     <loc>https://skyblip.eu/fr/blog/visibilite-electronique-non-certifiee</loc>
@@ -2817,7 +3077,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -2972,6 +3232,45 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/gps-to-tablet"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/it/blog/guasti-radio-aria-aria</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/it/blog/il-tuo-aereo</loc>
     <lastmod>2026-11-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/own-aircraft"/>
@@ -3048,6 +3347,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/mode-s-zonder-gps"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/mode-s-bez-gps"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/mode-s-without-gps"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/modi-di-guasto-aria-aria-terra-aria</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/modes-de-defaillance-air-air-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modi-di-guasto-aria-aria-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modos-de-fallo-aire-aire-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/faalwijzen-lucht-lucht-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryby-awarii-powietrze-ziemia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/perche-ads-l</loc>
@@ -3152,6 +3464,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/grond-lucht"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/ziemia-powietrze"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/ground-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/it/blog/un-protocollo-un-database</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/one-protocol-one-database"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/un-protocole-une-base-de-donnees"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ein-protokoll-eine-datenbank"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/un-protocollo-un-database"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/un-protocolo-una-base-de-datos"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/ett-protokoll-en-databas"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/een-protocol-een-database"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/jeden-protokol-jedna-baza"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/one-protocol-one-database"/>
   </url>
   <url>
     <loc>https://skyblip.eu/it/blog/visibilita-elettronica-non-certificata</loc>
@@ -3551,7 +3876,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/nl/blog</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -3667,6 +3992,19 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/supported-devices"/>
   </url>
   <url>
+    <loc>https://skyblip.eu/nl/blog/een-protocol-een-database</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/one-protocol-one-database"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/un-protocole-une-base-de-donnees"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ein-protokoll-eine-datenbank"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/un-protocollo-un-database"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/un-protocolo-una-base-de-datos"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/ett-protokoll-en-databas"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/een-protocol-een-database"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/jeden-protokol-jedna-baza"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/one-protocol-one-database"/>
+  </url>
+  <url>
     <loc>https://skyblip.eu/nl/blog/eigen-vliegtuig</loc>
     <lastmod>2026-11-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/own-aircraft"/>
@@ -3678,6 +4016,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/eigen-vliegtuig"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/wlasny-samolot"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/own-aircraft"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/nl/blog/faalwijzen-lucht-lucht-grond-lucht</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/modes-de-defaillance-air-air-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modi-di-guasto-aria-aria-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modos-de-fallo-aire-aire-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/faalwijzen-lucht-lucht-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryby-awarii-powietrze-ziemia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
   </url>
   <url>
     <loc>https://skyblip.eu/nl/blog/gps-naar-tablet</loc>
@@ -3856,6 +4207,45 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/skydemon-verkeersontvanger"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/odbiornik-ruchu-skydemon"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/skydemon-traffic-receiver"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/nl/blog/storingen-lucht-luchtradio</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
   </url>
   <url>
     <loc>https://skyblip.eu/nl/blog/twee-kastjes-en-ble</loc>
@@ -4288,7 +4678,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/pl/blog</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -4324,6 +4714,45 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/adsb-sil-en-lagen"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/adsb-sil-i-warstwy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsb-sil-and-layers"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
   </url>
   <url>
     <loc>https://skyblip.eu/pl/blog/dlaczego-ads-l</loc>
@@ -4389,6 +4818,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/adsl-interoperabiliteit"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/interoperacyjnosc-adsl"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/adsl-interoperability"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/blog/jeden-protokol-jedna-baza</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/one-protocol-one-database"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/un-protocole-une-base-de-donnees"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ein-protokoll-eine-datenbank"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/un-protocollo-un-database"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/un-protocolo-una-base-de-datos"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/ett-protokoll-en-databas"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/een-protocol-een-database"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/jeden-protokol-jedna-baza"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/one-protocol-one-database"/>
   </url>
   <url>
     <loc>https://skyblip.eu/pl/blog/kieszonkowy-czy-zabudowany</loc>
@@ -4593,6 +5035,19 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/kabelmodus"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryb-kablowy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/cable-mode"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/pl/blog/tryby-awarii-powietrze-ziemia</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/modes-de-defaillance-air-air-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modi-di-guasto-aria-aria-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modos-de-fallo-aire-aire-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/faalwijzen-lucht-lucht-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryby-awarii-powietrze-ziemia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
   </url>
   <url>
     <loc>https://skyblip.eu/pl/blog/tylko-adsl</loc>
@@ -5064,7 +5519,7 @@
   </url>
   <url>
     <loc>https://skyblip.eu/sv/blog</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog"/>
@@ -5178,6 +5633,71 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/eigen-vliegtuig"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/wlasny-samolot"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/own-aircraft"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/blog/ett-protokoll-en-databas</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/one-protocol-one-database"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/un-protocole-une-base-de-donnees"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ein-protokoll-eine-datenbank"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/un-protocollo-un-database"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/un-protocolo-una-base-de-datos"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/ett-protokoll-en-databas"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/een-protocol-een-database"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/jeden-protokol-jedna-baza"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/one-protocol-one-database"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/blog/felfall-luft-till-luft-mark-till-luft</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/modes-de-defaillance-air-air-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-boden-luft"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/modi-di-guasto-aria-aria-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/modos-de-fallo-aire-aire-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/faalwijzen-lucht-lucht-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/tryby-awarii-powietrze-ziemia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-and-ground"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-radio-air-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-luft-luft-funk"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-radio-aria-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-radio-aire-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-luft-till-luft-radio"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-lucht-luchtradio"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-radia-powietrze-powietrze"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-air-to-air"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-sol-air-reseau-mobile"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-mobilfunk-verkehr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-rete-mobile-in-volo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-red-movil-en-vuelo"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-mobilnat-i-luften"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-mobiel-netwerk-vlucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-sieci-komorkowej-w-locie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-mobile-network"/>
+  </url>
+  <url>
+    <loc>https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft</loc>
+    <lastmod>2026-12-25</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://skyblip.eu/fr/blog/pannes-relais-radio-sol-air"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://skyblip.eu/de/blog/ausfallarten-funkrelais"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://skyblip.eu/it/blog/guasti-ripetitore-radio-terra-aria"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://skyblip.eu/es/blog/fallos-rele-radio-tierra-aire"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://skyblip.eu/sv/blog/felfall-radiorela-mark-till-luft"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://skyblip.eu/nl/blog/storingen-radiorelais-grond-lucht"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://skyblip.eu/pl/blog/awarie-przekaznika-radiowego"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://skyblip.eu/blog/failure-modes-radio-relay"/>
   </url>
   <url>
     <loc>https://skyblip.eu/sv/blog/ficka-eller-fast</loc>

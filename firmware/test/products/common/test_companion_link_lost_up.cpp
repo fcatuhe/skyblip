@@ -3,12 +3,11 @@
 #include "core/events/link.h"
 #include "doctest/doctest.h"
 #include "test/support/product_rig.h"
+#include "test/support/rig_moves.h"
 
 using namespace skyblip;
 
 namespace {
-void taxi(Rig& rig, uint32_t seconds) { rig.seconds(seconds, 0, 300); }
-
 std::string last_config_frame(Rig& rig) {
     const auto& sent = rig.platform.link().sent;
     for (auto it = sent.rbegin(); it != sent.rend(); ++it)

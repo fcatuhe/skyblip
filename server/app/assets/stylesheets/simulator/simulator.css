@@ -376,6 +376,36 @@
     }
   }
 
+  @media (hover: none) and (pointer: coarse) {
+    :is(.simulator-cell--asi, .simulator-cell--horizon, .simulator-cell--alt) .simulator-dial {
+      flex-direction: column;
+    }
+
+    .simulator-dial input[type="range"] {
+      position: static;
+      opacity: 1;
+      pointer-events: auto;
+      height: 28px;
+      margin-block-start: var(--space-2xs);
+      background-size: 100% 12px;
+    }
+
+    .simulator-dial input[type="range"]::-webkit-slider-thumb {
+      width: 16px;
+      height: 24px;
+      margin-top: -6px;
+      border-radius: 3px;
+    }
+
+    .simulator-dial input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 24px;
+      border-radius: 3px;
+    }
+
+    .simulator-legend { display: none; }
+  }
+
   .simulator-status {
     font-size: var(--text-m);
     color: var(--ink-muted);
