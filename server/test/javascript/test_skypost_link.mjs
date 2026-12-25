@@ -9,7 +9,18 @@ import { readImage } from '#skyblip/image';
 import { decodeFrame, encodeFrame } from '#skyblip/link';
 import { LINK_REGISTRY } from '#skyblip/link_registry';
 import { reassemblePackets } from '#skyblip/smp';
-import { SKYPOST_SETTING_KEYS, SkypostLink, stationChanges, stationSettingsOf, stationSlugOf } from '#skyblip/skypost';
+import {
+  SKYPOST_SETTING_KEYS,
+  SkypostLink,
+  handOffStationDevice,
+  isSkypostName,
+  stationChanges,
+  stationPathOf,
+  stationSettingsOf,
+  stationSlugOf,
+  stationSlugOfName,
+  takeHandedOffStationDevice,
+} from '#skyblip/skypost';
 import { CHANNEL, decodeWireFrames, encodeWireFrame } from '#skyblip/wire_frame';
 import { SKYBLIP_USB_PRODUCT, SKYBLIP_USB_VENDOR, usbHandleFor } from '#skyblip/usb_link';
 
@@ -571,4 +582,61 @@ test('SkypostLink blocks operations for wrong product or mismatched expectedSlug
   assert.equal(wrongSlug.link.state.canInstall, false);
   assert.equal(await wrongSlug.link.saveSettings({ station_name: 'NOPE' }), false);
   wrongSlug.link.disconnect();
+});
+
+test('skyPost name helpers and single-use device handoff resolve station slugs and install routes', () => {
+  assert.equal(isSkypostName('skyPost Deck 000020'), true);
+  assert.equal(isSkypostName('activate 0A44 skyPost'), true);
+  assert.equal(isSkypostName('skyPost Deck'), true);
+  assert.equal(isSkypostName('skyBlip Go 000020'), false);
+  assert.equal(isSkypostName('activate 0A44 skyBlip'), false);
+  assert.equal(stationSlugOfName('skyPost Deck 000020'), 'post-000020');
+  assert.equal(stationSlugOfName('activate 0A44 skyPost'), null);
+  assert.equal(stationPathOf({ name: 'skyPost Deck 000020' }), '/briefing/skypost/stations/post-000020');
+  assert.equal(stationPathOf({ address: '000020' }), '/briefing/skypost/stations/post-000020');
+  assert.equal(stationPathOf({ name: 'activate 0A44 skyPost' }), '/briefing/skypost/install');
+  assert.equal(stationPathOf({ address: null }), '/briefing/skypost/install');
+
+  const marker = { name: 'skyPost Deck 000020' };
+  handOffStationDevice(marker, { slug: 'post-000020' });
+  assert.equal(takeHandedOffStationDevice('post-00012a'), null);
+  assert.equal(takeHandedOffStationDevice('post-000020'), marker);
+  assert.equal(takeHandedOffStationDevice('post-000020'), null);
+});
+
+test('SkypostLink exposes device and ignores late close events from a replaced connection', async () => {
+  const stationA = new FakeStation({ usb: false });
+  const devA = stationA.bleDevice();
+  let staleClose = null;
+  const origAdd = devA.addEventListener;
+  devA.addEventListener = (type, fn) => {
+    if (type === 'gattserverdisconnected') staleClose = fn;
+    origAdd(type, fn);
+  };
+  devA.gatt.disconnect = () => {
+    devA.gatt.connected = false;
+  };
+
+  const stationB = new FakeStation({ usb: false });
+  stationB.address = 0x000020;
+  const devB = stationB.bleDevice();
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { bluetooth: { requestDevice: async () => devA } },
+    configurable: true,
+    writable: true,
+  });
+
+  const { link, until } = harness();
+  await link.connect(devA);
+  await until(state => state.phase === 'ready' && state.address === '00012A');
+  assert.equal(link.device, devA);
+
+  await link.connect(devB);
+  await until(state => state.phase === 'ready' && state.address === '000020');
+  assert.equal(link.device, devB);
+
+  staleClose();
+  assert.equal(link.linked, true);
+  assert.equal(link.state.address, '000020');
+  link.disconnect();
 });

@@ -15,7 +15,7 @@ function airwaves(...fakes) {
   const devices = new Map(fakes.map(fake => [fake, fake.device()]));
   const asked = [];
   const matches = (fake, filters) => filters.some(({ name, namePrefix, services }) =>
-    (name && fake.name === name) || (namePrefix && fake.name.startsWith(namePrefix)) || (services && fake.name.startsWith('skyBlip')));
+    (name && fake.name === name) || (namePrefix && fake.name.startsWith(namePrefix)) || (services && (fake.name.startsWith('skyBlip') || fake.product === 'skypost')));
   const radio = {
     asked,
     picks: [],
@@ -1064,4 +1064,150 @@ test('setAutoUsb(false) stops restore and serial plug-in events from opening per
   serial.dispatchEvent(Object.assign(new Event('connect'), { port: goPort }));
   await new Promise(resolve => setTimeout(resolve, 30));
   assert.equal(go.usb.connected, false);
+});
+
+test('slugFromState never classifies a skyPost as a Go even when activated with an address', () => {
+  assert.equal(slugFromState({ address: '000020', identity: { product: 'skypost', variant: 'deck', bluetoothTag: 0x0a44 }, settings: {} }), null);
+  assert.equal(slugFromState({ address: null, identity: { product: 'skypost', variant: 'deck', bluetoothTag: 0x0a44 }, settings: {} }), null);
+});
+
+test('Fleet redirects BLE skyPost picks without claiming the station or adding it to the aircraft fleet', async () => {
+  const shelf = storage();
+  const recorded = [];
+  const journal = { record: (name, payload, context) => recorded.push({ name, payload, context }) };
+  const activated = new FakeSkyblip({ name: 'skyPost Deck 000020', product: 'skypost', variant: 'deck', address: 0x000020, bluetoothTag: 0x0a44 });
+  const unactivated = new FakeSkyblip({ name: 'activate 0A44 skyPost', product: 'skypost', variant: 'deck', address: null, bluetoothTag: 0x0a44 });
+  const radio = airwaves(activated, unactivated);
+  const fleet = new Fleet({ storage: shelf, journal });
+
+  radio.picks.push(activated);
+  const first = await fleet.connectNew();
+  assert.equal(first.product, 'skypost');
+  assert.equal(first.skypostSlug, 'post-000020');
+  assert.equal(first.skypostPath, '/briefing/skypost/stations/post-000020');
+  assert.equal(first.handle, radio.deviceOf(activated));
+  assert.equal(activated.connected, false);
+  assert.deepEqual(fleet.units, []);
+  assert.deepEqual(fleet.remembered, []);
+  assert.equal(shelf.getItem('skyblip.devices.v1'), null);
+  assert.equal(recorded[0].name, 'bluetooth.chooser_picked');
+  assert.equal(recorded[0].payload.known, true);
+  assert.equal(recorded[0].context.device, 'post-000020');
+
+  radio.picks.push(unactivated);
+  const second = await fleet.connectNew();
+  assert.equal(second.product, 'skypost');
+  assert.equal(second.skypostSlug, null);
+  assert.equal(second.skypostPath, '/briefing/skypost/install');
+  assert.equal(second.handle, radio.deviceOf(unactivated));
+  assert.equal(unactivated.connected, false);
+  assert.deepEqual(fleet.units, []);
+  assert.equal(recorded[1].payload.known, true);
+});
+
+test('Fleet redirects USB skyPost connections cleanly, closes the port, and never remembers them as Go', async () => {
+  const shelf = storage();
+  const recorded = [];
+  const journal = { record: (name, payload, context) => recorded.push({ name, payload, context }) };
+
+  const activated = new FakeSkyblip({
+    name: 'skyPost Deck 000020',
+    product: 'skypost',
+    variant: 'deck',
+    address: 0x000020,
+    bluetoothTag: 0x0a44,
+    usbLink: true,
+    bufSize: 2475,
+  });
+  activated.answerBrowser = function (command, _fields, transport) {
+    this.acknowledge(false, 'unknown_command', transport);
+  };
+  const port = activated.usbPort();
+
+  const unactivated = new FakeSkyblip({
+    name: 'activate 0A44 skyPost',
+    product: 'skypost',
+    variant: 'deck',
+    address: null,
+    bluetoothTag: 0x0a44,
+    usbLink: true,
+    bufSize: 2475,
+  });
+  unactivated.answerBrowser = function (command, _fields, transport) {
+    this.acknowledge(false, 'unknown_command', transport);
+  };
+  const unactivatedPort = unactivated.usbPort();
+
+  const serial = Object.assign(new EventTarget(), {
+    ports: [port, unactivatedPort],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => port,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: shelf, journal });
+  const started = performance.now();
+  const result = await fleet.connectNewUsb();
+  assert.ok(performance.now() - started < 1500);
+  assert.equal(result.product, 'skypost');
+  assert.equal(result.skypostSlug, 'post-000020');
+  assert.equal(result.skypostPath, '/briefing/skypost/stations/post-000020');
+  assert.equal(activated.usb.connected, false);
+  assert.deepEqual(fleet.units, []);
+  assert.deepEqual(fleet.remembered, []);
+  assert.equal(shelf.getItem('skyblip.devices.v1'), null);
+  assert.ok(recorded.every(entry => entry.context?.device !== 'go-000020'));
+
+  const unactivatedResult = await fleet.connectNewUsb({ port: unactivatedPort });
+  assert.equal(unactivatedResult.product, 'skypost');
+  assert.equal(unactivatedResult.skypostSlug, null);
+  assert.equal(unactivatedResult.skypostPath, '/briefing/skypost/install');
+  assert.equal(unactivated.usb.connected, false);
+  assert.deepEqual(fleet.units, []);
+
+  const autoResult = await fleet.connectNewUsb({ port, automatic: true });
+  assert.equal(autoResult, null);
+  assert.equal(activated.usb.connected, false);
+  assert.deepEqual(fleet.units, []);
+});
+
+test('Fleet surfaces claimed without creating a Go when a USB skyPost is held by another session', async () => {
+  const shelf = storage();
+  const station = new FakeSkyblip({
+    name: 'skyPost Deck 000020',
+    product: 'skypost',
+    variant: 'deck',
+    address: 0x000020,
+    bluetoothTag: 0x0a44,
+    usbLink: true,
+    claimedBy: 1,
+    bufSize: 2475,
+  });
+  const port = station.usbPort();
+  const serial = Object.assign(new EventTarget(), {
+    ports: [port],
+    getPorts: async () => [...serial.ports],
+    requestPort: async () => port,
+  });
+  Object.defineProperty(globalThis, 'navigator', { value: { serial, userAgentData: { platform: 'Linux', mobile: false } }, configurable: true, writable: true });
+
+  const fleet = new Fleet({ storage: shelf });
+  const result = await fleet.connectNewUsb();
+  assert.equal(result.skypostPath, undefined);
+  assert.equal(result.linked, false);
+  assert.equal(result.state?.notice?.key, 'claimed');
+  assert.equal(station.usb.connected, false);
+  assert.deepEqual(fleet.units, []);
+  assert.deepEqual(fleet.remembered, []);
+});
+
+test('Fleet purges previously misclassified skyPost records from localStorage on load', () => {
+  const shelf = storage();
+  shelf.setItem('skyblip.devices.v1', JSON.stringify([
+    { slug: 'go-000020', name: 'skyBlip Go 000020', product: 'skypost' },
+    { slug: 'go-00012a', name: 'skyBlip Go 00012A', product: 'go' },
+  ]));
+  const fleet = new Fleet({ storage: shelf });
+  assert.deepEqual(fleet.remembered.map(unit => unit.slug), ['go-00012a']);
+  assert.deepEqual(JSON.parse(shelf.getItem('skyblip.devices.v1')).map(record => record.slug), ['go-00012a']);
 });

@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { Activator, httpServer } from "#skyblip/activation"
 import { bluetoothReadiness, hasUsbLink, installedNames, joinFleet } from "#skyblip/fleet"
+import { handOffStationDevice } from "#skyblip/skypost"
 import { DRIVE_NAMES, Installer } from "#skyblip/installer"
 import { sharedJournal } from "#skyblip/journal"
 import { browserSupport, onDesktopLinux } from "#skyblip/readiness"
@@ -151,6 +152,11 @@ export default class extends Controller {
   }
 
   #enterUnit(unit) {
+    if (unit?.skypostPath) {
+      handOffStationDevice(unit.handle, { slug: unit.skypostSlug })
+      Turbo.visit(unit.skypostPath)
+      return true
+    }
     if (unit && (!unit.linked || unit.state?.notice?.key === "claimed")) {
       this.#connectFailed(this.#unreached(unit), unit.slug)
       return false

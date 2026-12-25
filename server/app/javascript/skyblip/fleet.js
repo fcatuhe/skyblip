@@ -5,6 +5,7 @@ import { ActivationWitness, DeviceWitness } from '#skyblip/device_journal';
 import { releaseHasUsbLink } from '#skyblip/image';
 import { journalOrNull, localStorageOrNull } from '#skyblip/journal';
 import { bluetoothReadiness, hasUsbLink } from '#skyblip/readiness';
+import { isSkypostName, stationPathOf, stationSlugOf, stationSlugOfName } from '#skyblip/skypost';
 import { TabLease } from '#skyblip/tab_lease';
 import { LINKED_PHASES, RETURN_EVERY_MS, Updater, productOf } from '#skyblip/update';
 import { isSkyblipPort, isUsbHandle, permittedUsbHandles, requestUsbHandle, usbHandleFor } from '#skyblip/usb_link';
@@ -28,6 +29,7 @@ const CHOOSER_EVENTS = {
 
 export function slugFromState(state) {
   const product = productOf(state);
+  if (product === 'skypost') return null;
   if (state?.address) return `go-${state.address.toLowerCase()}`;
   const tag = state?.identity?.bluetoothTag;
   if (tag === undefined || tag === null) return null;
@@ -35,6 +37,20 @@ export function slugFromState(state) {
   if (product === 'go' && state?.settings) return `activate-${code}`;
   if (product === 'bravo') return `bravo-${code}`;
   return null;
+}
+
+function skypostRedirect({ handle, address = null, name = null }) {
+  const slug = stationSlugOf(address) ?? stationSlugOfName(name);
+  return {
+    product: 'skypost',
+    slug,
+    skypostSlug: slug,
+    skypostPath: stationPathOf({ address, slug, name }),
+    handle,
+    linked: false,
+    remembered: false,
+    state: null,
+  };
 }
 
 function displayNameOf(slug, state, fallback = null) {
@@ -178,7 +194,7 @@ export class Unit {
   }
 
   get remembered() {
-    return !this.slug.startsWith('activate-') && !this.provisional && slugOf(this.name) !== null;
+    return this.product !== 'skypost' && !this.slug.startsWith('activate-') && !this.provisional && slugOf(this.name) !== null;
   }
 
   get linked() {
@@ -306,6 +322,7 @@ export class Fleet {
   #merged = new WeakMap();
   #pendingEntries = new WeakMap();
   #automaticUsb = new WeakSet();
+  #skypostRedirects = new WeakMap();
   #deferredUsbPorts = new Set();
   #relearning = new WeakMap();
   #autoUsb = true;
@@ -442,8 +459,10 @@ export class Fleet {
     const filter = activation ? 'activation' : names.length > 0 || namePrefixes.length > 0 ? 'installed' : 'new';
     const device = await this.#choose('bluetooth', filter, null, options);
     if (!device) return null;
+    if (isSkypostName(device.name)) return skypostRedirect({ handle: device, name: device.name });
     const unit = this.#unitFor(device);
     if (!unit.linked) await this.#connectUnit(unit, 'ble');
+    if (unit.product === 'skypost') return this.#evictSkypost(unit);
     return unit;
   }
 
@@ -455,8 +474,21 @@ export class Fleet {
     else this.#automaticUsb.delete(unit);
     if (!unit.linked) await this.#connectUnit(unit, 'usb', { automatic, claimed });
     let resolved = this.#resolve(unit);
-    if (resolved.linked && resolved.provisional) await this.#waitForIdentity(resolved);
+    if (resolved.linked && resolved.provisional && !this.#skypostRedirects.has(resolved)) {
+      await this.#waitForIdentity(resolved);
+    }
     resolved = this.#resolve(resolved);
+    const redirected = this.#skypostRedirects.get(resolved);
+    if (redirected) {
+      this.#skypostRedirects.delete(resolved);
+      await redirected.closing;
+      if (automatic) return null;
+      return redirected.claimed ? resolved : skypostRedirect({ handle: redirected.handle, address: redirected.address });
+    }
+    if (resolved.product === 'skypost') {
+      const handoff = await this.#evictSkypost(resolved);
+      return automatic ? null : handoff;
+    }
     await this.#relearning.get(resolved);
     return this.#resolve(resolved);
   }
@@ -619,8 +651,8 @@ export class Fleet {
     const started = performance.now();
     try {
       const picked = via === 'usb' ? await requestUsbHandle() : await requestDevice(options);
-      const matched = via === 'usb' ? null : slugOf(picked.name);
-      const known = via === 'usb' ? isSkyblipPort(picked.port) : matched !== null;
+      const matched = via === 'usb' ? null : (slugOf(picked.name) ?? stationSlugOfName(picked.name));
+      const known = via === 'usb' ? isSkyblipPort(picked.port) : (matched !== null || isSkypostName(picked.name));
       this.#journal?.record(events.picked, {
         filter, lasted_ms: Math.round(performance.now() - started), known,
       }, { device: matched ?? slug });
@@ -652,7 +684,7 @@ export class Fleet {
     return new Promise(resolve => {
       const done = () => {
         const current = this.#resolve(unit);
-        return !current.provisional || !current.linked || current.state?.notice?.key === 'claimed';
+        return !current.provisional || !current.linked || current.state?.notice?.key === 'claimed' || this.#skypostRedirects.has(current);
       };
       if (done()) return resolve();
       const timer = setTimeout(() => {
@@ -717,6 +749,15 @@ export class Fleet {
 
   #heard(unit, state) {
     if (unit.provisional) {
+      if (productOf(state) === 'skypost') {
+        if (this.#automaticUsb.has(unit) || state.settings || state.notice?.key === 'claimed') {
+          this.#captureSkypost(unit, state);
+          return;
+        }
+        this.#record(unit, unit.witness.witness(state, { attempted: state.attempt?.version ?? null, record: unit.record, betas: this.betas }));
+        this.changed();
+        return;
+      }
       const canonical = slugFromState(state);
       const matched = (canonical && this.#units.get(canonical)) || this.#matchByIdentity(unit, state.identity);
       if (matched && matched !== unit) {
@@ -735,7 +776,7 @@ export class Fleet {
     } else if (isUsbHandle(unit.handle)) {
       const canonical = slugFromState(state);
       const activating = unit.slug.startsWith('activate-') && Boolean(state.address);
-      if (canonical && canonical !== unit.slug && !activating) {
+      if (productOf(state) === 'skypost' || (canonical && canonical !== unit.slug && !activating)) {
         unit.detach();
         this.changed();
         this.#drainDeferredUsb();
@@ -768,6 +809,33 @@ export class Fleet {
     }
     this.changed();
     this.#drainDeferredUsb();
+  }
+
+  #captureSkypost(unit, state) {
+    if (this.#skypostRedirects.has(unit)) return;
+    const address = state.address ?? null;
+    const slug = stationSlugOf(address);
+    const handle = unit.handle;
+    this.#automaticUsb.delete(unit);
+    this.#units.delete(unit.slug);
+    this.#record(unit, unit.witness.witness(state, { attempted: state.attempt?.version ?? null, record: unit.record, betas: this.betas }));
+    this.#flushPending(unit, slug);
+    const closing = Promise.resolve(unit.disconnect());
+    this.#skypostRedirects.set(unit, { handle, address, closing, claimed: state.notice?.key === 'claimed' });
+    this.changed();
+    this.#drainDeferredUsb();
+  }
+
+  async #evictSkypost(unit) {
+    const address = unit.state?.address ?? null;
+    const handle = unit.handle;
+    this.#automaticUsb.delete(unit);
+    this.#units.delete(unit.slug);
+    this.#pendingEntries.delete(unit);
+    await unit.disconnect();
+    this.changed();
+    this.#drainDeferredUsb();
+    return skypostRedirect({ handle, address, name: handle?.name ?? null });
   }
 
   #reconcile(unit, canonicalSlug, existing = this.#units.get(canonicalSlug)) {
@@ -844,7 +912,14 @@ export class Fleet {
   #recall() {
     try {
       const records = JSON.parse(this.#storage?.getItem(STORAGE_KEY) ?? '[]');
-      return Array.isArray(records) ? records.filter(record => SLUG.test(record?.slug)) : [];
+      if (!Array.isArray(records)) return [];
+      const valid = records.filter(record => SLUG.test(record?.slug) && record?.product !== 'skypost');
+      if (valid.length !== records.length) {
+        try {
+          this.#storage?.setItem(STORAGE_KEY, JSON.stringify(valid));
+        } catch {}
+      }
+      return valid;
     } catch (error) {
       console.warn('The devices this browser remembered could not be read:', error.message);
       return [];
