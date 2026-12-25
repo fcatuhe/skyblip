@@ -1,11 +1,11 @@
 #include "hardware/parts/l76k/l76k.h"
 
+#include <cstring>
+
 namespace skyblip::parts {
 
 void L76k::send(const char* sentence, uint32_t now_ms) {
-    size_t bytes = 0;
-    while (sentence[bytes]) bytes++;
-    uart_.write(reinterpret_cast<const uint8_t*>(sentence), bytes);
+    uart_.write(reinterpret_cast<const uint8_t*>(sentence), std::strlen(sentence));
     last_command_ms_ = now_ms;
 }
 

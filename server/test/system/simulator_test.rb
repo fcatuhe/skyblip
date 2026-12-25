@@ -212,7 +212,124 @@ class SimulatorTest < ApplicationSystemTestCase
     assert_equal initial_turn, turn.value
   end
 
+  test "the briefing device simulator fits inside a phone screen without horizontal overflow" do
+    directory = Release.local_simulator
+    assert directory, "Run make -C firmware browser first"
+
+    with_memory_cache do
+      VCR.use_cassette("github/simulator", allow_playback_repeats: true) do
+        release = Release.simulator
+        (Release::SIMULATOR_RUNTIME + [ Release::SIMULATOR_SCENARIOS ]).each do |file|
+          Rails.cache.write("github/releases/#{release.tag}/#{file}", File.binread(File.join(directory, file)))
+        end
+
+        page.current_window.resize_to(390, 844)
+        visit "/briefing/simulator"
+        using_wait_time(8) { assert_selector "[data-dev-simulator-target=scenario]:not([disabled])" }
+
+        metrics = page.evaluate_script(<<~JS)
+          (() => {
+            const vw = document.documentElement.clientWidth
+            const boundsOf = selector => {
+              const el = document.querySelector(selector)
+              if (!el) return null
+              const rect = el.getBoundingClientRect()
+              return { left: Math.floor(rect.left), right: Math.ceil(rect.right) }
+            }
+            const panels = [...document.querySelectorAll(".dev-simulator .panel")].map(el => el.getBoundingClientRect())
+            return {
+              vw,
+              scrollWidth: document.documentElement.scrollWidth,
+              main: boundsOf("main.app-main"),
+              section: boundsOf("section.dev-simulator"),
+              device: boundsOf(".dev-simulator .device"),
+              case: boundsOf(".dev-simulator .sb-case"),
+              scenario: boundsOf("[data-dev-simulator-target=scenario]"),
+              panels: {
+                left: Math.min(...panels.map(rect => Math.floor(rect.left))),
+                right: Math.max(...panels.map(rect => Math.ceil(rect.right)))
+              }
+            }
+          })()
+        JS
+
+        assert_operator metrics["scrollWidth"], :<=, metrics["vw"], "Document overflowed phone width: #{metrics.inspect}"
+        %w[main section device case scenario panels].each do |key|
+          assert_operator metrics[key]["left"], :>=, 0, "#{key} overflowed left edge: #{metrics.inspect}"
+          assert_operator metrics[key]["right"], :<=, metrics["vw"], "#{key} overflowed right edge: #{metrics.inspect}"
+        end
+      end
+    end
+  ensure
+    page.current_window.resize_to(*ApplicationSystemTestCase::SCREEN_SIZE)
+  end
+
+  test "a touch device shows the flight sliders and hides the keyboard legend" do
+    assert Release.local_simulator, "Run make -C firmware browser first"
+
+    emulate_touch_phone
+    visit "/try"
+    using_wait_time(8) { assert_selector ".simulator--running" }
+
+    assert_equal true, page.evaluate_script("matchMedia('(hover: none) and (pointer: coarse)').matches")
+    assert_equal "none", page.evaluate_script("getComputedStyle(document.querySelector('.simulator-legend')).display")
+
+    %w[speed altitude turn slip track climb].each do |axis|
+      metrics = page.evaluate_script(<<~JS)
+        (() => {
+          const input = document.querySelector("[data-axis='#{axis}']")
+          const style = getComputedStyle(input)
+          const rect = input.getBoundingClientRect()
+          return { opacity: style.opacity, pointerEvents: style.pointerEvents, height: rect.height, width: rect.width }
+        })()
+      JS
+      assert_equal "1", metrics["opacity"], "Expected #{axis} slider to be visible on touch"
+      assert_not_equal "none", metrics["pointerEvents"], "Expected #{axis} slider to accept touch"
+      assert_operator metrics["height"], :>=, 24, "Expected #{axis} slider to be tall enough to touch"
+      assert_operator metrics["width"], :>, 40, "Expected #{axis} slider to have usable width"
+    end
+
+    assert_operator page.evaluate_script("document.documentElement.scrollWidth"), :<=, 390
+
+    page.execute_script(<<~JS)
+      const turn = document.querySelector("[data-axis='turn']")
+      turn.value = "30"
+      turn.dispatchEvent(new Event("input", { bubbles: true }))
+      const climb = document.querySelector("[data-axis='climb']")
+      climb.value = "500"
+      climb.dispatchEvent(new Event("input", { bubbles: true }))
+    JS
+
+    assert_equal "+3.0 °/s", find("[data-simulator-target=turnReadout]").text
+    assert_equal "+500 fpm", find("[data-simulator-target=climbReadout]").text
+
+    page.execute_script(<<~JS)
+      const controller = Stimulus.getControllerForElementAndIdentifier(document.querySelector(".simulator"), "simulator")
+      controller.sim.advance(controller.sim.elapsedMs() + 10000)
+    JS
+    page.document.synchronize(4) do
+      track_readout = find("[data-simulator-target=trackReadout]").text.to_i
+      track_value = find("[data-axis=track]").value.to_i
+      raise Capybara::ExpectationNotMet, "Expected TRK slider (#{track_value}) to follow flown track (#{track_readout})" unless track_readout != 225 && track_value == track_readout
+    end
+  ensure
+    clear_touch_emulation
+  end
+
   private
+    def emulate_touch_phone(width: 390, height: 844)
+      page.driver.browser.page.command(
+        "Emulation.setDeviceMetricsOverride",
+        width:, height:, deviceScaleFactor: 2, mobile: true
+      )
+      page.driver.browser.page.command("Emulation.setTouchEmulationEnabled", enabled: true)
+    end
+
+    def clear_touch_emulation
+      page.driver.browser.page.command("Emulation.clearDeviceMetricsOverride")
+      page.driver.browser.page.command("Emulation.setTouchEmulationEnabled", enabled: false)
+    end
+
     def wait_for_simulator_controller
       page.document.synchronize(8) do
         raise Capybara::ExpectationNotMet, "the simulator has not connected" unless page.evaluate_script(<<~JS)

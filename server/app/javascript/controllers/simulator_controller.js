@@ -67,6 +67,7 @@ export default class extends Controller {
   static values = { src: String, screens: Object }
 
   #generation = 0
+  #flown = {}
 
   connect() {
     this.bootTimer = setTimeout(() => this.start(), BOOT_DELAY_MS)
@@ -97,6 +98,7 @@ export default class extends Controller {
       if (!sim.loadScenario(scenario, scenario.length)) throw new Error("The firmware rejected the paired scenario")
     }
     this.sim = sim
+    this.#flown = {}
     this.departures = { nearby: new Map(), adsb: new Map() }
     this.nextTrafficMs = FIRST_TRAFFIC_MS
     this.element.classList.add("simulator--running")
@@ -280,8 +282,17 @@ export default class extends Controller {
   }
 
   #flownState() {
-    this.#show("altitude", Math.round((this.sim.altitudeHaeMm() * FEET_PER_METRE) / 10_000) * 10)
-    this.#show("track", Math.round(this.sim.trackCdeg() / 100) % 360)
+    this.#sync("altitude", Math.round((this.sim.altitudeHaeMm() * FEET_PER_METRE) / 10_000) * 10)
+    this.#sync("track", Math.round(this.sim.trackCdeg() / 100) % 360)
+  }
+
+  #sync(axis, value) {
+    this.#show(axis, value)
+    const previous = this.#flown[axis]
+    this.#flown[axis] = value
+    if (previous === undefined || value === previous) return
+    const dial = this[`${axis}Target`]
+    if (!dial.matches(":active") && document.activeElement !== dial) dial.value = value
   }
 
   #screen() {

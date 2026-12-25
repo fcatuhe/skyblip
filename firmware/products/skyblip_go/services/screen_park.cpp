@@ -1,11 +1,18 @@
 #include "core/power/cutoff.h"
+#include "products/skyblip_go/pages/frame.h"
 #include "products/skyblip_go/pages/installing.h"
-#include "products/skyblip_go/pages/parked.h"
 #include "products/skyblip_go/pages/recovery.h"
 #include "products/skyblip_go/services/screen.h"
 #include "ui/widgets/wordmark.h"
 
 namespace skyblip::go {
+
+namespace {
+
+constexpr BodyLine kParkedFlatCell[] = {{"BATTERY EMPTY"}};
+constexpr BodyLine kParkedLowCell[] = {{"CHARGE THE"}, {"BATTERY"}};
+
+}
 
 void ScreenService::park(ParkFrame frame) {
     screen_test_.end(diagnostics::ScreenTestOutcome::Parked, last_tick_ms_);
@@ -59,8 +66,8 @@ void ScreenService::draw_park_frame(ParkFrame frame) {
         case ParkFrame::Installing: draw_installing(framebuffer_); return;
         case ParkFrame::Recovery: draw_recovery(framebuffer_, recovery_path_); return;
         case ParkFrame::Blank: framebuffer_.clear(true); return;
-        case ParkFrame::FlatCell: draw_parked_cell(kParkedFlatCell, kParkedFlatCellLines); return;
-        case ParkFrame::LowCell: draw_parked_cell(kParkedLowCell, kParkedLowCellLines); return;
+        case ParkFrame::FlatCell: draw_parked_cell(kParkedFlatCell, 1); return;
+        case ParkFrame::LowCell: draw_parked_cell(kParkedLowCell, 2); return;
         case ParkFrame::Wordmark:
         default:
             framebuffer_.clear(true);

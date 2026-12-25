@@ -41,11 +41,6 @@ void use_second_from_the_list(Rig& go) {
     change(go);
 }
 
-bool glass_reads(Rig& rig, const char* text, int scale, bool ink = true) {
-    return reads_in(rig.product.screen().framebuffer(), text, 0, 0, go::kGlassWidth,
-                    go::kGlassHeight, scale, ink);
-}
-
 }
 
 TEST_CASE("aircraft switch: USE in the list switches, gives the radar back and is stored" *
