@@ -456,17 +456,15 @@ void ScreenService::render(uint32_t now_ms) {
 
 timing::NoTx ScreenService::no_tx_for(Page page, bool bravo_fix) const {
     if (page == Page::Bravo) return timing::NoTx::None;
-    const timing::TransmitGate& gate = context_.state.transmit;
-    if (gate.shown() != timing::NoTx::None) return gate.shown();
-    const timing::NoTx held = gate.held();
-    if (held == timing::NoTx::Utc) return timing::NoTx::Utc;
+    const timing::NoTx held = context_.state.transmit.held();
     if (held == timing::NoTx::Fix) {
         if (page == Page::GMeter || page == Page::SixPack || page == Page::BravoLog)
             return timing::NoTx::Fix;
         if (page == Page::Radar && (bravo_fix || off_in_min().has_value() || battery_low()))
             return timing::NoTx::Fix;
+        return timing::NoTx::None;
     }
-    return timing::NoTx::None;
+    return held;
 }
 
 const SelfTestPart* ScreenService::self_test_now() {

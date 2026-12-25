@@ -297,6 +297,27 @@ TEST_CASE("no tx glass: a fix lost in flight shows NO TX FIX on G meter and six-
     CHECK(reads_in(simulator.panel(), "G METER", 30, 0, 170, 21, 2));
 }
 
+TEST_CASE("no tx glass: NO TX stays on the G meter when a lost fix returns without PPS") {
+    simulator::Simulator simulator;
+    REQUIRE(simulator.setup() == Status::Ok);
+    simulator.world().set_fix(true);
+    uint32_t now_ms = past_settling(simulator);
+    while (simulator.product().screen().page() != go::Page::GMeter) now_ms = tap(simulator, now_ms);
+    REQUIRE(simulator.product().screen().page() == go::Page::GMeter);
+
+    simulator.world().set_fix(false);
+    simulator.world().set_pps_locked(false);
+    const uint32_t lost_dur_ms = timing::TransmitGate::kNoTxHoldMs + 6000;
+    run_on(simulator, now_ms, lost_dur_ms);
+    REQUIRE(wears_no_tx(simulator, "FIX"));
+
+    simulator.world().set_fix(true);
+    run_on(simulator, now_ms + lost_dur_ms + 5, 3000);
+    CHECK(simulator.product().state().transmit.unmet() == timing::NoTx::Pps);
+    CHECK_FALSE(simulator.product().state().transmit.on_air());
+    CHECK(wears_no_tx(simulator, "PPS"));
+}
+
 TEST_CASE("no tx glass: nearby shows NO TX inside the GO row and keeps GO intact") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);

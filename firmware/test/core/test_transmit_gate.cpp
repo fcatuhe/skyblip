@@ -203,4 +203,9 @@ TEST_CASE("transmit gate: held tracks Fix and Utc after first fix while shown ke
     gate.judge(no_utc, 70100);
     CHECK(gate.shown() == NoTx::None);
     CHECK(gate.held() == NoTx::Utc);
+
+    const Requirements no_pps = without(&Requirements::pps);
+    gate.judge(no_pps, 70150);
+    CHECK(gate.shown() == NoTx::None);
+    CHECK(gate.held() == NoTx::Pps);
 }
