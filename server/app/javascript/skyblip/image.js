@@ -17,6 +17,7 @@ const CLASS_BYTES = 16;
 const PRODUCT_CLASSES = {
   d1d4d6655f2b5695ad59f122902c2120: 'go',
   '46d97790da405396a354779456a09465': 'bravo',
+  fc484e0a87d35809aecb5eda532e340d: 'skypost',
 };
 const KEY_HASH_BYTES = 32;
 const KEY_PREFIX_BYTES = 4;
@@ -74,6 +75,12 @@ export function imageEnd(bytes) {
   if (at + TLV_INFO_BYTES > view.byteLength || view.getUint16(at, true) !== TLV_MAGIC) return null;
   const end = at + view.getUint16(at + 2, true);
   return end <= view.byteLength ? end : null;
+}
+
+export function imageProductRefusal(imageProduct, deviceProduct) {
+  if (imageProduct && deviceProduct && imageProduct !== deviceProduct) return 'wrong_product';
+  if (!imageProduct && deviceProduct) return 'unmarked_image';
+  return null;
 }
 
 export function fullImageNeeded(deviceImu, pin) {

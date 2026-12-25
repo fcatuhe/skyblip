@@ -1,5 +1,5 @@
 import { GATT_WRITE_BYTES, addressOf, hasWebBluetooth } from '#skyblip/ble';
-import { compareVersions, fullImageNeeded, parseVersion, readImage, sha256, versionText } from '#skyblip/image';
+import { compareVersions, fullImageNeeded, imageProductRefusal, parseVersion, readImage, sha256, versionText } from '#skyblip/image';
 import { FirmwareAttestation } from '#skyblip/attestation';
 import { installReportOf, landingOf } from '#skyblip/install_report';
 import { hex } from '#skyblip/link';
@@ -8,8 +8,8 @@ import { onDesktopLinux } from '#skyblip/readiness';
 import { aircraftOf, keepsSeveral } from '#skyblip/aircraft';
 import { changedSettings, goAlarmOf, settingsFrame, settingsOf, soundsOf, statusOf } from '#skyblip/settings';
 import {
-  GROUP, RC, SmpClient, SmpError, SmpTimeout, SmpWriteRejected,
-  dataRoom, packetBudget, probeWriteBytes, runningVersion, upload,
+  GROUP, RC, SmpClient, SmpError, SmpTimeout,
+  measureWriteBytes, packetBudget, runningVersion, uploadImage,
 } from '#skyblip/smp';
 import { canConnect, connect, isUsbHandle } from '#skyblip/transport';
 import { BrowserTrust, storedBrowserKey } from '#skyblip/trust';
@@ -27,8 +27,6 @@ const IMAGE_REFUSALS = {
   27: 'older',
   30: 'too_large',
 };
-
-const SMALLER_WRITES = [244, 182, GATT_WRITE_BYTES];
 
 export const LINKED_PHASES = new Set(['ready', 'asking', 'confirming', 'uploading', 'installing']);
 const RETURN_WITHIN_MS = 120_000;
@@ -63,7 +61,7 @@ export function noticeOf(error) {
   return { key: 'failed', detail: error.message };
 }
 
-function imageOf(reply) {
+export function imageOf(reply) {
   return {
     state: reply.image,
     from: reply.from ?? null,
@@ -83,7 +81,7 @@ function channelOf(reply) {
   return { held: reply.firmware_channel === 'none' ? null : reply.firmware_channel, at: reply.firmware_channel_at ?? 0 };
 }
 
-function identityOf(reply) {
+export function identityOf(reply) {
   return {
     product: reply.product,
     variant: reply.variant,
@@ -510,9 +508,8 @@ export class Updater {
 
   #refusal() {
     const unit = this.#state.image;
-    const product = productOf(this.#state);
-    if (this.#product && product && this.#product !== product) return 'wrong_product';
-    if (!this.#product && product) return 'unmarked_image';
+    const productRefusal = imageProductRefusal(this.#product, productOf(this.#state));
+    if (productRefusal) return productRefusal;
     const trusted = trustedKeys(unit);
     if (trusted && !trusted.includes(this.#key)) return 'wrong_key';
     if (this.#running && !unit?.downgrade && compareVersions(this.#version, this.#running) < 0) return 'older';
@@ -743,42 +740,37 @@ export class Updater {
 
   async #measureWrites() {
     if (this.#probed) return;
-    if (this.#device?.writeBytes) {
-      this.#writeBytes = this.#device.writeBytes;
-      this.#probed = true;
-      return;
-    }
-    try {
-      this.#writeBytes = await probeWriteBytes(this.#smp, this.#packetBytes);
-    } catch (error) {
-      if (error instanceof LinkLost) throw error;
-      this.#writeBytes = GATT_WRITE_BYTES;
-    }
+    this.#writeBytes = await measureWriteBytes({
+      smp: this.#smp,
+      packetBytes: this.#packetBytes,
+      fixedWriteBytes: this.#device?.writeBytes ?? null,
+      fallbackWriteBytes: GATT_WRITE_BYTES,
+      rethrow: error => error instanceof LinkLost,
+    });
     this.#probed = true;
   }
 
   async #sendImage(total) {
-    for (;;) {
-      try {
-        return await upload(this.#smp, this.#image, this.#sha, this.#uploadPacketBytes(), sent => this.#progressed(sent, total));
-      } catch (error) {
-        const smaller = this.#device?.writeBytes ? null : SMALLER_WRITES.find(size => size < this.#writeBytes);
-        if (!(error instanceof SmpWriteRejected) || !this.#device || !smaller) throw error;
-        this.#writeBytes = smaller;
-      }
-    }
+    return uploadImage({
+      smp: this.#smp,
+      bytes: this.#image,
+      sha: this.#sha,
+      packetBytes: this.#packetBytes,
+      writeBytes: this.#writeBytes,
+      fixedWriteBytes: this.#device?.writeBytes ?? null,
+      fallbackWriteBytes: GATT_WRITE_BYTES,
+      connected: () => Boolean(this.#device),
+      onWriteBytes: size => {
+        this.#writeBytes = size;
+      },
+      onProgress: sent => this.#progressed(sent, total),
+    });
   }
 
   #progressed(sent, total) {
     const shown = this.#state.progress;
     if (shown && percentOf(shown) === percentOf({ sent, total })) return;
     this.#set({ progress: { sent, total } });
-  }
-
-  #uploadPacketBytes() {
-    if (this.#device?.writeBytes) return this.#packetBytes;
-    const oneWrite = this.#writeBytes > GATT_WRITE_BYTES && dataRoom(this.#image, this.#sha, 0, this.#writeBytes) > 0;
-    return oneWrite ? Math.min(this.#packetBytes, this.#writeBytes) : this.#packetBytes;
   }
 
   #fail(error) {

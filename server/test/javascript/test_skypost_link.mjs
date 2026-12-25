@@ -5,7 +5,9 @@ import { FakeServer, VECTORS, keyPair, messages } from './fake_activation.mjs';
 import { signedImage } from './fake_image.mjs';
 import { UUID } from '#skyblip/ble';
 import { decode, encode } from '#skyblip/cbor';
+import { readImage } from '#skyblip/image';
 import { decodeFrame, encodeFrame } from '#skyblip/link';
+import { LINK_REGISTRY } from '#skyblip/link_registry';
 import { reassemblePackets } from '#skyblip/smp';
 import { SKYPOST_SETTING_KEYS, SkypostLink, stationChanges, stationSettingsOf, stationSlugOf } from '#skyblip/skypost';
 import { CHANNEL, decodeWireFrames, encodeWireFrame } from '#skyblip/wire_frame';
@@ -51,10 +53,11 @@ function wrapSmp(op, group, seq, id, payload) {
 }
 
 class FakeStation {
-  constructor({ usb = false, activated = true, requireConfirm = !usb } = {}) {
+  constructor({ usb = false, activated = true, requireConfirm = !usb, product = 'skypost' } = {}) {
     this.usb = usb;
     this.requireConfirm = requireConfirm;
     this.activated = activated;
+    this.product = product;
     this.address = activated ? 0x00012a : null;
     this.unitKey = keyPair(VECTORS.unit_seed);
     this.settings = {
@@ -210,8 +213,8 @@ class FakeStation {
     if (frame.command === 'identity') {
       this.sendConfigReply({
         command: 'identity',
-        product: 'skypost',
-        variant: 'deck',
+        product: this.product,
+        variant: this.product === 'skypost' ? 'deck' : 'standard',
         version: '0.4.1+100',
         release: false,
         device_id: VECTORS.device_id,
@@ -245,7 +248,7 @@ class FakeStation {
       this.sendConfigReply({ command: 'install_report' });
     } else if (frame.command === 'set') {
       const apply = () => {
-        for (const key of SKYPOST_SETTING_KEYS) {
+        for (const key of Object.keys(this.settings)) {
           if (key in frame) this.settings[key] = frame[key];
         }
         if ('wifi_passphrase' in frame) this.storedPassphrase = frame.wifi_passphrase;
@@ -312,9 +315,10 @@ class FakeStation {
   }
 }
 
-function harness() {
+function harness({ expectedSlug = null } = {}) {
   const watchers = [];
   const link = new SkypostLink({
+    expectedSlug,
     onChange: state => {
       for (const watcher of watchers.splice(0)) {
         if (watcher.until(state)) watcher.resolve(state);
@@ -415,7 +419,7 @@ test('SkypostLink saves Wi-Fi and station settings immediately over USB without 
   });
   const { link, until } = harness();
   await link.connect(usbHandleFor(port));
-  await until(state => state.settings && state.identity && state.running);
+  await until(state => state.phase === 'ready');
   assert.equal(link.state.transport, 'usb');
   assert.equal(link.state.identity.product, 'skypost');
   assert.equal(link.state.identity.variant, 'deck');
@@ -446,7 +450,7 @@ test('SkypostLink requires a button press over Bluetooth for settings and activa
   });
   const ble = harness();
   await ble.link.connect(bleStation.bleDevice());
-  await ble.until(state => state.settings && state.identity);
+  await ble.until(state => state.phase === 'ready');
   assert.equal(ble.link.state.transport, 'ble');
 
   await ble.link.saveSettings({ station_name: 'BLE-SITE' });
@@ -467,17 +471,36 @@ test('SkypostLink requires a button press over Bluetooth for settings and activa
   const server = new FakeServer();
   const usb = harness();
   await usb.link.connect(usbHandleFor(port));
-  await usb.until(state => state.settings && state.identity);
+  await usb.until(state => state.phase === 'ready');
   assert.equal(usb.link.state.address, null);
+  assert.equal(usb.link.state.canActivate, true);
   await usb.link.activate(server);
-  const activated = await usb.until(state => state.notice?.key === 'activated' && state.address);
+  const activated = await usb.until(state => state.notice?.key === 'activated' && state.activatedSlug === 'post-000001');
   assert.equal(activated.address, '000001');
   assert.equal(server.units.get(VECTORS.device_id).product, 'skypost');
   assert.equal(server.units.get(VECTORS.device_id).variant, 'deck');
   usb.link.disconnect();
 });
 
-test('SkypostLink uploads firmware over USB SMP without a button press and over Bluetooth SMP with one', async () => {
+test('SKYPOST_SETTING_KEYS derives every readable skypost key from the link registry and excludes wifi_passphrase', () => {
+  const configKeys = LINK_REGISTRY.frames.find(frame => frame.command === 'config').keys;
+  const expected = configKeys.filter(key => key.product === 'skypost' && !key.write_only).map(key => key.name);
+  assert.deepEqual(SKYPOST_SETTING_KEYS, expected);
+  assert.ok(!SKYPOST_SETTING_KEYS.includes('wifi_passphrase'));
+  const parsed = stationSettingsOf({ command: 'config', station_name: 'LFBD', wifi_passphrase: 'secret' });
+  assert.deepEqual(parsed, { station_name: 'LFBD' });
+});
+
+test('SkypostLink validates product image class before sending dfu and uploads multi-packet firmware', async () => {
+  const skypostImage = signedImage({ major: 0, minor: 5, revision: 0, build: 200 }, 6000, { product: 'skypost' });
+  const goImage = signedImage({ major: 0, minor: 5, revision: 0, build: 200 }, 512, { product: 'go' });
+  const unknownImage = signedImage({ major: 0, minor: 5, revision: 0, build: 200 }, 512, { product: 'other' });
+  const unmarkedImage = signedImage({ major: 0, minor: 5, revision: 0, build: 200 }, 512, { product: null });
+  assert.equal(readImage(skypostImage).product, 'skypost');
+  assert.equal(readImage(goImage).product, 'go');
+  assert.equal(readImage(unknownImage).product, 'unknown');
+  assert.equal(readImage(unmarkedImage).product, null);
+
   const station = new FakeStation({ usb: true });
   const port = station.usbPort();
   Object.defineProperty(globalThis, 'navigator', {
@@ -487,9 +510,17 @@ test('SkypostLink uploads firmware over USB SMP without a button press and over 
   });
   const { link, until } = harness();
   await link.connect(usbHandleFor(port));
-  await until(state => state.settings && state.running);
-  const image = signedImage({ major: 0, minor: 5, revision: 0, build: 200 }, 512, { product: 'skypost' });
-  await link.installFirmware(image, 'skypost-deck-0.5.0.signed.bin');
+  await until(state => state.phase === 'ready' && state.canInstall);
+
+  assert.equal(await link.installFirmware(goImage), false);
+  assert.equal(link.state.notice?.key, 'wrong_product');
+  assert.equal(await link.installFirmware(unknownImage), false);
+  assert.equal(link.state.notice?.key, 'wrong_product');
+  assert.equal(await link.installFirmware(unmarkedImage), false);
+  assert.equal(link.state.notice?.key, 'unmarked_image');
+  assert.ok(!station.commands.includes('dfu'));
+
+  assert.equal(await link.installFirmware(skypostImage), true);
   const installing = await until(state => state.phase === 'installing');
   assert.equal(installing.phase, 'installing');
   link.disconnect();
@@ -502,11 +533,42 @@ test('SkypostLink uploads firmware over USB SMP without a button press and over 
   });
   const ble = harness();
   await ble.link.connect(bleStation.bleDevice());
-  await ble.until(state => state.settings && state.running);
-  await ble.link.installFirmware(image, 'skypost-deck-0.5.0.signed.bin');
+  await ble.until(state => state.phase === 'ready' && state.canInstall);
+  await ble.link.installFirmware(skypostImage);
   await ble.until(state => state.phase === 'confirming');
   bleStation.press();
   const bleInstalling = await ble.until(state => state.phase === 'installing');
   assert.equal(bleInstalling.phase, 'installing');
   ble.link.disconnect();
+});
+
+test('SkypostLink blocks operations for wrong product or mismatched expectedSlug', async () => {
+  const wrongProductStation = new FakeStation({ usb: true, product: 'go' });
+  const goPort = wrongProductStation.usbPort();
+  const otherStation = new FakeStation({ usb: true });
+  otherStation.address = 0x0002bb;
+  const otherPort = otherStation.usbPort();
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { serial: { getPorts: async () => [goPort, otherPort] } },
+    configurable: true,
+    writable: true,
+  });
+
+  const wrongProduct = harness();
+  await wrongProduct.link.connect(usbHandleFor(goPort));
+  await wrongProduct.until(state => state.phase === 'ready');
+  assert.equal(wrongProduct.link.state.wrongProduct, true);
+  assert.equal(wrongProduct.link.state.canSave, false);
+  assert.equal(wrongProduct.link.state.canInstall, false);
+  assert.equal(await wrongProduct.link.saveSettings({ station_name: 'NOPE' }), false);
+  wrongProduct.link.disconnect();
+
+  const wrongSlug = harness({ expectedSlug: 'post-00012a' });
+  await wrongSlug.link.connect(usbHandleFor(otherPort));
+  await wrongSlug.until(state => state.phase === 'ready');
+  assert.equal(wrongSlug.link.state.wrongStation, true);
+  assert.equal(wrongSlug.link.state.canSave, false);
+  assert.equal(wrongSlug.link.state.canInstall, false);
+  assert.equal(await wrongSlug.link.saveSettings({ station_name: 'NOPE' }), false);
+  wrongSlug.link.disconnect();
 });

@@ -44,19 +44,51 @@ export function httpServer({ challenges, registrations, token = null, browser = 
   };
 }
 
+export class ActivationExchange {
+  #server;
+  #serverNonce = null;
+
+  constructor(server) {
+    this.#server = server;
+  }
+
+  reset() {
+    this.#serverNonce = null;
+  }
+
+  async answerChallenge({ nonce, server_key_id }) {
+    const answer = await this.#server.challenge({
+      unit_nonce: hex(nonce),
+      server_key_id: hex(server_key_id),
+    });
+    this.#serverNonce = answer.server_nonce;
+    return { command: 'register', server_nonce: answer.server_nonce, signature: answer.signature };
+  }
+
+  async answerRegistration({ command, ...frame }) {
+    const registration = relayed(frame);
+    const answer = await this.#server.register({ ...registration, server_nonce: this.#serverNonce });
+    return { command: 'unlock', serial: answer.serial, signature: answer.signature };
+  }
+}
+
+export function registrationUnit({ command, ...frame }) {
+  const registration = relayed(frame);
+  return `${registration.device_id} ${registration.public_key.slice(0, 8)}`;
+}
+
 export class Activator {
   #onChange;
-  #server;
+  #exchange;
   #device = null;
   #bluetoothDevice;
   #leaving = false;
   #lastCommand = null;
-  #serverNonce = null;
   #state = { phase: 'offline', device: null, address: null, read: false, notice: null };
 
   constructor({ onChange, server, device = null }) {
     this.#onChange = onChange;
-    this.#server = server;
+    this.#exchange = new ActivationExchange(server);
     this.#bluetoothDevice = device;
   }
 
@@ -128,23 +160,21 @@ export class Activator {
     this.#set({ phase: 'ready', notice: { key: reply.reason || 'refused' } });
   }
 
-  async #challenge({ nonce, server_key_id }) {
+  async #challenge(reply) {
     const device = this.#device;
-    const answer = await this.#ask(device, () => this.#server.challenge({ unit_nonce: hex(nonce), server_key_id: hex(server_key_id) }));
-    if (!answer) return;
-    this.#serverNonce = answer.server_nonce;
-    return this.#send({ command: 'register', server_nonce: answer.server_nonce, signature: answer.signature });
+    const command = await this.#ask(device, () => this.#exchange.answerChallenge(reply));
+    if (!command) return;
+    return this.#send(command);
   }
 
-  async #register({ command, ...frame }) {
+  async #register(reply) {
     const device = this.#device;
-    const registration = relayed(frame);
-    const unit = `${registration.device_id} ${registration.public_key.slice(0, 8)}`;
+    const unit = registrationUnit(reply);
     this.#set({ phase: 'registering' });
-    const answer = await this.#ask(device, () => this.#server.register({ ...registration, server_nonce: this.#serverNonce }), unit);
-    if (!answer) return;
+    const command = await this.#ask(device, () => this.#exchange.answerRegistration(reply), unit);
+    if (!command) return;
     this.#set({ phase: 'unlocking' });
-    return this.#send({ command: 'unlock', serial: answer.serial, signature: answer.signature });
+    return this.#send(command);
   }
 
   async #ask(device, request, unit = null) {
@@ -167,7 +197,7 @@ export class Activator {
     const lostKey = isUsbHandle(this.#bluetoothDevice) ? 'usb_link_lost' : 'link_lost';
     const notice = BUSY.has(this.#state.phase) && !this.#leaving ? { key: lostKey, lastCommand: this.#lastCommand } : this.#state.notice;
     this.#device = null;
-    this.#serverNonce = null;
+    this.#exchange.reset();
     this.#set({ phase: 'offline', device: null, address: null, read: false, notice });
   }
 

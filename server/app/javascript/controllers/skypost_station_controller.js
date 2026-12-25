@@ -7,8 +7,6 @@ import { SkypostLink, stationSlugOf } from "#skyblip/skypost"
 import { requestUsbHandle } from "#skyblip/usb_link"
 import { say, sayNotice } from "controllers/briefing/words"
 
-const BUSY = new Set(["connecting", "asking", "confirming", "registering", "unlocking", "uploading"])
-
 export default class extends Controller {
   static targets = [
     "connectBle", "connectUsb", "disconnect", "notice",
@@ -25,7 +23,11 @@ export default class extends Controller {
 
   connect() {
     this.populated = false
-    this.link = new SkypostLink({ onChange: state => this.#render(state) })
+    this.navigatedTo = null
+    this.link = new SkypostLink({
+      expectedSlug: this.hasSlugValue ? this.slugValue : null,
+      onChange: state => this.#render(state),
+    })
     this.#render(this.link.state)
   }
 
@@ -69,7 +71,7 @@ export default class extends Controller {
 
   save(event) {
     event.preventDefault()
-    if (!this.link.linked || this.#wrongStation(this.link.state)) return
+    if (!this.link.state.canSave) return
     this.localNotice = null
     const openWifi = this.hasOpenWifiTarget && this.openWifiTarget.checked
     const values = {
@@ -84,51 +86,50 @@ export default class extends Controller {
   }
 
   activate() {
-    if (!this.link.linked) return
+    if (!this.link.state.canActivate) return
     this.localNotice = null
     const token = document.querySelector('meta[name="csrf-token"]')?.content
     const server = httpServer({ challenges: this.challengesValue, registrations: this.registrationsValue, token })
-    this.activatedHere = true
     this.link.activate(server)
   }
 
   chooseFirmware() {
-    if (!this.hasFirmwareFileTarget) return
+    if (!this.hasFirmwareFileTarget || !this.link.state.canInstall) return
     this.firmwareFileTarget.value = ""
     this.firmwareFileTarget.click()
   }
 
   async firmwareSelected() {
     const file = this.firmwareFileTarget.files?.[0]
-    if (!file || !this.link.linked) return
+    if (!file || !this.link.state.canInstall) return
     this.localNotice = null
     const bytes = new Uint8Array(await file.arrayBuffer())
-    await this.link.installFirmware(bytes, file.name)
+    await this.link.installFirmware(bytes)
   }
 
   #render(state) {
     const linked = this.link.linked
-    const busy = BUSY.has(state.phase)
-    const canBle = hasWebBluetooth()
-    const canUsb = hasUsbLink()
-    const wrongProduct = linked && state.identity && state.identity.product !== "skypost"
     const liveSlug = stationSlugOf(state.address)
-    const wrongStation = this.#wrongStation(state)
-    const blocked = wrongProduct || wrongStation
+    const blocked = state.wrongProduct || state.wrongStation
 
-    if (this.activatedHere && liveSlug && this.hasStationsBaseValue && (!this.hasSlugValue || liveSlug !== this.slugValue)) {
-      this.activatedHere = false
-      Turbo.visit(`${this.stationsBaseValue}/${liveSlug}`)
+    if (
+      state.activatedSlug &&
+      state.activatedSlug !== this.navigatedTo &&
+      this.hasStationsBaseValue &&
+      (!this.hasSlugValue || state.activatedSlug !== this.slugValue)
+    ) {
+      this.navigatedTo = state.activatedSlug
+      Turbo.visit(`${this.stationsBaseValue}/${state.activatedSlug}`)
       return
     }
 
     if (this.hasConnectBleTarget) {
-      this.connectBleTarget.hidden = linked || !canBle
-      this.connectBleTarget.disabled = busy
+      this.connectBleTarget.hidden = linked || !hasWebBluetooth()
+      this.connectBleTarget.disabled = state.busy
     }
     if (this.hasConnectUsbTarget) {
-      this.connectUsbTarget.hidden = linked || !canUsb
-      this.connectUsbTarget.disabled = busy
+      this.connectUsbTarget.hidden = linked || !hasUsbLink()
+      this.connectUsbTarget.disabled = state.busy
     }
     if (this.hasDisconnectTarget) {
       this.disconnectTarget.hidden = !linked
@@ -141,30 +142,19 @@ export default class extends Controller {
     }
     if (!linked) {
       this.populated = false
-      if (this.hasWifiPasswordTarget) {
-        this.wifiPasswordTarget.value = ""
-        this.wifiPasswordTarget.disabled = false
-      }
-      if (this.hasOpenWifiTarget) this.openWifiTarget.checked = false
+      this.#resetPasswordFields()
     }
-    if (state.notice?.key === "saved") {
-      if (this.hasWifiPasswordTarget) {
-        this.wifiPasswordTarget.value = ""
-        this.wifiPasswordTarget.disabled = false
-      }
-      if (this.hasOpenWifiTarget) this.openWifiTarget.checked = false
-    }
+    if (state.notice?.key === "saved") this.#resetPasswordFields()
 
-    const ready = linked && !busy && !blocked && Boolean(state.settings)
-    if (this.hasFieldsetTarget) this.fieldsetTarget.disabled = !ready
-    if (this.hasSaveButtonTarget) this.saveButtonTarget.disabled = !ready
+    if (this.hasFieldsetTarget) this.fieldsetTarget.disabled = !state.canSave
+    if (this.hasSaveButtonTarget) this.saveButtonTarget.disabled = !state.canSave
     if (this.hasActivateButtonTarget) {
       this.activateButtonTarget.hidden = !linked || blocked || Boolean(state.address)
-      this.activateButtonTarget.disabled = busy
+      this.activateButtonTarget.disabled = !state.canActivate
     }
     if (this.hasUploadButtonTarget) {
       this.uploadButtonTarget.hidden = !linked || blocked || !state.hasSmp
-      this.uploadButtonTarget.disabled = busy
+      this.uploadButtonTarget.disabled = !state.canInstall
     }
 
     if (this.hasAddressTarget && state.address && !blocked) this.addressTarget.textContent = state.address
@@ -173,15 +163,17 @@ export default class extends Controller {
         ? say("skypost.station.activated")
         : say("words.not_activated")
     }
-    if (this.hasLinkStateTarget) this.#renderLinkState(state, linked, wrongProduct, wrongStation, liveSlug)
+    if (this.hasLinkStateTarget) this.#renderLinkState(state, linked, liveSlug)
     if (this.hasFirmwareTarget && state.running && !blocked) this.firmwareTarget.textContent = state.running
-    if (this.hasNoticeTarget) this.#renderNotice(state, wrongProduct, wrongStation, liveSlug)
+    if (this.hasNoticeTarget) this.#renderNotice(state, liveSlug)
   }
 
-  #wrongStation(state) {
-    if (!this.link.linked || !this.hasSlugValue) return false
-    const liveSlug = stationSlugOf(state.address)
-    return Boolean(liveSlug && liveSlug !== this.slugValue)
+  #resetPasswordFields() {
+    if (this.hasWifiPasswordTarget) {
+      this.wifiPasswordTarget.value = ""
+      this.wifiPasswordTarget.disabled = false
+    }
+    if (this.hasOpenWifiTarget) this.openWifiTarget.checked = false
   }
 
   #fillForm(settings) {
@@ -191,16 +183,16 @@ export default class extends Controller {
     if (this.hasFeedSourceTarget && "feed_source" in settings) this.feedSourceTarget.value = settings.feed_source
   }
 
-  #renderLinkState(state, linked, wrongProduct, wrongStation, liveSlug) {
+  #renderLinkState(state, linked, liveSlug) {
     if (!linked) {
       this.linkStateTarget.textContent = say("skypost.station.connect_over_usb")
       return
     }
-    if (wrongProduct) {
+    if (state.wrongProduct) {
       this.linkStateTarget.textContent = say("skypost.station.wrong_product")
       return
     }
-    if (wrongStation) {
+    if (state.wrongStation) {
       this.linkStateTarget.textContent = say("skypost.station.wrong_station", { connected: liveSlug, expected: this.slugValue })
       return
     }
@@ -212,11 +204,11 @@ export default class extends Controller {
     this.linkStateTarget.textContent = parts.join(" · ")
   }
 
-  #renderNotice(state, wrongProduct, wrongStation, liveSlug) {
+  #renderNotice(state, liveSlug) {
     let text = ""
-    if (wrongProduct) {
+    if (state.wrongProduct) {
       text = say("skypost.station.wrong_product")
-    } else if (wrongStation) {
+    } else if (state.wrongStation) {
       text = say("skypost.station.wrong_station", { connected: liveSlug, expected: this.slugValue })
     } else if (state.phase === "confirming") {
       text = say("skypost.station.confirm_on_station")

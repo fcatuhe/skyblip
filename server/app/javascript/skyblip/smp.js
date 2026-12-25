@@ -214,3 +214,49 @@ export async function upload(client, image, sha, packetBytes, onProgress) {
     onProgress(off, image.length);
   }
 }
+
+const DEFAULT_WRITE_BYTES = 20;
+const SMALLER_WRITES = [244, 182, DEFAULT_WRITE_BYTES];
+
+export async function measureWriteBytes({
+  smp,
+  packetBytes,
+  fixedWriteBytes = null,
+  fallbackWriteBytes = DEFAULT_WRITE_BYTES,
+  rethrow = null,
+}) {
+  if (fixedWriteBytes) return fixedWriteBytes;
+  try {
+    return await probeWriteBytes(smp, packetBytes);
+  } catch (error) {
+    if (rethrow && rethrow(error)) throw error;
+    return fallbackWriteBytes;
+  }
+}
+
+export async function uploadImage({
+  smp,
+  bytes,
+  sha,
+  packetBytes,
+  writeBytes,
+  fixedWriteBytes = null,
+  fallbackWriteBytes = DEFAULT_WRITE_BYTES,
+  connected = () => true,
+  onWriteBytes = () => {},
+  onProgress = () => {},
+}) {
+  let currentWriteBytes = writeBytes;
+  for (;;) {
+    const oneWrite = !fixedWriteBytes && currentWriteBytes > fallbackWriteBytes && dataRoom(bytes, sha, 0, currentWriteBytes) > 0;
+    const uploadBytes = oneWrite ? Math.min(packetBytes, currentWriteBytes) : packetBytes;
+    try {
+      return await upload(smp, bytes, sha, uploadBytes, onProgress);
+    } catch (error) {
+      const smaller = fixedWriteBytes ? null : SMALLER_WRITES.find(size => size < currentWriteBytes);
+      if (!(error instanceof SmpWriteRejected) || !connected() || !smaller) throw error;
+      currentWriteBytes = smaller;
+      onWriteBytes(smaller);
+    }
+  }
+}
