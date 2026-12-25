@@ -1,7 +1,5 @@
 #include "products/skyblip_go/pages/radar.h"
 
-#include <cstring>
-
 #include "core/flight/state.h"
 #include "core/units/units.h"
 #include "core/util/format.h"
@@ -199,24 +197,22 @@ int format_off_in(char* out, uint8_t minutes) {
     return written;
 }
 
-const char* lost_note(const RadarSnapshot& snapshot, const char* banner) {
-    if (snapshot.bravo_fix) return "BRAVO GPS";
-    const char* stage = gnss::stage_name(snapshot.stage);
-    if (stage[0] == 0 || std::strcmp(stage, banner) == 0) return nullptr;
-    return stage;
+const char* stage_word(gnss::Stage stage) {
+    const char* word = gnss::stage_name(stage);
+    return word[0] != 0 ? word : gnss::stage_name(gnss::Stage::Solving);
 }
 
 RingWords ring_words(const RadarSnapshot& snapshot, char* cell_buffer) {
     const bool own_fix = snapshot.fix_valid && !snapshot.bravo_fix;
-    const char* state = own_fix ? ground_word(snapshot) : gnss::stage_name(gnss::Stage::Solving);
-    const char* stage = own_fix ? nullptr : lost_note(snapshot, state);
+    const char* state = own_fix ? ground_word(snapshot) : stage_word(snapshot.stage);
     if (snapshot.off_in_min) {
         format_off_in(cell_buffer, *snapshot.off_in_min);
         return {"OFF IN", cell_buffer, true};
     }
     if (const char* cell = cell_word(snapshot, cell_buffer)) return {cell, state};
-    if (own_fix && state != nullptr && snapshot.aircraft[0] != 0) return {state, snapshot.aircraft};
-    return {state, stage};
+    if (!own_fix) return {state, snapshot.bravo_fix ? "BRAVO GPS" : nullptr};
+    if (state != nullptr && snapshot.aircraft[0] != 0) return {state, snapshot.aircraft};
+    return {state, nullptr};
 }
 
 bool bravo_live_relaying(const RadarSnapshot& snapshot) {
@@ -450,9 +446,9 @@ void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     if (bravo_live_relaying(snapshot)) {
         draw_bearingless(canvas, snapshot);
     } else {
-        bravo_patch = draw_bravo_corner(canvas, bravo_corner(snapshot), MarkLines::WordAndReason);
+        bravo_patch = draw_bravo_corner(canvas, bravo_corner(snapshot), MarkLines::OneLine);
     }
-    const CornerPatch no_tx_patch_box = draw_radar_no_tx(canvas, snapshot.no_tx, snapshot.stage);
+    const CornerPatch no_tx_patch_box = draw_radar_no_tx(canvas, snapshot.no_tx);
     const CornerOverlay corners{no_tx_patch_box, bravo_patch,
                                 bravo_badge_lost(snapshot.bravo, snapshot.bravo_link)};
 

@@ -81,8 +81,7 @@ void draw_units(ui::Canvas& canvas, const NearbySnapshot& snapshot) {
     if (snapshot.no_tx != timing::NoTx::None) {
         canvas.draw_text(kNearbyIdX, kNearbyUnitY, "GO", true, kNearbyScale);
         battery(canvas, kNearbyUnitY, snapshot.go.battery_percent, snapshot.go.charging, false);
-        draw_no_tx_pill(canvas, snapshot.no_tx, kNearbyRelativeAltitudeEnd, kNearbyUnitY + 1,
-                        snapshot.go.stage);
+        draw_no_tx_pill(canvas, snapshot.no_tx, kNearbyRelativeAltitudeEnd, kNearbyUnitY + 1);
     } else {
         unit_row(canvas, kNearbyUnitY, "GO", snapshot.go.battery_percent, snapshot.go.charging,
                  false, go_word(snapshot), snapshot.go.satellites, snapshot.go.traffic);
@@ -200,7 +199,7 @@ void draw_nearby(ui::Canvas& canvas, const NearbySnapshot& snapshot) {
     draw_head(canvas, kNearbyHeadY + shift);
 
     if (!snapshot.fix_valid) {
-        banner(canvas, kNearbyBannerY + shift, "NO FIX");
+        banner(canvas, kNearbyBannerY + shift, stage_word(snapshot.go.stage));
         return;
     }
     const int top = kNearbyFirstRowY + shift;

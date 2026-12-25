@@ -55,10 +55,9 @@ bool page_shows_go_gnss(Page page) {
 }
 
 MarkLines marks_lines(Page page) {
-    if (page == Page::SixPack) return MarkLines::OneLine;
     if (page == Page::Satellites || page == Page::RadioLog || page == Page::BravoLog)
         return MarkLines::TightOneLine;
-    return MarkLines::WordAndReason;
+    return MarkLines::OneLine;
 }
 }
 
@@ -190,11 +189,10 @@ void ScreenService::render(uint32_t now_ms) {
     const bool bravo_fix = plotted && !own.fix_valid;
     const go::Settings& settings = settings_;
     const timing::NoTx no_tx = no_tx_for(page_);
-    const gnss::Stage stage = context_.state.gnss.stage;
     const MarkLines marks = marks_lines(page_);
     const BravoCorner corner = bravo_corner();
     const CornerPatch left_mark =
-        carries_no_tx_overlay(page_) ? no_tx_patch(no_tx, marks, stage) : CornerPatch{};
+        carries_no_tx_overlay(page_) ? no_tx_patch(no_tx, marks) : CornerPatch{};
     const CornerPatch right_mark =
         carries_bravo_corner(page_) ? bravo_corner_patch(corner, marks) : CornerPatch{};
 
@@ -364,6 +362,7 @@ void ScreenService::render(uint32_t now_ms) {
         case Page::RadioLog: {
             RadioLogSnapshot snapshot;
             snapshot.gnss.fix_valid = own.fix_valid;
+            snapshot.gnss.stage = context_.state.gnss.stage;
             snapshot.gnss.satellites = own.satellites;
             snapshot.gnss.pps = pps_state(context_.state.clock);
             snapshot.gnss.pps_age_s =
@@ -457,7 +456,7 @@ void ScreenService::render(uint32_t now_ms) {
         }
     }
     if (carries_bravo_corner(page_)) draw_bravo_corner(framebuffer_, corner, marks);
-    if (carries_no_tx_overlay(page_)) draw_no_tx(framebuffer_, no_tx, marks, stage);
+    if (carries_no_tx_overlay(page_)) draw_no_tx(framebuffer_, no_tx, marks);
 }
 
 timing::NoTx ScreenService::no_tx_for(Page page) const {

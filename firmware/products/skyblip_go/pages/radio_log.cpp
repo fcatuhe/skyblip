@@ -23,7 +23,7 @@ constexpr int kVerdictX = column_x(16);
 constexpr int kAddressX = column_x(22);
 constexpr int kRightEnd = column_x(32);
 
-constexpr int kPpsX = column_x(9);
+constexpr int kPpsX = column_x(10);
 
 const char* own_burst_word(const radio::Entry& entry) {
     if (entry.callsign) return "CALLSIGN";
@@ -132,7 +132,8 @@ void draw_gnss(ui::Canvas& canvas, const RadioLogSnapshot& snapshot) {
     char text[32];
     int written = 0;
     if (!gnss.fix_valid) {
-        written = format_string(text, "NO FIX");
+        const char* word = gnss::stage_name(gnss.stage);
+        written = format_string(text, word[0] != 0 ? word : gnss::stage_name(gnss::Stage::Solving));
     } else {
         written =
             format_string(text, gnss.satellites >= kFewestSatellitesForAltitude ? "3D " : "2D ");

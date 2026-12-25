@@ -127,7 +127,7 @@ TEST_CASE("nearby page: a callsign wider than the column is drawn as far as the 
     CHECK(reads_right_of(canvas, kNearbyDistanceEnd, row_y(0), "0.2", kNearbyScale));
 }
 
-TEST_CASE("nearby page: no fix means no range, and the page says so instead of listing") {
+TEST_CASE("nearby page: no fix means no range, and the page says Go's stage instead of listing") {
     traffic::RangeRow rows[1] = {row_at(4300, 120)};
     NearbySnapshot snapshot = listing(rows, 1, go::Units::Nautical);
     snapshot.fix_valid = false;
@@ -135,7 +135,7 @@ TEST_CASE("nearby page: no fix means no range, and the page says so instead of l
 
     Glass canvas;
     draw_nearby(canvas, snapshot);
-    CHECK(banner_reads(canvas, "NO FIX"));
+    CHECK(banner_reads(canvas, "NO SIGNAL"));
     CHECK(ink_in_row(canvas, 0) == 0);
 }
 

@@ -83,7 +83,8 @@ TEST_CASE("bravo position: a Go whose Bravo has no fix either reads its own stag
     CHECK_FALSE(reads_in(flight.glass(), "NO FIX", 40, 140, 160, 170));
     flight.simulator.world().gnss().time_lost = true;
     flight.run_until(18000);
-    CHECK(flight.reads("NO SIGNAL"));
+    CHECK(reads_in(flight.glass(), "NO SIGNAL", 20, 120, 180, 160, 2));
+    CHECK_FALSE(reads_in(flight.glass(), "NO FIX", 20, 100, 180, 180));
 }
 
 TEST_CASE("bravo position: a Go that never had UTC shows no B, and blames nothing on its Bravo") {

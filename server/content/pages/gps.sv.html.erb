@@ -40,7 +40,7 @@ updated_on: "2026-11-25"
   <p class="lede"><span class="mono">NO FIX</span> visar att väntan lönar sig. Mottagaren har avkodat datumet från satelliternas navigeringsmeddelande, så den har kommit förbi läget utan användbar signal. Statussidan visar även tiden i nuvarande steg, upp till 9:59. Radarcirkeln och listan Nearby visar bara meddelandet. Det undviker att rita om en del av skärmen varje sekund medan enheten saknar GPS-position.</p>
 
   <figure class="shot">
-    <%= screen_image_tag "no-fix.png", alt: "Radarsidan utan position: den tomma cirkeln visar NO FIX och under den mottagarens framsteg mot en positionsbestämning" %>
+    <%= screen_image_tag "no-fix.png", alt: "Radarsidan utan position: den tomma cirkeln visar NO FIX" %>
     <figcaption>Ingen position ännu, men mottagaren har avkodat ett datum</figcaption>
   </figure>
 
@@ -60,7 +60,7 @@ updated_on: "2026-11-25"
   </figure>
 
   <h3 id="pps">PPS markerar sekundens start.</h3>
-  <p class="lede">GPS-mottagaren ger en puls per sekund, PPS. Varje puls markerar starten på en UTC-sekund och är referensen för varje <%= link_to_page "timing", label: "radiotidslucka" %>. Om pulserna upphör slutar Go sända 1,2&nbsp;s efter den sista pulsen, under den första sekunden utan puls. Radiotidsluckorna fortsätter löpa från den sista pulsen i 60&nbsp;s, enbart för mottagning. Om ingen puls återvänder visar varje sida <span class="mono">NO TX</span> ovanför <span class="mono">PPS</span> 11,2&nbsp;s efter den sista pulsen, alltså 10&nbsp;s efter att sändningen stoppade (<%= link_to_page "radar", label: "När Go inte sänder", anchor: "no-tx" %>). Om en enstaka puls saknas pausar sändningen under den sekunden utan att visa NO TX ovanför PPS. Sändningen återupptas när pulserna kommer tillbaka, förutsatt att övriga krav uppfylls.</p>
+  <p class="lede">GPS-mottagaren ger en puls per sekund, PPS. Varje puls markerar starten på en UTC-sekund och är referensen för varje <%= link_to_page "timing", label: "radiotidslucka" %>. Om pulserna upphör slutar Go sända 1,2&nbsp;s efter den sista pulsen, under den första sekunden utan puls. Radiotidsluckorna fortsätter löpa från den sista pulsen i 60&nbsp;s, enbart för mottagning. Om ingen puls återvänder visar varje sida <span class="mono">NO TX</span> 11,2&nbsp;s efter den sista pulsen, alltså 10&nbsp;s efter att sändningen stoppade (<%= link_to_page "radar", label: "När Go inte sänder", anchor: "no-tx" %>). Om en enstaka puls saknas pausar sändningen under den sekunden utan att visa NO TX. Sändningen återupptas när pulserna kommer tillbaka, förutsatt att övriga krav uppfylls.</p>
   <p class="lede">Huruvida L76K fortsätter ge pulser utan fix är ännu inte verifierat. Dess dokumentation beskriver pulsen men anger inte om förlorad fix stoppar den. Chipet stöder båda beteendena och Go konfigurerar inte detta. Ett bänktest behövs för att fastställa vad som händer vid förlorad fix.</p>
   <p class="lede">Om GPS-mottagaren slutar svara fortsätter Go och Bravo räkna UTC-sekunden på sin egen klocka från den sista sekund mottagaren gav, med eller utan pulser. Mottagen trafik behåller sin tid och Bravo fortsätter skicka sin ADS-B till Go. Efter 33 minuter kan den räkningen ligga en halv sekund fel, så enheten släpper sin UTC-tid tills mottagaren ger en ny.</p>
 </section>

@@ -40,7 +40,7 @@ updated_on: "2026-11-25"
   <p class="lede"><span class="mono">NO FIX</span> zeigt, dass Warten helfen kann. Das Datum stammt aus der Navigationsnachricht der Satelliten. Kann der Empfänger es dekodieren, hat er bereits ein brauchbares Signal. Die Statusansicht zählt die Zeit auf der aktuellen Stufe bis 9:59. Der Radarkreis und die Liste NEARBY zeigen nur die Meldung. So muss Go ohne Fix nicht jede Sekunde einen Teil des Displays aktualisieren.</p>
 
   <figure class="shot">
-    <%= screen_image_tag "no-fix.png", alt: "Radaransicht ohne Position: Im leeren Kreis steht NO FIX, darunter der Fortschritt zur Positionsbestimmung" %>
+    <%= screen_image_tag "no-fix.png", alt: "Radaransicht ohne Position: Im leeren Kreis steht NO FIX" %>
     <figcaption>Noch kein Fix, aber der Empfänger hat ein Datum dekodiert</figcaption>
   </figure>
 
@@ -59,7 +59,7 @@ updated_on: "2026-11-25"
   </figure>
 
   <h3 id="pps">PPS markiert den Sekundenbeginn.</h3>
-  <p class="lede">Der GPS-Empfänger liefert einen Impuls pro Sekunde, kurz PPS. Jeder Impuls markiert den Beginn einer UTC-Sekunde und dient als Bezugspunkt für jedes <%= link_to_page "timing", label: "Funkzeitfenster" %>. Fallen die Impulse aus, hört Go 1,2&nbsp;s nach dem letzten Impuls auf zu senden, in der ersten Sekunde ohne Impuls. Die Funkzeitfenster laufen ab dem letzten Impuls 60&nbsp;s lang weiter, nur für den Empfang. Kehrt kein Impuls zurück, zeigt jede Seite 11,2&nbsp;s nach dem letzten Impuls <span class="mono">NO TX</span> über <span class="mono">PPS</span>, also 10&nbsp;s nach dem Sendestopp (<%= link_to_page "radar", label: "Sendet Go nicht", anchor: "no-tx" %>). Fehlt nur ein einzelner Impuls, wird das Senden für diese Sekunde unterbrochen, ohne dass NO TX über PPS erscheint. Das Senden setzt wieder ein, wenn die Impulse zurückkehren und die übrigen Voraussetzungen erfüllt sind.</p>
+  <p class="lede">Der GPS-Empfänger liefert einen Impuls pro Sekunde, kurz PPS. Jeder Impuls markiert den Beginn einer UTC-Sekunde und dient als Bezugspunkt für jedes <%= link_to_page "timing", label: "Funkzeitfenster" %>. Fallen die Impulse aus, hört Go 1,2&nbsp;s nach dem letzten Impuls auf zu senden, in der ersten Sekunde ohne Impuls. Die Funkzeitfenster laufen ab dem letzten Impuls 60&nbsp;s lang weiter, nur für den Empfang. Kehrt kein Impuls zurück, zeigt jede Seite 11,2&nbsp;s nach dem letzten Impuls <span class="mono">NO TX</span>, also 10&nbsp;s nach dem Sendestopp (<%= link_to_page "radar", label: "Sendet Go nicht", anchor: "no-tx" %>). Fehlt nur ein einzelner Impuls, wird das Senden für diese Sekunde unterbrochen, ohne dass NO TX erscheint. Das Senden setzt wieder ein, wenn die Impulse zurückkehren und die übrigen Voraussetzungen erfüllt sind.</p>
   <p class="lede">Ob der L76K auch ohne Fix Impulse liefert, ist noch nicht geprüft. Die Dokumentation beschreibt den Impuls, sagt aber nicht, was bei Fixverlust geschieht. Der Chip unterstützt beides und Go konfiguriert dies nicht. Ein Test auf der Werkbank muss zeigen, was bei Fixverlust passiert.</p>
   <p class="lede">Verstummt der GPS-Empfänger, zählen Go und Bravo die UTC-Sekunde mit ihrer eigenen Uhr weiter, ab der letzten Sekunde, die der Empfänger geliefert hat, mit oder ohne Impulse. Empfangener Verkehr behält seine Zeit, und Bravo sendet sein ADS-B weiter an Go. Nach 33 Minuten kann diese Zählung eine halbe Sekunde abweichen, daher verwirft das Gerät seine UTC-Zeit, bis der Empfänger eine neue liefert.</p>
 </section>

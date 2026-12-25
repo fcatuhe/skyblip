@@ -301,6 +301,7 @@ TEST_CASE("radar page: the footer sits on one baseline, a margin clear of the gl
 TEST_CASE("radar page: anything but a flight is said in the ring, and a flight over the clock") {
     RadarSnapshot searching;
     searching.flight_running = true;
+    searching.stage = skyblip::gnss::Stage::Solving;
     const Glass no_fix = radar(searching);
     CHECK(reads_in(no_fix, "NO FIX", 40, 120, 160, 160, 2));
     CHECK_FALSE(reads_in(no_fix, "NO FIX", 0, 160, 60, 199));
@@ -348,8 +349,8 @@ TEST_CASE("radar page: a warned cell takes the ring, at the size the ring is rea
     blind.stage = skyblip::gnss::Stage::Blind;
     const Glass searching = radar(blind);
     CHECK(reads_in(searching, "BAT 4%", 40, 120, 160, 160, 2));
-    CHECK(reads_in(searching, "NO FIX", 40, 140, 160, 170));
-    CHECK_FALSE(reads_in(searching, "NO SIGNAL", 0, 0, 200, 199));
+    CHECK(reads_in(searching, "NO SIGNAL", 40, 140, 160, 170));
+    CHECK_FALSE(reads_in(searching, "NO FIX", 0, 0, 200, 199));
 
     CHECK_FALSE(reads_in(radar(flying(47)), "BAT", 0, 0, 200, 199, 2));
 
@@ -357,17 +358,17 @@ TEST_CASE("radar page: a warned cell takes the ring, at the size the ring is rea
     cabled.battery_low = false;
     const Glass charging = radar(cabled);
     CHECK_FALSE(reads_in(charging, "BAT", 0, 0, 200, 199, 2));
-    CHECK(reads_in(charging, "NO FIX", 40, 120, 160, 160, 2));
-    CHECK(reads_in(charging, "NO SIGNAL", 40, 140, 160, 170));
+    CHECK(reads_in(charging, "NO SIGNAL", 20, 120, 180, 160, 2));
+    CHECK_FALSE(reads_in(charging, "NO FIX", 0, 0, 200, 199));
 }
 
-TEST_CASE("radar page: under NO FIX stands how far the receiver has got" *
+TEST_CASE("radar page: without a fix the ring names the receiver's stage alone" *
           doctest::test_suite("main")) {
     RadarSnapshot searching;
     searching.stage = skyblip::gnss::Stage::Blind;
     const Glass looking = radar(searching);
-    CHECK(reads_in(looking, "NO FIX", 40, 120, 160, 160, 2));
-    CHECK(reads_in(looking, "NO SIGNAL", 40, 140, 160, 170));
+    CHECK(reads_in(looking, "NO SIGNAL", 20, 120, 180, 160, 2));
+    CHECK_FALSE(reads_in(looking, "NO FIX", 0, 0, 200, 199));
 
     RadarSnapshot reading = searching;
     reading.stage = skyblip::gnss::Stage::Solving;
@@ -377,7 +378,9 @@ TEST_CASE("radar page: under NO FIX stands how far the receiver has got" *
 
     RadarSnapshot quiet = searching;
     quiet.stage = skyblip::gnss::Stage::Silent;
-    CHECK(reads_in(radar(quiet), "GPS OFF", 40, 140, 160, 170));
+    const Glass off = radar(quiet);
+    CHECK(reads_in(off, "GPS OFF", 20, 120, 180, 160, 2));
+    CHECK_FALSE(reads_in(off, "NO FIX", 0, 0, 200, 199));
 
     RadarSnapshot fixed = flying(0);
     fixed.stage = skyblip::gnss::Stage::Fixed;
@@ -445,7 +448,7 @@ TEST_CASE("radar page: the banner stands on the same rows alone, over a small li
         RadarSnapshot blind;
         blind.plot = plot;
         blind.stage = skyblip::gnss::Stage::Blind;
-        CHECK(banner_top(radar(blind), "NO FIX") == alone);
+        CHECK(banner_top(radar(blind), "NO SIGNAL") == alone);
     }
 }
 

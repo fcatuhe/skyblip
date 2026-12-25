@@ -40,7 +40,7 @@ updated_on: "2026-11-25"
   <p class="lede"><span class="mono">NO FIX</span> oznacza, że warto poczekać. Odbiornik zdekodował datę z depeszy nawigacyjnej satelitów, więc wyszedł poza brak użytecznego sygnału. Ekran statusu pokazuje też czas spędzony na bieżącym etapie, do 9:59. Okrąg radaru i lista pobliskich pokazują wyłącznie komunikat, aby nie przerysowywać części ekranu co sekundę bez pozycji GPS.</p>
 
   <figure class="shot">
-    <%= screen_image_tag "no-fix.png", alt: "Ekran radaru bez pozycji: pusty okrąg pokazuje NO FIX, a pod nim postęp odbiornika w ustalaniu pozycji" %>
+    <%= screen_image_tag "no-fix.png", alt: "Ekran radaru bez pozycji: pusty okrąg pokazuje NO FIX" %>
     <figcaption>Brak jeszcze pozycji, ale odbiornik zdekodował już datę</figcaption>
   </figure>
 
@@ -60,7 +60,7 @@ updated_on: "2026-11-25"
   </figure>
 
   <h3 id="pps">PPS wyznacza początek sekundy.</h3>
-  <p class="lede">Odbiornik GPS dostarcza impuls raz na sekundę, czyli PPS. Każdy impuls wyznacza początek sekundy UTC i jest punktem odniesienia dla każdego <%= link_to_page "timing", label: "okna radiowego" %>. Jeśli impulsy zanikną, Go przestaje nadawać 1,2&nbsp;s po ostatnim impulsie, już w pierwszej sekundzie bez niego. Okna radiowe biegną dalej od ostatniego impulsu przez 60&nbsp;s wyłącznie do odbioru. Jeśli impuls nie wróci, każdy ekran pokazuje <span class="mono">NO TX</span> nad <span class="mono">PPS</span> po 11,2&nbsp;s od ostatniego impulsu, czyli 10&nbsp;s po wstrzymaniu nadawania (<%= link_to_page "radar", label: "Kiedy Go nie nadaje", anchor: "no-tx" %>). Brak pojedynczego impulsu wstrzymuje nadawanie na tę jedną sekundę bez komunikatu NO TX nad PPS. Nadawanie wznawia się po powrocie impulsów, jeśli spełnione są pozostałe warunki.</p>
+  <p class="lede">Odbiornik GPS dostarcza impuls raz na sekundę, czyli PPS. Każdy impuls wyznacza początek sekundy UTC i jest punktem odniesienia dla każdego <%= link_to_page "timing", label: "okna radiowego" %>. Jeśli impulsy zanikną, Go przestaje nadawać 1,2&nbsp;s po ostatnim impulsie, już w pierwszej sekundzie bez niego. Okna radiowe biegną dalej od ostatniego impulsu przez 60&nbsp;s wyłącznie do odbioru. Jeśli impuls nie wróci, każdy ekran pokazuje <span class="mono">NO TX</span> po 11,2&nbsp;s od ostatniego impulsu, czyli 10&nbsp;s po wstrzymaniu nadawania (<%= link_to_page "radar", label: "Kiedy Go nie nadaje", anchor: "no-tx" %>). Brak pojedynczego impulsu wstrzymuje nadawanie na tę jedną sekundę bez komunikatu NO TX. Nadawanie wznawia się po powrocie impulsów, jeśli spełnione są pozostałe warunki.</p>
   <p class="lede">Nie zweryfikowaliśmy jeszcze, czy L76K nadal generuje impulsy po utracie pozycji. Dokumentacja opisuje impuls, ale nie precyzuje, czy utrata pozycji go zatrzymuje. Układ obsługuje oba zachowania, a Go go pod tym kątem nie konfiguruje. Wymaga to testu na stole warsztatowym.</p>
   <p class="lede">Gdy odbiornik GPS przestaje odpowiadać, Go i Bravo dalej zliczają sekundy UTC własnym zegarem od ostatniej podanej sekundy, z impulsami lub bez. Odbierany ruch zachowuje swoje znaczniki czasu, a Bravo nadal przesyła ADS-B do Go. Po 33 minutach ten zegar może rozjechać się o pół sekundy, więc urządzenie odrzuca czas UTC do chwili otrzymania nowego z odbiornika.</p>
 </section>

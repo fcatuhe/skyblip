@@ -318,7 +318,7 @@ TEST_CASE("product: the word holds through the band between a standstill and a t
     CHECK(reads(rig, "GROUND"));
 }
 
-TEST_CASE("product: a fix lost in the air says NO FIX over a clock that keeps running" *
+TEST_CASE("product: a fix lost in the air says NO SIGNAL over a clock that keeps running" *
           doctest::test_suite("main")) {
     Rig rig;
     REQUIRE(rig.setup() == Status::Ok);
@@ -333,7 +333,7 @@ TEST_CASE("product: a fix lost in the air says NO FIX over a clock that keeps ru
     CHECK(rig.state().flight.seconds >= flown + 85);
 
     const ui::Canvas& glass = rig.product.screen().framebuffer();
-    CHECK(reads_in(glass, "NO FIX", 40, 120, 160, 160, 2));
+    CHECK(reads_in(glass, "NO SIGNAL", 20, 120, 180, 160, 2));
     CHECK(reads_in(glass, "0:03", 0, 176, 60, 198, 2));
 }
 
