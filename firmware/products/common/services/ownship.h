@@ -14,6 +14,7 @@
 #include "core/flight/timer.h"
 #include "core/gnss/acquisition.h"
 #include "core/gnss/first_fix.h"
+#include "core/gnss/utc_anchor.h"
 #include "core/model/ownship.h"
 #include "runtime/service.h"
 #include "runtime/tasks.h"
@@ -73,19 +74,10 @@ class OwnshipService : public runtime::Service {
     void record_barometer(const events::BarometerSample& sample, int32_t altitude_mm,
                           int32_t climb_mm_s, bool adopted, uint32_t now_ms);
     void record_motion(uint32_t now_ms);
-    struct Dated {
-        uint32_t at_ms{0};
-        bool trusted{false};
-    };
-    Dated solution_instant(const gnss::GnssSolution& solution, uint32_t now_ms);
     bool opens_second(const gnss::GnssSolution& solution);
     void keep_solution_second(const gnss::GnssSolution& solution);
     void withdraw_stale_utc(uint32_t now_ms);
     void publish_solution_phase(uint32_t now_ms);
-    void anchor_utc_s(const gnss::GnssSolution& solution, uint32_t now_ms);
-    bool relabels(int32_t off_ms, bool fixed);
-    static uint32_t latency_ceiling_ms(const gnss::GnssSolution& solution);
-    static bool dates_the_edge(const gnss::GnssSolution& solution, const timing::ClockState& clock);
     void apply_barometer(const events::BarometerSample& sample, uint32_t now_ms);
     void apply_accelerometer(const events::AccelerometerSample& sample);
     void publish_inertial(uint32_t now_ms);
@@ -109,12 +101,10 @@ class OwnshipService : public runtime::Service {
     flight::GroundLatch ground_{};
     gnss::FirstFix first_fix_{};
     gnss::Acquisition acquisition_{};
+    gnss::UtcAnchor utc_anchor_{};
     model::Ownship second_{};
     uint32_t opened_s_{0};
     uint16_t solution_utc_ms_{0};
-    int32_t label_step_ms_{0};
-    bool relabeled_{false};
-    bool off_unmarked_{false};
     bool second_opened_{false};
     flight::ClimbWindow gnss_climb_{kGnssClimbWindowMs};
     flight::ClimbWindow barometer_climb_{kBarometerClimbWindowMs};

@@ -5,6 +5,7 @@
 #include <optional>
 
 #include "core/gnss/nmea.h"
+#include "core/gnss/utc_anchor.h"
 #include "core/timing/slot.h"
 #include "products/skypost/state.h"
 
@@ -28,9 +29,8 @@ class GnssService {
     const GnssState& state() const { return state_; }
 
    private:
-    void name_the_edge(const gnss::GnssSolution& solution, uint32_t now_ms);
-
     timing::ClockState clock_{};
+    gnss::UtcAnchor utc_anchor_{};
     GnssState state_{};
     uint32_t solved_ms_{0};
     uint32_t disputed_utc_s_{0};

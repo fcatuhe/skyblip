@@ -106,7 +106,7 @@ void OwnshipService::apply_solution(const gnss::GnssSolution& solution, uint32_t
     own.altitude_hae_valid = height_solved(own);
     own.utc_s = solution.utc_s;
     own.utc_ms = solution.utc_ms;
-    const Dated dated = solution_instant(solution, now_ms);
+    const gnss::DatedSolution dated = gnss::UtcAnchor::date(solution, now_ms, context_.state.clock);
     own.fix_at_ms = dated.at_ms;
     own.fix_in_hand_ms = now_ms;
     own.fix_dated = dated.trusted;
@@ -117,8 +117,8 @@ void OwnshipService::apply_solution(const gnss::GnssSolution& solution, uint32_t
     keep_solution_second(solution);
     if (!own.fix_valid) context_.state.own_second.fix_valid = false;
     if (!own.utc_valid) context_.state.own_second.utc_valid = false;
-    relabeled_ = relabeled_ || solution.relabeled;
-    anchor_utc_s(solution, now_ms);
+    utc_anchor_.observe(solution, own.fix_at_ms, now_ms, runtime::kServicePassCeilingMs,
+                        context_.state.clock);
     publish_solution_phase(now_ms);
 
     int32_t climb_mm_s = 0;
@@ -282,46 +282,6 @@ void OwnshipService::update_residual(const model::Ownship& previous) {
     own.prediction_residual_valid = true;
 }
 
-void OwnshipService::anchor_utc_s(const gnss::GnssSolution& solution, uint32_t now_ms) {
-    timing::ClockState& clock = context_.state.clock;
-    if (!dates_the_edge(solution, clock) || solution.backlogged) return;
-    if (gnss::named_quarter_ms(solution.utc_ms) != 0) return;
-    const uint32_t edge_ms = static_cast<uint32_t>(clock.pps_edge_us / 1000);
-    const bool fixed = solution.fix_valid && now_ms - edge_ms < latency_ceiling_ms(solution);
-    const int32_t off_ms =
-        static_cast<int32_t>(context_.state.own.fix_at_ms - edge_ms - solution.utc_ms);
-    if (!relabels(off_ms, fixed)) return;
-    if (clock.utc_anchor_fixed && !fixed) return;
-    clock.utc_s = solution.utc_s;
-    clock.utc_edge_us = clock.pps_edge_us;
-    clock.utc_anchor_fixed = fixed;
-}
-
-bool OwnshipService::relabels(int32_t off_ms, bool fixed) {
-    if (off_ms == 0) {
-        label_step_ms_ = 0;
-        relabeled_ = false;
-        off_unmarked_ = false;
-        return true;
-    }
-    off_unmarked_ = off_unmarked_ || (fixed && !relabeled_);
-    const bool stepped = fixed && relabeled_ && !off_unmarked_ && off_ms % 1000 == 0;
-    const bool confirmed = stepped && label_step_ms_ == off_ms;
-    label_step_ms_ = stepped && !confirmed ? off_ms : 0;
-    return confirmed;
-}
-
-uint32_t OwnshipService::latency_ceiling_ms(const gnss::GnssSolution& solution) {
-    return std::max(gnss::kSolutionLatencyCeilingMs,
-                    solution.delivery_ms + runtime::kServicePassCeilingMs);
-}
-
-bool OwnshipService::dates_the_edge(const gnss::GnssSolution& solution,
-                                    const timing::ClockState& clock) {
-    if (!solution.utc_valid || !clock.pps_locked) return false;
-    return solution.fix_valid || clock.utc_s == 0;
-}
-
 void OwnshipService::publish_solution_phase(uint32_t now_ms) {
     const timing::ClockState& clock = context_.state.clock;
     bus::GnssState& status = context_.state.gnss;
@@ -329,24 +289,6 @@ void OwnshipService::publish_solution_phase(uint32_t now_ms) {
     if (!status.solution_phase_valid) return;
     status.solution_phase_ms =
         static_cast<uint16_t>((now_ms - context_.state.own.fix_at_ms) % 1000);
-}
-
-OwnshipService::Dated OwnshipService::solution_instant(const gnss::GnssSolution& solution,
-                                                       uint32_t now_ms) {
-    timing::ClockState& clock = context_.state.clock;
-    if (clock.utc_s != 0 && (clock.utc_anchor_fixed || !solution.fix_valid)) {
-        const std::optional<uint32_t> anchored = gnss::anchored_instant_ms(
-            solution, now_ms, static_cast<uint32_t>(clock.utc_edge_us / 1000), clock.utc_s);
-        if (anchored) return Dated{*anchored, clock.utc_anchor_fixed};
-        if (solution.utc_valid) {
-            clock.utc_s = 0;
-            clock.utc_anchor_fixed = false;
-        }
-    }
-    return Dated{
-        gnss::solution_instant_ms(solution, now_ms, static_cast<uint32_t>(clock.pps_edge_us / 1000),
-                                  clock.pps_locked),
-        false};
 }
 
 void OwnshipService::apply_barometer(const events::BarometerSample& sample, uint32_t now_ms) {
