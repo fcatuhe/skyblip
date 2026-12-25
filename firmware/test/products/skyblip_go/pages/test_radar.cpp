@@ -502,6 +502,13 @@ TEST_CASE("radar page: moving drops N and rotates to the aircraft's track") {
     RadarSnapshot blind = parked;
     blind.fix_valid = false;
     CHECK_FALSE(reads_in(radar(blind), "N", 80, 0, 120, 40, 2));
+
+    RadarSnapshot bravo_rolling = parked;
+    bravo_rolling.bravo_fix = true;
+    bravo_rolling.speed_mm_s = 4000;
+    const Glass bravo_taxi = radar(bravo_rolling);
+    CHECK_FALSE(reads_in(bravo_taxi, "N", 80, 0, 120, 40, 2));
+    CHECK(ink_in(bravo_taxi, 54, 92, 70, 108) > 0);
 }
 
 TEST_CASE("radar page: N stays on the ring when traffic is due north") {

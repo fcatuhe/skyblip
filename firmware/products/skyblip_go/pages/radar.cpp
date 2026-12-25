@@ -2,6 +2,7 @@
 
 #include <cstring>
 
+#include "core/flight/state.h"
 #include "core/units/units.h"
 #include "core/util/format.h"
 #include "products/skyblip_go/pages/bravo_corner.h"
@@ -277,7 +278,8 @@ Bounds traffic_count(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
 }
 
 bool stationary_on_ground(const RadarSnapshot& snapshot) {
-    return snapshot.fix_valid && !snapshot.flight_running && !snapshot.taxiing;
+    if (!snapshot.fix_valid || snapshot.flight_running || snapshot.taxiing) return false;
+    return !snapshot.bravo_fix || snapshot.speed_mm_s < flight::kRollingSpeedMmS;
 }
 
 constexpr int kCardinalScale = 2;

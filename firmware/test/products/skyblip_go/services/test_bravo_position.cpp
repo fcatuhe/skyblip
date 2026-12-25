@@ -27,6 +27,28 @@ TEST_CASE("bravo position: a Go without a fix lists traffic around its Bravo's, 
     CHECK(go::nearby_lists(flight.glass(), 'B', "300002"));
 }
 
+TEST_CASE("bravo position: a Go taxiing on its Bravo's fix drops N and rotates to Bravo's track") {
+    {
+        PairedFlight taxi;
+        taxi.simulator.world().set_speed_kt(8);
+        taxi.run_until(10000);
+        taxi.simulator.world().set_fix(false);
+        taxi.run_until(16000);
+        REQUIRE(taxi.reads("BRAVO GPS"));
+        CHECK_FALSE(reads_in(taxi.glass(), "N", 80, 0, 120, 40, 2));
+    }
+
+    {
+        PairedFlight parked;
+        parked.simulator.world().set_speed_kt(0);
+        parked.run_until(10000);
+        parked.simulator.world().set_fix(false);
+        parked.run_until(16000);
+        REQUIRE(parked.reads("BRAVO GPS"));
+        CHECK(reads_in(parked.glass(), "N", 80, 0, 120, 40, 2));
+    }
+}
+
 TEST_CASE("bravo position: Bravo's fix raises no alarm and puts nothing on air") {
     PairedFlight flight;
     flight.run_until(10000);
