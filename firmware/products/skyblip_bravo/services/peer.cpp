@@ -38,6 +38,7 @@ void PeerService::tick(uint32_t now_ms) {
     pairing_.tick(now_ms);
     accept(now_ms);
     keep_pin();
+    if (!settings_.peer.pinned) context_.state.backlight_permille = 0;
     config_.set_paired_tag(settings_.peer.pinned ? std::optional<uint16_t>(events::bluetooth_tag(
                                                        address_of(settings_.peer)))
                                                  : std::nullopt);
@@ -132,7 +133,6 @@ void PeerService::take(const events::RxFrame& frame, uint32_t now_ms) {
     const bool changed = !same_pin(before, settings_.peer);
     if (changed) {
         gate_.unpair();
-        if (!settings_.peer.pinned) context_.state.backlight_permille = 0;
         config_.note_settings_changed();
     }
     switch (heard) {

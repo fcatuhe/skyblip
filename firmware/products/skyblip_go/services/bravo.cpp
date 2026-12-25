@@ -479,7 +479,7 @@ bool BravoService::claim(uint32_t now_ms, bool power_off) {
     claim.paired = paired(settings_);
     claim.power_off = power_off;
     claim.backlight_permille =
-        power_off ? claimed_backlight_permille_ : context_.state.backlight_permille;
+        power_off ? power_off_backlight_permille_ : context_.state.backlight_permille;
     uint8_t frame[comms::kPeerClaimWidestBytes];
     const int bytes = comms::write_peer_claim(claim, frame, sizeof(frame));
     if (bytes == 0 ||

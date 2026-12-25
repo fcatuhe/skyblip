@@ -79,7 +79,10 @@ class BravoService : public runtime::Service {
     bool take_forgotten_notice();
     bool take_asking_notice();
     bool take_power_off_request();
-    void request_power_off() { power_off_owed_ = true; }
+    void request_power_off() {
+        power_off_owed_ = true;
+        power_off_backlight_permille_ = context_.state.backlight_permille;
+    }
     void drive_power_off(uint32_t now_ms);
     bool asking_again() const { return asking_again_; }
 
@@ -137,6 +140,7 @@ class BravoService : public runtime::Service {
     annunciation::Call claimed_call_{};
     Alarm claimed_alarm_{Alarm::Off};
     uint16_t claimed_backlight_permille_{0};
+    uint16_t power_off_backlight_permille_{0};
     uint32_t boot_epoch_{0};
     uint32_t health_heard_ms_{0};
     uint32_t started_ms_{0};

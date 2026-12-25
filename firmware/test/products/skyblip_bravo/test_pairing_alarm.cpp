@@ -351,3 +351,40 @@ TEST_CASE(
     REQUIRE(step_bravo_until_lit());
     CHECK(pair.bravo.platform.indicator().duty_permille() == 1000);
 }
+
+TEST_CASE(
+    "bravo alarm: a paired Go switching off at night dims Bravo's sign-off even under BLE "
+    "backpressure") {
+    PairedProducts pair;
+    pair.pair_and_store();
+    REQUIRE(pair.go_pinned());
+    REQUIRE(pair.peer().paired());
+
+    pair.go.platform.central().writes_to_block = 100;
+    pair.go.product.screen().set_backlight(ports::Backlight::Low);
+    pair.go.platform.system_power().supply_warning = true;
+    pair.go.platform.board_gpio().button_down = true;
+    pair.run_for(power::kLongPressHoldMs + 100);
+    pair.go.platform.board_gpio().button_down = false;
+
+    REQUIRE(pair.go.product.shutdown().phase() == power::ShutdownPhase::Parking);
+    REQUIRE(pair.go.state().backlight_permille == 0);
+    REQUIRE_FALSE(pair.bravo.product.shutdown().going_down());
+
+    pair.go.platform.central().writes_to_block = 0;
+    int red_pulses = 0;
+    bool was_lit = false;
+    for (int i = 0; i < 200; i++) {
+        pair.run_for(10);
+        const bool lit = pair.bravo.platform.indicator().lit();
+        if (lit && !was_lit &&
+            pair.bravo.product.shutdown().reason() == power::ShutdownReason::PeerPowerOff) {
+            CHECK(pair.bravo.platform.indicator().lamp() == indication::Colour::Red);
+            CHECK(pair.bravo.platform.indicator().duty_permille() == 10);
+            red_pulses++;
+        }
+        was_lit = lit;
+    }
+    REQUIRE(pair.bravo.product.shutdown().reason() == power::ShutdownReason::PeerPowerOff);
+    CHECK(red_pulses == 3);
+}
