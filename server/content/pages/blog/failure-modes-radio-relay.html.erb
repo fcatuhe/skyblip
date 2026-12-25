@@ -1,7 +1,7 @@
 ---
 title: "Ground radio relays: where traffic uplinks fail"
 nav_title: Radio relay failures
-description: "Terrain shadows, single-mast outages, the 10-second ADS-L cutoff and uplink slot limits: how ground-to-air traffic relays fail."
+description: "Single-mast outages, terrain shadows, Wi-Fi and database links, and uplink slot limits: how ground-to-air traffic relays fail."
 published_on: "2026-12-25"
 parent: blog
 updated_on: "2026-12-25"
@@ -16,13 +16,13 @@ card_diagram: radio_relay_failures
 
 <section>
   <h2 class="kicker">Inside a ground-station bubble</h2>
-  <h3>Terrain shadows, a single mast, a 10-second cutoff and a shared uplink slot.</h3>
-  <p>Our article on <%= link_to_page "blog/ground-to-air", label: "ground-to-air traffic and airfield stations" %> explains how community and airfield stations bring ADS-B, OGN and Remote ID traffic into an 868&nbsp;MHz cockpit receiver. Four structural limits define where that relay path fails:</p>
+  <h3>Single mast, terrain shadows, Wi-Fi and databases, and a shared uplink slot.</h3>
+  <p>Our article on <%= link_to_page "blog/ground-to-air", label: "ground-to-air traffic and airfield stations" %> explains how community and airfield stations bring ADS-B, OGN and Remote ID traffic into an 868&nbsp;MHz cockpit receiver. A ground station receives local radio traffic directly and connects via Wi-Fi or Ethernet to online databases, so its four failure modes split differently from a mobile app:</p>
   <%= render "shared/radio_relay_failures" %>
   <ul>
-    <li><strong>Coverage gaps and terrain shadows.</strong> EASA&rsquo;s ADS-L ground receiver guidance cites an expected range of at least 10&nbsp;km for an optimal ground installation. Aircraft flying low in valleys or behind ridges drop out of the station&rsquo;s view on both the receiving and transmitting legs.</li>
-    <li><strong>Single-mast vulnerability and volunteer upkeep.</strong> A single station covering an airfield is a local single point of failure. Power cuts, failed SD cards, roof-access delays or dropped club internet links take the bubble offline with no warning in the cockpit unless the onboard receiver shows station health.</li>
-    <li><strong>Backhaul lag and the 10-second ADS-L cutoff.</strong> Under ADS-L 4 SRD-860 Issue&nbsp;2 (clause G.3), a station must not relay any position older than 10&nbsp;seconds. When site internet or an upstream aggregator slows down, delayed targets vanish silently from the uplink rather than appearing dangerously stale.</li>
+    <li><strong>Single-mast hardware and power outages.</strong> A single station covering an airfield is a local single point of failure. A power cut, worn SD card, antenna fault or delayed roof access takes the entire local bubble offline with no cockpit warning unless the onboard receiver shows station health.</li>
+    <li><strong>Coverage gaps and terrain shadows.</strong> EASA&rsquo;s ADS-L ground receiver guidance cites an expected range of at least 10&nbsp;km for an optimal ground installation. Aircraft flying low in valleys or behind ridges drop out of the station&rsquo;s line of sight on both receiving and transmitting legs.</li>
+    <li><strong>Wi-Fi, ISP or database failure vs direct RF rebroadcast.</strong> Because the station rebroadcasts local ADS-B, FLARM and Remote ID directly off its own antenna, a dropped club Wi-Fi link, ISP outage or upstream database fault does not kill local radio traffic. It silently strips out online-only feeds (remote OGN receivers, mobile apps and external aggregators), and under ADS-L 4 SRD-860 Issue&nbsp;2 (clause G.3) any online position delayed past 10&nbsp;seconds is dropped rather than relayed stale.</li>
     <li><strong>Uplink slot capacity and shared transmitter risk.</strong> The ADS-L uplink shares a 200 to 450&nbsp;ms slot each second, carrying up to 10 targets per packet. Around a busy airfield, the station must prioritise nearby aircraft and silently omit distant ones. Finally, a radio relay is not independent of <%= link_to_page "blog/failure-modes-air-to-air", label: "direct air-to-air radio" %> when both rely on the other aircraft&rsquo;s radio transmitter.</li>
   </ul>
 </section>
@@ -51,11 +51,18 @@ card_diagram: radio_relay_failures
           <td>Local</td>
         </tr>
         <tr>
-          <th scope="row">Station offline or single mast</th>
-          <td>Power, ISP, hardware failure or maintenance at the sole local station</td>
+          <th scope="row">Station power or hardware offline</th>
+          <td>Power cut, failed SD card, antenna fault or maintenance at the sole local mast</td>
           <td>Occasional</td>
           <td>Silent unless receiver shows station status</td>
-          <td>Everyone around the field</td>
+          <td>Everyone around the field (all feeds)</td>
+        </tr>
+        <tr>
+          <th scope="row">Wi-Fi, ISP or external database down</th>
+          <td>Club Wi-Fi, internet backhaul or upstream traffic DB drops; direct local RF still rebroadcasts</td>
+          <td>Occasional</td>
+          <td>Silent: online feeds vanish, local RF stays</td>
+          <td>Online feeds around the field (or global if DB fails)</td>
         </tr>
         <tr>
           <th scope="row">Backhaul lag and 10&nbsp;s age cap</th>

@@ -2,7 +2,7 @@
 title: "Relés de radio tierra-aire: dónde fallan"
 nav_title: Fallos en relés radio
 slug: blog/fallos-rele-radio-tierra-aire
-description: "Sombras de terreno, caída de mástil único, límite ADS-L de 10 s y saturación del enlace ascendente: cómo fallan los relés de radio."
+description: "Mástil único, sombras de terreno, Wi-Fi y bases de datos, y ranura ascendente: cómo fallan los relés de radio en tierra."
 published_on: "2026-12-25"
 parent: blog
 updated_on: "2026-12-25"
@@ -17,13 +17,13 @@ card_diagram: radio_relay_failures
 
 <section>
   <h2 class="kicker">Dentro de la burbuja de una estación</h2>
-  <h3>Sombras de terreno, un solo mástil, corte a los 10 segundos y ranura compartida.</h3>
-  <p>Nuestro artículo sobre <%= link_to_page "blog/ground-to-air", label: "tráfico tierra-aire y estaciones de aeródromo" %> explica cómo las estaciones locales llevan ADS-B, OGN y Remote ID a un receptor de 868&nbsp;MHz. Cuatro límites estructurales marcan dónde falla ese relé:</p>
+  <h3>Mástil único, sombras de terreno, Wi-Fi y bases de datos, y ranura compartida.</h3>
+  <p>Nuestro artículo sobre <%= link_to_page "blog/ground-to-air", label: "tráfico tierra-aire y estaciones de aeródromo" %> explica cómo las estaciones locales llevan ADS-B, OGN y Remote ID a un receptor de 868&nbsp;MHz. Una estación capta tráfico de radio local directamente y se conecta por Wi-Fi o Ethernet a bases en internet, por lo que sus cuatro fallos se comportan de forma distinta al móvil:</p>
   <%= render "shared/radio_relay_failures" %>
   <ul>
-    <li><strong>Huecos de cobertura y sombras de terreno.</strong> La guía ADS-L de EASA cita un alcance esperado de al menos 10&nbsp;km en una instalación óptima. Las aeronaves bajas en valles o detrás de crestas salen de la vista tanto al recibir como al retransmitir.</li>
-    <li><strong>Mástil único y mantenimiento voluntario.</strong> Una sola estación cubriendo un aeródromo es un punto único de fallo local. Cortes eléctricos, tarjetas SD gastadas, retrasos de acceso al tejado o caídas de internet apagan la burbuja sin aviso en cabina salvo indicador de estación.</li>
-    <li><strong>Retraso de red y corte ADS-L de 10&nbsp;segundos.</strong> Según ADS-L 4 SRD-860 Issue&nbsp;2 (cláusula G.3), una estación no debe retransmitir ninguna posición con más de 10&nbsp;segundos. Si internet o el servidor se retrasan, los objetivos tardíos desaparecen en silencio en lugar de llegar desfasados.</li>
+    <li><strong>Mástil único y avería de estación.</strong> Una sola estación cubriendo un aeródromo es un punto único de fallo local. Un corte eléctrico, una tarjeta SD gastada, una antena dañada o retrasos de acceso al tejado apagan toda la burbuja sin aviso en cabina salvo indicador de estación.</li>
+    <li><strong>Huecos de cobertura y sombras de terreno.</strong> La guía ADS-L de EASA cita un alcance esperado de al menos 10&nbsp;km en una instalación óptima. Las aeronaves bajas en valles o detrás de crestas se pierden tanto al recibir como al retransmitir.</li>
+    <li><strong>Fallo de Wi-Fi, internet o base frente a retransmisión RF directa.</strong> Como la estación reemite ADS-B, FLARM y Remote ID captados directamente por su antena, perder el Wi-Fi del club, internet o una base remota no corta el tráfico local por radio. Solo desaparecen en silencio los flujos online (OGN lejanos, apps móviles, agregadores), y según ADS-L 4 SRD-860 Issue&nbsp;2 (cláusula G.3), toda posición online con más de 10&nbsp;segundos se descarta en lugar de retransmitirse vieja.</li>
     <li><strong>Capacidad de ranura y transmisor compartido.</strong> El enlace ascendente ADS-L comparte una ranura de 200 a 450&nbsp;ms por segundo, hasta 10 objetivos por paquete. En un aeródromo ocupado debe priorizar los cercanos y omitir en silencio los lejanos. Además, un relé de radio no es independiente de la <%= link_to_page "blog/failure-modes-air-to-air", label: "radio directa aire-aire" %> cuando ambos dependen del transmisor de la otra aeronave.</li>
   </ul>
 </section>
@@ -52,11 +52,18 @@ card_diagram: radio_relay_failures
           <td>Local</td>
         </tr>
         <tr>
-          <th scope="row">Estación caída o mástil único</th>
-          <td>Fallo eléctrico, de internet, de hardware o mantenimiento en la única estación local</td>
+          <th scope="row">Fallo eléctrico o de hardware del mástil</th>
+          <td>Corte de luz, tarjeta SD gastada, antena o mantenimiento en la única estación local</td>
           <td>Ocasional</td>
           <td>Silencioso salvo indicador de estación en el receptor</td>
-          <td>Todos alrededor del campo</td>
+          <td>Todos alrededor del campo (todos los flujos)</td>
+        </tr>
+        <tr>
+          <th scope="row">Wi-Fi, internet o base remota caídos</th>
+          <td>Falla el Wi-Fi del club, internet o la base externa; el tráfico RF local sigue retransmitiéndose</td>
+          <td>Ocasional</td>
+          <td>Silencioso: caen flujos online, sigue la RF local</td>
+          <td>Flujos online del campo (o global si falla la base)</td>
         </tr>
         <tr>
           <th scope="row">Retraso de red y límite de 10&nbsp;s</th>

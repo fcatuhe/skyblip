@@ -2,7 +2,7 @@
 title: "Ripetitori radio terra-aria: dove cedono"
 nav_title: Guasti ripetitore radio
 slug: blog/guasti-ripetitore-radio-terra-aria
-description: "Ombre di rilievo, palo unico, taglio ADS-L a 10 s e saturazione finestra uplink: come cedono i ripetitori radio terra-aria."
+description: "Palo unico, ombre di rilievo, Wi-Fi e database e saturazione finestra uplink: come cedono i ripetitori radio terra-aria."
 published_on: "2026-12-25"
 parent: blog
 updated_on: "2026-12-25"
@@ -17,13 +17,13 @@ card_diagram: radio_relay_failures
 
 <section>
   <h2 class="kicker">Nella bolla di una stazione a terra</h2>
-  <h3>Ombre di rilievo, palo unico, taglio a 10 secondi e finestra uplink condivisa.</h3>
-  <p>Il nostro articolo su <%= link_to_page "blog/ground-to-air", label: "traffico terra-aria e stazioni di campo" %> spiega come le stazioni di club portino ADS-B, OGN e Remote ID in un ricevitore a 868&nbsp;MHz. Quattro limiti strutturali definiscono dove questo percorso cede:</p>
+  <h3>Palo unico, ombre di rilievo, Wi-Fi e database e finestra uplink condivisa.</h3>
+  <p>Il nostro articolo su <%= link_to_page "blog/ground-to-air", label: "traffico terra-aria e stazioni di campo" %> spiega come le stazioni di club portino ADS-B, OGN e Remote ID in un ricevitore a 868&nbsp;MHz. La stazione riceve il traffico radio locale direttamente e si collega via Wi-Fi o Ethernet ai database online, quindi i suoi quattro guasti sono diversi dalla rete mobile:</p>
   <%= render "shared/radio_relay_failures" %>
   <ul>
-    <li><strong>Buchi di copertura e ombre di rilievo.</strong> La guida ADS-L di EASA cita una portata attesa di almeno 10&nbsp;km per un&rsquo;installazione ottimale. Gli aeromobili bassi in valle o dietro creste escono di vista sia in ricezione sia in ritrasmissione.</li>
-    <li><strong>Palo unico e manutenzione volontaria.</strong> Una singola stazione che copre un campo è un singolo punto di guasto locale. Blackout, schede SD usurate, ritardi di accesso al tetto o cadute internet spengono la bolla senza avvisi in cabina, salvo indicatore di stazione sul ricevitore.</li>
-    <li><strong>Ritardo di rete e taglio ADS-L a 10&nbsp;secondi.</strong> In ADS-L 4 SRD-860 Issue&nbsp;2 (clausola G.3), una stazione non deve ritrasmettere posizioni più vecchie di 10&nbsp;secondi. Se linea o server rallentano, i bersagli in ritardo spariscono in silenzio invece di arrivare obsoleti.</li>
+    <li><strong>Palo unico e guasto della stazione.</strong> Una singola stazione che copre un campo è un singolo punto di guasto locale. Blackout, scheda SD guasta, antenna o ritardi di accesso al tetto spengono l&rsquo;intera bolla senza avvisi in cabina salvo indicatore di stazione.</li>
+    <li><strong>Buchi di copertura e ombre di rilievo.</strong> La guida ADS-L di EASA cita una portata attesa di almeno 10&nbsp;km per un&rsquo;installazione ottimale. Gli aeromobili bassi in valle o dietro creste spariscono sia in ricezione sia in ritrasmissione.</li>
+    <li><strong>Guasto Wi-Fi, internet o database contro rilancio RF diretto.</strong> Poiché la stazione ritrasmette direttamente ADS-B, FLARM e Remote ID ricevuti dalla propria antenna, un guasto del Wi-Fi del club, di internet o di un database esterno non ferma il traffico radio locale. Spariscono in silenzio solo i flussi online (OGN remoti, app mobili, aggregatori), e in ADS-L 4 SRD-860 Issue&nbsp;2 (clausola G.3) le posizioni online oltre 10&nbsp;secondi vengono scartate invece di arrivare obsolete.</li>
     <li><strong>Capacità della finestra e trasmettitore condiviso.</strong> L&rsquo;uplink ADS-L condivide una finestra da 200 a 450&nbsp;ms al secondo, fino a 10 bersagli per pacchetto. Su un campo affollato deve dare priorità ai vicini e omettere in silenzio i lontani. Inoltre un ripetitore radio non è indipendente dalla <%= link_to_page "blog/failure-modes-air-to-air", label: "radio diretta aria-aria" %> quando entrambi dipendono dal trasmettitore dell&rsquo;altro aeromobile.</li>
   </ul>
 </section>
@@ -52,11 +52,18 @@ card_diagram: radio_relay_failures
           <td>Locale</td>
         </tr>
         <tr>
-          <th scope="row">Stazione spenta o palo unico</th>
-          <td>Guasto elettrico, internet, hardware o manutenzione sull&rsquo;unica stazione locale</td>
+          <th scope="row">Guasto elettrico o hardware del palo</th>
+          <td>Blackout, scheda SD usata, antenna o manutenzione sull&rsquo;unica stazione locale</td>
           <td>Occasionale</td>
           <td>Silenzioso salvo indicatore di stazione sul ricevitore</td>
-          <td>Tutti attorno al campo</td>
+          <td>Tutti attorno al campo (tutti i flussi)</td>
+        </tr>
+        <tr>
+          <th scope="row">Wi-Fi, internet o database esterno giù</th>
+          <td>Cade il Wi-Fi del club, internet o il database remoto; la RF locale viene ancora rilanciata</td>
+          <td>Occasionale</td>
+          <td>Silenzioso: cadono i flussi online, resta la RF locale</td>
+          <td>Flussi online del campo (o globale se cade il DB)</td>
         </tr>
         <tr>
           <th scope="row">Ritardo di rete e limite 10&nbsp;s</th>

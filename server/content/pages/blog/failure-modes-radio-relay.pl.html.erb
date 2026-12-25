@@ -2,7 +2,7 @@
 title: "Przekaźniki radiowe: gdzie zawodzi uplink"
 nav_title: Awarie przekaźnika
 slug: blog/awarie-przekaznika-radiowego
-description: "Cień terenowy, awaria jednego masztu, limit 10 s ADS-L i nasycenie okna uplink: gdzie zawodzą przekaźniki radiowe ziemia-powietrze."
+description: "Awaria jednego masztu, cień terenowy, Wi-Fi i bazy danych oraz nasycenie okna uplink: gdzie zawodzą przekaźniki radiowe."
 published_on: "2026-12-25"
 parent: blog
 updated_on: "2026-12-25"
@@ -17,13 +17,13 @@ card_diagram: radio_relay_failures
 
 <section>
   <h2 class="kicker">Wewnątrz bańki stacji naziemnej</h2>
-  <h3>Cień terenowy, jeden maszt, limit 10 sekund i wspólne okno uplink.</h3>
-  <p>Nasz artykuł o <%= link_to_page "blog/ground-to-air", label: "ruchu ziemia-powietrze i stacjach lotniskowych" %> wyjaśnia, jak stacje aeroklubowe dostarczają ADS-B, OGN i Remote ID do odbiornika 868&nbsp;MHz. Cztery ograniczenia strukturalne wyznaczają miejsca awarii:</p>
+  <h3>Jeden maszt, cienie terenowe, Wi-Fi i bazy danych oraz wspólne okno uplink.</h3>
+  <p>Nasz artykuł o <%= link_to_page "blog/ground-to-air", label: "ruchu ziemia-powietrze i stacjach lotniskowych" %> wyjaśnia, jak stacje aeroklubowe dostarczają ADS-B, OGN i Remote ID do odbiornika 868&nbsp;MHz. Stacja odbiera lokalny ruch radiowy bezpośrednio i łączy się przez Wi-Fi lub Ethernet z bazami w sieci, więc jej cztery tryby awarii różnią się od aplikacji mobilnej:</p>
   <%= render "shared/radio_relay_failures" %>
   <ul>
+    <li><strong>Awaria jednego masztu i sprzętu stacji.</strong> Pojedyncza stacja na lotnisku to lokalny pojedynczy punkt awarii. Brak prądu, uszkodzona karta SD, usterka anteny czy utrudniony dostęp na dach wyłączają całą bańkę bez ostrzeżenia w kabinie, chyba że odbiornik pokazuje status stacji.</li>
     <li><strong>Luki pokrycia i cienie terenowe.</strong> Wytyczne EASA dla odbiorników naziemnych ADS-L podają co najmniej 10&nbsp;km oczekiwanego zasięgu w optymalnej instalacji. Statki lecące nisko w dolinach lub za grzbietami znikają z pola widzenia zarówno przy odbiorze, jak i retransmisji.</li>
-    <li><strong>Jeden maszt i obsługa społeczna.</strong> Pojedyncza stacja na lotnisku to lokalny pojedynczy punkt awarii. Brak prądu, zużyta karta SD, utrudniony dostęp na dach czy awaria łącza wyłączają bańkę bez ostrzeżenia w kabinie, chyba że odbiornik pokazuje status stacji.</li>
-    <li><strong>Opóźnienie sieci i próg 10&nbsp;sekund ADS-L.</strong> Zgodnie z ADS-L 4 SRD-860 Issue&nbsp;2 (klauzula G.3), stacja nie może retransmitować pozycji starszych niż 10&nbsp;sekund. Gdy internet lub serwer zwalnia, opóźnione cele znikają z uplinku po cichu zamiast docierać nieaktualne.</li>
+    <li><strong>Awaria Wi-Fi, łącza lub bazy danych a bezpośrednia retransmisja RF.</strong> Ponieważ stacja retransmituje lokalny ADS-B, FLARM i Remote ID bezpośrednio z własnej anteny, utrata klubowego Wi-Fi, internetu lub zdalnej bazy nie zatrzymuje lokalnego ruchu radiowego. Po cichu znikają tylko źródła sieciowe (zdalne stacje OGN, aplikacje mobilne, agregatory), a zgodnie z ADS-L 4 SRD-860 Issue&nbsp;2 (klauzula G.3) każda pozycja z sieci starsza niż 10&nbsp;sekund jest odrzucana zamiast docierać nieaktualna.</li>
     <li><strong>Pojemność okna i wspólny nadajnik.</strong> Uplink ADS-L dzieli okno 200-450&nbsp;ms na sekundę, do 10 celów w pakiecie. Wokół ruchliwego lotniska stacja musi faworyzować najbliższe statki i po cichu pomijać dalsze. Ponadto przekaźnik radiowy nie jest niezależny od <%= link_to_page "blog/failure-modes-air-to-air", label: "bezpośredniego radia powietrze-powietrze" %>, gdy oba zależą od nadajnika drugiego statku.</li>
   </ul>
 </section>
@@ -52,11 +52,18 @@ card_diagram: radio_relay_failures
           <td>Lokalne</td>
         </tr>
         <tr>
-          <th scope="row">Wyłączona stacja lub jeden maszt</th>
-          <td>Awaria zasilania, internetu, sprzętu lub serwis jedynej lokalnej stacji</td>
+          <th scope="row">Brak zasilania lub awaria masztu</th>
+          <td>Brak prądu, zużyta karta SD, antena lub serwis jedynej lokalnej stacji</td>
           <td>Okazjonalne</td>
           <td>Ciche bez wskaźnika stacji w odbiorniku</td>
-          <td>Wszyscy wokół lotniska</td>
+          <td>Wszyscy wokół lotniska (wszystkie dane)</td>
+        </tr>
+        <tr>
+          <th scope="row">Awaria Wi-Fi, internetu lub bazy danych</th>
+          <td>Pada klubowe Wi-Fi, łącze lub zdalna baza; lokalne RF nadal jest retransmitowane</td>
+          <td>Okazjonalne</td>
+          <td>Ciche: znikają dane sieciowe, lokalne RF działa</td>
+          <td>Dane z sieci na lotnisku (lub globalnie dla bazy)</td>
         </tr>
         <tr>
           <th scope="row">Opóźnienie sieci i limit 10&nbsp;s</th>

@@ -2,7 +2,7 @@
 title: "Boden-Funkrelais: wo Verkehrs-Uplinks ausfallen"
 nav_title: Funkrelais-Ausfälle
 slug: blog/ausfallarten-funkrelais
-description: "Geländeschatten, Einzelmast-Ausfall, die 10-Sekunden-Grenze von ADS-L und Uplink-Kapazität: wo Boden-Luft-Funkrelais versagen."
+description: "Einzelmast-Ausfall, Geländeschatten, WLAN- und Datenbanklink sowie geteilter Uplink-Schlitz: wo Boden-Luft-Funkrelais versagen."
 published_on: "2026-12-25"
 parent: blog
 updated_on: "2026-12-25"
@@ -12,18 +12,18 @@ card_diagram: radio_relay_failures
 <section>
   <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25. Dezember 2026</p>
   <h1>Boden-Funkrelais: wo Verkehrs-Uplinks ausfallen</h1>
-  <p class="lede">Ein Boden-Funkrelais nimmt das Telefon aus dem Cockpit: Eine Station auf einem Mast empfängt Funkverkehr, kombiniert ihn mit Online-Feeds und sendet ihn auf einem eigenen Uplink wie ADS-L auf 869,525&nbsp;MHz oder TIS-B wieder hoch. Ohne Mobilfunk entfallen Telefonhitte und Funklöcher, doch treten lokale Infrastruktur-Grenzen und ein strenges Alterslimit an ihre Stelle. Dieser Beitrag vertieft den Relais-Teil unserer <%= link_to_page "blog/failure-modes-air-and-ground", label: "Synthese Luft-Luft gegen Boden-Luft" %>.</p>
+  <p class="lede">Ein Boden-Funkrelais nimmt das Telefon aus dem Cockpit: Eine Station auf einem Mast empfängt Funkverkehr, kombiniert ihn mit Online-Feeds und sendet ihn auf einem eigenen Uplink wie ADS-L auf 869,525&nbsp;MHz oder TIS-B wieder hoch. Ohne Mobilfunk entfallen Telefonhitze und Funklöcher, doch treten lokale Infrastruktur-Grenzen und ein strenges Alterslimit an ihre Stelle. Dieser Beitrag vertieft den Relais-Teil unserer <%= link_to_page "blog/failure-modes-air-and-ground", label: "Synthese Luft-Luft gegen Boden-Luft" %>.</p>
 </section>
 
 <section>
   <h2 class="kicker">In der Blase einer Bodenstation</h2>
-  <h3>Geländeschatten, ein einzelner Mast, 10-Sekunden-Grenze und geteilter Uplink-Schlitz.</h3>
-  <p>Unser Beitrag über <%= link_to_page "blog/ground-to-air", label: "Boden-Luft-Verkehr und Flugplatzstationen" %> erklärt, wie Vereins- und Platzstationen ADS-B, OGN und Remote ID in einen 868-MHz-Empfänger bringen. Vier strukturelle Grenzen bestimmen, wo dieser Weg ausfällt:</p>
+  <h3>Einzelmast, Geländeschatten, WLAN und Datenbanken sowie ein geteilter Uplink.</h3>
+  <p>Unser Beitrag über <%= link_to_page "blog/ground-to-air", label: "Boden-Luft-Verkehr und Flugplatzstationen" %> erklärt, wie Vereins- und Platzstationen ADS-B, OGN und Remote ID in einen 868-MHz-Empfänger bringen. Eine Bodenstation empfängt lokalen Funk direkt und verbindet sich per WLAN oder Ethernet mit Datenbanken, sodass vier andere Ausfallbilder entstehen als beim Mobilfunk:</p>
   <%= render "shared/radio_relay_failures" %>
   <ul>
+    <li><strong>Einzelmast-Ausfall und Stationshardware.</strong> Eine einzige Station am Platz ist ein lokaler Einzelausfallpunkt. Stromausfall, verschlissene SD-Karten, Antennenschäden oder verzögerter Dachzugang schalten die ganze Blase ohne Cockpit-Warnung ab, sofern kein Stationsstatus angezeigt wird.</li>
     <li><strong>Deckungslücken und Geländeschatten.</strong> Der ADS-L-Leitfaden der EASA nennt mindestens 10&nbsp;km erwartete Reichweite bei optimalem Aufbau. Tief fliegende Luftfahrzeuge in Tälern oder hinter Graten fallen beim Empfang wie beim Uplink aus dem Sichtfeld.</li>
-    <li><strong>Einzelmast-Risiko und ehrenamtlicher Betrieb.</strong> Eine einzige Station am Platz ist ein lokaler Einzelausfallpunkt. Stromausfall, verschlissene SD-Karten, verzögerter Dachzugang oder ausgefallenes Vereins-Internet schalten die Blase still ab, sofern der Bordempfänger keinen Stationsstatus anzeigt.</li>
-    <li><strong>Leitungsverzug und das 10-Sekunden-Limit.</strong> Nach ADS-L 4 SRD-860 Issue&nbsp;2 (Klausel G.3) darf keine Position älter als 10&nbsp;Sekunden weitergeleitet werden. Verzögern sich Internet oder Server, verschwinden verspätete Ziele still vom Uplink statt veraltet anzukommen.</li>
+    <li><strong>WLAN-, Internet- oder Datenbankausfall gegenüber direktem Funkrelais.</strong> Da die Station lokales ADS-B, FLARM und Remote ID direkt über die eigene Antenne weitergibt, stoppt ein ausgefallenes Vereins-WLAN oder eine gestörte Datenbank nicht den lokalen Funk. Nur reine Online-Feeds (ferne OGN-Stationen, Apps, externe Server) fallen still weg, und nach ADS-L 4 SRD-860 Issue&nbsp;2 (Klausel G.3) werden Online-Positionen älter als 10&nbsp;Sekunden verworfen statt veraltet ausgesendet.</li>
     <li><strong>Uplink-Kapazität und gemeinsamer Sender.</strong> Der ADS-L-Uplink teilt pro Sekunde ein 200 bis 450&nbsp;ms langes Fenster für höchstens 10 Ziele je Paket. Bei dichtem Platzverkehr muss die Station nahe Flugzeuge vorziehen und ferne still weglassen. Zudem ist ein Funkrelais nicht unabhängig vom <%= link_to_page "blog/failure-modes-air-to-air", label: "direkten Luft-Luft-Funk" %>, wenn beide denselben Funksender des anderen Luftfahrzeugs brauchen.</li>
   </ul>
 </section>
@@ -52,11 +52,18 @@ card_diagram: radio_relay_failures
           <td>Lokal</td>
         </tr>
         <tr>
-          <th scope="row">Station aus oder einzelner Mast</th>
-          <td>Strom-, Internet-, Hardwarefehler oder Wartung an der einzigen lokalen Station</td>
+          <th scope="row">Strom- oder Hardwareausfall am Mast</th>
+          <td>Stromausfall, defekte SD-Karte, Antennenfehler oder Wartung an der einzigen lokalen Station</td>
           <td>Gelegentlich</td>
           <td>Still ohne Stationsanzeige im Empfänger</td>
-          <td>Alle rund um den Platz</td>
+          <td>Alle rund um den Platz (alle Feeds)</td>
+        </tr>
+        <tr>
+          <th scope="row">WLAN, Internet oder Datenbank gestört</th>
+          <td>Vereins-WLAN, Internetleitung oder Datenbank fallen aus; lokaler Direktfunk wird weiter reläet</td>
+          <td>Gelegentlich</td>
+          <td>Still: Online-Feeds fallen weg, lokaler Funk bleibt</td>
+          <td>Online-Feeds am Platz (oder global bei DB-Ausfall)</td>
         </tr>
         <tr>
           <th scope="row">Netzverzug und 10-s-Grenze</th>

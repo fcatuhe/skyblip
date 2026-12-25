@@ -2,7 +2,7 @@
 title: "Radiorelais grond-lucht: waar uplinks falen"
 nav_title: Radiorelais-storingen
 slug: blog/storingen-radiorelais-grond-lucht
-description: "Terreinschaduw, uitval van één mast, de 10-secondengrens van ADS-L en volle uplink-slots: waar grond-lucht-radiorelais falen."
+description: "Enkele mast, terreinschaduw, wifi en databases en volle uplink-slots: waar grond-lucht-radiorelais falen."
 published_on: "2026-12-25"
 parent: blog
 updated_on: "2026-12-25"
@@ -17,13 +17,13 @@ card_diagram: radio_relay_failures
 
 <section>
   <h2 class="kicker">Binnen de bubbel van een grondstation</h2>
-  <h3>Terreinschaduw, één mast, 10-secondenlimiet en een gedeeld uplink-tijdslot.</h3>
-  <p>Ons artikel over <%= link_to_page "blog/ground-to-air", label: "grond-luchtverkeer en vliegveldstations" %> laat zien hoe clubstations ADS-B, OGN en Remote ID naar een 868-MHz-ontvanger brengen. Vier structurele grenzen bepalen waar dit pad faalt:</p>
+  <h3>Enkele mast, terreinschaduw, wifi en databases en een gedeeld tijdslot.</h3>
+  <p>Ons artikel over <%= link_to_page "blog/ground-to-air", label: "grond-luchtverkeer en vliegveldstations" %> laat zien hoe clubstations ADS-B, OGN en Remote ID naar een 868-MHz-ontvanger brengen. Een grondstation ontvangt lokaal radioverkeer direct en koppelt via wifi of ethernet met online databases, waardoor de vier faalmodi anders uitpakken dan bij mobiel:</p>
   <%= render "shared/radio_relay_failures" %>
   <ul>
-    <li><strong>Dekkingsgaten en terreinschaduw.</strong> De ADS-L-richtlijn van EASA noemt minstens 10&nbsp;km verwacht bereik voor een optimale opstelling. Laagvliegende toestellen in dalen of achter bergkammen verdwijnen zowel bij ontvangst als bij heruitzending uit zicht.</li>
-    <li><strong>Enkele mast en vrijwillig onderhoud.</strong> Eén station op een vliegveld is een lokaal enkelvoudig faalpunt. Stroomuitval, versleten SD-kaarten, daktoegang of internetstoring zetten de bubbel stil uit, tenzij de ontvanger stationstatus toont.</li>
-    <li><strong>Netwerkvertraging en de 10-secondengrens.</strong> Onder ADS-L 4 SRD-860 Issue&nbsp;2 (clausule G.3) mag geen positie ouder dan 10&nbsp;seconden worden doorgestuurd. Vertragen internet of servers, dan verdwijnen vertraagde doelen stil uit de uplink in plaats van te laat aan te komen.</li>
+    <li><strong>Enkele mast en hardware-uitval.</strong> Eén station op een vliegveld is een lokaal enkelvoudig faalpunt. Stroomuitval, een defecte SD-kaart, antennestoring of daktoegang schakelen de hele bubbel stil uit tenzij de ontvanger stationstatus toont.</li>
+    <li><strong>Dekkingsgaten en terreinschaduw.</strong> De ADS-L-richtlijn van EASA noemt minstens 10&nbsp;km verwacht bereik voor een optimale opstelling. Laagvliegende toestellen in dalen of achter bergkammen verdwijnen bij ontvangst én heruitzending uit zicht.</li>
+    <li><strong>Wifi-, internet- of database-uitval versus directe RF-heruitzending.</strong> Omdat het station lokaal ADS-B, FLARM en Remote ID rechtstreeks vanaf de eigen antenne doorstuurt, stopt een wegvallende clubwifi of database het lokale radioverkeer niet. Alleen online feeds (verre OGN-stations, apps, externe servers) vallen stil weg, en onder ADS-L 4 SRD-860 Issue&nbsp;2 (clausule G.3) vervalt elke online positie ouder dan 10&nbsp;seconden in plaats van vertraagd door te komen.</li>
     <li><strong>Uplink-capaciteit en gedeelde zender.</strong> De ADS-L-uplink deelt per seconde een tijdslot van 200 tot 450&nbsp;ms met maximaal 10 doelen per pakket. Op een druk veld moet het station nabije toestellen voorrang geven en verre stil weglaten. Bovendien is een radiorelais niet onafhankelijk van <%= link_to_page "blog/failure-modes-air-to-air", label: "directe lucht-luchtradio" %> wanneer beide afhangen van de zender van het andere toestel.</li>
   </ul>
 </section>
@@ -52,11 +52,18 @@ card_diagram: radio_relay_failures
           <td>Lokaal</td>
         </tr>
         <tr>
-          <th scope="row">Station offline of enkele mast</th>
-          <td>Stroom-, internet-, hardwarestoring of onderhoud bij het enige lokale station</td>
+          <th scope="row">Stroom- of hardwarestoring op de mast</th>
+          <td>Stroomuitval, defecte SD-kaart, antenne of onderhoud bij het enige lokale station</td>
           <td>Incidenteel</td>
           <td>Stil tenzij ontvanger stationstatus toont</td>
-          <td>Iedereen rond het veld</td>
+          <td>Iedereen rond het veld (alle feeds)</td>
+        </tr>
+        <tr>
+          <th scope="row">Wifi, internet of externe database weg</th>
+          <td>Clubwifi, internetlijn of externe database valt uit; directe lokale RF blijft uitzenden</td>
+          <td>Incidenteel</td>
+          <td>Stil: online feeds vallen weg, lokale RF blijft</td>
+          <td>Online feeds rond het veld (of globaal bij DB-storing)</td>
         </tr>
         <tr>
           <th scope="row">Netwerkvertraging en 10-s-limiet</th>
