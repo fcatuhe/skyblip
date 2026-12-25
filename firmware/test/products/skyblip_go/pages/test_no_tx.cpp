@@ -67,3 +67,20 @@ TEST_CASE("no tx mark: a Go that transmits wears no mark") {
     for (int y = 0; y < 28; y++)
         for (int x = 0; x < 64; x++) CHECK_FALSE(glass.get_pixel(x, y));
 }
+
+TEST_CASE("no tx mark: GNSS faults name GPS OFF when silent and SIGNAL when blind") {
+    CHECK(std::string(no_tx_word(timing::NoTx::Gnss, gnss::Stage::Silent)) == "GPS OFF");
+    CHECK(std::string(no_tx_word(timing::NoTx::Gnss, gnss::Stage::Fixed)) == "GNSS");
+    CHECK(std::string(no_tx_word(timing::NoTx::Fix, gnss::Stage::Blind)) == "SIGNAL");
+    CHECK(std::string(no_tx_word(timing::NoTx::Fix, gnss::Stage::Solving)) == "FIX");
+
+    Glass silent;
+    silent.clear(true);
+    draw_no_tx(silent, timing::NoTx::Gnss, MarkLines::WordAndReason, gnss::Stage::Silent);
+    CHECK(reads_at(silent, kNoTxMargin, kNoTxReasonY, "GPS OFF", 1, false));
+
+    Glass blind;
+    blind.clear(true);
+    draw_no_tx(blind, timing::NoTx::Fix, MarkLines::WordAndReason, gnss::Stage::Blind);
+    CHECK(reads_at(blind, kNoTxMargin, kNoTxReasonY, "SIGNAL", 1, false));
+}

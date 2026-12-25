@@ -4,6 +4,7 @@
 #include "core/model/aircraft.h"
 #include "doctest/doctest.h"
 #include "products/skyblip_go/glass.h"
+#include "products/skyblip_go/pages/no_tx.h"
 #include "test/support/nearby_glass.h"
 #include "test/support/paired_flight.h"
 #include "test/support/radar_rig.h"
@@ -14,13 +15,14 @@ TEST_CASE("bravo position: a Go without a fix lists traffic around its Bravo's, 
     PairedFlight flight;
     flight.run_until(10000);
     flight.simulator.world().set_fix(false);
-    flight.run_until(16000);
+    flight.run_until(26000);
     REQUIRE_FALSE(flight.go().own.fix_valid);
     REQUIRE(flight.go().bravo == comms::BravoState::Live);
     CHECK(flight.reads("BRAVO GPS"));
+    CHECK_FALSE(reads_at(flight.glass(), go::kNoTxPad, 2, "NO", 2, false));
 
     flight.simulator.world().tap_pad();
-    flight.run_until(18000);
+    flight.run_until(28000);
     REQUIRE(flight.simulator.product().screen().page() == go::Page::Nearby);
     CHECK(go::nearby_lists(flight.glass(), 'B', "300002"));
 }

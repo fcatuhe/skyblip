@@ -3,6 +3,7 @@
 
 #include <cstdint>
 
+#include "core/gnss/acquisition.h"
 #include "core/timing/transmit_gate.h"
 #include "products/skyblip_go/glass.h"
 
@@ -40,14 +41,18 @@ constexpr bool overlaps(const CornerPatch& patch, int x, int y, int width, int h
            y < patch.y + patch.height && patch.y < y + height;
 }
 
-CornerPatch no_tx_patch(timing::NoTx reason, MarkLines lines = MarkLines::WordAndReason);
-void draw_no_tx(ui::Canvas& canvas, timing::NoTx reason,
-                MarkLines lines = MarkLines::WordAndReason);
-void draw_no_tx_pill(ui::Canvas& canvas, timing::NoTx reason, int right, int top);
+const char* no_tx_word(timing::NoTx reason, gnss::Stage stage = gnss::Stage::Fixed);
+CornerPatch no_tx_patch(timing::NoTx reason, MarkLines lines = MarkLines::WordAndReason,
+                        gnss::Stage stage = gnss::Stage::Fixed);
+void draw_no_tx(ui::Canvas& canvas, timing::NoTx reason, MarkLines lines = MarkLines::WordAndReason,
+                gnss::Stage stage = gnss::Stage::Fixed);
+void draw_no_tx_pill(ui::Canvas& canvas, timing::NoTx reason, int right, int top,
+                     gnss::Stage stage = gnss::Stage::Fixed);
 
 CornerPatch radar_no_tx_patch(timing::NoTx reason);
-bool in_radar_no_tx(timing::NoTx reason, int x, int y);
-CornerPatch draw_radar_no_tx(ui::Canvas& canvas, timing::NoTx reason);
+bool in_radar_no_tx(timing::NoTx reason, int x, int y, gnss::Stage stage = gnss::Stage::Fixed);
+CornerPatch draw_radar_no_tx(ui::Canvas& canvas, timing::NoTx reason,
+                             gnss::Stage stage = gnss::Stage::Fixed);
 
 }
 

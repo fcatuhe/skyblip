@@ -49,6 +49,11 @@ bool carries_no_tx_overlay(Page page) {
     return page != Page::Radar && page != Page::Nearby && page != Page::Bravo;
 }
 
+bool page_shows_go_gnss(Page page) {
+    return page == Page::Radar || page == Page::Nearby || page == Page::Status ||
+           page == Page::Satellites || page == Page::RadioLog || page == Page::SelfTest;
+}
+
 MarkLines marks_lines(Page page) {
     if (page == Page::SixPack) return MarkLines::OneLine;
     if (page == Page::Satellites || page == Page::RadioLog || page == Page::BravoLog)
@@ -184,11 +189,12 @@ void ScreenService::render(uint32_t now_ms) {
     const std::optional<model::Ownship> plotted = plotted_own();
     const bool bravo_fix = plotted && !own.fix_valid;
     const go::Settings& settings = settings_;
-    const timing::NoTx no_tx = no_tx_for(page_, bravo_fix);
+    const timing::NoTx no_tx = no_tx_for(page_);
+    const gnss::Stage stage = context_.state.gnss.stage;
     const MarkLines marks = marks_lines(page_);
     const BravoCorner corner = bravo_corner();
     const CornerPatch left_mark =
-        carries_no_tx_overlay(page_) ? no_tx_patch(no_tx, marks) : CornerPatch{};
+        carries_no_tx_overlay(page_) ? no_tx_patch(no_tx, marks, stage) : CornerPatch{};
     const CornerPatch right_mark =
         carries_bravo_corner(page_) ? bravo_corner_patch(corner, marks) : CornerPatch{};
 
@@ -451,25 +457,22 @@ void ScreenService::render(uint32_t now_ms) {
         }
     }
     if (carries_bravo_corner(page_)) draw_bravo_corner(framebuffer_, corner, marks);
-    if (carries_no_tx_overlay(page_)) draw_no_tx(framebuffer_, no_tx, marks);
+    if (carries_no_tx_overlay(page_)) draw_no_tx(framebuffer_, no_tx, marks, stage);
 }
 
-timing::NoTx ScreenService::no_tx_for(Page page, bool bravo_fix) const {
+timing::NoTx ScreenService::no_tx_for(Page page) const {
     if (page == Page::Bravo) return timing::NoTx::None;
     const timing::NoTx held = context_.state.transmit.held();
-    if (held == timing::NoTx::Fix) {
-        if (page == Page::GMeter || page == Page::SixPack || page == Page::BravoLog)
-            return timing::NoTx::Fix;
-        if (page == Page::Radar && (bravo_fix || off_in_min().has_value() || battery_low()))
-            return timing::NoTx::Fix;
-        return timing::NoTx::None;
-    }
+    const bool gnss_absence =
+        !context_.state.own.fix_valid &&
+        (held == timing::NoTx::Gnss || held == timing::NoTx::Fix || held == timing::NoTx::Utc);
+    if (gnss_absence && page_shows_go_gnss(page)) return timing::NoTx::None;
     return held;
 }
 
 const SelfTestPart* ScreenService::self_test_now() {
     const timing::TransmitGate& gate = context_.state.transmit;
-    const timing::NoTx shown = no_tx_for(Page::SelfTest, false);
+    const timing::NoTx shown = gate.held();
     const int rows = std::min(self_test_.part_count, kSelfTestPartCount);
     for (int i = 0; i < rows; i++) {
         SelfTestPart& row = self_test_rows_[i];

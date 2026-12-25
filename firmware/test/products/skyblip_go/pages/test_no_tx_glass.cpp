@@ -283,7 +283,7 @@ TEST_CASE("no tx glass: held positions read TX OFF HELD on status") {
     CHECK(reads_in(status.panel(), "TX OFF HELD", 100, 0, go::kGlassWidth, go::kGlassHeight));
 }
 
-TEST_CASE("no tx glass: a fix lost in flight shows NO TX FIX on G meter and six-pack") {
+TEST_CASE("no tx glass: a fix lost in flight shows NO TX FIX or SIGNAL on G meter, not on radar") {
     simulator::Simulator simulator;
     REQUIRE(simulator.setup() == Status::Ok);
     simulator.world().set_fix(true);
@@ -292,9 +292,22 @@ TEST_CASE("no tx glass: a fix lost in flight shows NO TX FIX on G meter and six-
     REQUIRE(simulator.product().screen().page() == go::Page::GMeter);
 
     simulator.world().set_fix(false);
-    run_on(simulator, now_ms, timing::TransmitGate::kNoTxHoldMs + 6000);
+    const uint32_t lost_ms = timing::TransmitGate::kNoTxHoldMs + 6000;
+    run_on(simulator, now_ms, lost_ms);
     CHECK(wears_no_tx(simulator, "FIX"));
     CHECK(reads_in(simulator.panel(), "G METER", 30, 0, 170, 21, 2));
+
+    simulator.world().gnss().time_lost = true;
+    run_on(simulator, now_ms + lost_ms + 5, 3000);
+    CHECK(wears_no_tx(simulator, "SIGNAL"));
+
+    now_ms = now_ms + lost_ms + 3010;
+    while (simulator.product().screen().page() != go::Page::Radar) now_ms = tap(simulator, now_ms);
+    REQUIRE(simulator.product().screen().page() == go::Page::Radar);
+    CHECK_FALSE(wears_no_tx(simulator, "SIGNAL"));
+    CHECK_FALSE(wears_no_tx(simulator, "FIX"));
+    CHECK(reads_in(simulator.panel(), "NO FIX", 40, 120, 160, 160, 2));
+    CHECK(reads_in(simulator.panel(), "NO SIGNAL", 20, 140, 180, 175));
 }
 
 TEST_CASE("no tx glass: NO TX stays on the G meter when a lost fix returns without PPS") {

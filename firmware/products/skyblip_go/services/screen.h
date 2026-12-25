@@ -150,7 +150,7 @@ class ScreenService : public runtime::Service {
     const SelfTestPart* self_test_now();
     NearbyBravo nearby_bravo() const;
     BravoCorner bravo_corner() const;
-    timing::NoTx no_tx_for(Page page, bool bravo_fix) const;
+    timing::NoTx no_tx_for(Page page) const;
     traffic::BearinglessRanking rank_bearingless(bool plotted);
     void enter_menu(uint32_t now_ms);
     void leave_menu();

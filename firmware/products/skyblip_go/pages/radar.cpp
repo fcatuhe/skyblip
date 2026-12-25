@@ -450,7 +450,7 @@ void draw_radar(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
     } else {
         bravo_patch = draw_bravo_corner(canvas, bravo_corner(snapshot), MarkLines::WordAndReason);
     }
-    const CornerPatch no_tx_patch_box = draw_radar_no_tx(canvas, snapshot.no_tx);
+    const CornerPatch no_tx_patch_box = draw_radar_no_tx(canvas, snapshot.no_tx, snapshot.stage);
     const CornerOverlay corners{no_tx_patch_box, bravo_patch,
                                 bravo_badge_lost(snapshot.bravo, snapshot.bravo_link)};
 

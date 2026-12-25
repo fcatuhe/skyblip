@@ -81,7 +81,8 @@ void draw_units(ui::Canvas& canvas, const NearbySnapshot& snapshot) {
     if (snapshot.no_tx != timing::NoTx::None) {
         canvas.draw_text(kNearbyIdX, kNearbyUnitY, "GO", true, kNearbyScale);
         battery(canvas, kNearbyUnitY, snapshot.go.battery_percent, snapshot.go.charging, false);
-        draw_no_tx_pill(canvas, snapshot.no_tx, kNearbyRelativeAltitudeEnd, kNearbyUnitY + 1);
+        draw_no_tx_pill(canvas, snapshot.no_tx, kNearbyRelativeAltitudeEnd, kNearbyUnitY + 1,
+                        snapshot.go.stage);
     } else {
         unit_row(canvas, kNearbyUnitY, "GO", snapshot.go.battery_percent, snapshot.go.charging,
                  false, go_word(snapshot), snapshot.go.satellites, snapshot.go.traffic);
