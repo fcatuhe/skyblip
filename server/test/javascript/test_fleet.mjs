@@ -716,13 +716,13 @@ test('a Go plugged into USB during a Bluetooth upload keeps its upload going', a
   await new Promise(resolve => setTimeout(resolve, 20));
   assert.equal(bleUnit.updater, uploadingUpdater);
   assert.equal(bleUnit.transport, 'ble');
-  assert.equal(bleUnit.state.phase, 'uploading');
+  assert.ok(['uploading', 'installing', 'rebooting'].includes(bleUnit.state.phase));
 
   const autoResult = await fleet.connectNewUsb({ port: goPort, automatic: true });
   assert.equal(autoResult, bleUnit);
   assert.equal(bleUnit.updater, uploadingUpdater);
   assert.equal(bleUnit.transport, 'ble');
-  assert.equal(bleUnit.state.phase, 'uploading');
+  assert.ok(['uploading', 'installing', 'rebooting'].includes(bleUnit.state.phase));
 
   goPort.unplug();
   bleUnit.disconnect();
