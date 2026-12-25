@@ -1150,6 +1150,7 @@ test('Fleet redirects USB skyPost connections cleanly, closes the port, and neve
   const result = await fleet.connectNewUsb();
   assert.ok(performance.now() - started < 1500);
   assert.equal(result.product, 'skypost');
+  assert.equal(result.name, 'skyPost Deck 000020');
   assert.equal(result.skypostSlug, 'post-000020');
   assert.equal(result.skypostPath, '/briefing/skypost/stations/post-000020');
   assert.equal(activated.usb.connected, false);
@@ -1160,6 +1161,7 @@ test('Fleet redirects USB skyPost connections cleanly, closes the port, and neve
 
   const unactivatedResult = await fleet.connectNewUsb({ port: unactivatedPort });
   assert.equal(unactivatedResult.product, 'skypost');
+  assert.equal(unactivatedResult.name, 'skyPost');
   assert.equal(unactivatedResult.skypostSlug, null);
   assert.equal(unactivatedResult.skypostPath, '/briefing/skypost/install');
   assert.equal(unactivated.usb.connected, false);

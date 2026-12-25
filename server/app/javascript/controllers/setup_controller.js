@@ -100,6 +100,8 @@ export default class extends Controller {
         : await this.fleet.connectNew(installedNames(waiting.product, waiting.tag))
       if (!unit) {
         this.#notListed(useUsb)
+      } else if (unit.skypostPath) {
+        this.#connectFailed({ key: "not_verified" }, unit.slug)
       } else if (!unit.linked || unit.state?.notice?.key === "claimed") {
         this.#connectFailed(this.#unreached(unit), unit.slug)
       } else if (this.#verified(unit, waiting)) {

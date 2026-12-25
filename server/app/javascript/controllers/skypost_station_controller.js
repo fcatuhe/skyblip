@@ -14,6 +14,8 @@ import {
 import { requestUsbHandle } from "#skyblip/usb_link"
 import { say, sayNotice } from "controllers/briefing/words"
 
+const preview = () => document.documentElement.hasAttribute("data-turbo-preview")
+
 export default class extends Controller {
   static targets = [
     "connectBle", "connectUsb", "disconnect", "notice",
@@ -37,6 +39,7 @@ export default class extends Controller {
       onChange: state => this.#render(state),
     })
     this.#render(this.link.state)
+    if (preview()) return
     const handed = takeHandedOffStationDevice(this.hasSlugValue ? this.slugValue : null)
     if (handed) this.link.connect(handed)
   }

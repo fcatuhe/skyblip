@@ -110,6 +110,7 @@ export class SkypostLink {
   #onChange;
   #expectedSlug;
   #conn = null;
+  #attempt = 0;
   #leaving = false;
   #learnFinished = false;
   #awaitingActivatedSlug = false;
@@ -144,6 +145,7 @@ export class SkypostLink {
   async connect(device = null) {
     if (!canConnect(device)) return this.#set({ notice: { key: 'no_bluetooth' } });
     if (this.#conn) await this.disconnect();
+    const attempt = ++this.#attempt;
     this.#leaving = false;
     this.#learnFinished = false;
     this.#awaitingActivatedSlug = false;
@@ -168,9 +170,14 @@ export class SkypostLink {
         },
       });
     } catch (error) {
+      if (this.#leaving || attempt !== this.#attempt) return;
       return this.#set(initialStationState({
         notice: error.name === 'NotFoundError' ? null : { key: 'failed', detail: error.message },
       }));
+    }
+    if (this.#leaving || attempt !== this.#attempt) {
+      await conn.disconnect();
+      return;
     }
     if (!conn.hasConfig) {
       this.#leaving = true;
@@ -191,6 +198,7 @@ export class SkypostLink {
   }
 
   disconnect() {
+    this.#attempt++;
     this.#leaving = true;
     return this.#conn?.disconnect();
   }

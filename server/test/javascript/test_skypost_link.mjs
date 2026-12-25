@@ -640,3 +640,33 @@ test('SkypostLink exposes device and ignores late close events from a replaced c
   assert.equal(link.state.address, '000020');
   link.disconnect();
 });
+
+test('SkypostLink disconnects a connection that finishes opening after disconnect was called', async () => {
+  const station = new FakeStation({ usb: false });
+  const dev = station.bleDevice();
+  let releaseConnect;
+  let markStarted;
+  const connectStarted = new Promise(resolve => (markStarted = resolve));
+  const realConnect = dev.gatt.connect;
+  dev.gatt.connect = () => {
+    markStarted();
+    return new Promise(resolve => {
+      releaseConnect = () => resolve(realConnect());
+    });
+  };
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { bluetooth: { requestDevice: async () => dev } },
+    configurable: true,
+    writable: true,
+  });
+
+  const { link } = harness();
+  const pending = link.connect(dev);
+  await connectStarted;
+  link.disconnect();
+  releaseConnect();
+  await pending;
+
+  assert.equal(link.linked, false);
+  assert.equal(dev.gatt.connected, false);
+});

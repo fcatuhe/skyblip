@@ -41,8 +41,10 @@ export function slugFromState(state) {
 
 function skypostRedirect({ handle, address = null, name = null }) {
   const slug = stationSlugOf(address) ?? stationSlugOfName(name);
+  const label = name ?? (address ? `skyPost Deck ${address.toUpperCase()}` : 'skyPost');
   return {
     product: 'skypost',
+    name: label,
     slug,
     skypostSlug: slug,
     skypostPath: stationPathOf({ address, slug, name }),
