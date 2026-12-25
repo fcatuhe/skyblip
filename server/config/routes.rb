@@ -125,6 +125,14 @@ Rails.application.routes.draw do
     resource :console, only: :show
     resource :comparison, only: :show
     resource :ownship, only: :show
+
+    namespace :skypost do
+      root "stations#index"
+      resource :install, only: :show
+      resources :stations, only: :show, param: :slug, constraints: { slug: /post-[0-9a-f]+/ }
+      resource :not_tracked, only: :show
+      resource :manifest, only: :show, defaults: { format: :json }
+    end
   end
 
   get "presentations/:slug/:token", to: "presentations#show", as: :presentation

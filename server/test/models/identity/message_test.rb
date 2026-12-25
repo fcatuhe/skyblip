@@ -45,6 +45,17 @@ class Identity::MessageTest < ActiveSupport::TestCase
     assert_not server_verifies?(vectors["unlock_signature"], bytes(vectors["register_message"]))
   end
 
+  test "encodes skypost as product byte 2 in registration and attestation messages" do
+    assert_equal 2, Identity::Message::PRODUCTS.fetch("skypost")
+
+    registration = Identity::Message.registration(**registration_fields, product: "skypost")
+    attestation = Identity::Message.attestation(device_id: vectors["device_id"], public_key: vectors["unit_public_key"],
+      server_nonce: vectors["server_nonce"], release: true, product: "skypost", variant: "standard", version: vectors["version"])
+
+    assert_equal 2, registration.getbyte(registration.bytesize - vectors["version"].bytesize - 4)
+    assert_equal 2, attestation.getbyte(attestation.bytesize - vectors["version"].bytesize - 2)
+  end
+
   private
     def registration_fields
       vectors.slice("device_id", "unit_nonce", "server_nonce", "server_key_id", "release", "product", "variant", "bluetooth_tag", "version").symbolize_keys.merge(public_key: vectors["unit_public_key"])

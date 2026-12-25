@@ -481,6 +481,81 @@ pl:
       simulator_hint: Firmware w Twojej przeglądarce z edytowalnym niebem.
       ownship: Edytor symbolu własnego
       ownship_hint: Statek powietrzny na środku radaru, po jednym na każdy typ.
+      skypost: Stacje naziemne skyPost
+      skypost_hint: Instalacja i obsługa stacji na lotnisku.
+    skypost:
+      disclaimer: "skyPost to stacja naziemna na lotnisko. Nie jest to skyBlip i nie montuje się jej w statku powietrznym."
+      app:
+        title: Stacje naziemne
+      menu:
+        stations: Stacje
+        install: Zainstaluj stację
+        briefing: Briefing
+      stations:
+        title: Stacje naziemne skyPost
+        back: Powrót do stacji skyPost
+        lede: "Instalacja i obsługa stacji skyPost na lotnisku lub maszcie."
+        install: Zainstaluj stację
+        resources: Zasoby stanowiska
+        install_hint: WebSerial ESP32-S3
+        manifest_hint: Manifest OTA
+        address_hint: "Po aktywacji każda stacja ma własną stronę pod adresem /briefing/skypost/stations/post-00xxxx."
+      station:
+        site_fact: "Stacja naziemna %{slug}"
+        state: Stan stacji
+        address: Adres ADS-L
+        activation: Aktywacja
+        activated: Aktywowana
+        not_seen: Jeszcze nie widziana na skyblip.eu
+        mast_status: Połączenie ze stacją
+        connect_over_usb: Podłącz stację, aby odczytać telemetrię na żywo
+        settings: Ustawienia stanowiska
+        save: Zastosuj w stacji
+        maintenance: Firmware i dane
+        firmware: Stan aktualizacji firmware
+        firmware_unknown: Podłącz stację, aby sprawdzić stan firmware
+        not_tracked: Lista OGN nieśledzonych
+        not_tracked_count:
+          one: 1 wpis
+          other: "Wpisy: %{count}"
+        not_tracked_missing: Jeszcze nie utworzona
+        ota_manifest: Manifest OTA firmware
+        not_tracked_download: Podpisana lista OGN nieśledzonych
+        fields:
+          station_name: Nazwa stacji
+          station_name_hint: Identyfikuje lotnisko lub maszt.
+          wifi_ssid: Sieć Wi-Fi (SSID)
+          wifi_password: Hasło Wi-Fi
+          relay_mode: Tryb retransmisji
+          relay_mode_hint: "Normalny obejmuje 30 km wokół stacji. Szeroki obejmuje 100 km i służy do testów."
+          relay_modes:
+            normal: Normalny (30 km)
+            wide: Szeroki (100 km, test)
+          feed_source: Źródło danych
+          feed_sources:
+            ogn: OGN
+            adsbfi: adsb.fi
+            both: OGN i adsb.fi
+      install:
+        title: Instalacja stacji skyPost
+        steps:
+          flash: Wgraj firmware
+          activate: Aktywuj stację
+          site: Skonfiguruj stanowisko
+        webserial_title: Instalacja i aktywacja przez WebSerial
+        lede: "Podłącz płytkę skyPost Deck do tego komputera przez USB w Chrome lub Edge. WebSerial wgrywa firmware ESP32-S3 i aktywuje stację na skyblip.eu, przydzielając jej adres post-00xxxx."
+        board_label: Sprzęt
+        board_value: LilyGO T-Beam Supreme lub Heltec WiFi LoRa 32 V4.3 (ESP32-S3)
+        usb_id_label: ID producenta USB
+        activation_label: Aktywacja
+        activation_value: Przydziela adres stacji naziemnej post-00xxxx przez challenge-response Ed25519
+        go_warning_title: Podłączono skyBlip Go?
+        go_warning_html: "Jeśli zamiast stacji skyPost podłączono skyBlip Go, zatrzymaj się tutaj i wróć do %{setup}."
+        go_setup_link: konfiguracji urządzeń skyBlip
+        endpoints: Punkty końcowe stacji
+      attribution:
+        title: Pochodzenie danych
+        ogn_html: "Dane filtra nieśledzonych pochodzą z bazy urządzeń %{ogn}, udostępnianej na licencji %{odbl}."
     words:
       done_setting_up: Gotowe
       forget_question: "Zapomnieć %{name}?"

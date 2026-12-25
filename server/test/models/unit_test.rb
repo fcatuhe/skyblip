@@ -191,4 +191,39 @@ class UnitTest < ActiveSupport::TestCase
     refusal = assert_raises(Activation::Refusal) { Unit.register(device_id: vectors["device_id"], public_key: vectors["unit_public_key"]) }
     assert_equal :no_serial, refusal.reason
   end
+
+  test "an activated skyPost station uses a post-00xxxx slug and resolves only under post-, never under go-" do
+    station = Unit.create!(device_id: "7777777777777777", product: "skypost", variant: "standard", serial: 0x012a, activated_at: Time.current)
+
+    assert station.skypost?
+    assert_equal "00012A", station.address
+    assert_equal "post-00012a", station.slug
+    assert_equal [ station ], Unit.with_slug("post-00012a").to_a
+    assert_empty Unit.with_slug("go-00012a")
+    assert_empty Unit.with_slug("post-000001")
+  end
+
+  test "activating a skyPost station via registration binds product byte 2 and gives it a post-00xxxx slug" do
+    challenge = Activation::Challenge.issue(unit_nonce: vectors["unit_nonce"], server_key_id: Identity::ServerKey.current.id)
+    public_key = unit_key.raw_public_key.unpack1("H*")
+    fields = {
+      device_id: "8888888888888888",
+      public_key:,
+      server_nonce: challenge.server_nonce,
+      server_key_id: challenge.server_key_id,
+      release: true,
+      version: vectors["version"],
+      product: "skypost",
+      variant: "standard",
+      bluetooth_tag: 0x0000
+    }
+    message = Identity::Message.registration(**fields, unit_nonce: challenge.unit_nonce)
+    registration = Activation::Registration.new(**fields, signature: unit_key.sign(nil, message).unpack1("H*"))
+
+    code = registration.unlock_code
+
+    assert_equal 3, code[:serial]
+    assert registration.unit.skypost?
+    assert_equal "post-000003", registration.unit.slug
+  end
 end

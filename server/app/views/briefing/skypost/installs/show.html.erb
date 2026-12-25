@@ -1,0 +1,58 @@
+<% content_for :title, t("briefing.skypost.install.title") %>
+
+<%= link_to t("briefing.skypost.stations.back"), briefing_skypost_root_path, class: "unit-back" %>
+
+<header class="unit-head">
+  <h1 class="unit-name"><%= t("briefing.skypost.install.title") %></h1>
+</header>
+
+<ol class="setup-steps">
+  <li><%= t("briefing.skypost.install.steps.flash") %></li>
+  <li><%= t("briefing.skypost.install.steps.activate") %></li>
+  <li><%= t("briefing.skypost.install.steps.site") %></li>
+</ol>
+
+<section aria-labelledby="skypost-install-webserial">
+  <h2 class="unit-label" id="skypost-install-webserial"><%= t("briefing.skypost.install.webserial_title") %></h2>
+  <p class="unit-lede"><%= t("briefing.skypost.install.lede") %></p>
+  <dl class="unit-last">
+    <div>
+      <dt><%= t("briefing.skypost.install.board_label") %></dt>
+      <dd><%= t("briefing.skypost.install.board_value") %></dd>
+    </div>
+    <div>
+      <dt><%= t("briefing.skypost.install.usb_id_label") %></dt>
+      <dd><code>0x303A</code> (Espressif ESP32-S3)</dd>
+    </div>
+    <div>
+      <dt><%= t("briefing.skypost.install.activation_label") %></dt>
+      <dd><%= t("briefing.skypost.install.activation_value") %></dd>
+    </div>
+  </dl>
+</section>
+
+<section class="unit-message" aria-labelledby="skypost-go-warning">
+  <h2 class="unit-label" id="skypost-go-warning"><%= t("briefing.skypost.install.go_warning_title") %></h2>
+  <p><%= t("briefing.skypost.install.go_warning_html", setup: link_to(t("briefing.skypost.install.go_setup_link"), briefing_setup_path)) %></p>
+</section>
+
+<section aria-labelledby="skypost-install-linux">
+  <h2 class="unit-label" id="skypost-install-linux"><%= t("briefing.setup.linux.title") %></h2>
+  <p class="note"><%= t("briefing.setup.linux.dialout") %></p>
+  <%= render "briefing/copy_code", code: "sudo usermod -aG dialout $USER" %>
+  <p class="note"><%= t("briefing.setup.linux.dialout_note") %></p>
+</section>
+
+<section class="unit-device" aria-labelledby="skypost-install-endpoints">
+  <h2 class="unit-label" id="skypost-install-endpoints"><%= t("briefing.skypost.install.endpoints") %></h2>
+  <div class="unit-rows">
+    <%= link_to briefing_skypost_manifest_path(format: :json), class: "unit-row" do %>
+      <span><%= t("briefing.skypost.station.ota_manifest") %></span>
+      <span class="unit-row-value">/briefing/skypost/manifest.json</span>
+    <% end %>
+    <%= link_to briefing_skypost_not_tracked_path, class: "unit-row" do %>
+      <span><%= t("briefing.skypost.station.not_tracked") %></span>
+      <span class="unit-row-value">/briefing/skypost/not_tracked</span>
+    <% end %>
+  </div>
+</section>

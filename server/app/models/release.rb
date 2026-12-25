@@ -7,12 +7,13 @@ class Release
   API_URL = "https://api.github.com/repos/#{REPOSITORY}/releases?per_page=100".freeze
   TAG = /\A(?:v\d+\.\d+\.\d+(?:[.+-][A-Za-z0-9.-]+)?|dev-\d+(?:-[A-Za-z0-9.-]+)?)\z/
   FIRMWARE = /\Askyblip-(go|bravo)-[A-Za-z0-9.+-]+(?:\.full)?\.signed\.bin\z/
+  SKYPOST_FIRMWARE = /\Askypost-[A-Za-z0-9.+-]+(?:\.signed)?\.bin\z/
   FULL_FIRMWARE = /\.full\.signed\.bin\z/
   INSTALLER = /\Askyblip-(go|bravo)-[A-Za-z0-9.+-]+\.uf2\z/
   SIMULATOR_EMBED = "skyblip-simulator-embed.js".freeze
   SIMULATOR_RUNTIME = [ "skyblip-simulator.js", "skyblip-simulator.wasm", SIMULATOR_EMBED ].freeze
   SIMULATOR_SCENARIOS = "skyblip-simulator-scenarios.json".freeze
-  FILE = /#{FIRMWARE}|#{INSTALLER}|\A#{Regexp.union(*SIMULATOR_RUNTIME, SIMULATOR_SCENARIOS)}\z/
+  FILE = /#{FIRMWARE}|#{SKYPOST_FIRMWARE}|#{INSTALLER}|\A#{Regexp.union(*SIMULATOR_RUNTIME, SIMULATOR_SCENARIOS)}\z/
   LOCAL_TAG = "local".freeze
   DOWNLOAD_HOSTS = %w[github.com release-assets.githubusercontent.com objects.githubusercontent.com].freeze
   MAX_BYTES = 32 * 1024 * 1024
@@ -49,6 +50,12 @@ class Release
     images = releases.sort_by(&:committed_at).reverse.flat_map { |release| release.firmware_files.map { |file| [ release, file ] } }
     base, full = images.partition { |_release, file| kind_of(file) == "base" }
     base + full
+  end
+
+  def self.skypost_shelf(releases = all)
+    releases.sort_by(&:committed_at).reverse.flat_map do |release|
+      release.skypost_firmware_files.map { |file| [ release, file ] }
+    end
   end
 
   def self.changelog(releases, locale)
@@ -188,7 +195,12 @@ class Release
   def initialize(entry)
     @tag = entry.fetch("tag_name")
     @name = entry.fetch("name").presence || tag
-    @assets = entry.fetch("assets").map { |asset| asset.fetch("name") }
+    @asset_metadata = entry.fetch("assets").each_with_object({}) do |asset, metadata|
+      digest = asset["digest"].to_s
+      sha256 = digest.delete_prefix("sha256:") if digest.start_with?("sha256:")
+      metadata[asset.fetch("name")] = { size: asset["size"], sha256: }
+    end
+    @assets = @asset_metadata.keys
     @prerelease = entry.fetch("prerelease")
     @committed_at = Time.iso8601(entry.fetch("created_at"))
     @notes = Notes.new(entry.fetch("body").to_s)
@@ -217,5 +229,8 @@ class Release
   def url = "https://github.com/#{REPOSITORY}/releases/tag/#{tag}"
   def simulator? = (SIMULATOR_RUNTIME - assets).empty?
   def firmware_files = assets.grep(FIRMWARE)
+  def skypost_firmware_files = assets.grep(SKYPOST_FIRMWARE)
+  def asset_size(file) = @asset_metadata.dig(file, :size)
+  def asset_sha256(file) = @asset_metadata.dig(file, :sha256)
   def installer_file(product) = assets.find { |asset| asset[INSTALLER, 1] == product }
 end

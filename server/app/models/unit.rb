@@ -12,7 +12,7 @@ class Unit < ApplicationRecord
   has_many :firmwares, dependent: :destroy
   has_one :latest_firmware, -> { newest_first }, class_name: "Unit::Firmware"
 
-  enum :product, %w[go bravo].index_by(&:itself), validate: { allow_nil: true }
+  enum :product, %w[go bravo skypost].index_by(&:itself), validate: { allow_nil: true }
   enum :variant, %w[standard plus].index_by(&:itself), validate: { allow_nil: true }
   enum :channel, TRACKS.index_by(&:itself), prefix: true, validate: { allow_nil: true }
   enum :channel_from, %w[unit browser track].index_by(&:itself), prefix: true, validate: { allow_nil: true }
@@ -30,7 +30,9 @@ class Unit < ApplicationRecord
 
   def self.with_slug(slug)
     if (serial = slug.to_s[/\Ago-#{format("%02x", MANUFACTURER_PREFIX)}(\h{4})\z/, 1])
-      where(serial: serial.hex)
+      where(product: [ nil, "go" ], serial: serial.hex)
+    elsif (serial = slug.to_s[/\Apost-#{format("%02x", MANUFACTURER_PREFIX)}(\h{4})\z/, 1])
+      skypost.where(serial: serial.hex)
     elsif (tag = slug.to_s[/\Aactivate-(\h{4})\z/, 1])
       go.where(serial: nil, bluetooth_tag: tag.hex)
     elsif (tag = slug.to_s[/\Abravo-(\h{4})\z/, 1])
@@ -98,7 +100,7 @@ class Unit < ApplicationRecord
 
   def slug
     if activated?
-      "go-#{address.downcase}"
+      "#{skypost? ? "post" : "go"}-#{address.downcase}"
     elsif bluetooth_tag
       "#{bravo? ? "bravo" : "activate"}-#{format("%04x", bluetooth_tag)}"
     end

@@ -29,6 +29,7 @@ module Skyblip
     config.x.theme_color = "#F4F1EA"
     config.x.seeed.promo_code = "5GO3A5DD"
     config.x.geolite_city_database = Rails.root.join("storage/GeoLite2-City.mmdb")
+    config.x.skypost_not_tracked_list = Rails.root.join("storage/skypost-not-tracked.bin")
     config.x.simulator_build = nil
     config.x.local_simulator_only = false
 

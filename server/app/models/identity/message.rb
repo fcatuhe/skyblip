@@ -1,7 +1,7 @@
 module Identity::Message
   extend self
 
-  PRODUCTS = { "go" => 0, "bravo" => 1 }.freeze
+  PRODUCTS = { "go" => 0, "bravo" => 1, "skypost" => 2 }.freeze
   VARIANTS = { "standard" => 0, "plus" => 1 }.freeze
 
   def register(unit_nonce:, server_nonce:)
