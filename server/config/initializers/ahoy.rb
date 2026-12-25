@@ -1,4 +1,18 @@
+require "ipaddr"
+
 class Ahoy::Store < Ahoy::DatabaseStore
+  def self.rate_limit_key(ip_address)
+    address = IPAddr.new(ip_address.to_s)
+    address = address.native if address.ipv4_mapped?
+    if address.ipv6? && !address.private? && !address.loopback? && !address.link_local?
+      address.mask(56).to_s
+    else
+      address.to_s
+    end
+  rescue IPAddr::InvalidAddressError
+    ip_address.to_s
+  end
+
   def track_visit(data)
     super(data.except(:ip).merge(place_of(data[:ip])))
     ahoy.send(:set_cookie, "ahoy_visitor", ahoy.visitor_token, Ahoy.visitor_duration)
@@ -46,5 +60,9 @@ Ahoy.geocode = false
 Ahoy.visitor_duration = Rails.configuration.x.tracker_lifetime
 
 Rails.application.config.to_prepare do
-  Ahoy::BaseController.rate_limit to: 120, within: 1.minute, with: -> { head :too_many_requests, retry_after: 1.minute.to_i }
+  network = -> { Ahoy::Store.rate_limit_key(request.remote_ip) }
+  refusal = -> { head :too_many_requests, retry_after: 1.minute.to_i }
+
+  Ahoy::EventsController.rate_limit to: 120, within: 1.minute, by: network, with: refusal
+  Ahoy::VisitsController.rate_limit to: 20, within: 1.minute, by: network, with: refusal
 end
