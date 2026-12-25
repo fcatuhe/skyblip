@@ -1,6 +1,7 @@
 #include "core/comms/identity_frames.h"
 
 #include <array>
+#include <cstring>
 
 #include "core/identity/unlock_code.h"
 
@@ -30,6 +31,73 @@ int encode(link::Command command, uint8_t* out, int capacity, Body&& write_body)
     return writer.finish();
 }
 
+}
+
+bool read_firmware_identity(ports::Dfu* dfu, dfu::Product product, identity::Variant variant,
+                            FirmwareIdentity& out) {
+    out = FirmwareIdentity{};
+    ports::ImageVersion running{};
+    if (dfu == nullptr || !dfu->running_version(running) ||
+        dfu::format_version(running, out.version, sizeof(out.version)) <= 0)
+        return false;
+    out.product = product;
+    out.variant = variant;
+    out.release = dfu->release_build();
+    return true;
+}
+
+bool make_registration_frame(const identity::Unit& unit, const identity::Nonce& unit_nonce,
+                             const identity::Nonce& server_nonce, const FirmwareIdentity& firmware,
+                             RegistrationFrame& out) {
+    out = RegistrationFrame{};
+    const std::optional<crypto::Ed25519::Signature> signature = unit.sign(
+        identity::registration_message(unit.device_id(), unit.public_key(), unit_nonce,
+                                       server_nonce, unit.server_key_id(), firmware.release,
+                                       static_cast<uint8_t>(firmware.product),
+                                       static_cast<uint8_t>(firmware.variant),
+                                       unit.activation().bluetooth_tag, firmware.version)
+            .bytes());
+    if (!signature) return false;
+    out.device_id = unit.device_id();
+    out.public_key = unit.public_key();
+    std::memcpy(out.version, firmware.version, sizeof(out.version));
+    out.server_key_id = unit.server_key_id();
+    out.release = firmware.release;
+    out.signature = *signature;
+    out.product = firmware.product;
+    out.variant = firmware.variant;
+    out.bluetooth_tag = unit.activation().bluetooth_tag;
+    return true;
+}
+
+bool make_attestation_frame(const identity::Unit& unit, const identity::Nonce& server_nonce,
+                            const FirmwareIdentity& firmware, AttestationFrame& out) {
+    out = AttestationFrame{};
+    const std::optional<crypto::Ed25519::Signature> signature = unit.sign(
+        identity::attestation_message(unit.device_id(), unit.public_key(), server_nonce,
+                                      firmware.release, static_cast<uint8_t>(firmware.product),
+                                      static_cast<uint8_t>(firmware.variant), firmware.version)
+            .bytes());
+    if (!signature) return false;
+    out.product = firmware.product;
+    out.variant = firmware.variant;
+    std::memcpy(out.version, firmware.version, sizeof(out.version));
+    out.release = firmware.release;
+    out.device_id = unit.device_id();
+    out.signature = *signature;
+    return true;
+}
+
+void make_identity_frame(const identity::Unit& unit, const FirmwareIdentity& firmware,
+                         bool usb_link, IdentityFrame& out) {
+    out = IdentityFrame{};
+    out.product = firmware.product;
+    out.variant = firmware.variant;
+    std::memcpy(out.version, firmware.version, sizeof(out.version));
+    out.release = firmware.release;
+    out.device_id = unit.device_id();
+    out.bluetooth_tag = unit.activation().bluetooth_tag;
+    out.usb_link = usb_link;
 }
 
 void write_challenge(cbor::Writer& writer, const ChallengeFrame& fields) {

@@ -7,6 +7,7 @@
 #include <optional>
 
 #include "core/dfu/install_report.h"
+#include "core/dfu/install_store.h"
 #include "core/dfu/product_check.h"
 #include "core/dfu/update.h"
 #include "core/power/reset_reason.h"
@@ -55,9 +56,9 @@ class UpdateService {
     const UpdateState& state() const { return state_; }
     const ports::ImageVersion& running() const { return running_; }
     std::optional<ports::ImageVersion> refused_version() const { return refused_version_; }
-    dfu::ImageState image_state() const { return image_state_; }
-    const std::optional<dfu::UpdateRecord>& update_record() const { return update_record_; }
-    const std::optional<dfu::InstallReport>& install_report() const { return install_report_; }
+    dfu::ImageState image_state() const { return installs_.image_state(); }
+    const std::optional<dfu::UpdateRecord>& update_record() const { return installs_.record(); }
+    const std::optional<dfu::InstallReport>& install_report() const { return installs_.report(); }
     bool rollback_requested() const { return state_.stage == UpdateStage::RollingBack; }
     bool reboot_requested() const { return state_.stage == UpdateStage::Rebooting; }
     void reboot() { dfu_.trigger(); }
@@ -65,13 +66,8 @@ class UpdateService {
    private:
     static constexpr size_t kChunkBytes = 1024;
     static constexpr size_t kWriteAlignBytes = 16;
-    static constexpr const char* kUpdateKey = "update";
-    static constexpr const char* kReportKey = "report";
     static_assert(kChunkBytes % kWriteAlignBytes == 0, "a full chunk needs no padding");
 
-    void load_recorded();
-    void write_report();
-    void forget_recorded();
     void prove(uint32_t now_ms, const StationHealth& health);
     void check(uint32_t now_ms, bool production_key);
     void judge(const ports::UpdateManifest& offered, uint32_t now_ms, bool production_key);
@@ -80,7 +76,6 @@ class UpdateService {
     bool store_chunk();
     void verify(uint32_t now_ms);
     void request_install(uint32_t now_ms);
-    void record_swap(const ports::ImageVersion& target, const ports::SwapRequest& request);
     void rest(UpdateStage stage, uint32_t now_ms, uint32_t rest_ms);
     void publish(uint32_t now_ms);
     uint32_t staging_bytes() const { return staging_.sector_bytes() * staging_.sector_count(); }
@@ -95,9 +90,7 @@ class UpdateService {
     bool running_known_{false};
     std::optional<dfu::ImageClass> running_class_{};
     dfu::ProductCheck product_check_{};
-    dfu::ImageState image_state_{dfu::ImageState::Confirmed};
-    std::optional<dfu::UpdateRecord> update_record_{};
-    std::optional<dfu::InstallReport> install_report_{};
+    dfu::InstallStore installs_{};
     uint32_t booted_ms_{0};
     int confirm_attempts_{0};
 

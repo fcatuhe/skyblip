@@ -29,8 +29,8 @@ namespace skyblip {
 inline constexpr uint16_t kStationSerial = 0x0012;
 inline constexpr const char* kStationSsid = "Clubhouse";
 inline constexpr const char* kStationPassphrase = "gliders2026";
-inline constexpr dfu::ImageClass kSkypostImageClass{0x53, 0x4b, 0x50, 0x53, 0x54, 0x01, 0x02, 0x03,
-                                                    0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b};
+inline constexpr dfu::ImageClass kSkypostImageClass{0xfc, 0x48, 0x4e, 0x0a, 0x87, 0xd3, 0x58, 0x09,
+                                                    0xae, 0xcb, 0x5e, 0xda, 0x53, 0x2e, 0x34, 0x0d};
 
 inline std::vector<uint8_t> mcuboot_image(const dfu::ImageClass& image_class,
                                           size_t body_bytes = 2500) {

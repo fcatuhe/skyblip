@@ -253,6 +253,50 @@ TEST_CASE("skypost uplink: a station that is not activated never transmits" *
     CHECK(rig.snapshot().station.address == 0);
 }
 
+namespace {
+
+template <class Build>
+std::string usb_exchange(TBeamRig& rig, Build&& build) {
+    events::RxFrame frame{};
+    frame.session_id = comms::LinkSessions::kUsbSessionId;
+    frame.endpoint = events::Endpoint::Config;
+    cbor::Writer writer(frame.data.data(), static_cast<int>(frame.data.size()));
+    build(writer);
+    const int length = writer.finish();
+    REQUIRE(length > 0);
+    frame.bytes = static_cast<uint16_t>(length);
+    const size_t before = rig.link.sent.size();
+    rig.link.push_rx(frame);
+    rig.run_ms(50);
+    REQUIRE(rig.link.sent.size() > before);
+    return rig.link.sent.back().bytes;
+}
+
+cbor::Reader reader_of(const std::string& bytes) {
+    return cbor::Reader(
+        ConstByteSpan(reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size()));
+}
+
+identity::Nonce usb_challenge(TBeamRig& rig) {
+    const std::string raw = usb_exchange(
+        rig, [](cbor::Writer& w) { w.add_code(link::kCommandKey, link::Command::Challenge); });
+    const cbor::Reader ch = reader_of(raw);
+    REQUIRE(ch.valid());
+    identity::Nonce nonce{};
+    REQUIRE(ch.read_bytes(link::challenge_key::kNonce, ByteSpan(nonce)) == Status::Ok);
+    return nonce;
+}
+
+std::string usb_unlock(TBeamRig& rig, const identity::UnlockCode& code) {
+    return usb_exchange(rig, [&](cbor::Writer& w) {
+        w.add_code(link::kCommandKey, link::Command::Unlock);
+        w.add_unsigned(link::unlock_key::kSerial, code.serial);
+        w.add_bytes(link::unlock_key::kSignature, ConstByteSpan(code.signature));
+    });
+}
+
+}
+
 TEST_CASE(
     "skypost activation: a station unlocks with a server-signed Ed25519 code and identifies as "
     "skypost deck" *
@@ -260,38 +304,63 @@ TEST_CASE(
     TBeamRig rig{std::nullopt};
     rig.dfu.release = true;
     rig.bring_up();
+    rig.link.raise_usb_link();
+    rig.run_ms(50);
     CHECK_FALSE(rig.snapshot().station.activated);
     CHECK(rig.product.activation().product() == dfu::Product::Skypost);
     CHECK(rig.product.activation().variant() == identity::Variant::Deck);
 
-    skypost::ChallengeReply challenge{};
-    REQUIRE(rig.product.challenge(rig.now_ms, challenge) == Status::Ok);
-    CHECK(challenge.server_key_id ==
-          identity::server_key_id(platform::host::Identity::kTestServerKey));
+    const std::string ch_raw = usb_exchange(
+        rig, [](cbor::Writer& w) { w.add_code(link::kCommandKey, link::Command::Challenge); });
+    const cbor::Reader ch = reader_of(ch_raw);
+    REQUIRE(ch.valid());
+    identity::Nonce unit_nonce{};
+    identity::ServerKeyId server_key_id{};
+    REQUIRE(ch.read_bytes(link::challenge_key::kNonce, ByteSpan(unit_nonce)) == Status::Ok);
+    REQUIRE(ch.read_bytes(link::challenge_key::kServerKeyId, ByteSpan(server_key_id)) ==
+            Status::Ok);
+    CHECK(server_key_id == identity::server_key_id(platform::host::Identity::kTestServerKey));
 
     const identity::Nonce server_nonce{0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80,
                                        0x90, 0xa0, 0xb0, 0xc0, 0xd0, 0xe0, 0xf0, 0x01};
-    const crypto::Ed25519::Signature register_sig = crypto::Ed25519::sign(
-        platform::host::Identity::kTestServerSeed,
-        identity::register_message(challenge.unit_nonce, server_nonce).bytes());
-    skypost::RegistrationReply registration{};
-    REQUIRE(rig.product.register_unit(rig.now_ms, server_nonce, register_sig, registration) ==
+    const crypto::Ed25519::Signature register_sig =
+        crypto::Ed25519::sign(platform::host::Identity::kTestServerSeed,
+                              identity::register_message(unit_nonce, server_nonce).bytes());
+    const std::string reg_raw = usb_exchange(rig, [&](cbor::Writer& w) {
+        w.add_code(link::kCommandKey, link::Command::Register);
+        w.add_bytes(link::register_key::kServerNonce, ConstByteSpan(server_nonce));
+        w.add_bytes(link::register_key::kSignature, ConstByteSpan(register_sig));
+    });
+    const cbor::Reader reg = reader_of(reg_raw);
+    REQUIRE(reg.valid());
+    CHECK(reg.read_unsigned(link::registration_key::kProduct).value() ==
+          static_cast<uint32_t>(dfu::Product::Skypost));
+    CHECK(reg.read_unsigned(link::registration_key::kVariant).value() ==
+          static_cast<uint32_t>(identity::Variant::Deck));
+    CHECK(reg.read_boolean(link::registration_key::kRelease).value());
+    identity::DeviceId device_id{};
+    crypto::Ed25519::PublicKey public_key{};
+    crypto::Ed25519::Signature reg_sig{};
+    char version[dfu::kVersionTextBytes]{};
+    REQUIRE(reg.read_bytes(link::registration_key::kDeviceId, ByteSpan(device_id)) == Status::Ok);
+    REQUIRE(reg.read_bytes(link::registration_key::kPublicKey, ByteSpan(public_key)) == Status::Ok);
+    REQUIRE(reg.read_bytes(link::registration_key::kSignature, ByteSpan(reg_sig)) == Status::Ok);
+    REQUIRE(reg.read_text(link::registration_key::kVersion, version, sizeof(version)) ==
             Status::Ok);
-    CHECK(registration.product == dfu::Product::Skypost);
-    CHECK(registration.variant == identity::Variant::Deck);
-    CHECK(registration.release);
-    CHECK(std::strcmp(registration.version, "0.4.1+100") == 0);
+    CHECK(std::strcmp(version, "0.4.1+100") == 0);
+    const uint16_t tag =
+        static_cast<uint16_t>(reg.read_unsigned(link::registration_key::kBluetoothTag).value());
     const identity::Message expected_reg = identity::registration_message(
-        registration.device_id, registration.public_key, challenge.unit_nonce, server_nonce,
-        registration.server_key_id, registration.release,
+        device_id, public_key, unit_nonce, server_nonce, server_key_id, true,
         static_cast<uint8_t>(dfu::Product::Skypost), static_cast<uint8_t>(identity::Variant::Deck),
-        registration.bluetooth_tag, registration.version);
-    CHECK(crypto::Ed25519::verify(registration.signature, registration.public_key,
-                                  expected_reg.bytes()));
+        tag, version);
+    CHECK(crypto::Ed25519::verify(reg_sig, public_key, expected_reg.bytes()));
 
-    const identity::UnlockCode code =
-        platform::host::Identity::unlock_code_for(0x0042, challenge.unit_nonce);
-    REQUIRE(rig.product.unlock(rig.now_ms, code.serial, code.signature) == Status::Ok);
+    const identity::UnlockCode code = platform::host::Identity::unlock_code_for(0x0042, unit_nonce);
+    const std::string ack_raw = usb_unlock(rig, code);
+    const cbor::Reader ack = reader_of(ack_raw);
+    REQUIRE(ack.valid());
+    CHECK(ack.read_boolean(link::acknowledgement_key::kAcknowledge).value());
     CHECK(rig.snapshot().station.activated);
     CHECK(rig.snapshot().station.address == 0x000042);
     CHECK(std::strcmp(rig.snapshot().station.slug, "post-000042") == 0);
@@ -300,16 +369,22 @@ TEST_CASE(
     glider_seconds(rig, 3);
     CHECK_FALSE(rig.on_air.empty());
 
-    skypost::AttestationReply attestation{};
-    REQUIRE(rig.product.attest(server_nonce, attestation) == Status::Ok);
-    CHECK(attestation.product == dfu::Product::Skypost);
-    CHECK(attestation.variant == identity::Variant::Deck);
+    const std::string att_raw = usb_exchange(rig, [&](cbor::Writer& w) {
+        w.add_code(link::kCommandKey, link::Command::Attest);
+        w.add_bytes(link::attest_key::kServerNonce, ConstByteSpan(server_nonce));
+    });
+    const cbor::Reader att = reader_of(att_raw);
+    REQUIRE(att.valid());
+    CHECK(att.read_unsigned(link::attestation_key::kProduct).value() ==
+          static_cast<uint32_t>(dfu::Product::Skypost));
+    CHECK(att.read_unsigned(link::attestation_key::kVariant).value() ==
+          static_cast<uint32_t>(identity::Variant::Deck));
+    crypto::Ed25519::Signature att_sig{};
+    REQUIRE(att.read_bytes(link::attestation_key::kSignature, ByteSpan(att_sig)) == Status::Ok);
     const identity::Message expected_att = identity::attestation_message(
-        attestation.device_id, registration.public_key, server_nonce, attestation.release,
-        static_cast<uint8_t>(dfu::Product::Skypost), static_cast<uint8_t>(identity::Variant::Deck),
-        attestation.version);
-    CHECK(crypto::Ed25519::verify(attestation.signature, registration.public_key,
-                                  expected_att.bytes()));
+        device_id, public_key, server_nonce, true, static_cast<uint8_t>(dfu::Product::Skypost),
+        static_cast<uint8_t>(identity::Variant::Deck), version);
+    CHECK(crypto::Ed25519::verify(att_sig, public_key, expected_att.bytes()));
 }
 
 TEST_CASE("skypost activation: forged codes, consumed nonces and expired challenges are refused" *
@@ -323,29 +398,41 @@ TEST_CASE("skypost activation: forged codes, consumed nonces and expired challen
 
     TBeamRig rig{std::nullopt};
     rig.bring_up();
-    skypost::ChallengeReply challenge{};
-    REQUIRE(rig.product.challenge(rig.now_ms, challenge) == Status::Ok);
+    rig.link.raise_usb_link();
+    rig.run_ms(50);
+    const identity::Nonce nonce = usb_challenge(rig);
 
     const identity::Nonce server_nonce{1, 2, 3, 4};
     crypto::Ed25519::Signature bad_sig{};
-    skypost::RegistrationReply registration{};
-    CHECK(rig.product.register_unit(rig.now_ms, server_nonce, bad_sig, registration) ==
-          Status::Mismatch);
+    const std::string bad_reg_raw = usb_exchange(rig, [&](cbor::Writer& w) {
+        w.add_code(link::kCommandKey, link::Command::Register);
+        w.add_bytes(link::register_key::kServerNonce, ConstByteSpan(server_nonce));
+        w.add_bytes(link::register_key::kSignature, ConstByteSpan(bad_sig));
+    });
+    const cbor::Reader bad_reg = reader_of(bad_reg_raw);
+    CHECK_FALSE(bad_reg.read_boolean(link::acknowledgement_key::kAcknowledge).value());
+    CHECK(bad_reg.read_unsigned(link::acknowledgement_key::kReason).value() ==
+          static_cast<uint32_t>(link::Reason::BadSignature));
 
     const identity::UnlockCode valid_code =
-        platform::host::Identity::unlock_code_for(0x0042, challenge.unit_nonce);
+        platform::host::Identity::unlock_code_for(0x0042, nonce);
     identity::UnlockCode bad_code = valid_code;
     bad_code.signature[0] ^= 1;
-    CHECK(rig.product.unlock(rig.now_ms, bad_code.serial, bad_code.signature) == Status::Mismatch);
-    CHECK(rig.product.unlock(rig.now_ms, valid_code.serial, valid_code.signature) ==
-          Status::Invalid);
+    const std::string bad_unlock_raw = usb_unlock(rig, bad_code);
+    CHECK(reader_of(bad_unlock_raw).read_unsigned(link::acknowledgement_key::kReason).value() ==
+          static_cast<uint32_t>(link::Reason::BadSignature));
+    const std::string consumed_raw = usb_unlock(rig, valid_code);
+    CHECK(reader_of(consumed_raw).read_unsigned(link::acknowledgement_key::kReason).value() ==
+          static_cast<uint32_t>(link::Reason::NoSession));
     CHECK_FALSE(rig.snapshot().station.activated);
 
-    REQUIRE(rig.product.challenge(rig.now_ms, challenge) == Status::Ok);
-    const uint32_t expired_ms = rig.now_ms + skypost::ActivationService::kNonceForgetMs;
+    const identity::Nonce expiring = usb_challenge(rig);
+    rig.rest(skypost::ActivationService::kNonceForgetMs);
     const identity::UnlockCode late_code =
-        platform::host::Identity::unlock_code_for(0x0042, challenge.unit_nonce);
-    CHECK(rig.product.unlock(expired_ms, late_code.serial, late_code.signature) == Status::Timeout);
+        platform::host::Identity::unlock_code_for(0x0042, expiring);
+    const std::string late_raw = usb_unlock(rig, late_code);
+    CHECK(reader_of(late_raw).read_unsigned(link::acknowledgement_key::kReason).value() ==
+          static_cast<uint32_t>(link::Reason::NoSession));
     CHECK_FALSE(rig.snapshot().station.activated);
 }
 
@@ -355,22 +442,24 @@ TEST_CASE("skypost activation: a critical cell refuses an unlock without spendin
     rig.power.external_power = false;
     rig.power.battery_mv = power::kStationLadder.critical_mv - 10;
     rig.bring_up();
+    rig.link.raise_usb_link();
     rig.seconds(10);
     REQUIRE(rig.snapshot().power.level == power::PowerLevel::Critical);
     REQUIRE_FALSE(rig.snapshot().power.battery_flat);
 
-    skypost::ChallengeReply challenge{};
-    REQUIRE(rig.product.challenge(rig.now_ms, challenge) == Status::Ok);
-    const identity::UnlockCode code =
-        platform::host::Identity::unlock_code_for(0x0042, challenge.unit_nonce);
-    CHECK(rig.product.unlock(rig.now_ms, code.serial, code.signature) == Status::Down);
+    const identity::Nonce nonce = usb_challenge(rig);
+    const identity::UnlockCode code = platform::host::Identity::unlock_code_for(0x0042, nonce);
+    const std::string low_raw = usb_unlock(rig, code);
+    CHECK(reader_of(low_raw).read_unsigned(link::acknowledgement_key::kReason).value() ==
+          static_cast<uint32_t>(link::Reason::LowPower));
     CHECK(rig.identity.writes == 0);
     CHECK_FALSE(rig.snapshot().station.activated);
 
     rig.power.external_power = true;
     rig.power.battery_mv = 4000;
     rig.seconds(5);
-    REQUIRE(rig.product.unlock(rig.now_ms, code.serial, code.signature) == Status::Ok);
+    const std::string ok_raw = usb_unlock(rig, code);
+    CHECK(reader_of(ok_raw).read_boolean(link::acknowledgement_key::kAcknowledge).value());
     CHECK(rig.identity.writes == 1);
     CHECK(rig.snapshot().station.activated);
 }
@@ -379,11 +468,12 @@ TEST_CASE("skypost activation: an unlocked station stays activated and relays af
           doctest::test_suite("main")) {
     TBeamRig first{std::nullopt};
     first.bring_up();
-    skypost::ChallengeReply challenge{};
-    REQUIRE(first.product.challenge(first.now_ms, challenge) == Status::Ok);
-    const identity::UnlockCode code =
-        platform::host::Identity::unlock_code_for(0x0042, challenge.unit_nonce);
-    REQUIRE(first.product.unlock(first.now_ms, code.serial, code.signature) == Status::Ok);
+    first.link.raise_usb_link();
+    first.run_ms(50);
+    const identity::Nonce nonce = usb_challenge(first);
+    const identity::UnlockCode code = platform::host::Identity::unlock_code_for(0x0042, nonce);
+    const std::string ok_raw = usb_unlock(first, code);
+    REQUIRE(reader_of(ok_raw).read_boolean(link::acknowledgement_key::kAcknowledge).value());
     REQUIRE(first.identity.stored_unlock_code.has_value());
 
     TBeamRig rebooted{std::nullopt};
@@ -402,19 +492,26 @@ TEST_CASE(
     TBeamRig rig{std::nullopt};
     rig.dfu.release = true;
     rig.bring_up();
+    rig.link.raise_usb_link();
+    rig.run_ms(50);
 
-    uint8_t request[200];
-    uint8_t reply[200];
+    std::string reply_bytes;
     const auto send = [&](const auto& build) {
-        cbor::Writer writer(request, static_cast<int>(sizeof(request)));
+        events::RxFrame frame{};
+        frame.session_id = comms::LinkSessions::kUsbSessionId;
+        frame.endpoint = events::Endpoint::Config;
+        cbor::Writer writer(frame.data.data(), static_cast<int>(frame.data.size()));
         build(writer);
         const int length = writer.finish();
         REQUIRE(length > 0);
-        const int replied =
-            rig.product.handle_identity_frame(ConstByteSpan(request, static_cast<size_t>(length)),
-                                              rig.now_ms, ByteSpan(reply, sizeof(reply)));
-        REQUIRE(replied > 0);
-        return cbor::Reader(ConstByteSpan(reply, static_cast<size_t>(replied)));
+        frame.bytes = static_cast<uint16_t>(length);
+        const size_t before = rig.link.sent.size();
+        rig.link.push_rx(frame);
+        rig.run_ms(50);
+        REQUIRE(rig.link.sent.size() > before);
+        reply_bytes = rig.link.sent.back().bytes;
+        return cbor::Reader(ConstByteSpan(reinterpret_cast<const uint8_t*>(reply_bytes.data()),
+                                          reply_bytes.size()));
     };
 
     const cbor::Reader id =
@@ -873,7 +970,7 @@ TEST_CASE(
     installer.rest(kQuarterHourMs + 60000);
     REQUIRE(installer.dfu.triggered == 1);
     CHECK(installer.key_value.writes_of("update") == 1);
-    CHECK(installer.key_value.writes_of("report") == 1);
+    CHECK(installer.key_value.writes_of("install.report") == 1);
 
     TBeamRig reverted;
     reverted.key_value = installer.key_value;

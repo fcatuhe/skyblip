@@ -4,10 +4,10 @@
 #include <cstring>
 
 #include "core/comms/identity_frames.h"
+#include "core/comms/update_frames.h"
 #include "core/dfu/update.h"
 #include "core/flight/state.h"
 #include "core/identity/activation.h"
-#include "core/util/format.h"
 #include "core/util/span.h"
 
 namespace skyblip::skypost {
@@ -17,83 +17,20 @@ namespace {
 static_assert(sizeof("activate 3F2A skyPost") - 1 <= identity::kBluetoothNameBytes,
               "the unactivated skyPost name fits");
 
-int format_bluetooth_name(char* out, int capacity, const char* product,
-                          const identity::Activation& activation) {
-    if (activation.activated()) return identity::bluetooth_name(out, capacity, product, activation);
-    char name[identity::kBluetoothNameBytes + 1];
-    int written = format_string(name, "activate ");
-    written += format_hex(name + written, activation.bluetooth_tag, 4);
-    written += format_string(name + written, " skyPost");
-    if (written >= capacity) written = capacity - 1;
-    std::memcpy(out, name, static_cast<size_t>(written));
-    out[written] = '\0';
-    return written;
-}
-
-constexpr uint64_t kStationSetKeys =
-    (uint64_t{1} << link::kCommandKey) | (uint64_t{1} << link::set_key::kStationName) |
-    (uint64_t{1} << link::set_key::kWifiSsid) | (uint64_t{1} << link::set_key::kWifiPassphrase) |
-    (uint64_t{1} << link::set_key::kRelayMode) | (uint64_t{1} << link::set_key::kFeedSource) |
-    (uint64_t{1} << link::set_key::kOgnHost) | (uint64_t{1} << link::set_key::kOgnPort) |
-    (uint64_t{1} << link::set_key::kAdsbfiHost) | (uint64_t{1} << link::set_key::kAdsbfiPort) |
-    (uint64_t{1} << link::set_key::kAntennaGainCentiDbd) |
-    (uint64_t{1} << link::set_key::kCableLossCentiDb);
-
-template <size_t Capacity>
-bool read_optional_text(const cbor::Reader& frame, uint32_t key, char (&out)[Capacity],
-                        bool& present, link::Reason& refusal) {
-    char buffer[Capacity]{};
-    const Status status = frame.read_text(key, buffer, static_cast<int>(Capacity));
-    if (status == Status::NotFound) {
-        present = false;
-        return true;
-    }
-    if (!is_ok(status)) {
-        refusal = status == Status::OutOfRange ? link::Reason::OutOfRange : link::Reason::Invalid;
-        return false;
-    }
-    std::memcpy(out, buffer, Capacity);
-    present = true;
-    return true;
-}
-
-bool read_optional_u16(const cbor::Reader& frame, uint32_t key, uint16_t& out,
-                       link::Reason& refusal) {
-    const Result<uint32_t> value = frame.read_unsigned(key);
-    if (value.status() == Status::NotFound) return true;
-    if (!value.ok()) {
-        refusal =
-            value.status() == Status::OutOfRange ? link::Reason::OutOfRange : link::Reason::Invalid;
-        return false;
-    }
-    if (value.value() > UINT16_MAX) {
-        refusal = link::Reason::OutOfRange;
-        return false;
-    }
-    out = static_cast<uint16_t>(value.value());
-    return true;
-}
-
-bool read_optional_i16(const cbor::Reader& frame, uint32_t key, int16_t& out,
-                       link::Reason& refusal) {
-    const Result<int32_t> value = frame.read_integer(key);
-    if (value.status() == Status::NotFound) return true;
-    if (!value.ok()) {
-        refusal =
-            value.status() == Status::OutOfRange ? link::Reason::OutOfRange : link::Reason::Invalid;
-        return false;
-    }
-    if (value.value() < INT16_MIN || value.value() > INT16_MAX) {
-        refusal = link::Reason::OutOfRange;
-        return false;
-    }
-    out = static_cast<int16_t>(value.value());
-    return true;
-}
+constexpr uint64_t kStationSetKeys = (uint64_t{1} << link::kCommandKey) | link::kSkypostConfigKeys;
 
 bool stages_prompt(link::Command command) {
     return command == link::Command::Set || command == link::Command::Dfu ||
            command == link::Command::Register;
+}
+
+const char* settings_detail(const Settings& previous, const Settings& candidate) {
+    if (std::strcmp(candidate.wifi_ssid, previous.wifi_ssid) != 0) return candidate.wifi_ssid;
+    if (std::strcmp(candidate.station_name, previous.station_name) != 0)
+        return candidate.station_name;
+    if (candidate.relay_mode != previous.relay_mode)
+        return candidate.relay_mode == uplink::RelayMode::Wide ? "WIDE" : "NORMAL";
+    return "Config";
 }
 
 }
@@ -120,8 +57,8 @@ void LinkService::advertise(uint32_t now_ms) {
     advertise_asked_ = true;
     advertise_asked_ms_ = now_ms;
     char name[identity::kBluetoothNameBytes + 1]{};
-    (void)format_bluetooth_name(name, static_cast<int>(sizeof(name)), kProductName,
-                                activation_.unit().activation());
+    (void)identity::bluetooth_name(name, static_cast<int>(sizeof(name)), kProductName,
+                                   activation_.unit().activation(), "skyPost");
     advertised_ = link_.advertise_as(name) == Status::Ok;
 }
 
@@ -168,7 +105,8 @@ void LinkService::on_link_down(const events::LinkDown& event) {
     }
 }
 
-void LinkService::on_rx(const events::RxFrame& frame) {
+void LinkService::on_rx(const events::RxFrame& frame, uint32_t now_ms) {
+    channel_.tick(now_ms);
     if (frame.endpoint != events::Endpoint::Config) return;
     const events::Peer peer = events::peer_of(frame);
     const cbor::Reader reader(ConstByteSpan(frame.data.data(), frame.bytes));
@@ -215,7 +153,7 @@ void LinkService::on_rx(const events::RxFrame& frame) {
         case link::Command::Status: handle_status(); return;
         case link::Command::Update: handle_update(); return;
         case link::Command::InstallReport: handle_install_report(); return;
-        case link::Command::Set: handle_set(frame, reader); return;
+        case link::Command::Set: handle_set(reader); return;
         case link::Command::Dfu: handle_dfu(reader); return;
         case link::Command::Challenge: handle_challenge(); return;
         case link::Command::Register: handle_register(reader); return;
@@ -228,14 +166,10 @@ void LinkService::on_rx(const events::RxFrame& frame) {
 void LinkService::confirm() {
     const PromptKind active = prompt_;
     if (active == PromptKind::None) return;
-    const uint16_t set_bytes = pending_set_bytes_;
+    const Settings staged = pending_set_;
     clear_prompt();
     switch (active) {
-        case PromptKind::Settings: {
-            const cbor::Reader reader(ConstByteSpan(pending_set_frame_, set_bytes));
-            apply_set(reader);
-            return;
-        }
+        case PromptKind::Settings: apply_set(staged); return;
         case PromptKind::Register: complete_register(); return;
         case PromptKind::Update:
             if (!power_.may_write_settings()) {
@@ -289,7 +223,7 @@ void LinkService::stage(PromptKind kind, link::Reason reason, const char* detail
 void LinkService::clear_prompt() {
     prompt_ = PromptKind::None;
     prompt_detail_[0] = '\0';
-    pending_set_bytes_ = 0;
+    pending_set_ = Settings{};
 }
 
 void LinkService::open_upload_window(uint32_t now_ms) {
@@ -323,8 +257,8 @@ void LinkService::handle_identity(const events::Peer& peer) {
 
 void LinkService::handle_get() {
     uint8_t frame[kConfigFrameBytes];
-    const int bytes = format_settings(link::Command::Config, settings_, true, frame,
-                                      static_cast<int>(sizeof(frame)));
+    const int bytes = format_settings(link::Command::Config, settings_, activation_.address(),
+                                      frame, static_cast<int>(sizeof(frame)));
     if (bytes <= 0) {
         channel_.refuse_too_wide();
         return;
@@ -335,7 +269,7 @@ void LinkService::handle_get() {
 void LinkService::handle_defaults() {
     const Settings defaults{};
     uint8_t frame[kConfigFrameBytes];
-    const int bytes = format_settings(link::Command::Defaults, defaults, false, frame,
+    const int bytes = format_settings(link::Command::Defaults, defaults, std::nullopt, frame,
                                       static_cast<int>(sizeof(frame)));
     if (bytes <= 0) {
         channel_.refuse_too_wide();
@@ -365,127 +299,35 @@ void LinkService::handle_update() {
 
 void LinkService::handle_install_report() {
     uint8_t frame[comms::kSmallestSupportedPayloadBytes];
-    cbor::Writer writer(frame, static_cast<int>(sizeof(frame)));
-    writer.add_code(link::kCommandKey, link::Command::InstallReport);
-    if (const std::optional<dfu::InstallReport>& held = update_.install_report()) {
-        const dfu::InstallReport& report = *held;
-        writer.add_code(link::install_report_key::kCheck, report.request.check);
-        writer.add_code(link::install_report_key::kSwap, report.request.swap);
-        writer.add_integer(link::install_report_key::kRequestError, report.request.error);
-        writer.add_unsigned(link::install_report_key::kBoots, report.boots);
-        writer.add_unsigned(link::install_report_key::kProbationBoots, report.probation_boots);
-        writer.add_code(link::install_report_key::kProof, report.proof);
-        writer.add_code(link::install_report_key::kReset, report.reset);
-    }
-    if (landing_) {
-        writer.add_code(link::install_report_key::kLandedCheck, landing_->check);
-        if (landing_->staged_key)
-            writer.add_bytes(link::install_report_key::kStagedKey,
-                             ConstByteSpan(landing_->staged_key->data(),
-                                           link::install_report_bytes::kStagedKey));
-    }
-    (void)channel_.reply(frame, writer.finish());
+    const dfu::InstallReport* report =
+        update_.install_report() ? &*update_.install_report() : nullptr;
+    const dfu::Landing* landing = landing_ ? &*landing_ : nullptr;
+    (void)channel_.reply(frame, comms::encode_install_report(report, landing, frame,
+                                                             static_cast<int>(sizeof(frame))));
 }
 
-bool LinkService::parse_settings(const cbor::Reader& frame, Settings& out,
-                                 link::Reason& refusal) const {
-    Settings candidate = settings_;
-    bool dummy = false;
-    bool ssid_set = false;
-    bool passphrase_set = false;
-    if (!read_optional_text(frame, link::set_key::kStationName, candidate.station_name, dummy,
-                            refusal) ||
-        !read_optional_text(frame, link::set_key::kWifiSsid, candidate.wifi_ssid, ssid_set,
-                            refusal) ||
-        !read_optional_text(frame, link::set_key::kWifiPassphrase, candidate.wifi_passphrase,
-                            passphrase_set, refusal) ||
-        !read_optional_text(frame, link::set_key::kOgnHost, candidate.ogn_host, dummy, refusal) ||
-        !read_optional_text(frame, link::set_key::kAdsbfiHost, candidate.adsbfi_host, dummy,
-                            refusal))
-        return false;
-    if (ssid_set && candidate.wifi_ssid[0] == '\0' && !passphrase_set)
-        candidate.wifi_passphrase[0] = '\0';
-
-    const Result<uint32_t> relay_mode = frame.read_unsigned(link::set_key::kRelayMode);
-    if (relay_mode.status() != Status::NotFound) {
-        if (!relay_mode.ok()) {
-            refusal = link::Reason::Invalid;
-            return false;
-        }
-        if (relay_mode.value() > static_cast<uint32_t>(uplink::RelayMode::Wide)) {
-            refusal = link::Reason::OutOfRange;
-            return false;
-        }
-        candidate.relay_mode = static_cast<uplink::RelayMode>(relay_mode.value());
-    }
-
-    const Result<uint32_t> feed_source = frame.read_unsigned(link::set_key::kFeedSource);
-    if (feed_source.status() != Status::NotFound) {
-        if (!feed_source.ok()) {
-            refusal = link::Reason::Invalid;
-            return false;
-        }
-        if (feed_source.value() > static_cast<uint32_t>(FeedSource::Both)) {
-            refusal = link::Reason::OutOfRange;
-            return false;
-        }
-        candidate.feed_source = static_cast<FeedSource>(feed_source.value());
-    }
-
-    if (!read_optional_u16(frame, link::set_key::kOgnPort, candidate.ogn_port, refusal) ||
-        !read_optional_u16(frame, link::set_key::kAdsbfiPort, candidate.adsbfi_port, refusal) ||
-        !read_optional_i16(frame, link::set_key::kAntennaGainCentiDbd,
-                           candidate.antenna_gain_centi_dbd, refusal) ||
-        !read_optional_i16(frame, link::set_key::kCableLossCentiDb, candidate.cable_loss_centi_db,
-                           refusal))
-        return false;
-
-    if (!valid(candidate)) {
-        refusal = valid_wifi(candidate) && valid_feeds(candidate) ? link::Reason::OutOfRange
-                                                                  : link::Reason::Invalid;
-        return false;
-    }
-    out = candidate;
-    return true;
-}
-
-void LinkService::handle_set(const events::RxFrame& frame, const cbor::Reader& reader) {
+void LinkService::handle_set(const cbor::Reader& reader) {
     if (!power_.may_write_settings()) {
         channel_.acknowledge(false, link::Reason::LowPower);
         return;
     }
     Settings candidate{};
     link::Reason refusal = link::Reason::Invalid;
-    if (!parse_settings(reader, candidate, refusal)) {
+    if (!parse_settings(reader, settings_, candidate, refusal)) {
         channel_.acknowledge(false, refusal);
         return;
     }
     if (is_usb(channel_.claim().peer())) {
-        apply_set(reader);
+        apply_set(candidate);
         return;
     }
-    pending_set_bytes_ = frame.bytes;
-    std::memcpy(pending_set_frame_, frame.data.data(), frame.bytes);
-    const char* detail =
-        std::strcmp(candidate.wifi_ssid, settings_.wifi_ssid) != 0
-            ? candidate.wifi_ssid
-            : (std::strcmp(candidate.station_name, settings_.station_name) != 0
-                   ? candidate.station_name
-                   : (candidate.relay_mode != settings_.relay_mode
-                          ? (candidate.relay_mode == uplink::RelayMode::Wide ? "WIDE" : "NORMAL")
-                          : "Config"));
-    stage(PromptKind::Settings, link::Reason::Confirm, detail);
+    pending_set_ = candidate;
+    stage(PromptKind::Settings, link::Reason::Confirm, settings_detail(settings_, candidate));
 }
 
-void LinkService::apply_set(const cbor::Reader& reader) {
+void LinkService::apply_set(const Settings& candidate) {
     if (!power_.may_write_settings()) {
         channel_.acknowledge(false, link::Reason::LowPower);
-        return;
-    }
-    Settings candidate{};
-    link::Reason refusal = link::Reason::Invalid;
-    if (!parse_settings(reader, candidate, refusal)) {
-        channel_.acknowledge(false, refusal);
         return;
     }
     if (!key_value_.ready()) {
@@ -652,7 +494,7 @@ void LinkService::install_received_image() {
         refuse_landing(link::Reason::NothingStaged);
     } else if (staged != approved_version_) {
         refuse_landing(link::Reason::NotApproved);
-    } else if (!signed_by_trusted_key()) {
+    } else if (!dfu::staged_trusted(dfu_)) {
         refuse_landing(link::Reason::WrongKey);
     } else if (!power_.may_write_settings()) {
         channel_.acknowledge(false, link::Reason::LowPower);
@@ -664,74 +506,17 @@ void LinkService::install_received_image() {
 }
 
 void LinkService::refuse_landing(link::Reason reason) {
-    dfu::Landing landing{dfu_.check_staged()};
-    ports::SigningKeyHash key{};
-    if (dfu_.staged_key(key)) landing.staged_key = key;
-    landing_ = landing;
+    landing_ = dfu::landing_of(dfu_);
     channel_.acknowledge(false, reason);
 }
 
-bool LinkService::signed_by_trusted_key() const {
-    ports::SigningKeyHash signer{};
-    ports::BootloaderKeys bootloader{};
-    if (dfu_.bootloader_keys(bootloader))
-        return dfu_.staged_key(signer) && bootloader.trusts(signer);
-    ports::SigningKeyHash trusted{};
-    if (!dfu_.running_key(trusted)) return true;
-    return dfu_.staged_key(signer) && signer == trusted;
-}
-
-int LinkService::format_settings(link::Command command, const Settings& values,
-                                 bool include_address, uint8_t* out, int capacity) const {
-    cbor::Writer writer(out, capacity);
-    writer.add_code(link::kCommandKey, command);
-    if (include_address) {
-        if (const settings::AirAddress address = activation_.address())
-            writer.add_unsigned(link::config_key::kAddress, *address);
-    }
-    writer.add_text(link::config_key::kStationName, values.station_name);
-    writer.add_text(link::config_key::kWifiSsid, values.wifi_ssid);
-    writer.add_code(link::config_key::kRelayMode, values.relay_mode);
-    writer.add_code(link::config_key::kFeedSource, values.feed_source);
-    writer.add_text(link::config_key::kOgnHost, values.ogn_host);
-    writer.add_unsigned(link::config_key::kOgnPort, values.ogn_port);
-    writer.add_text(link::config_key::kAdsbfiHost, values.adsbfi_host);
-    writer.add_unsigned(link::config_key::kAdsbfiPort, values.adsbfi_port);
-    writer.add_integer(link::config_key::kAntennaGainCentiDbd, values.antenna_gain_centi_dbd);
-    writer.add_integer(link::config_key::kCableLossCentiDb, values.cable_loss_centi_db);
-    return writer.finish();
-}
-
 int LinkService::format_update(uint8_t* out, int capacity) const {
-    cbor::Writer writer(out, capacity);
-    writer.add_code(link::kCommandKey, link::Command::Update);
-    const dfu::ImageState state = update_.image_state();
-    writer.add_code(link::update_key::kImage, state);
-    if (state != dfu::ImageState::Confirmed && update_.update_record()) {
-        char from[dfu::kVersionTextBytes]{};
-        char to[dfu::kVersionTextBytes]{};
-        (void)dfu::format_version(update_.update_record()->from, from, sizeof(from));
-        (void)dfu::format_version(update_.update_record()->to, to, sizeof(to));
-        writer.add_text(link::update_key::kFrom, from);
-        writer.add_text(link::update_key::kTo, to);
-    }
-    writer.add_boolean(link::update_key::kSwapPowered, power_.may_write_settings());
-    writer.add_code(link::update_key::kImu, dfu::HubImage::None);
-    if (dfu_.downgrade_allowed()) writer.add_boolean(link::update_key::kDowngrade, true);
-    ports::SigningKeyHash trusted{};
-    if (dfu_.running_key(trusted))
-        writer.add_bytes(link::update_key::kKey,
-                         ConstByteSpan(trusted.data(), link::update_bytes::kKey));
-    ports::BootloaderKeys bootloader{};
-    if (dfu_.bootloader_keys(bootloader)) {
-        uint8_t ids[ports::BootloaderKeys::kCapacity * link::update_bytes::kKey];
-        for (size_t i = 0; i < bootloader.count; i++)
-            std::copy_n(bootloader.keys[i].data(), link::update_bytes::kKey,
-                        ids + i * link::update_bytes::kKey);
-        writer.add_bytes(link::update_key::kBootloaderKeys,
-                         ConstByteSpan(ids, bootloader.count * link::update_bytes::kKey));
-    }
-    return writer.finish();
+    comms::UpdateFrame fields{};
+    fields.image_state = update_.image_state();
+    fields.record = update_.update_record() ? &*update_.update_record() : nullptr;
+    fields.swap_powered = power_.may_write_settings();
+    fields.dfu = &dfu_;
+    return comms::encode_update(fields, out, capacity);
 }
 
 }

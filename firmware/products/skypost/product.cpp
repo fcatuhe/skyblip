@@ -73,35 +73,14 @@ void Station::on_activated() {
     describe_station();
 }
 
-Status Station::unlock(uint32_t now_ms, uint16_t serial,
-                       const crypto::Ed25519::Signature& server_signature) {
-    if (!power_.may_write_settings()) return Status::Down;
-    const Status status = activation_.unlock(now_ms, serial, server_signature);
-    if (is_ok(status)) {
-        on_activated();
-        link_.refresh_advertising(now_ms);
-    }
-    return status;
-}
-
-int Station::handle_identity_frame(ConstByteSpan request, uint32_t now_ms, ByteSpan reply) {
-    const std::optional<uint16_t> before = activation_.serial();
-    const int bytes = activation_.handle_frame(request, now_ms, power_.may_write_settings(), reply);
-    if (activation_.serial() != before) {
-        on_activated();
-        link_.refresh_advertising(now_ms);
-    }
-    return bytes;
-}
-
 void Station::run_pass(uint32_t now_ms, const PpsReading& pps) {
     if (rebooting_) return;
     const uint64_t now_us = ports_.clock.microseconds();
     gnss_.take_pps(pps, now_us);
+    activation_.tick(now_ms);
     sync_prompt(now_ms);
     take_events(now_ms, now_us);
     gnss_.tick(now_ms);
-    activation_.tick(now_ms);
     power_.tick(now_ms);
     if (power_.state().battery_flat) {
         switch_off(now_ms);
@@ -152,7 +131,7 @@ void Station::take_events(uint32_t now_ms, uint64_t now_us) {
     events::RxFrame frame{};
     while (bus_.link_rx.pop(frame)) {
         const PromptKind before = link_.prompt();
-        link_.on_rx(frame);
+        link_.on_rx(frame, now_ms);
         if (before == PromptKind::None && link_.prompt() != PromptKind::None) {
             screen_.wake(now_ms);
             sync_prompt(now_ms);

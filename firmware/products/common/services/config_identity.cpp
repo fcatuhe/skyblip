@@ -70,33 +70,14 @@ void ConfigService::send_registration() {
         refuse(link::Reason::NoSession);
         return;
     }
-    identity::Unit& unit = identity_->unit();
-    char version[dfu::kVersionTextBytes] = {0};
-    if (!running_version_text(version, sizeof(version))) {
-        refuse(link::Reason::Keyless);
-        return;
-    }
-    const bool release = dfu_ != nullptr && dfu_->release_build();
-    const std::optional<crypto::Ed25519::Signature> signature = unit.sign(
-        identity::registration_message(
-            unit.device_id(), unit.public_key(), identity_->unit_nonce(), identity_->server_nonce(),
-            unit.server_key_id(), release, static_cast<uint8_t>(product_),
-            static_cast<uint8_t>(variant_), unit.activation().bluetooth_tag, version)
-            .bytes());
-    if (!signature) {
-        refuse(link::Reason::Keyless);
-        return;
-    }
+    comms::FirmwareIdentity firmware{};
     comms::RegistrationFrame fields{};
-    fields.device_id = unit.device_id();
-    fields.public_key = unit.public_key();
-    std::memcpy(fields.version, version, sizeof(fields.version));
-    fields.server_key_id = unit.server_key_id();
-    fields.release = release;
-    fields.signature = *signature;
-    fields.product = product_;
-    fields.variant = variant_;
-    fields.bluetooth_tag = unit.activation().bluetooth_tag;
+    if (!comms::read_firmware_identity(dfu_, product_, variant_, firmware) ||
+        !comms::make_registration_frame(identity_->unit(), identity_->unit_nonce(),
+                                        identity_->server_nonce(), firmware, fields)) {
+        refuse(link::Reason::Keyless);
+        return;
+    }
     reply_cbor<comms::IdentityLink::kRegistrationFrameBytes>(
         link::Command::Registration,
         [&](cbor::Writer& writer) { comms::write_registration(writer, fields); });
@@ -104,9 +85,10 @@ void ConfigService::send_registration() {
 
 void ConfigService::attest(const cbor::Reader& frame) {
     if (identity_refused_in_flight()) return;
-    identity::Unit& unit = identity_->unit();
-    char version[dfu::kVersionTextBytes] = {0};
-    if (!unit.key_provisioned() || !running_version_text(version, sizeof(version))) {
+    const identity::Unit& unit = identity_->unit();
+    comms::FirmwareIdentity firmware{};
+    if (!unit.key_provisioned() ||
+        !comms::read_firmware_identity(dfu_, product_, variant_, firmware)) {
         refuse(link::Reason::Keyless);
         return;
     }
@@ -120,23 +102,11 @@ void ConfigService::attest(const cbor::Reader& frame) {
         acknowledge(false, link::Reason::Invalid);
         return;
     }
-    const bool release = dfu_ != nullptr && dfu_->release_build();
-    const std::optional<crypto::Ed25519::Signature> signature =
-        unit.sign(identity::attestation_message(unit.device_id(), unit.public_key(), server_nonce,
-                                                release, static_cast<uint8_t>(product_),
-                                                static_cast<uint8_t>(variant_), version)
-                      .bytes());
-    if (!signature) {
+    comms::AttestationFrame fields{};
+    if (!comms::make_attestation_frame(unit, server_nonce, firmware, fields)) {
         refuse(link::Reason::Keyless);
         return;
     }
-    comms::AttestationFrame fields{};
-    fields.product = product_;
-    fields.variant = variant_;
-    std::memcpy(fields.version, version, sizeof(fields.version));
-    fields.release = release;
-    fields.device_id = unit.device_id();
-    fields.signature = *signature;
     reply_cbor<comms::IdentityLink::kAttestationFrameBytes>(
         link::Command::Attestation,
         [&](cbor::Writer& writer) { comms::write_attestation(writer, fields); });

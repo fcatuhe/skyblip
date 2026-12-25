@@ -323,7 +323,7 @@ TEST_CASE("skypost link: USB DFU opens upload window immediately and installs st
     CHECK(rig.dfu.swap_requests == 1);
     CHECK(rig.dfu.triggered == 0);
     CHECK(rig.key_value.writes_of("update") == 1);
-    CHECK(rig.key_value.writes_of("report") == 1);
+    CHECK(rig.key_value.writes_of("install.report") == 1);
 
     rig.rest(skypost::Station::kRebootSettleMs + 100);
     CHECK(rig.dfu.triggered == 1);

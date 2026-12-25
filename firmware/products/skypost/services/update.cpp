@@ -11,85 +11,18 @@ void UpdateService::begin(uint32_t now_ms, power::ResetReason reset_reason,
     booted_ms_ = now_ms;
     running_known_ = dfu_.running_version(running_);
     running_class_ = dfu::running_image_class(dfu_);
-    state_.confirmed = dfu_.confirmed();
+    (void)installs_.load_boot(&key_value_, &dfu_, reset_reason);
+    state_.confirmed = installs_.confirmed();
     state_.stage = state_.confirmed ? UpdateStage::UpToDate : UpdateStage::OnTrial;
-    image_state_ = state_.confirmed ? dfu::ImageState::Confirmed : dfu::ImageState::Probation;
     refused_version_ = rolled_back;
-    load_recorded();
-
-    if (update_record_ && running_known_) {
-        dfu::SlotImage running_slot{running_, {}, false};
-        running_slot.hashed = dfu_.running_hash(running_slot.hash);
-        std::optional<dfu::SlotImage> staged_slot{};
-        dfu::SlotImage held{};
-        if (dfu_.staged_version(held.version)) {
-            held.hashed = dfu_.staged_hash(held.hash);
-            staged_slot = held;
-        }
-        switch (dfu::outcome(*update_record_, running_slot, staged_slot)) {
-            case dfu::Outcome::Reverted:
-                if (state_.confirmed) {
-                    image_state_ = dfu::ImageState::Reverted;
-                    if (!refused_version_) refused_version_ = update_record_->to;
-                }
-                break;
-            case dfu::Outcome::Refused:
-                if (state_.confirmed) {
-                    image_state_ = dfu::ImageState::Refused;
-                    if (!refused_version_) refused_version_ = update_record_->to;
-                }
-                break;
-            case dfu::Outcome::Landed:
-                if (state_.confirmed) forget_recorded();
-                break;
-            case dfu::Outcome::Unrelated: forget_recorded(); break;
-        }
-    }
-    if (install_report_) {
-        install_report_->booted(!state_.confirmed, reset_reason);
-        write_report();
-    }
+    if (!refused_version_ && installs_.record() &&
+        (installs_.image_state() == dfu::ImageState::Reverted ||
+         installs_.image_state() == dfu::ImageState::Refused))
+        refused_version_ = installs_.record()->to;
     if (!refused_version_ && state_.confirmed && running_known_) {
         ports::ImageVersion staged{};
         if (dfu_.staged_version(staged) && staged != running_) refused_version_ = staged;
     }
-}
-
-void UpdateService::load_recorded() {
-    update_record_.reset();
-    install_report_.reset();
-    if (!key_value_.ready()) return;
-    uint8_t record_blob[dfu::kUpdateRecordBytes];
-    size_t record_bytes = 0;
-    dfu::UpdateRecord record{};
-    if (!is_ok(key_value_.read(kUpdateKey, record_blob, sizeof(record_blob), record_bytes)) ||
-        !dfu::from_blob(record_blob, record_bytes, record)) {
-        (void)key_value_.erase(kReportKey);
-        return;
-    }
-    update_record_ = record;
-    uint8_t report_blob[dfu::kInstallReportBytes];
-    size_t report_bytes = 0;
-    dfu::InstallReport report{};
-    if (is_ok(key_value_.read(kReportKey, report_blob, sizeof(report_blob), report_bytes)) &&
-        dfu::from_blob(report_blob, report_bytes, report))
-        install_report_ = report;
-}
-
-void UpdateService::write_report() {
-    if (!install_report_ || !key_value_.ready()) return;
-    uint8_t blob[dfu::kInstallReportBytes];
-    const size_t bytes = dfu::to_blob(*install_report_, blob, sizeof(blob));
-    if (bytes > 0) (void)key_value_.write(kReportKey, blob, bytes);
-}
-
-void UpdateService::forget_recorded() {
-    if (key_value_.ready()) {
-        if (update_record_) (void)key_value_.erase(kUpdateKey);
-        (void)key_value_.erase(kReportKey);
-    }
-    update_record_.reset();
-    install_report_.reset();
 }
 
 void UpdateService::tick(uint32_t now_ms, const StationHealth& health, const InstallTerms& terms) {
@@ -118,23 +51,17 @@ void UpdateService::tick(uint32_t now_ms, const StationHealth& health, const Ins
 
 void UpdateService::prove(uint32_t now_ms, const StationHealth& health) {
     if (rollback_requested()) return;
-    if (install_report_) {
-        bool advanced = install_report_->proved(dfu::Proof::Started);
-        if (health.pps_locked)
-            advanced = install_report_->proved(dfu::Proof::GnssHeard) || advanced;
-        if (advanced) write_report();
-    }
+    (void)installs_.note_proof(&key_value_, dfu::Proof::Started);
+    if (health.pps_locked) (void)installs_.note_proof(&key_value_, dfu::Proof::GnssHeard);
     if (health.proven() && confirm_attempts_ < kMaxConfirmAttempts) {
         confirm_attempts_++;
         state_.confirmed = dfu_.confirm();
         if (state_.confirmed) {
             state_.stage = UpdateStage::UpToDate;
-            image_state_ = dfu::ImageState::Confirmed;
-            if (install_report_) install_report_->proved(dfu::Proof::Proven);
-            forget_recorded();
+            installs_.mark_confirmed(&key_value_);
             return;
         }
-        if (install_report_ && install_report_->proved(dfu::Proof::ConfirmFailed)) write_report();
+        (void)installs_.note_proof(&key_value_, dfu::Proof::ConfirmFailed);
     }
     if (now_ms - booted_ms_ >= kConfirmCeilingMs) {
         state_.stage = UpdateStage::RollingBack;
@@ -258,7 +185,7 @@ void UpdateService::set_local_upload_active(bool active) {
 
 bool UpdateService::install_staged(const ports::ImageVersion& version) {
     const ports::SwapRequest request = dfu_.request_swap();
-    record_swap(version, request);
+    (void)installs_.record_swap(&key_value_, dfu_, request, version, true);
     if (request.error != 0 || request.swap != ports::SwapType::Test) return false;
     state_.stage = UpdateStage::Rebooting;
     return true;
@@ -266,22 +193,6 @@ bool UpdateService::install_staged(const ports::ImageVersion& version) {
 
 void UpdateService::request_install(uint32_t now_ms) {
     if (!install_staged(manifest_.version)) rest(UpdateStage::Failed, now_ms, kUpdateCheckPeriodMs);
-}
-
-void UpdateService::record_swap(const ports::ImageVersion& target,
-                                const ports::SwapRequest& request) {
-    dfu::UpdateRecord record{};
-    record.from = running_;
-    record.to = target;
-    record.hashed = dfu_.running_hash(record.from_hash) && dfu_.staged_hash(record.to_hash);
-    update_record_ = record;
-    dfu::InstallReport report{};
-    report.request = request;
-    install_report_ = report;
-    if (!key_value_.ready()) return;
-    uint8_t blob[dfu::kUpdateRecordBytes];
-    const size_t bytes = dfu::to_blob(record, blob, sizeof(blob));
-    if (bytes > 0 && is_ok(key_value_.write(kUpdateKey, blob, bytes))) write_report();
 }
 
 void UpdateService::rest(UpdateStage stage, uint32_t now_ms, uint32_t rest_ms) {

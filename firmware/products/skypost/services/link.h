@@ -54,7 +54,7 @@ class LinkService {
     void tick(uint32_t now_ms);
     void on_link_up(const events::LinkUp& event);
     void on_link_down(const events::LinkDown& event);
-    void on_rx(const events::RxFrame& frame);
+    void on_rx(const events::RxFrame& frame, uint32_t now_ms);
     void confirm();
     void cancel();
     void refresh_advertising(uint32_t now_ms);
@@ -71,7 +71,6 @@ class LinkService {
     bool is_usb(const events::Peer& peer) const { return channel_.is_wired(peer); }
 
     static bool answers(link::Command command);
-    bool parse_settings(const cbor::Reader& frame, Settings& out, link::Reason& refusal) const;
     void advertise(uint32_t now_ms);
     void close_upload_window();
     void open_upload_window(uint32_t now_ms);
@@ -83,19 +82,16 @@ class LinkService {
     void handle_status();
     void handle_update();
     void handle_install_report();
-    void handle_set(const events::RxFrame& frame, const cbor::Reader& reader);
+    void handle_set(const cbor::Reader& reader);
     void handle_dfu(const cbor::Reader& reader);
     void handle_challenge();
     void handle_register(const cbor::Reader& reader);
     void handle_unlock(const cbor::Reader& reader);
     void handle_attest(const cbor::Reader& reader);
-    void apply_set(const cbor::Reader& reader);
+    void apply_set(const Settings& candidate);
     void complete_register();
     void install_received_image();
     void refuse_landing(link::Reason reason);
-    bool signed_by_trusted_key() const;
-    int format_settings(link::Command command, const Settings& values, bool include_address,
-                        uint8_t* out, int capacity) const;
     int format_update(uint8_t* out, int capacity) const;
 
     ports::Link& link_;
@@ -113,8 +109,7 @@ class LinkService {
     uint32_t prompts_staged_{0};
     uint32_t prompt_since_ms_{0};
     char prompt_detail_[sizeof(StationSnapshot::prompt_detail)]{};
-    uint8_t pending_set_frame_[sizeof(events::RxFrame::data)]{};
-    uint16_t pending_set_bytes_{0};
+    Settings pending_set_{};
     ports::ImageVersion requested_version_{};
     ports::ImageVersion approved_version_{};
     bool upload_window_open_{false};

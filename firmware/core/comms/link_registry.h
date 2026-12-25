@@ -786,6 +786,8 @@ constexpr uint64_t host_keys(Command command) {
     return 0;
 }
 
+constexpr uint64_t kSkypostConfigKeys = 0x3FF80000000;
+
 }
 
 #endif

@@ -39,11 +39,6 @@ const std::set<std::string> kWrittenOnlyByTheHost = {
     "battery_offset_mv", "frequency_trim_e1_ppm", "edit_aircraft",  "add_aircraft",
     "use_aircraft",      "delete_aircraft",       "wifi_passphrase"};
 
-const std::set<std::string> kSkypostConfigKeys = {
-    "station_name",       "wifi_ssid", "wifi_passphrase", "relay_mode",  "feed_source",
-    "ogn_host",           "ogn_port",  "adsbfi_host",     "adsbfi_port", "antenna_gain_centi_dbd",
-    "cable_loss_centi_db"};
-
 const std::set<std::string> kAircraftOperationKeys = {
     "aircraft_revision", "edit_aircraft", "add_aircraft", "use_aircraft", "delete_aircraft"};
 
@@ -519,7 +514,7 @@ std::vector<std::string> set_frames(const names::Frame& frame,
     for (int i = 0; i < frame.count; i++) {
         const names::Key& key = frame.keys[i];
         if (key.number == link::kCommandKey || kAircraftOperationKeys.count(key.name) > 0 ||
-            kSkypostConfigKeys.count(key.name) > 0 || travels_alone(frame, key))
+            key.product != nullptr || travels_alone(frame, key))
             continue;
         const std::string name = std::string("set.") + key.name;
         REQUIRE_MESSAGE(values.count(name) == 1, "no sample for ", name);

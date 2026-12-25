@@ -5,7 +5,10 @@
 #include <cstdint>
 #include <optional>
 
+#include "core/comms/link_registry.h"
+#include "core/settings/address.h"
 #include "core/uplink/relay_table.h"
+#include "core/util/cbor.h"
 
 namespace skyblip::skypost {
 
@@ -41,6 +44,11 @@ bool valid(const Settings& settings);
 
 size_t to_blob(const Settings& settings, uint8_t* out, size_t capacity);
 bool from_blob(const uint8_t* data, size_t bytes, Settings& out);
+
+int format_settings(link::Command command, const Settings& values, settings::AirAddress address,
+                    uint8_t* out, int capacity);
+bool parse_settings(const cbor::Reader& frame, const Settings& base, Settings& out,
+                    link::Reason& refusal);
 
 }
 

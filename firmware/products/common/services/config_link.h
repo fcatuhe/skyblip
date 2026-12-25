@@ -4,6 +4,7 @@
 #include "core/comms/install_trust.h"
 #include "core/dfu/channel.h"
 #include "core/dfu/install_report.h"
+#include "core/dfu/install_store.h"
 #include "core/dfu/update.h"
 #include "core/diagnostics/payload.h"
 #include "core/identity/activation.h"
@@ -22,10 +23,10 @@ class ConfigLinkService : public runtime::Service {
    public:
     static constexpr const char* kSettingsKey = "settings";
     static constexpr const char* kBrowsersKey = "browsers";
-    static constexpr const char* kUpdateKey = "update";
+    static constexpr const char* kUpdateKey = dfu::InstallStore::kUpdateKey;
     static constexpr const char* kChannelKey = "channel";
     static constexpr const char* kPriorSettingsKey = "settings.prior";
-    static constexpr const char* kReportKey = "install.report";
+    static constexpr const char* kReportKey = dfu::InstallStore::kReportKey;
     static constexpr const char* kListKey = "aircraft";
     static constexpr const char* kPriorListKey = "aircraft.prior";
     static constexpr size_t kBlobBytes = timing::DurableWriteWindow::kListBlobBytes;
@@ -127,14 +128,13 @@ class ConfigLinkService : public runtime::Service {
     }
     void load_image_state();
     void record_update(const ports::SwapRequest& request);
-    void forget_update();
     void confirm_image_once_healthy();
     dfu::Proof proof() const;
     void publish_image_state();
-    void load_report();
-    void write_report();
     void note_proof(dfu::Proof reached);
-    void forget_report();
+    ports::KeyValueStore* storage_port() {
+        return storable() ? &context_.roles.key_value : nullptr;
+    }
 
     bool storable() const {
         return ports::has(context_.roles.capabilities, ports::Capability::Storage) &&
@@ -173,14 +173,9 @@ class ConfigLinkService : public runtime::Service {
     dfu::ChannelChoice stored_channel_{};
     settings::Fallback fallback_{settings::Fallback::None};
     static constexpr int kConfirmAttempts = 3;
-    bool image_confirmed_{false};
     bool image_state_loaded_{false};
     int confirm_attempts_{0};
-    dfu::ImageState image_state_{dfu::ImageState::Confirmed};
-    dfu::UpdateRecord update_record_{};
-    bool update_recorded_{false};
-    dfu::InstallReport report_{};
-    bool reported_{false};
+    dfu::InstallStore installs_{};
 };
 
 }

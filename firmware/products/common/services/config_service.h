@@ -72,15 +72,6 @@ constexpr int kPromptDetailBytes = 128;
 constexpr uint64_t kChannelKeys = (uint64_t{1} << link::set_key::kFirmwareChannel) |
                                   (uint64_t{1} << link::set_key::kFirmwareChannelAt);
 
-constexpr uint64_t kSkypostSetKeys =
-    (uint64_t{1} << link::set_key::kStationName) | (uint64_t{1} << link::set_key::kWifiSsid) |
-    (uint64_t{1} << link::set_key::kWifiPassphrase) | (uint64_t{1} << link::set_key::kRelayMode) |
-    (uint64_t{1} << link::set_key::kFeedSource) | (uint64_t{1} << link::set_key::kOgnHost) |
-    (uint64_t{1} << link::set_key::kOgnPort) | (uint64_t{1} << link::set_key::kAdsbfiHost) |
-    (uint64_t{1} << link::set_key::kAdsbfiPort) |
-    (uint64_t{1} << link::set_key::kAntennaGainCentiDbd) |
-    (uint64_t{1} << link::set_key::kCableLossCentiDb);
-
 class ConfigService {
    public:
     ConfigService(ports::Link& link, SettingsStore& store, ports::Dfu* dfu = nullptr,
@@ -299,7 +290,6 @@ class ConfigService {
     void refuse_landing(link::Reason reason);
     void open_upload_window();
     void apply_settings(const cbor::Reader& frame, bool remember = true);
-    bool signed_by_trusted_key() const;
     bool in_flight() const { return flight_state_ == flight::FlightState::Airborne; }
     bool activated() const { return identity_ != nullptr && identity_->activated(); }
     bool register_exempt() const { return pending_ == Pending::Register && !activated(); }

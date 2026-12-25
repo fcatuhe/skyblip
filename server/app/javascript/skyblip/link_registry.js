@@ -212,59 +212,71 @@ export const LINK_REGISTRY = Object.freeze({
         {
           "name": "station_name",
           "number": 31,
-          "type": "text"
+          "type": "text",
+          "product": "skypost"
         },
         {
           "name": "wifi_ssid",
           "number": 32,
-          "type": "text"
+          "type": "text",
+          "product": "skypost"
         },
         {
           "name": "wifi_passphrase",
           "number": 33,
-          "type": "text"
+          "type": "text",
+          "product": "skypost",
+          "write_only": true
         },
         {
           "name": "relay_mode",
           "number": 34,
           "type": "enum",
-          "enum": "relay_mode"
+          "enum": "relay_mode",
+          "product": "skypost"
         },
         {
           "name": "feed_source",
           "number": 35,
           "type": "enum",
-          "enum": "feed_source"
+          "enum": "feed_source",
+          "product": "skypost"
         },
         {
           "name": "ogn_host",
           "number": 36,
-          "type": "text"
+          "type": "text",
+          "product": "skypost"
         },
         {
           "name": "ogn_port",
           "number": 37,
-          "type": "unsigned"
+          "type": "unsigned",
+          "product": "skypost"
         },
         {
           "name": "adsbfi_host",
           "number": 38,
-          "type": "text"
+          "type": "text",
+          "product": "skypost"
         },
         {
           "name": "adsbfi_port",
           "number": 39,
-          "type": "unsigned"
+          "type": "unsigned",
+          "product": "skypost"
         },
         {
           "name": "antenna_gain_centi_dbd",
           "number": 40,
-          "type": "integer"
+          "type": "integer",
+          "product": "skypost"
         },
         {
           "name": "cable_loss_centi_db",
           "number": 41,
-          "type": "integer"
+          "type": "integer",
+          "product": "skypost"
         }
       ]
     },
@@ -429,59 +441,71 @@ export const LINK_REGISTRY = Object.freeze({
         {
           "name": "station_name",
           "number": 31,
-          "type": "text"
+          "type": "text",
+          "product": "skypost"
         },
         {
           "name": "wifi_ssid",
           "number": 32,
-          "type": "text"
+          "type": "text",
+          "product": "skypost"
         },
         {
           "name": "wifi_passphrase",
           "number": 33,
-          "type": "text"
+          "type": "text",
+          "product": "skypost",
+          "write_only": true
         },
         {
           "name": "relay_mode",
           "number": 34,
           "type": "enum",
-          "enum": "relay_mode"
+          "enum": "relay_mode",
+          "product": "skypost"
         },
         {
           "name": "feed_source",
           "number": 35,
           "type": "enum",
-          "enum": "feed_source"
+          "enum": "feed_source",
+          "product": "skypost"
         },
         {
           "name": "ogn_host",
           "number": 36,
-          "type": "text"
+          "type": "text",
+          "product": "skypost"
         },
         {
           "name": "ogn_port",
           "number": 37,
-          "type": "unsigned"
+          "type": "unsigned",
+          "product": "skypost"
         },
         {
           "name": "adsbfi_host",
           "number": 38,
-          "type": "text"
+          "type": "text",
+          "product": "skypost"
         },
         {
           "name": "adsbfi_port",
           "number": 39,
-          "type": "unsigned"
+          "type": "unsigned",
+          "product": "skypost"
         },
         {
           "name": "antenna_gain_centi_dbd",
           "number": 40,
-          "type": "integer"
+          "type": "integer",
+          "product": "skypost"
         },
         {
           "name": "cable_loss_centi_db",
           "number": 41,
-          "type": "integer"
+          "type": "integer",
+          "product": "skypost"
         }
       ],
       "keys_of": "config"
@@ -647,59 +671,71 @@ export const LINK_REGISTRY = Object.freeze({
         {
           "name": "station_name",
           "number": 31,
-          "type": "text"
+          "type": "text",
+          "product": "skypost"
         },
         {
           "name": "wifi_ssid",
           "number": 32,
-          "type": "text"
+          "type": "text",
+          "product": "skypost"
         },
         {
           "name": "wifi_passphrase",
           "number": 33,
-          "type": "text"
+          "type": "text",
+          "product": "skypost",
+          "write_only": true
         },
         {
           "name": "relay_mode",
           "number": 34,
           "type": "enum",
-          "enum": "relay_mode"
+          "enum": "relay_mode",
+          "product": "skypost"
         },
         {
           "name": "feed_source",
           "number": 35,
           "type": "enum",
-          "enum": "feed_source"
+          "enum": "feed_source",
+          "product": "skypost"
         },
         {
           "name": "ogn_host",
           "number": 36,
-          "type": "text"
+          "type": "text",
+          "product": "skypost"
         },
         {
           "name": "ogn_port",
           "number": 37,
-          "type": "unsigned"
+          "type": "unsigned",
+          "product": "skypost"
         },
         {
           "name": "adsbfi_host",
           "number": 38,
-          "type": "text"
+          "type": "text",
+          "product": "skypost"
         },
         {
           "name": "adsbfi_port",
           "number": 39,
-          "type": "unsigned"
+          "type": "unsigned",
+          "product": "skypost"
         },
         {
           "name": "antenna_gain_centi_dbd",
           "number": 40,
-          "type": "integer"
+          "type": "integer",
+          "product": "skypost"
         },
         {
           "name": "cable_loss_centi_db",
           "number": 41,
-          "type": "integer"
+          "type": "integer",
+          "product": "skypost"
         }
       ],
       "keys_of": "config"

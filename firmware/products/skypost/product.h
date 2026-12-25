@@ -83,21 +83,6 @@ class Station : private StationControl {
 
     bool may_feed_watchdog() const { return !update_.rollback_requested(); }
 
-    Status challenge(uint32_t now_ms, ChallengeReply& out) {
-        return activation_.challenge(now_ms, out);
-    }
-    Status register_unit(uint32_t now_ms, const identity::Nonce& server_nonce,
-                         const crypto::Ed25519::Signature& server_signature,
-                         RegistrationReply& out) {
-        return activation_.register_unit(now_ms, server_nonce, server_signature, out);
-    }
-    Status unlock(uint32_t now_ms, uint16_t serial,
-                  const crypto::Ed25519::Signature& server_signature);
-    Status attest(const identity::Nonce& server_nonce, AttestationReply& out) const {
-        return activation_.attest(server_nonce, out);
-    }
-    Status identity(IdentityReply& out) const { return activation_.identity(out); }
-    int handle_identity_frame(ConstByteSpan request, uint32_t now_ms, ByteSpan reply);
     const ActivationService& activation() const { return activation_; }
     const LinkService& link() const { return link_; }
     const UpdateService& update() const { return update_; }
@@ -160,25 +145,6 @@ class Product {
     void run_pass(uint32_t now_ms, const PpsReading& pps) { station_.run_pass(now_ms, pps); }
 
     bool may_feed_watchdog() const { return station_.may_feed_watchdog(); }
-    Status challenge(uint32_t now_ms, ChallengeReply& out) {
-        return station_.challenge(now_ms, out);
-    }
-    Status register_unit(uint32_t now_ms, const identity::Nonce& server_nonce,
-                         const crypto::Ed25519::Signature& server_signature,
-                         RegistrationReply& out) {
-        return station_.register_unit(now_ms, server_nonce, server_signature, out);
-    }
-    Status unlock(uint32_t now_ms, uint16_t serial,
-                  const crypto::Ed25519::Signature& server_signature) {
-        return station_.unlock(now_ms, serial, server_signature);
-    }
-    Status attest(const identity::Nonce& server_nonce, AttestationReply& out) const {
-        return station_.attest(server_nonce, out);
-    }
-    Status identity(IdentityReply& out) const { return station_.identity(out); }
-    int handle_identity_frame(ConstByteSpan request, uint32_t now_ms, ByteSpan reply) {
-        return station_.handle_identity_frame(request, now_ms, reply);
-    }
     const ActivationService& activation() const { return station_.activation(); }
     const LinkService& link() const { return station_.link(); }
     const UpdateService& update() const { return station_.update(); }

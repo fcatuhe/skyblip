@@ -53,4 +53,20 @@ bool from_blob(const uint8_t* blob, size_t bytes, InstallReport& out) {
     return true;
 }
 
+bool staged_trusted(ports::Dfu& dfu) {
+    ports::SigningKeyHash signer{};
+    ports::BootloaderKeys bootloader{};
+    if (dfu.bootloader_keys(bootloader)) return dfu.staged_key(signer) && bootloader.trusts(signer);
+    ports::SigningKeyHash trusted{};
+    if (!dfu.running_key(trusted)) return true;
+    return dfu.staged_key(signer) && signer == trusted;
+}
+
+Landing landing_of(ports::Dfu& dfu) {
+    Landing landing{dfu.check_staged()};
+    ports::SigningKeyHash key{};
+    if (dfu.staged_key(key)) landing.staged_key = key;
+    return landing;
+}
+
 }

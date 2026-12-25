@@ -44,17 +44,17 @@
         {"name": "use_aircraft", "number": 28, "type": "unsigned"},
         {"name": "delete_aircraft", "number": 29, "type": "unsigned"},
         {"name": "aircraft_used_before", "number": 30, "type": "unsigned"},
-        {"name": "station_name", "number": 31, "type": "text"},
-        {"name": "wifi_ssid", "number": 32, "type": "text"},
-        {"name": "wifi_passphrase", "number": 33, "type": "text"},
-        {"name": "relay_mode", "number": 34, "type": "enum", "enum": "relay_mode"},
-        {"name": "feed_source", "number": 35, "type": "enum", "enum": "feed_source"},
-        {"name": "ogn_host", "number": 36, "type": "text"},
-        {"name": "ogn_port", "number": 37, "type": "unsigned"},
-        {"name": "adsbfi_host", "number": 38, "type": "text"},
-        {"name": "adsbfi_port", "number": 39, "type": "unsigned"},
-        {"name": "antenna_gain_centi_dbd", "number": 40, "type": "integer"},
-        {"name": "cable_loss_centi_db", "number": 41, "type": "integer"}
+        {"name": "station_name", "number": 31, "type": "text", "product": "skypost"},
+        {"name": "wifi_ssid", "number": 32, "type": "text", "product": "skypost"},
+        {"name": "wifi_passphrase", "number": 33, "type": "text", "product": "skypost", "write_only": true},
+        {"name": "relay_mode", "number": 34, "type": "enum", "enum": "relay_mode", "product": "skypost"},
+        {"name": "feed_source", "number": 35, "type": "enum", "enum": "feed_source", "product": "skypost"},
+        {"name": "ogn_host", "number": 36, "type": "text", "product": "skypost"},
+        {"name": "ogn_port", "number": 37, "type": "unsigned", "product": "skypost"},
+        {"name": "adsbfi_host", "number": 38, "type": "text", "product": "skypost"},
+        {"name": "adsbfi_port", "number": 39, "type": "unsigned", "product": "skypost"},
+        {"name": "antenna_gain_centi_dbd", "number": 40, "type": "integer", "product": "skypost"},
+        {"name": "cable_loss_centi_db", "number": 41, "type": "integer", "product": "skypost"}
       ]
     },
     {

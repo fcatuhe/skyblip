@@ -2,6 +2,7 @@
 #include <cstring>
 
 #include "core/comms/identity_frames.h"
+#include "core/comms/update_frames.h"
 #include "core/dfu/image.h"
 #include "core/util/cbor.h"
 #include "core/util/span.h"
@@ -16,10 +17,6 @@ namespace skyblip::common {
 
 namespace {
 constexpr int kFlashFrameBytes = 64;
-static_assert(dfu::HubImageReport::kDigestBytes == link::update_bytes::kImuDigest,
-              "the update frame carries the whole digest the hub image report holds");
-static_assert(link::update_bytes::kKey <= std::tuple_size<ports::SigningKeyHash>::value,
-              "the update frame's key is a prefix of the signing key's hash");
 static_assert(link::identity_bytes::kDeviceId == identity::kDeviceIdBytes,
               "the identity frame carries the whole DEVICEID");
 
@@ -143,27 +140,10 @@ void ConfigService::send_update() {
 }
 
 void ConfigService::send_install_report() {
-    reply_cbor<comms::kSmallestSupportedPayloadBytes>(
-        link::Command::InstallReport, [this](cbor::Writer& writer) {
-            if (install_report_ != nullptr) {
-                const dfu::InstallReport& report = *install_report_;
-                writer.add_code(link::install_report_key::kCheck, report.request.check);
-                writer.add_code(link::install_report_key::kSwap, report.request.swap);
-                writer.add_integer(link::install_report_key::kRequestError, report.request.error);
-                writer.add_unsigned(link::install_report_key::kBoots, report.boots);
-                writer.add_unsigned(link::install_report_key::kProbationBoots,
-                                    report.probation_boots);
-                writer.add_code(link::install_report_key::kProof, report.proof);
-                writer.add_code(link::install_report_key::kReset, report.reset);
-            }
-            if (landing_) {
-                writer.add_code(link::install_report_key::kLandedCheck, landing_->check);
-                if (landing_->staged_key)
-                    writer.add_bytes(link::install_report_key::kStagedKey,
-                                     ConstByteSpan(landing_->staged_key->data(),
-                                                   link::install_report_bytes::kStagedKey));
-            }
-        });
+    uint8_t frame[comms::kSmallestSupportedPayloadBytes];
+    const dfu::Landing* landing = landing_ ? &*landing_ : nullptr;
+    (void)reply(frame, comms::encode_install_report(install_report_, landing, frame,
+                                                    static_cast<int>(sizeof(frame))));
 }
 
 void ConfigService::send_protocols() {
@@ -175,20 +155,13 @@ void ConfigService::send_protocols() {
 }
 
 void ConfigService::send_identity(const events::Peer& peer) {
-    char version[dfu::kVersionTextBytes] = {0};
-    if (!running_version_text(version, sizeof(version))) {
+    comms::FirmwareIdentity firmware{};
+    if (!comms::read_firmware_identity(dfu_, product_, variant_, firmware)) {
         channel_.acknowledge_to(peer, false, link::Reason::NoVersion);
         return;
     }
-    const identity::Unit& unit = identity_->unit();
     comms::IdentityFrame fields{};
-    fields.product = product_;
-    fields.variant = variant_;
-    std::memcpy(fields.version, version, sizeof(fields.version));
-    fields.release = dfu_ != nullptr && dfu_->release_build();
-    fields.device_id = unit.device_id();
-    fields.bluetooth_tag = unit.activation().bluetooth_tag;
-    fields.usb_link = serves_usb_link_;
+    comms::make_identity_frame(identity_->unit(), firmware, serves_usb_link_, fields);
     uint8_t frame[comms::IdentityLink::kIdentityFrameBytes];
     const int bytes = comms::encode_identity(fields, frame, static_cast<int>(sizeof(frame)));
     if (channel_.deliver(peer, frame, bytes) == Status::OutOfRange && bytes > 0)
@@ -206,43 +179,15 @@ void ConfigService::push_update(const events::Peer& peer) {
 }
 
 int ConfigService::format_update(uint8_t* out, int capacity) {
-    char from[dfu::kVersionTextBytes];
-    char to[dfu::kVersionTextBytes];
-    dfu::format_version(update_record_.from, from, sizeof(from));
-    dfu::format_version(update_record_.to, to, sizeof(to));
-    cbor::Writer writer(out, capacity);
-    writer.add_code(link::kCommandKey, link::Command::Update);
-    writer.add_code(link::update_key::kImage, image_state_);
-    if (image_state_ != dfu::ImageState::Confirmed) {
-        writer.add_text(link::update_key::kFrom, from);
-        writer.add_text(link::update_key::kTo, to);
-    }
-    if (settings_fallback_ != settings::Fallback::None)
-        writer.add_code(link::update_key::kSettings, settings_fallback_);
-    writer.add_boolean(link::update_key::kSwapPowered, swap_powered());
-    writer.add_code(link::update_key::kImu, hub_image_.holding);
-    if (hub_image_.holding == dfu::HubImage::Held)
-        writer.add_bytes(link::update_key::kImuDigest,
-                         ConstByteSpan(hub_image_.digest, link::update_bytes::kImuDigest));
-    if (dfu_ != nullptr && dfu_->downgrade_allowed())
-        writer.add_boolean(link::update_key::kDowngrade, true);
-    ports::SigningKeyHash trusted;
-    if (dfu_ != nullptr && dfu_->running_key(trusted))
-        writer.add_bytes(link::update_key::kKey,
-                         ConstByteSpan(trusted.data(), link::update_bytes::kKey));
-    ports::BootloaderKeys bootloader;
-    if (dfu_ != nullptr && dfu_->bootloader_keys(bootloader)) {
-        uint8_t ids[ports::BootloaderKeys::kCapacity * link::update_bytes::kKey];
-        for (size_t i = 0; i < bootloader.count; i++)
-            std::copy_n(bootloader.keys[i].data(), link::update_bytes::kKey,
-                        ids + i * link::update_bytes::kKey);
-        writer.add_bytes(link::update_key::kBootloaderKeys,
-                         ConstByteSpan(ids, bootloader.count * link::update_bytes::kKey));
-    }
-    if (panel_id_)
-        writer.add_bytes(link::update_key::kPanel,
-                         ConstByteSpan(panel_id_->data(), panel_id_->size()));
-    return writer.finish();
+    comms::UpdateFrame fields{};
+    fields.image_state = image_state_;
+    fields.record = &update_record_;
+    fields.settings_fallback = settings_fallback_;
+    fields.swap_powered = swap_powered();
+    fields.hub_image = hub_image_;
+    fields.dfu = dfu_;
+    fields.panel_id = panel_id_;
+    return comms::encode_update(fields, out, capacity);
 }
 
 void ConfigService::send_diagnostics() {
