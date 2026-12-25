@@ -254,6 +254,7 @@ pl:
       title: Firmware
       back: "Powrót do %{name}"
       install: Zainstaluj
+      update_both: Zaktualizuj Go i Bravo
       other: Inny obraz
       file: Lub plik zakończony na .signed.bin
       release: Informacje o wydaniu i plik .uf2
@@ -519,6 +520,12 @@ pl:
       usb: USB
       protocols: "Protokoły radiowe: %{protocols}"
       not_connected: Niepołączono
+      partner_away: "Połącz %{partner}, aby je sprawdzić i zaktualizować."
+      partner_connect_updating: "Aktualizacja ruszy po połączeniu."
+      partner_next: "Jego aktualizacja jest następna."
+      partner_press: "Naciśnij jego przycisk, aby rozpocząć."
+      product_only: "Tylko %{product}"
+      reconnect_partner: "Połącz ponownie %{partner}"
       connecting: Łączenie
       restarting: Ponowne uruchamianie
       not_activated: Nieaktywowane

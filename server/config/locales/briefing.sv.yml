@@ -254,6 +254,7 @@ sv:
       title: Firmware
       back: "Tillbaka till %{name}"
       install: Installera
+      update_both: Uppdatera Go och Bravo
       other: En annan avbildning
       file: Eller en fil som slutar på .signed.bin
       release: Versionsanteckningar och .uf2-filen
@@ -519,6 +520,12 @@ sv:
       usb: USB
       protocols: "Radioprotokoll: %{protocols}"
       not_connected: Inte ansluten
+      partner_away: "Anslut %{partner} för att kontrollera och uppdatera den."
+      partner_connect_updating: "Uppdateringen startar så snart den ansluter."
+      partner_next: "Dess uppdatering står på tur."
+      partner_press: "Tryck på dess knapp för att starta."
+      product_only: "Endast %{product}"
+      reconnect_partner: "Återanslut %{partner}"
       connecting: Ansluter
       restarting: Startar om
       not_activated: Inte aktiverad

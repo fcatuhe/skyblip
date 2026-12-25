@@ -2,9 +2,13 @@
       section: "firmware",
       title: t("briefing.firmware.title"),
       glass: true,
-      data: { firmware_glass_outlet: ".glass-prompt" }
+      data: {
+        firmware_glass_outlet: ".glass-prompt",
+        firmware_devices_value: "#{briefing_root_path}/devices"
+      }
     } do %>
   <section class="firmware" data-firmware-target="panel" hidden>
+    <h2 class="firmware-unit-name" data-firmware-target="primaryName" hidden></h2>
     <p class="firmware-status" id="firmware-status" role="status" data-firmware-target="status" data-loading="<%= t("firmwares.loading") %>"></p>
 
     <div class="firmware-progress" data-firmware-target="progress" hidden>
@@ -25,12 +29,49 @@
 
     <div class="app-actions">
       <button type="button" class="button-app" data-unit-target="reconnect" data-action="unit#reconnect" hidden><%= t("briefing.unit.reconnect") %></button>
+      <button type="button" class="button-app" data-firmware-target="installBoth" data-action="firmware#installBoth" hidden><%= t("briefing.firmware.update_both") %></button>
       <button type="button" class="button-app" data-firmware-target="install" data-action="firmware#install" data-label="<%= t("briefing.firmware.install") %>" disabled><%= t("briefing.firmware.install") %></button>
       <%= link_to t("briefing.channel.to_cable"), briefing_setup_path(channel: "development"), class: "button-app", hidden: true, data: { firmware_target: "cable" } %>
       <%= link_to t("briefing.channel.to_cable_release"), briefing_setup_path, class: "button-app button-app--quiet", hidden: true, data: { firmware_target: "cableRelease" } %>
-      <%= link_to t("briefing.words.back_to_settings"), briefing_device_path(slug: @slug), class: "button-app", hidden: true, data: { firmware_target: "back" } %>
+    </div>
+  </section>
+
+  <section class="firmware-partner" aria-labelledby="firmware-partner-name" data-firmware-target="partner" hidden>
+    <div class="firmware-partner-head">
+      <h2 class="firmware-partner-name" id="firmware-partner-name">
+        <a data-firmware-target="partnerLink"></a>
+      </h2>
+      <p class="unit-facts" data-firmware-target="partnerFacts"></p>
     </div>
 
+    <p class="firmware-status" role="status" data-firmware-target="partnerStatus"></p>
+
+    <div class="firmware-progress" data-firmware-target="partnerProgress" hidden>
+      <progress data-firmware-target="partnerBar" max="1" value="0" aria-labelledby="firmware-partner-name"></progress>
+      <p class="firmware-progress-text" data-firmware-target="partnerProgressText"></p>
+    </div>
+
+    <p class="unit-message" role="status" data-firmware-target="partnerMessage" hidden></p>
+
+    <p class="note firmware-report" data-firmware-target="partnerReport" hidden>
+      <%= t("briefing.firmware.report_received_html", code: tag.strong(class: "support-code", data: { controller: "support-code" })) %>
+    </p>
+
+    <div class="firmware-partner-actions" data-firmware-target="partnerActions">
+      <button type="button" class="button-app" data-firmware-target="partnerConnect" data-action="firmware#connectPartner" hidden></button>
+      <button type="button" class="button-app" data-firmware-target="partnerReconnect" data-action="firmware#reconnectPartner" hidden><%= t("briefing.unit.reconnect") %></button>
+      <button type="button" class="button-app button-app--quiet" data-firmware-target="partnerInstall" data-action="firmware#installPartner" hidden></button>
+      <%= link_to t("briefing.channel.to_cable"), briefing_setup_path(channel: "development"), class: "button-app", hidden: true, data: { firmware_target: "partnerCable" } %>
+      <%= link_to t("briefing.channel.to_cable_release"), briefing_setup_path, class: "button-app button-app--quiet", hidden: true, data: { firmware_target: "partnerCableRelease" } %>
+    </div>
+  </section>
+
+  <div class="app-actions" data-firmware-target="doneActions" hidden>
+    <%= link_to t("briefing.words.back_to_settings"), briefing_device_path(slug: @slug), class: "button-app", hidden: true, data: { firmware_target: "back" } %>
+  </div>
+
+  <section class="firmware firmware--extras" data-firmware-target="extras" hidden>
+    <h2 class="unit-label" data-firmware-target="extrasTitle" hidden></h2>
     <details class="firmware-other" data-firmware-target="other">
       <summary><%= t("briefing.firmware.other") %></summary>
       <%= render "briefing/shelf", slug: @slug %>

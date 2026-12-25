@@ -120,6 +120,12 @@
   .fleet--home .fleet-unit-name { font-size: var(--text-m); }
   .fleet--home .fleet-connect { padding-inline: var(--space-inline-s); font-size: var(--text-s); background: transparent; color: var(--ink); border-color: var(--card-border); }
   .fleet--home .fleet-partners .fleet-unit { border-block: 0; }
+  .fleet-pair-actions {
+    flex-basis: 100%;
+    padding-block-end: var(--space-s);
+    padding-inline-start: calc(0.3rem + var(--space-inline-s) + 1px);
+  }
+  .fleet-pair-actions[hidden] { display: none; }
 
   .fleet--rail {
     padding: var(--space-xs) var(--gutter);

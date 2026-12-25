@@ -297,3 +297,94 @@ TEST_CASE("bravo alarm: a Go+ keeps its own alarm when it pairs and when it unpa
     pair.run_for(3000);
     CHECK(pair.go.settings().alarm == go::Alarm::Soft);
 }
+
+TEST_CASE(
+    "bravo alarm: the Go's front light dims its paired Bravo, holds across a drop, and resets on "
+    "unpair") {
+    PairedProducts pair;
+    pair.pair_and_store();
+    REQUIRE(pair.go_pinned());
+    REQUIRE(pair.peer().paired());
+
+    auto step_bravo_until_lit = [&]() {
+        for (int i = 0; i < 350; i++) {
+            pair.run_for(10);
+            if (pair.bravo.platform.indicator().lit()) return true;
+        }
+        return false;
+    };
+
+    const struct {
+        ports::Backlight level;
+        uint16_t status_permille;
+    } steps[] = {
+        {ports::Backlight::Low, 2},
+        {ports::Backlight::Medium, 6},
+        {ports::Backlight::High, 20},
+        {ports::Backlight::Off, 1000},
+    };
+    for (const auto& step : steps) {
+        pair.go.product.screen().set_backlight(step.level);
+        pair.run_for(100);
+        REQUIRE(step_bravo_until_lit());
+        CHECK(pair.bravo.platform.indicator().duty_permille() == step.status_permille);
+    }
+
+    pair.go.product.screen().set_backlight(ports::Backlight::Low);
+    pair.run_for(100);
+    REQUIRE(step_bravo_until_lit());
+    CHECK(pair.bravo.platform.indicator().duty_permille() == 2);
+
+    pair.air.set_in_range(false);
+    pair.air.drop();
+    pair.run_for(200);
+    REQUIRE_FALSE(pair.bravo.state().followed_call.has_value());
+    REQUIRE(step_bravo_until_lit());
+    CHECK(pair.bravo.platform.indicator().duty_permille() == 2);
+
+    pair.air.set_in_range(true);
+    pair.run_for(3000);
+    REQUIRE(pair.bravo.state().followed_call.has_value());
+    pair.service().unpair();
+    pair.run_for(3000);
+    REQUIRE_FALSE(pair.peer().paired());
+    REQUIRE(step_bravo_until_lit());
+    CHECK(pair.bravo.platform.indicator().duty_permille() == 1000);
+}
+
+TEST_CASE(
+    "bravo alarm: a paired Go switching off at night dims Bravo's sign-off even under BLE "
+    "backpressure") {
+    PairedProducts pair;
+    pair.pair_and_store();
+    REQUIRE(pair.go_pinned());
+    REQUIRE(pair.peer().paired());
+
+    pair.go.platform.central().writes_to_block = 100;
+    pair.go.product.screen().set_backlight(ports::Backlight::Low);
+    pair.go.platform.system_power().supply_warning = true;
+    pair.go.platform.board_gpio().button_down = true;
+    pair.run_for(power::kLongPressHoldMs + 100);
+    pair.go.platform.board_gpio().button_down = false;
+
+    REQUIRE(pair.go.product.shutdown().phase() == power::ShutdownPhase::Parking);
+    REQUIRE(pair.go.state().backlight_permille == 0);
+    REQUIRE_FALSE(pair.bravo.product.shutdown().going_down());
+
+    pair.go.platform.central().writes_to_block = 0;
+    int red_pulses = 0;
+    bool was_lit = false;
+    for (int i = 0; i < 200; i++) {
+        pair.run_for(10);
+        const bool lit = pair.bravo.platform.indicator().lit();
+        if (lit && !was_lit &&
+            pair.bravo.product.shutdown().reason() == power::ShutdownReason::PeerPowerOff) {
+            CHECK(pair.bravo.platform.indicator().lamp() == indication::Colour::Red);
+            CHECK(pair.bravo.platform.indicator().duty_permille() == 10);
+            red_pulses++;
+        }
+        was_lit = lit;
+    }
+    REQUIRE(pair.bravo.product.shutdown().reason() == power::ShutdownReason::PeerPowerOff);
+    CHECK(red_pulses == 3);
+}

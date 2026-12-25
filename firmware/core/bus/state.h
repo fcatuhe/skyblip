@@ -259,6 +259,7 @@ struct State {
         uint32_t uplink_stale{0};
     } air{};
 
+    uint16_t backlight_permille{0};
     bool panel_presented{false};
     bool started{false};
 

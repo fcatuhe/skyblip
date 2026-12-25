@@ -1,0 +1,76 @@
+#ifndef SKYBLIP_HARDWARE_PLATFORM_ZEPHYR_BOARD_LINES_H
+#define SKYBLIP_HARDWARE_PLATFORM_ZEPHYR_BOARD_LINES_H
+#if defined(__ZEPHYR__)
+
+#include <zephyr/device.h>
+#include <zephyr/devicetree.h>
+#include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/pwm.h>
+
+#include <cstdint>
+
+#include "hardware/platform/zephyr/annunciator.h"
+#include "hardware/platform/zephyr/battery.h"
+#include "hardware/platform/zephyr/clock.h"
+#include "hardware/platform/zephyr/die_temperature.h"
+#include "hardware/platform/zephyr/indicator.h"
+#include "hardware/platform/zephyr/io.h"
+#include "hardware/platform/zephyr/kvstore.h"
+#include "hardware/platform/zephyr/watchdog.h"
+#include "ports/capabilities.h"
+
+namespace skyblip::platform::zephyr {
+
+class BoardLines {
+   public:
+    io::Gpio& gpio() { return gpio_; }
+    io::Delay& delay() { return delay_; }
+    io::I2c& i2c(io::BusId) { return sensor_i2c_; }
+
+    zephyr::Clock& clock() { return clock_; }
+    zephyr::KeyValueStore& key_value() { return key_value_; }
+    zephyr::Annunciator& annunciator() { return annunciator_; }
+    zephyr::Indicator& indicator() { return indicator_; }
+    zephyr::Battery& battery() { return battery_; }
+    zephyr::DieTemperature& die_temperature() { return die_temperature_; }
+    zephyr::Watchdog& watchdog() { return watchdog_; }
+
+    bool button_down() { return gpio_pin_get_dt(&button_) == 1; }
+    bool read_divider_mv(uint16_t& out_mv) { return battery_.read_mv(out_mv); }
+    bool external_power() { return zephyr::Battery::external_power(); }
+
+   protected:
+    bool gpios_ready() const { return device_is_ready(gpio0_) && device_is_ready(gpio1_); }
+
+    ports::Capabilities common_capabilities() const {
+        ports::Capabilities found = ports::Capability::None;
+        if (battery_.ready()) found |= ports::Capability::Battery;
+        if (die_temperature_.ready()) found |= ports::Capability::DieTemperature;
+        if (indicator_.ready()) found |= ports::Capability::Indicator;
+        return found;
+    }
+
+    const struct device* gpio0_{DEVICE_DT_GET(DT_NODELABEL(gpio0))};
+    const struct device* gpio1_{DEVICE_DT_GET(DT_NODELABEL(gpio1))};
+    const struct device* sensor_i2c_device_{DEVICE_DT_GET(DT_ALIAS(sensor_i2c))};
+    const struct device* battery_device_{DEVICE_DT_GET(DT_NODELABEL(vbatt))};
+    struct pwm_dt_spec buzzer_ = PWM_DT_SPEC_GET(DT_ALIAS(buzzer));
+    struct gpio_dt_spec haptic_enable_ = GPIO_DT_SPEC_GET(DT_ALIAS(haptic_enable), gpios);
+    struct gpio_dt_spec button_ = GPIO_DT_SPEC_GET(DT_ALIAS(button), gpios);
+
+    zephyr::Clock clock_{};
+    Gpio gpio_{gpio0_, gpio1_};
+    Delay delay_{};
+    I2c sensor_i2c_{sensor_i2c_device_};
+    PinMotor motor_{haptic_enable_};
+    Annunciator annunciator_{buzzer_, motor_};
+    Indicator indicator_{};
+    KeyValueStore key_value_{};
+    zephyr::Battery battery_{battery_device_};
+    zephyr::DieTemperature die_temperature_{};
+    zephyr::Watchdog watchdog_{};
+};
+
+}
+#endif
+#endif

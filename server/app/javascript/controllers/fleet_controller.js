@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { bluetoothReadiness, hasUsbLink, joinFleet } from "#skyblip/fleet"
+import { connectPair, sharedPairUpdate } from "#skyblip/pair_update"
 import { browserSupport, onAndroid } from "#skyblip/readiness"
 import { tangoGroups } from "#skyblip/tango"
 import { battery, newsOf, seen, shortName } from "controllers/briefing/facts"
@@ -73,6 +74,15 @@ export default class extends Controller {
     this.#render()
   }
 
+  updateBoth({ currentTarget }) {
+    this.#say(null)
+    const { go, partner } = currentTarget.dataset
+    const slugs = [go, partner].filter(Boolean)
+    sharedPairUpdate().arm(slugs)
+    connectPair(this.fleet, slugs)
+    Turbo.visit(`${this.devicesValue}/${go}/firmware`)
+  }
+
   #open(unit, via = "ble") {
     const notice = unit.state?.notice
     if (!unit.linked || notice?.key === "claimed") {
@@ -138,9 +148,10 @@ export default class extends Controller {
     if (unit.slug === this.currentValue || (this.currentValue === "activate" && unit.slug.startsWith("activate-"))) link.setAttribute("aria-current", "page")
     slot("name").textContent = shortName(unit)
     slot("facts").textContent = this.#facts(unit)
-    const news = newsOf(unit)
+    const updating = ["asking", "confirming", "uploading", "installing", "rebooting"].includes(unit.state?.phase)
+    const news = updating ? null : newsOf(unit)
     slot("news").hidden = !news
-    slot("attention").hidden = !this.#news(unit)
+    slot("attention").hidden = !this.#news(unit) || updating
     slot("news").textContent = news ? say("words.firmware_out", { version: news }) : ""
     const canConnect = bluetooth || (usb && !unit.usbKnownMissing)
     const connect = slot("connect")
@@ -150,8 +161,24 @@ export default class extends Controller {
     if (partners.length > 0) {
       row.classList.add("has-partners")
       slot("partners").replaceChildren(...partners.map(partner => this.#row(partner, bluetooth, usb)))
+      const pairActions = slot("pairActions")
+      const partner = partners[0]
+      const unitCurrent = unit.linked && unit.state?.upgrade === false && !unit.state?.motionSensorWithoutFirmware
+      const partnerCurrent = partner.linked && partner.state?.upgrade === false && !partner.state?.motionSensorWithoutFirmware
+      const canPairUpdate = bluetooth || (usb && !unit.usbKnownMissing && !partner.usbKnownMissing)
+      if (this.variantValue === "home" && canPairUpdate && !unitCurrent && !partnerCurrent) {
+        const updateBoth = slot("updateBoth")
+        const hasUpdate = Boolean(newsOf(unit) || newsOf(partner))
+        pairActions.hidden = false
+        updateBoth.dataset.go = unit.slug
+        updateBoth.dataset.partner = partner.slug
+        updateBoth.classList.toggle("button-app--quiet", !hasUpdate)
+      } else {
+        pairActions.remove()
+      }
     } else {
       slot("partners").remove()
+      slot("pairActions").remove()
     }
     return row
   }

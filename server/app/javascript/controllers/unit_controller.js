@@ -2,6 +2,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 import { bluetoothReadiness, hasUsbLink, nameOf } from "#skyblip/fleet"
 import { listFrame } from "#skyblip/aircraft"
 import { browserSupport } from "#skyblip/readiness"
+import { connectPair, sharedPairUpdate } from "#skyblip/pair_update"
 import { settingsFrame } from "#skyblip/settings"
 import { DeviceController } from "controllers/briefing/device"
 import { factsOf, imageName, newsOf, productWord, protocolsLine, running, runningName, shortName, trackOf } from "controllers/briefing/facts"
@@ -10,12 +11,12 @@ import { offerNewest, shelfIn } from "controllers/briefing/shelf"
 import { PROMPTS, inNotes } from "controllers/briefing/notices"
 import { alarmOn } from "controllers/briefing/alarm"
 import { say, sayNotice } from "controllers/briefing/words"
-import { tagText } from "#skyblip/tango"
+import { partnerSlugOf, tagText } from "#skyblip/tango"
 
 const WORKING = new Set(["asking", "confirming", "uploading", "installing", "rebooting"])
 
 export default class extends DeviceController {
-  static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerAction", "offline", "lastRead", "connect", "connectUsb", "oldUsbNotice", "updateOverUsb", "reconnect",
+  static targets = ["name", "facts", "protocols", "menu", "disconnect", "notes", "banner", "bannerText", "bannerBoth", "bannerAction", "offline", "lastRead", "connect", "connectUsb", "oldUsbNotice", "updateOverUsb", "reconnect",
                     "settings", "firmwareRow", "firmware", "diagnosticsRow", "browsersRow", "browsersCount", "terminalRow", "forgetDialog", "forgetQuestion"]
   static values = { home: String, activation: String, named: Boolean, prompts: Array }
   static outlets = ["glass"]
@@ -87,6 +88,14 @@ export default class extends DeviceController {
   forget() {
     this.fleet.forget(this.slugValue)
     Turbo.visit(this.homeValue)
+  }
+
+  updateBoth() {
+    const partnerSlug = partnerSlugOf(this.unit, this.fleet.units)
+    if (!partnerSlug) return Turbo.visit(this.bannerActionTarget.href)
+    sharedPairUpdate().arm([this.slugValue, partnerSlug])
+    connectPair(this.fleet, [this.slugValue, partnerSlug])
+    Turbo.visit(this.bannerActionTarget.href)
   }
 
   #activated() {
@@ -228,7 +237,12 @@ export default class extends DeviceController {
     const motionSensor = linked && unit.state.motionSensorWithoutFirmware
     const shown = Boolean(news || motionSensor) && !quiet
     this.bannerTarget.hidden = !shown
-    this.bannerActionTarget.hidden = !linked
+    const partnerSlug = linked ? partnerSlugOf(unit, this.fleet.units) : null
+    const partner = partnerSlug ? this.fleet.unit(partnerSlug) : null
+    const partnerCurrent = Boolean(partner?.linked && partner.state?.upgrade === false && !partner.state?.motionSensorWithoutFirmware)
+    const showBoth = linked && Boolean(partnerSlug) && bluetoothReadiness().ready && !partnerCurrent
+    if (this.hasBannerBothTarget) this.bannerBothTarget.hidden = !showBoth
+    this.bannerActionTarget.hidden = !linked || showBoth
     const running = runningName(unit?.state?.running ?? unit?.record.running, trackOf(unit?.state, this.betas) ?? unit?.record.track)
     if (shown) this.bannerTextTarget.textContent = motionSensor ? say("words.motion_sensor_banner", { running }) : say("words.update_banner", { version: news, running })
   }

@@ -59,8 +59,8 @@ struct Served {
         rig.product.bus().gnss.push(solution);
     }
 
-    std::string claim_json(bool paired, const GoPosition* position,
-                           uint32_t aircraft_address = 0) const {
+    std::string claim_json(bool paired, const GoPosition* position, uint32_t aircraft_address = 0,
+                           uint16_t backlight_permille = 0) const {
         std::string json = "{\"command\":\"peer_claim\",\"boot_epoch\":7";
         if (position != nullptr) {
             if (position->dated)
@@ -78,6 +78,8 @@ struct Served {
         }
         if (aircraft_address != 0)
             json += ",\"aircraft_address\":" + std::to_string(aircraft_address);
+        if (backlight_permille != 0)
+            json += ",\"backlight_permille\":" + std::to_string(backlight_permille);
         json +=
             ",\"alarm\":\"loud\",\"announcing\":\"none\",\"announcement\":0,\"undismissed\":"
             "\"none\",";

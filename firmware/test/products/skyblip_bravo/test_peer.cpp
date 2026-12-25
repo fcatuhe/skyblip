@@ -400,12 +400,13 @@ TEST_CASE("bravo peer: a stranger's claim never sets the reference or the aircra
     REQUIRE(stranger.connect());
     GoPosition far{};
     far.latitude_1e7 += 5000000;
-    REQUIRE(stranger.write(served.claim_json(true, &far, kAircraft)) == Status::Ok);
+    REQUIRE(stranger.write(served.claim_json(true, &far, kAircraft, 2)) == Status::Ok);
     served.seconds(2, false, nullptr);
     CHECK(served.rig.product.gate().choose(served.rig.state().own, served.rig.now_ms).reference ==
           comms::ExportReference::None);
     CHECK(served.rig.product.gate().aircraft_address(0) == 0);
     CHECK(served.rig.product.settings().aircraft_address == bravo::kAircraftAddressUnset);
+    CHECK(served.rig.state().backlight_permille == 0);
 }
 
 TEST_CASE("bravo peer: a malformed claim is refused and counted, and changes nothing") {

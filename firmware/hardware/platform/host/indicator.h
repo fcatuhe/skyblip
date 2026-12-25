@@ -9,10 +9,13 @@ namespace skyblip::platform::host {
 
 class Indicator : public ports::Indicator {
    public:
-    void show(indication::Colour colour) override {
+    void show(indication::Colour colour, uint16_t duty_permille = kFullPermille) override {
         lamp_ = colour;
         shows_++;
-        if (colour != indication::Colour::None) lightings_++;
+        if (colour != indication::Colour::None) {
+            duty_permille_ = duty_permille;
+            lightings_++;
+        }
         parked_ = false;
     }
 
@@ -22,6 +25,7 @@ class Indicator : public ports::Indicator {
     }
 
     indication::Colour lamp() const { return lamp_; }
+    uint16_t duty_permille() const { return duty_permille_; }
     bool lit() const { return lamp_ != indication::Colour::None; }
     bool parked() const { return parked_; }
     uint32_t shows() const { return shows_; }
@@ -29,6 +33,7 @@ class Indicator : public ports::Indicator {
 
    private:
     indication::Colour lamp_{indication::Colour::None};
+    uint16_t duty_permille_{kFullPermille};
     uint32_t shows_{0};
     uint32_t lightings_{0};
     bool parked_{false};

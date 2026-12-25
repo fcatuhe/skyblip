@@ -27,9 +27,9 @@
 		button = &button_gpio;
 		pad = &pad_gpio;
 		gnss-pps = &gnss_pps_gpio;
-		led-green = &led_green;
-		led-red = &led_red;
-		led-blue = &led_blue;
+		led-green-pwm = &led_green_pwm;
+		led-red-pwm = &led_red_pwm;
+		led-blue-pwm = &led_blue_pwm;
 		gnss-wake = &gnss_wake_gpio;
 		gnss-reset = &gnss_reset_gpio;
 		peripheral-rail = &peripheral_rail_gpio;
@@ -164,27 +164,17 @@
 		buzzer_pwm: buzzer_pwm {
 			pwms = <&pwm0 0 PWM_HZ(2000) PWM_POLARITY_NORMAL>;
 		};
+		led_green_pwm: led_green_pwm {
+			pwms = <&pwm1 0 PWM_HZ(3200) PWM_POLARITY_INVERTED>;
+		};
+		led_red_pwm: led_red_pwm {
+			pwms = <&pwm1 1 PWM_HZ(3200) PWM_POLARITY_INVERTED>;
+		};
+		led_blue_pwm: led_blue_pwm {
+			pwms = <&pwm1 2 PWM_HZ(3200) PWM_POLARITY_INVERTED>;
+		};
 		backlight_pwm: backlight_pwm {
-			pwms = <&pwm1 0 PWM_HZ(3200) PWM_POLARITY_NORMAL>;
-		};
-	};
-
-	leds {
-		compatible = "gpio-leds";
-
-		led_green: led_green {
-			gpios = <&gpio1 1 GPIO_ACTIVE_LOW>;
-			label = "status-green";
-		};
-
-		led_red: led_red {
-			gpios = <&gpio1 3 GPIO_ACTIVE_LOW>;
-			label = "status-red";
-		};
-
-		led_blue: led_blue {
-			gpios = <&gpio0 14 GPIO_ACTIVE_LOW>;
-			label = "status-blue";
+			pwms = <&pwm2 0 PWM_HZ(3200) PWM_POLARITY_NORMAL>;
 		};
 	};
 
@@ -302,10 +292,27 @@
 
 	pwm1_default: pwm1_default {
 		group1 {
-			psels = <NRF_PSEL(PWM_OUT0, 1, 11)>;
+			psels = <NRF_PSEL(PWM_OUT0, 1, 1)>,
+				<NRF_PSEL(PWM_OUT1, 1, 3)>,
+				<NRF_PSEL(PWM_OUT2, 0, 14)>;
+			nordic,invert;
 		};
 	};
 	pwm1_sleep: pwm1_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 1, 1)>,
+				<NRF_PSEL(PWM_OUT1, 1, 3)>,
+				<NRF_PSEL(PWM_OUT2, 0, 14)>;
+			low-power-enable;
+		};
+	};
+
+	pwm2_default: pwm2_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 1, 11)>;
+		};
+	};
+	pwm2_sleep: pwm2_sleep {
 		group1 {
 			psels = <NRF_PSEL(PWM_OUT0, 1, 11)>;
 			low-power-enable;
@@ -328,6 +335,13 @@
 	status = "okay";
 	pinctrl-0 = <&pwm1_default>;
 	pinctrl-1 = <&pwm1_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&pwm2 {
+	status = "okay";
+	pinctrl-0 = <&pwm2_default>;
+	pinctrl-1 = <&pwm2_sleep>;
 	pinctrl-names = "default", "sleep";
 };
 

@@ -3,7 +3,6 @@
 #if defined(__ZEPHYR__)
 
 #include <hal/nrf_gpio.h>
-#include <hal/nrf_pwm.h>
 #include <hal/nrf_spim.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/spi.h>
@@ -11,6 +10,7 @@
 
 #include "hardware/parts/sx1262/sx1262.h"
 #include "hardware/platform/zephyr/power_down.h"
+#include "hardware/platform/zephyr/pwm.h"
 #include "hardware/platform/zephyr/rf.h"
 
 namespace skyblip::platform::zephyr {
@@ -24,7 +24,6 @@ constexpr uint32_t kFlashDeepPowerDownSettleUs = 200;
 constexpr uint32_t kRadioBusyTimeoutUs = 10000;
 constexpr uint32_t kRadioBusyPollUs = 10;
 constexpr uint32_t kRadioSpimStopCeilingUs = 100;
-constexpr uint32_t kPwmStopCeilingUs = 500;
 
 BUILD_ASSERT(function_of(SKYBLIP_PSEL(DT_ALIAS(gnss_uart), group1, 0)) == NRF_FUN_UART_TX);
 BUILD_ASSERT(function_of(SKYBLIP_PSEL(DT_ALIAS(gnss_uart), group2, 0)) == NRF_FUN_UART_RX);
@@ -134,21 +133,6 @@ class SystemPower : public PowerDown {
         release(epd_busy_);
         release(epd_backlight_);
         release(epd_cs_);
-    }
-
-    static void disable_pwm(uintptr_t address, unsigned int irq) {
-        NRF_PWM_Type* pwm = reinterpret_cast<NRF_PWM_Type*>(address);
-        irq_disable(irq);
-        nrf_pwm_int_disable(pwm, ~0u);
-        if (nrf_pwm_enable_check(pwm)) {
-            nrf_pwm_event_clear(pwm, NRF_PWM_EVENT_STOPPED);
-            nrf_pwm_task_trigger(pwm, NRF_PWM_TASK_STOP);
-            for (uint32_t waited_us = 0;
-                 waited_us < kPwmStopCeilingUs && !nrf_pwm_event_check(pwm, NRF_PWM_EVENT_STOPPED);
-                 waited_us++)
-                k_busy_wait(1);
-        }
-        nrf_pwm_disable(pwm);
     }
 
     static void release_sensor_bus() {

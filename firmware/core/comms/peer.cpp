@@ -314,6 +314,8 @@ int write_peer_claim(const PeerClaim& claim, uint8_t* out, int capacity) {
     writer.add_unsigned(link::peer_claim_key::kAnnouncement, claim.call.announcement);
     writer.add_code(link::peer_claim_key::kUndismissed, claim.call.undismissed);
     if (claim.power_off) writer.add_boolean(link::peer_claim_key::kPowerOff, true);
+    if (claim.backlight_permille != 0)
+        writer.add_unsigned(link::peer_claim_key::kBacklightPermille, claim.backlight_permille);
     return writer.finish();
 }
 
@@ -336,7 +338,14 @@ Result<PeerClaim> read_peer_claim(ConstByteSpan frame) {
     if (status == Status::Ok &&
         !take(reader.read_boolean(link::peer_claim_key::kPowerOff), claim.power_off))
         status = Status::Invalid;
+    uint32_t backlight_permille = 0;
+    if (status == Status::Ok &&
+        !take(reader.read_unsigned(link::peer_claim_key::kBacklightPermille), backlight_permille))
+        status = Status::Invalid;
+    if (status == Status::Ok && backlight_permille > ports::Indicator::kFullPermille)
+        status = Status::OutOfRange;
     if (status != Status::Ok) return status;
+    claim.backlight_permille = static_cast<uint16_t>(backlight_permille);
     return claim;
 }
 

@@ -424,7 +424,8 @@
         {"name": "announcing", "number": 20, "type": "enum", "enum": "alarm_level", "required": true},
         {"name": "announcement", "number": 21, "type": "unsigned", "required": true},
         {"name": "undismissed", "number": 22, "type": "enum", "enum": "alarm_level", "required": true},
-        {"name": "power_off", "number": 23, "type": "boolean"}
+        {"name": "power_off", "number": 23, "type": "boolean"},
+        {"name": "backlight_permille", "number": 24, "type": "unsigned"}
       ]
     },
     {

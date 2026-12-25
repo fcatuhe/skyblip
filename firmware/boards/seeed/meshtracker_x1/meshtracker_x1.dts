@@ -26,9 +26,9 @@
 		charge-status = &charge_status_gpio;
 		charge-done = &charge_done_gpio;
 		usb-detect = &usb_detect_gpio;
-		led-green = &led_green;
-		led-red = &led_red;
-		led-blue = &led_blue;
+		led-green-pwm = &led_green_pwm;
+		led-red-pwm = &led_red_pwm;
+		led-blue-pwm = &led_blue_pwm;
 		sensor-rail = &sensor_rail_gpio;
 		flash-enable = &flash_enable_gpio;
 		haptic-enable = &haptic_enable_gpio;
@@ -172,24 +172,17 @@
 		buzzer_pwm: buzzer_pwm {
 			pwms = <&pwm0 0 PWM_HZ(2000) PWM_POLARITY_NORMAL>;
 		};
-	};
 
-	leds {
-		compatible = "gpio-leds";
-
-		led_red: led_red {
-			gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>;
-			label = "status-red";
+		led_green_pwm: led_green_pwm {
+			pwms = <&pwm1 0 PWM_HZ(3200) PWM_POLARITY_NORMAL>;
 		};
 
-		led_green: led_green {
-			gpios = <&gpio0 24 GPIO_ACTIVE_HIGH>;
-			label = "status-green";
+		led_red_pwm: led_red_pwm {
+			pwms = <&pwm1 1 PWM_HZ(3200) PWM_POLARITY_NORMAL>;
 		};
 
-		led_blue: led_blue {
-			gpios = <&gpio0 28 GPIO_ACTIVE_HIGH>;
-			label = "status-blue";
+		led_blue_pwm: led_blue_pwm {
+			pwms = <&pwm1 2 PWM_HZ(3200) PWM_POLARITY_NORMAL>;
 		};
 	};
 
@@ -291,6 +284,23 @@
 		};
 	};
 
+	pwm1_default: pwm1_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 24)>,
+				<NRF_PSEL(PWM_OUT1, 0, 3)>,
+				<NRF_PSEL(PWM_OUT2, 0, 28)>;
+		};
+	};
+
+	pwm1_sleep: pwm1_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 24)>,
+				<NRF_PSEL(PWM_OUT1, 0, 3)>,
+				<NRF_PSEL(PWM_OUT2, 0, 28)>;
+			low-power-enable;
+		};
+	};
+
 	qspi_default: qspi_default {
 		group1 {
 			psels = <NRF_PSEL(QSPI_SCK, 0, 19)>,
@@ -339,6 +349,13 @@
 	status = "okay";
 	pinctrl-0 = <&pwm0_default>;
 	pinctrl-1 = <&pwm0_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&pwm1 {
+	status = "okay";
+	pinctrl-0 = <&pwm1_default>;
+	pinctrl-1 = <&pwm1_sleep>;
 	pinctrl-names = "default", "sleep";
 };
 

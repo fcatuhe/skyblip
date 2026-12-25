@@ -124,6 +124,12 @@
     font-size: var(--text-s);
     font-weight: 700;
   }
+  .unit-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
 
   .unit-offline { display: grid; gap: var(--space-m); }
   .unit-last-read:has(.unit-last[hidden]) { display: none; }
@@ -309,6 +315,23 @@
   .unit-row-value { margin-inline-start: auto; font-size: var(--text-s); font-weight: 400; color: var(--ink-muted); font-variant-numeric: tabular-nums; text-align: end; }
 
   .firmware { display: grid; gap: var(--space-m); }
+  .firmware-unit-name { margin: 0; font-size: var(--text-m); }
+  .firmware--extras > .unit-label { margin-block-end: calc(-1 * var(--space-xs)); }
+  .firmware-partner {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    border: 1px solid var(--card-border);
+    border-radius: var(--space-inline-xs);
+    background: var(--card-bg);
+  }
+  .firmware-partner-head { display: grid; gap: var(--space-2xs); }
+  .firmware-partner-name { margin: 0; font-size: var(--text-m); }
+  .firmware-partner-name a { color: var(--ink); }
+  .firmware-partner-name a:hover { text-decoration: underline; text-decoration-color: var(--blip); }
+  .firmware-partner .unit-facts { grid-column: auto; }
+  .firmware-partner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-inline-s); }
+  .firmware-partner-actions:not(:has(> :not([hidden]))) { display: none; }
   .firmware-status { margin: 0; font-weight: 700; }
   .firmware-status.is-good { padding: var(--space-xs) var(--space-inline-m); border-inline-start: 3px solid var(--coverage); background: var(--card-bg); }
   .firmware-status:empty { display: none; }

@@ -478,6 +478,8 @@ bool BravoService::claim(uint32_t now_ms, bool power_off) {
     claim.call = context_.state.alarm_call;
     claim.paired = paired(settings_);
     claim.power_off = power_off;
+    claim.backlight_permille =
+        power_off ? power_off_backlight_permille_ : context_.state.backlight_permille;
     uint8_t frame[comms::kPeerClaimWidestBytes];
     const int bytes = comms::write_peer_claim(claim, frame, sizeof(frame));
     if (bytes == 0 ||
@@ -485,11 +487,13 @@ bool BravoService::claim(uint32_t now_ms, bool power_off) {
         return false;
     claimed_call_ = claim.call;
     claimed_alarm_ = settings_.alarm;
+    claimed_backlight_permille_ = claim.backlight_permille;
     return true;
 }
 
 bool BravoService::call_changed() const {
-    return context_.state.alarm_call != claimed_call_ || settings_.alarm != claimed_alarm_;
+    return context_.state.alarm_call != claimed_call_ || settings_.alarm != claimed_alarm_ ||
+           context_.state.backlight_permille != claimed_backlight_permille_;
 }
 
 }
