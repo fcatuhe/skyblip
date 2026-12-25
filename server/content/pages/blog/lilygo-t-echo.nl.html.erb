@@ -5,7 +5,7 @@ slug: blog/lilygo-t-echo-luchtvaart
 description: "Maak van een LilyGO T-Echo 868 MHz met BME280-barometer een ADS-L- en FLARM-ontvanger met skyBlip Go: juiste variant, browserinstallatie en grenzen."
 published_on: "2026-12-23"
 parent: blog
-updated_on: "2026-12-23"
+updated_on: "2026-12-25"
 card_photo: pages/index/skyblip-go-techo.avif
 ---
 
@@ -92,8 +92,8 @@ card_photo: pages/index/skyblip-go-techo.avif
 <section>
   <h2 class="kicker">Installeren en instellen</h2>
   <h3>In enkele minuten geïnstalleerd vanuit een browser, zonder solderen en zonder account.</h3>
-  <p>Sluit de T-Echo met een USB&#8209;C-datakabel aan op een Mac, Windows- of Linux-computer en open <%= link_to "Briefing", briefing_setup_path(locale: I18n.locale) %> in Chrome of Edge. Briefing flasht de firmware via USB en begeleidt de Bluetooth-activering en vliegtuiginstellingen, zonder Arduino, zonder opdrachtregel en zonder account. Je kunt het <span class="mono">.uf2</span>-bestand ook handmatig naar de schijf <span class="mono">TECHOBOOT</span> kopiëren na tweemaal snel op RESET te drukken: zie <%= link_to_page "install", label: "skyBlip installeren" %>.</p>
-  <p>Heeft je computer geen Bluetooth, dan draagt Briefing de activering via een QR-code over aan Chrome op Android. Op iPhone en iPad blokkeert de Safari-engine Web Bluetooth in Briefing, maar dagelijkse instellingen (8&nbsp;vliegtuigprofielen, roepnaam, ADS&#8209;B ICAO-adres, FLARM-ID, bereik, alarm en kabelmodus) werken <%= link_to_page "controls", label: "rechtstreeks in de menu's van de Go" %>: zie <%= link_to_page "blog/supported-devices", label: "compatibele apparaten" %>.</p>
+  <p>Sluit de T-Echo met een USB&#8209;C-datakabel aan op een Mac, Windows- of Linux-computer en open <%= link_to "Briefing", briefing_setup_path(locale: I18n.locale) %> in Chrome of Edge. Briefing flasht de firmware via USB en begeleidt de activering en vliegtuiginstellingen via Bluetooth of USB, zonder Arduino, zonder opdrachtregel en zonder account. Je kunt het <span class="mono">.uf2</span>-bestand ook handmatig naar de schijf <span class="mono">TECHOBOOT</span> kopiëren na tweemaal snel op RESET te drukken: zie <%= link_to_page "install", label: "skyBlip installeren" %>.</p>
+  <p>Heeft je computer geen Bluetooth, dan biedt Briefing vanaf skyBlip 0.8.6 twee keuzes: overdracht via QR-code naar Chrome op een Android-telefoon (handig voor instellingen op het vliegveld) of afronden op de computer via de USB-kabel als je een iPhone gebruikt of geen Android-telefoon hebt. Vanaf skyBlip 0.8.6 werken instellingen en updates ook via de USB-kabel op een computer. Op iPhone en iPad blokkeert de Safari-engine Web Bluetooth in Briefing, maar dagelijkse instellingen (8&nbsp;vliegtuigprofielen, roepnaam, ADS&#8209;B ICAO-adres, FLARM-ID, bereik, alarm en kabelmodus) werken <%= link_to_page "controls", label: "rechtstreeks in de menu's van de Go" %>: zie <%= link_to_page "blog/supported-devices", label: "compatibele apparaten" %>.</p>
   <p><strong>Verschil met SoftRF op dezelfde printplaat.</strong> SoftRF is bekende open-source firmware die eveneens op de T-Echo draait. SoftRF gebruikt echter één protocol tegelijk (gekozen in de instellingen) en vereist handmatig het juiste bestand opzoeken, de updatemodus activeren en instellen via een aparte app of tool. skyBlip is vanaf nul geschreven en geen fork van SoftRF: installatie verloopt vanuit de browser, het apparaat zendt ADS&#8209;L uit terwijl het zowel ADS&#8209;L als FLARM ontvangt, en geautomatiseerde tests controleren elke geïmplementeerde clausule van ADS&#8209;L Issue&nbsp;2. Lees meer in <%= link_to_page "blog/skyblip-softrf-stratux", label: "skyBlip, SoftRF en Stratux" %>.</p>
 </section>
 

@@ -5,7 +5,7 @@ slug: smartphone
 description: "ADS-L-, FLARM- und ADS-B-Verkehr per Bluetooth in SkyDemon, SDVFR Next oder EasyVFR mit skyBlip Go oder Bravo empfangen. Ohne Kopplung."
 parent: guides
 share_image: radar
-updated_on: "2026-12-19"
+updated_on: "2026-12-25"
 ---
 
 <section>
@@ -55,7 +55,7 @@ updated_on: "2026-12-19"
 
   <h3 id="firmware">Ein Update <span class="highlight">im Browser installieren</span>.</h3>
   <p class="lede">
-    <%= link_to "Briefing", briefing_root_path %> sendet eine signierte Firmwaredatei über dieselbe Bluetooth-Verbindung aus Chrome oder Edge. Öffnen Sie auf der Geräteseite Firmware unter Gerät. Dort stehen die installierte Version und ob ein Update vorliegt. Das Display fragt einmal nach und nennt die Version, bevor das Gerät die Datei annimmt und installiert. Das Gerät behält die neue Firmware nur, wenn diese das Funkmodul startet, Daten vom Empfänger empfängt und das Display aktualisiert. Andernfalls kehrt es zur vorherigen Firmware und zu den Einstellungen vom Beginn des Updates zurück.
+    <%= link_to "Briefing", briefing_root_path %> sendet eine signierte Firmwaredatei über dieselbe Bluetooth-Verbindung oder ab skyBlip 0.8.6 über ein USB-Kabel am Computer aus Chrome oder Edge. Öffnen Sie auf der Geräteseite Firmware unter Gerät. Dort stehen die installierte Version und ob ein Update vorliegt. Das Display fragt einmal nach und nennt die Version, bevor das Gerät die Datei annimmt und installiert. Das Gerät behält die neue Firmware nur, wenn diese das Funkmodul startet, Daten vom Empfänger empfängt und das Display aktualisiert. Andernfalls kehrt es zur vorherigen Firmware und zu den Einstellungen vom Beginn des Updates zurück.
   </p>
   <p class="lede">
     Kann das Gerät Ihre Einstellungen nicht lesen, meldet es das und verwendet die Standardwerte. Im Selbsttest steht in der Zeile <span class="mono">STORAGE</span> der Eintrag <span class="mono">NVS+NOR DEFAULTS</span>. Das Smartphone zeigt einen Hinweis an: Prüfen Sie Rufzeichen und Luftfahrzeugtyp vor dem Flug.

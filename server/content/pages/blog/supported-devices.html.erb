@@ -4,7 +4,7 @@ nav_title: Supported devices
 description: "iPhone, iPad, Mac, Android, Windows and Linux: what works with skyBlip in flight in the cockpit and on the ground in Briefing."
 published_on: "2026-12-22"
 parent: blog
-updated_on: "2026-12-22"
+updated_on: "2026-12-25"
 card_screen: pages/skyblip-go/confirm.png
 ---
 
@@ -50,19 +50,19 @@ card_screen: pages/skyblip-go/confirm.png
           <th scope="row">Mac (macOS)</th>
           <td>Not suited to the cockpit.</td>
           <td>Yes, in Chrome or Edge, or manual <span class="mono">.uf2</span> copy in Finder.</td>
-          <td>Yes, over Bluetooth in Chrome or Edge (not Safari or Firefox).</td>
+          <td>Yes, over Bluetooth or USB (skyBlip 0.8.6+) in Chrome or Edge (not Safari or Firefox).</td>
         </tr>
         <tr>
           <th scope="row">Windows PC</th>
           <td>Not suited to the cockpit.</td>
           <td>Yes, in Chrome or Edge, or manual <span class="mono">.uf2</span> copy in Explorer.</td>
-          <td>Yes, over Bluetooth in Chrome or Edge (not Firefox). Without Bluetooth, QR code handoff to Android.</td>
+          <td>Yes, over Bluetooth or USB (skyBlip 0.8.6+) in Chrome or Edge (not Firefox). Without Bluetooth, QR code handoff to Android or USB cable.</td>
         </tr>
         <tr>
           <th scope="row">Linux PC</th>
           <td>Not suited to the cockpit.</td>
           <td>Yes, in Chrome, Chromium or Edge (<span class="mono">dialout</span>/<span class="mono">uucp</span>, Snap USB access), or manual <span class="mono">.uf2</span> copy.</td>
-          <td>Yes, over Bluetooth in Chrome, Chromium or Edge after enabling Web Bluetooth in <span class="mono">chrome://flags</span> (not Firefox).</td>
+          <td>Yes, over USB (skyBlip 0.8.6+) or over Bluetooth (with Web Bluetooth in <span class="mono">chrome://flags</span>) in Chrome, Chromium or Edge (not Firefox).</td>
         </tr>
       </tbody>
     </table>
@@ -82,8 +82,8 @@ card_screen: pages/skyblip-go/confirm.png
   <div class="feature">
     <div>
       <h3>Briefing runs in a browser, which is why iOS blocks it.</h3>
-      <p>To avoid a dedicated app per platform and user accounts, <%= link_to "Briefing", briefing_root_path %> uses <strong>Web Bluetooth</strong> (activation, settings, Tango pairing, firmware updates, diagnostics) and <strong>Web Serial</strong> with USB drive access (guided USB&#8209;C install). On iPhone and iPad, Apple requires all browsers (Safari, Chrome, Edge, Firefox) to use Safari&rsquo;s WebKit engine, which supports neither interface.</p>
-      <p>On Mac, Windows and Linux, Chrome or Edge handles everything. Briefing shows the required Linux commands automatically and offers a QR code handoff to Chrome on Android if a desktop PC has no Bluetooth. On Android, Chrome or Edge handles all Bluetooth tasks after USB installation. Any Mac or PC can also copy a <span class="mono">.uf2</span> file manually onto the <span class="mono">TECHOBOOT</span> (Go) or <span class="mono">X1</span> (Bravo) drive: see <%= link_to_page "install", label: "Install skyBlip" %>.</p>
+      <p>To avoid a dedicated app per platform and user accounts, <%= link_to "Briefing", briefing_root_path %> uses <strong>Web Bluetooth</strong> (activation, settings, Tango pairing, firmware updates, diagnostics) and <strong>Web Serial</strong> with USB drive access (guided USB&#8209;C install, plus the same tasks over USB with skyBlip 0.8.6 or later). On iPhone and iPad, Apple requires all browsers (Safari, Chrome, Edge, Firefox) to use Safari&rsquo;s WebKit engine, which supports neither interface.</p>
+      <p>On Mac, Windows and Linux, Chrome or Edge handles everything. Briefing shows the required Linux commands automatically; if a desktop PC has no Bluetooth, it offers a QR code handoff to Chrome on Android, or finishing over the USB cable with skyBlip 0.8.6 or later. On Android, Chrome or Edge handles all Bluetooth tasks after USB installation. Any Mac or PC can also copy a <span class="mono">.uf2</span> file manually onto the <span class="mono">TECHOBOOT</span> (Go) or <span class="mono">X1</span> (Bravo) drive: see <%= link_to_page "install", label: "Install skyBlip" %>.</p>
     </div>
     <figure class="shot">
       <%= screen_image_tag "confirm.png", alt: "Confirmation screen on the Go: SETTINGS, CALLSIGN S-BLIP, CANCELS IN 26 S, and the ACCEPT and CANCEL prompts" %>
