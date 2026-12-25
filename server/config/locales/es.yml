@@ -325,6 +325,122 @@ es:
     go_868: "Go · 868"
     tx_adsl: "TX ADS-L"
     same_icao: "Misma dirección OACI en ambas capas = un solo objetivo"
+  protocol_layers:
+    title: "Arquitectura aire-aire: seis protocolos hoy, un protocolo ADS-L como objetivo"
+    description: "El panel superior muestra los silos verticales aire-aire actuales: FLARM, FANET, OGN Tracker, PilotAware, SoftRF y skyBlip emparejan cada uno su aplicación con un protocolo radio de 868 MHz distinto. El panel inferior muestra el objetivo: las seis aplicaciones específicas siguen arriba, conectadas a un único protocolo abierto ADS-L debajo."
+    compact_today: "Hoy"
+    compact_target: "Objetivo"
+    compact_silos: "6 protocolos"
+    compact_shared: "1 protocolo"
+    today_heading: "HOY · Seis protocolos incompatibles en 868 MHz"
+    target_heading: "OBJETIVO · Un protocolo común, seis aplicaciones específicas"
+    layer_application: "Aplicación"
+    layer_application_sub: "específica"
+    layer_application_kept: "específica"
+    layer_protocol: "Protocolo"
+    layer_protocol_sub: "radio 868 MHz"
+    layer_protocol_unified: "norma única"
+    apps:
+      flarm:
+        line1: "anticolisión"
+        line2: "veleros, AG"
+      fanet:
+        line1: "vario, malla"
+        line2: "vuelo libre"
+      ogn:
+        line1: "rastreador"
+        line2: "bajo consumo"
+      pilotaware:
+        line1: "sistema AG UK"
+        line2: "meteo, ATOM"
+      softrf:
+        line1: "placas DIY"
+        line2: "código abierto"
+      skyblip:
+        line1: "Go e-paper"
+        line2: "BLE a EFB"
+    proto_proprietary: "propietario"
+    proto_lora: "LoRa"
+    proto_ogn: "OGN"
+    proto_pilotaware: "869,5 MHz"
+    proto_softrf: "1 a la vez"
+    proto_softrf_sub: "modo manual"
+    proto_skyblip: "+ RX FLARM"
+    today_caption: "Silos verticales: cada equipo queda atado a su propio lenguaje radio"
+    transition: "Unificar el protocolo debajo"
+    unified_title: "ADS-L (868 MHz · Issue 3)"
+    unified_subtitle: "Una sola norma aire-aire abierta: cada equipo escucha a todos los demás"
+    target_caption: "Cada fabricante mantiene su aplicación y compite por el producto, no por el cierre"
+  database_layers:
+    title: "Arquitectura tierra-aire: más de 30 fuentes hoy, una base de datos abierta como objetivo"
+    description: "El panel superior muestra la fragmentación actual en tierra-aire: SafeSky integra más de 30 fuentes en su base propia mientras apps de navegación, vuelo libre, mapas OGN, drones y enlaces ascendentes operan en silos. El panel inferior muestra el objetivo: las seis familias de aplicaciones permanecen arriba sobre una única base de datos de tráfico abierta y común."
+    today_heading: "HOY · Bases fragmentadas y más de 30 conectores bilaterales"
+    target_heading: "OBJETIVO · Una base de datos abierta, aplicaciones especializadas"
+    layer_application: "Aplicación"
+    layer_application_sub: "cabina y web"
+    layer_application_kept: "específica"
+    layer_database: "Base de datos"
+    layer_database_sub: "= protocolo"
+    layer_database_unified: "base abierta"
+    layer_sources: "Fuentes"
+    layer_sources_sub: "30+ flujos"
+    apps:
+      safesky:
+        name: "SafeSky"
+        line1: "radar móvil"
+        line2: "alertas, HEMS"
+      efbs:
+        name: "Apps nav"
+        line1: "EasyVFR, ANP"
+        line2: "SkyDemon..."
+      free_flight:
+        name: "Vuelo libre"
+        line1: "XCTrack"
+        line2: "Gaggle, varios"
+      gliding:
+        name: "Mapas OGN"
+        line1: "radares vuelo"
+        line2: "clubes y SAR"
+      drones:
+        name: "Drones / Pro"
+        line1: "U-space"
+        line2: "policía, HEMS"
+      uplinks:
+        name: "Enlaces sol"
+        line1: "ATOM, skyPost"
+        line2: "FASST-CH"
+    hub_safesky: "Base SafeSky"
+    hub_safesky_sub: "une 30+ fuentes"
+    hub_free: "Bases marca"
+    hub_free_sub: "Syride, Flym."
+    hub_ogn_sub: "abierta (ODbL)"
+    hub_ussp_sub: "APIs privadas"
+    hub_local: "Relés locales"
+    hub_local_sub: "por red"
+    sources:
+      adsb:
+        name: "1090 MHz"
+        sub: "adsb.fi, MLAT"
+      sat_trackers:
+        name: "Trackers"
+        sub: "InReach, Spot"
+      free_dbs:
+        name: "Vuelo libre"
+        sub: "Syride, XCTrack"
+      ogn:
+        name: "OGN"
+        sub: "FLARM, ADS-L"
+      drone_apis:
+        name: "Drones / Pro"
+        sub: "Dronetag, API"
+      ground:
+        name: "Estaciones"
+        sub: "Avionix, ATOM"
+    today_caption: "Cada agregador rehace sus conectores o encierra el tráfico en su propia base"
+    transition: "Unificar la base de datos debajo"
+    unified_title: "Base de datos de tráfico en tiempo real abierta y común"
+    unified_subtitle: "Un identificador, una referencia de altitud, una regla privada · alimentar una vez, leer todos"
+    target_caption: "Estaciones, móviles y U-space alimentan una sola base. Cada app innova arriba."
   settings:
     aircraft_type: "Tipo de aeronave"
     callsign: "Indicativo"

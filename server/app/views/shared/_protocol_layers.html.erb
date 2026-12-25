@@ -1,0 +1,119 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<figure id="protocol-layers" class="diagram <%= compact ? "diagram--compact" : "diagram--layers" %>">
+  <svg viewBox="0 0 <%= compact ? "280 140" : "680 468" %>" role="img" aria-labelledby="protocol-layers-title protocol-layers-description">
+    <title id="protocol-layers-title"><%= t "protocol_layers.title" %></title>
+    <desc id="protocol-layers-description"><%= t "protocol_layers.description" %></desc>
+    <defs>
+      <marker id="protocol-layers-down" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+        <path class="diagram-head--step" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+      <marker id="protocol-layers-updown" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path class="diagram-head--transmit" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+      <marker id="protocol-layers-link" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="diagram-head--receive" d="M0,1 L10,5 L0,9 z"/>
+      </marker>
+    </defs>
+
+    <% if compact %>
+      <rect class="diagram-panel" x="4" y="6" width="122" height="128" rx="8"/>
+      <text class="diagram-label" x="65" y="23"><%= t "protocol_layers.compact_today" %></text>
+      <% [ 12, 40, 68, 96 ].each do |bx| %>
+        <rect class="diagram-app" x="<%= bx %>" y="34" width="22" height="32" rx="4"/>
+        <line class="diagram-receive" x1="<%= bx + 11 %>" y1="66" x2="<%= bx + 11 %>" y2="78"/>
+        <rect class="diagram-silo" x="<%= bx %>" y="78" width="22" height="24" rx="4"/>
+      <% end %>
+      <text class="diagram-cell-sub" x="65" y="121"><%= t "protocol_layers.compact_silos" %></text>
+
+      <line class="diagram-step-arrow" x1="131" y1="70" x2="147" y2="70" marker-end="url(#protocol-layers-down)"/>
+
+      <rect class="diagram-panel diagram-panel--target" x="154" y="6" width="122" height="128" rx="8"/>
+      <text class="diagram-label diagram-label--transmit" x="215" y="23"><%= t "protocol_layers.compact_target" %></text>
+      <% [ 162, 190, 218, 246 ].each do |bx| %>
+        <rect class="diagram-app" x="<%= bx %>" y="34" width="22" height="32" rx="4"/>
+        <line class="diagram-transmit" x1="<%= bx + 11 %>" y1="66" x2="<%= bx + 11 %>" y2="78"/>
+      <% end %>
+      <rect class="diagram-unified" x="162" y="78" width="106" height="28" rx="5"/>
+      <text class="diagram-cell-title" x="215" y="96">ADS-L</text>
+      <text class="diagram-cell-sub" x="215" y="121"><%= t "protocol_layers.compact_shared" %></text>
+    <% else %>
+      <%
+        cols = [
+          { key: :flarm,      name: "FLARM",       proto: "FLARM",       proto_sub_key: :proto_proprietary },
+          { key: :fanet,      name: "FANET",       proto: "FANET",       proto_sub_key: :proto_lora },
+          { key: :ogn,        name: "OGN Tracker", proto: "OGNTP",       proto_sub_key: :proto_ogn },
+          { key: :pilotaware, name: "PilotAware",  proto: "P3I / O",     proto_sub_key: :proto_pilotaware },
+          { key: :softrf,     name: "SoftRF",      proto: nil,           proto_sub_key: :proto_softrf_sub, proto_key: :proto_softrf },
+          { key: :skyblip,    name: "skyBlip",     proto: "ADS-L",       proto_sub_key: :proto_skyblip, accent: true }
+        ]
+        x0 = 114
+        col_w = 84
+        gap = 8
+      %>
+
+      <%# TODAY PANEL %>
+      <rect class="diagram-panel" x="4" y="4" width="672" height="202" rx="12"/>
+      <text class="diagram-label diagram-label--start" x="18" y="26"><%= t "protocol_layers.today_heading" %></text>
+
+      <text class="diagram-rail" x="18" y="64"><%= t "protocol_layers.layer_application" %></text>
+      <text class="diagram-rail-sub" x="18" y="78"><%= t "protocol_layers.layer_application_sub" %></text>
+
+      <text class="diagram-rail" x="18" y="148"><%= t "protocol_layers.layer_protocol" %></text>
+      <text class="diagram-rail-sub" x="18" y="162"><%= t "protocol_layers.layer_protocol_sub" %></text>
+
+      <% cols.each_with_index do |col, i| %>
+        <% x = x0 + i * (col_w + gap) %>
+        <% cx = x + col_w / 2 %>
+
+        <rect class="<%= col[:accent] ? "diagram-app diagram-app--accent" : "diagram-app" %>" x="<%= x %>" y="40" width="<%= col_w %>" height="52" rx="7"/>
+        <text class="diagram-cell-title" x="<%= cx %>" y="59"><%= col[:name] %></text>
+        <text class="diagram-cell-sub" x="<%= cx %>" y="73"><%= t "protocol_layers.apps.#{col[:key]}.line1" %></text>
+        <text class="diagram-cell-sub" x="<%= cx %>" y="85"><%= t "protocol_layers.apps.#{col[:key]}.line2" %></text>
+
+        <line class="diagram-receive" x1="<%= cx %>" y1="94" x2="<%= cx %>" y2="122" marker-start="url(#protocol-layers-link)" marker-end="url(#protocol-layers-link)"/>
+
+        <rect class="diagram-silo" x="<%= x %>" y="124" width="<%= col_w %>" height="48" rx="7"/>
+        <text class="diagram-cell-title" x="<%= cx %>" y="145"><%= col[:proto] || t("protocol_layers.#{col[:proto_key]}") %></text>
+        <text class="diagram-cell-sub" x="<%= cx %>" y="160"><%= t "protocol_layers.#{col[:proto_sub_key]}" %></text>
+
+        <% if i < cols.size - 1 %>
+          <% wx = x + col_w + gap / 2 %>
+          <line class="diagram-wall" x1="<%= wx %>" y1="126" x2="<%= wx %>" y2="170"/>
+        <% end %>
+      <% end %>
+      <text class="diagram-caption" x="340" y="194"><%= t "protocol_layers.today_caption" %></text>
+
+      <%# TRANSITION %>
+      <line class="diagram-step-arrow" x1="340" y1="210" x2="340" y2="238" marker-end="url(#protocol-layers-down)"/>
+      <text class="diagram-note diagram-note--start diagram-note--transmit" x="354" y="229"><%= t "protocol_layers.transition" %></text>
+
+      <%# TARGET PANEL %>
+      <rect class="diagram-panel diagram-panel--target" x="4" y="246" width="672" height="218" rx="12"/>
+      <text class="diagram-label diagram-label--start diagram-label--transmit" x="18" y="268"><%= t "protocol_layers.target_heading" %></text>
+
+      <text class="diagram-rail" x="18" y="306"><%= t "protocol_layers.layer_application" %></text>
+      <text class="diagram-rail-sub" x="18" y="320"><%= t "protocol_layers.layer_application_kept" %></text>
+
+      <text class="diagram-rail" x="18" y="394"><%= t "protocol_layers.layer_protocol" %></text>
+      <text class="diagram-rail-sub" x="18" y="408"><%= t "protocol_layers.layer_protocol_unified" %></text>
+
+      <% cols.each_with_index do |col, i| %>
+        <% x = x0 + i * (col_w + gap) %>
+        <% cx = x + col_w / 2 %>
+
+        <rect class="<%= col[:accent] ? "diagram-app diagram-app--accent" : "diagram-app" %>" x="<%= x %>" y="282" width="<%= col_w %>" height="52" rx="7"/>
+        <text class="diagram-cell-title" x="<%= cx %>" y="301"><%= col[:name] %></text>
+        <text class="diagram-cell-sub" x="<%= cx %>" y="315"><%= t "protocol_layers.apps.#{col[:key]}.line1" %></text>
+        <text class="diagram-cell-sub" x="<%= cx %>" y="327"><%= t "protocol_layers.apps.#{col[:key]}.line2" %></text>
+
+        <line class="diagram-transmit" x1="<%= cx %>" y1="337" x2="<%= cx %>" y2="365" marker-start="url(#protocol-layers-updown)" marker-end="url(#protocol-layers-updown)"/>
+      <% end %>
+
+      <rect class="diagram-unified" x="<%= x0 %>" y="368" width="<%= cols.size * col_w + (cols.size - 1) * gap %>" height="56" rx="9"/>
+      <text class="diagram-unified-title" x="386" y="392"><%= t "protocol_layers.unified_title" %></text>
+      <text class="diagram-caption" x="386" y="411"><%= t "protocol_layers.unified_subtitle" %></text>
+
+      <text class="diagram-caption diagram-caption--strong" x="340" y="448"><%= t "protocol_layers.target_caption" %></text>
+    <% end %>
+  </svg>
+</figure>

@@ -34,6 +34,7 @@
   .diagram-head--link { fill: var(--ink-muted); }
 
   .diagram--wide svg { inline-size: min(35rem, 100%); }
+  .diagram--layers svg { inline-size: min(44rem, 100%); }
   .diagram--compact svg { inline-size: 100%; }
   .guide-cards .diagram { margin-block-end: var(--space-m); }
 
@@ -86,4 +87,27 @@
   .diagram-dot--missed { fill: var(--card-bg); stroke: var(--blip-text); stroke-width: 1.5; }
   .diagram-dot-cross { stroke: var(--blip-text); stroke-width: 1.5; stroke-linecap: round; }
   .diagram .diagram-note--missed { fill: var(--blip-text); font-weight: 700; }
+
+  .diagram-silent { fill: var(--blip-soft); stroke: var(--blip-text); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .diagram-combined { fill: var(--sky-deep); }
+
+  .diagram-panel { fill: var(--sky-soft); stroke: var(--card-border); stroke-width: 1; }
+  .diagram-panel--target { fill: var(--blip-soft); stroke: var(--blip); stroke-width: 1; stroke-opacity: 0.35; }
+  .diagram-app { fill: var(--card-bg); stroke: var(--ink); stroke-width: 1.25; }
+  .diagram-app--accent { fill: var(--card-bg); stroke: var(--blip-text); stroke-width: 1.5; }
+  .diagram-silo { fill: var(--card-bg); stroke: var(--sky-deep); stroke-width: 1.25; stroke-dasharray: 3 2; }
+  .diagram-silo--hub { fill: var(--card-bg); stroke: var(--ink); stroke-width: 1.5; }
+  .diagram-unified { fill: var(--card-bg); stroke: var(--blip); stroke-width: 2; }
+  .diagram-feed { fill: var(--card-bg); stroke: var(--sky); stroke-width: 1; }
+  .diagram .diagram-rail { font-size: var(--text-xs); font-weight: 700; fill: var(--ink); text-anchor: start; }
+  .diagram .diagram-rail-sub { font-size: 10px; fill: var(--ink-muted); text-anchor: start; }
+  .diagram .diagram-cell-title { font-size: 10.5px; font-weight: 700; fill: var(--ink); }
+  .diagram .diagram-cell-sub { font-size: 9.5px; fill: var(--ink-soft); }
+  .diagram .diagram-unified-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; fill: var(--blip-text); }
+  .diagram .diagram-caption { font-size: 11px; fill: var(--ink-soft); }
+  .diagram .diagram-caption--strong { font-weight: 700; fill: var(--ink); }
+  .diagram-wall { stroke: var(--sky); stroke-width: 1; stroke-dasharray: 2 2; }
+  .diagram-wall-x { stroke: var(--blip-text); stroke-width: 1.25; stroke-linecap: round; }
+  .diagram-step-arrow { stroke: var(--blip); stroke-width: 2.5; stroke-linecap: round; }
+  .diagram-head--step { fill: var(--blip); }
 }
