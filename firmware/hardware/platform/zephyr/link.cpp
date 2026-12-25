@@ -227,6 +227,13 @@ bool Link::central_of(const events::Peer& peer, events::BluetoothAddress& out) c
     return live;
 }
 
+bool Link::is_wired(const events::Peer& peer) const {
+    k_spinlock_key_t key = k_spin_lock(&g_lock);
+    const bool wired = g_sessions.is_wired(peer);
+    k_spin_unlock(&g_lock, key);
+    return wired;
+}
+
 int Link::phones() const {
     k_spinlock_key_t key = k_spin_lock(&g_lock);
     const int phones = g_sessions.phones();

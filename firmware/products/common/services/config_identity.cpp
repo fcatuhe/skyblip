@@ -76,7 +76,7 @@ void ConfigService::register_unit(const cbor::Reader& frame) {
         return;
     }
     identity_->hold_server_nonce(server_nonce);
-    if (trusted_browser()) {
+    if (trusted_browser() || channel_.is_wired(channel_.claim().peer())) {
         send_registration();
         return;
     }

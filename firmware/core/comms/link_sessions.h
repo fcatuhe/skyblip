@@ -17,7 +17,7 @@ class LinkSessions {
 
     bool connected(uint16_t session_id, uint16_t payload_bytes,
                    const events::BluetoothAddress& central = {}) {
-        if (wired_.used && session_id == wired_.session_id) {
+        if (session_id == kUsbSessionId) {
             refused_++;
             return false;
         }
@@ -31,13 +31,13 @@ class LinkSessions {
         return true;
     }
 
-    bool connected_wired(uint16_t payload_bytes) {
-        if (find_ble(kUsbSessionId) != nullptr) {
-            refused_++;
-            return false;
-        }
+    void connected_wired(uint16_t payload_bytes) {
         open_slot(wired_, kUsbSessionId, payload_bytes, {});
-        return true;
+    }
+
+    bool is_wired(const events::Peer& peer) const {
+        return wired_.used && wired_.session_id == peer.session_id &&
+               wired_.connection == peer.connection;
     }
 
     Status reserve_peer(bool reserved) {

@@ -100,6 +100,16 @@ TEST_CASE("browser register: trust skips the press, never the nonce or the serve
           config_refusal("small_mtu"));
 }
 
+TEST_CASE("browser register: a register the cable let through does not trust the browser") {
+    Bench bench;
+    bench.rig.platform.link().raise_wired_link();
+    REQUIRE(bench.prove(false).find("\"untrusted\"") != std::string::npos);
+    bench.challenge();
+    CHECK(bench.register_with(bench.vectors.text("register_signature"))
+              .rfind("{\"command\":\"registration\"", 0) == 0);
+    CHECK(bench.config().trusted_browsers().count() == 0);
+}
+
 TEST_CASE("browser register: the press that allows an untrusted browser's register trusts it" *
           doctest::test_suite("main")) {
     Bench bench;
