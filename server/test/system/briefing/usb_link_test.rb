@@ -136,6 +136,7 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       assert_current_path "/briefing/devices/go-00012a"
       assert_selector ".unit-facts", text: "Connected · USB"
       assert_selector ".aircraft-row", text: "F-JXYZ"
+      assert_selector ".unit-row", text: "0.1.0+1765 is out"
     end
   end
 
