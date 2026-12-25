@@ -3,33 +3,12 @@
 
 #include <cstdint>
 
+#include "boards/lilygo/t_beam_supreme/pins.h"
 #include "core/identity/variant.h"
 #include "core/power/pack.h"
 #include "core/power/station_charge.h"
 
 namespace skyblip::boards::t_beam_supreme {
-
-constexpr int kRadioSelect = 10;
-constexpr int kRadioMosi = 11;
-constexpr int kRadioClock = 12;
-constexpr int kRadioMiso = 13;
-constexpr int kRadioReset = 5;
-constexpr int kRadioBusy = 4;
-constexpr int kRadioDio1 = 1;
-
-constexpr int kGnssRx = 9;
-constexpr int kGnssTx = 8;
-constexpr int kGnssPps = 6;
-constexpr int kGnssWake = 7;
-
-constexpr int kPowerSda = 42;
-constexpr int kPowerScl = 41;
-constexpr int kPowerIrq = 40;
-
-constexpr int kSensorSda = 17;
-constexpr int kSensorScl = 18;
-
-constexpr int kButton = 0;
 
 // TODO: fc 25dec26 a generic NMC 18650 curve, until a station's own cell runs to cutoff
 inline constexpr power::CurvePoint kDischargeCurve[] = {

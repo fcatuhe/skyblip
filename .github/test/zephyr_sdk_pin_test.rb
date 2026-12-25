@@ -30,7 +30,8 @@ class ZephyrSdkPinTest < Minitest::Test
     expected = ARCHES.flat_map do |arch|
       [
         "zephyr-sdk-#{version}_linux-#{arch}_minimal.tar.xz",
-        "toolchain_gnu_linux-#{arch}_arm-zephyr-eabi.tar.xz"
+        "toolchain_gnu_linux-#{arch}_arm-zephyr-eabi.tar.xz",
+        "toolchain_gnu_linux-#{arch}_xtensa-espressif_esp32s3_zephyr-elf.tar.xz"
       ]
     end
     assert_equal expected.sort, names.sort

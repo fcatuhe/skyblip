@@ -1,0 +1,3 @@
+config BOARD_T_BEAM_SUPREME
+	select SOC_ESP32S3
+	select SOC_ESP32S3_PROCPU

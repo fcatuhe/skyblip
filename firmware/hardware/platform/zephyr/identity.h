@@ -16,7 +16,7 @@ namespace skyblip::platform::zephyr {
 
 class Identity : public ports::Identity {
    public:
-    explicit Identity(Random& random) : uicr_(random) {}
+    explicit Identity(Random& random) : key_memory_(random) {}
 
     Status begin();
 
@@ -28,9 +28,9 @@ class Identity : public ports::Identity {
     Status write_unlock_code(const identity::UnlockCode& code) override;
 
    private:
-    class Uicr : public identity::KeySlots::Memory {
+    class KeyMemory : public identity::KeySlots::Memory {
        public:
-        explicit Uicr(Random& random) : random_(random) {}
+        explicit KeyMemory(Random& random) : random_(random) {}
         bool read(identity::KeySlots::Words& out) const override;
         void write(int word, uint32_t value) override;
         bool draw(identity::KeySlots::Material& out) override;
@@ -39,7 +39,7 @@ class Identity : public ports::Identity {
         Random& random_;
     };
 
-    Uicr uicr_;
+    KeyMemory key_memory_;
     const struct flash_area* unlock_page_{nullptr};
     identity::DeviceId device_id_{};
     uint16_t bluetooth_tag_{0};

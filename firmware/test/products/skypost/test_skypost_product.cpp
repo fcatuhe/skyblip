@@ -159,6 +159,38 @@ TEST_CASE("skypost: the power each board is asked for follows its ceiling and it
     CHECK(heltec.snapshot().relay.erp_centi_dbm == 2650);
 }
 
+TEST_CASE("skypost uplink: the chip is keyed at the power the antenna settings allow" *
+          doctest::test_suite("main")) {
+    TBeamRig rig;
+    rig.bring_up();
+    rig.glider_second();
+    REQUIRE(rig.on_air.size() == 1);
+    CHECK(int(rig.chip.tx_power_dbm) == 22);
+
+    TBeamRig high_gain;
+    high_gain.settings.antenna_gain_centi_dbd = 900;
+    high_gain.bring_up();
+    high_gain.glider_second();
+    REQUIRE(high_gain.on_air.size() == 1);
+    CHECK(int(high_gain.chip.tx_power_dbm) == 18);
+}
+
+TEST_CASE("skypost uplink: the station defers above the O band threshold of its own antenna" *
+          doctest::test_suite("main")) {
+    CHECK(platform::band_o_cca_threshold_centi_dbm(200, 50) == -8452);
+    TBeamRig clear;
+    clear.bring_up();
+    clear.chip.rssi_dbm = -85;
+    clear.glider_second();
+    CHECK(clear.on_air.size() == 1);
+    TBeamRig busy;
+    busy.bring_up();
+    busy.chip.rssi_dbm = -84;
+    busy.glider_second();
+    CHECK(busy.on_air.empty());
+    CHECK(busy.snapshot().relay.deferrals > 0);
+}
+
 TEST_CASE("skypost uplink: every burst starts and ends inside 210 to 435 ms" *
           doctest::test_suite("main")) {
     TBeamRig rig;

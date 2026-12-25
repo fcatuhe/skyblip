@@ -1,0 +1,187 @@
+/dts-v1/;
+
+#include <espressif/esp32s3/esp32s3.dtsi>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/i2c/i2c.h>
+#include "t_beam_supreme-pinctrl.dtsi"
+
+/ {
+	model = "LilyGO T-Beam Supreme";
+	compatible = "lilygo,t-beam-supreme", "espressif,esp32s3";
+
+	chosen {
+		zephyr,sram = &sram1;
+		zephyr,flash = &flash0;
+		zephyr,code-partition = &slot0_partition;
+		zephyr,bt-hci = &esp32_bt_hci;
+	};
+
+	aliases {
+		sensor-i2c = &i2c0;
+		pmu-i2c = &i2c1;
+		radio-spi = &spi2;
+		gnss-uart = &uart1;
+		gnss-pps = &gnss_pps_gpio;
+		gnss-wake = &gnss_wake_gpio;
+		radio-reset = &radio_reset_gpio;
+		button = &button_gpio;
+		watchdog0 = &wdt0;
+	};
+
+	board_gpios {
+		compatible = "gpio-keys";
+
+		button_gpio: button {
+			gpios = <&gpio0 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "button";
+		};
+
+		gnss_pps_gpio: gnss_pps {
+			gpios = <&gpio0 6 GPIO_ACTIVE_HIGH>;
+			label = "gnss-pps";
+		};
+	};
+
+	board_part_gpios {
+		compatible = "gpio-keys";
+		status = "disabled";
+
+		gnss_wake_gpio: gnss_wake {
+			gpios = <&gpio0 7 GPIO_ACTIVE_HIGH>;
+			label = "gnss-wake";
+		};
+
+		radio_reset_gpio: radio_reset {
+			gpios = <&gpio0 5 GPIO_ACTIVE_LOW>;
+			label = "radio-reset";
+		};
+
+		radio_busy_gpio: radio_busy {
+			gpios = <&gpio0 4 GPIO_ACTIVE_HIGH>;
+			label = "radio-busy";
+		};
+
+		radio_dio1_gpio: radio_dio1 {
+			gpios = <&gpio0 1 GPIO_ACTIVE_HIGH>;
+			label = "radio-dio1";
+		};
+
+		pmu_irq_gpio: pmu_irq {
+			gpios = <&gpio1 8 GPIO_ACTIVE_LOW>;
+			label = "pmu-irq";
+		};
+	};
+};
+
+&flash0 {
+	reg = <0x0 DT_SIZE_M(8)>;
+	ranges = <0x0 0x0 DT_SIZE_M(8)>;
+
+	partitions {
+		ranges;
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x0 DT_SIZE_K(128)>;
+		};
+
+		slot0_partition: partition@20000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x20000 DT_SIZE_K(3072)>;
+		};
+
+		slot1_partition: partition@320000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0x320000 DT_SIZE_K(3072)>;
+		};
+
+		storage_partition: partition@620000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x620000 DT_SIZE_K(64)>;
+		};
+
+		identity_partition: partition@630000 {
+			compatible = "zephyr,mapped-partition";
+			label = "identity";
+			reg = <0x630000 DT_SIZE_K(4)>;
+		};
+
+		unit_key_partition: partition@631000 {
+			compatible = "zephyr,mapped-partition";
+			label = "unit-key";
+			reg = <0x631000 DT_SIZE_K(4)>;
+		};
+	};
+};
+
+&psram0 {
+	size = <DT_SIZE_M(8)>;
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+&gpio1 {
+	status = "okay";
+};
+
+&i2c0 {
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_FAST>;
+	pinctrl-0 = <&i2c0_default>;
+	pinctrl-names = "default";
+};
+
+&i2c1 {
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_FAST>;
+	pinctrl-0 = <&i2c1_default>;
+	pinctrl-names = "default";
+};
+
+&spi2 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+	pinctrl-0 = <&spim2_default>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpio0 10 GPIO_ACTIVE_LOW>;
+};
+
+&uart1 {
+	status = "okay";
+	current-speed = <9600>;
+	pinctrl-0 = <&uart1_default>;
+	pinctrl-names = "default";
+};
+
+zephyr_udc0: &usb_otg {
+	status = "okay";
+
+	cdc_acm_uart0: cdc_acm_uart0 {
+		compatible = "zephyr,cdc-acm-uart";
+	};
+};
+
+&trng0 {
+	status = "okay";
+};
+
+&wdt0 {
+	status = "okay";
+};
+
+&esp32_bt_hci {
+	status = "okay";
+};
+
+&wifi {
+	status = "okay";
+};

@@ -117,6 +117,10 @@ class Rf : public ports::Rf {
 
     uint32_t armed_count() const { return armed_count_; }
 
+    void use_antenna(int32_t gain_centi_dbd, int32_t feed_loss_centi_db) {
+        band_o_cca_centi_dbm_ = band_o_cca_threshold_centi_dbm(gain_centi_dbd, feed_loss_centi_db);
+    }
+
    private:
     static bool same_dwell(const ports::RfPlan& one, const ports::RfPlan& other) {
         return one.mode == other.mode && one.frequency_hz == other.frequency_hz &&
@@ -163,8 +167,9 @@ class Rf : public ports::Rf {
     }
 
     bool listen(const ports::RfBurst& burst) {
-        assessment_ =
-            assess(radio_.mode() == parts::RadioMode::Rx, [this] { return read_level(); }, clock_);
+        assessment_ = assess(
+            radio_.mode() == parts::RadioMode::Rx, [this] { return read_level(); }, clock_,
+            band_ == model::Band::O ? band_o_cca_centi_dbm_ : kCcaThresholdCentiDbm);
         assessed_ = assessment_.clear;
         if (assessed_) return true;
         out_.push(busy_report(burst, assessment_, band_, frequency_hz_, clock_.microseconds()));
@@ -254,6 +259,8 @@ class Rf : public ports::Rf {
 
     bool transmit(const ports::RfBurst& burst) {
         if (radio_.stage_tx(burst.chips, burst.bytes) != Status::Ok ||
+            radio_.set_conducted_power(flying_plan_.tx_conducted_dbm.value_or(
+                parts::sx1262::kConductedDbm)) != Status::Ok ||
             radio_.wait_ready() != Status::Ok)
             return false;
         staged_at_us_ = clock_.microseconds();
@@ -370,6 +377,8 @@ class Rf : public ports::Rf {
     bool assessed_{false};
     Assessment assessment_{};
     uint8_t done_{0};
+    int32_t band_o_cca_centi_dbm_{band_o_cca_threshold_centi_dbm(
+        parts::sx1262::kAntennaGainCentiDbd, parts::sx1262::kFeedLossCentiDb)};
 };
 
 }

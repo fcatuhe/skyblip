@@ -2,11 +2,15 @@
 
 #include "hardware/platform/zephyr/identity.h"
 
-#include <hal/nrf_nvmc.h>
 #include <zephyr/drivers/hwinfo.h>
 #include <zephyr/irq.h>
 
+#if !defined(CONFIG_SOC_FAMILY_ESPRESSIF_ESP32)
+#include <hal/nrf_nvmc.h>
+#endif
+
 #include "hardware/platform/zephyr/bluetooth_tag.h"
+#include "hardware/platform/zephyr/device_id.h"
 
 namespace skyblip::platform::zephyr {
 
@@ -19,24 +23,42 @@ const crypto::Ed25519::PublicKey kTrustedServerKey = {
 }
 
 Status Identity::begin() {
-    uint8_t hardware_id[identity::kDeviceIdBytes] = {0};
+    uint8_t hardware_id[kHardwareIdBytes] = {0};
     if (hwinfo_get_device_id(hardware_id, sizeof(hardware_id)) !=
         static_cast<ssize_t>(sizeof(hardware_id)))
         return Status::Down;
-    for (size_t i = 0; i < sizeof(hardware_id); i++) device_id_[i] = hardware_id[i];
+    constexpr size_t kPaddingBytes = identity::kDeviceIdBytes - kHardwareIdBytes;
+    for (size_t i = 0; i < sizeof(hardware_id); i++) device_id_[kPaddingBytes + i] = hardware_id[i];
     device_id_read_ = true;
     bluetooth_tag_ = zephyr::bluetooth_tag();
     if (flash_area_open(PARTITION_ID(identity_partition), &unlock_page_) != 0)
         unlock_page_ = nullptr;
-    return identity::KeySlots::provision(uicr_, device_id_) ? Status::Ok : Status::Down;
+    return identity::KeySlots::provision(key_memory_, device_id_) ? Status::Ok : Status::Down;
 }
 
-bool Identity::Uicr::read(identity::KeySlots::Words& out) const {
+#if defined(CONFIG_SOC_FAMILY_ESPRESSIF_ESP32)
+bool Identity::KeyMemory::read(identity::KeySlots::Words& out) const {
+    const struct flash_area* area = nullptr;
+    if (flash_area_open(PARTITION_ID(unit_key_partition), &area) != 0) return false;
+    const bool read = flash_area_read(area, 0, out.data(), sizeof(out)) == 0;
+    flash_area_close(area);
+    return read;
+}
+
+void Identity::KeyMemory::write(int word, uint32_t value) {
+    const struct flash_area* area = nullptr;
+    if (flash_area_open(PARTITION_ID(unit_key_partition), &area) != 0) return;
+    (void)flash_area_write(area, static_cast<off_t>(word) * static_cast<off_t>(sizeof(value)),
+                           &value, sizeof(value));
+    flash_area_close(area);
+}
+#else
+bool Identity::KeyMemory::read(identity::KeySlots::Words& out) const {
     for (int i = 0; i < identity::KeySlots::kWords; i++) out[i] = NRF_UICR->CUSTOMER[i];
     return true;
 }
 
-void Identity::Uicr::write(int word, uint32_t value) {
+void Identity::KeyMemory::write(int word, uint32_t value) {
     const unsigned int key = irq_lock();
     while (!nrf_nvmc_ready_check(NRF_NVMC)) {
     }
@@ -48,14 +70,16 @@ void Identity::Uicr::write(int word, uint32_t value) {
     nrf_nvmc_mode_set(NRF_NVMC, NRF_NVMC_MODE_READONLY);
     irq_unlock(key);
 }
+#endif
 
-bool Identity::Uicr::draw(identity::KeySlots::Material& out) {
+bool Identity::KeyMemory::draw(identity::KeySlots::Material& out) {
     return random_.draw(ByteSpan(out.data(), out.size()));
 }
 
 bool Identity::seed(crypto::Ed25519::Seed& out) const {
     if (!device_id_read_) return false;
-    const std::optional<crypto::Ed25519::Seed> seed = identity::KeySlots::seed(uicr_, device_id_);
+    const std::optional<crypto::Ed25519::Seed> seed =
+        identity::KeySlots::seed(key_memory_, device_id_);
     if (!seed) return false;
     out = *seed;
     return true;

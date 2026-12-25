@@ -39,6 +39,41 @@ CONFIG_SRAM_BASE_ADDRESS=0x20000000
 CONFIG_SRAM_SIZE=256
 """
 
+SKYPOST_CONFIG = """CONFIG_BOARD="t_beam_supreme"
+CONFIG_SOC_FAMILY_ESPRESSIF_ESP32=y
+CONFIG_SOC_SERIES_ESP32S3=y
+CONFIG_SRAM_BASE_ADDRESS=0x3fc88000
+CONFIG_SRAM_SIZE=416
+CONFIG_ROM_END_OFFSET=0x4096
+CONFIG_MCUBOOT_UPDATE_FOOTER_SIZE=0x4000
+CONFIG_MCUBOOT_BOOTLOADER_MODE_SWAP_USING_MOVE=y
+"""
+SKYPOST_DEVICETREE = """
+slot0_partition: partition@20000 {
+	compatible = "zephyr,mapped-partition"; /* in t_beam_supreme_procpu.dts:92 */
+	label = "image-0";
+	reg = < 0x20000 0x300000 >;             /* in t_beam_supreme_procpu.dts:94 */
+};
+slot1_partition: partition@320000 {
+	reg = < 0x320000 0x300000 >;
+};
+"""
+SKYPOST_FLASH_BUDGET = 0x300000 - 0x4096
+SKYPOST_SWAP_BUDGET = 0x300000 - 0x4000
+SKYPOST_DRAM = 380672
+
+
+def skypost_elf(image_bytes, dram_bytes):
+    return image([(0x0, 0x0, 0x20, 0x20),
+                  (0x50000000, 0x80, 0x24, 0x24),
+                  (0x40374000, 0xA4, 0x151FC, 0x151FC),
+                  (0x3FC99210, 0x152A0, 0x54AC, 0x54AC),
+                  (0x1B114, 0x1B114, 0, 0x4EEC),
+                  (0x3FC88000 + dram_bytes - 0x1000, 0x1B114, 0, 0x1000),
+                  (0x42000000, 0x20000, 0xC84C0, 0xC84C0),
+                  (0x3C0F0000, 0xF0000, image_bytes - 0xF0000, image_bytes - 0xF0000),
+                  (0x3C000000, 0x3C000000, 0, 0x1713E0)])
+
 
 def elf(flash_start, flash_bytes, ram_bytes):
     data_bytes = 0x100
@@ -127,12 +162,53 @@ class SizeCheck(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("OK: within the flash and RAM budgets", output)
 
+    def test_a_skypost_within_its_slot_and_its_dram_passes(self):
+        lines, found = size_check.esp32s3_report(skypost_elf(1084148, 375608), SKYPOST_CONFIG, SKYPOST_DEVICETREE, 1084347)
+        self.assertEqual(found, [])
+        self.assertEqual(lines[0], "flash: 1084148 B used / 3129194 B budget (34.6%), the slot less MCUboot's footer")
+        self.assertEqual(lines[1], "DRAM: 375608 B static, stacks and heap included / 380672 B (98.7%)")
+        self.assertIn("swap: 1084347 B signed / 3129344 B budget", lines[2])
 
-def run(elf_bytes, config_text):
+    def test_a_skypost_is_held_to_its_slot_its_dram_and_the_swap(self):
+        def found(image_bytes, dram_bytes, signed_bytes):
+            return size_check.esp32s3_report(skypost_elf(image_bytes, dram_bytes), SKYPOST_CONFIG,
+                                             SKYPOST_DEVICETREE, signed_bytes)[1]
+        self.assertEqual(found(SKYPOST_FLASH_BUDGET, SKYPOST_DRAM, SKYPOST_SWAP_BUDGET), [])
+        self.assertEqual(found(SKYPOST_FLASH_BUDGET + 1, SKYPOST_DRAM, SKYPOST_SWAP_BUDGET),
+                         ["over the flash budget by 1 B"])
+        self.assertEqual(found(SKYPOST_FLASH_BUDGET, SKYPOST_DRAM + 1, SKYPOST_SWAP_BUDGET),
+                         ["over the DRAM budget by 1 B"])
+        self.assertEqual(found(SKYPOST_FLASH_BUDGET, SKYPOST_DRAM, SKYPOST_SWAP_BUDGET + 1),
+                         ["over the swap budget by 1 B: MCUboot would refuse to swap it"])
+
+    def test_a_skypost_that_cannot_be_measured_fails(self):
+        small = skypost_elf(1084148, 4096)
+        self.assertEqual(size_check.esp32s3_report(small, SKYPOST_CONFIG, "", 4096)[1],
+                         ["the devicetree has 0 slot0_partition, not 1"])
+        self.assertEqual(size_check.esp32s3_report(small, SKYPOST_CONFIG, SKYPOST_DEVICETREE)[1],
+                         ["no zephyr.signed.bin beside the ELF to hold to the swap limit"])
+        other_swap = SKYPOST_CONFIG.replace("SWAP_USING_MOVE", "SWAP_SCRATCH")
+        self.assertEqual(size_check.esp32s3_report(small, other_swap, SKYPOST_DEVICETREE, 4096)[1],
+                         ["not a swap-using-move build with an update footer: no swap limit to hold it to"])
+        stray = image([(0x20000000, 0x100, 4096, 4096)])
+        self.assertEqual(size_check.esp32s3_report(stray, SKYPOST_CONFIG, SKYPOST_DEVICETREE, 4096)[1],
+                         ["a segment at 0x20000000 is outside every ESP32-S3 memory"])
+
+    def test_a_skypost_build_is_recognized_by_its_config(self):
+        code, output = run(skypost_elf(1084148, 375608), SKYPOST_CONFIG, SKYPOST_DEVICETREE, 1084347)
+        self.assertEqual(code, 0, output)
+        self.assertIn("DRAM: 375608 B", output)
+
+
+def run(elf_bytes, config_text, devicetree=None, signed_bytes=None):
     with tempfile.TemporaryDirectory() as build:
         path = pathlib.Path(build) / "zephyr.elf"
         path.write_bytes(elf_bytes)
         (pathlib.Path(build) / ".config").write_text(config_text)
+        if devicetree is not None:
+            (pathlib.Path(build) / "zephyr.dts").write_text(devicetree)
+        if signed_bytes is not None:
+            (pathlib.Path(build) / "zephyr.signed.bin").write_bytes(bytes(signed_bytes))
         done = subprocess.run([sys.executable, size_check.__file__, str(path)],
                               capture_output=True, text=True)
     return done.returncode, done.stdout + done.stderr

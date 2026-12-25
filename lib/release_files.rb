@@ -4,7 +4,8 @@ require_relative "radio_protocols"
 require_relative "release_notice"
 
 class ReleaseFiles
-  IMAGE_ENDINGS = %w[.uf2 .signed.bin].freeze
+  UPDATE_ENDING = ".signed.bin".freeze
+  INSTALLER_ENDINGS = %w[.uf2 .factory.bin].freeze
   HUB_IMAGE_ENDING = ".full.signed.bin".freeze
   BUILD_ENDINGS = %w[.version .signed.confirmed.bin].freeze
   SIMULATOR_FILES = %w[skyblip-simulator.js skyblip-simulator.wasm skyblip-simulator-embed.js skyblip-simulator-scenarios.json].freeze
@@ -25,12 +26,14 @@ class ReleaseFiles
     refuse_missing_and_unexpected_files
   end
 
-  def hub_image?(slug) = File.exist?(File.join(@images, "#{slug}#{HUB_IMAGE_ENDING}"))
+  def hub_image?(slug) = image?(slug, HUB_IMAGE_ENDING)
+
+  def installer_ending(slug) = INSTALLER_ENDINGS.find { |ending| image?(slug, ending) } || INSTALLER_ENDINGS.first
 
   def stage(into:, name:, simulator:, source:, protocols: false)
     FileUtils.mkdir_p(into)
     slugs.each do |slug|
-      endings = IMAGE_ENDINGS + (hub_image?(slug) ? [ HUB_IMAGE_ENDING ] : [])
+      endings = image_endings(slug) + (hub_image?(slug) ? [ HUB_IMAGE_ENDING ] : [])
       endings.each { |ending| FileUtils.cp(File.join(@images, "#{slug}#{ending}"), File.join(into, "#{slug}-#{name}#{ending}")) }
     end
     FileUtils.cp(SIMULATOR_FILES.map { |file| File.join(simulator, file) }, into)
@@ -43,6 +46,9 @@ class ReleaseFiles
   end
 
   private
+    def image?(slug, ending) = File.exist?(File.join(@images, "#{slug}#{ending}"))
+    def image_endings(slug) = [ installer_ending(slug), UPDATE_ENDING ]
+
     def refuse_other_products(products)
       asked = products.map { |product| product.tr("_", "-") }.sort
       raise ArgumentError, "The images are of #{slugs.join(", ")}, where the products ask for #{asked.join(", ")}" unless slugs == asked
@@ -50,12 +56,14 @@ class ReleaseFiles
 
     def refuse_missing_and_unexpected_files
       present = Dir.children(@images)
-      missing = slugs.product(IMAGE_ENDINGS).map(&:join) - present
+      missing = slugs.flat_map { |slug| files_of(slug, image_endings(slug)) } - present
       raise ArgumentError, "Missing from #{@images}: #{missing.join(", ")}" if missing.any?
 
-      unexpected = present - slugs.product(IMAGE_ENDINGS + [ HUB_IMAGE_ENDING ] + BUILD_ENDINGS).map(&:join)
+      unexpected = present - slugs.flat_map { |slug| files_of(slug, image_endings(slug) + [ HUB_IMAGE_ENDING ] + BUILD_ENDINGS) }
       raise ArgumentError, "Unexpected files in #{@images}: #{unexpected.sort.join(", ")}" if unexpected.any?
     end
+
+    def files_of(slug, endings) = endings.map { |ending| "#{slug}#{ending}" }
 
     def checksums(directory)
       Dir.children(directory).sort.map { |file| "#{Digest::SHA256.file(File.join(directory, file)).hexdigest}  #{file}\n" }.join

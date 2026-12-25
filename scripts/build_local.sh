@@ -41,6 +41,8 @@ install_west() {
   "$python" -m pip install --quiet --upgrade pip west
 }
 
+wants_espressif() { grep -qs -- '- hal_espressif$' "$workspace/firmware/west.yml"; }
+
 update_workspace() {
   [ -d "$workspace/.west" ] || "$west" init -l "$workspace/firmware"
   local stamp=$workspace/.west/skyblip-manifest.sha256 manifest
@@ -50,37 +52,51 @@ update_workspace() {
   fi
   echo "== west update (long on a first run: it clones Zephyr and its modules)"
   (cd "$workspace" && "$west" update --narrow --fetch-opt=--depth=1)
-  "$python" -m pip install --quiet \
-    -r "$workspace/zephyr/scripts/requirements-base.txt" \
-    -r "$workspace/bootloader/mcuboot/scripts/requirements.txt"
+  local requirements=(-r "$workspace/zephyr/scripts/requirements-base.txt"
+                      -r "$workspace/bootloader/mcuboot/scripts/requirements.txt")
+  if wants_espressif; then
+    requirements+=(-r "$workspace/modules/hal/espressif/zephyr/requirements.txt")
+  fi
+  "$python" -m pip install --quiet "${requirements[@]}"
+  if wants_espressif; then (cd "$workspace" && "$west" blobs fetch hal_espressif); fi
   echo "$manifest" > "$stamp"
 }
 
 install_sdk() {
-  local version sdk_dir host release downloads minimal toolchain file pins
+  local version sdk_dir host release downloads minimal toolchain archive pins
+  local toolchains=(arm-zephyr-eabi) missing=() archives=()
   version=$(cat "$workspace/zephyr/SDK_VERSION")
   sdk_dir=$sdk_base/zephyr-sdk-$version
-  [ -x "$sdk_dir/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc" ] && return
+  if wants_espressif; then toolchains+=(xtensa-espressif_esp32s3_zephyr-elf); fi
+  for toolchain in "${toolchains[@]}"; do
+    [ -x "$sdk_dir/gnu/$toolchain/bin/$toolchain-gcc" ] || missing+=("$toolchain")
+  done
+  if [ ${#missing[@]} -eq 0 ]; then return; fi
 
-  echo "== installing the Zephyr SDK $version (arm-zephyr-eabi) into $sdk_base"
+  echo "== installing the Zephyr SDK $version (${missing[*]}) into $sdk_base"
   host=linux-$(uname -m)
   release=https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$version
   minimal=zephyr-sdk-${version}_${host}_minimal.tar.xz
-  toolchain=toolchain_gnu_${host}_arm-zephyr-eabi.tar.xz
   pins=$workspace/firmware/zephyr-sdk.sha256
   downloads=$workspace/.sdk-downloads
+  [ -d "$sdk_dir" ] || archives+=("$minimal")
+  for toolchain in "${missing[@]}"; do archives+=("toolchain_gnu_${host}_$toolchain.tar.xz"); done
   rm -rf "$downloads" && mkdir -p "$downloads" "$sdk_base"
-  awk -v a="$minimal" -v b="$toolchain" '$2 == a || $2 == b' "$pins" > "$downloads/expected.sum"
-  [ "$(wc -l < "$downloads/expected.sum")" = 2 ] \
-    || { echo "FAIL: $pins does not pin $minimal and $toolchain (update it for SDK $version)"; exit 1; }
-  for file in "$minimal" "$toolchain"; do
-    curl -fL --progress-bar -o "$downloads/$file" "$release/$file"
+  for archive in "${archives[@]}"; do
+    awk -v name="$archive" '$2 == name' "$pins" >> "$downloads/expected.sum"
+  done
+  [ "$(wc -l < "$downloads/expected.sum")" = ${#archives[@]} ] \
+    || { echo "FAIL: $pins does not pin ${archives[*]} (update it for SDK $version)"; exit 1; }
+  for archive in "${archives[@]}"; do
+    curl -fL --progress-bar -o "$downloads/$archive" "$release/$archive"
   done
   (cd "$downloads" && sha256sum -c expected.sum)
 
   [ -d "$sdk_dir" ] || tar -xf "$downloads/$minimal" -C "$sdk_base"
   mkdir -p "$sdk_dir/gnu"
-  tar -xf "$downloads/$toolchain" -C "$sdk_dir/gnu"
+  for toolchain in "${missing[@]}"; do
+    tar -xf "$downloads/toolchain_gnu_${host}_$toolchain.tar.xz" -C "$sdk_dir/gnu"
+  done
   cmake -P "$sdk_dir/cmake/zephyr_sdk_export.cmake"
   rm -rf "$downloads"
 }
@@ -104,7 +120,7 @@ create_signing_key
 mkdir -p "$repo/builds"
 for product in "${products[@]}"; do
   slug=${product//_/-}
-  SKYBLIP_TREE=$workspace PYTHON=$python WEST=$west \
+  PATH=$workspace/.venv/bin:$PATH SKYBLIP_TREE=$workspace PYTHON=$python WEST=$west \
     "$repo/scripts/build_image.sh" "$product" "$key" "${SKYBLIP_PUBLIC_KEY:-}"
   cp "$workspace/firmware/build/out/$slug".* "$repo/builds/"
 done
@@ -112,5 +128,7 @@ done
 echo
 for product in "${products[@]}"; do
   slug=${product//_/-}
-  echo "builds/$slug.uf2  <-  $(cut -d' ' -f2- "$repo/builds/$slug.version")"
+  installer=$slug.uf2
+  if [ -f "$workspace/firmware/build/image/$product/$slug.factory.bin" ]; then installer=$slug.factory.bin; fi
+  echo "builds/$installer  <-  $(cut -d' ' -f2- "$repo/builds/$slug.version")"
 done

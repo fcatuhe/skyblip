@@ -29,8 +29,8 @@ namespace skyblip {
 inline constexpr uint16_t kStationSerial = 0x0012;
 inline constexpr const char* kStationSsid = "Clubhouse";
 inline constexpr const char* kStationPassphrase = "gliders2026";
-inline constexpr dfu::ImageClass kSkypostImageClass{0xfc, 0x48, 0x4e, 0x0a, 0x87, 0xd3, 0x58, 0x09,
-                                                    0xae, 0xcb, 0x5e, 0xda, 0x53, 0x2e, 0x34, 0x0d};
+inline constexpr dfu::ImageClass kSkypostImageClass{0x05, 0x45, 0xac, 0x4c, 0x7b, 0xfa, 0x52, 0x92,
+                                                    0xa1, 0xb3, 0xe0, 0x69, 0x0e, 0xc4, 0x9d, 0xda};
 
 inline std::vector<uint8_t> mcuboot_image(const dfu::ImageClass& image_class,
                                           size_t body_bytes = 2500) {
@@ -179,6 +179,8 @@ struct SkypostRig {
         answer(ogn, ogn_accepted);
         answer(adsbfi, adsbfi_accepted);
         product.run_pass(now_ms, {pps, uint64_t{now_ms / 1000} * 1000000});
+        rf.use_antenna(product.settings().antenna_gain_centi_dbd,
+                       product.settings().cable_loss_centi_db);
         rf.service(now_ms);
         take_burst();
     }

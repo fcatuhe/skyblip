@@ -281,6 +281,20 @@ Status Sx1262::configure_power() {
     return status;
 }
 
+Status Sx1262::set_conducted_power(int8_t dbm) {
+    if (dbm < sx1262::kConductedFloorDbm) return Status::OutOfRange;
+    const int8_t held = std::min(dbm, sx1262::kPaConfigHighPowerRatedDbm);
+    Status status = command(sx1262::kSetPaConfig, sx1262::kPaConfigHighPower,
+                            sizeof(sx1262::kPaConfigHighPower));
+    const uint8_t parameters[2] = {static_cast<uint8_t>(held), sx1262::kRampTime200Us};
+    if (status == Status::Ok)
+        status = command(sx1262::kSetTxParameters, parameters, sizeof(parameters));
+    const uint8_t ocp =
+        held > sx1262::kConductedDbm ? sx1262::kOcpRatedPowerLimitSteps : sx1262::kOcpLimitSteps;
+    if (status == Status::Ok) status = write_register(sx1262::kOcpRegister, &ocp, 1);
+    return status;
+}
+
 Status Sx1262::configure_irq() {
     const uint8_t mask_high = static_cast<uint8_t>(sx1262::kIrqMask >> 8);
     const uint8_t mask_low = static_cast<uint8_t>(sx1262::kIrqMask);

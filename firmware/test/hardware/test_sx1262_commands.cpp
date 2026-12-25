@@ -82,6 +82,37 @@ TEST_CASE("sx1262: output power is 14 dBm conducted, which is under 25 mW e.r.p.
     CHECK(sx1262::kResultingErpCentiDb <= sx1262::kSrd868ErpLimitDbm * 100);
 }
 
+TEST_CASE("sx1262: a station raises the power of a staged burst up to the PA's 22 dBm" *
+          doctest::test_suite("main")) {
+    models::Sx1262 chip;
+    Sx1262 radio = driver_for(chip);
+    REQUIRE(radio.begin() == Status::Ok);
+    REQUIRE(radio.configure_radio(RadioConfig{}) == Status::Ok);
+    const uint8_t frame[4] = {1, 2, 3, 4};
+    REQUIRE(radio.stage_tx(frame, sizeof(frame)) == Status::Ok);
+    REQUIRE(radio.set_conducted_power(22) == Status::Ok);
+    REQUIRE(radio.key_tx() == Status::Ok);
+    CHECK(int(chip.tx_power_dbm) == 22);
+    CHECK(int(chip.ocp) == 140 * 2 / 5);
+
+    REQUIRE(radio.set_conducted_power(25) == Status::Ok);
+    CHECK(int(chip.tx_power_dbm) == 22);
+    REQUIRE(radio.set_conducted_power(14) == Status::Ok);
+    CHECK(int(chip.tx_power_dbm) == 14);
+    CHECK(int(chip.ocp) == sx1262::kOcpLimitSteps);
+}
+
+TEST_CASE("sx1262: a power under what the PA can go down to is refused, never raised to it") {
+    models::Sx1262 chip;
+    Sx1262 radio = driver_for(chip);
+    REQUIRE(radio.begin() == Status::Ok);
+    REQUIRE(radio.configure_radio(RadioConfig{}) == Status::Ok);
+    CHECK(radio.set_conducted_power(-9) == Status::Ok);
+    CHECK(int(chip.tx_power_dbm) == -9);
+    CHECK(radio.set_conducted_power(-10) == Status::OutOfRange);
+    CHECK(int(chip.tx_power_dbm) == -9);
+}
+
 TEST_CASE("sx1262: a chip whose output power was never programmed refuses to transmit") {
     models::Sx1262 chip;
     const uint8_t frame[3] = {1, 2, 3};

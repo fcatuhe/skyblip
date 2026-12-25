@@ -47,14 +47,16 @@ module ReleaseTestHelper
       licenses.each { |file| File.write(File.join(source, file), file) }
       %w[protocols/adsl/version.h protocols/adsb/version.h protocols/alptas/version.h
          products/common/prj.conf products/skyblip_go/PROTOCOLS products/skyblip_go/prj.conf
-         products/skyblip_bravo/PROTOCOLS products/skyblip_bravo/prj.conf].each do |file|
+         products/skyblip_bravo/PROTOCOLS products/skyblip_bravo/prj.conf
+         products/skypost/PROTOCOLS products/skypost/prj.conf].each do |file|
         FileUtils.mkdir_p(File.join(source, "firmware", File.dirname(file)))
         FileUtils.cp(File.join(ROOT, "firmware", file), File.join(source, "firmware", file))
       end
     end
 
     def write_product_image(images, slug, hub_image:)
-      File.write(File.join(images, "#{slug}.uf2"), "#{slug} uf2\n")
+      installer = slug == "skypost" ? ".factory.bin" : ".uf2"
+      File.write(File.join(images, "#{slug}#{installer}"), "#{slug} #{installer}\n")
       File.write(File.join(images, "#{slug}.signed.bin"), "#{slug} base image\n")
       File.write(File.join(images, "#{slug}.full.signed.bin"), "#{slug} full image\n") if hub_image
       File.write(File.join(images, "#{slug}.signed.confirmed.bin"), "#{slug} confirmed image\n")

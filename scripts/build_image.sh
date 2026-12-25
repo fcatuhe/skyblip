@@ -168,7 +168,18 @@ assert_signed_by() {
   echo "$2/zephyr.signed.bin: signed by the key in $1"
 }
 
+is_esp32() {
+  grep -q '^CONFIG_SOC_FAMILY_ESPRESSIF_ESP32=y' "$app/.config"
+}
+
 assert_confirmed_image_differs() {
+  if is_esp32; then
+    test -f "$app/zephyr.signed.confirmed.bin" \
+      || { echo "FAIL: no confirmed image, is CONFIG_MCUBOOT_GENERATE_CONFIRMED_IMAGE still y?"; exit 1; }
+    ! cmp -s "$app/zephyr.signed.bin" "$app/zephyr.signed.confirmed.bin" \
+      || { echo "FAIL: the confirmed image is byte-identical to the unconfirmed one"; exit 1; }
+    return
+  fi
   test -f "$app/zephyr.signed.confirmed.hex" \
     || { echo "FAIL: no confirmed hex, is CONFIG_MCUBOOT_GENERATE_CONFIRMED_IMAGE still y?"; exit 1; }
   ! cmp -s "$app/zephyr.signed.hex" "$app/zephyr.signed.confirmed.hex" \
@@ -176,11 +187,18 @@ assert_confirmed_image_differs() {
 }
 
 stage_artifacts() {
-  local version=$1
-  "$python" "$tree/scripts/mkuf2.py" "$board" "$build/$slug.uf2" \
-    "$build/mcuboot/zephyr/zephyr.hex" "$app/zephyr.signed.confirmed.hex"
+  local version=$1 installer
+  if is_esp32; then
+    installer=$slug.factory.bin
+    "$python" "$tree/scripts/factory_image.py" "$build/$installer" \
+      "$build/mcuboot/zephyr/zephyr.bin" "$app/zephyr.dts" "$app/zephyr.signed.confirmed.bin"
+  else
+    installer=$slug.uf2
+    "$python" "$tree/scripts/mkuf2.py" "$board" "$build/$installer" \
+      "$build/mcuboot/zephyr/zephyr.hex" "$app/zephyr.signed.confirmed.hex"
+  fi
   rm -rf "$out" && mkdir -p "$out"
-  cp "$build/$slug.uf2" "$out/$slug.uf2"
+  cp "$build/$installer" "$out/$installer"
   if has_hub; then
     cp "$app/zephyr.signed.bin" "$out/$slug.full.signed.bin"
   else

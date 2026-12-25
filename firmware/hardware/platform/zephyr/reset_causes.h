@@ -2,9 +2,12 @@
 #define SKYBLIP_HARDWARE_PLATFORM_ZEPHYR_RESET_CAUSES_H
 #if defined(__ZEPHYR__)
 
+#include <zephyr/drivers/hwinfo.h>
+
+#if defined(CONFIG_SOC_FAMILY_NORDIC_NRF)
 #include <hal/nrf_gpio.h>
 #include <helpers/nrfx_reset_reason.h>
-#include <zephyr/drivers/hwinfo.h>
+#endif
 
 #include "core/power/reset_reason.h"
 
@@ -27,7 +30,7 @@ inline power::ResetCause translate_reset_flags(uint32_t flags) {
 
 inline power::ResetCause read_reset_causes() {
     power::ResetCause causes = power::ResetCause::None;
-#if NRFX_RESET_REASON_HAS_VBUS
+#if defined(CONFIG_SOC_FAMILY_NORDIC_NRF) && NRFX_RESET_REASON_HAS_VBUS
     if (nrfx_reset_reason_get() & NRFX_RESET_REASON_VBUS_MASK) causes |= power::ResetCause::UsbVbus;
 #endif
     uint32_t flags = 0;
@@ -35,6 +38,7 @@ inline power::ResetCause read_reset_causes() {
     return causes;
 }
 
+#if defined(CONFIG_SOC_FAMILY_NORDIC_NRF)
 inline void clear_stale_latches() {
 #if defined(NRF_GPIO_LATCH_PRESENT)
     uint32_t latched[GPIO_COUNT] = {};
@@ -42,6 +46,7 @@ inline void clear_stale_latches() {
 #endif
     nrfx_reset_reason_clear(0xFFFFFFFFu);
 }
+#endif
 
 }
 #endif

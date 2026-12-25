@@ -5,7 +5,6 @@
 #include <zephyr/devicetree.h>
 #include <zephyr/dfu/mcuboot.h>
 #include <zephyr/kernel.h>
-#include <zephyr/retention/retention.h>
 #include <zephyr/storage/flash_map.h>
 #include <zephyr/sys/reboot.h>
 
@@ -14,6 +13,9 @@
 
 #if defined(CONFIG_SOC_FAMILY_NORDIC_NRF)
 #include <hal/nrf_wdt.h>
+#endif
+#if DT_NODE_EXISTS(DT_NODELABEL(uf2_boot_retention))
+#include <zephyr/retention/retention.h>
 #endif
 
 #include "core/dfu/bootloader_keys.h"
