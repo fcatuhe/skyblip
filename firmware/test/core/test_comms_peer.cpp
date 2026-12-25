@@ -624,3 +624,35 @@ TEST_CASE("peer frames: power_off round-trips on both peer_claim and health, and
     CHECK(comms::read_health(ConstByteSpan(bad_health, static_cast<size_t>(bad_health_len)))
               .status() == Status::Invalid);
 }
+
+TEST_CASE("peer frames: backlight_permille round-trips inside 0..1000 and is refused past 1000") {
+    for (uint16_t permille :
+         {uint16_t{0}, uint16_t{2}, uint16_t{6}, uint16_t{20}, uint16_t{1000}}) {
+        comms::PeerClaim claim{};
+        claim.boot_epoch = 7;
+        claim.paired = true;
+        claim.backlight_permille = permille;
+        uint8_t frame[comms::kPeerClaimWidestBytes];
+        const int len = comms::write_peer_claim(claim, frame, sizeof(frame));
+        REQUIRE(len > 0);
+        const Result<comms::PeerClaim> read =
+            comms::read_peer_claim(ConstByteSpan(frame, static_cast<size_t>(len)));
+        REQUIRE(read.ok());
+        CHECK(read.value().backlight_permille == permille);
+    }
+
+    uint8_t over[64];
+    cbor::Writer writer(over, sizeof(over));
+    writer.add_code(link::kCommandKey, link::Command::PeerClaim);
+    writer.add_unsigned(link::peer_claim_key::kBootEpoch, 7);
+    writer.add_boolean(link::peer_claim_key::kPaired, true);
+    writer.add_unsigned(link::peer_claim_key::kAlarm, 3);
+    writer.add_unsigned(link::peer_claim_key::kAnnouncing, 0);
+    writer.add_unsigned(link::peer_claim_key::kAnnouncement, 0);
+    writer.add_unsigned(link::peer_claim_key::kUndismissed, 0);
+    writer.add_unsigned(link::peer_claim_key::kBacklightPermille, 1001);
+    const int len = writer.finish();
+    REQUIRE(len > 0);
+    CHECK(comms::read_peer_claim(ConstByteSpan(over, static_cast<size_t>(len))).status() ==
+          Status::OutOfRange);
+}

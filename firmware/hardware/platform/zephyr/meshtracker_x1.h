@@ -31,7 +31,7 @@ namespace skyblip::platform::zephyr {
 static_assert(!IS_ENABLED(CONFIG_SKYBLIP_ACTIVATION),
               "Bravo is never activated, so the X1 provisions no unit key");
 
-class MeshtrackerX1 {
+class MeshtrackerX1 : public MeshtrackerX1Lines {
    public:
     using AdsbReceiver = zephyr::AdsbReceiver;
 
@@ -40,13 +40,13 @@ class MeshtrackerX1 {
 
     void begin_wake() {
         system_power_.read_causes();
-        (void)lines_.begin_inputs();
-        (void)lines_.key_value().begin();
+        (void)begin_inputs();
+        (void)key_value_.begin();
     }
 
     Status begin() {
         system_power_.arm_supply_monitor();
-        if (lines_.begin() != Status::Ok) return Status::Down;
+        if (MeshtrackerX1Lines::begin() != Status::Ok) return Status::Down;
         (void)wake_on_edges(button_, button_edges_);
         if (!radio_spi_.ready()) return Status::Down;
         (void)gnss_.begin();
@@ -61,34 +61,21 @@ class MeshtrackerX1 {
 
     io::Spi& spi(io::BusId) { return radio_spi_; }
     io::Uart& uart(io::BusId) { return gnss_.uart(); }
-    io::I2c& i2c(io::BusId bus) { return lines_.i2c(bus); }
-    io::Gpio& gpio() { return lines_.gpio(); }
-    io::Delay& delay() { return lines_.delay(); }
     const struct gpio_dt_spec& radio_irq() const { return radio_irq_; }
 
-    zephyr::Clock& clock() { return lines_.clock(); }
     zephyr::Link& link() { return link_; }
-    zephyr::KeyValueStore& key_value() { return lines_.key_value(); }
     zephyr::FlashRegion& log_flash() { return log_flash_; }
-    zephyr::Annunciator& annunciator() { return lines_.annunciator(); }
-    zephyr::Indicator& indicator() { return lines_.indicator(); }
     zephyr::Dfu& dfu() { return dfu_; }
-    zephyr::DieTemperature& die_temperature() { return lines_.die_temperature(); }
     zephyr::Pps& pps() { return gnss_.pps(); }
-    zephyr::Watchdog& watchdog() { return lines_.watchdog(); }
     MeshtrackerX1Power& system_power() { return system_power_; }
     ports::KeylessIdentity& identity() { return identity_; }
     zephyr::Random& random() { return random_; }
 
-    bool button_down() { return lines_.button_down(); }
-    bool read_divider_mv(uint16_t& out_mv) { return lines_.read_divider_mv(out_mv); }
-    bool external_power() { return lines_.external_power(); }
-    events::ChargerLine charger_line() { return lines_.charger_line(); }
     static bool take_external_power_rose() { return PowerDown::take_external_power_rose(); }
 
     ports::Capabilities capabilities() const {
         ports::Capabilities found =
-            lines_.capabilities() | ports::Capability::Link | ports::Capability::Dfu;
+            MeshtrackerX1Lines::capabilities() | ports::Capability::Link | ports::Capability::Dfu;
         if (device_is_ready(gnss_uart_device_)) found |= ports::Capability::Gnss;
         return found;
     }
@@ -98,10 +85,8 @@ class MeshtrackerX1 {
     static constexpr uint32_t kRadioSpiHz = 8000000U;
 
     MeshtrackerX1Power system_power_;
-    MeshtrackerX1Lines lines_{};
     const struct device* gnss_uart_device_{DEVICE_DT_GET(DT_ALIAS(gnss_uart))};
     struct gpio_dt_spec radio_cs_ = GPIO_DT_SPEC_GET_BY_IDX(DT_ALIAS(radio_spi), cs_gpios, 0);
-    struct gpio_dt_spec button_ = GPIO_DT_SPEC_GET(DT_ALIAS(button), gpios);
     struct gpio_callback button_edges_{};
     struct gpio_dt_spec radio_irq_ = GPIO_DT_SPEC_GET(DT_NODELABEL(radio_irq_gpio), gpios);
     struct gpio_dt_spec rtc_enable_ = GPIO_DT_SPEC_GET(DT_ALIAS(rtc_enable), gpios);

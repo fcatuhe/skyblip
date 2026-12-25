@@ -2798,6 +2798,11 @@ export const LINK_REGISTRY = Object.freeze({
           "name": "power_off",
           "number": 23,
           "type": "boolean"
+        },
+        {
+          "name": "backlight_permille",
+          "number": 24,
+          "type": "unsigned"
         }
       ]
     },

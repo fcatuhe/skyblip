@@ -479,6 +479,7 @@ void ScreenService::accrue_backlight(uint32_t now_ms) {
 void ScreenService::set_backlight(ports::Backlight level) {
     backlight_ = level;
     context_.roles.display.set_backlight(level);
+    context_.state.backlight_permille = parts::Ssd1681::backlight_duty_permille(level);
 }
 
 void ScreenService::set_power(bool on) {

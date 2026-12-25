@@ -836,6 +836,7 @@ inline constexpr Key kPeerClaimKeys[] = {
     {"announcement", 21, Type::Unsigned, nullptr, 0, true},
     {"undismissed", 22, Type::Enum, &kAlarmLevel, 0, true},
     {"power_off", 23, Type::Boolean, nullptr, 0, false},
+    {"backlight_permille", 24, Type::Unsigned, nullptr, 0, false},
 };
 
 inline constexpr Key kCaptureKeys[] = {
@@ -968,7 +969,7 @@ inline constexpr Frame kFrames[] = {
     {"ownship", 25, events::Endpoint::Config, Sender::Host, kOwnshipKeys, 5},
     {"observation", 26, events::Endpoint::Peer, Sender::Unit, kObservationKeys, 25},
     {"health", 27, events::Endpoint::Peer, Sender::Unit, kHealthKeys, 29},
-    {"peer_claim", 28, events::Endpoint::Peer, Sender::Host, kPeerClaimKeys, 18},
+    {"peer_claim", 28, events::Endpoint::Peer, Sender::Host, kPeerClaimKeys, 19},
     {"capture", 29, events::Endpoint::Config, Sender::Host, kCaptureKeys, 2},
     {"browser_challenge", 30, events::Endpoint::Config, Sender::Both, kBrowserChallengeKeys, 2},
     {"trust_browser", 31, events::Endpoint::Config, Sender::Host, kTrustBrowserKeys, 4},

@@ -1,0 +1,138 @@
+---
+title: "Luft-Luft-Funk: wo direkter Verkehr ausfällt"
+nav_title: Luft-Luft-Ausfälle
+slug: blog/ausfallarten-luft-luft-funk
+description: "Antennenabschattung, Gelände, getrennte Protokolle und belegte 868-MHz-Kanäle: alle Schichten, auf denen direkter Luft-Luft-Funk ausfallen kann."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: air_to_air_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25. Dezember 2026</p>
+  <h1>Luft-Luft-Funk: wo direkter Verkehr ausfällt</h1>
+  <p class="lede">Direkter Luft-Luft-Funk verkürzt die Verkehrserfassung auf zwei Geräte und die Luft dazwischen, mit Positionen unter einer Sekunde ohne Mobilfunk oder Server. Seine Ausfälle sind physisch und sprachlich: Zellen dämpfen Funkwellen, Grate trennen die Sichtlinie, und inkompatible Systeme fliegen lautlos aneinander vorbei. Dieser Beitrag vertieft den Direktfunk-Teil unserer <%= link_to_page "blog/failure-modes-air-and-ground", label: "Übersicht Luft-Luft gegen Boden-Luft" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Vier Wege zur Blindheit</h2>
+  <h3>Kurze Ketten scheitern an Physik, Spektrum und Protokollgrenzen.</h3>
+  <p>EASA ADS-L 4 SRD-860 Issue&nbsp;2 (Klausel G.1.16) begrenzt das Positionsalter beim Senden auf höchstens 500&nbsp;ms, und Empfang samt Anzeige fügen nur einen kleinen Sekundenbruchteil hinzu. Am Boden braucht nichts Strom oder Netz. Verpasst Direktfunk ein Luftfahrzeug, liegt fast immer einer von vier Mechanismen vor:</p>
+  <%= render "shared/air_to_air_failures" %>
+  <ul>
+    <li><strong>Antennenabschattung.</strong> Karbonhauben, Metallrümpfe, Motorblöcke und Insassen dämpfen Funkwellen in bestimmten Sektoren, und senkrechte Stabantennen haben Minima direkt über und unter dem Flugzeug. Ein Avionikhersteller beschreibt, wie eine abgeschattete Antenne die Reichweite von 10&nbsp;km auf 2&nbsp;km drückt, während die Anzeige im Cockpit normal wirkt.</li>
+    <li><strong>Gelände und Reichweitengrenze.</strong> Direktfunk braucht Sichtlinie. Ein Bergkamm blockiert das Signal vollständig, bis beide Luftfahrzeuge ihn überfliegen. Im freien Luftraum auf Kollisionsdistanz besteht fast immer Sichtlinie, aber hinter einem Grat kommt die Warnung spät.</li>
+    <li><strong>Getrennte Systeme und gefilterte Ziele.</strong> Der häufigste Luft-Luft-Ausfall ist kein Defekt: FLARM, ADS-L, FANET, 1090ES ADS-B und Mode&nbsp;S ohne GPS hören einander nicht, solange kein Empfänger sie verbindet. Selbst auf 1090&nbsp;MHz filtern zertifizierte Avionik und Flugsicherung unzertifizierte <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0-Ziele" %> aus. Alte Firmware fällt ebenso still aus.</li>
+    <li><strong>Belegte Kanäle und lokales Rauschen.</strong> Im europäischen Band&nbsp;M bei 868&nbsp;MHz begrenzt ETSI EN&nbsp;300&nbsp;220-2 Sender auf 25&nbsp;mW e.r.p. sowie &le;1&nbsp;% Tastgrad oder höflichen Kanalzugriff (Listen Before Talk). In vollen Bärten oder auf Flugtagen kollidieren Pakete oder warten auf einen freien Kanal, wie unser Beitrag über <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz, Leistung und Belegung" %> zeigt. Auf 1090&nbsp;MHz sorgt dichter Verkehr für Überlagerungen. Sekündliche Wiederholung heilt zufällige Verluste schnell, während ein störender USB-Lader oder ein naher Sender dauerhaft dämpft.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Ausfallarten nach Schicht</h2>
+  <h3>Fast jeder Luft-Luft-Ausfall bleibt auf dem empfangenden Schirm still.</h3>
+  <p>Belegte Angaben tragen <strong>[C]</strong> und stehen unter Quellen. Die Häufigkeiten sind technische Einschätzungen: <strong>alltäglich</strong> (meiste Flüge), <strong>häufig</strong> (Ort, Höhe oder Fluglage), <strong>gelegentlich</strong> (Spitzenlast oder Defekt) und <strong>selten</strong> (strukturell).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Schicht und Ausfallart</th>
+          <th scope="col">Mechanismus</th>
+          <th scope="col">Häufigkeit</th>
+          <th scope="col">Was Sie sehen</th>
+          <th scope="col">Reichweite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Inkompatibles System oder Band</th>
+          <td>Andere Frequenz, Protokoll, Verschlüsselung oder SIL=0 gefiltert</td>
+          <td>Alltäglich im Mischverkehr</td>
+          <td>Still und dauerhaft</td>
+          <td>Ganze Flotten</td>
+        </tr>
+        <tr>
+          <th scope="row">Antennenabschattung</th>
+          <td>Karbon, Metall, Motor oder Körper blockiert einen Sektor; 10&nbsp;km fallen auf 2&nbsp;km <strong>[C]</strong></td>
+          <td>Häufig</td>
+          <td>Still</td>
+          <td>Ein Luftfahrzeug, richtungsabhängig</td>
+        </tr>
+        <tr>
+          <th scope="row">Gelände oder Reichweite</th>
+          <td>Bergkamm sperrt Sichtlinie oder Entfernung übersteigt Funkreichweite</td>
+          <td>Häufig im Gebirge; alltäglich auf Distanz</td>
+          <td>Still bis spät</td>
+          <td>Ein Paar</td>
+        </tr>
+        <tr>
+          <th scope="row">Kollisionen und LBT</th>
+          <td>Pakete überlappen im Pulk oder LBT verzögert; Band&nbsp;M 25&nbsp;mW, &le;1&nbsp;% oder LBT <strong>[C]</strong></td>
+          <td>Gelegentlich; höher in vollen Bärten</td>
+          <td>Still für einen Takt, meist beim nächsten behoben</td>
+          <td>Lokal, geteilt</td>
+        </tr>
+        <tr>
+          <th scope="row">HF-Störungen im Cockpit</th>
+          <td>Naher Sender, Strobe oder DC-Wandler betäubt den Empfänger</td>
+          <td>Gelegentlich</td>
+          <td>Still</td>
+          <td>Ein Luftfahrzeug oder lokal</td>
+        </tr>
+        <tr>
+          <th scope="row">Alte Firmware oder Funkdefekt</th>
+          <td>Protokolldrift, verpasster Kanal, fehlerhafte Fusion oder TX/PA-Defekt</td>
+          <td>Gelegentlich bis selten</td>
+          <td>Totes Gerät sichtbar; Teilverlust oder TX-Defekt still</td>
+          <td>Ein Luftfahrzeug oder Modell</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">Die vollständige Übersicht der Gegenmaßnahmen steht in unserer <%= link_to_page "blog/failure-modes-air-and-ground", label: "Synthese Luft-Luft gegen Boden-Luft", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Gegenmaßnahmen</h2>
+  <h3>Saubere Montage, Multiprotokoll-Empfang und ein paralleler Netzweg.</h3>
+  <ul>
+    <li><strong>Silos überbrücken.</strong> Nutzen Sie einen Empfänger für mehr als einen Standard. skyBlip Go sendet ADS-L und empfängt ADS-L sowie FLARM auf 868,2 und 868,4&nbsp;MHz; im Verbund mit Bravo (Tango) kommen 1090&nbsp;MHz ADS-B (SIL=3 und SIL=0) und Mode-S-Höhenbänder hinzu.</li>
+    <li><strong>Geteilten Kanal schonen.</strong> Sekündlich zufällige Sendefenster, 200&nbsp;&mu;s Listen Before Talk, Kanalwechsel und ein firmwareseitig begrenzter Tastgrad (~0,6&nbsp;% im Flug beim Go) halten Kollisionen kurz und selten (<%= link_to_page "radio", label: "Funk-Leitfaden" %>).</li>
+    <li><strong>Antenne und Reichweite prüfen.</strong> Antennen fern von Karbon, Metallrahmen und störenden Wandlern anbringen und die reale Reichweite gelegentlich über Bodenempfangs-Logs prüfen.</li>
+    <li><strong>Grate und Silos parallel abdecken.</strong> Direktfunk blickt nicht durch Berge und dekodiert keine fremden Protokolle. Kombiniert mit einer <%= link_to_page "blog/failure-modes-mobile-network", label: "Mobilfunk-App" %> oder einem <%= link_to_page "blog/failure-modes-radio-relay", label: "Boden-Funkrelais" %> schließen Sie diese Lücken ohne Verzicht auf lokalen Funk unter einer Sekunde.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Quellen</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1. Dezember 2025), G.1.16.
+      <span class="support">Höchstens 500&nbsp;ms Positionsalter beim Senden.</span>
+    </li>
+    <li>
+      <strong>ETSI</strong> &middot; <a href="https://www.etsi.org/deliver/etsi_en/300200_300299/30022002/03.03.01_60/en_30022002v030301p.pdf">EN 300 220-2 V3.3.1</a>, März 2025, Tabelle&nbsp;4.
+      <span class="support">Grenzwerte im Band&nbsp;M (868,0 bis 868,6&nbsp;MHz): 25&nbsp;mW e.r.p. sowie &le;1&nbsp;% Tastgrad oder höflicher Kanalzugriff.</span>
+    </li>
+    <li>
+      <strong>LX navigation</strong> &middot; <a href="https://lxnavigation.com/academy/how-flarm-works">How FLARM works</a>.
+      <span class="support">Herstellerangabe zu Antennenabschattung, die Reichweite von 10&nbsp;km auf 2&nbsp;km drückt, während die Anzeige normal wirkt.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "Verkehrsausfälle: Luft-Luft vs. Boden-Luft" %>, <%= link_to_page "blog/868-mhz-power-and-crowding", label: "868 MHz und Belegung" %> und <%= link_to_page "blog/adsb-sil-and-layers", label: "SIL=0 und SIL=3" %>.
+      <span class="support">Hauptsynthese zu Ausfallarten, 868-MHz-Regeln und Europas zwei Verkehrsschichten.</span>
+    </li>
+  </ul>
+</section>

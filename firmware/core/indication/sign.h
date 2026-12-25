@@ -15,6 +15,7 @@ struct Sign {
     uint16_t pulse_ms;
     uint16_t gap_ms;
     uint16_t lead_ms;
+    Tier tier;
 };
 
 // TODO: fc 13nov26 no hand has felt these through a motor that spins up, until #169 benches one
@@ -22,9 +23,10 @@ constexpr uint16_t kSignOnPulseMs = 400;
 constexpr uint16_t kSignOffPulseMs = 150;
 constexpr uint16_t kSignOffGapMs = 150;
 
-inline constexpr Sign kSignOn{Colour::Green, 1, kSignOnPulseMs, 0, 0};
-inline constexpr Sign kSignOff{Colour::Red, 3, kSignOffPulseMs, kSignOffGapMs, kSignOffGapMs};
-inline constexpr Sign kSignNoTx{Colour::None, 1, kSignOnPulseMs, 0, 0};
+inline constexpr Sign kSignOn{Colour::Green, 1, kSignOnPulseMs, 0, 0, Tier::Status};
+inline constexpr Sign kSignOff{Colour::Red,  3, kSignOffPulseMs, kSignOffGapMs, kSignOffGapMs,
+                               Tier::Caution};
+inline constexpr Sign kSignNoTx{Colour::None, 1, kSignOnPulseMs, 0, 0, Tier::Status};
 
 constexpr uint32_t length_ms(const Sign& sign) {
     return sign.lead_ms + static_cast<uint32_t>(sign.pulses) * sign.pulse_ms +
@@ -58,6 +60,7 @@ static_assert(off_soon_winks_the_off_sign(),
 
 struct Signal {
     Colour lamp{Colour::None};
+    Tier tier{Tier::Status};
     bool vibrating{false};
 };
 

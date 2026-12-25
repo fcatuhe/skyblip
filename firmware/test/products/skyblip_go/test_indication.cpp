@@ -294,3 +294,88 @@ TEST_CASE("product: an urgent target takes the lamp off the wink" * doctest::tes
     run(6000, 8000);
     CHECK(lamp.shows() - shows >= 10);
 }
+
+TEST_CASE(
+    "product: the front light scales status, caution and warning lamp duties, and returns to full "
+    "when off") {
+    Rig rig;
+    REQUIRE(rig.setup() == Status::Ok);
+    rig.push_fix(500, 1);
+    settle(rig);
+    REQUIRE(rig.product.alarm().indicator_condition() == indication::Condition::Alive);
+    REQUIRE(step_until_lit(rig, 3500) > 0);
+    CHECK(lamp_of(rig).lamp() == indication::Colour::Green);
+    CHECK(lamp_of(rig).duty_permille() == ports::Indicator::kFullPermille);
+
+    const struct {
+        ports::Backlight level;
+        uint16_t status_permille;
+        uint16_t caution_permille;
+        uint16_t warning_permille;
+    } steps[] = {
+        {ports::Backlight::Low, 2, 10, 50},
+        {ports::Backlight::Medium, 6, 30, 150},
+        {ports::Backlight::High, 20, 100, 500},
+        {ports::Backlight::Off, 1000, 1000, 1000},
+    };
+    for (const auto& step : steps) {
+        rig.product.screen().set_backlight(step.level);
+        REQUIRE(step_until_lit(rig, 3500) > 0);
+        CHECK(lamp_of(rig).lamp() == indication::Colour::Green);
+        CHECK(lamp_of(rig).duty_permille() == step.status_permille);
+    }
+
+    rig.platform.battery().divider_mv = boards::t_echo_plus::kTEchoPlusPack.ladder.low_mv - 50;
+    settle(rig, 5000);
+    REQUIRE(rig.product.alarm().indicator_condition() == indication::Condition::Low);
+    for (const auto& step : steps) {
+        rig.product.screen().set_backlight(step.level);
+        REQUIRE(step_until_lit(rig, 3500) > 0);
+        CHECK(lamp_of(rig).lamp() == indication::Colour::Red);
+        CHECK(lamp_of(rig).duty_permille() == step.caution_permille);
+    }
+
+    simulator::Simulator simulator;
+    REQUIRE(simulator.setup() == Status::Ok);
+    simulator.world().add_threat();
+    uint32_t now_ms = 0;
+    for (; now_ms <= 6000; now_ms += simulator::Simulator::kStepMs) simulator.step(now_ms);
+    REQUIRE(simulator.product().alarm().indicator_condition() == indication::Condition::Alarm);
+    for (const auto& step : steps) {
+        simulator.product().screen().set_backlight(step.level);
+        bool lit = false;
+        for (uint32_t end = now_ms + 400; now_ms <= end && !lit;
+             now_ms += simulator::Simulator::kStepMs) {
+            simulator.step(now_ms);
+            lit = simulator.platform().indicator().lit();
+        }
+        REQUIRE(lit);
+        CHECK(simulator.platform().indicator().lamp() == indication::Colour::Red);
+        CHECK(simulator.platform().indicator().duty_permille() == step.warning_permille);
+    }
+
+    rig.product.screen().set_backlight(ports::Backlight::Low);
+    rig.run_for(50);
+    rig.platform.system_power().supply_warning = true;
+    rig.run_for(20);
+    REQUIRE(rig.state().power.supply_warned);
+    rig.product.shutdown().request(power::ShutdownReason::LongPress, rig.now_ms);
+    const uint32_t shutdown_start_ms = rig.now_ms;
+    int red_pulses = 0;
+    bool was_lit = false;
+    for (uint32_t t = shutdown_start_ms; t <= shutdown_start_ms + power::kParkSettleMs + 500;
+         t += 10) {
+        rig.platform.clock().set_milliseconds(t);
+        rig.product.run_pass(t);
+        const bool lit = lamp_of(rig).lit();
+        if (lit && !was_lit) {
+            red_pulses++;
+            CHECK(lamp_of(rig).lamp() == indication::Colour::Red);
+            CHECK(lamp_of(rig).duty_permille() == 10);
+        }
+        was_lit = lit;
+    }
+    CHECK(red_pulses == indication::kSignOff.pulses);
+    CHECK(lamp_of(rig).parked());
+    CHECK_FALSE(lamp_of(rig).lit());
+}

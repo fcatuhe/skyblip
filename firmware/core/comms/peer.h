@@ -13,13 +13,14 @@
 #include "core/power/cutoff.h"
 #include "core/util/result.h"
 #include "core/util/span.h"
+#include "ports/indicator.h"
 #include "ports/random.h"
 
 namespace skyblip::comms {
 
 constexpr uint16_t kPeerPayloadFloorBytes = 129;
 
-constexpr int kPeerClaimWidestBytes = 84;
+constexpr int kPeerClaimWidestBytes = 89;
 
 constexpr uint32_t kPeerProtocolVersion = 2;
 
@@ -48,6 +49,7 @@ struct PeerClaim {
     annunciation::Call call{};
     bool paired{false};
     bool power_off{false};
+    uint16_t backlight_permille{0};
 };
 
 int write_peer_claim(const PeerClaim& claim, uint8_t* out, int capacity);

@@ -9,9 +9,14 @@ namespace skyblip::ports {
 
 class Indicator {
    public:
+    static constexpr uint16_t kFullPermille = 1000;
+
     virtual ~Indicator() = default;
 
-    virtual void show(indication::Colour colour) { (void)colour; }
+    virtual void show(indication::Colour colour, uint16_t duty_permille = kFullPermille) {
+        (void)colour;
+        (void)duty_permille;
+    }
 
     virtual void park() {}
 };

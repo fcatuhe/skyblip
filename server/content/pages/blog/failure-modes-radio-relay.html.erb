@@ -1,0 +1,133 @@
+---
+title: "Ground radio relays: where traffic uplinks fail"
+nav_title: Radio relay failures
+description: "Single-mast outages, terrain shadows, Wi-Fi and database links, and uplink slot limits: how ground-to-air traffic relays fail."
+published_on: "2026-12-25"
+parent: blog
+updated_on: "2026-12-25"
+card_diagram: radio_relay_failures
+---
+
+<section>
+  <p class="kicker"><%= link_to_page "blog", label_type: :nav, class: "cta" %> &middot; 25 December 2026</p>
+  <h1>Ground radio relays: where traffic uplinks fail</h1>
+  <p class="lede">A ground radio relay takes the phone out of the cockpit: a station on a mast receives radio traffic, merges it with internet feeds, and broadcasts it back up over a dedicated RF uplink such as ADS-L on 869.525&nbsp;MHz or TIS-B. Removing the cellular leg eliminates phone heat and mobile dead zones, but introduces local infrastructure limits and a strict age ceiling. This note details the relay path of our <%= link_to_page "blog/failure-modes-air-and-ground", label: "air-to-air vs ground-to-air failure analysis" %>.</p>
+</section>
+
+<section>
+  <h2 class="kicker">Inside a ground-station bubble</h2>
+  <h3>Single mast, terrain shadows, Wi-Fi and databases, and a shared uplink slot.</h3>
+  <p>Our article on <%= link_to_page "blog/ground-to-air", label: "ground-to-air traffic and airfield stations" %> explains how community and airfield stations bring ADS-B, OGN and Remote ID traffic into an 868&nbsp;MHz cockpit receiver. A ground station receives local radio traffic directly and connects via Wi-Fi or Ethernet to online databases, so its four failure modes split differently from a mobile app:</p>
+  <%= render "shared/radio_relay_failures" %>
+  <ul>
+    <li><strong>Single-mast hardware and power outages.</strong> A single station covering an airfield is a local single point of failure. A power cut, worn SD card, antenna fault or delayed roof access takes the entire local bubble offline with no cockpit warning unless the onboard receiver shows station health.</li>
+    <li><strong>Coverage gaps and terrain shadows.</strong> EASA&rsquo;s ADS-L ground receiver guidance cites an expected range of at least 10&nbsp;km for an optimal ground installation. Aircraft flying low in valleys or behind ridges drop out of the station&rsquo;s line of sight on both receiving and transmitting legs.</li>
+    <li><strong>Wi-Fi, ISP or database failure vs direct RF rebroadcast.</strong> Because the station rebroadcasts local ADS-B, FLARM and Remote ID directly off its own antenna, a dropped club Wi-Fi link, ISP outage or upstream database fault does not kill local radio traffic. It silently strips out online-only feeds (remote OGN receivers, mobile apps and external aggregators), and under ADS-L 4 SRD-860 Issue&nbsp;2 (clause G.3) any online position delayed past 10&nbsp;seconds is dropped rather than relayed stale.</li>
+    <li><strong>Uplink slot capacity and shared transmitter risk.</strong> The ADS-L uplink shares a 200 to 450&nbsp;ms slot each second, carrying up to 10 targets per packet. Around a busy airfield, the station must prioritise nearby aircraft and silently omit distant ones. Finally, a radio relay is not independent of <%= link_to_page "blog/failure-modes-air-to-air", label: "direct air-to-air radio" %> when both rely on the other aircraft&rsquo;s radio transmitter.</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="kicker">Failure modes by layer</h2>
+  <h3>Every failure on a ground relay looks identical to an empty sky unless station status is shown.</h3>
+  <p>Cited figures are marked <strong>[C]</strong> and linked under Sources. Likelihood bands reflect engineering judgement: <strong>routine</strong> (most flights), <strong>frequent</strong> (place or height), <strong>occasional</strong> (peak load or fault) and <strong>rare</strong> (structural).</p>
+  <div class="table-scroll">
+    <table class="prose">
+      <thead>
+        <tr>
+          <th scope="col">Layer and failure mode</th>
+          <th scope="col">How it fails</th>
+          <th scope="col">Likelihood</th>
+          <th scope="col">What you see</th>
+          <th scope="col">Blast radius</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">No ground receiver in range</th>
+          <td>Terrain mask or coverage gap; &ge;10&nbsp;km expected for optimal setup <strong>[C]</strong></td>
+          <td>Frequent outside covered areas</td>
+          <td>Silent</td>
+          <td>Local</td>
+        </tr>
+        <tr>
+          <th scope="row">Station power or hardware offline</th>
+          <td>Power cut, failed SD card, antenna fault or maintenance at the sole local mast</td>
+          <td>Occasional</td>
+          <td>Silent unless receiver shows station status</td>
+          <td>Everyone around the field (all feeds)</td>
+        </tr>
+        <tr>
+          <th scope="row">Wi-Fi, ISP or external database down</th>
+          <td>Club Wi-Fi, internet backhaul or upstream traffic DB drops; direct local RF still rebroadcasts</td>
+          <td>Occasional</td>
+          <td>Silent: online feeds vanish, local RF stays</td>
+          <td>Online feeds around the field (or global if DB fails)</td>
+        </tr>
+        <tr>
+          <th scope="row">Backhaul lag and 10&nbsp;s age cap</th>
+          <td>Slow internet or server makes positions exceed the 10&nbsp;s ADS-L limit, so they are dropped <strong>[C]</strong></td>
+          <td>Occasional</td>
+          <td>Silent: target disappears</td>
+          <td>Local to every user</td>
+        </tr>
+        <tr>
+          <th scope="row">Uplink slot saturation</th>
+          <td>200 to 450&nbsp;ms slot per second, 10 targets per packet; busy traffic requires dropping distant aircraft <strong>[C]</strong></td>
+          <td>Rare today; peak-load risk</td>
+          <td>Silent for omitted targets</td>
+          <td>Everyone near the station</td>
+        </tr>
+        <tr>
+          <th scope="row">Downlink masked or incompatible</th>
+          <td>Low altitude, terrain, airframe shadowing, or receiver lacks uplink decoding</td>
+          <td>Frequent low down; routine in mixed fleets</td>
+          <td>Silent</td>
+          <td>One aircraft or fleet</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5">See how skyBlip prioritises direct reception ahead of ground relays in our <%= link_to_page "blog/failure-modes-air-and-ground", label: "air-to-air vs ground-to-air synthesis", anchor: "skyblip-mitigations" %>.</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2 class="kicker">Mitigations</h2>
+  <h3>Keep direct radio primary, forward local traffic directly, and overlap coverage.</h3>
+  <ul>
+    <li><strong>Prefer direct reception first.</strong> A ground relay should complement direct radio, never replace it. On skyBlip Go, direct ADS-L and FLARM reception always takes precedence over ADS-B, and ADS-B over a ground-station relay such as skyPost on 869.525&nbsp;MHz (<%= link_to_page "traffic", label: "traffic guide" %>).</li>
+    <li><strong>Relay locally without an extra server hop.</strong> Forwarding ADS-B and Remote ID heard directly at the airfield station avoids internet latency and keeps traffic well inside the 10&nbsp;s ceiling.</li>
+    <li><strong>Prioritise nearest traffic and monitor station health.</strong> Ranking uplink packets by distance protects the circuit under peak load, while monitoring and overlapping club stations remove single-mast outages.</li>
+    <li><strong>Remember what a relay still misses.</strong> Pair direct radio with a <%= link_to_page "blog/failure-modes-mobile-network", label: "mobile network layer" %> outside ground-station range, and keep scanning outside for unequipped aircraft.</li>
+  </ul>
+</section>
+
+<section class="band band--tint">
+  <%= render "shared/cta" %>
+</section>
+
+<section>
+  <%= render "shared/pager", page: @page %>
+</section>
+
+<section>
+  <h2 class="kicker">Sources</h2>
+  <ul class="sources">
+    <li>
+      <strong>EASA</strong> &middot; <a href="https://www.easa.europa.eu/en/document-library/agency-decisions/ed-decision-2022024r">ADS-L 4 SRD-860 Issue&nbsp;2</a> (ED Decision 2022/024/R, 1 December 2025), C.5, G.3 and ground receiver guidance.
+      <span class="support">10&nbsp;s maximum age for relayed positions, 200 to 450&nbsp;ms uplink slot with up to 10 targets per packet, and &ge;10&nbsp;km expected range for an optimal ground receiver.</span>
+    </li>
+    <li>
+      <strong>EASA and EUROCONTROL</strong> &middot; <a href="https://www.eurocontrol.int/sites/default/files/2026-05/easa-eurocontrol-joint-publication-air-to-air-sa-electronic-conspicuity-use-case-v1-0.pdf">Electronic Conspicuity Air-to-Air Use Case v1.0</a>, May 2026.
+      <span class="support">Preference for direct air-to-air without ground dependency, with ground stations as a local complement.</span>
+    </li>
+    <li>
+      <strong>skyBlip</strong> &middot; <%= link_to_page "blog/failure-modes-air-and-ground", label: "When traffic fails" %>, <%= link_to_page "blog/ground-to-air", label: "Ground-to-air" %> and <%= link_to_page "traffic", label: "traffic guide" %>.
+      <span class="support">Parent failure-modes synthesis, airfield relays and direct-first source priority.</span>
+    </li>
+  </ul>
+</section>

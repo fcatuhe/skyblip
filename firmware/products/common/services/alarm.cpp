@@ -71,6 +71,7 @@ void AlarmService::sign_off(uint32_t now_ms) {
     drive_motor(false);
     shown_ = indication::Colour::None;
     context_.roles.indicator.show(indication::Colour::None);
+    sign_off_backlight_permille_ = context_.state.backlight_permille;
     sign_off_pending_ = true;
 }
 
@@ -82,7 +83,7 @@ void AlarmService::advance_sign(uint32_t now_ms) {
     }
     const indication::Signal signal = sign_.update(now_ms);
     drive_motor(signal.vibrating);
-    show(signal.lamp);
+    show(signal.lamp, signal.tier, sign_off_backlight_permille_);
 }
 
 void AlarmService::accrue_annunciator(uint32_t now_ms) {
@@ -118,13 +119,19 @@ void AlarmService::drive_lamp(uint32_t now_ms, bool running, indication::Signal 
     situation.capturing = context_.state.capture.armed;
 
     const indication::Command command = indication_.update(situation, now_ms, context_.state.clock);
-    show(sign_.playing() ? signal.lamp : command.lamp);
+    const indication::Colour colour = sign_.playing() ? signal.lamp : command.lamp;
+    const indication::Tier tier =
+        sign_.playing() ? signal.tier : indication::tier_for(indication_.condition());
+    show(colour, tier, context_.state.backlight_permille);
 }
 
-void AlarmService::show(indication::Colour colour) {
-    if (colour == shown_) return;
+void AlarmService::show(indication::Colour colour, indication::Tier tier,
+                        uint16_t front_light_permille) {
+    const uint16_t duty = indication::lamp_duty_permille(front_light_permille, tier);
+    if (colour == shown_ && (colour == indication::Colour::None || duty == duty_permille_)) return;
     shown_ = colour;
-    context_.roles.indicator.show(colour);
+    if (colour != indication::Colour::None) duty_permille_ = duty;
+    context_.roles.indicator.show(colour, duty);
 }
 
 void AlarmService::drive_buzzer(const annunciation::Command& command) {
