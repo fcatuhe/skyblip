@@ -6,6 +6,7 @@ require_relative "release_files"
 
 class DevRelease
   KEEP_MAIN = 3
+  PRODUCT_NAMES = { "skypost" => "skyPost" }.freeze
 
   def self.publish_all(images:, simulator:, source:, ref:, sha:, repository:)
     release = new(files: ReleaseFiles.new(images), ref:)
@@ -64,8 +65,16 @@ class DevRelease
         "",
         "- `.signed.bin` installs over #{usb_link?(slug, source) ? "Bluetooth or USB" : "Bluetooth only"} on a unit whose bootloader trusts that key ([firmware/keys](https://github.com/#{repository}/tree/main/firmware/keys)), older builds included.",
         ("- `.full.signed.bin` is the same image with the sensor hub's firmware, for a unit the update page asks it for." if files.hub_image?(slug)),
-        "- `.uf2` installs on any unit by drag-and-drop, and moves it to the development key."
+        installer_note(slug)
       ].compact.join("\n")
+    end
+
+    def installer_note(slug)
+      if files.installer_ending(slug) == ".factory.bin"
+        "- `.factory.bin` holds the bootloader and the image for a first install over USB, written at address 0, and moves the unit to the development key."
+      else
+        "- `.uf2` installs on any unit by drag-and-drop, and moves it to the development key."
+      end
     end
 
     def changes_since(previous, sha:, repository:)
@@ -87,7 +96,7 @@ class DevRelease
     def main? = ref == "main"
     def version = files.version
     def build = version.split("+", 2).fetch(1)
-    def product_name(slug) = "skyBlip #{slug.delete_prefix("skyblip-").capitalize}"
+    def product_name(slug) = PRODUCT_NAMES.fetch(slug) { "skyBlip #{slug.delete_prefix("skyblip-").capitalize}" }
 
     def usb_link?(slug, source)
       enabled = false

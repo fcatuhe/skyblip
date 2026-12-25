@@ -2,9 +2,10 @@
 set -euo pipefail
 
 mode=${1:-build}
+product=${2:-}
 case "$mode" in
   build|twister) ;;
-  *) echo "usage: setup_zephyr_ci.sh [build|twister]" >&2; exit 1 ;;
+  *) echo "usage: setup_zephyr_ci.sh [build|twister] [product]" >&2; exit 1 ;;
 esac
 
 root=$(pwd)
@@ -12,6 +13,7 @@ venv=$root/.zephyr-venv
 sdk_base=$HOME/.cache/zephyr-sdk
 python=$venv/bin/python3
 west=$venv/bin/west
+espressif=$root/modules/hal/espressif
 
 if [ ! -x "$west" ]; then
   python3 -m venv "$venv"
@@ -22,45 +24,86 @@ if [ ! -d "$root/.west" ]; then
   "$west" init -l "$root/firmware"
 fi
 
-if [ ! -f "$root/zephyr/SDK_VERSION" ] || [ ! -f "$root/bootloader/mcuboot/scripts/requirements.txt" ]; then
+wants_espressif() { grep -qs -- '- hal_espressif$' "$root/firmware/west.yml"; }
+needs_espressif() {
+  [ "$mode" = build ] && wants_espressif || return 1
+  if [ -z "$product" ]; then return 0; fi
+  grep -qs '^skyblip_product_board(.*esp32' "$root/firmware/products/$product/CMakeLists.txt" 2>/dev/null
+}
+
+fetch_espressif_blobs() {
+  local module_yml=$espressif/zephyr/module.yml stamp=$root/.west/skyblip-espressif-blobs.sha256 hash="" attempt
+  if [ -f "$module_yml" ]; then
+    hash=$(sha256sum "$module_yml" | cut -d' ' -f1)
+    if [ "$(cat "$stamp" 2>/dev/null || true)" = "$hash" ]; then return 0; fi
+  fi
+  for attempt in 1 2 3 4 5; do
+    if "$west" blobs fetch hal_espressif; then
+      if [ -n "$hash" ]; then echo "$hash" > "$stamp"; fi
+      return 0
+    fi
+    [ "$attempt" -lt 5 ] || return 1
+    echo "west blobs fetch failed (attempt $attempt/5), retrying..." >&2
+    sleep "${SKYBLIP_BLOB_RETRY_DELAY:-$((attempt * 3))}"
+  done
+}
+
+if [ ! -f "$root/zephyr/SDK_VERSION" ] || [ ! -f "$root/bootloader/mcuboot/scripts/requirements.txt" ] \
+   || { wants_espressif && [ ! -d "$espressif" ]; }; then
   "$west" update --narrow --fetch-opt=--depth=1
 fi
 
+requirements=("$root/zephyr/scripts/requirements-base.txt" "$root/bootloader/mcuboot/scripts/requirements.txt")
+if wants_espressif; then requirements+=("$espressif/zephyr/requirements.txt"); fi
 req_stamp=$venv/.skyblip-req-$mode.sha256
-req_hash=$(sha256sum "$root/zephyr/scripts/requirements-base.txt" "$root/bootloader/mcuboot/scripts/requirements.txt" | sha256sum | cut -d' ' -f1)
+req_hash=$(sha256sum "${requirements[@]}" | sha256sum | cut -d' ' -f1)
 if [ "$(cat "$req_stamp" 2>/dev/null || true)" != "$req_hash" ]; then
   extra=()
   if [ "$mode" = twister ]; then
     extra=(colorama "ply>=3.10" "junitparser>=3.0.0" natsort)
   fi
-  "$python" -m pip install --quiet \
-    -r "$root/zephyr/scripts/requirements-base.txt" \
-    -r "$root/bootloader/mcuboot/scripts/requirements.txt" \
-    "${extra[@]}"
+  "$python" -m pip install --quiet "${requirements[@]/#/-r}" "${extra[@]}"
   echo "$req_hash" > "$req_stamp"
 fi
 
+if needs_espressif; then fetch_espressif_blobs; fi
+
 version=$(cat "$root/zephyr/SDK_VERSION")
 sdk_dir=$sdk_base/zephyr-sdk-$version
-if [ ! -x "$sdk_dir/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc" ]; then
+toolchains=(arm-zephyr-eabi)
+if needs_espressif; then toolchains+=(xtensa-espressif_esp32s3_zephyr-elf); fi
+missing=()
+for toolchain in "${toolchains[@]}"; do
+  [ -x "$sdk_dir/gnu/$toolchain/bin/$toolchain-gcc" ] || missing+=("$toolchain")
+done
+
+if [ ${#missing[@]} -gt 0 ]; then
   host=linux-$(uname -m)
   release=https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v$version
   minimal=zephyr-sdk-${version}_${host}_minimal.tar.xz
-  toolchain=toolchain_gnu_${host}_arm-zephyr-eabi.tar.xz
   pins=$root/firmware/zephyr-sdk.sha256
+  archives=()
+  [ -f "$sdk_dir/cmake/zephyr_sdk_export.cmake" ] || archives+=("$minimal")
+  for toolchain in "${missing[@]}"; do archives+=("toolchain_gnu_${host}_$toolchain.tar.xz"); done
   downloads=$(mktemp -d)
   trap 'rm -rf "$downloads"' EXIT
-  mkdir -p "$sdk_base"
-  awk -v a="$minimal" -v b="$toolchain" '$2 == a || $2 == b' "$pins" > "$downloads/expected.sum"
-  [ "$(wc -l < "$downloads/expected.sum")" = 2 ] \
-    || { echo "FAIL: $pins does not pin $minimal and $toolchain (update it for SDK $version)" >&2; exit 1; }
-  for file in "$minimal" "$toolchain"; do
-    curl -fsSL -o "$downloads/$file" "$release/$file"
+  for archive in "${archives[@]}"; do
+    awk -v name="$archive" '$2 == name' "$pins" >> "$downloads/expected.sum"
+  done
+  [ "$(wc -l < "$downloads/expected.sum")" = ${#archives[@]} ] \
+    || { echo "FAIL: $pins does not pin ${archives[*]} (update it for SDK $version)" >&2; exit 1; }
+  for archive in "${archives[@]}"; do
+    curl -fsSL -o "$downloads/$archive" "$release/$archive"
   done
   (cd "$downloads" && sha256sum -c expected.sum)
-  [ -d "$sdk_dir" ] || tar -xf "$downloads/$minimal" -C "$sdk_base"
   mkdir -p "$sdk_dir/gnu"
-  tar -xf "$downloads/$toolchain" -C "$sdk_dir/gnu"
+  for archive in "${archives[@]}"; do
+    if [ "$archive" = "$minimal" ]; then
+      tar -xf "$downloads/$archive" -C "$sdk_base"
+    else
+      tar -xf "$downloads/$archive" -C "$sdk_dir/gnu"
+    fi
+  done
 fi
 
 cmake -P "$sdk_dir/cmake/zephyr_sdk_export.cmake" >/dev/null

@@ -54,6 +54,7 @@ class Sx1262 {
 
     Status transmit(const uint8_t* data, uint8_t bytes);
     Status stage_tx(const uint8_t* data, uint8_t bytes);
+    Status set_conducted_power(int8_t dbm);
     Status key_tx();
     uint32_t air_us(uint8_t bytes) const;
     Status start_receive();
@@ -229,6 +230,9 @@ constexpr uint8_t kRampTime200Us = 0x04;
 constexpr uint16_t kOcpRegister = 0x08E7;
 constexpr uint16_t kOcpLimitMa = 120;
 constexpr uint8_t kOcpLimitSteps = static_cast<uint8_t>(kOcpLimitMa * 2 / 5);
+constexpr uint16_t kOcpRatedPowerLimitMa = 140;
+constexpr uint8_t kOcpRatedPowerLimitSteps = static_cast<uint8_t>(kOcpRatedPowerLimitMa * 2 / 5);
+constexpr int8_t kConductedFloorDbm = -9;
 
 constexpr uint16_t kTxClampRegister = 0x08D8;
 constexpr uint8_t kTxClampWidenBits = 0x1E;

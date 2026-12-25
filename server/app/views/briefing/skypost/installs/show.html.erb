@@ -6,19 +6,40 @@
   <h1 class="unit-name"><%= t("briefing.skypost.install.title") %></h1>
 </header>
 
-<ol class="setup-steps">
-  <li><%= t("briefing.skypost.install.steps.flash") %></li>
-  <li><%= t("briefing.skypost.install.steps.activate") %></li>
-  <li><%= t("briefing.skypost.install.steps.site") %></li>
-</ol>
+<section aria-labelledby="skypost-flash" data-controller="skypost-install"
+         <% if @factory_file %>
+           data-skypost-install-url-value="<%= release_asset_path(release_tag: @factory_release.tag, file: @factory_file) %>"
+           data-skypost-install-sha256-value="<%= @factory_release.asset_sha256(@factory_file) %>"
+         <% end %>>
+  <h2 class="unit-label" id="skypost-flash">1. <%= t("briefing.skypost.install.steps.flash") %></h2>
+  <p class="unit-lede"><%= t("briefing.skypost.install.lede") %></p>
+  <p class="note"><%= t("briefing.skypost.install.usb.warning") %></p>
+  <% if @factory_file %>
+    <div class="app-actions">
+      <button type="button" class="button-app" data-skypost-install-target="control" data-action="skypost-install#latest" disabled><%= t("briefing.skypost.install.usb.latest") %></button>
+      <code><%= @factory_file %></code>
+    </div>
+  <% end %>
+  <div class="app-actions">
+    <input type="file" accept=".bin" aria-label="skyPost .factory.bin" data-skypost-install-target="file control" data-action="change->skypost-install#local" disabled>
+    <button type="button" class="button-app" data-skypost-install-target="control" data-action="skypost-install#local" disabled><%= t("briefing.skypost.install.usb.local") %></button>
+  </div>
+  <progress max="100" value="0" aria-labelledby="skypost-flash" data-skypost-install-target="progress" hidden></progress>
+  <p role="status" data-skypost-install-target="status"></p>
+  <details>
+    <summary>BOOT / RESET</summary>
+    <p><%= t("briefing.skypost.install.usb.sync_failed") %></p>
+    <%= render "shared/device", device: :skypost, label: t("briefing.figures.skypost_boot"),
+          marks: { boot: t("briefing.figures.hold"), reset: t("briefing.figures.reset_tap"), usb: t("briefing.figures.plug") } %>
+  </details>
+</section>
 
 <section aria-labelledby="skypost-install-webserial"
          data-controller="skypost-station"
          data-skypost-station-challenges-value="<%= activation_challenges_path %>"
          data-skypost-station-registrations-value="<%= activation_registrations_path %>"
          data-skypost-station-stations-base-value="<%= briefing_skypost_root_path %>/stations">
-  <h2 class="unit-label" id="skypost-install-webserial"><%= t("briefing.skypost.install.webserial_title") %></h2>
-  <p class="unit-lede"><%= t("briefing.skypost.install.lede") %></p>
+  <h2 class="unit-label" id="skypost-install-webserial">2. <%= t("briefing.skypost.install.usb.activate") %></h2>
   <div class="app-actions">
     <button type="button" class="button-app" data-skypost-station-target="connectBle" data-action="skypost-station#connectBle"><%= t("briefing.skypost.station.connect_bluetooth") %></button>
     <button type="button" class="button-app" data-skypost-station-target="connectUsb" data-action="skypost-station#connectUsb"><%= t("briefing.skypost.station.connect_usb") %></button>

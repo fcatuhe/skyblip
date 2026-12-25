@@ -81,6 +81,25 @@ class ReleaseFilesTest < Minitest::Test
     end
   end
 
+  def test_a_skypost_ships_a_factory_image_beside_its_update_image
+    within do |images, simulator, source, release|
+      write_product_image(images, "skypost", hub_image: false)
+      ReleaseFiles.new(images).stage(into: release, name: "dev-1010", simulator:, source:)
+
+      assert_equal %w[skypost-dev-1010.factory.bin skypost-dev-1010.signed.bin], Dir.children(release).grep(/\Askypost/).sort
+      assert_checksums release
+    end
+  end
+
+  def test_a_product_ships_one_installer
+    within do |images, _simulator, _source, _release|
+      File.write(File.join(images, "skyblip-go.factory.bin"), "planted\n")
+      error = assert_raises(ArgumentError) { ReleaseFiles.new(images) }
+
+      assert_equal "Unexpected files in #{images}: skyblip-go.factory.bin", error.message
+    end
+  end
+
   def test_a_file_no_product_build_writes_is_refused
     %w[skyblip-go.signed.bin.orig skyblip-simulator-embed.js].each do |planted|
       within do |images, _simulator, _source, _release|

@@ -2,7 +2,9 @@
 
 #include "hardware/platform/zephyr/usb_link.h"
 
+#if defined(CONFIG_SOC_FAMILY_NORDIC_NRF)
 #include <hal/nrf_power.h>
+#endif
 #include <mgmt/mcumgr/transport/smp_reassembly.h>
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
@@ -44,6 +46,14 @@ constexpr int64_t kSmpTxWaitStepMs = 50;
 constexpr int64_t kRxRetryMs = 2;
 
 const struct device* const g_cdc = DEVICE_DT_GET(DT_NODELABEL(cdc_acm_uart0));
+
+bool vbus_present() {
+#if defined(CONFIG_SOC_FAMILY_NORDIC_NRF)
+    return nrf_power_usbregstatus_vbusdet_get(NRF_POWER);
+#else
+    return true;
+#endif
+}
 
 K_MUTEX_DEFINE(g_usb_mutex);
 K_MUTEX_DEFINE(g_rx_mutex);
@@ -180,9 +190,7 @@ void consume_rx_chunk_locked() {
     while (g_rx_chunk_pos < g_rx_chunk_len && !g_has_pending_rx) {
         const uint8_t byte = g_rx_chunk[g_rx_chunk_pos++];
         if (!g_decoder.feed(byte, g_rx_wire)) continue;
-        if (!connected() && atomic_get(&g_enabled) != 0 &&
-            nrf_power_usbregstatus_vbusdet_get(NRF_POWER))
-            connect_session();
+        if (!connected() && atomic_get(&g_enabled) != 0 && vbus_present()) connect_session();
         dispatch_frame(g_rx_wire);
     }
 }
@@ -400,7 +408,7 @@ Status begin_locked() {
 
     g_initialized = true;
     g_shutting_down = false;
-    if (nrf_power_usbregstatus_vbusdet_get(NRF_POWER)) enable_usb_locked();
+    if (vbus_present()) enable_usb_locked();
     return Status::Ok;
 }
 

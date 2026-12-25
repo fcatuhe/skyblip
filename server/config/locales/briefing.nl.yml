@@ -495,6 +495,8 @@ nl:
       white: Laat los zodra de LED boven de knop wit wordt.
       bravo_press: Een skyBlip Bravo, met zijn ronde knop gemarkeerd met indrukken en de LED erboven gemarkeerd.
       blue: De LED boven de knop knippert snel blauw.
+      skypost_boot: Een skyPost Deck (LilyGO T-Beam Supreme) van voren gezien, met pijlen langs de linkerrand naar BOOT (Ingedrukt houden), RST (Indrukken) en de USB-C-poort.
+      reset_tap: Druk op RST
     tools:
       back: Terug naar jouw apparaten
       title: Ontwikkelaarshulpmiddelen
@@ -584,10 +586,31 @@ nl:
           flash: Firmware flashen
           activate: Station activeren
           site: Locatie instellen
+        usb:
+          activate: "Activeren en instellen"
+          warning: "Alleen voor LilyGO T-Beam Supreme. De firmware wordt vervangen. Laat de USB-kabel aangesloten."
+          latest: "T-Beam Supreme via USB flashen"
+          local: "Lokaal .factory.bin-bestand flashen"
+          connecting: "Verbinding maken"
+          loading: "Firmware lezen"
+          syncing: "Synchroniseren"
+          erasing: "Geheugen wissen"
+          flashing: "Firmware schrijven"
+          verifying: "Firmware controleren"
+          rebooting: "Opnieuw opstarten"
+          done: "Installatie voltooid. Maak hieronder verbinding om te activeren."
+          no_serial: "Gebruik Chrome of Edge op een computer met Web Serial."
+          cancelled: "Geannuleerd. Kies de USB-poort opnieuw."
+          wrong_chip: "Kies een T-Beam Supreme met ESP32-S3."
+          sync_failed: "Houd BOOT ingedrukt, druk kort op RESET, laat BOOT los en probeer het opnieuw."
+          write_failed: "Schrijven mislukt. Controleer het bestand en probeer het opnieuw."
+          verify_failed: "Controle mislukt. Flash opnieuw voor activering."
+          link_lost: "Sluit andere seriële toepassingen en sluit de USB-kabel opnieuw aan."
+          invalid: "Kies een geldig skyPost .factory.bin-bestand of download het opnieuw."
         webserial_title: WebSerial-installatie en activering
         lede: "Sluit het skyPost Deck-bord via USB aan op deze computer in Chrome of Edge. WebSerial flasht de ESP32-S3-firmware en activeert het station op skyblip.eu om het adres post-00xxxx toe te wijzen."
         board_label: Hardware
-        board_value: LilyGO T-Beam Supreme of Heltec WiFi LoRa 32 V4.3 (ESP32-S3)
+        board_value: LilyGO T-Beam Supreme (ESP32-S3)
         usb_id_label: USB-leveranciers-ID
         activation_label: Activering
         activation_value: Wijst een grondstationadres post-00xxxx toe via Ed25519-challenge-response

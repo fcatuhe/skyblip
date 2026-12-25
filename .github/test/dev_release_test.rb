@@ -79,6 +79,19 @@ class DevReleaseTest < Minitest::Test
     end
   end
 
+  def test_a_skypost_is_noted_by_its_name_with_its_factory_image
+    Dir.mktmpdir do |root|
+      run = publish(root, ref: "main", products: %w[skypost], tags: [])
+
+      assert run.success, run.output
+      notes = run.creates.first.then { |create| create[create.index("--notes") + 1] }
+      assert_includes notes, "## skyPost\n\nRadio protocols: ADS-L 0.8.1."
+      assert_includes notes, "- `.signed.bin` installs over Bluetooth or USB"
+      assert_includes notes, "- `.factory.bin` holds the bootloader and the image for a first install over USB"
+      refute_includes notes, ".uf2"
+    end
+  end
+
   def test_a_run_of_one_product_publishes_that_product_alone
     Dir.mktmpdir do |root|
       run = publish(root, ref: "main", products: %w[skyblip-go], tags: [])

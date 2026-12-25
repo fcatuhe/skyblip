@@ -10,7 +10,7 @@ PLATFORM = FIRMWARE / "hardware" / "platform" / "zephyr"
 PROTOCOLS = FIRMWARE / "protocols"
 
 
-def configure(activation, imu_image, central=False, usb=False):
+def configure(activation, imu_image, central=False, usb=False, wifi=False):
     with tempfile.TemporaryDirectory() as build:
         subprocess.run(
             ["cmake", "-S", str(PROJECT), "-B", build,
@@ -18,6 +18,7 @@ def configure(activation, imu_image, central=False, usb=False):
              f"-DCONFIG_SKYBLIP_IMU_IMAGE={'ON' if imu_image else 'OFF'}",
              f"-DCONFIG_BT_CENTRAL={'ON' if central else 'OFF'}",
              f"-DCONFIG_USB_DEVICE_STACK_NEXT={'ON' if usb else 'OFF'}",
+             f"-DCONFIG_WIFI={'ON' if wifi else 'OFF'}",
              "-DCONFIG_SKYBLIP_IMU_IMAGE_LINKED=OFF"],
             check=True, capture_output=True, text=True)
         built = pathlib.Path(build)
@@ -48,6 +49,14 @@ class SharedLayers(unittest.TestCase):
         with_usb, _, _ = configure(activation=False, imu_image=False, usb=True)
         self.assertNotIn("usb_link.cpp", without_usb)
         self.assertIn("usb_link.cpp", with_usb)
+
+    def test_the_station_network_and_its_tls_roots_are_built_only_with_wifi(self):
+        without_wifi, without_roots, _ = configure(activation=False, imu_image=False)
+        with_wifi, with_roots, _ = configure(activation=False, imu_image=False, wifi=True)
+        self.assertNotIn("station_network.cpp", without_wifi)
+        self.assertNotIn("tls_roots.pem.inc", without_roots)
+        self.assertIn("station_network.cpp", with_wifi)
+        self.assertIn("tls_roots.pem.inc", with_roots)
 
     def test_every_protocol_stack_goes_into_the_image_and_its_tests_do_not(self):
         _, _, protocols = configure(activation=False, imu_image=False)

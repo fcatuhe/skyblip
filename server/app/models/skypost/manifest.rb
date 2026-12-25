@@ -24,7 +24,7 @@ class Skypost::Manifest
 
   private
     def entry_for(release, file)
-      {
+      entry = {
         tag: release.tag,
         version: release.version,
         track: release.track,
@@ -35,5 +35,11 @@ class Skypost::Manifest
         sha256: release.asset_sha256(file),
         url: @url_for_asset.call(release, file)
       }
+      factory = file.sub(/\.(?:signed\.)?bin\z/, ".factory.bin")
+      if release.skypost_factory_files.include?(factory)
+        entry.merge!(factory_file: factory, factory_size: release.asset_size(factory),
+          factory_sha256: release.asset_sha256(factory), factory_url: @url_for_asset.call(release, factory))
+      end
+      entry
     end
 end

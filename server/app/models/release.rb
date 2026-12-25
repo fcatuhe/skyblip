@@ -7,6 +7,7 @@ class Release
   API_URL = "https://api.github.com/repos/#{REPOSITORY}/releases?per_page=100".freeze
   TAG = /\A(?:v\d+\.\d+\.\d+(?:[.+-][A-Za-z0-9.-]+)?|dev-\d+(?:-[A-Za-z0-9.-]+)?)\z/
   FIRMWARE = /\Askyblip-(go|bravo)-[A-Za-z0-9.+-]+(?:\.full)?\.signed\.bin\z/
+  SKYPOST_FACTORY = /\Askypost-[A-Za-z0-9.+-]+\.factory\.bin\z/
   SKYPOST_FIRMWARE = /\Askypost-[A-Za-z0-9.+-]+(?:\.signed)?\.bin\z/
   FULL_FIRMWARE = /\.full\.signed\.bin\z/
   INSTALLER = /\Askyblip-(go|bravo)-[A-Za-z0-9.+-]+\.uf2\z/
@@ -44,13 +45,27 @@ class Release
     nil
   end
 
-  def self.product_of(file) = file[FIRMWARE, 1]
+  def self.product_of(file)
+    file[FIRMWARE, 1] || (SKYPOST_FIRMWARE.match?(file) && !SKYPOST_FACTORY.match?(file) ? "skypost" : nil)
+  end
   def self.kind_of(file) = FULL_FIRMWARE.match?(file) ? "full" : "base"
 
   def self.firmware_shelf(releases)
     images = releases.sort_by(&:committed_at).reverse.flat_map { |release| release.firmware_files.map { |file| [ release, file ] } }
     base, full = images.partition { |_release, file| kind_of(file) == "base" }
     base + full
+  end
+
+  def self.skypost_factory_shelf(releases = all)
+    releases.sort_by(&:committed_at).reverse.flat_map do |release|
+      release.skypost_factory_files.map { |file| [ release, file ] }
+    end
+  end
+
+  def self.skypost_factory(releases = all)
+    available = skypost_factory_shelf(releases)
+    available.find { |release, _file| release.stable? } ||
+      available.find { |release, _file| release.main_development? }
   end
 
   def self.skypost_shelf(releases = all)
@@ -239,7 +254,8 @@ class Release
   def url = "https://github.com/#{REPOSITORY}/releases/tag/#{tag}"
   def simulator? = (SIMULATOR_RUNTIME - assets).empty?
   def firmware_files = assets.grep(FIRMWARE)
-  def skypost_firmware_files = assets.grep(SKYPOST_FIRMWARE)
+  def skypost_firmware_files = assets.grep(SKYPOST_FIRMWARE) - skypost_factory_files
+  def skypost_factory_files = assets.grep(SKYPOST_FACTORY)
   def asset_size(file) = @asset_metadata.dig(file, :size)
   def asset_sha256(file) = @asset_metadata.dig(file, :sha256)
   def installer_file(product) = assets.find { |asset| asset[INSTALLER, 1] == product }

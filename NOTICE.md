@@ -39,6 +39,7 @@ The skyBlip wordmark in `firmware/ui/widgets/wordmark.cpp` is a bitmap rendered 
 | TinyCrypt, in MCUboot's `ext/tinycrypt` | the bootloader's ECDSA-P256 check, with micro-ecc inside it | BSD-3-Clause (Intel) and BSD-2-Clause (Kenneth MacKay), `LICENSES/TinyCrypt.txt` |
 | [CMSIS 6](https://github.com/zephyrproject-rtos/cmsis_6) | the Cortex-M core headers | Apache-2.0 |
 | [hal_nordic](https://github.com/zephyrproject-rtos/hal_nordic) | nrfx and the MDK, the nRF52840's drivers and register definitions | BSD-3-Clause, Copyright (c) 2010 - 2026, Nordic Semiconductor ASA, text below. The MDK's `system_nrf52.c` is Apache-2.0, Copyright (c) 2009-2026 ARM Limited |
+| [hal_espressif](https://github.com/zephyrproject-rtos/hal_espressif) | ESP32-S3 HAL, Wi-Fi and Bluetooth radio blobs, in skyPost images only | Apache-2.0 for HAL sources and Espressif binary license for Wi-Fi/BLE blobs |
 | [Mbed TLS](https://github.com/zephyrproject-rtos/mbedtls) and [TF-PSA-Crypto](https://github.com/zephyrproject-rtos/tf-psa-crypto) | the PSA crypto the Bluetooth host uses | Apache-2.0, chosen from Apache-2.0 OR GPL-2.0-or-later |
 | [zcbor](https://github.com/zephyrproject-rtos/zcbor) | the CBOR codec of MCUmgr | Apache-2.0 |
 | picolibc, from the Zephyr SDK | the C library | BSD-3-Clause and the other permissive licenses in its `COPYING.picolibc`, copied as `LICENSES/picolibc.txt` from the revision Zephyr v4.5.1 pins. Its GPL-2.0 and AGPL-3.0 entries cover tests and a build script, not the library |

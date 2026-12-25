@@ -417,6 +417,8 @@ period are four different things that all read as "a delay" in conversation:
 
 | Constant | Value | Unit | Mechanism |
 |---|---|---|---|
+| `kPassPeriodMs` | 5 | milliseconds | Period |
+| `kPassFloorMs` | 1 | milliseconds | Floor |
 | `kRebootSettleMs` | 500 | milliseconds | Settle |
 
 ## `firmware/products/skypost/services`

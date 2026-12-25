@@ -25,7 +25,8 @@ namespace skyblip::platform::zephyr {
 
 class Rf : public ports::Rf {
    public:
-    static constexpr int kStackBytes = 2048;
+    static constexpr bool kTransmitsOnBandO = IS_ENABLED(CONFIG_SOC_FAMILY_ESPRESSIF_ESP32);
+    static constexpr int kStackBytes = kTransmitsOnBandO ? 4096 : 2048;
     static constexpr int kSpinUs = 200;
     static constexpr uint64_t kSafetyPollUs = 4000;
     static constexpr int kHealthTickMs = 250;
@@ -104,6 +105,10 @@ class Rf : public ports::Rf {
     }
 
     void service(uint32_t) {}
+
+    static void use_antenna(int32_t gain_centi_dbd, int32_t feed_loss_centi_db) {
+        band_o_cca_centi_dbm_ = band_o_cca_threshold_centi_dbm(gain_centi_dbd, feed_loss_centi_db);
+    }
 
    private:
     static void entry(void* self, void*, void*) { static_cast<Rf*>(self)->run(); }
@@ -186,6 +191,8 @@ class Rf : public ports::Rf {
     bool start(const ports::RfPlan& plan, uint64_t armed_at_us) {
         const uint64_t from_us = clock_.microseconds();
         band_ = plan.mode == ports::RfMode::RxOBand ? model::Band::O : model::Band::M;
+        if constexpr (kTransmitsOnBandO)
+            conducted_dbm_ = plan.tx_conducted_dbm.value_or(parts::sx1262::kConductedDbm);
         frequency_hz_ = plan.frequency_hz;
         if (radio_.wake() != Status::Ok) return false;
         if (plan.frequency_hz != 0 && radio_.configure_radio(dwell_config(plan)) != Status::Ok)
@@ -256,11 +263,12 @@ class Rf : public ports::Rf {
         Assessment assessment{};
         if (!burst.forced) {
             assessment = assess(
-                radio_.mode() == parts::RadioMode::Rx, [this] { return read_level(); }, clock_);
+                radio_.mode() == parts::RadioMode::Rx, [this] { return read_level(); }, clock_,
+                cca_threshold_centi_dbm());
             if (burst.key_expired(assessment.ended_us)) return miss_unkeyed(index, fault);
             if (!assessment.clear) return refuse(burst, index, assessment);
         }
-        if (radio_.stage_tx(burst.chips, burst.bytes) != Status::Ok ||
+        if (radio_.stage_tx(burst.chips, burst.bytes) != Status::Ok || set_power() != Status::Ok ||
             radio_.wait_ready() != Status::Ok)
             return miss_unkeyed(index, fault);
         staged_at_us_ = clock_.microseconds();
@@ -276,6 +284,17 @@ class Rf : public ports::Rf {
         keyed_at_us_ = clock_.microseconds();
         tail_from_us_ = keyed_at_us_ + radio_.air_us(burst.bytes);
         return true;
+    }
+
+    Status set_power() {
+        if constexpr (kTransmitsOnBandO) return radio_.set_conducted_power(conducted_dbm_);
+        return Status::Ok;
+    }
+
+    int32_t cca_threshold_centi_dbm() const {
+        if constexpr (kTransmitsOnBandO)
+            if (band_ == model::Band::O) return band_o_cca_centi_dbm_;
+        return kCcaThresholdCentiDbm;
     }
 
     bool refuse(const ports::RfBurst& burst, uint8_t index, const Assessment& assessment) {
@@ -436,6 +455,9 @@ class Rf : public ports::Rf {
     volatile bool parked_{false};
     static Rf* self_;
     static volatile bool abandoned_;
+    inline static int8_t conducted_dbm_ = parts::sx1262::kConductedDbm;
+    inline static volatile int32_t band_o_cca_centi_dbm_ = band_o_cca_threshold_centi_dbm(
+        parts::sx1262::kAntennaGainCentiDbd, parts::sx1262::kFeedLossCentiDb);
 };
 
 inline Rf* Rf::self_ = nullptr;

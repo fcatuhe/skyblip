@@ -1,0 +1,17 @@
+identifier: t_beam_supreme/esp32s3/procpu
+name: LilyGO T-Beam Supreme PROCPU
+type: mcu
+arch: xtensa
+toolchain:
+  - zephyr
+supported:
+  - gpio
+  - i2c
+  - spi
+  - uart
+  - watchdog
+  - entropy
+  - usbd
+  - ble
+  - wifi
+vendor: lilygo

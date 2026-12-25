@@ -495,6 +495,8 @@ de:
       white: Lassen Sie los, wenn die LED über der Taste weiß leuchtet.
       bravo_press: Ein skyBlip Bravo mit markierter runder Taste zum Drücken und der LED direkt darüber.
       blue: Die LED über der Taste blinkt schnell blau.
+      skypost_boot: Ein skyPost Deck (LilyGO T-Beam Supreme) von vorn, mit Pfeilen links auf BOOT (Halten), RST (kurz drücken) und den USB-C-Anschluss.
+      reset_tap: RST drücken
     tools:
       back: Zurück zu Ihren Geräten
       title: Entwicklerwerkzeuge
@@ -584,10 +586,31 @@ de:
           flash: Firmware flashen
           activate: Station aktivieren
           site: Standort einrichten
+        usb:
+          activate: "Aktivieren und einrichten"
+          warning: "Nur für LilyGO T-Beam Supreme. Die Firmware wird ersetzt. Lassen Sie das USB-Kabel angeschlossen."
+          latest: "T-Beam Supreme über USB flashen"
+          local: "Lokale .factory.bin flashen"
+          connecting: "Verbindung wird hergestellt"
+          loading: "Firmware wird gelesen"
+          syncing: "Synchronisierung"
+          erasing: "Speicher wird gelöscht"
+          flashing: "Firmware wird geschrieben"
+          verifying: "Firmware wird geprüft"
+          rebooting: "Neustart"
+          done: "Installation abgeschlossen. Verbinden Sie die Station unten zur Aktivierung."
+          no_serial: "Verwenden Sie Chrome oder Edge auf einem Computer mit Web Serial."
+          cancelled: "Abgebrochen. Wählen Sie den USB-Anschluss erneut."
+          wrong_chip: "Wählen Sie ein T-Beam Supreme mit ESP32-S3."
+          sync_failed: "Halten Sie BOOT gedrückt, drücken Sie kurz RESET, lassen Sie BOOT los und versuchen Sie es erneut."
+          write_failed: "Schreiben fehlgeschlagen. Prüfen Sie die Datei und versuchen Sie es erneut."
+          verify_failed: "Prüfung fehlgeschlagen. Flashen Sie vor der Aktivierung erneut."
+          link_lost: "Schließen Sie andere serielle Anwendungen und verbinden Sie das USB-Kabel erneut."
+          invalid: "Wählen Sie eine gültige skyPost .factory.bin oder wiederholen Sie den Download."
         webserial_title: WebSerial-Installation und Aktivierung
         lede: "Das skyPost-Deck-Board per USB in Chrome oder Edge an diesen Computer anschließen. WebSerial flasht die ESP32-S3-Firmware und aktiviert die Station auf skyblip.eu, um ihre Adresse post-00xxxx zuzuweisen."
         board_label: Hardware
-        board_value: LilyGO T-Beam Supreme oder Heltec WiFi LoRa 32 V4.3 (ESP32-S3)
+        board_value: LilyGO T-Beam Supreme (ESP32-S3)
         usb_id_label: USB-Hersteller-ID
         activation_label: Aktivierung
         activation_value: Weist eine Bodenstationsadresse post-00xxxx per Ed25519-Challenge-Response zu

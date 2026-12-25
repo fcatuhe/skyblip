@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 import os
+import pathlib
 import struct
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+from flash_slot import slot0  # noqa: E402
 
 USAGE = "usage: python3 scripts/size_check.py <zephyr.elf>"
 
@@ -11,6 +16,15 @@ PT_LOAD = 1
 SWAP_SECTOR_BYTES = 0x1000
 SWAP_SPARE_SECTORS = 2
 SIGNED_IMAGE = "zephyr.signed.bin"
+DEVICETREE = "zephyr.dts"
+ESP32S3_DRAM = (0x3FC88000, 0x3FCE4F00)
+ESP32S3_SRAM1_END = 0x3FCF0000
+ESP32S3_WINDOWS = {
+    "IRAM": (0x40370000, 0x403E0000),
+    "RTC RAM": (0x50000000, 0x50002000),
+    "flash code": (0x42000000, 0x44000000),
+    "flash data and PSRAM": (0x3C000000, 0x3E000000),
+}
 
 
 def main(argv):
@@ -26,7 +40,11 @@ def main(argv):
     signed_path = os.path.join(os.path.dirname(elf_path), SIGNED_IMAGE)
     signed_bytes = os.path.getsize(signed_path) if os.path.isfile(signed_path) else None
     with open(elf_path, "rb") as elf, open(config_path) as config:
-        lines, found = report(elf.read(), config.read(), signed_bytes)
+        elf_bytes, config_text = elf.read(), config.read()
+    if is_esp32s3(kconfig(config_text)):
+        lines, found = esp32s3_report(elf_bytes, config_text, devicetree_beside(elf_path), signed_bytes)
+    else:
+        lines, found = report(elf_bytes, config_text, signed_bytes)
     for line in lines:
         print(line)
     for problem in found:
@@ -80,10 +98,71 @@ def report(elf, config_text, signed_bytes=None):
     return lines, found
 
 
+def is_esp32s3(config):
+    return config.get("CONFIG_SOC_SERIES_ESP32S3") == "y"
+
+
+def devicetree_beside(elf_path):
+    path = pathlib.Path(elf_path).with_name(DEVICETREE)
+    return path.read_text() if path.is_file() else ""
+
+
+def esp32s3_report(elf, config_text, devicetree, signed_bytes=None):
+    config = kconfig(config_text)
+    try:
+        slot_bytes = slot0(devicetree)[1]
+        loads = load_segments(elf)
+    except ValueError as error:
+        return [], [str(error)]
+    dram_start, dram_end = ESP32S3_DRAM
+    image_used, dram_top = 0, dram_start
+    outside = []
+    for address, load_address, file_bytes, memory_bytes in loads:
+        if file_bytes:
+            image_used = max(image_used, load_address + file_bytes)
+        if dram_start <= address < ESP32S3_SRAM1_END:
+            dram_top = max(dram_top, address + memory_bytes)
+        elif not in_esp32s3_window(address, load_address, memory_bytes, slot_bytes):
+            outside.append(f"a segment at 0x{address:08x} is outside every ESP32-S3 memory")
+    if outside:
+        return [], outside
+
+    image_budget = slot_bytes - int(config["CONFIG_ROM_END_OFFSET"], 0)
+    dram_used, dram_budget = dram_top - dram_start, dram_end - dram_start
+    lines = [f"flash: {image_used} B used / {image_budget} B budget "
+             f"({100.0 * image_used / image_budget:.1f}%), the slot less MCUboot's footer",
+             f"DRAM: {dram_used} B static, stacks and heap included / {dram_budget} B "
+             f"({100.0 * dram_used / dram_budget:.1f}%)"]
+    found = []
+    if image_used > image_budget:
+        found.append(f"over the flash budget by {image_used - image_budget} B")
+    if dram_used > dram_budget:
+        found.append(f"over the DRAM budget by {dram_used - dram_budget} B")
+    swap_line, swap_problem = esp32s3_swap_report(config, slot_bytes, signed_bytes)
+    return lines + [swap_line], found + swap_problem
+
+
+def in_esp32s3_window(address, load_address, memory_bytes, slot_bytes):
+    in_image_header = address == load_address and address + memory_bytes <= slot_bytes
+    return in_image_header or any(start <= address and address + memory_bytes <= end
+                                  for start, end in ESP32S3_WINDOWS.values())
+
+
+def esp32s3_swap_report(config, slot_bytes, signed_bytes):
+    footer_bytes = int(config.get("CONFIG_MCUBOOT_UPDATE_FOOTER_SIZE", "0"), 0)
+    if config.get("CONFIG_MCUBOOT_BOOTLOADER_MODE_SWAP_USING_MOVE") != "y" or not footer_bytes:
+        return "swap: unknown", ["not a swap-using-move build with an update footer: no swap limit to hold it to"]
+    return held_to_swap(signed_bytes, slot_bytes - footer_bytes)
+
+
 def swap_report(config, signed_bytes):
+    return held_to_swap(signed_bytes,
+                        int(config["CONFIG_FLASH_LOAD_SIZE"], 0) - SWAP_SPARE_SECTORS * SWAP_SECTOR_BYTES)
+
+
+def held_to_swap(signed_bytes, swap_budget):
     if signed_bytes is None:
         return "swap: no signed image", [f"no {SIGNED_IMAGE} beside the ELF to hold to the swap limit"]
-    swap_budget = int(config["CONFIG_FLASH_LOAD_SIZE"], 0) - SWAP_SPARE_SECTORS * SWAP_SECTOR_BYTES
     line = (f"swap: {signed_bytes} B signed / {swap_budget} B budget "
             f"({100.0 * signed_bytes / swap_budget:.1f}%), the slot less MCUboot's trailer and spare sectors")
     if signed_bytes > swap_budget:

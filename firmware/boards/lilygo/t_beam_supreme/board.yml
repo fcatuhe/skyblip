@@ -1,0 +1,6 @@
+board:
+  name: t_beam_supreme
+  full_name: LilyGO T-Beam Supreme (skyPost Deck)
+  vendor: lilygo
+  socs:
+    - name: esp32s3
