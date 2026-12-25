@@ -9,19 +9,29 @@ export const BAUD_RATE = 115200;
 export const DRIVE_FILE = 'SKYBLIP.UF2';
 const INFO_FILE = 'INFO_UF2.TXT';
 export const DRIVE_NAMES = { go: 'TECHOBOOT', bravo: 'X1' };
-const FIRMWARE_OF_PORT = {
-  0x239a: { 0x0029: 'bootloader', 0x002a: 'bootloader', 0x4405: 'meshtastic', 0x8029: 'softrf' },
-  0x2886: { 0x0057: 'bootloader' },
-  0x1209: { 0x5afe: 'skyblip' },
+const PORT_INFO = {
+  0x239a: {
+    0x0029: { firmware: 'bootloader', product: 'go' },
+    0x002a: { firmware: 'bootloader', product: 'go' },
+    0x4405: { firmware: 'meshtastic', product: 'go' },
+    0x8029: { firmware: 'adafruit', product: null },
+    0x802a: { firmware: 'adafruit', product: null },
+  },
+  0x2886: {
+    0x0057: { firmware: 'bootloader', product: 'bravo' },
+  },
+  0x1209: {
+    0x5afe: { firmware: 'skyblip', product: null },
+  },
 };
-const PRODUCT_OF_VENDOR = { 0x239a: 'go', 0x2886: 'bravo' };
-const FIRMWARE_WITH_ONE_PORT_ON_BOTH_PRODUCTS = ['softrf'];
+const PRODUCT_OF_VENDOR = { 0x2886: 'bravo' };
 
 export function portOf(info = {}) {
   const vendor = info.usbVendorId ?? null;
   const id = info.usbProductId ?? null;
-  const firmware = FIRMWARE_OF_PORT[vendor]?.[id] ?? 'unknown';
-  const product = FIRMWARE_WITH_ONE_PORT_ON_BOTH_PRODUCTS.includes(firmware) ? null : PRODUCT_OF_VENDOR[vendor] ?? null;
+  const known = PORT_INFO[vendor]?.[id];
+  const firmware = known?.firmware ?? 'unknown';
+  const product = known ? known.product : PRODUCT_OF_VENDOR[vendor] ?? null;
   return { vendor, id, firmware, product };
 }
 
@@ -74,7 +84,6 @@ export class Installer {
     if (usb.firmware === 'skyblip') return this.#set({ phase: 'running_skyblip', port, product: null, notice: null });
     this.#watch(port);
     if (usb.firmware === 'bootloader') return this.#set({ phase: 'drive', product: usb.product, drive: 'ready' });
-    if (usb.firmware === 'softrf') return this.#set({ phase: 'drive', product: usb.product, drive: 'gesture' });
     this.#set({ phase: 'reading' });
     try {
       await port.open({ baudRate: BAUD_RATE });
@@ -92,12 +101,12 @@ export class Installer {
     await link.close();
     await port.close().catch(error => console.warn('The serial port did not close, it is probably gone already:', error.message));
     if (identity) this.#record('installer.identified', { product: identity.product, hw_model: identity.hwModel, version: identity.firmwareVersion });
-    if (!identity) return this.#set({ phase: 'drive', product: usb.product, drive: 'gesture' });
+    if (!identity) return this.#set({ phase: 'drive', product: usb.product, drive: 'unidentified' });
     if (!identity.product) return this.#set({ phase: 'idle', meshtastic: identity, notice: { key: 'other_board' } });
     this.#set({ phase: 'drive', product: identity.product, tag: identity.tag, meshtastic: identity, drive: 'restarted' });
   }
 
-  enterDrive({ product = null, drive = 'gesture', tag = null } = {}) {
+  enterDrive({ product = null, drive = 'by_hand', tag = null } = {}) {
     this.#set({ phase: 'drive', product, drive, tag, port: null, notice: null });
   }
 
@@ -115,7 +124,7 @@ export class Installer {
     if (!board.product) return this.#set({ phase: 'drive', notice: { key: board.id ? 'other_board' : 'not_drive', detail: board.id } });
     const product = board.product;
     this.#record('installer.drive_chosen', { board: board.id, product, softdevice: board.softdevice });
-    if (!board.fits) return this.#set({ phase: 'drive', notice: product === 'bravo' ? { key: 'downgraded_bootloader' } : { key: 'other_softdevice', detail: board.softdevice } });
+    if (!board.fits) return this.#set({ phase: 'drive', notice: board.downgraded ? { key: 'downgraded_bootloader' } : { key: 'other_softdevice', detail: board.softdevice } });
     this.#set({ phase: 'downloading', product, board: board.id, tag: product === this.#state.product ? this.#state.tag : null });
     let image;
     try {

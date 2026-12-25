@@ -206,6 +206,8 @@ class Briefing::UsbLinkTest < ApplicationSystemTestCase
       click_button "Install"
       assert_button "Install it by hand instead"
       click_button "Install it by hand instead"
+      assert_text "Follow the steps for your model to start its installer, then choose the USB drive named TECHOBOOT or X1:"
+      assert_no_text "SoftRF"
       assert_text "Go: press RESET twice, quickly."
       assert_button "Choose the drive"
     end

@@ -109,20 +109,27 @@ test('a T-Echo running Meshtastic is named, restarted into its drive, and given 
   assert.deepEqual(readSpan(blocks, page, RECORD_BYTES), trustRecord(KEY));
 });
 
-test('an X1 gets the Bravo image, written at its own slot0', async () => {
-  const { unit, drive } = installer({ node: new FakeNode({ hwModel: 128 }), drive: new FakeDrive(X1_INFO) });
+test('an X1 running factory Meshtastic on the shared Adafruit port 0x239a:0x8029 is probed, restarted, and gets the Bravo image at its own slot0', async () => {
+  const node = new FakeNode({ nodeNum: 0x9a5c1d, hwModel: 128 });
+  const port = new FakePort(node, { usbVendorId: 0x239a, usbProductId: 0x8029 });
+  const { unit, drive, recorded } = installer({ port, node, drive: new FakeDrive(X1_INFO) });
   await unit.restart();
+  assert.deepEqual(port.opened, { baudRate: 115200 });
+  assert.equal(node.restarted, true);
+  assert.deepEqual({ phase: unit.state.phase, drive: unit.state.drive, product: unit.state.product, tag: unit.state.tag },
+    { phase: 'drive', drive: 'restarted', product: 'bravo', tag: 0x5c1d });
+  assert.deepEqual(recorded.find(([name]) => name === 'installer.port_chosen'), ['installer.port_chosen', { usb_vendor: 0x239a, usb_product: 0x8029, firmware: 'adafruit' }]);
   await unit.install();
   assert.equal(unit.state.product, 'bravo');
   assert.equal(unit.state.phase, 'written');
   assert.ok(readSpan(written(drive), LAYOUTS.bravo.slot0, 4).every((byte, at) => byte === [0x3d, 0xb8, 0xf3, 0x96][at]));
 });
 
-test('a port that is not Meshtastic leads to the drive by hand, without a tag, for the product its USB vendor names', async () => {
+test('a port that is not Meshtastic leads to unidentified drive mode, without a tag, for the product its USB vendor names', async () => {
   const { unit } = installer({ port: new FakePort(new FakeNode({ answers: false }), { usbVendorId: 0x2886, usbProductId: 0x1234 }) });
   await unit.restart();
   assert.deepEqual({ phase: unit.state.phase, drive: unit.state.drive, product: unit.state.product, tag: unit.state.tag, notice: unit.state.notice },
-    { phase: 'drive', drive: 'gesture', product: 'bravo', tag: null, notice: null });
+    { phase: 'drive', drive: 'unidentified', product: 'bravo', tag: null, notice: null });
 });
 
 test('a unit already in its bootloader goes straight to its drive, and is never opened', async () => {
@@ -155,17 +162,26 @@ test('a unit already running skyBlip is handed over as running_skyblip without o
   assert.deepEqual(recorded.find(([name]) => name === 'installer.port_chosen'), ['installer.port_chosen', { usb_vendor: 0x1209, usb_product: 0x5afe, firmware: 'skyblip' }]);
 });
 
-test('a unit on SoftRF, which cannot restart into its drive, gets the gesture at once, with no product, since a T-Echo and an X1 show the same port', async () => {
-  const port = new FakePort(new FakeNode(), { usbVendorId: 0x239a, usbProductId: 0x8029 });
-  const { unit, recorded } = installer({ port });
-  await unit.restart();
-  assert.deepEqual({ phase: unit.state.phase, drive: unit.state.drive, product: unit.state.product }, { phase: 'drive', drive: 'gesture', product: null });
-  assert.equal(port.opened, null);
-  assert.deepEqual(recorded.find(([name]) => name === 'installer.port_chosen'), ['installer.port_chosen', { usb_vendor: 0x239a, usb_product: 0x8029, firmware: 'softrf' }]);
+test('a non-Meshtastic firmware on the shared Adafruit port (SoftRF, MeshCore, or custom) lands in unidentified drive mode with no product', async () => {
+  for (const usbProductId of [0x8029, 0x802a, 0x1234]) {
+    const port = new FakePort(new FakeNode({ answers: false }), { usbVendorId: 0x239a, usbProductId });
+    const { unit, recorded } = installer({ port });
+    await unit.restart();
+    assert.deepEqual({ phase: unit.state.phase, drive: unit.state.drive, product: unit.state.product }, { phase: 'drive', drive: 'unidentified', product: null });
+    assert.deepEqual(port.opened, { baudRate: 115200 });
+    assert.equal(recorded.find(([name]) => name === 'installer.port_chosen')[1].firmware, usbProductId === 0x1234 ? 'unknown' : 'adafruit');
+  }
+});
+
+test('enterDrive defaults to by_hand with no product', () => {
+  const { unit } = installer();
+  unit.enterDrive();
+  assert.deepEqual({ phase: unit.state.phase, drive: unit.state.drive, product: unit.state.product, notice: unit.state.notice },
+    { phase: 'drive', drive: 'by_hand', product: null, notice: null });
 });
 
 test('a unit that leaves the USB port it was chosen on is recorded with the step it left at, once', async () => {
-  const port = new FakePort(new FakeNode(), { usbVendorId: 0x239a, usbProductId: 0x8029 });
+  const port = new FakePort(new FakeNode({ answers: false }), { usbVendorId: 0x239a, usbProductId: 0x8029 });
   const { unit, recorded } = installer({ port, drive: namedError('AbortError', 'The user aborted a request.') });
   await unit.restart();
   await unit.install();
@@ -175,7 +191,7 @@ test('a unit that leaves the USB port it was chosen on is recorded with the step
 });
 
 test('a port chosen before the last one is no longer recorded when it goes away', async () => {
-  const first = new FakePort(new FakeNode(), { usbVendorId: 0x239a, usbProductId: 0x8029 });
+  const first = new FakePort(new FakeNode({ answers: false }), { usbVendorId: 0x239a, usbProductId: 0x8029 });
   const second = new FakePort(new FakeNode(), { usbVendorId: 0x239a, usbProductId: 0x0029 });
   const { unit, recorded } = installer({ port: [first, second] });
   await unit.restart();
@@ -262,6 +278,7 @@ test('a UF2 drive of another board is refused, and named', async () => {
 test('a bootloader on another SoftDevice than the image needs is refused before anything is written', async () => {
   const cases = [
     [X1_INFO.replace('SoftDevice: S140 7.3.0', 'SoftDevice: S140 6.1.1'), 'S140 6.1.1', { key: 'downgraded_bootloader' }],
+    [X1_INFO.replace('SoftDevice: S140 7.3.0', 'SoftDevice: S140 7.2.0'), 'S140 7.2.0', { key: 'other_softdevice', detail: 'S140 7.2.0' }],
     [T_ECHO_INFO.replace('S140 version 6.1.1', 'S140 version 7.3.0'), 'S140 version 7.3.0', { key: 'other_softdevice', detail: 'S140 version 7.3.0' }],
   ];
   for (const [info, softdevice, notice] of cases) {

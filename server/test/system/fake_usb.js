@@ -192,7 +192,10 @@
           }
         },
       });
-      const ports = { go: { meshtastic: [0x239a, 0x4405], softrf: [0x239a, 0x8029], bootloader: [0x239a, 0x0029] }, bravo: { softrf: [0x239a, 0x8029], bootloader: [0x2886, 0x0057] } };
+      const ports = {
+        go: { meshtastic: [0x239a, 0x4405], silent: [0x239a, 0x4405], softrf: [0x239a, 0x8029], meshcore: [0x239a, 0x8029], bootloader: [0x239a, 0x0029] },
+        bravo: { meshtastic: [0x239a, 0x8029], softrf: [0x239a, 0x8029], meshcore: [0x239a, 0x8029], bootloader: [0x2886, 0x0057] },
+      };
       const [usbVendorId, usbProductId] = ports[device.product][device.mode] ?? [device.product === 'go' ? 0x239a : 0x2886, 0x1234];
       return (device.served = Object.assign(new EventTarget(), {
         getInfo: () => ({ usbVendorId, usbProductId }),

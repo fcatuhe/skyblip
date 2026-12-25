@@ -162,7 +162,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
       click_button "Install"
       click_button "Choose the drive"
       within ".unit-message" do
-        assert_text "skyBlip cannot start on this bootloader, which was downgraded to install SoftRF."
+        assert_text "skyBlip cannot start on this bootloader, which was downgraded from the factory version (for example to install SoftRF)."
         assert_equal "_blank", find_link("nRF52 Flasher", href: "https://skysignals.app/mysoftrf/flasher.html")[:target]
         assert_text "choose Upgrade (Bootloader 2.6.0, SoftDevice 7.3.0) and untick Install SoftRF afterwards."
         assert_text "Then come back here and choose the X1 drive again"
@@ -253,7 +253,7 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     with_installers do
       visit "/briefing/setup"
       click_button "Install"
-      assert_text "Start the installer of Go by hand, then choose the USB drive named TECHOBOOT in the next window:", wait: 6
+      assert_text "Briefing could not restart Go automatically. It may run firmware other than factory (such as SoftRF or MeshCore). Start its installer by hand, then choose the USB drive named TECHOBOOT:", wait: 6
       assert_text "Go: press RESET twice, quickly. It is the upper button on its left side."
       assert_selector ".setup-by-hand svg[role=img][aria-label^='A skyBlip Go seen from the front, an arrow on its left side pointing at RESET']", text: "RESET, twice"
       assert_no_text "Bravo: unplug it"
@@ -300,22 +300,56 @@ class Briefing::SetupTest < ApplicationSystemTestCase
     end
   end
 
-  test "an X1 on SoftRF gets both gestures at once, before the drive, since SoftRF shows a T-Echo's port, and goes on as a Bravo from its drive" do
+  test "a unit on SoftRF or MeshCore on the shared Adafruit port gets both gestures and mentions non-factory firmware, and goes on as a Bravo from its drive" do
     in_range
-    plugged_in a_meshtastic_bravo(mode: "softrf")
+    plugged_in a_meshtastic_bravo(mode: "meshcore")
     with_installers do
       visit "/briefing/setup"
       click_button "Install"
-      assert_text "Your device runs SoftRF, so Briefing cannot start its installer. Follow the steps for your model first, then choose the USB drive named TECHOBOOT or X1:", wait: 1
+      assert_text "Briefing could not restart your device automatically. It may run firmware other than factory (such as SoftRF or MeshCore). Follow the steps for your model, then choose the USB drive named TECHOBOOT or X1:", wait: 6
       assert_text "Go: press RESET twice, quickly. It is the upper button on its left side."
       assert_text "Bravo: unplug it, hold its button, plug it back in, and release once the LED above the button turns white."
-      assert_no_text "Start the installer of Go by hand"
-      screen "53-softrf-gesture"
+      assert_no_text "Your device runs SoftRF"
+      screen "53-other-firmware-gesture"
 
       page.execute_script("fakeUsb.plug(#{a_meshtastic_bravo(mode: "bootloader").to_json})")
       click_button "Choose the drive"
       assert_text "Choose skyBlip Bravo … in the list."
       assert_equal "drive", journaled("installer.port_lost").payload["phase"]
+    end
+  end
+
+  test "a Bravo on another mismatched SoftDevice than 6.1.1 gets other_softdevice, not downgraded_bootloader" do
+    in_range
+    plugged_in a_meshtastic_bravo(softdevice: "S140 7.2.0")
+    with_installers do
+      visit "/briefing/setup"
+      click_button "Install"
+      click_button "Choose the drive"
+      within ".unit-message" do
+        assert_text "skyBlip does not start on this bootloader, which is not the factory one."
+        assert_text "S140 7.2.0"
+        assert_no_text "SoftRF"
+      end
+      assert_equal false, page.evaluate_script("fakeUsb.drive.files.has('SKYBLIP.UF2')")
+    end
+  end
+
+  test "installing by hand after closing the port picker or hitting a busy port shows both gestures without claiming SoftRF" do
+    in_range
+    plugged_in a_meshtastic_go(refusesOpen: true)
+    with_installers do
+      visit "/briefing/setup"
+      click_button "Install"
+      assert_selector ".unit-message", text: "Another program is using the device"
+      assert_button "Install it by hand instead"
+      click_button "Install it by hand instead"
+      assert_text "Follow the steps for your model to start its installer, then choose the USB drive named TECHOBOOT or X1:"
+      assert_text "Go: press RESET twice, quickly."
+      assert_text "Bravo: unplug it, hold its button, plug it back in, and release once the LED above the button turns white."
+      assert_no_text "SoftRF"
+      assert_no_text "MeshCore"
+      screen "58-install-by-hand"
     end
   end
 

@@ -22,6 +22,7 @@ const BOARDS = [
 ];
 
 const SOFTDEVICES = { go: '6.1.1', bravo: '7.3.0' };
+const DOWNGRADED_SOFTDEVICES = { bravo: '6.1.1' };
 
 export const RECORD_MAGIC = 'skyblip:trust:v1';
 const KEY_BYTES = 32;
@@ -32,7 +33,14 @@ export function boardOf(info) {
   const id = /^Board-ID:\s*(\S+)/m.exec(info ?? '')?.[1] ?? null;
   const product = BOARDS.find(([pattern]) => pattern.test(id ?? ''))?.[1] ?? null;
   const softdevice = /^SoftDevice:\s*(.*?)\s*$/m.exec(info ?? '')?.[1] ?? null;
-  return { id, product, softdevice, fits: softdevice === null || softdeviceVersion(softdevice) === SOFTDEVICES[product] };
+  const version = softdevice === null ? null : softdeviceVersion(softdevice);
+  return {
+    id,
+    product,
+    softdevice,
+    fits: softdevice === null || version === SOFTDEVICES[product],
+    downgraded: version !== null && version === DOWNGRADED_SOFTDEVICES[product],
+  };
 }
 
 function softdeviceVersion(text) {

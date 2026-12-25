@@ -169,7 +169,7 @@ installer.port_chosen:
   group: Installer
   from: browser
   keys: [usb_vendor, usb_product, firmware]
-  says: The pilot picked a USB serial port, with its vendor and product ids and the firmware they point to, `bootloader`, `meshtastic`, `softrf`, `skyblip` or `unknown`.
+  says: The pilot picked a USB serial port, with its vendor and product ids and the firmware they point to, `bootloader`, `meshtastic`, `adafruit`, `skyblip` or `unknown`.
   answers: What new units arrive running, and which USB ids the table that reads them is missing.
 installer.port_lost:
   group: Installer
