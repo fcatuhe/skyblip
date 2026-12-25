@@ -349,7 +349,7 @@ TEST_CASE("radar page: a warned cell takes the ring, at the size the ring is rea
     const Glass searching = radar(blind);
     CHECK(reads_in(searching, "BAT 4%", 40, 120, 160, 160, 2));
     CHECK(reads_in(searching, "NO FIX", 40, 140, 160, 170));
-    CHECK_FALSE(reads_in(searching, "MOVE OUT", 0, 0, 200, 199));
+    CHECK_FALSE(reads_in(searching, "NO SIGNAL", 0, 0, 200, 199));
 
     CHECK_FALSE(reads_in(radar(flying(47)), "BAT", 0, 0, 200, 199, 2));
 
@@ -358,7 +358,7 @@ TEST_CASE("radar page: a warned cell takes the ring, at the size the ring is rea
     const Glass charging = radar(cabled);
     CHECK_FALSE(reads_in(charging, "BAT", 0, 0, 200, 199, 2));
     CHECK(reads_in(charging, "NO FIX", 40, 120, 160, 160, 2));
-    CHECK(reads_in(charging, "MOVE OUT", 40, 140, 160, 170));
+    CHECK(reads_in(charging, "NO SIGNAL", 40, 140, 160, 170));
 }
 
 TEST_CASE("radar page: under NO FIX stands how far the receiver has got" *
@@ -367,11 +367,13 @@ TEST_CASE("radar page: under NO FIX stands how far the receiver has got" *
     searching.stage = skyblip::gnss::Stage::Blind;
     const Glass looking = radar(searching);
     CHECK(reads_in(looking, "NO FIX", 40, 120, 160, 160, 2));
-    CHECK(reads_in(looking, "MOVE OUT", 40, 140, 160, 170));
+    CHECK(reads_in(looking, "NO SIGNAL", 40, 140, 160, 170));
 
     RadarSnapshot reading = searching;
     reading.stage = skyblip::gnss::Stage::Solving;
-    CHECK(reads_in(radar(reading), "FINDS FIX", 40, 140, 160, 170));
+    const Glass solving = radar(reading);
+    CHECK(reads_in(solving, "NO FIX", 40, 120, 160, 160, 2));
+    CHECK_FALSE(reads_in(solving, "NO FIX", 40, 140, 160, 170));
 
     RadarSnapshot quiet = searching;
     quiet.stage = skyblip::gnss::Stage::Silent;
@@ -381,7 +383,7 @@ TEST_CASE("radar page: under NO FIX stands how far the receiver has got" *
     fixed.stage = skyblip::gnss::Stage::Fixed;
     const Glass plotted = radar(fixed);
     CHECK_FALSE(reads_in(plotted, "FIX", 0, 0, 200, 199));
-    CHECK_FALSE(reads_in(plotted, "MOVE OUT", 0, 0, 200, 199));
+    CHECK_FALSE(reads_in(plotted, "NO SIGNAL", 0, 0, 200, 199));
 }
 
 TEST_CASE("radar page: a blip on the state word is drawn over it, and the word still reads") {
@@ -510,8 +512,8 @@ TEST_CASE("radar page: cardinals leave the ring on taxi, in flight, and without 
     RadarSnapshot on_bravo = parked;
     on_bravo.bravo_fix = true;
     const Glass bravo_only = radar(on_bravo);
-    CHECK_FALSE(reads_in(bravo_only, "N", 0, 0, 100, 100, 2));
-    CHECK_FALSE(reads_in(bravo_only, "E", 100, 0, 200, 100, 2));
+    CHECK(reads_in(bravo_only, "N", 0, 0, 100, 100, 2));
+    CHECK(reads_in(bravo_only, "E", 100, 0, 200, 100, 2));
 }
 
 TEST_CASE("radar page: a cardinal drops out under corner marks or traffic") {

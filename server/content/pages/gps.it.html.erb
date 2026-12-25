@@ -22,7 +22,7 @@ updated_on: "2026-11-25"
   <p class="lede">Il Go usa un ricevitore Quectel L76K. Il Bravo usa un Airoha AG3335. Entrambi inviano i dati in messaggi nel formato NMEA, chiamati frasi NMEA. Il Go e il Bravo usano lo stesso parser per leggerli.</p>
 
   <h3 id="waiting">Tre messaggi ti guidano durante l&rsquo;attesa.</h3>
-  <p class="lede"><span class="mono">NO FIX</span> non dice se l&rsquo;antenna è sotto il tetto di un hangar, se il ricevitore non invia dati o se il fix arriverà fra una ventina di secondi. Il Go esamina le frasi già ricevute. Mostra un messaggio per dirti se spostare il dispositivo, aspettare o farlo controllare al banco:</p>
+  <p class="lede">Sapere soltanto che manca la posizione non dice se l&rsquo;antenna è sotto il tetto di un hangar, se il ricevitore non invia dati o se il fix arriverà fra una ventina di secondi. Il Go esamina le frasi già ricevute. Mostra un messaggio per dirti se spostare il dispositivo, aspettare o farlo controllare al banco:</p>
 
   <div class="table-scroll">
     <table class="modules">
@@ -31,13 +31,13 @@ updated_on: "2026-11-25"
       </thead>
       <tbody>
         <tr><th>GPS OFF</th><td>nessuna frase recente dal ricevitore</td><td>fai controllare l&rsquo;unità al banco. Un cielo più libero non farà arrivare i dati del ricevitore</td></tr>
-        <tr><th>MOVE OUT</th><td>arrivano soluzioni senza una data utilizzabile</td><td>sposta l&rsquo;unità in modo che l&rsquo;antenna abbia una vista libera del cielo</td></tr>
-        <tr><th>FINDS FIX</th><td>è stata decodificata una data utilizzabile</td><td>lascia l&rsquo;unità dov&rsquo;è. Il ricevitore ha letto il messaggio di navigazione di un satellite, ma la geometria dei satelliti ricevuti non permette ancora di calcolare un fix GPS</td></tr>
+        <tr><th>NO SIGNAL</th><td>arrivano soluzioni senza una data utilizzabile</td><td>sposta l&rsquo;unità in modo che l&rsquo;antenna abbia una vista libera del cielo</td></tr>
+        <tr><th>NO FIX</th><td>è stata decodificata una data utilizzabile</td><td>lascia l&rsquo;unità dov&rsquo;è. Il ricevitore ha letto il messaggio di navigazione di un satellite, ma la geometria dei satelliti ricevuti non permette ancora di calcolare un fix GPS</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p class="lede"><span class="mono">FINDS FIX</span> indica che aspettare può servire. Il ricevitore ha decodificato la data nel messaggio di navigazione dei satelliti. Ha quindi fatto progressi rispetto all&rsquo;assenza di un segnale utilizzabile. La pagina di stato indica anche il tempo trascorso nella fase attuale, fino a 9:59. Il cerchio del radar e la lista dei traffici nelle vicinanze mostrano solo il messaggio. Così non occorre ridisegnare parte dello schermo ogni secondo mentre l&rsquo;unità non ha un fix GPS.</p>
+  <p class="lede"><span class="mono">NO FIX</span> indica che aspettare può servire. Il ricevitore ha decodificato la data nel messaggio di navigazione dei satelliti. Ha quindi fatto progressi rispetto all&rsquo;assenza di un segnale utilizzabile. La pagina di stato indica anche il tempo trascorso nella fase attuale, fino a 9:59. Il cerchio del radar e la lista dei traffici nelle vicinanze mostrano solo il messaggio. Così non occorre ridisegnare parte dello schermo ogni secondo mentre l&rsquo;unità non ha un fix GPS.</p>
 
   <figure class="shot">
     <%= screen_image_tag "no-fix.png", alt: "La pagina radar senza posizione: il cerchio vuoto mostra NO FIX e, sotto, il progresso del ricevitore verso un fix" %>
@@ -115,7 +115,7 @@ updated_on: "2026-11-25"
 
   <ul class="points">
     <li>Il Go controlla ogni fix oltre a verificare l&rsquo;indicatore di validità del ricevitore</li>
-    <li>GPS OFF, MOVE OUT e FINDS FIX ti dicono se indagare, spostarti o aspettare</li>
+    <li>GPS OFF, NO SIGNAL e NO FIX ti dicono se indagare, spostarti o aspettare</li>
     <li>La trasmissione inizia dopo tre previsioni con uno scarto dal fix ricevuto inferiore a 12&nbsp;m, con un limite di 20&nbsp;s dal primo fix</li>
     <li>115200&nbsp;baud fanno arrivare il fix prima della prima trasmissione possibile</li>
     <li>Il Go dichiara il decollo a 12&nbsp;m/s e l&rsquo;atterraggio sotto 1&nbsp;m/s o dopo 10&nbsp;s sotto 8&nbsp;m/s</li>

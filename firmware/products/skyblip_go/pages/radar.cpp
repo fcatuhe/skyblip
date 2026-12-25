@@ -1,5 +1,7 @@
 #include "products/skyblip_go/pages/radar.h"
 
+#include <cstring>
+
 #include "core/units/units.h"
 #include "core/util/format.h"
 #include "products/skyblip_go/pages/bravo_corner.h"
@@ -196,11 +198,17 @@ int format_off_in(char* out, uint8_t minutes) {
     return written;
 }
 
+const char* lost_note(const RadarSnapshot& snapshot, const char* banner) {
+    if (snapshot.bravo_fix) return "BRAVO GPS";
+    const char* stage = gnss::stage_name(snapshot.stage);
+    if (stage[0] == 0 || std::strcmp(stage, banner) == 0) return nullptr;
+    return stage;
+}
+
 RingWords ring_words(const RadarSnapshot& snapshot, char* cell_buffer) {
     const bool own_fix = snapshot.fix_valid && !snapshot.bravo_fix;
-    const char* state = own_fix ? ground_word(snapshot) : "NO FIX";
-    const char* lost = snapshot.bravo_fix ? "BRAVO GPS" : gnss::stage_name(snapshot.stage);
-    const char* stage = own_fix ? nullptr : lost;
+    const char* state = own_fix ? ground_word(snapshot) : gnss::stage_name(gnss::Stage::Solving);
+    const char* stage = own_fix ? nullptr : lost_note(snapshot, state);
     if (snapshot.off_in_min) {
         format_off_in(cell_buffer, *snapshot.off_in_min);
         return {"OFF IN", cell_buffer, true};
@@ -281,8 +289,7 @@ TrafficFooter traffic_count(ui::Canvas& canvas, const RadarSnapshot& snapshot) {
 }
 
 bool stationary_on_ground(const RadarSnapshot& snapshot) {
-    return snapshot.fix_valid && !snapshot.bravo_fix && !snapshot.flight_running &&
-           !snapshot.taxiing;
+    return snapshot.fix_valid && !snapshot.flight_running && !snapshot.taxiing;
 }
 
 bool boxes_overlap(const Box& first, const Box& second) {

@@ -22,7 +22,7 @@ updated_on: "2026-11-25"
   <p class="lede">El Go usa un receptor Quectel L76K. Bravo usa un Airoha AG3335. Ambos envían sus datos en tramas con formato NMEA, también llamadas sentencias NMEA. El Go y Bravo usan el mismo analizador para leerlas.</p>
 
   <h3 id="waiting">Tres mensajes te orientan mientras esperas.</h3>
-  <p class="lede"><span class="mono">NO FIX</span> no te dice si la antena está bajo el techo de un hangar, si el receptor no envía datos o si la posición llegará dentro de veinte segundos. El Go examina las tramas recibidas. Muestra un mensaje para indicarte si debes mover el dispositivo, esperar o llevarlo a revisar en el banco de pruebas:</p>
+  <p class="lede">Saber solo que no hay posición no te dice si la antena está bajo el techo de un hangar, si el receptor no envía datos o si la posición llegará dentro de veinte segundos. El Go examina las tramas recibidas. Muestra un mensaje para indicarte si debes mover el dispositivo, esperar o llevarlo a revisar en el banco de pruebas:</p>
 
   <div class="table-scroll">
     <table class="modules">
@@ -31,13 +31,13 @@ updated_on: "2026-11-25"
       </thead>
       <tbody>
         <tr><th>GPS OFF</th><td>No hay tramas recientes del receptor</td><td>Lleva el dispositivo a revisar en el banco de pruebas. Una vista más despejada del cielo no hará que lleguen datos del receptor</td></tr>
-        <tr><th>MOVE OUT</th><td>Llegan soluciones sin una fecha utilizable</td><td>Mueve el dispositivo para que la antena tenga una vista despejada del cielo</td></tr>
-        <tr><th>FINDS FIX</th><td>El receptor ha decodificado una fecha utilizable</td><td>Deja el dispositivo donde está. El receptor ha leído el mensaje de navegación de un satélite, pero la geometría de los satélites recibidos aún no permite calcular una posición GPS</td></tr>
+        <tr><th>NO SIGNAL</th><td>Llegan soluciones sin una fecha utilizable</td><td>Mueve el dispositivo para que la antena tenga una vista despejada del cielo</td></tr>
+        <tr><th>NO FIX</th><td>El receptor ha decodificado una fecha utilizable</td><td>Deja el dispositivo donde está. El receptor ha leído el mensaje de navegación de un satélite, pero la geometría de los satélites recibidos aún no permite calcular una posición GPS</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p class="lede"><span class="mono">FINDS FIX</span> te indica que esperar puede ayudar. El receptor ha decodificado la fecha del mensaje de navegación de los satélites. Ha avanzado respecto a la ausencia de una señal utilizable. La pantalla de estado también indica el tiempo que lleva en la fase actual, hasta 9:59. El círculo del radar y la lista NEARBY solo muestran el mensaje. Así se evita redibujar parte de la pantalla cada segundo mientras el dispositivo no tiene una posición GPS.</p>
+  <p class="lede"><span class="mono">NO FIX</span> te indica que esperar puede ayudar. El receptor ha decodificado la fecha del mensaje de navegación de los satélites. Ha avanzado respecto a la ausencia de una señal utilizable. La pantalla de estado también indica el tiempo que lleva en la fase actual, hasta 9:59. El círculo del radar y la lista NEARBY solo muestran el mensaje. Así se evita redibujar parte de la pantalla cada segundo mientras el dispositivo no tiene una posición GPS.</p>
 
   <figure class="shot">
     <%= screen_image_tag "no-fix.png", alt: "Pantalla del radar sin posición: el círculo vacío muestra NO FIX y, debajo, el estado del receptor" %>
@@ -115,7 +115,7 @@ updated_on: "2026-11-25"
 
   <ul class="points">
     <li>El Go comprueba cada posición además de exigir el indicador de validez del receptor</li>
-    <li>GPS OFF, MOVE OUT y FINDS FIX te indican si conviene investigar, mover el Go o esperar</li>
+    <li>GPS OFF, NO SIGNAL y NO FIX te indican si conviene investigar, mover el Go o esperar</li>
     <li>La transmisión empieza tras tres predicciones cuya diferencia respecto a la posición recibida es inferior a 12&nbsp;m, con una espera máxima de 20&nbsp;s desde la primera posición</li>
     <li>A 115200&nbsp;baud la posición llega antes de la primera transmisión posible</li>
     <li>El Go detecta el despegue a 12&nbsp;m/s y el aterrizaje a menos de 1&nbsp;m/s o tras 10&nbsp;s por debajo de 8&nbsp;m/s</li>

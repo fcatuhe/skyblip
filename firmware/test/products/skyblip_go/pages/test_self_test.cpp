@@ -351,7 +351,7 @@ TEST_CASE("self-test page: a paired Go lists its Bravo by tag under the bus, and
                           Row{skyblip::comms::BravoState::LinkDown, "NO LINK"},
                           Row{skyblip::comms::BravoState::ReceiverDown, "RX DOWN"},
                           Row{skyblip::comms::BravoState::GpsOff, "GPS OFF"},
-                          Row{skyblip::comms::BravoState::NoUtc, "NO UTC"}}) {
+                          Row{skyblip::comms::BravoState::NoUtc, "NO SIGNAL"}}) {
         CAPTURE(row.verdict);
         snapshot.bravo = row.state;
         Glass canvas;
@@ -405,11 +405,11 @@ TEST_CASE(
     Glass lost;
     draw_self_test(lost, snapshot);
     CHECK(reads_at(lost, kSelfTestLeftX, self_test_row_y(last), "BRAVO 3F2A"));
-    CHECK(row_reads(lost, last, "NO UTC"));
+    CHECK(row_reads(lost, last, "NO SIGNAL"));
 
     snapshot.bravo = skyblip::comms::BravoState::WaitingUtc;
     Glass waiting;
     draw_self_test(waiting, snapshot);
     CHECK(reads_at(waiting, kSelfTestLeftX, self_test_row_y(last), "BRAVO 3F2A"));
-    CHECK(row_reads(waiting, last, "NO UTC"));
+    CHECK(row_reads(waiting, last, "NO SIGNAL"));
 }

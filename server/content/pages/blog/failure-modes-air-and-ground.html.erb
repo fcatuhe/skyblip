@@ -206,7 +206,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">Jammed GPS / GNSS</th>
           <td>Receive multiple satellite networks (multi-constellation, multi-band), warn clearly on fix loss, keep receiving traffic</td>
-          <td>Go tracks GPS, BeiDou, GLONASS and QZSS (L76K); Bravo adds Galileo and L1/L5 (AG3335). Explicit <code>GPS OFF</code>, <code>MOVE OUT</code>, <code>FINDS FIX</code> and <code>NO TX / PPS</code> alerts; internal clock holdover keeps traffic reception running for 33&nbsp;min (<%= link_to_page "gps", label: "GPS guide" %>).</td>
+          <td>Go tracks GPS, BeiDou, GLONASS and QZSS (L76K); Bravo adds Galileo and L1/L5 (AG3335). Explicit <code>GPS OFF</code>, <code>NO SIGNAL</code>, <code>NO FIX</code> and <code>NO TX / PPS</code> alerts; internal clock holdover keeps traffic reception running for 33&nbsp;min (<%= link_to_page "gps", label: "GPS guide" %>).</td>
         </tr>
         <tr>
           <th scope="row">GNSS spoofing or wandering cold fix</th>

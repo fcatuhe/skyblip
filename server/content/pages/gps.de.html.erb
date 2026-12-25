@@ -22,7 +22,7 @@ updated_on: "2026-11-25"
   <p class="lede">Go nutzt einen Quectel L76K, Bravo einen Airoha AG3335. Beide liefern ihre Daten in denselben Nachrichten im NMEA-Format, den NMEA-Datensätzen. Go und Bravo werten sie mit derselben Software aus.</p>
 
   <h3 id="waiting">Drei Meldungen beim Warten.</h3>
-  <p class="lede"><span class="mono">NO FIX</span> allein verrät nicht, ob die Antenne unter einem Hallendach steht, der Empfänger keine Daten mehr liefert oder ein Fix in zwanzig Sekunden zu erwarten ist. Go prüft die bereits empfangenen Datensätze. Eine Meldung zeigt, ob Sie das Gerät umstellen, warten oder prüfen lassen sollten:</p>
+  <p class="lede">Dass noch keine Position vorliegt, verrät allein nicht, ob die Antenne unter einem Hallendach steht, der Empfänger keine Daten mehr liefert oder ein Fix in zwanzig Sekunden zu erwarten ist. Go prüft die bereits empfangenen Datensätze. Eine Meldung zeigt, ob Sie das Gerät umstellen, warten oder prüfen lassen sollten:</p>
 
   <div class="table-scroll">
     <table class="modules">
@@ -31,13 +31,13 @@ updated_on: "2026-11-25"
       </thead>
       <tbody>
         <tr><th>GPS OFF</th><td>Kein aktueller Datensatz vom Empfänger</td><td>Prüfen Sie das Gerät auf der Werkbank. Bessere Sicht zum Himmel bringt den Empfänger nicht dazu, wieder Daten zu liefern.</td></tr>
-        <tr><th>MOVE OUT</th><td>Es kommen Positionslösungen ohne brauchbares Datum an</td><td>Bringen Sie das Gerät dorthin, wo die Antenne freiere Sicht zum Himmel hat.</td></tr>
-        <tr><th>FINDS FIX</th><td>Ein brauchbares Datum wurde dekodiert</td><td>Lassen Sie das Gerät stehen. Der Empfänger hat die Navigationsnachricht eines Satelliten gelesen, aber die Satellitengeometrie reicht für einen Fix noch nicht aus.</td></tr>
+        <tr><th>NO SIGNAL</th><td>Es kommen Positionslösungen ohne brauchbares Datum an</td><td>Bringen Sie das Gerät dorthin, wo die Antenne freiere Sicht zum Himmel hat.</td></tr>
+        <tr><th>NO FIX</th><td>Ein brauchbares Datum wurde dekodiert</td><td>Lassen Sie das Gerät stehen. Der Empfänger hat die Navigationsnachricht eines Satelliten gelesen, aber die Satellitengeometrie reicht für einen Fix noch nicht aus.</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p class="lede"><span class="mono">FINDS FIX</span> zeigt, dass Warten helfen kann. Das Datum stammt aus der Navigationsnachricht der Satelliten. Kann der Empfänger es dekodieren, hat er bereits ein brauchbares Signal. Die Statusansicht zählt die Zeit auf der aktuellen Stufe bis 9:59. Der Radarkreis und die Liste NEARBY zeigen nur die Meldung. So muss Go ohne Fix nicht jede Sekunde einen Teil des Displays aktualisieren.</p>
+  <p class="lede"><span class="mono">NO FIX</span> zeigt, dass Warten helfen kann. Das Datum stammt aus der Navigationsnachricht der Satelliten. Kann der Empfänger es dekodieren, hat er bereits ein brauchbares Signal. Die Statusansicht zählt die Zeit auf der aktuellen Stufe bis 9:59. Der Radarkreis und die Liste NEARBY zeigen nur die Meldung. So muss Go ohne Fix nicht jede Sekunde einen Teil des Displays aktualisieren.</p>
 
   <figure class="shot">
     <%= screen_image_tag "no-fix.png", alt: "Radaransicht ohne Position: Im leeren Kreis steht NO FIX, darunter der Fortschritt zur Positionsbestimmung" %>
@@ -115,7 +115,7 @@ updated_on: "2026-11-25"
 
   <ul class="points">
     <li>Go prüft jeden Fix selbst zusätzlich zur Gültigkeitsmeldung des Empfängers</li>
-    <li>GPS OFF, MOVE OUT und FINDS FIX zeigen, ob Sie prüfen, das Gerät umstellen oder warten sollten</li>
+    <li>GPS OFF, NO SIGNAL und NO FIX zeigen, ob Sie prüfen, das Gerät umstellen oder warten sollten</li>
     <li>Go sendet nach drei Vorhersagen mit jeweils weniger als 12&nbsp;m Abweichung vom empfangenen Fix, spätestens 20&nbsp;s nach dem ersten Fix</li>
     <li>Bei 115200&nbsp;Baud trifft der Fix vor der ersten möglichen Aussendung ein</li>
     <li>Go erkennt den Start bei 12&nbsp;m/s und die Landung unter 1&nbsp;m/s oder nach 10&nbsp;s unter 8&nbsp;m/s</li>

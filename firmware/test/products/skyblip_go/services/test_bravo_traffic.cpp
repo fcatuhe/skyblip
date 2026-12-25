@@ -199,14 +199,14 @@ TEST_CASE("bravo traffic: a deaf receiver and a Bravo without UTC are lost, and 
     flight.tango.bravo.health.utc_valid = false;
     flight.fly(2);
     CHECK(flight.state().bravo == comms::BravoState::NoUtc);
-    CHECK(go::corner_reads(flight.glass(), "NO UTC", false));
+    CHECK(go::corner_reads(flight.glass(), "NO SIGNAL", false));
     CHECK(flight.tones.size() == 1);
 
     flight.go().show(go::Page::SelfTest);
     flight.go().run(flight.tango.now_ms, flight.tango.now_ms + 1100);
     CHECK(reads_in(flight.glass(), "BRAVO 3F2A", 0, go::kSelfTestFirstRowY, go::kGlassWidth,
                    go::kGlassHeight));
-    CHECK(reads_in(flight.glass(), "NO UTC", 0, go::kSelfTestFirstRowY, go::kGlassWidth,
+    CHECK(reads_in(flight.glass(), "NO SIGNAL", 0, go::kSelfTestFirstRowY, go::kGlassWidth,
                    go::kGlassHeight));
 }
 
@@ -235,7 +235,7 @@ TEST_CASE("bravo traffic: a Bravo that loses the UTC it had is lost, with one to
     flight.tango.bravo.health.utc_valid = false;
     flight.fly(2);
     CHECK(flight.state().bravo == comms::BravoState::NoUtc);
-    CHECK(go::corner_reads(flight.glass(), "NO UTC", false));
+    CHECK(go::corner_reads(flight.glass(), "NO SIGNAL", false));
     CHECK(flight.tones == std::vector<uint16_t>{annunciation::kNoteC7Hz});
 }
 
@@ -251,7 +251,7 @@ TEST_CASE("bravo traffic: a Bravo that reboots after having UTC is lost until it
     REQUIRE(flight.tango.service().link() == go::BravoLink::Up);
     CHECK(flight.state().bravo == comms::BravoState::NoUtc);
     CHECK(go::corner_reads(flight.glass(), "B", true));
-    CHECK(go::corner_reads(flight.glass(), "NO UTC", false));
+    CHECK(go::corner_reads(flight.glass(), "NO SIGNAL", false));
     CHECK(flight.tones == std::vector<uint16_t>{annunciation::kNoteC7Hz});
 
     flight.tango.bravo.health.utc_valid = true;

@@ -22,7 +22,7 @@ updated_on: "2026-11-25"
   <p class="lede">En Go använder mottagaren Quectel L76K. En Bravo använder en Airoha AG3335. Båda skickar sina data i meddelanden i NMEA-format, så kallade NMEA-satser. Go och Bravo använder samma tolk för att läsa dem.</p>
 
   <h3 id="waiting">Tre meddelanden vägleder dig medan du väntar.</h3>
-  <p class="lede"><span class="mono">NO FIX</span> ensamt kan inte säga om antennen ligger under ett hangartak, om mottagaren inte skickar några data eller om en position är tjugo sekunder bort. Go granskar de satser som redan tagits emot. Den visar ett meddelande som talar om ifall du ska flytta enheten, vänta eller låta kontrollera den:</p>
+  <p class="lede">Att bara veta att position saknas kan inte säga om antennen ligger under ett hangartak, om mottagaren inte skickar några data eller om en position är tjugo sekunder bort. Go granskar de satser som redan tagits emot. Den visar ett meddelande som talar om ifall du ska flytta enheten, vänta eller låta kontrollera den:</p>
 
   <div class="table-scroll">
     <table class="modules">
@@ -31,13 +31,13 @@ updated_on: "2026-11-25"
       </thead>
       <tbody>
         <tr><th>GPS OFF</th><td>ingen färsk sats från mottagaren</td><td>låt kontrollera enheten. Friare sikt mot himlen får inte data att börja komma från mottagaren</td></tr>
-        <tr><th>MOVE OUT</th><td>lösningar kommer in utan användbart datum</td><td>flytta enheten så att antennen får fri sikt mot himlen</td></tr>
-        <tr><th>FINDS FIX</th><td>ett användbart datum har avkodats</td><td>låt enheten ligga kvar. Mottagaren har läst en satellits navigeringsmeddelande, men geometrin hos de mottagna satelliterna räcker ännu inte för att beräkna en GPS-position</td></tr>
+        <tr><th>NO SIGNAL</th><td>lösningar kommer in utan användbart datum</td><td>flytta enheten så att antennen får fri sikt mot himlen</td></tr>
+        <tr><th>NO FIX</th><td>ett användbart datum har avkodats</td><td>låt enheten ligga kvar. Mottagaren har läst en satellits navigeringsmeddelande, men geometrin hos de mottagna satelliterna räcker ännu inte för att beräkna en GPS-position</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p class="lede"><span class="mono">FINDS FIX</span> visar att väntan lönar sig. Mottagaren har avkodat datumet från satelliternas navigeringsmeddelande, så den har kommit förbi läget utan användbar signal. Statussidan visar även tiden i nuvarande steg, upp till 9:59. Radarcirkeln och listan Nearby visar bara meddelandet. Det undviker att rita om en del av skärmen varje sekund medan enheten saknar GPS-position.</p>
+  <p class="lede"><span class="mono">NO FIX</span> visar att väntan lönar sig. Mottagaren har avkodat datumet från satelliternas navigeringsmeddelande, så den har kommit förbi läget utan användbar signal. Statussidan visar även tiden i nuvarande steg, upp till 9:59. Radarcirkeln och listan Nearby visar bara meddelandet. Det undviker att rita om en del av skärmen varje sekund medan enheten saknar GPS-position.</p>
 
   <figure class="shot">
     <%= screen_image_tag "no-fix.png", alt: "Radarsidan utan position: den tomma cirkeln visar NO FIX och under den mottagarens framsteg mot en positionsbestämning" %>
@@ -116,7 +116,7 @@ updated_on: "2026-11-25"
 
   <ul class="points">
     <li>Go kontrollerar varje fix utöver mottagarens giltighetsflagga</li>
-    <li>GPS OFF, MOVE OUT och FINDS FIX visar om du ska undersöka, flytta enheten eller vänta</li>
+    <li>GPS OFF, NO SIGNAL och NO FIX visar om du ska undersöka, flytta enheten eller vänta</li>
     <li>Sändningen startar efter tre förutsägelser vars fel mot mottagen fix håller sig under 12&nbsp;m, med ett tak på 20&nbsp;s efter första fixen</li>
     <li>115200&nbsp;baud levererar fixen före första möjliga sändning</li>
     <li>Go förklarar start vid 12&nbsp;m/s och landning under 1&nbsp;m/s eller efter 10&nbsp;s under 8&nbsp;m/s</li>

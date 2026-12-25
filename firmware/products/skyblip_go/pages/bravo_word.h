@@ -26,10 +26,10 @@ inline const char* bravo_word(comms::BravoState state, BravoLink link) {
         case comms::BravoState::LinkDown: return "NO LINK";
         case comms::BravoState::ReceiverDown: return "RX DOWN";
         case comms::BravoState::NoUtc:
-        case comms::BravoState::WaitingUtc: return "NO UTC";
+        case comms::BravoState::WaitingUtc: return gnss::stage_name(gnss::Stage::Blind);
         case comms::BravoState::GpsOff:
         case comms::BravoState::WaitingGpsOff: return gnss::stage_name(gnss::Stage::Silent);
-        case comms::BravoState::FindsFix: return "NO FIX";
+        case comms::BravoState::FindsFix: return gnss::stage_name(gnss::Stage::Solving);
         case comms::BravoState::Live:
         case comms::BravoState::CellLow:
         case comms::BravoState::Untimed:

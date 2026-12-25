@@ -70,7 +70,7 @@ void unit_row(ui::Canvas& canvas, int y, const char* label, std::optional<uint8_
 
 const char* stage_word(gnss::Stage stage) {
     const char* word = gnss::stage_name(stage);
-    return word[0] != 0 ? word : "NO FIX";
+    return word[0] != 0 ? word : gnss::stage_name(gnss::Stage::Solving);
 }
 
 const char* go_word(const NearbySnapshot& snapshot) {

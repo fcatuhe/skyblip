@@ -79,10 +79,10 @@ TEST_CASE(
     };
     for (const Case each :
          {Case{BravoState::Waiting, "NO LINK", false},
-          Case{BravoState::WaitingUtc, "NO UTC", false},
+          Case{BravoState::WaitingUtc, "NO SIGNAL", false},
           Case{BravoState::WaitingGpsOff, "GPS OFF", false},
           Case{BravoState::FindsFix, "NO FIX", false}, Case{BravoState::LinkDown, "NO LINK", true},
-          Case{BravoState::NoUtc, "NO UTC", true}, Case{BravoState::GpsOff, "GPS OFF", true},
+          Case{BravoState::NoUtc, "NO SIGNAL", true}, Case{BravoState::GpsOff, "GPS OFF", true},
           Case{BravoState::ReceiverDown, "RX DOWN", true}}) {
         CAPTURE(each.why);
         CAPTURE(each.lost);
@@ -113,7 +113,7 @@ TEST_CASE("radar page: the ring speaks for the Go alone, whatever Bravo says") {
     blind.bravo = BravoState::Waiting;
     const Glass searching = radar(blind);
     CHECK(reads_in(searching, "NO FIX", 40, 120, 160, 160, 2));
-    CHECK(reads_in(searching, "MOVE OUT", 20, 140, 180, 175));
+    CHECK(reads_in(searching, "NO SIGNAL", 20, 140, 180, 175));
     CHECK(corner_reads(searching, "NO LINK"));
 }
 

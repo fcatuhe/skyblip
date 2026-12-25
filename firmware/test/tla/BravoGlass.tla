@@ -38,9 +38,9 @@ Word ==
       [] "refusal" \in Rules /\ link \in Refused -> "UPDATE"
       [] State \in {"waiting", "linkDown"} -> "NO LINK"
       [] State = "receiverDown" -> "RX DOWN"
-      [] State \in {"noUtc", "waitingUtc"} -> "MOVE OUT"
+      [] State \in {"noUtc", "waitingUtc"} -> "NO SIGNAL"
       [] State \in {"gpsOff", "waitingGpsOff"} -> "GPS OFF"
-      [] State = "findsFix" -> "FINDS FIX"
+      [] State = "findsFix" -> "NO FIX"
       [] OTHER -> None
 
 CellLine == IF paired /\ heard /\ h.cellLow THEN {"BAT"} ELSE {}

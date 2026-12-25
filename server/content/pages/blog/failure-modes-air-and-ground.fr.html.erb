@@ -207,7 +207,7 @@ card_diagram: failure_chain
         <tr>
           <th scope="row">GPS / GNSS brouillé</th>
           <td>Recevoir plusieurs réseaux satellites (multi-constellations, multibande), alerter sur la perte et garder la réception du trafic</td>
-          <td>Le Go suit GPS, BeiDou, GLONASS et QZSS (L76K)&nbsp;; le Bravo ajoute Galileo et le bibande L1/L5 (AG3335). Alertes explicites <code>GPS OFF</code>, <code>MOVE OUT</code>, <code>FINDS FIX</code> et <code>NO TX / PPS</code>, avec maintien de l&rsquo;horloge interne pendant 33&nbsp;min pour continuer à recevoir le trafic (<%= link_to_page "gps", label: "guide GPS" %>).</td>
+          <td>Le Go suit GPS, BeiDou, GLONASS et QZSS (L76K)&nbsp;; le Bravo ajoute Galileo et le bibande L1/L5 (AG3335). Alertes explicites <code>GPS OFF</code>, <code>NO SIGNAL</code>, <code>NO FIX</code> et <code>NO TX / PPS</code>, avec maintien de l&rsquo;horloge interne pendant 33&nbsp;min pour continuer à recevoir le trafic (<%= link_to_page "gps", label: "guide GPS" %>).</td>
         </tr>
         <tr>
           <th scope="row">Leurrage GNSS ou démarrage instable</th>
