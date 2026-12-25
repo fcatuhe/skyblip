@@ -40,6 +40,21 @@ class PresentationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "title", text: presentation.title
   end
 
+  test "prevents split style-close sequences in CSS from injecting HTML elements" do
+    presentation = presentations(:safesky)
+    presentation.update!(
+      css: %(</sty</stylele><meta http-equiv="refresh" content="0;url=https://evil.example">),
+      body: %(<section class="slide"><style></sty</stylele><form action="https://evil.example"></form></style><h1>Safe</h1></section>)
+    )
+
+    get presentation_path(presentation.slug, presentation.token)
+
+    assert_response :success
+    assert_select "meta[http-equiv=refresh]", count: 0
+    assert_select "form", count: 0
+    assert_select ".deck-stage > section.slide h1", text: "Safe"
+  end
+
   test "renders a fallback slide when a presentation has no slides yet" do
     presentation = Presentation.create!(title: "Draft deck")
 

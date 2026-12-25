@@ -17,7 +17,11 @@ module Presentation::Markup
     end
 
     def sanitize_css(css)
-      css.to_s.gsub(/@import\b[^;]*;?/i, "").gsub(%r{</\s*style}i, "")
+      cleaned = css.to_s.gsub("<", "\\3c ")
+      loop do
+        break unless cleaned.gsub!(/@import\b[^;]*;?/i, "")
+      end
+      cleaned
     end
 
     private

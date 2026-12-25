@@ -54,13 +54,13 @@ class PresentationTest < ActiveSupport::TestCase
     assert_includes sanitized, %(src="data:image/png;base64,iVBORw0KGgo=")
   end
 
-  test "sanitizes CSS by removing @import and closing style tags" do
-    css = %(@import url("https://evil.example/a.css"); .slide { color: red; } </style><script>alert(1)</script>)
+  test "sanitizes CSS by removing @import and escaping < even when split or nested" do
+    css = %(@im@import;port url("https://evil.example/a.css"); .slide { color: red; } </sty</stylele><meta http-equiv="refresh" content="0;url=https://evil.example">)
 
     sanitized = Presentation::Markup.sanitize_css(css)
 
     assert_not_includes sanitized, "@import"
-    assert_not_includes sanitized, "</style"
+    assert_not_includes sanitized, "<"
     assert_includes sanitized, ".slide { color: red; }"
   end
 end
