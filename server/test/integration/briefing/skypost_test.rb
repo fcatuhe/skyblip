@@ -186,6 +186,82 @@ class Briefing::SkypostTest < ActionDispatch::IntegrationTest
     assert_select "[data-skypost-install-url-value='/releases/v0.9.0/skypost-deck-0.9.0.factory.bin']"
   end
 
+  test "the install page prefers stable factory images over newer beta, main dev, and branch builds" do
+    releases_json = [
+      {
+        "tag_name" => "dev-4003-feat-x",
+        "name" => "skyBlip dev 0.9.1+4003",
+        "prerelease" => true,
+        "draft" => false,
+        "created_at" => "2026-12-28T00:00:00Z",
+        "body" => "",
+        "assets" => [ { "name" => "skypost-deck-dev-4003-feat-x.factory.bin", "size" => 650000 } ]
+      },
+      {
+        "tag_name" => "v0.9.1-beta.1",
+        "name" => "skyBlip 0.9.1-beta.1",
+        "prerelease" => true,
+        "draft" => false,
+        "created_at" => "2026-12-27T00:00:00Z",
+        "body" => "",
+        "assets" => [ { "name" => "skypost-deck-0.9.1-beta.1.factory.bin", "size" => 650000 } ]
+      },
+      {
+        "tag_name" => "dev-4001",
+        "name" => "skyBlip dev 0.9.1+4001",
+        "prerelease" => true,
+        "draft" => false,
+        "created_at" => "2026-12-26T00:00:00Z",
+        "body" => "",
+        "assets" => [ { "name" => "skypost-deck-dev-4001.factory.bin", "size" => 650000 } ]
+      },
+      {
+        "tag_name" => "v0.9.0",
+        "name" => "skyBlip 0.9.0+4000",
+        "prerelease" => false,
+        "draft" => false,
+        "created_at" => "2026-12-25T00:00:00Z",
+        "body" => "",
+        "assets" => [ { "name" => "skypost-deck-0.9.0.factory.bin", "size" => 650000 } ]
+      }
+    ].to_json
+
+    stub_request(:get, Release::API_URL).to_return(status: 200, body: releases_json)
+
+    get briefing_skypost_install_path
+    assert_response :success
+    assert_select "[data-skypost-install-url-value='/releases/v0.9.0/skypost-deck-0.9.0.factory.bin']"
+  end
+
+  test "the install page falls back to the newest main dev factory image and ignores branch builds" do
+    releases_json = [
+      {
+        "tag_name" => "dev-4003-feat-x",
+        "name" => "skyBlip dev 0.9.1+4003",
+        "prerelease" => true,
+        "draft" => false,
+        "created_at" => "2026-12-28T00:00:00Z",
+        "body" => "",
+        "assets" => [ { "name" => "skypost-deck-dev-4003-feat-x.factory.bin", "size" => 650000 } ]
+      },
+      {
+        "tag_name" => "dev-4001",
+        "name" => "skyBlip dev 0.9.1+4001",
+        "prerelease" => true,
+        "draft" => false,
+        "created_at" => "2026-12-26T00:00:00Z",
+        "body" => "",
+        "assets" => [ { "name" => "skypost-deck-dev-4001.factory.bin", "size" => 650000 } ]
+      }
+    ].to_json
+
+    stub_request(:get, Release::API_URL).to_return(status: 200, body: releases_json)
+
+    get briefing_skypost_install_path
+    assert_response :success
+    assert_select "[data-skypost-install-url-value='/releases/dev-4001/skypost-deck-dev-4001.factory.bin']"
+  end
+
   test "station routes reject Go and Bravo slugs, and Briefing device routes reject post slugs" do
     get "/briefing/skypost/stations/go-00012a"
     assert_response :not_found

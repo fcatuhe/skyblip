@@ -48,6 +48,7 @@ export default class extends Controller {
       journal: sharedJournal(),
     })
     this.resumed = this.#handedOver() ?? this.#recalled()
+    this.installersReady = this.installersTarget.hasAttribute("complete")
     if (this.resumed) sharedJournal().record("installer.resumed", { product: this.resumed.product, from: this.resumed.from })
     this.#render()
   }
@@ -271,6 +272,7 @@ export default class extends Controller {
   }
 
   installersLoaded() {
+    this.installersReady = true
     this.#render()
   }
 
@@ -408,7 +410,7 @@ export default class extends Controller {
   #start(state) {
     const { ready, checks } = bluetoothReadiness()
     const usb = hasUsbLink() && this.#selectedImagesHaveUsb()
-    this.installTarget.disabled = (state.phase !== "idle" && state.phase !== "running_skyblip") || Boolean(this.connectingPicked)
+    this.installTarget.disabled = !this.installersReady || (state.phase !== "idle" && state.phase !== "running_skyblip") || Boolean(this.connectingPicked)
     this.phoneAheadTarget.hidden = ready || usb || checks.flag === "missing"
   }
 

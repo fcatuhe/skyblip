@@ -62,6 +62,12 @@ class Release
     end
   end
 
+  def self.skypost_factory(releases = all)
+    available = skypost_factory_shelf(releases)
+    available.find { |release, _file| release.stable? } ||
+      available.find { |release, _file| release.main_development? }
+  end
+
   def self.skypost_shelf(releases = all)
     releases.sort_by(&:committed_at).reverse.flat_map do |release|
       release.skypost_firmware_files.map { |file| [ release, file ] }
